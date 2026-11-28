@@ -10,6 +10,7 @@ defmodule CadenceWeb.Console.ObservationAPITest do
   alias Cadence.Protocol.PacketRecord
   alias Cadence.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Repo
+  alias Cadence.Telemetry.HistoryStore
   alias Cadence.Telemetry.SampleRecords
   alias Cadence.Telemetry.Storage.ObservationIdentityStates.TelemetryObservationIdentityStateRow
   alias Cadence.TestSupport.PhysicalSampleFixtures
@@ -430,7 +431,7 @@ defmodule CadenceWeb.Console.ObservationAPITest do
 
     for opts <- [[], [organization_id: ""]] do
       assert {:error, {:missing_field, :organization_id}} =
-               Cadence.Telemetry.HistoryStore.Postgres.observation_page(
+               HistoryStore.Postgres.observation_page(
                  c.mission.mission_id,
                  @point,
                  opts
