@@ -155,6 +155,23 @@ defmodule CadenceSimulator.PacketEncoder do
   end
 
   def from_document(parsed) do
+    with :ok <- validate_bools(parsed["packets"] || []), do: build(parsed)
+  end
+
+  # A `bool` is one bit: the decoder refuses any other width (`:bool_requires_one_bit`), so a
+  # catalog that declares one is refused here, at load, not after a pass of undecodable telemetry.
+  defp validate_bools(packets) do
+    Enum.find_value(packets, :ok, fn packet ->
+      Enum.find_value(packet["items"] || [], fn item ->
+        if item["data_type"] == "bool" and item["bit_size"] != 1,
+          do:
+            {:error,
+             {:bool_requires_one_bit, "#{packet["name"]}.#{item["name"]}", item["bit_size"]}}
+      end)
+    end)
+  end
+
+  defp build(parsed) do
     packets = parsed["packets"] || []
 
     {packet_map, packet_order, items_map, conversions_map} =
@@ -425,6 +442,19 @@ defmodule CadenceSimulator.PacketEncoder do
     end
   end
 
+  # The catalog's `bool` (the importer's name for it) is one bit at its declared `bit_offset`
+  # (`from_document/1` refuses any other width): set or clear that bit in place and keep every
+  # neighbour in the byte, as the extractor reads it (bit 0 of the packet is the high bit of byte 0).
+  defp pack_value(payload, %{data_type: "bool", bit_offset: bit_offset}, value) do
+    byte_index = div(bit_offset, 8)
+    mask = Bitwise.bsr(0x80, rem(bit_offset, 8))
+    <<byte>> = binary_part(payload, byte_index, 1)
+    updated = if value, do: Bitwise.bor(byte, mask), else: Bitwise.band(byte, Bitwise.bnot(mask))
+
+    binary_part(payload, 0, byte_index) <>
+      <<updated>> <> binary_part(payload, byte_index + 1, byte_size(payload) - byte_index - 1)
+  end
+
   defp pack_value(payload, item_def, value) do
     value_binary =
       value_to_binary(
@@ -460,14 +490,6 @@ defmodule CadenceSimulator.PacketEncoder do
   defp value_to_binary(value, "int", _bit_size, byte_size, _endianness) do
     <<trunc(value)::signed-big-size(byte_size * 8)>>
   end
-
-  # The catalog's `bool` (the importer's name for it): a one-bit field is the high bit of its byte,
-  # where a decoder reading `bit_offset` finds it; a wider one is a 0/1 integer.
-  defp value_to_binary(value, "bool", 1, _byte_size, _endianness),
-    do: if(value, do: <<0x80>>, else: <<0>>)
-
-  defp value_to_binary(value, "bool", _bit_size, byte_size, _endianness),
-    do: <<if(value, do: 1, else: 0)::unsigned-big-size(byte_size * 8)>>
 
   defp value_to_binary(value, "boolean", _bit_size, _byte_size, _endianness) do
     if value, do: <<1>>, else: <<0>>
@@ -580,7 +602,8 @@ defmodule CadenceSimulator.PacketEncoder do
         {
           [{gap, item_def, empty_value} | acc],
           next_offset,
-          sequential? and item_def.bit_offset == item_def.byte_offset * 8
+          sequential? and item_def.bit_offset == item_def.byte_offset * 8 and
+            item_def.data_type != "bool"
         }
       end)
 

@@ -1,7 +1,8 @@
 defmodule CadenceSimulator.PacketEncoderTest do
   use CadenceSimulator.Case, async: true
 
-  alias CadenceSimulator.PacketEncoder
+  alias Cadence.Telemetry.Extractor
+  alias CadenceSimulator.{CatalogDatabase, PacketEncoder}
   alias CCSDS.SpacePacket.Codec
 
   @definitions """
@@ -46,37 +47,103 @@ defmodule CadenceSimulator.PacketEncoderTest do
           endianness: big
   """
 
-  test "a bool field, the catalog's name for a boolean, encodes as its bit (the high bit of its byte)" do
-    {:ok, encoder} =
-      PacketEncoder.load_string("""
-      version: "1.0.0"
-      packets:
-        - name: FLAGS
-          apid: 9
-          items:
-            - name: heater_on
-              bit_offset: 0
-              bit_size: 1
-              data_type: bool
-            - name: after
-              bit_offset: 8
-              bit_size: 8
-              data_type: uint
-              endianness: big
-      """)
+  @flags """
+  version: "1.0.0"
+  packets:
+    - name: FLAGS
+      apid: 9
+      description: "Packed flags"
+      items:
+        - name: first
+          bit_offset: 0
+          bit_size: 1
+          data_type: bool
+          description: "First flag"
+        - name: second
+          bit_offset: 1
+          bit_size: 1
+          data_type: bool
+          description: "Second flag"
+        - name: count
+          bit_offset: 8
+          bit_size: 8
+          data_type: uint
+          description: "A neighbour byte"
+        - name: late
+          bit_offset: 20
+          bit_size: 1
+          data_type: bool
+          description: "A flag in the middle of a byte"
+        - name: tail
+          bit_offset: 24
+          bit_size: 1
+          data_type: bool
+          description: "A byte-aligned flag"
+  """
 
-    for {value, expected} <- [{true, <<0x80, 5>>}, {false, <<0x00, 5>>}] do
-      {:ok, [{"FLAGS", binary}]} =
-        PacketEncoder.encode_with_sequence(
-          encoder,
-          "SIM-1",
-          %{"FLAGS.heater_on" => value, "FLAGS.after" => 5},
-          fn _apid -> 0 end
-        )
+  # CatalogDatabase (the importer's own validation and field definitions) -> PacketEncoder -> the
+  # Cadence extractor: what the simulator encodes is what the platform decodes, bit for bit.
+  defp round_trip(values) do
+    {:ok, database, document} =
+      CatalogDatabase.load_yaml_with_document(@flags, %{artifact_name: "flags.yaml"})
 
-      assert {:ok, packet} = Codec.decode(binary)
-      assert packet.data == expected
+    {:ok, encoder} = PacketEncoder.from_document(document)
+
+    {:ok, [{"FLAGS", binary}]} =
+      PacketEncoder.encode_with_sequence(encoder, "SIM-1", values, fn _apid -> 0 end)
+
+    {:ok, packet} = Codec.decode(binary)
+    definition = Enum.find(database.packet_definitions, &(&1.packet_name == "FLAGS"))
+    {:ok, extracted} = Extractor.extract(packet.data, definition)
+    {packet.data, Map.new(extracted, fn {field, value} -> {field.name, value} end)}
+  end
+
+  test "packed bool flags land at their own bit, keep their neighbours, and decode as encoded" do
+    for {first, second} <- [{false, true}, {true, false}, {true, true}, {false, false}] do
+      values = %{
+        "FLAGS.first" => first,
+        "FLAGS.second" => second,
+        "FLAGS.count" => 0xA5,
+        "FLAGS.late" => true,
+        "FLAGS.tail" => true
+      }
+
+      {data, decoded} = round_trip(values)
+
+      assert %{
+               "first" => ^first,
+               "second" => ^second,
+               "count" => 0xA5,
+               "late" => true,
+               "tail" => true
+             } =
+               decoded
+
+      # The neighbour byte is untouched by the flags; the flags sit at bits 0, 1, 20 and 24.
+      assert <<_flags::2, _pad::6, 0xA5, 0::4, 1::1, 0::3, 1::1, 0::7>> = data
     end
+  end
+
+  test "an unset flag clears its own bit only, and an absent one leaves zero" do
+    {data, decoded} = round_trip(%{"FLAGS.first" => false, "FLAGS.second" => true})
+    assert <<0::1, 1::1, 0::6, 0, 0, 0::1, 0::7>> = data
+    assert %{"first" => false, "second" => true, "late" => false, "tail" => false} = decoded
+  end
+
+  test "a bool wider than one bit is refused at load, naming the field" do
+    wide = """
+    version: "1.0.0"
+    packets:
+      - name: BAD
+        apid: 8
+        items:
+          - name: flag
+            bit_offset: 0
+            bit_size: 8
+            data_type: bool
+    """
+
+    assert {:error, {:bool_requires_one_bit, "BAD.flag", 8}} = PacketEncoder.load_string(wide)
   end
 
   test "encode_with_sequence emits only active packets in yaml order" do
