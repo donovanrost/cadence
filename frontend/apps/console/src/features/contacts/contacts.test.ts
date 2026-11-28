@@ -85,7 +85,7 @@ const pass = (id: string, overrides: Partial<Pass> = {}): Pass => ({
 });
 
 describe("passes", () => {
-  it("decodes the read; an unknown state leaves its pass out (U86)", () => {
+  it("decodes the read; an unknown state keeps its pass, as unrecognized (rule 3)", () => {
     const body = {
       from: "2026-11-09T02:00:00Z",
       to: "2026-11-09T04:00:00Z",
@@ -96,10 +96,11 @@ describe("passes", () => {
       ],
     };
     expect(decode(passesPageReader, body).ok).toBe(true);
-    // U86 follow-up: an unknown state leaves that pass out, counted; the read still decodes.
+    // A reservation state this console doesn't know yet degrades its own row, never the read,
+    // and the pass stays listed (it was left out before; the pass page read it as a failure).
     const odd = decode(passesPageReader, { ...body, passes: [{ ...pass("a"), state: "maybe" }] });
-    expect(odd.ok && odd.value.passes).toEqual([]);
-    expect(odd.ok && odd.value.unshown).toEqual([{ kind: ["contact"], id: "a" }]);
+    expect(odd.ok && odd.value.passes.map((p) => [p.id, p.state])).toEqual([["a", "unrecognized"]]);
+    expect(odd.ok && odd.value.unshown).toEqual([]);
   });
 
   it("reads status from state, phase and time", () => {

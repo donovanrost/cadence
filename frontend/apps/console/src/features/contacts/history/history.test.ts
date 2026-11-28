@@ -9,6 +9,7 @@ import {
   weekSpan,
 } from "./history.ts";
 import { ledgerItems } from "./useHistory.ts";
+import { stateView } from "./words.ts";
 import { row } from "./testRows.ts";
 
 /** Monday 2026-11-16 10:30Z: this week is 11-16 – now. */
@@ -70,6 +71,22 @@ describe("History rows (U78)", () => {
     expect(ledgerRows(rows, span, q("confirmed")).map((r) => r.id)).toEqual(["c"]);
     expect(ledgerRows(rows, span, q("in_contact")).map((r) => r.id)).toEqual(["b", "rc-1"]);
     expect(ledgerRows(rows, span, q("ended")).map((r) => r.id)).toEqual(["a"]);
+  });
+
+  it("an archive cancellation is in the Canceled bucket and keeps its own words (#907)", () => {
+    const q = (state: string) => parseHistoryQuery({ state }, NOW).states;
+    const archived = row({
+      id: "x",
+      starts_at: "2026-11-13T02:00:00Z",
+      state: "abandoned_by_archive",
+    });
+    const canceled = row({ id: "y", starts_at: "2026-11-13T03:00:00Z", state: "canceled" });
+    expect(ledgerRows([archived, canceled], span, q("canceled")).map((r) => r.id)).toEqual([
+      "y",
+      "x",
+    ]);
+    expect(apiStates(q("canceled"))).toEqual(["canceled", "abandoned_by_archive"]);
+    expect(stateView(archived).word).toBe("Canceled: the provider was archived");
   });
 
   it("a contact Cadence closed before it went live matches no State, not even Ended (api not_started)", () => {
