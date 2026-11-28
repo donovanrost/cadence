@@ -145,7 +145,8 @@ defmodule Cadence.Application do
       Cadence.Projections.DataSources.Watermarks.Retention,
       Cadence.Protocol.RecordArchive.FileSystem.Retention,
       Cadence.Protocol.RecordArchive.Quarantine.Retention,
-      Cadence.Protocol.RecordArchive.AnomalyRetention
+      Cadence.Protocol.RecordArchive.AnomalyRetention,
+      Cadence.OperationalEvents.Retention
     ])
   end
 

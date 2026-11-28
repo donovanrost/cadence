@@ -18,6 +18,7 @@ defmodule Cadence.Reads.EventLog do
   """
 
   alias Cadence.MissionEvents.Entry
+  alias Cadence.OperationalEvents
   alias Cadence.Reads.EventLog.{ById, Classify, Context, RawKinds}
   alias Cadence.Reads.EventLog.DensityCounts, as: EventDensityCounts
 
@@ -38,6 +39,10 @@ defmodule Cadence.Reads.EventLog do
 
   @spec kinds() :: [binary()]
   def kinds, do: @kinds
+
+  @doc "The longest window the capped event reads (density, raw kinds) take, in days."
+  @spec max_window_days() :: pos_integer()
+  def max_window_days, do: OperationalEvents.max_read_window_days()
 
   @doc """
   Options: `:from`, `:to`, `:spacecraft_id`, `:plane` (the spacecraft in that orbital plane,
