@@ -367,8 +367,7 @@ defmodule CadenceWeb.Console.Problem do
     spacecraft_catalog_required: {422, "Choose a catalog before submitting this configuration."},
     spacecraft_catalog_unavailable:
       {422, "That catalog revision isn't available on this mission."},
-    spacecraft_packet_inputs_required:
-      {422, "Select the packets Telemetry Decom decodes."},
+    spacecraft_packet_inputs_required: {422, "Select the packets Telemetry Decom decodes."},
     spacecraft_source_limit_exceeded: {422, "Too many packet sources for one spacecraft."},
     mission_model_revision_not_approved:
       {409, "Not applied: the catalog revision isn't approved yet."},

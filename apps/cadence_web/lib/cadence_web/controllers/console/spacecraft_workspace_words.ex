@@ -62,8 +62,7 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceWords do
     do: "Not sent: choose a catalog revision first."
 
   def message(:spacecraft_packet_inputs_required, _action, ctx),
-    do:
-      "Not sent: telemetry is on for #{name(ctx)}, so choose the APIDs to decode first."
+    do: "Not sent: telemetry is on for #{name(ctx)}, so choose the APIDs to decode first."
 
   def message(:spacecraft_catalog_unavailable, action, _ctx),
     do:
