@@ -22,6 +22,7 @@ defmodule CadenceWeb.Console.PointJSON do
       to: window.to,
       bucket_width_ms: history.bucket_width_ms,
       truncated: history.truncated,
+      time_axis: if(window.time_axis == :receipt_time, do: "receipt", else: "generation"),
       buckets:
         Enum.map(history.buckets, fn bucket ->
           %{

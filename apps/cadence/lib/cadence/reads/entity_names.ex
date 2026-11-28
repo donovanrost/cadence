@@ -1,7 +1,7 @@
-defmodule Cadence.Reads.ProtocolAnomalies.Names do
+defmodule Cadence.Reads.EntityNames do
   @moduledoc """
-  The names a protocol-anomaly read puts beside its ids (name + SCID for a spacecraft, label for a
-  source endpoint), loaded once per read: two statements however many rows. An id with no match is
+  The names a read puts beside its ids (protocol anomalies, raw observations): name + SCID for a
+  spacecraft, label for a source endpoint, loaded once per read: two statements however many rows. An id with no match is
   still returned, with `name`/`label` and `scid` `nil`: the console never shows an id in a name's
   place (ux U25), it drops that part.
   """

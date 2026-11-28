@@ -48,6 +48,11 @@ defmodule Cadence.Telemetry.HistoryStore.Postgres do
   end
 
   @impl true
+  def observation_page(mission_id, point_id, opts) do
+    {:ok, SampleRecords.page_samples(mission_id, Keyword.put(opts, :point_id, point_id))}
+  end
+
+  @impl true
   def fetch_sample(query, _opts) do
     with {:ok, sample} <-
            SampleRecords.fetch_sample(query.organization_id, query.mission_id, query.sample_id) do

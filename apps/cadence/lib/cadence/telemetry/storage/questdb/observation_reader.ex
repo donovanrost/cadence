@@ -383,6 +383,15 @@ defmodule Cadence.Telemetry.Storage.QuestDB.ObservationReader do
       "validity_state" => get(row, "validity_state")
     }
 
+    # Only the raw-observation page selects these (`ObservationPage`, #695).
+    storage_metadata =
+      Enum.reduce(["revision", "observed_at"], storage_metadata, fn key, acc ->
+        case get(row, key) do
+          nil -> acc
+          value -> Map.put(acc, key, value)
+        end
+      end)
+
     %Sample{
       sample_id: get(row, "sample_id"),
       mission_id: get(row, "mission_id"),
@@ -408,11 +417,13 @@ defmodule Cadence.Telemetry.Storage.QuestDB.ObservationReader do
     }
   end
 
-  defp maybe_filter(filters, _sql, nil), do: filters
-  defp maybe_filter(filters, _sql, ""), do: filters
-  defp maybe_filter(filters, sql, value), do: filters ++ [{sql, value}]
+  @doc false
+  def maybe_filter(filters, _sql, nil), do: filters
+  def maybe_filter(filters, _sql, ""), do: filters
+  def maybe_filter(filters, sql, value), do: filters ++ [{sql, value}]
 
-  defp maybe_filter_source_endpoints(filters, opts) do
+  @doc false
+  def maybe_filter_source_endpoints(filters, opts) do
     opts
     |> SourceFilters.normalize()
     |> Map.get(:source_endpoint_ids, [])
@@ -433,7 +444,8 @@ defmodule Cadence.Telemetry.Storage.QuestDB.ObservationReader do
     end
   end
 
-  defp where_sql_and_params(filters, extra_clauses \\ []) do
+  @doc false
+  def where_sql_and_params(filters, extra_clauses \\ []) do
     {clauses, params, _index} =
       Enum.reduce(filters, {[], [], 1}, fn {sql, value}, {clauses, params, index} ->
         values = List.wrap(value)
@@ -451,12 +463,14 @@ defmodule Cadence.Telemetry.Storage.QuestDB.ObservationReader do
     end)
   end
 
-  defp exec(sql, opts) do
+  @doc false
+  def exec(sql, opts) do
     exec_fun = Keyword.get(opts, :exec_fun, &RestClient.exec/2)
     exec_fun.(sql, opts)
   end
 
-  defp validate_read_context(opts) do
+  @doc false
+  def validate_read_context(opts) do
     if replay_realm?(Keyword.get(opts, :realm)) and is_nil(SourceFilters.replay_run_id(opts)) do
       {:error, {:missing_field, :replay_run_id}}
     else
@@ -519,7 +533,8 @@ defmodule Cadence.Telemetry.Storage.QuestDB.ObservationReader do
 
   defp sample_identity_id(_sample), do: nil
 
-  defp symbol_opt(opts, key, default) do
+  @doc false
+  def symbol_opt(opts, key, default) do
     case Keyword.get(opts, key, default) do
       value when is_atom(value) -> Atom.to_string(value)
       value when is_binary(value) -> value
