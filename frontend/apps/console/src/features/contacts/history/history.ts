@@ -42,12 +42,8 @@ export const stateFilters = [
   { key: "rejected", word: "Rejected", states: ["rejected"] },
   { key: "unknown", word: "Unknown", states: ["unknown", "failed"] },
   { key: "canceling", word: "Canceling", states: ["canceling"] },
-  { key: "canceled", word: "Canceled", states: ["canceled"] },
-  {
-    key: "canceled_by_archive",
-    word: "Canceled: the provider was archived",
-    states: ["abandoned_by_archive"],
-  },
+  // An archive cancellation is canceled in History's buckets (#907); the row keeps its own words.
+  { key: "canceled", word: "Canceled", states: ["canceled", "abandoned_by_archive"] },
 ] as const satisfies readonly {
   key: ContactState;
   word: string;
@@ -178,6 +174,10 @@ export function rowStateKey(row: HistoryRow): ContactState | null {
   }
 }
 
+/** The State filter a row falls under: an archive cancellation is Canceled's (#907 buckets). */
+const filterKey = (key: ContactState | null): ContactState | null =>
+  key === "canceled_by_archive" ? "canceled" : key;
+
 /**
  * The ledger's rows: those that STARTED inside the span (a pass crossing Monday 00:00Z belongs to
  * the week it started in, so it isn't listed twice), under the chosen State words, newest first.
@@ -193,7 +193,7 @@ export function ledgerRows(
   for (const r of rows) {
     const start = Date.parse(r.starts_at);
     if (start < span.from || start >= span.to || seen.has(r.id)) continue;
-    const key = rowStateKey(r);
+    const key = filterKey(rowStateKey(r));
     if (keys.size > 0 && (key === null || !keys.has(key))) continue;
     seen.add(r.id);
     out.push(r);
