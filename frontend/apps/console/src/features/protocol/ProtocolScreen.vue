@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { usePagedQuery, useRemoteQuery } from "@/api/index.ts";
+import { useConnection, useMissionInvalidation } from "@/live/index.ts";
 import { useMissionScope } from "@/shell/index.ts";
 import { ApButton, ApPageHeader, ApSelect, formatAbsolute } from "@/ui";
 import { TelemetryTabs } from "@/features/dashboards/index.ts";
@@ -15,8 +16,8 @@ import KindFilter from "./KindFilter.vue";
 /**
  * Ops › Telemetry › Protocol (#1211 plan): what the protocol layer refused or couldn't make sense
  * of, mission-wide. P1 groups findings by kind and cause (rule 7); P2 lists them a page at a time.
- * Filters live in the URL. No invalidate topic yet (telemetry is adding one), so the reads are as
- * of when they were made, with Refresh.
+ * Filters live in the URL. Both refetch on `protocol_anomalies` (#1238); Refresh moves the window's
+ * start up to now. Offline, the page says it isn't updating.
  */
 const scope = useMissionScope();
 const route = useRoute();
@@ -47,6 +48,12 @@ const pages = usePagedQuery(key, fetchAnomalies, (a) => a.id, { scopeOf: (k) => 
 function refresh() {
   readAt.value = Date.now();
 }
+useMissionInvalidation(missionId, ["protocol_anomalies"], () => {
+  summary.refetch();
+  pages.refetch();
+});
+const connection = useConnection();
+const offline = computed(() => connection.value !== "live");
 
 const fleet = useFleet(missionId);
 const ALL = "all";
@@ -71,6 +78,9 @@ const clear = () => go({ kind: undefined, spacecraft: undefined });
     size="reading"
   >
     <span class="flex flex-wrap items-center gap-2">
+      <span v-if="offline" role="status" class="text-sm text-caution-text"
+        >Not updating: the live connection is down.</span
+      >
       <span class="font-mono text-sm text-text-3"
         >Read at {{ formatAbsolute(new Date(readAt)) }}</span
       >

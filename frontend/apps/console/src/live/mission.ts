@@ -19,6 +19,8 @@ export const missionResources = [
   "events",
   "limits",
   "pass_results",
+  // #1211 (#1238): protocol anomalies written, relay refusals among them (realtime.md).
+  "protocol_anomalies",
   // #891: a finished pass-prediction recompute (predicted-passes.md, Live updates).
   "predicted_passes",
   // #972: provider rows, their ephemeris counts and member lists (setup.md, Live).

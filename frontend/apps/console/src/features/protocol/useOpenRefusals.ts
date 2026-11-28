@@ -7,11 +7,14 @@ import {
   type ShallowRef,
 } from "vue";
 import { useRemoteQuery, type MissionId, type RemoteState } from "@/api/index.ts";
-import { useConnection } from "@/live/index.ts";
+import { useConnection, useMissionInvalidation } from "@/live/index.ts";
 import { fetchOpenRefusals, type OpenRefusals } from "./api.ts";
 
-/** ops.md: there's no invalidate topic for these reads yet; every 30 s is plenty. */
-export const OPEN_REFUSALS_POLL_MS = 30_000;
+/**
+ * realtime.md (#1238): a refusal written publishes `protocol_anomalies`; one closing is the craft's
+ * telemetry arriving, which fires about every 500 ms on a live feed, so that refetch is throttled.
+ */
+export const TELEMETRY_REFETCH_MS = 15_000;
 
 type Shared = {
   scope: EffectScope;
@@ -23,8 +26,9 @@ const shared = new Map<string, Shared>();
 
 /**
  * The relay refusals open now (#1211), one read per mission shared by Now's callout and every
- * Investigate panel showing (console's note), polled every 30 s until telemetry's invalidate topic
- * lands. The query lives in a detached scope disposed with its last user (useConfigState's pattern).
+ * Investigate panel showing (console's note), refetched on `protocol_anomalies` and (throttled)
+ * `telemetry`. The query lives in a detached scope disposed with its last user (useConfigState's
+ * pattern).
  * `offline`: the live connection is down, so what's shown is as of the last read, never nominal.
  */
 export function useOpenRefusals(missionId: MissionId): {
@@ -37,8 +41,11 @@ export function useOpenRefusals(missionId: MissionId): {
     const scope = effectScope(true);
     const created = scope.run(() => {
       const query = useRemoteQuery(() => missionId, fetchOpenRefusals);
-      const poll = setInterval(query.refetch, OPEN_REFUSALS_POLL_MS);
-      onScopeDispose(() => clearInterval(poll));
+      const id = computed(() => missionId);
+      useMissionInvalidation(id, ["protocol_anomalies"], query.refetch);
+      useMissionInvalidation(id, ["telemetry"], query.refetch, {
+        throttleMs: TELEMETRY_REFETCH_MS,
+      });
       return query;
     });
     if (!created) throw new Error("open refusals scope did not run");

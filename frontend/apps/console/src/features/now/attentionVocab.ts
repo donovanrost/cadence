@@ -35,6 +35,8 @@ export const attentionSources = [
   "model_approval_withdrawn",
   // #972: a provider that can't use some spacecraft's current orbit, one item per cause.
   "provider_ephemeris",
+  // #1211 (#1238): a relay's packets for origin craft refused, one item per (relay, cause).
+  "relay_refusal",
 ] as const;
 /** pass_resolution conflicts (ops.md §attention). */
 export const attentionConflicts = [
@@ -71,6 +73,12 @@ export const attentionConflicts = [
   "norad_id_missing",
   "failed",
   "not_ready",
+  // relay_refusal (#1211): the cause, an open set (ops.md "Protocol anomalies").
+  "circuit_open",
+  "partition_not_running",
+  "partition_outcome_unknown",
+  "relay_handoff_expired",
+  "unknown",
 ] as const;
 /** U50 listener_refusal: why the shared listener refused the last connection. */
 export const listenerRefusals = [
