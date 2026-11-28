@@ -45,6 +45,34 @@ defmodule Cadence.Runtime.StreamBookkeepingTest do
     assert [%{state: "active"}] = episodes(c)
   end
 
+  test "a settled stream drops its retained results but keeps its marks: it can be read again",
+       c do
+    ingest!(evidence(c, frames(50, 1, 11), 0, "stream-1"))
+    ingest!(evidence(c, frames(50, 2, 21), 20, "stream-1"))
+    assert %{journal_results: 1, marks: 1} = bookkeeping(c, :relay)
+    assert %{relayed_results: 1, marks: 1} = bookkeeping(c, :origin)
+
+    # A drain, a mission stop or a contact end settles the consumer: nothing is in flight.
+    SemanticSnapshotNotifier.settled("stream-1")
+
+    assert %{journal_results: 0, marks: 1, resume: 1, applied: 1} = bookkeeping(c, :relay)
+    assert %{relayed_results: 0, marks: 1} = bookkeeping(c, :origin)
+
+    # The consumer comes back to the same stream (a restart, or another node) and reads it from the
+    # start while these partitions are alive: still a rewind, nothing applied again.
+    before = {semantic(c, :relay), semantic(c, :origin)}
+
+    for {bytes, offset} <- [{frames(50, 1, 11), 0}, {frames(50, 2, 21), 20}] do
+      result = ingest!(evidence(c, bytes, offset, "stream-1", :recut))
+      assert result.semantic_result.parameter_updates == []
+
+      for relayed <- Map.get(result, :relayed_results, []),
+          do: assert(relayed.semantic_result.parameter_updates == [])
+    end
+
+    assert {semantic(c, :relay), semantic(c, :origin)} == before
+  end
+
   test "a released stream's entries are forgotten, in memory and in the snapshot", c do
     streams = for n <- 1..12, do: "stream-#{n}"
 
@@ -62,6 +90,7 @@ defmodule Cadence.Runtime.StreamBookkeepingTest do
     snapshot_now!(c, :relay)
     assert snapshot_streams(c, :relay) |> Enum.sort() == Enum.sort(streams)
 
+    # Their journals are reclaimed: gone for good.
     for stream <- streams, do: SemanticSnapshotNotifier.released(stream)
 
     for which <- [:relay, :origin] do
@@ -92,6 +121,7 @@ defmodule Cadence.Runtime.StreamBookkeepingTest do
   test "a stream that is still being consumed is kept", c do
     ingest!(evidence(c, frames(50, 1, 11), 0, "live"))
     SemanticSnapshotNotifier.released("another-stream")
+    SemanticSnapshotNotifier.settled("another-stream")
 
     assert bookkeeping(c, :relay).marks == 1
   end
@@ -111,6 +141,19 @@ defmodule Cadence.Runtime.StreamBookkeepingTest do
       applied: size.(:semantic_applied),
       floor: size.(:semantic_replay_floor)
     }
+  end
+
+  defp semantic(c, which) do
+    {:ok, owner} = PartitionOwner.lookup(c.mission.mission_id, key(c, which))
+    craft = if which == :origin, do: c.origin.spacecraft_id, else: c.relay.spacecraft_id
+    state = :sys.get_state(owner).semantic_state
+
+    {state.monitoring_state
+     |> Enum.filter(fn {{{_m, sc}, _id}, _} -> sc == craft end)
+     |> Map.new(),
+     state.latest
+     |> Enum.filter(fn {{{_m, sc}, _id}, _} -> sc == craft end)
+     |> Map.new(fn {k, u} -> {k, {u.update_id, u.value}} end)}
   end
 
   defp snapshot_streams(c, which) do
@@ -163,7 +206,14 @@ defmodule Cadence.Runtime.StreamBookkeepingTest do
   defp episodes(c),
     do: Repo.all(from(e in EpisodeRow, where: e.mission_id == ^c.mission.mission_id))
 
-  defp evidence(c, bytes, offset, stream) do
+  # `:recut` reads the same bytes as other ranges (half, then half): not an identical retry.
+  defp evidence(c, bytes, offset, stream, shape \\ :whole) do
+    {bytes, offset} =
+      case shape do
+        :whole -> {bytes, offset}
+        :recut -> {binary_part(bytes, 0, div(byte_size(bytes), 2)), offset}
+      end
+
     RawEvidence.new(%{
       mission_id: c.mission.mission_id,
       source_endpoint_ref: c.endpoint.source_endpoint_id,

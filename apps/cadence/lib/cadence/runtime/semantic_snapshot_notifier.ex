@@ -87,9 +87,9 @@ defmodule Cadence.Runtime.SemanticSnapshotNotifier do
   end
 
   @doc """
-  Subscribes the calling partition to the release of `stream_id`: its consumer has settled (the
-  stream's contact ended or the node drained), so the partition can forget what it keeps per
-  stream (`Cadence.Runtime.PartitionOwner.StreamMarks.release/2`).
+  Subscribes the calling partition to the end of `stream_id`: `settled/1` (its consumer has
+  nothing in flight: the partition can drop the results it retains for a retry) and `released/1`
+  (the journal is gone for good: it can forget the rest, `StreamMarks`).
   """
   @spec subscribe_release(binary()) :: :ok
   def subscribe_release(stream_id) when is_binary(stream_id) do
@@ -102,7 +102,27 @@ defmodule Cadence.Runtime.SemanticSnapshotNotifier do
     :ok
   end
 
-  @doc "`stream_id`'s consumer settled: the partitions that processed it forget it."
+  @doc """
+  `stream_id`'s consumer settled (its contact ended, or the node is draining or the mission
+  stopping): nothing of it is in flight, so the partitions that processed it drop the results they
+  retain for a retry. They keep the rest: the same stream can be consumed again, by this node after
+  a restart or by another, and must still be recognised as a rewind.
+  """
+  @spec settled(binary()) :: :ok
+  def settled(stream_id) when is_binary(stream_id) do
+    if running?() do
+      for partition <- :pg.get_members(@scope, {:release, stream_id}) do
+        send(partition, {:semantic_stream_settled, stream_id})
+      end
+    end
+
+    :ok
+  end
+
+  @doc """
+  `stream_id`'s journal was reclaimed from the disk: it can never be consumed again, so the
+  partitions that processed it forget what they keep per stream, marks included.
+  """
   @spec released(binary()) :: :ok
   def released(stream_id) when is_binary(stream_id) do
     if running?() do

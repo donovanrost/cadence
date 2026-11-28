@@ -972,7 +972,12 @@ defmodule Cadence.Runtime.PartitionOwner do
     {:stop, {:shutdown, {:admission_lost, reason}}, state}
   end
 
-  # A stream's consumer settled: forget what is kept per stream (StreamMarks.release/2).
+  # A stream's consumer settled (nothing in flight): drop the results kept for a retry. Its journal
+  # was reclaimed (never read again): forget the rest (StreamMarks).
+  def handle_info({:semantic_stream_settled, stream}, state) do
+    {:noreply, StreamMarks.settle(state, stream)}
+  end
+
   def handle_info({:semantic_stream_released, stream}, state) do
     {:noreply, StreamMarks.release(state, stream)}
   end

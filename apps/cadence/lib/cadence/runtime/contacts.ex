@@ -11,7 +11,8 @@ defmodule Cadence.Runtime.Contacts do
     ContactBacklog,
     ProcessNamespace,
     ProfileAcceptor,
-    RealizedContactRuntimeSpec
+    RealizedContactRuntimeSpec,
+    SemanticSnapshotNotifier
   }
 
   @spec start(RealizedContactRuntimeSpec.t()) :: {:ok, pid()} | {:error, term()}
@@ -175,12 +176,23 @@ defmodule Cadence.Runtime.Contacts do
     do: JournalFileSystem.stored_stream_drain(directory, stream_id)
 
   @spec reclaim_stored_journal(map()) :: :ok | {:error, term()}
-  def reclaim_stored_journal(%{directory: directory}) do
+  def reclaim_stored_journal(%{directory: directory} = stream) do
     case journal_base_path() do
-      nil -> {:error, :ingress_journal_disabled}
-      base_path -> JournalFileSystem.reclaim_stored_stream(base_path, directory)
+      nil ->
+        {:error, :ingress_journal_disabled}
+
+      base_path ->
+        with :ok <- JournalFileSystem.reclaim_stored_stream(base_path, directory),
+             do: release_stream(stream)
     end
   end
+
+  # The stream's journal is gone: it can never be consumed again, so the partitions that processed
+  # it forget what they keep per stream (#1078 E1b-2). Cluster-wide (`:pg`).
+  defp release_stream(%{stream_id: stream_id}) when is_binary(stream_id),
+    do: SemanticSnapshotNotifier.released(stream_id)
+
+  defp release_stream(_stream), do: :ok
 
   defp journal_base_path do
     policy = JournalFileSystem.configured_policy()

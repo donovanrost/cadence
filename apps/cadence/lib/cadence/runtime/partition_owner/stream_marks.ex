@@ -97,14 +97,24 @@ defmodule Cadence.Runtime.PartitionOwner.StreamMarks do
   end
 
   @doc """
-  Forgets a stream whose consumer settled (its contact ended, or the node drained): its marks, its
-  retained results, and what the semantic state tracks per stream (resume offsets, applied offsets,
-  the replay floor), so a long-lived partition doesn't grow one entry per stream for good and its
-  snapshot doesn't carry them. A snapshot that would differ is marked dirty.
+  The stream's consumer settled: nothing of it is in flight, so the results retained for a retry
+  are dropped (they are the bulky part). The marks stay: a drain or a mission stop settles a
+  consumer too, and the same stream is consumed again after a restart, by this node or another,
+  while this partition may be alive: it must still recognise the re-read as a rewind.
+  """
+  @spec settle(map(), binary()) :: map()
+  def settle(state, stream) when is_binary(stream) do
+    state
+    |> drop(:last_relayed_results, stream)
+    |> drop(:last_journal_results, stream)
+  end
 
-  A stream read again after this (a consumer restarted on a sealed journal) is not recognised as a
-  rewind: the same window as a partition restarting while persistence is in flight, and as
-  recovery today.
+  @doc """
+  Forgets a stream whose journal was reclaimed from the disk (its contact ended and it was drained
+  and kept past its retention): its marks, its retained results, and what the semantic state tracks
+  per stream (resume offsets, applied offsets, the replay floor), so a long-lived partition doesn't
+  grow one entry per stream for good and its snapshot doesn't carry them. A snapshot that would
+  differ is marked dirty. The stream can never be consumed again, so nothing is left to recognise.
   """
   @spec release(map(), binary()) :: map()
   def release(state, stream) when is_binary(stream) do
