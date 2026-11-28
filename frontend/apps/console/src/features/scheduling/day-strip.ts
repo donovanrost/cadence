@@ -98,6 +98,9 @@ function wordFor(d: PlanDay, now: Date): Pick<StripCell, "word" | "mark"> {
       };
     case "failed":
       return { word: "Booking failed", mark: CAUTION };
+    // #355 (#1205): terminal, nothing booked; the day is still open.
+    case "windows_closed":
+      return { word: "Booking windows closed", mark: CAUTION };
     case "unconfirmed":
       return {
         word:

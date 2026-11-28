@@ -9,8 +9,8 @@ defmodule Cadence.Management.ProviderAccountDirectory do
   always `nil` (credentials carry no expiry yet), so there's no `expiring`.
   """
 
-  alias Cadence.Accounts.MemberNames
   alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Control.ActorRef
 
   alias Cadence.GroundNetworks.{
     MissionProvider,
@@ -135,16 +135,12 @@ defmodule Cadence.Management.ProviderAccountDirectory do
     end
   end
 
-  # #146 (#468): one batched lookup per read; a person is named only while an active member of the
-  # account's organization, never by email. Anyone else (a platform admin, someone who has left)
-  # reads nil, as a service always did.
-  defp people(organization_id, ids),
-    do: MemberNames.display_names(organization_id, Enum.filter(ids, &is_binary/1))
+  defp people(organization_id, ids), do: ActorRef.names(organization_id, ids)
 
-  defp added_by(user_id, people) when is_binary(user_id) do
-    case Map.fetch(people, user_id) do
-      {:ok, name} -> %{name: name}
-      :error -> nil
+  defp added_by(id, people) when is_binary(id) do
+    case ActorRef.ref(id, people) do
+      %{kind: kind, id: ^id, name: name} when kind in ["user", "service"] -> %{name: name}
+      _unnamed -> nil
     end
   end
 

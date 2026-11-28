@@ -30,6 +30,39 @@ size can change between requests. An invalid or mismatched cursor returns `422 i
 with a `details.cursor` error. `meta.next_cursor` is `null` at the end. `data.truncated` is
 retained for compatibility and is true when another page is available.
 
+### History view
+
+Send `view=history` on the same endpoint for a window of starts. A row belongs to the window
+when its `starts_at` is at or after `from` and before `to`. For a hand-started contact that
+never went live, `starts_at` is its creation time. Set `to` to now for a week in progress.
+The view is newest first (`order=desc`, also the default for this view). Pass
+`include=hand_started` to include hand-started rows, and use the same window, view and filters
+with `meta.next_cursor` to load older rows.
+
+Each row in this view includes `history_state`. An optional `history_states` comma list selects
+those values before paging. If `states` is also sent, a row must match both filters.
+`data.history_counts` and `data.counts` cover the entire matching window after the filters,
+including spacecraft and station. Every `history_counts` key is present as an integer, with
+zero when no rows match. `counts.booked` and `counts.hand_started` give the two row totals.
+
+| `history_state` and count key | Rows counted |
+| --- | --- |
+| `requesting` | Bookings in `requesting` |
+| `requested` | Bookings in `pending` |
+| `confirmed` | Bookings in `confirmed` whose `pass_phase` is anything other than `pass`, including null |
+| `in_contact` | Bookings in `active`, bookings in `confirmed` with `pass_phase: "pass"`, and active hand-started contacts |
+| `ended` | Bookings in `completed` and hand-started contacts that completed or stopped after going live |
+| `rejected` | Bookings in `rejected` |
+| `unknown` | Bookings in `unknown` or `failed` |
+| `canceling` | Bookings in `canceling` |
+| `canceled` | Bookings in `canceled` or `abandoned_by_archive`. The raw `state` identifies a local archive cancellation. |
+| `not_started` | Hand-started contacts still `defined` or closed by the never-started sweep. This key is a count and row state, and cannot be selected with `history_states`. |
+
+An unknown `view`, an unsupported `history_states` value, or `order=asc` in History
+returns `422 invalid_params` with the offending field in `details`. A cursor for a different
+view or set of filters produces a `details.cursor` error. Plan execution skips create no
+booking rows and therefore never appear in History or its counts.
+
 **Hand-started contacts (U78, opt-in `include=hand_started`; History sends it).** A realized
 contact with no scheduled contact (started by hand, #84) whose time overlaps the window joins as a
 `booked: false` row. Without `include` no such row ever appears. It's a contact, not a pass:
@@ -431,12 +464,16 @@ when part of the group went out (`sent > 0`), `info` when none did. Keys beside 
   (`resolution.action: "acknowledged"`); it leaves Now. `404 attention_item_not_found` when it isn't
   open. No resolve.
 
-### Connections a shared listener refused: the `listener_refusal` source (#87, ux U50)
+### Connections a listener refused (`listener_refusal`, #87 and #132)
 
 Now and the pass row carry `source` and `conflict` `"listener_refusal"`, `id` =
 `<realized_contact_id>:<provider_binding_id>`: one item per open pass on a SHARED listen profile
-whose listener refused a connection in its window. Counted live (a restart starts the count again);
-no actions, so acknowledge, resolve and retry answer `404 attention_item_not_found`.
+whose listener refused a connection in its window. An Own listener that refuses a second
+connection raises the same item on the pass holding that listener, with `shared_with: []`.
+Cadence closes the second connection before reading any telemetry from it, so the refused peer
+and connection count are available, while the number of bytes and frames lost is unknown.
+The count restarts with the adapter. Acknowledge, resolve and retry return
+`404 attention_item_not_found`.
 
 - **P1** while the pass isn't connected, or its own connection is quiet, in the open window
   (domain's `p1`); else **P2**. Due at LOS (`ends_at`).
@@ -446,7 +483,7 @@ no actions, so acknowledge, resolve and retry answer `404 attention_item_not_fou
   `last_refused_at`, `refused_count`, `last_refusal {reason, scid, peer, at}` (`peer` for
   Technical details only), `own_quiet_since` (or null), `connected`, `shared_with` (the other open
   passes' realized contact ids), `second_connections_refused`.
-- `listener_endpoint {host, port}` identifies the shared socket. Its `refusals_per_minute
+- `listener_endpoint {host, port}` identifies the listening socket. For a shared socket, its `refusals_per_minute
   {tls_handshake_failed, no_registered_contact}` counts all failed TLS handshakes and
   connections with no registered pass, respectively, over the last 60 seconds.
   Every live row for the same endpoint reports the same counts.

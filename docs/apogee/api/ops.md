@@ -13,6 +13,7 @@ is yours too.
 | --- | --- | --- |
 | M1 M2 M3 M5 | `GET /missions/:mission_id/fleet` | **implemented** |
 | M9 | `GET /missions/:mission_id/alarms` | **implemented** |
+| #1211 | `GET /missions/:mission_id/protocol-anomalies[/summary\|/open-refusals]` | **implemented** |
 | M10 | `GET /missions/:mission_id/telemetry/points/:point_id/history` | **implemented** |
 | M11 | `GET /missions/:mission_id/limits/points/:point_id/intervals` | **implemented** |
 | M6 | `GET /missions/:mission_id/action-queue` | **implemented** (api-ops) |
@@ -1000,7 +1001,11 @@ resolved bindings) and its allowlisted projection.
   - `engineering_unit`: from the point's catalog definition, or `null`.
   - `source`: `{realm: flight | rehearsal | replay | simulation, data_source_id, data_source_name,
     source_binding_id, binding_label, binding_version, source_endpoint_id, endpoint_label,
-    replay_run_id, replay_run_label}`.
+    replay_run_id, replay_run_label}`. `source_endpoint_id` is **the endpoint the sample's evidence
+    arrived on** (the link), always, for a relayed sample too (#1189, decided: the relay's
+    endpoint, never the origin craft's own managed endpoint); the craft is `spacecraft_id`, which
+    for a relayed sample is the **origin** craft. So `endpoint_label` names the relay for a
+    relayed sample: say where it came from from `origin`, below.
   - `record`: `{packet_id, evidence_id, packet_definition_id, packet_definition_name,
     packet_definition_version, validity_state: canonical | duplicate | conflict | superseded |
     advisory | null}` (`advisory`: kept for reference, never the record of truth).
@@ -1013,11 +1018,103 @@ resolved bindings) and its allowlisted projection.
     a timer produced: no packet), `archive_unavailable` (the archive couldn't be read now). Never a
     guess: `origin_reason` is `null` exactly when `origin` is present. A derived value shows its
     trigger's packet's origin.
+    - `origin.kind` is `direct` (the craft's own link: `source_endpoint_id` is the craft's endpoint
+      and `relay` is `null`) or `relayed` (a relay carried it: `origin.source_endpoint_id` is the
+      endpoint it arrived on, equal to `source.source_endpoint_id`, and `relay` is `{via_source_endpoint_id,
+      via_scid}`, the relay's endpoint and spacecraft id (SCID)). `origin.scid` is the **origin craft's**
+      SCID, `origin.vcid`, `map_id` and `apid` where in the frame and packet it was.
+    - **Words** (console, from `kind: relayed`): "relayed via {relay's endpoint label}, origin {the
+      sample's spacecraft name + SCID}"; the relay's label is `source.endpoint_label`, the craft is
+      `spacecraft_id`. Read the pair, don't parse an id.
+    - **Reads by endpoint** (source filters, the dashboard "Source endpoint" scope, per-link
+      reads) follow the arrival endpoint: a filter on a craft's own managed endpoint does not find
+      what a relay carried for it, and a filter on the relay's endpoint includes every craft the
+      relay carried. To read a craft's data however it came, filter by `spacecraft_id`.
 - Every name/label is `null` when it can't be resolved. The console never shows the id in its place
   (ux U25): it drops that part of the line; ids appear in Technical details only.
 - Errors: `422 invalid_params` (`point_id` / `spacecraft_id` missing, `receipt_time` or `at` not
   ISO-8601);
   `404 mission_not_found`. The read authorizes like Explore did (operate the mission).
+
+## Protocol anomalies (#1211, owner: api-ops)
+
+What the protocol layer refused or couldn't make sense of, and the packets a relay carried for an
+origin craft that were refused. Three reads under `/api/v1/missions/:mission_id/protocol-anomalies`,
+authorized like the other mission reads (a member of the mission's organization; another
+organization's member gets the same 403/404 as for any mission). None is per spacecraft: the
+console asks for a page or an aggregate. The wire carries keys; the words are the console's (flight
+words, name + SCID on every craft, never a bare id).
+
+**`kind` is a closed vocabulary** (`Cadence.Protocol.ProtocolAnomaly.kinds/0`; decode it with a
+`known` reader and handle every member): `frame_decode_dropped`, `frame_reassembly_error`,
+`frame_sequence_discontinuity`, `master_channel_frame_count_discontinuity`,
+`partial_packet_on_frame_count_discontinuity`, `orphan_packet_continuation`,
+`first_header_pointer_resynchronization`, `continuation_decode_failed`, `invalid_space_packet`,
+`oid_validation_failed`, `scid_mismatch`, and the relay hand-off's three: `relay_origin_archived`
+(the origin craft is archived), `relay_origin_unroutable` (its endpoint is not a source of the
+running configuration), `relay_origin_unavailable` (its partition didn't take the packets within the
+retry window, or its circuit is open: the packets are refused, the relay's own and other crafts'
+are not, and the raw evidence is kept so they can be replayed).
+
+**`cause`** is the key that makes identical findings identical, or `null` for a kind that has none.
+For `relay_origin_unavailable`: `circuit_open` (the origin was already given up on, so no attempt was
+made), or the reply that failed: `partition_not_running`, `partition_outcome_unknown` (no answer in
+time), `relay_handoff_expired`, `unknown`. Treat `cause` as an open set of keys: word the ones you
+know and show any other as "its partition is not responding".
+
+### List
+
+`GET …/protocol-anomalies?kind=&spacecraft_id=&source_endpoint_id=&from=&to=&limit=&cursor=`
+→ `{data: {anomalies}, meta: {next_cursor}}`, newest first. `kind` is one or more kinds,
+comma-separated; `from`/`to` are ISO-8601 (default: the last 24 h; at most 31 days); `limit` 1–200
+(default 100); `cursor` is the previous page's `next_cursor` (`null` on the last page). There is no
+`total` (a count over this table isn't free). `source_endpoint_id` is the endpoint the evidence
+**arrived on** (a relay's, for relay kinds; #1189).
+
+```json
+{"id": "protocol_anomaly_…", "kind": "relay_origin_unavailable", "cause": "circuit_open",
+ "recorded_at": "2026-11-28T19:05:00.000000Z", "evidence_id": "…",
+ "spacecraft": {"id": "…", "name": "EARENDIL-014", "scid": 21} | null,
+ "source_endpoint": {"id": "…", "label": "RELAY-3 downlink"} | null,
+ "scid": 21, "vcid": null, "map_id": null, "frame_seq": null,
+ "detail": {"origin_endpoint_id": "…", "packets": 3, "attempts": 0, "waited_ms": 0,
+            "window_ms": 300000, "reason": "circuit_open", "cause": "circuit_open"}}
+```
+
+`spacecraft.name`, `.scid` and `source_endpoint.label` are `null` when unresolved (the console drops
+that part, never shows the id in its place, ux U25). `spacecraft` is `null` for an anomaly about no
+craft (a frame that couldn't be attributed). `detail` is an allowlist per kind (the relay kinds:
+`origin_spacecraft_id`, `origin_endpoint_id`, `packets`, and for `relay_origin_unavailable` also
+`attempts`, `waited_ms`, `window_ms`, `reason`, `cause`; `scid_mismatch`: `expected_scid`,
+`observed_scid`); anything else a writer stored is not on the wire. `422 invalid_params` (`kind` names
+the unknown one, `limit`, `cursor`, `from`, `to`).
+
+### Summary
+
+`GET …/protocol-anomalies/summary?from=&to=` → `{data: {from, to, groups}}`, newest finding first:
+`{kind, cause, anomalies, spacecraft_count, spacecraft: [{id, name, scid}] (at most 20),
+source_endpoints: [{id, label}] (at most 20), first_seen, last_seen}`. One group per (kind, cause), so
+40 origin crafts refused for the same reason through one relay is **one finding with
+`spacecraft_count: 40`**, not 40 rows. `anomalies` counts rows, and while a circuit is open every
+evidence writes one, so it grows with the evidence rate: show `spacecraft_count` and the span, not
+the row count, as the headline.
+
+### Open refusals
+
+`GET …/protocol-anomalies/open-refusals` → `{data: {observed_at, window_s, receipts, truncated,
+refusals}}`; each refusal `{spacecraft: {id, name, scid}, relay: {id, label}, since, last_refused_at,
+refusals, cause}`, newest first, at most 200 (`truncated`). The (origin craft, relay endpoint) pairs
+refused **now**, for an attention item. A pair is open when its latest `relay_origin_unavailable` is
+within `window_s` (default 900, `config :cadence, :relay_refusal_open_window_s`) **and** the craft
+has not been heard since it (its newest receipt, the one Fleet shows, isn't after it), so it closes by
+itself when its packets are handed over again. `since` is the first refusal inside the window.
+`receipts` is `ok`, or `degraded` when the durable history couldn't be read: then "heard since" only
+counts live receipts, and the console shows the list as possibly stale, not nominal.
+
+Honest limits: derived from the stored rows, not from the live circuit (which is per node); a craft
+refused longer ago than `window_s` reads as not open until its next refusal even if it is still
+down; "heard" is through any link, so a craft heard directly closes its pair though the relay path
+may still be down. There is no `invalidate` topic for these reads yet: poll (the open refusals every 30 s is plenty).
 
 ## `POST /api/v1/missions/:mission_id/dev/space_packets` and `.../dev/tm_frames` (dev and test only, #780)
 

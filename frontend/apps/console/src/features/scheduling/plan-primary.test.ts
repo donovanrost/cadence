@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { stationId as stationIdReader } from "@/api/index.ts";
 import type { PlanDetail } from "./api.ts";
+import { isBooking, WINDOWS_CLOSED_LINE, windowsClosed } from "./booking-state.ts";
 import { planHeaderTail, planPrimary, type PlanPrimary } from "./plan-primary.ts";
 
 const NO_GAPS = { spacecraft_uncovered: 0, contacts_short: 0, gaps: 0 };
@@ -247,6 +248,8 @@ describe("booking progress (qa: the count must climb)", () => {
     rejected: 0,
     failed: 0,
     provider_names: [],
+    reserved_count: 0,
+    skipped_count: 0,
     ...o,
   });
   it("counts sent while executing, booked while confirmations arrive, then settles", () => {
@@ -310,5 +313,50 @@ describe("planPrimary and passes whose booking window closed (#273)", () => {
       kind: "blocked",
       reason: "The booking window has closed for its only pass, so nothing can be booked.",
     });
+  });
+});
+
+/**
+ * #355 (#1205): every pass skipped because its booking window closed. The plan is terminal
+ * (windows_closed), or, as a guard, reserved with reserved_count 0 and skipped_count above 0.
+ */
+describe("a plan whose booking windows all closed (#355)", () => {
+  const exec = (reserved: number, skipped: number): NonNullable<PlanDetail["execution"]> => ({
+    requested: reserved,
+    sent: reserved,
+    never_sent: 0,
+    confirmed: reserved,
+    uncertain: 0,
+    rejected: 0,
+    failed: 0,
+    provider_names: [],
+    reserved_count: reserved,
+    skipped_count: skipped,
+  });
+  const closed = { kind: "none", note: WINDOWS_CLOSED_LINE };
+
+  it("has no actions, only the line, and its header tail says so", () => {
+    const p = plan({ state: "windows_closed", execution: exec(0, 12) });
+    expect(planPrimary(p, true)).toEqual(closed);
+    expect(planPrimary(p, false)).toEqual(closed);
+    expect(planHeaderTail(p)).toBe("booking windows closed");
+    expect(WINDOWS_CLOSED_LINE).toBe(
+      "No passes were booked: every booking window closed before booking.",
+    );
+    // It went out for booking: the screen describes the booking, not the draft.
+    expect(isBooking("windows_closed")).toBe(true);
+  });
+
+  it("reads a reserved plan with nothing reserved and some skipped the same way (the guard)", () => {
+    const allSkipped = plan({ state: "reserved", execution: exec(0, 3) });
+    expect(windowsClosed(allSkipped)).toBe(true);
+    expect(planPrimary(allSkipped, true)).toEqual(closed);
+    expect(planHeaderTail(allSkipped)).toBe("booking windows closed");
+    // Anything booked, or nothing skipped, stays an ordinary reserved plan.
+    expect(windowsClosed(plan({ state: "reserved", execution: exec(0, 0) }))).toBe(false);
+    const someBooked = plan({ state: "reserved", execution: exec(4, 3) });
+    expect(windowsClosed(someBooked)).toBe(false);
+    expect(planPrimary(someBooked, true).kind).toBe("link");
+    expect(planHeaderTail(someBooked)).toBe("booked");
   });
 });

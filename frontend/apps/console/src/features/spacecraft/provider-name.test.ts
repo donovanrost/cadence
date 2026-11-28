@@ -49,6 +49,28 @@ describe("provider name words and reads (#1201)", () => {
     expect(stagedProviderName(null, ENDPOINT)).toBeNull();
   });
 
+  it("words source_ref_used_by_spacecraft with the other craft's name (#1214)", () => {
+    expect(
+      providerNameError(
+        preview([
+          {
+            path: "source_ref",
+            message: "LUTHIEN-7 already uses this provider name.",
+            code: "source_ref_used_by_spacecraft",
+            details: { spacecraft_name: "LUTHIEN-7" },
+          },
+        ]),
+        "EARENDIL-312",
+      ),
+    ).toBe("LUTHIEN-7 already uses this provider name. Use another name.");
+    expect(
+      providerNameError(
+        preview([{ path: "source_ref", message: "Used.", code: "source_ref_used_by_spacecraft" }]),
+        "EARENDIL-312",
+      ),
+    ).toBe("Another spacecraft already uses this provider name. Use another name.");
+  });
+
   it("words source_ref_taken; another error on the field reads as the server's", () => {
     expect(
       providerNameError(

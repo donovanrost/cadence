@@ -6,9 +6,8 @@ defmodule Cadence.Management.Providers.ProviderAccountDetail do
   The console adapter adds the PA1 row and permissions (composition, `ProviderAccountDirectory`).
   """
 
-  alias Cadence.Accounts
-  alias Cadence.Accounts.MemberNames
   alias Cadence.Auth.Scope
+  alias Cadence.Control.ActorRef
   alias Cadence.GroundNetworks.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
   alias Cadence.Missions
 
@@ -47,15 +46,14 @@ defmodule Cadence.Management.Providers.ProviderAccountDetail do
   end
 
   @doc """
-  The people who granted or revoked `grants` who are active members of `organization_id`, with
-  their display names (nil when they have none): `grant_row/3`'s `people`, one lookup per read.
+  The scoped actor lookup for everyone who granted or revoked the listed grants.
   """
-  @spec people(binary(), [struct()]) :: %{binary() => binary() | nil}
+  @spec people(binary(), [struct()]) :: ActorRef.names()
   def people(organization_id, grants),
     do:
-      MemberNames.members(
+      ActorRef.names(
         organization_id,
-        grants |> Enum.flat_map(&[&1.granted_by, &1.revoked_by]) |> Enum.filter(&is_binary/1)
+        Enum.flat_map(grants, &[&1.granted_by, &1.revoked_by])
       )
 
   @doc """
@@ -106,23 +104,12 @@ defmodule Cadence.Management.Providers.ProviderAccountDetail do
     end
   end
 
-  # #146 (#468): a person is named, and keeps their id, only while an active member of the
-  # account's organization, never by email. A person who isn't (a platform admin, someone who
-  # has left) reads id and name nil; an id that isn't a person reads nil, as before.
   defp person(user_id, people) when is_binary(user_id) do
-    case Map.fetch(people, user_id) do
-      {:ok, name} -> %{id: user_id, name: name}
-      :error -> outsider(user_id)
+    case ActorRef.ref(user_id, people) do
+      %{kind: "system"} -> nil
+      actor -> Map.take(actor, [:id, :name])
     end
   end
 
   defp person(_none, _people), do: nil
-
-  # Only for ids that aren't members: whether the id is a person at all.
-  defp outsider(id) do
-    case Accounts.fetch_user(id) do
-      {:ok, _person} -> %{id: nil, name: nil}
-      _unknown -> nil
-    end
-  end
 end

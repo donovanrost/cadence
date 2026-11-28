@@ -5,6 +5,16 @@ defmodule Cadence.Protocol.ProtocolAnomaly do
 
   alias Cadence.Ids
 
+  @kinds ~w(frame_decode_dropped frame_reassembly_error frame_sequence_discontinuity
+            master_channel_frame_count_discontinuity partial_packet_on_frame_count_discontinuity
+            orphan_packet_continuation first_header_pointer_resynchronization
+            continuation_decode_failed invalid_space_packet oid_validation_failed scid_mismatch
+            relay_origin_archived relay_origin_unroutable relay_origin_unavailable)a
+
+  @doc "The closed vocabulary of anomaly kinds (the console wire's, `docs/apogee/api/ops.md`)."
+  @spec kinds() :: [anomaly_kind()]
+  def kinds, do: @kinds
+
   @type anomaly_kind ::
           :frame_decode_dropped
           | :frame_reassembly_error

@@ -144,6 +144,10 @@ defmodule CadenceWeb.Router do
       # -- Ops (owner: api-ops). Contracts: docs/apogee/api/ops.md
       get("/fleet", FleetController, :show)
       get("/alarms", AlarmController, :index)
+      # #1211: protocol anomalies, the relay refusals among them (owner: api-ops).
+      get("/protocol-anomalies", ProtocolAnomalyController, :index)
+      get("/protocol-anomalies/summary", ProtocolAnomalyController, :summary)
+      get("/protocol-anomalies/open-refusals", ProtocolAnomalyController, :open_refusals)
       get("/telemetry/points", TelemetryPointController, :index)
       # Compose B2 "Now" (owner: api): latest values for a few points across many spacecraft.
       post("/telemetry/latest", TelemetryLatestController, :latest)

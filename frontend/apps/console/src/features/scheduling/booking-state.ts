@@ -82,6 +82,8 @@ const REASONS = {
   provider_configuration_failure: ["the provider setup failed", SETUP],
   provider_rejected: ["the provider rejected it", null],
   provider_failed: ["the provider couldn't book it", null],
+  // #355 (#1205): Cadence skipped it at booking time; the provider was never asked.
+  opportunity_expired: ["its booking window closed before Cadence could book it", null],
 } as const satisfies Readonly<Record<string, readonly [string, Next | null]>>;
 /** Operator resolutions: "marked not booked by Mira K. at 10:52Z" (U29; else "by an operator"). */
 const OPERATOR = {
@@ -107,7 +109,8 @@ export function reasonWords(
   code: string | null | undefined,
   booking?: Booking,
 ): { text: string; next: Next | null } {
-  const quoted = booking?.detail ? ` ("${booking.detail}")` : "";
+  // A skip is Cadence's own, never the provider's text (#355).
+  const quoted = booking?.detail && !booking.skipped ? ` ("${booking.detail}")` : "";
   if (!code) return { text: `the provider didn't say why${quoted}`, next: null };
   if (isKeyOf(OPERATOR, code)) {
     const operator = OPERATOR[code];
@@ -192,6 +195,7 @@ export function isBooking(state: PlanState): boolean {
     case "failed":
     case "unconfirmed":
     case "interrupted":
+    case "windows_closed":
       return true;
     case "draft":
     case "pending_approval":
@@ -200,4 +204,23 @@ export function isBooking(state: PlanState): boolean {
     case "unrecognized":
       return false;
   }
+}
+
+/** #355 (#1205): the plan-level line when nothing was booked because every window closed. */
+export const WINDOWS_CLOSED_LINE =
+  "No passes were booked: every booking window closed before booking.";
+
+/**
+ * #355: the terminal windows_closed state, or (a guard) a reserved plan whose counts say every
+ * pass was skipped: reserved_count 0 and skipped_count above 0. Either reads as windows closed.
+ */
+export function windowsClosed(
+  plan: Readonly<{
+    state: PlanState;
+    execution: Readonly<{ reserved_count: number; skipped_count: number }> | null;
+  }>,
+): boolean {
+  if (plan.state === "windows_closed") return true;
+  const e = plan.execution;
+  return plan.state === "reserved" && e !== null && e.reserved_count === 0 && e.skipped_count > 0;
 }

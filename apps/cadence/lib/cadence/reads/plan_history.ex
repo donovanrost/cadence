@@ -14,9 +14,6 @@ defmodule Cadence.Reads.PlanHistory do
   At most #{200} versions and #{500} decisions (newest kept), `truncated` past either.
   """
 
-  alias Cadence.Accounts
-  alias Cadence.Accounts.MemberNames
-  alias Cadence.Auth
   alias Cadence.ContactPlanning.{ContactPlanApprovals, ContactPlans, PlanSubmissions}
   alias Cadence.Control.ActorRef
   alias Cadence.Control.PlanSkippedPasses
@@ -32,20 +29,19 @@ defmodule Cadence.Reads.PlanHistory do
         versions = ContactPlans.list_versions(org, mission, plan_id)
         approvals = ContactPlanApprovals.list(org, mission, plan_id)
         rounds = PlanSubmissions.list(org, mission, plan_id)
+        shown_versions = Enum.take(versions, @max_versions)
+        names = actor_names(org, shown_versions, rounds, approvals)
 
         decisions =
           org
-          |> decisions_with_labels(mission, rounds, approvals)
+          |> decisions_with_labels(mission, rounds, approvals, names)
           |> Enum.map(&with_skipped(&1, org, mission, plan_id))
 
         {:ok,
          %{
            plan_id: plan_id,
            latest_version: latest.version,
-           versions:
-             versions
-             |> Enum.take(@max_versions)
-             |> versions_with_creators(org, approvals, rounds),
+           versions: Enum.map(shown_versions, &version(&1, names, approvals, rounds)),
            decisions: Enum.take(decisions, @max_decisions),
            truncated: length(versions) > @max_versions or length(decisions) > @max_decisions
          }}
@@ -55,21 +51,13 @@ defmodule Cadence.Reads.PlanHistory do
     end
   end
 
-  # One membership lookup for every person who created a listed version (api on #503).
-  defp versions_with_creators(versions, org, approvals, rounds) do
-    people =
-      MemberNames.members(org, versions |> Enum.map(& &1.created_by) |> Enum.filter(&is_binary/1))
-
-    Enum.map(versions, &version(&1, {org, people}, approvals, rounds))
-  end
-
-  defp version(version, org_people, approvals, rounds) do
+  defp version(version, names, approvals, rounds) do
     latest = Enum.find(approvals, &(&1.contact_plan_version == version.version))
 
     %{
       version: version.version,
       created_at: version.created_at,
-      created_by: creator(org_people, version.created_by),
+      created_by: creator(names, version.created_by),
       rationale: version.rationale,
       content_sha256: version.content_sha256,
       selected: length(version.selected_snapshot_ids || []),
@@ -81,8 +69,8 @@ defmodule Cadence.Reads.PlanHistory do
   end
 
   # ux U73: each acknowledgement and exception names its requirement and spacecraft.
-  defp decisions_with_labels(org, mission, rounds, approvals) do
-    decisions = decisions(rounds, approvals, actor_names(org, rounds, approvals))
+  defp decisions_with_labels(org, mission, rounds, approvals, names) do
+    decisions = decisions(rounds, approvals, names)
 
     refs =
       Enum.flat_map(decisions, fn d ->
@@ -117,14 +105,12 @@ defmodule Cadence.Reads.PlanHistory do
     })
   end
 
-  # #146 (#468): every stored actor in the history (rounds' and decisions' documents) is named
-  # through ActorRef, one lookup per read: an active member of the plan's organization by name,
-  # anyone else with id and name nil, never by a stored name or an email an older row holds.
-  defp actor_names(org, rounds, approvals),
+  defp actor_names(org, versions, rounds, approvals),
     do:
       ActorRef.names(
         org,
-        Enum.map(rounds, & &1.actor_document) ++ Enum.map(approvals, &approval_document/1)
+        Enum.map(versions, & &1.created_by) ++
+          Enum.map(rounds, & &1.actor_document) ++ Enum.map(approvals, &approval_document/1)
       )
 
   # The decision's own actor columns say who; ActorRef never reads a stored name.
@@ -203,22 +189,11 @@ defmodule Cadence.Reads.PlanHistory do
   defp creator(_org_people, "cadence" <> _ = id), do: %{kind: "system", id: id, name: "Cadence"}
   defp creator(_org_people, "system" <> _ = id), do: %{kind: "system", id: id, name: "Cadence"}
 
-  # #146 (#468): a person is named, and keeps their id, only while an active member of the
-  # mission's organization; any other person reads id and name nil, never an email.
-  defp creator({_org, people}, id) when is_map_key(people, id),
-    do: %{kind: "user", id: id, name: people[id]}
-
-  defp creator({org, _people}, id) do
-    case Accounts.fetch_user(id) do
-      {:ok, _person} ->
-        %{kind: "user", id: nil, name: nil}
-
-      _not_user ->
-        case Auth.fetch_service_identity(org, id) do
-          {:ok, service} -> %{kind: "service_identity", id: id, name: service.display_name}
-          # ca-security on #503: an id that's neither a person nor a service isn't echoed.
-          _not_service -> %{kind: "system", id: nil, name: nil}
-        end
+  defp creator(names, id) do
+    case ActorRef.ref(id, names) do
+      %{kind: "user"} = actor -> actor
+      %{kind: "service", id: ^id} = actor -> %{actor | kind: "service_identity"}
+      _unidentified -> %{kind: "system", id: nil, name: nil}
     end
   end
 end

@@ -3,6 +3,6 @@ defmodule CadenceWeb.Console.PassJSON do
 
   @spec passes(map()) :: map()
   def passes(result) do
-    Map.take(result, [:from, :to, :truncated, :passes, :counts])
+    Map.take(result, [:from, :to, :truncated, :passes, :counts, :history_counts])
   end
 end

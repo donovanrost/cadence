@@ -133,7 +133,8 @@ defmodule Cadence.Runtime.RelayHandoff do
     case Breaker.acquire(namespace, mission, endpoint, started, lease) do
       # Open, or a probe is already in flight: no attempt at all.
       :refuse ->
-        {:unavailable, %{attempts: 0, elapsed_ms: 0, reason: "circuit_open"}}
+        {:unavailable,
+         %{attempts: 0, elapsed_ms: 0, reason: "circuit_open", cause: "circuit_open"}}
 
       # Half-open: this evidence is the one probe, with one attempt.
       :probe ->
@@ -197,7 +198,8 @@ defmodule Cadence.Runtime.RelayHandoff do
         elapsed = now_ms() - state.started
 
         if elapsed + backoff + settings[:attempt_timeout_ms] > state.window do
-          {:unavailable, %{attempts: n, elapsed_ms: elapsed, reason: inspect(reason)}}
+          {:unavailable,
+           %{attempts: n, elapsed_ms: elapsed, reason: inspect(reason), cause: cause(reason)}}
         else
           warn_first_failure(n, endpoint, mission, reason, state.window)
           Process.sleep(backoff)
@@ -205,6 +207,15 @@ defmodule Cadence.Runtime.RelayHandoff do
         end
     end
   end
+
+  # What identical failures share, whatever their detail (a pid, a timeout): the reason's name.
+  defp cause(reason) when is_atom(reason), do: Atom.to_string(reason)
+
+  defp cause(reason)
+       when is_tuple(reason) and tuple_size(reason) > 0 and is_atom(elem(reason, 0)),
+       do: Atom.to_string(elem(reason, 0))
+
+  defp cause(_reason), do: "unknown"
 
   defp warn_first_failure(1, endpoint, mission, reason, window) do
     Logger.warning(
@@ -293,7 +304,8 @@ defmodule Cadence.Runtime.RelayHandoff do
         attempts: info.attempts,
         waited_ms: info.elapsed_ms,
         window_ms: settings[:window_ms],
-        reason: info.reason
+        reason: info.reason,
+        cause: info.cause
       }
     })
   end

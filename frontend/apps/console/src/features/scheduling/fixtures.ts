@@ -17,6 +17,7 @@ export function booking(
     retryable: null,
     retry_after_seconds: null,
     resolved: null,
+    skipped: false,
     ...extra,
   };
 }

@@ -60,6 +60,20 @@ defmodule CadenceWeb.Console.ContactWindowScaleAPITest do
     descending = collect(c, "/passes", "passes", Map.put(params, "order", "desc"), counts)
     assert Enum.map(descending, & &1["spacecraft_id"]) == Enum.reverse(c.spacecraft_ids)
 
+    history = get_page(c, "/passes", %{"view" => "history", "station" => "FLEET", "limit" => 137})
+
+    assert %{
+             "data" => %{
+               "history_counts" => %{"confirmed" => 1_000, "canceled" => 1},
+               "counts" => %{"total" => 1_001},
+               "passes" => history_page
+             },
+             "meta" => %{"next_cursor" => history_cursor}
+           } = history
+
+    assert length(history_page) == 137
+    assert is_binary(history_cursor)
+
     assert %{"meta" => %{"next_cursor" => cursor}} = get_page(c, "/passes", params)
 
     assert %{"error" => %{"code" => "invalid_params", "details" => %{"cursor" => _}}} =
