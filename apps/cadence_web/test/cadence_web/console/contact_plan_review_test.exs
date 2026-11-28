@@ -2,7 +2,11 @@ defmodule CadenceWeb.Console.ContactPlanReviewTest do
   @moduledoc "Send back (reject) a plan waiting for approval."
   use CadenceWeb.ConnCase, async: false
 
+  import Ecto.Query
+
+  alias Cadence.Accounts.{OrganizationMembershipRow, UserRow}
   alias Cadence.ContactPlanning.PlanSubmissions
+  alias Cadence.Repo
   alias CadenceWeb.{ContactPlanningFixtures, TestFixtures}
 
   setup do
@@ -27,6 +31,46 @@ defmodule CadenceWeb.Console.ContactPlanReviewTest do
 
   defp post_as(c, user, path, body),
     do: user |> TestFixtures.member_conn() |> post(c.base <> path, body)
+
+  test "plan history scopes version authors and decision actors to current membership", c do
+    assert %{"data" => %{"state" => "pending_approval"}} =
+             c
+             |> post_as(c.member, "/#{c.plan_id}/submit", %{
+               "expected_version" => 1,
+               "operation_id" => "member-history"
+             })
+             |> json_response(200)
+
+    id = c.member.user_id
+    user = from(u in UserRow, where: u.user_id == ^id)
+    Repo.update_all(user, set: [display_name: "Plan Author"])
+    assert_history_actor(c, %{"kind" => "user", "id" => id, "name" => "Plan Author"})
+
+    Repo.update_all(user, set: [display_name: ""])
+    assert_history_actor(c, %{"kind" => "user", "id" => id, "name" => nil})
+
+    Repo.update_all(
+      from(m in OrganizationMembershipRow,
+        where: m.organization_id == ^c.org_id and m.user_id == ^id
+      ),
+      set: [lifecycle_state: "revoked"]
+    )
+
+    assert_history_actor(c, %{"kind" => "user", "id" => nil, "name" => nil})
+  end
+
+  defp assert_history_actor(c, expected) do
+    history =
+      c.admin
+      |> TestFixtures.member_conn()
+      |> get(c.base <> "/#{c.plan_id}/history")
+      |> json_response(200)
+      |> Map.fetch!("data")
+
+    assert [%{"created_by" => ^expected}] = history["versions"]
+    assert [%{"kind" => "submitted", "actor" => ^expected}] = history["decisions"]
+    refute inspect(history) =~ c.member.email
+  end
 
   test "an approver sends a pending plan back to draft with a reason; refusals are coded", c do
     assert c.admin

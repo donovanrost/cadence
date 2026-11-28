@@ -14,9 +14,7 @@ defmodule Cadence.Reads.PassContactRecord do
   Contract: docs/apogee/api/contacts.md § Contact record.
   """
 
-  alias Cadence.Accounts
-  alias Cadence.Accounts.MemberNames
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.{ActorRef, Contacts}
 
   @max_paths 100
   @max_listed 200
@@ -100,7 +98,7 @@ defmodule Cadence.Reads.PassContactRecord do
            cursor
          ) do
       {:ok, page} ->
-        people = MemberNames.members(org, Enum.map(page.entries, & &1.created_by))
+        people = ActorRef.names(org, Enum.map(page.entries, & &1.created_by))
 
         {:ok,
          %{
@@ -206,29 +204,18 @@ defmodule Cadence.Reads.PassContactRecord do
 
   defp tagged(values, side), do: values |> Enum.uniq() |> Enum.map(&%{id: &1, side: side})
 
-  # As plan history's created_by: a person, Cadence itself, or an id we can't name. A person is
-  # named, and keeps their id, only while an active member of the mission's organization
-  # (`people`, one lookup per page; #146, #468); any other person reads id and name nil.
   defp creator(nil, _people), do: nil
   defp creator("cadence" <> _ = id, _people), do: %{kind: "system", id: id, name: "Cadence"}
   defp creator("system" <> _ = id, _people), do: %{kind: "system", id: id, name: "Cadence"}
 
   defp creator(id, people) when is_binary(id) do
-    case Map.fetch(people, id) do
-      {:ok, name} -> %{kind: "user", id: id, name: name}
-      :error -> outsider(id)
+    case ActorRef.ref(id, people) do
+      %{kind: "system"} -> %{kind: nil, id: nil, name: nil}
+      actor -> actor
     end
   end
 
   defp creator(_other, _people), do: nil
-
-  # Only for ids that aren't members: whether the id is a person at all.
-  defp outsider(id) do
-    case Accounts.fetch_user(id) do
-      {:ok, _person} -> %{kind: "user", id: nil, name: nil}
-      _other -> %{kind: nil, id: id, name: nil}
-    end
-  end
 
   defp text(nil), do: nil
   defp text(value), do: to_string(value)
