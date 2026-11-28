@@ -102,7 +102,9 @@ export function providerNameError(preview: Preview, spacecraft: string): string 
         // compared-as-text: error paths are the kind schema's field paths, an open set (fe-setup).
         if (problem.path !== "source_ref") continue;
         const code = problem.code;
-        return code && isKnown(code) ? FIELD_WORDS[code](spacecraft) : problem.message;
+        return code && isKnown(code)
+          ? FIELD_WORDS[code](spacecraft, problem.details?.spacecraft_name ?? null)
+          : problem.message;
       }
   return null;
 }
@@ -124,8 +126,14 @@ export function otherProblems(preview: Preview): readonly string[] {
 /** source_ref_taken on its field. */
 export const takenLine = (spacecraft: string): string =>
   `Another source endpoint of ${spacecraft} already uses this provider name. Use another name.`;
-const FIELD_WORDS: Readonly<Record<FieldErrorCode, (spacecraft: string) => string>> = {
-  source_ref_taken: takenLine,
+/** source_ref_used_by_spacecraft (#1214): another craft of the mission already has that name. */
+export const usedByLine = (other: string | null): string =>
+  `${other ?? "Another spacecraft"} already uses this provider name. Use another name.`;
+const FIELD_WORDS: Readonly<
+  Record<FieldErrorCode, (spacecraft: string, other: string | null) => string>
+> = {
+  source_ref_taken: (spacecraft) => takenLine(spacecraft),
+  source_ref_used_by_spacecraft: (_spacecraft, other) => usedByLine(other),
 };
 
 /** 409 path_already_staged: someone else's open change already sets it; the way back is that change. */

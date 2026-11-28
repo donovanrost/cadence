@@ -47,7 +47,7 @@ export const holdReasons = [
 ] as const;
 export type HoldReason = (typeof holdReasons)[number];
 /** Validation errors' codes the console words on their field (#1201: a taken provider name). */
-export const fieldErrorCodes = ["source_ref_taken"] as const;
+export const fieldErrorCodes = ["source_ref_taken", "source_ref_used_by_spacecraft"] as const;
 export type FieldErrorCode = (typeof fieldErrorCodes)[number];
 /** A reason as text: its key, or the server's own (an item is a diagnostic either way). */
 export const reasonText = (reason: HoldReason | Unrecognized): string =>
@@ -89,8 +89,15 @@ const previewItem = object({
       object({
         path: string,
         message: string,
-        /** A field error's own code, where the kind gives one (#1196 source_ref_taken). */
+        /** A field error's own code, where the kind gives one (#1196 source_ref_taken, #1214). */
         code: decoders.optional(nullable(decoders.knownText(fieldErrorCodes))),
+        // Lenient: each code sends details of its own shape; only the other craft's name is read
+        // (#1214 source_ref_used_by_spacecraft: spacecraft_id, spacecraft_name).
+        details: decoders.optional((v: unknown) =>
+          isRecord(v) && typeof v["spacecraft_name"] === "string"
+            ? { spacecraft_name: v["spacecraft_name"] }
+            : null,
+        ),
       }),
       200,
     ),
