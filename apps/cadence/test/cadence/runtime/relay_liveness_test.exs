@@ -101,15 +101,21 @@ defmodule Cadence.Runtime.RelayLivenessTest do
 
     # Closed: the whole window.
     assert {:ok, first} = RelayHandoff.run(namespace, ev, with_gone)
-    assert [%{metadata: %{attempts: attempts}}] = unavailable(first)
+    assert [%{metadata: %{attempts: attempts, cause: cause}}] = unavailable(first)
     assert attempts > 1
+
+    # What identical failures share: the reason's name, never a pid or a timeout (#1211 groups on it).
+    assert is_binary(cause) and cause =~ ~r/^[a-z_]+$/
     assert attempts_seen() == attempts
     assert Breaker.open?(namespace, c.mission.mission_id, gone, now_ms())
 
     # Open: no attempt at all, however many evidences come.
     for _evidence <- 1..3 do
       assert {:ok, refused} = RelayHandoff.run(namespace, ev, with_gone)
-      assert [%{metadata: %{attempts: 0, reason: "circuit_open"}}] = unavailable(refused)
+
+      assert [%{metadata: %{attempts: 0, reason: "circuit_open", cause: "circuit_open"}}] =
+               unavailable(refused)
+
       assert refused.relayed_results == []
     end
 
