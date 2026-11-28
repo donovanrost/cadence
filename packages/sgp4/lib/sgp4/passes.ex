@@ -9,10 +9,10 @@ defmodule Sgp4.Passes do
     LOS, refined by bisection to 1 s; the TCA is found by golden section to 1 s.
   - **Window ends.** A pass that overlaps the window is found whole: one above the mask at the
     window start is traced back to its AOS, one still open at the end is traced on to its LOS.
-    Both directions are bounded by the spacecraft's synodic period, 2π / (n − ω⊕), which no pass
-    can outlast at any near-earth period or mask. A pass with no crossing inside the bound is
-    listed in the result's `unbracketed` as `{:error, :pass_not_bracketed, ...}`, never given a
-    clipped time.
+    For near-Earth orbits both directions are bounded by the synodic period, 2π / (n − ω⊕).
+    Deep-space searches look up to two days beyond each window edge. Near-geosynchronous
+    spacecraft can stay visible much longer, so a missing crossing is reported in
+    `unbracketed` as `{:error, :pass_not_bracketed, ...}` without inventing a boundary.
   - **Short passes.** A pass shorter than the grid step can fall between two grid points and be
     missed; at 60 s that is a grazing pass shorter than any schedulable contact.
 
@@ -25,6 +25,7 @@ defmodule Sgp4.Passes do
   import Sgp4.Constants, only: [omega_earth_rad_min: 0, twopi: 0]
 
   @default_step_s 60
+  @deep_space_boundary_min 2 * 1440.0
 
   @type unbracketed :: {:error, :pass_not_bracketed, %{station_id: term(), near: DateTime.t()}}
   @type result :: %{
@@ -54,12 +55,16 @@ defmodule Sgp4.Passes do
     {:sgp4_error, reason, t} -> {:error, {reason, at(sat, t)}}
   end
 
-  @doc "Minutes for the spacecraft to come round again relative to a co-rotating station."
-  @spec synodic_min(Satellite.t()) :: float()
-  def synodic_min(%Satellite{no: no}), do: twopi() / (no - omega_earth_rad_min())
+  @doc "Minutes to come round relative to a co-rotating station, or `:infinity` at corotation."
+  @spec synodic_min(Satellite.t()) :: float() | :infinity
+  def synodic_min(%Satellite{no: no}) when no == omega_earth_rad_min(), do: :infinity
+  def synodic_min(%Satellite{no: no}), do: twopi() / abs(no - omega_earth_rad_min())
+
+  defp boundary_min(%Satellite{deep_space: nil} = sat), do: synodic_min(sat)
+  defp boundary_min(%Satellite{}), do: @deep_space_boundary_min
 
   defp run(sat, stations, t_from, t_to, step) do
-    bound = synodic_min(sat)
+    bound = boundary_min(sat)
     n = ceil((t_to - t_from) / step)
     position = Refine.ecef(sat, t_from)
 

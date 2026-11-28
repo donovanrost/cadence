@@ -2,9 +2,7 @@ defmodule Sgp4.Test.Vallado do
   @moduledoc """
   Reads Vallado's verification set (test/fixtures): the element sets in `SGP4-VER.TLE`, with
   each case's start, stop and step in minutes after line 2, and the reference positions and
-  velocities in `tmatverDec2015.out` (Vallado's MATLAB run of the same set, which agrees with the
-  C++ `tcppver.out` to well under a millimetre). Both files are data from CelesTrak's archive of
-  AIAA 2006-6753; this module only parses them.
+  velocities in `tmatverDec2015.out`, from CelesTrak's archive of AIAA 2006-6753.
   """
 
   @fixtures Path.expand("../fixtures", __DIR__)
@@ -36,6 +34,21 @@ defmodule Sgp4.Test.Vallado do
     |> Enum.reverse()
     |> Enum.chunk_by(&elem(&1, 0))
     |> Enum.map(fn [{id, _} | _] = rows -> {id, Enum.map(rows, &elem(&1, 1))} end)
+  end
+
+  @doc """
+  Case 23599 at the same 37 fixture epochs, generated with the Vallado C++ implementation in
+  python-sgp4 2.27: `Satrec.twoline2rv(line1, line2, WGS72).sgp4_tsince(t)` in improved mode.
+  The archived MATLAB rows for this low-inclination case were generated in AFSPC mode.
+  """
+  def improved_23599 do
+    @fixtures
+    |> Path.join("23599-improved.out")
+    |> File.stream!()
+    |> Enum.map(fn line ->
+      [t, x, y, z, vx, vy, vz] = String.split(line)
+      row(t, {x, y, z}, {vx, vy, vz})
+    end)
   end
 
   defp row(t, {x, y, z}, {vx, vy, vz}),

@@ -53,8 +53,7 @@ defmodule Cadence.GroundNetworks.PredictedPasses.Store do
     {count, _} =
       organization_id
       |> mission(mission_id)
-      # No pass lasts a day, so the AOS bound lets the AOS indexes find them.
-      |> where([row], row.aos > ^DateTime.add(after_time, -86_400) and row.los > ^after_time)
+      |> where([row], row.los > ^after_time)
       |> scoped(scope)
       |> Repo.delete_all()
 

@@ -40,16 +40,18 @@ defmodule Cadence.GroundNetworks.PredictedPasses.SearchBasisTest do
   test "a full run records the propagated spacecraft and the located stations from its start",
        c do
     basis = basis(c)
-    [set] = ElementSets.current_for(c.org, c.mission, [c.a])
+    sets = ElementSets.current_for(c.org, c.mission, [c.a, c.deep])
     horizon = DateTime.add(@now, 7 * @day)
 
-    assert basis["spacecraft"] == %{
-             c.a => %{
+    assert MapSet.new(Map.keys(basis["spacecraft"])) == MapSet.new([c.a, c.deep])
+
+    for set <- sets do
+      assert basis["spacecraft"][set.spacecraft_id] == %{
                "element_set_id" => set.element_set_id,
                "from" => DateTime.to_iso8601(@now),
                "to" => DateTime.to_iso8601(horizon)
              }
-           }
+    end
 
     assert Map.keys(basis["stations"]) == [c.svalbard]
 

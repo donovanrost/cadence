@@ -61,7 +61,7 @@ defmodule Cadence.GroundNetworks.PredictedPassesTest do
     assert length(passes) == inserted
 
     assert passes |> Enum.map(& &1.spacecraft_id) |> Enum.uniq() |> Enum.sort() ==
-             Enum.sort([c.a, c.b])
+             Enum.sort([c.a, c.b, c.deep])
 
     assert passes |> Enum.map(& &1.ground_station_id) |> Enum.uniq() |> Enum.sort() ==
              Enum.sort([c.svalbard, c.hawaii])
@@ -80,7 +80,38 @@ defmodule Cadence.GroundNetworks.PredictedPassesTest do
 
     state = Store.state(c.org, c.mission)
     assert state.horizon_end == horizon_end
-    assert state.unpropagated == %{c.deep => "deep_space_not_supported"}
+    assert state.unpropagated == %{}
+  end
+
+  test "a deep-space pass remains in the page and replacement scope days after AOS", c do
+    [set] = ElementSets.current_for(c.org, c.mission, [c.deep])
+    aos = DateTime.add(@now, -2 * @day)
+    los = DateTime.add(@now, 3600)
+    id = "predicted_pass_long"
+
+    assert 1 =
+             Store.insert!(c.org, c.mission, @now, [
+               %{
+                 predicted_pass_id: id,
+                 spacecraft_id: c.deep,
+                 ground_station_id: c.hawaii,
+                 element_set_id: set.element_set_id,
+                 aos: aos,
+                 tca: @now,
+                 los: los,
+                 max_elevation_deg: 45.0,
+                 aos_azimuth_deg: nil,
+                 los_azimuth_deg: nil
+               }
+             ])
+
+    params = %{from: @now, to: los}
+
+    assert {:ok, %{passes: [%{predicted_pass_id: ^id}]}} =
+             PredictedPasses.page(c.org, c.mission, params)
+
+    assert 1 = Store.delete_after!(c.org, c.mission, @now, {:spacecraft, [c.deep]})
+    assert {:ok, %{passes: []}} = PredictedPasses.page(c.org, c.mission, params)
   end
 
   test "a new current element set replaces only that spacecraft's passes from now on", c do

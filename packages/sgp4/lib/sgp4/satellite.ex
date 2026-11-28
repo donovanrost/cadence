@@ -1,14 +1,23 @@
 defmodule Sgp4.Satellite do
   @moduledoc """
-  An element set initialized for near-earth SGP4: the mean elements in radians and rad/min (the
-  mean motion un-Kozai'd), plus the coefficients `Sgp4.Init` derives once so that each
-  propagation is a fixed amount of arithmetic.
+  An element set initialized for SGP4 or SDP4. The mean elements are in radians and rad/min
+  (un-Kozai'd mean motion). The coefficients are computed once by `Sgp4.Init`.
 
   Build one with `Sgp4.init/1`; the fields are internal to the propagator.
   """
 
   @enforce_keys [:epoch, :jd_epoch, :gmst_epoch, :no, :ecco, :inclo, :isimp, :coefficients]
-  defstruct [:epoch, :jd_epoch, :gmst_epoch, :no, :ecco, :inclo, :isimp, :coefficients]
+  defstruct [
+    :epoch,
+    :jd_epoch,
+    :gmst_epoch,
+    :no,
+    :ecco,
+    :inclo,
+    :isimp,
+    :coefficients,
+    :deep_space
+  ]
 
   # The coefficients, in the order `Sgp4.Propagator` matches them: one tuple, so a propagation
   # reads them in a single match.

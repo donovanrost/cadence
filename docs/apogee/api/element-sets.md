@@ -161,5 +161,5 @@ field, and `details.message` says why.
 | `element_set_unsupported_reference` | An OMM supplies `CENTER_NAME` other than `EARTH`, `REF_FRAME` other than `TEME` or `TIME_SYSTEM` other than `UTC` (`details.field`, `details.expected`); each key is optional |
 | `element_set_batch_too_large` | A bulk request carries more than 1,000 items |
 
-Deep-space sets (a period of 225 min or more) are stored. Prediction refuses them with
-`deep_space_not_supported` until the SDP4 slice lands (#732, slice 7).
+Pass prediction uses SDP4 for a stored set whose corrected orbital period is 225 min or more
+(#732, slice 7).
