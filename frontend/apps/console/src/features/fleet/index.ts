@@ -26,6 +26,7 @@ export {
   matrixNaturalHeight,
   type MatrixLayout,
 } from "./matrix.ts";
+export { worstPointLabel, worstPointWhen } from "./worstPoint.ts";
 export { default as FleetMatrix } from "./FleetMatrix.vue";
 export { default as FleetStatStrip } from "./FleetStatStrip.vue";
 export { fleetSubset, statTiles, type StatTile } from "./stats.ts";

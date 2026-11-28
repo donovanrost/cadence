@@ -4,6 +4,7 @@ import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef } from
 import { RouterLink } from "vue-router";
 import { formatDuration, plural, ApStatusMark } from "@/ui";
 import { useCoarseNow } from "./coarseClock.ts";
+import { worstPointLabel } from "./worstPoint.ts";
 import type { FleetSpacecraft } from "./api.ts";
 import { fitMatrix, fleetOpState, fleetStateWord, layoutMatrix, splitRows } from "./matrix.ts";
 import PlanePicker from "./PlanePicker.vue";
@@ -107,7 +108,8 @@ const inspector = computed(() => {
   const sc = hovered.value;
   if (!sc) return null;
   const parts = [sc.name, `SCID ${sc.scid}`, fleetStateWord(sc.state)];
-  if (sc.worst_point) parts.push(sc.worst_point.point_name);
+  // #927: live or checked when, in the inspector (no room for a new label in the cells).
+  if (sc.worst_point) parts.push(worstPointLabel(sc.worst_point, now.value));
   if (sc.last_received_at) {
     const age = (now.value - Date.parse(sc.last_received_at)) / 1000;
     parts.push(`last TLM ${formatDuration(age)}`);

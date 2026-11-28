@@ -52,6 +52,8 @@ describe("fleetReader", () => {
       limit_state: "critical",
       raw_limit_state: null,
       received_at: null,
+      source: "ground_limit",
+      evaluated_at: "2026-11-08T02:40:00Z",
     } as const;
     const fleet = fleetOf([spacecraftRow(1, { state: "critical", worst_point: point })]);
     const result = decode(fleetReader, fleet);

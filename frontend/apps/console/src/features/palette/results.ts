@@ -1,7 +1,12 @@
 import { linkByName, type ParamlessRouteName } from "@/shell";
 import type { RouteLocationRaw } from "vue-router";
 import type { OpState } from "@/ui";
-import { fleetOpState, fleetStateWord, type FleetSpacecraft } from "@/features/fleet/index.ts";
+import {
+  fleetOpState,
+  fleetStateWord,
+  worstPointLabel,
+  type FleetSpacecraft,
+} from "@/features/fleet/index.ts";
 
 /**
  * ⌘K results (Palette.md). v1 searches client-side over what the console already has: the fleet
@@ -63,10 +68,16 @@ export function parseQuery(raw: string): {
   return { text, only };
 }
 
-function spacecraftItem(sc: FleetSpacecraft, rank: number, canCommand: boolean): PaletteItem {
+function spacecraftItem(
+  sc: FleetSpacecraft,
+  rank: number,
+  canCommand: boolean,
+  now: number,
+): PaletteItem {
   const parts = [
+    // #927: the worst point says Live or when it was checked.
     sc.worst_point
-      ? `${fleetStateWord(sc.state)} · ${sc.worst_point.point_name}`
+      ? `${fleetStateWord(sc.state)} · ${worstPointLabel(sc.worst_point, now)}`
       : fleetStateWord(sc.state),
     sc.plane === null ? null : `plane ${String(sc.plane).padStart(2, "0")}`,
     sc.profile?.name ?? null,
@@ -102,6 +113,8 @@ export function search(
   pages: readonly PageEntry[],
   /** Command entries only for viewers the server lets request commands (DECISIONS #38). */
   canCommand: boolean,
+  /** For how long ago a worst point's ground limit was checked (#927). */
+  now: number = Date.now(),
 ): PaletteItem[] {
   const { text, only } = parseQuery(raw);
   if (only === "commands" || only === "stations") return [];
@@ -111,7 +124,7 @@ export function search(
     .map((sc) => ({ sc, rank: spacecraftRank(sc, text) }))
     .filter((m): m is { sc: FleetSpacecraft; rank: number } => m.rank !== null)
     .sort((a, b) => a.rank - b.rank || a.sc.scid - b.sc.scid);
-  items.push(...matched.map((m) => spacecraftItem(m.sc, m.rank, canCommand)));
+  items.push(...matched.map((m) => spacecraftItem(m.sc, m.rank, canCommand, now)));
   if (only === "spacecraft") return items;
 
   const top = matched[0]?.sc;
