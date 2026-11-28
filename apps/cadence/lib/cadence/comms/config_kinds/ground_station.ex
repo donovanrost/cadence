@@ -92,8 +92,13 @@ defmodule Cadence.Comms.ConfigKinds.GroundStation do
   end
 
   def validate(organization_id, mission_id, action, entity_id, previous, proposed) do
-    with :ok <- code_kept(action, previous, proposed),
-         do: code_free(organization_id, mission_id, entity_id, proposed)
+    with :ok <- code_kept(action, previous, proposed) do
+      previous_station = previous && new_station(organization_id, mission_id, entity_id, previous)
+
+      organization_id
+      |> new_station(mission_id, entity_id, proposed)
+      |> GroundStationStore.validate_references(previous_station)
+    end
   end
 
   # ux U25: Code is optional while none is stored; once set it can change but not be emptied
@@ -112,20 +117,6 @@ defmodule Cadence.Comms.ConfigKinds.GroundStation do
   end
 
   defp code_kept(_action, _previous, _proposed), do: :ok
-
-  defp code_free(organization_id, mission_id, entity_id, %{"code" => code})
-       when is_binary(code) do
-    taken? =
-      organization_id
-      |> GroundStationStore.list_ground_stations(mission_id)
-      |> Enum.any?(&(&1.code == code and &1.ground_station_id != entity_id))
-
-    if taken?,
-      do: {:error, [F.error("code", "#{code} is already used by another station")]},
-      else: :ok
-  end
-
-  defp code_free(_organization_id, _mission_id, _entity_id, _proposed), do: :ok
 
   # Height and mask defaults; geometry numbers are stored as floats.
   defp geometry_defaults(document) do
@@ -246,19 +237,7 @@ defmodule Cadence.Comms.ConfigKinds.GroundStation do
 
   @impl true
   def write(organization_id, mission_id, :create, id, nil, proposed, _options) do
-    station =
-      GroundStation.new(%{
-        ground_station_id: id,
-        organization_id: organization_id,
-        mission_id: mission_id,
-        display_name: proposed["display_name"],
-        code: proposed["code"],
-        provider: proposed["provider"],
-        region: proposed["region"],
-        metadata: proposed["metadata"],
-        location: location(proposed),
-        elevation_mask_deg: proposed["elevation_mask_deg"]
-      })
+    station = new_station(organization_id, mission_id, id, proposed)
 
     if station.location,
       do: :ok = StationGeometry.stage_recompute(organization_id, mission_id, [id])
@@ -305,6 +284,21 @@ defmodule Cadence.Comms.ConfigKinds.GroundStation do
 
   defp stored({:ok, station}), do: {:ok, document(station), []}
   defp stored({:error, reason}), do: {:error, reason}
+
+  defp new_station(organization_id, mission_id, id, proposed) do
+    GroundStation.new(%{
+      ground_station_id: id,
+      organization_id: organization_id,
+      mission_id: mission_id,
+      display_name: proposed["display_name"],
+      code: proposed["code"],
+      provider: proposed["provider"],
+      region: proposed["region"],
+      metadata: proposed["metadata"],
+      location: location(proposed),
+      elevation_mask_deg: proposed["elevation_mask_deg"]
+    })
+  end
 
   defp document(%GroundStation{} = station) do
     location = station.location || %{}
