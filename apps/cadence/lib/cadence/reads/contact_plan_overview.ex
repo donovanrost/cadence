@@ -21,7 +21,7 @@ defmodule Cadence.Reads.ContactPlanOverview do
     StationConflicts
   }
 
-  alias Cadence.Control.ActorRef
+  alias Cadence.Accounts.ActorRef
   alias Cadence.GroundNetworks.MissionProviders
   alias Cadence.Management.Contacts
   alias Cadence.Reads.ContactPlanOverview.Demand

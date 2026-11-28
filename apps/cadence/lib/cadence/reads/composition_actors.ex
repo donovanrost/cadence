@@ -1,6 +1,6 @@
 defmodule Cadence.Reads.CompositionActors do
   @moduledoc """
-  D2 (#543): the compositions the reads show, with their actors named (#146 via `Control.ActorRef`,
+  D2 (#543): the compositions the reads show, with their actors named (#146 via `Accounts.ActorRef`,
   #472), and the actor shape shared by `composition.created_by` and the approval read's per-layer
   importers: `%{kind, id, name, run_by}`.
 
@@ -14,7 +14,7 @@ defmodule Cadence.Reads.CompositionActors do
   Never an email: D1 stores kind and ids only. One name lookup per read.
   """
 
-  alias Cadence.Control.ActorRef
+  alias Cadence.Accounts.ActorRef
   alias Cadence.MissionModels.CompositionViews
   alias Cadence.Persistence.JsonDocument
 

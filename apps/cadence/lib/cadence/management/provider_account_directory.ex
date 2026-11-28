@@ -9,8 +9,8 @@ defmodule Cadence.Management.ProviderAccountDirectory do
   always `nil` (credentials carry no expiry yet), so there's no `expiring`.
   """
 
+  alias Cadence.Accounts.ActorRef
   alias Cadence.Auth.{Policy, Scope}
-  alias Cadence.Control.ActorRef
 
   alias Cadence.GroundNetworks.{
     MissionProvider,

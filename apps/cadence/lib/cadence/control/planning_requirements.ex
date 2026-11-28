@@ -18,7 +18,8 @@ defmodule Cadence.Control.PlanningRequirements do
     TemplateDescriptions
   }
 
-  alias Cadence.Control.{ActorRef, PlanningOperations}
+  alias Cadence.Accounts.ActorRef
+  alias Cadence.Control.PlanningOperations
   alias Cadence.Control.PlanningRequirements.Schema
   alias Cadence.SpacecraftStore
 

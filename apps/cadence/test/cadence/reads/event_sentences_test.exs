@@ -198,7 +198,7 @@ defmodule Cadence.Reads.EventSentencesTest do
              EventSentences.describe(catalog, @ctx)
   end
 
-  describe "#488: who acted, by kind (ca-ux; names through Control.ActorRef)" do
+  describe "#488: who acted, by kind (ca-ux; names through Accounts.ActorRef)" do
     setup do
       dashboard =
         entry(:dashboard_published, %{

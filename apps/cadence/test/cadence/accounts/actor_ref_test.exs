@@ -1,4 +1,4 @@
-defmodule Cadence.Control.ActorRefTest do
+defmodule Cadence.Accounts.ActorRefTest do
   @moduledoc """
   #472 (#462, #146 rule C1, as settled on #487): the shared actor helper names a person only
   while they hold an active membership in the organization being read, checked at read time.
@@ -10,10 +10,10 @@ defmodule Cadence.Control.ActorRefTest do
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.Accounts.ActorRef
   alias Cadence.Accounts.{OrganizationMembership, OrganizationMembershipRow, User, UserRow}
   alias Cadence.Auth
   alias Cadence.Auth.{Scope, ServiceIdentity, ServiceIdentityRow}
-  alias Cadence.Control.ActorRef
 
   @org "org-472"
   @other "org-472-other"
