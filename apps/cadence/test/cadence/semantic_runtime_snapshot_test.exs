@@ -72,6 +72,21 @@ defmodule Cadence.SemanticRuntimeSnapshotTest do
     assert {:invalid, :incompatible_version} = Snapshot.fetch(spec, key)
   end
 
+  # Version 4 added `applied_through`. There is no compatibility path: a snapshot of version 3 is
+  # one this version cannot use, so it is discarded and the partition recovers by replaying its
+  # journal, the normal no-snapshot path.
+  test "a snapshot from before applied_through is discarded: the partition starts empty", ctx do
+    %{spec: spec, key: key, empty: empty, writer: writer} = ctx
+    assert :ok = Store.snapshot(spec, key, writer, empty, %{"stream-a" => 7})
+    Repo.update_all(Snapshot, set: [version: 3])
+
+    assert {:invalid, :incompatible_version} = Snapshot.fetch(spec, key)
+
+    assert {:ok, recovered, _writer, resume} = Store.recover(spec, key)
+    assert recovered == empty
+    assert resume == %{}
+  end
+
   # The crash test for the snapshot design (#692): the state a recovery builds from the snapshot
   # plus a replay of the journal from the snapshot's offsets is the state, and the results, an
   # uninterrupted run produced. Equal results are equal effect ids, so the replay repeats nothing

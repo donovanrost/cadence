@@ -92,11 +92,11 @@ defmodule Cadence.Runtime.PartitionOwner.ScidRoutesCacheTest do
 
   test "a relay's routes are re-read on the relay clock, so an edited set takes effect" do
     configure(refresh_ms: 0, idle_refresh_ms: 300_000, retry_ms: 300_000)
-    edit(11, [{"sc-a", 21, :active}])
+    edit(11, [{"sc-a", 21, :active, "e-a"}])
     cache = ScidRoutesCache.build(@activation, @key)
     assert ScidRoutes.classify(cache.routes, 22) == :mismatch
 
-    edit(11, [{"sc-a", 21, :active}, {"sc-b", 22, :active}])
+    edit(11, [{"sc-a", 21, :active, "e-a"}, {"sc-b", 22, :active, "e-b"}])
     {routes, _cache} = ScidRoutesCache.current(cache, @activation, @key)
 
     assert ScidRoutes.classify(routes, 22) == {:relayed, "sc-b"}

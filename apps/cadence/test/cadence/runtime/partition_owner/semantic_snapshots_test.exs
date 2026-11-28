@@ -74,7 +74,7 @@ defmodule Cadence.Runtime.PartitionOwner.SemanticSnapshotsTest do
 
     refute state.semantic_dirty?
     assert {:ok, stored, %{@stream => 90}} = Snapshot.fetch(spec, key)
-    assert stored == state.semantic_state
+    assert SemanticSnapshots.live_state(stored) == state.semantic_state
     partition = PartitionKey.identifier(key)
     assert_receive {:semantic_snapshot_durable, ^partition, @stream, 90}
 
@@ -133,6 +133,7 @@ defmodule Cadence.Runtime.PartitionOwner.SemanticSnapshotsTest do
   } do
     at = ~U[2026-11-26 12:00:00Z]
     recovered = Map.put(state, :semantic_replay_floor, %{@stream => 400})
+
     frame = fn stream, offset -> %{journal_frame: {stream, offset, at}} end
 
     assert SemanticSnapshots.skip_replayed?(recovered, frame.(@stream, 399))
@@ -158,7 +159,12 @@ defmodule Cadence.Runtime.PartitionOwner.SemanticSnapshotsTest do
   } do
     partition = PartitionKey.identifier(key)
     SemanticSnapshotNotifier.subscribe_partition(partition)
-    recovered = Map.put(state, :semantic_replay_floor, %{@stream => 400})
+    # What the consumers compare with is where the journal is read from again: the resume offsets,
+    # not the (higher) offsets the state includes.
+    recovered =
+      state
+      |> Map.put(:semantic_resume, %{@stream => 400})
+      |> Map.put(:semantic_replay_floor, %{@stream => 450})
 
     assert :ok = SemanticSnapshots.announce_recovery(recovered)
     assert_receive {:semantic_partition_recovered, ^partition, %{@stream => 400}}
@@ -166,6 +172,34 @@ defmodule Cadence.Runtime.PartitionOwner.SemanticSnapshotsTest do
     # No semantic writer, nothing recovered, nothing announced.
     assert :ok = SemanticSnapshots.announce_recovery(%{recovered | semantic_writer: nil})
     refute_receive {:semantic_partition_recovered, _, _}, 20
+  end
+
+  # What the state includes is not the resume offset: a packet completed after the earliest
+  # incomplete frame is applied, and a replay from the resume offset must not apply it again.
+  test "a snapshot keeps what the state includes apart from where the journal resumes", ctx do
+    %{state: state, spec: spec, key: key} = ctx
+    state = %{state | semantic_snapshot_config: [interval_ms: 0, idle_ms: 0, tick_ms: nil]}
+
+    state =
+      state
+      |> process(ctx, 1)
+      |> SemanticSnapshots.track(Map.put(result(90, 100), :applied_through, 100))
+
+    assert state.semantic_resume == %{@stream => 90}
+    assert state.semantic_applied == %{@stream => 100}
+    assert {:ok, %{semantic_dirty?: false}} = SemanticSnapshots.tick(state)
+
+    assert {:ok, stored, %{@stream => 90}} = Snapshot.fetch(spec, key)
+    assert stored.applied_through == %{@stream => 100}
+
+    # A recovery skips what the state includes, and starts the journal at the resume offset.
+    assert SemanticSnapshots.replay_floor(%{@stream => 90}, stored.applied_through) ==
+             %{@stream => 100}
+
+    # A stream with no applied offset (never snapshotted, or still being tracked) floors at the resume
+    # offset, and the floor is never below it.
+    assert SemanticSnapshots.replay_floor(%{@stream => 90}, %{}) == %{@stream => 90}
+    assert SemanticSnapshots.replay_floor(%{@stream => 90}, %{@stream => 80}) == %{@stream => 90}
   end
 
   test "a resume offset never moves back, and falls back to the batch's end", %{state: state} do

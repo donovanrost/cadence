@@ -13,6 +13,7 @@ defmodule Cadence.Runtime do
   alias Cadence.Runtime.ProcessNamespace
   alias Cadence.Runtime.RealizedContactRuntime
   alias Cadence.Runtime.RealizedContactRuntimeSpec
+  alias Cadence.Runtime.RelayHandoff
 
   @doc "Drains local contacts and journals while database and archive resources remain available."
   def drain(namespace \\ ProcessNamespace.default()), do: Cadence.Runtime.Drain.run(namespace)
@@ -167,12 +168,14 @@ defmodule Cadence.Runtime do
         %RawEvidence{} = raw_evidence
       ) do
     with {:ok, _mission_runtime} <-
-           ensure_mission_started(process_namespace, raw_evidence.mission_id) do
-      MissionCoordinator.process_telemetry_ingress(
-        process_namespace,
-        raw_evidence.mission_id,
-        raw_evidence
-      )
+           ensure_mission_started(process_namespace, raw_evidence.mission_id),
+         {:ok, result} <-
+           MissionCoordinator.process_telemetry_ingress(
+             process_namespace,
+             raw_evidence.mission_id,
+             raw_evidence
+           ) do
+      RelayHandoff.run(process_namespace, raw_evidence, result)
     end
   end
 

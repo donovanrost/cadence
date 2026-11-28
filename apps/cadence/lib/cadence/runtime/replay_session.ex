@@ -66,6 +66,8 @@ defmodule Cadence.Runtime.ReplaySession do
       {:ok, partition_owner, next_partition_owners} ->
         case PartitionOwner.process_raw_evidence(partition_owner, raw_evidence) do
           {:ok, processing_result} ->
+            emit_relayed_not_routed(raw_evidence, processing_result)
+
             process_all(
               remaining,
               spec,
@@ -82,6 +84,25 @@ defmodule Cadence.Runtime.ReplaySession do
       {:error, reason} ->
         {:error, {raw_evidence.evidence_id, reason}, partition_owners}
     end
+  end
+
+  # A replay doesn't hand a relay's packets to their origin craft's partition yet (#1188): they are
+  # decoded and dropped, so they are counted, never silently.
+  defp emit_relayed_not_routed(raw_evidence, processing_result) do
+    processing_result
+    |> Map.get(:relayed_packet_records, [])
+    |> Enum.frequencies_by(& &1.spacecraft_id)
+    |> Enum.each(fn {craft, packets} ->
+      :telemetry.execute(
+        [:cadence, :protocol, :relay, :not_routed],
+        %{packets: packets},
+        %{
+          mission_id: raw_evidence.mission_id,
+          source_endpoint_id: raw_evidence.source_endpoint_ref,
+          origin_spacecraft_id: craft
+        }
+      )
+    end)
   end
 
   defp ensure_partition_owner(

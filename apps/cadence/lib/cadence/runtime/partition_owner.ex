@@ -22,7 +22,15 @@ defmodule Cadence.Runtime.PartitionOwner do
 
   alias Cadence.Capabilities.{Descriptor, ExecutionResult}
   alias Cadence.Ingress.RawEvidence
-  alias Cadence.Protocol.{PacketRecord, SpacePacketDecoder, TMFrameIngress, TMFramePipeline}
+
+  alias Cadence.Protocol.{
+    PacketRecord,
+    ScidRoutes,
+    SpacePacketDecoder,
+    TMFrameIngress,
+    TMFramePipeline
+  }
+
   alias Cadence.Telemetry.Profiler, as: TelemetryProfiler
   alias Cadence.Telemetry.Sample
 
@@ -66,7 +74,8 @@ defmodule Cadence.Runtime.PartitionOwner do
     PartitionBuilder,
     RuntimeRecords,
     ScidRoutesCache,
-    SemanticTimerSchedule
+    SemanticTimerSchedule,
+    StreamMarks
   }
 
   @max_async_outputs 20
@@ -160,6 +169,15 @@ defmodule Cadence.Runtime.PartitionOwner do
           {:ok, Cadence.processing_result()} | {:error, term()}
   def process_raw_evidence(partition_owner, %RawEvidence{} = raw_evidence) do
     GenServer.call(partition_owner, {:process_raw_evidence, raw_evidence}, :infinity)
+  end
+
+  @doc """
+  Processes the packets a relay's partition decoded for this partition's craft (#1078 E1b-2):
+  `%{raw_evidence: <the relay's evidence>, packet_records: [...], resume_offset: integer | nil}`.
+  """
+  @spec process_relayed_packets(pid(), map()) :: {:ok, map()} | {:error, term()}
+  def process_relayed_packets(partition_owner, %{} = request) do
+    GenServer.call(partition_owner, {:process_relayed_packets, request}, :infinity)
   end
 
   @doc "Processes ordered partition work and replies directly to the original ingress caller."
@@ -298,7 +316,13 @@ defmodule Cadence.Runtime.PartitionOwner do
       Keyword.get(opts, :semantic_snapshot, [])
       |> SemanticSnapshots.init()
       |> Map.merge(state)
-      |> Map.put(:semantic_replay_floor, Map.get(state, :semantic_resume, %{}))
+      |> Map.put(
+        :semantic_replay_floor,
+        SemanticSnapshots.replay_floor(
+          Map.get(state, :semantic_resume, %{}),
+          Map.get(state, :semantic_applied, %{})
+        )
+      )
 
     if SemanticSnapshots.gated?(state), do: Process.flag(:trap_exit, true)
     SemanticSnapshots.schedule(state)
@@ -392,15 +416,21 @@ defmodule Cadence.Runtime.PartitionOwner do
              semantic_timers: semantic_timers,
              persistence_policy: persistence_policy,
              tm_pipeline_state: tm_pipeline_state,
-             scid_routes: ScidRoutesCache.build(active_activation, partition_key),
+             scid_routes:
+               ScidRoutesCache.build(
+                 active_activation,
+                 partition_key,
+                 Keyword.get(opts, :spec_source)
+               ),
              tm_continuity_state: %{},
              tm_frame_remainder: <<>>,
              persist_runtime_records?: persist_runtime_records?,
              pending_runtime_records: pending_runtime_records,
              async_outputs: [],
-             semantic_state: semantic_recovery.state,
+             semantic_state: SemanticSnapshots.live_state(semantic_recovery.state),
              semantic_writer: semantic_recovery.writer,
              semantic_resume: semantic_recovery.resume,
+             semantic_applied: semantic_recovery.state.applied_through,
              semantic_dirty?: semantic_recovery.dirty?
            }}
 
@@ -503,6 +533,21 @@ defmodule Cadence.Runtime.PartitionOwner do
   end
 
   @impl true
+  def handle_call(
+        {:process_relayed_packets, %{raw_evidence: %RawEvidence{}} = request},
+        _from,
+        state
+      ) do
+    TelemetryProfiler.with_ingress_context(state.profiler, request.raw_evidence, fn ->
+      TelemetryProfiler.with_stage(:runtime, fn ->
+        request
+        |> process_relayed_reply_once(state)
+        |> handle_relayed_reply(request, state)
+      end)
+    end)
+  end
+
+  @impl true
   def handle_cast({:process_raw_evidence, %RawEvidence{} = raw_evidence, from}, state) do
     case handle_call({:process_raw_evidence, raw_evidence}, from, state) do
       {:reply, result, next_state} ->
@@ -560,7 +605,12 @@ defmodule Cadence.Runtime.PartitionOwner do
                %{
                  state
                  | active_activation: activation,
-                   scid_routes: ScidRoutesCache.build(activation, state.partition_key),
+                   scid_routes:
+                     ScidRoutesCache.build(
+                       activation,
+                       state.partition_key,
+                       state.admission_source
+                     ),
                    plan_index: acquire_plan_index(state.monitoring_plan_cache, activation),
                    dispatch_cache:
                      DispatchCache.acquire(
@@ -574,10 +624,15 @@ defmodule Cadence.Runtime.PartitionOwner do
                    semantic_timers: semantic_timers,
                    pending_runtime_records: pending_runtime_records,
                    async_outputs: [],
-                   semantic_state: semantic_recovery.state,
+                   semantic_state: SemanticSnapshots.live_state(semantic_recovery.state),
                    semantic_writer: semantic_recovery.writer,
                    semantic_resume: semantic_recovery.resume,
-                   semantic_replay_floor: semantic_recovery.resume,
+                   semantic_applied: semantic_recovery.state.applied_through,
+                   semantic_replay_floor:
+                     SemanticSnapshots.replay_floor(
+                       semantic_recovery.resume,
+                       semantic_recovery.state.applied_through
+                     ),
                    semantic_dirty?: semantic_recovery.dirty?
                }}
             else
@@ -595,16 +650,33 @@ defmodule Cadence.Runtime.PartitionOwner do
     end
   end
 
-  # Retain one result for the ordered journal consumer. A downstream failure or
-  # lost acknowledgement may retry this exact range after the decoder advanced.
-  # Reuse its result without applying the bytes or managed applications twice.
-  defp process_raw_evidence_reply(
-         %RawEvidence{} = raw_evidence,
-         %{last_journal_result: %{raw_evidence: raw_evidence} = result} = state
-       ),
-       do: {:ok, result, state}
-
+  # Retain one result per journal stream for the ordered journal consumer. A downstream failure or
+  # lost acknowledgement may retry this exact range after the decoder advanced. Reuse its result
+  # without applying the bytes or managed applications twice. Per stream: a partition serves every
+  # journal stream of its endpoint, and one stream's evidence must not make another's retry look
+  # like a rewind (its effects would be lost).
   defp process_raw_evidence_reply(%RawEvidence{} = raw_evidence, state) do
+    case retained_journal_result(state, raw_evidence) do
+      {:ok, result} -> reroute_relayed(result, state)
+      :none -> decode_and_process(raw_evidence, state)
+    end
+  end
+
+  defp retained_journal_result(state, raw_evidence) do
+    with stream when is_binary(stream) <- StreamMarks.stream(raw_evidence),
+         %{raw_evidence: ^raw_evidence} = result <-
+           state |> Map.get(:last_journal_results, %{}) |> Map.get(stream) do
+      {:ok, result}
+    else
+      _not_retained -> :none
+    end
+  end
+
+  defp decode_and_process(%RawEvidence{} = raw_evidence, state) do
+    # A stream read again from an earlier offset starts from a fresh decoder, and what this
+    # partition already applied is not applied again (StreamMarks).
+    state = StreamMarks.before_decode(state, raw_evidence)
+
     with {:ok, prepared_state, pre_runtime_records} <-
            TelemetryProfiler.with_runtime_component(
              raw_evidence.mission_id,
@@ -624,8 +696,73 @@ defmodule Cadence.Runtime.PartitionOwner do
              fn ->
                decode_packet_records(raw_evidence, prepared_state)
              end
-           ),
-         {:ok, dispatch_result, next_state, dispatch_runtime_records} <-
+           ) do
+      process_decoded(
+        raw_evidence,
+        decode_result,
+        next_state,
+        merge_runtime_records(pre_runtime_records, decode_runtime_records)
+      )
+    end
+  end
+
+  # A retry of the evidence reuses the result without decoding again, but a relay's packets are
+  # routed again: an origin that has stopped being routable since (its craft archived, its endpoint
+  # not in the active generation) gets none, counted as a refusal, never handed to a partition
+  # that isn't there.
+  defp reroute_relayed(%{relayed_packet_records: [_ | _] = packets} = result, state) do
+    # The routes of now: a relay's are re-read on their clock, as for a new evidence.
+    {routes, scid_routes} = current_scid_routes(state)
+    state = %{state | scid_routes: scid_routes}
+
+    {kept, dropped} =
+      Enum.split_with(packets, fn packet ->
+        ScidRoutes.endpoint_for(routes, packet.spacecraft_id) == packet.source_endpoint_ref
+      end)
+
+    for {craft, refused} <- Enum.group_by(dropped, & &1.spacecraft_id) do
+      :telemetry.execute(
+        [:cadence, :protocol, :scid_check, :refused],
+        %{frames: length(refused)},
+        %{
+          mission_id: result.raw_evidence.mission_id,
+          source_endpoint_id: result.raw_evidence.source_endpoint_ref,
+          reason: :relay_origin_unroutable,
+          scid: get_in(hd(refused).provenance, [:tm, :scid]),
+          expected_scid: routes.own_scid,
+          origin_spacecraft_id: craft
+        }
+      )
+    end
+
+    {:ok, %{result | relayed_packet_records: kept}, state}
+  end
+
+  defp reroute_relayed(result, state), do: {:ok, result, state}
+
+  # What a relay partition handed this one (#1078 E1b-2): the packets of this craft that arrived on
+  # the relay's evidence, decoded and reassembled there. Dispatch, semantics and the result are this
+  # partition's own, exactly as for evidence that arrived here; the evidence is the relay's, so the
+  # packets' journal positions (and with them every replay-safe id) are the relay stream's.
+  defp process_relayed_reply(%{raw_evidence: %RawEvidence{} = raw_evidence} = request, state) do
+    state = StreamMarks.before_relayed(state, raw_evidence)
+
+    with {:ok, prepared_state, pre_runtime_records} <-
+           prepare_for_raw_evidence(state, raw_evidence) do
+      decode_result = %{
+        packet_records: request.packet_records,
+        transfer_frame_records: [],
+        protocol_anomalies: [],
+        resume_offset: Map.get(request, :resume_offset),
+        applied_through: Map.get(request, :applied_through)
+      }
+
+      process_decoded(raw_evidence, decode_result, prepared_state, pre_runtime_records)
+    end
+  end
+
+  defp process_decoded(%RawEvidence{} = raw_evidence, decode_result, next_state, early_records) do
+    with {:ok, dispatch_result, next_state, dispatch_runtime_records} <-
            TelemetryProfiler.with_runtime_component(
              raw_evidence.mission_id,
              :partition_dispatch,
@@ -633,8 +770,7 @@ defmodule Cadence.Runtime.PartitionOwner do
                execute_dispatches(decode_result, next_state)
              end
            ),
-         all_runtime_records <-
-           merge_runtime_records(pre_runtime_records, decode_runtime_records),
+         all_runtime_records <- early_records,
          all_runtime_records <-
            merge_runtime_records(all_runtime_records, next_state.pending_runtime_records),
          all_runtime_records <-
@@ -662,10 +798,13 @@ defmodule Cadence.Runtime.PartitionOwner do
        %{
          raw_evidence: raw_evidence,
          packet_records: decode_result.packet_records,
+         relayed_packet_records: Map.get(decode_result, :relayed_packet_records, []),
          transfer_frame_records: decode_result.transfer_frame_records,
          protocol_anomalies: decode_result.protocol_anomalies,
          # Where this stream may durably resume (TMFrameIngress.resume_offset/3); nil without one.
          resume_offset: Map.get(decode_result, :resume_offset),
+         # What the stream's state includes now: not the resume offset (StreamMarks).
+         applied_through: StreamMarks.applied_through(raw_evidence, decode_result),
          incomplete: Map.get(decode_result, :incomplete),
          scid_check: Map.get(decode_result, :scid_check),
          dispatch_decisions: dispatch_decisions,
@@ -831,6 +970,16 @@ defmodule Cadence.Runtime.PartitionOwner do
   @impl true
   def handle_info({:DOWN, ref, :process, _pid, reason}, %{admission_monitor: ref} = state) do
     {:stop, {:shutdown, {:admission_lost, reason}}, state}
+  end
+
+  # A stream's consumer settled (nothing in flight): drop the results kept for a retry. Its journal
+  # was reclaimed (never read again): forget the rest (StreamMarks).
+  def handle_info({:semantic_stream_settled, stream}, state) do
+    {:noreply, StreamMarks.settle(state, stream)}
+  end
+
+  def handle_info({:semantic_stream_released, stream}, state) do
+    {:noreply, StreamMarks.release(state, stream)}
   end
 
   def handle_info(:semantic_snapshot_tick, state) do
@@ -1009,8 +1158,77 @@ defmodule Cadence.Runtime.PartitionOwner do
     }
   end
 
+  # The relay's journal may retry the exact evidence (a failed persistence, another origin's failed
+  # hand-off, a lost acknowledgement): the result this partition already produced for it, never
+  # persisted by the failed attempt, is the answer, and the stream is not marked again. A retry
+  # that is NOT identical (a re-cut replay, another range of the same stream) is a rewind
+  # (StreamMarks): the outputs below what the state includes are not applied again.
+  defp process_relayed_reply_once(request, state) do
+    case retained_relayed(state, request) do
+      {:ok, result} -> {:retained, result, state}
+      :none -> process_relayed_reply(request, state)
+    end
+  end
+
+  defp retained_relayed(%{last_relayed_results: retained}, request) do
+    case Map.get(retained, relayed_stream(request)) do
+      {key, result} -> if key == relayed_key(request), do: {:ok, result}, else: :none
+      nil -> :none
+    end
+  end
+
+  defp retained_relayed(_state, _request), do: :none
+
+  # The exact range, and the packets in it: a re-cut of the same bytes is another range.
+  defp relayed_key(%{raw_evidence: evidence, packet_records: packets}) do
+    metadata = evidence.metadata || %{}
+
+    {Map.get(metadata, "journal_start_offset") || Map.get(metadata, :journal_start_offset),
+     Map.get(metadata, "journal_end_offset") || Map.get(metadata, :journal_end_offset),
+     Enum.map(packets, & &1.packet_id)}
+  end
+
+  defp relayed_stream(%{raw_evidence: evidence}) do
+    metadata = evidence.metadata || %{}
+    Map.get(metadata, "journal_stream_id") || Map.get(metadata, :journal_stream_id) || :none
+  end
+
+  defp handle_relayed_reply({:retained, result, state}, _request, _state),
+    do: {:reply, {:ok, result}, state}
+
+  defp handle_relayed_reply({:ok, processing_result, next_state}, request, _state) do
+    next_state =
+      next_state
+      |> StreamMarks.note(request.raw_evidence, Map.get(processing_result, :applied_through))
+      |> then(&SemanticSnapshots.track(&1, processing_result))
+
+    processing_result =
+      Map.put(
+        processing_result,
+        :semantic_snapshot_partition,
+        SemanticSnapshots.partition(next_state, processing_result)
+      )
+
+    retained = Map.get(next_state, :last_relayed_results, %{})
+
+    {:reply, {:ok, processing_result},
+     Map.put(
+       next_state,
+       :last_relayed_results,
+       Map.put(retained, relayed_stream(request), {relayed_key(request), processing_result})
+     )}
+  end
+
+  defp handle_relayed_reply({:error, reason}, _request, state),
+    do: handle_processing_reply({:error, reason}, state)
+
   defp handle_processing_reply({:ok, processing_result, next_state}, _state) do
-    metadata = processing_result.raw_evidence.metadata || %{}
+    next_state =
+      StreamMarks.note(
+        next_state,
+        processing_result.raw_evidence,
+        Map.get(processing_result, :applied_through)
+      )
 
     # The reply tells the journal consumer which snapshot gates its durable ack (nil: none).
     next_state = SemanticSnapshots.track(next_state, processing_result)
@@ -1023,10 +1241,18 @@ defmodule Cadence.Runtime.PartitionOwner do
       )
 
     next_state =
-      if Map.has_key?(metadata, "journal_stream_id") or Map.has_key?(metadata, :journal_stream_id) do
-        Map.put(next_state, :last_journal_result, processing_result)
-      else
-        Map.delete(next_state, :last_journal_result)
+      case StreamMarks.stream(processing_result.raw_evidence) do
+        stream when is_binary(stream) ->
+          retained = Map.get(next_state, :last_journal_results, %{})
+
+          Map.put(
+            next_state,
+            :last_journal_results,
+            Map.put(retained, stream, processing_result)
+          )
+
+        _no_journal_stream ->
+          next_state
       end
 
     {:reply, {:ok, processing_result}, next_state}
@@ -1151,7 +1377,13 @@ defmodule Cadence.Runtime.PartitionOwner do
 
   # The endpoint's SCID routes (E1b), refreshed on a clock and after a refusal (ScidRoutesCache).
   defp current_scid_routes(%{scid_routes: cache} = state),
-    do: ScidRoutesCache.current(cache, state.active_activation, state.partition_key)
+    do:
+      ScidRoutesCache.current(
+        cache,
+        state.active_activation,
+        state.partition_key,
+        Map.get(state, :admission_source)
+      )
 
   defp execute_dispatches(
          %{packet_records: []} = decode_result,

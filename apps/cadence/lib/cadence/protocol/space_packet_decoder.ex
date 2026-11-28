@@ -46,7 +46,8 @@ defmodule Cadence.Protocol.SpacePacketDecoder do
          end),
        evidence_id: raw_evidence.evidence_id,
        mission_id: raw_evidence.mission_id,
-       source_endpoint_ref: raw_evidence.source_endpoint_ref,
+       source_endpoint_ref:
+         Keyword.get(opts, :source_endpoint_ref, raw_evidence.source_endpoint_ref),
        spacecraft_id: Keyword.get(opts, :spacecraft_id, raw_evidence.spacecraft_id),
        protocol_family: Keyword.get(opts, :protocol_family, raw_evidence.protocol_family),
        packet_kind: Keyword.get(opts, :packet_kind, :space_packet),

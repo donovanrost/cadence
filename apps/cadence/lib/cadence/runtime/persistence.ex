@@ -422,22 +422,32 @@ defmodule Cadence.Runtime.Persistence do
 
   defp add_prepared_processing_result_inserts(policy, %Multi{} = multi, prepared_results)
        when is_list(prepared_results) do
-    Enum.reduce(prepared_results, multi, fn prepared_result, acc ->
-      multi =
-        IngressArchive.persist_raw_evidence_multi(
-          policy.ingress_archive,
-          acc,
-          prepared_result.raw_evidence
-        )
+    # A relay's evidence is the evidence of every origin craft's result it was handed to (#1078
+    # E1b-2): it is archived once, and each result adds its own records under it.
+    {multi, _seen} =
+      Enum.reduce(prepared_results, {multi, MapSet.new()}, fn prepared_result, {acc, seen} ->
+        evidence_id = prepared_result.raw_evidence.evidence_id
 
-      RecordArchive.persist_records_multi(
-        policy.record_archive,
-        multi,
-        prepared_result.raw_evidence,
-        prepared_result.transfer_frame_records,
-        prepared_result.packet_records
-      )
-    end)
+        acc =
+          if MapSet.member?(seen, evidence_id),
+            do: acc,
+            else:
+              IngressArchive.persist_raw_evidence_multi(
+                policy.ingress_archive,
+                acc,
+                prepared_result.raw_evidence
+              )
+
+        {RecordArchive.persist_records_multi(
+           policy.record_archive,
+           acc,
+           prepared_result.raw_evidence,
+           prepared_result.transfer_frame_records,
+           prepared_result.packet_records
+         ), MapSet.put(seen, evidence_id)}
+      end)
+
+    multi
   end
 
   defp persist_prepared_processing_results(policy, prepared_results, opts,
@@ -475,14 +485,28 @@ defmodule Cadence.Runtime.Persistence do
     with :ok <-
            IngressArchive.persist_raw_evidences(
              archive_policy,
-             Enum.map(prepared_results, & &1.raw_evidence)
+             prepared_results |> Enum.map(& &1.raw_evidence) |> Enum.uniq_by(& &1.evidence_id)
            ) do
       flush_archives(IngressArchive, archive_policy, prepared_results)
     end
   end
 
+  # A relay's result carries the results of the origin partitions its packets were handed to (#1078
+  # E1b-2): each is persisted as a result of its own, after the relay's.
+  defp expand_relayed_results(processing_results) do
+    Enum.flat_map(processing_results, fn
+      %{relayed_results: [_ | _] = relayed} = result ->
+        [Map.delete(result, :relayed_results) | relayed]
+
+      result ->
+        [result]
+    end)
+  end
+
   defp prepare_processing_results(processing_results) do
-    Enum.reduce_while(processing_results, {:ok, []}, fn
+    processing_results
+    |> expand_relayed_results()
+    |> Enum.reduce_while({:ok, []}, fn
       %{
         raw_evidence: %RawEvidence{} = raw_evidence,
         packet_records: packet_records,
