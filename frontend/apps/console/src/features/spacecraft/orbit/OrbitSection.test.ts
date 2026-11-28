@@ -102,14 +102,6 @@ describe("OrbitSection (#895)", () => {
     w.unmount();
   });
 
-  it("says a deep-space orbit isn't predicted, with no passes", async () => {
-    server({ current: elementSetWire(), coverage: coverageWire({}, { spacecraft_deep_space: 1 }) });
-    const w = await mountSection();
-    expect(w.text()).toContain("Cadence doesn't predict passes for deep-space orbits yet.");
-    expect(w.text()).toContain("No predicted passes before 12-04 00:00Z");
-    w.unmount();
-  });
-
   it("asks for now to now + 14 days, the most a spacecraft window spans (#964)", async () => {
     server({ current: null });
     const stubbed = vi.mocked(globalThis.fetch);

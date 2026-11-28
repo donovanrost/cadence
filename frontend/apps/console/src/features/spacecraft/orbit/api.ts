@@ -95,7 +95,6 @@ export const coverageReader = d.object({
     computed_at: d.nullable(d.timestamp),
     unpredicted: d.object({
       spacecraft_without_element_set: d.integer,
-      spacecraft_deep_space: d.integer,
       stations_without_location: d.integer,
       passes_not_bracketed: d.integer,
     }),

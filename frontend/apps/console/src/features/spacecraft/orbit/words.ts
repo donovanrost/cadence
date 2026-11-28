@@ -72,12 +72,6 @@ export type CoverageLine = Readonly<{ key: string; tone: "info" | "caution"; tex
 export function coverageLines(c: Coverage): readonly CoverageLine[] {
   const lines: CoverageLine[] = [];
   const u = c.unpredicted;
-  if (u.spacecraft_deep_space > 0)
-    lines.push({
-      key: "deep-space",
-      tone: "info",
-      text: "This spacecraft's orbit is deep space (a period of 225 minutes or more). Cadence doesn't predict passes for deep-space orbits yet.",
-    });
   if (c.horizon_end === null)
     lines.push({
       key: "not-run",
