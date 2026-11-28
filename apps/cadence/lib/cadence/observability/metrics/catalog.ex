@@ -538,6 +538,15 @@ defmodule Cadence.Observability.Metrics.Catalog do
         tag_values: &backpressure_tags/1
       ),
       counter(
+        "cadence.comms.tcp.connection_state.dropped",
+        [:cadence, :provider_adapters, :tcp_socket, :connection_state_dropped],
+        :count,
+        "{snapshot}",
+        "TCP connection state snapshots dropped because the writer was full, unavailable, or the write failed.",
+        ["reason"],
+        tag_values: &take_string_keys(&1, ["reason"])
+      ),
+      counter(
         "cadence.telemetry.ingress.journal.reclaimed",
         [:cadence, :ingress_journal, :reclaim],
         :bytes,
