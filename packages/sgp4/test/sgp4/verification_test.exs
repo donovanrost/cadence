@@ -1,9 +1,7 @@
 defmodule Sgp4.VerificationTest do
   @moduledoc """
-  Vallado's full verification set (AIAA 2006-6753): every near-earth case is propagated to every
-  reference time and compared in position and velocity; every deep-space case is refused; and
-  the near-earth cases that decay fail at the step after the reference's last row, as Vallado's
-  driver stops there.
+  Vallado's verification set (AIAA 2006-6753): TEME positions and velocities at every usable
+  reference epoch, plus the errors at which the verification driver stopped.
   """
 
   use ExUnit.Case, async: true
@@ -81,13 +79,67 @@ defmodule Sgp4.VerificationTest do
     end
   end
 
-  test "every deep-space case is refused" do
-    deep = Enum.reject(@cases, &near_earth?/1)
+  test "deep-space trajectories match the reference, in both time orders" do
+    deep =
+      @cases
+      |> Enum.zip(Vallado.reference())
+      |> Enum.reject(fn {c, _} -> near_earth?(c) end)
+
     assert length(deep) == 24
 
-    for c <- deep,
-        do: assert({:error, :deep_space_not_supported} = Sgp4.init(c.elements), "case #{c.id}")
+    for {c, {id, rows}} <- deep do
+      assert c.id == id
+
+      if id == 33_334 do
+        # Initialization fails with code 3. The driver repeats the final vector of 33333.
+        assert [{epoch, p, v}] = rows
+        assert epoch == 0.0
+        assert {20.0, ^p, ^v} = List.last(Map.fetch!(@reference, 33_333))
+        assert {:error, :perturbed_eccentricity_out_of_range} = Sgp4.init(c.elements)
+      else
+        assert {:ok, sat} = Sgp4.init(c.elements)
+        rows = deep_rows(c, rows)
+        outputs = Enum.map(rows, fn {t, _, _} -> Sgp4.propagate(sat, t) end)
+
+        for {{t, pos, vel}, output} <- Enum.zip(rows, outputs) do
+          assert {:ok, p, v} = output, "case #{id} at #{t} min"
+          assert distance(p, pos) <= @position_tolerance_km, "case #{id} at #{t} min: position"
+          assert distance(v, vel) <= @velocity_tolerance_km_s, "case #{id} at #{t} min: velocity"
+        end
+
+        assert Enum.map(Enum.reverse(rows), fn {t, _, _} -> Sgp4.propagate(sat, t) end) ==
+                 Enum.reverse(outputs)
+      end
+    end
   end
+
+  test "deep-space error cases stop at the same step as the reference" do
+    for {id, t, step, reason} <- [
+          {33_333, 25.0, 5.0, :semi_latus_rectum_negative},
+          {20_413, 1_844_345.0, 5.0, :decayed}
+        ] do
+      c = Enum.find(@cases, &(&1.id == id))
+      assert {:ok, sat} = Sgp4.init(c.elements)
+      assert {:ok, _, _} = Sgp4.propagate(sat, t - step)
+      assert {:error, ^reason} = Sgp4.propagate(sat, t)
+    end
+  end
+
+  defp deep_rows(%{id: 23_599}, afspc_rows) do
+    improved = Vallado.improved_23599()
+    assert Enum.map(improved, &elem(&1, 0)) == Enum.map(afspc_rows, &elem(&1, 0))
+    improved
+  end
+
+  # The second 20413 run decays at 1844345 min. The final line in the file
+  # concatenates earlier rows from 08195, starting at 120 min.
+  defp deep_rows(%{id: 20_413, start: 1_844_000.0}, rows) do
+    {last, valid_rows} = List.pop_at(rows, -1)
+    assert last == Enum.find(Map.fetch!(@reference, 8195), &match?({120.0, _, _}, &1))
+    valid_rows
+  end
+
+  defp deep_rows(_c, rows), do: rows
 
   # Near earth: a period under 225 minutes from the TLE's (Kozai) mean motion. Only the cases
   # near the boundary would differ un-Kozai'd, and the set has none there.

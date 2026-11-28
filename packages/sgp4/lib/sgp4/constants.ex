@@ -23,4 +23,11 @@ defmodule Sgp4.Constants do
 
   defmacro twopi, do: 2.0 * :math.pi()
   defmacro x2o3, do: 2.0 / 3.0
+
+  @doc false
+  # Vallado's guard for a retrograde equatorial orbit.
+  def xlcof(cosio, sinio) do
+    divisor = if abs(cosio + 1.0) > 1.5e-12, do: 1.0 + cosio, else: 1.5e-12
+    -0.25 * j3oj2() * sinio * (3.0 + 5.0 * cosio) / divisor
+  end
 end

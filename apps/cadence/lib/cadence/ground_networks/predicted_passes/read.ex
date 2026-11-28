@@ -4,9 +4,8 @@ defmodule Cadence.GroundNetworks.PredictedPasses.Read do
 
   A page holds the passes that overlap `[from, to)` (`los > from` and `aos < to`, so a pass
   already in view is included), optionally for one station or one spacecraft, in AOS-then-id
-  order. The cursor carries the last row's `{aos, id}`. No pass lasts a day (the search bounds
-  one by the synodic period, under 270 minutes for a near-earth orbit), so `aos > from − 1 day`
-  lets the AOS indexes bound the scan.
+  order. The cursor carries the last row's `{aos, id}`. The recent branch uses a one-day
+  AOS lookback and the older branch uses the partial LOS index for multi-day passes.
 
   A page costs a fixed number of queries whatever the fleet size: the page, its spacecraft and
   stations by id, its element-set epochs, and the coverage aggregates.
@@ -19,8 +18,6 @@ defmodule Cadence.GroundNetworks.PredictedPasses.Read do
   alias Cadence.GroundNetworks.PredictedPasses.{PredictedPassRow, Store}
   alias Cadence.Repo
   alias Cadence.SpacecraftStore
-
-  @lookback_s 86_400
 
   @type filters :: %{
           from: DateTime.t(),
@@ -36,7 +33,6 @@ defmodule Cadence.GroundNetworks.PredictedPasses.Read do
     rows =
       org
       |> window(mission, filters)
-      |> limit(^(filters.limit + 1))
       |> Repo.all()
 
     {page, rest} = Enum.split(rows, filters.limit)
@@ -54,17 +50,28 @@ defmodule Cadence.GroundNetworks.PredictedPasses.Read do
   end
 
   defp window(org, mission, filters) do
-    from(row in PredictedPassRow,
-      where:
-        row.organization_id == ^org and row.mission_id == ^mission and
-          row.aos > ^DateTime.add(filters.from, -@lookback_s) and row.aos < ^filters.to and
-          row.los > ^filters.from,
-      order_by: [asc: row.aos, asc: row.predicted_pass_id]
-    )
-    |> filter(:ground_station_id, filters.station_id)
-    |> filter(:spacecraft_id, filters.spacecraft_id)
-    |> after_cursor(filters.cursor)
+    page_size = filters.limit + 1
+
+    {recent, older} =
+      from(row in PredictedPassRow,
+        where:
+          row.organization_id == ^org and row.mission_id == ^mission and
+            row.aos < ^filters.to
+      )
+      |> filter(:ground_station_id, filters.station_id)
+      |> filter(:spacecraft_id, filters.spacecraft_id)
+      |> after_cursor(filters.cursor)
+      |> Store.ending_after_branches(filters.from)
+
+    # Limit the recent branch in AOS index order. Let the older branch use the LOS
+    # index and sort its matches with the recent candidates in the final page.
+    recent = from(row in subquery(ordered_page(recent, page_size)))
+    candidates = union_all(recent, ^from(row in subquery(older)))
+    ordered_page(from(row in subquery(candidates)), page_size)
   end
+
+  defp ordered_page(query, size),
+    do: query |> order_by([row], asc: row.aos, asc: row.predicted_pass_id) |> limit(^size)
 
   defp filter(query, _field, nil), do: query
   defp filter(query, field, id), do: where(query, [row], field(row, ^field) == ^id)
@@ -111,7 +118,7 @@ defmodule Cadence.GroundNetworks.PredictedPasses.Read do
       computed_at: state && state.computed_at,
       unpredicted: %{
         spacecraft_without_element_set: without_set(org, mission, spacecraft_ids),
-        spacecraft_deep_space: deep_space(state, filters.spacecraft_id),
+        spacecraft_deep_space: 0,
         stations_without_location: without_location(stations, filters.station_id),
         passes_not_bracketed: not_bracketed(state, filters)
       }
@@ -122,14 +129,6 @@ defmodule Cadence.GroundNetworks.PredictedPasses.Read do
 
   defp without_set(org, mission, ids),
     do: length(ids) - ElementSets.count_with_sets(org, mission, ids)
-
-  defp deep_space(nil, _spacecraft_id), do: 0
-
-  defp deep_space(state, spacecraft_id) do
-    Enum.count(state.unpropagated, fn {id, reason} ->
-      reason == "deep_space_not_supported" and (spacecraft_id == nil or id == spacecraft_id)
-    end)
-  end
 
   defp without_location(stations, station_id) do
     Enum.count(stations, fn station ->

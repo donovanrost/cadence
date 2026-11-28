@@ -1,13 +1,13 @@
 defmodule Sgp4.Init do
   @moduledoc """
-  SGP4 initialization (Vallado 2006 `sgp4init` and `initl`, near-earth branch, WGS72, improved
-  mode). It un-Kozais the mean motion and derives the drag and secular coefficients once per
-  element set. An element set with a period of 225 minutes or more is deep space and is refused
-  with `:deep_space_not_supported` until SDP4 lands (DECISIONS #114).
+  SGP4 initialization (Vallado 2006 `sgp4init` and `initl`, WGS72, improved mode).
+  It un-Kozais the mean motion and derives the drag and secular coefficients once per element
+  set. At 225 minutes or longer it initializes the SDP4 lunar-solar and resonance coefficients.
   """
 
   import Sgp4.Constants
 
+  alias Sgp4.DeepSpace.{Periodics, Resonance}
   alias Sgp4.{Frames, Propagator, Satellite}
 
   @deep_space_period_min 225.0
@@ -46,13 +46,12 @@ defmodule Sgp4.Init do
     inclo = e.inclination_deg * @deg
     l = initl(no_kozai, ecco, inclo)
 
-    if twopi() / l.no >= @deep_space_period_min do
-      {:error, :deep_space_not_supported}
-    else
-      jd = Frames.julian_date(epoch)
+    jd = Frames.julian_date(epoch)
 
-      sat =
-        coefficients(l, %{
+    sat =
+      coefficients(
+        l,
+        %{
           epoch: epoch,
           jd_epoch: jd,
           gmst_epoch: Frames.gmst(jd),
@@ -62,12 +61,13 @@ defmodule Sgp4.Init do
           argpo: e.arg_perigee_deg * @deg,
           mo: e.mean_anomaly_deg * @deg,
           bstar: e.bstar * 1.0
-        })
+        },
+        twopi() / l.no >= @deep_space_period_min
+      )
 
-      case Propagator.propagate(sat, 0.0) do
-        {:ok, _position, _velocity} -> {:ok, sat}
-        {:error, reason} -> {:error, reason}
-      end
+    case Propagator.propagate(sat, 0.0) do
+      {:ok, _position, _velocity} -> {:ok, sat}
+      {:error, reason} -> {:error, reason}
     end
   end
 
@@ -103,7 +103,7 @@ defmodule Sgp4.Init do
     }
   end
 
-  defp coefficients(l, base) do
+  defp coefficients(l, base, deep_space?) do
     %{ecco: ecco, argpo: argpo, mo: mo, bstar: bstar} = base
     %{ao: ao, no: no, omeosq: omeosq, cosio: cosio, cosio2: cosio2, sinio: sinio} = l
     {sfour, qzms24} = drag_altitude(l.rp)
@@ -135,7 +135,7 @@ defmodule Sgp4.Init do
 
     cc5 = 2.0 * coef1 * ao * omeosq * (1.0 + 2.75 * (etasq + eeta) + eeta * etasq)
     secular = secular_rates(l, pinvsq)
-    isimp = l.rp < 220.0 / re() + 1.0
+    isimp = deep_space? or l.rp < 220.0 / re() + 1.0
 
     values =
       base
@@ -169,9 +169,15 @@ defmodule Sgp4.Init do
       ecco: ecco,
       inclo: base.inclo,
       isimp: isimp,
+      deep_space: if(deep_space?, do: deep_coefficients(values, l)),
       coefficients:
         Satellite.coefficient_names() |> Enum.map(&Map.fetch!(values, &1)) |> List.to_tuple()
     }
+  end
+
+  defp deep_coefficients(elements, l) do
+    {periodics, rates} = Periodics.init(elements, l)
+    {periodics, rates, Resonance.init(elements, l, rates)}
   end
 
   # Perigee below 156 km lowers the drag reference altitude (Vallado's sfour and qzms24).
@@ -206,12 +212,6 @@ defmodule Sgp4.Init do
         xhdot1 +
           (0.5 * temp2 * (4.0 - 19.0 * cosio2) + 2.0 * temp3 * (3.0 - 7.0 * cosio2)) * cosio
     }
-  end
-
-  # sgp4fix: avoid a divide by zero for an inclination of 180°.
-  defp xlcof(cosio, sinio) do
-    divisor = if abs(cosio + 1.0) > 1.5e-12, do: 1.0 + cosio, else: 1.5e-12
-    -0.25 * j3oj2() * sinio * (3.0 + 5.0 * cosio) / divisor
   end
 
   defp higher_drag(true, _cc1, _ao, _tsi, _sfour),
