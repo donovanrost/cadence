@@ -19,6 +19,7 @@ export const editableKinds = [
   "spacecraft_profile",
   "spacecraft",
   "spacecraft_route",
+  "source_endpoint",
 ] as const satisfies readonly EditableKind[];
 export const isEditableKind = (k: ChangeOp["kind"]): k is EditableKind =>
   isKnown(k) && (editableKinds as readonly string[]).includes(k);

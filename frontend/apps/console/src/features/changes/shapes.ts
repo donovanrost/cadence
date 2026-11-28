@@ -35,6 +35,8 @@ export const configKinds = [
   "spacecraft_override",
   "spacecraft_routes",
   "spacecraft_route",
+  // #1191/#1201: an existing source endpoint's relay and provider spacecraft reference.
+  "source_endpoint",
   "framing_compatibility",
   "catalog_compatibility",
   "switch_compatibility",
@@ -51,6 +53,7 @@ const configKindWords: Readonly<Record<ConfigKind, string>> = {
   spacecraft_routes: "Spacecraft routes",
   // U79: one spacecraft's own route (domain 774471695).
   spacecraft_route: "Extra route",
+  source_endpoint: "Source endpoint",
   framing_compatibility: "Framing compatibility",
   catalog_compatibility: "Catalog compatibility",
   switch_compatibility: "Commanding and telemetry switches",

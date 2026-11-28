@@ -27,6 +27,7 @@ function detail() {
       last_received_at: null,
     },
     profile: null,
+    managed_source_endpoint: { id: "spacecraft_runtime:sc-1", exists: true, source_ref: null },
     configuration: null,
     telemetry: { status: "never", last_received_at: null },
     routing_rules: [],
