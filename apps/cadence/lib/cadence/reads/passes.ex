@@ -32,6 +32,8 @@ defmodule Cadence.Reads.Passes do
           optional(:limit) => pos_integer(),
           optional(:order) => :asc | :desc,
           optional(:hand_started) => boolean(),
+          optional(:history) => boolean(),
+          optional(:history_states) => [binary()] | nil,
           optional(:overlap) => boolean(),
           optional(:cursor) => binary() | nil,
           optional(:after) => {DateTime.t(), binary(), integer()}
@@ -41,8 +43,7 @@ defmodule Cadence.Reads.Passes do
   def page(org, mission, from, to, filters) do
     basis =
       {:passes, org, mission, DateTime.to_unix(from, :microsecond),
-       DateTime.to_unix(to, :microsecond),
-       Map.take(filters, [:spacecraft_id, :station, :states, :order, :hand_started])}
+       DateTime.to_unix(to, :microsecond), cursor_filters(filters)}
 
     with {:ok, after_key} <- WindowCursor.decode(Map.get(filters, :cursor), basis, [0, 1]) do
       filters = Map.put(filters, :after, after_key)
@@ -57,33 +58,38 @@ defmodule Cadence.Reads.Passes do
         end
 
       {:ok,
-       Map.merge(result, %{next_cursor: cursor, counts: counts(org, mission, from, to, filters)})}
+       result |> Map.put(:next_cursor, cursor) |> add_counts(org, mission, from, to, filters)}
     end
   end
 
-  defp counts(org, mission, from, to, filters) do
-    counts =
-      case booked_states(Map.get(filters, :states)) do
-        :none ->
-          %{booked: 0, upcoming: 0, in_contact: 0, synthetic: 0}
+  defp cursor_filters(filters) do
+    keys = [:spacecraft_id, :station, :states, :order, :hand_started]
 
-        states ->
-          PassWindows.reservation_counts(
-            org,
-            mission,
-            from,
-            to,
-            reservation_opts(filters, states),
-            DateTime.utc_now()
-          )
-      end
+    if filters[:history],
+      do: Map.take(filters, [:history, :history_states | keys]),
+      else: Map.take(filters, keys)
+  end
 
-    hand_started =
-      if filters[:hand_started],
-        do: HandStartedPasses.count(org, mission, from, to, filters),
-        else: 0
+  defp add_counts(result, org, mission, from, to, filters) do
+    booked_opts = reservation_opts(filters, booked_states(Map.get(filters, :states)))
+    hand_opts = HandStartedPasses.count_opts(org, mission, filters)
+    counts = reservation_counts(org, mission, from, to, booked_opts)
+    hand_started = PassWindows.hand_count(org, mission, from, to, hand_opts)
+    counts = Map.merge(counts, %{hand_started: hand_started, total: counts.booked + hand_started})
+    result = Map.put(result, :counts, counts)
 
-    Map.merge(counts, %{hand_started: hand_started, total: counts.booked + hand_started})
+    if filters[:history] do
+      history_counts = PassWindows.history_counts(org, mission, from, to, booked_opts, hand_opts)
+      Map.put(result, :history_counts, history_counts)
+    else
+      result
+    end
+  end
+
+  defp reservation_counts(org, mission, from, to, opts) do
+    if opts[:states] == [],
+      do: %{booked: 0, upcoming: 0, in_contact: 0, synthetic: 0},
+      else: PassWindows.reservation_counts(org, mission, from, to, opts, DateTime.utc_now())
   end
 
   @doc """
@@ -101,13 +107,13 @@ defmodule Cadence.Reads.Passes do
         station_refs(organization_id, mission_id, filters)
       end)
 
-    {reservations, truncated?} =
+    {reservations, truncated?, history_states} =
       case booked_states(Map.get(filters, :states)) do
         :none ->
-          {[], false}
+          {[], false, %{}}
 
         states ->
-          PassWindows.reservations(
+          PassWindows.reservation_page(
             organization_id,
             mission_id,
             from,
@@ -123,6 +129,7 @@ defmodule Cadence.Reads.Passes do
       truncated: truncated?,
       overlap?: Map.get(filters, :overlap, true)
     })
+    |> Map.update!(:passes, &PassRow.with_history_states(&1, history_states))
     |> with_hand_started(organization_id, mission_id, filters, limit, order)
     |> Map.update!(:passes, &PassGeometry.contacts(organization_id, mission_id, &1))
   end
@@ -194,7 +201,9 @@ defmodule Cadence.Reads.Passes do
       spacecraft_id: Map.get(filters, :spacecraft_id),
       spacecraft_ids: Map.get(filters, :spacecraft_ids),
       station_refs: Map.get(filters, :station_refs),
-      states: states,
+      states: if(states == :none, do: [], else: states),
+      history: Map.get(filters, :history, false),
+      history_states: Map.get(filters, :history_states),
       after: Map.get(filters, :after),
       order: Map.get(filters, :order, :asc),
       limit: Map.get(filters, :limit, @default_limit)

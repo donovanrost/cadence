@@ -3,13 +3,16 @@ defmodule Cadence.Contacts.PassWindows do
   The window queries behind the console's passes read (ops M7, U78 History):
 
     * `reservations/5`: provider reservations whose window overlaps `[from, to)`;
+    * `reservation_page/5`: the same reservation page, with History states when requested;
     * `hand_started/5`: realized contacts with no scheduled contact (started by hand, #84) whose
       time overlaps `[from, to)`;
     * `reservation_for_scheduled/3`: the reservation that booked a scheduled contact.
 
-  Both window queries take `:order` (`:asc`, the default, or `:desc` by start), `:limit` (default
+  The window queries take `:order` (`:asc`, the default, or `:desc` by start), `:limit` (default
   500), `:states` (lifecycle words; nil for any), `:station_refs`, and an optional `:after`
-  key. They return `{entries, more?}` in that order.
+  key. `reservations/5` returns `{entries, more?}`. `reservation_page/5` and `hand_started/5`
+  return `{entries, more?, history_states_by_id}`, with an empty state map outside History mode.
+  History uses a window of starts and the same state classification for the page, filters and counts.
   """
 
   import Ecto.Query
@@ -23,10 +26,21 @@ defmodule Cadence.Contacts.PassWindows do
   @open ~w(defined active)
   @upcoming ~w(confirmed active)
   @dead ~w(rejected canceling canceled failed)
+  @history_states ~w(requesting requested confirmed in_contact ended rejected unknown canceling canceled)
+
+  @doc "The selectable History states. Not-started contacts have a count but no filter."
+  def history_states, do: @history_states
 
   @spec reservations(binary(), binary(), DateTime.t(), DateTime.t(), keyword()) ::
           {[ProviderReservation.t()], boolean()}
-  def reservations(org, mission, %DateTime{} = from, %DateTime{} = to, opts \\ []) do
+  def reservations(org, mission, from, to, opts \\ []) do
+    {entries, more?, _history_states} = reservation_page(org, mission, from, to, opts)
+    {entries, more?}
+  end
+
+  @spec reservation_page(binary(), binary(), DateTime.t(), DateTime.t(), keyword()) ::
+          {[ProviderReservation.t()], boolean(), %{binary() => binary()}}
+  def reservation_page(org, mission, %DateTime{} = from, %DateTime{} = to, opts) do
     limit = Keyword.get(opts, :limit, @default_limit)
 
     org
@@ -36,9 +50,13 @@ defmodule Cadence.Contacts.PassWindows do
       {^direction(opts), r.starts_at},
       {^direction(opts), fragment("? COLLATE \"C\"", r.provider_reservation_id)}
     ])
-    |> limit(^(limit + 1))
-    |> Repo.all()
-    |> page(limit, &ProviderReservationRow.to_domain/1)
+    |> page(
+      opts,
+      limit,
+      reservation_history_state(),
+      :provider_reservation_id,
+      &ProviderReservationRow.to_domain/1
+    )
   end
 
   @doc "Counts matching bookings over the whole window, independently of the page."
@@ -82,11 +100,67 @@ defmodule Cadence.Contacts.PassWindows do
   defp reservation_window(org, mission, from, to, opts) do
     ProviderReservationRow
     |> where([r], r.organization_id == ^org and r.mission_id == ^mission)
-    |> where([r], r.starts_at < ^to and r.ends_at > ^from)
+    |> reservation_time(from, to, opts)
     |> spacecraft(Keyword.get(opts, :spacecraft_id))
     |> spacecraft_ids(Keyword.get(opts, :spacecraft_ids))
     |> states(Keyword.get(opts, :states))
     |> station(Keyword.get(opts, :station_refs), reservation_station_ref())
+    |> history_filter(opts, reservation_history_state())
+  end
+
+  defp reservation_time(query, from, to, opts) do
+    if opts[:history] do
+      where(query, [r], r.starts_at >= ^from and r.starts_at < ^to)
+    else
+      where(query, [r], r.starts_at < ^to and r.ends_at > ^from)
+    end
+  end
+
+  @doc "Counts History buckets over the whole filtered window in one grouped query."
+  def history_counts(org, mission, from, to, reservation_opts, hand_opts) do
+    bookings = org |> reservation_window(mission, from, to, reservation_opts)
+    entries = select(bookings, ^%{state: reservation_history_state()})
+
+    entries
+    |> with_hand_history(org, mission, from, to, hand_opts)
+    |> subquery()
+    |> group_by([entry], entry.state)
+    |> select([entry], {entry.state, count()})
+    |> Repo.all()
+    |> Enum.into(Map.new(["not_started" | @history_states], &{&1, 0}))
+  end
+
+  defp with_hand_history(entries, _org, _mission, _from, _to, nil), do: entries
+
+  defp with_hand_history(entries, org, mission, from, to, opts) do
+    hand = org |> hand_window(mission, from, to, opts) |> select(^%{state: hand_history_state()})
+    union_all(entries, ^hand)
+  end
+
+  defp reservation_history_state do
+    dynamic(
+      [r],
+      fragment(
+        """
+        CASE
+          WHEN ? = 'pending' THEN 'requested'
+          WHEN ? = 'active' OR (? = 'confirmed' AND ? = 'pass') THEN 'in_contact'
+          WHEN ? = 'completed' THEN 'ended'
+          WHEN ? = 'abandoned_by_archive' THEN 'canceled'
+          WHEN ? IN ('requesting', 'confirmed', 'rejected', 'canceling', 'canceled') THEN ?
+          ELSE 'unknown'
+        END
+        """,
+        r.lifecycle_state,
+        r.lifecycle_state,
+        r.lifecycle_state,
+        r.pass_phase,
+        r.lifecycle_state,
+        r.lifecycle_state,
+        r.lifecycle_state,
+        r.lifecycle_state
+      )
+    )
   end
 
   defp reservation_snapshot do
@@ -210,7 +284,7 @@ defmodule Cadence.Contacts.PassWindows do
   Option `:endpoint_refs` narrows to contacts on any of those source endpoints (a spacecraft's).
   """
   @spec hand_started(binary(), binary(), DateTime.t(), DateTime.t(), keyword()) ::
-          {[RealizedContact.t()], boolean()}
+          {[RealizedContact.t()], boolean(), %{binary() => binary()}}
   def hand_started(org, mission, %DateTime{} = from, %DateTime{} = to, opts \\ []) do
     limit = Keyword.get(opts, :limit, @default_limit)
     starts_at = hand_start()
@@ -223,27 +297,50 @@ defmodule Cadence.Contacts.PassWindows do
     |> hand_window(mission, from, to, opts)
     |> seek(opts, 1, starts_at, dynamic([c], c.realized_contact_id))
     |> order_by(^sort)
-    |> limit(^(limit + 1))
-    |> Repo.all()
-    |> page(limit, &RealizedContactRow.to_domain/1)
+    |> page(
+      opts,
+      limit,
+      hand_history_state(),
+      :realized_contact_id,
+      &RealizedContactRow.to_domain/1
+    )
   end
 
   @doc "Counts matching hand-started contacts over the whole window."
+  def hand_count(_org, _mission, _from, _to, nil), do: 0
+
   def hand_count(org, mission, from, to, opts) do
     org |> hand_window(mission, from, to, opts) |> Repo.aggregate(:count)
   end
 
   defp hand_window(org, mission, from, to, opts) do
     starts_at = hand_start()
-    before_to = dynamic([], ^starts_at < type(^to, :utc_datetime_usec))
-
     station_ref = text(unwrapped(dynamic([c], c.metadata)), "ground_station_ref")
 
     RealizedContactRow
     |> where([c], c.organization_id == ^org and c.mission_id == ^mission)
-    |> where([c], is_nil(c.scheduled_contact_id) and c.realized_at < ^to)
-    |> where(^before_to)
-    |> where(
+    |> where([c], is_nil(c.scheduled_contact_id))
+    |> hand_time(from, to, starts_at, opts)
+    |> endpoints(Keyword.get(opts, :endpoint_refs))
+    |> states(Keyword.get(opts, :states))
+    |> station(Keyword.get(opts, :station_refs), station_ref)
+    |> history_filter(opts, hand_history_state())
+  end
+
+  defp hand_time(query, from, to, starts_at, opts) do
+    before_to = dynamic([], ^starts_at < type(^to, :utc_datetime_usec))
+    query = where(query, ^before_to)
+
+    if opts[:history] do
+      where(query, ^dynamic([], ^starts_at >= type(^from, :utc_datetime_usec)))
+    else
+      query |> where([c], c.realized_at < ^to) |> hand_overlap(from)
+    end
+  end
+
+  defp hand_overlap(query, from) do
+    where(
+      query,
       [c],
       fragment(
         "coalesce(COALESCE(?->'value', ?)->>'stopped_at', COALESCE(?->'value', ?)->>'completed_at', COALESCE(?->'value', ?)->'not_started'->>'at')::timestamptz AT TIME ZONE 'UTC'",
@@ -266,9 +363,35 @@ defmodule Cadence.Contacts.PassWindows do
            )
          ) and (c.lifecycle_state in ^@open or c.realized_at >= ^from))
     )
-    |> endpoints(Keyword.get(opts, :endpoint_refs))
-    |> states(Keyword.get(opts, :states))
-    |> station(Keyword.get(opts, :station_refs), station_ref)
+  end
+
+  defp hand_history_state do
+    metadata = unwrapped(dynamic([c], c.metadata))
+
+    dynamic(
+      [c],
+      fragment(
+        """
+        CASE
+          WHEN ? = 'defined' THEN 'not_started'
+          WHEN ? = 'stopped' AND jsonb_typeof(?->'not_started') = 'object' THEN 'not_started'
+          WHEN ? = 'active' THEN 'in_contact'
+          ELSE 'ended'
+        END
+        """,
+        c.lifecycle_state,
+        c.lifecycle_state,
+        ^metadata,
+        c.lifecycle_state
+      )
+    )
+  end
+
+  defp history_filter(query, opts, state) do
+    case opts[:history_states] do
+      nil -> query
+      states -> where(query, ^dynamic([], ^state in type(^states, {:array, :string})))
+    end
   end
 
   defp hand_start do
@@ -303,8 +426,22 @@ defmodule Cadence.Contacts.PassWindows do
     end
   end
 
-  defp page(rows, limit, to_domain),
-    do: {rows |> Enum.take(limit) |> Enum.map(to_domain), length(rows) > limit}
+  defp page(query, opts, limit, history_state, id_key, to_domain) do
+    query = limit(query, ^(limit + 1))
+
+    if opts[:history] do
+      projection = %{row: dynamic([row], row), state: history_state}
+      rows = query |> select(^projection) |> Repo.all()
+      {kept, more} = Enum.split(rows, limit)
+      entries = Enum.map(kept, &to_domain.(&1.row))
+      states = Map.new(kept, &{Map.fetch!(&1.row, id_key), &1.state})
+      {entries, more != [], states}
+    else
+      rows = Repo.all(query)
+      {kept, more} = Enum.split(rows, limit)
+      {Enum.map(kept, to_domain), more != [], %{}}
+    end
+  end
 
   defp direction(opts), do: if(Keyword.get(opts, :order) == :desc, do: :desc, else: :asc)
 

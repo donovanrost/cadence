@@ -25,7 +25,7 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutionsTest do
   alias Cadence.Control.Scheduling
   alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Management.Contacts.Store.ContactPlanRow
-  alias Cadence.Reads.PlanCoverageAttention
+  alias Cadence.Reads.{Passes, PlanCoverageAttention}
 
   alias Cadence.Contacts.{PathTemplate, ProviderBooking, ProviderReservations}
   alias Cadence.GroundNetworks
@@ -571,6 +571,15 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutionsTest do
                ContactPlanExecutions.execute(c.member_scope, c.mission_id, plan_id, opts)
 
       assert Enum.map(items, & &1.lifecycle_state) == [:skipped, :skipped]
+
+      assert {:ok, %{passes: [], counts: %{total: 0}, history_counts: history_counts}} =
+               Passes.page(c.organization_id, c.mission_id, @now, DateTime.add(@now, 86_400), %{
+                 history: true,
+                 order: :desc,
+                 hand_started: true
+               })
+
+      assert Enum.sum(Map.values(history_counts)) == 0
 
       assert [{%{contact_plan_id: ^plan_id, lifecycle_state: :windows_closed}, _version}] =
                ContactPlans.list(c.organization_id, c.mission_id,
