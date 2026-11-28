@@ -28,7 +28,7 @@ defmodule CadenceWeb.Console.ProtocolAnomalyAPITest do
   defp get_json(c, path, user \\ nil) do
     (user || c.user)
     |> TestFixtures.member_conn()
-    |> get("/api/v1/missions/#{c.mission.mission_id}/protocol_anomalies" <> path)
+    |> get("/api/v1/missions/#{c.mission.mission_id}/protocol-anomalies" <> path)
   end
 
   defp anomaly!(c, attrs) do
@@ -209,7 +209,7 @@ defmodule CadenceWeb.Console.ProtocolAnomalyAPITest do
       anomaly!(c, %{id: "r2", at: ago(60), metadata: %{"cause" => "partition_not_running"}})
 
       assert %{"data" => %{"refusals" => [open], "truncated" => false}} =
-               c |> get_json("/open_refusals") |> json_response(200)
+               c |> get_json("/open-refusals") |> json_response(200)
 
       assert open["spacecraft"]["id"] == craft
       assert open["relay"] == %{"id" => "relay-endpoint", "label" => nil}
@@ -220,7 +220,7 @@ defmodule CadenceWeb.Console.ProtocolAnomalyAPITest do
       heard!(c, DateTime.add(ago(60), 30, :second))
 
       assert %{"data" => %{"refusals" => []}} =
-               c |> get_json("/open_refusals") |> json_response(200)
+               c |> get_json("/open-refusals") |> json_response(200)
     end
 
     test "a refusal older than the open window is not open, and a heard-before one still is", c do
@@ -229,7 +229,7 @@ defmodule CadenceWeb.Console.ProtocolAnomalyAPITest do
       heard!(c, ago(600))
 
       assert %{"data" => %{"refusals" => [%{"spacecraft" => %{"id" => id}}]}} =
-               c |> get_json("/open_refusals") |> json_response(200)
+               c |> get_json("/open-refusals") |> json_response(200)
 
       assert id == c.craft.spacecraft_id
     end
@@ -239,7 +239,7 @@ defmodule CadenceWeb.Console.ProtocolAnomalyAPITest do
       anomaly!(c, %{kind: "frame_decode_dropped", at: ago(30)})
 
       assert %{"data" => %{"refusals" => []}} =
-               c |> get_json("/open_refusals") |> json_response(200)
+               c |> get_json("/open-refusals") |> json_response(200)
     end
   end
 

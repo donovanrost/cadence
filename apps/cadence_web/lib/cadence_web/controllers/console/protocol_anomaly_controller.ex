@@ -1,7 +1,7 @@
 defmodule CadenceWeb.Console.ProtocolAnomalyController do
   @moduledoc """
-  `GET /api/v1/missions/:mission_id/protocol_anomalies` (a newest-first page), `…/summary` (grouped
-  by kind and cause) and `…/open_refusals` (#1211). Contract: docs/apogee/api/ops.md.
+  `GET /api/v1/missions/:mission_id/protocol-anomalies` (a newest-first page), `…/summary` (grouped
+  by kind and cause) and `…/open-refusals` (#1211). Contract: docs/apogee/api/ops.md.
   """
 
   use CadenceWeb, :controller

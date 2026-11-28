@@ -13,7 +13,7 @@ is yours too.
 | --- | --- | --- |
 | M1 M2 M3 M5 | `GET /missions/:mission_id/fleet` | **implemented** |
 | M9 | `GET /missions/:mission_id/alarms` | **implemented** |
-| #1211 | `GET /missions/:mission_id/protocol_anomalies[/summary\|/open_refusals]` | **implemented** |
+| #1211 | `GET /missions/:mission_id/protocol-anomalies[/summary\|/open-refusals]` | **implemented** |
 | M10 | `GET /missions/:mission_id/telemetry/points/:point_id/history` | **implemented** |
 | M11 | `GET /missions/:mission_id/limits/points/:point_id/intervals` | **implemented** |
 | M6 | `GET /missions/:mission_id/action-queue` | **implemented** (api-ops) |
@@ -988,7 +988,7 @@ resolved bindings) and its allowlisted projection.
 ## Protocol anomalies (#1211, owner: api-ops)
 
 What the protocol layer refused or couldn't make sense of, and the packets a relay carried for an
-origin craft that were refused. Three reads under `/api/v1/missions/:mission_id/protocol_anomalies`,
+origin craft that were refused. Three reads under `/api/v1/missions/:mission_id/protocol-anomalies`,
 authorized like the other mission reads (a member of the mission's organization; another
 organization's member gets the same 403/404 as for any mission). None is per spacecraft: the
 console asks for a page or an aggregate. The wire carries keys; the words are the console's (flight
@@ -1013,7 +1013,7 @@ know and show any other as "its partition is not responding".
 
 ### List
 
-`GET …/protocol_anomalies?kind=&spacecraft_id=&source_endpoint_id=&from=&to=&limit=&cursor=`
+`GET …/protocol-anomalies?kind=&spacecraft_id=&source_endpoint_id=&from=&to=&limit=&cursor=`
 → `{data: {anomalies}, meta: {next_cursor}}`, newest first. `kind` is one or more kinds,
 comma-separated; `from`/`to` are ISO-8601 (default: the last 24 h; at most 31 days); `limit` 1–200
 (default 100); `cursor` is the previous page's `next_cursor` (`null` on the last page). There is no
@@ -1040,7 +1040,7 @@ the unknown one, `limit`, `cursor`, `from`, `to`).
 
 ### Summary
 
-`GET …/protocol_anomalies/summary?from=&to=` → `{data: {from, to, groups}}`, newest finding first:
+`GET …/protocol-anomalies/summary?from=&to=` → `{data: {from, to, groups}}`, newest finding first:
 `{kind, cause, anomalies, spacecraft_count, spacecraft: [{id, name, scid}] (at most 20),
 source_endpoints: [{id, label}] (at most 20), first_seen, last_seen}`. One group per (kind, cause), so
 40 origin crafts refused for the same reason through one relay is **one finding with
@@ -1050,7 +1050,7 @@ the row count, as the headline.
 
 ### Open refusals
 
-`GET …/protocol_anomalies/open_refusals` → `{data: {observed_at, window_s, receipts, truncated,
+`GET …/protocol-anomalies/open-refusals` → `{data: {observed_at, window_s, receipts, truncated,
 refusals}}`; each refusal `{spacecraft: {id, name, scid}, relay: {id, label}, since, last_refused_at,
 refusals, cause}`, newest first, at most 200 (`truncated`). The (origin craft, relay endpoint) pairs
 refused **now**, for an attention item. A pair is open when its latest `relay_origin_unavailable` is
