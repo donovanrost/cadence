@@ -79,3 +79,26 @@ export async function routeAlarms(page: Page, specs: readonly AlarmSpec[]): Prom
     });
   });
 }
+
+/**
+ * The mission's limits posture says ground limits aren't configured (/counts: posture and alarms
+ * `limits_configured: false`), whatever the seed activated. The rest of the real response stands.
+ */
+export async function routeNoLimits(page: Page): Promise<void> {
+  await page.route(`${missionApi("counts")}**`, async (route) => {
+    const response = await route.fetch();
+    const body: unknown = await response.json();
+    const data =
+      typeof body === "object" && body !== null && "data" in body
+        ? (body as { data: Record<string, unknown> }).data
+        : null;
+    if (data) {
+      for (const key of ["posture", "alarms"] as const) {
+        const part = data[key];
+        if (typeof part === "object" && part !== null)
+          data[key] = { ...(part as Record<string, unknown>), limits_configured: false };
+      }
+    }
+    await route.fulfill({ response, json: body });
+  });
+}

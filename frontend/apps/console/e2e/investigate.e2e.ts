@@ -1,11 +1,11 @@
 import { expectAccessible } from "./support/accessibility.ts";
-import { routeAlarms, type AlarmSpec } from "./support/alarms.ts";
+import { routeAlarms, routeNoLimits, type AlarmSpec } from "./support/alarms.ts";
 import { routeEpisodes } from "./support/episodes.ts";
 import { jsonProblem, missionApi, missionPath, openConsole } from "./support/console.ts";
 import { allow, expect, test } from "./support/fixtures.ts";
 
 // J2 · Investigate (fe-ops, 2d7f0aaa). History is real (QuestDB has EARENDIL-001…010 samples);
-// alarms are fixtures because the seed configures no limits.
+// alarms and the limits posture are fixtures, because which craft the seed activates varies (#743).
 const screen = (scid: number) => missionPath(`fleet/${scid}/investigate`);
 
 const sa1 = { id: "EPS.sa1_current", name: "sa1_current", subsystem: "EPS" } as const;
@@ -67,6 +67,9 @@ test.describe("Investigate (J2), alarm on EARENDIL-001 with a sister on 002", ()
 
 test.describe("Investigate (J2), honest states", () => {
   test("no limits configured: doesn't reassure with a green 'no alarm'", async ({ page }) => {
+    // The seed may activate limits on a craft (#743), so the posture and alarms are routed.
+    await routeNoLimits(page);
+    await routeAlarms(page, []);
     await openConsole(page, screen(1));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("EARENDIL-001");
     await expect(page.getByText(/limits (?:aren't|are not|not) configured/i)).toBeVisible();
