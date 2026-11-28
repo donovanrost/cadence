@@ -41,8 +41,8 @@ defmodule Cadence.ContactPlanning.ExpiredPasses do
   @doc "The closed set among `passes` at `now` (see the moduledoc)."
   @spec compute([pass()], DateTime.t()) :: t()
   def compute(passes, %DateTime{} = now) when is_list(passes) do
-    cutoff = DateTime.add(now, @margin_seconds, :second)
-    {closed, open} = Enum.split_with(passes, &closed?(&1, cutoff))
+    cutoff = cutoff(now)
+    {closed, open} = Enum.split_with(passes, &closed_by?(&1, cutoff))
 
     skipped =
       closed
@@ -59,6 +59,10 @@ defmodule Cadence.ContactPlanning.ExpiredPasses do
     }
   end
 
+  @doc "Whether an individual pass's booking window is closed at the decision time."
+  @spec closed?(pass(), DateTime.t()) :: boolean()
+  def closed?(pass, %DateTime{} = now), do: closed_by?(pass, cutoff(now))
+
   @doc """
   The expired set's digest: lowercase hex SHA-256 of the canonical JSON `[1, <sorted ids>]`
   (layout 1, positional, no maps). This is the ONE definition; the API passes it through as an
@@ -72,10 +76,12 @@ defmodule Cadence.ContactPlanning.ExpiredPasses do
     |> Base.encode16(case: :lower)
   end
 
-  defp closed?(%{expires_at: %DateTime{} = expires_at}, cutoff),
+  defp cutoff(now), do: DateTime.add(now, @margin_seconds, :second)
+
+  defp closed_by?(%{expires_at: %DateTime{} = expires_at}, cutoff),
     do: not DateTime.after?(expires_at, cutoff)
 
-  defp closed?(_pass_without_window, _cutoff), do: true
+  defp closed_by?(_pass_without_window, _cutoff), do: true
 
   defp reason(%{expires_at: %DateTime{}}), do: "opportunity_expired"
   defp reason(_pass_without_window), do: "no_booking_window"

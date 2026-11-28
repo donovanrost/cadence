@@ -29,6 +29,7 @@ defmodule Cadence.ContactPlanning.ExpiredPassesTest do
     set = ExpiredPasses.compute([pass("open", 3_600), pass("unknown", nil)], @now)
 
     assert set.ids == ["unknown"]
+    assert ExpiredPasses.closed?(pass("unknown", nil), @now)
 
     assert set.skipped == [
              %{"snapshot_id" => "unknown", "reason" => "no_booking_window"}

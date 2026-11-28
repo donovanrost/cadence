@@ -9,6 +9,7 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutions do
     ContactPlanExecutionItem,
     ContactPlans,
     ContentHash,
+    ExpiredPasses,
     FleetRunLock,
     Planner,
     PlanUpdates
@@ -119,7 +120,8 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutions do
         [i],
         {i,
          %{
-           requested: over(count(), []),
+           requested: over(filter(count(), i.lifecycle_state != "skipped"), []),
+           skipped: over(filter(count(), i.lifecycle_state == "skipped"), []),
            confirmed: over(filter(count(), i.lifecycle_state == "reserved"), []),
            uncertain: over(filter(count(), i.lifecycle_state == "uncertain"), []),
            rejected: over(filter(count(), i.lifecycle_state == "rejected"), []),
@@ -226,10 +228,8 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutions do
 
     if Atom.to_string(item.lifecycle_state) in processable do
       with {:ok, claimed} <- claim_item(item, opts),
-           {:ok, snapshot} <- fetch_snapshot(claimed),
-           :ok <- unexpired(snapshot, now(opts)),
-           {:ok, route} <- resolve_exact_route(snapshot, opts) do
-        reserve(claimed, snapshot, route, opts)
+           {:ok, snapshot} <- fetch_snapshot(claimed) do
+        process_snapshot(claimed, snapshot, opts)
       else
         # Someone else moved the item on since it was read: theirs to finish, never ours to fail.
         {:error, :contact_plan_execution_item_not_processable} -> fetch_item_state(item)
@@ -237,6 +237,34 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutions do
       end
     else
       {:ok, item}
+    end
+  end
+
+  defp process_snapshot(item, snapshot, opts) do
+    if ExpiredPasses.closed?(snapshot, now(opts)) do
+      finish_closed_window(item, snapshot, opts)
+    else
+      case resolve_exact_route(snapshot, opts) do
+        {:ok, route} -> reserve(item, snapshot, route, opts)
+        {:error, reason} -> finish_without_reservation(item, :failed, reason, opts)
+      end
+    end
+  end
+
+  # A previous execution may have written a durable attempt before linking it to the item.
+  defp finish_closed_window(item, snapshot, opts) do
+    with provider_id when is_binary(provider_id) <- snapshot.route_binding_document["provider_id"],
+         {:ok, reservation} <-
+           ProviderReservations.fetch_by_idempotency_key(
+             item.organization_id,
+             item.mission_id,
+             provider_id,
+             item.idempotency_key
+           ) do
+      finish_with_reservation(item, reservation, opts)
+    else
+      _missing ->
+        finish_without_reservation(item, :skipped, :opportunity_expired, opts)
     end
   end
 
@@ -302,12 +330,6 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutions do
       result ->
         result
     end
-  end
-
-  defp unexpired(snapshot, now) do
-    if DateTime.after?(snapshot.expires_at, now),
-      do: :ok,
-      else: {:error, :contact_plan_execution_opportunity_expired}
   end
 
   defp resolve_exact_route(snapshot, opts) do
@@ -480,7 +502,7 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutions do
           attempt_count: row.attempt_count,
           last_error_document: error,
           started_at: row.started_at || now,
-          completed_at: if(state in [:reserved, :rejected, :failed], do: now, else: nil)
+          completed_at: if(state in [:reserved, :rejected, :failed, :skipped], do: now, else: nil)
         })
         |> Repo.update()
         |> case do
@@ -534,14 +556,17 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutions do
     end
   end
 
+  defp projection_state([]), do: :executing
+
   defp projection_state(items) do
-    states = Enum.map(items, & &1.lifecycle_state)
+    states = for item <- items, item.lifecycle_state != :skipped, do: item.lifecycle_state
     reserved_count = Enum.count(states, &(&1 == :reserved))
 
     cond do
-      states != [] and reserved_count == length(states) -> :reserved
+      states == [] -> :windows_closed
+      reserved_count == length(states) -> :reserved
       reserved_count > 0 -> :partially_reserved
-      states != [] and Enum.all?(states, &(&1 in [:rejected, :failed])) -> :failed
+      Enum.all?(states, &(&1 in [:rejected, :failed])) -> :failed
       true -> :executing
     end
   end

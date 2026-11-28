@@ -32,7 +32,9 @@ defmodule Cadence.Control.PlanConfirmationTest do
              uncertain: 1,
              rejected: 1,
              failed: 1,
-             never_sent: 3
+             never_sent: 3,
+             reserved_count: 2,
+             skipped_count: 0
            }
   end
 
@@ -77,6 +79,7 @@ defmodule Cadence.Control.PlanConfirmationTest do
       ]
 
       bookings = PlanConfirmation.bookings(items)
+      assert Enum.all?(bookings, fn {_id, booking} -> booking.skipped == false end)
 
       core = Map.new(bookings, fn {id, b} -> {id, Map.take(b, [:state, :reason, :at])} end)
 

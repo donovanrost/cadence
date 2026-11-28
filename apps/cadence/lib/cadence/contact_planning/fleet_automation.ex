@@ -266,7 +266,8 @@ defmodule Cadence.ContactPlanning.FleetAutomation do
               :approved,
               :executing,
               :partially_reserved,
-              :reserved
+              :reserved,
+              :windows_closed
             ],
        do: {:ok, plan}
 
@@ -363,7 +364,8 @@ defmodule Cadence.ContactPlanning.FleetAutomation do
               :approved,
               :executing,
               :partially_reserved,
-              :reserved
+              :reserved,
+              :windows_closed
             ] do
     with {:ok, handoff} <-
            ManagementContacts.fetch_approved_plan(
