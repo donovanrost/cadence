@@ -3,8 +3,7 @@ defmodule Cadence.RelayMissionFixture do
   A mission for relay tests (#1078 P5 slice E1b): relay craft R (SCID 11) and a second relay R2
   (SCID 12), each on its managed endpoint (where its downlink lands, #1191) declaring origin craft
   A (SCID 21, also on its managed endpoint, a catalog limit on HEALTH.mode / HEALTH.aux). All three
-  are activated
-  through the configuration lane. Returns the context map the relay tests use.
+  are activated through the configuration lane. Returns the context map the relay tests use.
   """
   import ExUnit.Assertions
 
