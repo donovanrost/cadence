@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useRoute } from "vue-router";
+import { describeApiError } from "@/api/index.ts";
 import { useMissionScope, useSmallScreen } from "@/shell/index.ts";
 import {
   ApButton,
@@ -10,6 +11,7 @@ import {
   ApPanel,
   ApSheet,
   ApTabLinks,
+  formatCount,
   useActed,
   useNow,
 } from "@/ui";
@@ -29,13 +31,13 @@ import {
   drawerTitle,
   emptyText,
   rowCounts,
-  shortDayCallout,
   stationName,
 } from "./words.ts";
 
 /**
- * Contacts › History (§11c(C) A12, ux U78): passes whose window has started, a week at a time,
- * newest first. A row opens the drawer on `?contact=`: an aside from 1100px, else a sheet (§9).
+ * Contacts › History (§11c(C) A12, ux U78, #907): passes whose window has started, a week at a
+ * time, newest first, a page at a time (Load more). A row opens the drawer on `?contact=`: an aside
+ * from 1100px, else a sheet (§9).
  */
 const scope = useMissionScope();
 const route = useRoute();
@@ -76,17 +78,17 @@ watch(
   { flush: "post" },
 );
 
-const ready = computed(() => h.ledger.state.value.status === "ready");
+const state = computed(() => h.pages.state.value);
+const ready = computed(() => state.value.status === "ready");
 /** B6 (#276): a ledger that fails after a week, filter or Try again is an alert; on load, polite. */
 const ledgerActed = useActed(ready);
 const go = ledgerActed.after(h.go);
-const short = computed(() => h.shortDays.value.length > 0);
-const counts = computed(() => (ready.value ? rowCounts(h.rows.value) : null));
-const meta = computed(() =>
-  counts.value ? countMeta(counts.value.passes, short.value) : undefined,
-);
+/** The whole filtered week's counts (#907), never the rows loaded so far. */
+const counts = computed(() => (h.counts.value ? rowCounts(h.counts.value) : null));
+const total = computed(() => h.counts.value?.counts.total ?? 0);
+const meta = computed(() => (counts.value ? countMeta(counts.value.passes) : undefined));
 const announce = computed(() =>
-  counts.value ? announceText(h.span.value, now.value.getTime(), counts.value, short.value) : "",
+  counts.value ? announceText(h.span.value, now.value.getTime(), counts.value) : "",
 );
 const filtered = computed(
   () =>
@@ -122,12 +124,9 @@ const clear = () => go({ spacecraft: undefined, station: undefined, state: undef
       :stations="look.stationOptions.value"
       :names="look.names.value"
       :counts="counts"
-      :short="short"
+      :history="h.counts.value?.history ?? null"
       @filter="go"
     />
-    <ApCallout v-for="d in h.shortDays.value" :key="d.day" tone="info">{{
-      shortDayCallout(d)
-    }}</ApCallout>
     <p role="status" class="sr-only">{{ announce }}</p>
     <div
       class="grid grid-cols-1 gap-3 console:min-h-0 console:flex-1"
@@ -135,39 +134,71 @@ const clear = () => go({ spacecraft: undefined, station: undefined, state: undef
     >
       <ApPanel title="Contact history" pane flush>
         <p
-          v-if="h.ledger.state.value.status === 'loading'"
+          v-if="state.status === 'loading'"
           role="status"
           class="m-0 px-4 py-3 font-mono text-sm text-text-4"
         >
           LOADING…
         </p>
         <ApCallout
-          v-else-if="h.ledger.state.value.status === 'failed'"
+          v-else-if="state.status === 'failed'"
           tone="caution"
           :role="ledgerActed.role.value"
         >
           Contact history couldn't load.
           <template #action
-            ><ApButton size="compact" @click="ledgerActed.after(h.ledger.refetch)()"
+            ><ApButton size="compact" @click="ledgerActed.after(h.pages.refetch)()"
               >Try again</ApButton
             ></template
           >
         </ApCallout>
         <ApEmptyState
-          v-else-if="h.items.value.length === 0"
+          v-else-if="h.rows.value.length === 0"
           :headline="emptyText(h.span.value, now.getTime(), look.names.value)"
         >
           <ApButton v-if="filtered" size="compact" @click="clear">Clear filters</ApButton>
           <ApButton v-else size="compact" @click="go({ week: older })">‹ Older week</ApButton>
         </ApEmptyState>
-        <HistoryTable
-          v-else
-          :items="h.items.value"
-          :width="width"
-          :selected-id="selectedId"
-          :caption="`Contact history. ${announce}`"
-          :spacecraft-name="look.spacecraftName"
-        />
+        <template v-else>
+          <p
+            v-if="h.pages.refreshError.value"
+            role="status"
+            class="m-0 border-b border-hairline px-4 py-2 text-sm text-caution-text"
+          >
+            Couldn't refresh the history: {{ describeApiError(h.pages.refreshError.value) }}.
+            Showing what was read before.
+          </p>
+          <p v-if="h.pages.pending.value" role="status" class="m-0 px-4 py-2 text-sm text-text-3">
+            Updating…
+          </p>
+          <HistoryTable
+            :rows="h.rows.value"
+            :width="width"
+            :selected-id="selectedId"
+            :caption="`Contact history. ${announce}`"
+            :spacecraft-name="look.spacecraftName"
+          />
+          <div
+            class="flex flex-wrap items-center gap-3 border-t border-hairline px-4 py-2.5 text-sm text-text-3"
+          >
+            <span>{{ formatCount(h.rows.value.length) }} of {{ formatCount(total) }} shown</span>
+            <ApButton
+              size="compact"
+              :disabled="
+                h.pages.moreBusy.value || state.status !== 'ready' || state.value.next === null
+              "
+              :disabled-reason="h.pages.moreBusy.value ? 'Loading…' : 'Every row is shown'"
+              @click="h.pages.more"
+              >Load more</ApButton
+            >
+            <!-- It answers the person's own click: an alert, always mounted (a11y B6). -->
+            <span role="alert" class="text-caution-text">{{
+              h.pages.moreError.value
+                ? `Couldn't load more: ${describeApiError(h.pages.moreError.value)}`
+                : ""
+            }}</span>
+          </div>
+        </template>
         <p v-if="!HAND_STARTED_LISTED" class="m-0 px-4 py-2 text-sm text-text-3">
           Booked passes only. Contacts started by hand show in
           <RouterLink

@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { ref, useId } from "vue";
 import { useDisclosure } from "@/shell/index.ts";
-import { ApButton } from "@/ui";
+import { ApButton, formatCount } from "@/ui";
+import type { HistoryCounts } from "./api.ts";
 import { stateFilters, type StateFilter } from "./history.ts";
 
 /**
- * U78 State: a multi-select of the console's contact-state words (the Event type filter's
- * pattern). The chosen words go in the URL as `?state=` keys; the read gets their `states=`.
+ * U78 State: a multi-select of the History buckets' words (the Event type filter's pattern). The
+ * chosen keys go in the URL as `?state=` and to the read as `history_states=` (#907); each option
+ * says how many of the week's rows it holds, from the server's whole-window counts.
  */
-const props = defineProps<{ chosen: readonly StateFilter[] }>();
+const props = defineProps<{ chosen: readonly StateFilter[]; counts: HistoryCounts | null }>();
 const emit = defineEmits<{ state: [keys: string | undefined] }>();
 const root = ref<HTMLElement | null>(null);
 const { open, toggle } = useDisclosure(root);
@@ -47,7 +49,10 @@ function flip(f: StateFilter) {
           :checked="has(f)"
           @change="flip(f)"
         />
-        {{ f.word }}
+        <span class="flex-1">{{ f.word }}</span>
+        <span v-if="counts" class="font-mono text-sm text-text-3">{{
+          formatCount(counts[f.key])
+        }}</span>
       </label>
     </fieldset>
   </div>

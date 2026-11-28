@@ -1,14 +1,18 @@
 import { decode } from "@/api/index.ts";
 import { passOrContactReader } from "../handStarted.ts";
-import type { HistoryRow } from "./history.ts";
+import { historyStates, type HistoryRow } from "./history.ts";
 
-/** A History row as the read sends it (a pass, or with `booked: false` a hand-started contact). */
+/**
+ * A History row as the read sends it (a pass, or with `booked: false` a hand-started contact), with
+ * its bucket (#907; `ended` unless given).
+ */
 export function row(o: Record<string, unknown>): HistoryRow {
   const base =
     o.booked === false
       ? {
           kind: "contact",
           realized_contact_id: o.id,
+          starts_at: "2026-11-12T02:59:40Z",
           state: "completed",
           ends_at: null,
           spacecraft: null,
@@ -18,6 +22,7 @@ export function row(o: Record<string, unknown>): HistoryRow {
       : {
           kind: "contact",
           state: "completed",
+          starts_at: "2026-11-12T02:59:40Z",
           pass_phase: null,
           delivery_state: null,
           spacecraft_id: "sc-312",
@@ -34,5 +39,10 @@ export function row(o: Record<string, unknown>): HistoryRow {
         };
   const r = decode(passOrContactReader, { ...base, ...o });
   if (!r.ok) throw new Error(r.error.message);
-  return r.value;
+  const bucket = o.history_state;
+  const known = historyStates.find((k) => k === bucket);
+  return {
+    ...r.value,
+    history_state: known ?? (bucket === "unrecognized" ? "unrecognized" : "ended"),
+  };
 }
