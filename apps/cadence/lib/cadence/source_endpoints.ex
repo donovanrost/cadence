@@ -160,6 +160,28 @@ defmodule Cadence.SourceEndpoints do
     |> Repo.exists?()
   end
 
+  @doc """
+  The other spacecraft whose managed endpoint already carries `source_ref` as its provider
+  name, or nil. A provider identifies a spacecraft by this name, so two spacecraft of a
+  mission sharing one could book or route one craft's passes as the other's.
+  """
+  def managed_source_ref_holder(_organization_id, _mission_id, _spacecraft_id, nil), do: nil
+
+  def managed_source_ref_holder(organization_id, mission_id, spacecraft_id, source_ref) do
+    prefix = managed_source_endpoint_id("")
+
+    SourceEndpointRow
+    |> where(
+      [row],
+      row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+        row.source_ref == ^source_ref and like(row.source_endpoint_id, ^(prefix <> "%")) and
+        row.spacecraft_id != ^spacecraft_id
+    )
+    |> select([row], row.spacecraft_id)
+    |> limit(1)
+    |> Repo.one()
+  end
+
   defp same_spacecraft(query, nil), do: where(query, [row], is_nil(row.spacecraft_id))
   defp same_spacecraft(query, id), do: where(query, [row], row.spacecraft_id == ^id)
 

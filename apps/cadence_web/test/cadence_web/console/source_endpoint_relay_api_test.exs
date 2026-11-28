@@ -249,6 +249,43 @@ defmodule CadenceWeb.Console.SourceEndpointRelayAPITest do
     assert read(c)["source_ref"] == nil
   end
 
+  # A provider identifies a spacecraft by this name: two spacecraft of the mission can't share it.
+  test "a provider name another spacecraft's managed endpoint uses is refused with its name", c do
+    for id <- [c.delivery, c.origin] do
+      craft = SpacecraftStore.fetch_spacecraft(c.org, c.mission, id) |> elem(1)
+      {:ok, _} = Cadence.SourceEndpoints.ensure_managed_source_endpoint(c.org, craft)
+    end
+
+    first = Cadence.SourceEndpoints.managed_source_endpoint_id(c.origin)
+    second = Cadence.SourceEndpoints.managed_source_endpoint_id(c.delivery)
+    approve!(c, stage!(c, op(first, "source_ref", "PROVIDER-1")))
+
+    staged = stage!(c, op(second, "source_ref", "PROVIDER-1"))
+    preview = request(c.author, set_path(c, staged) <> "/preview", %{}, 200)
+    assert preview["verdict"] == "no_go"
+    validation = Enum.find(preview["checks"], &(&1["key"] == "validation"))
+
+    origin = c.origin
+
+    assert [
+             %{
+               "errors" => [
+                 %{
+                   "path" => "source_ref",
+                   "code" => "source_ref_used_by_spacecraft",
+                   "message" => "Origin spacecraft already uses this provider name.",
+                   "details" => %{
+                     "spacecraft_id" => ^origin,
+                     "spacecraft_name" => "Origin spacecraft"
+                   }
+                 }
+               ]
+             }
+           ] = validation["items"]
+
+    assert read(c, second)["source_ref"] == nil
+  end
+
   defp spacecraft!(c, name, scid) do
     MissionReadModelFixtures.persist_api_spacecraft!(c.org, c.mission, %{
       display_name: name,
