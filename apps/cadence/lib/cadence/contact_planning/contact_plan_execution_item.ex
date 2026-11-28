@@ -3,10 +3,10 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutionItem do
 
   alias Cadence.Ids
 
-  @states [:pending, :requesting, :reserved, :uncertain, :rejected, :failed]
+  @states [:pending, :requesting, :reserved, :uncertain, :rejected, :failed, :skipped]
 
   @type lifecycle_state ::
-          :pending | :requesting | :reserved | :uncertain | :rejected | :failed
+          :pending | :requesting | :reserved | :uncertain | :rejected | :failed | :skipped
 
   @type t :: %__MODULE__{
           contact_plan_execution_item_id: binary(),

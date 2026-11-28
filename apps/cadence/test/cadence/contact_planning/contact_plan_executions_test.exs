@@ -11,6 +11,7 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutionsTest do
   alias Cadence.ConfigurationFixtures
 
   alias Cadence.ContactPlanning.{
+    ContactPlanApprovals,
     ContactPlanExecutions,
     ContactPlans,
     ContactRequirements,
@@ -34,7 +35,7 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutionsTest do
 
   @now ~U[2026-07-16 20:00:00.000000Z]
 
-  setup do
+  setup context do
     suffix = System.unique_integer([:positive])
     organization_id = "org-contact-plan-execution-#{suffix}"
     mission_id = "mission-contact-plan-execution-#{suffix}"
@@ -134,8 +135,8 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutionsTest do
                  {:ok,
                   %{
                     opportunities: [
-                      opportunity("primary", 3_600, 4_500),
-                      opportunity("backup", 7_200, 8_100)
+                      opportunity("primary", 3_600, 4_500, context[:primary_expiry] || 18_000),
+                      opportunity("backup", 7_200, 8_100, context[:backup_expiry] || 18_000)
                     ]
                   }}
                end
@@ -246,6 +247,8 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutionsTest do
              uncertain: 0,
              rejected: 0,
              failed: 0,
+             reserved_count: 2,
+             skipped_count: 0,
              provider_names: ["Ground Network Simulator"]
            }
 
@@ -487,6 +490,172 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutionsTest do
              Cadence.Contacts.list_scheduled_contacts(context.organization_id, context.mission_id)
            ) ==
              1
+  end
+
+  describe "booking windows closed during execution" do
+    for {description, booking_offset} <- [
+          {"within the 60-second margin", 240},
+          {"already ended", 301}
+        ] do
+      @tag primary_expiry: 300
+      test "a pass #{description} is skipped while the other pass is booked", c do
+        plan_id = c.plan.contact_plan_id
+        [approval] = ContactPlanApprovals.list(c.organization_id, c.mission_id, plan_id)
+        assert approval.skipped == []
+
+        reserve = fn org, mission, provider, attrs, _opts ->
+          assert attrs["opportunity_ref"] == "opportunity-backup"
+
+          reserve_with_response(
+            org,
+            mission,
+            provider,
+            attrs,
+            {:ok, provider_response(attrs, "confirmed")}
+          )
+        end
+
+        assert {:ok, %{plan: %{lifecycle_state: :reserved}, items: items}} =
+                 ContactPlanExecutions.execute(c.member_scope, c.mission_id, plan_id,
+                   now: DateTime.add(@now, unquote(booking_offset), :second),
+                   resolve_route: c.resolve_route,
+                   reserve: reserve
+                 )
+
+        assert [skipped] = Enum.filter(items, &(&1.lifecycle_state == :skipped))
+        assert skipped.last_error_document["code"] == "opportunity_expired"
+        assert skipped.provider_reservation_id == nil
+        assert %DateTime{} = skipped.completed_at
+        assert [^approval] = ContactPlanApprovals.list(c.organization_id, c.mission_id, plan_id)
+
+        assert %{execution: execution, bookings: bookings} =
+                 PlanConfirmation.detail(c.organization_id, c.mission_id, plan_id)
+
+        assert %{
+                 requested: 1,
+                 sent: 1,
+                 confirmed: 1,
+                 failed: 0,
+                 never_sent: 0,
+                 reserved_count: 1,
+                 skipped_count: 1
+               } =
+                 execution
+
+        assert %{
+                 state: "never_sent",
+                 skipped: true,
+                 reason: "opportunity_expired",
+                 detail: nil
+               } = bookings[skipped.contact_opportunity_snapshot_id]
+
+        assert [reserved] = Enum.filter(items, &(&1.lifecycle_state == :reserved))
+
+        assert %{state: "confirmed", skipped: false} =
+                 bookings[reserved.contact_opportunity_snapshot_id]
+      end
+    end
+
+    @tag primary_expiry: 300, backup_expiry: 300
+    test "all skipped items project windows_closed with no provider calls or retry", c do
+      reserve = fn _, _, _, _, _ -> flunk("sent a booking whose window closed") end
+      plan_id = c.plan.contact_plan_id
+
+      opts = [
+        now: DateTime.add(@now, 301, :second),
+        resolve_route: c.resolve_route,
+        reserve: reserve
+      ]
+
+      assert {:ok, %{plan: %{lifecycle_state: :windows_closed}, items: items}} =
+               ContactPlanExecutions.execute(c.member_scope, c.mission_id, plan_id, opts)
+
+      assert Enum.map(items, & &1.lifecycle_state) == [:skipped, :skipped]
+
+      assert [{%{contact_plan_id: ^plan_id, lifecycle_state: :windows_closed}, _version}] =
+               ContactPlans.list(c.organization_id, c.mission_id,
+                 lifecycle_state: :windows_closed
+               )
+
+      assert %{
+               execution: %{
+                 requested: 0,
+                 sent: 0,
+                 confirmed: 0,
+                 failed: 0,
+                 reserved_count: 0,
+                 skipped_count: 2
+               }
+             } = PlanConfirmation.detail(c.organization_id, c.mission_id, plan_id)
+
+      assert {:error, :contact_plan_not_executable} =
+               ContactPlanExecutions.execute(c.member_scope, c.mission_id, plan_id, opts)
+    end
+
+    @tag primary_expiry: 300
+    test "a skip alongside a rejected booking leaves the plan failed", c do
+      reserve = fn org, mission, provider, attrs, _opts ->
+        assert attrs["opportunity_ref"] == "opportunity-backup"
+
+        reserve_with_response(
+          org,
+          mission,
+          provider,
+          attrs,
+          {:ok, provider_response(attrs, "rejected")}
+        )
+      end
+
+      assert {:ok, %{plan: %{lifecycle_state: :failed}, items: items}} =
+               ContactPlanExecutions.execute(c.member_scope, c.mission_id, c.plan.contact_plan_id,
+                 now: DateTime.add(@now, 301, :second),
+                 resolve_route: c.resolve_route,
+                 reserve: reserve
+               )
+
+      assert Enum.sort(Enum.map(items, & &1.lifecycle_state)) == [:rejected, :skipped]
+
+      assert %{reserved_count: 0, skipped_count: 1, requested: 1, sent: 1, rejected: 1} =
+               PlanConfirmation.execution(items)
+    end
+
+    @tag primary_expiry: 300, backup_expiry: 300
+    test "a retry after expiry recovers a durable booking that was not linked to its item", c do
+      plan_id = c.plan.contact_plan_id
+
+      place_without_linking = fn org, mission, provider, attrs, _opts ->
+        assert {:ok, _booking} =
+                 reserve_with_response(
+                   org,
+                   mission,
+                   provider,
+                   attrs,
+                   {:ok, provider_response(attrs, "confirmed")}
+                 )
+
+        {:error, :execution_ended_before_recording_booking}
+      end
+
+      assert {:ok, %{plan: %{lifecycle_state: :failed}}} =
+               ContactPlanExecutions.execute(c.member_scope, c.mission_id, plan_id,
+                 now: DateTime.add(@now, 2, :second),
+                 resolve_route: c.resolve_route,
+                 reserve: place_without_linking
+               )
+
+      assert {:ok, %{plan: %{lifecycle_state: :reserved}, items: items}} =
+               ContactPlanExecutions.execute(c.member_scope, c.mission_id, plan_id,
+                 now: DateTime.add(@now, 301, :second),
+                 retry_failed: true,
+                 resolve_route: c.resolve_route,
+                 reserve: fn _, _, _, _, _ -> flunk("resent a durable booking") end
+               )
+
+      assert Enum.all?(
+               items,
+               &(&1.lifecycle_state == :reserved and is_binary(&1.provider_reservation_id))
+             )
+    end
   end
 
   test "ambiguous writes remain uncertain and are not blindly retried", context do
@@ -1121,7 +1290,7 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutionsTest do
     }
   end
 
-  defp opportunity(suffix, starts_offset, ends_offset) do
+  defp opportunity(suffix, starts_offset, ends_offset, expires_offset) do
     %{
       "id" => "opportunity-#{suffix}",
       "spacecraft_ref" => "SC-#{suffix}",
@@ -1130,7 +1299,7 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutionsTest do
       "service_profile_ref" => "service-realtime-ttc-downlink",
       "starts_at" => @now |> DateTime.add(starts_offset, :second) |> DateTime.to_iso8601(),
       "ends_at" => @now |> DateTime.add(ends_offset, :second) |> DateTime.to_iso8601(),
-      "expires_at" => @now |> DateTime.add(18_000, :second) |> DateTime.to_iso8601(),
+      "expires_at" => @now |> DateTime.add(expires_offset, :second) |> DateTime.to_iso8601(),
       "availability" => "available",
       "estimated_capacity" => %{"bytes" => 2_000_000_000},
       "synthetic" => true,

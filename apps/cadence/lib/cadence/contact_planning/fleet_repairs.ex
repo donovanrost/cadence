@@ -21,7 +21,7 @@ defmodule Cadence.ContactPlanning.FleetRepairs do
 
   alias Cadence.Contacts.SingleBookings
 
-  @repairable_plan_states [:executing, :partially_reserved, :failed]
+  @repairable_plan_states [:executing, :partially_reserved, :windows_closed, :failed]
 
   @type source :: %{
           required(:run) => struct(),

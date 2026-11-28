@@ -26,7 +26,7 @@ defmodule Cadence.ContactPlanning.RepairChain do
     RepairPairing
   }
 
-  @applied [:approved, :executing, :partially_reserved, :reserved, :failed]
+  @applied [:approved, :executing, :partially_reserved, :reserved, :windows_closed, :failed]
   @live [:reserved, :uncertain, :requesting]
 
   @type link :: %{
