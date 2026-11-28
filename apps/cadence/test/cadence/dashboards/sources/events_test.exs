@@ -1431,7 +1431,6 @@ defmodule Cadence.Dashboards.Sources.EventsTest do
           source_health_transitions?: true,
           source_watermark_events?: true,
           source_capability_postures?: true,
-          telemetry_backfill_lifecycle?: true,
           telemetry_revision_decisions?: true
         }
       },
@@ -1463,7 +1462,6 @@ defmodule Cadence.Dashboards.Sources.EventsTest do
           source_health_transitions?: true,
           source_watermark_events?: true,
           source_capability_postures?: true,
-          telemetry_backfill_lifecycle?: true,
           telemetry_revision_decisions?: true
         }
       },

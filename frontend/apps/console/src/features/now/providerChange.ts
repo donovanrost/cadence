@@ -100,6 +100,12 @@ export function changeTitle(a: Attention, now: Date): string {
     case "norad_id_missing":
     case "failed":
     case "not_ready":
+    // relay_refusal's causes (#1211): its own row words them, never this switch.
+    case "circuit_open":
+    case "partition_not_running":
+    case "partition_outcome_unknown":
+    case "relay_handoff_expired":
+    case "unknown":
     case null:
     default:
       return `${provider} wants to change ${pass}`;

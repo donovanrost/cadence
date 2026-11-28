@@ -134,6 +134,12 @@ export function whatToDo(a: Attention): Readonly<{ text: string; plan: boolean }
     case "norad_id_missing":
     case "failed":
     case "not_ready":
+    // relay_refusal's causes (#1211): its own row words them, never this switch.
+    case "circuit_open":
+    case "partition_not_running":
+    case "partition_outcome_unknown":
+    case "relay_handoff_expired":
+    case "unknown":
     case null:
     default:
       return { text: `Check the booking with ${provider}, then record what you did.`, plan: false };

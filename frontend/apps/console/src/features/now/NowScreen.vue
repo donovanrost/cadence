@@ -15,7 +15,6 @@ import {
 import ActionQueuePanel from "./ActionQueuePanel.vue";
 import ConstellationPanel from "./ConstellationPanel.vue";
 import LiveStatusCallout from "./LiveStatusCallout.vue";
-import { RelayRefusalsCallout } from "@/features/protocol/index.ts";
 import NowHeader from "./NowHeader.vue";
 import PassesPanel from "./PassesPanel.vue";
 import { nowHeadline } from "./queue.ts";
@@ -88,8 +87,6 @@ function openById(id: string) {
     />
     <LiveStatusCallout />
     <!-- #1211: relay refusals happening now, one line per relay and cause. -->
-    <!-- Keyed on the mission: its shared read is the mission's, and the shell reuses this screen. -->
-    <RelayRefusalsCallout :key="scope.mission.id" :mission-id="scope.mission.id" />
     <ApRemote :state="fleet.state.value" loading-label="LOADING FLEET…" @retry="fleet.refetch">
       <template #default="{ value }">
         <TelemetryDegraded :telemetry="value.telemetry" />

@@ -352,49 +352,6 @@ defmodule Cadence.Dashboards.DataLinks do
         ]
   defdelegate telemetry_revision_decision_event_evidence_refs(events), to: EvidenceRefs
 
-  @spec telemetry_backfill_lifecycle_event_links(
-          PlannedSourceRequest.t(),
-          [map() | struct()],
-          keyword()
-        ) :: [DataLink.t()]
-  def telemetry_backfill_lifecycle_event_links(
-        %PlannedSourceRequest{} = request,
-        events,
-        opts \\ []
-      ) do
-    events
-    |> List.wrap()
-    |> Enum.flat_map(fn event ->
-      subject_id = attr(event, :observable_id) || attr(event, :point_id)
-      context = request_context(request, subject_id, opts)
-
-      [
-        event
-        |> attr(:backfill_lifecycle_event_id)
-        |> string_id()
-        |> event_link(
-          :telemetry_backfill_lifecycle_event,
-          "Telemetry backfill lifecycle event",
-          context,
-          opts
-        ),
-        operational_event_link(
-          request,
-          :telemetry_backfill_lifecycle_event,
-          attr(event, :backfill_lifecycle_event_id),
-          subject_id,
-          opts
-        )
-      ]
-    end)
-    |> Enum.reject(&is_nil/1)
-    |> dedupe_links()
-  end
-
-  @spec telemetry_backfill_lifecycle_event_evidence_refs([map() | struct()]) :: [
-          EvidenceRef.t()
-        ]
-  defdelegate telemetry_backfill_lifecycle_event_evidence_refs(events), to: EvidenceRefs
   @spec contact_links(PlannedSourceRequest.t(), [map() | struct()], keyword()) :: [DataLink.t()]
   def contact_links(%PlannedSourceRequest{} = request, contacts, opts \\ []) do
     contacts
@@ -630,9 +587,6 @@ defmodule Cadence.Dashboards.DataLinks do
 
       {:source_watermark_event, event_id} when is_binary(event_id) ->
         scoped_operational_event_id(:source_watermark_event, event_id, replay_run_id)
-
-      {:telemetry_backfill_lifecycle_event, event_id} when is_binary(event_id) ->
-        "operational_event:telemetry_backfill_lifecycle_event:#{event_id}"
 
       {:telemetry_observation_identity_decision_event, event_id} when is_binary(event_id) ->
         "operational_event:telemetry_observation_identity_decision_event:#{event_id}"

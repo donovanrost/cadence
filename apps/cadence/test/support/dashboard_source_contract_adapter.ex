@@ -40,7 +40,6 @@ defmodule Cadence.Support.DashboardSourceContractAdapter do
         :source_health_transitions,
         :source_watermark_events,
         :source_capability_postures,
-        :telemetry_backfill_lifecycle,
         :telemetry_revision_decisions,
         :contacts_phase,
         :connection_state,

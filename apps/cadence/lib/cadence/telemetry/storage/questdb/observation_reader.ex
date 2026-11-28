@@ -124,7 +124,7 @@ defmodule Cadence.Telemetry.Storage.QuestDB.ObservationReader do
     {where_sql, params} = where_sql_and_params(filters)
 
     sql =
-      render_sql(
+      SQL.render(
         """
         SELECT #{Enum.join(@select_columns, ", ")}
         FROM telemetry_observations
@@ -219,7 +219,7 @@ defmodule Cadence.Telemetry.Storage.QuestDB.ObservationReader do
   def query_sql(mission_id, point_id, opts \\ []) do
     {sql, params} = query(mission_id, point_id, opts)
 
-    render_sql(sql, params)
+    SQL.render(sql, params)
   end
 
   @spec decimated_query(binary(), binary(), keyword()) :: {binary(), [term()]}
@@ -269,7 +269,7 @@ defmodule Cadence.Telemetry.Storage.QuestDB.ObservationReader do
   def decimated_query_sql(mission_id, point_id, opts \\ []) do
     {sql, params} = decimated_query(mission_id, point_id, opts)
 
-    render_sql(sql, params)
+    SQL.render(sql, params)
   end
 
   @spec watermark_query(binary(), binary(), keyword()) :: {binary(), [term()]}
@@ -309,7 +309,7 @@ defmodule Cadence.Telemetry.Storage.QuestDB.ObservationReader do
   def watermark_query_sql(mission_id, point_id, opts \\ []) do
     {sql, params} = watermark_query(mission_id, point_id, opts)
 
-    render_sql(sql, params)
+    SQL.render(sql, params)
   end
 
   @spec samples_from_result(map()) :: [Sample.t()]
@@ -460,15 +460,6 @@ defmodule Cadence.Telemetry.Storage.QuestDB.ObservationReader do
   defp parameterize_clause(sql, index, count) do
     Enum.reduce(0..(count - 1)//1, {sql, index}, fn _offset, {clause, current_index} ->
       {String.replace(clause, "?", "$#{current_index}", global: false), current_index + 1}
-    end)
-  end
-
-  defp render_sql(sql, params) do
-    params
-    |> Enum.with_index(1)
-    |> Enum.reverse()
-    |> Enum.reduce(sql, fn {param, index}, acc ->
-      String.replace(acc, "$#{index}", SQL.literal(param))
     end)
   end
 

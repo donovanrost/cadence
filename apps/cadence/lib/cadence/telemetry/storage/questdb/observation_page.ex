@@ -24,7 +24,7 @@ defmodule Cadence.Telemetry.Storage.QuestDB.ObservationPage do
     with :ok <- organization(opts),
          :ok <- ObservationReader.validate_read_context(opts),
          {sql, params} <- query(mission_id, point_id, opts),
-         {:ok, result} <- ObservationReader.exec(render(sql, params), opts) do
+         {:ok, result} <- ObservationReader.exec(SQL.render(sql, params), opts) do
       {:ok, ObservationReader.samples_from_result(result)}
     end
   end
@@ -107,14 +107,5 @@ defmodule Cadence.Telemetry.Storage.QuestDB.ObservationPage do
       limit when is_integer(limit) and limit > 0 -> min(limit, 1_000)
       _other -> 100
     end
-  end
-
-  defp render(sql, params) do
-    params
-    |> Enum.with_index(1)
-    |> Enum.reverse()
-    |> Enum.reduce(sql, fn {param, index}, acc ->
-      String.replace(acc, "$#{index}", SQL.literal(param))
-    end)
   end
 end

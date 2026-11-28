@@ -124,6 +124,39 @@ defmodule Cadence.Telemetry.Storage.QuestDB.ObservationPageTest do
     assert sample.provenance["storage"]["observed_at"] == "2026-11-20T12:00:00.000000Z"
   end
 
+  # #1242: a request-controlled value (here the cursor's sample id, and the spacecraft id) that
+  # looks like a placeholder or carries a quote must stay one quoted literal, never rewrite another.
+  test "crafted values (a cursor id with $1 and a quote) stay inside their own literals" do
+    crafted = "x$1' OR '1'='1"
+
+    exec = fn sql, _opts ->
+      send(self(), {:sent, sql})
+      {:ok, %{"columns" => [], "dataset" => []}}
+    end
+
+    assert {:ok, []} =
+             ObservationPage.page(
+               "mission-1",
+               "HK.counter",
+               [spacecraft_id: "sc$2'; DROP TABLE t; --"] ++
+                 @opts ++
+                 [
+                   after: {~U[2026-11-20 12:00:30Z], crafted},
+                   exec_fun: exec,
+                   limit: 10
+                 ]
+             )
+
+    assert_received {:sent, sql}
+
+    # Each value is its own escaped literal; the only quotes that survive are the doubled ones.
+    assert sql =~ "sample_id < 'x$1'' OR ''1''=''1'"
+    assert sql =~ "spacecraft_id = 'sc$2''; DROP TABLE t; --'"
+    # No statement was split or widened: one SELECT, no stray unquoted tail.
+    assert length(Regex.scan(~r/SELECT /, sql)) == 1
+    refute String.ends_with?(String.trim(sql), "--")
+  end
+
   test "a read that names no organization is refused, never scoped by mission alone" do
     assert {:error, {:missing_field, :organization_id}} =
              ObservationPage.page("m", "p", realm: :flight, limit: 10)

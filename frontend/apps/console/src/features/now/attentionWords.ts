@@ -175,6 +175,12 @@ export function attentionWords(
     case "norad_id_missing":
     case "failed":
     case "not_ready":
+    // relay_refusal's causes (#1211): its own row words them, never this switch.
+    case "circuit_open":
+    case "partition_not_running":
+    case "partition_outcome_unknown":
+    case "relay_handoff_expired":
+    case "unknown":
     case null:
     default:
       // A source this console doesn't know yet says only that the contact needs a look.

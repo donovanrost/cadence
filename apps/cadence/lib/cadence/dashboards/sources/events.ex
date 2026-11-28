@@ -205,22 +205,6 @@ defmodule Cadence.Dashboards.Sources.Events do
         {[], []}
       end
 
-    {telemetry_backfill_frames, telemetry_backfill_warnings} =
-      if :telemetry_backfill_lifecycle in products do
-        {[
-           telemetry_backfill_lifecycle_frame(
-             request,
-             source_binding,
-             organization_id,
-             mission_id,
-             opts,
-             limit
-           )
-         ], []}
-      else
-        {[], []}
-      end
-
     {telemetry_revision_frames, telemetry_revision_warnings} =
       if :telemetry_revision_decisions in products do
         {[
@@ -242,14 +226,12 @@ defmodule Cadence.Dashboards.Sources.Events do
        source_health_frames ++
        source_watermark_frames ++
        source_capability_frames ++
-       telemetry_backfill_frames ++
        telemetry_revision_frames,
      contact_warnings ++
        timeline_warnings ++
        source_health_warnings ++
        source_watermark_warnings ++
        source_capability_warnings ++
-       telemetry_backfill_warnings ++
        telemetry_revision_warnings}
   end
 
@@ -673,173 +655,6 @@ defmodule Cadence.Dashboards.Sources.Events do
           truncated?: length(events) == limit,
           evidence: DataLinks.source_capability_posture_event_evidence_refs(events),
           links: DataLinks.source_capability_posture_event_links(request, events, source: :frame),
-          warning_codes: []
-        })
-    }
-  end
-
-  defp telemetry_backfill_lifecycle_frame(
-         %PlannedSourceRequest{} = request,
-         source_binding,
-         organization_id,
-         mission_id,
-         opts,
-         limit
-       ) do
-    telemetry_backfill_opts = telemetry_backfill_lifecycle_opts(request, source_binding, limit)
-
-    telemetry_backfill_lifecycle_events_fun =
-      Keyword.get(
-        opts,
-        :telemetry_backfill_lifecycle_events_fun,
-        &default_telemetry_backfill_lifecycle_events/3
-      )
-
-    events =
-      telemetry_backfill_lifecycle_events_fun.(
-        organization_id,
-        mission_id,
-        telemetry_backfill_opts
-      )
-      |> Enum.sort_by(&event_sort_key/1)
-      |> Enum.take(limit)
-
-    workflow_job_fun =
-      Keyword.get(
-        opts,
-        :telemetry_backfill_workflow_job_fun,
-        &default_telemetry_backfill_workflow_job/1
-      )
-
-    workflow_jobs = Enum.map(events, &workflow_job_fun.(&1))
-
-    %Frame{
-      frame_id: "#{request.request_id}:telemetry_backfill_lifecycle",
-      source: :events,
-      shape: :events,
-      time_axis: :occurred_at,
-      scope: request.scope_context,
-      fields: [
-        %Field{name: "occurred_at", kind: :time, values: Enum.map(events, & &1.occurred_at)},
-        %Field{name: "category", kind: :enum, values: repeat(:telemetry_backfill, events)},
-        %Field{name: "kind", kind: :enum, values: Enum.map(events, & &1.event_type)},
-        %Field{
-          name: "severity",
-          kind: :enum,
-          values: Enum.map(events, &telemetry_backfill_lifecycle_severity/1)
-        },
-        %Field{
-          name: "title",
-          kind: :string,
-          values: Enum.map(events, &telemetry_backfill_lifecycle_title/1)
-        },
-        %Field{
-          name: "source_record_id",
-          kind: :string,
-          values: Enum.map(events, & &1.backfill_lifecycle_event_id)
-        },
-        %Field{
-          name: "backfill_run_id",
-          kind: :string,
-          values: Enum.map(events, & &1.backfill_run_id)
-        },
-        %Field{
-          name: "workflow_run_id",
-          kind: :string,
-          values: Enum.map(events, &telemetry_backfill_workflow_run_id/1)
-        },
-        %Field{
-          name: "workflow_job_id",
-          kind: :string,
-          values: Enum.map(workflow_jobs, &workflow_job_value(&1, :job_id))
-        },
-        %Field{
-          name: "workflow_job_status",
-          kind: :enum,
-          values: Enum.map(workflow_jobs, &workflow_job_value(&1, :status))
-        },
-        %Field{
-          name: "workflow_job_failure",
-          kind: :string,
-          values: Enum.map(workflow_jobs, &workflow_job_value(&1, :failure_reason))
-        },
-        %Field{name: "realm", kind: :enum, values: Enum.map(events, & &1.realm)},
-        %Field{
-          name: "replay_run_id",
-          kind: :string,
-          values: Enum.map(events, & &1.replay_run_id)
-        },
-        %Field{
-          name: "data_source_id",
-          kind: :string,
-          values: Enum.map(events, & &1.data_source_id)
-        },
-        %Field{
-          name: "source_binding_id",
-          kind: :string,
-          values: Enum.map(events, & &1.binding_id)
-        },
-        %Field{
-          name: "observable_id",
-          kind: :string,
-          values: Enum.map(events, & &1.observable_id)
-        },
-        %Field{name: "point_id", kind: :string, values: Enum.map(events, & &1.point_id)},
-        %Field{
-          name: "spacecraft_id",
-          kind: :string,
-          values: Enum.map(events, & &1.spacecraft_id)
-        },
-        %Field{name: "source_from", kind: :time, values: Enum.map(events, & &1.source_from)},
-        %Field{name: "source_to", kind: :time, values: Enum.map(events, & &1.source_to)},
-        %Field{name: "receipt_from", kind: :time, values: Enum.map(events, & &1.receipt_from)},
-        %Field{name: "receipt_to", kind: :time, values: Enum.map(events, & &1.receipt_to)},
-        %Field{name: "sample_count", kind: :number, values: Enum.map(events, & &1.sample_count)},
-        %Field{
-          name: "selected_sample_count",
-          kind: :number,
-          values: Enum.map(events, &backfill_payload_value(&1, :selected_sample_count))
-        },
-        %Field{
-          name: "projection_effect",
-          kind: :enum,
-          values: Enum.map(events, &backfill_payload_value(&1, :projection_effect))
-        },
-        %Field{
-          name: "write_validity_state",
-          kind: :enum,
-          values: Enum.map(events, &backfill_payload_value(&1, :write_validity_state))
-        },
-        %Field{
-          name: "record_current_values",
-          kind: :boolean,
-          values: Enum.map(events, &backfill_payload_value(&1, :record_current_values))
-        },
-        %Field{
-          name: "refresh_latest_value",
-          kind: :boolean,
-          values: Enum.map(events, &backfill_payload_value(&1, :refresh_latest_value))
-        },
-        %Field{name: "authority", kind: :enum, values: Enum.map(events, & &1.authority)},
-        %Field{name: "reason", kind: :enum, values: Enum.map(events, & &1.reason)},
-        %Field{name: "actor_id", kind: :string, values: Enum.map(events, & &1.actor_id)},
-        %Field{name: "actor_kind", kind: :enum, values: Enum.map(events, & &1.actor_kind)}
-      ],
-      meta:
-        common_meta(request, source_binding)
-        |> Map.merge(%{
-          family: :telemetry_backfill,
-          product: :telemetry_backfill_lifecycle,
-          projection: :telemetry_backfill_lifecycle_events,
-          evidence: DataLinks.telemetry_backfill_lifecycle_event_evidence_refs(events),
-          links:
-            DataLinks.telemetry_backfill_lifecycle_event_links(request, events,
-              source: :frame,
-              source_binding: source_binding
-            ),
-          cursor: telemetry_backfill_lifecycle_event_cursor(events),
-          returned_events: length(events),
-          truncated?: length(events) == limit,
           warning_codes: []
         })
     }

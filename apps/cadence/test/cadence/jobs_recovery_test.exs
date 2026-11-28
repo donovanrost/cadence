@@ -22,7 +22,7 @@ defmodule Cadence.JobsRecoveryTest do
     for job_type <- ~w(contact_schedule_operation tsdb_backend_lifecycle
                        managed_questdb_provisioning telemetry_limit_evaluation
                        derived_telemetry_evaluation replay_telemetry_scope
-                       telemetry_historical_data_workflow unknown_job_type)a do
+                       unknown_job_type)a do
       refute JobRunner.rerun_safe?(runner, job_type), "#{job_type}"
     end
 

@@ -15,7 +15,6 @@ defmodule Cadence.Dashboards.DataLinkResolver do
     LifecycleEvent
   }
 
-  alias Cadence.Dashboards.DataLinkResolver.BackfillLifecycleTargets
   alias Cadence.Dashboards.DataLinkResolver.CommandTargets
   alias Cadence.Dashboards.DataLinkResolver.EventTargets
   alias Cadence.Dashboards.DataLinkResolver.LimitTargets
@@ -216,13 +215,6 @@ defmodule Cadence.Dashboards.DataLinkResolver do
          mission_id
        ),
        do: resolve_telemetry_revision_decision_event(link, organization_id, mission_id)
-
-  defp resolve_scoped_link(
-         %DataLink{target: :telemetry_backfill_lifecycle_event} = link,
-         organization_id,
-         mission_id
-       ),
-       do: BackfillLifecycleTargets.resolve(link, organization_id, mission_id)
 
   defp resolve_scoped_link(
          %DataLink{target: :dashboard_lifecycle_event} = link,

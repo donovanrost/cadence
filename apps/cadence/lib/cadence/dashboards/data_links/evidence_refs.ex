@@ -156,17 +156,6 @@ defmodule Cadence.Dashboards.DataLinks.EvidenceRefs do
     |> Enum.uniq_by(&{&1.kind, &1.id})
   end
 
-  @spec telemetry_backfill_lifecycle_event_evidence_refs([map() | struct()]) :: [
-          EvidenceRef.t()
-        ]
-  def telemetry_backfill_lifecycle_event_evidence_refs(events) do
-    events
-    |> List.wrap()
-    |> Enum.flat_map(&telemetry_backfill_lifecycle_event_evidence_refs_for/1)
-    |> Enum.reject(&is_nil/1)
-    |> Enum.uniq_by(&{&1.kind, &1.id})
-  end
-
   @spec contact_evidence_refs([map() | struct()]) :: [EvidenceRef.t()]
   def contact_evidence_refs(contacts) do
     contacts
@@ -570,33 +559,6 @@ defmodule Cadence.Dashboards.DataLinks.EvidenceRefs do
     end
   end
 
-  defp telemetry_backfill_lifecycle_event_evidence_refs_for(event) do
-    [
-      telemetry_backfill_lifecycle_event_evidence_ref(event),
-      canonical_operational_event_evidence_ref(
-        :telemetry_backfill_lifecycle_event,
-        attr(event, :backfill_lifecycle_event_id),
-        attr(event, :occurred_at)
-      )
-    ]
-  end
-
-  defp telemetry_backfill_lifecycle_event_evidence_ref(event) do
-    case string_id(attr(event, :backfill_lifecycle_event_id)) do
-      nil ->
-        nil
-
-      event_id ->
-        %EvidenceRef{
-          kind: :telemetry_backfill_lifecycle_event,
-          id: event_id,
-          observed_at: attr(event, :occurred_at),
-          source: :events,
-          confidence: :direct
-        }
-    end
-  end
-
   defp canonical_operational_event_evidence_ref(source_record_kind, source_record_id, observed_at) do
     canonical_operational_event_evidence_ref(
       source_record_kind,
@@ -763,9 +725,6 @@ defmodule Cadence.Dashboards.DataLinks.EvidenceRefs do
 
       {:source_watermark_event, event_id} when is_binary(event_id) ->
         scoped_operational_event_id(:source_watermark_event, event_id, replay_run_id)
-
-      {:telemetry_backfill_lifecycle_event, event_id} when is_binary(event_id) ->
-        "operational_event:telemetry_backfill_lifecycle_event:#{event_id}"
 
       {:telemetry_observation_identity_decision_event, event_id} when is_binary(event_id) ->
         "operational_event:telemetry_observation_identity_decision_event:#{event_id}"
