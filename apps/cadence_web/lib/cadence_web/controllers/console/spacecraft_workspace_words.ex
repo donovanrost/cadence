@@ -63,17 +63,11 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceWords do
 
   def message(:spacecraft_packet_inputs_required, _action, ctx),
     do:
-      "Not sent: telemetry is on for #{name(ctx)}, so choose a packet source and the APIDs " <>
-        "to decode first."
+      "Not sent: telemetry is on for #{name(ctx)}, so choose the APIDs to decode first."
 
   def message(:spacecraft_catalog_unavailable, action, _ctx),
     do:
       "#{not_done(action)} that catalog revision isn't one of this mission's catalog revisions. " <>
-        "Choose another."
-
-  def message(:spacecraft_packet_input_unavailable, _action, ctx),
-    do:
-      "Not saved: the packet source you chose isn't available to #{name(ctx)} any more. " <>
         "Choose another."
 
   def message(:spacecraft_source_limit_exceeded, _action, ctx),

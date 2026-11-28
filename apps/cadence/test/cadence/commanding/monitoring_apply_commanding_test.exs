@@ -8,8 +8,6 @@ defmodule Cadence.Commanding.MonitoringApplyCommandingTest do
   """
   use Cadence.RuntimeCase, async: false
 
-  import Ecto.Query
-
   alias Cadence.Applications.SpacecraftConfiguration.{Active, Drafts, Review}
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Catalog.SpacecraftConfigurationInput
@@ -26,8 +24,6 @@ defmodule Cadence.Commanding.MonitoringApplyCommandingTest do
   alias Cadence.Reads.CommandCatalog
   alias Cadence.Reads.CommandPreflight
   alias Cadence.Reads.MissionModels.ActiveBasis
-  alias Cadence.SourceEndpoints
-  alias Cadence.SourceEndpoints.SourceEndpointRow
 
   @yaml """
   packets:
@@ -81,11 +77,10 @@ defmodule Cadence.Commanding.MonitoringApplyCommandingTest do
       catalog: catalog.catalog_revision_id
     }
 
-    # A commandable endpoint has a spacecraft id (SCID).
-    Repo.update_all(
-      from(e in SourceEndpointRow, where: e.source_endpoint_id == ^endpoint.source_endpoint_id),
-      set: [scid: 1]
-    )
+    # A commandable craft has a SCID; its managed endpoint carries the craft's (#1191).
+    {:ok, craft} = Cadence.SpacecraftStore.update_spacecraft(org, %{craft | scid: 1})
+    {:ok, _endpoint} = Cadence.SourceEndpoints.ensure_managed_source_endpoint(org, craft)
+    c = %{c | craft: craft}
 
     configure!(c)
     CommandGroupFixtures.commandable_pass!(org, mid, craft.spacecraft_id)
@@ -233,17 +228,12 @@ defmodule Cadence.Commanding.MonitoringApplyCommandingTest do
     {:ok, mission} = Missions.fetch_mission(c.org, c.mid)
     current = Drafts.snapshot(mission, c.craft)
 
-    endpoint =
-      SourceEndpoints.list_source_endpoints(c.org, c.mid)
-      |> Enum.find(&(&1.spacecraft_id == c.craft.spacecraft_id))
-
     document =
       Map.merge(SpacecraftConfigurationInput.empty(), %{
         "catalog_revision_id" => c.catalog,
         "telemetry_enabled" => true,
         "commanding_enabled" => true,
-        "handled_apids" => [42],
-        "telemetry_source_endpoint_id" => endpoint && endpoint.source_endpoint_id
+        "handled_apids" => [42]
       })
 
     :ok = Fixtures.change_set_switches!(c.org, c.mid, c.craft.spacecraft_id, document)

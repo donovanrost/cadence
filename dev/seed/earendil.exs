@@ -575,14 +575,13 @@ defmodule EarendilSeed do
     end
   end
 
-  defp ensure_configuration(client, base, revision_id, source_id, apids) do
+  defp ensure_configuration(client, base, revision_id, _source_id, apids) do
     workspace = base <> "/configuration/workspace"
     {client, snapshot} = request!(client, :get, workspace)
 
     document =
       snapshot["document"]
       |> Map.put("catalog_revision_id", revision_id)
-      |> Map.put("telemetry_source_endpoint_id", source_id)
       |> Map.put("handled_apids", apids)
 
     snapshot =

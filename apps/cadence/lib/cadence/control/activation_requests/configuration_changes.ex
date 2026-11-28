@@ -20,14 +20,12 @@ defmodule Cadence.Control.ActivationRequests.ConfigurationChanges do
   alias Cadence.Applications.SpacecraftConfiguration.{Active, Drafts}
   alias Cadence.Catalog
   alias Cadence.Catalog.ConfigurationReviews
-  alias Cadence.SourceEndpoints
   alias Cadence.SpacecraftStore
 
   @page 100
   @protocol ~w(downlink uplink frame_size secondary_header_length insert_zone_length ocf_length truncated_primary_header)
   @labels %{
     "catalog_revision" => "Catalog revision",
-    "telemetry_source" => "Packet source",
     "handled_apids" => "Decoded APIDs",
     "downlink" => "Downlink protocol",
     "uplink" => "Uplink protocol",
@@ -176,8 +174,6 @@ defmodule Cadence.Control.ActivationRequests.ConfigurationChanges do
     [
       {"catalog_revision", before["catalog_revision_id"], document["catalog_revision_id"],
        &catalog(&1, lookups)},
-      {"telemetry_source", before["telemetry_source_endpoint_id"],
-       document["telemetry_source_endpoint_id"], &source(&1, lookups)},
       {"handled_apids", apids(before["handled_apids"]), apids(document["handled_apids"]), & &1}
     ]
     |> Kernel.++(
@@ -198,10 +194,7 @@ defmodule Cadence.Control.ActivationRequests.ConfigurationChanges do
   defp catalog(nil, _lookups), do: nil
   defp catalog(id, lookups), do: %{id: id, number: lookups.catalogs[id]}
 
-  defp source(nil, _lookups), do: nil
-  defp source(id, lookups), do: %{id: id, name: lookups.sources[id]}
-
-  # Catalog revision numbers and packet source names, once for the whole request.
+  # Catalog revision numbers, once for the whole request.
   defp lookups(mission, reviewed, active, ids) do
     documents =
       Map.values(reviewed) ++
@@ -219,14 +212,7 @@ defmodule Cadence.Control.ActivationRequests.ConfigurationChanges do
         end
       end)
 
-    sources =
-      documents
-      |> Enum.map(& &1["telemetry_source_endpoint_id"])
-      |> Enum.filter(&is_binary/1)
-      |> Enum.uniq()
-      |> then(&SourceEndpoints.display_names(mission.organization_id, mission.mission_id, &1))
-
-    %{catalogs: catalogs, sources: sources}
+    %{catalogs: catalogs}
   end
 
   defp name_groups(groups, mission) do

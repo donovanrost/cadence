@@ -129,19 +129,21 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
     assert_projected(c, c.rev1)
   end
 
-  test "a custom endpoint is pinned on a draft without changing the running assignment", c do
+  # #1191: routed downlink lands on a craft's managed endpoint, so that's what its telemetry binds,
+  # whatever other endpoints the craft has; a configuration can't name a source at all.
+  test "a craft's telemetry binds its managed endpoint, and a draft can't name another", c do
     endpoint =
       Fixtures.persist_source_endpoint!(c.org, c.mission.mission_id, c.craft.spacecraft_id,
         display_name: "Alternate"
       )
 
-    active = Drafts.latest(c.org, c.mission.mission_id, c.craft.spacecraft_id)
     current = Drafts.snapshot(c.mission, c.craft)
+    refute Map.has_key?(current.document, "telemetry_source_endpoint_id")
 
     document =
       Map.put(current.document, "telemetry_source_endpoint_id", endpoint.source_endpoint_id)
 
-    assert {:ok, assignment} =
+    assert {:error, :invalid_spacecraft_configuration} =
              Drafts.save(
                c.scope,
                c.mission.mission_id,
@@ -150,30 +152,17 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
                document
              )
 
-    assert assignment.artifact_sha256 == active.artifact_sha256
-    assert assignment.version == active.version + 1
+    managed = Cadence.SourceEndpoints.managed_source_endpoint_id(c.craft.spacecraft_id)
+    assert c.endpoint.source_endpoint_id == managed
 
-    assert {:ok, %{document: ^document}} =
-             Drafts.fetch(c.org, c.mission.mission_id, assignment.configuration_revision_id)
+    assert {:ok, %{source_endpoint_id: ^managed}} =
+             TelemetryDecom.fetch_config(c.org, c.mission.mission_id, c.craft.spacecraft_id)
 
     assert {:ok, running} =
              Cadence.Activations.fetch_active_activation(c.org, c.mission.mission_id)
 
     assert {:ok, entry} = FleetSnapshot.entry(running.metadata, c.craft.spacecraft_id)
-    assert entry["configuration_revision_id"] == active.configuration_revision_id
-    assert entry["document"]["telemetry_source_endpoint_id"] == c.endpoint.source_endpoint_id
-
-    assert {:ok, %{source_endpoint_id: source, applied_generation: nil, applied_at: nil}} =
-             TelemetryDecom.fetch_config(c.org, c.mission.mission_id, c.craft.spacecraft_id)
-
-    assert source == endpoint.source_endpoint_id
-
-    assert {:error, :spacecraft_configuration_not_found} =
-             Drafts.fetch(
-               "another-org",
-               c.mission.mission_id,
-               assignment.configuration_revision_id
-             )
+    refute Map.has_key?(entry["document"], "telemetry_source_endpoint_id")
   end
 
   test "the database refuses to update, delete, or truncate configuration evidence", c do
@@ -205,7 +194,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
     end
   end
 
-  test "a new draft round-trips an explicit nil source without taking a spacecraft endpoint", c do
+  test "a new empty draft round-trips", c do
     craft =
       Fixtures.persist_spacecraft!(c.org, c.mission.mission_id, display_name: "Unconfigured")
 
@@ -221,7 +210,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
                document
              )
 
-    assert {:ok, %{document: ^document, source_endpoint_id: nil}} =
+    assert {:ok, %{document: ^document}} =
              Drafts.fetch(c.org, c.mission.mission_id, assignment.configuration_revision_id)
   end
 

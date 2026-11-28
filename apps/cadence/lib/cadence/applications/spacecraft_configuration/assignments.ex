@@ -18,7 +18,6 @@ defmodule Cadence.Applications.SpacecraftConfiguration.Assignments do
 
   @artifacts "spacecraft_configuration_artifacts"
   @heads "spacecraft_configuration_heads"
-  @endpoint "telemetry_source_endpoint_id"
   @scope [:organization_id, :mission_id, :spacecraft_id]
   # Bound the number of PostgreSQL parameters per INSERT while keeping ordinary fleets in one batch.
   @batch_size 4_000
@@ -149,7 +148,6 @@ defmodule Cadence.Applications.SpacecraftConfiguration.Assignments do
       change_set_id: evidence[:change_set_id],
       change_set_revision: evidence[:change_set_revision],
       document: document,
-      source_endpoint_id: document[@endpoint],
       content_sha256: ContentHash.term_sha256(document),
       created_by: actor,
       inserted_at: DateTime.utc_now()
@@ -188,7 +186,7 @@ defmodule Cadence.Applications.SpacecraftConfiguration.Assignments do
   end
 
   defp encode(row) do
-    document = Map.delete(row.document, @endpoint)
+    document = row.document
 
     sha =
       ContentBasis.digest("spacecraft_configuration", 1,
@@ -264,8 +262,6 @@ defmodule Cadence.Applications.SpacecraftConfiguration.Assignments do
     })
     |> Repo.all()
     |> Enum.map(fn {row, document, catalog, composition, revision} ->
-      document = Map.put(document, @endpoint, row.source_endpoint_id)
-
       %{
         row
         | document: document,

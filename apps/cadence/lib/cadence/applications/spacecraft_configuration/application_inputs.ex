@@ -16,6 +16,7 @@ defmodule Cadence.Applications.SpacecraftConfiguration.ApplicationInputs do
   alias Cadence.Applications.TelemetryDecom
 
   alias Cadence.Platform.ContentBasis
+  alias Cadence.SourceEndpoints
 
   @basis_version 2
   @basis_fields %{
@@ -228,7 +229,8 @@ defmodule Cadence.Applications.SpacecraftConfiguration.ApplicationInputs do
                  input_version: input.input_version,
                  expected_configuration_version: input.configuration_version,
                  catalog_revision_id: document["catalog_revision_id"],
-                 source_endpoint_ref: document["telemetry_source_endpoint_id"],
+                 source_endpoint_ref:
+                   SourceEndpoints.managed_source_endpoint_id(spacecraft.spacecraft_id),
                  selected_packet_ids: packets,
                  enabled: document["telemetry_enabled"]
                }
@@ -281,7 +283,7 @@ defmodule Cadence.Applications.SpacecraftConfiguration.ApplicationInputs do
        input_version: input.input_version,
        expected_configuration_version: input.configuration_version,
        catalog_revision_id: document["catalog_revision_id"],
-       source_endpoint_ref: document["telemetry_source_endpoint_id"],
+       source_endpoint_ref: SourceEndpoints.managed_source_endpoint_id(input.spacecraft_id),
        selected_packet_ids: packets,
        enabled: document["telemetry_enabled"]
      }, telemetry}
@@ -294,7 +296,8 @@ defmodule Cadence.Applications.SpacecraftConfiguration.ApplicationInputs do
       Enum.all?(
         input.bindings,
         &(&1.catalog_revision_id == document["catalog_revision_id"] and
-            &1.source_endpoint_ref == document["telemetry_source_endpoint_id"])
+            &1.source_endpoint_ref ==
+              SourceEndpoints.managed_source_endpoint_id(input.spacecraft_id))
       )
   end
 

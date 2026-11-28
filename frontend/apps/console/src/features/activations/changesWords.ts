@@ -6,18 +6,12 @@ import type {
   ChangeRow,
   ConfigurationChanges,
 } from "./configurationChanges.ts";
-import {
-  changeFields,
-  craftInSentence,
-  craftName,
-  UNKNOWN_SOURCE,
-} from "./configurationChanges.ts";
+import { changeFields, craftInSentence, craftName } from "./configurationChanges.ts";
 import { compositionInSentence, isComposed } from "@/features/catalog/composition.ts";
 
 /** ux U94 (#235): the What changes panel's words. Values are never ids (U25). */
 export const FIELD_LABELS: Readonly<Record<ChangeField, string>> = {
   catalog_revision: "Catalog revision",
-  telemetry_source: "Packet source",
   handled_apids: "Handled APIDs",
   downlink: "Downlink protocol",
   uplink: "Uplink protocol",
@@ -44,10 +38,6 @@ export function valueWord(row: ChangeRow, side: "before" | "after"): string {
       // U109: a composed side reads "composition 3" ("Catalog revision: catalog rev 14 → composition 3").
       if (isComposed(v.composition)) return compositionInSentence(v.composition);
       return v.number === null ? "a catalog revision" : `catalog rev ${v.number}`;
-    }
-    case "telemetry_source": {
-      const v = row[side];
-      return v ? (v.name ?? UNKNOWN_SOURCE) : NOT_SET;
     }
     case "handled_apids": {
       const v = row[side];
@@ -232,16 +222,3 @@ export const noChangesLine = (g: ChangeGroup, fleet: boolean) =>
   !fleet && g.spacecraft[0]
     ? `Nothing changes for ${craftInSentence(g.spacecraft[0])}: this configuration matches what's active.`
     : `No changes on ${formatCount(g.count)} spacecraft: ${namesLine(g)}.`;
-
-/**
- * ux U94 (#416): the ids of packet sources the server couldn't name, for Technical details only
- * (the row reads "Unknown packet source"; U25, never an id in the copy).
- */
-export function unnamedSourceIds(g: ChangeGroup): string[] {
-  const ids = new Set<string>();
-  for (const row of g.rows.items) {
-    if (row.field !== "telemetry_source") continue;
-    for (const v of [row.before, row.after]) if (v && v.name === null) ids.add(v.id);
-  }
-  return [...ids];
-}

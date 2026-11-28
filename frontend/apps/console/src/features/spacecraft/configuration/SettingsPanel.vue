@@ -4,7 +4,7 @@ import { RouterLink } from "vue-router";
 import { ApKeyValue, ApPanel, type ApKeyValueItem } from "@/ui";
 import type { ConfigurationSnapshot } from "./api.ts";
 import { compositionTitle, isComposed, madeOfLine } from "@/features/catalog/composition.ts";
-import { apidsWord, catalogWord, changesFromLine, framingWord, sourceWord } from "./words.ts";
+import { apidsWord, catalogWord, changesFromLine, framingWord } from "./words.ts";
 
 /**
  * The draft's settings, read-only until the draft routes land (lead: read side first). Which
@@ -19,7 +19,6 @@ const items = computed((): readonly ApKeyValueItem[] => {
   const d = s.document;
   const catalog: ApKeyValueItem[] = [
     { key: "catalog", label: "Catalog revision", value: catalogWord(s, d.catalog_revision_id) },
-    { key: "source", label: "Packet source", value: sourceWord(s, d.telemetry_source_endpoint_id) },
     { key: "apids", label: "Handled APIDs", value: apidsWord(d.handled_apids), mono: true },
   ];
   const comms: ApKeyValueItem[] = [

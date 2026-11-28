@@ -96,14 +96,11 @@ defmodule Cadence.Applications.TelemetryDecom do
     with {:ok, telemetry} <- TelemetryProjection.load(org, mid, catalog),
          {:ok, apids} <- APIDSelection.parse(document["handled_apids"]),
          :ok <- validate_handled_apids(telemetry.packet_definitions, apids),
-         {:ok, endpoint} <-
-           resolve_runtime_source_endpoint_id(
-             org,
-             mid,
-             spacecraft,
-             document["telemetry_source_endpoint_id"]
-           ) do
-      {:ok, %{document | "handled_apids" => apids, "telemetry_source_endpoint_id" => endpoint}}
+         # #1191: the craft's telemetry binds where its routed downlink lands, its managed
+         # endpoint (ensured here); a configuration doesn't choose it.
+         {:ok, _endpoint} <-
+           SourceEndpoints.ensure_managed_source_endpoint(org, spacecraft) do
+      {:ok, %{document | "handled_apids" => apids}}
     end
   end
 
@@ -433,66 +430,6 @@ defmodule Cadence.Applications.TelemetryDecom do
     |> Enum.filter(&is_integer/1)
     |> Enum.uniq()
     |> Enum.sort()
-  end
-
-  defp ensure_endpoint_matches_spacecraft(%SourceEndpoint{spacecraft_id: nil}, _spacecraft_id),
-    do: :ok
-
-  defp ensure_endpoint_matches_spacecraft(
-         %SourceEndpoint{spacecraft_id: spacecraft_id},
-         spacecraft_id
-       ),
-       do: :ok
-
-  defp ensure_endpoint_matches_spacecraft(
-         %SourceEndpoint{spacecraft_id: _other},
-         _spacecraft_id
-       ),
-       do: {:error, :source_endpoint_belongs_to_other_spacecraft}
-
-  defp resolve_runtime_source_endpoint_id(
-         organization_id,
-         mission_id,
-         spacecraft,
-         source_endpoint_id
-       )
-       when is_binary(source_endpoint_id) do
-    with {:ok, %SourceEndpoint{} = endpoint} <-
-           SourceEndpoints.fetch_source_endpoint(
-             organization_id,
-             mission_id,
-             source_endpoint_id
-           ),
-         :ok <- ensure_endpoint_matches_spacecraft(endpoint, spacecraft.spacecraft_id) do
-      {:ok, endpoint.source_endpoint_id}
-    end
-  end
-
-  defp resolve_runtime_source_endpoint_id(organization_id, _mission_id, spacecraft, nil) do
-    case SourceEndpoints.list_source_endpoints(
-           organization_id,
-           spacecraft.mission_id,
-           spacecraft_id: spacecraft.spacecraft_id
-         ) do
-      [%SourceEndpoint{} = endpoint] ->
-        {:ok, endpoint.source_endpoint_id}
-
-      [] ->
-        create_managed_runtime_source_endpoint(organization_id, spacecraft)
-
-      endpoints ->
-        case Enum.find(endpoints, &managed_runtime_source_endpoint?/1) do
-          %SourceEndpoint{} = endpoint -> {:ok, endpoint.source_endpoint_id}
-          nil -> {:error, :spacecraft_runtime_scope_ambiguous}
-        end
-    end
-  end
-
-  defp create_managed_runtime_source_endpoint(organization_id, spacecraft) do
-    case SourceEndpoints.ensure_managed_source_endpoint(organization_id, spacecraft) do
-      {:ok, persisted} -> {:ok, persisted.source_endpoint_id}
-      {:error, reason} -> {:error, reason}
-    end
   end
 
   @doc false

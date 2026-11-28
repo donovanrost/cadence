@@ -9,7 +9,6 @@ import {
   noChangesLine,
   rowLine,
   showNamesLabel,
-  unnamedSourceIds,
 } from "./changesWords.ts";
 import {
   craftName,
@@ -139,11 +138,5 @@ function toggle() {
         {{ rowLine(row, group.first_start) }}
       </li>
     </ul>
-    <details v-if="unnamedSourceIds(group).length" class="text-xs text-text-3">
-      <summary class="cursor-pointer font-mono uppercase">Technical details</summary>
-      <p v-for="id in unnamedSourceIds(group)" :key="id" class="m-0 pt-1 font-mono break-all">
-        packet source id: {{ id }}
-      </p>
-    </details>
   </section>
 </template>

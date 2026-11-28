@@ -116,7 +116,6 @@ export const errorCodes = [
   "spacecraft_catalog_required",
   "spacecraft_packet_inputs_required",
   "spacecraft_catalog_set_by_profile",
-  "spacecraft_packet_input_unavailable",
   "spacecraft_configuration_catalog_not_loaded",
   "mission_model_comparison_report_required",
   // U95 additions (api b417a5757 with domain's R1).
