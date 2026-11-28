@@ -110,7 +110,7 @@ The list row, plus:
   - `gaps` counts distinct spacecraft represented by the version's persisted `unmet` requirements.
     Unresolvable requirement versions share one unknown group.
 - `unmet: [{requirement_id, requirement_version, spacecraft_id, why: [code]}]`: what an approver
-  must acknowledge (DECISIONS #28)
+  must acknowledge (DECISIONS #28). See [Plan detail reason codes](#plan-detail-reason-codes).
 - `conflicts`: always block approval and submit (`422 plan_not_ready` carries them in
   `details.conflicts`). Two codes:
   - `{code: "selected_contacts_overlap", spacecraft_id, snapshot_ids}`: overlapping passes for one
@@ -163,6 +163,24 @@ the passes read, `Reads.StationRefs`). `id`, `code` and `name` are `null` when n
 The same shape is used on draft passes, alternatives and repair-diff passes. Errors:
 `404 plan_not_found`.
 
+#### Plan detail reason codes
+
+`unmet[].why` and `demand.spacecraft[].reasons` use the same codes. This is the set produced by
+the current planner and its registered provider connector.
+
+| Cause | Codes |
+| --- | --- |
+| Requirement window | `window_passed` (the requirement window ended), `opportunity_window_in_past` (the search window ended), `invalid_opportunity_window` (invalid bounds or no searchable interval after rounding and grace), `opportunity_window_too_large`, `invalid_datetime` |
+| Selection | `contact_count_not_met`, `aggregate_volume_unknown`, `minimum_data_volume_not_met`, `selected_contacts_overlap`, `minimum_separation_not_met`, `max_gap_exceeded` |
+| Route readiness | `missing_source_endpoint`, `missing_downlink_route`, `missing_downlink_path`, `missing_provider_spacecraft_reference`, `missing_transport_version`, `transport_archived`, `transport_version_changed`, `transport_not_active`, `direct_transport_not_provider_schedulable`, `provider_route_not_ready`, `mission_provider_archived`, `mission_provider_not_active`, `mission_provider_not_validated`, `mission_provider_profiles_not_synced` |
+| Search setup | `spacecraft_required`, `spacecraft_not_found`, `route_changed`, `provider_scheduling_route_not_ready`, `mission_provider_not_found`, `invalid_provider_version`, `invalid_provider_context`, `unknown_provider_client`, `provider_account_version_not_found`, `provider_account_grant_not_found`, `provider_account_grant_revoked`, `provider_account_grant_binding_mismatch` |
+| Search response and worker | `invalid_provider_opportunity`, `provider_opportunity_identity_collision`, `provider_result_limit_exceeded`, `malformed_provider_response`, `malformed_search_result`, `search_worker_exit`, `provider_search_failed`, `provider_search_unavailable` |
+| Provider error category | `invalid_request`, `authentication_failed`, `authorization_failed`, `unsupported_capability`, `not_found`, `conflict`, `no_capacity`, `provider_not_ready`, `rate_limited`, `provider_unavailable`, `known_timeout`, `ambiguous_outcome`, `malformed_response`, `provider_error` |
+
+Search failures are grouped by their recorded cause. `provider_search_unavailable` is the
+fallback for a search record without a cause. A fully ended requirement with no selection has
+one reason, `window_passed`.
+
 ### `POST /contact-plans/drafts` (S3)
 
 Body `{day: "YYYY-MM-DD", operation_id}`. It plans 00:00–24:00 UTC of that day with the mission's
@@ -185,6 +203,10 @@ The review evidence pins its instant (`evidence.as_of`, G1): which requirements 
 the future (and so are superseded by a template) is decided at that instant, and the start reloads
 its inputs at the same one, so a requirement starting between review and start doesn't change the
 hash. Later review pages pass `as_of` back; a review older than 15 minutes asks for a fresh one.
+
+A requirement window already in progress is searched from the search time plus 60 seconds to
+the original window end. Provider searches round the start up and the end down to whole seconds.
+A fully ended window is refused as `opportunity_window_in_past`.
 
 ### `GET /contact-plans/drafts/:run_id`
 
@@ -575,6 +597,7 @@ number, as below.
 
 Additive, optional fields:
 
+- `demand.spacecraft[].reasons`: the same [reason codes](#plan-detail-reason-codes) as `unmet[].why`.
 - `demand.spacecraft[].longest_gap`: `{seconds, limit_seconds, from, to} | null`. The longest
   stretch of the plan's UTC day (00:00Z–24:00Z of the earliest pass's date) without one of this
   spacecraft's selected passes. A gap runs LOS → next AOS; the day's edges count (00:00Z → first

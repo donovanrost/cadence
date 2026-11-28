@@ -13,22 +13,20 @@ defmodule Cadence.Control.Providers.FleetOpportunitySearch do
   spacecraft has a complete page or can get its normal single-spacecraft limit.
   """
   def search(routes_by_window, providers, concurrency, opts) do
-    {valid, invalid} =
-      Enum.split_with(routes_by_window, fn {{starts_at, ends_at}, _routes} ->
-        ProviderScheduling.validate_window(starts_at, ends_at, opts) == :ok
-      end)
+    opts = Keyword.put_new_lazy(opts, :now, &DateTime.utc_now/0)
+    {valid, errors} = prepare_windows(routes_by_window, opts)
 
     configured =
       valid
-      |> Enum.flat_map(fn {_window, routes} -> Enum.map(routes, &provider_key/1) end)
+      |> Enum.flat_map(fn {_original, _window, routes} -> Enum.map(routes, &provider_key/1) end)
       |> Enum.uniq()
       |> Map.new(fn key -> {key, Providers.prepare_search(Map.fetch!(providers, key), opts)} end)
 
     batches =
-      Enum.flat_map(valid, fn {window, routes} ->
+      Enum.flat_map(valid, fn {original, window, routes} ->
         routes
         |> Enum.group_by(&{provider_key(&1), &1.service_profile_ref})
-        |> Enum.flat_map(&prepare_group(&1, configured, opts, window))
+        |> Enum.flat_map(&prepare_group(&1, configured, opts, {original, window}))
       end)
 
     batches
@@ -36,13 +34,20 @@ defmodule Cadence.Control.Providers.FleetOpportunitySearch do
       max_concurrency: concurrency,
       timeout: :infinity
     )
-    |> Enum.zip_reduce(batches, invalid_responses(invalid, opts), &receive_group/3)
+    |> Enum.zip_reduce(batches, errors, &receive_group/3)
   end
 
-  defp invalid_responses(invalid, opts) do
-    Map.new(invalid, fn {{starts_at, ends_at} = window, routes} ->
-      error = ProviderScheduling.validate_window(starts_at, ends_at, opts)
-      {window, Map.new(routes, &{&1.route_key, error})}
+  # The fleet planner looks up responses by the requirement's original window.
+  defp prepare_windows(routes_by_window, opts) do
+    Enum.reduce(routes_by_window, {[], %{}}, fn {{starts_at, ends_at} = original, routes},
+                                                {valid, errors} ->
+      case ProviderScheduling.search_window(starts_at, ends_at, opts) do
+        {:ok, window} ->
+          {[{original, window, routes} | valid], errors}
+
+        {:error, _reason} = error ->
+          {valid, Map.put(errors, original, Map.new(routes, &{&1.route_key, error}))}
+      end
     end)
   end
 
@@ -78,7 +83,7 @@ defmodule Cadence.Control.Providers.FleetOpportunitySearch do
     project_error(spacecraft, {:error, reason})
   end
 
-  defp search_group({{from, to}, {:ok, search}, spacecraft, page_size}, opts) do
+  defp search_group({{_original, {from, to}}, {:ok, search}, spacecraft, page_size}, opts) do
     limit = ProviderScheduling.result_limit(opts)
     search_page(search, spacecraft, page_size, from, to, limit)
   end
@@ -164,12 +169,16 @@ defmodule Cadence.Control.Providers.FleetOpportunitySearch do
     end)
   end
 
-  defp receive_group({:ok, results}, {window, _search, _spacecraft, _page_size}, acc) do
-    collect_results(acc, window, results)
+  defp receive_group({:ok, results}, {{original, _window}, _search, _spacecraft, _page_size}, acc) do
+    collect_results(acc, original, results)
   end
 
-  defp receive_group({:exit, _reason}, {window, _search, spacecraft, _page_size}, acc) do
-    collect_results(acc, window, project_error(spacecraft, {:error, :search_worker_exit}))
+  defp receive_group(
+         {:exit, _reason},
+         {{original, _window}, _search, spacecraft, _page_size},
+         acc
+       ) do
+    collect_results(acc, original, project_error(spacecraft, {:error, :search_worker_exit}))
   end
 
   defp collect_results(acc, window, results) do
