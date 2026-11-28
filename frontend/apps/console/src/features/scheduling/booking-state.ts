@@ -26,10 +26,12 @@ export function bookingLook(booking: PlanPass["booking"]): BookingLook | null {
     : look;
 }
 
-type Next = "replan" | "account" | "setup";
+/** The next step's target; `spacecraft` is the row's craft page, at its provider name (#1201). */
+type Next = "replan" | "account" | "setup" | "spacecraft";
 const REPLAN: Next = "replan";
 const SETUP: Next = "setup";
 const ACCOUNT: Next = "account";
+const SPACECRAFT: Next = "spacecraft";
 
 /**
  * ux K1 booking reasons (ScheduleFlow, f05d68e9): the reason text and the next step shown. Keyed by
@@ -69,10 +71,10 @@ const REASONS = {
   credential_reference_not_found: ["the provider credentials can't be found", SETUP],
   invalid_provider_context: ["the provider setup for this mission isn't valid", SETUP],
   // ground #1196: the provider spacecraft reference lives on the managed endpoint; without it
-  // scheduling refuses. Words only until #1201 adds the form it links to.
+  // scheduling refuses. #1201: the link goes to the craft page's "Provider name for this spacecraft".
   missing_provider_spacecraft_reference: [
     "Cadence has no provider name for this spacecraft. Set its provider spacecraft reference",
-    null,
+    SPACECRAFT,
   ],
   booking_lost: ["the provider dropped a confirmed booking", REPLAN],
   provider_canceled: ["the provider canceled it", REPLAN],

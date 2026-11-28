@@ -86,6 +86,8 @@ function remove(rule: RoutingRule) {
         </span>
       </template>
     </ApTable>
+    <!-- #1201: what the routes need from the craft, e.g. the provider's name for it. -->
+    <slot />
     <RemoveRouteSheet ref="remover" :mission-id="missionId" :spacecraft-name="spacecraftName" />
   </ApPanel>
 </template>

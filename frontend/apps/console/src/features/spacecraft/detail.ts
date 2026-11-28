@@ -84,6 +84,16 @@ export const detailReader = object({
       latest_version: nullable(integer),
     }),
   ),
+  /**
+   * #1201 (ground #1204): the managed source endpoint its routes deliver to. `id` is the
+   * source_endpoint kind's entity; `exists` is false until a route or the telemetry app creates it.
+   */
+  managed_source_endpoint: object({
+    id: token,
+    exists: boolean,
+    // free-text: the provider's own name for the spacecraft; null when none is set.
+    source_ref: nullable(string),
+  }),
   configuration: nullOnly,
   /** L22 (api 8243895f1): the running switches from the active configuration; null = unknown. */
   commanding_enabled: decoders.optional(nullable(boolean)),
@@ -96,6 +106,7 @@ export const detailReader = object({
 export type SpacecraftDetail = Decoded<typeof detailReader>;
 export type RoutingRule = SpacecraftDetail["routing_rules"][number];
 export type ReadinessCheck = SpacecraftDetail["readiness"]["checks"][number];
+export type ManagedSourceEndpoint = SpacecraftDetail["managed_source_endpoint"];
 
 export function fetchSpacecraftDetail(
   key: Readonly<{ missionId: MissionId; spacecraftId: SpacecraftId }>,

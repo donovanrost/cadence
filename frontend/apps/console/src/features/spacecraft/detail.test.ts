@@ -13,6 +13,11 @@ const body = (extra: Record<string, unknown> = {}) => ({
     last_received_at: null,
   },
   profile: { id: "p-1", name: "Block 1", version: 3, latest_version: 4 },
+  managed_source_endpoint: {
+    id: "spacecraft_runtime:sc-1",
+    exists: true,
+    source_ref: "EARENDIL-312",
+  },
   configuration: null,
   routing_rules: [
     {
@@ -54,6 +59,37 @@ describe("detailReader", () => {
       }),
     );
     expect(result.ok && result.value.readiness.ready).toBe(false);
+  });
+
+  it("reads the managed source endpoint: its id, whether it exists, and the provider name or null (#1201)", () => {
+    const set = decode(detailReader, body());
+    expect(set.ok && set.value.managed_source_endpoint).toEqual({
+      id: "spacecraft_runtime:sc-1",
+      exists: true,
+      source_ref: "EARENDIL-312",
+    });
+    const unset = decode(
+      detailReader,
+      body({
+        managed_source_endpoint: {
+          id: "spacecraft_runtime:sc-1",
+          exists: false,
+          source_ref: null,
+        },
+      }),
+    );
+    expect(unset.ok && unset.value.managed_source_endpoint).toEqual({
+      id: "spacecraft_runtime:sc-1",
+      exists: false,
+      source_ref: null,
+    });
+    expect(decode(detailReader, body({ managed_source_endpoint: undefined })).ok).toBe(false);
+    expect(
+      decode(
+        detailReader,
+        body({ managed_source_endpoint: { id: "spacecraft_runtime:sc-1", source_ref: null } }),
+      ).ok,
+    ).toBe(false);
   });
 
   it("rejects a configuration value until change sets define it", () => {

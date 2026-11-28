@@ -46,6 +46,9 @@ export const holdReasons = [
   "scid_shared_in_organization",
 ] as const;
 export type HoldReason = (typeof holdReasons)[number];
+/** Validation errors' codes the console words on their field (#1201: a taken provider name). */
+export const fieldErrorCodes = ["source_ref_taken"] as const;
+export type FieldErrorCode = (typeof fieldErrorCodes)[number];
 /** A reason as text: its key, or the server's own (an item is a diagnostic either way). */
 export const reasonText = (reason: HoldReason | Unrecognized): string =>
   isKnown(reason) ? reason : reason.unrecognized;
@@ -81,7 +84,17 @@ const previewItem = object({
   kind: configKind,
   entity_id: decoders.optional(nullable(token)),
   reason: decoders.optional(nullable(decoders.knownText(holdReasons))),
-  errors: decoders.optional(array(object({ path: string, message: string }), 200)),
+  errors: decoders.optional(
+    array(
+      object({
+        path: string,
+        message: string,
+        /** A field error's own code, where the kind gives one (#1196 source_ref_taken). */
+        code: decoders.optional(nullable(decoders.knownText(fieldErrorCodes))),
+      }),
+      200,
+    ),
+  ),
   // Compatibility HOLD (DECISIONS #33, domain): both values named.
   // Absent or null: framing_unverified sends null values (domain 5fc08e7c).
   spacecraft_count: decoders.optional(nullable(integer)),

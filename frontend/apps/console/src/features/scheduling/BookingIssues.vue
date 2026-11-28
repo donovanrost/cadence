@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from "vue-router";
+import { PROVIDER_NAME_ANCHOR } from "@/features/spacecraft/index.ts";
 import { ApButton, ApListRow } from "@/ui";
 import type { SpacecraftName } from "./names.ts";
 
@@ -11,7 +12,7 @@ type Row = Readonly<{
   snapshotId: string;
   spacecraftId: string | null;
   sentence: string;
-  next: "replan" | "account" | "setup" | null;
+  next: "replan" | "account" | "setup" | "spacecraft" | null;
   code: string | null;
 }>;
 const props = defineProps<{
@@ -24,11 +25,29 @@ const NEXT = {
   replan: "Re-plan",
   account: "Check provider account",
   setup: "Fix in Setup",
-} as const;
-function nextTo(next: NonNullable<Row["next"]>): RouteLocationRaw {
-  if (next === "replan") return { name: "ops.contacts.replan", query: { plan: props.planId } };
-  if (next === "account") return { name: "org.provider-accounts" };
-  return { name: "setup.stations.providers" };
+  spacecraft: "Set provider name",
+} as const satisfies Readonly<Record<NonNullable<Row["next"]>, string>>;
+/** The next step's link; null when it needs the row's spacecraft and the row has none. */
+function nextTo(row: Row): RouteLocationRaw | null {
+  switch (row.next) {
+    case null:
+      return null;
+    case "replan":
+      return { name: "ops.contacts.replan", query: { plan: props.planId } };
+    case "account":
+      return { name: "org.provider-accounts" };
+    case "setup":
+      return { name: "setup.stations.providers" };
+    // #1201: the craft's page, at "Provider name for this spacecraft" in its Routing.
+    case "spacecraft":
+      return row.spacecraftId
+        ? {
+            name: "setup.spacecraft.one",
+            params: { spacecraftId: row.spacecraftId },
+            hash: `#${PROVIDER_NAME_ANCHOR}`,
+          }
+        : null;
+  }
 }
 </script>
 
@@ -45,8 +64,8 @@ function nextTo(next: NonNullable<Row["next"]>): RouteLocationRaw {
           {{ nameOf(row.spacecraftId)?.name ?? row.spacecraftId ?? "Unknown spacecraft" }}
         </button>
       </template>
-      <template v-if="row.next" #action>
-        <ApButton variant="ghost" size="compact" :to="nextTo(row.next)">{{
+      <template v-if="row.next && nextTo(row)" #action>
+        <ApButton variant="ghost" size="compact" :to="nextTo(row) ?? undefined">{{
           NEXT[row.next]
         }}</ApButton>
       </template>
