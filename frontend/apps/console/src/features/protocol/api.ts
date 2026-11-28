@@ -2,11 +2,13 @@ import {
   decoders as d,
   request,
   requestPage,
+  scid as scidReader,
   spacecraftId as spacecraftIdReader,
   type ApiResult,
   type Decoded,
   type MissionId,
   type Page,
+  type SpacecraftId,
 } from "@/api/index.ts";
 
 /**
@@ -39,7 +41,7 @@ const craft = d.object({
   id: spacecraftIdReader,
   // free-text: the spacecraft's display name
   name: d.nullable(d.string),
-  scid: d.nullable(d.integer),
+  scid: d.nullable(scidReader),
 });
 /** An endpoint as the server labels it: null when unresolved. */
 const endpoint = d.object({
@@ -101,7 +103,7 @@ const anomaliesPage = d.object({ anomalies: d.array(anomaly, 200) });
 export type AnomalyKey = Readonly<{
   missionId: MissionId;
   kinds: readonly AnomalyKind[];
-  spacecraftId: string | null;
+  spacecraftId: SpacecraftId | null;
   sourceEndpointId: string | null;
   /** ISO-8601; the server's default is the last 24 h, at most 31 days. */
   from: string | null;

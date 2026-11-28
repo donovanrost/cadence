@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { missionId, spacecraftId } from "@/api/index.ts";
+import { missionId, scid, spacecraftId } from "@/api/index.ts";
 import {
   anomaliesPath,
   anomalyKinds,
@@ -25,7 +25,7 @@ const answer = (body: unknown) =>
 const craft = (n: number, name: string | null = `EARENDIL-${String(n).padStart(3, "0")}`) => ({
   id: spacecraftId(`sc-${n}`),
   name,
-  scid: n,
+  scid: scid(n),
 });
 const relay = { id: "ep-relay-3", label: "RELAY-3 downlink" };
 const row = (o: Record<string, unknown> = {}) => ({
@@ -54,7 +54,7 @@ const row = (o: Record<string, unknown> = {}) => ({
 const key: AnomalyKey = {
   missionId: missionId("m-1"),
   kinds: ["relay_origin_unavailable", "scid_mismatch"],
-  spacecraftId: "sc-14",
+  spacecraftId: spacecraftId("sc-14"),
   sourceEndpointId: null,
   from: "2026-11-28T00:00:00Z",
   to: null,
@@ -161,7 +161,7 @@ describe("words (#1211)", () => {
   it("names a craft by name and SCID, dropping what isn't resolved, never an id", () => {
     expect(craftName(craft(21, "EARENDIL-014"))).toBe("EARENDIL-014 (SCID 21)");
     const id = spacecraftId("sc-9");
-    expect(craftName({ id, name: null, scid: 9 })).toBe("SCID 9");
+    expect(craftName({ id, name: null, scid: scid(9) })).toBe("SCID 9");
     expect(craftName({ id, name: "EARENDIL-009", scid: null })).toBe("EARENDIL-009");
     expect(craftName({ id, name: null, scid: null })).toBe("A spacecraft Cadence can't name");
   });

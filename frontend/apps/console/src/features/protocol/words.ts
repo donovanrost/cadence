@@ -1,6 +1,7 @@
 import { isKnown, type Unrecognized } from "@/api/index.ts";
 import { formatCount, formatShort, plural } from "@/ui";
 import type {
+  Anomaly,
   AnomalyCause,
   AnomalyCraft,
   AnomalyEndpoint,
@@ -96,6 +97,25 @@ export function findingCrafts(f: Finding): string {
   const named = f.spacecraft.map(craftName).join(", ");
   const more = f.spacecraft_count - f.spacecraft.length;
   return more > 0 ? `${named} and ${formatCount(more)} more` : named;
+}
+
+/**
+ * The list's Detail cell: what the allowlisted detail says, in words. Relay kinds: the packets and,
+ * when refused, why; a SCID mismatch: what was expected and seen; frame kinds: the channel and
+ * frame when known. Empty when the row says nothing more.
+ */
+export function detailWords(a: Anomaly): string {
+  const d = a.detail;
+  const packets = d.packets == null ? null : plural(d.packets, "packet");
+  if (isKnown(a.kind) && a.kind.startsWith("relay_origin_")) {
+    const why = a.kind === "relay_origin_unavailable" ? causeWords(a.cause) : null;
+    return [packets, why].filter((w): w is string => w !== null).join(" · ");
+  }
+  if (a.kind === "scid_mismatch" && d.expected_scid != null && d.observed_scid != null)
+    return `Expected SCID ${d.expected_scid}, saw ${d.observed_scid}`;
+  const vc = a.vcid === null ? null : `VC ${a.vcid}`;
+  const frame = a.frame_seq === null ? null : `frame ${formatCount(a.frame_seq)}`;
+  return [vc, frame].filter((w): w is string => w !== null).join(" · ");
 }
 
 export type RefusalLine = Readonly<{ key: string; text: string; count: number; since: string }>;
