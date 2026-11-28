@@ -7,7 +7,7 @@ defmodule Cadence.Contacts.ProviderArchiveReservationsTest do
   alias Cadence.ContactScheduleFixtures
   alias Cadence.Control.Providers.MissionProviderWrites
   alias Cadence.GroundNetworks.{MissionProviders, ProviderAudit}
-  alias Cadence.Reads.Attention
+  alias Cadence.Reads.{Attention, ProviderArchiveAttention}
   alias Cadence.TestSupport.FakeProviderClient
   alias Ecto.Adapters.SQL.Sandbox
 
@@ -167,6 +167,59 @@ defmodule Cadence.Contacts.ProviderArchiveReservationsTest do
     assert Enum.map(finding.passes, & &1.id) == ids
   end
 
+  test "archive attention counts all open windows and names the earliest ten", c do
+    bookings =
+      for seconds <- 12..1//-1 do
+        {:ok, booking} = book(c, seconds * 600)
+        booking.provider_reservation
+      end
+
+    assert {:ok, _archived} = archive(c, %{"leave_live_reservations" => true})
+    assert {[finding], []} = archive_attention(c, DateTime.utc_now())
+    assert finding.reservation_count == 12
+
+    earliest_ids =
+      bookings
+      |> Enum.sort_by(& &1.starts_at, DateTime)
+      |> Enum.take(10)
+      |> Enum.map(& &1.provider_reservation_id)
+
+    assert Enum.map(finding.passes, & &1.id) == earliest_ids
+  end
+
+  test "archive attention expires at the last window end and fades out after 60 seconds", c do
+    {:ok, first} = book(c, 600)
+    {:ok, last} = book(c, 1_800)
+    assert {:ok, _archived} = archive(c, %{"leave_live_reservations" => true})
+
+    earlier_end = first.provider_reservation.ends_at
+    last_end = last.provider_reservation.ends_at
+    last_id = last.provider_reservation.provider_reservation_id
+    provider_id = c.provider.provider_id
+    just_before_end = DateTime.add(last_end, -1, :second)
+
+    assert {[%{reservation_count: 1, passes: [%{id: ^last_id}]}], []} =
+             archive_attention(c, earlier_end)
+
+    assert {[%{reservation_count: 1}], []} = archive_attention(c, just_before_end)
+
+    assert %{open: 1} =
+             ProviderArchiveAttention.counts(c.organization_id, c.mission_id, just_before_end)
+
+    assert {[], [%{id: ^provider_id, action: "expired", resolved_at: ^last_end}]} =
+             archive_attention(c, last_end)
+
+    assert %{open: 0} = ProviderArchiveAttention.counts(c.organization_id, c.mission_id, last_end)
+    assert {[], []} = archive_attention(c, DateTime.add(last_end, 61, :second))
+  end
+
+  test "abandoning a running booking after its window ends creates no expiry", c do
+    {:ok, running} = book(c, -610)
+    assert {:ok, _active} = status(c, running, "active")
+    assert {:ok, _archived} = archive(c, %{"leave_live_reservations" => true})
+    assert {[], []} = archive_attention(c, DateTime.utc_now())
+  end
+
   test "cancel, status refresh and due polling refuse an archived provider", c do
     {:ok, booked} = book(c, -1_800)
     assert {:ok, %{lifecycle_state: :archived}} = archive(c)
@@ -202,6 +255,12 @@ defmodule Cadence.Contacts.ProviderArchiveReservationsTest do
       c.provider.provider_id,
       Map.put(opts, "reason", "Provider stopped answering")
     )
+  end
+
+  defp archive_attention(c, now) do
+    {:ok, %{items: items, resolved: resolved}} = Attention.load(c.scope, c.mission_id, now: now)
+    from_archive? = &(&1.source == "provider_archive")
+    {Enum.filter(items, from_archive?), Enum.filter(resolved, from_archive?)}
   end
 
   defp book(c, seconds, opts \\ []) do

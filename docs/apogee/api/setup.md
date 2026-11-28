@@ -1706,9 +1706,10 @@ forbidden`. Each answers with the provider's row as the list shows it.
     reservation IDs in the provider audit. The archive sends no provider cancellation.
   - Existing history keeps its pinned provider version. New bookings, cancellations and
     reservation refreshes refuse the archived provider with `mission_provider_archived`.
-  - The mission attention feed shows one `provider_archive` item per provider with abandoned
-    bookings. It includes `title`, `provider: {id, name}`, `reservation_count` and `passes` in
-    the same shape as the refusal's items.
+  - The mission attention feed shows one `provider_archive` item per provider while any
+    abandoned booking's window remains open. It includes `title`, `provider: {id, name}`,
+    `reservation_count` for all such bookings, and up to 10 `passes` in the same shape and
+    order as the refusal's items. The item resolves as `expired` at the end of the last window.
   - `422 invalid_params {reason: "Say why."}`.
   - `422 invalid_params {leave_live_reservations: "Use true or false."}` for a non-boolean choice.
 - `404 provider_not_found` for an unknown or archived provider.

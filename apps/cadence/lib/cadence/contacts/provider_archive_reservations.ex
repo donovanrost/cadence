@@ -97,27 +97,73 @@ defmodule Cadence.Contacts.ProviderArchiveReservations do
     end)
   end
 
-  @doc "Returns recorded abandonment groups, with links to the affected passes."
-  def abandoned_groups(org, mission) do
-    ProviderReservationRow
-    |> abandoned(org, mission)
-    |> pass_order()
-    |> select_pass()
-    |> select_merge([row], %{
-      provider_id: row.provider_id,
-      abandonment: fragment("?->'value'->'archive_abandonment'", row.metadata)
-    })
+  @doc "Counts open abandonments and samples up to ten passes per provider."
+  def abandoned_groups(org, mission, now) do
+    ranked =
+      org
+      |> open_abandonments(mission, now)
+      |> select_pass()
+      |> select_merge([row], %{
+        provider_id: row.provider_id,
+        abandonment: fragment("?->'value'->'archive_abandonment'", row.metadata),
+        reservation_count: over(count(row.provider_reservation_id), :provider),
+        position: over(row_number(), :sample)
+      })
+      |> windows([row],
+        provider: [partition_by: row.provider_id],
+        sample: [
+          partition_by: row.provider_id,
+          order_by: [row.starts_at, row.provider_reservation_id]
+        ]
+      )
+
+    from(row in subquery(ranked),
+      where: row.position <= ^@sample_size,
+      order_by: [row.provider_id, row.position]
+    )
     |> Repo.all()
     |> then(&named_passes(org, mission, &1))
     |> Enum.group_by(& &1.provider_id)
   end
 
-  @doc "Counts providers with recorded abandonments."
-  def abandoned_provider_count(org, mission) do
-    ProviderReservationRow
-    |> abandoned(org, mission)
+  @doc "Counts providers with abandonments whose windows are still open."
+  def abandoned_provider_count(org, mission, now) do
+    org
+    |> open_abandonments(mission, now)
     |> select([row], count(row.provider_id, :distinct))
     |> Repo.one()
+  end
+
+  @doc "Finds each group's last window end within the fade-out period."
+  def expired_abandonments(org, mission, since, now) do
+    open =
+      org
+      |> open_abandonments(mission, now)
+      |> where([row], row.provider_id == parent_as(:ended).provider_id)
+
+    ProviderReservationRow
+    |> abandoned(org, mission)
+    |> from(as: :ended)
+    |> where([row], row.ends_at >= ^since and row.ends_at <= ^now)
+    # A pass can still be running when archived after LOS. Its window never contributed an item.
+    |> where(
+      [row],
+      row.ends_at >
+        fragment(
+          "(? #>> '{value,archive_abandonment,recorded_at}')::timestamptz AT TIME ZONE 'UTC'",
+          row.metadata
+        )
+    )
+    |> where(not exists(subquery(open)))
+    |> group_by([row], row.provider_id)
+    |> select([row], {row.provider_id, max(row.ends_at)})
+    |> Repo.all()
+  end
+
+  defp open_abandonments(org, mission, now) do
+    ProviderReservationRow
+    |> abandoned(org, mission)
+    |> where([row], row.ends_at > ^now)
   end
 
   defp live_query(provider, now) do
