@@ -27,8 +27,7 @@ row if both keys tie. `order=desc` reverses that order. To continue, send the op
 `meta.next_cursor` as `cursor`, along with the response's `data.from` and `data.to` and the same
 filters and order. The cursor is bound to the mission, normalized window, and filters. The page
 size can change between requests. An invalid or mismatched cursor returns `422 invalid_params`
-with a `details.cursor` error. `meta.next_cursor` is `null` at the end. `data.truncated` is
-retained for compatibility and is true when another page is available.
+with a `details.cursor` error. `meta.next_cursor` is `null` at the end.
 
 ### History view
 
@@ -84,7 +83,7 @@ contact with no scheduled contact (started by hand, #84) whose time overlaps the
 
 ```json
 {"data": {
-  "from": "2026-11-08T02:00:00.000Z", "to": "2026-11-09T02:00:00.000Z", "truncated": false,
+  "from": "2026-11-08T02:00:00.000Z", "to": "2026-11-09T02:00:00.000Z",
   "counts": {"total": 1, "booked": 1, "hand_started": 0, "in_contact": 0, "upcoming": 1, "synthetic": 1},
   "passes": [{
     "id": "provider_reservation_…", "kind": "contact",
