@@ -39,7 +39,10 @@ defmodule CadenceWeb.Console.SourceEndpointRelayAPITest do
       |> get(c.base <> "/config/kinds/source_endpoint/schema")
       |> json_response(200)
 
-    assert [%{"path" => @path, "label" => "Relay origin spacecraft"}] = schema["data"]["fields"]
+    assert [
+             %{"path" => "source_ref", "label" => "Provider spacecraft reference"},
+             %{"path" => @path, "label" => "Relay origin spacecraft"}
+           ] = Enum.map(schema["data"]["fields"], &Map.take(&1, ["path", "label"]))
 
     staged = stage!(c, op(c.endpoint, @path, [c.origin, c.delivery, c.origin]))
     assert read(c)["relay"] == nil
@@ -99,7 +102,8 @@ defmodule CadenceWeb.Console.SourceEndpointRelayAPITest do
     assert read(c)["relay"] == nil
   end
 
-  test "relay is unavailable on direct creation, and the change-set kind edits relay alone", c do
+  test "relay is unavailable on direct creation, and the kind edits only relay and the provider ref",
+       c do
     params = %{
       "source_endpoint" => %{
         "source_ref" => "no-direct-relay",
@@ -143,6 +147,108 @@ defmodule CadenceWeb.Console.SourceEndpointRelayAPITest do
     assert [%{"errors" => [%{"path" => @path, "code" => ^code}]}] = validation["items"]
   end
 
+  # #1191: the provider's name for a spacecraft lives on the endpoint its routes deliver to,
+  # the managed one, and is set through the reviewed kind. Route ensure keeps it.
+  test "a reviewed provider spacecraft reference is set on the managed endpoint and kept", c do
+    managed = Cadence.SourceEndpoints.managed_source_endpoint_id(c.delivery)
+    craft = SpacecraftStore.fetch_spacecraft(c.org, c.mission, c.delivery) |> elem(1)
+    {:ok, _} = Cadence.SourceEndpoints.ensure_managed_source_endpoint(c.org, craft)
+
+    staged = stage!(c, op(managed, "source_ref", "  EARENDIL-010  "))
+    preview = request(c.author, set_path(c, staged) <> "/preview", %{}, 200)
+
+    assert [
+             %{
+               "fields" => [
+                 %{
+                   "path" => "source_ref",
+                   "label" => "Provider spacecraft reference",
+                   "after" => "EARENDIL-010"
+                 }
+               ]
+             }
+           ] = preview["diffs"]
+
+    approve!(c, staged)
+    assert read(c, managed)["source_ref"] == "EARENDIL-010"
+
+    # Every route materialization re-ensures the managed endpoint; the reference survives.
+    {:ok, _} = Cadence.SourceEndpoints.ensure_managed_source_endpoint(c.org, craft)
+    :ok = Cadence.SourceEndpoints.ensure_managed_source_endpoints(c.org, c.mission, [craft])
+    assert read(c, managed)["source_ref"] == "EARENDIL-010"
+
+    assert %{"error" => %{"details" => %{"errors" => [%{"path" => "source_ref"}]}}} =
+             request(
+               c.author,
+               c.base <> "/config/stage",
+               %{"summary" => "Blank", "ops" => [op(managed, "source_ref", "   ")]},
+               422
+             )
+  end
+
+  # platform-eng on #1196: the reference is unique per spacecraft. A duplicate is a field error
+  # on source_ref (the state the old seeded TT&C endpoints leave), never a failed write.
+  test "a provider reference another endpoint of the spacecraft holds is refused on the field",
+       c do
+    managed = Cadence.SourceEndpoints.managed_source_endpoint_id(c.delivery)
+    craft = SpacecraftStore.fetch_spacecraft(c.org, c.mission, c.delivery) |> elem(1)
+    {:ok, _} = Cadence.SourceEndpoints.ensure_managed_source_endpoint(c.org, craft)
+
+    # The fixture endpoint already holds "relay-rx" for this spacecraft: a NO-GO preview.
+    duplicate = stage!(c, op(managed, "source_ref", "relay-rx"))
+    preview = request(c.author, set_path(c, duplicate) <> "/preview", %{}, 200)
+    assert preview["verdict"] == "no_go"
+    validation = Enum.find(preview["checks"], &(&1["key"] == "validation"))
+
+    assert [%{"errors" => [%{"path" => "source_ref", "code" => "source_ref_taken"}]}] =
+             validation["items"]
+
+    assert read(c, managed)["source_ref"] == nil
+
+    # Two endpoints of the craft given one new reference in one set: the set's own preview runs
+    # its ops in order, so the second sees the first and submit is refused, nothing written.
+    ops = [op(managed, "source_ref", "SHARED-REF"), op(c.endpoint, "source_ref", "SHARED-REF")]
+
+    staged =
+      request(c.author, c.base <> "/config/stage", %{"summary" => "Both", "ops" => ops}, 201)
+
+    preview = request(c.author, set_path(c, staged) <> "/preview", %{}, 200)
+    assert preview["verdict"] == "no_go"
+    validation = Enum.find(preview["checks"], &(&1["key"] == "validation"))
+
+    assert Enum.any?(
+             validation["items"],
+             &match?(%{"errors" => [%{"code" => "source_ref_taken"}]}, &1)
+           )
+
+    submit = %{"reason" => "Both", "expected_version" => staged["version"]}
+    request(c.author, set_path(c, staged) <> "/submit", submit, 422)
+
+    assert read(c, managed)["source_ref"] == nil
+    assert read(c)["source_ref"] == "relay-rx"
+  end
+
+  # #1194's move: one reviewed set clears the old endpoint's reference, then gives the same
+  # reference to the managed endpoint. The order within the set makes it valid.
+  test "one reviewed set moves a provider reference from an old endpoint to the managed one", c do
+    managed = Cadence.SourceEndpoints.managed_source_endpoint_id(c.delivery)
+    craft = SpacecraftStore.fetch_spacecraft(c.org, c.mission, c.delivery) |> elem(1)
+    {:ok, _} = Cadence.SourceEndpoints.ensure_managed_source_endpoint(c.org, craft)
+    assert read(c)["source_ref"] == "relay-rx"
+
+    ops = [op(c.endpoint, "source_ref", nil), op(managed, "source_ref", "relay-rx")]
+
+    staged =
+      request(c.author, c.base <> "/config/stage", %{"summary" => "Move", "ops" => ops}, 201)
+
+    preview = request(c.author, set_path(c, staged) <> "/preview", %{}, 200)
+    assert preview["verdict"] == "go"
+
+    approve!(c, staged)
+    assert read(c, managed)["source_ref"] == "relay-rx"
+    assert read(c)["source_ref"] == nil
+  end
+
   defp spacecraft!(c, name, scid) do
     MissionReadModelFixtures.persist_api_spacecraft!(c.org, c.mission, %{
       display_name: name,
@@ -159,10 +265,10 @@ defmodule CadenceWeb.Console.SourceEndpointRelayAPITest do
     )["source_endpoint_id"]
   end
 
-  defp read(c) do
+  defp read(c, endpoint \\ nil) do
     c.author
     |> TestFixtures.member_conn()
-    |> get(c.base <> "/source-endpoints/" <> c.endpoint)
+    |> get(c.base <> "/source-endpoints/" <> (endpoint || c.endpoint))
     |> json_response(200)
     |> Map.fetch!("data")
   end

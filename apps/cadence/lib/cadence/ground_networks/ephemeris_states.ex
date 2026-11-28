@@ -15,6 +15,9 @@ defmodule Cadence.GroundNetworks.EphemerisStates do
 
   import Ecto.Query
 
+  # The managed endpoint id is this prefix and the spacecraft id (`Ids.managed_source_endpoint_id/1`).
+  @managed_endpoint_prefix Cadence.Ids.managed_source_endpoint_id("")
+
   alias Cadence.GroundNetworks.EphemerisStateRow, as: Row
   alias Cadence.Repo
 
@@ -178,8 +181,9 @@ defmodule Cadence.GroundNetworks.EphemerisStates do
   # The pairs a run would act on, as `ProviderScheduling` resolves them: each spacecraft's
   # active, enabled downlink routing rules bind it, through a provider-managed transport, to the
   # mission provider VERSION that transport pins (the highest when two transports pin different
-  # versions); the provider-side spacecraft ref is the spacecraft's first source endpoint, by id,
-  # with a non-blank source_ref (no ref, no route, no pair); and the current element set is the
+  # versions); the provider-side spacecraft ref is the source_ref of the spacecraft's managed
+  # source endpoint, the one its routes deliver to and scheduling reads (#1191; no ref, no route,
+  # no pair); and the current element set is the
   # newest epoch. The ref and the set are each one LIMIT 1 index probe per bound pair, so the
   # work scales with bound pairs, never with element-set history. The orbit source is the pinned
   # version's declared one; NULL (undeclared) behaves as lookup. A stored outcome (`uploaded`,
@@ -255,9 +259,9 @@ defmodule Cadence.GroundNetworks.EphemerisStates do
       CROSS JOIN LATERAL (
         SELECT se.source_ref
         FROM mission_source_endpoints se
-        WHERE se.mission_id = b.mission_id AND se.spacecraft_id = b.spacecraft_id
-          AND se.organization_id = b.organization_id AND btrim(se.source_ref) <> ''
-        ORDER BY se.source_endpoint_id
+        WHERE se.mission_id = b.mission_id AND se.organization_id = b.organization_id
+          AND se.source_endpoint_id = '#{@managed_endpoint_prefix}' || b.spacecraft_id
+          AND btrim(se.source_ref) <> ''
         LIMIT 1
       ) ref
       CROSS JOIN LATERAL (

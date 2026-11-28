@@ -79,7 +79,7 @@ defmodule Cadence.EphemerisUploadFixtures do
       SourceEndpointFixtures.persist(
         c.org,
         SourceEndpoint.new(%{
-          source_endpoint_id: "mapping-" <> id,
+          source_endpoint_id: Cadence.SourceEndpoints.managed_source_endpoint_id(id),
           mission_id: c.mission,
           spacecraft_id: id,
           source_ref: "SIM-002",
