@@ -51,6 +51,9 @@ function violating(
       limit_state: state,
       raw_limit_state: spec.raw,
       received_at: at,
+      // #926: a ground-limit result, checked when the sample arrived.
+      source: "ground_limit",
+      evaluated_at: at,
     },
     last_received_at: at,
     stale: false,

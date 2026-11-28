@@ -46,7 +46,11 @@ const lookup = computed(() => {
   return {
     sc,
     ...neighbours(state.value.spacecraft, sc),
-    hero: heroStatus(sc, a.status === "ready" ? a.value.alarms : null),
+    hero: heroStatus(
+      sc,
+      a.status === "ready" ? a.value.alarms : null,
+      Date.parse(state.value.observed_at),
+    ),
   };
 });
 </script>

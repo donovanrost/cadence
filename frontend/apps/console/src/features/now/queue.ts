@@ -1,7 +1,12 @@
 import type { SpacecraftTab } from "@/shell";
 import type { RouteLocationRaw } from "vue-router";
 import { plural, type OpState } from "@/ui";
-import type { Fleet, FleetSpacecraft, RawLimitState } from "@/features/fleet/index.ts";
+import {
+  worstPointWhen,
+  type Fleet,
+  type FleetSpacecraft,
+  type RawLimitState,
+} from "@/features/fleet/index.ts";
 import type { Attention } from "./attention.ts";
 
 /**
@@ -122,12 +127,19 @@ function cause(sc: FleetSpacecraft): string {
   return `${point.point_name} ${words ?? point.limit_state}`;
 }
 
-function evidence(sc: FleetSpacecraft): string {
+/**
+ * The row's evidence, and when it was true (#927): a live alarm says Live; a ground-limit result
+ * says when it was checked, from the fleet read's own time. A live alarm has no value (ops.md).
+ */
+function evidence(sc: FleetSpacecraft, at: number): string {
   const point = sc.worst_point;
   const extra =
     sc.violating_points > 1 ? ` · ${plural(sc.violating_points, "point")} out of limits` : "";
-  if (!point || point.value === null) return `Last limit evaluation is out of limits${extra}.`;
-  return `${point.point_name} reads ${String(point.value)}${extra}.`;
+  if (!point) return `Last limit evaluation is out of limits${extra}.`;
+  const when = worstPointWhen(point, at);
+  const tail = when ? ` · ${when}` : "";
+  if (point.value === null) return `${point.point_name} is out of limits${tail}${extra}.`;
+  return `${point.point_name} reads ${String(point.value)}${tail}${extra}.`;
 }
 
 function names(members: readonly FleetSpacecraft[], max = 4): string {
@@ -167,7 +179,7 @@ function limitItems(fleet: Fleet, state: "critical" | "caution"): QueueItem[] {
       state: opState,
       title: `${sc.name} · ${why}`,
       titleTo: spacecraftRoute(sc),
-      sentence: evidence(sc),
+      sentence: evidence(sc, Date.parse(fleet.observed_at)),
       meta: sc.stale ? "LAST KNOWN · TELEMETRY STALE" : null,
       action: { label: "Engage", to: spacecraftRoute(sc) },
       spacecraftIds: [sc.id],
