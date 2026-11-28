@@ -12,7 +12,7 @@ defmodule Cadence.Contacts.UplinkLegs do
 
   import Ecto.Query
 
-  alias Cadence.Comms.{RoutingRule, RoutingRuleStore, Transport, TransportStore}
+  alias Cadence.Comms.{RoutingRule, RoutingRuleStore, StationRefs, Transport, TransportStore}
   alias Cadence.Contacts.{LinkAssignment, LinkAssignmentStore, ProviderReservation}
   alias Cadence.Control.Contacts.Store.{ProviderReservationChangeRow, ProviderReservationRow}
   alias Cadence.Persistence.JsonDocument
@@ -24,7 +24,7 @@ defmodule Cadence.Contacts.UplinkLegs do
 
   @doc """
   A16b: the providers through which the spacecraft has a primary uplink path at some station
-  (its provider-managed transports), and the stations each pins. `%{provider_id => [station_ref]}`.
+  (its provider-managed transports), and the station IDs each pins.
   """
   @spec uplink_stations(binary(), binary(), binary()) :: %{binary() => [binary()]}
   def uplink_stations(organization_id, mission_id, spacecraft_id) do
@@ -40,7 +40,7 @@ defmodule Cadence.Contacts.UplinkLegs do
            ) do
         {:ok, %Transport{origin: :provider_managed, mission_provider_id: provider} = transport}
         when is_binary(provider) ->
-          [{provider, rule.ground_station_id || transport.ground_station_id}]
+          [{provider, pinned_station_id(rule, transport)}]
 
         _other ->
           []
@@ -52,16 +52,55 @@ defmodule Cadence.Contacts.UplinkLegs do
   @doc "The uplink leg to request with a booking at `ground_station_ref`, or nil."
   @spec for_booking(binary(), binary(), binary(), binary() | nil, binary()) :: map() | nil
   def for_booking(organization_id, mission_id, spacecraft_id, ground_station_ref, provider_id) do
+    stations = StationRefs.index(organization_id, mission_id)
+
+    for_booking(
+      organization_id,
+      mission_id,
+      spacecraft_id,
+      ground_station_ref,
+      provider_id,
+      stations
+    )
+  end
+
+  @doc "The uplink leg using the caller's preloaded mission station index."
+  @spec for_booking(binary(), binary(), binary(), binary() | nil, binary(), StationRefs.index()) ::
+          map() | nil
+  def for_booking(
+        organization_id,
+        mission_id,
+        spacecraft_id,
+        ground_station_ref,
+        provider_id,
+        stations
+      ) do
+    station_id = offer_station_id(ground_station_ref, stations)
+
     organization_id
     |> RoutingRuleStore.list_routing_rules_for_spacecraft(mission_id, spacecraft_id)
     |> Enum.filter(&primary_uplink?/1)
-    |> Enum.find_value(&leg(&1, ground_station_ref, provider_id))
+    |> Enum.find_value(&leg(&1, station_id, provider_id))
   end
 
-  @doc "The `{spacecraft_id, station_ref, provider_id}` keys with a bookable primary uplink."
+  @doc """
+  Filters offer keys `{spacecraft_id, station_ref, provider_id}` to those with a bookable
+  primary uplink. The returned keys retain the offer's station ref.
+  """
   def booking_keys(_org, _mission, []), do: MapSet.new()
 
-  def booking_keys(org, mission, ids) do
+  def booking_keys(org, mission, offer_keys) do
+    ids = for {id, _ref, _provider} <- offer_keys, is_binary(id), uniq: true, do: id
+    pins = booking_pins(org, mission, ids)
+    stations = StationRefs.index(org, mission)
+
+    for {id, ref, provider} = key <- offer_keys,
+        MapSet.member?(pins, {id, offer_station_id(ref, stations), provider}),
+        into: MapSet.new(),
+        do: key
+  end
+
+  defp booking_pins(org, mission, ids) do
     rules =
       org
       |> RoutingRuleStore.list_routing_rules_for_spacecrafts(mission, ids)
@@ -88,12 +127,17 @@ defmodule Cadence.Contacts.UplinkLegs do
           &match?(%LinkAssignment{direction: :uplink}, assignments[&1])
         ),
         into: MapSet.new() do
-      {rule.spacecraft_id, rule.ground_station_id || transport.ground_station_id,
-       transport.mission_provider_id}
+      {rule.spacecraft_id, pinned_station_id(rule, transport), transport.mission_provider_id}
     end
   end
 
   defp assignment_ids(rule), do: Map.get(rule.metadata, "materialized_link_assignment_ids", [])
+
+  defp pinned_station_id(rule, transport),
+    do: rule.ground_station_id || transport.ground_station_id
+
+  # Preserve an exact pin match when the offer uses a Cadence ID absent from the active index.
+  defp offer_station_id(ref, stations), do: StationRefs.resolve(ref, stations).id || ref
 
   @doc """
   The scheduled-contact fields for a confirmed reservation: `{extra_path_ids, extra_refs,
@@ -232,7 +276,7 @@ defmodule Cadence.Contacts.UplinkLegs do
       rule.direction in [:outbound, :bidirectional]
   end
 
-  defp leg(rule, ground_station_ref, provider_id) do
+  defp leg(rule, station_id, provider_id) do
     with {:ok, %Transport{origin: :provider_managed} = transport} <-
            TransportStore.fetch_transport_version(
              rule.organization_id,
@@ -241,7 +285,7 @@ defmodule Cadence.Contacts.UplinkLegs do
              rule.transport_version
            ),
          true <- transport.mission_provider_id == provider_id,
-         true <- (rule.ground_station_id || transport.ground_station_id) == ground_station_ref,
+         true <- pinned_station_id(rule, transport) == station_id,
          {:ok, assignment} <- uplink_assignment(rule) do
       %{
         "routing_rule_id" => rule.routing_rule_id,

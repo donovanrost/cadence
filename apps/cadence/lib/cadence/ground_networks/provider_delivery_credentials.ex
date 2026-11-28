@@ -29,13 +29,43 @@ defmodule Cadence.GroundNetworks.ProviderDeliveryCredentials do
   def rotate(scope, mission, provider, binding, params, opts \\ []),
     do: enroll(scope, mission, provider, binding, params, opts, :rotate)
 
+  @doc """
+  The binding's credential, or `nil` while an active provider-managed transport of this provider
+  has none issued yet. Any mission operator reads it (#1105): it holds fingerprints and validity,
+  never a private key. Writes stay an administrator's (`permissions/2`).
+  """
+  @spec show(Scope.t(), binary(), binary(), binary()) :: {:ok, map() | nil} | {:error, atom()}
   def show(%Scope{} = scope, mission, provider, binding) do
-    with :ok <- authorize(scope, mission, :issue),
-         %CredentialRow{} = credential <- Repo.one(scoped(scope, mission, provider, binding)) do
-      {:ok, summarize(credential, generations(credential))}
-    else
-      nil -> {:error, :delivery_credential_not_found}
-      error -> error
+    with :ok <- authorize(scope, mission, :read),
+         :ok <- readable_binding(binding) do
+      case Repo.one(scoped(scope, mission, provider, binding)) do
+        %CredentialRow{} = credential -> {:ok, summarize(credential, generations(credential))}
+        nil -> unissued(scope.organization_id, mission, provider, binding)
+      end
+    end
+  end
+
+  @doc "The credential writes the scope may make: `[\"delivery_credentials.manage\"]` or `[]`."
+  @spec permissions(Scope.t(), binary()) :: [binary()]
+  def permissions(%Scope{} = scope, mission),
+    do:
+      if(authorize(scope, mission, :issue) == :ok, do: ["delivery_credentials.manage"], else: [])
+
+  defp readable_binding(id),
+    do: if(Ids.valid_identifier?(id), do: :ok, else: {:error, :delivery_credential_not_found})
+
+  defp unissued(org, mission, provider_id, binding) do
+    case TransportStore.fetch_transport(org, mission, binding) do
+      {:ok,
+       %Transport{
+         origin: :provider_managed,
+         lifecycle_state: :active,
+         mission_provider_id: ^provider_id
+       }} ->
+        {:ok, nil}
+
+      _unavailable ->
+        {:error, :delivery_credential_not_found}
     end
   end
 
@@ -382,6 +412,7 @@ defmodule Cadence.GroundNetworks.ProviderDeliveryCredentials do
   defp authorize(scope, mission, action) do
     permission =
       case action do
+        :read -> :"provider_delivery_credential.read"
         :issue -> :"provider_delivery_credential.issue"
         :rotate -> :"provider_delivery_credential.rotate"
         :revoke -> :"provider_delivery_credential.revoke"

@@ -118,7 +118,6 @@ defmodule Cadence.GroundNetworks.PredictedPasses.Read do
       computed_at: state && state.computed_at,
       unpredicted: %{
         spacecraft_without_element_set: without_set(org, mission, spacecraft_ids),
-        spacecraft_deep_space: 0,
         stations_without_location: without_location(stations, filters.station_id),
         passes_not_bracketed: not_bracketed(state, filters)
       }

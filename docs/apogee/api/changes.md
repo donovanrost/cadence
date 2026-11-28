@@ -243,7 +243,8 @@ and its derived preview; nothing is written.
 {"data": {
   "providers": [{"id": "…", "version": 2, "name": "Simulator"}],
   "services": [{"id": "service-downlink", "version": 3, "name": "Realtime telemetry"}],
-  "deliveries": [{"id": "delivery-cadence", "version": 7, "name": "Cadence primary ingress"}],
+  "deliveries": [{"id": "delivery-cadence", "version": 7, "name": "Cadence primary ingress",
+                  "egress_addresses_ready": true, "delivery_auth": "plaintext"}],
   "preview": {"configuration": [{"label": "Endpoint", "value": "127.0.0.1:5100"}, …],
               "direction_capability": "inbound", "listener_eligible": true, "provider_version": 2,
               "summary": [{"label": "Endpoint", "value": "127.0.0.1:5100"}, …]},
@@ -252,6 +253,8 @@ and its derived preview; nothing is written.
 
 - `services` is `[]` until a provider is chosen; `deliveries` is `[]` until a service is chosen
   (only ready downlink deliveries that support the service and that the transport kind can use).
+- Each delivery's `delivery_auth` is `mtls` or `plaintext`: how the provider authenticates when it
+  connects (#1105). The delivery credentials panel's Downgrade offers only `plaintext` ones.
 - `preview` is `Management.Transports.derive/3` (the derivation a change set's apply stores),
   rendered as rows of strings in display order; `null` until all three are chosen, or when derive
   refuses.

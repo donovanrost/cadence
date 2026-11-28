@@ -74,7 +74,6 @@ GET /api/v1/missions/:mission_id/spacecraft/:spacecraft_id/predicted-passes
       "computed_at": "2026-11-27T00:00:00.000000Z",
       "unpredicted": {
         "spacecraft_without_element_set": 0,
-        "spacecraft_deep_space": 0,
         "stations_without_location": 1,
         "passes_not_bracketed": 0
       }
@@ -98,14 +97,13 @@ without a per-spacecraft read.
 - `computed_at`: when the mission's last recompute ran.
 - `unpredicted`, counts of what has no passes for a reason other than geometry:
   - `spacecraft_without_element_set`: active spacecraft with no stored orbit;
-  - `spacecraft_deep_space`: always 0. Deep-space sets are propagated with SDP4;
   - `stations_without_location`: active stations with neither the mission's location nor a
     provider's;
   - `passes_not_bracketed`: passes the search found above the mask but whose AOS or LOS it could
     not find beyond a window edge. Edge searches are bounded by one synodic period for near-Earth
     orbits and two days for deep-space orbits. Near-geosynchronous visibility can persist
     beyond that bound. The search stores only passes with both crossings.
-- **Scope.** With `spacecraft_id` (or on the spacecraft path), the spacecraft counts and
+- **Scope.** With `spacecraft_id` (or on the spacecraft path), `spacecraft_without_element_set` and
   `passes_not_bracketed` cover that spacecraft only. With `station_id`, `stations_without_location`
   and `passes_not_bracketed` cover that station only.
 

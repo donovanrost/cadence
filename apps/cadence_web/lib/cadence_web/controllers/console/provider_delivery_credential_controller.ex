@@ -6,8 +6,21 @@ defmodule CadenceWeb.Console.ProviderDeliveryCredentialController do
   alias Cadence.Management.Transports
   alias CadenceWeb.Console.Problem
 
+  # #1105: `data` is null while the binding has no credential yet; `meta.permissions` says whether
+  # the reader may issue, rotate, revoke and downgrade.
   def show(conn, %{"provider_id" => provider, "binding_id" => binding}) do
-    reply(conn, ProviderDeliveryCredentials.show(scope(conn), mission(conn), provider, binding))
+    case ProviderDeliveryCredentials.show(scope(conn), mission(conn), provider, binding) do
+      {:ok, credential} ->
+        json(conn, %{
+          data: credential,
+          meta: %{
+            permissions: ProviderDeliveryCredentials.permissions(scope(conn), mission(conn))
+          }
+        })
+
+      error ->
+        reply(conn, error)
+    end
   end
 
   def issue(conn, %{"provider_id" => provider, "binding_id" => binding} = params) do

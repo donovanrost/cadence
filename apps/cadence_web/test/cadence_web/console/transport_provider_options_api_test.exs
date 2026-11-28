@@ -54,13 +54,36 @@ defmodule CadenceWeb.Console.TransportProviderOptionsAPITest do
                  "id" => "delivery-cadence",
                  "version" => 7,
                  "name" => "Cadence primary ingress",
-                 "egress_addresses_ready" => true
+                 "egress_addresses_ready" => true,
+                 "delivery_auth" => "plaintext"
                }
              ],
              "preview" => nil
            } =
              choices(c, %{
                "provider_id" => c.provider.provider_id,
+               "service_profile_id" => "service-downlink"
+             })
+  end
+
+  # #1105: a delivery says how the provider authenticates, so Downgrade offers only plaintext.
+  test "a delivery choice names its delivery_auth", c do
+    mtls =
+      update_in(
+        c.provider.inventory_sync_document,
+        ["delivery_profiles", "items"],
+        fn [delivery] -> [Map.put(delivery, "delivery_auth", "mtls")] end
+      )
+
+    {:ok, provider} =
+      Cadence.GroundNetworks.persist_provider(
+        c.provider.organization_id,
+        %{c.provider | version: c.provider.version + 1, inventory_sync_document: mtls}
+      )
+
+    assert %{"deliveries" => [%{"id" => "delivery-cadence", "delivery_auth" => "mtls"}]} =
+             choices(c, %{
+               "provider_id" => provider.provider_id,
                "service_profile_id" => "service-downlink"
              })
   end
