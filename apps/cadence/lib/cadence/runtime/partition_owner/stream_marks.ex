@@ -22,6 +22,14 @@ defmodule Cadence.Runtime.PartitionOwner.StreamMarks do
 
   The relay's packets for another craft are still decoded and handed to that craft's partition,
   whose own snapshot floor (or its own marks) skips what it holds.
+
+  **Live partitions only.** A replay session processes the evidence it was asked to, in whatever
+  order and with whatever overlap that scope has: to it an evidence below another is not a
+  rewind, and skipping would change the replay. Stream ids are an incarnation's (a journal on a
+  replaced disk gets a new random id, DECISIONS #99), so a live stream's offsets only move back
+  through a consumer re-reading it, which is the case this handles; and the durable resume point it
+  re-reads from is frame-aligned (the earliest incomplete frame, or a snapshot's own resume
+  offset), so a rewind never starts mid-frame.
   """
 
   alias Cadence.Ingress.RawEvidence
@@ -30,25 +38,26 @@ defmodule Cadence.Runtime.PartitionOwner.StreamMarks do
   @doc "The state to process `evidence` with: after a rewind, a fresh decoder and a raised floor."
   @spec before_decode(map(), RawEvidence.t()) :: map()
   def before_decode(state, %RawEvidence{} = evidence) do
-    case rewound(state, evidence) do
-      nil -> state
-      mark -> state |> raise_floor(evidence, mark) |> reset_decoder()
+    case live?(state) && rewound(state, evidence) do
+      mark when is_map(mark) -> state |> raise_floor(evidence, mark) |> reset_decoder()
+      _continuation_or_replay -> state
     end
   end
 
   @doc "The same for evidence a relay's partition already decoded for this one: floor only."
   @spec before_relayed(map(), RawEvidence.t()) :: map()
   def before_relayed(state, %RawEvidence{} = evidence) do
-    case rewound(state, evidence) do
-      nil -> state
-      mark -> raise_floor(state, evidence, mark)
+    case live?(state) && rewound(state, evidence) do
+      mark when is_map(mark) -> raise_floor(state, evidence, mark)
+      _continuation_or_replay -> state
     end
   end
 
   @doc "Records that `evidence` was processed, with the offset the partition may resume from."
   @spec note(map(), RawEvidence.t(), non_neg_integer() | nil) :: map()
   def note(state, %RawEvidence{} = evidence, resume_offset) do
-    with stream when is_binary(stream) <- stream_id(evidence),
+    with true <- live?(state),
+         stream when is_binary(stream) <- stream_id(evidence),
          end_offset when is_integer(end_offset) <- metadata(evidence, :journal_end_offset) do
       mark = %{end: end_offset, resume: resume_offset || end_offset}
       marks = Map.update(marks(state), stream, mark, &advance(&1, mark))
@@ -57,6 +66,10 @@ defmodule Cadence.Runtime.PartitionOwner.StreamMarks do
       _no_journal_position -> state
     end
   end
+
+  # A replay session's clock is a replay clock.
+  defp live?(%{timer_service: %{clock: %{mode: :replay}}}), do: false
+  defp live?(_state), do: true
 
   # An evidence that starts before where the stream's processing ended.
   defp rewound(state, evidence) do

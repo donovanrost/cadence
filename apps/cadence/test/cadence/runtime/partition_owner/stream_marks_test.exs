@@ -79,6 +79,22 @@ defmodule Cadence.Runtime.PartitionOwner.StreamMarksTest do
              %{"stream-1" => 20}
   end
 
+  test "a replay session's partition never skips or resets: it processes the scope it was given" do
+    replay = %{timer_service: %{clock: %{mode: :replay}}}
+    s = state(replay) |> StreamMarks.note(evidence(0, 20), 20)
+
+    # Nothing is noted, so nothing can look like a rewind, whatever the order of the scope.
+    assert s == state(replay)
+    assert StreamMarks.before_decode(s, evidence(0, 10)) == s
+    assert StreamMarks.before_relayed(s, evidence(0, 10)) == s
+
+    # A live clock still notes and detects.
+    live =
+      state(%{timer_service: %{clock: %{mode: :live}}}) |> StreamMarks.note(evidence(0, 20), 20)
+
+    refute StreamMarks.before_decode(live, evidence(0, 10)) == live
+  end
+
   test "another stream, or no journal position, is never a rewind" do
     s = state() |> StreamMarks.note(evidence(0, 20), 20)
 
