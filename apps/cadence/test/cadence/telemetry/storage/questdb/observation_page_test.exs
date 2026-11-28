@@ -124,8 +124,16 @@ defmodule Cadence.Telemetry.Storage.QuestDB.ObservationPageTest do
     assert sample.provenance["storage"]["observed_at"] == "2026-11-20T12:00:00.000000Z"
   end
 
+  test "a read that names no organization is refused, never scoped by mission alone" do
+    assert {:error, {:missing_field, :organization_id}} =
+             ObservationPage.page("m", "p", realm: :flight, limit: 10)
+
+    assert {:error, {:missing_field, :organization_id}} =
+             ObservationPage.page("m", "p", organization_id: "", realm: :flight, limit: 10)
+  end
+
   test "a replay read without its run id is refused, not widened" do
     assert {:error, {:missing_field, :replay_run_id}} =
-             ObservationPage.page("m", "p", realm: :replay, limit: 10)
+             ObservationPage.page("m", "p", organization_id: "org-1", realm: :replay, limit: 10)
   end
 end

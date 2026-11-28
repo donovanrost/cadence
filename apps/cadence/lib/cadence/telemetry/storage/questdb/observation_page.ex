@@ -21,10 +21,19 @@ defmodule Cadence.Telemetry.Storage.QuestDB.ObservationPage do
   @spec page(binary(), binary(), keyword()) ::
           {:ok, [Cadence.Telemetry.Sample.t()]} | {:error, term()}
   def page(mission_id, point_id, opts) when is_binary(mission_id) and is_binary(point_id) do
-    with :ok <- ObservationReader.validate_read_context(opts),
+    with :ok <- organization(opts),
+         :ok <- ObservationReader.validate_read_context(opts),
          {sql, params} <- query(mission_id, point_id, opts),
          {:ok, result} <- ObservationReader.exec(render(sql, params), opts) do
       {:ok, ObservationReader.samples_from_result(result)}
+    end
+  end
+
+  # A tenant read always names its organization: the page is never scoped by mission alone.
+  defp organization(opts) do
+    case Keyword.get(opts, :organization_id) do
+      id when is_binary(id) and id != "" -> :ok
+      _missing -> {:error, {:missing_field, :organization_id}}
     end
   end
 
