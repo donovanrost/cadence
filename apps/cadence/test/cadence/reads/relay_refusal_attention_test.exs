@@ -8,6 +8,7 @@ defmodule Cadence.Reads.RelayRefusalAttentionTest do
 
   alias Cadence.Ingress.RawEvidence
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.Platform.ReadMemo
   alias Cadence.Protocol.PacketRecord
   alias Cadence.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Reads.ActionQueue.{AttentionItems, Item}
@@ -148,7 +149,7 @@ defmodule Cadence.Reads.RelayRefusalAttentionTest do
     for n <- 1..5, do: refusal!(c, "few-#{n}")
 
     load = fn ->
-      Cadence.Platform.ReadMemo.with_memo(fn ->
+      ReadMemo.with_memo(fn ->
         {RelayRefusalAttention.items(c.org, c.mission),
          RelayRefusalAttention.counts(c.org, c.mission)}
       end)
