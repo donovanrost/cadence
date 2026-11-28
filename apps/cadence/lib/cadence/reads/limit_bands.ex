@@ -14,7 +14,7 @@ defmodule Cadence.Reads.LimitBands do
 
   **A fixed number of statements** however many points, rules, spacecraft or generations: the
   timeline, the revisions of its fleets, and the plans of the revisions not already cached
-  (`Plans`), plus the point catalog read the console's point reads already make.
+  (`RevisionPlans`), plus the point catalog read the console's point reads already make.
 
   What it doesn't draw it says: each interval carries `unrepresented` (rules a threshold line can't
   draw) and `contexts` (the names of rule sets that apply only while another parameter matches), and
@@ -24,7 +24,8 @@ defmodule Cadence.Reads.LimitBands do
   alias Cadence.Activations.GenerationReceipts
   alias Cadence.Catalog.FleetSnapshot
   alias Cadence.Ops.PointCatalog
-  alias Cadence.Reads.LimitBands.{Bands, Plans}
+  alias Cadence.Reads.LimitBands.Bands
+  alias Cadence.Reads.RevisionPlans
   alias Cadence.SemanticRuntime.MonitoringPlan
 
   @max_generations 200
@@ -65,11 +66,14 @@ defmodule Cadence.Reads.LimitBands do
     revisions = revisions(organization_id, mission_id, shas, craft)
 
     plans =
-      Plans.fetch(
-        organization_id,
+      organization_id
+      |> RevisionPlans.monitoring(
         mission_id,
         revisions |> Map.values() |> List.flatten() |> Enum.uniq()
       )
+      |> Map.new(fn {revision_id, %{by_parameter: by_parameter}} ->
+        {revision_id, by_parameter}
+      end)
 
     parameter = parameter_id(organization_id, mission_id, point_id)
 

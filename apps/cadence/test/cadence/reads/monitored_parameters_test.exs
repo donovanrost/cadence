@@ -10,6 +10,7 @@ defmodule Cadence.Reads.MonitoredParametersTest do
 
   alias Cadence.MonitoringPlanFixtures, as: Fixtures
   alias Cadence.Reads.MonitoredParameters
+  alias Cadence.Reads.RevisionPlans
   alias Cadence.SemanticRuntime.{MonitoringPlan, PlanDecoder}
 
   @org "org-monitored-parameters"
@@ -114,12 +115,15 @@ defmodule Cadence.Reads.MonitoredParametersTest do
 
   test "a revision's summary is built once and kept for the next read", c do
     {opts, ids} = compile(c.mission, [{"temp", @temp, above: 10}])
-    key = {c.mission, opts[:revision_id]}
+    key = {@org, c.mission, opts[:revision_id]}
 
     assert on(c.mission, "sc-1", opts) == sorted(ids, [10])
     # The cache writes asynchronously; this call returns after the cast was handled.
-    :sys.get_state(MonitoredParameters)
-    assert [{^key, _at, %{mission: mission}}] = :ets.lookup(MonitoredParameters, key)
+    :sys.get_state(RevisionPlans)
+
+    assert [{^key, _at, %{monitoring_summary: %{mission: mission}}}] =
+             :ets.lookup(RevisionPlans, key)
+
     assert MapSet.to_list(mission) == sorted(ids, [10])
 
     assert on(c.mission, "sc-2", opts) == sorted(ids, [10])
@@ -129,10 +133,10 @@ defmodule Cadence.Reads.MonitoredParametersTest do
     for n <- 1..20 do
       {opts, _ids} = compile(c.mission, [{"p#{n}", "/parameters/p#{n}", above: n}])
       assert MonitoredParameters.configured?(@org, c.mission, opts)
-      :sys.get_state(MonitoredParameters)
+      :sys.get_state(RevisionPlans)
     end
 
-    assert :ets.info(MonitoredParameters, :size) <= 16
+    assert :ets.info(RevisionPlans, :size) <= 16
   end
 end
 
@@ -148,6 +152,7 @@ defmodule Cadence.Reads.MonitoredParametersCompositionsTest do
   alias Cadence.FleetRevisionFixtures
   alias Cadence.MonitoringPlanFixtures, as: Fixtures
   alias Cadence.Reads.MonitoredParameters
+  alias Cadence.Reads.RevisionPlans
 
   @org "org-monitored-compositions"
   @received ~U[2026-11-20 12:00:00.000000Z]
