@@ -38,6 +38,38 @@ defmodule EarendilRouteChanges do
     }
   end
 
+  def provider_ref_ops(sources, managed, expected_ref, fixture) do
+    others =
+      Enum.filter(sources, fn source ->
+        source["source_endpoint_id"] != managed["source_endpoint_id"] and
+          source["source_ref"] == expected_ref
+      end)
+
+    {old_fixtures, conflicts} =
+      Enum.split_with(others, fn source ->
+        get_in(source, ["metadata", "fixture"]) == fixture and
+          source["display_name"] == "#{expected_ref} TT&C"
+      end)
+
+    if conflicts != [],
+      do: raise("Provider reference #{expected_ref} belongs to another source endpoint")
+
+    clears = Enum.map(old_fixtures, &source_ref_op(&1["source_endpoint_id"], nil))
+
+    if managed["source_ref"] == expected_ref,
+      do: clears,
+      else: clears ++ [source_ref_op(managed["source_endpoint_id"], expected_ref)]
+  end
+
+  defp source_ref_op(id, value) do
+    %{
+      kind: "source_endpoint",
+      action: "update",
+      entity_id: id,
+      changes: [%{path: "source_ref", value: value}]
+    }
+  end
+
   def submit(_client, _mission_id, _source, _summary, []), do: :applied
 
   def submit(client, mission_id, name, summary, ops) do
