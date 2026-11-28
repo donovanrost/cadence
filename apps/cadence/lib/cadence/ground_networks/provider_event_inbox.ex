@@ -548,7 +548,7 @@ defmodule Cadence.GroundNetworks.ProviderEventInbox do
         ProviderAudit.put_entry(
           multi,
           :audit_entry,
-          processing_audit(audit_entry, action, state, opts)
+          processing_audit(audit_entry, action, state, resolution, opts)
         )
       else
         multi
@@ -628,7 +628,7 @@ defmodule Cadence.GroundNetworks.ProviderEventInbox do
     })
   end
 
-  defp processing_audit(entry, action, state, opts) do
+  defp processing_audit(entry, action, state, resolution, opts) do
     ProviderAuditEntry.new(%{
       organization_id: entry.organization_id,
       mission_id: entry.mission_id,
@@ -646,6 +646,7 @@ defmodule Cadence.GroundNetworks.ProviderEventInbox do
       request_id: entry.request_id,
       client_reference: entry.client_reference,
       source_document: %{"kind" => "provider_event_inbox"},
+      decision_document: Map.take(resolution, [:ignored_reason]),
       actor_document: Keyword.get(opts, :actor, %{"kind" => "system"})
     })
   end

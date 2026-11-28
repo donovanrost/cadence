@@ -1,0 +1,72 @@
+defmodule Cadence.Control.Providers.MissionProviderArchive do
+  @moduledoc "Archives a mission provider and deals with its Cadence reservations atomically."
+
+  alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Contacts.ProviderArchiveReservations
+
+  alias Cadence.GroundNetworks.{
+    EphemerisStates,
+    MissionProviders,
+    ProviderAudit,
+    ProviderAuditEntry
+  }
+
+  alias Cadence.Platform.ScopedReadUpdates
+  alias Cadence.Repo
+
+  @audit_batch_size 200
+
+  def archive(scope, mission, provider_id, reason, leave_live?) do
+    org = scope.organization_id
+
+    with :ok <-
+           Policy.authorize(scope, :manage_mission, %{organization_id: org, mission_id: mission}),
+         audit = %{actor: Scope.audit_actor(scope), reason: reason},
+         {:ok, {archived, reservations, contacts}} <-
+           Repo.transact(fn -> archive_locked(org, mission, provider_id, leave_live?, audit) end) do
+      ProviderArchiveReservations.contacts_archived(contacts)
+      if reservations != [], do: ScopedReadUpdates.publish(:contacts_changed, org, mission)
+      {:ok, archived}
+    end
+  end
+
+  defp archive_locked(org, mission, provider_id, leave_live?, audit) do
+    :ok = MissionProviders.lock_archive(org, mission, provider_id, :exclusive)
+    audit = Map.put(audit, :at, DateTime.utc_now())
+
+    with {:ok, provider} <- MissionProviders.fetch_provider(org, mission, provider_id),
+         {:ok, {ids, contacts}} <-
+           ProviderArchiveReservations.prepare(provider, leave_live?, audit),
+         {:ok, archived} <-
+           MissionProviders.archive_provider(org, mission, provider_id, audit.reason),
+         :ok <- audit_abandonment(archived, ids, audit) do
+      EphemerisStates.delete_for_provider(org, mission, provider_id)
+      {:ok, {archived, ids, contacts}}
+    end
+  end
+
+  defp audit_abandonment(provider, ids, audit) do
+    ids
+    |> Enum.sort()
+    |> Enum.chunk_every(@audit_batch_size)
+    |> Enum.reduce_while(:ok, fn batch, :ok ->
+      entry =
+        ProviderAuditEntry.new(%{
+          organization_id: provider.organization_id,
+          mission_id: provider.mission_id,
+          provider_id: provider.provider_id,
+          provider_account_id: provider.provider_account_id,
+          action: "mission_provider.archive",
+          outcome: "abandoned_by_archive",
+          recorded_at: audit.at,
+          actor_document: audit.actor,
+          decision_document: %{"reason" => audit.reason, "reservation_ids" => batch}
+        })
+
+      case ProviderAudit.append(entry) do
+        {:ok, _entry} -> {:cont, :ok}
+        {:error, _reason} = error -> {:halt, error}
+      end
+    end)
+  end
+end

@@ -96,7 +96,9 @@ contact with no scheduled contact (started by hand, #84) whose time overlaps the
   live provider search per spacecraft and route; they come with scheduling S4 (alternatives), not
   this read.
 - `state` is the reservation lifecycle: `requesting | pending | confirmed | active | completed |
-  unknown | rejected | canceling | canceled | failed`. `pass_phase` and `delivery_state` are the
+  unknown | rejected | canceling | canceled | failed | abandoned_by_archive`.
+  `abandoned_by_archive` records a local cancellation at provider archive with the last known
+  provider status retained. `pass_phase` and `delivery_state` are the
   provider's pass and delivery progress, `null` until the provider reports them. The UI's state model (Requested / Confirmed / In contact /
   Realized / …) is a client decoding of these three fields (lead's `features/scheduling/contact.ts`).
 - `station`: from the reservation's newest snapshot (Cadence-accepted, then provider-confirmed,

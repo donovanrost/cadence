@@ -21,6 +21,7 @@ defmodule Cadence.Contacts.ProviderReservation do
           | :rejected
           | :canceling
           | :canceled
+          | :abandoned_by_archive
           | :failed
 
   @type t :: %__MODULE__{

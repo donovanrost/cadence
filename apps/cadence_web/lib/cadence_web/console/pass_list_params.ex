@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.PassListParams do
 
   alias Cadence.Reads.HandStartedPasses
 
-  @booked ~w(requesting pending confirmed active completed unknown rejected canceling canceled failed)
+  @booked ~w(requesting pending confirmed active completed unknown rejected canceling canceled failed abandoned_by_archive)
   @states Enum.uniq(@booked ++ HandStartedPasses.states())
   @default_span_s 86_400
 
