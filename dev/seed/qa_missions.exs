@@ -30,7 +30,7 @@ defmodule QaRestMissions do
       {client, mission_id} = ensure_mission(client, organization_id, mission)
       client = ensure_catalog(client, mission_id, mission)
       client = ensure_fleet(client, approver, mission_id, mission)
-      client = ensure_sources_and_apps(client, mission_id, mission)
+      client = ensure_apps(client, mission_id, mission)
 
       client =
         if mission.slug == "qa-mission-23565",
@@ -49,12 +49,25 @@ defmodule QaRestMissions do
   defp ensure_relay(client, approver, mission_id, mission) do
     delivery_craft = craft_id(mission, 1)
     origins = [craft_id(mission, 2)]
+
     {client, endpoints} =
-      request!(client, :get, "/missions/#{mission_id}/spacecraft/#{delivery_craft}/source-endpoints")
+      request!(
+        client,
+        :get,
+        "/missions/#{mission_id}/spacecraft/#{delivery_craft}/source-endpoints"
+      )
+
+    managed =
+      Enum.filter(endpoints, fn endpoint ->
+        endpoint["spacecraft_id"] == delivery_craft and
+          get_in(endpoint, ["metadata", "managed_by"]) == "spacecraft"
+      end)
 
     endpoint =
-      Enum.find(endpoints, &(get_in(&1, ["metadata", "managed_by"]) == "spacecraft")) ||
-        raise("QA relay source endpoint is missing for #{delivery_craft}")
+      case managed do
+        [endpoint] -> endpoint
+        _ -> raise("QA relay expected one managed source for #{delivery_craft}")
+      end
 
     if get_in(endpoint, ["relay", "origin_spacecraft_ids"]) != origins do
       operation = %{
@@ -64,7 +77,9 @@ defmodule QaRestMissions do
         changes: [%{path: "relay.origin_spacecraft_ids", value: origins}]
       }
 
-      case RouteChanges.submit(client, mission_id, "qa-relay", "Declare QA relay origin", [operation]) do
+      case RouteChanges.submit(client, mission_id, "qa-relay", "Declare QA relay origin", [
+             operation
+           ]) do
         :applied -> :ok
         {:in_review, _, _} -> approve_change_set(client, approver, mission_id)
       end
@@ -217,28 +232,10 @@ defmodule QaRestMissions do
     end
   end
 
-  defp ensure_sources_and_apps(client, mission_id, mission) do
+  defp ensure_apps(client, mission_id, mission) do
     Enum.reduce(mission.craft, client, fn {index, _scid}, client ->
       id = craft_id(mission, index)
       path = "/missions/#{mission_id}/spacecraft/#{id}"
-      {client, sources} = request!(client, :get, path <> "/source-endpoints")
-      source_ref = "QA MISSION #{String.replace_prefix(mission.slug, "qa-mission-", "")}-#{index}"
-
-      client =
-        if Enum.any?(sources, &(&1["source_ref"] == source_ref)) do
-          client
-        else
-          {client, _created} =
-            request!(client, :post, path <> "/source-endpoints", %{
-              source_endpoint: %{
-                source_ref: source_ref,
-                display_name: "#{source_ref} TT&C",
-                metadata: @metadata
-              }
-            })
-
-          client
-        end
 
       {client, listing} = request!(client, :get, path <> "/apps")
       decom = Enum.find(listing["apps"], &(&1["key"] == "telemetry_decom"))
