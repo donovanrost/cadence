@@ -1,4 +1,7 @@
 /** Public API of the protocol anomalies feature (#1211) for Telemetry, Investigate and Now. */
+export { default as RelayRefusalsCallout } from "./RelayRefusalsCallout.vue";
+export { default as SpacecraftProtocolPanel } from "./SpacecraftProtocolPanel.vue";
+export { useOpenRefusals } from "./useOpenRefusals.ts";
 export {
   anomalyKinds,
   fetchAnomalies,
