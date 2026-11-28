@@ -17,7 +17,7 @@ defmodule Cadence.Limits.DefinitionInterval do
           realm: atom() | binary() | nil,
           event_type: DefinitionLifecycleEvent.event_type(),
           limit_definition_id: binary(),
-          limit_definition_version: pos_integer(),
+          limit_definition_version: pos_integer() | nil,
           previous_limit_definition_id: binary() | nil,
           previous_limit_definition_version: pos_integer() | nil,
           active_from: DateTime.t(),

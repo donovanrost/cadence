@@ -137,7 +137,44 @@ defmodule Cadence.RelayMissionFixture do
     readmit!(c)
 
     ExUnit.Callbacks.on_exit(fn -> Cadence.Runtime.stop_mission(mid) end)
-    c
+    Map.put(c, :profile, profile)
+  end
+
+  @doc """
+  Another generation: imports a catalog revision from `yaml` (limits on HEALTH.mode / HEALTH.aux, as
+  `@limited_yaml`), pins the profile to it and applies the change, so the fleet's revision changes
+  and the generation's receipt is recorded. Returns the new revision's id.
+  """
+  def change_limits!(c, label, yaml) do
+    revision =
+      Fixtures.persist_imported_revision!(c.org, c.mission.mission_id,
+        revision_label: label,
+        yaml: yaml
+      )
+
+    apply!(c, [
+      update(
+        "spacecraft_profile",
+        c.profile,
+        "composition_id",
+        pin!(c, revision.catalog_revision_id)
+      )
+    ])
+
+    readmit!(c)
+    revision.catalog_revision_id
+  end
+
+  @doc "The limits yaml of the fixture's first generation, with the given HEALTH.mode thresholds."
+  def limits_yaml(yellow_high, red_high) do
+    @limited_yaml
+    |> String.replace("yellow_high: 5", "yellow_high: #{yellow_high}")
+    |> String.replace("red_high: 20", "red_high: #{red_high}")
+  end
+
+  @doc "The yaml of a catalog with no limits."
+  def unlimited_yaml do
+    String.replace(@limited_yaml, ~r/\n\s+limits:\n\s+yellow_high: \d+\n\s+red_high: \d+/, "")
   end
 
   def readmit!(c) do

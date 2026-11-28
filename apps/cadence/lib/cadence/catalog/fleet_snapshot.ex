@@ -292,6 +292,66 @@ defmodule Cadence.Catalog.FleetSnapshot do
     )
   end
 
+  @doc """
+  The mission-model revision each fleet runs per spacecraft, for several fleets at once (one
+  statement): `%{fleet_sha => %{spacecraft_id => revision_id}}`, or with `spacecraft_id` only that
+  craft. `distinct_revisions/3` is the same without the craft, for a mission-wide read: `%{fleet_sha
+  => [revision_id]}`.
+  """
+  @spec revisions_of_fleets(binary(), binary(), [binary()], binary() | nil) :: map()
+  def revisions_of_fleets(_org, _mission, [], _spacecraft_id), do: %{}
+
+  def revisions_of_fleets(org, mission, fleet_shas, spacecraft_id) do
+    fleet_shas
+    |> revision_rows(org, mission, spacecraft_id)
+    |> Enum.group_by(& &1.fleet_sha, &{&1.spacecraft_id, &1.revision_id})
+    |> Map.new(fn {sha, pairs} -> {sha, Map.new(pairs)} end)
+  end
+
+  @doc "`revisions_of_fleets/4` without the craft: the distinct revisions each fleet runs."
+  @spec distinct_revisions(binary(), binary(), [binary()]) :: %{binary() => [binary()]}
+  def distinct_revisions(_org, _mission, []), do: %{}
+
+  def distinct_revisions(org, mission, fleet_shas) do
+    fleet_shas
+    |> revision_rows(org, mission, nil)
+    |> Enum.group_by(& &1.fleet_sha, & &1.revision_id)
+    |> Map.new(fn {sha, ids} ->
+      {sha, ids |> Enum.reject(&is_nil/1) |> Enum.uniq() |> Enum.sort()}
+    end)
+  end
+
+  defp revision_rows(fleet_shas, org, mission, spacecraft_id) do
+    revision =
+      from(entry in EntryRow,
+        where:
+          entry.organization_id == parent_as(:member).organization_id and
+            entry.mission_id == parent_as(:member).mission_id and
+            entry.entry_sha256 == parent_as(:member).entry_sha256,
+        limit: 1,
+        select: %{id: fragment("? #>> '{mission_model,revision_id}'", entry.entry)}
+      )
+
+    from(member in MemberRow,
+      as: :member,
+      where: member.organization_id == ^org and member.mission_id == ^mission,
+      where: member.fleet_sha256 in ^fleet_shas,
+      inner_lateral_join: entry in subquery(revision),
+      on: true,
+      select: %{
+        fleet_sha: member.fleet_sha256,
+        spacecraft_id: member.spacecraft_id,
+        revision_id: entry.id
+      }
+    )
+    |> then(fn query ->
+      if spacecraft_id,
+        do: where(query, [member], member.spacecraft_id == ^spacecraft_id),
+        else: query
+    end)
+    |> Repo.all()
+  end
+
   @doc "Commanding-enabled entries only (`spacecraft_id => entry`)."
   @spec commanding_entries(map()) :: {:ok, map()} | {:error, term()}
   def commanding_entries(%{"spacecraft_configuration_version" => 2, "fleet" => fleet}) do

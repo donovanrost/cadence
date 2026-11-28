@@ -4,8 +4,8 @@ defmodule Cadence.Reads.AlarmEventsTest do
   runtime's alarm states and transitions (#451 T3e), as the limit events its frames already read:
   the alarm level is the normalized state (critical red, caution yellow, normal green), the
   history is the point's transitions, the event id is the transition id, and a state that raises
-  and clears nothing is not an event. Definition intervals are empty (bands for monitoring rules
-  are not shown yet, #1127).
+  and clears nothing is not an event. Definition intervals are the bands of the monitoring rules
+  in force (#1127, `Cadence.Reads.LimitBandsTest`).
   """
   use Cadence.DataCase, async: false
 
