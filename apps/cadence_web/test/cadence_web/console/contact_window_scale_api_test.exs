@@ -276,11 +276,18 @@ defmodule CadenceWeb.Console.ContactWindowScaleAPITest do
     {cursor, batches} =
       Enum.reduce_while(1..12, {nil, []}, fn _, {cursor, batches} ->
         params = if cursor, do: Map.put(params, "cursor", cursor), else: params
-        body = get_page(c, path, params)
-        cursor = body["meta"]["next_cursor"]
-        data = body["data"]
+
+        assert %{"meta" => %{"next_cursor" => cursor}, "data" => data} =
+                 get_page(c, path, params)
+
         assert data["counts"] == counts
-        assert data["truncated"] == is_binary(cursor)
+
+        if path == "/passes" do
+          refute Map.has_key?(data, "truncated")
+        else
+          assert data["truncated"] == is_binary(cursor)
+        end
+
         batches = [data[key] | batches]
         if cursor, do: {:cont, {cursor, batches}}, else: {:halt, {nil, batches}}
       end)
