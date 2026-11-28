@@ -215,13 +215,10 @@ export const WINDOWS_CLOSED_LINE =
 export function windowsClosed(
   plan: Readonly<{
     state: PlanState;
-    execution: Readonly<{
-      reserved_count?: number | undefined;
-      skipped_count?: number | undefined;
-    }> | null;
+    execution: Readonly<{ reserved_count: number; skipped_count: number }> | null;
   }>,
 ): boolean {
   if (plan.state === "windows_closed") return true;
   const e = plan.execution;
-  return plan.state === "reserved" && e?.reserved_count === 0 && (e.skipped_count ?? 0) > 0;
+  return plan.state === "reserved" && e !== null && e.reserved_count === 0 && e.skipped_count > 0;
 }
