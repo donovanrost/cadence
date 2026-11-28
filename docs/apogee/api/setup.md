@@ -157,6 +157,8 @@ Refetch on `invalidate` with `spacecraft`.
   "spacecraft": {"id": "…", "name": "EARENDIL-312", "scid": 312, "norad_id": null,
                  "plane": 13, "slot": 12, "last_received_at": null},
   "profile": {"id": "profile-…", "name": "Earendil Block 1", "version": 3, "latest_version": 4},
+  "managed_source_endpoint": {"id": "spacecraft_runtime:spacecraft-…", "exists": true,
+                              "source_ref": "EARENDIL-312"},
   "configuration": null,
   "routing_rules": [
     {"id": "…", "name": "Primary downlink", "purpose": "TM", "direction": "inbound",
@@ -174,6 +176,13 @@ Refetch on `invalidate` with `spacecraft`.
 
 - `profile`: null when unbound. `name` and `latest_version` are null if the pinned profile was
   deleted (the `profile` check is then a `blocker`).
+- `managed_source_endpoint` (#1201): the spacecraft's managed source endpoint, the one its routes
+  deliver to and decode binds. `source_ref` is the provider's name for the spacecraft, which
+  scheduling sends; `null` means bookings are refused with `missing_provider_spacecraft_reference`.
+  Set it through the reviewed change set, `{kind: "source_endpoint", action: "update",
+  entity_id: id, changes: [{path: "source_ref", value}]}`; a reference another endpoint of the
+  spacecraft already uses is refused at preview as `source_ref_taken`. `exists: false` until a
+  route or the telemetry app creates the endpoint; nothing can be set before then.
 - `routing_rules[].transport` has no `version`: a route names its transport and the current
   version resolves at apply (DECISIONS, routing drop (a), 11-16; the field was removed).
 - `routing_rules[].direction`: `inbound | outbound | bidirectional`. These are the model's values
