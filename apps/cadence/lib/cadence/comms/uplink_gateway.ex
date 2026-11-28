@@ -79,7 +79,7 @@ defmodule Cadence.Comms.UplinkGateway do
   end
 
   defp frame_size(%Transport{provider_configuration_snapshot: snapshot}) do
-    case get_in(snapshot || %{}, ["delivery_profile", "diagnostics", "frame_bytes"]) do
+    case get_in(snapshot || %{}, ["delivery_profile", "framing", "frame_bytes"]) do
       size when is_integer(size) and size > 0 -> size
       _other -> @default_frame_size
     end

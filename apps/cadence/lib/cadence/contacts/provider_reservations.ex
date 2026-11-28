@@ -1676,18 +1676,19 @@ defmodule Cadence.Contacts.ProviderReservations do
     delivery_profile =
       get_in(transport.provider_configuration_snapshot, ["delivery_profile"]) || %{}
 
-    diagnostics = Map.get(delivery_profile, "diagnostics", %{})
+    target = Map.get(delivery_profile, "target", %{})
+    profile_framing = Map.get(delivery_profile, "framing", %{})
     framing = Map.get(descriptor, "framing", %{})
     activation_window = Map.get(descriptor, "activation_window", %{})
 
     checks = [
       descriptor["direction"] == "downlink",
       descriptor["delivery_kind"] == delivery_profile["delivery_kind"],
-      descriptor["mode"] == diagnostics["mode"],
-      descriptor["protocol"] == diagnostics["protocol"],
+      descriptor["mode"] == target["mode"],
+      descriptor["protocol"] == target["protocol"],
       descriptor["endpoint_ref"] == reservation.delivery_profile_ref["id"],
-      framing["family"] == diagnostics["framing_family"],
-      framing["frame_bytes"] == diagnostics["frame_bytes"],
+      framing["family"] == profile_framing["family"],
+      framing["frame_bytes"] == profile_framing["frame_bytes"],
       reservation.provider_spacecraft_ref in (descriptor["allowed_source_refs"] || []),
       # The accepted window, or the one this answer describes (director 11-14): a provider keeps
       # its delivery on the window in force while a proposed move is pending (008 tonight).

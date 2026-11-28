@@ -65,7 +65,9 @@ defmodule Cadence.GroundNetworks.ProviderContractTypesTest do
             %DeliveryProfile{
               id: "delivery-cadence-primary",
               direction: :downlink,
-              state: :ready
+              state: :ready,
+              target: %{"mode" => "provider_connects", "host" => "127.0.0.1", "port" => 4100},
+              framing: %{"family" => "ccsds_tm", "mode" => "fixed_size", "frame_bytes" => 1115}
             }} = DeliveryProfile.from_external(delivery_profile_document())
   end
 
@@ -279,7 +281,14 @@ defmodule Cadence.GroundNetworks.ProviderContractTypesTest do
       "supported_service_profile_refs" => ["service-realtime-ttc-downlink"],
       "state" => "ready",
       "operator_summary" => "Streaming to Cadence",
-      "diagnostics" => %{"protocol" => "tcp"},
+      "target" => %{
+        "protocol" => "tcp",
+        "mode" => "provider_connects",
+        "host" => "127.0.0.1",
+        "port" => 4100
+      },
+      "framing" => %{"family" => "ccsds_tm", "mode" => "fixed_size", "frame_bytes" => 1115},
+      "diagnostics" => %{"endpoint_health" => "healthy"},
       "extensions" => %{}
     }
   end
