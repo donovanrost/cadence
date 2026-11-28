@@ -461,7 +461,8 @@ jobs:
       EARENDIL_INGRESS_BASE_PORT: "43100"
       EARENDIL_UPLINK_BASE_PORT: "48100"
       # The REST seed leaves 499 configuration drafts for the specs and activates only
-      # EARENDIL-500 through second-person review for the coming commanding fixtures (#743).
+      # EARENDIL-500 through second-person review for commanding fixtures (#743).
+      # It books one future uplink pass and seeds pending and GO-approved command groups.
       # E2E_MUTATE stays unset; the director 11-18 specs own their own activation changes.
       EARENDIL_SEED_APPROVE_CONFIGURATION: "0"
       EARENDIL_SEED_COMMAND_FIXTURE: "1"
