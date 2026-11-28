@@ -161,14 +161,16 @@ defmodule CadenceSimulator.PacketEncoder do
   # A `bool` is one bit: the decoder refuses any other width (`:bool_requires_one_bit`), so a
   # catalog that declares one is refused here, at load, not after a pass of undecodable telemetry.
   defp validate_bools(packets) do
-    Enum.find_value(packets, :ok, fn packet ->
-      Enum.find_value(packet["items"] || [], fn item ->
-        if item["data_type"] == "bool" and item["bit_size"] != 1,
-          do:
-            {:error,
-             {:bool_requires_one_bit, "#{packet["name"]}.#{item["name"]}", item["bit_size"]}}
-      end)
-    end)
+    wide =
+      for packet <- packets,
+          item <- packet["items"] || [],
+          item["data_type"] == "bool" and item["bit_size"] != 1,
+          do: {:bool_requires_one_bit, "#{packet["name"]}.#{item["name"]}", item["bit_size"]}
+
+    case wide do
+      [] -> :ok
+      [first | _more] -> {:error, first}
+    end
   end
 
   defp build(parsed) do
