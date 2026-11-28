@@ -323,6 +323,51 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
     assert Enum.sort(entry.decision_document["fingerprints"]) == Enum.sort([first, second, third])
   end
 
+  # #1105: any operator reads the credential (no key material); only an admin may write it.
+  test "an operator reads the delivery credential; meta.permissions says who may write", c do
+    provider = ready_binding_provider!(c)
+    binding = ready_binding!(c, provider)
+    delivery_issuer!()
+    path = delivery_path(c, provider, binding)
+    member = TestFixtures.member_conn(c.member)
+
+    assert %{"data" => nil, "meta" => %{"permissions" => []}} =
+             member |> get(path) |> json_response(200)
+
+    assert %{"data" => nil, "meta" => %{"permissions" => ["delivery_credentials.manage"]}} =
+             c |> admin() |> get(path) |> json_response(200)
+
+    assert %{"delivery_auth" => "plaintext"} =
+             c
+             |> admin()
+             |> get("/api/v1/missions/#{c.mission_id}/transports/#{binding}")
+             |> json_response(200)
+             |> Map.fetch!("data")
+
+    issue = %{"reason" => "initial_enrollment", "csr_pem" => DeliveryCredentialFixtures.csr()}
+    assert c |> admin() |> post(path <> "/issue", issue) |> json_response(201)
+
+    assert %{
+             "data" => %{
+               "provider_binding_id" => ^binding,
+               "generations" => [%{"generation" => 1}]
+             },
+             "meta" => %{"permissions" => []}
+           } = member |> get(path) |> json_response(200)
+
+    other_provider = ready_binding_provider!(c)
+
+    for {candidate, id} <- [
+          {other_provider, binding},
+          {provider, direct_binding!(c)},
+          {provider, "uncreated-transport"},
+          {provider, "not an id"}
+        ] do
+      assert %{"error" => %{"code" => "delivery_credential_not_found"}} =
+               member |> get(delivery_path(c, candidate, id)) |> json_response(404)
+    end
+  end
+
   test "delivery credential actions are scoped and person-session only", c do
     provider = ready_binding_provider!(c)
     binding = ready_binding!(c, provider)

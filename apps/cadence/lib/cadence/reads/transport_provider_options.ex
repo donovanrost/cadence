@@ -8,8 +8,8 @@ defmodule Cadence.Reads.TransportProviderOptions do
     * `services`: the chosen provider's active downlink service profiles, `[{id, version, name}]`
       (`[]` until a provider is chosen);
     * `deliveries`: its ready downlink delivery profiles that support the chosen service and that
-      the transport kind can use, `[{id, version, name, egress_addresses_ready}]` (`[]` until a
-      service is chosen). One the kind could use but for its egress addresses (#990) is listed
+      the transport kind can use, `[{id, version, name, egress_addresses_ready, delivery_auth}]` (`[]` until a
+      service is chosen; `delivery_auth` is `mtls` or `plaintext`). One the kind could use but for its egress addresses (#990) is listed
       with `egress_addresses_ready: false`; choosing it answers a coded field error;
     * `preview`: `Management.Transports.derive/3`'s result (the caller passes it in) once provider, service and delivery
       are all chosen, rendered as `{configuration: [{label, value}], direction_capability,
@@ -137,14 +137,17 @@ defmodule Cadence.Reads.TransportProviderOptions do
     }
 
   # A delivery choice says whether the provider named usable egress addresses (#990), so an
-  # unusable one shows why instead of being missing from the list.
+  # unusable one shows why instead of being missing from the list, and how the provider
+  # authenticates (#1105), so Downgrade offers only plaintext ones.
   defp delivery_choice(delivery),
     do:
-      Map.put(
-        profile_choice(delivery),
-        :egress_addresses_ready,
-        Map.get(delivery, "egress_addresses_ready", true)
-      )
+      delivery
+      |> profile_choice()
+      |> Map.put(:egress_addresses_ready, Map.get(delivery, "egress_addresses_ready", true))
+      |> Map.put(:delivery_auth, delivery_auth(delivery["delivery_auth"]))
+
+  defp delivery_auth("mtls"), do: "mtls"
+  defp delivery_auth(_plaintext), do: "plaintext"
 
   defp services(provider) do
     provider

@@ -221,6 +221,7 @@ defmodule Cadence.Reads.CommsDirectory do
          id: transport.transport_id,
          version: transport.version,
          lifecycle_state: transport.lifecycle_state,
+         delivery_auth: delivery_auth(transport),
          document:
            Map.take(
              document,
@@ -231,6 +232,12 @@ defmodule Cadence.Reads.CommsDirectory do
       _missing -> {:error, :transport_not_found}
     end
   end
+
+  # #1105: how a provider-managed transport's deliveries authenticate; nil for any other origin.
+  defp delivery_auth(%Transport{origin: :provider_managed, configuration: configuration}),
+    do: if(configuration["delivery_auth"] == "mtls", do: "mtls", else: "plaintext")
+
+  defp delivery_auth(%Transport{}), do: nil
 
   @doc "Paged routing rules. `cursor` is an opaque offset string from the previous page."
   @spec routing_rules(binary(), binary(), map()) :: {:ok, map()} | {:error, map()}
