@@ -175,8 +175,14 @@ const details = computed(() => [
     </div>
     <aside class="flex flex-col gap-2.5 console:min-h-0" aria-label="Context">
       <SistersPanel class="min-h-[120px] flex-1" :sc="sc" :fleet="fleet" :alarm="alarm" />
-      <!-- #1211: this craft's open relay refusal and newest protocol anomalies. -->
-      <SpacecraftProtocolPanel class="flex-none" :mission-id="missionId" :spacecraft-id="sc.id" />
+      <!-- #1211: this craft's open relay refusal and newest protocol anomalies; keyed on the
+           mission, whose shared read it holds (the shell reuses this screen across missions). -->
+      <SpacecraftProtocolPanel
+        :key="missionId"
+        class="flex-none"
+        :mission-id="missionId"
+        :spacecraft-id="sc.id"
+      />
       <details class="flex-none border border-hairline bg-panel px-4 py-2.5">
         <summary class="ap-label cursor-pointer">Technical details</summary>
         <div class="pt-2.5"><ApKeyValue :items="details" /></div>

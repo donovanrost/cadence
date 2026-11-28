@@ -88,7 +88,8 @@ function openById(id: string) {
     />
     <LiveStatusCallout />
     <!-- #1211: relay refusals happening now, one line per relay and cause. -->
-    <RelayRefusalsCallout :mission-id="scope.mission.id" />
+    <!-- Keyed on the mission: its shared read is the mission's, and the shell reuses this screen. -->
+    <RelayRefusalsCallout :key="scope.mission.id" :mission-id="scope.mission.id" />
     <ApRemote :state="fleet.state.value" loading-label="LOADING FLEET…" @retry="fleet.refetch">
       <template #default="{ value }">
         <TelemetryDegraded :telemetry="value.telemetry" />

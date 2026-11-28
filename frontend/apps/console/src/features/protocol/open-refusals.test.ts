@@ -76,7 +76,12 @@ function server(o: { receipts?: string; truncated?: boolean; fail?: boolean } = 
     return Promise.resolve(
       new Response(
         JSON.stringify({
-          data: { anomalies: Array.from({ length: 7 }, (_, i) => anomaly(i)) },
+          data: {
+            anomalies: Array.from(
+              { length: Math.min(7, Number(url.searchParams.get("limit") ?? "100")) },
+              (_, i) => anomaly(i),
+            ),
+          },
           meta: { next_cursor: null },
         }),
       ),
@@ -158,6 +163,15 @@ describe("Now's relay refusals (#1211)", () => {
 });
 
 describe("Investigate's Protocol panel (#1211)", () => {
+  it("says it couldn't check when the shared read fails, never that nothing is refused", async () => {
+    server({ fail: true });
+    const w = render(both);
+    await flushPromises();
+    const panel = w.findComponent(SpacecraftProtocolPanel);
+    expect(panel.text()).toContain("Couldn't check for refused relay telemetry.");
+    w.unmount();
+  });
+
   it("shares Now's open-refusals read, and shows only this craft's refusal and newest five", async () => {
     const asked = server();
     const w = render(both);
@@ -165,6 +179,8 @@ describe("Investigate's Protocol panel (#1211)", () => {
     expect(asked.filter((u) => u.pathname.endsWith("/open-refusals"))).toHaveLength(1);
     const list = asked.find((u) => u.pathname.endsWith("/protocol-anomalies"));
     expect(list?.searchParams.get("spacecraft_id")).toBe("sc-3");
+    // Five are shown; one more is asked for, to know whether to say "All of them".
+    expect(list?.searchParams.get("limit")).toBe("6");
     const panel = w.findComponent(SpacecraftProtocolPanel);
     expect(panel.text()).toContain("Telemetry from EARENDIL-3 (SCID 3) isn't getting through");
     expect(panel.text()).not.toContain("2 spacecraft");

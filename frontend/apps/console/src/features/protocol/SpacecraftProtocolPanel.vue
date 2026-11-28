@@ -13,6 +13,7 @@ import { causeWords, detailWords, endpointName, kindWords, refusalLines } from "
  * own page; nothing per spacecraft in a list.
  */
 const props = defineProps<{ missionId: MissionId; spacecraftId: SpacecraftId }>();
+/** Five are shown; one more is asked for, to know whether to say "All of them". */
 const SHOWN = 5;
 const open = useOpenRefusals(props.missionId);
 const refusal = computed(() => {
@@ -32,6 +33,7 @@ const recent = useRemoteQuery(
         sourceEndpointId: null,
         from: null,
         to: null,
+        limit: SHOWN + 1,
       },
       null,
       signal,
@@ -45,7 +47,15 @@ const all = computed(() => ({
 
 <template>
   <ApPanel title="Protocol" flush>
-    <ApCallout v-if="refusal" tone="caution" class="m-3">
+    <!-- Rule 4: a failed shared read never reads as "nothing refused" (console's #1237 review). -->
+    <p
+      v-if="open.state.value.status === 'failed'"
+      role="status"
+      class="m-0 px-4 pt-3 text-sm text-caution-text"
+    >
+      Couldn't check for refused relay telemetry.
+    </p>
+    <ApCallout v-else-if="refusal" tone="caution" class="m-3">
       {{ refusal.text }}
       <template v-if="open.offline.value">
         Shown as last read: the live connection is down.</template
