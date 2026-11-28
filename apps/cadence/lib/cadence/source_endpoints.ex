@@ -143,6 +143,26 @@ defmodule Cadence.SourceEndpoints do
     end
   end
 
+  @doc """
+  Whether another endpoint of the same spacecraft already uses `source_ref`. A provider's name
+  for a spacecraft is unique per spacecraft (`mission_source_endpoints_reference_idx`).
+  """
+  def source_ref_taken?(_organization_id, _mission_id, _spacecraft_id, nil, _except_id), do: false
+
+  def source_ref_taken?(organization_id, mission_id, spacecraft_id, source_ref, except_id) do
+    SourceEndpointRow
+    |> where(
+      [row],
+      row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+        row.source_ref == ^source_ref and row.source_endpoint_id != ^except_id
+    )
+    |> same_spacecraft(spacecraft_id)
+    |> Repo.exists?()
+  end
+
+  defp same_spacecraft(query, nil), do: where(query, [row], is_nil(row.spacecraft_id))
+  defp same_spacecraft(query, id), do: where(query, [row], row.spacecraft_id == ^id)
+
   @doc false
   def write_source_ref(organization_id, mission_id, id, source_ref) do
     query =

@@ -186,6 +186,48 @@ defmodule CadenceWeb.Console.SourceEndpointRelayAPITest do
              )
   end
 
+  # platform-eng on #1196: the reference is unique per spacecraft. A duplicate is a field error
+  # on source_ref (the state the old seeded TT&C endpoints leave), never a failed write.
+  test "a provider reference another endpoint of the spacecraft holds is refused on the field",
+       c do
+    managed = Cadence.SourceEndpoints.managed_source_endpoint_id(c.delivery)
+    craft = SpacecraftStore.fetch_spacecraft(c.org, c.mission, c.delivery) |> elem(1)
+    {:ok, _} = Cadence.SourceEndpoints.ensure_managed_source_endpoint(c.org, craft)
+
+    # The fixture endpoint already holds "relay-rx" for this spacecraft: a NO-GO preview.
+    duplicate = stage!(c, op(managed, "source_ref", "relay-rx"))
+    preview = request(c.author, set_path(c, duplicate) <> "/preview", %{}, 200)
+    assert preview["verdict"] == "no_go"
+    validation = Enum.find(preview["checks"], &(&1["key"] == "validation"))
+
+    assert [%{"errors" => [%{"path" => "source_ref", "code" => "source_ref_taken"}]}] =
+             validation["items"]
+
+    assert read(c, managed)["source_ref"] == nil
+
+    # Two endpoints of the craft given one new reference in one set: the set's own preview runs
+    # its ops in order, so the second sees the first and submit is refused, nothing written.
+    ops = [op(managed, "source_ref", "SHARED-REF"), op(c.endpoint, "source_ref", "SHARED-REF")]
+
+    staged =
+      request(c.author, c.base <> "/config/stage", %{"summary" => "Both", "ops" => ops}, 201)
+
+    preview = request(c.author, set_path(c, staged) <> "/preview", %{}, 200)
+    assert preview["verdict"] == "no_go"
+    validation = Enum.find(preview["checks"], &(&1["key"] == "validation"))
+
+    assert Enum.any?(
+             validation["items"],
+             &match?(%{"errors" => [%{"code" => "source_ref_taken"}]}, &1)
+           )
+
+    submit = %{"reason" => "Both", "expected_version" => staged["version"]}
+    request(c.author, set_path(c, staged) <> "/submit", submit, 422)
+
+    assert read(c, managed)["source_ref"] == nil
+    assert read(c)["source_ref"] == "relay-rx"
+  end
+
   defp spacecraft!(c, name, scid) do
     MissionReadModelFixtures.persist_api_spacecraft!(c.org, c.mission, %{
       display_name: name,

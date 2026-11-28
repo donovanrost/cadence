@@ -106,7 +106,7 @@ defmodule Cadence.SourceEndpoints.ConfigKind do
   end
 
   @impl true
-  def validate(_organization_id, _mission_id, :update, _id, previous, proposed) do
+  def validate(organization_id, mission_id, :update, id, previous, proposed) do
     errors =
       for field <- ~w(display_name spacecraft_id),
           Map.get(previous, field) != Map.get(proposed, field),
@@ -116,7 +116,37 @@ defmodule Cadence.SourceEndpoints.ConfigKind do
               "Only the relay declaration and the provider spacecraft reference can be changed here."
             )
 
-    errors_result(errors)
+    errors_result(
+      errors ++ source_ref_errors(organization_id, mission_id, id, previous, proposed)
+    )
+  end
+
+  # A provider's name for a spacecraft is unique per spacecraft. Checked at stage, preview and
+  # apply against stored endpoints, and again at write for an earlier op in the same set.
+  defp source_ref_errors(organization_id, mission_id, id, previous, proposed) do
+    ref = proposed["source_ref"]
+
+    if ref != previous["source_ref"] and
+         SourceEndpoints.source_ref_taken?(
+           organization_id,
+           mission_id,
+           proposed["spacecraft_id"],
+           ref,
+           id
+         ),
+       do: [source_ref_taken()],
+       else: []
+  end
+
+  defp source_ref_taken do
+    Map.put(
+      Fields.error(
+        "source_ref",
+        "Another source endpoint of this spacecraft already uses this provider reference."
+      ),
+      :code,
+      :source_ref_taken
+    )
   end
 
   # Validate the final origin sets once, before the transaction commits. A later spacecraft
@@ -176,7 +206,8 @@ defmodule Cadence.SourceEndpoints.ConfigKind do
   def write(organization_id, mission_id, :update, id, _previous, proposed, _options) do
     relay = enabled_relay(proposed["relay"])
 
-    with {:ok, _endpoint} <- SourceEndpoints.write_relay(organization_id, mission_id, id, relay),
+    with :ok <- source_ref_free(organization_id, mission_id, id, proposed),
+         {:ok, _endpoint} <- SourceEndpoints.write_relay(organization_id, mission_id, id, relay),
          {:ok, endpoint} <-
            SourceEndpoints.write_source_ref(
              organization_id,
@@ -186,6 +217,19 @@ defmodule Cadence.SourceEndpoints.ConfigKind do
            ) do
       {:ok, document(endpoint), []}
     end
+  end
+
+  # Inside the apply transaction, so an earlier op of the same set is visible.
+  defp source_ref_free(organization_id, mission_id, id, proposed) do
+    if SourceEndpoints.source_ref_taken?(
+         organization_id,
+         mission_id,
+         proposed["spacecraft_id"],
+         proposed["source_ref"],
+         id
+       ),
+       do: {:error, [source_ref_taken()]},
+       else: :ok
   end
 
   @impl true
