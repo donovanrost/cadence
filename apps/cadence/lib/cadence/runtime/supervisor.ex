@@ -64,6 +64,8 @@ defmodule Cadence.Runtime.Supervisor do
           {Cadence.Runtime.PacketDefinitionCache, process_namespace: process_namespace},
           # #451 T1: the decoded monitoring and algorithm plans, once per plan per node.
           {Cadence.Runtime.MonitoringPlanCache, process_namespace: process_namespace},
+          # #1190: which origin partitions a relay's hand-off has given up on, for a cooldown.
+          {Cadence.Runtime.RelayHandoff.Breaker, process_namespace: process_namespace},
           # #83: watches the contacts' ingest buffers and dropped frames for the attention read.
           {Cadence.Runtime.IngressBackpressureMonitor,
            process_namespace: process_namespace,

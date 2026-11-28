@@ -221,9 +221,9 @@ defmodule Cadence.Runtime.RelayHandoffE2ETest do
     assert Origin.from_packet(two).relay.via_source_endpoint_id == c.endpoint2.source_endpoint_id
   end
 
-  # Some origins take the hand-off and another can't: the evidence fails, and its retry applies
-  # nothing twice.
-  test "a partial hand-off failure is retried without applying A's packets twice", c do
+  # Some origins take the hand-off and another can't: A's packets are handed over and the other's
+  # are refused (#1190), the evidence goes on, and the same evidence again applies nothing twice.
+  test "a partial hand-off failure refuses the missing origin's packets and keeps A's", c do
     frame = frames(mode: 50, aux: 0, sequence: 1)
     evidence = evidence(c, frame, 0)
 
@@ -237,43 +237,50 @@ defmodule Cadence.Runtime.RelayHandoffE2ETest do
     [packet] = relay_result.relayed_packet_records
     namespace = ProcessNamespace.default()
 
-    # The groups go in endpoint order: A's succeeds, then one with no partition fails.
+    # The groups go in endpoint order: A's succeeds, one with no partition is refused.
     missing = %{packet | source_endpoint_ref: "spacecraft_runtime:zzz-missing"}
     with_failure = %{relay_result | relayed_packet_records: [packet, missing]}
 
-    assert {:error, {:relay_handoff_failed, "spacecraft_runtime:zzz-missing", _reason}} =
+    assert {:ok, %{relayed_results: [handed]} = result} =
              RelayHandoff.run(namespace, evidence, with_failure)
 
-    after_first_attempt = semantic_state(c, :origin)
-    # A applied the packet the first time round.
-    assert [_one] = Map.values(after_first_attempt.latest) |> Enum.filter(&match?({_, 50}, &1))
+    # A's packet was applied and handed over; the missing origin's were refused, the evidence
+    # goes on (it is acknowledged), and the refusal is an anomaly.
+    assert transition?(handed, :critical)
+    assert [^packet] = result.relayed_packet_records
 
-    # The failed attempt persisted nothing. The retry hands the same packets again: A answers with
-    # the result it already produced, and the stream is not marked again, so the critical episode
-    # and A's samples are still to be written (answering "already applied, nothing to do" here
-    # would lose them for good).
-    assert {:ok, %{relayed_results: [retried]} = retried_result} =
-             RelayHandoff.run(namespace, evidence, relay_result)
+    assert [%{anomaly_kind: :relay_origin_unavailable, metadata: meta}] =
+             Enum.filter(
+               result.protocol_anomalies,
+               &(&1.anomaly_kind == :relay_origin_unavailable)
+             )
+
+    assert meta.origin_endpoint_id == "spacecraft_runtime:zzz-missing"
+    assert meta.attempts >= 1
+
+    after_first_attempt = semantic_state(c, :origin)
+    assert [_one] = Map.values(after_first_attempt.latest) |> Enum.filter(&match?({_, 50}, &1))
+    assert episodes(c) == []
+
+    :ok = Persistence.persist_semantic_processing_results([result])
+
+    # Written exactly once: one episode and its event, one alarm transition, one anomaly.
+    assert [%{state: "active"}] = episodes(c)
+    assert length(effect_ids(c).events) == 1
+    assert row_count(c, "semantic_alarm_transitions") == 1
+    assert row_count(c, "protocol_anomalies") == 1
+
+    # The same evidence again: A answers with what it produced, the anomaly's id is the same, and
+    # persisting adds nothing.
+    assert {:ok, %{relayed_results: [retried]} = again} =
+             RelayHandoff.run(namespace, evidence, with_failure)
 
     assert transition?(retried, :critical)
     assert semantic_state(c, :origin) == after_first_attempt
-    assert episodes(c) == []
-
-    :ok = Persistence.persist_semantic_processing_results([retried_result])
-
-    # Written exactly once: one episode and its event, one alarm transition and its evaluation.
+    :ok = Persistence.persist_semantic_processing_results([again])
     assert [%{state: "active"}] = episodes(c)
-    assert length(effect_ids(c).events) == 1
     assert row_count(c, "semantic_alarm_transitions") == 1
-    evaluations = row_count(c, "semantic_monitoring_evaluations")
-    assert evaluations >= 1
-
-    # Persisting the same result again (a retry of the persistence) adds nothing.
-    :ok = Persistence.persist_semantic_processing_results([retried_result])
-    assert [%{state: "active"}] = episodes(c)
-    assert length(effect_ids(c).events) == 1
-    assert row_count(c, "semantic_alarm_transitions") == 1
-    assert row_count(c, "semantic_monitoring_evaluations") == evaluations
+    assert row_count(c, "protocol_anomalies") == 1
   end
 
   defp row_count(c, table) do

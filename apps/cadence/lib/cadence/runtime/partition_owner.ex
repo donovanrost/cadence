@@ -538,14 +538,25 @@ defmodule Cadence.Runtime.PartitionOwner do
         _from,
         state
       ) do
-    TelemetryProfiler.with_ingress_context(state.profiler, request.raw_evidence, fn ->
-      TelemetryProfiler.with_stage(:runtime, fn ->
-        request
-        |> process_relayed_reply_once(state)
-        |> handle_relayed_reply(request, state)
+    if relayed_expired?(request) do
+      # The caller gave up on this attempt while the partition was busy or blocked: applying it
+      # now would change the state with no one left to persist the result.
+      {:reply, {:error, :relay_handoff_expired}, state}
+    else
+      TelemetryProfiler.with_ingress_context(state.profiler, request.raw_evidence, fn ->
+        TelemetryProfiler.with_stage(:runtime, fn ->
+          request
+          |> process_relayed_reply_once(state)
+          |> handle_relayed_reply(request, state)
+        end)
       end)
-    end)
+    end
   end
+
+  defp relayed_expired?(%{deadline_ms: deadline}) when is_integer(deadline),
+    do: System.os_time(:millisecond) > deadline
+
+  defp relayed_expired?(_request), do: false
 
   @impl true
   def handle_cast({:process_raw_evidence, %RawEvidence{} = raw_evidence, from}, state) do

@@ -19,6 +19,7 @@ defmodule Cadence.Protocol.ProtocolAnomaly do
           | :scid_mismatch
           | :relay_origin_archived
           | :relay_origin_unroutable
+          | :relay_origin_unavailable
 
   @type t :: %__MODULE__{
           anomaly_id: binary(),
