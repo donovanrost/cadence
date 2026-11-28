@@ -3,7 +3,7 @@ import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { usePagedQuery, useRemoteQuery } from "@/api/index.ts";
 import { useMissionScope } from "@/shell/index.ts";
-import { ApButton, ApPageHeader, ApSelect, formatClock } from "@/ui";
+import { ApButton, ApPageHeader, ApSelect, formatAbsolute } from "@/ui";
 import { TelemetryTabs } from "@/features/dashboards/index.ts";
 import { useFleet } from "@/features/fleet/index.ts";
 import { fetchAnomalies, fetchAnomalySummary, type AnomalyKey } from "./api.ts";
@@ -72,7 +72,7 @@ const clear = () => go({ kind: undefined, spacecraft: undefined });
   >
     <span class="flex flex-wrap items-center gap-2">
       <span class="font-mono text-sm text-text-3"
-        >Read at {{ formatClock(new Date(readAt)) }}Z</span
+        >Read at {{ formatAbsolute(new Date(readAt)) }}</span
       >
       <ApButton variant="secondary" @click="refresh">Refresh</ApButton>
     </span>

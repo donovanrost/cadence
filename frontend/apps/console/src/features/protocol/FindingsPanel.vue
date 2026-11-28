@@ -40,7 +40,7 @@ const sentence = (f: Finding) =>
             :key="`${isKnown(f.kind) ? f.kind : f.kind.unrecognized}|${f.cause === null ? '' : isKnown(f.cause) ? f.cause : f.cause.unrecognized}`"
             state="caution"
             :sentence="sentence(f)"
-            :meta="`${formatCount(f.anomalies)} ${f.anomalies === 1 ? 'record' : 'records'}`"
+            :meta="`${formatCount(f.anomalies)} ${f.anomalies === 1 ? 'anomaly' : 'anomalies'}`"
           >
             <template #title>
               <RouterLink

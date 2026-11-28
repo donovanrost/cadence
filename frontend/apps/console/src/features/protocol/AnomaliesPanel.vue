@@ -82,10 +82,11 @@ const craftTo = (a: Anomaly) =>
               }}</RouterLink>
               <template v-else>{{ craftName(row.spacecraft) }}</template>
             </template>
+            <!-- ops.md: null when the evidence recorded no endpoint it arrived on. -->
             <template #cell-arrived="{ row }">{{
-              row.source_endpoint ? endpointName(row.source_endpoint) : "—"
+              row.source_endpoint ? endpointName(row.source_endpoint) : "Not recorded"
             }}</template>
-            <template #cell-detail="{ row }">{{ detailWords(row) || "—" }}</template>
+            <template #cell-detail="{ row }">{{ detailWords(row) }}</template>
           </ApTable>
           <div
             class="flex flex-wrap items-center gap-3 border-t border-hairline px-4 py-2.5 text-sm text-text-3"
