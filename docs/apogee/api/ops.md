@@ -761,8 +761,22 @@ the window's first day, the same as QuestDB `ALIGN TO CALENDAR`); there are at m
 ```
 
 - `unit` / `description`: same source and caveats as the alarm `point.unit` / `point.description`.
-- Only numeric values are bucketed (booleans count as 0/1). Enum and text points return no
-  buckets for now; a state-timeline shape will come if a screen needs it.
+- **`kind`** (#696) says how to show the point, from its declared data type: `numeric` (buckets, as
+  above), `boolean`, `text`, or `enum` (enumerated points stay with #170 and are bucketed as before).
+  A point the catalog doesn't know is read as `numeric`.
+- **A `boolean` or `text` point comes as `changes`, not buckets** (`buckets: []`,
+  `bucket_width_ms: null`): a row each time the value differs from the one before, oldest first:
+  `{t, t_end, value, samples}`. `t` is when it changed to `value` (on the `time_axis` clock),
+  `t_end` the time of the last sample that held it (draw the step from `t` to the next change's `t`,
+  or to the window's end for the last), `samples` how many samples held it. `value` is a JSON
+  boolean for `boolean` (a recorded 0/1 or "true"/"false" reads as one) and a string for `text` (bytes
+  that aren't UTF-8 read as `"0x…"` hex). Samples with no usable value are skipped, never read as a
+  change. A boolean plots as a two-state step; a text point lists its changes (value, since, held for).
+- **One craft**: `spacecraft_id` is **required** for a `boolean` or `text` point (`422 invalid_params`
+  `details.spacecraft_id` otherwise): two craft's interleaved values mean nothing. For these points
+  `changes` is `null` on a numeric point.
+- The window is read raw on the chosen clock, bounded at 20,000 samples; `truncated: true` also means
+  there were more than `max_points` changes and the **oldest** were dropped to fit.
 - `truncated: true` means the raw-sample fallback (used on backends without native decimation)
   hit its 20,000-sample cap. Narrow the window if you see it.
 - `503 history_unavailable`: the history store can't be reached (in this worktree's dev env,

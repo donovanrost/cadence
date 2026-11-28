@@ -9,6 +9,7 @@ defmodule Cadence.Reads.PointHistory do
   bucketed. Callers authorize first.
   """
 
+  alias Cadence.Reads.PointHistory.States
   alias Cadence.Reads.Telemetry, as: TelemetryReads
   alias Cadence.Telemetry.Sample
 
@@ -32,9 +33,16 @@ defmodule Cadence.Reads.PointHistory do
       ) do
     width_ms = bucket_width_ms(from, to, max_points)
 
-    if q[:time_axis] == :receipt_time,
-      do: receipt_axis(organization_id, mission_id, point_id, q, width_ms),
-      else: generation_axis(organization_id, mission_id, point_id, q, width_ms)
+    cond do
+      q[:kind] in [:boolean, :text] ->
+        States.load(organization_id, mission_id, point_id, q)
+
+      q[:time_axis] == :receipt_time ->
+        receipt_axis(organization_id, mission_id, point_id, q, width_ms)
+
+      true ->
+        generation_axis(organization_id, mission_id, point_id, q, width_ms)
+    end
   end
 
   # By receipt time (#695): the native decimation is `SAMPLE BY` the generation timestamp, so this

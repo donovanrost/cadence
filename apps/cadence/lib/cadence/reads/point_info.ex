@@ -15,7 +15,10 @@ defmodule Cadence.Reads.PointInfo do
   alias Cadence.Ops.PointCatalog
   alias Cadence.Reads.CatalogDeclarations
 
-  @type info :: %{unit: binary() | nil, description: binary() | nil}
+  @type kind :: :numeric | :boolean | :text | :enum
+  @type info :: %{unit: binary() | nil, description: binary() | nil, kind: kind()}
+
+  @text_types [:string, :bytes, :text]
 
   @doc """
   Unit and description for every point of the mission's operator point catalog. A caller that
@@ -47,7 +50,8 @@ defmodule Cadence.Reads.PointInfo do
         blank_to_nil(point.unit) ||
           CatalogDeclarations.parameter_unit(declarations, point.parameter_id)
 
-      {point.point_id, %{unit: unit, description: point.description}}
+      {point.point_id,
+       %{unit: unit, description: point.description, kind: kind(point[:data_type])}}
     end)
   end
 
@@ -57,9 +61,20 @@ defmodule Cadence.Reads.PointInfo do
     Map.get(by_id(organization_id, mission_id), point_id, unknown())
   end
 
-  @doc "The info for a point the catalog doesn't know."
+  @doc "The info for a point the catalog doesn't know (read as numeric, as before kinds)."
   @spec unknown() :: info()
-  def unknown, do: %{unit: nil, description: nil}
+  def unknown, do: %{unit: nil, description: nil, kind: :numeric}
+
+  @doc """
+  How a point's values are shown over time (#696), from its declared data type: a `:bool` point is a
+  two-state step (`:boolean`), a string or bytes point a list of value changes (`:text`), an
+  enumerated point `:enum` (it stays with #170: bucketed as before), the rest `:numeric`.
+  """
+  @spec kind(atom() | nil) :: kind()
+  def kind(:bool), do: :boolean
+  def kind(type) when type in @text_types, do: :text
+  def kind(:enum), do: :enum
+  def kind(_numeric), do: :numeric
 
   defp blank_to_nil(value) when is_binary(value) and value != "", do: value
   defp blank_to_nil(_value), do: nil

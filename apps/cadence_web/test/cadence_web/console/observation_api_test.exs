@@ -287,6 +287,131 @@ defmodule CadenceWeb.Console.ObservationAPITest do
     end
   end
 
+  describe "a boolean or text point over time (#696)" do
+    alias Cadence.Persistence.JsonDocument
+    alias Cadence.Reads.PointHistory
+    alias CadenceWeb.Console.PointJSON
+
+    defp window_for(c, kind, extra \\ %{}) do
+      Map.merge(
+        %{
+          from: ~U[2026-11-20 11:00:00Z],
+          to: ~U[2026-11-20 13:00:00Z],
+          max_points: 500,
+          spacecraft_id: c.craft.spacecraft_id,
+          kind: kind,
+          time_axis: :generation_time
+        },
+        extra
+      )
+    end
+
+    defp valued!(c, id, at, value) do
+      sample!(c, id, %{at: at})
+      # The fixture's value is numeric: rewrite it to the state under test.
+      import Ecto.Query
+
+      Repo.update_all(
+        from(r in "telemetry_samples", where: r.sample_id == ^id),
+        set: [
+          engineering_value: JsonDocument.wrap_value(value),
+          raw_value: JsonDocument.wrap_value(value)
+        ]
+      )
+    end
+
+    test "returns value changes for a boolean point, oldest first, with no numeric filter", c do
+      for {id, at, v} <- [
+            {"b1", 10, false},
+            {"b2", 20, false},
+            {"b3", 30, true},
+            {"b4", 40, false}
+          ],
+          do: valued!(c, id, at, v)
+
+      assert {:ok, history} =
+               PointHistory.load(
+                 c.org.organization_id,
+                 c.mission.mission_id,
+                 @point,
+                 window_for(c, :boolean)
+               )
+
+      assert history.kind == :boolean
+      assert history.buckets == [] and history.bucket_width_ms == nil
+
+      assert [
+               %{value: false, samples: 2},
+               %{value: true, samples: 1},
+               %{value: false, samples: 1}
+             ] = history.changes
+
+      assert history.truncated == false
+
+      wire =
+        PointJSON.history(@point, window_for(c, :boolean), history, %{
+          unit: nil,
+          description: nil,
+          kind: :boolean
+        })
+
+      assert wire.kind == "boolean"
+      assert [%{value: false, samples: 2}, _, _] = wire.changes
+      assert wire.buckets == []
+    end
+
+    test "returns the changes of a text point", c do
+      for {id, at, v} <- [{"t1", 10, "SAFE"}, {"t2", 20, "SAFE"}, {"t3", 30, "NOMINAL"}],
+          do: valued!(c, id, at, v)
+
+      assert {:ok, %{kind: :text, changes: [%{value: "SAFE", samples: 2}, %{value: "NOMINAL"}]}} =
+               PointHistory.load(
+                 c.org.organization_id,
+                 c.mission.mission_id,
+                 @point,
+                 window_for(c, :text)
+               )
+    end
+
+    test "keeps the newest changes when there are more than max_points, and says so", c do
+      for n <- 1..6, do: valued!(c, "alt#{n}", n * 10, rem(n, 2) == 0)
+
+      assert {:ok, %{changes: changes, truncated: true}} =
+               PointHistory.load(
+                 c.org.organization_id,
+                 c.mission.mission_id,
+                 @point,
+                 window_for(c, :boolean, %{max_points: 3})
+               )
+
+      assert length(changes) == 3
+      assert DateTime.compare(List.last(changes).t, DateTime.add(@base, 60, :second)) == :eq
+    end
+
+    test "a numeric point is unchanged: buckets, kind numeric, no changes", c do
+      sample!(c, "n1", %{at: 10})
+
+      wire =
+        c
+        |> history_request("")
+        |> then(& &1)
+
+      assert wire["kind"] == "numeric"
+      assert wire["changes"] == nil
+    end
+
+    defp history_request(c, query) do
+      c.user
+      |> TestFixtures.member_conn()
+      |> get(
+        "/api/v1/missions/#{c.mission.mission_id}/telemetry/points/#{@point}/history" <>
+          "?from=2026-11-20T11:30:00Z&to=2026-11-20T12:30:00Z&max_points=60" <> query
+      )
+      |> json_response(200)
+      |> Map.fetch!("data")
+    end
+  end
+
   test "bad parameters are a 422 naming them", c do
     for {query, key} <- [
           {"&time_axis=never", "time_axis"},

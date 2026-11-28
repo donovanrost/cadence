@@ -11,6 +11,15 @@ defmodule CadenceWeb.Console.PointJSON do
     {"red_high", :red_high}
   ]
 
+  # A boolean or text point's value changes (#696); `nil` for a point shown as buckets.
+  defp changes(%{changes: changes}) do
+    Enum.map(changes, fn change ->
+      %{t: change.t, t_end: change.t_end, value: change.value, samples: change.samples}
+    end)
+  end
+
+  defp changes(_history), do: nil
+
   @spec history(binary(), map(), map(), map()) :: map()
   def history(point_id, window, history, info) do
     %{
@@ -20,8 +29,10 @@ defmodule CadenceWeb.Console.PointJSON do
       spacecraft_id: window.spacecraft_id,
       from: window.from,
       to: window.to,
+      kind: Atom.to_string(info.kind),
       bucket_width_ms: history.bucket_width_ms,
       truncated: history.truncated,
+      changes: changes(history),
       time_axis: if(window.time_axis == :receipt_time, do: "receipt", else: "generation"),
       buckets:
         Enum.map(history.buckets, fn bucket ->
