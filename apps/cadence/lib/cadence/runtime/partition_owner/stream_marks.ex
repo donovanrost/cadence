@@ -12,13 +12,18 @@ defmodule Cadence.Runtime.PartitionOwner.StreamMarks do
   its live semantic state a second time.
 
   Per stream the partition remembers where its processing ended (`end`: the evidence's end offset,
-  to tell a rewind from a continuation) and where it may durably resume (`resume`: the start of
-  the earliest incomplete frame or packet, else `end`, what its semantic state includes). An
-  evidence starting before `end` is a rewind:
+  to tell a rewind from a continuation) and what its semantic state includes (`applied`: every
+  frame that starts before it, packets completed in it included: the evidence's end less the
+  partial frame at its tail). An evidence starting before `end` is a rewind:
 
     * a partition that decodes (the relay's) starts from a fresh decoder, as a recovered one would;
-    * its semantic replay floor rises to `resume`, so the outputs below it, applied before, are not
+    * its semantic replay floor rises to `applied`, so the outputs below it, applied before, are not
       applied again (they are still returned, as for any replay: storage is idempotent by id).
+
+  `applied` is not the stream's **resume** offset (the start of the earliest incomplete frame or
+  packet, where the decoder starts again): a frame holding a whole packet and the start of another,
+  or a virtual channel complete while another is partial, has packets completed and applied after
+  the resume offset, and a floor at the resume offset would apply them a second time.
 
   The relay's packets for another craft are still decoded and handed to that craft's partition,
   whose own snapshot floor (or its own marks) skips what it holds.
@@ -53,13 +58,34 @@ defmodule Cadence.Runtime.PartitionOwner.StreamMarks do
     end
   end
 
-  @doc "Records that `evidence` was processed, with the offset the partition may resume from."
+  @doc """
+  What the state includes of the evidence's stream once `decode_result` (a decode's, or a relay's
+  request) is processed: its end less the partial frame at its tail; `nil` with no journal
+  position.
+  """
+  @spec applied_through(RawEvidence.t(), map()) :: non_neg_integer() | nil
+  def applied_through(%RawEvidence{} = evidence, decode_result) do
+    case Map.get(decode_result, :applied_through) do
+      applied when is_integer(applied) -> applied
+      _none -> from_end(metadata(evidence, :journal_end_offset), decode_result)
+    end
+  end
+
+  defp from_end(end_offset, decode_result) when is_integer(end_offset),
+    do: end_offset - partial_frame_bytes(decode_result)
+
+  defp from_end(_no_journal_position, _decode_result), do: nil
+
+  defp partial_frame_bytes(%{incomplete: %{frame_bytes: bytes}}) when is_integer(bytes), do: bytes
+  defp partial_frame_bytes(_decode_result), do: 0
+
+  @doc "Records that `evidence` was processed, with what its stream's state now includes."
   @spec note(map(), RawEvidence.t(), non_neg_integer() | nil) :: map()
-  def note(state, %RawEvidence{} = evidence, resume_offset) do
+  def note(state, %RawEvidence{} = evidence, applied) do
     with true <- live?(state),
          stream when is_binary(stream) <- stream_id(evidence),
          end_offset when is_integer(end_offset) <- metadata(evidence, :journal_end_offset) do
-      mark = %{end: end_offset, resume: resume_offset || end_offset}
+      mark = %{end: end_offset, applied: applied || end_offset}
       marks = Map.update(marks(state), stream, mark, &advance(&1, mark))
       Map.put(state, :stream_marks, marks)
     else
@@ -83,10 +109,10 @@ defmodule Cadence.Runtime.PartitionOwner.StreamMarks do
     end
   end
 
-  defp raise_floor(state, evidence, %{resume: resume}) do
+  defp raise_floor(state, evidence, %{applied: applied}) do
     stream = stream_id(evidence)
     floor = Map.get(state, :semantic_replay_floor, %{})
-    Map.put(state, :semantic_replay_floor, Map.update(floor, stream, resume, &max(&1, resume)))
+    Map.put(state, :semantic_replay_floor, Map.update(floor, stream, applied, &max(&1, applied)))
   end
 
   defp reset_decoder(state) do
@@ -96,9 +122,9 @@ defmodule Cadence.Runtime.PartitionOwner.StreamMarks do
   end
 
   # `end` follows the stream's current position (after a rewind it is the rewound one, so the
-  # evidence that continues it is not taken for another rewind); `resume`, what the semantic state
+  # evidence that continues it is not taken for another rewind); `applied`, what the semantic state
   # includes, only ever moves forward.
-  defp advance(old, new), do: %{end: new.end, resume: max(old.resume, new.resume)}
+  defp advance(old, new), do: %{end: new.end, applied: max(old.applied, new.applied)}
 
   defp marks(state), do: Map.get(state, :stream_marks, %{})
   defp stream_id(evidence), do: metadata(evidence, :journal_stream_id)

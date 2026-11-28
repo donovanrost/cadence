@@ -40,7 +40,8 @@ defmodule Cadence.Runtime.RelayHandoff do
       request = %{
         raw_evidence: raw_evidence,
         packet_records: packets,
-        resume_offset: Map.get(result, :resume_offset)
+        resume_offset: Map.get(result, :resume_offset),
+        applied_through: Map.get(result, :applied_through)
       }
 
       case MissionCoordinator.process_relayed_packets(

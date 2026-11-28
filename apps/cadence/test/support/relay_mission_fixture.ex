@@ -53,7 +53,9 @@ defmodule Cadence.RelayMissionFixture do
   @origin_scid 21
 
   @doc "The mission, fully activated and running. Stops it when the test exits."
-  def setup! do
+  def setup!(opts \\ []) do
+    frame_size = Keyword.get(opts, :frame_size, @frame_size)
+
     org = "org-relay-e2e-#{System.unique_integer([:positive])}"
     mid = "mission-relay-e2e-#{System.unique_integer([:positive])}"
 
@@ -104,6 +106,7 @@ defmodule Cadence.RelayMissionFixture do
       })
 
     c = %{
+      frame_size: frame_size,
       org: org,
       mission: mission,
       scope: scope,
@@ -182,7 +185,7 @@ defmodule Cadence.RelayMissionFixture do
           "downlink_protocol" => "tm",
           "uplink_protocol" => "tc",
           "composition_id" => pin!(c, catalog),
-          "frame_parameters" => %{"frame_size" => @frame_size, "ocf_length" => 0}
+          "frame_parameters" => %{"frame_size" => c.frame_size, "ocf_length" => 0}
         }
       }
     ])

@@ -180,10 +180,20 @@ defmodule Cadence.Runtime.RelayHandoffE2ETest do
       r_again = ingest!(evidence(c, r_frame, 0))
       assert transition?(r_again, :critical)
 
-      # ...and A's, re-decoded and handed to the live A, which applied it already.
+      # ...and A's, re-decoded and handed to the live A. The same range again is a retry of what A
+      # has already done: it answers from that result and the stream is not marked again.
       assert [a_again] = ingest!(evidence(c, a_frame, a_at)).relayed_results
-      assert a_again.semantic_result.parameter_updates == []
-      assert a_again.semantic_result.monitoring_results == []
+      assert a_again.semantic_result == a_first.semantic_result
+      assert semantic_state(c, :origin) == a_state
+      assert effect_ids(c) == first
+
+      # The same bytes re-cut (another range) are a rewind: A already includes them, applies nothing.
+      cut = div(@frame_size, 2) + 1
+      <<head::binary-size(^cut), tail::binary>> = a_frame
+      assert Map.get(ingest!(evidence(c, head, a_at)), :relayed_results, []) == []
+      assert [recut] = ingest!(evidence(c, tail, a_at + cut)).relayed_results
+      assert recut.semantic_result.parameter_updates == []
+      assert recut.semantic_result.monitoring_results == []
       assert semantic_state(c, :origin) == a_state
       assert effect_ids(c) == first
     end)
@@ -238,15 +248,41 @@ defmodule Cadence.Runtime.RelayHandoffE2ETest do
     # A applied the packet the first time round.
     assert [_one] = Map.values(after_first_attempt.latest) |> Enum.filter(&match?({_, 50}, &1))
 
-    # The retry hands the same packets again: A answers from what it holds.
-    assert {:ok, %{relayed_results: [retried]}} =
+    # The failed attempt persisted nothing. The retry hands the same packets again: A answers with
+    # the result it already produced, and the stream is not marked again, so the critical episode
+    # and A's samples are still to be written (answering "already applied, nothing to do" here
+    # would lose them for good).
+    assert {:ok, %{relayed_results: [retried]} = retried_result} =
              RelayHandoff.run(namespace, evidence, relay_result)
 
-    assert retried.semantic_result.parameter_updates == []
+    assert transition?(retried, :critical)
     assert semantic_state(c, :origin) == after_first_attempt
+    assert episodes(c) == []
+
+    :ok = Persistence.persist_semantic_processing_results([retried_result])
+
+    # Written exactly once: one episode and its event, one alarm transition and its evaluation.
+    assert [%{state: "active"}] = episodes(c)
+    assert length(effect_ids(c).events) == 1
+    assert row_count(c, "semantic_alarm_transitions") == 1
+    evaluations = row_count(c, "semantic_monitoring_evaluations")
+    assert evaluations >= 1
+
+    # Persisting the same result again (a retry of the persistence) adds nothing.
+    :ok = Persistence.persist_semantic_processing_results([retried_result])
+    assert [%{state: "active"}] = episodes(c)
+    assert length(effect_ids(c).events) == 1
+    assert row_count(c, "semantic_alarm_transitions") == 1
+    assert row_count(c, "semantic_monitoring_evaluations") == evaluations
   end
 
-  # The decoder, too: R holds the start of a frame when the stream is read again from its start.
+  defp row_count(c, table) do
+    %{rows: [[count]]} =
+      Repo.query!("SELECT count(*) FROM #{table} WHERE mission_id = $1", [c.mission.mission_id])
+
+    count
+  end
+
   test "a rewind gives the relay's partition a fresh decoder", c do
     frame = frames(mode: 1, aux: 0, sequence: 1, scid: @relay_scid)
     cut = div(@frame_size, 2)

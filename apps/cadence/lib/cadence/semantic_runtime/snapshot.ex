@@ -111,7 +111,7 @@ defmodule Cadence.SemanticRuntime.Snapshot do
 
     with true <- checksum(identity, row.state_term, row.resume) == row.integrity_sha256,
          {:ok, %State{} = state} <- Terms.decode(row.state_term) do
-      {:ok, state, row.resume}
+      {:ok, Map.put_new(state, :applied_through, %{}), row.resume}
     else
       _ -> {:invalid, :integrity}
     end
