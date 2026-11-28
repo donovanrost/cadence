@@ -15,7 +15,7 @@ defmodule CadenceSimulator.Provider.UplinkLegTest do
   test "uplink deliveries carry TC framing and support the built-in uplink service", c do
     assert %{"direction" => "uplink", "supported_service_profile_refs" => refs} = c.uplink
     assert "service-realtime-ttc-uplink" in refs
-    assert %{"framing_family" => "ccsds_tc", "frame_bytes" => 32} = c.uplink["diagnostics"]
+    assert %{"family" => "ccsds_tc", "frame_bytes" => 32} = c.uplink["framing"]
 
     assert {:error, {:invalid, "framing.family must be ccsds_tc"}} =
              DeliveryProfiles.provision(

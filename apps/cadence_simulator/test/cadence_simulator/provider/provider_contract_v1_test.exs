@@ -61,13 +61,31 @@ defmodule CadenceSimulator.Provider.ProviderContractV1Test do
                "id" => profile_id,
                "state" => "ready",
                "egress" => %{"source_addresses" => ["127.0.0.1/32", "::1/128"]},
-               "diagnostics" => %{
+               "target" => %{
                  "protocol" => "tcp",
                  "mode" => "provider_connects",
+                 "host" => "127.0.0.1",
+                 "port" => 41_001
+               },
+               "framing" => %{
+                 "family" => "ccsds_tm",
+                 "mode" => "fixed_size",
                  "frame_bytes" => 1115
-               }
+               },
+               "diagnostics" => diagnostics
              }
            } = Jason.decode!(first.resp_body)
+
+    assert diagnostics == %{"endpoint_health" => "healthy"}
+
+    for path <- ["/provider/v1/delivery-profiles", "/provider/v1/delivery-profiles/#{profile_id}"] do
+      response = request(:get, path, context.run)
+      assert response.status == 200
+      profiles = List.wrap(Jason.decode!(response.resp_body)["data"])
+
+      assert %{"target" => %{"port" => 41_001}, "framing" => %{"frame_bytes" => 1115}} =
+               Enum.find(profiles, &(&1["id"] == profile_id))
+    end
 
     refute first.resp_body =~ "must-not-leak"
 

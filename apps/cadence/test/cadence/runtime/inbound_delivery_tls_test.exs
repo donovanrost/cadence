@@ -468,7 +468,7 @@ defmodule Cadence.Runtime.InboundDeliveryTLSTest do
 
     inventory =
       update_in(provider.inventory_sync_document, ["delivery_profiles", "items"], fn [delivery] ->
-        [put_in(delivery, ["diagnostics", "port"], port)]
+        [put_in(delivery, ["target", "port"], port)]
       end)
 
     {:ok, provider} =
@@ -568,8 +568,8 @@ defmodule Cadence.Runtime.InboundDeliveryTLSTest do
           delivery
           |> Map.put("version", 8)
           |> Map.put("delivery_auth", "mtls")
-          |> put_in(["diagnostics", "frame_bytes"], 10)
-          |> put_in(["diagnostics", "port"], target_port || delivery["diagnostics"]["port"])
+          |> put_in(["framing", "frame_bytes"], 10)
+          |> put_in(["target", "port"], target_port || delivery["target"]["port"])
           |> Map.put("egress", %{
             "source_addresses" => ctx.tls_peers,
             "delivery_credential_ref" => ctx.client.ref

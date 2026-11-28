@@ -158,12 +158,15 @@ defmodule Cadence.Comms.UplinkGatewayTest do
               "supported_service_profile_refs" => ["service-uplink", "service-downlink"],
               "state" => "ready",
               "egress" => %{"source_addresses" => ["127.0.0.1/32", "::1/128"]},
-              "diagnostics" => %{
+              "target" => %{
                 "protocol" => "tcp",
                 "mode" => "provider_connects",
                 "host" => "127.0.0.1",
-                "port" => 5200,
-                "framing_family" => "ccsds_tc",
+                "port" => 5200
+              },
+              "framing" => %{
+                "family" => "ccsds_tc",
+                "mode" => "fixed_size",
                 "frame_bytes" => 32
               }
             }

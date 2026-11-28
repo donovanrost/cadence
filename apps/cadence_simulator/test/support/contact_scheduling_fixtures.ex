@@ -245,7 +245,9 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
 
     assert Enum.any?(
              get_in(synced_provider.inventory_sync_document, ["delivery_profiles", "items"]),
-             &(&1["id"] == delivery_profile.id and &1["version"] == delivery_profile.version)
+             &(&1["id"] == delivery_profile.id and &1["version"] == delivery_profile.version and
+                 &1["target"] == delivery_profile.target and
+                 &1["framing"] == delivery_profile.framing)
            )
 
     transport =

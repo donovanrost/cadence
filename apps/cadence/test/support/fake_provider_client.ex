@@ -302,6 +302,13 @@ defmodule Cadence.TestSupport.FakeProviderClient do
       delivery_kind: "realtime_stream",
       supported_service_profile_refs: ["service-realtime-ttc-downlink"],
       state: :ready,
+      target: %{
+        "protocol" => "tcp",
+        "mode" => "provider_connects",
+        "host" => "127.0.0.1",
+        "port" => 5100
+      },
+      framing: %{"family" => "ccsds_tm", "mode" => "fixed_size", "frame_bytes" => 1115},
       operator_summary: "Streaming to Cadence"
     }
   end

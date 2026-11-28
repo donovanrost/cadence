@@ -447,9 +447,18 @@ Minimum read shape:
   "supported_service_profile_refs": ["service-realtime-ttc"],
   "state": "ready",
   "operator_summary": "Streaming to Cadence",
-  "diagnostics": {
+  "target": {
     "protocol": "tcp",
-    "framing_family": "ccsds_tm",
+    "mode": "provider_connects",
+    "host": "cadence.internal",
+    "port": 4100
+  },
+  "framing": {
+    "family": "ccsds_tm",
+    "mode": "fixed_size",
+    "frame_bytes": 1115
+  },
+  "diagnostics": {
     "endpoint_health": "healthy"
   },
   "egress": {
@@ -459,8 +468,14 @@ Minimum read shape:
 }
 ```
 
-`egress` is the provider's half of the connection (#990, DECISIONS #115), apart from `target`
-(where Cadence listens). Its
+For realtime TCP delivery, `target` and `framing` carry the same settings on reads
+and on provisioning requests. Cadence derives the transport from `target.protocol`,
+`target.mode`, `target.host`, and `target.port`. For `provider_connects`, the provider
+opens the connection and Cadence listens at the target address. `framing` supplies the
+frame family, mode, and byte count. `diagnostics` is informational and can report details
+such as endpoint health.
+
+`egress` describes where the provider connects from (#990, DECISIONS #115). Its
 `source_addresses` is required for plaintext `provider_connects` delivery. It lists the
 IP addresses or CIDR ranges the provider connects from. An entry that
 allows every address (`0.0.0.0/0`, `::/0`, `::ffff:0:0/96` or any spelling of them) is refused.
@@ -507,9 +522,8 @@ The simulator verifies the server against the trust chain for that credential an
 DNS name or IP address. A refused TLS handshake sets delivery status to `failed` with reason
 `delivery_tls_handshake_failed`.
 
-Cadence normally shows `operator_summary` and readiness. Host, port, protocol,
-framing, endpoint health, provider identifiers, and encryption metadata are
-available under an administrator diagnostic disclosure.
+Cadence normally shows `operator_summary` and readiness. Administrators can inspect
+the target, framing, endpoint health, provider identifiers, and encryption metadata.
 
 Credentials are represented only by opaque credential references. A delivery
 profile response never returns a secret, private key, password, or bearer token.
