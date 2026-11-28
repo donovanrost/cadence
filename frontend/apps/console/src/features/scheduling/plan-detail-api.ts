@@ -79,6 +79,9 @@ const executionReader = d.nullable(
     /** #793: the providers of the plan's bookings, sorted; the callout names one or says "the providers". */
     // free-text: provider display names, shown as written.
     provider_names: d.array(d.string, 100),
+    /** #355 (#1205): confirmed bookings, and passes skipped because their booking window closed. */
+    reserved_count: d.integer,
+    skipped_count: d.integer,
   }),
 );
 
@@ -164,6 +167,11 @@ export const planDetailReader = d.object({
             at: d.optional(d.nullable(d.timestamp)),
             /** The provider's own text (ux: appended in quotes). */
             detail: d.optional(d.nullable(d.string)),
+            /**
+             * #355 (#1205): Cadence skipped it at booking time, its window closed (reason
+             * opportunity_expired, detail null).
+             */
+            skipped: d.boolean,
             retryable: d.optional(d.nullable(d.boolean)),
             retry_after_seconds: d.optional(d.nullable(d.integer)),
             /** Operator resolutions (operator_not_booked / rejected / not_sent): who and when. */

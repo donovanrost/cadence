@@ -11,6 +11,8 @@ const counts = (sent: number, never_sent: number, provider_names: readonly strin
     rejected: 0,
     failed: 0,
     provider_names,
+    reserved_count: sent,
+    skipped_count: 0,
   },
 });
 

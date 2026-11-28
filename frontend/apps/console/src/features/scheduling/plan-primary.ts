@@ -4,6 +4,7 @@ import { coverage, spacecraftNotCovered } from "./coverage.ts";
 import { isStationConflict } from "./unavailable.ts";
 import { unconfirmedTail } from "./unconfirmed.ts";
 import { byAuthor, type PlanDetail } from "./api.ts";
+import { WINDOWS_CLOSED_LINE, windowsClosed } from "./booking-state.ts";
 import { allPasses } from "./lifecycle.ts";
 import type { ReviewAct } from "./review-run.ts";
 import { DIRECT_NOTE, selfReason, type Because } from "./review-words.ts";
@@ -44,6 +45,8 @@ export function planPrimary(
     refusedBecause?: Because | null;
   }> = {},
 ): PlanPrimary {
+  // #355: nothing was booked because every window closed: no actions, just the line.
+  if (windowsClosed(plan)) return { kind: "none", note: WINDOWS_CLOSED_LINE };
   const openRepairRun = options.openRepairRun ?? null;
   const n = plan.counts.passes;
   const gaps = coverage(plan).gaps;
@@ -152,6 +155,8 @@ export function planPrimary(
       return { kind: "redraft", label: "Draft again with the current rules" };
     case "canceled":
       return { kind: "none", note: "This plan is no longer current." };
+    case "windows_closed":
+      return { kind: "none", note: WINDOWS_CLOSED_LINE };
   }
 }
 
@@ -214,6 +219,7 @@ export function planHeaderTail(plan: PlanDetail): string {
 }
 
 function stateTail(plan: PlanDetail): string {
+  if (windowsClosed(plan)) return "booking windows closed";
   switch (plan.state) {
     case "draft": {
       const conflicts = plan.conflicts.length;
@@ -255,6 +261,8 @@ function stateTail(plan: PlanDetail): string {
       return "superseded";
     case "unconfirmed":
       return "unconfirmed";
+    case "windows_closed":
+      return "booking windows closed";
     case "unrecognized":
       return "state not recognized";
   }

@@ -72,6 +72,7 @@ describe("K1 per-contact booking (api 8e)", () => {
         retryable: null,
         retry_after_seconds: null,
         resolved: null,
+        skipped: false,
       }),
     ]);
     expect(row?.sentence).toBe(
@@ -86,6 +87,7 @@ describe("K1 per-contact booking (api 8e)", () => {
         retryable: true,
         retry_after_seconds: 720,
         resolved: null,
+        skipped: false,
       }),
     ]);
     expect(retry?.sentence).toBe(
@@ -100,6 +102,7 @@ describe("K1 per-contact booking (api 8e)", () => {
         retryable: null,
         retry_after_seconds: null,
         resolved: { by: { kind: "user", id: "u1", name: "Mira K." }, at: "2026-11-13T10:52:00Z" },
+        skipped: false,
       }).text,
     ).toBe("marked not booked by Mira K. at 10:52Z");
     expect(reasonWords("provider_declined").text).toBe('the provider answered "declined"');
@@ -129,5 +132,17 @@ describe("K1 per-contact booking (api 8e)", () => {
     expect(isBooking("draft")).toBe(false);
     expect(isBooking("pending_approval")).toBe(false);
     expect(isBooking("unrecognized")).toBe(false);
+  });
+});
+
+describe("a pass Cadence skipped because its booking window closed (#355)", () => {
+  it("reads as not sent, in Cadence's words, never as the provider's", () => {
+    const skip = (detail: string | null) =>
+      pass("a", booking("never_sent", "opportunity_expired", { skipped: true, detail }));
+    expect(rejectedRows([skip(null)])[0]?.sentence).toBe(
+      "Not sent · SVB-1 03:00Z: its booking window closed before Cadence could book it.",
+    );
+    // A skip's detail is never quoted as the provider's text, even if a server sends one.
+    expect(rejectedRows([skip("Booking window closed")])[0]?.sentence).not.toContain('("');
   });
 });
