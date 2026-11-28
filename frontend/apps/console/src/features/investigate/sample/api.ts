@@ -3,6 +3,7 @@ import type { MissionId } from "@/api/index.ts";
 import {
   decoders as d,
   request,
+  scid as scidReader,
   spacecraftId as spacecraftIdReader,
   type ApiResult,
   type Decoded,
@@ -51,6 +52,33 @@ const recordReader = d.object({
   ),
 });
 
+/**
+ * #1078 E1a (ops.md, decided on #1189): where the sample's packet came from, read back from the
+ * archived packet. `direct` is the craft's own link; `relayed` names the relay that carried it.
+ */
+const originReader = d.object({
+  v: d.integer,
+  kind: d.knownText(["direct", "relayed"] as const),
+  /** The endpoint the packet arrived on (the relay's, for a relayed sample). */
+  source_endpoint_id: d.nullable(d.token),
+  /** The origin craft's SCID. */
+  scid: d.nullable(scidReader),
+  vcid: d.nullable(d.integer),
+  map_id: d.nullable(d.integer),
+  apid: d.nullable(d.integer),
+  relay: d.nullable(
+    d.object({ via_source_endpoint_id: d.token, via_scid: d.nullable(scidReader) }),
+  ),
+});
+export type SampleOrigin = Decoded<typeof originReader>;
+/** Why there's no origin; never a guess (null exactly when `origin` is present). */
+export const originReasons = [
+  "packet_not_archived",
+  "origin_not_recorded",
+  "timer_triggered",
+  "archive_unavailable",
+] as const;
+
 const sampleReader = d.object({
   point_id: pointIdReader,
   // free-text: the point's catalog name
@@ -66,6 +94,8 @@ const sampleReader = d.object({
   engineering_unit: d.nullable(d.string),
   source: sourceReader,
   record: recordReader,
+  origin: d.nullable(originReader),
+  origin_reason: d.nullable(d.knownText(originReasons)),
 });
 export type Sample = Decoded<typeof sampleReader>;
 

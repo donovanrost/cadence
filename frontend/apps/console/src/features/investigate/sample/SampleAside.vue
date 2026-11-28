@@ -14,6 +14,8 @@ const props = defineProps<{
   title: string;
   atLabel: string | null;
   today: string;
+  /** The page's craft, 'NAME (SCID n)', for a relayed sample's origin (#1078 E1a). */
+  craft?: string | null;
   wide: boolean;
   /** Where focus lands on close (T1's search): the opener is on another tab. */
   returnFocus: () => HTMLElement | null;
@@ -59,6 +61,7 @@ const onKey = (e: KeyboardEvent) => {
         :state="state"
         :at-label="atLabel"
         :today="today"
+        :craft="craft ?? null"
         @retry="$emit('retry')"
         @show-at="$emit('close')"
       />
@@ -76,6 +79,7 @@ const onKey = (e: KeyboardEvent) => {
       :state="state"
       :at-label="atLabel"
       :today="today"
+      :craft="craft ?? null"
       @retry="$emit('retry')"
       @show-at="sheet?.close()"
     />

@@ -11,12 +11,16 @@ const props = defineProps<{
   /** `02:08:11Z`, the time the link rang (for ambiguous). */
   atLabel: string | null;
   today: string;
+  /** The page's craft, 'EARENDIL-014 (SCID 21)', for a relayed sample's origin (#1078 E1a). */
+  craft?: string | null;
 }>();
 defineEmits<{ retry: []; showAt: [] }>();
 const read = computed(() => (props.state.status === "ready" ? props.state.value : null));
 const status = computed(() => (read.value ? statusView(read.value.status, props.atLabel) : null));
 const sample = computed(() => (read.value?.status === "ready" ? read.value.sample : null));
-const rows = computed(() => (sample.value ? sampleRows(sample.value, props.today) : []));
+const rows = computed(() =>
+  sample.value ? sampleRows(sample.value, props.today, props.craft ?? null) : [],
+);
 const technical = computed(() => (sample.value ? technicalRows(sample.value) : []));
 </script>
 
