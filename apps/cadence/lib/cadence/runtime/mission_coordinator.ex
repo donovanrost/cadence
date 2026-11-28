@@ -185,13 +185,19 @@ defmodule Cadence.Runtime.MissionCoordinator do
   source endpoint, #1078 E1b-2). Called from the ingress caller's process, never from inside a
   partition, so no partition waits on another.
   """
-  @spec process_relayed_packets(ProcessNamespace.t(), binary(), binary(), map()) ::
-          {:ok, map()} | {:error, term()}
+  @spec process_relayed_packets(
+          ProcessNamespace.t(),
+          binary(),
+          binary(),
+          map(),
+          timeout()
+        ) :: {:ok, map()} | {:error, term()}
   def process_relayed_packets(
         %ProcessNamespace{} = process_namespace,
         mission_id,
         endpoint_id,
-        %{} = request
+        %{} = request,
+        timeout \\ :infinity
       )
       when is_binary(mission_id) and is_binary(endpoint_id) do
     key = PartitionKey.new(%{affinity: :source_endpoint, value: endpoint_id})
@@ -201,17 +207,23 @@ defmodule Cadence.Runtime.MissionCoordinator do
       mission_id,
       key,
       {:process_relayed_packets, request},
-      {:process_relayed_packets, key, request}
+      {:process_relayed_packets, key, request},
+      timeout
     )
   end
 
-  defp partition_call(namespace, mission, key, request, legacy_request) do
+  defp partition_call(namespace, mission, key, request, legacy_request, timeout \\ :infinity) do
     coordinator = MissionRuntime.coordinator_name(namespace, mission)
 
     if Cluster.config(namespace) do
-      PartitionRouter.call(coordinator, key, request)
+      PartitionRouter.call(coordinator, key, request, timeout)
     else
-      GenServer.call(coordinator, legacy_request, :infinity)
+      try do
+        GenServer.call(coordinator, legacy_request, timeout)
+      catch
+        # A bounded call that times out has an unknown outcome; an unbounded one never does.
+        :exit, reason when timeout != :infinity -> {:error, {:partition_outcome_unknown, reason}}
+      end
     end
   end
 

@@ -5,11 +5,11 @@ defmodule Cadence.Runtime.PartitionRouter do
   retried here; journal callers retain their ordered replay responsibility.
   """
 
-  def call(coordinator, key, request) do
-    case reserve(coordinator, key) do
+  def call(coordinator, key, request, timeout \\ :infinity) do
+    case reserve(coordinator, key, timeout) do
       {:ok, controller, owner, permit} ->
         try do
-          GenServer.call(owner, request, :infinity)
+          GenServer.call(owner, request, timeout)
         catch
           :exit, reason -> {:error, {:partition_outcome_unknown, reason}}
         after
@@ -21,13 +21,13 @@ defmodule Cadence.Runtime.PartitionRouter do
     end
   end
 
-  defp reserve(coordinator, key) do
+  defp reserve(coordinator, key, timeout) do
     case GenServer.whereis(coordinator) do
       nil ->
         {:error, :mission_runtime_not_running}
 
       controller ->
-        case GenServer.call(controller, {:partition_route, key}, :infinity) do
+        case GenServer.call(controller, {:partition_route, key}, timeout) do
           {:ok, owner, permit} -> {:ok, controller, owner, permit}
           error -> error
         end

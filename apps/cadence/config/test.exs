@@ -1,5 +1,13 @@
 import Config
 
+# A relay's hand-off retries for minutes in production (#1190); a test waits for fractions of a second.
+config :cadence, :relay_handoff,
+  attempt_timeout_ms: 1_000,
+  window_ms: 400,
+  backoff_initial_ms: 50,
+  backoff_max_ms: 100,
+  cooldown_ms: 1_000
+
 config :cadence, :opportunity_capability_secret, "cadence-test-opportunity-capability-secret-2026"
 
 # No disksup under test: the host's own disk would raise the journal-disk item and start early
