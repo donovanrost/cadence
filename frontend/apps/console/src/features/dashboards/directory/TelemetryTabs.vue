@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { ApTabLinks } from "@/ui";
 
-/** Ops › Telemetry has two views (ux IA §06): Explore and Dashboards. */
-defineProps<{ active: "explore" | "dashboards" }>();
+/** Ops › Telemetry's views (ux IA §06): Explore, Dashboards, and Protocol (#1211). */
+defineProps<{ active: "explore" | "dashboards" | "protocol" }>();
 const links = [
   { key: "explore", label: "Explore", to: { name: "ops.telemetry" } },
   { key: "dashboards", label: "Dashboards", to: { name: "ops.dashboards" } },
+  { key: "protocol", label: "Protocol", to: { name: "ops.protocol" } },
 ] as const;
 </script>
 
