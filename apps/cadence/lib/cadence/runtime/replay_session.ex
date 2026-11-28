@@ -10,7 +10,15 @@ defmodule Cadence.Runtime.ReplaySession do
 
   alias Cadence.ApplicationDispatch.BindingSet
   alias Cadence.Ingress.RawEvidence
-  alias Cadence.Runtime.{MissionRuntimeSpec, PacketDefinitionCache, PartitionKey, PartitionOwner}
+
+  alias Cadence.Runtime.{
+    MissionRuntimeSpec,
+    PacketDefinitionCache,
+    PartitionKey,
+    PartitionOwner,
+    RelayHandoff,
+    SourceRuntimeBases
+  }
 
   @type runtime_records :: %{
           capability_records: [term()],
@@ -64,46 +72,90 @@ defmodule Cadence.Runtime.ReplaySession do
            raw_evidence
          ) do
       {:ok, partition_owner, next_partition_owners} ->
-        case PartitionOwner.process_raw_evidence(partition_owner, raw_evidence) do
-          {:ok, processing_result} ->
-            emit_relayed_not_routed(raw_evidence, processing_result)
-
-            process_all(
-              remaining,
-              spec,
-              binding_set,
-              cache,
-              next_partition_owners,
-              [processing_result | acc]
-            )
-
-          {:error, reason} ->
-            {:error, {raw_evidence.evidence_id, reason}, next_partition_owners}
-        end
+        process_one(
+          raw_evidence,
+          partition_owner,
+          {spec, binding_set, cache},
+          next_partition_owners,
+          remaining,
+          acc
+        )
 
       {:error, reason} ->
         {:error, {raw_evidence.evidence_id, reason}, partition_owners}
     end
   end
 
-  # A replay doesn't hand a relay's packets to their origin craft's partition yet (#1188): they are
-  # decoded and dropped, so they are counted, never silently.
-  defp emit_relayed_not_routed(raw_evidence, processing_result) do
-    processing_result
-    |> Map.get(:relayed_packet_records, [])
-    |> Enum.frequencies_by(& &1.spacecraft_id)
-    |> Enum.each(fn {craft, packets} ->
-      :telemetry.execute(
-        [:cadence, :protocol, :relay, :not_routed],
-        %{packets: packets},
-        %{
-          mission_id: raw_evidence.mission_id,
-          source_endpoint_id: raw_evidence.source_endpoint_ref,
-          origin_spacecraft_id: craft
-        }
+  defp process_one(raw_evidence, partition_owner, runtime, partition_owners, remaining, acc) do
+    {spec, binding_set, cache} = runtime
+
+    with {:ok, result} <- PartitionOwner.process_raw_evidence(partition_owner, raw_evidence),
+         {:ok, result, relayed, owners} <-
+           hand_off_relayed(raw_evidence, result, runtime, partition_owners) do
+      process_all(
+        remaining,
+        spec,
+        binding_set,
+        cache,
+        owners,
+        Enum.reverse(relayed) ++ [result | acc]
       )
-    end)
+    else
+      {:error, reason} -> {:error, {raw_evidence.evidence_id, reason}, partition_owners}
+      {:error, reason, owners} -> {:error, {raw_evidence.evidence_id, reason}, owners}
+    end
   end
+
+  # A relay's packets for another craft are handed to that craft's partition, as live does (#1078
+  # E1b-2, #1188): the session hosts it like any other, with the replay clock, and its result is a
+  # result of its own, after the relay's in the session's results. An origin whose managed
+  # endpoint is not a source of the replayed runtime is refused (`relay_origin_unroutable`).
+  defp hand_off_relayed(raw_evidence, result, runtime, partition_owners) do
+    case Map.get(result, :relayed_packet_records, []) do
+      [] ->
+        {:ok, result, [], partition_owners}
+
+      packets ->
+        packets
+        |> Enum.group_by(& &1.source_endpoint_ref)
+        |> Enum.sort_by(fn {endpoint, _packets} -> endpoint end)
+        |> Enum.reduce_while({:ok, result, [], partition_owners}, fn {endpoint, group}, acc ->
+          step_relayed(acc, raw_evidence, endpoint, group, runtime)
+        end)
+    end
+  end
+
+  defp step_relayed({:ok, result, handed, owners}, raw_evidence, endpoint, group, runtime) do
+    {spec, binding_set, cache} = runtime
+
+    if source_of_runtime?(spec, endpoint) do
+      key = PartitionKey.new(%{affinity: :source_endpoint, value: endpoint})
+
+      with {:ok, owner, owners} <-
+             ensure_partition_owner(owners, key, spec, binding_set, cache, raw_evidence),
+           {:ok, relayed} <-
+             PartitionOwner.process_relayed_packets(
+               owner,
+               RelayHandoff.request(raw_evidence, result, group)
+             ) do
+        RelayHandoff.emit_handed_off(raw_evidence, endpoint, group)
+        {:cont, {:ok, result, handed ++ [relayed], owners}}
+      else
+        {:error, reason} -> {:halt, {:error, reason, owners}}
+      end
+    else
+      anomaly = RelayHandoff.unroutable_anomaly(raw_evidence, endpoint, group)
+      result = Map.update(result, :protocol_anomalies, [anomaly], &(&1 ++ [anomaly]))
+      {:cont, {:ok, result, handed, owners}}
+    end
+  end
+
+  # A replay with per-source bases replays those sources; one without runs every endpoint on its
+  # one basis.
+  defp source_of_runtime?(%{source_runtime_bases: %SourceRuntimeBases{} = bases}, endpoint),
+    do: match?({:ok, _basis}, SourceRuntimeBases.fetch(bases, endpoint))
+
+  defp source_of_runtime?(_spec, _endpoint), do: true
 
   defp ensure_partition_owner(
          partition_owners,

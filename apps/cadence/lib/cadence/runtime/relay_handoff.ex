@@ -70,6 +70,52 @@ defmodule Cadence.Runtime.RelayHandoff do
     end
   end
 
+  @doc false
+  # What a relay's partition hands an origin craft's: the packets with where its stream is.
+  @spec request(RawEvidence.t(), map(), [struct()]) :: map()
+  def request(%RawEvidence{} = raw_evidence, result, packets) do
+    %{
+      raw_evidence: raw_evidence,
+      packet_records: packets,
+      resume_offset: Map.get(result, :resume_offset),
+      applied_through: Map.get(result, :applied_through)
+    }
+  end
+
+  @doc false
+  @spec emit_handed_off(RawEvidence.t(), binary(), [struct()]) :: :ok
+  def emit_handed_off(raw_evidence, endpoint, packets),
+    do: do_emit_handed_off(raw_evidence, endpoint, packets)
+
+  @doc """
+  The anomaly for packets of an origin craft that can't be handed anywhere because its managed
+  endpoint is not a source of the runtime they were decoded for (`relay_origin_unroutable`).
+  """
+  @spec unroutable_anomaly(RawEvidence.t(), binary(), [struct()]) :: ProtocolAnomaly.t()
+  def unroutable_anomaly(%RawEvidence{} = raw_evidence, endpoint, [first | _] = packets) do
+    craft = first.spacecraft_id
+
+    ProtocolAnomaly.new(%{
+      anomaly_id:
+        "protocol_anomaly_" <>
+          ContentHash.term_sha256({:relay_origin_unroutable, raw_evidence.evidence_id, craft}),
+      evidence_id: raw_evidence.evidence_id,
+      mission_id: raw_evidence.mission_id,
+      source_endpoint_ref: raw_evidence.source_endpoint_ref,
+      spacecraft_id: craft,
+      protocol_family: raw_evidence.protocol_family,
+      direction: raw_evidence.direction,
+      anomaly_kind: :relay_origin_unroutable,
+      scid: get_in(first.provenance, [:tm, :scid]),
+      recorded_at: DateTime.utc_now(),
+      metadata: %{
+        origin_spacecraft_id: craft,
+        origin_endpoint_id: endpoint,
+        packets: length(packets)
+      }
+    })
+  end
+
   # --- one origin's packets ---------------------------------------------------------------------
 
   defp deliver(namespace, raw_evidence, result, endpoint, packets, settings) do
@@ -77,13 +123,9 @@ defmodule Cadence.Runtime.RelayHandoff do
     started = now_ms()
 
     request = fn ->
-      %{
-        raw_evidence: raw_evidence,
-        packet_records: packets,
-        resume_offset: Map.get(result, :resume_offset),
-        applied_through: Map.get(result, :applied_through),
-        deadline_ms: System.os_time(:millisecond) + settings[:attempt_timeout_ms]
-      }
+      raw_evidence
+      |> request(result, packets)
+      |> Map.put(:deadline_ms, System.os_time(:millisecond) + settings[:attempt_timeout_ms])
     end
 
     lease = settings[:attempt_timeout_ms] + 1_000
@@ -199,7 +241,7 @@ defmodule Cadence.Runtime.RelayHandoff do
       for {endpoint, packets, {:unavailable, info}} <- outcomes, do: {endpoint, packets, info}
 
     for {endpoint, packets, {:ok, _relayed}} <- outcomes,
-        do: emit_handed_off(raw_evidence, endpoint, packets)
+        do: do_emit_handed_off(raw_evidence, endpoint, packets)
 
     result
     |> Map.put(:relayed_results, handed)
@@ -256,7 +298,7 @@ defmodule Cadence.Runtime.RelayHandoff do
     })
   end
 
-  defp emit_handed_off(raw_evidence, endpoint, packets) do
+  defp do_emit_handed_off(raw_evidence, endpoint, packets) do
     :telemetry.execute(
       [:cadence, :protocol, :relay, :handed_off],
       %{packets: length(packets)},
