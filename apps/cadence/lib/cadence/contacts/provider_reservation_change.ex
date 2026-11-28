@@ -9,7 +9,7 @@ defmodule Cadence.Contacts.ProviderReservationChange do
   )a
   @lifecycle_states ~w(
     observed pending_approval policy_accepted approved rejected acknowledgment_required
-    acknowledged configuration_failure superseded apply_failed
+    acknowledged configuration_failure superseded apply_failed expired_undecided
   )a
 
   @type t :: %__MODULE__{}
