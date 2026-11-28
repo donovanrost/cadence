@@ -19,6 +19,10 @@ defmodule Cadence.Persistence.Retention do
       `watermark_event_days`: how long the
       archives keep what they index and how long the watermark history is kept; all default to the
       observation retention, so the stores can't drift apart;
+    * `operational_event_runtime_days`, `operational_event_watermark_days`,
+      `operational_event_settled_days` (90) and `operational_event_observable_days`: how long each
+      class of operational event kinds is kept (`Cadence.OperationalEvents.Retention`); the others are
+      kept until their owner sets days;
     * `quarantine_review_days` (7) and `quarantine_resolution_days` (30): how long a quarantined
       protocol-archive entry outlives the archive's retention for an operator to review it, and how
       long the record of a resolved item is kept
@@ -106,6 +110,22 @@ defmodule Cadence.Persistence.Retention do
   @spec protocol_anomaly_days(keyword()) :: pos_integer()
   def protocol_anomaly_days(settings \\ settings()),
     do: Keyword.get(settings, :protocol_anomaly_days) || protocol_archive_days(settings)
+
+  @doc """
+  How long a class of operational events is kept (#771): the class's own setting, else what it
+  follows (the observation retention; the watermark class follows `watermark_event_days`; `settled`
+  is 90 days so a pass detail's "telemetry stored" outlives its page).
+  """
+  @spec operational_event_days(keyword(), :runtime | :watermark | :settled | :observable) ::
+          pos_integer()
+  def operational_event_days(settings, class) do
+    Keyword.get(settings, :"operational_event_#{class}_days") ||
+      default_event_days(settings, class)
+  end
+
+  defp default_event_days(settings, :watermark), do: watermark_event_days(settings)
+  defp default_event_days(_settings, :settled), do: 90
+  defp default_event_days(_settings, _class), do: observation_days()
 
   @doc "How long the watermark event history is kept."
   @spec watermark_event_days(keyword()) :: pos_integer()
