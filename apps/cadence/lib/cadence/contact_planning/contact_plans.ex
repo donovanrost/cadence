@@ -1153,6 +1153,7 @@ defmodule Cadence.ContactPlanning.ContactPlans do
               :executing,
               :partially_reserved,
               :reserved,
+              :windows_closed,
               :failed,
               :canceled,
               :superseded

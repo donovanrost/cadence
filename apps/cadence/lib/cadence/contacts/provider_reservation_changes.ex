@@ -346,6 +346,9 @@ defmodule Cadence.Contacts.ProviderReservationChanges do
       row = Repo.one!(query)
 
       cond do
+        row.lifecycle_state == "abandoned_by_archive" ->
+          Repo.rollback(:mission_provider_archived)
+
         row.provider_revision == change.provider_revision ->
           existing =
             Repo.get_by!(ProviderReservationChangeRow,
@@ -557,8 +560,14 @@ defmodule Cadence.Contacts.ProviderReservationChanges do
     |> lock("FOR UPDATE")
     |> Repo.one()
     |> case do
-      nil -> {:error, :provider_reservation_not_found}
-      row -> {:ok, row}
+      nil ->
+        {:error, :provider_reservation_not_found}
+
+      %ProviderReservationRow{lifecycle_state: "abandoned_by_archive"} ->
+        {:error, :mission_provider_archived}
+
+      row ->
+        {:ok, row}
     end
   end
 

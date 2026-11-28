@@ -508,7 +508,7 @@ defmodule Cadence.Runtime.ProviderIngressExecutor do
             drain_batch(
               next_state,
               remaining - 1,
-              [{processing_result, span_context, completion} | current_batch],
+              batch_entries(processing_result, span_context, completion) ++ current_batch,
               batches
             )
 
@@ -898,34 +898,24 @@ defmodule Cadence.Runtime.ProviderIngressExecutor do
          resolve_us,
          runtime_us
        ) do
-    with {:ok, telemetry_samples} <-
-           extract_telemetry_samples(resolved_raw_evidence.mission_id, processing_result),
-         :ok <-
-           maybe_record_current_values(
-             resolved_raw_evidence,
-             telemetry_samples,
-             state.organization_id,
-             state.current_value_store_policy,
-             state.telemetry_storage_policy
-           ) do
-      _ =
-        Observability.set_attributes(%{
-          "cadence.telemetry.sample.count" => length(telemetry_samples)
-        })
+    case record_current_values(resolved_raw_evidence, processing_result, state) do
+      {:ok, sample_count} ->
+        _ =
+          Observability.set_attributes(%{
+            "cadence.telemetry.sample.count" => sample_count
+          })
 
-      end_to_end_us = elapsed_us(ingress_started_at)
+        TelemetryProfiler.record_ingress_result(
+          resolved_raw_evidence,
+          resolve_us: resolve_us,
+          runtime_us: runtime_us,
+          end_to_end_us: elapsed_us(ingress_started_at),
+          error?: false,
+          processing_result: processing_result
+        )
 
-      TelemetryProfiler.record_ingress_result(
-        resolved_raw_evidence,
-        resolve_us: resolve_us,
-        runtime_us: runtime_us,
-        end_to_end_us: end_to_end_us,
-        error?: false,
-        processing_result: processing_result
-      )
+        {:ok, processing_result}
 
-      {:ok, processing_result}
-    else
       {:error, reason} ->
         TelemetryProfiler.record_ingress_result(
           resolved_raw_evidence,
@@ -938,6 +928,28 @@ defmodule Cadence.Runtime.ProviderIngressExecutor do
 
         {:error, reason}
     end
+  end
+
+  # The result's samples, and those of the results the relay's packets were handed to (#1078
+  # E1b-2): each origin craft's own, recorded as its partition processed them.
+  defp record_current_values(resolved_raw_evidence, processing_result, state) do
+    [processing_result | Map.get(processing_result, :relayed_results, [])]
+    |> Enum.reduce_while({:ok, 0}, fn result, {:ok, count} ->
+      with {:ok, telemetry_samples} <-
+             extract_telemetry_samples(resolved_raw_evidence.mission_id, result),
+           :ok <-
+             maybe_record_current_values(
+               resolved_raw_evidence,
+               telemetry_samples,
+               state.organization_id,
+               state.current_value_store_policy,
+               state.telemetry_storage_policy
+             ) do
+        {:cont, {:ok, count + length(telemetry_samples)}}
+      else
+        {:error, reason} -> {:halt, {:error, reason}}
+      end
+    end)
   end
 
   defp extract_telemetry_samples(mission_id, processing_result) do
@@ -1041,6 +1053,26 @@ defmodule Cadence.Runtime.ProviderIngressExecutor do
     System.convert_time_unit(System.monotonic_time() - started_at, :native, :microsecond)
   end
 
+  # An evidence's entries (newest first, as the batch is built): its own result, which carries the
+  # journal acknowledgement, and the results of the origin partitions a relay's packets were handed
+  # to (#1078 E1b-2), which carry none: they are persisted with it, and gate its acknowledgement
+  # through their snapshots.
+  @doc false
+  def batch_entries(%{relayed_results: [_ | _] = relayed} = result, span_context, completion) do
+    partitions =
+      [result | relayed] |> Enum.map(&snapshot_partition/1) |> Enum.reject(&is_nil/1)
+
+    primary =
+      result
+      |> Map.delete(:relayed_results)
+      |> Map.put(:semantic_snapshot_partitions, partitions)
+
+    relayed_entries = for origin <- relayed, do: {origin, span_context, nil}
+    Enum.reverse([{primary, span_context, completion} | relayed_entries])
+  end
+
+  def batch_entries(result, span_context, completion), do: [{result, span_context, completion}]
+
   defp finalize_persistence_batches(_state, [], batches), do: batches
 
   defp finalize_persistence_batches(state, current_batch, batches) do
@@ -1063,18 +1095,23 @@ defmodule Cadence.Runtime.ProviderIngressExecutor do
       completions:
         for(
           {result, _span, {pid, ref}} <- entries,
-          do:
-            {pid, ref,
-             %{
-               resume_offset: resume_offset(result),
-               snapshot_partition: snapshot_partition(result),
-               incomplete: incomplete(result),
-               scid_check: scid_check(result),
-               counts: IngestTelemetry.counts(result)
-             }}
+          do: {pid, ref, completion_progress(result)}
         ),
       producer_receipts: [{self(), length(entries)}]
     })
+  end
+
+  # What a processed evidence's journal acknowledgement carries: where its stream may durably
+  # resume, the partitions whose snapshots gate it, and its tallies.
+  @doc false
+  def completion_progress(result) do
+    %{
+      resume_offset: resume_offset(result),
+      snapshot_partition: snapshot_partitions(result),
+      incomplete: incomplete(result),
+      scid_check: scid_check(result),
+      counts: IngestTelemetry.counts(result)
+    }
   end
 
   defp resume_offset(%{resume_offset: offset}) when is_integer(offset), do: offset
@@ -1085,6 +1122,11 @@ defmodule Cadence.Runtime.ProviderIngressExecutor do
     do: partition
 
   defp snapshot_partition(_result), do: nil
+
+  # Every partition whose snapshot gates this acknowledgement: the evidence's own and, for a relay,
+  # its origin partitions' (a binary when there is one, as before).
+  defp snapshot_partitions(%{semantic_snapshot_partitions: [_ | _] = partitions}), do: partitions
+  defp snapshot_partitions(result), do: snapshot_partition(result)
 
   defp incomplete(%{incomplete: %{} = incomplete}), do: incomplete
   defp incomplete(_result), do: nil

@@ -84,12 +84,13 @@ defmodule Cadence.Protocol.TMFrameIngress do
           next_pipeline_state
         )
 
-      emit_scid_events(raw_evidence, decode_anomalies, relayed_records)
+      emit_scid_events(raw_evidence, decode_anomalies)
 
       {:ok,
        %{
          packet_records: packet_records,
-         # A relay's packets for another craft (E1b-1: not routed yet, so not processed).
+         # A relay's packets for another craft, each with its origin craft and that craft's managed
+         # endpoint: handed to that endpoint's partition (E1b-2), never processed in this one.
          relayed_packet_records: relayed_records,
          transfer_frame_records: transfer_frame_records,
          protocol_anomalies: protocol_anomalies,
@@ -292,7 +293,14 @@ defmodule Cadence.Protocol.TMFrameIngress do
   defp add_packet_record(raw_evidence, sdu, position, scid_routes, {direct, relayed}) do
     case route(scid_routes, sdu) do
       {:relayed, craft} ->
-        routing = [spacecraft_id: craft, relay: %{via_scid: scid_routes.own_scid}]
+        # The origin craft's packet, for the origin craft's own partition: its managed endpoint
+        # (where its rules are bound) is the packet's source; the relay it arrived on is the
+        # origin descriptor's `relay`.
+        routing = [
+          spacecraft_id: craft,
+          source_endpoint_ref: ScidRoutes.endpoint_for(scid_routes, craft),
+          relay: %{via_scid: scid_routes.own_scid}
+        ]
 
         with {:cont, {:ok, relayed}} <-
                reduce_packet_record(raw_evidence, sdu, position, relayed, routing),
@@ -313,11 +321,10 @@ defmodule Cadence.Protocol.TMFrameIngress do
 
   defp route(_no_index, _sdu), do: :direct
 
-  # The counts a misconfigured SCID shows up in: refused frames, and relayed packets that are
-  # decoded but not routed yet (E1b-1).
-  defp emit_scid_events(raw_evidence, decode_anomalies, relayed_records) do
+  # The count a misconfigured SCID shows up in: refused frames, by reason.
+  defp emit_scid_events(raw_evidence, decode_anomalies) do
     for %{anomaly_kind: kind, scid: scid, metadata: metadata} <- decode_anomalies,
-        kind in [:scid_mismatch, :relay_origin_archived] do
+        kind in [:scid_mismatch, :relay_origin_archived, :relay_origin_unroutable] do
       :telemetry.execute(
         [:cadence, :protocol, :scid_check, :refused],
         %{frames: Map.get(metadata, :frames, 1)},
@@ -330,20 +337,6 @@ defmodule Cadence.Protocol.TMFrameIngress do
         }
       )
     end
-
-    relayed_records
-    |> Enum.frequencies_by(& &1.spacecraft_id)
-    |> Enum.each(fn {craft, count} ->
-      :telemetry.execute(
-        [:cadence, :protocol, :relay, :not_routed],
-        %{packets: count},
-        %{
-          mission_id: raw_evidence.mission_id,
-          source_endpoint_id: raw_evidence.source_endpoint_ref,
-          origin_spacecraft_id: craft
-        }
-      )
-    end)
   end
 
   # `buffer` is the bytes the frames were decoded from (a remainder, then this evidence's), which

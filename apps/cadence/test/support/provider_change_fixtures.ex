@@ -209,14 +209,17 @@ defmodule Cadence.ProviderChangeFixtures do
                 "state" => "ready",
                 "operator_summary" => "Streaming to Cadence",
                 "egress" => %{"source_addresses" => ["127.0.0.1/32", "::1/128"]},
-                "diagnostics" => %{
+                "target" => %{
                   "protocol" => "tcp",
                   "mode" => "provider_connects",
                   "host" => "127.0.0.1",
                   # One mission's listen port (ListenClaims): each fixture mission gets its own,
                   # near the old fixed 5100 and clear of live dev listeners (42100-42209).
-                  "port" => 5100 + rem(suffix, 800),
-                  "framing_family" => "ccsds_tm",
+                  "port" => 5100 + rem(suffix, 800)
+                },
+                "framing" => %{
+                  "family" => "ccsds_tm",
+                  "mode" => "fixed_size",
                   "frame_bytes" => 1115
                 }
               }

@@ -47,13 +47,18 @@ defmodule Cadence.ReadyProviderFixtures do
                 "state" => "ready",
                 "operator_summary" => "Streaming to Cadence",
                 "egress" => %{"source_addresses" => ["127.0.0.1/32", "::1/128"]},
-                "diagnostics" => %{
+                "target" => %{
                   "protocol" => "tcp",
                   "mode" => "provider_connects",
                   "host" => "127.0.0.1",
-                  "port" => 5100,
-                  "framing_family" => "ccsds_tm",
-                  "frame_bytes" => 1115,
+                  "port" => 5100
+                },
+                "framing" => %{
+                  "family" => "ccsds_tm",
+                  "mode" => "fixed_size",
+                  "frame_bytes" => 1115
+                },
+                "diagnostics" => %{
                   "endpoint_health" => "healthy",
                   "api_token" => "must-not-persist"
                 }

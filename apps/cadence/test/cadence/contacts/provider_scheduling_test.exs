@@ -117,6 +117,42 @@ defmodule Cadence.Contacts.ProviderSchedulingTest do
     assert route.provider_display_name == context.provider.display_name
   end
 
+  # #1191: the provider's name for the spacecraft is read from the route's own endpoint, the
+  # managed one its link assignment delivers to and decode binds. Another endpoint of the same
+  # spacecraft that happens to carry a reference never stands in for it.
+  test "only the route's own endpoint supplies the provider spacecraft reference", context do
+    managed = Cadence.SourceEndpoints.managed_source_endpoint_id(context.spacecraft.spacecraft_id)
+
+    {:ok, _} =
+      Cadence.SourceEndpoints.write_source_ref(
+        context.organization_id,
+        context.mission_id,
+        managed,
+        nil
+      )
+
+    {:ok, _other} =
+      Cadence.SourceEndpointFixtures.persist(
+        context.organization_id,
+        SourceEndpoint.new(%{
+          source_endpoint_id: "other-#{context.suffix}",
+          mission_id: context.mission_id,
+          spacecraft_id: context.spacecraft.spacecraft_id,
+          source_ref: "SIM-OTHER",
+          display_name: "Another endpoint"
+        })
+      )
+
+    assert {:ok, %{routes: [], findings: findings}} =
+             ProviderScheduling.list_ready_downlink_routes(
+               context.organization_id,
+               context.mission_id,
+               context.spacecraft.spacecraft_id
+             )
+
+    assert Enum.any?(findings, &(&1.code == :missing_provider_spacecraft_reference))
+  end
+
   test "new bookings use the reviewed version while old contacts keep their paths", c do
     on_exit(with_approval_required(true))
     author = member_scope(c.organization_id, :organization_admin)
@@ -445,6 +481,77 @@ defmodule Cadence.Contacts.ProviderSchedulingTest do
              )
   end
 
+  test "single-route searches clip a started window and refuse a fully ended one", c do
+    route = only_route(c)
+    second = ~U[2026-11-19 03:38:00Z]
+    now = DateTime.add(second, 400_000, :microsecond)
+    from = DateTime.add(second, -3_600)
+    to = DateTime.add(second, 3_600)
+
+    opts = [
+      now: now,
+      client: FakeProviderClient,
+      search_response: {:ok, %{"data" => []}},
+      on_search: fn params ->
+        assert params["starts_at"] == "2026-11-19T03:39:01Z"
+        assert params["ends_at"] == "2026-11-19T04:38:00Z"
+      end
+    ]
+
+    window = %{spacecraft_id: route.spacecraft_id, starts_at: from, ends_at: to}
+
+    assert {:ok, %{opportunities: []}} =
+             ProviderScheduling.search_opportunities(
+               c.organization_id,
+               c.mission_id,
+               route.route_key,
+               window,
+               opts
+             )
+
+    for {end_at, reason} <- [
+          {now, :opportunity_window_in_past},
+          {DateTime.add(now, 30), :invalid_opportunity_window}
+        ] do
+      assert {:error, ^reason} =
+               ProviderScheduling.search_opportunities(
+                 c.organization_id,
+                 c.mission_id,
+                 route.route_key,
+                 %{window | ends_at: end_at},
+                 Keyword.put(opts, :on_search, fn _params -> flunk("searched an empty window") end)
+               )
+    end
+  end
+
+  test "fleet searches clip a started window and preserve the original response keys", c do
+    route = only_route(c)
+    now = ~U[2026-11-19 03:38:00.400Z]
+    from = DateTime.add(now, -3_600)
+    live = {from, ~U[2026-11-19 04:38:00.600Z]}
+    ended = {from, now}
+    provider = c.provider
+    test_pid = self()
+
+    assert %{^live => live_results, ^ended => ended_results} =
+             FleetOpportunitySearch.search(
+               %{live => [route], ended => [route]},
+               %{{provider.provider_id, provider.version} => provider},
+               1,
+               now: now,
+               client: FakeProviderClient,
+               search_response: {:ok, %{"data" => []}},
+               on_search: fn params ->
+                 send(test_pid, {:fleet_window, params["starts_at"], params["ends_at"]})
+               end
+             )
+
+    assert_received {:fleet_window, "2026-11-19T03:39:01Z", "2026-11-19T04:38:00Z"}
+    refute_received {:fleet_window, _, _}
+    assert {:ok, %{opportunities: []}} = live_results[route.route_key]
+    assert {:error, :opportunity_window_in_past} = ended_results[route.route_key]
+  end
+
   test "fleet searches split a truncated simulator page while preserving route evidence",
        context do
     {:ok, %{routes: [first]}} =
@@ -593,10 +700,11 @@ defmodule Cadence.Contacts.ProviderSchedulingTest do
     spacecraft
   end
 
-  defp persist_mapping(organization_id, mission_id, spacecraft, suffix, source_ref) do
+  defp persist_mapping(organization_id, mission_id, spacecraft, _suffix, source_ref) do
     endpoint =
       SourceEndpoint.new(%{
-        source_endpoint_id: "provider-mapping-#{suffix}-#{spacecraft.spacecraft_id}",
+        source_endpoint_id:
+          Cadence.SourceEndpoints.managed_source_endpoint_id(spacecraft.spacecraft_id),
         mission_id: mission_id,
         spacecraft_id: spacecraft.spacecraft_id,
         source_ref: source_ref,
@@ -750,12 +858,15 @@ defmodule Cadence.Contacts.ProviderSchedulingTest do
             "state" => "ready",
             "operator_summary" => "Streaming to Cadence",
             "egress" => %{"source_addresses" => ["127.0.0.1/32", "::1/128"]},
-            "diagnostics" => %{
+            "target" => %{
               "protocol" => "tcp",
               "mode" => "provider_connects",
               "host" => "127.0.0.1",
-              "port" => 5100,
-              "framing_family" => "ccsds_tm",
+              "port" => 5100
+            },
+            "framing" => %{
+              "family" => "ccsds_tm",
+              "mode" => "fixed_size",
               "frame_bytes" => 1115
             }
           }

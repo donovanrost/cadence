@@ -25,7 +25,10 @@ defmodule Cadence.SemanticRuntime.Snapshot do
   alias Cadence.Runtime.PartitionKey
   alias Cadence.SemanticRuntime.{State, Terms}
 
-  @version 3
+  # 4: the state carries `applied_through` (what a replay skips, apart from where the journal
+  # resumes). A snapshot of an earlier version is not read: it is discarded like any this version
+  # cannot use, and the partition starts empty and recovers by replaying its journal.
+  @version 4
   @key [:organization_scope_id, :mission_id, :partition_id]
 
   @type resume :: %{binary() => non_neg_integer()}

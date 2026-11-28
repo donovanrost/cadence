@@ -159,6 +159,7 @@ defmodule Cadence.Protocol.TMFramePipeline do
     {kind, extra} =
       case verdict do
         {:archived, craft} -> {:relay_origin_archived, %{origin_spacecraft_id: craft}}
+        {:unroutable, craft} -> {:relay_origin_unroutable, %{origin_spacecraft_id: craft}}
         _mismatch -> {:scid_mismatch, %{}}
       end
 

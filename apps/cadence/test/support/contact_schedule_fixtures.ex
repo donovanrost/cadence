@@ -52,10 +52,11 @@ defmodule Cadence.ContactScheduleFixtures do
     spacecraft
   end
 
-  defp persist_mapping(organization_id, mission_id, spacecraft, suffix, source_ref) do
+  defp persist_mapping(organization_id, mission_id, spacecraft, _suffix, source_ref) do
     endpoint =
       SourceEndpoint.new(%{
-        source_endpoint_id: "provider-mapping-#{suffix}-#{spacecraft.spacecraft_id}",
+        source_endpoint_id:
+          Cadence.SourceEndpoints.managed_source_endpoint_id(spacecraft.spacecraft_id),
         mission_id: mission_id,
         spacecraft_id: spacecraft.spacecraft_id,
         source_ref: source_ref,
@@ -164,12 +165,15 @@ defmodule Cadence.ContactScheduleFixtures do
             "state" => "ready",
             "operator_summary" => "Streaming to Cadence",
             "egress" => %{"source_addresses" => ["127.0.0.1/32", "::1/128"]},
-            "diagnostics" => %{
+            "target" => %{
               "protocol" => "tcp",
               "mode" => "provider_connects",
               "host" => "127.0.0.1",
-              "port" => 5100,
-              "framing_family" => "ccsds_tm",
+              "port" => 5100
+            },
+            "framing" => %{
+              "family" => "ccsds_tm",
+              "mode" => "fixed_size",
               "frame_bytes" => 1115
             }
           }

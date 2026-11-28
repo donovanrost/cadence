@@ -74,7 +74,8 @@ export type EditableKind =
   | "transport"
   | "spacecraft_profile"
   | "spacecraft"
-  | "spacecraft_route";
+  | "spacecraft_route"
+  | "source_endpoint";
 
 export function fetchKindSchema(
   key: Readonly<{ missionId: MissionId; kind: EditableKind }>,

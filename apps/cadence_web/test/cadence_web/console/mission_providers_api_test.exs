@@ -8,6 +8,7 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
 
   alias Cadence.Auth.{Scope, ServiceIdentity}
   alias Cadence.Comms.{Transport, TransportStore}
+  alias Cadence.Contacts.ProviderReservations
   alias Cadence.Control.Providers, as: ControlProviders
   alias Cadence.DeliveryCredentialFixtures
   alias Cadence.GroundNetworks.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
@@ -594,6 +595,96 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
 
     assert %{"providers" => []} =
              c |> admin() |> get(c.base) |> json_response(200) |> Map.fetch!("data")
+  end
+
+  test "archive gives the in-use details and requires an explicit override with a reason", c do
+    provider = ready_binding_provider!(c)
+    transport_id = ready_binding!(c, provider)
+    path = c.base <> "/" <> provider.provider_id <> "/archive"
+    reservation = pending_reservation!(c, provider, transport_id)
+
+    assert %{
+             "error" => %{
+               "code" => "provider_has_live_reservations",
+               "details" => %{
+                 "entity" => %{"id" => provider_id, "kind" => "provider"},
+                 "uses" => %{
+                   "booked_passes" => %{
+                     "count" => 1,
+                     "items" => [%{"id" => id, "state" => "pending", "spacecraft" => craft}]
+                   }
+                 }
+               }
+             }
+           } = c |> admin() |> post(path, %{"reason" => "End service"}) |> json_response(409)
+
+    assert provider_id == provider.provider_id
+    assert id == reservation.provider_reservation_id
+    assert craft == %{"id" => reservation.spacecraft_id, "name" => nil, "scid" => nil}
+
+    assert %{"error" => %{"details" => %{"reason" => "Say why."}}} =
+             c
+             |> admin()
+             |> post(path, %{"leave_live_reservations" => true})
+             |> json_response(422)
+
+    assert %{"error" => %{"details" => %{"leave_live_reservations" => "Use true or false."}}} =
+             c
+             |> admin()
+             |> post(path, %{"reason" => "End service", "leave_live_reservations" => "true"})
+             |> json_response(422)
+
+    params = %{"reason" => "End service", "leave_live_reservations" => true}
+    c.member |> TestFixtures.member_conn() |> post(path, params) |> json_response(403)
+
+    assert %{"data" => %{"provider" => %{"status" => %{"lifecycle_state" => "archived"}}}} =
+             c |> admin() |> post(path, params) |> json_response(200)
+
+    release = "/api/v1/missions/#{c.mission_id}/passes/#{id}/release"
+
+    assert %{"error" => %{"code" => "mission_provider_archived"}} =
+             c
+             |> admin()
+             |> post(release, %{"expected_provider_revision" => reservation.provider_revision})
+             |> json_response(409)
+  end
+
+  defp pending_reservation!(c, provider, transport_id) do
+    org = c.scope.organization_id
+    mission = c.mission_id
+    {:ok, transport} = TransportStore.fetch_transport(org, mission, transport_id)
+
+    {:ok, profile} =
+      Cadence.Contacts.fetch_provider_profile(
+        org,
+        mission,
+        transport.materialized_provider_profile_id
+      )
+
+    starts = DateTime.add(DateTime.utc_now(), 600)
+
+    {:ok, reservation} =
+      ProviderReservations.create_attempt(org, %{
+        mission_id: mission,
+        provider_id: provider.provider_id,
+        provider_version: provider.version,
+        transport_id: transport_id,
+        transport_version: transport.version,
+        service_profile_ref: transport.service_profile_ref,
+        delivery_profile_ref: transport.delivery_profile_ref,
+        provider_profile_id: profile.provider_profile_id,
+        provider_profile_version: profile.version,
+        scheduled_contact_id: "scheduled-archive-fixture",
+        provider_opportunity_ref: "opportunity-archive-fixture",
+        idempotency_key: "booking-archive-fixture",
+        spacecraft_id: "spacecraft-archive-fixture",
+        provider_spacecraft_ref: "SC-ARCHIVE",
+        starts_at: starts,
+        ends_at: DateTime.add(starts, 600),
+        lifecycle_state: :pending
+      })
+
+    reservation
   end
 
   test "create, validate, sync and archive publish providers; archive publishes attention", c do

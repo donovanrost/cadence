@@ -11,7 +11,7 @@ defmodule Cadence.Contacts.JournalReclaimTest do
 
   alias Cadence.Contacts.{ContactStore, JournalReclaim, RealizedContact}
   alias Cadence.IngressJournal.FileSystem
-  alias Cadence.Runtime.ProcessNamespace
+  alias Cadence.Runtime.{ProcessNamespace, SemanticSnapshotNotifier}
 
   @org "org-journal-reclaim"
   @mission "mission-journal-reclaim"
@@ -30,6 +30,9 @@ defmodule Cadence.Contacts.JournalReclaimTest do
     )
 
     JournalReclaim.reset_pressure()
+
+    if Process.whereis(:cadence_semantic_snapshots) == nil,
+      do: start_supervised!(SemanticSnapshotNotifier)
 
     on_exit(fn ->
       Application.put_env(:cadence, :ingress_journal, previous)
@@ -56,6 +59,32 @@ defmodule Cadence.Contacts.JournalReclaimTest do
 
     assert at == DateTime.to_iso8601(@now)
     assert :none = JournalReclaim.run(@mission, @now)
+  end
+
+  # #1078 E1b-2: a partition keeps per-stream bookkeeping and forgets it only when the journal is
+  # gone for good. A kept journal can still be consumed again (a restart, another node).
+  test "a reclaimed stream tells the partitions that processed it; a kept one does not", c do
+    reclaimed = settled_contact!("release-drained")
+    stream!(c, reclaimed, "path-a", [:processing, :archive])
+    [%{stream_id: reclaimed_id}] = streams(c)
+    SemanticSnapshotNotifier.subscribe_release(reclaimed_id)
+
+    # Within the retention it stays, and nothing is released.
+    assert :none = JournalReclaim.run(@mission, ~U[2026-11-14 12:00:00Z])
+    refute_received {:semantic_stream_released, _}
+
+    assert {:reclaimed, _id} = JournalReclaim.run(@mission, @now)
+    assert_received {:semantic_stream_released, ^reclaimed_id}
+  end
+
+  test "a stream kept because it is not drained is not released", c do
+    lagging = settled_contact!("release-lagging")
+    stream!(c, lagging, "path-a", [:processing])
+    [%{stream_id: kept_id}] = streams(c)
+    SemanticSnapshotNotifier.subscribe_release(kept_id)
+
+    assert {:retained, _id} = JournalReclaim.run(@mission, @now)
+    refute_received {:semantic_stream_released, _}
   end
 
   test "a stream whose cursor lags is KEPT and marked once for a manual decision", c do

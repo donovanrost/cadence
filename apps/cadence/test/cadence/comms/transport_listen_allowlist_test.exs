@@ -102,6 +102,52 @@ defmodule Cadence.Comms.TransportListenAllowlistTest do
              :provider_egress_addresses_invalid
   end
 
+  test "delivery target and framing determine the TCP listener for either direction" do
+    for {direction, capability, family, frame_bytes} <- [
+          {"downlink", "inbound", "ccsds_tm", 1115},
+          {"uplink", "outbound", "ccsds_tc", 32}
+        ] do
+      profile =
+        delivery(%{"source_addresses" => ["127.0.0.1/32"]})
+        |> Map.put("direction", direction)
+        |> Map.put("framing", %{
+          "family" => family,
+          "mode" => "fixed_size",
+          "frame_bytes" => frame_bytes
+        })
+        |> Map.put("diagnostics", %{
+          "protocol" => "udp",
+          "mode" => "cadence_connects",
+          "host" => "other.example",
+          "port" => 9,
+          "framing_family" => "other",
+          "frame_bytes" => 2
+        })
+
+      assert {:ok,
+              %{
+                "mode" => "listen",
+                "host" => "127.0.0.1",
+                "port" => 4100,
+                "direction_capability" => ^capability
+              }} =
+               TCPSocket.from_delivery_profile(profile)
+    end
+  end
+
+  test "diagnostic connection details cannot substitute for a missing or invalid target" do
+    profile = delivery(%{"source_addresses" => ["127.0.0.1/32"]})
+    target = profile["target"]
+    profile = Map.put(profile, "diagnostics", target)
+
+    for invalid <- [nil, %{"host" => "127.0.0.1"}, %{target | "port" => 65_536}] do
+      assert {:error, _message} =
+               TCPSocket.from_delivery_profile(%{profile | "target" => invalid})
+    end
+
+    assert {:error, _message} = TCPSocket.from_delivery_profile(Map.delete(profile, "target"))
+  end
+
   @everyone ["0.0.0.0/0", "::/0", "::ffff:0:0/96", "0::0/0", "::ffff:0.0.0.0/96"]
 
   test "a whole-family prefix is refused at stage, naming the entry" do
@@ -134,12 +180,16 @@ defmodule Cadence.Comms.TransportListenAllowlistTest do
       "direction" => "downlink",
       "state" => "ready",
       "delivery_kind" => "realtime_stream",
-      "diagnostics" => %{
+      "diagnostics" => %{},
+      "target" => %{
         "protocol" => "tcp",
         "mode" => "provider_connects",
         "host" => "127.0.0.1",
-        "port" => 4100,
-        "framing_family" => "ccsds_tm",
+        "port" => 4100
+      },
+      "framing" => %{
+        "family" => "ccsds_tm",
+        "mode" => "fixed_size",
         "frame_bytes" => 1115
       }
     }

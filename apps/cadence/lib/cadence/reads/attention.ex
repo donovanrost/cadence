@@ -41,6 +41,7 @@ defmodule Cadence.Reads.Attention do
   alias Cadence.Platform.ReadMemo
   alias Cadence.Reads.MissionRuntimeAttention, as: MissionRuntime
   alias Cadence.Reads.PlanCoverageAttention, as: PlanCoverage
+  alias Cadence.Reads.ProviderArchiveAttention, as: ProviderArchive
   alias Cadence.Reads.ProviderEphemerisAttention, as: ProviderEphemeris
   alias Cadence.Reads.WithdrawnApprovalAttention, as: WithdrawnApproval
 
@@ -61,12 +62,13 @@ defmodule Cadence.Reads.Attention do
     PlanCoverage,
     ScidMismatch,
     WithdrawnApproval,
-    ProviderEphemeris
+    ProviderEphemeris,
+    ProviderArchive
   ]
 
   # Runtime outages may suggest a next pass, but attach to the mission. Apply failures
   # attach to an activation, expiry to a command group, and coverage to a UTC day.
-  # Withdrawn approvals attach to spacecraft, and ephemeris findings to provider groups.
+  # Withdrawn approvals attach to spacecraft. Ephemeris and archive findings attach to providers.
   # Pass-specific provider changes follow the other sources to preserve display order on a tie.
   @pass_sources @sources --
                   [
@@ -76,6 +78,7 @@ defmodule Cadence.Reads.Attention do
                     PlanCoverage,
                     WithdrawnApproval,
                     ProviderEphemeris,
+                    ProviderArchive,
                     ProviderChange
                   ]
   @resolved_window_s 60
@@ -133,9 +136,12 @@ defmodule Cadence.Reads.Attention do
       ReadMemo.with_memo(fn ->
         {:ok,
          %{
-           items: @sources |> Enum.flat_map(& &1.items(org, mission_id)) |> one_row_per_cause(),
-           resolved: Enum.flat_map(@sources, & &1.resolved_since(org, mission_id, since)),
-           counts: counts(org, mission_id)
+           items:
+             @sources
+             |> Enum.flat_map(&source_items(&1, org, mission_id, now))
+             |> one_row_per_cause(),
+           resolved: Enum.flat_map(@sources, &source_resolved(&1, org, mission_id, since, now)),
+           counts: counts(org, mission_id, now)
          }}
       end)
     end
@@ -143,8 +149,13 @@ defmodule Cadence.Reads.Attention do
 
   @doc "Open and acknowledged counts across sources; cheap enough for `/counts`."
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: non_neg_integer()}
-  def counts(org, mission_id) do
-    by_source = ReadMemo.with_memo(fn -> Map.new(@sources, &{&1, &1.counts(org, mission_id)}) end)
+  def counts(org, mission_id), do: counts(org, mission_id, DateTime.utc_now())
+
+  defp counts(org, mission_id, now) do
+    by_source =
+      ReadMemo.with_memo(fn ->
+        Map.new(@sources, &{&1, source_counts(&1, org, mission_id, now)})
+      end)
 
     by_source
     |> Map.drop(if by_source[ActivationApply].open > 0, do: [MissionRuntime], else: [])
@@ -153,6 +164,22 @@ defmodule Cadence.Reads.Attention do
       Map.merge(acc, counts, fn _key, a, b -> a + b end)
     end)
   end
+
+  defp source_items(ProviderArchive, org, mission, now),
+    do: ProviderArchive.items(org, mission, now)
+
+  defp source_items(source, org, mission, _now), do: source.items(org, mission)
+
+  defp source_resolved(ProviderArchive, org, mission, since, now),
+    do: ProviderArchive.resolved_since(org, mission, since, now)
+
+  defp source_resolved(source, org, mission, since, _now),
+    do: source.resolved_since(org, mission, since)
+
+  defp source_counts(ProviderArchive, org, mission, now),
+    do: ProviderArchive.counts(org, mission, now)
+
+  defp source_counts(source, org, mission, _now), do: source.counts(org, mission)
 
   @doc false
   def one_row_per_cause(items) do

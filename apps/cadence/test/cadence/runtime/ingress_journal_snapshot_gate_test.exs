@@ -100,6 +100,43 @@ defmodule Cadence.Runtime.IngressJournalSnapshotGateTest do
     assert resume(journal) == b.end_offset
   end
 
+  # #1078 E1b-2: a relay's evidence is also processed by its origin craft's partition, whose
+  # semantic state it changed, so the journal is released only once the relay's AND the origin's
+  # snapshots cover it.
+  @tag :tmp_dir
+  test "a relay's evidence waits for its origin partitions' snapshots too", ctx do
+    %{journal: journal, consumer: consumer, entries: [a]} = start_stream(ctx.tmp_dir, 1)
+
+    {_raw, ref} = next_batch()
+    persisted(consumer, ref, ["relay-partition", "origin-partition"])
+    assert resume(journal) == 0
+
+    # The relay's own snapshot is not enough: the origin partition's state has not been saved.
+    snapshotted(consumer, "relay-partition", a.stream_id, a.end_offset)
+    assert resume(journal) == 0
+
+    snapshotted(consumer, "origin-partition", a.stream_id, a.end_offset)
+    assert resume(journal) == a.end_offset
+  end
+
+  # #1078 E1b-2: a settled consumer is not a finished stream. A drain and a mission stop settle it
+  # too, and the stream is read again after a restart, so the partitions drop only what they keep
+  # for a retry; what marks it as a rewind stays until the journal is reclaimed.
+  @tag :tmp_dir
+  test "a consumer that settles tells the partitions, but does not release the stream", ctx do
+    %{consumer: consumer, entries: [a]} = start_stream(ctx.tmp_dir, 1)
+    SemanticSnapshotNotifier.subscribe_release(a.stream_id)
+
+    {_raw, ref} = next_batch()
+    persisted(consumer, ref, nil)
+    refute_receive {:semantic_stream_settled, _}, 50
+
+    assert {:ok, %{status: :quiesced}} = IngressJournalConsumer.quiesce(consumer)
+    assert_receive {:semantic_stream_settled, stream_id}
+    assert stream_id == a.stream_id
+    refute_receive {:semantic_stream_released, _}, 50
+  end
+
   @tag :tmp_dir
   test "a partition that stopped after its final snapshot stops pinning the journal", ctx do
     %{journal: journal, consumer: consumer, entries: [a, b]} = start_stream(ctx.tmp_dir, 2)

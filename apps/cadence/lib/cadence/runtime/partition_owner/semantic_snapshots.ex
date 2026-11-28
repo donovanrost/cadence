@@ -35,6 +35,7 @@ defmodule Cadence.Runtime.PartitionOwner.SemanticSnapshots do
   def init(opts) do
     %{
       semantic_resume: %{},
+      semantic_applied: %{},
       semantic_replay_floor: %{},
       semantic_dirty?: false,
       semantic_snapshot_at: now(),
@@ -120,9 +121,11 @@ defmodule Cadence.Runtime.PartitionOwner.SemanticSnapshots do
   def announce_recovery(%{semantic_writer: nil}), do: :ok
 
   def announce_recovery(state) do
+    # What the consumers compare their progress with is where the journal must be read from again:
+    # the decoder's resume offsets, not what the state already includes.
     SemanticSnapshotNotifier.recovered(
       PartitionKey.identifier(state.partition_key),
-      state.semantic_replay_floor
+      state.semantic_resume
     )
   end
 
@@ -159,6 +162,24 @@ defmodule Cadence.Runtime.PartitionOwner.SemanticSnapshots do
   def partition(state, _result),
     do: if(gated?(state), do: PartitionKey.identifier(state.partition_key))
 
+  defp track_applied(state, stream, applied),
+    do: Map.update(Map.get(state, :semantic_applied, %{}), stream, applied, &max(&1, applied))
+
+  @doc """
+  The engine's state without the stream offsets a snapshot carries: they live in the partition's
+  `semantic_applied`, so a recovered state equals the one that never stopped.
+  """
+  @spec live_state(struct()) :: struct()
+  def live_state(state), do: %{state | applied_through: %{}}
+
+  @doc """
+  The offsets a recovery (or a live rewind) skips below, per stream: what the state includes
+  (`applied_through`), never below the resume offset.
+  """
+  @spec replay_floor(map(), map()) :: map()
+  def replay_floor(resume, applied) when is_map(resume) and is_map(applied),
+    do: Map.merge(resume, applied, fn _stream, resume, applied -> max(resume, applied) end)
+
   defp track_stream(state, result) do
     metadata = result.raw_evidence.metadata || %{}
     stream = Map.get(metadata, "journal_stream_id") || Map.get(metadata, :journal_stream_id)
@@ -170,7 +191,9 @@ defmodule Cadence.Runtime.PartitionOwner.SemanticSnapshots do
     if is_binary(stream) and is_integer(offset) do
       %{
         state
-        | semantic_resume: Map.update(state.semantic_resume, stream, offset, &max(&1, offset))
+        | semantic_resume: Map.update(state.semantic_resume, stream, offset, &max(&1, offset)),
+          semantic_applied:
+            track_applied(state, stream, Map.get(result, :applied_through) || offset)
       }
     else
       state
@@ -193,7 +216,7 @@ defmodule Cadence.Runtime.PartitionOwner.SemanticSnapshots do
            state.active_activation,
            state.partition_key,
            state.semantic_writer,
-           state.semantic_state,
+           %{state.semantic_state | applied_through: Map.get(state, :semantic_applied, %{})},
            state.semantic_resume
          ) do
       :ok ->

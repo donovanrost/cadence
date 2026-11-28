@@ -421,9 +421,10 @@ defmodule Cadence.Runtime.IngressJournalConsumer do
     # of a frame or packet still incomplete (domain's partial-frame fix, 11-15). The journal's
     # durable resume point is that, held back to the partitions' last snapshots (SnapshotGate).
     finished = batch_resume(batch, state.resume_floor) || batch.last.end_offset
-    partition = Map.get(batch, :snapshot_partition)
-    if partition, do: SemanticSnapshotNotifier.subscribe_partition(partition)
-    gate = SnapshotGate.note(state.snapshot_gate, partition)
+    # One partition, or (a relay's evidence) the origin partitions it was handed to as well.
+    partitions = batch |> Map.get(:snapshot_partition) |> List.wrap()
+    Enum.each(partitions, &SemanticSnapshotNotifier.subscribe_partition/1)
+    gate = Enum.reduce(partitions, state.snapshot_gate, &SnapshotGate.note(&2, &1))
     resume = SnapshotGate.limit(gate, finished, state.resume_floor)
 
     case FileSystem.acknowledge(
@@ -581,6 +582,10 @@ defmodule Cadence.Runtime.IngressJournalConsumer do
     state = state |> release_ungated() |> give_up_incomplete()
     settlement = quiescence_settlement(state)
     Enum.each(state.quiesce_waiters, &GenServer.reply(&1, {:ok, settlement}))
+
+    # Settled, not over: a drain or a mission stop settles too, and the stream is read again after
+    # a restart. The partitions that processed it drop the results kept for a retry, only.
+    if is_binary(state.stream_id), do: SemanticSnapshotNotifier.settled(state.stream_id)
 
     %{state | lifecycle_status: :quiesced, quiesce_waiters: []}
   end

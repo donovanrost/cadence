@@ -4,6 +4,7 @@ import { ApButton, ApEmptyState, ApKeyValue, ApPanel, useNow } from "@/ui";
 import ChecksPanel from "./ChecksPanel.vue";
 import OperationPanel from "./OperationPanel.vue";
 import OrbitSection from "./orbit/OrbitSection.vue";
+import ProviderNameForm from "./ProviderNameForm.vue";
 import RoutingRulesPanel from "./RoutingRulesPanel.vue";
 import { identityFacts, type SpacecraftDetail } from "./detail.ts";
 
@@ -54,7 +55,14 @@ const now = useNow();
       :rules="detail.routing_rules"
       :can-stage="canStage"
       class="xl:col-span-2"
-    />
+    >
+      <ProviderNameForm
+        :mission-id="missionId"
+        :spacecraft-name="detail.spacecraft.name"
+        :endpoint="detail.managed_source_endpoint"
+        :can-stage="canStage"
+      />
+    </RoutingRulesPanel>
     <OperationPanel
       :mission-id="missionId"
       :detail="detail"

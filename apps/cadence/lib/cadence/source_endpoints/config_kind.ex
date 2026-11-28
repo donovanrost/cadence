@@ -1,5 +1,9 @@
 defmodule Cadence.SourceEndpoints.ConfigKind do
-  @moduledoc "Reviews and applies relay declarations on existing source endpoints."
+  @moduledoc """
+  Reviews and applies changes to existing source endpoints: the relay declaration and the
+  provider spacecraft reference (`source_ref`, the provider's name for the spacecraft that
+  scheduling sends; #1191). Endpoints are created and retired by their own paths.
+  """
 
   @behaviour Cadence.Platform.ConfigKind
 
@@ -8,7 +12,8 @@ defmodule Cadence.SourceEndpoints.ConfigKind do
   alias Cadence.SpacecraftStore
 
   @kind "source_endpoint"
-  @relay_fields ~w(relay display_name spacecraft_id)
+  @fields ~w(relay source_ref display_name spacecraft_id)
+  @editable ["relay", "relay.origin_spacecraft_ids", "source_ref"]
   @origin_path "relay.origin_spacecraft_ids"
 
   @impl true
@@ -21,8 +26,12 @@ defmodule Cadence.SourceEndpoints.ConfigKind do
   def translate(_organization_id, _mission_id, _previous, proposed, touched) do
     errors =
       for path <- touched,
-          path not in ["relay", @origin_path],
-          do: Fields.error(path, "Only the relay declaration can be changed here.")
+          path not in @editable,
+          do:
+            Fields.error(
+              path,
+              "Only the relay declaration and the provider spacecraft reference can be changed here."
+            )
 
     Fields.result(proposed, errors)
   end
@@ -36,8 +45,11 @@ defmodule Cadence.SourceEndpoints.ConfigKind do
 
   @impl true
   def normalize(:update, _id, %{} = document) do
-    with {:ok, relay} <- normalize_relay(document["relay"], document["spacecraft_id"]) do
-      Fields.result(Map.put(document, "relay", relay), Fields.only(document, @relay_fields))
+    with {:ok, relay} <- normalize_relay(document["relay"], document["spacecraft_id"]),
+         {:ok, source_ref} <- normalize_source_ref(document["source_ref"]) do
+      document
+      |> Map.merge(%{"relay" => relay, "source_ref" => source_ref})
+      |> Fields.result(Fields.only(document, @fields))
     end
   end
 
@@ -61,18 +73,108 @@ defmodule Cadence.SourceEndpoints.ConfigKind do
 
   defp spacecraft_id?(id), do: is_binary(id) and id != "" and String.trim(id) == id
 
+  # The provider's name for the spacecraft: nil clears it, else 1–200 characters as written.
+  defp normalize_source_ref(nil), do: {:ok, nil}
+
+  defp normalize_source_ref(ref) when is_binary(ref) do
+    trimmed = String.trim(ref)
+
+    if trimmed != "" and String.length(trimmed) <= 200,
+      do: {:ok, trimmed},
+      else:
+        {:error,
+         [
+           Fields.error(
+             "source_ref",
+             "Enter the provider's name for this spacecraft (1–200 characters)."
+           )
+         ]}
+  end
+
+  defp normalize_source_ref(_ref),
+    do:
+      {:error,
+       [
+         Fields.error(
+           "source_ref",
+           "Enter the provider's name for this spacecraft (1–200 characters)."
+         )
+       ]}
+
   defp invalid_relay do
     {:error, [Fields.error(@origin_path, "Enter a list of spacecraft IDs.")]}
   end
 
   @impl true
-  def validate(_organization_id, _mission_id, :update, _id, previous, proposed) do
+  def validate(organization_id, mission_id, :update, id, previous, proposed) do
     errors =
       for field <- ~w(display_name spacecraft_id),
           Map.get(previous, field) != Map.get(proposed, field),
-          do: Fields.error(field, "Only the relay declaration can be changed here.")
+          do:
+            Fields.error(
+              field,
+              "Only the relay declaration and the provider spacecraft reference can be changed here."
+            )
 
-    errors_result(errors)
+    errors_result(
+      errors ++ source_ref_errors(organization_id, mission_id, id, previous, proposed)
+    )
+  end
+
+  # A provider's name for a spacecraft is unique per spacecraft. Checked at stage, preview and
+  # apply against stored endpoints, and again at write for an earlier op in the same set.
+  defp source_ref_errors(organization_id, mission_id, id, previous, proposed) do
+    if proposed["source_ref"] != previous["source_ref"],
+      do: source_ref_conflicts(organization_id, mission_id, id, proposed),
+      else: []
+  end
+
+  defp source_ref_conflicts(organization_id, mission_id, id, proposed) do
+    ref = proposed["source_ref"]
+    craft = proposed["spacecraft_id"]
+
+    cond do
+      SourceEndpoints.source_ref_taken?(organization_id, mission_id, craft, ref, id) ->
+        [source_ref_taken()]
+
+      holder = managed_holder(organization_id, mission_id, id, craft, ref) ->
+        [source_ref_used_by(organization_id, mission_id, holder)]
+
+      true ->
+        []
+    end
+  end
+
+  # Only a managed endpoint's ref is the provider's name for its spacecraft (#1191).
+  defp managed_holder(organization_id, mission_id, id, craft, ref) do
+    if is_binary(craft) and id == SourceEndpoints.managed_source_endpoint_id(craft),
+      do: SourceEndpoints.managed_source_ref_holder(organization_id, mission_id, craft, ref)
+  end
+
+  defp source_ref_used_by(organization_id, mission_id, spacecraft_id) do
+    name =
+      case SpacecraftStore.fetch_spacecraft(organization_id, mission_id, spacecraft_id) do
+        {:ok, craft} -> craft.display_name || spacecraft_id
+        _missing -> spacecraft_id
+      end
+
+    "source_ref"
+    |> Fields.error("#{name} already uses this provider name.")
+    |> Map.merge(%{
+      code: :source_ref_used_by_spacecraft,
+      details: %{spacecraft_id: spacecraft_id, spacecraft_name: name}
+    })
+  end
+
+  defp source_ref_taken do
+    Map.put(
+      Fields.error(
+        "source_ref",
+        "Another source endpoint of this spacecraft already uses this provider reference."
+      ),
+      :code,
+      :source_ref_taken
+    )
   end
 
   # Validate the final origin sets once, before the transaction commits. A later spacecraft
@@ -132,17 +234,39 @@ defmodule Cadence.SourceEndpoints.ConfigKind do
   def write(organization_id, mission_id, :update, id, _previous, proposed, _options) do
     relay = enabled_relay(proposed["relay"])
 
-    with {:ok, endpoint} <-
-           SourceEndpoints.write_relay(organization_id, mission_id, id, relay) do
+    with :ok <- source_ref_free(organization_id, mission_id, id, proposed),
+         {:ok, _endpoint} <- SourceEndpoints.write_relay(organization_id, mission_id, id, relay),
+         {:ok, endpoint} <-
+           SourceEndpoints.write_source_ref(
+             organization_id,
+             mission_id,
+             id,
+             proposed["source_ref"]
+           ) do
       {:ok, document(endpoint), []}
     end
   end
 
+  # Inside the apply transaction, so an earlier op of the same set is visible.
+  defp source_ref_free(organization_id, mission_id, id, proposed) do
+    case source_ref_conflicts(organization_id, mission_id, id, proposed) do
+      [] -> :ok
+      errors -> {:error, errors}
+    end
+  end
+
   @impl true
-  def summary(:update, _previous, proposed) do
-    if enabled_relay(proposed["relay"]),
-      do: "Change relay origin spacecraft",
-      else: "Remove relay declaration"
+  def summary(:update, previous, proposed) do
+    cond do
+      previous["relay"] != proposed["relay"] and enabled_relay(proposed["relay"]) ->
+        "Change relay origin spacecraft"
+
+      previous["relay"] != proposed["relay"] ->
+        "Remove relay declaration"
+
+      true ->
+        "Change provider spacecraft reference"
+    end
   end
 
   defp enabled_relay(%{"origin_spacecraft_ids" => [_ | _]} = relay), do: relay
@@ -155,6 +279,7 @@ defmodule Cadence.SourceEndpoints.ConfigKind do
     %{
       "display_name" => endpoint.display_name || endpoint.source_ref,
       "spacecraft_id" => endpoint.spacecraft_id,
+      "source_ref" => endpoint.source_ref,
       "relay" => endpoint.relay
     }
   end

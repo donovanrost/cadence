@@ -200,29 +200,10 @@ defmodule Cadence.ContactPlanning.RequirementEvaluator do
       |> Kernel.++(separation_failures)
       |> Kernel.++(max_gap_failures(requirement, eligible))
 
-    # One failure per requirement, naming the routes whose search failed (qa #26).
-    search_failures =
-      searches
-      |> Enum.filter(&(search_value(&1, :outcome) in [:failed, :not_ready]))
-      |> case do
-        [] ->
-          []
-
-        failed ->
-          [
-            %{
-              "code" => "provider_search_unavailable",
-              "route_key" => search_value(hd(failed), :route_key),
-              "route_keys" => failed |> Enum.map(&search_value(&1, :route_key)) |> Enum.uniq(),
-              "outcome" => search_value(hd(failed), :outcome) |> to_string()
-            }
-          ]
-      end
-
     %{
       "satisfied" => hard_failures == [] and eligible != [],
       "hard_failures" => hard_failures,
-      "search_failures" => search_failures,
+      "search_failures" => search_failures(searches),
       "facts" => %{
         "selected_count" => length(snapshots),
         "eligible_count" => length(eligible),
@@ -232,6 +213,28 @@ defmodule Cadence.ContactPlanning.RequirementEvaluator do
         "aggregate_volume_complete" => not unknown_volume?
       }
     }
+  end
+
+  # Group failed routes by cause so the plan can distinguish refusals from provider failures.
+  defp search_failures(searches) do
+    searches
+    |> Enum.filter(&(search_value(&1, :outcome) in [:failed, :not_ready]))
+    |> Enum.group_by(&search_failure_code/1)
+    |> Enum.sort_by(&elem(&1, 0))
+    |> Enum.map(fn {code, [first | _] = failed} ->
+      %{
+        "code" => code,
+        "route_key" => search_value(first, :route_key),
+        "route_keys" => failed |> Enum.map(&search_value(&1, :route_key)) |> Enum.uniq(),
+        "outcome" => search_value(first, :outcome) |> to_string()
+      }
+    end)
+  end
+
+  defp search_failure_code(search) do
+    error = search_value(search, :error_document) || %{}
+    readiness = search_value(search, :readiness_document) || %{}
+    error["code"] || readiness["code"] || "provider_search_unavailable"
   end
 
   defp excluded?(constraints, ref) do

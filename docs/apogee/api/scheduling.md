@@ -110,7 +110,7 @@ The list row, plus:
   - `gaps` counts distinct spacecraft represented by the version's persisted `unmet` requirements.
     Unresolvable requirement versions share one unknown group.
 - `unmet: [{requirement_id, requirement_version, spacecraft_id, why: [code]}]`: what an approver
-  must acknowledge (DECISIONS #28)
+  must acknowledge (DECISIONS #28). See [Plan detail reason codes](#plan-detail-reason-codes).
 - `conflicts`: always block approval and submit (`422 plan_not_ready` carries them in
   `details.conflicts`). Two codes:
   - `{code: "selected_contacts_overlap", spacecraft_id, snapshot_ids}`: overlapping passes for one
@@ -163,6 +163,24 @@ the passes read, `Reads.StationRefs`). `id`, `code` and `name` are `null` when n
 The same shape is used on draft passes, alternatives and repair-diff passes. Errors:
 `404 plan_not_found`.
 
+#### Plan detail reason codes
+
+`unmet[].why` and `demand.spacecraft[].reasons` use the same codes. This is the set produced by
+the current planner and its registered provider connector.
+
+| Cause | Codes |
+| --- | --- |
+| Requirement window | `window_passed` (the requirement window ended), `opportunity_window_in_past` (the search window ended), `invalid_opportunity_window` (invalid bounds or no searchable interval after rounding and grace), `opportunity_window_too_large`, `invalid_datetime` |
+| Selection | `contact_count_not_met`, `aggregate_volume_unknown`, `minimum_data_volume_not_met`, `selected_contacts_overlap`, `minimum_separation_not_met`, `max_gap_exceeded` |
+| Route readiness | `missing_source_endpoint`, `missing_downlink_route`, `missing_downlink_path`, `missing_provider_spacecraft_reference`, `missing_transport_version`, `transport_archived`, `transport_version_changed`, `transport_not_active`, `direct_transport_not_provider_schedulable`, `provider_route_not_ready`, `mission_provider_archived`, `mission_provider_not_active`, `mission_provider_not_validated`, `mission_provider_profiles_not_synced` |
+| Search setup | `spacecraft_required`, `spacecraft_not_found`, `route_changed`, `provider_scheduling_route_not_ready`, `mission_provider_not_found`, `invalid_provider_version`, `invalid_provider_context`, `unknown_provider_client`, `provider_account_version_not_found`, `provider_account_grant_not_found`, `provider_account_grant_revoked`, `provider_account_grant_binding_mismatch` |
+| Search response and worker | `invalid_provider_opportunity`, `provider_opportunity_identity_collision`, `provider_result_limit_exceeded`, `malformed_provider_response`, `malformed_search_result`, `search_worker_exit`, `provider_search_failed`, `provider_search_unavailable` |
+| Provider error category | `invalid_request`, `authentication_failed`, `authorization_failed`, `unsupported_capability`, `not_found`, `conflict`, `no_capacity`, `provider_not_ready`, `rate_limited`, `provider_unavailable`, `known_timeout`, `ambiguous_outcome`, `malformed_response`, `provider_error` |
+
+Search failures are grouped by their recorded cause. `provider_search_unavailable` is the
+fallback for a search record without a cause. A fully ended requirement with no selection has
+one reason, `window_passed`.
+
 ### `POST /contact-plans/drafts` (S3)
 
 Body `{day: "YYYY-MM-DD", operation_id}`. It plans 00:00–24:00 UTC of that day with the mission's
@@ -185,6 +203,10 @@ The review evidence pins its instant (`evidence.as_of`, G1): which requirements 
 the future (and so are superseded by a template) is decided at that instant, and the start reloads
 its inputs at the same one, so a requirement starting between review and start doesn't change the
 hash. Later review pages pass `as_of` back; a review older than 15 minutes asks for a fresh one.
+
+A requirement window already in progress is searched from the search time plus 60 seconds to
+the original window end. Provider searches round the start up and the end down to whole seconds.
+A fully ended window is refused as `opportunity_window_in_past`.
 
 ### `GET /contact-plans/drafts/:run_id`
 
@@ -432,6 +454,17 @@ Re-executes an approved plan whose execution was **interrupted**, or that was ap
 started. Items are idempotent, so booked passes aren't rebooked. Returns `202 {plan_id, state:
 "executing"}`, or `409 plan_not_resumable`.
 
+- A pass admitted at approval is checked again before booking using the same 60-second
+  booking-window margin. An expiry within the margin, an elapsed expiry, or a missing expiry
+  yields a terminal execution skip with reason `opportunity_expired` ("Booking window closed").
+  The provider is never called for that skip. The approval's own skipped list is immutable.
+- Execution skips are excluded when projecting the plan's booking state. A plan completes as
+  `reserved` when at least one item is reserved and every non-skipped item is reserved.
+  When every execution item is skipped, the plan list and detail show terminal state
+  `windows_closed` ("Booking windows closed"). `execution.reserved_count` is 0 and
+  `execution.skipped_count` is positive. Display
+  "No passes were booked: every booking window closed before booking."
+
 - `409 contact_plan_day_ended` (#268, 2026-11-19), `details: {day}` (`YYYY-MM-DD`, the plan's day:
   its window's UTC start date, as K1 and Now group plans): the UTC date of the plan's last pass
   (`window.to`) has passed too, so nothing is booked and nothing starts. A plan crossing midnight UTC
@@ -470,18 +503,22 @@ and times); `sent_at` is when the booking was placed.
 Each pass also carries `item_id` (the execution item).
 
 Plan detail also carries `execution` (lead: K1/K2 headers, bookingStopped, K2's applied
-footer): `{requested, sent, never_sent, confirmed, uncertain, rejected, failed, provider_names}`, counts of the
+footer): `{requested, sent, never_sent, confirmed, uncertain, rejected, failed, reserved_count,
+skipped_count, provider_names}`, counts of the
 approved version's bookings, or `null` before the plan has any (drafts, pending approval).
-`requested` is every pass the plan books; `requested = sent + never_sent`; `sent = confirmed +
+`requested` is every pass the plan books, excluding execution skips. `reserved_count` is the
+confirmed count and `skipped_count` is the execution skip count. Both are always present in
+`execution` and can be zero.
+`requested = sent + never_sent` and `sent = confirmed +
 uncertain + rejected + failed`. `never_sent` is still waiting, was interrupted before the
-provider call, or failed before it (an expired opportunity); `failed` counts only bookings the
+provider call, or failed before it. `failed` counts only bookings the
 provider failed or lost after they were placed. Header example: "booking · `confirmed` of
 `requested`"; bookingStopped: "`sent` requests went out; `never_sent` didn't". It changes with
 `contact_plans` invalidations (contacts.md S10).
 `provider_names` lists the distinct, sorted display names of providers whose reservations
 correspond to sent items. A provider whose display name is unavailable contributes no name.
 
-Each of plan detail's `passes[]` carries `booking` (lead, K1 8e): `{state, reason, at}`, or `null`
+Each of plan detail's `passes[]` carries `booking` (lead, K1 8e): `{state, skipped, reason, at}`, or `null`
 when the approved version doesn't book that pass (and for every pass before approval). It is
 joined on `snapshot_id` within the approved version only. `state` is `confirmed | uncertain |
 rejected | failed | never_sent`, and per-pass states add up to `execution`'s counts (there's no
@@ -491,6 +528,10 @@ placed booking; `never_sent` = waiting, sending, or failed before the provider c
 (`provider_timeout`, `rejected`, `snapshot_expired`, …), or `null`. `at` is when the booking last
 changed. K1 draws Requested → Confirmed / Rejected per bar from it; rejected passes become Demand
 rows.
+
+`booking.skipped` is always a boolean when there is a booking object. An execution skip has
+`state: "never_sent"`, `skipped: true`, `reason: "opportunity_expired"` and `detail: null`.
+These rows contribute to `execution.skipped_count`.
 
 `booking` also carries (ux ScheduleFlow f05d68e9 'K1 booking reasons'): `detail` (the provider's
 own words, e.g. "Station full", or `null`), `retryable` (`true | false`, `null` when the provider
@@ -575,6 +616,7 @@ number, as below.
 
 Additive, optional fields:
 
+- `demand.spacecraft[].reasons`: the same [reason codes](#plan-detail-reason-codes) as `unmet[].why`.
 - `demand.spacecraft[].longest_gap`: `{seconds, limit_seconds, from, to} | null`. The longest
   stretch of the plan's UTC day (00:00Z–24:00Z of the earliest pass's date) without one of this
   spacecraft's selected passes. A gap runs LOS → next AOS; the day's edges count (00:00Z → first

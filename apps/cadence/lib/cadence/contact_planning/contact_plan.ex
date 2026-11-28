@@ -10,6 +10,7 @@ defmodule Cadence.ContactPlanning.ContactPlan do
     :executing,
     :partially_reserved,
     :reserved,
+    :windows_closed,
     :failed,
     :canceled,
     :superseded
@@ -22,6 +23,7 @@ defmodule Cadence.ContactPlanning.ContactPlan do
           | :executing
           | :partially_reserved
           | :reserved
+          | :windows_closed
           | :failed
           | :canceled
           | :superseded

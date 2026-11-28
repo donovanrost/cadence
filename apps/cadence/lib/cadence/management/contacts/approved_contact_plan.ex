@@ -79,7 +79,14 @@ defmodule Cadence.Management.Contacts.ApprovedContactPlan do
          %ContactPlan{lifecycle_state: state, approved_version: version},
          %{version: version}
        )
-       when state in [:approved, :executing, :partially_reserved, :reserved, :failed],
+       when state in [
+              :approved,
+              :executing,
+              :partially_reserved,
+              :reserved,
+              :windows_closed,
+              :failed
+            ],
        do: :ok
 
   defp approved_plan(_plan, _version), do: {:error, :contact_plan_not_approved}

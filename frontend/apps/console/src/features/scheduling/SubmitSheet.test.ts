@@ -13,7 +13,7 @@ const gap = (id: string) => ({
   requirement_id: id,
   requirement_version: 1,
   spacecraft_id: `sc-${id}`,
-  why: ["minimum_duration_not_met"],
+  why: ["contact_count_not_met"],
 });
 const plan: PlanDetail = {
   id: "plan_1",
@@ -105,7 +105,7 @@ describe("SubmitSheet", () => {
     expect(wrapper.findAll("textarea")).toHaveLength(2);
     await wrapper.get("textarea").setValue("Past windows on today's draft.");
     expect(wrapper.text()).not.toContain("still need");
-    expect(wrapper.findAll("li").at(-1)?.text()).toBe("r2 · Provider reports no availability");
+    expect(wrapper.findAll("li").at(-1)?.text()).toBe("r2 · The provider is unavailable");
     await wrapper.findAll("footer button").at(-1)?.trigger("click");
     expect(wrapper.emitted("submit")?.[0]?.[0]).toEqual([
       { requirement_id: "r1", reason: "Past windows on today's draft." },

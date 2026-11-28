@@ -5,6 +5,10 @@ defmodule Cadence.Reads.SpacecraftDetail do
   (`legacy | profile | spacecraft`), the extra route's `route_id` and the station
   (ux U79), and a small set of readiness checks. Callers authorize first.
 
+  `managed_source_endpoint` (#1201): the spacecraft's managed source endpoint, the one its routes
+  deliver to, with its provider spacecraft reference (`source_ref`, edited through the reviewed
+  `source_endpoint` kind). `exists: false` until a route or the telemetry app creates it.
+
   Readiness checks: `identity` (SCID set), `profile` (pinned and available),
   `routing` (at least one active, enabled rule), `telemetry` (ever heard).
   Statuses: `ready | blocker | caution | not_set_up`.
@@ -12,7 +16,7 @@ defmodule Cadence.Reads.SpacecraftDetail do
 
   alias Cadence.Comms.{GroundStationStore, RoutingRule}
   alias Cadence.Reads.{FleetStatus, OperationalState, SpacecraftMetadata}
-  alias Cadence.{Spacecraft, SpacecraftType}
+  alias Cadence.{SourceEndpoints, Spacecraft, SpacecraftType}
 
   @spec load(binary(), binary(), binary()) :: {:ok, map()} | {:error, :spacecraft_not_found}
   def load(organization_id, mission_id, spacecraft_id) do
@@ -33,6 +37,7 @@ defmodule Cadence.Reads.SpacecraftDetail do
          routing_rules: rules,
          transports: OperationalState.list_transports(organization_id, mission_id),
          stations: GroundStationStore.list_ground_stations(organization_id, mission_id),
+         managed_endpoint: managed_endpoint(organization_id, mission_id, spacecraft_id),
          last_received_at: Map.get(last_received, spacecraft_id)
        }
        |> build()
@@ -67,11 +72,28 @@ defmodule Cadence.Reads.SpacecraftDetail do
         last_received_at: last_received_at
       },
       profile: profile(craft, latest),
+      managed_source_endpoint: managed_source_endpoint(craft, Map.get(input, :managed_endpoint)),
       routing_rules:
         rules
         |> Enum.sort_by(&{&1.lifecycle_state != :active, &1.display_name || ""})
         |> Enum.map(&rule(&1, transports, stations)),
       readiness: readiness(craft, latest, rules, last_received_at)
+    }
+  end
+
+  defp managed_endpoint(organization_id, mission_id, spacecraft_id) do
+    id = SourceEndpoints.managed_source_endpoint_id(spacecraft_id)
+
+    organization_id
+    |> SourceEndpoints.fetch_source_endpoints_by_ids(mission_id, [id])
+    |> Map.get(id)
+  end
+
+  defp managed_source_endpoint(%Spacecraft{} = craft, endpoint) do
+    %{
+      id: SourceEndpoints.managed_source_endpoint_id(craft.spacecraft_id),
+      exists: not is_nil(endpoint),
+      source_ref: endpoint && endpoint.source_ref
     }
   end
 

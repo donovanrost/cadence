@@ -11,6 +11,7 @@ defmodule Cadence.Contacts.ReservationWindowTruthTest do
   alias Cadence.Commanding.CommandWindow
   alias Cadence.Contacts
   alias Cadence.Contacts.{ContactStore, ProviderReservations, ScheduledContactRevisions}
+  alias Cadence.Control.Providers.MissionProviderWrites
   alias Cadence.ProviderChangeFixtures, as: Fixtures
 
   describe "an effective provider shift" do
@@ -60,6 +61,32 @@ defmodule Cadence.Contacts.ReservationWindowTruthTest do
   end
 
   describe "a live pass" do
+    test "an explicit provider archive stops the realized contact and blocks stale starts" do
+      c =
+        Fixtures.setup_contact(%{},
+          starts_at: DateTime.add(DateTime.utc_now(), -1_200),
+          baseline: &%{"delivery_descriptor" => descriptor(&1, 0)}
+        )
+
+      realized = realized_active!(c)
+      assert c.reservation.lifecycle_state == :confirmed
+      assert DateTime.before?(c.reservation.ends_at, DateTime.utc_now())
+
+      archive_provider =
+        &MissionProviderWrites.archive(c.admin_scope, c.mission_id, c.provider.provider_id, &1)
+
+      params = %{"reason" => "Provider no longer reachable"}
+
+      assert {:error, {:provider_has_live_reservations, _details}} = archive_provider.(params)
+
+      assert {:ok, %{lifecycle_state: :archived}} =
+               archive_provider.(Map.put(params, "leave_live_reservations", true))
+
+      assert %{lifecycle_state: :canceled} = scheduled(c)
+      assert {:ok, %{lifecycle_state: :stopped}} = fetch_realized(c, realized)
+      assert {:error, :mission_provider_archived} = Contacts.start_realized_contact(realized)
+    end
+
     test "keeps running and its end follows a later shift" do
       c = setup!()
       realized = realized_active!(c)

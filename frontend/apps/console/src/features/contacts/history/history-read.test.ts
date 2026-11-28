@@ -135,7 +135,9 @@ describe("History words (U78)", () => {
       "Week of 11-09 to 11-15, 1,284 passes.",
     );
     const names = {
-      states: [{ key: "canceled", word: "Canceled", states: ["canceled"] }] as const,
+      states: [
+        { key: "canceled", word: "Canceled", states: ["canceled", "abandoned_by_archive"] },
+      ] as const,
       spacecraft: "EARENDIL-312",
       station: "Fairbanks",
     };

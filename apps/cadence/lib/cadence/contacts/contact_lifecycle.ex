@@ -17,6 +17,8 @@ defmodule Cadence.Contacts.ContactLifecycle do
   alias Cadence.Contacts.ScheduledContact
   alias Cadence.Contacts.Validation
   alias Cadence.Control.Contacts, as: Runtime
+  alias Cadence.GroundNetworks.MissionProviders
+  alias Cadence.Repo
 
   # Who starts a scheduled pass on time (api U46 "started_by").
   @scheduler %{"kind" => "system", "id" => "contact_scheduler"}
@@ -70,6 +72,14 @@ defmodule Cadence.Contacts.ContactLifecycle do
     with {:ok, %ScheduledContact{} = scheduled_contact} <-
            ContactStore.fetch_scheduled(organization_id, mission_id, scheduled_contact_id) do
       cancel_scheduled_record(scheduled_contact, opts)
+    end
+  end
+
+  @doc "Cancels locally in the archive transaction and returns the facts to publish afterward."
+  def cancel_scheduled_for_archive(organization_id, mission_id, scheduled_contact_id, opts) do
+    with {:ok, scheduled} <-
+           ContactStore.fetch_scheduled(organization_id, mission_id, scheduled_contact_id) do
+      persist_schedule_cancellation(scheduled, Keyword.put(opts, :defer_settlement?, true))
     end
   end
 
@@ -462,7 +472,9 @@ defmodule Cadence.Contacts.ContactLifecycle do
          {:ok, realized_contact} <- build_realized(scheduled_contact, opts),
          :ok <- Validation.unique_path_ids(realized_contact.paths),
          {:ok, %RealizedContact{} = persisted_realized_contact} <-
-           ContactStore.persist_realization(scheduled_contact, realized_contact),
+           guard_provider_start(scheduled_contact, fn ->
+             ContactStore.persist_realization(scheduled_contact, realized_contact)
+           end),
          {:ok, _pid} <-
            start_runtime_and_mark_active(persisted_realized_contact, %{
              activated_from_schedule: true,
@@ -484,11 +496,22 @@ defmodule Cadence.Contacts.ContactLifecycle do
   end
 
   defp cancel_scheduled_record(%ScheduledContact{} = scheduled_contact, opts) do
+    with {:ok, {canceled, action}} <- persist_schedule_cancellation(scheduled_contact, opts) do
+      if action do
+        ContactStore.publish_action(action)
+        maybe_notify_contact_changed(canceled, opts)
+      else
+        {:ok, canceled}
+      end
+    end
+  end
+
+  defp persist_schedule_cancellation(scheduled_contact, opts) do
     transition_time = Keyword.get(opts, :transition_time, DateTime.utc_now())
 
     case scheduled_contact.lifecycle_state do
       :canceled ->
-        {:ok, scheduled_contact}
+        {:ok, {scheduled_contact, nil}}
 
       :completed ->
         {:error, :scheduled_contact_completed}
@@ -505,15 +528,15 @@ defmodule Cadence.Contacts.ContactLifecycle do
                  :canceled,
                  schedule_cancellation_metadata(scheduled_contact, transition_time, opts)
                ),
-             {:ok, %ContactAction{}} <-
-               ContactStore.persist_action(
+             {:ok, %ContactAction{} = action} <-
+               ContactStore.persist_action_unpublished(
                  build_scheduled_canceled_action(
                    canceled_scheduled_contact,
                    transition_time,
                    opts
                  )
                ) do
-          ContactStore.notify_contact_changed(canceled_scheduled_contact)
+          {:ok, {canceled_scheduled_contact, action}}
         end
     end
   end
@@ -537,6 +560,45 @@ defmodule Cadence.Contacts.ContactLifecycle do
   end
 
   defp start_runtime_and_mark_active(%RealizedContact{} = realized_contact, metadata_patch) do
+    with_runtime_start(realized_contact, fn ->
+      do_start_runtime_and_mark_active(realized_contact, metadata_patch)
+    end)
+  end
+
+  defp with_runtime_start(
+         %{
+           organization_id: org,
+           mission_id: mission,
+           metadata: %{"provider_id" => provider_id, "provider_reservation_id" => id}
+         },
+         start
+       )
+       when is_binary(provider_id) and is_binary(id),
+       do: MissionProviders.with_runtime_start(org, mission, provider_id, start)
+
+  defp with_runtime_start(_contact, start), do: start.()
+
+  defp guard_provider_start(
+         %{
+           organization_id: org,
+           mission_id: mission,
+           metadata: %{"provider_id" => provider_id, "provider_reservation_id" => id}
+         },
+         start
+       )
+       when is_binary(provider_id) and is_binary(id) do
+    Repo.transact(fn ->
+      :ok = MissionProviders.lock_archive(org, mission, provider_id, :shared)
+
+      with :ok <- MissionProviders.check_not_archived(org, mission, provider_id) do
+        start.()
+      end
+    end)
+  end
+
+  defp guard_provider_start(_contact, start), do: start.()
+
+  defp do_start_runtime_and_mark_active(realized_contact, metadata_patch) do
     with {:ok, %RealizedContact{} = persisted_realized_contact} <-
            ensure_persisted_realized(realized_contact),
          {:ok, pid} <- start_runtime(persisted_realized_contact),
@@ -578,14 +640,18 @@ defmodule Cadence.Contacts.ContactLifecycle do
 
   # DECISIONS #71: ending a contact records the end and hands its runtime to a settler; it never
   # waits for the runtime to drain (a TSDB outage would hold every caller, the scheduler too).
-  defp stop_realized_transition(%RealizedContact{} = realized_contact, metadata_patch) do
+  defp stop_realized_transition(%RealizedContact{} = realized_contact, metadata_patch, opts \\ []) do
     with {:ok, %RealizedContact{} = persisted_realized_contact} <-
            ensure_persisted_realized(realized_contact),
          {:ok, %RealizedContact{} = stopped_realized_contact} <-
            mark_realized_stopped(persisted_realized_contact, metadata_patch),
-         :ok <- ContactSettler.settle(stopped_realized_contact) do
+         :ok <- settle_stopped(stopped_realized_contact, opts) do
       {:ok, stopped_realized_contact}
     end
+  end
+
+  defp settle_stopped(contact, opts) do
+    if Keyword.get(opts, :defer_settlement?, false), do: :ok, else: ContactSettler.settle(contact)
   end
 
   defp mark_realized_stopped(
@@ -649,7 +715,8 @@ defmodule Cadence.Contacts.ContactLifecycle do
       {:ok, %RealizedContact{} = realized_contact} ->
         stop_realized_transition(
           realized_contact,
-          schedule_cancellation_realized_metadata(transition_time, opts)
+          schedule_cancellation_realized_metadata(transition_time, opts),
+          opts
         )
 
       {:error, :realized_contact_not_found} ->

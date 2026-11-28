@@ -193,8 +193,53 @@ defmodule Cadence.ContactPlanning.RequirementEvaluatorTest do
         )
 
       refute evaluation["satisfied"]
-      assert [%{"code" => "window_passed"}] = evaluation["hard_failures"]
+
+      assert [%{"code" => "window_passed", "message" => "This window has already passed."}] =
+               evaluation["hard_failures"]
+
       assert evaluation["search_failures"] == []
+    end
+
+    test "search failure codes keep window and provider failures apart" do
+      requirement = requirement(%{})
+
+      evaluation =
+        RequirementEvaluator.evaluate_selection(
+          requirement,
+          [],
+          [
+            %{
+              route_key: "short",
+              outcome: :failed,
+              error_document: %{"code" => "invalid_opportunity_window"}
+            },
+            %{
+              route_key: "short-backup",
+              outcome: :failed,
+              error_document: %{"code" => "invalid_opportunity_window"}
+            },
+            %{
+              route_key: "unavailable",
+              outcome: :failed,
+              error_document: %{"code" => "provider_unavailable"}
+            },
+            %{
+              route_key: "unready",
+              outcome: :not_ready,
+              readiness_document: %{"code" => "missing_provider_spacecraft_reference"}
+            }
+          ],
+          now: requirement.earliest_start
+        )
+
+      assert [
+               %{
+                 "code" => "invalid_opportunity_window",
+                 "route_keys" => ["short", "short-backup"]
+               },
+               %{"code" => "missing_provider_spacecraft_reference", "route_keys" => ["unready"]},
+               %{"code" => "provider_unavailable", "route_keys" => ["unavailable"]}
+             ] = evaluation["search_failures"]
     end
   end
 
