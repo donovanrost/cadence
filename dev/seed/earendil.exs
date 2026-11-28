@@ -513,7 +513,7 @@ defmodule EarendilSeed do
           fail!("configuration worker", reason)
       end)
 
-    IO.puts("  #{count} spacecraft sources, Telemetry Decom installations and saved drafts")
+    IO.puts("  #{count} managed source bindings, Telemetry Decom installations and saved drafts")
 
     if approve_configuration? and reviews != [],
       do: review_configurations(client, approver, mission_id, reviews)
@@ -524,9 +524,8 @@ defmodule EarendilSeed do
 
   defp seed_one_configuration(client, mission_id, index, revision_id, apids) do
     id = "spacecraft-earendil-#{index |> Integer.to_string() |> String.pad_leading(3, "0")}"
-    name = "EARENDIL-#{index |> Integer.to_string() |> String.pad_leading(3, "0")}"
     base = "/missions/#{mission_id}/spacecraft/#{id}"
-    {client, source_id} = ensure_source(client, base, name)
+    {client, source_id} = managed_source(client, base, id)
     client = ensure_decom(client, base)
 
     {_client, snapshot, document} =
@@ -541,24 +540,25 @@ defmodule EarendilSeed do
     {index, id, snapshot["token"], review?, switch?}
   end
 
-  defp ensure_source(client, base, name) do
+  defp managed_source(client, base, spacecraft_id) do
     {client, sources} = request!(client, :get, base <> "/source-endpoints")
-    source = Enum.find(sources, &(&1["source_ref"] == name))
 
-    {client, source} =
-      if source do
-        {client, source}
-      else
-        request!(client, :post, base <> "/source-endpoints", %{
-          source_endpoint: %{
-            source_ref: name,
-            display_name: "#{name} TT&C",
-            metadata: %{"synthetic" => true, "fixture" => "reflect-orbital-v1"}
-          }
-        })
-      end
+    managed =
+      Enum.filter(sources, fn source ->
+        source["spacecraft_id"] == spacecraft_id and
+          get_in(source, ["metadata", "managed_by"]) == "spacecraft"
+      end)
 
-    {client, source["source_endpoint_id"] || fail!("configuration", "source id missing")}
+    case managed do
+      [%{"source_endpoint_id" => source_id}] when is_binary(source_id) ->
+        {client, source_id}
+
+      _ ->
+        fail!(
+          "configuration",
+          "#{spacecraft_id}: expected one managed source, found #{length(managed)}"
+        )
+    end
   end
 
   defp ensure_decom(client, base) do
@@ -579,17 +579,20 @@ defmodule EarendilSeed do
     workspace = base <> "/configuration/workspace"
     {client, snapshot} = request!(client, :get, workspace)
 
-    document =
+    expected_document =
       snapshot["document"]
       |> Map.put("catalog_revision_id", revision_id)
       |> Map.put("telemetry_source_endpoint_id", source_id)
       |> Map.put("handled_apids", apids)
 
     snapshot =
-      if snapshot["saved_version"] && snapshot["document"] == document &&
+      if snapshot["saved_version"] && snapshot["document"] == expected_document &&
            snapshot["external_changes"] == false do
         snapshot
       else
+        # A null source tells the server to resolve this craft's managed endpoint.
+        document = Map.put(expected_document, "telemetry_source_endpoint_id", nil)
+
         {_, saved} =
           request!(client, :put, workspace <> "/draft", %{
             token: snapshot["token"],
@@ -599,7 +602,10 @@ defmodule EarendilSeed do
         saved
       end
 
-    {client, snapshot, document}
+    unless get_in(snapshot, ["document", "telemetry_source_endpoint_id"]) == source_id,
+      do: fail!("configuration", "#{base}: draft source differs from the managed endpoint")
+
+    {client, snapshot, expected_document}
   end
 
   defp review_configurations(client, approver, mission_id, reviews) do
