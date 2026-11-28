@@ -5,8 +5,10 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
   import ExUnit.CaptureLog
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
+  alias Cadence.Comms.{GroundStation, GroundStationStore}
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact}
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.OperationalEvents
   alias Cadence.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
   alias Cadence.Protocol.RecordArchive.Postgres.TransferFrameRecordRow
   alias Cadence.ProviderAdapters.TCPSocket.Instrumentation, as: TCPSocketInstrumentation
@@ -104,6 +106,18 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
     frame_size = 10
     downlink_path_id = "tcp-downlink-path-" <> fixture_id
     provider_binding_id = "tcp-downlink-provider-" <> fixture_id
+    transport_id = "tcp-transport-" <> fixture_id
+
+    {:ok, station} =
+      GroundStationStore.persist_ground_station(
+        organization_id,
+        GroundStation.new(%{
+          mission_id: mission_id,
+          ground_station_id: "tcp-station-" <> fixture_id,
+          display_name: "TCP test station",
+          metadata: %{"provider_station_ref" => "provider-station"}
+        })
+      )
 
     realized_contact =
       RealizedContact.new(%{
@@ -113,6 +127,7 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
         source_endpoint_refs: [persisted_source_endpoint.source_endpoint_id],
         clock_mode: :live,
         initial_time: DateTime.utc_now(),
+        metadata: %{"ground_station_ref" => "provider-station"},
         paths: [
           Path.new(%{
             path_id: "tcp-uplink-path-" <> fixture_id,
@@ -129,10 +144,12 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
               ProviderBinding.new(%{
                 provider_binding_id: provider_binding_id,
                 adapter_key: :tcp_socket,
+                metadata: %{"materialized_from_transport_id" => transport_id},
                 configuration: %{
                   mode: :listen,
                   expected_peer_addresses: ["127.0.0.1/32", "::1/128"],
                   port: 0,
+                  quiet_connection_ms: 60_000,
                   ingress_protocol_family: :tm,
                   frame_size: frame_size,
                   ingress_metadata: %{
@@ -188,6 +205,16 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
     end)
 
     assert count_for_mission(TransferFrameRecordRow, :frame_record_id, mission_id) == 2
+
+    assert [connecting, connected] =
+             connection_intervals(organization_id, mission_id, transport_id)
+
+    assert connecting.payload["connection_state"] == "connecting"
+    assert connected.payload["connection_state"] == "connected"
+    assert connecting.ends_at == connected.starts_at
+    assert connected.ends_at == nil
+    assert connected.payload["realized_contact_id"] == realized_contact.realized_contact_id
+    assert connected.payload["ground_station_id"] == station.ground_station_id
 
     first_frame_rows =
       TransferFrameRecordRow
@@ -327,6 +354,14 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
     assert journal.tail == captured_bytes + accepted_bytes
     assert journal.cursors == %{processing: journal.tail, archive: journal.tail}
     assert Cadence.Runtime.running_mission_ids() == []
+
+    assert [_, closed_connected, disconnected] =
+             connection_intervals(organization_id, mission_id, transport_id)
+
+    assert closed_connected.interval_id == connected.interval_id
+    assert closed_connected.ends_at == disconnected.starts_at
+    assert disconnected.payload["connection_state"] == "disconnected"
+    assert disconnected.subject_id == transport_id
 
     checkpoint =
       refreshed_provider_runtime_snapshot.ingress_journal.stream_path
@@ -621,6 +656,13 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
     assert source =~ "ProviderIngressExecutor.notify_when_below"
     assert source =~ ":provider_ingress_capacity_available"
     assert source =~ "IngressJournal.append_stream"
+  end
+
+  defp connection_intervals(org, mission, transport_id) do
+    OperationalEvents.connection_state_intervals(org, mission,
+      observable_id: "comms.transport.connection_state",
+      transport_id: transport_id
+    )
   end
 
   defp assert_eventually(fun, attempts \\ 20)
