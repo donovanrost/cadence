@@ -3,27 +3,30 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { defineComponent, h } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { missionId, spacecraftId } from "@/api/index.ts";
-import RelayRefusalsCallout from "./RelayRefusalsCallout.vue";
 import SpacecraftProtocolPanel from "./SpacecraftProtocolPanel.vue";
-import { OPEN_REFUSALS_POLL_MS } from "./useOpenRefusals.ts";
+import { TELEMETRY_REFETCH_MS } from "./useOpenRefusals.ts";
 
-const live = vi.hoisted(() => ({ connection: { value: "live" as string } }));
-vi.mock("@/live/index.ts", async (original) => {
-  const { ref: vueRef } = await import("vue");
-  const connection = vueRef("live");
-  live.connection = connection;
-  return {
-    ...(await original<typeof import("@/live/index.ts")>()),
-    useConnection: () => connection,
-  };
-});
+/** Invalidations the shared read registers, by resource, with their throttle. */
+const live = vi.hoisted(() => ({
+  subs: [] as { resources: readonly string[]; cb: () => void; throttleMs: number | undefined }[],
+}));
+vi.mock("@/live/index.ts", async (original) => ({
+  ...(await original<typeof import("@/live/index.ts")>()),
+  useMissionInvalidation: (
+    _m: unknown,
+    resources: readonly string[],
+    cb: () => void,
+    options: { throttleMs?: number } = {},
+  ) => {
+    live.subs.push({ resources, cb, throttleMs: options.throttleMs });
+  },
+}));
 afterEach(() => {
   vi.unstubAllGlobals();
-  vi.useRealTimers();
-  live.connection.value = "live";
+  live.subs.length = 0;
 });
 
-/** #1211: Now's callout and Investigate's panel share one open-refusals read, polled every 30 s. */
+/** #1211: Investigate's Protocol panel, and the open-refusals read it shares (invalidated, #1238). */
 const relay = { id: "ep-relay-3", label: "RELAY-3 downlink" };
 const refusal = (n: number, cause: string) => ({
   spacecraft: { id: `sc-${n}`, name: `EARENDIL-${n}`, scid: n },
@@ -48,7 +51,7 @@ const anomaly = (i: number) => ({
   detail: { expected_scid: 1, observed_scid: 9 },
 });
 
-function server(o: { receipts?: string; truncated?: boolean; fail?: boolean } = {}) {
+function server(o: { fail?: boolean } = {}) {
   const asked: URL[] = [];
   vi.stubGlobal("fetch", (input: string) => {
     const url = new URL(input, "http://x");
@@ -61,8 +64,8 @@ function server(o: { receipts?: string; truncated?: boolean; fail?: boolean } = 
             data: {
               observed_at: "2026-11-28T19:45:00Z",
               window_s: 900,
-              receipts: o.receipts ?? "ok",
-              truncated: o.truncated ?? false,
+              receipts: "ok",
+              truncated: false,
               refusals: [
                 refusal(1, "partition_not_running"),
                 refusal(2, "partition_not_running"),
@@ -90,7 +93,9 @@ function server(o: { receipts?: string; truncated?: boolean; fail?: boolean } = 
   return asked;
 }
 
-function render(component: ReturnType<typeof defineComponent>) {
+const panel = (sc: string) =>
+  h(SpacecraftProtocolPanel, { missionId: missionId("m-1"), spacecraftId: spacecraftId(sc) });
+function render(sc: readonly string[]) {
   const stub = { template: "<div />" };
   const router = createRouter({
     history: createMemoryHistory(),
@@ -99,94 +104,63 @@ function render(component: ReturnType<typeof defineComponent>) {
       { path: "/protocol", name: "ops.protocol", component: stub },
     ],
   });
-  return mount(component, { global: { plugins: [router] } });
+  return mount(
+    defineComponent(() => () => h("div", sc.map(panel))),
+    {
+      global: { plugins: [router] },
+    },
+  );
 }
-const callout = defineComponent(
-  () => () => h(RelayRefusalsCallout, { missionId: missionId("m-1") }),
-);
-const both = defineComponent(
-  () => () =>
-    h("div", [
-      h(RelayRefusalsCallout, { missionId: missionId("m-1") }),
-      h(SpacecraftProtocolPanel, {
-        missionId: missionId("m-1"),
-        spacecraftId: spacecraftId("sc-3"),
-      }),
-    ]),
-);
+const refusalReads = (asked: readonly URL[]) =>
+  asked.filter((u) => u.pathname.endsWith("/open-refusals")).length;
 
-describe("Now's relay refusals (#1211)", () => {
-  it("says one line per relay and cause, each to Telemetry › Protocol", async () => {
-    server();
-    const w = render(callout);
-    await flushPromises();
-    const links = w.findAll("a");
-    expect(links.map((a) => a.text())).toEqual([
-      "Telemetry from 2 spacecraft isn't getting through RELAY-3 downlink: their partitions aren't running (since 11-28 19:01Z).",
-      "Telemetry from EARENDIL-3 (SCID 3) isn't getting through RELAY-3 downlink: Cadence had already stopped trying its partition (since 11-28 19:03Z).",
-    ]);
-    expect(links[0]?.attributes("href")).toBe("/protocol?kind=relay_origin_unavailable");
-    expect(w.text()).toContain("Raw evidence is kept and can be replayed.");
-    w.unmount();
-  });
-
-  it("never reads as current when it can't know: offline, degraded receipts, a cut list", async () => {
-    server({ receipts: "degraded", truncated: true });
-    const w = render(callout);
-    await flushPromises();
-    expect(w.text()).toContain("May be out of date: Cadence couldn't read when these spacecraft");
-    expect(w.text()).toContain("More than 200 are refused; the list is cut.");
-    live.connection.value = "offline";
-    await flushPromises();
-    expect(w.text()).toContain("Shown as read at 11-28 19:45Z: the live connection is down.");
-    w.unmount();
-  });
-
-  it("says it couldn't check when the read fails", async () => {
-    server({ fail: true });
-    const w = render(callout);
-    await flushPromises();
-    expect(w.text()).toBe("Couldn't check for refused relay telemetry.");
-    w.unmount();
-  });
-
-  it("polls every 30 s until the invalidate topic lands", async () => {
-    vi.useFakeTimers();
+describe("Investigate's Protocol panel (#1211)", () => {
+  it("shows only this craft's refusal and its newest five, asking for six", async () => {
     const asked = server();
-    const w = render(callout);
+    const w = render(["sc-3"]);
     await flushPromises();
-    await vi.advanceTimersByTimeAsync(OPEN_REFUSALS_POLL_MS);
+    const list = asked.find((u) => u.pathname.endsWith("/protocol-anomalies"));
+    expect(list?.searchParams.get("spacecraft_id")).toBe("sc-3");
+    expect(list?.searchParams.get("limit")).toBe("6");
+    expect(w.text()).toContain("Telemetry from EARENDIL-3 (SCID 3) isn't getting through");
+    expect(w.text()).not.toContain("2 spacecraft");
+    expect(w.findAll("li")).toHaveLength(5);
+    expect(w.text()).toContain("Expected SCID 1, saw 9");
+    expect(w.text()).toContain("All of them in Telemetry › Protocol");
+    w.unmount();
+  });
+
+  it("says it couldn't check when the shared read fails, never that nothing is refused", async () => {
+    server({ fail: true });
+    const w = render(["sc-3"]);
     await flushPromises();
-    expect(asked.filter((u) => u.pathname.endsWith("/open-refusals"))).toHaveLength(2);
+    expect(w.text()).toContain("Couldn't check for refused relay telemetry.");
     w.unmount();
   });
 });
 
-describe("Investigate's Protocol panel (#1211)", () => {
-  it("says it couldn't check when the shared read fails, never that nothing is refused", async () => {
-    server({ fail: true });
-    const w = render(both);
+describe("the shared open-refusals read (#1211, #1238)", () => {
+  it("is read once for every panel showing", async () => {
+    const asked = server();
+    const w = render(["sc-1", "sc-3"]);
     await flushPromises();
-    const panel = w.findComponent(SpacecraftProtocolPanel);
-    expect(panel.text()).toContain("Couldn't check for refused relay telemetry.");
+    expect(refusalReads(asked)).toBe(1);
     w.unmount();
   });
 
-  it("shares Now's open-refusals read, and shows only this craft's refusal and newest five", async () => {
+  it("refetches on protocol_anomalies, and on telemetry throttled, never on a timer", async () => {
     const asked = server();
-    const w = render(both);
+    const w = render(["sc-3"]);
     await flushPromises();
-    expect(asked.filter((u) => u.pathname.endsWith("/open-refusals"))).toHaveLength(1);
-    const list = asked.find((u) => u.pathname.endsWith("/protocol-anomalies"));
-    expect(list?.searchParams.get("spacecraft_id")).toBe("sc-3");
-    // Five are shown; one more is asked for, to know whether to say "All of them".
-    expect(list?.searchParams.get("limit")).toBe("6");
-    const panel = w.findComponent(SpacecraftProtocolPanel);
-    expect(panel.text()).toContain("Telemetry from EARENDIL-3 (SCID 3) isn't getting through");
-    expect(panel.text()).not.toContain("2 spacecraft");
-    expect(panel.findAll("li")).toHaveLength(5);
-    expect(panel.text()).toContain("Expected SCID 1, saw 9");
-    expect(panel.text()).toContain("All of them in Telemetry › Protocol");
+    const anomalies = live.subs.find((s) => s.resources.includes("protocol_anomalies"));
+    const telemetry = live.subs.find(
+      (s) => s.resources.includes("telemetry") && s.throttleMs === TELEMETRY_REFETCH_MS,
+    );
+    expect(anomalies).toBeDefined();
+    expect(telemetry).toBeDefined();
+    anomalies?.cb();
+    await flushPromises();
+    expect(refusalReads(asked)).toBe(2);
     w.unmount();
   });
 });

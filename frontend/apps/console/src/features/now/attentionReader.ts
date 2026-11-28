@@ -26,6 +26,7 @@ import { providerChangeReader } from "./providerChangeReader.ts";
 import { replayConflictFields, replayConflictPaths } from "./replayConflictFields.ts";
 import { runtimeFields } from "./runtimeFields.ts";
 import { scidMismatchFields } from "./scidMismatch.ts";
+import { relayRefusalFields } from "./relayRefusal.ts";
 import { withdrawalReader } from "./withdrawnComposition.ts";
 
 /**
@@ -306,6 +307,8 @@ export const attentionReader = d.object({
   ...journalDiskFields,
   /** contact_scid_mismatch (U81 §2): the pass's craft and its refused frames. */
   ...scidMismatchFields,
+  /** relay_refusal (#1211): the relay, how many craft, and whether the read can be trusted. */
+  ...relayRefusalFields,
   /** replay_conflict (U84): the stuck unit, who it affects, its buffer and its ack note. */
   ...replayConflictFields,
   /** mission_runtime (U91): the field that failed to verify, and the pass at stake. */

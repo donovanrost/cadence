@@ -23,6 +23,7 @@ import { changeEvidence, changeTitle, pastDeadline } from "./providerChange.ts";
 import { GROUP_AT, type QueueItem } from "./queue.ts";
 import { runtimeRow } from "./runtime.ts";
 import { scidMismatchRow } from "./scidMismatch.ts";
+import { relayRefusalRow } from "./relayRefusal.ts";
 import { stuckRow, tagStuck } from "./stuckRow.ts";
 import { FOLD_AT, foldedSettlementRow, foldKey, type Settlement } from "./settlement.ts";
 import { missedPassRows, stationRow, type MissedItem } from "./sources.ts";
@@ -225,6 +226,8 @@ function rowFor(
         return [expiredRow(base(item), item.id, a, item.spacecraft[0]?.name ?? null, now)];
       if (a.source === "contact_scid_mismatch")
         return [scidMismatchRow(base(item), item.id, a, item.spacecraft[0]?.name ?? null, now)];
+      if (a.source === "relay_refusal")
+        return [relayRefusalRow(base(item), item.id, a, item.spacecraft, item.since, now)];
       if (a.source === "replay_conflict") return [stuckRow(base(item), item.id, a, now)];
       if (a.source === "model_approval_withdrawn") {
         const row = withdrawnRow(base(item), item.id, a, item.spacecraft[0] ?? null);

@@ -14,11 +14,21 @@ vi.mock("@/shell/index.ts", async (original) => ({
       organization: { id: "org-1", capabilities: [] },
     })),
 }));
+const live = vi.hoisted(() => ({ subs: [] as { resources: readonly string[]; cb: () => void }[] }));
+vi.mock("@/live/index.ts", async (original) => ({
+  ...(await original<typeof import("@/live/index.ts")>()),
+  useMissionInvalidation: (_m: unknown, resources: readonly string[], cb: () => void) => {
+    live.subs.push({ resources, cb });
+  },
+}));
 vi.mock("@/features/fleet/index.ts", async (original) => ({
   ...(await original<typeof import("@/features/fleet/index.ts")>()),
   useFleet: () => ({ state: shallowRef({ status: "ready", value: { spacecraft: [] } }) }),
 }));
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  live.subs.length = 0;
+});
 
 /** #1211: Telemetry › Protocol reads its findings and a page of anomalies, filters by the URL. */
 const relay = { id: "ep-relay-3", label: "RELAY-3 downlink" };
@@ -136,6 +146,20 @@ describe("Telemetry › Protocol (#1211)", () => {
     const from = Date.parse(list?.searchParams.get("from") ?? "");
     expect(Date.now() - from).toBeGreaterThan(6.9 * 86_400_000);
     expect(w.text()).toContain("Clear filters");
+    w.unmount();
+  });
+
+  it("reads both again when protocol anomalies are written (#1238)", async () => {
+    const asked = server();
+    const { w } = await screen();
+    const reads = () =>
+      asked.filter(
+        (u) => u.pathname.endsWith("/summary") || u.pathname.endsWith("/protocol-anomalies"),
+      ).length;
+    expect(reads()).toBe(2);
+    for (const s of live.subs) if (s.resources.includes("protocol_anomalies")) s.cb();
+    await flushPromises();
+    expect(reads()).toBe(4);
     w.unmount();
   });
 
