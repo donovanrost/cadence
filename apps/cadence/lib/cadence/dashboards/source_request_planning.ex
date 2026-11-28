@@ -196,7 +196,6 @@ defmodule Cadence.Dashboards.SourceRequestPlanning do
           :source_health_transitions,
           :source_watermark_events,
           :source_capability_postures,
-          :telemetry_backfill_lifecycle,
           :telemetry_revision_decisions
         ],
         families: [
@@ -205,7 +204,6 @@ defmodule Cadence.Dashboards.SourceRequestPlanning do
           :source_health,
           :source_watermarks,
           :source_capabilities,
-          :telemetry_backfills,
           :telemetry_revisions
         ],
         temporal?: temporal?,

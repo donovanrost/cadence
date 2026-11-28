@@ -35,7 +35,6 @@ defmodule Cadence.Dashboards.EvidenceRef do
     :transport_action_request,
     :transport_capability_record,
     :telemetry_revision_decision_event,
-    :telemetry_backfill_lifecycle_event,
     :contact,
     :scheduled_contact,
     :realized_contact,
@@ -77,7 +76,6 @@ defmodule Cadence.Dashboards.EvidenceRef do
           | :transport_action_request
           | :transport_capability_record
           | :telemetry_revision_decision_event
-          | :telemetry_backfill_lifecycle_event
           | :contact
           | :scheduled_contact
           | :realized_contact

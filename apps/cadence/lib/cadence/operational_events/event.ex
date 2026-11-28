@@ -33,7 +33,7 @@ defmodule Cadence.OperationalEvents.Event do
     TransportTimerEvent
   }
 
-  alias Cadence.Telemetry.Storage.{BackfillLifecycleEvent, ObservationIdentityDecisionEvent}
+  alias Cadence.Telemetry.Storage.ObservationIdentityDecisionEvent
 
   @categories [
     :catalog,
@@ -80,7 +80,6 @@ defmodule Cadence.OperationalEvents.Event do
     :data_source_binding_event,
     :dashboard_lifecycle_event,
     :source_capability_posture,
-    :telemetry_backfill_lifecycle_event,
     :telemetry_observation_identity_decision_event,
     :source_health_event,
     :source_watermark_event,
@@ -143,7 +142,6 @@ defmodule Cadence.OperationalEvents.Event do
           | :data_source_binding_event
           | :dashboard_lifecycle_event
           | :source_capability_posture
-          | :telemetry_backfill_lifecycle_event
           | :telemetry_observation_identity_decision_event
           | :source_health_event
           | :source_watermark_event
@@ -729,55 +727,6 @@ defmodule Cadence.OperationalEvents.Event do
     |> compact()
   end
 
-  @spec from_backfill_lifecycle_event(BackfillLifecycleEvent.t()) :: t()
-  def from_backfill_lifecycle_event(%BackfillLifecycleEvent{} = lifecycle_event) do
-    new(%{
-      event_id:
-        "operational_event:telemetry_backfill_lifecycle_event:#{lifecycle_event.backfill_lifecycle_event_id}",
-      organization_id: lifecycle_event.organization_id,
-      mission_id: lifecycle_event.mission_id,
-      occurred_at: lifecycle_event.occurred_at,
-      recorded_at: lifecycle_event.occurred_at,
-      category: :telemetry,
-      kind: backfill_lifecycle_kind(lifecycle_event.event_type),
-      severity: backfill_lifecycle_severity(lifecycle_event.event_type),
-      actor: telemetry_actor(lifecycle_event.actor_kind, lifecycle_event.actor_id),
-      subject: telemetry_subject(lifecycle_event),
-      scope: telemetry_data_management_scope(lifecycle_event),
-      causality: %{
-        correlation_id: lifecycle_event.backfill_run_id,
-        source_record_kind: :telemetry_backfill_lifecycle_event,
-        source_record_id: lifecycle_event.backfill_lifecycle_event_id,
-        job_id: payload_job_id(lifecycle_event.payload),
-        replay_run_id: lifecycle_event.replay_run_id,
-        import_run_id: import_run_id(lifecycle_event)
-      },
-      payload:
-        Map.merge(telemetry_data_management_scope(lifecycle_event), %{
-          backfill_lifecycle_event_id: lifecycle_event.backfill_lifecycle_event_id,
-          backfill_run_id: lifecycle_event.backfill_run_id,
-          event_type: lifecycle_event.event_type,
-          source_from: lifecycle_event.source_from,
-          source_to: lifecycle_event.source_to,
-          receipt_from: lifecycle_event.receipt_from,
-          receipt_to: lifecycle_event.receipt_to,
-          sample_count: lifecycle_event.sample_count,
-          authority: lifecycle_event.authority,
-          reason: lifecycle_event.reason,
-          lifecycle_payload: lifecycle_event.payload
-        }),
-      current: %{
-        event_type: lifecycle_event.event_type,
-        authority: lifecycle_event.authority,
-        reason: lifecycle_event.reason,
-        source_from: lifecycle_event.source_from,
-        source_to: lifecycle_event.source_to,
-        sample_count: lifecycle_event.sample_count
-      },
-      metadata: lifecycle_event.payload
-    })
-  end
-
   @spec from_observation_identity_decision_event(ObservationIdentityDecisionEvent.t()) :: t()
   def from_observation_identity_decision_event(
         %ObservationIdentityDecisionEvent{} = decision_event
@@ -815,54 +764,6 @@ defmodule Cadence.OperationalEvents.Event do
     })
   end
 
-  defp backfill_lifecycle_kind(:backfill_requested), do: :telemetry_backfill_requested
-  defp backfill_lifecycle_kind(:backfill_approved), do: :telemetry_backfill_approved
-  defp backfill_lifecycle_kind(:backfill_rejected), do: :telemetry_backfill_rejected
-  defp backfill_lifecycle_kind(:backfill_started), do: :telemetry_backfill_started
-  defp backfill_lifecycle_kind(:backfill_completed), do: :telemetry_backfill_completed
-  defp backfill_lifecycle_kind(:backfill_failed), do: :telemetry_backfill_failed
-  defp backfill_lifecycle_kind(:backfill_retried), do: :telemetry_backfill_retried
-
-  defp backfill_lifecycle_kind(:backfill_missing_replacement_inspected),
-    do: :telemetry_backfill_missing_replacement_inspected
-
-  defp backfill_lifecycle_kind(:backfill_stale_replacement_inspected),
-    do: :telemetry_backfill_stale_replacement_inspected
-
-  defp backfill_lifecycle_kind(:backfill_stale_replacement_requeued),
-    do: :telemetry_backfill_stale_replacement_requeued
-
-  defp backfill_lifecycle_kind(:import_requested), do: :telemetry_import_requested
-  defp backfill_lifecycle_kind(:import_approved), do: :telemetry_import_approved
-  defp backfill_lifecycle_kind(:import_rejected), do: :telemetry_import_rejected
-  defp backfill_lifecycle_kind(:import_started), do: :telemetry_import_started
-  defp backfill_lifecycle_kind(:import_completed), do: :telemetry_import_completed
-  defp backfill_lifecycle_kind(:import_failed), do: :telemetry_import_failed
-  defp backfill_lifecycle_kind(:import_retried), do: :telemetry_import_retried
-
-  defp backfill_lifecycle_kind(:import_missing_replacement_inspected),
-    do: :telemetry_import_missing_replacement_inspected
-
-  defp backfill_lifecycle_kind(:import_stale_replacement_inspected),
-    do: :telemetry_import_stale_replacement_inspected
-
-  defp backfill_lifecycle_kind(:import_stale_replacement_requeued),
-    do: :telemetry_import_stale_replacement_requeued
-
-  defp backfill_lifecycle_kind(:late_data_accepted), do: :telemetry_late_data_accepted
-  defp backfill_lifecycle_kind(:late_data_rejected), do: :telemetry_late_data_rejected
-  defp backfill_lifecycle_kind(:unknown), do: :telemetry_backfill_lifecycle_unknown
-
-  defp backfill_lifecycle_severity(event_type)
-       when event_type in [:backfill_failed, :import_failed],
-       do: :error
-
-  defp backfill_lifecycle_severity(event_type)
-       when event_type in [:backfill_rejected, :import_rejected, :late_data_rejected, :unknown],
-       do: :warning
-
-  defp backfill_lifecycle_severity(_event_type), do: :info
-
   defp observation_identity_decision_kind(:mark_canonical),
     do: :telemetry_observation_marked_canonical
 
@@ -896,22 +797,6 @@ defmodule Cadence.OperationalEvents.Event do
 
   defp user_or_system_actor(_actor_id), do: %{kind: :system}
 
-  defp telemetry_subject(%BackfillLifecycleEvent{} = event) do
-    cond do
-      is_binary(event.point_id) and event.point_id != "" ->
-        %{kind: :telemetry_point, id: event.point_id}
-
-      is_binary(event.observable_id) and event.observable_id != "" ->
-        %{kind: :telemetry_point, id: event.observable_id}
-
-      is_binary(event.data_source_id) and event.data_source_id != "" ->
-        %{kind: :data_source, id: event.data_source_id}
-
-      true ->
-        nil
-    end
-  end
-
   defp telemetry_data_management_scope(event) do
     %{
       logical_source: :telemetry,
@@ -924,26 +809,6 @@ defmodule Cadence.OperationalEvents.Event do
     }
     |> compact()
   end
-
-  defp payload_job_id(payload) when is_map(payload) do
-    Map.get(payload, :job_id) || Map.get(payload, "job_id")
-  end
-
-  defp payload_job_id(_payload), do: nil
-
-  defp import_run_id(%BackfillLifecycleEvent{event_type: event_type, backfill_run_id: run_id})
-       when event_type in [
-              :import_requested,
-              :import_approved,
-              :import_rejected,
-              :import_started,
-              :import_completed,
-              :import_failed,
-              :import_retried
-            ],
-       do: run_id
-
-  defp import_run_id(%BackfillLifecycleEvent{}), do: nil
 
   defp normalize_actor(actor) when is_map(actor) do
     actor

@@ -398,21 +398,6 @@ defmodule Cadence do
     |> System.convert_time_unit(:native, :microsecond)
   end
 
-  @spec list_telemetry_backfill_lifecycle_events(binary(), keyword()) :: [
-          Cadence.Telemetry.Storage.BackfillLifecycleEvent.t()
-        ]
-  def list_telemetry_backfill_lifecycle_events(mission_id, opts \\ [])
-      when is_binary(mission_id) and is_list(opts) do
-    TelemetryStorage.list_backfill_lifecycle_events(mission_id, opts)
-  end
-
-  @spec fetch_telemetry_backfill_lifecycle_event(binary(), keyword()) ::
-          Cadence.Telemetry.Storage.BackfillLifecycleEvent.t() | nil
-  def fetch_telemetry_backfill_lifecycle_event(backfill_lifecycle_event_id, opts \\ [])
-      when is_binary(backfill_lifecycle_event_id) and is_list(opts) do
-    TelemetryStorage.fetch_backfill_lifecycle_event(backfill_lifecycle_event_id, opts)
-  end
-
   @spec list_telemetry_observation_identity_decision_events(binary(), keyword()) :: [
           Cadence.Telemetry.Storage.ObservationIdentityDecisionEvent.t()
         ]

@@ -12,8 +12,6 @@ defmodule Cadence.Telemetry.Storage do
   alias Cadence.Projections.DataSources.Watermarks, as: SourceWatermarks
 
   alias Cadence.Telemetry.Storage.{
-    BackfillLifecycleEvent,
-    BackfillLifecycleEvents,
     ObservationEnvelope,
     ObservationIdentityDecisionEvent,
     ObservationIdentityState,
@@ -226,18 +224,6 @@ defmodule Cadence.Telemetry.Storage do
   def list_observation_identity_states(mission_id, opts \\ [])
       when is_binary(mission_id) and is_list(opts) do
     ObservationIdentityStates.list(mission_id, opts)
-  end
-
-  @spec list_backfill_lifecycle_events(binary(), keyword()) :: [BackfillLifecycleEvent.t()]
-  def list_backfill_lifecycle_events(mission_id, opts \\ [])
-      when is_binary(mission_id) and is_list(opts) do
-    BackfillLifecycleEvents.list_events(mission_id, opts)
-  end
-
-  @spec fetch_backfill_lifecycle_event(binary(), keyword()) :: BackfillLifecycleEvent.t() | nil
-  def fetch_backfill_lifecycle_event(backfill_lifecycle_event_id, opts \\ [])
-      when is_binary(backfill_lifecycle_event_id) and is_list(opts) do
-    BackfillLifecycleEvents.fetch_event(backfill_lifecycle_event_id, opts)
   end
 
   @spec writer_module() :: module()

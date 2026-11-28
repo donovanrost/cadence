@@ -14,8 +14,6 @@ defmodule Cadence.Dashboards.Sources.Events.Reads do
   @type source_watermark_events_fun :: (binary() | nil, binary(), keyword() -> [struct()])
   @type source_capability_posture_events_fun :: (binary() | nil, binary(), keyword() ->
                                                    [struct()])
-  @type telemetry_backfill_lifecycle_events_fun :: (binary() | nil, binary(), keyword() ->
-                                                      [struct()])
   @type telemetry_revision_decision_events_fun :: (binary() | nil, binary(), keyword() ->
                                                      [struct()])
 
@@ -109,34 +107,6 @@ defmodule Cadence.Dashboards.Sources.Events.Reads do
     opts
     |> maybe_put_scope_filters(request)
     |> maybe_put_telemetry_revision_filters(request)
-    |> maybe_rename_source_binding_filter()
-    |> Enum.reject(fn {_key, value} -> is_nil(value) or value == "" end)
-  end
-
-  def telemetry_backfill_lifecycle_opts(
-        %PlannedSourceRequest{} = request,
-        _source_binding,
-        limit
-      ) do
-    opts =
-      [
-        realm: get_attr(request.data_context, :realm),
-        limit: limit,
-        order: :asc
-      ]
-
-    opts =
-      case time_window(request) do
-        {%DateTime{} = from, %DateTime{} = to} ->
-          [{:source_from, from}, {:source_to, to} | opts]
-
-        _window ->
-          opts
-      end
-
-    opts
-    |> maybe_put_scope_filters(request)
-    |> maybe_put_telemetry_backfill_filters(request)
     |> maybe_rename_source_binding_filter()
     |> Enum.reject(fn {_key, value} -> is_nil(value) or value == "" end)
   end
@@ -258,26 +228,6 @@ defmodule Cadence.Dashboards.Sources.Events.Reads do
     )
   end
 
-  defp maybe_put_telemetry_backfill_filters(opts, %PlannedSourceRequest{} = request) do
-    telemetry_backfill_context = get_attr(request.sampling, :telemetry_backfill) || %{}
-
-    opts
-    |> maybe_put_filter(:data_source_id, get_attr(telemetry_backfill_context, :data_source_id))
-    |> maybe_put_filter(
-      :source_binding_id,
-      get_attr(telemetry_backfill_context, :source_binding_id)
-    )
-    |> maybe_put_filter(:observable_id, get_attr(telemetry_backfill_context, :observable_id))
-    |> maybe_put_filter(:point_id, get_attr(telemetry_backfill_context, :point_id))
-    |> maybe_put_filter(:event_type, get_attr(telemetry_backfill_context, :event_type))
-    |> maybe_put_filter(:authority, get_attr(telemetry_backfill_context, :authority))
-    |> maybe_put_filter(:backfill_run_id, get_attr(telemetry_backfill_context, :backfill_run_id))
-    |> maybe_put_filter(
-      :replay_run_id,
-      get_attr(telemetry_backfill_context, :replay_run_id) || replay_run_id(request)
-    )
-  end
-
   defp maybe_rename_source_binding_filter(opts) do
     case Keyword.pop(opts, :source_binding_id) do
       {nil, opts} -> opts
@@ -328,21 +278,6 @@ defmodule Cadence.Dashboards.Sources.Events.Reads do
     }
   end
 
-  def telemetry_backfill_lifecycle_event_cursor([]), do: nil
-
-  def telemetry_backfill_lifecycle_event_cursor(events) do
-    event = List.last(events)
-
-    %{
-      occurred_at: event.occurred_at,
-      backfill_lifecycle_event_id: event.backfill_lifecycle_event_id,
-      backfill_run_id: event.backfill_run_id,
-      event_type: event.event_type,
-      source_from: event.source_from,
-      source_to: event.source_to
-    }
-  end
-
   def telemetry_revision_decision_event_cursor([]), do: nil
 
   def telemetry_revision_decision_event_cursor(events) do
@@ -388,10 +323,6 @@ defmodule Cadence.Dashboards.Sources.Events.Reads do
     to: OperationalEvidence,
     as: :list_source_capability_posture_events
 
-  defdelegate default_telemetry_backfill_lifecycle_events(organization_id, mission_id, opts),
-    to: OperationalEvidence,
-    as: :list_telemetry_backfill_lifecycle_events
-
   defdelegate default_telemetry_revision_decision_events(organization_id, mission_id, opts),
     to: OperationalEvidence,
     as: :list_telemetry_revision_decision_events
@@ -435,7 +366,7 @@ defmodule Cadence.Dashboards.Sources.Events.Reads do
       datetime_sort(get_attr(event, :occurred_at) || get_attr(event, :observed_at)),
       get_attr(event, :mission_event_id) || get_attr(event, :source_health_event_id) ||
         get_attr(event, :source_watermark_event_id) ||
-        get_attr(event, :backfill_lifecycle_event_id) || get_attr(event, :decision_event_id) ||
+        get_attr(event, :decision_event_id) ||
         get_attr(event, :event_id) || source_capability_posture_record_id(event)
     }
   end

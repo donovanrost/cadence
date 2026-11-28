@@ -193,16 +193,6 @@ defmodule Cadence.Reads.OperationalEvidence do
     |> Enum.take(limit)
   end
 
-  def list_telemetry_backfill_lifecycle_events(organization_id, mission_id, opts) do
-    opts =
-      opts
-      |> Keyword.put(:organization_id, organization_id)
-      |> Keyword.delete(:dataset)
-      |> Keyword.delete(:order)
-
-    TelemetryStorage.list_backfill_lifecycle_events(mission_id, opts)
-  end
-
   def list_telemetry_revision_decision_events(organization_id, mission_id, opts) do
     opts =
       opts

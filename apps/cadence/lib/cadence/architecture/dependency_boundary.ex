@@ -149,10 +149,7 @@ defmodule Cadence.Architecture.DependencyBoundary do
        "lib/cadence/protocol/record_archive/postgres/"
      ], @protocol_record_archive_context},
     {["lib/cadence/projections/"], @projections_context},
-    {[
-       "lib/cadence/telemetry/storage/backfill_lifecycle_events/",
-       "lib/cadence/telemetry/storage/observation_identity_states/"
-     ], @telemetry_context},
+    {["lib/cadence/telemetry/storage/observation_identity_states/"], @telemetry_context},
     {[
        "lib/cadence/telemetry/sample_records/"
      ],

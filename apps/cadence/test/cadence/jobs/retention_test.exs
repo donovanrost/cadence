@@ -37,16 +37,13 @@ defmodule Cadence.Jobs.RetentionTest do
     old_running = job!(mission, "running", old, nil)
     old_unknown = job!(mission, "outcome_unknown", old, old)
 
-    old_workflow =
-      job!(mission, "completed", old, old, :telemetry_historical_data_workflow)
-
     recent_completed = job!(mission, "completed", old, recent)
     recent_failed = job!(mission, "failed", old, recent)
 
-    assert %{rows: 3, stopped: :done} =
+    assert %{rows: 2, stopped: :done} =
              Sweeper.sweep(Retention, nil, now: @now, chunk_rows: 1, pause_ms: 0)
 
-    for job <- [old_completed, old_failed, old_workflow] do
+    for job <- [old_completed, old_failed] do
       assert {:error, :job_not_found} = Jobs.fetch_job(job.job_id)
     end
 

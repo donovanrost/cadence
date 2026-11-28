@@ -17,7 +17,6 @@ defmodule Cadence.Dashboards.Sources.Events.RequestPlanning do
     :source_health_transitions,
     :source_watermark_events,
     :source_capability_postures,
-    :telemetry_backfill_lifecycle,
     :telemetry_revision_decisions
   ]
   @supported_sampling [:event_history]
@@ -42,7 +41,6 @@ defmodule Cadence.Dashboards.Sources.Events.RequestPlanning do
           :source_health,
           :source_watermarks,
           :source_capabilities,
-          :telemetry_backfills,
           :telemetry_revisions
         ],
         unsupported_families: [
@@ -285,18 +283,6 @@ defmodule Cadence.Dashboards.Sources.Events.RequestPlanning do
   defp normalize_product(:source_capability_postures), do: :source_capability_postures
   defp normalize_product("source_capability_postures"), do: :source_capability_postures
   defp normalize_product("source-capability-postures"), do: :source_capability_postures
-  defp normalize_product(:telemetry_backfill), do: :telemetry_backfill_lifecycle
-  defp normalize_product("telemetry_backfill"), do: :telemetry_backfill_lifecycle
-  defp normalize_product("telemetry-backfill"), do: :telemetry_backfill_lifecycle
-  defp normalize_product(:telemetry_backfills), do: :telemetry_backfill_lifecycle
-  defp normalize_product("telemetry_backfills"), do: :telemetry_backfill_lifecycle
-  defp normalize_product("telemetry-backfills"), do: :telemetry_backfill_lifecycle
-  defp normalize_product(:backfill_lifecycle), do: :telemetry_backfill_lifecycle
-  defp normalize_product("backfill_lifecycle"), do: :telemetry_backfill_lifecycle
-  defp normalize_product("backfill-lifecycle"), do: :telemetry_backfill_lifecycle
-  defp normalize_product(:telemetry_backfill_lifecycle), do: :telemetry_backfill_lifecycle
-  defp normalize_product("telemetry_backfill_lifecycle"), do: :telemetry_backfill_lifecycle
-  defp normalize_product("telemetry-backfill-lifecycle"), do: :telemetry_backfill_lifecycle
   defp normalize_product(:telemetry_revision), do: :telemetry_revision_decisions
   defp normalize_product("telemetry_revision"), do: :telemetry_revision_decisions
   defp normalize_product("telemetry-revision"), do: :telemetry_revision_decisions

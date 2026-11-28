@@ -24,7 +24,6 @@ defmodule Cadence.Dashboards.RuntimeFactConsumer do
   alias Cadence.Platform.EventBus
 
   alias Cadence.Telemetry.{
-    BackfillLifecycleChanged,
     ObservationIdentitySelectionChanged,
     ObservationIdentityStateChanged,
     ObservationsCommitted
@@ -197,12 +196,6 @@ defmodule Cadence.Dashboards.RuntimeFactConsumer do
     end)
   end
 
-  defp consume(%BackfillLifecycleChanged{} = event, state) do
-    event
-    |> backfill_filters()
-    |> RuntimeInvalidation.historical_data_changed(invalidation_opts(state))
-  end
-
   defp consume(%ObservationIdentitySelectionChanged{} = fact, state) do
     invalidate_revision_state(fact, state)
   end
@@ -261,28 +254,6 @@ defmodule Cadence.Dashboards.RuntimeFactConsumer do
       replay_run_id: fact.replay_run_id,
       observable: fact.observable_id
     }
-  end
-
-  defp backfill_filters(%BackfillLifecycleChanged{} = event) do
-    %{
-      organization_id: event.organization_id,
-      mission_id: event.mission_id,
-      logical_source: :telemetry,
-      data_source_id: event.data_source_id,
-      source_binding_id: event.binding_id,
-      realm: event.realm,
-      replay_run_id: event.replay_run_id,
-      observable: event.observable_id || event.point_id,
-      source_from: event.source_from,
-      source_to: event.source_to,
-      reason: event.reason,
-      evidence_ref: %{
-        kind: "telemetry_backfill_lifecycle_event",
-        id: event.backfill_lifecycle_event_id
-      }
-    }
-    |> Enum.reject(fn {_key, value} -> is_nil(value) end)
-    |> Map.new()
   end
 
   defp enabled?(%{enabled?: enabled?}) when is_boolean(enabled?), do: enabled?
