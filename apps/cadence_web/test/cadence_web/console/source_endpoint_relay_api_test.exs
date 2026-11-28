@@ -228,6 +228,27 @@ defmodule CadenceWeb.Console.SourceEndpointRelayAPITest do
     assert read(c)["source_ref"] == "relay-rx"
   end
 
+  # #1194's move: one reviewed set clears the old endpoint's reference, then gives the same
+  # reference to the managed endpoint. The order within the set makes it valid.
+  test "one reviewed set moves a provider reference from an old endpoint to the managed one", c do
+    managed = Cadence.SourceEndpoints.managed_source_endpoint_id(c.delivery)
+    craft = SpacecraftStore.fetch_spacecraft(c.org, c.mission, c.delivery) |> elem(1)
+    {:ok, _} = Cadence.SourceEndpoints.ensure_managed_source_endpoint(c.org, craft)
+    assert read(c)["source_ref"] == "relay-rx"
+
+    ops = [op(c.endpoint, "source_ref", nil), op(managed, "source_ref", "relay-rx")]
+
+    staged =
+      request(c.author, c.base <> "/config/stage", %{"summary" => "Move", "ops" => ops}, 201)
+
+    preview = request(c.author, set_path(c, staged) <> "/preview", %{}, 200)
+    assert preview["verdict"] == "go"
+
+    approve!(c, staged)
+    assert read(c, managed)["source_ref"] == "relay-rx"
+    assert read(c)["source_ref"] == nil
+  end
+
   defp spacecraft!(c, name, scid) do
     MissionReadModelFixtures.persist_api_spacecraft!(c.org, c.mission, %{
       display_name: name,
