@@ -21,6 +21,7 @@ defmodule Cadence.Reads.RawObservations do
 
   alias Cadence.Reads.Dashboards.ExplorationSampleValue
   alias Cadence.Reads.EntityNames
+  alias Cadence.Reads.Replay
   alias Cadence.Telemetry.{EffectiveSelection, HistoryStore, Sample, Storage}
 
   @default_limit 100
@@ -43,20 +44,12 @@ defmodule Cadence.Reads.RawObservations do
 
     with {:ok, after_key} <- decode_cursor(filters[:cursor]),
          {:ok, rows} <-
-           HistoryStore.observation_page(organization_id, mission_id, point_id,
-             spacecraft_id: filters[:spacecraft_id],
-             from: filters[:from],
-             to: filters[:to],
-             time_axis: axis,
-             validity_states: filters[:validity],
-             after: after_key,
-             limit: limit + 1
-           ) do
+           fetch(organization_id, mission_id, point_id, filters, axis, after_key, limit) do
       {page, more?} =
         if length(rows) > limit, do: {Enum.take(rows, limit), true}, else: {rows, false}
 
       names = EntityNames.load(organization_id, mission_id)
-      kept = effective_ids(organization_id, mission_id, page)
+      kept = effective_ids(organization_id, mission_id, page, filters[:realm])
 
       {:ok,
        %{
@@ -69,11 +62,49 @@ defmodule Cadence.Reads.RawObservations do
     end
   end
 
-  # The samples of the page the canonical selection keeps, from the identity states of just their
-  # identities (one statement).
-  defp effective_ids(_org, _mission, []), do: MapSet.new()
+  # The page's rows: the history store's for flight, simulation and rehearsal (their rows carry
+  # `realm`), the run's own outputs for a replay (#697: `Reads.Replay`, scoped by organization and
+  # mission). A replay has no recorded validity or revision: it is one coherent re-run.
+  defp fetch(
+         organization_id,
+         mission_id,
+         point_id,
+         %{realm: :replay} = filters,
+         axis,
+         after_key,
+         limit
+       ) do
+    {:ok,
+     Replay.telemetry_page(organization_id, mission_id, filters[:replay_run_id],
+       point_id: point_id,
+       spacecraft_id: filters[:spacecraft_id],
+       from: filters[:from],
+       to: filters[:to],
+       time_axis: axis,
+       after: after_key,
+       limit: limit + 1
+     )}
+  end
 
-  defp effective_ids(organization_id, mission_id, page) do
+  defp fetch(organization_id, mission_id, point_id, filters, axis, after_key, limit) do
+    HistoryStore.observation_page(organization_id, mission_id, point_id,
+      spacecraft_id: filters[:spacecraft_id],
+      from: filters[:from],
+      to: filters[:to],
+      time_axis: axis,
+      validity_states: filters[:validity],
+      realm: filters[:realm] || :flight,
+      after: after_key,
+      limit: limit + 1
+    )
+  end
+
+  # The samples of the page the canonical selection keeps, from the identity states of just their
+  # identities (one statement). A replay's are all its own.
+  defp effective_ids(_org, _mission, [], _realm), do: MapSet.new()
+  defp effective_ids(_org, _mission, page, :replay), do: MapSet.new(page, & &1.sample_id)
+
+  defp effective_ids(organization_id, mission_id, page, _realm) do
     identity_ids =
       page
       |> Enum.map(&storage(&1, "observation_identity_id"))

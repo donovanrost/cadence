@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.PointController do
 
   alias Cadence.Reads.Limits, as: LimitReads
   alias Cadence.Reads.{PointHistory, PointInfo}
-  alias CadenceWeb.Console.{PointJSON, Problem, WindowParams}
+  alias CadenceWeb.Console.{PointJSON, Problem, RealmParams, WindowParams}
 
   def history(conn, %{"point_id" => point_id} = params) do
     info = PointInfo.fetch(org_id(conn), mission_id(conn), point_id)
@@ -16,10 +16,18 @@ defmodule CadenceWeb.Console.PointController do
     with {:ok, window} <- WindowParams.parse(params, max_points: true),
          {:ok, window} <- time_axis(window, params["time_axis"]),
          {:ok, window} <- one_craft(window, info.kind),
+         {:ok, realm} <- RealmParams.resolve(conn, params),
+         window = Map.merge(window, %{realm: realm.realm, replay_run_id: realm.replay_run_id}),
          {:ok, history} <-
            PointHistory.load(org_id(conn), mission_id(conn), point_id, window) do
-      json(conn, %{data: PointJSON.history(point_id, window, history, info)})
+      data =
+        point_id
+        |> PointJSON.history(window, history, info)
+        |> Map.put(:source, RealmParams.source(realm))
+
+      json(conn, %{data: data})
     else
+      {:error, :replay_run_not_found} -> Problem.respond(conn, :replay_run_not_found)
       {:error, {:invalid_params, details}} -> Problem.respond(conn, :invalid_params, details)
       {:error, _reason} -> Problem.respond(conn, :history_unavailable)
     end

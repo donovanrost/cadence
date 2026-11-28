@@ -14,7 +14,7 @@ defmodule Cadence.Reads.PointHistory do
   current value at its right edge.
   """
 
-  alias Cadence.Reads.PointHistory.States
+  alias Cadence.Reads.PointHistory.{States, Window}
   alias Cadence.Reads.Telemetry, as: TelemetryReads
   alias Cadence.Telemetry.Sample
 
@@ -42,32 +42,30 @@ defmodule Cadence.Reads.PointHistory do
       q[:kind] in [:boolean, :text] ->
         States.load(organization_id, mission_id, point_id, q)
 
-      q[:time_axis] == :receipt_time ->
-        receipt_axis(organization_id, mission_id, point_id, q, width_ms)
+      # A replay's outputs and the receipt axis read the raw window and bucket it here (#697, #695).
+      q[:realm] == :replay or q[:time_axis] == :receipt_time ->
+        raw_axis(organization_id, mission_id, point_id, q, width_ms)
 
       true ->
         generation_axis(organization_id, mission_id, point_id, q, width_ms)
     end
   end
 
-  # By receipt time (#695): the native decimation is `SAMPLE BY` the generation timestamp, so this
-  # reads the window's raw samples on the receipt clock, bounded, and buckets them here: `truncated`
-  # says when the cap cut it.
-  defp receipt_axis(organization_id, mission_id, point_id, %{from: from, to: to} = q, width_ms) do
-    {samples, truncated?} =
-      raw_samples(
-        organization_id,
-        mission_id,
-        point_id,
-        [spacecraft_id: q[:spacecraft_id], from_receipt_time: from, to_receipt_time: to],
-        q
-      )
+  # By receipt time (#695) or from a replay run (#697): the native decimation is `SAMPLE BY` the
+  # generation timestamp of the observations store, so this reads the window's raw samples on the
+  # chosen clock, bounded to the newest (`Window.capped/6`), and buckets them here: `truncated` says
+  # when the cap cut it.
+  defp raw_axis(organization_id, mission_id, point_id, %{from: from} = q, width_ms) do
+    axis = q[:time_axis] || :generation_time
+    cap = q[:raw_sample_limit] || @raw_sample_limit
 
-    {:ok, result(width_ms, bucket_samples(samples, from, width_ms, :receipt_time), truncated?)}
+    {samples, truncated?} = Window.capped(organization_id, mission_id, point_id, q, axis, cap)
+
+    {:ok, result(width_ms, bucket_samples(samples, from, width_ms, axis), truncated?)}
   end
 
-  # The window's raw samples, bounded: newest first with the limit, so the cap drops the oldest,
-  # then back in time order. `{samples, truncated?}`.
+  # The generation fallback's raw samples, bounded: newest first with the limit, so the cap drops the
+  # oldest, then back in time order. `{samples, truncated?}`.
   defp raw_samples(organization_id, mission_id, point_id, opts, q) do
     cap = q[:raw_sample_limit] || @raw_sample_limit
 
@@ -83,12 +81,13 @@ defmodule Cadence.Reads.PointHistory do
   end
 
   defp generation_axis(organization_id, mission_id, point_id, %{from: from, to: to} = q, width_ms) do
-    opts = [
-      spacecraft_id: q[:spacecraft_id],
-      from_observed_at: from,
-      to_observed_at: to,
-      bucket_width_ms: width_ms
-    ]
+    opts =
+      [
+        spacecraft_id: q[:spacecraft_id],
+        from_observed_at: from,
+        to_observed_at: to,
+        bucket_width_ms: width_ms
+      ] ++ Window.realm_opts(q[:realm])
 
     case TelemetryReads.decimated_sample_history_result(
            organization_id,

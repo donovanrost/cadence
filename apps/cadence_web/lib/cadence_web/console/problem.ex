@@ -19,6 +19,7 @@ defmodule CadenceWeb.Console.Problem do
     mission_not_found: {404, "Mission not found."},
     organization_not_found: {404, "Organization not found."},
     spacecraft_not_found: {404, "Spacecraft not found."},
+    replay_run_not_found: {404, "Replay run not found."},
     source_endpoint_not_found: {404, "Source endpoint not found."},
     # #889: element-set refusals; `details` names the field and why.
     element_set_unparseable: {422, "This element set can't be read."},

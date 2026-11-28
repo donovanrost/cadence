@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.ObservationController do
   use CadenceWeb, :controller
 
   alias Cadence.Reads.{PointInfo, RawObservations}
-  alias CadenceWeb.Console.{Problem, WindowParams}
+  alias CadenceWeb.Console.{Problem, RealmParams, WindowParams}
 
   @axes %{"receipt" => :receipt_time, "generation" => :generation_time}
   @validity RawObservations.validity_states()
@@ -17,6 +17,8 @@ defmodule CadenceWeb.Console.ObservationController do
     mission = conn.assigns.current_mission.mission_id
 
     with {:ok, filters} <- filters(params),
+         {:ok, realm} <- RealmParams.resolve(conn, params),
+         filters = Map.merge(filters, %{realm: realm.realm, replay_run_id: realm.replay_run_id}),
          {:ok, page} <- RawObservations.load(org, mission, point_id, filters) do
       info = PointInfo.fetch(org, mission, point_id)
 
@@ -27,6 +29,7 @@ defmodule CadenceWeb.Console.ObservationController do
           from: filters.from,
           to: filters.to,
           time_axis: if(filters.time_axis == :generation_time, do: "generation", else: "receipt"),
+          source: RealmParams.source(realm),
           observations: page.observations
         },
         meta: %{next_cursor: page.next_cursor}
@@ -37,6 +40,12 @@ defmodule CadenceWeb.Console.ObservationController do
 
       {:error, :unavailable} ->
         Problem.respond(conn, :history_unavailable)
+
+      {:error, :replay_run_not_found} ->
+        Problem.respond(conn, :replay_run_not_found)
+
+      {:error, {:invalid_params, details}} ->
+        Problem.respond(conn, :invalid_params, details)
 
       {:error, details} when is_map(details) ->
         Problem.respond(conn, :invalid_params, details)
