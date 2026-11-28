@@ -20,8 +20,11 @@ defmodule Cadence.Runtime.RelayHandoff do
   anomaly (counted by `[:cadence, :protocol, :relay, :refused]`, in the anomaly feed) and the rest
   of the evidence (the relay's own packets, the other crafts') proceeds and is acknowledged. The
   refused packets stay in the raw evidence in the ingress archive, so they can be replayed once
-  the partition is healthy. A refusal opens a `Breaker` for the endpoint for a cooldown: the
-  evidences that follow make one short attempt instead of waiting out the window again.
+  the partition is healthy. A refusal opens a `Breaker` for the endpoint (the standard three states):
+  while it is open the evidences that follow refuse that craft's packets **with no attempt**, so a
+  hung origin costs the stream nothing per evidence; after the cooldown exactly one evidence probes
+  with one attempt (the others refuse while it is in flight); success closes it, failure opens it
+  again.
 
   A retry of an evidence the journal did not acknowledge is safe: the relay partition answers the
   same evidence from its retained result, and an origin partition answers the same packets from
@@ -83,10 +86,31 @@ defmodule Cadence.Runtime.RelayHandoff do
       }
     end
 
-    # An endpoint given up on lately gets one attempt, not the whole window.
-    window =
-      if Breaker.open?(namespace, mission, endpoint, started), do: 0, else: settings[:window_ms]
+    lease = settings[:attempt_timeout_ms] + 1_000
 
+    case Breaker.acquire(namespace, mission, endpoint, started, lease) do
+      # Open, or a probe is already in flight: no attempt at all.
+      :refuse ->
+        {:unavailable, %{attempts: 0, elapsed_ms: 0, reason: "circuit_open"}}
+
+      # Half-open: this evidence is the one probe, with one attempt.
+      :probe ->
+        run_attempts(namespace, mission, endpoint, request, settings, started, 0)
+
+      :proceed ->
+        run_attempts(
+          namespace,
+          mission,
+          endpoint,
+          request,
+          settings,
+          started,
+          settings[:window_ms]
+        )
+    end
+  end
+
+  defp run_attempts(namespace, mission, endpoint, request, settings, started, window) do
     attempt_state = %{
       namespace: namespace,
       mission: mission,
@@ -99,11 +123,11 @@ defmodule Cadence.Runtime.RelayHandoff do
 
     case attempt(attempt_state, 1, nil) do
       {:ok, relayed} ->
-        Breaker.reset(namespace, mission, endpoint)
+        Breaker.success(namespace, mission, endpoint)
         {:ok, relayed}
 
       {:unavailable, info} ->
-        Breaker.trip(namespace, mission, endpoint, now_ms() + settings[:cooldown_ms])
+        Breaker.failure(namespace, mission, endpoint, now_ms(), settings[:cooldown_ms])
         {:unavailable, info}
     end
   end
@@ -111,13 +135,18 @@ defmodule Cadence.Runtime.RelayHandoff do
   defp attempt(state, n, backoff) do
     %{namespace: namespace, mission: mission, endpoint: endpoint, settings: settings} = state
 
-    case MissionCoordinator.process_relayed_packets(
-           namespace,
-           mission,
-           endpoint,
-           state.request.(),
-           settings[:attempt_timeout_ms]
-         ) do
+    outcome =
+      MissionCoordinator.process_relayed_packets(
+        namespace,
+        mission,
+        endpoint,
+        state.request.(),
+        settings[:attempt_timeout_ms]
+      )
+
+    emit_attempt(mission, endpoint, n, outcome)
+
+    case outcome do
       {:ok, relayed} ->
         {:ok, relayed}
 
@@ -143,6 +172,20 @@ defmodule Cadence.Runtime.RelayHandoff do
   end
 
   defp warn_first_failure(_attempt, _endpoint, _mission, _reason, _window), do: :ok
+
+  # One event per call to an origin partition: the number of attempts a hung origin costs.
+  defp emit_attempt(mission, endpoint, n, outcome) do
+    :telemetry.execute(
+      [:cadence, :protocol, :relay, :attempt],
+      %{count: 1},
+      %{
+        mission_id: mission,
+        origin_endpoint_id: endpoint,
+        attempt: n,
+        outcome: if(match?({:ok, _}, outcome), do: :ok, else: :error)
+      }
+    )
+  end
 
   defp next_backoff(nil, settings), do: settings[:backoff_initial_ms]
   defp next_backoff(previous, settings), do: min(previous * 2, settings[:backoff_max_ms])

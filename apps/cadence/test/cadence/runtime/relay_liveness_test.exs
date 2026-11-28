@@ -88,48 +88,79 @@ defmodule Cadence.Runtime.RelayLivenessTest do
     assert semantic(c) == before
   end
 
-  test "an endpoint given up on gets one attempt, not the whole window, until it recovers", c do
+  # The standard breaker: closed -> (window fails) -> open: NO attempt at all -> (cooldown) ->
+  # half-open: exactly one probe -> closed on success, open again on failure.
+  test "an open breaker makes no attempt; after the cooldown exactly one probe", c do
     namespace = ProcessNamespace.default()
-    frame = frames(50, 1, 21)
-    ev = evidence(c, frame, 0)
-
-    {:ok, relay_result} =
-      MissionCoordinator.process_telemetry_ingress(
-        namespace,
-        c.mission.mission_id,
-        ev
-      )
-
+    {ev, relay_result} = relayed_evidence(c)
     [packet] = relay_result.relayed_packet_records
     # An origin with no partition: every attempt fails at once.
     gone = "spacecraft_runtime:gone"
     with_gone = %{relay_result | relayed_packet_records: [%{packet | source_endpoint_ref: gone}]}
+    watch_attempts()
 
+    # Closed: the whole window.
     assert {:ok, first} = RelayHandoff.run(namespace, ev, with_gone)
     assert [%{metadata: %{attempts: attempts}}] = unavailable(first)
     assert attempts > 1
+    assert attempts_seen() == attempts
     assert Breaker.open?(namespace, c.mission.mission_id, gone, now_ms())
 
-    # While it is open: one attempt, refused at once.
-    assert {:ok, second} = RelayHandoff.run(namespace, ev, with_gone)
-    assert [%{metadata: %{attempts: 1}}] = unavailable(second)
+    # Open: no attempt at all, however many evidences come.
+    for _evidence <- 1..3 do
+      assert {:ok, refused} = RelayHandoff.run(namespace, ev, with_gone)
+      assert [%{metadata: %{attempts: 0, reason: "circuit_open"}}] = unavailable(refused)
+      assert refused.relayed_results == []
+    end
 
-    # After the cooldown it is tried for the whole window again.
+    assert attempts_seen() == 0
+
+    # Half-open: the first evidence after the cooldown is the one probe, with one attempt.
     Process.sleep(750)
-    refute Breaker.open?(namespace, c.mission.mission_id, gone, now_ms())
-    assert {:ok, third} = RelayHandoff.run(namespace, ev, with_gone)
-    assert [%{metadata: %{attempts: attempts}}] = unavailable(third)
-    assert attempts > 1
+    assert {:ok, probed} = RelayHandoff.run(namespace, ev, with_gone)
+    assert [%{metadata: %{attempts: 1}}] = unavailable(probed)
+    assert attempts_seen() == 1
 
-    # A healthy partition succeeds, and closes it.
+    # The probe failed: open again, no attempt.
+    assert {:ok, refused} = RelayHandoff.run(namespace, ev, with_gone)
+    assert [%{metadata: %{attempts: 0}}] = unavailable(refused)
+    assert attempts_seen() == 0
+
+    # After another cooldown a healthy hand-off is the probe, succeeds, and closes the breaker.
+    Process.sleep(750)
+    healthy = hd(relay_result.relayed_packet_records).source_endpoint_ref
     assert {:ok, %{relayed_results: [_handed]}} = RelayHandoff.run(namespace, ev, relay_result)
+    assert attempts_seen() == 1
+    assert Breaker.acquire(namespace, c.mission.mission_id, healthy, now_ms(), 1_000) == :proceed
+  end
 
-    refute Breaker.open?(
-             namespace,
-             c.mission.mission_id,
-             hd(relay_result.relayed_packet_records).source_endpoint_ref,
-             now_ms()
-           )
+  test "half-open lets exactly one evidence probe; the others refuse while it is in flight", c do
+    namespace = ProcessNamespace.default()
+    {ev, relay_result} = relayed_evidence(c)
+
+    # A's partition is started, then hangs: the probe can't finish within its attempt.
+    assert [_] = ingest!(evidence(c, frames(0, 9, 21), 0, "another-stream")).relayed_results
+    {:ok, a_owner} = PartitionOwner.lookup(c.mission.mission_id, key(c))
+    :ok = :sys.suspend(a_owner)
+    watch_attempts()
+
+    assert {:ok, opened} = RelayHandoff.run(namespace, ev, relay_result)
+    assert [_] = unavailable(opened)
+    _ = attempts_seen()
+
+    Process.sleep(750)
+
+    # Two evidences at once after the cooldown.
+    outcomes =
+      [1, 2]
+      |> Enum.map(fn _ -> Task.async(fn -> RelayHandoff.run(namespace, ev, relay_result) end) end)
+      |> Enum.map(&Task.await(&1, 10_000))
+      |> Enum.map(fn {:ok, result} -> hd(unavailable(result)).metadata end)
+
+    assert outcomes |> Enum.map(& &1.attempts) |> Enum.sort() == [0, 1]
+    assert attempts_seen() == 1
+
+    :ok = :sys.resume(a_owner)
   end
 
   test "a refused evidence can be replayed once the partition is healthy", c do
@@ -179,6 +210,43 @@ defmodule Cadence.Runtime.RelayLivenessTest do
   end
 
   # --- helpers ---------------------------------------------------------------------------------
+
+  defp relayed_evidence(c) do
+    ev = evidence(c, frames(50, 1, 21), 0)
+
+    {:ok, relay_result} =
+      MissionCoordinator.process_telemetry_ingress(
+        ProcessNamespace.default(),
+        c.mission.mission_id,
+        ev
+      )
+
+    {ev, relay_result}
+  end
+
+  # Every call to an origin partition is a telemetry event: the number of attempts a hung origin
+  # costs.
+  defp watch_attempts do
+    parent = self()
+    handler = {__MODULE__, make_ref()}
+
+    :telemetry.attach(
+      handler,
+      [:cadence, :protocol, :relay, :attempt],
+      fn _event, _measurements, metadata, _ -> send(parent, {:attempt, metadata}) end,
+      nil
+    )
+
+    on_exit(fn -> :telemetry.detach(handler) end)
+  end
+
+  defp attempts_seen(count \\ 0) do
+    receive do
+      {:attempt, _metadata} -> attempts_seen(count + 1)
+    after
+      50 -> count
+    end
+  end
 
   defp unavailable(result),
     do: Enum.filter(result.protocol_anomalies, &(&1.anomaly_kind == :relay_origin_unavailable))
