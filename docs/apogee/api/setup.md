@@ -180,8 +180,15 @@ Refetch on `invalidate` with `spacecraft`.
   deliver to and decode binds. `source_ref` is the provider's name for the spacecraft, which
   scheduling sends; `null` means bookings are refused with `missing_provider_spacecraft_reference`.
   Set it through the reviewed change set, `{kind: "source_endpoint", action: "update",
-  entity_id: id, changes: [{path: "source_ref", value}]}`; a reference another endpoint of the
-  spacecraft already uses is refused at preview as `source_ref_taken`. `exists: false` until a
+  entity_id: id, changes: [{path: "source_ref", value}]}`. Preview (NO-GO) and apply refuse a
+  duplicate as a validation error on `source_ref`:
+  - `{"path": "source_ref", "code": "source_ref_taken", "message": "Another source endpoint of this
+    spacecraft already uses this provider reference."}` when another endpoint of the same
+    spacecraft holds it;
+  - `{"path": "source_ref", "code": "source_ref_used_by_spacecraft", "message": "<Name> already
+    uses this provider name.", "details": {"spacecraft_id": "…", "spacecraft_name": "…"}}` when
+    another spacecraft's managed endpoint holds it. A provider identifies a spacecraft by this
+    name, so it is unique across the mission's managed endpoints. `exists: false` until a
   route or the telemetry app creates the endpoint; nothing can be set before then.
 - `routing_rules[].transport` has no `version`: a route names its transport and the current
   version resolves at apply (DECISIONS, routing drop (a), 11-16; the field was removed).
