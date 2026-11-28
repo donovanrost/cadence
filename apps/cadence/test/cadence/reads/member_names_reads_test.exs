@@ -12,9 +12,22 @@ defmodule Cadence.Reads.MemberNamesReadsTest do
   import Ecto.Query
 
   alias Cadence.Accounts.{MemberNames, OrganizationMembershipRow, UserRow}
-  alias Cadence.Contacts.{ContactAction, RealizedContact, ScheduleOperation}
+
+  alias Cadence.Contacts.{
+    ContactAction,
+    ContactStore,
+    RealizedContact,
+    ScheduledContact,
+    ScheduledContactRevision,
+    ScheduleOperation
+  }
+
+  alias Cadence.Contacts.ContactStore.ScheduledContactRow
+  alias Cadence.Control.Contacts.Store.ScheduledContactRevisionRow
+  alias Cadence.GroundNetworks.{ProviderAccounts, ProviderCredentials}
+  alias Cadence.Management.{ProviderAccountDirectory, ProviderAccountHistory}
   alias Cadence.Management.Providers.ProviderAccountDetail
-  alias Cadence.Reads.{ContactStart, PassContactFields, PassEnders}
+  alias Cadence.Reads.{ContactStart, PassContactFields, PassContactRecord, PassEnders}
 
   setup do
     %{organization_id: org, mission_id: mission} = configuration_mission("names")
@@ -103,6 +116,80 @@ defmodule Cadence.Reads.MemberNamesReadsTest do
       ProviderAccountDetail.grant_row(named, %{}, ProviderAccountDetail.people(c.org, [named]))
 
     assert row.granted_by == %{id: c.named.user_id, name: "Ada"}
+
+    departed = %{named | revoked_by: c.departed.user_id}
+
+    row =
+      ProviderAccountDetail.grant_row(
+        departed,
+        %{},
+        ProviderAccountDetail.people(c.org, [departed])
+      )
+
+    assert row.revoked_by == %{id: nil, name: nil}
+  end
+
+  test "who added a provider account and wrote its version history", c do
+    scope = member_scope(c.org, :organization_admin, "Reader")
+
+    for {user, name, visible?} <- [
+          {c.named, "Ada", true},
+          {c.nameless, nil, true},
+          {c.admin, nil, false},
+          {c.departed, nil, false}
+        ] do
+      account_id = provider_account!(c.org, user)
+      assert {:ok, history} = ProviderAccountHistory.versions(scope, account_id)
+      assert [%{actor: actor}] = history.versions
+      assert actor == %{kind: "user", id: if(visible?, do: user.user_id), name: name}
+      no_email(history, c)
+    end
+
+    assert {:ok, %{accounts: accounts}} = ProviderAccountDirectory.list(scope)
+
+    assert Map.new(accounts, &{&1.id, &1.added_by}) == %{
+             c.named.user_id => %{name: "Ada"},
+             c.nameless.user_id => %{name: nil},
+             c.admin.user_id => nil,
+             c.departed.user_id => nil
+           }
+
+    no_email(accounts, c)
+  end
+
+  test "contact schedule history batches actor lookups as revisions grow", c do
+    at = ~U[2026-11-19 00:00:00.000000Z]
+
+    {:ok, contact} =
+      ContactStore.persist_scheduled(
+        ScheduledContact.new(%{
+          organization_id: c.org,
+          mission_id: c.mission,
+          starts_at: at,
+          ends_at: DateTime.add(at, 60)
+        })
+      )
+
+    id = contact.scheduled_contact_id
+    insert_revisions(contact, 2, [c.named, c.nameless, c.admin, c.departed])
+    {small, {:ok, record}} = queries(fn -> PassContactRecord.load(c.org, c.mission, id) end)
+    actors = Enum.map(record.revisions.entries, & &1.created_by)
+
+    assert actors == [
+             %{kind: "user", id: nil, name: nil},
+             %{kind: "user", id: nil, name: nil},
+             %{kind: "user", id: c.nameless.user_id, name: nil},
+             %{kind: "user", id: c.named.user_id, name: "Ada"},
+             %{kind: "system", id: "cadence", name: "Cadence"}
+           ]
+
+    no_email(record, c)
+
+    insert_revisions(contact, 6, List.duplicate(c.departed, 18))
+    {large, {:ok, record}} = queries(fn -> PassContactRecord.load(c.org, c.mission, id) end)
+    assert length(record.revisions.entries) == 23
+    assert small == large and small > 0
+    no_email(record, c)
   end
 
   test "who ended a contact early (Passes' contact_ended)", c do
@@ -153,5 +240,79 @@ defmodule Cadence.Reads.MemberNamesReadsTest do
     assert named_id == c.named.user_id
     assert nameless_id == c.nameless.user_id
     no_email(enders, c)
+  end
+
+  defp provider_account!(org, user) do
+    id = user.user_id
+    credential_ref = "credential-#{id}"
+
+    {:ok, _credential} =
+      ProviderCredentials.create(
+        org,
+        id,
+        %{provider_credential_ref: credential_ref, backend_type: :external, backend_key: id},
+        manage_backend?: false
+      )
+
+    {:ok, _, _} =
+      ProviderAccounts.create_for_system(
+        org,
+        %{
+          provider_account_id: id,
+          display_name: id,
+          provider_type: :simulator,
+          base_url: "http://simulator.test",
+          environment_ref: "run",
+          credential_ref: credential_ref,
+          created_by: id
+        },
+        %{"kind" => "user", "id" => id},
+        validate_credential?: false
+      )
+
+    id
+  end
+
+  defp insert_revisions(contact, first, users) do
+    id = contact.scheduled_contact_id
+
+    for {user, number} <- Enum.with_index(users, first) do
+      %{
+        organization_id: contact.organization_id,
+        mission_id: contact.mission_id,
+        scheduled_contact_id: id,
+        revision: number,
+        snapshot_document: %{"starts_at" => DateTime.to_iso8601(contact.starts_at)},
+        reason_document: %{"reason" => "Fixture revision"},
+        created_by: user.user_id
+      }
+      |> ScheduledContactRevision.new()
+      |> ScheduledContactRevisionRow.changeset()
+      |> Repo.insert!()
+    end
+
+    Repo.update_all(from(s in ScheduledContactRow, where: s.scheduled_contact_id == ^id),
+      set: [current_revision: first + length(users) - 1]
+    )
+  end
+
+  defp queries(read) do
+    owner = self()
+    handler = {__MODULE__, make_ref()}
+    tally = :counters.new(1, [])
+
+    :telemetry.attach(
+      handler,
+      [:cadence, :repo, :query],
+      fn _, _, _, _ -> if self() == owner, do: :counters.add(tally, 1, 1) end,
+      nil
+    )
+
+    try do
+      result = read.()
+      {:counters.get(tally, 1), result}
+    after
+      :telemetry.detach(handler)
+    end
   end
 end

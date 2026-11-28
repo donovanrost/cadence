@@ -145,6 +145,8 @@ defmodule Cadence.Architecture.PlaneBoundary do
     "lib/cadence/projections/data_sources/watermarks/status_row.ex" => :data,
     "lib/cadence/contact_planning/fleet_run_actions.ex" => :control,
     "lib/cadence/contact_planning/fleet_run_repairs.ex" => :control,
+    # Actor naming reads Accounts and Auth membership within the management plane (#468).
+    "lib/cadence/control/actor_ref.ex" => :management,
     "lib/cadence/semantic_runtime.ex" => :shared,
     "lib/cadence/semantic_runtime/alarm_level.ex" => :shared,
     "lib/cadence/semantic_runtime/algorithm_plan.ex" => :shared,
