@@ -425,6 +425,19 @@ defmodule CadenceWeb.Console.ObservationAPITest do
     end
   end
 
+  test "the Postgres page refuses a read that names no organization", c do
+    sample!(c, "any", %{})
+
+    for opts <- [[], [organization_id: ""]] do
+      assert {:error, {:missing_field, :organization_id}} =
+               Cadence.Telemetry.HistoryStore.Postgres.observation_page(
+                 c.mission.mission_id,
+                 @point,
+                 opts
+               )
+    end
+  end
+
   test "another organization's member reads nothing of this mission", c do
     sample!(c, "secret", %{})
     other_org = TestFixtures.persist_org!()

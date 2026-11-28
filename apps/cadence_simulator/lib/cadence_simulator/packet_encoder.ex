@@ -461,6 +461,14 @@ defmodule CadenceSimulator.PacketEncoder do
     <<trunc(value)::signed-big-size(byte_size * 8)>>
   end
 
+  # The catalog's `bool` (the importer's name for it): a one-bit field is the high bit of its byte,
+  # where a decoder reading `bit_offset` finds it; a wider one is a 0/1 integer.
+  defp value_to_binary(value, "bool", 1, _byte_size, _endianness),
+    do: if(value, do: <<0x80>>, else: <<0>>)
+
+  defp value_to_binary(value, "bool", _bit_size, byte_size, _endianness),
+    do: <<if(value, do: 1, else: 0)::unsigned-big-size(byte_size * 8)>>
+
   defp value_to_binary(value, "boolean", _bit_size, _byte_size, _endianness) do
     if value, do: <<1>>, else: <<0>>
   end

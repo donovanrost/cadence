@@ -46,6 +46,39 @@ defmodule CadenceSimulator.PacketEncoderTest do
           endianness: big
   """
 
+  test "a bool field, the catalog's name for a boolean, encodes as its bit (the high bit of its byte)" do
+    {:ok, encoder} =
+      PacketEncoder.load_string("""
+      version: "1.0.0"
+      packets:
+        - name: FLAGS
+          apid: 9
+          items:
+            - name: heater_on
+              bit_offset: 0
+              bit_size: 1
+              data_type: bool
+            - name: after
+              bit_offset: 8
+              bit_size: 8
+              data_type: uint
+              endianness: big
+      """)
+
+    for {value, expected} <- [{true, <<0x80, 5>>}, {false, <<0x00, 5>>}] do
+      {:ok, [{"FLAGS", binary}]} =
+        PacketEncoder.encode_with_sequence(
+          encoder,
+          "SIM-1",
+          %{"FLAGS.heater_on" => value, "FLAGS.after" => 5},
+          fn _apid -> 0 end
+        )
+
+      assert {:ok, packet} = Codec.decode(binary)
+      assert packet.data == expected
+    end
+  end
+
   test "encode_with_sequence emits only active packets in yaml order" do
     {:ok, encoder} = PacketEncoder.load_string(@definitions)
 
