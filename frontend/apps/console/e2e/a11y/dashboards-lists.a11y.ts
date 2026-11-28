@@ -41,7 +41,7 @@ test.describe("Dashboards lists · a11y", () => {
       opener,
       via: page.getByRole("menuitem", { name: "Duplicate…" }),
       name: "Duplicate dashboard",
-      initialFocus: dialog.getByRole("textbox"),
+      initialFocus: dialog.getByRole("textbox", { name: "Name", exact: true }),
     });
     await expectSheetChecks(page, {
       opener,
@@ -61,7 +61,7 @@ test.describe("Dashboards lists · a11y", () => {
       opener,
       via: page.getByRole("menuitem", { name: "Rename…" }),
       name: "Rename library widget",
-      initialFocus: dialog.getByRole("textbox"),
+      initialFocus: dialog.getByRole("textbox", { name: "Name", exact: true }),
     });
   });
 
@@ -74,7 +74,7 @@ test.describe("Dashboards lists · a11y", () => {
     await expectSheetChecks(page, {
       opener,
       name: "New playlist",
-      initialFocus: dialog.getByRole("textbox").first(),
+      initialFocus: dialog.getByRole("textbox", { name: "Name", exact: true }),
     });
   });
 });
