@@ -31,6 +31,7 @@ defmodule QaRestMissions do
       client = ensure_catalog(client, mission_id, mission)
       client = ensure_fleet(client, approver, mission_id, mission)
       client = ensure_apps(client, mission_id, mission)
+      client = ensure_provider_refs(client, approver, mission_id, mission)
 
       client =
         if mission.slug == "qa-mission-23565",
@@ -49,25 +50,7 @@ defmodule QaRestMissions do
   defp ensure_relay(client, approver, mission_id, mission) do
     delivery_craft = craft_id(mission, 1)
     origins = [craft_id(mission, 2)]
-
-    {client, endpoints} =
-      request!(
-        client,
-        :get,
-        "/missions/#{mission_id}/spacecraft/#{delivery_craft}/source-endpoints"
-      )
-
-    managed =
-      Enum.filter(endpoints, fn endpoint ->
-        endpoint["spacecraft_id"] == delivery_craft and
-          get_in(endpoint, ["metadata", "managed_by"]) == "spacecraft"
-      end)
-
-    endpoint =
-      case managed do
-        [endpoint] -> endpoint
-        _ -> raise("QA relay expected one managed source for #{delivery_craft}")
-      end
+    {client, endpoint, _sources} = managed_endpoint(client, mission_id, delivery_craft)
 
     if get_in(endpoint, ["relay", "origin_spacecraft_ids"]) != origins do
       operation = %{
@@ -86,6 +69,25 @@ defmodule QaRestMissions do
     end
 
     client
+  end
+
+  defp managed_endpoint(client, mission_id, spacecraft_id) do
+    path = "/missions/#{mission_id}/spacecraft/#{spacecraft_id}/source-endpoints"
+    {client, endpoints} = request!(client, :get, path)
+
+    managed =
+      Enum.filter(endpoints, fn endpoint ->
+        endpoint["spacecraft_id"] == spacecraft_id and
+          get_in(endpoint, ["metadata", "managed_by"]) == "spacecraft"
+      end)
+
+    case managed do
+      [%{"source_endpoint_id" => id} = endpoint] when is_binary(id) ->
+        {client, endpoint, endpoints}
+
+      _ ->
+        raise("QA expected one managed source for #{spacecraft_id}")
+    end
   end
 
   defp ensure_mission(client, organization_id, mission) do
@@ -248,6 +250,46 @@ defmodule QaRestMissions do
 
         client
       end
+    end)
+  end
+
+  defp ensure_provider_refs(client, approver, mission_id, mission) do
+    {client, ops} =
+      Enum.reduce(mission.craft, {client, []}, fn {index, _scid}, {client, ops} ->
+        id = craft_id(mission, index)
+        {client, endpoint, sources} = managed_endpoint(client, mission_id, id)
+
+        expected_ref =
+          "QA MISSION #{String.replace_prefix(mission.slug, "qa-mission-", "")}-#{index}"
+
+        ref_ops =
+          RouteChanges.provider_ref_ops(sources, endpoint, expected_ref, "apogee-qa-mission-v1")
+
+        {client, ops ++ ref_ops}
+      end)
+
+    case RouteChanges.submit(
+           client,
+           mission_id,
+           "#{mission.slug}-provider-refs",
+           "Set #{mission.name} provider spacecraft references",
+           ops
+         ) do
+      :applied -> :ok
+      {:in_review, _, _} -> approve_change_set(client, approver, mission_id)
+    end
+
+    Enum.reduce(mission.craft, client, fn {index, _scid}, client ->
+      id = craft_id(mission, index)
+      {client, endpoint, _sources} = managed_endpoint(client, mission_id, id)
+
+      expected_ref =
+        "QA MISSION #{String.replace_prefix(mission.slug, "qa-mission-", "")}-#{index}"
+
+      unless endpoint["source_ref"] == expected_ref,
+        do: raise("QA managed source #{id} lacks provider spacecraft reference")
+
+      client
     end)
   end
 

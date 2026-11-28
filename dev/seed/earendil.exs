@@ -92,7 +92,12 @@ defmodule EarendilSeed do
       end)
 
     client =
-      phase("spacecraft sources and configuration drafts", fn ->
+      phase("provider spacecraft references", fn ->
+        seed_provider_refs(client, approver, mission_id, count)
+      end)
+
+    client =
+      phase("managed source bindings and configuration drafts", fn ->
         seed_configurations(client, approver, mission_id, count, approve_configuration?)
       end)
 
@@ -480,6 +485,41 @@ defmodule EarendilSeed do
     )
   end
 
+  defp seed_provider_refs(client, approver, mission_id, count) do
+    ops =
+      1..count
+      |> Task.async_stream(
+        fn index ->
+          id = "spacecraft-earendil-#{index |> Integer.to_string() |> String.pad_leading(3, "0")}"
+          base = "/missions/#{mission_id}/spacecraft/#{id}"
+          {_client, source, sources} = managed_source(client, base, id)
+          expected_ref = "EARENDIL-#{index |> Integer.to_string() |> String.pad_leading(3, "0")}"
+
+          RouteChanges.provider_ref_ops(sources, source, expected_ref, "reflect-orbital-v1")
+        end,
+        max_concurrency: 8,
+        timeout: :infinity
+      )
+      |> Enum.flat_map(fn
+        {:ok, ops} -> ops
+        {:exit, reason} -> fail!("provider reference worker", reason)
+      end)
+
+    case RouteChanges.submit(
+           client,
+           mission_id,
+           "earendil-provider-refs",
+           "Set Earendil provider spacecraft references",
+           ops
+         ) do
+      :applied -> :ok
+      {:in_review, _id, _version} -> approve_change_set(client, approver, mission_id)
+    end
+
+    IO.puts("  #{count} managed endpoints carry provider spacecraft references")
+    client
+  end
+
   defp seed_configurations(client, approver, mission_id, count, approve_configuration?) do
     {client, catalog} = request!(client, :get, "/missions/#{mission_id}/catalog")
     revision_id = get_in(catalog, ["database", "current_revision", "id"])
@@ -525,7 +565,13 @@ defmodule EarendilSeed do
   defp seed_one_configuration(client, mission_id, index, revision_id, apids) do
     id = "spacecraft-earendil-#{index |> Integer.to_string() |> String.pad_leading(3, "0")}"
     base = "/missions/#{mission_id}/spacecraft/#{id}"
-    {client, source_id} = managed_source(client, base, id)
+    {client, source, _sources} = managed_source(client, base, id)
+    source_id = source["source_endpoint_id"]
+    expected_ref = "EARENDIL-#{index |> Integer.to_string() |> String.pad_leading(3, "0")}"
+
+    unless source["source_ref"] == expected_ref,
+      do: fail!("configuration", "#{id}: managed source lacks provider reference")
+
     client = ensure_decom(client, base)
 
     {_client, snapshot, document} =
@@ -550,8 +596,8 @@ defmodule EarendilSeed do
       end)
 
     case managed do
-      [%{"source_endpoint_id" => source_id}] when is_binary(source_id) ->
-        {client, source_id}
+      [%{"source_endpoint_id" => source_id} = source] when is_binary(source_id) ->
+        {client, source, sources}
 
       _ ->
         fail!(
