@@ -454,6 +454,17 @@ Re-executes an approved plan whose execution was **interrupted**, or that was ap
 started. Items are idempotent, so booked passes aren't rebooked. Returns `202 {plan_id, state:
 "executing"}`, or `409 plan_not_resumable`.
 
+- A pass admitted at approval is checked again before booking using the same 60-second
+  booking-window margin. An expiry within the margin, an elapsed expiry, or a missing expiry
+  yields a terminal execution skip with reason `opportunity_expired` ("Booking window closed").
+  The provider is never called for that skip. The approval's own skipped list is immutable.
+- Execution skips are excluded when projecting the plan's booking state. A plan completes as
+  `reserved` when at least one item is reserved and every non-skipped item is reserved.
+  When every execution item is skipped, the plan list and detail show terminal state
+  `windows_closed` ("Booking windows closed"). `execution.reserved_count` is 0 and
+  `execution.skipped_count` is positive. Display
+  "No passes were booked: every booking window closed before booking."
+
 - `409 contact_plan_day_ended` (#268, 2026-11-19), `details: {day}` (`YYYY-MM-DD`, the plan's day:
   its window's UTC start date, as K1 and Now group plans): the UTC date of the plan's last pass
   (`window.to`) has passed too, so nothing is booked and nothing starts. A plan crossing midnight UTC
@@ -492,18 +503,22 @@ and times); `sent_at` is when the booking was placed.
 Each pass also carries `item_id` (the execution item).
 
 Plan detail also carries `execution` (lead: K1/K2 headers, bookingStopped, K2's applied
-footer): `{requested, sent, never_sent, confirmed, uncertain, rejected, failed, provider_names}`, counts of the
+footer): `{requested, sent, never_sent, confirmed, uncertain, rejected, failed, reserved_count,
+skipped_count, provider_names}`, counts of the
 approved version's bookings, or `null` before the plan has any (drafts, pending approval).
-`requested` is every pass the plan books; `requested = sent + never_sent`; `sent = confirmed +
+`requested` is every pass the plan books, excluding execution skips. `reserved_count` is the
+confirmed count and `skipped_count` is the execution skip count. Both are always present in
+`execution` and can be zero.
+`requested = sent + never_sent` and `sent = confirmed +
 uncertain + rejected + failed`. `never_sent` is still waiting, was interrupted before the
-provider call, or failed before it (an expired opportunity); `failed` counts only bookings the
+provider call, or failed before it. `failed` counts only bookings the
 provider failed or lost after they were placed. Header example: "booking · `confirmed` of
 `requested`"; bookingStopped: "`sent` requests went out; `never_sent` didn't". It changes with
 `contact_plans` invalidations (contacts.md S10).
 `provider_names` lists the distinct, sorted display names of providers whose reservations
 correspond to sent items. A provider whose display name is unavailable contributes no name.
 
-Each of plan detail's `passes[]` carries `booking` (lead, K1 8e): `{state, reason, at}`, or `null`
+Each of plan detail's `passes[]` carries `booking` (lead, K1 8e): `{state, skipped, reason, at}`, or `null`
 when the approved version doesn't book that pass (and for every pass before approval). It is
 joined on `snapshot_id` within the approved version only. `state` is `confirmed | uncertain |
 rejected | failed | never_sent`, and per-pass states add up to `execution`'s counts (there's no
@@ -513,6 +528,10 @@ placed booking; `never_sent` = waiting, sending, or failed before the provider c
 (`provider_timeout`, `rejected`, `snapshot_expired`, …), or `null`. `at` is when the booking last
 changed. K1 draws Requested → Confirmed / Rejected per bar from it; rejected passes become Demand
 rows.
+
+`booking.skipped` is always a boolean when there is a booking object. An execution skip has
+`state: "never_sent"`, `skipped: true`, `reason: "opportunity_expired"` and `detail: null`.
+These rows contribute to `execution.skipped_count`.
 
 `booking` also carries (ux ScheduleFlow f05d68e9 'K1 booking reasons'): `detail` (the provider's
 own words, e.g. "Station full", or `null`), `retryable` (`true | false`, `null` when the provider

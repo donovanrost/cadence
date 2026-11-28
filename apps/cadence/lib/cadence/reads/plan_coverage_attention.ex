@@ -8,7 +8,7 @@ defmodule Cadence.Reads.PlanCoverageAttention do
   The day and its plan come from `Reads.ContactPlanDays` (the K1 strip's own rule, so the strip
   and Now agree). The plan's state is the derived one (`Control.Contacts.plan_state/5`). A day
   is **covered**, so no item, when that state is `executing`, `unconfirmed`, `partially_reserved`,
-  `reserved` or `failed` (unbooked passes have their own items), or `approved` within
+  `reserved`, `windows_closed` or `failed` (unbooked passes have their own items), or `approved` within
   2 minutes of its approval (booking starts in well under a second). It stays open for no plan,
   a draft, a pending plan, an approved plan whose booking hasn't started after that grace, and an
   `interrupted` run.
@@ -33,7 +33,7 @@ defmodule Cadence.Reads.PlanCoverageAttention do
   @grace_s 120
   @raise_s 24 * 3600
   @p1_s 6 * 3600
-  @covered [:executing, :unconfirmed, :partially_reserved, :reserved, :failed]
+  @covered [:executing, :unconfirmed, :partially_reserved, :reserved, :windows_closed, :failed]
 
   def source, do: @source
 
