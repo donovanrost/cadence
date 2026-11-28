@@ -124,6 +124,35 @@ defmodule Sgp4.PassesTest do
     end
   end
 
+  test "a medium-Earth pass is found whole from inside its window" do
+    sat = equatorial(720.0)
+    station = below(sat)
+
+    assert {:ok, %{passes: [pass], unbracketed: []}} =
+             Passes.search(sat, [station], @epoch, DateTime.add(@epoch, 60))
+
+    aos = minutes(pass.aos)
+    los = minutes(pass.los)
+    assert aos < 0 and los > 1
+    second = 1.0 / 60.0
+    assert f(sat, station, aos - second) < 0 and f(sat, station, aos + second) >= 0
+    assert f(sat, station, los - second) >= 0 and f(sat, station, los + second) < 0
+  end
+
+  test "continuous near-geosynchronous visibility has bounded work and no made-up pass" do
+    sat = equatorial(1440.0)
+    station = below(sat)
+
+    assert {:ok,
+            %{
+              passes: [],
+              unbracketed: [{:error, :pass_not_bracketed, %{station_id: "gs", near: near}}],
+              propagations: 2941
+            }} = Passes.search(sat, [station], @epoch, DateTime.add(@epoch, 3600))
+
+    assert DateTime.compare(near, @epoch) == :eq
+  end
+
   test "a spacecraft that decays inside the window answers the propagation error" do
     c = Enum.find(Vallado.cases(), &(&1.id == 28_872))
     {:ok, sat} = Sgp4.init(c.elements)

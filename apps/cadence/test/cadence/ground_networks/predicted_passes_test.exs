@@ -61,7 +61,7 @@ defmodule Cadence.GroundNetworks.PredictedPassesTest do
     assert length(passes) == inserted
 
     assert passes |> Enum.map(& &1.spacecraft_id) |> Enum.uniq() |> Enum.sort() ==
-             Enum.sort([c.a, c.b])
+             Enum.sort([c.a, c.b, c.deep])
 
     assert passes |> Enum.map(& &1.ground_station_id) |> Enum.uniq() |> Enum.sort() ==
              Enum.sort([c.svalbard, c.hawaii])
@@ -80,7 +80,47 @@ defmodule Cadence.GroundNetworks.PredictedPassesTest do
 
     state = Store.state(c.org, c.mission)
     assert state.horizon_end == horizon_end
-    assert state.unpropagated == %{c.deep => "deep_space_not_supported"}
+    assert state.unpropagated == %{}
+  end
+
+  test "a late page reads a bounded AOS range and the older deep-space pass", c do
+    [set] = ElementSets.current_for(c.org, c.mission, [c.deep])
+    from = DateTime.add(@now, 6 * @day)
+    to = DateTime.add(from, 3, :minute)
+    id = "predicted_pass_long"
+
+    assert 1 =
+             Store.insert!(c.org, c.mission, @now, [
+               %{
+                 predicted_pass_id: id,
+                 spacecraft_id: c.deep,
+                 ground_station_id: c.hawaii,
+                 element_set_id: set.element_set_id,
+                 aos: DateTime.add(from, -2 * @day),
+                 tca: from,
+                 los: DateTime.add(from, 3600),
+                 max_elevation_deg: 45.0,
+                 aos_azimuth_deg: nil,
+                 los_azimuth_deg: nil
+               }
+             ])
+
+    insert_horizon(c, set.element_set_id)
+    Repo.query!("ANALYZE predicted_passes")
+    params = %{from: from, to: to, limit: 2}
+    assert {%{passes: [long, first], next_cursor: cursor}, plan} = explain_page(c, params)
+    assert long.predicted_pass_id == id
+    assert DateTime.compare(first.aos, from) == :eq
+    assert_bounded_scan(plan)
+
+    assert {:ok, %{passes: [second, third], next_cursor: nil}} =
+             PredictedPasses.page(c.org, c.mission, Map.put(params, :cursor, cursor))
+
+    assert DateTime.diff(second.aos, from) == 60
+    assert DateTime.diff(third.aos, from) == 120
+
+    assert 1_441 = Store.delete_after!(c.org, c.mission, from, {:spacecraft, [c.deep]})
+    assert {:ok, %{passes: []}} = PredictedPasses.page(c.org, c.mission, params)
   end
 
   test "a new current element set replaces only that spacecraft's passes from now on", c do
@@ -278,6 +318,71 @@ defmodule Cadence.GroundNetworks.PredictedPassesTest do
   end
 
   defp run(c, kind, now), do: PredictedPasses.run(c.org, c.mission, kind, now)
+
+  defp insert_horizon(c, set_id) do
+    Repo.query!(
+      """
+      INSERT INTO predicted_passes
+        (predicted_pass_id, organization_id, mission_id, spacecraft_id, ground_station_id,
+         element_set_id, aos, tca, los, computed_at, max_elevation_deg)
+      SELECT $3::text || '_short_' || n, $1, $2, $3, $4, $5, aos,
+             aos + interval '15 seconds', aos + interval '30 seconds', $6, 45.0
+      FROM generate_series(0, 10079) AS n
+      CROSS JOIN LATERAL (SELECT $6::timestamp + n * interval '1 minute' AS aos) AS times
+      """,
+      [c.org, c.mission, c.deep, c.hawaii, set_id, DateTime.to_naive(@now)]
+    )
+  end
+
+  defp explain_page(c, params) do
+    handler = {__MODULE__, self()}
+
+    :ok =
+      :telemetry.attach(
+        handler,
+        [:cadence, :repo, :query],
+        fn _event, _measurements, meta, caller ->
+          if self() == caller and String.contains?(meta.query, ~s(FROM "predicted_passes")) do
+            send(caller, {:pass_query, meta.query, meta.params})
+          end
+        end,
+        self()
+      )
+
+    try do
+      assert {:ok, page} = PredictedPasses.page(c.org, c.mission, params)
+      assert_receive {:pass_query, sql, bindings}
+
+      assert %{rows: [[[%{"Plan" => plan}]]]} =
+               Repo.query!("EXPLAIN (ANALYZE, FORMAT JSON) " <> sql, bindings)
+
+      {page, plan}
+    after
+      :telemetry.detach(handler)
+    end
+  end
+
+  defp assert_bounded_scan(plan) do
+    nodes = plan_nodes(plan)
+    assert Enum.any?(nodes, &String.contains?(&1["Index Cond"] || "", "aos >"))
+
+    assert Enum.any?(nodes, fn node ->
+             node["Index Name"] == "predicted_passes_mission_long_los_idx" and
+               String.contains?(node["Index Cond"] || "", "los >")
+           end)
+
+    scanned =
+      nodes
+      |> Enum.filter(&(&1["Relation Name"] == "predicted_passes"))
+      |> Enum.sum_by(fn node ->
+        node["Actual Rows"] + Map.get(node, "Rows Removed by Filter", 0) +
+          Map.get(node, "Rows Removed by Index Recheck", 0)
+      end)
+
+    assert scanned in 3..1_444
+  end
+
+  defp plan_nodes(plan), do: [plan | Enum.flat_map(Map.get(plan, "Plans", []), &plan_nodes/1)]
 
   defp passes(c, spacecraft_id \\ nil) do
     PredictedPassRow

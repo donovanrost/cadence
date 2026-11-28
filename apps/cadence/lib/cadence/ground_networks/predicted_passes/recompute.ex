@@ -194,7 +194,7 @@ defmodule Cadence.GroundNetworks.PredictedPasses.Recompute do
     Enum.filter(sets, &MapSet.member?(active, &1.spacecraft_id))
   end
 
-  # The sets the run actually propagated (a deep-space or decayed one is in `unpropagated`).
+  # Sets with a propagation error, such as decay, are recorded in `unpropagated`.
   defp searched(sets, result),
     do: Enum.reject(sets, &Map.has_key?(result.unpropagated, &1.spacecraft_id))
 

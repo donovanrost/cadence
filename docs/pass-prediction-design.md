@@ -13,16 +13,16 @@ and Book a pass therefore work on numbers that no real geometry backs.
 
 1. **SGP4 in pure Elixir, in a new dependency-free package `packages/sgp4`.** It is a port of
    Vallado's reference implementation (2006 revision, WGS72, `improved` mode), tested against
-   Vallado's full verification set (`SGP4-VER.TLE` / `tcppver.out`), including its error cases.
+   Vallado's verification set (`SGP4-VER.TLE` and the archived MATLAB vectors, with improved-mode
+   C++ vectors for case 23599), including its error cases.
    - **Not `ex-orbital-dynamics`.** It parses TLE and OMM as metadata only, with no SGP4 or
      SDP4. Its propagators are two-body and J2 over Cartesian states, and it pulls in Nx. It also
      ships about 4,500 modules of planning code that Cadence would not use. DECISIONS #4 named it
      only as a candidate.
    - **Not a Rust NIF.** The benchmark below meets the budget without native code, so the build
      doesn't need a Rust toolchain or precompiled NIF artifacts.
-2. **Near-earth (SGP4) first, deep space (SDP4) as its own slice.** An element set with a period
-   of 225 min or more is stored, but prediction refuses it with `deep_space_not_supported` until
-   the SDP4 slice lands. Every current fleet (Earendil, QA, scale) is LEO.
+2. **Near-Earth (SGP4) and deep-space (SDP4) propagation.** At a corrected period of 225 min or
+   more, SDP4 adds solar and lunar effects and handles 12- and 24-hour resonances.
 3. **Predicted passes are stored rows, recomputed incrementally.** They are not computed on read.
 
 ## Benchmark
@@ -119,12 +119,11 @@ For each spacecraft and its current element set, `Sgp4.init/1` runs once. Then:
 - **Passes at the window's ends.** A pass that overlaps the window is found whole. If the
   spacecraft is above the mask at the window start, the search steps back until it is below,
   then bisects to the real AOS. If a pass is still open at the window end, the search steps on
-  until LOS. Both directions are bounded by the spacecraft's synodic period, 2π / (n − ω⊕): the
-  time for it to come round again relative to the rotating earth, even when it co-rotates. No
-  pass is longer at any near-earth period or mask. That is about 100 minutes in LEO, and at most
-  about 267 minutes just under the 225-minute deep-space limit, where a single pass can last
-  well over an hour. If no crossing is found within the bound, the search fails explicitly for
-  that pass (`pass_not_bracketed`). It never stores the bound as an AOS or LOS. The benchmark
+  until LOS. For near-Earth orbits both directions are bounded by the synodic period,
+  2π / (n − ω⊕), or at most about 267 minutes. For deep-space orbits, each edge search is
+  bounded at two days because near-geosynchronous spacecraft can stay visible indefinitely.
+  A missing crossing is reported as `pass_not_bracketed`. Only passes with both crossings
+  are stored. The benchmark
   gates on a 220-minute equatorial orbit straight above a station, whose pass runs from about
   −38 to +38 minutes. In the store (slice 3), the daily horizon extension starts its search at
   the AOS of the last stored pass on each spacecraft and station pair and replaces passes from

@@ -22,8 +22,15 @@ defmodule Sgp4Test do
     assert_in_delta :math.sqrt(vx * vx + vy * vy + vz * vz), 7.7, 0.1
   end
 
-  test "refuses deep space, non-physical and malformed elements" do
-    assert {:error, :deep_space_not_supported} = Sgp4.init(%{@iss | mean_motion: 6.0})
+  test "selects SDP4 at the un-Kozai'd 225-minute boundary" do
+    assert {:ok, %Satellite{deep_space: nil} = near} = Sgp4.init(%{@iss | mean_motion: 6.41})
+    assert Satellite.period_min(near) < 225.0
+    assert {:ok, %Satellite{deep_space: deep} = sat} = Sgp4.init(%{@iss | mean_motion: 6.39})
+    assert deep != nil and Satellite.period_min(sat) >= 225.0
+    assert {:ok, _, _} = Sgp4.propagate(sat, 225)
+  end
+
+  test "refuses non-physical and malformed elements" do
     assert {:error, :mean_motion_not_positive} = Sgp4.init(%{@iss | mean_motion: 0})
     assert {:error, :mean_elements_out_of_range} = Sgp4.init(%{@iss | eccentricity: 1.0})
     assert {:error, :mean_elements_out_of_range} = Sgp4.init(%{@iss | eccentricity: -0.1})

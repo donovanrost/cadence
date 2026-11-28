@@ -32,6 +32,34 @@ defmodule Cadence.Reads.PointHistory do
       ) do
     width_ms = bucket_width_ms(from, to, max_points)
 
+    if q[:time_axis] == :receipt_time,
+      do: receipt_axis(organization_id, mission_id, point_id, q, width_ms),
+      else: generation_axis(organization_id, mission_id, point_id, q, width_ms)
+  end
+
+  # By receipt time (#695): the native decimation is `SAMPLE BY` the generation timestamp, so this
+  # reads the window's raw samples on the receipt clock, bounded, and buckets them here: `truncated`
+  # says when the cap cut it.
+  defp receipt_axis(organization_id, mission_id, point_id, %{from: from, to: to} = q, width_ms) do
+    samples =
+      TelemetryReads.sample_history(
+        organization_id,
+        mission_id,
+        point_id,
+        spacecraft_id: q[:spacecraft_id],
+        from_receipt_time: from,
+        to_receipt_time: to,
+        limit: @raw_sample_limit + 1,
+        order: :asc
+      )
+
+    truncated? = length(samples) > @raw_sample_limit
+    samples = Enum.take(samples, @raw_sample_limit)
+
+    {:ok, result(width_ms, bucket_samples(samples, from, width_ms, :receipt_time), truncated?)}
+  end
+
+  defp generation_axis(organization_id, mission_id, point_id, %{from: from, to: to} = q, width_ms) do
     opts = [
       spacecraft_id: q[:spacecraft_id],
       from_observed_at: from,
@@ -68,8 +96,14 @@ defmodule Cadence.Reads.PointHistory do
   only. Buckets sit on the same grid as QuestDB's `ALIGN TO CALENDAR`: multiples
   of the width from UTC midnight of the window's first day.
   """
-  @spec bucket_samples([Sample.t()], DateTime.t(), pos_integer()) :: [bucket()]
-  def bucket_samples(samples, from, width_ms) do
+  @spec bucket_samples(
+          [Sample.t()],
+          DateTime.t(),
+          pos_integer(),
+          :generation_time | :receipt_time
+        ) ::
+          [bucket()]
+  def bucket_samples(samples, from, width_ms, axis \\ :generation_time) do
     origin =
       from
       |> DateTime.to_date()
@@ -78,7 +112,11 @@ defmodule Cadence.Reads.PointHistory do
 
     samples
     |> Enum.flat_map(fn %Sample{} = sample ->
-      at = sample.generation_time || sample.receipt_time
+      at =
+        if axis == :receipt_time,
+          do: sample.receipt_time,
+          else: sample.generation_time || sample.receipt_time
+
       value = numeric(sample.engineering_value)
 
       if at && value,

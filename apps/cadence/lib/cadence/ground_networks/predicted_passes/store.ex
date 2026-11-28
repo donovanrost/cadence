@@ -11,6 +11,7 @@ defmodule Cadence.GroundNetworks.PredictedPasses.Store do
   alias Cadence.Repo
 
   @insert_batch 2_000
+  @day_s 86_400
 
   @doc "Serializes recompute runs of one mission until the transaction ends."
   @spec lock!(binary()) :: :ok
@@ -46,19 +47,39 @@ defmodule Cadence.GroundNetworks.PredictedPasses.Store do
 
   @doc """
   Deletes the mission's passes that end after `after_time`, narrowed by `scope`:
-  `{:spacecraft, ids}`, `{:stations, ids}` or `:mission`. Returns the count.
+  `{:spacecraft, ids}`, `{:stations, ids}` or `:mission`. Runs under the recompute
+  transaction and returns the count.
   """
   @spec delete_after!(binary(), binary(), DateTime.t(), term()) :: non_neg_integer()
   def delete_after!(organization_id, mission_id, after_time, scope) do
-    {count, _} =
+    {recent, older} =
       organization_id
       |> mission(mission_id)
-      # No pass lasts a day, so the AOS bound lets the AOS indexes find them.
-      |> where([row], row.aos > ^DateTime.add(after_time, -86_400) and row.los > ^after_time)
       |> scoped(scope)
-      |> Repo.delete_all()
+      |> ending_after_branches(after_time)
 
-    count
+    {recent_count, _} = Repo.delete_all(recent)
+    {older_count, _} = Repo.delete_all(older)
+    recent_count + older_count
+  end
+
+  @doc false
+  @spec ending_after_branches(Ecto.Query.t(), DateTime.t()) :: {Ecto.Query.t(), Ecto.Query.t()}
+  def ending_after_branches(query, time) do
+    lookback = DateTime.add(time, -@day_s)
+    overlapping = where(query, [row], row.los > ^time)
+    recent = where(overlapping, [row], row.aos > ^lookback)
+
+    # Older passes still in view necessarily exceed a day. Match the partial LOS index
+    # predicate exactly so PostgreSQL can prove that it covers this branch.
+    older =
+      where(
+        overlapping,
+        [row],
+        row.aos <= ^lookback and fragment("? - ? > interval '1 day'", row.los, row.aos)
+      )
+
+    {recent, older}
   end
 
   @doc "Deletes the mission's passes whose AOS is at or after `time` (a shortened horizon)."

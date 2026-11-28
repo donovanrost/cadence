@@ -735,7 +735,10 @@ Errors: `404 spacecraft_not_found`.
 ## Time windows (shared by M10 and M11)
 
 Query: `from` and `to` are ISO-8601 (default: the last hour ending now); `spacecraft_id` is
-optional but you almost always want it; for M10, `max_points` is 1–2000 (default 500). History
+optional but you almost always want it; for M10, `max_points` is 1–2000 (default 500). M10 also takes `time_axis=generation|receipt` (default `generation`): `receipt` buckets by the time each
+sample was **received** (a late sample lands where it arrived), through the bounded raw path (the native
+QuestDB decimation is on the generation timestamp), so it can answer `truncated: true` over a dense
+window where the generation axis would decimate; the response echoes `time_axis`. History
 windows are capped at 31 days; intervals are not. Bad values get `422 invalid_params` with
 `details` keyed by parameter. URL-encode `point_id` (ids contain dots, and some may contain
 slashes).
@@ -766,6 +769,49 @@ the window's first day, the same as QuestDB `ALIGN TO CALENDAR`); there are at m
   QuestDB isn't running; see the qa runbook). Show the chart's unavailable state.
 - Refetch on `invalidate` with `telemetry`, throttled. For a live tail, prefer the planned
   `spacecraft:<id>` `points` push.
+
+## `GET /api/v1/missions/:mission_id/telemetry/points/:point_id/observations` (#695, owner: telemetry)
+
+A point's **raw observations**: unbucketed, newest first, paged in the database. What is behind a
+chart bucket: when each sample happened, when it arrived, which revision it is, and what became of it
+(late, corrected, duplicate, conflicting, replaced by a decision).
+
+Query: `from`, `to` (ISO-8601, default the last hour, at most 31 days), `spacecraft_id` (optional),
+`time_axis=receipt|generation` (default `receipt`: when it arrived), `validity` (comma list from
+`canonical, duplicate, conflict, superseded, advisory`; default **all**, so late, corrected and
+conflicting rows are visible), `limit` 1-200 (default 100), `cursor`. `422 invalid_params` names the
+bad parameter.
+
+```json
+{"data": {"point_id": "EPS.VBAT", "unit": "V", "from": "…", "to": "…", "time_axis": "receipt",
+  "observations": [{
+    "sample_id": "…", "spacecraft": {"id": "…", "name": "EARENDIL-002", "scid": 2},
+    "observed_at": "…", "generation_time": "…" | null, "receipt_time": "…", "late_by_ms": 19000 | null,
+    "raw_value": {"state": "ready", "text": "…", "format": "json"},
+    "engineering_value": {"state": "ready", "text": "…", "format": "json"},
+    "quality": "good", "validity": "superseded", "revision": 3 | null,
+    "effective": "canonical" | "not_selected" | "duplicate" | "conflict" | "superseded" | "advisory",
+    "packet_id": "…", "evidence_id": "…", "source_endpoint": {"id": "…", "label": "…"} | null,
+    "realm": "flight"
+  }]}, "meta": {"next_cursor": "…" | null}}
+```
+
+- **Keyset in the query.** A page is one query, `t < ? OR (t = ? AND sample_id < ?)` on the chosen axis
+  (ties broken by `sample_id`), never a window loaded and cut. `next_cursor` is `null` on the last page.
+  There is no total (a count over a large window isn't free); the footer says "N shown".
+- `observed_at` is the generation time, or the receipt time when the sample has none; `late_by_ms` is
+  receipt minus generation (`null` without a generation time): a large value is late data.
+- **`validity` is what the row was recorded as. `effective` is what the data-management decisions
+  made of it.** An operator's or the system's later decision (mark superseded / conflict / advisory)
+  changes which row the charts use without rewriting the physical row, so a row recorded `canonical`
+  can be `not_selected`: say so ("replaced by a decision"). `effective: "canonical"` means the chart
+  uses this row. Any other `effective` repeats the recorded state.
+- `revision` is the row's revision number where the backend stores it (QuestDB), else `null`.
+- `raw_value` / `engineering_value` are the one-sample read's shapes (`state: ready | not_recorded |
+  limited | unsupported`; `limited` is too large to show, not a cut-off value).
+- Cost: the page's query, one identity-state statement for its identities, one for the names (spacecraft
+  and endpoints) and the point's unit: fixed, however large the window.
+- Authorized like the other mission reads; another organization's member reads nothing.
 
 ## `GET /api/v1/missions/:mission_id/limits/points/:point_id/intervals`
 

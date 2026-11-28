@@ -30,6 +30,8 @@ defmodule Cadence.Telemetry.HistoryStore do
               {:ok, %{buckets: [map()], diagnostics: map()}} | {:error, term()}
   @callback decimated_sample_history_result(binary(), binary(), keyword(), keyword()) ::
               {:ok, %{buckets: [map()], diagnostics: map()}} | {:error, term()}
+  @callback observation_page(binary(), binary(), keyword()) ::
+              {:ok, [Sample.t()]} | {:error, term()}
   @callback reset() :: :ok
   @callback reset(keyword()) :: :ok
   @callback fetch_sample(PhysicalSampleQuery.t(), keyword()) ::
@@ -44,7 +46,8 @@ defmodule Cadence.Telemetry.HistoryStore do
                       sample_watermark_result: 3,
                       sample_watermark_result: 4,
                       reset: 1,
-                      fetch_sample: 2
+                      fetch_sample: 2,
+                      observation_page: 3
 
   @doc """
   Fetches an exact physical record through a captured history backend.
@@ -140,6 +143,26 @@ defmodule Cadence.Telemetry.HistoryStore do
   def sample_history(organization_id, mission_id, point_id, opts)
       when is_binary(mission_id) and is_binary(point_id) and is_list(opts) do
     sample_history(mission_id, point_id, Keyword.put_new(opts, :organization_id, organization_id))
+  end
+
+  @doc """
+  One keyset page of a point's raw observations, newest first on `:time_axis`, every recorded
+  validity state, with each row's revision where the backend stores it (#695). Options:
+  `:spacecraft_id`, `:from`, `:to`, `:validity_states`, `:after` (`{time, sample_id}`), `:limit`.
+  Not every backend can: `{:error, {:unsupported_history_capability, backend, :observation_page}}`.
+  """
+  @spec observation_page(binary(), binary(), binary(), keyword()) ::
+          {:ok, [Sample.t()]} | {:error, term()}
+  def observation_page(organization_id, mission_id, point_id, opts)
+      when is_binary(organization_id) and is_binary(mission_id) and is_binary(point_id) and
+             is_list(opts) do
+    policy = configured_policy()
+    backend = backend(policy)
+    opts = Keyword.put(opts, :organization_id, organization_id)
+
+    if function_exported?(backend, :observation_page, 3),
+      do: backend.observation_page(mission_id, point_id, operation_opts(policy, opts)),
+      else: {:error, {:unsupported_history_capability, backend, :observation_page}}
   end
 
   @spec sample_history_result(binary(), binary(), keyword()) ::

@@ -107,6 +107,92 @@ defmodule Cadence.Telemetry.SampleRecords do
     |> Enum.map(&TelemetrySampleRow.to_domain/1)
   end
 
+  @doc """
+  One keyset page of a point's physical samples, newest first (#695): `:time_axis`
+  (`:receipt_time`, the default, or `:generation_time`, falling back to receipt time), `:from` / `:to`
+  on that axis, `:validity_states` (strings; a row with none recorded counts as `canonical`),
+  `:after` (`{time, sample_id}`, the last row of the previous page) and `:limit`. The page is the
+  query: nothing loads the window.
+  """
+  @spec page_samples(binary(), keyword()) :: [Sample.t()]
+  def page_samples(mission_id, opts) when is_binary(mission_id) and is_list(opts) do
+    axis = Keyword.get(opts, :time_axis, :receipt_time)
+
+    TelemetrySampleRow
+    |> where([row], row.mission_id == ^mission_id)
+    |> maybe_filter(:organization_id, Keyword.get(opts, :organization_id))
+    |> maybe_filter(:spacecraft_id, Keyword.get(opts, :spacecraft_id))
+    |> maybe_filter(:point_id, Keyword.get(opts, :point_id))
+    |> page_window(axis, Keyword.get(opts, :from), Keyword.get(opts, :to))
+    |> page_validity(Keyword.get(opts, :validity_states))
+    |> page_after(axis, Keyword.get(opts, :after))
+    |> page_order(axis)
+    |> maybe_limit(Keyword.get(opts, :limit))
+    |> Repo.all()
+    |> Enum.map(&TelemetrySampleRow.to_domain/1)
+  end
+
+  defp page_window(query, axis, from, to) do
+    query
+    |> then(&if(from, do: where_axis(&1, axis, :>=, from), else: &1))
+    |> then(&if(to, do: where_axis(&1, axis, :<=, to), else: &1))
+  end
+
+  defp where_axis(query, :generation_time, :>=, value),
+    do: where(query, [row], coalesce(row.generation_time, row.receipt_time) >= ^value)
+
+  defp where_axis(query, :generation_time, :<=, value),
+    do: where(query, [row], coalesce(row.generation_time, row.receipt_time) <= ^value)
+
+  defp where_axis(query, _receipt, :>=, value),
+    do: where(query, [row], row.receipt_time >= ^value)
+
+  defp where_axis(query, _receipt, :<=, value),
+    do: where(query, [row], row.receipt_time <= ^value)
+
+  defp page_validity(query, nil), do: query
+
+  defp page_validity(query, states) when is_list(states) do
+    where(
+      query,
+      [row],
+      fragment(
+        "coalesce(?#>>'{storage,validity_state}', 'canonical') = ANY(?)",
+        row.provenance,
+        ^states
+      )
+    )
+  end
+
+  defp page_after(query, _axis, nil), do: query
+
+  defp page_after(query, :generation_time, {time, id}) do
+    where(
+      query,
+      [row],
+      coalesce(row.generation_time, row.receipt_time) < ^time or
+        (coalesce(row.generation_time, row.receipt_time) == ^time and row.sample_id < ^id)
+    )
+  end
+
+  defp page_after(query, _receipt, {time, id}) do
+    where(
+      query,
+      [row],
+      row.receipt_time < ^time or (row.receipt_time == ^time and row.sample_id < ^id)
+    )
+  end
+
+  defp page_order(query, :generation_time),
+    do:
+      order_by(query, [row],
+        desc: coalesce(row.generation_time, row.receipt_time),
+        desc: row.sample_id
+      )
+
+  defp page_order(query, _receipt),
+    do: order_by(query, [row], desc: row.receipt_time, desc: row.sample_id)
+
   @spec reset() :: :ok
   def reset do
     _ = Repo.delete_all(TelemetrySampleRow)

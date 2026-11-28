@@ -9,6 +9,7 @@ defmodule Cadence.Telemetry.HistoryStore.QuestDB do
   @behaviour Cadence.Telemetry.HistoryStore
 
   alias Cadence.Telemetry.Storage
+  alias Cadence.Telemetry.Storage.QuestDB.ObservationPage
   alias Cadence.Telemetry.Storage.QuestDB.ObservationReader
   alias Cadence.Telemetry.Storage.QuestDB.PhysicalSampleReader
 
@@ -39,6 +40,10 @@ defmodule Cadence.Telemetry.HistoryStore.QuestDB do
   def decimated_sample_history_result(mission_id, point_id, opts) do
     ObservationReader.decimated_history_result(mission_id, point_id, opts)
   end
+
+  @impl true
+  def observation_page(mission_id, point_id, opts),
+    do: ObservationPage.page(mission_id, point_id, opts)
 
   @impl true
   def sample_watermark_result(mission_id, point_id, opts) do

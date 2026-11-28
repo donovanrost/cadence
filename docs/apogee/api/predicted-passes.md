@@ -98,14 +98,13 @@ without a per-spacecraft read.
 - `computed_at`: when the mission's last recompute ran.
 - `unpredicted`, counts of what has no passes for a reason other than geometry:
   - `spacecraft_without_element_set`: active spacecraft with no stored orbit;
-  - `spacecraft_deep_space`: spacecraft whose current set has a period of 225 minutes or more,
-    which waits for SDP4 (#732 slice 7);
+  - `spacecraft_deep_space`: always 0. Deep-space sets are propagated with SDP4;
   - `stations_without_location`: active stations with neither the mission's location nor a
     provider's;
   - `passes_not_bracketed`: passes the search found above the mask but whose AOS or LOS it could
-    not find within one synodic period of the window's start or end, so it stored nothing rather
-    than a clipped time. Near-earth geometry makes this very unlikely; a non-zero count points to an
-    element set that is wrong (an epoch far from now, a decayed orbit) and is worth checking.
+    not find beyond a window edge. Edge searches are bounded by one synodic period for near-Earth
+    orbits and two days for deep-space orbits. Near-geosynchronous visibility can persist
+    beyond that bound. The search stores only passes with both crossings.
 - **Scope.** With `spacecraft_id` (or on the spacecraft path), the spacecraft counts and
   `passes_not_bracketed` cover that spacecraft only. With `station_id`, `stations_without_location`
   and `passes_not_bracketed` cover that station only.

@@ -11,7 +11,7 @@ defmodule Sgp4.MixProject do
       version: @version,
       elixir: "~> 1.15",
       elixirc_paths: elixirc_paths(Mix.env()),
-      description: "Dependency-free near-earth SGP4 (Vallado 2006, WGS72) and pass search",
+      description: "Dependency-free SGP4 and SDP4 (Vallado 2006, WGS72) and pass search",
       deps: []
     ]
   end
