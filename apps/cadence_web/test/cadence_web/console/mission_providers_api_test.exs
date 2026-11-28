@@ -337,7 +337,17 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
     assert %{"data" => nil, "meta" => %{"permissions" => ["delivery_credentials.manage"]}} =
              c |> admin() |> get(path) |> json_response(200)
 
-    assert %{"delivery_auth" => "plaintext"} =
+    provider_id = provider.provider_id
+
+    assert %{
+             "delivery_auth" => "plaintext",
+             "document" => %{
+               "mission_provider_id" => ^provider_id,
+               "mission_provider_version" => _,
+               "service_profile_ref" => %{"id" => "service-downlink", "version" => 3},
+               "delivery_profile_ref" => %{"id" => "delivery-cadence", "version" => 7}
+             }
+           } =
              c
              |> admin()
              |> get("/api/v1/missions/#{c.mission_id}/transports/#{binding}")

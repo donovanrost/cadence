@@ -1539,9 +1539,12 @@ Edits go through change sets (`ground_station` and `transport` kinds; see change
   reason as above. Active only by default; `?include_archived=true` adds archived ones after the
   active ones (U82).
 - `GET .../transports/:transport_id` → `{id, version, lifecycle_state, delivery_auth, document:
-  {display_name, origin, transport_kind, direction_capability, configuration}}`. `document` is
-  exactly what the `transport` change-set kind loads, so prefill the edit form from it and stage
-  `changes: [{path, value}]` on the same paths. `delivery_auth` is `mtls` or `plaintext` for a
+  {display_name, origin, transport_kind, direction_capability, configuration,
+  mission_provider_id, mission_provider_version, service_profile_ref, delivery_profile_ref}}`.
+  `document` is exactly what the `transport` change-set kind loads, so prefill the edit form from
+  it and stage `changes: [{path, value}]` on the same paths. The four provider fields are a
+  provider-managed transport's provider and exact profile refs (`{id, version}`), `null` for a
+  direct one. `delivery_auth` is `mtls` or `plaintext` for a
   provider-managed transport (how its deliveries authenticate, #1105) and `null` for any other
   origin. `404 transport_not_found`.
 - `GET .../routing-rules?spacecraft_id=&transport_id=&limit=&cursor=` → `{rules: [{id, display_name,

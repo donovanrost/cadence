@@ -225,7 +225,9 @@ defmodule Cadence.Reads.CommsDirectory do
          document:
            Map.take(
              document,
-             ~w(display_name origin transport_kind direction_capability configuration)
+             ~w(display_name origin transport_kind direction_capability configuration
+                mission_provider_id mission_provider_version service_profile_ref
+                delivery_profile_ref)
            )
        }}
     else
