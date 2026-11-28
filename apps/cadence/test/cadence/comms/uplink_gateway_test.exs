@@ -1,10 +1,19 @@
 defmodule Cadence.Comms.UplinkGatewayTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Comms.{RoutingRule, RoutingRuleStore, Transport}
+  alias Cadence.Comms.{
+    GroundStation,
+    GroundStationStore,
+    RoutingRule,
+    RoutingRuleStore,
+    Transport
+  }
+
+  alias Cadence.ContactPlanning.ContactOpportunitySnapshot
   alias Cadence.Contacts.{PathTemplateStore, UplinkLegs}
   alias Cadence.GroundNetworks.{MissionProvider, MissionProviders}
   alias Cadence.Management.Transports
+  alias Cadence.Reads.PlanMeasures
   alias Cadence.Spacecraft
 
   setup do
@@ -63,6 +72,8 @@ defmodule Cadence.Comms.UplinkGatewayTest do
   end
 
   test "a booking at the primary uplink station requests the uplink leg", c do
+    station!(c, "station-svb", "SVB", "earendil-svalbard")
+    station!(c, "station-elsewhere", "ELSE", "earendil-elsewhere")
     {:ok, transport} = uplink_transport(c)
     {:ok, _rule} = outbound_rule(c, transport)
 
@@ -75,19 +86,56 @@ defmodule Cadence.Comms.UplinkGatewayTest do
                c.org,
                c.mission,
                c.craft.spacecraft_id,
-               "station-svb",
+               "earendil-svalbard",
                c.provider.provider_id
              )
 
     assert is_binary(template_id)
 
-    assert UplinkLegs.for_booking(
-             c.org,
-             c.mission,
-             c.craft.spacecraft_id,
-             "station-elsewhere",
-             c.provider.provider_id
-           ) == nil
+    for ref <- ["station-svb", "SVB"] do
+      assert %{"path_template_id" => ^template_id} =
+               UplinkLegs.for_booking(
+                 c.org,
+                 c.mission,
+                 c.craft.spacecraft_id,
+                 ref,
+                 c.provider.provider_id
+               )
+    end
+
+    for ref <- ["earendil-elsewhere", "unknown-site", nil] do
+      assert UplinkLegs.for_booking(
+               c.org,
+               c.mission,
+               c.craft.spacecraft_id,
+               ref,
+               c.provider.provider_id
+             ) ==
+               nil
+    end
+  end
+
+  test "plan uplink counts resolve provider refs against the rule's station pin", c do
+    station!(c, "station-svb", "SVB", "earendil-svalbard")
+    station!(c, "station-elsewhere", "ELSE", "earendil-elsewhere")
+    {:ok, transport} = uplink_transport(c)
+    {:ok, _rule} = outbound_rule(c, transport, "station-elsewhere")
+    craft_id = c.craft.spacecraft_id
+    provider_id = c.provider.provider_id
+
+    passes =
+      for {provider, ref} <- [
+            {provider_id, "earendil-elsewhere"},
+            {provider_id, "earendil-svalbard"},
+            {"different-provider", "earendil-elsewhere"}
+          ] do
+        %ContactOpportunitySnapshot{
+          normalized_opportunity_document: %{"ground_station_ref" => ref},
+          route_binding_document: %{"spacecraft_id" => craft_id, "provider_id" => provider}
+        }
+      end
+
+    assert PlanMeasures.uplink_passes_by_spacecraft(c.org, c.mission, passes) == %{craft_id => 1}
   end
 
   test "a downlink service can't pair with an uplink delivery", c do
@@ -95,7 +143,21 @@ defmodule Cadence.Comms.UplinkGatewayTest do
              uplink_transport(c, %{"id" => "service-downlink", "version" => 1})
   end
 
-  defp outbound_rule(c, transport) do
+  defp station!(c, id, code, provider_ref) do
+    {:ok, _station} =
+      GroundStationStore.persist_ground_station(
+        c.org,
+        GroundStation.new(%{
+          ground_station_id: id,
+          mission_id: c.mission,
+          display_name: id,
+          code: code,
+          metadata: %{"provider_station_ref" => provider_ref}
+        })
+      )
+  end
+
+  defp outbound_rule(c, transport, station_id \\ nil) do
     RoutingRuleStore.create_routing_rule(
       c.org,
       RoutingRule.new(%{
@@ -105,6 +167,7 @@ defmodule Cadence.Comms.UplinkGatewayTest do
         purpose_label: "TT&C uplink",
         direction: :outbound,
         role: :primary,
+        ground_station_id: station_id,
         transport_id: transport.transport_id,
         transport_version: transport.version
       })

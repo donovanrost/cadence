@@ -822,7 +822,7 @@ defmodule EarendilSeed do
         latitude_deg: latitude,
         longitude_deg: longitude,
         metadata: %{
-          "provider_ground_station_ref" => "earendil-#{slug}",
+          "provider_station_ref" => "earendil-#{slug}",
           "antenna_count" => antennas,
           "synthetic" => true
         }

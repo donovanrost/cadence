@@ -4,6 +4,7 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutions do
   import Ecto.Query
 
   alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Comms.StationRefs
 
   alias Cadence.ContactPlanning.{
     ContactPlanExecutionItem,
@@ -87,10 +88,17 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutions do
              plan.contact_plan_id,
              plan.approved_version
            ),
-         _processed <- process_items(items, opts),
+         booking_opts =
+           Keyword.put(
+             opts,
+             :station_index,
+             StationRefs.index(current_scope.organization_id, mission_id)
+           ),
+         _processed <- process_items(items, booking_opts),
          # A booking confirmed while its item was being written settles here; one confirmed
          # later settles through BookingOutcomes.booking_settled/2.
-         _settled <- settle_uncertain(current_scope.organization_id, mission_id, plan, opts),
+         _settled <-
+           settle_uncertain(current_scope.organization_id, mission_id, plan, booking_opts),
          {:ok, projected_plan, projected_items} <-
            project_plan(
              current_scope.organization_id,
@@ -359,7 +367,7 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutions do
 
   defp reserve(item, snapshot, route, opts) do
     reserve_fun = Keyword.get(opts, :reserve, &ProviderBooking.reserve/5)
-    attrs = booking_attrs(item, snapshot, route)
+    attrs = booking_attrs(item, snapshot, route, Keyword.fetch!(opts, :station_index))
 
     result =
       reserve_fun.(
@@ -396,7 +404,7 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutions do
     end
   end
 
-  defp booking_attrs(item, snapshot, route) do
+  defp booking_attrs(item, snapshot, route, stations) do
     opportunity = snapshot.normalized_opportunity_document
 
     %{
@@ -436,7 +444,8 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutions do
           item.mission_id,
           route.spacecraft_id,
           opportunity["ground_station_ref"],
-          route.provider_id
+          route.provider_id,
+          stations
         )
     }
   end

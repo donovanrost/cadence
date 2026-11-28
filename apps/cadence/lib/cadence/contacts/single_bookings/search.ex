@@ -226,7 +226,9 @@ defmodule Cadence.Contacts.SingleBookings.Search do
       |> Enum.uniq()
       |> Map.new(fn {station, provider} ->
         {{station, provider},
-         is_map(UplinkLegs.for_booking(org, mission, sc.spacecraft_id, station, provider))}
+         is_map(
+           UplinkLegs.for_booking(org, mission, sc.spacecraft_id, station, provider, stations)
+         )}
       end)
 
     Enum.map(found, fn {route, offer} ->
