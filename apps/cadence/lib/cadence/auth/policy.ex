@@ -47,6 +47,19 @@ defmodule Cadence.Auth.Policy do
     :"provider_delivery_credential.downgrade"
   ]
 
+  # #1105: any mission operator reads a delivery credential (fingerprints and validity, no key
+  # material); the writes above stay an administrator's. Both are a person's session.
+  def authorize(
+        %Scope{actor_kind: :user, user: %{user_id: id}} = scope,
+        :"provider_delivery_credential.read",
+        params
+      )
+      when is_binary(id),
+      do: authorize(scope, :operate_mission, params)
+
+  def authorize(%Scope{}, :"provider_delivery_credential.read", _params),
+    do: {:error, :authenticated_user_required}
+
   def authorize(%Scope{actor_kind: :user, user: %{user_id: id}} = scope, action, params)
       when action in @delivery_credential_actions and is_binary(id),
       do: authorize(scope, :manage_mission, params)

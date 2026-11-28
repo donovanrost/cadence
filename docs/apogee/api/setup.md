@@ -1538,10 +1538,15 @@ Edits go through change sets (`ground_station` and `transport` kinds; see change
   `routing_rule_count` counts active rules using the transport; `station` is `null` for the same
   reason as above. Active only by default; `?include_archived=true` adds archived ones after the
   active ones (U82).
-- `GET .../transports/:transport_id` → `{id, version, lifecycle_state, document: {display_name,
-  origin, transport_kind, direction_capability, configuration}}`. `document` is exactly what the
-  `transport` change-set kind loads, so prefill the edit form from it and stage
-  `changes: [{path, value}]` on the same paths. `404 transport_not_found`.
+- `GET .../transports/:transport_id` → `{id, version, lifecycle_state, delivery_auth, document:
+  {display_name, origin, transport_kind, direction_capability, configuration,
+  mission_provider_id, mission_provider_version, service_profile_ref, delivery_profile_ref}}`.
+  `document` is exactly what the `transport` change-set kind loads, so prefill the edit form from
+  it and stage `changes: [{path, value}]` on the same paths. The four provider fields are a
+  provider-managed transport's provider and exact profile refs (`{id, version}`), `null` for a
+  direct one. `delivery_auth` is `mtls` or `plaintext` for a
+  provider-managed transport (how its deliveries authenticate, #1105) and `null` for any other
+  origin. `404 transport_not_found`.
 - `GET .../routing-rules?spacecraft_id=&transport_id=&limit=&cursor=` → `{rules: [{id, display_name,
   purpose, direction, role, enabled, active, spacecraft: {id, name}, transport: {id, display_name,
   version}}], total, next_cursor}`. Sorted by spacecraft name, then rule name. `limit` is 1–500
@@ -1735,12 +1740,14 @@ Use `/api/v1/missions/:mission_id/providers/:provider_id/delivery-credentials/:b
 The binding ID is the stable transport ID, shared across versions of that transport. Issue and
 rotate require an active provider-managed transport in this mission, owned by the provider in
 the path. The credential reference belongs to that mission provider, account grant and binding.
-These routes use the console mission pipeline and require a human administrator's session.
-Mutations also require the session's CSRF token.
+These routes use the console mission pipeline and a person's session (never a service
+identity). Any mission operator reads the credential (#1105): it holds fingerprints and validity,
+never key material. Issue, rotate, revoke and downgrade need an administrator. Mutations also
+require the session's CSRF token.
 
 | Method and suffix | Request and response |
 | --- | --- |
-| `GET` | Returns `200 {data: credential}`. |
+| `GET` | Returns `200 {data: credential, meta: {permissions}}`. `data` is `null` while an active provider-managed transport of this provider has no credential issued yet; an unknown binding, or one of another provider, is `404 delivery_credential_not_found`. `permissions` is `["delivery_credentials.manage"]` when the reader may issue, rotate, revoke and downgrade, else `[]`. |
 | `POST /issue` | Send `csr_pem` and `reason`. Returns `201 {data: {credential, certificate_pem, issuer_certificate_pem}}`. |
 | `POST /rotate` | Send a CSR for a fresh key, the current `expected_generation` and `reason`. Returns `200` with the same fields as issue. |
 | `POST /revoke` | Send `reason` with either a `fingerprint` or `target: "binding"`. Returns `200 {data: credential}`. |
@@ -1765,6 +1772,16 @@ explicitly sends `keep_previous: true` for a reason other than `suspected_compro
 compromise revocation with `keep_previous: true` returns `422 invalid_params`.
 Revoking a binding permanently retires that transport ID for enrollment. If the grant changes,
 retire the old binding and enroll against a new transport.
+
+Two codes refuse turning mutual TLS off, each as `422 invalid_params` with `details.reason`:
+
+- `invalid_delivery_downgrade`: the downgrade request itself doesn't fit (a missing field or
+  reason, a transport not on `mtls`, or a replacement profile that isn't `plaintext`).
+- `delivery_auth_downgrade_required`: a new transport version would move `delivery_auth` from
+  `mtls` to `plaintext` and Cadence can't approve it. From Downgrade, the replacement isn't a
+  listening delivery with a valid provider source allowlist. From any other transport write (the
+  form, a change set, a provider-version move), it means mutual TLS is only turned off through
+  Downgrade, which records a reason.
 
 The provider generates and retains the private key. Cadence verifies proof of possession,
 assigns the certificate subject and extensions, and returns the signed client certificate and
