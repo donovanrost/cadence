@@ -138,6 +138,8 @@ export const resolutionActions = [
   "ended",
   // U49 archive_quarantine: nobody decided before the entries' retention ran out (#791).
   "expired",
+  // #133 (#1225) provider_change: the sweep closed it undecided once the pass ended.
+  "expired_undecided",
   "nothing_left",
   "rejected",
   "replayed",

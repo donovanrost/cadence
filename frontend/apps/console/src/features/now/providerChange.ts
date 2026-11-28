@@ -178,6 +178,8 @@ export function historyEntry(c: PassChange, provider: string | null, now: Date):
     case "superseded":
       return entry("Replaced by a newer change.");
     case "expired":
+    // #133 (#1225): the sweep closed it undecided; the system actor isn't a decider to name.
+    case "expired_undecided":
       // ux U44 (final): "ended", since the pass's ends_at decides it.
       return entry("Not decided: the pass ended first.", { expired: true });
     case "configuration_failure":
