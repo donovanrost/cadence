@@ -6,8 +6,8 @@ defmodule Cadence.Management.Providers.ProviderAccountDetail do
   The console adapter adds the PA1 row and permissions (composition, `ProviderAccountDirectory`).
   """
 
+  alias Cadence.Accounts.ActorRef
   alias Cadence.Auth.Scope
-  alias Cadence.Control.ActorRef
   alias Cadence.GroundNetworks.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
   alias Cadence.Missions
 

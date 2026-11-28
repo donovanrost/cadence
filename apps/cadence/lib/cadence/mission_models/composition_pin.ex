@@ -117,7 +117,7 @@ defmodule Cadence.MissionModels.CompositionPin do
 
   defp subject(_pin), do: "This composition"
 
-  # Named by C1 (`Control.ActorRef`), configured so this context has no compile-time edge to
+  # Named by C1 (`Accounts.ActorRef`), configured so this context has no compile-time edge to
   # control (`config :cadence, withdrawn_decisions:`).
   defp put_decision(pin, organization_id, mission_id, composition, :withdrawn) do
     decisions = Application.fetch_env!(:cadence, :withdrawn_decisions)

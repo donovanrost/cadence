@@ -1,4 +1,4 @@
-defmodule Cadence.Control.ActorRef do
+defmodule Cadence.Accounts.ActorRef do
   @moduledoc """
   The console's actor for a stored actor id or document: `%{kind, id, name}` with the console's
   actor kinds (`user | service | system`). The shared helper for #146's rule C1 (#472, #462, as

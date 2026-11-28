@@ -9,11 +9,12 @@ defmodule Cadence.Reads.MissionModelApprovals do
   earlier: `against` null, ux U90).
   """
 
+  alias Cadence.Accounts.ActorRef
   alias Cadence.Accounts.MemberNames
   alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Catalog
   alias Cadence.Catalog.ModelRevisions
-  alias Cadence.Control.{Activations, ActorRef, ModelApprovalGate}
+  alias Cadence.Control.{Activations, ModelApprovalGate}
   alias Cadence.MissionModels
   alias Cadence.MissionModels.{ApprovalReads, Comparison, CompositionApproval, RevisionDecisions}
   alias Cadence.Reads.Catalog.RevisionBase
@@ -112,7 +113,7 @@ defmodule Cadence.Reads.MissionModelApprovals do
   Approves against `report_id`; retroactive when a spacecraft already runs the revision (grandfathered,
   domain 71ce7d850), which the approval records and the audit says. `operation_id` (optional,
   #260) makes a retry of this approval a replay. An already approved revision's refusal names who
-  decided by C1 (`Control.ActorRef`: never a stored name or an email) and when, both or neither.
+  decided by C1 (`Accounts.ActorRef`: never a stored name or an email) and when, both or neither.
   """
   @spec approve(Scope.t(), binary(), binary(), binary(), binary() | nil) ::
           {:ok, term()} | {:error, term()}
@@ -288,7 +289,7 @@ defmodule Cadence.Reads.MissionModelApprovals do
         view
         |> Map.put(:decision, %{
           kind: "withdrawn",
-          # C1 (Control.ActorRef): never the stored name.
+          # C1 (Accounts.ActorRef): never the stored name.
           by: withdrawn_by(ActorRef.document(record.actor, names)),
           at: record.decided_at,
           report_id: nil,

@@ -131,7 +131,7 @@ defmodule Cadence.Administration.PlatformNamesTest do
 
     for file <- callers do
       assert String.starts_with?(file, "cadence/administration/"),
-             "#{file} names people for platform admins only; customer reads use Control.ActorRef"
+             "#{file} names people for platform admins only; customer reads use Accounts.ActorRef"
     end
   end
 

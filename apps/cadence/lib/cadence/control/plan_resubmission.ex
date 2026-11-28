@@ -21,8 +21,8 @@ defmodule Cadence.Control.PlanResubmission do
   `{:replayed, answer}`.
   """
 
+  alias Cadence.Accounts.ActorRef
   alias Cadence.Auth.Scope
-  alias Cadence.Control.ActorRef
 
   alias Cadence.ContactPlanning.{
     ContactPlan,

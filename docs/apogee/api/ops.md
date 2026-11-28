@@ -832,7 +832,7 @@ request), so housekeeping rows don't starve a filtered page. Fewer than `limit` 
   dropped, never an id or email (ux U25). Cadence's own act reads "by Cadence", and a service
   identity of the organization "by Nightly planner (a service identity)" (U70). One that can't be
   named reads "by a service identity", never its id (#488, ca-ux). Names come from the live
-  rows (`Control.ActorRef`), never from a stored actor document. Unknown kinds fall back to the sentence-case key
+  rows (`Accounts.ActorRef`), never from a stored actor document. Unknown kinds fall back to the sentence-case key
   plus the spacecraft ("Limit violation on EARENDIL-004"), never Title Case. `detail` is `null`.
 - Contact events (`scheduled_contact_*`, `realized_contact_*`) have kind `contact`. A realized
   contact that completed reads "ended (not verified)" until S9 verifies it. A provider-cancelled
