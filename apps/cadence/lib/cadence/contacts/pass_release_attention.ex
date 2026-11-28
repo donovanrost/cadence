@@ -19,7 +19,7 @@ defmodule Cadence.Contacts.PassReleaseAttention do
   alias Cadence.Repo
 
   @source "pass_release"
-  @ended ~w(canceled completed rejected failed)a
+  @ended ~w(canceled completed rejected failed abandoned_by_archive)a
 
   def source, do: @source
 

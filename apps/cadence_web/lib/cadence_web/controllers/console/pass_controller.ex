@@ -11,6 +11,7 @@ defmodule CadenceWeb.Console.PassController do
   alias Cadence.ContactPlanning.RepairChain
   alias Cadence.Contacts.{ProviderChangeAttention, ScheduleCommands}
   alias Cadence.Control.{Contacts, UplinkReadiness}
+  alias Cadence.GroundNetworks.MissionProviders
   alias Cadence.Persistence.JsonDocument
   alias Cadence.Reads.ActionQueue.AttentionItems
   alias Cadence.Reads.{Attention, PassContactFields, Passes, PassUplink}
@@ -156,6 +157,12 @@ defmodule CadenceWeb.Console.PassController do
     with :ok <- no_actor(params),
          {:ok, expected} <- expected_revision(params["expected_provider_revision"]),
          {:ok, reservation} <- reservation(conn, id),
+         :ok <-
+           MissionProviders.check_not_archived(
+             org_id(conn),
+             mission_id(conn),
+             reservation.provider_id
+           ),
          :ok <- releasable(reservation),
          :ok <- same_revision(reservation, expected),
          {:ok, _booking} <-
@@ -220,7 +227,7 @@ defmodule CadenceWeb.Console.PassController do
   end
 
   defp release_problem(conn, reason)
-       when reason in [:pass_not_found, :pass_not_releasable],
+       when reason in [:pass_not_found, :pass_not_releasable, :mission_provider_archived],
        do: Problem.respond(conn, reason)
 
   # The booking changed since the viewer opened it: send its current row so D2 can reload.

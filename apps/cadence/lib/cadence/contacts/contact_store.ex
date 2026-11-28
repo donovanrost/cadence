@@ -244,6 +244,14 @@ defmodule Cadence.Contacts.ContactStore do
   @spec persist_action(EventBus.server(), ContactAction.t()) ::
           {:ok, ContactAction.t()} | {:error, term()}
   def persist_action(event_bus, %ContactAction{} = contact_action) do
+    with {:ok, stored} <- persist_action_unpublished(contact_action) do
+      Facts.publish(event_bus, stored)
+      {:ok, stored}
+    end
+  end
+
+  @doc "Persists the action in a caller's transaction for publication after commit."
+  def persist_action_unpublished(%ContactAction{} = contact_action) do
     Multi.new()
     |> Multi.insert(
       :contact_action,
@@ -260,9 +268,7 @@ defmodule Cadence.Contacts.ContactStore do
     |> Repo.transaction()
     |> case do
       {:ok, %{contact_action: %ContactActionRow{} = row}} ->
-        contact_action = ContactActionRow.to_domain(row)
-        Facts.publish(event_bus, contact_action)
-        {:ok, contact_action}
+        {:ok, ContactActionRow.to_domain(row)}
 
       {:error, _operation, %Changeset{} = changeset, _changes_so_far} ->
         {:error, changeset}
@@ -271,6 +277,10 @@ defmodule Cadence.Contacts.ContactStore do
         {:error, reason}
     end
   end
+
+  @doc "Publishes a committed action persisted with `persist_action_unpublished/1`."
+  def publish_action(%ContactAction{} = contact_action),
+    do: Facts.publish(EventBus, contact_action)
 
   @spec persist_realization(ScheduledContact.t(), RealizedContact.t()) ::
           {:ok, RealizedContact.t()} | {:error, term()}

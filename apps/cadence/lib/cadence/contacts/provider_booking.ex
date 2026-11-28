@@ -22,6 +22,7 @@ defmodule Cadence.Contacts.ProviderBooking do
   alias Cadence.GroundNetworks.{
     CredentialResolver,
     MissionProvider,
+    MissionProviders,
     ProviderContact,
     ProviderError
   }
@@ -55,7 +56,8 @@ defmodule Cadence.Contacts.ProviderBooking do
   def reserve(organization_id, mission_id, provider_id, attrs, opts \\ [])
       when is_binary(organization_id) and is_binary(mission_id) and
              is_binary(provider_id) and is_map(attrs) and is_list(opts) do
-    with {:ok, provider} <-
+    with :ok <- MissionProviders.check_not_archived(organization_id, mission_id, provider_id),
+         {:ok, provider} <-
            fetch_provider(
              organization_id,
              mission_id,
@@ -69,7 +71,7 @@ defmodule Cadence.Contacts.ProviderBooking do
            ProviderReservations.create_attempt_with_current_transport(organization_id, attempt) do
       case outcome do
         :existing -> booking_result(reservation)
-        :created -> submit_reservation(reservation, context, client, attrs, call_opts)
+        :created -> submit_reservation(reservation, context, client, call_opts)
       end
     end
   end
@@ -102,7 +104,13 @@ defmodule Cadence.Contacts.ProviderBooking do
            ),
          {:ok, context, call_opts} <- provider_context(provider, opts),
          {:ok, client} <- resolve_client(context, opts),
-         {:ok, provider_control_ref} <- require_provider_control_ref(reservation) do
+         {:ok, provider_control_ref} <- require_provider_control_ref(reservation),
+         :ok <-
+           MissionProviders.check_not_archived(
+             organization_id,
+             mission_id,
+             reservation.provider_id
+           ) do
       case client.cancel_contact(context, provider_control_ref, call_opts) do
         {:ok, response} ->
           complete_cancellation(reservation, response)
@@ -128,12 +136,26 @@ defmodule Cadence.Contacts.ProviderBooking do
       {:error, {:provider_configuration_failure, _reservation, _reason} = failure} ->
         {:error, failure}
 
+      {:error, :mission_provider_archived} = error ->
+        error
+
       {:error, reason} ->
         persist_saga_error(reservation, reason, :unknown)
     end
   end
 
-  defp submit_reservation(reservation, context, client, _attrs, opts) do
+  defp submit_reservation(reservation, context, client, opts) do
+    with :ok <-
+           MissionProviders.check_not_archived(
+             reservation.organization_id,
+             reservation.mission_id,
+             reservation.provider_id
+           ) do
+      submit_admitted_reservation(reservation, context, client, opts)
+    end
+  end
+
+  defp submit_admitted_reservation(reservation, context, client, opts) do
     provider_attrs =
       %{
         "opportunity_ref" => reservation.provider_opportunity_ref,
@@ -172,6 +194,9 @@ defmodule Cadence.Contacts.ProviderBooking do
         else
           {:error, {:provider_configuration_failure, _reservation, _reason} = failure} ->
             {:error, failure}
+
+          {:error, :mission_provider_archived} = error ->
+            error
 
           {:error, reason} ->
             persist_saga_error(reservation, reason, :unknown)

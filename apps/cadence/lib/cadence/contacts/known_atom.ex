@@ -70,6 +70,7 @@ defmodule Cadence.Contacts.KnownAtom do
     "rejected" => :rejected,
     "canceling" => :canceling,
     "canceled" => :canceled,
+    "abandoned_by_archive" => :abandoned_by_archive,
     "failed" => :failed
   }
 
@@ -140,6 +141,7 @@ defmodule Cadence.Contacts.KnownAtom do
           | :rejected
           | :canceling
           | :canceled
+          | :abandoned_by_archive
           | :failed
   def provider_reservation_lifecycle_state!(value) do
     normalize_known_atom!(value, @provider_reservation_lifecycle_states, :lifecycle_state)

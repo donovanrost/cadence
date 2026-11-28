@@ -95,6 +95,9 @@ defmodule CadenceWeb.Console.MissionProviderController do
   defp error(conn, {:error, :mission_provider_not_found}),
     do: Problem.respond(conn, :provider_not_found)
 
+  defp error(conn, {:error, {:provider_has_live_reservations, details}}),
+    do: Problem.respond(conn, :provider_has_live_reservations, ConfigJSON.encode(details))
+
   defp error(conn, error) do
     Logger.warning("mission provider write failed: #{inspect(error, limit: 20)}")
     Problem.respond(conn, :invalid_params)

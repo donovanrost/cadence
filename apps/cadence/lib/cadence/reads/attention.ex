@@ -41,6 +41,7 @@ defmodule Cadence.Reads.Attention do
   alias Cadence.Platform.ReadMemo
   alias Cadence.Reads.MissionRuntimeAttention, as: MissionRuntime
   alias Cadence.Reads.PlanCoverageAttention, as: PlanCoverage
+  alias Cadence.Reads.ProviderArchiveAttention, as: ProviderArchive
   alias Cadence.Reads.ProviderEphemerisAttention, as: ProviderEphemeris
   alias Cadence.Reads.WithdrawnApprovalAttention, as: WithdrawnApproval
 
@@ -61,12 +62,13 @@ defmodule Cadence.Reads.Attention do
     PlanCoverage,
     ScidMismatch,
     WithdrawnApproval,
-    ProviderEphemeris
+    ProviderEphemeris,
+    ProviderArchive
   ]
 
   # Runtime outages may suggest a next pass, but attach to the mission. Apply failures
   # attach to an activation, expiry to a command group, and coverage to a UTC day.
-  # Withdrawn approvals attach to spacecraft, and ephemeris findings to provider groups.
+  # Withdrawn approvals attach to spacecraft. Ephemeris and archive findings attach to providers.
   # Pass-specific provider changes follow the other sources to preserve display order on a tie.
   @pass_sources @sources --
                   [
@@ -76,6 +78,7 @@ defmodule Cadence.Reads.Attention do
                     PlanCoverage,
                     WithdrawnApproval,
                     ProviderEphemeris,
+                    ProviderArchive,
                     ProviderChange
                   ]
   @resolved_window_s 60

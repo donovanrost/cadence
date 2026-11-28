@@ -1691,11 +1691,26 @@ forbidden`. Each answers with the provider's row as the list shows it.
   - Both call the provider inline and give up after **25 s**: `ok: false`, "The provider didn't
     answer in time." Show "Contacting the provider…" while waiting.
   - The provider's late answer, if one comes, replaces that in the row's `health`.
-- `POST /:id/archive` `{reason}` → `200 {provider}` (`status.lifecycle_state: "archived"`).
+- `POST /:id/archive` `{reason, leave_live_reservations?}` → `200 {provider}`
+  (`status.lifecycle_state: "archived"`).
   - Works when the grant was revoked.
-  - Bookings already made keep the provider's version; no new ones can use it, and the provider
-    leaves the list.
+  - By default, upcoming and running reservations block archive across all versions of the
+    mission provider. The `409 provider_has_live_reservations` details follow the in-use shape.
+    `entity` has `kind: "provider"`, `id` and `name`. `uses.booked_passes` has the full `count`,
+    `next_at` and up to 10 `items`, ordered by `starts_at` then `id`. Each item has the pass
+    `id` (the reservation id), `scheduled_contact_id`, `spacecraft_id`,
+    `spacecraft: {id, name, scid}`, `starts_at`, `ends_at` and reservation `state`.
+  - With the explicit boolean `leave_live_reservations: true`, Cadence archives the provider,
+    records each live reservation as `abandoned_by_archive` and cancels its local schedule.
+    Cadence retains the provider's last reported status and records the actor, reason and
+    reservation IDs in the provider audit. The archive sends no provider cancellation.
+  - Existing history keeps its pinned provider version. New bookings, cancellations and
+    reservation refreshes refuse the archived provider with `mission_provider_archived`.
+  - The mission attention feed shows one `provider_archive` item per provider with abandoned
+    bookings. It includes `title`, `provider: {id, name}`, `reservation_count` and `passes` in
+    the same shape as the refusal's items.
   - `422 invalid_params {reason: "Say why."}`.
+  - `422 invalid_params {leave_live_reservations: "Use true or false."}` for a non-boolean choice.
 - `404 provider_not_found` for an unknown or archived provider.
 
 #### Provider delivery credentials (#991)

@@ -20,6 +20,7 @@ defmodule Cadence.Contacts.ProviderReservationReconciler do
   alias Cadence.GroundNetworks.{
     CredentialResolver,
     MissionProvider,
+    MissionProviders,
     ProviderContact,
     ProviderError
   }
@@ -128,9 +129,16 @@ defmodule Cadence.Contacts.ProviderReservationReconciler do
           | {:error, Cadence.Contacts.ProviderReservation.t(), term()}
           | {:error, term()}
   def reconcile_reservation(reservation, opts \\ []) do
-    reservation
-    |> read_and_apply(opts)
-    |> schedule_next_poll(Keyword.get_lazy(opts, :poll_now, &DateTime.utc_now/0))
+    with :ok <-
+           MissionProviders.check_not_archived(
+             reservation.organization_id,
+             reservation.mission_id,
+             reservation.provider_id
+           ) do
+      reservation
+      |> read_and_apply(opts)
+      |> schedule_next_poll(Keyword.get_lazy(opts, :poll_now, &DateTime.utc_now/0))
+    end
   end
 
   # The next read by the band of the reservation as this read left it (api-ops: after the answer,
@@ -186,6 +194,9 @@ defmodule Cadence.Contacts.ProviderReservationReconciler do
       # failed by exactly this).
       {:error, :provider_reservation_changed} ->
         {:error, reservation, :provider_reservation_changed}
+
+      {:error, :mission_provider_archived} = error ->
+        error
 
       {:error, reason} ->
         record_reconciliation_error(reservation, reason)
