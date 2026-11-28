@@ -4,7 +4,6 @@
  */
 export const documentWire = (o: Record<string, unknown> = {}) => ({
   catalog_revision_id: "cr-14",
-  telemetry_source_endpoint_id: "src-1",
   handled_apids: [42, 43],
   protocol: {
     downlink: "tm",
@@ -70,7 +69,6 @@ export const snapshotWire = (o: Record<string, unknown> = {}) => ({
     },
   ],
   fleet_total: 2,
-  sources: [{ id: "src-1", name: "SVA S-band" }],
   presets: [],
   switches: {
     telemetry_enabled: { value: true, set: true, revision: 7 },

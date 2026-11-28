@@ -50,8 +50,8 @@ export type FindingFix =
       label: string | null;
     }>
   /**
-   * The list when id is null: domain source_endpoint_ambiguous (no single source to open), and
-   * api's stations.no_ground_stations (no station yet; setup.md: id null = the stations list).
+   * The list when id is null: a data-source health finding over several sources, and api's
+   * stations.no_ground_stations (no station yet; setup.md: id null = the stations list).
    */
   | Readonly<{ kind: "data_source" | "station"; id: string | null; label: string | null }>;
 

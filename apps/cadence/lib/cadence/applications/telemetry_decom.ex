@@ -47,7 +47,6 @@ defmodule Cadence.Applications.TelemetryDecom do
   alias Cadence.MissionModels.{SystemSelection, TelemetryProjection}
   alias Cadence.Missions
   alias Cadence.SourceEndpoints
-  alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Telemetry.{FieldDefinition, PacketDefinition}
 
   @application_key "telemetry_decom"
@@ -430,13 +429,5 @@ defmodule Cadence.Applications.TelemetryDecom do
     |> Enum.filter(&is_integer/1)
     |> Enum.uniq()
     |> Enum.sort()
-  end
-
-  @doc false
-  # Also Readiness's rule for which endpoint carries a spacecraft's telemetry (L22).
-  def managed_runtime_source_endpoint?(%SourceEndpoint{} = endpoint) do
-    endpoint.source_endpoint_id ==
-      SourceEndpoints.managed_source_endpoint_id(endpoint.spacecraft_id) or
-      Map.get(endpoint.metadata, "managed_by") == "telemetry_decom"
   end
 end

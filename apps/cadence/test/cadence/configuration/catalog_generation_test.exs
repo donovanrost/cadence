@@ -22,7 +22,9 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
   alias Cadence.Management.Activations
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModels.TelemetryProjection
+  alias Cadence.Reads.Readiness
   alias Cadence.Runtime.{MissionCoordinator, MissionModelPlanDecoder, MissionRuntimeSpec}
+  alias Cadence.SourceEndpoints
   alias Cadence.Telemetry.PacketDefinition
 
   setup do
@@ -152,7 +154,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
                document
              )
 
-    managed = Cadence.SourceEndpoints.managed_source_endpoint_id(c.craft.spacecraft_id)
+    managed = SourceEndpoints.managed_source_endpoint_id(c.craft.spacecraft_id)
     assert c.endpoint.source_endpoint_id == managed
 
     assert {:ok, %{source_endpoint_id: ^managed}} =
@@ -192,6 +194,26 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
 
       assert message == "decision records are append-only: #{operation} on #{table} refused"
     end
+  end
+
+  # #1191 (telemetry's review): Readiness names a telemetry-on craft whose managed endpoint is gone.
+  test "readiness names a craft with telemetry on and no managed source endpoint", c do
+    finding = fn ->
+      c.org
+      |> Readiness.evaluate(c.mission.mission_id)
+      |> Map.fetch!(:findings)
+      |> Enum.find(&(&1.id == "data_sources.managed_endpoint_missing"))
+    end
+
+    assert finding.() == nil
+
+    Repo.query!(
+      "DELETE FROM mission_source_endpoints WHERE organization_id = $1 AND source_endpoint_id = $2",
+      [c.org, c.endpoint.source_endpoint_id]
+    )
+
+    assert %{affected: [%{spacecraft_id: id}], fix: %{kind: :spacecraft, id: id}} = finding.()
+    assert id == c.craft.spacecraft_id
   end
 
   test "a new empty draft round-trips", c do
