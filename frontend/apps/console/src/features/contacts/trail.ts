@@ -23,6 +23,7 @@ const PATH: Readonly<Partial<Record<ContactState, readonly ContactState[]>>> = {
   unknown: ["requested", "unknown"],
   canceling: ["requested", "canceling"],
   canceled: ["requested", "canceled"],
+  canceled_by_archive: ["requested", "canceled_by_archive"],
 };
 
 export function contactTrail(state: ContactState): ApTrailStep[] {

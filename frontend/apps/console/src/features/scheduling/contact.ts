@@ -22,7 +22,9 @@ export type ContactState =
   | "unknown"
   /** Cancel sent, provider hasn't confirmed it (ux: in-flight states say -ing). */
   | "canceling"
-  | "canceled";
+  | "canceled"
+  /** Ended: the provider was archived, so the booking was abandoned (ground #986). */
+  | "canceled_by_archive";
 
 /**
  * Booked-contact decoding (reservation lifecycle + provider pass phase). `realized` / `partial`
@@ -48,8 +50,12 @@ export function contactState(p: Pick<Pass, "state" | "pass_phase">): ContactStat
       return "canceling";
     case "canceled":
       return "canceled";
+    case "abandoned_by_archive":
+      return "canceled_by_archive";
     case "unknown":
     case "failed":
+    // A state this console doesn't know yet: say what it can't claim (U20), never a progress word.
+    case "unrecognized":
       return "unknown";
   }
 }
@@ -69,6 +75,7 @@ export const contactStateWord: Readonly<Record<ContactState, string>> = {
   unknown: "Unknown",
   canceling: "Canceling",
   canceled: "Canceled",
+  canceled_by_archive: "Canceled: the provider was archived",
 };
 
 /** Progress states are gray; only outcomes carry status (CommandFlow M1 rule, reused for contacts). */
@@ -93,6 +100,7 @@ export function contactOpState(state: ContactState): OpState {
     case "ended":
     case "canceling":
     case "canceled":
+    case "canceled_by_archive":
       return "neutral";
   }
 }

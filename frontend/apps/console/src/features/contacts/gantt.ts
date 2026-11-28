@@ -27,8 +27,15 @@ function evidence(p: Pass): string {
 }
 
 export function passStatus(p: Pass, now: number): PassStatus {
-  if (p.state === "rejected" || p.state === "failed" || p.state === "unknown") return "problem";
-  if (p.state === "canceled" || p.state === "canceling") return "canceled";
+  if (
+    p.state === "rejected" ||
+    p.state === "failed" ||
+    p.state === "unknown" ||
+    p.state === "unrecognized"
+  )
+    return "problem";
+  if (p.state === "canceled" || p.state === "canceling" || p.state === "abandoned_by_archive")
+    return "canceled";
   if (p.state === "active" || p.pass_phase === "pass") return "live";
   if (p.state === "completed" || Date.parse(p.ends_at) < now) return "done";
   return "scheduled";
