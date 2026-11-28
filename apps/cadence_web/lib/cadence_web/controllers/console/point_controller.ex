@@ -25,14 +25,14 @@ defmodule CadenceWeb.Console.PointController do
   def limit_intervals(conn, %{"point_id" => point_id} = params) do
     case WindowParams.parse(params, max_span_s: nil) do
       {:ok, window} ->
-        intervals =
-          LimitReads.definition_intervals(org_id(conn), mission_id(conn), point_id,
+        bands =
+          LimitReads.definition_bands(org_id(conn), mission_id(conn), point_id,
             from_time: window.from,
             to_time: window.to,
             spacecraft_id: window.spacecraft_id
           )
 
-        json(conn, %{data: PointJSON.limit_intervals(point_id, window, intervals)})
+        json(conn, %{data: PointJSON.limit_intervals(point_id, window, bands)})
 
       {:error, {:invalid_params, details}} ->
         Problem.respond(conn, :invalid_params, details)

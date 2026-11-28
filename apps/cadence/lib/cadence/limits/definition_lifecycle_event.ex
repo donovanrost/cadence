@@ -7,7 +7,14 @@ defmodule Cadence.Limits.DefinitionLifecycleEvent do
   alias Cadence.Limits.Definition
   alias Cadence.Platform.Fingerprint
 
-  @type event_type :: :registered | :activated | :superseded | :disabled | :retired | :unknown
+  @type event_type ::
+          :registered
+          | :activated
+          | :superseded
+          | :disabled
+          | :retired
+          | :unknown
+          | :monitoring_rule
 
   @type t :: %__MODULE__{
           limit_definition_lifecycle_event_id: binary(),

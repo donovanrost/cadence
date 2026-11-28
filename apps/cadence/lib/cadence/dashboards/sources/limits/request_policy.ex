@@ -89,7 +89,7 @@ defmodule Cadence.Dashboards.Sources.Limits.RequestPolicy do
         request,
         :unknown_limit_definition,
         :info,
-        "No limit bands are shown for this observable: limit bands for monitoring rules aren't shown yet",
+        "No limit bands are shown for this observable: no monitoring rule of it draws as a band in this window",
         %{observable_id: observable_id}
       )
     ]

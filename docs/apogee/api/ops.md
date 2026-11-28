@@ -741,25 +741,60 @@ the window's first day, the same as QuestDB `ALIGN TO CALENDAR`); there are at m
 
 ## `GET /api/v1/missions/:mission_id/limits/points/:point_id/intervals`
 
-The limit-definition bands in effect over the window, for drawing bands behind the history chart.
+The limit bands in effect over the window, for drawing bands behind the history chart (#1127). They
+come from the **monitoring rules in force over time**: the compiled monitoring plan of the revision
+each spacecraft runs in each activation generation. A band therefore changes **exactly** when a
+generation that changes the rule is applied (its `applied_at`), and not when a generation leaves
+the rule alone.
+
+Query: `from`, `to` (ISO-8601; default the last hour), `spacecraft_id` (optional). **Pass the
+spacecraft you are charting**: with it the bands are that craft's (its own entry over the mission's;
+a policy turned off for it shows nothing); without it they are the mission-wide entries of every
+revision in force.
 
 ```json
 {"data": {
-  "point_id": "EPS.VBAT", "spacecraft_id": null, "from": "…", "to": "…",
+  "point_id": "EPS.VBAT", "spacecraft_id": "…", "from": "…", "to": "…",
   "intervals": [{
-    "from": "2026-10-19T00:00:00Z", "to": null,
-    "limit_set_name": "DEFAULT", "limit_definition_id": "…", "limit_definition_version": 3,
-    "scope": {"type": "mission", "ref": null},
-    "thresholds": {"red_low": 24.0, "yellow_low": 25.0, "yellow_high": 33.0, "red_high": 34.0}
-  }]
+    "from": "2026-10-19T00:00:00Z", "to": "2026-11-02T08:30:00Z",
+    "kind": "monitoring_rule", "limit_set_name": "DEFAULT",
+    "limit_definition_id": "<rule id>", "limit_definition_version": null,
+    "scope": {"type": "spacecraft" | "mission", "ref": null},
+    "thresholds": {"red_low": 24.0, "yellow_low": 25.0, "yellow_high": 33.0, "red_high": 34.0},
+    "revision_id": "…", "policy_id": "…", "rule_ids": ["…"],
+    "unrepresented": 0, "contexts": [], "conditional": false
+  }],
+  "reasons": [], "truncated": false
 }}
 ```
 
-- `to: null` means the definition is still active. Missing bands are `null`.
-- Intervals come from governed limit-definition lifecycle events. A definition persisted without a
-  lifecycle event (some fixtures) has no interval, but the alarm row's `thresholds` still shows
-  its bands.
-- Refetch on `invalidate` with `limits`.
+- **Intervals** are in time order. `from` is the **applied_at of the generation** that put the rule
+  in force (it can be before the window's `from`: don't clamp it, draw from the window's start);
+  `to` is the next generation's `applied_at` at which the bands change, or `null` for the last
+  (in force to the end of the window and beyond). A generation is in force at `t` when
+  `applied_at <= t` (half-open `[from, to)`). Consecutive generations with the same bands are one
+  interval.
+- **`thresholds`**: missing lines are `null`. `caution` rules draw `yellow_*`, `critical` ones `red_*`
+  (the console's alarm levels, never the plan's own severity names); of several rules on a line the
+  one nearest normal wins. A rule draws a line when it is a comparison with `<`, `<=` (a `*_low`) or
+  `>`, `>=` (a `*_high`), or a range that alarms **outside** its bounds.
+- **What isn't drawn is said**, never silently: `unrepresented` counts the rules a threshold line
+  can't draw (`==`, `!=`, an alarm *inside* a range, enumerated, boolean and string rules); show
+  "n rules aren't shown". Persistence (`minimum_violations`) and hysteresis aren't drawn.
+- **Contexts**: rules that apply only while another parameter has a value come as **separate
+  intervals** with `conditional: true` and `limit_set_name` the context's name (`DEFAULT` is the
+  rule set that applies when no context matches); the `DEFAULT` interval lists the context names in
+  `contexts`. Draw conditional bands as such (dashed, labelled), not as in force.
+- **`reasons`** (what couldn't be shown): `no_generation_in_force` (nothing was applied in the
+  window), `generation_without_per_craft_revisions` (a single-model generation has no per-craft
+  revision, so no bands for its span). `truncated: true`: the window held more than 200
+  generations, so the oldest are missing.
+- `limit_definition_id` is the rule's id and `limit_definition_version` is `null` (a rule has no
+  version; `revision_id` says which model revision's plan it comes from). A replay has no bands
+  (it runs a binding set, not the generations).
+- Cost: a fixed number of statements (the generations in the window, the revisions their fleets
+  run, the plans not already cached), not per point, craft or rule.
+- Refetch on `invalidate` with `limits` and on a configuration change.
 
 ## `GET /api/v1/missions/:mission_id/events` (owner: api, DECISIONS #26)
 

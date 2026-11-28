@@ -274,6 +274,28 @@ defmodule Cadence.MissionModels do
     end
   end
 
+  @doc """
+  The monitoring plan of each of `revision_ids` in one statement: `%{revision_id => RuntimePlan}`
+  (a revision with none is left out). A revision's plan never changes.
+  """
+  @spec fetch_monitoring_plans(binary() | nil, binary(), [binary()]) :: %{
+          binary() => RuntimePlan.t()
+        }
+  def fetch_monitoring_plans(_organization_id, _mission_id, []), do: %{}
+
+  def fetch_monitoring_plans(organization_id, mission_id, revision_ids)
+      when is_binary(mission_id) do
+    RuntimePlanRow
+    |> where(
+      [row],
+      row.mission_id == ^mission_id and row.revision_id in ^revision_ids and
+        row.target == "monitoring"
+    )
+    |> organization_filter(organization_id)
+    |> Repo.all()
+    |> Map.new(&{&1.revision_id, RuntimePlanRow.to_domain(&1)})
+  end
+
   @spec fetch_runtime_plans(binary() | nil, binary(), binary()) ::
           {:ok, %{required(atom()) => RuntimePlan.t()}} | {:error, term()}
   def fetch_runtime_plans(organization_id, mission_id, revision_id)
