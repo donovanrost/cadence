@@ -4,8 +4,8 @@ defmodule Cadence.GroundNetworks.PredictedPasses.Read do
 
   A page holds the passes that overlap `[from, to)` (`los > from` and `aos < to`, so a pass
   already in view is included), optionally for one station or one spacecraft, in AOS-then-id
-  order. The cursor carries the last row's `{aos, id}`. Deep-space passes can stay in view
-  across several days, so the lower window boundary is applied to LOS.
+  order. The cursor carries the last row's `{aos, id}`. The recent branch uses a one-day
+  AOS lookback and the older branch uses the partial LOS index for multi-day passes.
 
   A page costs a fixed number of queries whatever the fleet size: the page, its spacecraft and
   stations by id, its element-set epochs, and the coverage aggregates.
@@ -33,7 +33,6 @@ defmodule Cadence.GroundNetworks.PredictedPasses.Read do
     rows =
       org
       |> window(mission, filters)
-      |> limit(^(filters.limit + 1))
       |> Repo.all()
 
     {page, rest} = Enum.split(rows, filters.limit)
@@ -51,16 +50,28 @@ defmodule Cadence.GroundNetworks.PredictedPasses.Read do
   end
 
   defp window(org, mission, filters) do
-    from(row in PredictedPassRow,
-      where:
-        row.organization_id == ^org and row.mission_id == ^mission and
-          row.aos < ^filters.to and row.los > ^filters.from,
-      order_by: [asc: row.aos, asc: row.predicted_pass_id]
-    )
-    |> filter(:ground_station_id, filters.station_id)
-    |> filter(:spacecraft_id, filters.spacecraft_id)
-    |> after_cursor(filters.cursor)
+    page_size = filters.limit + 1
+
+    {recent, older} =
+      from(row in PredictedPassRow,
+        where:
+          row.organization_id == ^org and row.mission_id == ^mission and
+            row.aos < ^filters.to
+      )
+      |> filter(:ground_station_id, filters.station_id)
+      |> filter(:spacecraft_id, filters.spacecraft_id)
+      |> after_cursor(filters.cursor)
+      |> Store.ending_after_branches(filters.from)
+
+    # Limit the recent branch in AOS index order. Let the older branch use the LOS
+    # index and sort its matches with the recent candidates in the final page.
+    recent = from(row in subquery(ordered_page(recent, page_size)))
+    candidates = union_all(recent, ^from(row in subquery(older)))
+    ordered_page(from(row in subquery(candidates)), page_size)
   end
+
+  defp ordered_page(query, size),
+    do: query |> order_by([row], asc: row.aos, asc: row.predicted_pass_id) |> limit(^size)
 
   defp filter(query, _field, nil), do: query
   defp filter(query, field, id), do: where(query, [row], field(row, ^field) == ^id)
