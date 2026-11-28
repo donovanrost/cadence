@@ -25,7 +25,14 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
   alias Cadence.Platform.SnapshotCall
   alias Cadence.ProviderAdapters.InboundSocket
   alias Cadence.ProviderAdapters.InboundSocket.Authorization
-  alias Cadence.ProviderAdapters.TCPSocket.{Configuration, IngressDrops, Instrumentation, Session}
+
+  alias Cadence.ProviderAdapters.TCPSocket.{
+    Configuration,
+    ConnectionState,
+    IngressDrops,
+    Instrumentation,
+    Session
+  }
 
   alias Cadence.Runtime.{
     IngressArchiveConsumer,
@@ -152,6 +159,7 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
       second_connections_refused: 0,
       connected_at: nil,
       quiet_connection_ms: configuration.quiet_connection_ms,
+      connection_observation: ConnectionState.new(opts),
       allowed_peers: configuration.allowed_peers,
       direction: direction,
       mode: configuration.mode,
@@ -243,6 +251,8 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
        {:tcp_provider_invalid_configuration, provider_binding_id, {:quiet_connection_ms, ms}}}
 
   defp start_socket_provider(%{mode: :connect} = configuration, base_state, provider_binding_id) do
+    base_state = ConnectionState.transition(base_state, :connecting)
+
     case connect_socket(configuration.host, configuration.port) do
       {:ok, socket} ->
         state =
@@ -255,6 +265,7 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
         {:ok, state}
 
       {:error, reason} ->
+        ConnectionState.disconnected(base_state, "connect_failed")
         {:stop, {:tcp_provider_connect_failed, provider_binding_id, reason}}
     end
   end
@@ -306,12 +317,14 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
           })
 
         log_provider_started(state)
-        {:ok, state}
+        {:ok, ConnectionState.transition(state, :connecting)}
 
       {:error, {:tcp_provider_listen_failed, _profile, _reason} = reason} ->
+        ConnectionState.disconnected(base_state, "listen_failed")
         {:stop, reason}
 
       {:error, reason} ->
+        ConnectionState.disconnected(base_state, "listen_failed")
         {:stop, {:tcp_provider_listen_failed, provider_binding_id, reason}}
     end
   end
@@ -335,9 +348,10 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
       port = listener_port(listener, configuration.port)
       state = %{base_state | listener: listener, port: port}
       log_provider_started(state)
-      {:ok, schedule_accept(state)}
+      {:ok, state |> ConnectionState.transition(:connecting) |> schedule_accept()}
     else
       {:error, reason} ->
+        ConnectionState.disconnected(base_state, "listen_failed")
         {:stop, {:tcp_provider_listen_failed, provider_binding_id, reason}}
     end
   end
@@ -370,6 +384,7 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
      |> maybe_stop_socket_receiver()
      |> Map.put(:socket, nil)
      |> Map.put(:session_peer, nil)
+     |> ConnectionState.disconnected("unverified_peer")
      |> maybe_schedule_accept_after_disconnect()}
   end
 
@@ -540,6 +555,11 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
     close_socket(state.listener)
     close_socket(state.socket)
     maybe_stop_socket_receiver(state)
+
+    if state.lifecycle_status != :quiesced do
+      state |> ConnectionState.disconnected("provider_stopped") |> ConnectionState.flush()
+    end
+
     :ok
   end
 
@@ -626,7 +646,9 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
   def handle_info({:tcp_receiver_batch, receiver_pid, batch_status}, state) do
     next_state =
       if receiver_matches?(state, receiver_pid) do
-        apply_receiver_batch_status(state, batch_status)
+        state
+        |> apply_receiver_batch_status(batch_status)
+        |> ConnectionState.activity(batch_status)
       else
         state
       end
@@ -637,13 +659,16 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
   def handle_info({:tcp_receiver_reads_paused, receiver_pid, paused?}, state) do
     next_state =
       if receiver_matches?(state, receiver_pid) do
-        %{state | reads_paused?: paused?}
+        ConnectionState.reads_paused(%{state | reads_paused?: paused?}, paused?)
       else
         state
       end
 
     {:noreply, next_state}
   end
+
+  def handle_info({:timeout, ref, :tcp_connection_quiet}, state),
+    do: {:noreply, ConnectionState.quiet_check(state, ref)}
 
   def handle_info(
         {:DOWN, monitor_ref, :process, executor_pid, _reason},
@@ -681,6 +706,7 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
         |> Map.put(:socket_receiver_pid, nil)
         |> Map.put(:socket, nil)
         |> Map.put(:last_ingress_error, inspect(reason))
+        |> ConnectionState.disconnected("socket_closed")
         |> maybe_schedule_accept_after_disconnect()
       else
         state
@@ -700,6 +726,7 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
       |> Map.put(:socket_receiver_monitor_ref, nil)
       |> Map.put(:socket, nil)
       |> maybe_put_receiver_down_error(reason)
+      |> ConnectionState.disconnected("receiver_stopped")
       |> maybe_schedule_accept_after_disconnect()
 
     if reason not in [:normal, :shutdown] do
@@ -966,6 +993,7 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
         |> maybe_stop_socket_receiver()
         |> count_refusal(state.session_peer, reason)
         |> Map.merge(%{socket: nil, session_peer: nil, connected_at: nil})
+        |> ConnectionState.disconnected("peer_authorization_revoked")
     end
   end
 
@@ -1044,6 +1072,7 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
         socket_receiver_monitor_ref: Process.monitor(receiver_pid),
         reads_paused?: false
     }
+    |> ConnectionState.connected()
   end
 
   # The refusal window behind the listener_refusal Now item (ux U50): opened by a refusal,
@@ -1069,6 +1098,7 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
       end
 
     %{note_refused(state, peer, reason, now) | refusals: refusals}
+    |> ConnectionState.refused()
   end
 
   defp note_refused(state, peer, reason, now) do
@@ -1682,9 +1712,12 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
     state = Session.block(state, :quiescing)
     close_socket(state.listener)
     close_socket(state.socket)
+    state = ConnectionState.disconnected(state, "provider_quiesced")
 
     case stop_socket_receiver_and_wait(state) do
       {:ok, stopped_state} ->
+        ConnectionState.flush(stopped_state)
+
         {:ok,
          %{
            stopped_state

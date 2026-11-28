@@ -49,6 +49,7 @@ defmodule Cadence.Application do
         Cadence.Management.Supervisor,
         # The point catalog's per-revision derived points (algorithm outputs, #451 T4b).
         Cadence.Reads.DerivedPoints,
+        Cadence.ProviderAdapters.TCPSocket.ConnectionStateWriter,
         {Cadence.Runtime.Supervisor, root_composition: root_composition},
         {Cadence.Control.Supervisor, control_supervisor_opts},
         {Cadence.Projections.Supervisor, root_composition: root_composition}
