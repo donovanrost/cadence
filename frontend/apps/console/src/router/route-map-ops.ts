@@ -40,6 +40,7 @@ export interface OpsRoutes {
   >;
   "ops.telemetry": InMission<"ops.telemetry", "/telemetry">;
   "ops.dashboards": InMission<"ops.dashboards", "/telemetry/dashboards">;
+  "ops.protocol": InMission<"ops.protocol", "/telemetry/protocol">;
   "ops.dashboards.new": InMission<"ops.dashboards.new", "/telemetry/dashboards/new">;
   "ops.dashboards.library": InMission<"ops.dashboards.library", "/telemetry/dashboards/library">;
   "ops.dashboards.library.item": InMission<

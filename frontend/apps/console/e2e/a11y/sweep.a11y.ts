@@ -37,6 +37,7 @@ const screens: readonly (readonly [string, string])[] = [
   ["Pass review", missionPath("contacts/review")],
   ["Telemetry", missionPath("telemetry")],
   ["Dashboards", missionPath("telemetry/dashboards")],
+  ["Protocol anomalies", missionPath("telemetry/protocol")],
   ["Dashboard library", missionPath("telemetry/dashboards/library")],
   ["Playlists", missionPath("telemetry/dashboards/playlists")],
   ["New dashboard", missionPath("telemetry/dashboards/new")],

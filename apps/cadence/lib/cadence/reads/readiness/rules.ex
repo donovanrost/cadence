@@ -260,24 +260,27 @@ defmodule Cadence.Reads.Readiness.Rules do
 
   defp data_source_findings(_facts), do: []
 
-  # L22: which source endpoint carries a spacecraft's telemetry is derived; this is the one case
-  # where it can't be.
-  defp endpoint_findings(%{data_sources: %{ambiguous_endpoints: [_ | _] = ambiguous}}) do
-    count = length(ambiguous)
+  # #1191: telemetry is on, but the craft's managed source endpoint (where its downlink lands)
+  # doesn't exist, so nothing decodes. Saving its configuration creates it.
+  defp endpoint_findings(%{data_sources: %{missing_managed_endpoints: [_ | _] = missing}}) do
+    count = length(missing)
 
     [
       Map.put(
         finding(
           :data_sources,
           :caution,
-          :source_endpoint_ambiguous,
-          "#{count} #{plural(count, "spacecraft has", "spacecraft have")} several source endpoints and none is their own",
-          "Cadence can't tell which one carries their telemetry. Retire the extra endpoints in Data sources.",
+          :managed_endpoint_missing,
+          "#{count} #{plural(count, "spacecraft has", "spacecraft have")} telemetry on and no source endpoint",
+          "Their downlink has nowhere to land, so nothing decodes. Save each one's configuration again to create it.",
           count,
-          fix(:data_source)
+          case missing do
+            [%{spacecraft_id: id}] -> fix(:spacecraft, id)
+            _many -> fix(:spacecraft_list)
+          end
         ),
         :affected,
-        ambiguous
+        missing
       )
     ]
   end

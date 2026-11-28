@@ -16,7 +16,6 @@ defmodule Cadence.Reads.Spacecraft.Configuration do
   alias Cadence.Reads.CatalogCompositions
   alias Cadence.Reads.CatalogSystems
   alias Cadence.Reads.Spacecraft.ConfigurationCatalogs
-  alias Cadence.SourceEndpoints
   alias Cadence.SpacecraftStore
   alias Cadence.SpacecraftTypeStore
 
@@ -54,14 +53,6 @@ defmodule Cadence.Reads.Spacecraft.Configuration do
 
       fleet =
         SpacecraftStore.list_spacecraft_page(mission.organization_id, mission.mission_id,
-          page_size: 100
-        )
-
-      sources =
-        SourceEndpoints.list_source_endpoints_page(
-          mission.organization_id,
-          mission.mission_id,
-          spacecraft_id: id,
           page_size: 100
         )
 
@@ -124,7 +115,6 @@ defmodule Cadence.Reads.Spacecraft.Configuration do
          catalogs: catalogs,
          fleet: fleet_navigation(mission, fleet_items, active.entries, section),
          fleet_total: fleet.total_count,
-         sources: Enum.map(sources.items, &%{id: &1.source_endpoint_id, name: &1.display_name}),
          presets: presets(mission),
          links: %{
            catalog: "/missions/#{mission.mission_id}/catalog",

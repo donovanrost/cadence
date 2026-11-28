@@ -142,7 +142,7 @@ describe("U94 pointers to Changes", () => {
     const same = read({ document: documentWire({ handled_apids: [42] }) });
     expect(changesCount(same)).toBeUndefined();
     expect(changesFromLine(same)).toBeNull();
-    expect(changesCount(read({ active: null }))).toBe(4);
+    expect(changesCount(read({ active: null }))).toBe(3);
     expect(notSetUpLine("EARENDIL-004", true)).toBe(
       "Nothing runs for EARENDIL-004 until its configuration is activated.",
     );
@@ -170,7 +170,7 @@ describe("U94 comparison", () => {
       global: { stubs },
     });
     expect(w.text()).toContain("Nothing is active yet, so every setting is new.");
-    expect(w.findAll("tbody tr")).toHaveLength(4);
+    expect(w.findAll("tbody tr")).toHaveLength(3);
     // U94: a first start drops the Active column instead of a column of dashes.
     expect(w.findAll("th").map((t) => t.text())).toEqual(["Setting", "Draft"]);
     expect(w.text()).not.toContain("—");

@@ -40,7 +40,6 @@ export type Protocol = Decoded<typeof protocolReader>;
  */
 export const documentReader = d.object({
   catalog_revision_id: d.nullable(d.token),
-  telemetry_source_endpoint_id: d.nullable(d.token),
   handled_apids: d.array(d.integer, 2048),
   protocol: d.nullable(protocolReader),
 });
@@ -156,8 +155,6 @@ export const snapshotReader = d.object({
     100,
   ),
   fleet_total: d.integer,
-  // free-text: a packet source's display name
-  sources: d.array(d.object({ id: d.token, name: d.string }), 500),
   presets: d.array(
     d.object({
       id: d.token,
@@ -211,7 +208,6 @@ export function saveDraft(
 /** Only the document's own keys, so nothing the reader passed through is ever sent back. */
 const documentBody = (doc: ConfigurationDocument) => ({
   catalog_revision_id: doc.catalog_revision_id,
-  telemetry_source_endpoint_id: doc.telemetry_source_endpoint_id,
   handled_apids: [...doc.handled_apids],
   protocol: doc.protocol,
 });

@@ -2,12 +2,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { decode, missionId } from "@/api/index.ts";
 import ContactRecordView from "./ContactRecordView.vue";
-import {
-  isHandStarted,
-  neverLiveLine,
-  passOrContactReader,
-  passesWithContactsReader,
-} from "./handStarted.ts";
+import { isHandStarted, neverLiveLine, passOrContactReader } from "./handStarted.ts";
 
 /** U78 (api): a hand-started contact's row; every booking field is null. */
 const handStarted = {
@@ -53,15 +48,13 @@ const booked = {
 
 describe("hand-started rows (U78)", () => {
   it("reads a booked:false row as a hand-started contact and a booked row as a pass", () => {
-    const list = decode(passesWithContactsReader, {
-      from: "2026-11-14T00:00:00Z",
-      to: "2026-11-21T00:00:00Z",
-      truncated: false,
-      passes: [handStarted, booked, { ...booked, id: "res-2", booked: undefined }],
+    const rows = [handStarted, booked, { ...booked, id: "res-2", booked: undefined }].map((raw) => {
+      const r = decode(passOrContactReader, raw);
+      if (!r.ok) throw new Error(r.error.message);
+      return r.value;
     });
-    if (!list.ok) throw new Error(list.error.message);
-    expect(list.value.passes.map(isHandStarted)).toEqual([true, false, false]);
-    const [first, second] = list.value.passes;
+    expect(rows.map(isHandStarted)).toEqual([true, false, false]);
+    const [first, second] = rows;
     if (!first || !isHandStarted(first)) throw new Error("expected a hand-started row");
     expect(first.state).toBe("stopped");
     expect(first.started_by?.kind).toBe("user");

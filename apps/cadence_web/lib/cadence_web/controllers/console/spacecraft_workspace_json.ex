@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceJSON do
   hrefs are left out (the console has its own routes).
   """
 
-  @document_keys ~w(catalog_revision_id telemetry_source_endpoint_id handled_apids protocol)
+  @document_keys ~w(catalog_revision_id handled_apids protocol)
   @switch_keys ~w(telemetry_enabled commanding_enabled)
 
   @doc "The switch keys a draft may not carry."
@@ -40,7 +40,6 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceJSON do
       fleet:
         Enum.map(s.fleet, &Map.take(&1, [:id, :name, :scid, :active_catalog_id, :has_changes])),
       fleet_total: s.fleet_total,
-      sources: s.sources,
       presets: s.presets
     }
   end
@@ -69,8 +68,7 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceJSON do
   defp document(nil), do: document(%{})
 
   defp document(doc) do
-    %{"catalog_revision_id" => nil, "telemetry_source_endpoint_id" => nil}
-    |> Map.merge(%{"handled_apids" => [], "protocol" => nil})
+    %{"catalog_revision_id" => nil, "handled_apids" => [], "protocol" => nil}
     |> Map.merge(Map.take(doc, @document_keys))
   end
 

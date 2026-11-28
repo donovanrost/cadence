@@ -1,6 +1,6 @@
 import { codeOf, fieldErrors, isError, type ApiError } from "@/api/index.ts";
 import type { ConfigurationDocument, ConfigurationSnapshot, Protocol } from "./api.ts";
-import { apidsWord, catalogWord, framingWord, sourceWord } from "./words.ts";
+import { apidsWord, catalogWord, framingWord } from "./words.ts";
 
 /** ux U94 (#595a): the words for saving a spacecraft's configuration draft. */
 
@@ -28,12 +28,6 @@ export function conflictRows(
       label: "Catalog revision",
       saved: catalogWord(s, saved.catalog_revision_id),
       mine: catalogWord(s, mine.catalog_revision_id),
-    },
-    {
-      key: "source",
-      label: "Packet source",
-      saved: sourceWord(s, saved.telemetry_source_endpoint_id),
-      mine: sourceWord(s, mine.telemetry_source_endpoint_id),
     },
     {
       key: "apids",
@@ -80,7 +74,6 @@ export type SaveRefusal = Readonly<{
 // keyed-by-text: looked up by the server's field paths (an open set); unknown ones read "Other setting"
 const FIELD_LABELS: Readonly<Record<string, string>> = {
   catalog_revision_id: "Catalog revision",
-  telemetry_source_endpoint_id: "Packet source",
   handled_apids: "Handled APIDs",
   protocol: "Framing",
   downlink: "Downlink protocol",
@@ -131,10 +124,6 @@ export function saveRefusal(
       ),
       openProfile: true,
     };
-  if (isError(e, "spacecraft_packet_input_unavailable"))
-    return plain(
-      `Not saved: the packet source you chose isn't available to ${craft} any more. Choose another.`,
-    );
   if (isError(e, "spacecraft_configuration_catalog_not_loaded"))
     return plain(
       `Not saved: Cadence couldn't load ${rev}'s telemetry packets. Try again, or choose another revision.`,

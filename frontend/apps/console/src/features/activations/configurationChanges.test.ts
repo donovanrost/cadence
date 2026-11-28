@@ -11,7 +11,6 @@ import {
   showNamesLabel,
   summaryLines,
   telemetryOffLine,
-  unnamedSourceIds,
   unshownCount,
   valueWord,
 } from "./changesWords.ts";
@@ -85,23 +84,8 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("#235 what a spacecraft configuration request changes", () => {
   // api #415: the server sends a null name when its lookup misses; one null never fails the page.
-  it("reads a craft or source the server couldn't name in U25's words, never the id", () => {
+  it("reads a craft the server couldn't name in U25's words, never the id", () => {
     const nameless = { spacecraft_id: "sc_9", name: null };
-    const source = rowOf({
-      field: "telemetry_source",
-      label: "x",
-      before: { id: "src_1", name: "Fairbanks downlink" },
-      after: { id: "src_2", name: null },
-    });
-    // ux U94 (#416): a set source Cadence couldn't name is apart from Not set (no source chosen).
-    expect(rowLine(source, false)).toBe(
-      "Packet source: Fairbanks downlink → Unknown packet source",
-    );
-    expect(valueWord({ ...source, after: null }, "after")).toBe("Not set");
-    // The id goes only in Technical details (#416).
-    const withSource = read({ groups: [group({ rows: [source] })], total: 1 }).groups.items[0];
-    expect(withSource && unnamedSourceIds(withSource)).toEqual(["src_2"]);
-
     const c = read({
       groups: [group({ rows: [catalogRow], spacecraft: [nameless] })],
       total: 1,
@@ -204,13 +188,6 @@ describe("#235 what a spacecraft configuration request changes", () => {
     );
     const noNumber = rowOf({ ...catalogRow, after: { id: "cr_14", number: null } });
     expect(valueWord(noNumber, "after")).toBe("a catalog revision");
-    const source = rowOf({
-      field: "telemetry_source",
-      label: "x",
-      before: null,
-      after: { id: "src_1", name: "X-band RX" },
-    });
-    expect(rowLine(source, false)).toBe("Packet source: Not set → X-band RX");
     const apids = rowOf({ ...apidsRow, before: [], after: [1, 2, 3, 4, 5, 6, 7, 8, 9] });
     expect(rowLine(apids, false)).toBe("Handled APIDs: None → 9 APIDs");
     expect(valueWord(rowOf(apidsRow), "after")).toBe("0x01, 0x02, 0x03");

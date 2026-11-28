@@ -157,7 +157,6 @@ describe("the draft", () => {
       "catalog_revision_id",
       "handled_apids",
       "protocol",
-      "telemetry_source_endpoint_id",
     ]);
     expect(d.dirty.value).toBe(false);
     expect(d.snapshot.value?.token).toBe("t-2");

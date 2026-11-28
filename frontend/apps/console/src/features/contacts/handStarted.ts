@@ -47,14 +47,6 @@ export const passOrContactReader: Reader<Pass | HandStartedContact> = (value, pa
 export const isHandStarted = (row: Pass | HandStartedContact): row is HandStartedContact =>
   row.booked === false;
 
-/** `GET /passes?include=hand_started` (U78): both kinds merged and cut to 500 by the server. */
-export const passesWithContactsReader = d.object({
-  from: d.timestamp,
-  to: d.timestamp,
-  truncated: d.boolean,
-  passes: d.array(passOrContactReader, 500),
-});
-
 /** `GET /passes/:id` for any id ?contact= can carry: reservation, scheduled or realized (U78). */
 export function fetchPassOrContact(
   missionId: MissionId,

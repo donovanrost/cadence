@@ -104,30 +104,24 @@ defmodule Cadence.Applications.SpacecraftConfiguration.DraftsTest do
              first.configuration_revision_id
   end
 
-  test "rejects a packet source belonging to another spacecraft without persisting a draft", c do
-    other =
-      TelemetryDecomFixtures.persist_spacecraft!(c.org, c.mission.mission_id,
-        display_name: "Second"
-      )
-
+  # #1191: a craft's telemetry binds its managed endpoint, so a draft can't name a packet source.
+  test "rejects a draft naming a packet source without persisting it", c do
     endpoint =
       TelemetryDecomFixtures.persist_source_endpoint!(
         c.org,
         c.mission.mission_id,
-        other.spacecraft_id,
+        c.spacecraft.spacecraft_id,
         display_name: "Other source"
       )
 
     before = ConfigurationDrafts.snapshot(c.mission, c.spacecraft)
 
-    document = %{
+    document =
       ConfigurationInput.empty()
-      | "catalog_revision_id" => c.revision.catalog_revision_id,
-        "telemetry_source_endpoint_id" => endpoint.source_endpoint_id,
-        "telemetry_enabled" => true
-    }
+      |> Map.put("catalog_revision_id", c.revision.catalog_revision_id)
+      |> Map.put("telemetry_source_endpoint_id", endpoint.source_endpoint_id)
 
-    assert {:error, :spacecraft_packet_input_unavailable} = save(c, before.token, document)
+    assert {:error, :invalid_spacecraft_configuration} = save(c, before.token, document)
 
     assert ConfigurationDrafts.latest(c.org, c.mission.mission_id, c.spacecraft.spacecraft_id) ==
              nil

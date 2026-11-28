@@ -150,14 +150,13 @@ defmodule Cadence.Control.ConfigurationSwitches do
     do: for({id, %{"telemetry_enabled" => true}} <- targets, do: id)
 
   @doc """
-  Telemetry can only be turned on when the configuration says which packets to decode and from
-  where (the per-spacecraft review's own rule).
+  Telemetry can only be turned on when the configuration says which packets to decode (the
+  per-spacecraft review's own rule); where from is the craft's managed endpoint (#1191).
   """
   @spec packet_inputs?(map() | nil) :: boolean()
   def packet_inputs?(entry) do
     document = (entry || %{})["document"] || %{}
 
-    document["handled_apids"] not in [nil, []] and
-      is_binary(document["telemetry_source_endpoint_id"])
+    document["handled_apids"] not in [nil, []]
   end
 end

@@ -1,9 +1,9 @@
 defmodule Cadence.RelayMissionFixture do
   @moduledoc """
   A mission for relay tests (#1078 P5 slice E1b): relay craft R (SCID 11) and a second relay R2
-  (SCID 12), each on its own endpoint declaring origin craft A (SCID 21, its telemetry bound to its
-  managed source endpoint, a catalog limit on HEALTH.mode / HEALTH.aux). All three are activated
-  through the configuration lane. Returns the context map the relay tests use.
+  (SCID 12), each on its managed endpoint (where its downlink lands, #1191) declaring origin craft
+  A (SCID 21, also on its managed endpoint, a catalog limit on HEALTH.mode / HEALTH.aux). All three
+  are activated through the configuration lane. Returns the context map the relay tests use.
   """
   import ExUnit.Assertions
 
@@ -64,16 +64,14 @@ defmodule Cadence.RelayMissionFixture do
     {:ok, origin} = SpacecraftStore.update_spacecraft(org, %{origin | scid: @origin_scid})
     {:ok, managed} = SourceEndpoints.ensure_managed_source_endpoint(org, origin)
 
-    # R, the relay craft, on its own endpoint, declaring A.
+    # R, the relay craft, on its managed endpoint, declaring A.
     relay_craft = Fixtures.persist_spacecraft!(org, mid, display_name: "Relay")
 
     {:ok, relay_craft} =
       SpacecraftStore.update_spacecraft(org, %{relay_craft | scid: @relay_scid})
 
-    relay_endpoint =
-      Fixtures.persist_source_endpoint!(org, mid, relay_craft.spacecraft_id,
-        display_name: "Relay endpoint"
-      )
+    # Its downlink lands on its managed endpoint, which declares the relay (#1191).
+    {:ok, relay_endpoint} = SourceEndpoints.ensure_managed_source_endpoint(org, relay_craft)
 
     {:ok, relay_endpoint} =
       SourceEndpoints.write_relay(org, mid, relay_endpoint.source_endpoint_id, %{
@@ -86,10 +84,8 @@ defmodule Cadence.RelayMissionFixture do
     {:ok, relay2_craft} =
       SpacecraftStore.update_spacecraft(org, %{relay2_craft | scid: @relay2_scid})
 
-    relay2_endpoint =
-      Fixtures.persist_source_endpoint!(org, mid, relay2_craft.spacecraft_id,
-        display_name: "Relay 2 endpoint"
-      )
+    # Its downlink lands on its managed endpoint, which declares the relay (#1191).
+    {:ok, relay2_endpoint} = SourceEndpoints.ensure_managed_source_endpoint(org, relay2_craft)
 
     {:ok, relay2_endpoint} =
       SourceEndpoints.write_relay(org, mid, relay2_endpoint.source_endpoint_id, %{

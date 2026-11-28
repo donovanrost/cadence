@@ -30,7 +30,7 @@ defmodule Cadence.Dev.ReflectOrbital.Configuration do
         )
 
       2 = length(routes)
-      [source_endpoint_id] = routes |> Enum.map(& &1.source_endpoint_id) |> Enum.uniq()
+      [_source_endpoint_id] = routes |> Enum.map(& &1.source_endpoint_id) |> Enum.uniq()
       {:ok, profile} = Cadence.SpacecraftStore.fetch_pinned_profile(mission, craft)
       current = Drafts.snapshot(mission, craft)
 
@@ -38,7 +38,6 @@ defmodule Cadence.Dev.ReflectOrbital.Configuration do
         "catalog_revision_id" => revision.catalog_revision_id,
         "telemetry_enabled" => true,
         "commanding_enabled" => true,
-        "telemetry_source_endpoint_id" => source_endpoint_id,
         "handled_apids" => apids,
         "protocol" => SpacecraftConfigurationInput.from_profile(profile)
       }

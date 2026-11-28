@@ -66,10 +66,9 @@ defmodule Cadence.Applications.TelemetryDecomFixtures do
   def setup_imported_mission!(organization_id, mission_id, opts \\ []) do
     spacecraft = setup_spacecraft!(organization_id, mission_id)
 
-    endpoint =
-      persist_source_endpoint!(organization_id, mission_id, spacecraft.spacecraft_id,
-        display_name: "Primary"
-      )
+    # The craft's managed endpoint: where routed downlink lands, so what its telemetry binds (#1191).
+    {:ok, endpoint} =
+      Cadence.SourceEndpoints.ensure_managed_source_endpoint(organization_id, spacecraft)
 
     revision = persist_imported_revision!(organization_id, mission_id, opts)
     {spacecraft, revision, endpoint}
@@ -78,10 +77,9 @@ defmodule Cadence.Applications.TelemetryDecomFixtures do
   def setup_qualified_mission!(organization_id, mission_id) do
     spacecraft = setup_spacecraft!(organization_id, mission_id)
 
-    endpoint =
-      persist_source_endpoint!(organization_id, mission_id, spacecraft.spacecraft_id,
-        display_name: "Primary"
-      )
+    # The craft's managed endpoint: where routed downlink lands, so what its telemetry binds (#1191).
+    {:ok, endpoint} =
+      Cadence.SourceEndpoints.ensure_managed_source_endpoint(organization_id, spacecraft)
 
     revision = persist_qualified_revision!(organization_id, mission_id)
     {spacecraft, revision, endpoint}

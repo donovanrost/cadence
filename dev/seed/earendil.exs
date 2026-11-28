@@ -566,7 +566,6 @@ defmodule EarendilSeed do
     id = "spacecraft-earendil-#{index |> Integer.to_string() |> String.pad_leading(3, "0")}"
     base = "/missions/#{mission_id}/spacecraft/#{id}"
     {client, source, _sources} = managed_source(client, base, id)
-    source_id = source["source_endpoint_id"]
     expected_ref = "EARENDIL-#{index |> Integer.to_string() |> String.pad_leading(3, "0")}"
 
     unless source["source_ref"] == expected_ref,
@@ -575,7 +574,7 @@ defmodule EarendilSeed do
     client = ensure_decom(client, base)
 
     {_client, snapshot, document} =
-      ensure_configuration(client, base, revision_id, source_id, apids)
+      ensure_configuration(client, base, revision_id, apids)
 
     review? = is_nil(snapshot["active"]) or snapshot["active"]["document"] != document
 
@@ -621,14 +620,13 @@ defmodule EarendilSeed do
     end
   end
 
-  defp ensure_configuration(client, base, revision_id, source_id, apids) do
+  defp ensure_configuration(client, base, revision_id, apids) do
     workspace = base <> "/configuration/workspace"
     {client, snapshot} = request!(client, :get, workspace)
 
     expected_document =
       snapshot["document"]
       |> Map.put("catalog_revision_id", revision_id)
-      |> Map.put("telemetry_source_endpoint_id", source_id)
       |> Map.put("handled_apids", apids)
 
     snapshot =
@@ -636,20 +634,15 @@ defmodule EarendilSeed do
            snapshot["external_changes"] == false do
         snapshot
       else
-        # A null source tells the server to resolve this craft's managed endpoint.
-        document = Map.put(expected_document, "telemetry_source_endpoint_id", nil)
-
+        # The configuration names no source: a craft's telemetry binds its managed endpoint (#1191).
         {_, saved} =
           request!(client, :put, workspace <> "/draft", %{
             token: snapshot["token"],
-            document: document
+            document: expected_document
           })
 
         saved
       end
-
-    unless get_in(snapshot, ["document", "telemetry_source_endpoint_id"]) == source_id,
-      do: fail!("configuration", "#{base}: draft source differs from the managed endpoint")
 
     {client, snapshot, expected_document}
   end

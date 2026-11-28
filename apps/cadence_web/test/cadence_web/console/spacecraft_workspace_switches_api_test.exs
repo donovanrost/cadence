@@ -24,7 +24,7 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceSwitchesAPITest do
     TestFixtures.grant_membership!(user, org, role: :organization_admin)
     mission = TestFixtures.persist_mission!(org)
 
-    {craft, revision, endpoint} =
+    {craft, revision, _endpoint} =
       CatalogFixtures.setup_imported_mission!(org.organization_id, mission.mission_id)
 
     %{
@@ -32,7 +32,6 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceSwitchesAPITest do
       mission: mission,
       craft: craft,
       catalog: revision.catalog_revision_id,
-      endpoint: endpoint.source_endpoint_id,
       path:
         "/api/v1/missions/#{mission.mission_id}/spacecraft/#{craft.spacecraft_id}/configuration/workspace"
     }
@@ -48,7 +47,6 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceSwitchesAPITest do
     document =
       Map.merge(data["document"], %{
         "catalog_revision_id" => c.catalog,
-        "telemetry_source_endpoint_id" => c.endpoint,
         "handled_apids" => [42]
       })
 
@@ -76,7 +74,6 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceSwitchesAPITest do
     document =
       Map.merge(data["document"], %{
         "catalog_revision_id" => c.catalog,
-        "telemetry_source_endpoint_id" => c.endpoint,
         "handled_apids" => [42]
       })
 

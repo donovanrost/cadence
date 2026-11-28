@@ -124,6 +124,13 @@ export const opsRoutes: RouteRecordRaw[] = [
     meta: { mode: "ops", nav: "telemetry", title: "Dashboards" },
   },
   {
+    // #1211: Ops › Telemetry › Protocol, what the protocol layer refused or couldn't read.
+    path: "telemetry/protocol",
+    name: "ops.protocol",
+    component: () => import("@/features/protocol/ProtocolScreen.vue"),
+    meta: { mode: "ops", nav: "telemetry", title: "Protocol anomalies" },
+  },
+  {
     path: "telemetry/dashboards/new",
     name: "ops.dashboards.new",
     component: () => import("@/features/dashboards/directory/NewDashboardScreen.vue"),

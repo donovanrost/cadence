@@ -1,0 +1,24 @@
+/** Public API of the protocol anomalies feature (#1211) for Telemetry, Investigate and Now. */
+export {
+  anomalyKinds,
+  fetchAnomalies,
+  fetchAnomalySummary,
+  fetchOpenRefusals,
+  type Anomaly,
+  type AnomalyKey,
+  type AnomalyKind,
+  type AnomalySummary,
+  type Finding,
+  type OpenRefusal,
+  type OpenRefusals,
+} from "./api.ts";
+export {
+  causeWords,
+  craftName,
+  endpointName,
+  findingCrafts,
+  findingHeadline,
+  kindWords,
+  refusalLines,
+  type RefusalLine,
+} from "./words.ts";

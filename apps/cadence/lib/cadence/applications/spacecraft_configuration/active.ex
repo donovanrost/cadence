@@ -95,11 +95,6 @@ defmodule Cadence.Applications.SpacecraftConfiguration.Active do
           "catalog_revision_id" => catalog.catalog_revision_id,
           "commanding_enabled" => true,
           "telemetry_enabled" => telemetry != [],
-          "telemetry_source_endpoint_id" =>
-            case telemetry do
-              [instance | _] -> instance.source_endpoint_ref
-              [] -> List.first(ids)
-            end,
           "handled_apids" =>
             Enum.map(telemetry, & &1.runtime_configuration.apid) |> Enum.uniq() |> Enum.sort(),
           "protocol" => ConfigurationInput.from_profile(profile)

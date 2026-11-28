@@ -23,7 +23,6 @@ import { compositionKey } from "@/features/catalog/composition.ts";
 /** The closed set of fields, in api's order (switches are never rows: #109). */
 export const changeFields = [
   "catalog_revision",
-  "telemetry_source",
   "handled_apids",
   "downlink",
   "uplink",
@@ -39,8 +38,6 @@ export type ChangeField = (typeof changeFields)[number];
 const catalogValue = d.nullable(
   d.object({ id: d.token, number: d.nullable(d.integer), composition: compositionKey }),
 );
-// free-text: a packet source's display name; null when the server can't find it (api #415).
-const sourceValue = d.nullable(d.object({ id: d.token, name: d.nullable(d.string) }));
 const apidsValue = d.nullable(d.array(d.integer, 2048));
 const downlinkValue = d.nullable(d.knownText(["tm", "aos", "uslp"] as const));
 const uplinkValue = d.nullable(d.knownText(["tc", "uslp"] as const));
@@ -59,7 +56,6 @@ const rowOf = <F extends ChangeField, T>(field: F, value: (v: unknown, p?: strin
 
 const changeRow = d.variant("field", {
   catalog_revision: rowOf("catalog_revision", catalogValue),
-  telemetry_source: rowOf("telemetry_source", sourceValue),
   handled_apids: rowOf("handled_apids", apidsValue),
   downlink: rowOf("downlink", downlinkValue),
   uplink: rowOf("uplink", uplinkValue),
@@ -83,8 +79,6 @@ export const craftName = (s: Readonly<{ name: string | null }>) => s.name ?? "Un
 /** Inside a sentence (U98, mms-ux): a nameless craft is "this spacecraft". */
 export const craftInSentence = (s: Readonly<{ name: string | null }>) =>
   s.name ?? "this spacecraft";
-/** A packet source the server couldn't name (U25: never the id). */
-export const UNKNOWN_SOURCE = "Unknown packet source";
 
 /**
  * A row this console can't read (a new field, a value that doesn't decode) is left out and

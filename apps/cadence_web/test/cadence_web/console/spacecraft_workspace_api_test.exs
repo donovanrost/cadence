@@ -56,7 +56,7 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceAPITest do
     assert requirement in ["direct", "independent"] and is_binary(policy_token)
 
     assert Enum.sort(Map.keys(data["document"])) ==
-             ~w(catalog_revision_id handled_apids protocol telemetry_source_endpoint_id)
+             ~w(catalog_revision_id handled_apids protocol)
 
     off = %{"value" => false, "set" => false, "revision" => nil}
     assert data["switches"] == %{"telemetry_enabled" => off, "commanding_enabled" => off}
