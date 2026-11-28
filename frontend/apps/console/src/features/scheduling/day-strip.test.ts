@@ -73,3 +73,12 @@ describe("K1 day strip (DECISIONS #100)", () => {
     expect(stripCell(day({ plan: plan("pending_approval") }), now).mark).toBeNull();
   });
 });
+
+describe("a plan whose booking windows all closed (#355)", () => {
+  it("words its cell, with a caution mark: nothing was booked", () => {
+    expect(stripCell(day({ plan: plan("windows_closed") }), now)).toMatchObject({
+      word: "Booking windows closed",
+      mark: { state: "caution" },
+    });
+  });
+});

@@ -22,6 +22,7 @@ const pastReview: ReadonlySet<PlanState> = new Set([
   "reserved",
   "failed",
   "unconfirmed",
+  "windows_closed",
 ]);
 
 /**

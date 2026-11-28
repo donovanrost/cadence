@@ -28,6 +28,8 @@ export const planStates = [
   "interrupted",
   /** Placed, but the provider hasn't answered within the window (10 min); no Execute (#52). */
   "unconfirmed",
+  /** #355 (#1205): terminal; every pass skipped because its booking window closed. No actions. */
+  "windows_closed",
 ] as const;
 /** `unrecognized`: a state this console doesn't know yet (decoded, never fatal to the read). */
 export type PlanState = (typeof planStates)[number] | "unrecognized";
