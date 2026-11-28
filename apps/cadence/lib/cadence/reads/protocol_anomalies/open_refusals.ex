@@ -17,8 +17,8 @@ defmodule Cadence.Reads.ProtocolAnomalies.OpenRefusals do
 
   import Ecto.Query
 
+  alias Cadence.Reads.EntityNames, as: Names
   alias Cadence.Reads.FleetStatus
-  alias Cadence.Reads.ProtocolAnomalies.Names
   alias Cadence.Repo
 
   @default_window_s 900

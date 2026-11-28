@@ -12,6 +12,7 @@ defmodule CadenceWeb.Console.PointController do
 
   def history(conn, %{"point_id" => point_id} = params) do
     with {:ok, window} <- WindowParams.parse(params, max_points: true),
+         {:ok, window} <- time_axis(window, params["time_axis"]),
          {:ok, history} <-
            PointHistory.load(org_id(conn), mission_id(conn), point_id, window) do
       info = PointInfo.fetch(org_id(conn), mission_id(conn), point_id)
@@ -21,6 +22,15 @@ defmodule CadenceWeb.Console.PointController do
       {:error, _reason} -> Problem.respond(conn, :history_unavailable)
     end
   end
+
+  # #695: `time_axis=receipt` buckets by receipt time (default generation, the native decimation).
+  defp time_axis(window, blank) when blank in [nil, "", "generation"],
+    do: {:ok, Map.put(window, :time_axis, :generation_time)}
+
+  defp time_axis(window, "receipt"), do: {:ok, Map.put(window, :time_axis, :receipt_time)}
+
+  defp time_axis(_window, _other),
+    do: {:error, {:invalid_params, %{time_axis: "must be receipt or generation"}}}
 
   def limit_intervals(conn, %{"point_id" => point_id} = params) do
     case WindowParams.parse(params, max_span_s: nil) do
