@@ -9,6 +9,7 @@ defmodule Cadence.Runtime.Contacts do
   alias Cadence.Runtime.{
     Cluster,
     ContactBacklog,
+    OwnListenerRefusals,
     ProcessNamespace,
     ProfileAcceptor,
     RealizedContactRuntimeSpec,
@@ -113,8 +114,8 @@ defmodule Cadence.Runtime.Contacts do
   end
 
   @doc """
-  The mission's shared-listener adapters (#87) and their refusal state (ux U50), from each endpoint
-  acceptor's registrations, cluster-wide: `[%{realized_contact_id, path_id, provider_binding_id,
+  The mission's shared-listener adapters and Own listeners that refused a second connection,
+  cluster-wide: `[%{realized_contact_id, path_id, provider_binding_id,
   connected?, refusals, second_connections_refused, shared_with, listener_endpoint,
   refusals_per_minute}]`. `refusals` is the adapter's
   refusal window (nil until a refusal opens one); `shared_with` the other contacts registered on
@@ -122,11 +123,19 @@ defmodule Cadence.Runtime.Contacts do
   """
   @spec listener_refusals(binary()) :: [map()]
   def listener_refusals(mission_id) do
-    ProcessNamespace.default()
-    |> Cluster.select([
-      {{{:profile_acceptor, mission_id, :_}, :"$1", :_}, [], [:"$1"]}
-    ])
-    |> Enum.flat_map(&acceptor_refusals(ProfileAcceptor.snapshot(&1)))
+    namespace = ProcessNamespace.default()
+
+    shared =
+      namespace
+      |> Cluster.select([{{{:profile_acceptor, mission_id, :_}, :"$1", :_}, [], [:"$1"]}])
+      |> Enum.flat_map(&acceptor_refusals(ProfileAcceptor.snapshot(&1)))
+
+    own =
+      for adapter <- OwnListenerRefusals.adapters(namespace, mission_id),
+          {:ok, state} <- [adapter_refusals(adapter)],
+          do: Map.put(state, :shared_with, [])
+
+    shared ++ own
   end
 
   @doc "`listener_refusals/1` for one contact (its settler reads it at LOS)."

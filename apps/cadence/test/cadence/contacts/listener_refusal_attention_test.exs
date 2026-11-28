@@ -20,6 +20,7 @@ defmodule Cadence.Contacts.ListenerRefusalAttentionTest do
   }
 
   alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.ProviderAdapters.TCPSocket
 
   setup do
     ctx = fixture!()
@@ -114,6 +115,86 @@ defmodule Cadence.Contacts.ListenerRefusalAttentionTest do
 
     assert %{open: 2, acknowledged: 0} =
              ListenerRefusalAttention.counts(ctx.organization_id, ctx.mission_id)
+  end
+
+  test "a second connection on an Own listener raises and resolves the holder's item", ctx do
+    now = DateTime.utc_now()
+    port = free_port()
+    endpoint = endpoint!(ctx, "own", 3)
+
+    holder =
+      schedule!(ctx, endpoint, "own", DateTime.add(now, -1), DateTime.add(now, 600), port, %{
+        listener: "own"
+      })
+
+    id = run_id(holder)
+    scheduled_id = holder.scheduled_contact_id
+    profile = ctx.profile_id
+    item_id = "#{id}:#{profile}"
+    assert {:ok, %{errors: []}} = Contacts.reconcile(ctx.mission_id, now)
+    on_exit(fn -> Cadence.Runtime.terminate_realized_contact(ctx.mission_id, id) end)
+
+    adapter = adapter(ctx, holder)
+    peer = connect!(port, frame(3))
+    assert eventually(fn -> match?({:ok, %{connected?: true}}, TCPSocket.refusals(adapter)) end)
+
+    refuse_connection!(port)
+
+    assert [
+             %{
+               id: ^item_id,
+               contact_id: ^scheduled_id,
+               realized_contact_id: ^id,
+               connected: true,
+               shared_with: [],
+               listener_endpoint: %{port: ^port},
+               refused_count: 1,
+               second_connections_refused: 1,
+               last_refusal: %{reason: "second_connection", peer: refused_peer}
+             }
+           ] = eventually_items(ctx, 1)
+
+    assert refused_peer =~ "127.0.0.1"
+    assert %{open: 1} = ListenerRefusalAttention.counts(ctx.organization_id, ctx.mission_id)
+
+    :ok = :gen_tcp.close(peer)
+    assert eventually(fn -> match?({:ok, %{connected?: false}}, TCPSocket.refusals(adapter)) end)
+    _reconnected = connect!(port, frame(3))
+    assert eventually_items(ctx, 0) == []
+
+    assert [%{id: ^item_id, action: "accepted", resolved_by: "system"}] =
+             ListenerRefusalAttention.resolved_since(
+               ctx.organization_id,
+               ctx.mission_id,
+               ctx.since
+             )
+
+    refuse_connection!(port)
+    assert [%{id: ^item_id, second_connections_refused: 2}] = eventually_items(ctx, 1)
+
+    {:ok, contact} = ContactStore.fetch_realized(ctx.organization_id, ctx.mission_id, id)
+    adapters = ControlContacts.listener_refusals(ctx.mission_id, id)
+    document = ListenerRefusalAttention.settlement_document(adapters, DateTime.utc_now())
+    :ok = Cadence.Runtime.terminate_realized_contact(ctx.mission_id, id)
+    assert {:ok, _} = ContactSettlement.record(contact, :settled, %{}, :ok, document)
+
+    assert [%{id: ^item_id, action: "ended", resolved_by: "system"}] =
+             ListenerRefusalAttention.resolved_since(
+               ctx.organization_id,
+               ctx.mission_id,
+               ctx.since
+             )
+
+    assert ListenerRefusalAttention.second_connections_refused(
+             ctx.organization_id,
+             ctx.mission_id,
+             id
+           ) == 2
+  end
+
+  defp refuse_connection!(port) do
+    {:ok, socket} = :gen_tcp.connect(~c"127.0.0.1", port, [:binary, active: false])
+    assert {:error, :closed} = :gen_tcp.recv(socket, 0, 1_000)
   end
 
   test "the pass's own connection resolves its item accepted; the other stays open", ctx do
