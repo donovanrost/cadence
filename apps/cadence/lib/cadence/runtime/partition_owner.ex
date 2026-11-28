@@ -66,7 +66,8 @@ defmodule Cadence.Runtime.PartitionOwner do
     PartitionBuilder,
     RuntimeRecords,
     ScidRoutesCache,
-    SemanticTimerSchedule
+    SemanticTimerSchedule,
+    StreamMarks
   }
 
   @max_async_outputs 20
@@ -629,6 +630,10 @@ defmodule Cadence.Runtime.PartitionOwner do
        do: {:ok, result, state}
 
   defp process_raw_evidence_reply(%RawEvidence{} = raw_evidence, state) do
+    # A stream read again from an earlier offset starts from a fresh decoder, and what this
+    # partition already applied is not applied again (StreamMarks).
+    state = StreamMarks.before_decode(state, raw_evidence)
+
     with {:ok, prepared_state, pre_runtime_records} <-
            TelemetryProfiler.with_runtime_component(
              raw_evidence.mission_id,
@@ -663,6 +668,8 @@ defmodule Cadence.Runtime.PartitionOwner do
   # partition's own, exactly as for evidence that arrived here; the evidence is the relay's, so the
   # packets' journal positions (and with them every replay-safe id) are the relay stream's.
   defp process_relayed_reply(%{raw_evidence: %RawEvidence{} = raw_evidence} = request, state) do
+    state = StreamMarks.before_relayed(state, raw_evidence)
+
     with {:ok, prepared_state, pre_runtime_records} <-
            prepare_for_raw_evidence(state, raw_evidence) do
       decode_result = %{
@@ -1075,7 +1082,10 @@ defmodule Cadence.Runtime.PartitionOwner do
     do: {evidence.evidence_id, Enum.map(packets, & &1.packet_id)}
 
   defp handle_relayed_reply({:ok, processing_result, next_state}, request, _state) do
-    next_state = SemanticSnapshots.track(next_state, processing_result)
+    next_state =
+      next_state
+      |> StreamMarks.note(request.raw_evidence, Map.get(request, :resume_offset))
+      |> then(&SemanticSnapshots.track(&1, processing_result))
 
     processing_result =
       Map.put(
@@ -1093,6 +1103,13 @@ defmodule Cadence.Runtime.PartitionOwner do
 
   defp handle_processing_reply({:ok, processing_result, next_state}, _state) do
     metadata = processing_result.raw_evidence.metadata || %{}
+
+    next_state =
+      StreamMarks.note(
+        next_state,
+        processing_result.raw_evidence,
+        Map.get(processing_result, :resume_offset)
+      )
 
     # The reply tells the journal consumer which snapshot gates its durable ack (nil: none).
     next_state = SemanticSnapshots.track(next_state, processing_result)

@@ -203,6 +203,60 @@ defmodule Cadence.Runtime.RelayHandoffE2ETest do
     refute log =~ "MM_REPLAY_ID_CONFLICT"
   end
 
+  # The gate for the shared stream: A's recovery makes the relay's journal consumer re-read the
+  # stream from its durable resume point into R's LIVE partition. R already applied its own
+  # frames, and must not apply them again; A, recovered from nothing, applies its own, once.
+  test "A's recovery rewinds the relay's stream: R's state and ids are unchanged, A's exactly-once",
+       c do
+    r_frame = frames(mode: 50, aux: 0, sequence: 1, scid: @relay_scid)
+    a_frame = frames(mode: 50, aux: 0, sequence: 2)
+    a_at = byte_size(r_frame)
+
+    log =
+      capture_log(fn ->
+        r_first = ingest!(evidence(c, r_frame, 0))
+        assert transition?(r_first, :critical)
+        assert [a_first] = ingest!(evidence(c, a_frame, a_at)).relayed_results
+        assert transition?(a_first, :critical)
+        first = effect_ids(c)
+        assert length(first.episodes) == 2
+
+        # A recovers from nothing (its effects were written, its state was not); R is untouched.
+        crash_window!(c)
+
+        # The consumer restarts and re-reads the stream from the start into R, then A's frames.
+        r_again = ingest!(evidence(c, r_frame, 0))
+
+        # R's own frame was applied before: its state is not touched again.
+        assert r_again.semantic_result.parameter_updates == []
+        assert r_again.semantic_result.monitoring_results == []
+        assert [_one_packet] = r_again.packet_records
+
+        # A's frame is handed to A again: A, recovered, applies it, once, with the same ids.
+        assert [a_again] = ingest!(evidence(c, a_frame, a_at)).relayed_results
+        assert transition?(a_again, :critical)
+        assert effect_ids(c) == first
+      end)
+
+    refute log =~ "MM_REPLAY_ID_CONFLICT"
+  end
+
+  # The decoder, too: R holds the start of a frame when the stream is read again from its start.
+  test "a rewind gives the relay's partition a fresh decoder", c do
+    frame = frames(mode: 1, aux: 0, sequence: 1, scid: @relay_scid)
+    cut = div(@frame_size, 2)
+    <<head::binary-size(^cut), _tail::binary>> = frame
+
+    # R holds half a frame, then the stream is read again from the frame's start.
+    refute Map.has_key?(ingest!(evidence(c, head, 0)), :relayed_results)
+    again = ingest!(evidence(c, frame, 0))
+
+    # Without a fresh decoder the held half would be prepended to the whole frame: garbage.
+    assert [%{spacecraft_id: relay_id}] = again.packet_records
+    assert relay_id == c.relay.spacecraft_id
+    assert again.protocol_anomalies == []
+  end
+
   test "the same evidence retried (a lost acknowledgement) is not applied twice", c do
     evidence = evidence(c, frames(mode: 50, aux: 0, sequence: 1), 0)
 
