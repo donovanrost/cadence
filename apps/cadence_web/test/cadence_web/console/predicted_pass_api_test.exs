@@ -76,13 +76,14 @@ defmodule CadenceWeb.Console.PredictedPassAPITest do
     assert %{
              "horizon_end" => "2026-12-04T00:00:00.000000Z",
              "computed_at" => "2026-11-27T00:00:00.000000Z",
-             "unpredicted" => %{
-               "spacecraft_without_element_set" => 0,
-               "spacecraft_deep_space" => 0,
-               "stations_without_location" => 1,
-               "passes_not_bracketed" => 0
-             }
+             "unpredicted" => unpredicted
            } = first["meta"]["coverage"]
+
+    assert unpredicted == %{
+             "spacecraft_without_element_set" => 0,
+             "stations_without_location" => 1,
+             "passes_not_bracketed" => 0
+           }
 
     all = walk(c, %{from: @from, to: @to, limit: 5})
     aos = Enum.map(all, & &1["aos"])
