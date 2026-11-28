@@ -389,6 +389,8 @@ defmodule Cadence.Runtime.ContactCoordinator do
            mission_id: realized_contact.mission_id,
            process_namespace: process_namespace,
            realized_contact_id: realized_contact.realized_contact_id,
+           scheduled_contact_id: realized_contact.scheduled_contact_id,
+           ground_station_id: realized_contact.metadata["ground_station_id"],
            path: path,
            clock_mode: realized_contact.clock_mode,
            initial_time: realized_contact.initial_time || DateTime.utc_now(),

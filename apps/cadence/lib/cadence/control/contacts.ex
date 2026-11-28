@@ -2,7 +2,7 @@ defmodule Cadence.Control.Contacts do
   @moduledoc "Control-plane executor for exact realized Contact runtime handoffs."
 
   alias Cadence.Auth.{Policy, Scope}
-  alias Cadence.Comms.ListenClaims
+  alias Cadence.Comms.{ListenClaims, StationRefs}
 
   alias Cadence.ContactPlanning.{
     ConfirmationWindow,
@@ -370,9 +370,60 @@ defmodule Cadence.Control.Contacts do
       paths: Enum.map(realized_contact.paths, &runtime_path(realized_contact, &1)),
       clock_mode: realized_contact.clock_mode,
       initial_time: realized_contact.initial_time,
-      metadata: realized_contact.metadata
+      metadata: runtime_metadata(realized_contact, opts)
     })
   end
+
+  defp runtime_metadata(
+         %RealizedContact{
+           clock_mode: :live,
+           organization_id: org,
+           mission_id: mission,
+           metadata: metadata
+         } = contact,
+         opts
+       )
+       when is_binary(org) do
+    with true <- Keyword.get(opts, :intake?, true),
+         true <- materialized_tcp_path?(contact.paths),
+         ref when is_binary(ref) <- metadata["ground_station_ref"] || booked_station_ref(contact),
+         %{id: id} when is_binary(id) <- StationRefs.resolve(ref, StationRefs.index(org, mission)) do
+      Map.put(metadata, "ground_station_id", id)
+    else
+      _unknown -> metadata
+    end
+  end
+
+  defp runtime_metadata(realized_contact, _opts), do: realized_contact.metadata
+
+  defp materialized_tcp_path?(paths) do
+    Enum.any?(paths, fn path ->
+      Enum.any?(path.provider_bindings, fn binding ->
+        binding.adapter_key == :tcp_socket and
+          is_binary(binding.metadata["materialized_from_transport_id"])
+      end)
+    end)
+  end
+
+  defp booked_station_ref(%RealizedContact{
+         organization_id: org,
+         mission_id: mission,
+         scheduled_contact_id: scheduled_id,
+         metadata: %{"provider_reservation_id" => reservation_id}
+       })
+       when is_binary(scheduled_id) and is_binary(reservation_id) do
+    case ProviderReservations.fetch(org, mission, reservation_id) do
+      {:ok, %ProviderReservation{scheduled_contact_id: ^scheduled_id} = booking} ->
+        (booking.cadence_accepted_snapshot_document || %{})["ground_station_ref"] ||
+          (booking.provider_confirmed_snapshot_document || %{})["ground_station_ref"] ||
+          booking.metadata["ground_station_ref"]
+
+      _missing ->
+        nil
+    end
+  end
+
+  defp booked_station_ref(_contact), do: nil
 
   defp runtime_path(realized_contact, path) do
     source_endpoint_ref =
