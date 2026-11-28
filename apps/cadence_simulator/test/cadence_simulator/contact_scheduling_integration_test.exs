@@ -112,10 +112,10 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
       |> provision_provider_transport(context.telemetry_port)
       |> persist_spacecraft_routing(telemetry?: true)
 
-    # #273: an offer counts as closed within the 60 s lookahead of the approval, and with no route
-    # profile the simulator's offers expire at their pass's start, so the pass starts beyond it.
-    search_starts_at = DateTime.utc_now() |> DateTime.add(120) |> DateTime.truncate(:second)
-    search_ends_at = DateTime.add(search_starts_at, 180)
+    # Keep the booking margin clear while exercising a requirement already in progress.
+    search_now = DateTime.utc_now() |> DateTime.add(60) |> DateTime.truncate(:second)
+    search_starts_at = DateTime.add(search_now, -180)
+    search_ends_at = DateTime.add(search_now, 240)
 
     scope = admin_scope(setup)
 
@@ -136,11 +136,13 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
                setup.mission_id,
                requirement.contact_requirement_id,
                requirement_version.version,
+               now: search_now,
                provider_opts: [credential_resolver: &resolve_provider_credential/1]
              )
 
     assert planning.run.lifecycle_state == :completed
     assert [snapshot | more_snapshots] = planning.snapshots
+    assert DateTime.compare(snapshot.starts_at, DateTime.add(search_now, 60)) in [:eq, :gt]
     opportunity = snapshot.normalized_opportunity_document
     assert snapshot.route_binding_document["provider_spacecraft_ref"] == "SC-001"
 

@@ -30,7 +30,7 @@ defmodule Cadence.Contacts.ProviderScheduling do
 
   @default_result_limit 100
   @maximum_horizon_seconds 7 * 24 * 60 * 60
-  @past_grace_seconds 60
+  @search_start_grace_seconds 60
 
   @type profile_ref :: map()
   @type ready_route :: %{
@@ -194,8 +194,7 @@ defmodule Cadence.Contacts.ProviderScheduling do
          :ok <- expected_route(route, Keyword.get(opts, :expected_route)),
          {:ok, starts_at} <- parse_time(window, :starts_at),
          {:ok, ends_at} <- parse_time(window, :ends_at),
-         {starts_at, ends_at} = whole_seconds(starts_at, ends_at),
-         :ok <- validate_window(starts_at, ends_at, opts),
+         {:ok, {starts_at, ends_at}} <- search_window(starts_at, ends_at, opts),
          result_limit = result_limit(opts),
          {:ok, response} <-
            ProviderControl.search_opportunities(
@@ -617,21 +616,30 @@ defmodule Cadence.Contacts.ProviderScheduling do
   defp readiness_message(_reason), do: "Provider scheduling route is not ready."
 
   @doc false
-  def validate_window(starts_at, ends_at, opts) do
-    now = Keyword.get(opts, :now, DateTime.utc_now())
+  def search_window(starts_at, ends_at, opts) do
+    now = Keyword.get_lazy(opts, :now, &DateTime.utc_now/0)
 
     cond do
       not DateTime.before?(starts_at, ends_at) ->
         {:error, :invalid_opportunity_window}
 
-      DateTime.before?(starts_at, DateTime.add(now, -@past_grace_seconds, :second)) ->
+      not DateTime.after?(ends_at, now) ->
         {:error, :opportunity_window_in_past}
 
       DateTime.diff(ends_at, starts_at, :second) > @maximum_horizon_seconds ->
         {:error, :opportunity_window_too_large}
 
       true ->
-        :ok
+        starts_at =
+          if DateTime.after?(starts_at, now),
+            do: starts_at,
+            else: DateTime.add(now, @search_start_grace_seconds, :second)
+
+        {from, to} = whole_seconds(starts_at, ends_at)
+
+        if DateTime.before?(from, to),
+          do: {:ok, {from, to}},
+          else: {:error, :invalid_opportunity_window}
     end
   end
 

@@ -110,7 +110,9 @@ The list row, plus:
   - `gaps` counts distinct spacecraft represented by the version's persisted `unmet` requirements.
     Unresolvable requirement versions share one unknown group.
 - `unmet: [{requirement_id, requirement_version, spacecraft_id, why: [code]}]`: what an approver
-  must acknowledge (DECISIONS #28)
+  must acknowledge (DECISIONS #28). `window_passed` means the requirement window has already
+  ended. Search failures keep their recorded cause, such as `invalid_opportunity_window` when
+  there is no whole-second interval left after applying the search grace.
 - `conflicts`: always block approval and submit (`422 plan_not_ready` carries them in
   `details.conflicts`). Two codes:
   - `{code: "selected_contacts_overlap", spacecraft_id, snapshot_ids}`: overlapping passes for one
@@ -185,6 +187,10 @@ The review evidence pins its instant (`evidence.as_of`, G1): which requirements 
 the future (and so are superseded by a template) is decided at that instant, and the start reloads
 its inputs at the same one, so a requirement starting between review and start doesn't change the
 hash. Later review pages pass `as_of` back; a review older than 15 minutes asks for a fresh one.
+
+A requirement window already in progress is searched from the search time plus 60 seconds to
+the original window end. Provider searches round the start up and the end down to whole seconds.
+A fully ended window is refused as `opportunity_window_in_past`.
 
 ### `GET /contact-plans/drafts/:run_id`
 
