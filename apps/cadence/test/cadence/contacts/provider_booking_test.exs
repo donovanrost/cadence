@@ -469,13 +469,21 @@ defmodule Cadence.Contacts.ProviderBookingTest do
             "state" => "ready",
             "operator_summary" => "Streaming to Cadence",
             "egress" => %{"source_addresses" => ["127.0.0.1/32", "::1/128"]},
-            "diagnostics" => %{
+            "target" => %{
               "protocol" => "tcp",
               "mode" => "provider_connects",
               "host" => "127.0.0.1",
-              "port" => 5100,
-              "framing_family" => "ccsds_tm",
+              "port" => 5100
+            },
+            "framing" => %{
+              "family" => "ccsds_tm",
+              "mode" => "fixed_size",
               "frame_bytes" => 1115
+            },
+            "diagnostics" => %{
+              "mode" => "cadence_connects",
+              "protocol" => "udp",
+              "frame_bytes" => 8
             }
           }
         ]

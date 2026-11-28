@@ -27,15 +27,14 @@ defmodule Cadence.Comms.TransportKinds.TCPSocket do
     "delivery_auth" => :delivery_auth,
     "delivery_credential_ref" => :delivery_credential_ref,
     "delivery_kind" => :delivery_kind,
-    "diagnostics" => :diagnostics,
     "egress" => :egress,
     "enabled" => :enabled,
     "expected_peer_addresses" => :expected_peer_addresses,
+    "family" => :family,
     "frame_bytes" => :frame_bytes,
     "fixed_message_bytes" => :fixed_message_bytes,
     "frame_size" => :frame_size,
     "framing" => :framing,
-    "framing_family" => :framing_family,
     "framing_mode" => :framing_mode,
     "host" => :host,
     "ingress_metadata" => :ingress_metadata,
@@ -48,6 +47,7 @@ defmodule Cadence.Comms.TransportKinds.TCPSocket do
     "reconnect" => :reconnect,
     "reconnect_policy" => :reconnect_policy,
     "state" => :state,
+    "target" => :target,
     "tls" => :tls,
     "tls_enabled" => :tls_enabled,
     "uplink_resource_id" => :uplink_resource_id
@@ -308,35 +308,26 @@ defmodule Cadence.Comms.TransportKinds.TCPSocket do
   @impl true
   @spec from_delivery_profile(map()) :: {:ok, map()} | {:error, binary()}
   def from_delivery_profile(%{"direction" => "downlink"} = profile) do
-    diagnostics = value(profile, "diagnostics", %{})
+    case delivery_target(profile, "ccsds_tm") do
+      {:ok, host, port, frame_bytes} ->
+        normalize_config(%{
+          "mode" => "listen",
+          "direction_capability" => "inbound",
+          "host" => host,
+          "port" => port,
+          "framing_mode" => "fixed_size",
+          "frame_size" => frame_bytes,
+          "reconnect_policy" => "on_disconnect",
+          "expected_peer_addresses" =>
+            profile |> value("egress", %{}) |> value("source_addresses"),
+          "delivery_auth" => value(profile, "delivery_auth"),
+          "delivery_credential_ref" =>
+            profile |> value("egress", %{}) |> value("delivery_credential_ref"),
+          "tls_enabled" => false,
+          "ingress_protocol_family" => "tm",
+          "ingress_metadata" => %{"frame_size" => frame_bytes, "ocf_length" => 0}
+        })
 
-    with "ready" <- value(profile, "state"),
-         "realtime_stream" <- value(profile, "delivery_kind"),
-         "tcp" <- value(diagnostics, "protocol"),
-         "provider_connects" <- value(diagnostics, "mode"),
-         host when is_binary(host) and host != "" <- value(diagnostics, "host"),
-         port when is_integer(port) and port > 0 and port <= 65_535 <-
-           value(diagnostics, "port"),
-         "ccsds_tm" <- value(diagnostics, "framing_family"),
-         frame_bytes when is_integer(frame_bytes) and frame_bytes > 0 <-
-           value(diagnostics, "frame_bytes") do
-      normalize_config(%{
-        "mode" => "listen",
-        "direction_capability" => "inbound",
-        "host" => host,
-        "port" => port,
-        "framing_mode" => "fixed_size",
-        "frame_size" => frame_bytes,
-        "reconnect_policy" => "on_disconnect",
-        "expected_peer_addresses" => profile |> value("egress", %{}) |> value("source_addresses"),
-        "delivery_auth" => value(profile, "delivery_auth"),
-        "delivery_credential_ref" =>
-          profile |> value("egress", %{}) |> value("delivery_credential_ref"),
-        "tls_enabled" => false,
-        "ingress_protocol_family" => "tm",
-        "ingress_metadata" => %{"frame_size" => frame_bytes, "ocf_length" => 0}
-      })
-    else
       _other ->
         {:error,
          "Delivery profile is not a ready provider-connects TCP downlink with fixed-size CCSDS TM framing."}
@@ -346,32 +337,23 @@ defmodule Cadence.Comms.TransportKinds.TCPSocket do
   # Uplink (#44): Cadence listens; the provider connects, receives TC frames and answers with
   # 4-byte CLCWs, which reach the path's uplink gateway (linked at path resolution).
   def from_delivery_profile(%{"direction" => "uplink"} = profile) do
-    diagnostics = value(profile, "diagnostics", %{})
+    case delivery_target(profile, "ccsds_tc") do
+      {:ok, host, port, _tc_frame_bytes} ->
+        normalize_config(%{
+          "mode" => "listen",
+          "direction_capability" => "outbound",
+          "host" => host,
+          "port" => port,
+          "framing_mode" => "fixed_size",
+          "fixed_message_bytes" => 4,
+          "reconnect_policy" => "on_disconnect",
+          "expected_peer_addresses" =>
+            profile |> value("egress", %{}) |> value("source_addresses"),
+          "tls_enabled" => false,
+          "ingress_protocol_family" => "cop1_clcw",
+          "uplink_resource_id" => "uplink:#{host}:#{port}"
+        })
 
-    with "ready" <- value(profile, "state"),
-         "realtime_stream" <- value(profile, "delivery_kind"),
-         "tcp" <- value(diagnostics, "protocol"),
-         "provider_connects" <- value(diagnostics, "mode"),
-         host when is_binary(host) and host != "" <- value(diagnostics, "host"),
-         port when is_integer(port) and port > 0 and port <= 65_535 <-
-           value(diagnostics, "port"),
-         "ccsds_tc" <- value(diagnostics, "framing_family"),
-         tc_frame_bytes when is_integer(tc_frame_bytes) and tc_frame_bytes > 0 <-
-           value(diagnostics, "frame_bytes") do
-      normalize_config(%{
-        "mode" => "listen",
-        "direction_capability" => "outbound",
-        "host" => host,
-        "port" => port,
-        "framing_mode" => "fixed_size",
-        "fixed_message_bytes" => 4,
-        "reconnect_policy" => "on_disconnect",
-        "expected_peer_addresses" => profile |> value("egress", %{}) |> value("source_addresses"),
-        "tls_enabled" => false,
-        "ingress_protocol_family" => "cop1_clcw",
-        "uplink_resource_id" => "uplink:#{host}:#{port}"
-      })
-    else
       _other ->
         {:error,
          "Delivery profile is not a ready provider-connects TCP uplink with fixed-size CCSDS TC framing."}
@@ -382,6 +364,22 @@ defmodule Cadence.Comms.TransportKinds.TCPSocket do
     do:
       {:error,
        "Delivery profile is not a ready provider-connects TCP downlink with fixed-size CCSDS TM framing."}
+
+  defp delivery_target(profile, family) do
+    with "ready" <- value(profile, "state"),
+         "realtime_stream" <- value(profile, "delivery_kind"),
+         %{} = target <- value(profile, "target"),
+         "tcp" <- value(target, "protocol"),
+         "provider_connects" <- value(target, "mode"),
+         host when is_binary(host) and host != "" <- value(target, "host"),
+         port when is_integer(port) and port in 1..65_535 <- value(target, "port"),
+         %{} = framing <- value(profile, "framing"),
+         ^family <- value(framing, "family"),
+         "fixed_size" <- value(framing, "mode"),
+         bytes when is_integer(bytes) and bytes > 0 <- value(framing, "frame_bytes") do
+      {:ok, host, port, bytes}
+    end
+  end
 
   @doc """
   Why a provider's delivery profile can't give a listening transport its source allowlist (#990,

@@ -6,7 +6,7 @@ defmodule CadenceSimulator.Provider.DeliveryProfiles do
   @directions ["downlink", "uplink", "bidirectional"]
   @delivery_kinds ["realtime_stream", "object_delivery", "message_bus", "provider_managed"]
   @states ["ready", "degraded", "unavailable"]
-  @internal_keys ["run_id", "client_reference", "target", "framing", "configuration_snapshot"]
+  @internal_keys ["run_id", "client_reference", "configuration_snapshot"]
   @framing_family %{"downlink" => "ccsds_tm", "uplink" => "ccsds_tc"}
   @summary %{"downlink" => "Streaming to Cadence", "uplink" => "Uplinking from Cadence"}
 
@@ -162,15 +162,7 @@ defmodule CadenceSimulator.Provider.DeliveryProfiles do
       "supported_service_profile_refs" => request["supported_service_profile_refs"],
       "state" => "ready",
       "operator_summary" => request["operator_summary"],
-      "diagnostics" => %{
-        "protocol" => request["target"]["protocol"],
-        "mode" => request["target"]["mode"],
-        "host" => request["target"]["host"],
-        "port" => request["target"]["port"],
-        "framing_family" => request["framing"]["family"],
-        "frame_bytes" => request["framing"]["frame_bytes"],
-        "endpoint_health" => "healthy"
-      },
+      "diagnostics" => %{"endpoint_health" => "healthy"},
       # (#990) The provider's half of the connection: where it connects to Cadence from.
       "egress" => %{"source_addresses" => source_addresses()},
       "target" => request["target"],
@@ -302,6 +294,8 @@ defmodule CadenceSimulator.Provider.DeliveryProfiles do
            string_list(profile, "supported_service_profile_refs", [], index),
          {:ok, operator_summary} <-
            optional_text(profile, "operator_summary", "Provider-managed delivery", index),
+         {:ok, target} <- object(profile, "target", %{}, index),
+         {:ok, framing} <- object(profile, "framing", %{}, index),
          {:ok, diagnostics} <- object(profile, "diagnostics", %{}, index),
          # (#990) A seeded profile connects from where the simulator does, unless it says otherwise.
          {:ok, egress} <-
@@ -318,6 +312,8 @@ defmodule CadenceSimulator.Provider.DeliveryProfiles do
          "supported_service_profile_refs" => service_refs,
          "state" => state,
          "operator_summary" => operator_summary,
+         "target" => Map.take(target, ~w(protocol mode host port)),
+         "framing" => Map.take(framing, ~w(family mode frame_bytes)),
          "diagnostics" => diagnostics,
          "egress" => egress,
          "extensions" => extensions
