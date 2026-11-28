@@ -2,8 +2,14 @@ defmodule Cadence.Contacts.ProviderChangeAttentionTest do
   @moduledoc "§11 L14: provider changes waiting for a decision, as attention items."
   use Cadence.DataCase, async: false
 
-  alias Cadence.Contacts.ProviderChangeAttention
+  alias Cadence.Contacts.{
+    ProviderChangeAttention,
+    ProviderReservationChanges,
+    ProviderReservationReconciler
+  }
+
   alias Cadence.Control.Contacts
+  alias Cadence.GroundNetworks.ProviderAudit
   alias Cadence.ProviderChangeFixtures
   alias Cadence.Reads.Attention
 
@@ -55,10 +61,18 @@ defmodule Cadence.Contacts.ProviderChangeAttentionTest do
              ProviderChangeAttention.resolved_since(c.organization_id, c.mission_id, since)
 
     assert id == item.id
+
+    after_window = DateTime.add(c.reservation.ends_at, 3_600)
+
+    assert {:ok, 0} =
+             ProviderReservationChanges.expire_ended(c.organization_id, now: after_window)
+
+    assert {:ok, %{lifecycle_state: :approved}} =
+             ProviderReservationChanges.fetch(c.organization_id, id)
   end
 
   describe "a pass that has ended (L14 expiry)" do
-    test "a pending change leaves Now, shows expired on the pass and can't be decided" do
+    test "a pending change leaves Now and the reconciler closes it for history and audit" do
       c = ended_pass()
 
       assert {:ok, _reservation} =
@@ -97,42 +111,28 @@ defmodule Cadence.Contacts.ProviderChangeAttentionTest do
                )
 
       assert id == change.id
-    end
 
-    test "an acknowledgement leaves Now but can still be made from the pass, then is history" do
-      c = ended_pass()
+      now = DateTime.utc_now()
 
-      assert {:ok, _reservation} =
-               ProviderChangeFixtures.advance(c, 2, %{
-                 "status" => "canceled",
-                 "extensions" => %{"provider_change" => %{"effective" => true}}
-               })
-
-      assert [] = ProviderChangeAttention.items(c.organization_id, c.mission_id)
-
-      assert [%{id: id, provider_change: %{expired: false, proposal_hash: hash}}] =
-               ProviderChangeAttention.pass_items(c.organization_id, c.mission_id)
-
-      assert %{id: ^id} = ProviderChangeAttention.item(c.organization_id, c.mission_id, id)
-
-      assert {:ok, _acknowledged} =
-               Contacts.acknowledge_provider_change(
-                 c.admin_scope,
-                 id,
-                 hash,
-                 "Seen after the pass"
+      assert {:ok, _summary} =
+               ProviderReservationReconciler.reconcile_due(c.organization_id,
+                 mission_id: c.mission_id,
+                 now: now,
+                 limit: 0
                )
+
+      assert [] = ProviderChangeAttention.pass_items(c.organization_id, c.mission_id)
+      assert {:ok, stored} = ProviderReservationChanges.fetch(c.organization_id, id)
+      assert stored.lifecycle_state == :expired_undecided
+      assert DateTime.compare(stored.decided_at, now) == :eq
+      assert stored.decision_document["reason"] == "pass_window_ended"
 
       assert [
                %{
                  id: ^id,
-                 state: "acknowledged",
-                 expired: false,
-                 resolution: %{
-                   action: "acknowledged",
-                   by: %{"kind" => "user"},
-                   reason: "Seen after the pass"
-                 }
+                 state: "expired_undecided",
+                 resolution: %{action: "expired_undecided", by: %{"kind" => "system"}, at: ^now},
+                 fields: fields
                }
              ] =
                ProviderChangeAttention.pass_history(
@@ -140,6 +140,67 @@ defmodule Cadence.Contacts.ProviderChangeAttentionTest do
                  c.mission_id,
                  c.reservation.provider_reservation_id
                )
+
+      assert Enum.any?(fields, &(&1.field == "starts_at"))
+
+      assert [%{actor_document: %{"kind" => "system"}} = entry] =
+               ProviderAudit.list_entries(c.organization_id,
+                 provider_change_id: id,
+                 actions: ["provider_change.expired_undecided"]
+               )
+
+      assert entry.references.provider_reservation_id == stored.provider_reservation_id
+      assert entry.current_document == stored.after_snapshot_document
+      assert entry.recorded_at == now
+
+      assert {:ok, %{resolved: resolved}} = Attention.load(c.admin_scope, c.mission_id, now: now)
+
+      assert [%{id: ^id, action: "expired_undecided", resolved_by: %{"kind" => "system"}}] =
+               Enum.filter(resolved, &(&1.source == "provider_change"))
+
+      assert {:ok, %{resolved: later}} =
+               Attention.load(c.admin_scope, c.mission_id, now: DateTime.add(now, 61))
+
+      refute Enum.any?(later, &(&1.id == id))
+      assert {:ok, 0} = ProviderReservationChanges.expire_ended(c.organization_id, now: now)
+    end
+
+    test "an unacknowledged change expires at the booked window end" do
+      c = ended_pass()
+
+      assert {:ok, reservation} =
+               ProviderChangeFixtures.advance(c, 2, %{
+                 "status" => "canceled",
+                 "extensions" => %{"provider_change" => %{"effective" => true}}
+               })
+
+      assert [] = ProviderChangeAttention.items(c.organization_id, c.mission_id)
+
+      assert [%{id: id, provider_change: %{expired: true, proposal_hash: hash}}] =
+               ProviderChangeAttention.pass_items(c.organization_id, c.mission_id)
+
+      assert %{id: ^id} = ProviderChangeAttention.item(c.organization_id, c.mission_id, id)
+
+      assert {:error, :provider_change_expired} =
+               Contacts.acknowledge_provider_change(
+                 c.admin_scope,
+                 id,
+                 hash,
+                 "Seen after the pass"
+               )
+
+      assert {:ok, 0} =
+               ProviderReservationChanges.expire_ended(c.organization_id,
+                 now: DateTime.add(reservation.ends_at, -1, :microsecond)
+               )
+
+      assert {:ok, 1} =
+               ProviderReservationChanges.expire_ended(c.organization_id,
+                 now: reservation.ends_at
+               )
+
+      assert {:ok, %{lifecycle_state: :expired_undecided}} =
+               ProviderReservationChanges.fetch(c.organization_id, id)
     end
   end
 

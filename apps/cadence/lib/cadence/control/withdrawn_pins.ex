@@ -21,10 +21,10 @@ defmodule Cadence.Control.WithdrawnPins do
 
   import Ecto.Query
 
+  alias Cadence.Accounts.ActorRef
   alias Cadence.Activations
   alias Cadence.Catalog.FleetSnapshot
   alias Cadence.Catalog.ModelRevisions
-  alias Cadence.Control.ActorRef
   alias Cadence.MissionModels
 
   alias Cadence.MissionModels.{
@@ -204,7 +204,7 @@ defmodule Cadence.Control.WithdrawnPins do
 
   @doc """
   A withdrawal record as the reads show it: `{revision_id, kind, by, at, reason}`. `by` is
-  `{kind, id, name}` by #146's rule C1 (`Control.ActorRef`: a member by their current name, never
+  `{kind, id, name}` by #146's rule C1 (`Accounts.ActorRef`: a member by their current name, never
   a stored name or an email), with `names` from `ActorRef.names/2` over the records' actors.
   """
   @spec decision(DecisionRow.t(), ActorRef.names()) :: map()

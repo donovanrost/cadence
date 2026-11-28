@@ -36,14 +36,24 @@ defmodule CadenceWeb.Console.PointJSON do
     }
   end
 
-  @spec limit_intervals(binary(), map(), [DefinitionInterval.t()]) :: map()
-  def limit_intervals(point_id, window, intervals) do
+  @spec limit_intervals(binary(), map(), %{
+          intervals: [DefinitionInterval.t()],
+          reasons: [atom()],
+          truncated?: boolean()
+        }) :: map()
+  def limit_intervals(point_id, window, %{
+        intervals: intervals,
+        reasons: reasons,
+        truncated?: truncated
+      }) do
     %{
       point_id: point_id,
       spacecraft_id: window.spacecraft_id,
       from: window.from,
       to: window.to,
-      intervals: Enum.map(intervals, &interval/1)
+      intervals: Enum.map(intervals, &interval/1),
+      reasons: Enum.map(reasons, &Atom.to_string/1),
+      truncated: truncated
     }
   end
 
@@ -56,6 +66,13 @@ defmodule CadenceWeb.Console.PointJSON do
       limit_set_name: interval.limit_set_name,
       limit_definition_id: interval.limit_definition_id,
       limit_definition_version: interval.limit_definition_version,
+      kind: kind(interval),
+      revision_id: interval.metadata["revision_id"],
+      policy_id: interval.metadata["policy_id"],
+      rule_ids: interval.metadata["rule_ids"],
+      unrepresented: interval.metadata["unrepresented"],
+      contexts: interval.metadata["contexts"],
+      conditional: interval.metadata["conditional"],
       scope: %{
         type: interval.scope_type && to_string(interval.scope_type),
         ref: interval.scope_ref
@@ -66,4 +83,7 @@ defmodule CadenceWeb.Console.PointJSON do
         end)
     }
   end
+
+  defp kind(%DefinitionInterval{event_type: :monitoring_rule}), do: "monitoring_rule"
+  defp kind(%DefinitionInterval{}), do: "limit_definition"
 end

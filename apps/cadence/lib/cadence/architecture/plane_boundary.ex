@@ -145,8 +145,6 @@ defmodule Cadence.Architecture.PlaneBoundary do
     "lib/cadence/projections/data_sources/watermarks/status_row.ex" => :data,
     "lib/cadence/contact_planning/fleet_run_actions.ex" => :control,
     "lib/cadence/contact_planning/fleet_run_repairs.ex" => :control,
-    # Actor naming reads Accounts and Auth membership within the management plane (#468).
-    "lib/cadence/control/actor_ref.ex" => :management,
     "lib/cadence/semantic_runtime.ex" => :shared,
     "lib/cadence/semantic_runtime/alarm_level.ex" => :shared,
     "lib/cadence/semantic_runtime/algorithm_plan.ex" => :shared,
@@ -419,7 +417,7 @@ defmodule Cadence.Architecture.PlaneBoundary do
                               # three never disagree.
                               "lib/cadence/control/withdrawn_pins.ex",
                               # #472 (lead 11-20): the shared #146 actor-naming helper, read-only.
-                              "lib/cadence/control/actor_ref.ex",
+                              "lib/cadence/accounts/actor_ref.ex",
                               # #273 (api 11-19): one description of a plan's skipped passes
                               # (booking window closed), shared by the plan read, the approve
                               # answer and the plan history, so the three never disagree.

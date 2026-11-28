@@ -93,13 +93,6 @@ describe("coverageLines (predicted-passes.md §Coverage)", () => {
     expect(horizonWords(coverage({ horizon_end: null }))).toBeNull();
   });
 
-  it("says a deep-space orbit isn't predicted yet, in plain words", () => {
-    const lines = coverageLines(coverage({}, { spacecraft_deep_space: 1 }));
-    expect(lines[0]?.text).toBe(
-      "This spacecraft's orbit is deep space (a period of 225 minutes or more). Cadence doesn't predict passes for deep-space orbits yet.",
-    );
-  });
-
   it("says before the first run, stations without a location, and passes that couldn't be timed", () => {
     expect(coverageLines(coverage({ horizon_end: null }))[0]?.text).toBe(
       "Passes haven't been predicted for this mission yet.",

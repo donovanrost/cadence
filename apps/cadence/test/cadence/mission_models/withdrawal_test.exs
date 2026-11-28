@@ -382,7 +382,7 @@ defmodule Cadence.MissionModels.WithdrawalTest do
 
       assert %{kind: "withdrawn", reason: "Limits were wrong", at: at, by: by} = pin.decision
 
-      # C1 (Control.ActorRef): the fixture's admin isn't a member of the organization, so they're
+      # C1 (Accounts.ActorRef): the fixture's admin isn't a member of the organization, so they're
       # named by neither id nor the stored name (the console API test names a member).
       assert by == %{kind: "user", id: nil, name: nil}
       assert pin.hold_basis == "#{c.model}:withdrawn:#{DateTime.to_iso8601(at)}"

@@ -8,9 +8,12 @@ defmodule Cadence.Contacts.ProviderReservationReconciler do
 
   use GenServer
 
+  require Logger
+
   alias Cadence.Contacts.{
     ProviderClients.Registry,
     ProviderReservation,
+    ProviderReservationChanges,
     ProviderReservations,
     ReservationContactRepair
   }
@@ -46,11 +49,20 @@ defmodule Cadence.Contacts.ProviderReservationReconciler do
     now = Keyword.get(opts, :now, DateTime.utc_now())
     backoff_ms = Keyword.get(opts, :backoff_ms, @default_backoff_ms)
     due_before = DateTime.add(now, -backoff_ms, :millisecond)
+    mission_id = Keyword.get(opts, :mission_id)
+
+    case ProviderReservationChanges.expire_ended(organization_id,
+           mission_id: mission_id,
+           now: now
+         ) do
+      {:ok, _count} -> :ok
+      {:error, reason} -> Logger.warning("Could not expire provider changes: #{inspect(reason)}")
+    end
 
     reservations =
       ProviderReservations.list_due_for_reconciliation(
         organization_id,
-        mission_id: Keyword.get(opts, :mission_id),
+        mission_id: mission_id,
         due_before: due_before,
         now: now,
         limit: Keyword.get(opts, :limit, 100)
@@ -73,7 +85,7 @@ defmodule Cadence.Contacts.ProviderReservationReconciler do
     # transition committed isn't polled again, so each cycle releases any still open.
     :ok =
       ReservationContactRepair.sweep(organization_id,
-        mission_id: Keyword.get(opts, :mission_id),
+        mission_id: mission_id,
         now: now
       )
 

@@ -89,6 +89,64 @@ defmodule Cadence.Activations.GenerationReceipts do
     end
   end
 
+  @doc """
+  The generations in force over `[from, to]`, oldest first, as `{applied_at, fleet_sha}`: the one in
+  force at `from` (the latest with `applied_at <= from`) and every one applied in `(from, to]`.
+  `fleet_sha` is `nil` for a generation that isn't a fleet (no per-craft revisions). One statement
+  however many generations. Where two generations share an `applied_at` the later one is in force
+  (the same rule as `fleet_sha_at_query/3`), so only it is returned. At most `limit` (the newest
+  ones; `truncated?` says the older were dropped).
+  """
+  @spec timeline(binary(), binary(), DateTime.t(), DateTime.t(), pos_integer()) ::
+          {[{DateTime.t(), binary() | nil}], boolean()}
+  def timeline(org, mission, %DateTime{} = from, %DateTime{} = to, limit) do
+    start =
+      from(r in "mission_generation_receipts",
+        where:
+          r.organization_id == ^org and r.mission_id == ^mission and
+            r.applied_at <= type(^from, :utc_datetime_usec),
+        order_by: [desc: r.applied_at, desc: r.generation],
+        limit: 1,
+        select: r.applied_at
+      )
+
+    rows =
+      from(r in "mission_generation_receipts",
+        left_join: a in "mission_binding_set_activations",
+        on:
+          a.activation_id == r.activation_id and a.organization_id == r.organization_id and
+            a.mission_id == r.mission_id,
+        where: r.organization_id == ^org and r.mission_id == ^mission,
+        where: r.applied_at <= type(^to, :utc_datetime_usec),
+        where: r.applied_at > type(^from, :utc_datetime_usec) or r.applied_at == subquery(start),
+        order_by: [desc: r.applied_at, desc: r.generation],
+        limit: ^(limit + 1),
+        select: %{
+          applied_at: type(r.applied_at, :utc_datetime_usec),
+          fleet_sha:
+            fragment(
+              "CASE WHEN ? #>> '{value,spacecraft_configuration_version}' = '2' AND ? #>> '{value,fleet,mission_id}' = ? THEN ? #>> '{value,fleet,sha256}' END",
+              a.metadata,
+              a.metadata,
+              r.mission_id,
+              a.metadata
+            )
+        }
+      )
+      |> Repo.all()
+
+    truncated? = length(rows) > limit
+
+    timeline =
+      rows
+      |> Enum.take(limit)
+      |> Enum.uniq_by(& &1.applied_at)
+      |> Enum.reverse()
+      |> Enum.map(&{&1.applied_at, &1.fleet_sha})
+
+    {timeline, truncated?}
+  end
+
   @doc false
   def fleet_sha_at_query(org, mission, %DateTime{} = at) do
     effective =

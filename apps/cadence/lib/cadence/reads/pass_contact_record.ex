@@ -14,7 +14,8 @@ defmodule Cadence.Reads.PassContactRecord do
   Contract: docs/apogee/api/contacts.md § Contact record.
   """
 
-  alias Cadence.Control.{ActorRef, Contacts}
+  alias Cadence.Accounts.ActorRef
+  alias Cadence.Control.Contacts
 
   @max_paths 100
   @max_listed 200

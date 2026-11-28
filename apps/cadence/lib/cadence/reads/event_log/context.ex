@@ -4,9 +4,9 @@ defmodule Cadence.Reads.EventLog.Context do
   people, dashboards and stations only when the page's entries mention them.
   """
 
+  alias Cadence.Accounts.ActorRef
   alias Cadence.Accounts.MemberNames
   alias Cadence.Comms.StationRefs
-  alias Cadence.Control.ActorRef
   alias Cadence.Dashboards.DocumentStore
   alias Cadence.Reads.EventSentences
 

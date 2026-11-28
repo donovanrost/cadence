@@ -39,7 +39,6 @@ export const coverageWire = (
   computed_at: "2026-11-27T00:00:00.000000Z",
   unpredicted: {
     spacecraft_without_element_set: 0,
-    spacecraft_deep_space: 0,
     stations_without_location: 0,
     passes_not_bracketed: 0,
     ...unpredicted,

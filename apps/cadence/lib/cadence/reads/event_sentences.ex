@@ -14,8 +14,8 @@ defmodule Cadence.Reads.EventSentences do
   never Title Case. Pure: `context` carries the name lookups.
   """
 
+  alias Cadence.Accounts.ActorRef
   alias Cadence.Comms.StationRefs
-  alias Cadence.Control.ActorRef
   alias Cadence.MissionEvents.Entry
 
   alias Cadence.Reads.{
@@ -255,7 +255,7 @@ defmodule Cadence.Reads.EventSentences do
   end
 
   # Who acted (#488, ca-ux; #472's rule for people). Names come from `ctx.actors`
-  # (Control.ActorRef.names/2 over the page, Reads.EventLog.Context), never from a name stored in
+  # (Accounts.ActorRef.names/2 over the page, Reads.EventLog.Context), never from a name stored in
   # the actor document:
   # - Cadence itself: " by Cadence";
   # - a service identity of the organization: " by Nightly planner (a service identity)" (U70);

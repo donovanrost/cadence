@@ -9,8 +9,8 @@ defmodule Cadence.Reads.PlanRounds do
     first round.
   """
 
+  alias Cadence.Accounts.ActorRef
   alias Cadence.ContactPlanning.PlanSubmissions
-  alias Cadence.Control.ActorRef
   alias Cadence.Reads.PlanApproval
 
   @spec load(binary(), binary(), binary(), pos_integer()) :: %{

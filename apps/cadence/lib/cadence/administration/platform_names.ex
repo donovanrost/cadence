@@ -6,7 +6,7 @@ defmodule Cadence.Administration.PlatformNames do
   can't name anyone for a caller who isn't one (api-ops). Display name only, never the email;
   `nil` without one.
 
-  A customer organization's reads name people by #146's rule C1 instead (`Control.ActorRef`).
+  A customer organization's reads name people by #146's rule C1 instead (`Accounts.ActorRef`).
   Only `Cadence.Administration.*` may call this (`PlatformNamesGuardTest`).
   """
 

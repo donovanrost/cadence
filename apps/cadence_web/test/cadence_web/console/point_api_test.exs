@@ -83,6 +83,10 @@ defmodule CadenceWeb.Console.PointAPITest do
 
     assert data["point_id"] == "HK.counter"
     assert is_list(data["intervals"])
+    # No generation was applied in this mission: no band, and the reason says so (#1127).
+    assert data["intervals"] == []
+    assert data["reasons"] == ["no_generation_in_force"]
+    assert data["truncated"] == false
 
     for interval <- data["intervals"] do
       assert Map.keys(interval["thresholds"]) |> Enum.sort() ==

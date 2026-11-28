@@ -7,12 +7,12 @@ defmodule Cadence.Contacts.ProviderChangeAttention do
   - `acknowledgment_required`: the provider already applied it; acknowledge;
   - `configuration_failure`: shown, nothing to decide here.
 
-  Nothing to acknowledge in the attention sense: an item is open until its change is decided or
-  superseded, then resolves (`resolved_by` the decider, or `system` when superseded).
+  The item resolves when its change is decided, superseded or expired. The expiry sweep
+  records the system's decision in both the provider change ledger and the audit.
 
-  A change whose pass has ended (its reservation's `ends_at`) leaves Now but stays on the pass
-  (`pass_items/2`, `pass_history/3`). A pending one there is `expired`: it can't be decided any more
-  (lead, ux U44; nothing is stored, it's read off the pass's end).
+  A change whose pass has ended (its reservation's `ends_at`) leaves Now. While the sweep
+  is pending, the pass read shows it as expired. After the sweep, it remains in pass history
+  as `expired_undecided` (#133).
   """
 
   import Ecto.Query
@@ -29,7 +29,7 @@ defmodule Cadence.Contacts.ProviderChangeAttention do
     "acknowledgment_required" => "acknowledgment_required",
     "configuration_failure" => "configuration_failure"
   }
-  @decided ~w(approved rejected acknowledged superseded)
+  @decided ~w(approved rejected acknowledged superseded expired_undecided)
 
   # ux U44: the fields a provider changes, as Contacts names them; unknown keys read nil (shown as
   # "Other" with the key).
@@ -54,7 +54,7 @@ defmodule Cadence.Contacts.ProviderChangeAttention do
     org |> open_items(mission, now) |> Enum.reject(&ended?(&1, now))
   end
 
-  @doc "The pass rows' items: every open change, ended passes included (pending ones `expired`)."
+  @doc "The pass rows' items: open changes, including those that ended and are awaiting the sweep."
   @spec pass_items(binary(), binary()) :: [map()]
   def pass_items(org, mission), do: open_items(org, mission, DateTime.utc_now())
 
@@ -107,7 +107,7 @@ defmodule Cadence.Contacts.ProviderChangeAttention do
       |> where(
         [c],
         c.organization_id == ^org and c.mission_id == ^mission and c.lifecycle_state in ^@decided and
-          c.updated_at >= ^since
+          coalesce(c.decided_at, c.updated_at) >= ^since
       )
       |> Repo.all()
 
@@ -147,8 +147,7 @@ defmodule Cadence.Contacts.ProviderChangeAttention do
   end
 
   @doc """
-  One open item by change id (the decision endpoints' answer), or nil. Ended passes included, so
-  an acknowledgement can still be made from the pass.
+  One open item by change id (the decision endpoints' answer), or nil.
   """
   @spec item(binary(), binary(), binary()) :: map() | nil
   def item(org, mission, change_id) do
@@ -206,9 +205,11 @@ defmodule Cadence.Contacts.ProviderChangeAttention do
       provider_revision: change.provider_revision,
       proposal_hash: change.proposal_hash,
       already_effective: change.already_effective,
-      # ux U44: pending when the pass ended, so it can't be decided any more.
+      # The window may close before the sweep records the terminal decision.
       expired:
-        change.lifecycle_state == "pending_approval" and
+        is_nil(change.decided_at) and
+          (Map.has_key?(@open, change.lifecycle_state) or
+             change.lifecycle_state == "policy_accepted") and
           ProviderReservationChanges.pass_ended?(reservation || %{}, now),
       fields: fields(change.changed_fields_document)
     }
@@ -218,6 +219,8 @@ defmodule Cadence.Contacts.ProviderChangeAttention do
        when state in ~w(pending_approval acknowledgment_required configuration_failure),
        do: nil
 
+  defp resolution(_org, %{lifecycle_state: "policy_accepted", decided_at: nil}, _names), do: nil
+
   defp resolution(org, row, names),
     do: %{
       action: row.lifecycle_state,
@@ -226,7 +229,8 @@ defmodule Cadence.Contacts.ProviderChangeAttention do
       reason: note(org, row)
     }
 
-  defp note(_org, %{lifecycle_state: "superseded"}), do: nil
+  defp note(_org, %{lifecycle_state: state}) when state in ~w(superseded expired_undecided),
+    do: nil
 
   defp note(org, row) do
     case ProviderChangeApprovals.fetch(org, row.provider_reservation_change_id) do
@@ -257,6 +261,9 @@ defmodule Cadence.Contacts.ProviderChangeAttention do
   end
 
   defp resolver(%{lifecycle_state: "superseded"}, _names), do: %{"kind" => "system"}
+
+  defp resolver(%{lifecycle_state: "expired_undecided", decided_by: id}, _names),
+    do: %{"kind" => "system", "id" => id, "name" => "Cadence"}
 
   # #146 (#468): a person is named, and keeps their id, only while an active member of the
   # mission's organization; anyone else reads id and name nil, never an email.
