@@ -16,7 +16,7 @@ defmodule Cadence.Runtime.RelayHandoffE2ETest do
 
   alias Cadence.Alarms.{EpisodeEventRow, EpisodeRow}
   alias Cadence.Ingress.RawEvidence
-  alias Cadence.Platform.ReplayId
+  alias Cadence.Platform.{ReplayId, ScopedReadUpdates}
   alias Cadence.Protocol.Origin
 
   alias Cadence.Runtime.{
@@ -262,7 +262,15 @@ defmodule Cadence.Runtime.RelayHandoffE2ETest do
     assert [_one] = Map.values(after_first_attempt.latest) |> Enum.filter(&match?({_, 50}, &1))
     assert episodes(c) == []
 
+    ScopedReadUpdates.subscribe(:protocol_anomalies_changed, c.org, c.mission.mission_id)
+    ScopedReadUpdates.subscribe(:attention_changed, c.org, c.mission.mission_id)
+
     :ok = Persistence.persist_semantic_processing_results([result])
+
+    # After the commit, the console is told (#1211): the anomalies changed, and a relay refusal is
+    # an attention item.
+    assert_received {:protocol_anomalies_changed, _org, _mission}
+    assert_received {:attention_changed, _org, _mission}
 
     # Written exactly once: one episode and its event, one alarm transition, one anomaly.
     assert [%{state: "active"}] = episodes(c)

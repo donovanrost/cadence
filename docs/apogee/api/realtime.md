@@ -59,6 +59,7 @@ pushes are not replayed.
 | `pass_results` | pass results (S9 close-out, provider results). See contacts.md, pass review |
 | `attention` | mission "needs acknowledgment" items (DECISIONS #54: pass-resolution conflicts raised, acknowledged or resolved). Refetch the action queue and `/counts` |
 | `limits` | limit definition changes |
+| `protocol_anomalies` | protocol anomalies written (frame, packet and relay refusals; after the commit of a batch that wrote one). Refetch `…/protocol-anomalies`, its summary and `open-refusals` (a refusal closing follows `telemetry`) |
 | `events` | mission event changes |
 | `catalog` | catalog revision changes |
 | `data_sources` | data-source bindings and health |
