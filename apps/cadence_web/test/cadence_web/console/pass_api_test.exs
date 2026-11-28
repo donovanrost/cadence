@@ -19,10 +19,11 @@ defmodule CadenceWeb.Console.PassAPITest do
 
   test "defaults to the next 24 hours and returns an empty list for a mission with no bookings",
        c do
-    data = c |> get_passes("") |> json_response(200) |> Map.fetch!("data")
+    body = c |> get_passes("") |> json_response(200)
+    assert %{"data" => data, "meta" => %{"next_cursor" => nil}} = body
 
     assert data["passes"] == []
-    assert data["truncated"] == false
+    refute Map.has_key?(data, "truncated")
     {:ok, from, _} = DateTime.from_iso8601(data["from"])
     {:ok, to, _} = DateTime.from_iso8601(data["to"])
     assert DateTime.diff(to, from) == 86_400

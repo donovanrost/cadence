@@ -90,7 +90,9 @@ defmodule CadenceWeb.Console.PassHistoryAPITest do
     assert {^expected_rows, counts} = all_pages(c, filters)
     assert %{"in_contact" => 3, "confirmed" => 1, "not_started" => 0} = counts
 
-    cursor = get_in(page(c, filters), ["meta", "next_cursor"])
+    assert %{"data" => data, "meta" => %{"next_cursor" => cursor}} = page(c, filters)
+    assert is_binary(cursor)
+    refute Map.has_key?(data, "truncated")
 
     for change <- [
           %{"history_states" => "in_contact"},
