@@ -6,10 +6,12 @@ defmodule Cadence.OperationalEvents.RetentionTest do
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.OperationalEvents
   alias Cadence.OperationalEvents.Event.Kind
   alias Cadence.OperationalEvents.Retention
   alias Cadence.Persistence.Retention, as: Settings
   alias Cadence.Persistence.Retention.Sweeper
+  alias Cadence.Reads.EventLog
 
   @now ~U[2026-11-28 12:00:00Z]
 
@@ -36,6 +38,8 @@ defmodule Cadence.OperationalEvents.RetentionTest do
         category: "telemetry",
         kind: Atom.to_string(kind),
         replay_run_id: Keyword.get(opts, :replay_run_id),
+        subject_kind: if(opts[:subject], do: "contact"),
+        subject_id: opts[:subject],
         inserted_at: at
       }
     ])
@@ -58,16 +62,19 @@ defmodule Cadence.OperationalEvents.RetentionTest do
 
   test "classes age out by their days; a kind with no class is kept however old", c do
     expired = [
-      event!(c, c.first, :managed_timer_fired, 31),
+      event!(c, c.first, :managed_timer_fired, 32),
       event!(c, c.second, :transport_event_handled, 45),
-      event!(c, c.first, :source_watermark_advanced, 31),
+      event!(c, c.first, :source_watermark_advanced, 32),
       event!(c, c.first, :source_watermark_retreated, 40),
       event!(c, c.second, :operational_observable_metric_sampled, 33),
-      event!(c, c.second, :operational_observable_state_changed, 33)
+      event!(c, c.second, :operational_observable_state_changed, 33),
+      event!(c, c.first, :source_health_degraded, 91),
+      event!(c, c.second, :source_capability_native, 32)
     ]
 
     young = [
       event!(c, c.first, :managed_timer_fired, 29),
+      event!(c, c.first, :managed_timer_fired, 30),
       event!(c, c.first, :source_watermark_advanced, 1),
       event!(c, c.second, :operational_observable_metric_sampled, 0)
     ]
@@ -76,28 +83,104 @@ defmodule Cadence.OperationalEvents.RetentionTest do
       event!(c, c.first, :dashboard_published, 400),
       event!(c, c.first, :activation_superseded, 400),
       event!(c, c.second, :realized_contact_interval, 400),
-      event!(c, c.second, :source_health_degraded, 400),
+      event!(c, c.second, :source_binding_changed, 400),
       event!(c, c.first, :telemetry_observation_marked_conflict, 400)
     ]
 
-    assert %{rows: 6, stopped: :done} = sweep()
+    assert %{rows: 8, stopped: :done} = sweep()
 
     assert present(expired) == []
     assert present(young) == Enum.sort(young)
     assert present(kept) == Enum.sort(kept)
   end
 
-  test "a settled watermark event outlives the watermark history, until its own days", c do
-    settled_45 = event!(c, c.first, :source_watermark_settled, 45)
-    settled_95 = event!(c, c.first, :source_watermark_settled, 95)
-    advanced_45 = event!(c, c.first, :source_watermark_advanced, 45)
+  test "the default days of the high-volume classes cover the longest capped event read" do
+    window = OperationalEvents.max_read_window_days()
+    assert window == 31
+
+    # Even where the observation retention is shorter, a default never ages a kind out inside it.
+    short = [observation_days: 7, watermark_event_days: 7]
+
+    for %{name: name, days: days} <- Retention.classes(short), name not in [:settled, :health] do
+      assert days >= window, "#{name} keeps #{days} days, a capped read takes #{window}"
+    end
+
+    # An explicit setting is the operator's.
+    assert [%{days: 5} | _] = Retention.classes(operational_event_runtime_days: 5)
+
+    # The web's capped reads take exactly this window.
+    assert EventLog.max_window_days() == window
+  end
+
+  test "a day inside the longest capped read is never aged out, by any default class", c do
+    inside = [
+      event!(c, c.first, :managed_timer_fired, 30),
+      event!(c, c.first, :source_watermark_advanced, 30),
+      event!(c, c.first, :operational_observable_metric_sampled, 30),
+      event!(c, c.first, :source_capability_unknown, 30)
+    ]
+
+    assert %{rows: 0} = sweep(observation_days: 7, watermark_event_days: 7)
+    assert present(inside) == Enum.sort(inside)
+  end
+
+  test "the newest settled watermark event of each contact has no age limit; superseded ones age out",
+       c do
+    old_newest = event!(c, c.first, :source_watermark_settled, 400, subject: "contact-a")
+    older = event!(c, c.first, :source_watermark_settled, 500, subject: "contact-a")
+    old_other = event!(c, c.first, :source_watermark_settled, 450, subject: "contact-b")
+    young_superseded = event!(c, c.first, :source_watermark_settled, 20, subject: "contact-c")
+    newer_c = event!(c, c.first, :source_watermark_settled, 10, subject: "contact-c")
+    other_mission = event!(c, c.second, :source_watermark_settled, 450, subject: "contact-a")
+    advanced = event!(c, c.first, :source_watermark_advanced, 45)
 
     assert %{rows: 2} = sweep()
-    assert present([settled_45, settled_95, advanced_45]) == [settled_45]
 
-    # A pass detail reads the latest settled event of its contact: still there at 45 days.
+    # contact-a's 500-day-old event was superseded by the 400-day-old one: gone. The newest of
+    # every contact stays, however old; so does a superseded one inside the class days.
+    assert present([
+             old_newest,
+             older,
+             old_other,
+             young_superseded,
+             newer_c,
+             other_mission,
+             advanced
+           ]) ==
+             Enum.sort([old_newest, old_other, young_superseded, newer_c, other_mission])
+
+    # A pass detail reads the newest one: still there.
+    assert present([old_newest]) == [old_newest]
+  end
+
+  test "a settled event of another mission or a replay run does not supersede", c do
+    lone = event!(c, c.first, :source_watermark_settled, 300, subject: "contact-a")
+    _other = event!(c, c.second, :source_watermark_settled, 1, subject: "contact-a")
+
+    _replayed =
+      event!(c, c.first, :source_watermark_settled, 1,
+        subject: "contact-a",
+        replay_run_id: "replay-run-1"
+      )
+
+    assert %{rows: 0} = sweep()
+    assert present([lone]) == [lone]
+  end
+
+  test "a superseded settled event waits for the class days, then goes", c do
+    old = event!(c, c.first, :source_watermark_settled, 95, subject: "contact-a")
+    _newer = event!(c, c.first, :source_watermark_settled, 94, subject: "contact-a")
+    inside = event!(c, c.first, :source_watermark_settled, 60, subject: "contact-b")
+    _newer_b = event!(c, c.first, :source_watermark_settled, 59, subject: "contact-b")
+
+    assert %{rows: 1} = sweep()
+    assert present([old, inside]) == [inside]
+
+    # A longer class setting keeps it.
+    again = event!(c, c.first, :source_watermark_settled, 95, subject: "contact-d")
+    _newer_d = event!(c, c.first, :source_watermark_settled, 94, subject: "contact-d")
     assert %{rows: 0} = sweep(operational_event_settled_days: 100)
-    assert present([settled_45]) == [settled_45]
+    assert present([again]) == [again]
   end
 
   test "events of a replay run are not touched", c do
@@ -108,6 +191,12 @@ defmodule Cadence.OperationalEvents.RetentionTest do
 
   test "each class follows its own setting, defaulting from the ones that exist" do
     assert Settings.operational_event_days([], :settled) == 90
+    assert Settings.operational_event_days([], :health) == 90
+
+    assert Settings.operational_event_days([operational_event_capability_days: 9], :capability) ==
+             9
+
+    assert Settings.operational_event_days([], :runtime, 31) == 31
     assert Settings.operational_event_days([watermark_event_days: 12], :watermark) == 12
 
     assert Settings.operational_event_days(
@@ -118,14 +207,24 @@ defmodule Cadence.OperationalEvents.RetentionTest do
     assert Settings.operational_event_days([operational_event_runtime_days: 7], :runtime) == 7
 
     classes = Retention.classes([])
-    assert Enum.map(classes, & &1.name) == [:runtime, :watermark, :settled, :observable]
+
+    assert Enum.map(classes, & &1.name) == [
+             :runtime,
+             :watermark,
+             :settled,
+             :health,
+             :capability,
+             :observable
+           ]
   end
 
   test "chunks of one row walk the classes and end done" do
     assert {:more, 0, 1, _after} = chunk(0)
     assert {:more, 0, 2, _after} = chunk(1)
     assert {:more, 0, 3, _after} = chunk(2)
-    assert {:done, 0, 3, _after} = chunk(3)
+    assert {:more, 0, 4, _after} = chunk(3)
+    assert {:more, 0, 5, _after} = chunk(4)
+    assert {:done, 0, 5, _after} = chunk(5)
   end
 
   defp chunk(index) do
@@ -155,5 +254,14 @@ defmodule Cadence.OperationalEvents.RetentionTest do
       )
 
     assert definition =~ "(kind, occurred_at, event_id)"
+
+    %{rows: [[settled]]} =
+      Repo.query!(
+        "SELECT pg_get_indexdef('operational_events_settled_subject_idx'::regclass)",
+        []
+      )
+
+    assert settled =~ "source_watermark_settled"
+    assert settled =~ "subject_id"
   end
 end

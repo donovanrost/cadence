@@ -5,8 +5,8 @@ defmodule Cadence.OperationalEvents.Retention do
 
   **By class of kind, and a kind with no class is kept.** A deletion is decided per kind by its owner,
   never defaulted, so `classes/1` names the kinds that may age out and how long; every other kind
-  (config and activation, dashboards, limits, contacts, providers and credentials, source health and
-  binding, data-management decisions: audit and timeline history) is kept until its owner sets days.
+  (config and activation, dashboards, limits, contacts, providers and credentials, source binding,
+  data-management decisions: audit and timeline history) is kept until its owner sets days.
   `kept_kinds/0` names them, and a test makes the split total: a new
   `Event.Kind` can't be added without deciding.
 
@@ -15,7 +15,14 @@ defmodule Cadence.OperationalEvents.Retention do
     * `watermark` (`operational_event_watermark_days`, `watermark_event_days`): the watermark
       transitions `data_source_watermark_events` already ages out (the current state is the status row).
     * `settled` (`operational_event_settled_days`, 90): `source_watermark_settled`, one per contact:
-      **a pass detail's "telemetry stored" reads the latest of them**, so it outlives the pass's page.
+      **a pass detail's "telemetry stored" reads the latest of them, and a pass is reachable for ever**
+      (ground), so the **newest settled event of each contact is kept with no age limit** and only one a
+      newer settled event of the same contact has superseded ages out, past the class days (an anti-join
+      on a newer event of the subject, through the partial index).
+    * `health` (`operational_event_health_days`, 90): `source_health_*`, written on a change of a source's
+      health (diagnostic; ground).
+    * `capability` (`operational_event_capability_days`, the high-volume default): `source_capability_*`,
+      which dashboard source execution writes once per resolve.
     * `observable` (`operational_event_observable_days`, the observation retention): operational
       observable samples and state changes.
 
@@ -28,6 +35,7 @@ defmodule Cadence.OperationalEvents.Retention do
 
   @behaviour Cadence.Persistence.Retention.Rule
 
+  alias Cadence.OperationalEvents
   alias Cadence.Persistence.Retention
   alias Cadence.Repo
 
@@ -39,6 +47,10 @@ defmodule Cadence.OperationalEvents.Retention do
   @watermark ~w(source_watermark_observed source_watermark_advanced source_watermark_changed
                 source_watermark_retreated source_watermark_caught_up source_watermark_unknown)
   @settled ~w(source_watermark_settled)
+  @health ~w(source_health_degraded source_health_recovered source_health_unavailable
+             source_health_unknown)
+  @capability ~w(source_capability_fallback source_capability_native source_capability_unknown
+                 source_capability_unsupported)
   @observable ~w(operational_observable_metric_sampled operational_observable_state_changed)
 
   # Kept until their owner sets days (#771): audit and timeline history. A new `Event.Kind` must land in
@@ -53,39 +65,56 @@ defmodule Cadence.OperationalEvents.Retention do
            limit_definition_superseded provider_audit_recorded realized_contact_ended_early
            realized_contact_interval scheduled_contact_canceled scheduled_contact_interval
            source_binding_changed source_binding_disabled source_binding_enabled
-           source_binding_registered source_binding_superseded source_capability_fallback
-           source_capability_native source_capability_unknown source_capability_unsupported
+           source_binding_registered source_binding_superseded
            source_credential_material_resolution_denied source_credential_material_resolution_failed
-           source_credential_material_resolved source_health_degraded source_health_recovered
-           source_health_unavailable source_health_unknown telemetry_observation_marked_advisory
+           source_credential_material_resolved telemetry_observation_marked_advisory
            telemetry_observation_marked_canonical telemetry_observation_marked_conflict
            telemetry_observation_marked_superseded)
 
-  @type class :: %{name: atom(), kinds: [binary()], days: pos_integer()}
+  @type class :: %{
+          required(:name) => atom(),
+          required(:kinds) => [binary()],
+          required(:days) => pos_integer(),
+          optional(:keep_newest_per_subject?) => boolean()
+        }
 
   @doc "The classes of kinds that age out, with their days under `settings`."
   @spec classes(keyword()) :: [class()]
   def classes(settings \\ Retention.settings()) do
+    # A default never ages a kind out inside the longest window a capped event read takes.
+    floor = OperationalEvents.max_read_window_days()
+
     [
       %{
         name: :runtime,
         kinds: @runtime,
-        days: Retention.operational_event_days(settings, :runtime)
+        days: Retention.operational_event_days(settings, :runtime, floor)
       },
       %{
         name: :watermark,
         kinds: @watermark,
-        days: Retention.operational_event_days(settings, :watermark)
+        days: Retention.operational_event_days(settings, :watermark, floor)
       },
       %{
         name: :settled,
         kinds: @settled,
-        days: Retention.operational_event_days(settings, :settled)
+        days: Retention.operational_event_days(settings, :settled),
+        keep_newest_per_subject?: true
+      },
+      %{
+        name: :health,
+        kinds: @health,
+        days: Retention.operational_event_days(settings, :health)
+      },
+      %{
+        name: :capability,
+        kinds: @capability,
+        days: Retention.operational_event_days(settings, :capability, floor)
       },
       %{
         name: :observable,
         kinds: @observable,
-        days: Retention.operational_event_days(settings, :observable)
+        days: Retention.operational_event_days(settings, :observable, floor)
       }
     ]
   end
@@ -125,24 +154,50 @@ defmodule Cadence.OperationalEvents.Retention do
     end
   end
 
-  defp delete(%{kinds: kinds, days: days}, now, limit) do
+  defp delete(%{kinds: kinds, days: days} = class, now, limit) do
     cutoff = now |> Retention.cutoff(days) |> DateTime.to_naive()
 
     %{num_rows: deleted} =
-      Repo.query!(
-        """
-        WITH doomed AS (
-          SELECT event_id FROM operational_events
-          WHERE kind = ANY($1) AND occurred_at < $2 AND replay_run_id IS NULL
-          ORDER BY occurred_at, event_id
-          LIMIT $3
-          FOR UPDATE SKIP LOCKED
-        )
-        DELETE FROM operational_events e USING doomed d WHERE e.event_id = d.event_id
-        """,
-        [kinds, cutoff, limit]
-      )
+      Repo.query!(doomed_sql(class), [kinds, cutoff, limit])
 
     deleted
+  end
+
+  # The class's expired rows, oldest first.
+  defp doomed_sql(%{keep_newest_per_subject?: true, kinds: [kind]}) do
+    # The newest event of each subject (a contact's settled watermark) has no age limit: only one a
+    # newer event of the same subject has superseded can go. `kind` is this module's own literal, so
+    # the partial index on it applies.
+    """
+    WITH doomed AS (
+      SELECT e.event_id FROM operational_events e
+      WHERE e.kind = ANY($1) AND e.occurred_at < $2 AND e.replay_run_id IS NULL
+        AND e.subject_id IS NOT NULL
+        AND EXISTS (
+          SELECT 1 FROM operational_events n
+          WHERE n.organization_id = e.organization_id AND n.mission_id = e.mission_id
+            AND n.kind = '#{kind}' AND n.replay_run_id IS NULL
+            AND n.subject_kind = e.subject_kind AND n.subject_id = e.subject_id
+            AND (n.occurred_at, n.event_id) > (e.occurred_at, e.event_id)
+        )
+      ORDER BY e.occurred_at, e.event_id
+      LIMIT $3
+      FOR UPDATE OF e SKIP LOCKED
+    )
+    DELETE FROM operational_events e USING doomed d WHERE e.event_id = d.event_id
+    """
+  end
+
+  defp doomed_sql(_class) do
+    """
+    WITH doomed AS (
+      SELECT event_id FROM operational_events
+      WHERE kind = ANY($1) AND occurred_at < $2 AND replay_run_id IS NULL
+      ORDER BY occurred_at, event_id
+      LIMIT $3
+      FOR UPDATE SKIP LOCKED
+    )
+    DELETE FROM operational_events e USING doomed d WHERE e.event_id = d.event_id
+    """
   end
 end

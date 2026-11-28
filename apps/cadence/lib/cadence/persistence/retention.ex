@@ -20,7 +20,8 @@ defmodule Cadence.Persistence.Retention do
       archives keep what they index and how long the watermark history is kept; all default to the
       observation retention, so the stores can't drift apart;
     * `operational_event_runtime_days`, `operational_event_watermark_days`,
-      `operational_event_settled_days` (90) and `operational_event_observable_days`: how long each
+      `operational_event_settled_days` (90), `operational_event_health_days` (90),
+      `operational_event_capability_days` and `operational_event_observable_days`: how long each
       class of operational event kinds is kept (`Cadence.OperationalEvents.Retention`); the others are
       kept until their owner sets days;
     * `quarantine_review_days` (7) and `quarantine_resolution_days` (30): how long a quarantined
@@ -114,17 +115,22 @@ defmodule Cadence.Persistence.Retention do
   @doc """
   How long a class of operational events is kept (#771): the class's own setting, else what it
   follows (the observation retention; the watermark class follows `watermark_event_days`; `settled`
-  is 90 days so a pass detail's "telemetry stored" outlives its page).
+  is 90 days, for the settled events a newer one has superseded), raised to `floor_days` (the longest
+  window a capped event read takes) when it is a default; an explicit setting is the operator's.
   """
-  @spec operational_event_days(keyword(), :runtime | :watermark | :settled | :observable) ::
-          pos_integer()
-  def operational_event_days(settings, class) do
+  @spec operational_event_days(
+          keyword(),
+          :runtime | :watermark | :settled | :observable | :health | :capability,
+          non_neg_integer()
+        ) :: pos_integer()
+  def operational_event_days(settings, class, floor_days \\ 0) do
     Keyword.get(settings, :"operational_event_#{class}_days") ||
-      default_event_days(settings, class)
+      max(default_event_days(settings, class), floor_days)
   end
 
   defp default_event_days(settings, :watermark), do: watermark_event_days(settings)
   defp default_event_days(_settings, :settled), do: 90
+  defp default_event_days(_settings, :health), do: 90
   defp default_event_days(_settings, _class), do: observation_days()
 
   @doc "How long the watermark event history is kept."
