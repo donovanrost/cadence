@@ -460,9 +460,11 @@ jobs:
       EARENDIL_DEMO_PROVIDER_TOKEN: earendil-local-provider
       EARENDIL_INGRESS_BASE_PORT: "43100"
       EARENDIL_UPLINK_BASE_PORT: "48100"
-      # The REST seed saves configuration drafts but never approves their activation in e2e.
+      # The REST seed leaves 499 configuration drafts for the specs and activates only
+      # EARENDIL-500 through second-person review for the coming commanding fixtures (#743).
       # E2E_MUTATE stays unset; the director 11-18 specs own their own activation changes.
       EARENDIL_SEED_APPROVE_CONFIGURATION: "0"
+      EARENDIL_SEED_COMMAND_FIXTURE: "1"
       OTEL_EXPORTER_OTLP_ENDPOINT: ""
       # Serve the built console from priv/static/console (browser-assets), not a Vite dev server.
       CONSOLE_VITE_ORIGIN: ""
