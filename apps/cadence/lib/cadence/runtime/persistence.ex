@@ -11,8 +11,10 @@ defmodule Cadence.Runtime.Persistence do
   alias Cadence.IngressArchive
   alias Cadence.OperationalEvents
   alias Cadence.OperationalEvents.Event, as: OperationalEvent
+  alias Cadence.Persistence.OrganizationScope
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.EventBus
+  alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Protocol.RecordArchive
   alias Cadence.Repo
   alias Cadence.SemanticObservations
@@ -551,12 +553,40 @@ defmodule Cadence.Runtime.Persistence do
   end
 
   defp persist_canonical_processing_results(policy, prepared_results) do
+    anomalies = protocol_anomalies_from_prepared(prepared_results)
+
     multi =
       Multi.new()
       |> then(&add_prepared_processing_result_inserts(policy, &1, prepared_results))
-      |> RecordArchive.add_anomaly_inserts(protocol_anomalies_from_prepared(prepared_results))
+      |> RecordArchive.add_anomaly_inserts(anomalies)
 
-    persist_non_empty_multi(multi)
+    with :ok <- persist_non_empty_multi(multi), do: notify_anomalies(anomalies)
+  end
+
+  # After the commit (#1211): the console re-reads the protocol anomalies (`protocol_anomalies`), and
+  # a relay refusal opens or grows an attention item (`attention`). Once per mission per batch; the
+  # mission channel coalesces what reaches a socket.
+  defp notify_anomalies([]), do: :ok
+
+  defp notify_anomalies(anomalies) do
+    anomalies
+    |> Enum.group_by(& &1.mission_id, & &1.anomaly_kind)
+    |> Enum.each(fn {mission_id, kinds} -> notify_mission(mission_id, kinds) end)
+  end
+
+  defp notify_mission(mission_id, kinds) do
+    case OrganizationScope.organization_id_for_mission(mission_id) do
+      nil ->
+        :ok
+
+      organization_id ->
+        ScopedReadUpdates.publish(:protocol_anomalies_changed, organization_id, mission_id)
+
+        if :relay_origin_unavailable in kinds,
+          do: ScopedReadUpdates.publish(:attention_changed, organization_id, mission_id)
+
+        :ok
+    end
   end
 
   defp persist_non_empty_multi(%Multi{} = multi) do

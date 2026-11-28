@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.MissionChannelTest do
   alias Cadence.Control.Configuration
   alias Cadence.Dashboards.RuntimeInvalidation
   alias Cadence.Platform.ScopedReadUpdates
-  alias CadenceWeb.Console.LimitTransitions
+  alias CadenceWeb.Console.{LimitTransitions, MissionChannel}
   alias CadenceWeb.ConsoleSocket
   alias CadenceWeb.TestFixtures
 
@@ -112,6 +112,26 @@ defmodule CadenceWeb.Console.MissionChannelTest do
         ScopedReadUpdates.publish(:attention_changed, c.org.organization_id, c.mission.mission_id)
 
       assert_push("invalidate", %{resources: ["attention", "contacts"]}, 2_000)
+    end
+
+    test "a protocol-anomaly write invalidates protocol_anomalies, coalesced (#1211)", c do
+      {:ok, _reply, _socket} =
+        subscribe_and_join(c.socket, "mission:" <> c.mission.mission_id, %{})
+
+      assert "protocol_anomalies" in MissionChannel.resources()
+
+      # A burst of writes (the evidence rate while a circuit is open) is one push.
+      for _write <- 1..25 do
+        :ok =
+          ScopedReadUpdates.publish(
+            :protocol_anomalies_changed,
+            c.org.organization_id,
+            c.mission.mission_id
+          )
+      end
+
+      assert_push("invalidate", %{resources: ["protocol_anomalies"]}, 2_000)
+      refute_push("invalidate", _payload, 700)
     end
 
     test "relays configuration changes, apply progress and runtime", c do

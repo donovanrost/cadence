@@ -32,6 +32,7 @@ defmodule CadenceWeb.Console.MissionChannel do
     providers_changed: "providers",
     pass_results_changed: "pass_results",
     attention_changed: "attention",
+    protocol_anomalies_changed: "protocol_anomalies",
     spacecraft_configuration_changed: "spacecraft",
     dashboards_changed: "dashboards",
     settings_changed: "settings",

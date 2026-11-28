@@ -520,6 +520,33 @@ Every item has every field; fields that don't apply to its `kind` are `null` (or
     - Refetch on `invalidate` with `attention`. An ephemeris upload run publishes it, with
       `providers`, when anything these items show changed (retries included). Archiving a
       provider publishes both too.
+  - **`relay_refusal`** (#1211, relay hand-off #1078 E1b): origin craft whose packets a relay
+    carried and Cadence is refusing (`relay_origin_unavailable`), grouped by relay and cause. One
+    item per (relay endpoint, cause), never per spacecraft: 40 craft refused for one reason through
+    one relay are one item with `spacecraft_count: 40`.
+    - `attention.conflict` and `attention.reason` are the cause key: `circuit_open`,
+      `partition_not_running`, `partition_outcome_unknown`, `relay_handoff_expired`, `unknown` (an
+      open set: word the known ones, show any other as "its partition is not responding"). See
+      "Protocol anomalies" below.
+    - `id`: `attention:relay_refusal:<relay_source_endpoint_id>:<cause>`.
+    - **P2** (`caution`), `due_at` null, `count` 1. `since`: the earliest refusal in the group's
+      open window.
+    - `spacecraft`: a sample of up to 10 members (name + SCID as for the other sources), by id.
+    - `attention.relay` is `{id, label}`, the endpoint the packets arrived on. `attention` adds
+      `spacecraft_count` (the whole group), `refusals`, `last_refused_at`, `receipts` (`ok`, or
+      `degraded` when the durable history couldn't be read: "heard since" then counts only live
+      receipts, so show it as possibly out of date) and `truncated` (the open-refusals read's 200-pair
+      cap was hit: "200+ pairs").
+    - The whole list of a group's craft is `GET …/protocol-anomalies/open-refusals` (filter by the
+      relay); the history is `…/protocol-anomalies`.
+    - Derived on every read from the same rows as `open-refusals` (the item is open while its
+      latest refusal is within the window and the craft hasn't been heard since), so there is
+      nothing to acknowledge and an item leaves when its group is empty: it never appears in
+      `resolved`.
+    - Refetch on `invalidate` with `attention`. A refusal written publishes it (after commit); a
+      refusal **closing** is the craft's telemetry arriving, so it follows `telemetry`: refetch on
+      that too (throttled) if you want a closed item gone within seconds, otherwise on the next
+      attention refetch.
 - **`missed_pass` and `station` items** (§8; U11 amended by U35).
   - `missed_pass`: one row per spacecraft with a pass result `missed` or `failed` (S9) whose
     planned AOS falls within `failure_lookback_s`.
@@ -1114,7 +1141,11 @@ counts live receipts, and the console shows the list as possibly stale, not nomi
 Honest limits: derived from the stored rows, not from the live circuit (which is per node); a craft
 refused longer ago than `window_s` reads as not open until its next refusal even if it is still
 down; "heard" is through any link, so a craft heard directly closes its pair though the relay path
-may still be down. There is no `invalidate` topic for these reads yet: poll (the open refusals every 30 s is plenty).
+may still be down. Refetch on `invalidate` with `protocol_anomalies`: published after the commit of any batch that
+wrote an anomaly (the mission channel coalesces what reaches a socket to one push per 500 ms). A
+refusal *closing* isn't a write: it is the craft's telemetry arriving, so refetch open refusals on
+`telemetry` too. The relay refusals are also an attention source (`relay_refusal`, in the action
+queue above).
 
 ## `POST /api/v1/missions/:mission_id/dev/space_packets` and `.../dev/tm_frames` (dev and test only, #780)
 

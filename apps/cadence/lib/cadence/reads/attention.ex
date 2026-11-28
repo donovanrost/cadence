@@ -13,7 +13,8 @@ defmodule Cadence.Reads.Attention do
   whose deadline passed before all its members went out; U75, #97), `plan_coverage` (a day
   nearing its first window with nothing being booked; U61), `model_approval_withdrawn` (a craft
   on a revision whose approval was withdrawn; E2, #546) and `provider_ephemeris` (a provider that
-  can't use some spacecraft's current orbit, grouped by cause; #972). While an
+  can't use some spacecraft's current orbit, grouped by cause; #972) and `relay_refusal` (origin craft
+  whose relayed packets are being refused, grouped by relay and cause; #1211). While an
   `activation_apply` item is open it carries the cause, so `mission_runtime` stays out of the list
   and those items say `runtime_not_applied: true` instead (fe-ops: one row for one cause). Other
   mission-level sources (provider changes, for example) join by implementing the same four
@@ -43,6 +44,7 @@ defmodule Cadence.Reads.Attention do
   alias Cadence.Reads.PlanCoverageAttention, as: PlanCoverage
   alias Cadence.Reads.ProviderArchiveAttention, as: ProviderArchive
   alias Cadence.Reads.ProviderEphemerisAttention, as: ProviderEphemeris
+  alias Cadence.Reads.RelayRefusalAttention, as: RelayRefusal
   alias Cadence.Reads.WithdrawnApprovalAttention, as: WithdrawnApproval
 
   @sources [
@@ -63,7 +65,8 @@ defmodule Cadence.Reads.Attention do
     ScidMismatch,
     WithdrawnApproval,
     ProviderEphemeris,
-    ProviderArchive
+    ProviderArchive,
+    RelayRefusal
   ]
 
   # Runtime outages may suggest a next pass, but attach to the mission. Apply failures
@@ -79,6 +82,7 @@ defmodule Cadence.Reads.Attention do
                     WithdrawnApproval,
                     ProviderEphemeris,
                     ProviderArchive,
+                    RelayRefusal,
                     ProviderChange
                   ]
   @resolved_window_s 60
