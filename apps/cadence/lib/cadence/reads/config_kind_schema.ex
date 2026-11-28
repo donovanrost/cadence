@@ -234,6 +234,10 @@ defmodule Cadence.Reads.ConfigKindSchema do
   def fields("source_endpoint") do
     {:ok,
      [
+       field("source_ref", "Provider spacecraft reference", :string,
+         help:
+           "The provider's name for this spacecraft. Scheduling needs it to search and book passes."
+       ),
        field("relay.origin_spacecraft_ids", "Relay origin spacecraft", :json,
          help:
            "Spacecraft whose frames can arrive on this endpoint. Its own spacecraft is included automatically."

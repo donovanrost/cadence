@@ -143,6 +143,22 @@ defmodule Cadence.SourceEndpoints do
     end
   end
 
+  @doc false
+  def write_source_ref(organization_id, mission_id, id, source_ref) do
+    query =
+      from(row in SourceEndpointRow,
+        where:
+          row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+            row.source_endpoint_id == ^id,
+        select: row
+      )
+
+    case Repo.update_all(query, set: [source_ref: source_ref]) do
+      {1, [%SourceEndpointRow{} = row]} -> {:ok, SourceEndpointRow.to_domain(row)}
+      {0, []} -> {:error, :source_endpoint_not_found}
+    end
+  end
+
   @spec list_source_endpoints(binary()) :: [SourceEndpoint.t()]
   def list_source_endpoints(mission_id) when is_binary(mission_id) do
     list_source_endpoints(mission_id, [])
@@ -444,8 +460,8 @@ defmodule Cadence.SourceEndpoints do
         where: row.organization_id == ^organization_id and row.mission_id == ^mission_id,
         update: [
           set: [
+            # The provider spacecraft reference is set through the source endpoint kind and kept.
             spacecraft_id: fragment("EXCLUDED.spacecraft_id"),
-            source_ref: fragment("EXCLUDED.source_ref"),
             scid: fragment("EXCLUDED.scid"),
             display_name: fragment("EXCLUDED.display_name"),
             metadata: fragment("EXCLUDED.metadata")
@@ -634,13 +650,12 @@ defmodule Cadence.SourceEndpoints do
          spacecraft,
          source_endpoint_id
        ) do
+    existing = SourceEndpointRow.to_domain(row)
+
     source_endpoint =
-      managed_source_endpoint(
-        organization_id,
-        spacecraft,
-        source_endpoint_id,
-        SourceEndpointRow.to_domain(row).metadata
-      )
+      organization_id
+      |> managed_source_endpoint(spacecraft, source_endpoint_id, existing.metadata)
+      |> Map.put(:source_ref, existing.source_ref)
 
     case row
          |> SourceEndpointRow.update_changeset(source_endpoint)
