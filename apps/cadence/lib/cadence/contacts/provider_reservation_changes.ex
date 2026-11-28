@@ -25,6 +25,7 @@ defmodule Cadence.Contacts.ProviderReservationChanges do
   }
 
   alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.ScopedReadUpdates
 
   alias Cadence.Control.Contacts.Store.{
     ProviderChangeApprovalRow,
@@ -36,6 +37,13 @@ defmodule Cadence.Contacts.ProviderReservationChanges do
   alias Cadence.Repo
 
   @pending_states ~w(pending_approval acknowledgment_required policy_accepted)
+  @expirable_states ["configuration_failure" | @pending_states]
+  @expiry_batch_size 200
+  @expiry_actor %{
+    "kind" => "system",
+    "id" => "cadence:provider-change-expiry",
+    "name" => "Cadence"
+  }
   # Who moved a contact's window when the provider's change took effect without an approval.
   @window_actor %{"kind" => "system", "id" => "provider_change_observer"}
   @snapshot_fields ~w(
@@ -89,6 +97,65 @@ defmodule Cadence.Contacts.ProviderReservationChanges do
     |> order_by([row], asc: row.provider_revision, asc: row.inserted_at)
     |> Repo.all()
     |> Enum.map(&ProviderReservationChangeRow.to_domain/1)
+  end
+
+  @doc "Closes a batch of undecided changes whose booked window ended, with their audit entries."
+  @spec expire_ended(binary(), keyword()) :: {:ok, non_neg_integer()} | {:error, term()}
+  def expire_ended(organization_id, opts \\ []) do
+    now = now(opts)
+    mission_id = Keyword.get(opts, :mission_id)
+
+    with {:ok, {count, missions}} <-
+           Repo.transaction(fn -> expire_batch(organization_id, mission_id, now) end) do
+      for mission <- missions do
+        ScopedReadUpdates.publish(:attention_changed, organization_id, mission)
+        ScopedReadUpdates.publish(:contacts_changed, organization_id, mission)
+      end
+
+      {:ok, count}
+    end
+  end
+
+  defp expire_batch(organization_id, mission_id, now) do
+    rows = expired_changes(organization_id, mission_id, now)
+    Enum.each(rows, fn {change, reservation} -> expire_change(change, reservation, now) end)
+    missions = rows |> Enum.map(fn {change, _} -> change.mission_id end) |> Enum.uniq()
+    {length(rows), missions}
+  end
+
+  defp expired_changes(organization_id, mission_id, now) do
+    query =
+      from(c in ProviderReservationChangeRow,
+        join: r in ProviderReservationRow,
+        on:
+          r.provider_reservation_id == c.provider_reservation_id and
+            r.organization_id == c.organization_id and r.mission_id == c.mission_id,
+        where:
+          c.organization_id == ^organization_id and c.lifecycle_state in ^@expirable_states and
+            is_nil(c.decided_at) and r.ends_at <= ^now,
+        order_by: [asc: r.ends_at, asc: c.provider_reservation_change_id],
+        limit: @expiry_batch_size,
+        lock: "FOR UPDATE SKIP LOCKED",
+        select: {c, r}
+      )
+
+    query = if mission_id, do: where(query, [c], c.mission_id == ^mission_id), else: query
+    Repo.all(query)
+  end
+
+  defp expire_change(change, reservation, now) do
+    decision = %{
+      "decision" => "expired_undecided",
+      "reason" => "pass_window_ended",
+      "window_ended_at" => DateTime.to_iso8601(reservation.ends_at)
+    }
+
+    with {:ok, updated} <- decide_change(change, :expired_undecided, @expiry_actor, now, decision),
+         {:ok, _audit} <- append_audit(updated, reservation, @expiry_actor, now) do
+      :ok
+    else
+      {:error, reason} -> Repo.rollback(reason)
+    end
   end
 
   @doc false
@@ -648,8 +715,7 @@ defmodule Cadence.Contacts.ProviderReservationChanges do
     end
   end
 
-  # L14 (lead, ux U44): a change pending approval can't be decided once its pass has ended; it
-  # expired. Acknowledging what a provider already did stays possible.
+  # Once the booked pass ends, the system closes any remaining decisions (#133).
   defp maybe_require_pass_open(reservation_row, now, opts) do
     if Keyword.get(opts, :refuse_after_pass_end?, false) and pass_ended?(reservation_row, now),
       do: {:error, :provider_change_expired},

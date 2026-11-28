@@ -263,6 +263,8 @@ defmodule CadenceWeb.Console.PassController do
 
   defp resolution(nil), do: nil
 
+  defp resolution(%{action: "expired_undecided"} = resolution), do: resolution
+
   defp resolution(%{by: by} = resolution),
     do: %{resolution | by: person(by)}
 

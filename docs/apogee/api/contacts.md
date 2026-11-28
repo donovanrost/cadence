@@ -299,26 +299,30 @@ per open change, `id` = the change id, `conflict`:
 The item carries the usual `contact_id`, `station`, `provider`, `starts_at` and `raised_at`, plus
 `deadline_at` and `provider_change: {id, classification, state, deadline_at, provider_revision,
 proposal_hash, already_effective, expired, fields: [{field, label, before_json, after_json}]}`
-(`expired`: pending when its pass ended, below). Values are JSON text, so they're 64-bit safe.
+(`expired`: the pass ended and the change still awaits the expiry sweep, below). Values are
+JSON text, so they're 64-bit safe.
 - `label` is the server's word for the known keys: `starts_at` "AOS", `ends_at` "LOS", `ground_station_ref` "Station", `antenna_or_service_pool_ref` "Antenna",
   `service_profile_ref` "Service profile", `delivery_profile_ref` "Delivery profile",
   `spacecraft_ref` "Spacecraft", `pass_phase` "Pass phase", `status` "Status". It's null for any
   other key.
 - The item resolves when the change is decided (`action` `approved | rejected | acknowledged`,
   `resolved_by` the user, `note` = the decision's reason) or superseded (`system`, `note` null).
-- **Once the pass ends** (its `ends_at` is past; domain fb09ac755) the change leaves Now. A
-  pending one then reads `state: "expired"`: it can't be decided, and approve or reject answers
-  `409 provider_change_expired` ("The pass has ended, so this change can't be decided any more.",
-  `details.item`). An acknowledgment still works from the pass. Pass rows keep their open changes
-  after the pass ends.
+- At the pass's `ends_at`, open changes leave Now and can no longer be approved, rejected or
+  acknowledged. Until the sweep records the decision they read `state: "expired"` and those
+  actions return `409 provider_change_expired` with `details.item`. After the sweep they are
+  closed and the action endpoints return `404 attention_item_not_found`.
+- The reconciliation sweep closes undecided changes as `expired_undecided` in bounded batches.
+  It records a system actor, the decision and window-end times, and the proposal in provider
+  audit (action `provider_change.expired_undecided`, reason `pass_window_ended`). The resulting
+  Now resolution has action `expired_undecided` and fades out after 60 seconds.
 - `GET /passes/:id` adds `provider_changes`: the pass's history (ux U44). That's every change,
   newest first, at most 50, as `provider_change` plus `raised_at` and `resolution: {action:
-  approved | rejected | acknowledged | superseded | policy_accepted | observed | apply_failed,
-  by: {id, name} | null, at, reason} | null` (null while open or expired; `action` is the change's
-  decided lifecycle state). `state` is the lifecycle, or `expired`.
-- **At the deadline Cadence does nothing by itself.** Approve and reject are refused from then on
-  (`409 provider_change_deadline_passed`), and the change stays open until the provider's next
-  revision supersedes it: the provider decides.
+  approved | rejected | acknowledged | superseded | policy_accepted | observed | apply_failed | expired_undecided,
+  by: {id, name} | null, at, reason} | null`. For `expired_undecided` the `by` object also carries
+  `kind: "system"`. `resolution` is null while the change awaits a decision or the expiry sweep.
+- A provider decision deadline and the pass end are separate. After the deadline, approve and
+  reject return `409 provider_change_deadline_passed`. The change stays open until a newer
+  provider revision supersedes it or the expiry sweep closes it.
 - Pass rows (`GET /passes`, `/passes/:id`) carry an open provider-change item in their
   `attentions` (below, Pass row attentions).
 

@@ -77,6 +77,7 @@ defmodule Cadence.Contacts.ProviderChangeApprovals do
         actor_document(current_scope),
         %{"decision" => "acknowledged", "reason" => normalize_reason(reason)},
         allowed_states: [:acknowledgment_required],
+        refuse_after_pass_end?: true,
         proposal_hash: proposal_hash,
         approval: approval,
         now: now(opts)
