@@ -2,10 +2,7 @@ defmodule Cadence.ProviderAdapters.TCPSocket.ConnectionState do
   @moduledoc false
 
   alias Cadence.Ids
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event
-
-  require Logger
+  alias Cadence.ProviderAdapters.TCPSocket.ConnectionStateWriter
 
   @observable_id "comms.transport.connection_state"
 
@@ -56,7 +53,7 @@ defmodule Cadence.ProviderAdapters.TCPSocket.ConnectionState do
         metadata: if(reason, do: %{"reason" => reason}, else: %{})
       })
 
-    persist(attrs)
+    ConnectionStateWriter.submit(attrs)
     put_in(state.connection_observation.status, status)
   end
 
@@ -71,6 +68,9 @@ defmodule Cadence.ProviderAdapters.TCPSocket.ConnectionState do
     |> cancel_quiet_check()
     |> transition(:disconnected, reason)
   end
+
+  def flush(%{connection_observation: %{scope: scope}}), do: ConnectionStateWriter.flush(scope)
+  def flush(_state), do: :ok
 
   def refused(%{socket: nil} = state), do: transition(state, :degraded, "peer_refused")
   def refused(state), do: state
@@ -120,22 +120,4 @@ defmodule Cadence.ProviderAdapters.TCPSocket.ConnectionState do
   end
 
   defp cancel_quiet_check(state), do: state
-
-  defp persist(attrs) do
-    case attrs
-         |> Event.from_operational_observable_state_snapshot()
-         |> OperationalEvents.persist_event() do
-      {:ok, _event} -> :ok
-      {:error, reason} -> log_failure(attrs, reason)
-    end
-  rescue
-    reason in [DBConnection.ConnectionError, DBConnection.OwnershipError, Postgrex.Error] ->
-      log_failure(attrs, reason.__struct__)
-  end
-
-  defp log_failure(attrs, reason) do
-    Logger.warning(
-      "TCP connection observation for #{attrs.transport_id} failed: #{inspect(reason)}"
-    )
-  end
 end

@@ -555,7 +555,11 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
     close_socket(state.listener)
     close_socket(state.socket)
     maybe_stop_socket_receiver(state)
-    ConnectionState.disconnected(state, "provider_stopped")
+
+    if state.lifecycle_status != :quiesced do
+      state |> ConnectionState.disconnected("provider_stopped") |> ConnectionState.flush()
+    end
+
     :ok
   end
 
@@ -1712,6 +1716,8 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
 
     case stop_socket_receiver_and_wait(state) do
       {:ok, stopped_state} ->
+        ConnectionState.flush(stopped_state)
+
         {:ok,
          %{
            stopped_state
