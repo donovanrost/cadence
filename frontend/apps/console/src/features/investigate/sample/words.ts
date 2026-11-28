@@ -1,5 +1,5 @@
 import { isKnown, vocabularyText } from "@/api/index.ts";
-import type { Sample, SampleRead, SampleValue } from "./api.ts";
+import { originReasons, type Sample, type SampleRead, type SampleValue } from "./api.ts";
 
 /**
  * ux U80: the Sample aside's words. Rows in U80's order, a null name drops its part (U25), and ids
@@ -79,7 +79,35 @@ export function realmLine(s: Sample["source"]): string | null {
   return s.realm === "rehearsal" ? "Rehearsal" : "Simulation";
 }
 
-export function sampleRows(s: Sample, today: string): SampleRow[] {
+const ORIGIN_REASON_WORDS: Readonly<Record<(typeof originReasons)[number], string>> = {
+  packet_not_archived: "Not known: its packet is no longer in the archive",
+  origin_not_recorded: "Not recorded: its packet was archived before origins were kept",
+  timer_triggered: "None: a timer produced this value, not a packet",
+  archive_unavailable: "Not known: Cadence couldn't read the archive just now",
+};
+
+/**
+ * Origin (#1078 E1a, decided on #1189): where the packet came from. A relayed sample says so:
+ * "Relayed via RELAY-3 downlink · origin EARENDIL-014 (SCID 21)", the relay by the endpoint it
+ * arrived on and the craft by name and SCID (never an id). A direct one needs no row. No origin
+ * says why, never a guess.
+ */
+export function originLine(s: Sample, craft: string | null): string | null {
+  const o = s.origin;
+  if (o === null) {
+    const r = s.origin_reason;
+    if (r === null) return null;
+    return isKnown(r)
+      ? ORIGIN_REASON_WORDS[r]
+      : `Not known (${r.unrecognized.replaceAll("_", " ")})`;
+  }
+  if (!isKnown(o.kind) || o.kind === "direct") return null;
+  const via = s.source.endpoint_label ?? "a relay Cadence can't name";
+  const who = craft ?? (o.scid === null ? null : `SCID ${o.scid}`);
+  return `Relayed via ${via}${who ? ` · origin ${who}` : ""}`;
+}
+
+export function sampleRows(s: Sample, today: string, craft: string | null = null): SampleRow[] {
   const rows: (SampleRow | null)[] = [
     {
       key: "value",
@@ -116,6 +144,8 @@ export function sampleRows(s: Sample, today: string): SampleRow[] {
     });
   const through = cameInThrough(s.source);
   if (through) rows.push({ key: "through", label: "Came in through", value: through });
+  const origin = originLine(s, craft);
+  if (origin) rows.push({ key: "origin", label: "Origin", value: origin });
   const realm = realmLine(s.source);
   if (realm) rows.push({ key: "realm", label: "Realm", value: realm });
   return rows.filter((r): r is SampleRow => r !== null);
@@ -123,6 +153,18 @@ export function sampleRows(s: Sample, today: string): SampleRow[] {
 
 /** True for the rows ux marks as caution (Suspect/Bad quality, a conflicting record). */
 export const cautionRow = (r: SampleRow) => r.value.startsWith("▲");
+
+/** 'SCID 21 · VC 3 · APID 42': where in the frame and packet it was; parts not known are dropped. */
+function packetOrigin(o: Sample["origin"]): string | null {
+  if (o === null) return null;
+  const parts = [
+    o.scid === null ? null : `SCID ${o.scid}`,
+    o.vcid === null ? null : `VC ${o.vcid}`,
+    o.map_id === null ? null : `MAP ${o.map_id}`,
+    o.apid === null ? null : `APID ${o.apid}`,
+  ].filter((p): p is string => p !== null);
+  return parts.length ? parts.join(" · ") : null;
+}
 
 /** Technical details: every id, then the full JSON or hex of a formatted value. */
 export function technicalRows(s: Sample): SampleRow[] {
@@ -136,6 +178,8 @@ export function technicalRows(s: Sample): SampleRow[] {
     ["binding", "Binding id", s.source.source_binding_id],
     ["endpoint", "Endpoint id", s.source.source_endpoint_id],
     ["run", "Replay run id", s.source.replay_run_id],
+    ["relay", "Relay endpoint id", s.origin?.relay?.via_source_endpoint_id ?? null],
+    ["packet-origin", "Packet origin", packetOrigin(s.origin)],
   ];
   const full = (key: string, label: string, v: SampleValue) =>
     v.format !== null && v.text !== null ? [{ key, label, value: v.text, mono: true }] : [];

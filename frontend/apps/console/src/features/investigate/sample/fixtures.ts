@@ -33,6 +33,18 @@ const sample = {
   raw_value: { state: "ready", text: "0x1F40", format: "hex" },
   engineering_value: { state: "ready", text: "28.1", format: null },
   engineering_unit: "V",
+  // #1078 E1a: the craft's own link (direct).
+  origin: {
+    v: 1,
+    kind: "direct",
+    source_endpoint_id: "ep-1",
+    scid: 312,
+    vcid: 1,
+    map_id: null,
+    apid: 42,
+    relay: null,
+  },
+  origin_reason: null,
 };
 
 /** A ready read through the decoder, with `over` / `src` / `rec` laid over the sample's parts. */

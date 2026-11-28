@@ -42,6 +42,8 @@ const ready = () => ({
       packet_definition_version: 2,
       validity_state: null,
     },
+    origin: null,
+    origin_reason: "packet_not_archived",
   },
 });
 
@@ -52,6 +54,34 @@ describe("api D1: the one-sample read", () => {
     expect(r.value.status).toBe("ready");
     expect(r.value.sample?.engineering_value.state).toBe("limited");
     expect(r.value.sample?.source.binding_label).toBeNull();
+  });
+
+  it("reads a relayed origin, and a kind or reason it doesn't know as unrecognized (#1078 E1a)", () => {
+    const relayed = {
+      v: 1,
+      kind: "relayed",
+      source_endpoint_id: "ep-relay-3",
+      scid: 21,
+      vcid: 3,
+      map_id: null,
+      apid: 42,
+      relay: { via_source_endpoint_id: "ep-relay-3", via_scid: 7 },
+    };
+    const base = ready();
+    const r = decode(sampleReadReader, {
+      ...base,
+      sample: { ...base.sample, origin: relayed, origin_reason: null },
+    });
+    if (!r.ok) throw new Error(r.error.message);
+    expect(r.value.sample?.origin?.kind).toBe("relayed");
+    expect(r.value.sample?.origin?.relay?.via_scid).toBe(7);
+    const later = decode(sampleReadReader, {
+      ...base,
+      sample: { ...base.sample, origin: { ...relayed, kind: "bounced" }, origin_reason: "moon" },
+    });
+    if (!later.ok) throw new Error(later.error.message);
+    expect(later.value.sample?.origin?.kind).toEqual({ unrecognized: "bounced" });
+    expect(later.value.sample?.origin_reason).toEqual({ unrecognized: "moon" });
   });
 
   it("reads every non-ready status with no sample", () => {
