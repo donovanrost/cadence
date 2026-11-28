@@ -67,7 +67,7 @@ defmodule Cadence.Reads.Readiness do
       },
       data_sources: %{
         statuses: data_source_statuses(organization_id, mission_id),
-        ambiguous_endpoints: ambiguous_endpoints(organization_id, mission_id)
+        missing_managed_endpoints: missing_managed_endpoints(organization_id, mission_id)
       },
       apps: apps(organization_id, mission_id),
       planning: PlanningSetup.setup(organization_id, mission_id)
@@ -121,40 +121,26 @@ defmodule Cadence.Reads.Readiness do
     if used_by > 0, do: "rev #{n} · used by #{used_by} spacecraft", else: "rev #{n}"
   end
 
-  # L22: a spacecraft's telemetry source endpoint is derived (its only one, or its managed
-  # runtime one) unless its decode configuration names one. Several endpoints, none managed and
-  # none named: Cadence can't tell which carries its telemetry.
-  defp ambiguous_endpoints(organization_id, mission_id) do
-    ambiguous =
-      organization_id
-      |> SourceEndpoints.list_source_endpoints(mission_id)
-      |> Enum.group_by(& &1.spacecraft_id)
-      |> Enum.filter(fn {spacecraft_id, endpoints} ->
-        is_binary(spacecraft_id) and length(endpoints) > 1 and
-          not Enum.any?(endpoints, &TelemetryDecom.managed_runtime_source_endpoint?/1)
-      end)
-
-    ambiguous
-    |> exclude_named_endpoints(organization_id, mission_id)
-    |> Enum.map(fn {spacecraft_id, endpoints} ->
-      %{
-        spacecraft_id: spacecraft_id,
-        source_endpoint_ids: Enum.map(endpoints, & &1.source_endpoint_id)
-      }
-    end)
-    |> Enum.sort_by(& &1.spacecraft_id)
-  end
-
-  defp exclude_named_endpoints([], _organization_id, _mission_id), do: []
-
-  defp exclude_named_endpoints(ambiguous, organization_id, mission_id) do
-    named =
+  # #1191: a craft's telemetry binds its managed source endpoint, where routed downlink lands.
+  # Telemetry on with no such endpoint means its downlink has nowhere to land. Two reads for the
+  # whole mission: the configurations, then the managed endpoints that exist among them.
+  defp missing_managed_endpoints(organization_id, mission_id) do
+    enabled =
       for config <- TelemetryDecom.list_configs(organization_id, mission_id),
-          is_binary(config.source_endpoint_id),
-          into: MapSet.new(),
+          config.enabled,
           do: config.spacecraft_id
 
-    Enum.reject(ambiguous, fn {id, _endpoints} -> MapSet.member?(named, id) end)
+    existing =
+      mission_id
+      |> SourceEndpoints.existing_source_endpoint_ids(
+        Enum.map(enabled, &SourceEndpoints.managed_source_endpoint_id/1)
+      )
+      |> MapSet.new()
+
+    enabled
+    |> Enum.reject(&MapSet.member?(existing, SourceEndpoints.managed_source_endpoint_id(&1)))
+    |> Enum.sort()
+    |> Enum.map(&%{spacecraft_id: &1})
   end
 
   defp data_source_statuses(organization_id, mission_id) do

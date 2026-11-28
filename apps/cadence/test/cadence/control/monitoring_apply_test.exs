@@ -18,7 +18,6 @@ defmodule Cadence.Control.MonitoringApplyTest do
   alias Cadence.MissionModels
   alias Cadence.MissionModels.{AuthoredHead, AuthoredLayer}
   alias Cadence.Missions
-  alias Cadence.SourceEndpoints
 
   setup do
     org = "org-monitoring-apply-#{System.unique_integer([:positive])}"
@@ -249,17 +248,12 @@ defmodule Cadence.Control.MonitoringApplyTest do
     {:ok, mission} = Missions.fetch_mission(c.org, c.mid)
     current = Drafts.snapshot(mission, c.craft)
 
-    endpoint =
-      SourceEndpoints.list_source_endpoints(c.org, c.mid)
-      |> Enum.find(&(&1.spacecraft_id == c.craft.spacecraft_id))
-
     document =
       Map.merge(SpacecraftConfigurationInput.empty(), %{
         "catalog_revision_id" => c.catalog,
         "telemetry_enabled" => true,
         "commanding_enabled" => true,
-        "handled_apids" => [42],
-        "telemetry_source_endpoint_id" => endpoint && endpoint.source_endpoint_id
+        "handled_apids" => [42]
       })
 
     :ok = Fixtures.change_set_switches!(c.org, c.mid, c.craft.spacecraft_id, document)

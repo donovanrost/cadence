@@ -204,27 +204,43 @@ defmodule Cadence.Reads.Readiness.RulesTest do
            ] = Enum.filter(result.findings, &(&1.area == :catalog))
   end
 
-  test "a spacecraft whose telemetry endpoint can't be derived is a caution pointing to Data sources (L22)" do
-    ambiguous = %{spacecraft_id: "spacecraft-007", source_endpoint_ids: ["ep-a", "ep-b"]}
+  # #1191: telemetry on with no managed endpoint means its downlink has nowhere to land.
+  test "telemetry on with no managed source endpoint is a caution, one craft fixed on its page" do
+    one = %{spacecraft_id: "spacecraft-007"}
 
     result =
       Rules.build(
         facts(%{
           data_sources: %{
             statuses: [%{data_source_id: "qdb", health: :healthy}],
-            ambiguous_endpoints: [ambiguous]
+            missing_managed_endpoints: [one]
           }
         })
       )
 
     assert [
              %{
-               id: "data_sources.source_endpoint_ambiguous",
+               id: "data_sources.managed_endpoint_missing",
                severity: :caution,
                affected_count: 1,
-               affected: [^ambiguous],
-               fix: %{kind: :data_source, id: nil}
+               affected: [^one],
+               fix: %{kind: :spacecraft, id: "spacecraft-007"}
              }
            ] = Enum.filter(result.findings, &(&1.area == :data_sources))
+
+    two = [one, %{spacecraft_id: "spacecraft-008"}]
+
+    result =
+      Rules.build(
+        facts(%{
+          data_sources: %{
+            statuses: [%{data_source_id: "qdb", health: :healthy}],
+            missing_managed_endpoints: two
+          }
+        })
+      )
+
+    assert [%{affected_count: 2, fix: %{kind: :spacecraft_list}}] =
+             Enum.filter(result.findings, &(&1.area == :data_sources))
   end
 end

@@ -18,7 +18,6 @@ defmodule Cadence.Applications.SpacecraftConfiguration.Drafts do
   alias Cadence.Catalog
   alias Cadence.Catalog.CompositionPins
   alias Cadence.Missions
-  alias Cadence.SourceEndpoints
   alias Cadence.SpacecraftStore
 
   @doc """
@@ -178,8 +177,7 @@ defmodule Cadence.Applications.SpacecraftConfiguration.Drafts do
          # DECISIONS #65: a profile catalog is set through change sets only.
          :ok <- CatalogAuthority.check(mission, spacecraft, document["catalog_revision_id"]),
          # L22: switches a change set has set are written through change sets only.
-         :ok <- CatalogAuthority.switches_check(spacecraft, document),
-         :ok <- validate_source(mission, spacecraft, document["telemetry_source_endpoint_id"]) do
+         :ok <- CatalogAuthority.switches_check(spacecraft, document) do
       {:ok, catalog}
     end
   end
@@ -190,15 +188,6 @@ defmodule Cadence.Applications.SpacecraftConfiguration.Drafts do
     case Catalog.fetch_revision(mission.organization_id, mission.mission_id, id) do
       {:ok, catalog} -> {:ok, catalog}
       {:error, _} -> {:error, :spacecraft_catalog_unavailable}
-    end
-  end
-
-  defp validate_source(_mission, _spacecraft, nil), do: :ok
-
-  defp validate_source(mission, spacecraft, id) do
-    case SourceEndpoints.fetch_source_endpoint(mission.organization_id, mission.mission_id, id) do
-      {:ok, %{spacecraft_id: spacecraft_id}} when spacecraft_id == spacecraft.spacecraft_id -> :ok
-      _ -> {:error, :spacecraft_packet_input_unavailable}
     end
   end
 

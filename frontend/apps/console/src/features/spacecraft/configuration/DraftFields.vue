@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { codeOf, useRemoteQuery } from "@/api/index.ts";
-import { ApPanel, ApSelect } from "@/ui";
+import { ApPanel } from "@/ui";
 import ApidChips from "./ApidChips.vue";
 import CatalogField from "./CatalogField.vue";
 import {
@@ -15,7 +15,8 @@ import { packetsOffReason } from "./draft-words.ts";
 
 /**
  * #595a (U94): the draft's editable fields for one section. Catalog & applications: the catalog
- * revision (its picker, #595b), the packet source and the handled APIDs. Communications: framing.
+ * revision (its picker, #595b) and the handled APIDs. Communications: framing. Telemetry is read
+ * from the craft's own endpoint, where its downlink lands, so there's no source to choose (#1191).
  */
 const props = defineProps<{
   workspace: WorkspaceKey;
@@ -44,9 +45,6 @@ const packetsRead = computed(() => {
     : { status: st.status };
 });
 const offReason = computed(() => packetsOffReason(props.snapshot, props.doc, packetsRead.value));
-const sourceOptions = computed(() =>
-  props.snapshot.sources.map((x) => ({ value: x.id, label: x.name })),
-);
 </script>
 
 <template>
@@ -58,14 +56,6 @@ const sourceOptions = computed(() =>
           :snapshot="snapshot"
           :doc="doc"
           @edit="emit('edit', $event)"
-        />
-        <ApSelect
-          :model-value="doc.telemetry_source_endpoint_id ?? ''"
-          label="Packet source"
-          placeholder="Choose a packet source…"
-          :options="sourceOptions"
-          :error="errors.telemetry_source_endpoint_id"
-          @update:model-value="emit('edit', { telemetry_source_endpoint_id: $event || null })"
         />
         <ApidChips
           :apids="doc.handled_apids"

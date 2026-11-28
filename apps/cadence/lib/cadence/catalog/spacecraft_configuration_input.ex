@@ -1,7 +1,7 @@
 defmodule Cadence.Catalog.SpacecraftConfigurationInput do
   @moduledoc "Finite editable inputs for the onboard computer configuration workspace."
 
-  @fields ~w(catalog_revision_id telemetry_enabled commanding_enabled telemetry_source_endpoint_id handled_apids protocol)
+  @fields ~w(catalog_revision_id telemetry_enabled commanding_enabled handled_apids protocol)
   @protocol_fields ~w(downlink uplink frame_size secondary_header_length insert_zone_length ocf_length truncated_primary_header)
 
   def empty do
@@ -9,7 +9,6 @@ defmodule Cadence.Catalog.SpacecraftConfigurationInput do
       "catalog_revision_id" => nil,
       "telemetry_enabled" => false,
       "commanding_enabled" => false,
-      "telemetry_source_endpoint_id" => nil,
       "handled_apids" => [],
       "protocol" => nil
     }
@@ -18,7 +17,6 @@ defmodule Cadence.Catalog.SpacecraftConfigurationInput do
   def decode(input) when is_map(input) and map_size(input) == length(@fields) do
     with true <- Enum.sort(Map.keys(input)) == Enum.sort(@fields),
          true <- reference?(input["catalog_revision_id"]),
-         true <- reference?(input["telemetry_source_endpoint_id"]),
          true <- is_boolean(input["telemetry_enabled"]),
          true <- is_boolean(input["commanding_enabled"]),
          true <- apids?(input["handled_apids"]),

@@ -4,6 +4,7 @@ defmodule Cadence.Applications.SpacecraftConfiguration.TelemetryDecomProjection 
   alias Cadence.Applications.SpacecraftConfiguration.Assignments
   alias Cadence.Applications.TelemetryDecom.Config
   alias Cadence.Reads.MissionModels.ActiveBasis
+  alias Cadence.SourceEndpoints
 
   @doc "Reads the requested spacecraft configurations, or all configured heads in scope."
   @spec list(binary(), binary(), [binary()] | nil) :: [Config.t()]
@@ -38,7 +39,7 @@ defmodule Cadence.Applications.SpacecraftConfiguration.TelemetryDecomProjection 
       configuration_version: row.version,
       catalog_revision_id: row.catalog_revision_id,
       handled_apids: row.document["handled_apids"] || [],
-      source_endpoint_id: row.source_endpoint_id,
+      source_endpoint_id: SourceEndpoints.managed_source_endpoint_id(row.spacecraft_id),
       enabled: row.document["telemetry_enabled"] == true,
       updated_at: row.inserted_at
     }

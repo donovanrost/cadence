@@ -216,9 +216,6 @@ defmodule Cadence.Applications.SpacecraftConfiguration.Review do
   def ready(%{"telemetry_enabled" => true, "handled_apids" => []}),
     do: {:error, :spacecraft_packet_inputs_required}
 
-  def ready(%{"telemetry_enabled" => true, "telemetry_source_endpoint_id" => nil}),
-    do: {:error, :spacecraft_packet_inputs_required}
-
   def ready(_document), do: :ok
 
   defp contribution(mission, spacecraft_id, row, telemetry) do
@@ -234,7 +231,8 @@ defmodule Cadence.Applications.SpacecraftConfiguration.Review do
             configuration_version: row.version,
             catalog_revision_id: row.catalog_revision_id,
             handled_apids: document["handled_apids"],
-            source_endpoint_id: document["telemetry_source_endpoint_id"]
+            # #1191: routed downlink lands on the craft's managed endpoint, so that's what binds.
+            source_endpoint_id: SourceEndpoints.managed_source_endpoint_id(spacecraft_id)
           })
         ]
       else

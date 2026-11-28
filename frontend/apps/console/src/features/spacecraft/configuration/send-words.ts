@@ -152,7 +152,7 @@ export function sendRefusal(e: ApiError, s: ConfigurationSnapshot): SendRefusal 
     return { text: "Not sent: choose a catalog revision first." };
   if (isError(e, "spacecraft_packet_inputs_required"))
     return {
-      text: `Not sent: telemetry is on for ${craft}, so choose a packet source and the APIDs to decode first.`,
+      text: `Not sent: telemetry is on for ${craft}, so choose the APIDs to decode first.`,
     };
   // The server's own line (spacecraft_workspace_words.ex; mms-ux: one wording).
   if (isError(e, "spacecraft_switch_set_by_change_set"))

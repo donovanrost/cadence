@@ -53,11 +53,11 @@ export function setupSteps(
       label: "Choose a catalog revision",
       detail: `Pick the catalog revision that matches ${craft}'s flight software.`,
     });
-  if (telemetryOn && (!doc.telemetry_source_endpoint_id || !doc.handled_apids.length))
+  if (telemetryOn && !doc.handled_apids.length)
     steps.push({
       key: "decode",
       label: "Choose what to decode",
-      detail: `Pick the packet source and the APIDs Cadence decodes for ${craft}.`,
+      detail: `Pick the APIDs Cadence decodes for ${craft}.`,
     });
   return steps;
 }
@@ -68,11 +68,6 @@ export function catalogWord(s: ConfigurationSnapshot, id: string | null | undefi
   const row = s.catalogs.find((c) => c.id === id);
   if (!row) return "A catalog revision that's no longer listed";
   return row.number !== undefined ? `catalog rev ${row.number}` : `${row.name} · ${row.label}`;
-}
-
-export function sourceWord(s: ConfigurationSnapshot, id: string | null | undefined): string {
-  if (!id) return "No packet source";
-  return s.sources.find((x) => x.id === id)?.name ?? "A packet source that's no longer listed";
 }
 
 /** U40's catalog notation for one APID: "0x2A", "0x101". */
@@ -128,11 +123,6 @@ export function comparisonRows(s: ConfigurationSnapshot): readonly ComparisonRow
       setting: "Catalog revision",
       active: a ? catalogWord(s, a.catalog_revision_id) : "—",
       draft: catalogWord(s, d.catalog_revision_id),
-    },
-    {
-      setting: "Packet source",
-      active: a ? sourceWord(s, a.telemetry_source_endpoint_id) : "—",
-      draft: sourceWord(s, d.telemetry_source_endpoint_id),
     },
     {
       setting: "Handled APIDs",

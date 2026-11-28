@@ -97,9 +97,7 @@ defmodule Cadence.Governance.PacketDefinitionPathsTest do
   test "one Review generation over two catalogs gives each new content its own version", c do
     second = Fixtures.persist_spacecraft!(c.org, c.mission.mission_id, display_name: "Craft 2")
 
-    Fixtures.persist_source_endpoint!(c.org, c.mission.mission_id, second.spacecraft_id,
-      display_name: "TT&C 2"
-    )
+    {:ok, _managed} = Cadence.SourceEndpoints.ensure_managed_source_endpoint(c.org, second)
 
     b = catalog!(c, "B", ["mode", "aux"])
     d = catalog!(c, "D", ["mode", "flag"])
@@ -314,8 +312,7 @@ defmodule Cadence.Governance.PacketDefinitionPathsTest do
             "catalog_revision_id" => catalog,
             "telemetry_enabled" => true,
             "commanding_enabled" => true,
-            "handled_apids" => [42],
-            "telemetry_source_endpoint_id" => endpoint_of(c, craft)
+            "handled_apids" => [42]
           })
 
         :ok =
@@ -335,14 +332,5 @@ defmodule Cadence.Governance.PacketDefinitionPathsTest do
     {:ok, request} = Review.request_many(c.scope, c.mission.mission_id, tokens)
     {:ok, approved} = Activations.fetch_approved(request.activation_request_id)
     {:ok, %{status: :succeeded}} = ControlActivations.execute(approved)
-  end
-
-  defp endpoint_of(c, craft) do
-    Cadence.SourceEndpoints.list_source_endpoints(c.org, c.mission.mission_id)
-    |> Enum.find(&(&1.spacecraft_id == craft.spacecraft_id))
-    |> case do
-      nil -> nil
-      endpoint -> endpoint.source_endpoint_id
-    end
   end
 end

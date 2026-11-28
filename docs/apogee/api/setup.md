@@ -456,9 +456,10 @@ switches. The editable `document` never carries them; they're read-only in `swit
 - `spacecraft_id`, `name`, `scid` (nullable), `section`.
 - `token`: opaque; send it back on save and submit.
 - `saved_version`: per craft (1, 2…); null when never saved (the document is derived).
-- `document`: `{catalog_revision_id|null, telemetry_source_endpoint_id|null, handled_apids: [int],
-  protocol: {downlink, uplink, frame_size, secondary_header_length, insert_zone_length,
-  ocf_length, truncated_primary_header} | null}`. No switch keys.
+- `document`: `{catalog_revision_id|null, handled_apids: [int], protocol: {downlink, uplink,
+  frame_size, secondary_header_length, insert_zone_length, ocf_length, truncated_primary_header} |
+  null}`. No switch keys, and no packet source: a craft's telemetry is read from its managed
+  source endpoint, where routed downlink lands (#1191).
 - `composition` (D2, #543), beside `document`: the composition behind the document's
   `catalog_revision_id` (shape in setup.md's 'Compositions' section), or null.
 - `systems` (ADR-020 P5, #1078 B1), beside `document`: the SpaceSystems the saved `handled_apids`
@@ -497,8 +498,7 @@ switches. The editable `document` never carries them; they're read-only in `swit
   (`withdrawn` isn't a model revision state; a withdrawn approval is E2's, #546.)
 - `fleet` (≤100, this craft first): `{id, name, scid, active_catalog_id, has_changes}`, plus
   `fleet_total`.
-- `sources`: `{id, name}` (this craft's packet sources). `presets`: `{id, version, name,
-  protocol}` (profiles' framing).
+- `presets`: `{id, version, name, protocol}` (profiles' framing).
 
 ### `PUT …/workspace/draft` `{token, document}`
 
@@ -561,7 +561,6 @@ console's mission scope), so the mission's existence doesn't leak.
 | `spacecraft_catalog_required` | 422 | Submit with no catalog |
 | `spacecraft_packet_inputs_required` | 422 | Telemetry on without a source and packets |
 | `spacecraft_catalog_unavailable` | 422 | The catalog revision isn't this mission's |
-| `spacecraft_packet_input_unavailable` | 422 | The source isn't this craft's |
 | `spacecraft_source_limit_exceeded` | 422 | Too many sources |
 | `mission_model_revision_not_approved` | 409 | The catalog's model isn't approved (U65). `details {mission_model_revision_ids, catalog_revision_numbers}`: one number per id, in the same order; an entry is `null` when that catalog revision has no number, so read it as "a catalog revision" (U65, #272) |
 | `activation_self_approval_forbidden` | 403 | You requested it, so another person approves it (U94; the same code L10's approve sends since #275). `details {via_service}` on L10 |

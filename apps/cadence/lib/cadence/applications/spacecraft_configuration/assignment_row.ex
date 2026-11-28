@@ -13,7 +13,6 @@ defmodule Cadence.Applications.SpacecraftConfiguration.AssignmentRow do
     field(:spacecraft_id, :string)
     field(:version, :integer)
     field(:artifact_sha256, :string)
-    field(:source_endpoint_id, :string)
     field(:application_basis, :string)
     field(:created_by, :string)
     field(:change_set_id, :string)

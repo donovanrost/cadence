@@ -166,8 +166,7 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
         F.mission_id(),
         fn activation ->
           Enum.each(fleet, fn craft ->
-            entry = active.entries[craft.spacecraft_id]
-            source = entry["document"]["telemetry_source_endpoint_id"]
+            source = Cadence.SourceEndpoints.managed_source_endpoint_id(craft.spacecraft_id)
 
             {:ok, config} =
               TelemetryDecom.fetch_config(
@@ -214,7 +213,7 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
     fleet
     |> Enum.with_index(1)
     |> Enum.each(fn {craft, index} ->
-      source = entries[craft.spacecraft_id]["document"]["telemetry_source_endpoint_id"]
+      source = Cadence.SourceEndpoints.managed_source_endpoint_id(craft.spacecraft_id)
 
       {:ok, %{routes: routes, findings: []}} =
         ProviderScheduling.list_ready_downlink_routes(
