@@ -15,7 +15,8 @@ defmodule Cadence.Persistence.Retention do
       an archive (rows or whole segments);
     * `pause_ms` (100): between chunks; `budget_ms` (60,000): the most one sweep runs; and
       `interval_ms` (600,000): between sweeps;
-    * `ingress_archive_days`, `protocol_archive_days` and `watermark_event_days`: how long the
+    * `ingress_archive_days`, `protocol_archive_days`, `protocol_anomaly_days` and
+      `watermark_event_days`: how long the
       archives keep what they index and how long the watermark history is kept; all default to the
       observation retention, so the stores can't drift apart;
     * `quarantine_review_days` (7) and `quarantine_resolution_days` (30): how long a quarantined
@@ -97,6 +98,14 @@ defmodule Cadence.Persistence.Retention do
   @spec background_job_days(keyword()) :: pos_integer()
   def background_job_days(settings \\ settings()),
     do: Keyword.fetch!(settings, :background_job_days)
+
+  @doc """
+  How long a protocol anomaly (and a relay hand-off refusal) is kept, from `recorded_at`: the protocol
+  archive's retention unless `protocol_anomaly_days` is set (#1224).
+  """
+  @spec protocol_anomaly_days(keyword()) :: pos_integer()
+  def protocol_anomaly_days(settings \\ settings()),
+    do: Keyword.get(settings, :protocol_anomaly_days) || protocol_archive_days(settings)
 
   @doc "How long the watermark event history is kept."
   @spec watermark_event_days(keyword()) :: pos_integer()

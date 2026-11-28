@@ -143,7 +143,8 @@ defmodule Cadence.Application do
       Cadence.Telemetry.Storage.ObservationIdentityStates.Retention,
       Cadence.Projections.DataSources.Watermarks.Retention,
       Cadence.Protocol.RecordArchive.FileSystem.Retention,
-      Cadence.Protocol.RecordArchive.Quarantine.Retention
+      Cadence.Protocol.RecordArchive.Quarantine.Retention,
+      Cadence.Protocol.RecordArchive.AnomalyRetention
     ])
   end
 

@@ -1118,6 +1118,11 @@ organization's member gets the same 403/404 as for any mission). None is per spa
 console asks for a page or an aggregate. The wire carries keys; the words are the console's (flight
 words, name + SCID on every craft, never a bare id).
 
+**Retention (#1224).** Anomalies are kept `protocol_anomaly_days` (the protocol archive's retention, 30
+days by default) from `recorded_at` and then swept, every kind alike. The reads can only see what is
+kept, so a window reaching back past it (the longest a read takes is 31 days) returns less; inside
+retention nothing changes.
+
 **`kind` is a closed vocabulary** (`Cadence.Protocol.ProtocolAnomaly.kinds/0`; decode it with a
 `known` reader and handle every member): `frame_decode_dropped`, `frame_reassembly_error`,
 `frame_sequence_discontinuity`, `master_channel_frame_count_discontinuity`,
