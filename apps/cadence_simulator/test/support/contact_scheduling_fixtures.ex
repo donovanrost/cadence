@@ -302,7 +302,9 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
 
     endpoint =
       SourceEndpoint.new(%{
-        source_endpoint_id: "source-#{setup.suffix}",
+        # The managed endpoint the craft's routes deliver to carries the provider's name (#1191).
+        source_endpoint_id:
+          Cadence.SourceEndpoints.managed_source_endpoint_id(spacecraft.spacecraft_id),
         mission_id: setup.mission_id,
         spacecraft_id: spacecraft.spacecraft_id,
         source_ref: "SC-001",

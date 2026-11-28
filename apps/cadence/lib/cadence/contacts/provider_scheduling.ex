@@ -415,11 +415,11 @@ defmodule Cadence.Contacts.ProviderScheduling do
     end
   end
 
+  # The route's own endpoint: the one its link assignment delivers to, which is also the one
+  # decode binds (#1191). Its `source_ref` is the provider's name for the spacecraft; another
+  # endpoint of the craft never stands in for it.
   defp source_endpoint(endpoints, source_endpoint_id) do
-    assigned = Enum.find(endpoints, &(&1.source_endpoint_id == source_endpoint_id))
-    mapped = Enum.find(endpoints, &present?(&1.source_ref))
-
-    case mapped || assigned do
+    case Enum.find(endpoints, &(&1.source_endpoint_id == source_endpoint_id)) do
       %SourceEndpoint{} = endpoint -> {:ok, endpoint}
       nil -> {:error, :source_endpoint_not_found}
     end

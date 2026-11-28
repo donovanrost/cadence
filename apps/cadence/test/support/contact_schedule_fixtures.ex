@@ -52,10 +52,11 @@ defmodule Cadence.ContactScheduleFixtures do
     spacecraft
   end
 
-  defp persist_mapping(organization_id, mission_id, spacecraft, suffix, source_ref) do
+  defp persist_mapping(organization_id, mission_id, spacecraft, _suffix, source_ref) do
     endpoint =
       SourceEndpoint.new(%{
-        source_endpoint_id: "provider-mapping-#{suffix}-#{spacecraft.spacecraft_id}",
+        source_endpoint_id:
+          Cadence.SourceEndpoints.managed_source_endpoint_id(spacecraft.spacecraft_id),
         mission_id: mission_id,
         spacecraft_id: spacecraft.spacecraft_id,
         source_ref: source_ref,
