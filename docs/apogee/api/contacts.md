@@ -30,6 +30,39 @@ size can change between requests. An invalid or mismatched cursor returns `422 i
 with a `details.cursor` error. `meta.next_cursor` is `null` at the end. `data.truncated` is
 retained for compatibility and is true when another page is available.
 
+### History view
+
+Send `view=history` on the same endpoint for a window of starts. A row belongs to the window
+when its `starts_at` is at or after `from` and before `to`. For a hand-started contact that
+never went live, `starts_at` is its creation time. Set `to` to now for a week in progress.
+The view is newest first (`order=desc`, also the default for this view). Pass
+`include=hand_started` to include hand-started rows, and use the same window, view and filters
+with `meta.next_cursor` to load older rows.
+
+Each row in this view includes `history_state`. An optional `history_states` comma list selects
+those values before paging. If `states` is also sent, a row must match both filters.
+`data.history_counts` and `data.counts` cover the entire matching window after the filters,
+including spacecraft and station. Every `history_counts` key is present as an integer, with
+zero when no rows match. `counts.booked` and `counts.hand_started` give the two row totals.
+
+| `history_state` and count key | Rows counted |
+| --- | --- |
+| `requesting` | Bookings in `requesting` |
+| `requested` | Bookings in `pending` |
+| `confirmed` | Bookings in `confirmed` whose `pass_phase` is anything other than `pass`, including null |
+| `in_contact` | Bookings in `active`, bookings in `confirmed` with `pass_phase: "pass"`, and active hand-started contacts |
+| `ended` | Bookings in `completed` and hand-started contacts that completed or stopped after going live |
+| `rejected` | Bookings in `rejected` |
+| `unknown` | Bookings in `unknown` or `failed` |
+| `canceling` | Bookings in `canceling` |
+| `canceled` | Bookings in `canceled` or `abandoned_by_archive`. The raw `state` identifies a local archive cancellation. |
+| `not_started` | Hand-started contacts still `defined` or closed by the never-started sweep. This key is a count and row state, and cannot be selected with `history_states`. |
+
+An unknown `view`, an unsupported `history_states` value, or `order=asc` in History
+returns `422 invalid_params` with the offending field in `details`. A cursor for a different
+view or set of filters produces a `details.cursor` error. Plan execution skips create no
+booking rows and therefore never appear in History or its counts.
+
 **Hand-started contacts (U78, opt-in `include=hand_started`; History sends it).** A realized
 contact with no scheduled contact (started by hand, #84) whose time overlaps the window joins as a
 `booked: false` row. Without `include` no such row ever appears. It's a contact, not a pass:

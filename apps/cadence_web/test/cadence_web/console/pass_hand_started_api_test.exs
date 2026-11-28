@@ -115,6 +115,25 @@ defmodule CadenceWeb.Console.PassHandStartedAPITest do
 
     assert {:ok, at, 0} = DateTime.from_iso8601(started_at)
     assert DateTime.compare(at, reservation.starts_at) == :eq
+
+    history = Map.put(filters, "view", "history")
+
+    assert %{"meta" => %{"next_cursor" => newest}, "data" => %{"passes" => [_stopped]}} =
+             page(c, history)
+
+    assert %{
+             "meta" => %{"next_cursor" => tied},
+             "data" => %{
+               "passes" => [%{"id" => ^id, "booked" => false, "history_state" => "in_contact"}]
+             }
+           } = page(c, Map.put(history, "cursor", newest))
+
+    assert %{
+             "meta" => %{"next_cursor" => nil},
+             "data" => %{
+               "passes" => [%{"id" => ^id, "booked" => true, "history_state" => "confirmed"}]
+             }
+           } = page(c, Map.put(history, "cursor", tied))
   end
 
   describe "GET /passes/:id by contact id" do

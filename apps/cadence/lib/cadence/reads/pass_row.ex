@@ -83,6 +83,13 @@ defmodule Cadence.Reads.PassRow do
     }
   end
 
+  @doc "Attaches the History state projected by the pass window query."
+  def with_history_states(rows, states) when map_size(states) == 0, do: rows
+
+  def with_history_states(rows, states) do
+    Enum.map(rows, fn row -> Map.put(row, :history_state, Map.fetch!(states, row.id)) end)
+  end
+
   defp off_plan(%{"off_plan" => %{"booked_by" => %{"id" => id} = by} = off_plan}) do
     %{
       booked_by: %{kind: by["kind"], id: id, name: nil},

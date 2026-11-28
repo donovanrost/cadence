@@ -18,7 +18,7 @@ defmodule Cadence.Reads.HandStartedPasses do
   alias Cadence.Comms.StationRefs
   alias Cadence.Contacts.{PassWindows, RealizedContact}
   alias Cadence.Control.UplinkReadiness.Groups
-  alias Cadence.Reads.ContactStart
+  alias Cadence.Reads.{ContactStart, PassRow}
 
   @states ~w(defined active stopped completed)
 
@@ -36,32 +36,37 @@ defmodule Cadence.Reads.HandStartedPasses do
 
     with {:ok, refs} <- endpoint_refs(owners, Map.get(filters, :spacecraft_id)),
          {:ok, states} <- own_states(Map.get(filters, :states)) do
-      {contacts, truncated?} =
+      {contacts, truncated?, history_states} =
         PassWindows.hand_started(org, mission, from, to, window_opts(filters, refs, states))
 
-      {rows(org, mission, contacts, owners), truncated?}
+      rows = rows(org, mission, contacts, owners)
+      {PassRow.with_history_states(rows, history_states), truncated?}
     else
       :none -> {[], false}
     end
   end
 
-  @doc "The matching hand-started contacts in the whole filtered window."
-  def count(org, mission, from, to, filters) do
+  @doc "The hand-started window filters shared by both aggregates, or nil if no rows can match."
+  def count_opts(org, mission, %{hand_started: true} = filters) do
     spacecraft_id = Map.get(filters, :spacecraft_id)
     owners = if spacecraft_id, do: Groups.spacecraft_by_endpoint(org, mission), else: %{}
 
     with {:ok, refs} <- endpoint_refs(owners, spacecraft_id),
          {:ok, states} <- own_states(Map.get(filters, :states)) do
-      PassWindows.hand_count(org, mission, from, to, window_opts(filters, refs, states))
+      window_opts(filters, refs, states)
     else
-      :none -> 0
+      :none -> nil
     end
   end
+
+  def count_opts(_org, _mission, _filters), do: nil
 
   defp window_opts(filters, refs, states) do
     [
       endpoint_refs: refs,
       states: states,
+      history: Map.get(filters, :history, false),
+      history_states: Map.get(filters, :history_states),
       station_refs: Map.get(filters, :station_refs),
       after: Map.get(filters, :after),
       order: Map.get(filters, :order, :asc),
