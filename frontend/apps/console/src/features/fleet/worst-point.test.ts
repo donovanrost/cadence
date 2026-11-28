@@ -1,5 +1,5 @@
 import { flushPromises, mount } from "@vue/test-utils";
-import { describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { decode, pointId } from "@/api/index.ts";
 import { heroStatus } from "@/features/investigate/model.ts";
@@ -10,6 +10,18 @@ import { fleetOf, spacecraftRow } from "./fixtures.ts";
 import FleetMatrix from "./FleetMatrix.vue";
 import FleetTable from "./FleetTable.vue";
 import { worstPointWhen } from "./worstPoint.ts";
+
+const live$ = vi.hoisted(() => ({ connection: "live" }));
+vi.mock("@/live/index.ts", async (original) => {
+  const { computed } = await import("vue");
+  return {
+    ...(await original<typeof import("@/live/index.ts")>()),
+    useConnection: () => computed(() => live$.connection),
+  };
+});
+afterEach(() => {
+  live$.connection = "live";
+});
 
 /**
  * #927 (#926): every place a craft's worst point shows says whether it's a live alarm or a
@@ -52,8 +64,8 @@ const rows = (evaluatedAt: string | null) => [
 ];
 
 describe("the worst point's source (#927)", () => {
-  it("says Live, or Checked N ago, and claims neither for a ground limit with no time", () => {
-    expect(worstPointWhen(live, AT)).toBe("Live");
+  it("says Live alarm, or Checked N ago, and claims neither for a ground limit with no time", () => {
+    expect(worstPointWhen(live, AT)).toBe("Live alarm");
     expect(worstPointWhen(ground("2026-11-08T02:38:05Z"), AT)).toBe("Checked 3m 12s ago");
     expect(worstPointWhen(ground(null), AT)).toBe("Check time not reported");
   });
@@ -77,24 +89,24 @@ describe("the worst point's source (#927)", () => {
 });
 
 describe("where the worst point shows (#927)", () => {
-  it("Now: the row's evidence says Live, or when it was checked, from the read's own time", () => {
+  it("Now: the row's evidence says Live alarm, or when it was checked, from the read's own time", () => {
     const items = deriveQueue(fleetOf(rows("2026-11-08T02:40:00Z")));
     const sentences = items.map((i) => i.sentence);
-    expect(sentences).toContain("VBAT is out of limits · Live.");
+    expect(sentences).toContain("VBAT is out of limits · Live alarm.");
     expect(sentences).toContain("T1 reads 41.5 · Checked 1m 17s ago.");
   });
 
   it("Investigate: the hero status says it", () => {
     const [crit, caution] = rows("2026-11-08T02:40:00Z");
     if (!crit || !caution) throw new Error("rows");
-    expect(heroStatus(crit, null, AT).label).toBe("Critical · VBAT · Live");
+    expect(heroStatus(crit, null, AT).label).toBe("Critical · VBAT · Live alarm");
     expect(heroStatus(caution, null, AT).label).toBe("Caution · T1 · Checked 1m 17s ago");
   });
 
   it("the palette: a spacecraft result's subtitle says it", () => {
     const results = search("EARENDIL", rows("2026-11-08T02:40:00Z"), [], false, AT);
     const subtitles = results.map((r) => r.subtitle ?? "");
-    expect(subtitles.some((s) => s.startsWith("Critical · VBAT · Live"))).toBe(true);
+    expect(subtitles.some((s) => s.startsWith("Critical · VBAT · Live alarm"))).toBe(true);
     expect(subtitles.some((s) => s.startsWith("Caution · T1 · Checked 1m 17s ago"))).toBe(true);
   });
 
@@ -115,8 +127,29 @@ describe("where the worst point shows (#927)", () => {
       global: { plugins: [router()] },
     });
     await flushPromises();
-    expect(w.text()).toContain("VBAT · Live");
+    expect(w.text()).toContain("VBAT · Live alarm");
     expect(w.text()).toMatch(/T1 · Checked \d+m( \d+s)? ago/);
+    w.unmount();
+  });
+
+  it("disconnected, a live alarm still names its source, never claims to be live now (rule 4)", async () => {
+    live$.connection = "offline";
+    const checked = new Date(Date.now() - 3 * 60_000).toISOString();
+    const w = mount(FleetTable, {
+      props: { rows: rows(checked), total: 2 },
+      global: { plugins: [router()] },
+    });
+    await flushPromises();
+    expect(w.text()).toContain("VBAT · Live alarm");
+    expect(w.text()).not.toMatch(/Live(?! alarm)/);
+    const [crit] = rows(checked);
+    if (!crit) throw new Error("rows");
+    expect(heroStatus(crit, null, AT).label).not.toMatch(/Live(?! alarm)/);
+    expect(
+      deriveQueue(fleetOf(rows(checked)))
+        .map((i) => i.sentence)
+        .join(" "),
+    ).not.toMatch(/Live(?! alarm)/);
     w.unmount();
   });
 
@@ -131,7 +164,7 @@ describe("where the worst point shows (#927)", () => {
     });
     await flushPromises();
     await w.find(`[data-sc="${crit.id}"]`).trigger("mouseover");
-    expect(w.text()).toContain("VBAT · Live");
+    expect(w.text()).toContain("VBAT · Live alarm");
     await w.find(`[data-sc="${caution.id}"]`).trigger("mouseover");
     expect(w.text()).toMatch(/T1 · Checked \d+m( \d+s)? ago/);
     w.unmount();

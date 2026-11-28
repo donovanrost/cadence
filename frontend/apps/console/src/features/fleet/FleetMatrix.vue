@@ -108,7 +108,7 @@ const inspector = computed(() => {
   const sc = hovered.value;
   if (!sc) return null;
   const parts = [sc.name, `SCID ${sc.scid}`, fleetStateWord(sc.state)];
-  // #927: live or checked when, in the inspector (no room for a new label in the cells).
+  // #927: a live alarm or when it was checked, in the inspector (no room in the cells).
   if (sc.worst_point) parts.push(worstPointLabel(sc.worst_point, now.value));
   if (sc.last_received_at) {
     const age = (now.value - Date.parse(sc.last_received_at)) / 1000;
