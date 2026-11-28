@@ -1057,7 +1057,8 @@ defmodule Cadence.Runtime.ProviderIngressExecutor do
   # journal acknowledgement, and the results of the origin partitions a relay's packets were handed
   # to (#1078 E1b-2), which carry none: they are persisted with it, and gate its acknowledgement
   # through their snapshots.
-  defp batch_entries(%{relayed_results: [_ | _] = relayed} = result, span_context, completion) do
+  @doc false
+  def batch_entries(%{relayed_results: [_ | _] = relayed} = result, span_context, completion) do
     partitions =
       [result | relayed] |> Enum.map(&snapshot_partition/1) |> Enum.reject(&is_nil/1)
 
@@ -1070,7 +1071,7 @@ defmodule Cadence.Runtime.ProviderIngressExecutor do
     Enum.reverse([{primary, span_context, completion} | relayed_entries])
   end
 
-  defp batch_entries(result, span_context, completion), do: [{result, span_context, completion}]
+  def batch_entries(result, span_context, completion), do: [{result, span_context, completion}]
 
   defp finalize_persistence_batches(_state, [], batches), do: batches
 
@@ -1094,18 +1095,23 @@ defmodule Cadence.Runtime.ProviderIngressExecutor do
       completions:
         for(
           {result, _span, {pid, ref}} <- entries,
-          do:
-            {pid, ref,
-             %{
-               resume_offset: resume_offset(result),
-               snapshot_partition: snapshot_partitions(result),
-               incomplete: incomplete(result),
-               scid_check: scid_check(result),
-               counts: IngestTelemetry.counts(result)
-             }}
+          do: {pid, ref, completion_progress(result)}
         ),
       producer_receipts: [{self(), length(entries)}]
     })
+  end
+
+  # What a processed evidence's journal acknowledgement carries: where its stream may durably
+  # resume, the partitions whose snapshots gate it, and its tallies.
+  @doc false
+  def completion_progress(result) do
+    %{
+      resume_offset: resume_offset(result),
+      snapshot_partition: snapshot_partitions(result),
+      incomplete: incomplete(result),
+      scid_check: scid_check(result),
+      counts: IngestTelemetry.counts(result)
+    }
   end
 
   defp resume_offset(%{resume_offset: offset}) when is_integer(offset), do: offset

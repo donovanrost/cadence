@@ -176,9 +176,9 @@ defmodule Cadence.Protocol.ScidRoutingTest do
     test "leaves out an origin without a SCID, and the endpoint's own craft listed as an origin" do
       routes =
         ScidRoutes.new("e", "sc-own", @own, [
-          {"sc-none", nil, :active},
-          {"sc-own", @own, :active},
-          {"sc-a", @active, :active}
+          {"sc-none", nil, :active, "spacecraft_runtime:sc-none"},
+          {"sc-own", @own, :active, "spacecraft_runtime:sc-own"},
+          {"sc-a", @active, :active, "spacecraft_runtime:sc-a"}
         ])
 
       assert Map.keys(routes.routes) == [@active]
@@ -188,8 +188,8 @@ defmodule Cadence.Protocol.ScidRoutingTest do
   defp relay do
     ScidRoutes.new("endpoint-relay", "sc-own", @own, [
       {"sc-active", @active, :active, "spacecraft_runtime:sc-active"},
-      {"sc-archived", @archived, :archived},
-      {"sc-unroutable", @unroutable, :unroutable}
+      {"sc-archived", @archived, :archived, nil},
+      {"sc-unroutable", @unroutable, :unroutable, nil}
     ])
   end
 

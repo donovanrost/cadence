@@ -10,7 +10,7 @@ defmodule Cadence.Runtime.MissionAdmission do
 
   use GenServer
 
-  alias Cadence.Runtime.{MissionRuntime, MissionRuntimeSpec}
+  alias Cadence.Runtime.{MissionRuntime, MissionRuntimeSpec, SourceRuntimeBases}
 
   def start_link(opts) do
     name =
@@ -85,6 +85,26 @@ defmodule Cadence.Runtime.MissionAdmission do
 
         true ->
           MissionRuntimeSpec.partition_input(spec, key)
+      end
+
+    {:reply, reply, state}
+  end
+
+  # Which of `endpoints` are sources of the active (or pending) generation: what a relay's
+  # partition asks before it routes frames to an origin craft's partition. `:unknown` when there is
+  # no generation or it carries no per-source bases (nothing is then restricted).
+  def handle_call({:active_sources, endpoints}, _from, state) when is_list(endpoints) do
+    spec = if state.pending, do: state.pending.spec, else: state.spec
+
+    reply =
+      case spec do
+        %{source_runtime_bases: %SourceRuntimeBases{} = bases} ->
+          {:ok,
+           MapSet.new(endpoints, & &1)
+           |> MapSet.filter(&match?({:ok, _}, SourceRuntimeBases.fetch(bases, &1)))}
+
+        _unknown ->
+          :unknown
       end
 
     {:reply, reply, state}

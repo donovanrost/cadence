@@ -22,7 +22,15 @@ defmodule Cadence.Runtime.PartitionOwner do
 
   alias Cadence.Capabilities.{Descriptor, ExecutionResult}
   alias Cadence.Ingress.RawEvidence
-  alias Cadence.Protocol.{PacketRecord, SpacePacketDecoder, TMFrameIngress, TMFramePipeline}
+
+  alias Cadence.Protocol.{
+    PacketRecord,
+    ScidRoutes,
+    SpacePacketDecoder,
+    TMFrameIngress,
+    TMFramePipeline
+  }
+
   alias Cadence.Telemetry.Profiler, as: TelemetryProfiler
   alias Cadence.Telemetry.Sample
 
@@ -402,7 +410,12 @@ defmodule Cadence.Runtime.PartitionOwner do
              semantic_timers: semantic_timers,
              persistence_policy: persistence_policy,
              tm_pipeline_state: tm_pipeline_state,
-             scid_routes: ScidRoutesCache.build(active_activation, partition_key),
+             scid_routes:
+               ScidRoutesCache.build(
+                 active_activation,
+                 partition_key,
+                 Keyword.get(opts, :spec_source)
+               ),
              tm_continuity_state: %{},
              tm_frame_remainder: <<>>,
              persist_runtime_records?: persist_runtime_records?,
@@ -521,7 +534,7 @@ defmodule Cadence.Runtime.PartitionOwner do
     TelemetryProfiler.with_ingress_context(state.profiler, request.raw_evidence, fn ->
       TelemetryProfiler.with_stage(:runtime, fn ->
         request
-        |> process_relayed_reply_once(state)
+        |> process_relayed_reply(state)
         |> handle_relayed_reply(request, state)
       end)
     end)
@@ -585,7 +598,12 @@ defmodule Cadence.Runtime.PartitionOwner do
                %{
                  state
                  | active_activation: activation,
-                   scid_routes: ScidRoutesCache.build(activation, state.partition_key),
+                   scid_routes:
+                     ScidRoutesCache.build(
+                       activation,
+                       state.partition_key,
+                       state.admission_source
+                     ),
                    plan_index: acquire_plan_index(state.monitoring_plan_cache, activation),
                    dispatch_cache:
                      DispatchCache.acquire(
@@ -627,7 +645,7 @@ defmodule Cadence.Runtime.PartitionOwner do
          %RawEvidence{} = raw_evidence,
          %{last_journal_result: %{raw_evidence: raw_evidence} = result} = state
        ),
-       do: {:ok, result, state}
+       do: {:ok, reroute_relayed(result, state), state}
 
   defp process_raw_evidence_reply(%RawEvidence{} = raw_evidence, state) do
     # A stream read again from an earlier offset starts from a fresh decoder, and what this
@@ -662,6 +680,38 @@ defmodule Cadence.Runtime.PartitionOwner do
       )
     end
   end
+
+  # A retry of the evidence reuses the result without decoding again, but a relay's packets are
+  # routed again: an origin that has stopped being routable since (its craft archived, its endpoint
+  # not in the active generation) gets none, counted as a refusal, never handed to a partition
+  # that isn't there.
+  defp reroute_relayed(%{relayed_packet_records: [_ | _] = packets} = result, state) do
+    routes = state.scid_routes.routes
+
+    {kept, dropped} =
+      Enum.split_with(packets, fn packet ->
+        ScidRoutes.endpoint_for(routes, packet.spacecraft_id) == packet.source_endpoint_ref
+      end)
+
+    for {craft, refused} <- Enum.group_by(dropped, & &1.spacecraft_id) do
+      :telemetry.execute(
+        [:cadence, :protocol, :scid_check, :refused],
+        %{frames: length(refused)},
+        %{
+          mission_id: result.raw_evidence.mission_id,
+          source_endpoint_id: result.raw_evidence.source_endpoint_ref,
+          reason: :relay_origin_unroutable,
+          scid: get_in(hd(refused).provenance, [:tm, :scid]),
+          expected_scid: routes.own_scid,
+          origin_spacecraft_id: craft
+        }
+      )
+    end
+
+    %{result | relayed_packet_records: kept}
+  end
+
+  defp reroute_relayed(result, _state), do: result
 
   # What a relay partition handed this one (#1078 E1b-2): the packets of this craft that arrived on
   # the relay's evidence, decoded and reassembled there. Dispatch, semantics and the result are this
@@ -1068,19 +1118,6 @@ defmodule Cadence.Runtime.PartitionOwner do
     }
   end
 
-  # The relay's journal may retry the exact evidence after a lost acknowledgement: the packets handed
-  # for it are answered from the retained result, never applied twice.
-  defp process_relayed_reply_once(request, %{last_relayed_result: {key, result}} = state) do
-    if key == relayed_key(request),
-      do: {:ok, result, state},
-      else: process_relayed_reply(request, state)
-  end
-
-  defp process_relayed_reply_once(request, state), do: process_relayed_reply(request, state)
-
-  defp relayed_key(%{raw_evidence: evidence, packet_records: packets}),
-    do: {evidence.evidence_id, Enum.map(packets, & &1.packet_id)}
-
   defp handle_relayed_reply({:ok, processing_result, next_state}, request, _state) do
     next_state =
       next_state
@@ -1094,8 +1131,7 @@ defmodule Cadence.Runtime.PartitionOwner do
         SemanticSnapshots.partition(next_state, processing_result)
       )
 
-    {:reply, {:ok, processing_result},
-     Map.put(next_state, :last_relayed_result, {relayed_key(request), processing_result})}
+    {:reply, {:ok, processing_result}, next_state}
   end
 
   defp handle_relayed_reply({:error, reason}, _request, state),
@@ -1250,7 +1286,13 @@ defmodule Cadence.Runtime.PartitionOwner do
 
   # The endpoint's SCID routes (E1b), refreshed on a clock and after a refusal (ScidRoutesCache).
   defp current_scid_routes(%{scid_routes: cache} = state),
-    do: ScidRoutesCache.current(cache, state.active_activation, state.partition_key)
+    do:
+      ScidRoutesCache.current(
+        cache,
+        state.active_activation,
+        state.partition_key,
+        Map.get(state, :admission_source)
+      )
 
   defp execute_dispatches(
          %{packet_records: []} = decode_result,

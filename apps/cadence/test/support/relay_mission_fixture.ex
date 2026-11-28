@@ -1,0 +1,255 @@
+defmodule Cadence.RelayMissionFixture do
+  @moduledoc """
+  A mission for relay tests (#1078 P5 slice E1b): relay craft R (SCID 11) and a second relay R2
+  (SCID 12), each on its own endpoint declaring origin craft A (SCID 21, its telemetry bound to its
+  managed source endpoint, a catalog limit on HEALTH.mode / HEALTH.aux). All three are activated
+  through the configuration lane. Returns the context map the relay tests use.
+  """
+  import ExUnit.Assertions
+
+  alias Cadence.Applications.SpacecraftConfiguration.{Drafts, Review}
+  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Catalog.SpacecraftConfigurationInput
+  alias Cadence.CompositionFixtures
+  alias Cadence.Control.Activations, as: ControlActivations
+  alias Cadence.Control.Configuration
+  alias Cadence.Control.MissionRuntime, as: ControlMissionRuntime
+  alias Cadence.Governance.ActivationPolicy
+  alias Cadence.Management.Activations
+  alias Cadence.Runtime.MissionCoordinator
+  alias Cadence.SourceEndpoints
+  alias Cadence.SpacecraftStore
+
+  @limited_yaml """
+  packets:
+    - name: HEALTH
+      apid: 42
+      items:
+        - name: mode
+          data_type: uint
+          bit_offset: 0
+          bit_size: 8
+          limits:
+            yellow_high: 5
+            red_high: 20
+        - name: aux
+          data_type: uint
+          bit_offset: 8
+          bit_size: 8
+          limits:
+            yellow_high: 5
+            red_high: 20
+  commands: []
+  """
+
+  @frame_size 10
+  @relay2_scid 12
+  @frame_size 10
+  @relay_scid 11
+  @origin_scid 21
+
+  @relay_scid 11
+  @relay2_scid 12
+  @origin_scid 21
+
+  @doc "The mission, fully activated and running. Stops it when the test exits."
+  def setup! do
+    org = "org-relay-e2e-#{System.unique_integer([:positive])}"
+    mid = "mission-relay-e2e-#{System.unique_integer([:positive])}"
+
+    # A, the origin craft: its telemetry is bound to its managed source endpoint.
+    {origin, revision, _primary} = Fixtures.setup_imported_mission!(org, mid)
+    {:ok, origin} = SpacecraftStore.update_spacecraft(org, %{origin | scid: @origin_scid})
+    {:ok, managed} = SourceEndpoints.ensure_managed_source_endpoint(org, origin)
+
+    # R, the relay craft, on its own endpoint, declaring A.
+    relay_craft = Fixtures.persist_spacecraft!(org, mid, display_name: "Relay")
+
+    {:ok, relay_craft} =
+      SpacecraftStore.update_spacecraft(org, %{relay_craft | scid: @relay_scid})
+
+    relay_endpoint =
+      Fixtures.persist_source_endpoint!(org, mid, relay_craft.spacecraft_id,
+        display_name: "Relay endpoint"
+      )
+
+    {:ok, relay_endpoint} =
+      SourceEndpoints.write_relay(org, mid, relay_endpoint.source_endpoint_id, %{
+        "origin_spacecraft_ids" => [origin.spacecraft_id]
+      })
+
+    # A second relay that also carries A (a craft can be reached through more than one).
+    relay2_craft = Fixtures.persist_spacecraft!(org, mid, display_name: "Relay 2")
+
+    {:ok, relay2_craft} =
+      SpacecraftStore.update_spacecraft(org, %{relay2_craft | scid: @relay2_scid})
+
+    relay2_endpoint =
+      Fixtures.persist_source_endpoint!(org, mid, relay2_craft.spacecraft_id,
+        display_name: "Relay 2 endpoint"
+      )
+
+    {:ok, relay2_endpoint} =
+      SourceEndpoints.write_relay(org, mid, relay2_endpoint.source_endpoint_id, %{
+        "origin_spacecraft_ids" => [origin.spacecraft_id]
+      })
+
+    {:ok, mission} = Cadence.Missions.fetch_mission(org, mid)
+    scope = Fixtures.user_scope(org, "operator")
+    policy = ActivationPolicy.load(org, mid)
+
+    {:ok, _} =
+      ActivationPolicy.save(scope, mid, policy.token, %{
+        "value" => %{"approval_requirement" => "direct"}
+      })
+
+    c = %{
+      org: org,
+      mission: mission,
+      scope: scope,
+      origin: origin,
+      origin_endpoint: managed,
+      relay: relay_craft,
+      endpoint: relay_endpoint,
+      relay2: relay2_craft,
+      endpoint2: relay2_endpoint
+    }
+
+    configure(c, revision.catalog_revision_id)
+
+    limited =
+      Fixtures.persist_imported_revision!(org, mid, revision_label: "Limits", yaml: @limited_yaml)
+
+    profile = profile!(c, revision.catalog_revision_id)
+
+    apply!(c, [
+      update(
+        "spacecraft_profile",
+        profile,
+        "composition_id",
+        pin!(c, limited.catalog_revision_id)
+      )
+    ])
+
+    readmit!(c)
+
+    ExUnit.Callbacks.on_exit(fn -> Cadence.Runtime.stop_mission(mid) end)
+    c
+  end
+
+  def readmit!(c) do
+    reconciler = ControlMissionRuntime.reconciler_name(c.mission.mission_id)
+    old = GenServer.whereis(reconciler)
+    Process.exit(old, :kill)
+
+    assert_eventually(fn ->
+      pid = GenServer.whereis(reconciler)
+
+      pid not in [nil, old] and
+        match?(
+          %{applied_generation: g, last_error: nil} when is_integer(g),
+          GenServer.call(pid, :snapshot)
+        )
+    end)
+
+    {:ok, spec} = MissionCoordinator.active_spec(c.mission.mission_id)
+    spec
+  end
+
+  def assert_eventually(fun, attempts \\ 100)
+  def assert_eventually(_fun, 0), do: flunk("condition was not satisfied in time")
+
+  def assert_eventually(fun, attempts) do
+    if fun.() do
+      :ok
+    else
+      Process.sleep(50)
+      assert_eventually(fun, attempts - 1)
+    end
+  end
+
+  # Both crafts take the profile (D3, #544: it pins its catalog's composition).
+  defp profile!(c, catalog) do
+    id = "profile-relay-e2e-#{System.unique_integer([:positive])}"
+
+    apply!(c, [
+      %{
+        kind: "spacecraft_profile",
+        action: :create,
+        entity_id: id,
+        document: %{
+          "display_name" => "Relay e2e profile",
+          "downlink_protocol" => "tm",
+          "uplink_protocol" => "tc",
+          "composition_id" => pin!(c, catalog),
+          "frame_parameters" => %{"frame_size" => @frame_size, "ocf_length" => 0}
+        }
+      }
+    ])
+
+    for craft <- [c.origin, c.relay, c.relay2] do
+      apply!(c, [
+        %{
+          kind: "spacecraft",
+          action: :update,
+          entity_id: craft.spacecraft_id,
+          changes: [
+            %{path: "spacecraft_type_id", value: id},
+            %{path: "spacecraft_type_version", value: 1}
+          ]
+        }
+      ])
+    end
+
+    id
+  end
+
+  defp pin!(c, catalog), do: CompositionFixtures.pin!(c.org, c.mission.mission_id, catalog)
+
+  defp update(kind, id, path, value),
+    do: %{kind: kind, action: :update, entity_id: id, changes: [%{path: path, value: value}]}
+
+  defp apply!(c, ops) do
+    {:ok, staged} = Configuration.stage(c.scope, c.mission.mission_id, %{summary: "E2E"}, ops)
+
+    {:ok, %{state: :applied}} =
+      Configuration.submit(c.scope, c.mission.mission_id, staged.change_set_id, %{
+        reason: "Relay hand-off end-to-end test",
+        expected_version: staged.version,
+        acknowledged_holds: true
+      })
+  end
+
+  # Both crafts' telemetry on, one approved activation for the pair.
+  defp configure(c, catalog) do
+    crafts = [c.origin, c.relay, c.relay2]
+
+    for craft <- crafts do
+      :ok =
+        Fixtures.change_set_switches!(c.org, c.mission.mission_id, craft.spacecraft_id, %{
+          "telemetry_enabled" => true,
+          "commanding_enabled" => true
+        })
+    end
+
+    document =
+      Map.merge(SpacecraftConfigurationInput.empty(), %{
+        "catalog_revision_id" => catalog,
+        "handled_apids" => [42]
+      })
+
+    tokens =
+      for craft <- crafts, into: %{} do
+        current = Drafts.snapshot(c.mission, craft)
+
+        {:ok, _} =
+          Drafts.save(c.scope, c.mission.mission_id, craft.spacecraft_id, current.token, document)
+
+        {craft.spacecraft_id, Drafts.snapshot(c.mission, craft).token}
+      end
+
+    {:ok, request} = Review.request_many(c.scope, c.mission.mission_id, tokens)
+    {:ok, approved} = Activations.fetch_approved(request.activation_request_id)
+    {:ok, %{status: :succeeded}} = ControlActivations.execute(approved)
+  end
+end

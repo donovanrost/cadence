@@ -25,14 +25,36 @@ defmodule Cadence.Runtime.PartitionOwner.ScidRoutesCache do
 
   @type t :: %{routes: ScidRoutes.t(), built_at: integer(), refused?: boolean()}
 
-  @doc "The routes of the partition's source endpoint, built now."
-  @spec build(map(), PartitionKey.t()) :: t()
-  def build(activation, %PartitionKey{affinity: :source_endpoint, value: endpoint}) do
-    %{routes: fetch(activation, endpoint), built_at: now_ms(), refused?: false}
+  @doc """
+  The routes of the partition's source endpoint, built now. `admission` is the process that knows
+  the active generation's sources: a relay's origin whose managed endpoint isn't one of them is
+  `:unroutable` here, at decode, so a hand-off never fails for it.
+  """
+  @spec build(map(), PartitionKey.t(), pid() | nil) :: t()
+  def build(activation, partition_key, admission \\ nil)
+
+  def build(activation, %PartitionKey{affinity: :source_endpoint, value: endpoint}, admission) do
+    routes = activation |> fetch(endpoint) |> restrict_to_active(admission)
+    %{routes: routes, built_at: now_ms(), refused?: false}
   end
 
-  def build(_activation, _partition_key),
+  def build(_activation, _partition_key, _admission),
     do: %{routes: ScidRoutes.none(), built_at: now_ms(), refused?: false}
+
+  defp restrict_to_active(routes, admission) when is_pid(admission) or is_atom(admission) do
+    with true <- ScidRoutes.relay?(routes),
+         {:ok, active} <-
+           GenServer.call(admission, {:active_sources, ScidRoutes.endpoints(routes)}, 5_000) do
+      ScidRoutes.restrict(routes, active)
+    else
+      _no_relay_or_unknown -> routes
+    end
+  catch
+    # An admission that can't answer restricts nothing; a hand-off that can't be made fails loudly.
+    :exit, _unavailable -> routes
+  end
+
+  defp restrict_to_active(routes, _no_admission), do: routes
 
   @doc "Notes that a decode refused frames, so the routes are re-read soon (after `retry_ms`)."
   @spec note_refusals(t(), map()) :: t()
@@ -42,10 +64,10 @@ defmodule Cadence.Runtime.PartitionOwner.ScidRoutesCache do
   def note_refusals(cache, _decode_result), do: cache
 
   @doc "The routes to decode with, and the cache (refreshed when a relay's are stale)."
-  @spec current(t(), map(), PartitionKey.t()) :: {ScidRoutes.t(), t()}
-  def current(%{routes: routes} = cache, activation, partition_key) do
+  @spec current(t(), map(), PartitionKey.t(), pid() | nil) :: {ScidRoutes.t(), t()}
+  def current(%{routes: routes} = cache, activation, partition_key, admission \\ nil) do
     if stale?(cache) do
-      refreshed = build(activation, partition_key)
+      refreshed = build(activation, partition_key, admission)
       {refreshed.routes, refreshed}
     else
       {routes, cache}

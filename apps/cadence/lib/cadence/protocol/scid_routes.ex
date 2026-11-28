@@ -44,18 +44,19 @@ defmodule Cadence.Protocol.ScidRoutes do
 
   @doc """
   The routes of an endpoint: its craft and that craft's SCID (`nil` when it has none), and the
-  `{spacecraft_id, scid, state}` of each declared origin craft (those without a SCID can't be routed
-  to and are left out): `state` is `:active`, `:archived`, or `:unroutable` (the craft has no
-  managed source endpoint to hand its packets to). An origin may carry the endpoint it is handed to
-  as a fourth element.
+  `{spacecraft_id, scid, state, endpoint_id}` of each declared origin craft (those without a SCID
+  can't be routed to and are left out): `state` is `:active`, `:archived`, or `:unroutable` (the
+  craft has no managed source endpoint in the active runtime to hand its packets to), and
+  `endpoint_id` the managed endpoint of an active one.
   """
-  @spec new(binary(), binary() | nil, non_neg_integer() | nil, [tuple()]) :: t()
+  @spec new(binary(), binary() | nil, non_neg_integer() | nil, [
+          {binary(), non_neg_integer() | nil, :active | :archived | :unroutable, binary() | nil}
+        ]) :: t()
   def new(source_endpoint_id, own_spacecraft_id, own_scid, origins) do
     own_scid = if is_integer(own_scid), do: own_scid
 
     routes =
-      for origin <- origins,
-          {id, scid, state, endpoint} = origin_entry(origin),
+      for {id, scid, state, endpoint} <- origins,
           is_integer(scid),
           id != own_spacecraft_id,
           scid != own_scid,
@@ -70,9 +71,6 @@ defmodule Cadence.Protocol.ScidRoutes do
     }
   end
 
-  defp origin_entry({id, scid, state}), do: {id, scid, state, nil}
-  defp origin_entry({_id, _scid, _state, _endpoint} = entry), do: entry
-
   @doc "The source endpoint a relayed origin craft's packets are handed to (its managed one)."
   @spec endpoint_for(t(), binary()) :: binary() | nil
   def endpoint_for(%__MODULE__{routes: routes}, spacecraft_id) do
@@ -80,6 +78,32 @@ defmodule Cadence.Protocol.ScidRoutes do
       if route.spacecraft_id == spacecraft_id, do: route.endpoint_id
     end)
   end
+
+  @doc """
+  The routes with every origin whose managed endpoint is not in `active` (the endpoints that are
+  sources of the active runtime generation) made `:unroutable`: nothing can be handed to a
+  partition the runtime doesn't have.
+  """
+  @spec restrict(t(), MapSet.t(binary())) :: t()
+  def restrict(%__MODULE__{routes: routes} = scid_routes, %MapSet{} = active) do
+    routes =
+      Map.new(routes, fn
+        {scid, %{state: :active, endpoint_id: endpoint} = route} ->
+          if MapSet.member?(active, endpoint),
+            do: {scid, route},
+            else: {scid, %{route | state: :unroutable, endpoint_id: nil}}
+
+        other ->
+          other
+      end)
+
+    %{scid_routes | routes: routes}
+  end
+
+  @doc "The managed endpoints the routes hand packets to."
+  @spec endpoints(t()) :: [binary()]
+  def endpoints(%__MODULE__{routes: routes}),
+    do: for({_scid, %{state: :active, endpoint_id: endpoint}} <- routes, do: endpoint)
 
   @doc "Whether the endpoint declares a relay set with a routable origin."
   @spec relay?(t()) :: boolean()

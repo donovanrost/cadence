@@ -52,7 +52,9 @@ defmodule Cadence.Control.ScidRoutes do
     end
   end
 
-  # The managed endpoint of each active origin, confirmed in one read; none is `:unroutable`.
+  # The managed endpoint of each active origin, confirmed in one read; none is `:unroutable`. (That
+  # the endpoint is a source of the ACTIVE runtime generation is the runtime's to say: the
+  # partition asks its admission, `ScidRoutesCache`.)
   defp with_endpoints([], _organization_id, _mission_id), do: []
 
   defp with_endpoints(origins, organization_id, mission_id) do
