@@ -15,7 +15,6 @@ defmodule Cadence.Architecture.SourceSize do
   @source_globs [
     "apps/*/lib/**/*.ex",
     "apps/*/test/**/*.{ex,exs}",
-    "apps/*/browser_test/**/*.{ex,exs}",
     "packages/*/lib/**/*.ex",
     "packages/*/test/**/*.{ex,exs}"
   ]
@@ -155,7 +154,7 @@ defmodule Cadence.Architecture.SourceSize do
   defp test_name(_args), do: "test"
 
   defp source_kind(path) do
-    if String.contains?(path, ["/test/", "/browser_test/"]) do
+    if String.contains?(path, "/test/") do
       :test
     else
       :production

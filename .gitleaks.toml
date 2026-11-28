@@ -17,7 +17,7 @@ secretGroup = 1
     condition = "AND"
     regexTarget = "secret"
     paths = [
-      '''(?:^|/)(?:test|browser_test)/''',
+      '''(?:^|/)test/''',
       '''(?:\.test\.|\.spec\.|\.test-support\.)[cm]?[jt]sx?$''',
     ]
     regexes = [
@@ -125,7 +125,7 @@ secretGroup = 1
     condition = "AND"
     regexTarget = "secret"
     paths = [
-      '''(?:^|/)(?:test|browser_test)/''',
+      '''(?:^|/)test/''',
       '''(?:\.test\.|\.spec\.|\.test-support\.)[cm]?[jt]sx?$''',
     ]
     regexes = [

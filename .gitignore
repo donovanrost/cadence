@@ -27,6 +27,10 @@ cadence-*.tar
 
 # The console build (frontend/apps/console).
 /apps/cadence_web/priv/static/console/
+
+# Nothing is built into priv/static/assets since the LiveView host left (#668). Ignore it so a
+# stale local build from before then can't be committed again.
+/apps/cadence_web/priv/static/assets/
 /priv/telemetry_logs/
 /var/
 .DS_Store
