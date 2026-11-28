@@ -103,6 +103,10 @@ describe("K1 per-contact booking (api 8e)", () => {
       }).text,
     ).toBe("marked not booked by Mira K. at 10:52Z");
     expect(reasonWords("provider_declined").text).toBe('the provider answered "declined"');
+    expect(reasonWords("missing_provider_spacecraft_reference")).toEqual({
+      text: "Cadence has no provider name for this spacecraft. Set its provider spacecraft reference",
+      next: null,
+    });
     expect(reasonWords("mission_provider_archived")).toEqual({
       text: "this mission's provider for that station is archived",
       next: "setup",
