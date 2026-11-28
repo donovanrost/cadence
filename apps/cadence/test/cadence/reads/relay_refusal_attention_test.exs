@@ -144,6 +144,52 @@ defmodule Cadence.Reads.RelayRefusalAttentionTest do
            } = row
   end
 
+  test "the statements it adds don't grow with the craft", c do
+    for n <- 1..5, do: refusal!(c, "few-#{n}")
+
+    load = fn ->
+      Cadence.Platform.ReadMemo.with_memo(fn ->
+        {RelayRefusalAttention.items(c.org, c.mission),
+         RelayRefusalAttention.counts(c.org, c.mission)}
+      end)
+    end
+
+    _warm = load.()
+    few = statements(load)
+
+    for n <- 1..200, do: refusal!(c, "many-#{n}")
+    _warm = load.()
+    many = statements(load)
+
+    assert few == many
+    # The items and the counts share one read of the open refusals.
+    assert few <= 8
+  end
+
+  defp statements(fun) do
+    parent = self()
+    ref = make_ref()
+
+    :telemetry.attach(
+      {__MODULE__, ref},
+      [:cadence, :repo, :query],
+      fn _event, _measurements, _metadata, _config -> send(parent, {ref, :query}) end,
+      nil
+    )
+
+    fun.()
+    :telemetry.detach({__MODULE__, ref})
+    count(ref, 0)
+  end
+
+  defp count(ref, n) do
+    receive do
+      {^ref, :query} -> count(ref, n + 1)
+    after
+      0 -> n
+    end
+  end
+
   defp heard!(c, craft, at) do
     n = System.unique_integer([:positive])
     evidence_id = "heard-evidence-#{n}"
