@@ -650,16 +650,29 @@ defmodule Cadence.Runtime.PartitionOwner do
     end
   end
 
-  # Retain one result for the ordered journal consumer. A downstream failure or
-  # lost acknowledgement may retry this exact range after the decoder advanced.
-  # Reuse its result without applying the bytes or managed applications twice.
-  defp process_raw_evidence_reply(
-         %RawEvidence{} = raw_evidence,
-         %{last_journal_result: %{raw_evidence: raw_evidence} = result} = state
-       ),
-       do: reroute_relayed(result, state)
-
+  # Retain one result per journal stream for the ordered journal consumer. A downstream failure or
+  # lost acknowledgement may retry this exact range after the decoder advanced. Reuse its result
+  # without applying the bytes or managed applications twice. Per stream: a partition serves every
+  # journal stream of its endpoint, and one stream's evidence must not make another's retry look
+  # like a rewind (its effects would be lost).
   defp process_raw_evidence_reply(%RawEvidence{} = raw_evidence, state) do
+    case retained_journal_result(state, raw_evidence) do
+      {:ok, result} -> reroute_relayed(result, state)
+      :none -> decode_and_process(raw_evidence, state)
+    end
+  end
+
+  defp retained_journal_result(state, raw_evidence) do
+    with stream when is_binary(stream) <- StreamMarks.stream(raw_evidence),
+         %{raw_evidence: ^raw_evidence} = result <-
+           state |> Map.get(:last_journal_results, %{}) |> Map.get(stream) do
+      {:ok, result}
+    else
+      _not_retained -> :none
+    end
+  end
+
+  defp decode_and_process(%RawEvidence{} = raw_evidence, state) do
     # A stream read again from an earlier offset starts from a fresh decoder, and what this
     # partition already applied is not applied again (StreamMarks).
     state = StreamMarks.before_decode(state, raw_evidence)
@@ -959,6 +972,11 @@ defmodule Cadence.Runtime.PartitionOwner do
     {:stop, {:shutdown, {:admission_lost, reason}}, state}
   end
 
+  # A stream's consumer settled: forget what is kept per stream (StreamMarks.release/2).
+  def handle_info({:semantic_stream_released, stream}, state) do
+    {:noreply, StreamMarks.release(state, stream)}
+  end
+
   def handle_info(:semantic_snapshot_tick, state) do
     case SemanticSnapshots.tick(state) do
       {:ok, next_state} ->
@@ -1200,8 +1218,6 @@ defmodule Cadence.Runtime.PartitionOwner do
     do: handle_processing_reply({:error, reason}, state)
 
   defp handle_processing_reply({:ok, processing_result, next_state}, _state) do
-    metadata = processing_result.raw_evidence.metadata || %{}
-
     next_state =
       StreamMarks.note(
         next_state,
@@ -1220,10 +1236,18 @@ defmodule Cadence.Runtime.PartitionOwner do
       )
 
     next_state =
-      if Map.has_key?(metadata, "journal_stream_id") or Map.has_key?(metadata, :journal_stream_id) do
-        Map.put(next_state, :last_journal_result, processing_result)
-      else
-        Map.delete(next_state, :last_journal_result)
+      case StreamMarks.stream(processing_result.raw_evidence) do
+        stream when is_binary(stream) ->
+          retained = Map.get(next_state, :last_journal_results, %{})
+
+          Map.put(
+            next_state,
+            :last_journal_results,
+            Map.put(retained, stream, processing_result)
+          )
+
+        _no_journal_stream ->
+          next_state
       end
 
     {:reply, {:ok, processing_result}, next_state}

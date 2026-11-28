@@ -119,6 +119,22 @@ defmodule Cadence.Runtime.IngressJournalSnapshotGateTest do
     assert resume(journal) == a.end_offset
   end
 
+  # #1078 E1b-2: a partition keeps bookkeeping per stream, and forgets it when the stream's consumer
+  # settles (and only then: a consumer that stops to replay will read the stream again).
+  @tag :tmp_dir
+  test "a consumer that settles tells the partitions that processed its stream", ctx do
+    %{consumer: consumer, entries: [a]} = start_stream(ctx.tmp_dir, 1)
+    SemanticSnapshotNotifier.subscribe_release(a.stream_id)
+
+    {_raw, ref} = next_batch()
+    persisted(consumer, ref, nil)
+    refute_receive {:semantic_stream_released, _}, 50
+
+    assert {:ok, %{status: :quiesced}} = IngressJournalConsumer.quiesce(consumer)
+    assert_receive {:semantic_stream_released, stream_id}
+    assert stream_id == a.stream_id
+  end
+
   @tag :tmp_dir
   test "a partition that stopped after its final snapshot stops pinning the journal", ctx do
     %{journal: journal, consumer: consumer, entries: [a, b]} = start_stream(ctx.tmp_dir, 2)

@@ -583,6 +583,9 @@ defmodule Cadence.Runtime.IngressJournalConsumer do
     settlement = quiescence_settlement(state)
     Enum.each(state.quiesce_waiters, &GenServer.reply(&1, {:ok, settlement}))
 
+    # The stream is settled: the partitions that processed it forget what they keep per stream.
+    if is_binary(state.stream_id), do: SemanticSnapshotNotifier.released(state.stream_id)
+
     %{state | lifecycle_status: :quiesced, quiesce_waiters: []}
   end
 

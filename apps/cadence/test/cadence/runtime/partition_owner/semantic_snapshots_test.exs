@@ -196,7 +196,8 @@ defmodule Cadence.Runtime.PartitionOwner.SemanticSnapshotsTest do
     assert SemanticSnapshots.replay_floor(%{@stream => 90}, stored.applied_through) ==
              %{@stream => 100}
 
-    # A snapshot from before the field has no applied offsets: the floor is the resume offset.
+    # A stream with no applied offset (never snapshotted, or still being tracked) floors at the resume
+    # offset, and the floor is never below it.
     assert SemanticSnapshots.replay_floor(%{@stream => 90}, %{}) == %{@stream => 90}
     assert SemanticSnapshots.replay_floor(%{@stream => 90}, %{@stream => 80}) == %{@stream => 90}
   end

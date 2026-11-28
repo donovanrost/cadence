@@ -39,6 +39,7 @@ defmodule Cadence.Runtime.PartitionOwner.StreamMarks do
 
   alias Cadence.Ingress.RawEvidence
   alias Cadence.Protocol.TMFrameIngress
+  alias Cadence.Runtime.SemanticSnapshotNotifier
 
   @doc "The state to process `evidence` with: after a rewind, a fresh decoder and a raised floor."
   @spec before_decode(map(), RawEvidence.t()) :: map()
@@ -86,12 +87,55 @@ defmodule Cadence.Runtime.PartitionOwner.StreamMarks do
          stream when is_binary(stream) <- stream_id(evidence),
          end_offset when is_integer(end_offset) <- metadata(evidence, :journal_end_offset) do
       mark = %{end: end_offset, applied: applied || end_offset}
-      marks = Map.update(marks(state), stream, mark, &advance(&1, mark))
-      Map.put(state, :stream_marks, marks)
+      known = marks(state)
+      # A stream seen for the first time: ask to be told when its consumer settles.
+      unless Map.has_key?(known, stream), do: SemanticSnapshotNotifier.subscribe_release(stream)
+      Map.put(state, :stream_marks, Map.update(known, stream, mark, &advance(&1, mark)))
     else
       _no_journal_position -> state
     end
   end
+
+  @doc """
+  Forgets a stream whose consumer settled (its contact ended, or the node drained): its marks, its
+  retained results, and what the semantic state tracks per stream (resume offsets, applied offsets,
+  the replay floor), so a long-lived partition doesn't grow one entry per stream for good and its
+  snapshot doesn't carry them. A snapshot that would differ is marked dirty.
+
+  A stream read again after this (a consumer restarted on a sealed journal) is not recognised as a
+  rewind: the same window as a partition restarting while persistence is in flight, and as
+  recovery today.
+  """
+  @spec release(map(), binary()) :: map()
+  def release(state, stream) when is_binary(stream) do
+    tracked? =
+      Map.has_key?(Map.get(state, :semantic_resume, %{}), stream) or
+        Map.has_key?(Map.get(state, :semantic_applied, %{}), stream)
+
+    state
+    |> drop(:stream_marks, stream)
+    |> drop(:last_relayed_results, stream)
+    |> drop(:last_journal_results, stream)
+    |> drop(:semantic_resume, stream)
+    |> drop(:semantic_applied, stream)
+    |> drop(:semantic_replay_floor, stream)
+    |> then(fn released ->
+      if tracked? and Map.get(released, :semantic_writer),
+        do: Map.put(released, :semantic_dirty?, true),
+        else: released
+    end)
+  end
+
+  defp drop(state, key, stream) do
+    case Map.get(state, key) do
+      %{} = map -> Map.put(state, key, Map.delete(map, stream))
+      _none -> state
+    end
+  end
+
+  @doc "The journal stream an evidence belongs to, if it has a journal position."
+  @spec stream(RawEvidence.t()) :: binary() | nil
+  def stream(%RawEvidence{} = evidence), do: stream_id(evidence)
 
   # A replay session's clock is a replay clock.
   defp live?(%{timer_service: %{clock: %{mode: :replay}}}), do: false

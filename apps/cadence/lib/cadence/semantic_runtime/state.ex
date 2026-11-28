@@ -13,7 +13,7 @@ defmodule Cadence.SemanticRuntime.State do
   of the earliest incomplete frame or packet), which can be far earlier than packets already
   completed and applied after it (a frame holding a whole packet and the start of another; one
   virtual channel complete while another is partial). Skipping from the resume offset would apply
-  those twice. A snapshot written before this field has none, and recovers with the resume offset.
+  those twice.
   """
 
   defstruct latest: %{},

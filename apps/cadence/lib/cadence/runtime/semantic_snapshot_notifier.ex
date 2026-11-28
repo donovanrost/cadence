@@ -86,5 +86,33 @@ defmodule Cadence.Runtime.SemanticSnapshotNotifier do
     :ok
   end
 
+  @doc """
+  Subscribes the calling partition to the release of `stream_id`: its consumer has settled (the
+  stream's contact ended or the node drained), so the partition can forget what it keeps per
+  stream (`Cadence.Runtime.PartitionOwner.StreamMarks.release/2`).
+  """
+  @spec subscribe_release(binary()) :: :ok
+  def subscribe_release(stream_id) when is_binary(stream_id) do
+    group = {:release, stream_id}
+
+    if running?() and self() not in :pg.get_local_members(@scope, group) do
+      :pg.join(@scope, group, self())
+    end
+
+    :ok
+  end
+
+  @doc "`stream_id`'s consumer settled: the partitions that processed it forget it."
+  @spec released(binary()) :: :ok
+  def released(stream_id) when is_binary(stream_id) do
+    if running?() do
+      for partition <- :pg.get_members(@scope, {:release, stream_id}) do
+        send(partition, {:semantic_stream_released, stream_id})
+      end
+    end
+
+    :ok
+  end
+
   defp running?, do: Process.whereis(@scope) != nil
 end

@@ -174,7 +174,7 @@ defmodule Cadence.Runtime.PartitionOwner.SemanticSnapshots do
 
   @doc """
   The offsets a recovery (or a live rewind) skips below, per stream: what the state includes
-  (`applied_through`), never below the resume offset, which is what an older snapshot holds.
+  (`applied_through`), never below the resume offset.
   """
   @spec replay_floor(map(), map()) :: map()
   def replay_floor(resume, applied) when is_map(resume) and is_map(applied),
