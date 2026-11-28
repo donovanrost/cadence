@@ -14,6 +14,8 @@ const vbat = (raw: RawLimitState) =>
     limit_state: "critical",
     raw_limit_state: raw,
     received_at: "2026-11-08T02:41:15Z",
+    source: "ground_limit",
+    evaluated_at: "2026-11-08T02:41:00Z",
   }) as const;
 
 describe("deriveQueue", () => {

@@ -3,6 +3,7 @@ import { RouterLink } from "vue-router";
 import { formatCount, formatDuration, ApStatusMark, ApTable, type ApColumn } from "@/ui";
 import type { FleetSpacecraft } from "./api.ts";
 import { useCoarseNow } from "./coarseClock.ts";
+import { worstPointLabel } from "./worstPoint.ts";
 import { nextContact } from "./filters.ts";
 import { fleetOpState, fleetStateWord } from "./matrix.ts";
 
@@ -76,7 +77,7 @@ const rowState = (sc: FleetSpacecraft) =>
     <template #cell-state="{ row }">
       <span class="inline-flex items-center gap-2" :class="tint(row)">
         <ApStatusMark :state="fleetOpState(row.state)" />{{ fleetStateWord(row.state)
-        }}<template v-if="row.worst_point"> · {{ row.worst_point.point_name }}</template>
+        }}<template v-if="row.worst_point"> · {{ worstPointLabel(row.worst_point, now) }}</template>
       </span>
     </template>
     <template #cell-orbit="{ row }">{{ orbit(row) }}</template>

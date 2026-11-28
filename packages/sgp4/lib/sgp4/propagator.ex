@@ -1,23 +1,29 @@
 defmodule Sgp4.Propagator do
   @moduledoc """
-  SGP4 propagation (Vallado 2006 `sgp4`, near-earth branch, WGS72): position (km) and velocity
+  SGP4 and SDP4 propagation (Vallado 2006 `sgp4`, WGS72): position (km) and velocity
   (km/s) in TEME at `t` minutes from the element-set epoch.
 
   Errors follow Vallado's codes: 1 `:mean_elements_out_of_range` (mean eccentricity at or above 1,
   or below −0.001), 2 `:mean_motion_not_positive`, 4 `:semi_latus_rectum_negative` and 6
-  `:decayed` (the radius fell below one earth radius). Code 3 is deep space only and code 5 is no
-  longer raised by the reference.
+  `:decayed` (the radius fell below one earth radius). Code 3 is
+  `:perturbed_eccentricity_out_of_range` in SDP4. Code 5 is no longer raised by the reference.
   """
 
   import Sgp4.Constants
 
+  alias Sgp4.DeepSpace.{Periodics, Resonance}
   alias Sgp4.Satellite
 
   @index Satellite.coefficient_names() |> Enum.with_index() |> Map.new()
+  @compile {:inline, angles: 3, osculating: 7}
 
   # A coefficient by name, compiled to `elem/2` at its index in the satellite's tuple.
   defmacrop k(coefficients, name) do
     quote do: elem(unquote(coefficients), unquote(Map.fetch!(@index, name)))
+  end
+
+  defmacrop put_k(coefficients, name, value) do
+    quote do: put_elem(unquote(coefficients), unquote(Map.fetch!(@index, name)), unquote(value))
   end
 
   @type vector :: {float(), float(), float()}
@@ -25,7 +31,7 @@ defmodule Sgp4.Propagator do
   @vkmpersec 6378.135 * (60.0 / :math.sqrt(6378.135 * 6378.135 * 6378.135 / 398_600.8)) / 60.0
 
   @spec propagate(Satellite.t(), number()) :: {:ok, vector(), vector()} | {:error, atom()}
-  def propagate(%Satellite{no: no, ecco: ecco} = sat, t) when is_number(t) do
+  def propagate(%Satellite{deep_space: nil, no: no, ecco: ecco} = sat, t) when is_number(t) do
     s = sat.coefficients
     t = t * 1.0
     {mm, argpm, nodem, tempa, tempe, templ} = secular(s, sat.isimp, t)
@@ -39,6 +45,56 @@ defmodule Sgp4.Propagator do
       em >= 1.0 or em < -0.001 -> {:error, :mean_elements_out_of_range}
       true -> periodics({s, sat.inclo}, am, nm, max(em, 1.0e-6), mm + no * templ, argpm, nodem)
     end
+  end
+
+  def propagate(%Satellite{} = sat, t) when is_number(t) do
+    t = t * 1.0
+    {periodic, {dedt, didt, dmdt, domdt, dnodt}, resonance} = sat.deep_space
+    {mm, argpm, nodem, tempa, tempe, templ} = secular(sat.coefficients, true, t)
+    argpm = argpm + domdt * t
+    nodem = nodem + dnodt * t
+
+    {mm, nm} =
+      Resonance.apply(resonance, t, sat.no, sat.gmst_epoch, {mm + dmdt * t, argpm, nodem})
+
+    em = sat.ecco + dedt * t - tempe
+
+    cond do
+      nm <= 0.0 ->
+        {:error, :mean_motion_not_positive}
+
+      em >= 1.0 or em < -0.001 ->
+        {:error, :mean_elements_out_of_range}
+
+      true ->
+        am = :math.pow(xke() / nm, x2o3()) * tempa * tempa
+        nm = xke() / :math.pow(am, 1.5)
+        incl = sat.inclo + didt * t
+        {mm, argpm, nodem} = angles(mm + sat.no * templ, argpm, nodem)
+        elements = Periodics.perturb(periodic, t, {max(em, 1.0e-6), incl, mm, argpm, nodem})
+        deep_osculating(sat.coefficients, am, nm, elements)
+    end
+  end
+
+  defp deep_osculating(_s, _am, _nm, {e, _incl, _m, _argp, _node}) when e < 0.0 or e >= 1.0,
+    do: {:error, :perturbed_eccentricity_out_of_range}
+
+  defp deep_osculating(s, am, nm, {e, incl, m, argp, node}) do
+    sinio = :math.sin(incl)
+    cosio = :math.cos(incl)
+    cosio2 = cosio * cosio
+
+    s =
+      s
+      |> put_k(:aycof, -0.5 * j3oj2() * sinio)
+      |> put_k(:xlcof, xlcof(cosio, sinio))
+      |> put_k(:con41, 3.0 * cosio2 - 1.0)
+      |> put_k(:x1mth2, 1.0 - cosio2)
+      |> put_k(:x7thm1, 7.0 * cosio2 - 1.0)
+      |> put_k(:sinio, sinio)
+      |> put_k(:cosio, cosio)
+
+    osculating({s, incl}, am, nm, e, m, argp, node)
   end
 
   # Secular gravity and atmospheric drag.
@@ -70,13 +126,21 @@ defmodule Sgp4.Propagator do
   end
 
   # Long-period periodics, Kepler's equation, short-period periodics and the orientation vectors.
-  defp periodics({s, _inclo} = sat, am, nm, em, mm, argpm, nodem) do
+  defp periodics(sat, am, nm, em, mm, argpm, nodem) do
+    {mm, argpm, nodem} = angles(mm, argpm, nodem)
+    osculating(sat, am, nm, em, mm, argpm, nodem)
+  end
+
+  defp angles(mm, argpm, nodem) do
     xlm = mm + argpm + nodem
     nodem = fmod(nodem)
     argpm = fmod(argpm)
     xlm = fmod(xlm)
     mm = fmod(xlm - argpm - nodem)
+    {mm, argpm, nodem}
+  end
 
+  defp osculating({s, _inclo} = sat, am, nm, em, mm, argpm, nodem) do
     axnl = em * :math.cos(argpm)
     temp = 1.0 / (am * (1.0 - em * em))
     aynl = em * :math.sin(argpm) + temp * k(s, :aycof)

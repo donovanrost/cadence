@@ -47,7 +47,8 @@ export const scopeKindOptions = options({
   spacecraft: "Spacecraft",
   contact: "Contact",
   ground_station: "Ground station",
-  source_endpoint: "Source endpoint",
+  // #1189: it scopes by the endpoint data arrived on (a relay's for what it carried), not the craft.
+  source_endpoint: "Source endpoint (where data arrived)",
   transport: "Transport",
   link: "Link",
 });

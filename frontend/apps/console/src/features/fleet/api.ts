@@ -34,6 +34,13 @@ const worstPoint = d.object({
   limit_state: limitState,
   raw_limit_state: d.nullable(d.known(rawLimitStates)),
   received_at: d.nullable(d.timestamp),
+  /**
+   * #926: a live alarm (catalog_monitoring: value and raw_limit_state are null) or a ground-limit
+   * result; a source this console doesn't know reads "unrecognized" and claims neither (#927).
+   */
+  source: d.known(["catalog_monitoring", "ground_limit"] as const),
+  /** When the ground-limit evaluation ran (not when its sample arrived); null for a live alarm. */
+  evaluated_at: d.nullable(d.timestamp),
 });
 
 const profile = d.object({

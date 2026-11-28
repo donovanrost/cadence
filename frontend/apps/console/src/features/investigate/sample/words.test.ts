@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vite-plus/test";
 import { sampleOf, statusOnly } from "./fixtures.ts";
-import { cameInThrough, laterBy, realmLine, sampleRows, sampleTime, statusView } from "./words.ts";
+import {
+  cameInThrough,
+  laterBy,
+  originLine,
+  realmLine,
+  sampleRows,
+  sampleTime,
+  statusView,
+  technicalRows,
+} from "./words.ts";
 
 const today = "2026-11-08";
 const rows = (...a: Parameters<typeof sampleOf>) =>
@@ -96,6 +105,60 @@ describe("ux U80: the Sample aside's rows", () => {
     );
     expect(realm({ realm: "rehearsal" })).toBe("Rehearsal");
     expect(realm({ realm: "simulation" })).toBe("Simulation");
+  });
+});
+
+describe("where the sample's packet came from (#1078 E1a, #1189 decided)", () => {
+  const relayed = {
+    origin: {
+      v: 1,
+      kind: "relayed",
+      source_endpoint_id: "ep-relay-3",
+      scid: 21,
+      vcid: 3,
+      map_id: null,
+      apid: 42,
+      relay: { via_source_endpoint_id: "ep-relay-3", via_scid: 7 },
+    },
+    origin_reason: null,
+  };
+  const craft = "EARENDIL-014 (SCID 21)";
+
+  it("a relayed sample names the relay it arrived through and its origin craft", () => {
+    const s = sampleOf(relayed, { endpoint_label: "RELAY-3 downlink" });
+    expect(originLine(s, craft)).toBe(
+      "Relayed via RELAY-3 downlink · origin EARENDIL-014 (SCID 21)",
+    );
+    expect(sampleRows(s, today, craft).at(-1)).toMatchObject({ label: "Origin" });
+    // An unnamed relay is said, never its id; without the page's craft, the origin's SCID.
+    expect(originLine(sampleOf(relayed, { endpoint_label: null }), null)).toBe(
+      "Relayed via a relay Cadence can't name · origin SCID 21",
+    );
+  });
+
+  it("a direct sample needs no Origin row", () => {
+    expect(originLine(sampleOf(), craft)).toBeNull();
+    expect(rows().map(([label]) => label)).not.toContain("Origin");
+  });
+
+  it("no origin says why, never a guess", () => {
+    const why = (origin_reason: string) =>
+      originLine(sampleOf({ origin: null, origin_reason }), craft);
+    expect(why("packet_not_archived")).toBe("Not known: its packet is no longer in the archive");
+    expect(why("origin_not_recorded")).toBe(
+      "Not recorded: its packet was archived before origins were kept",
+    );
+    expect(why("timer_triggered")).toBe("None: a timer produced this value, not a packet");
+    expect(why("archive_unavailable")).toBe(
+      "Not known: Cadence couldn't read the archive just now",
+    );
+    expect(why("moon_bounce")).toBe("Not known (moon bounce)");
+  });
+
+  it("Technical details carry the relay's endpoint id and where in the frame it was", () => {
+    const t = technicalRows(sampleOf(relayed)).map((r) => [r.label, r.value]);
+    expect(t).toContainEqual(["Relay endpoint id", "ep-relay-3"]);
+    expect(t).toContainEqual(["Packet origin", "SCID 21 · VC 3 · APID 42"]);
   });
 });
 

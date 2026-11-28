@@ -1,7 +1,12 @@
 import type { PointId } from "@/api/index.ts";
 import type { OpState } from "@/ui";
 import type { Alarm, Thresholds } from "@/features/alarms/index.ts";
-import { fleetOpState, fleetStateWord, type FleetSpacecraft } from "@/features/fleet/index.ts";
+import {
+  fleetOpState,
+  fleetStateWord,
+  worstPointLabel,
+  type FleetSpacecraft,
+} from "@/features/fleet/index.ts";
 import type { History, LimitIntervals } from "./api.ts";
 import { runs, type LimitSegment, type SeriesPoint, type TimeWindow } from "@/ui";
 
@@ -198,6 +203,8 @@ export function sisters(
 export function heroStatus(
   sc: FleetSpacecraft,
   alarms: readonly Alarm[] | null,
+  /** The fleet read's own time, for how long ago a ground limit was checked (#927). */
+  now: number = Date.now(),
 ): { state: OpState; label: string } {
   const active = (alarms ?? []).filter((a) => a.active);
   const worst =
@@ -210,7 +217,10 @@ export function heroStatus(
   }
   const point = sc.worst_point;
   const word = fleetStateWord(sc.state);
-  return { state: fleetOpState(sc.state), label: point ? `${word} · ${point.point_name}` : word };
+  return {
+    state: fleetOpState(sc.state),
+    label: point ? `${word} · ${worstPointLabel(point, now)}` : word,
+  };
 }
 
 /** `−0.43` per hour: two decimals, U+2212 for negatives. */

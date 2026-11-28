@@ -28,6 +28,10 @@ defmodule Cadence.Runtime.PartitionOwner.ScidRoutesCacheTest do
     previous = Application.get_env(:cadence, :scid_routes)
     :persistent_term.put({Builder, :owner}, self())
     edit(7, [])
+    # No test reads the real builder (`Control.ScidRoutes`, which queries the database from a unit
+    # test that owns no sandbox connection: the flake of #1241's CI). A test that needs other
+    # clocks calls `configure/1` again; the one with no module deletes the setting itself.
+    configure(refresh_ms: 60_000, idle_refresh_ms: 300_000, retry_ms: 60_000)
 
     on_exit(fn ->
       :persistent_term.erase({Builder, :owner})

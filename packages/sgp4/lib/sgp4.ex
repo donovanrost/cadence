@@ -1,8 +1,8 @@
 defmodule Sgp4 do
   @moduledoc """
-  Near-earth SGP4 in pure Elixir: a port of Vallado's 2006 reference implementation (WGS72,
-  improved mode), checked against Vallado's verification set. Deep-space element sets (a period
-  of 225 minutes or more) are refused with `:deep_space_not_supported` until SDP4 lands.
+  SGP4 and SDP4 in pure Elixir: a port of Vallado's 2006 reference implementation (WGS72,
+  improved mode), checked against Vallado's verification set. Initialization selects SDP4
+  for periods of 225 minutes or more after correcting the mean motion.
 
       {:ok, sat} = Sgp4.init(elements)
       {:ok, position_km, velocity_km_s} = Sgp4.propagate(sat, minutes_since_epoch)
