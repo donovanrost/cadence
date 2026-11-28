@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { ApButton, ApSelect, type ApSelectOption } from "@/ui";
+import type { HistoryCounts } from "./api.ts";
 import type { HistoryQuery } from "./history.ts";
 import HistoryStateFilter from "./HistoryStateFilter.vue";
 import { filterLine, type HistoryNames, type RowCounts } from "./words.ts";
@@ -14,9 +15,10 @@ const props = defineProps<{
   spacecraft: readonly ApSelectOption<string>[];
   stations: readonly ApSelectOption<string>[];
   names: HistoryNames;
-  /** Rows shown, or null while the week loads (the line waits rather than say 0). */
+  /** The whole filtered week's rows, or null while it loads (the line waits rather than say 0). */
   counts: RowCounts | null;
-  short: boolean;
+  /** #907: each bucket's count over the filtered week, for the State options. */
+  history: HistoryCounts | null;
 }>();
 const emit = defineEmits<{ filter: [patch: Record<string, string | undefined>] }>();
 const ALL = "all";
@@ -55,10 +57,14 @@ const filtered = computed(
           @update:model-value="(v) => pick('station', v)"
         />
       </div>
-      <HistoryStateFilter :chosen="query.states" @state="(k) => emit('filter', { state: k })" />
+      <HistoryStateFilter
+        :chosen="query.states"
+        :counts="history"
+        @state="(k) => emit('filter', { state: k })"
+      />
     </div>
     <div v-if="filtered" class="flex flex-wrap items-center gap-3 text-sm text-text-3">
-      <span v-if="counts">{{ filterLine(counts, short, names) }}</span>
+      <span v-if="counts">{{ filterLine(counts, names) }}</span>
       <ApButton
         size="compact"
         variant="ghost"

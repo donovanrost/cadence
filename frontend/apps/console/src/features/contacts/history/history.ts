@@ -1,7 +1,7 @@
 import type { LocationQuery } from "vue-router";
-import { contactState, type ContactState } from "@/features/scheduling/index.ts";
+import { contactStateWord } from "@/features/scheduling/index.ts";
 import type { Pass } from "../api.ts";
-import { isHandStarted, type HandStartedContact } from "../handStarted.ts";
+import type { HandStartedContact } from "../handStarted.ts";
 
 /**
  * Contacts › History (§11c(C) A12, ux U78): booked passes whose window has started, newest first,
@@ -29,26 +29,39 @@ export function mondayOf(t: number): number {
 export const HAND_STARTED_LISTED = true;
 
 /**
- * The State filter (U78): the console's contact-state words, never raw lifecycles, each with the
- * reservation states it sends as `states=`. Unknown sends unknown + failed; Confirmed and In contact
- * both send confirmed + active, and rows are split by phase on the client (contactState).
+ * #907: the server's History buckets (contacts.md "History view"), one per row as
+ * `history_state` and counted whole-window in `history_counts`. `not_started` is a hand-started
+ * contact that never went live: a count and a row word, never a filter.
  */
-export const stateFilters = [
-  { key: "requesting", word: "Requesting", states: ["requesting"] },
-  { key: "requested", word: "Requested", states: ["pending"] },
-  { key: "confirmed", word: "Confirmed", states: ["confirmed", "active"] },
-  { key: "in_contact", word: "In contact", states: ["confirmed", "active"] },
-  { key: "ended", word: "Ended · not verified", states: ["completed"] },
-  { key: "rejected", word: "Rejected", states: ["rejected"] },
-  { key: "unknown", word: "Unknown", states: ["unknown", "failed"] },
-  { key: "canceling", word: "Canceling", states: ["canceling"] },
-  // An archive cancellation is canceled in History's buckets (#907); the row keeps its own words.
-  { key: "canceled", word: "Canceled", states: ["canceled", "abandoned_by_archive"] },
-] as const satisfies readonly {
-  key: ContactState;
-  word: string;
-  states: readonly Pass["state"][];
-}[];
+export const historyStates = [
+  "requesting",
+  "requested",
+  "confirmed",
+  "in_contact",
+  "ended",
+  "rejected",
+  "unknown",
+  "canceling",
+  "canceled",
+  "not_started",
+] as const;
+export type HistoryState = (typeof historyStates)[number];
+export type SelectableState = Exclude<HistoryState, "not_started">;
+
+/** The State filter (U78): the buckets a person can choose, in this order, sent as history_states. */
+export const stateFilters: readonly Readonly<{ key: SelectableState; word: string }>[] = (
+  [
+    "requesting",
+    "requested",
+    "confirmed",
+    "in_contact",
+    "ended",
+    "rejected",
+    "unknown",
+    "canceling",
+    "canceled",
+  ] as const
+).map((key) => ({ key, word: contactStateWord[key] }));
 
 export type StateFilter = (typeof stateFilters)[number];
 export type StateFilterKey = StateFilter["key"];
@@ -95,16 +108,11 @@ export function parseStateFilters(v: string | null): StateFilter[] {
   return stateFilters.filter((f) => keys.has(f.key));
 }
 
-/**
- * What `states=` sends for the chosen words: the union of their reservation states, or null. With
- * hand-started rows listed, Ended also sends `stopped` (a contact's own word, fe-ops' review);
- * 'Not started' (defined) has no filter option.
- */
-export function apiStates(chosen: readonly StateFilter[], handStarted = HAND_STARTED_LISTED) {
-  if (chosen.length === 0) return null;
-  const states: string[] = chosen.flatMap((f) => f.states);
-  if (handStarted && chosen.some((f) => f.key === "ended")) states.push("stopped");
-  return [...new Set(states)];
+/** What `history_states=` sends for the chosen words, or null for every bucket. */
+export function apiHistoryStates(
+  chosen: readonly StateFilter[],
+): readonly SelectableState[] | null {
+  return chosen.length === 0 ? null : chosen.map((f) => f.key);
 }
 
 export function parseHistoryQuery(q: LocationQuery, now: number): HistoryQuery {
@@ -132,73 +140,12 @@ export function stepWeek(week: string, by: number, now: number): string | null {
   return next > mondayOf(now) ? null : isoDay(next);
 }
 
-/** The week's UTC days that have begun, for re-reading a truncated week a day at a time. */
-export function weekDays(span: WeekSpan): { from: number; to: number }[] {
-  const days: { from: number; to: number }[] = [];
-  for (let t = span.from; t < span.to; t += DAY_MS) {
-    days.push({ from: t, to: Math.min(t + DAY_MS, span.to) });
-  }
-  return days;
-}
-
-/** A History row: a reservation's pass, or a hand-started contact (U78, `booked: false`). */
-export type HistoryRow = Pass | HandStartedContact;
-
 /**
- * A hand-started contact that never went live (api's `not_started`: defined, or stopped by Cadence's
- * never-started sweep); before the key ships, state `defined` says so.
+ * A History row: a reservation's pass, or a hand-started contact (U78, `booked: false`), with the
+ * server's bucket for it (#907). A bucket this console doesn't know yet reads "unrecognized".
  */
-export function neverLive(row: HistoryRow): boolean {
-  return isHandStarted(row) && (row.not_started ?? row.state === "defined");
-}
+export type HistoryRow = (Pass | HandStartedContact) &
+  Readonly<{ history_state: HistoryState | "unrecognized" }>;
 
-/**
- * The State word a row reads under (U78): a pass by lead's contactState; a hand-started contact by
- * its own lifecycle (active is in contact, completed and stopped have ended); one that never went
- * live has no contact word ('Not started') and matches no State filter.
- */
-export function rowStateKey(row: HistoryRow): ContactState | null {
-  if (!isHandStarted(row)) return contactState(row);
-  if (neverLive(row)) return null;
-  switch (row.state) {
-    case "active":
-      return "in_contact";
-    case "completed":
-    case "stopped":
-      return "ended";
-    // Not live yet (neverLive covers the hand-started ones that never were).
-    case "defined":
-      return null;
-    default:
-      return null;
-  }
-}
-
-/** The State filter a row falls under: an archive cancellation is Canceled's (#907 buckets). */
-const filterKey = (key: ContactState | null): ContactState | null =>
-  key === "canceled_by_archive" ? "canceled" : key;
-
-/**
- * The ledger's rows: those that STARTED inside the span (a pass crossing Monday 00:00Z belongs to
- * the week it started in, so it isn't listed twice), under the chosen State words, newest first.
- */
-export function ledgerRows(
-  rows: readonly HistoryRow[],
-  span: Pick<WeekSpan, "from" | "to">,
-  chosen: readonly StateFilter[],
-): HistoryRow[] {
-  const keys = new Set<ContactState>(chosen.map((f) => f.key));
-  const seen = new Set<string>();
-  const out: HistoryRow[] = [];
-  for (const r of rows) {
-    const start = Date.parse(r.starts_at);
-    if (start < span.from || start >= span.to || seen.has(r.id)) continue;
-    const key = filterKey(rowStateKey(r));
-    if (keys.size > 0 && (key === null || !keys.has(key))) continue;
-    seen.add(r.id);
-    out.push(r);
-  }
-  return out.sort(
-    (a, b) => Date.parse(b.starts_at) - Date.parse(a.starts_at) || a.id.localeCompare(b.id),
-  );
-}
+/** A hand-started contact that never went live (#907's `not_started`): it shows when it was made. */
+export const neverLive = (row: HistoryRow): boolean => row.history_state === "not_started";

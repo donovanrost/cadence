@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { missionId } from "@/api/index.ts";
-import { fetchWeekLedger } from "./api.ts";
+import { fetchHistoryPage, historyPath, type HistoryKey } from "./api.ts";
 import { weekSpan } from "./history.ts";
 import { row } from "./testRows.ts";
 import {
@@ -9,16 +9,13 @@ import {
   drawerTitle,
   emptyText,
   filterLine,
-  shortDayCallout,
-  shortDayRow,
-  stateView,
   weekLabel,
   windowText,
 } from "./words.ts";
 
 const NOW = Date.parse("2026-11-16T10:30:00Z");
 const span = weekSpan("2026-11-09", NOW);
-const pass = (id: string, starts_at: string) => ({
+const pass = (id: string, starts_at: string, history_state: string) => ({
   id,
   kind: "contact",
   state: "completed",
@@ -36,46 +33,53 @@ const pass = (id: string, starts_at: string) => ({
   elevation_source: null,
   predicted_pass_id: null,
   plan: null,
+  history_state,
 });
+const zero = {
+  requesting: 0,
+  requested: 0,
+  confirmed: 0,
+  in_contact: 0,
+  ended: 0,
+  rejected: 0,
+  unknown: 0,
+  canceling: 0,
+  canceled: 0,
+  not_started: 0,
+};
+const key: HistoryKey = {
+  missionId: missionId("m-1"),
+  from: span.from,
+  to: span.from + 7 * 86_400_000,
+  spacecraftId: "sc-312",
+  station: "gs-fbk",
+  states: ["ended", "canceled"],
+};
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("History's week read (U78 truncation)", () => {
-  it("re-reads a truncated week a UTC day at a time and names the days still cut", async () => {
-    const urls: string[] = [];
-    vi.stubGlobal("fetch", (input: string) => {
-      urls.push(input);
-      const from = new URL(input, "http://x").searchParams.get("from") ?? "";
-      const day = from.slice(0, 10);
-      const truncated = urls.length === 1 || day === "2026-11-12";
-      const passes =
-        urls.length === 1
-          ? []
-          : [pass(`p2-${day}`, `${day}T18:40:00.000Z`), pass(`p1-${day}`, `${day}T05:12:00.000Z`)];
-      return Promise.resolve(
-        new Response(JSON.stringify({ data: { from, to: from, truncated, passes } })),
-      );
+describe("History's paged read (#907)", () => {
+  it("asks for the history view of the week, newest first, with the filters and cursor", () => {
+    const url = new URL(historyPath(key, "c-2"), "http://x");
+    expect(url.pathname).toBe("/missions/m-1/passes");
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      view: "history",
+      from: "2026-11-09T00:00:00.000Z",
+      to: "2026-11-16T00:00:00.000Z",
+      limit: "200",
+      include: "hand_started",
+      spacecraft_id: "sc-312",
+      station: "gs-fbk",
+      history_states: "ended,canceled",
+      cursor: "c-2",
     });
-    const r = await fetchWeekLedger(missionId("m-1"), span, {
-      spacecraftId: "sc-312",
-      station: null,
-      states: ["completed"],
-    });
-    if (!r.ok) throw new Error("read failed");
-    expect(urls).toHaveLength(8);
-    expect(urls[0]).toContain("spacecraft_id=sc-312");
-    expect(urls[0]).toContain("states=completed");
-    expect(urls[0]).toContain("order=desc");
-    expect(urls[0]).toContain("include=hand_started");
-    expect(r.value.passes).toHaveLength(14);
-    expect(r.value.truncated).toBe(true);
-    expect(r.value.shortDays).toEqual([
-      { day: "2026-11-12", back: Date.parse("2026-11-12T05:12:00Z") },
-    ]);
+    expect(new URL(historyPath({ ...key, states: null }, null), "http://x").search).not.toMatch(
+      /history_states|cursor|order|states=/,
+    );
   });
 
-  it("an untruncated week is one read", async () => {
-    const fetch = vi.fn(() =>
+  it("reads a page, its whole-window counts and the next cursor; an unknown bucket degrades its row", async () => {
+    vi.stubGlobal("fetch", () =>
       Promise.resolve(
         new Response(
           JSON.stringify({
@@ -83,20 +87,61 @@ describe("History's week read (U78 truncation)", () => {
               from: "2026-11-09T00:00:00Z",
               to: "2026-11-16T00:00:00Z",
               truncated: false,
-              passes: [],
+              passes: [
+                pass("p-2", "2026-11-12T18:40:00Z", "ended"),
+                pass("p-1", "2026-11-12T05:12:00Z", "lost_in_space"),
+              ],
+              counts: {
+                total: 1290,
+                booked: 1284,
+                hand_started: 6,
+                in_contact: 0,
+                upcoming: 0,
+                synthetic: 1284,
+              },
+              history_counts: { ...zero, ended: 1200, canceled: 84, not_started: 6 },
             },
+            meta: { next_cursor: "c-2" },
           }),
         ),
       ),
     );
-    vi.stubGlobal("fetch", fetch);
-    const r = await fetchWeekLedger(missionId("m-1"), span, {
-      spacecraftId: null,
-      station: null,
-      states: null,
-    });
-    expect(r.ok && r.value.shortDays).toEqual([]);
-    expect(fetch).toHaveBeenCalledTimes(1);
+    const r = await fetchHistoryPage(key, null, new AbortController().signal);
+    if (!r.ok) throw new Error(r.error.kind);
+    expect(r.value.items.map((p) => [p.id, p.history_state])).toEqual([
+      ["p-2", "ended"],
+      ["p-1", "unrecognized"],
+    ]);
+    expect(r.value.next).toBe("c-2");
+    expect(r.value.meta.counts.total).toBe(1290);
+    expect(r.value.meta.history.canceled).toBe(84);
+  });
+
+  it("refuses a page whose counts miss a bucket (all ten are always sent)", async () => {
+    const { canceled: _missing, ...nine } = zero;
+    vi.stubGlobal("fetch", () =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({
+            data: {
+              passes: [],
+              counts: {
+                total: 0,
+                booked: 0,
+                hand_started: 0,
+                in_contact: 0,
+                upcoming: 0,
+                synthetic: 0,
+              },
+              history_counts: nine,
+            },
+            meta: { next_cursor: null },
+          }),
+        ),
+      ),
+    );
+    const r = await fetchHistoryPage(key, null, new AbortController().signal);
+    expect(r.ok).toBe(false);
   });
 });
 
@@ -111,7 +156,7 @@ describe("History words (U78)", () => {
     );
     const hand = { booked: false, starts_at: "2026-11-16T02:59:40Z", ends_at: null };
     expect(w({ ...hand, state: "active" })).toBe("11-16 02:59:40Z – no end yet");
-    expect(w({ ...hand, state: "defined" })).toBe("11-16 02:59:40Z");
+    expect(w({ ...hand, state: "defined", history_state: "not_started" })).toBe("11-16 02:59:40Z");
   });
 
   it("sheet titles name their subject", () => {
@@ -130,18 +175,16 @@ describe("History words (U78)", () => {
 
   it("counts, the announcement, the filter line and the empty lines", () => {
     const c = { passes: 1284, handStarted: 3 };
-    expect(countText(c, false)).toBe("1,284 passes and 3 hand-started contacts");
-    expect(announceText(span, NOW, { passes: 1284, handStarted: 0 }, false)).toBe(
+    expect(countText(c)).toBe("1,284 passes and 3 hand-started contacts");
+    expect(announceText(span, NOW, { passes: 1284, handStarted: 0 })).toBe(
       "Week of 11-09 to 11-15, 1,284 passes.",
     );
     const names = {
-      states: [
-        { key: "canceled", word: "Canceled", states: ["canceled", "abandoned_by_archive"] },
-      ] as const,
+      states: [{ key: "canceled", word: "Canceled" }] as const,
       spacecraft: "EARENDIL-312",
       station: "Fairbanks",
     };
-    expect(filterLine({ passes: 212, handStarted: 0 }, false, names)).toBe(
+    expect(filterLine({ passes: 212, handStarted: 0 }, names)).toBe(
       "212 passes · Canceled · EARENDIL-312 · Fairbanks",
     );
     expect(emptyText(span, NOW, names)).toBe(
@@ -152,32 +195,5 @@ describe("History words (U78)", () => {
     expect(emptyText(weekSpan("2026-11-16", NOW), NOW, none)).toBe(
       "No passes have started this week.",
     );
-  });
-
-  it("a cut day's callout and row", () => {
-    const d = { day: "2026-11-12", back: Date.parse("2026-11-12T05:12:00Z") };
-    expect(shortDayCallout(d)).toBe(
-      "11-12 has more than 500 passes, and only the newest 500 are shown, back to 05:12Z. Pick a spacecraft or state to see the rest.",
-    );
-    expect(shortDayRow(d)).toBe("Passes on 11-12 before 05:12Z aren't shown.");
-  });
-
-  it("a hand-started contact reads its real state word", () => {
-    const live = row({
-      id: "rc-1",
-      booked: false,
-      starts_at: "2026-11-16T02:00:00Z",
-      state: "active",
-    });
-    expect(stateView(live).word).toBe("In contact");
-    const done = row({ id: "rc-2", booked: false, starts_at: "2026-11-16T02:00:00Z" });
-    expect(stateView(done).word).toBe("Ended · not verified");
-    const never = row({
-      id: "rc-3",
-      booked: false,
-      starts_at: "2026-11-16T02:00:00Z",
-      state: "defined",
-    });
-    expect(stateView(never)).toEqual({ word: "Not started", state: "off" });
   });
 });
