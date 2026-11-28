@@ -31,6 +31,8 @@ export const reservationStates = [
   "canceling",
   "canceled",
   "failed",
+  /** Ended: the mission's provider was archived, so Cadence abandoned the booking (ground #986). */
+  "abandoned_by_archive",
 ] as const;
 
 /** Provider pass and delivery progress (domain `KnownAtom.provider_pass_phase!` / `_delivery_state!`). */
@@ -125,7 +127,8 @@ const pass = withPassAttentions(
     ),
     /** U81 §2 (api, 11-16): frames refused for another SCID, one entry per path; null when none. */
     scid_mismatch: d.optional(d.nullable(scidMismatch)),
-    state: d.oneOf(reservationStates),
+    // rule 3: a state this console doesn't know degrades its row ("unrecognized"), not the read.
+    state: d.known(reservationStates),
     // The provider's progress (domain KnownAtom); an unknown value reads "unrecognized".
     pass_phase: d.nullable(d.known(passPhases)),
     delivery_state: d.nullable(d.known(deliveryStates)),

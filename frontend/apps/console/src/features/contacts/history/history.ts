@@ -43,6 +43,11 @@ export const stateFilters = [
   { key: "unknown", word: "Unknown", states: ["unknown", "failed"] },
   { key: "canceling", word: "Canceling", states: ["canceling"] },
   { key: "canceled", word: "Canceled", states: ["canceled"] },
+  {
+    key: "canceled_by_archive",
+    word: "Canceled: the provider was archived",
+    states: ["abandoned_by_archive"],
+  },
 ] as const satisfies readonly {
   key: ContactState;
   word: string;
