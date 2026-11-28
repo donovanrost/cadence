@@ -965,7 +965,11 @@ resolved bindings) and its allowlisted projection.
   - `engineering_unit`: from the point's catalog definition, or `null`.
   - `source`: `{realm: flight | rehearsal | replay | simulation, data_source_id, data_source_name,
     source_binding_id, binding_label, binding_version, source_endpoint_id, endpoint_label,
-    replay_run_id, replay_run_label}`.
+    replay_run_id, replay_run_label}`. `source_endpoint_id` is **the endpoint the sample's evidence
+    arrived on** (the link), always, for a relayed sample too (#1189, decided: the relay's
+    endpoint, never the origin craft's own managed endpoint); the craft is `spacecraft_id`, which
+    for a relayed sample is the **origin** craft. So `endpoint_label` names the relay for a
+    relayed sample: say where it came from from `origin`, below.
   - `record`: `{packet_id, evidence_id, packet_definition_id, packet_definition_name,
     packet_definition_version, validity_state: canonical | duplicate | conflict | superseded |
     advisory | null}` (`advisory`: kept for reference, never the record of truth).
@@ -978,6 +982,18 @@ resolved bindings) and its allowlisted projection.
     a timer produced: no packet), `archive_unavailable` (the archive couldn't be read now). Never a
     guess: `origin_reason` is `null` exactly when `origin` is present. A derived value shows its
     trigger's packet's origin.
+    - `origin.kind` is `direct` (the craft's own link: `source_endpoint_id` is the craft's endpoint
+      and `relay` is `null`) or `relayed` (a relay carried it: `origin.source_endpoint_id` is the
+      endpoint it arrived on, equal to `source.source_endpoint_id`, and `relay` is `{via_source_endpoint_id,
+      via_scid}`, the relay's endpoint and spacecraft id (SCID)). `origin.scid` is the **origin craft's**
+      SCID, `origin.vcid`, `map_id` and `apid` where in the frame and packet it was.
+    - **Words** (console, from `kind: relayed`): "relayed via {relay's endpoint label}, origin {the
+      sample's spacecraft name + SCID}"; the relay's label is `source.endpoint_label`, the craft is
+      `spacecraft_id`. Read the pair, don't parse an id.
+    - **Reads by endpoint** (source filters, the dashboard "Source endpoint" scope, per-link
+      reads) follow the arrival endpoint: a filter on a craft's own managed endpoint does not find
+      what a relay carried for it, and a filter on the relay's endpoint includes every craft the
+      relay carried. To read a craft's data however it came, filter by `spacecraft_id`.
 - Every name/label is `null` when it can't be resolved. The console never shows the id in its place
   (ux U25): it drops that part of the line; ids appear in Technical details only.
 - Errors: `422 invalid_params` (`point_id` / `spacecraft_id` missing, `receipt_time` or `at` not
