@@ -11,7 +11,15 @@ import {
 const chosen = {
   providers: [{ id: "provider_north", version: 3, name: "Northlight" }],
   services: [{ id: "svc_s_band", version: 2, name: "S-band contacts" }],
-  deliveries: [{ id: "dlv_tcp", version: 5, name: "TCP to Cadence", egress_addresses_ready: true }],
+  deliveries: [
+    {
+      id: "dlv_tcp",
+      version: 5,
+      name: "TCP to Cadence",
+      egress_addresses_ready: true,
+      delivery_auth: "plaintext",
+    },
+  ],
   preview: {
     configuration: [
       { label: "Host", value: "gs.northlight.example" },
@@ -35,6 +43,7 @@ describe("provider-options reader", () => {
       version: 5,
       name: "TCP to Cadence",
       egress_addresses_ready: true,
+      delivery_auth: "plaintext",
     });
     expect(r.value.preview?.summary).toEqual([
       { label: "Endpoint", value: "gs.northlight.example:7000" },
@@ -74,12 +83,43 @@ describe("egress addresses (#993, DECISIONS #115)", () => {
     const r = decode(providerOptionsReader, {
       ...chosen,
       deliveries: [
-        { id: "dlv_a", version: 1, name: "Ready", egress_addresses_ready: true },
-        { id: "dlv_b", version: 1, name: "Not ready", egress_addresses_ready: false },
+        {
+          id: "dlv_a",
+          version: 1,
+          name: "Ready",
+          egress_addresses_ready: true,
+          delivery_auth: "plaintext",
+        },
+        {
+          id: "dlv_b",
+          version: 1,
+          name: "Not ready",
+          egress_addresses_ready: false,
+          delivery_auth: "plaintext",
+        },
       ],
     });
     if (!r.ok) throw new Error(JSON.stringify(r.error));
     expect(r.value.deliveries.map(egressReady)).toEqual([true, false]);
+  });
+
+  it("reads each delivery's delivery_auth (#1257); one it doesn't know is unrecognized", () => {
+    const r = decode(providerOptionsReader, {
+      ...chosen,
+      deliveries: ["mtls", "plaintext", "spiffe"].map((auth, i) => ({
+        id: `dlv_${i}`,
+        version: 1,
+        name: auth,
+        egress_addresses_ready: true,
+        delivery_auth: auth,
+      })),
+    });
+    if (!r.ok) throw new Error(JSON.stringify(r.error));
+    expect(r.value.deliveries.map((c) => c.delivery_auth)).toEqual([
+      "mtls",
+      "plaintext",
+      "unrecognized",
+    ]);
   });
 
   it("words the three coded refusals; an unknown or absent code keeps derive's sentence", () => {

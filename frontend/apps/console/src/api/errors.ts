@@ -53,6 +53,9 @@ export const errorCodes = [
   "transport_not_found",
   "provider_account_not_found",
   "provider_adapter_not_found",
+  // #991 (setup.md, Provider delivery credentials): no credential for the binding; no issuer here.
+  "delivery_credential_not_found",
+  "delivery_issuer_unavailable",
   "change_set_open",
   "holds_blocking",
   "holds_unacknowledged",

@@ -7,6 +7,7 @@ export {
   request,
   requestPage,
   requestPageMeta,
+  requestWithMeta,
   setCsrfToken,
   type ApiError,
   type ApiResult,

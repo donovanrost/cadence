@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { MissionId } from "@/api/index.ts";
+import { isRecord, type MissionId } from "@/api/index.ts";
 import { computed, ref } from "vue";
 import { useRemoteQuery } from "@/api";
 import {
@@ -11,6 +11,7 @@ import {
 import { ApPanel, ApRemote, ApSegmented } from "@/ui";
 import { fetchTransport, type TransportDetail } from "./api.ts";
 import { listenerRules } from "./listener.ts";
+import DeliveryCredentialsPanel from "./credentials/DeliveryCredentialsPanel.vue";
 import ProviderTransportForm from "./ProviderTransportForm.vue";
 
 /**
@@ -33,6 +34,13 @@ const done = { name: "setup.comms.transports" } as const;
 const managed = (doc: Readonly<Record<string, unknown>>) => doc["origin"] === "provider_managed";
 const nameOf = (doc: Readonly<Record<string, unknown>>) =>
   typeof doc["display_name"] === "string" ? doc["display_name"] : "transport";
+/** #1105: the mission provider a managed transport delivers through (its credential's owner). */
+const providerOf = (doc: Readonly<Record<string, unknown>>) =>
+  typeof doc["mission_provider_id"] === "string" ? doc["mission_provider_id"] : null;
+const serviceOf = (doc: Readonly<Record<string, unknown>>) => {
+  const ref = doc["service_profile_ref"];
+  return isRecord(ref) && typeof ref["id"] === "string" ? ref["id"] : null;
+};
 /** ux U82: Archive… among the header actions of an active transport (both origins, domain). */
 const archive = (t: TransportDetail) => ({
   missionId: props.missionId,
@@ -91,8 +99,20 @@ const refused = ref<RefusalOutcome | null>(null);
           :done="done"
         />
       </ApPanel>
+      <DeliveryCredentialsPanel
+        v-if="managed(value.document) && providerOf(value.document)"
+        class="mt-4"
+        :mission-id="missionId"
+        :provider-id="providerOf(value.document) ?? ''"
+        :transport-id="value.id"
+        :transport-name="nameOf(value.document)"
+        :transport-version="value.version"
+        :delivery-auth="value.delivery_auth ?? 'unrecognized'"
+        :service-profile-id="serviceOf(value.document)"
+        @transport-changed="detail.refetch"
+      />
       <KindEditor
-        v-else
+        v-else-if="!managed(value.document)"
         :mission-id="missionId"
         kind="transport"
         :entity-id="value.id"
