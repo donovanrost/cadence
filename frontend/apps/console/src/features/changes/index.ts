@@ -20,9 +20,16 @@ export {
   type StageResult,
 } from "./actions.ts";
 export { itemLine } from "./itemLines.ts";
+export { fieldErrors } from "./fieldErrors.ts";
 export { kindLabel } from "./shapes.ts";
 export { tableActor, who, type TableActor } from "./revision-record.ts";
-export { checkKeyText, checkLabel, type CheckKey, type HoldReason } from "./preview.ts";
+export {
+  checkKeyText,
+  checkLabel,
+  type CheckKey,
+  type FieldErrorCode,
+  type HoldReason,
+} from "./preview.ts";
 export { refreshConfigState, useCanStage, useConfigState } from "./useConfigState.ts";
 export { default as SchemaForm } from "./SchemaForm.vue";
 export { default as KindEditor } from "./KindEditor.vue";

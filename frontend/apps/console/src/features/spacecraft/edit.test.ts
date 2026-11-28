@@ -32,6 +32,7 @@ function detail(extra: Record<string, unknown> = {}): SpacecraftDetail {
       last_received_at: null,
     },
     profile: { id: "p-1", name: "Block 1", version: 3, latest_version: 4 },
+    managed_source_endpoint: { id: "spacecraft_runtime:sc-1", exists: true, source_ref: null },
     configuration: null,
     routing_rules: [],
     readiness: { ready: true, checks: [] },
