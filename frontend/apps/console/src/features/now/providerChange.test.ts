@@ -134,6 +134,21 @@ describe("provider changes in Now (U44)", () => {
     expect(closed("rejected", null)).toBe("Rejected by Mira K. at 02:31Z.");
     expect(closed("superseded", null)).toBe("Replaced by a newer change.");
   });
+
+  it("an undecided change the sweep closed says the pass ended, never 'by Cadence' (#133)", () => {
+    const swept = resolvedWords(
+      {
+        id: "attention:provider_change:chg-1",
+        resolved_by: { kind: "system", id: null, name: "Cadence" },
+        action: "expired_undecided",
+        resolved_at: "2026-11-13T03:20:00Z",
+        note: null,
+      },
+      NOW,
+    );
+    expect(swept).toBe("Not decided: the pass ended first.");
+    expect(swept).not.toContain("Cadence");
+  });
 });
 
 describe("provider change values (U44)", () => {
@@ -172,6 +187,19 @@ describe("a pass's change history (api, L14 flown passes)", () => {
     expect(expired.ok && expired.value.state).toBe("expired");
     const later = decode(passChangeReader, entry("brand_new_state"));
     expect(later.ok && later.value.state).toEqual({ unrecognized: "brand_new_state" });
+    // Rule 3: a resolution action this console doesn't know yet degrades, never fails the read.
+    const newer = decode(
+      passChangeReader,
+      entry("approved", {
+        action: "brand_new_action",
+        by: null,
+        at: "2026-11-13T02:31:00Z",
+        reason: null,
+      }),
+    );
+    expect(newer.ok && newer.value.resolution?.action).toEqual({
+      unrecognized: "brand_new_action",
+    });
   });
 });
 
@@ -202,6 +230,15 @@ describe("pass change history words (ux U44)", () => {
       outcome: "Not decided: the pass ended first.",
       expired: true,
     });
+    // #133 (#1225): the expiry sweep closed it; its system actor is no decider to name.
+    const swept = entryOf("expired_undecided", {
+      action: "expired_undecided",
+      by: { kind: "system", id: null, name: "Cadence" },
+      at: "2026-11-13T03:20:00Z",
+      reason: null,
+    });
+    expect(swept).toMatchObject({ outcome: "Not decided: the pass ended first.", expired: true });
+    expect(swept.outcome).not.toContain("Cadence");
     expect(entryOf("apply_failed")).toMatchObject({
       outcome: "Cadence couldn't apply it.",
       crit: true,

@@ -33,6 +33,8 @@ const providerChangeFields = {
     "policy_accepted",
     "observed",
     "apply_failed",
+    // #133 (#1225): the expiry sweep closed it, undecided, once the pass ended.
+    "expired_undecided",
   ] as const),
   deadline_at: d.nullable(d.timestamp),
   provider_revision: d.nullable(d.integer),
@@ -53,14 +55,25 @@ const providerChangeFields = {
 export const providerChangeReader = d.object(providerChangeFields);
 
 export type ProviderChange = Decoded<typeof providerChangeReader>;
+/** A pass change's resolution actions (contacts.md): its decided lifecycle state. */
+export const passChangeActions = [
+  "approved",
+  "rejected",
+  "acknowledged",
+  "superseded",
+  "policy_accepted",
+  "observed",
+  "apply_failed",
+  "expired_undecided",
+] as const;
 /** GET /passes/:id provider_changes[] (api, L14 flown passes): the change plus when it was raised. */
 export const passChangeReader = d.object({
   ...providerChangeFields,
   raised_at: d.timestamp,
   resolution: d.nullable(
     d.object({
-      // free-text: the decision's own key; the state carries the outcome (ux U44)
-      action: d.string,
+      // The decision (contacts.md, pass provider_changes); rule 3: a new one degrades, not the read.
+      action: d.knownText(passChangeActions),
       by: d.nullable(actor),
       at: d.timestamp,
       // free-text: the decider's reason

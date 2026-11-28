@@ -49,6 +49,8 @@ export function resolvedWords(r: ResolvedEntry, now: Date = new Date()): string 
   if (r.id.startsWith("attention:provider_change:")) {
     const decided = r.action && isKnown(r.action) ? CHANGE_DECIDED[r.action] : undefined;
     if (r.action === "superseded") return "Replaced by a newer change.";
+    // #133 (#1225): the sweep closed it once the pass ended; Cadence decided nothing, so no "by".
+    if (r.action === "expired_undecided") return "Not decided: the pass ended first.";
     if (decided) {
       const who = r.resolved_by.name ?? "an operator";
       const why = r.note ? `: ${noStop(r.note)}` : "";
