@@ -108,13 +108,15 @@ export type AnomalyKey = Readonly<{
   /** ISO-8601; the server's default is the last 24 h, at most 31 days. */
   from: string | null;
   to: string | null;
+  /** A page's size (1–200); ANOMALY_PAGE_LIMIT when absent. */
+  limit?: number;
 }>;
 
 const base = (missionId: MissionId) =>
   `/missions/${encodeURIComponent(missionId)}/protocol-anomalies`;
 
 export function anomaliesPath(key: AnomalyKey, cursor: string | null): string {
-  const params = new URLSearchParams({ limit: String(ANOMALY_PAGE_LIMIT) });
+  const params = new URLSearchParams({ limit: String(key.limit ?? ANOMALY_PAGE_LIMIT) });
   if (key.kinds.length) params.set("kind", key.kinds.join(","));
   if (key.spacecraftId) params.set("spacecraft_id", key.spacecraftId);
   if (key.sourceEndpointId) params.set("source_endpoint_id", key.sourceEndpointId);
