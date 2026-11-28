@@ -20,14 +20,23 @@ defmodule Cadence.Protocol.ScidRoutes do
             own_scid: nil,
             routes: %{}
 
-  @type route :: %{spacecraft_id: binary(), state: :active | :archived}
+  @type route :: %{
+          spacecraft_id: binary(),
+          state: :active | :archived | :unroutable,
+          endpoint_id: binary() | nil
+        }
   @type t :: %__MODULE__{
           source_endpoint_id: binary() | nil,
           own_spacecraft_id: binary() | nil,
           own_scid: non_neg_integer() | nil,
           routes: %{non_neg_integer() => route()}
         }
-  @type verdict :: :direct | {:relayed, binary()} | {:archived, binary()} | :mismatch
+  @type verdict ::
+          :direct
+          | {:relayed, binary()}
+          | {:archived, binary()}
+          | {:unroutable, binary()}
+          | :mismatch
 
   @doc "Routes that check nothing (an endpoint with no craft or no SCID, or one that can't be read)."
   @spec none() :: t()
@@ -35,22 +44,23 @@ defmodule Cadence.Protocol.ScidRoutes do
 
   @doc """
   The routes of an endpoint: its craft and that craft's SCID (`nil` when it has none), and the
-  `{spacecraft_id, scid, :active | :archived}` of each declared origin craft (those without a SCID
-  can't be routed to and are left out).
+  `{spacecraft_id, scid, state}` of each declared origin craft (those without a SCID can't be routed
+  to and are left out): `state` is `:active`, `:archived`, or `:unroutable` (the craft has no
+  managed source endpoint to hand its packets to). An origin may carry the endpoint it is handed to
+  as a fourth element.
   """
-  @spec new(binary(), binary() | nil, non_neg_integer() | nil, [
-          {binary(), non_neg_integer() | nil, :active | :archived}
-        ]) :: t()
+  @spec new(binary(), binary() | nil, non_neg_integer() | nil, [tuple()]) :: t()
   def new(source_endpoint_id, own_spacecraft_id, own_scid, origins) do
     own_scid = if is_integer(own_scid), do: own_scid
 
     routes =
-      for {id, scid, state} <- origins,
+      for origin <- origins,
+          {id, scid, state, endpoint} = origin_entry(origin),
           is_integer(scid),
           id != own_spacecraft_id,
           scid != own_scid,
           into: %{},
-          do: {scid, %{spacecraft_id: id, state: state}}
+          do: {scid, %{spacecraft_id: id, state: state, endpoint_id: endpoint}}
 
     %__MODULE__{
       source_endpoint_id: source_endpoint_id,
@@ -58,6 +68,17 @@ defmodule Cadence.Protocol.ScidRoutes do
       own_scid: own_scid,
       routes: routes
     }
+  end
+
+  defp origin_entry({id, scid, state}), do: {id, scid, state, nil}
+  defp origin_entry({_id, _scid, _state, _endpoint} = entry), do: entry
+
+  @doc "The source endpoint a relayed origin craft's packets are handed to (its managed one)."
+  @spec endpoint_for(t(), binary()) :: binary() | nil
+  def endpoint_for(%__MODULE__{routes: routes}, spacecraft_id) do
+    Enum.find_value(routes, fn {_scid, route} ->
+      if route.spacecraft_id == spacecraft_id, do: route.endpoint_id
+    end)
   end
 
   @doc "Whether the endpoint declares a relay set with a routable origin."
@@ -76,6 +97,7 @@ defmodule Cadence.Protocol.ScidRoutes do
     case Map.fetch(routes, scid) do
       {:ok, %{spacecraft_id: id, state: :active}} -> {:relayed, id}
       {:ok, %{spacecraft_id: id, state: :archived}} -> {:archived, id}
+      {:ok, %{spacecraft_id: id, state: :unroutable}} -> {:unroutable, id}
       :error -> if checks?(index), do: :mismatch, else: :direct
     end
   end

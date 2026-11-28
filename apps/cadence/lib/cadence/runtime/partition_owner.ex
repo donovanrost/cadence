@@ -162,6 +162,15 @@ defmodule Cadence.Runtime.PartitionOwner do
     GenServer.call(partition_owner, {:process_raw_evidence, raw_evidence}, :infinity)
   end
 
+  @doc """
+  Processes the packets a relay's partition decoded for this partition's craft (#1078 E1b-2):
+  `%{raw_evidence: <the relay's evidence>, packet_records: [...], resume_offset: integer | nil}`.
+  """
+  @spec process_relayed_packets(pid(), map()) :: {:ok, map()} | {:error, term()}
+  def process_relayed_packets(partition_owner, %{} = request) do
+    GenServer.call(partition_owner, {:process_relayed_packets, request}, :infinity)
+  end
+
   @doc "Processes ordered partition work and replies directly to the original ingress caller."
   def submit_raw_evidence(partition_owner, %RawEvidence{} = raw_evidence, from) do
     GenServer.cast(partition_owner, {:process_raw_evidence, raw_evidence, from})
@@ -503,6 +512,21 @@ defmodule Cadence.Runtime.PartitionOwner do
   end
 
   @impl true
+  def handle_call(
+        {:process_relayed_packets, %{raw_evidence: %RawEvidence{}} = request},
+        _from,
+        state
+      ) do
+    TelemetryProfiler.with_ingress_context(state.profiler, request.raw_evidence, fn ->
+      TelemetryProfiler.with_stage(:runtime, fn ->
+        request
+        |> process_relayed_reply_once(state)
+        |> handle_relayed_reply(request, state)
+      end)
+    end)
+  end
+
+  @impl true
   def handle_cast({:process_raw_evidence, %RawEvidence{} = raw_evidence, from}, state) do
     case handle_call({:process_raw_evidence, raw_evidence}, from, state) do
       {:reply, result, next_state} ->
@@ -624,8 +648,36 @@ defmodule Cadence.Runtime.PartitionOwner do
              fn ->
                decode_packet_records(raw_evidence, prepared_state)
              end
-           ),
-         {:ok, dispatch_result, next_state, dispatch_runtime_records} <-
+           ) do
+      process_decoded(
+        raw_evidence,
+        decode_result,
+        next_state,
+        merge_runtime_records(pre_runtime_records, decode_runtime_records)
+      )
+    end
+  end
+
+  # What a relay partition handed this one (#1078 E1b-2): the packets of this craft that arrived on
+  # the relay's evidence, decoded and reassembled there. Dispatch, semantics and the result are this
+  # partition's own, exactly as for evidence that arrived here; the evidence is the relay's, so the
+  # packets' journal positions (and with them every replay-safe id) are the relay stream's.
+  defp process_relayed_reply(%{raw_evidence: %RawEvidence{} = raw_evidence} = request, state) do
+    with {:ok, prepared_state, pre_runtime_records} <-
+           prepare_for_raw_evidence(state, raw_evidence) do
+      decode_result = %{
+        packet_records: request.packet_records,
+        transfer_frame_records: [],
+        protocol_anomalies: [],
+        resume_offset: Map.get(request, :resume_offset)
+      }
+
+      process_decoded(raw_evidence, decode_result, prepared_state, pre_runtime_records)
+    end
+  end
+
+  defp process_decoded(%RawEvidence{} = raw_evidence, decode_result, next_state, early_records) do
+    with {:ok, dispatch_result, next_state, dispatch_runtime_records} <-
            TelemetryProfiler.with_runtime_component(
              raw_evidence.mission_id,
              :partition_dispatch,
@@ -633,8 +685,7 @@ defmodule Cadence.Runtime.PartitionOwner do
                execute_dispatches(decode_result, next_state)
              end
            ),
-         all_runtime_records <-
-           merge_runtime_records(pre_runtime_records, decode_runtime_records),
+         all_runtime_records <- early_records,
          all_runtime_records <-
            merge_runtime_records(all_runtime_records, next_state.pending_runtime_records),
          all_runtime_records <-
@@ -662,6 +713,7 @@ defmodule Cadence.Runtime.PartitionOwner do
        %{
          raw_evidence: raw_evidence,
          packet_records: decode_result.packet_records,
+         relayed_packet_records: Map.get(decode_result, :relayed_packet_records, []),
          transfer_frame_records: decode_result.transfer_frame_records,
          protocol_anomalies: decode_result.protocol_anomalies,
          # Where this stream may durably resume (TMFrameIngress.resume_offset/3); nil without one.
@@ -1008,6 +1060,36 @@ defmodule Cadence.Runtime.PartitionOwner do
       diagnostics: left.diagnostics ++ right.diagnostics
     }
   end
+
+  # The relay's journal may retry the exact evidence after a lost acknowledgement: the packets handed
+  # for it are answered from the retained result, never applied twice.
+  defp process_relayed_reply_once(request, %{last_relayed_result: {key, result}} = state) do
+    if key == relayed_key(request),
+      do: {:ok, result, state},
+      else: process_relayed_reply(request, state)
+  end
+
+  defp process_relayed_reply_once(request, state), do: process_relayed_reply(request, state)
+
+  defp relayed_key(%{raw_evidence: evidence, packet_records: packets}),
+    do: {evidence.evidence_id, Enum.map(packets, & &1.packet_id)}
+
+  defp handle_relayed_reply({:ok, processing_result, next_state}, request, _state) do
+    next_state = SemanticSnapshots.track(next_state, processing_result)
+
+    processing_result =
+      Map.put(
+        processing_result,
+        :semantic_snapshot_partition,
+        SemanticSnapshots.partition(next_state, processing_result)
+      )
+
+    {:reply, {:ok, processing_result},
+     Map.put(next_state, :last_relayed_result, {relayed_key(request), processing_result})}
+  end
+
+  defp handle_relayed_reply({:error, reason}, _request, state),
+    do: handle_processing_reply({:error, reason}, state)
 
   defp handle_processing_reply({:ok, processing_result, next_state}, _state) do
     metadata = processing_result.raw_evidence.metadata || %{}

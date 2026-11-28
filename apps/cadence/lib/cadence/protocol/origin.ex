@@ -99,16 +99,17 @@ defmodule Cadence.Protocol.Origin do
     case fetch(provenance, :origin) do
       %{} = stored ->
         tm = fetch(provenance, :tm) || %{}
+        relay = fetch(stored, :relay)
 
         %{
           v: fetch(stored, :v),
           kind: fetch(stored, :kind),
-          source_endpoint_id: source_endpoint_ref || fetch(provenance, :source_ref),
+          source_endpoint_id: arrived_on(relay, source_endpoint_ref, provenance),
           scid: fetch(tm, :scid),
           vcid: fetch(tm, :vcid),
           map_id: fetch(tm, :map_id),
           apid: apid,
-          relay: fetch(stored, :relay)
+          relay: relay
         }
 
       _none ->
@@ -117,6 +118,14 @@ defmodule Cadence.Protocol.Origin do
   end
 
   def rebuild(_provenance, _source_endpoint_ref, _apid), do: nil
+
+  # A relayed packet's own `source_endpoint_ref` is its origin craft's managed endpoint (where it
+  # is processed); the endpoint it arrived on is the relay's.
+  defp arrived_on(%{} = relay, _source_endpoint_ref, _provenance),
+    do: fetch(relay, :via_source_endpoint_id)
+
+  defp arrived_on(_direct, source_endpoint_ref, provenance),
+    do: source_endpoint_ref || fetch(provenance, :source_ref)
 
   defp fetch(%{} = map, key), do: Map.get(map, key, Map.get(map, Atom.to_string(key)))
   defp fetch(_other, _key), do: nil

@@ -100,6 +100,25 @@ defmodule Cadence.Runtime.IngressJournalSnapshotGateTest do
     assert resume(journal) == b.end_offset
   end
 
+  # #1078 E1b-2: a relay's evidence is also processed by its origin craft's partition, whose
+  # semantic state it changed, so the journal is released only once the relay's AND the origin's
+  # snapshots cover it.
+  @tag :tmp_dir
+  test "a relay's evidence waits for its origin partitions' snapshots too", ctx do
+    %{journal: journal, consumer: consumer, entries: [a]} = start_stream(ctx.tmp_dir, 1)
+
+    {_raw, ref} = next_batch()
+    persisted(consumer, ref, ["relay-partition", "origin-partition"])
+    assert resume(journal) == 0
+
+    # The relay's own snapshot is not enough: the origin partition's state has not been saved.
+    snapshotted(consumer, "relay-partition", a.stream_id, a.end_offset)
+    assert resume(journal) == 0
+
+    snapshotted(consumer, "origin-partition", a.stream_id, a.end_offset)
+    assert resume(journal) == a.end_offset
+  end
+
   @tag :tmp_dir
   test "a partition that stopped after its final snapshot stops pinning the journal", ctx do
     %{journal: journal, consumer: consumer, entries: [a, b]} = start_stream(ctx.tmp_dir, 2)

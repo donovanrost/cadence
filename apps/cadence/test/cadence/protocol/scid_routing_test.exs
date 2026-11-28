@@ -15,6 +15,7 @@ defmodule Cadence.Protocol.ScidRoutingTest do
   @own 11
   @active 21
   @archived 31
+  @unroutable 41
 
   setup do
     parent = self()
@@ -22,7 +23,7 @@ defmodule Cadence.Protocol.ScidRoutingTest do
 
     :telemetry.attach_many(
       handler,
-      [[:cadence, :protocol, :scid_check, :refused], [:cadence, :protocol, :relay, :not_routed]],
+      [[:cadence, :protocol, :scid_check, :refused]],
       fn event, measurements, metadata, _ ->
         send(parent, {:event, event, measurements, metadata})
       end,
@@ -44,9 +45,10 @@ defmodule Cadence.Protocol.ScidRoutingTest do
       assert [relayed] = result.relayed_packet_records
       assert relayed.sequence_count == 2
 
-      # The packet is the origin craft's; it arrived on this endpoint, through its own craft's SCID.
+      # The packet is the origin craft's, for the origin craft's partition: its managed endpoint is
+      # the packet's source; it arrived on this endpoint, through its own craft's SCID.
       assert relayed.spacecraft_id == "sc-active"
-      assert relayed.source_endpoint_ref == "endpoint-relay"
+      assert relayed.source_endpoint_ref == "spacecraft_runtime:sc-active"
 
       assert Origin.from_packet(relayed) == %{
                v: 1,
@@ -58,9 +60,6 @@ defmodule Cadence.Protocol.ScidRoutingTest do
                apid: 42,
                relay: %{via_source_endpoint_id: "endpoint-relay", via_scid: @own}
              }
-
-      assert_received {:event, [:cadence, :protocol, :relay, :not_routed], %{packets: 1},
-                       %{origin_spacecraft_id: "sc-active", source_endpoint_id: "endpoint-relay"}}
     end
 
     test "refuses an SCID outside its declared set, and counts it" do
@@ -103,6 +102,21 @@ defmodule Cadence.Protocol.ScidRoutingTest do
       assert length(result.packet_records) == 1
       assert length(result.relayed_packet_records) == 1
       assert result.protocol_anomalies == []
+    end
+  end
+
+  describe "an origin with no managed endpoint" do
+    test "is refused as relay_origin_unroutable, never decoded" do
+      result = decode(frame(@unroutable, 1) <> frame(@active, 2), relay())
+
+      assert [%{anomaly_kind: :relay_origin_unroutable, scid: @unroutable, metadata: meta}] =
+               Enum.map(result.protocol_anomalies, &Map.from_struct/1)
+
+      assert meta.origin_spacecraft_id == "sc-unroutable"
+      assert Enum.map(result.relayed_packet_records, & &1.sequence_count) == [2]
+
+      assert_received {:event, [:cadence, :protocol, :scid_check, :refused], %{frames: 1},
+                       %{reason: :relay_origin_unroutable, scid: @unroutable}}
     end
   end
 
@@ -152,6 +166,9 @@ defmodule Cadence.Protocol.ScidRoutingTest do
       assert ScidRoutes.classify(routes, @own) == :direct
       assert ScidRoutes.classify(routes, @active) == {:relayed, "sc-active"}
       assert ScidRoutes.classify(routes, @archived) == {:archived, "sc-archived"}
+      assert ScidRoutes.classify(routes, @unroutable) == {:unroutable, "sc-unroutable"}
+      assert ScidRoutes.endpoint_for(routes, "sc-active") == "spacecraft_runtime:sc-active"
+      assert ScidRoutes.endpoint_for(routes, "sc-archived") == nil
       assert ScidRoutes.classify(routes, 5) == :mismatch
       assert ScidRoutes.classify(ScidRoutes.none(), 5) == :direct
     end
@@ -170,8 +187,9 @@ defmodule Cadence.Protocol.ScidRoutingTest do
 
   defp relay do
     ScidRoutes.new("endpoint-relay", "sc-own", @own, [
-      {"sc-active", @active, :active},
-      {"sc-archived", @archived, :archived}
+      {"sc-active", @active, :active, "spacecraft_runtime:sc-active"},
+      {"sc-archived", @archived, :archived},
+      {"sc-unroutable", @unroutable, :unroutable}
     ])
   end
 

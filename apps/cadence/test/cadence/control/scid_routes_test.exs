@@ -25,7 +25,17 @@ defmodule Cadence.Control.ScidRoutesTest do
     relay = craft!(c, "relay", 11)
     active = craft!(c, "active", 21)
     archived = craft!(c, "archived", 31)
+    unmanaged = craft!(c, "unmanaged", 41)
     craft!(c, "no-scid", nil)
+    # An origin's packets go to its managed endpoint: `active` has one, `unmanaged` only an
+    # unmanaged one (REST-created), which a relay never hands off to.
+    managed!(c, active)
+
+    {:ok, _} =
+      SourceEndpoints.create_source_endpoint(c.org, c.mission, %{
+        spacecraft_id: unmanaged.spacecraft_id,
+        display_name: "REST"
+      })
 
     {:ok, _} =
       SpacecraftStore.archive_spacecraft(c.org, c.mission, archived.spacecraft_id, %{
@@ -39,6 +49,7 @@ defmodule Cadence.Control.ScidRoutesTest do
         "origin_spacecraft_ids" => [
           active.spacecraft_id,
           archived.spacecraft_id,
+          unmanaged.spacecraft_id,
           id(c, "no-scid"),
           "sc-gone"
         ]
@@ -51,8 +62,14 @@ defmodule Cadence.Control.ScidRoutesTest do
     assert ScidRoutes.classify(routes, 11) == :direct
     assert ScidRoutes.classify(routes, 21) == {:relayed, active.spacecraft_id}
     assert ScidRoutes.classify(routes, 31) == {:archived, archived.spacecraft_id}
+    assert ScidRoutes.classify(routes, 41) == {:unroutable, unmanaged.spacecraft_id}
     assert ScidRoutes.classify(routes, 99) == :mismatch
-    assert map_size(routes.routes) == 2
+    assert map_size(routes.routes) == 3
+
+    assert ScidRoutes.endpoint_for(routes, active.spacecraft_id) ==
+             "spacecraft_runtime:" <> active.spacecraft_id
+
+    assert ScidRoutes.endpoint_for(routes, unmanaged.spacecraft_id) == nil
   end
 
   test "an endpoint that isn't a relay checks its own craft's SCID only", c do
@@ -96,7 +113,8 @@ defmodule Cadence.Control.ScidRoutesTest do
       end
 
     assert [same, same] = sizes
-    assert same == 2
+    # The endpoint, the spacecraft it names, and which managed endpoints exist.
+    assert same == 3
   end
 
   defp craft!(c, name, scid) do
@@ -113,6 +131,8 @@ defmodule Cadence.Control.ScidRoutesTest do
   end
 
   defp id(c, name), do: "sc-#{name}-#{c.mission}"
+
+  defp managed!(c, craft), do: endpoint!(c, craft)
 
   defp endpoint!(c, craft) do
     {:ok, endpoint} = SourceEndpoints.ensure_managed_source_endpoint(c.org, craft)

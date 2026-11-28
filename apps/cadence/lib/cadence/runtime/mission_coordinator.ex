@@ -180,6 +180,31 @@ defmodule Cadence.Runtime.MissionCoordinator do
     )
   end
 
+  @doc """
+  Hands the packets a relay's partition decoded to their origin craft's partition (its managed
+  source endpoint, #1078 E1b-2). Called from the ingress caller's process, never from inside a
+  partition, so no partition waits on another.
+  """
+  @spec process_relayed_packets(ProcessNamespace.t(), binary(), binary(), map()) ::
+          {:ok, map()} | {:error, term()}
+  def process_relayed_packets(
+        %ProcessNamespace{} = process_namespace,
+        mission_id,
+        endpoint_id,
+        %{} = request
+      )
+      when is_binary(mission_id) and is_binary(endpoint_id) do
+    key = PartitionKey.new(%{affinity: :source_endpoint, value: endpoint_id})
+
+    partition_call(
+      process_namespace,
+      mission_id,
+      key,
+      {:process_relayed_packets, request},
+      {:process_relayed_packets, key, request}
+    )
+  end
+
   defp partition_call(namespace, mission, key, request, legacy_request) do
     coordinator = MissionRuntime.coordinator_name(namespace, mission)
 
@@ -379,6 +404,10 @@ defmodule Cadence.Runtime.MissionCoordinator do
       {:process_raw_evidence, evidence},
       from
     )
+  end
+
+  def handle_call({:process_relayed_packets, %PartitionKey{} = key, request}, from, state) do
+    request_partition(state, key, {:process_relayed_packets, request}, from)
   end
 
   @impl true
