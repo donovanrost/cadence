@@ -264,4 +264,38 @@ defmodule Cadence.OperationalEvents.RetentionTest do
     assert settled =~ "source_watermark_settled"
     assert settled =~ "subject_id"
   end
+
+  test "a chunk reads the old end of the kind index and never sorts the expired backlog" do
+    Repo.query!(
+      """
+      INSERT INTO operational_events (event_id, organization_id, mission_id, occurred_at, recorded_at,
+                                      category, kind, subject_kind, subject_id, inserted_at)
+      SELECT 'ev-' || g, 'org-explain', 'mission-explain',
+             TIMESTAMP '2026-01-01' + (g || ' seconds')::interval,
+             TIMESTAMP '2026-01-01' + (g || ' seconds')::interval,
+             'telemetry', (ARRAY['managed_timer_fired', 'transport_event_handled', 'managed_timer_scheduled',
+                                 'dashboard_published', 'source_watermark_settled'])[1 + g % 5],
+             'contact', 'contact-' || (g % 50),
+             TIMESTAMP '2026-01-01' + (g || ' seconds')::interval
+      FROM generate_series(1, 20000) g
+      """,
+      []
+    )
+
+    Repo.query!("ANALYZE operational_events", [])
+    # The statement is the sweep's own; with sequential scans off, the plan shows which order the
+    # index serves.
+    Repo.query!("SET LOCAL enable_seqscan = off", [])
+    cutoff = NaiveDateTime.new!(~D[2026-11-01], ~T[00:00:00])
+
+    for class <- Retention.classes(Settings.settings()) do
+      %{rows: rows} =
+        Repo.query!("EXPLAIN " <> Retention.doomed_sql(class), [class.kinds, cutoff, 100])
+
+      plan = Enum.map_join(rows, "\n", &hd/1)
+
+      refute plan =~ ~r/\bSort\b/, "#{class.name} sorts its backlog:\n#{plan}"
+      assert plan =~ "operational_events_kind_occurred_at_idx", "#{class.name}:\n#{plan}"
+    end
+  end
 end

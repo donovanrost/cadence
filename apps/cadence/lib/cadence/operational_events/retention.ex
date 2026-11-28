@@ -163,8 +163,12 @@ defmodule Cadence.OperationalEvents.Retention do
     deleted
   end
 
-  # The class's expired rows, oldest first.
-  defp doomed_sql(%{keep_newest_per_subject?: true, kinds: [kind]}) do
+  # The class's expired rows, oldest first within each kind: `ORDER BY kind, occurred_at, event_id` is the
+  # order of the `(kind, occurred_at, event_id)` index, so a chunk reads the old end of the index and
+  # stops at its limit, never sorting the class's whole expired backlog (the test EXPLAINs it).
+  @doc false
+  @spec doomed_sql(class()) :: binary()
+  def doomed_sql(%{keep_newest_per_subject?: true, kinds: [kind]}) do
     # The newest event of each subject (a contact's settled watermark) has no age limit: only one a
     # newer event of the same subject has superseded can go. `kind` is this module's own literal, so
     # the partial index on it applies.
@@ -180,7 +184,7 @@ defmodule Cadence.OperationalEvents.Retention do
             AND n.subject_kind = e.subject_kind AND n.subject_id = e.subject_id
             AND (n.occurred_at, n.event_id) > (e.occurred_at, e.event_id)
         )
-      ORDER BY e.occurred_at, e.event_id
+      ORDER BY e.kind, e.occurred_at, e.event_id
       LIMIT $3
       FOR UPDATE OF e SKIP LOCKED
     )
@@ -188,12 +192,12 @@ defmodule Cadence.OperationalEvents.Retention do
     """
   end
 
-  defp doomed_sql(_class) do
+  def doomed_sql(_class) do
     """
     WITH doomed AS (
       SELECT event_id FROM operational_events
       WHERE kind = ANY($1) AND occurred_at < $2 AND replay_run_id IS NULL
-      ORDER BY occurred_at, event_id
+      ORDER BY kind, occurred_at, event_id
       LIMIT $3
       FOR UPDATE SKIP LOCKED
     )
