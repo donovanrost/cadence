@@ -19,7 +19,6 @@ defmodule Cadence.Jobs.Job do
           | :telemetry_latest_limit_state_rebuild
           | :mission_event_rebuild
           | :catalog_import_run
-          | :telemetry_historical_data_workflow
           | :managed_questdb_provisioning
           | :tsdb_backend_lifecycle
           | :pass_prediction

@@ -14,8 +14,7 @@ defmodule Cadence.Architecture.DependencyBoundaryTest do
         "lib/cadence/reads/commands.ex" => "runtime"
       },
       "lib/cadence/dashboards/runtime_fact_consumer.ex" => %{
-        "lib/cadence/telemetry/backfill_lifecycle_changed.ex" => "runtime",
-        "lib/cadence/telemetry/storage/backfill_lifecycle_event.ex" => "runtime"
+        "lib/cadence/telemetry/storage/observation_identity_states.ex" => "runtime"
       },
       "lib/cadence/dashboards/source_registry/adapter_options.ex" => %{
         "lib/cadence/management/data_sources/credentials.ex" => "runtime",
@@ -32,7 +31,7 @@ defmodule Cadence.Architecture.DependencyBoundaryTest do
              %{
                kind: :dashboard_io_boundary,
                source: "lib/cadence/dashboards/runtime_fact_consumer.ex",
-               sink: "lib/cadence/telemetry/storage/backfill_lifecycle_event.ex"
+               sink: "lib/cadence/telemetry/storage/observation_identity_states.ex"
              },
              %{
                kind: :dashboard_io_boundary,
@@ -336,10 +335,10 @@ defmodule Cadence.Architecture.DependencyBoundaryTest do
   test "protects telemetry storage rows through their owning context" do
     graph = %{
       "lib/cadence/dashboards/data_link_resolver.ex" => %{
-        "lib/cadence/telemetry/storage/backfill_lifecycle_events/event_row.ex" => "export"
+        "lib/cadence/telemetry/storage/observation_identity_states/state_row.ex" => "export"
       },
-      "lib/cadence/telemetry/storage/backfill_lifecycle_events.ex" => %{
-        "lib/cadence/telemetry/storage/backfill_lifecycle_events/event_row.ex" => "export"
+      "lib/cadence/telemetry/storage/observation_identity_states.ex" => %{
+        "lib/cadence/telemetry/storage/observation_identity_states/state_row.ex" => "export"
       }
     }
 
@@ -347,7 +346,7 @@ defmodule Cadence.Architecture.DependencyBoundaryTest do
              %{
                kind: :context_schema,
                source: "lib/cadence/dashboards/data_link_resolver.ex",
-               sink: "lib/cadence/telemetry/storage/backfill_lifecycle_events/event_row.ex"
+               sink: "lib/cadence/telemetry/storage/observation_identity_states/state_row.ex"
              }
            ] = DependencyBoundary.findings(graph)
   end

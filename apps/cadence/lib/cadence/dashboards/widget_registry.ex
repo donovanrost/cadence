@@ -428,7 +428,6 @@ defmodule Cadence.Dashboards.WidgetRegistry do
               :source_health_transitions,
               :source_watermark_events,
               :source_capability_postures,
-              :telemetry_backfill_lifecycle,
               :telemetry_revision_decisions
             ],
             families: [
@@ -437,7 +436,6 @@ defmodule Cadence.Dashboards.WidgetRegistry do
               :source_health,
               :source_watermarks,
               :source_capabilities,
-              :telemetry_backfills,
               :telemetry_revisions
             ]
           }
@@ -464,7 +462,6 @@ defmodule Cadence.Dashboards.WidgetRegistry do
           :source_health_event,
           :source_watermark_event,
           :telemetry_revision_decision_event,
-          :telemetry_backfill_lifecycle_event,
           :contact
         ],
         selection_modes: [:placement, :event, :warning],

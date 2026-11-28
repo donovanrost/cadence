@@ -4,8 +4,6 @@ defmodule Cadence.Dashboards.Sources.Events.Presentation do
   import Cadence.Dashboards.Sources.Events.Reads,
     only: [source_capability_posture_value: 2]
 
-  alias Cadence.Jobs
-
   def source_health_severity(%{source_health: :healthy}), do: :info
   def source_health_severity(%{source_health: :degraded}), do: :warning
   def source_health_severity(%{source_health: :unavailable}), do: :error
@@ -37,43 +35,6 @@ defmodule Cadence.Dashboards.Sources.Events.Presentation do
     |> Enum.reject(&(&1 in [nil, ""]))
     |> Enum.join(" ")
   end
-
-  def telemetry_backfill_lifecycle_severity(%{event_type: :backfill_failed}), do: :error
-  def telemetry_backfill_lifecycle_severity(%{event_type: :import_failed}), do: :error
-  def telemetry_backfill_lifecycle_severity(%{event_type: :backfill_rejected}), do: :warning
-  def telemetry_backfill_lifecycle_severity(%{event_type: :import_rejected}), do: :warning
-  def telemetry_backfill_lifecycle_severity(%{event_type: :late_data_rejected}), do: :warning
-  def telemetry_backfill_lifecycle_severity(_event), do: :info
-
-  def telemetry_backfill_lifecycle_title(event) do
-    [
-      event.observable_id || event.point_id,
-      event.event_type |> stringify() |> String.replace("_", " ")
-    ]
-    |> Enum.reject(&(&1 in [nil, ""]))
-    |> Enum.join(" ")
-  end
-
-  # Only the event's own mission's job: run ids are unique per job type across every tenant, and
-  # this frame shows the job's id, status and failure (main's late-data reveal went through here).
-  def default_telemetry_backfill_workflow_job(event) do
-    with mission_id when is_binary(mission_id) <- Map.get(event, :mission_id),
-         run_id when is_binary(run_id) and run_id != "" <-
-           telemetry_backfill_workflow_run_id(event),
-         {:ok, %Jobs.Job{} = job} <-
-           Jobs.fetch_mission_job_for_run(:telemetry_historical_data_workflow, mission_id, run_id) do
-      job
-    else
-      _other -> nil
-    end
-  end
-
-  def telemetry_backfill_workflow_run_id(event) do
-    backfill_payload_value(event, :run_id) || event.backfill_run_id
-  end
-
-  def workflow_job_value(%Jobs.Job{} = job, key), do: Map.get(job, key)
-  def workflow_job_value(_job, _key), do: nil
 
   def telemetry_revision_decision_severity(%{decision: :mark_conflict}), do: :warning
   def telemetry_revision_decision_severity(%{decision: :mark_superseded}), do: :warning
@@ -126,12 +87,6 @@ defmodule Cadence.Dashboards.Sources.Events.Presentation do
     |> stringify()
     |> String.replace("_", " ")
   end
-
-  def backfill_payload_value(%{payload: payload}, key) when is_map(payload) and is_atom(key) do
-    Map.get(payload, key, Map.get(payload, Atom.to_string(key)))
-  end
-
-  def backfill_payload_value(_event, _key), do: nil
 
   def state_value(state, key) when is_map(state), do: get_attr(state, key)
   def state_value(_state, _key), do: nil

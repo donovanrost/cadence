@@ -184,7 +184,6 @@ defmodule Cadence.Dashboards.SourceRegistryFixtures do
           :source_health_transitions,
           :source_watermark_events,
           :source_capability_postures,
-          :telemetry_backfill_lifecycle,
           :telemetry_revision_decisions
         ],
         supported_time_axes: [:occurred_at],
@@ -269,7 +268,6 @@ defmodule Cadence.Dashboards.SourceRegistryFixtures do
           source_health_transitions?: true,
           source_watermark_events?: true,
           source_capability_postures?: true,
-          telemetry_backfill_lifecycle?: true,
           telemetry_revision_decisions?: true,
           watermarks?: true,
           external_projection?: true
