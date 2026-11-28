@@ -32,6 +32,7 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
     IngressJournalConsumer,
     IngressPersistenceProjector,
     MissionRuntime,
+    OwnListenerRefusals,
     ProcessNamespace,
     ProfileAcceptor,
     ProviderIngressExecutor,
@@ -99,7 +100,7 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
   end
 
   @doc """
-  A shared-listener adapter's refusal state (#87, ux U50), without the full snapshot:
+  A listener adapter's refusal state (#87, #132, ux U50), without the full snapshot:
   `{:ok, %{connected?, refusals, second_connections_refused, peers_refused}}`. `refusals` is the
   refusal window (nil until a refusal opens one).
   """
@@ -147,6 +148,7 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
       peers_refused: 0,
       last_peer_refused: nil,
       refusals: nil,
+      own_refusals_tracked?: false,
       second_connections_refused: 0,
       connected_at: nil,
       quiet_connection_ms: configuration.quiet_connection_ms,
@@ -392,6 +394,10 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
     {:reply,
      {:ok,
       %{
+        realized_contact_id: state.realized_contact_id,
+        path_id: state.path_id,
+        provider_binding_id: state.provider_binding_id,
+        listener_endpoint: %{host: state.host, port: state.port},
         connected?: match?({:ok, _socket}, current_socket(state)),
         refusals: state.refusals,
         second_connections_refused: state.second_connections_refused,
@@ -809,17 +815,24 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
     case current_socket(state) do
       {:ok, _existing_socket} ->
         # DECISIONS #67: never refuse silently; a second peer on a listener is a finding.
+        peer = Session.peer_of(socket)
+
         state =
           Session.warn_peer(
             state,
             :refused,
-            Session.peer_of(socket),
+            peer,
             "TCP provider #{state.provider_binding_id} refused a second connection from " <>
-              "#{Session.peer_of(socket)}; #{state.session_peer} is connected"
+              "#{peer}; #{state.session_peer} is connected"
           )
 
         close_socket(socket)
-        {:noreply, schedule_accept(state)}
+
+        {:noreply,
+         state
+         |> track_own_refusals()
+         |> refuse_second_connection(peer)
+         |> schedule_accept()}
 
       {:error, :tcp_provider_not_connected} ->
         # Keep one accept pending while connected, so a later peer is refused (and logged)
@@ -827,7 +840,9 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
         {:noreply,
          state
          |> Map.put(:socket, socket)
+         |> Map.put(:connected_at, DateTime.utc_now())
          |> Session.connected()
+         |> resolve_refusals()
          |> start_socket_receiver!(socket)
          |> schedule_accept()}
     end
@@ -1064,19 +1079,31 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
     }
   end
 
-  # (ux U50) A second connection identified as this contact's. While our own connection is
-  # receiving it's a duplicate: counted (second_connections_refused, the pass's Technical
-  # details), no refusal window. If ours has gone quiet it's likely the provider reconnecting
-  # past a half-open socket while connected? still reads true: a normal refusal, so the
-  # listener_refusal item opens.
+  # Shared listeners already route a second connection to this same contact. Suppress its
+  # attention while the current peer is active. An Own listener has no way to identify the
+  # refused stream's pass, so report the refusal on the contact that holds the socket.
   defp refuse_second_connection(state, peer) do
     now = DateTime.utc_now()
     state = %{state | second_connections_refused: state.second_connections_refused + 1}
 
-    case quiet_since(state, now) do
-      nil -> note_refused(state, peer, :second_connection, now)
-      since -> count_refusal(state, peer, :second_connection, since)
+    case {state.acceptor?, quiet_since(state, now)} do
+      {true, nil} -> note_refused(state, peer, :second_connection, now)
+      {_shared?, since} -> count_refusal(state, peer, :second_connection, since)
     end
+  end
+
+  defp track_own_refusals(%{own_refusals_tracked?: true} = state), do: state
+
+  defp track_own_refusals(state) do
+    OwnListenerRefusals.track(
+      acceptor_namespace(state),
+      state.mission_id,
+      state.realized_contact_id,
+      state.path_id,
+      state.provider_binding_id
+    )
+
+    %{state | own_refusals_tracked?: true}
   end
 
   # When our own connection last showed activity, if that is quiet_connection_ms or longer ago;

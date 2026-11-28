@@ -1,8 +1,8 @@
 defmodule Cadence.Contacts.ListenerRefusalAttention do
   @moduledoc """
-  The `listener_refusal` source of the mission attention read (DECISIONS #87, ux U50): a pass
-  whose provider profile shares one listener (`"listener" => "shared"`) while Cadence refuses
-  connections on it that it can't match to exactly one pass. One item per contact and listen
+  The `listener_refusal` source of the mission attention read (DECISIONS #87, ux U50): a shared
+  listener refused a connection, or an Own listener refused a second connection on its active
+  pass (#132). One item per contact and listen
   profile, id `<realized_contact_id>:<provider_binding_id>`, from the adapter's refusal window
   (read live through `Cadence.Control.Contacts.listener_refusals/1`):
 
@@ -14,8 +14,9 @@ defmodule Cadence.Contacts.ListenerRefusalAttention do
     `metadata["listener_refusal"]` at LOS (`settlement_document/2`), so the resolution and the
     count outlive the adapter.
 
-  Every contact registered on the listener hears each refusal, so each open pass on it gets its
-  own row (`shared_with` names the others). Counts are live: a restart starts them again.
+  For shared listeners, `shared_with` names the other registered passes. For an Own listener it
+  is empty and the item belongs to the pass that holds the socket. Counts are live and restart
+  with the adapter.
   Contract: docs/apogee/api/ops.md.
   """
 
@@ -67,7 +68,7 @@ defmodule Cadence.Contacts.ListenerRefusalAttention do
 
   @doc """
   The contact's refusals as its settler records them at LOS, `%{provider_binding_id => doc}`
-  (nil when it had no shared listener). An open window is resolved `ended` at `now`.
+  (nil when there are no listener records). An open window is resolved `ended` at `now`.
   """
   @spec settlement_document([map()], DateTime.t()) :: map() | nil
   def settlement_document([], _now), do: nil
@@ -92,7 +93,7 @@ defmodule Cadence.Contacts.ListenerRefusalAttention do
 
   @doc """
   Second connections refused for the contact (ux U50 Technical details): the live count while it
-  runs, else what its settler recorded at LOS, else nil (no shared listener, or a live count
+  runs, else what its settler recorded at LOS, else nil (no listener record, or a live count
   lost to a restart before it settled).
   """
   @spec second_connections_refused(binary(), binary(), binary()) :: non_neg_integer() | nil

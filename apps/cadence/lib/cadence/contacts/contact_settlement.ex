@@ -270,7 +270,7 @@ defmodule Cadence.Contacts.ContactSettlement do
   Records the settler's outcome on the contact as it reads now. `backlog` is the runtime's
   `%{journals, persistence_errors}`; `stop` is how stopping its runtime went. `listener_refusal`
   (ux U50, `ListenerRefusalAttention.settlement_document/2`) is kept in
-  `metadata["listener_refusal"]` when the contact had a shared listener.
+  `metadata["listener_refusal"]` when listener refusal information is available.
   """
   @spec record(
           RealizedContact.t(),
