@@ -12,6 +12,7 @@ defmodule Cadence.Reads.ActionQueue.SourceKeys do
     # #972: a provider that can't use some spacecraft's current orbit, grouped by cause
     # (`conflict`); the full spacecraft list is paged by the providers ephemeris read.
     "provider_ephemeris" => [:spacecraft_count, :reason, :next_retry_at],
+    "provider_archive" => [:title, :provider, :reservation_count, :passes],
     # ux U61: a day nearing its first window with nothing being booked. Per-viewer fields
     # (viewer_can_approve, viewer_can_book) are the console's.
     "plan_coverage" => [

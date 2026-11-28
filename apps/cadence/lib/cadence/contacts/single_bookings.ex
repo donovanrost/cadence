@@ -20,6 +20,7 @@ defmodule Cadence.Contacts.SingleBookings do
   alias Cadence.Contacts.{ProviderReservations, ScheduleCommands, ScheduleOperations}
   alias Cadence.Contacts.SingleBookings.{Occupancy, Routes, Search}
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.GroundNetworks.MissionProviders
   alias Cadence.Repo
 
   # How long reserve and cancel wait for the provider's first answer before saying "requested".
@@ -95,6 +96,7 @@ defmodule Cadence.Contacts.SingleBookings do
 
     with {:ok, row} <- reservation(org, mission, reservation_id),
          :ok <- cancel_allowed(scope, mission, row),
+         :ok <- MissionProviders.check_not_archived(org, mission, row.provider_id),
          :ok <- same_revision(row, provider_revision),
          :ok <- cancellable(row),
          id = operation_id(["cancel", scope.user.user_id, reservation_id, provider_revision]),

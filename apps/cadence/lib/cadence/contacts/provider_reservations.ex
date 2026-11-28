@@ -30,7 +30,7 @@ defmodule Cadence.Contacts.ProviderReservations do
   }
 
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.GroundNetworks.Validation
+  alias Cadence.GroundNetworks.{MissionProviders, Validation}
   alias Cadence.Missions
   alias Cadence.Persistence.BulkLookup
   alias Cadence.Persistence.JsonDocument
@@ -115,7 +115,8 @@ defmodule Cadence.Contacts.ProviderReservations do
     completed: [:completed],
     rejected: [:rejected],
     canceled: [:canceled],
-    failed: [:failed]
+    failed: [:failed],
+    abandoned_by_archive: []
   }
 
   @doc "Reviews the original reservation identity and recorded resolution evidence."
@@ -316,6 +317,7 @@ defmodule Cadence.Contacts.ProviderReservations do
         with {:ok, reservation} <- prepare_reservation(organization_id, attempt),
              {:ok, _mission} <- Missions.fetch_mission(organization_id, reservation.mission_id),
              :ok <- validate_documents(reservation),
+             :ok <- lock_active_provider(reservation),
              {:ok, stored, outcome} <-
                insert_attempt_with_current_pin(organization_id, reservation) do
           {:ok, {stored, outcome}}
@@ -327,6 +329,15 @@ defmodule Cadence.Contacts.ProviderReservations do
       {:error, _reason} = error -> error
     end
     |> published_reservation(organization_id)
+  end
+
+  defp lock_active_provider(reservation) do
+    org = reservation.organization_id
+    mission = reservation.mission_id
+    provider = reservation.provider_id
+
+    :ok = MissionProviders.lock_archive(org, mission, provider, :shared)
+    MissionProviders.check_not_archived(org, mission, provider)
   end
 
   defp insert_attempt_with_current_pin(organization_id, reservation) do
@@ -591,6 +602,7 @@ defmodule Cadence.Contacts.ProviderReservations do
               fragment("?->'value'->>'source'", row.last_error_document) in ^@cadence_side_sources and
               row.ends_at > ^due_before))
     )
+    |> MissionProviders.exclude_archived(organization_id)
     |> due_by_schedule(now, due_before)
     |> maybe_filter_mission(Keyword.get(opts, :mission_id))
     |> order_by([row], asc_nulls_first: row.next_due_at, asc: row.inserted_at)
@@ -702,6 +714,7 @@ defmodule Cadence.Contacts.ProviderReservations do
          response
        ) do
     with {:ok, reservation} <- fetch(organization_id, mission_id, provider_reservation_id),
+         :ok <- require_not_abandoned(reservation),
          :ok <- validate_document(response, :response_document),
          {:ok, reservation, initial_response?} <- observe_provider_revision(reservation, response),
          {:ok, lifecycle_state} <- normalized_lifecycle_state(response, reservation),
@@ -726,6 +739,11 @@ defmodule Cadence.Contacts.ProviderReservations do
       })
     end
   end
+
+  defp require_not_abandoned(%ProviderReservation{lifecycle_state: :abandoned_by_archive}),
+    do: {:error, :mission_provider_archived}
+
+  defp require_not_abandoned(%ProviderReservation{}), do: :ok
 
   # A provider that turns a booking down by status (2xx, status rejected/failed/terminated_early)
   # keeps its reason, in the error path's shape (`reason.category`, `reason.detail`), so the plan
@@ -920,8 +938,9 @@ defmodule Cadence.Contacts.ProviderReservations do
   end
 
   defp mark_canceling_unpublished(org, mission, id, opts) do
-    Repo.transaction(fn ->
-      row =
+    Repo.transact(fn ->
+      with {:ok, reservation} <- fetch(org, mission, id),
+           :ok <- lock_active_provider(reservation) do
         ProviderReservationRow
         |> where(
           [r],
@@ -929,21 +948,19 @@ defmodule Cadence.Contacts.ProviderReservations do
             r.provider_reservation_id == ^id
         )
         |> lock("FOR UPDATE")
-        |> Repo.one()
-
-      with %ProviderReservationRow{} <- row,
-           :ok <- reviewed_cancellation(row, Keyword.get(opts, :expected_cancel_evidence)),
-           {:ok, reservation} <-
-             transition(ProviderReservationRow.to_domain(row), :canceling, %{
-               last_error_document: JsonDocument.wrap_value(%{}),
-               metadata: cadence_initiated(row)
-             }) do
-        reservation
-      else
-        nil -> Repo.rollback(:provider_reservation_not_found)
-        {:error, reason} -> Repo.rollback(reason)
+        |> Repo.one!()
+        |> cancel_locked(Keyword.get(opts, :expected_cancel_evidence))
       end
     end)
+  end
+
+  defp cancel_locked(row, evidence) do
+    with :ok <- reviewed_cancellation(row, evidence) do
+      transition(ProviderReservationRow.to_domain(row), :canceling, %{
+        last_error_document: JsonDocument.wrap_value(%{}),
+        metadata: cadence_initiated(row)
+      })
+    end
   end
 
   # Pass review (S9, DECISIONS #47) tells Cadence-requested cancellations from provider ones.
@@ -992,43 +1009,55 @@ defmodule Cadence.Contacts.ProviderReservations do
          mission_id,
          provider_reservation_id
        ) do
-    with {:ok, reservation} <- fetch(organization_id, mission_id, provider_reservation_id),
-         :ok <- ensure_materializable(reservation) do
-      Multi.new()
-      |> Multi.run(:scheduled_contact, fn _repo, _changes ->
-        ensure_scheduled_contact(reservation)
-      end)
-      |> Multi.run(:provider_reservation, fn repo, %{scheduled_contact: scheduled_contact} ->
-        row =
-          repo.get_by!(ProviderReservationRow,
-            organization_id: organization_id,
-            mission_id: mission_id,
-            provider_reservation_id: provider_reservation_id
-          )
-
-        metadata =
-          row.metadata
-          |> JsonDocument.unwrap_value()
-          |> Map.put("scheduled_contact_id", scheduled_contact.scheduled_contact_id)
-
-        row
-        |> ProviderReservationRow.transition_changeset(%{
-          metadata: JsonDocument.wrap_value(metadata)
-        })
-        |> repo.update()
-      end)
-      |> Repo.transaction()
-      |> case do
-        {:ok, %{scheduled_contact: scheduled_contact, provider_reservation: row}} ->
-          {:ok,
-           %{
-             provider_reservation: ProviderReservationRow.to_domain(row),
-             scheduled_contact: scheduled_contact
-           }}
-
-        {:error, _operation, reason, _changes} ->
-          {:error, reason}
+    Repo.transact(fn ->
+      with {:ok, reservation} <- fetch(organization_id, mission_id, provider_reservation_id),
+           :ok <- lock_active_provider(reservation),
+           {:ok, current} <- fetch(organization_id, mission_id, provider_reservation_id),
+           :ok <- ensure_materializable(current) do
+        materialize_locked(current)
       end
+    end)
+  end
+
+  defp materialize_locked(reservation) do
+    organization_id = reservation.organization_id
+    mission_id = reservation.mission_id
+    provider_reservation_id = reservation.provider_reservation_id
+
+    Multi.new()
+    |> Multi.run(:scheduled_contact, fn _repo, _changes ->
+      ensure_scheduled_contact(reservation)
+    end)
+    |> Multi.run(:provider_reservation, fn repo, %{scheduled_contact: scheduled_contact} ->
+      row =
+        repo.get_by!(ProviderReservationRow,
+          organization_id: organization_id,
+          mission_id: mission_id,
+          provider_reservation_id: provider_reservation_id
+        )
+
+      metadata =
+        row.metadata
+        |> JsonDocument.unwrap_value()
+        |> Map.put("scheduled_contact_id", scheduled_contact.scheduled_contact_id)
+
+      row
+      |> ProviderReservationRow.transition_changeset(%{
+        metadata: JsonDocument.wrap_value(metadata)
+      })
+      |> repo.update()
+    end)
+    |> Repo.transaction()
+    |> case do
+      {:ok, %{scheduled_contact: scheduled_contact, provider_reservation: row}} ->
+        {:ok,
+         %{
+           provider_reservation: ProviderReservationRow.to_domain(row),
+           scheduled_contact: scheduled_contact
+         }}
+
+      {:error, _operation, reason, _changes} ->
+        {:error, reason}
     end
   end
 
@@ -1197,6 +1226,9 @@ defmodule Cadence.Contacts.ProviderReservations do
     end
 
     cond do
+      current.lifecycle_state == :abandoned_by_archive ->
+        Repo.rollback(:mission_provider_archived)
+
       stable.(current) != stable.(reservation) ->
         Repo.rollback(:provider_reservation_changed)
 

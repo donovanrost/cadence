@@ -21,7 +21,7 @@ defmodule Cadence.Contacts.PassResults do
   alias Cadence.Contacts.ProviderReservation
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.GroundNetworks
-  alias Cadence.GroundNetworks.CredentialResolver
+  alias Cadence.GroundNetworks.{CredentialResolver, MissionProviders}
   alias Cadence.Platform.{PassReviewSettings, ScopedReadUpdates}
   alias Cadence.Repo
 
@@ -128,6 +128,7 @@ defmodule Cadence.Contacts.PassResults do
         (p.ends_at < ^now or p.lifecycle_state in ["canceled", "rejected"]) and
         p.provider_reservation_id not in subquery(closed)
     )
+    |> MissionProviders.exclude_archived(organization_id)
     |> order_by([p], asc: p.ends_at)
     |> limit(@sweep_limit)
     |> Repo.all()
@@ -136,6 +137,12 @@ defmodule Cadence.Contacts.PassResults do
 
   defp provider_result(reservation, opts) do
     with ref when is_binary(ref) <- reservation.provider_contact_ref,
+         :ok <-
+           MissionProviders.check_not_archived(
+             reservation.organization_id,
+             reservation.mission_id,
+             reservation.provider_id
+           ),
          {:ok, provider} <-
            GroundNetworks.fetch_provider_version(
              reservation.organization_id,

@@ -481,6 +481,77 @@ defmodule Cadence.Contacts.ProviderSchedulingTest do
              )
   end
 
+  test "single-route searches clip a started window and refuse a fully ended one", c do
+    route = only_route(c)
+    second = ~U[2026-11-19 03:38:00Z]
+    now = DateTime.add(second, 400_000, :microsecond)
+    from = DateTime.add(second, -3_600)
+    to = DateTime.add(second, 3_600)
+
+    opts = [
+      now: now,
+      client: FakeProviderClient,
+      search_response: {:ok, %{"data" => []}},
+      on_search: fn params ->
+        assert params["starts_at"] == "2026-11-19T03:39:01Z"
+        assert params["ends_at"] == "2026-11-19T04:38:00Z"
+      end
+    ]
+
+    window = %{spacecraft_id: route.spacecraft_id, starts_at: from, ends_at: to}
+
+    assert {:ok, %{opportunities: []}} =
+             ProviderScheduling.search_opportunities(
+               c.organization_id,
+               c.mission_id,
+               route.route_key,
+               window,
+               opts
+             )
+
+    for {end_at, reason} <- [
+          {now, :opportunity_window_in_past},
+          {DateTime.add(now, 30), :invalid_opportunity_window}
+        ] do
+      assert {:error, ^reason} =
+               ProviderScheduling.search_opportunities(
+                 c.organization_id,
+                 c.mission_id,
+                 route.route_key,
+                 %{window | ends_at: end_at},
+                 Keyword.put(opts, :on_search, fn _params -> flunk("searched an empty window") end)
+               )
+    end
+  end
+
+  test "fleet searches clip a started window and preserve the original response keys", c do
+    route = only_route(c)
+    now = ~U[2026-11-19 03:38:00.400Z]
+    from = DateTime.add(now, -3_600)
+    live = {from, ~U[2026-11-19 04:38:00.600Z]}
+    ended = {from, now}
+    provider = c.provider
+    test_pid = self()
+
+    assert %{^live => live_results, ^ended => ended_results} =
+             FleetOpportunitySearch.search(
+               %{live => [route], ended => [route]},
+               %{{provider.provider_id, provider.version} => provider},
+               1,
+               now: now,
+               client: FakeProviderClient,
+               search_response: {:ok, %{"data" => []}},
+               on_search: fn params ->
+                 send(test_pid, {:fleet_window, params["starts_at"], params["ends_at"]})
+               end
+             )
+
+    assert_received {:fleet_window, "2026-11-19T03:39:01Z", "2026-11-19T04:38:00Z"}
+    refute_received {:fleet_window, _, _}
+    assert {:ok, %{opportunities: []}} = live_results[route.route_key]
+    assert {:error, :opportunity_window_in_past} = ended_results[route.route_key]
+  end
+
   test "fleet searches split a truncated simulator page while preserving route evidence",
        context do
     {:ok, %{routes: [first]}} =

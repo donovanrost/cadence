@@ -85,6 +85,9 @@ defmodule Cadence.Architecture.ContextBoundary do
     "lib/cadence/control/uplink_qualification/booking.ex" => :composition,
     "lib/cadence/control/uplink_session_qualification.ex" => :composition,
     "lib/cadence/control/pass_results_close_out.ex" => :composition,
+    # Archive is one transaction across Ground Networks and Contacts.
+    "lib/cadence/control/providers/mission_provider_archive.ex" => :composition,
+    "lib/cadence/control/providers/mission_provider_writes.ex" => :composition,
     # #359: composes telemetry's identity state retention rule with the contacts journal's window.
     "lib/cadence/control/spacecraft_traffic.ex" => :composition,
     "lib/cadence/control/scid_sharing.ex" => :composition,

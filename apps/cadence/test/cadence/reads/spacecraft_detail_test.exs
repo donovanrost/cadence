@@ -3,6 +3,8 @@ defmodule Cadence.Reads.SpacecraftDetailTest do
 
   alias Cadence.Comms.{RoutingRule, Transport}
   alias Cadence.Reads.SpacecraftDetail
+  alias Cadence.SourceEndpoints
+  alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.{Spacecraft, SpacecraftType}
 
   @profile %SpacecraftType{spacecraft_type_id: "p", display_name: "Block 1", version: 4}
@@ -96,6 +98,27 @@ defmodule Cadence.Reads.SpacecraftDetailTest do
 
     assert checks(detail).profile == :caution
     assert detail.readiness.ready
+  end
+
+  # #1201: the spacecraft page edits the provider's name for the spacecraft on its managed
+  # source endpoint, the one its routes deliver to.
+  test "the managed source endpoint and its provider reference" do
+    sc = craft([])
+    managed = SourceEndpoints.managed_source_endpoint_id(sc.spacecraft_id)
+
+    endpoint =
+      SourceEndpoint.new(%{
+        source_endpoint_id: managed,
+        mission_id: "m",
+        spacecraft_id: sc.spacecraft_id,
+        source_ref: "EARENDIL-001"
+      })
+
+    assert %{managed_source_endpoint: %{id: ^managed, exists: true, source_ref: "EARENDIL-001"}} =
+             SpacecraftDetail.build(%{spacecraft: sc, managed_endpoint: endpoint})
+
+    assert %{managed_source_endpoint: %{id: ^managed, exists: false, source_ref: nil}} =
+             SpacecraftDetail.build(%{spacecraft: sc})
   end
 
   test "a deleted pinned profile is a blocker" do

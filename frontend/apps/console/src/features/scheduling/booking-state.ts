@@ -68,6 +68,12 @@ const REASONS = {
   ],
   credential_reference_not_found: ["the provider credentials can't be found", SETUP],
   invalid_provider_context: ["the provider setup for this mission isn't valid", SETUP],
+  // ground #1196: the provider spacecraft reference lives on the managed endpoint; without it
+  // scheduling refuses. Words only until #1201 adds the form it links to.
+  missing_provider_spacecraft_reference: [
+    "Cadence has no provider name for this spacecraft. Set its provider spacecraft reference",
+    null,
+  ],
   booking_lost: ["the provider dropped a confirmed booking", REPLAN],
   provider_canceled: ["the provider canceled it", REPLAN],
   provider_reservation_not_found: ["the provider has no record of the booking", REPLAN],

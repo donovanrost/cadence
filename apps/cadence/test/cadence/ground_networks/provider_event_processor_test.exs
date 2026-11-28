@@ -10,6 +10,7 @@ defmodule Cadence.GroundNetworks.ProviderEventProcessorTest do
 
   alias Cadence.GroundNetworks.{
     MissionProvider,
+    MissionProviders,
     ProviderAccountGrants,
     ProviderAccounts,
     ProviderCredentials,
@@ -91,6 +92,42 @@ defmodule Cadence.GroundNetworks.ProviderEventProcessorTest do
              )
 
     assert read.attempt_count == context.reservation.attempt_count + 1
+  end
+
+  test "the account cursor's contact event is recorded without refreshing an archived provider",
+       c do
+    now = ~U[2026-07-15 12:00:00.000000Z]
+
+    assert {:ok, _} =
+             MissionProviders.archive_provider(
+               c.organization_id,
+               c.mission_id,
+               c.provider.provider_id
+             )
+
+    assert {:ok, entry} = ingest_contact_event(c, "event-archived-mission-provider", now)
+
+    assert {:ok, %{processed: 1, errors: 0}} =
+             ProviderEventProcessor.process_once(
+               processor_opts(c, now,
+                 on_describe: fn _ref -> flunk("refreshed an archived mission provider") end
+               )
+             )
+
+    assert {:ok, processed} =
+             ProviderEventInbox.fetch(c.organization_id, entry.provider_event_inbox_id)
+
+    assert processed.processing_state == :processed
+    assert processed.provider_reservation_id == c.reservation.provider_reservation_id
+
+    assert {:ok, reservation} =
+             ProviderReservations.fetch(
+               c.organization_id,
+               c.mission_id,
+               c.reservation.provider_reservation_id
+             )
+
+    assert reservation == c.reservation
   end
 
   test "restart after domain commit reclaims processing and converges", context do

@@ -20,19 +20,17 @@ defmodule Cadence.Control.Contacts.ProviderEvents do
 
   @spec reconcile_provider_event(map(), keyword()) :: outcome()
   def reconcile_provider_event(entry, opts \\ []) when is_map(entry) and is_list(opts) do
-    with {:ok, reservation} <- correlate(entry),
-         {:ok, reconciled} <-
-           ProviderReservationReconciler.reconcile_reservation(
-             reservation,
-             provider_opts(opts)
-           ),
+    with {:ok, reservation} <- correlate(entry) do
+      reconcile(entry, reservation, opts)
+    end
+  end
+
+  defp reconcile(entry, reservation, opts) do
+    with {:ok, reconciled} <-
+           ProviderReservationReconciler.reconcile_reservation(reservation, provider_opts(opts)),
          :ok <- after_reconcile(entry, reconciled, opts) do
       {:ok, resolution(reconciled)}
     else
-      {:error, reason}
-      when reason in [:provider_reservation_not_found, :provider_event_correlation_ambiguous] ->
-        {:quarantine, reason}
-
       # The event asked for an authoritative read, and it happened: the provider's answer failed
       # Cadence's check, and that's recorded on the reservation (failed, provisional, polled by
       # the reconciler until its pass ends). The event is done, processed with that resolution; a
@@ -40,6 +38,9 @@ defmodule Cadence.Control.Contacts.ProviderEvents do
       # operator to act on an event when the problem is the booking's configuration.
       {:error, %ProviderReservation{} = reservation, {:provider_configuration_failure, _reason}} ->
         {:ok, resolution(reservation)}
+
+      {:error, :mission_provider_archived} ->
+        {:ok, Map.put(resolution(reservation), :ignored_reason, "mission_provider_archived")}
 
       {:error, %ProviderReservation{}, reason} ->
         {:retry, reason}
@@ -53,13 +54,16 @@ defmodule Cadence.Control.Contacts.ProviderEvents do
   end
 
   defp correlate(entry) do
-    ProviderReservations.resolve_provider_event(
-      entry.organization_id,
-      entry.provider_account_id,
-      entry.provider_account_version,
-      entry.resource_id,
-      entry.client_reference
-    )
+    case ProviderReservations.resolve_provider_event(
+           entry.organization_id,
+           entry.provider_account_id,
+           entry.provider_account_version,
+           entry.resource_id,
+           entry.client_reference
+         ) do
+      {:ok, _reservation} = found -> found
+      {:error, reason} -> {:quarantine, reason}
+    end
   end
 
   defp after_reconcile(entry, reservation, opts) do

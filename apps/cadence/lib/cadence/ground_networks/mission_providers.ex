@@ -12,6 +12,8 @@ defmodule Cadence.GroundNetworks.MissionProviders do
   alias Cadence.Persistence.{BulkLookup, JsonDocument}
   alias Cadence.Repo
 
+  @session_connection_keys ~w(hostname endpoints socket_dir socket port database username password parameters ssl socket_options types prepare connect_timeout timeout handshake_timeout ping_timeout after_connect)a
+
   @spec persist_provider(Scope.t() | binary(), MissionProvider.t()) ::
           {:ok, MissionProvider.t()} | {:error, term()}
   def persist_provider(%Scope{} = current_scope, %MissionProvider{} = provider) do
@@ -52,6 +54,84 @@ defmodule Cadence.GroundNetworks.MissionProviders do
       %MissionProviderRow{lifecycle_state: "archived"} -> {:error, :mission_provider_not_found}
       %MissionProviderRow{} = row -> {:ok, MissionProviderRow.to_domain(row)}
     end
+  end
+
+  @doc "Checks the current provider before using a pinned version for a remote operation."
+  def check_not_archived(organization_id, mission_id, provider_id) do
+    case latest_versioned_row(organization_id, mission_id, provider_id) do
+      %MissionProviderRow{lifecycle_state: "archived"} -> {:error, :mission_provider_archived}
+      _row -> :ok
+    end
+  end
+
+  @doc "Serializes archive with reservation admission and contact start in the caller's transaction."
+  def lock_archive(organization_id, mission_id, provider_id, mode) do
+    sql =
+      case mode do
+        :shared -> "SELECT pg_advisory_xact_lock_shared(hashtextextended($1, 0))"
+        :exclusive -> "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))"
+      end
+
+    Repo.query!(sql, [archive_lock_key(organization_id, mission_id, provider_id)])
+    :ok
+  end
+
+  @doc """
+  Guards runtime startup on a separate PostgreSQL session. The runtime's supervised children
+  read through the Repo during startup, so the caller must leave its Repo connection available.
+  """
+  def with_runtime_start(organization_id, mission_id, provider_id, start) do
+    key = archive_lock_key(organization_id, mission_id, provider_id)
+
+    with :ok <- check_not_archived(organization_id, mission_id, provider_id),
+         {:ok, session} <- Postgrex.start_link(archive_session_options()) do
+      try do
+        Postgrex.query!(session, "SELECT pg_advisory_lock_shared(hashtextextended($1, 0))", [key])
+
+        with :ok <- check_not_archived(organization_id, mission_id, provider_id) do
+          start.()
+        end
+      after
+        if Process.alive?(session), do: GenServer.stop(session, :normal)
+      end
+    end
+  end
+
+  defp archive_lock_key(organization_id, mission_id, provider_id),
+    do: "mission_provider_archive:#{organization_id}:#{mission_id}:#{provider_id}"
+
+  defp archive_session_options do
+    Repo.config()
+    |> Keyword.take(@session_connection_keys)
+    |> Keyword.merge(backoff_type: :stop, max_restarts: 0, pool_size: 1)
+  end
+
+  @doc "Excludes rows bound to a mission provider whose latest version is archived."
+  def exclude_archived(query, organization_id) do
+    latest =
+      from(row in MissionProviderRow,
+        where: row.organization_id == ^organization_id,
+        distinct: [row.mission_id, row.provider_id],
+        order_by: [desc: row.version],
+        select: %{
+          mission_id: row.mission_id,
+          provider_id: row.provider_id,
+          state: row.lifecycle_state
+        }
+      )
+
+    from(row in query,
+      as: :provider_consumer,
+      where:
+        not exists(
+          from(provider in subquery(latest),
+            where:
+              provider.state == "archived" and
+                provider.mission_id == parent_as(:provider_consumer).mission_id and
+                provider.provider_id == parent_as(:provider_consumer).provider_id
+          )
+        )
+    )
   end
 
   @spec fetch_provider_version(binary(), binary(), binary(), pos_integer()) ::
@@ -114,10 +194,14 @@ defmodule Cadence.GroundNetworks.MissionProviders do
   def version_provider(organization_id, mission_id, provider_id, attrs)
       when is_binary(organization_id) and is_binary(mission_id) and is_binary(provider_id) and
              is_map(attrs) do
-    with {:ok, provider} <- fetch_provider(organization_id, mission_id, provider_id),
-         {:ok, next_provider} <- build_next_version(provider, attrs) do
-      persist_provider(organization_id, next_provider)
-    end
+    Repo.transact(fn ->
+      :ok = lock_archive(organization_id, mission_id, provider_id, :exclusive)
+
+      with {:ok, provider} <- fetch_provider(organization_id, mission_id, provider_id),
+           {:ok, next_provider} <- build_next_version(provider, attrs) do
+        persist_provider(organization_id, next_provider)
+      end
+    end)
   end
 
   @spec archive_provider(Scope.t() | binary(), binary(), binary(), binary() | nil) ::
@@ -132,20 +216,26 @@ defmodule Cadence.GroundNetworks.MissionProviders do
 
   def archive_provider(organization_id, mission_id, provider_id, reason)
       when is_binary(organization_id) and is_binary(mission_id) and is_binary(provider_id) do
-    with {:ok, %MissionProvider{} = provider} <-
-           fetch_provider(organization_id, mission_id, provider_id) do
-      archived = %MissionProvider{
-        provider
-        | version: provider.version + 1,
-          lifecycle_state: :archived,
-          metadata:
-            provider.metadata
-            |> Map.put("archived_at", DateTime.utc_now() |> DateTime.to_iso8601())
-            |> then(&if(is_binary(reason), do: Map.put(&1, "archived_reason", reason), else: &1))
-      }
+    Repo.transact(fn ->
+      :ok = lock_archive(organization_id, mission_id, provider_id, :exclusive)
 
-      persist_provider(organization_id, archived)
-    end
+      with {:ok, %MissionProvider{} = provider} <-
+             fetch_provider(organization_id, mission_id, provider_id) do
+        archived = %MissionProvider{
+          provider
+          | version: provider.version + 1,
+            lifecycle_state: :archived,
+            metadata:
+              provider.metadata
+              |> Map.put("archived_at", DateTime.utc_now() |> DateTime.to_iso8601())
+              |> then(
+                &if(is_binary(reason), do: Map.put(&1, "archived_reason", reason), else: &1)
+              )
+        }
+
+        persist_provider(organization_id, archived)
+      end
+    end)
   end
 
   @doc false
