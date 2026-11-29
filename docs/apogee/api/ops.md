@@ -784,6 +784,43 @@ the window's first day, the same as QuestDB `ALIGN TO CALENDAR`); there are at m
 - Refetch on `invalidate` with `telemetry`, throttled. For a live tail, prefer the planned
   `spacecraft:<id>` `points` push.
 
+## Realm and replay run on the Telemetry reads (#697, owner: telemetry)
+
+The three sample reads, `GET …/telemetry/points` (its `latest`, with `spacecraft_id`),
+`GET …/telemetry/points/:point_id/history` and `GET …/telemetry/points/:point_id/observations`, take
+`realm=flight|simulation|rehearsal|replay` (default **`flight`**, live) and `replay_run_id`.
+`replay_run_id` is **required for `replay` and refused otherwise** (`422 invalid_params`,
+`details.replay_run_id`; an unknown `realm` is `details.realm`). The run must be this mission's: a run
+of another mission or organization is `404 replay_run_not_found`, never described.
+
+- **Where each realm reads.** `flight`, `simulation` and `rehearsal` read the observation history (rows
+  carry their realm; the default is unchanged for a caller that doesn't ask). `replay` reads the run's
+  **own outputs** (what that replay produced from the archived evidence), which are not in the
+  observation history. History buckets, a boolean or text point's changes (#696) and the observations
+  page all work on a replay; a replay's samples have no recorded revision or validity
+  (`revision: null`, `validity` and `effective: "canonical"`: it is one coherent re-run).
+- **Every answer names its source**, so a replay never reads as live flight:
+  `data.source = {realm, live, replay_run}`. `live` is `true` only for `flight`. `replay_run` is
+  `{id, label, status: running|completed|failed, started_at, completed_at, sample_count}` for a replay,
+  else `null`. Show the realm (and the run's label, else its time) on the chart; the default flight
+  needs no badge beyond "live".
+- **The points' `latest`** for a non-flight realm never touches the live current-value store:
+  `latest.source` is `history` (that realm's newest row) or `replay` (the run's), and
+  `latest.limit_state` is **`no_data`** (the monitoring states are the flight runtime's, not a simulation's
+  or a replay's).
+- **Honest limits.** `simulation` and `rehearsal` rows exist only where a writer wrote them (none in the
+  seeded fleet today): the read returns what is there and an empty answer is the true one. A run still
+  `running` serves what has been written so far. The Postgres read model (dev/tests) holds flight samples
+  only.
+
+### `GET /api/v1/missions/:mission_id/replay-runs`
+
+The mission's replay runs, newest first, for the picker: `?limit=` (1-100, default 25) →
+`{data: {runs: [{id, label, status, started_at, completed_at, binding_set_version, evidence_count,
+packet_count, sample_count, failure}]}}`. `label` is the run's own label when its scope carries one, else
+`null` (name it by when it ran). `failure` is the failure reason for a `failed` run, else `null`.
+Authorized like the other mission reads; another organization's member reads none.
+
 ## `GET /api/v1/missions/:mission_id/telemetry/points/:point_id/observations` (#695, owner: telemetry)
 
 A point's **raw observations**: unbucketed, newest first, paged in the database. What is behind a

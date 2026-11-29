@@ -7,20 +7,27 @@ defmodule CadenceWeb.Console.TelemetryPointController do
   use CadenceWeb, :controller
 
   alias Cadence.Reads.PointSearch
-  alias CadenceWeb.Console.{ConfigJSON, Problem}
+  alias CadenceWeb.Console.{ConfigJSON, Problem, RealmParams}
 
   def index(conn, params) do
     with {:ok, limit} <- limit(params["limit"]),
-         {:ok, spacecraft_id} <- spacecraft(conn, params["spacecraft_id"]) do
+         {:ok, spacecraft_id} <- spacecraft(conn, params["spacecraft_id"]),
+         {:ok, realm} <- RealmParams.resolve(conn, params) do
       points =
         PointSearch.search(conn.assigns.current_scope.organization_id, mission_id(conn), %{
           q: params["q"] || "",
           limit: limit,
-          spacecraft_id: spacecraft_id
+          spacecraft_id: spacecraft_id,
+          realm: realm.realm,
+          replay_run_id: realm.replay_run_id
         })
 
-      json(conn, %{data: ConfigJSON.encode(%{points: points})})
+      json(conn, %{
+        data: ConfigJSON.encode(%{points: points, source: RealmParams.source(realm)})
+      })
     else
+      {:error, :replay_run_not_found} -> Problem.respond(conn, :replay_run_not_found)
+      {:error, {:invalid_params, details}} -> Problem.respond(conn, :invalid_params, details)
       {:error, details} -> Problem.respond(conn, :invalid_params, details)
     end
   end
