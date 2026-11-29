@@ -161,8 +161,8 @@ defmodule CadenceWeb.Console.ObservationAPITest do
       |> json_response(200)
       |> get_in(["data", "observations"])
 
-    assert [%{"late_by_ms" => 19_000}, %{"late_by_ms" => 1_000}] =
-             Enum.map(late, &Map.take(&1, ["late_by_ms"]))
+    assert [%{"receipt_delay_ms" => 19_000}, %{"receipt_delay_ms" => 1_000}] =
+             Enum.map(late, &Map.take(&1, ["receipt_delay_ms"]))
   end
 
   test "every recorded validity shows by default, and the filter narrows it", c do

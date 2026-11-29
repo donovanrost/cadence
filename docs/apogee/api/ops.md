@@ -786,7 +786,7 @@ bad parameter.
 {"data": {"point_id": "EPS.VBAT", "unit": "V", "from": "…", "to": "…", "time_axis": "receipt",
   "observations": [{
     "sample_id": "…", "spacecraft": {"id": "…", "name": "EARENDIL-002", "scid": 2},
-    "observed_at": "…", "generation_time": "…" | null, "receipt_time": "…", "late_by_ms": 19000 | null,
+    "observed_at": "…", "generation_time": "…" | null, "receipt_time": "…", "receipt_delay_ms": 19000 | null,
     "raw_value": {"state": "ready", "text": "…", "format": "json"},
     "engineering_value": {"state": "ready", "text": "…", "format": "json"},
     "quality": "good", "validity": "superseded", "revision": 3 | null,
@@ -799,8 +799,10 @@ bad parameter.
 - **Keyset in the query.** A page is one query, `t < ? OR (t = ? AND sample_id < ?)` on the chosen axis
   (ties broken by `sample_id`), never a window loaded and cut. `next_cursor` is `null` on the last page.
   There is no total (a count over a large window isn't free); the footer says "N shown".
-- `observed_at` is the generation time, or the receipt time when the sample has none; `late_by_ms` is
-  receipt minus generation (`null` without a generation time): a large value is late data.
+- `observed_at` is the generation time, or the receipt time when the sample has none; `receipt_delay_ms` is
+  receipt minus generation (`null` without a generation time). It is the transit and ground delay of every
+  sample, so it is a measurement, not a verdict: no threshold makes a sample "late" (the console shows it
+  as "+19s after generation" and never calls a row late).
 - **`validity` is what the row was recorded as. `effective` is what the data-management decisions
   made of it.** An operator's or the system's later decision (mark superseded / conflict / advisory)
   changes which row the charts use without rewriting the physical row, so a row recorded `canonical`
