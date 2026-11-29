@@ -105,7 +105,7 @@ defmodule CadenceWeb.Console.SourceTelemetryAPITest do
     assert data["not_recorded_total"] == 0
   end
 
-  test "omissions are said: not_recorded on the change that follows them, and a window total",
+  test "omissions are said: not_recorded on the interval they fell in, and a window total",
        c do
     state!(c.org, c.mission, "tcp-a", :connected, 0)
 
@@ -118,10 +118,12 @@ defmodule CadenceWeb.Console.SourceTelemetryAPITest do
 
     data = c |> history("tcp-a") |> json_response(200) |> Map.fetch!("data")
 
+    # The 5 lost before the change to degraded fell while it was connected, and the 1 lost before
+    # the change back to connected fell while it was degraded.
     assert Enum.map(data["intervals"], &{&1["state"], &1["not_recorded"]}) == [
+             {"connected", 5},
+             {"degraded", 1},
              {"connected", 0},
-             {"degraded", 5},
-             {"connected", 1},
              {"disconnected", 0}
            ]
 
@@ -148,7 +150,8 @@ defmodule CadenceWeb.Console.SourceTelemetryAPITest do
       |> Map.fetch!("data")
 
     assert Enum.map(data["intervals"], & &1["state"]) == ["connected", "degraded"]
-    assert hd(data["intervals"])["not_recorded"] == 7
+    # The 7 were lost before the opening state was recorded: not inside any interval shown.
+    assert Enum.map(data["intervals"], & &1["not_recorded"]) == [0, 0]
     assert data["not_recorded_total"] == 0
   end
 
