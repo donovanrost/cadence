@@ -949,15 +949,15 @@ The suggested mount is an optional starting value. The create op supplies the ch
 one-layer composition, which can serve as the starting place for an edit.
 
 ```text
-{composition_id, number: integer | null, created_at, created_by: {kind, id, name | null},
+{composition_id, number: integer, created_at, created_by: {kind, id, name | null},
  imported_layers: [{layer_id, mount, content_sha256,
                     catalog_revision: {id, number, database: {name: string | null}} | null}],
  effective_revision_id, approval: approved | pending | rejected | withdrawn}
 ```
 
-`number` is the mission's composition number. If no number was recorded, it is `null` and
-the console uses “Composition” as the label. `imported_layers` are ordered by mount, with
-`/` first. A layer's `catalog_revision` is `null` if no catalog revision names the import.
+`number` is the mission's composition number, assigned in the transaction that creates
+the composition. A missing number is a data error. `imported_layers` are ordered by mount,
+with `/` first. A layer's `catalog_revision` is `null` if no catalog revision names the import.
 A catalog revision's `database.name` is `null` when the database name is unavailable.
 `effective_revision_id` names the base effective revision with no authored head.
 `approval` is the state of that revision. `created_by` follows the composition actor naming
