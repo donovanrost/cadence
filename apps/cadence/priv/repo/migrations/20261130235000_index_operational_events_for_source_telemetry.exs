@@ -10,7 +10,9 @@ defmodule Cadence.Repo.Migrations.IndexOperationalEventsForSourceTelemetry do
   # Partial: only the live (non-replay) observable events, which is all these reads take; the reads
   # spell the two kinds as literals so the planner can prove the predicate.
   def up do
-    create(
+    # `create_if_not_exists`: this migration first shipped as version 20261130230000 (#1268), which
+    # #1274 also took; a database that ran it under that version has the index already.
+    create_if_not_exists(
       index(
         :operational_events,
         [
