@@ -1521,6 +1521,12 @@ Edits go through change sets (`ground_station` and `transport` kinds; see change
     clears it to `null`.
   - `elevation_mask_deg`: a number, 5 unless the mission set it. Passes are predicted above it.
 
+  Active stations in the same mission share one reference namespace for station IDs, codes and
+  `metadata.provider_station_ref`. A station without a code can also claim its string
+  `metadata.code`. A new or changed reference already claimed by another station produces the
+  field error code `ground_station_ref_used_by_station` at preview or apply, with the proposed
+  field's path and `details: {ground_station_id, ground_station_name}` for the station already using it.
+
   The mission sets the location and mask in the `ground_station` change-set document, using
   `latitude_deg`, `longitude_deg`, `height_m` and `elevation_mask_deg` (numbers; the kind schema
   lists them with units and ranges).

@@ -64,11 +64,15 @@ through invitations, approves the planning policy, creates recurring templates a
 QA missions, and approves their fleets, sources, Telemetry Decom installations, and direct
 route. Rerunning `seed-rest` reuses existing records. Its dynamic Earendil IDs are written
 to the gitignored `var/stack/seed.ids` and `mise.local.toml` for console e2e.
+The console fixtures also save one library widget, issue one mission-scoped service identity
+without retaining its token, and leave one synthetic invitation pending.
 Configuration approval submits one review for the whole fleet; #1029 makes admitting the
 review fixed-query at 1,000 spacecraft.
-Console e2e sets `EARENDIL_SEED_APPROVE_CONFIGURATION=0`: the REST seed still saves drafts and
-enables the fleet switches, but leaves configuration activation to the specs. Normal
-`dev/stack up` approves and applies the configuration.
+Console e2e sets `EARENDIL_SEED_APPROVE_CONFIGURATION=0`: the REST seed saves the fleet's
+drafts and enables its switches, then `EARENDIL_SEED_COMMAND_FIXTURE=1` activates exactly
+EARENDIL-500 through second-person review to prepare the commanding screens. The other 499 drafts stay
+unactivated for the director 11-18 specs. Normal `dev/stack up` approves and applies the
+configuration for the whole fleet.
 
 Fresh `reset --no-seed` plus `seed-rest` measurements on the Platform worktree
 (2026-11-28; totals exclude stack startup and vary with machine load):

@@ -1,9 +1,7 @@
 defmodule Cadence.Comms.GroundStationStoreTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Comms.GroundStationStore
-
-  alias Cadence.Comms.GroundStation
+  alias Cadence.Comms.{GroundStation, GroundStationStore}
 
   test "persists, fetches, lists, and archives mission ground stations" do
     persist_mission_scope("org-ground-station", "mission-ground-station")
@@ -86,5 +84,106 @@ defmodule Cadence.Comms.GroundStationStoreTest do
                "mission-ground-station",
                "dss-14"
              )
+  end
+
+  test "refuses station IDs, codes and provider refs that another active station resolves" do
+    org = "org-station-claims"
+    mission = "mission-station-claims"
+    persist_mission_scope(org, mission)
+
+    holder = station(mission, "kiruna", "Kiruna", "KRN", %{"provider_station_ref" => "ESR"})
+    assert {:ok, _} = GroundStationStore.persist_ground_station(org, holder)
+
+    for {candidate, path} <- [
+          {station(mission, "ESR", "Duplicate ID", nil, %{}), "ground_station_id"},
+          {station(mission, "esrange", "Duplicate code", "ESR", %{}), "code"},
+          {station(mission, "tromso", "Duplicate ref", nil, %{"provider_station_ref" => "KRN"}),
+           "metadata.provider_station_ref"}
+        ] do
+      assert {:error,
+              [
+                %{
+                  path: ^path,
+                  code: :ground_station_ref_used_by_station,
+                  details: %{ground_station_id: "kiruna", ground_station_name: "Kiruna"}
+                }
+              ]} = GroundStationStore.persist_ground_station(org, candidate)
+    end
+
+    other = station(mission, "svalbard", "Svalbard", nil, %{})
+    assert {:ok, _} = GroundStationStore.persist_ground_station(org, other)
+
+    assert {:error, [%{path: "metadata.provider_station_ref"}]} =
+             GroundStationStore.update_ground_station(org, mission, "svalbard", %{
+               metadata: %{"provider_station_ref" => "kiruna"}
+             })
+
+    assert {:ok, %{metadata: %{}}} =
+             GroundStationStore.fetch_ground_station(org, mission, "svalbard")
+
+    assert {:ok, %{code: "KRN"}} =
+             GroundStationStore.update_ground_station(org, mission, "kiruna", %{
+               metadata: %{"provider_station_ref" => "KRN"}
+             })
+
+    other_mission = "mission-station-claims-other"
+    persist_mission_scope(org, other_mission)
+
+    assert {:ok, _} =
+             GroundStationStore.persist_ground_station(org, %{holder | mission_id: other_mission})
+
+    assert {:ok, _} = GroundStationStore.archive_ground_station(org, mission, "kiruna")
+
+    assert {:ok, %{code: "KRN"}} =
+             GroundStationStore.update_ground_station(org, mission, "svalbard", %{code: "KRN"})
+  end
+
+  test "only the effective string metadata code claims an alias" do
+    org = "org-metadata-claims"
+    mission = "mission-metadata-claims"
+    persist_mission_scope(org, mission)
+
+    assert {:ok, _} =
+             GroundStationStore.persist_ground_station(
+               org,
+               station(mission, "kiruna", "Kiruna", nil, %{
+                 "code" => "KRN",
+                 "provider_station_ref" => ["ESR"]
+               })
+             )
+
+    assert {:error, [%{path: "code", code: :ground_station_ref_used_by_station}]} =
+             GroundStationStore.persist_ground_station(
+               org,
+               station(mission, "esrange", "Esrange", "KRN", %{})
+             )
+
+    assert {:ok, _} =
+             GroundStationStore.persist_ground_station(
+               org,
+               station(mission, "esrange", "Esrange", "ESR", %{"code" => "IGNORED"})
+             )
+
+    assert {:ok, _} =
+             GroundStationStore.persist_ground_station(
+               org,
+               station(mission, "tromso", "Tromso", "IGNORED", %{})
+             )
+
+    assert {:error, [%{path: "metadata.code", code: :ground_station_ref_used_by_station}]} =
+             GroundStationStore.persist_ground_station(
+               org,
+               station(mission, "svalbard", "Svalbard", nil, %{"code" => "ESR"})
+             )
+  end
+
+  defp station(mission, id, name, code, metadata) do
+    GroundStation.new(%{
+      mission_id: mission,
+      ground_station_id: id,
+      display_name: name,
+      code: code,
+      metadata: metadata
+    })
   end
 end

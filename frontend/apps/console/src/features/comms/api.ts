@@ -1,8 +1,9 @@
 import type { MissionId } from "@/api/index.ts";
 import { decoders, jsonObject, request, spacecraftRef, type ApiResult, type Decoded } from "@/api";
+import { deliveryAuths } from "./provider-options.ts";
 
 /** Requested shapes: docs/apogee/plans/setup-shapes.md §T1/§T2 (final contract in api/setup.md). */
-const { array, boolean, integer, nullable, object, oneOf, string, token } = decoders;
+const { array, boolean, integer, known, nullable, object, oneOf, string, token } = decoders;
 
 const direction = oneOf(["inbound", "outbound", "bidirectional"]);
 
@@ -100,6 +101,8 @@ const transportDetail = object({
   id: token,
   version: integer,
   lifecycle_state: oneOf(["active", "archived"]),
+  /** #1257: how the provider's deliveries authenticate; null for a direct transport. */
+  delivery_auth: nullable(known(deliveryAuths)),
   // Field values are read through the kind schema's paths.
   document: jsonObject,
 });
