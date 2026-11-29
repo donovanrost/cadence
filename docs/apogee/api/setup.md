@@ -322,7 +322,7 @@ by its catalog revision ("catalog rev 4"); the model revision id is Technical de
     order, the people and services the approve check counts as that layer's importers (at most
     100 named, in no promised order; `importers_count` is exact). The composer is
     `composition.created_by`, not repeated here. Empty when no composition names the revision.
-  - `breaking_base: {revision_id, composition: {composition_id, number | null} | null,
+  - `breaking_base: {revision_id, composition: {composition_id, number: integer} | null,
     catalog_revision: {id, number} | null} | null`: exactly the revision approval compares
     against (`ModelApprovalGate.default_baseline/3`: the previous import of the same lineage, else
     the revision most craft run), so U102's line can say "compared with rev 3" or "compared with
@@ -337,12 +337,13 @@ by its catalog revision ("catalog rev 4"); the model revision id is Technical de
   spacecraft configuration, activation rows and this one):
 
   ```
-  {composition_id, number: integer | null, imported_layers: [{layer_id, mount, catalog_revision:
+  {composition_id, number: integer, imported_layers: [{layer_id, mount, catalog_revision:
    {id, number, database: {id, name | null}} | null}], created_by: <actor> | null, created_at}
   ```
 
   - `number`: the mission's short number for the composition ("Composition 3"), per mission,
-    assigned in order of creation and never reused. Null only if a composition has none.
+    assigned in the create transaction and never reused. A missing number on a composition is a
+    data error.
   - `imported_layers`: never empty, in mount order. Before D4 every composition has one layer at
     `/`. A layer's `catalog_revision` is the earliest catalog revision in the mission that imported
     it (by creation, then id; derived, not stored), which may be in another database than the
