@@ -11,8 +11,20 @@ const options = {
   providers: [{ id: "prov_n", version: 3, name: "Northlight" }],
   services: [{ id: "svc_s", version: 2, name: "S-band" }],
   deliveries: [
-    { id: "dlv_ok", version: 5, name: "TCP to Cadence", egress_addresses_ready: true },
-    { id: "dlv_no", version: 1, name: "Relay", egress_addresses_ready: false },
+    {
+      id: "dlv_ok",
+      version: 5,
+      name: "TCP to Cadence",
+      egress_addresses_ready: true,
+      delivery_auth: "plaintext",
+    },
+    {
+      id: "dlv_no",
+      version: 1,
+      name: "Relay",
+      egress_addresses_ready: false,
+      delivery_auth: "plaintext",
+    },
   ],
   preview: null,
   errors: [],

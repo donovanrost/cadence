@@ -221,6 +221,24 @@ export async function requestPageMeta<T, M>(
   return { ok: true, value: { value: data, nextCursor: m.next, meta: m.rest } };
 }
 
+/**
+ * A single read whose `meta` says something about it (who may write, say): `data` decoded with
+ * `read` and `meta` with `readMeta`. Not paged; for a cursor use requestPageMeta.
+ */
+export async function requestWithMeta<T, M>(
+  path: string,
+  read: Reader<T>,
+  readMeta: Reader<M>,
+  options: RequestOptions = {},
+): Promise<ApiResult<{ value: T; meta: M }>> {
+  const sent = await send(path, options);
+  if (!sent.ok) return sent;
+  const envelope = decode(object({ data: read, meta: readMeta }), sent.body);
+  if (!envelope.ok)
+    return { ok: false, error: { kind: "malformed", message: envelope.error.message } };
+  return { ok: true, value: { value: envelope.value.data, meta: envelope.value.meta } };
+}
+
 /** Human sentence for an ApiError, for callouts and empty states. */
 export function describeApiError(error: ApiError): string {
   switch (error.kind) {

@@ -33,7 +33,14 @@ export type ProviderChoice = Decoded<typeof choice>;
  * #993 (DECISIONS #115): a delivery the listening transport could use but for the provider's
  * egress addresses is listed with `egress_addresses_ready: false`.
  */
-const delivery = d.object({ ...choiceShape, egress_addresses_ready: d.boolean });
+/** #1257: how a delivery authenticates (setup.md; an absent value reads as plaintext). */
+export const deliveryAuths = ["mtls", "plaintext"] as const;
+export type DeliveryAuth = (typeof deliveryAuths)[number];
+const delivery = d.object({
+  ...choiceShape,
+  egress_addresses_ready: d.boolean,
+  delivery_auth: d.known(deliveryAuths),
+});
 export type DeliveryChoice = Decoded<typeof delivery>;
 export const egressReady = (c: DeliveryChoice) => c.egress_addresses_ready;
 export const EGRESS_NOT_READY = "the provider hasn't given the addresses it connects from";
