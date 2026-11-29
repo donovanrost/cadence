@@ -3,6 +3,7 @@ Code.require_file("rest_client.exs", __DIR__)
 Code.require_file("invitations.exs", __DIR__)
 Code.require_file("route_changes.exs", __DIR__)
 Code.require_file("earendil_dashboard_import.exs", __DIR__)
+Code.require_file("console_coverage.exs", __DIR__)
 Code.require_file("earendil_orbits.exs", __DIR__)
 Code.require_file("earendil_simulator.exs", __DIR__)
 
@@ -47,6 +48,7 @@ defmodule EarendilSeed do
     email = System.fetch_env!("CADENCE_ADMIN_EMAIL")
     password = System.fetch_env!("CADENCE_ADMIN_PASSWORD")
     approve_configuration? = System.get_env("EARENDIL_SEED_APPROVE_CONFIGURATION", "1") != "0"
+    command_fixture? = System.get_env("EARENDIL_SEED_COMMAND_FIXTURE") == "1"
 
     client = phase("admin session", fn -> sign_in(base, email, password) end)
 
@@ -104,14 +106,29 @@ defmodule EarendilSeed do
     client = phase("orbits", fn -> EarendilOrbits.seed(client, mission_id) end)
     phase("dashboard import", fn -> seed_dashboards(client, organization_id, mission_id) end)
 
+    phase("console detail fixtures", fn ->
+      EarendilConsoleCoverage.seed_read_fixtures(client, organization_id, mission_id)
+    end)
+
+    if command_fixture? do
+      phase("console commanding craft activation", fn ->
+        activate_command_fixture_craft(client, approver, mission_id, count)
+      end)
+    end
+
     IO.puts("Earendil: organization #{organization_id}, mission #{mission_id}")
 
     IO.puts("  #{sites} station and profile changes approved by the second administrator")
 
-    if approve_configuration? do
-      IO.puts("  configuration activation approved by the second administrator")
-    else
-      IO.puts("  configuration drafts saved without activation")
+    cond do
+      approve_configuration? ->
+        IO.puts("  configuration activation approved by the second administrator")
+
+      command_fixture? ->
+        IO.puts("  #{count - 1} configuration drafts saved without activation")
+
+      true ->
+        IO.puts("  configuration drafts saved without activation")
     end
 
     ids_path = Path.expand("../../var/stack/seed.ids", __DIR__)
@@ -680,6 +697,28 @@ defmodule EarendilSeed do
       "  bulk configuration review approved for #{requested["spacecraft_count"]} spacecraft"
     )
 
+    client
+  end
+
+  # CI leaves the other 499 configuration drafts untouched. This craft follows the same
+  # second-person review path as a normal activation so command preflight has an active catalog.
+  defp activate_command_fixture_craft(client, approver, mission_id, count) do
+    spacecraft_id =
+      "spacecraft-earendil-#{count |> Integer.to_string() |> String.pad_leading(3, "0")}"
+
+    path = "/missions/#{mission_id}/spacecraft/#{spacecraft_id}/configuration/workspace"
+    {client, snapshot} = request!(client, :get, path)
+
+    client =
+      if snapshot["active"] do
+        client
+      else
+        review_configurations(client, approver, mission_id, [{spacecraft_id, snapshot["token"]}])
+      end
+
+    {client, verified} = request!(client, :get, path)
+    unless verified["active"], do: fail!("command fixture", "#{spacecraft_id} is not active")
+    IO.puts("  #{spacecraft_id} active through second-person review")
     client
   end
 
