@@ -3,7 +3,8 @@ defmodule Cadence.Configuration.Access do
   Authorization for mission change sets.
 
   Capabilities map onto today's policy actions until Cedar replaces them (DECISIONS #2):
-  `config.stage` = operate the mission, `config.apply` / `config.rollback` = request activation,
+  `config.stage` = operate the mission, `config.compose` = manage the mission,
+  `config.apply` / `config.rollback` = request activation,
   `config.review` = approve activation (users only), `config.discard_any` = organization admin.
   """
 
@@ -12,10 +13,11 @@ defmodule Cadence.Configuration.Access do
   alias Cadence.Missions
   alias Cadence.Missions.Mission
 
-  @type action :: :read | :stage | :apply | :review | :rollback | :discard_any
+  @type action :: :read | :stage | :compose | :apply | :review | :rollback | :discard_any
 
   @capabilities [
     {"config.stage", :stage},
+    {"config.compose", :compose},
     {"config.apply", :apply},
     {"config.review", :review},
     {"config.rollback", :rollback},
@@ -35,6 +37,15 @@ defmodule Cadence.Configuration.Access do
   @spec allowed?(Scope.t(), Mission.t(), action()) :: boolean()
   def allowed?(%Scope{} = scope, %Mission{} = mission, action),
     do: check(scope, mission, action) == :ok
+
+  @doc "Authorizes composition operations before preparing or loading their inputs."
+  def authorize_ops(scope, mission, ops) when is_list(ops) do
+    if Enum.any?(ops, &match?(%{kind: "mission_model_composition"}, &1)),
+      do: check(scope, mission, :compose),
+      else: :ok
+  end
+
+  def authorize_ops(_scope, _mission, _ops), do: :ok
 
   @spec permissions(Scope.t(), String.t()) :: {:ok, [String.t()]} | {:error, term()}
   def permissions(%Scope{} = scope, mission_id) do
@@ -78,6 +89,13 @@ defmodule Cadence.Configuration.Access do
 
   defp check(scope, mission, :discard_any) do
     policy(scope, mission, :manage_mission)
+  end
+
+  defp check(scope, mission, :compose) do
+    case policy(scope, mission, :manage_mission) do
+      :ok -> :ok
+      {:error, :forbidden} -> {:error, :config_compose_forbidden}
+    end
   end
 
   defp check(scope, mission, action) when action in [:read, :stage],

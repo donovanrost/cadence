@@ -123,6 +123,9 @@ defmodule Cadence.Platform.ConfigKind do
   """
   @callback create_entity_id(document()) :: String.t()
 
+  @doc "The tenant-scoped identity of a create, derived from its normalized document."
+  @callback create_entity_id(String.t(), String.t(), document()) :: String.t()
+
   @doc """
   Refuses an update or delete at STAGE (nothing staged) with a reason the API carries as is, e.g.
   `{:in_use, uses}`. `deleting` is what this stage and the open set delete beside it, as
@@ -207,6 +210,7 @@ defmodule Cadence.Platform.ConfigKind do
                       holds: 3,
                       after_commit: 3,
                       create_entity_id: 1,
+                      create_entity_id: 3,
                       load_batch: 3,
                       write_batch: 4,
                       batchable?: 1

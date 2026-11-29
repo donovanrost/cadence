@@ -13,7 +13,7 @@ Conventions: [README.md](README.md). Requested shapes: `docs/apogee/plans/setup-
 | C1 | `GET /missions/:mission_id/catalog` | **implemented** |
 | C3 | `GET /missions/:mission_id/catalog/imports/:import_run_id` | **implemented** |
 | C2 | `POST /missions/:mission_id/catalog/imports`, `GET …/catalog/importers` | **implemented** |
-| D4 | [Mission compositions](#mission-compositions-d4) | planned (#545) |
+| D4 | [Mission compositions](#mission-compositions-d4) | **implemented** (#545) |
 | (4) | batch spacecraft validate + create | planned |
 | O1 | `GET /organizations/:organization_id/people` | **implemented** |
 | O2 | `POST /organizations/:organization_id/invitations` | **implemented** |
@@ -933,8 +933,8 @@ for different query parameters returns `422 invalid_cursor`.
 
 ### `GET /api/v1/missions/:mission_id/catalog/layers?q=&cursor=`
 
-The imported catalogs available to compose. `q` searches by name. Each page carries
-`data.layers` in name order, then by layer ID.
+The imported catalogs available to compose. `q` searches by name. `data.layers` holds
+up to 50 rows, ordered by name and then layer ID.
 
 ```text
 {layer_id, name, catalog_revision: {id, number, database: {name}},

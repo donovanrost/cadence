@@ -24,13 +24,41 @@ defmodule Cadence.Catalog.CompositionPins do
   @doc "The catalog revision's one-layer composition at '/', when it exists in the tenant."
   @spec for_catalog_revision(binary(), binary(), binary()) :: {:ok, binary()} | {:error, :none}
   def for_catalog_revision(organization_id, mission_id, catalog_revision_id) do
-    with [layer_id] <- layers(organization_id, mission_id, catalog_revision_id),
-         id = Compositions.id(organization_id, mission_id, [{layer_id, "/"}]),
-         true <- stored?(organization_id, mission_id, id) do
-      {:ok, id}
-    else
-      _none -> {:error, :none}
+    case for_catalog_revisions(organization_id, mission_id, [catalog_revision_id]) do
+      %{^catalog_revision_id => id} -> {:ok, id}
+      _missing -> {:error, :none}
     end
+  end
+
+  @doc "The stored one-layer compositions for the requested catalog revisions, in two reads."
+  def for_catalog_revisions(_organization_id, _mission_id, []), do: %{}
+
+  def for_catalog_revisions(organization_id, mission_id, catalog_revision_ids) do
+    candidates =
+      organization_id
+      |> layers(mission_id, catalog_revision_ids)
+      |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
+      |> Enum.flat_map(fn
+        {catalog, [layer]} ->
+          [{catalog, Compositions.id(organization_id, mission_id, [{layer, "/"}])}]
+
+        _not_one ->
+          []
+      end)
+
+    ids = Enum.map(candidates, &elem(&1, 1))
+
+    stored =
+      from(row in CompositionRow,
+        where:
+          row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+            row.composition_id in ^ids,
+        select: row.composition_id
+      )
+      |> Repo.all()
+      |> MapSet.new()
+
+    for {catalog, id} <- candidates, MapSet.member?(stored, id), into: %{}, do: {catalog, id}
   end
 
   @doc """
@@ -85,18 +113,18 @@ defmodule Cadence.Catalog.CompositionPins do
     |> Repo.one()
   end
 
-  defp layers(organization_id, mission_id, catalog_revision_id) do
+  defp layers(organization_id, mission_id, catalog_revision_ids) do
     from(catalog in CatalogRevisionRow,
       join: carried in RevisionLayerRow,
       on: carried.revision_id == catalog.mission_model_revision_id,
       join: layer in LayerRow,
       on: layer.layer_id == carried.layer_id,
       where:
-        catalog.catalog_revision_id == ^catalog_revision_id and
+        catalog.catalog_revision_id in ^catalog_revision_ids and
           catalog.organization_id == ^organization_id and catalog.mission_id == ^mission_id and
           layer.organization_id == ^organization_id and layer.mission_id == ^mission_id and
           layer.layer_kind == "imported",
-      select: layer.layer_id
+      select: {catalog.catalog_revision_id, layer.layer_id}
     )
     |> Repo.all()
   end
@@ -109,15 +137,5 @@ defmodule Cadence.Catalog.CompositionPins do
       select: layer.layer_id
     )
     |> Repo.all()
-  end
-
-  defp stored?(organization_id, mission_id, composition_id) do
-    CompositionRow
-    |> where(
-      [row],
-      row.organization_id == ^organization_id and row.mission_id == ^mission_id and
-        row.composition_id == ^composition_id
-    )
-    |> Repo.exists?()
   end
 end

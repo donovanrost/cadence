@@ -56,6 +56,8 @@ defmodule Cadence.Architecture.ContextBoundary do
     "lib/cadence/control/monitoring_generation.ex" => :composition,
     # P3 M2 (#451): the monitoring lane's limits and alarm rules kind.
     "lib/cadence/control/monitoring_policy_kind.ex" => :composition,
+    "lib/cadence/control/mission_model_composition_kind.ex" => :composition,
+    "lib/cadence/control/mission_model_composition_checks.ex" => :composition,
     "lib/cadence/control/withdrawn_pins.ex" => :composition,
     "lib/cadence/control/scid_routes.ex" => :composition,
     "lib/cadence/control/configuration_switches.ex" => :composition,

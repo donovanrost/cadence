@@ -40,7 +40,7 @@ defmodule Cadence.Configuration.Preview do
 
         result =
           organization_id
-          |> Pipeline.run(mission_id, base_revision, ops)
+          |> Pipeline.run(mission_id, base_revision, ops, preview: true)
           |> Map.update(:holds, Rollback.holds(ops), &(&1 ++ Rollback.holds(ops)))
 
         later = if checked?(result), do: guarded(reader), else: nil
@@ -136,7 +136,7 @@ defmodule Cadence.Configuration.Preview do
   defp hold_check(key, items),
     do: %{
       key: key,
-      verdict: :hold,
+      verdict: if(Enum.any?(items, &(&1[:verdict] == :no_go)), do: :no_go, else: :hold),
       items: items,
       blocking: Enum.any?(items, &(&1[:blocking] == true))
     }

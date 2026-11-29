@@ -37,6 +37,7 @@ defmodule CadenceWeb.Console.ConfigJSON do
     mission_model_comparison_failed: 409,
     invalid_range: 422,
     forbidden: 403,
+    config_compose_forbidden: 403,
     change_set_not_found: 404,
     revision_not_found: 404,
     change_not_found: 404,
@@ -80,6 +81,7 @@ defmodule CadenceWeb.Console.ConfigJSON do
     # The apply's own refusals (api-ops 11-15); the preview's blocking hold normally says it first.
     invalid_range: "Choose an older revision first.",
     forbidden: "You do not have permission to do that.",
+    config_compose_forbidden: "Mission managers can compose catalogs.",
     change_set_not_found: "Change set not found.",
     revision_not_found: "Revision not found.",
     change_not_found: "Change not found.",

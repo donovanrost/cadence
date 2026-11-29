@@ -34,6 +34,7 @@ defmodule Cadence.Control.Configuration do
   alias Cadence.Control.MissionRuntimeReconciler
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Control.ScidSharing
+  alias Cadence.Control.SpacecraftOps
   alias Cadence.Platform.ScopedReadUpdates
 
   @pubsub Cadence.PubSub
@@ -70,12 +71,29 @@ defmodule Cadence.Control.Configuration do
 
   @spec stage(Scope.t(), String.t(), map(), [map()]) :: {:ok, map()} | {:error, term()}
   def stage(%Scope{} = scope, mission_id, attrs, ops) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :stage) do
+    stage(scope, mission_id, attrs, ops, [])
+  end
+
+  def stage(%Scope{} = scope, mission_id, attrs, ops, opts) do
+    with {:ok, mission} <- Access.authorize(scope, mission_id, :stage),
+         :ok <- Access.authorize_ops(scope, mission, ops),
+         {:ok, ops} <- prepare_console_ops(mission, ops, opts) do
       head = Ledger.ensure_head(mission.organization_id, mission.mission_id)
 
       mission.organization_id
       |> Staging.stage(mission.mission_id, head.revision_number, Access.actor(scope), attrs, ops)
       |> changed(mission)
+    end
+  end
+
+  defp prepare_console_ops(mission, ops, opts) do
+    if Keyword.get(opts, :console_ops, false) do
+      case SpacecraftOps.prepare(mission.organization_id, mission.mission_id, ops) do
+        {:ok, _prepared} = ok -> ok
+        {:error, details} -> {:error, {:invalid_params, details}}
+      end
+    else
+      {:ok, ops}
     end
   end
 
@@ -131,6 +149,8 @@ defmodule Cadence.Control.Configuration do
 
   def preview(%Scope{} = scope, mission_id, {:ops, ops}, opts) do
     with {:ok, mission} <- Access.authorize(scope, mission_id, :read),
+         :ok <- Access.authorize_ops(scope, mission, ops),
+         {:ok, ops} <- prepare_console_ops(mission, ops, opts),
          {:ok, prepared} <- Staging.prepare_ops(mission.organization_id, mission.mission_id, ops) do
       head = Ledger.ensure_head(mission.organization_id, mission.mission_id)
 
@@ -148,9 +168,9 @@ defmodule Cadence.Control.Configuration do
 
   def preview(%Scope{} = scope, mission_id, change_set_id, opts) when is_binary(change_set_id) do
     with {:ok, mission} <- Access.authorize(scope, mission_id, :read),
-         {:ok, set} <- ChangeSetStore.fetch(mission.mission_id, change_set_id) do
-      ops = ChangeSetStore.staged_ops(set.change_set_id)
-
+         {:ok, set} <- ChangeSetStore.fetch(mission.mission_id, change_set_id),
+         ops = ChangeSetStore.staged_ops(set.change_set_id),
+         :ok <- Access.authorize_ops(scope, mission, ops) do
       mission.organization_id
       |> Preview.run(
         mission.mission_id,

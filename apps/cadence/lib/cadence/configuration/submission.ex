@@ -248,6 +248,7 @@ defmodule Cadence.Configuration.Submission do
         activation_payload: generation,
         degraded_partitions: [],
         impacts: MapSet.to_list(result.impacts),
+        compositions: compositions(result.entries, :proposed),
         kinds: result.entries |> Enum.map(& &1.kind) |> Enum.uniq(),
         # For kinds' after_commit/3 (dropped before the response).
         committed: result.entries
@@ -485,7 +486,7 @@ defmodule Cadence.Configuration.Submission do
 
   defp recovered(set, number) do
     {:ok, revision} = Ledger.fetch_revision(set.mission_id, number)
-    kinds = revision.revision_id |> Ledger.entries() |> Enum.map(& &1.kind) |> Enum.uniq()
+    entries = Ledger.entries(revision.revision_id)
 
     %{
       state: :applied,
@@ -498,8 +499,15 @@ defmodule Cadence.Configuration.Submission do
       activation_payload: nil,
       degraded_partitions: [],
       impacts: [],
-      kinds: kinds
+      kinds: entries |> Enum.map(& &1.kind) |> Enum.uniq(),
+      compositions: compositions(entries, :after)
     }
+  end
+
+  defp compositions(entries, field) do
+    for %{kind: "mission_model_composition"} = entry <- entries do
+      entry |> Map.fetch!(field) |> Map.take(~w(composition_id number effective_revision_id))
+    end
   end
 
   # A reviewed set that can't be applied goes back to its authors, with the reason recorded.
