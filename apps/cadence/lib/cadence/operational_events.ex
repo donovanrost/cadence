@@ -15,6 +15,16 @@ defmodule Cadence.OperationalEvents do
   alias Cadence.OperationalEvents.EventRow, as: OperationalEventRow
   alias Cadence.Repo
 
+  @max_read_window_days 31
+
+  @doc """
+  The longest window the console's capped event reads take (the density and raw-kind reads), in days.
+  The retention classes of the high-volume kinds default to at least this (`OperationalEvents.Retention`),
+  so a capped read never meets a missing oldest day, which would read as "nothing happened".
+  """
+  @spec max_read_window_days() :: pos_integer()
+  def max_read_window_days, do: @max_read_window_days
+
   @spec persist_event(Event.t()) :: {:ok, Event.t()} | {:error, term()}
   def persist_event(%Event{} = event) do
     persist_event(Repo, event)

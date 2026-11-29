@@ -25,18 +25,15 @@ defmodule Cadence.Comms.StationRefs do
   @spec build([GroundStation.t()]) :: index()
   def build(stations) do
     Enum.reduce(stations, %{}, fn %GroundStation{} = station, acc ->
-      code = station.code || text(station.metadata, "code")
+      resolved = %{
+        id: station.ground_station_id,
+        code: GroundStation.reference_code(station),
+        name: station.display_name
+      }
 
-      [station.ground_station_id, code, text(station.metadata, "provider_station_ref")]
-      |> Enum.reject(&is_nil/1)
-      |> Enum.reduce(
-        acc,
-        &Map.put_new(&2, &1, %{
-          id: station.ground_station_id,
-          code: code,
-          name: station.display_name
-        })
-      )
+      Enum.reduce(GroundStation.reference_fields(station), acc, fn {_path, ref}, index ->
+        Map.put_new(index, ref, resolved)
+      end)
     end)
   end
 

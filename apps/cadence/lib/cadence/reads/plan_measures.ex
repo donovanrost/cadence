@@ -77,8 +77,7 @@ defmodule Cadence.Reads.PlanMeasures do
   @spec uplink_passes_by_spacecraft(binary(), binary(), [ContactOpportunitySnapshot.t()]) :: map()
   def uplink_passes_by_spacecraft(organization_id, mission_id, passes) do
     keys = Enum.map(passes, &leg_key/1)
-    ids = for {id, _station, _provider} <- keys, is_binary(id), uniq: true, do: id
-    eligible = UplinkLegs.booking_keys(organization_id, mission_id, ids)
+    eligible = UplinkLegs.booking_keys(organization_id, mission_id, keys)
 
     keys |> Enum.filter(&MapSet.member?(eligible, &1)) |> Enum.frequencies_by(&elem(&1, 0))
   end

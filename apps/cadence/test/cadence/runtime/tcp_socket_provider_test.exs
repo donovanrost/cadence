@@ -5,10 +5,13 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
   import ExUnit.CaptureLog
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
+  alias Cadence.Comms.{GroundStation, GroundStationStore}
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact}
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.OperationalEvents
   alias Cadence.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
   alias Cadence.Protocol.RecordArchive.Postgres.TransferFrameRecordRow
+  alias Cadence.ProviderAdapters.TCPSocket.ConnectionStateWriter
   alias Cadence.ProviderAdapters.TCPSocket.Instrumentation, as: TCPSocketInstrumentation
   alias Cadence.Runtime.MissionRuntime
   alias Cadence.SourceEndpoints.SourceEndpoint
@@ -104,6 +107,18 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
     frame_size = 10
     downlink_path_id = "tcp-downlink-path-" <> fixture_id
     provider_binding_id = "tcp-downlink-provider-" <> fixture_id
+    transport_id = "tcp-transport-" <> fixture_id
+
+    {:ok, station} =
+      GroundStationStore.persist_ground_station(
+        organization_id,
+        GroundStation.new(%{
+          mission_id: mission_id,
+          ground_station_id: "tcp-station-" <> fixture_id,
+          display_name: "TCP test station",
+          metadata: %{"provider_station_ref" => "provider-station"}
+        })
+      )
 
     realized_contact =
       RealizedContact.new(%{
@@ -113,6 +128,7 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
         source_endpoint_refs: [persisted_source_endpoint.source_endpoint_id],
         clock_mode: :live,
         initial_time: DateTime.utc_now(),
+        metadata: %{"ground_station_ref" => "provider-station"},
         paths: [
           Path.new(%{
             path_id: "tcp-uplink-path-" <> fixture_id,
@@ -129,10 +145,12 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
               ProviderBinding.new(%{
                 provider_binding_id: provider_binding_id,
                 adapter_key: :tcp_socket,
+                metadata: %{"materialized_from_transport_id" => transport_id},
                 configuration: %{
                   mode: :listen,
                   expected_peer_addresses: ["127.0.0.1/32", "::1/128"],
                   port: 0,
+                  quiet_connection_ms: 60_000,
                   ingress_protocol_family: :tm,
                   frame_size: frame_size,
                   ingress_metadata: %{
@@ -149,6 +167,9 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
     assert {:ok, _persisted_realized_contact} =
              Cadence.Contacts.persist_realized_contact(organization_id, realized_contact)
 
+    [frame_one, frame_two] = build_tm_space_packet_frames(42, 4, <<0, 21>>, frame_size)
+    captured_bytes = byte_size(frame_one <> frame_two)
+
     assert {:ok, _pid} =
              Cadence.Contacts.start_realized_contact(
                organization_id,
@@ -156,38 +177,66 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
                realized_contact.realized_contact_id
              )
 
-    assert {:ok, path_snapshot} =
-             Cadence.path_runtime_snapshot(
-               organization_id,
-               mission_id,
-               realized_contact.realized_contact_id,
-               downlink_path_id
-             )
-
-    assert path_snapshot.provider_runtime_count == 1
-    [provider_runtime_snapshot] = path_snapshot.provider_runtimes
-    port = provider_runtime_snapshot.port
-    assert is_integer(port) and port > 0
-    assert provider_runtime_snapshot.source_endpoint_spacecraft_id == spacecraft.spacecraft_id
-    assert provider_runtime_snapshot.ingress_executor.queue_depth == 0
-    assert provider_runtime_snapshot.ingress_executor.failed_count == 0
-    assert provider_runtime_snapshot.ingress_persistence_projector.queue_depth == 0
-    assert provider_runtime_snapshot.ingress_persistence_projector.failed_count == 0
-
-    {:ok, socket} = :gen_tcp.connect(~c"127.0.0.1", port, [:binary, packet: 0, active: false])
-
-    on_exit(fn ->
-      :gen_tcp.close(socket)
+    assert_eventually(fn ->
+      length(connection_intervals(organization_id, mission_id, transport_id)) == 1
     end)
 
-    [frame_one, frame_two] = build_tm_space_packet_frames(42, 4, <<0, 21>>, frame_size)
-    assert :ok = :gen_tcp.send(socket, frame_one <> frame_two)
+    socket =
+      with_connection_writer_suspended(fn ->
+        snapshot = fn ->
+          assert {:ok, path} =
+                   Cadence.path_runtime_snapshot(
+                     organization_id,
+                     mission_id,
+                     realized_contact.realized_contact_id,
+                     downlink_path_id
+                   )
+
+          assert [provider] = path.provider_runtimes
+          provider
+        end
+
+        provider = snapshot.()
+        assert is_integer(provider.port) and provider.port > 0
+        assert provider.source_endpoint_spacecraft_id == spacecraft.spacecraft_id
+        assert provider.ingress_executor.queue_depth == 0
+        assert provider.ingress_executor.failed_count == 0
+        assert provider.ingress_persistence_projector.queue_depth == 0
+        assert provider.ingress_persistence_projector.failed_count == 0
+
+        {:ok, socket} =
+          :gen_tcp.connect(~c"127.0.0.1", provider.port, [:binary, packet: 0, active: false])
+
+        on_exit(fn -> :gen_tcp.close(socket) end)
+
+        assert :ok = :gen_tcp.send(socket, frame_one <> frame_two)
+        assert_eventually(fn -> snapshot.().ingress_journal.next_offset == captured_bytes end)
+
+        assert [pending] = connection_intervals(organization_id, mission_id, transport_id)
+        assert pending.payload["connection_state"] == "connecting"
+
+        socket
+      end)
 
     assert_eventually(fn ->
       count_for_mission(TelemetrySampleRow, :sample_id, mission_id) == 1
     end)
 
     assert count_for_mission(TransferFrameRecordRow, :frame_record_id, mission_id) == 2
+
+    assert_eventually(fn ->
+      length(connection_intervals(organization_id, mission_id, transport_id)) == 2
+    end)
+
+    assert [connecting, connected] =
+             connection_intervals(organization_id, mission_id, transport_id)
+
+    assert connecting.payload["connection_state"] == "connecting"
+    assert connected.payload["connection_state"] == "connected"
+    assert connecting.ends_at == connected.starts_at
+    assert connected.ends_at == nil
+    assert connected.payload["realized_contact_id"] == realized_contact.realized_contact_id
+    assert connected.payload["ground_station_id"] == station.ground_station_id
 
     first_frame_rows =
       TransferFrameRecordRow
@@ -207,8 +256,6 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
     assert Enum.all?(receive_events, fn {measurements, _metadata} ->
              measurements.byte_count > 0 and measurements.duration_us >= 0
            end)
-
-    captured_bytes = byte_size(frame_one <> frame_two)
 
     assert_eventually(fn ->
       {:ok, snapshot} =
@@ -327,6 +374,14 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
     assert journal.tail == captured_bytes + accepted_bytes
     assert journal.cursors == %{processing: journal.tail, archive: journal.tail}
     assert Cadence.Runtime.running_mission_ids() == []
+
+    assert [_, closed_connected, disconnected] =
+             connection_intervals(organization_id, mission_id, transport_id)
+
+    assert closed_connected.interval_id == connected.interval_id
+    assert closed_connected.ends_at == disconnected.starts_at
+    assert disconnected.payload["connection_state"] == "disconnected"
+    assert disconnected.subject_id == transport_id
 
     checkpoint =
       refreshed_provider_runtime_snapshot.ingress_journal.stream_path
@@ -621,6 +676,24 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
     assert source =~ "ProviderIngressExecutor.notify_when_below"
     assert source =~ ":provider_ingress_capacity_available"
     assert source =~ "IngressJournal.append_stream"
+  end
+
+  defp connection_intervals(org, mission, transport_id) do
+    OperationalEvents.connection_state_intervals(org, mission,
+      observable_id: "comms.transport.connection_state",
+      transport_id: transport_id
+    )
+  end
+
+  defp with_connection_writer_suspended(fun) do
+    writer = Process.whereis(ConnectionStateWriter)
+    :ok = :sys.suspend(writer)
+
+    try do
+      fun.()
+    after
+      :ok = :sys.resume(writer)
+    end
   end
 
   defp assert_eventually(fun, attempts \\ 20)

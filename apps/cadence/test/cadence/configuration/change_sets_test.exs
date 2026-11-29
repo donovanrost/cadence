@@ -5,10 +5,11 @@ defmodule Cadence.Configuration.ChangeSetsTest do
 
   alias Cadence.Auth
   alias Cadence.Auth.{Scope, ServiceIdentity}
-  alias Cadence.Comms.GroundStationStore
+  alias Cadence.Comms.{GroundStation, GroundStationRow, GroundStationStore}
   alias Cadence.Configuration.{Access, ChangeSetStore, Ledger, Submission}
   alias Cadence.Control.Configuration
   alias Cadence.Organizations
+  alias Cadence.Persistence.JsonDocument
   alias Cadence.Platform.ScopedReadUpdates
 
   setup do
@@ -84,6 +85,72 @@ defmodule Cadence.Configuration.ChangeSetsTest do
                  reason: "Long enough reason",
                  expected_version: staged.version - 1
                })
+    end
+
+    test "preview and apply name the station that claims a ref earlier in the same set", ctx do
+      %{alice: alice, mission: mission} = ctx
+
+      assert {:ok, staged} =
+               Configuration.stage(alice, mission, %{summary: "Add two stations"}, [
+                 station_op("Svalbard", %{"code" => "SVB"}),
+                 station_op("Kiruna", %{"metadata" => %{"provider_station_ref" => "SVB"}})
+               ])
+
+      assert %{entity_ids: [holder, candidate], change_set_id: set_id} = staged
+      assert {:ok, preview} = Configuration.preview(alice, mission, set_id)
+      assert preview.verdict == :no_go
+
+      assert %{items: [%{entity_id: ^candidate, errors: [error]}]} =
+               Enum.find(preview.checks, &(&1.key == "validation"))
+
+      assert %{
+               path: "metadata.provider_station_ref",
+               code: :ground_station_ref_used_by_station,
+               message: "Svalbard already uses this station reference.",
+               details: %{ground_station_id: ^holder, ground_station_name: "Svalbard"}
+             } = error
+
+      assert {:error, {:checks_failed, applied}} =
+               Configuration.submit(alice, mission, set_id, params(staged))
+
+      assert %{items: [%{entity_id: ^candidate, errors: [^error]}]} =
+               Enum.find(applied.checks, &(&1.key == "validation"))
+
+      assert {:error, :ground_station_not_found} = fetch_station(ctx, holder)
+      assert {:error, :ground_station_not_found} = fetch_station(ctx, candidate)
+    end
+
+    test "an existing duplicate does not block an edit that leaves aliases alone", ctx do
+      %{org: org, alice: alice, mission: mission} = ctx
+      holder = applied_station(ctx, "Svalbard")
+      duplicate = applied_station(ctx, "Kiruna")
+
+      # This collision predates validation. Put it directly in the row.
+      {1, nil} =
+        GroundStationRow
+        |> where(organization_id: ^org, mission_id: ^mission, ground_station_id: ^duplicate)
+        |> Repo.update_all(
+          set: [metadata: JsonDocument.wrap_value(%{"provider_station_ref" => holder})]
+        )
+
+      assert {:ok, staged} =
+               Configuration.stage(alice, mission, %{summary: "Rename"}, [
+                 %{
+                   kind: "ground_station",
+                   action: :update,
+                   entity_id: duplicate,
+                   changes: [%{path: "display_name", value: "Esrange"}]
+                 }
+               ])
+
+      assert {:ok, %{verdict: :go}} =
+               Configuration.preview(alice, mission, staged.change_set_id)
+
+      assert {:ok, %{state: :applied}} =
+               Configuration.submit(alice, mission, staged.change_set_id, params(staged))
+
+      assert {:ok, %{display_name: "Esrange", metadata: %{"provider_station_ref" => ^holder}}} =
+               fetch_station(ctx, duplicate)
     end
 
     test "a value changed outside the set is a conflict until rebased", ctx do
@@ -274,6 +341,38 @@ defmodule Cadence.Configuration.ChangeSetsTest do
 
       [station_id] = staged.entity_ids
       assert {:ok, _} = fetch_station(ctx, station_id)
+    end
+
+    test "approval refuses a station reference claimed after submission", ctx do
+      %{org: org, alice: alice, bob: bob, mission: mission} = ctx
+
+      assert {:ok, staged} =
+               Configuration.stage(alice, mission, %{summary: "Add Kiruna"}, [
+                 station_op("Kiruna", %{"code" => "KRN"})
+               ])
+
+      assert {:ok, %{state: :in_review, version: version}} =
+               Configuration.submit(alice, mission, staged.change_set_id, params(staged))
+
+      holder =
+        GroundStation.new(%{
+          mission_id: mission,
+          display_name: "Esrange",
+          metadata: %{"provider_station_ref" => "KRN"}
+        })
+
+      assert {:ok, _} = GroundStationStore.persist_ground_station(org, holder)
+
+      assert {:error, {:checks_failed, preview}} =
+               Configuration.review(bob, mission, staged.change_set_id, :approve, %{
+                 expected_version: version
+               })
+
+      assert %{items: [%{errors: [%{path: "code", code: :ground_station_ref_used_by_station}]}]} =
+               Enum.find(preview.checks, &(&1.key == "validation"))
+
+      assert [candidate] = staged.entity_ids
+      assert {:error, :ground_station_not_found} = fetch_station(ctx, candidate)
     end
 
     # #280: a service's changes count as its accountable people's. No console route lets a service

@@ -12,7 +12,7 @@ defmodule Cadence.Reads.DerivedPointsTest do
   alias Cadence.Dashboards.{DataLink, DataLinkResolver}
   alias Cadence.DerivedPointFixtures, as: Fixtures
   alias Cadence.Ops.PointCatalog
-  alias Cadence.Reads.{DerivedPoints, PointInfo, PointSearch, SpacecraftLive}
+  alias Cadence.Reads.{DerivedPoints, PointInfo, PointSearch, RevisionPlans, SpacecraftLive}
   alias Cadence.Spacecraft
   alias Cadence.SpacecraftStore
 
@@ -100,10 +100,10 @@ defmodule Cadence.Reads.DerivedPointsTest do
   test "a revision's derived points are built once and kept", c do
     assert [_derived] = DerivedPoints.list(@org, c.mission, c.model.revision_id)
     # The cache writes asynchronously; this call returns after the cast was handled.
-    :sys.get_state(DerivedPoints)
+    :sys.get_state(RevisionPlans)
 
-    assert [{_key, _at, [%{unit: "V"}]}] =
-             :ets.lookup(DerivedPoints, {@org, c.mission, c.model.revision_id})
+    assert [{_key, _at, %{derived_points: [%{unit: "V"}]}}] =
+             :ets.lookup(RevisionPlans, {@org, c.mission, c.model.revision_id})
 
     assert DerivedPoints.list(@org, c.mission, nil) == []
   end
@@ -112,8 +112,8 @@ defmodule Cadence.Reads.DerivedPointsTest do
     revision = "revision-not-stored-#{System.unique_integer([:positive])}"
 
     assert DerivedPoints.list(@org, c.mission, revision) == []
-    :sys.get_state(DerivedPoints)
-    assert :ets.lookup(DerivedPoints, {@org, c.mission, revision}) == []
+    :sys.get_state(RevisionPlans)
+    assert :ets.lookup(RevisionPlans, {@org, c.mission, revision}) == []
   end
 
   test "a catalog and PointInfo read run the same queries at 5 and at 50 spacecraft" do
@@ -127,7 +127,7 @@ defmodule Cadence.Reads.DerivedPointsTest do
         # Cold: the first read builds the revision's derived points.
         {cold, points} = queries(fn -> PointCatalog.list_points(@org, mission) end)
         assert Enum.any?(points, &(&1.point_id == derived_id))
-        :sys.get_state(DerivedPoints)
+        :sys.get_state(RevisionPlans)
 
         {warm, _points} = queries(fn -> PointCatalog.list_points(@org, mission) end)
         {info, by_id} = queries(fn -> PointInfo.by_id(@org, mission) end)
