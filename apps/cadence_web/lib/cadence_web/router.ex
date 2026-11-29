@@ -149,6 +149,16 @@ defmodule CadenceWeb.Router do
       get("/protocol-anomalies/summary", ProtocolAnomalyController, :summary)
       get("/protocol-anomalies/open-refusals", ProtocolAnomalyController, :open_refusals)
       get("/telemetry/points", TelemetryPointController, :index)
+      # #698: telemetry from a ground station, transport, link, pass or source endpoint.
+      get("/telemetry/sources", SourceTelemetryController, :index)
+      get("/telemetry/sources/:kind/:source_id/points", SourceTelemetryController, :points)
+
+      get(
+        "/telemetry/sources/:kind/:source_id/points/:observable_id/history",
+        SourceTelemetryController,
+        :history
+      )
+
       # Compose B2 "Now" (owner: api): latest values for a few points across many spacecraft.
       post("/telemetry/latest", TelemetryLatestController, :latest)
       get("/telemetry/points/:point_id/history", PointController, :history)
