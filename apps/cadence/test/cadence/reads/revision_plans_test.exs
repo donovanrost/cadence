@@ -121,7 +121,39 @@ defmodule Cadence.Reads.RevisionPlansTest do
     assert :ets.match_object(RevisionPlans, {{@org, c.mission, :_}, :_, :_}) |> length() == 1
   end
 
-  test "only the newest 16 revisions are kept, with all their views leaving together", c do
+  # The bytes one revision's row takes, and the bound set to hold `rows` of them.
+  defp bound_to!(c, rows) do
+    # Other tests' rows share the table; start empty so the bound is about these.
+    :ets.delete_all_objects(RevisionPlans)
+    revision = compile(c.mission, 99)
+    before = :ets.info(RevisionPlans, :memory)
+    word = :erlang.system_info(:wordsize)
+    RevisionPlans.monitoring(@org, c.mission, [revision])
+    :sys.get_state(RevisionPlans)
+    row_bytes = (:ets.info(RevisionPlans, :memory) - before) * :erlang.system_info(:wordsize)
+
+    previous = Application.get_env(:cadence, :revision_plans_max_bytes)
+
+    Application.put_env(
+      :cadence,
+      :revision_plans_max_bytes,
+      before * word + trunc(row_bytes * (rows + 0.5))
+    )
+
+    on_exit(fn ->
+      if previous,
+        do: Application.put_env(:cadence, :revision_plans_max_bytes, previous),
+        else: Application.delete_env(:cadence, :revision_plans_max_bytes)
+    end)
+
+    revision
+  end
+
+  defp keys(c), do: :ets.match_object(RevisionPlans, {{@org, c.mission, :_}, :_, :_})
+
+  test "the cache is bounded by memory: a few rows, never more, all views leaving together", c do
+    bound_to!(c, 4)
+
     for n <- 1..20 do
       revision = compile(c.mission, n)
       RevisionPlans.view(@org, c.mission, revision, :extra, fn -> {:cache, n} end)
@@ -129,13 +161,43 @@ defmodule Cadence.Reads.RevisionPlansTest do
       :sys.get_state(RevisionPlans)
     end
 
-    rows = :ets.match_object(RevisionPlans, {{@org, c.mission, :_}, :_, :_})
-    assert length(rows) <= 16
-    assert :ets.info(RevisionPlans, :size) <= 16
+    rows = keys(c)
+    assert length(rows) in 3..6
+
+    assert :ets.info(RevisionPlans, :memory) * :erlang.system_info(:wordsize) <=
+             RevisionPlans.max_bytes()
 
     # Whatever remains has both its views or none of them.
     for {_key, _at, views} <- rows,
         do: assert(Map.keys(views) |> Enum.sort() == [:extra, :monitoring])
+  end
+
+  test "a revision read continuously survives far more newer builds than the cache holds", c do
+    hot = bound_to!(c, 4)
+    hot_key = {@org, c.mission, hot}
+
+    for n <- 1..24 do
+      other = compile(c.mission, n)
+      RevisionPlans.monitoring(@org, c.mission, [other])
+      :sys.get_state(RevisionPlans)
+      # Every read of the hot revision refreshes its recency.
+      assert %{^hot => _} = RevisionPlans.monitoring(@org, c.mission, [hot])
+    end
+
+    assert [{^hot_key, _at, _views}] = :ets.lookup(RevisionPlans, hot_key)
+    # Only a few others fit beside it: the ones never read again were evicted, oldest first.
+    assert length(keys(c)) <= 6
+  end
+
+  test "a revision nobody reads again is the one that leaves", c do
+    cold = bound_to!(c, 3)
+
+    for n <- 1..6 do
+      RevisionPlans.monitoring(@org, c.mission, [compile(c.mission, n)])
+      :sys.get_state(RevisionPlans)
+    end
+
+    assert :ets.lookup(RevisionPlans, {@org, c.mission, cold}) == []
   end
 
   test "a plan not yet visible is answered and not kept", c do

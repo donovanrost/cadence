@@ -128,16 +128,6 @@ defmodule Cadence.Reads.MonitoredParametersTest do
 
     assert on(c.mission, "sc-2", opts) == sorted(ids, [10])
   end
-
-  test "only the newest revisions are kept", c do
-    for n <- 1..20 do
-      {opts, _ids} = compile(c.mission, [{"p#{n}", "/parameters/p#{n}", above: n}])
-      assert MonitoredParameters.configured?(@org, c.mission, opts)
-      :sys.get_state(RevisionPlans)
-    end
-
-    assert :ets.info(RevisionPlans, :size) <= 16
-  end
 end
 
 defmodule Cadence.Reads.MonitoredParametersCompositionsTest do

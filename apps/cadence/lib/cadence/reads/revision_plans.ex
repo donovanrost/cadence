@@ -12,10 +12,19 @@ defmodule Cadence.Reads.RevisionPlans do
     * `view/5`: any other view a reader builds from the revision (`MonitoredParameters`' summary,
       `DerivedPoints`' points), kept under its name beside the others.
 
-  **One bound, one eviction:** the newest #{16} *revisions* are kept (all of a revision's views leave
-  together), by recency of writing. A view whose build says `:skip` (a plan not yet visible, which a
-  moment later may be) is answered but not kept. Without the process (a unit test that doesn't start
-  the application) every read builds.
+  **Sizing (measured, #1264):** a cached monitoring revision (decoded entries, the same by parameter and
+  the summary) is about 2.2 KB per monitored parameter (22.8 KB at 10 parameters, 225 KB at 100, 1.13 MB
+  at 500), so the 64 MiB default holds about fifty 500-parameter revisions, or a few of
+  several thousand parameters; derived points are small beside it.
+
+  **One bound, one eviction (#1264):** the table is bounded by **memory**, not by a count of
+  revisions: when it holds more than `max_bytes/0` (default #{64} MiB, `config :cadence,
+  :revision_plans_max_bytes`) the **least recently read** revisions leave, all of a revision's views
+  together, never the one just written. A hit refreshes the row's recency in place (a public table, one
+  `:ets.update_element`, no message), so the revision every read asks for stays however many other
+  tenants' revisions are built around it. A view whose build says `:skip` (a plan not yet visible,
+  which a moment later may be) is answered but not kept. Without the process (a unit test that
+  doesn't start the application) every read builds.
   """
 
   use GenServer
@@ -24,7 +33,7 @@ defmodule Cadence.Reads.RevisionPlans do
   alias Cadence.SemanticRuntime.PlanDecoder
 
   @table __MODULE__
-  @keep 16
+  @default_max_bytes 64 * 1024 * 1024
 
   @type monitoring :: %{entries: [map()], by_parameter: %{optional(binary()) => [map()]}}
 
@@ -87,15 +96,21 @@ defmodule Cadence.Reads.RevisionPlans do
     %{entries: entries, by_parameter: Enum.group_by(entries, & &1.parameter_id)}
   end
 
+  # A hit refreshes the row's recency (the eviction is least recently read).
   defp lookup(key, view) do
     with table when table != :undefined <- :ets.whereis(@table),
          [{^key, _at, views}] <- :ets.lookup(table, key),
          {:ok, value} <- Map.fetch(views, view) do
+      :ets.update_element(table, key, {2, System.monotonic_time()})
       {:ok, value}
     else
       _missing -> :error
     end
   end
+
+  @doc "The most memory the cache may hold, in bytes."
+  @spec max_bytes() :: pos_integer()
+  def max_bytes, do: Application.get_env(:cadence, :revision_plans_max_bytes, @default_max_bytes)
 
   defp keep([]), do: :ok
 
@@ -109,7 +124,15 @@ defmodule Cadence.Reads.RevisionPlans do
 
   @impl true
   def init(_opts) do
-    :ets.new(@table, [:named_table, :protected, :set, read_concurrency: true])
+    # Public: a reader refreshes a hit's recency in place; only this process inserts and deletes.
+    :ets.new(@table, [
+      :named_table,
+      :public,
+      :set,
+      read_concurrency: true,
+      write_concurrency: true
+    ])
+
     {:ok, %{}}
   end
 
@@ -127,12 +150,31 @@ defmodule Cadence.Reads.RevisionPlans do
       :ets.insert(@table, {key, now, Map.put(views, view, value)})
     end)
 
-    @table
-    |> :ets.tab2list()
-    |> Enum.sort_by(&elem(&1, 1), :desc)
-    |> Enum.drop(@keep)
-    |> Enum.each(&:ets.delete(@table, elem(&1, 0)))
+    evict(Enum.map(puts, &elem(&1, 0)))
 
     {:noreply, state}
   end
+
+  # Least recently read first, until the table fits; the rows just written stay.
+  defp evict(keep) do
+    if bytes() > max_bytes() do
+      @table
+      |> :ets.select([{{:"$1", :"$2", :_}, [], [{{:"$1", :"$2"}}]}])
+      |> Enum.reject(fn {key, _at} -> key in keep end)
+      |> Enum.sort_by(&elem(&1, 1))
+      |> Enum.map(&elem(&1, 0))
+      |> drop_until_fits()
+    end
+
+    :ok
+  end
+
+  defp drop_until_fits([]), do: :ok
+
+  defp drop_until_fits([key | older_first]) do
+    :ets.delete(@table, key)
+    if bytes() > max_bytes(), do: drop_until_fits(older_first), else: :ok
+  end
+
+  defp bytes, do: :ets.info(@table, :memory) * :erlang.system_info(:wordsize)
 end
