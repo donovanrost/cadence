@@ -44,6 +44,10 @@ export const holdReasons = [
   "catalog_cancels_commands",
   // U81 §1 (domain fbc2ae00c, api setup.md): another mission of the org flies this SCID.
   "scid_shared_in_organization",
+  // D4 (#545, setup.md › Mission compositions): two NO-GOs and the re-key HOLD of a composition.
+  "mm_mount_collision",
+  "mm_compile_no_go",
+  "mm_rekey",
 ] as const;
 export type HoldReason = (typeof holdReasons)[number];
 /** Validation errors' codes the console words on their field (#1201: a taken provider name). */

@@ -42,6 +42,8 @@ export const configKinds = [
   "switch_compatibility",
   "derived_telemetry",
   "limit_definition",
+  // D4 (#545): a new combination of imported catalogs (configuration lane, create only).
+  "mission_model_composition",
 ] as const;
 export type ConfigKind = (typeof configKinds)[number];
 const configKindWords: Readonly<Record<ConfigKind, string>> = {
@@ -59,6 +61,7 @@ const configKindWords: Readonly<Record<ConfigKind, string>> = {
   switch_compatibility: "Commanding and telemetry switches",
   derived_telemetry: "Derived point",
   limit_definition: "Limits",
+  mission_model_composition: "Composition",
 };
 export const configKind = decoders.knownText(configKinds);
 /** A kind in words, or the server's word for a kind the console doesn't know yet. */
