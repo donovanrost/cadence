@@ -5,7 +5,12 @@ defmodule Cadence.ProviderAdapters.TCPSocketConnectionStateTest do
 
   alias Cadence.Ids
   alias Cadence.OperationalEvents
-  alias Cadence.ProviderAdapters.TCPSocket.{ConnectionState, ConnectionStateWriter}
+
+  alias Cadence.ProviderAdapters.TCPSocket.{
+    ConnectionState,
+    ConnectionStateSupervisor,
+    ConnectionStateWriter
+  }
 
   test "refusals, quiet periods, and resumed reads record only state transitions" do
     org = Ids.new("tcp-state-org")
@@ -77,7 +82,8 @@ defmodule Cadence.ProviderAdapters.TCPSocketConnectionStateTest do
     mission = Ids.new("tcp-writer-mission")
     persist_mission_scope(org, mission)
     name = __MODULE__.LimitedWriter
-    writer = start_supervised!({ConnectionStateWriter, name: name, max_pending: 1})
+    start_supervised!({ConnectionStateSupervisor, name: name, max_pending: 1})
+    writer = Process.whereis(name)
     assert :ok = Sandbox.allow(Repo, self(), writer)
 
     handler = make_ref()
@@ -152,7 +158,8 @@ defmodule Cadence.ProviderAdapters.TCPSocketConnectionStateTest do
     mission = Ids.new("tcp-writer-mission")
     persist_mission_scope(org, mission)
     name = __MODULE__.RetryWriter
-    writer = start_supervised!({ConnectionStateWriter, name: name})
+    start_supervised!({ConnectionStateSupervisor, name: name})
+    writer = Process.whereis(name)
     closed = snapshot(org, mission, "tcp-transport", :disconnected)
 
     # The writer cannot reach this transaction until explicitly allowed.
@@ -167,7 +174,135 @@ defmodule Cadence.ProviderAdapters.TCPSocketConnectionStateTest do
     assert interval.payload["connection_state"] == "disconnected"
   end
 
+  test "a queued disconnect closes the interval after the writer is killed" do
+    org = Ids.new("tcp-writer-org")
+    mission = Ids.new("tcp-writer-mission")
+    persist_mission_scope(org, mission)
+    name = __MODULE__.RestartedWriter
+    supervisor = start_supervised!({ConnectionStateSupervisor, name: name})
+    writer = Process.whereis(name)
+    assert :ok = Sandbox.allow(Repo, self(), writer)
+
+    handler = make_ref()
+
+    :ok =
+      :telemetry.attach(
+        handler,
+        ConnectionStateWriter.drop_event(),
+        fn _event, measurements, metadata, owner ->
+          if self() == owner, do: send(owner, {:connection_state_dropped, measurements, metadata})
+        end,
+        self()
+      )
+
+    on_exit(fn -> :telemetry.detach(handler) end)
+
+    connected = snapshot(org, mission, "tcp-transport", :connected)
+    assert :ok = ConnectionStateWriter.submit(connected, name)
+    assert :ok = ConnectionStateWriter.flush(connected, name)
+
+    closed = snapshot(org, mission, "tcp-transport", :disconnected)
+    :ok = :sys.suspend(writer)
+    :ok = :sys.suspend(supervisor)
+
+    try do
+      assert :ok = ConnectionStateWriter.submit(closed, name)
+      assert [%{ends_at: nil}] = OperationalEvents.connection_state_intervals(org, mission, [])
+
+      monitor = Process.monitor(writer)
+      Process.exit(writer, :kill)
+      assert_receive {:DOWN, ^monitor, :process, ^writer, :killed}, 1_000
+
+      assert :dropped = ConnectionStateWriter.submit(connected, name)
+      assert_receive {:connection_state_dropped, %{count: 1}, %{reason: :writer_unavailable}}
+    after
+      :ok = :sys.resume(supervisor)
+    end
+
+    assert eventually(fn -> is_pid(Process.whereis(name)) end)
+    replacement = Process.whereis(name)
+    refute replacement == writer
+    assert :ok = Sandbox.allow(Repo, self(), replacement)
+
+    assert eventually(fn ->
+             case OperationalEvents.connection_state_intervals(org, mission, []) do
+               [opened, ended] ->
+                 opened.ends_at == closed.observed_at and ended.starts_at == closed.observed_at and
+                   ended.payload["connection_state"] == "disconnected"
+
+               _intervals ->
+                 false
+             end
+           end)
+  end
+
+  test "a disconnect in flight is retried with the same event identity" do
+    org = Ids.new("tcp-writer-org")
+    mission = Ids.new("tcp-writer-mission")
+    persist_mission_scope(org, mission)
+    name = __MODULE__.InFlightWriter
+    start_supervised!({ConnectionStateSupervisor, name: name})
+    writer = Process.whereis(name)
+    assert :ok = Sandbox.allow(Repo, self(), writer)
+
+    handler = make_ref()
+    parent = self()
+
+    :ok =
+      :telemetry.attach(
+        handler,
+        [:cadence, :repo, :query],
+        fn _event, _measurements, metadata, _config ->
+          if self() == Process.whereis(name) and metadata.source == "operational_events" do
+            send(parent, {:event_written, self()})
+
+            if self() == writer do
+              # Stop after the insert and before the writer acknowledges the queue entry.
+              receive do
+                :release -> :ok
+              after
+                5_000 -> :ok
+              end
+            end
+          end
+        end,
+        nil
+      )
+
+    on_exit(fn -> :telemetry.detach(handler) end)
+
+    closed = snapshot(org, mission, "tcp-transport", :disconnected)
+    assert :ok = ConnectionStateWriter.submit(closed, name)
+    assert_receive {:event_written, ^writer}, 1_000
+
+    monitor = Process.monitor(writer)
+    Process.exit(writer, :kill)
+    assert_receive {:DOWN, ^monitor, :process, ^writer, :killed}, 1_000
+
+    assert eventually(fn -> is_pid(Process.whereis(name)) end)
+    replacement = Process.whereis(name)
+    assert :ok = Sandbox.allow(Repo, self(), replacement)
+    assert_receive {:event_written, ^replacement}, 2_000
+    assert :ok = ConnectionStateWriter.flush(closed, name)
+
+    assert [interval] = OperationalEvents.connection_state_intervals(org, mission, [])
+    assert interval.payload["connection_state"] == "disconnected"
+    assert interval.starts_at == closed.observed_at
+  end
+
   defp flush(state), do: assert(:ok = ConnectionState.flush(state))
+
+  defp eventually(fun, attempts \\ 100)
+  defp eventually(fun, 0), do: fun.()
+
+  defp eventually(fun, attempts) do
+    if fun.() do
+      true
+    else
+      Process.sleep(20)
+      eventually(fun, attempts - 1)
+    end
+  end
 
   defp snapshot(org, mission, transport_id, status) do
     %{
