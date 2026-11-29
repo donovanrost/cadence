@@ -24,6 +24,20 @@ defmodule Cadence.Jobs.Job do
           | :pass_prediction
           | :ephemeris_upload
 
+  @typedoc "0: a person's request is waiting on the job (interactive); 1: bulk recompute (#1272)."
+  @type priority :: 0 | 1
+
+  @interactive [:contact_schedule_operation]
+
+  @doc """
+  The claim priority of a job type (#1272): interactive work a person is waiting on (a booking's
+  contact schedule operation) is 0 and claimed ahead of bulk recompute (pass prediction, uploads,
+  imports, rebuilds), which is 1. The dispatcher also keeps one slot for priority 0 only.
+  """
+  @spec priority(job_type()) :: priority()
+  def priority(job_type) when job_type in @interactive, do: 0
+  def priority(job_type) when is_atom(job_type), do: 1
+
   @type t :: %__MODULE__{
           job_id: binary(),
           mission_id: binary(),
