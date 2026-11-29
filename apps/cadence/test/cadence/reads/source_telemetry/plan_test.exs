@@ -24,6 +24,8 @@ defmodule Cadence.Reads.SourceTelemetry.PlanTest do
     assert definition =~ "subject_id, occurred_at DESC, event_id DESC"
   end
 
+  # One busy source (80% of the rows) among forty: its newest page must come off the ordered index,
+  # not from sorting the source's whole window.
   test "a source's history and latest reads use the index, not a scan of the mission" do
     persist_mission_scope(@org, @mission)
 
@@ -35,7 +37,7 @@ defmodule Cadence.Reads.SourceTelemetry.PlanTest do
       SELECT 'ev-' || g, $1, $2, TIMESTAMP '2026-11-20 00:00:00' + (g || ' seconds')::interval,
              TIMESTAMP '2026-11-20 00:00:00' + (g || ' seconds')::interval,
              'operational_observable', 'operational_observable_state_changed', 'info', 'transport',
-             'tcp-' || (g % 40),
+             CASE WHEN g % 10 < 8 THEN 'tcp-7' ELSE 'tcp-' || (g % 40) END,
              jsonb_build_object('value', jsonb_build_object('observable_id', $3::text, 'connection_state', 'connected')),
              'connection_state_snapshot', 'snap-' || g,
              TIMESTAMP '2026-11-20 00:00:00' + (g || ' seconds')::interval
@@ -46,6 +48,13 @@ defmodule Cadence.Reads.SourceTelemetry.PlanTest do
 
     Repo.query!("ANALYZE operational_events", [])
     Repo.query!("SET LOCAL enable_seqscan = off", [])
+
+    # The older (org, mission, subject) index also matches these queries, and which one the planner
+    # prefers is a matter of its estimates. What this test pins is that the partial index *applies*
+    # (its predicate is provable from the query) and serves the newest-first order: with sorting made
+    # prohibitive, the only way to avoid a Sort is the ordered index.
+    Repo.query!("SET LOCAL enable_sort = off", [])
+    Repo.query!("SET LOCAL enable_bitmapscan = off", [])
 
     from_t = ~U[2026-11-20 00:00:00Z]
     to_t = ~U[2026-11-21 00:00:00Z]
