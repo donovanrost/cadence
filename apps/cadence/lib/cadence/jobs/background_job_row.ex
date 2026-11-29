@@ -16,6 +16,8 @@ defmodule Cadence.Jobs.BackgroundJobRow do
     field(:mission_id, :string)
     field(:organization_id, :string)
     field(:job_type, :string)
+    # #1272: written from `Job.priority/1` on every write, never by a caller.
+    field(:priority, :integer, default: 1)
     field(:run_id, :string)
     field(:status, :string)
     field(:payload, :map, default: %{})
@@ -63,6 +65,7 @@ defmodule Cadence.Jobs.BackgroundJobRow do
       job_id: job.job_id,
       mission_id: job.mission_id,
       job_type: Atom.to_string(job.job_type),
+      priority: Job.priority(job.job_type),
       run_id: job.run_id,
       status: Atom.to_string(job.status),
       payload: JsonDocument.wrap_value(job.payload),
@@ -78,6 +81,7 @@ defmodule Cadence.Jobs.BackgroundJobRow do
       :job_id,
       :mission_id,
       :job_type,
+      :priority,
       :run_id,
       :status,
       :payload,

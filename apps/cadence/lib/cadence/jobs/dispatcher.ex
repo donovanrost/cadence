@@ -10,6 +10,8 @@ defmodule Cadence.Jobs.Dispatcher do
 
   @default_safety_poll_interval_ms 60_000
   @default_max_concurrency 4
+  # #1272: on top of the shared slots, one slot only interactive (priority 0) work may hold.
+  @default_interactive_slots 1
   @default_name :cadence_job_dispatcher
   @event_prefix [:cadence, :jobs, :dispatcher]
 
@@ -48,6 +50,7 @@ defmodule Cadence.Jobs.Dispatcher do
       safety_poll_interval_ms:
         Keyword.get(opts, :safety_poll_interval_ms, @default_safety_poll_interval_ms),
       max_concurrency: Keyword.get(opts, :max_concurrency, @default_max_concurrency),
+      interactive_slots: Keyword.get(opts, :interactive_slots, @default_interactive_slots),
       worker_supervisor: Keyword.fetch!(opts, :worker_supervisor),
       runner: Keyword.fetch!(opts, :runner),
       safety_timer: nil,
@@ -128,7 +131,7 @@ defmodule Cadence.Jobs.Dispatcher do
   def handle_info({:safety_dispatch, _token}, state), do: {:noreply, state}
 
   def handle_info({:DOWN, ref, :process, _pid, reason}, state) do
-    _ = fail_exited_job(Map.get(state.worker_refs, ref), reason)
+    _ = fail_exited_job(get_in(state.worker_refs, [ref, :job_id]), reason)
 
     state =
       state
@@ -143,19 +146,25 @@ defmodule Cadence.Jobs.Dispatcher do
   end
 
   defp dispatch_available_jobs(state, reason) do
-    available_slots = available_slots(state)
+    {shared, interactive} = available_slots(state)
+    available_slots = shared + interactive
 
     emit(:dispatch_attempt, state, %{available_slots: available_slots}, %{reason: reason})
 
     state
-    |> claim_available_jobs(available_slots, reason)
+    |> claim_available_jobs({shared, interactive}, reason)
     |> schedule_safety_dispatch()
   end
 
-  defp claim_available_jobs(state, available_slots, reason) when available_slots > 0 do
-    jobs = Jobs.claim_jobs(available_slots)
-    emit(:jobs_claimed, state, %{count: length(jobs)}, %{reason: reason})
-    start_claimed_workers(state, jobs)
+  defp claim_available_jobs(state, {shared, interactive}, reason)
+       when shared + interactive > 0 do
+    claimed = Jobs.claim_slots(shared, interactive)
+    count = length(claimed.shared) + length(claimed.interactive)
+    emit(:jobs_claimed, state, %{count: count}, %{reason: reason})
+
+    state
+    |> start_claimed_workers(claimed.interactive, :interactive)
+    |> start_claimed_workers(claimed.shared, :shared)
   end
 
   defp claim_available_jobs(state, _available_slots, reason) do
@@ -163,32 +172,33 @@ defmodule Cadence.Jobs.Dispatcher do
     state
   end
 
-  defp start_claimed_workers(state, jobs) do
+  defp start_claimed_workers(state, jobs, slot) do
     Enum.reduce(jobs, state, fn job, acc ->
-      start_worker(acc, job)
+      start_worker(acc, job, slot)
     end)
   end
 
+  # Free shared and interactive slots, from the workers this dispatcher monitors.
   defp available_slots(state) do
-    active_workers =
-      state.worker_supervisor
-      |> resolve_worker_supervisor()
-      |> DynamicSupervisor.count_children()
-      |> Map.fetch!(:active)
+    interactive_running =
+      Enum.count(state.worker_refs, fn {_ref, worker} -> worker.slot == :interactive end)
 
-    max(state.max_concurrency - active_workers, 0)
+    shared_running = map_size(state.worker_refs) - interactive_running
+
+    {max(state.max_concurrency - shared_running, 0),
+     max(state.interactive_slots - interactive_running, 0)}
   end
 
-  defp start_worker(state, job) do
+  defp start_worker(state, job, slot) do
     worker_supervisor = resolve_worker_supervisor(state.worker_supervisor)
     worker_opts = [job_id: job.job_id, runner: state.runner]
 
     case DynamicSupervisor.start_child(worker_supervisor, {Worker, worker_opts}) do
       {:ok, pid} ->
-        monitor_started_worker(state, job, pid)
+        monitor_started_worker(state, job, pid, slot)
 
       {:ok, pid, _info} ->
-        monitor_started_worker(state, job, pid)
+        monitor_started_worker(state, job, pid, slot)
 
       :ignore ->
         emit(:worker_start_failed, state, %{count: 1}, %{
@@ -210,9 +220,9 @@ defmodule Cadence.Jobs.Dispatcher do
     end
   end
 
-  defp monitor_started_worker(state, job, pid) do
+  defp monitor_started_worker(state, job, pid, slot) do
     ref = Process.monitor(pid)
-    state = put_in(state.worker_refs[ref], job.job_id)
+    state = put_in(state.worker_refs[ref], %{job_id: job.job_id, slot: slot})
     emit(:worker_started, state, %{count: 1}, %{job_id: job.job_id})
     state
   end
