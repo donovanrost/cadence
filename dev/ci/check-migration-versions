@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+export LC_ALL=C
+
+usage() {
+  echo "usage: $0 [--treeish COMMIT] [--pr-head COMMIT --develop-ref COMMIT]" >&2
+  exit 2
+}
+
+treeish=HEAD
+pr_head=
+develop_ref=
+
+while (($#)); do
+  case "$1" in
+    --treeish|--pr-head|--develop-ref)
+      (($# >= 2)) || usage
+      case "$1" in
+        --treeish) treeish=$2 ;;
+        --pr-head) pr_head=$2 ;;
+        --develop-ref) develop_ref=$2 ;;
+      esac
+      shift 2
+      ;;
+    *) usage ;;
+  esac
+done
+
+if [[ -n "$pr_head" && -z "$develop_ref" || -z "$pr_head" && -n "$develop_ref" ]]; then
+  usage
+fi
+
+migrations=apps/cadence/priv/repo/migrations
+
+migration_paths() {
+  git ls-tree -r --name-only "$1" -- "$migrations" | LC_ALL=C sort
+}
+
+version_from_path() {
+  local name=${1##*/}
+  local version=${name:0:14}
+  if [[ ${name:14:1} == _ && $name == *.exs && $version =~ ^[0-9]{14}$ ]]; then
+    printf '%s\n' "$version"
+  fi
+}
+
+if ! duplicates=$(
+  migration_paths "$treeish" | awk '
+    {
+      n = split($0, parts, "/")
+      name = parts[n]
+      version = substr(name, 1, 14)
+      if (substr(name, 15, 1) != "_" || length(version) != 14 ||
+          version !~ /^[0-9]+$/ || name !~ /\.exs$/) next
+      if (seen[version] != "") {
+        printf "duplicate migration version %s:\n  %s\n  %s\n", version, seen[version], $0
+        failed = 1
+      } else {
+        seen[version] = $0
+      }
+    }
+    END { exit failed }
+  '
+); then
+  printf '%s\n' "$duplicates" >&2
+  exit 1
+fi
+
+if [[ -n "$pr_head" ]]; then
+  latest=00000000000000
+  while IFS= read -r path; do
+    version=$(version_from_path "$path")
+    if [[ -n "$version" ]] && ((10#$version > 10#$latest)); then
+      latest=$version
+    fi
+  done < <(migration_paths "$develop_ref")
+
+  base=$(git merge-base "$develop_ref" "$pr_head")
+  while IFS= read -r path; do
+    version=$(version_from_path "$path")
+    [[ -n "$version" ]] || continue
+    if ((10#$version <= 10#$latest)); then
+      printf 'migration %s is not newer than develop latest %s; restamp it.\n' \
+        "$path" "$latest" >&2
+      exit 1
+    fi
+  done < <(git diff --diff-filter=A --name-only "$base" "$pr_head" -- "$migrations")
+fi
+
+if [[ -n "$pr_head" ]]; then
+  echo 'Migration versions: unique; PR additions are newer than develop.'
+else
+  echo 'Migration versions: unique.'
+fi

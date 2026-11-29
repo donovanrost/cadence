@@ -24,6 +24,33 @@ env:
   MIX_ENV: test
 
 jobs:
+  migration-versions:
+    name: Migration versions
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Exercise version fixtures
+        run: dev/ci/test-migration-versions
+      - name: Check migration versions against current develop
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.ref }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && "$PR_BASE" == develop ]]; then
+            git fetch --no-tags origin develop
+            dev/ci/check-migration-versions --treeish "$GITHUB_SHA" \
+              --pr-head "$PR_HEAD_SHA" --develop-ref "$(git rev-parse FETCH_HEAD)"
+          else
+            dev/ci/check-migration-versions --treeish "$GITHUB_SHA"
+          fi
+
   changes:
     name: Detect code changes
     # Draft PRs run nothing (runner slots are the team's bottleneck, #730); ci-ok fails for them.
@@ -976,6 +1003,7 @@ jobs:
     name: ci-ok
     needs:
       [
+        migration-versions,
         changes,
         repository-hygiene,
         quality,
