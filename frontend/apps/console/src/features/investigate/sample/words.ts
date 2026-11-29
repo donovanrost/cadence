@@ -47,7 +47,8 @@ export function valueLine(v: SampleValue, unit: string | null = null): string {
 }
 
 const qualityWords = { good: "Good", suspect: "▲ Suspect", bad: "▲ Bad" } as const;
-const recordWords = {
+/** A record's recorded validity in words (U80), shared with the raw observations (#695). */
+export const recordWords = {
   canonical: "The record Cadence uses",
   duplicate: "A duplicate: Cadence uses another copy",
   conflict: "▲ Conflicts with another record for this time",

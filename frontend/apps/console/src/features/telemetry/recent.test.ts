@@ -11,6 +11,7 @@ const sel = (scids: number[], points: string[]) => ({
   scids: scids.map((n) => scidReader(n)),
   points: points.map((p) => pointIdReader(p)),
   window: { kind: "preset" as const, key: "6h" as const },
+  axis: "generation" as const,
 });
 
 describe("Explore suggestions (OpsLists §Telemetry empty state)", () => {

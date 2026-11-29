@@ -15,7 +15,7 @@ import {
  * api D1: one telemetry sample, for Investigate's Sample aside and its Technical details. Every
  * name and label is null when it can't be resolved (ux U25: drop it, never show the id instead).
  */
-const valueReader = d.object({
+export const valueReader = d.object({
   state: d.knownText(["ready", "not_recorded", "limited", "unsupported"] as const),
   // free-text: the value as the projection writes it (only when state is ready)
   text: d.nullable(d.string),

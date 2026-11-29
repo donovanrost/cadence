@@ -10,6 +10,7 @@ import {
   pointId as pointIdReader,
 } from "@/api/index.ts";
 import { thresholdsReader } from "@/features/alarms/index.ts";
+import type { TimeAxis } from "./observations/api.ts";
 
 /** Contracts: docs/apogee/api/ops.md, M10 (history) and M11 (limit intervals). */
 
@@ -96,8 +97,10 @@ export function fetchHistory(
   spacecraftId: SpacecraftId,
   window: HistoryWindow,
   signal?: AbortSignal,
+  /** #695: bucket by when samples were generated (the default) or received. */
+  axis: TimeAxis = "generation",
 ): Promise<ApiResult<History>> {
-  const query = windowQuery(window, spacecraftId, { max_points: "400" });
+  const query = windowQuery(window, spacecraftId, { max_points: "400", time_axis: axis });
   return request(
     `${pointPath(missionId, "telemetry", pointId)}/history?${query}`,
     historyReader,

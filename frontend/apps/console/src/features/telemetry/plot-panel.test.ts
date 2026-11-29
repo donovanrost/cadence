@@ -38,6 +38,7 @@ function render(props: Record<string, unknown>) {
   return mount(PlotPanel, {
     props: {
       window: { from: 0, to: 1 },
+      axis: "generation",
       view: null,
       empty: false,
       dropped: 0,
@@ -60,11 +61,22 @@ describe("Telemetry plot honesty (§11c(D), ux)", () => {
     );
   });
 
+  it("offers the time axis, Generated or Received (#695)", async () => {
+    const w = render({});
+    const received = w.findAll("button").find((b) => b.text() === "Received");
+    expect(received).toBeTruthy();
+    await received?.trigger("click");
+    expect(w.emitted("update:axis")).toEqual([["receipt"]]);
+  });
+
   it("asks for a spacecraft when points have none (D12), never an empty plot", async () => {
     const w = render({ empty: true, pointsWithoutSc: ["EPS.VBAT", "EPS.IBAT"] });
     expect(w.text()).toContain("Pick a spacecraft to plot EPS.VBAT and 1 more.");
     expect(w.text()).not.toContain("Pick a point to plot");
-    await w.get("button").trigger("click");
+    await w
+      .findAll("button")
+      .find((b) => b.text() === "Choose a spacecraft")
+      ?.trigger("click");
     expect(w.emitted("pickSc")).toHaveLength(1);
   });
 
