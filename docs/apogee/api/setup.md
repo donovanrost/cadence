@@ -13,6 +13,7 @@ Conventions: [README.md](README.md). Requested shapes: `docs/apogee/plans/setup-
 | C1 | `GET /missions/:mission_id/catalog` | **implemented** |
 | C3 | `GET /missions/:mission_id/catalog/imports/:import_run_id` | **implemented** |
 | C2 | `POST /missions/:mission_id/catalog/imports`, `GET …/catalog/importers` | **implemented** |
+| D4 | [Mission compositions](#mission-compositions-d4) | planned (#545) |
 | (4) | batch spacecraft validate + create | planned |
 | O1 | `GET /organizations/:organization_id/people` | **implemented** |
 | O2 | `POST /organizations/:organization_id/invitations` | **implemented** |
@@ -918,6 +919,146 @@ the file name and extension (the browser's media type is only a hint).
 
 `{"data": {"importers": [{"key": "xtce_1_3", "label": "XTCE 1.3", "extensions": [".xtce", ".xml"]}],
 "max_bytes": 52428800}}`: the accepted-format chips.
+
+## Mission compositions (D4)
+
+Contract for [#545](https://github.com/donovanrost/cadence/issues/545). The four reads below are
+mission-scoped console API reads and require `config.stage`. List responses have
+`meta: {total, next_cursor}`. Pass the opaque `next_cursor` as `cursor` with the same query
+parameters to continue. `total` counts matching rows across all pages, and `next_cursor` is
+`null` on the last page.
+
+Without `config.stage`, each read returns `403 forbidden`. A malformed cursor or one issued
+for different query parameters returns `422 invalid_cursor`.
+
+### `GET /api/v1/missions/:mission_id/catalog/layers?q=&cursor=`
+
+The imported catalogs available to compose. `q` searches by name. Each page carries
+`data.layers` in name order, then by layer ID.
+
+```text
+{layer_id, name, catalog_revision: {id, number, database: {name}},
+ suggested_mount: string | null, content_sha256}
+```
+
+The suggested mount is an optional starting value. The create op supplies the chosen mount.
+
+### `GET /api/v1/missions/:mission_id/catalog/compositions?cursor=`
+
+`data.compositions` holds up to 50 rows, newest first. The list includes each catalog's
+one-layer composition, which can serve as the starting place for an edit.
+
+```text
+{composition_id, number, created_at, created_by: {kind, id, name | null},
+ imported_layers: [{layer_id, mount, content_sha256,
+                    catalog_revision: {id, number, database: {name}}}],
+ effective_revision_id, approval: approved | pending | rejected | withdrawn}
+```
+
+`number` is the mission's composition number. `imported_layers` are ordered by mount, with
+`/` first. `effective_revision_id` names the base effective revision with no authored head.
+`approval` is the state of that revision. `created_by` follows the composition actor naming
+rules described in [The model approval gate](#the-model-approval-gate-u65-decisions-92-a).
+
+### `GET /api/v1/missions/:mission_id/catalog/compositions/:composition_id`
+
+`data` is the same composition row as in the list. Use the base `effective_revision_id` to
+open the existing model approval read. Approval and rollout use their existing endpoints.
+An unknown composition ID or one belonging to another tenant returns `404 composition_not_found`.
+
+### `GET /api/v1/missions/:mission_id/catalog/rekey?layer=&from=&to=&cursor=`
+
+Pass the layer ID and both absolute mounts, using `/` for the top. The response carries
+`data.identities`, up to 100 rows ordered by `from_name`. Each row is
+`{kind, from_name, to_name}`. Both names are qualified. The closed `kind` set is
+`parameter`, `container`, `command`, `algorithm`, `monitoring_policy`, `parameter_type`,
+`command_type`, and `unit`.
+
+A `layer` that is outside the mission's imported layers returns `404 layer_not_found`.
+An invalid `from` or `to` mount returns a `422` field error on that parameter,
+using the create op's `mount_invalid` and `mount_too_deep` codes.
+
+### Preview and stage a composition
+
+`GET /api/v1/missions/:mission_id/config` includes the `config.compose` token in `permissions`
+for holders of `:manage_mission`. A composition op requires both `config.stage` and
+`config.compose`. For a caller with `config.stage` but without `config.compose`, preview and
+stage return `403 config_compose_forbidden` before reading composition data or running any
+checks. No operation in that request is staged.
+
+Send the create op to `POST …/config/preview` in `{ops}` and to `POST …/config/stage` in
+`{summary, ops}`, using the [change-set API](changes.md). The kind selects the `configuration`
+lane. Compositions are immutable. A change to the catalog list or its mounts creates a new
+composition.
+
+```json
+{
+  "kind": "mission_model_composition",
+  "action": "create",
+  "document": {
+    "imported_layers": [
+      {"layer_id": "layer-bus", "mount": "/"},
+      {"layer_id": "layer-payload", "mount": "/payload/eps"}
+    ]
+  }
+}
+```
+
+Mounts on the wire are plain absolute paths. `/` leaves a catalog's names at the top. Every
+other path has at most four segments. If the editor displays the place without a leading slash,
+it adds the slash when sending a mount.
+
+The composition check items in the preview carry a `reason` and `details`.
+
+| Reason | Verdict | Details |
+| --- | --- | --- |
+| `mm_mount_collision` | `no_go` | `{layer, mount, against}`. `against` is one of the two shapes below. |
+| `mm_rekey` | `hold` | `{layer, from, to, compositions_count, identities_count, identities}`. The first ten identity rows have the same shape and order as the re-key read. |
+| `mm_compile_no_go` | `no_go` | `{code, layer: layer_id \| null}`, with the blocking compiler diagnostic's code. `layer` is `null` for a composition-wide diagnostic. |
+
+A mount collision's `against` names the catalog directly.
+
+- `{kind: "layer", layer_id, mount, catalog_revision: {id, number, database: {name}}}` for a
+  conflicting mount.
+- `{kind: "primary_name", name, layer_id, catalog_revision: {id, number, database: {name}}}`
+  for a collision with a top-level name in the catalog at `/`.
+
+Re-key checks use the mission's in-use compositions. These are the ones pinned by a profile or
+spacecraft, including the one-layer composition of a catalog a spacecraft runs. For each
+proposed layer, the server groups differing in-use mounts into one HOLD per `(layer, from, to)`.
+`compositions_count` is the number of in-use compositions that mount the layer at `from`.
+`identities_count` is the total number of changed names for that layer and mount pair.
+Choosing a composition to start from only fills the editor. The same proposed document receives
+the same check regardless of how it was assembled. Send the item's `layer`, `from` and `to`
+to the re-key read for the full list. Submission requires `acknowledged_holds: true` and a
+reason explaining the re-key.
+
+The preview compiles the candidate's base effective revision in memory. Blocking diagnostics
+produce `mm_compile_no_go` and prevent submission for review or apply. Apply compiles and
+persists that same base revision. The operation's recorded stager becomes the composition
+creator for model approval separation.
+
+Shape, bounds and identity refusals are field errors on the op's `document`. Where present,
+`index` is the zero-based position in `imported_layers`.
+
+| Code | When | Details |
+| --- | --- | --- |
+| `composition_too_many_catalogs` | More than eight catalogs | `{max: 8}` |
+| `composition_empty` | No catalogs | — |
+| `mount_invalid` | The mount is not a plain absolute path. Empty segments, `.`, `..`, and characters outside `[A-Za-z0-9_-]` in a segment are invalid | `{index}` |
+| `mount_too_deep` | More than four segments | `{index, max: 4}` |
+| `primary_mount_taken` | A second catalog at `/` | `{index}` |
+| `composition_layer_unknown` | The layer is not an imported layer of this mission | `{index}` |
+| `composition_layer_repeated` | The same layer appears twice | `{index}` |
+| `composition_exists` | The same content already has a composition | `{composition_id, number}` |
+
+### Applied result
+
+On a submit or review response with `data.state: "applied"`, `data.compositions` lists the
+compositions created by the applied revision as `[{composition_id, number, effective_revision_id}]`.
+Each `mission_model_composition` entry from `GET …/config/revisions/:n` carries the same three
+fields in its `after`. Use those fields to link to the base revision's approval page from
+Changes or History.
 
 ## Organization routes
 
