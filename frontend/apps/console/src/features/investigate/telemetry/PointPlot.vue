@@ -7,6 +7,7 @@ import { useMissionInvalidation } from "@/live/index.ts";
 import { throttle } from "@/features/fleet/index.ts";
 import type { TelemetryPoint } from "@/features/telemetry/index.ts";
 import { fetchHistory, fetchLimitIntervals } from "../api.ts";
+import type { TimeAxis } from "../observations/api.ts";
 import {
   centredWindow,
   limitSegments,
@@ -29,6 +30,8 @@ const props = defineProps<{
   point: TelemetryPoint;
   range: RangeKey;
   rangeLabel: string;
+  /** #695: bucket by when samples were generated (default) or received. */
+  axis?: TimeAxis | undefined;
   tail: readonly TailSample[];
   height: number;
   bands: readonly TimeBand[];
@@ -38,7 +41,7 @@ const props = defineProps<{
 const hover = defineModel<number | null>("hover", { default: null });
 const key = computed(
   () =>
-    `${props.missionId}|${props.spacecraftId}|${props.point.id}|${props.range}|${props.at ?? ""}`,
+    `${props.missionId}|${props.spacecraftId}|${props.point.id}|${props.range}|${props.at ?? ""}|${props.axis ?? "generation"}`,
 );
 const win = () => {
   const w = props.at
@@ -47,7 +50,7 @@ const win = () => {
   return { from: new Date(w.from), to: new Date(w.to) };
 };
 const history = useRemoteQuery(key, (_k, signal) =>
-  fetchHistory(props.missionId, props.point.id, props.spacecraftId, win(), signal),
+  fetchHistory(props.missionId, props.point.id, props.spacecraftId, win(), signal, props.axis),
 );
 const intervals = useRemoteQuery(key, (_k, signal) =>
   fetchLimitIntervals(props.missionId, props.point.id, props.spacecraftId, win(), signal),

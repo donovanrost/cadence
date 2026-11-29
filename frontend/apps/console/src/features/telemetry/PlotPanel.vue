@@ -7,12 +7,13 @@ import {
   ApEmptyState,
   ApPanel,
   ApRemote,
+  ApSegmented,
   ApTimeRange,
   type TimeRange,
 } from "@/ui";
 import type { RemoteState } from "@/api/index.ts";
 import { formatValue } from "@/features/alarms/index.ts";
-import { TrendChart } from "@/features/investigate/index.ts";
+import { AXIS_WORDS, timeAxes, TrendChart, type TimeAxis } from "@/features/investigate/index.ts";
 import { windowPresets } from "./window.ts";
 import type { RecentPlot } from "./recent.ts";
 import { cappedLine, type PlotView } from "./plot.ts";
@@ -47,6 +48,12 @@ const capped = computed(() =>
 const pointWords = (points: readonly string[]) =>
   points.length > 1 ? `${points[0]} and ${points.length - 1} more` : (points[0] ?? "");
 const window = defineModel<TimeRange>("window", { required: true });
+/** #695: chart by when samples were generated or received. */
+const axis = defineModel<TimeAxis>("axis", { required: true });
+const axes = timeAxes.map((a) => ({ value: a, label: AXIS_WORDS[a] }));
+const axisSentence = computed(() =>
+  axis.value === "receipt" ? "by time received" : "by time generated",
+);
 /** Presets resolve when the picker opens; choosing one goes back through the owner (sliding). */
 const presets = windowPresets(new Date());
 const tick = (t: number) => formatClock(new Date(t)).slice(0, 5);
@@ -73,7 +80,8 @@ const toneClass = {
     flush
   >
     <div class="flex flex-col gap-3 p-4">
-      <div class="flex justify-end">
+      <div class="flex flex-wrap items-end justify-end gap-3">
+        <ApSegmented v-model="axis" :options="axes" label="Time axis" variant="micro" />
         <ApTimeRange v-model="window" label="Plot window" :presets="presets" />
       </div>
       <ApEmptyState
@@ -132,7 +140,7 @@ const toneClass = {
           :window="view.window"
           :now="Date.now()"
           :step-ms="view.stepMs"
-          :label="`${view.legend.length} series over ${windowLabel}: ${view.legend.map((l) => l.label).join(', ')}`"
+          :label="`${view.legend.length} series over ${windowLabel}, ${axisSentence}: ${view.legend.map((l) => l.label).join(', ')}`"
           :format-tick="tick"
           :format-value="value"
         >

@@ -6,10 +6,11 @@ import { useMissionScope } from "@/shell/index.ts";
 import { ApPageHeader, ApRemote, type TimeRange } from "@/ui";
 import { TelemetryTabs } from "@/features/dashboards/index.ts";
 import { useFleet } from "@/features/fleet/index.ts";
-import { fetchLimitIntervals } from "@/features/investigate/index.ts";
+import { fetchLimitIntervals, type TimeAxis } from "@/features/investigate/index.ts";
 import { resolveWindow, windowFromRange, windowLabel } from "./window.ts";
 import PlotPanel from "./PlotPanel.vue";
 import PointsPanel from "./PointsPanel.vue";
+import RawObservationsPanel from "./RawObservationsPanel.vue";
 import ValuesTable from "./ValuesTable.vue";
 import { latestRows, plotView } from "./plot.ts";
 import {
@@ -56,7 +57,12 @@ const data = useSeries(
   computed(() => picked.value.series),
   fleetRows,
   computed(() => selection.value.window),
+  computed(() => selection.value.axis),
 );
+const axis = computed({
+  get: () => selection.value.axis,
+  set: (a: TimeAxis) => update({ axis: a }),
+});
 
 /** Limit bands only for a single plotted point on a single spacecraft. */
 const single = computed(() => {
@@ -116,6 +122,7 @@ const rows = computed(() =>
         <div class="flex flex-col gap-3 console:min-h-0">
           <PlotPanel
             v-model:window="window"
+            v-model:axis="axis"
             :window-label="windowLabel(selection.window)"
             class="min-h-[360px] flex-1"
             :state="data.state.value"
@@ -136,6 +143,13 @@ const rows = computed(() =>
             "
           />
           <ValuesTable v-if="rows.length" :rows="rows" />
+          <RawObservationsPanel
+            v-if="picked.series.length > 0"
+            :mission-id="missionId"
+            :single="single"
+            :window="selection.window"
+            :axis="selection.axis"
+          />
         </div>
       </div>
     </ApRemote>

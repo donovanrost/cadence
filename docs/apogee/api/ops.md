@@ -1077,6 +1077,37 @@ are aligned to `from`; empty buckets are omitted. The window is at most 31 days.
 are loaded, so `truncated` is `false`); with one, at most 5,000 events are read (`truncated: true`
 beyond that). Both count the same way as the list (same kinds, severities and duplicate rule).
 
+## Telemetry whose source is not a spacecraft (#698, owner: telemetry)
+
+Cadence's own **operational observables** (a transport's connection and execution state) as
+telemetry. Slice 1 serves a **transport**'s `comms.transport.connection_state`; `transport` is the
+only source kind, the one whose observables are produced today (no observable has a pass as its
+subject, so a `contact` would only read as "no telemetry"). Pass, ground station, link and source
+endpoint join when their observables are produced; until then the path refuses them (`422`, `kind` is not one of the closed list). Session organization and mission only.
+
+- `GET /api/v1/missions/:mission_id/telemetry/sources?from&to&kind&limit&cursor`: the sources
+  with data in the window (default 24 h), keyset-paged by `(kind, id)`: `data.sources[]` is
+  `{kind, id, name, observable_count, last_at}`, `meta.next_cursor` the next page or null.
+- `GET …/telemetry/sources/:kind/:source_id/points?from&to`: one source's observables with the
+  **latest** value in the window: `data.points[]` is `{observable_id, name, description, unit,
+  value_kind: "metric"|"state", value_type, enum_values, latest}`. A state's `latest` is
+  `{at, state, not_recorded}`, a metric's `{at, value}`.
+- `GET …/telemetry/sources/:kind/:source_id/points/:observable_id/history?from&to&limit`: a metric as
+  `samples: [{t, value}]`, a state as `intervals: [{state, from, to, not_recorded}]`, oldest first,
+  the last open (`to: null`); `truncated` when `limit` (1 to 5,000, default 1,000) cut the oldest
+  changes. The state in force when the window opens is the first interval, from its own time.
+
+**`not_recorded`** is how many state transitions the writer says it did **not** record before this
+change (`coalesced`, `queue_full` and `write_failed` omissions, summed; `0` when none), and the
+history's `not_recorded_total` sums those for the changes **inside** the window (`null` for a metric).
+The console words it "n transitions not recorded": a state history never reads as continuous where
+it isn't.
+
+Reads are scoped in SQL to the organization, mission and source (never after a mission-wide limit,
+so a quiet transport reads in full behind a busy one), exclude replay-run events, and answer `404
+source_not_found` for a source the mission doesn't have (another mission's or organization's, an
+archived transport) and `404 observable_not_found` for an observable the registry doesn't know.
+
 ## `GET /api/v1/missions/:mission_id/telemetry/points` (M23, owner: api)
 
 Point search for Telemetry explore (T1) and ⌘K Telemetry. Query: `q` (a case-insensitive

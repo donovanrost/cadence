@@ -211,36 +211,91 @@ defmodule Cadence.Jobs do
   defp maybe_limit(query, limit) when is_integer(limit) and limit > 0, do: limit(query, ^limit)
   defp maybe_limit(query, _limit), do: query
 
+  @doc """
+  Claims up to `limit` queued jobs for the shared slots, oldest first within priority. See
+  `claim_slots/2`.
+  """
   @spec claim_jobs(pos_integer()) :: [Job.t()]
   def claim_jobs(limit) when is_integer(limit) and limit > 0 do
+    %{shared: shared} = claim_slots(limit, 0)
+    shared
+  end
+
+  @doc """
+  Claims jobs for the dispatcher's free slots in one transaction (#1272):
+
+    * `interactive`: up to `interactive_limit` priority-0 jobs (`Job.priority/1`), the slot that
+      bulk work can never hold, so a person's booking never waits behind a recompute backlog;
+    * `shared`: up to `shared_limit` jobs of any type by `(priority, inserted_at, job_id)`, except
+      that when no bulk job is running anywhere and bulk work is queued, one of them is the oldest
+      bulk job, so bulk always progresses however many bookings arrive.
+
+  `FOR UPDATE SKIP LOCKED` keeps concurrent claims from taking the same job.
+  """
+  @spec claim_slots(non_neg_integer(), non_neg_integer()) :: %{
+          interactive: [Job.t()],
+          shared: [Job.t()]
+        }
+  def claim_slots(shared_limit, interactive_limit)
+      when is_integer(shared_limit) and shared_limit >= 0 and is_integer(interactive_limit) and
+             interactive_limit >= 0 do
     Repo.transaction(fn ->
-      queued_rows =
-        BackgroundJobRow
-        |> where([background_job_row], background_job_row.status == "queued")
-        |> order_by([background_job_row],
-          asc: background_job_row.inserted_at,
-          asc: background_job_row.job_id
-        )
-        |> limit(^limit)
-        |> lock("FOR UPDATE SKIP LOCKED")
-        |> Repo.all()
+      interactive = queued_rows([priority: 0], interactive_limit, [])
+      taken = Enum.map(interactive, & &1.job_id)
+      progress = bulk_progress_rows(shared_limit, taken)
+      taken = taken ++ Enum.map(progress, & &1.job_id)
+      shared = progress ++ queued_rows([], shared_limit - length(progress), taken)
 
-      Enum.map(queued_rows, fn %BackgroundJobRow{} = background_job_row ->
-        claimed_job =
-          background_job_row
-          |> BackgroundJobRow.to_domain()
-          |> mark_running()
-
-        background_job_row
-        |> BackgroundJobRow.changeset(claimed_job)
-        |> Repo.update!()
-        |> BackgroundJobRow.to_domain()
-      end)
+      %{interactive: Enum.map(interactive, &claim_row/1), shared: Enum.map(shared, &claim_row/1)}
     end)
     |> case do
-      {:ok, jobs} -> jobs
-      {:error, _reason} -> []
+      {:ok, claimed} -> claimed
+      {:error, _reason} -> %{interactive: [], shared: []}
     end
+  end
+
+  # One bulk job when none is running, so a stream of interactive work can't starve bulk.
+  defp bulk_progress_rows(0, _taken), do: []
+
+  defp bulk_progress_rows(_shared_limit, taken) do
+    running_bulk? =
+      BackgroundJobRow
+      |> where([row], row.status == "running" and row.priority > 0)
+      |> Repo.exists?()
+
+    if running_bulk?,
+      do: [],
+      else: queued_rows([bulk: true], 1, taken)
+  end
+
+  defp queued_rows(_filter, 0, _taken), do: []
+
+  defp queued_rows(filter, limit, taken) do
+    BackgroundJobRow
+    |> where([row], row.status == "queued" and row.job_id not in ^taken)
+    |> priority_filter(filter)
+    |> order_by([row], asc: row.priority, asc: row.inserted_at, asc: row.job_id)
+    |> limit(^limit)
+    |> lock("FOR UPDATE SKIP LOCKED")
+    |> Repo.all()
+  end
+
+  defp priority_filter(query, priority: priority),
+    do: where(query, [row], row.priority == ^priority)
+
+  defp priority_filter(query, bulk: true), do: where(query, [row], row.priority > 0)
+  defp priority_filter(query, []), do: query
+
+  defp claim_row(%BackgroundJobRow{} = background_job_row) do
+    claimed_job =
+      background_job_row
+      |> BackgroundJobRow.to_domain()
+      |> mark_running()
+
+    background_job_row
+    |> BackgroundJobRow.changeset(claimed_job)
+    |> Repo.update!()
+    |> BackgroundJobRow.to_domain()
   end
 
   @doc false

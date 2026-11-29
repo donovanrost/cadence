@@ -274,7 +274,10 @@ defmodule Cadence.OperationalEvents.RetentionTest do
              TIMESTAMP '2026-01-01' + (g || ' seconds')::interval,
              TIMESTAMP '2026-01-01' + (g || ' seconds')::interval,
              'telemetry', (ARRAY['managed_timer_fired', 'transport_event_handled', 'managed_timer_scheduled',
-                                 'dashboard_published', 'source_watermark_settled'])[1 + g % 5],
+                                 'dashboard_published', 'source_watermark_settled',
+                                 'source_watermark_advanced', 'source_health_degraded',
+                                 'source_capability_native', 'operational_observable_state_changed',
+                                 'operational_observable_metric_sampled'])[1 + g % 10],
              'contact', 'contact-' || (g % 50),
              TIMESTAMP '2026-01-01' + (g || ' seconds')::interval
       FROM generate_series(1, 20000) g

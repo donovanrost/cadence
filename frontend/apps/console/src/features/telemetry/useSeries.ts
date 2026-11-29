@@ -1,4 +1,4 @@
-import { computed, onScopeDispose, shallowRef, watch, type Ref } from "vue";
+import { computed, onScopeDispose, ref, shallowRef, watch, type Ref } from "vue";
 import {
   useRemoteQuery,
   type ApiResult,
@@ -10,7 +10,7 @@ import {
 } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
 import { FLEET_TELEMETRY_GAP_MS, throttle, type FleetSpacecraft } from "@/features/fleet/index.ts";
-import { fetchHistory, type History } from "@/features/investigate/index.ts";
+import { fetchHistory, type History, type TimeAxis } from "@/features/investigate/index.ts";
 import type { SeriesKey } from "./selection.ts";
 import { resolveWindow, type WindowSel } from "./window.ts";
 
@@ -22,6 +22,7 @@ export type RefreshFailed = Readonly<{ at: Date; readAt: Date }>;
 type Request = Readonly<{
   m: MissionId;
   w: WindowSel;
+  axis: TimeAxis;
   series: readonly { scid: Scid; id: SpacecraftId; p: PointId }[];
 }>;
 
@@ -35,6 +36,7 @@ export function useSeries(
   series: Ref<readonly SeriesKey[]>,
   fleet: Ref<readonly FleetSpacecraft[]>,
   window: Ref<WindowSel>,
+  axis: Ref<TimeAxis> = ref("generation"),
 ) {
   const byScid = computed(() => new Map(fleet.value.map((sc) => [sc.scid, sc])));
   const key = computed(() => {
@@ -43,7 +45,12 @@ export function useSeries(
       return sc ? [{ scid: s.scid, id: sc.id, p: s.pointId }] : [];
     });
     if (resolved.length === 0) return null;
-    const request: Request = { m: missionId.value, w: window.value, series: resolved };
+    const request: Request = {
+      m: missionId.value,
+      w: window.value,
+      axis: axis.value,
+      series: resolved,
+    };
     return request;
   });
 
@@ -51,7 +58,7 @@ export function useSeries(
     const range = resolveWindow(request.w, new Date());
     const span = { from: new Date(range.from), to: new Date(range.to) };
     const results = await Promise.all(
-      request.series.map((s) => fetchHistory(request.m, s.p, s.id, span, signal)),
+      request.series.map((s) => fetchHistory(request.m, s.p, s.id, span, signal, request.axis)),
     );
     const data: SeriesData[] = [];
     for (const [i, result] of results.entries()) {

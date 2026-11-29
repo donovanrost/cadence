@@ -1,12 +1,13 @@
 import { pointIdParam, type PointId } from "@/api/index.ts";
 import type { LocationQuery, LocationQueryRaw } from "vue-router";
 import { scidParam, type Scid } from "@/api/index.ts";
-import type { ComparisonSeries } from "@/features/investigate/index.ts";
+import type { ComparisonSeries, TimeAxis } from "@/features/investigate/index.ts";
 import { parseWindow, windowQuery, type WindowSel } from "./window.ts";
 
 /**
  * Telemetry explore selection (OpsLists §Telemetry), kept in the URL:
  * ?sc=1,312&p=EPS.VBAT,EPS.sa1_current&range=6h (or &from=&to=). Series = every spacecraft × point, max 6.
+ * `&axis=receipt` charts by when samples were received (#695); absent, by when they were generated.
  */
 export const MAX_SERIES = 6;
 
@@ -14,6 +15,7 @@ export type Selection = Readonly<{
   scids: readonly Scid[];
   points: readonly PointId[];
   window: WindowSel;
+  axis: TimeAxis;
 }>;
 
 const one = (value: LocationQuery[string] | undefined) => (typeof value === "string" ? value : "");
@@ -42,15 +44,17 @@ export function parseSelection(query: LocationQuery): Selection {
       ),
     ],
     window: parseWindow(query, "6h"),
+    axis: one(query.axis) === "receipt" ? "receipt" : "generation",
   };
 }
 
 export function selectionQuery(selection: Selection, base: LocationQuery): LocationQueryRaw {
-  const { sc: _sc, p: _p, ...rest } = base;
+  const { sc: _sc, p: _p, axis: _axis, ...rest } = base;
   return {
     ...windowQuery(selection.window, rest, "6h"),
     ...(selection.scids.length ? { sc: selection.scids.join(",") } : {}),
     ...(selection.points.length ? { p: selection.points.join(",") } : {}),
+    ...(selection.axis === "receipt" ? { axis: "receipt" } : {}),
   };
 }
 

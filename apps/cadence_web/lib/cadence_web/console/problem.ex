@@ -20,6 +20,8 @@ defmodule CadenceWeb.Console.Problem do
     organization_not_found: {404, "Organization not found."},
     spacecraft_not_found: {404, "Spacecraft not found."},
     replay_run_not_found: {404, "Replay run not found."},
+    source_not_found: {404, "Source not found."},
+    observable_not_found: {404, "Observable not found."},
     source_endpoint_not_found: {404, "Source endpoint not found."},
     # #889: element-set refusals; `details` names the field and why.
     element_set_unparseable: {422, "This element set can't be read."},

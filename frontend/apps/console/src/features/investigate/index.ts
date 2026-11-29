@@ -38,3 +38,7 @@ export {
 } from "./useInvestigate.ts";
 export { default as EpisodeBar } from "./EpisodeBar.vue";
 export { default as TrendBlock } from "./TrendBlock.vue";
+/** #695: a point's raw observations, and the charts' time axis. */
+export { timeAxes, type TimeAxis } from "./observations/api.ts";
+export { AXIS_WORDS } from "./observations/words.ts";
+export { default as ObservationsView } from "./observations/ObservationsView.vue";

@@ -26,6 +26,10 @@ defmodule Cadence.Reads.OperationalState do
     GroundStationStore.fetch_ground_station(organization_id, mission_id, ground_station_id)
   end
 
+  def list_ground_stations(organization_id, mission_id) do
+    GroundStationStore.list_ground_stations(organization_id, mission_id)
+  end
+
   def list_routing_rules(organization_id, mission_id) do
     RoutingRuleStore.list_routing_rules(organization_id, mission_id)
   end

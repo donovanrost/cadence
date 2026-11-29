@@ -25,11 +25,23 @@ describe("telemetry selection", () => {
       scids: [1, 312],
       points: ["EPS.VBAT", "HK.mode"],
       window: { kind: "preset", key: "6h" },
+      axis: "generation",
     });
     expect(selectionQuery(sel, { tab: "a", range: "24h" })).toEqual({
       tab: "a",
       sc: "1,312",
       p: "EPS.VBAT,HK.mode",
+    });
+  });
+
+  it("keeps the receipt axis in the URL; generation is the default and isn't written (#695)", () => {
+    const sel = parseSelection({ sc: "1", p: "A", axis: "receipt" });
+    expect(sel.axis).toBe("receipt");
+    expect(selectionQuery(sel, {})).toEqual({ sc: "1", p: "A", axis: "receipt" });
+    expect(parseSelection({ axis: "sideways" }).axis).toBe("generation");
+    expect(selectionQuery({ ...sel, axis: "generation" }, { axis: "receipt" })).toEqual({
+      sc: "1",
+      p: "A",
     });
   });
 
