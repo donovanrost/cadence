@@ -11,17 +11,32 @@ defmodule CadenceWeb.Console.PointController do
   alias CadenceWeb.Console.{PointJSON, Problem, WindowParams}
 
   def history(conn, %{"point_id" => point_id} = params) do
+    info = PointInfo.fetch(org_id(conn), mission_id(conn), point_id)
+
     with {:ok, window} <- WindowParams.parse(params, max_points: true),
          {:ok, window} <- time_axis(window, params["time_axis"]),
+         {:ok, window} <- one_craft(window, info.kind),
          {:ok, history} <-
            PointHistory.load(org_id(conn), mission_id(conn), point_id, window) do
-      info = PointInfo.fetch(org_id(conn), mission_id(conn), point_id)
       json(conn, %{data: PointJSON.history(point_id, window, history, info)})
     else
       {:error, {:invalid_params, details}} -> Problem.respond(conn, :invalid_params, details)
       {:error, _reason} -> Problem.respond(conn, :history_unavailable)
     end
   end
+
+  # #696: a boolean or text point over time is one craft's value changes; two craft's interleaved
+  # values mean nothing, so the spacecraft is required (a numeric or enum point keeps its buckets).
+  defp one_craft(window, kind) when kind in [:boolean, :text] do
+    if window.spacecraft_id,
+      do: {:ok, Map.put(window, :kind, kind)},
+      else:
+        {:error,
+         {:invalid_params,
+          %{spacecraft_id: "is required to show a boolean or text point over time"}}}
+  end
+
+  defp one_craft(window, kind), do: {:ok, Map.put(window, :kind, kind)}
 
   # #695: `time_axis=receipt` buckets by receipt time (default generation, the native decimation).
   defp time_axis(window, blank) when blank in [nil, "", "generation"],
