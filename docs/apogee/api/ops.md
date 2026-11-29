@@ -1060,11 +1060,14 @@ endpoint join when their observables are produced; until then the path refuses t
   the last open (`to: null`); `truncated` when `limit` (1 to 5,000, default 1,000) cut the oldest
   changes. The state in force when the window opens is the first interval, from its own time.
 
-**`not_recorded`** is how many state transitions the writer says it did **not** record before this
-change (`coalesced`, `queue_full` and `write_failed` omissions, summed; `0` when none), and the
-history's `not_recorded_total` sums those for the changes **inside** the window (`null` for a metric).
-The console words it "n transitions not recorded": a state history never reads as continuous where
-it isn't.
+**`not_recorded`** is how many state transitions the writer says it did **not** record (`coalesced`,
+`queue_full` and `write_failed` omissions, summed; `0` when none). On a history **interval** it counts
+the transitions lost **during that interval** (between its start and the next recorded change), so a
+non-zero interval's state is uncertain: it may have changed and changed back. The open last interval
+is `0`. On a **latest** value it counts the transitions lost just before that change. The history's
+`not_recorded_total` sums the intervals' counts (`null` for a metric). The console words it
+"n transitions not recorded" on the interval itself: a state history never reads as continuous where it
+isn't.
 
 Reads are scoped in SQL to the organization, mission and source (never after a mission-wide limit,
 so a quiet transport reads in full behind a busy one), exclude replay-run events, and answer `404

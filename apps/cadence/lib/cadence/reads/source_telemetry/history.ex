@@ -66,10 +66,13 @@ defmodule Cadence.Reads.SourceTelemetry.History do
     in_window = events
     events = with_state_in_force(events, org, mission, kind, id, filters)
 
+    # An event's omission counts are transitions the writer lost *before* it, after the change it
+    # follows, so they belong to the interval that ends at it: that interval's state is uncertain (it
+    # may have changed and changed back). The open last interval has none yet.
     intervals =
       events
       |> Enum.zip(Enum.drop(events, 1) ++ [nil])
-      |> Enum.flat_map(fn {%{at: at, payload: payload, metadata: metadata}, next} ->
+      |> Enum.flat_map(fn {%{at: at, payload: payload}, next} ->
         case Value.state(payload) do
           nil ->
             []
@@ -80,14 +83,15 @@ defmodule Cadence.Reads.SourceTelemetry.History do
                 state: state,
                 from: at,
                 to: next && next.at,
-                not_recorded: Value.not_recorded(metadata)
+                not_recorded: if(next, do: Value.not_recorded(next.metadata), else: 0)
               }
             ]
         end
       end)
 
-    # The transitions the writer says it did not record up to a change inside the window (the state
-    # in force at the opening is from before it: its own gap is not this window's).
+    # The transitions the writer says it did not record before a change inside the window: the sum of
+    # the intervals' counts (the state in force at the opening carries its own earlier gap, not this
+    # window's).
     total = in_window |> Enum.map(&Value.not_recorded(&1.metadata)) |> Enum.sum()
 
     %{samples: nil, intervals: intervals, not_recorded_total: total}
