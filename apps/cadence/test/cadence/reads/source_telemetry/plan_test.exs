@@ -32,13 +32,13 @@ defmodule Cadence.Reads.SourceTelemetry.PlanTest do
       INSERT INTO operational_events (event_id, organization_id, mission_id, occurred_at, recorded_at,
                                       category, kind, severity, subject_kind, subject_id, payload_document,
                                       source_record_kind, source_record_id, inserted_at)
-      SELECT 'ev-' || g, $1, $2, TIMESTAMP '2026-11-20 00:00:00' + (g || ' seconds')::interval,
-             TIMESTAMP '2026-11-20 00:00:00' + (g || ' seconds')::interval,
+      SELECT 'ev-' || g, $1, $2, TIMESTAMP '2026-11-01 00:00:00' + (g || ' minutes')::interval,
+             TIMESTAMP '2026-11-01 00:00:00' + (g || ' minutes')::interval,
              'operational_observable', 'operational_observable_state_changed', 'info', 'transport',
              'tcp-' || (g % 40),
              jsonb_build_object('value', jsonb_build_object('observable_id', $3::text, 'connection_state', 'connected')),
              'connection_state_snapshot', 'snap-' || g,
-             TIMESTAMP '2026-11-20 00:00:00' + (g || ' seconds')::interval
+             TIMESTAMP '2026-11-01 00:00:00' + (g || ' minutes')::interval
       FROM generate_series(1, 20000) g
       """,
       [@org, @mission, @observable]
@@ -47,8 +47,9 @@ defmodule Cadence.Reads.SourceTelemetry.PlanTest do
     Repo.query!("ANALYZE operational_events", [])
     Repo.query!("SET LOCAL enable_seqscan = off", [])
 
-    from_t = ~U[2026-11-20 00:00:00Z]
-    to_t = ~U[2026-11-21 00:00:00Z]
+    # Only a few of each source's 500 rows fall in this hour. The time key must narrow the read.
+    from_t = ~U[2026-11-14 00:00:00Z]
+    to_t = ~U[2026-11-14 01:00:00Z]
 
     history =
       @org
