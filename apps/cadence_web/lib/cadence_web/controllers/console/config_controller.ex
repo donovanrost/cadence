@@ -12,8 +12,7 @@ defmodule CadenceWeb.Console.ConfigController do
   alias Cadence.Control.{
     Activations,
     Configuration,
-    ConfigurationRollback,
-    SpacecraftOps
+    ConfigurationRollback
   }
 
   alias Cadence.Reads.{ChangeSetOutcome, ChangeSetViewer, ConfigKindSchema, ConfigLabels}
@@ -46,9 +45,8 @@ defmodule CadenceWeb.Console.ConfigController do
 
   def stage(conn, body) do
     with {:ok, attrs, ops} <- params(ConfigParams.stage(body)),
-         {:ok, ops} <-
-           params(SpacecraftOps.prepare(scope(conn).organization_id, mission_id(conn), ops)),
-         {:ok, result} <- Configuration.stage(scope(conn), mission_id(conn), attrs, ops) do
+         {:ok, result} <-
+           Configuration.stage(scope(conn), mission_id(conn), attrs, ops, console_ops: true) do
       conn |> put_status(:created) |> ok(result)
     end
     |> reply(conn)
@@ -75,11 +73,10 @@ defmodule CadenceWeb.Console.ConfigController do
 
   def preview_ops(conn, body) do
     with {:ok, ops} <- params(ConfigParams.ops(body)),
-         {:ok, ops} <-
-           params(SpacecraftOps.prepare(scope(conn).organization_id, mission_id(conn), ops)),
          {:ok, preview} <-
            Configuration.preview(scope(conn), mission_id(conn), {:ops, ops},
-             outcome: ChangeSetOutcome
+             outcome: ChangeSetOutcome,
+             console_ops: true
            )
            |> labelled(conn)
            |> with_active_configuration(conn) do

@@ -38,11 +38,15 @@ defmodule Cadence.Configuration.Pipeline do
   @doc """
   Runs `ops`. Option `:actor`: who applies them (the applier's `%{"kind", "id", ...}`), handed to
   each kind's `write/7` and `effect/7` as `options[:actor]`, so a write records who made it (a
-  retire's `retired_by`, an archive's actor, the save trail). A preview passes none.
+  retire's `retired_by`, an archive's actor, the save trail). The recorded stager is
+  `options[:author]`. A preview sets `options[:preview]` and has no applier.
   """
   @spec run(String.t(), String.t(), integer(), [op()], keyword()) :: result()
   def run(organization_id, mission_id, base_revision, ops, opts \\ []) do
     ops = with_actor(ops, Keyword.get(opts, :actor))
+
+    ops =
+      if Keyword.get(opts, :preview), do: Enum.map(ops, &Map.put(&1, :preview, true)), else: ops
 
     # Kinds re-read the same profile versions once per spacecraft; one read each for the run.
     SpacecraftTypeStore.with_version_memo(fn ->
@@ -251,9 +255,23 @@ defmodule Cadence.Configuration.Pipeline do
         |> validate_and_write(kind, organization_id, mission_id, change)
 
       {:conflict, item} ->
-        Map.update!(acc, :conflicts, &[item | &1])
+        create_conflict(acc, item, kind, organization_id, mission_id, op, current)
     end
   end
+
+  defp create_conflict(acc, %{reason: :entity_exists} = item, kind, org, mission, op, current) do
+    if function_exported?(kind, :create_entity_id, 3) do
+      case kind.validate(org, mission, :create, op.entity_id, current, op.payload["document"]) do
+        {:error, fields} -> Map.update!(acc, :errors, &[error(op, fields) | &1])
+        :ok -> Map.update!(acc, :conflicts, &[item | &1])
+      end
+    else
+      Map.update!(acc, :conflicts, &[item | &1])
+    end
+  end
+
+  defp create_conflict(acc, item, _kind, _org, _mission, _op, _current),
+    do: Map.update!(acc, :conflicts, &[item | &1])
 
   defp transition(mission_id, base_revision, op, current) do
     with {:ok, proposed} <- propose(op.action, current, op.payload),
@@ -337,7 +355,12 @@ defmodule Cadence.Configuration.Pipeline do
   defp action_atom("update"), do: :update
   defp action_atom("delete"), do: :delete
 
-  defp options(op), do: Map.get(op.payload, "options", %{})
+  defp options(op) do
+    op.payload
+    |> Map.get("options", %{})
+    |> Map.put(:author, Map.get(op, :author))
+    |> Map.put(:preview, Map.get(op, :preview, false))
+  end
 
   defp load_current(kind, organization_id, mission_id, entity_id) do
     organization_id

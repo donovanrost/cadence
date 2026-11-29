@@ -168,12 +168,29 @@ defmodule Cadence.Catalog.MissionModel.Mount do
   defp invalid(%Layer{layer_kind: :authored}, _path), do: :authored_layer
 
   defp invalid(%Layer{}, path) do
-    cond do
-      not (is_binary(path) and plain_absolute?(path)) -> :invalid_path
-      depth(path) > @max_depth -> :too_deep
-      true -> nil
+    case validate_path(path) do
+      :ok -> nil
+      {:error, reason} -> reason
     end
   end
+
+  @doc "Validates a single mount without loading the layer."
+  def validate_path(path) do
+    cond do
+      not (is_binary(path) and plain_absolute?(path)) -> {:error, :invalid_path}
+      depth(path) > @max_depth -> {:error, :too_deep}
+      true -> :ok
+    end
+  end
+
+  @doc "Maximum number of imported layers in a composition."
+  def max_layers, do: @max_layers
+
+  @doc "Maximum number of segments in a mount."
+  def max_depth, do: @max_depth
+
+  @doc "The qualified name of a declaration when its imported catalog has this mount."
+  def qualified_name_at(name, mount), do: rebase_path(name, mount)
 
   defp depth(path), do: path |> String.split("/", trim: true) |> length()
 
@@ -188,12 +205,11 @@ defmodule Cadence.Catalog.MissionModel.Mount do
 
   defp plain_absolute?("/" <> _rest = path) do
     segments = String.split(path, "/") |> tl()
-    # The composition record's CHECK allows the same segments (#541), so neither refuses what the
-    # other accepts.
+
     Path.normalize(path) == path and
       Enum.all?(
         segments,
-        &(&1 not in ["", ".", ".."] and Regex.match?(~r/^[A-Za-z0-9_.-]+$/, &1))
+        &Regex.match?(~r/\A[A-Za-z0-9_-]+\z/, &1)
       )
   end
 

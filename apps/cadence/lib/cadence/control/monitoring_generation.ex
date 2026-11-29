@@ -99,7 +99,7 @@ defmodule Cadence.Control.MonitoringGeneration do
   defp in_use(nil, _mission), do: {[], %{}}
 
   # The composition each craft runs: its entry's (a pinned composition), else its catalog
-  # revision's one-layer composition, looked up once per distinct catalog, never per craft.
+  # revision's one-layer composition. The fallback catalogs are resolved together.
   defp in_use(active, mission) do
     unpinned =
       for {_id, %{"catalog_revision_id" => catalog} = entry} <- active.entries,
@@ -109,16 +109,7 @@ defmodule Cadence.Control.MonitoringGeneration do
           do: catalog
 
     by_catalog =
-      for catalog <- unpinned,
-          {:ok, composition} <- [
-            CompositionPins.for_catalog_revision(
-              mission.organization_id,
-              mission.mission_id,
-              catalog
-            )
-          ],
-          into: %{},
-          do: {catalog, composition}
+      CompositionPins.for_catalog_revisions(mission.organization_id, mission.mission_id, unpinned)
 
     compositions =
       active.entries

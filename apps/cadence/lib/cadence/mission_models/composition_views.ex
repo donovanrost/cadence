@@ -20,9 +20,10 @@ defmodule Cadence.MissionModels.CompositionViews do
 
   alias Cadence.MissionModels.{
     CompositionLayerRow,
-    CompositionNumberRow,
     CompositionRow,
+    Compositions,
     EffectiveRevisionRow,
+    LayerRow,
     RevisionLayerRow,
     RevisionRow
   }
@@ -67,6 +68,14 @@ defmodule Cadence.MissionModels.CompositionViews do
   def fetch(organization_id, mission_id, composition_id),
     do: organization_id |> compositions(mission_id, [composition_id]) |> Map.get(composition_id)
 
+  @doc "The named compositions and their layers, keyed by composition ID."
+  def for_ids(organization_id, mission_id, ids),
+    do: compositions(organization_id, mission_id, ids)
+
+  @doc "The earliest catalog revision that imported each requested layer."
+  def catalog_sources(organization_id, mission_id, ids),
+    do: sources({organization_id, mission_id}, ids)
+
   defp load(organization_id, mission_id, ids) do
     links = links(organization_id, mission_id, ids)
     compositions = compositions(organization_id, mission_id, links |> Enum.map(&elem(&1, 1)))
@@ -94,7 +103,7 @@ defmodule Cadence.MissionModels.CompositionViews do
     scope = {organization_id, mission_id}
     layers = layers(scope, composition_ids)
     sources = sources(scope, layers |> Map.values() |> List.flatten() |> Enum.map(& &1.layer_id))
-    numbers = numbers(scope, composition_ids)
+    numbers = Compositions.numbers(organization_id, mission_id, composition_ids)
 
     from(row in CompositionRow,
       where:
@@ -119,25 +128,18 @@ defmodule Cadence.MissionModels.CompositionViews do
 
   defp layers({organization_id, mission_id}, composition_ids) do
     from(layer in CompositionLayerRow,
+      join: stored in LayerRow,
+      on: stored.layer_id == layer.layer_id,
       where:
         layer.organization_id == ^organization_id and layer.mission_id == ^mission_id and
           layer.composition_id in ^composition_ids,
       order_by: [asc: layer.composition_id, asc: layer.position],
-      select: {layer.composition_id, %{layer_id: layer.layer_id, mount: layer.mount}}
+      select:
+        {layer.composition_id,
+         %{layer_id: layer.layer_id, mount: layer.mount, content_sha256: stored.content_sha256}}
     )
     |> Repo.all()
     |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
-  end
-
-  defp numbers({organization_id, mission_id}, composition_ids) do
-    from(number in CompositionNumberRow,
-      where:
-        number.organization_id == ^organization_id and number.mission_id == ^mission_id and
-          number.composition_id in ^composition_ids,
-      select: {number.composition_id, number.number}
-    )
-    |> Repo.all()
-    |> Map.new()
   end
 
   # Domain's rule (b): per layer, the earliest catalog revision in the tenant whose model revision
@@ -152,12 +154,9 @@ defmodule Cadence.MissionModels.CompositionViews do
         where:
           revision.organization_id == ^organization_id and revision.mission_id == ^mission_id and
             layer.layer_id in ^Enum.uniq(layer_ids),
-        distinct: true,
-        select: {layer.layer_id, revision.revision_id}
+        select: %{layer_id: layer.layer_id, revision_id: revision.revision_id}
       )
-      |> Repo.all()
-      |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
 
-    ModelRevisions.first_for_groups(organization_id, mission_id, carrying)
+    ModelRevisions.first_for_layers(organization_id, mission_id, carrying)
   end
 end

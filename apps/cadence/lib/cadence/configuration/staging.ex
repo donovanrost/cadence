@@ -200,7 +200,7 @@ defmodule Cadence.Configuration.Staging do
              Document.normalize(op[:document])
            ),
          {:ok, document} <- kind.normalize(:create, entity_id, document),
-         entity_id = Map.get(op, :entity_id) || create_entity_id(kind, document, entity_id),
+         entity_id = scoped_create_id(kind, organization_id, mission_id, document, op, entity_id),
          :ok <- not_live(kind, organization_id, mission_id, entity_id, document) do
       {:ok, op_attrs(kind, "create", entity_id, %{"document" => document}, %{}, [])}
     end
@@ -218,7 +218,9 @@ defmodule Cadence.Configuration.Staging do
   # A kind whose ids follow from the document can be asked to create what's already live: its
   # validate/6 sees the live document as `previous` and words the refusal.
   defp not_live(kind, organization_id, mission_id, entity_id, document) do
-    with true <- function_exported?(kind, :create_entity_id, 1),
+    with true <-
+           function_exported?(kind, :create_entity_id, 1) or
+             function_exported?(kind, :create_entity_id, 3),
          %{} = live <- Map.get(kind.load(organization_id, mission_id, [entity_id]), entity_id),
          {:error, errors} <-
            kind.validate(organization_id, mission_id, :create, entity_id, live, document) do
@@ -227,6 +229,12 @@ defmodule Cadence.Configuration.Staging do
       :ok -> {:error, [%{path: "entity_id", message: "This already exists"}]}
       _not_live -> :ok
     end
+  end
+
+  defp scoped_create_id(kind, organization_id, mission_id, document, op, minted) do
+    if function_exported?(kind, :create_entity_id, 3),
+      do: kind.create_entity_id(organization_id, mission_id, document),
+      else: Map.get(op, :entity_id) || create_entity_id(kind, document, minted)
   end
 
   # A kind whose ids follow from the document (a limit definition's point and set) names it.

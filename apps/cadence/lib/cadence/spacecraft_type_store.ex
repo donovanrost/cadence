@@ -270,6 +270,24 @@ defmodule Cadence.SpacecraftTypeStore do
     |> Enum.map(&SpacecraftTypeRow.to_domain/1)
   end
 
+  @doc "Distinct composition pins on the mission's current profiles."
+  def composition_pins(organization_id, mission_id) do
+    current =
+      from(row in SpacecraftTypeRow,
+        where: row.organization_id == ^organization_id and row.mission_id == ^mission_id,
+        distinct: row.spacecraft_type_id,
+        order_by: [desc: row.version],
+        select: %{composition_id: row.composition_id, lifecycle_state: row.lifecycle_state}
+      )
+
+    from(row in subquery(current),
+      where: row.lifecycle_state != "deleted" and not is_nil(row.composition_id),
+      distinct: true,
+      select: row.composition_id
+    )
+    |> Repo.all()
+  end
+
   @doc "Version history of one profile, newest first: `[%{version, created_at}]`."
   @spec list_spacecraft_type_version_history(binary(), binary(), binary()) :: [
           %{version: pos_integer(), created_at: DateTime.t()}

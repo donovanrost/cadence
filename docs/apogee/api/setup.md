@@ -13,7 +13,7 @@ Conventions: [README.md](README.md). Requested shapes: `docs/apogee/plans/setup-
 | C1 | `GET /missions/:mission_id/catalog` | **implemented** |
 | C3 | `GET /missions/:mission_id/catalog/imports/:import_run_id` | **implemented** |
 | C2 | `POST /missions/:mission_id/catalog/imports`, `GET …/catalog/importers` | **implemented** |
-| D4 | [Mission compositions](#mission-compositions-d4) | planned (#545) |
+| D4 | [Mission compositions](#mission-compositions-d4) | **implemented** (#545) |
 | (4) | batch spacecraft validate + create | planned |
 | O1 | `GET /organizations/:organization_id/people` | **implemented** |
 | O2 | `POST /organizations/:organization_id/invitations` | **implemented** |
@@ -322,7 +322,7 @@ by its catalog revision ("catalog rev 4"); the model revision id is Technical de
     order, the people and services the approve check counts as that layer's importers (at most
     100 named, in no promised order; `importers_count` is exact). The composer is
     `composition.created_by`, not repeated here. Empty when no composition names the revision.
-  - `breaking_base: {revision_id, composition: {composition_id, number | null} | null,
+  - `breaking_base: {revision_id, composition: {composition_id, number: integer} | null,
     catalog_revision: {id, number} | null} | null`: exactly the revision approval compares
     against (`ModelApprovalGate.default_baseline/3`: the previous import of the same lineage, else
     the revision most craft run), so U102's line can say "compared with rev 3" or "compared with
@@ -337,12 +337,13 @@ by its catalog revision ("catalog rev 4"); the model revision id is Technical de
   spacecraft configuration, activation rows and this one):
 
   ```
-  {composition_id, number: integer | null, imported_layers: [{layer_id, mount, catalog_revision:
+  {composition_id, number: integer, imported_layers: [{layer_id, mount, catalog_revision:
    {id, number, database: {id, name | null}} | null}], created_by: <actor> | null, created_at}
   ```
 
   - `number`: the mission's short number for the composition ("Composition 3"), per mission,
-    assigned in order of creation and never reused. Null only if a composition has none.
+    assigned in the create transaction and never reused. A missing number on a composition is a
+    data error.
   - `imported_layers`: never empty, in mount order. Before D4 every composition has one layer at
     `/`. A layer's `catalog_revision` is the earliest catalog revision in the mission that imported
     it (by creation, then id; derived, not stored), which may be in another database than the
@@ -933,11 +934,11 @@ for different query parameters returns `422 invalid_cursor`.
 
 ### `GET /api/v1/missions/:mission_id/catalog/layers?q=&cursor=`
 
-The imported catalogs available to compose. `q` searches by name. Each page carries
-`data.layers` in name order, then by layer ID.
+The imported catalogs available to compose. `q` searches by name. `data.layers` holds
+up to 50 rows, ordered by name and then layer ID.
 
 ```text
-{layer_id, name, catalog_revision: {id, number, database: {name}},
+{layer_id, name, catalog_revision: {id, number, database: {name: string | null}},
  suggested_mount: string | null, content_sha256}
 ```
 
@@ -949,14 +950,17 @@ The suggested mount is an optional starting value. The create op supplies the ch
 one-layer composition, which can serve as the starting place for an edit.
 
 ```text
-{composition_id, number, created_at, created_by: {kind, id, name | null},
+{composition_id, number: integer, created_at, created_by: {kind, id, name | null},
  imported_layers: [{layer_id, mount, content_sha256,
-                    catalog_revision: {id, number, database: {name}}}],
+                    catalog_revision: {id, number, database: {name: string | null}} | null}],
  effective_revision_id, approval: approved | pending | rejected | withdrawn}
 ```
 
-`number` is the mission's composition number. `imported_layers` are ordered by mount, with
-`/` first. `effective_revision_id` names the base effective revision with no authored head.
+`number` is the mission's composition number, assigned in the transaction that creates
+the composition. A missing number is a data error. `imported_layers` are ordered by mount,
+with `/` first. A layer's `catalog_revision` is `null` if no catalog revision names the import.
+A catalog revision's `database.name` is `null` when the database name is unavailable.
+`effective_revision_id` names the base effective revision with no authored head.
 `approval` is the state of that revision. `created_by` follows the composition actor naming
 rules described in [The model approval gate](#the-model-approval-gate-u65-decisions-92-a).
 
@@ -1018,10 +1022,12 @@ The composition check items in the preview carry a `reason` and `details`.
 
 A mount collision's `against` names the catalog directly.
 
-- `{kind: "layer", layer_id, mount, catalog_revision: {id, number, database: {name}}}` for a
-  conflicting mount.
-- `{kind: "primary_name", name, layer_id, catalog_revision: {id, number, database: {name}}}`
-  for a collision with a top-level name in the catalog at `/`.
+- `{kind: "layer", layer_id, mount, catalog_revision}` for a conflicting mount.
+- `{kind: "primary_name", name, layer_id, catalog_revision}` for a collision with a top-level
+  name in the catalog at `/`.
+
+`catalog_revision` uses the same shape and nullability as an imported layer in the composition
+read.
 
 Re-key checks use the mission's in-use compositions. These are the ones pinned by a profile or
 spacecraft, including the one-layer composition of a catalog a spacecraft runs. For each

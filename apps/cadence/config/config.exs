@@ -58,6 +58,7 @@ config :cadence,
     Cadence.Control.LimitDefinitionKind,
     # The monitoring lane (ADR-020 P3, #451): a mission's limits and alarm rules.
     Cadence.Control.MonitoringPolicyKind,
+    Cadence.Control.MissionModelCompositionKind,
     # A spacecraft's own extra routes (DECISIONS #3 per-spacecraft overrides; profile-routing.md §2.2).
     Cadence.Comms.ConfigKinds.SpacecraftRoute,
     # Derived: re-materializes profile routes after the ops above (finalize/3).

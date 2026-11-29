@@ -9,8 +9,12 @@ defmodule Cadence.MissionModels.CompositionApprovalTest do
 
   alias Cadence.Accounts.{OrganizationMembership, User}
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Auth.Scope
+  alias Cadence.Auth
+  alias Cadence.Auth.{Scope, ServiceIdentity}
   alias Cadence.Catalog.Actor
+  alias Cadence.Catalog.MissionModel.Layer
+  alias Cadence.Configuration.{ChangeSetStore, Ledger, Pipeline, Staging}
+  alias Cadence.ConfigurationFixtures
   alias Cadence.MissionModels
   alias Cadence.MissionModels.{Comparison, Compositions, RevisionRow}
   alias Cadence.Persistence.JsonDocument
@@ -103,6 +107,94 @@ defmodule Cadence.MissionModels.CompositionApprovalTest do
   test "a revision no composition names is refused with the code it always had", c do
     assert {:error, :mission_model_revision_not_in_catalog} =
              MissionModels.require_composition(c.org, c.mid, "mission_model_revision:unnamed")
+  end
+
+  test "a staged system composer counts its runner even when another actor applies", c do
+    author = %{"kind" => "system", "id" => "test-composer", "run_by" => "runner-c"}
+    revision = apply_composition!(c, [{c.bus_layer, "/"}, {c.payload_layer, "/payload"}], author)
+    report = compare!(c, revision)
+
+    assert {:error, :mission_model_self_approval_forbidden} =
+             approve(c, "runner-c", revision, report)
+
+    assert {:ok, _approved} = approve(c, "admin-d", revision, report)
+  end
+
+  test "a staged service composer counts its accountable human", c do
+    owner = ConfigurationFixtures.member_scope(c.org, :organization_admin, "Service owner")
+
+    {:ok, %{service_identity: service}} =
+      Auth.issue_service_identity(
+        ServiceIdentity.new(%{
+          organization_id: c.org,
+          mission_id: c.mid,
+          display_name: "Composer",
+          capabilities: [:mission_admin]
+        }),
+        owner
+      )
+
+    author = %{"kind" => "service", "id" => service.service_identity_id}
+    revision = apply_composition!(c, [{c.bus_layer, "/"}, {c.payload_layer, "/payload"}], author)
+    report = compare!(c, revision)
+
+    service_id = service.service_identity_id
+
+    assert {:error, {:mission_model_self_approval_forbidden, %{via_service: %{id: ^service_id}}}} =
+             approve(c, owner.user.user_id, revision, report)
+
+    assert {:ok, _approved} = approve(c, "admin-d", revision, report)
+  end
+
+  test "the approval gate refuses a composition with an import that has no catalog revision", c do
+    {:ok, unnamed} =
+      MissionModels.persist_layer(
+        Layer.new(%{
+          organization_id: c.org,
+          mission_id: c.mid,
+          name: "Reimport only",
+          layer_kind: :imported
+        })
+      )
+
+    author = %{"kind" => "user", "id" => "composer"}
+    revision = apply_composition!(c, [{c.bus_layer, "/"}, {unnamed.layer_id, "/other"}], author)
+
+    assert {:error, :mission_model_revision_not_in_catalog} =
+             MissionModels.require_composition(c.org, c.mid, revision)
+  end
+
+  defp apply_composition!(c, refs, author) do
+    head = Ledger.ensure_head(c.org, c.mid)
+
+    op = %{
+      kind: "mission_model_composition",
+      action: "create",
+      document: %{
+        "imported_layers" =>
+          Enum.map(refs, fn {id, mount} -> %{"layer_id" => id, "mount" => mount} end)
+      }
+    }
+
+    {:ok, staged} =
+      Staging.stage(c.org, c.mid, head.revision_number, author, %{summary: "Compose"}, [op])
+
+    ops = ChangeSetStore.staged_ops(staged.change_set_id)
+
+    {:ok, revision} =
+      Repo.transaction(fn ->
+        result =
+          Pipeline.run(c.org, c.mid, head.revision_number, ops,
+            actor: %{"kind" => "user", "id" => "applier"}
+          )
+
+        assert %{errors: [], entries: [%{proposed: %{"effective_revision_id" => revision}}]} =
+                 result
+
+        revision
+      end)
+
+    revision
   end
 
   defp import!(c, user_id, label, yaml) do

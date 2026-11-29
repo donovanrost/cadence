@@ -35,6 +35,7 @@ defmodule Cadence.MissionModels.Compositions do
     AuthoredHead,
     AuthoredScope,
     CompositionLayerRow,
+    CompositionNumberRow,
     CompositionRow,
     EffectiveRevisionRow,
     LayerRow,
@@ -62,7 +63,8 @@ defmodule Cadence.MissionModels.Compositions do
   def id(organization_id, mission_id, layers),
     do: Canonical.content_id(@prefix, {organization_id, mission_id, canonical(layers)})
 
-  defp canonical(layers), do: Enum.sort_by(layers, fn {layer_id, mount} -> {mount, layer_id} end)
+  defp canonical(layers), do: Enum.sort_by(layers, &mount_order/1)
+  defp mount_order({layer_id, mount}), do: {mount, layer_id}
 
   @doc """
   The composition of `layers` (`[{layer_id, mount}]`), stored if new. `created_by` is the actor
@@ -71,7 +73,11 @@ defmodule Cadence.MissionModels.Compositions do
   """
   @spec insert_or_get(binary(), binary(), [{binary(), binary()}], map()) ::
           {:ok, t()} | {:error, term()}
-  def insert_or_get(organization_id, mission_id, layers, created_by)
+  def insert_or_get(organization_id, mission_id, layers, created_by),
+    do: insert_or_get(organization_id, mission_id, layers, created_by, [])
+
+  @doc "Like insert-or-get, with `require_new: true` for an explicit create operation."
+  def insert_or_get(organization_id, mission_id, layers, created_by, opts)
       when is_binary(organization_id) and is_binary(mission_id) and is_list(layers) and
              is_map(created_by) do
     layers = canonical(layers)
@@ -80,11 +86,18 @@ defmodule Cadence.MissionModels.Compositions do
 
     with :ok <- well_formed(organization_id, mission_id, layers) do
       Repo.transaction(fn ->
-        insert(organization_id, mission_id, composition_id, layers, created_by)
-        read_back(organization_id, mission_id, composition_id, layers)
+        inserted? = insert(organization_id, mission_id, composition_id, layers, created_by)
+        {inserted?, read_back(organization_id, mission_id, composition_id, layers)}
       end)
+      |> insertion_result(Keyword.get(opts, :require_new, false))
     end
   end
+
+  defp insertion_result({:ok, {false, composition}}, true),
+    do: {:error, {:composition_exists, composition.composition_id}}
+
+  defp insertion_result({:ok, {_inserted?, composition}}, _require_new), do: {:ok, composition}
+  defp insertion_result({:error, _reason} = error, _require_new), do: error
 
   defp read_back(organization_id, mission_id, composition_id, layers) do
     case fetch(organization_id, mission_id, composition_id) do
@@ -126,6 +139,7 @@ defmodule Cadence.MissionModels.Compositions do
 
     Repo.insert_all(CompositionLayerRow, rows, on_conflict: :nothing)
     if inserted == 1, do: number(organization_id, mission_id, composition_id)
+    inserted == 1
   end
 
   # D2 (#543): a NEW composition's per-mission short number, never reused (an existing one keeps
@@ -152,13 +166,20 @@ defmodule Cadence.MissionModels.Compositions do
   defp well_formed(organization_id, mission_id, layers) do
     ids = Enum.map(layers, &elem(&1, 0))
 
-    with :ok <- distinct(ids),
-         {:ok, loaded} <- tenant_layers(organization_id, mission_id, ids),
-         :ok <- imported_only(loaded),
+    with {:ok, loaded} <- imported_layers(organization_id, mission_id, ids),
          :ok <- Mount.check(loaded, Map.new(layers)) do
       :ok
     else
       {:error, reason} -> {:error, {:mission_model_composition_invalid, reason}}
+    end
+  end
+
+  @doc "Loads a proposed ordered set of imported layers in the given mission."
+  def imported_layers(organization_id, mission_id, ids) do
+    with :ok <- distinct(ids),
+         {:ok, loaded} <- tenant_layers(organization_id, mission_id, ids),
+         :ok <- imported_only(loaded) do
+      {:ok, loaded}
     end
   end
 
@@ -171,10 +192,19 @@ defmodule Cadence.MissionModels.Compositions do
   end
 
   defp tenant_layers(organization_id, mission_id, ids) do
+    loaded =
+      from(row in LayerRow,
+        where:
+          row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+            row.layer_id in ^ids
+      )
+      |> Repo.all()
+      |> Map.new(&{&1.layer_id, &1})
+
     Enum.reduce_while(ids, {:ok, []}, fn layer_id, {:ok, acc} ->
-      case MissionModels.fetch_layer(organization_id, mission_id, layer_id) do
-        {:ok, layer} -> {:cont, {:ok, [layer | acc]}}
-        {:error, _reason} -> {:halt, {:error, {:unknown_layer, layer_id}}}
+      case Map.fetch(loaded, layer_id) do
+        {:ok, row} -> {:cont, {:ok, [LayerRow.to_domain(row) | acc]}}
+        :error -> {:halt, {:error, {:unknown_layer, layer_id}}}
       end
     end)
     |> case do
@@ -182,6 +212,58 @@ defmodule Cadence.MissionModels.Compositions do
       error -> error
     end
   end
+
+  @doc "Composition ledger identities for the requested IDs."
+  def numbers(organization_id, mission_id, ids) do
+    from(row in CompositionNumberRow,
+      where:
+        row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+          row.composition_id in ^ids,
+      select: {row.composition_id, row.number}
+    )
+    |> Repo.all()
+    |> Map.new()
+  end
+
+  @doc "In-use layer mounts for the proposed layers, grouped by layer and mount."
+  def in_use_mounts(organization_id, mission_id, composition_ids, layer_ids) do
+    from(row in CompositionLayerRow,
+      where:
+        row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+          row.composition_id in ^composition_ids and row.layer_id in ^layer_ids,
+      group_by: [row.layer_id, row.mount],
+      order_by: [asc: row.layer_id, asc: row.mount],
+      select: %{layer: row.layer_id, from: row.mount, compositions_count: count()}
+    )
+    |> Repo.all()
+  end
+
+  @doc "Checks the candidate base revision in memory, with no compiled revision or plans written."
+  def base_diagnostics(layers, mounts) do
+    layers = Enum.sort_by(layers, &mount_order({&1.layer_id, Map.fetch!(mounts, &1.layer_id)}))
+
+    with {:ok, rebased, _plan} <- Mount.prepare(layers, mounts),
+         {:ok, %CompilerResult{} = result} <- Compiler.compile(layers, mounts: mounts) do
+      owners =
+        for layer <- rebased, declaration <- layer.declarations, into: %{} do
+          {declaration.semantic_id, layer.layer_id}
+        end
+
+      {:ok,
+       Enum.map(blocking(result), fn diagnostic ->
+         %{
+           code: diagnostic.code,
+           message: diagnostic.message,
+           layer: diagnostic_layer(diagnostic, owners)
+         }
+       end)}
+    end
+  end
+
+  defp diagnostic_layer(%{metadata: %{layer_ids: [_, _ | _]}}, _owners), do: nil
+
+  defp diagnostic_layer(diagnostic, owners),
+    do: diagnostic.metadata[:layer_id] || Map.get(owners, diagnostic.semantic_id)
 
   defp imported_only(layers) do
     case Enum.find(layers, &(&1.layer_kind != :imported)) do
