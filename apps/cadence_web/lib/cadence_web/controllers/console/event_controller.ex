@@ -12,6 +12,9 @@ defmodule CadenceWeb.Console.EventController do
 
   @day_s 86_400
 
+  # The capped reads' window: the one the event retention classes default to keep (#771).
+  defp max_span_s, do: EventLog.max_window_days() * @day_s
+
   def index(conn, params) do
     with {:ok, window} <- WindowParams.parse(params, default_span_s: @day_s, max_span_s: nil),
          {:ok, kinds} <- kinds(params["kind"]),
@@ -42,7 +45,7 @@ defmodule CadenceWeb.Console.EventController do
 
   def density(conn, params) do
     with {:ok, window} <-
-           WindowParams.parse(params, default_span_s: @day_s, max_span_s: 31 * @day_s),
+           WindowParams.parse(params, default_span_s: @day_s, max_span_s: max_span_s()),
          {:ok, kinds} <- kinds(params["kind"]),
          {:ok, raw_kinds} <- raw_kinds(params["raw_kind"]),
          {:ok, floor} <- severity_floor(params["severity_at_least"]),
@@ -68,7 +71,7 @@ defmodule CadenceWeb.Console.EventController do
 
   @doc "U69 A9b: the raw kinds in the window with their console kind and count (a picker)."
   def raw_kind_list(conn, params) do
-    case WindowParams.parse(params, default_span_s: @day_s, max_span_s: 31 * @day_s) do
+    case WindowParams.parse(params, default_span_s: @day_s, max_span_s: max_span_s()) do
       {:ok, window} ->
         kinds = RawKinds.list(org_id(conn), mission_id(conn), window.from, window.to)
 

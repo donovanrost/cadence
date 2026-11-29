@@ -40,15 +40,13 @@ defmodule Cadence.Application do
         Cadence.Telemetry.Storage.WatermarkCoalescer,
         # The reads' cache of the history store's receipts (Fleet, a spacecraft's points).
         Cadence.Reads.DurableReceiptCache,
-        # The reads' per-revision summary of the active monitoring plan (what is monitored).
-        Cadence.Reads.MonitoredParameters,
-        Cadence.Reads.LimitBands.Plans,
+        # The reads' one per-revision cache of what the compiled plans yield: the monitoring plan,
+        # what it monitors, the derived points (#1228).
+        Cadence.Reads.RevisionPlans,
         Cadence.Reads.PointParameters,
         # Before the runtime: journal consumers subscribe to partitions' snapshot notices.
         Cadence.Runtime.SemanticSnapshotNotifier,
         Cadence.Management.Supervisor,
-        # The point catalog's per-revision derived points (algorithm outputs, #451 T4b).
-        Cadence.Reads.DerivedPoints,
         Cadence.ProviderAdapters.TCPSocket.ConnectionStateWriter,
         {Cadence.Runtime.Supervisor, root_composition: root_composition},
         {Cadence.Control.Supervisor, control_supervisor_opts},
@@ -145,7 +143,8 @@ defmodule Cadence.Application do
       Cadence.Projections.DataSources.Watermarks.Retention,
       Cadence.Protocol.RecordArchive.FileSystem.Retention,
       Cadence.Protocol.RecordArchive.Quarantine.Retention,
-      Cadence.Protocol.RecordArchive.AnomalyRetention
+      Cadence.Protocol.RecordArchive.AnomalyRetention,
+      Cadence.OperationalEvents.Retention
     ])
   end
 

@@ -18,18 +18,13 @@ defmodule Cadence.Reads.DerivedPoints do
 
   **Cost.** A revision's plans and declarations never change, so a revision's derived points are
   built once per node (one plan read and up to three declaration reads, whatever the fleet size)
-  and kept in an ETS table owned by this process, newest #{16} revisions only. A read is one ETS
-  lookup. Without the process (a unit test that does not start the application) every read builds.
+  and kept with the revision's other plan views (`Cadence.Reads.RevisionPlans`, the newest 16
+  revisions). A read is one ETS lookup.
   """
-
-  use GenServer
 
   alias Cadence.Catalog.MissionModel.RuntimePlan
   alias Cadence.MissionModels
-  alias Cadence.Reads.CatalogDeclarations
-
-  @table __MODULE__
-  @keep 16
+  alias Cadence.Reads.{CatalogDeclarations, RevisionPlans}
 
   @data_types %{
     "integer" => :int,
@@ -62,7 +57,7 @@ defmodule Cadence.Reads.DerivedPoints do
 
   def list(organization_id, mission_id, revision_id)
       when is_binary(organization_id) and is_binary(mission_id) and is_binary(revision_id) do
-    cached({organization_id, mission_id, revision_id}, fn ->
+    RevisionPlans.view(organization_id, mission_id, revision_id, :derived_points, fn ->
       build(organization_id, mission_id, revision_id)
     end)
   end
@@ -136,47 +131,4 @@ defmodule Cadence.Reads.DerivedPoints do
 
   defp field(%{} = map, key), do: Map.get(map, key, Map.get(map, Atom.to_string(key)))
   defp field(_other, _key), do: nil
-
-  defp cached(key, build) do
-    case :ets.whereis(@table) do
-      :undefined ->
-        {_keep, points} = build.()
-        points
-
-      _table ->
-        case :ets.lookup(@table, key) do
-          [{^key, _at, points}] -> points
-          [] -> build.() |> keep(key)
-        end
-    end
-  end
-
-  defp keep({:cache, points}, key) do
-    GenServer.cast(__MODULE__, {:put, key, points})
-    points
-  end
-
-  defp keep({:skip, points}, _key), do: points
-
-  @doc false
-  def start_link(opts \\ []), do: GenServer.start_link(__MODULE__, opts, name: __MODULE__)
-
-  @impl true
-  def init(_opts) do
-    :ets.new(@table, [:named_table, :protected, :set, read_concurrency: true])
-    {:ok, %{}}
-  end
-
-  @impl true
-  def handle_cast({:put, key, points}, state) do
-    :ets.insert(@table, {key, System.monotonic_time(), points})
-
-    @table
-    |> :ets.tab2list()
-    |> Enum.sort_by(&elem(&1, 1), :desc)
-    |> Enum.drop(@keep)
-    |> Enum.each(&:ets.delete(@table, elem(&1, 0)))
-
-    {:noreply, state}
-  end
 end

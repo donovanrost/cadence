@@ -9,20 +9,13 @@ defmodule Cadence.Reads.MonitoredParameters do
 
   **Cost.** A revision's plans never change, so the summary of a revision's monitoring plan (the
   mission's monitored parameters, plus the few parameters a craft's own entry adds or turns off)
-  is built once per node and kept in an ETS table owned by this process, newest
-  #{16} revisions only. A read is the active activation's lookup plus one ETS read, and never
-  decodes the plan again, however many spacecraft or reads. Without the process (a unit test that
-  does not start the application) every read builds it.
+  is built once per node and kept with the revision's other plan views (`Cadence.Reads.RevisionPlans`,
+  the newest 16 revisions). A read is the active activation's lookup plus one ETS read, and never
+  decodes the plan again, however many spacecraft or reads.
   """
 
-  use GenServer
-
-  alias Cadence.MissionModels
-  alias Cadence.Reads.RevisionsInUse
-  alias Cadence.SemanticRuntime.{MonitoringPlan, PlanDecoder}
-
-  @table __MODULE__
-  @keep 16
+  alias Cadence.Reads.{RevisionPlans, RevisionsInUse}
+  alias Cadence.SemanticRuntime.MonitoringPlan
 
   @typedoc "`mission`: monitored on every craft; `craft`: per spacecraft, what its own entries add (`on`) or turn off (`off`)."
   @type summary :: %{
@@ -152,61 +145,20 @@ defmodule Cadence.Reads.MonitoredParameters do
 
   defp summary(organization_id, mission_id, revision_id) do
     {:ok,
-     cached({mission_id, revision_id}, fn -> build(organization_id, mission_id, revision_id) end)}
+     RevisionPlans.view(organization_id, mission_id, revision_id, :monitoring_summary, fn ->
+       build(organization_id, mission_id, revision_id)
+     end)}
   end
 
   defp build(organization_id, mission_id, revision_id) do
-    case MissionModels.fetch_plan(organization_id, mission_id, revision_id, :monitoring) do
-      {:ok, plan} ->
-        {:cache,
-         %{monitoring: plan} |> PlanDecoder.decode() |> Map.fetch!(:monitoring) |> summarize()}
+    case RevisionPlans.monitoring(organization_id, mission_id, [revision_id]) do
+      %{^revision_id => %{entries: entries}} ->
+        {:cache, summarize(entries)}
 
       # No plan visible yet: answer none for now, but don't keep it, or a plan stored a moment
       # later would read as having no monitoring until evicted.
-      {:error, _not_found} ->
+      _not_found ->
         {:skip, %{mission: MapSet.new(), craft: %{}}}
     end
-  end
-
-  defp cached(key, build) do
-    case :ets.whereis(@table) do
-      :undefined ->
-        {_keep, summary} = build.()
-        summary
-
-      _table ->
-        case :ets.lookup(@table, key) do
-          [{^key, _at, summary}] -> summary
-          [] -> build.() |> keep(key)
-        end
-    end
-  end
-
-  defp keep({:cache, summary}, key) do
-    GenServer.cast(__MODULE__, {:put, key, summary})
-    summary
-  end
-
-  defp keep({:skip, summary}, _key), do: summary
-
-  def start_link(opts \\ []), do: GenServer.start_link(__MODULE__, opts, name: __MODULE__)
-
-  @impl true
-  def init(_opts) do
-    :ets.new(@table, [:named_table, :protected, :set, read_concurrency: true])
-    {:ok, %{}}
-  end
-
-  @impl true
-  def handle_cast({:put, key, summary}, state) do
-    :ets.insert(@table, {key, System.monotonic_time(), summary})
-
-    @table
-    |> :ets.tab2list()
-    |> Enum.sort_by(&elem(&1, 1), :desc)
-    |> Enum.drop(@keep)
-    |> Enum.each(&:ets.delete(@table, elem(&1, 0)))
-
-    {:noreply, state}
   end
 end

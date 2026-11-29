@@ -875,6 +875,15 @@ revision in force.
 The event log for Investigate B2 and Timeline. It reads the canonical mission timeline (projected
 mission events merged with operational events). Refetch on `invalidate` with `events` or `alarms`.
 
+**Retention (#771).** Most event kinds are kept. The high-volume ones age out (`Cadence.OperationalEvents.Retention`):
+the runtime's capability, timer and action records, the watermark transitions, source capability
+resolutions and the operational observable samples are kept at least as long as the longest window the capped
+reads take (31 days, `OperationalEvents.max_read_window_days/0`), so a capped read never meets a missing
+oldest day; source health changes 90 days. The newest settled watermark event of each contact is kept with no
+age limit (a pass detail's "telemetry stored" reads it, and a pass is reachable for ever); a superseded one
+goes after 90 days. Every other kind (config, dashboards, limits, contacts, providers, source binding,
+data-management decisions) is kept until its owner sets days.
+
 Query: `from`, `to` (ISO, default the last 24 h), `spacecraft_id`, `plane` (an integer: the
 spacecraft in that orbital plane, from spacecraft metadata; an empty plane returns no events; with
 `spacecraft_id`, only that spacecraft if it's in the plane; `422 invalid_params` `details.plane` if
