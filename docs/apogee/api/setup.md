@@ -928,6 +928,9 @@ mission-scoped console API reads and require `config.stage`. List responses have
 parameters to continue. `total` counts matching rows across all pages, and `next_cursor` is
 `null` on the last page.
 
+Without `config.stage`, each read returns `403 forbidden`. A malformed cursor or one issued
+for different query parameters returns `422 invalid_cursor`.
+
 ### `GET /api/v1/missions/:mission_id/catalog/layers?q=&cursor=`
 
 The imported catalogs available to compose. `q` searches by name. Each page carries
@@ -961,6 +964,7 @@ rules described in [The model approval gate](#the-model-approval-gate-u65-decisi
 
 `data` is the same composition row as in the list. Use the base `effective_revision_id` to
 open the existing model approval read. Approval and rollout use their existing endpoints.
+An unknown composition ID or one belonging to another tenant returns `404 composition_not_found`.
 
 ### `GET /api/v1/missions/:mission_id/catalog/rekey?layer=&from=&to=&cursor=`
 
@@ -969,6 +973,10 @@ Pass the layer ID and both absolute mounts, using `/` for the top. The response 
 `{kind, from_name, to_name}`. Both names are qualified. The closed `kind` set is
 `parameter`, `container`, `command`, `algorithm`, `monitoring_policy`, `parameter_type`,
 `command_type`, and `unit`.
+
+A `layer` that is outside the mission's imported layers returns `404 layer_not_found`.
+An invalid `from` or `to` mount returns a `422` field error on that parameter,
+using the create op's `mount_invalid` and `mount_too_deep` codes.
 
 ### Preview and stage a composition
 
@@ -1006,7 +1014,7 @@ The composition check items in the preview carry a `reason` and `details`.
 | --- | --- | --- |
 | `mm_mount_collision` | `no_go` | `{layer, mount, against}`. `against` is one of the two shapes below. |
 | `mm_rekey` | `hold` | `{layer, from, to, compositions_count, identities_count, identities}`. The first ten identity rows have the same shape and order as the re-key read. |
-| `mm_compile_no_go` | `no_go` | `{code, layer}`, with the blocking compiler diagnostic's code and layer. |
+| `mm_compile_no_go` | `no_go` | `{code, layer: layer_id \| null}`, with the blocking compiler diagnostic's code. `layer` is `null` for a composition-wide diagnostic. |
 
 A mount collision's `against` names the catalog directly.
 
