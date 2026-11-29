@@ -65,7 +65,18 @@ const placeOf = (mount: string) => mount.split("/").filter(Boolean).at(-1) ?? ""
  * name; the catalog at '/' never gets one. A catalog the server can't name: "an imported catalog".
  * Up to three, then "and N more" (the caller offers Show all).
  */
-export function madeOfParts(c: Composition): readonly string[] {
+/** What Made of reads of a composition: D2's reader and D4's composition rows both fit. */
+export type MadeOfSource = Readonly<{
+  imported_layers: readonly Readonly<{
+    mount: string;
+    catalog_revision: Readonly<{
+      number: number;
+      database: Readonly<{ name: string | null }>;
+    }> | null;
+  }>[];
+}>;
+
+export function madeOfParts(c: MadeOfSource): readonly string[] {
   const names = c.imported_layers.map((l) => l.catalog_revision?.database.name ?? null);
   return c.imported_layers.map((l, i) => {
     const name = names[i];
@@ -78,7 +89,7 @@ export function madeOfParts(c: Composition): readonly string[] {
   });
 }
 
-export function madeOfLine(c: Composition, all = false): string {
+export function madeOfLine(c: MadeOfSource, all = false): string {
   const parts = madeOfParts(c);
   const shown = all ? parts : parts.slice(0, MADE_OF_SHOWN);
   const more = parts.length - shown.length;

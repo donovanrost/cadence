@@ -10,6 +10,7 @@ import { dependents } from "./dependents.ts";
 import { alarmPoints, appHolds, checkTitle, modelHolds } from "./holds.ts";
 import ModelApprovalLinks from "./ModelApprovalLinks.vue";
 import { checkKeyText, checkLabel } from "./preview.ts";
+import { compatibilityGoSentence } from "./checks-view.ts";
 
 /**
  * K2's rows, links and technical details for one run of the checks. `dimmed` while they're the
@@ -27,7 +28,7 @@ const rows = computed((): readonly ApCheckRow[] =>
         ? check.key === "conflicts"
           ? "Every change applies cleanly on the live revision"
           : check.key === "compatibility"
-            ? "Profile framing matches every transport's ingress"
+            ? compatibilityGoSentence(props.preview)
             : "Every change is valid"
         : plural(groupedLines(check.items).length, "problem"),
     detail: groupedLines(check.items, props.leftBy).slice(0, 5).join(" · "),

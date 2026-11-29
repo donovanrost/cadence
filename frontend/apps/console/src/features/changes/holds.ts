@@ -46,6 +46,9 @@ function placeholderFor(item: PreviewItem, preview: Preview): string | null {
         : "Why it's safe to change them while it's raised";
     case "scid_shared_in_organization":
       return scidPlaceholder(item);
+    // D4: submitting a re-key needs a reason explaining it (setup.md).
+    case "mm_rekey":
+      return "Why these names can change";
     // Reasons with no placeholder of their own (blocking, or worded elsewhere), and any other.
     case "telemetry_app_not_installed":
     case "derived_point_in_use":
@@ -56,6 +59,8 @@ function placeholderFor(item: PreviewItem, preview: Preview): string | null {
     case "catalog_configuration_pending":
     case "catalog_change":
     case "catalog_cancels_commands":
+    case "mm_mount_collision":
+    case "mm_compile_no_go":
     case null:
     case undefined:
     default:
@@ -141,6 +146,10 @@ const REASON_TITLES: Readonly<Partial<Record<HoldReason, string>>> = {
   telemetry_app_not_installed: "Telemetry app not installed",
   // U65.
   mission_model_not_approved: "Catalog revision not approved",
+  // D4 (#545): a composition's findings.
+  mm_mount_collision: "Catalogs overlap",
+  mm_compile_no_go: "Combination can't be built",
+  mm_rekey: "Names change",
 };
 export function checkTitle(items: readonly PreviewItem[]): string | null {
   const [first] = items;

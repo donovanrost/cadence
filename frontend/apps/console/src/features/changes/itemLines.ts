@@ -72,9 +72,24 @@ export function blockingReason(preview: Preview): string | null {
   return null;
 }
 
+/**
+ * D4 (#545): a composition's findings, said here without catalog names (the composition screen
+ * names them; this panel reads only what every kind shares).
+ */
+const COMPOSITION_LINES: Readonly<Partial<Record<HoldReason, string>>> = {
+  mm_mount_collision:
+    "Two catalogs in this composition overlap. Give one a place that doesn't contain the other.",
+  mm_compile_no_go: "Cadence can't build a model from this combination of catalogs.",
+  mm_rekey:
+    "Moving a catalog renames names in use. Dashboards, alarms and limits that use the old names don't follow.",
+};
+
 export function itemLine(item: PreviewItem, leftBy?: string): string {
   const blocked = blockingLine(item);
   if (blocked) return blocked;
+  const composition =
+    item.reason && isKnown(item.reason) ? COMPOSITION_LINES[item.reason] : undefined;
+  if (composition) return composition;
   const conflict = conflictSentences(item, leftBy);
   if (conflict) return conflict;
   // A plain sentence with its raw detail split off reads on its own (ux rollback review #7).
