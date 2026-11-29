@@ -100,7 +100,7 @@ defmodule Cadence.Reads.RawObservations do
       observed_at: sample.generation_time || sample.receipt_time,
       generation_time: sample.generation_time,
       receipt_time: sample.receipt_time,
-      late_by_ms: late_by_ms(sample),
+      receipt_delay_ms: receipt_delay_ms(sample),
       raw_value: ExplorationSampleValue.project(sample.raw_value),
       engineering_value: ExplorationSampleValue.project(sample.engineering_value),
       quality: to_string(sample.quality_state),
@@ -118,9 +118,9 @@ defmodule Cadence.Reads.RawObservations do
   defp effective(recorded, false) when recorded in ["canonical", :canonical], do: "not_selected"
   defp effective(recorded, false), do: to_string(recorded)
 
-  defp late_by_ms(%Sample{generation_time: nil}), do: nil
+  defp receipt_delay_ms(%Sample{generation_time: nil}), do: nil
 
-  defp late_by_ms(%Sample{generation_time: generated, receipt_time: received}),
+  defp receipt_delay_ms(%Sample{generation_time: generated, receipt_time: received}),
     do: DateTime.diff(received, generated, :millisecond)
 
   defp revision(sample) do

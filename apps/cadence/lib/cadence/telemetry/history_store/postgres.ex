@@ -49,7 +49,14 @@ defmodule Cadence.Telemetry.HistoryStore.Postgres do
 
   @impl true
   def observation_page(mission_id, point_id, opts) do
-    {:ok, SampleRecords.page_samples(mission_id, Keyword.put(opts, :point_id, point_id))}
+    # A tenant read always names its organization, as the QuestDB page requires (#695 review).
+    case Keyword.get(opts, :organization_id) do
+      id when is_binary(id) and id != "" ->
+        {:ok, SampleRecords.page_samples(mission_id, Keyword.put(opts, :point_id, point_id))}
+
+      _missing ->
+        {:error, {:missing_field, :organization_id}}
+    end
   end
 
   @impl true

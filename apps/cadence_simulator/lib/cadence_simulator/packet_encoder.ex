@@ -155,6 +155,25 @@ defmodule CadenceSimulator.PacketEncoder do
   end
 
   def from_document(parsed) do
+    with :ok <- validate_bools(parsed["packets"] || []), do: build(parsed)
+  end
+
+  # A `bool` is one bit: the decoder refuses any other width (`:bool_requires_one_bit`), so a
+  # catalog that declares one is refused here, at load, not after a pass of undecodable telemetry.
+  defp validate_bools(packets) do
+    wide =
+      for packet <- packets,
+          item <- packet["items"] || [],
+          item["data_type"] == "bool" and item["bit_size"] != 1,
+          do: {:bool_requires_one_bit, "#{packet["name"]}.#{item["name"]}", item["bit_size"]}
+
+    case wide do
+      [] -> :ok
+      [first | _more] -> {:error, first}
+    end
+  end
+
+  defp build(parsed) do
     packets = parsed["packets"] || []
 
     {packet_map, packet_order, items_map, conversions_map} =
@@ -425,6 +444,19 @@ defmodule CadenceSimulator.PacketEncoder do
     end
   end
 
+  # The catalog's `bool` (the importer's name for it) is one bit at its declared `bit_offset`
+  # (`from_document/1` refuses any other width): set or clear that bit in place and keep every
+  # neighbour in the byte, as the extractor reads it (bit 0 of the packet is the high bit of byte 0).
+  defp pack_value(payload, %{data_type: "bool", bit_offset: bit_offset}, value) do
+    byte_index = div(bit_offset, 8)
+    mask = Bitwise.bsr(0x80, rem(bit_offset, 8))
+    <<byte>> = binary_part(payload, byte_index, 1)
+    updated = if value, do: Bitwise.bor(byte, mask), else: Bitwise.band(byte, Bitwise.bnot(mask))
+
+    binary_part(payload, 0, byte_index) <>
+      <<updated>> <> binary_part(payload, byte_index + 1, byte_size(payload) - byte_index - 1)
+  end
+
   defp pack_value(payload, item_def, value) do
     value_binary =
       value_to_binary(
@@ -572,7 +604,8 @@ defmodule CadenceSimulator.PacketEncoder do
         {
           [{gap, item_def, empty_value} | acc],
           next_offset,
-          sequential? and item_def.bit_offset == item_def.byte_offset * 8
+          sequential? and item_def.bit_offset == item_def.byte_offset * 8 and
+            item_def.data_type != "bool"
         }
       end)
 

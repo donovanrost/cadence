@@ -7,8 +7,14 @@ defmodule Cadence.Reads.PointHistory do
   (QuestDB `SAMPLE BY`); otherwise reads raw samples (bounded) and buckets them
   here, so every backend returns the same shape. Only numeric values are
   bucketed. Callers authorize first.
+
+  **A capped read keeps the newest samples.** The raw paths (the receipt axis, and the generation
+  axis on a backend without native decimation) read at most `@raw_sample_limit` samples; when the
+  window holds more, the **oldest** are dropped and `truncated` says so, because a chart must show the
+  current value at its right edge.
   """
 
+  alias Cadence.Reads.PointHistory.States
   alias Cadence.Reads.Telemetry, as: TelemetryReads
   alias Cadence.Telemetry.Sample
 
@@ -32,31 +38,48 @@ defmodule Cadence.Reads.PointHistory do
       ) do
     width_ms = bucket_width_ms(from, to, max_points)
 
-    if q[:time_axis] == :receipt_time,
-      do: receipt_axis(organization_id, mission_id, point_id, q, width_ms),
-      else: generation_axis(organization_id, mission_id, point_id, q, width_ms)
+    cond do
+      q[:kind] in [:boolean, :text] ->
+        States.load(organization_id, mission_id, point_id, q)
+
+      q[:time_axis] == :receipt_time ->
+        receipt_axis(organization_id, mission_id, point_id, q, width_ms)
+
+      true ->
+        generation_axis(organization_id, mission_id, point_id, q, width_ms)
+    end
   end
 
   # By receipt time (#695): the native decimation is `SAMPLE BY` the generation timestamp, so this
   # reads the window's raw samples on the receipt clock, bounded, and buckets them here: `truncated`
   # says when the cap cut it.
   defp receipt_axis(organization_id, mission_id, point_id, %{from: from, to: to} = q, width_ms) do
+    {samples, truncated?} =
+      raw_samples(
+        organization_id,
+        mission_id,
+        point_id,
+        [spacecraft_id: q[:spacecraft_id], from_receipt_time: from, to_receipt_time: to],
+        q
+      )
+
+    {:ok, result(width_ms, bucket_samples(samples, from, width_ms, :receipt_time), truncated?)}
+  end
+
+  # The window's raw samples, bounded: newest first with the limit, so the cap drops the oldest,
+  # then back in time order. `{samples, truncated?}`.
+  defp raw_samples(organization_id, mission_id, point_id, opts, q) do
+    cap = q[:raw_sample_limit] || @raw_sample_limit
+
     samples =
       TelemetryReads.sample_history(
         organization_id,
         mission_id,
         point_id,
-        spacecraft_id: q[:spacecraft_id],
-        from_receipt_time: from,
-        to_receipt_time: to,
-        limit: @raw_sample_limit + 1,
-        order: :asc
+        Keyword.merge(opts, limit: cap + 1, order: :desc)
       )
 
-    truncated? = length(samples) > @raw_sample_limit
-    samples = Enum.take(samples, @raw_sample_limit)
-
-    {:ok, result(width_ms, bucket_samples(samples, from, width_ms, :receipt_time), truncated?)}
+    {samples |> Enum.take(cap) |> Enum.reverse(), length(samples) > cap}
   end
 
   defp generation_axis(organization_id, mission_id, point_id, %{from: from, to: to} = q, width_ms) do
@@ -77,7 +100,7 @@ defmodule Cadence.Reads.PointHistory do
         {:ok, result(width_ms, Enum.flat_map(buckets, &native_bucket/1), false)}
 
       {:error, {:unsupported_history_capability, _backend, _capability}} ->
-        fallback(organization_id, mission_id, point_id, opts, from, width_ms)
+        fallback(organization_id, mission_id, point_id, opts, q, width_ms)
 
       {:error, reason} ->
         {:error, reason}
@@ -139,17 +162,8 @@ defmodule Cadence.Reads.PointHistory do
     end)
   end
 
-  defp fallback(organization_id, mission_id, point_id, opts, from, width_ms) do
-    samples =
-      TelemetryReads.sample_history(
-        organization_id,
-        mission_id,
-        point_id,
-        Keyword.merge(opts, limit: @raw_sample_limit + 1, order: :asc)
-      )
-
-    truncated? = length(samples) > @raw_sample_limit
-    samples = Enum.take(samples, @raw_sample_limit)
+  defp fallback(organization_id, mission_id, point_id, opts, %{from: from} = q, width_ms) do
+    {samples, truncated?} = raw_samples(organization_id, mission_id, point_id, opts, q)
 
     {:ok, result(width_ms, bucket_samples(samples, from, width_ms), truncated?)}
   end

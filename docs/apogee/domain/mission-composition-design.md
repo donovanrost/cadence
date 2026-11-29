@@ -50,7 +50,10 @@ Sources:
 
 **Who may create one (ca-security, #537):**
 - a composition is created only two ways:
-  - by a configuration-lane change set (the kind `mission_model_composition`), staged by a holder of `:manage_mission`;
+  - by a configuration-lane change set of kind `mission_model_composition`. Preview and stage
+    require `config.compose` (the `:manage_mission` policy action) in addition to `config.stage`.
+    The server refuses an unauthorized composition op before loading composition data or running
+    checks. See the [D4 API contract](../api/setup.md#mission-compositions-d4).
   - by an import, for its own one-layer composition at '/' (below), with the importer as creator;
 - its creator (the stager, with #280's accountable people for a service) **joins the separation set** for approving its base effective revision (§4), with the importers and authors (mms-security M1). Insert-or-get returns the first creator's row for identical content, and that's the one counted.
 - **Migrated compositions** (§7) are created by a system actor that counts no one, as #513 did for seeds; only the union importers apply to them.
@@ -67,11 +70,12 @@ Sources:
     existing one is NOT remounted.
   - **Every further import mounts below**, at a plain absolute path disjoint from the primary's
     top-level names and from every other mount (no equal or nested mounts: `MM_MOUNT_COLLISION`).
-  - **Remounting an existing layer** (moving it off '/' or between paths) changes its identities,
+  - **Remounting an in-use layer** (moving it off '/' or between paths) changes its identities,
     which would split packet definition ids, #483's stored `semantic_id`/`qualified_name`
-    history, dashboards, alarms and limits. It's an explicit **re-key**: before the change set
-    is saved, its check lists every identity that changes, and it's a HOLD a person
-    acknowledges. Never implicit.
+    history, dashboards, alarms and limits. The server compares the proposal with all in-use
+    compositions and reports one re-key HOLD per layer and pair of mounts. The check counts affected
+    compositions, shows the first ten changed identities and links to the paged list. Acknowledgement
+    and a reason are required to submit. The editor's starting composition only fills the form.
   - **#456 changes accordingly** (not merged yet): `:mission_model_mount_required` applies to
     the second and later imports only; one layer may stay at '/', and its own '/' declaration
     stays the root. mms-engineer amends it.
@@ -79,6 +83,8 @@ Sources:
     CB-5).
   - **A bad composition is refused at the record's write** (mms-security): the grammar, the
     bounds and the collision rule refuse the INSERT itself, and a refused write records nothing.
+    Preview compiles the proposed base effective revision in memory. Blocking compiler diagnostics
+    prevent submission for review or apply.
 - **Bounds (CB-13):** at most 8 imported layers, mount depth at most 4 segments.
 
 ### `mission_model_effective_revisions` (new, link)
