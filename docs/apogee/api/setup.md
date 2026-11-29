@@ -937,7 +937,7 @@ The imported catalogs available to compose. `q` searches by name. `data.layers` 
 up to 50 rows, ordered by name and then layer ID.
 
 ```text
-{layer_id, name, catalog_revision: {id, number, database: {name}},
+{layer_id, name, catalog_revision: {id, number, database: {name: string | null}},
  suggested_mount: string | null, content_sha256}
 ```
 
@@ -949,14 +949,17 @@ The suggested mount is an optional starting value. The create op supplies the ch
 one-layer composition, which can serve as the starting place for an edit.
 
 ```text
-{composition_id, number, created_at, created_by: {kind, id, name | null},
+{composition_id, number: integer | null, created_at, created_by: {kind, id, name | null},
  imported_layers: [{layer_id, mount, content_sha256,
-                    catalog_revision: {id, number, database: {name}}}],
+                    catalog_revision: {id, number, database: {name: string | null}} | null}],
  effective_revision_id, approval: approved | pending | rejected | withdrawn}
 ```
 
-`number` is the mission's composition number. `imported_layers` are ordered by mount, with
-`/` first. `effective_revision_id` names the base effective revision with no authored head.
+`number` is the mission's composition number. If no number was recorded, it is `null` and
+the console uses “Composition” as the label. `imported_layers` are ordered by mount, with
+`/` first. A layer's `catalog_revision` is `null` if no catalog revision names the import.
+A catalog revision's `database.name` is `null` when the database name is unavailable.
+`effective_revision_id` names the base effective revision with no authored head.
 `approval` is the state of that revision. `created_by` follows the composition actor naming
 rules described in [The model approval gate](#the-model-approval-gate-u65-decisions-92-a).
 
@@ -1018,10 +1021,12 @@ The composition check items in the preview carry a `reason` and `details`.
 
 A mount collision's `against` names the catalog directly.
 
-- `{kind: "layer", layer_id, mount, catalog_revision: {id, number, database: {name}}}` for a
-  conflicting mount.
-- `{kind: "primary_name", name, layer_id, catalog_revision: {id, number, database: {name}}}`
-  for a collision with a top-level name in the catalog at `/`.
+- `{kind: "layer", layer_id, mount, catalog_revision}` for a conflicting mount.
+- `{kind: "primary_name", name, layer_id, catalog_revision}` for a collision with a top-level
+  name in the catalog at `/`.
+
+`catalog_revision` uses the same shape and nullability as an imported layer in the composition
+read.
 
 Re-key checks use the mission's in-use compositions. These are the ones pinned by a profile or
 spacecraft, including the one-layer composition of a catalog a spacecraft runs. For each
