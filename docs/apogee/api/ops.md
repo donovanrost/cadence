@@ -1026,11 +1026,11 @@ beyond that). Both count the same way as the list (same kinds, severities and du
 
 ## Telemetry whose source is not a spacecraft (#698, owner: telemetry)
 
-Cadence's own **operational observables** (a transport's connection state, a pass's phase) as
-telemetry. Slice 1 serves a **transport**'s `comms.transport.connection_state`; the source kinds are
-`transport` and `contact` (a pass), the ones whose observables are produced today. Ground
-station, link and source endpoint join when their observables are produced; until then the path
-refuses them (`422`, `kind` is not one of the closed list). Session organization and mission only.
+Cadence's own **operational observables** (a transport's connection and execution state) as
+telemetry. Slice 1 serves a **transport**'s `comms.transport.connection_state`; `transport` is the
+only source kind, the one whose observables are produced today (no observable has a pass as its
+subject, so a `contact` would only read as "no telemetry"). Pass, ground station, link and source
+endpoint join when their observables are produced; until then the path refuses them (`422`, `kind` is not one of the closed list). Session organization and mission only.
 
 - `GET /api/v1/missions/:mission_id/telemetry/sources?from&to&kind&limit&cursor`: the sources
   with data in the window (default 24 h), keyset-paged by `(kind, id)`: `data.sources[]` is

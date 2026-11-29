@@ -26,11 +26,5 @@ defmodule Cadence.Reads.SourceTelemetry.Scope do
   defp known?(org, mission, "link", id),
     do: match?({:ok, _}, OperationalState.fetch_link_assignment(org, mission, id))
 
-  # A pass is a scheduled contact, or the realized one it became.
-  defp known?(org, mission, "contact", id) do
-    match?({:ok, _}, OperationalState.fetch_scheduled_contact(org, mission, id)) or
-      match?({:ok, _}, OperationalState.fetch_realized_contact(org, mission, id))
-  end
-
   defp known?(_org, _mission, _kind, _id), do: false
 end

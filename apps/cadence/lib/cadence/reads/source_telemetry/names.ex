@@ -1,8 +1,7 @@
 defmodule Cadence.Reads.SourceTelemetry.Names do
   @moduledoc """
   The names a source list puts beside its ids (#698), from the mission's own stores, one statement per
-  kind present, never one per source. A pass or a link isn't named by an id: `nil` (the console words
-  it from its time or its endpoints). An id the store doesn't hold is `nil`, never the id.
+  kind present, never one per source. A link isn't named by an id: `nil` (the console words it from its endpoints). An id the store doesn't hold is `nil`, never the id.
   """
 
   alias Cadence.Reads.OperationalState

@@ -110,7 +110,8 @@ defmodule Cadence.Reads.SourceTelemetry.History do
     before ++ events
   end
 
-  defp events(organization_id, mission_id, kind, source_id, observable_id) do
+  @doc false
+  def events(organization_id, mission_id, kind, source_id, observable_id) do
     organization_id
     |> SourceTelemetry.scoped(mission_id)
     |> where(

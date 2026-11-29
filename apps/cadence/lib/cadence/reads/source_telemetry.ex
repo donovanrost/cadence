@@ -1,7 +1,6 @@
 defmodule Cadence.Reads.SourceTelemetry do
   @moduledoc """
-  Telemetry whose source is not a spacecraft (#698): a transport or a pass (a
-  contact). It is Cadence's own **operational observables**
+  Telemetry whose source is not a spacecraft (#698): a transport today. It is Cadence's own **operational observables**
   (`Dashboards.OperationalObservable`): `operational_events` rows of kind
   `operational_observable_metric_sampled` (a value over time) or `operational_observable_state_changed`
   (a state over time), whose `subject_kind` and `subject_id` are the source.
@@ -25,9 +24,10 @@ defmodule Cadence.Reads.SourceTelemetry do
   alias Cadence.Repo
 
   # The scopes that have a producer today (ground, #698): a transport's `comms.transport.execution_state`
-  # and a pass's `contacts.phase`. A ground station, link or source endpoint joins when its
-  # observables are produced; the closed list is the wire's and the scope check's.
-  @kinds ~w(transport contact)
+  # and `comms.transport.connection_state`. No observable has a contact subject, so a pass would read
+  # as "no telemetry": it, a ground station, a link or a source endpoint joins when its observables
+  # are produced; the closed list is the wire's and the scope check's.
+  @kinds ~w(transport)
   @event_kinds ~w(operational_observable_metric_sampled operational_observable_state_changed)
   @default_window_s 24 * 3600
   @default_limit 50
@@ -155,12 +155,19 @@ defmodule Cadence.Reads.SourceTelemetry do
     }
   end
 
+  # The kinds are literals in the SQL (a bound array can't prove the partial index's predicate,
+  # `operational_events_source_subject_idx`, which names the same two kinds: a test pins both to
+  # `event_kinds/0`).
   @doc false
   def scoped(organization_id, mission_id) do
     from(e in "operational_events",
       where:
         e.organization_id == ^organization_id and e.mission_id == ^mission_id and
-          is_nil(e.replay_run_id) and e.kind in ^@event_kinds and e.subject_kind in ^@kinds
+          is_nil(e.replay_run_id) and
+          fragment(
+            "? IN ('operational_observable_metric_sampled', 'operational_observable_state_changed')",
+            e.kind
+          ) and e.subject_kind in ^@kinds
     )
   end
 
