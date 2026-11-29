@@ -114,6 +114,10 @@ defmodule EarendilSeed do
       phase("console commanding craft activation", fn ->
         activate_command_fixture_craft(client, approver, mission_id, count)
       end)
+
+      phase("console command groups", fn ->
+        EarendilConsoleCoverage.seed_command_groups(client, approver, mission_id, count)
+      end)
     end
 
     IO.puts("Earendil: organization #{organization_id}, mission #{mission_id}")
