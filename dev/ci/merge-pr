@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  echo "usage: $0 PR_NUMBER [--dry-run] [--accept-drift]" >&2
+  exit 2
+}
+
+pr=
+dry_run=false
+accept_drift=false
+
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) dry_run=true ;;
+    --accept-drift) accept_drift=true ;;
+    [0-9]*)
+      [[ $arg =~ ^[0-9]+$ && -z $pr ]] || usage
+      pr=$arg
+      ;;
+    *) usage ;;
+  esac
+done
+[[ -n $pr ]] || usage
+
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$(git rev-parse --show-toplevel)"
+check="$script_dir/check-migration-versions"
+
+details=$(gh pr view "$pr" --json state,isDraft,baseRefName,headRefName,headRefOid)
+state=$(jq -r .state <<< "$details")
+draft=$(jq -r .isDraft <<< "$details")
+base_ref=$(jq -r .baseRefName <<< "$details")
+head_ref=$(jq -r .headRefName <<< "$details")
+head=$(jq -r .headRefOid <<< "$details")
+
+[[ $state == OPEN && $draft == false ]] || {
+  echo "PR #$pr must be open and ready before merge." >&2
+  exit 1
+}
+[[ $base_ref == develop || $base_ref == main ]] || {
+  echo "PR #$pr targets $base_ref; expected develop or main." >&2
+  exit 1
+}
+
+git fetch --no-tags origin refs/heads/develop:refs/remotes/origin/develop
+develop=$(git rev-parse refs/remotes/origin/develop)
+if [[ $base_ref == develop ]]; then
+  base_tip=$develop
+else
+  git fetch --no-tags origin refs/heads/main:refs/remotes/origin/main
+  base_tip=$(git rev-parse refs/remotes/origin/main)
+fi
+git fetch --no-tags origin "refs/pull/$pr/head"
+fetched_head=$(git rev-parse FETCH_HEAD)
+[[ $fetched_head == "$head" ]] || {
+  echo "PR #$pr moved from $head to $fetched_head during the check; retry." >&2
+  exit 1
+}
+
+"$check" --treeish "$base_tip"
+if [[ $base_ref == develop ]]; then
+  "$check" --treeish "$head" --pr-head "$head" --develop-ref "$develop"
+else
+  # A develop-to-main release necessarily brings migrations already on develop.
+  "$check" --treeish "$head"
+fi
+
+run_json=$(gh run list --workflow ci.yml --branch "$head_ref" --limit 100 \
+  --json databaseId,headSha,status,conclusion,event)
+run=$(jq -r --arg head "$head" \
+  '[.[] | select(.headSha == $head and .event == "pull_request")][0].databaseId // empty' \
+  <<< "$run_json")
+conclusion=$(jq -r --arg head "$head" \
+  '[.[] | select(.headSha == $head and .event == "pull_request")][0].conclusion // empty' \
+  <<< "$run_json")
+[[ -n $run && $conclusion == success ]] || {
+  echo "PR #$pr needs a successful latest CI run at $head; found ${conclusion:-none}." >&2
+  exit 1
+}
+
+changes_job=$(gh run view "$run" --json jobs \
+  --jq '.jobs[] | select(.name == "Detect code changes") | .databaseId')
+[[ -n $changes_job ]] || {
+  echo "CI run $run has no Detect code changes job." >&2
+  exit 1
+}
+logs=$(gh run view "$run" --job "$changes_job" --log)
+tested_base=$(sed -nE 's/.*Z Tested merge base: ([0-9a-f]{40}).*/\1/p' <<< "$logs" | tail -n 1)
+[[ -n $tested_base ]] || {
+  echo "CI run $run did not report a Tested merge base." >&2
+  exit 1
+}
+git merge-base --is-ancestor "$tested_base" "$base_tip" || {
+  echo "Tested merge base $tested_base is not an ancestor of $base_ref $base_tip." >&2
+  exit 1
+}
+
+branch_base=$(git merge-base "$base_tip" "$head")
+files=()
+while IFS= read -r -d '' file; do
+  files+=("$file")
+done < <(git diff --name-only -z "$branch_base" "$head" -- .)
+
+drift=
+if ((${#files[@]})); then
+  drift=$(git log --format='%h %s' "$tested_base..$base_tip" -- "${files[@]}")
+fi
+if [[ -n $drift ]]; then
+  printf '%s commits since tested base %s touching PR files:\n%s\n' \
+    "$base_ref" "$tested_base" "$drift"
+  if [[ $accept_drift == false ]]; then
+    echo 'Refusing unreviewed drift; inspect it, then retry with --accept-drift.' >&2
+    exit 1
+  fi
+  echo 'Drift accepted by --accept-drift.'
+fi
+
+echo "PR #$pr head $head; tested on $base_ref $tested_base; current $base_ref $base_tip."
+if [[ $dry_run == true ]]; then
+  echo "Dry run: gh pr merge $pr --squash --match-head-commit $head"
+  echo "After merge, delete only its remote branch with: git push origin --delete $head_ref"
+else
+  gh pr merge "$pr" --squash --match-head-commit "$head"
+  echo "Merged PR #$pr. To delete only its remote branch, run: git push origin --delete $head_ref"
+fi
