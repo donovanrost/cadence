@@ -5,8 +5,6 @@ defmodule Cadence.Comms.GroundStationStore do
 
   import Ecto.Query
 
-  alias Ecto.Changeset
-
   alias Cadence.Comms.{GroundStation, GroundStationRow}
   alias Cadence.Listing
   alias Cadence.Missions
@@ -22,21 +20,115 @@ defmodule Cadence.Comms.GroundStationStore do
            Missions.fetch_mission(
              scoped_ground_station.organization_id,
              scoped_ground_station.mission_id
-           ),
+           ) do
+      with_reference_lock(scoped_ground_station.mission_id, fn ->
+        insert_ground_station(scoped_ground_station)
+      end)
+    end
+  end
+
+  defp insert_ground_station(station) do
+    changeset = GroundStationRow.changeset(station)
+
+    with :ok <- validate_write(station, nil, changeset),
          {:ok, _row} <-
-           Repo.insert(GroundStationRow.changeset(scoped_ground_station),
+           Repo.insert(changeset,
              on_conflict: :nothing,
              conflict_target: [:mission_id, :ground_station_id]
            ) do
-      fetch_ground_station(
-        scoped_ground_station.organization_id,
-        scoped_ground_station.mission_id,
-        scoped_ground_station.ground_station_id
-      )
-    else
-      {:error, %Changeset{} = changeset} -> {:error, changeset}
-      {:error, reason} -> {:error, reason}
+      fetch_ground_station(station.organization_id, station.mission_id, station.ground_station_id)
     end
+  end
+
+  @doc "Checks new or changed reference keys against the mission's other active stations."
+  @spec validate_references(GroundStation.t(), GroundStation.t() | nil) ::
+          :ok | {:error, [map()]}
+  def validate_references(%GroundStation{lifecycle_state: :active} = station, previous) do
+    changed = reference_fields(station) -- reference_fields(previous)
+    claims = for {path, ref} <- changed, do: %{path: path, ref: ref}
+
+    case reference_holder(station, claims) do
+      nil ->
+        :ok
+
+      {path, id, name} ->
+        {:error,
+         [
+           %{
+             path: path,
+             code: :ground_station_ref_used_by_station,
+             message: "#{name} already uses this station reference.",
+             details: %{ground_station_id: id, ground_station_name: name}
+           }
+         ]}
+    end
+  end
+
+  def validate_references(%GroundStation{lifecycle_state: :archived}, _previous), do: :ok
+
+  defp reference_fields(nil), do: []
+
+  defp reference_fields(%GroundStation{} = station) do
+    # Compare the metadata we will store, including its JSON string keys and values.
+    GroundStation.reference_fields(%GroundStation{
+      station
+      | metadata: JsonDocument.encode(station.metadata)
+    })
+  end
+
+  defp reference_holder(_station, []), do: nil
+
+  defp reference_holder(station, claims) do
+    types = %{path: :string, ref: :string}
+
+    # Match the resolver's keys. JSONB string equality keeps non-string metadata out,
+    # and metadata.code participates only when the station has no model code.
+    GroundStationRow
+    |> where(
+      [row],
+      row.organization_id == ^station.organization_id and row.mission_id == ^station.mission_id and
+        row.lifecycle_state == "active" and row.ground_station_id != ^station.ground_station_id
+    )
+    |> join(:inner, [row], claim in values(claims, types),
+      on:
+        row.ground_station_id == claim.ref or row.code == claim.ref or
+          fragment(
+            "(coalesce(? -> 'value', ?) -> 'provider_station_ref') = to_jsonb(?::text)",
+            row.metadata,
+            row.metadata,
+            claim.ref
+          ) or
+          (is_nil(row.code) and
+             fragment(
+               "(coalesce(? -> 'value', ?) -> 'code') = to_jsonb(?::text)",
+               row.metadata,
+               row.metadata,
+               claim.ref
+             ))
+    )
+    |> order_by([row, claim], asc: claim.path, asc: row.ground_station_id)
+    |> limit(1)
+    |> select([row, claim], {claim.path, row.ground_station_id, row.display_name})
+    |> Repo.one()
+  end
+
+  defp validate_write(station, previous, %{valid?: true}),
+    do: validate_references(station, previous)
+
+  defp validate_write(_station, _previous, changeset), do: {:error, changeset}
+
+  # Every station write in the mission shares this lock, including archives that release refs.
+  # Reuse the apply transaction so a field refusal can be reported by the caller.
+  defp with_reference_lock(mission_id, fun) do
+    locked = fn ->
+      Repo.query!("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))", [
+        "ground_station_refs:" <> mission_id
+      ])
+
+      fun.()
+    end
+
+    if Repo.in_transaction?(), do: locked.(), else: Repo.transact(locked)
   end
 
   @spec fetch_ground_station(binary(), binary(), binary()) ::
@@ -124,6 +216,12 @@ defmodule Cadence.Comms.GroundStationStore do
   def update_ground_station(organization_id, mission_id, ground_station_id, attrs)
       when is_binary(organization_id) and is_binary(mission_id) and
              is_binary(ground_station_id) and is_map(attrs) do
+    with_reference_lock(mission_id, fn ->
+      update_station(organization_id, mission_id, ground_station_id, attrs)
+    end)
+  end
+
+  defp update_station(organization_id, mission_id, ground_station_id, attrs) do
     with {:ok, %GroundStation{} = current_ground_station} <-
            fetch_ground_station(organization_id, mission_id, ground_station_id) do
       updated = %GroundStation{
@@ -138,7 +236,7 @@ defmodule Cadence.Comms.GroundStationStore do
             Map.get(attrs, :elevation_mask_deg, current_ground_station.elevation_mask_deg)
       }
 
-      update_ground_station_row(updated)
+      update_ground_station_row(updated, current_ground_station)
     end
   end
 
@@ -152,6 +250,12 @@ defmodule Cadence.Comms.GroundStationStore do
       )
       when is_binary(organization_id) and is_binary(mission_id) and
              is_binary(ground_station_id) and is_map(metadata_patch) do
+    with_reference_lock(mission_id, fn ->
+      archive_station(organization_id, mission_id, ground_station_id, metadata_patch)
+    end)
+  end
+
+  defp archive_station(organization_id, mission_id, ground_station_id, metadata_patch) do
     with {:ok, %GroundStation{} = ground_station} <-
            fetch_ground_station(organization_id, mission_id, ground_station_id) do
       archived = %GroundStation{
@@ -163,14 +267,14 @@ defmodule Cadence.Comms.GroundStationStore do
             |> Map.put("archived_at", DateTime.utc_now())
       }
 
-      update_ground_station_row(archived)
+      update_ground_station_row(archived, ground_station)
     end
   end
 
-  defp update_ground_station_row(%GroundStation{} = ground_station) do
+  defp update_ground_station_row(%GroundStation{} = ground_station, previous) do
     changeset = GroundStationRow.changeset(ground_station)
 
-    if changeset.valid? do
+    with :ok <- validate_write(ground_station, previous, changeset) do
       {count, _rows} =
         GroundStationRow
         |> where(
@@ -196,8 +300,6 @@ defmodule Cadence.Comms.GroundStationStore do
         1 -> {:ok, ground_station}
         _other -> {:error, :ground_station_not_found}
       end
-    else
-      {:error, changeset}
     end
   end
 

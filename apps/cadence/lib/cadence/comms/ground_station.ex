@@ -107,6 +107,33 @@ defmodule Cadence.Comms.GroundStation do
 
   def effective_location(%__MODULE__{}), do: nil
 
+  @doc "The station code used in pass reads and provider reference resolution."
+  @spec reference_code(t()) :: binary() | nil
+  def reference_code(%__MODULE__{} = station),
+    do: station.code || metadata_ref(station.metadata, "code")
+
+  @doc "The non-null provider reference keys this station claims, with their field paths."
+  @spec reference_fields(t()) :: [{binary(), binary()}]
+  def reference_fields(%__MODULE__{} = station) do
+    code_path = if is_nil(station.code), do: "metadata.code", else: "code"
+
+    [
+      {"ground_station_id", station.ground_station_id},
+      {code_path, reference_code(station)},
+      {"metadata.provider_station_ref", metadata_ref(station.metadata, "provider_station_ref")}
+    ]
+    |> Enum.reject(fn {_path, ref} -> is_nil(ref) end)
+  end
+
+  defp metadata_ref(%{} = metadata, key) do
+    case Map.get(metadata, key) do
+      ref when is_binary(ref) and ref != "" -> ref
+      _other -> nil
+    end
+  end
+
+  defp metadata_ref(_metadata, _key), do: nil
+
   defp normalize_atom(value, allowed, field) when is_atom(value) do
     if value in allowed do
       value
