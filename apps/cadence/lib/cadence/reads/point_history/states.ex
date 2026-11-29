@@ -8,7 +8,9 @@ defmodule Cadence.Reads.PointHistory.States do
   One craft only: interleaving two spacecraft's values has no meaning, so the caller asks for one
   (`spacecraft_id`). The window is read raw, bounded (`@raw_sample_limit`) on the chosen clock
   (`:generation_time` or `:receipt_time`) and collapsed here; `truncated` says the cap cut the read
-  or that older changes were dropped to fit `max_points`.
+  or that older changes were dropped to fit `max_points`. **When the cap cuts, it keeps the newest
+  samples** (the read is newest-first with the limit, then put back in order): the current state is
+  what a status step must show, so the window's oldest end is what goes.
   """
 
   alias Cadence.Reads.Telemetry, as: TelemetryReads
@@ -26,18 +28,20 @@ defmodule Cadence.Reads.PointHistory.States do
   @spec load(binary(), binary(), binary(), map()) :: {:ok, map()}
   def load(organization_id, mission_id, point_id, %{from: from, to: to, kind: kind} = q) do
     axis = q[:time_axis] || :generation_time
+    cap = q[:raw_sample_limit] || @raw_sample_limit
 
     samples =
       TelemetryReads.sample_history(
         organization_id,
         mission_id,
         point_id,
-        [spacecraft_id: q[:spacecraft_id], limit: @raw_sample_limit + 1, order: :asc] ++
+        [spacecraft_id: q[:spacecraft_id], limit: cap + 1, order: :desc] ++
           window_opts(axis, from, to)
       )
 
-    capped? = length(samples) > @raw_sample_limit
-    changes = samples |> Enum.take(@raw_sample_limit) |> changes(kind, axis)
+    capped? = length(samples) > cap
+    # Newest first with the limit, so the cap drops the oldest; collapsed oldest first.
+    changes = samples |> Enum.take(cap) |> Enum.reverse() |> changes(kind, axis)
     max_changes = q[:max_points] || 500
     dropped? = length(changes) > max_changes
 
@@ -45,7 +49,7 @@ defmodule Cadence.Reads.PointHistory.States do
      %{
        kind: kind,
        changes: Enum.take(changes, -max_changes),
-       samples: min(length(samples), @raw_sample_limit),
+       samples: min(length(samples), cap),
        truncated: capped? or dropped?,
        bucket_width_ms: nil,
        buckets: []
