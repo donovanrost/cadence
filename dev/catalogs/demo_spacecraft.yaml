@@ -451,6 +451,15 @@ packets:
             1: "PENUMBRA"
             2: "UMBRA"
 
+      # A one-bit flag (#696): the one boolean point the seeded fleet carries, so Telemetry's
+      # two-state step can be checked on a stack. It follows the last byte-aligned field, so no
+      # existing offset moves.
+      - name: heater_on
+        bit_offset: 376
+        bit_size: 1
+        data_type: bool
+        description: "Battery heater enabled"
+
   # ---------------------------------------------------------------------------
   # ADCS - Attitude Determination and Control Subsystem
   # ---------------------------------------------------------------------------

@@ -761,8 +761,22 @@ the window's first day, the same as QuestDB `ALIGN TO CALENDAR`); there are at m
 ```
 
 - `unit` / `description`: same source and caveats as the alarm `point.unit` / `point.description`.
-- Only numeric values are bucketed (booleans count as 0/1). Enum and text points return no
-  buckets for now; a state-timeline shape will come if a screen needs it.
+- **`kind`** (#696) says how to show the point, from its declared data type: `numeric` (buckets, as
+  above), `boolean`, `text`, or `enum` (enumerated points stay with #170 and are bucketed as before).
+  A point the catalog doesn't know is read as `numeric`.
+- **A `boolean` or `text` point comes as `changes`, not buckets** (`buckets: []`,
+  `bucket_width_ms: null`): a row each time the value differs from the one before, oldest first:
+  `{t, t_end, value, samples}`. `t` is when it changed to `value` (on the `time_axis` clock),
+  `t_end` the time of the last sample that held it (draw the step from `t` to the next change's `t`,
+  or to the window's end for the last), `samples` how many samples held it. `value` is a JSON
+  boolean for `boolean` (a recorded 0/1 or "true"/"false" reads as one) and a string for `text` (bytes
+  that aren't UTF-8 read as `"0x…"` hex). Samples with no usable value are skipped, never read as a
+  change. A boolean plots as a two-state step; a text point lists its changes (value, since, held for).
+- **One craft**: `spacecraft_id` is **required** for a `boolean` or `text` point (`422 invalid_params`
+  `details.spacecraft_id` otherwise): two craft's interleaved values mean nothing. For these points
+  `changes` is `null` on a numeric point.
+- The window is read raw on the chosen clock, bounded at 20,000 samples; `truncated: true` also means
+  there were more than `max_points` changes and the **oldest** were dropped to fit.
 - `truncated: true` means the raw-sample fallback (used on backends without native decimation)
   hit its 20,000-sample cap. Narrow the window if you see it.
 - `503 history_unavailable`: the history store can't be reached (in this worktree's dev env,
@@ -786,7 +800,7 @@ bad parameter.
 {"data": {"point_id": "EPS.VBAT", "unit": "V", "from": "…", "to": "…", "time_axis": "receipt",
   "observations": [{
     "sample_id": "…", "spacecraft": {"id": "…", "name": "EARENDIL-002", "scid": 2},
-    "observed_at": "…", "generation_time": "…" | null, "receipt_time": "…", "late_by_ms": 19000 | null,
+    "observed_at": "…", "generation_time": "…" | null, "receipt_time": "…", "receipt_delay_ms": 19000 | null,
     "raw_value": {"state": "ready", "text": "…", "format": "json"},
     "engineering_value": {"state": "ready", "text": "…", "format": "json"},
     "quality": "good", "validity": "superseded", "revision": 3 | null,
@@ -799,8 +813,10 @@ bad parameter.
 - **Keyset in the query.** A page is one query, `t < ? OR (t = ? AND sample_id < ?)` on the chosen axis
   (ties broken by `sample_id`), never a window loaded and cut. `next_cursor` is `null` on the last page.
   There is no total (a count over a large window isn't free); the footer says "N shown".
-- `observed_at` is the generation time, or the receipt time when the sample has none; `late_by_ms` is
-  receipt minus generation (`null` without a generation time): a large value is late data.
+- `observed_at` is the generation time, or the receipt time when the sample has none; `receipt_delay_ms` is
+  receipt minus generation (`null` without a generation time). It is the transit and ground delay of every
+  sample, so it is a measurement, not a verdict: no threshold makes a sample "late" (the console shows it
+  as "+19s after generation" and never calls a row late).
 - **`validity` is what the row was recorded as. `effective` is what the data-management decisions
   made of it.** An operator's or the system's later decision (mark superseded / conflict / advisory)
   changes which row the charts use without rewriting the physical row, so a row recorded `canonical`
