@@ -14,26 +14,25 @@ import {
   ApRemote,
   ApSegmented,
   ApStatusMark,
-  ApTable,
-  type ApColumn,
 } from "@/ui";
 import { formatValue, withUnit } from "@/features/alarms/index.ts";
 import { fetchPoints, pointLimits } from "@/features/telemetry/index.ts";
 import { fetchPasses } from "@/features/contacts/index.ts";
 import type { TimeBand } from "@/ui";
 import type { FleetSpacecraft } from "@/features/fleet/index.ts";
-import { fetchHistory } from "../api.ts";
-import { RANGES, rangeWindow, toSeries, type RangeKey } from "../model.ts";
+import { RANGES, rangeWindow, type RangeKey } from "../model.ts";
+import { timeAxes, type TimeAxis } from "../observations/api.ts";
+import { AXIS_WORDS } from "../observations/words.ts";
 import { useSpacecraftTail } from "../tail.ts";
 import SampleAside from "../sample/SampleAside.vue";
 import { useConsoleWide, useSample } from "../sample/useSample.ts";
 import PointPlot from "./PointPlot.vue";
+import ValuesPanel from "./ValuesPanel.vue";
 import {
   filterCounts,
   MAX_PLOTTED,
   pointMark,
   pointsFrom,
-  toCsv,
   visiblePoints,
   type PointFilter,
 } from "./model.ts";
@@ -166,43 +165,23 @@ const tail = useSpacecraftTail(
   () => undefined,
 );
 
-/** T3: the focused point's buckets in the range, newest first, and its CSV. */
-const values = useRemoteQuery(
-  computed(() => (focused.value ? { p: focused.value.id, r: range.value } : null)),
-  (k, signal) => {
-    const w = rangeWindow(k.r, new Date());
-    return fetchHistory(
-      missionId.value,
-      k.p,
-      props.sc.id,
-      { from: new Date(w.from), to: new Date(w.to) },
-      signal,
-    );
-  },
-);
-const valueRows = computed(() =>
-  values.state.value.status === "ready"
-    ? toSeries(values.state.value.value)
-        .sort((a, b) => b.t - a.t)
-        .map((r) => ({ ...r, key: String(r.t) }))
-    : [],
-);
-const columns: readonly ApColumn[] = [
-  { key: "t", label: "Time", mono: true },
-  { key: "mean", label: "Value", mono: true, align: "end" },
-  { key: "range", label: "Min – max", mono: true, align: "end" },
-];
-const csvHref = computed(() =>
-  focused.value && valueRows.value.length
-    ? `data:text/csv;charset=utf-8,${encodeURIComponent(toCsv(focused.value.id, valueRows.value))}`
-    : null,
-);
+/** #695: T2's time axis (?axis=receipt) and T3's view (?values=raw), both in the URL. */
+const axis = computed<TimeAxis>({
+  get: () => (route.query.axis === "receipt" ? "receipt" : "generation"),
+  set: (a) => replace({ axis: a === "receipt" ? a : undefined }),
+});
+const axes = timeAxes.map((a) => ({ value: a, label: AXIS_WORDS[a] }));
+const valuesMode = computed<"buckets" | "raw">({
+  get: () => (route.query.values === "raw" ? "raw" : "buckets"),
+  set: (m) => replace({ values: m === "raw" ? m : undefined }),
+});
 const exploreTo = computed((): RouteLocationRaw => ({
   name: "ops.telemetry",
   query: {
     sc: String(props.sc.scid),
     ...(pinned.value.length ? { p: pinned.value.join(",") } : {}),
     range: range.value,
+    ...(axis.value === "receipt" ? { axis: "receipt" } : {}),
   },
 }));
 const latest = (p: (typeof all.value)[number]) =>
@@ -288,6 +267,7 @@ const latest = (p: (typeof all.value)[number]) =>
           <template #meta>
             <span class="flex items-center gap-3">
               <ApSegmented v-model="range" :options="ranges" label="Range" variant="micro" />
+              <ApSegmented v-model="axis" :options="axes" label="Time axis" variant="micro" />
               <RouterLink
                 :to="exploreTo"
                 class="max-md:hit-44 text-text-3 no-underline hover:text-readout"
@@ -323,6 +303,7 @@ const latest = (p: (typeof all.value)[number]) =>
                 :point="p"
                 :range="range"
                 :range-label="rangeLabel"
+                :axis="axis"
                 :tail="tail.tails.value.get(p.id) ?? []"
                 :height="plotted.length === 1 ? 220 : 120"
                 :bands="passBands"
@@ -332,52 +313,16 @@ const latest = (p: (typeof all.value)[number]) =>
             </div>
           </div>
         </ApPanel>
-        <ApPanel
+        <ValuesPanel
           v-if="focused"
-          index="T3"
-          :title="`Values · ${focused.name}`"
-          meta="newest first · per plot bucket"
-          pane
-          flush
-        >
-          <template #meta>
-            <a
-              v-if="csvHref"
-              :href="csvHref"
-              :download="`${sc.name}-${focused.id}.csv`"
-              class="max-md:hit-44 text-text-3 no-underline hover:text-readout"
-              >Export CSV</a
-            >
-          </template>
-          <ApRemote
-            :state="values.state.value"
-            loading-label="LOADING VALUES…"
-            @retry="values.refetch"
-          >
-            <ApEmptyState
-              v-if="valueRows.length === 0"
-              state="off"
-              :headline="`No samples in the last ${rangeLabel}.`"
-            />
-            <ApTable
-              v-else
-              :columns="columns"
-              :rows="valueRows"
-              :row-key="(r) => r.key"
-              caption="Values"
-            >
-              <template #cell-t="{ row }"
-                >{{ new Date(row.t).toISOString().slice(5, 19).replace("T", " ") }}Z</template
-              >
-              <template #cell-mean="{ row }">{{
-                withUnit(formatValue(row.mean), focused.unit)
-              }}</template>
-              <template #cell-range="{ row }"
-                >{{ formatValue(row.min) }} – {{ formatValue(row.max) }}</template
-              >
-            </ApTable>
-          </ApRemote>
-        </ApPanel>
+          v-model:mode="valuesMode"
+          :mission-id="missionId"
+          :sc="sc"
+          :point="focused"
+          :range="range"
+          :range-label="rangeLabel"
+          :axis="axis"
+        />
       </div>
     </div>
     <SampleAside
