@@ -13,7 +13,7 @@ defmodule Cadence.Reads.PointHistory.States do
   what a status step must show, so the window's oldest end is what goes.
   """
 
-  alias Cadence.Reads.Telemetry, as: TelemetryReads
+  alias Cadence.Reads.PointHistory.Window
   alias Cadence.Telemetry.Sample
 
   @raw_sample_limit 20_000
@@ -26,22 +26,13 @@ defmodule Cadence.Reads.PointHistory.States do
         }
 
   @spec load(binary(), binary(), binary(), map()) :: {:ok, map()}
-  def load(organization_id, mission_id, point_id, %{from: from, to: to, kind: kind} = q) do
+  def load(organization_id, mission_id, point_id, %{kind: kind} = q) do
     axis = q[:time_axis] || :generation_time
     cap = q[:raw_sample_limit] || @raw_sample_limit
 
-    samples =
-      TelemetryReads.sample_history(
-        organization_id,
-        mission_id,
-        point_id,
-        [spacecraft_id: q[:spacecraft_id], limit: cap + 1, order: :desc] ++
-          window_opts(axis, from, to)
-      )
-
-    capped? = length(samples) > cap
-    # Newest first with the limit, so the cap drops the oldest; collapsed oldest first.
-    changes = samples |> Enum.take(cap) |> Enum.reverse() |> changes(kind, axis)
+    # The cap keeps the newest samples; the changes are collapsed oldest first.
+    {samples, capped?} = Window.capped(organization_id, mission_id, point_id, q, axis, cap)
+    changes = changes(samples, kind, axis)
     max_changes = q[:max_points] || 500
     dropped? = length(changes) > max_changes
 
@@ -49,17 +40,12 @@ defmodule Cadence.Reads.PointHistory.States do
      %{
        kind: kind,
        changes: Enum.take(changes, -max_changes),
-       samples: min(length(samples), cap),
+       samples: length(samples),
        truncated: capped? or dropped?,
        bucket_width_ms: nil,
        buckets: []
      }}
   end
-
-  defp window_opts(:receipt_time, from, to), do: [from_receipt_time: from, to_receipt_time: to]
-
-  defp window_opts(_generation, from, to),
-    do: [time_axis: :generation_time, from_observed_at: from, to_observed_at: to]
 
   @doc """
   The changes of ordered samples (oldest first): consecutive samples with the same value are one run.

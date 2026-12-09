@@ -144,6 +144,8 @@ defmodule CadenceWeb.Router do
       # -- Ops (owner: api-ops). Contracts: docs/apogee/api/ops.md
       get("/fleet", FleetController, :show)
       get("/alarms", AlarmController, :index)
+      # #697: the replay runs a Telemetry chart can read (owner: telemetry).
+      get("/replay-runs", ReplayRunController, :index)
       # #1211: protocol anomalies, the relay refusals among them (owner: api-ops).
       get("/protocol-anomalies", ProtocolAnomalyController, :index)
       get("/protocol-anomalies/summary", ProtocolAnomalyController, :summary)

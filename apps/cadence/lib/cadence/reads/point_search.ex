@@ -14,7 +14,7 @@ defmodule Cadence.Reads.PointSearch do
   """
 
   alias Cadence.Ops.PointCatalog
-  alias Cadence.Reads.{MonitoredParameters, PointLimitState, Telemetry}
+  alias Cadence.Reads.{MonitoredParameters, PointLimitState, Replay, Telemetry}
   alias Cadence.Telemetry.PointLatest
 
   @max_limit 200
@@ -40,8 +40,11 @@ defmodule Cadence.Reads.PointSearch do
       |> with_has_limits(organization_id, mission_id, catalog)
 
     case opts[:spacecraft_id] do
-      nil -> Enum.map(points, &Map.put(&1, :latest, nil))
-      spacecraft_id -> with_latest(organization_id, mission_id, spacecraft_id, points, catalog)
+      nil ->
+        Enum.map(points, &Map.put(&1, :latest, nil))
+
+      spacecraft_id ->
+        latest_for(organization_id, mission_id, spacecraft_id, points, catalog, opts)
     end
   end
 
@@ -78,6 +81,59 @@ defmodule Cadence.Reads.PointSearch do
       subsystem: point.packet_name,
       type: type(point[:data_type])
     }
+  end
+
+  # Flight reads the live store and the durable history, as ever. Another realm (#697) never touches
+  # the live store: its newest samples come from that realm's rows (a replay run's own outputs for
+  # `replay`), `source` says which (`history | replay`), and `limit_state` is `no_data`: the monitoring
+  # states are the flight runtime's, not a simulation's or a replay's.
+  defp latest_for(organization_id, mission_id, spacecraft_id, points, catalog, opts) do
+    case Map.get(opts, :realm) do
+      realm when realm in [nil, :flight] ->
+        with_latest(organization_id, mission_id, spacecraft_id, points, catalog)
+
+      realm ->
+        in_realm(organization_id, mission_id, spacecraft_id, points, realm, opts)
+    end
+  end
+
+  defp in_realm(organization_id, mission_id, spacecraft_id, points, realm, opts) do
+    ids = Enum.map(points, & &1.id)
+
+    {source, samples} =
+      case {realm, opts[:replay_run_id]} do
+        {:replay, run_id} when is_binary(run_id) ->
+          {:replay,
+           Replay.latest_telemetry(organization_id, mission_id, run_id, spacecraft_id, ids)}
+
+        _history ->
+          case PointLatest.for_spacecraft(organization_id, mission_id, spacecraft_id, ids,
+                 realm: realm
+               ) do
+            {:ok, samples} -> {:history, samples}
+            {:error, _reason} -> {:history, []}
+          end
+      end
+
+    by_point = Map.new(samples, &{&1.point_id, &1})
+
+    Enum.map(points, fn point ->
+      latest =
+        case Map.get(by_point, point.id) do
+          nil ->
+            nil
+
+          sample ->
+            %{
+              value: sample.engineering_value || sample.raw_value,
+              received_at: sample.receipt_time,
+              limit_state: :no_data,
+              source: source
+            }
+        end
+
+      Map.put(point, :latest, latest)
+    end)
   end
 
   defp with_latest(organization_id, mission_id, spacecraft_id, points, catalog) do

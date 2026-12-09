@@ -23,28 +23,33 @@ defmodule Cadence.Telemetry.PointLatest do
   def for_spacecraft(organization_id, mission_id, spacecraft_id, point_ids, opts) do
     policy = Keyword.get_lazy(opts, :policy, &HistoryStore.configured_policy/0)
     scope = {organization_id, mission_id, spacecraft_id, point_ids}
+    realm = Keyword.get(opts, :realm, :flight)
 
     case policy.backend do
       HistoryStore.QuestDB ->
-        questdb(scope, policy.backend_opts)
+        questdb(scope, realm, policy.backend_opts)
 
-      HistoryStore.Postgres ->
+      # The Postgres read model holds flight samples only.
+      HistoryStore.Postgres when realm == :flight ->
         {:ok,
          SampleRecords.latest_by_point(organization_id, mission_id, spacecraft_id, point_ids)}
+
+      HistoryStore.Postgres ->
+        {:ok, []}
 
       _other ->
         {:error, :unsupported}
     end
   end
 
-  defp questdb({organization_id, mission_id, spacecraft_id, point_ids}, backend_opts) do
+  defp questdb({organization_id, mission_id, spacecraft_id, point_ids}, realm, backend_opts) do
     sql = """
     SELECT #{Enum.join(ObservationReader.select_columns(), ", ")}
     FROM telemetry_observations
     WHERE mission_id = #{SQL.literal(mission_id)}
       AND organization_id = #{SQL.literal(organization_id)}
       AND spacecraft_id = #{SQL.literal(spacecraft_id)}
-      AND realm = 'flight'
+      AND realm = #{SQL.literal(Atom.to_string(realm))}
       AND point_id IN (#{Enum.map_join(point_ids, ", ", &SQL.literal/1)})
     LATEST ON observed_at PARTITION BY point_id
     """

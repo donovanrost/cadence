@@ -124,6 +124,7 @@ defmodule Cadence.Telemetry.SampleRecords do
     |> maybe_filter(:spacecraft_id, Keyword.get(opts, :spacecraft_id))
     |> maybe_filter(:point_id, Keyword.get(opts, :point_id))
     |> page_window(axis, Keyword.get(opts, :from), Keyword.get(opts, :to))
+    |> page_realm(Keyword.get(opts, :realm))
     |> page_validity(Keyword.get(opts, :validity_states))
     |> page_after(axis, Keyword.get(opts, :after))
     |> page_order(axis)
@@ -149,6 +150,19 @@ defmodule Cadence.Telemetry.SampleRecords do
 
   defp where_axis(query, _receipt, :<=, value),
     do: where(query, [row], row.receipt_time <= ^value)
+
+  # The read model's rows carry their realm in the storage provenance (flight when none is recorded).
+  defp page_realm(query, nil), do: query
+
+  defp page_realm(query, realm) do
+    realm = to_string(realm)
+
+    where(
+      query,
+      [row],
+      fragment("coalesce(?#>>'{storage,realm}', 'flight') = ?", row.provenance, ^realm)
+    )
+  end
 
   defp page_validity(query, nil), do: query
 

@@ -13,6 +13,7 @@ defmodule Cadence.Control.Replay.Store do
     ReplayTelemetrySampleRow
   }
 
+  alias Cadence.Control.Replay.Store.TelemetryReads
   alias Cadence.Replay.Run
   alias Cadence.Repo
   alias Cadence.Runtime.{ManagedActionRequest, ManagedCapabilityRecord, ManagedTimerEvent}
@@ -34,6 +35,29 @@ defmodule Cadence.Control.Replay.Store do
     |> Repo.all()
     |> Enum.map(&ReplayRunRow.to_domain/1)
   end
+
+  # The run's telemetry as a chart reads it (#697), scoped by organization and mission.
+  defdelegate fetch_scoped_run(organization_id, mission_id, replay_run_id),
+    to: TelemetryReads,
+    as: :fetch_run
+
+  defdelegate telemetry_page(organization_id, mission_id, replay_run_id, opts),
+    to: TelemetryReads,
+    as: :page
+
+  defdelegate telemetry_window(organization_id, mission_id, replay_run_id, opts),
+    to: TelemetryReads,
+    as: :window
+
+  defdelegate latest_telemetry(
+                organization_id,
+                mission_id,
+                replay_run_id,
+                spacecraft_id,
+                point_ids
+              ),
+              to: TelemetryReads,
+              as: :latest
 
   @spec fetch_run(binary()) :: {:ok, Run.t()} | {:error, term()}
   def fetch_run(replay_run_id) when is_binary(replay_run_id) do
