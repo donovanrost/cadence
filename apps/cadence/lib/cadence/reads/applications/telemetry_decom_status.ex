@@ -1,15 +1,15 @@
 defmodule Cadence.Reads.Applications.TelemetryDecomStatus do
-  @moduledoc "Composes Telemetry Decom configuration and active-runtime status for a host."
+  @moduledoc "Composes Telemetry Decom configuration and active-runtime status for a spacecraft context."
 
   @behaviour Cadence.Reads.Applications.StatusProvider
 
-  alias Cadence.Applications.{HostContext, Status, TelemetryDecom}
+  alias Cadence.Applications.{ConsoleContext, Status, TelemetryDecom}
   alias Cadence.Auth.Scope
 
   @impl true
   def load(
         %Scope{organization_id: organization_id},
-        %HostContext{
+        %ConsoleContext{
           placement: :spacecraft,
           mission_id: mission_id,
           spacecraft_id: spacecraft_id
@@ -22,7 +22,7 @@ defmodule Cadence.Reads.Applications.TelemetryDecomStatus do
     {:ok, status(config, active)}
   end
 
-  def load(%Scope{}, %HostContext{}), do: {:error, :unsupported_application_host_context}
+  def load(%Scope{}, %ConsoleContext{}), do: {:error, :unsupported_application_context}
 
   @doc "Loads status projections for one bounded spacecraft batch."
   @spec load_many(Scope.t(), binary(), [binary()]) ::

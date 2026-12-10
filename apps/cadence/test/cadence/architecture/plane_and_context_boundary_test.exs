@@ -333,7 +333,7 @@ defmodule Cadence.Architecture.PlaneAndContextBoundaryTest do
 
   test "pure host validation and packet declarations are shared values without runtime authority" do
     for path <- [
-          "lib/cadence/applications/json_boundary.ex",
+          "lib/cadence/json_boundary.ex",
           "lib/cadence/applications/packet_input_definition.ex"
         ] do
       assert PlaneBoundary.classify(path) == :shared
@@ -353,7 +353,7 @@ defmodule Cadence.Architecture.PlaneAndContextBoundaryTest do
                )
     end
 
-    assert ContextBoundary.classify("lib/cadence/applications/json_boundary.ex") == :platform
+    assert ContextBoundary.classify("lib/cadence/json_boundary.ex") == :platform
 
     assert ContextBoundary.classify("lib/cadence/applications/packet_input_definition.ex") ==
              :catalog

@@ -120,7 +120,7 @@ defmodule Cadence.Architecture.ContextBoundary do
     "lib/cadence/runtime/process_namespace.ex" => :composition,
     "lib/cadence/runtime/supervisor.ex" => :composition,
     "lib/cadence/platform/root_composition.ex" => :composition,
-    "lib/cadence/applications/json_boundary.ex" => :platform,
+    "lib/cadence/json_boundary.ex" => :platform,
     "lib/cadence/applications/packet_input_definition.ex" => :catalog,
     "lib/cadence/application.ex" => :composition,
     "lib/cadence/extension_catalog.ex" => :composition,

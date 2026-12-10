@@ -2,7 +2,7 @@ defmodule Cadence.Dashboards.RuntimeComposition do
   @moduledoc """
   Immutable dashboard runtime dependencies captured at a composition boundary.
 
-  Projection startup and LiveView mount each build this value once. Request,
+  Projection startup and each console dashboard session build this value once. Request,
   fact-consumer, tick, and async execution paths receive the captured policies
   explicitly and therefore do not observe later process-wide config changes.
   """
@@ -132,8 +132,8 @@ defmodule Cadence.Dashboards.RuntimeComposition do
   Captures dashboard runtime configuration from the application environment.
 
   The optional server values are resolved by the owning boundary. Projection
-  startup passes stable registered names before children start; LiveView mount
-  passes only processes that exist for that mounted runtime.
+  startup passes stable registered names before children start; a console
+  session passes only processes that exist for that runtime.
   """
   @spec from_application(keyword()) :: t()
   def from_application(opts \\ []) when is_list(opts) do

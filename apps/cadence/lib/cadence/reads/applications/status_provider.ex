@@ -1,10 +1,10 @@
 defmodule Cadence.Reads.Applications.StatusProvider do
   @moduledoc "Read-side contract for a registered application status projection."
 
-  alias Cadence.Applications.{HostContext, Status}
+  alias Cadence.Applications.{ConsoleContext, Status}
   alias Cadence.Auth.Scope
 
-  @callback load(Scope.t(), HostContext.t()) :: {:ok, Status.t()} | {:error, term()}
+  @callback load(Scope.t(), ConsoleContext.t()) :: {:ok, Status.t()} | {:error, term()}
 
   @doc "Invokes an already-admitted provider and contains malformed data or provider failure."
   def invoke(provider, scope, context) do

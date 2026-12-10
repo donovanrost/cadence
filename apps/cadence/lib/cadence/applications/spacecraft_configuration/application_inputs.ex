@@ -4,7 +4,7 @@ defmodule Cadence.Applications.SpacecraftConfiguration.ApplicationInputs do
   alias Cadence.MissionModels.TelemetryProjection
 
   alias Cadence.Applications.ApplicationInstallations
-  alias Cadence.Applications.HostContext
+  alias Cadence.Applications.ConsoleContext
 
   alias Cadence.Applications.{
     PacketBinding,
@@ -165,7 +165,7 @@ defmodule Cadence.Applications.SpacecraftConfiguration.ApplicationInputs do
   end
 
   defp installation(scope, mission, spacecraft, enabled) do
-    host = HostContext.spacecraft(mission.mission_id, spacecraft.spacecraft_id)
+    host = ConsoleContext.spacecraft(mission.mission_id, spacecraft.spacecraft_id)
 
     case ApplicationInstallations.fetch_installed(scope, host, "telemetry_decom") do
       {:ok, installation} -> {:ok, installation}
@@ -175,7 +175,7 @@ defmodule Cadence.Applications.SpacecraftConfiguration.ApplicationInputs do
   end
 
   defp disable_packets(scope, mission, spacecraft) do
-    host = HostContext.spacecraft(mission.mission_id, spacecraft.spacecraft_id)
+    host = ConsoleContext.spacecraft(mission.mission_id, spacecraft.spacecraft_id)
 
     case ApplicationInstallations.fetch_installed(scope, host, "telemetry_decom") do
       {:ok, installation} ->
@@ -222,7 +222,7 @@ defmodule Cadence.Applications.SpacecraftConfiguration.ApplicationInputs do
            {:ok, _} <-
              PacketBindings.replace(
                scope,
-               HostContext.spacecraft(mission.mission_id, spacecraft.spacecraft_id),
+               ConsoleContext.spacecraft(mission.mission_id, spacecraft.spacecraft_id),
                installation.application_installation_id,
                %{
                  input_id: input.input_id,

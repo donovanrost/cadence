@@ -3,7 +3,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Activations.GenerationReceipts
-  alias Cadence.Applications.{ApplicationInstallations, HostContext, PacketBindings}
+  alias Cadence.Applications.{ApplicationInstallations, ConsoleContext, PacketBindings}
 
   alias Cadence.Applications.SpacecraftConfiguration.{
     Assignments,
@@ -243,7 +243,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
     profile = profile!(c, c.rev1)
     apply!(c, [update("spacecraft_profile", profile, "composition_id", pin!(c, c.rev2))])
 
-    host = HostContext.spacecraft(c.mission.mission_id, c.craft.spacecraft_id)
+    host = ConsoleContext.spacecraft(c.mission.mission_id, c.craft.spacecraft_id)
     assert {:ok, _} = ApplicationInstallations.disable(c.scope, host, "telemetry_decom")
 
     snapshot = Drafts.snapshot(c.mission, c.craft)
@@ -255,7 +255,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
   # 11-15: Save re-points a spacecraft's packet inputs at its new catalog; a change-set move left
   # them on the old one. The apply now does it from the catalog it already loaded.
   test "a change-set catalog move re-points the spacecraft's packet inputs", c do
-    host = HostContext.spacecraft(c.mission.mission_id, c.craft.spacecraft_id)
+    host = ConsoleContext.spacecraft(c.mission.mission_id, c.craft.spacecraft_id)
 
     {:ok, installation} =
       ApplicationInstallations.fetch_installed(c.scope, host, "telemetry_decom")

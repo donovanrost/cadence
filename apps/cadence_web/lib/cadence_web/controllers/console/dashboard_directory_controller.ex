@@ -267,7 +267,7 @@ defmodule CadenceWeb.Console.DashboardDirectoryController do
   end
 
   # Directory's rows, rebuilt with the fields the console contract adds (updated_by's id, the
-  # spacecraft binding summary); the LiveView keeps Directory's own row shape.
+  # spacecraft binding summary); `Directory` itself keeps its own row shape.
   defp directory(conn, model) do
     org = scope(conn).organization_id
     rows = model.rows ++ model.shortcuts.starred ++ model.shortcuts.recent

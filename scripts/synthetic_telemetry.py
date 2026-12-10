@@ -21,9 +21,9 @@ OTLP = "http://localhost:4318"
 
 SERVICES = {
     "cadence-web": [
-        ("GET /ops/contacts", ["Cadence.Contacts.list_contacts", "SELECT contacts"]),
-        ("GET /ops/schedule", ["Cadence.Scheduling.upcoming_passes", "SELECT passes"]),
-        ("POST /api/commands", ["Cadence.Commands.enqueue", "INSERT command_queue"]),
+        ("GET /api/v1/passes", ["Cadence.Contacts.list_contacts", "SELECT contacts"]),
+        ("GET /api/v1/commands", ["Cadence.Scheduling.upcoming_passes", "SELECT passes"]),
+        ("POST /api/v1/commands", ["Cadence.Commands.enqueue", "INSERT command_queue"]),
     ],
     "cadence-core": [
         ("provider.reserve_contact", ["ProviderClient.request", "Reconciler.apply"]),

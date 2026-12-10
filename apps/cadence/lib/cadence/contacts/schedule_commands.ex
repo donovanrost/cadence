@@ -1,6 +1,6 @@
 defmodule Cadence.Contacts.ScheduleCommands do
   @moduledoc "Reviewed scheduling commands shared by durable operations and legacy host adapters."
-  alias Cadence.Applications.JSONBoundary
+  alias Cadence.JSONBoundary
   alias Cadence.Auth.Policy
   alias Cadence.Comms.TransportStore
   alias Cadence.ContactPlanning.OpportunityCapability

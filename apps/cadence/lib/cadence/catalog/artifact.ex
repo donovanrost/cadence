@@ -82,7 +82,7 @@ defmodule Cadence.Catalog.Artifact do
         }
 
   @doc """
-  Builds an `Artifact` struct from a LiveView upload entry plus the detected
+  Builds an `Artifact` struct from an uploaded file (`filename`, `bytes`, optional `client_type`) plus the detected
   importer descriptor.
 
   The `source_artifact` field is set to the raw uploaded bytes; importers

@@ -1,7 +1,7 @@
 defmodule Cadence.Applications.ApplicationInstallationsTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Applications.{ApplicationInstallations, HostContext}
+  alias Cadence.Applications.{ApplicationInstallations, ConsoleContext}
 
   alias Cadence.Auth.Scope
   alias Cadence.Spacecraft
@@ -31,16 +31,16 @@ defmodule Cadence.Applications.ApplicationInstallationsTest do
       organization_membership: %{lifecycle_state: :active}
     }
 
-    host_context = HostContext.spacecraft(@mission_id, @spacecraft_id)
+    console_context = ConsoleContext.spacecraft(@mission_id, @spacecraft_id)
 
-    %{scope: scope, host_context: host_context}
+    %{scope: scope, console_context: console_context}
   end
 
   test "installs once per application and scope and records an idempotent lifecycle", context do
     assert {:ok, installed} =
              ApplicationInstallations.install(
                context.scope,
-               context.host_context,
+               context.console_context,
                "telemetry_decom"
              )
 
@@ -53,7 +53,7 @@ defmodule Cadence.Applications.ApplicationInstallationsTest do
     assert {:ok, same_installation} =
              ApplicationInstallations.install(
                context.scope,
-               context.host_context,
+               context.console_context,
                "telemetry_decom"
              )
 
@@ -61,14 +61,14 @@ defmodule Cadence.Applications.ApplicationInstallationsTest do
              installed.application_installation_id
 
     assert {:ok, [listed]} =
-             ApplicationInstallations.list(context.scope, context.host_context)
+             ApplicationInstallations.list(context.scope, context.console_context)
 
     assert listed.application_installation_id == installed.application_installation_id
 
     assert {:ok, [event]} =
              ApplicationInstallations.list_events(
                context.scope,
-               context.host_context,
+               context.console_context,
                "telemetry_decom"
              )
 
@@ -80,7 +80,7 @@ defmodule Cadence.Applications.ApplicationInstallationsTest do
     assert {:error, :application_installation_bounds_exceeded} =
              ApplicationInstallations.list_page(
                context.scope,
-               context.host_context,
+               context.console_context,
                max_total: 101
              )
   end
@@ -89,14 +89,14 @@ defmodule Cadence.Applications.ApplicationInstallationsTest do
     assert {:ok, installed} =
              ApplicationInstallations.install(
                context.scope,
-               context.host_context,
+               context.console_context,
                "telemetry_decom"
              )
 
     assert {:ok, disabled} =
              ApplicationInstallations.disable(
                context.scope,
-               context.host_context,
+               context.console_context,
                "telemetry_decom"
              )
 
@@ -105,14 +105,14 @@ defmodule Cadence.Applications.ApplicationInstallationsTest do
     assert {:error, :application_installation_disabled} =
              ApplicationInstallations.fetch_installed(
                context.scope,
-               context.host_context,
+               context.console_context,
                "telemetry_decom"
              )
 
     assert {:ok, enabled} =
              ApplicationInstallations.install(
                context.scope,
-               context.host_context,
+               context.console_context,
                "telemetry_decom"
              )
 
@@ -122,7 +122,7 @@ defmodule Cadence.Applications.ApplicationInstallationsTest do
     assert {:ok, uninstalled} =
              ApplicationInstallations.uninstall(
                context.scope,
-               context.host_context,
+               context.console_context,
                "telemetry_decom"
              )
 
@@ -132,14 +132,14 @@ defmodule Cadence.Applications.ApplicationInstallationsTest do
     assert {:error, :application_installation_uninstalled} =
              ApplicationInstallations.fetch_installed(
                context.scope,
-               context.host_context,
+               context.console_context,
                "telemetry_decom"
              )
 
     assert {:ok, same_uninstalled} =
              ApplicationInstallations.uninstall(
                context.scope,
-               context.host_context,
+               context.console_context,
                "telemetry_decom"
              )
 
@@ -148,7 +148,7 @@ defmodule Cadence.Applications.ApplicationInstallationsTest do
     assert {:ok, reinstalled} =
              ApplicationInstallations.install(
                context.scope,
-               context.host_context,
+               context.console_context,
                "telemetry_decom"
              )
 
@@ -158,7 +158,7 @@ defmodule Cadence.Applications.ApplicationInstallationsTest do
     assert {:ok, events} =
              ApplicationInstallations.list_events(
                context.scope,
-               context.host_context,
+               context.console_context,
                "telemetry_decom"
              )
 
@@ -175,7 +175,7 @@ defmodule Cadence.Applications.ApplicationInstallationsTest do
     assert {:ok, spacecraft_installation} =
              ApplicationInstallations.install(
                context.scope,
-               context.host_context,
+               context.console_context,
                "telemetry_decom"
              )
 
@@ -183,10 +183,10 @@ defmodule Cadence.Applications.ApplicationInstallationsTest do
     assert spacecraft_installation.scope_id == @spacecraft_id
 
     assert {:ok, []} =
-             ApplicationInstallations.list(context.scope, HostContext.mission(@mission_id))
+             ApplicationInstallations.list(context.scope, ConsoleContext.mission(@mission_id))
 
     assert {:ok, [listed_spacecraft_installation]} =
-             ApplicationInstallations.list(context.scope, context.host_context)
+             ApplicationInstallations.list(context.scope, context.console_context)
 
     assert listed_spacecraft_installation.application_installation_id ==
              spacecraft_installation.application_installation_id
@@ -202,54 +202,54 @@ defmodule Cadence.Applications.ApplicationInstallationsTest do
     assert {:error, :forbidden} =
              ApplicationInstallations.install(
                unauthorized_scope,
-               context.host_context,
+               context.console_context,
                "telemetry_decom"
              )
 
     assert {:ok, _installation} =
              ApplicationInstallations.install(
                context.scope,
-               context.host_context,
+               context.console_context,
                "telemetry_decom"
              )
 
     assert {:error, :forbidden} =
              ApplicationInstallations.disable(
                unauthorized_scope,
-               context.host_context,
+               context.console_context,
                "telemetry_decom"
              )
 
     assert {:error, :forbidden} =
              ApplicationInstallations.uninstall(
                unauthorized_scope,
-               context.host_context,
+               context.console_context,
                "telemetry_decom"
              )
 
     assert {:error, :forbidden} =
              ApplicationInstallations.fetch(
                unauthorized_scope,
-               context.host_context,
+               context.console_context,
                "telemetry_decom"
              )
 
     assert {:error, :forbidden} =
-             ApplicationInstallations.list(unauthorized_scope, context.host_context)
+             ApplicationInstallations.list(unauthorized_scope, context.console_context)
   end
 
   test "rejects applications on unsupported hosts and requires an installed record", context do
-    assert {:error, :unsupported_application_host_context} =
+    assert {:error, :unsupported_application_context} =
              ApplicationInstallations.install(
                context.scope,
-               HostContext.mission(@mission_id),
+               ConsoleContext.mission(@mission_id),
                "telemetry_decom"
              )
 
     assert {:error, :application_not_installed} =
              ApplicationInstallations.fetch_installed(
                context.scope,
-               context.host_context,
+               context.console_context,
                "telemetry_decom"
              )
   end

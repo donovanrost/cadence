@@ -18,7 +18,7 @@ defmodule Cadence.Reads.AppStatus do
 
   alias Cadence.Accounts.MemberNames
 
-  alias Cadence.Applications.{ApplicationDefinition, HostContext, TelemetryDecom}
+  alias Cadence.Applications.{ApplicationDefinition, ConsoleContext, TelemetryDecom}
   alias Cadence.Auth.Scope
   alias Cadence.Catalog.RequestSpacecraft
   alias Cadence.Management.Activations
@@ -26,8 +26,13 @@ defmodule Cadence.Reads.AppStatus do
 
   @type t :: %{state: atom(), label: binary() | nil, version: binary() | nil}
 
-  @spec status(Scope.t(), ApplicationDefinition.t(), struct() | nil, HostContext.t()) :: t()
-  def status(%Scope{} = scope, %ApplicationDefinition{} = definition, installation, host_context) do
+  @spec status(Scope.t(), ApplicationDefinition.t(), struct() | nil, ConsoleContext.t()) :: t()
+  def status(
+        %Scope{} = scope,
+        %ApplicationDefinition{} = definition,
+        installation,
+        console_context
+      ) do
     cond do
       is_nil(installation) or installation.lifecycle_state == :uninstalled ->
         %{state: :not_installed, label: nil, version: nil}
@@ -36,22 +41,22 @@ defmodule Cadence.Reads.AppStatus do
         %{state: :disabled, label: nil, version: installation.application_version}
 
       true ->
-        installed(scope, definition, host_context, installation.application_version)
+        installed(scope, definition, console_context, installation.application_version)
     end
   end
 
-  defp installed(scope, definition, host_context, version) do
-    case pending_request(scope, definition, host_context) do
+  defp installed(scope, definition, console_context, version) do
+    case pending_request(scope, definition, console_context) do
       %{} = request ->
         scope
-        |> loaded(definition, host_context, :activation_pending, version)
+        |> loaded(definition, console_context, :activation_pending, version)
         |> Map.put(:activation_request, %{
           requested_by: requester(scope.organization_id, request),
           requested_at: request.requested_at
         })
 
       nil ->
-        loaded(scope, definition, host_context, :active, version)
+        loaded(scope, definition, console_context, :active, version)
     end
   end
 
@@ -67,8 +72,8 @@ defmodule Cadence.Reads.AppStatus do
 
   defp requester(_org, _request), do: nil
 
-  defp loaded(scope, definition, host_context, state, version) do
-    case Applications.load_status(scope, definition, host_context) do
+  defp loaded(scope, definition, console_context, state, version) do
+    case Applications.load_status(scope, definition, console_context) do
       {:ok, status} -> %{state: state, label: status.label, version: version}
       {:error, _unavailable} -> %{state: :failed, label: nil, version: version}
     end
@@ -78,7 +83,7 @@ defmodule Cadence.Reads.AppStatus do
   # (TelemetryDecom.binding_set_id/1); other apps don't request activation. At a spacecraft
   # (L19), only a request that touches it counts: one naming that spacecraft, or naming none
   # (a mission-wide composition).
-  defp pending_request(scope, %ApplicationDefinition{application_key: key}, %HostContext{
+  defp pending_request(scope, %ApplicationDefinition{application_key: key}, %ConsoleContext{
          mission_id: mission_id,
          spacecraft_id: spacecraft_id
        })
@@ -96,7 +101,7 @@ defmodule Cadence.Reads.AppStatus do
     end
   end
 
-  defp pending_request(_scope, _definition, _host_context), do: nil
+  defp pending_request(_scope, _definition, _console_context), do: nil
 
   defp touches?(_org, _mission_id, _requests, nil), do: fn _request -> true end
 

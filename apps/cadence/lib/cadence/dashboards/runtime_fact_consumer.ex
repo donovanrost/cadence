@@ -4,7 +4,7 @@ defmodule Cadence.Dashboards.RuntimeFactConsumer do
 
   Producers publish facts through their own public boundary. This consumer is
   solely responsible for translating those facts into dashboard cache and
-  LiveView invalidation semantics.
+  console invalidation semantics.
   """
 
   use GenServer

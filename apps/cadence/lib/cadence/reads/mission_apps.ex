@@ -22,7 +22,7 @@ defmodule Cadence.Reads.MissionApps do
   alias Cadence.Applications.{
     ApplicationDefinition,
     ApplicationInstallations,
-    HostContext,
+    ConsoleContext,
     Registry
   }
 
@@ -32,13 +32,13 @@ defmodule Cadence.Reads.MissionApps do
 
   @spec load(Scope.t(), binary()) :: {:ok, map()} | {:error, term()}
   def load(%Scope{} = scope, mission_id),
-    do: load_at(scope, mission_id, HostContext.mission(mission_id))
+    do: load_at(scope, mission_id, ConsoleContext.mission(mission_id))
 
   @doc """
-  The apps at a host context (L19): `HostContext.mission/1`, or `HostContext.spacecraft/2` for
+  The apps at a host context (L19): `ConsoleContext.mission/1`, or `ConsoleContext.spacecraft/2` for
   the apps installable on one spacecraft, with that spacecraft's installations.
   """
-  @spec load_at(Scope.t(), binary(), HostContext.t()) :: {:ok, map()} | {:error, term()}
+  @spec load_at(Scope.t(), binary(), ConsoleContext.t()) :: {:ok, map()} | {:error, term()}
   def load_at(%Scope{} = scope, mission_id, context) do
     level = context.placement
 
@@ -59,11 +59,11 @@ defmodule Cadence.Reads.MissionApps do
   end
 
   @doc "One app's row after an action."
-  @spec app(Scope.t(), binary(), binary(), HostContext.t() | nil) ::
+  @spec app(Scope.t(), binary(), binary(), ConsoleContext.t() | nil) ::
           {:ok, map()} | {:error, :app_not_found}
   def app(%Scope{} = scope, mission_id, key, context \\ nil) do
     with {:ok, %{apps: apps}} <-
-           load_at(scope, mission_id, context || HostContext.mission(mission_id)) do
+           load_at(scope, mission_id, context || ConsoleContext.mission(mission_id)) do
       case Enum.find(apps, &(&1.key == key)) do
         nil -> {:error, :app_not_found}
         row -> {:ok, row}
@@ -71,10 +71,10 @@ defmodule Cadence.Reads.MissionApps do
     end
   end
 
-  defp spacecraft_count(scope, mission_id, %HostContext{placement: :mission}),
+  defp spacecraft_count(scope, mission_id, %ConsoleContext{placement: :mission}),
     do: SpacecraftStore.count_mission_spacecraft(scope.organization_id, mission_id)
 
-  defp spacecraft_count(_scope, _mission_id, %HostContext{}), do: 1
+  defp spacecraft_count(_scope, _mission_id, %ConsoleContext{}), do: 1
 
   @spec permissions(Scope.t(), binary()) :: [binary()]
   def permissions(scope, mission_id) do

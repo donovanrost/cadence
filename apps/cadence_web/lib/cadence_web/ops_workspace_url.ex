@@ -4,7 +4,7 @@ defmodule CadenceWeb.OpsWorkspaceURL do
 
   Only explicit scalar enums, Grafana-style time bounds and a single spacecraft
   scope enter the runtime. Identity comes from the router; the spacecraft must
-  still be checked against the mission by the page adapter. Source/replay
+  still be checked against the mission by the caller. Source/replay
   selection and drilldown require separate resource admission; until then they
   are rejected, never silently discarded.
 
