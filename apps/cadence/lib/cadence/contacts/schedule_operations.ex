@@ -1,6 +1,6 @@
 defmodule Cadence.Contacts.ScheduleOperations do
   @moduledoc """
-  Versioned contact scheduling application API shared by LiveVue and federation.
+  Versioned contact scheduling application API.
 
   Acceptance and job publication commit together. Jobs claim the intent before
   provider I/O; a restarted job only reconciles an already claimed intent. Neither
