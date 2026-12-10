@@ -9,7 +9,7 @@ defmodule Cadence.Reads.PointConditionsScaleTest do
   @moduletag :scale
 
   alias Cadence.Limits
-  alias Cadence.Limits.Store.{AlarmPage, LatestStateRow, SpacecraftStates}
+  alias Cadence.Limits.Store.LatestStateRow
   alias Cadence.Ops.PointCatalog
   alias Cadence.Persistence.JsonDocument
   alias Cadence.Reads.{PointConditions, PointInfo}
@@ -143,19 +143,11 @@ defmodule Cadence.Reads.PointConditionsScaleTest do
     for {name, fun} <- [
           {"current-value store, this spacecraft",
            fn -> CurrentValueStore.latest_values_for_mission(@mission, spacecraft_id: craft) end},
-          {"ground states", fn -> SpacecraftStates.list(@org, @mission, craft) end},
           {"live states",
            fn -> SemanticObservations.list_for_spacecraft(@org, @mission, craft) end},
           {"active limit point ids", fn -> Limits.active_limit_point_ids(@org, @mission) end},
           {"point catalog", fn -> PointCatalog.list_points(@org, @mission) end},
-          {"point info", fn -> PointInfo.by_id(@org, @mission) end},
-          {"crossed_at, 200 rows",
-           fn ->
-             AlarmPage.crossed_at(
-               @mission,
-               for(p <- 1..200, do: {craft, "HK.q#{p}", "red"})
-             )
-           end}
+          {"point info", fn -> PointInfo.by_id(@org, @mission) end}
         ] do
       times = for _ <- 1..30, do: elem(:timer.tc(fun), 0) / 1_000
       sorted = Enum.sort(times)
