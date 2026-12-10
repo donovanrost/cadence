@@ -1,8 +1,6 @@
 defmodule CadenceWeb do
   @moduledoc false
 
-  def static_paths, do: ~w(favicon.ico robots.txt)
-
   def controller do
     quote do
       use Phoenix.Controller, formats: [:html, :json]
@@ -36,8 +34,7 @@ defmodule CadenceWeb do
     quote do
       use Phoenix.VerifiedRoutes,
         endpoint: CadenceWeb.Endpoint,
-        router: CadenceWeb.Router,
-        statics: CadenceWeb.static_paths()
+        router: CadenceWeb.Router
     end
   end
 end

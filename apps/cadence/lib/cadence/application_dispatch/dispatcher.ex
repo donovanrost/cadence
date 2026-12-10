@@ -10,10 +10,10 @@ defmodule Cadence.ApplicationDispatch.Dispatcher do
     BindingSet,
     CapabilityInstance,
     DispatchDecision,
-    Registry,
     WorkItem
   }
 
+  alias Cadence.Capabilities.Registry
   alias Cadence.Ids
   alias Cadence.Protocol.PacketRecord
 
