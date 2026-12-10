@@ -527,6 +527,11 @@ then BF-1 if needed.
 - **F2b also, added after F4a:** delete the `shownValue` alias in
   `commands/groups/resolved.ts`. Switch its importers (`contacts/recordWords`,
   `commands/request/{ownValues,historyWords}`) to `jsonText` from `@/api`.
+- **F2b also, added after F4b:** `commands/request/ValueChanges.vue` and `RequestBrief.vue`
+  still hand-write "Unknown spacecraft" (B2 rewrote them while F4b ran). Use `craftName`/`craftLabel`
+  from `@/ui`.
+- **F2c also, added after F4b:** add an ast-grep rule against the "Unknown spacecraft" literal
+  and hand-built `SCID ${…}` labels in `apps/console/src` (outside tests), beside F1's rule.
 - Script the mechanical part. Check each replaced site renders the same string; the unit tests of
   the touched files must pass unchanged unless the old output broke the rules (e.g. a missing `Z`).
 
