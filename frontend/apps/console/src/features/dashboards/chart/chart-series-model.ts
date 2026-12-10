@@ -1,10 +1,5 @@
 import type uPlot from "uplot";
-import {
-  normalizePoints,
-  normalizeEnvelope,
-  type ChartEnvelope,
-  type PointMetadata,
-} from "./chart-points.ts";
+import { normalizePoints, normalizeEnvelope, type PointMetadata } from "./chart-points.ts";
 import { record } from "./record.ts";
 import { textValue, type ChartSeries, type PlotSeries } from "./chart-input.ts";
 import type { ChartAnnotation, EventMarker, LimitMarker } from "./chart-markers.ts";
@@ -145,57 +140,6 @@ export abstract class ChartSeriesModel {
       compare_of: textValue(series.compare_of) || (fallback && fallback.compare_of) || null,
       envelope: normalizeEnvelope(series.envelope || (fallback && fallback.envelope) || null),
       points: normalizePoints(series.points || []),
-    };
-  }
-
-  appendSeriesPayload(payload: unknown) {
-    const incoming = this.normalizeSeriesPayload(payload);
-    if (incoming.length === 0) return false;
-
-    incoming.forEach((series) => {
-      const index = this.seriesList.findIndex((existing) => existing.id === series.id);
-
-      const previous = this.seriesList[index];
-      if (previous) {
-        this.seriesList[index] = {
-          ...previous,
-          ...series,
-          points: previous.points.concat(series.points),
-          envelope: this.mergeEnvelope(previous.envelope, series.envelope),
-        };
-      } else {
-        this.seriesList.push(series);
-      }
-    });
-
-    this.rebuildPlotData();
-    return true;
-  }
-
-  seriesPayloadPointCount(payload: unknown) {
-    return this.normalizeSeriesPayload(payload).reduce(
-      (count, series) => count + series.points.length,
-      0,
-    );
-  }
-
-  seriesPayloadLatestTimestampMs(payload: unknown) {
-    const timestamps = this.normalizeSeriesPayload(payload).flatMap((series) =>
-      series.points.map(([timestampMs]) => Number(timestampMs)),
-    );
-    const valid = timestamps.filter((timestampMs) => Number.isFinite(timestampMs));
-
-    return valid.length > 0 ? Math.max(...valid) : null;
-  }
-
-  mergeEnvelope(previous: ChartEnvelope | null, incoming: ChartEnvelope | null) {
-    if (!previous) return incoming;
-    if (!incoming) return previous;
-
-    return {
-      ...previous,
-      ...incoming,
-      points: previous.points.concat(incoming.points),
     };
   }
 

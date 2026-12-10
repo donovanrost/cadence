@@ -30,6 +30,8 @@ export interface TelemetryChartProps {
   edit_mode?: boolean;
   /** The host takes a dragged span as its time range; without it the plot offers no drag. */
   selectable?: boolean;
+  /** The console's socket isn't live: a live chart's edge says STALE instead of LIVE. */
+  stale?: boolean;
   show_min_max_band?: boolean;
   legend_mode?: ChartLegendMode;
   line_width?: ChartLineWidth;

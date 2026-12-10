@@ -89,3 +89,8 @@
 - `open_evidence`: no producer anywhere in the chart code (only the port's test pushed it). Removed.
 - `append`: removed with `handleAppend`. The console's charts stream through `@/live` (`useDashboardLive`) as whole snapshots into `updateSnapshot`; TimeSeriesWidget already sends `time_mode` "snapshot" for a live range, so append would duplicate that path.
 - Consequence: `ChartLive.recordLiveActivity`, `ChartModel.appendSeriesPayload` and friends now have no caller outside tests (D5 / follow-up).
+
+## DEC-B1b-1: A live chart's edge is LIVE or STALE; the socket decides
+- Context: the edge had six states fed by append heartbeats (deleted in B1) and a deleted LiveView page's data attributes, so an empty live chart sat on SYNC forever.
+- Choice: two states. The chart exists because a snapshot arrived, so it reads LIVE; `TimeSeriesWidget` passes `stale` from `useConnection() !== "live"` and the edge reads STALE (stale colour, filled beacon, aria text). The heartbeat/arrival timers, `recordLiveActivity`, `appendSeriesPayload` and friends, and the cross-chart `#ops-dashboard-show-page` summary are deleted.
+- Consequence: only an empty live range draws the edge (live ranges with data are re-sent whole as time_mode "snapshot" and draw none), so STALE shows only there. A stale indicator for charts with data is left to the screen's own link banner.
