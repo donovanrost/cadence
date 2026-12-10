@@ -1,5 +1,5 @@
 import { isKnown, type Unrecognized } from "@/api/index.ts";
-import { formatCount, formatShort, plural } from "@/ui";
+import { formatCount, formatShort, plural, craftLabel } from "@/ui";
 import type {
   Anomaly,
   AnomalyCause,
@@ -67,12 +67,11 @@ export function causeWords(
   return isKnown(cause) ? CAUSE_WORDS[cause][several ? 1 : 0] : UNRECOGNIZED_CAUSE;
 }
 
-/** 'EARENDIL-014 (SCID 21)'; an unresolved part is dropped, never replaced by an id (U25). */
-export function craftName(c: AnomalyCraft | null): string {
+/** 'EARENDIL-014 · SCID 21'; an unresolved part is dropped, never replaced by an id (U25). */
+export function anomalyCraft(c: AnomalyCraft | null): string {
   if (c === null) return "No spacecraft";
-  if (c.name && c.scid !== null) return `${c.name} (SCID ${c.scid})`;
-  if (c.name) return c.name;
-  return c.scid !== null ? `SCID ${c.scid}` : "A spacecraft Cadence can't name";
+  if (!c.name?.trim() && c.scid === null) return "A spacecraft Cadence can't name";
+  return craftLabel(c, "sentence");
 }
 
 /** An endpoint's label; an unresolved one is said, never its id (U25). */
@@ -94,7 +93,7 @@ export function findingHeadline(f: Finding): string {
 
 /** The named crafts of a finding, with how many more there are past the 20 the read names. */
 export function findingCrafts(f: Finding): string {
-  const named = f.spacecraft.map(craftName).join(", ");
+  const named = f.spacecraft.map(anomalyCraft).join(", ");
   const more = f.spacecraft_count - f.spacecraft.length;
   return more > 0 ? `${named} and ${formatCount(more)} more` : named;
 }
@@ -138,7 +137,7 @@ export function refusalLines(refusals: readonly OpenRefusal[]): RefusalLine[] {
       const several = rs.length > 1;
       const who = several
         ? plural(rs.length, "spacecraft", "spacecraft")
-        : craftName(first?.spacecraft ?? null);
+        : anomalyCraft(first?.spacecraft ?? null);
       const why = causeWords(first?.cause ?? null, several) ?? UNRECOGNIZED_CAUSE;
       const relay = endpointName(first?.relay ?? null);
       return {

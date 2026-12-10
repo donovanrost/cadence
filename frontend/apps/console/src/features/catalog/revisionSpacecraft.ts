@@ -71,6 +71,3 @@ export function usesText(row: RevisionSpacecraft): string {
 /** "v3"; "No saved configuration" when the craft has none (it can still run the revision). */
 export const versionText = (row: RevisionSpacecraft) =>
   row.configuration_version === null ? "No saved configuration" : `v${row.configuration_version}`;
-
-/** A craft's name; U25: one with no name is "Unknown spacecraft", never its id. */
-export const craftName = (row: RevisionSpacecraft) => row.name.trim() || "Unknown spacecraft";

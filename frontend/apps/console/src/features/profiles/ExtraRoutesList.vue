@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { craftName } from "@/ui";
 import type { ExtraRouteRow } from "./detail.ts";
 import { extraRouteLine } from "./overrides.ts";
 
@@ -19,7 +20,7 @@ defineProps<{ routes: readonly ExtraRouteRow[] }>();
       <RouterLink
         :to="{ name: 'setup.spacecraft.one', params: { spacecraftId: r.spacecraft.id } }"
         class="font-mono text-readout no-underline hover:underline max-md:hit-44"
-        >{{ r.spacecraft.name ?? "Unknown spacecraft" }}</RouterLink
+        >{{ craftName(r.spacecraft.name) }}</RouterLink
       >
       <span class="text-md text-readout">{{ extraRouteLine(r) }}</span>
     </li>

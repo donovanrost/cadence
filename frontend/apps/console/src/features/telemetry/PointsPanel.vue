@@ -15,6 +15,7 @@ import {
   ApStatusMark,
   stateWord,
   useActed,
+  craftLabel,
 } from "@/ui";
 import { describeApiError, type Scid } from "@/api/index.ts";
 import { formatValue, withUnit } from "@/features/alarms/index.ts";
@@ -51,7 +52,8 @@ function onPick(value: string) {
   if (sc) emit("addSc", sc.scid);
   pick.value = "";
 }
-const nameOf = (scid: Scid) => props.fleet.find((sc) => sc.scid === scid)?.name ?? `SCID ${scid}`;
+const nameOf = (scid: Scid) =>
+  props.fleet.find((sc) => sc.scid === scid)?.name ?? craftLabel({ scid });
 
 const q = ref("");
 /** Debounced query (120 ms, Palette.md); empty lists the mission's points. */

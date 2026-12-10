@@ -1,4 +1,4 @@
-import { formatCount, formatShort } from "@/ui";
+import { formatCount, formatShort, craftName } from "@/ui";
 import type { AffectedGroup } from "./api.ts";
 
 /**
@@ -8,7 +8,7 @@ import type { AffectedGroup } from "./api.ts";
 
 /** "On EARENDIL-001, EARENDIL-002 and 3 more"; a craft with no name is "Unknown spacecraft" (U25). */
 export function craftLine(g: AffectedGroup): string {
-  const names = g.spacecraft.map((s) => s.name?.trim() || "Unknown spacecraft");
+  const names = g.spacecraft.map((s) => craftName(s.name));
   const more = g.spacecraft_count - names.length;
   if (more > 0) return `On ${names.join(", ")} and ${formatCount(more)} more`;
   if (names.length <= 1) return names.length ? `On ${names[0]}` : "";

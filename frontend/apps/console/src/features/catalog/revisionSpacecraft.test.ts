@@ -1,13 +1,9 @@
+import { craftName } from "@/ui";
 import { flushPromises, mount, RouterLinkStub } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { decode, missionId } from "@/api/index.ts";
 import RevisionSpacecraftPanel from "./approval/RevisionSpacecraftPanel.vue";
-import {
-  craftName,
-  revisionSpacecraftReader,
-  usesText,
-  versionText,
-} from "./revisionSpacecraft.ts";
+import { revisionSpacecraftReader, usesText, versionText } from "./revisionSpacecraft.ts";
 
 vi.mock("@/live/index.ts", async (original) => ({
   ...(await original<typeof import("@/live/index.ts")>()),
@@ -58,7 +54,7 @@ describe("a catalog revision's spacecraft (#678)", () => {
     expect(usesText(read({ uses: ["staged"] }))).toBe("Used");
     expect(versionText(read({ configuration_version: null }))).toBe("No saved configuration");
     expect(versionText(read({ configuration_version: 3 }))).toBe("v3");
-    expect(craftName(read({ name: " " }))).toBe("Unknown spacecraft");
+    expect(craftName(read({ name: " " }).name)).toBe("Unknown spacecraft");
   });
 
   it("pages 500 spacecraft 200 at a time, counted by the server, each linked by name", async () => {

@@ -2,7 +2,7 @@
 import type { RouteLocationRaw } from "vue-router";
 import { computed, toRef } from "vue";
 import { describeApiError, type MissionId } from "@/api/index.ts";
-import { ApButton, ApCallout, ApListRow, ApPanel, ApRemote, formatCount } from "@/ui";
+import { ApButton, ApCallout, ApListRow, ApPanel, ApRemote, formatCount, craftName } from "@/ui";
 import { needsYouCards } from "../groups/needsYou.ts";
 import { NEEDS_YOU } from "../groups/words.ts";
 import { useGroupTargets } from "./useGroupPages.ts";
@@ -95,7 +95,7 @@ const resend = (ids: readonly string[]): RouteLocationRaw => ({
             v-for="c in cards"
             :key="c.target.spacecraft_id"
             :state="c.state"
-            :title="c.target.name ?? 'Unknown spacecraft'"
+            :title="craftName(c.target.name)"
             :meta="c.tag"
             :sentence="c.explanation"
           >

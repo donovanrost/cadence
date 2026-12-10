@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { ApListRow, ApPanel, ApStatStrip, ApStatTile, plural } from "@/ui";
+import { ApListRow, ApPanel, ApStatStrip, ApStatTile, plural, craftName } from "@/ui";
 import type { Pass } from "@/features/contacts/index.ts";
 import {
   reasonText,
@@ -19,7 +19,7 @@ const props = defineProps<{
   /** The passes read over the plan window: names the separate booking that covers a lost one. */
   bookings: readonly Pass[];
 }>();
-const name = (id: string | null) => props.nameOf(id)?.name ?? id ?? "Unknown spacecraft";
+const name = (id: string | null) => craftName(props.nameOf(id)?.name);
 const sample = computed(() => props.diff.moved.slice(0, 8));
 const rebooked = computed(() => props.diff.moved.filter(sameWindow).length);
 </script>

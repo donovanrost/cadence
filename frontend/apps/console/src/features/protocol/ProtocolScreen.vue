@@ -4,7 +4,7 @@ import { useRoute, useRouter } from "vue-router";
 import { usePagedQuery, useRemoteQuery } from "@/api/index.ts";
 import { useConnection, useMissionInvalidation } from "@/live/index.ts";
 import { useMissionScope } from "@/shell/index.ts";
-import { ApButton, ApPageHeader, ApSelect, formatAbsolute } from "@/ui";
+import { ApButton, ApPageHeader, ApSelect, formatAbsolute, craftLabel } from "@/ui";
 import { TelemetryTabs } from "@/features/dashboards/index.ts";
 import { useFleet } from "@/features/fleet/index.ts";
 import { fetchAnomalies, fetchAnomalySummary, type AnomalyKey } from "./api.ts";
@@ -62,7 +62,7 @@ const spacecraftOptions = computed(() => [
   ...(fleet.state.value.status === "ready"
     ? fleet.state.value.value.spacecraft.map((sc) => ({
         value: sc.id,
-        label: sc.scid === null ? sc.name : `${sc.name} (SCID ${sc.scid})`,
+        label: craftLabel(sc, "sentence"),
       }))
     : []),
 ]);

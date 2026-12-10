@@ -1,3 +1,4 @@
+import { craftName, scidLabel } from "@/ui";
 import { isKnown } from "@/api/index.ts";
 import type { Preview, PreviewItem } from "./actions.ts";
 import type { HoldReason } from "./preview.ts";
@@ -21,7 +22,7 @@ const retiring = (item: PreviewItem, preview: Preview) =>
 /** ux U81 §1: one other spacecraft, 'both'; a folded item standing for two or more missions, 'these'. */
 function scidPlaceholder(item: PreviewItem): string {
   const scid = item.details?.scid;
-  const id = scid == null ? "this SCID" : `SCID ${scid}`;
+  const id = scidLabel(scid) ?? "this SCID";
   return (item.details?.mission_count ?? 1) >= 2
     ? `Why it's safe for these spacecraft to share ${id}`
     : `Why it's safe for both spacecraft to use ${id}`;
@@ -120,7 +121,7 @@ export function appHolds(preview: Preview): readonly AppHold[] {
       // and a craft with no name reads "Unknown spacecraft", never its id (#237).
       const sample =
         i.spacecraft_sample ??
-        (i.entity_id ? [{ id: i.entity_id, name: i.entity_name ?? "Unknown spacecraft" }] : []);
+        (i.entity_id ? [{ id: i.entity_id, name: craftName(i.entity_name) }] : []);
       entry.count += i.spacecraft_count ?? sample.length;
       for (const craft of sample) entry.sample.set(craft.id, craft.name);
       byKey.set(key, entry);

@@ -70,12 +70,10 @@ export type ChangeRow = Decoded<typeof changeRow>;
 const craftRef = d.object({
   spacecraft_id: spacecraftIdReader,
   // free-text: a spacecraft's display name; null when the lookup misses (a craft no longer in the
-  // mission, a failed batch lookup; api #415). Read through craftName, never as an id (U25).
+  // mission, a failed batch lookup; api #415). Read through the kit's craftName, never as an id (U25).
   name: d.nullable(d.string),
 });
 export type CraftRef = Decoded<typeof craftRef>;
-/** A craft's name, or "Unknown spacecraft" when the server couldn't name it (U25: never the id). */
-export const craftName = (s: Readonly<{ name: string | null }>) => s.name ?? "Unknown spacecraft";
 /** Inside a sentence (U98, mms-ux): a nameless craft is "this spacecraft". */
 export const craftInSentence = (s: Readonly<{ name: string | null }>) =>
   s.name ?? "this spacecraft";

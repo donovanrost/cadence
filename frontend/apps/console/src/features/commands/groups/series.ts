@@ -1,3 +1,4 @@
+import { craftName } from "@/ui";
 import { windowEnd } from "./verifyTimes.ts";
 import type { MissionId } from "@/api/index.ts";
 import {
@@ -165,7 +166,7 @@ export function seriesChart(s: VerifierSeries): {
         ];
   const lines: ComparisonSeries[] = s.targets.map((t) => ({
     // ux U25 (#237): never the id for a name.
-    name: t.name ?? "Unknown spacecraft",
+    name: craftName(t.name),
     points: t.samples.flatMap((p) => {
       const v = num(p.value_json);
       return v === null ? [] : [{ t: Date.parse(p.t), min: v, mean: v, max: v }];
@@ -195,7 +196,7 @@ export function pointCaption(p: VerifierPoint, nameOf: (spacecraftId: string) =>
  * EARENDIL-002 and 3 more: 4 met, 1 not met."
  */
 export function plotSentence(s: VerifierSeries): string {
-  const names = s.targets.map((t) => t.name ?? "Unknown spacecraft");
+  const names = s.targets.map((t) => craftName(t.name));
   const shown = names.slice(0, 3);
   const more = s.target_count - shown.length;
   const who =

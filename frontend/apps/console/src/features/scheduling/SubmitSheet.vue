@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { decoders as d, detailsOf, isError, type ApiError, type Reader } from "@/api";
-import { ApButton, ApCallout, ApSheet, ApTextarea, plural } from "@/ui";
+import { ApButton, ApCallout, ApSheet, ApTextarea, plural, craftName } from "@/ui";
 import {
   reasonText,
   REASON_MAX,
@@ -14,7 +14,7 @@ import type { ReviewAct } from "./review-run.ts";
 import { approveRefusal, submitRefusalText, type Refusal } from "./review-words.ts";
 import { dayLabel, expiredLine, lifecycleRefusal, planOfDayRoute } from "./lifecycle.ts";
 import { contactsShortText, coverage, gapGroups } from "./coverage.ts";
-import { craftLabel, type SpacecraftName } from "./names.ts";
+import type { SpacecraftName } from "./names.ts";
 
 /**
  * Accept-gaps sheet (ScheduleFlow K1, DECISIONS #28, U23 amended): one row per uncovered
@@ -218,7 +218,7 @@ const atRisk = computed(() => {
     .filter((p) => ids.has(p.snapshot_id))
     .map((p) => ({
       id: p.snapshot_id,
-      text: `${craftLabel(props.nameOf(p.spacecraft_id))} · ${stationCode(p.station)} · ${p.starts_at.slice(11, 16)}–${p.ends_at.slice(11, 16)}Z`,
+      text: `${craftName(props.nameOf(p.spacecraft_id)?.name)} · ${stationCode(p.station)} · ${p.starts_at.slice(11, 16)}–${p.ends_at.slice(11, 16)}Z`,
     }));
 });
 defineExpose({ open, close });
@@ -261,7 +261,7 @@ defineExpose({ open, close });
           {{
             group.spacecraftId === null
               ? "Requirements without a spacecraft"
-              : craftLabel(nameOf(group.spacecraftId))
+              : craftName(nameOf(group.spacecraftId)?.name)
           }}
         </p>
         <ul class="m-0 list-none p-0 font-mono text-xs text-text-3">

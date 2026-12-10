@@ -2,7 +2,7 @@ import type { MissionId } from "@/api/index.ts";
 import { computed, type Ref } from "vue";
 import { useRemoteQuery, type ApiResult } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
-import { formatClock, formatCount, formatRelative, plural } from "@/ui";
+import { formatClock, formatCount, formatRelative, plural, craftName } from "@/ui";
 import { fetchGroups, type Preflight } from "../groups/api.ts";
 import { goHoldReason } from "../groups/checks.ts";
 import { fetchAllEvents, fetchTargetsPage } from "../groups/pages.ts";
@@ -121,7 +121,6 @@ export function phoneGoBlocked(
   const who = cannotDecide(group, viewerId, canApprove, nameOf);
   if (who) return who;
   if (!review || !holds) return "Re-checking before GO…";
-  const name = (id: string) =>
-    group.targets.find((t) => t.spacecraft_id === id)?.name ?? "Unknown spacecraft";
+  const name = (id: string) => craftName(group.targets.find((t) => t.spacecraft_id === id)?.name);
   return noGoAfter(review, new Set()) ?? goHoldReason(review, holds, {}, name);
 }

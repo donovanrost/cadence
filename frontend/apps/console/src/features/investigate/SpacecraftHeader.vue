@@ -14,6 +14,8 @@ import {
   type ApCrumb,
   type ApTabLink,
   type OpState,
+  planeWord,
+  planeSlotLabel,
 } from "@/ui";
 import { spacecraftTabs, type SpacecraftTab } from "@/shell";
 import { useCommandAccess } from "@/features/commands/index.ts";
@@ -50,7 +52,7 @@ const crumbs = computed((): readonly ApCrumb[] => {
       ? []
       : [
           {
-            label: `Plane ${String(props.sc.plane).padStart(2, "0")}`,
+            label: planeWord(props.sc.plane),
             to: { name: "ops.fleet", query: { plane: String(props.sc.plane) } },
           },
         ];
@@ -70,7 +72,7 @@ const facts = computed(() => {
   if (sc.plane !== null)
     list.push({
       label: "Orbit",
-      value: `P${String(sc.plane).padStart(2, "0")}${sc.slot === null ? "" : ` · slot ${String(sc.slot).padStart(2, "0")}`}`,
+      value: planeSlotLabel(sc) ?? "",
     });
   if (sc.last_received_at)
     list.push({

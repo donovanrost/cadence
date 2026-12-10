@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ApTable, ApTag, formatShort, type ApColumn } from "@/ui";
+import { ApTable, ApTag, formatShort, type ApColumn, craftName } from "@/ui";
 import { ruleText, type TemplateRow } from "./api.ts";
 import { windowText, type RequirementRow } from "./requirements.ts";
 
@@ -33,7 +33,7 @@ const sourceText = (id: string, version: number | null | undefined) =>
       <RouterLink
         :to="{ name: 'setup.contact-planning.requirement', params: { requirementId: row.id } }"
         class="font-semibold text-readout no-underline hover:text-bright hover:underline max-md:hit-44"
-        >{{ row.spacecraft.name ?? "Unknown spacecraft" }}</RouterLink
+        >{{ craftName(row.spacecraft.name) }}</RouterLink
       >
     </template>
     <template #cell-window="{ row }">{{ windowText(row.content) }}</template>

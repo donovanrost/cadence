@@ -8,7 +8,7 @@ import {
   type Decoded,
   type Reader,
 } from "@/api";
-import { formatShort } from "@/ui";
+import { formatShort, craftName } from "@/ui";
 import { failureOutcome, type FailureOutcome } from "./actions.ts";
 
 /**
@@ -78,7 +78,7 @@ export const inUseMark = (o: RefusalOutcome | null): InUseMark | null =>
 
 const routeText = (r: InUse["uses"]["routes"]["items"][number]) => {
   const station = r.station?.code || r.station?.name;
-  const craft = r.spacecraft.name ?? "Unknown spacecraft";
+  const craft = craftName(r.spacecraft.name);
   return r.name
     ? `${craft} · ${r.name} — ${r.direction}`
     : `${craft} · ${station ? `${station} ` : ""}${r.direction}`;

@@ -1,3 +1,4 @@
+import { scidLabel } from "@/ui";
 import { isKnown, vocabularyText } from "@/api/index.ts";
 import { originReasons, type Sample, type SampleRead, type SampleValue } from "./api.ts";
 
@@ -104,7 +105,7 @@ export function originLine(s: Sample, craft: string | null): string | null {
   }
   if (!isKnown(o.kind) || o.kind === "direct") return null;
   const via = s.source.endpoint_label ?? "a relay Cadence can't name";
-  const who = craft ?? (o.scid === null ? null : `SCID ${o.scid}`);
+  const who = craft ?? scidLabel(o.scid);
   return `Relayed via ${via}${who ? ` · origin ${who}` : ""}`;
 }
 
@@ -159,7 +160,7 @@ export const cautionRow = (r: SampleRow) => r.value.startsWith("▲");
 function packetOrigin(o: Sample["origin"]): string | null {
   if (o === null) return null;
   const parts = [
-    o.scid === null ? null : `SCID ${o.scid}`,
+    scidLabel(o.scid),
     o.vcid === null ? null : `VC ${o.vcid}`,
     o.map_id === null ? null : `MAP ${o.map_id}`,
     o.apid === null ? null : `APID ${o.apid}`,

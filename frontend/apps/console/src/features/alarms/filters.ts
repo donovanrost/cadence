@@ -1,3 +1,4 @@
+import { craftLabel, scidLabel } from "@/ui";
 import type { LocationQuery } from "vue-router";
 import type { Episode } from "./episodes.ts";
 
@@ -64,10 +65,10 @@ export function craftInSentence(id: string, scid: number | null, fleet: FleetNam
 /** The same craft standing alone (a picker option, a cell). Null while the fleet read loads. */
 export function craftStandalone(id: string, scid: number | null, fleet: FleetNames): string | null {
   if (fleet.state === "loading") return null;
-  if (fleet.state === "failed") return scid === null ? "Spacecraft" : `SCID ${scid}`;
+  if (fleet.state === "failed") return scidLabel(scid) ?? "Spacecraft";
   const name = fleet.names.get(id);
   if (name !== undefined) return name;
-  return scid === null ? "Unknown spacecraft" : `Unknown spacecraft · SCID ${scid}`;
+  return craftLabel({ name: null, scid });
 }
 
 /** Each spacecraft's SCID as the episodes carry it (the handle when there's no name). */

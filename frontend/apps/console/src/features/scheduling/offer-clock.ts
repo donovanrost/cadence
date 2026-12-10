@@ -1,6 +1,6 @@
-import { formatCountdown, formatHourMinute } from "@/ui";
+import { formatCountdown, formatHourMinute, craftName } from "@/ui";
 import { stationCode, type PlanDetail, type PlanPass } from "./api.ts";
-import { craftLabel, type SpacecraftName } from "./names.ts";
+import type { SpacecraftName } from "./names.ts";
 
 /**
  * K1 header clock (ux, ScheduleFlow K1): providers publish no day-level cutoff, so the clock is
@@ -98,7 +98,7 @@ export function offerClock(
 
   const passText = subject
     ? [
-        craftLabel(nameOf(subject.spacecraft_id)),
+        craftName(nameOf(subject.spacecraft_id)?.name),
         stationCode(subject.station),
         formatHourMinute(new Date(subject.starts_at)),
       ].join(" · ")

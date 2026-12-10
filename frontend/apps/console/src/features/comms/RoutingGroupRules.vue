@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { useRemoteQuery } from "@/api";
 import { useMissionScope } from "@/shell";
-import { ApPanel, ApRemote, ApTable, formatCount, type ApColumn } from "@/ui";
+import { ApPanel, ApRemote, ApTable, formatCount, type ApColumn, craftName } from "@/ui";
 import { directionLabel, fetchRoutingRules, type RoutingGroup } from "./api.ts";
 
 /** One routing group's rules: the transport's rules filtered to the group's direction and role. */
@@ -43,7 +43,7 @@ const columns: readonly ApColumn[] = [
             <RouterLink
               :to="{ name: 'setup.spacecraft.one', params: { spacecraftId: row.spacecraft.id } }"
               class="text-readout no-underline hover:text-bright hover:underline max-md:hit-44"
-              >{{ row.spacecraft.name ?? "Unknown spacecraft" }}</RouterLink
+              >{{ craftName(row.spacecraft.name) }}</RouterLink
             >
           </template>
           <template #cell-rule="{ row }"

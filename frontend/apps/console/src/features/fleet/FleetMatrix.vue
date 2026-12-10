@@ -2,7 +2,7 @@
 import { spacecraftIdParam } from "@/api/index.ts";
 import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef } from "vue";
 import { RouterLink } from "vue-router";
-import { formatDuration, plural, ApStatusMark } from "@/ui";
+import { formatDuration, plural, ApStatusMark, scidLabel } from "@/ui";
 import { useCoarseNow } from "./coarseClock.ts";
 import { worstPointLabel } from "./worstPoint.ts";
 import type { FleetSpacecraft } from "./api.ts";
@@ -107,7 +107,7 @@ function onClick(event: MouseEvent) {
 const inspector = computed(() => {
   const sc = hovered.value;
   if (!sc) return null;
-  const parts = [sc.name, `SCID ${sc.scid}`, fleetStateWord(sc.state)];
+  const parts = [sc.name, scidLabel(sc.scid), fleetStateWord(sc.state)];
   // #927: a live alarm or when it was checked, in the inspector (no room in the cells).
   if (sc.worst_point) parts.push(worstPointLabel(sc.worst_point, now.value));
   if (sc.last_received_at) {

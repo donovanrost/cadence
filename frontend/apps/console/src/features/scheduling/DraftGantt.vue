@@ -8,6 +8,7 @@ import {
   type GanttBand,
   type GanttBar,
   type GanttRow,
+  craftLabel,
 } from "@/ui";
 import type { RemoteState } from "@/api";
 import {
@@ -99,11 +100,7 @@ const windowBars = computed<GanttBar[]>(() =>
 const draftedBars = computed<GanttBar[]>(() =>
   props.plan.passes.map((p) => {
     const sc = props.nameOf(p.spacecraft_id);
-    const who = sc
-      ? sc.scid === null
-        ? sc.name
-        : `${sc.name} (SCID ${sc.scid})`
-      : (p.spacecraft_id ?? "unknown spacecraft");
+    const who = sc ? craftLabel(sc, "sentence") : (p.spacecraft_id ?? "unknown spacecraft");
     // Executing: the pass's own booking wins (api 8e), except the U30 unconfirmed hatch.
     const booked = props.muted ? null : bookingLook(p.booking);
     return {

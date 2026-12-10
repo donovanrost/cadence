@@ -11,6 +11,7 @@ import {
   formatCountdown,
   formatRelative,
   useNow,
+  planeCode,
 } from "@/ui";
 import { conditionWords, episodeFor } from "@/features/alarms/index.ts";
 import { useFleet } from "@/features/fleet/index.ts";
@@ -101,7 +102,7 @@ const sisterLine = computed(() => {
   const me = sc.value;
   if (s.status !== "ready" || !me || me.plane === null) return null;
   const n = s.value.total;
-  const plane = `P${String(me.plane).padStart(2, "0")}`;
+  const plane = planeCode(me.plane);
   return n === 0 ? null : `${n} ${n === 1 ? "sister" : "sisters"} in ${plane} out of limits`;
 });
 const range = computed(() => DEFAULT_RANGE);

@@ -14,6 +14,7 @@ import {
   ApRemote,
   ApSegmented,
   ApStatusMark,
+  craftLabel,
 } from "@/ui";
 import { formatValue, withUnit } from "@/features/alarms/index.ts";
 import { fetchPoints, pointLimits } from "@/features/telemetry/index.ts";
@@ -40,7 +41,7 @@ import {
 /** Tab · Telemetry (Investigate.md): every value now, and up to 3 plotted. Reads M23/M10/M11/M8. */
 const props = defineProps<{ sc: FleetSpacecraft }>();
 /** 'EARENDIL-014 (SCID 21)': the sample's origin craft when it was relayed (#1078 E1a). */
-const craftLabel = computed(() => `${props.sc.name} (SCID ${props.sc.scid})`);
+const originLabel = computed(() => craftLabel(props.sc, "sentence"));
 const scope = useMissionScope();
 const route = useRoute();
 const router = useRouter();
@@ -207,7 +208,7 @@ const latest = (p: (typeof all.value)[number]) =>
         :title="sampleTitle"
         :at-label="atLabel"
         :today="today"
-        :craft="craftLabel"
+        :craft="originLabel"
         :return-focus="searchInput"
         @close="closeSample"
         @retry="sample.read.refetch"
@@ -332,7 +333,7 @@ const latest = (p: (typeof all.value)[number]) =>
       :title="sampleTitle"
       :at-label="atLabel"
       :today="today"
-      :craft="craftLabel"
+      :craft="originLabel"
       :return-focus="searchInput"
       @close="closeSample"
       @retry="sample.read.refetch"

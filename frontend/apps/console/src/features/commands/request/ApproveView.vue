@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { RemoteState } from "@/api/index.ts";
-import { ApCheckRows, ApPanel, ApRemote, ApTag } from "@/ui";
+import { ApCheckRows, ApPanel, ApRemote, ApTag, craftName, craftLabel } from "@/ui";
 import type { GroupRow, Preflight } from "../groups/api.ts";
 import { checkMeta, checkRows } from "../groups/checks.ts";
 import type { Group } from "../groups/show.ts";
@@ -40,10 +40,10 @@ const known = computed(() => {
 });
 const targetName = (id: string) => {
   const t = known.value.get(id);
-  return t?.name ? `${t.name}${t.scid === null ? "" : ` (SCID ${t.scid})`}` : "Unknown spacecraft";
+  return craftLabel(t ?? {}, "sentence");
 };
 /** U51: the reviewer sees each command whose verifiers differ across targets (no gate). */
-const shortName = (id: string) => known.value.get(id)?.name ?? "Unknown spacecraft";
+const shortName = (id: string) => craftName(known.value.get(id)?.name);
 const differing = (p: Preflight) =>
   (p.commands ?? [])
     .filter((c) => verifiersDiffer(c.verifier_groups))

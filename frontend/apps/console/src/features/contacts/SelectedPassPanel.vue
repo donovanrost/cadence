@@ -15,6 +15,7 @@ import {
   ApPanel,
   ApStateTrail,
   ApTag,
+  craftName,
 } from "@/ui";
 import {
   contactOpState,
@@ -383,14 +384,14 @@ const countdown = computed(() => {
       <ContactEndAction
         :mission-id="missionId"
         :pass="pass"
-        :spacecraft="spacecraft?.name ?? pass.spacecraft?.name ?? 'Unknown spacecraft'"
+        :spacecraft="spacecraft?.name ?? craftName(pass.spacecraft?.name)"
         :now="now"
         @changed="$emit('changed')"
       />
       <ReleasePass
         :mission-id="missionId"
         :pass="pass"
-        :spacecraft="spacecraft?.name ?? pass.spacecraft?.name ?? 'Unknown spacecraft'"
+        :spacecraft="spacecraft?.name ?? craftName(pass.spacecraft?.name)"
         :now="now"
         @changed="$emit('changed')"
       />

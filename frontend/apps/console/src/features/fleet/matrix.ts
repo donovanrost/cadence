@@ -1,3 +1,4 @@
+import { planeCode } from "@/ui";
 import type { OpState } from "@/ui";
 import type { FleetSpacecraft, FleetState } from "./api.ts";
 
@@ -82,7 +83,7 @@ export function layoutMatrix(fleet: readonly FleetSpacecraft[]): MatrixLayout {
     .sort(([a], [b]) => a - b)
     .map(([plane, members]) => ({
       key: `plane-${plane}`,
-      label: `P${String(plane).padStart(2, "0")}`,
+      label: planeCode(plane),
       plane,
       cells: placeBySlot(members, columns),
     }));

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { MissionId } from "@/api/index.ts";
 import { computed, ref, shallowRef } from "vue";
-import { ApSheet } from "@/ui";
+import { ApSheet, craftName } from "@/ui";
 import type { Group, GroupTarget } from "../groups/show.ts";
 import HistoryBlock from "./HistoryBlock.vue";
 
@@ -12,7 +12,7 @@ import HistoryBlock from "./HistoryBlock.vue";
 const props = defineProps<{ group: Group; missionId: MissionId }>();
 const sheet = ref<InstanceType<typeof ApSheet> | null>(null);
 const target = shallowRef<GroupTarget | null>(null);
-const name = computed(() => target.value?.name ?? "Unknown spacecraft");
+const name = computed(() => craftName(target.value?.name));
 const members = computed(() =>
   [...(target.value?.members ?? [])].sort((a, b) => a.position - b.position),
 );

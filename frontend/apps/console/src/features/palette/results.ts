@@ -1,3 +1,4 @@
+import { scidLabel, planeWord } from "@/ui";
 import { linkByName, type ParamlessRouteName } from "@/shell";
 import type { RouteLocationRaw } from "vue-router";
 import type { OpState } from "@/ui";
@@ -79,7 +80,7 @@ function spacecraftItem(
     sc.worst_point
       ? `${fleetStateWord(sc.state)} · ${worstPointLabel(sc.worst_point, now)}`
       : fleetStateWord(sc.state),
-    sc.plane === null ? null : `plane ${String(sc.plane).padStart(2, "0")}`,
+    sc.plane === null ? null : planeWord(sc.plane).toLowerCase(),
     sc.profile?.name ?? null,
   ].filter((p): p is string => p !== null);
   return {
@@ -87,7 +88,7 @@ function spacecraftItem(
     group: "Spacecraft",
     title: sc.name,
     subtitle: parts.join(" · "),
-    hint: `SCID ${sc.scid}`,
+    hint: scidLabel(sc.scid),
     state: fleetOpState(sc.state),
     to: { name: "ops.spacecraft", params: { scId: sc.scid } },
     commandTo: canCommand ? { name: "ops.commands.new", query: { targets: `sc:${sc.id}` } } : null,
