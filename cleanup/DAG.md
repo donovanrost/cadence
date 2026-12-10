@@ -49,7 +49,7 @@ flowchart TD
     M1([M1 milestone])
   end
   subgraph T2[Tier 2 · defects]
-    B1[B1 chart actions]; B2[B2 request briefs aggregate]; B3a[B3a archive retry parity]; B4[B4 one action per cell]
+    B1[B1 chart actions]; B1b[B1b chart live leftovers]; B2[B2 request briefs aggregate]; B3a[B3a archive retry parity]; B4[B4 one action per cell]
   end
   subgraph T3[Tier 3 · consolidation]
     F1{{F1 kit formatters ◆}}; F3[F3 attention endpoints]; F4a[F4a severity + value words]; F4b[F4b identity labels]
@@ -66,7 +66,7 @@ flowchart TD
   W1-->D5; D3-->D5; C1b-->D5; D5-->M1; K2-->K3; K3-->M1; C2-->M1; C1-->C1b; C1b-->M1
   FE1-->B1; FE1-->F3
   F1-->F2a & F2b & F2c
-  F3-->F2a & F2b & F2c; F4a-->F2a & F2b & F2c; F4b-->F2a & F2b & F2c; B1-->F2a & F2b & F2c; B4-->F2a & F2b & F2c; M1-->F2a & F2b & F2c
+  F3-->F2a & F2b & F2c; F4a-->F2a & F2b & F2c; F4b-->F2a & F2b & F2c; B1-->B1b; B1b-->F2a & F2b & F2c; B4-->F2a & F2b & F2c; M1-->F2a & F2b & F2c
   F2a-->F5a & F5b & F6a; F2b-->F5a & F5b & F6a; F2c-->F5a & F5b & F6a
   F6a-->F6b & F6c
   M1-->E1; D1-->E2; B3a-->B3b
@@ -420,6 +420,20 @@ then BF-1 if needed.
 - If an action has no console destination yet, remove its affordance; don't leave a dead button.
 - Write the decisions in DECISIONS.md, and add tests that prove each action does something.
 
+## B1b: Chart live leftovers · S · deps: B1 · area: console
+Added after B1 (see `cleanup/nodes/B1.md`).
+- With `append` gone, these have no production caller (test-only, so dead per DEC-ORCH-1):
+  `ChartLive.recordLiveActivity`, `ChartModel.appendSeriesPayload`, `seriesPayloadPointCount`,
+  `seriesPayloadLatestTimestampMs`. Delete them and their tests, after checking for any other
+  importer.
+- Defect: an empty live chart's live edge shows "SYNC" forever. Find what should end the sync
+  state. The live snapshot arriving through `@/live` and `updateSnapshot` is the likely signal.
+  When the connection isn't `live`, show stale per UI rule 4. Add a test.
+- `ChartLive.liveStreamState` reads `#ops-dashboard-show-page`, a DOM id from the deleted LiveView
+  host. Replace it with the console's own state (`useConnection()` and the dashboard's live
+  subscription), or delete the branch if nothing needs it.
+- Don't convert time formatting; that's F2b.
+
 ## B2: Per-target request loops in command requests · M · deps: S1 · area: commanding (backend + console)
 - `features/commands/request/ValueChanges.vue:38-43` fetches the brief for each member request,
   so the number of requests grows with the targets. That breaks rule 7 (500 spacecraft is the
@@ -511,7 +525,7 @@ then BF-1 if needed.
 - Coordinate with F2: you touch label code, F2 touches time code. Keep each edit to the label
   expression.
 
-## F2a / F2b / F2c: Time-format codemod ■ · M each · deps: F1, F3, F4a, F4b, B1, B4, M1 · area: console
+## F2a / F2b / F2c: Time-format codemod ■ · M each · deps: F1, F3, F4a, F4b, B1b, B4, M1 · area: console
 - Replace hand-rolled time and number formatting with the F1 formatters, and drive the F1 rule's
   baseline to zero for your batch:
   - the 14 local `hhmm` helpers;
