@@ -211,7 +211,7 @@ describe("approve refusals (U105)", () => {
     expect(by("withdrawn")).toContain("this proposal was withdrawn");
   });
 
-  it("setting changed, a stale read, person-only, capability, duplicate, legacy, unknown", () => {
+  it("setting changed, a stale read, person-only, capability, duplicate, unknown", () => {
     const policy = said(
       refusal("conflict", "approval_policy_changed", { kind: "automation_grants" }),
     );
@@ -231,9 +231,6 @@ describe("approve refusals (U105)", () => {
     expect(said(refusal("conflict", "duplicate_operation")).text).toBe(
       "Not approved: Cadence matched this to an earlier, different request, so your approval wasn't recorded. Reload and try again.",
     );
-    expect(said(refusal("conflict", "automation_grant_legacy")).text).toContain(
-      "it can only be revoked",
-    );
     expect(said(refusal("conflict", "something_new"))).toEqual({
       text: `Not approved: Cadence refused this approval.${NOT}`,
       code: "something_new",
@@ -242,12 +239,9 @@ describe("approve refusals (U105)", () => {
 });
 
 describe("reject and narrow refusals (U105)", () => {
-  it("reject: person-only, legacy, duplicate, already decided, unknown", () => {
+  it("reject: person-only, duplicate, already decided, unknown", () => {
     expect(rejectFailure(refusal("forbidden", "authenticated_user_required")).text).toBe(
       "Not rejected: only a person can reject a grant, not a service identity. Nothing changed.",
-    );
-    expect(rejectFailure(refusal("conflict", "automation_grant_legacy")).text).toContain(
-      "so it can only be revoked. Nothing changed.",
     );
     expect(rejectFailure(refusal("conflict", "duplicate_operation")).text).toContain(
       "so nothing changed. Reload and try again.",
@@ -279,9 +273,6 @@ describe("reject and narrow refusals (U105)", () => {
     );
     expect(narrowFailure(refusal("invalid", "automation_grant_narrow_unchanged"), g).text).toBe(
       "Not narrowed: these values are the ones the grant has now, so nothing changed. Choose less than it allows, or cancel.",
-    );
-    expect(narrowFailure(refusal("conflict", "automation_grant_legacy"), g).text).toBe(
-      "Not narrowed: this grant was made before Cadence checked grants against the mission's approval setting, so it can only be revoked. Nothing changed. To change it, propose a new grant.",
     );
     expect(narrowFailure(refusal("forbidden", "authenticated_user_required"), g).text).toContain(
       "only a person can narrow a grant",

@@ -48,8 +48,6 @@ const authors = d.object({
 
 const NOT_RECORDED = "Your approval wasn't recorded.";
 const DUPLICATE = "Cadence matched this to an earlier, different request";
-const LEGACY_WHY =
-  "this grant was made before Cadence checked grants against the mission's approval setting, so it can only be revoked";
 
 /** U105 (U97): 409 automation_grant_not_proposed for approve. */
 function approveNotProposed(e: ApiError, viewerId: string | null): string {
@@ -130,8 +128,6 @@ export function approveFailure(
     return {
       text: `Not approved: ${DUPLICATE}, so your approval wasn't recorded. Reload and try again.`,
     };
-  if (isError(e, "automation_grant_legacy"))
-    return { text: `Not approved: ${LEGACY_WHY}. ${NOT_RECORDED}` };
   return withCode(`Not approved: Cadence refused this approval. ${NOT_RECORDED}`, e);
 }
 
@@ -156,8 +152,6 @@ export function rejectFailure(e: ApiError): Worded {
     return {
       text: "Not rejected: only a person can reject a grant, not a service identity. Nothing changed.",
     };
-  if (isError(e, "automation_grant_legacy"))
-    return { text: `Not rejected: ${LEGACY_WHY}. Nothing changed.` };
   if (isError(e, "duplicate_operation"))
     return { text: `Not rejected: ${DUPLICATE}, so nothing changed. Reload and try again.` };
   return withCode("Not rejected: Cadence refused this rejection, so nothing changed.", e);
@@ -194,10 +188,6 @@ export function narrowFailure(e: ApiError, g: Grant): Worded {
   if (isError(e, "automation_grant_narrow_unchanged"))
     return {
       text: "Not narrowed: these values are the ones the grant has now, so nothing changed. Choose less than it allows, or cancel.",
-    };
-  if (isError(e, "automation_grant_legacy"))
-    return {
-      text: `Not narrowed: ${LEGACY_WHY}. Nothing changed. To change it, propose a new grant.`,
     };
   if (isError(e, "authenticated_user_required"))
     return {

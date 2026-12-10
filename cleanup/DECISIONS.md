@@ -14,3 +14,7 @@
 - Context: `docs/superpowers/` was deleted wholesale, but `specs/2026-07-13-simulator-provider-contract-v1.md` (status: implemented through Stage 5) is the only description of the simulator's external HTTP contract (`/admin/v1`, `/provider/v1`), linked from `docs/ground-network-simulator.md`.
 - Choice: moved to `docs/architecture/simulator-provider-contract-v1.md` with the dead parent/plan links removed; README links it. The July contact-scheduling design spec was not kept (README link dropped; `docs/ground-network-simulator.md` and ADR-012 own the topic).
 - Consequence for K2: the contract doc may still carry stale stage wording worth a freshness pass.
+
+## DEC-C2-1: Remove the unreachable 409 automation_grant_legacy error and `issued_before_two_person_approval` JSON key entirely
+- Context: with `legacy_issue` gone nothing can return `automation_grant_legacy`.
+- Choice: removed it from `Problem`, the grant controller's error list, the console's error vocabulary and refusal wording, and the grants API doc. `docs/apogee/ux/decisions.md` (historical log) still describes it and is left as is.

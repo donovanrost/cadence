@@ -105,8 +105,7 @@ defmodule Cadence.Control.PlanningGrants do
       end
 
     Map.merge(row, %{
-      # Narrow is offered only on an active grant issued under #283 by an org admin who's a
-      # person (api-ops on #497: never on a legacy grant, which is only revoked).
+      # Narrow is offered only on an active grant, to an org admin who's a person.
       viewer_can_narrow: narrowable?(scope, grant, now),
       viewer_can_decide: is_nil(because),
       cannot_decide_because: because,
@@ -115,7 +114,7 @@ defmodule Cadence.Control.PlanningGrants do
   end
 
   defp narrowable?(scope, grant, now) do
-    not grant.legacy_issue and AutomationGrant.effective_state(grant, now) == :active and
+    AutomationGrant.effective_state(grant, now) == :active and
       match?({:ok, _id}, GrantSeparation.decider(scope))
   end
 
@@ -241,12 +240,9 @@ defmodule Cadence.Control.PlanningGrants do
       valid_until: grant.valid_until,
       # One function decides expiry for use and read (AutomationGrant.effective_state/2).
       state: grant |> AutomationGrant.effective_state(now) |> to_string(),
-      # A grant issued before #283 had no proposal: its proposal fields read null and it says
-      # so (lead and ca-security on #497), never a proposer or time copied from its approval.
-      issued_before_two_person_approval: grant.legacy_issue,
-      proposed_by: if(grant.legacy_issue, do: nil, else: person(grant.proposed_by, users)),
-      proposed_at: if(grant.legacy_issue, do: nil, else: grant.proposed_at),
-      proposal_expires_at: if(grant.legacy_issue, do: nil, else: grant.proposal_expires_at),
+      proposed_by: person(grant.proposed_by, users),
+      proposed_at: grant.proposed_at,
+      proposal_expires_at: grant.proposal_expires_at,
       approved_by: person(grant.approved_by, users),
       approved_at: grant.approved_at,
       reason: grant.approval_reason,

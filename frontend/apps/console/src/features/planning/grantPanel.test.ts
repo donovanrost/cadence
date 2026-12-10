@@ -144,20 +144,6 @@ describe("Waiting for approval (U105)", () => {
 });
 
 describe("rows, Narrow… and Revoke… (U105)", () => {
-  it("a grant made before #283 says so, and Narrow is off with its reason; Revoke stays", async () => {
-    stub([{ ...activeBody, viewer_can_narrow: false, issued_before_two_person_approval: true }]);
-    const w = await panel();
-    expect(w.text()).toContain(
-      "Made before Cadence checked grants against the mission's approval setting, so it can only be revoked. To change it, propose a new grant.",
-    );
-    await w.get('button[aria-haspopup="menu"]').trigger("click");
-    const items = w.findAll('[role="menuitem"]');
-    expect(items.map((i) => i.text().slice(0, 7))).toEqual(["Narrow…", "Revoke…"]);
-    expect(w.text()).toContain(
-      "This grant can only be revoked. To change it, propose a new grant.",
-    );
-  });
-
   it("Narrow follows viewer_can_narrow only: false without a reason hides it", async () => {
     stub([{ ...activeBody, viewer_can_narrow: false }]);
     const w = await panel();

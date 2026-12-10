@@ -190,9 +190,6 @@ describe("the resume answer and refusals (U105)", () => {
         "Resume was refused. Reload to see the grant as it is now.",
       );
     expect(said(refusal("conflict", "grant_changed")).disable).toBeUndefined();
-    expect(said(refusal("conflict", "automation_grant_legacy")).text).toBe(
-      "Not resumed: this grant was made before Cadence checked grants against the mission's approval setting, so it can only be revoked. Nothing changed. To change it, propose a new grant.",
-    );
     const notSuspended = (state: string) =>
       said(refusal("conflict", "automation_grant_not_suspended", { state })).text;
     expect(notSuspended("expired")).toBe(
