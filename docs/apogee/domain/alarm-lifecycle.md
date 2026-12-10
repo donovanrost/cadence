@@ -22,7 +22,7 @@ suppression, escalation timers, paging. `L` = `apps/cadence/lib/cadence`.
      conditions, the alarm list or the dashboards limits source reads it any more, #451 T3).
      This is **batch-only** today: the state is written by
      evaluation/refresh jobs (`telemetry_limit_evaluation`, `telemetry_latest_limit_state_refresh`),
-     not per sample. It is also what `Reads.Alarms` and the Ops alarm page show.
+     not per sample. It is also what `Reads.AlarmList` and the console alarms screen show.
 - **Decision needed (director/fe-ops):** the Now/Investigate "alarm" should be an episode from
   either source, labeled by source. I recommend both. Ground-limit episodes are only as timely as
   their evaluation jobs until ground limits are evaluated live, and the UI must not imply otherwise.

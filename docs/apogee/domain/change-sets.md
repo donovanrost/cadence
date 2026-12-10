@@ -54,7 +54,7 @@ Facade contract: `docs/apogee/api/domain.md`.
    first P2 kind that produces a generation.
 4. *Outside changes.* A conflict reports `changed_in: :outside` when no revision after the base
    touched the path. The UI wording is "changed outside a change set" (api/domain.md, Preview).
-5. *Rollback across legacy activations.* P2 rollback will **refuse a range that contains a
+5. *Rollback across legacy activations.* **Removed 2026-12-09 (cleanup C1): the `legacy_activation` kind and the `rollback_crosses_legacy` refusal no longer exist.** As drafted, P2 rollback will **refuse a range that contains a
    `legacy_activation` revision**. Its entries are derived from activation snapshot diffs, and
    reversing them means re-activating an old configuration, which isn't a ledger inverse. The
    error names the newest legacy revision; you can roll back to it, not past it. Values changed
@@ -120,7 +120,7 @@ The only rollback-as-new-version precedent is per entity, in dashboards (`revert
 - **Mission configuration**: the governed setup state of one mission, i.e. the union of every
   `ConfigKind`'s current rows.
 - **Revision `rN`**: an immutable, applied step of the mission configuration. It has a number, a
-  kind (`change_set | rollback | legacy_activation | baseline`), who applied it and when, why,
+  kind (`change_set | rollback | baseline`; `legacy_activation` was removed 2026-12-09), who applied it and when, why,
   approver(s), a summary, the activation it produced (if any), and its **entries**.
 - **Revision entry**: one entity changed in a revision: `{kind, entity_id, op, before, after,
   paths}`. `before`/`after` are the kind's canonical documents (`nil` for create/delete).
@@ -337,7 +337,7 @@ Withdrawn and discarded changes stay queryable on the set for audit (the who/whe
 1. **Baseline:** a migration writes `r1` (`kind: baseline`, summary "Configuration as of
    2026-11-xx", no entries) and `mission_config_heads` for every mission.
 2. **Legacy writers keep working while the SPA ships.** They bypass staging but still produce
-   revisions:
+   revisions (historical; the `legacy_activation` kind was removed 2026-12-09):
    - The legacy activation path (`Control.SpacecraftConfiguration.submit`) writes a revision
      `kind: legacy_activation` with entries derived from the snapshot diff, inside
      `persist_activation`.

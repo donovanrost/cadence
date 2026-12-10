@@ -118,7 +118,7 @@ The ratchet enforces the complete plane and bounded-context axes:
    facade;
 6. no production module may cross a context or plane boundary through an Ecto
    row;
-7. controllers and LiveViews reach the transitional
+7. controllers reach the transitional
    `CadenceWeb.ControlPlane*` modules only through resource-owned
    `CadenceWeb.API.*` boundaries; and
 8. dashboard source, registry, and evidence adapters cannot call management,

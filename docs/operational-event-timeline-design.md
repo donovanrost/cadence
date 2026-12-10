@@ -835,11 +835,7 @@ not need to infer the canonical source from display-oriented projection IDs.
 Mission-event inspectors now link to the canonical operational event as a
 source-event handoff, and canonical operational-event links resolve to the
 durable envelope fields, causality, payload, current-state snapshot, and
-metadata under the same mission scope checks as other dashboard evidence. The
-LiveView dashboard path now proves a rendered mission-event marker can open its
-projected inspector, navigate to the canonical operational-event inspector, and
-preserve copy/deep-link navigation context.
-Source-capability posture, source-health, and source-watermark events now use
+metadata under the same mission scope checks as other dashboard evidence. Source-capability posture, source-health, and source-watermark events now use
 replay-scoped canonical event ids, and native transport capability/action/timer
 operational events now use the same replay-scoped id boundary. Connection-state,
 RF-lock, and frame-sync state snapshots now use typed canonical source-record

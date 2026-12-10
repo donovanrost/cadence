@@ -4153,7 +4153,7 @@ Revoking or narrowing is a tightening: any org admin does it alone, at once. The
   transaction.) The reason is the console's rule (ux, #514): the server no longer requires one, and for a one-person
   tightening the reason is the only record of why. So `Revoke` stays disabled with "Give a reason first." (A7) until
   there's a reason; no 422 is behind it.
-- **A grant made before Cadence checked grants against the approval setting** (#497; the row's
+- **(Removed 2026-12-09, cleanup C2: `legacy_issue`, `issued_before_two_person_approval` and `automation_grant_legacy` no longer exist; no grant could have it.)** **A grant made before Cadence checked grants against the approval setting** (#497; the row's
   `issued_before_two_person_approval: true`) can only be revoked. Never "legacy" or "two-person" on screen, and not
   "before grants needed a second person's approval", which isn't true on a mission set to "Applies without approval"
   (ux).
@@ -4208,7 +4208,7 @@ Revoking or narrowing is a tightening: any org admin does it alone, at once. The
     - 403 `automation_grant_capability_required`: "Not resumed: this grant lets Nightly planner do something you
       can't do yourself, so you can't resume it. Nothing changed. Ask an org admin who can do everything it allows
       to resume it."
-    - 409 `automation_grant_legacy`: "Not resumed: this grant was made before Cadence checked grants against the
+    - (Removed 2026-12-09, C2.) 409 `automation_grant_legacy`: "Not resumed: this grant was made before Cadence checked grants against the
       mission's approval setting, so it can only be revoked. Nothing changed. To change it, propose a new grant."
     - 409 `automation_grant_not_suspended` (`state`): `expired` "Not resumed: this grant's validity ended, so it
       can't be resumed. Nothing changed. To go on, propose a new grant."; another state in words: `active`

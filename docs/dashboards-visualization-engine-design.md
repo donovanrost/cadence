@@ -10,10 +10,9 @@ updated: 2026-07-31
 
 > Status: **draft / proposed.** This describes the target architecture for
 > Cadence's telemetry-visualization surface. It is **not** the current
-> implementation — today's ops dashboards (`Cadence.Dashboards.Engine`,
-> `CadenceWeb.OpsDashboard*Live`) are iterative
-> product evidence, not a compatibility constraint. See §15 for the gap between this
-> design and what ships today. Where this doc and an accepted ADR disagree, the
+> implementation — today's dashboards (`Cadence.Dashboards.Engine`, shown by the
+> console's `features/dashboards`) are iterative
+> product evidence, not a compatibility constraint. See §15 for the baseline of what ships today. Where this doc and an accepted ADR disagree, the
 > ADR wins. This is a **long-term technical vision**, not a single-slice
 > implementation plan; §13 names sequencing, not a requirement to build every
 > capability at once.
@@ -264,7 +263,7 @@ Cadence.Dashboards.Sources.OperationalObservables
 
 The early `Cadence.Ops.*` dashboard stack has been retired. Its prototype
 shape should not force schema compatibility, module naming, widget enums, or
-LiveView state shape.
+UI state shape.
 
 ## 4. Conceptual model: runtime contexts
 
@@ -649,7 +648,7 @@ raw watermark facts; the engine resolves the effective freshness policy from
 source defaults, dashboard defaults, request context, and widget/placement
 overrides, then annotates each watermark with `freshness_state`. `:stale_data`
 and `:retention_gap` are emitted as structured `ResolveWarning`s and fanned out
-to affected placements. The LiveView source-health strip only presents the
+to affected placements. The console's source-health strip only presents the
 engine state.
 
 Cached source results have an additional freshness preflight before the engine
@@ -850,30 +849,10 @@ not copied into the per-layer match filters.
 persistence path backed by the existing `ops_dashboards` table: new writes store
 `Cadence.Dashboards.Document` JSON, assign document versions in metadata, fetch
 documents directly for engine planning/resolution, and invalidate dashboard
-plans after successful document writes. The first ops create/show/edit path now
-uses this canonical document API. Ops
-dashboard navigation and list surfaces now read lightweight canonical
-`DashboardSummary` values derived from documents instead of full legacy
-dashboard structs. Add/edit/remove/layout editor mutations now target canonical
-document placements; the current form writes through
-`Cadence.Dashboards.PlacementEditor`. The ops dashboard grid now iterates canonical placement
-render items from
-`Cadence.Dashboards.RenderItem`; active components consume
-`Cadence.Dashboards.RenderWidget` presenters. Engine presenter caches and chart append events now
-also use canonical placement ids from render items for active-item and frame
-lookup state. Widget configuration open/edit fallback paths also resolve
-through render items and internally track `{:edit_placement, placement_id}` while preserving stable
-widget-oriented DOM events for the current component surface. The ops show page
-now uses the
-canonical document for dashboard metadata, routing ids, rename, delete, and
-persistence refresh state instead of keeping a legacy dashboard assign as a
-shadow source of truth. Canonical document updates now enforce expected document
-versions and return a dashboard-version conflict instead of silently overwriting
-newer shared edits; the ops show page reloads the latest document when a stale
-write conflicts. Dashboard LiveView tests now seed dashboards through
-canonical document fixtures instead of legacy ops-dashboard widget fixtures.
-The legacy ops dashboard compatibility bridge has been retired, so the current
-storage and runtime path has one dashboard representation:
+plans after successful document writes. Canonical document updates enforce expected document versions and return a
+dashboard-version conflict instead of silently overwriting newer shared edits. Layout and widget
+edits write through `Cadence.Dashboards.PlacementEditor`. The storage and runtime path has one
+dashboard representation:
 `Cadence.Dashboards.Document`. Immutable `dashboard_versions` snapshots are now
 written transactionally on create/update and can be listed/fetched for audit and
 future rollback. The mutable dashboard row now carries version pointers
@@ -963,7 +942,7 @@ runtime-health collector reconstructs and stores the typed event as
 therefore becomes a typed dashboard-invalidation source, not only a telemetry
 log.
 
-Dashboard relevance is a domain policy, not LiveView glue.
+Dashboard relevance is a domain policy, not UI glue.
 `Cadence.Dashboards.RuntimeInvalidationRelevance` consumes
 `RuntimeInvalidation.Event` values and applies the dashboard refresh contract:
 
@@ -1028,18 +1007,12 @@ Backpressure and circuit breaking:
   cooldown before retrying aggressively
 - never allow a slow BYO source to block unrelated managed/local sources
 
-Current implementation status: `Cadence.Dashboards.RuntimeCoordinator` defines
-the pure dashboard-session state machine for refresh/backpressure policy. It
-decides when to start a resolve, coalesce repeated live ticks, suppress refresh
-while the dashboard is not in a live-refreshable state, cancel obsolete resolves
-on context changes, ignore stale completions, and record source failure/backoff
-inputs. It does not execute work or own processes; the ops dashboard LiveView
-now applies `:start_resolve` decisions through LiveView async tasks, accepts
-results only through coordinator completion decisions, records failed async
-exits as runtime degradation input, and pushes chart appends only after an
-accepted live-tick result. It also applies `:cancel_obsolete` decisions to
-cancel superseded in-flight async tasks while retaining stale completion checks
-as a second line of defense.
+Design intent: a pure dashboard-session state machine decides when to start a resolve,
+coalesce repeated live ticks, suppress refresh while the dashboard is not in a
+live-refreshable state, cancel obsolete resolves on context changes, ignore stale completions,
+and record source failure/backoff inputs, without executing work or owning processes. (A
+`RuntimeCoordinator` module with this role was used by the LiveView dashboard pages; it was
+deleted with them and the code has no such module today.)
 
 Source execution now has a first in-memory circuit-breaker layer through
 `Cadence.Dashboards.SourceCircuitBreaker`, wired at `SourceRegistry` after a
@@ -1281,8 +1254,10 @@ normalizes heterogeneous backends into one shape the widgets consume:
 **backends differ; Frames don't.** Long format is available for table/SQL-shaped
 results.
 
-The LiveView chart presenter turns one placement's primary telemetry Frames into
-an explicit versioned chart payload:
+A placement's primary telemetry Frames become an explicit versioned chart payload. The shape
+below is the design contract; the console builds its chart input from Frames in
+`frontend/apps/console/src/features/dashboards/chart/chart-input.ts`, and the exact shape there
+may differ:
 
 ```elixir
 %{
@@ -1321,8 +1296,6 @@ representative line, groups series by unit into y-axis scales, renders a compact
 series legend with units, lets operators toggle individual series and switch
 between unit-grouped and shared value axes, and keeps overlays/markers outside
 the series payload.
-Older flat point arrays are only a compatibility input at the browser hook
-boundary.
 
 Concrete shape:
 
@@ -3259,8 +3232,7 @@ Deferred from v0:
 
 Widgets render **client-side** (JS hook / canvas-SVG) fed normalized Frames
 over the wire — matching where the rich/interactive viz already lives
-(`TelemetryChart`/uPlot). Server-rendered HEEx remains for chrome and
-trivially-static cases. The plugin boundary is client-side.
+(the console's `features/dashboards/chart`). The plugin boundary is client-side.
 
 ### 10.4 Extensibility tiers (long-term)
 
@@ -3270,7 +3242,7 @@ kept as the long-term model:
 | Tier | What | Trust | Adds a new *primitive* (e.g. a globe)? | Authors |
 | --- | --- | --- | --- | --- |
 | **Spec / grammar** | declarative marks+encodings over Frame fields, drawn by a trusted client interpreter | data, safe | No — composes existing marks only | users / third parties / first-party |
-| **Code widget** | Elixir behaviour (HEEx) + JS hook | compiled-in, vetted | Yes | Cadence / partners |
+| **Code widget** | Elixir behaviour + client renderer | compiled-in, vetted | Yes | Cadence / partners |
 | **Sandboxed (WASM)** *(future)* | sandboxed compute → scene | sandboxed | Yes | third parties |
 
 The spec tier delivers Grafana's "add the widget I need" strength **as data** —
@@ -4037,7 +4009,7 @@ State should have a clear home:
 | time scrubber position | URL/session runtime context | no |
 | cursor/crosshair | client interaction state | no |
 | chart zoom/brush | client interaction state; promotable to runtime context | no |
-| edit form draft values | LiveView/editor state | not until save |
+| edit form draft values | console editor state | not until save |
 | resolved Frames | engine/runtime cache | no |
 | source warnings/watermarks | engine result | no |
 
@@ -4385,7 +4357,7 @@ Test layers:
 | Document/fixture tests | saved JSON documents validate, migrate, publish, revert, and tolerate unknown widgets/observables |
 | Widget registry tests | type lookup, option migration, binding validation, layout contract, drilldown contract, and graceful unknown behavior |
 | Runtime tests | cache keys, invalidation hooks, coalesced live ticks, cancellation, backpressure, circuit breaker states |
-| LiveView/UX tests | view/edit/publish/revert flows, resize validation, warning badges, side-panel evidence, context-preserving drilldowns |
+| Console/UX tests | view/edit/publish/revert flows, resize validation, warning badges, side-panel evidence, context-preserving drilldowns |
 | Migration/parity tests | current prototype dashboard scenarios render equivalent Tier 0 operational value through `Cadence.Dashboards` |
 
 Engine contract fixtures should be small and explicit:
@@ -4416,7 +4388,7 @@ At least one golden harness should cross the application boundary, not just the
 engine module boundary: load a checked-in dashboard JSON fixture, validate the
 document, plan the request, resolve through real source adapters with injected
 read functions, and run the resulting `PlacementFrames` through the same
-presenter code the LiveView uses. That harness should assert the stable contract
+presenter code the console uses. That harness should assert the stable contract
 summary: planned source requests, frame fields, frame metadata, watermarks,
 links, structured warnings/actions, and rendered widget data.
 
@@ -4470,13 +4442,7 @@ browser.
 As the dashboard surface grows, browser-level tests should stay deliberately
 scarce and product-facing: one full-stack proof per user-visible wiring
 contract, with permutations pushed into async engine/source/presenter/component
-tests. The current monolithic `ops_dashboard_live_test.exs` is useful evidence
-but an expensive default target; future maturity slices should split new
-full-stack proofs by workflow area instead of continuing to add every dashboard
-case to that serial module. Replacement-recovery browser proofs are the first
-example of that direction: they now live in a workflow-specific LiveView test
-file so local recovery work can run that surface without traversing the full
-dashboard console suite.
+tests.
 
 ## 12. Source readiness tiers (grounds the phasing)
 
@@ -4538,14 +4504,14 @@ The publish-readiness issue/action presentation boundary is domain-owned:
 `Cadence.Dashboards.PublishReadinessPresentation` derives issue IDs, messages,
 summary rows, flattened remediation targets, and typed `DashboardAction`
 metadata. Web modules may wrap or render that contract, but lifecycle payload
-generation does not depend on LiveView presentation code.
+generation does not depend on UI presentation code.
 
 The publish-readiness lifecycle payload itself is also a domain contract:
 `Cadence.Dashboards.PublishReadinessPayload` derives freshness state, issue
 summaries, source evidence contexts, flattened remediation targets, and typed
 remediation actions. `Cadence.Dashboards.record_dashboard_publish_readiness_check/7`
 accepts the dashboard document, validation result, and current summary, then
-builds the persisted payload before writing the lifecycle event. LiveView owns
+builds the persisted payload before writing the lifecycle event. The caller owns
 when to record the check and who performed it; the dashboard domain owns the
 persisted payload semantics.
 
@@ -4609,1453 +4575,25 @@ sources land incrementally behind it.
 
 ## 15. Implementation Baseline And Maturity Gaps
 
-Keep this section focused on architectural baseline and gaps.
+This section used to hold a dated, slice-by-slice implementation log written while the
+dashboards were rendered by LiveView pages (`CadenceWeb.OpsDashboard*Live`, `RenderItem`).
+Those pages, `RenderItem` and the legacy-document migration path are deleted; the console
+(`frontend/apps/console/src/features/dashboards`) is the only UI and calls the dashboards
+REST API and the dashboard channel. The log was removed because it described code that no
+longer exists. It is in git history of this file before 2026-12-09.
 
-Implementation status as of 2026-06-25: the dashboard feature is no longer a
-live-only wallboard prototype. It has a canonical dashboard document model, a
-query-planning engine, persisted source bindings, runtime cache boundaries,
-source health/watermark facts, and URL-backed runtime context controls. The
-remaining work is about determinism, explainability, source maturity, and widget
-coverage.
+What the backend provides today (see `apps/cadence/lib/cadence/dashboards/`):
 
-Current implementation baseline:
+- `Document` is the canonical dashboard representation; `DocumentStore` persists it with
+  immutable versions and enforces expected document versions on write.
+- `PlacementEditor` applies layout and widget edits to document placements.
+- `Engine` plans requests from `TimeContext`, `ScopeContext`, `DataContext` and
+  `LimitContext`, resolves them through the source adapters and returns `Frame`s with
+  watermarks, warnings and evidence; `RenderWidget` presents a placement's frames.
+- `WidgetRegistry` and the data-source registry define widget types and sources.
 
-| Area | Exists today |
-| --- | --- |
-| Document model | `Cadence.Dashboards.Document` is the canonical dashboard representation. `DocumentStore` persists document JSON through `ops_dashboards`, writes immutable `dashboard_versions`, tracks latest/draft/published pointers, supports publish/revert/archive/restore lifecycle flows, and records dashboard lifecycle events. The legacy dashboard compatibility bridge has been retired. |
-| Editing and presentation | Ops list/new/show LiveViews use canonical dashboard APIs. Layout/widget mutations go through `PlacementEditor`; render paths use `RenderItem` and `RenderWidget`; version history and lifecycle activity are visible in the dashboard toolbar. |
-| Runtime contexts | Engine planning normalizes document defaults, URL/session runtime state, and placement overrides into `TimeContext`, `ScopeContext`, `DataContext`, and `LimitContext`. `DataContext.view` is the typed data-management read view (`:canonical`, `:as_recorded`, `:all_revisions`, `:recomputed`) and participates in cache identity, telemetry selection policy, data-link provenance, telemetry explore links, source-overlay evidence, frame metadata, non-canonical view warnings, and URL-backed runtime controls. The ops show page has URL-backed live/archive/replay-run time modes, data realm/source-binding controls, data-view controls, limit semantics controls, and a generic `scope_kind`/`scope_id` URL contract. Planned source requests normalize execution axes per logical source: temporal telemetry and limits use receipt time, events use occurrence time, and non-temporal latest reads preserve the dashboard display axis. `ScopeContext` carries typed mission, spacecraft, contact, ground-station, source-endpoint, transport, and link ids. Legacy spacecraft context remains supported through `spacecraft_id`; explicit mission and contact scopes are validated against the current mission before reaching the engine. `replay_run` requires `replay_run_id`, defaults implicit data realm resolution to replay instead of document-level flight defaults, is exposed in engine/runtime diagnostics, appears in data-link inspector context, is preserved in dashboard copy/explore links, and is treated as a snapshot/non-appendable mode. |
-| Engine and contract | `Engine.plan/1` and `Engine.resolve/2` batch placement source requests, execute logical sources through `SourceRegistry`, fan results back to placement frames, and can opt into strict dashboard contract validation for planned requests and source results. `WidgetFrameContract` resolves registry primary-frame specs against placement bindings during document validation and planning; source overrides are allowed only when the widget contract declares the source, accepted shape, sampling mode, and logical products. |
-| Runtime cache and refresh | `RuntimeCacheKey`, `RuntimeCache`, `SourceResultPreflight`, `FrameMaterializer`, `RuntimeCoordinator`, and `RuntimeInvalidation` provide plan/source-result/frame cache identity, cache storage, freshness preflight, materialized-frame caching, refresh/backpressure decisions, and explicit invalidation boundaries. |
-| Source bindings and TSDBs | `Cadence.Management.DataSources` persists definitions and bindings, records lifecycle facts, supports managed and BYO TSDB policy, and uses non-secret credential references for customer-owned sources. `Cadence.Control.DataSources.ManagedQuestDBProvisioning` can plan and apply org/mission-isolated QuestDB provisioning through the schema migrator while recording redacted physical-isolation evidence; its job service queues the same operation with normal failure/retry state; and the `cadence.data_sources.managed_questdb_provision` Mix task exposes plan/apply execution for ops automation. QuestDB is the first concrete managed TSDB target for local telemetry storage and native decimation. |
-| Source health, watermarks, revision decisions, and backfills | Source health events/status, source watermark events/status, telemetry observation identity decision events, and telemetry backfill/import lifecycle events exist. `SourceRegistry.facts/2` can fetch current source facts before frame resolution; telemetry and limits expose best-effort freshness/watermark information and cache preflight evidence. Source-health transition events, source-watermark movement events, telemetry revision decision events, and backfill/import lifecycle events can be queried by source identity and observed/source-time window for dashboard overlays. |
-| Logical sources | Telemetry supports latest, bounded history, source-binding provenance, segmented historical binding intervals, typed data-management read views, and native QuestDB decimated envelopes when the selected source advertises the capability. Limits supports latest state, observed event history, governed definition intervals, and non-observed semantics guardrails. Events supports contact intervals, mission timeline annotations, source-health transition event overlays, source-watermark movement event overlays, telemetry revision decision event overlays, and telemetry backfill/import lifecycle overlays. Operational observables exist as a first-party logical source seam with a v0 semantic registry for Cadence-produced observables such as transport bit rate, transport execution state, RF lock state, frame sync state, RF SNR, RF Doppler, connection state, antenna pointing state, contact phase, command queue depth, and ingress latency; the registry distinguishes semantic definitions from currently backed ids. `contacts.phase` resolves as a latest matrix from contact projections and as event-history state segments from scheduled/realized contact lifecycle rows; it is selectable as an operational-observable status-matrix, data-table, or state-timeline binding and renders with contact-aware phase/kind/status presentation plus contact DataLinks where available. `comms.transport.execution_state` resolves from canonical operational-event transport execution intervals as an event-history Frame with explicit start/end times, normalized execution states, transport/contact/path context, and transport-execution interval evidence for state timelines. `comms.transport.connection_state` and `ground.station.connection_state` are backed through configured transport/source-endpoint resources plus canonical operational-observable state events or optional runtime snapshots; they render with connection-aware state/adapter/status/target presentation, can emit event-history state segments from timestamped facts, carry link identity when a transport/source-endpoint fact is tied to a link assignment, and preserve unknown state rather than confusing setup existence with live connectivity. `ground.station.antenna_pointing_state` is backed through configured ground-station/source-endpoint resources plus canonical generic operational-observable state events; it emits latest and event-history Frames with pointing/acquisition state, normalized antenna-state coloring, source-endpoint/link context when available, and native antenna-pointing interval evidence. `link.rf_lock_state` and `link.frame_sync_state` are backed through configured transport/link resources plus canonical operational-observable state events or optional timestamped RF snapshots; they emit generic operational-state latest and event-history Frames with `state`/`normalized_state`, link-state coloring, and link/source-endpoint/ground-station context. Link RF metrics including `link.snr_db`, `link.eb_n0_db`, `link.symbol_rate_sps`, and `link.doppler_hz` are backed through configured transport/link resources plus canonical operational-observable metric sample events or optional RF metric snapshots; they emit link-scoped latest metric Frames with metric-specific units and raw-series wide Frames for metric history. `comms.transport.downlink_bitrate` and `comms.transport.uplink_bitrate` resolve from configured transports plus canonical operational-observable metric sample events or optional metric snapshots as latest rows and raw-series wide Frames, carrying link identity when available and keeping directional series distinct. `commanding.queue_depth` resolves from pending command queue entries with mission, source-endpoint, spacecraft, contact, and multi-id scoped counting; multi-scope rows are represented as aggregates over the full scope-id set instead of being mislabeled as the first selected id. `ingress.processing_latency_ms` resolves from canonical operational-observable metric sample events with process-local runtime-health ingress profiler samples overlaid for live reads. Connection-state, antenna-pointing-state, RF-lock-state, frame-sync-state, RF metrics, transport-bit-rate, ingress-latency, and transport-execution operational Frames can filter rows by link scope as well as mission, spacecraft, contact, ground-station, source-endpoint, and transport scope where the backing rows carry those identities. Latest operational-observable rows carry `freshness_state`, `age_ms`, `freshness_policy`, `freshness_checked_at`, and stale/unknown warning metadata, so old or missing contact, connection, metric, queue, and runtime samples render as stale/unknown instead of current. Value tiles, time-series charts, status matrices, and data tables can render these backed operational metrics through declared widget-frame source overrides; state timelines can render backed operational event-history state Frames, including contact phase, connection/RF state, antenna pointing state, and transport execution state. Time-series bindings are metric-only and render operational wide Frames through the same chart presenter used for telemetry. Operational latest metric Frames and metric-history Frames carry resource DataLinks on the frame and value field, a primary `resource_link_id` where a chart series needs one, and operational-event frame evidence for canonical metric samples, so chart series and individual points can drill into the backing transport/source-endpoint/ground-station while the frame evidence panel can explain which event facts produced the series even when there is no telemetry sample id. Status matrices and data tables can bind mixed latest operational observables, with the source returning separate contact, connection, metric, and generic state product frames that the presenter flattens into one widget model. Unsupported widget/source pairings become `unsupported_widget_frame_contract` warnings, and missing snapshots stay `nil`/no-data rather than being coerced to `0 bit/s`. |
-| UI diagnostics | The dashboard shows engine degraded state, placement warnings, source-health/freshness summaries, source execution/circuit details, runtime invalidation diagnostics, cache provenance, data links, evidence panels, widget lifecycle states (`ready`, `no_data`, `stale`, `partial`, `error`, `unsupported`), data-management view/revision badges, multi-series time-series payloads rendered from all primary telemetry Frames, decimated min/max envelope bands, unit-aware chart legend/axis grouping, chart point clicks for telemetry samples and operational resource links, operator controls for series visibility and grouped/shared value axes, first-party data-table rows for latest telemetry and operational-observable Frames, row-level product/source diagnostics for mixed operational latest Frames, row-level operational resource inspector links for transport, source-endpoint, and ground-station identities carried by connection/metric/generic-state Frames and operational state-timeline rows, operational resource inspectors with cross-resource related links plus source-inventory/source-health actions, data-source inventory deep links that preserve transport/source-endpoint/ground-station/link focus context and render a visible operational-resource context panel with setup links where setup routes exist, resolved setup names where the referenced transport/source-endpoint/ground-station/link still exists, routing-rule setup navigation for materialized link-assignment focus, first-class ground-station setup navigation plus inferred/missing/unverified fallback for legacy metadata-backed station context, first-party state-timeline lanes for Limits event-history Frames with row-level limit-event/definition/sample/point inspector links where resolvable, first-party state-timeline lanes for operational contact-phase, connection-state, generic-state, and transport-execution event Frames with contact/resource inspector links where resolvable, first-party event-timeline rows for Events source event/interval Frames with row-level mission/contact/source/data-management inspector links where resolvable, and chart overlays for limit-definition intervals, source-binding intervals, source-health transitions, source retention gaps, frame-derived source watermark cursors, persisted source-watermark movement events, persisted telemetry revision decision events, persisted backfill/import lifecycle events, and telemetry correction/backfill ranges derived from frame revision metadata. |
-
-Recent rendered command-queue coverage proves `commanding.queue_depth` across
-aggregate and scoped operational paths: two pending queue entries and one
-released entry render as a mission-scoped value of `2`, the aggregate row
-intentionally exposes no resource DataLink, and frame evidence/copy routes
-preserve placement, source request, logical source, data source, source binding,
-and mission scope. Source-endpoint scoped status-matrix, value-tile, and
-data-table coverage now prove queue-depth filtering counts only pending commands
-for the selected endpoint, including a fresh `0 commands` row when another
-endpoint has pending commands and the selected endpoint only has released
-commands. Scoped rows and value tiles expose a source-endpoint DataLink and
-preserve source-endpoint scope through the resolved inspector, route, copy
-payload, source status, and frame evidence. The value-tile presenter also keeps
-source request, logical source, data source, source binding, and dashboard query
-scope context on operational point-shaped data so widget-level frame evidence is
-both source-bound and scoped to the active query. Single selected scopes travel
-as `scope_id`/`selected_scope_id`; multi-selected dashboard scopes use
-`scope_ids`/`selected_scope_ids` so the selected resource and comparison set
-remain distinct.
-Selected refs also preserve related operational-resource context carried by the
-clicked row or frame, such as transport rows that include source-endpoint,
-ground-station, and link identities, so follow-on evidence panels, copy links,
-and comparison handoffs do not have to infer those relationships from the
-current route alone. The same context is serialized into the selected-ref query
-params when a side panel opens, so copy/deep links can restore the selected
-resource without dropping its related endpoint, station, or link identity. When
-the runtime query changes to the same concrete scope kind, restored selections
-are kept only if the selected resource id still belongs to the current scope set;
-mission or other aggregate scopes can still inspect child resources without
-pretending the route itself is scoped to that child. If the selected resource
-leaves the active same-kind scope set, stale-selection cleanup clears the
-selected-resource query keys while preserving the new runtime scope.
-Source and presenter coverage also proves stale source-endpoint command-queue
-rows retain their scoped resource link and stale lifecycle instead of dropping
-back to a mission aggregate or losing the row-level resource identity.
-
-Recent source coverage distinguishes an empty command queue from missing backing
-evidence: a successful command-queue read with no pending entries renders a
-fresh `0 commands` aggregate, while command-queue reader failures fail closed as
-`source_unavailable` instead of being coerced into an empty queue. Multi-id
-command-queue scopes are also treated as aggregate rows over the selected scope
-set, so a multi-spacecraft dashboard does not label a two-spacecraft count as
-only the first spacecraft. The engine/presenter contract now proves that failure
-path produces no command queue frame, emits dashboard and placement
-`source_unavailable` warnings, and renders the data-table widget with an
-unavailable source status instead of a misleading zero-count row.
-
-Recent source coverage distinguishes no current contact phase rows from missing
-backing evidence: successful scheduled/realized contact reads with no rows
-produce an empty latest `contacts.phase` Frame with no warnings, while contact
-reader failures fail closed as `source_unavailable` instead of being coerced
-into an empty contact-phase result.
-
-Recent rendered contact-phase coverage proves `contacts.phase` as an
-operational state-timeline under contact scope: a realized scheduled contact
-renders scheduled and realized phase rows in the same contact lane, unrelated
-contacts are filtered out, the realized row opens the resolved contact
-DataLink while preserving the selected contact scope, and frame evidence/copy
-routes preserve placement, source request, logical source, data source, source
-binding, and contact scope.
-Replay-rendered contact-phase coverage now proves the same contact-projection
-timeline can run under a replay data context: rows, realized-contact DataLinks,
-frame evidence, route params, and copy payloads preserve replay realm, selected
-replay run, operational data source, replay operational-observables binding,
-dataset, and contact query scope. This is a replay-context propagation proof
-for scheduled/realized contact projections; it does not yet make contact
-projection rows durable replay-run products the way canonical operational-event
-contact intervals are.
-Mission-scoped rendered coverage now proves the default operator view can show
-contact-phase lanes without a contact-specific URL: scheduled and realized
-contacts for the active mission render together, a different mission's contact
-is absent, scheduled-contact DataLinks resolve from the mission query, and row
-frame evidence/copy routes preserve mission scope plus operational source
-context.
-Recent multi-contact coverage extends that state-timeline contract beyond
-single-contact scope. The source now filters latest and event-history
-`contacts.phase` rows through the full selected contact id set, and rendered
-browser coverage proves alpha and beta contact lanes render while gamma is
-filtered out. Clicking a non-primary beta contact DataLink now keeps the
-dashboard query as contact `scope_ids` while selecting beta as the clicked
-contact, and row frame evidence/copy routes preserve
-`scope_ids`/`selected_scope_ids` without collapsing the comparison scope back to
-the primary contact.
-Recent spacecraft-scoped contact-phase coverage proves that contact phase does
-not have to be directly dictionary-bound or spacecraft-keyed to participate in
-spacecraft dashboards. The source resolves setup-backed source endpoints for
-the selected mission, filters scheduled/realized contact rows through each
-contact path's `source_endpoint_refs`, and admits only contacts whose endpoint
-is owned by the selected spacecraft. Rendered browser coverage opens the same
-state-timeline under a spacecraft route, verifies the beta spacecraft contact
-lane is absent, opens the realized contact DataLink, and proves row frame
-evidence/copy routes preserve the spacecraft query via legacy `spacecraft_id`
-while the clicked contact remains represented by the selected-scope metadata.
-Recent operational-resource contact-phase coverage closes the same loop for
-source-endpoint and ground-station scopes. Direct source-endpoint scope filters
-contact rows by the contact's declared endpoint refs; ground-station scope first
-resolves setup-backed endpoints and then admits only contacts whose endpoint
-metadata points at the selected station. Rendered browser coverage proves both
-scopes preserve normal `scope_kind`/`scope_id` query context through realized
-contact DataLinks, row frame evidence, and copy payloads.
-Multi-resource contact-phase coverage now proves the comparison version of the
-same contract. Alpha+beta source-endpoint and ground-station scopes render both
-selected contact lanes, filter out gamma, and preserve the full operational
-resource set as `scope_ids`/`selected_scope_ids` when opening a non-primary beta
-contact DataLink or row frame evidence.
-
-Recent source coverage for link-scoped RF metrics proves configured links with
-no current RF metric snapshot produce degraded `nil` metric rows with
-`missing_snapshot` evidence and setup-resource DataLinks instead of being
-coerced to `0 dB` or disappearing from the latest matrix.
-
-Recent source coverage for operational metric history proves configured RF SNR,
-RF Eb/N0, and transport bit-rate series preserve metric-specific wide Frames,
-and that no-sample windows produce zero-point wide Frames that still preserve
-chart metadata and transport/source-endpoint/ground-station DataLinks, while
-metric-history reader failures fail closed as `source_unavailable` instead of
-being coerced into empty series.
-Mixed metric-history requests with some populated series and some empty series
-are treated as partial data: the source keeps the returned point series, keeps
-empty series out of the chart payload, stamps `:partial_data` warning metadata,
-and preserves frame evidence back to the canonical metric sample events that did
-produce data.
-
-The operational-observables source capability contract now advertises explicit
-metric-history bindings: `link.snr_db`, `link.eb_n0_db`, and
-`link.symbol_rate_sps` resolve to `:link_rf_metric_history`/`:link_rf`;
-transport bit-rate ids resolve to
-`:transport_bitrate_history`/`:transport_bitrate`; and
-`ingress.processing_latency_ms` resolves to
-`:ingress_processing_latency_history`/`:runtime_ingress`. Mixed operational
-metric-history requests can still enter through the generic
-`:operational_metric_history` capability, but the source returns
-product-specific wide Frames so renderers, DataLinks, and future source
-registries do not have to infer product family from an observable string.
-The dashboard editor now consumes the same capability metadata for operational
-time-series pickers, grouping raw-series choices by source product family and
-emitting stable product/product-family DOM attributes for selected and available
-observables.
-Publish-readiness actions now round-trip unsupported operational source
-capabilities back into the same picker metadata, preserving requested source
-products and product families so source capability loss is visible at the
-affected raw-series option instead of only in a generic source warning.
-Rendered unsupported-scope coverage now proves the planner's
-`unsupported_observable_scope` guard reaches the operator surface: mission-scoped
-value-tile and raw time-series widgets requesting transport bit-rate are blocked
-before source execution, render unsupported lifecycles and lifecycle-tagged body
-notices with the warning code on the widget and dashboard warning strip, and
-expose no chart hooks, chart-point links, or value DataLinks for the mis-scoped
-observable.
-Context-bound point widgets now also preserve blocking source failures before
-any primary frame exists. A retention-gap source warning returns an
-engine-backed point-shaped widget contract with `retention_gap`
-lifecycle/source status instead of falling through to unresolved or generic
-no-data presentation. Telemetry source execution failures on latest and
-bounded-history paths return engine-backed value-tile, data-table,
-status-matrix, and time-series contracts with widget lifecycle `error` and
-source state `unavailable`, keeping those semantics distinct while rendering a
-blocked source failure notice. Rendered browser coverage proves those shells
-preserve source evidence routing/copy context, avoid leaking nil
-source-empty-reason attributes, and still avoid invented values, sample
-DataLinks, placeholder rows, row frame-evidence controls, chart hooks, chart
-markers, or synthetic point series. Partial bounded-history time-series reads
-render only returned observable series, keep missing observables absent, and
-preserve chart-point telemetry-sample DataLinks for the returned points with
-selected placement, source binding, and data source context. The rendered telemetry time-series path also
-proves degraded source health remains a source-status concern, not a data
-suppression concern: fresh bounded-history data still mounts a chart and source
-evidence/copy routes preserve the degraded source state. Chart point clicks in
-that degraded state still resolve to persisted telemetry-sample DataLinks with
-the selected placement, source binding, and data source intact. Stale bounded-history
-ranges with an explicit freshness policy keep chart data rendered while chart
-point DataLinks still resolve to persisted telemetry samples with source binding
-and data source context; the widget lifecycle, source badge, and evidence/copy
-routes preserve the stale source state. Unknown source-watermark reads follow
-the same chart and chart-point DataLink preservation rule but keep the source
-state `unknown`, with `watermark_unknown` warnings and evidence/copy routes
-preserving unknown freshness instead of mislabeling it as fresh or stale. Retention-gap bounded-history ranges also
-keep returned chart data and chart-point telemetry-sample DataLinks rendered,
-but the widget lifecycle, source badge, markers, and evidence/copy routes
-preserve `retention_gap` because the requested window begins before available
-source retention. Healthy empty
-bounded-history ranges render as explicit `no_data` time-series widgets with
-source evidence and no chart hooks, point links, markers, or synthetic series.
-
-Recent rendered browser, golden, and presenter coverage proves those zero-point
-operational metric-history Frames remain engine-backed chart inputs: time-series
-backfill emits no point series, but widget data keeps a `no_data` lifecycle with
-operational source, binding, data-source, replay-run or archive time mode, and
-link/transport scope context instead of treating the frame as unsupported or
-absent. The rendered browser path now also opens no-data query and source
-evidence for link-scoped RF SNR, Eb/N0, and mixed SNR/symbol-rate metric
-histories, transport-scoped bitrate history, and source-endpoint-scoped
-ingress-latency history, preserving logical source, data source, source binding,
-replay run when present, source state, active dashboard scope, execution scope
-where the placement overrides context, and copy/deep-link context.
-The same browser-backed replay fixture now proves partial mixed RF and transport
-bit-rate metric history: a replay run containing SNR samples but no symbol-rate
-samples renders the mixed RF widget with `partial` lifecycle/source status, and
-a replay run containing downlink bit-rate samples but no uplink samples renders
-the transport bit-rate widget with the same partial semantics. Both paths return
-only the populated chart series, omit the missing series instead of fabricating
-points, and keep operational-resource chart DataLinks plus operational-event
-frame evidence for the returned metric samples.
-Focused presenter and render-model coverage now also proves the complementary
-populated-stale case: RF metric-history Frames with stale freshness still emit
-raw-series chart points and operational resource DataLinks, while widget data and
-shell attributes preserve `stale` lifecycle/source status, replay/source-binding
-and data-source identity, link scope, freshness state, and source-endpoint
-context for diagnostics and browser assertions.
-
-Recent source coverage for ground-station connection state proves configured
-source endpoints with no current connection snapshot produce degraded
-`unknown` ground-station rows with `missing_snapshot` evidence and
-source-endpoint/ground-station DataLinks instead of implying live connectivity
-from setup existence.
-
-Recent source coverage for transport connection state proves configured
-transports with no current connection snapshot produce degraded `unknown`
-transport rows with `missing_snapshot` evidence, link context, and
-transport/source-endpoint/ground-station DataLinks instead of implying live
-connectivity from setup existence.
-
-Recent rendered connection-state coverage proves mission-scope aggregation for
-`comms.transport.connection_state` and `ground.station.connection_state` state
-timelines. The operational-observable catalog now declares mission as a valid
-aggregate scope for both ids, and the engine admits a mission-scoped request
-instead of producing `:unsupported_observable_scope`. A rendered browser smoke
-seeds multiple transports and ground-station endpoints in the same mission,
-renders all transport and ground-station lanes in one state-timeline widget,
-keeps resource DataLinks on the individual rows, and preserves mission scope,
-source request, logical source, data-source, and source-binding context through
-frame evidence and copy payloads.
-
-Recent rendered connection-state coverage also proves transport-scope filtering
-for the same state-timeline widget. The browser smoke seeds alpha and beta
-transport/station connection facts, ties the selected ground-station connection
-facts to the selected transport id, opens the dashboard with
-`scope_kind=transport`, and verifies that beta transport/station lanes are
-filtered out while the selected transport and ground-station lanes keep row
-DataLinks, native interval evidence, source request, logical source,
-data-source, source-binding, and transport-scope route/copy context.
-
-Recent rendered connection-state coverage now proves source-endpoint-scope
-filtering as well. The browser smoke seeds alpha and beta source endpoints,
-transport connection facts, and ground-station connection facts, opens the
-dashboard with `scope_kind=source_endpoint`, and verifies that only rows tied to
-the selected endpoint remain. The selected transport and ground-station lanes
-preserve row DataLinks, native interval evidence, source request, logical
-source, data-source, source-binding, and source-endpoint-scope route/copy
-context.
-
-Recent rendered connection-state coverage now also proves link-scope filtering.
-The browser smoke seeds alpha and beta link assignments through transport and
-ground-station connection facts, opens the dashboard with `scope_kind=link`, and
-verifies that only rows tied to the selected link remain. The selected transport
-and ground-station lanes preserve row DataLinks, native interval evidence,
-source request, logical source, data-source, source-binding, and link-scope
-route/copy context.
-
-Recent rendered connection-state coverage now proves multi-transport scope
-filtering through `scope_ids` as well. The browser smoke opens the dashboard
-with two selected transport ids, verifies that both selected transport and
-ground-station lanes render, verifies that a third unselected
-transport/ground-station pair is filtered out, and preserves the multi-id scope
-through the rendered root attributes, frame evidence, native interval evidence,
-source request, logical source, data-source, source-binding, and route/copy
-context. Multi-select route context intentionally carries `scope_ids` and omits
-single `scope_id`, so evidence consumers can distinguish one selected resource
-from a comparison set.
-
-The same rendered path now covers multi-source-endpoint scopes. Browser smoke
-opens `scope_kind=source_endpoint` with alpha and beta endpoint ids, proves the
-selected endpoints' transport and ground-station connection lanes render while a
-gamma endpoint is filtered out, and verifies non-primary beta transport and
-ground-station row DataLinks, frame evidence, and native interval evidence
-preserve the dashboard `scope_ids` set separately from the clicked
-transport/ground-station selected resource identity.
-
-Recent runtime-control coverage now makes that multi-entity scope model
-operator-reachable. The dashboard context selector can search scheduled
-contacts and setup-backed operational resources, expose a batch action for the
-visible results of a kind, patch the route with `scope_kind` plus
-comma-delimited `scope_ids`, render the selected multi-scope badge/root
-attributes, and clear back to the dashboard default context. This keeps the URL
-grammar, engine scope context, visible control state, and clear/deep-link
-behavior aligned for multi-spacecraft, multi-contact, multi-ground-station,
-multi-link, multi-transport, and multi-source-endpoint scope sets.
-
-Recent DataLink/evidence preservation work closes the main follow-on edge case
-for multi-scope dashboards. Rendered DataLink controls now derive event attrs
-from `ScopeContext.primary`, selected refs for operational-resource links use
-the clicked resource as `selected_scope_id`, and the surrounding dashboard route
-continues to carry the full `scope_ids` set. Query-restored selections match
-against that set instead of treating non-primary resources as stale. Browser
-coverage now opens a beta transport row inside an alpha+beta transport scope and
-proves the side panel remains active while the URL/copy payload preserve both
-`scope_ids` and `selected_scope_ids`. State-timeline row frame-evidence actions
-also carry the active dashboard query scope separately from the row's operational
-resource identity, so a non-primary row can open evidence without collapsing the
-route/copy payload back to a single primary scope. Evidence root attrs, widget
-source evidence params, widget-level point/time-series frame evidence actions,
-status-matrix/data-table row evidence actions, and source-context actions also
-preserve the comma-delimited scope set where the dashboard query is multi-scope,
-so copy links and evidence inspectors can distinguish a single selected
-transport/link/source endpoint from a selected comparison set.
-
-Recent source coverage for frame-sync state proves configured links with no
-current frame-sync snapshot produce degraded `unknown` rows with
-`missing_snapshot` evidence and transport/source-endpoint/ground-station
-DataLinks instead of implying synchronized state from setup existence.
-
-Recent rendered ingress-latency coverage proves
-`ingress.processing_latency_ms` as an ingress/runtime operational observable.
-The current migration implementation seeds durable metric-event samples for two
-source endpoints and proves filtering, DataLinks, frame evidence, and copied
-scope. ADR-019 retains those source and presentation contracts while replacing
-the per-result operational-event backing with runtime-health and metrics/history
-sources.
-Latest ingress latency also preserves endpoint row identity under
-multi-spacecraft scope: source and rendered browser coverage seed alpha, beta,
-and unselected gamma endpoint samples through the telemetry write path, filter
-latest rows to the selected spacecraft set, keep rows keyed to source endpoints
-rather than spacecraft aggregates, and preserve the surrounding spacecraft
-`scope_ids`/`selected_scope_ids` through endpoint DataLinks, frame evidence,
-routes, and copy payloads.
-Contact-scoped ingress latency is now an explicit source and rendered contract.
-The current migration path promotes contact ids from raw-evidence metadata into
-metric samples; the target metrics/history source must preserve the same query
-context without using high-cardinality metric labels. The source filters latest
-and raw-series history frames by contact id, and status-matrix rows preserve both
-the endpoint resource identity and `contact_id`. Rendered browser coverage opens
-a dashboard with `scope_kind=contact`, proves unrelated contact samples are
-filtered out, exposes the row contact DataLink inspector, and preserves contact
-scope through selected URL state, frame evidence, and copy payloads. Latest
-contact DataLinks can survive as URL-selected refs even when the row does not
-carry a timestamp selection; contacts remain scope-bound, but they are not
-treated as timestamp-bound observation refs.
-Ingress latency is also backed as metric history: source, golden, and rendered
-browser coverage now prove a multi-source-endpoint scoped raw-series time-series
-widget resolves durable ingress latency samples from the telemetry write path,
-filters non-selected endpoints out of the chart backfill, mounts uPlot,
-preserves flight source/binding context, carries point-level source-endpoint
-DataLink metadata, opens the rendered source-endpoint DataLink inspector/copy
-payload, and preserves source-bound plus query-scoped widget-level frame
-evidence through `scope_ids`/`selected_scope_ids` route and copy parameters.
-Rendered replay and archive no-data coverage also proves a source-endpoint
-scoped ingress-latency history widget blocks chart mounting when no samples
-exist in the selected time window, renders `no_data` lifecycle/source state with
-`scope_no_data`, and preserves operational source, data source, source binding,
-realm, replay-run context when present, source-endpoint execution scope, query
-evidence, source evidence, and copy/source-inventory routes without inventing
-point DataLinks.
-Rendered degraded-source replay coverage proves the complementary populated
-case: ingress-latency history still mounts a chart and renders returned
-source-endpoint samples while the widget reports degraded source health, keeps
-source data state `ready`, renders the degraded source badge, and exposes a
-source-health transition marker with source-health event DataLink context for
-the replay source binding/run.
-Rendered source-unavailable archive coverage proves the hard-failure case:
-when the ingress-latency history reader cannot answer, the widget reports
-`error` lifecycle and unavailable source state, blocks chart hooks, uPlot,
-markers, point links, and backfill series, preserves source-endpoint execution
-scope plus operational source/data-source/source-binding context, and keeps
-query/source evidence routes and copy payloads anchored to the failing source
-request.
-The same rendered path now proves partial multi-source-endpoint semantics:
-when the selected scope set includes an endpoint with no ingress-latency samples,
-the source emits an empty series for that endpoint, the widget renders
-`partial` lifecycle/source state with ready returned data, the chart keeps only
-the populated endpoint series, and chart point DataLinks do not invent targets
-for the missing endpoint.
-That rendered path also proves the widget shell source-status attrs and query
-diagnostics carry logical source, data source, binding, realm, archive
-receipt-time axis, source-endpoint scope kind, and the full selected
-`scope_ids` set, while query evidence normalizes a selected
-`source_endpoint` scope into `selected_source_endpoint_id` for evidence panel
-routes and copy payloads.
-The default reader now
-also consumes durable operational-observable metric sample events for live and
-replay reads, keeping selected replay-run source contexts isolated from live and
-unrelated replay metric samples; focused source coverage also proves live reads
-overlay process-local runtime-health ingress samples onto durable metric samples
-by choosing the newest sample per ingress resource, older live samples do not
-hide fresher durable samples, and absent durable/live samples produce an empty
-no-data frame instead of an invented missing metric row, while replay reads
-remain durable-only. Successful
-telemetry ingress persistence now emits those durable metric sample events with
-source-endpoint, spacecraft, evidence, and timing metadata.
-
-Remaining maturity gaps:
-
-1. **Replay is context-aware, not a full replay workflow.** Dashboard URLs can
-   carry `time_mode=replay_run` and `replay_run_id`, and the engine preserves
-   replay context through runtime diagnostics, data-link inspectors, dashboard
-   copy links, telemetry explore links, source freshness warnings, and source
-   resolution/execution warnings, frame metadata, and source overlay markers.
-   Source watermark adapters now receive replay identity, frame-derived
-   watermark objects carry replay identity, and source evidence URLs/copy links
-   preserve replay/time/requested-source context from overlay clicks. Source
-   selection, source-result cache keys, and frame cache keys treat replay-run
-   data as snapshot replay data rather than flight data when no explicit data
-   realm overrides the request. Runtime
-   controls now expose a persisted replay-run selector, replay window/progress
-   metadata, replay-run status/sample-count metadata, unlisted deep-link
-   fallback, and a replay-preserving scrub-to-selected-datum command. Browser
-   coverage now proves replay mode, replay-run id, persisted replay-run
-   metadata, replay window metadata, copy/deep-link hydration, and scrubbed
-   route patches survive the live authenticated route. Telemetry latest/history
-   execution now carries `replay_run_id` into source filters and resolves replay
-   latest values from replay-scoped history rather than live current values.
-   Source selection now treats replay mode as an explicit replay contract:
-   missing `replay_run_id`, explicit flight realm/source selection, and missing
-   replay bindings produce replay-specific warnings with source-readiness
-   actions that preserve replay context. Limits latest/history/compare requests
-   now carry replay identity through source options, and replay latest limits
-   read replay-scoped event history instead of the live latest-state projection.
-   Events contact/timeline requests now carry replay realm, data source, source
-   binding, dataset, and replay-run identity through frame metadata and reader
-   options. Operational-observable requests carry the same replay identity
-   through frame metadata, DataLink context, and reader options, including
-   connection-state, RF-lock, and frame-sync state-history readers. The
-   default transport execution, connection-state, RF-lock, and frame-sync source
-   readers now scope canonical operational events by replay run while excluding
-   replay rows from live history. Completed replay runs now project
-   managed capability/action/timer runtime records into
-   replay-scoped canonical operational events, and replay mission-timeline reads
-   project those managed runtime facts through the canonical mission-event
-   projector. Browser smoke coverage now proves replay-specific limit-analysis
-   buckets expose selected replay-run clock evidence in the live authenticated
-   dashboard, and separately proves replay-managed runtime mission timeline rows
-   preserve selected replay-run/source context through the rendered event
-   timeline, projected mission-event inspector, and canonical operational-event
-   handoff.
-   Browser coverage also proves replay contact interval rows preserve selected
-   replay-run/source context through the rendered event timeline and resolved
-   contact and canonical operational-event inspectors, including patched
-   route/copy payloads that preserve selected contact, operational event,
-   replay run, and source binding identity. Rendered `contacts.phase`
-   state-timeline coverage now separately proves replay context propagation for
-   contact projection rows, realized-contact DataLinks, and frame evidence while
-   keeping the stronger replay-isolation claim with canonical operational-event
-   contact intervals. Source-capability
-   posture rows in the event timeline now carry the canonical operational-event
-   id and filter their widget DataLinks against that id instead of treating the
-   posture source record as a mission event; LiveView coverage proves those
-   rendered row links open the canonical operational-event inspector and preserve
-   route/copy selected-ref context. Source-capability posture, source-health,
-   source-watermark, and native transport capability/action/timer canonical
-   event ids are now replay-scoped, and source-record uniqueness is
-   replay-scoped, so the same source record can be preserved independently for
-   live and multiple replay runs instead of being overwritten at the event-store
-   boundary. Operational-observable event-history Frames now carry source
-   operational-event DataLinks alongside resource DataLinks, and rendered replay
-   RF, connection-state, and transport-execution state-timeline rows can open the
-   canonical source event directly while preserving replay/source-binding route
-   and copy context.
-   Transport execution interval projections now also preserve replay-scoped
-   source event ids. Connection-state, RF-lock, and frame-sync
-   state snapshots now use typed canonical source-record families while keeping
-   the existing operational-observable state Frame contract. RF-lock and
-   frame-sync facts now also project into native link RF intervals that close
-   within each RF state family, and transport/ground-station connection facts
-   project into native connection-state intervals. The default dashboard
-   connection-state, RF-lock, frame-sync, and transport-execution history frames
-   now preserve interval ids, source operational-event ids, and typed interval
-   evidence refs for those native projections, so operators can follow
-   projected connection/RF/transport rows back to the interval and source event
-   that produced them. Transport-execution frames also carry source-endpoint,
-   ground-station, and link context from interval payloads so selected runtime
-   application-binding evidence can be resolved from frame fields when the
-   dashboard request is transport scoped. Runtime ingress-latency history frames
-   use the same source-endpoint inference path, so source-endpoint scoped runtime
-   metric histories can attach selected binding-set and application-binding
-   evidence without becoming telemetry-catalog reads; rendered browser coverage
-   now proves those selected runtime-ingress interval refs survive into the frame
-   evidence panel. Browser coverage now proves replay RF state-timeline, replay
-   antenna-pointing state-timeline, live connection-state timeline, and live
-   transport-execution timeline frame evidence render native interval refs as
-   clickable DataLink handoffs that preserve replay/source-binding,
-   ground-station/source-binding, or transport/source-binding context. The
-   remaining replay gap is deriving richer runtime-derived views.
-2. **Scope is broader but not yet a full product surface.** The runtime URL and
-   engine path now accept generic `scope_kind`/`scope_id` values, with validated
-   mission/contact scopes and legacy spacecraft selection. The visible picker
-   can select mission, spacecraft, contact, source-endpoint, ground-station,
-   transport, and link contexts. Widget authoring can now either follow the
-   dashboard context, use the legacy fixed-spacecraft override, or pin the
-   current dashboard context as a placement-level scope override, including
-   non-spacecraft scopes. Connection-state and transport-bit-rate operational
-   observable rows now carry link identity where available and can be filtered
-   by link scope. The remaining product work is broader source-specific
-   semantics for ground station, transport, link, mission aggregate,
-   multi-entity, and comparison scopes.
-3. **Widget coverage is still product-thin.** Value tiles, time series, status
-   matrix/constellation health, a first data-table widget, a Limits-backed
-   state-timeline widget, operational contact/connection state timelines, an
-   event-timeline widget, lifecycle badges/notices, and supporting chrome exist,
-   and time-series charts can render multiple primary telemetry series with
-   decimated min/max envelope bands, unit-aware legend/axis grouping, series
-   visibility toggles, grouped/shared value-axis controls, and lane-grouped
-   state timelines that can bind multiple operational state observables and
-   close segments independently per resource. Rendered browser coverage now
-   proves multi-series chart legend hide/show behavior, including the guard that
-   keeps the last visible series rendered, and mixed-unit chart axis toggling
-   between grouped and shared value axes. Latest status matrices/data
-   tables and state timelines now accept generic operational-state fields, so
-   products such as RF lock or frame-sync state do not need connection-specific
-   presenter branches. Time-series charts can bind metric operational
-   observables such as RF SNR, transport bit rate, and ingress latency as
-   raw-series wide Frames, and the editor groups those raw-series choices by the
-   source-advertised metric-history product family instead of relying on
-   observable id naming.
-   RF lock, frame sync, RF SNR, and transport bit rate now have first backed source paths;
-   the mature surface still needs richer grid/table variants, backed
-   projections/streams for additional operational-state and RF metric products,
-   richer event annotation lanes, and richer rendering when multiple lifecycle
-   conditions are true at once.
-4. **Historical explanation has broad coverage but shallow workflow integration.** Time-series charts can now expose
-   limit-definition intervals, source-binding interval changes, source-health
-   transitions, source retention gaps, frame-derived source watermark cursors,
-   persisted source-watermark movement events, persisted telemetry revision
-   decision events, persisted backfill/import lifecycle events, and telemetry
-   correction/backfill ranges from frame metadata. Watermark cursor and
-   correction/backfill range markers route into the existing source/frame
-   evidence panels with request, source, data-view, and revision context.
-   Historical source-binding misses now distinguish a missing binding from a
-   binding that exists but was not effective at the requested archive time; the
-   warning details carry the requested binding timestamp, miss reason, nearest
-   binding/data-source interval, and source-selection candidates, and the
-   diagnostics strip renders candidate interval windows beside rejection
-   reasons.
-   Rendered-browser coverage now clicks frame-derived corrected revision and
-   advisory/backfill range markers, including both warning codes coexisting on
-   the same chart frame and a counter-only dashboard filtered out of a mixed
-   revision context. Source-binding and canonical/all-revisions browser coverage
-   proves corrected-range markers stay scoped to the selected binding and data
-   view. Replay/flight browser coverage proves corrected-range and advisory
-   backfill markers stay scoped to the selected realm and replay run, and replay
-   telemetry revision evidence now preserves the replay `generation_time` axis
-   end to end. Together these flows prove the fallback frame-evidence route
-   preserves source request, source identity, time/data-view context, replay
-   context, warning code, revision state, dependency fingerprint, frame
-   warning/dependency rows, and shareable copy-link context without leaking
-   unrelated revision markers.
-   Rendered-browser coverage now clicks retention-gap and frame-derived
-   source-watermark cursor markers from archive and replay charts and proves
-   source evidence preserves source request, logical source, realm, data-source,
-   source-binding, selected time context, replay run, requested data context,
-   retention-gap state, and shareable copy-link context. Archive coverage also
-   proves durable source-watermark status can feed the same cursor path,
-   retention-gap intervals render even when they occur before the first returned
-   telemetry sample, and persisted source-watermark event overlays are filtered
-   by selected source binding and dataset.
-   Source-health transition and persisted source-watermark movement markers
-   now route directly into durable DataLink inspectors and retain selected
-   placement/time plus replay source context.
-   Revision decision and backfill/import lifecycle event markers carry typed
-   dashboard data links and open the durable event inspector directly when a
-   link is available. Rendered-browser coverage now clicks a telemetry
-   revision-decision marker from a chart and proves the durable inspector,
-   selected decision event, dashboard limit mode, and shareable copy-link
-   context survive the handoff. Events source frames also attach companion canonical
-   operational-event evidence/DataLinks for source-health, source-watermark,
-   telemetry revision-decision, and backfill/import lifecycle rows, so the
-   frame evidence panel can open the durable event envelope without inferring it
-   from projection ids. Frame evidence inspectors now summarize selected
-   source-binding, binding-set, application-binding, and catalog-revision
-   intervals as stable rows, so semantic context selected by the engine is
-   visible without reading raw frame metadata. Resolvable frame evidence refs
-   render as DataLink handoffs, allowing direct canonical operational-event,
-   source-binding lifecycle, and limit-definition lifecycle evidence to open
-   from the frame evidence panel while subsystem lifecycle inspectors link back
-   to their canonical operational-event envelopes. Projected binding-set,
-   application-binding, catalog-revision, source-binding,
-   transport-execution, and limit-definition interval refs open interval
-   inspectors that show active windows, subjects, payload/metadata, and
-   source-event handoffs. Application-binding intervals can hand off to their
-   source endpoint, and transport-execution intervals can hand off to their
-   transport/contact resources when the interval payload carries existing
-   resource ids. Telemetry latest/history frames and value-field metadata now
-   also carry selected source-binding interval, source-binding event, and
-   source-binding refs when the binding is selected from an effective interval,
-   so source-corpus evidence survives field-level inspection and chart
-   interactions. The source registry enriches telemetry frames with unique
-   selected binding-set, source-endpoint application-binding, and telemetry
-   catalog-revision interval refs at the selected source-binding time, so frame
-   evidence can explain the runtime/catalog semantics active for the displayed
-   telemetry values. The same source-registry interval contract now covers the
-   Limits latest-state path with selected telemetry catalog-revision interval
-   refs, so observed limit states can explain the catalog/runtime meaning of
-   the telemetry point they classify in addition to the selected limit
-   definition; the frame evidence presenter renders those selected
-   limit-definition and catalog-revision intervals as stable detail rows, both
-   for Limits-primary frames and telemetry-primary frames with Limits overlays.
-   The live browser smoke now seeds canonical catalog-revision evidence and
-   proves the authenticated frame evidence inspector exposes selected threshold
-   and catalog context from that overlay path. It also covers the generic operational metric-history path for RF
-   SNR, transport bit-rate, and runtime ingress-latency Frames when the source
-   endpoint is uniquely recoverable from frame context. Frame evidence aggregation reads evidence refs from both
-   frame and value-field metadata, and the LiveView-facing `open_evidence` path
-   now proves selected interval refs survive from `dashboard_engine_result`
-   through event params, evidence-query state, and the assigned evidence panel.
-   The rendered evidence panel now proves operational-event, binding-set,
-   application-binding, catalog-revision, source-binding, transport-execution,
-   limit-definition, and lifecycle refs become clickable DataLink handoffs, and
-   that Limits frames expose selected limit-definition interval,
-   limit-definition lifecycle event, catalog-revision interval, and
-   catalog-revision source-event detail rows in the inspector DOM
-   instead of display-only rows. The
-   operator-facing chart/explainability surface now labels non-canonical,
-   replay/simulation, corrected, late, partial, and backfill states from the
-   same metadata. The canonical telemetry storage write path emits
-   backfill/import/late-data lifecycle events for identified historical writes,
-   including failed write attempts. A workflow-facing API can also record
-   backfill/import request, approval, rejection, start, completion, and failure
-   events before storage writes occur, and a narrow workflow runner can wrap a
-   write operation with that sequence while suppressing duplicate write-outcome
-   rows. Product-level APIs can also record individual historical-data workflow
-   stages (`requested`, `approved`, `rejected`, `started`, `completed`,
-   `failed`) without immediately writing samples, so UI/job orchestration can
-   expose request/approval state before execution. Product-level sample
-   backfill/import entrypoints now derive lifecycle scope from samples and call
-   the runner before writing through canonical telemetry storage. Revision
-   decision and backfill/import lifecycle overlay frames attach typed
-   `EvidenceRef` and `DashboardDataLink` values. Product telemetry
-   data-management APIs now expose an operator/system correction authority
-   boundary for observation identity decisions; it requires tenant, realm,
-   data-source, and source-binding context, records durable observation identity
-   decision events, and carries correction-workflow evidence into the dashboard
-   inspector. The dashboard inspector can resolve those durable events into
-   scoped rows plus related telemetry-point/sample links, and backfill/import
-   lifecycle inspectors show workflow, stage, and run identity as first-class
-   rows. Backfill/import lifecycle inspectors now expose the first visible
-   operator controls for request, approval, rejection, start, completion, and
-   failure transitions; each action records a new durable historical-data
-   workflow event and opens that resulting event in the inspector. These
-   controls now submit through an editable workflow form for operator reason
-   and source-window overrides, and the server rejects unconfirmed workflow
-   transitions before recording lifecycle state. The form still inherits durable
-   source identity from the inspected lifecycle event. Confirmed `started`
-   transitions enqueue a durable historical-data workflow job through the
-   existing `Cadence.Jobs` runner. The job executor reads the selected
-   point/source-time window from the configured history store, writes matching
-   samples through canonical telemetry storage with duplicate write-outcome
-   lifecycle rows suppressed, then records completed or failed workflow lifecycle
-   state with job/source diagnostics. The dashboard lifecycle inspector now
-   resolves the associated durable job and exposes its id, status, attempt
-   count, and failure reason alongside the workflow lifecycle rows; once a job
-   exists for a run, the inspector prevents duplicate start submissions. Failed
-   jobs can be requeued from the same inspector without creating a second job
-   for the run, preserving the durable attempt count for the next execution.
-   Failed job lifecycle events now carry structured failure diagnostics,
-   including failure code/detail, retryability, retry blockers, recovery action,
-   source selector, and requested source window; the dashboard inspector exposes
-   those as first-class rows and suppresses retry when the recorded failure says
-   the workflow request must be corrected first. Non-retryable failures expose a
-   corrected-request form that records a new durable `requested` event with a new
-   run id, corrected source identity/window/point fields, and evidence linking
-   back to the failed run/event/job. Lifecycle inspectors now include a
-   workflow-explanation section that summarizes current state, source
-   identity/window, request-group progress, durable job status, retry/correction
-   requirements, and late-data policy source-event relationships so operators
-   do not have to infer the chain from raw event rows. Late-data policy events
-   now carry the execution effect the dashboard should explain: accepted data is
-   canonical/current-projection-eligible, while rejected data is advisory
-   history-only and suppresses latest/current refresh. The product API can also
-   execute that policy against source samples selected by source identity and
-   source/receipt window, then record the selected sample count in the policy
-   lifecycle event for dashboard inspection. The Events source projects that
-   policy execution summary into telemetry-backfill lifecycle Frames as
-   `selected_sample_count`, `projection_effect`, `write_validity_state`,
-   `record_current_values`, and `refresh_latest_value`, so dashboard event rows,
-   data-management badges, and time-series markers can explain the operational
-   effect without resolving the inspector first. Late-data badges and chart
-   marker hover titles summarize the same execution effect compactly, including
-   selected sample count, write validity, and whether current/latest projections
-   were refreshed. The lifecycle inspector's late-data policy control now
-   previews accept/reject projection consequences before submission and labels
-   whether the action will execute against selected samples or only record an
-   auditable event. That execution mode now comes from telemetry data management
-   and is submitted explicitly with the dashboard command; sample-execution
-   submissions do not silently fall back to event-only recording when source
-   fields are incomplete. Replay-run completed-workflow inspectors preserve
-   dashboard time mode, replay run id, and selected limit mode through the
-   rendered late-data policy handoff, force event-only audit recording, and
-   reject replay-context sample execution so a replay review cannot implicitly
-   write canonical flight telemetry. Frame metadata can also carry
-   `historical_workflows` and `active_historical_workflows`, which the dashboard
-   data-management presenter turns into the same chart/table badge contract used
-   for event rows. Telemetry source frames now populate active workflow badge
-   metadata from durable backfill/import lifecycle events when resolved through
-   the dashboard runtime, and badges carrying lifecycle event ids open the same
-   data-link inspector as lifecycle event rows. Revision decision inspector
-   controls preview the canonical/conflict/superseded/advisory effect before
-   applying an operator decision, so correction-authority actions are not
-   presented as opaque event logging. Those revision decisions also preserve the
-   selected dashboard limit mode through form submission, durable decision
-   evidence, observation-identity state payload, and latest-action metadata so
-   the operator handoff remains tied to the same observed, current, recomputed,
-   or compare semantics that framed the review. The rendered browser harness
-   now drives this revision-decision path against a live route and verifies the
-   persisted decision evidence and state payload preserve compare-mode context.
-   Dashboard-created historical
-   backfill/import requests now preserve originating dashboard id, dashboard
-   version, time mode, and data-management view in the durable lifecycle event
-   payload so request creation can be audited back to the exact operational
-   view that produced it. Historical workflow actions now cross a named
-   dashboard → data-management handoff boundary before calling product APIs:
-   request creation packages normalized workflow kind, requested stage, command
-   attrs, selected point ids, and selection-state params separately from the
-   presentation form; stage transitions, group approval/start transitions, and
-   correction requests package their workflow/stage, command attrs, group id, or
-   correction refs through the same handoff boundary; job and failed-group
-   retry commands package retry ids and actor attrs through retry handoffs before
-   calling data-management APIs. The workflow controls presenter now exposes
-   first action-policy records for individual stage transitions, group stage
-   transitions, retry job, retry failed group items, and correction request
-   actions. Eligibility, disabled state, eligible counts, and reason vocabulary
-   now come from a telemetry data-management product API; the dashboard policy
-   layer only decorates those decisions with preview text, operator-facing
-   explanation, and availability conditions. The lifecycle inspector now renders
-   unavailable-action explanations from those same policy records instead of
-   deriving disabled button rationale in the component. Selected-event
-   single-stage submissions now go through a guarded data-management transition
-   API that re-evaluates the same action policy against the source lifecycle
-   event before recording the next stage, so stale or forged dashboard params
-   cannot skip prerequisites. The lifecycle explanation summary also uses
-   telemetry data-management semantics for state, severity, badge, and reason,
-   while the dashboard owns display text, rows, and styling. Individual and
-   group workflow stage eligibility now share the same ordered transition model:
-   requested can move to approve/reject, approved can move to start/reject, and
-   started or retried can move to complete/fail, preventing dashboard group
-   actions from skipping prerequisite lifecycle
-   states. Workflow submit results now pass through the same presenter boundary
-   as structured action outcomes with action, status, reason, kind, message, and
-   relevant ids/counts before becoming operator flashes, and the latest
-   normalized outcome is retained in LiveView state and
-   rendered as workflow action metadata in the lifecycle inspector. The generic
-   data-link action outcome card also promotes normalized
-   decision/runtime/request/result/target handoff fields into stable attributes,
-   so dashboard late-data policy, revision-decision, and workflow recovery
-   submissions can be asserted and inspected without treating metadata JSON as
-   the only contract. A shared action-outcome presentation helper now owns this
-   stable attribute mapping with component-specific prefixes/aliases, so new
-   action surfaces do not need to reimplement the metadata-to-DOM contract. The
-   historical workflow latest-action presenter likewise owns its stable DOM
-   attributes for action state, retry disposition, result/target handoffs, and
-   handoff counts so the component does not duplicate normalized outcome-field
-   mapping. The hidden workflow-controls action outcome uses the same
-   presenter-owned mapping, keeping submit feedback and latest-action evidence
-   aligned on retry/result/target fields. Historical workflow action outcomes
-   now also preserve the originating dashboard id/version, time mode, replay
-   run, data view, and limit mode through those stable latest-action and hidden
-   submit-feedback attributes, making the operator handoff self-contained at
-   the same runtime context boundary as the durable event payload. Rendered
-   LiveView workflow proof now verifies those attributes through actual
-   replay-backed stage-transition and correction-request submissions, plus
-   live/archive direct request and grouped request/group-stage submissions.
-   Retry and replacement-recovery latest-action outcomes now derive the same
-   dashboard runtime context from the selected lifecycle inspector, keeping
-   single-job retry and grouped retry handoffs anchored to the dashboard
-   id/version, time mode, data view, and limit mode that produced the inspected
-   failure. Correction-created replacement request events now persist submitted
-   dashboard context too. Missing replacement-job inspection has rendered proof
-   for that same context handoff from the corrected replacement event. Stale
-   replacement inspection/requeue now have rendered browser proof that recovery
-   controls submit the exact replacement run/job/event, durable
-   inspection/requeue events preserve dashboard context, requeue returns the
-   stale job to queued, and latest-action outcomes retain dashboard context plus
-   replacement run scope. The workflow
-   controls presenter also composes that latest outcome into a visible
-   last-action status panel with status styling and normalized reason/stage
-   fields, so success, failed, blocked, and no-op submissions use the same
-   vocabulary as action policy. The dashboard request panel also renders a
-   read-only preview of workflow kind, effect, points, source identity, source
-   window, and originating dashboard runtime context before the operator
-   confirms the request. Recovery policy now treats `correct_workflow_request`
-   as exclusive with retry: correction-required failures are excluded from
-   retryable group counts, direct retry APIs reject them, and the inspector
-   presents correction as the available recovery path. Correction requests now
-   validate their failed source event in the caller's organization/mission
-   context, require that the source is a correction-required failed
-   backfill/import event, and inherit source group/item/job provenance into the
-   new request event. Request-group summaries also distinguish correction
-   requested/started/completed from correction superseded, where superseded means
-   a completed correction lifecycle event now resolves the original failed item.
-   Correction lifecycle stage transitions now route through a guarded product
-   transition API that validates the correction request and failed source event
-   before recording approved/started/completed stages. Telemetry
-	   data-management now also owns a bulk correction-authority decision API:
-	   callers provide one shared workflow context plus per-identity canonical
-	   candidate/evidence fields, and the product layer writes per-identity decision
-	   events with consistent workflow item evidence and a partial-failure summary.
-	   Dashboard comparison-review activity now uses that API for eligible open
-	   findings, preserving the originating review request as the shared correction
-	   workflow id and storing each finding as per-item evidence.
-	   Remaining work is richer UI/job orchestration for these workflows, stronger
-	   approval/start/correction/retry policy semantics, a more complete new-request
-	   creation surface, and multi-point/bulk source-window execution.
-5. **Data management view comparison exists, but is still a first workflow.**
-   `DataContext.view` can select canonical, as-recorded, all-revisions, or
-   recomputed read semantics, and telemetry/cache/link/explore/evidence paths
-   preserve that choice. Telemetry frames record the selected view, and
-   non-canonical views produce warning badges/evidence details. Operators can
-   choose a primary view and a compare view for the current dashboard runtime
-   context; value tiles show numeric deltas, time-series widgets render a
-   secondary comparison series, and widgets label the primary-vs-compare view
-   pair. Widget headers now expose a first comparison summary contract: scalar
-   widgets summarize delta state, chart widgets summarize primary/compare point
-   coverage, and missing comparison data is visible instead of silent. The page
-   model also exposes dashboard-level comparison rollup attributes so tests,
-   future UI, and workflow handoffs can count delta, unchanged, coverage, and
-   missing comparison states without scraping widget markup. A dashboard-level
-   comparison strip now makes those counts visible to operators when comparison
-   mode is active, with rollup drilldowns linking each count category back to
-   the affected widgets and carrying primary/compare sample ids and data-link
-   inspector actions when that provenance is available. The page model also
-   emits a first versioned comparison investigation preset payload containing
-   dashboard identity, normalized runtime query, current path, rollup counts,
-   affected groups, and per-widget sample/link references so the active
-   investigation can be copied without scraping UI state. That payload can now
-   be persisted as a named dashboard-scoped investigation preset with list,
-   fetch, and delete APIs, and the dashboard comparison strip exposes first
-   save/list/reload/delete controls for those presets. Applying a saved preset
-   restores runtime comparison context only; transient panel and selected-data
-   state remains part of the current operator session. Comparison rollup rows
-   can also open a first `comparison_finding` inspector handoff carrying the
-   affected placement, widget, primary/compare sample ids, view pair, counts,
-   delta, and related sample links. Remaining work is richer comparison
-   orchestration. Comparison findings now enrich that handoff with observation
-   identity, storage provenance, and primary/compare canonical sample context
-   when the linked samples still resolve in the mission scope, and the data-link
-   panel can open the same revision-decision correction controls used by
-   telemetry revision events. Submitted comparison-finding decisions persist the
-   source placement, widget, view pair, primary/compare samples, and comparison
-   state into the revision decision event evidence ref, and the resulting
-   decision-event inspector renders that trail after submission. The comparison
-   rollup now uses those persisted decision events to mark handled findings,
-   expose open/handled workflow groups alongside the existing delta/missing
-   groups, and link directly to the applied decision event. The same
-   deterministic `dashboard_comparison_open_findings.v1` payload can be copied
-   for external workflow creation or submitted in-app as a
-   `dashboard_comparison_review_request.v1` dashboard lifecycle event, preserving
-   the operator-visible open-findings set, placement ids, actor, version, and
-   lifecycle pointers in the dashboard audit trail. The activity panel renders
-   those review-request details back to the operator, including request kind,
-   open count, affected placements, and individual finding rows. Operators can
-   mark the request resolved from the activity trail with an optional
-   resolution note, producing a paired
-   `dashboard_comparison_review_resolution.v1` lifecycle event that references
-   the original request event and records disposition/reason, selected review
-   placement, and affected placement ids. The persistence boundary rejects
-   duplicate resolution events for the same request and rejects resolution
-   placement context that no longer belongs to the source request, while the UI
-   refreshes to the already-resolved or changed-context state if an operator
-   submits stale activity.
-   The main dashboard toolbar surfaces the open-review count on the versions
-   control and opens version history in an open-review activity focus when
-   unresolved review requests exist. The activity panel exposes aggregate
-   open-review count, request ids, affected placements, and the active
-   activity filter, with a clear-filter control back to the full activity log,
-   and the focused dashboard grid marks the affected placement shells while
-   activity placement/finding rows link to and select their corresponding
-   widgets. That toolbar, activity-panel, and grid behavior is derived from a
-   shared comparison-review focus contract: open requests, request ids,
-   placement ids, request detail summaries, finding summaries, and resolution
-   summaries are normalized once before UI surfaces render badges, hidden
-   resolution context, widget focus attributes, or activity rows. That selected
-   review placement is URL-backed with
-   `panel=versions`, `activity_filter=open_comparison_reviews`, and
-   `selected_placement`, so review handoffs can be shared or refreshed without
-   losing the operator's place. The versions panel builds an explicit activity
-   view model for this mode: normal activity renders as the full ordered event
-   history, while open-review focus renders a review queue backed by unresolved
-   request events and keeps the supporting lifecycle detail attached to each
-   queue item. The queue model exposes explicit states for active open work,
-   fully resolved/empty queues, and stale selected-placement context after a
-   refresh, so stale submit outcomes render as queue state instead of only as
-   generic empty activity. Comparison-review request and resolution lifecycle
-   events are translated into row models before rendering, and those row models
-   feed a dedicated activity presenter boundary. This keeps review-specific
-   payload interpretation and hidden resolution form context out of both the
-   generic lifecycle activity shell and the presenter template. Open request
-   rows with affected point ids now expose a prepare-workflow action that opens
-   the existing historical backfill/import request form prefilled from the
-   review findings, preserving the same source identity, source-window,
-   dashboard context, confirmation, and command path as direct dashboard
-   workflow requests. Submitting that form records grouped
-   `backfill_requested` lifecycle events with `request_mode=bulk_points`, so
-   comparison-review intent has a first executable handoff into the durable
-   historical workflow model. Those workflow requests and their later
-   approval/start/retry/correction lifecycle events preserve a compact
-   `comparison_review_origin` payload with source request event id, request
-   kind, open count, placement ids, workflow kind/action/selection metadata, and
-   the primary/compare data-view pair; the lifecycle inspector and group
-   summary, started job panel, and recovery handoff panel expose that origin as
-   typed rows, stable UI attributes, and route-preserving links back to the
-   open-review activity focus and individual affected placements; the rendered
-   browser recovery workflow now proves those compact origin fields remain
-   visible after real worker completion/failure outcomes. Job and
-   recovery panels also surface policy-derived next actions, retry/correction
-   eligibility, policy reasons, previews, and available-when explanations
-   directly beside the job or recovery evidence. Approved grouped review
-   requests expose a start-orchestration panel that turns the `started` group
-   action policy into an explicit operator plan: eligible item count, expected
-   job fanout, review request id, review kind, open finding count, affected
-   placements, policy reason, preview, state summary, and available-when text.
-   Group status panels also render an ordered execution audit derived from
-   lifecycle and job evidence: requested, approved, started, job progress,
-   completed, failed, retried, corrected, correction progress, recovered
-   failure count, and pending recovery tasks. This gives operators a compact
-   audit trail for grouped jobs while keeping the raw rows available for
-   inspection.
-   Latest action outcomes expose normalized result handoffs for request, stage,
-   retry, and correction actions: each target/result lifecycle event is rendered
-   as a stable link back into the data-link inspector while preserving the
-   current dashboard runtime query. This keeps outstanding review work visible
-   and reachable without scanning the full event log, manually searching the
-   grid, or correlating action policy against a separate panel. The browser
-   smoke harness now verifies those handoff links and grouped execution-audit
-   rows for retry and correction paths. Recovery handoff panels also expose an
-   execution plan with next action, retry batch size, correction count,
-   unresolved count, expected effect, blockers, retry command metadata, and a
-   scoped recovery-plan command that advances corrected replacements through
-   approval, start, and completion without advancing unrelated group items.
-   Corrected replacement recovery also exposes a remaining-work summary with
-   pending/completed counts, pending replacement runs, and next group actions,
-   and the browser smoke harness verifies those values across approve, start,
-   complete, and done transitions. LiveView coverage also proves mixed-stage
-   replacement groups keep command targeting scoped to the tasks eligible for
-   the selected transition while still rendering the full remaining-work set.
-   Recovery plans now also publish closure readiness as a derived operator
-   contract: unresolved failures, pending/completed replacements, active/blocked
-   jobs, completion eligibility, status, and recommended action are rendered
-   together so the group can be scanned as action-required, monitor-jobs, or
-   ready-to-complete without cross-reading multiple audit rows. When readiness
-   reaches ready-to-complete, the recovery panel publishes a scoped completion
-   submit contract that uses the same auditable group-stage transition path as
-   the primary group action grid. Browser smoke coverage now opens a seeded
-   ready-to-complete recovery group, submits that closure form, verifies the
-   latest-action result, and asserts the persisted completion event keeps the
-   request group, ready run, and dashboard context intact.
-   Group recovery plans also expose active failed item lifecycle event ids as
-   direct data-link handoffs, so retry leaves only the remaining non-retryable
-   failures linked to their failed-item inspector and correction form. The
-   rendered browser smoke now proves that click-through from a different event
-   in the same request group into the failed-item correction flow, and that the
-   correction form submits explicit request group/mode/item metadata into the
-   corrected lifecycle event instead of relying only on source-event inheritance.
-   Group start outcomes also expose queued and failed job-dispatch counts in
-   the latest-action panel, and retry-group outcomes expose retried,
-   non-retryable, skipped, and retry-error disposition counts. Worker-generated
-   historical workflow completion/failure events now preserve request-group,
-   dashboard, and comparison-review context from their source workflow attrs, so
-   grouped recovery panels can render real completed/failed job outcomes instead
-   of relying only on seeded lifecycle rows. The browser smoke harness now follows
-   a mixed review-origin group through a confirmed group retry for the retryable
-   failure, preserved correction handoff for the non-retryable worker-generated
-   failure, corrected request creation, and corrected replacement
-   approval/start/completion, with browser assertions for the review-origin
-   handoffs and persisted lifecycle assertions for the retry and replacement
-   events. Focused product and presentation tests also cover larger grouped
-   recovery contracts: multiple retryable failed jobs are retried in one group
-   action with per-item retry metadata preserved, and multiple correction tasks
-   are split by their next eligible group-stage action so approve/start batches
-   remain distinct. The grouped recovery panel also matches corrected replacement
-   runs back to their workflow job rows and exposes per-item follow-up state for
-   queued/running, failed, and completed replacement jobs, including active job
-   run ids and active job summaries. Queued and running replacement jobs now
-   produce distinct follow-up actions, so the recovery panel can distinguish
-   waiting for a queued job to start from monitoring an already running job.
-   Grouped job-item evidence now preserves job start/completion timestamps, and
-   long-running replacement jobs are surfaced as stale with stale run ids,
-   summaries, an `inspect_stale_replacement_job` audit follow-up action, and a
-   `requeue_stale_replacement_job` recovery action. Stale inspection remains an
-   advisory telemetry backfill/import lifecycle event that references the exact
-   replacement lifecycle event, corrected run, running job, job start time/age,
-   and stale threshold while intentionally omitting a workflow `stage` payload
-   so inspection does not advance recovery progress. Stale requeue records a
-   separate authoritative lifecycle event, reuses the same replacement job id
-   instead of creating a second job for the corrected run, clears running
-   timestamps, and moves the job back to queued with structured requeue reason
-   metadata. Stale inspection and requeue are now covered by rendered browser
-   proof: the dashboard clicks the rendered recovery controls, verifies durable
-   stale events and job state, and asserts latest-action
-   dashboard-context/replacement-run handoff attributes.
-   Failed corrected
-   replacements can be retried through a replacement-run-scoped group retry
-   command; the product API filters the retry candidate set by those replacement
-   run ids before applying retry policy. The browser smoke harness now proves a
-   failed corrected replacement job can be retried from that replacement-scoped
-   command, with the clicked button, LiveView event payload, latest-action
-   metadata, persisted retry event, and requeued job all agreeing on the corrected
-   replacement run. It also proves stale corrected replacement requeue from the
-   rendered panel, including clicked button payload, latest-action outcome,
-   selected authoritative event, persisted lifecycle-event payload, and queued
-   replacement job state. The LiveView command layer now treats retry,
-   stale-job inspection, and stale-job requeue as an explicit job-recovery
-   action contract with a shared handoff carrying action, job id, event id, and
-   actor context before dispatching to the product APIs; the older action-specific
-   wrappers remain thin aliases over that contract. Latest-action
-   outcomes preserve retry scope, replacement run
-   ids, and retry-error item details next to the retry disposition counts, so
-   degraded replacement-batch retries remain attributable to the affected run,
-   source failure event, job id, and retry error reason after the selected
-   lifecycle event changes. Product-level data-management coverage now also
-   proves degraded replacement-run-scoped retry batches preserve skipped running
-   replacement attribution, including corrected run id, source event id, job
-   id/status, and skip reason, while retrying the failed replacement in the same
-   scoped request. Stale running replacement job evidence now also drives group
-   closure readiness to `inspect_job_state` with an
-   `inspect_stale_replacement_jobs` action, stale count, and stale run ids before
-   generic pending replacement advancement is considered. Focused component
-   coverage and the rendered browser stale-replacement workflow both prove stale
-   closure evidence remains visible until the operator inspects or requeues the
-   job. `HistoricalWorkflowReplacementRecovery` now derives replacement entries,
-   counts, run-id lists, job summaries, closure-readiness status/action/summary,
-   and group recovery next-action, guidance, expected-effect, retry-count,
-   correction-count, blocker, group-retry action metadata,
-   corrected-replacement advancement action, and group-completion action
-   decisions as a typed projection outside the LiveView component, with direct
-   tests covering pending, complete, stale, missing, failed, ready-to-close,
-   retry, correction, replacement-advancement, group-completion, and
-   blocked-inspection states.
-   `HistoricalWorkflowJobRecoveryPresentation` now derives job-level
-   next-action, guidance text, policy state, availability text, and normalized
-   retry/correction action attributes plus retry-button and correction-form
-   visibility/action metadata outside the LiveView components, with direct
-   tests covering retry, correction, active-job monitoring, completed-job
-   inspection, and fallback inspection states.
-   `HistoricalWorkflowGroupStartPresentation` now derives group start
-   orchestration presence, next-action, eligible/expected job counts, guidance,
-   policy reason, preview, state, and availability metadata outside the group
-   form component, with direct tests covering eligible, wait-for-eligibility,
-   blocked-inspection, and absent-start states.
-   `HistoricalWorkflowGroupStageHandoff` now carries group transition scope,
-   correction-task text, and parsed replacement run ids for
-   corrected-replacement advancement, so command execution uses a typed
-   transition-target contract instead of re-parsing raw LiveView form params.
-   `HistoricalWorkflowGroupRecoveryFormPresentation` now carries the executable
-   submit-form contracts for corrected-replacement advancement and
-   recovered-group completion, including dashboard context hidden fields,
-   submit reasons, confirmation flags, replacement-correction scope, and
-   correction-task payloads outside the status component.
-   `HistoricalWorkflowGroupRecoveryPresentation` now derives recovery-panel
-   visibility, unresolved count math, recovery item lists, handoff summary text,
-   execution-audit rows, and audit summary text outside the status component.
-   `HistoricalWorkflowStatusNavigationPresentation` now derives latest-action
-   lifecycle handoff links, comparison-review origin links with placement
-   deep-links, and failed-item recovery handoff parsing/link generation outside
-   the status component. Latest-action result labels now count result handoffs
-   independently from selected target/result events, so the first additional
-   result remains `Result 1` even when the selected event is also a result.
-   `HistoricalWorkflowActionExplanationComponents` now owns the
-   unavailable-action explanation surface directly, and rendered workflow-status
-   surfaces are split into focused modules instead of routing through a
-   compatibility wrapper.
-   `HistoricalWorkflowLatestActionComponents` now owns the latest-action
-   summary, retry-disposition details, and result-handoff links, with the
-   controls surface calling that focused surface directly. The shared DataLink
-   action outcome metadata and hidden workflow-controls action outcome now carry
-   the same retry scope, retry/non-retryable/skipped/error item lists, and
-   queued/failed job counts as the visible latest-action card.
-   `HistoricalWorkflowGroupStatusComponents` now owns the group-status and
-   group recovery rendered surface, including review-origin links, failed-item
-   handoffs, replacement work rows, closure readiness, and recovery form
-   controls.
-   `HistoricalWorkflowJobStatusComponents` now owns the workflow-job rendered
-   surface, including job guidance policy metadata, review-origin links,
-   diagnostic rows, and retry action controls. `HistoricalWorkflowControlComponents`
-   now calls each focused rendered-status module directly.
-   `DashboardRuntimeControlsComponents` now owns the toolbar runtime controls for
-   live/archive/replay time, replay metadata, data realm/source binding, data
-   view, compare view, limit mode fallback, and selected datum commands.
-   `DashboardRuntimeContextPresentation` now owns context search result
-   preparation, selected-scope labels, resource match grouping, and empty-state
-   decisions, leaving `DashboardRuntimeContextComponents` as HEEx over a
-   prepared context selector contract.
-   Replacement tasks that should have workflow job evidence now surface
-   missing job rows as explicit blocked follow-up work, and group closure
-   readiness remains in inspect-job-state until that evidence gap is resolved.
-   Focused component coverage also proves blocked replacement evidence takes
-   precedence over active queued/running jobs, so mixed follow-up work does not
-   collapse into a passive monitor state while an evidence gap remains. The
-   rendered browser harness now proves that state with a
-   corrected replacement that has lifecycle progress but no background job row:
-   missing run/action metadata is visible, blocked counts drive closure
-   readiness to `inspect_job_state`, and the completion submit is withheld.
-   Closure readiness now also splits blocked replacement evidence into failed
-   and missing job counts/run ids. Missing replacement evidence drives
-   `inspect_missing_replacement_jobs`, failed replacement evidence drives
-   `inspect_failed_replacement_jobs`, and failed replacement jobs promote to
-   `retry_failed_replacement_jobs` when a scoped retry action is eligible. The
-   rendered group recovery surface exposes those failed/missing counts and run
-   ids as stable DOM metadata next to the blocked rollup, giving browser
-   workflows and future orchestration a precise recovery branch instead of a
-   generic `inspect_job_state` bucket.
-   Missing replacement-job inspection is now an advisory audited workflow
-   action instead of render-only evidence: the row-level control is scoped by
-   request group and corrected run id, the product API emits
-   `backfill_missing_replacement_inspected`/`import_missing_replacement_inspected`
-   only while no replacement job exists, DataLink exposes the missing
-   replacement payload, and the browser workflow clicks the control through to a
-   normalized latest-action outcome. Focused operational-event and DataLink
-   resolver tests now lock the canonical event kinds and inspection-panel rows,
-   including the explicit missing workflow-job status. Mixed replacement-job
-   recovery now exposes both the primary closure action and a stable ordered
-   action queue, so a group with missing, failed, and stale replacement jobs can
-   guide the next operator click without hiding the remaining blocked branches
-   from browser workflows or future orchestration. Rendered LiveView proof now
-   seeds real corrected replacement events plus missing, failed, and stale job
-   states in one request group, then verifies the queue, per-branch counts/run
-   ids, optional group retry metadata when retry is eligible, and row-level
-   missing, failed-job inspection, stale-inspect, and stale-requeue controls.
-   Remaining work is richer recovery orchestration around multi-job
-   follow-up actions once grouped workflow jobs are running and failing in
-   realistic operator scenarios.
-6. **BYO TSDB is modeled before it is fully operational.** Ownership,
-   isolation, credential references, policy validation, source health, and
-   binding lifecycle facts exist. Actual customer-owned adapter execution,
-   secret retrieval, connection testing, and noisy-neighbor isolation hardening
-   remain future work.
-7. **Operational events are still subsystem-local.** Dashboard lifecycle,
-   source binding, source health, watermarks, limits, contacts, telemetry
-   corrections, transport runtime facts, managed runtime replay facts, and
-   replay facts exist in subsystem tables/projections. The common operational
-   event spine now exists for selected families, but coverage is not yet broad
-   enough to treat every dashboard timeline/read path as one unified event
-   model. Event-source replay requests now carry replay identity to the relevant
-   readers; operational-observable transport execution plus connection/RF state
-   history plus transport-bitrate/RF-SNR/ingress-latency metric history now prove default
-   canonical-event readers keep live and replay timelines isolated. Replay
-   transport-execution timelines, replay connection-state timelines, replay RF
-   state timelines, and replay RF-SNR/transport-bitrate metric history charts now
-   have live browser proof through the default event-backed
-   operational-observable readers, including chart-point DataLink inspection and
-   selected-interval frame-evidence inspection for the replay RF-SNR and
-   transport-bitrate history paths. Connection/RF and antenna-pointing
-   state-history frames now also carry native interval/source-event evidence
-   refs through the source boundary, and the replay RF state-timeline, live
-   connection-state browser paths, plus live and replay antenna-pointing
-   browser paths prove native interval refs render as clickable
-   evidence/DataLink handoffs.
-   Remaining work is broader runtime-derived metric/link views beyond the backed ingress, bitrate, and RF metric families.
-8. **Governance and permissions are intentionally punted.** Dashboard actions
-   should continue to leave `todo(authz)` markers where RBAC/approval policy
-   will matter, but full dashboard governance should wait for the broader authz
-   model.
-
-Next maturity slices:
-
-1. **Historical explanation workflow integration.** Build richer UI/job
-   orchestration around the product-level backfill/import workflow-stage API,
-   correction-authority decision API, and late-data policy decisions now
-   connected to durable lifecycle/decision events. The dashboard now has a
-   request creation surface with multi-point/bulk execution, lifecycle-inspector
-   stage controls, retry/correction controls for failed runs, data-management
-   view/revision badges, an initial revision-decision inspector action, an
-   auditable late-data policy event action for lifecycle inspectors, and first
-   handoff boundaries for request, stage, group-stage, correction-request, job
-   retry, and group retry command execution. Stage, group-stage,
-   retry/correction controls also expose first action-policy records whose
-   eligibility and reason vocabulary come from telemetry data management, while
-   the dashboard owns presentation copy around those decisions. Lifecycle
-   explanation summaries likewise use product-owned semantic reasons for
-   late-data policy events, retry/correction relationships, failure, completion,
-   and default recorded states. Workflow and comparison-review bulk-decision
-   submit feedback is derived from structured action outcomes rather than ad-hoc
-   strings in event handlers. Comparison-review bulk-decision action cards expose
-   source request id, workflow id, result event ids, target id, requested count,
-   applied count, and failed count as stable metadata for operator handoff and
-   tests.
-   Request-creation and group-stage action outcomes now preserve request-group
-   scope on accepted, blocked, and confirmation-required submissions, so the
-   rendered latest-action panel stays aligned with the grouped lifecycle events
-   and command boundary. The
-   late-data policy command also dispatches on an explicit product execution
-   mode, separating sample execution from auditable event-only recording instead
-   of retrying a failed sample execution as an event-only write. Replay-context
-   late-data handoff now preserves the replay clock and run id through the
-   inspector/form boundary and constrains replay-context application to an
-   audit-only event, with sample execution rejected server-side. Selected
-   single-stage workflow submissions also enforce the product action-policy
-   decision on the server, while the group transition engine rejects skip-ahead
-   stage transitions using the same ordered lifecycle model as individual
-   dashboard action policy. Single-job retry commands now bind the submitted job
-   id to the selected lifecycle event's workflow run before retrying, and group
-   retry commands reject zero-eligible groups with the same product policy reason
-   instead of returning a successful no-op summary. Import failed-job recovery
-   now follows the same contract as backfill recovery: individual and grouped
-   retries preserve request-group metadata, source failure event ids, import
-   workflow payloads, requeued job evidence, and `import_retried` lifecycle
-   events through the shared dashboard handoff. Corrected import requests also
-   follow the shared correction contract: non-retryable import failures can
-   create `import_requested` replacement requests from the lifecycle inspector,
-   and corrected import group approval/start preserves correction provenance
-   while queuing import-shaped replacement jobs. Worker completion for those
-   replacement jobs records `import_completed` with the copied sample count,
-   job id/status, request-group metadata, correction source evidence, and
-   dashboard context intact. Failed corrected replacement jobs record
-   `import_failed` with the same correction/request/job/dashboard evidence and
-   can be retried through replacement-run-scoped group retry, emitting
-   `import_retried` without losing correction provenance; the lifecycle
-   inspector renders completed corrected events with job status plus
-   correction-source event/job evidence. The latest
-   normalized action outcome is also retained in the dashboard session, exposed
-   as lifecycle-inspector metadata, and composed by the workflow controls
-   presenter into a visible latest-action status panel. Correction-required
-   failures are now modeled as a
-   mutually exclusive recovery path from retry: they are not counted as retryable
-   group failures, direct retry APIs reject them, and dashboard policy explains
-   that a corrected workflow request is required. Correction request creation
-   now validates both the source failed event and the matching durable failed
-   workflow job before recording a corrected request; a handcrafted failed event
-   without failed job state is treated as an ineligible command. Accepted
-   correction requests record inherited correction provenance, including source
-   event type and group/item context, for inspector drilldown. The dashboard
-   correction-request action outcome also preserves request-group scope on
-   accepted, blocked, and confirmation-required submissions, so grouped recovery
-   work keeps its operator feedback and handoff metadata aligned with the stored
-   correction event. Group inspectors now show correction superseded separately from
-   correction requested/started/completed so operators can tell pending
-   correction work from a failed item superseded by a completed correction.
-   Dashboard single-stage and group-stage correction actions now use the same
-   correction-transition product boundary, preserving correction provenance and
-   group-action provenance while rejecting invalid correction events, skip-ahead
-   correction stage changes, and stale correction requests after another
-   correction has completed the same failed source event.
-   Remaining work is richer workflow execution/explanation orchestration,
-   late-data automation/sample execution, approval/start/correction/retry policy
-   semantics, dashboard wiring for bulk correction-authority decisions, and a
-   clearer distinction between data-management operational controls and
-   dashboard presentation.
-2. **Generalized scope product surface.** Extend the generic runtime scope
-   contract beyond the current visible selector and widget "pin current context"
-   override into source adapters, chart/annotation semantics, mission aggregate
-   scopes, and multi-entity comparison scopes for ground station, transport,
-   link, and related operational resources. Runtime query hydration now accepts
-   those operational-resource scope kinds behind the same explicit URL scope
-   contract. The LiveView dependency path now wires that validation to
-   mission-scoped setup/resource fetches, so product route hydration and runtime
-   controls can reject stale ground-station, source-endpoint, transport, and
-   link scopes before source execution; link scope validation accepts either a
-   persisted link assignment or the link identity carried by setup-resource
-   metadata.
-3. **Widget maturity pass.** Add richer grid/table variants, additional
-   operational-state timeline products beyond contact phase and connection
-   state, richer event annotation lanes, and richer lifecycle composition using
-   the existing Frame contract.
-4. **Data-management view comparison and revision badges.** Extend the current
-   primary/compare runtime workflow, persisted investigation preset UI, and
-   visible widget/sample discrepancy drilldowns into bulk correction-authority
-   handoffs. A first transient comparison-finding inspector handoff exists for
-   one discrepancy at a time, and telemetry data-management now has a
-   multi-identity correction-authority API for applying selected decisions with
-   shared workflow evidence. Comparison-review bulk decisions now retain a
-   structured dashboard activity action outcome, so partial failures preserve
-   requested/applied/failed counts, workflow/request ids, decision reason, and
-   degraded status in visible operator-facing activity details and DOM metadata;
-   the real LiveView and browser bulk-decision paths now prove the successful
-   outcome after open-review queue submission, and the real LiveView product path
-   now proves the degraded partial-failure outcome when one selected identity is
-   missing. The remaining product work is turning
-   comparison context packages into selectable dashboard workflows that call that
-   API.
-   Continue enriching source warnings/provenance and frame badges that explain
-   corrected, late, partial, replay, and simulation states.
-5. **Operational observable backing adapters.** The v0 semantic registry now
-   defines first-party subsystem metrics such as transport bit rate, RF lock
-   state, frame sync state, RF SNR, RF Eb/N0, RF Doppler, connection state,
-   antenna pointing state, contact phase, command queue depth, and ingest latency; it also marks
-   which ids are currently backed. `contacts.phase` can resolve as a latest
-   matrix from contact projections and can be selected as a status-matrix
-   operational-observable binding in the dashboard editor. Transport and
-   ground-station connection state can resolve from configured transport/source
-   endpoint resources and canonical operational-observable state events or
-   optional runtime snapshots, with unknown state kept explicit. Operational
-   state timelines can bind contact phase plus
-   transport/ground-station connection state and ground-station antenna
-   pointing state together and resolve them as separate product frames for
-   lane-grouped rendering. `ground.station.antenna_pointing_state` resolves from
-   configured ground-station/source-endpoint resources and generic
-   operational-observable state events as latest and timestamped state-history
-   rows, with acquisition/pointing state coloring and native interval evidence.
-   `link.rf_lock_state` and
-   `link.frame_sync_state` resolve from configured transport/link resources and
-   typed canonical operational-observable state events or optional RF snapshots
-   as both latest rows and timestamped state-history rows, with replay source
-   context preserved through the default event-backed reader, native link RF
-   interval projection, and snapshot override contract.
-   `link.snr_db`, `link.eb_n0_db`, `link.symbol_rate_sps`, and
-   `link.doppler_hz` resolve from
-   configured transport/link resources and canonical operational-observable
-   metric sample events or optional RF metric snapshots as latest link-scoped
-   metric rows and raw-series metric history wide Frames with RF-appropriate
-   units. `comms.transport.downlink_bitrate` and
-   `comms.transport.uplink_bitrate` can resolve from configured transports and
-   canonical metric sample events or optional metric snapshots as latest rows
-   and raw-series history wide Frames, with directional series kept distinct.
-   The operational-observables source advertises these metric-history families
-   as first-class capability metadata, binding RF SNR/EbN0/symbol rate/Doppler,
-   directional transport bitrate, and ingress processing latency to their source
-   products and product families while allowing mixed requests to plan through
-   the generic operational metric-history capability.
-   The saved-dashboard golden contract now includes uplink bitrate and RF Eb/N0
-   value-tile fixtures that prove the engine, DataLinks, selected-ref payload,
-   and point presenter data preserve those operational metrics. The rendered browser
-   harness now also proves canonical operational metric events preserve
-   directional downlink/uplink fields plus RF Eb/N0, symbol-rate, and Doppler aliases
-   through the write/read path into side-by-side transport bitrate and
-   link-scoped RF metric value tiles, including Doppler,
-   with transport/source context, into replay raw-series RF Eb/N0 charts that
-   exclude live/off-link/other-replay samples, and into replay raw-series
-   transport-bitrate charts where downlink and uplink remain separate
-   selected-run series with chart-point DataLinks preserving selected
-   placement/time and replay source context. Replay
-   transport-bitrate chart coverage now also proves degraded
-   operational-observable source health is surfaced as a warning source badge
-   without suppressing directional history data or chart-point inspection, and
-   that source-health transition plus source-watermark event overlays are
-   serialized into the chart marker contract and rendered as clickable markers
-   on operational metric-history charts. Those markers open durable
-   source-health/source-watermark DataLink inspectors with selected placement,
-   selected time, replay run, data-source, source-binding, and copy-link
-   context intact.
-   Latest connection/RF/antenna state frames now preserve selected interval ids,
-   source event ids, operational-event DataLinks, and interval evidence refs
-   when the current row comes from a canonical operational interval, so
-   row-widget frame evidence can explain the event that produced the current
-   state instead of only the resource that currently owns it. Rendered
-   status-matrix and data-table coverage proves source-endpoint and link-scoped
-   connection rows, plus link-scoped RF lock/frame-sync rows, can open those
-   frame evidence refs, preserve dashboard query context, expose the rendered
-   link DataLink alongside related transport/source-endpoint/ground-station
-   resource links in status-matrix rows, and hand off to the native canonical
-   interval DataLink.
-   Multi-transport browser coverage also proves non-primary
-   latest connection data-table rows preserve their row resource identity while
-   keeping the full multi-resource query scope, selected-scope copy payloads,
-   resolved resource DataLinks, and canonical interval/source-event evidence
-   handoffs intact. Replay connection-state browser coverage proves the same
-   latest data-table row path preserves replay run, replay dataset/source
-   binding, non-primary row identity, resolved resource DataLinks, and canonical
-   replay interval/source-event evidence. Replay RF-state browser coverage also
-   proves data-table RF lock/frame-sync rows preserve replay run, replay
-   dataset/source binding, row identity, and canonical replay interval/source
-   event evidence. Multi-link RF browser coverage proves non-primary RF
-   data-table rows preserve link row identity, resolved transport DataLinks,
-   full `scope_ids` query context, selected-scope copy payloads, and canonical
-   RF-lock interval/source-event evidence. The rendered antenna-pointing
-   browser paths prove live and replay ground-station scoped state timelines can
-   open source-endpoint/ground-station DataLinks plus generic
-   operational-observable interval evidence specialized to an antenna-pointing
-   DataLink target while preserving replay source binding, dataset, and run
-   context.
-   `comms.transport.execution_state`
-   resolves from operational-event-backed transport execution intervals as
-   state-timeline event history with explicit interval end times, normalized
-   execution states, transport/contact/source-endpoint/ground-station/link
-   resource-scope filtering, multi-link browser proof with non-primary
-   transport-execution rows, resolved transport DataLinks, full `scope_ids`
-   query context, selected-scope copy payloads, frame evidence, and valid
-   link-scoped no-data lifecycle/source metadata without invented lanes, rows,
-   or row DataLinks, plus source-unavailable lifecycle/source-badge proof when
-   the operational source cannot answer, and degraded source-health proof where
-   live and replay rows continue rendering while the widget source status and
-   source badge warn and row source-health badges open the backing source-health
-   event with replay run/source binding context preserved,
-   default-reader replay-scoped canonical-event filtering, and
-   transport-execution evidence refs; `commanding.queue_depth` can resolve from
-   pending command queue entries at mission or source-endpoint scope; and
-   `ingress.processing_latency_ms` currently resolves from migration-era operational-observable metric sample events plus runtime-health ingress profiler samples; ADR-019 moves latest reads to bounded runtime health and durable history to a metrics/time-series source while preserving source and resource context through query metadata rather than unbounded metric labels. Latest contact,
-   connection, antenna-pointing, transport-metric, command-queue, and ingress rows now evaluate
-   their observation time against dashboard freshness policy and propagate
-   `freshness_state`, `age_ms`, `freshness_policy`, `freshness_checked_at`, and
-   stale/unknown warning codes to frames and flattened widget rows. Value tiles
-   accept one backed operational metric, time-series charts accept backed
-   metric operational raw-series bindings, and status matrices/data tables
-   accept mixed backed latest operational observables through declared
-   widget-frame source overrides.
-   Unsupported
-   widget/source pairings now fail closed with an
-   `unsupported_widget_frame_contract` warning, and missing metric snapshots
-   remain `nil`/no-data instead of being presented as zero throughput.
-   Status-matrix rows now carry contact-specific source, phase, kind, and link
-   semantics, connection-specific resource, adapter, scope, link, and state
-   semantics, generic operational-state resource/scope/state semantics,
-   metric-specific value/unit/observed-time/link semantics, and row-level
-   freshness semantics for latest operational frames. Mixed latest rows also
-   carry the frame observable id, product family, supported source capability,
-   source request, realm, data source, source binding, and dataset. Connection,
-   generic state, and metric Frames now emit resource DataLinks for transport,
-   source-endpoint, and ground-station identities, and both latest-row widgets
-   and operational state timelines attach only the resource links relevant to
-   each flattened row. The inspector resolves persisted transport, source-endpoint,
-   and ground-station setup records; mission comms setup now exposes
-   ground-station create, edit, show, list, and archive flows for those
-   identities. Metadata-only ground-station context remains available as a
-   fallback when no setup record exists. The source-backed observable contract is
-   now exposed by the adapter capabilities and covered by registry/source/widget
-   scope invariants, so adding a future operational observable requires updating
-   semantic definition, backing support, widget support, and scope support
-   together. Adapter capabilities also expose source-backed contracts that bind
-   observable groups to sampling modes, source products, product families, and
-   frame shapes; the source advertises every concrete product it can emit,
-   including latest, state-history, aggregate state-history, and raw-series
-   metric families. Publish validation, runtime capability posture, and
-   source-remediation candidate matching now consume the same contracts, so an
-   operator sees concrete source-product requirements for latest, state-history,
-   aggregate, and raw-series capability mismatches instead of metric-history-only
-   guidance. The next slice is to add backing projections/streams for future
-   observable families and extend similarly rich widget-specific presentation
-   semantics as they become backed.
-6. **Source adapter hardening.** Turn the BYO/managed TSDB model into an
-   operational adapter contract: production secret-manager backing for the
-   credential-material resolver, additional adapter-specific BYO connection
-   implementations, richer policy UI, health-transition operations, failure
-   isolation, and adapter-reported capability discovery for BYO/customer-specific
-   backends beyond the managed QuestDB schema probe.
-
-Implementation stance: the current code is useful product evidence and the
-active implementation path, but it remains subordinate to this target model.
-Where the current implementation and this document diverge, prefer the model
-that makes dashboard history, source identity, replay context, and operator
-explainability more deterministic.
+Gaps between this design and the code are not tracked here; see the open questions below
+and the dashboards owner's backlog.
 
 ## 16. Open questions (to ratify)
 
@@ -6134,4 +4672,4 @@ explainability more deterministic.
 `Cadence.Limits.Event` (+ `telemetry_limit_events`, `telemetry_latest_limit_states`) ·
 `Cadence.DerivedTelemetry` · `Cadence.Contacts.{ScheduledContact,RealizedContact}` ·
 `Cadence.MissionEvents` · `Cadence.Spacecraft` / `Cadence.SpacecraftType` ·
-`CadenceWeb.OpsDashboard*Live`.
+the console's `features/dashboards`.

@@ -1,11 +1,15 @@
 ---
 title: "ADR-024: Host Composition and Vertical Frontend Modules"
 tags: [adr, frontend, vue, modules, composition]
-status: accepted
+status: superseded
 created: 2026-09-06
 ---
 
 # ADR-024: Host Composition and Vertical Frontend Modules
+
+## Status
+
+Superseded. Superseded by DECISIONS #116 (2026-11-28; `docs/apogee/DECISIONS.md`). The federated frontend, the host composition and the frontend release catalog were deleted, not ported. The console (`frontend/apps/console`) is the only UI and applications are headless. The body below is kept as the historical record.
 
 ## Decision
 
