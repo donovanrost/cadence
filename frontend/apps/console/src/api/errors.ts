@@ -309,6 +309,11 @@ export const errorCodes = [
   "holds_not_acknowledged",
   "nothing_staged",
   "invalid_op",
+  // D4 (#545, setup.md › Mission compositions): the composition reads and the compose token.
+  "invalid_cursor",
+  "composition_not_found",
+  "layer_not_found",
+  "config_compose_forbidden",
   "open_change_set_not_empty",
 ] as const;
 export type ErrorCode = (typeof errorCodes)[number];

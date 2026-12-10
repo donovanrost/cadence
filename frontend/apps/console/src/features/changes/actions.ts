@@ -142,7 +142,8 @@ export type StageOp = Readonly<{
     | "spacecraft_profile"
     | "spacecraft_override"
     | "spacecraft_route"
-    | "source_endpoint";
+    | "source_endpoint"
+    | "mission_model_composition";
   action: "create" | "update" | "delete";
   entity_id?: string;
   document?: Readonly<Record<string, unknown>>;

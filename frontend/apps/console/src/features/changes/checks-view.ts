@@ -86,3 +86,19 @@ export function useHeldChecks(
   });
   return { held, done };
 }
+
+/**
+ * The compatibility check's GO sentence, for what it checked (console, D4): profile framing
+ * against transports for configuration changes, the combination for a composition, both when the
+ * set has both. Without diffs it keeps the framing sentence it always said.
+ */
+export function compatibilityGoSentence(preview: Preview): string {
+  const kinds = (preview.diffs ?? []).map((d) => d.kind);
+  const composition = kinds.some((k) => k === "mission_model_composition");
+  const other = kinds.some((k) => k !== "mission_model_composition");
+  const framing = "Profile framing matches every transport's ingress";
+  const combination = "The new combination of catalogs builds, with no overlaps";
+  if (composition && other)
+    return `${framing}, and ${combination.charAt(0).toLowerCase()}${combination.slice(1)}`;
+  return composition ? combination : framing;
+}
