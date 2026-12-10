@@ -7,7 +7,8 @@ defmodule Cadence.Reads.Dashboards.Directory do
   current version was saved, by whoever saved it.
   """
   alias Cadence.Auth.{Policy, Scope}
-  alias Cadence.Dashboards
+  alias Cadence.Dashboards.Documents
+  alias Cadence.Dashboards.Personalization
   alias Cadence.Dashboards.DashboardSummary
   alias Cadence.Missions
   alias Cadence.Reads.Dashboards.Authors
@@ -41,16 +42,16 @@ defmodule Cadence.Reads.Dashboards.Directory do
   def load(_scope, _mission, _params), do: {:error, :unavailable}
 
   defp model(%Scope{organization_id: org, user: %{user_id: user}} = scope, mission, filters) do
-    active = Dashboards.list_dashboard_summaries(org, mission)
+    active = Documents.list_summaries(org, mission)
 
     listed =
       if filters["archived"],
-        do: active ++ Dashboards.list_archived_dashboard_summaries(org, mission),
+        do: active ++ Documents.list_archived_summaries(org, mission),
         else: active
 
     preferences =
       Map.new(
-        Dashboards.list_dashboard_user_preferences(org, mission, user),
+        Personalization.list_preferences(org, mission, user),
         &{&1.dashboard_id, &1}
       )
 

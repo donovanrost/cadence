@@ -1,4 +1,6 @@
 defmodule Cadence.Dev.SreObservabilityDemo do
+  alias Cadence.Dashboards.Documents
+  alias Cadence.Dashboards.DocumentCodec
   alias Cadence.Reads.Telemetry, as: TelemetryReads
   @moduledoc false
 
@@ -488,9 +490,9 @@ defmodule Cadence.Dev.SreObservabilityDemo do
       }
     }
 
-    with {:ok, overview} <- Cadence.Dashboards.persist_document(ids.organization_id, overview),
+    with {:ok, overview} <- Documents.persist(ids.organization_id, overview),
          {:ok, investigation} <-
-           Cadence.Dashboards.persist_document(ids.organization_id, investigation) do
+           Documents.persist(ids.organization_id, investigation) do
       {:ok, %{overview: overview, investigation: investigation}}
     end
   end
@@ -599,7 +601,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
     dashboards
     |> Map.values()
     |> Enum.reduce_while(:ok, fn document, :ok ->
-      case Cadence.Dashboards.publish_document(
+      case Documents.publish(
              ids.organization_id,
              ids.mission_id,
              document.dashboard_id,
@@ -830,7 +832,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
              },
              created_by: demo_actor()
            ),
-         {:ok, artifact} <- Cadence.Dashboards.export_bundle(dashboards.overview),
+         {:ok, artifact} <- DocumentCodec.encode_bundle(dashboards.overview),
          {:ok, deployment} <-
            Management.record_deployment(
              ids.organization_id,

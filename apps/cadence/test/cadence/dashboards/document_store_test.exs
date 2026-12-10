@@ -4,6 +4,9 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
   import Cadence.Dashboards.DocumentStoreFixtures
 
   alias Cadence.Dashboards
+  alias Cadence.Dashboards.Documents
+  alias Cadence.Dashboards.Lifecycle
+  alias Cadence.Dashboards.Contracts
 
   alias Cadence.Dashboards.{Document, Engine, LifecycleEvent, RuntimeCache, Version}
 
@@ -25,11 +28,11 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
       |> load_fixture!()
       |> scope_document("org-doc-store", "mission-doc-store", "dashboard-doc-store")
 
-    assert {:ok, %Document{} = persisted} = Dashboards.persist_document("org-doc-store", document)
+    assert {:ok, %Document{} = persisted} = Documents.persist("org-doc-store", document)
     assert Document.version(persisted) == 1
 
     assert [%Dashboards.DashboardSummary{} = summary] =
-             Dashboards.list_dashboard_summaries("org-doc-store", "mission-doc-store")
+             Documents.list_summaries("org-doc-store", "mission-doc-store")
 
     assert summary.document_version == 1
     assert summary.latest_version == 1
@@ -38,7 +41,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert summary.lifecycle_state == "active"
 
     assert {:ok, %Document{} = fetched} =
-             Dashboards.fetch_document(
+             Documents.fetch(
                "org-doc-store",
                "mission-doc-store",
                "dashboard-doc-store"
@@ -48,7 +51,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert fetched.placements == document.placements
 
     assert [%Version{} = version] =
-             Dashboards.list_versions("org-doc-store", "mission-doc-store", "dashboard-doc-store")
+             Documents.list_versions("org-doc-store", "mission-doc-store", "dashboard-doc-store")
 
     assert version.version == 1
     assert version.snapshot_kind == :draft_save
@@ -57,7 +60,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert version.based_on_version == nil
 
     assert {:ok, %Version{} = fetched_version} =
-             Dashboards.fetch_version(
+             Documents.fetch_version(
                "org-doc-store",
                "mission-doc-store",
                "dashboard-doc-store",
@@ -81,23 +84,24 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
       |> scope_document("org-doc-update", "mission-doc-update", "dashboard-doc-update")
 
     assert {:ok, %Document{} = persisted} =
-             Dashboards.persist_document("org-doc-update", document)
+             Documents.persist("org-doc-update", document)
 
     updated_document = %Document{persisted | name: "Updated Power Latest"}
 
     assert {:ok, %Document{} = updated} =
-             Dashboards.update_document(
+             Documents.update(
                "org-doc-update",
                "mission-doc-update",
                "dashboard-doc-update",
-               updated_document
+               updated_document,
+               []
              )
 
     assert updated.name == "Updated Power Latest"
     assert Document.version(updated) == 2
 
     assert [%Dashboards.DashboardSummary{} = summary] =
-             Dashboards.list_dashboard_summaries("org-doc-update", "mission-doc-update")
+             Documents.list_summaries("org-doc-update", "mission-doc-update")
 
     assert summary.document_version == 2
     assert summary.latest_version == 2
@@ -106,7 +110,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert summary.lifecycle_state == "active"
 
     assert {:ok, %Document{} = fetched} =
-             Dashboards.fetch_document(
+             Documents.fetch(
                "org-doc-update",
                "mission-doc-update",
                "dashboard-doc-update"
@@ -115,7 +119,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert fetched == updated
 
     assert [%Version{} = v1, %Version{} = v2] =
-             Dashboards.list_versions(
+             Documents.list_versions(
                "org-doc-update",
                "mission-doc-update",
                "dashboard-doc-update"
@@ -129,7 +133,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert v2.based_on_version == 1
 
     assert {:ok, %Version{} = fetched_v1} =
-             Dashboards.fetch_version(
+             Documents.fetch_version(
                "org-doc-update",
                "mission-doc-update",
                "dashboard-doc-update",
@@ -139,7 +143,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert fetched_v1.document.name == persisted.name
 
     assert {:error, :dashboard_version_not_found} =
-             Dashboards.fetch_version(
+             Documents.fetch_version(
                "org-doc-update",
                "mission-doc-update",
                "dashboard-doc-update",
@@ -156,16 +160,17 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
       |> scope_document("org-doc-conflict", "mission-doc-conflict", "dashboard-doc-conflict")
 
     assert {:ok, %Document{} = persisted} =
-             Dashboards.persist_document("org-doc-conflict", document)
+             Documents.persist("org-doc-conflict", document)
 
     first_update = %Document{persisted | name: "First Writer"}
 
     assert {:ok, %Document{} = current} =
-             Dashboards.update_document(
+             Documents.update(
                "org-doc-conflict",
                "mission-doc-conflict",
                "dashboard-doc-conflict",
-               first_update
+               first_update,
+               []
              )
 
     assert Document.version(current) == 2
@@ -173,15 +178,16 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     stale_update = %Document{persisted | name: "Stale Writer"}
 
     assert {:error, {:dashboard_version_conflict, 2}} =
-             Dashboards.update_document(
+             Documents.update(
                "org-doc-conflict",
                "mission-doc-conflict",
                "dashboard-doc-conflict",
-               stale_update
+               stale_update,
+               []
              )
 
     assert {:ok, %Document{} = fetched} =
-             Dashboards.fetch_document(
+             Documents.fetch(
                "org-doc-conflict",
                "mission-doc-conflict",
                "dashboard-doc-conflict"
@@ -191,14 +197,14 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert Document.version(fetched) == 2
 
     assert [%Dashboards.DashboardSummary{} = summary] =
-             Dashboards.list_dashboard_summaries("org-doc-conflict", "mission-doc-conflict")
+             Documents.list_summaries("org-doc-conflict", "mission-doc-conflict")
 
     assert summary.document_version == 2
     assert summary.latest_version == 2
     assert summary.draft_version == 2
 
     assert [%Version{version: 1}, %Version{version: 2}] =
-             Dashboards.list_versions(
+             Documents.list_versions(
                "org-doc-conflict",
                "mission-doc-conflict",
                "dashboard-doc-conflict"
@@ -219,10 +225,10 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
         "dashboard-doc-publish-series"
       )
 
-    assert {:ok, %Document{}} = Dashboards.persist_document("org-doc-publish-series", document)
+    assert {:ok, %Document{}} = Documents.persist("org-doc-publish-series", document)
 
     assert {:ok, %Version{version: 1}} =
-             Dashboards.publish_document(
+             Documents.publish(
                "org-doc-publish-series",
                "mission-doc-publish-series",
                "dashboard-doc-publish-series",
@@ -247,10 +253,10 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
       )
 
     assert {:ok, %Document{} = persisted} =
-             Dashboards.persist_document("org-doc-publish-latest", document)
+             Documents.persist("org-doc-publish-latest", document)
 
     assert {:error, :dashboard_not_published} =
-             Dashboards.fetch_published_document(
+             Documents.fetch_published(
                "org-doc-publish-latest",
                "mission-doc-publish-latest",
                "dashboard-doc-publish-latest"
@@ -259,7 +265,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     attach_runtime_invalidation_telemetry(self())
 
     assert {:ok, %Version{} = published} =
-             Dashboards.publish_document(
+             Documents.publish(
                "org-doc-publish-latest",
                "mission-doc-publish-latest",
                "dashboard-doc-publish-latest",
@@ -279,7 +285,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert metadata.filters.document_version == 1
 
     assert {:ok, %Document{} = published_document} =
-             Dashboards.fetch_published_document(
+             Documents.fetch_published(
                "org-doc-publish-latest",
                "mission-doc-publish-latest",
                "dashboard-doc-publish-latest"
@@ -288,7 +294,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert published_document == persisted
 
     assert [%Dashboards.DashboardSummary{} = summary] =
-             Dashboards.list_dashboard_summaries(
+             Documents.list_summaries(
                "org-doc-publish-latest",
                "mission-doc-publish-latest"
              )
@@ -300,7 +306,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert summary.published_by == "user-publisher"
 
     assert [%LifecycleEvent{} = event] =
-             Dashboards.list_lifecycle_events(
+             Lifecycle.list_events(
                "org-doc-publish-latest",
                "mission-doc-publish-latest",
                "dashboard-doc-publish-latest"
@@ -344,7 +350,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert operational_event.current["dashboard_version"] == 1
 
     assert [%Version{} = published_snapshot] =
-             Dashboards.list_versions(
+             Documents.list_versions(
                "org-doc-publish-latest",
                "mission-doc-publish-latest",
                "dashboard-doc-publish-latest"
@@ -367,22 +373,23 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
       )
 
     assert {:ok, %Document{} = persisted} =
-             Dashboards.persist_document("org-doc-publish-older", document)
+             Documents.persist("org-doc-publish-older", document)
 
     updated_document = %Document{persisted | name: "Newer Draft"}
 
     assert {:ok, %Document{} = updated} =
-             Dashboards.update_document(
+             Documents.update(
                "org-doc-publish-older",
                "mission-doc-publish-older",
                "dashboard-doc-publish-older",
-               updated_document
+               updated_document,
+               []
              )
 
     assert Document.version(updated) == 2
 
     assert {:ok, %Version{} = published} =
-             Dashboards.publish_document(
+             Documents.publish(
                "org-doc-publish-older",
                "mission-doc-publish-older",
                "dashboard-doc-publish-older",
@@ -395,7 +402,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert published.document == persisted
 
     assert {:ok, %Document{} = latest_document} =
-             Dashboards.fetch_document(
+             Documents.fetch(
                "org-doc-publish-older",
                "mission-doc-publish-older",
                "dashboard-doc-publish-older"
@@ -404,7 +411,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert latest_document == updated
 
     assert {:ok, %Document{} = edit_document} =
-             Dashboards.fetch_document_for_mode(
+             Documents.fetch_for_mode(
                "org-doc-publish-older",
                "mission-doc-publish-older",
                "dashboard-doc-publish-older",
@@ -414,7 +421,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert edit_document == updated
 
     assert {:ok, %Document{} = published_document} =
-             Dashboards.fetch_published_document(
+             Documents.fetch_published(
                "org-doc-publish-older",
                "mission-doc-publish-older",
                "dashboard-doc-publish-older"
@@ -423,7 +430,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert published_document == persisted
 
     assert {:ok, %Document{} = view_document} =
-             Dashboards.fetch_document_for_mode(
+             Documents.fetch_for_mode(
                "org-doc-publish-older",
                "mission-doc-publish-older",
                "dashboard-doc-publish-older",
@@ -433,7 +440,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert view_document == persisted
 
     assert [%Dashboards.DashboardSummary{} = summary] =
-             Dashboards.list_dashboard_summaries(
+             Documents.list_summaries(
                "org-doc-publish-older",
                "mission-doc-publish-older"
              )
@@ -443,7 +450,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert summary.published_version == 1
 
     assert {:ok, %Version{} = latest_published} =
-             Dashboards.publish_document(
+             Documents.publish(
                "org-doc-publish-older",
                "mission-doc-publish-older",
                "dashboard-doc-publish-older",
@@ -455,7 +462,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert latest_published.snapshot_kind == :publish
 
     assert [%Dashboards.DashboardSummary{} = updated_summary] =
-             Dashboards.list_dashboard_summaries(
+             Documents.list_summaries(
                "org-doc-publish-older",
                "mission-doc-publish-older"
              )
@@ -465,7 +472,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert updated_summary.published_version == 2
 
     assert [%Version{} = v1, %Version{} = v2] =
-             Dashboards.list_versions(
+             Documents.list_versions(
                "org-doc-publish-older",
                "mission-doc-publish-older",
                "dashboard-doc-publish-older"
@@ -485,12 +492,12 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
       |> then(fn %Document{} = document -> %Document{document | name: "Original Draft"} end)
 
     assert {:ok, %Document{} = persisted} =
-             Dashboards.persist_document("org-doc-revert", document)
+             Documents.persist("org-doc-revert", document)
 
     updated_document = %Document{persisted | name: "Published Draft"}
 
     assert {:ok, %Document{} = updated} =
-             Dashboards.update_document(
+             Documents.update(
                "org-doc-revert",
                "mission-doc-revert",
                "dashboard-doc-revert",
@@ -501,7 +508,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert Document.version(updated) == 2
 
     assert {:ok, %Version{} = published} =
-             Dashboards.publish_document(
+             Documents.publish(
                "org-doc-revert",
                "mission-doc-revert",
                "dashboard-doc-revert",
@@ -514,7 +521,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     attach_runtime_invalidation_telemetry(self())
 
     assert {:ok, %Version{} = reverted} =
-             Dashboards.revert_document(
+             Documents.revert(
                "org-doc-revert",
                "mission-doc-revert",
                "dashboard-doc-revert",
@@ -540,7 +547,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert metadata.filters.source_version == 1
 
     assert {:ok, %Document{} = latest_document} =
-             Dashboards.fetch_document(
+             Documents.fetch(
                "org-doc-revert",
                "mission-doc-revert",
                "dashboard-doc-revert"
@@ -550,7 +557,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert Document.version(latest_document) == 3
 
     assert {:ok, %Document{} = published_document} =
-             Dashboards.fetch_published_document(
+             Documents.fetch_published(
                "org-doc-revert",
                "mission-doc-revert",
                "dashboard-doc-revert"
@@ -560,14 +567,14 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert Document.version(published_document) == 2
 
     assert [%Dashboards.DashboardSummary{} = summary] =
-             Dashboards.list_dashboard_summaries("org-doc-revert", "mission-doc-revert")
+             Documents.list_summaries("org-doc-revert", "mission-doc-revert")
 
     assert summary.latest_version == 3
     assert summary.draft_version == 3
     assert summary.published_version == 2
 
     assert [%Version{version: 1}, %Version{version: 2}, %Version{version: 3} = v3] =
-             Dashboards.list_versions(
+             Documents.list_versions(
                "org-doc-revert",
                "mission-doc-revert",
                "dashboard-doc-revert"
@@ -577,7 +584,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert v3.based_on_version == 1
 
     events =
-      Dashboards.list_lifecycle_events(
+      Lifecycle.list_events(
         "org-doc-revert",
         "mission-doc-revert",
         "dashboard-doc-revert"
@@ -609,20 +616,21 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
       )
 
     assert {:ok, %Document{} = persisted} =
-             Dashboards.persist_document("org-doc-publish-conflict", document)
+             Documents.persist("org-doc-publish-conflict", document)
 
     assert {:ok, %Document{} = updated} =
-             Dashboards.update_document(
+             Documents.update(
                "org-doc-publish-conflict",
                "mission-doc-publish-conflict",
                "dashboard-doc-publish-conflict",
-               %Document{persisted | name: "Current Draft"}
+               %Document{persisted | name: "Current Draft"},
+               []
              )
 
     assert Document.version(updated) == 2
 
     assert {:error, {:dashboard_version_conflict, 2}} =
-             Dashboards.publish_document(
+             Documents.publish(
                "org-doc-publish-conflict",
                "mission-doc-publish-conflict",
                "dashboard-doc-publish-conflict",
@@ -631,7 +639,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
              )
 
     assert {:error, :dashboard_version_not_found} =
-             Dashboards.publish_document(
+             Documents.publish(
                "org-doc-publish-conflict",
                "mission-doc-publish-conflict",
                "dashboard-doc-publish-conflict",
@@ -640,7 +648,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
              )
 
     assert [%Dashboards.DashboardSummary{} = summary] =
-             Dashboards.list_dashboard_summaries(
+             Documents.list_summaries(
                "org-doc-publish-conflict",
                "mission-doc-publish-conflict"
              )
@@ -650,7 +658,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert summary.published_version == nil
 
     assert [] =
-             Dashboards.list_lifecycle_events(
+             Lifecycle.list_events(
                "org-doc-publish-conflict",
                "mission-doc-publish-conflict",
                "dashboard-doc-publish-conflict"
@@ -674,16 +682,16 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
       |> then(fn %Document{} = document -> %Document{document | name: "Battery"} end)
 
     assert {:ok, %Document{} = empty_persisted} =
-             Dashboards.persist_document("org-doc-summary", empty_document)
+             Documents.persist("org-doc-summary", empty_document)
 
     assert {:ok, %Document{} = widget_persisted} =
-             Dashboards.persist_document("org-doc-summary", widget_document)
+             Documents.persist("org-doc-summary", widget_document)
 
     assert [
              %Dashboards.DashboardSummary{} = widget_summary,
              %Dashboards.DashboardSummary{} = empty_summary
            ] =
-             Dashboards.list_dashboard_summaries("org-doc-summary", "mission-doc-summary")
+             Documents.list_summaries("org-doc-summary", "mission-doc-summary")
 
     assert widget_summary.dashboard_id == widget_persisted.dashboard_id
     assert widget_summary.name == "Battery"
@@ -713,12 +721,12 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
       |> scope_document("org-doc-archive", "mission-doc-archive", "dashboard-doc-archive")
 
     assert {:ok, %Document{} = persisted} =
-             Dashboards.persist_document("org-doc-archive", document)
+             Documents.persist("org-doc-archive", document)
 
     attach_runtime_invalidation_telemetry(self())
 
     assert :ok =
-             Dashboards.archive_document(
+             Documents.archive(
                "org-doc-archive",
                "mission-doc-archive",
                "dashboard-doc-archive",
@@ -731,10 +739,10 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert metadata.filters.lifecycle_action == :archived
     assert metadata.filters.document_version == 1
 
-    assert [] = Dashboards.list_dashboard_summaries("org-doc-archive", "mission-doc-archive")
+    assert [] = Documents.list_summaries("org-doc-archive", "mission-doc-archive")
 
     assert [%Dashboards.DashboardSummary{} = archived_summary] =
-             Dashboards.list_archived_dashboard_summaries(
+             Documents.list_archived_summaries(
                "org-doc-archive",
                "mission-doc-archive"
              )
@@ -743,7 +751,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert archived_summary.lifecycle_state == "archived"
 
     assert {:error, :dashboard_archived} =
-             Dashboards.fetch_document_for_mode(
+             Documents.fetch_for_mode(
                "org-doc-archive",
                "mission-doc-archive",
                "dashboard-doc-archive",
@@ -751,7 +759,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
              )
 
     assert {:error, :dashboard_archived} =
-             Dashboards.update_document(
+             Documents.update(
                "org-doc-archive",
                "mission-doc-archive",
                "dashboard-doc-archive",
@@ -760,7 +768,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
              )
 
     assert :ok =
-             Dashboards.restore_document(
+             Documents.restore(
                "org-doc-archive",
                "mission-doc-archive",
                "dashboard-doc-archive",
@@ -774,19 +782,19 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert metadata.filters.document_version == 1
 
     assert [%Dashboards.DashboardSummary{} = active_summary] =
-             Dashboards.list_dashboard_summaries("org-doc-archive", "mission-doc-archive")
+             Documents.list_summaries("org-doc-archive", "mission-doc-archive")
 
     assert active_summary.dashboard_id == persisted.dashboard_id
     assert active_summary.lifecycle_state == "active"
 
     assert [] =
-             Dashboards.list_archived_dashboard_summaries(
+             Documents.list_archived_summaries(
                "org-doc-archive",
                "mission-doc-archive"
              )
 
     assert [%LifecycleEvent{} = archived, %LifecycleEvent{} = restored] =
-             Dashboards.list_lifecycle_events(
+             Lifecycle.list_events(
                "org-doc-archive",
                "mission-doc-archive",
                "dashboard-doc-archive"
@@ -824,10 +832,10 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
       )
 
     assert {:ok, %Document{} = persisted} =
-             Dashboards.persist_document("org-doc-lifecycle-conflict", document)
+             Documents.persist("org-doc-lifecycle-conflict", document)
 
     assert {:ok, %Document{} = updated} =
-             Dashboards.update_document(
+             Documents.update(
                "org-doc-lifecycle-conflict",
                "mission-doc-lifecycle-conflict",
                "dashboard-doc-lifecycle-conflict",
@@ -838,7 +846,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert Document.version(updated) == 2
 
     assert {:error, {:dashboard_version_conflict, 2}} =
-             Dashboards.archive_document(
+             Documents.archive(
                "org-doc-lifecycle-conflict",
                "mission-doc-lifecycle-conflict",
                "dashboard-doc-lifecycle-conflict",
@@ -846,7 +854,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
              )
 
     assert [%Dashboards.DashboardSummary{} = active_summary] =
-             Dashboards.list_dashboard_summaries(
+             Documents.list_summaries(
                "org-doc-lifecycle-conflict",
                "mission-doc-lifecycle-conflict"
              )
@@ -855,14 +863,14 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert active_summary.latest_version == 2
 
     assert [] =
-             Dashboards.list_lifecycle_events(
+             Lifecycle.list_events(
                "org-doc-lifecycle-conflict",
                "mission-doc-lifecycle-conflict",
                "dashboard-doc-lifecycle-conflict"
              )
 
     assert :ok =
-             Dashboards.archive_document(
+             Documents.archive(
                "org-doc-lifecycle-conflict",
                "mission-doc-lifecycle-conflict",
                "dashboard-doc-lifecycle-conflict",
@@ -870,7 +878,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
              )
 
     assert {:error, {:dashboard_version_conflict, 2}} =
-             Dashboards.restore_document(
+             Documents.restore(
                "org-doc-lifecycle-conflict",
                "mission-doc-lifecycle-conflict",
                "dashboard-doc-lifecycle-conflict",
@@ -878,13 +886,13 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
              )
 
     assert [] =
-             Dashboards.list_dashboard_summaries(
+             Documents.list_summaries(
                "org-doc-lifecycle-conflict",
                "mission-doc-lifecycle-conflict"
              )
 
     assert [%Dashboards.DashboardSummary{} = archived_summary] =
-             Dashboards.list_archived_dashboard_summaries(
+             Documents.list_archived_summaries(
                "org-doc-lifecycle-conflict",
                "mission-doc-lifecycle-conflict"
              )
@@ -893,14 +901,14 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert archived_summary.latest_version == 2
 
     assert [%LifecycleEvent{event_type: :archived}] =
-             Dashboards.list_lifecycle_events(
+             Lifecycle.list_events(
                "org-doc-lifecycle-conflict",
                "mission-doc-lifecycle-conflict",
                "dashboard-doc-lifecycle-conflict"
              )
 
     assert :ok =
-             Dashboards.restore_document(
+             Documents.restore(
                "org-doc-lifecycle-conflict",
                "mission-doc-lifecycle-conflict",
                "dashboard-doc-lifecycle-conflict",
@@ -908,7 +916,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
              )
 
     assert {:error, {:dashboard_version_conflict, 2}} =
-             Dashboards.delete_document(
+             Documents.delete(
                "org-doc-lifecycle-conflict",
                "mission-doc-lifecycle-conflict",
                "dashboard-doc-lifecycle-conflict",
@@ -916,7 +924,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
              )
 
     assert {:ok, %Document{} = fetched} =
-             Dashboards.fetch_document(
+             Documents.fetch(
                "org-doc-lifecycle-conflict",
                "mission-doc-lifecycle-conflict",
                "dashboard-doc-lifecycle-conflict"
@@ -934,25 +942,26 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
       |> load_fixture!()
       |> scope_document("org-doc-cache", "mission-doc-cache", "dashboard-doc-cache")
 
-    assert {:ok, %Document{} = persisted} = Dashboards.persist_document("org-doc-cache", document)
+    assert {:ok, %Document{} = persisted} = Documents.persist("org-doc-cache", document)
     assert plan_cache_status(persisted) == :miss
     assert plan_cache_status(persisted) == :hit
 
     updated_document = %Document{persisted | name: "Cache Invalidated"}
 
     assert {:ok, %Document{} = updated} =
-             Dashboards.update_document(
+             Documents.update(
                "org-doc-cache",
                "mission-doc-cache",
                "dashboard-doc-cache",
-               updated_document
+               updated_document,
+               []
              )
 
     assert plan_cache_status(updated) == :miss
     assert plan_cache_status(updated) == :hit
 
     assert :ok =
-             Dashboards.delete_document(
+             Documents.delete(
                "org-doc-cache",
                "mission-doc-cache",
                "dashboard-doc-cache",
@@ -962,7 +971,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert plan_cache_status(updated) == :miss
 
     assert {:error, :dashboard_not_found} =
-             Dashboards.fetch_document(
+             Documents.fetch(
                "org-doc-cache",
                "mission-doc-cache",
                "dashboard-doc-cache"
@@ -979,7 +988,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
       |> then(fn %Document{} = document -> %Document{document | name: nil} end)
 
     assert {:error, {:invalid_dashboard_document, result}} =
-             Dashboards.persist_document("org-doc-invalid", invalid)
+             Documents.persist("org-doc-invalid", invalid)
 
     refute result.valid?
   end
@@ -996,7 +1005,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
         "dashboard-doc-unready-source"
       )
 
-    assert {:ok, %Document{}} = Dashboards.persist_document("org-doc-unready-source", document)
+    assert {:ok, %Document{}} = Documents.persist("org-doc-unready-source", document)
 
     persist_publish_source!(
       "org-doc-unready-source",
@@ -1019,7 +1028,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     )
 
     assert {:error, {:invalid_dashboard_document, result}} =
-             Dashboards.publish_document(
+             Documents.publish(
                "org-doc-unready-source",
                "mission-doc-unready-source",
                "dashboard-doc-unready-source",
@@ -1071,14 +1080,14 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
              })
 
     assert %{valid?: true, errors: []} =
-             Dashboards.validate_publish_readiness(
+             Contracts.validate_publish_readiness(
                "org-doc-unready-source",
                "mission-doc-unready-source",
                document
              )
 
     assert {:ok, published} =
-             Dashboards.publish_document(
+             Documents.publish(
                "org-doc-unready-source",
                "mission-doc-unready-source",
                "dashboard-doc-unready-source",
@@ -1089,7 +1098,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert published.version == 1
 
     assert [%Dashboards.DashboardSummary{} = summary] =
-             Dashboards.list_dashboard_summaries(
+             Documents.list_summaries(
                "org-doc-unready-source",
                "mission-doc-unready-source"
              )

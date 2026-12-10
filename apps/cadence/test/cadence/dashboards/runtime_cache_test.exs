@@ -1,7 +1,7 @@
 defmodule Cadence.Dashboards.RuntimeCacheTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Dashboards
+  alias Cadence.Dashboards.DocumentCodec
 
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
@@ -801,7 +801,7 @@ defmodule Cadence.Dashboards.RuntimeCacheTest do
   defp load_fixture!(name) do
     @fixture_dir
     |> Path.join(name)
-    |> Dashboards.load_document!()
+    |> DocumentCodec.load!()
   end
 
   defp registry_opts(telemetry_capabilities) do

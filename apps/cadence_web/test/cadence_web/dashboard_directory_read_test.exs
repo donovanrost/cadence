@@ -6,7 +6,9 @@ defmodule CadenceWeb.DashboardDirectoryReadTest do
   """
   use CadenceWeb.ConnCase, async: false
   alias Cadence.Auth.Scope
-  alias Cadence.Dashboards
+  alias Cadence.Dashboards.DocumentCodec
+  alias Cadence.Dashboards.Documents
+  alias Cadence.Dashboards.Personalization
   alias Cadence.Dashboards.{CurrentVersions, DirectoryActions, Document}
   alias Cadence.Reads.Dashboards.Directory
   alias CadenceWeb.TestFixtures
@@ -34,7 +36,7 @@ defmodule CadenceWeb.DashboardDirectoryReadTest do
       user: user,
       scope: scope,
       mission: mission,
-      base: Dashboards.load_document!(@fixture),
+      base: DocumentCodec.load!(@fixture),
       conn: TestFixtures.member_conn(user)
     }
 
@@ -43,7 +45,7 @@ defmodule CadenceWeb.DashboardDirectoryReadTest do
     archived = create(context, "Archived board", "Old telemetry", ["old"])
 
     :ok =
-      Dashboards.archive_document(org.organization_id, mission.mission_id, archived.dashboard_id)
+      Documents.archive(org.organization_id, mission.mission_id, archived.dashboard_id, [])
 
     Map.merge(context, %{flight: flight, power: power, archived: archived})
   end
@@ -52,7 +54,7 @@ defmodule CadenceWeb.DashboardDirectoryReadTest do
     star(c, c.flight)
 
     {:ok, _} =
-      Dashboards.record_dashboard_view(org(c), mission(c), c.user.user_id, c.power.dashboard_id)
+      Personalization.record_view(org(c), mission(c), c.user.user_id, c.power.dashboard_id, [])
 
     assert {:ok, model} = Directory.load(c.scope, mission(c))
     assert model.version == 2

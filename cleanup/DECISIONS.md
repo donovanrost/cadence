@@ -109,3 +109,13 @@
   `to`. Binding rows have no page of their own (the Reads-from cell already links to the source),
   so their first cell stays text. The two bindings tables stay separate (F5b). SourceBindings' a11y
   A5 fallback now targets `[data-binding-actions] button` instead of the old Switch button.
+
+## DEC-E2-1: Facade removed outright; no caller needed to keep a facade surface
+- Context: the 33 `Cadence.Dashboards` delegates were retargeted to `DocumentCodec`, `Documents`, `Contracts`, `Diagnostics`, `Personalization` and `Lifecycle` (map in `cleanup/scripts/E2/retarget.py`). Callers in `cadence_web` and `dev/` already reached other `Cadence.Dashboards.*` modules, and the architecture check reports no new edges, so no minimal facade surface was kept.
+- The facade supplied `opts \\ []` defaults the services lack; callers now pass `[]` explicitly (`cleanup/scripts/E2/add_default_opts.py`).
+- Renames on the way: `DocumentCodec.migrate_map/1` is now `decode_map/1` and returns `{:ok, Document.t()}`.
+
+## DEC-E2-2: `DocumentMigration` folded into `DocumentCodec`; `:migration` snapshot kind removed
+- The migration-snapshot path in `DocumentStore` (Result handling, `snapshot_kind: :migration`, `migration_change_summary`, the `:migrated` invalidation) was unreachable after D1 and is deleted, together with `DocumentMigration` and its `Result` struct. `DocumentCodec.decode_map/1` keeps the DEC-D1-1 behaviour: a missing `schema_version` is current, any other version is refused.
+- `:migration` is also gone from `Version.snapshot_kind`, the `VersionRow` Ecto.Enum and the `StatelessAuthoring` version kind. The console's `contracts.ts` vocabulary still lists `"migration"`; harmless, left for a frontend node.
+- Deleted the dashboard_settings test "legacy document migration cannot silently replace the version a command observed": it asserted only the removed migration bump.

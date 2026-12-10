@@ -390,35 +390,6 @@ defmodule CadenceWeb.DashboardSettingsTest do
              Settings.load(c.scope, c.mission.mission_id, c.document.dashboard_id)
   end
 
-  test "legacy document migration cannot silently replace the version a command observed", c do
-    row = Repo.get!(DashboardRow, c.document.dashboard_id)
-
-    row
-    |> Ecto.Changeset.change(document: Map.delete(row.document, "schema_version"))
-    |> Repo.update!()
-
-    command =
-      Map.merge(share_fields(nil), %{
-        "expected_version" => 1,
-        "expected_revision" => row.lock_version
-      })
-
-    assert {:error, :conflict} =
-             SettingsAuthoring.execute(
-               c.scope,
-               c.mission.mission_id,
-               c.document.dashboard_id,
-               "create_share",
-               command
-             )
-
-    model = read(c)
-    assert model.document_version == 2
-    assert model.revision == row.lock_version + 1
-    assert model.shares.rows == []
-    assert {:ok, _} = execute(c, "create_share", share_fields(nil))
-  end
-
   defp populate_metadata(c) do
     for i <- 1..26 do
       {:ok, _} =

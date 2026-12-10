@@ -6,7 +6,8 @@ defmodule Cadence.Dashboards.DirectoryActions do
   and duplicating change shared dashboards, so they need dashboard authorship.
   """
   alias Cadence.Auth.{Policy, Scope}
-  alias Cadence.Dashboards
+  alias Cadence.Dashboards.Personalization
+  alias Cadence.Dashboards.Documents
 
   def execute(
         %Scope{organization_id: org, mission_id: scoped, user: %{user_id: user}} = scope,
@@ -27,12 +28,13 @@ defmodule Cadence.Dashboards.DirectoryActions do
   defp command(scope, mission, "star", %{"dashboard_id" => id, "starred" => starred} = input)
        when map_size(input) == 2 and is_binary(id) and byte_size(id) in 1..256 and
               is_boolean(starred) do
-    case Dashboards.set_dashboard_starred(
+    case Personalization.set_starred(
            scope.organization_id,
            mission,
            scope.user.user_id,
            id,
-           starred
+           starred,
+           []
          ) do
       {:ok, preference} -> {:ok, %{dashboard_id: id, starred: preference.starred}}
       error -> error
@@ -56,7 +58,7 @@ defmodule Cadence.Dashboards.DirectoryActions do
     with true <- name != "" and byte_size(name) <= 512,
          :ok <- authorize_author(scope, mission),
          {:ok, created} <-
-           Dashboards.clone_document(scope.organization_id, mission, id,
+           Documents.clone(scope.organization_id, mission, id,
              name: name,
              actor_id: scope.user.user_id
            ) do
@@ -70,16 +72,10 @@ defmodule Cadence.Dashboards.DirectoryActions do
   defp command(_scope, _mission, _event, _input), do: {:error, :invalid_request}
 
   defp lifecycle("archive", scope, mission, id),
-    do:
-      Dashboards.archive_document(scope.organization_id, mission, id,
-        actor_id: scope.user.user_id
-      )
+    do: Documents.archive(scope.organization_id, mission, id, actor_id: scope.user.user_id)
 
   defp lifecycle("restore", scope, mission, id),
-    do:
-      Dashboards.restore_document(scope.organization_id, mission, id,
-        actor_id: scope.user.user_id
-      )
+    do: Documents.restore(scope.organization_id, mission, id, actor_id: scope.user.user_id)
 
   defp authorize_author(scope, mission),
     do:

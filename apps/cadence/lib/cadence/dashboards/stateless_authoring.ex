@@ -374,7 +374,6 @@ defmodule Cadence.Dashboards.StatelessAuthoring do
   end
 
   defp kind(%Version{version: version}, version, _reverted), do: "create"
-  defp kind(%Version{snapshot_kind: :migration}, _first, _reverted), do: "migration"
 
   defp kind(%Version{} = row, _first, reverted),
     do:

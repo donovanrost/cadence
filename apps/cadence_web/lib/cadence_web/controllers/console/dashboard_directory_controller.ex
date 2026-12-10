@@ -12,6 +12,7 @@ defmodule CadenceWeb.Console.DashboardDirectoryController do
   require Logger
 
   alias Cadence.Dashboards
+  alias Cadence.Dashboards.Personalization
 
   alias Cadence.Dashboards.{
     Creation,
@@ -46,11 +47,12 @@ defmodule CadenceWeb.Console.DashboardDirectoryController do
   def view(conn, %{"dashboard_id" => id}) do
     with {:ok, _summary} <- active(conn, id),
          {:ok, _preference} <-
-           Dashboards.record_dashboard_view(
+           Personalization.record_view(
              scope(conn).organization_id,
              mission(conn),
              scope(conn).user.user_id,
-             id
+             id,
+             []
            ) do
       send_resp(conn, :no_content, "")
     else

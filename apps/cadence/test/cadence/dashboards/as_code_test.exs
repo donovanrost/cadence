@@ -1,6 +1,7 @@
 defmodule Cadence.Dashboards.AsCodeTest do
   use ExUnit.Case, async: true
 
+  alias Cadence.Dashboards.DocumentCodec
   alias Cadence.Dashboards.{AsCode, Document}
 
   test "returns CI-readable validation metadata" do
@@ -11,7 +12,7 @@ defmodule Cadence.Dashboards.AsCodeTest do
       name: "CI dashboard"
     }
 
-    assert {:ok, json} = Cadence.Dashboards.export_bundle(document)
+    assert {:ok, json} = DocumentCodec.encode_bundle(document)
 
     assert {:ok, result} = AsCode.validate_content(json, "dashboards/ci.json")
     assert result.source == "dashboards/ci.json"
