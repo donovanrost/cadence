@@ -3,8 +3,8 @@ defmodule Cadence.Dashboards.InvestigationPreset do
   Durable dashboard investigation preset.
 
   Presets capture enough runtime context and finding metadata for an operator to
-  return to a dashboard investigation without relying on transient LiveView
-  state. The payload remains versioned so later workflow-specific preset kinds
+  return to a dashboard investigation without relying on transient
+  console state. The payload remains versioned so later workflow-specific preset kinds
   can evolve without changing the row identity contract.
   """
 

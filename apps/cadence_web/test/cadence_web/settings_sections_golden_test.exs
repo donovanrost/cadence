@@ -3,9 +3,8 @@ defmodule CadenceWeb.SettingsSectionsGoldenTest do
   The server's settings sections against the committed golden
   (`test/support/golden/settings_sections.json`): `Cadence.Management.Settings` lists exactly the
   golden's non-console sections, and the console (`Cadence.Management.ConsoleSettings`, which
-  silently leaves out a section it has no fields for) shows every one of them. The host half is
-  `frontend/apps/host/src/settings/contributions.golden.test.ts`. A section added or removed on
-  one side fails that side's test until the golden and the other side follow.
+  silently leaves out a section it has no fields for) shows every one of them. A section added or
+  removed on one side fails this test until the golden and the other side follow.
   """
   use CadenceWeb.ConnCase, async: false
 

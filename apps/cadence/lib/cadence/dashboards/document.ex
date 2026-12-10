@@ -3,7 +3,7 @@ defmodule Cadence.Dashboards.Document do
   Versioned dashboard document consumed by the dashboard engine.
 
   This is the in-memory contract for the new `Cadence.Dashboards` bounded
-  context. Persistence rows, draft/published pointers, and LiveView state wrap
+  context. Persistence rows, draft/published pointers, and console editing state wrap
   this document; they are not part of the document itself.
   """
 

@@ -54,3 +54,8 @@
 
 ## DEC-ORCH-2: F1's formatter API approved as designed
 - `T−00:14:32` follows design-language §4 (`AOS T−00:04:12`). Unpadded day labels (`5 Nov`) are fine; §4 doesn't specify padding. F2a-c update test expectations for these, and for the added `Z`s listed in DEC-F1-2.
+
+## DEC-W1-1: HostContext becomes ConsoleContext; JSONBoundary leaves Applications
+- Context: `Applications.HostContext` is the placement (organization, user, admin, mission, spacecraft) the console puts on an application request; `Applications.JSONBoundary` is used by contacts scheduling and data source writes, not applications.
+- Choice: `Cadence.Applications.ConsoleContext` (error atom `:unsupported_application_context`), and `Cadence.JSONBoundary` at `lib/cadence/json_boundary.ex`. Architecture path maps and their test follow the move.
+- Consequence: downstream nodes use the new names; `cleanup/scripts/W1/rename.py` replays the rename.

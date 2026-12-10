@@ -8,7 +8,7 @@ defmodule Cadence.Contacts.ScheduleOperations do
   """
   import Ecto.Query
   alias Cadence.{Accounts, Jobs, Repo}
-  alias Cadence.Applications.JSONBoundary
+  alias Cadence.JSONBoundary
 
   alias Cadence.Auth.{Policy, Scope}
 

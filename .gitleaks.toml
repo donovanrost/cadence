@@ -73,7 +73,6 @@ secretGroup = 1
       '''^quest-password$''',
       '''^raw-secret$''',
       '''^reader-default-scan-csrf$''',
-      '''^reader-host-csrf$''',
       '''^refreshed$''',
       '''^refreshed-csrf$''',
       '''^replacement$''',

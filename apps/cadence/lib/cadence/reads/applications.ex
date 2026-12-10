@@ -5,7 +5,7 @@ defmodule Cadence.Reads.Applications do
     ApplicationDefinition,
     ApplicationInstallation,
     ApplicationInstallations,
-    HostContext,
+    ConsoleContext,
     Registry,
     Status
   }
@@ -48,12 +48,12 @@ defmodule Cadence.Reads.Applications do
   def validate_providers(_definitions, _providers),
     do: {:error, :invalid_application_status_provider_registry}
 
-  @spec load_status(Scope.t(), ApplicationDefinition.t(), HostContext.t()) ::
+  @spec load_status(Scope.t(), ApplicationDefinition.t(), ConsoleContext.t()) ::
           {:ok, Status.t()} | {:error, term()}
   def load_status(
         %Scope{} = current_scope,
         %ApplicationDefinition{status_query_id: query_id} = requested_definition,
-        %HostContext{} = host_context
+        %ConsoleContext{} = console_context
       )
       when is_binary(query_id) do
     with {:ok, definition} <-
@@ -62,16 +62,16 @@ defmodule Cadence.Reads.Applications do
              requested_definition.version
            ),
          true <- definition == requested_definition,
-         :ok <- authorize_status(current_scope, host_context),
+         :ok <- authorize_status(current_scope, console_context),
          {:ok, installation} <-
            ApplicationInstallations.fetch_installed(
              current_scope,
-             host_context,
+             console_context,
              definition.application_key
            ),
          :ok <- ensure_installation_version(installation, definition.version),
          {:ok, provider} <- fetch_provider(query_id) do
-      StatusProvider.invoke(provider, current_scope, host_context)
+      StatusProvider.invoke(provider, current_scope, console_context)
     else
       false -> {:error, :undeclared_application_status_query}
       {:error, reason} -> {:error, reason}
@@ -81,12 +81,12 @@ defmodule Cadence.Reads.Applications do
   def load_status(
         %Scope{},
         %ApplicationDefinition{availability: :roadmap},
-        %HostContext{}
+        %ConsoleContext{}
       ) do
     {:ok, Status.roadmap()}
   end
 
-  def load_status(%Scope{}, %ApplicationDefinition{}, %HostContext{}) do
+  def load_status(%Scope{}, %ApplicationDefinition{}, %ConsoleContext{}) do
     {:ok, Status.unavailable()}
   end
 
@@ -97,10 +97,10 @@ defmodule Cadence.Reads.Applications do
     end
   end
 
-  defp authorize_status(current_scope, host_context) do
+  defp authorize_status(current_scope, console_context) do
     Policy.authorize(current_scope, :operate_mission, %{
       organization_id: current_scope.organization_id,
-      mission_id: host_context.mission_id
+      mission_id: console_context.mission_id
     })
   end
 

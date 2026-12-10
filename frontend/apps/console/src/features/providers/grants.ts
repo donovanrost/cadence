@@ -15,7 +15,7 @@ import { plural } from "@/ui";
 /**
  * L13 provider-account grants and credential revoke (plans/providers.md, proposed to api-ops
  * 11-13). Org admins only (:manage_provider_accounts). Expected versions stand in for the
- * LiveView's evidence map; the server rebuilds it.
+ * evidence map; the server rebuilds it.
  */
 const path = (orgId: OrganizationId, accountId: string) =>
   `/organizations/${encodeURIComponent(orgId)}/provider-accounts/${encodeURIComponent(accountId)}`;

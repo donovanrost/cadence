@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.SpacecraftAppController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Applications.{ApplicationInstallations, HostContext}
+  alias Cadence.Applications.{ApplicationInstallations, ConsoleContext}
   alias Cadence.Reads.MissionApps
   alias Cadence.SpacecraftStore
   alias CadenceWeb.Console.{ConfigJSON, Problem}
@@ -43,7 +43,7 @@ defmodule CadenceWeb.Console.SpacecraftAppController do
            spacecraft_id
          ) do
       {:ok, spacecraft} ->
-        {:ok, HostContext.spacecraft(mission_id(conn), spacecraft.spacecraft_id)}
+        {:ok, ConsoleContext.spacecraft(mission_id(conn), spacecraft.spacecraft_id)}
 
       {:error, _not_found} ->
         {:error, :spacecraft_not_found}

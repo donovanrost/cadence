@@ -1,6 +1,7 @@
-defmodule Cadence.Applications.JSONBoundary do
+defmodule Cadence.JSONBoundary do
   @moduledoc """
-  The one recursive JSON boundary for generic application-host data.
+  The one recursive JSON boundary: validates and encodes the free-form JSON that contact
+  scheduling, data source writes and application inputs accept.
 
   The boundary deliberately validates before encoding.  Callers that need to
   retain their DTO's in-memory shape should use `validate/1`; callers crossing

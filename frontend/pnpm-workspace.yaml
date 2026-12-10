@@ -6,7 +6,6 @@ allowBuilds:
   "@ast-grep/cli": true
   "@tailwindcss/oxide": true
   esbuild: true
-  vue-demi: true
 
 catalog:
   "@types/node": ^24.13.3

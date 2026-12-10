@@ -4,7 +4,7 @@ defmodule Cadence.Dashboards.SourceFreshness do
 
   Source adapters report raw watermark facts. The dashboard engine interprets
   those facts against dashboard/request policy so callers do not encode stale
-  semantics in LiveViews or individual widgets.
+  semantics in console screens or individual widgets.
   """
 
   alias Cadence.Dashboards.{PlannedSourceRequest, ResolveWarning, SourceActions}

@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.DashboardChannel do
   - `view:subscribe` / `view:set` `{runtime: {from, to, spacecraft_id}, refresh_ms}` (1000–60000
     or null for Off) reply `{seq: 0}` and push a `full` view (`seq: 1`, the D5 snapshot). With a
     sliding range and a refresh, the dashboard is re-resolved every `refresh_ms` after the
-    previous resolve (as the LiveView's tick does; the cache is invalidated independently), and a
+    previous resolve (the cache is invalidated independently), and a
     `view` delta carries only the placements whose DTO changed, the ids that went away and the new
     context. Frozen ranges and Off push nothing more.
   - `view:unsubscribe {}` stops data pushes and stays joined (the editor).

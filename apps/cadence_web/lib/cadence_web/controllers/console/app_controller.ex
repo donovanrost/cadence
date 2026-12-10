@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.AppController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Applications.{ApplicationInstallations, HostContext}
+  alias Cadence.Applications.{ApplicationInstallations, ConsoleContext}
   alias Cadence.Reads.MissionApps
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
@@ -22,7 +22,8 @@ defmodule CadenceWeb.Console.AppController do
   def uninstall(conn, %{"key" => key}), do: act(conn, key, &ApplicationInstallations.uninstall/3)
 
   defp act(conn, key, action) do
-    with {:ok, _installation} <- action.(scope(conn), HostContext.mission(mission_id(conn)), key),
+    with {:ok, _installation} <-
+           action.(scope(conn), ConsoleContext.mission(mission_id(conn)), key),
          {:ok, app} <- MissionApps.app(scope(conn), mission_id(conn), key) do
       json(conn, %{data: ConfigJSON.encode(app)})
     else
