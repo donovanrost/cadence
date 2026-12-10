@@ -307,6 +307,13 @@ current doc that owns the topic, or into `docs/apogee/DECISIONS.md` if it's a de
 - `docs/dev-environment.md:40`: drop "LiveView sockets".
 - `docs/test-suite-audit.md` and `docs/dashboards-visualization-engine-design.md`: update the
   LiveView parts for the console (44 and 31 hits), or delete the doc if nothing current remains.
+- Added after FE1 and K1 (see their reports):
+  - `docs/apogee/ux/screens/People.md`, `ux/information-architecture.md` and
+    `ux/reviews/2026-11-12-s7-boards.md` still name the routes FE1 deleted
+    (`ops.dashboard.edit`, `org.people.invite`, `org.people.services`);
+  - `docs/architecture/simulator-provider-contract-v1.md`, moved by K1, may carry stale stage
+    wording;
+  - the docs still mention `RenderItem`, which D1 deleted.
 
 ## W1: LiveView-era wording in code, dead dev/CI config, host leftovers · M · deps: D1, D2, D2b, D3, D4, C1, FE1 · area: platform, console
 - Moduledoc and comment wording that names LiveView, LiveVue, federation, "page adapter" or
