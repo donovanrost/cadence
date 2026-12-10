@@ -23,9 +23,6 @@ export const artifactRunCap = 50;
  */
 const base = (missionId: MissionId) => `/missions/${encodeURIComponent(missionId)}/catalog`;
 
-/** api serves K1-K3 (05aa7e399); on since the live check 11-13. */
-export const ARTIFACT_LIVE = true;
-
 const artifactReader = d.object({
   artifact: d.object({
     id: d.token,

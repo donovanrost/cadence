@@ -32,29 +32,26 @@ const quoted = (reason: string | null) => (reason ? `: “${reason.trim()}”` :
 
 /**
  * ux U56: the provider's code is worded or left out, its text is quoted. domain sends them apart
- * (reason_code, reason); an older read without reason_code falls back to treating a bare
- * snake_case reason as a code.
+ * (reason_code, reason).
  */
-const CODE = /^[a-z0-9_]+$/;
 type ProviderReasonCode = (typeof providerReasonCodes)[number];
 const CODE_WORDS: Readonly<Record<ProviderReasonCode, string>> = {
   delivery_descriptor_conflicts_with_transport:
     "its delivery settings don't match the transport set up in Cadence",
 };
 function split(e: ContactEnded): Readonly<{ code: string | null; text: string | null }> {
-  const r = e.reason?.trim() || null;
-  if (e.reason_code !== undefined) {
-    const c = e.reason_code;
-    return { code: c === null ? null : isKnown(c) ? c : c.unrecognized, text: r };
-  }
-  return r && CODE.test(r) ? { code: r, text: null } : { code: null, text: r };
+  const c = e.reason_code;
+  return {
+    code: c === null ? null : isKnown(c) ? c : c.unrecognized,
+    text: e.reason?.trim() || null,
+  };
 }
 /** The raw provider code behind a Cadence cancel, for Technical details. */
 export const endedCode = (e: ContactEnded | null | undefined): string | null =>
   e && e.by?.kind === "system" ? split(e).code : null;
 function providerReason(e: ContactEnded): string {
   const { code, text } = split(e);
-  // A legacy bare reason may be any snake_case text: match it against the codes the console words.
+  // Only the codes the console words are spelled out; any other code stays out of the sentence.
   const known = providerReasonCodes.find((k) => k === code);
   const words = known ? CODE_WORDS[known] : undefined;
   const parts = [words ?? null, text ? `“${text}”` : null].filter((p): p is string => p !== null);

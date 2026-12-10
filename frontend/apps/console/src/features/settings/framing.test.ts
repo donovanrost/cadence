@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import { profileFramingOff, type Settings } from "./index.ts";
+import type { Settings } from "./api.ts";
+import { profileFramingOff } from "./index.ts";
 
 const settings = (value: unknown): Settings => ({
   permissions: [],

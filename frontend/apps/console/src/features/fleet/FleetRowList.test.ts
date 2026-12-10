@@ -1,7 +1,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { describe, expect, it } from "vite-plus/test";
-import { spacecraftRow } from "./fixtures.ts";
+import { spacecraftRow } from "./fixtures.test-support.ts";
 import FleetRowList from "./FleetRowList.vue";
 
 const blank = { render: () => null };

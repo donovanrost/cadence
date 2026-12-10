@@ -4,7 +4,7 @@ import { computed } from "vue";
 import { useRemoteQuery, type SpacecraftId } from "@/api";
 import { ApEmptyState, ApPanel, ApRemote } from "@/ui";
 import AppRow from "./AppRow.vue";
-import { fetchScopedApps, SPACECRAFT_APPS_LIVE } from "./api.ts";
+import { fetchScopedApps } from "./api.ts";
 
 /**
  * L19 (api b18dcf7b5): the apps that work per spacecraft (telemetry decom, spacecraft), installed,
@@ -12,8 +12,7 @@ import { fetchScopedApps, SPACECRAFT_APPS_LIVE } from "./api.ts";
  */
 const props = defineProps<{ missionId: MissionId; spacecraftId: SpacecraftId }>();
 const apps = useRemoteQuery(
-  () =>
-    SPACECRAFT_APPS_LIVE ? { missionId: props.missionId, spacecraftId: props.spacecraftId } : null,
+  () => ({ missionId: props.missionId, spacecraftId: props.spacecraftId }),
   fetchScopedApps,
 );
 const notProvided = computed(
@@ -22,7 +21,7 @@ const notProvided = computed(
 </script>
 
 <template>
-  <ApPanel v-if="SPACECRAFT_APPS_LIVE" index="S9" title="Apps" flush>
+  <ApPanel index="S9" title="Apps" flush>
     <ApEmptyState
       v-if="notProvided"
       state="off"

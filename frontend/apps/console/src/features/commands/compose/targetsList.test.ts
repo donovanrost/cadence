@@ -1,6 +1,6 @@
 import { mount, RouterLinkStub } from "@vue/test-utils";
 import { describe, expect, it } from "vite-plus/test";
-import { spacecraftRow } from "@/features/fleet/fixtures.ts";
+import { spacecraftRow } from "@/features/fleet/fixtures.test-support.ts";
 import TargetsPanel from "./TargetsPanel.vue";
 import { EMPTY_QUERY } from "./targets.ts";
 

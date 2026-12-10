@@ -3,7 +3,6 @@ import { computed } from "vue";
 import { ApPanel, ApTable, ApTag, formatCount, formatShort, type ApColumn } from "@/ui";
 import { approvalTag } from "./approval/words.ts";
 import type { CatalogRevision } from "./api.ts";
-import { ARTIFACT_LIVE } from "./artifact.ts";
 
 /** Revisions of one catalog database, newest first. */
 const props = defineProps<{ revisions: readonly CatalogRevision[] }>();
@@ -44,14 +43,12 @@ const columns: readonly ApColumn[] = [
       <template #cell-label="{ row }">{{ row.label ?? "—" }}</template>
       <template #cell-file="{ row }">
         <RouterLink
-          v-if="ARTIFACT_LIVE"
           :to="{ name: 'setup.catalog.artifact', params: { artifactId: row.artifact.id } }"
           class="text-primary no-underline hover:underline"
           >{{ row.artifact.file_name }}</RouterLink
         >
-        <span v-else class="text-text-2">{{ row.artifact.file_name }}</span>
         <a
-          v-if="ARTIFACT_LIVE && row.artifact.download_url"
+          v-if="row.artifact.download_url"
           :href="row.artifact.download_url"
           class="ml-2 text-xs text-primary no-underline hover:underline"
           >Download</a

@@ -1,7 +1,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { missionId as missionIdReader, spacecraftId, stationId, decode } from "@/api/index.ts";
-import { spacecraftRow } from "@/features/fleet/index.ts";
+import { spacecraftRow } from "@/features/fleet/fixtures.test-support.ts";
 import BookPassSheet from "./BookPassSheet.vue";
 import {
   confirmLine,

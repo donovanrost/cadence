@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { missionId as missionIdReader, decode } from "@/api/index.ts";
-import { spacecraftRow } from "@/features/fleet/index.ts";
+import { spacecraftRow } from "@/features/fleet/fixtures.test-support.ts";
 import type { CommandArgument, CommandDetail } from "../api.ts";
 import { argumentValuesJson, buildDraft } from "../compose/draft.ts";
 import { splitArgs } from "../compose/resend.ts";

@@ -2,13 +2,7 @@
  * Public API of the investigate feature used by other ops screens (Telemetry explore, Mobile J6). The chart
  * now lives in @cadence/apogee-ui as ApTimeSeries; TrendChart stays as an alias for existing callers.
  */
-export {
-  fetchHistory,
-  fetchLimitIntervals,
-  type History,
-  type HistoryWindow,
-  type LimitIntervals,
-} from "./api.ts";
+export { fetchHistory, fetchLimitIntervals, type History, type LimitIntervals } from "./api.ts";
 export {
   ApTimeSeries as TrendChart,
   type ComparisonSeries,

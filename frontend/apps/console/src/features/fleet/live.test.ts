@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { spacecraftId as spacecraftIdReader, decode } from "@/api/index.ts";
-import { fleetOf, spacecraftRow } from "./fixtures.ts";
+import { fleetOf, spacecraftRow } from "./fixtures.test-support.ts";
 import { applyFleetPush, fleetPushReader, type FleetPush } from "./live.ts";
 
 const snapshot = fleetOf([spacecraftRow(1), spacecraftRow(2), spacecraftRow(3)]);

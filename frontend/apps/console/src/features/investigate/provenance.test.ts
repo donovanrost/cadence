@@ -1,6 +1,6 @@
 import { mount, RouterLinkStub } from "@vue/test-utils";
 import { describe, expect, it } from "vite-plus/test";
-import { spacecraftRow } from "@/features/fleet/index.ts";
+import { spacecraftRow } from "@/features/fleet/fixtures.test-support.ts";
 import { episodeFixture } from "@/features/alarms/fixtures.ts";
 import { MONITORING_EDITS_PENDING } from "@/features/telemetry/index.ts";
 import AlarmProvenance from "./AlarmProvenance.vue";

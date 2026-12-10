@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { OrganizationId } from "@/api/index.ts";
-import { onMounted, ref } from "vue";
-import { useRoute } from "vue-router";
+import { ref } from "vue";
 import { ApButton, ApCallout, ApField, ApPanel, ApSelect } from "@/ui";
 import { errorCode, failureOutcome } from "@/features/changes/index.ts";
 import { inviteFailure, sendInvitation, type Role } from "./api.ts";
@@ -10,12 +9,6 @@ import { inviteFailure, sendInvitation, type Role } from "./api.ts";
 const props = defineProps<{ organizationId: OrganizationId }>();
 const emit = defineEmits<{ invited: [] }>();
 const email = ref("");
-const form = ref<HTMLFormElement | null>(null);
-/** `org/people/invite` redirects to People with `?invite=1` (ux §7 #8): start in the email field. */
-const route = useRoute();
-onMounted(() => {
-  if (route.query["invite"]) form.value?.querySelector<HTMLInputElement>("input")?.focus();
-});
 const role = ref<Role | "">("member");
 const busy = ref(false);
 const sent = ref<string | null>(null);
@@ -60,7 +53,7 @@ async function invite() {
 
 <template>
   <ApPanel index="U2" title="Invite">
-    <form ref="form" class="flex flex-col gap-3" @submit.prevent="invite">
+    <form class="flex flex-col gap-3" @submit.prevent="invite">
       <ApField
         v-model="email"
         label="Email"

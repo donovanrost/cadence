@@ -16,7 +16,6 @@ import {
   type DetailKey,
   type Verb,
   type Viewer,
-  WITHDRAW_LIVE,
 } from "./api.ts";
 
 /** The reviewer's Approve and apply / Reject, or the requester's Withdraw…; a reason is required. */
@@ -29,10 +28,8 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ decided: [note: DecidedNote] }>();
 const isRequester = computed(() => requestedBy(props.request, props.viewer));
-/** Approve/reject through the one gate; Withdraw only once domain has it. */
-const canAct = computed(
-  () => mayDecide(props.request, props.viewer) || (isRequester.value && WITHDRAW_LIVE),
-);
+/** Approve/reject through the one gate, or the requester's Withdraw. */
+const canAct = computed(() => mayDecide(props.request, props.viewer) || isRequester.value);
 const reason = ref("");
 const error = ref<string | null>(null);
 const failure = ref<string | null>(null);
@@ -115,7 +112,7 @@ async function go(verb: Verb) {
           >
         </template>
         <ApButton
-          v-if="isRequester && WITHDRAW_LIVE"
+          v-if="isRequester"
           variant="danger"
           :disabled="blocked !== null"
           :disabled-reason="blocked ?? ''"
