@@ -45,7 +45,7 @@ flowchart TD
   subgraph T1[Tier 1 · deletions]
     D1[D1 dashboards dead code]; D2[D2 dead reads/projections/replay]; D2b[D2b finish D2]; D3[D3 dead ground code]
     D4[D4 dead platform/accounts/web code]; C1[C1 legacy_activation]; C1b[C1b explicit baseline]; C2[C2 legacy_issue]
-    FE1[FE1 console dead code]; K1[K1 delete stale docs]; K2[K2 update docs]; W1[W1 wording + dead config]
+    FE1[FE1 console dead code]; D5[D5 second-pass sweep]; K1[K1 delete stale docs]; K2[K2 update docs]; W1[W1 wording + dead config]
     M1([M1 milestone])
   end
   subgraph T2[Tier 2 · defects]
@@ -63,7 +63,7 @@ flowchart TD
   S1-->D1 & D2 & D3 & D4 & C1 & C2 & FE1 & K1 & B2 & B3a & B4 & F1 & F4a & F4b & E3
   K1-->K2
   D1-->W1; D2-->D2b; D1-->D2b; D2b-->W1; D3-->W1; D4-->W1; C1-->W1; FE1-->W1
-  W1-->M1; K2-->M1; C2-->M1; C1-->C1b; C1b-->M1
+  W1-->D5; D3-->D5; C1b-->D5; D5-->M1; K2-->M1; C2-->M1; C1-->C1b; C1b-->M1
   FE1-->B1; FE1-->F3
   F1-->F2a & F2b & F2c
   F3-->F2a & F2b & F2c; F4a-->F2a & F2b & F2c; F4b-->F2a & F2b & F2c; B1-->F2a & F2b & F2c; B4-->F2a & F2b & F2c; M1-->F2a & F2b & F2c
@@ -324,6 +324,30 @@ current doc that owns the topic, or into `docs/apogee/DECISIONS.md` if it's a de
     wording;
   - the docs still mention `RenderItem`, which D1 deleted.
 
+## D5: Second-pass dead-code sweep · M · deps: D3, C1b, W1 · area: all (backend + console)
+Added by the orchestrator. Every deletion can leave its callees dead. Collect them before M1.
+1. Leads already reported by nodes:
+   - `ProviderContext.from_provider_profile/1`, a "temporary bridge" that is now test-only (D3).
+   - `ProviderClients.Registry.fetch_webhook_authenticator/1`, which has no caller and always
+     errors (D3).
+   - `Secrets.ExternalBackend`, possibly test-only now (D4). The `SecretBackend` behaviour has
+     one implementer left; keep a behaviour only if a test double or config swap needs it.
+   - `pass_contact_fields.ex` `ended/2`'s "legacy only" clause: a canceled contact without an
+     action record. If no current path cancels without one, delete the clause and the console's
+     `contactEnd.ts` `at === null` wording together (FE1).
+2. Rerun the static scan.
+   - `cleanup/scripts/dead_modules_xref.exs` runs Erlang xref over the compiled test-env beams.
+     Run it with `XREF_OUT=<dir> mise exec -- elixir cleanup/scripts/dead_modules_xref.exs`
+     from the worktree root, after a test-env compile.
+   - It lists modules no other module calls. Filter out entry points: controllers, JSON views,
+     channels, sockets, Mix tasks, the Application, protocol impls, supervised children named in
+     config, and test support.
+   - Then apply AGENT_GUIDE rule 2 to each remaining candidate.
+3. Delete what is dead under DEC-ORCH-1. List every remaining candidate you kept, with the
+   reference that keeps it alive.
+- Console: repeat the FE1 unused-barrel check for files that the deletions since FE1 left with no
+  importer.
+
 ## W1: LiveView-era wording in code, dead dev/CI config, host leftovers · M · deps: D1, D2, D2b, D3, D4, C1, FE1 · area: platform, console
 - Moduledoc and comment wording that names LiveView, LiveVue, federation, "page adapter" or
   "ops-console":
@@ -357,7 +381,7 @@ current doc that owns the topic, or into `docs/apogee/DECISIONS.md` if it's a de
 
   Verify each one is unused before removing it.
 
-## M1: Milestone 1 · deps: W1, K2, C2 · orchestrator
+## M1: Milestone 1 · deps: D5, K2, C2, C1b · orchestrator
 Full local gate on `cleanup/integration`, then CI dispatch (protocol above). Triage into BUGS.md,
 then BF-1 if needed.
 
