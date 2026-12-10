@@ -45,7 +45,7 @@ flowchart TD
   subgraph T1[Tier 1 · deletions]
     D1[D1 dashboards dead code]; D2[D2 dead reads/projections/replay]; D2b[D2b finish D2]; D3[D3 dead ground code]
     D4[D4 dead platform/accounts/web code]; C1[C1 legacy_activation]; C1b[C1b explicit baseline]; C2[C2 legacy_issue]
-    FE1[FE1 console dead code]; D5[D5 second-pass sweep]; K1[K1 delete stale docs]; K2[K2 update docs]; W1[W1 wording + dead config]
+    FE1[FE1 console dead code]; D5[D5 second-pass sweep]; K1[K1 delete stale docs]; K2[K2 update docs]; K3[K3 CI doc]; W1[W1 wording + dead config]
     M1([M1 milestone])
   end
   subgraph T2[Tier 2 · defects]
@@ -63,7 +63,7 @@ flowchart TD
   S1-->D1 & D2 & D3 & D4 & C1 & C2 & FE1 & K1 & B2 & B3a & B4 & F1 & F4a & F4b & E3
   K1-->K2
   D1-->W1; D2-->D2b; D1-->D2b; D2b-->W1; D3-->W1; D4-->W1; C1-->W1; FE1-->W1
-  W1-->D5; D3-->D5; C1b-->D5; D5-->M1; K2-->M1; C2-->M1; C1-->C1b; C1b-->M1
+  W1-->D5; D3-->D5; C1b-->D5; D5-->M1; K2-->K3; K3-->M1; C2-->M1; C1-->C1b; C1b-->M1
   FE1-->B1; FE1-->F3
   F1-->F2a & F2b & F2c
   F3-->F2a & F2b & F2c; F4a-->F2a & F2b & F2c; F4b-->F2a & F2b & F2c; B1-->F2a & F2b & F2c; B4-->F2a & F2b & F2c; M1-->F2a & F2b & F2c
@@ -348,6 +348,14 @@ Added by the orchestrator. Every deletion can leave its callees dead. Collect th
 - Console: repeat the FE1 unused-barrel check for files that the deletions since FE1 left with no
   importer.
 
+## K3: Rewrite docs/ci/plan.md from the real CI · S · deps: K2 · area: platform (docs)
+Added after K2. `docs/ci/plan.md` is a historical plan: it names a nonexistent `frontend.yml` in
+several places. `ci.yml`'s header points readers to it.
+- Rewrite it to describe what `.github/workflows/*.yml` actually run today: the jobs, path
+  filters, the draft rule, `ci-ok`, partitions, caches and the scale workflows. Verify every
+  statement against the workflow files.
+- Delete what was only a plan.
+
 ## W1: LiveView-era wording in code, dead dev/CI config, host leftovers · M · deps: D1, D2, D2b, D3, D4, C1, FE1 · area: platform, console
 - Moduledoc and comment wording that names LiveView, LiveVue, federation, "page adapter" or
   "ops-console":
@@ -381,7 +389,7 @@ Added by the orchestrator. Every deletion can leave its callees dead. Collect th
 
   Verify each one is unused before removing it.
 
-## M1: Milestone 1 · deps: D5, K2, C2, C1b · orchestrator
+## M1: Milestone 1 · deps: D5, K3, C2, C1b · orchestrator
 Full local gate on `cleanup/integration`, then CI dispatch (protocol above). Triage into BUGS.md,
 then BF-1 if needed.
 
