@@ -332,6 +332,9 @@ current doc that owns the topic, or into `docs/apogee/DECISIONS.md` if it's a de
   application host" wording in `application_installations.ex:461` and
   `reads/applications/telemetry_decom_status.ex:25`: rename the live code to what it is now
   (the console's application context). This is a rename, so script it.
+- Added after D4: `Applications.JSONBoundary` ("JSON boundary for generic application-host
+  data") is live (`contacts/schedule_operations.ex`, `contacts/search_output_bound.ex`). Fix its
+  moduledoc, and rename it if "application" no longer describes its users.
 - `apps/cadence_web/test/cadence_web/settings_sections_golden_test.exs:7` and
   `test/support/golden/settings_sections.json`: remove the deleted host half and the `"host"` flags.
 - Dead dev and CI config:
