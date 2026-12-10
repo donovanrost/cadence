@@ -625,7 +625,7 @@ Rules (v1), by area:
   Archived routes and profile routes excluded by an override are outside these counts.
 - Findings are sorted by severity (blocker first), then area order.
 - `recent_changes` (R2): the mission's last 5 configuration revisions, newest first:
-  `[{at, kind: "change_set" | "rollback" | "legacy_activation", version_label: "r3", summary,
+  `[{at, kind: "change_set" | "rollback", version_label: "r3", summary,
   actor: {name} | null}]`. `[]` when nothing has been applied yet (show the panel empty, or omit
   it). `version_label` is the revision number; open `GET /config/revisions/:n` for the detail.
   It's `null` only if the revisions can't be read.

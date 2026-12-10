@@ -14,3 +14,6 @@
 - Context: `docs/superpowers/` was deleted wholesale, but `specs/2026-07-13-simulator-provider-contract-v1.md` (status: implemented through Stage 5) is the only description of the simulator's external HTTP contract (`/admin/v1`, `/provider/v1`), linked from `docs/ground-network-simulator.md`.
 - Choice: moved to `docs/architecture/simulator-provider-contract-v1.md` with the dead parent/plan links removed; README links it. The July contact-scheduling design spec was not kept (README link dropped; `docs/ground-network-simulator.md` and ADR-012 own the topic).
 - Consequence for K2: the contract doc may still carry stale stage wording worth a freshness pass.
+## DEC-C1-1: Keep Comparison.legacy_baseline/3
+- Context: the brief said delete it if it only serves the legacy_activation kind. It does not: it is the default baseline (the active revision) when `Comparison.run/6` gets no `baseline_revision_id:` option. Production passes the option (`reads/mission_model_approvals.ex`), but about 10 tests and `test/support/mission_model_fixtures.ex` rely on the default.
+- Choice: kept it. It is not tied to the revision kind. Removing the default means changing those tests; that is a separate cleanup (test-only default).

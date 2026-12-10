@@ -96,7 +96,7 @@ describe("Revisions and change lists (a, b, c)", () => {
   it("a nameless person reads 'Not known'; counts read 'changes'; the older kind its words", () => {
     const w = mount(RevisionsTable, {
       props: {
-        rows: [row({}), row({ revision: 6, kind: "legacy_activation", entry_count: 3 })],
+        rows: [row({}), row({ revision: 6, kind: "rollback", rolls_back_to: 2, entry_count: 3 })],
         selected: [],
       },
       global: { stubs: { RouterLink: true } },
@@ -105,7 +105,7 @@ describe("Revisions and change lists (a, b, c)", () => {
     expect(w.text()).not.toContain("someone");
     expect(w.text()).toContain("1 change");
     expect(w.text()).toContain("3 changes");
-    expect(w.text()).toContain("Activated outside change sets");
+    expect(w.text()).toContain("Rollback to r2");
   });
 
   it("a service in a table cell reads its name, or 'Not known', with the Service tag (#424)", () => {

@@ -99,7 +99,7 @@ export const revisionApproval = object({
 
 export const revisionSummary = object({
   revision: revisionNumber,
-  kind: oneOf(["baseline", "change_set", "rollback", "legacy_activation"]),
+  kind: oneOf(["baseline", "change_set", "rollback"]),
   live: boolean,
   applied_at: timestamp,
   /** P3: whoever's request ran the apply, on every row (DECISIONS #112). */

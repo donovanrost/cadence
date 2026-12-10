@@ -64,7 +64,6 @@ export const errorCodes = [
   "preview_failed",
   "invalid_rollback_target",
   "nothing_to_roll_back",
-  "rollback_crosses_legacy",
   "rollback_in_progress",
   "reserved_metadata_key",
   "catalog_revision_not_found",

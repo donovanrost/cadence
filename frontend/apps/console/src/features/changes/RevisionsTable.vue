@@ -27,9 +27,6 @@ function kindLabel(row: RevisionSummary): string {
       return "Change set";
     case "rollback":
       return row.rolls_back_to === null ? "Rollback" : `Rollback to r${row.rolls_back_to}`;
-    case "legacy_activation":
-      // #308: matches rollback_crosses_legacy's words; a kind tag (ca-ux).
-      return "Activated outside change sets";
   }
 }
 </script>

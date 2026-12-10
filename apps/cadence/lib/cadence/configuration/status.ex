@@ -241,7 +241,7 @@ defmodule Cadence.Configuration.Status do
 
   @known Map.new(
            ~w(open in_review applied discarded staged withdrawn create update delete
-              approved sent_back baseline change_set rollback legacy_activation),
+              approved sent_back baseline change_set rollback),
            &{&1, String.to_atom(&1)}
          )
 

@@ -5,7 +5,6 @@ defmodule Cadence.Configuration.RollbackTest do
   import Cadence.ConfigurationFixtures
 
   alias Cadence.Comms.GroundStationStore
-  alias Cadence.Configuration.Ledger
   alias Cadence.Control.{Configuration, ConfigurationRollback}
   alias Cadence.SpacecraftStore
 
@@ -119,7 +118,7 @@ defmodule Cadence.Configuration.RollbackTest do
              SpacecraftStore.fetch_spacecraft(ctx.org, ctx.mission, id)
   end
 
-  test "refuses bad targets, an open set, nothing to revert and a legacy activation in range",
+  test "refuses bad targets, an open set and nothing to revert",
        ctx do
     {_, 2} = apply_ops(ctx, "Add Troll", [station_op("Troll")])
 
@@ -133,30 +132,6 @@ defmodule Cadence.Configuration.RollbackTest do
       Configuration.stage(ctx.alice, ctx.mission, %{summary: "Open"}, [station_op("Open")])
 
     assert {:error, :change_set_open} = ConfigurationRollback.stage(ctx.alice, ctx.mission, 1)
-
-    head = Ledger.lock_head(ctx.org, ctx.mission)
-
-    {:ok, _legacy} =
-      Repo.transaction(fn ->
-        {:ok, revision} =
-          Ledger.record(
-            Ledger.lock_head(ctx.org, ctx.mission) || head,
-            %{
-              kind: "legacy_activation",
-              applied_by: %{"kind" => "system", "id" => "test"},
-              submitted_by: %{"kind" => "system", "id" => "test"},
-              applied_at: DateTime.utc_now(),
-              reason: "legacy",
-              summary: "Legacy activation"
-            },
-            []
-          )
-
-        revision
-      end)
-
-    assert {:error, {:rollback_crosses_legacy, 3}} =
-             ConfigurationRollback.preview(ctx.alice, ctx.mission, 1)
   end
 
   test "deletes come children first, and nothing joins a rollback's set", ctx do
