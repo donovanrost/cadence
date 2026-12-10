@@ -177,17 +177,9 @@ describe("the grants read across #283", () => {
 
 // #497 (U105) and #499 readers first.
 describe("the grants read after #497, and #499's suspension", () => {
-  it("takes viewer_can_narrow, the pre-#283 mark and policy_changed", () => {
-    const legacy = grantOf(activeBody, {
-      viewer_can_narrow: false,
-      issued_before_two_person_approval: true,
-      proposed_by: null,
-      proposed_at: null,
-      proposal_expires_at: null,
-    });
-    expect(legacy.viewer_can_narrow).toBe(false);
-    expect(legacy.issued_before_two_person_approval).toBe(true);
-    expect(legacy.proposed_by).toBeNull();
+  it("takes viewer_can_narrow and policy_changed", () => {
+    const noNarrow = grantOf(activeBody, { viewer_can_narrow: false });
+    expect(noNarrow.viewer_can_narrow).toBe(false);
     const changed = grantOf(proposalBody, {
       viewer_can_decide: false,
       cannot_decide_because: "policy_changed",

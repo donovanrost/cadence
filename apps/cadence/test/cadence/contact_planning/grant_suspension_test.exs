@@ -86,23 +86,15 @@ defmodule Cadence.ContactPlanning.GrantSuspensionTest do
                fetch!(c, grant)
     end
 
-    test "only active, unexpired, non-legacy grants approved alone are selected", c do
+    test "only active, unexpired grants approved alone are selected", c do
       approved_alone = issue!(c)
       expired = issue!(c, %{service: second_service!(c, "expired")})
       revoked = issue!(c, %{service: second_service!(c, "revoked")})
-      legacy = issue!(c, %{service: second_service!(c, "legacy")})
 
       {:ok, _} =
         AutomationGrants.revoke(c.third, c.mission, revoked.automation_grant_id, nil, nil,
           now: F.now()
         )
-
-      Repo.update_all(
-        from(r in AutomationGrantRow,
-          where: r.automation_grant_id == ^legacy.automation_grant_id
-        ),
-        set: [legacy_issue: true]
-      )
 
       later = DateTime.add(F.now(), 3_600, :second)
 
@@ -247,7 +239,7 @@ defmodule Cadence.ContactPlanning.GrantSuspensionTest do
       assert {:ok, %{lifecycle_state: :active}} = resume(c, c.proposer, grant)
     end
 
-    test "a stale hash, an expired grant, a legacy grant and a grant not suspended are refused",
+    test "a stale hash, an expired grant and a grant not suspended are refused",
          c do
       grant = suspend!(c)
 
@@ -272,13 +264,6 @@ defmodule Cadence.ContactPlanning.GrantSuspensionTest do
 
       assert {:error, {:automation_grant_not_suspended, %{state: :proposed}}} =
                resume(c, c.third, proposed)
-
-      Repo.update_all(
-        from(r in AutomationGrantRow, where: r.automation_grant_id == ^grant.automation_grant_id),
-        set: [legacy_issue: true]
-      )
-
-      assert {:error, {:automation_grant_legacy, _}} = resume(c, c.third, grant)
     end
 
     # api-ops: narrowing re-hashes; a resume at the old hash is stale, at the new one it works.

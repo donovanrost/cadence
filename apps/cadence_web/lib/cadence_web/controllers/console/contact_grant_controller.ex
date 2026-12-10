@@ -81,7 +81,6 @@ defmodule CadenceWeb.Console.ContactGrantController do
               :approval_policy_changed,
               :automation_grant_not_active,
               :automation_grant_not_narrower,
-              :automation_grant_legacy,
               :automation_grant_not_suspended,
               :automation_grant_service_has_grant
             ],

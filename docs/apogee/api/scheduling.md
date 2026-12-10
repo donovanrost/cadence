@@ -858,11 +858,6 @@ even with organization_admin, gets `403 authenticated_user_required`). Under `/c
     as below), by which settings revision, and at which level; null unless it was suspended.
   - Validity starts at approval: a proposal has `validity_seconds` and null `valid_from` and
     `valid_until`.
-  - `issued_before_two_person_approval`: `true` for a grant issued before #283, which had no
-    proposal step. Its `proposed_by`, `proposed_at` and `proposal_expires_at` read null, never a
-    proposer copied from its approval. It's still refused at use (its hash is the old layout), and
-    it has no decisions before #283 in its audit. It can only be revoked: every other act answers
-    `409 automation_grant_legacy`, writing nothing. `false` otherwise.
   - People (`proposed_by`, `approved_by`, `rejected_by`, `withdrawn_by`, `revoked_by`) are
     `{id, name}`, named only while they're an active member of the organization, never by email.
     Anyone else is `{id: null, name: null}` (#146's rule). The `_by` and `_at` pairs are both
@@ -912,7 +907,6 @@ even with organization_admin, gets `403 authenticated_user_required`). Under `/c
     grantee}` (under 'independent');
   - `403 automation_grant_approver_authors_unknown {service}`;
   - `403 automation_grant_capability_required`;
-  - `409 automation_grant_legacy` (a grant issued before #283; those are never suspended);
   - `409 automation_grant_not_suspended {state}`: not suspended, or expired (`state: expired`);
   - `409 grant_changed`: `sha256` isn't the grant's (a narrowing moves it).
 - A suspended grant can be revoked, and narrowed (it stays suspended). A widening may replace it,

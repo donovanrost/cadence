@@ -17,3 +17,7 @@
 ## DEC-C1-1: Keep Comparison.legacy_baseline/3
 - Context: the brief said delete it if it only serves the legacy_activation kind. It does not: it is the default baseline (the active revision) when `Comparison.run/6` gets no `baseline_revision_id:` option. Production passes the option (`reads/mission_model_approvals.ex`), but about 10 tests and `test/support/mission_model_fixtures.ex` rely on the default.
 - Choice: kept it. It is not tied to the revision kind. Removing the default means changing those tests; that is a separate cleanup (test-only default).
+
+## DEC-C2-1: Remove the unreachable 409 automation_grant_legacy error and `issued_before_two_person_approval` JSON key entirely
+- Context: with `legacy_issue` gone nothing can return `automation_grant_legacy`.
+- Choice: removed it from `Problem`, the grant controller's error list, the console's error vocabulary and refusal wording, and the grants API doc. `docs/apogee/ux/decisions.md` (historical log) still describes it and is left as is.

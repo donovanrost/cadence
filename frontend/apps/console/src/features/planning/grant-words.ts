@@ -22,12 +22,6 @@ export const withCode = (text: string, e: ApiError): Worded => {
   return code ? { text, code } : { text };
 };
 
-/** U105: the row line for a grant made before #283; it can only be revoked. */
-export const LEGACY_LINE =
-  "Made before Cadence checked grants against the mission's approval setting, so it can only be revoked. To change it, propose a new grant.";
-/** U105: Narrow…'s disabled reason on such a grant. */
-export const LEGACY_NARROW = "This grant can only be revoked. To change it, propose a new grant.";
-
 /** "Proposed by Mira K. at 11-19 06:40Z" (the name drops when it isn't shown). */
 function proposedAt(g: Grant): string | null {
   if (!g.proposed_at) return null;

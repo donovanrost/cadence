@@ -43,7 +43,6 @@ defmodule Cadence.Management.Contacts.Store.AutomationGrantRow do
     field(:withdrawn_by, :string)
     field(:withdrawn_at, :utc_datetime_usec)
     field(:replaces_grant_id, :string)
-    field(:legacy_issue, :boolean, default: false)
     # #499: a suspension (who, when, the settings revision) and the resume.
     field(:suspended_by, :string)
     field(:suspended_at, :utc_datetime_usec)
@@ -209,7 +208,6 @@ defmodule Cadence.Management.Contacts.Store.AutomationGrantRow do
       proposal_expires_at: row.proposal_expires_at,
       approval_policy: row.approval_policy,
       replaces_grant_id: row.replaces_grant_id,
-      legacy_issue: row.legacy_issue == true,
       suspension: suspension(row),
       resumption: row.resumed_by && %{by: row.resumed_by, at: row.resumed_at},
       inserted_at: row.inserted_at,

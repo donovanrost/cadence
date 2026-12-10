@@ -106,7 +106,6 @@ defmodule Cadence.ContactPlanning.AutomationGrantReview do
 
   defp approve_in(scope, mission_id, grant_id, digest, approver, now) do
     with {:ok, row, grant} <- lock_in_order(scope.organization_id, mission_id, grant_id),
-         :ok <- not_legacy(grant),
          :ok <- proposed(grant, now),
          :ok <- at_digest(grant, digest),
          {:ok, policy} <- same_policy(grant),
@@ -118,7 +117,6 @@ defmodule Cadence.ContactPlanning.AutomationGrantReview do
 
   defp resume_in(scope, mission_id, grant_id, digest, approver, now) do
     with {:ok, row, grant} <- lock_in_order(scope.organization_id, mission_id, grant_id),
-         :ok <- not_legacy(grant),
          :ok <- suspended_now(grant, now),
          :ok <- at_digest(grant, digest),
          policy = ActivationPolicy.evidence(grant.organization_id, grant.mission_id),
@@ -148,7 +146,6 @@ defmodule Cadence.ContactPlanning.AutomationGrantReview do
 
   defp reject_in(scope, mission_id, grant_id, actor, reason, now) do
     with {:ok, row, grant} <- lock_grant(scope.organization_id, mission_id, grant_id),
-         :ok <- not_legacy(grant),
          :ok <- proposed(grant, now) do
       rejected =
         rebuild(grant, %{
@@ -177,7 +174,6 @@ defmodule Cadence.ContactPlanning.AutomationGrantReview do
 
   defp narrow_in(scope, mission_id, grant_id, changes, now) do
     with {:ok, row, grant} <- lock_grant(scope.organization_id, mission_id, grant_id),
-         :ok <- not_legacy(grant),
          :ok <- narrowable_now(grant, now),
          {:ok, narrowed} <- GrantNarrowing.narrow(grant, changes) do
       write(scope, row, narrowed, :narrowed, %{
@@ -325,9 +321,8 @@ defmodule Cadence.ContactPlanning.AutomationGrantReview do
   end
 
   # A state change (approve, reject, revoke, withdraw) never changes a grant's content, so its
-  # stored hash is kept as it is, never recomputed (ca-security and api-ops on #497: a legacy
-  # grant's old-layout hash must survive every act, so it stays refused at use). Only narrowing
-  # changes content and re-hashes (GrantNarrowing), and it's refused on a legacy grant.
+  # stored hash is kept as it is, never recomputed (ca-security and api-ops on #497). Only
+  # narrowing changes content and re-hashes (GrantNarrowing).
   defp rebuild(%AutomationGrant{} = grant, changes) do
     grant
     |> Map.from_struct()
@@ -411,9 +406,6 @@ defmodule Cadence.ContactPlanning.AutomationGrantReview do
   # api-ops and ca-security on #497: a grant issued before #283 is only ever revoked. Narrowing
   # would re-hash it in today's layout and re-arm it past the hash guard, so approve, reject and
   # narrow refuse it first, before any write.
-  defp not_legacy(%{legacy_issue: true}), do: {:error, {:automation_grant_legacy, %{}}}
-  defp not_legacy(_grant), do: :ok
-
   defp revocable(%{lifecycle_state: :active}), do: :ok
   # #499: revoking is a tightening, never blocked, a suspended grant included.
   defp revocable(%{lifecycle_state: :suspended}), do: :ok
@@ -422,8 +414,8 @@ defmodule Cadence.ContactPlanning.AutomationGrantReview do
   defp revocable(grant),
     do: {:error, {:automation_grant_not_active, %{state: grant.lifecycle_state}}}
 
-  # #499: narrowing is a tightening, allowed on a suspended (non-legacy) grant, which stays
-  # suspended (ca-security); not_legacy runs first, so #497's re-hash guard holds.
+  # #499: narrowing is a tightening, allowed on a suspended grant, which stays suspended
+  # (ca-security).
   defp narrowable_now(grant, now) do
     case AutomationGrant.effective_state(grant, now) do
       state when state in [:active, :suspended] -> :ok

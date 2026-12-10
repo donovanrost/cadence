@@ -5,9 +5,8 @@ defmodule Cadence.ContactPlanning.GrantSuspension do
   'direct'), until a second, separated approval resumes them (`AutomationGrantReview.resume/5`).
   Suspended, not revoked: a suspended grant authorizes nothing (every use checks 'active').
 
-  Which grants: active and unexpired, issued under #283 (a legacy grant is only ever revoked, and
-  is refused at use already), whose stored approval policy didn't require separation (`false`, or
-  missing on a non-legacy row: fail closed).
+  Which grants: active and unexpired, whose stored approval policy didn't require separation (`false`,
+  or missing: fail closed).
 
   Runs inside the setting's save (`Governance.ApprovalTightening`), under its exclusive lock:
   the policy lock first, then these rows `FOR UPDATE` (ActivationLocks' order). Grant issue and
@@ -93,7 +92,7 @@ defmodule Cadence.ContactPlanning.GrantSuspension do
     |> where(
       [r],
       r.organization_id == ^organization_id and r.mission_id in ^mission_ids and
-        r.lifecycle_state == "active" and r.legacy_issue == false
+        r.lifecycle_state == "active"
     )
     |> order_by([r], asc: r.automation_grant_id)
     |> lock("FOR UPDATE")

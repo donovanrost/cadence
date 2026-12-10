@@ -71,7 +71,6 @@ defmodule Cadence.ContactPlanning.AutomationGrant do
           suspension: suspension() | nil,
           resumption: %{by: binary(), at: DateTime.t()} | nil,
           replaces_grant_id: binary() | nil,
-          legacy_issue: boolean(),
           content_sha256: binary(),
           inserted_at: DateTime.t() | nil,
           updated_at: DateTime.t() | nil
@@ -107,8 +106,7 @@ defmodule Cadence.ContactPlanning.AutomationGrant do
     :replaces_grant_id,
     :content_sha256,
     :inserted_at,
-    :updated_at,
-    legacy_issue: false
+    :updated_at
   ]
 
   @spec actions() :: [action()]
@@ -197,8 +195,6 @@ defmodule Cadence.ContactPlanning.AutomationGrant do
         suspension: suspension(value(attrs, :suspension)),
         resumption: resumption(value(attrs, :resumption)),
         replaces_grant_id: optional_string(value(attrs, :replaces_grant_id)),
-        # Issued before #283 (lead 11-19): its proposal fields were filled from its approval.
-        legacy_issue: value(attrs, :legacy_issue, false) == true,
         content_sha256: value(attrs, :content_sha256),
         inserted_at: value(attrs, :inserted_at),
         updated_at: value(attrs, :updated_at)
@@ -235,18 +231,6 @@ defmodule Cadence.ContactPlanning.AutomationGrant do
   # Validity starts at approval: a proposal has no window yet; an approved grant's window is
   # exactly validity_seconds long, from its approval.
   defp validate_validity(%__MODULE__{valid_from: nil, valid_until: nil} = grant), do: grant
-
-  # #506: a grant issued before #283 had its validity_seconds filled from its window by the
-  # migration, rounded down to whole seconds, so only the window's order is checked. It's never
-  # usable anyway (its hash is the old layout) and is revoke-only.
-  defp validate_validity(
-         %__MODULE__{legacy_issue: true, valid_from: %DateTime{}, valid_until: %DateTime{}} =
-           grant
-       ) do
-    if DateTime.before?(grant.valid_from, grant.valid_until),
-      do: grant,
-      else: raise(ArgumentError, "automation grant valid_until must be after valid_from")
-  end
 
   defp validate_validity(%__MODULE__{valid_from: %DateTime{}, valid_until: %DateTime{}} = grant) do
     if DateTime.diff(grant.valid_until, grant.valid_from, :microsecond) ==

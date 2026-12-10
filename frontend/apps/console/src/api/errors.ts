@@ -260,7 +260,6 @@ export const errorCodes = [
   "automation_grant_not_active",
   "automation_grant_not_narrower",
   "automation_grant_narrow_unchanged",
-  "automation_grant_legacy",
   "automation_grant_capability_required",
   "authenticated_user_required",
   // #499 (U105 Suspended): resume refused, the grant isn't suspended (or it expired).

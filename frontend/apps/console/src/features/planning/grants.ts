@@ -81,8 +81,6 @@ const grant = d.object({
   cannot_decide_details: orNull(d.object({ grantee: orNull(actor), service: orNull(actor) })),
   /** #497: the viewer may narrow it now (the server's flag; the console never computes it). */
   viewer_can_narrow: orNull(d.boolean),
-  /** #497: issued before #283, so it can only be revoked; its proposal fields read null. */
-  issued_before_two_person_approval: orNull(d.boolean),
   // free-text: the reason the admin gave when granting it.
   reason: d.nullable(d.string),
   revoked_by: orNull(actor),
