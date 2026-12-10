@@ -44,7 +44,7 @@ flowchart TD
   S1[S1 gate + baseline]
   subgraph T1[Tier 1 · deletions]
     D1[D1 dashboards dead code]; D2[D2 dead reads/projections/replay]; D2b[D2b finish D2]; D3[D3 dead ground code]
-    D4[D4 dead platform/accounts/web code]; C1[C1 legacy_activation]; C2[C2 legacy_issue]
+    D4[D4 dead platform/accounts/web code]; C1[C1 legacy_activation]; C1b[C1b explicit baseline]; C2[C2 legacy_issue]
     FE1[FE1 console dead code]; K1[K1 delete stale docs]; K2[K2 update docs]; W1[W1 wording + dead config]
     M1([M1 milestone])
   end
@@ -63,7 +63,7 @@ flowchart TD
   S1-->D1 & D2 & D3 & D4 & C1 & C2 & FE1 & K1 & B2 & B3a & B4 & F1 & F4a & F4b & E3
   K1-->K2
   D1-->W1; D2-->D2b; D1-->D2b; D2b-->W1; D3-->W1; D4-->W1; C1-->W1; FE1-->W1
-  W1-->M1; K2-->M1; C2-->M1
+  W1-->M1; K2-->M1; C2-->M1; C1-->C1b; C1b-->M1
   FE1-->B1; FE1-->F3
   F1-->F2a & F2b & F2c
   F3-->F2a & F2b & F2c; F4a-->F2a & F2b & F2c; F4b-->F2a & F2b & F2c; B1-->F2a & F2b & F2c; B4-->F2a & F2b & F2c; M1-->F2a & F2b & F2c
@@ -237,6 +237,15 @@ Added by the orchestrator after D2 PARTIAL (DEC-ORCH-1). Read `cleanup/nodes/D2.
   `crosses_legacy`.
 - Update the console decoder's closed vocabulary. Run the touched console tests and the API
   contract tests for config revisions.
+
+## C1b: Comparison baseline is explicit · S · deps: C1 · area: mission-model
+Added after C1 (DEC-C1-1, DEC-ORCH-1).
+- `MissionModels.Comparison.legacy_baseline/3` is the default baseline when `run/6` gets no
+  `baseline_revision_id:`. Production always passes it (`reads/mission_model_approvals.ex`); only
+  about 10 tests and `test/support/mission_model_fixtures.ex` rely on the default.
+- Make the option required, delete `legacy_baseline/3`, and pass the baseline explicitly in the
+  tests and fixtures.
+- Also drop the remaining "legacy activation" comments C1 left in code.
 
 ## C2: AutomationGrant.legacy_issue · M · deps: S1 · area: commanding (security-sensitive)
 - `legacy_issue` is never set true; it defaults to false. Delete the field and its branches:

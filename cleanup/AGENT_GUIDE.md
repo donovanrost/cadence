@@ -108,7 +108,13 @@ frontend/AGENTS.md describes.
 ## Git
 
 - Make small logical commits titled `[<NODE-ID>] <imperative summary>`.
-  - `git commit --no-verify` is fine: the gate replaces the precommit hook.
+  - `git commit --no-verify` is fine: the gate replaces the precommit hook. If the sandbox
+    denies `--no-verify`, commit through the hook with `mise exec -- git commit ...`.
+  - If a check or the hook fails with "CADENCE_ADMIN_EMAIL and CADENCE_ADMIN_PASSWORD must be set
+    together", the shell inherited half the admin env. Run the command under `mise exec --`, which
+    loads the worktree's `mise.local.toml`, or prefix it with
+    `env -u CADENCE_ADMIN_EMAIL -u CADENCE_ADMIN_DISPLAY_NAME`. Then confirm with `git log -1`.
+  - Never run two `mix test` processes in one worktree at once; they share the test partition.
   - No `Co-Authored-By` or "Generated with" lines.
 - Don't merge anything. The orchestrator merges `cleanup/<NODE-ID>` into `cleanup/integration`.
 
