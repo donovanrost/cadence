@@ -1,6 +1,4 @@
-import type { MissionId } from "@/api/index.ts";
-import { request } from "@/api/index.ts";
-import { attentionReader, serverKey, type Attention } from "./attention.ts";
+import { serverKey, type Attention } from "./attention.ts";
 import { keepWhole, type QueueItem } from "./queue.ts";
 import { bufferLine, stuckMeta, stuckTitle, whatStopped } from "./stuckProcessing.ts";
 
@@ -102,15 +100,5 @@ export function stuckTechnical(a: Attention): string[] {
   ];
   return lines.flatMap(([k, v]) =>
     v === null || v === undefined || v === "" ? [] : [`${k}: ${v}`],
-  );
-}
-
-/** POST …/attention/replay_conflict/:id/acknowledge with the optional note; answers the item. */
-export function acknowledgeStuck(missionId: MissionId, a: Attention, note: string) {
-  const text = note.trim();
-  return request(
-    `/missions/${encodeURIComponent(missionId)}/attention/${encodeURIComponent(serverKey(a.source))}/${encodeURIComponent(a.id)}/acknowledge`,
-    attentionReader,
-    { method: "POST", body: text ? { note: text } : {} },
   );
 }

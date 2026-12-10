@@ -1,8 +1,6 @@
-import type { MissionId } from "@/api/index.ts";
 import type { RouteLocationRaw } from "vue-router";
-import { request } from "@/api/index.ts";
 import { plural } from "@/ui";
-import { attentionReader, serverKey, short, type Attention } from "./attention.ts";
+import { short, type Attention } from "./attention.ts";
 import { expiredWords } from "./attentionWords.ts";
 import { passLabel } from "./ingress.ts";
 import type { QueueItem } from "./queue.ts";
@@ -125,15 +123,6 @@ export const discardTitle = (a: Attention) =>
 export const DISCARD_BODY =
   "They won't be archived, and Retry won't be offered for them again. Their stored telemetry stays.";
 export const DISCARD_DETAIL = "The raw bytes may still be in the buffer or the ingest archive.";
-
-/** Discard = resolve with the reason as action_text (required, trimmed, ≤ 200; api). */
-export function discardArchive(missionId: MissionId, a: Attention, reason: string) {
-  return request(
-    `/missions/${encodeURIComponent(missionId)}/attention/${encodeURIComponent(serverKey(a.source))}/${encodeURIComponent(a.id)}/resolve`,
-    attentionReader,
-    { method: "POST", body: { action_text: reason } },
-  );
-}
 
 export function archiveRow(
   base: Pick<QueueItem, "priority" | "state" | "spacecraftIds">,

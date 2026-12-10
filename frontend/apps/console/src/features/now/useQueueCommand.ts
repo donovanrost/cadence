@@ -8,6 +8,7 @@ import {
   request,
   type ApiResult,
 } from "@/api/index.ts";
+import { acknowledgeAttention } from "./api.ts";
 import { NO_ACCESS_ARCHIVE } from "./archive.ts";
 import { NO_ACCESS_JOB } from "./jobs.ts";
 import { attentionReader, serverKey, type Attention } from "./attention.ts";
@@ -45,15 +46,6 @@ export const noAccessText = (kind: CommandKind, targets: readonly Attention[]) =
         ? NO_ACCESS_ARCHIVE
         : NO_ACCESS;
 
-/** POST …/acknowledge on a lost settlement (backlog.lost) or a missed pass (U45). */
-export function markSeen(missionId: MissionId, a: Attention) {
-  return request(
-    `/missions/${encodeURIComponent(missionId)}/attention/${encodeURIComponent(serverKey(a.source))}/${encodeURIComponent(a.id)}/acknowledge`,
-    attentionReader,
-    { method: "POST" },
-  );
-}
-
 /** Mark as seen: the returned item (resolved) shows at once; 404 = already closed, silently. */
 export async function seenTargets(
   missionId: MissionId,
@@ -61,7 +53,7 @@ export async function seenTargets(
 ): Promise<RetryOutcome> {
   const items: Attention[] = [];
   for (const a of targets) {
-    const r = await markSeen(missionId, a);
+    const r = await acknowledgeAttention(missionId, a);
     if (r.ok) items.push(r.value);
     else if (r.error.kind === "forbidden")
       return { text: seenNoAccess(a), items, emptied: false, failed: true };

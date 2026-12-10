@@ -10,9 +10,10 @@ import {
   type ApiResult,
 } from "@/api/index.ts";
 import {
+  acknowledgeAttention as acknowledgeItem,
   actionText,
   attentionReader,
-  serverKey,
+  resolveAttention as resolveItem,
   short,
   type Attention,
 } from "@/features/now/index.ts";
@@ -40,16 +41,11 @@ function outcome(result: ApiResult<Attention>): AttentionOutcome {
   return rejected ? { status: "rejected", error: e } : { status: "unclear", error: e };
 }
 
-const itemPath = (missionId: MissionId, a: Attention) =>
-  `/missions/${encodeURIComponent(missionId)}/attention/${encodeURIComponent(serverKey(a.source))}/${encodeURIComponent(a.id)}`;
-
 export async function acknowledgeAttention(
   missionId: MissionId,
   a: Attention,
 ): Promise<AttentionOutcome> {
-  return outcome(
-    await request(`${itemPath(missionId, a)}/acknowledge`, attentionReader, { method: "POST" }),
-  );
+  return outcome(await acknowledgeItem(missionId, a));
 }
 
 export async function resolveAttention(
@@ -57,12 +53,7 @@ export async function resolveAttention(
   a: Attention,
   actionText: string,
 ): Promise<AttentionOutcome> {
-  return outcome(
-    await request(`${itemPath(missionId, a)}/resolve`, attentionReader, {
-      method: "POST",
-      body: { action_text: actionText },
-    }),
-  );
+  return outcome(await resolveItem(missionId, a, actionText));
 }
 
 export const ACTION_TEXT_MAX = 200;

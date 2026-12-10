@@ -8,6 +8,7 @@ export {
   serverKey,
   type Attention,
 } from "./attention.ts";
+export { acknowledgeAttention, resolveAttention } from "./api.ts";
 export { useSettlement } from "./useSettlement.ts";
 export { scidWords } from "./scidMismatch.ts";
 export {
