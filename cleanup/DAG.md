@@ -524,6 +524,9 @@ then BF-1 if needed.
   - **F2a:** now, contacts, scheduling, replan, resolutions, planning, review.
   - **F2b:** alarms, commands, investigate, telemetry, timeline, dashboards, fleet, mobile.
   - **F2c:** everything else.
+- **F2b also, added after F4a:** delete the `shownValue` alias in
+  `commands/groups/resolved.ts`. Switch its importers (`contacts/recordWords`,
+  `commands/request/{ownValues,historyWords}`) to `jsonText` from `@/api`.
 - Script the mechanical part. Check each replaced site renders the same string; the unit tests of
   the touched files must pass unchanged unless the old output broke the rules (e.g. a missing `Z`).
 
