@@ -1,6 +1,6 @@
 defmodule CadenceWeb.Console.DashboardPlaylists do
   @moduledoc """
-  D23/D24 (dashboards, docs/apogee/plans/dashboards-slice6.md): playlist reads over
+  D23/D24 (dashboards): playlist reads over
   `Reads.Dashboards.PlaylistRows`, writes over `PlaylistAuthoring` (Q6). A PATCH carries the row's
   `updated_at` as `expected_updated_at`; a stale one answers the current row.
   """

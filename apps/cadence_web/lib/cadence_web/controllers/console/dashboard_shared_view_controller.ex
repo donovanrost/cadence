@@ -1,6 +1,6 @@
 defmodule CadenceWeb.Console.DashboardSharedViewController do
   @moduledoc """
-  D20 (owner: api; dashboards' docs/apogee/plans/dashboards-slice6.md, contract dashboards.md
+  D20 (owner: api; contract dashboards.md
   §D20): `GET …/dashboard-shares/:share_id` and `GET …/dashboard-snapshots/:snapshot_id`.
   """
 

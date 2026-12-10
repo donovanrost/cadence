@@ -1169,6 +1169,4 @@ evidence; they are not a backlog for speculative application-host expansion.
 - [ADR-014: Shared CCSDS Library Boundary](014-shared-ccsds-library-boundary.md)
 - [ADR-015: Management Plane, Control Plane, and Data Plane Architecture](015-management-control-data-plane-architecture.md)
 - [Add a Product Application or Typed Extension](../how-to/add-a-product-application-or-typed-extension.md)
-- [Packet Model and Application Binding Design](../superpowers/specs/2026-04-20-packet-model-and-application-binding-design.md)
-- [Application APID Selection Design](../superpowers/specs/2026-04-23-application-apid-selection-design.md)
 - [Dashboard Visualization Engine Design](../dashboards-visualization-engine-design.md)

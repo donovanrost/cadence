@@ -1,7 +1,7 @@
 # L19 spacecraft-scope apps: shape proposal (fe-setup → api, cc lead)
 
 fe-setup, 2026-11-13. BACKLOG §11 L19. ux `screens/AppSurfaces.md` routes: spacecraft scope
-`M/setup/spacecraft/:scId/apps/:appKey/:surface?`. Builds on L9 (`plans/app-surfaces.md`): same frame, same host.
+`M/setup/spacecraft/:scId/apps/:appKey/:surface?`. Builds on L9 (superseded by DECISIONS #116): same frame, same host.
 
 ## What exists (read, 2026-11-13)
 - Apps installable at spacecraft scope: `spacecraft` (`[:mission, :spacecraft]`) and `telemetry_decom`

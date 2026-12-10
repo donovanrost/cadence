@@ -1,7 +1,7 @@
 defmodule Cadence.Dashboards.ConfigAudit do
   @moduledoc """
   Audit entries for dashboard configuration that isn't a dashboard document (DECISIONS #76 Q6/Q10,
-  plans/dashboards-slice6.md and dashboards-library.md): playlists created, updated and deleted,
+  and plans/dashboards-library.md): playlists created, updated and deleted,
   library widgets retired, snapshots deleted. Each is a `dashboard_config_changed` operational
   event naming the actor and the target, read back as `config` lines of the organization audit
   ("Deleted playlist Ops wall", "Retired library widget Battery tile").

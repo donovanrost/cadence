@@ -1,6 +1,6 @@
 # ux view on fe-ops' §11c(C) parity audit (planning design calls and the "by design" list)
 
-For lead and the director, answering `docs/apogee/plans/parity-ops-c.md` (16196255e). These cover the items that
+For lead and the director, answering the parity-ops-c audit (16196255e, since deleted). These cover the items that
 need a design call: A14, A15, A17, and section C. The rest of the audit is fe-ops' and lead's to sort.
 
 ## Planning design calls

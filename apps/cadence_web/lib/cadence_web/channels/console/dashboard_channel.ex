@@ -1,7 +1,7 @@
 defmodule CadenceWeb.Console.DashboardChannel do
   @moduledoc """
   `dashboard:<mission_id>:<dashboard_id>` (dashboards C1): live pushes for one dashboard.
-  Contract: docs/apogee/api/realtime.md §dashboard, docs/apogee/plans/dashboards-live.md.
+  Contract: docs/apogee/api/realtime.md §dashboard.
 
   - Join `{}`: authorized like D5 (`operate_mission`; the dashboard must be active). Reply
     `{dashboard_id, current_version}`. Joined alone, only `version` events arrive.

@@ -1,6 +1,6 @@
 defmodule CadenceWeb.Console.DashboardSharedViews do
   @moduledoc """
-  D20 (dashboards, docs/apogee/plans/dashboards-slice6.md): a share or snapshot opened by its
+  D20 (dashboards): a share or snapshot opened by its
   link. `{kind, share | snapshot_row, dashboard, definition (the editor outline), snapshot (the
   workspace snapshot, null when definition-only)}`. A link that stopped working answers why:
   `share_revoked`, `share_expired` or `snapshot_deleted`, each with the page's sentence.
