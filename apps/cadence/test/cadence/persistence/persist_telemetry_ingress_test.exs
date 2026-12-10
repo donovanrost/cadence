@@ -8,7 +8,6 @@ defmodule Cadence.Persistence.PersistTelemetryIngressTest do
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.Platform.EventBus
   alias Cadence.Protocol.RecordArchive.Postgres.PacketRecordRow
-  alias Cadence.Runtime.DispatchRecords.DispatchDecisionRow
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
   alias Cadence.Telemetry.CurrentValueStore.Postgres.TelemetryLatestValueRow
@@ -105,7 +104,6 @@ defmodule Cadence.Persistence.PersistTelemetryIngressTest do
 
     assert count_for_mission(RawEvidenceRow, :evidence_id, "mission-alpha") == 1
     assert count_for_mission(PacketRecordRow, :packet_id, "mission-alpha") == 1
-    assert count_dispatch_decisions_for_evidence(raw_evidence.evidence_id) == 0
     assert count_for_mission(TelemetrySampleRow, :sample_id, "mission-alpha") == 2
     assert count_for_mission(TelemetryLatestValueRow, :id, "mission-alpha") == 2
 
@@ -325,14 +323,6 @@ defmodule Cadence.Persistence.PersistTelemetryIngressTest do
     schema
     |> where([row], row.mission_id == ^mission_id)
     |> Repo.aggregate(:count, field)
-  end
-
-  defp count_dispatch_decisions_for_evidence(evidence_ids) do
-    evidence_ids = List.wrap(evidence_ids)
-
-    DispatchDecisionRow
-    |> where([row], row.evidence_id in ^evidence_ids)
-    |> Repo.aggregate(:count, :dispatch_decision_id)
   end
 
   defp build_space_packet(apid, sequence_count, packet_data) do

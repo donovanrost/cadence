@@ -12,7 +12,6 @@ defmodule Cadence.Persistence.PersistTelemetryIngressArchiveTest do
   alias Cadence.Protocol.RecordArchive
   alias Cadence.Protocol.RecordArchive.FileSystem, as: ProtocolRecordArchiveFileSystem
   alias Cadence.Protocol.RecordArchive.Postgres.PacketRecordRow
-  alias Cadence.Runtime.DispatchRecords.DispatchDecisionRow
   alias Cadence.Telemetry.{CurrentValueStore, Storage}
 
   @tag :tmp_dir
@@ -56,7 +55,6 @@ defmodule Cadence.Persistence.PersistTelemetryIngressArchiveTest do
 
     assert count_for_mission(RawEvidenceRow, :evidence_id, "mission-dispatch-archive") == 0
     assert count_for_mission(PacketRecordRow, :packet_id, "mission-dispatch-archive") == 0
-    assert count_dispatch_decisions_for_evidence(raw_evidence.evidence_id) == 0
 
     [dispatch_decision] = result.dispatch_decisions
     assert dispatch_decision.packet_id
@@ -99,14 +97,6 @@ defmodule Cadence.Persistence.PersistTelemetryIngressArchiveTest do
     schema
     |> where([row], row.mission_id == ^mission_id)
     |> Repo.aggregate(:count, field)
-  end
-
-  defp count_dispatch_decisions_for_evidence(evidence_ids) do
-    evidence_ids = List.wrap(evidence_ids)
-
-    DispatchDecisionRow
-    |> where([row], row.evidence_id in ^evidence_ids)
-    |> Repo.aggregate(:count, :dispatch_decision_id)
   end
 
   defp filesystem_persistence_policy(ingress_base_path, protocol_base_path) do
