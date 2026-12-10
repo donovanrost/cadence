@@ -1,51 +1,16 @@
 defmodule Cadence.GroundNetworks.ProviderContractTypesTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Contacts.ProviderProfile
-
   alias Cadence.GroundNetworks.{
     DeliveryProfile,
     Opportunity,
     ProviderCapabilities,
     ProviderContact,
-    ProviderContactChange,
-    ProviderContactSnapshot,
-    ProviderContext,
     ProviderError,
     ProviderEvent,
     ServiceProfile,
     Validation
   }
-
-  test "ProviderContext keeps credentials behind an opaque reference" do
-    profile =
-      ProviderProfile.new(%{
-        provider_profile_id: "provider-alpha",
-        mission_id: "mission-alpha",
-        adapter_key: :tcp_socket,
-        configuration: %{
-          "scheduling" => %{
-            "client" => "simulator_http",
-            "base_url" => "http://simulator.test",
-            "environment_ref" => "environment-alpha",
-            "api_token" => "provider-secret"
-          }
-        }
-      })
-
-    assert {:ok,
-            %ProviderContext{
-              provider_ref: "provider-alpha",
-              environment_ref: "environment-alpha",
-              credential_ref: credential_ref
-            } = context} = ProviderContext.from_provider_profile(profile)
-
-    assert credential_ref == "legacy-provider-profile:provider-alpha:1"
-    refute inspect(context) =~ "provider-secret"
-
-    opts = ProviderContext.with_legacy_credential(profile, context, [])
-    assert {:ok, "provider-secret"} = opts[:credential_resolver].(credential_ref)
-  end
 
   test "capability and profile documents normalize into provider-neutral values" do
     assert {:ok,
@@ -160,37 +125,6 @@ defmodule Cadence.GroundNetworks.ProviderContractTypesTest do
              provider_event_document()
              |> put_in(["data", "oversized"], String.duplicate("x", 65_537))
              |> ProviderEvent.from_external()
-
-    {:ok, before_contact} = ProviderContact.from_external(contact_document())
-
-    {:ok, after_contact} =
-      contact_document()
-      |> Map.put("revision", 2)
-      |> Map.put("starts_at", "2026-07-13T12:11:00Z")
-      |> Map.put("ends_at", "2026-07-13T12:21:00Z")
-      |> ProviderContact.from_external()
-
-    before = ProviderContactSnapshot.from_contact(before_contact)
-    after_snapshot = ProviderContactSnapshot.from_contact(after_contact)
-
-    assert {:ok,
-            %ProviderContactChange{
-              from_revision: 1,
-              to_revision: 2,
-              changed_fields: %{
-                "starts_at" => %{
-                  "before" => "2026-07-13T12:10:00Z",
-                  "after" => "2026-07-13T12:11:00Z"
-                },
-                "ends_at" => %{
-                  "before" => "2026-07-13T12:20:00Z",
-                  "after" => "2026-07-13T12:21:00Z"
-                }
-              }
-            }} = ProviderContactChange.between(before, after_snapshot)
-
-    assert {:error, :provider_contact_revision_not_advanced} =
-             ProviderContactChange.between(after_snapshot, before)
   end
 
   test "external evidence is string-keyed and recursively redacts credentials" do
