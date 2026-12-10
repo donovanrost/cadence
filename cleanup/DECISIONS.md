@@ -140,3 +140,11 @@
 - The migration-snapshot path in `DocumentStore` (Result handling, `snapshot_kind: :migration`, `migration_change_summary`, the `:migrated` invalidation) was unreachable after D1 and is deleted, together with `DocumentMigration` and its `Result` struct. `DocumentCodec.decode_map/1` keeps the DEC-D1-1 behaviour: a missing `schema_version` is current, any other version is refused.
 - `:migration` is also gone from `Version.snapshot_kind`, the `VersionRow` Ecto.Enum and the `StatelessAuthoring` version kind. The console's `contracts.ts` vocabulary still lists `"migration"`; harmless, left for a frontend node.
 - Deleted the dashboard_settings test "legacy document migration cannot silently replace the version a command observed": it asserted only the removed migration bump.
+
+## DEC-ORCH-4: M1 runs the local gate only (user, 2026-12-10)
+- The user chose to skip M1's full suites. They run once, at M2. M1 is closed on the full local gate (`GATE_ALL_TESTS=1 cleanup/gate all`, 22/22 green at 752060d10) and the per-node targeted tests. Nodes that depend on M1 (F2a-c, E1, E4) proceed.
+
+## DEC-ORCH-5: B3b design approved, without B3b2
+- Approved: B3b steps 0-7 as designed in `cleanup/nodes/B3b.md` (platform/segment_archive, plain modules, `file_system/`, the unprefixed `archive_segment_*` error tags, and ingress empty-day-directory pruning as its own commit).
+- Added: fix B3b's bug 10. The ingress writer takes a new segment id on every flush attempt, so a flush that stores the object but fails to index it leaves an orphan file that retention never sweeps. Retain the segment id across retries, as record does, and add a failing-first test.
+- Not now: B3b2 (moving ingress onto record's per-mission group-commit writer). `Runtime.Ingress` is live (`DevIngestController` -> `Control.Ingress` -> `Runtime.Ingress.process_and_persist`), and the change reshapes the ingest path's concurrency, which needs full suites and a scale check. Logged in LANDING.md as a proposal for the platform Head.

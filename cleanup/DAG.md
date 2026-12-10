@@ -395,7 +395,7 @@ several places. `ci.yml`'s header points readers to it.
 
   Verify each one is unused before removing it.
 
-## M1: Milestone 1 · deps: D5, K3, C2, C1b · orchestrator
+## M1: Milestone 1 · deps: D5, K3, C2, C1b · orchestrator · DONE (local gate only, DEC-ORCH-4)
 Full local gate on `cleanup/integration`, then CI dispatch (protocol above). Triage into BUGS.md,
 then BF-1 if needed.
 
@@ -544,6 +544,9 @@ Added after B1 (see `cleanup/nodes/B1.md`).
 - **F2b also, added after F4b:** `commands/request/ValueChanges.vue` and `RequestBrief.vue`
   still hand-write "Unknown spacecraft" (B2 rewrote them while F4b ran). Use `craftName`/`craftLabel`
   from `@/ui`.
+- **F2b also, added after E2:** `features/dashboards/editor/contracts.ts` still lists the
+  `"migration"` version kind, which the backend no longer sends. Remove it from the vocabulary and
+  any word map keyed by it.
 - **F2c also, added after F4b:** add an ast-grep rule against the "Unknown spacecraft" literal
   and hand-built `SCID ${…}` labels in `apps/console/src` (outside tests), beside F1's rule.
 - Script the mechanical part. Check each replaced site renders the same string; the unit tests of
