@@ -21,3 +21,8 @@
 ## DEC-C2-1: Remove the unreachable 409 automation_grant_legacy error and `issued_before_two_person_approval` JSON key entirely
 - Context: with `legacy_issue` gone nothing can return `automation_grant_legacy`.
 - Choice: removed it from `Problem`, the grant controller's error list, the console's error vocabulary and refusal wording, and the grants API doc. `docs/apogee/ux/decisions.md` (historical log) still describes it and is left as is.
+
+## DEC-D2b-1: Replay.Diff becomes test support `Cadence.ReplayDiff`; its query moves with it
+- Context: `Replay.Diff` was used only by `replay_test.exs`, and `Store.telemetry_comparison_samples/1` (`@doc false`) only by the diff.
+- Choice: moved the diff to `apps/cadence/test/support/replay_diff.ex` and moved the comparison query into it as a private function, so no lib function is test-only.
+- Consequence: none for other nodes.

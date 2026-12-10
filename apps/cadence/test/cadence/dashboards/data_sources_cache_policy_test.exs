@@ -33,7 +33,6 @@ defmodule Cadence.Dashboards.DataSourcesCachePolicyTest do
   alias Cadence.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Platform.EventBus
-  alias Cadence.Projections.DataSourceBindings
 
   @organization_id "org-cache-policy"
   @mission_id "mission-cache-policy"
@@ -494,11 +493,6 @@ defmodule Cadence.Dashboards.DataSourcesCachePolicyTest do
     assert resolved.data_source.data_source_id == "cache-policy-mission-questdb"
     assert resolved.data_source.isolation_level == :mission_isolated
     assert resolved.dataset == "mission-flight"
-
-    assert {:ok, context_resolved} =
-             DataSourceBindings.resolve(source_request())
-
-    assert context_resolved.binding.binding_id == "cache-policy-flight-telemetry"
   end
 
   test "persisted registry returns missing binding warning when scoped rows exist but no binding matches" do

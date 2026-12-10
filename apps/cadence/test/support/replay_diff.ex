@@ -1,6 +1,6 @@
-defmodule Cadence.Replay.Diff do
+defmodule Cadence.ReplayDiff do
   @moduledoc """
-  Compares replay telemetry outputs against live canonical telemetry for the same
+  Test support: compares replay telemetry outputs against live canonical telemetry for the same
   evidence and point identifiers.
 
   Expected, not divergence: a replay over a period that included downtime fires every semantic
@@ -9,7 +9,11 @@ defmodule Cadence.Replay.Diff do
   skipped ticks show up in the replay with no live counterpart (`missing_live`).
   """
 
+  import Ecto.Query
+
   alias Cadence.Control.Replay.Store, as: ReplayStore
+  alias Cadence.Control.Replay.Store.ReplayTelemetrySampleRow
+  alias Cadence.Repo
   alias Cadence.Telemetry.SampleRecords
 
   @type report :: %{
@@ -23,7 +27,7 @@ defmodule Cadence.Replay.Diff do
 
   @spec diff_run(binary()) :: report()
   def diff_run(replay_run_id) when is_binary(replay_run_id) do
-    replay_rows = ReplayStore.telemetry_comparison_samples(replay_run_id)
+    replay_rows = telemetry_comparison_samples(replay_run_id)
 
     replay_keys = Enum.map(replay_rows, &sample_key/1)
     evidence_ids = replay_rows |> Enum.map(& &1.evidence_id) |> Enum.uniq()
@@ -74,6 +78,29 @@ defmodule Cadence.Replay.Diff do
       missing_live: Enum.sort_by(missing_live, &sample_key/1),
       extra_live: extra_live
     }
+  end
+
+  defp telemetry_comparison_samples(replay_run_id) when is_binary(replay_run_id) do
+    ReplayTelemetrySampleRow
+    |> where([sample_row], sample_row.replay_run_id == ^replay_run_id)
+    |> order_by([sample_row],
+      asc: sample_row.evidence_id,
+      asc: sample_row.point_id,
+      asc: sample_row.sample_id
+    )
+    |> Repo.all()
+    |> Enum.map(fn row ->
+      sample = ReplayTelemetrySampleRow.to_domain(row)
+
+      %{
+        evidence_id: sample.evidence_id,
+        point_id: sample.point_id,
+        sample_id: sample.sample_id,
+        raw_value: sample.raw_value,
+        engineering_value: sample.engineering_value,
+        quality_state: Atom.to_string(sample.quality_state)
+      }
+    end)
   end
 
   defp reduce_replay_row_comparison(

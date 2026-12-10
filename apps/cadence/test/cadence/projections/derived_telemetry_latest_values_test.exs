@@ -2,9 +2,9 @@ defmodule Cadence.Projections.DerivedTelemetryLatestValuesTest do
   alias Cadence.Jobs.Runner, as: JobRunner
 
   alias Cadence.Control.DerivedTelemetry, as: DerivedTelemetryService
+  alias Cadence.DerivedTelemetry.Store, as: DerivedTelemetryStore
   alias Cadence.Jobs
   alias Cadence.Projections.DerivedTelemetryLatestValues
-  alias Cadence.Reads.DerivedTelemetry, as: DerivedTelemetryReads
   use Cadence.DataCase, async: false
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
@@ -44,15 +44,15 @@ defmodule Cadence.Projections.DerivedTelemetryLatestValuesTest do
     assert {:ok, derived_run} = DerivedTelemetryService.evaluate("mission-alpha")
     assert derived_run.status == :completed
 
-    assert DerivedTelemetryReads.latest_value("mission-alpha", "DERIVED.counter_double").value ==
+    assert DerivedTelemetryStore.latest_value(nil, "mission-alpha", "DERIVED.counter_double", []).value ==
              50
 
     Repo.delete_all(DerivedTelemetryLatestValueRow)
 
-    assert DerivedTelemetryReads.latest_value("mission-alpha", "DERIVED.counter_double") ==
+    assert DerivedTelemetryStore.latest_value(nil, "mission-alpha", "DERIVED.counter_double", []) ==
              nil
 
-    assert DerivedTelemetryReads.latest_values_for_mission("mission-alpha") == []
+    assert DerivedTelemetryStore.list_latest_values("mission-alpha") == []
 
     assert {:ok, rebuild_run} =
              DerivedTelemetryLatestValues.start_rebuild("mission-alpha")
@@ -82,10 +82,10 @@ defmodule Cadence.Projections.DerivedTelemetryLatestValuesTest do
     assert completed_run.status == :completed
     assert completed_run.rebuilt_value_count == 1
 
-    assert DerivedTelemetryReads.latest_value("mission-alpha", "DERIVED.counter_double").value ==
+    assert DerivedTelemetryStore.latest_value(nil, "mission-alpha", "DERIVED.counter_double", []).value ==
              50
 
-    assert DerivedTelemetryReads.latest_values_for_mission("mission-alpha")
+    assert DerivedTelemetryStore.list_latest_values("mission-alpha")
            |> Enum.map(fn sample -> {sample.point_id, sample.value} end) == [
              {"DERIVED.counter_double", 50}
            ]
