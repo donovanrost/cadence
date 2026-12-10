@@ -1,11 +1,20 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { useRemoteQuery } from "@/api/index.ts";
+import { describeApiError, useRemoteQuery } from "@/api/index.ts";
 import { useMissionScope } from "@/shell/index.ts";
-import { fetchEncoding, hexBytes, type EncodingView } from "../groups/encoding.ts";
+import { fetchGroupEncodings, hexBytes } from "../groups/encoding.ts";
 import ValueChanges from "./ValueChanges.vue";
 import { radiateMeta } from "./ownValues.ts";
-import { formatClock, formatCount, formatDayTime, plural, ApPanel, ApTag } from "@/ui";
+import {
+  formatClock,
+  formatCount,
+  formatDayTime,
+  plural,
+  ApButton,
+  ApCallout,
+  ApPanel,
+  ApTag,
+} from "@/ui";
 import { catalogRevisionWords } from "../api.ts";
 import type { Group } from "../groups/show.ts";
 import type { PersonName } from "../groups/words.ts";
@@ -32,23 +41,10 @@ const release = computed(() => {
 const priority = computed(() => priorityTag(props.group.release?.priority));
 const args = (json: string) => (json.trim() === "{}" ? "no arguments" : json);
 const scope = useMissionScope();
-/** One request per stack position: the first target's member at that position. */
-const requestIds = computed(() => {
-  const first = props.group.targets[0];
-  return first ? first.members.map((m) => ({ position: m.position, id: m.request_id })) : [];
-});
+/** One request for every stack position's bytes (the first target's requests). */
 const encodings = useRemoteQuery(
-  computed(() => (requestIds.value.length ? JSON.stringify(requestIds.value) : null)),
-  async (key, signal) => {
-    const ids = JSON.parse(key) as { position: number; id: string }[];
-    const views = await Promise.all(
-      ids.map(
-        async (r) =>
-          [r.position, await fetchEncoding(scope.value.mission.id, r.id, signal)] as const,
-      ),
-    );
-    return { ok: true as const, value: new Map<number, EncodingView>(views) };
-  },
+  computed(() => props.group.id),
+  (groupId, signal) => fetchGroupEncodings(scope.value.mission.id, groupId, signal),
 );
 const pos = (n: number) => String(n + 1).padStart(2, "0");
 /** A3 line per command: the bytes, why they can't be shown, or that they're loading. */
@@ -115,6 +111,17 @@ const bytesLine = (position: number) => {
       "
       flush
     >
+      <ApCallout
+        v-if="encodings.state.value.status === 'failed'"
+        tone="caution"
+        role="status"
+        class="m-3"
+      >
+        Couldn't read the payload bytes: {{ describeApiError(encodings.state.value.error) }}
+        <template #action>
+          <ApButton size="compact" @click="encodings.refetch">Retry</ApButton>
+        </template>
+      </ApCallout>
       <ol class="m-0 list-none p-0">
         <li
           v-for="c in commands"

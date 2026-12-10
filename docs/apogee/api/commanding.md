@@ -7,8 +7,8 @@ Owner: **api-ops**. Conventions: [README.md](README.md). Asks are tracked by the
 | --- | --- | --- |
 | M17 | `GET /missions/:mission_id/commands`, `GET /missions/:mission_id/commands/:command_id` | **implemented** |
 | M16 M18 M20 O4 | command groups: preflight, submit, list/show, decision, abort, cancel, policies | **implemented** |
-| M24 | `GET /missions/:mission_id/command-requests/:id/encoding` (owner: api) | **implemented** |
-| A1 | `GET /missions/:mission_id/command-requests/:id/brief` (owner: api) | **implemented** |
+| M24 | `GET /missions/:mission_id/command-groups/:id/encodings` (owner: api) | **implemented** |
+| A1 | `GET /missions/:mission_id/command-groups/:id/briefs` (owner: api) | **implemented** |
 
 ## The active catalog
 
@@ -590,38 +590,49 @@ queued to go out at a later contact. Members released before the deadline stay r
 (about a minute) cleans up the rest. Live progress: the `command_group:<mission_id>:<command_group_id>` channel
 (realtime.md).
 
-## `GET /api/v1/missions/:mission_id/command-requests/:command_request_id/encoding` (M24, owner: api)
+## `GET /api/v1/missions/:mission_id/command-groups/:command_group_id/encodings` (M24, owner: api)
 
-The bytes release would send for one request (Approve A3), encoded exactly as release encodes
-them: the request's **own** model revision basis and its resolved argument values. Nothing is
-transmitted.
+The bytes release would send for each stacked command of a group (Approve A3), encoded exactly
+as release encodes them: each request's **own** model revision basis and its resolved argument
+values, as the group's first target's requests carry them (the same values for every target).
+One request however many commands the stack has. Nothing is transmitted.
 
 ```json
-{"data": {
-  "command_request_id": "…", "command_id": "…", "mission_model_revision_id": "…",
-  "scope": "command_payload", "size_bytes": 3, "hex": "0A0007", "base64": "CgAH",
-  "arguments_json": "{\"counter\":7}"
-}}
+{"data": {"encodings": [
+  {"position": 0, "command_request_id": "…", "command_id": "…", "outcome": "encoded",
+   "scope": "command_payload", "size_bytes": 3, "hex": "0A0007", "base64": "CgAH",
+   "reason": null, "detail": null},
+  {"position": 1, "command_request_id": "…", "command_id": "…", "outcome": "unavailable",
+   "scope": null, "size_bytes": null, "hex": null, "base64": null,
+   "reason": "revision_superseded", "detail": null}
+]}}
 ```
 
-- `scope: "command_payload"`: the command packet payload, **before** transport framing (no TC
-  frame, segment or CLTU). Say so next to the bytes.
-- It never encodes against another revision. If the request's revision isn't the active one, the
-  read fails closed like release does: `409 encode_unavailable` with `details: {reason:
-  "revision_superseded" | "revision_not_active" | "basis_unavailable" | "encode_failed", detail}`.
-  Show "These bytes can't be shown" with the reason; don't fall back to the current catalog.
-- `arguments_json`: the resolved values as JSON text (64-bit safe, like `argument_values_json`).
-- Access: anyone who may review the mission's requests (`operate_mission`); otherwise `403
-  forbidden`. `404 command_request_not_found`.
+- Entries are in stack order. `scope: "command_payload"`: the command packet payload, **before**
+  transport framing (no TC frame, segment or CLTU). Say so next to the bytes.
+- It never encodes against another revision. If a request's revision isn't the active one, that
+  entry fails closed like release does: `outcome: "unavailable"`, `reason: "revision_superseded" |
+  "revision_not_active" | "basis_unavailable" | "encode_failed"`, `detail`. Show "These bytes
+  can't be shown" with the reason; don't fall back to the current catalog.
+- Access: anyone who may review the mission's requests (`operate_mission`, checked fresh on every
+  call); otherwise `403 forbidden`. The group is read under the caller's organization and the
+  path's mission: another organization's or mission's group is `404 command_group_not_found`.
 
-## `GET /api/v1/missions/:mission_id/command-requests/:command_request_id/brief` (A1, owner: api)
+## `GET /api/v1/missions/:mission_id/command-groups/:command_group_id/briefs` (A1, owner: api)
 
-Context for reviewing one request: each argument's value and that argument's **current value**
-on the request's spacecraft, plus the command's prior requests to the same target.
+Context for reviewing a group: for a page of its targets and each stack position, each argument's
+value and that argument's **current value** on the request's spacecraft, plus the command's prior
+requests to the same target. One request however many targets and positions; the server reads it
+in a fixed number of queries.
+
+`?limit=` targets per page (default 40, at most 100), `?cursor=` (the previous page's
+`meta.next_cursor`; null on the last page), `?positions=0,2` to narrow to those stack positions.
+`meta.total` is the group's target count. Pages follow the group's target order.
 
 ```json
-{"data": {
-  "command_request_id": "…", "command_id": "…", "spacecraft_id": "spacecraft-earendil-004",
+{"data": {"positions": [{"position": 0, "briefs": [{
+  "command_request_id": "…", "command_id": "…", "position": 0,
+  "spacecraft_id": "spacecraft-earendil-004",
   "arguments": [{"argument_id": "…", "name": "mode", "value_json": "3",
                  "current": {"point": "/parameters/HK/sc_mode", "value_json": "1", "at": "…",
                              "reason": null} | null,
@@ -629,7 +640,8 @@ on the request's spacecraft, plus the command's prior requests to the same targe
   "prior_requests": [{"command_request_id", "command_group_id", "arguments_json", "state",
                       "requested_at", "requested_by": {"kind", "id", "name"},
                       "reached_target": true | false | null}]
-}}
+}]}]},
+ "meta": {"total": 500, "next_cursor": "40"}}
 ```
 
 - A current value exists only where the catalog links the argument to a telemetry point: a
@@ -644,7 +656,8 @@ on the request's spacecraft, plus the command's prior requests to the same targe
   the target (#38's check), `false` when it went elsewhere (it didn't set this spacecraft: say so,
   don't present its values as the spacecraft's state), `null` when it was never released.
 - Bounds (`valid_range`, unit) stay on the command catalog read (`GET /commands/:id`).
-- Access as for M24 (`403 forbidden`, `404 command_request_not_found`).
+- Access as for M24 (`403 forbidden`, `404 command_group_not_found`).
+
 ## `GET /api/v1/missions/:mission_id/command-requests/:command_request_id/history` (U68 R3/R4, owner: api)
 
 One member's release attempts and verifiers with the record that matched each (parity A3, A4b/c).

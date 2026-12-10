@@ -60,12 +60,27 @@ defmodule Cadence.Commanding.ReleaseTargetGuard do
   @doc "Whether the contact serves only the target spacecraft (and serves it)."
   @spec contact(binary(), binary(), binary(), RealizedContact.t()) :: :ok | {:error, reason()}
   def contact(org, mission, target, %RealizedContact{} = contact) do
-    owners = Enum.map(contact.source_endpoint_refs, &endpoint_owner(org, mission, &1))
+    owners = owners(org, mission, contact.source_endpoint_refs)
+    contact_owned(target, contact, owners)
+  end
 
-    if owners != [] and Enum.all?(owners, &(&1 == target)),
+  @doc """
+  `contact/4` for many contacts against one set of endpoint owners read once (`owners/3` over
+  every contact's `source_endpoint_refs`): the same rule, no read per contact.
+  """
+  @spec contact_owned(binary(), RealizedContact.t(), %{binary() => binary()}) ::
+          :ok | {:error, reason()}
+  def contact_owned(target, %RealizedContact{} = contact, owners) do
+    refs = Enum.map(contact.source_endpoint_refs, &Map.get(owners, &1))
+
+    if refs != [] and Enum.all?(refs, &(&1 == target)),
       do: :ok,
       else: {:error, {:release_contact_not_target_spacecraft, contact.realized_contact_id}}
   end
+
+  @doc "The spacecraft of each source endpoint, in one read: `%{source_endpoint_id => spacecraft_id}`."
+  @spec owners(binary(), binary(), [binary()]) :: %{binary() => binary()}
+  def owners(org, mission, refs), do: SourceEndpoints.spacecraft_ids(org, mission, refs)
 
   @doc "Every check, for one release target."
   @spec check(binary(), binary(), binary(), RealizedContact.t(), Path.t(), TransportBinding.t()) ::

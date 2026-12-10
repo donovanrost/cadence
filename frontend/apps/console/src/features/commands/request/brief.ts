@@ -1,5 +1,5 @@
 import type { MissionId } from "@/api/index.ts";
-import { actor, decoders as d, request, type ApiResult, type Decoded } from "@/api/index.ts";
+import { actor, decoders as d, requestPage, type ApiResult, type Decoded } from "@/api/index.ts";
 import { formatDayTime } from "@/ui";
 
 /**
@@ -54,16 +54,38 @@ const briefReader = d.object({
 });
 export type Brief = Decoded<typeof briefReader>;
 
-export function fetchBrief(
+/** One page of a group's briefs: each stack position's briefs, one per target of the page. */
+const groupBriefsReader = d.object({
+  positions: d.array(d.object({ position: d.integer, briefs: d.array(briefReader, 100) }), 1_000),
+});
+
+/** How many targets' briefs one read returns (the server's most is 100). */
+export const BRIEF_TARGETS = 40;
+
+/**
+ * A1 briefs for a group's first BRIEF_TARGETS targets at the given stack positions: one request
+ * however many targets and positions (commanding.md `GET /command-groups/:id/briefs`).
+ */
+export async function fetchGroupBriefs(
   missionId: MissionId,
-  requestId: string,
+  groupId: string,
+  positions: readonly number[],
   signal?: AbortSignal,
-): Promise<ApiResult<Brief>> {
-  return request(
-    `/missions/${encodeURIComponent(missionId)}/command-requests/${encodeURIComponent(requestId)}/brief`,
-    briefReader,
+): Promise<ApiResult<Map<number, readonly Brief[]>>> {
+  const params = new URLSearchParams({
+    limit: String(BRIEF_TARGETS),
+    positions: positions.join(","),
+  });
+  const r = await requestPage(
+    `/missions/${encodeURIComponent(missionId)}/command-groups/${encodeURIComponent(groupId)}/briefs?${params.toString()}`,
+    groupBriefsReader,
     signal ? { signal } : {},
   );
+  if (!r.ok) return r;
+  return {
+    ok: true,
+    value: new Map(r.value.value.positions.map((p) => [p.position, p.briefs])),
+  };
 }
 
 export type ArgChange = Readonly<{

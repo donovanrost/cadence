@@ -327,13 +327,8 @@ defmodule CadenceWeb.Router do
         :cancel_request
       )
 
-      get(
-        "/command-requests/:command_request_id/encoding",
-        CommandEncodingController,
-        :show
-      )
-
-      get("/command-requests/:command_request_id/brief", CommandEncodingController, :brief)
+      get("/command-groups/:command_group_id/encodings", CommandEncodingController, :encodings)
+      get("/command-groups/:command_group_id/briefs", CommandEncodingController, :briefs)
 
       get(
         "/command-requests/:command_request_id/history",
