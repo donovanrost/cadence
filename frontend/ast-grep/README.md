@@ -30,3 +30,10 @@ each with a baseline in `migration-baselines.json` that may only shrink:
   comparison against genuinely open text takes `// compared-as-text: <why>` on the line above.
   Baseline: hits per file. **Limit: `.ts` files only; comparisons in Vue SFCs (script blocks and
   templates) aren't checked.**
+
+## Time display (F1)
+
+`hand-rolled-time-format` flags ISO slicing for time display and `toLocale*String` in
+`apps/console/src`; use the `@/ui` formatters (`format.ts` in apogee-ui). Its `ignores` list is a
+shrink-only baseline mirrored in `migration-baselines.json`. **Limit: only `<script>` code; the same
+expressions inside a `.vue` template are not seen.**
