@@ -7,9 +7,9 @@ defmodule Cadence.Reads.Dashboards.Directory do
   current version was saved, by whoever saved it.
   """
   alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Dashboards.DashboardSummary
   alias Cadence.Dashboards.Documents
   alias Cadence.Dashboards.Personalization
-  alias Cadence.Dashboards.DashboardSummary
   alias Cadence.Missions
   alias Cadence.Reads.Dashboards.Authors
 

@@ -1,9 +1,7 @@
 defmodule Cadence.Dashboards.DocumentTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Dashboards.Contracts
-  alias Cadence.Dashboards.DocumentCodec
-  alias Cadence.Dashboards.{Document, WidgetDef, WidgetRegistry}
+  alias Cadence.Dashboards.{Contracts, Document, DocumentCodec, WidgetDef, WidgetRegistry}
 
   @fixture_dir Path.expand("../../fixtures/dashboards", __DIR__)
 

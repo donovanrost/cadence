@@ -2,9 +2,9 @@ defmodule Cadence.Dashboards.DashboardUserPreferencesTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Accounts.{User, UserRow}
-  alias Cadence.Dashboards.Personalization
-  alias Cadence.Dashboards.Documents
   alias Cadence.Dashboards.Document
+  alias Cadence.Dashboards.Documents
+  alias Cadence.Dashboards.Personalization
   alias Cadence.Ids
 
   setup do

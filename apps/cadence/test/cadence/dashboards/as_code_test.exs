@@ -1,8 +1,7 @@
 defmodule Cadence.Dashboards.AsCodeTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Dashboards.DocumentCodec
-  alias Cadence.Dashboards.{AsCode, Document}
+  alias Cadence.Dashboards.{AsCode, Document, DocumentCodec}
 
   test "returns CI-readable validation metadata" do
     document = %Document{

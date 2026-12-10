@@ -1,8 +1,7 @@
 defmodule Cadence.Dashboards.DashboardLifecycleStatusTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Dashboards.Lifecycle
-  alias Cadence.Dashboards.{DashboardLifecycleStatus, DashboardSummary, Version}
+  alias Cadence.Dashboards.{DashboardLifecycleStatus, DashboardSummary, Lifecycle, Version}
 
   test "reports an unknown state when no summary is available" do
     assert %DashboardLifecycleStatus{

@@ -7,8 +7,7 @@ defmodule CadenceWeb.Console.DashboardSettingsController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Dashboards.DocumentCodec
-  alias Cadence.Dashboards.{Document, Documents, Management}
+  alias Cadence.Dashboards.{Document, DocumentCodec, Documents, Management}
   alias Cadence.Reads.Dashboards.{Editor, ExecutionDiagnostics}
   alias CadenceWeb.Console.{ConfigJSON, DashboardActivity, DashboardDiagnostics, Problem}
 

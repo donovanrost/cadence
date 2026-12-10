@@ -79,9 +79,8 @@ defmodule Cadence.Dashboards.DocumentCodec do
   """
   @spec decode_map(map()) :: {:ok, Document.t()} | {:error, term()}
   def decode_map(attrs) when is_map(attrs) do
-    with {:ok, @current_schema_version} <- source_schema_version(attrs) do
-      {:ok, Document.from_map(attrs)}
-    else
+    case source_schema_version(attrs) do
+      {:ok, @current_schema_version} -> {:ok, Document.from_map(attrs)}
       {:ok, version} -> {:error, {:unsupported_dashboard_document_schema_version, version}}
       {:error, reason} -> {:error, reason}
     end

@@ -3,8 +3,13 @@ defmodule Cadence.Dashboards.CurrentVersionsTest do
 
   import Cadence.Dashboards.DocumentStoreFixtures
 
-  alias Cadence.Dashboards.Documents
-  alias Cadence.Dashboards.{CurrentVersions, Document, RuntimeCache, RuntimeInvalidation}
+  alias Cadence.Dashboards.{
+    CurrentVersions,
+    Document,
+    Documents,
+    RuntimeCache,
+    RuntimeInvalidation
+  }
 
   @org "org-current-versions"
   @mission "mission-current-versions"

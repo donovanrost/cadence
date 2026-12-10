@@ -1,6 +1,6 @@
 defmodule Cadence.Dev.SreObservabilityDemo do
-  alias Cadence.Dashboards.Documents
   alias Cadence.Dashboards.DocumentCodec
+  alias Cadence.Dashboards.Documents
   alias Cadence.Reads.Telemetry, as: TelemetryReads
   @moduledoc false
 

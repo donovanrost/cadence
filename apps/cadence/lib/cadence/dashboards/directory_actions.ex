@@ -6,8 +6,8 @@ defmodule Cadence.Dashboards.DirectoryActions do
   and duplicating change shared dashboards, so they need dashboard authorship.
   """
   alias Cadence.Auth.{Policy, Scope}
-  alias Cadence.Dashboards.Personalization
   alias Cadence.Dashboards.Documents
+  alias Cadence.Dashboards.Personalization
 
   def execute(
         %Scope{organization_id: org, mission_id: scoped, user: %{user_id: user}} = scope,

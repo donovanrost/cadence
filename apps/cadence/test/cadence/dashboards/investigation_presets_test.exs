@@ -1,9 +1,7 @@
 defmodule Cadence.Dashboards.InvestigationPresetsTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Dashboards.Personalization
-  alias Cadence.Dashboards.Documents
-  alias Cadence.Dashboards.{Document, InvestigationPreset}
+  alias Cadence.Dashboards.{Document, Documents, InvestigationPreset, Personalization}
 
   test "saves, lists, fetches, and deletes dashboard investigation presets" do
     organization_id = unique_id("org-preset")

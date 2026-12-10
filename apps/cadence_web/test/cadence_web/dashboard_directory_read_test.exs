@@ -6,10 +6,16 @@ defmodule CadenceWeb.DashboardDirectoryReadTest do
   """
   use CadenceWeb.ConnCase, async: false
   alias Cadence.Auth.Scope
-  alias Cadence.Dashboards.DocumentCodec
-  alias Cadence.Dashboards.Documents
-  alias Cadence.Dashboards.Personalization
-  alias Cadence.Dashboards.{CurrentVersions, DirectoryActions, Document}
+
+  alias Cadence.Dashboards.{
+    CurrentVersions,
+    DirectoryActions,
+    Document,
+    DocumentCodec,
+    Documents,
+    Personalization
+  }
+
   alias Cadence.Reads.Dashboards.Directory
   alias CadenceWeb.TestFixtures
 

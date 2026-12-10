@@ -4,9 +4,9 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
   import Cadence.Dashboards.DocumentStoreFixtures
 
   alias Cadence.Dashboards
+  alias Cadence.Dashboards.Contracts
   alias Cadence.Dashboards.Documents
   alias Cadence.Dashboards.Lifecycle
-  alias Cadence.Dashboards.Contracts
 
   alias Cadence.Dashboards.{Document, Engine, LifecycleEvent, RuntimeCache, Version}
 
