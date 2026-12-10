@@ -51,3 +51,6 @@
 ## DEC-F1-4: The guard is an ast-grep rule with a per-file ignore baseline
 - Rule `hand-rolled-time-format` (frontend/ast-grep/rules) flags `.slice(11, 16|19|13)`, `(5, 10|19)`, `(0, 10|16|19)`, `.slice(5)` on receivers named like days or times, and any `.toLocaleString/DateString/TimeString(...)` in `apps/console/src`. Its `ignores` list is the 98 files that offend today; `ast-grep/migration-baselines.json` lists the same files and `tools/structural-rules.test.mjs` fails if the rule's ignores grow past the baseline. Same ratchet as rules A/B: converting a file means deleting it from both lists. A batch is done when its folders have no entry left; F2c also empties `migration-baselines.json["hand-rolled-time-format"]` to `[]` and removes the ignores block.
 - Receivers matching `events|rows|items|list` are exempt from the `slice(0, 10)` pattern (page of an array).
+
+## DEC-ORCH-2: F1's formatter API approved as designed
+- `T−00:14:32` follows design-language §4 (`AOS T−00:04:12`). Unpadded day labels (`5 Nov`) are fine; §4 doesn't specify padding. F2a-c update test expectations for these, and for the added `Z`s listed in DEC-F1-2.
