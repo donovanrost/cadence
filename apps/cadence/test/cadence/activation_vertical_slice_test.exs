@@ -16,7 +16,6 @@ defmodule Cadence.ActivationVerticalSliceTest do
   alias Cadence.MissionModelCatalogNaming
   alias Cadence.MissionModelFixtures
   alias Cadence.MissionModels
-  alias Cadence.Projections.ActivationStatus
   alias Cadence.Runtime
   alias Cadence.Runtime.Missions, as: RuntimeMissions
 
@@ -77,13 +76,13 @@ defmodule Cadence.ActivationVerticalSliceTest do
     assert runtime_spec.generation == execution.generation
     assert runtime_spec.binding_set == binding_set
 
-    assert {:ok,
-            %{
-              requested: %{state: :approved},
-              operational: %{generation: 1},
-              applied: %{generation: 1},
-              observed: %{generation_alignment: :converged, request_alignment: :executed}
-            }} = ActivationStatus.fetch(organization_id, mission_id)
+    assert %{state: :approved} =
+             ManagementActivations.latest_request(organization_id, mission_id)
+
+    assert {:ok, %{generation: 1}} =
+             ControlActivations.fetch_active_basis(organization_id, mission_id)
+
+    assert {:ok, %{generation: 1}} = RuntimeMissions.applied_summary(mission_id)
 
     assert {:ok, same_execution} = ControlActivations.execute(approved)
     assert same_execution.activation_execution_id == execution.activation_execution_id
@@ -91,13 +90,13 @@ defmodule Cadence.ActivationVerticalSliceTest do
 
     assert :ok = Runtime.stop_mission(mission_id)
 
-    assert {:ok,
-            %{
-              requested: %{state: :approved},
-              operational: %{generation: 1},
-              applied: nil,
-              observed: %{generation_alignment: :not_applied}
-            }} = ActivationStatus.fetch(organization_id, mission_id)
+    assert %{state: :approved} =
+             ManagementActivations.latest_request(organization_id, mission_id)
+
+    assert {:ok, %{generation: 1}} =
+             ControlActivations.fetch_active_basis(organization_id, mission_id)
+
+    assert {:error, :mission_runtime_not_running} = RuntimeMissions.applied_summary(mission_id)
 
     assert {:ok, %{generation: 1}} = MissionRuntimeReconciler.reconcile(mission_id)
 
