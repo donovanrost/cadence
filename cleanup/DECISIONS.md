@@ -121,3 +121,7 @@
 ## DEC-D5-2: `Credentials.SecretBackend` behaviour deleted
 - Context: it had one implementer (`EnvSecretBackend`); resolvers call a `{module, :fetch_material}` tuple or a function, never the behaviour, and the tests' doubles are anonymous functions.
 - Choice: delete the behaviour module and the `@behaviour`/`@impl` in `EnvSecretBackend`; reword the dashboards design doc sentence. `Secrets.ExternalBackend` stays: `provider_credentials.ex:285` returns it for `:external`.
+
+## DEC-ORCH-3: packages/* public API is library surface
+- Context: D5 found eight `packages/ccsds` modules used only by that package's tests (CFDP class 2 sender/receiver, UserOperation.Codec, EncapsulationPacket.Idle/Stream, Time.CDS/CUC codecs, Time.Correlation).
+- Choice: keep. `packages/*` are standalone protocol libraries; a standard's codec with tests isn't dead because the app doesn't call it yet. DEC-ORCH-1 applies to the apps. The user may overrule.

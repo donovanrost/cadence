@@ -644,6 +644,8 @@ Added after B1 (see `cleanup/nodes/B1.md`).
   check allows, and replace the copies with a script.
 - Any copy whose behaviour differs from the shared one either keeps its own name or gets a
   documented variant. Never change behaviour silently.
+- Added after D5: make `defp` the public functions that only their own module calls (list in
+  `cleanup/nodes/D5.md`, "used only inside their own module"), after re-checking each.
 
 ## M2: Milestone 2 · deps: E4, F5a, F5b, F6b, F6c · orchestrator
 Full local gate, then CI dispatch on `cleanup/integration`. BF-n until green.
