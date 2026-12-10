@@ -49,7 +49,12 @@ step() {
   [ "$code" -eq 0 ] || failed=1
 }
 
-mx() { mise exec -- env MIX_ENV=test mix "$@"; }
+# The caller's shell may carry another worktree's admin env (half a pair). Clear it so mise loads
+# this worktree's own mise.toml + mise.local.toml pair.
+mx() {
+  env -u CADENCE_ADMIN_EMAIL -u CADENCE_ADMIN_DISPLAY_NAME -u CADENCE_ADMIN_PASSWORD \
+    mise exec -- env MIX_ENV=test mix "$@"
+}
 
 in_dir() { # in_dir <dir> <command...>
   local dir=$1
