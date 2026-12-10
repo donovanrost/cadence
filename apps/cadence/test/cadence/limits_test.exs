@@ -3,7 +3,7 @@ defmodule Cadence.LimitsTest do
 
   alias Cadence.Control.DerivedTelemetry, as: DerivedTelemetryService
   alias Cadence.Jobs
-  alias Cadence.Reads.DerivedTelemetry, as: DerivedTelemetryReads
+  alias Cadence.DerivedTelemetry.Store, as: DerivedTelemetryStore
   use Cadence.ConfigCase, async: false
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
@@ -137,7 +137,7 @@ defmodule Cadence.LimitsTest do
     assert {:ok, derived_run} = DerivedTelemetryService.evaluate("mission-alpha")
     assert derived_run.status == :completed
 
-    assert DerivedTelemetryReads.latest_value("mission-alpha", "DERIVED.counter_double").value ==
+    assert DerivedTelemetryStore.latest_value(nil, "mission-alpha", "DERIVED.counter_double", []).value ==
              60
 
     assert {:ok, run} = Limits.start_evaluate("mission-alpha")

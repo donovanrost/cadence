@@ -3,7 +3,7 @@ defmodule Cadence.DerivedTelemetryTest do
 
   alias Cadence.Control.DerivedTelemetry, as: DerivedTelemetryService
   alias Cadence.Jobs
-  alias Cadence.Reads.DerivedTelemetry, as: DerivedTelemetryReads
+  alias Cadence.DerivedTelemetry.Store, as: DerivedTelemetryStore
   use Cadence.DataCase, async: false
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
@@ -91,22 +91,23 @@ defmodule Cadence.DerivedTelemetryTest do
     assert completed_run.definition_count == 2
 
     base_history =
-      DerivedTelemetryReads.sample_history("mission-alpha", "DERIVED.counter_double")
+      DerivedTelemetryStore.list_samples("mission-alpha", point_id: "DERIVED.counter_double")
 
     assert Enum.map(base_history, & &1.value) == [40, 20]
 
     chained_history =
-      DerivedTelemetryReads.sample_history(
-        "mission-alpha",
-        "DERIVED.counter_double_plus_one"
+      DerivedTelemetryStore.list_samples("mission-alpha",
+        point_id: "DERIVED.counter_double_plus_one"
       )
 
     assert Enum.map(chained_history, & &1.value) == [41, 21]
 
     latest =
-      DerivedTelemetryReads.latest_value(
+      DerivedTelemetryStore.latest_value(
+        nil,
         "mission-alpha",
-        "DERIVED.counter_double_plus_one"
+        "DERIVED.counter_double_plus_one",
+        []
       )
 
     assert latest.value == 41
@@ -114,7 +115,7 @@ defmodule Cadence.DerivedTelemetryTest do
     assert latest.provenance["source_point_ids"] == ["DERIVED.counter_double"]
 
     latest_values =
-      DerivedTelemetryReads.latest_values_for_mission("mission-alpha")
+      DerivedTelemetryStore.list_latest_values("mission-alpha")
       |> Enum.map(fn sample -> {sample.point_id, sample.value} end)
 
     assert latest_values == [
