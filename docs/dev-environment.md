@@ -37,7 +37,7 @@ port, so another worktree's Serve configuration is left alone. Tailscale must be
 and its CLI must be on `PATH` or available in `/Applications/Tailscale.app`. For another
 CLI location, set `CADENCE_TAILSCALE_BIN`; to select an explicit tailnet origin, set
 `CADENCE_DEV_REVIEW_ORIGIN=https://host.tailnet.ts.net:port` when starting the stack.
-The endpoint allows that origin for LiveView sockets and uses its host, scheme, and port
+The endpoint allows that origin for the console socket and uses its host, scheme, and port
 in generated URLs. Plain `up` clears the review origin and starts the console dev server.
 The seed still calls Phoenix on loopback. Review mode uses known development credentials,
 so use Tailscale Serve only; never enable Funnel for this stack.

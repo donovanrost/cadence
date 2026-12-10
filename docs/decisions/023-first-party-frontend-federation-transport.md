@@ -3,7 +3,7 @@ title: "ADR-023: First-Party Frontend Federation Transport"
 aliases:
   [frontend federation, module federation, native federation, browser application host]
 tags: [adr, architecture, frontend, extensibility, module-federation, vue, vite]
-status: accepted
+status: superseded
 created: 2026-08-23
 updated: 2026-08-23
 ---
@@ -12,7 +12,7 @@ updated: 2026-08-23
 
 ## Status
 
-Accepted
+Superseded. Superseded by DECISIONS #116 (2026-11-28; `docs/apogee/DECISIONS.md`). The federated frontend, the host composition and the frontend release catalog were deleted, not ported. The console (`frontend/apps/console`) is the only UI and applications are headless. The body below is kept as the historical record.
 
 The frontend proof of concept implements the release catalog, host bridge,
 transport adapter, exact release validation, Module Federation remotes, shared

@@ -791,9 +791,8 @@ the page. Event types remain bounded strings rather than dynamically created
 atoms so a future provider-native event can be durably quarantined without
 expanding the VM atom table.
 
-Event objects always contain string-keyed JSON data. Any LiveView or UI that
-streams them must normalize them to a struct or configure the stream DOM ID;
-wire maps are not UI models.
+Event objects always contain string-keyed JSON data. Any consumer that
+streams them must normalize them to a struct first; wire maps are not UI models.
 
 Cadence owns one durable inbox and cursor per exact Provider Account version,
 environment, channel, and stream. A database lease makes workers restart-safe.
@@ -905,26 +904,15 @@ vendor wire contract.
 - Correlation IDs cross control-plane and data-plane logs.
 - Delivery endpoint provisioning is auditable and idempotent.
 
-## Stage 1 Migration
+## Stage 1 Migration (done)
 
-Stage 1 currently exposes scenarios and customer operations under one `/v1`
-namespace and sends `host`, `port`, and `tm_frame_size` inside every contact
-reservation.
-
-Stage 2 replaces that contract atomically across the simulator and Cadence
-adapter:
-
-1. Move scenario/run operations to `/admin/v1`.
-2. Move customer operations to `/provider/v1`.
-3. Provision the TCP destination once as a Delivery Profile.
-4. Reference Service and Delivery Profiles during search and reservation.
-5. Return a delivery descriptor from contact describe.
-6. Materialize the descriptor through the ordinary Transport and contact
-   runtime.
-
-The API has not been released as a public compatibility promise. Stage 2 does
-not retain legacy `/v1` aliases or the per-reservation `data_plane` object. The
-two applications and their tests change in one bounded implementation stage.
+Stage 1 exposed scenarios and customer operations under one `/v1` namespace and sent `host`,
+`port` and `tm_frame_size` inside every contact reservation. Stage 2 replaced that contract
+atomically across the simulator and the Cadence adapter: scenario and run operations moved to
+`/admin/v1`, customer operations to `/provider/v1`, the TCP destination is provisioned once as a
+Delivery Profile and referenced during search and reservation, and contact describe returns a
+delivery descriptor that the ordinary Transport and contact runtime materialize. No legacy `/v1`
+aliases and no per-reservation `data_plane` object remain.
 
 ## Explicit Non-Goals
 

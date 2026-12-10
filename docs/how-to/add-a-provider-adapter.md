@@ -60,7 +60,7 @@ The simulator reference implementation is
 It uses `Req`; new HTTP clients must also use the existing `Req` dependency.
 
 Provider Clients receive a `Cadence.GroundNetworks.ProviderContext`. They do not
-read LiveView assigns, simulator run state, or Transport runtime processes.
+read console screen state, simulator run state, or Transport runtime processes.
 
 Opportunity pages must retain bounded provider-level evidence independently of
 the opportunity list. Put facts such as ephemeris reference/version, orbit-data
@@ -90,7 +90,7 @@ credentials.
 Capabilities are executable behavior, not display metadata. Reject unsupported
 operations before sending a provider request. Normalize retry hints, provider
 revisions, change evidence, event identities, and ambiguous outcomes so booking,
-delivery-policy evaluation, and reconciliation remain outside the LiveView and
+delivery-policy evaluation, and reconciliation remain outside the console and
 outside vendor-specific code. Provider event pages must contain normalized
 `ProviderEvent` structs, not raw string-keyed wire maps.
 
@@ -138,8 +138,8 @@ A versioned Provider Account is organization-owned and stores:
   guardrails;
 - account validation, capability, and health evidence.
 
-The secret itself belongs to the configured backend, not the database or
-LiveView form. Production integrations use `Cadence.Secrets.ExternalBackend`
+The secret itself belongs to the configured backend, not the database or the
+provider-account form in the console. Production integrations use `Cadence.Secrets.ExternalBackend`
 or another reviewed `Cadence.Secrets.Backend`; HTTP integrations use `Req` and
 HTTPS by default. The environment backend is local-only and must be explicitly
 enabled. Never pass raw material into provider evidence, audit, errors, or

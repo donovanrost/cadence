@@ -4,8 +4,7 @@ Owner: devops. Status: **reviewed by the director, 2026-11-11**; delivery step 1
 Branch `ci/actions-develop`, based on `origin/develop` f9d89f83 (see
 [Housekeeping](#housekeeping)).
 
-Decided (director, 2026-11-11): Q4 yes, production console build in CI; Q6 yes, devops diagnoses
-the federation `integrity_failure` in delivery step 2; Q7 yes, `mix hex.audit` as a
+Decided (director, 2026-11-11): Q4 yes, production console build in CI; Q7 yes, `mix hex.audit` as a
 non-blocking step in `quality`.
 
 Decided (user, 2026-11-11): Q1 yes, `ci-ok` becomes required on `develop` **and** `main` after
@@ -22,7 +21,6 @@ browser e2e suite (phase 4).
 
 | Thing | State |
 | --- | --- |
-| `.github/workflows/frontend.yml` | Frontend quality (`pnpm verify`, ~5.5 min) + Phoenix producer contracts and federation browser (~16 min). **The last two PR runs (#37, #38) failed and merged anyway.** The federation job fails in `FederationReleaseFixture.prepare_and_activate!` with `activate_catalog → {:error, %{code: :integrity_failure}}` (5 tests). Not yet diagnosed; see open question 6. |
 | Elixir CI | None. Format, compile warnings, credo and the per-app suites run only on developers' machines (hk `precommit.affected`). |
 | Branch protection | None on `develop` (API 404). No check is required today. |
 | Runners | Repo is **public**, so `ubuntu-24.04` standard runners have 4 vCPU and 16 GB, minutes are free, and the account can run **20 concurrent jobs**. |
@@ -36,22 +34,18 @@ Reference timings from this repo's own Actions history (4-vCPU runners, **no war
 | | all suites (smaller codebase then) | 2:24 |
 | Frontend, 2026-11-08 | `mix setup --check-locked` | 1:55 |
 | | `pnpm test:producers` (cold test compile + producer tests) | 7:03 |
-| | `mix test.browser.federation` (alias and job removed in #1075) | 4:57 (failed) |
 | | `pnpm verify` | 4:31 |
 
 ## Job graph
 
-One workflow, `ci.yml`, for phases 1–3, with a single aggregate required check. `frontend.yml`
-stays as it is until phase 3 folds it in (it needs the same caches and the publication
-artifact).
+One workflow, `ci.yml`, for phases 1–3, with a single aggregate required check. (The separate `frontend.yml` workflow no longer exists.)
 
 ```
 pull_request (develop, main) · push (develop, main) · workflow_dispatch
 
 changes ──────────┐  dorny/paths-filter: elixir / frontend / docs-only
                   │
-publication ──────┼──────────────┐  frontend build:publication → artifact "application-host"
-quality ──────────┤              │  format · compile --warnings-as-errors · credo gate ·
+quality ──────────┼──────────────┐  format · compile --warnings-as-errors · credo gate ·
                   │              │  workspace.check · extensions.check · architecture.check
 test-core [1..2] ─┤              │  apps/cadence, mix test --partitions 2
 test-packages ────┤              │  ccsds · xtce · cadence_catalog · cadence_simulator ·
@@ -105,8 +99,7 @@ live in one place:
 2. `actions/setup-node` **24.16.0** + `corepack enable` (pnpm 11.22.0). **Every Elixir test
    job needs Node:** about 80 core and web test files shell out to `node` producer/consumer
    probes under `frontend/modules/**`. The probes import `vue`, `happy-dom` and `vite-plus`, so
-   the jobs also need `pnpm install --frozen-lockfile` in `frontend/`. The federation fixture
-   asserts `node --version == v24.16.0` exactly.
+   the jobs also need `pnpm install --frozen-lockfile` in `frontend/`.
 3. `sudo apt-get install libxml2-utils` (xmllint for the XTCE schema validator), only in
    `test-packages`.
 4. Cache restore (below), then `mix deps.get --check-locked` for root and each child project
@@ -132,8 +125,7 @@ written.
   within each shard. The first green run prints `--slowest-modules 10` per shard, and I tune N
   from that (one matrix number per app).
 - Browser-tagged tests stay excluded (`test_helper.exs` already excludes `:browser` and
-  `:browser_smoke`). The federation browser job that ran them was removed in #1075 (2026-11-28),
-  and its node contract tests (`test:transport`) went with the federation in #672.
+  `:browser_smoke`). The federation browser job that ran them was removed in #1075 (2026-11-28).
 - Postgres 17 service with its data dir on tmpfs (`--tmpfs /var/lib/postgresql/data`), plus
   `fsync=off` and `synchronous_commit=off` via `ALTER SYSTEM` + reload in a step (service
   containers can't take `command:` args).
@@ -149,38 +141,6 @@ written.
   its absence.
 - **The e2e stack (phase 4) does need a real QuestDB** for "real history" specs (`investigate`,
   `telemetry`): a `questdb/questdb:9.4.3` service container plus `mix cadence.questdb.migrate`.
-
-## `ApplicationReleaseRegistryTest` and the publication output
-
-**Retired (#672, 2026-11-28).** The federation is deleted: `ApplicationReleaseRegistryTest`, the
-`:frontend_publication` tag, the `test-web-publication` job and the publication build are gone,
-and `browser-assets` builds only the console for Console e2e. What follows is the history.
-
-What the test needed (from `apps/cadence_web/browser_test/support/federation_release_fixture.exs`):
-
-- The real federation publication output under
-  `apps/cadence_web/priv/static/assets/application-host/{comms,telemetry-decom,mission-catalog,ops-console,organization-admin,spacecraft}`
-  (gitignored). It **asserts** `File.dir?` and fails when a directory is missing, so it never
-  skips silently, but it fails without the build.
-- Node 24.16.0 + corepack, because the fixture itself runs `pnpm --filter <plugin> build:release`
-  and `check:release` for all six plugins, then the release packager.
-
-Plan: a **`publication` job** runs `corepack pnpm run build:publication` in `frontend/` (the
-same step `assets.deploy` uses) and uploads `priv/static/assets/application-host/` as an
-artifact. Both `test-web` shards `needs: publication` and download it before `mix test`.
-Because the file sits on whichever shard its round-robin slot picks, both shards download it.
-If the download is missing, `download-artifact` fails the job, and the test's own `File.dir?`
-assertion is a second guard. This needs no application-code change.
-
-Cost: it puts the publication build (est. 2–3 min) in front of the web shards. Web is not the
-critical path (core is), so this should fit. If it turns out to be, fallback B is to tag the
-module `@moduletag :frontend_publication`, exclude the tag in `test-web`, and run it with
-`--only frontend_publication` in `publication`. That's a one-line test change, made as its own
-commit.
-
-**Risk:** the same fixture is what fails in `frontend.yml` right now (`integrity_failure` on
-activation). If it is a real bug and not a CI-environment issue, `ApplicationReleaseRegistryTest`
-goes red in `test-web` too. I'll find out on the first run (open question 6).
 
 ## Credo gate
 
@@ -224,7 +184,6 @@ So the gate is:
 | Build, test env | `_build/test`, `apps/*/_build/test`, `packages/*/_build/test` | `build-test-v1-{…versions}-{hash(locks)}-{sha}`, restore-keys falling back to the lock prefix, then to the versions prefix | **only `push` to develop/main** (`actions/cache/save`), from `quality` |
 | Build, dev env (phase 4) | the same `_build/dev` paths | the same scheme | push to develop, from one e2e shard |
 | pnpm store | `$(pnpm store path)` | `pnpm-v1-{hash(frontend/pnpm-lock.yaml)}` | push to develop |
-| npm (phase 4, LiveView Vite) | `~/.npm` | `npm-v1-{hash(apps/cadence_web/package-lock.json)}` | push to develop |
 | Playwright Chromium | `~/.cache/ms-playwright` | `playwright-chromium-v1-{os}-{playwright version}` | push to develop/main (`.github/actions/playwright-chromium`) |
 
 - PR runs **restore** the latest develop build and compile only what the PR changed. They never
@@ -248,7 +207,7 @@ measured numbers after the first two runs (one cold, one warm).
 | setup (runner, Postgres service, checkout, toolchains, cache restore, pnpm install) | 1:00–1:30 | 2:00–3:00 |
 | `quality` | 4–5 min | 9–11 min |
 | `test-core` (each of 4) | 3–5 min | 8–10 min |
-| `test-web` (each of 2, after `publication` at 2–3 min) | 6–8 min from PR start | 10–13 min |
+| `test-web` (each of 2) | 6–8 min from PR start | 10–13 min |
 | `test-packages` | 3–4 min | 7–9 min |
 | **PR wall clock (slowest path)** | **~8 min** | **~13 min** |
 
@@ -261,9 +220,6 @@ keep that rare. Phase 4 adds 3–4 jobs per PR.
 
 ## Phase 3 follow-ups (still Elixir-first)
 
-- Fold `frontend.yml` into `ci.yml` behind `ci-ok`, reuse the `publication` artifact in the
-  federation browser job, and put both on the shared caches (the 7-min `test:producers` step is
-  mostly a cold test-env compile).
 - `test:producers` re-runs producer test files that the core/web shards also run, with
   `CADENCE_REQUIRE_PRODUCER_FIXTURES=1` and a consumer ledger. If the shards can set that env
   and upload their ledgers for a coverage check in `ci-ok`, the separate step goes away. To be
@@ -293,8 +249,7 @@ Services: `postgres:17` (tmpfs) and `questdb/questdb:9.4.3`. Then, in order, wit
 `MIX_ENV=dev CADENCE_DEV_DATABASE=cadence_ci`, the QuestDB host/port variables,
 `OTEL_EXPORTER_OTLP_ENDPOINT=` and `PORT=4011`:
 
-1. Restore the `_build/dev`, deps, pnpm and npm caches; `npm ci` in `apps/cadence_web` (the
-   LiveView sign-in page's Vite); download the console artifact; `mix compile`.
+1. Restore the `_build/dev`, deps, and pnpm caches; download the console artifact; `mix compile`.
 2. `ecto.create` + `ecto.migrate -r Cadence.Repo` and `cadence.questdb.migrate`, while the
    simulator starts in the background (`--sname ci_sim`, clean snapshot dir).
 3. Phoenix in the background (`elixir --sname cadence_ci -S mix phx.server`), with a readiness
@@ -357,8 +312,8 @@ should be visible) and 1 for `setup`, as configured today.
    `ci-ok`, composite setup and caches. First run cold, second warm, then report timings.
    **Written 2026-11-12** (0d8aa9e6, after the mise.toml pin df9b3c11 and the
    `Cadence.Commanding` format fix be530feb); awaiting its first run.
-2. `publication` + `test-web`, plus diagnosing the federation `integrity_failure`.
-3. Fold `frontend.yml` in, plus the producer-contract and federation-browser cache work.
+2. `test-web`.
+3. Fold the frontend checks into `ci.yml`.
 4. After `ui/apogee-spa` merges: `console-build`, `e2e` shards, `e2e-report`. Measure, tune N,
    then make it required.
 
@@ -382,9 +337,7 @@ measured timings for every run.
    Each shard's DB is throwaway, so a later option is a dedicated serial job that **does** run
    `E2E_MUTATE=1` (apply, import, policy versions, submit race) on its own stack. Do we want that
    now, or is "all specs, writes gated" what the user means by full?
-6. **Federation fixture failure** in `frontend.yml` (`integrity_failure` on catalog activation,
-   since at least 2026-11-08): who owns it? It blocks `ApplicationReleaseRegistryTest` in
-   `test-web` if it isn't CI-specific. I can diagnose it as part of step 2 if you want.
+6. (Federation fixture failure: moot, the federation was deleted in #672.)
 7. **Security advisories:** `mix deps.get` reports Hex advisories (e.g. Bandit HTTP/2
    StreamError recovery). Add `mix hex.audit` / `mix_audit` to `quality` as a non-blocking step?
 

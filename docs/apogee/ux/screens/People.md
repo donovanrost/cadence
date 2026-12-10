@@ -1,7 +1,8 @@
 # People & access (S5 · org admin)
 
-Routes `O/org/people` (tab People) · `O/org/people/invitations` · `O/org/people/services` ·
-`O/org/people/policies` · person `O/org/people/:userId`. Setup rail › Organization ›
+Routes `O/org/people` (tabs People, Invitations, Service identities, Policies; `?tab=` opens one) ·
+person `O/org/people/:userId` · invitation `O/org/people/invitations/:invitationId` · service identity
+`O/org/people/services/:serviceId` · new service identity `O/org/people/services/new`. Setup rail › Organization ›
 People & access · **reading layout** · Board `People.dc.html`. Owner: fe-setup. Data:
 `docs/apogee/plans/setup.md` §S5. Scope: DECISIONS #2 (roles stay `organization_admin` / `member`;
 Cedar later; UI gates on session capabilities), #7 (two-person rule is policy-driven).

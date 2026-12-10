@@ -264,10 +264,9 @@ separates requested, provider-confirmed, Cadence-accepted, and actual truth;
 shows provider, pass, delivery, and Cadence lifecycle independently; and exposes
 the exact policy and configuration bindings used for every decision.
 
-Provider and Transport setup routes live in the authenticated mission `:comms`
-LiveView session. Contact scheduling lives in the authenticated mission `:ops`
-session because it is an operational workflow, not durable setup. Both sessions
-load organization and mission scope before rendering.
+Provider and Transport setup and contact scheduling are console screens (setup and ops
+modes respectively, `frontend/apps/console/src/router`). The server checks organization and
+mission scope on every `/api/v1` endpoint behind them.
 
 Telemetry definitions remain simulator-owned. The TCP destination and framing
 are provisioned once as a Delivery Profile. Contact requests contain only
