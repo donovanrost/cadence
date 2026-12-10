@@ -59,3 +59,9 @@
 - Context: `Applications.HostContext` is the placement (organization, user, admin, mission, spacecraft) the console puts on an application request; `Applications.JSONBoundary` is used by contacts scheduling and data source writes, not applications.
 - Choice: `Cadence.Applications.ConsoleContext` (error atom `:unsupported_application_context`), and `Cadence.JSONBoundary` at `lib/cadence/json_boundary.ex`. Architecture path maps and their test follow the move.
 - Consequence: downstream nodes use the new names; `cleanup/scripts/W1/rename.py` replays the rename.
+
+## DEC-F4a-1: Severity words live in the kit's status.ts; JSON-text helpers in api/json.ts
+- Context: severity was mapped by hand in about 10 files (short tone `"crit"`, long word `"Critical"`, SVG fill).
+- Choice: `packages/apogee-ui/src/status.ts` (which already owns `OpState` and `stateWord`) exports `Severity` (critical | caution | nominal | info), `SEVERITY_STATE` (tone), `SEVERITY_WORD` (long word) and `SEVERITY_FILL` (strip fill); all keyed by the union, re-exported through `@/ui`. Short and long forms are separate maps; no copy disagreed beyond that. Narrower vocabularies (alarm, limit state, condition) index the same maps; `no_data` and the action queue's `stale`/`off` stay as local tones on top.
+- Left alone on purpose: fleet state (`FleetMatrix` CELL, `ConstellationDots`, `PlaneRing`: background classes and a different union with stale/never_heard), readiness severity (blocker/optional), command significance (`palette/sources.ts`).
+- JSON text: `jsonValue` (parse or `undefined`) and `jsonText` (strings unquoted, else as written) in `apps/console/src/api/json.ts`, via `@/api`.

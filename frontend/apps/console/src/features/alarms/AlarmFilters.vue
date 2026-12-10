@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { ApButton, ApSelect } from "@/ui";
-import { SEVERITIES, SEVERITY_WORDS, type Severity } from "./filters.ts";
+import { ApButton, ApSelect, SEVERITY_WORD } from "@/ui";
+import { SEVERITIES, type Severity } from "./filters.ts";
 
 /**
  * ux U69 A6: the filter row above L1. Spacecraft (one) · Severity (Critical / Caution, multi);
@@ -52,7 +52,7 @@ const toggle = (s: Severity) =>
         :aria-pressed="severities.includes(s)"
         @click="toggle(s)"
       >
-        {{ SEVERITY_WORDS[s] }}
+        {{ SEVERITY_WORD[s] }}
       </button>
     </div>
     <ApButton

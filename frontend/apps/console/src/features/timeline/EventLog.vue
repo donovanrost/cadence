@@ -1,16 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
-import { formatClock, plural, ApEventLine } from "@/ui";
+import { formatClock, plural, ApEventLine, SEVERITY_STATE } from "@/ui";
 import type { MissionEvent } from "./api.ts";
-import {
-  byHour,
-  craftLink,
-  namedCraft,
-  needsSpacecraftPrefix,
-  severityState,
-  subjectLink,
-} from "./model.ts";
+import { byHour, craftLink, namedCraft, needsSpacecraftPrefix, subjectLink } from "./model.ts";
 
 /**
  * E2 · Events newest first under UTC hour headers. The server sentence names its subject and links
@@ -44,7 +37,7 @@ const spacecraftOf = (members: readonly MissionEvent[]) =>
         :key="key"
         :time="`${formatClock(new Date(event.at))}Z`"
         :datetime="event.at"
-        :state="severityState(event.severity)"
+        :state="SEVERITY_STATE[event.severity]"
         :data-event-id="event.id"
         :selected="selectedId === undefined ? undefined : selectedId === event.id"
         @select="emit('select', event.id)"

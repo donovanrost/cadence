@@ -1,5 +1,5 @@
 import { MAX_TARGETS } from "./bounds.ts";
-import { decoders as d, isKnown, type Decoded } from "@/api/index.ts";
+import { decoders as d, isKnown, jsonText, type Decoded } from "@/api/index.ts";
 
 /**
  * U68 R1 (api d33d48f11): where the server's value differs from what was entered, per command.
@@ -22,15 +22,7 @@ export type ResolvedArgument = Decoded<typeof resolvedArgumentReader>;
 export const resolvedArgumentsReader = d.optional(d.array(resolvedArgumentReader, 1_000));
 
 /** A value as an operator reads it: strings unquoted, numbers and the rest as sent (64-bit safe). */
-export function shownValue(raw: string): string {
-  if (!raw.startsWith('"')) return raw;
-  try {
-    const v: unknown = JSON.parse(raw);
-    return typeof v === "string" ? v : raw;
-  } catch {
-    return raw;
-  }
-}
+export const shownValue = jsonText;
 const withUnit = (raw: string, unit: string | null) =>
   unit ? `${shownValue(raw)} ${unit}` : shownValue(raw);
 

@@ -8,7 +8,7 @@ import {
   type SpacecraftId,
   pointId as pointIdReader,
 } from "@/api/index.ts";
-import type { OpState } from "@/ui";
+import { SEVERITY_STATE, type OpState } from "@/ui";
 import { engineeringValue } from "@/features/alarms/index.ts";
 
 /** M23 point search (docs/apogee/api/ops.md, 5939f15d): the mission's canonical point set. */
@@ -50,12 +50,9 @@ const point = d.object({
 
 export type PointLatest = NonNullable<Decoded<typeof point>["latest"]>;
 
-const LIMIT_MARK: Readonly<Record<PointLatest["limit_state"], OpState>> = {
-  critical: "crit",
-  caution: "caution",
-  nominal: "nominal",
-  no_data: "stale",
-};
+/** A limit state as the mark's tone: a point with no data is stale. */
+const limitMark = (state: PointLatest["limit_state"]): OpState =>
+  state === "no_data" ? "stale" : SEVERITY_STATE[state];
 
 /** A point's mark, and the words when it has no limits or hasn't been checked (ux T1). */
 export type PointLimits = Readonly<{ mark: OpState; word: string | null; title: string | null }>;
@@ -85,7 +82,7 @@ export const isHistorical = (l: PointLatest) => l.source === "history";
 /** The status mark for a point's latest: null latest is stale (no recent value). */
 export function latestMark(l: PointLatest | null | undefined): OpState {
   if (!l) return "stale";
-  const mark = LIMIT_MARK[l.limit_state];
+  const mark = limitMark(l.limit_state);
   return isHistorical(l) && mark !== "crit" && mark !== "caution" ? "stale" : mark;
 }
 

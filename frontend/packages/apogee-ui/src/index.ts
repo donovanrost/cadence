@@ -41,7 +41,16 @@ export {
   type ApVerdict,
   type ApVerdictItem,
 } from "./ApVerdictSummary.vue";
-export { stateInsetClass, stateTextClass, stateWord, type OpState } from "./status.ts";
+export {
+  SEVERITY_FILL,
+  SEVERITY_STATE,
+  SEVERITY_WORD,
+  stateInsetClass,
+  stateTextClass,
+  stateWord,
+  type OpState,
+  type Severity,
+} from "./status.ts";
 export * from "./lib/index.ts";
 export {
   envelopePath,

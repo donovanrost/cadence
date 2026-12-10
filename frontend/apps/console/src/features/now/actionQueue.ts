@@ -1,5 +1,6 @@
 import type { RouteLocationRaw } from "vue-router";
-import { plural, type OpState } from "@/ui";
+import { plural, SEVERITY_STATE, type OpState } from "@/ui";
+import { jsonText } from "@/api/index.ts";
 import { conditionWords, formatValue, withUnit } from "@/features/alarms/index.ts";
 import {
   actionQueueReader,
@@ -33,12 +34,9 @@ import { withdrawnRow } from "./withdrawnComposition.ts";
 /** Now's action queue as rows (M6): the server's ranked items, worded per source. */
 export { actionQueueReader, fetchActionQueue, type ActionQueue };
 
-const STATE: Readonly<Record<ServerItem["state"], OpState>> = {
-  critical: "crit",
-  caution: "caution",
-  stale: "stale",
-  off: "off",
-};
+/** An item's state as the mark's tone: critical is the severity's, the rest are already tones. */
+const toneOf = (state: ServerItem["state"]): OpState =>
+  state === "critical" ? SEVERITY_STATE.critical : state;
 
 const investigate = (sc: Member): RouteLocationRaw => ({
   name: "ops.spacecraft",
@@ -53,7 +51,7 @@ function names(members: readonly { name: string }[], max = 4): string {
 
 const base = (item: ServerItem) => ({
   priority: item.priority,
-  state: STATE[item.state],
+  state: toneOf(item.state),
   meta: null,
   spacecraftIds: item.spacecraft.map((m) => m.id),
 });
@@ -72,7 +70,7 @@ function memberMeta(sc: Member): string | null {
 function alarmRows(item: ServerItem): QueueItem[] {
   const point = item.point?.name ?? "Point";
   // flight_event: a catalog state rule matched ("MODE is SAFE"), not a limit crossing.
-  const state = item.event ? flightValue(item.event.value_json) : null;
+  const state = item.event ? jsonText(item.event.value_json) : null;
   const why = state
     ? `${point} is ${state}`
     : `${point} ${conditionWords(item.condition) ?? "out of limits"}`;
@@ -304,23 +302,13 @@ function rowFor(
   }
 }
 
-/** A flight event's state as text: JSON strings unquoted ("SAFE"), else as sent. */
-function flightValue(json: string): string {
-  try {
-    const v: unknown = JSON.parse(json);
-    return typeof v === "string" ? v : json;
-  } catch {
-    return json;
-  }
-}
-
 const missedOf = (item: ServerItem): MissedItem | null => {
   const sc = item.spacecraft[0];
   return sc
     ? {
         id: item.id,
         priority: item.priority,
-        state: STATE[item.state],
+        state: toneOf(item.state),
         scName: sc.name,
         spacecraftId: sc.id,
         scid: sc.scid,

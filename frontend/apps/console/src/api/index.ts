@@ -41,6 +41,8 @@ export {
   isKeyOf,
   isRecord,
   jsonObject,
+  jsonText,
+  jsonValue,
   pathGet,
   pathSet,
   getAt,

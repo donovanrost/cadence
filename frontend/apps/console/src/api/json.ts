@@ -22,6 +22,25 @@ export const isKeyOf = <M extends object>(
   key: string | null | undefined,
 ): key is Extract<keyof M, string> => key !== null && key !== undefined && Object.hasOwn(map, key);
 
+/** A JSON-text value parsed; `undefined` when it isn't valid JSON (JSON itself has no undefined). */
+export function jsonValue(json: string): unknown {
+  try {
+    return JSON.parse(json);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * A JSON-text value as an operator reads it: a string unquoted (`"SAFE"` → `SAFE`), anything else
+ * (numbers, booleans, null, arrays, objects, invalid JSON) exactly as written, so 64-bit integers
+ * keep every digit.
+ */
+export function jsonText(json: string): string {
+  const v = jsonValue(json);
+  return typeof v === "string" ? v : json;
+}
+
 /** The value as a JSON object, or null when it isn't one. */
 export const recordOf = (value: unknown): Record<string, unknown> | null =>
   isRecord(value) ? value : null;
