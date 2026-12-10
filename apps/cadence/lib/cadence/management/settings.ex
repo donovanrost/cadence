@@ -74,7 +74,7 @@ defmodule Cadence.Management.Settings do
         "Who has to agree before configuration changes and app activations take effect.",
       provider: ActivationPolicy,
       scopes: ["organization", "mission"],
-      owner: %{kind: "host", label: "Cadence"}
+      owner: %{kind: "cadence", label: "Cadence"}
     }
 
     applications =
@@ -114,7 +114,7 @@ defmodule Cadence.Management.Settings do
       description: "When a pass counts as realized, and the fleet's realization target.",
       provider: PassReviewSettingsSection,
       scopes: ["organization", "mission"],
-      owner: %{kind: "host", label: "Cadence"}
+      owner: %{kind: "cadence", label: "Cadence"}
     }
 
     [governance, pass_review | admitted]

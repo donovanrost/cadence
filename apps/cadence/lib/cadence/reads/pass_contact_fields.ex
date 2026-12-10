@@ -136,18 +136,6 @@ defmodule Cadence.Reads.PassContactFields do
     }
   end
 
-  # No action record (lead 11-14): `at` from the lifecycle's cancel time when it has one;
-  # `cause` and `by` stay null. Every new cancel or end writes an action, so this is legacy only.
-  def ended(%{state: :canceled} = fact, _people),
-    do: %{
-      kind: "canceled",
-      cause: nil,
-      by: nil,
-      at: Map.get(fact, :canceled_at),
-      reason: nil,
-      reason_code: nil
-    }
-
   def ended(_fact, _people), do: nil
 
   defp by(actor, people) do

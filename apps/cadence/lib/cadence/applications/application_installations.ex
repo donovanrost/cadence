@@ -1,6 +1,6 @@
 defmodule Cadence.Applications.ApplicationInstallations do
   @moduledoc """
-  Host-owned lifecycle boundary for durable application installations.
+  Cadence-owned lifecycle boundary for durable application installations.
 
   The initial implementation supports one installation of an application per
   mission or spacecraft scope. The explicit scope fields and version pin keep
@@ -80,11 +80,11 @@ defmodule Cadence.Applications.ApplicationInstallations do
     requested_version = Keyword.get(opts, :application_version, :latest)
 
     with {:ok, definition} <- Registry.fetch_available(application_key, requested_version),
-         :ok <- ensure_host_scope(definition.installable_scopes, console_context),
+         :ok <- ensure_installable_scope(definition.installable_scopes, console_context),
          {:ok, scope_attrs} <- scope_attrs(current_scope, console_context),
          :ok <- authorize_management(current_scope, scope_attrs),
          {:ok, actor_id} <- actor_id(current_scope),
-         {:ok, _host_resource} <- fetch_host_resource(scope_attrs) do
+         {:ok, _scope_resource} <- fetch_scope_resource(scope_attrs) do
       transact(fn ->
         persist_install(
           scope_attrs,
@@ -461,15 +461,15 @@ defmodule Cadence.Applications.ApplicationInstallations do
   defp scope_attrs(%Scope{}, %ConsoleContext{}),
     do: {:error, :application_installation_scope_required}
 
-  defp ensure_host_scope(scopes, %ConsoleContext{placement: placement}) do
+  defp ensure_installable_scope(scopes, %ConsoleContext{placement: placement}) do
     if placement in scopes, do: :ok, else: {:error, :unsupported_application_context}
   end
 
-  defp fetch_host_resource(%{scope_kind: :mission} = scope_attrs) do
+  defp fetch_scope_resource(%{scope_kind: :mission} = scope_attrs) do
     Missions.fetch_mission(scope_attrs.organization_id, scope_attrs.mission_id)
   end
 
-  defp fetch_host_resource(%{scope_kind: :spacecraft} = scope_attrs) do
+  defp fetch_scope_resource(%{scope_kind: :spacecraft} = scope_attrs) do
     SpacecraftStore.fetch_spacecraft(
       scope_attrs.organization_id,
       scope_attrs.mission_id,

@@ -1,5 +1,5 @@
 defmodule Cadence.Applications.Status do
-  @moduledoc "Host-standard application status projection used by inventories and shells."
+  @moduledoc "Standard application status projection used by inventories and shells."
 
   @type tone :: :ready | :attention | :blocked | :info
   @type fact :: %{id: binary(), label: binary(), value: binary()}
@@ -25,7 +25,7 @@ defmodule Cadence.Applications.Status do
     %__MODULE__{state: :unavailable, label: "Unavailable", tone: :blocked}
   end
 
-  @doc "Validates bounded, host-standard status data before composition."
+  @doc "Validates bounded, standard status data before composition."
   def valid?(%__MODULE__{
         state: state,
         label: label,

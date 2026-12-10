@@ -68,17 +68,8 @@ defmodule Cadence.Reads.PassContactFieldsTest do
              PassContactFields.ended(fact(%{ending: action}), %{})
   end
 
-  test "a cancel with no action record takes its lifecycle time; cause and by stay null" do
-    assert PassContactFields.ended(fact(%{state: :canceled, canceled_at: @now}), %{}) == %{
-             kind: "canceled",
-             cause: nil,
-             by: nil,
-             at: @now,
-             reason: nil,
-             reason_code: nil
-           }
-
-    assert %{at: nil} = PassContactFields.ended(fact(%{state: :canceled}), %{})
+  test "a canceled contact with no action record has no ending" do
+    assert PassContactFields.ended(fact(%{state: :canceled}), %{}) == nil
   end
 
   test "an actor missing its kind or id is null, never half an actor" do

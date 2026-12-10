@@ -1110,8 +1110,8 @@ RBAC-backed policy engine.
 
 The production-shaped resolver boundary is now
 `Cadence.Management.DataSources.Credentials.SecretMaterialResolver`. It delegates to a
-configured secret backend implementing
-`Cadence.Management.DataSources.Credentials.SecretBackend`, then applies shared
+configured secret backend (a `{module, :fetch_material}` tuple or a function
+taking the resolved credential and options), then applies shared
 material policy before any adapter receives the values. That policy normalizes
 allowed material fields, rejects unsafe HTTP endpoints with userinfo, rejects
 ambiguous bearer/basic auth material, fails closed on empty material, and keeps
