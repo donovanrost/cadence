@@ -335,6 +335,12 @@ Added by the orchestrator. Every deletion can leave its callees dead. Collect th
    - `pass_contact_fields.ex` `ended/2`'s "legacy only" clause: a canceled contact without an
      action record. If no current path cancels without one, delete the clause and the console's
      `contactEnd.ts` `at === null` wording together (FE1).
+   - From W1: `Dashboards.RenderWidget`, `RuntimeComposition.from_application/1` and
+     `Catalog.Artifact.build_from_upload/4` look test-only.
+   - From W1, a naming leftover: `Management.Settings` tags its own sections
+     `owner: %{kind: "host"}`, matched by the settings golden test, and the applications modules
+     keep internal "host" names such as `ensure_host_scope`. Rename them to what they are now,
+     with a script.
 2. Rerun the static scan.
    - `cleanup/scripts/dead_modules_xref.exs` runs Erlang xref over the compiled test-env beams.
      Run it with `XREF_OUT=<dir> mise exec -- elixir cleanup/scripts/dead_modules_xref.exs`
