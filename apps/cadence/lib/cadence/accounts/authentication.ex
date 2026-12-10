@@ -22,8 +22,6 @@ defmodule Cadence.Accounts.Authentication do
 
   @environment_admin_provider_key "environment_admin"
   @environment_admin_user_id "user_environment_admin"
-  @legacy_bootstrap_provider_key "bootstrap_env"
-  @legacy_bootstrap_user_id "user_bootstrap_admin"
   @password_provider_key "password"
   @browser_session_context "browser"
   @default_browser_session_ttl_seconds 2_592_000
@@ -292,8 +290,6 @@ defmodule Cadence.Accounts.Authentication do
   end
 
   defp reconcile_environment_admin_transaction(%EnvironmentAdminPolicy{} = policy) do
-    remove_legacy_bootstrap_admin()
-
     if environment_admin_enabled?(policy) do
       case persist_environment_admin(policy) do
         {:ok, %User{} = user} -> user
@@ -339,25 +335,6 @@ defmodule Cadence.Accounts.Authentication do
         end
 
       nil ->
-        :ok
-    end
-  end
-
-  defp remove_legacy_bootstrap_admin do
-    legacy_credential =
-      Repo.get_by(UserLocalCredentialRow,
-        user_id: @legacy_bootstrap_user_id,
-        provider_key: @legacy_bootstrap_provider_key
-      )
-
-    case {Repo.get(UserRow, @legacy_bootstrap_user_id), legacy_credential} do
-      {%UserRow{} = row, %UserLocalCredentialRow{}} ->
-        case Repo.delete(row) do
-          {:ok, %UserRow{}} -> :ok
-          {:error, %Changeset{} = changeset} -> Repo.rollback(changeset)
-        end
-
-      _other ->
         :ok
     end
   end

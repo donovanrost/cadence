@@ -5,7 +5,7 @@ defmodule Cadence.Architecture.DependencyBoundary do
   finding fails the architecture check.
   """
 
-  alias Cadence.Architecture.{ContextBoundary, DashboardBoundary, PlaneBoundary, WebBoundary}
+  alias Cadence.Architecture.{ContextBoundary, DashboardBoundary, PlaneBoundary}
 
   @root_facade "lib/cadence.ex"
   @schema_prefix "lib/cadence/persistence/schemas/"
@@ -202,8 +202,6 @@ defmodule Cadence.Architecture.DependencyBoundary do
             | :plane_internal
             | :root_facade
             | :persistence_schema
-            | :web_catch_all
-            | :web_legacy_adapter
             | :unclassified_plane
             | :unclassified_context,
           required(:source) => String.t(),
@@ -238,8 +236,7 @@ defmodule Cadence.Architecture.DependencyBoundary do
       [] ->
         ContextBoundary.findings_for_edge(source, sink, label) ++
           DashboardBoundary.findings_for_edge(source, sink, label) ++
-          PlaneBoundary.findings_for_edge(source, sink, label) ++
-          WebBoundary.findings_for_edge(source, sink, label)
+          PlaneBoundary.findings_for_edge(source, sink, label)
 
       ownership_findings ->
         ownership_findings

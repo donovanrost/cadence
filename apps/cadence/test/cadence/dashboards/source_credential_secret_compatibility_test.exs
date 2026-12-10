@@ -5,7 +5,6 @@ defmodule Cadence.Dashboards.SourceCredentialSecretCompatibilityTest do
 
   alias Cadence.Management.DataSources.Credentials.{
     EnvMaterialResolver,
-    ExternalSecretBackend,
     SecretMaterialResolver
   }
 
@@ -72,56 +71,6 @@ defmodule Cadence.Dashboards.SourceCredentialSecretCompatibilityTest do
 
     refute Keyword.fetch!(resolver_opts, :sanitize_secret_errors?)
     assert Keyword.fetch!(resolver_opts, :dashboard_option) == :preserved
-  end
-
-  test "external backend keeps the dashboard secret-manager path" do
-    parent = self()
-
-    req_request = fn request ->
-      send(parent, {:external_secret_request, request})
-
-      {:ok,
-       %Req.Response{
-         status: 200,
-         body: %{
-           "material" => %{
-             "http_endpoint" => "https://customer-questdb.example.test",
-             "bearer_token" => "secret-bearer"
-           }
-         }
-       }}
-    end
-
-    assert {:ok, material} =
-             ExternalSecretBackend.fetch_material(@credential,
-               secret_manager_url: "https://secrets.example.test/",
-               secret_manager_token_env: "CADENCE_TEST_SECRET_MANAGER_TOKEN",
-               env_reader: fn
-                 "CADENCE_TEST_SECRET_MANAGER_TOKEN" -> "secret-manager-token"
-                 _env_var -> nil
-               end,
-               req_request: req_request
-             )
-
-    assert material == %{
-             "http_endpoint" => "https://customer-questdb.example.test",
-             "bearer_token" => "secret-bearer"
-           }
-
-    assert_receive {:external_secret_request, request}
-    assert request[:method] == :post
-
-    assert request[:url] ==
-             "https://secrets.example.test/v1/dashboard-source-credentials/material"
-
-    assert {"authorization", "Bearer secret-manager-token"} in request[:headers]
-    assert request[:json].operation == :resolve
-    assert request[:json].credentials_ref == @credentials_ref
-    assert request[:json].organization_id == @organization_id
-    assert request[:json].mission_id == @mission_id
-    assert request[:json].data_source_id == @data_source_id
-    assert request[:json].credential_version == 1
-    assert request[:json].metadata == %{"endpoint_ref" => "endpoint://customer/rehearsal"}
   end
 
   test "environment resolver accepts dashboard profile options without global state" do
