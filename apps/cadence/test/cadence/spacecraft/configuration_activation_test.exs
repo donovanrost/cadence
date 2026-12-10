@@ -473,7 +473,7 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
   end
 
   # The revision #92 a's gate treats as a spacecraft's baseline: the one it runs in the active
-  # generation (a legacy activation's mission-wide entry counts for every spacecraft), else nil.
+  # generation (a mission-wide entry counts for every spacecraft), else nil.
   defp running_model(c, spacecraft_id) do
     running = ModelApprovalGate.running_entries(c.org, c.mission.mission_id)
 

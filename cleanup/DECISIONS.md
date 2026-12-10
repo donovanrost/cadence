@@ -17,3 +17,8 @@
 ## DEC-C1-1: Keep Comparison.legacy_baseline/3
 - Context: the brief said delete it if it only serves the legacy_activation kind. It does not: it is the default baseline (the active revision) when `Comparison.run/6` gets no `baseline_revision_id:` option. Production passes the option (`reads/mission_model_approvals.ex`), but about 10 tests and `test/support/mission_model_fixtures.ex` rely on the default.
 - Choice: kept it. It is not tied to the revision kind. Removing the default means changing those tests; that is a separate cleanup (test-only default).
+
+## DEC-C1b-1: Comparison.run requires baseline_revision_id; tests pass the active revision
+- Context: DEC-C1-1 kept `legacy_baseline/3` as the default baseline. Production always passes the option.
+- Choice: `Comparison.run/6` takes `opts` without a default and reads `baseline_revision_id:` with `Keyword.fetch!`; `legacy_baseline/3` and `baseline_revision/4` (including the "first other approved revision" fallback) are deleted. Tests and fixtures pass `MissionModelFixtures.active_baseline/3` (the active revision, nil when none or when it is the candidate). All 116 targeted tests passed, so none relied on the approved-revision fallback.
+- Consequence: none downstream.

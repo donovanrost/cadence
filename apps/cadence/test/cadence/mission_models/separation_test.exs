@@ -11,6 +11,7 @@ defmodule Cadence.MissionModels.SeparationTest do
   alias Cadence.Auth.Scope
   alias Cadence.Catalog.Actor
   alias Cadence.Governance.ActivationPolicy
+  alias Cadence.MissionModelFixtures
   alias Cadence.MissionModels
   alias Cadence.MissionModels.{Comparison, RevisionDecisions, RevisionRow}
   alias Cadence.Reads.MissionModelApprovals
@@ -87,7 +88,10 @@ defmodule Cadence.MissionModels.SeparationTest do
     assert {:refused, %{reason: :self}} =
              RevisionDecisions.separation(c.org, c.mid, model, "seed-runner")
 
-    {:ok, report} = Comparison.run(c.org, c.mid, model, "separation-binding", 1)
+    {:ok, report} =
+      Comparison.run(c.org, c.mid, model, "separation-binding", 1,
+        baseline_revision_id: MissionModelFixtures.active_baseline(c.org, c.mid, model)
+      )
 
     assert {:error, :mission_model_self_approval_forbidden} =
              MissionModels.approve_revision(runner, c.mid, model, report["comparison_report_id"])
@@ -104,7 +108,11 @@ defmodule Cadence.MissionModels.SeparationTest do
   end
 
   defp approve(scope, c) do
-    {:ok, report} = Comparison.run(c.org, c.mid, c.model, "separation-binding", 1)
+    {:ok, report} =
+      Comparison.run(c.org, c.mid, c.model, "separation-binding", 1,
+        baseline_revision_id: MissionModelFixtures.active_baseline(c.org, c.mid, c.model)
+      )
+
     MissionModels.approve_revision(scope, c.mid, c.model, report["comparison_report_id"])
   end
 

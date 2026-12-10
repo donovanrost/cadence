@@ -14,6 +14,7 @@ defmodule Cadence.MissionModels.ServiceImporterSeparationTest do
   alias Cadence.Auth
   alias Cadence.Auth.{Scope, ServiceAccountableRow, ServiceIdentity}
   alias Cadence.Governance.ActivationPolicy
+  alias Cadence.MissionModelFixtures
   alias Cadence.MissionModels
   alias Cadence.MissionModels.{Comparison, RevisionRow}
   alias Cadence.Reads.MissionModelApprovals
@@ -107,7 +108,11 @@ defmodule Cadence.MissionModels.ServiceImporterSeparationTest do
     do: MissionModels.approve_revision(scope, c.mid, c.model, report["comparison_report_id"])
 
   defp compare!(c) do
-    {:ok, report} = Comparison.run(c.org, c.mid, c.model, "service-binding", 1)
+    {:ok, report} =
+      Comparison.run(c.org, c.mid, c.model, "service-binding", 1,
+        baseline_revision_id: MissionModelFixtures.active_baseline(c.org, c.mid, c.model)
+      )
+
     report
   end
 
