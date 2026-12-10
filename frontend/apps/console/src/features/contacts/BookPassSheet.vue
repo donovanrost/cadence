@@ -15,6 +15,7 @@ import {
   ApTextarea,
   ApTimeRange,
   type TimeRange,
+  craftLabel,
 } from "@/ui";
 import RoutePicker from "./RoutePicker.vue";
 import { fetchRoutes, rangePresets, uplinkBlock, viaWords, windowProblem } from "./routes.ts";
@@ -82,7 +83,7 @@ const presets = computed(() =>
   rangePresets(now.value.getTime(), routeData.value?.limits.reach_until ?? null),
 );
 const scOptions = computed(() =>
-  props.fleet.map((sc) => ({ value: sc.id, label: `${sc.name} · SCID ${sc.scid}` })),
+  props.fleet.map((sc) => ({ value: sc.id, label: craftLabel(sc) })),
 );
 const directions = [
   { value: "downlink", label: "Downlink" },

@@ -6,7 +6,15 @@ import { spacecraftIdParam, useRemoteQuery } from "@/api";
 import { useMissionInvalidation } from "@/live";
 import { useMissionScope } from "@/shell";
 import { useCanStage } from "@/features/changes/index.ts";
-import { ApBreadcrumb, ApButton, ApPageHeader, ApRemote, ApTag, type ApCrumb } from "@/ui";
+import {
+  ApBreadcrumb,
+  ApButton,
+  ApPageHeader,
+  ApRemote,
+  ApTag,
+  type ApCrumb,
+  craftName,
+} from "@/ui";
 import SpacecraftAdmin from "./SpacecraftAdmin.vue";
 import ExtraRouteEditor from "./ExtraRouteEditor.vue";
 import SpacecraftEditor from "./SpacecraftEditor.vue";
@@ -44,7 +52,7 @@ const title = computed(() => {
   if (state.value.status !== "ready") return "Spacecraft";
   const sc = state.value.value.spacecraft;
   // Spacecraft.md B (U25): an empty name reads "Unknown spacecraft", never the id.
-  const name = sc.name.trim() || "Unknown spacecraft";
+  const name = craftName(sc.name);
   return sc.scid === null ? name : `${name} · SCID ${sc.scid}`;
 });
 // Ops addresses a spacecraft by SCID (fe-ops `ops.spacecraft`).

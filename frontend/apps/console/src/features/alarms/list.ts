@@ -1,3 +1,4 @@
+import { craftName } from "@/ui";
 import type { PointId } from "@/api/index.ts";
 import type { FleetSpacecraft } from "@/features/fleet/index.ts";
 import { bandFor } from "./api.ts";
@@ -129,7 +130,7 @@ export function lastClearedLine(cleared: readonly Episode[], now: Date): string 
 /** A row's spacecraft label: its name, "Unknown spacecraft" when it has none, "Mission" for a
  * mission-level alarm (ux, #190: never "Mission" for a craft's alarm). */
 export const craftOrMission = (e: Pick<Episode, "spacecraft">) =>
-  e.spacecraft ? (e.spacecraft.name ?? "Unknown spacecraft") : "Mission";
+  e.spacecraft ? craftName(e.spacecraft.name) : "Mission";
 
 export function ownerText(e: Episode): string {
   if (e.status === "cleared") return e.cleared_unacknowledged ? "Cleared unacknowledged" : "—";

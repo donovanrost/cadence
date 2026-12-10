@@ -18,7 +18,7 @@ import {
 } from "@/api";
 import { displayValue } from "@/features/changes/index.ts";
 import { planStates } from "@/features/scheduling/index.ts";
-import { formatCount, formatShort } from "@/ui";
+import { formatCount, formatShort, craftName } from "@/ui";
 import { templateStates } from "./api.ts";
 import { templateSchemaReader, type TemplateSchema } from "./templates.ts";
 
@@ -313,7 +313,7 @@ export function requirementFacts(
   r: Pick<RequirementDetail, "content" | "spacecraft">,
 ): { key: string; label: string; value: string; mono?: boolean }[] {
   const facts = [
-    { key: "spacecraft", label: "Spacecraft", value: r.spacecraft.name ?? "Unknown spacecraft" },
+    { key: "spacecraft", label: "Spacecraft", value: craftName(r.spacecraft.name) },
     { key: "window", label: "Window", value: windowText(r.content), mono: true },
   ];
   for (const f of s.fields) {

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { ApButton, ApStatusMark, plural } from "@/ui";
+import { ApButton, ApStatusMark, plural, craftName } from "@/ui";
 import { stationCode, type PlanDetail } from "./api.ts";
-import { craftLabel, type SpacecraftName } from "./names.ts";
+import type { SpacecraftName } from "./names.ts";
 import type { StationHits, UnavailablePass } from "./unavailable.ts";
 
 /**
@@ -38,7 +38,7 @@ const hhmm = (t: string | null) => (t ? `${t.slice(11, 16)}Z` : "open-ended");
 /** B7 (ux on #588; U107's commas): a row's buttons are named by their pass: "Remove, EARENDIL-12, 17:00Z". */
 const rowName = (id: string) => {
   const p = passOf(id);
-  return `${craftLabel(props.nameOf(p?.spacecraft_id ?? null))}, ${hhmm(p?.starts_at ?? null)}`;
+  return `${craftName(props.nameOf(p?.spacecraft_id ?? null)?.name)}, ${hhmm(p?.starts_at ?? null)}`;
 };
 function headline(g: Group): string {
   const first = g.hits[0];
@@ -85,7 +85,7 @@ const reportedAfter = (g: Group) => {
           class="flex flex-wrap items-center gap-2 font-mono text-sm"
         >
           <span class="flex-1 text-text-2">
-            {{ craftLabel(nameOf(passOf(h.snapshotId)?.spacecraft_id ?? null)) }}
+            {{ craftName(nameOf(passOf(h.snapshotId)?.spacecraft_id ?? null)?.name) }}
             {{ hhmm(passOf(h.snapshotId)?.starts_at ?? null) }}
           </span>
           <template v-if="editable && g.blocking">

@@ -8,9 +8,9 @@ import {
   stageChange,
   type FailureOutcome,
 } from "@/features/changes/index.ts";
-import { ApButton, ApCallout, formatShort } from "@/ui";
+import { ApButton, ApCallout, formatShort, craftName } from "@/ui";
 import type { ProfileField, ProfileOverride } from "./detail.ts";
-import { overrideCraft, overrideOp, valueText } from "./overrides.ts";
+import { overrideOp, valueText } from "./overrides.ts";
 import { compositionInSentence, isComposed } from "@/features/catalog/composition.ts";
 
 /** P3 rows: spacecraft · what differs · since · Reset (stages a spacecraft_override reset). */
@@ -33,12 +33,12 @@ async function reset(o: ProfileOverride) {
   failure.value = null;
   try {
     const result = await stageChange(props.missionId, {
-      summary: `${overrideCraft(o)} · reset ${fieldOf(o)?.label ?? o.path} to profile`,
+      summary: `${craftName(o.spacecraft.name)} · reset ${fieldOf(o)?.label ?? o.path} to profile`,
       source: { surface: "profile_overrides" },
       ops: [overrideOp(o.spacecraft.id, o.path, null)],
     });
     if (result.ok) {
-      note.value = `Reset staged for ${overrideCraft(o)}. It applies with the change set.`;
+      note.value = `Reset staged for ${craftName(o.spacecraft.name)}. It applies with the change set.`;
       refreshConfigState(props.missionId);
     } else failure.value = failureOutcome(result.error, "staged");
   } finally {
@@ -59,7 +59,7 @@ async function reset(o: ProfileOverride) {
       <RouterLink
         :to="{ name: 'setup.spacecraft.one', params: { spacecraftId: o.spacecraft.id } }"
         class="font-mono text-readout no-underline hover:underline max-md:hit-44"
-        >{{ overrideCraft(o) }}</RouterLink
+        >{{ craftName(o.spacecraft.name) }}</RouterLink
       >
       <span class="text-md text-readout">
         <!-- #308 (U25): a path with no field label reads "Other setting"; the path isn't shown. -->

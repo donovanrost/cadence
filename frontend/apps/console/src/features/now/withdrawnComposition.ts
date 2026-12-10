@@ -1,3 +1,4 @@
+import { craftName } from "@/ui";
 import type { RouteLocationRaw } from "vue-router";
 import { decoders as d } from "@/api/index.ts";
 import { compositionKey } from "@/features/catalog/composition.ts";
@@ -58,7 +59,7 @@ export function withdrawnRow(
   const name = compositionName(w.composition, w.catalog_revision);
   // ux on #632 (U25): a craft the console can't name is "Unknown spacecraft", never its id.
   const named = craft?.name?.trim() || null;
-  const who = named ?? "Unknown spacecraft";
+  const who = craftName(named);
   const out = wayOut(name, w.earlier_approved);
   const to: RouteLocationRaw | null = craft
     ? { name: "ops.spacecraft", params: { scId: craft.scid, tab: "investigate" } }

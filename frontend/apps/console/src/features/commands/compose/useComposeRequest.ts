@@ -1,3 +1,4 @@
+import { craftLabel } from "@/ui";
 import type { MissionId } from "@/api/index.ts";
 import { expiryProblem } from "../priority.ts";
 import { computed, ref, watch, type Ref } from "vue";
@@ -63,10 +64,11 @@ export function useComposeRequest(
 
   const nameOf = (id: string) => {
     const sc = fleet.value.find((r) => r.id === id);
-    if (sc) return `${sc.name} (SCID ${sc.scid})`;
-    const t = preflight.current.value?.targets.find((r) => r.spacecraft_id === id);
-    if (!t?.name) return "Unknown spacecraft";
-    return t.scid === null ? t.name : `${t.name} (SCID ${t.scid})`;
+    if (sc) return craftLabel(sc, "sentence");
+    return craftLabel(
+      preflight.current.value?.targets.find((r) => r.spacecraft_id === id) ?? {},
+      "sentence",
+    );
   };
   const contacts = computed(() => {
     const check = preflight.current.value?.checks.find((c) => c.key === "contact");

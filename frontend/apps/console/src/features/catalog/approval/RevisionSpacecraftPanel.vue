@@ -11,9 +11,9 @@ import {
   formatCount,
   plural,
   type ApColumn,
+  craftName,
 } from "@/ui";
 import {
-  craftName,
   fetchRevisionSpacecraftPage,
   usesText,
   versionText,
@@ -84,7 +84,7 @@ const columns: readonly ApColumn[] = [
             <RouterLink
               :to="{ name: 'setup.spacecraft.one', params: { spacecraftId: row.id } }"
               class="font-semibold text-readout no-underline hover:underline max-md:hit-44"
-              >{{ craftName(row) }}</RouterLink
+              >{{ craftName(row.name) }}</RouterLink
             >
             <span class="font-mono text-xs text-text-3"> SCID {{ row.scid ?? "not set" }}</span>
           </template>

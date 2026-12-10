@@ -1,7 +1,17 @@
 <script setup lang="ts">
 import { computed, ref, useId, watch } from "vue";
 import { RouterLink } from "vue-router";
-import { formatCount, plural, ApButton, ApCallout, ApChip, ApPanel, ApSelect } from "@/ui";
+import {
+  formatCount,
+  plural,
+  ApButton,
+  ApCallout,
+  ApChip,
+  ApPanel,
+  ApSelect,
+  craftLabel,
+  planeWord,
+} from "@/ui";
 import {
   FleetMatrix,
   fleetStates,
@@ -98,7 +108,7 @@ const addOptions = computed(() => [
   { value: "", label: "Add spacecraft…" },
   ...props.fleet
     .filter((sc) => !props.query.explicit.includes(sc.id))
-    .map((sc) => ({ value: sc.id, label: `${sc.name} · SCID ${sc.scid}` })),
+    .map((sc) => ({ value: sc.id, label: craftLabel(sc) })),
 ]);
 function addOne(id: string) {
   if (id && !props.query.explicit.includes(id)) set({ explicit: [...props.query.explicit, id] });
@@ -126,7 +136,7 @@ function addOne(id: string) {
             { value: '', label: 'Any plane' },
             ...planes.map((p) => ({
               value: String(p),
-              label: `Plane ${String(p).padStart(2, '0')}`,
+              label: planeWord(p),
             })),
           ]"
         />

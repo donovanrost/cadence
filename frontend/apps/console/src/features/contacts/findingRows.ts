@@ -1,5 +1,5 @@
 import type { RouteLocationRaw } from "vue-router";
-import { plural } from "@/ui";
+import { plural, craftName } from "@/ui";
 import { findingTitle, type Finding } from "./findings.ts";
 
 /**
@@ -39,7 +39,7 @@ export function duration(seconds: number): string {
 
 const state = (f: Finding) => (f.severity === "critical" ? "crit" : "caution");
 const gapOf = (f: Finding) => (f.kind === "coverage_gap" && f.gap && f.spacecraft ? f.gap : null);
-const scName = (f: Finding) => f.spacecraft?.name ?? "Unknown spacecraft";
+const scName = (f: Finding) => craftName(f.spacecraft?.name);
 
 /** Within a minute of now reads "in the next 6 h"; later reads "for 6 h from 03:20Z". */
 function span(gap: NonNullable<Finding["gap"]>, now: Date): string {

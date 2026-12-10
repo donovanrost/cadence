@@ -1,3 +1,4 @@
+import { craftName } from "@/ui";
 import type { Pass } from "@/features/contacts/index.ts";
 
 /** Reservation states that a re-plan after provider changes repairs (DECISIONS #25). */
@@ -81,7 +82,7 @@ export function impactOf(passes: readonly Pass[], plan: ImpactPlan): Impact {
   return {
     rows: lost.map((p) => ({
       id: p.id,
-      spacecraft: p.spacecraft?.name ?? "Unknown spacecraft",
+      spacecraft: craftName(p.spacecraft?.name),
       station: p.station.code ?? p.station.ref ?? "—",
       startsAt: p.starts_at,
       endsAt: p.ends_at,

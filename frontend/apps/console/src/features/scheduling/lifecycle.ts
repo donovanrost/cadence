@@ -8,7 +8,7 @@ import {
   type ApiError,
   type Decoded,
 } from "@/api";
-import { formatCount, plural } from "@/ui";
+import { formatCount, plural, craftName } from "@/ui";
 
 /**
  * The day-plan lifecycle (U61; domain's proposal, the director's ruling; api's wire 11-15): a new
@@ -157,7 +157,7 @@ export function partialApproval(e: Expired): string {
 export function expiredLine(item: Expired["items"][number], now: Date = new Date()): string {
   const station = item.station?.code ?? item.station?.name ?? item.station?.ref ?? null;
   return [
-    item.spacecraft ? (item.spacecraft.name ?? "Unknown spacecraft") : null,
+    item.spacecraft ? craftName(item.spacecraft.name) : null,
     station,
     `AOS ${at(item.aos, now)}`,
     noWindow(item) ? "No booking window from the provider" : null,

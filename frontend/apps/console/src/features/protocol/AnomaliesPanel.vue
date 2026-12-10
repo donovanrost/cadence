@@ -11,7 +11,7 @@ import {
   type ApColumn,
 } from "@/ui";
 import type { Anomaly } from "./api.ts";
-import { causeWords, craftName, detailWords, endpointName, kindWords } from "./words.ts";
+import { anomalyCraft, causeWords, detailWords, endpointName, kindWords } from "./words.ts";
 
 /**
  * P2 Anomalies (#1211 plan): newest first, a page at a time (Load more by meta.next_cursor). There's
@@ -78,9 +78,9 @@ const craftTo = (a: Anomaly) =>
             <template #cell-kind="{ row }">{{ kindLine(row) }}</template>
             <template #cell-spacecraft="{ row }">
               <RouterLink v-if="craftTo(row)" :to="craftTo(row) ?? {}" class="text-readout">{{
-                craftName(row.spacecraft)
+                anomalyCraft(row.spacecraft)
               }}</RouterLink>
-              <template v-else>{{ craftName(row.spacecraft) }}</template>
+              <template v-else>{{ anomalyCraft(row.spacecraft) }}</template>
             </template>
             <!-- ops.md: null when the evidence recorded no endpoint it arrived on. -->
             <template #cell-arrived="{ row }">{{

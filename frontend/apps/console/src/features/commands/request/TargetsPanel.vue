@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, toRef } from "vue";
 import { describeApiError, type MissionId } from "@/api/index.ts";
-import { ApButton, ApPanel, ApRemote, ApStatusMark, ApTag, formatCount } from "@/ui";
+import { ApButton, ApPanel, ApRemote, ApStatusMark, ApTag, formatCount, craftName } from "@/ui";
 import { useFleet } from "@/features/fleet/index.ts";
 import type { Group, GroupTarget } from "../groups/show.ts";
 import { memberStageWord, STAGE_STATE } from "../groups/words.ts";
@@ -70,7 +70,7 @@ const ownOf = (t: GroupTarget) =>
           >
             <ApStatusMark :state="STAGE_STATE[t.stage]" class="self-center" />
             <span class="font-mono text-md text-readout"
-              >{{ t.name ?? "Unknown spacecraft" }}
+              >{{ craftName(t.name) }}
               <span class="text-text-4">SCID {{ t.scid ?? "not set" }}</span></span
             >
             <span class="min-w-0 truncate font-mono text-sm text-text-3">

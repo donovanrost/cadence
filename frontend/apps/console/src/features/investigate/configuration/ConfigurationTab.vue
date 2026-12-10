@@ -14,6 +14,7 @@ import {
   ApPanel,
   ApRemote,
   ApTag,
+  planeSlotLabel,
 } from "@/ui";
 import type { FleetSpacecraft } from "@/features/fleet/index.ts";
 import {
@@ -58,7 +59,7 @@ const facts = (c: SpacecraftConfiguration) => [
         {
           key: "orbit",
           label: "Plane · slot",
-          value: `P${String(c.spacecraft.plane).padStart(2, "0")}${c.spacecraft.slot === null ? "" : ` · slot ${String(c.spacecraft.slot).padStart(2, "0")}`}`,
+          value: planeSlotLabel(c.spacecraft) ?? "",
           mono: true,
         },
       ]),

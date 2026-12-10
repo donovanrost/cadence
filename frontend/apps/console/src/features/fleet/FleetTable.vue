@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { RouterLink } from "vue-router";
-import { formatCount, formatDuration, ApStatusMark, ApTable, type ApColumn } from "@/ui";
+import {
+  formatCount,
+  formatDuration,
+  ApStatusMark,
+  ApTable,
+  type ApColumn,
+  planeSlotLabel,
+} from "@/ui";
 import type { FleetSpacecraft } from "./api.ts";
 import { useCoarseNow } from "./coarseClock.ts";
 import { worstPointLabel } from "./worstPoint.ts";
@@ -31,10 +38,7 @@ const columns: readonly ApColumn[] = [
   { key: "tlm", label: "Last TLM", mono: true, align: "end" },
   { key: "contact", label: "Next contact", mono: true, align: "end" },
 ];
-const orbit = (sc: FleetSpacecraft) =>
-  sc.plane === null
-    ? "—"
-    : `P${String(sc.plane).padStart(2, "0")}${sc.slot === null ? "" : ` · ${String(sc.slot).padStart(2, "0")}`}`;
+const orbit = (sc: FleetSpacecraft) => planeSlotLabel(sc) ?? "—";
 const age = (sc: FleetSpacecraft) =>
   sc.last_received_at
     ? formatDuration((now.value - Date.parse(sc.last_received_at)) / 1000)

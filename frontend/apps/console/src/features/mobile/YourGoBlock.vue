@@ -3,7 +3,16 @@ import type { MissionId } from "@/api/index.ts";
 import { computed, ref, useId } from "vue";
 import { describeApiError } from "@/api/index.ts";
 import { useSession } from "@/shell/index.ts";
-import { ApButton, ApCallout, ApPanel, ApSheet, ApTextarea, OutcomeCallout, useNow } from "@/ui";
+import {
+  ApButton,
+  ApCallout,
+  ApPanel,
+  ApSheet,
+  ApTextarea,
+  OutcomeCallout,
+  useNow,
+  craftName,
+} from "@/ui";
 import {
   decide,
   decisionErrorWords,
@@ -60,7 +69,7 @@ const noGoConsequence = useId();
 const busy = ref(false);
 const outcome = ref<{ tone: "info" | "crit" | "caution"; text: string } | null>(null);
 const targetNames = computed(() => {
-  const names = (group.value?.targets ?? []).map((t) => t.name ?? "Unknown spacecraft");
+  const names = (group.value?.targets ?? []).map((t) => craftName(t.name));
   return names.length > 8
     ? `${names.slice(0, 8).join(", ")} and ${names.length - 8} more`
     : names.join(", ");

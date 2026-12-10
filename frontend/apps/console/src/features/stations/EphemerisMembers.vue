@@ -10,6 +10,7 @@ import {
   formatCount,
   formatShort,
   type ApColumn,
+  craftName,
 } from "@/ui";
 import {
   fetchMembersPage,
@@ -54,7 +55,7 @@ const columns = computed<readonly ApColumn[]>(() => [
   ...(coded.value ? [{ key: "retry", label: retryLabel(props.cause), mono: true }] : []),
 ]);
 const at = (iso: string | null) => (iso ? formatShort(new Date(iso)) : "Not scheduled");
-const named = (m: EphemerisMember) => m.spacecraft.name?.trim() || "Unknown spacecraft";
+const named = (m: EphemerisMember) => craftName(m.spacecraft.name);
 </script>
 
 <template>

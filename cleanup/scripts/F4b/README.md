@@ -1,0 +1,1 @@
+F4b replay, from `frontend/apps/console`: `node ../../../cleanup/scripts/F4b/convert.mjs src`, then from `src/features`: `python3 -I ../../../../cleanup/scripts/F4b/convert2.py`, then `vp fmt`. Requires `lib/identity.ts` in apogee-ui. The edit list in convert2.py is exact-match, so it only applies to the F4b base.

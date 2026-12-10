@@ -1,5 +1,5 @@
 import { isKnown } from "@/api/index.ts";
-import { formatHourMinute, plural, type OpState } from "@/ui";
+import { formatHourMinute, plural, type OpState, craftName } from "@/ui";
 import type { GroupState, MemberStage } from "./api.ts";
 import { checkLabel } from "./checks.ts";
 import { releaseClause, type ReleaseLogContext } from "./release.ts";
@@ -213,9 +213,7 @@ export function eventText(
     case "hold_acknowledged": {
       // #546 (ca-ux): the targets the HOLD named, when its evidence lists them; names, never ids.
       const ids = p?.evidence?.spacecraft_ids ?? [];
-      const names = ids.map(
-        (id) => targets.find((t) => t.spacecraft_id === id)?.name ?? "Unknown spacecraft",
-      );
+      const names = ids.map((id) => craftName(targets.find((t) => t.spacecraft_id === id)?.name));
       const on = names.length ? ` on ${craftList(names)}` : "";
       return `${who} acknowledged the ${p?.key ? checkLabel(p.key) : "a"} HOLD${on}${p?.at_decision ? " at GO" : ""}${note}`;
     }

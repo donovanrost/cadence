@@ -3,7 +3,7 @@ import type { MissionId } from "@/api/index.ts";
 import { computed, ref } from "vue";
 import { useRemoteQuery } from "@/api";
 import { fetchSpacecraftDirectory } from "@/features/spacecraft/index.ts";
-import { ApChip, ApRemote, ApSelect, focusAfterRemove } from "@/ui";
+import { ApChip, ApRemote, ApSelect, focusAfterRemove, craftLabel } from "@/ui";
 
 /** C3 a few spacecraft first: the Compose C1 pattern (chips plus an "Add spacecraft…" select). */
 const props = defineProps<{ missionId: MissionId }>();
@@ -15,7 +15,7 @@ const nameOf = (id: string) => all.value.find((s) => s.id === id)?.name ?? id;
 const options = computed(() =>
   all.value
     .filter((s) => !ids.value.includes(s.id))
-    .map((s) => ({ value: s.id, label: s.scid === null ? s.name : `${s.name} · SCID ${s.scid}` })),
+    .map((s) => ({ value: s.id, label: craftLabel(s) })),
 );
 // a11y A5: removing a chip takes its focused ×; land on the next chip's ×, else Add spacecraft.
 const box = ref<HTMLElement | null>(null);

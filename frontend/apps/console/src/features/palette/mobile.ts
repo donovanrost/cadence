@@ -1,4 +1,4 @@
-import { SEVERITY_STATE } from "@/ui";
+import { SEVERITY_STATE, scidLabel, planeCode } from "@/ui";
 import type { Alarm } from "@/features/alarms/index.ts";
 import type { GroupRow } from "@/features/commands/index.ts";
 import { fleetOpState, fleetStateWord, type FleetSpacecraft } from "@/features/fleet/index.ts";
@@ -127,11 +127,7 @@ export function phoneSpacecraftItems(
       key: `sc-${sc.id}`,
       group: "Spacecraft" as const,
       title: sc.name,
-      subtitle: [
-        `SCID ${sc.scid}`,
-        sc.plane === null ? null : `P${String(sc.plane).padStart(2, "0")}`,
-        fleetStateWord(sc.state).toLowerCase(),
-      ]
+      subtitle: [scidLabel(sc.scid), planeCode(sc.plane), fleetStateWord(sc.state).toLowerCase()]
         .filter((p): p is string => p !== null)
         .join(" · "),
       hint: "",
