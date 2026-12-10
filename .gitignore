@@ -40,8 +40,6 @@ npm-debug.log
 /assets/node_modules/
 /apps/cadence_simulator/cadence_simulator
 
-# Transient state for the superpowers brainstorming visual companion.
-.superpowers/
 
 # TypeScript incremental compiler metadata
 *.tsbuildinfo

@@ -10,10 +10,8 @@ failures and rolling replacements. Every Kubernetes command pins the `orbstack`
 context. It has its own PostgreSQL, QuestDB, provider simulator, and credentials.
 It never uses the development database or a real ground provider.
 
-The [durability rehearsal](../chaos-lab-results-2026-10-22.md) verifies retained
-archive objects and restart-safe journal identities, while exposing remaining
-runtime handoff failures. The [first rehearsal](../chaos-lab-results-2026-10-21.md) exposed
-scale-out interruptions, archive loss, and replay failures. This is a diagnostic
+The lab exercises scale-out, retained archive objects, restart-safe journal
+identities, and runtime handoff failures. This is a diagnostic
 environment; it is not a production-ready deployment recipe.
 
 The Reflect Orbital tenant contains **500 synthetic spacecraft**, their complete
@@ -93,9 +91,8 @@ The default per-container limit is now 4 GiB; override it with `LAB_APP_MEMORY`
 before `up`. Limits are ceilings, not reserved capacity: the single OrbStack VM
 must still have enough memory for replicas, the surge pod, databases, and OTEL.
 
-The [model-copy follow-up](../chaos-model-memory-2026-10-22.md) records successful
-simultaneous startup after removing fleet-model copy amplification. The staged
-bootstrap above remains available for smaller development hosts.
+Simultaneous startup works now that fleet-model copy amplification is gone. The
+staged bootstrap above remains available for smaller development hosts.
 
 ## Simultaneous startup measurement
 

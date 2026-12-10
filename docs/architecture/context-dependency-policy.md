@@ -12,9 +12,7 @@ review_by: 2026-11-20
 
 ## Purpose
 
-This policy turns the bounded-context direction in the
-[architecture and test performance review](../architecture-and-test-performance-review.md)
-into a concrete dependency target. It describes ownership and allowed
+This policy turns the bounded-context direction into a concrete dependency target. It describes ownership and allowed
 dependencies inside `:cadence`; it does not require an immediate umbrella split.
 
 The

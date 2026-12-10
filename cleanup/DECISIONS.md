@@ -9,3 +9,8 @@
 - Context: the v0_to_v1 / legacy-widgets migration was the only user of source version 0. Nothing writes v0 (Document always carries schema_version 1), but raw maps without the key could still be decoded.
 - Choice: a missing `schema_version` is treated as the current version (no migration); an explicit version below or above current returns `{:error, {:unsupported_dashboard_document_schema_version, v}}`.
 - Consequence: `DocumentMigration` now has no migration steps, so the migration-snapshot branch in `DocumentStore` (snapshot_kind :migration) is unreachable; see D1 follow-ups.
+
+## DEC-K1-1: Keep the Simulator Provider Contract v1 spec; move it to docs/architecture
+- Context: `docs/superpowers/` was deleted wholesale, but `specs/2026-07-13-simulator-provider-contract-v1.md` (status: implemented through Stage 5) is the only description of the simulator's external HTTP contract (`/admin/v1`, `/provider/v1`), linked from `docs/ground-network-simulator.md`.
+- Choice: moved to `docs/architecture/simulator-provider-contract-v1.md` with the dead parent/plan links removed; README links it. The July contact-scheduling design spec was not kept (README link dropped; `docs/ground-network-simulator.md` and ADR-012 own the topic).
+- Consequence for K2: the contract doc may still carry stale stage wording worth a freshness pass.

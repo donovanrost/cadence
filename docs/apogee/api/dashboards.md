@@ -235,7 +235,7 @@ From fe-setup's proposal (docs/apogee/plans/dashboards-settings.md). Under
 
 ## D20: shared views (owner: api)
 
-From dashboards' slice 6 (docs/apogee/plans/dashboards-slice6.md). `GET
+From dashboards' slice 6. `GET
 /api/v1/missions/:mission_id/dashboard-shares/:share_id` and `GET
 …/dashboard-snapshots/:snapshot_id` (mission operators) → `{kind: share | snapshot, share: <D14
 share> | null, snapshot_row: <D14 snapshot> | null, dashboard: {id, name, description},

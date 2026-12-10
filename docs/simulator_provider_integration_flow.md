@@ -11,8 +11,7 @@ same integration boundary as a commercial provider.
 > automation, durable provider events and changes, and normal TCP/CCSDS
 > delivery. The separate-app proof crosses those same HTTP and TCP boundaries
 > and exercises scale, restart, fault, approval, repair, configuration-failure,
-> and ambiguous-outcome recovery as described in the
-> [Stage 5 implementation plan](superpowers/plans/2026-07-16-contact-scheduling-stage-5-fleet-planning-and-automation.md).
+> and ambiguous-outcome recovery.
 
 ## 1. Start the simulator
 

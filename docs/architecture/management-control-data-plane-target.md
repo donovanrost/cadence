@@ -788,6 +788,5 @@ first implementation slices:
 
 - [ADR-015: Management Plane, Control Plane, and Data Plane Architecture](../decisions/015-management-control-data-plane-architecture.md)
 - [Cadence Context Dependency Policy](context-dependency-policy.md)
-- [Cadence Architecture and Test Performance Review](../architecture-and-test-performance-review.md)
 - [Developer Architecture Guide](../developer-architecture-guide.md)
 - [Understand the Runtime Substrate and Capabilities](../how-to/understand-the-runtime-substrate-and-capabilities.md)

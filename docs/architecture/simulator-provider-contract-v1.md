@@ -5,16 +5,6 @@
 - Scope: Define the external HTTP contract presented by the Cadence Ground
   Network Simulator and the normalized semantics consumed by Cadence provider
   adapters.
-- Parent design:
-  [Contact Scheduling and External Ground Network Simulation](2026-07-12-contact-scheduling-and-ground-network-simulation-design.md)
-- Implementation plans:
-  [Stage 2 Provider and Delivery Contract](../plans/2026-07-13-contact-scheduling-stage-2-provider-delivery-contract.md)
-  and
-  [Stage 3 Durable Integration Semantics](../plans/2026-07-15-contact-scheduling-stage-3-durable-integration-semantics.md)
-  and
-  [Stage 4 Requirements and Planning](../plans/2026-07-16-contact-scheduling-stage-4-requirements-and-planning.md)
-  and
-  [Stage 5 Fleet Planning and Automation](../plans/2026-07-16-contact-scheduling-stage-5-fleet-planning-and-automation.md)
 
 ## Summary
 

@@ -1,6 +1,6 @@
 defmodule CadenceWeb.Console.DashboardPlaylistController do
   @moduledoc """
-  D23/D24 (owner: api; dashboards' docs/apogee/plans/dashboards-slice6.md, contract
+  D23/D24 (owner: api; contract
   dashboards.md §D23-D24): `…/dashboard-playlists[/:playlist_id]`.
   """
 

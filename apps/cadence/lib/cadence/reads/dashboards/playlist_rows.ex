@@ -1,6 +1,6 @@
 defmodule Cadence.Reads.Dashboards.PlaylistRows do
   @moduledoc """
-  Console playlist reads (D23, dashboards' docs/apogee/plans/dashboards-slice6.md): the list with
+  Console playlist reads (D23): the list with
   who changed each one last, and one playlist with its dashboards in order (archived ones kept and
   flagged; present mode skips them). Mission operators read; `can_edit` is the author check.
   """

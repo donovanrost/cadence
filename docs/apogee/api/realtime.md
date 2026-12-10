@@ -161,8 +161,7 @@ These are the shapes I plan to build, revised with fe-ops' comments (plans/ops.m
 
 ## `dashboard:<mission_id>:<dashboard_id>` (dashboards C1, api-ops)
 
-Live pushes for one dashboard. The full proposal and client notes are in
-`docs/apogee/plans/dashboards-live.md`; this is what the server does.
+Live pushes for one dashboard. This is what the server does.
 
 - **Join `{}`** (the shared-channel join). Authorization is D5's (`operate_mission`, active
   dashboard). Reply: `{dashboard_id, current_version}`. Errors `{reason}`: `mission_not_found`,

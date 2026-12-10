@@ -4609,11 +4609,7 @@ sources land incrementally behind it.
 
 ## 15. Implementation Baseline And Maturity Gaps
 
-The execution checklist for turning this target architecture into a mature
-product feature lives in
-[`docs/dashboard-feature-maturity-checklist.md`](dashboard-feature-maturity-checklist.md).
-Keep this section focused on architectural baseline and gaps; use the checklist
-for slice ordering, evidence requirements, and completion gates.
+Keep this section focused on architectural baseline and gaps.
 
 Implementation status as of 2026-06-25: the dashboard feature is no longer a
 live-only wallboard prototype. It has a canonical dashboard document model, a
