@@ -89,3 +89,23 @@
 - `open_evidence`: no producer anywhere in the chart code (only the port's test pushed it). Removed.
 - `append`: removed with `handleAppend`. The console's charts stream through `@/live` (`useDashboardLive`) as whole snapshots into `updateSnapshot`; TimeSeriesWidget already sends `time_mode` "snapshot" for a live range, so append would duplicate that path.
 - Consequence: `ChartLive.recordLiveActivity`, `ChartModel.appendSeriesPayload` and friends now have no caller outside tests (D5 / follow-up).
+
+## DEC-B4-1: Playlists: Present is the Name link, Edit…/Delete… stay in the row menu
+- Context: `PlaylistsScreen` had a Present button beside the row menu, two controls in one cell. A
+  playlist's only page is its present screen, so Present is the row's primary action, not a
+  secondary one.
+- Options: (a) keep Present as the one visible action next to a menu; (b) Present into the menu;
+  (c) the Name cell links to the present route.
+- Choice: (c). Per rule 9 the Name cell is the link to the row's page; the Actions column and its
+  menu show only when the viewer can edit. `data-present` moved to the Name link, so the focus
+  return from Present still lands on it.
+- Consequence: the word "Present" no longer appears on the row; the link's accessible name is the
+  playlist name.
+
+## DEC-B4-2: Row menus carry the actions; Edit is a menu link
+- Context: `RoutingRulesPanel` had Edit (a query-route link) and Remove… in one cell; both sources
+  bindings tables had Switch and History columns.
+- Choice: one `ApMenuButton` per row labelled `Actions for <name>`; Edit is an `ApMenuItem` with
+  `to`. Binding rows have no page of their own (the Reads-from cell already links to the source),
+  so their first cell stays text. The two bindings tables stay separate (F5b). SourceBindings' a11y
+  A5 fallback now targets `[data-binding-actions] button` instead of the old Switch button.

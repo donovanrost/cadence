@@ -99,21 +99,29 @@ describe("Setup › Spacecraft › Routing (U79)", () => {
     w.unmount();
   });
 
-  it("offers Add extra route above the list, and Edit once per extra route", async () => {
+  it("offers Add extra route above the list, and one row menu per extra route", async () => {
     const { w } = await render();
     const add = w.findAll("a").find((a) => a.text() === "Add extra route");
     expect(add?.attributes("href")).toContain("route=new");
-    const edits = w.findAll("a").filter((a) => a.text() === "Edit");
+    // No action buttons in the cells: the menu trigger is the only control, and only on extra routes.
+    expect(w.findAll("button").filter((b) => b.text() === "Remove…")).toHaveLength(0);
+    const triggers = w.findAll('button[aria-haspopup="menu"]');
+    expect(triggers.map((t) => t.attributes("aria-label"))).toEqual([
+      "Actions for INU · EARENDIL-389",
+    ]);
+    expect(row(w, "SVB primary")?.find('button[aria-haspopup="menu"]').exists()).toBe(false);
+    await triggers[0]?.trigger("click");
+    const edits = w.findAll('a[role="menuitem"]').filter((a) => a.text() === "Edit");
     expect(edits.map((a) => a.attributes("href"))).toEqual([
       expect.stringContaining("route=route-1"),
     ]);
-    expect(row(w, "SVB primary")?.text()).not.toContain("Remove…");
     w.unmount();
   });
 
   it("stages Remove… as the kind's delete with the named summary", async () => {
     const { w, router, staged } = await render();
-    const remove = w.findAll("button").find((b) => b.text() === "Remove…");
+    await w.find('button[aria-haspopup="menu"]').trigger("click");
+    const remove = w.findAll('button[role="menuitem"]').find((b) => b.text() === "Remove…");
     await remove?.trigger("click");
     await flushPromises();
     const stage = [...document.querySelectorAll("button")].find(
@@ -129,6 +137,23 @@ describe("Setup › Spacecraft › Routing (U79)", () => {
       },
     ]);
     expect(router.currentRoute.value.name).toBe("setup.changes");
+    w.unmount();
+  });
+
+  it("returns focus to the row's menu button after Remove… is cancelled, never to <body>", async () => {
+    const { w } = await render();
+    const trigger = w.find('button[aria-haspopup="menu"]');
+    await trigger.trigger("click");
+    const remove = w.findAll('button[role="menuitem"]').find((b) => b.text() === "Remove…");
+    await remove?.trigger("click");
+    await flushPromises();
+    const cancel = [...document.querySelectorAll("button")].find(
+      (b) => b.textContent?.trim() === "Cancel",
+    );
+    cancel?.click();
+    await flushPromises();
+    expect(document.activeElement).toBe(trigger.element);
+    expect(document.activeElement).not.toBe(document.body);
     w.unmount();
   });
 
