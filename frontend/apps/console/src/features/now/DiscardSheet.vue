@@ -3,14 +3,9 @@ import type { MissionId } from "@/api/index.ts";
 import { computed, ref, useId } from "vue";
 import { describeApiError, isError } from "@/api/index.ts";
 import { ApButton, ApSheet, ApTextarea } from "@/ui";
+import { resolveAttention } from "./api.ts";
 import type { Attention } from "./attention.ts";
-import {
-  DISCARD_BODY,
-  DISCARD_DETAIL,
-  NO_ACCESS_ARCHIVE,
-  discardArchive,
-  discardTitle,
-} from "./archive.ts";
+import { DISCARD_BODY, DISCARD_DETAIL, NO_ACCESS_ARCHIVE, discardTitle } from "./archive.ts";
 
 /**
  * U49 Discard…: records the archive couldn't take, discarded with a required reason (resolve's
@@ -43,7 +38,7 @@ async function discard() {
   busy.value = true;
   error.value = null;
   try {
-    const r = await discardArchive(props.missionId, a, text);
+    const r = await resolveAttention(props.missionId, a, text);
     if (r.ok) {
       sheet.value?.close();
       emit("done", r.value);

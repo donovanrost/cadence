@@ -3,6 +3,7 @@ import type { MissionId } from "@/api/index.ts";
 import { computed, onBeforeUnmount, ref } from "vue";
 import { describeApiError, isError } from "@/api/index.ts";
 import { ApButton, ApSheet, ApTextarea } from "@/ui";
+import { acknowledgeAttention } from "./api.ts";
 import type { Attention } from "./attention.ts";
 import {
   STUCK_TODO,
@@ -13,14 +14,7 @@ import {
   whatStopped,
 } from "./stuckProcessing.ts";
 import { keepWhole } from "./queue.ts";
-import {
-  NOTE_MAX,
-  NO_ACCESS_STUCK,
-  acknowledgeStuck,
-  craftNames,
-  stuckOpen,
-  stuckTechnical,
-} from "./stuckRow.ts";
+import { NOTE_MAX, NO_ACCESS_STUCK, craftNames, stuckOpen, stuckTechnical } from "./stuckRow.ts";
 
 /**
  * ux U84: the Stuck processing sheet, opened by the row's `Acknowledge…` or `Details`. What
@@ -83,7 +77,7 @@ async function acknowledge() {
   busy.value = true;
   error.value = null;
   try {
-    const r = await acknowledgeStuck(props.missionId, a, note.value);
+    const r = await acknowledgeAttention(props.missionId, a, note.value.trim());
     if (r.ok) {
       sheet.value?.close();
       emit("done", r.value);
