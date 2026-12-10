@@ -18,10 +18,6 @@ defmodule Cadence.Control.PassResultsCloseOut do
 
   def start_link(opts), do: GenServer.start_link(__MODULE__, opts, Keyword.take(opts, [:name]))
 
-  @doc "Runs one close-out now (tests, operators)."
-  @spec close_out_now(GenServer.server()) :: :ok
-  def close_out_now(server \\ __MODULE__), do: GenServer.call(server, :close_out, 120_000)
-
   @doc "One close-out pass over every organization."
   @spec run(keyword()) :: :ok
   def run(opts \\ []) do

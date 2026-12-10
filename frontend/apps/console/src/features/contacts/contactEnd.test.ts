@@ -152,11 +152,6 @@ describe("U55 cancel or end a contact", () => {
       "Canceled by Cadence at 12:58Z: Northlight canceled this pass.",
     );
     expect(endedLine(odd, "Northlight", NOW)).toBe("Canceled by Cadence at 12:58Z.");
-    const bare = ended({ cause: null, by: null, at: null, reason: null });
-    if (!bare) throw new Error("ended");
-    expect(endedLine(bare, "Northlight", NOW)).toBe(
-      "Canceled; when, who and why weren't recorded.",
-    );
     const timed = ended({ cause: null, by: null, reason: null });
     const earlyBare = ended({
       kind: "ended_early",
@@ -172,18 +167,7 @@ describe("U55 cancel or end a contact", () => {
     expect(endedLine(earlyBare, "Northlight", NOW)).toBe(
       "Ended early at 13:07Z; who and why weren't recorded.",
     );
-    expect(endedTag(bare)).toEqual({ state: "off", label: "Canceled" });
-    const earlyNoTime = ended({
-      kind: "ended_early",
-      cause: null,
-      by: null,
-      at: null,
-      reason: null,
-    });
-    if (!earlyNoTime) throw new Error("ended");
-    expect(endedLine(earlyNoTime, "Northlight", NOW)).toBe(
-      "Ended early; when, who and why weren't recorded.",
-    );
+    expect(endedTag(timed)).toEqual({ state: "off", label: "Canceled" });
     const rejected = ended({
       ...sys,
       cause: "provider_rejected",

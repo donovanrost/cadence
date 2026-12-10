@@ -28,16 +28,6 @@ defmodule Cadence.Control.DataSources.SourceOperations do
             enrich_observation?: boolean()
           }
 
-  def probe_data_source(data_source_id, attrs, opts, {fetch_fun, persist_fun})
-      when is_binary(data_source_id) and is_map(attrs) and is_list(opts) do
-    with {:ok, prepared_probe} <-
-           prepare_data_source_probe(data_source_id, attrs, opts, fetch_fun) do
-      prepared_probe
-      |> observe_data_source_probe()
-      |> then(&persist_data_source_probe(prepared_probe, &1, persist_fun))
-    end
-  end
-
   @spec prepare_data_source_probe(binary(), map(), keyword(), (binary() -> term())) ::
           {:ok, prepared_probe()} | {:error, term()}
   def prepare_data_source_probe(data_source_id, attrs, opts, fetch_fun)

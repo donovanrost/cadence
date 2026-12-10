@@ -112,7 +112,7 @@ defmodule Cadence.Applications.ApplicationInstallations.InstallationRow do
         changeset
 
       _other ->
-        add_error(changeset, :scope_id, "must match the typed host scope")
+        add_error(changeset, :scope_id, "must match the typed scope")
     end
   end
 end

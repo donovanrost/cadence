@@ -53,18 +53,6 @@ defmodule Cadence.Dashboards.DocumentMigration do
     end
   end
 
-  @spec migrate_document(Document.t()) :: {:ok, Result.t()}
-  def migrate_document(%Document{} = document) do
-    {:ok,
-     %Result{
-       document: document,
-       changed?: false,
-       migrations: [],
-       source_schema_version: document.schema_version,
-       target_schema_version: @current_schema_version
-     }}
-  end
-
   defp source_schema_version(attrs) do
     case get_attr(attrs, :schema_version) do
       nil -> {:ok, @current_schema_version}

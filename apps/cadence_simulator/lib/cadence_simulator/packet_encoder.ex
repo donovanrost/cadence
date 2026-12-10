@@ -143,9 +143,6 @@ defmodule CadenceSimulator.PacketEncoder do
   @spec packet_names(t()) :: [String.t()]
   def packet_names(encoder), do: encoder.packet_order
 
-  @spec item_names(t()) :: [String.t()]
-  def item_names(encoder), do: Map.keys(encoder.items_by_qualified_name)
-
   @spec apids(t()) :: [non_neg_integer()]
   def apids(encoder) do
     encoder.packet_order

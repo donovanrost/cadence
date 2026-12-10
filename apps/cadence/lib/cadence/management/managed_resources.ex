@@ -43,20 +43,6 @@ defmodule Cadence.Management.ManagedResources do
     end
   end
 
-  @spec fetch_requested_tsdb_backend(binary()) ::
-          {:ok, ManagedResourceRequest.t()} | {:error, term()}
-  def fetch_requested_tsdb_backend(data_source_id) do
-    with {:ok, source} <- DataSources.fetch_data_source(data_source_id),
-         lifecycle when is_map(lifecycle) <-
-           Map.get(source.metadata, "tsdb_backend_lifecycle", %{}),
-         {:ok, operation, timestamp} <- requested_operation(lifecycle),
-         {:ok, requested_at, _offset} <- DateTime.from_iso8601(timestamp) do
-      {:ok, ManagedResourceRequest.new(source, operation, requested_at)}
-    else
-      _not_requested -> {:error, :managed_resource_action_not_requested}
-    end
-  end
-
   defdelegate fetch_data_source(data_source_id), to: DataSources
   defdelegate list_data_sources(organization_id \\ nil, mission_id \\ nil), to: DataSources
 
@@ -74,20 +60,4 @@ defmodule Cadence.Management.ManagedResources do
       _other -> Keyword.get(opts, :occurred_at, DateTime.utc_now())
     end
   end
-
-  defp requested_operation(%{
-         "operation" => "provision",
-         "status" => "provision_requested",
-         "provision_requested_at" => timestamp
-       }),
-       do: {:ok, :provision, timestamp}
-
-  defp requested_operation(%{
-         "operation" => "deprovision",
-         "status" => "deprovision_requested",
-         "deprovision_requested_at" => timestamp
-       }),
-       do: {:ok, :deprovision, timestamp}
-
-  defp requested_operation(_lifecycle), do: {:error, :managed_resource_action_not_requested}
 end

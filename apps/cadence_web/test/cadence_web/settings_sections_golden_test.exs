@@ -81,6 +81,6 @@ defmodule CadenceWeb.SettingsSectionsGoldenTest do
 
   defp golden(scope), do: Enum.filter(@golden, &(to_string(scope) in &1["scopes"]))
 
-  defp owner(%{kind: "host"}), do: "cadence"
+  defp owner(%{kind: "cadence"}), do: "cadence"
   defp owner(%{kind: "application", applicationKey: key}), do: key
 end

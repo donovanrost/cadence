@@ -1,6 +1,6 @@
 defmodule Cadence.Reads.AppStatus do
   @moduledoc """
-  One application's status at one host scope, for the console Apps list (A1):
+  One application's status at one scope, for the console Apps list (A1):
   `%{state, label, version}`.
 
   - `active`: installed and its status loads.

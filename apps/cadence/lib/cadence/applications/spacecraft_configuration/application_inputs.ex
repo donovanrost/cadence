@@ -165,21 +165,26 @@ defmodule Cadence.Applications.SpacecraftConfiguration.ApplicationInputs do
   end
 
   defp installation(scope, mission, spacecraft, enabled) do
-    host = ConsoleContext.spacecraft(mission.mission_id, spacecraft.spacecraft_id)
+    context = ConsoleContext.spacecraft(mission.mission_id, spacecraft.spacecraft_id)
 
-    case ApplicationInstallations.fetch_installed(scope, host, "telemetry_decom") do
-      {:ok, installation} -> {:ok, installation}
-      {:error, _} when enabled -> ApplicationInstallations.install(scope, host, "telemetry_decom")
-      {:error, _} -> {:ok, nil}
+    case ApplicationInstallations.fetch_installed(scope, context, "telemetry_decom") do
+      {:ok, installation} ->
+        {:ok, installation}
+
+      {:error, _} when enabled ->
+        ApplicationInstallations.install(scope, context, "telemetry_decom")
+
+      {:error, _} ->
+        {:ok, nil}
     end
   end
 
   defp disable_packets(scope, mission, spacecraft) do
-    host = ConsoleContext.spacecraft(mission.mission_id, spacecraft.spacecraft_id)
+    context = ConsoleContext.spacecraft(mission.mission_id, spacecraft.spacecraft_id)
 
-    case ApplicationInstallations.fetch_installed(scope, host, "telemetry_decom") do
+    case ApplicationInstallations.fetch_installed(scope, context, "telemetry_decom") do
       {:ok, installation} ->
-        case PacketBindings.disable(scope, host, installation.application_installation_id) do
+        case PacketBindings.disable(scope, context, installation.application_installation_id) do
           {:ok, _} -> :ok
           error -> error
         end

@@ -411,21 +411,6 @@ defmodule Cadence.Contacts.ProviderReservations do
     end
   end
 
-  @spec fetch_by_provider_contact_ref(binary(), binary(), binary()) ::
-          {:ok, ProviderReservation.t()} | {:error, :provider_reservation_not_found}
-  def fetch_by_provider_contact_ref(organization_id, mission_id, provider_contact_ref)
-      when is_binary(organization_id) and is_binary(mission_id) and
-             is_binary(provider_contact_ref) do
-    case Repo.get_by(ProviderReservationRow,
-           organization_id: organization_id,
-           mission_id: mission_id,
-           provider_contact_ref: provider_contact_ref
-         ) do
-      nil -> {:error, :provider_reservation_not_found}
-      row -> {:ok, ProviderReservationRow.to_domain(row)}
-    end
-  end
-
   @doc "Resolves one event only inside its exact Provider Account version boundary."
   @spec resolve_provider_event(binary(), binary(), pos_integer(), binary() | nil, binary() | nil) ::
           {:ok, ProviderReservation.t()}

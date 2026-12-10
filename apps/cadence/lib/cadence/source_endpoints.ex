@@ -264,31 +264,6 @@ defmodule Cadence.SourceEndpoints do
     |> Map.new(&{&1.source_endpoint_id, SourceEndpointRow.to_domain(&1)})
   end
 
-  @doc "Curated command target page; no endpoint metadata is returned."
-  def command_targets_page(organization_id, mission_id, after_id, search) do
-    entries =
-      SourceEndpointRow
-      |> where(
-        [row],
-        row.organization_id == ^organization_id and row.mission_id == ^mission_id and
-          row.source_endpoint_id > ^after_id
-      )
-      |> apply_command_search(organization_id, mission_id, search)
-      |> order_by([row], asc: row.source_endpoint_id)
-      |> limit(26)
-      |> select([row], %{
-        id: row.source_endpoint_id,
-        name: row.display_name,
-        spacecraft_id: row.spacecraft_id,
-        source_ref: row.source_ref,
-        scid: row.scid
-      })
-      |> Repo.all()
-
-    page = Enum.take(entries, 25)
-    %{entries: page, next_after: if(length(entries) > 25, do: List.last(page).id, else: nil)}
-  end
-
   @doc "Display names for a scoped set of endpoints, without loading endpoint metadata."
   def display_names(organization_id, mission_id, ids) when is_list(ids) do
     ids
@@ -460,24 +435,6 @@ defmodule Cadence.SourceEndpoints do
       ilike(source_endpoint.source_endpoint_id, ^pattern) or
         ilike(source_endpoint.spacecraft_id, ^pattern) or
         ilike(source_endpoint.display_name, ^pattern)
-    )
-  end
-
-  defp apply_command_search(query, _, _, nil), do: query
-  defp apply_command_search(query, _, _, ""), do: query
-
-  defp apply_command_search(query, organization_id, mission_id, search) when is_binary(search) do
-    pattern = "%" <> Listing.escape_like(search) <> "%"
-    spacecraft = SpacecraftStore.display_name_ids_query(organization_id, mission_id, search)
-
-    where(
-      query,
-      [endpoint],
-      ilike(endpoint.source_endpoint_id, ^pattern) or
-        ilike(endpoint.spacecraft_id, ^pattern) or
-        ilike(endpoint.display_name, ^pattern) or
-        ilike(endpoint.source_ref, ^pattern) or
-        endpoint.spacecraft_id in subquery(spacecraft)
     )
   end
 

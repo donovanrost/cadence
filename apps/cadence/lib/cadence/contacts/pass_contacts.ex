@@ -21,8 +21,7 @@ defmodule Cadence.Contacts.PassContacts do
           ends_at: DateTime.t() | nil,
           realized_contact_id: binary() | nil,
           live?: boolean(),
-          ending: ContactAction.t() | nil,
-          canceled_at: DateTime.t() | nil
+          ending: ContactAction.t() | nil
         }
 
   @spec facts(binary(), binary(), [binary()]) :: %{binary() => fact()}
@@ -52,8 +51,7 @@ defmodule Cadence.Contacts.PassContacts do
          ends_at: contact.ends_at,
          realized_contact_id: contact.realized_contact_id,
          live?: MapSet.member?(live, contact.realized_contact_id),
-         ending: Map.get(endings, contact.scheduled_contact_id),
-         canceled_at: canceled_at(contact.metadata)
+         ending: Map.get(endings, contact.scheduled_contact_id)
        }}
     end)
   end
@@ -104,25 +102,6 @@ defmodule Cadence.Contacts.PassContacts do
     do: %{"starts_at" => starts_at, "ends_at" => ends_at}
 
   defp window(_none), do: nil
-
-  # The lifecycle's own cancel time (lead 11-14: `at` for a cancel with no action record).
-  defp canceled_at(metadata) do
-    metadata = document(metadata)
-
-    case Map.get(metadata, "canceled_at") || Map.get(metadata, :canceled_at) do
-      %DateTime{} = at ->
-        at
-
-      at when is_binary(at) ->
-        case DateTime.from_iso8601(at) do
-          {:ok, parsed, _offset} -> parsed
-          _invalid -> nil
-        end
-
-      _none ->
-        nil
-    end
-  end
 
   defp reason_kind(revision), do: document(revision.reason_document)["kind"]
 

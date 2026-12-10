@@ -1,5 +1,5 @@
 defmodule Cadence.Applications.ApplicationInstallation do
-  @moduledoc "Durable, version-pinned installation of one application at one host scope."
+  @moduledoc "Durable, version-pinned installation of one application at one scope."
 
   alias Cadence.Ids
 

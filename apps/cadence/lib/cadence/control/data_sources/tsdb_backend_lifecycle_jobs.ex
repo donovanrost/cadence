@@ -37,30 +37,6 @@ defmodule Cadence.Control.DataSources.TSDBBackendLifecycleJobs do
           required(:execution_opts) => keyword()
         }
 
-  @spec request_provisioning(binary(), map(), keyword()) ::
-          {:ok, DataSource.t(), Job.t()} | {:error, term()}
-  def request_provisioning(data_source_id, attrs \\ %{}, opts \\ [])
-      when is_binary(data_source_id) and is_map(attrs) and is_list(opts) do
-    with {:ok, request} <-
-           ManagedResources.request_tsdb_backend(data_source_id, :provision, attrs, opts),
-         %DataSource{} = source <- request.data_source,
-         {:ok, %Job{} = job} <- enqueue_for_source(source, :provision, attrs, opts) do
-      {:ok, source, job}
-    end
-  end
-
-  @spec request_deprovisioning(binary(), map(), keyword()) ::
-          {:ok, DataSource.t(), Job.t()} | {:error, term()}
-  def request_deprovisioning(data_source_id, attrs \\ %{}, opts \\ [])
-      when is_binary(data_source_id) and is_map(attrs) and is_list(opts) do
-    with {:ok, request} <-
-           ManagedResources.request_tsdb_backend(data_source_id, :deprovision, attrs, opts),
-         %DataSource{} = source <- request.data_source,
-         {:ok, %Job{} = job} <- enqueue_for_source(source, :deprovision, attrs, opts) do
-      {:ok, source, job}
-    end
-  end
-
   @spec enqueue_for_source(DataSource.t(), atom(), map(), keyword()) :: enqueue_result()
   def enqueue_for_source(%DataSource{} = source, operation, attrs \\ %{}, opts \\ [])
       when is_atom(operation) and is_map(attrs) and is_list(opts) do

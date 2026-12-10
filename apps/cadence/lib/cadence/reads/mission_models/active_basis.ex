@@ -113,11 +113,6 @@ defmodule Cadence.Reads.MissionModels.ActiveBasis do
     end
   end
 
-  def fetch_runtime_basis(organization_id, mission_id) do
-    with {:ok, activation} <- Activations.fetch_active_activation(organization_id, mission_id),
-         do: MissionModelPromotion.runtime_basis(activation)
-  end
-
   def fetch_command_runtime_basis(organization_id, mission_id, source_endpoint_id) do
     with {:ok, activation} <- Activations.fetch_active_activation(organization_id, mission_id) do
       if FleetSnapshot.fleet?(activation.metadata),

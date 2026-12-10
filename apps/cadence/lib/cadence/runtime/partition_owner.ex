@@ -180,11 +180,6 @@ defmodule Cadence.Runtime.PartitionOwner do
     GenServer.call(partition_owner, {:process_relayed_packets, request}, :infinity)
   end
 
-  @doc "Processes ordered partition work and replies directly to the original ingress caller."
-  def submit_raw_evidence(partition_owner, %RawEvidence{} = raw_evidence, from) do
-    GenServer.cast(partition_owner, {:process_raw_evidence, raw_evidence, from})
-  end
-
   @spec drain_runtime_records(pid()) :: {:ok, map()} | {:error, term()}
   def drain_runtime_records(partition_owner) do
     GenServer.call(partition_owner, :drain_runtime_records)

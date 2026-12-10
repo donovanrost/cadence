@@ -65,21 +65,6 @@ defmodule Cadence.GroundNetworks.ProviderEventCursors.CursorRow do
     )
   end
 
-  @spec operational_changeset(struct(), map()) :: Ecto.Changeset.t()
-  def operational_changeset(%__MODULE__{} = row, attrs) when is_map(attrs) do
-    attrs =
-      attrs
-      |> maybe_wrap_cursor()
-      |> maybe_stringify_health()
-      |> maybe_wrap_error()
-
-    row
-    |> cast(attrs, @operational_fields)
-    |> validate_required([:cursor_document, :health, :error_document])
-    |> validate_number(:consecutive_failures, greater_than_or_equal_to: 0)
-    |> validate_inclusion(:health, ["healthy", "degraded", "disabled", "unknown"])
-  end
-
   @spec to_domain(struct()) :: ProviderEventCursor.t()
   def to_domain(%__MODULE__{} = row) do
     ProviderEventCursor.new(%{
@@ -108,30 +93,5 @@ defmodule Cadence.GroundNetworks.ProviderEventCursors.CursorRow do
     |> Map.put(:cursor_document, JsonDocument.wrap_value(cursor.cursor))
     |> Map.put(:health, Atom.to_string(cursor.health))
     |> Map.put(:error_document, JsonDocument.wrap_value(cursor.error_document))
-  end
-
-  defp maybe_wrap_cursor(attrs) do
-    case Map.fetch(attrs, :cursor) do
-      {:ok, cursor} ->
-        attrs |> Map.delete(:cursor) |> Map.put(:cursor_document, JsonDocument.wrap_value(cursor))
-
-      :error ->
-        attrs
-    end
-  end
-
-  defp maybe_stringify_health(%{health: health} = attrs) when is_atom(health),
-    do: %{attrs | health: Atom.to_string(health)}
-
-  defp maybe_stringify_health(attrs), do: attrs
-
-  defp maybe_wrap_error(attrs) do
-    case Map.fetch(attrs, :error_document) do
-      {:ok, error_document} ->
-        Map.put(attrs, :error_document, JsonDocument.wrap_value(error_document))
-
-      :error ->
-        attrs
-    end
   end
 end

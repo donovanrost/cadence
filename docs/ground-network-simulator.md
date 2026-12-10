@@ -159,7 +159,8 @@ add bounded `request_latency_ms`, a deterministic
 Cadence sees only ordinary inventory, 429 provider errors, opportunities,
 capacity conflicts, and bounded diagnostic evidence.
 
-`CadenceSimulator.Provider.FleetScenarios.stage_five/1` provides the
+`CadenceSimulator.Provider.FleetScenarios.stage_five/1` (test support,
+`apps/cadence_simulator/test/support/fleet_scenarios.ex`) provides the
 qualification scenario: at least 300 spacecraft, three stations, shared
 exclusive pools, route latency/rate limiting, asynchronous client-reference
 recovery, current provider-owned orbit evidence, deterministic partial

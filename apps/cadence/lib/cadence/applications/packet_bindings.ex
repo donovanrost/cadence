@@ -1,6 +1,6 @@
 defmodule Cadence.Applications.PacketBindings do
   @moduledoc """
-  Host-owned persistence and validation boundary for shareable packet inputs.
+  Cadence-owned persistence and validation boundary for shareable packet inputs.
 
   An APID participates in packet selection, but this context deliberately has
   no cross-application uniqueness rule. Exact installation, capability, packet
@@ -119,10 +119,10 @@ defmodule Cadence.Applications.PacketBindings do
     end)
     |> Enum.reduce_while({:ok, []}, fn {input, attrs, telemetry}, {:ok, rows} ->
       installation = Map.fetch!(installations, input.application_installation_id)
-      host = ConsoleContext.spacecraft(mission, input.spacecraft_id)
+      context = ConsoleContext.spacecraft(mission, input.spacecraft_id)
 
       with {:ok, desired} <-
-             resync_configuration(host, installation, input, attrs, telemetry, endpoints),
+             resync_configuration(context, installation, input, attrs, telemetry, endpoints),
            {:ok, updated} <- resync_configuration_rows(input, desired) do
         {:cont, {:ok, if(updated, do: [updated | rows], else: rows)}}
       else
@@ -131,13 +131,13 @@ defmodule Cadence.Applications.PacketBindings do
     end)
   end
 
-  defp resync_configuration(_host, _installation, _input, _attrs, nil, _endpoints),
+  defp resync_configuration(_context, _installation, _input, _attrs, nil, _endpoints),
     do: {:error, :spacecraft_configuration_catalog_not_loaded}
 
-  defp resync_configuration(host, installation, input, attrs, telemetry, endpoints) do
+  defp resync_configuration(context, installation, input, attrs, telemetry, endpoints) do
     with {:ok, definition} <- resolve_input_definition(installation, attrs),
          :ok <- validate_expected_version(input, attrs),
-         {:ok, source} <- resync_endpoint(host, attrs.source_endpoint_ref, endpoints),
+         {:ok, source} <- resync_endpoint(context, attrs.source_endpoint_ref, endpoints),
          {:ok, bindings} <-
            selected_bindings(telemetry.catalog_revision, telemetry, definition, attrs, source),
          :ok <- validate_cardinality(definition, bindings) do
@@ -145,12 +145,12 @@ defmodule Cadence.Applications.PacketBindings do
     end
   end
 
-  defp resync_endpoint(_host, nil, _endpoints),
+  defp resync_endpoint(_context, nil, _endpoints),
     do: {:error, :packet_binding_source_endpoint_required}
 
-  defp resync_endpoint(host, id, endpoints) do
+  defp resync_endpoint(context, id, endpoints) do
     with {:ok, endpoint} <- Map.fetch(endpoints, id),
-         :ok <- endpoint_matches_host(endpoint, host) do
+         :ok <- endpoint_matches_context(endpoint, context) do
       {:ok, endpoint.source_endpoint_id}
     else
       :error -> {:error, :source_endpoint_not_found}
@@ -537,7 +537,7 @@ defmodule Cadence.Applications.PacketBindings do
              mission_id,
              source_endpoint_ref
            ),
-         :ok <- endpoint_matches_host(endpoint, console_context) do
+         :ok <- endpoint_matches_context(endpoint, console_context) do
       {:ok, endpoint.source_endpoint_id}
     end
   end
@@ -545,16 +545,16 @@ defmodule Cadence.Applications.PacketBindings do
   defp validate_source_endpoint(_organization_id, _mission_id, _console_context, _source),
     do: {:error, :packet_binding_source_endpoint_required}
 
-  defp endpoint_matches_host(%SourceEndpoint{}, %ConsoleContext{placement: :mission}), do: :ok
-  defp endpoint_matches_host(%SourceEndpoint{spacecraft_id: nil}, %ConsoleContext{}), do: :ok
+  defp endpoint_matches_context(%SourceEndpoint{}, %ConsoleContext{placement: :mission}), do: :ok
+  defp endpoint_matches_context(%SourceEndpoint{spacecraft_id: nil}, %ConsoleContext{}), do: :ok
 
-  defp endpoint_matches_host(
+  defp endpoint_matches_context(
          %SourceEndpoint{spacecraft_id: spacecraft_id},
          %ConsoleContext{placement: :spacecraft, spacecraft_id: spacecraft_id}
        ),
        do: :ok
 
-  defp endpoint_matches_host(%SourceEndpoint{}, %ConsoleContext{}),
+  defp endpoint_matches_context(%SourceEndpoint{}, %ConsoleContext{}),
     do: {:error, :source_endpoint_belongs_to_other_spacecraft}
 
   defp selected_packet_ids(attrs) do

@@ -89,31 +89,6 @@ defmodule Cadence.GroundNetworks.ProviderEventInbox do
     end
   end
 
-  @doc "Common authenticated webhook persistence boundary; it does not expose a route."
-  @spec ingest_delivery(map(), binary(), binary(), list(), keyword()) ::
-          {:ok, ingest_summary()} | {:error, term()}
-  def ingest_delivery(account_binding, environment_ref, channel_ref, deliveries, opts \\ [])
-      when is_map(account_binding) and is_list(deliveries) do
-    scope = %{
-      organization_id: value(account_binding, :organization_id),
-      provider_account_id: value(account_binding, :provider_account_id),
-      provider_account_version: value(account_binding, :version),
-      environment_ref: environment_ref,
-      channel_ref: channel_ref,
-      provider_event_cursor_id: nil
-    }
-
-    with {:ok, prepared} <- prepare_deliveries(scope, deliveries, opts) do
-      recorded_at = now(opts)
-
-      Multi.new()
-      |> put_deliveries(prepared)
-      |> ProviderAudit.put_entry(:audit_entry, delivery_audit(scope, prepared, recorded_at))
-      |> Repo.transaction()
-      |> unwrap_ingest(prepared)
-    end
-  end
-
   @spec fetch(binary(), binary()) :: {:ok, ProviderEventInboxEntry.t()} | {:error, :not_found}
   def fetch(organization_id, provider_event_inbox_id) do
     ProviderEventInboxRow
@@ -607,23 +582,6 @@ defmodule Cadence.GroundNetworks.ProviderEventInbox do
         "stream_ref" => cursor.stream_ref
       },
       actor_document: %{"kind" => "system", "id" => "provider_event_poller"},
-      current_document: %{"delivery_count" => length(prepared)}
-    })
-  end
-
-  defp delivery_audit(scope, prepared, recorded_at) do
-    ProviderAuditEntry.new(%{
-      organization_id: value(scope, :organization_id),
-      provider_account_id: value(scope, :provider_account_id),
-      action: "provider_event.delivery_ingested",
-      outcome: "succeeded",
-      recorded_at: recorded_at,
-      source_document: %{
-        "kind" => "webhook",
-        "environment_ref" => value(scope, :environment_ref),
-        "channel_ref" => value(scope, :channel_ref)
-      },
-      actor_document: %{"kind" => "provider"},
       current_document: %{"delivery_count" => length(prepared)}
     })
   end
