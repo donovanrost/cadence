@@ -203,14 +203,6 @@ defmodule Cadence.Dashboards.SourceExecutionSemantics do
   @spec status_policy(status()) :: status_policy()
   def status_policy(status) when is_atom(status), do: Map.fetch!(@status_policies, status)
 
-  @spec outcome_for(DashboardResolveResult.t(), binary()) :: outcome() | nil
-  def outcome_for(%DashboardResolveResult{} = result, request_id) when is_binary(request_id) do
-    result
-    |> summarize()
-    |> Map.fetch!(:outcomes)
-    |> Enum.find(&(&1.request_id == request_id))
-  end
-
   defp outcome(%DashboardResolveResult{} = result, %PlannedSourceRequest{} = request) do
     cache_entry = cache_entry(result, request.request_id)
     warnings = warnings_for_request(result, request.request_id)

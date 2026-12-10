@@ -82,9 +82,6 @@ defmodule Cadence.GroundNetworks.MissionProvider do
   @spec client_for(provider_type()) :: client_key()
   def client_for(:simulator), do: :simulator_http
 
-  @spec simulated?(t()) :: boolean()
-  def simulated?(%__MODULE__{provider_type: :simulator}), do: true
-
   @spec new(map()) :: t()
   def new(attrs) when is_map(attrs) do
     provider_type = normalize_atom(value(attrs, :provider_type), @provider_types, :provider_type)

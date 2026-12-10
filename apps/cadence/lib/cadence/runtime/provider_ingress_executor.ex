@@ -105,13 +105,6 @@ defmodule Cadence.Runtime.ProviderIngressExecutor do
     end)
   end
 
-  @spec enqueue_transport_event(GenServer.server(), binary(), term(), keyword()) ::
-          :ok | {:error, term()}
-  def enqueue_transport_event(executor, transport_binding_id, event, opts \\ [])
-      when is_binary(transport_binding_id) and is_list(opts) do
-    enqueue(executor, {:transport_event, transport_binding_id, event, opts})
-  end
-
   @spec enqueue_many_transport_events(GenServer.server(), binary(), [term()], keyword()) ::
           :ok | {:error, term()}
   def enqueue_many_transport_events(executor, transport_binding_id, events, opts \\ [])

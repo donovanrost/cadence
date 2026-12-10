@@ -124,34 +124,6 @@ defmodule Cadence.Dashboards.ComparisonReviewQueue do
     |> Map.merge(operational_context)
   end
 
-  @spec open_request_count_text([map()]) :: binary()
-  def open_request_count_text(events) when is_list(events) do
-    events
-    |> open_summary()
-    |> Map.fetch!(:count_text)
-  end
-
-  @spec open_request_ids_attr([map()]) :: binary()
-  def open_request_ids_attr(events) when is_list(events) do
-    events
-    |> open_summary()
-    |> Map.fetch!(:request_ids_attr)
-  end
-
-  @spec open_request_ids([map()]) :: [binary()]
-  def open_request_ids(events) when is_list(events) do
-    events
-    |> open_summary()
-    |> Map.fetch!(:request_ids)
-  end
-
-  @spec open_placements_attr([map()]) :: binary()
-  def open_placements_attr(events) when is_list(events) do
-    events
-    |> open_summary()
-    |> Map.fetch!(:placements_attr)
-  end
-
   @spec open_placement_ids([map()]) :: [binary()]
   def open_placement_ids(events) when is_list(events) do
     events

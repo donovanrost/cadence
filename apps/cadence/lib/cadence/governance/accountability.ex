@@ -166,10 +166,6 @@ defmodule Cadence.Governance.Accountability do
     |> Enum.sort()
   end
 
-  @doc "Whether any of `actors` is a service identity (its people come from its record)."
-  @spec any_service?([actor()]) :: boolean()
-  def any_service?(actors), do: Enum.any?(actors, &match?({:service, _}, normalize(&1)))
-
   defp people(_organization_id, {:user, id}), do: {:ok, [id]}
 
   defp people(organization_id, {:service, id}),

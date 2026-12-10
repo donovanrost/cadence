@@ -129,20 +129,6 @@ defmodule Cadence.Management.Activations do
     end
   end
 
-  @spec latest_pending(Scope.t(), binary(), binary()) ::
-          {:ok, ActivationRequest.t() | nil} | {:error, term()}
-  def latest_pending(%Scope{} = current_scope, mission_id, binding_set_id)
-      when is_binary(mission_id) and is_binary(binding_set_id) do
-    with {:ok, requests} <-
-           list(current_scope, mission_id,
-             state: :approval_pending,
-             binding_set_id: binding_set_id,
-             limit: 1
-           ) do
-      {:ok, List.first(requests)}
-    end
-  end
-
   @doc "Internal read boundary for projection-owned activation status."
   @spec latest_request(binary(), binary()) :: ActivationRequest.t() | nil
   def latest_request(organization_id, mission_id)

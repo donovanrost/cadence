@@ -59,23 +59,6 @@ defmodule CadenceSimulator.SimulatorMetrics do
     end
   end
 
-  @spec record_timing_sampled(
-          term(),
-          :generation | :framing | :sending,
-          integer(),
-          non_neg_integer() | nil,
-          integer()
-        ) :: :ok
-  def record_timing_sampled(scope, stage, duration_us, sample_rate, sample_ordinal)
-      when stage in @timing_stages and is_integer(duration_us) and duration_us >= 0 and
-             is_integer(sample_ordinal) do
-    if sample_timing?(sample_rate, sample_ordinal) do
-      record_timing(scope, stage, duration_us)
-    else
-      :ok
-    end
-  end
-
   @spec sample_timing?(non_neg_integer() | nil, integer()) :: boolean()
   def sample_timing?(sample_rate, _ordinal) when sample_rate in [nil, 1], do: true
   def sample_timing?(0, _ordinal), do: false

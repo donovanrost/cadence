@@ -163,31 +163,6 @@ defmodule Cadence.SpacecraftStore do
     end
   end
 
-  @doc "Serializes identity and reviewed framing changes against the same current spacecraft."
-  def with_locked_spacecraft(organization_id, mission_id, spacecraft_id, operation) do
-    Repo.transact(fn ->
-      row =
-        Repo.one(
-          from(row in SpacecraftRow,
-            where:
-              row.organization_id == ^organization_id and row.mission_id == ^mission_id and
-                row.spacecraft_id == ^spacecraft_id,
-            lock: "FOR UPDATE"
-          )
-        )
-
-      case row do
-        nil -> {:error, :spacecraft_not_found}
-        row -> operation.(SpacecraftRow.to_domain(row))
-      end
-    end)
-    |> ScopedReadUpdates.publish_result(
-      :spacecraft_configuration_changed,
-      organization_id,
-      mission_id
-    )
-  end
-
   @doc """
   Locks the given mission spacecraft in one statement, in id order (`FOR UPDATE`, so a single-row
   locker taking the same rows in the same order can't deadlock with it), and returns them by id.
@@ -428,18 +403,6 @@ defmodule Cadence.SpacecraftStore do
           (row.display_name == ^name and row.spacecraft_id > ^id)
       )
 
-  @doc "Scoped identity-only subquery for composing paged searches without materializing the fleet."
-  def display_name_ids_query(organization_id, mission_id, search) do
-    pattern = "%" <> Listing.escape_like(search) <> "%"
-
-    from(row in SpacecraftRow,
-      where:
-        row.organization_id == ^organization_id and row.mission_id == ^mission_id and
-          ilike(row.display_name, ^pattern),
-      select: row.spacecraft_id
-    )
-  end
-
   defp bounded_spacecraft_ids(spacecraft_ids) do
     ids = Enum.take(spacecraft_ids, @max_batch_size + 1)
 
@@ -577,14 +540,6 @@ defmodule Cadence.SpacecraftStore do
       when is_binary(organization_id) and is_binary(mission_id) do
     SpacecraftRow
     |> where([row], row.organization_id == ^organization_id and row.mission_id == ^mission_id)
-    |> active()
-    |> Repo.aggregate(:count, :spacecraft_id)
-  end
-
-  @doc "Counts spacecraft across an organization's missions without loading their records."
-  def count_organization_spacecraft(organization_id) when is_binary(organization_id) do
-    SpacecraftRow
-    |> where([row], row.organization_id == ^organization_id)
     |> active()
     |> Repo.aggregate(:count, :spacecraft_id)
   end

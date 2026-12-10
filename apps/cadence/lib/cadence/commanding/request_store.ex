@@ -53,7 +53,7 @@ defmodule Cadence.Commanding.RequestStore do
          ) do
       nil -> {:error, :command_approval_not_found}
       # #117 step 4b (api-ops on #639): a release's not_required record isn't an approval a
-      # read shows; it's the four-eyes record's (ApprovalDecisions), and the audit's with #239.
+      # read shows; it's the four-eyes record's, and the audit's with #239.
       %CommandApprovalRow{decision: "not_required"} -> {:error, :command_approval_not_found}
       %CommandApprovalRow{} = row -> {:ok, CommandApprovalRow.to_domain(row)}
     end

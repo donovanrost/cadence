@@ -83,14 +83,6 @@ defmodule Cadence.GroundNetworks.EphemerisReasons do
     "no_ready_route" => "No route to the provider is ready."
   }
 
-  @doc "The `failed` reason codes, in the order the docs list them."
-  @spec failed_codes() :: [binary()]
-  def failed_codes, do: Map.keys(@failed) |> Enum.sort()
-
-  @doc "The `not_ready` reason codes."
-  @spec not_ready_codes() :: [binary()]
-  def not_ready_codes, do: Map.keys(@not_ready) |> Enum.sort()
-
   @doc "The closed code of an upload failure: never the provider's own text."
   @spec failed_code(term()) :: binary()
   def failed_code(%ProviderError{category: category}),

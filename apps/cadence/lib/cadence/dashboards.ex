@@ -15,7 +15,6 @@ defmodule Cadence.Dashboards do
     Personalization
   }
 
-  defdelegate decode_document!(json), to: DocumentCodec, as: :decode!
   defdelegate decode_document(json), to: DocumentCodec, as: :decode
   defdelegate export_document(document), to: DocumentCodec, as: :encode
   def export_bundle(document, opts \\ []), do: DocumentCodec.encode_bundle(document, opts)
@@ -25,9 +24,6 @@ defmodule Cadence.Dashboards do
 
   def clone_document(organization_id, mission_id, dashboard_id, opts \\ []),
     do: Documents.clone(organization_id, mission_id, dashboard_id, opts)
-
-  def import_document(organization_id, mission_id, json, opts \\ []),
-    do: Documents.import(organization_id, mission_id, json, opts)
 
   defdelegate validate_document(document), to: Contracts
 

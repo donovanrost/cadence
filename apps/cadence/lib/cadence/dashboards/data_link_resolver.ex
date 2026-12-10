@@ -28,8 +28,6 @@ defmodule Cadence.Dashboards.DataLinkResolver do
 
   alias Cadence.Telemetry.SampleRecords
 
-  @supported_targets DataLink.resolvable_targets()
-
   @type inspector :: DataLinkInspector.t()
 
   @spec resolve(DataLink.t(), keyword()) :: {:ok, inspector()} | {:error, inspector()}
@@ -46,9 +44,6 @@ defmodule Cadence.Dashboards.DataLinkResolver do
          inspector(link, :missing, "Cannot resolve data link without #{format_key(reason)}.", [])}
     end
   end
-
-  @spec unsupported?(atom()) :: boolean()
-  def unsupported?(target), do: target not in @supported_targets
 
   @spec missing(binary() | nil) :: inspector()
   def missing(link_id) do
