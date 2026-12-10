@@ -7,8 +7,7 @@ defmodule CadenceWeb.Console.DashboardSettingsController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Dashboards
-  alias Cadence.Dashboards.{Document, Documents, Management}
+  alias Cadence.Dashboards.{Document, DocumentCodec, Documents, Management}
   alias Cadence.Reads.Dashboards.{Editor, ExecutionDiagnostics}
   alias CadenceWeb.Console.{ConfigJSON, DashboardActivity, DashboardDiagnostics, Problem}
 
@@ -51,8 +50,8 @@ defmodule CadenceWeb.Console.DashboardSettingsController do
     with true <-
            CadenceWeb.DashboardAuthorAuth.authorized?(scope, mission) || {:error, :forbidden},
          {:ok, %Document{} = document} <-
-           Dashboards.fetch_document_for_mode(scope.organization_id, mission, id, :edit),
-         {:ok, artifact} <- Dashboards.export_bundle(document, exported_by: user_id),
+           Documents.fetch_for_mode(scope.organization_id, mission, id, :edit),
+         {:ok, artifact} <- DocumentCodec.encode_bundle(document, exported_by: user_id),
          {:ok, _deployment} <-
            Management.record_deployment(
              scope.organization_id,

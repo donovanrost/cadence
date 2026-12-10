@@ -63,9 +63,6 @@ defmodule Cadence.Dashboards.DataLinkInspector do
   @spec statuses() :: [status()]
   def statuses, do: @statuses
 
-  @spec status?(term()) :: boolean()
-  def status?(status), do: status in @statuses
-
   @spec new(map() | t()) :: t()
   def new(attrs), do: normalize(attrs)
 

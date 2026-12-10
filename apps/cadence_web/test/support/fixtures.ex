@@ -3,6 +3,8 @@ defmodule CadenceWeb.TestFixtures do
 
   import ExUnit.Assertions
 
+  alias Cadence.Dashboards.Documents
+
   alias Cadence.Accounts.{
     OrganizationMembership,
     OrganizationMembershipRow,
@@ -177,7 +179,7 @@ defmodule CadenceWeb.TestFixtures do
     }
 
     assert {:ok, persisted} =
-             Cadence.Dashboards.persist_document(mission.organization_id, document)
+             Documents.persist(mission.organization_id, document)
 
     persisted
   end

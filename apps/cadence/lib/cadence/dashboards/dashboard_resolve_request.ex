@@ -42,14 +42,8 @@ defmodule Cadence.Dashboards.DashboardResolveRequest do
   @spec resolve_modes() :: [resolve_mode()]
   def resolve_modes, do: @resolve_modes
 
-  @spec resolve_mode?(term()) :: boolean()
-  def resolve_mode?(resolve_mode), do: resolve_mode in @resolve_modes
-
   @spec document_modes() :: [document_mode()]
   def document_modes, do: @document_modes
-
-  @spec document_mode?(term()) :: boolean()
-  def document_mode?(document_mode), do: document_mode in @document_modes
 
   @spec new(map() | t()) :: t()
   def new(attrs), do: normalize(attrs)

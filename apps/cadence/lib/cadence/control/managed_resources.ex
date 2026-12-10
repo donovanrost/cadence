@@ -36,14 +36,6 @@ defmodule Cadence.Control.ManagedResources do
     )
   end
 
-  @spec accept_requested_tsdb_backend(binary(), map(), keyword()) ::
-          {:ok, struct()} | {:error, term()}
-  def accept_requested_tsdb_backend(data_source_id, attrs \\ %{}, opts \\ []) do
-    with {:ok, request} <- ManagedResources.fetch_requested_tsdb_backend(data_source_id) do
-      accept(request, attrs, opts)
-    end
-  end
-
   @spec reconcile_tsdb_backend(binary(), map(), keyword()) :: {:ok, struct()} | {:error, term()}
   def reconcile_tsdb_backend(data_source_id, attrs \\ %{}, opts \\ []) do
     ManagedResources.reconcile_tsdb_backend(data_source_id, attrs, opts)

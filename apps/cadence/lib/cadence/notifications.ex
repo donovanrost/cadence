@@ -201,13 +201,4 @@ defmodule Cadence.Notifications do
   end
 
   defp decode_cursor(_token), do: {:error, :invalid_cursor}
-
-  @doc "Fetches a notification only inside its recipient boundary."
-  def fetch_notification_for_user(user_id, notification_id)
-      when is_binary(user_id) and is_binary(notification_id) do
-    case Repo.get_by(NotificationRow, user_id: user_id, notification_id: notification_id) do
-      nil -> {:error, :not_found}
-      row -> {:ok, NotificationRow.to_domain(row)}
-    end
-  end
 end

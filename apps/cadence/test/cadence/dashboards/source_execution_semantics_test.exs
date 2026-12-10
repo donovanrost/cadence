@@ -1,7 +1,8 @@
 defmodule Cadence.Dashboards.SourceExecutionSemanticsTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Dashboards
+  alias Cadence.Dashboards.Diagnostics
+  alias Cadence.Dashboards.DocumentCodec
 
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
@@ -62,7 +63,7 @@ defmodule Cadence.Dashboards.SourceExecutionSemanticsTest do
              executed_source_request_count: 2,
              skipped_source_request_count: 0,
              status_counts: %{cache_hit: 2}
-           } = Dashboards.summarize_dashboard_source_execution(second)
+           } = Diagnostics.summarize_source_execution(second)
   end
 
   test "summarizes stale source-result cache preflight semantics" do
@@ -1000,7 +1001,7 @@ defmodule Cadence.Dashboards.SourceExecutionSemanticsTest do
   defp load_fixture!(name) do
     @fixture_dir
     |> Path.join(name)
-    |> Dashboards.load_document!()
+    |> DocumentCodec.load!()
   end
 
   defp load_fixture_map!(name) do

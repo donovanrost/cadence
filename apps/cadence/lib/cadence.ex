@@ -14,11 +14,10 @@ defmodule Cadence do
   alias Cadence.ApplicationDispatch.BindingSet
   alias Cadence.ApplicationDispatch.DispatchDecision
   alias Cadence.ApplicationDispatch.Dispatcher
-  alias Cadence.Dashboards
+  alias Cadence.Dashboards.Diagnostics
   alias Cadence.Governance
   alias Cadence.Ingress.RawEvidence
   alias Cadence.Jobs
-  alias Cadence.Management.DataSources, as: DashboardDataSources
   alias Cadence.Missions
   alias Cadence.Ops.PointCatalog, as: OpsPointCatalog
   alias Cadence.Protocol.{PacketRecord, ProtocolAnomaly, TMFrameIngress, TransferFrameRecord}
@@ -28,7 +27,6 @@ defmodule Cadence do
   alias Cadence.SourceEndpoints
   alias Cadence.Telemetry.Profiler, as: TelemetryProfiler
   alias Cadence.Telemetry.RuntimeHealth
-  alias Cadence.Telemetry.Storage, as: TelemetryStorage
 
   @type processing_result :: %{
           raw_evidence: RawEvidence.t(),
@@ -44,12 +42,6 @@ defmodule Cadence do
   def list_ops_telemetry_points(organization_id, mission_id)
       when is_binary(organization_id) and is_binary(mission_id) do
     OpsPointCatalog.list_points(organization_id, mission_id)
-  end
-
-  @spec list_dashboard_data_realms(binary(), binary()) :: [binary()]
-  def list_dashboard_data_realms(organization_id, mission_id)
-      when is_binary(organization_id) and is_binary(mission_id) do
-    DashboardDataSources.list_data_realms(organization_id, mission_id)
   end
 
   @spec process_telemetry_ingress(RawEvidence.t(), BindingSet.t()) ::
@@ -398,14 +390,6 @@ defmodule Cadence do
     |> System.convert_time_unit(:native, :microsecond)
   end
 
-  @spec list_telemetry_observation_identity_decision_events(binary(), keyword()) :: [
-          Cadence.Telemetry.Storage.ObservationIdentityDecisionEvent.t()
-        ]
-  def list_telemetry_observation_identity_decision_events(observation_identity_id, opts \\ [])
-      when is_binary(observation_identity_id) and is_list(opts) do
-    TelemetryStorage.list_observation_identity_decision_events(observation_identity_id, opts)
-  end
-
   @spec runtime_health_snapshot() :: RuntimeHealth.snapshot()
   def runtime_health_snapshot do
     RuntimeHealth.snapshot()
@@ -416,7 +400,7 @@ defmodule Cadence do
           keyword() | map()
         ) :: [Cadence.OperationalEvents.Event.t()]
   def dashboard_source_capability_posture_events(result, opts \\ []) do
-    Dashboards.dashboard_source_capability_posture_events(result, opts)
+    Diagnostics.source_capability_posture_events(result, opts)
   end
 
   @spec record_dashboard_source_capability_postures(
@@ -424,7 +408,7 @@ defmodule Cadence do
           keyword() | map()
         ) :: {:ok, [Cadence.OperationalEvents.Event.t()]} | {:error, term()}
   def record_dashboard_source_capability_postures(result, opts \\ []) do
-    Dashboards.record_dashboard_source_capability_postures(result, opts)
+    Diagnostics.record_source_capability_postures(result, opts)
   end
 
   @spec list_dashboard_source_capability_posture_events(binary(), binary(), keyword()) :: [
@@ -432,12 +416,7 @@ defmodule Cadence do
         ]
   def list_dashboard_source_capability_posture_events(organization_id, mission_id, opts \\ [])
       when is_binary(organization_id) and is_binary(mission_id) and is_list(opts) do
-    Dashboards.list_dashboard_source_capability_posture_events(organization_id, mission_id, opts)
-  end
-
-  @spec reset_runtime_health() :: :ok
-  def reset_runtime_health do
-    RuntimeHealth.reset()
+    Diagnostics.list_source_capability_posture_events(organization_id, mission_id, opts)
   end
 
   @spec fetch_background_job(binary()) :: {:ok, Cadence.Jobs.Job.t()} | {:error, term()}

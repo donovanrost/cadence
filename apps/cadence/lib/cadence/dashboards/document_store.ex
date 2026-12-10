@@ -15,7 +15,7 @@ defmodule Cadence.Dashboards.DocumentStore do
     Contracts,
     DashboardSummary,
     Document,
-    DocumentMigration,
+    DocumentCodec,
     LifecycleEvent,
     RuntimeInvalidation,
     Version
@@ -94,7 +94,7 @@ defmodule Cadence.Dashboards.DocumentStore do
       when is_binary(organization_id) and is_binary(mission_id) and is_binary(dashboard_id) do
     case get_row(organization_id, mission_id, dashboard_id) do
       nil -> {:error, :dashboard_not_found}
-      %OpsDashboardRow{} = row -> fetch_or_migrate_row_document(row)
+      %OpsDashboardRow{} = row -> decode_row_document(row)
     end
   end
 
@@ -206,21 +206,12 @@ defmodule Cadence.Dashboards.DocumentStore do
         {:error, :dashboard_archived}
 
       %OpsDashboardRow{} = row ->
-        fetch_or_migrate_row_document(row)
+        decode_row_document(row)
     end
   end
 
-  defp fetch_or_migrate_row_document(%OpsDashboardRow{} = row) do
-    with {:ok, %DocumentMigration.Result{} = result} <-
-           row
-           |> row_document_map()
-           |> DocumentMigration.migrate_map() do
-      if result.changed? do
-        migrate_row_document(row, result)
-      else
-        {:ok, result.document}
-      end
-    end
+  defp decode_row_document(%OpsDashboardRow{} = row) do
+    row |> row_document_map() |> DocumentCodec.decode_map()
   end
 
   defp row_document_map(%OpsDashboardRow{} = row) do
@@ -614,39 +605,6 @@ defmodule Cadence.Dashboards.DocumentStore do
     end)
   end
 
-  defp migrate_row_document(
-         %OpsDashboardRow{} = row,
-         %DocumentMigration.Result{} = migration_result
-       ) do
-    versioned_document =
-      Document.put_version(migration_result.document, next_dashboard_version(row))
-
-    parent_version = OpsDashboardRow.latest_version(row)
-
-    opts = [
-      snapshot_kind: :migration,
-      change_summary: migration_change_summary(migration_result),
-      expected_version: parent_version
-    ]
-
-    with :ok <- validate_document(versioned_document),
-         {:ok, %Document{} = document} <-
-           update_document_with_version(
-             row,
-             versioned_document,
-             row.organization_id,
-             row.mission_id,
-             row.dashboard_id,
-             opts
-           ) do
-      invalidate_dashboard_runtime(document, :migrated)
-      {:ok, document}
-    else
-      {:error, reason} ->
-        {:error, reason}
-    end
-  end
-
   defp revert_row_with_version(
          %OpsDashboardRow{} = row,
          %Document{} = reverted_document,
@@ -719,11 +677,6 @@ defmodule Cadence.Dashboards.DocumentStore do
 
   defp snapshot_opts(opts) do
     Keyword.take(opts, [:snapshot_kind, :change_summary, :created_by])
-  end
-
-  defp migration_change_summary(%DocumentMigration.Result{} = result) do
-    "Migrated dashboard document from schema v#{result.source_schema_version} to v#{result.target_schema_version}: " <>
-      Enum.join(result.migrations, ", ")
   end
 
   defp revert_change_summary(%Version{} = source_version, opts) do

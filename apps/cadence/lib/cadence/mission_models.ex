@@ -161,16 +161,6 @@ defmodule Cadence.MissionModels do
     end
   end
 
-  @spec list_layers(binary() | nil, binary()) :: [Layer.t()]
-  def list_layers(organization_id, mission_id) when is_binary(mission_id) do
-    LayerRow
-    |> where([row], row.mission_id == ^mission_id)
-    |> organization_filter(organization_id)
-    |> order_by([row], asc: row.inserted_at, asc: row.layer_id)
-    |> Repo.all()
-    |> Enum.map(&LayerRow.to_domain/1)
-  end
-
   @doc """
   Holds `revision_ids` FOR SHARE until the caller's transaction ends, so a decision on one of them
   (`RevisionDecisions`, FOR UPDATE) waits: an activation approval that just checked the model gate

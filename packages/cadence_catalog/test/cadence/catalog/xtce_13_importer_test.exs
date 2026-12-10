@@ -2,7 +2,7 @@ defmodule Cadence.Catalog.Xtce13ImporterTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Catalog.Importers.Xtce13
-  alias Cadence.Catalog.MissionModel.{Compiler, Xtce13Exporter}
+  alias Cadence.Catalog.MissionModel.Compiler
   alias Cadence.Catalog.Source
 
   test "imports SpaceSystems, telemetry, algorithms, alarms, and commands into one graph" do
@@ -163,25 +163,6 @@ defmodule Cadence.Catalog.Xtce13ImporterTest do
              Xtce13.import(source(xml), %{import_run_id: "invalid-source"})
 
     assert diagnostic =~ "parameterTypeRef"
-  end
-
-  test "exports supported core deterministically and produces parseable XTCE" do
-    assert {:ok, imported} =
-             xtce_document()
-             |> source()
-             |> Xtce13.import(%{import_run_id: "import-xtce-export"})
-
-    assert [layer] = imported.bundle.declaration_layers
-    assert {:ok, compilation} = Compiler.compile([layer])
-
-    assert {:ok, first, first_diagnostics} = Xtce13Exporter.export(compilation.revision)
-    assert {:ok, second, second_diagnostics} = Xtce13Exporter.export(compilation.revision)
-
-    assert first == second
-    assert first_diagnostics == second_diagnostics
-    assert first =~ ~s(xmlns="http://www.omg.org/spec/XTCE/20250214")
-    assert first =~ ~s(<SpaceSystem name="POBC">)
-    assert :ok = Xtce13.validate(source(first))
   end
 
   defp declaration?(declarations, kind, qualified_name) do

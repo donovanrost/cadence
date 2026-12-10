@@ -1,14 +1,19 @@
 defmodule Cadence.Dashboards.DocumentCodec do
   @moduledoc """
-  Serialization, migration, and scope-safe copying for dashboard documents.
+  Serialization, version checking, and scope-safe copying for dashboard documents.
+
+  A raw document map without a `schema_version` is read as the current version
+  (DEC-D1-1); any other version is refused.
   """
 
-  alias Cadence.Dashboards.{Document, DocumentMigration}
+  alias Cadence.Dashboards.Document
+
+  @current_schema_version 1
 
   @spec decode!(binary()) :: Document.t()
   def decode!(json) when is_binary(json) do
-    case json |> Jason.decode!() |> DocumentMigration.migrate_map() do
-      {:ok, %DocumentMigration.Result{document: document}} ->
+    case json |> Jason.decode!() |> decode_map() do
+      {:ok, document} ->
         document
 
       {:error, reason} ->
@@ -19,8 +24,7 @@ defmodule Cadence.Dashboards.DocumentCodec do
   @spec decode(binary()) :: {:ok, Document.t()} | {:error, term()}
   def decode(json) when is_binary(json) do
     with {:ok, attrs} when is_map(attrs) <- Jason.decode(json),
-         {:ok, %DocumentMigration.Result{document: document}} <-
-           DocumentMigration.migrate_map(attrs) do
+         {:ok, %Document{} = document} <- decode_map(attrs) do
       {:ok, document}
     else
       {:ok, _not_a_document} -> {:error, :dashboard_document_must_be_an_object}
@@ -70,8 +74,33 @@ defmodule Cadence.Dashboards.DocumentCodec do
   @spec load!(Path.t()) :: Document.t()
   def load!(path) when is_binary(path), do: path |> File.read!() |> decode!()
 
-  @spec migrate_map(map()) :: DocumentMigration.result()
-  def migrate_map(attrs) when is_map(attrs), do: DocumentMigration.migrate_map(attrs)
+  @doc """
+  Builds a document from a raw map, refusing any `schema_version` but the current one.
+  """
+  @spec decode_map(map()) :: {:ok, Document.t()} | {:error, term()}
+  def decode_map(attrs) when is_map(attrs) do
+    case source_schema_version(attrs) do
+      {:ok, @current_schema_version} -> {:ok, Document.from_map(attrs)}
+      {:ok, version} -> {:error, {:unsupported_dashboard_document_schema_version, version}}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp source_schema_version(attrs) do
+    case map_value(attrs, :schema_version) do
+      nil -> {:ok, @current_schema_version}
+      version when is_integer(version) and version >= 0 -> {:ok, version}
+      version when is_binary(version) -> parse_schema_version(version)
+      version -> {:error, {:invalid_dashboard_document_schema_version, version}}
+    end
+  end
+
+  defp parse_schema_version(version) do
+    case Integer.parse(version) do
+      {parsed, ""} when parsed >= 0 -> {:ok, parsed}
+      _invalid -> {:error, {:invalid_dashboard_document_schema_version, version}}
+    end
+  end
 
   @spec copy_for_scope(Document.t(), binary(), binary(), keyword()) :: Document.t()
   def copy_for_scope(%Document{} = source, organization_id, mission_id, opts)
@@ -110,10 +139,7 @@ defmodule Cadence.Dashboards.DocumentCodec do
         {:error, :dashboard_export_binding_semantics_mismatch}
 
       true ->
-        case DocumentMigration.migrate_map(document_attrs) do
-          {:ok, %DocumentMigration.Result{document: document}} -> {:ok, document}
-          {:error, reason} -> {:error, reason}
-        end
+        decode_map(document_attrs)
     end
   end
 

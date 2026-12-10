@@ -68,38 +68,6 @@ defmodule Cadence.Catalog do
     end
   end
 
-  @spec update_database(binary(), binary(), binary(), map()) ::
-          {:ok, Database.t()} | {:error, term()}
-  def update_database(organization_id, mission_id, catalog_database_id, attrs)
-      when is_binary(organization_id) and is_binary(mission_id) and
-             is_binary(catalog_database_id) and is_map(attrs) do
-    with {:ok, %Database{} = existing} <-
-           fetch_database(organization_id, mission_id, catalog_database_id),
-         updated <-
-           Database.new(%{
-             catalog_database_id: existing.catalog_database_id,
-             organization_id: existing.organization_id,
-             mission_id: existing.mission_id,
-             name: Map.get(attrs, :name, existing.name),
-             slug: Map.get(attrs, :slug, existing.slug),
-             description: Map.get(attrs, :description, existing.description),
-             catalog_family: Map.get(attrs, :catalog_family, existing.catalog_family),
-             default_importer_key:
-               Map.get(attrs, :default_importer_key, existing.default_importer_key),
-             created_by: existing.created_by,
-             metadata: Map.get(attrs, :metadata, existing.metadata)
-           }),
-         %DatabaseRow{} = row <- Repo.get(DatabaseRow, catalog_database_id),
-         {:ok, %DatabaseRow{} = updated_row} <-
-           Repo.update(DatabaseRow.changeset(row, updated)) do
-      {:ok, DatabaseRow.to_domain(updated_row)}
-    else
-      nil -> {:error, :catalog_database_not_found}
-      {:error, %Changeset{} = changeset} -> {:error, changeset}
-      {:error, reason} -> {:error, reason}
-    end
-  end
-
   @spec fetch_database(binary(), binary(), binary()) :: {:ok, Database.t()} | {:error, term()}
   def fetch_database(organization_id, mission_id, catalog_database_id)
       when is_binary(organization_id) and is_binary(mission_id) and

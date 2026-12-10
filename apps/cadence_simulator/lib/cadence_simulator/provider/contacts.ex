@@ -95,17 +95,6 @@ defmodule CadenceSimulator.Provider.Contacts do
     |> Enum.map(&public/1)
   end
 
-  @spec list_internal(map()) :: [map()]
-  def list_internal(filters \\ %{}) do
-    Store.list(:contact)
-    |> Enum.filter(fn contact ->
-      Enum.all?(["run_id", "client_reference", "status"], fn key ->
-        filter = filters[key]
-        is_nil(filter) or filter == "" or contact[key] == filter
-      end)
-    end)
-  end
-
   @spec cancel(map(), binary(), keyword()) :: {:ok, map()} | {:error, term()}
   def cancel(run, id, opts \\ []) do
     with {:ok, contact} <- fetch_internal(id),

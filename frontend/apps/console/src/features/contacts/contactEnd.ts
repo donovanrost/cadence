@@ -70,9 +70,6 @@ const CADENCE_CANCELS: Readonly<
 /** History line: "Canceled by Mira K. at 12:58Z: “Its booking failed.”" (and U56's Cadence forms). */
 export function endedLine(e: ContactEnded, provider: string | null, now: Date): string {
   const what0 = e.kind === "ended_early" ? "Ended early" : "Canceled";
-  // ux U55: a legacy cancel without an action record says what's missing (U20), so it isn't
-  // read as Cadence's or the provider's.
-  if (e.at === null) return `${what0}; when, who and why weren't recorded.`;
   const at = short(e.at, now);
   const p = provider ?? "The provider";
   const cadence =

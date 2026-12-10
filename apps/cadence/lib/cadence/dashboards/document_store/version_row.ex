@@ -18,7 +18,7 @@ defmodule Cadence.Dashboards.DocumentStore.VersionRow do
     field(:dashboard_id, :string)
     field(:version, :integer)
     field(:document, :map)
-    field(:snapshot_kind, Ecto.Enum, values: [:draft_save, :publish, :revert, :migration])
+    field(:snapshot_kind, Ecto.Enum, values: [:draft_save, :publish, :revert])
     field(:parent_version, :integer)
     field(:based_on_version, :integer)
     field(:schema_version, :integer)

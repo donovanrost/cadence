@@ -319,13 +319,6 @@ defmodule Cadence.Accounts do
     |> Enum.map(&OrganizationInvitationRow.to_domain/1)
   end
 
-  @spec count_users() :: non_neg_integer()
-  def count_users do
-    UserRow
-    |> where([row], row.lifecycle_state == "active")
-    |> Repo.aggregate(:count, :user_id)
-  end
-
   @spec establish_organization_access(binary(), binary(), keyword()) ::
           {:ok, organization_access_result()} | {:error, term()}
   def establish_organization_access(email, organization_id, opts \\ [])

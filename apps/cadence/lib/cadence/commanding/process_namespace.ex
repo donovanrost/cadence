@@ -7,6 +7,8 @@ defmodule Cadence.Commanding.ProcessNamespace do
   Cadence's production process names.
   """
 
+  alias Cadence.Platform.ProcessNamespace, as: PlatformProcessNamespace
+
   @enforce_keys [
     :root_supervisor,
     :registry,
@@ -22,7 +24,7 @@ defmodule Cadence.Commanding.ProcessNamespace do
     :verifier_scheduler
   ]
 
-  @type registered_name :: atom() | {:global, term()} | {:via, module(), term()}
+  @type registered_name :: PlatformProcessNamespace.registered_name()
   @type t :: %__MODULE__{
           root_supervisor: registered_name(),
           registry: atom(),
@@ -43,33 +45,9 @@ defmodule Cadence.Commanding.ProcessNamespace do
   end
 
   @spec new!(keyword() | map()) :: t()
-  def new!(attributes) when is_list(attributes) or is_map(attributes) do
-    namespace = struct!(__MODULE__, attributes)
-
-    Enum.each(Map.from_struct(namespace), fn
-      {:registry, value} when is_atom(value) ->
-        :ok
-
-      {:registry, value} ->
-        raise ArgumentError, "registry must be an existing atom, got: #{inspect(value)}"
-
-      {_field, value} when is_atom(value) ->
-        :ok
-
-      {_field, {:global, _term}} ->
-        :ok
-
-      {_field, {:via, module, _term}} when is_atom(module) ->
-        :ok
-
-      {field, value} ->
-        raise ArgumentError,
-              "#{field} must be an existing atom or registered server name, got: #{inspect(value)}"
-    end)
-
-    namespace
-  end
+  def new!(attributes),
+    do: PlatformProcessNamespace.new!(__MODULE__, attributes, registered_names: true)
 
   @spec via(t(), term()) :: {:via, Registry, {atom(), term()}}
-  def via(%__MODULE__{registry: registry}, key), do: {:via, Registry, {registry, key}}
+  def via(%__MODULE__{registry: registry}, key), do: PlatformProcessNamespace.via(registry, key)
 end

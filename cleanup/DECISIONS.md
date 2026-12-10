@@ -113,3 +113,38 @@
 - Context: the edge had six states fed by append heartbeats (deleted in B1) and a deleted LiveView page's data attributes, so an empty live chart sat on SYNC forever.
 - Choice: two states. The chart exists because a snapshot arrived, so it reads LIVE; `TimeSeriesWidget` passes `stale` from `useConnection() !== "live"` and the edge reads STALE (stale colour, filled beacon, aria text). The heartbeat/arrival timers, `recordLiveActivity`, `appendSeriesPayload` and friends, and the cross-chart `#ops-dashboard-show-page` summary are deleted.
 - Consequence: only an empty live range draws the edge (live ranges with data are re-sent whole as time_mode "snapshot" and draw none), so STALE shows only there. A stale indicator for charts with data is left to the screen's own link banner.
+## DEC-D5-1: Public functions with no reference anywhere are dead; the sweep removes them with their orphaned helpers
+- Context: the xref scan lists modules only; the same rule (DEC-ORCH-1) applies to functions. A public function whose name appears nowhere in apps, packages, config, dev, scripts, docs or .github outside its own definition and spec is dead.
+- Choice: `cleanup/scripts/D5/remove_functions.exs` removes such functions (92 listed, 55 files) and the private helpers and aliases the compiler then reports unused. Excluded: Phoenix/Ecto/Mix generated or callback functions (`Repo`, `Endpoint`, `Router`, `Mailer`, `ConsoleSocket.drainer_spec/1`), the limits lane (tier 4, PLAN.md), the `ccsds` package surface, `CadenceSimulator.Provider` (called through `apply/3` in the coordinator), and public functions their own module still calls (`?`-ending names where the check saw a local use).
+- Consequence: none for downstream nodes; the function list is in the D5 report.
+
+## DEC-D5-2: `Credentials.SecretBackend` behaviour deleted
+- Context: it had one implementer (`EnvSecretBackend`); resolvers call a `{module, :fetch_material}` tuple or a function, never the behaviour, and the tests' doubles are anonymous functions.
+- Choice: delete the behaviour module and the `@behaviour`/`@impl` in `EnvSecretBackend`; reword the dashboards design doc sentence. `Secrets.ExternalBackend` stays: `provider_credentials.ex:285` returns it for `:external`.
+
+## DEC-ORCH-3: packages/* public API is library surface
+- Context: D5 found eight `packages/ccsds` modules used only by that package's tests (CFDP class 2 sender/receiver, UserOperation.Codec, EncapsulationPacket.Idle/Stream, Time.CDS/CUC codecs, Time.Correlation).
+- Choice: keep. `packages/*` are standalone protocol libraries; a standard's codec with tests isn't dead because the app doesn't call it yet. DEC-ORCH-1 applies to the apps. The user may overrule.
+
+## DEC-E3-1: One shared ProcessNamespace module, thin per-plane structs, no macro
+- Context: `Control`, `Runtime` and `Commanding` each had a `ProcessNamespace` struct with identical `new!/1` validation and `via/2`. They differed in field lists, `default/0`, Control's optional `pass_results_close_out`, and Commanding allowing `{:global, _}`/`{:via, _, _}` server names (except `registry`).
+- Choice: `Cadence.Platform.ProcessNamespace` (Platform is usable by all planes per the dependency policy) holds `new!(module, attrs, opts)` and `via(registry, key)`; `registered_names: true` enables Commanding's rule. Each plane keeps its struct, `default/0`, type and public `new!/1`, `via/2`, so no caller changes. Error messages are unchanged. No `use` macro: a plain function over `struct!/2` suffices.
+- Consequence: `Platform.ProcessNamespacesTest` pins every plane's default names, via-tuples and validation messages.
+
+## DEC-E2-1: Facade removed outright; no caller needed to keep a facade surface
+- Context: the 33 `Cadence.Dashboards` delegates were retargeted to `DocumentCodec`, `Documents`, `Contracts`, `Diagnostics`, `Personalization` and `Lifecycle` (map in `cleanup/scripts/E2/retarget.py`). Callers in `cadence_web` and `dev/` already reached other `Cadence.Dashboards.*` modules, and the architecture check reports no new edges, so no minimal facade surface was kept.
+- The facade supplied `opts \\ []` defaults the services lack; callers now pass `[]` explicitly (`cleanup/scripts/E2/add_default_opts.py`).
+- Renames on the way: `DocumentCodec.migrate_map/1` is now `decode_map/1` and returns `{:ok, Document.t()}`.
+
+## DEC-E2-2: `DocumentMigration` folded into `DocumentCodec`; `:migration` snapshot kind removed
+- The migration-snapshot path in `DocumentStore` (Result handling, `snapshot_kind: :migration`, `migration_change_summary`, the `:migrated` invalidation) was unreachable after D1 and is deleted, together with `DocumentMigration` and its `Result` struct. `DocumentCodec.decode_map/1` keeps the DEC-D1-1 behaviour: a missing `schema_version` is current, any other version is refused.
+- `:migration` is also gone from `Version.snapshot_kind`, the `VersionRow` Ecto.Enum and the `StatelessAuthoring` version kind. The console's `contracts.ts` vocabulary still lists `"migration"`; harmless, left for a frontend node.
+- Deleted the dashboard_settings test "legacy document migration cannot silently replace the version a command observed": it asserted only the removed migration bump.
+
+## DEC-ORCH-4: M1 runs the local gate only (user, 2026-12-10)
+- The user chose to skip M1's full suites. They run once, at M2. M1 is closed on the full local gate (`GATE_ALL_TESTS=1 cleanup/gate all`, 22/22 green at 752060d10) and the per-node targeted tests. Nodes that depend on M1 (F2a-c, E1, E4) proceed.
+
+## DEC-ORCH-5: B3b design approved, without B3b2
+- Approved: B3b steps 0-7 as designed in `cleanup/nodes/B3b.md` (platform/segment_archive, plain modules, `file_system/`, the unprefixed `archive_segment_*` error tags, and ingress empty-day-directory pruning as its own commit).
+- Added: fix B3b's bug 10. The ingress writer takes a new segment id on every flush attempt, so a flush that stores the object but fails to index it leaves an orphan file that retention never sweeps. Retain the segment id across retries, as record does, and add a failing-first test.
+- Not now: B3b2 (moving ingress onto record's per-mission group-commit writer). `Runtime.Ingress` is live (`DevIngestController` -> `Control.Ingress` -> `Runtime.Ingress.process_and_persist`), and the change reshapes the ingest path's concurrency, which needs full suites and a scale check. Logged in LANDING.md as a proposal for the platform Head.

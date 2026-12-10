@@ -19,7 +19,6 @@ defmodule Cadence.Reads.ProtocolAnomalies do
   @default_limit 100
   @max_limit 200
   @default_window_s 24 * 3600
-  @max_window_s 31 * 24 * 3600
 
   # What an anomaly's metadata may say on the wire, per kind: an allowlist, so the console never
   # depends on (or leaks) whatever a writer puts there.
@@ -30,10 +29,6 @@ defmodule Cadence.Reads.ProtocolAnomalies do
     "relay_origin_archived" => ~w(origin_spacecraft_id origin_endpoint_id packets),
     "scid_mismatch" => ~w(expected_scid observed_scid)
   }
-
-  @doc "The window every read defaults to, and its cap, in seconds."
-  @spec window_bounds() :: {pos_integer(), pos_integer()}
-  def window_bounds, do: {@default_window_s, @max_window_s}
 
   @doc """
   One page, newest first. Filters: `:kinds` (strings from `ProtocolAnomaly.kinds/0`),

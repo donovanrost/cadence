@@ -1,7 +1,7 @@
 defmodule Cadence.Dashboards.EngineFixtures do
   @moduledoc false
 
-  alias Cadence.Dashboards
+  alias Cadence.Dashboards.DocumentCodec
 
   alias Cadence.Dashboards.{DashboardResolveRequest, Document}
 
@@ -231,7 +231,7 @@ defmodule Cadence.Dashboards.EngineFixtures do
   def load_fixture!(name) do
     @fixture_dir
     |> Path.join(name)
-    |> Dashboards.load_document!()
+    |> DocumentCodec.load!()
   end
 
   def mixed_latest_and_history_document do

@@ -1,7 +1,6 @@
 defmodule Cadence.GroundNetworks.ProviderContext do
   @moduledoc "Provider-neutral control-plane context for one mission provider binding."
 
-  alias Cadence.Contacts.ProviderProfile
   alias Cadence.GroundNetworks.{MissionProvider, ProviderAccountVersion, ProviderCapabilities}
 
   @type t :: %__MODULE__{
@@ -46,24 +45,6 @@ defmodule Cadence.GroundNetworks.ProviderContext do
          metadata: value(attrs, :metadata, %{})
        }}
     end
-  end
-
-  @doc "Temporary bridge until Stage 2 mission Provider persistence replaces ProviderProfile setup."
-  @spec from_provider_profile(ProviderProfile.t()) :: {:ok, t()} | {:error, term()}
-  def from_provider_profile(%ProviderProfile{} = profile) do
-    scheduling = scheduling_config(profile)
-
-    new(%{
-      provider_ref: profile.provider_profile_id,
-      organization_id: profile.organization_id,
-      mission_id: profile.mission_id,
-      client_key: scheduling["client"],
-      base_url: scheduling["base_url"],
-      credential_ref: scheduling["credential_ref"],
-      environment_ref: scheduling["environment_ref"] || scheduling["run_id"],
-      capabilities: scheduling["capabilities"],
-      metadata: profile.metadata
-    })
   end
 
   @doc "Builds the exact provider control-plane context for a Mission Provider version."
@@ -128,10 +109,6 @@ defmodule Cadence.GroundNetworks.ProviderContext do
          }
        }}
     end
-  end
-
-  defp scheduling_config(%ProviderProfile{configuration: configuration}) do
-    Map.get(configuration, "scheduling", Map.get(configuration, :scheduling, %{}))
   end
 
   defp normalize_capabilities(nil), do: {:ok, nil}
