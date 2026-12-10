@@ -8,6 +8,7 @@ import { hasData } from "../model/widget-data.ts";
 import { snapshotSeries } from "../model/snapshot-series.ts";
 import { chartSentence } from "../model/chart-sentence.ts";
 import { PICK_CHART_RANGE } from "../model/chart-range.ts";
+import { useConnection } from "@/live";
 
 /** Time series on the ported uPlot engine, from the snapshot's decimated envelope frames. */
 const props = defineProps<{
@@ -36,6 +37,8 @@ const series = computed(() => {
     return null;
   }
 });
+/** A chart's live edge reads STALE while the socket isn't live (CLAUDE.md UI rule 4). */
+const connection = useConnection();
 /**
  * No samples in range (ux, Overlays): the chart still draws its frame (x axis from the range, the
  * stale hatch, bands and marks) under a caption that never says why, since dropped and never sent
@@ -69,8 +72,7 @@ const annotations = computed(() =>
     ends_at_ms: a.ends_at_ms,
   })),
 );
-// Every refresh delivers a complete snapshot (moving window included). Append mode would wait
-// for a stream heartbeat the console doesn't send yet (plan: live step 3).
+// Every refresh delivers a complete snapshot (moving window included).
 const timeMode = computed(() =>
   liveEmpty.value
     ? "live"
@@ -128,6 +130,7 @@ const optional = computed(() => {
       :data_realm="context.realm"
       :data_view="context.data_view"
       :engine_backed="true"
+      :stale="connection !== 'live'"
       :selectable="pickRange !== null"
       @range="pickRange?.($event)"
       v-bind="optional"

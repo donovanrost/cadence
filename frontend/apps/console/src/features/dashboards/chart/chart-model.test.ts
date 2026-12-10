@@ -68,13 +68,14 @@ test("aligns series and explicit gaps, preserves point evidence, and pairs envel
   });
   expect(model.seriesList.map((series) => series.id)).toEqual(["voltage", "temperature"]);
 });
-test("series appends and window trimming keep interval overlaps and drop points before the window", () => {
+test("window trimming keeps interval overlaps and drops points before the window", () => {
   const model = new ChartModel({
     ...input,
     time_mode: "live",
     backfill: [
       [1_000, 1],
       [60_000, 2],
+      [120_000, 3],
     ],
     event_markers: [
       event("past", 1_000),
@@ -82,7 +83,6 @@ test("series appends and window trimming keep interval overlaps and drop points 
       event("late", 110_000),
     ],
   });
-  expect(model.appendSeriesPayload([[120_000, 3]])).toBe(true);
   expect(model.advanceLiveWindow(120_000)).toBe(true);
   model.trimToWindow();
   expect(model.plotData()).toEqual([

@@ -7,6 +7,7 @@ import "./chart.css";
 const props = withDefaults(defineProps<TelemetryChartProps>(), {
   edit_mode: false,
   selectable: false,
+  stale: false,
   show_min_max_band: true,
   legend_mode: "auto",
   line_width: "normal",

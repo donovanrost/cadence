@@ -83,7 +83,6 @@ export class TelemetryChartController {
     const rebuild = plotSignature(previous) !== plotSignature(next);
     this.snapshotSignature = signature;
     this.surface.model = next;
-    this.live.reset();
     if (rebuild) this.rebuild();
     else {
       this.surface.chart.setData(next.plotData());

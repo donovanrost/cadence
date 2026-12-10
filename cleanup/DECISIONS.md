@@ -109,3 +109,7 @@
   `to`. Binding rows have no page of their own (the Reads-from cell already links to the source),
   so their first cell stays text. The two bindings tables stay separate (F5b). SourceBindings' a11y
   A5 fallback now targets `[data-binding-actions] button` instead of the old Switch button.
+## DEC-B1b-1: A live chart's edge is LIVE or STALE; the socket decides
+- Context: the edge had six states fed by append heartbeats (deleted in B1) and a deleted LiveView page's data attributes, so an empty live chart sat on SYNC forever.
+- Choice: two states. The chart exists because a snapshot arrived, so it reads LIVE; `TimeSeriesWidget` passes `stale` from `useConnection() !== "live"` and the edge reads STALE (stale colour, filled beacon, aria text). The heartbeat/arrival timers, `recordLiveActivity`, `appendSeriesPayload` and friends, and the cross-chart `#ops-dashboard-show-page` summary are deleted.
+- Consequence: only an empty live range draws the edge (live ranges with data are re-sent whole as time_mode "snapshot" and draw none), so STALE shows only there. A stale indicator for charts with data is left to the screen's own link banner.
