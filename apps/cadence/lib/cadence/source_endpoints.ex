@@ -308,6 +308,28 @@ defmodule Cadence.SourceEndpoints do
     |> Map.new()
   end
 
+  @doc """
+  The spacecraft each endpoint belongs to, for a scoped set of endpoints in one read:
+  `%{source_endpoint_id => spacecraft_id}`; an unknown endpoint, or one with no spacecraft, is absent.
+  """
+  def spacecraft_ids(organization_id, mission_id, ids) when is_list(ids) do
+    ids
+    |> Enum.filter(&is_binary/1)
+    |> Enum.uniq()
+    |> Enum.chunk_every(500)
+    |> Enum.flat_map(fn chunk ->
+      Repo.all(
+        from(row in SourceEndpointRow,
+          where:
+            row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+              row.source_endpoint_id in ^chunk and not is_nil(row.spacecraft_id),
+          select: {row.source_endpoint_id, row.spacecraft_id}
+        )
+      )
+    end)
+    |> Map.new()
+  end
+
   @doc "Locks an exact bounded target through command preview or creation."
   def fetch_command_authoring_target(organization_id, mission_id, endpoint_id) do
     if Repo.in_transaction?() do

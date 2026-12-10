@@ -65,3 +65,15 @@
 - Choice: `packages/apogee-ui/src/status.ts` (which already owns `OpState` and `stateWord`) exports `Severity` (critical | caution | nominal | info), `SEVERITY_STATE` (tone), `SEVERITY_WORD` (long word) and `SEVERITY_FILL` (strip fill); all keyed by the union, re-exported through `@/ui`. Short and long forms are separate maps; no copy disagreed beyond that. Narrower vocabularies (alarm, limit state, condition) index the same maps; `no_data` and the action queue's `stale`/`off` stay as local tones on top.
 - Left alone on purpose: fleet state (`FleetMatrix` CELL, `ConstellationDots`, `PlaneRing`: background classes and a different union with stale/never_heard), readiness severity (blocker/optional), command significance (`palette/sources.ts`).
 - JSON text: `jsonValue` (parse or `undefined`) and `jsonText` (strings unquoted, else as written) in `apps/console/src/api/json.ts`, via `@/api`.
+## DEC-B2-1: group-level endpoints replace the per-request brief and encoding reads
+- Context: the console fetched `GET /command-requests/:id/brief` once per member (up to 40 targets x positions) and `.../encoding` once per stack position.
+- Choice: `GET /command-groups/:id/briefs` (paged by target: `limit` default 40, max 100, `cursor`, `positions`) and `GET /command-groups/:id/encodings` (one entry per stack position, from the first target's requests). The per-request endpoints, route entries and controller actions are removed: nothing else used them (console, docs, tests, e2e grepped).
+- Consequence: `CommandBrief.brief/3` and `CommandEncodingPreview.preview/3` are gone; `CommandBrief.describe/3` stays. Docs (`commanding.md`, `docs/authz/*`) updated.
+
+## DEC-B2-2: the new fetchers stay beside their readers, not in `groups/api.ts`
+- Context: the brief asks for one function per endpoint in the commands `api.ts`; `groups/api.ts` is exactly 400 lines (the file cap) and the readers for these two endpoints already live in `request/brief.ts` and `groups/encoding.ts`, as `groups/series.ts` holds `fetchVerifierSeries`.
+- Choice: `fetchGroupBriefs` in `request/brief.ts`, `fetchGroupEncodings` in `groups/encoding.ts`.
+
+## DEC-B2-3: the aggregate does what the per-member read did, with the same rules, and reads bases once per revision and command
+- Context: the per-member brief resolved the command basis per request. `RequestValidation.resolve_keyed/3` (used by the group show read) reads it once per distinct (revision, command).
+- Choice: use `resolve_keyed`; current values come from one `CurrentValueStore.latest_values_for_mission(point_ids:, spacecraft_ids:)` read reduced to the newest sample per spacecraft and point (`LatestProjectionOrder`, the store's own order); prior requests from one window query (`RequestStore.newest_by_pair/5`); `reached_target` from one release-attempt read, one realized-contact read and one endpoint-owner read (`ReleaseTargetGuard.contact_owned/3` is the same rule as `contact/4`, which now delegates to it).

@@ -41,6 +41,46 @@ defmodule Cadence.Commanding.RequestStore do
     |> Enum.map(&CommandRequestRow.to_domain/1)
   end
 
+  @doc """
+  The newest `per_pair` requests of each (source endpoint, command) pair named, in one query (a
+  window over the pair, newest first): `%{{source_endpoint_ref, command_id} => [request]}`. Asking
+  for the cross product of `refs` and `command_ids` reads pairs nobody asked for; the caller keeps
+  the ones it wants.
+  """
+  @spec newest_by_pair(binary(), binary(), [binary()], [binary()], pos_integer()) ::
+          %{{binary(), binary()} => [CommandRequest.t()]}
+  def newest_by_pair(_org, _mission, [], _command_ids, _per_pair), do: %{}
+  def newest_by_pair(_org, _mission, _refs, [], _per_pair), do: %{}
+
+  def newest_by_pair(organization_id, mission_id, refs, command_ids, per_pair) do
+    ranked =
+      from(row in CommandRequestRow,
+        where:
+          row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+            row.source_endpoint_ref in ^refs and row.command_id in ^command_ids,
+        select: %{
+          id: row.command_request_id,
+          rank:
+            over(fragment("row_number()"),
+              partition_by: [row.source_endpoint_ref, row.command_id],
+              order_by: [desc: row.requested_at, desc: row.command_request_id]
+            )
+        }
+      )
+
+    from(row in CommandRequestRow,
+      join: ranked in subquery(ranked),
+      on: ranked.id == row.command_request_id,
+      where:
+        row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+          ranked.rank <= ^per_pair,
+      order_by: [desc: row.requested_at, desc: row.command_request_id]
+    )
+    |> Repo.all()
+    |> Enum.map(&CommandRequestRow.to_domain/1)
+    |> Enum.group_by(&{&1.source_endpoint_ref, &1.command_id})
+  end
+
   @spec fetch_approval(binary(), binary(), binary()) ::
           {:ok, CommandApproval.t()} | {:error, term()}
   def fetch_approval(organization_id, mission_id, command_approval_id)
