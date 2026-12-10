@@ -181,6 +181,15 @@ defmodule Cadence.Protocol.RecordArchive.WriterTest do
     assert :ok = Task.await(reset, 5_000)
   end
 
+  test "stats expose exactly the record key set", %{policy: policy, unique: unique} do
+    keys = ~w(avg_batches_per_flush avg_flush_us avg_segment_bytes backpressured? batches_flushed
+              flush_count flush_failure_count flush_total_us flushed_bytes_total flushed_count
+              last_completed_at last_error last_flush_error oldest_buffered_age_ms processing?
+              queue_depth segment_count)a
+
+    assert policy |> RecordArchive.stats(mission(unique, 90)) |> Map.keys() |> Enum.sort() == keys
+  end
+
   defp wait_for_mailbox(pid, count) do
     case Process.info(pid, :message_queue_len) do
       {:message_queue_len, len} when len >= count -> :ok
