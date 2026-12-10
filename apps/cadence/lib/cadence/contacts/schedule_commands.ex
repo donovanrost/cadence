@@ -1,6 +1,5 @@
 defmodule Cadence.Contacts.ScheduleCommands do
-  @moduledoc "Reviewed scheduling commands shared by durable operations and legacy host adapters."
-  alias Cadence.JSONBoundary
+  @moduledoc "Reviewed scheduling commands shared by durable operations and the console's scheduling endpoints."
   alias Cadence.Auth.Policy
   alias Cadence.Comms.TransportStore
   alias Cadence.ContactPlanning.OpportunityCapability
@@ -15,6 +14,7 @@ defmodule Cadence.Contacts.ScheduleCommands do
     UplinkLegs
   }
 
+  alias Cadence.JSONBoundary
   alias Cadence.Missions
 
   @search_fields ~w(spacecraft_id route_key starts_at ends_at)
