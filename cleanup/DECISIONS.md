@@ -30,3 +30,24 @@
 - Context: DEC-C1-1 kept `legacy_baseline/3` as the default baseline. Production always passes the option.
 - Choice: `Comparison.run/6` takes `opts` without a default and reads `baseline_revision_id:` with `Keyword.fetch!`; `legacy_baseline/3` and `baseline_revision/4` (including the "first other approved revision" fallback) are deleted. Tests and fixtures pass `MissionModelFixtures.active_baseline/3` (the active revision, nil when none or when it is the candidate). All 116 targeted tests passed, so none relied on the approved-revision fallback.
 - Consequence: none downstream.
+
+## DEC-F1-1: Time formatters take `Instant` (Date | ISO string | epoch ms); existing ones widened
+- Context: call sites hold ISO strings (decoded `timestamp`) and ms numbers; the kit took `Date` only, so each site sliced the string instead.
+- Choice: one exported type `Instant`; `formatClock/HourMinute/Absolute/Short/DayTime/Countdown/Relative/Met` now accept it (Date callers unchanged). Strings are parsed and shown in UTC, so an offset (`+02:00`) is converted, where `slice(11, 16)` copied the local digits. A bare `2026-11-15` day reads as 00:00 UTC, so `formatWhen(at, "2026-11-15")` means "that day".
+- Null and invalid input: as before, not guarded (an invalid time prints `NaN`). Decoders already guarantee valid timestamps; callers keep their own `x ? fmt(x) : fallback`.
+- Consequence for F2a-c: replace `${iso.slice(11, 16)}Z` with `formatHourMinute(iso)` directly, no `new Date(...)`.
+
+## DEC-F1-2: Output changes where a hand-rolled copy broke the rules (tests may change in F2)
+- Missing `Z` or local time: `replan/windowMeta.ts` and `investigate/passes/PassesTab.vue` (`short`) print `HH:MM` with no `Z`; `telemetry/window.ts:62` prints `YYYY-MM-DD HH:MM` with no `Z`; `dashboards/model/time-range.ts:formatUtc` prints `YYYY-MM-DD HH:MM:SS` then the caller appends ` UTC`; `dashboards/chart/chart-annotation-tooltip.ts:95` uses `toLocaleString(undefined, ...)`, which is the viewer's local time zone. The formatters print the §4 forms with `Z` (`formatWhen`, `formatAbsolute`; `formatUtc` callers drop the ` UTC` suffix).
+- `contacts/singleBookings.ts:expiryWords` prints `T−14:32`; §4 says `T−hh:mm:ss`. Use `formatCountdown(expiresAt, now)` (`T−00:14:32`); keep the `soon` (< 120 s) logic in the caller.
+- Day labels: `scheduling/names.ts:dayLabel` and `SubmitSheet.vue` print a 2-digit day (`TUE 05 NOV`, `05 NOV`) where `day-strip.ts`, `supersedes.ts` and `review/DailyPanel.vue` print it unpadded. The kit is unpadded (`5 Nov`); callers that upper-case keep `.toUpperCase()`. They no longer call `toLocaleDateString("en-GB")`, whose comma and spacing vary by ICU build (each call site stripped the comma).
+- Day labels are the one place the kit uses fixed English month and weekday words instead of `Intl`, so output cannot vary by runtime.
+
+## DEC-F1-3: What the kit does not replace
+- `changes/kindSchema.ts:formatSeconds` (`0h 01m 30s`, always hours) round-trips with that file's `parseDuration`; it differs from `formatDuration` for every value under an hour and for hours with seconds. Stays feature-local; F2c may delete it only together with `parseDuration`'s expectations.
+- `dashboards/chart/chart-plot.ts` axis tick labels (`HH:MM`, `HH:MM:SS`, `MM-DD` chosen by tick increment) are deliberately compact and Z-less. F2b: `MM-DD` via `formatMonthDay`, `HH:MM:SS` via `formatClock`; the `HH:MM` tick keeps its `getUTCHours` arithmetic (the rule does not flag it, and a `Z` on every tick would be noise).
+- Template-expression hits that ast-grep cannot see (`scheduling/PlanStatePanel.vue:139`, `investigate/telemetry/ValuesPanel.vue:104`) are not in the baseline; F2a/F2b convert them anyway.
+
+## DEC-F1-4: The guard is an ast-grep rule with a per-file ignore baseline
+- Rule `hand-rolled-time-format` (frontend/ast-grep/rules) flags `.slice(11, 16|19|13)`, `(5, 10|19)`, `(0, 10|16|19)`, `.slice(5)` on receivers named like days or times, and any `.toLocaleString/DateString/TimeString(...)` in `apps/console/src`. Its `ignores` list is the 98 files that offend today; `ast-grep/migration-baselines.json` lists the same files and `tools/structural-rules.test.mjs` fails if the rule's ignores grow past the baseline. Same ratchet as rules A/B: converting a file means deleting it from both lists. A batch is done when its folders have no entry left; F2c also empties `migration-baselines.json["hand-rolled-time-format"]` to `[]` and removes the ignores block.
+- Receivers matching `events|rows|items|list` are exempt from the `slice(0, 10)` pattern (page of an array).

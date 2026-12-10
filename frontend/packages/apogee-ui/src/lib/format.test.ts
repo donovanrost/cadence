@@ -1,9 +1,26 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
   formatAbsolute,
+  formatBytes,
+  formatClock,
+  formatClockMillis,
   formatCount,
   formatCountdown,
+  formatDayMonth,
+  formatDayTime,
   formatDuration,
+  formatHourMinute,
+  formatHourMinuteRange,
+  formatIsoDay,
+  formatMiB,
+  formatMinuteSecond,
+  formatMonthDay,
+  formatShort,
+  formatSpan,
+  formatWeekdayDay,
+  formatWeekdayDayMonth,
+  formatWhen,
+  isSameUtcDay,
   initials,
   plural,
 } from "./format.ts";
@@ -35,5 +52,75 @@ describe("format", () => {
   it("derives initials", () => {
     expect(initials("Donovan Rost")).toBe("DR");
     expect(initials("admin@example.com")).toBe("AD");
+  });
+
+  it("takes a Date, an ISO string or epoch milliseconds, and shows UTC", () => {
+    const iso = "2026-10-23T02:41:17Z";
+    for (const when of [at, iso, at.getTime()]) {
+      expect(formatHourMinute(when)).toBe("02:41Z");
+      expect(formatClock(when)).toBe("02:41:17");
+      expect(formatShort(when)).toBe("10-23 02:41Z");
+      expect(formatDayTime(when)).toBe("10-23 02:41:17Z");
+    }
+    // An offset is converted to UTC, not copied.
+    expect(formatHourMinute("2026-10-23T04:41:17+02:00")).toBe("02:41Z");
+    expect(formatCountdown("2026-10-23T02:45:29Z", iso)).toBe("T−00:04:12");
+  });
+
+  it("names the UTC day, month-day and same-day test", () => {
+    expect(formatIsoDay("2026-10-23T23:59:59Z")).toBe("2026-10-23");
+    expect(formatIsoDay("2026-10-23")).toBe("2026-10-23");
+    expect(formatMonthDay("2026-01-05T00:00:00Z")).toBe("01-05");
+    expect(isSameUtcDay("2026-10-23T00:00:00Z", "2026-10-23T23:59:59Z")).toBe(true);
+    expect(isSameUtcDay("2026-10-23T23:59:59Z", "2026-10-24T00:00:00Z")).toBe(false);
+  });
+
+  it("drops the day only on the day of now", () => {
+    const now = new Date("2026-10-23T12:00:00Z");
+    expect(formatWhen("2026-10-23T02:41:17Z", now)).toBe("02:41Z");
+    expect(formatWhen("2026-10-24T02:41:17Z", now)).toBe("10-24 02:41Z");
+    expect(formatWhen("2026-10-23T02:41:17Z", "2026-10-23")).toBe("02:41Z");
+    expect(formatWhen("2026-10-23T02:41:17Z", "2026-10-22")).toBe("10-23 02:41Z");
+  });
+
+  it("formats a window with one Z, and with days when it crosses midnight", () => {
+    expect(formatHourMinuteRange("2026-11-15T03:10:00Z", "2026-11-15T03:19:59Z")).toBe(
+      "03:10–03:19Z",
+    );
+    expect(formatSpan("2026-11-15T03:10:00Z", "2026-11-15T04:00:00Z")).toBe("03:10–04:00Z");
+    expect(formatSpan("2026-11-14T22:00:00Z", "2026-11-15T02:00:00Z")).toBe(
+      "11-14 22:00–11-15 02:00Z",
+    );
+  });
+
+  it("shows a sample time to the millisecond", () => {
+    expect(formatClockMillis("2026-11-15T02:08:11.204Z")).toBe("02:08:11.204Z");
+    expect(formatClockMillis("2026-11-15T02:08:11Z")).toBe("02:08:11.000Z");
+  });
+
+  it("labels days in UTC with fixed English words", () => {
+    expect(formatDayMonth("2026-11-05")).toBe("5 Nov");
+    expect(formatWeekdayDay("2026-11-17")).toBe("Tue 17");
+    expect(formatWeekdayDayMonth("2026-11-17")).toBe("Tue 17 Nov");
+    expect(formatWeekdayDayMonth("2026-11-15T23:30:00Z")).toBe("Sun 15 Nov");
+    expect(formatWeekdayDayMonth("2026-12-31T00:00:00Z")).toBe("Thu 31 Dec");
+  });
+
+  it("counts a short wait as m:ss, rounding up and never negative", () => {
+    expect(formatMinuteSecond(18)).toBe("0:18");
+    expect(formatMinuteSecond(0.2)).toBe("0:01");
+    expect(formatMinuteSecond(65)).toBe("1:05");
+    expect(formatMinuteSecond(872)).toBe("14:32");
+    expect(formatMinuteSecond(3725)).toBe("62:05");
+    expect(formatMinuteSecond(-4)).toBe("0:00");
+  });
+
+  it("formats byte sizes in decimal and limits in MiB", () => {
+    expect(formatBytes(900)).toBe("900 B");
+    expect(formatBytes(412_000)).toBe("412 KB");
+    expect(formatBytes(1_800_000)).toBe("1.8 MB");
+    expect(formatBytes(4_100_000_000)).toBe("4.1 GB");
+    expect(formatMiB(52_428_800)).toBe("50 MiB");
+    expect(formatMiB(1_572_864)).toBe("1.5 MiB");
   });
 });

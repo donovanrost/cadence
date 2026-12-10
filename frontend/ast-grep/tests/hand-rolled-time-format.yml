@@ -1,0 +1,23 @@
+{
+  "id": "hand-rolled-time-format",
+  "valid":
+    [
+      "const t = formatHourMinute(iso);",
+      "const w = formatWhen(iso, now);",
+      "const n = formatCount(total);",
+      "const page = value.events.slice(0, 10);",
+      "const tail = name.slice(5);",
+      "const head = color.slice(5, -1);",
+    ],
+  "invalid":
+    [
+      "const t = `${iso.slice(11, 16)}Z`;",
+      "const t = at.slice(11, 19);",
+      "const d = starts_at.slice(5, 10);",
+      "const d = new Date().toISOString().slice(0, 10);",
+      "const d = day.slice(5);",
+      "const s = n.toLocaleString('en-US');",
+      "const s = d.toLocaleDateString('en-GB', { timeZone: 'UTC' });",
+      "const s = d.toLocaleTimeString();",
+    ],
+}
