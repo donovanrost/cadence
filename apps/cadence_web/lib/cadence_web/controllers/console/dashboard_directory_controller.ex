@@ -11,7 +11,6 @@ defmodule CadenceWeb.Console.DashboardDirectoryController do
 
   require Logger
 
-  alias Cadence.Dashboards
   alias Cadence.Dashboards.Personalization
 
   alias Cadence.Dashboards.{
