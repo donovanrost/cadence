@@ -2,9 +2,9 @@ defmodule Cadence.Projections.DerivedTelemetryLatestValuesTest do
   alias Cadence.Jobs.Runner, as: JobRunner
 
   alias Cadence.Control.DerivedTelemetry, as: DerivedTelemetryService
+  alias Cadence.DerivedTelemetry.Store, as: DerivedTelemetryStore
   alias Cadence.Jobs
   alias Cadence.Projections.DerivedTelemetryLatestValues
-  alias Cadence.DerivedTelemetry.Store, as: DerivedTelemetryStore
   use Cadence.DataCase, async: false
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}

@@ -2,8 +2,8 @@ defmodule Cadence.LimitsTest do
   alias Cadence.Jobs.Runner, as: JobRunner
 
   alias Cadence.Control.DerivedTelemetry, as: DerivedTelemetryService
-  alias Cadence.Jobs
   alias Cadence.DerivedTelemetry.Store, as: DerivedTelemetryStore
+  alias Cadence.Jobs
   use Cadence.ConfigCase, async: false
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}

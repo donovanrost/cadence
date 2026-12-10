@@ -1,10 +1,10 @@
 defmodule Cadence.ReplayTest do
   alias Cadence.Jobs.Runner, as: JobRunner
 
+  alias Cadence.Control.Replay.Store, as: ReplayStore
   alias Cadence.Jobs
   alias Cadence.Replay
   alias Cadence.ReplayDiff
-  alias Cadence.Control.Replay.Store, as: ReplayStore
   use Cadence.DataCase, async: false
 
   alias Cadence.ApplicationDispatch.{
