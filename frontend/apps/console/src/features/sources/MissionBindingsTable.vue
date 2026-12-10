@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { ApButton, ApTable, ApTag, type ApColumn } from "@/ui";
+import { ApMenuButton, ApMenuItem, ApTable, ApTag, type ApColumn } from "@/ui";
 import type { MissionBinding } from "./bindings.ts";
 
-/** D2's rows: logical source (PLATFORM tag when platform-wide) · reads from · status · actions. */
+/** D2's rows: logical source (PLATFORM tag when platform-wide) · reads from · status · a row menu (Switch…, History). */
 const props = defineProps<{
   rows: readonly MissionBinding[];
   canManage: boolean;
@@ -13,8 +13,7 @@ const columns: readonly ApColumn[] = [
   { key: "logical", label: "Logical source", mono: true },
   { key: "reads", label: "Reads from" },
   { key: "status", label: "Status" },
-  { key: "switch", label: "Switch", hiddenLabel: true },
-  { key: "history", label: "History", hiddenLabel: true },
+  { key: "actions", label: "Actions", hiddenLabel: true, align: "end" },
 ];
 const STATUS: Readonly<Record<MissionBinding["status"], string>> = {
   active: "Active",
@@ -43,15 +42,11 @@ const canSwitch = (b: MissionBinding) => (b.shared ? props.platformAdmin : props
     <template #cell-status="{ row }"
       ><span class="text-text-2">{{ STATUS[row.status] }}</span></template
     >
-    <template #cell-switch="{ row }"
-      ><ApButton v-if="canSwitch(row)" size="compact" variant="ghost" @click="$emit('switch', row)"
-        >Switch…</ApButton
-      ></template
-    >
-    <template #cell-history="{ row }"
-      ><ApButton size="compact" variant="ghost" @click="$emit('history', row)"
-        >History</ApButton
-      ></template
+    <template #cell-actions="{ row }"
+      ><ApMenuButton :label="`Actions for ${row.logical_source}`" align="end">
+        <ApMenuItem v-if="canSwitch(row)" @select="$emit('switch', row)">Switch…</ApMenuItem>
+        <ApMenuItem @select="$emit('history', row)">History</ApMenuItem>
+      </ApMenuButton></template
     >
   </ApTable>
 </template>

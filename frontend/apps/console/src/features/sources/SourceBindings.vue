@@ -1,7 +1,16 @@
 <script setup lang="ts">
 import type { MissionId } from "@/api/index.ts";
 import { computed, ref, watch } from "vue";
-import { ApButton, ApEmptyState, ApPanel, ApTable, ApTag, refocusFirst, type ApColumn } from "@/ui";
+import {
+  ApEmptyState,
+  ApMenuButton,
+  ApMenuItem,
+  ApPanel,
+  ApTable,
+  ApTag,
+  refocusFirst,
+  type ApColumn,
+} from "@/ui";
 import type { DataSource } from "./api.ts";
 import BindingHistorySheet from "./BindingHistorySheet.vue";
 import BindingSwitchSheet from "./BindingSwitchSheet.vue";
@@ -23,13 +32,11 @@ const props = defineProps<{
 const emit = defineEmits<{ done: [note: { tone: "nominal" | "crit"; text: string }] }>();
 const platformAdmin = usePlatformSwitch();
 const canSwitch = (b: SourceBinding) => (b.shared === true ? platformAdmin.value : props.editable);
-const anyAction = computed(() => props.bindings.some(canSwitch));
 const columns = computed<readonly ApColumn[]>(() => [
   { key: "logical", label: "Logical source", mono: true },
   { key: "reads", label: "Reads from" },
   { key: "status", label: "Status" },
-  ...(anyAction.value ? [{ key: "switch", label: "Switch", hiddenLabel: true }] : []),
-  { key: "history", label: "History", hiddenLabel: true },
+  { key: "actions", label: "Actions", hiddenLabel: true, align: "end" },
 ]);
 const BINDING_WORDS: Readonly<Record<SourceBinding["status"], string>> = {
   active: "Active",
@@ -48,8 +55,8 @@ function openSwitch(b: SourceBinding) {
   if (b.shared === true) platform.value?.open(b);
   else own.value?.open(b);
 }
-// a11y A5: switching a binding away removes its row and the Switch… the sheet returned focus to;
-// once the bindings re-read, land on a remaining Switch…, else the panel's heading.
+// a11y A5: switching a binding away removes its row and the menu the sheet returned focus to;
+// once the bindings re-read, land on a remaining row menu, else the panel's heading.
 let settle = false;
 watch(
   () => props.bindings,
@@ -58,7 +65,7 @@ watch(
     settle = false;
     const panel = document.querySelector<HTMLElement>("[data-source-bindings]");
     refocusFirst(
-      panel?.querySelector<HTMLElement>("[data-binding-switch]"),
+      panel?.querySelector<HTMLElement>("[data-binding-actions] button"),
       panel?.querySelector<HTMLElement>("h2"),
     );
   },
@@ -88,20 +95,15 @@ const relay = (n: { tone: "nominal" | "crit"; text: string }) => {
       <template #cell-status="{ row }"
         ><span class="text-text-2">{{ BINDING_WORDS[row.status] }}</span></template
       >
-      <template #cell-switch="{ row }"
-        ><ApButton
-          v-if="canSwitch(row)"
-          data-binding-switch
-          size="compact"
-          variant="ghost"
-          @click="openSwitch(row)"
-          >Switch…</ApButton
-        ></template
-      >
-      <template #cell-history="{ row }"
-        ><ApButton size="compact" variant="ghost" @click="history?.open(row)"
-          >History</ApButton
-        ></template
+      <template #cell-actions="{ row }"
+        ><ApMenuButton
+          data-binding-actions
+          :label="`Actions for ${row.logical_source}`"
+          align="end"
+        >
+          <ApMenuItem v-if="canSwitch(row)" @select="openSwitch(row)">Switch…</ApMenuItem>
+          <ApMenuItem @select="history?.open(row)">History</ApMenuItem>
+        </ApMenuButton></template
       >
     </ApTable>
     <p v-if="lockedPlatform" class="m-0 px-4 py-2 text-sm text-text-3">{{ ADMIN_ONLY }}</p>

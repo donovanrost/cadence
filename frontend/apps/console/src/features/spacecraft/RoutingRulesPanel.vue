@@ -1,7 +1,16 @@
 <script setup lang="ts">
 import type { MissionId } from "@/api/index.ts";
 import { computed, ref } from "vue";
-import { ApButton, ApEmptyState, ApPanel, ApTable, ApTag, type ApColumn } from "@/ui";
+import {
+  ApButton,
+  ApEmptyState,
+  ApMenuButton,
+  ApMenuItem,
+  ApPanel,
+  ApTable,
+  ApTag,
+  type ApColumn,
+} from "@/ui";
 import RemoveRouteSheet from "./RemoveRouteSheet.vue";
 import { directionLabel, type RoutingRule } from "./detail.ts";
 import { actionRows, routeTag, stationWord } from "./routes.ts";
@@ -27,7 +36,9 @@ const columns = computed((): readonly ApColumn[] => [
   { key: "role", label: "Role" },
   { key: "transport", label: "Transport" },
   { key: "state", label: "State" },
-  ...(props.canStage ? [{ key: "actions", label: "", align: "end" as const }] : []),
+  ...(props.canStage
+    ? [{ key: "actions", label: "Actions", hiddenLabel: true, align: "end" as const }]
+    : []),
 ]);
 function remove(rule: RoutingRule) {
   const routeId = routeOf.value.get(rule.id);
@@ -80,10 +91,10 @@ function remove(rule: RoutingRule) {
         }}</span>
       </template>
       <template #cell-actions="{ row }">
-        <span v-if="routeOf.has(row.id)" class="flex items-center justify-end gap-2">
-          <ApButton size="compact" :to="{ query: { route: routeOf.get(row.id) } }">Edit</ApButton>
-          <ApButton size="compact" variant="ghost" @click="remove(row)">Remove…</ApButton>
-        </span>
+        <ApMenuButton v-if="routeOf.has(row.id)" :label="`Actions for ${row.name}`" align="end">
+          <ApMenuItem :to="{ query: { route: routeOf.get(row.id) } }">Edit</ApMenuItem>
+          <ApMenuItem @select="remove(row)">Remove…</ApMenuItem>
+        </ApMenuButton>
       </template>
     </ApTable>
     <!-- #1201: what the routes need from the craft, e.g. the provider's name for it. -->

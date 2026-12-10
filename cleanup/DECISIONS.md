@@ -82,3 +82,23 @@
 - Context: craft name, SCID and plane/slot words were assembled by hand in about 60 files, with drift (parens vs dot, "P02 · 03" vs "P02 · slot 03", an id or bare "SCID n" standing in for a missing name).
 - Choice: `packages/apogee-ui/src/lib/identity.ts`, re-exported through `@/ui`: `UNKNOWN_SPACECRAFT`, `craftName(name)`, `scidLabel(scid)`, `craftLabel({name, scid}, form?)` ("row" `NAME · SCID n`, "sentence" `NAME (SCID n)`), `planeCode` (`P02`), `planeWord` (`Plane 02`), `planeSlotLabel` (`P02 · slot 03`; plane null gives null). A missing name is "Unknown spacecraft", with its SCID when known; an id never stands in for a name (U25).
 - Consequence: the per-feature wrappers (`scheduling craftLabel`, `activations/catalog craftName`, `profiles overrideCraft`) are gone; `protocol craftName` is now `anomalyCraft` on top of `craftLabel`. Prose that merely mentions an SCID inside a sentence (scidMismatch, listener, batch problems, checks) is left as is. Time-only/ordinal paddings are not identity and are left.
+
+## DEC-B4-1: Playlists: Present is the Name link, Edit…/Delete… stay in the row menu
+- Context: `PlaylistsScreen` had a Present button beside the row menu, two controls in one cell. A
+  playlist's only page is its present screen, so Present is the row's primary action, not a
+  secondary one.
+- Options: (a) keep Present as the one visible action next to a menu; (b) Present into the menu;
+  (c) the Name cell links to the present route.
+- Choice: (c). Per rule 9 the Name cell is the link to the row's page; the Actions column and its
+  menu show only when the viewer can edit. `data-present` moved to the Name link, so the focus
+  return from Present still lands on it.
+- Consequence: the word "Present" no longer appears on the row; the link's accessible name is the
+  playlist name.
+
+## DEC-B4-2: Row menus carry the actions; Edit is a menu link
+- Context: `RoutingRulesPanel` had Edit (a query-route link) and Remove… in one cell; both sources
+  bindings tables had Switch and History columns.
+- Choice: one `ApMenuButton` per row labelled `Actions for <name>`; Edit is an `ApMenuItem` with
+  `to`. Binding rows have no page of their own (the Reads-from cell already links to the source),
+  so their first cell stays text. The two bindings tables stay separate (F5b). SourceBindings' a11y
+  A5 fallback now targets `[data-binding-actions] button` instead of the old Switch button.
