@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import { spacecraftRow } from "@/features/fleet/index.ts";
+import { spacecraftRow } from "@/features/fleet/fixtures.test-support.ts";
 import {
   grouped,
   groupJump,

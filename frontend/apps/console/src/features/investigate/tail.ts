@@ -8,10 +8,7 @@ import type { SeriesPoint } from "@/ui";
  * selected points, at most once a second, in commit order. The first push after a join is the
  * current value of each point; a reconnect refetches history (nothing is replayed). Selection is
  * set with `points:set {point_ids}` after every join.
- *
- * Off until api-ops' M8 lands: joining a topic the server doesn't know makes Phoenix retry the join.
  */
-export const M8_LIVE = true;
 
 const sample = d.object({
   point_id: pointIdReader,
@@ -68,7 +65,7 @@ export function useSpacecraftTail(
 
   const stopTopic = watch(
     () =>
-      M8_LIVE && missionId.value && spacecraftId.value
+      missionId.value && spacecraftId.value
         ? `spacecraft:${missionId.value}:${spacecraftId.value}`
         : null,
     (topic) => {

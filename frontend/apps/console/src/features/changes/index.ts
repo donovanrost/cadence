@@ -4,7 +4,7 @@ export { default as StagedBar } from "./StagedBar.vue";
 export { default as FailureOutcomeCallout } from "./FailureOutcomeCallout.vue";
 export { useStageFailure } from "./useStageFailure.ts";
 export { default as StagedArchive } from "./StagedArchive.vue";
-export { refusalOutcome, type RefusalOutcome } from "./refusals.ts";
+export { type RefusalOutcome } from "./refusals.ts";
 export {
   errorCode,
   failureOutcome,
@@ -14,22 +14,14 @@ export {
   previewOps,
   previewReader,
   type Preview,
-  rejectionSentence,
   stageChange,
   type StageOp,
-  type StageResult,
 } from "./actions.ts";
 export { itemLine } from "./itemLines.ts";
 export { fieldErrors } from "./fieldErrors.ts";
 export { kindLabel } from "./shapes.ts";
 export { tableActor, who, type TableActor } from "./revision-record.ts";
-export {
-  checkKeyText,
-  checkLabel,
-  type CheckKey,
-  type FieldErrorCode,
-  type HoldReason,
-} from "./preview.ts";
+export { checkKeyText, checkLabel, type FieldErrorCode, type HoldReason } from "./preview.ts";
 export { refreshConfigState, useCanStage, useConfigState } from "./useConfigState.ts";
 export { default as SchemaForm } from "./SchemaForm.vue";
 export { default as KindEditor } from "./KindEditor.vue";
@@ -44,7 +36,6 @@ export {
   toValue,
   visible,
   type SchemaField,
-  type EditableKind,
   type FormValues,
   type KindSchema,
 } from "./kindSchema.ts";

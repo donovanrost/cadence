@@ -3,11 +3,7 @@ export {
   fetchLatestValues,
   fetchPoints,
   isHistorical,
-  latestMark,
   pointLimits,
-  type PointLimits,
-  type LatestValues,
-  type PointLatest,
   type TelemetryPoint,
 } from "./api.ts";
 export {

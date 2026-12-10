@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { SINGLE_BOOKINGS_LIVE } from "@/features/contacts/index.ts";
 import { useCommandAccess } from "@/features/commands/index.ts";
 import { ApButton } from "@/ui";
 import { planningButton, planningDay, type RequirementDetail } from "./requirements.ts";
@@ -15,7 +14,7 @@ const props = defineProps<{ requirement: RequirementDetail }>();
 const access = useCommandAccess();
 const day = computed(() => planningDay(props.requirement, Date.now()));
 const button = computed(() => planningButton(props.requirement, Date.now()));
-const canBook = computed(() => SINGLE_BOOKINGS_LIVE && access.value.abort);
+const canBook = computed(() => access.value.abort);
 </script>
 
 <template>

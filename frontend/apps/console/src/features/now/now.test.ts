@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { stationId as stationIdReader, pointId as pointIdReader } from "@/api/index.ts";
-import { fleetOf, spacecraftRow, statTiles, type RawLimitState } from "@/features/fleet/index.ts";
+import { fleetOf, spacecraftRow } from "@/features/fleet/fixtures.test-support.ts";
+import { statTiles, type RawLimitState } from "@/features/fleet/index.ts";
 import { constellation } from "./constellation.ts";
 import { deriveQueue, GROUP_AT, nowHeadline } from "./queue.ts";
 import { freshKeys } from "./useFreshFlash.ts";

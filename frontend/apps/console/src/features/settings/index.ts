@@ -1,5 +1,5 @@
 /** Public API of settings (fe-setup): ST1 reads other screens depend on. */
-export { fetchSettings, type Settings } from "./api.ts";
+export { fetchSettings } from "./api.ts";
 import type { Settings } from "./api.ts";
 
 /**

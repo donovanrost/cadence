@@ -17,10 +17,8 @@ import { offerGeometry } from "@/features/scheduling/geometry.ts";
 /**
  * §11 L15 single bookings outside a plan (proposal plans/single-bookings.md; ux Contacts.md § Book a
  * pass). Search over the spacecraft's ready routes, reserve one offer by its signed token
- * (idempotent), release through the pass's usual Release. Live since api 1ef9e85ef (qa's live
- * check 11-13); flip back to false to hide the entries.
+ * (idempotent), release through the pass's usual Release.
  */
-export const SINGLE_BOOKINGS_LIVE = true;
 
 /** The provider's own cost, passed through (search.ex); anything but a number reads as unknown. */
 const costReader: Reader<number | null> = (value) => (typeof value === "number" ? value : null);

@@ -70,8 +70,6 @@ const screens: readonly (readonly [string, string])[] = [
   ["Missions", org("org/missions")],
   ["New mission", org("org/missions/new")],
   ["People", org("org/people")],
-  ["Invite", org("org/people/invite")],
-  ["Service identities", org("org/people/services")],
   ["New service identity", org("org/people/services/new")],
   ["Provider accounts", org("org/provider-accounts")],
   ["Organization settings", org("org/settings")],

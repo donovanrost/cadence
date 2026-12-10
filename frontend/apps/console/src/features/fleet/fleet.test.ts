@@ -3,7 +3,7 @@ import { computed, nextTick, ref, watch } from "vue";
 import { floorTo } from "./coarseClock.ts";
 import { decode, pointId as pointIdReader } from "@/api/index.ts";
 import { fleetReader } from "./api.ts";
-import { fleetOf, spacecraftRow } from "./fixtures.ts";
+import { fleetOf, spacecraftRow } from "./fixtures.test-support.ts";
 import { fitCell, fitMatrix, layoutMatrix, splitRows } from "./matrix.ts";
 import { throttle } from "./useFleet.ts";
 import {

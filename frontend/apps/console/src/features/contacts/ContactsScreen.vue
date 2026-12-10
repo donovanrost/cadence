@@ -24,7 +24,6 @@ import { fetchAvailability } from "@/features/scheduling/index.ts";
 import SelectedPassPanel from "./SelectedPassPanel.vue";
 import ContactRecordPanel from "./ContactRecordPanel.vue";
 import BookPassSheet from "./BookPassSheet.vue";
-import { SINGLE_BOOKINGS_LIVE } from "./singleBookings.ts";
 import { useCommandAccess } from "@/features/commands/index.ts";
 import FindingsPanel from "./FindingsPanel.vue";
 import { findingsMeta, useFindings } from "./findings.ts";
@@ -202,7 +201,7 @@ function openBook(prefill: { spacecraftId?: string; from?: number; to?: number }
 watch(
   () => route.query.book,
   (b) => {
-    if (!SINGLE_BOOKINGS_LIVE || typeof b !== "string") return;
+    if (typeof b !== "string") return;
     // fe-ops: the window rides only with book; a bad or reversed one opens with the spacecraft alone.
     const at = (v: unknown) => (typeof v === "string" ? Date.parse(v) : Number.NaN);
     const from = at(route.query.book_from);
@@ -233,11 +232,7 @@ const unshownPasses = computed(() =>
         <p class="m-0 font-mono text-sm text-text-3 uppercase">{{ meta }}</p>
         <!-- Contacts.md: Book passes is a shortcut to Plan (single bookings come with L15). -->
         <ApButton size="compact" :to="{ name: 'ops.contacts.plan' }">Book passes</ApButton>
-        <ApButton
-          v-if="SINGLE_BOOKINGS_LIVE && access.abort"
-          size="compact"
-          variant="secondary"
-          @click="openBook()"
+        <ApButton v-if="access.abort" size="compact" variant="secondary" @click="openBook()"
           >Book a pass</ApButton
         >
       </div>
@@ -369,7 +364,7 @@ const unshownPasses = computed(() =>
             v-if="findingsReady"
             :findings="findingsReady"
             :label="rangeWords"
-            :can-book="SINGLE_BOOKINGS_LIVE && access.abort"
+            :can-book="access.abort"
             @book="openBook"
           />
         </div>

@@ -2,7 +2,7 @@ import { flushPromises } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { effectScope, ref } from "vue";
 import { missionId, scid, pointId as pointIdReader } from "@/api/index.ts";
-import { spacecraftRow } from "@/features/fleet/index.ts";
+import { spacecraftRow } from "@/features/fleet/fixtures.test-support.ts";
 import { parseWindow } from "./window.ts";
 import { useSeries } from "./useSeries.ts";
 

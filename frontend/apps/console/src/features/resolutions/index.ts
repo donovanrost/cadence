@@ -3,4 +3,3 @@
  * provider hasn't answered. Import only from here.
  */
 export { default as ResolveBookingActions } from "./ResolveBookingActions.vue";
-export type { ResolvablePass } from "./types.ts";
