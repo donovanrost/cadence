@@ -10,7 +10,7 @@ Production writes and reads telemetry through QuestDB, but the test env swaps ev
 store for Postgres (`apps/cadence/config/test.exs`): `Writers.PostgresReadModel`,
 `HistoryStore.Postgres`, `CurrentValueStore.Postgres`, and the Postgres ingress and
 protocol archives. No test opens a socket to a real QuestDB; the QuestDB-flavoured tests stub
-`exec_fun`/`write_fun` (docs/ci/plan.md, "QuestDB: not needed for phases 1–3"). So anything that
+`exec_fun`/`write_fun` (the `QuestDB integration` job in `ci.yml` is the one that opens a socket to QuestDB). So anything that
 behaves differently in QuestDB reaches qa's live `:4011` or production first. The director counts
 two incidents so far. The gaps include:
 
