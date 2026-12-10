@@ -14,7 +14,7 @@ defmodule Cadence do
   alias Cadence.ApplicationDispatch.BindingSet
   alias Cadence.ApplicationDispatch.DispatchDecision
   alias Cadence.ApplicationDispatch.Dispatcher
-  alias Cadence.Dashboards
+  alias Cadence.Dashboards.Diagnostics
   alias Cadence.Governance
   alias Cadence.Ingress.RawEvidence
   alias Cadence.Jobs
@@ -400,7 +400,7 @@ defmodule Cadence do
           keyword() | map()
         ) :: [Cadence.OperationalEvents.Event.t()]
   def dashboard_source_capability_posture_events(result, opts \\ []) do
-    Dashboards.dashboard_source_capability_posture_events(result, opts)
+    Diagnostics.source_capability_posture_events(result, opts)
   end
 
   @spec record_dashboard_source_capability_postures(
@@ -408,7 +408,7 @@ defmodule Cadence do
           keyword() | map()
         ) :: {:ok, [Cadence.OperationalEvents.Event.t()]} | {:error, term()}
   def record_dashboard_source_capability_postures(result, opts \\ []) do
-    Dashboards.record_dashboard_source_capability_postures(result, opts)
+    Diagnostics.record_source_capability_postures(result, opts)
   end
 
   @spec list_dashboard_source_capability_posture_events(binary(), binary(), keyword()) :: [
@@ -416,7 +416,7 @@ defmodule Cadence do
         ]
   def list_dashboard_source_capability_posture_events(organization_id, mission_id, opts \\ [])
       when is_binary(organization_id) and is_binary(mission_id) and is_list(opts) do
-    Dashboards.list_dashboard_source_capability_posture_events(organization_id, mission_id, opts)
+    Diagnostics.list_source_capability_posture_events(organization_id, mission_id, opts)
   end
 
   @spec fetch_background_job(binary()) :: {:ok, Cadence.Jobs.Job.t()} | {:error, term()}

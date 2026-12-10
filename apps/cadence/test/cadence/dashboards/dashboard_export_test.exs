@@ -2,6 +2,7 @@ defmodule Cadence.Dashboards.DashboardExportTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Dashboards.Document
+  alias Cadence.Dashboards.DocumentCodec
 
   test "governed export round-trips binding semantics and rejects tampering" do
     document = %Document{
@@ -14,12 +15,12 @@ defmodule Cadence.Dashboards.DashboardExportTest do
     }
 
     assert {:ok, json} =
-             Cadence.Dashboards.export_bundle(document,
+             DocumentCodec.encode_bundle(document,
                exported_at: ~U[2026-08-01 12:00:00Z],
                exported_by: "user-1"
              )
 
-    assert {:ok, %Document{} = decoded} = Cadence.Dashboards.validate_export_bundle(json)
+    assert {:ok, %Document{} = decoded} = DocumentCodec.decode_import(json)
     assert decoded.dashboard_id == document.dashboard_id
     assert decoded.defaults == document.defaults
 
@@ -27,7 +28,7 @@ defmodule Cadence.Dashboards.DashboardExportTest do
     tampered = put_in(bundle, ["document", "defaults", "time", "mode"], "archive")
 
     assert {:error, :dashboard_export_binding_semantics_mismatch} =
-             tampered |> Jason.encode!() |> Cadence.Dashboards.validate_export_bundle()
+             tampered |> Jason.encode!() |> DocumentCodec.decode_import()
   end
 
   test "legacy raw documents remain valid import inputs" do
@@ -38,9 +39,9 @@ defmodule Cadence.Dashboards.DashboardExportTest do
       name: "Legacy raw document"
     }
 
-    assert {:ok, json} = Cadence.Dashboards.export_document(document)
+    assert {:ok, json} = DocumentCodec.encode(document)
 
     assert {:ok, %Document{name: "Legacy raw document"}} =
-             Cadence.Dashboards.validate_export_bundle(json)
+             DocumentCodec.decode_import(json)
   end
 end

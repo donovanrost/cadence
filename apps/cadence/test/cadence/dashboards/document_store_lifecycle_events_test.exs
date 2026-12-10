@@ -3,7 +3,8 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
 
   import Cadence.Dashboards.DocumentStoreFixtures
 
-  alias Cadence.Dashboards
+  alias Cadence.Dashboards.Documents
+  alias Cadence.Dashboards.Lifecycle
 
   alias Cadence.Dashboards.{Document, LifecycleEvent, ValidationResult}
 
@@ -20,7 +21,7 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
       )
 
     assert {:ok, %Document{} = persisted} =
-             Dashboards.persist_document("org-doc-comparison-review", document)
+             Documents.persist("org-doc-comparison-review", document)
 
     payload = %{
       "schema" => "dashboard_comparison_review_request.v1",
@@ -33,7 +34,7 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
     }
 
     assert {:ok, %LifecycleEvent{} = event} =
-             Dashboards.record_dashboard_comparison_review_request(
+             Lifecycle.record_comparison_review_request(
                "org-doc-comparison-review",
                "mission-doc-comparison-review",
                "dashboard-doc-comparison-review",
@@ -57,7 +58,7 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
            ]
 
     assert [%LifecycleEvent{event_type: :comparison_review_requested}] =
-             Dashboards.list_lifecycle_events(
+             Lifecycle.list_events(
                "org-doc-comparison-review",
                "mission-doc-comparison-review",
                "dashboard-doc-comparison-review"
@@ -77,7 +78,7 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
       )
 
     assert {:ok, %Document{}} =
-             Dashboards.persist_document("org-doc-comparison-review-duplicate", document)
+             Documents.persist("org-doc-comparison-review-duplicate", document)
 
     first_payload = %{
       "schema" => "dashboard_comparison_review_request.v1",
@@ -104,7 +105,7 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
     }
 
     assert {:ok, %LifecycleEvent{} = request_event} =
-             Dashboards.record_dashboard_comparison_review_request(
+             Lifecycle.record_comparison_review_request(
                "org-doc-comparison-review-duplicate",
                "mission-doc-comparison-review",
                "dashboard-doc-comparison-review",
@@ -113,7 +114,7 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
              )
 
     assert {:error, {:comparison_review_already_requested, %LifecycleEvent{} = existing_event}} =
-             Dashboards.record_dashboard_comparison_review_request(
+             Lifecycle.record_comparison_review_request(
                "org-doc-comparison-review-duplicate",
                "mission-doc-comparison-review",
                "dashboard-doc-comparison-review",
@@ -127,14 +128,14 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
     assert [
              %LifecycleEvent{event_type: :comparison_review_requested}
            ] =
-             Dashboards.list_lifecycle_events(
+             Lifecycle.list_events(
                "org-doc-comparison-review-duplicate",
                "mission-doc-comparison-review",
                "dashboard-doc-comparison-review"
              )
 
     assert [^request_event] =
-             Dashboards.list_open_comparison_review_requests(
+             Lifecycle.list_open_comparison_reviews(
                "org-doc-comparison-review-duplicate",
                "mission-doc-comparison-review",
                "dashboard-doc-comparison-review"
@@ -147,14 +148,14 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
              request_ids: [^request_event_id],
              placement_ids: ["placement-1", "placement-2"]
            } =
-             Dashboards.dashboard_comparison_review_queue(
+             Lifecycle.comparison_review_queue(
                "org-doc-comparison-review-duplicate",
                "mission-doc-comparison-review",
                "dashboard-doc-comparison-review"
              )
 
     assert {:ok, %LifecycleEvent{event_type: :comparison_review_resolved}} =
-             Dashboards.record_dashboard_comparison_review_resolution(
+             Lifecycle.record_comparison_review_resolution(
                "org-doc-comparison-review-duplicate",
                "mission-doc-comparison-review",
                "dashboard-doc-comparison-review",
@@ -167,7 +168,7 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
              )
 
     assert {:ok, %LifecycleEvent{} = second_request_event} =
-             Dashboards.record_dashboard_comparison_review_request(
+             Lifecycle.record_comparison_review_request(
                "org-doc-comparison-review-duplicate",
                "mission-doc-comparison-review",
                "dashboard-doc-comparison-review",
@@ -180,7 +181,7 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
     second_request_event_id = second_request_event.dashboard_lifecycle_event_id
 
     assert [^second_request_event] =
-             Dashboards.list_open_comparison_review_requests(
+             Lifecycle.list_open_comparison_reviews(
                "org-doc-comparison-review-duplicate",
                "mission-doc-comparison-review",
                "dashboard-doc-comparison-review"
@@ -191,7 +192,7 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
              request_ids: [^second_request_event_id],
              placement_ids: ["placement-2"]
            } =
-             Dashboards.dashboard_comparison_review_queue(
+             Lifecycle.comparison_review_queue(
                "org-doc-comparison-review-duplicate",
                "mission-doc-comparison-review",
                "dashboard-doc-comparison-review"
@@ -202,7 +203,7 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
              %LifecycleEvent{event_type: :comparison_review_resolved},
              %LifecycleEvent{event_type: :comparison_review_requested}
            ] =
-             Dashboards.list_lifecycle_events(
+             Lifecycle.list_events(
                "org-doc-comparison-review-duplicate",
                "mission-doc-comparison-review",
                "dashboard-doc-comparison-review"
@@ -222,12 +223,12 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
       )
 
     assert {:ok, %Document{} = persisted} =
-             Dashboards.persist_document("org-doc-health-snapshot", document)
+             Documents.persist("org-doc-health-snapshot", document)
 
     snapshot = health_snapshot()
 
     assert {:ok, %LifecycleEvent{} = event} =
-             Dashboards.record_dashboard_health_snapshot(
+             Lifecycle.record_health_snapshot(
                "org-doc-health-snapshot",
                "mission-doc-health-snapshot",
                "dashboard-doc-health-snapshot",
@@ -254,7 +255,7 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
     assert event.payload["snapshot"] == snapshot
 
     assert [%LifecycleEvent{event_type: :health_snapshot_captured}] =
-             Dashboards.list_lifecycle_events(
+             Lifecycle.list_events(
                "org-doc-health-snapshot",
                "mission-doc-health-snapshot",
                "dashboard-doc-health-snapshot"
@@ -274,7 +275,7 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
       )
 
     assert {:ok, %Document{} = persisted} =
-             Dashboards.persist_document("org-doc-readiness-check", document)
+             Documents.persist("org-doc-readiness-check", document)
 
     validation = %ValidationResult{
       valid?: false,
@@ -296,7 +297,7 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
     }
 
     assert {:ok, %LifecycleEvent{} = event} =
-             Dashboards.record_dashboard_publish_readiness_check(
+             Lifecycle.record_publish_readiness_check(
                "org-doc-readiness-check",
                "mission-doc-readiness-check",
                "dashboard-doc-readiness-check",
@@ -338,7 +339,7 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
              "Publish readiness was evaluated against the current draft version."
 
     assert [%LifecycleEvent{event_type: :publish_readiness_checked}] =
-             Dashboards.list_lifecycle_events(
+             Lifecycle.list_events(
                "org-doc-readiness-check",
                "mission-doc-readiness-check",
                "dashboard-doc-readiness-check"
@@ -358,10 +359,10 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
       )
 
     assert {:ok, %Document{} = persisted} =
-             Dashboards.persist_document("org-doc-readiness-mismatch", document)
+             Documents.persist("org-doc-readiness-mismatch", document)
 
     assert {:error, :dashboard_document_mismatch} =
-             Dashboards.record_dashboard_publish_readiness_check(
+             Lifecycle.record_publish_readiness_check(
                "org-doc-readiness-mismatch",
                "mission-doc-readiness-mismatch",
                "different-dashboard-id",
@@ -373,7 +374,7 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
              )
 
     assert [] =
-             Dashboards.list_lifecycle_events(
+             Lifecycle.list_events(
                "org-doc-readiness-mismatch",
                "mission-doc-readiness-mismatch",
                "dashboard-doc-readiness-mismatch"
@@ -396,14 +397,15 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
       )
 
     assert {:ok, %Document{}} =
-             Dashboards.persist_document("org-doc-health-snapshot-invalid", document)
+             Documents.persist("org-doc-health-snapshot-invalid", document)
 
     assert {:error, :invalid_health_snapshot} =
-             Dashboards.record_dashboard_health_snapshot(
+             Lifecycle.record_health_snapshot(
                "org-doc-health-snapshot-invalid",
                "mission-doc-health-snapshot-invalid",
                "dashboard-doc-health-snapshot-invalid",
-               %{"schema" => "dashboard_health_snapshot.v1"}
+               %{"schema" => "dashboard_health_snapshot.v1"},
+               []
              )
   end
 
@@ -423,10 +425,10 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
       )
 
     assert {:ok, %Document{} = persisted} =
-             Dashboards.persist_document("org-doc-comparison-review-resolution", document)
+             Documents.persist("org-doc-comparison-review-resolution", document)
 
     assert {:ok, %LifecycleEvent{} = request_event} =
-             Dashboards.record_dashboard_comparison_review_request(
+             Lifecycle.record_comparison_review_request(
                "org-doc-comparison-review-resolution",
                "mission-doc-comparison-review-resolution",
                "dashboard-doc-comparison-review-resolution",
@@ -471,7 +473,7 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
              )
 
     assert {:error, :comparison_review_resolution_context_mismatch} =
-             Dashboards.record_dashboard_comparison_review_resolution(
+             Lifecycle.record_comparison_review_resolution(
                "org-doc-comparison-review-resolution",
                "mission-doc-comparison-review-resolution",
                "dashboard-doc-comparison-review-resolution",
@@ -479,11 +481,12 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
                  "source_request_event_id" => request_event.dashboard_lifecycle_event_id,
                  "selected_placement_id" => "placement-missing",
                  "affected_placement_ids" => ["placement-1", "placement-missing"]
-               }
+               },
+               []
              )
 
     assert {:ok, %LifecycleEvent{} = resolution_event} =
-             Dashboards.record_dashboard_comparison_review_resolution(
+             Lifecycle.record_comparison_review_resolution(
                "org-doc-comparison-review-resolution",
                "mission-doc-comparison-review-resolution",
                "dashboard-doc-comparison-review-resolution",
@@ -549,26 +552,28 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
              %LifecycleEvent{event_type: :comparison_review_requested},
              %LifecycleEvent{event_type: :comparison_review_resolved}
            ] =
-             Dashboards.list_lifecycle_events(
+             Lifecycle.list_events(
                "org-doc-comparison-review-resolution",
                "mission-doc-comparison-review-resolution",
                "dashboard-doc-comparison-review-resolution"
              )
 
     assert {:error, :comparison_review_already_resolved} =
-             Dashboards.record_dashboard_comparison_review_resolution(
+             Lifecycle.record_comparison_review_resolution(
                "org-doc-comparison-review-resolution",
                "mission-doc-comparison-review-resolution",
                "dashboard-doc-comparison-review-resolution",
-               %{"source_request_event_id" => request_event.dashboard_lifecycle_event_id}
+               %{"source_request_event_id" => request_event.dashboard_lifecycle_event_id},
+               []
              )
 
     assert {:error, :comparison_review_request_not_found} =
-             Dashboards.record_dashboard_comparison_review_resolution(
+             Lifecycle.record_comparison_review_resolution(
                "org-doc-comparison-review-resolution",
                "mission-doc-comparison-review-resolution",
                "dashboard-doc-comparison-review-resolution",
-               %{"source_request_event_id" => "missing-request"}
+               %{"source_request_event_id" => "missing-request"},
+               []
              )
   end
 end

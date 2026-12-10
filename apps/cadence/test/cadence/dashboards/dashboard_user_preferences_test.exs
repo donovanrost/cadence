@@ -2,8 +2,9 @@ defmodule Cadence.Dashboards.DashboardUserPreferencesTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Accounts.{User, UserRow}
-  alias Cadence.Dashboards
   alias Cadence.Dashboards.Document
+  alias Cadence.Dashboards.Documents
+  alias Cadence.Dashboards.Personalization
   alias Cadence.Ids
 
   setup do
@@ -29,7 +30,7 @@ defmodule Cadence.Dashboards.DashboardUserPreferencesTest do
     observed_at = ~U[2026-08-01 12:00:00Z]
 
     assert {:ok, starred} =
-             Dashboards.set_dashboard_starred(
+             Personalization.set_starred(
                context.organization_id,
                context.mission.mission_id,
                context.user.user_id,
@@ -41,7 +42,7 @@ defmodule Cadence.Dashboards.DashboardUserPreferencesTest do
     assert starred.starred
 
     assert {:ok, recent} =
-             Dashboards.record_dashboard_view(
+             Personalization.record_view(
                context.organization_id,
                context.mission.mission_id,
                context.user.user_id,
@@ -52,7 +53,7 @@ defmodule Cadence.Dashboards.DashboardUserPreferencesTest do
     assert DateTime.compare(recent.last_viewed_at, DateTime.add(observed_at, 60, :second)) == :eq
 
     preferences =
-      Dashboards.list_dashboard_user_preferences(
+      Personalization.list_preferences(
         context.organization_id,
         context.mission.mission_id,
         context.user.user_id
@@ -69,7 +70,7 @@ defmodule Cadence.Dashboards.DashboardUserPreferencesTest do
     other_user = persist_user!()
 
     assert [] =
-             Dashboards.list_dashboard_user_preferences(
+             Personalization.list_preferences(
                context.organization_id,
                context.mission.mission_id,
                other_user.user_id
@@ -78,12 +79,13 @@ defmodule Cadence.Dashboards.DashboardUserPreferencesTest do
 
   test "rejects a dashboard outside the supplied scope", context do
     assert {:error, :dashboard_not_found} =
-             Dashboards.set_dashboard_starred(
+             Personalization.set_starred(
                context.organization_id,
                context.mission.mission_id,
                context.user.user_id,
                "dashboard-missing",
-               true
+               true,
+               []
              )
   end
 
@@ -94,7 +96,7 @@ defmodule Cadence.Dashboards.DashboardUserPreferencesTest do
       })
 
     assert [%{tags: ["flight", "thermal"]}] =
-             Dashboards.list_dashboard_summaries(
+             Documents.list_summaries(
                context.organization_id,
                context.mission.mission_id
              )
@@ -109,7 +111,7 @@ defmodule Cadence.Dashboards.DashboardUserPreferencesTest do
       metadata: metadata
     }
 
-    assert {:ok, persisted} = Dashboards.persist_document(context.organization_id, document)
+    assert {:ok, persisted} = Documents.persist(context.organization_id, document)
     persisted
   end
 

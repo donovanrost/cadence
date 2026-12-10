@@ -3,8 +3,13 @@ defmodule Cadence.Dashboards.CurrentVersionsTest do
 
   import Cadence.Dashboards.DocumentStoreFixtures
 
-  alias Cadence.Dashboards
-  alias Cadence.Dashboards.{CurrentVersions, Document, RuntimeCache, RuntimeInvalidation}
+  alias Cadence.Dashboards.{
+    CurrentVersions,
+    Document,
+    Documents,
+    RuntimeCache,
+    RuntimeInvalidation
+  }
 
   @org "org-current-versions"
   @mission "mission-current-versions"
@@ -46,7 +51,7 @@ defmodule Cadence.Dashboards.CurrentVersionsTest do
     assert %{published_version: 2, latest_version: 2, draft_version: nil} = summary()
 
     assert {:ok, %Document{name: "Second"}} =
-             Dashboards.fetch_published_document(@org, @mission, @dashboard)
+             Documents.fetch_published(@org, @mission, @dashboard)
 
     assert {:ok, restored} =
              CurrentVersions.restore(@org, @mission, @dashboard, 1,
@@ -60,7 +65,7 @@ defmodule Cadence.Dashboards.CurrentVersionsTest do
     assert %{published_version: 3, latest_version: 3} = summary()
 
     assert {:ok, %Document{name: name}} =
-             Dashboards.fetch_published_document(@org, @mission, @dashboard)
+             Documents.fetch_published(@org, @mission, @dashboard)
 
     assert name == document.name
   end
@@ -74,12 +79,12 @@ defmodule Cadence.Dashboards.CurrentVersionsTest do
              )
 
     assert %{published_version: 1, latest_version: 1} = summary()
-    assert length(Dashboards.list_versions(@org, @mission, @dashboard)) == 1
+    assert length(Documents.list_versions(@org, @mission, @dashboard)) == 1
   end
 
   defp summary do
     @org
-    |> Dashboards.list_dashboard_summaries(@mission)
+    |> Documents.list_summaries(@mission)
     |> Enum.find(&(&1.dashboard_id == @dashboard))
   end
 end
