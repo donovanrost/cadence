@@ -59,3 +59,12 @@
 - Context: `Applications.HostContext` is the placement (organization, user, admin, mission, spacecraft) the console puts on an application request; `Applications.JSONBoundary` is used by contacts scheduling and data source writes, not applications.
 - Choice: `Cadence.Applications.ConsoleContext` (error atom `:unsupported_application_context`), and `Cadence.JSONBoundary` at `lib/cadence/json_boundary.ex`. Architecture path maps and their test follow the move.
 - Consequence: downstream nodes use the new names; `cleanup/scripts/W1/rename.py` replays the rename.
+
+## DEC-D5-1: Public functions with no reference anywhere are dead; the sweep removes them with their orphaned helpers
+- Context: the xref scan lists modules only; the same rule (DEC-ORCH-1) applies to functions. A public function whose name appears nowhere in apps, packages, config, dev, scripts, docs or .github outside its own definition and spec is dead.
+- Choice: `cleanup/scripts/D5/remove_functions.exs` removes such functions (92 listed, 55 files) and the private helpers and aliases the compiler then reports unused. Excluded: Phoenix/Ecto/Mix generated or callback functions (`Repo`, `Endpoint`, `Router`, `Mailer`, `ConsoleSocket.drainer_spec/1`), the limits lane (tier 4, PLAN.md), the `ccsds` package surface, `CadenceSimulator.Provider` (called through `apply/3` in the coordinator), and public functions their own module still calls (`?`-ending names where the check saw a local use).
+- Consequence: none for downstream nodes; the function list is in the D5 report.
+
+## DEC-D5-2: `Credentials.SecretBackend` behaviour deleted
+- Context: it had one implementer (`EnvSecretBackend`); resolvers call a `{module, :fetch_material}` tuple or a function, never the behaviour, and the tests' doubles are anonymous functions.
+- Choice: delete the behaviour module and the `@behaviour`/`@impl` in `EnvSecretBackend`; reword the dashboards design doc sentence. `Secrets.ExternalBackend` stays: `provider_credentials.ex:285` returns it for `:external`.
