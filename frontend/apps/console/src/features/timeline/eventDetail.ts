@@ -1,7 +1,7 @@
 import type { RouteLocationRaw } from "vue-router";
-import type { OpState } from "@/ui";
-import type { EventSeverity, MissionEvent } from "./api.ts";
-import { craftLink, KIND_WORDS, kindLabel, severityState, subjectLink } from "./model.ts";
+import { SEVERITY_STATE, SEVERITY_WORD, type OpState } from "@/ui";
+import type { MissionEvent } from "./api.ts";
+import { craftLink, KIND_WORDS, kindLabel, subjectLink } from "./model.ts";
 
 /**
  * The event detail panel's content (ux decisions U71 A8; api a87bee73d), first-class fields in
@@ -21,13 +21,6 @@ export type EventDetail = Readonly<{
   /** `contact`: a scheduled or realized contact id, linked to History once it resolves (U78). */
   technical: readonly Readonly<{ label: string; value: string; contact?: true }>[];
 }>;
-
-const SEVERITY_WORDS: Readonly<Record<EventSeverity, string>> = {
-  critical: "Critical",
-  caution: "Caution",
-  nominal: "Nominal",
-  info: "Info",
-};
 
 /** "11-15 02:51:03Z": date and seconds (UTC). */
 export function occurredText(at: string): string {
@@ -77,8 +70,8 @@ export function eventDetail(e: MissionEvent): EventDetail {
   add("Point", e.refs.point_id);
   return {
     title: e.text,
-    state: severityState(e.severity),
-    severity: SEVERITY_WORDS[e.severity],
+    state: SEVERITY_STATE[e.severity],
+    severity: SEVERITY_WORD[e.severity],
     groupType: `${KIND_WORDS[e.kind]} · ${kindLabel(e)}`,
     occurred: occurredText(e.at),
     links,

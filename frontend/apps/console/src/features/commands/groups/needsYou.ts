@@ -1,4 +1,4 @@
-import { isKnown } from "@/api/index.ts";
+import { isKnown, jsonValue } from "@/api/index.ts";
 import { formatHourMinute, plural, type OpState } from "@/ui";
 import { formatValue } from "@/features/alarms/index.ts";
 import { pointName, type VerifierSeries } from "./series.ts";
@@ -24,13 +24,9 @@ export type NeedsYouCard = Readonly<{
 
 /** A JSON value as a reading: `8`, `SAFE`. */
 function shown(json: string): string {
-  try {
-    const v: unknown = JSON.parse(json);
-    if (typeof v === "number" || typeof v === "string" || typeof v === "boolean")
-      return formatValue(v) ?? json;
-  } catch {
-    // not JSON: show it as sent
-  }
+  const v = jsonValue(json); // not JSON: show it as sent
+  if (typeof v === "number" || typeof v === "string" || typeof v === "boolean")
+    return formatValue(v) ?? json;
   return json;
 }
 

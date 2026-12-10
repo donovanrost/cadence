@@ -1,4 +1,4 @@
-import { isKnown } from "@/api/index.ts";
+import { isKnown, jsonValue } from "@/api/index.ts";
 import { short, type Attention, type PassChange, type ProviderChange } from "./attention.ts";
 
 /**
@@ -37,12 +37,8 @@ export const fieldKey = (f: Field) => (isKnown(f.field) ? f.field : f.field.unre
 /** A JSON-text value in words: §4 times, plain strings and numbers, `none`; never JSON quoting. */
 export function valueWords(f: Field, json: string | null, now: Date): string {
   if (json === null) return "none";
-  let v: unknown;
-  try {
-    v = JSON.parse(json);
-  } catch {
-    return json;
-  }
+  const v = jsonValue(json);
+  if (v === undefined) return json;
   if (v === null || v === "") return "none";
   if (typeof v === "string")
     return TIME_FIELDS.includes(fieldKey(f)) && !Number.isNaN(Date.parse(v)) ? short(v, now) : v;

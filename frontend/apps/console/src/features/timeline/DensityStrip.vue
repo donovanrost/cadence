@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { formatClock, timeTicks } from "@/ui";
+import { formatClock, SEVERITY_FILL, timeTicks } from "@/ui";
 import type { Density } from "./api.ts";
 import { brushRange, densityBars, densityLabel, densityTruncation } from "./model.ts";
 
@@ -52,12 +52,6 @@ const ticks = computed(() =>
     text: formatClock(new Date(t)).slice(0, 5),
   })),
 );
-const FILL = {
-  critical: "fill-crit",
-  caution: "fill-caution",
-  nominal: "fill-nominal-dim",
-  info: "fill-text-4",
-} as const;
 const label = computed(() => densityLabel(props.density));
 /** #677: a filtered window the server couldn't count whole says so, under the strip. */
 const truncation = computed(() => densityTruncation(props.density));
@@ -85,7 +79,7 @@ const truncation = computed(() => densityTruncation(props.density));
           :width="Math.max(1, width - 1)"
           :y="H - s.to * (H - 4)"
           :height="(s.to - s.from) * (H - 4)"
-          :class="FILL[s.severity]"
+          :class="SEVERITY_FILL[s.severity]"
         />
       </template>
       <path :d="`M${x(now)} 0V${H}`" vector-effect="non-scaling-stroke" class="stroke-action" />

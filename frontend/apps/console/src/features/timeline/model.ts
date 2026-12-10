@@ -1,22 +1,9 @@
 import type { RouteLocationRaw } from "vue-router";
 import type { Scid } from "@/api/index.ts";
-import { formatCount, formatHourMinute, plural, type OpState } from "@/ui";
+import { formatCount, formatHourMinute, plural } from "@/ui";
 import type { Density, EventKind, EventSeverity, MissionEvent } from "./api.ts";
 
 /** Timeline (OpsLists §Timeline): pure helpers. */
-
-export function severityState(severity: EventSeverity): OpState {
-  switch (severity) {
-    case "critical":
-      return "crit";
-    case "caution":
-      return "caution";
-    case "nominal":
-      return "nominal";
-    case "info":
-      return "neutral";
-  }
-}
 
 /**
  * Where an event's subject lives. Kinds without a page of their own (e.g. `activation`) stay plain

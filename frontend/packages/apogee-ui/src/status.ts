@@ -69,3 +69,30 @@ export function stateWord(state: OpState): string {
       return "Optional";
   }
 }
+
+/** The severity vocabulary every severity-bearing read shares (alarms, events, limits). */
+export type Severity = "critical" | "caution" | "nominal" | "info";
+
+/** A severity's state (the short form: the tone `ApTag`, `ApPanel` and the marks take). */
+export const SEVERITY_STATE = {
+  critical: "crit",
+  caution: "caution",
+  nominal: "nominal",
+  info: "neutral",
+} as const satisfies Readonly<Record<Severity, OpState>>;
+
+/** A severity's word (the long form); `info` is "Info", where `stateWord("neutral")` is empty. */
+export const SEVERITY_WORD: Readonly<Record<Severity, string>> = {
+  critical: stateWord("crit"),
+  caution: stateWord("caution"),
+  nominal: stateWord("nominal"),
+  info: "Info",
+};
+
+/** SVG fill per severity, for a stacked strip. Full class strings: Tailwind scans source text. */
+export const SEVERITY_FILL: Readonly<Record<Severity, string>> = {
+  critical: "fill-crit",
+  caution: "fill-caution",
+  nominal: "fill-nominal-dim",
+  info: "fill-text-4",
+};

@@ -7,7 +7,6 @@ import type { Episode } from "./episodes.ts";
  */
 export type Severity = Episode["severity"];
 export const SEVERITIES: readonly Severity[] = ["critical", "caution"];
-export const SEVERITY_WORDS = { critical: "Critical", caution: "Caution" } as const;
 export type EpisodeFilters = Readonly<{ spacecraftId: string | null; severities: Severity[] }>;
 
 const isSeverity = (s: string): s is Severity => (SEVERITIES as readonly string[]).includes(s);

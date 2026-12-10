@@ -10,7 +10,6 @@ import {
   densityBucketS,
   kindLabel,
   needsSpacecraftPrefix,
-  severityState,
   brushRange,
   subjectLink,
   scopeOptions,
@@ -111,11 +110,6 @@ describe("timeline", () => {
       ["critical", 0, 0.25],
       ["info", 0.25, 1],
     ]);
-  });
-
-  it("maps severities to marks", () => {
-    expect(severityState("info")).toBe("neutral");
-    expect(severityState("critical")).toBe("crit");
   });
 });
 
