@@ -40,8 +40,18 @@ different directory; never edit or commit there.
      `job_handlers.exs`);
    - `Module.concat`, `apply/3`, and behaviour or registry registrations.
 
-   If anything outside the module's own tests uses it, it is not dead. Leave it and say so in
-   your report. Delete a module's own tests together with it.
+   - **Production use** (anything under `lib/`, `config/`, `dev/`, `scripts/`, the console app)
+     means it isn't dead: leave it and say so in your report.
+   - **Test-only use** means it's dead (DEC-ORCH-1).
+     - Delete the module's own tests with it.
+     - If another test calls it only to reach live behaviour, rewrite that call against the live
+       API.
+     - If the module is genuinely a test helper (e.g. a diff used only by assertions), move it to
+       that app's `test/support`.
+     - If a test asserts only on the dead thing itself (e.g. counting rows in a table nothing
+       writes), delete that assertion.
+
+     Never weaken what a test checks about live behaviour.
 3. **Mechanical changes use scripts.** For bulk rewrites (codemods, renames, moving many call
    sites), write a script, run it, and commit it under `cleanup/scripts/<NODE-ID>/` so the node
    can be replayed onto a moved base. Use `python3 -I`, `elixir`, or `node`.

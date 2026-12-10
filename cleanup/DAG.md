@@ -43,7 +43,7 @@ Size: **S** less than half a session · **M** about one session · **L** a long 
 flowchart TD
   S1[S1 gate + baseline]
   subgraph T1[Tier 1 · deletions]
-    D1[D1 dashboards dead code]; D2[D2 dead reads/projections/replay]; D3[D3 dead ground code]
+    D1[D1 dashboards dead code]; D2[D2 dead reads/projections/replay]; D2b[D2b finish D2]; D3[D3 dead ground code]
     D4[D4 dead platform/accounts/web code]; C1[C1 legacy_activation]; C2[C2 legacy_issue]
     FE1[FE1 console dead code]; K1[K1 delete stale docs]; K2[K2 update docs]; W1[W1 wording + dead config]
     M1([M1 milestone])
@@ -62,7 +62,7 @@ flowchart TD
   end
   S1-->D1 & D2 & D3 & D4 & C1 & C2 & FE1 & K1 & B2 & B3a & B4 & F1 & F4a & F4b & E3
   K1-->K2
-  D1-->W1; D2-->W1; D3-->W1; D4-->W1; C1-->W1; FE1-->W1
+  D1-->W1; D2-->D2b; D1-->D2b; D2b-->W1; D3-->W1; D4-->W1; C1-->W1; FE1-->W1
   W1-->M1; K2-->M1; C2-->M1
   FE1-->B1; FE1-->F3
   F1-->F2a & F2b & F2c
@@ -174,6 +174,23 @@ Paths under `apps/cadence/lib/cadence/`. Delete with their tests, if verified de
   `semantic_observations/alarm_page.ex`; `limits/store/spacecraft_states.ex`.
 
 Don't touch the live ground-limits lane (PLAN.md, out of scope).
+
+## D2b: Finish D2 (test-only modules, dispatch tables) · M · deps: D2, D1 · area: telemetry, platform
+Added by the orchestrator after D2 PARTIAL (DEC-ORCH-1). Read `cleanup/nodes/D2.md`.
+- Delete these, which only tests use, and rewrite their users per AGENT_GUIDE rule 2:
+  - `Projections.ActivationStatus` (`activation_vertical_slice_test.exs`);
+  - `Projections.DataSourceBindings` (dashboards `data_sources_binding_history_test`,
+    `data_sources_cache_policy_test`);
+  - `Replay.Diff` and `Reads.Replay` (`replay_test.exs`): keep the diff as test support if the
+    assertions need it;
+  - `Reads.DerivedTelemetry` (three derived-telemetry and limits tests).
+- `runtime/dispatch_records/dispatch_decision_row.ex`: nothing in lib writes it, and three
+  `persist_telemetry_ingress*_test` files only count its rows. Delete the schema and those
+  assertions.
+- Drop the tables `application_dispatch_work_items` and `application_dispatch_decisions` with one
+  new migration (AGENT_GUIDE rule 7), after checking that no SQL, view or QuestDB job names them.
+- ADR 015 names `ContactStatus` and `CommandStatus`: update it.
+- Run every test file you edit.
 
 ## D3: Dead ground and contacts code · S · deps: S1 · area: ground
 - Delete with their tests, if verified dead:
@@ -291,7 +308,7 @@ current doc that owns the topic, or into `docs/apogee/DECISIONS.md` if it's a de
 - `docs/test-suite-audit.md` and `docs/dashboards-visualization-engine-design.md`: update the
   LiveView parts for the console (44 and 31 hits), or delete the doc if nothing current remains.
 
-## W1: LiveView-era wording in code, dead dev/CI config, host leftovers · M · deps: D1, D2, D3, D4, C1, FE1 · area: platform, console
+## W1: LiveView-era wording in code, dead dev/CI config, host leftovers · M · deps: D1, D2, D2b, D3, D4, C1, FE1 · area: platform, console
 - Moduledoc and comment wording that names LiveView, LiveVue, federation, "page adapter" or
   "ops-console":
   - `catalog/artifact.ex:85`;
