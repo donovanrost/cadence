@@ -70,7 +70,7 @@ export const contactEndCauses = [
 ] as const;
 const contactEnded = d.object({
   kind: d.known(["canceled", "ended_early"] as const),
-  // api f65af9b0b: a contact canceled without an action record has no cause, actor or time.
+  // cause and actor are null when the action record names none; every ending has a time.
   cause: d.nullable(d.knownText(contactEndCauses)),
   by: d.nullable(
     d.object({
@@ -79,7 +79,7 @@ const contactEnded = d.object({
       name: d.nullable(d.string),
     }),
   ),
-  at: d.nullable(d.timestamp),
+  at: d.timestamp,
   // free-text: the operator's reason, or the provider's own text for a Cadence cancel
   reason: d.nullable(d.string),
   /** U56 (domain 7754c6205): the provider's code, apart from its text. */
