@@ -124,8 +124,11 @@ frontend_changed() { # frontend_changed <path-prefix>
   [ "${GATE_ALL_TESTS:-0}" = 1 ] && return 0
   git rev-parse --verify -q "$base" >/dev/null || return 0 # no base ref: test everything
   # Committed changes since the merge base, plus uncommitted and untracked ones.
-  { git diff --name-only "$(git merge-base "$base" HEAD)" -- "$1"
-    git ls-files --others --exclude-standard -- "$1"; } | grep -q .
+  # Collect first: `| grep -q` under pipefail would turn git's SIGPIPE into "unchanged".
+  local changed
+  changed=$(git diff --name-only "$(git merge-base "$base" HEAD)" -- "$1"
+    git ls-files --others --exclude-standard -- "$1")
+  [ -n "$changed" ]
 }
 
 frontend() {
