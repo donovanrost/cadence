@@ -26,3 +26,8 @@
 - Context: `Replay.Diff` was used only by `replay_test.exs`, and `Store.telemetry_comparison_samples/1` (`@doc false`) only by the diff.
 - Choice: moved the diff to `apps/cadence/test/support/replay_diff.ex` and moved the comparison query into it as a private function, so no lib function is test-only.
 - Consequence: none for other nodes.
+
+## DEC-W1-1: HostContext becomes ConsoleContext; JSONBoundary leaves Applications
+- Context: `Applications.HostContext` is the placement (organization, user, admin, mission, spacecraft) the console puts on an application request; `Applications.JSONBoundary` is used by contacts scheduling and data source writes, not applications.
+- Choice: `Cadence.Applications.ConsoleContext` (error atom `:unsupported_application_context`), and `Cadence.JSONBoundary` at `lib/cadence/json_boundary.ex`. Architecture path maps and their test follow the move.
+- Consequence: downstream nodes use the new names; `cleanup/scripts/W1/rename.py` replays the rename.
