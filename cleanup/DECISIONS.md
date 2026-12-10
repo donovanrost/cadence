@@ -125,3 +125,8 @@
 ## DEC-ORCH-3: packages/* public API is library surface
 - Context: D5 found eight `packages/ccsds` modules used only by that package's tests (CFDP class 2 sender/receiver, UserOperation.Codec, EncapsulationPacket.Idle/Stream, Time.CDS/CUC codecs, Time.Correlation).
 - Choice: keep. `packages/*` are standalone protocol libraries; a standard's codec with tests isn't dead because the app doesn't call it yet. DEC-ORCH-1 applies to the apps. The user may overrule.
+
+## DEC-E3-1: One shared ProcessNamespace module, thin per-plane structs, no macro
+- Context: `Control`, `Runtime` and `Commanding` each had a `ProcessNamespace` struct with identical `new!/1` validation and `via/2`. They differed in field lists, `default/0`, Control's optional `pass_results_close_out`, and Commanding allowing `{:global, _}`/`{:via, _, _}` server names (except `registry`).
+- Choice: `Cadence.Platform.ProcessNamespace` (Platform is usable by all planes per the dependency policy) holds `new!(module, attrs, opts)` and `via(registry, key)`; `registered_names: true` enables Commanding's rule. Each plane keeps its struct, `default/0`, type and public `new!/1`, `via/2`, so no caller changes. Error messages are unchanged. No `use` macro: a plain function over `struct!/2` suffices.
+- Consequence: `Platform.ProcessNamespacesTest` pins every plane's default names, via-tuples and validation messages.

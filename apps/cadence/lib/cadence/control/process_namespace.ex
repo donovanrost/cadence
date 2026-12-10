@@ -7,6 +7,8 @@ defmodule Cadence.Control.ProcessNamespace do
   names.
   """
 
+  alias Cadence.Platform.ProcessNamespace, as: PlatformProcessNamespace
+
   @enforce_keys [
     :root_supervisor,
     :registry,
@@ -51,20 +53,8 @@ defmodule Cadence.Control.ProcessNamespace do
   end
 
   @spec new!(keyword() | map()) :: t()
-  def new!(attributes) when is_list(attributes) or is_map(attributes) do
-    namespace = struct!(__MODULE__, attributes)
-
-    Enum.each(Map.from_struct(namespace), fn
-      {_field, value} when is_atom(value) ->
-        :ok
-
-      {field, value} ->
-        raise ArgumentError, "#{field} must be an existing atom, got: #{inspect(value)}"
-    end)
-
-    namespace
-  end
+  def new!(attributes), do: PlatformProcessNamespace.new!(__MODULE__, attributes)
 
   @spec via(t(), term()) :: {:via, Registry, {atom(), term()}}
-  def via(%__MODULE__{registry: registry}, key), do: {:via, Registry, {registry, key}}
+  def via(%__MODULE__{registry: registry}, key), do: PlatformProcessNamespace.via(registry, key)
 end
