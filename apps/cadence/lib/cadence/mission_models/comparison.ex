@@ -9,7 +9,6 @@ defmodule Cadence.MissionModels.Comparison do
   alias Cadence.MissionModels.{ComparisonReportRow, QualificationCaseRow}
   alias Cadence.Persistence.JsonDocument
   alias Cadence.Platform.ContentHash
-  alias Cadence.Reads.MissionModels.ActiveBasis
   alias Cadence.Repo
   alias Cadence.SemanticRuntime
   alias Cadence.SemanticRuntime.{PlanDecoder, Result, State, Update}
@@ -81,11 +80,10 @@ defmodule Cadence.MissionModels.Comparison do
   end
 
   @doc """
-  Compares a candidate revision with its baseline (`baseline_revision_id:`, else the legacy
-  default) and stores the report. `binding_set_id`/`binding_set_version` name the configuration
+  Compares a candidate revision with its baseline and stores the report. `baseline_revision_id:`
+  is required: a revision id, or nil for no baseline (everything counts as added). `binding_set_id`/`binding_set_version` name the configuration
   it's for, or are both nil when the mission has none yet (its first revision, lead's gate finding
-  11-17): the report then records no binding set, and the legacy activation path, which matches
-  its own binding set, can't use it.
+  11-17): the report then records no binding set.
   """
   @spec run(binary(), binary(), binary(), binary() | nil, pos_integer() | nil, keyword()) ::
           {:ok, map()} | {:error, term()}
@@ -95,7 +93,7 @@ defmodule Cadence.MissionModels.Comparison do
         candidate_revision_id,
         binding_set_id,
         binding_set_version,
-        opts \\ []
+        opts
       )
       when is_binary(organization_id) and is_binary(mission_id) and
              is_binary(candidate_revision_id) and
@@ -106,7 +104,7 @@ defmodule Cadence.MissionModels.Comparison do
            MissionModels.fetch_revision(organization_id, mission_id, candidate_revision_id),
          {:ok, candidate_plans} <-
            MissionModels.fetch_runtime_plans(organization_id, mission_id, candidate_revision_id),
-         {:ok, baseline, baseline_plans} <- baseline(organization_id, mission_id, candidate, opts),
+         {:ok, baseline, baseline_plans} <- baseline(organization_id, mission_id, opts),
          static <- static_comparison(baseline, candidate, baseline_plans, candidate_plans),
          replay <-
            replay_comparison(
@@ -143,37 +141,14 @@ defmodule Cadence.MissionModels.Comparison do
     end
   end
 
-  defp baseline(organization_id, mission_id, candidate, opts) do
-    case Keyword.fetch(opts, :baseline_revision_id) do
-      {:ok, nil} ->
+  defp baseline(organization_id, mission_id, opts) do
+    case Keyword.fetch!(opts, :baseline_revision_id) do
+      nil ->
         {:ok, nil, %{}}
 
-      {:ok, id} ->
+      id ->
         with {:ok, revision} <- MissionModels.fetch_revision(organization_id, mission_id, id),
              do: baseline_plans(organization_id, mission_id, revision)
-
-      :error ->
-        legacy_baseline(organization_id, mission_id, candidate)
-    end
-  end
-
-  defp legacy_baseline(organization_id, mission_id, candidate) do
-    baseline_revision_id = ActiveBasis.active_revision_id(organization_id, mission_id)
-
-    with {:ok, baseline} <-
-           baseline_revision(organization_id, mission_id, candidate, baseline_revision_id) do
-      baseline_plans(organization_id, mission_id, baseline)
-    end
-  end
-
-  defp baseline_revision(organization_id, mission_id, candidate, baseline_revision_id) do
-    if is_binary(baseline_revision_id) and baseline_revision_id != candidate.revision_id do
-      MissionModels.fetch_revision(organization_id, mission_id, baseline_revision_id)
-    else
-      organization_id
-      |> MissionModels.list_revisions(mission_id, status: :approved)
-      |> Enum.find(&(&1.revision_id != candidate.revision_id))
-      |> then(&{:ok, &1})
     end
   end
 

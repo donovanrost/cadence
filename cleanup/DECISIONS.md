@@ -26,3 +26,7 @@
 - Context: `Replay.Diff` was used only by `replay_test.exs`, and `Store.telemetry_comparison_samples/1` (`@doc false`) only by the diff.
 - Choice: moved the diff to `apps/cadence/test/support/replay_diff.ex` and moved the comparison query into it as a private function, so no lib function is test-only.
 - Consequence: none for other nodes.
+## DEC-C1b-1: Comparison.run requires baseline_revision_id; tests pass the active revision
+- Context: DEC-C1-1 kept `legacy_baseline/3` as the default baseline. Production always passes the option.
+- Choice: `Comparison.run/6` takes `opts` without a default and reads `baseline_revision_id:` with `Keyword.fetch!`; `legacy_baseline/3` and `baseline_revision/4` (including the "first other approved revision" fallback) are deleted. Tests and fixtures pass `MissionModelFixtures.active_baseline/3` (the active revision, nil when none or when it is the candidate). All 116 targeted tests passed, so none relied on the approved-revision fallback.
+- Consequence: none downstream.

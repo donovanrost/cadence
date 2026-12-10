@@ -101,7 +101,11 @@ defmodule Cadence.MissionModels.CatalogNamedRevisionTest do
   end
 
   defp approve(scope, c, model) do
-    {:ok, report} = Comparison.run(c.org, c.mid, model, "named-binding", 1)
+    {:ok, report} =
+      Comparison.run(c.org, c.mid, model, "named-binding", 1,
+        baseline_revision_id: MissionModelFixtures.active_baseline(c.org, c.mid, model)
+      )
+
     MissionModels.approve_revision(scope, c.mid, model, report["comparison_report_id"])
   end
 

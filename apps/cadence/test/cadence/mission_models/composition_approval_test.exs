@@ -11,6 +11,7 @@ defmodule Cadence.MissionModels.CompositionApprovalTest do
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Auth.Scope
   alias Cadence.Catalog.Actor
+  alias Cadence.MissionModelFixtures
   alias Cadence.MissionModels
   alias Cadence.MissionModels.{Comparison, Compositions, RevisionRow}
   alias Cadence.Persistence.JsonDocument
@@ -131,7 +132,11 @@ defmodule Cadence.MissionModels.CompositionApprovalTest do
   defp one_layer_id(c), do: Compositions.id(c.org, c.mid, [{c.bus_layer, "/"}])
 
   defp compare!(c, revision) do
-    {:ok, report} = Comparison.run(c.org, c.mid, revision, "composition-binding", 1)
+    {:ok, report} =
+      Comparison.run(c.org, c.mid, revision, "composition-binding", 1,
+        baseline_revision_id: MissionModelFixtures.active_baseline(c.org, c.mid, revision)
+      )
+
     report
   end
 
