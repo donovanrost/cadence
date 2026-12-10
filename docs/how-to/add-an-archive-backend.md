@@ -45,9 +45,9 @@ Cadence currently has two backend styles:
 
 Examples:
 
-- [`Cadence.IngressArchive.FileSystem`](../../apps/cadence/lib/cadence/ingress_archive/filesystem.ex)
+- [`Cadence.IngressArchive.FileSystem`](../../apps/cadence/lib/cadence/ingress_archive/file_system.ex)
 - [`Cadence.IngressArchive.Postgres`](../../apps/cadence/lib/cadence/ingress_archive/postgres.ex)
-- [`Cadence.Protocol.RecordArchive.FileSystem`](../../apps/cadence/lib/cadence/protocol/record_archive/filesystem.ex)
+- [`Cadence.Protocol.RecordArchive.FileSystem`](../../apps/cadence/lib/cadence/protocol/record_archive/file_system.ex)
 
 Use a runtime backend when the goal is scalable retention outside OLTP
 Postgres.
@@ -201,8 +201,8 @@ At minimum, cover:
 
 Reference tests:
 
-- [`ingress archive filesystem tests`](../../apps/cadence/test/cadence/ingress_archive/filesystem_test.exs)
-- [`protocol archive filesystem tests`](../../apps/cadence/test/cadence/protocol/record_archive/filesystem_test.exs)
+- [`ingress archive filesystem tests`](../../apps/cadence/test/cadence/ingress_archive/file_system_test.exs)
+- [`protocol archive filesystem tests`](../../apps/cadence/test/cadence/protocol/record_archive/file_system_test.exs)
 
 ## 10. Prefer archive + index over large OLTP tables
 

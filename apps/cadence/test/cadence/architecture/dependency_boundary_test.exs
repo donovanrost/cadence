@@ -357,10 +357,10 @@ defmodule Cadence.Architecture.DependencyBoundaryTest do
         "lib/cadence/ingress_archive/file_system/evidence_entry_row.ex" => "export",
         "lib/cadence/protocol/record_archive/file_system/record_entry_row.ex" => "export"
       },
-      "lib/cadence/ingress_archive/filesystem.ex" => %{
+      "lib/cadence/ingress_archive/file_system.ex" => %{
         "lib/cadence/ingress_archive/file_system/evidence_entry_row.ex" => "export"
       },
-      "lib/cadence/protocol/record_archive/filesystem.ex" => %{
+      "lib/cadence/protocol/record_archive/file_system.ex" => %{
         "lib/cadence/protocol/record_archive/file_system/record_entry_row.ex" => "export"
       }
     }
