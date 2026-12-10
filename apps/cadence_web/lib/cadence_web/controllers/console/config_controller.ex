@@ -211,9 +211,6 @@ defmodule CadenceWeb.Console.ConfigController do
     |> reply(conn)
   end
 
-  defp rollback_error({:error, {:rollback_crosses_legacy, newest}}),
-    do: {:error, {:rollback_crosses_legacy, %{newest_legacy_revision: newest}}}
-
   defp rollback_error({:error, {:rollback_unknown_kind, kind}}),
     do: {:error, {:rollback_unknown_kind, %{kind: kind}}}
 

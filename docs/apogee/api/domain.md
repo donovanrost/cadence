@@ -51,7 +51,7 @@ entity_history(scope, mission_id, kind, entity_id) :: {:ok, [entry]}            
 Shapes:
 
 ```elixir
-revision_summary = %{revision, kind: :baseline | :change_set | :rollback | :legacy_activation,
+revision_summary = %{revision, kind: :baseline | :change_set | :rollback,
   live: boolean, applied_at, applied_by: actor,   # whoever ran the apply: the reviewer on a reviewed set (#117)
   reason, summary, entry_count, change_set_id,
   rolls_back_to, approvals: [%{actor, comment, decided_at}], activation_id, generation}

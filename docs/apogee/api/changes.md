@@ -175,8 +175,6 @@ order, so a SCID repeated **within the batch** fails validation for the later op
 - Refusals:
   - `422 invalid_rollback_target`: `N` must be from r1 up to the revision before the head;
     there's no ledger before r1.
-  - `409 rollback_crosses_legacy` with `details.newest_legacy_revision`: the range holds a
-    legacy activation. You can roll back to it, not past it.
   - `409 change_set_open`: finish or discard the open set first. Checked under the change-set
     lock.
   - While a rollback is staged, other staging answers `409 rollback_in_progress`: a rollback is

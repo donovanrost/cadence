@@ -49,16 +49,6 @@ export function rollbackErrorText(error: ApiError, to: number): string {
   switch (errorCode(error)) {
     case "invalid_rollback_target":
       return `r${to} can't be a rollback target. Pick a revision from r1 up to the one before the live revision.`;
-    case "rollback_crosses_legacy": {
-      const d = "details" in error ? error.details : null;
-      const n =
-        d && typeof d === "object" && "newest_legacy_revision" in d
-          ? (d as { newest_legacy_revision: unknown }).newest_legacy_revision
-          : null;
-      return typeof n === "number"
-        ? `r${n} was activated outside change sets. You can roll back to r${n}, not past it.`
-        : "A revision in this range was activated outside change sets, so the rollback can't cross it.";
-    }
     case "change_set_open":
       return "Apply or discard the staged changes first.";
     case "nothing_to_roll_back":
