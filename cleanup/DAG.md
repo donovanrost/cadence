@@ -532,6 +532,10 @@ then BF-1 if needed.
 - Retarget its roughly 14 call sites to the focused services it names, then delete it.
 - Run `mix cadence.architecture.check`. If a caller in another plane may only go through a
   facade, record that and keep the minimal surface.
+- Added after D1 (see `cleanup/nodes/D1.md`): `DocumentMigration` now only checks the version, so
+  the migration-snapshot path in `DocumentStore` is unreachable. That covers the
+  `DocumentMigration.Result` handling, `snapshot_kind: :migration` and `migration_change_summary`.
+  Delete it, and fold `DocumentMigration` into the document decoder if that leaves it trivial.
 
 ## E3: One ProcessNamespace · S · deps: S1 · area: platform
 - `control/`, `runtime/` and `commanding/` each have a near-copy of `ProcessNamespace` (about
