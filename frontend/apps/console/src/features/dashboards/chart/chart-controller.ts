@@ -1,6 +1,4 @@
-import { record } from "./record.ts";
-import type { TelemetryChartProps } from "./chart-props.ts";
-import type { ChartAction } from "./chart-runtime.ts";
+import type { ChartRange, TelemetryChartProps } from "./chart-props.ts";
 import { ChartModel } from "./chart-model.ts";
 import { ChartSurface } from "./chart-surface.ts";
 import { ChartPlot } from "./chart-plot.ts";
@@ -8,7 +6,6 @@ import { ChartLegend } from "./chart-legend.ts";
 import { ChartAnnotations } from "./chart-annotations.ts";
 import { ChartEvents } from "./chart-events.ts";
 import { ChartLimits } from "./chart-limits.ts";
-import { ChartSelection } from "./chart-selection.ts";
 import { ChartLive } from "./chart-live.ts";
 import { keepingFocus } from "./chart-focus.ts";
 
@@ -24,35 +21,33 @@ export class TelemetryChartController {
   private readonly annotations: ChartAnnotations;
   private readonly events: ChartEvents;
   private readonly limits: ChartLimits;
-  private readonly selection: ChartSelection;
   private readonly live: ChartLive;
   private readonly resizeObserver: ResizeObserver;
   private readonly themeObserver: MutationObserver;
   private disposed = false;
-  private readonly handleClick = (event: MouseEvent) => this.selection.openPointInspector(event);
   constructor(
     el: HTMLElement,
     input: TelemetryChartProps,
-    pushEvent: (action: ChartAction, payload: Record<string, unknown>) => void,
+    onRange: ((range: ChartRange) => void) | null,
   ) {
     this.snapshotSignature = snapshotSignature(input);
-    this.surface = new ChartSurface(el, new ChartModel({ ...input }), pushEvent, () =>
-      this.rebuild(),
-    );
+    this.surface = new ChartSurface(el, new ChartModel({ ...input }), () => this.rebuild());
     this.legend = new ChartLegend(this.surface);
     this.annotations = new ChartAnnotations(this.surface);
     this.events = new ChartEvents(this.surface);
     this.limits = new ChartLimits(this.surface);
-    this.selection = new ChartSelection(this.surface);
     this.live = new ChartLive(this.surface);
-    this.plot = new ChartPlot(this.surface, (plot) => {
-      if (this.surface.plot) this.legend.renderSharedTooltip(plot);
-    });
+    this.plot = new ChartPlot(
+      this.surface,
+      (plot) => {
+        if (this.surface.plot) this.legend.renderSharedTooltip(plot);
+      },
+      onRange,
+    );
     el.style.position = "relative";
     this.plot.mount();
     this.attachLayers();
     this.render();
-    el.addEventListener("click", this.handleClick);
     this.resizeObserver = new ResizeObserver(() => {
       if (this.disposed) return;
       this.legend.renderLegend();
@@ -70,36 +65,10 @@ export class TelemetryChartController {
       attributeFilter: ["data-theme", "data-skin", "style", "class"],
     });
   }
-  handleAppend(payload: Record<string, unknown>) {
-    if (this.disposed) return;
-    // Overlays come whole with each snapshot (updateSnapshot); appends carry samples only.
-    const { series, window_end_ms, refresh_interval_ms } = payload;
-    const points = record(series)
-      ? series[this.model.widgetId] || series[this.model.placementId]
-      : undefined;
-    const appendedPointCount = this.model.seriesPayloadPointCount(points);
-    const previousLength = this.model.plotSeries.length;
-    const appendedSeries = this.model.appendSeriesPayload(points);
-    const advancedLiveWindow = this.model.advanceLiveWindow(window_end_ms);
-    this.live.recordLiveActivity({
-      appendedPointCount,
-      advancedLiveWindow,
-      refreshIntervalMs: refresh_interval_ms,
-      seriesPayload: points,
-      windowEndMs: window_end_ms,
-    });
-    if (!appendedSeries && !advancedLiveWindow) return;
-    this.model.trimToWindow();
-    if (this.model.plotSeries.length !== previousLength) this.rebuild();
-    else {
-      this.surface.chart.setData(this.model.plotData());
-      this.render();
-    }
-  }
   updateSnapshot(input: TelemetryChartProps) {
     if (this.disposed) return;
     const signature = snapshotSignature(input);
-    // Equal server projections must not discard samples received through the append channel.
+    // Equal server projections must not discard the chart's own state.
     if (signature === this.snapshotSignature) return;
     const previous = this.model;
     const next = new ChartModel({ ...input });
@@ -166,7 +135,6 @@ export class TelemetryChartController {
   destroyed() {
     if (this.disposed) return;
     this.disposed = true;
-    this.surface.el.removeEventListener("click", this.handleClick);
     this.resizeObserver.disconnect();
     this.themeObserver.disconnect();
     this.live.destroy();

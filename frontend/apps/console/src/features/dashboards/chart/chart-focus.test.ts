@@ -15,24 +15,20 @@ function chart(html: string) {
 }
 
 describe("keepingFocus", () => {
-  it("puts focus back on the same legend item, limit or event marker after a repaint", () => {
-    const html = `<button data-chart-legend-item="bus.v">Bus V</button><button data-limit-marker-ref="L1">!</button><button data-event-marker-ref="E1">•</button>`;
+  it("puts focus back on the same legend item, or annotation control after a repaint", () => {
+    const html = `<button data-chart-legend-item="bus.v">Bus V</button><button data-chart-annotation-control="" data-chart-annotation-id="A1">!</button>`;
     const { root, repaint } = chart(html);
-    for (const selector of [
-      "[data-limit-marker-ref]",
-      "[data-event-marker-ref]",
-      "[data-chart-legend-item]",
-    ]) {
+    for (const selector of ["[data-chart-annotation-control]", "[data-chart-legend-item]"]) {
       root.querySelector<HTMLElement>(selector)?.focus();
       keepingFocus(root, repaint(html));
       expect(document.activeElement?.matches(selector)).toBe(true);
     }
   });
-  it("falls back to the first legend item when the focused marker is gone", () => {
+  it("falls back to the first legend item when the focused control is gone", () => {
     const { root, repaint } = chart(
-      `<button data-chart-legend-item="bus.v">Bus V</button><button data-event-marker-ref="E1">•</button>`,
+      `<button data-chart-legend-item="bus.v">Bus V</button><button data-chart-annotation-control="" data-chart-annotation-id="A1">•</button>`,
     );
-    root.querySelector<HTMLElement>("[data-event-marker-ref]")?.focus();
+    root.querySelector<HTMLElement>("[data-chart-annotation-control]")?.focus();
     keepingFocus(root, repaint(`<button data-chart-legend-item="bus.v">Bus V</button>`));
     expect(document.activeElement?.getAttribute("data-chart-legend-item")).toBe("bus.v");
   });

@@ -1,19 +1,15 @@
 import uPlot from "uplot";
 import type { ChartModel } from "./chart-model.ts";
-import type { ChartAction } from "./chart-runtime.ts";
 import type { ChartSeries } from "./chart-input.ts";
 import type { ChartInterval } from "./chart-markers.ts";
-import type { PointMetadata } from "./chart-points.ts";
 
-/** Shared plot geometry, themed colors and native action payloads for render-only layers. */
+/** Shared plot geometry, themed colors for render-only layers. */
 export class ChartSurface {
   plot: uPlot | null = null;
   themeStyles: CSSStyleDeclaration | undefined;
-  rangeSelectionInFlight = false;
   constructor(
     readonly el: HTMLElement,
     public model: ChartModel,
-    readonly pushEvent: (action: ChartAction, payload: Record<string, unknown>) => void,
     readonly rebuild: () => void,
   ) {}
   get chart(): uPlot {
@@ -25,53 +21,6 @@ export class ChartSurface {
     const value = this.themeStyles.getPropertyValue(token).trim();
     if (!value) throw new Error(`Missing Cadence chart token ${token}`);
     return value;
-  }
-
-  pointDataLinkPayload(metadata: PointMetadata, timestampMs: number) {
-    const target =
-      metadata.target || metadata.link_target || (metadata.sample_id ? "telemetry_sample" : null);
-    const targetId = metadata.target_id || metadata.link_target_id || metadata.sample_id;
-
-    return this.compactPayload({
-      "link-id": metadata.link_id,
-      "placement-id": this.model.placementId,
-      target,
-      "target-id": targetId,
-      "timestamp-ms": timestampMs,
-      "series-role": metadata.series_role,
-      "compare-of": metadata.compare_of,
-      realm: this.el.dataset.dataRealm,
-      "data-view": metadata.data_view,
-      "data-source-id": metadata.data_source_id || this.el.dataset.dataSourceId,
-      "source-binding-id": metadata.source_binding_id || this.el.dataset.sourceBindingId,
-      "time-mode": this.el.dataset.timeMode,
-      "time-axis": metadata.time_axis || this.el.dataset.timeAxis,
-      "replay-run-id": this.el.dataset.replayRunId,
-    });
-  }
-
-  /** A mark's data link. The console's markers carry no data scope of their own (no realm/view). */
-  markerDataLinkPayload(
-    linkId: string,
-    target: string,
-    targetId: string | null,
-    timestampMs: number,
-  ) {
-    return this.compactPayload({
-      "link-id": linkId,
-      "placement-id": this.model.placementId,
-      target,
-      "target-id": targetId,
-      "timestamp-ms": timestampMs,
-    });
-  }
-
-  compactPayload(payload: Record<string, unknown>) {
-    return Object.fromEntries(
-      Object.entries(payload).filter(
-        ([, value]) => value !== null && value !== undefined && value !== "",
-      ),
-    );
   }
 
   chartPlotBounds() {

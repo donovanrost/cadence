@@ -200,15 +200,14 @@ export class ChartEvents {
   renderMissionEvent(left: number, markers: readonly MissionEventMarker[]) {
     const marker = markers[0];
     if (!marker) return;
-    const button = document.createElement("button");
-    button.type = "button";
+    const button = document.createElement("div");
+    button.setAttribute("role", "img");
     button.title =
       markers.length === 1
-        ? `Inspect ${marker.title || "mission event"}`
+        ? marker.title || "Mission event"
         : `${markers.length} events ${clock(marker.timestamp_ms)}–${clock(markers.at(-1)?.timestamp_ms)}`;
     button.setAttribute("aria-label", button.title);
     button.dataset.eventMarkerTarget = "mission event";
-    button.dataset.eventMarkerRef = marker.link_id;
     Object.assign(button.style, {
       position: "absolute",
       left: `${left}px`,
@@ -219,7 +218,6 @@ export class ChartEvents {
       border: "0",
       padding: "0",
       background: "transparent",
-      cursor: "pointer",
       pointerEvents: "auto",
     });
 
@@ -233,20 +231,6 @@ export class ChartEvents {
       background: this.surface.themeColor("--chart-muted-62"),
     });
     button.appendChild(line);
-
-    button.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      this.surface.pushEvent(
-        "open_data_link",
-        this.surface.markerDataLinkPayload(
-          marker.link_id,
-          "mission_event",
-          null,
-          marker.timestamp_ms,
-        ),
-      );
-    });
 
     this.eventLayer.appendChild(button);
   }

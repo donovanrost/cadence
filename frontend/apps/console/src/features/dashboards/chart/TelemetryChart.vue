@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, onUpdated, ref } from "vue";
-import { useChartRuntime } from "./chart-runtime.ts";
 import { TelemetryChartController } from "./chart-controller.ts";
-import type { TelemetryChartProps } from "./chart-props.ts";
+import type { ChartRange, TelemetryChartProps } from "./chart-props.ts";
 import "./chart.css";
 
 const props = withDefaults(defineProps<TelemetryChartProps>(), {
   edit_mode: false,
+  selectable: false,
   show_min_max_band: true,
   legend_mode: "auto",
   line_width: "normal",
@@ -37,14 +37,15 @@ const props = withDefaults(defineProps<TelemetryChartProps>(), {
   engine_backed: false,
 });
 const chartRoot = ref<HTMLElement | null>(null);
-const live = useChartRuntime();
+const emit = defineEmits<{ range: [range: ChartRange] }>();
 let controller: TelemetryChartController | null = null;
 const serialize = (value: unknown) => JSON.stringify(value ?? null);
-live.on("append", (payload) => controller?.handleAppend(payload));
 onMounted(() => {
   if (chartRoot.value)
-    controller = new TelemetryChartController(chartRoot.value, props, (event, payload) =>
-      live.pushEvent(event, payload),
+    controller = new TelemetryChartController(
+      chartRoot.value,
+      props,
+      props.selectable ? (range) => emit("range", range) : null,
     );
 });
 onUpdated(() => controller?.updateSnapshot(props));
