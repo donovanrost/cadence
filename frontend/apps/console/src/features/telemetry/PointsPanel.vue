@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { useDebounce } from "@/debounce.ts";
 import { pointIdParam } from "@/api/index.ts";
 import type { PointId } from "@/api/index.ts";
-import { computed, onScopeDispose, ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useMissionScope } from "@/shell/index.ts";
 import { useRemoteQuery } from "@/api/index.ts";
 import {
@@ -58,15 +59,11 @@ const nameOf = (scid: Scid) =>
 const q = ref("");
 /** Debounced query (120 ms, Palette.md); empty lists the mission's points. */
 const term = ref("");
-let timer: ReturnType<typeof setTimeout> | null = null;
+const debounce = useDebounce(120);
 watch(q, (value) => {
-  if (timer !== null) clearTimeout(timer);
-  timer = setTimeout(() => {
+  debounce.run(() => {
     term.value = value.trim();
-  }, 120);
-});
-onScopeDispose(() => {
-  if (timer !== null) clearTimeout(timer);
+  });
 });
 const firstSc = computed(() => props.fleet.find((sc) => sc.scid === props.scids[0])?.id);
 const search = useRemoteQuery(

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useDebounce } from "@/debounce.ts";
 import { computed, ref, watch } from "vue";
 import { ApField, ApSegmented, ApSelect } from "@/ui";
 import type { DirectoryQuery } from "./api.ts";
@@ -7,10 +8,9 @@ import type { DirectoryQuery } from "./api.ts";
 const props = defineProps<{ query: DirectoryQuery; tags: readonly string[] }>();
 const emit = defineEmits<{ set: [changes: Record<string, string | null>] }>();
 const q = ref(props.query.q);
-let timer: ReturnType<typeof setTimeout> | undefined;
+const debounce = useDebounce(300);
 watch(q, (value) => {
-  clearTimeout(timer);
-  timer = setTimeout(() => emit("set", { q: value.trim() || null }), 300);
+  debounce.run(() => emit("set", { q: value.trim() || null }));
 });
 const view = computed({
   get: () => (props.query.starred ? "starred" : props.query.archived ? "archived" : "all"),

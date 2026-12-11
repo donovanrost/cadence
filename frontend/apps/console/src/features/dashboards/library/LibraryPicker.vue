@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { useDebounce } from "@/debounce.ts";
 import type { MissionId } from "@/api/index.ts";
-import { computed, onScopeDispose, ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { plural, ApButton, ApEmptyState, ApField, ApRemote } from "@/ui";
 import { kindWord } from "./api.ts";
 import { useLibraryList } from "./useLibrary.ts";
@@ -16,13 +17,9 @@ const emit = defineEmits<{
 }>();
 const text = ref("");
 const q = ref("");
-let timer: ReturnType<typeof setTimeout> | null = null;
+const debounce = useDebounce(150);
 watch(text, (v) => {
-  if (timer !== null) clearTimeout(timer);
-  timer = setTimeout(() => (q.value = v.trim()), 150);
-});
-onScopeDispose(() => {
-  if (timer !== null) clearTimeout(timer);
+  debounce.run(() => (q.value = v.trim()));
 });
 const list = useLibraryList(
   computed(() => props.missionId),
