@@ -18,6 +18,7 @@ defmodule Cadence.GroundNetworks.EphemerisFindings do
   group clears by itself once no pair is in it.
   """
 
+  import Cadence.Platform.Params, only: [empty_string_to_nil: 1]
   alias Cadence.GroundNetworks.EphemerisStates
   alias Cadence.Repo
 
@@ -67,7 +68,7 @@ defmodule Cadence.GroundNetworks.EphemerisFindings do
       %{
         provider_id: provider_id,
         cause: cause,
-        reason: blank_to_nil(reason),
+        reason: empty_string_to_nil(reason),
         spacecraft_count: count,
         spacecraft_ids: ids,
         since: utc(since),
@@ -124,7 +125,7 @@ defmodule Cadence.GroundNetworks.EphemerisFindings do
       Enum.map(page, fn [spacecraft_id, reason, attempts, retry, since] ->
         %{
           spacecraft_id: spacecraft_id,
-          reason: blank_to_nil(reason),
+          reason: empty_string_to_nil(reason),
           attempts: attempts,
           next_retry_at: utc(retry),
           since: utc(since)
@@ -140,9 +141,6 @@ defmodule Cadence.GroundNetworks.EphemerisFindings do
   # failed and not_ready groups are per closed reason code; norad_id_missing is per provider.
   defp reason_sql,
     do: "CASE WHEN bucket IN ('failed', 'not_ready') THEN coalesce(state_reason, '') ELSE '' END"
-
-  defp blank_to_nil(""), do: nil
-  defp blank_to_nil(reason), do: reason
 
   defp utc(nil), do: nil
   defp utc(%DateTime{} = at), do: at

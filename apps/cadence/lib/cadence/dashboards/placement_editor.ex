@@ -7,6 +7,8 @@ defmodule Cadence.Dashboards.PlacementEditor do
   `Cadence.Dashboards.Placement`.
   """
 
+  import Cadence.Platform.Params, only: [empty_string_to_nil: 1]
+
   alias Cadence.Dashboards.{
     OperationalObservable,
     Placement,
@@ -118,7 +120,7 @@ defmodule Cadence.Dashboards.PlacementEditor do
       placement =
         %Placement{
           placement_id: placement_id(panel, existing_placement),
-          section_id: blank_to_nil(params["section_id"]),
+          section_id: empty_string_to_nil(params["section_id"]),
           layout: placement_layout(type, existing_placement),
           widget_def: %WidgetDef{
             widget_type_id: widget_type_id(type),
@@ -208,7 +210,7 @@ defmodule Cadence.Dashboards.PlacementEditor do
   defp binding(:state_timeline, params, selected_observables) do
     source = state_timeline_binding_source_param(params)
     mode = params["mode"] || "context"
-    spacecraft_id = if mode == "fixed", do: blank_to_nil(params["spacecraft_id"])
+    spacecraft_id = if mode == "fixed", do: empty_string_to_nil(params["spacecraft_id"])
     observables = normalize_observables(selected_observables)
 
     case source do
@@ -229,7 +231,7 @@ defmodule Cadence.Dashboards.PlacementEditor do
   defp binding(:value_tile, params, selected_observables) do
     source = binding_source_param(params)
     mode = params["mode"] || "context"
-    spacecraft_id = if mode == "fixed", do: blank_to_nil(params["spacecraft_id"])
+    spacecraft_id = if mode == "fixed", do: empty_string_to_nil(params["spacecraft_id"])
     selected_point_id = selected_observables |> normalize_observables() |> List.first()
 
     with :ok <- validate_binding_source(:value_tile, source) do
@@ -248,7 +250,7 @@ defmodule Cadence.Dashboards.PlacementEditor do
   defp binding(:time_series, params, selected_observables) do
     source = binding_source_param(params)
     mode = params["mode"] || "context"
-    spacecraft_id = if mode == "fixed", do: blank_to_nil(params["spacecraft_id"])
+    spacecraft_id = if mode == "fixed", do: empty_string_to_nil(params["spacecraft_id"])
     selected_point_id = selected_observables |> normalize_observables() |> List.first()
 
     with :ok <- validate_binding_source(:time_series, source) do
@@ -268,7 +270,7 @@ defmodule Cadence.Dashboards.PlacementEditor do
        when type in [:status_matrix, :data_table] do
     source = binding_source_param(params)
     mode = params["mode"] || "context"
-    spacecraft_id = if mode == "fixed", do: blank_to_nil(params["spacecraft_id"])
+    spacecraft_id = if mode == "fixed", do: empty_string_to_nil(params["spacecraft_id"])
     observables = normalize_observables(selected_observables)
 
     with :ok <- validate_binding_source(type, source) do
@@ -646,7 +648,7 @@ defmodule Cadence.Dashboards.PlacementEditor do
   end
 
   defp params_scope_override("fixed", params) do
-    spacecraft_id = blank_to_nil(params["spacecraft_id"])
+    spacecraft_id = empty_string_to_nil(params["spacecraft_id"])
 
     case spacecraft_id do
       nil ->
@@ -659,7 +661,7 @@ defmodule Cadence.Dashboards.PlacementEditor do
 
   defp params_scope_override("scope", params) do
     scope_kind = normalize_scope_kind(params && params["scope_kind"])
-    scope_id = blank_to_nil(params && params["scope_id"])
+    scope_id = empty_string_to_nil(params && params["scope_id"])
 
     cond do
       is_nil(scope_kind) -> nil
@@ -870,10 +872,6 @@ defmodule Cadence.Dashboards.PlacementEditor do
   defp blank?(nil), do: true
   defp blank?(""), do: true
   defp blank?(_value), do: false
-
-  defp blank_to_nil(""), do: nil
-  defp blank_to_nil(nil), do: nil
-  defp blank_to_nil(value), do: value
 
   @scope_kinds [
     :mission,

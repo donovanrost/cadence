@@ -107,13 +107,13 @@ defmodule Cadence.Dashboards.AuthoringInput do
 
   defp widget?(_, _), do: false
 
-  @doc "A client-chosen id for a new section or widget: `prefix` plus 1-64 of [A-Za-z0-9_-]."
-  def client_id?(id, prefix) when is_binary(id) do
+  # A client-chosen id for a new section or widget: `prefix` plus 1-64 of [A-Za-z0-9_-].
+  defp client_id?(id, prefix) when is_binary(id) do
     String.starts_with?(id, prefix) and
       Regex.match?(~r/\A[A-Za-z0-9_-]{1,64}\z/, String.replace_prefix(id, prefix, ""))
   end
 
-  def client_id?(_id, _prefix), do: false
+  defp client_id?(_id, _prefix), do: false
 
   # On an add, an optional client id is checked and set aside; an update names its own id.
   defp client_id(input, key, prefix, false = _existing?) when is_map_key(input, key),

@@ -1,6 +1,7 @@
 defmodule Cadence.ContactPlanning.ContactPlanApproval do
   @moduledoc "Append-only named actor decision on one exact Contact Plan version."
 
+  import Cadence.Platform.Params, only: [optional_string!: 2]
   alias Cadence.Ids
 
   @decisions [:approved, :rejected]
@@ -111,9 +112,7 @@ defmodule Cadence.ContactPlanning.ContactPlanApproval do
     end
   end
 
-  defp optional_string(nil), do: nil
-  defp optional_string(item) when is_binary(item) and item != "", do: item
-  defp optional_string(_item), do: raise(ArgumentError, "optional reference must be non-empty")
+  defp optional_string(value), do: optional_string!(value, "optional reference must be non-empty")
 
   defp positive(item, _field) when is_integer(item) and item > 0, do: item
   defp positive(_item, field), do: raise(ArgumentError, "#{field} must be positive")

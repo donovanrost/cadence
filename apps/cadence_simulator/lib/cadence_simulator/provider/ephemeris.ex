@@ -75,9 +75,9 @@ defmodule CadenceSimulator.Provider.Ephemeris do
     DateTime.add(at, @max_age_seconds, :second)
   end
 
-  @doc "Whether `ref` names one of the run's spacecraft (`<prefix>-<n>`, 1 ≤ n ≤ count)."
+  # Whether `ref` names one of the run's spacecraft (`<prefix>-<n>`, 1 ≤ n ≤ count).
   @spec spacecraft_ref?(map(), term()) :: boolean()
-  def spacecraft_ref?(%{"scenario_snapshot" => scenario}, ref) when is_binary(ref) do
+  defp spacecraft_ref?(%{"scenario_snapshot" => scenario}, ref) when is_binary(ref) do
     prefix = scenario["spacecraft_prefix"] <> "-"
     count = scenario["spacecraft_count"]
     width = max(3, byte_size(Integer.to_string(count)))
@@ -91,7 +91,7 @@ defmodule CadenceSimulator.Provider.Ephemeris do
     end
   end
 
-  def spacecraft_ref?(_run, _ref), do: false
+  defp spacecraft_ref?(_run, _ref), do: false
 
   defp key(run, ref), do: run["id"] <> "/" <> ref
 

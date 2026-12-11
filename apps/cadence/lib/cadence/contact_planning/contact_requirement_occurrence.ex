@@ -4,6 +4,7 @@ defmodule Cadence.ContactPlanning.ContactRequirementOccurrence do
   targeted spacecraft (a template fans out per spacecraft it targets).
   """
 
+  import Cadence.Platform.Params, only: [optional_string!: 2]
   alias Cadence.Ids
   alias Cadence.Persistence.JsonDocument
 
@@ -102,9 +103,7 @@ defmodule Cadence.ContactPlanning.ContactRequirementOccurrence do
     end
   end
 
-  defp optional_string(nil), do: nil
-  defp optional_string(value) when is_binary(value) and value != "", do: value
-  defp optional_string(_value), do: raise(ArgumentError, "generated requirement id is invalid")
+  defp optional_string(value), do: optional_string!(value, "generated requirement id is invalid")
 
   defp positive(value, _field) when is_integer(value) and value > 0, do: value
   defp positive(_value, field), do: raise(ArgumentError, "#{field} must be positive")

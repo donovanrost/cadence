@@ -6,6 +6,8 @@ defmodule CadenceWeb.Console.ProtocolAnomalyController do
 
   use CadenceWeb, :controller
 
+  import Cadence.Platform.Params, only: [blank_to_nil: 1]
+
   alias Cadence.Protocol.ProtocolAnomaly
   alias Cadence.Reads.ProtocolAnomalies
   alias Cadence.Reads.ProtocolAnomalies.OpenRefusals
@@ -101,7 +103,4 @@ defmodule CadenceWeb.Console.ProtocolAnomalyController do
   end
 
   defp limit(_other), do: {:error, %{limit: "must be an integer"}}
-
-  defp blank_to_nil(value) when is_binary(value) and value != "", do: value
-  defp blank_to_nil(_value), do: nil
 end

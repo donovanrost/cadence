@@ -10,6 +10,7 @@ defmodule Cadence.Reads.CatalogDeclarations do
   through a bounded projection (`closure/4`), never the whole revision.
   """
 
+  import Cadence.Platform.Params, only: [blank_to_nil: 1]
   alias Cadence.MissionModels
   alias Cadence.Reads.MissionModels.ActiveBasis
 
@@ -145,7 +146,4 @@ defmodule Cadence.Reads.CatalogDeclarations do
   # carry string keys after the JSON round trip.
   defp field(%{} = map, key), do: Map.get(map, key, Map.get(map, Atom.to_string(key)))
   defp field(_other, _key), do: nil
-
-  defp blank_to_nil(value) when is_binary(value) and value != "", do: value
-  defp blank_to_nil(_value), do: nil
 end

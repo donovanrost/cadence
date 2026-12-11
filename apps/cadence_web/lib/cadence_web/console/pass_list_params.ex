@@ -6,6 +6,7 @@ defmodule CadenceWeb.Console.PassListParams do
   and `view=history` with an optional `history_states` comma list (#907).
   """
 
+  import Cadence.Platform.Params, only: [blank_to_nil: 1]
   alias Cadence.Contacts.PassWindows
   alias Cadence.Reads.HandStartedPasses
 
@@ -82,7 +83,4 @@ defmodule CadenceWeb.Console.PassListParams do
   defp include(_value), do: invalid("include", "must be hand_started")
 
   defp invalid(key, message), do: {:error, {:invalid_params, %{key => message}}}
-
-  defp blank_to_nil(value) when is_binary(value) and value != "", do: value
-  defp blank_to_nil(_value), do: nil
 end

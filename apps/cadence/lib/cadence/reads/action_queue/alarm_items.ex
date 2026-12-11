@@ -37,16 +37,16 @@ defmodule Cadence.Reads.ActionQueue.AlarmItems do
       grouped(flight, &{&1.severity, point_name(&1), &1.last_value}, &flight(&1, &2, by_id))
   end
 
-  @doc "Whether an episode is a flight event rather than an alarm (see the moduledoc)."
+  # Whether an episode is a flight event rather than an alarm (see the moduledoc).
   @spec flight_event?(map()) :: boolean()
-  def flight_event?(%{source: :catalog_monitoring} = episode) do
+  defp flight_event?(%{source: :catalog_monitoring} = episode) do
     case (Map.get(episode, :context) || %{})["rule_kind"] do
       nil -> state_value?(episode.last_value)
       kind -> kind in @state_rules
     end
   end
 
-  def flight_event?(_episode), do: false
+  defp flight_event?(_episode), do: false
 
   defp state_value?(value), do: not is_nil(value) and not is_number(value)
 

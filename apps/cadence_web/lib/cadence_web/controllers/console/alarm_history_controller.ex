@@ -7,6 +7,8 @@ defmodule CadenceWeb.Console.AlarmHistoryController do
 
   use CadenceWeb, :controller
 
+  import Cadence.Platform.Params, only: [blank_to_nil: 1]
+
   alias Cadence.Reads.AlarmHistory
   alias CadenceWeb.Console.{AlarmHistoryJSON, Problem}
 
@@ -74,10 +76,6 @@ defmodule CadenceWeb.Console.AlarmHistoryController do
 
   defp scope_param(nil), do: {:ok, :alarm}
   defp scope_param(value), do: Map.fetch(@scopes, value)
-
-  defp blank_to_nil(value) when value in [nil, ""], do: nil
-  defp blank_to_nil(value) when is_binary(value), do: value
-  defp blank_to_nil(_value), do: nil
 
   defp scope(conn), do: conn.assigns.current_scope
   defp mission_id(conn), do: conn.assigns.current_mission.mission_id

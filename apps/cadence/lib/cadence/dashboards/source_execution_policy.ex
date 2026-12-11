@@ -7,6 +7,7 @@ defmodule Cadence.Dashboards.SourceExecutionPolicy do
   request may run before it is converted into a structured degradation result.
   """
 
+  import Cadence.Platform.Params, only: [maybe_put: 3]
   alias Cadence.Dashboards.{PlannedSourceRequest, ResolvedSourceBinding}
 
   @type source_timeout :: non_neg_integer() | :infinity
@@ -280,9 +281,6 @@ defmodule Cadence.Dashboards.SourceExecutionPolicy do
   defp get_attr(attrs, key, default \\ nil) when is_map(attrs) do
     Map.get(attrs, key, Map.get(attrs, Atom.to_string(key), default))
   end
-
-  defp maybe_put(policy, _key, nil), do: policy
-  defp maybe_put(policy, key, value), do: Map.put(policy, key, value)
 
   defp source_policy_values(source_policies) when is_map(source_policies),
     do: Map.values(source_policies)

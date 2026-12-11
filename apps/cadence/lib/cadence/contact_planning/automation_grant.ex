@@ -16,6 +16,7 @@ defmodule Cadence.ContactPlanning.AutomationGrant do
   (`AutomationGrants.authorize/6`), never trusted. The dev reset recreates grants (#112).
   """
 
+  import Cadence.Platform.Params, only: [optional_string!: 2]
   alias Cadence.ContactPlanning.ContentHash
   alias Cadence.Ids
   alias Cadence.Persistence.JsonDocument
@@ -365,9 +366,7 @@ defmodule Cadence.ContactPlanning.AutomationGrant do
   defp currency(value) when is_binary(value) and value != "", do: String.upcase(value)
   defp currency(_value), do: raise(ArgumentError, "currency must be an ISO-style code")
 
-  defp optional_string(nil), do: nil
-  defp optional_string(value) when is_binary(value) and value != "", do: value
-  defp optional_string(_value), do: raise(ArgumentError, "optional actor must be non-empty")
+  defp optional_string(value), do: optional_string!(value, "optional actor must be non-empty")
 
   defp datetime(%DateTime{} = value, _field), do: DateTime.truncate(value, :microsecond)
   defp datetime(_value, field), do: raise(ArgumentError, "#{field} must be a timestamp")

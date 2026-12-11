@@ -10,6 +10,7 @@ defmodule Cadence.Reads.SpacecraftLive do
       `critical`, `caution`, or `nominal`, and `nil` when nothing monitors the point there.
   """
 
+  import Cadence.Platform.Params, only: [blank_to_nil: 1]
   alias Cadence.Ops.PointCatalog
   alias Cadence.Reads.{CatalogDeclarations, PointLimitState, Telemetry}
 
@@ -106,7 +107,4 @@ defmodule Cadence.Reads.SpacecraftLive do
 
   defp limit_state(nil), do: nil
   defp limit_state(state), do: Atom.to_string(state)
-
-  defp blank_to_nil(value) when is_binary(value) and value != "", do: value
-  defp blank_to_nil(_value), do: nil
 end

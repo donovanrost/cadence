@@ -7,6 +7,7 @@ defmodule Cadence.Dashboards.DataLinks do
   conventions.
   """
 
+  import Cadence.Platform.Params, only: [maybe_put: 3]
   alias Cadence.Dashboards.{DataContext, DataLink, EvidenceRef, PlannedSourceRequest}
   alias Cadence.Dashboards.DataLinks.EvidenceRefs
 
@@ -679,9 +680,6 @@ defmodule Cadence.Dashboards.DataLinks do
   defp drop_empty_values(map) when is_map(map) do
     Map.reject(map, fn {_key, value} -> empty_value?(value) end)
   end
-
-  defp maybe_put(map, _key, nil), do: map
-  defp maybe_put(map, key, value), do: Map.put(map, key, value)
 
   defp source_binding_id(%{binding: binding}), do: attr(binding, :binding_id)
   defp source_binding_id(source_binding), do: attr(source_binding, :binding_id)

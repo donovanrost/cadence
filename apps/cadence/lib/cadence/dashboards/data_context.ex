@@ -3,6 +3,8 @@ defmodule Cadence.Dashboards.DataContext do
   Dashboard runtime data-realm and source-selection context.
   """
 
+  import Cadence.Platform.Params, only: [maybe_put: 3]
+
   @type t :: %__MODULE__{
           realm: atom() | binary() | nil,
           source_mode: atom() | binary() | nil,
@@ -201,9 +203,6 @@ defmodule Cadence.Dashboards.DataContext do
   end
 
   defp normalize_logical_source(_logical_source), do: nil
-
-  defp maybe_put(acc, _key, nil), do: acc
-  defp maybe_put(acc, key, value), do: Map.put(acc, key, value)
 
   defp drop_nil_values(map) do
     Map.reject(map, fn {_key, value} -> is_nil(value) end)
