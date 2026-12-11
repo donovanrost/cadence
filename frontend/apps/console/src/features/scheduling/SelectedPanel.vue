@@ -10,6 +10,8 @@ import {
   ApTag,
   formatDuration,
   craftName,
+  formatHourMinuteRange,
+  formatIsoDay,
 } from "@/ui";
 import AlternativesList from "./AlternativesList.vue";
 import StationIssues from "./StationIssues.vue";
@@ -76,7 +78,7 @@ const items = computed(() => {
     {
       key: "window",
       label: "Window",
-      value: `${p.starts_at.slice(0, 16).replace("T", " ")}–${p.ends_at.slice(11, 16)}Z`,
+      value: `${formatIsoDay(p.starts_at)} ${formatHourMinuteRange(p.starts_at, p.ends_at)}`,
       mono: true,
     },
     {

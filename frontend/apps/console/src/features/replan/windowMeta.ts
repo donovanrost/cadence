@@ -1,11 +1,24 @@
+import {
+  formatHourMinute,
+  formatHourMinuteRange,
+  formatMonthDay,
+  formatSpan,
+  formatWhen,
+  isSameUtcDay,
+} from "@/ui";
 import { isKnown } from "@/api/index.ts";
 import type { RepairInfo } from "@/features/scheduling/index.ts";
 
-/** §4 short time: `02:45`, with the date when it isn't today's. */
-function at(iso: string, now: Date): string {
-  const today = iso.slice(0, 10) === now.toISOString().slice(0, 10);
-  return `${today ? "" : `${iso.slice(5, 10)} `}${iso.slice(11, 16)}`;
+/** `02:45–10:45Z` today, `11-15 02:45–10:45Z` on another day, both ends dated across midnight. */
+function windowText(from: string, to: string, now: Date): string {
+  if (!isSameUtcDay(from, to)) return formatSpan(from, to);
+  const range = formatHourMinuteRange(from, to);
+  return isSameUtcDay(from, now) ? range : `${formatMonthDay(from)} ${range}`;
 }
+
+/** `proposed 02:45Z by Northlight`: when the draft run started; `by` is the `byAuthor` suffix. */
+export const proposedLine = (startedAt: string, by: string) =>
+  `proposed ${formatHourMinute(startedAt)}${by}`;
 
 /** §4 duration: "8 h", "1 h 30 min", "45 min". */
 export function hoursWord(seconds: number): string {
@@ -18,7 +31,7 @@ export function hoursWord(seconds: number): string {
 /** "from Northlight's change at 02:45Z" / "from the station outage at 02:45Z"; no cause, no clause. */
 function causeWords(c: RepairInfo["cause"], now: Date): string | null {
   if (!c || !isKnown(c.kind)) return null;
-  const when = `at ${at(c.since, now)}Z`;
+  const when = `at ${formatWhen(c.since, now)}`;
   return c.kind === "provider_change"
     ? `from ${c.provider_name ? `${c.provider_name}'s` : "the provider's"} change ${when}`
     : `from the station outage ${when}`;
@@ -38,7 +51,7 @@ export function windowMeta(r: RepairInfo, now: Date = new Date()) {
       ? `attempt ${next} of ${r.attempts.max}, the last the policy allows`
       : `attempt ${next} of ${r.attempts.max}`;
   const text = [
-    `Window ${at(r.window.from, now)}–${at(r.window.to, now)}Z`,
+    `Window ${windowText(r.window.from, r.window.to, now)}`,
     causeWords(r.cause, now),
     `${hoursWord(r.horizon_seconds)} by the planning policy`,
     attempt,

@@ -64,7 +64,7 @@ describe("Book a pass words (ux Contacts.md § Book a pass)", () => {
     expect(confirmLine("EARENDIL-312", offer("a"), "uplink")).toBe(
       "Book EARENDIL-312 · SVA 03:10Z–03:19Z with Northlight, with an uplink.",
     );
-    expect(expiryWords(offer("a"), now)).toEqual({ text: "Expires T−14:32", soon: false });
+    expect(expiryWords(offer("a"), now)).toEqual({ text: "Expires T−00:14:32", soon: false });
     expect(expiryWords(offer("a"), new Date("2026-11-13T03:13:00Z")).soon).toBe(true);
     expect(offerBlocked(offer("a"), new Date("2026-11-13T03:15:00Z"))).toBe(
       "Offer expired. Search again.",

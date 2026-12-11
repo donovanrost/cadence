@@ -1,5 +1,5 @@
 import type { RouteLocationRaw } from "vue-router";
-import { plural } from "@/ui";
+import { plural, formatHourMinute } from "@/ui";
 import { short, type Attention } from "./attention.ts";
 import { expiredWords } from "./attentionWords.ts";
 import { passLabel } from "./ingress.ts";
@@ -11,8 +11,6 @@ import type { QueueItem } from "./queue.ts";
  * lost. Visible text says "archive" and "raw records"; the error, its code and the
  * id stay in Technical details. Retry is synchronous; Discard is resolve with a required reason.
  */
-
-const hhmm = (iso: string) => `${iso.slice(11, 16)}Z`;
 
 /** "12 frames and 40 packets", dropping a zero count; "raw records" when both are zero. */
 export function recordCounts(c: Readonly<{ frames: number; packets: number }> | null | undefined) {
@@ -58,7 +56,7 @@ export function retriedLine(a: Attention): string | null {
   if (!r || a.state === "resolved") return null;
   const rest =
     r.indexed === 0 ? "none could be archived yet" : "the rest still couldn't be archived";
-  return `Retried by ${r.by.name ?? "an operator"} at ${hhmm(r.at)}; ${rest}.`;
+  return `Retried by ${r.by.name ?? "an operator"} at ${formatHourMinute(r.at)}; ${rest}.`;
 }
 
 /** How a resolved item closed (the row and the Contacts block, until the next read). */
@@ -66,9 +64,9 @@ export function archiveClosed(a: Attention): string | null {
   const r = a.resolution;
   if (a.state !== "resolved" || !r) return null;
   if (r.action === "discarded")
-    return `Discarded by ${r.actor.name ?? "an operator"} at ${hhmm(r.at)}${r.note ? `: ${r.note.replace(/[.!?]+$/, "")}` : ""}.`;
-  if (r.action === "expired") return expiredWords(hhmm(r.at));
-  return `Archived on retry at ${hhmm(r.at)}.`;
+    return `Discarded by ${r.actor.name ?? "an operator"} at ${formatHourMinute(r.at)}${r.note ? `: ${r.note.replace(/[.!?]+$/, "")}` : ""}.`;
+  if (r.action === "expired") return expiredWords(formatHourMinute(r.at));
+  return `Archived on retry at ${formatHourMinute(r.at)}.`;
 }
 
 export const CHOICE = "Retry once the cause is fixed, or discard them if they can't be archived.";

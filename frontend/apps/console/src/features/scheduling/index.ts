@@ -11,7 +11,6 @@ export {
 } from "./contact.ts";
 export { useBookingStopped } from "./useBookingStopped.ts";
 export { default as UnconfirmedCallout } from "./UnconfirmedCallout.vue";
-export { shortWhen } from "./unconfirmed.ts";
 export {
   byAuthor,
   continueDraft,

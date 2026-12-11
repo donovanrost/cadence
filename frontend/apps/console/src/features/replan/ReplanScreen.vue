@@ -23,7 +23,7 @@ import ChangesPanel from "./ChangesPanel.vue";
 import { replanErrorText } from "./errors.ts";
 import ReplanNotices from "./ReplanNotices.vue";
 import ReplanWindowMeta from "./ReplanWindowMeta.vue";
-import { noneLeftLine } from "./windowMeta.ts";
+import { noneLeftLine, proposedLine } from "./windowMeta.ts";
 import { applyWords } from "./applyWords.ts";
 import type { ReviewAfter } from "@/features/scheduling/review-run.ts";
 import { lostWindow } from "./impact.ts";
@@ -174,7 +174,7 @@ const context = computed(() => {
       : `Re-plan · live plan r${s.value.version} · ${state}`;
   const started = repair.value.status === "ready" ? repair.value.value.run.started_at : null;
   const proposed = started
-    ? `proposed ${started.slice(11, 16)}Z${byAuthor(proposal.value.plan?.author ?? null)}`
+    ? proposedLine(started, byAuthor(proposal.value.plan?.author ?? null))
     : null;
   return [
     `Repair of r${s.value.version} (${state})`,

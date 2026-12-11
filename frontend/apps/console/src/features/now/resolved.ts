@@ -1,3 +1,4 @@
+import { formatMonthDay } from "@/ui";
 import { isKnown, type Decoded } from "@/api/index.ts";
 import type { QueueItem } from "./queue.ts";
 import type { ResolutionAction } from "./attentionVocab.ts";
@@ -94,7 +95,7 @@ export function resolvedWords(r: ResolvedEntry, now: Date = new Date()): string 
   }
   if (r.id.startsWith("attention:plan_coverage:")) {
     // U61: approved, nothing left to plan, or the day ended unplanned (crit, kept in the list).
-    const day = r.id.slice("attention:plan_coverage:".length).slice(5, 10);
+    const day = formatMonthDay(r.id.slice("attention:plan_coverage:".length));
     if (r.action === "approved")
       return `Approved by ${r.resolved_by.name ?? "an org admin"} at ${at}.`;
     if (r.action === "nothing_left") return `Nothing is left to plan for ${day}.`;

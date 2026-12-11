@@ -158,3 +158,9 @@
 - `archive_backend/1` is not merged: the two archives resolve overrides, instance suffixes and the base_path default differently, and the result is a persisted key. Only the suffix encoding is shared (`Identity`).
 - The ingress writer retains its segment id across a failed flush only while the buffered batch is unchanged; a grown batch takes a fresh id and removes the failed attempt's never-indexed object (it has no backpressure to freeze the batch, unlike record's writer).
 - Ingress retention now removes emptied day directories, as record's already did.
+## DEC-F2a-1: Conversion choices where the kit forms differ slightly
+- `shortWhen` (scheduling/unconfirmed.ts, exported through the feature index) is deleted; its callers use `formatWhen(iso, today)` (a bare day is accepted as `now`). Its own unit test went with it; `formatWhen` is tested in the kit.
+- `contacts/singleBookings.ts:expiryWords` uses `formatCountdown` unclamped: an offer already past its expiry reads `T+00:00:05` where it used to read a clamped `T−00:00`.
+- `replan/windowMeta.ts` window text: one `Z` for a same-day window (`02:45–10:45Z`), date prefix when not today, `formatSpan` across midnight (`11-14 02:45–11-15 02:45Z`; before, the first end had no date when it was today's).
+- `scheduling/plan-history.ts:gapWindow`: off-plan-day gaps keep their `MM-DD` prefix; the second date is shown only when the gap crosses midnight.
+- `contacts/passWindow.ts` holds the Window fact's text (moved out of `SelectedPassPanel.vue`, which sat at the 400-line cap); `replan/windowMeta.ts:proposedLine` does the same for `ReplanScreen.vue`.

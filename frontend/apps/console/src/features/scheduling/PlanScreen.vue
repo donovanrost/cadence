@@ -4,7 +4,7 @@ import { ResolveBookingActions } from "@/features/resolutions/index.ts";
 import { useRoute } from "vue-router";
 import { canAdministerOrganization, TakeoverHeader, useMissionScope, useSession } from "@/shell";
 import type { ApiError } from "@/api";
-import { ApButton, ApCallout, ApStationBar, OutcomeCallout, useNow } from "@/ui";
+import { ApButton, ApCallout, ApStationBar, OutcomeCallout, useNow, formatIsoDay } from "@/ui";
 import { draftedByOther, editableStates, type Acknowledgement } from "./api.ts";
 import DayNav from "./DayNav.vue";
 import DemandPanel from "./DemandPanel.vue";
@@ -50,7 +50,7 @@ const day = computed(() => {
   const q = route.query.day;
   return typeof q === "string" && /^\d{4}-\d{2}-\d{2}$/.test(q)
     ? q
-    : new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    : formatIsoDay(new Date(Date.now() + 86_400_000));
 });
 const focused = ref<string | null>(null);
 /** U31: the day's pass-resolution conflicts (needs-you items), linked to their contacts. */

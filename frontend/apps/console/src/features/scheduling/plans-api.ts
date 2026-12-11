@@ -1,3 +1,4 @@
+import { formatHourMinute } from "@/ui";
 import {
   actor,
   decoders as d,
@@ -124,9 +125,9 @@ export function draftedByOther(plan: PlanSummary, userId: string): string | null
   if (!a || (a.kind !== "system" && a.id === userId)) return null;
   // ux: never put the last change's time next to the creator's name.
   const by = byAuthor(a, "automatic draft");
-  const updated = `${plan.updated_at.slice(11, 16)}Z`;
+  const updated = formatHourMinute(plan.updated_at);
   if (!plan.created_at) return `Drafted${by} · updated ${updated}`;
-  const created = `${plan.created_at.slice(11, 16)}Z`;
+  const created = formatHourMinute(plan.created_at);
   return created === updated
     ? `Drafted ${created}${by}`
     : `Drafted ${created}${by} · updated ${updated}`;

@@ -1,3 +1,4 @@
+import { formatIsoDay, formatMonthDay, formatClock } from "@/ui";
 import type { Pass } from "./api.ts";
 
 /**
@@ -28,15 +29,15 @@ export function moveDuration(ms: number): string {
   return rest ? `${min} min ${rest} s` : `${min} min`;
 }
 
-const hms = (iso: string) => iso.slice(11, 19);
-const md = (iso: string) => iso.slice(5, 10);
+const hms = (iso: string) => formatClock(iso);
+const md = (iso: string) => formatMonthDay(iso);
 /**
  * A window to the second (ux U56): no date on the move's own day; once when both ends share
  * another day ("11-15 00:00:00–00:08:00Z"); on both ends across midnight.
  */
 function span(w: { starts_at: string; ends_at: string }, day: string): string {
-  const d0 = w.starts_at.slice(0, 10);
-  const d1 = w.ends_at.slice(0, 10);
+  const d0 = formatIsoDay(w.starts_at);
+  const d1 = formatIsoDay(w.ends_at);
   if (d0 === day && d1 === day) return `${hms(w.starts_at)}–${hms(w.ends_at)}Z`;
   if (d0 === d1) return `${md(w.starts_at)} ${hms(w.starts_at)}–${hms(w.ends_at)}Z`;
   return `${md(w.starts_at)} ${hms(w.starts_at)}–${md(w.ends_at)} ${hms(w.ends_at)}Z`;
@@ -49,7 +50,7 @@ function span(w: { starts_at: string; ends_at: string }, day: string): string {
  */
 export function windowMoveLine(m: WindowMove, provider: string | null): string {
   const p = provider ?? "The provider";
-  const day = m.at.slice(0, 10);
+  const day = formatIsoDay(m.at);
   const dStart = Date.parse(m.after.starts_at) - Date.parse(m.before.starts_at);
   const dEnd = Date.parse(m.after.ends_at) - Date.parse(m.before.ends_at);
   const way = (d: number) => `${moveDuration(d)} ${d > 0 ? "later" : "earlier"}`;
@@ -63,5 +64,5 @@ export function windowMoveLine(m: WindowMove, provider: string | null): string {
 /** While live and the end moved: "Cadence now listens until 12:19:27Z." (newest move only). */
 export function listensUntil(m: WindowMove, live: boolean): string | null {
   const ended = Date.parse(m.after.ends_at) !== Date.parse(m.before.ends_at);
-  return live && ended ? `Cadence now listens until ${m.after.ends_at.slice(11, 19)}Z.` : null;
+  return live && ended ? `Cadence now listens until ${formatClock(m.after.ends_at)}Z.` : null;
 }

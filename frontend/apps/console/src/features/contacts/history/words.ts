@@ -1,4 +1,4 @@
-import { formatCount, plural, type OpState } from "@/ui";
+import { formatCount, plural, type OpState, formatMonthDay, formatClock } from "@/ui";
 import { contactOpState, contactStateWord } from "@/features/scheduling/index.ts";
 import type { Pass } from "../api.ts";
 import { isHandStarted } from "../handStarted.ts";
@@ -14,8 +14,8 @@ import {
 
 /** ux U78 (6404f0dbd, 55e57636a, 64706b98b): Contacts › History words. */
 
-const md = (t: number) => isoDay(t).slice(5);
-const hms = (t: number) => new Date(t).toISOString().slice(11, 19);
+const md = (t: number) => formatMonthDay(t);
+const hms = (t: number) => formatClock(t);
 
 /** '11-14 02:59:40Z' (the phone's Start column; the callout's times). */
 export const dayTime = (t: number) => `${md(t)} ${hms(t)}Z`;

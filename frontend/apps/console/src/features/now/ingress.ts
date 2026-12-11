@@ -1,5 +1,5 @@
 import type { RouteLocationRaw } from "vue-router";
-import { plural } from "@/ui";
+import { plural, formatHourMinute } from "@/ui";
 import { short, type Attention } from "./attention.ts";
 import type { QueueItem } from "./queue.ts";
 
@@ -10,8 +10,6 @@ import type { QueueItem } from "./queue.ts";
  * "buffer", never "journal"; the stream and raw error stay in Technical details. Nobody is named
  * to tell: the Now row is the notice (ux). State lives in node memory (api-ops).
  */
-
-const hhmm = (iso: string) => `${iso.slice(11, 16)}Z`;
 
 /** "412 MB", "6.9 MB", "48 KB": no trailing ".0", whole numbers from 100 up (U47). */
 export function size(bytes: number): string {
@@ -76,7 +74,9 @@ export function ingressMeta(a: Attention): string | null {
   if (a.conflict === "frames_dropped" && a.drops) {
     const d = a.drops;
     const span =
-      d.first_at === d.last_at ? hhmm(d.first_at) : `${hhmm(d.first_at)}–${hhmm(d.last_at)}`;
+      d.first_at === d.last_at
+        ? formatHourMinute(d.first_at)
+        : `${formatHourMinute(d.first_at)}–${formatHourMinute(d.last_at)}`;
     parts = [plural(d.count, "frame"), size(d.bytes), span, ack];
   } else if (a.journal_usage) {
     const u = a.journal_usage;

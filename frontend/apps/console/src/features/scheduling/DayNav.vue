@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { markPlanAct } from "./plan-acts.ts";
-import { ApButton, ApTimePicker } from "@/ui";
+import { ApButton, ApTimePicker, formatIsoDay } from "@/ui";
 import { dayLabel } from "./names.ts";
 import DayStrip from "./DayStrip.vue";
 
@@ -15,7 +15,7 @@ const route = useRoute();
 const router = useRouter();
 const DAY = 86_400_000;
 const at = computed(() => Date.parse(`${props.day}T00:00:00Z`));
-const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
+const iso = (t: number) => formatIsoDay(new Date(t));
 
 function go(t: number | null) {
   if (t === null) return;

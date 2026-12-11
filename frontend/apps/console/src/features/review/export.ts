@@ -1,3 +1,4 @@
+import { formatIsoDay } from "@/ui";
 import type { ApiResult } from "@/api";
 import type { ReviewKey, ReviewRow } from "./api.ts";
 import { causeText, outcomeTag, ownerWord, stationText } from "./format.ts";
@@ -81,8 +82,8 @@ export function reviewFileName(
   to: string,
 ): string {
   if (key.span === "day") return `pass-review-${missionSlug}-${key.day}.csv`;
-  const last = new Date(Date.parse(to) - 1).toISOString().slice(0, 10);
-  return `pass-review-${missionSlug}-${from.slice(0, 10)}_${last}.csv`;
+  const last = formatIsoDay(new Date(Date.parse(to) - 1));
+  return `pass-review-${missionSlug}-${formatIsoDay(from)}_${last}.csv`;
 }
 
 /** Every lost-pass page for the window (cursor walk, capped so a runaway can't loop forever). */

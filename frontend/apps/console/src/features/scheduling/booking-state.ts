@@ -174,7 +174,7 @@ export function rejectedRows(passes: readonly PlanPass[]) {
       {
         snapshotId: p.snapshot_id,
         spacecraftId: p.spacecraft_id,
-        sentence: `${word} · ${stationCode(p.station)} ${p.starts_at.slice(11, 16)}Z: ${text}.${retry ? ` ${retry}` : ""}`,
+        sentence: `${word} · ${stationCode(p.station)} ${formatHourMinute(p.starts_at)}: ${text}.${retry ? ` ${retry}` : ""}`,
         next,
         code: b.reason ?? null,
       },

@@ -1,6 +1,6 @@
 import type { RouteLocationRaw } from "vue-router";
 import { decoders as d, spacecraftRef, stationRef, type Decoded } from "@/api/index.ts";
-import { formatShort } from "@/ui";
+import { formatShort, formatHourMinute } from "@/ui";
 import { size } from "./ingress.ts";
 import type { QueueItem, SentencePart } from "./queue.ts";
 
@@ -47,8 +47,6 @@ type Holder = JournalDisk["holders"][number];
 /** Spread into the attention reader (absent on every other item). */
 export const journalDiskFields = { journal_disk: d.optional(d.nullable(journalDiskReader)) };
 
-const hhmm = (iso: string) => `${iso.slice(11, 16)}Z`;
-
 /** "Telemetry buffer disk 72% full" / "…91% full: at 100% all telemetry stops" / full. */
 export function diskTitle(j: JournalDisk): string {
   if (j.refusing)
@@ -79,7 +77,9 @@ export function diskMeta(j: JournalDisk): string {
 function holderName(h: Holder): string {
   const sc = h.spacecraft?.name ?? null;
   const station = h.station?.code ?? h.station?.name ?? h.ground_station_ref;
-  const pass = [station, h.starts_at ? hhmm(h.starts_at) : null].filter(Boolean).join(" ");
+  const pass = [station, h.starts_at ? formatHourMinute(h.starts_at) : null]
+    .filter(Boolean)
+    .join(" ");
   return [sc, pass ? `${pass} pass` : "pass"].filter(Boolean).join(" · ");
 }
 
@@ -158,6 +158,6 @@ export function diskResolvedWords(
 ): string {
   const back = `Back under 60% at ${at}.`;
   return refused
-    ? `${back} Telemetry was refused from ${hhmm(refused.from)} to ${hhmm(refused.to)}.`
+    ? `${back} Telemetry was refused from ${formatHourMinute(refused.from)} to ${formatHourMinute(refused.to)}.`
     : back;
 }

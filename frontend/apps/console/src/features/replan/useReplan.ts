@@ -1,3 +1,4 @@
+import { formatIsoDay } from "@/ui";
 import type { MissionId } from "@/api/index.ts";
 import { markPlanAct } from "@/features/scheduling/plan-acts.ts";
 import { computed, ref, type Ref } from "vue";
@@ -98,7 +99,7 @@ export function useReplan(missionId: Readonly<Ref<MissionId>>) {
         missionId: missionId.value,
         ops,
         userId,
-        day: plan.window.from?.slice(0, 10) ?? "",
+        day: plan.window.from ? formatIsoDay(plan.window.from) : "",
       };
       const result = await runReview(ctx, act, plan, acks, note);
       repair.refetch();

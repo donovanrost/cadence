@@ -8,7 +8,7 @@ import {
   request,
   type ApiError,
 } from "@/api/index.ts";
-import { plural } from "@/ui";
+import { plural, formatWhen } from "@/ui";
 import {
   contactEndCauses,
   passReader,
@@ -24,10 +24,6 @@ import {
  * U56 words Cadence's own cancels (the reservation failed or the provider canceled it).
  */
 
-const hhmm = (iso: string) => `${iso.slice(11, 16)}Z`;
-/** §4 short form: "13:04Z" today, "11-13 13:04Z" otherwise. */
-const short = (iso: string, now: Date) =>
-  `${iso.slice(0, 10) === now.toISOString().slice(0, 10) ? "" : `${iso.slice(5, 10)} `}${hhmm(iso)}`;
 const quoted = (reason: string | null) => (reason ? `: “${reason.trim()}”` : "");
 
 /**
@@ -70,7 +66,7 @@ const CADENCE_CANCELS: Readonly<
 /** History line: "Canceled by Mira K. at 12:58Z: “Its booking failed.”" (and U56's Cadence forms). */
 export function endedLine(e: ContactEnded, provider: string | null, now: Date): string {
   const what0 = e.kind === "ended_early" ? "Ended early" : "Canceled";
-  const at = short(e.at, now);
+  const at = formatWhen(e.at, now);
   const p = provider ?? "The provider";
   const cadence =
     e.cause !== null && isKnown(e.cause) && e.cause !== "operator"
@@ -96,7 +92,7 @@ export type ContactAction = "cancel" | "end";
 /** `Cancel EARENDIL-007's PUQ 13:04Z contact?` / `End … contact now?` */
 export function sheetTitle(action: ContactAction, spacecraft: string, pass: Pass, now: Date) {
   const station = pass.station.code ?? pass.station.name;
-  const label = [station, short(pass.starts_at, now)].filter(Boolean).join(" ");
+  const label = [station, formatWhen(pass.starts_at, now)].filter(Boolean).join(" ");
   return action === "cancel"
     ? `Cancel ${spacecraft}'s ${label} contact?`
     : `End ${spacecraft}'s ${label} contact now?`;
@@ -112,7 +108,7 @@ export function commandsLine(
   if (!q || q.count === 0) return null;
   const next = q.next_contact;
   const where = next
-    ? ` (${[next.station.code ?? next.station.name, short(next.starts_at, now)].filter(Boolean).join(" ")})`
+    ? ` (${[next.station.code ?? next.station.name, formatWhen(next.starts_at, now)].filter(Boolean).join(" ")})`
     : "";
   const head =
     action === "cancel"
@@ -123,10 +119,10 @@ export function commandsLine(
   const expires =
     e && e.count > 0
       ? q.count === 1
-        ? ` It expires at ${short(e.earliest_at, now)}, before then.`
+        ? ` It expires at ${formatWhen(e.earliest_at, now)}, before then.`
         : e.count === 1
-          ? ` 1 of them expires at ${short(e.earliest_at, now)}, before then.`
-          : ` ${e.count} of them expire before then, the first at ${short(e.earliest_at, now)}.`
+          ? ` 1 of them expires at ${formatWhen(e.earliest_at, now)}, before then.`
+          : ` ${e.count} of them expire before then, the first at ${formatWhen(e.earliest_at, now)}.`
       : "";
   return `${head}${tail}${expires}`;
 }
@@ -148,7 +144,7 @@ export function consequenceLines(
   const booking =
     action === "cancel"
       ? `${provider}'s booking isn't changed.${mayRelease ? " If you don't want the pass either, release it after this." : ""}`
-      : `${provider}'s booking isn't changed: the provider may keep flying the pass until LOS ${short(pass.ends_at, now)}.`;
+      : `${provider}'s booking isn't changed: the provider may keep flying the pass until LOS ${formatWhen(pass.ends_at, now)}.`;
   return [stops, booking, commandsLine(action, spacecraft, queued, now)].filter(
     (l): l is string => l !== null,
   );

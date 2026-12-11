@@ -3,7 +3,7 @@ import type { MissionId } from "@/api/index.ts";
 import { computed, nextTick, ref } from "vue";
 import { RouterLink } from "vue-router";
 import { describeApiError, isError } from "@/api/index.ts";
-import { ApButton, ApCallout, ApTextarea } from "@/ui";
+import { ApButton, ApCallout, ApTextarea, formatIsoDay } from "@/ui";
 import { attentionWords, type Attention } from "@/features/now/index.ts";
 import {
   ACTION_TEXT_MAX,
@@ -27,7 +27,9 @@ const record = computed(() => resolutionRecord(props.attention));
 const todo = computed(() => whatToDo(props.attention));
 const acknowledged = computed(() => props.attention.state === "acknowledged");
 /** The plan day of the pass; pass_resolution items always carry starts_at. */
-const planDay = computed(() => props.attention.starts_at?.slice(0, 10));
+const planDay = computed(() =>
+  props.attention.starts_at ? formatIsoDay(props.attention.starts_at) : undefined,
+);
 
 const busy = ref(false);
 /** a11y A7 (#243): which act runs, for its buttons' disabled reason. */

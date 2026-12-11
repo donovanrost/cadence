@@ -1,3 +1,4 @@
+import { formatHourMinute } from "@/ui";
 import type { MissionId } from "@/api/index.ts";
 import { computed, type Ref } from "vue";
 import {
@@ -109,14 +110,13 @@ const TITLE: Readonly<Record<FindingKind, string>> = {
   booked_into_outage: "booked into an outage",
   coverage_gap: "coverage gap",
 };
-const hhmm = (iso: string) => `${iso.slice(11, 16)}Z`;
 
 /** Row title: "SVB double-booked 03:20Z", "Coverage gap"; mono ids stay in the message. */
 export function findingTitle(f: Finding): string {
   // A kind this console doesn't know reads from its own key (typing §12: knownText keeps it).
   const what = isKnown(f.kind) ? TITLE[f.kind] : f.kind.unrecognized.replaceAll("_", " ");
   const where = f.station?.code ?? f.station?.name ?? null;
-  const when = f.at ? ` ${hhmm(f.at)}` : "";
+  const when = f.at ? ` ${formatHourMinute(f.at)}` : "";
   const text = where ? `${where} ${what}${when}` : `${what}${when}`;
   return text.charAt(0).toUpperCase() + text.slice(1);
 }

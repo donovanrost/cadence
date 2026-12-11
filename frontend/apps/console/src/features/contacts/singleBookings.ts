@@ -8,7 +8,7 @@ import {
   type Decoded,
   type Reader,
 } from "@/api/index.ts";
-import { formatHourMinute, formatShort } from "@/ui";
+import { formatCountdown, formatHourMinute, formatShort, formatWhen } from "@/ui";
 import { reasonWords } from "@/features/scheduling/booking-state.ts";
 import { passReader } from "./api.ts";
 import { listenerOverlapKey } from "./listenerOverlap.ts";
@@ -164,11 +164,10 @@ export function offerBlocked(o: Offer, now: Date): string | null {
   return null;
 }
 
-/** `EXPIRES T−14:32`; `soon` under 2 min (caution). */
+/** `Expires T−00:14:32`; `soon` under 2 min (caution). */
 export function expiryWords(o: Offer, now: Date): { text: string; soon: boolean } {
   const s = Math.max(0, Math.round((Date.parse(o.expires_at) - now.getTime()) / 1000));
-  const text = `Expires T−${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
-  return { text, soon: s < 120 };
+  return { text: `Expires ${formatCountdown(o.expires_at, now)}`, soon: s < 120 };
 }
 
 /** "Book EARENDIL-312 · SVA 03:10Z–03:19Z with Northlight, with an uplink." */
@@ -232,8 +231,7 @@ export function offPlanLine(
 ): string | null {
   if (!offPlan) return null;
   const iso = offPlan.booked_at;
-  const today = iso.slice(0, 10) === now.toISOString().slice(0, 10);
-  const when = `${today ? "" : `${iso.slice(5, 10)} `}${iso.slice(11, 16)}Z`;
+  const when = formatWhen(iso, now);
   const by = offPlan.booked_by?.name ? ` by ${offPlan.booked_by.name}` : "";
   const note = offPlan.note ? `: “${offPlan.note}”` : "";
   return `Booked outside a plan${by} at ${when}${note} · doesn't count toward contact rules.`;

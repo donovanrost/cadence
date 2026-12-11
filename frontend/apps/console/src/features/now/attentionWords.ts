@@ -1,14 +1,13 @@
-import { plural } from "@/ui";
+import { plural, formatHourMinute, formatIsoDay, formatMonthDay, formatCount } from "@/ui";
 import { formatBytes } from "@/features/catalog/importRun.ts";
 import { reasonSentence } from "@/features/contacts/readiness.ts";
 import type { Attention } from "./attentionReader.ts";
 
 /** Attention rows' words: §4 times, U37 settlement evidence, U31 title tails and meta. */
 
-const hhmm = (iso: string) => `${iso.slice(11, 16)}Z`;
 /** §4 short: `18:49Z`, with the date when it isn't today. */
 export const short = (iso: string, now: Date) =>
-  `${iso.slice(0, 10) === now.toISOString().slice(0, 10) ? "" : `${iso.slice(5, 10)} `}${hhmm(iso)}`;
+  `${formatIsoDay(iso) === formatIsoDay(now) ? "" : `${formatMonthDay(iso)} `}${formatHourMinute(iso)}`;
 
 /** How an archive-quarantine item closed when nobody decided (#791): one sentence for the Now row and the Resolved list. */
 export const expiredWords = (at: string): string =>
@@ -21,7 +20,7 @@ export const expiredWords = (at: string): string =>
 export function settlementEvidence(f: SettlementFacts, now: Date = new Date()): string {
   if (f.lost) return lostEvidence(f.queued);
   const one = f.backlog.entries === 1;
-  const disk = `${f.backlog.entries.toLocaleString("en-US")} ${one ? "entry" : "entries"} (${formatBytes(f.backlog.bytes)}) ${one ? "is" : "are"} on disk`;
+  const disk = `${formatCount(f.backlog.entries)} ${one ? "entry" : "entries"} (${formatBytes(f.backlog.bytes)}) ${one ? "is" : "are"} on disk`;
   const them = one ? "it" : "them";
   // U84: retrying can't help until the fix lands, so no tries and no next try.
   if (f.failureKind === "replay_id_conflict")
@@ -60,7 +59,7 @@ export function lostEvidence(queued: number | null): string {
   if (queued === null)
     return "Telemetry in memory when the runtime stopped wasn't stored. This mission doesn't keep a disk copy, so it can't be recovered.";
   const one = queued === 1;
-  return `${queued.toLocaleString("en-US")} telemetry ${one ? "batch was" : "batches were"} in memory when the runtime stopped and ${one ? "wasn't" : "weren't"} stored. This mission doesn't keep a disk copy, so ${one ? "it" : "they"} can't be recovered.`;
+  return `${formatCount(queued)} telemetry ${one ? "batch was" : "batches were"} in memory when the runtime stopped and ${one ? "wasn't" : "weren't"} stored. This mission doesn't keep a disk copy, so ${one ? "it" : "they"} can't be recovered.`;
 }
 
 /** Replay stops after this many failed tries and hands to an operator (director, #71). */
@@ -89,7 +88,7 @@ export const settlementFacts = (a: Attention & { backlog: NonNullable<Attention[
     queued: a.backlog.queued ?? null,
     failureKind: a.failure_kind ?? null,
     failureMessage: a.failure_message ?? null,
-    deadline: a.deadline_at ? hhmm(a.deadline_at) : null,
+    deadline: a.deadline_at ? formatHourMinute(a.deadline_at) : null,
     retry: a.retry ?? null,
     attempts: a.attempts ?? null,
     nextAttemptAt: a.next_attempt_at ?? null,
@@ -137,7 +136,7 @@ export function attentionWords(
     };
   }
   const r = a.resolution;
-  const by = r ? ` by ${r.actor.name ?? "an operator"} ${hhmm(r.at)}` : "";
+  const by = r ? ` by ${r.actor.name ?? "an operator"} ${formatHourMinute(r.at)}` : "";
   switch (a.conflict) {
     case "contradicts_attestation":
       return {

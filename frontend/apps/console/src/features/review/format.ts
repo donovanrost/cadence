@@ -1,3 +1,4 @@
+import { formatHourMinute, formatIsoDay, formatCount } from "@/ui";
 import { isKeyOf } from "@/api";
 import type { OpState } from "@/ui";
 import type {
@@ -58,7 +59,7 @@ export function freshnessMeta(s: ReviewSummary): string {
       : `Reports in from ${reported} of ${n} providers`;
   return [
     who,
-    last ? `last at ${last.slice(11, 16)}Z` : "none yet",
+    last ? `last at ${formatHourMinute(last)}` : "none yet",
     `${s.pending_count} pending`,
   ].join(" · ");
 }
@@ -127,7 +128,7 @@ export function byRealization(lines: readonly StationLine[]): readonly StationLi
 }
 
 export function minutes(seconds: number): string {
-  return `${Math.round(seconds / 60).toLocaleString("en-US")} min`;
+  return `${formatCount(Math.round(seconds / 60))} min`;
 }
 
 /** 480 → "8m 00s" */
@@ -160,7 +161,7 @@ export function fillDays(
   const end = Date.parse(`${day}T00:00:00Z`);
   const byDay = new Map(days.map((d) => [d.day, d]));
   return Array.from({ length: n }, (_, i) => {
-    const key = new Date(end - (n - 1 - i) * 86_400_000).toISOString().slice(0, 10);
+    const key = formatIsoDay(new Date(end - (n - 1 - i) * 86_400_000));
     return { day: key, entry: byDay.get(key) ?? null };
   });
 }
