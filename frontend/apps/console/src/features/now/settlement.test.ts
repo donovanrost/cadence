@@ -1,6 +1,6 @@
 import { missionId as missionIdOf } from "@/api/index.ts";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { fetchSettlement } from "./useSettlement.ts";
+import { fetchSettlement } from "./api.ts";
 
 // domain's #71 sample item (as in actionQueue.test.ts), with the pass's booking.
 const sample = {

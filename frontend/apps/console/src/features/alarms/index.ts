@@ -16,14 +16,12 @@ export {
   episodeFor,
   fetchEpisode,
   fetchEpisodes,
-  fetchPeople,
   runEpisodeCommand,
   type CommandOutcome,
   type Episode,
   type EpisodeCommand,
   type EpisodeDetail,
   type EpisodeEvent,
-  type Person,
 } from "./episodes.ts";
 export {
   escalationNotice,

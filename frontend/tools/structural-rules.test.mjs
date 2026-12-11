@@ -67,6 +67,7 @@ void test("typing-migration ignore lists only shrink", async () => {
     "vocabulary-field-decoded-as-text",
     "word-map-keyed-by-text",
     "hand-rolled-time-format",
+    "request-outside-api",
   ]) {
     const text = await readFile(resolve(root, `ast-grep/rules/${rule}.yml`), "utf8");
     const ignored = [...text.matchAll(/"(apps\/console\/src\/[^"*]+\.(?:ts|vue))"/g)].flatMap(

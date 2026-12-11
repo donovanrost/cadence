@@ -3,7 +3,8 @@ import { computed, onScopeDispose, ref, shallowRef, watch, type Ref } from "vue"
 import { useRemoteQuery, type RemoteState, type Unshown } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
 import { FLEET_REFETCH_GAP_MS, FLEET_TELEMETRY_GAP_MS, throttle } from "@/features/fleet/index.ts";
-import { fetchActionQueue, presentQueue } from "./actionQueue.ts";
+import { fetchActionQueue } from "./api.ts";
+import { presentQueue } from "./actionQueue.ts";
 import {
   newlyResolved,
   RESOLVED_FADE_MS,

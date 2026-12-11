@@ -169,3 +169,14 @@
 - Context: F4b left sentences that mention an SCID (not labels) in place; the guard must not flag them.
 - Choice: ast-grep rule `hand-built-identity-label` flags the "Unknown spacecraft" literal and template strings with `· SCID ${…}` or `(SCID ${…})`. Its `ignores` hold three prose sites, each with its reason in the rule: `contacts/scidMismatch.ts`, `alarms/filters.ts`, `commands/groups/checks.ts`. Not a migration baseline: nothing ratchets it. Plain "SCID ${n}" in a sentence is not flagged at all.
 - Consequence: `spacecraft/SpacecraftDetailScreen.vue`'s title (`${name} · SCID ${…}`, missed by F4b) now uses `craftLabel(sc)`; same output.
+
+## DEC-F6a-1: Endpoint calls live in `api.ts` or an `api/` folder; a rule guards it
+- Context: rule 3 says one function per endpoint in `features/<area>/api.ts`, but 65 other console files called `request()` directly, many to keep `api.ts` under the 400-line cap (DEC-B2-2).
+- Choice:
+  - `request`, `requestPage`, `requestPageMeta` and `requestWithMeta` are called only from a feature's `api.ts` or `api/` folder (or `src/api`). Shell code uses `shell/api.ts`.
+  - One `api.ts` until about 300 lines; then an `api/` folder with `api/<resource>.ts` per resource and an `api/index.ts` that only re-exports. Siblings import `./api/index.ts`, so a split changes no import path.
+  - Readers stay in `api.ts`, or in a sibling reader file that never calls `request`.
+  - A feature's `index.ts` re-exports endpoint functions from the api entry; no second reader for the same endpoint in another feature.
+  - Rejected: `api-<resource>.ts` siblings (several entry paths, a bigger glob, no single import for the feature).
+- Guard: ast-grep rule `request-outside-api`, with a shrink-only baseline of offender files in its `ignores`, mirrored in `migration-baselines.json` and ratcheted by `tools/structural-rules.test.mjs`. Limit: `.vue` scripts are not scanned.
+- Consequence: F6b and F6c move the 65 offenders in and delete them from the baseline.

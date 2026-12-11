@@ -1,4 +1,3 @@
-import type { MissionId } from "@/api/index.ts";
 import {
   spacecraftId as spacecraftIdReader,
   scid as scidReader,
@@ -6,8 +5,6 @@ import {
   decoders as d,
   isRecord,
   perItem,
-  request,
-  type ApiResult,
   type Decoded,
   type Unshown,
 } from "@/api/index.ts";
@@ -195,14 +192,3 @@ export const actionQueueReader: d.Reader<ActionQueue> = (value, path = "") => {
   const q = queueShape(value, path);
   return { ...q, items: q.items.items, resolved: q.resolved?.items, unshown: q.items.unshown };
 };
-
-export function fetchActionQueue(
-  missionId: MissionId,
-  signal?: AbortSignal,
-): Promise<ApiResult<ActionQueue>> {
-  return request(
-    `/missions/${encodeURIComponent(missionId)}/action-queue`,
-    actionQueueReader,
-    signal ? { signal } : {},
-  );
-}

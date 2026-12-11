@@ -3,7 +3,7 @@ import { computed, ref } from "vue";
 import { useRemoteQuery } from "@/api/index.ts";
 import { useMissionScope } from "@/shell/index.ts";
 import { ApButton, ApField, ApSelect, ApTextarea } from "@/ui";
-import { fetchPeople } from "@/features/alarms/index.ts";
+import { fetchPeople } from "@/features/people/index.ts";
 
 /**
  * Person picker for Assign (optional note) and Hand off (required note; people who can approve
