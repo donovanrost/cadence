@@ -35,17 +35,5 @@
     [
       "**/*.test.ts",
       "ast-grep/fixtures/**",
-      "apps/console/src/features/audit/export.ts",
-      "apps/console/src/features/audit/useAuditExport.ts",
-      "apps/console/src/features/auth/words.ts",
-      "apps/console/src/features/catalog/approval/RejectSheet.vue",
-      "apps/console/src/features/catalog/approval/WithdrawSheet.vue",
-      "apps/console/src/features/catalog/approval/withdraw-words.ts",
-      "apps/console/src/features/catalog/approval/words.ts",
-      "apps/console/src/features/changes/api.ts",
-      "apps/console/src/features/changes/itemLines.ts",
-      "apps/console/src/features/kit/KitScreen.vue",
-      "apps/console/src/features/sources/platform.ts",
-      "apps/console/src/features/spacecraft/configuration/words.ts",
     ],
 }

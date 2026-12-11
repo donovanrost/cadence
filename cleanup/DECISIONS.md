@@ -164,3 +164,8 @@
 - `replan/windowMeta.ts` window text: one `Z` for a same-day window (`02:45–10:45Z`), date prefix when not today, `formatSpan` across midnight (`11-14 02:45–11-15 02:45Z`; before, the first end had no date when it was today's).
 - `scheduling/plan-history.ts:gapWindow`: off-plan-day gaps keep their `MM-DD` prefix; the second date is shown only when the gap crosses midnight.
 - `contacts/passWindow.ts` holds the Window fact's text (moved out of `SelectedPassPanel.vue`, which sat at the 400-line cap); `replan/windowMeta.ts:proposedLine` does the same for `ReplanScreen.vue`.
+
+## DEC-F2c-1: The identity-label guard is a rule with a permanent prose ignore list
+- Context: F4b left sentences that mention an SCID (not labels) in place; the guard must not flag them.
+- Choice: ast-grep rule `hand-built-identity-label` flags the "Unknown spacecraft" literal and template strings with `· SCID ${…}` or `(SCID ${…})`. Its `ignores` hold three prose sites, each with its reason in the rule: `contacts/scidMismatch.ts`, `alarms/filters.ts`, `commands/groups/checks.ts`. Not a migration baseline: nothing ratchets it. Plain "SCID ${n}" in a sentence is not flagged at all.
+- Consequence: `spacecraft/SpacecraftDetailScreen.vue`'s title (`${name} · SCID ${…}`, missed by F4b) now uses `craftLabel(sc)`; same output.

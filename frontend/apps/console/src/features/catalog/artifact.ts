@@ -10,9 +10,8 @@ import {
   type Decoded,
 } from "@/api";
 import { failureOutcome } from "@/features/changes/index.ts";
-import { formatShort } from "@/ui";
+import { formatShort, formatBytes } from "@/ui";
 import { catalogPermissions, importRunRow } from "./api.ts";
-import { formatBytes } from "./importRun.ts";
 
 /** The artifact page lists the newest 50 import runs of its file (paging: #217). */
 export const artifactRunCap = 50;

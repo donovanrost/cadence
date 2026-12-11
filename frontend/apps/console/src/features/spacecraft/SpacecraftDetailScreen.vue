@@ -13,7 +13,7 @@ import {
   ApRemote,
   ApTag,
   type ApCrumb,
-  craftName,
+  craftLabel,
 } from "@/ui";
 import SpacecraftAdmin from "./SpacecraftAdmin.vue";
 import ExtraRouteEditor from "./ExtraRouteEditor.vue";
@@ -52,8 +52,7 @@ const title = computed(() => {
   if (state.value.status !== "ready") return "Spacecraft";
   const sc = state.value.value.spacecraft;
   // Spacecraft.md B (U25): an empty name reads "Unknown spacecraft", never the id.
-  const name = craftName(sc.name);
-  return sc.scid === null ? name : `${name} · SCID ${sc.scid}`;
+  return craftLabel(sc);
 });
 // Ops addresses a spacecraft by SCID (fe-ops `ops.spacecraft`).
 const opsScid = computed(() =>

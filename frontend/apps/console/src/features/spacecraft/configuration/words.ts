@@ -1,6 +1,7 @@
 import { vocabularyText } from "@/api/index.ts";
 import type { OpState } from "@/ui";
 import type { ConfigurationDocument, ConfigurationSnapshot, SwitchState } from "./api.ts";
+import { formatCount } from "@/ui";
 
 /**
  * ux U94 words for a spacecraft's configuration workspace. Never in visible text: generation,
@@ -87,8 +88,8 @@ export function framingWord(p: ConfigurationDocument["protocol"]): string {
   const down = vocabularyText(p.downlink, LINK);
   const up = vocabularyText(p.uplink, LINK);
   const truncated = p.truncated_primary_header ? " · truncated primary header" : "";
-  const bytes = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "byte" : "bytes"}`;
-  return `${down} / ${up} · ${p.frame_size.toLocaleString("en-US")}-byte frames · secondary header ${bytes(p.secondary_header_length)} · insert zone ${bytes(p.insert_zone_length)} · OCF ${bytes(p.ocf_length)}${truncated}`;
+  const bytes = (n: number) => `${formatCount(n)} ${n === 1 ? "byte" : "bytes"}`;
+  return `${down} / ${up} · ${formatCount(p.frame_size)}-byte frames · secondary header ${bytes(p.secondary_header_length)} · insert zone ${bytes(p.insert_zone_length)} · OCF ${bytes(p.ocf_length)}${truncated}`;
 }
 
 /**

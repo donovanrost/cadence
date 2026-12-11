@@ -1,13 +1,11 @@
 import { roleText } from "@/api";
 import type { Invitation } from "./api.ts";
+import { formatMonthDay } from "@/ui";
 
 /** Auth.md wording (L5). Actor and time only when the server gives them (U29). */
 
 /** The shared role words (api/entities.ts); a role the console doesn't know shows the server's word. */
 export const roleWord = (role: Invitation["role"]) => (role === null ? null : roleText(role));
-
-/** MM-DD (§4 short date). */
-const day = (iso: string) => iso.slice(5, 10);
 
 /** "Mira K. invited you to Acme Space as Member on 11-10." */
 export function invitationHeader(i: Invitation): string | null {
@@ -15,7 +13,7 @@ export function invitationHeader(i: Invitation): string | null {
   if (!i.organization) return null;
   const who = i.invited_by?.name;
   const role = roleWord(i.role);
-  const on = i.invited_at ? ` on ${day(i.invited_at)}` : "";
+  const on = i.invited_at ? ` on ${formatMonthDay(i.invited_at)}` : "";
   const as = role ? ` as ${role}` : "";
   return who
     ? `${who} invited you to ${i.organization.name}${as}${on}.`
@@ -52,7 +50,7 @@ export function invitationView(i: Invitation, signedInAs: string | null): Invita
         h1: "Invitation expired",
         callout: {
           tone: "off",
-          text: `This invitation expired${i.expires_at ? ` on ${day(i.expires_at)}` : ""}.${who ? ` Ask ${who} for a new one.` : " Ask for a new one."}`,
+          text: `This invitation expired${i.expires_at ? ` on ${formatMonthDay(i.expires_at)}` : ""}.${who ? ` Ask ${who} for a new one.` : " Ask for a new one."}`,
         },
       };
     case "withdrawn": {
