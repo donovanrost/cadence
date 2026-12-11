@@ -70,7 +70,7 @@ flowchart TD
   F2a-->F5a & F5b & F6a; F2b-->F5a & F5b & F6a; F2c-->F5a & F5b & F6a
   F6a-->F6b & F6c
   M1-->E1; D1-->E2; B3a-->B3b
-  E1-->D6; D6-->E4; E2-->E4; E3-->E4; B2-->E4; B3b-->E4; M1-->E4
+  E1-->D6; D6-->T1; T1-->E4; E2-->E4; E3-->E4; B2-->E4; B3b-->E4; M1-->E4
   E4-->M2; F5a-->M2; F5b-->F5c; F6c-->F5c; F5c-->M2; F6b-->M2; F6c-->M2
   M2-->X1
 ```
@@ -658,7 +658,20 @@ Added after E1 (see `cleanup/nodes/E1.md` follow-ups).
 - Rerun `cleanup/scripts/dead_modules_xref.exs` for anything new that E1, E2 and B3b left dead,
   and apply AGENT_GUIDE rule 2.
 
-## E4: Shared param helpers ■ · M · deps: D6, E1, E2, E3, B2, B3b, M1 · area: platform
+## T1: Test hygiene after D6 · S · deps: D6 · area: platform
+Added after D6 (see `cleanup/nodes/D6.md`).
+- Since `MissionReadModelFixtures` activates a binding set, the HTTP 422 `no_active_binding_set`
+  path of the dev ingest routes has no controller test. Add one against a mission with no
+  activation.
+- Activating in tests whose mission has no mission row logs a `mission_events_org_mission_fk`
+  constraint error from `DomainFactConsumer`, and the consumer restarts. Make the fixtures
+  create the mission row, or make the activation path not emit for a missing mission, whichever
+  is correct for production (read how production creates missions first). The tests must log no
+  constraint errors.
+- `ProcessDataCase` leaves the mission runtime running at test end. Stop it in `on_exit`, as
+  `RuntimeCase` does.
+
+## E4: Shared param helpers ■ · M · deps: T1, D6, E1, E2, E3, B2, B3b, M1 · area: platform
 - `defp optional_string` appears about 27 times and `defp blank_to_nil` about 20, across contexts
   and controllers.
 - Group the copies by actual behaviour; they may differ (trim or not, empty-list handling, …).
