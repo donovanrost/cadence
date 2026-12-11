@@ -3,7 +3,8 @@ import type { MissionId } from "@/api/index.ts";
 import { computed, ref, useId } from "vue";
 import { ApButton, ApEmptyState, ApPanel, ApTable, ApTag, formatShort, type ApColumn } from "@/ui";
 import { ACTION_LINES, runKindText, runTag, sourceFailure } from "./present.ts";
-import { runAction, type SourceRun } from "./writes.ts";
+import { runAction } from "./api/index.ts";
+import type { SourceRun } from "./writes.ts";
 
 /** S3 · TSDB jobs, newest 20. A failed run offers Retry, a stuck one Requeue (W7). */
 const props = defineProps<{

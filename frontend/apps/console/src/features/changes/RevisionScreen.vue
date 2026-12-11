@@ -9,7 +9,7 @@ import RecordLine from "./RecordLine.vue";
 import { revisionHeader } from "./revision-record.ts";
 import RollbackPanel from "./RollbackPanel.vue";
 import { useConfigState } from "./useConfigState.ts";
-import { fetchRevision } from "./api.ts";
+import { fetchRevision } from "./api/index.ts";
 
 /**
  * Setup › Revisions › rN (Changes.md §4). Rollback (#49): on the live revision, roll back to the

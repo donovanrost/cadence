@@ -2,7 +2,7 @@
 import type { MissionId } from "@/api/index.ts";
 import { computed, ref, watch } from "vue";
 import { ApEmptyState, ApPanel, refocusFirst } from "@/ui";
-import type { DataSource } from "./api.ts";
+import type { DataSource } from "./api/index.ts";
 import BindingsTable from "./BindingsTable.vue";
 import BindingHistorySheet from "./BindingHistorySheet.vue";
 import BindingSwitchSheet from "./BindingSwitchSheet.vue";

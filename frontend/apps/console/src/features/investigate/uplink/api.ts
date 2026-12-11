@@ -9,7 +9,7 @@ import {
   type ApiResult,
   type Decoded,
 } from "@/api/index.ts";
-import { memberStages } from "@/features/commands/groups/api.ts";
+import { memberStages } from "@/features/commands/groups/api/index.ts";
 import { passReadinessReader } from "@/features/contacts/readiness.ts";
 
 /**

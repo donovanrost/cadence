@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api/index.ts";
 import { compositionReader, type Composition } from "@/features/catalog/composition.ts";
-import { preflightReader, type Preflight } from "./api.ts";
+import { preflightReader, type Preflight } from "./api/index.ts";
 import { checkLabel, checkRows, holdReason } from "./checks.ts";
 import {
   compositionName,

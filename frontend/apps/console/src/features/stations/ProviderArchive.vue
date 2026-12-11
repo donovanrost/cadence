@@ -2,7 +2,8 @@
 import type { MissionId } from "@/api/index.ts";
 import { ref, useId } from "vue";
 import { ApButton, ApSheet, ApTextarea } from "@/ui";
-import { archiveProvider, providerFailure } from "./providers.ts";
+import { archiveProvider } from "./api.ts";
+import { providerFailure } from "./providers.ts";
 
 /** L12 Archive…: required reason; bookings already made keep the provider's version. */
 const props = defineProps<{ missionId: MissionId; providerId: string }>();

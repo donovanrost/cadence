@@ -2,7 +2,8 @@
 import { computed, ref } from "vue";
 import { fieldErrors, type SessionOrganization } from "@/api";
 import { ApButton, ApCallout, ApField, ApSelect, ApSheet, ApTextarea } from "@/ui";
-import { accountFailure, grantToMission, type AccountDetail } from "./grants.ts";
+import { accountFailure, type AccountDetail } from "./grants.ts";
+import { grantToMission } from "./api.ts";
 
 /** L13 Grant to a mission: which mission, optionally narrower stations and a quota, and why. */
 const props = defineProps<{ organization: SessionOrganization; detail: AccountDetail }>();

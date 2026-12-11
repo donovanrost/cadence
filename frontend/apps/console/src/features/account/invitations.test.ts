@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api";
-import { invitationFailure, invitationLine, myInvitationsReader } from "./invitations.ts";
+import { invitationFailure, invitationLine } from "./invitations.ts";
+import { myInvitationsReader } from "./api.ts";
 
 describe("Account pending invitations (L21, api cfdf79f7)", () => {
   const body = {

@@ -19,10 +19,10 @@ import { emptyLine, filtered, filtersOf, resultLine, withFilter } from "./filter
 import { useGroupPages } from "./useGroupPages.ts";
 import { usePeopleNames } from "../groups/usePeopleNames.ts";
 import { useStationCodes } from "@/features/contacts/useStationCodes.ts";
-import { fetchComposeDraft } from "../compose/saved.ts";
+import { fetchComposeDraft } from "../api.ts";
 import { savedWhen } from "../compose/useComposeDraft.ts";
 import CommandTable from "./CommandTable.vue";
-import type { GroupRow } from "../groups/api.ts";
+import type { GroupRow } from "../groups/api/index.ts";
 import {
   COMMAND_TABS,
   TAB_LABELS,

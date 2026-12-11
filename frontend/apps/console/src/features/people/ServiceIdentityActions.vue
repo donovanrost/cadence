@@ -4,7 +4,8 @@ import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { ApButton, ApCallout, ApInlineConfirm, ApPanel } from "@/ui";
 import TokenOnce from "./TokenOnce.vue";
-import { revokeServiceIdentity, rotateServiceIdentity, serviceFailure } from "./services.ts";
+import { revokeServiceIdentity, rotateServiceIdentity } from "./api.ts";
+import { serviceFailure } from "./services.ts";
 
 /**
  * U3 detail · Rotate key / Revoke (O6), each confirmed in place with the kit's ApInlineConfirm

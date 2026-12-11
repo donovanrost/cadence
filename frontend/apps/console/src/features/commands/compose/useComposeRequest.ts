@@ -4,7 +4,7 @@ import { expiryProblem } from "../priority.ts";
 import { computed, ref, watch, type Ref } from "vue";
 import { useRouter } from "vue-router";
 import type { FleetSpacecraft } from "@/features/fleet/index.ts";
-import type { Draft, NextContact, Preflight } from "../groups/api.ts";
+import type { Draft, NextContact, Preflight } from "../groups/api/index.ts";
 import {
   holdAcksToSend,
   holdReason,

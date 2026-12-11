@@ -8,7 +8,8 @@ import {
   formatHourMinute,
 } from "@/ui";
 import { formatValue } from "./format.ts";
-import type { Episode, EpisodeDetail, EpisodeEvent } from "./episodes.ts";
+import type { Episode, EpisodeEvent } from "./episodes.ts";
+import type { EpisodeDetail } from "./api/index.ts";
 
 /** Words for alarm episodes (ux U16): source, status, escalation, and event lines. */
 

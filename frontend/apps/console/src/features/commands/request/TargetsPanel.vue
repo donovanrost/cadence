@@ -12,7 +12,8 @@ import {
   PagedMore,
 } from "@/ui";
 import { useFleet } from "@/features/fleet/index.ts";
-import type { Group, GroupTarget } from "../groups/show.ts";
+import type { Group } from "../groups/api/index.ts";
+import type { GroupTarget } from "../groups/show.ts";
 import { memberStageWord, STAGE_STATE } from "../groups/words.ts";
 import { refusalLine } from "../groups/release.ts";
 import { targetVerifyTime } from "../groups/verifyTimes.ts";

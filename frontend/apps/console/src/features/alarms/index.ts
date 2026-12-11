@@ -8,20 +8,18 @@ export {
   type Alarm,
   type Alarms,
   type Thresholds,
-} from "./api.ts";
+} from "./api/index.ts";
 export { useAlarmPages, type AlarmsPage } from "./useAlarmPages.ts";
 export { formatLimitLike, formatValue, withUnit } from "./format.ts";
+export { episodeFor, type Episode, type EpisodeEvent } from "./episodes.ts";
 export {
-  episodeFor,
   fetchEpisode,
   fetchEpisodes,
   runEpisodeCommand,
   type CommandOutcome,
-  type Episode,
   type EpisodeCommand,
   type EpisodeDetail,
-  type EpisodeEvent,
-} from "./episodes.ts";
+} from "./api/index.ts";
 export {
   escalationNotice,
   eventState,

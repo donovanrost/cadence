@@ -7,11 +7,11 @@ import {
 } from "@/api/index.ts";
 import {
   episodeEventReader,
-  episodeFor,
   episodesReader,
   runEpisodeCommand,
   type EpisodeDetail,
-} from "./episodes.ts";
+} from "./api/index.ts";
+import { episodeFor } from "./episodes.ts";
 import { episodeFixture } from "./fixtures.ts";
 import {
   escalationNotice,

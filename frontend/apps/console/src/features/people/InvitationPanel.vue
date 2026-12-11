@@ -3,7 +3,8 @@ import type { OrganizationId } from "@/api/index.ts";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { ApButton, ApInlineConfirm, ApPanel, formatShort, OutcomeCallout } from "@/ui";
-import { adminErrorText, resendInvitation, revokeInvitation } from "./admin.ts";
+import { adminErrorText } from "./admin.ts";
+import { resendInvitation, revokeInvitation } from "./api.ts";
 import { roleLabel, type Invitation } from "./api.ts";
 
 /**

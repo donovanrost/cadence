@@ -2,55 +2,14 @@ import {
   decoders as d,
   detailsOf,
   invitationState,
-  invitedBy,
   isError,
   isKnown,
-  request,
-  role,
   roleText,
   type ApiError,
-  type ApiResult,
-  type Decoded,
   type InvitationState,
 } from "@/api";
 import { formatShort } from "@/ui";
-
-/** Contract: api cfdf79f7 (L21): the signed-in user's pending invitations to other organizations. */
-const organization = d.object({ id: d.token, slug: d.token, name: d.string });
-const invitation = d.object({
-  id: d.token,
-  organization,
-  role,
-  invited_by: invitedBy,
-  invited_at: d.timestamp,
-  expires_at: d.nullable(d.timestamp),
-});
-export const myInvitationsReader = d.object({ invitations: d.array(invitation, 200) });
-export type MyInvitation = Decoded<typeof invitation>;
-
-export async function fetchMyInvitations(
-  _key: true,
-  signal: AbortSignal,
-): Promise<ApiResult<readonly MyInvitation[]>> {
-  const r = await request("/account/invitations", myInvitationsReader, { signal });
-  return r.ok ? { ok: true, value: r.value.invitations } : r;
-}
-
-export function acceptInvitation(id: string) {
-  return request(
-    `/account/invitations/${encodeURIComponent(id)}/accept`,
-    d.object({ organization, role }),
-    { method: "POST", body: {} },
-  );
-}
-
-export function declineInvitation(id: string) {
-  return request(
-    `/account/invitations/${encodeURIComponent(id)}/decline`,
-    d.object({ id: d.token, status: d.known(["declined"] as const) }),
-    { method: "POST", body: {} },
-  );
-}
+import type { MyInvitation } from "./api.ts";
 
 /** `Acme Space · Member · invited by Mira K. on 11-10` (People.md Account). */
 export function invitationLine(i: MyInvitation): string {

@@ -5,7 +5,7 @@ import { useRemoteQuery } from "@/api";
 import { useMissionScope } from "@/shell";
 import { ApBreadcrumb, ApEmptyState, ApPageHeader, ApRemote, plural, type ApCrumb } from "@/ui";
 import EntryList from "./EntryList.vue";
-import { fetchComparison } from "./compare.ts";
+import { fetchComparison } from "./api/index.ts";
 
 /** Changes.md §4 Compare (`revisions/r4...r6`): the combined diff, grouped by entity. */
 const scope = useMissionScope();

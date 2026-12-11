@@ -1,6 +1,6 @@
-import type { DashboardId } from "@/api/index.ts";
+import type { DashboardId, Decoded } from "@/api/index.ts";
 import type { MissionId } from "@/api/index.ts";
-import { detailsOf, isError, request, type ApiError, type ApiResult } from "@/api";
+import { detailsOf, isError, request, type ApiError, type ApiResult, decoders as d } from "@/api";
 import type { Runtime } from "../api.ts";
 import {
   commandFailure,
@@ -17,6 +17,7 @@ import {
   type Preview,
   type Rebase,
   type Versions,
+  type WidgetFields,
 } from "./contracts.ts";
 import type { Draft } from "./draft.ts";
 
@@ -171,4 +172,30 @@ export function editFailure(error: ApiError, draft: Draft): EditFailure {
   if (unready) return { kind: "not_ready", placements: unready.placements };
   if (isError(error, "too_many_commands")) return { kind: "too_many_commands" };
   return { kind: "other", error };
+}
+
+/**
+ * D8 binding picker search (api): `POST /dashboards/:id/observables {query, base_version, fields}`.
+ * `fields` is the widget sheet's whole form (the domain search validates it against the staged
+ * document); at most 50 results, `more` when there are others.
+ */
+const reply = d.object({
+  observables: d.array(
+    d.object({ id: d.token, label: d.nullable(d.string), description: d.nullable(d.string) }),
+    50,
+  ),
+  more: d.boolean,
+});
+
+export type ObservableResults = Decoded<typeof reply>;
+
+export function searchObservables(
+  missionId: MissionId,
+  dashboardId: DashboardId,
+  input: Readonly<{ query: string; baseVersion: number; fields: WidgetFields }>,
+  signal?: AbortSignal,
+): Promise<ApiResult<ObservableResults>> {
+  const path = `/missions/${encodeURIComponent(missionId)}/dashboards/${encodeURIComponent(dashboardId)}/observables`;
+  const body = { query: input.query, base_version: input.baseVersion, fields: input.fields };
+  return request(path, reply, signal ? { method: "POST", body, signal } : { method: "POST", body });
 }

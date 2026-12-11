@@ -4,14 +4,8 @@ import { computed, ref } from "vue";
 import { fieldErrors, isError, useRemoteQuery } from "@/api";
 import { ApButton, ApCallout, ApRemote, ApSheet } from "@/ui";
 import ProviderAddFields from "./ProviderAddFields.vue";
-import {
-  addBody,
-  addProvider,
-  blankAdd,
-  fetchProviderOptions,
-  providerFailure,
-  type AddDraft,
-} from "./providers.ts";
+import { addBody, blankAdd, providerFailure, type AddDraft } from "./providers.ts";
+import { addProvider, fetchProviderOptions } from "./api.ts";
 
 /** L12 Add provider: bind one of this mission's account grants; bounded mode asks two more things. */
 const props = defineProps<{ missionId: MissionId }>();

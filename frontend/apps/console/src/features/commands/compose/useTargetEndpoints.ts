@@ -1,6 +1,6 @@
 import { computed, type ComputedRef, type Ref } from "vue";
 import { useRemoteQuery, type MissionId } from "@/api/index.ts";
-import { fetchEndpoints, type TargetEndpoints } from "../groups/api.ts";
+import { fetchEndpoints, type TargetEndpoints } from "../groups/api/index.ts";
 
 /**
  * C4: each target's uplink endpoints and what routing resolves (DECISIONS #41), by spacecraft id.

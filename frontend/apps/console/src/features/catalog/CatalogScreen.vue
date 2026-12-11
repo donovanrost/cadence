@@ -7,7 +7,7 @@ import { useMissionScope } from "@/shell";
 import { ApButton, ApEmptyState, ApPageHeader, ApPanel, ApRemote, ApSegmented } from "@/ui";
 import ImportRunsPanel from "./ImportRunsPanel.vue";
 import RevisionsPanel from "./RevisionsPanel.vue";
-import { fetchCatalogIndex, indexRunCap, revisionSummary } from "./api.ts";
+import { fetchCatalogIndex, indexRunCap, revisionSummary } from "./api/index.ts";
 
 /** Setup › Catalog (rail 04). Spec: docs/apogee/ux/screens/Catalog.md § A. */
 const scope = useMissionScope();

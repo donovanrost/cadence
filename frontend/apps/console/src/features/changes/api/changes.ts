@@ -8,7 +8,7 @@ import {
   type ConfigState,
   type RevisionDetail,
   type RevisionSummary,
-} from "./shapes.ts";
+} from "../shapes.ts";
 
 const base = (missionId: MissionId) => `/missions/${encodeURIComponent(missionId)}/config`;
 

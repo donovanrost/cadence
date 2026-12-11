@@ -2,13 +2,8 @@
 import { computed } from "vue";
 import { ApSegmented, ApSelect, ApTextarea } from "@/ui";
 import SchemaTextField from "./SchemaTextField.vue";
-import {
-  displayValue,
-  visible,
-  type FormValues,
-  type KindSchema,
-  type SchemaField,
-} from "./kindSchema.ts";
+import { displayValue, visible, type FormValues, type SchemaField } from "./kindSchema.ts";
+import type { KindSchema } from "./api/index.ts";
 
 /** A change-set edit form generated from a kind schema (never hand-written per field; U24 units). */
 const props = defineProps<{

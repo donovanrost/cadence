@@ -11,12 +11,10 @@ export {
   type FailureOutcome,
   invalidOpDetails,
   type PreviewItem,
-  previewOps,
   previewReader,
   type Preview,
-  stageChange,
-  type StageOp,
 } from "./actions.ts";
+export { previewOps, stageChange, type StageOp } from "./api/index.ts";
 export { itemLine } from "./itemLines.ts";
 export { fieldErrors } from "./fieldErrors.ts";
 export { kindLabel } from "./shapes.ts";
@@ -29,18 +27,20 @@ export type { Change, FormRules, FormState } from "./formRules.ts";
 export {
   diffEdits,
   displayValue,
-  fetchKindSchema,
   fromDocument,
-  kindSchemaReader,
-  schemaFieldReader,
   toValue,
   visible,
   type SchemaField,
   type FormValues,
-  type KindSchema,
 } from "./kindSchema.ts";
+export {
+  fetchKindSchema,
+  kindSchemaReader,
+  schemaFieldReader,
+  type KindSchema,
+} from "./api/index.ts";
 export type { ChangeSet, RevisionDetail } from "./shapes.ts";
-export { fetchEntityRevisions } from "./api.ts";
+export { fetchEntityRevisions } from "./api/index.ts";
 export { default as FieldRows } from "./FieldRows.vue";
 /** U89 record lines with the ADMIN MODE tag (P3 #227), shared with activations. */
 export { default as RecordLine } from "./RecordLine.vue";

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { decode, missionId } from "@/api/index.ts";
-import { fetchHistory, historyReader } from "./history.ts";
+import { fetchHistory, historyReader } from "./api.ts";
 
 const body = {
   request_id: "cr-1",

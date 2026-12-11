@@ -5,7 +5,7 @@ import type { Session } from "@/api/session.ts";
 import { ApButton, ApCallout } from "@/ui";
 import InvitationRow from "@/features/account/InvitationRow.vue";
 import AdminModeSheet from "@/shell/AdminModeSheet.vue";
-import { fetchMyInvitations } from "@/features/account/invitations.ts";
+import { fetchMyInvitations } from "@/features/account/api.ts";
 import { goTo, optionalSession, signOutHere } from "./api.ts";
 
 /**

@@ -2,9 +2,9 @@
 import type { MissionId } from "@/api/index.ts";
 import { computed, ref } from "vue";
 import { ApButton, ApCallout, ApSelect, ApSheet } from "@/ui";
-import type { DataSource } from "./api.ts";
+import type { DataSource } from "./api/index.ts";
 import { sourceFailure } from "./present.ts";
-import { switchBinding } from "./writes.ts";
+import { switchBinding } from "./api/index.ts";
 
 /** W3 for a mission's own binding: pick another source serving the same logical source. */
 export type SwitchTarget = Readonly<{ id: string; logical_source: string; data_source_id: string }>;

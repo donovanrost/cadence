@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api";
-import { countsReader } from "./counts.ts";
+import { countsReader } from "./api.ts";
 
 describe("counts contract", () => {
   it("accepts the documented payload with nulls for what can't be computed", () => {

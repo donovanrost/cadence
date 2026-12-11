@@ -3,10 +3,12 @@ import { computed, type Ref } from "vue";
 import { useRemoteQuery, type ApiResult } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
 import { formatClock, formatCount, formatRelative, plural, craftName } from "@/ui";
-import { fetchGroups, type Preflight } from "../groups/api.ts";
+import { fetchGroups, type Preflight } from "../groups/api/index.ts";
 import { goHoldReason } from "../groups/checks.ts";
-import { fetchAllEvents, fetchTargetsPage } from "../groups/pages.ts";
-import { fetchGroup, fetchReview, type Group, type GroupEvent } from "../groups/show.ts";
+import { fetchAllEvents } from "../groups/pages.ts";
+import { fetchTargetsPage } from "../groups/api/index.ts";
+import { fetchGroup, fetchReview, type Group } from "../groups/api/index.ts";
+import type { GroupEvent } from "../groups/show.ts";
 import type { PersonName } from "../groups/words.ts";
 import { cannotDecide, noGoAfter } from "./decision.ts";
 

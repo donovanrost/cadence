@@ -3,7 +3,7 @@ import { computed, shallowRef, watch, type Ref } from "vue";
 import { useDebounce } from "@/debounce.ts";
 import { useRemoteQuery } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
-import { fetchPreflight, type Draft } from "../groups/api.ts";
+import { fetchPreflight, type Draft } from "../groups/api/index.ts";
 
 /** Typing settles this long before the server re-checks (Command.md C3: re-run on any change). */
 export const PREFLIGHT_DEBOUNCE_MS = 400;

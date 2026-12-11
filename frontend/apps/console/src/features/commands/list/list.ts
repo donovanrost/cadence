@@ -1,4 +1,4 @@
-import type { GroupRow, GroupState } from "../groups/api.ts";
+import type { GroupRow, GroupState } from "../groups/api/index.ts";
 import { finished } from "../groups/words.ts";
 
 /**

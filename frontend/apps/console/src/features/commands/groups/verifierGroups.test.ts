@@ -2,8 +2,9 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vite-plus/test";
 import VerifierGroups from "./VerifierGroups.vue";
 import { decode } from "@/api/index.ts";
-import { preflightReader } from "./api.ts";
-import { perPoint, pointCaption, seriesReader } from "./series.ts";
+import { preflightReader } from "./api/index.ts";
+import { perPoint, pointCaption } from "./series.ts";
+import { seriesReader } from "./api/index.ts";
 import {
   groupMeta,
   groupsAt,

@@ -15,8 +15,8 @@ import {
   type ChangeGroup,
   type CraftRef,
   type GroupNamesKey,
-} from "./configurationChanges.ts";
-import type { DetailKey } from "./api.ts";
+} from "./api/index.ts";
+import type { DetailKey } from "./api/index.ts";
 
 /** #235 (ux U94): one group of craft with identical changes, or the no-change group. */
 const props = defineProps<{ group: ChangeGroup; requestKey: DetailKey; fleet: boolean }>();

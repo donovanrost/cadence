@@ -1,12 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api";
-import type { DataSource } from "./api.ts";
-import {
-  blastRadiusReader,
-  type BindingEvent,
-  type BlastRadius,
-  type MissionBinding,
-} from "./bindings.ts";
+import type { DataSource } from "./api/index.ts";
+import { blastRadiusReader, type BindingEvent, type MissionBinding } from "./api/index.ts";
+import type { BlastRadius } from "./bindings.ts";
 import {
   bindingNoun,
   blastLine,

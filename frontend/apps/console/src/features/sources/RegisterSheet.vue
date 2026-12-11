@@ -7,7 +7,7 @@ import { ApButton, ApCallout, ApRemote, ApSheet } from "@/ui";
 import { sourceFailure } from "./present.ts";
 import { blankDraft, blockedReason, registerBody, type RegisterDraft } from "./register.ts";
 import RegisterFields from "./RegisterFields.vue";
-import { fetchSourceOptions, registerSource } from "./writes.ts";
+import { fetchSourceOptions, registerSource } from "./api/index.ts";
 
 /** L11 W1 Register source: the server makes the id from the name; options come from R1. */
 const props = defineProps<{ missionId: MissionId }>();

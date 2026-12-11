@@ -1,5 +1,6 @@
 import { plural, formatWhen } from "@/ui";
-import type { Group, GroupMember, GroupTarget } from "./show.ts";
+import type { Group } from "./api/index.ts";
+import type { GroupMember, GroupTarget } from "./show.ts";
 import { memberStageWord } from "./words.ts";
 
 /**

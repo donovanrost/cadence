@@ -13,7 +13,7 @@ import {
   type Preview,
 } from "@/features/changes/index.ts";
 import { ApButton, ApCallout, ApSheet } from "@/ui";
-import type { SpacecraftDetail } from "./detail.ts";
+import type { SpacecraftDetail } from "./api/index.ts";
 import { archiveHolds, archiveOp, archiveStaged } from "./edit.ts";
 
 /** U40 Archive (L17 `delete`): the dry run's waiting/booked holds, then Stage archive. */

@@ -1,11 +1,7 @@
 import { craftName } from "@/ui";
 import type { SchemaField, StageOp } from "@/features/changes/index.ts";
-import {
-  fieldText,
-  type ProfileDetail,
-  type ProfileField,
-  type ProfileOverride,
-} from "./detail.ts";
+import { fieldText, type ProfileField, type ProfileOverride } from "./detail.ts";
+import type { ProfileDetail } from "./api.ts";
 import { schemaFieldOf } from "./sectionEdit.ts";
 
 /**

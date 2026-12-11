@@ -3,7 +3,7 @@ import { ref } from "vue";
 import { useRemoteQuery } from "@/api";
 import { ApCallout, ApPanel } from "@/ui";
 import InvitationRow from "./InvitationRow.vue";
-import { fetchMyInvitations } from "./invitations.ts";
+import { fetchMyInvitations } from "./api.ts";
 
 /** People.md Account: pending invitations to other organizations, shown first, only when there are any. */
 const list = useRemoteQuery(() => true as const, fetchMyInvitations);

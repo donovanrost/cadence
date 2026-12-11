@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ApPanel, ApTable, formatAbsolute, formatCount, type ApColumn } from "@/ui";
-import type { ProfileDetail } from "./detail.ts";
+import type { ProfileDetail } from "./api.ts";
 import ProfileRevisions from "./ProfileRevisions.vue";
 
 /**

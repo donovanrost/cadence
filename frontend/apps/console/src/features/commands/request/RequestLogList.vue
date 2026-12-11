@@ -3,7 +3,7 @@ import { computed, toRef } from "vue";
 import { describeApiError, type MissionId } from "@/api/index.ts";
 import { useSpacecraftNames } from "@/features/scheduling/names.ts";
 import { formatClock, ApEventLine, ApRemote, PagedMore } from "@/ui";
-import type { Group } from "../groups/show.ts";
+import type { Group } from "../groups/api/index.ts";
 import { releaseLogContext } from "../groups/release.ts";
 import { eventState, eventText, type PersonName } from "../groups/words.ts";
 import { eventTargets } from "./eventNames.ts";

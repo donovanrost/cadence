@@ -1,0 +1,17 @@
+[
+ {"rename":{"from":"features/commands/groups/api.ts","to":"features/commands/groups/api/preflight.ts","asIndex":true}},
+ {"from":"features/commands/groups/api/preflight.ts","to":"features/commands/groups/api/submit.ts","only":true,
+  "names":["submitGroup","outcomeOf","Draft","HoldAck","HOLD_NOTE_MAX"]},
+ {"from":"features/commands/groups/api/preflight.ts","to":"features/commands/groups/api/endpoints.ts","only":true,"names":["fetchEndpoints"]},
+ {"from":"features/commands/groups/api/preflight.ts","to":"features/commands/groups/api/list.ts","only":true,"names":["fetchGroups","GroupListQuery"]},
+ {"from":"features/commands/list/useGroupPages.ts","to":"features/commands/groups/api/list.ts"},
+ {"from":"features/commands/groups/encoding.ts","to":"features/commands/groups/api/encoding.ts"},
+ {"from":"features/commands/request/brief.ts","to":"features/commands/groups/api/briefs.ts"},
+ {"from":"features/commands/groups/pages.ts","to":"features/commands/groups/api/pages.ts"},
+ {"from":"features/commands/groups/release.ts","to":"features/commands/groups/api/release.ts"},
+ {"from":"features/commands/groups/series.ts","to":"features/commands/groups/api/series.ts"},
+ {"from":"features/commands/groups/show.ts","to":"features/commands/groups/api/show.ts"},
+ {"index":"features/commands/groups/api"},
+ {"from":"features/commands/request/history.ts","to":"features/commands/request/api.ts"},
+ {"from":"features/commands/compose/saved.ts","to":"features/commands/api.ts"}
+]

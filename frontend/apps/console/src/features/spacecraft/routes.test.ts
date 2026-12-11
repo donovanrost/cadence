@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api";
-import { detailReader, type RoutingRule } from "./detail.ts";
+import { detailReader } from "./api/index.ts";
+import type { RoutingRule } from "./detail.ts";
 import {
   actionRows,
   removeRouteOp,

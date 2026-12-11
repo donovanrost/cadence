@@ -2,14 +2,14 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { describe, expect, it, vi } from "vite-plus/test";
 import InvitationRow from "./InvitationRow.vue";
 import { decode } from "@/api";
-import { myInvitationsReader, type MyInvitation } from "./invitations.ts";
+import { myInvitationsReader, type MyInvitation } from "./api.ts";
 
 /** a11y B6 (ux #276): the row says whether its act failed, so only a failure is an alert. */
 const api = vi.hoisted(() => ({
   decline: { ok: true, value: null } as unknown,
 }));
-vi.mock("./invitations.ts", async (original) => ({
-  ...(await original<typeof import("./invitations.ts")>()),
+vi.mock("./api.ts", async (original) => ({
+  ...(await original<typeof import("./api.ts")>()),
   declineInvitation: () => Promise.resolve(api.decline),
 }));
 

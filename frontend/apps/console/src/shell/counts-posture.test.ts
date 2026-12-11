@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api";
-import { countsReader } from "./counts.ts";
+import { countsReader } from "./api.ts";
 
 const base = {
   observed_at: "2026-11-16T03:07:12Z",

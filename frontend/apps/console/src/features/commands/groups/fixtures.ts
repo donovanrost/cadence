@@ -1,5 +1,5 @@
 import { decode } from "@/api/index.ts";
-import { groupReader, type Group } from "./show.ts";
+import { groupReader, type Group } from "./api/index.ts";
 
 /** Typed group builders for tests (decoded, so they always satisfy the reader). */
 export const actor = { actor_kind: "user", user_id: "user-1" };

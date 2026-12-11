@@ -1,6 +1,6 @@
 import { ref, watch, type Ref } from "vue";
-import { request } from "@/api/http.ts";
-import { sessionReader, type Session } from "@/api/session.ts";
+import type { Session } from "@/api/session.ts";
+import { selectOrganization } from "./api.ts";
 import type { ConsoleScope } from "./scope.ts";
 
 const TRIED = "apogee.adminOrgTried";
@@ -35,10 +35,7 @@ export function useAdminOrgSelect(scope: Readonly<Ref<ConsoleScope>>, session: R
       if (!eligible || s.kind !== "unknown-organization" || tried(s.slug)) return;
       markTried(s.slug);
       switching.value = s.slug;
-      const result = await request("/session/organization", sessionReader, {
-        method: "PUT",
-        body: { organization_slug: s.slug },
-      }).catch(() => null);
+      const result = await selectOrganization(s.slug).catch(() => null);
       if (result?.ok) window.location.reload();
       else switching.value = null;
     },

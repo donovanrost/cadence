@@ -1,65 +1,7 @@
-import {
-  decoders as d,
-  isKnown,
-  request,
-  requestPage,
-  role,
-  type ApiResult,
-  type Decoded,
-  type Page,
-  type Role,
-} from "@/api";
+import { isKnown, type Role } from "@/api";
 import type { SessionOrganization } from "@/api/session.ts";
 import type { RouteLocationRaw } from "vue-router";
-
-/**
- * #709 (session.md "Account: notices"): the signed-in person's notices, the legacy bell's. The
- * server lists only the kinds the console words, and `unread_notices_count` counts the same rows.
- */
-export const noticeKinds = ["organization_access_granted"] as const;
-
-export const noticeReader = d.object({
-  id: d.token,
-  kind: d.known(noticeKinds),
-  organization: d.object({
-    id: d.token,
-    // free-text: the organization's display name when the person was added.
-    name: d.nullable(d.string),
-  }),
-  role,
-  created_at: d.timestamp,
-  read_at: d.nullable(d.timestamp),
-});
-export type Notice = Decoded<typeof noticeReader>;
-
-/** The server's page size, and the most a page may carry. */
-const PAGE = 50;
-
-export async function fetchNoticesPage(
-  _key: true,
-  cursor: string | null,
-  signal: AbortSignal,
-): Promise<ApiResult<Page<Notice, undefined>>> {
-  const params = new URLSearchParams({ limit: String(PAGE) });
-  if (cursor !== null) params.set("cursor", cursor);
-  const r = await requestPage(
-    `/account/notices?${params.toString()}`,
-    d.object({ notices: d.array(noticeReader, PAGE) }),
-    { signal },
-  );
-  if (!r.ok) return r;
-  return {
-    ok: true,
-    value: { items: r.value.value.notices, next: r.value.nextCursor, meta: undefined },
-  };
-}
-
-export function markNoticeRead(id: string): Promise<ApiResult<Notice>> {
-  return request(`/account/notices/${encodeURIComponent(id)}/read`, noticeReader, {
-    method: "POST",
-    body: {},
-  });
-}
+import type { Notice } from "./api.ts";
 
 /** Where the organization opens: its home, when the session has it with a mission to open. */
 export function organizationLink(

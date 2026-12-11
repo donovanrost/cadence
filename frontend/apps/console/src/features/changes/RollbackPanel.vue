@@ -8,7 +8,8 @@ import { failureOutcome, type FailureOutcome } from "./actions.ts";
 import { itemLine } from "./itemLines.ts";
 import RollbackActions from "./RollbackActions.vue";
 import RollbackPreviewBody from "./RollbackPreviewBody.vue";
-import { fetchRollback, rollbackErrorText, stageRollback } from "./rollback.ts";
+import { fetchRollback, stageRollback } from "./api/index.ts";
+import { rollbackErrorText } from "./rollback.ts";
 import { refreshConfigState } from "./useConfigState.ts";
 
 /**

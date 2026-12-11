@@ -9,12 +9,13 @@ import { ApPageHeader, ApRemote, formatShort, plural, refocusFirst } from "@/ui"
 import ChangeSetBoard from "./ChangeSetBoard.vue";
 import ChangesEmpty from "./ChangesEmpty.vue";
 import ChangesOutcome from "./ChangesOutcome.vue";
-import { previewChangeSet, type SubmitResult } from "./actions.ts";
+import { previewChangeSet } from "./api/index.ts";
+import type { SubmitResult } from "./actions.ts";
 import { blockingReason } from "./itemLines.ts";
 import { useHeldChecks } from "./checks-view.ts";
 import { conflictOps } from "./rebase.ts";
 import { refreshConfigState } from "./useConfigState.ts";
-import { fetchConfigState } from "./api.ts";
+import { fetchConfigState } from "./api/index.ts";
 import type { ConfigState } from "./shapes.ts";
 
 /** Setup › Staged changes: review & apply the mission's one change set (Changes.md §3). */

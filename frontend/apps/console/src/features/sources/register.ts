@@ -1,5 +1,5 @@
 import type { ApSelectOption } from "@/ui";
-import type { RegisterBody, SourceOptions } from "./writes.ts";
+import type { RegisterBody, SourceOptions } from "./api/index.ts";
 
 /** The Register sheet's draft (L11 W1). */
 export type RegisterDraft = Readonly<{

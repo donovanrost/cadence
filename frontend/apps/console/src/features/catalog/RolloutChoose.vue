@@ -6,7 +6,7 @@ import { fetchProfiles } from "@/features/profiles/index.ts";
 import { ApOption, ApRemote } from "@/ui";
 import RolloutCanary from "./RolloutCanary.vue";
 import RolloutProfiles from "./RolloutProfiles.vue";
-import type { Rollout } from "./rollout.ts";
+import type { Rollout } from "./api/index.ts";
 
 /** C3's two option cards: by profile (listed first) or a few spacecraft first (a canary). */
 const props = defineProps<{

@@ -17,20 +17,16 @@ import {
 } from "../compose/stack.ts";
 import { resendFrom } from "../compose/useResend.ts";
 import { EMPTY_QUERY } from "../compose/targets.ts";
-import { fetchGroups, groupRow, preflightReader, type Preflight } from "./api.ts";
+import { fetchGroups, groupRow, preflightReader, type Preflight } from "./api/index.ts";
 import { memberStageWord } from "./words.ts";
 import { checkMeta, checkRows, noGoReason, routingProfile } from "./checks.ts";
 import { groupOf, showBody } from "./fixtures.ts";
-import { groupReader } from "./show.ts";
-import {
-  notPlottable,
-  plotSentence,
-  seriesChart,
-  seriesMeta,
-  type VerifierSeries,
-} from "./series.ts";
+import { groupReader } from "./api/index.ts";
+import { notPlottable, plotSentence, seriesChart, seriesMeta } from "./series.ts";
+import type { VerifierSeries } from "./api/index.ts";
 import { onlyFrom } from "../compose/useResend.ts";
-import { fetchGroupEncodings, hexBytes } from "./encoding.ts";
+import { fetchGroupEncodings } from "./api/index.ts";
+import { hexBytes } from "./encoding.ts";
 
 function arg(overrides: Partial<CommandArgument>): CommandArgument {
   return {

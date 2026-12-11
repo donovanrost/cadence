@@ -16,7 +16,7 @@ import {
 import { useMissionScope } from "@/shell";
 import { useCanStage } from "@/features/changes/index.ts";
 import SpacecraftTable from "./SpacecraftTable.vue";
-import type { DirectorySummary } from "./api.ts";
+import type { DirectorySummary } from "./api/index.ts";
 import { useSpacecraftDirectory } from "./useSpacecraftDirectory.ts";
 
 /** Setup › Spacecraft: the mission's spacecraft directory (rail 02), a page at a time (#796). */

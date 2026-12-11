@@ -2,7 +2,8 @@
 import { computed, ref } from "vue";
 import { isKnown, useRemoteQuery, type SessionOrganization } from "@/api";
 import { ApEmptyState, ApPanel, ApRemote, ApSelect } from "@/ui";
-import { fetchCommandPolicies, policyText } from "./policies.ts";
+import { fetchCommandPolicies } from "./api.ts";
+import { policyText } from "./policies.ts";
 
 /** U4 · Command policies (read-only, DECISIONS #7): each as a title + one sentence, per mission. */
 const props = defineProps<{ organization: SessionOrganization }>();

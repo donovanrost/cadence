@@ -18,7 +18,8 @@ import ActivationApply from "./ActivationApply.vue";
 import ActivationDecide from "./ActivationDecide.vue";
 import ActivationOutcome from "./ActivationOutcome.vue";
 import ChangesPanel from "./ChangesPanel.vue";
-import { fetchActivation, requestedLine, stateTag, type DecidedNote } from "./api.ts";
+import { fetchActivation } from "./api/index.ts";
+import { requestedLine, stateTag, type DecidedNote } from "./decisionWords.ts";
 
 /** L10 review page: what an app activation applies, who asked, and the second person's decision. */
 const props = defineProps<{ requestId: string }>();

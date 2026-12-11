@@ -1,7 +1,7 @@
 import type { MissionId } from "@/api/index.ts";
 import { shallowRef, type Ref } from "vue";
 import { describeApiError, decoders as d, decode, detailsOf, isError } from "@/api/index.ts";
-import { fetchGroups, submitGroup, type Draft, type HoldAck } from "../groups/api.ts";
+import { fetchGroups, submitGroup, type Draft, type HoldAck } from "../groups/api/index.ts";
 import { checkLabel } from "../groups/checks.ts";
 
 /**

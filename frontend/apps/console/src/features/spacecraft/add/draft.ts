@@ -1,6 +1,6 @@
 import { decode, decoders, type Reader } from "@/api";
 import type { ProfileSummary } from "@/features/profiles/index.ts";
-import type { SpacecraftDirectory } from "../api.ts";
+import type { SpacecraftDirectory } from "../api/index.ts";
 import {
   checkClashes,
   generateRows,

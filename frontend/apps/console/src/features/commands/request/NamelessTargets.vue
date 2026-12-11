@@ -2,7 +2,7 @@
 import { computed, toRef } from "vue";
 import { describeApiError, type MissionId } from "@/api/index.ts";
 import { ApRemote, PagedMore } from "@/ui";
-import type { Group } from "../groups/show.ts";
+import type { Group } from "../groups/api/index.ts";
 import { useGroupTargets } from "./useGroupPages.ts";
 
 /**

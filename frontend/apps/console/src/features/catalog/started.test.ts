@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api";
-import { catalogIndexReader, startedLine } from "./api.ts";
+import { catalogIndexReader, startedLine } from "./api/index.ts";
 
 const row = (requested_by?: unknown) => ({
   id: "run-1",

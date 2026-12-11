@@ -25,7 +25,7 @@ import {
   plural,
 } from "@/ui";
 import RuleForm from "./RuleForm.vue";
-import type { ProfileDetail } from "./detail.ts";
+import type { ProfileDetail } from "./api.ts";
 import {
   checkFallback,
   draftProblems,

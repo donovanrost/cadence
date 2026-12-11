@@ -5,7 +5,7 @@ import type { FleetSpacecraft } from "@/features/fleet/index.ts";
 import { argInput } from "../args.ts";
 import ArgField from "./ArgField.vue";
 import PerTargetPanel from "./PerTargetPanel.vue";
-import type { VerifierGroup } from "../groups/api.ts";
+import type { VerifierGroup } from "../groups/api/index.ts";
 import { verifiersDiffer } from "../groups/verifierGroups.ts";
 import VerifierGroups from "../groups/VerifierGroups.vue";
 import { checkItem, setPerTargetMode, verifierLine, type StackItem } from "./stack.ts";

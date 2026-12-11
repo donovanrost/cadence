@@ -1,29 +1,5 @@
-import type { MissionId } from "@/api/index.ts";
-import { changeSetStates } from "./shapes.ts";
-import { decoders as d, request, type ApiResult } from "@/api";
-import { type Preview, type PreviewItem } from "./actions.ts";
+import type { Preview, PreviewItem } from "./actions.ts";
 import { valueText } from "./itemLines.ts";
-
-/** Changes.md K1: a conflicting staged op is rebased onto the live revision: keep mine / take live. */
-export type RebaseChoice = "keep_mine" | "take_live";
-
-const rebased = d.object({
-  change_set_id: d.token,
-  version: d.integer,
-  state: d.known(changeSetStates),
-});
-
-export function rebaseOp(
-  missionId: MissionId,
-  opId: string,
-  choice: RebaseChoice,
-): Promise<ApiResult<{ change_set_id: string; version: number; state: string }>> {
-  return request(
-    `/missions/${encodeURIComponent(missionId)}/config/ops/${encodeURIComponent(opId)}/rebase`,
-    rebased,
-    { method: "POST", body: { choice } },
-  );
-}
 
 /** The Conflicts check's items by op id (live moved under them since they were staged). */
 export function conflictOps(preview: Preview | null): ReadonlyMap<string, readonly PreviewItem[]> {

@@ -7,13 +7,8 @@ import AccountGrantsTable from "./AccountGrantsTable.vue";
 import AccountMissions from "./AccountMissions.vue";
 import GrantMissionSheet from "./GrantMissionSheet.vue";
 import ReasonSheet from "./ReasonSheet.vue";
-import {
-  accountFailure,
-  fetchAccountDetail,
-  revokedLine,
-  revokeGrant,
-  type AccountGrant,
-} from "./grants.ts";
+import { accountFailure, revokedLine } from "./grants.ts";
+import { fetchAccountDetail, revokeGrant, type AccountGrant } from "./api.ts";
 
 /** L13: which missions may use the account (grants), and the credential's revoke. */
 const props = defineProps<{

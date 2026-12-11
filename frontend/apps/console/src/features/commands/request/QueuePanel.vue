@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
 import { formatRelative, plural, useNow, ApEmptyState, ApListRow, ApPanel } from "@/ui";
-import type { GroupRow } from "../groups/api.ts";
+import type { GroupRow } from "../groups/api/index.ts";
 import type { PersonName } from "../groups/words.ts";
 
 /**

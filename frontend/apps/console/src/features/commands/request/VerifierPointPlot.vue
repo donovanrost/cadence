@@ -4,7 +4,8 @@ import { computed } from "vue";
 import { useRemoteQuery } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
 import { throttle } from "@/features/fleet/index.ts";
-import { fetchVerifierSeries, pointCaption, type VerifierPoint } from "../groups/series.ts";
+import { fetchVerifierSeries } from "../groups/api/index.ts";
+import { pointCaption, type VerifierPoint } from "../groups/series.ts";
 import VerifierPlot from "./VerifierPlot.vue";
 
 /** U51: one point's plot, read with `?point=`, captioned with the targets that watch it. */

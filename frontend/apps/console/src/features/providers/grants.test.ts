@@ -1,13 +1,8 @@
 import { organizationId as orgIdReader } from "@/api/index.ts";
 import { describe, expect, it } from "vite-plus/test";
 import type { ApiError } from "@/api";
-import {
-  accountFailure,
-  fetchAccountDetail,
-  restrictionText,
-  revokedLine,
-  type AccountGrant,
-} from "./grants.ts";
+import { accountFailure, restrictionText, revokedLine } from "./grants.ts";
+import { fetchAccountDetail, type AccountGrant } from "./api.ts";
 
 /** Fixtures: plans/providers.md L13 (proposed 11-13). */
 const grant: AccountGrant = {

@@ -1,16 +1,11 @@
 import { isKnown } from "@/api/index.ts";
 import { formatHourMinute, plural, type OpState, craftName, formatWhen } from "@/ui";
-import type { GroupState, MemberStage } from "./api.ts";
+import type { GroupState, MemberStage } from "./api/index.ts";
 import { checkLabel } from "./checks.ts";
 import { releaseClause, type ReleaseLogContext } from "./release.ts";
 import { craftList } from "./withdrawn.ts";
-import {
-  outcomeKeys,
-  reasonText,
-  type GroupEvent,
-  type GroupMember,
-  type OutcomeKey,
-} from "./show.ts";
+import { outcomeKeys } from "./api/index.ts";
+import { reasonText, type GroupEvent, type GroupMember, type OutcomeKey } from "./show.ts";
 
 /**
  * Words for command groups (CommandFlow: "sent is not done"; only Verify turns green). Progress

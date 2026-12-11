@@ -1,6 +1,6 @@
 import { inject, provide, type InjectionKey } from "vue";
 import type { ProfileSummary } from "@/features/profiles/index.ts";
-import type { SpacecraftDirectory } from "../api.ts";
+import type { SpacecraftDirectory } from "../api/index.ts";
 import type { Draft, Proposal } from "./draft.ts";
 
 /** The wizard's draft owner (AddSpacecraftScreen) shares it with the step components. */

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { ApButton, ApTable, ApTag, formatShort, type ApColumn } from "@/ui";
-import { restrictionText, type AccountGrant } from "./grants.ts";
+import { restrictionText } from "./grants.ts";
+import type { AccountGrant } from "./api.ts";
 
 /** The account's grants: mission, restrictions, when, state, and Revoke… for active ones. */
 const props = defineProps<{ grants: readonly AccountGrant[]; canManage: boolean }>();

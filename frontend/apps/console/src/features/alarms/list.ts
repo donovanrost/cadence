@@ -1,7 +1,7 @@
 import { craftName, formatWhen } from "@/ui";
 import type { PointId } from "@/api/index.ts";
 import type { FleetSpacecraft } from "@/features/fleet/index.ts";
-import { bandFor } from "./api.ts";
+import { bandFor } from "./api/index.ts";
 import { formatValue, withUnit } from "./format.ts";
 import type { Episode } from "./episodes.ts";
 

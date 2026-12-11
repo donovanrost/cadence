@@ -2,9 +2,9 @@
 import { computed } from "vue";
 import type { RemoteState } from "@/api/index.ts";
 import { ApCheckRows, ApPanel, ApRemote, ApTag, craftName, craftLabel } from "@/ui";
-import type { GroupRow, Preflight } from "../groups/api.ts";
+import type { GroupRow, Preflight } from "../groups/api/index.ts";
 import { checkMeta, checkRows } from "../groups/checks.ts";
-import type { Group } from "../groups/show.ts";
+import type { Group } from "../groups/api/index.ts";
 import type { PersonName } from "../groups/words.ts";
 import { verifiersDiffer } from "../groups/verifierGroups.ts";
 import VerifierGroups from "../groups/VerifierGroups.vue";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api";
-import { catalogIndexReader, revisionSummary } from "./api.ts";
+import { catalogIndexReader, revisionSummary } from "./api/index.ts";
 
 const current = {
   id: "rev-14",

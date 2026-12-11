@@ -12,7 +12,7 @@ import {
   type FailureOutcome,
 } from "@/features/changes/index.ts";
 import { ApButton, ApPanel, ApSegmented, ApSheet, ApTag, type ApSegment } from "@/ui";
-import type { SpacecraftDetail } from "./detail.ts";
+import type { SpacecraftDetail } from "./api/index.ts";
 import {
   alreadyStagedLine,
   offConsequence,

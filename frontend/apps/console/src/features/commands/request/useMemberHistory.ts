@@ -1,7 +1,8 @@
 import type { MissionId } from "@/api/index.ts";
 import { describeApiError } from "@/api/index.ts";
 import { shallowRef } from "vue";
-import { fetchHistory, type Attempt, type HistoryVerifier } from "./history.ts";
+import { fetchHistory } from "./api.ts";
+import type { Attempt, HistoryVerifier } from "./history.ts";
 
 type Loaded = Readonly<{
   /** Oldest first, as ux tells the story (the server pages attempts newest first). */

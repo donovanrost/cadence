@@ -2,7 +2,7 @@ import { jsonText } from "@/api/index.ts";
 import { plural } from "@/ui";
 import type { CommandArgument } from "../api.ts";
 import { checkArg } from "../args.ts";
-import type { Group } from "../groups/show.ts";
+import type { Group } from "../groups/api/index.ts";
 
 /**
  * Targets with their own values (ux, CommandFlow C2; lead, safety; api f1bed1880): a command's

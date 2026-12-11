@@ -7,9 +7,9 @@ import {
   type ErrorCode,
 } from "@/api/index.ts";
 import { plural, formatWhen } from "@/ui";
-import type { Preflight } from "../groups/api.ts";
+import type { Preflight } from "../groups/api/index.ts";
 import { checkLabel } from "../groups/checks.ts";
-import type { DecisionKind, Group } from "../groups/show.ts";
+import type { DecisionKind, Group } from "../groups/api/index.ts";
 import type { PersonName } from "../groups/words.ts";
 
 /**

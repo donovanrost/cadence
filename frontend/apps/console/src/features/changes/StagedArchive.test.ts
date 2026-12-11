@@ -9,8 +9,8 @@ const api = vi.hoisted(() => ({
   sent: [] as unknown[],
   push: vi.fn(() => Promise.resolve()),
 }));
-vi.mock("./actions.ts", async (original) => ({
-  ...(await original<typeof import("./actions.ts")>()),
+vi.mock("./api/actions.ts", async (original) => ({
+  ...(await original<typeof import("./api/actions.ts")>()),
   stageChange: (_m: unknown, body: unknown) => {
     api.sent.push(body);
     return Promise.resolve(api.result);

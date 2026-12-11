@@ -1,7 +1,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api/index.ts";
-import { targetEndpointsReader } from "../groups/api.ts";
+import { targetEndpointsReader } from "../groups/api/index.ts";
 import EndpointCell from "./EndpointCell.vue";
 import SubmitOutcome from "./SubmitOutcome.vue";
 

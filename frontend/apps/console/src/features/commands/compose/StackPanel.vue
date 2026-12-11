@@ -2,7 +2,7 @@
 import { ref } from "vue";
 import { ApButton, ApEmptyState, ApPanel, ApTag } from "@/ui";
 import type { FleetSpacecraft } from "@/features/fleet/index.ts";
-import type { VerifierGroup } from "../groups/api.ts";
+import type { VerifierGroup } from "../groups/api/index.ts";
 import { verifiersDiffer } from "../groups/verifierGroups.ts";
 import CatalogSearch from "./CatalogSearch.vue";
 import CommandForm from "./CommandForm.vue";

@@ -6,7 +6,7 @@ import {
   type SchemaField,
   type StageOp,
 } from "@/features/changes/index.ts";
-import type { ProfileDetail } from "./detail.ts";
+import type { ProfileDetail } from "./api.ts";
 import { toDocument as rulesDocument, toDrafts } from "./rulesDraft.ts";
 import { editableSection, schemaFieldOf } from "./sectionEdit.ts";
 

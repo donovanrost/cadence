@@ -4,7 +4,8 @@ import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { isKnown } from "@/api";
 import { ApButton, ApField, ApPanel, ApSelect, OutcomeCallout } from "@/ui";
-import { adminErrorText, removeMember, setRole } from "./admin.ts";
+import { adminErrorText } from "./admin.ts";
+import { removeMember, setRole } from "./api.ts";
 import { roleLabel, roles, type Member, type Role } from "./api.ts";
 
 /** People.md person page · Manage: change role, remove (typed confirm). Org admins only. */

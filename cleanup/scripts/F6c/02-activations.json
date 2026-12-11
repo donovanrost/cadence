@@ -1,0 +1,8 @@
+[
+ {"rename":{"from":"features/activations/api.ts","to":"features/activations/api/requests.ts","asIndex":true}},
+ {"from":"features/activations/configurationChanges.ts","to":"features/activations/api/configurationChanges.ts","all":true},
+ {"from":"features/activations/api/requests.ts","to":"features/activations/decisionWords.ts","only":true,
+  "names":["decidedLine","isRequester","mayDecide","applySentence","notApplied","resumeFailure","stateTag","requestedLine","decisionLine","decisionText","replacedBy","decideFailure"],
+  "keep":["row","ActivationRequest","decided","Verb","DetailKey","applyCodes","requestStates","ActivationDetail","configurationChangesField"]},
+ {"index":"features/activations/api"}
+]

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { decode, missionId } from "@/api/index.ts";
 import ExtraRouteEditor from "./ExtraRouteEditor.vue";
-import { detailReader } from "./detail.ts";
+import { detailReader } from "./api/index.ts";
 
 const option = (value: string, label: string) => ({ value, label });
 const roles = [

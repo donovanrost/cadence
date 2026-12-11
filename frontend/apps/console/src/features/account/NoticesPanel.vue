@@ -6,7 +6,7 @@ import { useSession } from "@/shell/index.ts";
 import { refreshUnreadNotices } from "@/shell/unread-notices.ts";
 import { ApPanel, ApRemote, plural, PagedMore } from "@/ui";
 import NoticeRow from "./NoticeRow.vue";
-import { fetchNoticesPage, markNoticeRead } from "./notices.ts";
+import { fetchNoticesPage, markNoticeRead } from "./api.ts";
 
 /**
  * #709: my notices (the legacy bell's; today "added to an organization"), newest first, a page at

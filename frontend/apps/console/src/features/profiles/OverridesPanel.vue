@@ -5,7 +5,7 @@ import { ApButton, ApCallout, ApEmptyState, ApPanel, useInPlaceSwap } from "@/ui
 import OverrideCreate from "./OverrideCreate.vue";
 import ExtraRoutesList from "./ExtraRoutesList.vue";
 import OverridesList from "./OverridesList.vue";
-import type { ProfileDetail } from "./detail.ts";
+import type { ProfileDetail } from "./api.ts";
 
 /**
  * P3 Overrides: the spacecraft that differ from the profile, Reset, and Add override. Catalog and

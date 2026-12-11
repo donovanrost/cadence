@@ -2,7 +2,7 @@ import { mount } from "@vue/test-utils";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api";
-import { directoryPageReader, type SpacecraftRow } from "./api.ts";
+import { directoryPageReader, type SpacecraftRow } from "./api/index.ts";
 import SpacecraftTable from "./SpacecraftTable.vue";
 
 const summary = {

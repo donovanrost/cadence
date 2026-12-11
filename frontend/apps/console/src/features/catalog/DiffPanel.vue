@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { ApPanel, ApSegmented, ApTable, ApTag, type ApColumn } from "@/ui";
-import { diffMeta, type ImportRunDetail } from "./importRun.ts";
+import { diffMeta } from "./importRun.ts";
+import type { ImportRunDetail } from "./api/index.ts";
 
 /** C1 Diff: changes sorted by risk (breaking first), filterable (Catalog.md § C1). */
 type Diff = NonNullable<ImportRunDetail["diff"]>;

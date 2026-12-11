@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { missionId as missionIdReader } from "@/api/index.ts";
 import ActivationDecide from "./ActivationDecide.vue";
 import ChangesPanel from "./ChangesPanel.vue";
-import type { ActivationDetail } from "./api.ts";
+import type { ActivationDetail } from "./api/index.ts";
 import { APPROVE_UNSHOWN } from "./changesWords.ts";
-import { configurationChangesReader } from "./configurationChanges.ts";
+import { configurationChangesReader } from "./api/index.ts";
 
 const requestKey = { missionId: missionIdReader("m-1"), requestId: "act_1" };
 const stubs = { RouterLink: { template: "<a><slot /></a>" } };

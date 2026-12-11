@@ -2,7 +2,8 @@
 import { ref } from "vue";
 import { ApButton, ApCallout } from "@/ui";
 import ReasonSheet from "./ReasonSheet.vue";
-import { accountFailure, revokeCredential, type AccountDetail, type AccountKey } from "./grants.ts";
+import { accountFailure, type AccountDetail } from "./grants.ts";
+import { revokeCredential, type AccountKey } from "./api.ts";
 
 /** The account's credential reference and, for org admins, Revoke credential… (L13). */
 const props = defineProps<{ accountKey: AccountKey; detail: AccountDetail; canManage: boolean }>();

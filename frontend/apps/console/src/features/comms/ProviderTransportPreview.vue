@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ProviderOptions } from "./provider-options.ts";
+import type { ProviderOptions } from "./api.ts";
 
 /**
  * What Cadence will use for a provider-managed transport: derive/3's result as api renders it

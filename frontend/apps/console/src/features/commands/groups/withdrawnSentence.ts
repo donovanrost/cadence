@@ -1,4 +1,4 @@
-import type { Preflight, PreflightCheck } from "./api.ts";
+import type { Preflight, PreflightCheck } from "./api/index.ts";
 import { compositionName, holdOneLine, holdSeveralLine } from "./withdrawn.ts";
 
 /**
