@@ -14,6 +14,7 @@ defmodule Cadence.Reads.CommandPreflight.ResolvedArguments do
   fixed`, or `catalog` when the member's pinned definition can't be read to say which).
   """
 
+  import Cadence.Platform.Params, only: [blank_to_nil: 1]
   alias Cadence.Commanding.RequestValidation
   alias Cadence.Reads.CatalogDeclarations
 
@@ -145,9 +146,6 @@ defmodule Cadence.Reads.CommandPreflight.ResolvedArguments do
     Map.get(definition.units, spec.argument_id) ||
       blank_to_nil(get_in(spec.metadata || %{}, ["display_unit"]))
   end
-
-  defp blank_to_nil(value) when is_binary(value) and value != "", do: value
-  defp blank_to_nil(_value), do: nil
 
   defp json(value), do: Jason.encode!(value)
 

@@ -5,6 +5,8 @@ defmodule CadenceWeb.Console.WindowParams do
   most 2000). Windows are capped at 31 days unless `max_span_s: nil` is given.
   """
 
+  import Cadence.Platform.Params, only: [blank_to_nil: 1]
+
   @default_span_s 3_600
   @max_span_s 31 * 86_400
   @default_points 500
@@ -75,7 +77,4 @@ defmodule CadenceWeb.Console.WindowParams do
   end
 
   defp invalid(key, message), do: {:error, {:invalid_params, %{key => message}}}
-
-  defp blank_to_nil(value) when is_binary(value) and value != "", do: value
-  defp blank_to_nil(_value), do: nil
 end

@@ -1,6 +1,7 @@
 defmodule Cadence.GroundNetworks.ProviderAccounts do
   @moduledoc "Authorized organization Provider Account and immutable version registry."
 
+  import Cadence.Platform.Params, only: [maybe_put: 3]
   import Ecto.Query
   alias Ecto.Multi
 
@@ -376,9 +377,6 @@ defmodule Cadence.GroundNetworks.ProviderAccounts do
 
   defp value(attrs, key, default \\ nil),
     do: Map.get(attrs, key, Map.get(attrs, Atom.to_string(key), default))
-
-  defp maybe_put(map, _key, nil), do: map
-  defp maybe_put(map, key, value), do: Map.put(map, key, value)
 
   defp now(opts),
     do: opts |> Keyword.get(:now, DateTime.utc_now()) |> DateTime.truncate(:microsecond)

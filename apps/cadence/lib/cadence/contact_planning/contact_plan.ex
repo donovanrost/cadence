@@ -1,6 +1,7 @@
 defmodule Cadence.ContactPlanning.ContactPlan do
   @moduledoc "Stable mission-owned Contact Plan identity and current execution projection."
 
+  import Cadence.Platform.Params, only: [optional_string!: 2]
   alias Cadence.Ids
 
   @states [
@@ -115,9 +116,7 @@ defmodule Cadence.ContactPlanning.ContactPlan do
     end
   end
 
-  defp optional_string(nil, _field), do: nil
-  defp optional_string(item, _field) when is_binary(item) and item != "", do: item
-  defp optional_string(_item, field), do: raise(ArgumentError, "#{field} must be a string")
+  defp optional_string(value, field), do: optional_string!(value, "#{field} must be a string")
   defp string(item, _field) when is_binary(item), do: item
   defp string(_item, field), do: raise(ArgumentError, "#{field} must be a string")
   defp positive(item, _field) when is_integer(item) and item > 0, do: item

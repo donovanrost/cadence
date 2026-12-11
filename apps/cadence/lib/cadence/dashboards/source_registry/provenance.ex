@@ -3,6 +3,8 @@ defmodule Cadence.Dashboards.SourceRegistry.Provenance do
   Shapes source binding provenance, link context, and evidence references.
   """
 
+  import Cadence.Platform.Params, only: [maybe_put: 3]
+
   alias Cadence.Dashboards.{
     DataLink,
     DataLinks,
@@ -393,9 +395,6 @@ defmodule Cadence.Dashboards.SourceRegistry.Provenance do
   end
 
   defp evidence_ref_identity(ref), do: ref
-
-  defp maybe_put(map, _key, nil), do: map
-  defp maybe_put(map, key, value), do: Map.put(map, key, value)
 
   defp ensure_map(map) when is_map(map), do: map
   defp ensure_map(_value), do: %{}

@@ -139,7 +139,7 @@ defmodule Cadence.Dashboards.ComparisonReviewQueue do
   end
 
   @spec request_resolved?(map(), [map()]) :: boolean()
-  def request_resolved?(event, events) when is_list(events) do
+  defp request_resolved?(event, events) when is_list(events) do
     not is_nil(request_resolution(event, events))
   end
 

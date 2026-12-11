@@ -64,12 +64,11 @@ defmodule Cadence.Applications.SpacecraftConfiguration.Drafts do
   def authorize(_, _, _), do: {:error, :invalid_spacecraft_scope}
 
   def legacy_apply_allowed(org, mission) do
-    if saved_for_mission?(org, mission),
+    if Assignments.saved?(org, mission),
       do: {:error, :spacecraft_configuration_review_required},
       else: :ok
   end
 
-  defdelegate saved_for_mission?(organization_id, mission_id), to: Assignments, as: :saved?
   defdelegate fetch_many(organization_id, mission_id, ids), to: Assignments
   defdelegate latest_many(organization_id, mission_id, spacecraft_ids), to: Assignments
   defdelegate latest_references(organization_id, mission_id, spacecraft_ids), to: Assignments

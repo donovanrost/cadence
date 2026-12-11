@@ -9,6 +9,8 @@ defmodule CadenceWeb.Console.TransportProviderOptionsController do
 
   use CadenceWeb, :controller
 
+  import Cadence.Platform.Params, only: [blank_to_nil: 1]
+
   alias Cadence.Control.Configuration
   alias Cadence.Management.Transports
   alias Cadence.Reads.TransportProviderOptions
@@ -55,7 +57,4 @@ defmodule CadenceWeb.Console.TransportProviderOptionsController do
       do: {:ok, Map.new(@params, fn {key, field} -> {field, blank_to_nil(params[key])} end)},
       else: {:error, {:invalid_params, bad}}
   end
-
-  defp blank_to_nil(value) when is_binary(value) and value != "", do: value
-  defp blank_to_nil(_value), do: nil
 end

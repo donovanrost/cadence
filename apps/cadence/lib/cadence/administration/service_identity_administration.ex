@@ -12,6 +12,7 @@ defmodule Cadence.Administration.ServiceIdentityAdministration do
   mission; `mission_id` required).
   """
 
+  import Cadence.Platform.Params, only: [blank_to_nil: 1]
   alias Cadence.Accounts
   alias Cadence.Auth
 
@@ -139,9 +140,6 @@ defmodule Cadence.Administration.ServiceIdentityAdministration do
       _missing -> {:error, {:invalid, %{mission_id: "isn't a mission of this organization"}}}
     end
   end
-
-  defp blank_to_nil(value) when is_binary(value) and value != "", do: value
-  defp blank_to_nil(_value), do: nil
 
   defp authorize(scope, organization_id),
     do: Policy.authorize(scope, :manage_service_identities, %{organization_id: organization_id})

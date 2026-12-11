@@ -146,7 +146,7 @@ defmodule Cadence.Dashboards.DataLink do
   def resolvable_targets, do: @resolvable_targets
 
   @spec resolvable_target?(term()) :: boolean()
-  def resolvable_target?(target), do: target in @resolvable_targets
+  defp resolvable_target?(target), do: target in @resolvable_targets
 
   @spec presentations() :: [presentation()]
   def presentations, do: @presentations

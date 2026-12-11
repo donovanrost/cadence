@@ -1,6 +1,7 @@
 defmodule Cadence.ContactPlanning.FleetPlanningRun do
   @moduledoc "Durable mission-scale planning orchestration and checkpoint state."
 
+  import Cadence.Platform.Params, only: [optional_string!: 2]
   alias Cadence.Ids
   alias Cadence.Persistence.JsonDocument
 
@@ -174,9 +175,7 @@ defmodule Cadence.ContactPlanning.FleetPlanningRun do
     end
   end
 
-  defp optional_string(nil), do: nil
-  defp optional_string(value) when is_binary(value) and value != "", do: value
-  defp optional_string(_value), do: raise(ArgumentError, "optional reference must be non-empty")
+  defp optional_string(value), do: optional_string!(value, "optional reference must be non-empty")
 
   defp positive(value, _field) when is_integer(value) and value > 0, do: value
   defp positive(_value, field), do: raise(ArgumentError, "#{field} must be positive")

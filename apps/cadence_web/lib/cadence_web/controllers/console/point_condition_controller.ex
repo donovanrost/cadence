@@ -7,6 +7,8 @@ defmodule CadenceWeb.Console.PointConditionController do
 
   use CadenceWeb, :controller
 
+  import Cadence.Platform.Params, only: [blank_to_nil: 1]
+
   alias Cadence.Reads.PointConditions
   alias CadenceWeb.Console.{PointConditionJSON, Problem}
 
@@ -73,7 +75,4 @@ defmodule CadenceWeb.Console.PointConditionController do
 
   defp put_error(errors, true, key, message), do: Map.put(errors, key, message)
   defp put_error(errors, false, _key, _message), do: errors
-
-  defp blank_to_nil(value) when is_binary(value) and value != "", do: value
-  defp blank_to_nil(_value), do: nil
 end

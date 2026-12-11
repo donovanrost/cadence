@@ -6,6 +6,8 @@ defmodule Cadence.Dashboards.TimeContext do
   before planning source requests.
   """
 
+  import Cadence.Platform.Params, only: [maybe_put: 3]
+
   @type t :: %__MODULE__{
           mode: atom() | binary() | nil,
           axis: atom() | binary() | nil,
@@ -149,9 +151,6 @@ defmodule Cadence.Dashboards.TimeContext do
   defp normalize_range_key(key) when is_binary(key) do
     Map.get(%{"kind" => :kind, "duration_ms" => :duration_ms}, key, key)
   end
-
-  defp maybe_put(acc, _key, nil), do: acc
-  defp maybe_put(acc, key, value), do: Map.put(acc, key, value)
 
   defp drop_nil_values(map) do
     Map.reject(map, fn {_key, value} -> is_nil(value) end)

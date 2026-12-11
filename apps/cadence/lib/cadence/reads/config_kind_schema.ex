@@ -25,6 +25,7 @@ defmodule Cadence.Reads.ConfigKindSchema do
   route name and purpose.
   """
 
+  import Cadence.Platform.Params, only: [empty_string_to_nil: 1]
   alias Cadence.Catalog
   alias Cadence.Comms.{GroundStationStore, ListenerChoice, TransportKind, TransportStore}
   alias Cadence.Reads.ProfileDetail
@@ -353,7 +354,7 @@ defmodule Cadence.Reads.ConfigKindSchema do
       default:
         if(boolean?,
           do: definition_field.default == "true",
-          else: blank_to_nil(definition_field.default)
+          else: empty_string_to_nil(definition_field.default)
         ),
       enum: if(boolean?, do: nil, else: enum(definition_field.options)),
       range: range(definition_field.min, definition_field.max),
@@ -395,7 +396,4 @@ defmodule Cadence.Reads.ConfigKindSchema do
       visible_when: Keyword.get(opts, :visible_when)
     }
   end
-
-  defp blank_to_nil(""), do: nil
-  defp blank_to_nil(value), do: value
 end

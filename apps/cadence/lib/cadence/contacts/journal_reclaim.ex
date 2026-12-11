@@ -129,10 +129,10 @@ defmodule Cadence.Contacts.JournalReclaim do
     end
   end
 
-  @doc "Pure: whether a contact's journals may be reclaimed at `now` (all but the disk checks)."
+  # Pure: whether a contact's journals may be reclaimed at `now` (all but the disk checks).
   @spec reclaimable?(RealizedContact.t(), DateTime.t(), non_neg_integer()) :: boolean()
-  def reclaimable?(%RealizedContact{lifecycle_state: state} = contact, now, retention_ms)
-      when state in [:completed, :stopped] do
+  defp reclaimable?(%RealizedContact{lifecycle_state: state} = contact, now, retention_ms)
+       when state in [:completed, :stopped] do
     settlement = Map.get(contact.metadata || %{}, "settlement", %{})
 
     settlement["state"] == "settled" and settlement["journal_disk"] == nil and
@@ -140,7 +140,7 @@ defmodule Cadence.Contacts.JournalReclaim do
       settled_before?(settlement["settled_at"], DateTime.add(now, -retention_ms, :millisecond))
   end
 
-  def reclaimable?(%RealizedContact{}, _now, _retention_ms), do: false
+  defp reclaimable?(%RealizedContact{}, _now, _retention_ms), do: false
 
   defp settled_before?(at, cutoff) when is_binary(at) do
     case DateTime.from_iso8601(at) do

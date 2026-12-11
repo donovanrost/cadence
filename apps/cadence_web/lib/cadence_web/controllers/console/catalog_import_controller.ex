@@ -6,6 +6,8 @@ defmodule CadenceWeb.Console.CatalogImportController do
 
   use CadenceWeb, :controller
 
+  import Cadence.Platform.Params, only: [blank_to_nil: 1]
+
   alias Cadence.Catalog.{ImportRun, Registry, Upload}
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
@@ -81,7 +83,4 @@ defmodule CadenceWeb.Console.CatalogImportController do
     |> Ecto.Changeset.traverse_errors(fn {message, _opts} -> message end)
     |> ConfigJSON.encode()
   end
-
-  defp blank_to_nil(value) when is_binary(value) and value != "", do: value
-  defp blank_to_nil(_value), do: nil
 end
