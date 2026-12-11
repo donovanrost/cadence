@@ -1,12 +1,51 @@
 import type { MissionId } from "@/api/index.ts";
-import { requestPage, type ApiResult } from "@/api/index.ts";
 import {
-  FINDINGS_PAGE_LIMIT,
-  MAX_FINDINGS_PAGES,
-  tooManyPages,
-  findingsPageReader,
-  type Findings,
-} from "../findings.ts";
+  decoders as d,
+  requestPage,
+  spacecraftRef,
+  stationRef,
+  knownText,
+  type ApiResult,
+  type Decoded,
+} from "@/api/index.ts";
+
+/** M22 finding kinds the console titles (contacts.md §contact-findings). */
+export const findingKinds = [
+  "station_double_booked",
+  "booked_into_outage",
+  "coverage_gap",
+] as const;
+export type FindingKind = (typeof findingKinds)[number];
+
+/** §12 A5: the shared station reference. */
+const station = d.nullable(stationRef);
+const finding = d.object({
+  id: d.string,
+  kind: knownText(findingKinds),
+  severity: d.oneOf(["caution", "critical"] as const),
+  at: d.nullable(d.timestamp),
+  station,
+  message: d.string,
+  passes: d.array(d.object({ id: d.token, starts_at: d.timestamp }), 100),
+  /** Coverage gaps name the spacecraft and the gap; D4 folds same-cause gaps by them (ux §7). */
+  spacecraft: d.optional(d.nullable(spacecraftRef)),
+  gap: d.optional(d.nullable(d.object({ from: d.timestamp, to: d.timestamp, seconds: d.integer }))),
+});
+/** The most findings one page carries (api #845: limit up to 500). */
+export const FINDINGS_PAGE_LIMIT = 500;
+/** 100 pages of 500: far more findings than a window can hold at 1,000 spacecraft. */
+export const MAX_FINDINGS_PAGES = 100;
+export const tooManyPages = {
+  kind: "malformed",
+  message: "the findings read has more pages than expected",
+} as const;
+/** One page; `counts` are the whole window's on every page (#793, api #845). */
+export const findingsPageReader = d.object({
+  counts: d.object({ conflicts: d.integer, gaps: d.integer }),
+  findings: d.array(finding, FINDINGS_PAGE_LIMIT),
+});
+export type Findings = Decoded<typeof findingsPageReader>;
+export type Finding = Findings["findings"][number];
 
 /**
  * Every finding in the window (#793): pages walked to the server's last cursor with the same

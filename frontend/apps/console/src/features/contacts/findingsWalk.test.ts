@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { missionId } from "@/api/index.ts";
-import { MAX_FINDINGS_PAGES } from "./findings.ts";
+import { MAX_FINDINGS_PAGES } from "./api/findings.ts";
 import { fetchFindings } from "./api/index.ts";
 
 const finding = (id: string) => ({

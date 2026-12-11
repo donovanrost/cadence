@@ -7,7 +7,7 @@ import {
 } from "@/api/index.ts";
 import { formatCountdown, formatHourMinute, formatShort, formatWhen } from "@/ui";
 import { reasonWords } from "@/features/scheduling/booking-state.ts";
-import { passReader } from "./api/index.ts";
+import { passReader } from "./api/passes.ts";
 import { listenerOverlapKey } from "./listenerOverlap.ts";
 import { offerGeometry } from "@/features/scheduling/geometry.ts";
 

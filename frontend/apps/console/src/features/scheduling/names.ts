@@ -1,17 +1,12 @@
 import { formatWeekdayDayMonth } from "@/ui";
 import type { MissionId } from "@/api/index.ts";
 import { computed, watch, type Ref } from "vue";
-import { decoders as d, usePagedQuery, type Decoded } from "@/api/index.ts";
+import { usePagedQuery } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
-import { fetchNames } from "./api/index.ts";
+import { fetchNames } from "./api/names.ts";
 
 /** A craft's name and SCID; `scid` is null for a craft that has none yet. */
 export type SpacecraftName = Readonly<{ name: string; scid: number | null }>;
-
-const PAGE = 500;
-const nameRow = d.object({ id: d.token, name: d.string, scid: d.nullable(d.integer) });
-export type NameRow = Decoded<typeof nameRow>;
-export const namesPage = d.object({ names: d.array(nameRow, PAGE) });
 
 /**
  * Spacecraft id → name + SCID for plan rows and bars (identity on every line, CommandFlow R01),

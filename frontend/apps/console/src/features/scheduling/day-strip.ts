@@ -6,7 +6,7 @@ import {
   formatWeekdayDayMonth,
   formatWeekdayDay,
 } from "@/ui";
-import { planStates, type PlanState } from "./api/index.ts";
+import { planStates, type PlanState } from "./api/plans.ts";
 
 /**
  * K1's day strip (DECISIONS #100, A14; ScheduleFlow §K1 day strip; api 901cd1e0d): the next 7 UTC

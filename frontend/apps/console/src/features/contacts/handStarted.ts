@@ -1,6 +1,6 @@
 import { decoders as d, type Decoded, type Reader } from "@/api/index.ts";
 import { formatWhen } from "@/ui";
-import { passReader, passSpacecraft, passStation, type Pass } from "./api/index.ts";
+import { passReader, passSpacecraft, passStation, type Pass } from "./api/passes.ts";
 
 /**
  * U78 (api): a contact started by hand, with no reservation, as a `booked: false` row of
