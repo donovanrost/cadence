@@ -1,4 +1,5 @@
-import { findingKinds, findingTitle, findingsMeta, type Finding } from "./findings.ts";
+import { findingKinds, type Finding } from "./api/findings.ts";
+import { findingTitle, findingsMeta } from "./findings.ts";
 import { contactTrail } from "./trail.ts";
 import { duration, findingRows } from "./findingRows.ts";
 import type { Availability, AvailabilityWindow } from "@/features/scheduling/index.ts";

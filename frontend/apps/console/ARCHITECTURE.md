@@ -69,6 +69,11 @@ params are in `src/router/route-map*.ts`, and `route-map.test.ts` checks the two
     and the rest still render.
   - Resource ids are branded types (`missionId`, `scid`, `spacecraftId`, `stationId`), minted only
     by their decoders and param readers.
+- Code inside an `api/` folder (or an `api.ts`) never imports its own feature's barrel, and no
+  module an api file imports may import that api entry back: a cycle through an api entry can
+  leave a reader undefined at load. Put the reader in the api file that owns it, and import
+  specific api files, not the barrel, from the feature's other modules. `node tools/import-cycles.ts`
+  lists cycles; `test:tools` fails on any through an api entry.
 - Results are `ApiResult<T>`: either `{ ok: true, value }` or `{ ok: false, error }`, where `error`
   is a closed union (`unauthenticated`, `forbidden`, `not_found`, `conflict`, `invalid`,
   `unavailable`, `malformed`). Handle it exhaustively. Server error codes are typed (`codeOf`,

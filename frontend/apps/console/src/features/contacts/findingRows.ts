@@ -1,6 +1,7 @@
 import type { RouteLocationRaw } from "vue-router";
 import { plural, craftName, formatHourMinute, formatIsoDay } from "@/ui";
-import { findingTitle, type Finding } from "./findings.ts";
+import type { Finding } from "./api/findings.ts";
+import { findingTitle } from "./findings.ts";
 
 /**
  * D4 rows (ux §7 review, 83ee8a26): coverage gaps of the same length from the same moment fold into

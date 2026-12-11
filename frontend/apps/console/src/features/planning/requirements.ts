@@ -17,7 +17,7 @@ import {
 import { displayValue } from "@/features/changes/index.ts";
 import { planStates } from "@/features/scheduling/index.ts";
 import { formatCount, formatShort, craftName, formatIsoDay, formatMonthDay } from "@/ui";
-import { templateStates } from "./api/index.ts";
+import { templateStates } from "./api/summary.ts";
 import { templateSchemaReader, type TemplateSchema } from "./templates.ts";
 
 /** Contract: docs/apogee/api/scheduling.md "Requirements (one-off; BACKLOG §8 8g)", api fb7510be. */

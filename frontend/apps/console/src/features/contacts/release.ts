@@ -1,5 +1,5 @@
 import { decoders as d, describeApiError, detailsOf, isError } from "@/api/index.ts";
-import { reservationStates } from "./api/index.ts";
+import { reservationStates } from "./api/passes.ts";
 
 /**
  * D2 Release (contacts.md §Contact drawer D2 actions): cancels the booking at the provider. U20
