@@ -180,3 +180,6 @@
   - Rejected: `api-<resource>.ts` siblings (several entry paths, a bigger glob, no single import for the feature).
 - Guard: ast-grep rule `request-outside-api`, with a shrink-only baseline of offender files in its `ignores`, mirrored in `migration-baselines.json` and ratcheted by `tools/structural-rules.test.mjs`. Limit: `.vue` scripts are not scanned.
 - Consequence: F6b and F6c move the 65 offenders in and delete them from the baseline.
+
+## DEC-ORCH-6: F6a endpoint placement approved
+- The `api.ts` / `api/` folder shape, the `request-outside-api` rule with its shrink-only baseline, and the people dedupe are approved as designed (DEC-F6a-1). F6b and F6c fold the remaining 65 offenders into that shape. F6c also turns `commands/groups` into an `api/` folder.
