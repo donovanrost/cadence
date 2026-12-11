@@ -1,7 +1,7 @@
 import { mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it } from "vite-plus/test";
 import { nextTick } from "vue";
-import MoreMenu from "./MoreMenu.vue";
+import ApActionMenu from "./ApActionMenu.vue";
 
 const items = [
   { id: "up", label: "Move up", disabled: "It's already first." },
@@ -10,7 +10,7 @@ const items = [
 ];
 let wrapper: ReturnType<typeof open> | null = null;
 function open() {
-  return mount(MoreMenu, {
+  return mount(ApActionMenu, {
     props: { items, label: "More section actions" },
     attachTo: document.body,
   });

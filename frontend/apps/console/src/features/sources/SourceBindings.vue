@@ -1,17 +1,9 @@
 <script setup lang="ts">
 import type { MissionId } from "@/api/index.ts";
 import { computed, ref, watch } from "vue";
-import {
-  ApEmptyState,
-  ApMenuButton,
-  ApMenuItem,
-  ApPanel,
-  ApTable,
-  ApTag,
-  refocusFirst,
-  type ApColumn,
-} from "@/ui";
+import { ApEmptyState, ApPanel, refocusFirst } from "@/ui";
 import type { DataSource } from "./api.ts";
+import BindingsTable from "./BindingsTable.vue";
 import BindingHistorySheet from "./BindingHistorySheet.vue";
 import BindingSwitchSheet from "./BindingSwitchSheet.vue";
 import PlatformSwitchSheet from "./PlatformSwitchSheet.vue";
@@ -32,18 +24,6 @@ const props = defineProps<{
 const emit = defineEmits<{ done: [note: { tone: "nominal" | "crit"; text: string }] }>();
 const platformAdmin = usePlatformSwitch();
 const canSwitch = (b: SourceBinding) => (b.shared === true ? platformAdmin.value : props.editable);
-const columns = computed<readonly ApColumn[]>(() => [
-  { key: "logical", label: "Logical source", mono: true },
-  { key: "reads", label: "Reads from" },
-  { key: "status", label: "Status" },
-  { key: "actions", label: "Actions", hiddenLabel: true, align: "end" },
-]);
-const BINDING_WORDS: Readonly<Record<SourceBinding["status"], string>> = {
-  active: "Active",
-  disabled: "Disabled",
-  superseded: "Superseded",
-  unrecognized: "Unknown",
-};
 const nameOf = (id: string) => props.sources.find((s) => s.id === id)?.display_name ?? id;
 const lockedPlatform = computed(() =>
   props.bindings.some((b) => b.shared === true && !canSwitch(b)),
@@ -85,27 +65,14 @@ const relay = (n: { tone: "nominal" | "crit"; text: string }) => {
       headline="Nothing reads from it"
       sentence="No logical source is bound to this source."
     />
-    <ApTable v-else :columns="columns" :rows="bindings" :row-key="(b) => b.id" caption="Bindings">
-      <template #cell-logical="{ row }"
-        ><span class="inline-flex items-center gap-2"
-          >{{ row.logical_source
-          }}<ApTag v-if="row.shared === true" state="neutral" label="PLATFORM" /></span
-      ></template>
-      <template #cell-reads="{ row }">{{ nameOf(row.data_source_id) }}</template>
-      <template #cell-status="{ row }"
-        ><span class="text-text-2">{{ BINDING_WORDS[row.status] }}</span></template
-      >
-      <template #cell-actions="{ row }"
-        ><ApMenuButton
-          data-binding-actions
-          :label="`Actions for ${row.logical_source}`"
-          align="end"
-        >
-          <ApMenuItem v-if="canSwitch(row)" @select="openSwitch(row)">Switch…</ApMenuItem>
-          <ApMenuItem @select="history?.open(row)">History</ApMenuItem>
-        </ApMenuButton></template
-      >
-    </ApTable>
+    <BindingsTable
+      v-else
+      :rows="bindings"
+      :can-switch="canSwitch"
+      :reads="(b) => ({ label: nameOf(b.data_source_id) })"
+      @switch="openSwitch"
+      @history="history?.open($event)"
+    />
     <p v-if="lockedPlatform" class="m-0 px-4 py-2 text-sm text-text-3">{{ ADMIN_ONLY }}</p>
   </ApPanel>
   <BindingSwitchSheet ref="own" :mission-id="missionId" :sources="sources" @done="relay" />

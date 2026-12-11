@@ -1,4 +1,5 @@
 import { GridStack, type GridItemHTMLElement } from "gridstack";
+import { createDebouncer } from "@/debounce.ts";
 import type { LayoutEdit } from "./contracts.ts";
 
 /** GridStack for one section while editing. Ported from the dashboards module (`features/dashboard/board-grid.ts` @ a0a5ac83). */
@@ -19,7 +20,7 @@ const LAYOUT_DEBOUNCE_MS = 400;
  */
 export class BoardGrid {
   private readonly grid: GridStack;
-  private timer: ReturnType<typeof setTimeout> | undefined;
+  private readonly layoutDebounce = createDebouncer(LAYOUT_DEBOUNCE_MS);
   private frame: number | undefined;
   private disposed = false;
 
@@ -79,7 +80,7 @@ export class BoardGrid {
     if (this.disposed) return;
     this.flush();
     this.disposed = true;
-    clearTimeout(this.timer);
+    this.layoutDebounce.cancel();
     if (this.frame !== undefined) cancelAnimationFrame(this.frame);
     this.grid.destroy(false);
   }
@@ -90,14 +91,16 @@ export class BoardGrid {
 
   private schedule() {
     if (!this.editing) return;
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => this.flush(), LAYOUT_DEBOUNCE_MS);
+    this.layoutDebounce.run(() => this.reportLayouts());
   }
 
   private flush() {
-    if (this.timer === undefined || this.disposed) return;
-    clearTimeout(this.timer);
-    this.timer = undefined;
+    if (!this.layoutDebounce.pending() || this.disposed) return;
+    this.layoutDebounce.cancel();
+    this.reportLayouts();
+  }
+
+  private reportLayouts() {
     // Repeated instances share their authored placement; its first instance decides.
     const layouts = new Map<string, LayoutEdit>();
     for (const node of this.grid.engine.nodes) {

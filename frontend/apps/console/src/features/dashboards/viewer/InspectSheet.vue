@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { ApButton, ApSheet, ApTable, type ApColumn } from "@/ui";
+import { downloadCsv } from "@/api";
 import type { WorkspacePlacement } from "../model/snapshot.ts";
 import { fieldStats, inspectTable, toCsv } from "../model/inspect-data.ts";
 
@@ -50,12 +51,7 @@ const dataRows = computed(() =>
 function download() {
   const p = placement.value;
   if (!p) return;
-  const url = URL.createObjectURL(new Blob([toCsv(p)], { type: "text/csv" }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `${p.authored_id}.csv`;
-  a.click();
-  URL.revokeObjectURL(url);
+  downloadCsv(`${p.authored_id}.csv`, toCsv(p));
 }
 function open(p: WorkspacePlacement) {
   placement.value = p;

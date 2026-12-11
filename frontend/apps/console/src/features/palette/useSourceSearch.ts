@@ -1,5 +1,6 @@
 import type { MissionId } from "@/api/index.ts";
-import { computed, onScopeDispose, ref, watch, type Ref } from "vue";
+import { computed, ref, watch, type Ref } from "vue";
+import { useDebounce } from "@/debounce.ts";
 import { useRemoteQuery } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
 import { fetchCatalog } from "@/features/commands/index.ts";
@@ -22,23 +23,21 @@ export function useSourceSearch(
 ) {
   const settled = ref<{ m: MissionId; q: string } | null>(null);
   const waiting = ref(false);
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  const debounce = useDebounce(DEBOUNCE_MS);
   watch(
     [raw, missionId, canCommand],
     () => {
-      clearTimeout(timer);
       const { text, only } = parseQuery(raw.value);
       const q = canCommand.value ? catalogQuery(text, only) : null;
       const m = missionId.value;
       waiting.value = m !== null && q !== null;
-      timer = setTimeout(() => {
+      debounce.run(() => {
         waiting.value = false;
         settled.value = m !== null && q !== null ? { m, q } : null;
-      }, DEBOUNCE_MS);
+      });
     },
     { immediate: true },
   );
-  onScopeDispose(() => clearTimeout(timer));
 
   const catalog = useRemoteQuery(settled, ({ m, q }, signal) => fetchCatalog(m, q, signal));
   const stations = useRemoteQuery(missionId, (id, signal) => fetchStations(id, signal));
