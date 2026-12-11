@@ -1,4 +1,5 @@
 import { actorKindWord, vocabularyText } from "@/api";
+import { csvText } from "@/api";
 import { plural, formatIsoDay } from "@/ui";
 import type { ApiResult } from "@/api";
 import { kindText, type AuditEvent, type AuditPage, type AuditQuery } from "./api.ts";
@@ -56,11 +57,6 @@ function switched(e: AuditEvent, key: "allow_override" | "override"): string | n
 /** At most this many events in one file; past it the export says so instead of implying all. */
 export const exportCap = 10_000;
 
-const cell = (v: string | null | undefined): string => {
-  if (v === null || v === undefined) return "";
-  return /[",\n\r]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v;
-};
-
 export function auditCsv(events: readonly AuditEvent[]): string {
   const lines = events.map((e) => [
     new Date(e.at).toISOString().replace(/\.\d{3}Z$/, "Z"),
@@ -82,7 +78,7 @@ export function auditCsv(events: readonly AuditEvent[]): string {
     switched(e, "allow_override"),
     switched(e, "override"),
   ]);
-  return [header, ...lines].map((l) => l.map(cell).join(",")).join("\r\n") + "\r\n";
+  return csvText([header, ...lines]) + "\r\n";
 }
 
 /** Walks the cursor until the end or the cap; `capped` when events were left out. */

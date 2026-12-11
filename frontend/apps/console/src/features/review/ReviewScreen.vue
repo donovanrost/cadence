@@ -78,8 +78,8 @@ const pickDay = (t: number | null) => t !== null && win.set({ day: formatIsoDay(
       />
     </ApPageHeader>
     <ApTabLinks :links="contactsSections" active="review" label="Contacts sections" />
-    <ApCallout v-if="exporter.failure.value" tone="caution" role="alert">{{
-      exporter.failure.value
+    <ApCallout v-if="exporter.note.value" tone="caution" role="alert">{{
+      exporter.note.value.text
     }}</ApCallout>
     <SummarySection :state="summary.state.value" @retry="summary.refetch" />
     <ApRemote :state="daily.state.value" loading-label="Loading 30 days…" @retry="daily.refetch">

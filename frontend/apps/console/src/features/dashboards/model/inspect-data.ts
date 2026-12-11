@@ -1,3 +1,4 @@
+import { csvText } from "@/api";
 import type { WorkspaceField, WorkspacePlacement } from "./snapshot.ts";
 import { frameRows, primaryFrames } from "./widget-data.ts";
 
@@ -56,10 +57,6 @@ export function inspectTable(placement: WorkspacePlacement, limit = 500): Inspec
 
 export function toCsv(placement: WorkspacePlacement): string {
   const table = inspectTable(placement, Number.MAX_SAFE_INTEGER);
-  const quote = (value: string) =>
-    /[",\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
-  const header = table.columns.map((c) => quote(c.unit ? `${c.name} (${c.unit})` : c.name));
-  return [header, ...[...table.rows].reverse().map((row) => row.map(quote))]
-    .map((line) => line.join(","))
-    .join("\n");
+  const header = table.columns.map((c) => (c.unit ? `${c.name} (${c.unit})` : c.name));
+  return csvText([header, ...[...table.rows].reverse()], "\n");
 }
