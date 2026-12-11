@@ -1,5 +1,6 @@
 import type { MissionId } from "@/api/index.ts";
-import { computed, onScopeDispose, ref, watch, type Ref } from "vue";
+import { computed, ref, watch, type Ref } from "vue";
+import { useDebounce } from "@/debounce.ts";
 import { useRemoteQuery, type ApiResult, type RemoteState } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
 import { fetchAlarms, useAlarmPages, type Alarm } from "@/features/alarms/index.ts";
@@ -58,21 +59,19 @@ export function useAlarmSearch(
 ): AlarmSearch {
   const settled = ref("");
   const waiting = ref(false);
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  const debounce = useDebounce(DEBOUNCE_MS);
   watch(
     raw,
     (text) => {
-      clearTimeout(timer);
       const next = text.trim().toLowerCase();
       waiting.value = next !== "";
-      timer = setTimeout(() => {
+      debounce.run(() => {
         waiting.value = false;
         settled.value = next;
-      }, DEBOUNCE_MS);
+      });
     },
     { immediate: true },
   );
-  onScopeDispose(() => clearTimeout(timer));
 
   const byPoint = useAlarmPages(missionId, () =>
     settled.value === "" ? null : { state: "active", q: settled.value, limit: PAGE },

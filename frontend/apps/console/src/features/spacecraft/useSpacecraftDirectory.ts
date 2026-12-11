@@ -1,5 +1,6 @@
 import type { MissionId } from "@/api/index.ts";
-import { computed, onScopeDispose, ref, watch, type Ref } from "vue";
+import { computed, ref, watch, type Ref } from "vue";
+import { useDebounce } from "@/debounce.ts";
 import { usePagedQuery } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
 import { fetchDirectoryPage, type DirectoryMeta, type SpacecraftRow } from "./api.ts";
@@ -15,12 +16,8 @@ const DEBOUNCE_MS = 250;
  */
 export function useSpacecraftDirectory(missionId: Ref<MissionId>, query: Ref<string>) {
   const settled = ref(query.value.trim());
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  watch(query, (value) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => (settled.value = value.trim()), DEBOUNCE_MS);
-  });
-  onScopeDispose(() => clearTimeout(timer));
+  const debounce = useDebounce(DEBOUNCE_MS);
+  watch(query, (value) => debounce.run(() => (settled.value = value.trim())));
 
   const key = computed(() => ({ missionId: missionId.value, query: settled.value }));
   const paged = usePagedQuery<

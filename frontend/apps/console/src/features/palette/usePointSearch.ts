@@ -1,5 +1,6 @@
 import type { MissionId } from "@/api/index.ts";
-import { computed, onScopeDispose, ref, watch, type Ref } from "vue";
+import { computed, ref, watch, type Ref } from "vue";
+import { useDebounce } from "@/debounce.ts";
 import { useRemoteQuery } from "@/api/index.ts";
 import type { FleetSpacecraft } from "@/features/fleet/index.ts";
 import { fetchPoints } from "@/features/telemetry/index.ts";
@@ -21,23 +22,21 @@ export function usePointSearch(
   const settled = ref<{ m: MissionId; tq: TelemetryQuery } | null>(null);
   /** True from a keystroke that will ask the server until the debounce settles. */
   const waiting = ref(false);
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  const debounce = useDebounce(DEBOUNCE_MS);
   watch(
     [raw, missionId, fleet],
     () => {
-      clearTimeout(timer);
       const { only } = parseQuery(raw.value);
       const tq = only === null ? telemetryQuery(raw.value, fleet.value) : null;
       const m = missionId.value;
       waiting.value = Boolean(m && tq);
-      timer = setTimeout(() => {
+      debounce.run(() => {
         waiting.value = false;
         settled.value = m && tq ? { m, tq } : null;
-      }, DEBOUNCE_MS);
+      });
     },
     { immediate: true },
   );
-  onScopeDispose(() => clearTimeout(timer));
 
   const query = useRemoteQuery(settled, ({ m, tq }, signal) =>
     fetchPoints(
