@@ -1,5 +1,14 @@
-import type { OrganizationId } from "@/api/index.ts";
-import { actor, decoders, recordOf, request, type ApiResult, type Decoded } from "@/api";
+import type { OrganizationId, Reader } from "@/api/index.ts";
+import {
+  actor,
+  decoders,
+  recordOf,
+  request,
+  type ApiResult,
+  type Decoded,
+  orNull,
+  decoders as d,
+} from "@/api";
 import { schemaFieldReader, type KindSchema } from "@/features/changes/index.ts";
 import type { OpState } from "@/ui";
 import { ingestionModes } from "./ingestion.ts";
@@ -167,4 +176,130 @@ export function statusTag(a: ProviderAccount): { state: OpState; label: string }
     case "unrecognized":
       return { state: "neutral", label: "Status not known" };
   }
+}
+
+/**
+ * L13 provider-account grants and credential revoke (plans/providers.md, proposed to api-ops
+ * 11-13). Org admins only (:manage_provider_accounts). Expected versions stand in for the
+ * evidence map; the server rebuilds it.
+ */
+const path = (orgId: OrganizationId, accountId: string) =>
+  `/organizations/${encodeURIComponent(orgId)}/provider-accounts/${encodeURIComponent(accountId)}`;
+
+const raw: Reader<unknown> = (value) => value;
+
+const grant = d.object({
+  id: d.token,
+  version: d.integer,
+  mission: d.object({ id: d.token, name: d.string }),
+  state: d.known(["active", "revoked"] as const),
+  allowed_services: d.nullable(d.array(d.string, 500)),
+  allowed_stations: d.nullable(d.array(d.string, 500)),
+  max_quota: d.nullable(d.integer),
+  // free-text: the reason the admin gave when granting it.
+  reason: d.nullable(d.string),
+  granted_by: orNull(actor),
+  granted_at: d.timestamp,
+  revoked_by: orNull(actor),
+  revoked_at: d.nullable(d.timestamp),
+  // free-text: the reason given when revoking it.
+  revoke_reason: d.nullable(d.string),
+});
+
+export type AccountGrant = Decoded<typeof grant>;
+
+/** PA2: the account's version, credential, guardrails and grants. */
+export const detailReader = d.object({
+  account: d.object({
+    id: d.token,
+    version: d.integer,
+    credential: d.object({
+      // free-text: a masked secret reference, shown as is; never the secret.
+      ref: d.string,
+      /** null only when status is 'missing' (api-ops drift sweep). */
+      version: d.nullable(d.integer),
+      // 'missing': no credential is registered under the reference (accounts made unvalidated).
+      status: d.known(["active", "revoked", "missing"] as const),
+    }),
+    /** null = no restriction on the account (api-ops 74ad20816). */
+    guardrails: d.object({
+      allowed_services: d.nullable(d.array(d.string, 500)),
+      allowed_stations: d.nullable(d.array(d.string, 500)),
+    }),
+  }),
+  grants: d.array(grant, 500),
+  permissions: d.array(d.known(["provider_accounts.manage"] as const), 10),
+});
+
+export type AccountKey = Readonly<{ orgId: OrganizationId; accountId: string }>;
+
+export function fetchAccountDetail(k: AccountKey, signal: AbortSignal) {
+  return request(path(k.orgId, k.accountId), detailReader, { signal });
+}
+
+export type GrantBody = Readonly<{
+  mission_id: string;
+  allowed_stations?: readonly string[];
+  max_quota?: number;
+  reason?: string;
+  expected_account_version: number;
+}>;
+
+export function grantToMission(k: AccountKey, body: GrantBody) {
+  return request(`${path(k.orgId, k.accountId)}/grants`, d.object({ grant }), {
+    method: "POST",
+    body,
+  });
+}
+
+export function revokeGrant(k: AccountKey, g: AccountGrant, reason: string) {
+  return request(
+    `${path(k.orgId, k.accountId)}/grants/${encodeURIComponent(g.id)}/revoke`,
+    d.object({ grant, flagged_reservations: d.integer }),
+    { method: "POST", body: { reason, expected_grant_version: g.version } },
+  );
+}
+
+export function revokeCredential(k: AccountKey, credentialVersion: number, reason: string) {
+  return request(`${path(k.orgId, k.accountId)}/credential/revoke`, d.object({ account: raw }), {
+    method: "POST",
+    body: { reason, expected_credential_version: credentialVersion },
+  });
+}
+
+/** PA1 history (api c06a70c0): versions newest first, each with its changes against the one before. */
+export const versionsReader = d.object({
+  id: d.token,
+  name: d.string,
+  current_version: d.nullable(d.integer),
+  versions: d.array(
+    d.object({
+      version: d.integer,
+      created_at: d.timestamp,
+      actor: orNull(actor),
+      changes: d.array(
+        d.object({
+          field: d.string,
+          label: d.nullable(d.string),
+          before: (v: unknown) => (v === undefined ? null : v),
+          after: (v: unknown) => (v === undefined ? null : v),
+        }),
+        200,
+      ),
+    }),
+    1000,
+  ),
+});
+
+export type AccountVersions = Decoded<typeof versionsReader>;
+
+export function fetchAccountVersions(
+  key: Readonly<{ orgId: OrganizationId; id: string }>,
+  signal: AbortSignal,
+): Promise<ApiResult<AccountVersions>> {
+  return request(
+    `/organizations/${encodeURIComponent(key.orgId)}/provider-accounts/${encodeURIComponent(key.id)}/versions`,
+    versionsReader,
+    { signal },
+  );
 }

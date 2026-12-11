@@ -12,13 +12,8 @@ import {
   type ApColumn,
   craftName,
 } from "@/ui";
-import {
-  fetchMembersPage,
-  membersHeading,
-  retryLabel,
-  type EphemerisMember,
-  type MembersKey,
-} from "./ephemerisMembers.ts";
+import { fetchMembersPage, type EphemerisMember, type MembersKey } from "./api.ts";
+import { membersHeading, retryLabel } from "./ephemerisMembers.ts";
 import { ephemerisReasonWords, type EphemerisCause } from "./ephemerisReasons.ts";
 
 /**

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { groupOf } from "./fixtures.ts";
 import { memberVerifyTime, targetVerifyTime, windowEnd } from "./verifyTimes.ts";
-import type { VerifierSeries } from "./series.ts";
+import type { VerifierSeries } from "./api/index.ts";
 
 type T = VerifierSeries["targets"][number];
 const target = (o: Partial<T>): T => ({

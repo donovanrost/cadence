@@ -99,10 +99,21 @@ function topLevel(sf) {
         ts.isTypeAliasDeclaration(st) || ts.isEnumDeclaration(st)) {
       if (st.name) names = [st.name.text];
     } else if (ts.isVariableStatement(st)) {
-      for (const d of st.declarationList.declarations)
-        if (ts.isIdentifier(d.name)) names.push(d.name.text);
+      const bind = (n) => {
+        if (ts.isIdentifier(n)) names.push(n.text);
+        else if (ts.isObjectBindingPattern(n) || ts.isArrayBindingPattern(n))
+          n.elements.forEach((e) => ts.isBindingElement(e) && bind(e.name));
+      };
+      for (const d of st.declarationList.declarations) bind(d.name);
     }
-    stmts.push({ node: st, names });
+    let dup = null;
+    if (ts.isVariableStatement(st) && st.declarationList.declarations.length === 1) {
+      const d = st.declarationList.declarations[0];
+      if (ts.isObjectBindingPattern(d.name) && d.initializer && ts.isIdentifier(d.initializer) &&
+          d.name.elements.every((e) => ts.isIdentifier(e.name) && !e.propertyName && !e.initializer))
+        dup = { init: d.initializer.text, kw: st.declarationList.flags & ts.NodeFlags.Const ? "const" : "let" };
+    }
+    stmts.push({ node: st, names, dup });
   }
   return stmts;
 }
@@ -119,6 +130,7 @@ function isPropName(n) {
 }
 
 function idents(node, out = new Set()) {
+  if (ts.isExportDeclaration(node) && node.moduleSpecifier) return out;
   if (ts.isIdentifier(node) && !isPropName(node)) out.add(node.text);
   ts.forEachChild(node, (c) => {
     idents(c, out);
@@ -175,7 +187,7 @@ function addImports(targetText, targetFile, needs) {
   const adds = []; // text edits
   const fresh = new Map(); // spec -> items
   for (const n of needs) {
-    if (have.has(n.local)) continue;
+    if (have.has(n.local) || n.absModule === targetFile) continue;
     have.set(n.local, true);
     const spec = n.bare ? n.absModule : specFor(targetFile, n.absModule, n.like);
     const item = n.def || n.ns ? null : (n.imported === n.local ? n.local : `${n.imported} as ${n.local}`);
@@ -189,7 +201,7 @@ function addImports(targetText, targetFile, needs) {
     if (ex) {
       const nb = ex.importClause.namedBindings;
       const e = ex.importClause.isTypeOnly ? item : entry;
-      adds.push({ pos: nb.elements.end, text: (nb.elements.length ? ", " : "") + e });
+      adds.push({ pos: nb.elements.length ? nb.elements[nb.elements.length - 1].end : nb.elements.end, text: (nb.elements.length ? ", " : "") + e });
     } else {
       if (!fresh.has(spec)) fresh.set(spec, []);
       fresh.get(spec).push(n.def || n.ns ? entry : entry);
@@ -218,7 +230,7 @@ function apiIndexFor(toFile, importer) {
   return inside ? toFile : path.join(dir, "index.ts");
 }
 
-function move({ from, to, names = [], all = false, only = false, keep = [] }) {
+function move({ from, to, names = [], all = false, only = false, keep = [], renameNames: rename = {}, dedupe = [] }) {
   const fromFile = path.join(src, from);
   const toFile = path.join(src, to);
   const text = fs.readFileSync(fromFile, "utf8");
@@ -232,10 +244,11 @@ function move({ from, to, names = [], all = false, only = false, keep = [] }) {
     sel.add(i);
     for (const id of idents(stmts[i].node)) {
       const j = byName.get(id);
-      if (j !== undefined && !keep.includes(id)) add(j);
+      if (j !== undefined && !keep.includes(id) && !stmts[j].dup) add(j);
     }
   };
   stmts.forEach((s, i) => {
+    if (s.dup) return;
     if (all || (!only && callsRequest(s.node))) add(i);
   });
   for (const n of names) {
@@ -249,11 +262,12 @@ function move({ from, to, names = [], all = false, only = false, keep = [] }) {
     console.log(`DRY ${from} -> ${to}: ${lines} lines of ${text.split("\n").length}: ${[...sel].flatMap((i) => stmts[i].names).join(", ")}`);
     return;
   }
+  const isDedupe = (i) => stmts[i].names.length > 0 && stmts[i].names.every((n) => dedupe.includes(n));
   const movedNames = new Set();
-  [...sel].forEach((i) => stmts[i].names.forEach((n) => movedNames.add(n)));
+  [...sel].filter((i) => !isDedupe(i)).forEach((i) => stmts[i].names.forEach((n) => movedNames.add(n)));
 
   // remaining code
-  const remaining = stmts.filter((_, i) => !sel.has(i));
+  const remaining = stmts.filter((s, i) => !sel.has(i) && !s.dup);
   const remIds = new Set();
   remaining.forEach((s) => idents(s.node, remIds));
   const usedByRemaining = [...movedNames].filter((n) => remIds.has(n));
@@ -261,7 +275,7 @@ function move({ from, to, names = [], all = false, only = false, keep = [] }) {
   // moved text
   const ordered = [...sel].sort((a, b) => a - b);
   const movedIds = new Set();
-  const chunks = ordered.map((i) => {
+  const chunks = ordered.filter((i) => !isDedupe(i)).map((i) => {
     const st = stmts[i].node;
     idents(st, movedIds);
     let t = text.slice(st.getFullStart(), st.end).replace(/^\s*\n/, "").replace(/^\n+/, "");
@@ -277,12 +291,29 @@ function move({ from, to, names = [], all = false, only = false, keep = [] }) {
     return t;
   });
 
+  // destructures of an imported object (`const { a, b } = decoders;`) are copied, trimmed to use
+  const dupChunks = [];
+  stmts.forEach((s) => {
+    if (!s.dup) return;
+    const used = s.names.filter((n) => movedIds.has(n));
+    if (!used.length) return;
+    movedIds.add(s.dup.init);
+    dupChunks.push(`${s.dup.kw} { ${used.join(", ")} } = ${s.dup.init};`);
+  });
+  chunks.unshift(...dupChunks);
+  for (const [oldName, newName] of Object.entries(rename)) {
+    if (usedByRemaining.includes(oldName)) throw new Error(`${from}: ${oldName} is used by code that stays; cannot rename`);
+    const re = new RegExp(`(?<![.\\w$])${oldName}\\b(?!\\s*:)`, "g");
+    chunks.forEach((c, i) => (chunks[i] = c.replace(re, newName)));
+    movedNames.delete(oldName);
+  }
+
   // target
   let tgt = fs.existsSync(toFile) ? fs.readFileSync(toFile, "utf8") : "";
   if (tgt) {
     const tsf = ts.createSourceFile(toFile, tgt, ts.ScriptTarget.Latest, true);
     const tnames = new Set(topLevel(tsf).flatMap((s) => s.names));
-    for (const n of movedNames) if (tnames.has(n)) throw new Error(`${to}: already declares ${n} (moving from ${from})`);
+    for (const n of movedNames) if (tnames.has(n) && !(n in rename)) throw new Error(`${to}: already declares ${n} (moving from ${from})`);
   }
   const needs = [];
   for (const id of movedIds) {
@@ -321,7 +352,7 @@ function move({ from, to, names = [], all = false, only = false, keep = [] }) {
   }
   const sf2 = ts.createSourceFile(fromFile, out, ts.ScriptTarget.Latest, true);
   const remainingStmts = topLevel(sf2);
-  if (remainingStmts.length === 0) {
+  if (remainingStmts.filter((s) => !s.dup).length === 0) {
     fs.unlinkSync(fromFile);
     rest = null;
   } else {
@@ -332,8 +363,22 @@ function move({ from, to, names = [], all = false, only = false, keep = [] }) {
       if (!(st.modifiers ?? []).some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) exportAt.push(st.getStart());
     }
     for (const pos of [...new Set(exportAt)].sort((a, b) => b - a)) out = out.slice(0, pos) + "export " + out.slice(pos);
-    const sfx = ts.createSourceFile(fromFile, out, ts.ScriptTarget.Latest, true);
-    const remainingStmts2 = topLevel(sfx);
+    let sfx = ts.createSourceFile(fromFile, out, ts.ScriptTarget.Latest, true);
+    let remainingStmts2 = topLevel(sfx);
+    const ids0 = new Set();
+    remainingStmts2.filter((s) => !s.dup).forEach((s) => idents(s.node, ids0));
+    const dupEdits = [];
+    for (const s of remainingStmts2) {
+      if (!s.dup) continue;
+      const used = s.names.filter((n) => ids0.has(n));
+      if (used.length === s.names.length) continue;
+      dupEdits.push({ s: s.node.getFullStart(), e: s.node.end,
+        t: used.length ? `\n${s.dup.kw} { ${used.join(", ")} } = ${s.dup.init};` : "" });
+    }
+    dupEdits.sort((a, b) => b.s - a.s);
+    for (const e of dupEdits) out = out.slice(0, e.s) + e.t + out.slice(e.e);
+    sfx = ts.createSourceFile(fromFile, out, ts.ScriptTarget.Latest, true);
+    remainingStmts2 = topLevel(sfx);
     const ids = new Set();
     remainingStmts2.forEach((s) => idents(s.node, ids));
     // drop unused import specifiers

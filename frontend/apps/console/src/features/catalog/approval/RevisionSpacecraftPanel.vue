@@ -13,12 +13,8 @@ import {
   type ApColumn,
   craftName,
 } from "@/ui";
-import {
-  fetchRevisionSpacecraftPage,
-  usesText,
-  versionText,
-  type RevisionSpacecraftKey,
-} from "../revisionSpacecraft.ts";
+import { fetchRevisionSpacecraftPage, type RevisionSpacecraftKey } from "../api/index.ts";
+import { usesText, versionText } from "../revisionSpacecraft.ts";
 
 /**
  * #678: the spacecraft that use this catalog revision (their latest saved configuration names it,

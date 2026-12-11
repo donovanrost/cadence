@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { missionId } from "@/api/index.ts";
 import { groupOf } from "../groups/fixtures.ts";
-import { fetchGroupBriefs } from "./brief.ts";
+import { fetchGroupBriefs } from "../groups/api/index.ts";
 import RequestBrief from "./RequestBrief.vue";
 import ValueChanges from "./ValueChanges.vue";
 

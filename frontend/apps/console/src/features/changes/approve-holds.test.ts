@@ -2,14 +2,15 @@ import { missionId as missionIdOf } from "@/api/index.ts";
 import { flushPromises, mount } from "@vue/test-utils";
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { decode, outcomeUnknown, type ApiError, type RemoteState } from "@/api";
-import { previewReader, reviewChangeSet, type Preview } from "./actions.ts";
+import { previewReader, type Preview } from "./actions.ts";
+import { reviewChangeSet } from "./api/index.ts";
 import { checksRefusal, HOLD_STANDS } from "./checkRefusals.ts";
 import ReviewPanel from "./ReviewPanel.vue";
 import { changeSet, type ConfigState } from "./shapes.ts";
 
 /** #376 (#262's console half; ux U79 as amended by #374): holds and failed checks at review. */
-vi.mock("./actions.ts", async (original) => ({
-  ...(await original<typeof import("./actions.ts")>()),
+vi.mock("./api/actions.ts", async (original) => ({
+  ...(await original<typeof import("./api/actions.ts")>()),
   reviewChangeSet: vi.fn(),
 }));
 const review = vi.mocked(reviewChangeSet);

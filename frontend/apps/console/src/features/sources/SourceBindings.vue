@@ -11,7 +11,7 @@ import {
   refocusFirst,
   type ApColumn,
 } from "@/ui";
-import type { DataSource } from "./api.ts";
+import type { DataSource } from "./api/index.ts";
 import BindingHistorySheet from "./BindingHistorySheet.vue";
 import BindingSwitchSheet from "./BindingSwitchSheet.vue";
 import PlatformSwitchSheet from "./PlatformSwitchSheet.vue";

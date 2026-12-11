@@ -10,7 +10,7 @@ import {
   type Scid,
   type SpacecraftId,
 } from "@/api/index.ts";
-import { approvalWithdrawnKey, type ApprovalWithdrawn } from "./configuration/withdrawn.ts";
+import { approvalWithdrawnKey, type ApprovalWithdrawn } from "../configuration/withdrawn.ts";
 
 /**
  * The Setup spacecraft directory, a page at a time (#796).

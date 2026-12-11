@@ -1,9 +1,11 @@
 import { isKnown, jsonValue } from "@/api/index.ts";
 import { formatHourMinute, plural, type OpState } from "@/ui";
 import { formatValue } from "@/features/alarms/index.ts";
-import { pointName, type VerifierSeries } from "./series.ts";
+import { pointName } from "./series.ts";
+import type { VerifierSeries } from "./api/index.ts";
 import { targetVerifyTime } from "./verifyTimes.ts";
-import type { Group, GroupMember, GroupTarget } from "./show.ts";
+import type { Group } from "./api/index.ts";
+import type { GroupMember, GroupTarget } from "./show.ts";
 import { memberStageWord, NEEDS_YOU, STAGE_STATE } from "./words.ts";
 
 /**

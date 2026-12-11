@@ -1,7 +1,7 @@
 import { effectScope, nextTick, ref } from "vue";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { missionId as missionIdReader } from "@/api/index.ts";
-import { fetchSpacecraftDirectory } from "./api.ts";
+import { fetchSpacecraftDirectory } from "./api/index.ts";
 import { useSpacecraftDirectory } from "./useSpacecraftDirectory.ts";
 
 vi.mock("@/live", () => ({ useMissionInvalidation: () => undefined }));

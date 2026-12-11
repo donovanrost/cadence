@@ -1,6 +1,6 @@
 import type { FleetSpacecraft } from "@/features/fleet/index.ts";
 import { checkArg } from "../args.ts";
-import type { Draft, DraftPerTarget, TargetChip } from "../groups/api.ts";
+import type { Draft, DraftPerTarget, TargetChip } from "../groups/api/index.ts";
 import type { StackItem } from "./stack.ts";
 import type { TargetQuery } from "./targets.ts";
 

@@ -19,7 +19,7 @@ import {
 } from "@/ui";
 import { useCommandAccess } from "@/features/commands/index.ts";
 import { STAGE_STATE, STAGE_WORDS } from "@/features/commands/groups/words.ts";
-import type { MemberStage } from "@/features/commands/groups/api.ts";
+import type { MemberStage } from "@/features/commands/groups/api/index.ts";
 import {
   groupBlockedLine,
   noRecoverText,

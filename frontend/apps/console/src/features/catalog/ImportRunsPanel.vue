@@ -10,7 +10,7 @@ import {
   type ApColumn,
   type OpState,
 } from "@/ui";
-import { startedLine, type ImportRun, type ImportStatus } from "./api.ts";
+import { startedLine, type ImportRun, type ImportStatus } from "./api/index.ts";
 
 /** Recent import runs; each links to its validation + diff page. `cap` is how many the server
  * sends at most: a full page says it shows only the newest. */

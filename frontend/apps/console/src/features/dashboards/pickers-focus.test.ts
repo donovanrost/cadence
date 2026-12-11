@@ -10,8 +10,8 @@ const api = vi.hoisted(() => ({
   points: { ok: true, value: { observables: [] } } as unknown,
   dashboards: { ok: true, value: { dashboards: [] } } as unknown,
 }));
-vi.mock("./editor/observables.ts", async (original) => ({
-  ...(await original<typeof import("./editor/observables.ts")>()),
+vi.mock("./editor/api.ts", async (original) => ({
+  ...(await original<typeof import("./editor/api.ts")>()),
   searchObservables: () => Promise.resolve(api.points),
 }));
 vi.mock("./directory/api.ts", async (original) => ({

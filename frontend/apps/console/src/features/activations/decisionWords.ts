@@ -6,7 +6,7 @@ import {
   detailsOf,
   orNull,
 } from "@/api/index.ts";
-import { formatHourMinute, formatShort, type OpState } from "@/ui.ts";
+import { formatHourMinute, formatShort, type OpState } from "@/ui";
 import { type HeaderPart, failureOutcome } from "@/features/changes/index.ts";
 import { type ActivationRequest, decided, type Verb, applyCodes } from "./api/requests.ts";
 

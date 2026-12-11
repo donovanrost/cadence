@@ -1,7 +1,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vite-plus/test";
 import { createMemoryHistory, createRouter } from "vue-router";
-import type { MissionBinding } from "./bindings.ts";
+import type { MissionBinding } from "./api/index.ts";
 import MissionBindingsTable from "./MissionBindingsTable.vue";
 
 function rows(): MissionBinding[] {

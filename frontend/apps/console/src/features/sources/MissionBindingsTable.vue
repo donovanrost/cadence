@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ApMenuButton, ApMenuItem, ApTable, ApTag, type ApColumn } from "@/ui";
-import type { MissionBinding } from "./bindings.ts";
+import type { MissionBinding } from "./api/index.ts";
 
 /** D2's rows: logical source (PLATFORM tag when platform-wide) · reads from · status · a row menu (Switch…, History). */
 const props = defineProps<{

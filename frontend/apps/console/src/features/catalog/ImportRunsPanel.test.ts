@@ -1,7 +1,7 @@
 import { createMemoryHistory, createRouter } from "vue-router";
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vite-plus/test";
-import type { ImportRun } from "./api.ts";
+import type { ImportRun } from "./api/index.ts";
 import ImportRunsPanel from "./ImportRunsPanel.vue";
 
 const run = (over: Partial<ImportRun>): ImportRun => ({

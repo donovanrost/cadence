@@ -1,4 +1,4 @@
-import type { OrganizationId } from "@/api/index.ts";
+import type { OrganizationId, MissionId } from "@/api/index.ts";
 import {
   decoders,
   invitationState,
@@ -6,9 +6,11 @@ import {
   request,
   role,
   roleText,
+  roles,
   type ApiResult,
   type Decoded,
   type Role,
+  decoders as d,
 } from "@/api";
 
 /** Requested shapes: docs/apogee/plans/setup-shapes.md §O (final contract in api/setup.md). */
@@ -158,4 +160,125 @@ export function invitationTag(status: Invitation["status"]): {
       return never;
     }
   }
+}
+
+/** O5 people administration (api 1b4defb8, setup.md). All need org.manage_members. */
+const membersBase = (orgId: OrganizationId) => `/organizations/${encodeURIComponent(orgId)}`;
+
+const membershipReader = d.object({
+  user_id: d.token,
+  role: d.oneOf(roles),
+  state: d.oneOf(["active", "revoked"]),
+});
+
+export function setRole(orgId: OrganizationId, userId: string, role: Role) {
+  return request(`${membersBase(orgId)}/people/${encodeURIComponent(userId)}`, membershipReader, {
+    method: "PUT",
+    body: { role },
+  });
+}
+
+export function removeMember(orgId: OrganizationId, userId: string) {
+  return request(`${membersBase(orgId)}/people/${encodeURIComponent(userId)}`, membershipReader, {
+    method: "DELETE",
+  });
+}
+
+/** 201 a fresh invitation (new id; the old link stops working). Only the new id matters here. */
+export function resendInvitation(orgId: OrganizationId, invitationId: string) {
+  return request(
+    `${membersBase(orgId)}/invitations/${encodeURIComponent(invitationId)}/resend`,
+    d.object({ id: d.token }),
+    { method: "POST", body: {} },
+  );
+}
+
+export function revokeInvitation(
+  orgId: OrganizationId,
+  invitationId: string,
+): Promise<ApiResult<null>> {
+  return request(
+    `${membersBase(orgId)}/invitations/${encodeURIComponent(invitationId)}`,
+    () => null,
+    {
+      method: "DELETE",
+    },
+  );
+}
+
+/** O4 command policies (api commanding.md): keys + parameters; the console writes the sentences. */
+export const policyKeys = [
+  "command_classification",
+  "policy_hint",
+  "fleet_reach",
+  "no_self_approval",
+] as const;
+
+export const policiesReader = d.object({
+  policies: d.array(
+    d.object({
+      key: d.knownText(policyKeys),
+      parameters: (v: unknown) => (v && typeof v === "object" ? v : {}),
+    }),
+    50,
+  ),
+});
+
+export function fetchCommandPolicies(
+  missionId: MissionId,
+  signal: AbortSignal,
+): Promise<ApiResult<Decoded<typeof policiesReader>>> {
+  return request(`/missions/${encodeURIComponent(missionId)}/command-policies`, policiesReader, {
+    signal,
+  });
+}
+
+/** O6 service identity writes (api, setup.md). Org admins only; the token appears ONCE. */
+const servicesBase = (orgId: OrganizationId) =>
+  `/organizations/${encodeURIComponent(orgId)}/service-identities`;
+
+export type ServiceScope = "organization_admin" | "mission_admin";
+
+export const issuedReader = d.object({
+  service_identity: d.object({
+    id: d.token,
+    name: d.string,
+    capabilities: d.array(d.token, 20),
+    mission_id: d.nullable(d.token),
+  }),
+  api_token: d.string,
+});
+
+export type Issued = Decoded<typeof issuedReader>;
+
+export function createServiceIdentity(
+  orgId: OrganizationId,
+  body: Readonly<{ name: string; scope: ServiceScope; missionId: string | null }>,
+): Promise<ApiResult<Issued>> {
+  return request(servicesBase(orgId), issuedReader, {
+    method: "POST",
+    body: {
+      name: body.name,
+      capabilities: [body.scope],
+      ...(body.scope === "mission_admin" ? { mission_id: body.missionId } : {}),
+    },
+  });
+}
+
+/** The old token stops working immediately. */
+export function rotateServiceIdentity(
+  orgId: OrganizationId,
+  id: string,
+): Promise<ApiResult<Issued>> {
+  return request(`${servicesBase(orgId)}/${encodeURIComponent(id)}/rotate`, issuedReader, {
+    method: "POST",
+    body: {},
+  });
+}
+
+/** 204: disabled; the token stops working and it leaves the directory. */
+export function revokeServiceIdentity(orgId: OrganizationId, id: string): Promise<ApiResult<null>> {
+  return request(`${servicesBase(orgId)}/${encodeURIComponent(id)}`, () => null, {
+    method: "DELETE",
+  });
 }

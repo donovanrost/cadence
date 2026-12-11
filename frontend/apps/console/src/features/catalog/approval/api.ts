@@ -1,7 +1,7 @@
 import type { MissionId } from "@/api/index.ts";
 import { actor, decoders as d, request, type ApiResult, type Decoded } from "@/api/index.ts";
 import { compositionActor, compositionKey } from "../composition.ts";
-import { groupStates } from "@/features/commands/groups/api.ts";
+import { groupStates } from "@/features/commands/groups/api/index.ts";
 
 /**
  * ux U65 · catalog revision approval (domain's model approval gate, DECISIONS #92 a; api's wire

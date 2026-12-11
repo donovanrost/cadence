@@ -1,5 +1,6 @@
 import type { StageOp } from "@/features/changes/index.ts";
-import type { ProviderChoice, ProviderOptions } from "./provider-options.ts";
+import type { ProviderChoice } from "./provider-options.ts";
+import type { ProviderOptions } from "./api.ts";
 import { effectiveListener, storedListener, type ListenerChoice } from "./provider-listener.ts";
 
 /**

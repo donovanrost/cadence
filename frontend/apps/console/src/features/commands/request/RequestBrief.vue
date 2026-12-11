@@ -2,7 +2,8 @@
 import { computed } from "vue";
 import { describeApiError, useRemoteQuery } from "@/api/index.ts";
 import { useMissionScope } from "@/shell/index.ts";
-import { fetchGroupEncodings, hexBytes } from "../groups/encoding.ts";
+import { fetchGroupEncodings } from "../groups/api/index.ts";
+import { hexBytes } from "../groups/encoding.ts";
 import ValueChanges from "./ValueChanges.vue";
 import { radiateMeta } from "./ownValues.ts";
 import {
@@ -17,7 +18,7 @@ import {
   craftName,
 } from "@/ui";
 import { catalogRevisionWords } from "../api.ts";
-import type { Group } from "../groups/show.ts";
+import type { Group } from "../groups/api/index.ts";
 import type { PersonName } from "../groups/words.ts";
 import { expiresWords, priorityTag } from "../priority.ts";
 

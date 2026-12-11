@@ -3,7 +3,7 @@ import { computed, type Ref } from "vue";
 import { useRemoteQuery } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
 import { throttle } from "@/features/fleet/index.ts";
-import { fetchVerifierSeries } from "../groups/series.ts";
+import { fetchVerifierSeries } from "../groups/api/index.ts";
 
 /**
  * M26 verifier series, read once for Uplink: U2 plots it, N Needs you reads each target's last

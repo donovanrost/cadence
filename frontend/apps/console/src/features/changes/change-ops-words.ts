@@ -1,6 +1,6 @@
 import { isKnown } from "@/api";
 import { plural } from "@/ui";
-import type { EditableKind } from "./kindSchema.ts";
+import type { EditableKind } from "./api/index.ts";
 import { configKindText, type Change } from "./shapes.ts";
 
 /**

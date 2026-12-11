@@ -9,7 +9,7 @@ import {
 } from "vue";
 import { useRemoteQuery, type RemoteState } from "@/api";
 import { useMissionInvalidation } from "@/live";
-import { fetchConfigState } from "./api.ts";
+import { fetchConfigState } from "./api/index.ts";
 import type { ConfigState } from "./shapes.ts";
 
 type Shared = {

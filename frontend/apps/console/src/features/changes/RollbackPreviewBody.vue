@@ -4,7 +4,7 @@ import { ApCallout, plural } from "@/ui";
 import ChecksPanel from "./ChecksPanel.vue";
 import type { Preview } from "./actions.ts";
 import RollbackOps from "./RollbackOps.vue";
-import type { RollbackPreview } from "./rollback.ts";
+import type { RollbackPreview } from "./api/index.ts";
 
 /** The rollback's dry run: what it stages back, outside changes it overwrites, and its checks. */
 defineProps<{

@@ -7,8 +7,9 @@ import { needsYouCards } from "../groups/needsYou.ts";
 import { NEEDS_YOU } from "../groups/words.ts";
 import { useGroupTargets } from "./useGroupPages.ts";
 import { expiryCounts, expirySummary } from "../groups/expiry.ts";
-import type { VerifierSeries } from "../groups/series.ts";
-import type { Group, GroupTarget } from "../groups/show.ts";
+import type { VerifierSeries } from "../groups/api/index.ts";
+import type { Group } from "../groups/api/index.ts";
+import type { GroupTarget } from "../groups/show.ts";
 
 /**
  * N · Needs you (CommandFlow C3): one card per target a human has to look at, with what happened

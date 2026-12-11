@@ -3,13 +3,13 @@ import { decode, type ApiError } from "@/api/index.ts";
 import { groupOf, showBody } from "./fixtures.ts";
 import {
   refusalLine,
-  releaseErrorWords,
   releaseLogContext,
   resultLine,
   unbookedSheetBody,
   windowLine,
   type ReleaseResult,
 } from "./release.ts";
+import { releaseErrorWords } from "./api/index.ts";
 import { eventText } from "./words.ts";
 import { groupUplinkReader } from "@/features/contacts/readiness.ts";
 

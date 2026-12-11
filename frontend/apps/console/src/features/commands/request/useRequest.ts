@@ -3,15 +3,10 @@ import { computed, shallowRef, watch, type Ref } from "vue";
 import { decoders as d, useRemoteQuery, type RemoteState } from "@/api/index.ts";
 import { useChannelEvent, useMissionInvalidation } from "@/live/index.ts";
 import { useMissionScope, useSession } from "@/shell/index.ts";
-import { fetchGroups } from "../groups/api.ts";
+import { fetchGroups } from "../groups/api/index.ts";
 import { usePeopleNames } from "../groups/usePeopleNames.ts";
-import {
-  fetchGroup,
-  fetchReview,
-  groupPushReader,
-  type Group,
-  type GroupPush,
-} from "../groups/show.ts";
+import { fetchGroup, fetchReview, type Group } from "../groups/api/index.ts";
+import { groupPushReader, type GroupPush } from "../groups/show.ts";
 
 const groupPush = d.object({ seq: d.integer, group: groupPushReader });
 

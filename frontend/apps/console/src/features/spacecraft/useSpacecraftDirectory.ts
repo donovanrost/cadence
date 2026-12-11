@@ -2,7 +2,7 @@ import type { MissionId } from "@/api/index.ts";
 import { computed, onScopeDispose, ref, watch, type Ref } from "vue";
 import { usePagedQuery } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
-import { fetchDirectoryPage, type DirectoryMeta, type SpacecraftRow } from "./api.ts";
+import { fetchDirectoryPage, type DirectoryMeta, type SpacecraftRow } from "./api/index.ts";
 
 /** Typing settles this long before the filter asks the server. */
 const DEBOUNCE_MS = 250;

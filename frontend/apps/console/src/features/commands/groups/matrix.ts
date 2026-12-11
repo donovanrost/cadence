@@ -1,4 +1,4 @@
-import type { MemberStage } from "./api.ts";
+import type { MemberStage } from "./api/index.ts";
 import { STAGE_WORDS } from "./words.ts";
 import { targetExpired } from "./expiry.ts";
 import type { GroupTarget } from "./show.ts";

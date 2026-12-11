@@ -2,7 +2,7 @@
 import { computed, ref, useId } from "vue";
 import { ApButton, ApStatusMark, formatCount } from "@/ui";
 import type { CommandArgument } from "../api.ts";
-import type { Group } from "../groups/show.ts";
+import type { Group } from "../groups/api/index.ts";
 import { cellOf, rawEntries, tableArgs, type Override } from "./ownValues.ts";
 import { resolvedCell } from "../groups/resolved.ts";
 

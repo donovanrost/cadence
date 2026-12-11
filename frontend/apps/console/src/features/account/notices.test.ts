@@ -6,7 +6,8 @@ import type { Session, SessionOrganization } from "@/api/session.ts";
 import { provideSession } from "@/shell/session.ts";
 import { unreadNotices } from "@/shell/unread-notices.ts";
 import NoticesPanel from "./NoticesPanel.vue";
-import { noticeReader, noticeWords, organizationLink, type Notice } from "./notices.ts";
+import { noticeReader, type Notice } from "./api.ts";
+import { noticeWords, organizationLink } from "./notices.ts";
 
 afterEach(() => vi.unstubAllGlobals());
 

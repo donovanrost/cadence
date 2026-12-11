@@ -5,7 +5,7 @@ import { useRemoteQuery } from "@/api";
 import { fetchKindSchema } from "@/features/changes/index.ts";
 import { useMissionScope } from "@/shell";
 import { ApBreadcrumb, ApPageHeader, ApRemote, type ApCrumb } from "@/ui";
-import { fetchProfileDetail } from "./detail.ts";
+import { fetchProfileDetail } from "./api.ts";
 import { blankForm, duplicateForm } from "./newProfile.ts";
 import ProfileNewForm from "./ProfileNewForm.vue";
 import ProfileStartFrom from "./ProfileStartFrom.vue";

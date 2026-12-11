@@ -9,7 +9,7 @@ import {
   type ApColumn,
 } from "@/ui";
 import { nextContact } from "@/features/fleet/index.ts";
-import { conditionWords } from "./api.ts";
+import { conditionWords } from "./api/index.ts";
 import { formatLimitLike, formatValue, withUnit } from "./format.ts";
 import { craftOrMission, type AlarmListRow } from "./list.ts";
 

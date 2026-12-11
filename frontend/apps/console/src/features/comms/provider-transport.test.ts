@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { ProviderOptions } from "./provider-options.ts";
+import type { ProviderOptions } from "./api.ts";
 import { blockedReason, formFromDocument, providerOp } from "./provider-transport.ts";
 
 const options: ProviderOptions = {

@@ -5,7 +5,7 @@ import { ApButton, ApCallout, ApPanel, ApStatStrip, ApStatTile, useNow, craftNam
 import { groupBlockedLine, recoverable } from "@/features/contacts/readiness.ts";
 import { useStationCodes } from "@/features/contacts/useStationCodes.ts";
 import RecoverUplink from "@/features/contacts/RecoverUplink.vue";
-import type { Group } from "../groups/show.ts";
+import type { Group } from "../groups/api/index.ts";
 import type { PersonName } from "../groups/words.ts";
 import { windowLine } from "../groups/release.ts";
 import AbortPanel from "./AbortPanel.vue";

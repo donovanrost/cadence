@@ -1,7 +1,8 @@
 import { computed, readonly, ref } from "vue";
-import { decoders as d, isError, request, type ApiError } from "@/api/index.ts";
+import { isError, type ApiError } from "@/api/index.ts";
 import type { Session } from "@/api/session.ts";
 import { formatCountdown } from "@/ui";
+import { deleteAdminMode, postAdminMode } from "./api.ts";
 
 /**
  * L6 admin mode (Auth.md, api-ops shape 11-13): a password step-up for platform administration,
@@ -19,18 +20,12 @@ export function seedAdminMode(session: Readonly<Session>) {
     : null;
 }
 
-const enterReader = d.object({ expires_at: d.timestamp });
-const emptyReader = (value: unknown) => value;
-
 export type EnterOutcome =
   | { ok: true }
   | { ok: false; reason: "wrong_password" | "throttled" | "forbidden" | "other"; error: ApiError };
 
 export async function enterAdminMode(password: string): Promise<EnterOutcome> {
-  const result = await request("/session/admin-mode", enterReader, {
-    method: "POST",
-    body: { password },
-  });
+  const result = await postAdminMode(password);
   if (result.ok) {
     on.value = true;
     expiresAt.value = Date.parse(result.value.expires_at);
@@ -51,7 +46,7 @@ export async function enterAdminMode(password: string): Promise<EnterOutcome> {
 export async function leaveAdminMode(): Promise<void> {
   on.value = false;
   expiresAt.value = null;
-  await request("/session/admin-mode", emptyReader, { method: "DELETE" });
+  await deleteAdminMode();
 }
 
 /** Active now, the chip's `ADMIN MODE · 52:10`, and whether it's under 5 minutes. */

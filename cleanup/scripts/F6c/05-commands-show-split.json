@@ -1,0 +1,5 @@
+[
+ {"from":"features/commands/groups/api/show.ts","to":"features/commands/groups/api/targetsEvents.ts","only":true,
+  "names":["targetReader","eventReader","member","command","reason","targetsPage","eventsPage","endReasons","failureReasons","eventKinds","outcomeKeys"]},
+ {"index":"features/commands/groups/api"}
+]

@@ -1,6 +1,7 @@
 import type { SpacecraftName } from "@/features/scheduling/names.ts";
 import type { EventTargets } from "../groups/words.ts";
-import type { Group, GroupEvent } from "../groups/show.ts";
+import type { Group } from "../groups/api/index.ts";
+import type { GroupEvent } from "../groups/show.ts";
 
 /**
  * #795: what the log needs to name the spacecraft its events mention (a failed member, a HOLD's

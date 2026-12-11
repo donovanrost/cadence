@@ -1,7 +1,5 @@
-import type { MissionId } from "@/api/index.ts";
-import { configKind } from "./shapes.ts";
-import { decoders as d, request, type ApiResult } from "@/api";
-import { entryOps, field, type RevisionEntry } from "./shapes.ts";
+import { decoders as d, type MissionId, type ApiResult, request } from "@/api/index.ts";
+import { configKind, entryOps, field, type RevisionEntry } from "../shapes.ts";
 
 /** GET /config/compare?from=&to= (Changes.md §4 Compare): the combined diff between two revisions. */
 const compareReader = d.object({

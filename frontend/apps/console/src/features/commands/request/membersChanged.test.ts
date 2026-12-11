@@ -2,7 +2,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { computed } from "vue";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { decode, missionId } from "@/api/index.ts";
-import { preflightReader } from "../groups/api.ts";
+import { preflightReader } from "../groups/api/index.ts";
 import { groupOf } from "../groups/fixtures.ts";
 import DecisionPanel from "./DecisionPanel.vue";
 import { membersChangedLine } from "./decision.ts";

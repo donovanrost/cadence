@@ -1,5 +1,8 @@
-import type { MissionId } from "@/api/index.ts";
+import type { MissionId, Reader } from "@/api/index.ts";
 import { decoders as d, request, type ApiResult, type Decoded } from "@/api/index.ts";
+import type { TargetQuery } from "./compose/targets.ts";
+import type { StackItem } from "./compose/stack.ts";
+import type { Release } from "./compose/draft.ts";
 
 /** Contract: docs/apogee/api/commanding.md (M17, the active command catalog). */
 
@@ -111,4 +114,105 @@ export function fetchCommand(missionId: MissionId, commandId: string, signal?: A
     commandReader,
     signal ? { signal } : {},
   );
+}
+
+/**
+ * The operator's saved Compose draft (commanding.md §Compose draft): one per user per mission,
+ * inert, autosaved. The document is Compose's editor state, opaque to the server; values stay
+ * raw text so invalid input survives a reload (only preflight validates).
+ */
+const draftPath = (missionId: MissionId) =>
+  `/missions/${encodeURIComponent(missionId)}/command-draft`;
+
+export const savedReader = d.object({ revision: d.integer, saved_at: d.timestamp });
+
+const opaque: Reader<unknown> = (value) => value;
+
+const storedReader = d.object({
+  revision: d.integer,
+  saved_at: d.timestamp,
+  document: opaque,
+  catalog: d.object({
+    revision_saved: d.nullable(d.string),
+    revision_now: d.nullable(d.string),
+    missing_command_ids: d.array(d.token, 500),
+  }),
+});
+
+export type StoredDraft = Decoded<typeof storedReader>;
+
+/** GET's body: `{draft: <draft> | null}`, with no 404 for "no draft" (qa a11y #6, api 444a187fc). */
+export const draftReplyReader = d.object({ draft: d.nullable(storedReader) });
+
+/** The caller's draft, or null when there is none. */
+export async function fetchComposeDraft(
+  missionId: MissionId,
+  signal?: AbortSignal,
+): Promise<ApiResult<StoredDraft | null>> {
+  const r = await request(draftPath(missionId), draftReplyReader, signal ? { signal } : {});
+  return r.ok ? { ok: true, value: r.value.draft } : r;
+}
+
+export function saveComposeDraft(
+  missionId: MissionId,
+  document: ComposeDocument,
+  expectedRevision: number | null,
+) {
+  return request(draftPath(missionId), savedReader, {
+    method: "PUT",
+    body: { document, expected_revision: expectedRevision },
+  });
+}
+
+export function discardComposeDraft(missionId: MissionId) {
+  return request(draftPath(missionId), () => null, { method: "DELETE" });
+}
+
+export type ComposeFields = Readonly<{
+  title: string;
+  log: string;
+  query: TargetQuery;
+  endpoints: Readonly<Record<string, string>>;
+  stack: readonly StackItem[];
+  release: Release;
+  approver: string;
+  sentBackFrom: string | null;
+}>;
+
+export type ComposeDocument = ReturnType<typeof toDocument>;
+
+/** Compose's state as the server stores it (schema_version 1). */
+export function toDocument(f: ComposeFields) {
+  return {
+    schema_version: 1 as const,
+    title: f.title,
+    log_entry: f.log,
+    origin: f.sentBackFrom === null ? null : { kind: "sent_back" as const, id: f.sentBackFrom },
+    target_query: {
+      plane: f.query.plane,
+      profile: f.query.profile,
+      states: [...f.query.states],
+      explicit: [...f.query.explicit],
+    },
+    endpoints: { ...f.endpoints },
+    stack: f.stack.map((i) => ({
+      key: i.key,
+      command_id: i.command.id,
+      values: { ...i.values },
+      per_target: Object.fromEntries(
+        Object.entries(i.perTarget).map(([arg, byTarget]) => [arg, { ...byTarget }]),
+      ),
+    })),
+    release: {
+      mode: f.release.mode,
+      not_before:
+        f.release.mode === "not_before" && f.release.notBefore !== null
+          ? new Date(f.release.notBefore).toISOString()
+          : null,
+      expires_at: f.release.expiresAt === null ? null : new Date(f.release.expiresAt).toISOString(),
+      priority: f.release.priority,
+    },
+    requested_approver_user_id: f.approver || null,
+    sent_back_from: f.sentBackFrom,
+  };
 }

@@ -4,12 +4,13 @@ import { computed, ref, watch } from "vue";
 import { detailsOf, fieldErrors, isError, useRemoteQuery } from "@/api";
 import { useMissionInvalidation } from "@/live";
 import { ApButton, ApCallout, ApField, ApSelect, ApSheet } from "@/ui";
-import type { DataSource } from "./api.ts";
-import { blastRadiusReader, fetchBlastRadius, type BlastRadius } from "./bindings.ts";
+import type { DataSource } from "./api/index.ts";
+import { blastRadiusReader, fetchBlastRadius } from "./api/index.ts";
+import type { BlastRadius } from "./bindings.ts";
 import type { SwitchTarget } from "./BindingSwitchSheet.vue";
 import * as words from "./platform.ts";
 import { sourceFailure } from "./present.ts";
-import { switchBinding } from "./writes.ts";
+import { switchBinding } from "./api/index.ts";
 
 /** ux U53 / #90: switch a platform-wide binding (platform admin in admin mode); danger, audited. */
 const props = defineProps<{ missionId: MissionId; sources: readonly DataSource[] }>();

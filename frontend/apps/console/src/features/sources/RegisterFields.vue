@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { ApField, ApSelect } from "@/ui";
 import { choices, needsCredentials, type RegisterDraft } from "./register.ts";
-import type { SourceOptions } from "./writes.ts";
+import type { SourceOptions } from "./api/index.ts";
 
 /** Register source's fields, in R1's words; changing the kind clears the isolation choice. */
 const props = defineProps<{ options: SourceOptions }>();

@@ -9,7 +9,7 @@ import {
   ApStatusMark,
 } from "@/ui";
 import type { FleetSpacecraft } from "@/features/fleet/index.ts";
-import type { NextContact } from "../groups/api.ts";
+import type { NextContact } from "../groups/api/index.ts";
 import { useMissionScope } from "@/shell/index.ts";
 import { useStationCodes } from "@/features/contacts/useStationCodes.ts";
 import EndpointCell from "./EndpointCell.vue";

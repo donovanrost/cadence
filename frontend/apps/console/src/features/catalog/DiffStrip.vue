@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ApStatTile, formatCount } from "@/ui";
-import { kindTile, type ImportRunDetail } from "./importRun.ts";
+import { kindTile } from "./importRun.ts";
+import type { ImportRunDetail } from "./api/index.ts";
 
 /** C1 stat strip (Catalog.md:34): Declarations · Commands · Telemetry · Unchanged · Breaking. */
 defineProps<{ run: ImportRunDetail }>();

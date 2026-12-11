@@ -1,8 +1,9 @@
 import { decoders as d, detailsOf, isError, type ApiError } from "@/api";
 import { failureOutcome } from "@/features/changes/index.ts";
 import { formatDuration, formatShort, type OpState } from "@/ui";
-import { tsdbActions, type DataSource } from "./api.ts";
-import type { SourceDetail, SourceRun } from "./writes.ts";
+import { tsdbActions, type DataSource } from "./api/index.ts";
+import type { SourceDetail } from "./api/index.ts";
+import type { SourceRun } from "./writes.ts";
 
 /** "Managed by Cadence" / "Your TSDB"; the server's key when it's a kind this console doesn't know. */
 export function kindText(kind: DataSource["kind"]): string {

@@ -1,5 +1,6 @@
 import { plural } from "@/ui";
-import type { Group, MemberStage } from "../groups/show.ts";
+import type { Group } from "../groups/api/index.ts";
+import type { MemberStage } from "../groups/show.ts";
 import { NEEDS_YOU, type PersonName } from "../groups/words.ts";
 
 /**

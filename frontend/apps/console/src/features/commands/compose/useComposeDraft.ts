@@ -2,19 +2,15 @@ import type { MissionId } from "@/api/index.ts";
 import { computed, nextTick, onBeforeUnmount, shallowRef, watch, type Ref } from "vue";
 import { codeOf, describeApiError, isError, type ApiError } from "@/api/index.ts";
 import { formatClock, formatWhen } from "@/ui";
+import { changedBy, isBlank, restoreDraft, type DraftSaved, type Restored } from "./saved.ts";
 import {
-  changedBy,
   discardComposeDraft,
   fetchComposeDraft,
-  isBlank,
-  restoreDraft,
   saveComposeDraft,
   toDocument,
   type ComposeFields,
-  type DraftSaved,
-  type Restored,
   type StoredDraft,
-} from "./saved.ts";
+} from "../api.ts";
 
 /** Autosave settles this long after the last edit. */
 export const AUTOSAVE_MS = 1_500;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api";
-import { importRunReader, rolloutTarget } from "./importRun.ts";
+import { importRunReader } from "./api/index.ts";
+import { rolloutTarget } from "./importRun.ts";
 
 const run = (diff: unknown) => ({
   id: "catalog_import_run_1",

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useRoute } from "vue-router";
 import { formatCount } from "@/ui";
-import type { OpsCounts } from "./counts.ts";
+import type { OpsCounts } from "./api.ts";
 import RailLink from "./RailLink.vue";
 
 const props = defineProps<{

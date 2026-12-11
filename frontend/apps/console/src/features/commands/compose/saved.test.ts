@@ -1,14 +1,8 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 import type { CommandDetail } from "../api.ts";
 import { missionId as missionIdReader, decode } from "@/api/index.ts";
-import {
-  changedBy,
-  draftReplyReader,
-  isBlank,
-  restoreDraft,
-  toDocument,
-  type ComposeFields,
-} from "./saved.ts";
+import { changedBy, isBlank, restoreDraft } from "./saved.ts";
+import { draftReplyReader, toDocument, type ComposeFields } from "../api.ts";
 import { newItem } from "./stack.ts";
 import { EMPTY_QUERY } from "./targets.ts";
 import { closeLabel, draftLine, savedWhen } from "./useComposeDraft.ts";

@@ -2,7 +2,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { decode, missionId } from "@/api/index.ts";
-import { detailReader } from "./detail.ts";
+import { detailReader } from "./api/index.ts";
 import RoutingRulesPanel from "./RoutingRulesPanel.vue";
 
 const inu = { id: "gs-1", code: "INU", name: "Inuvik" };

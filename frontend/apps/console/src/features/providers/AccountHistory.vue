@@ -3,7 +3,8 @@ import type { OrganizationId } from "@/api/index.ts";
 import { computed } from "vue";
 import { useRemoteQuery } from "@/api";
 import { ApEmptyState, ApPanel, ApRemote, formatShort } from "@/ui";
-import { changeLines, fetchAccountVersions } from "./history.ts";
+import { changeLines } from "./history.ts";
+import { fetchAccountVersions } from "./api.ts";
 
 /** V3 · History: settings and credential-reference versions (renames make no version). */
 const props = defineProps<{ orgId: OrganizationId; accountId: string }>();

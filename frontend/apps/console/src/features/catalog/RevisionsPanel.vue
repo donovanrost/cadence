@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { ApPanel, ApTable, ApTag, formatCount, formatShort, type ApColumn } from "@/ui";
 import { approvalTag } from "./approval/words.ts";
-import type { CatalogRevision } from "./api.ts";
+import type { CatalogRevision } from "./api/index.ts";
 
 /** Revisions of one catalog database, newest first. */
 const props = defineProps<{ revisions: readonly CatalogRevision[] }>();

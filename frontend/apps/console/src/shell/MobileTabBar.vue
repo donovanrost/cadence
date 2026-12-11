@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useRoute } from "vue-router";
-import type { OpsCounts } from "./counts.ts";
+import type { OpsCounts } from "./api.ts";
 import { usePalette } from "./palette.ts";
 
 /** Below 768px: on-call tabs (Mobile.md, J6). Counts join when their live data exists. */

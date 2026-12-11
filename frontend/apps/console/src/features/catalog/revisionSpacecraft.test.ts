@@ -3,7 +3,8 @@ import { flushPromises, mount, RouterLinkStub } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { decode, missionId } from "@/api/index.ts";
 import RevisionSpacecraftPanel from "./approval/RevisionSpacecraftPanel.vue";
-import { revisionSpacecraftReader, usesText, versionText } from "./revisionSpacecraft.ts";
+import { revisionSpacecraftReader } from "./api/index.ts";
+import { usesText, versionText } from "./revisionSpacecraft.ts";
 
 vi.mock("@/live/index.ts", async (original) => ({
   ...(await original<typeof import("@/live/index.ts")>()),

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api";
 import { previewReader, schemaFieldReader } from "@/features/changes/index.ts";
-import { detailReader, type SpacecraftDetail } from "./detail.ts";
+import { detailReader, type SpacecraftDetail } from "./api/index.ts";
 import {
   archiveHolds,
   archiveOp,

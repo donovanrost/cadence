@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api";
-import { afterText, beforeText } from "./api.ts";
+import { afterText, beforeText } from "./api/index.ts";
 import { diffField } from "./preview.ts";
 import { field } from "./shapes.ts";
 

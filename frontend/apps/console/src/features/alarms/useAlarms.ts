@@ -2,7 +2,7 @@ import type { MissionId } from "@/api/index.ts";
 import { computed, shallowRef, type Ref } from "vue";
 import { usePagedQuery, type PageFetcher } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
-import { fetchEpisodePage, type Episodes } from "./episodes.ts";
+import { fetchEpisodePage, type Episodes } from "./api/index.ts";
 
 type Episode = Episodes["episodes"][number];
 /** A page's envelope besides its episodes: the mission-wide summary and the viewer's permissions. */

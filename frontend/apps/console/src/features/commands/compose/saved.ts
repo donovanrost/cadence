@@ -1,70 +1,11 @@
 import type { MissionId } from "@/api/index.ts";
 import { PRIORITY_NORMAL } from "../priority.ts";
-import {
-  DecodeError,
-  decoders as d,
-  decode,
-  request,
-  type ApiResult,
-  type Decoded,
-  type Reader,
-} from "@/api/index.ts";
+import { DecodeError, decoders as d, decode, type Decoded } from "@/api/index.ts";
 import { fleetStates, type FleetState } from "@/features/fleet/index.ts";
 import { catalogRevisionWords, fetchCommand } from "../api.ts";
-import type { Release } from "./draft.ts";
 import { newItem, type StackItem } from "./stack.ts";
-import type { TargetQuery } from "./targets.ts";
-
-/**
- * The operator's saved Compose draft (commanding.md §Compose draft): one per user per mission,
- * inert, autosaved. The document is Compose's editor state, opaque to the server; values stay
- * raw text so invalid input survives a reload (only preflight validates).
- */
-const draftPath = (missionId: MissionId) =>
-  `/missions/${encodeURIComponent(missionId)}/command-draft`;
-
-const savedReader = d.object({ revision: d.integer, saved_at: d.timestamp });
+import { type StoredDraft, type ComposeFields, savedReader } from "../api.ts";
 export type DraftSaved = Decoded<typeof savedReader>;
-
-const opaque: Reader<unknown> = (value) => value;
-const storedReader = d.object({
-  revision: d.integer,
-  saved_at: d.timestamp,
-  document: opaque,
-  catalog: d.object({
-    revision_saved: d.nullable(d.string),
-    revision_now: d.nullable(d.string),
-    missing_command_ids: d.array(d.token, 500),
-  }),
-});
-export type StoredDraft = Decoded<typeof storedReader>;
-
-/** GET's body: `{draft: <draft> | null}`, with no 404 for "no draft" (qa a11y #6, api 444a187fc). */
-export const draftReplyReader = d.object({ draft: d.nullable(storedReader) });
-
-/** The caller's draft, or null when there is none. */
-export async function fetchComposeDraft(
-  missionId: MissionId,
-  signal?: AbortSignal,
-): Promise<ApiResult<StoredDraft | null>> {
-  const r = await request(draftPath(missionId), draftReplyReader, signal ? { signal } : {});
-  return r.ok ? { ok: true, value: r.value.draft } : r;
-}
-
-export function saveComposeDraft(
-  missionId: MissionId,
-  document: ComposeDocument,
-  expectedRevision: number | null,
-) {
-  return request(draftPath(missionId), savedReader, {
-    method: "PUT",
-    body: { document, expected_revision: expectedRevision },
-  });
-}
-
-export function discardComposeDraft(missionId: MissionId) {
-  return request(draftPath(missionId), () => null, { method: "DELETE" });
-}
 
 /**
  * 409 command_draft_changed: the revision another tab or device saved. Null when the draft is gone
@@ -124,55 +65,6 @@ const documentReader = d.object({
   requested_approver_user_id: d.nullable(d.token),
   sent_back_from: d.nullable(d.token),
 });
-
-export type ComposeFields = Readonly<{
-  title: string;
-  log: string;
-  query: TargetQuery;
-  endpoints: Readonly<Record<string, string>>;
-  stack: readonly StackItem[];
-  release: Release;
-  approver: string;
-  sentBackFrom: string | null;
-}>;
-
-export type ComposeDocument = ReturnType<typeof toDocument>;
-
-/** Compose's state as the server stores it (schema_version 1). */
-export function toDocument(f: ComposeFields) {
-  return {
-    schema_version: 1 as const,
-    title: f.title,
-    log_entry: f.log,
-    origin: f.sentBackFrom === null ? null : { kind: "sent_back" as const, id: f.sentBackFrom },
-    target_query: {
-      plane: f.query.plane,
-      profile: f.query.profile,
-      states: [...f.query.states],
-      explicit: [...f.query.explicit],
-    },
-    endpoints: { ...f.endpoints },
-    stack: f.stack.map((i) => ({
-      key: i.key,
-      command_id: i.command.id,
-      values: { ...i.values },
-      per_target: Object.fromEntries(
-        Object.entries(i.perTarget).map(([arg, byTarget]) => [arg, { ...byTarget }]),
-      ),
-    })),
-    release: {
-      mode: f.release.mode,
-      not_before:
-        f.release.mode === "not_before" && f.release.notBefore !== null
-          ? new Date(f.release.notBefore).toISOString()
-          : null,
-      expires_at: f.release.expiresAt === null ? null : new Date(f.release.expiresAt).toISOString(),
-      priority: f.release.priority,
-    },
-    requested_approver_user_id: f.approver || null,
-    sent_back_from: f.sentBackFrom,
-  };
-}
 
 /** Nothing worth keeping: no targets, commands, title or log. */
 export const isBlank = (f: ComposeFields) =>

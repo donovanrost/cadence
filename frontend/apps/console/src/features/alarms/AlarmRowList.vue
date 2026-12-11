@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { RouterLink } from "vue-router";
 import { formatCountdown, useNow, ApStatusMark } from "@/ui";
-import { conditionWords } from "./api.ts";
+import { conditionWords } from "./api/index.ts";
 import { formatLimitLike, formatValue, withUnit } from "./format.ts";
 import { craftOrMission, type AlarmListRow } from "./list.ts";
 

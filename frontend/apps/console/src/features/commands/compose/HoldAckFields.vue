@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { ApButton, ApCallout, ApTextarea } from "@/ui";
-import { checkKeyText, HOLD_NOTE_MAX, type PreflightCheck } from "../groups/api.ts";
+import { checkKeyText, HOLD_NOTE_MAX, type PreflightCheck } from "../groups/api/index.ts";
 import { checkLabel, type HoldAcks } from "../groups/checks.ts";
 import { holdPlaceholder } from "../groups/withdrawn.ts";
 import { heldCount } from "../groups/withdrawnSentence.ts";

@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { isKnown, useRemoteQuery } from "@/api";
 import { useMissionScope } from "@/shell";
 import { ApBreadcrumb, ApKeyValue, ApPageHeader, ApPanel, ApRemote, type ApCrumb } from "@/ui";
-import { fetchCatalogIndex } from "../api.ts";
+import { fetchCatalogIndex } from "../api/index.ts";
 import { fetchModelRevision, type ModelRevision } from "./api.ts";
 import AffectedGroupsPanel from "./AffectedGroupsPanel.vue";
 import ApprovalPanel from "./ApprovalPanel.vue";

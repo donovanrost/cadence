@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, useId } from "vue";
 import { ApButton } from "@/ui";
-import type { VerifierGroup } from "./api.ts";
+import type { VerifierGroup } from "./api/index.ts";
 import { DIFFER_LEAD, groupMeta, groupTargetsText, groupVerifierText } from "./verifierGroups.ts";
 
 /**

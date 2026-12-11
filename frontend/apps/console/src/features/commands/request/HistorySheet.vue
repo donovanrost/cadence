@@ -2,7 +2,8 @@
 import type { MissionId } from "@/api/index.ts";
 import { computed, ref, shallowRef } from "vue";
 import { ApSheet, craftName } from "@/ui";
-import type { Group, GroupTarget } from "../groups/show.ts";
+import type { Group } from "../groups/api/index.ts";
+import type { GroupTarget } from "../groups/show.ts";
 import HistoryBlock from "./HistoryBlock.vue";
 
 /**

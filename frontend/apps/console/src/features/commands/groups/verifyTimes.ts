@@ -1,5 +1,5 @@
 import { formatClock, formatHourMinute } from "@/ui";
-import type { VerifierSeries } from "./series.ts";
+import type { VerifierSeries } from "./api/index.ts";
 import type { GroupMember, GroupTarget } from "./show.ts";
 
 /** ux U69 A4a: verify times per target, with seconds. */

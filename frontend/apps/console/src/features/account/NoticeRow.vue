@@ -2,7 +2,8 @@
 import { computed } from "vue";
 import type { SessionOrganization } from "@/api/session.ts";
 import { ApButton, formatShort } from "@/ui";
-import { noticeWords, organizationLink, type Notice } from "./notices.ts";
+import { noticeWords, organizationLink } from "./notices.ts";
+import type { Notice } from "./api.ts";
 
 /** One notice: its sentence (the organization opens when the session can), when, and Mark read. */
 const props = defineProps<{

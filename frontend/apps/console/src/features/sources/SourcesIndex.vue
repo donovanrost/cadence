@@ -4,7 +4,7 @@ import { useRemoteQuery } from "@/api";
 import { useMissionInvalidation } from "@/live";
 import { useMissionScope } from "@/shell";
 import { ApButton, ApEmptyState, ApPageHeader, ApPanel, ApRemote, plural } from "@/ui";
-import { fetchSources } from "./api.ts";
+import { fetchSources } from "./api/index.ts";
 import MissionBindings from "./MissionBindings.vue";
 import RegisterSheet from "./RegisterSheet.vue";
 import SourcesTable from "./SourcesTable.vue";

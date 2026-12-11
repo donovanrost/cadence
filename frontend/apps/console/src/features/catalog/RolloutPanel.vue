@@ -16,8 +16,8 @@ import { breakingWords, type Breaking } from "./breaking.ts";
 import RolloutBreaking from "./RolloutBreaking.vue";
 import RolloutChoose from "./RolloutChoose.vue";
 import RolloutDryRun from "./RolloutDryRun.vue";
+import { fetchRollout } from "./api/index.ts";
 import {
-  fetchRollout,
   rolloutMoves,
   rolloutOps,
   stageLabel,

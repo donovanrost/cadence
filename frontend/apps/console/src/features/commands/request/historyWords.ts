@@ -1,6 +1,7 @@
 import { decode, isKnown, jsonText } from "@/api/index.ts";
 import { formatClock } from "@/ui";
-import { releaseClause, releaseCode } from "../groups/release.ts";
+import { releaseClause } from "../groups/release.ts";
+import { releaseCode } from "../groups/api/index.ts";
 import type { Attempt, HistoryVerifier } from "./history.ts";
 
 /** ux U70: times with seconds, `03:11:58Z`. */

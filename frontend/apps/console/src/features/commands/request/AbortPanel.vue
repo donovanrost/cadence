@@ -3,7 +3,7 @@ import { ref, shallowRef } from "vue";
 import { describeApiError } from "@/api/index.ts";
 import { useMissionScope } from "@/shell/index.ts";
 import { ApButton, ApCallout, ApInlineConfirm, ApTextarea } from "@/ui";
-import { abortGroup, type Group } from "../groups/show.ts";
+import { abortGroup, type Group } from "../groups/api/index.ts";
 
 /**
  * Abort remaining (M20, DECISIONS #31): cancels every uplink that hasn't started to radiate;

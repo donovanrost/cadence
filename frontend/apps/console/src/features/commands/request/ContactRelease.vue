@@ -3,14 +3,10 @@ import type { MissionId } from "@/api/index.ts";
 import { computed, nextTick, ref, watch } from "vue";
 import { plural, useNow, ApButton, ApCallout, ApTag } from "@/ui";
 import ConfirmDialog from "../compose/ConfirmDialog.vue";
-import { fetchGroups } from "../groups/api.ts";
-import type { Group } from "../groups/show.ts";
-import {
-  NO_ACCESS_RELEASE,
-  releaseOnContact,
-  resultLine,
-  unbookedSheetBody,
-} from "../groups/release.ts";
+import { fetchGroups } from "../groups/api/index.ts";
+import type { Group } from "../groups/api/index.ts";
+import { NO_ACCESS_RELEASE, releaseOnContact } from "../groups/api/index.ts";
+import { resultLine, unbookedSheetBody } from "../groups/release.ts";
 
 /**
  * U46 named release (DECISIONS #84; lead: Uplink's contact view only). Armed groups never go into

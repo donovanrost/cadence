@@ -9,7 +9,8 @@ import ImportVerdict from "./ImportVerdict.vue";
 import RolloutPanel from "./RolloutPanel.vue";
 import { importBreaking } from "./breaking.ts";
 import ImportRunFile from "./ImportRunFile.vue";
-import { rolloutTarget, type ImportRunDetail } from "./importRun.ts";
+import { rolloutTarget } from "./importRun.ts";
+import type { ImportRunDetail } from "./api/index.ts";
 
 /** File line, verdict, stats, diff (when available) and diagnostics for one import run. */
 const props = defineProps<{ run: ImportRunDetail }>();

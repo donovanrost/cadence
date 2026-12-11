@@ -2,12 +2,8 @@
 import { computed, ref } from "vue";
 import { useRemoteQuery } from "@/api";
 import { ApButton, ApCallout, ApRemote, ApSelect, ApSheet } from "@/ui";
-import {
-  EGRESS_NOT_READY,
-  egressReady,
-  fetchProviderOptions,
-  type DeliveryChoice,
-} from "../provider-options.ts";
+import { EGRESS_NOT_READY, egressReady, type DeliveryChoice } from "../provider-options.ts";
+import { fetchProviderOptions } from "../api.ts";
 import {
   downgradeReasons,
   downgradeTransport,

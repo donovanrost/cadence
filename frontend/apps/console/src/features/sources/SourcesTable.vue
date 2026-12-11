@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ApStatusMark, ApTable, ApTag, type ApColumn } from "@/ui";
-import type { DataSource } from "./api.ts";
+import type { DataSource } from "./api/index.ts";
 import { enabledTag, freshness, health, kindText } from "./present.ts";
 
 /** D1 rows: the name links to the source's page (L11); freshness and health as the server judges. */

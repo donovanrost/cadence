@@ -2,7 +2,8 @@
 import { computed, ref } from "vue";
 import { ApButton, ApCallout, plural } from "@/ui";
 import DiagnosticsPanel from "./DiagnosticsPanel.vue";
-import { severityCounts, type ImportRunDetail } from "./importRun.ts";
+import { severityCounts } from "./importRun.ts";
+import type { ImportRunDetail } from "./api/index.ts";
 
 /**
  * The run's verdict (Catalog.md § C): failed → crit + the Diagnostics table; valid with warnings →

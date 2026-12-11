@@ -19,7 +19,7 @@ import SpacecraftAdmin from "./SpacecraftAdmin.vue";
 import ExtraRouteEditor from "./ExtraRouteEditor.vue";
 import SpacecraftEditor from "./SpacecraftEditor.vue";
 import SpacecraftPanels from "./SpacecraftPanels.vue";
-import { fetchSpacecraftDetail } from "./detail.ts";
+import { fetchSpacecraftDetail } from "./api/index.ts";
 
 /** Setup › Spacecraft › one (ux U6: Profile layout, `Open in Ops →`). */
 const route = useRoute("setup.spacecraft.one");

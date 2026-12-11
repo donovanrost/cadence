@@ -14,7 +14,7 @@ import {
   useStageFailure,
 } from "@/features/changes/index.ts";
 import { ApButton, ApPanel, ApTextarea, OutcomeCallout } from "@/ui";
-import type { ProfileDetail } from "./detail.ts";
+import type { ProfileDetail } from "./api.ts";
 import OverrideTarget from "./OverrideTarget.vue";
 import OverrideValue from "./OverrideValue.vue";
 import {

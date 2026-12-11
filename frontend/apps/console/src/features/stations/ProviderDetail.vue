@@ -9,8 +9,8 @@ import { ephemerisSummary } from "./ephemeris.ts";
 import { membersQuery } from "./ephemerisMembers.ts";
 import EphemerisMembers from "./EphemerisMembers.vue";
 import ProviderArchive from "./ProviderArchive.vue";
+import { checkProvider } from "./api.ts";
 import {
-  checkProvider,
   checkSentence,
   grantLine,
   healthLine,

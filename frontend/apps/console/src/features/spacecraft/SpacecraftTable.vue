@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { formatShort, ApStatusMark, ApTable, ApTag, type ApColumn } from "@/ui";
-import type { SpacecraftRow } from "./api.ts";
+import type { SpacecraftRow } from "./api/index.ts";
 import { orbitLabel } from "./format.ts";
 
 /** Directory rows. The Name cell is the row link (setup spacecraft detail). */

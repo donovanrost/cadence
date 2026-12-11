@@ -3,10 +3,10 @@ import type { MissionId } from "@/api/index.ts";
 import { computed, ref } from "vue";
 import type { ApiResult } from "@/api";
 import { ApButton, ApCallout, ApSheet } from "@/ui";
-import type { DataSource } from "./api.ts";
+import type { DataSource } from "./api/index.ts";
 import CredentialSheet from "./CredentialSheet.vue";
 import { health, sourceFailure, tsdbJobs } from "./present.ts";
-import { probeSource, setSourceEnabled, startTsdbJob } from "./writes.ts";
+import { probeSource, setSourceEnabled, startTsdbJob } from "./api/index.ts";
 
 /** L11 W2 enable/disable, W4 probe, W5 rotate, W6 TSDB jobs (dedicated BYO TSDBs only). */
 const props = defineProps<{ missionId: MissionId; source: DataSource }>();

@@ -1,4 +1,4 @@
-import type { ServerScids, SpacecraftRow } from "../api.ts";
+import type { ServerScids, SpacecraftRow } from "../api/index.ts";
 import type { ManifestRow } from "./manifest.ts";
 import { expandName, type NamingPattern } from "./naming.ts";
 

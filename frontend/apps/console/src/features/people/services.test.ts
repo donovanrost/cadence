@@ -1,6 +1,7 @@
 import { organizationId as orgIdReader } from "@/api/index.ts";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { createServiceIdentity, serviceFailure } from "./services.ts";
+import { createServiceIdentity } from "./api.ts";
+import { serviceFailure } from "./services.ts";
 
 afterEach(() => vi.unstubAllGlobals());
 

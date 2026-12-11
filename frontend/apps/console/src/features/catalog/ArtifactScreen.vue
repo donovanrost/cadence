@@ -14,15 +14,8 @@ import {
   type ApCrumb,
 } from "@/ui";
 import ArtifactRevisions from "./ArtifactRevisions.vue";
-import {
-  artifactRunCap,
-  artifactLine,
-  fetchArtifact,
-  reimportArtifact,
-  reimportFailure,
-  runningRun,
-  type ArtifactPage,
-} from "./artifact.ts";
+import { artifactRunCap, fetchArtifact, reimportArtifact, type ArtifactPage } from "./api/index.ts";
+import { artifactLine, reimportFailure, runningRun } from "./artifact.ts";
 import ImportRunsPanel from "./ImportRunsPanel.vue";
 
 /** L18 Catalog › source file: what was uploaded, what it made, Import again, Download. */

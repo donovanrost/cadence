@@ -18,7 +18,7 @@ import LimitsNotice from "./LimitsNotice.vue";
 import ProfileHistoryPanel from "./ProfileHistoryPanel.vue";
 import ProfileRoutingPanel from "./ProfileRoutingPanel.vue";
 import ProfileSectionView from "./ProfileSectionView.vue";
-import { fetchProfileDetail, type ProfileDetail } from "./detail.ts";
+import { fetchProfileDetail, type ProfileDetail } from "./api.ts";
 import { profileSubline } from "./present.ts";
 import { isComposed, madeOfLine } from "@/features/catalog/composition.ts";
 import { useFramingOff } from "./useFramingOff.ts";

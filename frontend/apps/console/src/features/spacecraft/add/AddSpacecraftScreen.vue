@@ -6,7 +6,7 @@ import { TakeoverHeader, useMissionScope } from "@/shell";
 import { useConfigState } from "@/features/changes/index.ts";
 import { ApCallout, ApRemote, ApStepBar } from "@/ui";
 import { fetchProfiles, type ProfileSummary } from "@/features/profiles/index.ts";
-import { fetchSpacecraftDirectory, type SpacecraftDirectory } from "../api.ts";
+import { fetchSpacecraftDirectory, type SpacecraftDirectory } from "../api/index.ts";
 import { nextFreeScid } from "./batch.ts";
 import { provideDraft, stepLabels, steps, type Step } from "./context.ts";
 import { emptyDraft, loadDraft, propose, saveDraft, type Draft } from "./draft.ts";

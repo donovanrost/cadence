@@ -1,7 +1,7 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { decode, missionId as missionIdReader } from "@/api";
-import { kindSchemaReader } from "./kindSchema.ts";
+import { kindSchemaReader } from "./api/index.ts";
 import KindEditor from "./KindEditor.vue";
 
 const fixture = decode(kindSchemaReader, {
@@ -21,8 +21,8 @@ const fixture = decode(kindSchemaReader, {
     },
   ],
 });
-vi.mock("./kindSchema.ts", async (original) => ({
-  ...(await original<typeof import("./kindSchema.ts")>()),
+vi.mock("./api/kindSchema.ts", async (original) => ({
+  ...(await original<typeof import("./api/kindSchema.ts")>()),
   fetchKindSchema: () => Promise.resolve(fixture),
 }));
 vi.mock("vue-router", async (original) => ({

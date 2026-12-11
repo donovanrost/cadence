@@ -1,24 +1,6 @@
 import type { RouteLocationRaw } from "vue-router";
-import type { MissionId } from "@/api/index.ts";
-import {
-  codeOf,
-  isError,
-  decoders,
-  outcomeUnknown,
-  request,
-  type ApiError,
-  type ApiResult,
-  type Decoded,
-  detailsOf,
-} from "@/api";
-
-/** Change-set writes and the dry run. Contract: docs/apogee/api/changes.md. */
-const { array, integer, object, string, token } = decoders;
-
-const base = (missionId: MissionId) => `/missions/${encodeURIComponent(missionId)}/config`;
-import { previewReader, type Preview } from "./preview.ts";
-import { changeSetStates } from "./shapes.ts";
-import { submitReader, type SubmitResult } from "./submitResult.ts";
+import { codeOf, isError, decoders, outcomeUnknown, type ApiError, detailsOf } from "@/api";
+const { array, integer, object, string } = decoders;
 export type { SubmitResult } from "./submitResult.ts";
 export {
   diffEntry,
@@ -28,75 +10,6 @@ export {
   type Preview,
   type PreviewItem,
 } from "./preview.ts";
-
-const versionResult = object({
-  change_set_id: token,
-  version: integer,
-  state: decoders.known(changeSetStates),
-});
-
-export function previewChangeSet(
-  key: Readonly<{ missionId: MissionId; changeSetId: string; version: number }>,
-  signal: AbortSignal,
-): Promise<ApiResult<Preview>> {
-  return request(
-    `${base(key.missionId)}/change-sets/${encodeURIComponent(key.changeSetId)}/preview`,
-    previewReader,
-    { method: "POST", body: {}, signal },
-  );
-}
-
-export function withdrawChange(missionId: MissionId, changeId: string) {
-  return request(
-    `${base(missionId)}/changes/${encodeURIComponent(changeId)}/withdraw`,
-    versionResult,
-    {
-      method: "POST",
-      body: {},
-    },
-  );
-}
-
-export function discardChangeSet(
-  missionId: MissionId,
-  changeSetId: string,
-  expectedVersion: number,
-) {
-  return request(
-    `${base(missionId)}/change-sets/${encodeURIComponent(changeSetId)}/discard`,
-    object({
-      change_set_id: token,
-      version: integer,
-      state: decoders.known(changeSetStates),
-      remaining: decoders.optional(integer),
-    }),
-    { method: "POST", body: { expected_version: expectedVersion } },
-  );
-}
-
-export function submitChangeSet(
-  missionId: MissionId,
-  changeSetId: string,
-  body: Readonly<{ reason: string; expected_version: number; acknowledged_holds: boolean }>,
-): Promise<ApiResult<SubmitResult>> {
-  return request(
-    `${base(missionId)}/change-sets/${encodeURIComponent(changeSetId)}/submit`,
-    submitReader,
-    { method: "POST", body },
-  );
-}
-
-export function reviewChangeSet(
-  missionId: MissionId,
-  changeSetId: string,
-  body: Readonly<{ decision: "approve" | "send_back"; comment: string; expected_version: number }>,
-): Promise<ApiResult<SubmitResult>> {
-  return request(
-    `${base(missionId)}/change-sets/${encodeURIComponent(changeSetId)}/review`,
-    submitReader,
-    { method: "POST", body },
-  );
-}
 
 /** The server's error tag (docs/apogee/api/changes.md § Errors), when the error carries one. */
 export function errorCode(error: ApiError): string | null {
@@ -132,44 +45,6 @@ export function rejectionSentence(error: ApiError): string {
     default:
       return "message" in error ? error.message : "Request failed.";
   }
-}
-
-export type StageOp = Readonly<{
-  kind:
-    | "ground_station"
-    | "transport"
-    | "spacecraft"
-    | "spacecraft_profile"
-    | "spacecraft_override"
-    | "spacecraft_route"
-    | "source_endpoint";
-  action: "create" | "update" | "delete";
-  entity_id?: string;
-  document?: Readonly<Record<string, unknown>>;
-  changes?: readonly Readonly<{ path: string; value: unknown }>[];
-  options?: Readonly<Record<string, unknown>>;
-}>;
-
-export const stageResultReader = object({
-  change_set_id: token,
-  change_id: token,
-  version: integer,
-  staged_count: integer,
-  base_revision: integer,
-  entity_ids: array(token, 5000),
-});
-export type StageResult = Decoded<typeof stageResultReader>;
-
-/** Stage one change (any number of ops) into the mission's open change set. */
-export function stageChange(
-  missionId: MissionId,
-  body: Readonly<{
-    summary: string;
-    source: Readonly<Record<string, unknown>>;
-    ops: readonly StageOp[];
-  }>,
-): Promise<ApiResult<StageResult>> {
-  return request(`${base(missionId)}/stage`, stageResultReader, { method: "POST", body });
 }
 
 /** `invalid_op` details: which op (by index) failed, and why. */
@@ -270,16 +145,4 @@ export function failureOutcome(
     };
   }
   return { changed: false, sentence: `Nothing was ${verb}. ${rejectionSentence(error)}` };
-}
-
-/** Dry run of unstaged ops (nothing written): per-op validation and conflicts, by op index. */
-export function previewOps(
-  key: Readonly<{ missionId: MissionId; ops: readonly StageOp[] }>,
-  signal: AbortSignal,
-): Promise<ApiResult<Preview>> {
-  return request(`${base(key.missionId)}/preview`, previewReader, {
-    method: "POST",
-    body: { ops: key.ops },
-    signal,
-  });
 }

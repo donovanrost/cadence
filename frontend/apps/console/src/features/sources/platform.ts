@@ -1,6 +1,7 @@
 import { formatCount, formatWhen, plural } from "@/ui";
-import type { DataSource } from "./api.ts";
-import type { BindingEvent, BlastRadius, MissionBinding } from "./bindings.ts";
+import type { DataSource } from "./api/index.ts";
+import type { BindingEvent, MissionBinding } from "./api/index.ts";
+import type { BlastRadius } from "./bindings.ts";
 
 /** ux U53 (DECISIONS #90): the words for switching a platform-wide binding. */
 export const ADMIN_ONLY = "Only platform admins in admin mode can switch platform bindings.";

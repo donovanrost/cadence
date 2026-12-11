@@ -3,7 +3,7 @@ import type { MissionId } from "@/api/index.ts";
 import { ref } from "vue";
 import { useRemoteQuery } from "@/api";
 import { ApEmptyState, ApRemote, ApSheet, ApTable, formatShort, type ApColumn } from "@/ui";
-import { fetchBindingEvents, type BindingEvent } from "./bindings.ts";
+import { fetchBindingEvents, type BindingEvent } from "./api/index.ts";
 import { eventLine, historyWho } from "./platform.ts";
 
 /** U53: a binding's history (newest first, 50), with the platform switch's audit line. */

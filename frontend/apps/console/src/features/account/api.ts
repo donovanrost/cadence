@@ -1,4 +1,4 @@
-import { fieldErrors, isError } from "@/api";
+import { fieldErrors, isError, invitedBy, role, requestPage, type Page } from "@/api";
 import {
   decoders as d,
   request,
@@ -77,4 +77,94 @@ export function passwordFailure(
     text: `Your password didn't change. ${"message" in e ? e.message : ""}`.trim(),
     fields: {},
   };
+}
+
+/** Contract: api cfdf79f7 (L21): the signed-in user's pending invitations to other organizations. */
+const organization = d.object({ id: d.token, slug: d.token, name: d.string });
+
+const invitation = d.object({
+  id: d.token,
+  organization,
+  role,
+  invited_by: invitedBy,
+  invited_at: d.timestamp,
+  expires_at: d.nullable(d.timestamp),
+});
+
+export const myInvitationsReader = d.object({ invitations: d.array(invitation, 200) });
+
+export type MyInvitation = Decoded<typeof invitation>;
+
+export async function fetchMyInvitations(
+  _key: true,
+  signal: AbortSignal,
+): Promise<ApiResult<readonly MyInvitation[]>> {
+  const r = await request("/account/invitations", myInvitationsReader, { signal });
+  return r.ok ? { ok: true, value: r.value.invitations } : r;
+}
+
+export function acceptInvitation(id: string) {
+  return request(
+    `/account/invitations/${encodeURIComponent(id)}/accept`,
+    d.object({ organization, role }),
+    { method: "POST", body: {} },
+  );
+}
+
+export function declineInvitation(id: string) {
+  return request(
+    `/account/invitations/${encodeURIComponent(id)}/decline`,
+    d.object({ id: d.token, status: d.known(["declined"] as const) }),
+    { method: "POST", body: {} },
+  );
+}
+
+/**
+ * #709 (session.md "Account: notices"): the signed-in person's notices, the legacy bell's. The
+ * server lists only the kinds the console words, and `unread_notices_count` counts the same rows.
+ */
+export const noticeKinds = ["organization_access_granted"] as const;
+
+export const noticeReader = d.object({
+  id: d.token,
+  kind: d.known(noticeKinds),
+  organization: d.object({
+    id: d.token,
+    // free-text: the organization's display name when the person was added.
+    name: d.nullable(d.string),
+  }),
+  role,
+  created_at: d.timestamp,
+  read_at: d.nullable(d.timestamp),
+});
+
+export type Notice = Decoded<typeof noticeReader>;
+
+/** The server's page size, and the most a page may carry. */
+const PAGE = 50;
+
+export async function fetchNoticesPage(
+  _key: true,
+  cursor: string | null,
+  signal: AbortSignal,
+): Promise<ApiResult<Page<Notice, undefined>>> {
+  const params = new URLSearchParams({ limit: String(PAGE) });
+  if (cursor !== null) params.set("cursor", cursor);
+  const r = await requestPage(
+    `/account/notices?${params.toString()}`,
+    d.object({ notices: d.array(noticeReader, PAGE) }),
+    { signal },
+  );
+  if (!r.ok) return r;
+  return {
+    ok: true,
+    value: { items: r.value.value.notices, next: r.value.nextCursor, meta: undefined },
+  };
+}
+
+export function markNoticeRead(id: string): Promise<ApiResult<Notice>> {
+  return request(`/account/notices/${encodeURIComponent(id)}/read`, noticeReader, {
+    method: "POST",
+    body: {},
+  });
 }

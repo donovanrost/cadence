@@ -2,8 +2,8 @@
 import { computed } from "vue";
 import type { DiffEntry } from "./actions.ts";
 import { configKindText } from "./shapes.ts";
-import { afterText, beforeText } from "./api.ts";
-import type { RollbackPreview } from "./rollback.ts";
+import { afterText, beforeText } from "./api/index.ts";
+import type { RollbackPreview } from "./api/index.ts";
 
 /**
  * What the rollback stages back, one entity per line with its values ("frame size 1,115 → 900

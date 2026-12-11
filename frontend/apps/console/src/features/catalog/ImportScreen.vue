@@ -7,9 +7,9 @@ import { useMissionScope } from "@/shell";
 import { ApBreadcrumb, ApButton, ApPageHeader, ApRemote, type ApCrumb } from "@/ui";
 import ImportRunBody from "./ImportRunBody.vue";
 import UploadPanel from "./UploadPanel.vue";
-import { fetchCatalogIndex } from "./api.ts";
-import { fetchImporters } from "./upload.ts";
-import { fetchImportRun } from "./importRun.ts";
+import { fetchCatalogIndex } from "./api/index.ts";
+import { fetchImporters } from "./api/index.ts";
+import { fetchImportRun } from "./api/index.ts";
 
 /** S3 · Catalog import: validation + diagnostics (+ diff when the server has one). */
 const route = useRoute("setup.catalog.import");
