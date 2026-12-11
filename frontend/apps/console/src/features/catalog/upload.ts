@@ -1,5 +1,6 @@
 import type { MissionId } from "@/api/index.ts";
 import { decoders, request, type ApiResult, type Decoded } from "@/api";
+import { formatMiB } from "@/ui";
 
 /** Contract: docs/apogee/api/setup.md (C2): importers + multipart upload. */
 const { array, integer, object, string, token } = decoders;
@@ -48,10 +49,4 @@ export function precheck(file: File, importers: Importers): string | null {
   if (known.length > 0 && !known.some((ext) => name.endsWith(ext)))
     return `Cadence can't import ${file.name}. Accepted: ${known.join(", ")}.`;
   return null;
-}
-
-/** Limits are binary on the server (50 MiB = 52,428,800 bytes), so say MiB. */
-export function formatMiB(bytes: number): string {
-  const mib = bytes / 1_048_576;
-  return `${Number.isInteger(mib) ? mib : mib.toFixed(1)} MiB`;
 }

@@ -2,6 +2,7 @@ import { ref, type Ref } from "vue";
 import { describeApiError } from "@/api";
 import { fetchAudit, type AuditQuery } from "./api.ts";
 import { allEvents, auditCsv, auditFileName, exportCap, unreadNote } from "./export.ts";
+import { formatCount } from "@/ui";
 
 /** Audit Export CSV: walk the filter's pages, build the CSV client-side, hand the file over. */
 export function useAuditExport(
@@ -33,7 +34,7 @@ export function useAuditExport(
       URL.revokeObjectURL(url);
       const parts = [
         r.value.capped
-          ? `Exported the first ${exportCap.toLocaleString("en-US")} events. Narrow the range or filters for the rest.`
+          ? `Exported the first ${formatCount(exportCap)} events. Narrow the range or filters for the rest.`
           : null,
         // ux U86: never a silent short file.
         r.value.unshown > 0 ? unreadNote(r.value.unshown) : null,

@@ -3,9 +3,9 @@ import type { MissionId } from "@/api/index.ts";
 import { computed, ref, useId } from "vue";
 import { useRouter } from "vue-router";
 import { failureOutcome } from "@/features/changes/index.ts";
-import { ApButton, ApCallout, ApChip, ApField, ApPanel, ApSelect } from "@/ui";
+import { ApButton, ApCallout, ApChip, ApField, ApPanel, ApSelect, formatMiB } from "@/ui";
 import type { CatalogIndex } from "./api.ts";
-import { formatMiB, precheck, uploadCatalog, type Importers } from "./upload.ts";
+import { precheck, uploadCatalog, type Importers } from "./upload.ts";
 
 /** B · Upload: one file, the database it revises (or a new one), label and notes. */
 const props = defineProps<{ missionId: MissionId; index: CatalogIndex; importers: Importers }>();

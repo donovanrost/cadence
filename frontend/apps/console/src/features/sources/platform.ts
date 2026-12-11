@@ -1,4 +1,4 @@
-import { formatCount, formatHourMinute, formatShort, plural } from "@/ui";
+import { formatCount, formatWhen, plural } from "@/ui";
 import type { DataSource } from "./api.ts";
 import type { BindingEvent, BlastRadius, MissionBinding } from "./bindings.ts";
 
@@ -43,14 +43,6 @@ export function blastLine(
   return to && from ? `${first} They'll read from ${to} instead of ${from}.` : first;
 }
 
-/** §4: a time today is `03:10Z`; another day `11-13 23:58Z`. */
-const when = (aos: string, now: Date) => {
-  const at = new Date(aos);
-  return at.toISOString().slice(0, 10) === now.toISOString().slice(0, 10)
-    ? formatHourMinute(at)
-    : formatShort(at);
-};
-
 /** The crit line, or null with no live pass: up to 3 named, "and K more" for the rest. */
 export function livePassesLine(r: BlastRadius, now: Date): string | null {
   const { total, first } = r.live_passes;
@@ -59,7 +51,7 @@ export function livePassesLine(r: BlastRadius, now: Date): string | null {
   const named = first
     .slice(0, 3)
     .map((p) =>
-      [p.spacecraft_name, p.station_code ? `${p.station_code} ${when(p.aos, now)}` : null]
+      [p.spacecraft_name, p.station_code ? `${p.station_code} ${formatWhen(p.aos, now)}` : null]
         .filter((x) => x !== null)
         .join(" · "),
     );

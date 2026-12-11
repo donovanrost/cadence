@@ -153,3 +153,8 @@
 - Visible changes (DEC-F1-2): `dashboards/chart/chart-annotation-tooltip.ts` annotation times print `2026-11-14 02:00:00Z` (was the viewer's locale and zone); `telemetry/window.ts:windowLabel` custom windows print `2026-11-14 02:00:00Z – 2026-11-14 04:00:00Z` (was `YYYY-MM-DD HH:MM – ...Z`, seconds added); `dashboards/model/time-range.ts:selectionLabel` absolute ranges print `2026-11-14 02:00:00Z → 2026-11-14 04:00:00Z` (was `... UTC`; `formatUtc` deleted, an unparsable bound still reads "Invalid time"). `investigate/passes/PassesTab.vue` `short` already carried `Z`; no change. No test expectation changed.
 - `timeline/model.ts` hour-group label stays `YYYY-MM-DD HH:00Z` via `formatIsoDay` + the hour of `formatHourMinute` (no kit formatter for an hour).
 - `RequestBrief.vue` uses `craftName` and keeps its explicit `SCID not set` span (a missing SCID is a state there, `craftLabel` would drop it).
+
+## DEC-F2c-1: The identity-label guard is a rule with a permanent prose ignore list
+- Context: F4b left sentences that mention an SCID (not labels) in place; the guard must not flag them.
+- Choice: ast-grep rule `hand-built-identity-label` flags the "Unknown spacecraft" literal and template strings with `· SCID ${…}` or `(SCID ${…})`. Its `ignores` hold three prose sites, each with its reason in the rule: `contacts/scidMismatch.ts`, `alarms/filters.ts`, `commands/groups/checks.ts`. Not a migration baseline: nothing ratchets it. Plain "SCID ${n}" in a sentence is not flagged at all.
+- Consequence: `spacecraft/SpacecraftDetailScreen.vue`'s title (`${name} · SCID ${…}`, missed by F4b) now uses `craftLabel(sc)`; same output.

@@ -13,6 +13,7 @@ import {
   type RangePreset,
   type TimePreset,
   type TimeRange,
+  formatIsoDay,
 } from "@/ui";
 
 /**
@@ -43,7 +44,7 @@ const rangePresets = computed<RangePreset[]>(() => {
   ];
 });
 const plotWindow = ref<TimeRange>({ from: Date.now() - 21_600_000, to: Date.now() });
-const today = computed(() => now.value.toISOString().slice(0, 10));
+const today = computed(() => formatIsoDay(now.value));
 const warn = (t: number) =>
   t < now.value.getTime() - 1000
     ? "That time is in the past. The uplink would release immediately."

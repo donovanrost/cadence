@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { ApButton, ApCallout, ApSheet, ApTextarea } from "@/ui";
+import { ApButton, ApCallout, ApSheet, ApTextarea, formatCount } from "@/ui";
 import { REASON_MAX } from "./words.ts";
 
 /**
@@ -20,7 +20,7 @@ const reason = ref("");
 /** ux U65: a counter from 1,800 characters (the limit is 2,000). */
 const counter = computed(() =>
   reason.value.length >= 1800
-    ? `${reason.value.length.toLocaleString("en-US")} / ${REASON_MAX.toLocaleString("en-US")}`
+    ? `${formatCount(reason.value.length)} / ${formatCount(REASON_MAX)}`
     : undefined,
 );
 const label = () => (props.rev === null ? "this revision" : `rev ${props.rev}`);

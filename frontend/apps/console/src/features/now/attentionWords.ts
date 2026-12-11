@@ -1,5 +1,4 @@
-import { plural } from "@/ui";
-import { formatBytes } from "@/features/catalog/importRun.ts";
+import { plural, formatBytes } from "@/ui";
 import { reasonSentence } from "@/features/contacts/readiness.ts";
 import type { Attention } from "./attentionReader.ts";
 

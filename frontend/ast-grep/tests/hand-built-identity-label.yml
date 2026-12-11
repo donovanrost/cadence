@@ -1,0 +1,17 @@
+{
+  "id": "hand-built-identity-label",
+  "valid":
+    [
+      "const n = craftName(sc.name);",
+      "const l = craftLabel(sc, 'sentence');",
+      "const s = `Last SCID ${n}`;",
+      "const s = `No spacecraft with SCID ${n} here.`;",
+    ],
+  "invalid":
+    [
+      "const n = sc.name ?? 'Unknown spacecraft';",
+      "const n = `Unknown spacecraft ${id}`;",
+      "const l = `${name} · SCID ${sc.scid}`;",
+      "const l = `${name} (SCID ${sc.scid})`;",
+    ],
+}

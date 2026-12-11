@@ -1,6 +1,7 @@
 import { isKnown } from "@/api";
 import { reasonText, type HoldReason, type Preview, type PreviewItem } from "./preview.ts";
 import { configKindText } from "./shapes.ts";
+import { formatCount } from "@/ui";
 
 /**
  * Words for the dry run's check items (split from actions.ts, lead 11-16): each item's line, the
@@ -10,7 +11,7 @@ import { configKindText } from "./shapes.ts";
 export function valueText(v: unknown, unit?: string | null, format?: string | null): string {
   if (v === null || v === undefined) return "not set";
   if (format === "version" && typeof v === "number") return `v${v}`;
-  const text = typeof v === "number" ? v.toLocaleString("en-US") : shown(v);
+  const text = typeof v === "number" ? formatCount(v) : shown(v);
   return unit && typeof v === "number" ? `${text} ${unit}` : text;
 }
 

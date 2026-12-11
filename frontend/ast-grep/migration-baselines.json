@@ -4,15 +4,6 @@
   "vocabulary-field-decoded-as-text": [],
   "word-map-keyed-by-text": [],
   "hand-rolled-time-format": [
-    "apps/console/src/features/audit/export.ts",
-    "apps/console/src/features/audit/useAuditExport.ts",
-    "apps/console/src/features/auth/words.ts",
-    "apps/console/src/features/catalog/approval/RejectSheet.vue",
-    "apps/console/src/features/catalog/approval/WithdrawSheet.vue",
-    "apps/console/src/features/catalog/approval/withdraw-words.ts",
-    "apps/console/src/features/catalog/approval/words.ts",
-    "apps/console/src/features/changes/api.ts",
-    "apps/console/src/features/changes/itemLines.ts",
     "apps/console/src/features/contacts/BookedRow.vue",
     "apps/console/src/features/contacts/ContactRecordPanel.vue",
     "apps/console/src/features/contacts/ReleasePass.vue",
@@ -28,7 +19,6 @@
     "apps/console/src/features/contacts/readiness.ts",
     "apps/console/src/features/contacts/singleBookings.ts",
     "apps/console/src/features/contacts/windowMoves.ts",
-    "apps/console/src/features/kit/KitScreen.vue",
     "apps/console/src/features/now/archive.ts",
     "apps/console/src/features/now/attentionWords.ts",
     "apps/console/src/features/now/coverage.ts",
@@ -73,9 +63,7 @@
     "apps/console/src/features/scheduling/plans-api.ts",
     "apps/console/src/features/scheduling/review-lines.ts",
     "apps/console/src/features/scheduling/start-limit.ts",
-    "apps/console/src/features/scheduling/unconfirmed.ts",
-    "apps/console/src/features/sources/platform.ts",
-    "apps/console/src/features/spacecraft/configuration/words.ts"
+    "apps/console/src/features/scheduling/unconfirmed.ts"
   ],
   "_comment_decoded_text": "Rule B (tools/decoded-text-compared.mjs): hits per file may only fall; a file not listed must have none. Lower or delete a file's count when you migrate it.",
   "decoded-text-compared": {}

@@ -1,5 +1,5 @@
 import { codeOf, decoders as d, detailsOf, isError, isKnown, type ApiError } from "@/api/index.ts";
-import { formatShort } from "@/ui";
+import { formatShort, formatCount } from "@/ui";
 import { REASON_MAX } from "./words.ts";
 
 /** E2 (#546; U109 in #615): withdrawing a catalog revision's approval. */
@@ -47,7 +47,7 @@ export function withdrawFailure(
   if (isError(e, "mission_model_decision_reason_too_long"))
     return {
       text: null,
-      field: `Keep the reason under ${REASON_MAX.toLocaleString("en-US")} characters.`,
+      field: `Keep the reason under ${formatCount(REASON_MAX)} characters.`,
     };
   if (isError(e, "mission_model_revision_not_withdrawable"))
     return notWithdrawableLine(e, what, viewerId);

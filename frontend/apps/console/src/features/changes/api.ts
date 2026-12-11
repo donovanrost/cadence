@@ -1,5 +1,6 @@
 import type { MissionId } from "@/api/index.ts";
 import { decoders, request, type ApiResult } from "@/api";
+import { formatCount } from "@/ui";
 import {
   configStateReader,
   revisionDetailReader,
@@ -45,7 +46,7 @@ export function showValue(value: unknown, unit?: string | null, format?: string 
   if (format === "version" && typeof value === "number") return `v${value}`;
   const text =
     typeof value === "number"
-      ? value.toLocaleString("en-US")
+      ? formatCount(value)
       : typeof value === "string"
         ? value
         : JSON.stringify(value);

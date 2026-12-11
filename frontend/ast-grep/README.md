@@ -37,3 +37,10 @@ each with a baseline in `migration-baselines.json` that may only shrink:
 `apps/console/src`; use the `@/ui` formatters (`format.ts` in apogee-ui). Its `ignores` list is a
 shrink-only baseline mirrored in `migration-baselines.json`. **Limit: only `<script>` code; the same
 expressions inside a `.vue` template are not seen.**
+
+## Identity labels (F2c)
+
+`hand-built-identity-label` flags the `"Unknown spacecraft"` literal and `· SCID ${…}` /
+`(SCID ${…})` labels built by hand in `apps/console/src`; use `craftName`, `craftLabel` or
+`scidLabel` from `@/ui`. Sentences that only mention an SCID are listed in its `ignores`, each with
+its reason; that list is not a migration baseline and does not shrink to zero.
