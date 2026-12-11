@@ -695,7 +695,7 @@ Added after D6 (see `cleanup/nodes/D6.md`).
 - Added after D5: make `defp` the public functions that only their own module calls (list in
   `cleanup/nodes/D5.md`, "used only inside their own module"), after re-checking each.
 
-## M2: Milestone 2 · deps: E4, F5a, F5c, F6b, F6d · orchestrator
+## M2: Milestone 2 · deps: E4, F5a, F5c, F6b, F6d · orchestrator · DONE (local gate only, DEC-ORCH-7)
 Full local gate, then CI dispatch on `cleanup/integration`. BF-n until green.
 
 ## X1: Remove the scaffolding · S · deps: M2 · area: platform

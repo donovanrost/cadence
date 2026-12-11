@@ -233,3 +233,6 @@
 - Context: about 40 private copies of `blank_to_nil`, `optional_string` and a map `maybe_put` in apps/cadence and apps/cadence_web.
 - Choice: one module in `Cadence.Platform` (web already depends on it, architecture check 0 new). Callers `import ... only: [...]`, so call sites are unchanged. `blank_to_nil` copies that only mapped `""`/`nil` to nil and passed other values through (a different behaviour) became `empty_string_to_nil/1`, with their call sites renamed. `optional_string` copies raised with different messages; each keeps a one-line local `optional_string` wrapper that passes its own message to `optional_string!/2`.
 - Left alone: `maybe_put` copies that are keyword/`put_new`/sanitizing/4-arity/empty-skipping, the simulator and ccsds copies (other apps), `Validation.optional_string` (returns tuples), `writes.ex` `blank_to_nil` (trims), `optional_text` variants (tuple results, key lookups).
+
+## DEC-ORCH-7: M2 replaced by a local merge into develop (user, 2026-12-11)
+- The user chose to merge `cleanup/integration` into the local `develop` without the full suites or a push. M2 closes on the full local gate (`GATE_ALL_TESTS=1 cleanup/gate all`, 22/22 green at 0e7caab14). The full suites will run on CI when develop is next pushed.
