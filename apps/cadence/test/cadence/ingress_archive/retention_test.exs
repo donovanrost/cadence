@@ -128,6 +128,21 @@ defmodule Cadence.IngressArchive.RetentionTest do
     assert file?(c, other)
   end
 
+  test "a day directory its last expired segment leaves empty goes; one still holding a file stays",
+       c do
+    gone = segment(c, "2026-10-01/gone", 40)
+    kept_old = segment(c, "2026-10-02/old", 40)
+    kept = segment(c, "2026-10-02/fresh", 1)
+
+    assert %{rows: 6} = sweep([])
+
+    refute file?(c, gone)
+    refute File.dir?(Path.join([c.base, c.mission, "2026-10-01"]))
+    refute file?(c, kept_old)
+    assert file?(c, kept)
+    assert File.dir?(Path.join([c.base, c.mission, "2026-10-02"]))
+  end
+
   test "it is off without a configured archive path" do
     Application.delete_env(:cadence, :ingress_archive)
     refute Rule.enabled?([])

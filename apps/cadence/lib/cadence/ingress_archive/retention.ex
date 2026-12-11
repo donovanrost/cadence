@@ -83,7 +83,8 @@ defmodule Cadence.IngressArchive.Retention do
   end
 
   defp remove_files(keys),
-    do: Segment.remove_many(base_path(), keys, "ingress archive retention")
+    do:
+      Segment.remove_many(base_path(), keys, "ingress archive retention", prune_directories: true)
 
   defp base_path do
     :cadence |> Application.get_env(:ingress_archive, []) |> Keyword.get(:base_path)
