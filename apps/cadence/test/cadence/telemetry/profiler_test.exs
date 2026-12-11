@@ -2,6 +2,7 @@ defmodule Cadence.Telemetry.ProfilerTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
+  alias Cadence.Control.Ingress, as: ControlIngress
   alias Cadence.Ingress.RawEvidence
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
@@ -88,7 +89,7 @@ defmodule Cadence.Telemetry.ProfilerTest do
       })
 
     assert {:ok, processing_result} =
-             Cadence.Control.Ingress.process_and_persist(raw_evidence)
+             ControlIngress.process_and_persist(raw_evidence)
 
     assert length(processing_result.outputs) == 2
 
