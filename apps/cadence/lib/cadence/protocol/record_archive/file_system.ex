@@ -12,9 +12,8 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem do
 
   alias Ecto.Multi
 
-  alias Cadence.Ids
   alias Cadence.Ingress.RawEvidence
-  alias Cadence.Platform.DurableFile
+  alias Cadence.Platform.SegmentArchive.{Identity, Metadata, Segment, Timestamp}
   alias Cadence.Protocol.{Origin, PacketRecord, TransferFrameRecord}
 
   alias Cadence.Protocol.RecordArchive.FileSystem.{Index, SegmentRow, Writer}
@@ -214,52 +213,20 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem do
           {:ok, binary(), non_neg_integer()} | {:error, term()}
   def store_segment_object(segment_id, entries, opts \\ [])
       when is_binary(segment_id) and is_list(entries) do
-    base_path = Keyword.fetch!(opts, :base_path)
-    mission_id = entries |> List.first() |> Map.fetch!("mission_id")
+    first = List.first(entries)
 
-    receipt_date =
+    Segment.store(
+      Keyword.fetch!(opts, :base_path),
+      Map.fetch!(first, "mission_id"),
+      first |> Map.fetch!("receipt_time") |> Timestamp.decode!(),
+      segment_id,
       entries
-      |> List.first()
-      |> Map.fetch!("receipt_time")
-      |> decode_datetime()
-      |> DateTime.to_date()
-
-    object_key =
-      Path.join([
-        mission_id,
-        Date.to_iso8601(receipt_date),
-        "#{segment_id}.bin"
-      ])
-
-    absolute_path = Path.join(base_path, object_key)
-    payload = :erlang.term_to_binary(%{version: 1, entries: entries}, compressed: 6)
-
-    case DurableFile.write_new(absolute_path, payload) do
-      :ok ->
-        {:ok, object_key, byte_size(payload)}
-
-      {:error, reason} ->
-        {:error, {:protocol_archive_segment_write_failed, absolute_path, reason}}
-    end
+    )
   end
 
   @spec load_segment_object(binary(), keyword()) :: {:ok, [map()]} | {:error, term()}
-  def load_segment_object(object_key, opts \\ []) when is_binary(object_key) do
-    base_path = Keyword.fetch!(opts, :base_path)
-    absolute_path = Path.join(base_path, object_key)
-
-    with {:ok, payload} <- File.read(absolute_path),
-         %{version: 1, entries: entries} <- :erlang.binary_to_term(payload),
-         true <- is_list(entries) do
-      {:ok, entries}
-    else
-      {:error, reason} ->
-        {:error, {:protocol_archive_segment_read_failed, absolute_path, reason}}
-
-      _other ->
-        {:error, {:protocol_archive_segment_decode_failed, absolute_path}}
-    end
-  end
+  def load_segment_object(object_key, opts \\ []) when is_binary(object_key),
+    do: Segment.load(Keyword.fetch!(opts, :base_path), object_key)
 
   @spec build_entries(RawEvidence.t(), [TransferFrameRecord.t()], [PacketRecord.t()]) :: [map()]
   def build_entries(%RawEvidence{} = raw_evidence, transfer_frame_records, packet_records)
@@ -289,8 +256,8 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem do
           "frame_sha256" => encode_hash(frame_record.frame_sha256),
           "first_header_pointer" => frame_record.first_header_pointer,
           "quality" => encode_atom(frame_record.quality),
-          "source_time" => encode_datetime(frame_record.source_time),
-          "receipt_time" => encode_datetime(frame_record.receipt_time),
+          "source_time" => Timestamp.encode(frame_record.source_time),
+          "receipt_time" => Timestamp.encode(frame_record.receipt_time),
           "source_ref" => raw_evidence.source_ref,
           "metadata" => metadata,
           "record_metadata" => frame_record.metadata || %{}
@@ -315,8 +282,8 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem do
           "sequence_count" => packet_record.sequence_count,
           "secondary_header" => packet_record.secondary_header?,
           "packet_data_base64" => Base.encode64(packet_record.packet_data),
-          "source_time" => encode_datetime(packet_record.source_time),
-          "receipt_time" => encode_datetime(packet_record.receipt_time),
+          "source_time" => Timestamp.encode(packet_record.source_time),
+          "receipt_time" => Timestamp.encode(packet_record.receipt_time),
           "source_ref" => raw_evidence.source_ref,
           "metadata" => metadata,
           "provenance" => packet_record.provenance || %{}
@@ -327,7 +294,7 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem do
   end
 
   @spec new_segment_id() :: binary()
-  def new_segment_id, do: Ids.new("protocol_segment")
+  def new_segment_id, do: Segment.new_id("protocol_segment")
 
   @doc false
   @spec archive_backend(keyword()) :: binary()
@@ -406,7 +373,7 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem do
       matches?(entry, "source_ref", scope.source_ref) and
       (is_nil(scope.realized_contact_id) or
          get_in(entry, ["metadata", "realized_contact_id"]) == scope.realized_contact_id) and
-      matches_metadata_scope?(entry, scope.metadata_match)
+      Metadata.match?(Map.get(entry, "metadata"), scope.metadata_match)
   end
 
   defp in_evidence?(_entry, evidence_ids) when evidence_ids in [nil, []], do: true
@@ -416,22 +383,12 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem do
   defp matches?(entry, key, value), do: Map.get(entry, key) == value
 
   defp in_time_range?(entry, scope) do
-    receipt_time = decode_datetime(Map.get(entry, "receipt_time"))
+    receipt_time = Timestamp.decode!(Map.get(entry, "receipt_time"))
 
     (is_nil(scope.from_receipt_time) or
        DateTime.compare(receipt_time, scope.from_receipt_time) != :lt) and
       (is_nil(scope.to_receipt_time) or
          DateTime.compare(receipt_time, scope.to_receipt_time) != :gt)
-  end
-
-  defp matches_metadata_scope?(_entry, nil), do: true
-
-  defp matches_metadata_scope?(entry, metadata_match) when is_map(metadata_match) do
-    metadata = Map.get(entry, "metadata", %{})
-
-    Enum.all?(metadata_match, fn {key, value} ->
-      Map.get(metadata, to_string(key)) == value or Map.get(metadata, key) == value
-    end)
   end
 
   defp decode_record(%{"record_kind" => @packet_record_kind} = entry) do
@@ -448,8 +405,8 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem do
       sequence_count: Map.fetch!(entry, "sequence_count"),
       secondary_header?: Map.fetch!(entry, "secondary_header"),
       packet_data: entry |> Map.fetch!("packet_data_base64") |> Base.decode64!(),
-      source_time: decode_datetime(Map.get(entry, "source_time")),
-      receipt_time: decode_datetime(Map.fetch!(entry, "receipt_time")),
+      source_time: Timestamp.decode!(Map.get(entry, "source_time")),
+      receipt_time: Timestamp.decode!(Map.fetch!(entry, "receipt_time")),
       provenance: Map.get(entry, "provenance", %{})
     }
   end
@@ -473,8 +430,8 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem do
       frame_sha256: decode_hash(Map.get(entry, "frame_sha256")),
       first_header_pointer: Map.get(entry, "first_header_pointer"),
       quality: decode_atom(Map.get(entry, "quality")),
-      source_time: decode_datetime(Map.get(entry, "source_time")),
-      receipt_time: decode_datetime(Map.fetch!(entry, "receipt_time")),
+      source_time: Timestamp.decode!(Map.get(entry, "source_time")),
+      receipt_time: Timestamp.decode!(Map.fetch!(entry, "receipt_time")),
       metadata: Map.get(entry, "record_metadata", %{})
     }
   end
@@ -488,21 +445,6 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem do
 
   defp normalize_metadata(metadata) when is_map(metadata) do
     Enum.into(metadata, %{}, fn {key, value} -> {to_string(key), value} end)
-  end
-
-  defp encode_datetime(nil), do: nil
-  defp encode_datetime(%DateTime{} = value), do: DateTime.to_iso8601(value)
-
-  defp decode_datetime(nil), do: nil
-
-  defp decode_datetime(value) when is_binary(value) do
-    case DateTime.from_iso8601(value) do
-      {:ok, datetime, _offset} ->
-        datetime
-
-      {:error, reason} ->
-        raise "invalid protocol archive datetime #{inspect(value)}: #{inspect(reason)}"
-    end
   end
 
   defp encode_hash(nil), do: nil
@@ -531,8 +473,7 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem do
 
   defp instance_archive_backend(instance_id)
        when is_binary(instance_id) and instance_id != "" do
-    encoded_instance_id = Base.url_encode64(instance_id, padding: false)
-    "#{@archive_backend}:#{encoded_instance_id}"
+    Identity.scoped_backend(@archive_backend, instance_id)
   end
 
   defp instance_archive_backend(instance_id) do

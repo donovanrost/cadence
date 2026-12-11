@@ -9,7 +9,7 @@ defmodule Cadence.IngressArchive.Postgres do
   alias Ecto.Multi
 
   alias Cadence.Ingress.RawEvidence
-  alias Cadence.IngressArchive.{Batch, Receipt}
+  alias Cadence.IngressArchive.{Batch, Receipt, ScopeFilter}
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.Persistence.OrganizationScope
   alias Cadence.Replay.Scope
@@ -106,13 +106,13 @@ defmodule Cadence.IngressArchive.Postgres do
       |> where([row], row.mission_id == ^mission_id)
       |> maybe_filter_scope(scope)
       |> order_by([row], asc: row.receipt_time, asc: row.evidence_id)
-      |> maybe_limit_scope(scope.limit)
+      |> ScopeFilter.limit_rows(scope.limit)
       |> repo.all()
       |> Enum.map(&RawEvidenceRow.to_domain/1)
 
     case scope.evidence_ids do
       evidence_ids when is_list(evidence_ids) and evidence_ids != [] ->
-        ordered = order_raw_evidences_by_ids(raw_evidences, evidence_ids)
+        ordered = ScopeFilter.order_by_ids(raw_evidences, evidence_ids)
 
         if length(ordered) == length(Enum.uniq(evidence_ids)) do
           {:ok, ordered}
@@ -182,10 +182,7 @@ defmodule Cadence.IngressArchive.Postgres do
   defp maybe_filter_scope(query, %Scope{} = scope) do
     query
     |> maybe_filter_evidence_ids(scope.evidence_ids)
-    |> maybe_filter_from_receipt_time(scope.from_receipt_time)
-    |> maybe_filter_to_receipt_time(scope.to_receipt_time)
-    |> maybe_filter_spacecraft(scope.spacecraft_id)
-    |> maybe_filter_source_ref(scope.source_ref)
+    |> ScopeFilter.window_and_source(scope)
     |> maybe_filter_realized_contact_id(scope.realized_contact_id)
     |> maybe_filter_metadata_match(scope.metadata_match)
   end
@@ -196,30 +193,6 @@ defmodule Cadence.IngressArchive.Postgres do
        when is_list(evidence_ids) and evidence_ids != [] do
     unique_evidence_ids = Enum.uniq(evidence_ids)
     where(query, [row], row.evidence_id in ^unique_evidence_ids)
-  end
-
-  defp maybe_filter_from_receipt_time(query, nil), do: query
-
-  defp maybe_filter_from_receipt_time(query, %DateTime{} = from_receipt_time) do
-    where(query, [row], row.receipt_time >= ^from_receipt_time)
-  end
-
-  defp maybe_filter_to_receipt_time(query, nil), do: query
-
-  defp maybe_filter_to_receipt_time(query, %DateTime{} = to_receipt_time) do
-    where(query, [row], row.receipt_time <= ^to_receipt_time)
-  end
-
-  defp maybe_filter_spacecraft(query, nil), do: query
-
-  defp maybe_filter_spacecraft(query, spacecraft_id) when is_binary(spacecraft_id) do
-    where(query, [row], row.spacecraft_id == ^spacecraft_id)
-  end
-
-  defp maybe_filter_source_ref(query, nil), do: query
-
-  defp maybe_filter_source_ref(query, source_ref) when is_binary(source_ref) do
-    where(query, [row], row.source_ref == ^source_ref)
   end
 
   defp maybe_filter_realized_contact_id(query, nil), do: query
@@ -243,18 +216,6 @@ defmodule Cadence.IngressArchive.Postgres do
   end
 
   defp maybe_filter_metadata_match(query, _metadata_match), do: query
-
-  defp maybe_limit_scope(query, nil), do: query
-  defp maybe_limit_scope(query, limit), do: limit(query, ^limit)
-
-  defp order_raw_evidences_by_ids(raw_evidences, evidence_ids) do
-    evidence_order = Map.new(Enum.with_index(Enum.uniq(evidence_ids)))
-
-    raw_evidences
-    |> Enum.sort_by(fn %RawEvidence{} = raw_evidence ->
-      Map.fetch!(evidence_order, raw_evidence.evidence_id)
-    end)
-  end
 
   defp persisted_evidence_ids?(raw_evidences, repo) do
     expected_ids = raw_evidences |> Enum.map(& &1.evidence_id) |> MapSet.new()

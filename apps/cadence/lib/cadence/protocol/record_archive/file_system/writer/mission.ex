@@ -16,6 +16,7 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.Writer.Mission do
 
   alias Cadence.Persistence.OrganizationScope
   alias Cadence.Platform.ScopedReadUpdates
+  alias Cadence.Platform.SegmentArchive.{FlushTimer, Metrics}
   alias Cadence.Protocol.RecordArchive.{FileSystem, Quarantine}
   alias Cadence.Protocol.RecordArchive.FileSystem.PoisonIsolation
 
@@ -56,7 +57,7 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.Writer.Mission do
       active?: true,
       waiters: [],
       flush_requested?: false,
-      metrics: zero_metrics()
+      metrics: Metrics.new()
     })
   end
 
@@ -94,7 +95,7 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.Writer.Mission do
   def handle_call(:stats, _from, state), do: {:reply, build_stats(state), state}
 
   def handle_call(:reset_stats, _from, state),
-    do: {:reply, :ok, %{state | metrics: zero_metrics()}}
+    do: {:reply, :ok, %{state | metrics: Metrics.new()}}
 
   # A reset drops the buffer, so a flush waiting on it is answered: there is nothing left to flush.
   def handle_call(:reset, _from, state) do
@@ -184,18 +185,10 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.Writer.Mission do
 
   defp reschedule(state, delay_ms), do: state |> cancel_timer() |> schedule(delay_ms)
 
-  defp schedule(state, delay_ms) do
-    flush_ref = make_ref()
-    timer_ref = Process.send_after(self(), {:flush, flush_ref}, delay_ms)
-    %{state | timer: {timer_ref, flush_ref}}
-  end
+  defp schedule(state, delay_ms),
+    do: %{state | timer: FlushTimer.schedule(delay_ms, &{:flush, &1})}
 
-  defp cancel_timer(%{timer: nil} = state), do: state
-
-  defp cancel_timer(%{timer: {timer_ref, _flush_ref}} = state) do
-    _ = Process.cancel_timer(timer_ref)
-    %{state | timer: nil}
-  end
+  defp cancel_timer(state), do: %{state | timer: FlushTimer.cancel(state.timer)}
 
   defp flush(%{size: 0} = state), do: {:ok, cancel_timer(state)}
 
@@ -222,15 +215,14 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.Writer.Mission do
     duration_us = System.monotonic_time(:microsecond) - started_us
 
     metrics =
-      state.metrics
-      |> Map.update!(:flush_count, &(&1 + 1))
-      |> Map.update!(:flushed_count, &(&1 + count))
-      |> Map.update!(:batches_flushed, &(&1 + state.batches))
-      |> Map.update!(:segment_count, &(&1 + 1))
-      |> Map.update!(:flushed_bytes_total, &(&1 + size_bytes))
-      |> Map.update!(:flush_total_us, &(&1 + duration_us))
-      |> Map.put(:last_completed_at, DateTime.utc_now())
-      |> Map.put(:last_flush_error, nil)
+      Metrics.flushed(
+        state.metrics,
+        count,
+        state.batches,
+        size_bytes,
+        duration_us,
+        DateTime.utc_now()
+      )
 
     %{
       state
@@ -245,12 +237,8 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.Writer.Mission do
   end
 
   defp failed_flush(state, reason) do
-    metrics =
-      state.metrics
-      |> Map.update!(:flush_failure_count, &(&1 + 1))
-      |> Map.put(:last_flush_error, inspect(reason))
-
-    {:error, reason, %{state | retries: state.retries + 1, metrics: metrics}}
+    {:error, reason,
+     %{state | retries: state.retries + 1, metrics: Metrics.failed(state.metrics, reason)}}
   end
 
   defp persist_entries(state, entries) do
@@ -315,49 +303,21 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.Writer.Mission do
   end
 
   defp build_stats(state) do
-    metrics = state.metrics
-
     oldest_buffered_age_ms =
       case state.started_at_ms do
         nil -> 0
         started_at_ms -> max(System.monotonic_time(:millisecond) - started_at_ms, 0)
       end
 
-    %{
-      queue_depth: state.size,
-      processing?: state.timer != nil,
-      backpressured?: state.retries > 0,
-      oldest_buffered_age_ms: oldest_buffered_age_ms,
-      flush_count: metrics.flush_count,
-      flush_failure_count: metrics.flush_failure_count,
-      last_error: metrics.last_flush_error,
-      last_flush_error: metrics.last_flush_error,
-      last_completed_at: metrics.last_completed_at,
-      flushed_count: metrics.flushed_count,
-      batches_flushed: metrics.batches_flushed,
-      avg_batches_per_flush: average(metrics.batches_flushed, metrics.flush_count),
-      segment_count: metrics.segment_count,
-      flush_total_us: metrics.flush_total_us,
-      avg_flush_us: average(metrics.flush_total_us, metrics.flush_count),
-      flushed_bytes_total: metrics.flushed_bytes_total,
-      avg_segment_bytes: average(metrics.flushed_bytes_total, metrics.segment_count)
-    }
+    Metrics.stats(
+      state.metrics,
+      %{
+        queue_depth: state.size,
+        processing?: state.timer != nil,
+        backpressured?: state.retries > 0,
+        oldest_buffered_age_ms: oldest_buffered_age_ms
+      },
+      batches?: true
+    )
   end
-
-  defp zero_metrics do
-    %{
-      flush_count: 0,
-      flush_failure_count: 0,
-      last_flush_error: nil,
-      last_completed_at: nil,
-      flushed_count: 0,
-      batches_flushed: 0,
-      segment_count: 0,
-      flush_total_us: 0,
-      flushed_bytes_total: 0
-    }
-  end
-
-  defp average(_total, 0), do: 0.0
-  defp average(total, count), do: total / count
 end

@@ -153,7 +153,7 @@ new epoch and it stops. Its snapshot cannot overwrite the new owner's; its effec
 under the same replay-safe ids, so nothing duplicates.
 
 **The archive isn't written at all on the TCP path.**
-- The FileSystem archive's `persist_raw_evidence_multi` is a no-op (`L/ingress_archive/filesystem.ex:40-45`).
+- The FileSystem archive's `persist_raw_evidence_multi` is a no-op (`L/ingress_archive/file_system.ex:40-45`).
 - The projector runs with `archive_raw_evidence?: false` (`L/runtime/persistence.ex:109-115`).
 - Evidence ids are random (`L/ingress/raw_evidence.ex:51`).
 

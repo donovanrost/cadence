@@ -6,6 +6,7 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.Writer do
   # today); moving to a finer key (a path) changes only that function.
 
   alias Cadence.Ingress.RawEvidence
+  alias Cadence.Platform.SegmentArchive.Metrics
   alias Cadence.Protocol.{PacketRecord, TransferFrameRecord}
   alias Cadence.Protocol.RecordArchive.FileSystem
   alias Cadence.Protocol.RecordArchive.FileSystem.Writer.Mission
@@ -93,7 +94,7 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.Writer do
   def stats(mission_id, opts) when is_binary(mission_id) and is_list(opts) do
     case running(mission_id, opts) do
       [] -> Mission.idle_stats()
-      keys -> keys |> Enum.map(&call_running(opts, &1, :stats, 5_000)) |> merge_stats()
+      keys -> keys |> Enum.map(&call_running(opts, &1, :stats, 5_000)) |> Metrics.merge()
     end
   end
 
@@ -208,36 +209,6 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.Writer do
     guard = if mission_id, do: [{:==, {:element, 1, :"$1"}, mission_id}], else: []
     Registry.select(registry(opts), [{{:"$1", :_, :_}, guard, [:"$1"]}])
   end
-
-  defp merge_stats([one]), do: one
-
-  defp merge_stats(many) do
-    sum = fn field -> many |> Enum.map(& &1[field]) |> Enum.sum() end
-    flushes = sum.(:flush_count)
-    segments = sum.(:segment_count)
-
-    many
-    |> hd()
-    |> Map.merge(%{
-      queue_depth: sum.(:queue_depth),
-      processing?: Enum.any?(many, & &1.processing?),
-      backpressured?: Enum.any?(many, & &1.backpressured?),
-      oldest_buffered_age_ms: many |> Enum.map(& &1.oldest_buffered_age_ms) |> Enum.max(),
-      flush_count: flushes,
-      flush_failure_count: sum.(:flush_failure_count),
-      flushed_count: sum.(:flushed_count),
-      batches_flushed: sum.(:batches_flushed),
-      avg_batches_per_flush: ratio(sum.(:batches_flushed), flushes),
-      segment_count: segments,
-      flush_total_us: sum.(:flush_total_us),
-      avg_flush_us: ratio(sum.(:flush_total_us), flushes),
-      flushed_bytes_total: sum.(:flushed_bytes_total),
-      avg_segment_bytes: ratio(sum.(:flushed_bytes_total), segments)
-    })
-  end
-
-  defp ratio(_total, 0), do: 0.0
-  defp ratio(total, count), do: total / count
 
   defp server(opts), do: Keyword.get(opts, :name, __MODULE__)
   defp registry(opts), do: Module.concat(server(opts), Registry)

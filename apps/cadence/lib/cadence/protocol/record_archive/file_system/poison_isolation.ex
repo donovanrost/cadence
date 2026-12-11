@@ -19,6 +19,7 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.PoisonIsolation do
   must not be rewritten with fewer entries (DurableFile.write_new verifies identical content).
   """
 
+  alias Cadence.Platform.SegmentArchive.Segment
   alias Cadence.Protocol.RecordArchive.FileSystem
 
   @max_rounds 8
@@ -197,7 +198,7 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.PoisonIsolation do
 
   defp remove_object(object_key, opts) do
     case Keyword.fetch(opts, :base_path) do
-      {:ok, base_path} -> File.rm(Path.join(base_path, object_key))
+      {:ok, base_path} -> Segment.remove(base_path, object_key)
       :error -> :ok
     end
   end

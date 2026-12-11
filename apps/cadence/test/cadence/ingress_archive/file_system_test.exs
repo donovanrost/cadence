@@ -267,4 +267,76 @@ defmodule Cadence.IngressArchive.FileSystemTest do
     assert stats_after_flush.queue_depth == 0
     assert stats_after_flush.flush_count == 1
   end
+
+  @ingress_stats_keys ~w(avg_flush_us avg_segment_bytes backpressured? flush_count flush_failure_count
+                         flush_total_us flushed_bytes_total flushed_count last_completed_at last_error
+                         last_flush_error oldest_buffered_age_ms processing? queue_depth segment_count)a
+
+  test "stats expose exactly the ingress key set", %{
+    mission_id: mission_id,
+    archive_policy: archive_policy
+  } do
+    assert archive_policy |> IngressArchive.stats(mission_id) |> Map.keys() |> Enum.sort() ==
+             Enum.sort(@ingress_stats_keys)
+  end
+
+  test "a segment object cannot be overwritten with different evidence, and an identical retry is idempotent",
+       %{mission_id: mission_id, base_path: base_path} do
+    evidence = fn raw ->
+      RawEvidence.new(%{
+        evidence_id: "evidence-immutable",
+        mission_id: mission_id,
+        protocol_family: :tm,
+        direction: :downlink,
+        raw: raw,
+        receipt_time: DateTime.from_unix!(1_700_950_000, :second)
+      })
+    end
+
+    assert {:ok, key, size} =
+             FileSystem.store_segment_object("fixed", [evidence.(<<1>>)], base_path: base_path)
+
+    assert {:ok, ^key, ^size} =
+             FileSystem.store_segment_object("fixed", [evidence.(<<1>>)], base_path: base_path)
+
+    assert {:error, {:archive_segment_identity_collision, path}} =
+             FileSystem.store_segment_object("fixed", [evidence.(<<2>>)], base_path: base_path)
+
+    assert path == Path.join(base_path, key)
+
+    assert {:ok, [%RawEvidence{raw: <<1>>}]} =
+             FileSystem.load_segment_object(key, base_path: base_path)
+  end
+
+  test "a flush that stores its object but fails to index keeps its segment id across retries", %{
+    mission_id: mission_id,
+    base_path: base_path,
+    archive_policy: archive_policy
+  } do
+    evidence = fn raw ->
+      RawEvidence.new(%{
+        evidence_id: "evidence-retry-segment",
+        mission_id: mission_id,
+        protocol_family: :tm,
+        direction: :downlink,
+        raw: raw,
+        receipt_time: DateTime.from_unix!(1_700_960_000, :second)
+      })
+    end
+
+    assert :ok = IngressArchive.persist_raw_evidences(archive_policy, [evidence.(<<1>>)])
+    assert :ok = IngressArchive.flush(archive_policy, mission_id)
+
+    # Same id, other bytes: the index refuses it after the object is stored.
+    assert :ok = IngressArchive.persist_raw_evidences(archive_policy, [evidence.(<<2>>)])
+
+    assert {:error, {:archive_evidence_identity_conflict, _ids}} =
+             IngressArchive.flush(archive_policy, mission_id)
+
+    assert {:error, {:archive_evidence_identity_conflict, _ids}} =
+             IngressArchive.flush(archive_policy, mission_id)
+
+    # The first segment plus ONE object for the failing batch, however often it is retried.
+    assert length(Path.wildcard(Path.join(base_path, "**/*.bin"))) == 2
+  end
 end
