@@ -66,7 +66,9 @@ for f in files:
         fn = m.group(1)
         mod, new_fn = M[fn]
         args, end = split_args(src, m.end())
-        n = len([a for a in args if a.strip()])
+        # bare trailing keyword options (`a: 1, b: 2`) are one argument
+        kw = [i for i, a in enumerate(args) if re.match(r"\s*[a-z_]+:\s", a)]
+        n = len([a for a in args if a.strip()]) - max(0, len(kw) - 1)
         if ORG_ARITY.get(fn) == n:
             args = args[1:]
             args[0] = args[0].lstrip()

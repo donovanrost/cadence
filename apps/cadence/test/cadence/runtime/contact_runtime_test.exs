@@ -406,6 +406,7 @@ defmodule Cadence.Runtime.ContactRuntimeTest do
 
     assert {:ok, first_outputs} =
              Runtime.handle_path_transport_event(
+               mission_id,
                realized_contact.realized_contact_id,
                "downlink-path-beta",
                "downlink-heartbeat-beta",
@@ -429,6 +430,7 @@ defmodule Cadence.Runtime.ContactRuntimeTest do
 
     assert {:ok, second_outputs} =
              Runtime.handle_path_transport_event(
+               mission_id,
                realized_contact.realized_contact_id,
                "downlink-path-alpha",
                "downlink-heartbeat-alpha",
