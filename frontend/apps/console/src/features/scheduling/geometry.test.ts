@@ -2,7 +2,7 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vite-plus/test";
 import { decode, decoders as d } from "@/api";
 import AlternativesList from "./AlternativesList.vue";
-import { alternativesReader } from "./api.ts";
+import { alternativesReader } from "./api/index.ts";
 import {
   elevationFact,
   elevationWords,

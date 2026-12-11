@@ -4,6 +4,7 @@ import { useRemoteQuery } from "@/api";
 import { useMissionInvalidation } from "@/live";
 import { useMissionScope } from "@/shell";
 import {
+  ApActionMenu,
   ApBreadcrumb,
   ApButton,
   ApEmptyState,
@@ -15,7 +16,6 @@ import {
   type ApCrumb,
 } from "@/ui";
 import TelemetryTabs from "../directory/TelemetryTabs.vue";
-import MoreMenu from "../viewer/MoreMenu.vue";
 import { fetchPlaylists, type PlaylistSummary } from "./api.ts";
 import DeleteSheet from "./DeleteSheet.vue";
 import PlaylistSheet from "./PlaylistSheet.vue";
@@ -122,7 +122,7 @@ function onAction(id: "edit" | "delete", p: PlaylistSummary) {
           }}</span></template
         >
         <template #cell-actions="{ row }">
-          <MoreMenu
+          <ApActionMenu
             :items="items"
             :label="`Actions for ${row.name}`"
             @select="(a) => onAction(a, row)"

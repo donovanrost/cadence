@@ -9,7 +9,7 @@ defmodule Cadence.CommandHistoryFixtures do
   def sample!(c, value \\ 18_446_744_073_709_551_615) do
     binding = DataFixtures.persist_binding_set!(c.org, c.mission)
     DataFixtures.activate_binding_set!(c.org, c.mission, binding)
-    DataFixtures.ingest!(c.mission, binding, "history-spacecraft", 42)
+    DataFixtures.ingest!(c.mission, "history-spacecraft", 42)
     sample = Telemetry.latest_value(c.org, c.mission, "HK.counter", [])
     # Ingress establishes valid packet/evidence references. The additional persisted
     # sample exercises historical JSON read fidelity, not unsigned64 wire encoding.

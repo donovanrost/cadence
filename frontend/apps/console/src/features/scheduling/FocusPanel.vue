@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { ApPanel, stateTextClass } from "@/ui";
-import type { PlanDetail } from "./api.ts";
+import type { PlanDetail } from "./api/index.ts";
 import FocusChips from "./FocusChips.vue";
 import { focusDay } from "./focus-day.ts";
 import FocusStrip from "./FocusStrip.vue";

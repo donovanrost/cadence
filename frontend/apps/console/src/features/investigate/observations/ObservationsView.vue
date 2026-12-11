@@ -10,15 +10,14 @@ import {
 import { useMissionInvalidation } from "@/live/index.ts";
 import { throttle } from "@/features/fleet/index.ts";
 import {
-  ApButton,
   ApEmptyState,
   ApRemote,
   ApStatusMark,
   ApTable,
   ApTag,
   formatAbsolute,
-  formatCount,
   type ApColumn,
+  PagedMore,
 } from "@/ui";
 import { sampleLink } from "../sample/link.ts";
 import { valueLine } from "../sample/words.ts";
@@ -219,20 +218,13 @@ const at = (iso: string) => formatAbsolute(new Date(iso));
               }}</span>
             </template>
           </ApTable>
-          <div class="flex flex-wrap items-center gap-3 px-4 py-3">
-            <span class="text-sm text-text-3">{{ formatCount(value.items.length) }} shown</span>
-            <ApButton
-              v-if="value.next"
-              size="compact"
-              :disabled="pages.moreBusy.value"
-              disabled-reason="Loading…"
-              @click="pages.more"
-              >Load more</ApButton
-            >
-            <span v-if="pages.moreError.value" role="alert" class="text-sm text-caution-text"
-              >Couldn't load more: {{ describeApiError(pages.moreError.value) }}</span
-            >
-          </div>
+          <PagedMore
+            class="px-4 py-3"
+            :query="pages"
+            :shown="value.items.length"
+            :has-more="value.next !== null"
+            end-reason="Every observation is shown"
+          />
         </template>
       </template>
     </ApRemote>

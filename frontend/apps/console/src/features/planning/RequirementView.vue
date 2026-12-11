@@ -13,16 +13,16 @@ import {
   plural,
 } from "@/ui";
 import type { ApColumn } from "@/ui";
-import { fetchTemplate } from "./api.ts";
+import { fetchTemplate } from "./api/index.ts";
 import RequirementEnd from "./RequirementEnd.vue";
 import RequirementPlanning from "./RequirementPlanning.vue";
 import {
   endedLine,
-  fetchRequirementSchema,
   occurrenceDay,
   requirementFacts,
   type RequirementDetail,
 } from "./requirements.ts";
+import { fetchRequirementSchema } from "./api/index.ts";
 import VersionByCell from "./VersionByCell.vue";
 
 /** P4 requirement, read: its facts, how it ended, where a template's lives, and its versions. */

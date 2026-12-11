@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { stationId as stationIdReader } from "@/api/index.ts";
-import type { Availability, PlanIssue } from "./api.ts";
+import type { Availability, PlanIssue } from "./api/index.ts";
 import { stationHits } from "./unavailable.ts";
 
 const issue = (code: PlanIssue["code"], ids: string[], kind?: PlanIssue["kind"]): PlanIssue => ({

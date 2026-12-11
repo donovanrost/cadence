@@ -2,6 +2,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Dashboards.DocumentCodec
   alias Cadence.Dashboards.Documents
   alias Cadence.Reads.Telemetry, as: TelemetryReads
+  alias Cadence.Runtime
   @moduledoc false
 
   alias Cadence.Accounts.OrganizationMembership
@@ -879,8 +880,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   end
 
   defp fetch_downlink_path(ids, realized_contact) do
-    Cadence.path_runtime_snapshot(
-      ids.organization_id,
+    Runtime.path_runtime_snapshot(
       ids.mission_id,
       realized_contact.realized_contact_id,
       ids.downlink_path_id

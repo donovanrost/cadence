@@ -1,5 +1,5 @@
 import { plural } from "@/ui";
-import type { PlanDetail } from "./api.ts";
+import type { PlanDetail } from "./api/index.ts";
 
 /** What the callout needs of a plan: the server's execution counts (#793, api cf3cd37a). */
 type BookedPlan = Readonly<{ execution: PlanDetail["execution"] }>;

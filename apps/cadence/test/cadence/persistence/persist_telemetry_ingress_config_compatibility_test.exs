@@ -7,7 +7,7 @@ defmodule Cadence.Persistence.PersistTelemetryIngressConfigCompatibilityTest do
   alias Cadence.Telemetry.PacketDefinition
   alias Cadence.Telemetry.SampleRecords.TelemetrySampleRow
 
-  test "configured compatibility arity loads a persisted binding set by id and version" do
+  test "processes and persists evidence under an activated persisted binding set version" do
     packet_definition =
       PacketDefinition.new(%{
         mission_id: "mission-alpha",
@@ -34,6 +34,13 @@ defmodule Cadence.Persistence.PersistTelemetryIngressConfigCompatibilityTest do
     assert {:ok, _binding_set} = Cadence.Governance.persist_binding_set(binding_set)
     assert count_for_mission(BindingSetRow, :id, "mission-alpha") == 1
 
+    assert {:ok, _activation} =
+             Cadence.ActivationFixtures.activate_binding_set(
+               binding_set.mission_id,
+               binding_set.binding_set_id,
+               binding_set.version
+             )
+
     raw_evidence =
       RawEvidence.new(%{
         mission_id: "mission-alpha",
@@ -41,11 +48,7 @@ defmodule Cadence.Persistence.PersistTelemetryIngressConfigCompatibilityTest do
       })
 
     assert {:ok, result} =
-             Cadence.process_and_persist_telemetry_ingress(
-               raw_evidence,
-               binding_set.binding_set_id,
-               binding_set.version
-             )
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(raw_evidence)
 
     [dispatch_decision] = result.dispatch_decisions
     assert dispatch_decision.status == :matched

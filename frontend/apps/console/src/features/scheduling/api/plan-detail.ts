@@ -8,9 +8,9 @@ import {
   type MissionId,
 } from "@/api";
 import { listenerOverlapKey } from "@/features/contacts/listenerOverlap.ts";
-import { expiredReader, supersededByReader } from "./lifecycle.ts";
-import { base, planRow, stationReader } from "./plans-api.ts";
-import { repairInfoReader } from "./repair-info.ts";
+import { expiredReader, supersededByReader } from "../lifecycle.ts";
+import { base, planRow, stationReader } from "./plans.ts";
+import { repairInfoReader } from "../repair-info.ts";
 
 /** Contracts: docs/apogee/api/scheduling.md §4: one plan in detail, with S2 demand and booking. */
 

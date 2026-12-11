@@ -3,7 +3,7 @@ import { stationId as stationIdReader, type ApiError } from "@/api/index.ts";
 import { mount } from "@vue/test-utils";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { describe, expect, it } from "vite-plus/test";
-import type { PlanDetail } from "./api.ts";
+import type { PlanDetail } from "./api/index.ts";
 import SubmitSheet from "./SubmitSheet.vue";
 import { station } from "./fixtures.ts";
 

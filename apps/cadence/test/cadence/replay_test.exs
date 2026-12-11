@@ -57,11 +57,7 @@ defmodule Cadence.ReplayTest do
       })
 
     assert {:ok, _live_result} =
-             Cadence.process_and_persist_telemetry_ingress(
-               raw_evidence,
-               binding_set.binding_set_id,
-               binding_set.version
-             )
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(raw_evidence)
 
     live_sample_count = Repo.aggregate(TelemetrySampleRow, :count, :sample_id)
     live_latest_count = Repo.aggregate(TelemetryLatestValueRow, :count, :id)
@@ -207,18 +203,10 @@ defmodule Cadence.ReplayTest do
       })
 
     assert {:ok, _older_result} =
-             Cadence.process_and_persist_telemetry_ingress(
-               older_evidence,
-               binding_set.binding_set_id,
-               binding_set.version
-             )
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(older_evidence)
 
     assert {:ok, _newer_result} =
-             Cadence.process_and_persist_telemetry_ingress(
-               newer_evidence,
-               binding_set.binding_set_id,
-               binding_set.version
-             )
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(newer_evidence)
 
     scope =
       Scope.new(%{
@@ -270,11 +258,7 @@ defmodule Cadence.ReplayTest do
       })
 
     assert {:ok, _live_result} =
-             Cadence.process_and_persist_telemetry_ingress(
-               raw_evidence,
-               binding_set.binding_set_id,
-               binding_set.version
-             )
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(raw_evidence)
 
     assert {1, nil} =
              Repo.update_all(
@@ -320,11 +304,7 @@ defmodule Cadence.ReplayTest do
       RawEvidence.new(%{mission_id: "mission-alpha", raw: build_space_packet(42, 4, <<0, 33>>)})
 
     assert {:ok, _live_result} =
-             Cadence.process_and_persist_telemetry_ingress(
-               raw_evidence,
-               binding_set.binding_set_id,
-               binding_set.version
-             )
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(raw_evidence)
 
     assert {:ok, replay_run} =
              Replay.replay_telemetry_evidence(

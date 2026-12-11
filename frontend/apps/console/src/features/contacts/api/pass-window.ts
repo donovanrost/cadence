@@ -1,6 +1,6 @@
 import { requestPage, type ApiResult, type MissionId, type Unshown } from "@/api/index.ts";
-import { passReader, type Pass, type Passes } from "./api.ts";
-import { PASS_PAGE_LIMIT, passPageReader } from "./passList.ts";
+import { passReader, type Pass, type Passes } from "./passes.ts";
+import { PASS_PAGE_LIMIT, passPageReader } from "../passList.ts";
 
 /** One page of GET /passes; fetchPasses walks them (exported for decoder tests). */
 export const passesPageReader = passPageReader(passReader);

@@ -1,4 +1,4 @@
-import { decoders as d, request, type ApiResult, type Decoded, type MissionId } from "@/api";
+import { decoders as d, type Decoded } from "@/api";
 import {
   formatCount,
   formatHourMinute,
@@ -6,7 +6,7 @@ import {
   formatWeekdayDayMonth,
   formatWeekdayDay,
 } from "@/ui";
-import { planStates, type PlanState } from "./api.ts";
+import { planStates, type PlanState } from "./api/index.ts";
 
 /**
  * K1's day strip (DECISIONS #100, A14; ScheduleFlow §K1 day strip; api 901cd1e0d): the next 7 UTC
@@ -31,19 +31,6 @@ const dayRow = d.object({
 });
 export const planDaysReader = d.object({ days: d.array(dayRow, 14) });
 export type PlanDay = Decoded<typeof dayRow>;
-
-export function fetchPlanDays(
-  missionId: MissionId,
-  from: string,
-  to: string,
-  signal?: AbortSignal,
-): Promise<ApiResult<Decoded<typeof planDaysReader>>> {
-  return request(
-    `/missions/${encodeURIComponent(missionId)}/contact-plans/days?from=${from}&to=${to}`,
-    planDaysReader,
-    signal ? { signal } : {},
-  );
-}
 
 const DAY = 86_400_000;
 /** The strip's 7 UTC days, today first. */

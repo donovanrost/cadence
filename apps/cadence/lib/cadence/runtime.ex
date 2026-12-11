@@ -15,6 +15,35 @@ defmodule Cadence.Runtime do
   alias Cadence.Runtime.RealizedContactRuntimeSpec
   alias Cadence.Runtime.RelayHandoff
 
+  @typedoc """
+  What a partition owner returns for one raw evidence (`PartitionOwner.process_decoded/4`), with
+  `relayed_results` added by `RelayHandoff` when the evidence carried another craft's packets.
+
+  `outputs` are what the dispatched handlers produced, annotated with the mission-model basis,
+  plus the derived samples the semantic runtime computed; `semantic_result` is the semantic
+  runtime's verdict on them. Persistence accepts only `Cadence.Telemetry.Sample` outputs.
+  """
+  @type processing_result :: %{
+          required(:raw_evidence) => RawEvidence.t(),
+          required(:packet_records) => [Cadence.Protocol.PacketRecord.t()],
+          required(:relayed_packet_records) => [Cadence.Protocol.PacketRecord.t()],
+          required(:transfer_frame_records) => [Cadence.Protocol.TransferFrameRecord.t()],
+          required(:protocol_anomalies) => [Cadence.Protocol.ProtocolAnomaly.t()],
+          required(:resume_offset) => non_neg_integer() | nil,
+          required(:applied_through) => non_neg_integer() | nil,
+          required(:incomplete) =>
+            %{frame_bytes: non_neg_integer(), packet_octets: non_neg_integer()} | nil,
+          required(:scid_check) => map() | nil,
+          required(:dispatch_decisions) => [Cadence.ApplicationDispatch.DispatchDecision.t()],
+          required(:outputs) => [term()],
+          required(:semantic_result) => Cadence.SemanticRuntime.Result.t(),
+          required(:effect_ordinals) => %{optional(binary()) => pos_integer()},
+          required(:observation_context) => map(),
+          required(:alarm_rules) => map(),
+          required(:runtime_records) => map(),
+          optional(:relayed_results) => [map()]
+        }
+
   @doc "Drains local contacts and journals while database and archive resources remain available."
   def drain(namespace \\ ProcessNamespace.default()), do: Cadence.Runtime.Drain.run(namespace)
 
@@ -156,13 +185,13 @@ defmodule Cadence.Runtime do
   end
 
   @spec process_telemetry_ingress(RawEvidence.t()) ::
-          {:ok, Cadence.processing_result()} | {:error, term()}
+          {:ok, processing_result()} | {:error, term()}
   def process_telemetry_ingress(%RawEvidence{} = raw_evidence) do
     process_telemetry_ingress(ProcessNamespace.default(), raw_evidence)
   end
 
   @spec process_telemetry_ingress(ProcessNamespace.t(), RawEvidence.t()) ::
-          {:ok, Cadence.processing_result()} | {:error, term()}
+          {:ok, processing_result()} | {:error, term()}
   def process_telemetry_ingress(
         %ProcessNamespace{} = process_namespace,
         %RawEvidence{} = raw_evidence

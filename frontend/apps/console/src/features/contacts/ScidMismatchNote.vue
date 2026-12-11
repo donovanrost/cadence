@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { ApStatusMark } from "@/ui";
-import type { Pass } from "./api.ts";
+import type { Pass } from "./api/index.ts";
 import { scidMismatchIds, scidMismatchLines } from "./scidMismatch.ts";
 
 /** ux U81 §2: unlike U67's quiet note this isn't normal, so a caution line at full contrast. */

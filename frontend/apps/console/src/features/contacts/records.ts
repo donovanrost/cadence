@@ -1,5 +1,4 @@
-import type { MissionId } from "@/api/index.ts";
-import { decoders as d, request, type ApiResult, type Decoded } from "@/api/index.ts";
+import { decoders as d, type Decoded } from "@/api/index.ts";
 
 /**
  * L14 (api A11/A13): a pass's reservation and contact records for the drawer's Technical details,
@@ -51,20 +50,6 @@ export const reservationReader = d.object({
   }),
 });
 export type Reservation = Decoded<typeof reservationReader>;
-
-export function fetchReservation(
-  missionId: MissionId,
-  passId: string,
-  auditCursor: string | null = null,
-  signal?: AbortSignal,
-): Promise<ApiResult<Reservation>> {
-  const q = auditCursor ? `?audit_cursor=${encodeURIComponent(auditCursor)}` : "";
-  return request(
-    `/missions/${encodeURIComponent(missionId)}/passes/${encodeURIComponent(passId)}/reservation${q}`,
-    reservationReader,
-    signal ? { signal } : {},
-  );
-}
 
 const sides = (values: readonly string[]) => d.knownText(values);
 export const contactRecordReader = d.object({
@@ -145,17 +130,3 @@ export const contactRecordReader = d.object({
   truncated: d.boolean,
 });
 export type ContactRecord = Decoded<typeof contactRecordReader>;
-
-export function fetchContactRecord(
-  missionId: MissionId,
-  contactId: string,
-  revisionsCursor: string | null = null,
-  signal?: AbortSignal,
-): Promise<ApiResult<ContactRecord>> {
-  const q = revisionsCursor ? `?revisions_cursor=${encodeURIComponent(revisionsCursor)}` : "";
-  return request(
-    `/missions/${encodeURIComponent(missionId)}/contacts/${encodeURIComponent(contactId)}/record${q}`,
-    contactRecordReader,
-    signal ? { signal } : {},
-  );
-}

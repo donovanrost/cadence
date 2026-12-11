@@ -21,7 +21,7 @@ import {
   type Alternatives,
   type PlanDetail,
   type StationRef,
-} from "./api.ts";
+} from "./api/index.ts";
 import { bookingLook } from "./booking-state.ts";
 import type { SpacecraftName } from "./names.ts";
 import { overlapWords, type ListenerOverlap } from "@/features/contacts/listenerOverlap.ts";

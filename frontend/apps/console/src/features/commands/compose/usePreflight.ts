@@ -1,5 +1,6 @@
 import type { MissionId } from "@/api/index.ts";
-import { computed, onScopeDispose, shallowRef, watch, type Ref } from "vue";
+import { computed, shallowRef, watch, type Ref } from "vue";
+import { useDebounce } from "@/debounce.ts";
 import { useRemoteQuery } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
 import { fetchPreflight, type Draft } from "../groups/api/index.ts";
@@ -16,11 +17,11 @@ type Settled = Readonly<{ json: string; draft: Draft }>;
 export function usePreflight(missionId: Ref<MissionId>, draft: Ref<Draft | null>) {
   const json = computed(() => (draft.value ? JSON.stringify(draft.value) : null));
   const settled = shallowRef<Settled | null>(null);
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  const debounce = useDebounce(PREFLIGHT_DEBOUNCE_MS);
   watch(
     json,
     (next) => {
-      clearTimeout(timer);
+      debounce.cancel();
       const current = draft.value;
       if (next === null || current === null) {
         settled.value = null;
@@ -28,11 +29,10 @@ export function usePreflight(missionId: Ref<MissionId>, draft: Ref<Draft | null>
       }
       const commit = () => (settled.value = { json: next, draft: current });
       if (settled.value === null) commit();
-      else timer = setTimeout(commit, PREFLIGHT_DEBOUNCE_MS);
+      else debounce.run(commit);
     },
     { immediate: true },
   );
-  onScopeDispose(() => clearTimeout(timer));
 
   const query = useRemoteQuery(settled, (s, signal) =>
     fetchPreflight(missionId.value, s.draft, signal),

@@ -3,7 +3,7 @@ import type { MissionId } from "@/api/index.ts";
 import { computed } from "vue";
 import { useRemoteQuery } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
-import { fetchPassTechnical } from "./api.ts";
+import { fetchPassTechnical } from "./api/index.ts";
 
 /**
  * The selected pass's own Technical details (ux U50): second connections refused while its own

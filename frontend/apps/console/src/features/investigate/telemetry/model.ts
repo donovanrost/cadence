@@ -1,4 +1,4 @@
-import { pointIdParam, type PointId } from "@/api/index.ts";
+import { csvText, pointIdParam, type PointId } from "@/api/index.ts";
 import type { OpState } from "@/ui";
 import { isHistorical, pointLimits, type TelemetryPoint } from "@/features/telemetry/index.ts";
 
@@ -68,6 +68,6 @@ export function toCsv(
 ): string {
   const lines = [...rows]
     .sort((a, b) => b.t - a.t)
-    .map((r) => `${new Date(r.t).toISOString()},${pointId},${r.min},${r.mean},${r.max}`);
-  return ["time,point,min,mean,max", ...lines].join("\n");
+    .map((r) => [new Date(r.t).toISOString(), pointId, r.min, r.mean, r.max]);
+  return csvText([["time", "point", "min", "mean", "max"], ...lines], "\n");
 }

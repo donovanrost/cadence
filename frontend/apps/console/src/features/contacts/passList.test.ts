@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { decode } from "@/api/index.ts";
 import { unshownWords } from "@/features/now/unshown.ts";
-import { passesPageReader } from "./passes-api.ts";
+import { passesPageReader } from "./api/index.ts";
 
 const pass = (id: string, o: Record<string, unknown> = {}) => ({
   id,

@@ -4,7 +4,7 @@ import type { RouteLocationRaw } from "vue-router";
 import { computed } from "vue";
 import { useRemoteQuery } from "@/api";
 import { ApCallout, plural, formatHourMinute } from "@/ui";
-import { byAuthor, fetchRepair, stationCode, type PlanSummary } from "./api.ts";
+import { byAuthor, fetchRepair, stationCode, type PlanSummary } from "./api/index.ts";
 
 /**
  * U28: K1 never opens a repair proposal; it says one is open for the day and links to K2, which

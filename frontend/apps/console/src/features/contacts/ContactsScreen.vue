@@ -28,7 +28,7 @@ import { useCommandAccess } from "@/features/commands/index.ts";
 import FindingsPanel from "./FindingsPanel.vue";
 import { findingsMeta, useFindings } from "./findings.ts";
 import { usePasses } from "./usePasses.ts";
-import { fetchStations, type Pass } from "./api.ts";
+import { fetchStations, type Pass } from "./api/index.ts";
 import { contactsSections } from "./sections.ts";
 import { useSelectedPass } from "./useSelectedPass.ts";
 import { useRemoteQuery } from "@/api/index.ts";

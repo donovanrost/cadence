@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { ApListRow, ApPanel, useNow, craftName } from "@/ui";
-import { reasonText, type PlanDetail } from "./api.ts";
+import { reasonText, type PlanDetail } from "./api/index.ts";
 import BookingIssues from "./BookingIssues.vue";
 import { isBooking, rejectedRows } from "./booking-state.ts";
 import { expiredRows } from "./offer-clock.ts";

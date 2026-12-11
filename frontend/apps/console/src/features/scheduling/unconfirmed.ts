@@ -1,5 +1,5 @@
 import { formatCount, plural, craftName, formatWhen } from "@/ui";
-import { stationCode, type PlanDetail } from "./api.ts";
+import { stationCode, type PlanDetail } from "./api/index.ts";
 import type { SpacecraftName } from "./names.ts";
 
 /** One unconfirmed pass, as listed and as handed to the `row-actions` slot (U32, fe-setup). */

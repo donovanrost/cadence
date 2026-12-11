@@ -21,7 +21,7 @@ import {
   contactStateWord,
   sourceLabel,
 } from "@/features/scheduling/index.ts";
-import type { Pass } from "./api.ts";
+import type { Pass } from "./api/index.ts";
 import { replanLink } from "./replanLink.ts";
 import { passWindowText } from "./passWindow.ts";
 import AttentionBlock from "./AttentionBlock.vue";

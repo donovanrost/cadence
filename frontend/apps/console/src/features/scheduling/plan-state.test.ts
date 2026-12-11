@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 // Static, not `await import` in a test body: the module's transform and load counted against the
 // 5 s test timeout and timed out under load (devops' flake tracker, 11-17).
-import { planDetailReader, plansReader, type Draft, type PlanSummary } from "./api.ts";
+import { planDetailReader, plansReader, type Draft, type PlanSummary } from "./api/index.ts";
 import { planView } from "./plan-state.ts";
 
 const NO_GAPS = { spacecraft_uncovered: 0, contacts_short: 0, gaps: 0 };

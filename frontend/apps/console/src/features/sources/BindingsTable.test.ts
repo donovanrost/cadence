@@ -2,7 +2,8 @@ import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vite-plus/test";
 import { createMemoryHistory, createRouter } from "vue-router";
 import type { MissionBinding } from "./api/index.ts";
-import MissionBindingsTable from "./MissionBindingsTable.vue";
+import type { BindingRow } from "./bindings.ts";
+import BindingsTable from "./BindingsTable.vue";
 
 function rows(): MissionBinding[] {
   const bind = (id: string, logical: string, shared: boolean): MissionBinding =>
@@ -24,8 +25,15 @@ function render(props: { canManage: boolean; platformAdmin: boolean }) {
       { path: "/s/:sourceId", name: "setup.data-sources", component: { render: () => null } },
     ],
   });
-  return mount(MissionBindingsTable, {
-    props: { rows: rows(), ...props },
+  return mount(BindingsTable, {
+    props: {
+      rows: rows(),
+      canSwitch: (b: BindingRow) => (b.shared ? props.platformAdmin : props.canManage),
+      reads: (b: BindingRow) => ({
+        label: "Cadence managed store",
+        to: { name: "setup.data-sources" as const, params: { sourceId: b.id } },
+      }),
+    },
     global: { plugins: [router] },
     attachTo: document.body,
   });

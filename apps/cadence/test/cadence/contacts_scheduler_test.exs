@@ -83,7 +83,7 @@ defmodule Cadence.ContactsSchedulerTest do
     assert realized_contact.lifecycle_state == :active
     assert realized_contact.clock_mode == :live
 
-    assert {:ok, snapshot} = Cadence.realized_contact_snapshot(mission_id, "due-contact_run")
+    assert {:ok, snapshot} = Runtime.realized_contact_snapshot(mission_id, "due-contact_run")
     assert snapshot.clock_mode == :live
     assert DateTime.compare(snapshot.initial_time, reference_time) == :eq
   end

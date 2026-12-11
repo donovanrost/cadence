@@ -20,7 +20,7 @@ import {
   startDraft,
   type Acknowledgement,
   type PlanDetail,
-} from "./api.ts";
+} from "./api/index.ts";
 import { openProposal, planOfDay, planView } from "./plan-state.ts";
 import { reviewOps, runReview, type ReviewAct } from "./review-run.ts";
 

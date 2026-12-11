@@ -4,7 +4,7 @@ import { describeApiError, usePagedQuery } from "@/api";
 import { failureOutcome } from "@/features/changes/index.ts";
 import { useSession } from "@/shell/index.ts";
 import { refreshUnreadNotices } from "@/shell/unread-notices.ts";
-import { ApButton, ApPanel, ApRemote, formatCount, plural } from "@/ui";
+import { ApPanel, ApRemote, plural, PagedMore } from "@/ui";
 import NoticeRow from "./NoticeRow.vue";
 import { fetchNoticesPage, markNoticeRead } from "./api.ts";
 
@@ -78,23 +78,13 @@ async function markRead(id: string) {
             @read="markRead(n.id)"
           />
         </ul>
-        <div
-          class="flex flex-wrap items-center gap-3 border-t border-hairline px-4 py-2.5 text-sm text-text-3"
-        >
-          <span>{{ formatCount(page.items.length) }} shown</span>
-          <ApButton
-            size="compact"
-            :disabled="list.moreBusy.value || page.next === null"
-            :disabled-reason="list.moreBusy.value ? 'Loading…' : 'No more notices'"
-            @click="list.more"
-            >Load more</ApButton
-          >
-          <span role="alert" class="text-caution-text">{{
-            list.moreError.value
-              ? `Couldn't load more: ${describeApiError(list.moreError.value)}`
-              : ""
-          }}</span>
-        </div>
+        <PagedMore
+          class="border-t border-hairline px-4 py-2.5"
+          :query="list"
+          :shown="page.items.length"
+          :has-more="page.next !== null"
+          end-reason="No more notices"
+        />
       </template>
     </ApRemote>
   </ApPanel>

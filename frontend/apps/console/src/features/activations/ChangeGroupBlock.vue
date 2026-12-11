@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useId } from "vue";
 import { usePagedQuery, type PageFetcher } from "@/api/index.ts";
-import { ApButton, ApCallout, ApTag, formatCount, craftName } from "@/ui";
+import { ApButton, ApCallout, ApTag, formatCount, craftName, PagedMore } from "@/ui";
 import {
   firstStartLine,
   groupHeading,
@@ -90,23 +90,13 @@ function toggle() {
     >
       <li v-for="craft in shown.items" :key="craft.spacecraft_id">{{ craftName(craft.name) }}</li>
     </ul>
-    <div v-if="shown && shown.next !== null" class="flex flex-wrap items-center gap-3">
-      <span class="font-mono text-xs text-text-3 uppercase">
-        Showing {{ formatCount(shown.items.length) }} of {{ formatCount(group.count) }}
-      </span>
-      <ApButton
-        size="compact"
-        variant="ghost"
-        :disabled="names.moreBusy.value"
-        disabled-reason="Loading…"
-        @click="names.more()"
-        >Load more</ApButton
-      >
-      <!-- U72, B6: mounted with the row, before any failure, so a failed Load more is announced. -->
-      <span role="alert" class="text-sm text-caution-text">{{
-        names.moreError.value ? "More names couldn't load. Try Load more again." : ""
-      }}</span>
-    </div>
+    <PagedMore
+      v-if="shown && shown.next !== null"
+      :query="names"
+      :shown="shown.items.length"
+      :total="group.count"
+      :has-more="true"
+    />
     <p
       v-if="expanded && names.state.value.status === 'loading'"
       role="status"

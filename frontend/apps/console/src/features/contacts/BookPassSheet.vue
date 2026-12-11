@@ -18,9 +18,10 @@ import {
   craftLabel,
 } from "@/ui";
 import RoutePicker from "./RoutePicker.vue";
-import { fetchRoutes, rangePresets, uplinkBlock, viaWords, windowProblem } from "./routes.ts";
+import { rangePresets, uplinkBlock, viaWords, windowProblem } from "./routes.ts";
+import { fetchRoutes } from "./api/index.ts";
 import type { FleetSpacecraft } from "@/features/fleet/index.ts";
-import type { Pass } from "./api.ts";
+import type { Pass } from "./api/index.ts";
 import {
   confirmLine,
   emptyWords,
@@ -29,14 +30,13 @@ import {
   offerBlocked,
   outcomeWords,
   providerWords,
-  reserveOffer,
-  searchOffers,
   stationWords,
   windowWords,
   type Offer,
   type Reserve,
   type Search,
 } from "./singleBookings.ts";
+import { reserveOffer, searchOffers } from "./api/index.ts";
 import ListenerOverlapNote from "./ListenerOverlapNote.vue";
 import NoPredictedPassNote from "@/features/scheduling/NoPredictedPassNote.vue";
 import { geometryLine } from "@/features/scheduling/geometry.ts";

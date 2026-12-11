@@ -108,7 +108,6 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
 
     Mix.shell().info(
       "Architecture dependency boundaries: " <>
-        "#{Map.get(counts, :root_facade, 0)} root-facade edges, " <>
         "#{Map.get(counts, :persistence_schema, 0)} schema edges, " <>
         "#{Map.get(counts, :context_schema, 0)} cross-context row edges, " <>
         "#{Map.get(counts, :context_direction, 0)} reverse-context edges, " <>

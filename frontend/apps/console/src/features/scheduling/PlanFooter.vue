@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { ApButton, ApStatStrip, ApStatTile } from "@/ui";
-import type { PlanDetail } from "./api.ts";
+import type { PlanDetail } from "./api/index.ts";
 import { isBooking, rejectedRows } from "./booking-state.ts";
 import { planPrimary } from "./plan-primary.ts";
 import type { Because } from "./review-words.ts";

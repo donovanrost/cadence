@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api/index.ts";
 import { contactState, contactStateWord } from "@/features/scheduling/index.ts";
 import { passStatus } from "./gantt.ts";
-import { passesPageReader } from "./passes-api.ts";
+import { passesPageReader } from "./api/index.ts";
 import { contactTrail } from "./trail.ts";
 
 /**

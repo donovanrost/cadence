@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { PlanDetail } from "./api.ts";
+import type { PlanDetail } from "./api/index.ts";
 import { planHeaderTail } from "./plan-primary.ts";
 import { unconfirmedView } from "./unconfirmed.ts";
 import { station } from "./fixtures.ts";

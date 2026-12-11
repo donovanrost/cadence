@@ -54,7 +54,7 @@ flowchart TD
   subgraph T3[Tier 3 · consolidation]
     F1{{F1 kit formatters ◆}}; F3[F3 attention endpoints]; F4a[F4a severity + value words]; F4b[F4b identity labels]
     F2a[[F2a format codemod ■]]; F2b[[F2b format codemod ■]]; F2c[[F2c format codemod ■]]
-    F5a[F5a ApLoadMore]; F5b[F5b CSV, debounce, menu, tables]
+    F5a[F5a ApLoadMore]; F5b[F5b CSV, debounce, menu, tables]; F5c[F5c debounce leftovers]
     F6a{{F6a endpoint placement ◆}}; F6b[F6b endpoints batch]; F6c[F6c endpoints batch]
     E1[E1 root Cadence facade]; E2[E2 Dashboards facade]; E3[E3 ProcessNamespace]
     B3b{{B3b shared segment store ◆}}; E4[[E4 param helpers ■]]
@@ -70,8 +70,8 @@ flowchart TD
   F2a-->F5a & F5b & F6a; F2b-->F5a & F5b & F6a; F2c-->F5a & F5b & F6a
   F6a-->F6b & F6c
   M1-->E1; D1-->E2; B3a-->B3b
-  E1-->E4; E2-->E4; E3-->E4; B2-->E4; B3b-->E4; M1-->E4
-  E4-->M2; F5a-->M2; F5b-->M2; F6b-->M2; F6c-->M2
+  E1-->D6; D6-->T1; T1-->E4; E2-->E4; E3-->E4; B2-->E4; B3b-->E4; M1-->E4
+  E4-->M2; F5a-->M2; F5b-->F5c; F6c-->F5c; F5c-->M2; F6b-->M2; F6c-->M2
   M2-->X1
 ```
 
@@ -576,6 +576,12 @@ Added after B1 (see `cleanup/nodes/B1.md`).
 - `sources/MissionBindingsTable.vue` and `sources/SourceBindings.vue` duplicate one table: make it
   one component.
 
+## F5c: Remaining debounce timers · S · deps: F5b, F6c · area: console
+Added after F5b. Replace the hand-written debounce timers F5b left with `useDebounce` /
+`createDebouncer` from `src/debounce.ts`: `catalog/useRolloutDryRun`,
+`dashboards/directory/DirectoryToolbar`, `dashboards/editor/EditSection`, `shell/counts`. Grep for
+any other `setTimeout`-based debounce, and convert only the true debounces. Keep timings.
+
 ## F6a: Endpoint placement ◆ · M · deps: F2a, F2b, F2c · area: console
 - Rule 3 says one function per endpoint in `features/<area>/api.ts`. Today about 60 non-`api.ts`
   files call `request()` directly, many apparently moved there to get under the 400-line gate.
@@ -639,7 +645,33 @@ Added after B1 (see `cleanup/nodes/B1.md`).
   B3b2.
 - Run every test under both archives' test folders.
 
-## E4: Shared param helpers ■ · M · deps: E1, E2, E3, B2, B3b, M1 · area: platform
+## D6: Third dead-code pass (E1 leftovers) · S-M · deps: E1 · area: platform
+Added after E1 (see `cleanup/nodes/E1.md` follow-ups).
+- With the root facade gone, `IngressTestSupport`'s binding-set decode and dispatch path is used
+  only by `process_telemetry_ingress_test.exs` and a few persistence tests. Check whether
+  `ApplicationDispatch.Dispatcher` (and what only it uses) still has a production caller. If not,
+  it's dead per DEC-ORCH-1: delete it, its tests, and the helper path.
+- `Runtime.processing_result()` describes the old shape; real runtime results carry
+  `semantic_result`. Make the type match what `Runtime` returns, and fix specs that use it.
+- `profiler_test.exs` exercises the test helper's profiled composition, not production ingress.
+  Point it at the production path or delete it, whichever keeps a real check.
+- Rerun `cleanup/scripts/dead_modules_xref.exs` for anything new that E1, E2 and B3b left dead,
+  and apply AGENT_GUIDE rule 2.
+
+## T1: Test hygiene after D6 · S · deps: D6 · area: platform
+Added after D6 (see `cleanup/nodes/D6.md`).
+- Since `MissionReadModelFixtures` activates a binding set, the HTTP 422 `no_active_binding_set`
+  path of the dev ingest routes has no controller test. Add one against a mission with no
+  activation.
+- Activating in tests whose mission has no mission row logs a `mission_events_org_mission_fk`
+  constraint error from `DomainFactConsumer`, and the consumer restarts. Make the fixtures
+  create the mission row, or make the activation path not emit for a missing mission, whichever
+  is correct for production (read how production creates missions first). The tests must log no
+  constraint errors.
+- `ProcessDataCase` leaves the mission runtime running at test end. Stop it in `on_exit`, as
+  `RuntimeCase` does.
+
+## E4: Shared param helpers ■ · M · deps: T1, D6, E1, E2, E3, B2, B3b, M1 · area: platform
 - `defp optional_string` appears about 27 times and `defp blank_to_nil` about 20, across contexts
   and controllers.
 - Group the copies by actual behaviour; they may differ (trim or not, empty-list handling, …).
@@ -650,7 +682,7 @@ Added after B1 (see `cleanup/nodes/B1.md`).
 - Added after D5: make `defp` the public functions that only their own module calls (list in
   `cleanup/nodes/D5.md`, "used only inside their own module"), after re-checking each.
 
-## M2: Milestone 2 · deps: E4, F5a, F5b, F6b, F6c · orchestrator
+## M2: Milestone 2 · deps: E4, F5a, F5c, F6b, F6c · orchestrator
 Full local gate, then CI dispatch on `cleanup/integration`. BF-n until green.
 
 ## X1: Remove the scaffolding · S · deps: M2 · area: platform

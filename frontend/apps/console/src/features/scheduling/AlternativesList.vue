@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { RemoteState } from "@/api";
 import { ApButton, ApEmptyState, ApRemote, plural, formatHourMinuteRange } from "@/ui";
-import { distinctWindows, stationCode, type Alternative, type Alternatives } from "./api.ts";
+import { distinctWindows, stationCode, type Alternative, type Alternatives } from "./api/index.ts";
 import { gapEffect } from "./focus-day.ts";
 import { geometryLine } from "./geometry.ts";
 import NoPredictedPassNote from "./NoPredictedPassNote.vue";

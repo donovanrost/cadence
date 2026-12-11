@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { missionId as missionIdReader } from "@/api/index.ts";
 import type { ApiError } from "@/api";
-import { fetchTemplate } from "./api.ts";
+import { fetchTemplate } from "./api/index.ts";
 import { stateChangedLine, transitionFailure, verbsFor } from "./lifecycle.ts";
 
 /** Fixtures: plans/planning-verbs.md L2, as api agreed 11-13. */

@@ -60,7 +60,7 @@ defmodule Cadence.Runtime.ManagedApplicationRuntimeTest do
         raw: build_space_packet(42, 1, <<0, 7>>)
       })
 
-    assert {:ok, result} = Cadence.process_telemetry_ingress(raw_evidence)
+    assert {:ok, result} = Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence)
     assert result.outputs == []
 
     assert Repo.aggregate(ManagedCapabilityRecordRow, :count, :capability_record_id) == 2
@@ -156,7 +156,9 @@ defmodule Cadence.Runtime.ManagedApplicationRuntimeTest do
         raw: build_space_packet(42, 1, <<0, 9>>)
       })
 
-    assert {:ok, first_result} = Cadence.process_telemetry_ingress(raw_evidence)
+    assert {:ok, first_result} =
+             Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence)
+
     assert first_result.outputs == []
 
     assert {:ok, armed_snapshot} =
@@ -192,7 +194,9 @@ defmodule Cadence.Runtime.ManagedApplicationRuntimeTest do
 
     assert Enum.any?(timer_events, &(&1.event_kind == "canceled"))
 
-    assert {:ok, second_result} = Cadence.process_telemetry_ingress(raw_evidence)
+    assert {:ok, second_result} =
+             Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence)
+
     assert Enum.map(second_result.outputs, & &1.point_name) == ["HK.counter"]
   end
 

@@ -2,7 +2,7 @@ import type { MissionId } from "@/api/index.ts";
 import { computed, type Ref } from "vue";
 import { useRemoteQuery, type StationId } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
-import { fetchStations, type GroundStation } from "./api.ts";
+import { fetchStations, type GroundStation } from "./api/index.ts";
 import type { StationInfo, StationLookup } from "./readiness.ts";
 
 /**

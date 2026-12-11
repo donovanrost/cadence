@@ -320,7 +320,7 @@ from one node to many nodes:
   `Cadence.Telemetry.RuntimeHealth` now provides the process-local read model,
   while the architecture guard only prevents obvious polling regressions.
 - A future ops/runtime UI or API surface should expose
-  `Cadence.runtime_health_snapshot/0` for operators. That surface should be
+  `Cadence.Telemetry.RuntimeHealth.snapshot/0` for operators. That surface should be
   labeled as node-local/process-local, should not create a durable health table,
   and should remain separate from mission setup pages.
 - Contact scheduling should wire dashboards or alerts from the scheduler

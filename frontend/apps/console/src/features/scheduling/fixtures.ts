@@ -1,5 +1,5 @@
 import { decode, stationRef, type StationRef } from "@/api/index.ts";
-import type { PlanPass } from "./api.ts";
+import type { PlanPass } from "./api/index.ts";
 
 type Booking = NonNullable<PlanPass["booking"]>;
 

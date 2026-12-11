@@ -213,6 +213,15 @@ defmodule CadenceWeb.MissionReadModelFixtures do
     assert {:ok, persisted_binding_set} =
              Cadence.Governance.persist_binding_set(organization_id, binding_set)
 
+    assert {:ok, _activation} =
+             Cadence.ActivationFixtures.activate_binding_set(
+               organization_id,
+               mission_id,
+               persisted_binding_set.binding_set_id,
+               persisted_binding_set.version,
+               []
+             )
+
     assert {:ok, ^counter_limit} = Cadence.Limits.persist_limit_definition(counter_limit)
     assert {:ok, ^voltage_limit} = Cadence.Limits.persist_limit_definition(voltage_limit)
 
@@ -228,10 +237,8 @@ defmodule CadenceWeb.MissionReadModelFixtures do
              )
 
     assert {:ok, _result} =
-             Cadence.process_and_persist_telemetry_ingress(
-               raw_evidence_fixture(mission_id, "sc-001", 30, 50, 1_700_090_100),
-               persisted_binding_set.binding_set_id,
-               persisted_binding_set.version
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
+               raw_evidence_fixture(mission_id, "sc-001", 30, 50, 1_700_090_100)
              )
 
     assert {:ok, _mission} = Cadence.Missions.fetch_mission(organization_id, mission_id)

@@ -12,6 +12,7 @@ defmodule Cadence.TestSupport.TCPContactFixture do
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact}
   alias Cadence.Repo
+  alias Cadence.Runtime
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
@@ -94,8 +95,7 @@ defmodule Cadence.TestSupport.TCPContactFixture do
       )
 
     {:ok, snapshot} =
-      Cadence.path_runtime_snapshot(
-        organization_id,
+      Runtime.path_runtime_snapshot(
         mission_id,
         contact.realized_contact_id,
         "bp-downlink-" <> id

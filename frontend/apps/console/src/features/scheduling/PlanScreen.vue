@@ -5,7 +5,7 @@ import { useRoute } from "vue-router";
 import { canAdministerOrganization, TakeoverHeader, useMissionScope, useSession } from "@/shell";
 import type { ApiError } from "@/api";
 import { ApButton, ApCallout, ApStationBar, OutcomeCallout, useNow, formatIsoDay } from "@/ui";
-import { draftedByOther, editableStates, type Acknowledgement } from "./api.ts";
+import { draftedByOther, editableStates, type Acknowledgement } from "./api/index.ts";
 import DayNav from "./DayNav.vue";
 import DemandPanel from "./DemandPanel.vue";
 import FocusPanel from "./FocusPanel.vue";

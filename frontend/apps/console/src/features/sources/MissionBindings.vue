@@ -7,7 +7,7 @@ import { ApCallout, ApPanel, ApRemote } from "@/ui";
 import type { DataSource } from "./api/index.ts";
 import BindingHistorySheet from "./BindingHistorySheet.vue";
 import BindingSwitchSheet from "./BindingSwitchSheet.vue";
-import MissionBindingsTable from "./MissionBindingsTable.vue";
+import BindingsTable from "./BindingsTable.vue";
 import { fetchMissionBindings, type MissionBinding } from "./api/index.ts";
 import PlatformSwitchSheet from "./PlatformSwitchSheet.vue";
 import { ADMIN_ONLY, PLATFORM_HIDDEN, visibleBindings } from "./platform.ts";
@@ -33,6 +33,12 @@ const platform = ref<InstanceType<typeof PlatformSwitchSheet> | null>(null);
 const history = ref<InstanceType<typeof BindingHistorySheet> | null>(null);
 const rows = (all: readonly MissionBinding[]) => visibleBindings(all, showPlatform.value);
 const sharedCount = (all: readonly MissionBinding[]) => all.filter((b) => b.shared).length;
+/** A mission's own binding: mission operators; a platform-wide one: platform admins in admin mode. */
+const canSwitch = (b: MissionBinding) => (b.shared ? platformAdmin.value : props.canManage);
+const readsFrom = (b: MissionBinding) => ({
+  label: b.data_source.display_name,
+  to: { name: "setup.data-sources" as const, params: { sourceId: b.data_source.id } },
+});
 const target = (b: MissionBinding) => ({
   id: b.id,
   logical_source: b.logical_source,
@@ -69,10 +75,10 @@ function done(n: { tone: "nominal" | "crit"; text: string }) {
           Show platform bindings ({{ sharedCount(value) }})
         </label>
         <p v-if="!showPlatform" class="m-0 px-4 py-2 text-sm text-text-3">{{ PLATFORM_HIDDEN }}</p>
-        <MissionBindingsTable
+        <BindingsTable
           :rows="rows(value)"
-          :can-manage="canManage"
-          :platform-admin="platformAdmin"
+          :can-switch="canSwitch"
+          :reads="readsFrom"
           @switch="openSwitch"
           @history="history?.open($event)"
         />

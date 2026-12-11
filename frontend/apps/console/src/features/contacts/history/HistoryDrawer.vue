@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { MissionId, Scid } from "@/api/index.ts";
 import { ApEmptyState, ApPanel } from "@/ui";
-import type { Pass } from "../api.ts";
+import type { Pass } from "../api/index.ts";
 import type { HandStartedContact } from "../handStarted.ts";
 import SelectedPassPanel from "../SelectedPassPanel.vue";
 import ContactRecordPanel from "../ContactRecordPanel.vue";

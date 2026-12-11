@@ -87,13 +87,21 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
 
     assert persisted_binding_set.binding_set_id == binding_set.binding_set_id
     assert persisted_binding_set.organization_id == organization_id
+
+    assert {:ok, _activation} =
+             Cadence.ActivationFixtures.activate_binding_set(
+               organization_id,
+               mission_id,
+               persisted_binding_set.binding_set_id,
+               persisted_binding_set.version,
+               []
+             )
+
     assert {:ok, ^limit_definition} = Cadence.Limits.persist_limit_definition(limit_definition)
 
     assert {:ok, _result} =
-             Cadence.process_and_persist_telemetry_ingress(
-               raw_evidence_fixture(mission_id, 42, 1, 30, 1_700_060_100),
-               binding_set.binding_set_id,
-               binding_set.version
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
+               raw_evidence_fixture(mission_id, 42, 1, 30, 1_700_060_100)
              )
 
     assert {:ok, limit_run} = Cadence.Limits.evaluate(mission_id)
@@ -102,7 +110,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
     mission_events = MissionEventReads.list_for_mission(organization_id, mission_id, limit: 10)
 
     assert MapSet.new(Enum.map(mission_events, & &1.kind)) ==
-             MapSet.new([:limit_violation, :scheduled_contact_canceled])
+             MapSet.new([:limit_violation, :scheduled_contact_canceled, :binding_set_activated])
 
     limit_event = Enum.find(mission_events, &(&1.kind == :limit_violation))
     contact_event = Enum.find(mission_events, &(&1.kind == :scheduled_contact_canceled))
@@ -130,16 +138,16 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
     assert contact_event.summary == "weather"
     assert contact_event.scheduled_contact_id == scheduled_contact.scheduled_contact_id
 
-    assert mission_event_count(mission_id) == 2
-    assert {2, _rows} = delete_mission_events(mission_id)
+    assert mission_event_count(mission_id) == 3
+    assert {3, _rows} = delete_mission_events(mission_id)
 
     assert {:ok, _mission} = Cadence.Missions.fetch_mission(organization_id, mission_id)
-    assert {:ok, 2} = MissionEvents.rebuild(mission_id)
+    assert {:ok, 3} = MissionEvents.rebuild(mission_id)
 
     rebuilt_events = MissionEventReads.list_for_mission(organization_id, mission_id, limit: 10)
 
     assert MapSet.new(Enum.map(rebuilt_events, & &1.kind)) ==
-             MapSet.new([:limit_violation, :scheduled_contact_canceled])
+             MapSet.new([:limit_violation, :scheduled_contact_canceled, :binding_set_activated])
   end
 
   test "projects managed action requests into mission events", %{
@@ -171,7 +179,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
         raw: build_space_packet(42, 1, <<0, 7>>)
       })
 
-    assert {:ok, _result} = Cadence.process_telemetry_ingress(raw_evidence)
+    assert {:ok, _result} = Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence)
 
     [runtime_event] =
       MissionEventReads.list_for_mission(

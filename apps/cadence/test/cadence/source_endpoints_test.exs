@@ -1,5 +1,5 @@
 defmodule Cadence.SourceEndpointsTest do
-  use Cadence.DataCase, async: false
+  use Cadence.RuntimeCase, async: false
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
   alias Cadence.Ingress.RawEvidence
@@ -39,7 +39,7 @@ defmodule Cadence.SourceEndpointsTest do
       })
 
     assert {:ok, result} =
-             Cadence.process_telemetry_ingress(
+             Cadence.IngressTestSupport.process_telemetry_ingress_under(
                raw_evidence,
                telemetry_binding_set(@organization_id, @mission_id)
              )

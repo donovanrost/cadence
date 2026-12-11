@@ -1,5 +1,5 @@
 import { formatCount } from "@/ui";
-import type { Pass } from "./api.ts";
+import type { Pass } from "./api/index.ts";
 
 /**
  * ux U67: bytes at the end of a pass that didn't form a complete frame or packet. A stream that

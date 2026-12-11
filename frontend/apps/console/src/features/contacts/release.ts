@@ -1,6 +1,5 @@
-import type { MissionId } from "@/api/index.ts";
-import { decoders as d, describeApiError, detailsOf, isError, request } from "@/api/index.ts";
-import { passReader, reservationStates } from "./api.ts";
+import { decoders as d, describeApiError, detailsOf, isError } from "@/api/index.ts";
+import { reservationStates } from "./api/index.ts";
 
 /**
  * D2 Release (contacts.md §Contact drawer D2 actions): cancels the booking at the provider. U20
@@ -16,30 +15,6 @@ const failed = d.object({
   state: d.optional(d.nullable(d.known(reservationStates))),
 });
 const noStop = (s: string) => s.trim().replace(/[.!?]+$/, "");
-
-export async function releasePass(
-  missionId: MissionId,
-  passId: string,
-  expectedRevision: number,
-  provider: string,
-  bookedBy: string | null = null,
-): Promise<ReleaseOutcome> {
-  const r = await request(
-    `/missions/${encodeURIComponent(missionId)}/passes/${encodeURIComponent(passId)}/release`,
-    passReader,
-    { method: "POST", body: { expected_provider_revision: expectedRevision } },
-  );
-  if (r.ok)
-    return {
-      tone: "info",
-      text:
-        // ux (U20): say what the server knows, never just "Released."
-        r.value.state === "canceled"
-          ? `${provider} accepted the cancel. The pass leaves the plan.`
-          : `Cancel sent to ${provider}. It hasn't confirmed yet.`,
-    };
-  return releaseErrorWords(r.error, provider, bookedBy);
-}
 
 /**
  * Who may release (DECISIONS #78): an off-plan booking's own operator or an org admin; a planned

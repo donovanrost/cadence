@@ -2,6 +2,7 @@ defmodule Cadence.Dev.ReflectOrbital.LiveContacts do
   @moduledoc "Continuous local downlinks for Earendil demos and scale runs."
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact, ScheduledContact}
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
+  alias Cadence.Runtime
   alias Cadence.Runtime.MissionRuntime
 
   def run(duration_seconds, scids \\ Enum.to_list(1..10), opts \\ [])
@@ -59,8 +60,7 @@ defmodule Cadence.Dev.ReflectOrbital.LiveContacts do
         )
 
       {:ok, snapshot} =
-        Cadence.path_runtime_snapshot(
-          F.organization_id(),
+        Runtime.path_runtime_snapshot(
           F.mission_id(),
           realized.realized_contact_id,
           path.path_id

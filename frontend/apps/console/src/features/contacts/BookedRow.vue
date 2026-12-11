@@ -5,7 +5,7 @@ import type { RouteLocationRaw } from "vue-router";
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
 import { useRemoteQuery } from "@/api/index.ts";
-import { fetchPass, type Pass } from "./api.ts";
+import { fetchPass, type Pass } from "./api/index.ts";
 import { planRoute, requirementRoute } from "./planLinks.ts";
 
 /**

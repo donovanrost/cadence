@@ -1,5 +1,5 @@
 import type { RouteLocationRaw } from "vue-router";
-import type { Pass } from "./api.ts";
+import type { Pass } from "./api/index.ts";
 
 const DAY_MS = 86_400_000;
 

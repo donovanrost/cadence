@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ApButton, ApEmptyState, ApPanel, ApTable, ApTag, type ApColumn } from "@/ui";
-import { ruleText, sortedTemplates, type PlanningSummary } from "./api.ts";
+import { ruleText, sortedTemplates, type PlanningSummary } from "./api/index.ts";
 
 /** P2 Templates with the rule in words (ContactPlanning.md). */
 defineProps<{ summary: PlanningSummary }>();

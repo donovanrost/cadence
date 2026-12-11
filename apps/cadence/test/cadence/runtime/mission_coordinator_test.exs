@@ -75,7 +75,7 @@ defmodule Cadence.Runtime.MissionCoordinatorTest do
         raw: build_space_packet(42, 1, <<0, 7>>)
       })
 
-    assert {:ok, result_v1} = Cadence.process_telemetry_ingress(raw_evidence)
+    assert {:ok, result_v1} = Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence)
     assert Enum.map(result_v1.outputs, & &1.point_name) == ["HK.counter"]
     assert result_v1.raw_evidence.source_endpoint_ref == source_endpoint.source_endpoint_id
     assert result_v1.observation_context.mission_id == mission_id
@@ -98,7 +98,7 @@ defmodule Cadence.Runtime.MissionCoordinatorTest do
                binding_set_v2.version
              )
 
-    assert {:ok, result_v2} = Cadence.process_telemetry_ingress(raw_evidence)
+    assert {:ok, result_v2} = Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence)
     assert Enum.map(result_v2.outputs, & &1.point_name) == ["THERMAL.counter"]
 
     assert {:ok, partition_snapshot_v2} =
@@ -122,7 +122,9 @@ defmodule Cadence.Runtime.MissionCoordinatorTest do
       assert {:ok, %{generation: 2, binding_set_version: 2}} =
                Runtime.MissionCoordinator.partition_snapshot(mission_id, key)
 
-      assert {:ok, result_after_restart} = Cadence.process_telemetry_ingress(raw_evidence)
+      assert {:ok, result_after_restart} =
+               Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence)
+
       assert Enum.map(result_after_restart.outputs, & &1.point_name) == ["THERMAL.counter"]
     after
       :telemetry.detach(handler)
@@ -193,10 +195,14 @@ defmodule Cadence.Runtime.MissionCoordinatorTest do
         raw: build_space_packet(42, 2, <<0, 9>>)
       })
 
-    assert {:ok, alpha_result} = Cadence.process_telemetry_ingress(alpha_evidence)
+    assert {:ok, alpha_result} =
+             Cadence.IngressTestSupport.process_telemetry_ingress(alpha_evidence)
+
     assert Enum.map(alpha_result.outputs, & &1.point_name) == ["MISSION.counter"]
 
-    assert {:ok, beta_result} = Cadence.process_telemetry_ingress(beta_evidence)
+    assert {:ok, beta_result} =
+             Cadence.IngressTestSupport.process_telemetry_ingress(beta_evidence)
+
     assert Enum.map(beta_result.outputs, & &1.point_name) == ["BETA.counter"]
 
     assert {:ok, alpha_snapshot} =
@@ -226,7 +232,9 @@ defmodule Cadence.Runtime.MissionCoordinatorTest do
       )
 
     try do
-      assert {:ok, independent_result} = Cadence.process_telemetry_ingress(beta_evidence)
+      assert {:ok, independent_result} =
+               Cadence.IngressTestSupport.process_telemetry_ingress(beta_evidence)
+
       assert Enum.map(independent_result.outputs, & &1.point_name) == ["BETA.counter"]
     after
       :sys.resume(alpha_owner)
@@ -254,12 +262,12 @@ defmodule Cadence.Runtime.MissionCoordinatorTest do
         raw: build_space_packet(42, 1, <<0, 7>>)
       })
 
-    assert {:ok, _first_result} = Cadence.process_telemetry_ingress(evidence)
+    assert {:ok, _first_result} = Cadence.IngressTestSupport.process_telemetry_ingress(evidence)
     supervisor = GenServer.whereis(Runtime.MissionRuntime.partition_supervisor_name(mission_id))
     :ok = :sys.suspend(supervisor)
 
     try do
-      assert {:ok, result} = Cadence.process_telemetry_ingress(evidence)
+      assert {:ok, result} = Cadence.IngressTestSupport.process_telemetry_ingress(evidence)
       assert Enum.map(result.outputs, & &1.point_name) == ["HK.counter"]
     after
       :sys.resume(supervisor)
@@ -282,7 +290,7 @@ defmodule Cadence.Runtime.MissionCoordinatorTest do
       assert {:ok, spec} = GenServer.call(coordinator, :active_spec, 1_000)
       identity = Runtime.MissionRuntimeSpec.identity(spec)
       assert {:ok, _} = GenServer.call(coordinator, {:applied_identity, identity}, 1_000)
-      assert {:ok, result} = Cadence.process_telemetry_ingress(alpha_evidence)
+      assert {:ok, result} = Cadence.IngressTestSupport.process_telemetry_ingress(alpha_evidence)
       assert Enum.map(result.outputs, & &1.point_name) == ["HK.counter"]
       assert {:ok, _} = GenServer.call(coordinator, {:partition_snapshot, gamma_key}, 1_000)
       assert :timeout = :gen_server.wait_response(snapshot, 0)
@@ -314,7 +322,7 @@ defmodule Cadence.Runtime.MissionCoordinatorTest do
       assert {:error, {:partition_busy, _}} =
                GenServer.call(coordinator, {:partition_snapshot, beta}, 1_000)
 
-      assert {:ok, _} = Cadence.process_telemetry_ingress(evidence)
+      assert {:ok, _} = Cadence.IngressTestSupport.process_telemetry_ingress(evidence)
       :telemetry.detach(handler)
       Process.exit(owner, {:shutdown, :recovery_interrupted})
 
@@ -328,7 +336,7 @@ defmodule Cadence.Runtime.MissionCoordinatorTest do
       # a failure to release the coordinator's admission slots.
       await_partition_unregistered(mission_id, beta)
       assert {:ok, _} = GenServer.call(coordinator, {:partition_snapshot, beta}, 1_000)
-      assert {:ok, _} = Cadence.process_telemetry_ingress(evidence)
+      assert {:ok, _} = Cadence.IngressTestSupport.process_telemetry_ingress(evidence)
     after
       :telemetry.detach(handler)
       send(owner, :release_recovery)
@@ -427,7 +435,7 @@ defmodule Cadence.Runtime.MissionCoordinatorTest do
       assert GenServer.whereis(coordinator) == coordinator_pid
 
       assert {:ok, %{observation_context: %{generation: 2}}} =
-               Cadence.process_telemetry_ingress(evidence)
+               Cadence.IngressTestSupport.process_telemetry_ingress(evidence)
 
       assert {:error, {:partition_generation_unavailable, 2, _}} =
                Runtime.MissionCoordinator.partition_snapshot(mission_id, beta)
@@ -472,7 +480,9 @@ defmodule Cadence.Runtime.MissionCoordinatorTest do
         raw: frame_two
       })
 
-    assert {:ok, first_result} = Cadence.process_telemetry_ingress(raw_evidence_one)
+    assert {:ok, first_result} =
+             Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence_one)
+
     assert first_result.packet_records == []
     assert first_result.dispatch_decisions == []
     assert length(first_result.transfer_frame_records) == 1
@@ -485,7 +495,9 @@ defmodule Cadence.Runtime.MissionCoordinatorTest do
     assert first_snapshot.tm_packet_buffer_vcid_count == 1
     assert first_snapshot.tm_frame_remainder_bytes == 0
 
-    assert {:ok, second_result} = Cadence.process_telemetry_ingress(raw_evidence_two)
+    assert {:ok, second_result} =
+             Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence_two)
+
     [packet_record] = second_result.packet_records
     [dispatch_decision] = second_result.dispatch_decisions
 
@@ -515,7 +527,7 @@ defmodule Cadence.Runtime.MissionCoordinatorTest do
         spacecraft_id: nil
     }
 
-    task = Task.async(fn -> Cadence.process_telemetry_ingress(evidence) end)
+    task = Task.async(fn -> Cadence.IngressTestSupport.process_telemetry_ingress(evidence) end)
     assert_receive {:recovery_started, owner}, 1_000
 
     try do
@@ -563,8 +575,8 @@ defmodule Cadence.Runtime.MissionCoordinatorTest do
     end
 
     first = evidence.(prefix, 0)
-    assert {:ok, first_result} = Cadence.process_telemetry_ingress(first)
-    assert {:ok, ^first_result} = Cadence.process_telemetry_ingress(first)
+    assert {:ok, first_result} = Cadence.IngressTestSupport.process_telemetry_ingress(first)
+    assert {:ok, ^first_result} = Cadence.IngressTestSupport.process_telemetry_ingress(first)
 
     assert {:ok, snapshot} =
              Runtime.partition_snapshot(mission_id, source_endpoint.source_endpoint_id)
@@ -573,8 +585,8 @@ defmodule Cadence.Runtime.MissionCoordinatorTest do
     assert first_result.packet_records == []
 
     second = evidence.(suffix, 7)
-    assert {:ok, second_result} = Cadence.process_telemetry_ingress(second)
-    assert {:ok, ^second_result} = Cadence.process_telemetry_ingress(second)
+    assert {:ok, second_result} = Cadence.IngressTestSupport.process_telemetry_ingress(second)
+    assert {:ok, ^second_result} = Cadence.IngressTestSupport.process_telemetry_ingress(second)
     assert Enum.map(second_result.outputs, & &1.point_name) == ["TMHK.counter"]
     assert second_result.protocol_anomalies == []
 
@@ -618,7 +630,7 @@ defmodule Cadence.Runtime.MissionCoordinatorTest do
         raw: build_space_packet(42, 1, <<0, 7>>)
       })
 
-    assert {:ok, _} = Cadence.process_telemetry_ingress(evidence)
+    assert {:ok, _} = Cadence.IngressTestSupport.process_telemetry_ingress(evidence)
 
     %{
       coordinator: Runtime.MissionRuntime.coordinator_name(mission_id),

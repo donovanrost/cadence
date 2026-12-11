@@ -9,7 +9,8 @@ import {
   type PageFetcher,
 } from "@/api/index.ts";
 import { ApButton } from "@/ui";
-import { fetchContactRecord, type ContactRecord } from "./records.ts";
+import { type ContactRecord } from "./records.ts";
+import { fetchContactRecord } from "./api/index.ts";
 import { useShowEarlier } from "./pageFocus.ts";
 import { clock, sentenceCase, span } from "./recordWords.ts";
 

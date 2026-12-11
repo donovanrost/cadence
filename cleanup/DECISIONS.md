@@ -183,3 +183,43 @@
 
 ## DEC-ORCH-6: F6a endpoint placement approved
 - The `api.ts` / `api/` folder shape, the `request-outside-api` rule with its shrink-only baseline, and the people dedupe are approved as designed (DEC-F6a-1). F6b and F6c fold the remaining 65 offenders into that shape. F6c also turns `commands/groups` into an `api/` folder.
+## DEC-F5a-1: ApLoadMore takes plain props; the console binds it to usePagedQuery through PagedMore
+- Context: the kit cannot import console code, and `usePagedQuery` lives in the console.
+- Choice: `ApLoadMore` (apogee-ui) takes `shown`, `total`, `noun`, `note`, `label`, `hasMore`, `busy`, `error` (reason text, "" for none known, null for no failure) and `endReason`, and emits `more`. `PagedMore` (console `api/`, exported through `@/ui`) takes the query (`more`, `moreBusy`, `moreError`), `describeApiError`s the failure, and takes optional `load` (a focus-moving wrapper) and `waiting` (`pending`).
+- The button stays in the tree, disabled with its reason, while loading and on the last page (a11y A5); the alert is always mounted (B6). Screens that already hid the footer on the last page keep their `v-if` and move focus to the first new row themselves. `shown` is optional for screens that print the count above the list (alarms, spacecraft, commands).
+- Wording unified: count "40 of 312 {noun} shown[ · note]" (was also "Showing N of M …" and "N shown"); failure "Couldn't load more[ {noun}][: reason]" (was five sentences); label "Load more" (log lists keep "Load older"; admin audit and dashboard activity "Older" became "Load older").
+- `planning/RequirementsPager.vue` is not a load-more footer: it is a numbered Newer/Older page pager (offset pages, not `usePagedQuery`). Left as is.
+
+## DEC-E1-1: the root `Cadence` facade is gone, with its architecture enforcement
+- Deleted `lib/cadence.ex` entirely (no docs-only `Cadence` module: nothing needs the bare namespace; `mod:` is `Cadence.Application`).
+- `processing_result()` moved to `Cadence.Runtime`, which returns it; users retargeted.
+- Test calls retargeted by `cleanup/scripts/E1/retarget.py`: to `Jobs`, `Dashboards.Diagnostics`, `Ops.PointCatalog` and `Runtime`. The facade's organisation-scoped forms (extra leading `organization_id`, checked the mission against the org then called the runtime) lost that argument; no test asserted the mismatch error.
+- `process_telemetry_ingress` and `process_and_persist_telemetry_ingress` (resolve evidence, then runtime or binding-set dispatch, then persist; incl. the profiled /1 form) are only reachable from tests, so they live in `apps/cadence/test/support/ingress_test_support.ex` (`Cadence.IngressTestSupport`). The binding-set decode+dispatch path in it is test-only; whether `Dispatcher` and that path should be deleted is a follow-up.
+- Removed the facade's enforcement: the `:compatibility` plane, `DependencyBoundary`'s `:root_facade` finding and its line in `mix cadence.architecture.check` output, with their test cases.
+- `CLAUDE.md` domain-layering line named the "`Cadence` facade"; it now says callers use the owning context.
+
+## DEC-F6b-1: contacts, planning and scheduling become `api/` folders; replan gets `api.ts`
+- Context: F6a left 25 offenders in these features. `contacts/api.ts` (374 lines) and the scheduling `*-api.ts` siblings (about 940 lines together) are past the 300-line mark.
+- Choice:
+  - `contacts/api/`, `planning/api/` and `scheduling/api/` each hold one file per resource plus a re-export-only `index.ts`. `replan/api.ts` is one file (two endpoints). `resolutions/api.ts` was already compliant (0 offenders).
+  - Endpoint functions moved whole (path, method, body, reader and outcome mapping unchanged). Readers, types and outcome-word helpers stay in the old sibling files, which no longer call `request`.
+  - `planning/lifecycle.ts`'s `transitionTemplate` joined `api/templates.ts`; `resumeGrant` and `narrowGrant` (via `decide`) joined `api/grants.ts` because they are endpoint functions that reached the server through a helper.
+  - Moves are scripted: `cleanup/scripts/F6b/move_endpoints.py` (symbol moves, file moves, importer retargeting, index files, a short FIXUPS list).
+
+## DEC-F5b-1: the shared CSV cell guards against formula injection
+- Context: the four copies (audit, review, dashboards inspect, investigate telemetry) quoted commas, quotes and line breaks (telemetry quoted nothing; inspect missed `\r`). None guarded a leading `=`, `+`, `-`, `@`; audit reasons, actor names and point names are user text a spreadsheet would run as a formula.
+- Choice: `api/csv.ts` `csvCell` prefixes `'` to a string starting with `=`, `+`, `-`, `@`, tab or CR, unless the whole string is a plain number (`-5`, `1e3`); real numbers and null are never touched. It then quotes per RFC 4180. `csvText(rows, eol)` joins; audit/review keep CRLF and a trailing break, inspect/telemetry keep LF and none.
+- Consequence: an exported cell that began with one of those characters now has a leading `'`. Intended.
+
+## DEC-F5b-2: ApActionMenu (kit) replaces dashboards MoreMenu; the two binding tables are one BindingsTable
+- `ApActionMenu` takes `label`, `items` (`{id, label, disabled?}`) and emits `select`; `label` is now required (the old default "More dashboard actions" moved to the viewer). Five dashboards screens use it. Menus with link items, conditional items or other children (GrantActions, RoutingRulesPanel, StagedArchive, DeliveryCredentialsPanel, both binding tables) stay on `ApMenuButton`/`ApMenuItem`: their items aren't a plain id list.
+- `sources/BindingsTable.vue` is generic over the row; each screen passes `canSwitch` and `reads` (link or text). MissionBindings and SourceBindings keep their own panel, sheets and focus handling.
+- `useDebounce` / `createDebouncer` in `src/debounce.ts`: `createDebouncer` for non-component owners (BoardGrid).
+## DEC-D6-1: Binding-set ingress path deleted; `Dispatcher.dispatch` stays, `Dispatcher.execute` goes
+- Context: the brief assumed live dispatch happens elsewhere. It does for execution only: `PartitionOwner.execute_dispatches` calls `Dispatcher.dispatch/3` to match rules, then runs the work items itself (semantic handlers with resolved packet definitions, managed applications). `Dispatcher.execute/3`, `Runtime.Ingress.process/1,2` and `process_and_persist/2` (binding set) and the matching copy in `IngressTestSupport` were reached only by tests.
+- Choice: delete `Dispatcher.execute` (and its private helpers), the binding-set and `process/1` functions of `Runtime.Ingress` (and its decode/dispatch helpers), and the binding-set arities of `IngressTestSupport`. Tests that fed a binding set directly now persist and activate it and process through the mission runtime (`IngressTestSupport.process_telemetry_ingress_under/2`, or the fixture activates and the test uses the 1-arg form). A test asserting only that a binding set of another mission is refused was deleted.
+- Consequence: those tests are now `RuntimeCase`, sync. An activation writes a `binding_set_activated` mission event and makes the unit/point catalog read from the active binding set; `mission_events_runtime_test`, `alarm_api_test` and `one_api_telemetry_test` were adjusted to that (the dev ingest route test now expects the 200 success path, because the seeded mission has an active binding set).
+
+## DEC-D6-2: `Cadence.Dashboards.Diagnostics` deleted
+- Context: three delegating functions with no production caller since the facade (E1) went; only two tests used it. `record_source_capability_postures/2` has no production caller at all.
+- Choice: delete; `source_execution_semantics_test` calls `SourceExecutionSemantics.summarize/1`; `operational_events_test` keeps the record/list composition as two private helpers (the test persists posture events through `OperationalEvents` itself).

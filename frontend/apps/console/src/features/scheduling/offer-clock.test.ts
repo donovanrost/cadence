@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { PlanPass } from "./api.ts";
+import type { PlanPass } from "./api/index.ts";
 import { booking, station } from "./fixtures.ts";
 import { expiredRows, offerClock, unsentPasses } from "./offer-clock.ts";
 

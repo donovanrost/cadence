@@ -93,7 +93,7 @@ defmodule Cadence.LimitsTest do
     event_bus = start_event_bus()
     assert :ok = LimitFacts.subscribe(event_bus, self())
 
-    binding_set = persist_binding_set_fixture()
+    persist_binding_set_fixture()
 
     derived_definition =
       DerivedTelemetryDefinition.new(%{
@@ -121,17 +121,13 @@ defmodule Cadence.LimitsTest do
     assert persisted_limit_definition.limit_set_name == "ops"
 
     assert {:ok, _result} =
-             Cadence.process_and_persist_telemetry_ingress(
-               raw_evidence_fixture(1, 10, 1_700_000_200),
-               binding_set.binding_set_id,
-               binding_set.version
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
+               raw_evidence_fixture(1, 10, 1_700_000_200)
              )
 
     assert {:ok, _result} =
-             Cadence.process_and_persist_telemetry_ingress(
-               raw_evidence_fixture(2, 30, 1_700_000_210),
-               binding_set.binding_set_id,
-               binding_set.version
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
+               raw_evidence_fixture(2, 30, 1_700_000_210)
              )
 
     assert {:ok, derived_run} = DerivedTelemetryService.evaluate("mission-alpha")
@@ -296,6 +292,14 @@ defmodule Cadence.LimitsTest do
       })
 
     assert {:ok, ^binding_set} = Cadence.Governance.persist_binding_set(binding_set)
+
+    assert {:ok, _activation} =
+             Cadence.ActivationFixtures.activate_binding_set(
+               binding_set.mission_id,
+               binding_set.binding_set_id,
+               binding_set.version
+             )
+
     binding_set
   end
 

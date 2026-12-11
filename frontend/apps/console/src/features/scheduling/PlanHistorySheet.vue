@@ -3,7 +3,8 @@ import type { MissionId } from "@/api/index.ts";
 import { computed, ref } from "vue";
 import { useRemoteQuery } from "@/api";
 import { ApRemote, ApSheet, formatMonthDay } from "@/ui";
-import { fetchPlanHistory, historyLines } from "./plan-history.ts";
+import { historyLines } from "./plan-history.ts";
+import { fetchPlanHistory } from "./api/index.ts";
 import PlanHistoryRow from "./PlanHistoryRow.vue";
 
 /**

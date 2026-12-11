@@ -13,10 +13,10 @@ import {
   type Decoded,
 } from "@/api/index.ts";
 import { passChangeReader } from "@/features/now/index.ts";
-import { passAttention, passAttentionList, withPassAttentions } from "./passAttentionReader.ts";
-import { listenerOverlapKey } from "./listenerOverlap.ts";
-import type { PassWindow } from "./passList.ts";
-import { passReadinessReader } from "./readiness.ts";
+import { passAttention, passAttentionList, withPassAttentions } from "../passAttentionReader.ts";
+import { listenerOverlapKey } from "../listenerOverlap.ts";
+import type { PassWindow } from "../passList.ts";
+import { passReadinessReader } from "../readiness.ts";
 
 /** Contract: docs/apogee/api/contacts.md, `GET /missions/:mission_id/passes` (M7 / S1). */
 

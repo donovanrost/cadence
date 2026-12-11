@@ -97,7 +97,7 @@ describe("Org Audit's failed Older load (#244, B6)", () => {
     const region = w.get("[role=alert]");
     expect(region.text()).toBe("");
     await w.setProps({ failed: true });
-    expect(w.get("[role=alert]").text()).toBe("Older events couldn't load. Try Load older again.");
+    expect(w.get("[role=alert]").text()).toBe("Couldn't load more events.");
     // In the tree (not display:none), so the alert is announced.
     expect(w.get("[role=alert]").classes()).not.toContain("empty:hidden");
   });
