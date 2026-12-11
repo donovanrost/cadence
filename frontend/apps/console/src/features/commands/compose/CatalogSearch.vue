@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onScopeDispose, ref, watch } from "vue";
+import { useDebounce } from "@/debounce.ts";
+import { computed, ref, watch } from "vue";
 import { useRemoteQuery } from "@/api/index.ts";
 import { useMissionScope } from "@/shell/index.ts";
 import { plural, ApButton, ApEmptyState, ApField, ApRemote, ApTag } from "@/ui";
@@ -10,13 +11,9 @@ const emit = defineEmits<{ add: [commandId: string] }>();
 const scope = useMissionScope();
 const q = ref("");
 const term = ref("");
-let timer: ReturnType<typeof setTimeout> | null = null;
+const debounce = useDebounce(120);
 watch(q, (v) => {
-  if (timer !== null) clearTimeout(timer);
-  timer = setTimeout(() => (term.value = v.trim()), 120);
-});
-onScopeDispose(() => {
-  if (timer !== null) clearTimeout(timer);
+  debounce.run(() => (term.value = v.trim()));
 });
 const catalog = useRemoteQuery(
   // A typed key (§12 A4): compared by value, no JSON round trip or cast.

@@ -1,3 +1,4 @@
+import { useDebounce } from "@/debounce.ts";
 import type { MissionId } from "@/api/index.ts";
 import { onScopeDispose, ref, watch, type Ref } from "vue";
 import { itemLine, previewOps, type Preview, type StageOp } from "@/features/changes/index.ts";
@@ -11,7 +12,7 @@ export type DryRun =
 /** C3: the server's dry run of the chosen ops, re-run (debounced) whenever the choice changes. */
 export function useRolloutDryRun(missionId: Ref<MissionId>, ops: Ref<readonly StageOp[]>) {
   const dryRun = ref<DryRun>({ status: "idle" });
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  const debounce = useDebounce(400);
   let controller: AbortController | null = null;
   async function run(current: readonly StageOp[]) {
     controller?.abort();
@@ -47,16 +48,15 @@ export function useRolloutDryRun(missionId: Ref<MissionId>, ops: Ref<readonly St
   watch(
     ops,
     (current) => {
-      clearTimeout(timer);
+      debounce.cancel();
       controller?.abort();
       if (current.length === 0) return void (dryRun.value = { status: "idle" });
       dryRun.value = { status: "checking" };
-      timer = setTimeout(() => void run(current), 400);
+      debounce.run(() => void run(current));
     },
     { immediate: true },
   );
   onScopeDispose(() => {
-    clearTimeout(timer);
     controller?.abort();
   });
   return dryRun;
