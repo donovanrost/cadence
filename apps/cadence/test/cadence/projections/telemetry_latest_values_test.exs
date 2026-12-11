@@ -34,14 +34,14 @@ defmodule Cadence.Projections.TelemetryLatestValuesTest do
       })
 
     assert {:ok, _older_result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                older_evidence,
                binding_set.binding_set_id,
                binding_set.version
              )
 
     assert {:ok, _newer_result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                newer_evidence,
                binding_set.binding_set_id,
                binding_set.version
@@ -76,14 +76,14 @@ defmodule Cadence.Projections.TelemetryLatestValuesTest do
       })
 
     assert {:ok, _current_result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                current_evidence,
                binding_set.binding_set_id,
                binding_set.version
              )
 
     assert {:ok, _late_result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                late_arrival,
                binding_set.binding_set_id,
                binding_set.version
@@ -327,14 +327,14 @@ defmodule Cadence.Projections.TelemetryLatestValuesTest do
       })
 
     assert {:ok, _older_result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                older_evidence,
                binding_set.binding_set_id,
                binding_set.version
              )
 
     assert {:ok, _newer_result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                newer_evidence,
                binding_set.binding_set_id,
                binding_set.version

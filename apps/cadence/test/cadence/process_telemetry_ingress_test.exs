@@ -46,7 +46,8 @@ defmodule Cadence.ProcessTelemetryIngressTest do
         ]
       })
 
-    assert {:ok, result} = Cadence.process_telemetry_ingress(raw_evidence, binding_set)
+    assert {:ok, result} =
+             Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence, binding_set)
 
     [packet_record] = result.packet_records
     [dispatch_decision] = result.dispatch_decisions
@@ -82,7 +83,9 @@ defmodule Cadence.ProcessTelemetryIngressTest do
         ]
       })
 
-    assert {:ok, result} = Cadence.process_telemetry_ingress(raw_evidence, binding_set)
+    assert {:ok, result} =
+             Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence, binding_set)
+
     [dispatch_decision] = result.dispatch_decisions
     assert dispatch_decision.status == :unmatched
     assert dispatch_decision.anomalies == [:no_matching_binding_rules]
@@ -125,7 +128,9 @@ defmodule Cadence.ProcessTelemetryIngressTest do
         ]
       })
 
-    assert {:ok, result} = Cadence.process_telemetry_ingress(raw_evidence, binding_set)
+    assert {:ok, result} =
+             Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence, binding_set)
+
     [dispatch_decision] = result.dispatch_decisions
     assert dispatch_decision.status == :ambiguous
     assert dispatch_decision.anomalies == [:ambiguous_binding_rules]
@@ -161,7 +166,8 @@ defmodule Cadence.ProcessTelemetryIngressTest do
         ]
       })
 
-    assert {:ok, result} = Cadence.process_telemetry_ingress(raw_evidence, binding_set)
+    assert {:ok, result} =
+             Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence, binding_set)
 
     assert [%{point_name: "THERM.temperature_c", raw_value: 12.5, engineering_value: 12.5}] =
              result.outputs
@@ -216,7 +222,8 @@ defmodule Cadence.ProcessTelemetryIngressTest do
         ]
       })
 
-    assert {:ok, result} = Cadence.process_telemetry_ingress(raw_evidence, binding_set)
+    assert {:ok, result} =
+             Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence, binding_set)
 
     assert Enum.map(result.outputs, &{&1.point_name, &1.raw_value}) == [
              {"THERM.counter", 500},
@@ -240,7 +247,7 @@ defmodule Cadence.ProcessTelemetryIngressTest do
       })
 
     assert {:error, {:binding_set_mission_mismatch, "mission-alpha", "mission-bravo"}} =
-             Cadence.process_telemetry_ingress(raw_evidence, binding_set)
+             Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence, binding_set)
   end
 
   test "prefers a source-endpoint-scoped rule over a mission-default rule for the same packet" do
@@ -323,7 +330,9 @@ defmodule Cadence.ProcessTelemetryIngressTest do
         ]
       })
 
-    assert {:ok, result} = Cadence.process_telemetry_ingress(raw_evidence, binding_set)
+    assert {:ok, result} =
+             Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence, binding_set)
+
     [packet_record] = result.packet_records
     [dispatch_decision] = result.dispatch_decisions
 

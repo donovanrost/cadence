@@ -29,7 +29,7 @@ defmodule Cadence.JobsWorkerLifecycleTest do
 
     # A restarted worker would have run run_job again within this window.
     Process.sleep(300)
-    assert {:ok, ^completed} = Cadence.fetch_background_job(job.job_id)
+    assert {:ok, ^completed} = Jobs.fetch_job(job.job_id)
     refute_received {:ran, "run-once"}
     assert %{active: 0} = DynamicSupervisor.count_children(runtime.worker_supervisor)
   end
@@ -43,7 +43,7 @@ defmodule Cadence.JobsWorkerLifecycleTest do
     assert completed.status == :completed
 
     assert {:error, {:job_not_running, :completed}} = JobRunner.run_job(runner, job.job_id)
-    assert {:ok, ^completed} = Cadence.fetch_background_job(job.job_id)
+    assert {:ok, ^completed} = Jobs.fetch_job(job.job_id)
   end
 
   test "a worker killed mid-handler fails its job (worker_exited) and doesn't run it again" do
@@ -94,7 +94,7 @@ defmodule Cadence.JobsWorkerLifecycleTest do
   defp wait_for_job_status(job_id, status, attempts_left \\ 80)
 
   defp wait_for_job_status(job_id, status, attempts_left) when attempts_left > 0 do
-    case Cadence.fetch_background_job(job_id) do
+    case Jobs.fetch_job(job_id) do
       {:ok, %{status: ^status} = job} ->
         job
 

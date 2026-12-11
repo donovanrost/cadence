@@ -23,7 +23,7 @@ defmodule Cadence.JobsOutcomeUnknownTest do
         ]
       )
 
-    assert {:ok, %{status: :outcome_unknown} = unknown} = Cadence.fetch_background_job(job.job_id)
+    assert {:ok, %{status: :outcome_unknown} = unknown} = Jobs.fetch_job(job.job_id)
     assert unknown.failure_reason == %{"reason" => "outcome_unknown"}
 
     runner = JobRunner.new(%{catalog_import_run: fn _run_id -> flunk("must not run") end})
@@ -34,6 +34,6 @@ defmodule Cadence.JobsOutcomeUnknownTest do
     assert {:error, {:job_not_failed, :outcome_unknown}} = Jobs.retry_failed_job(job.job_id)
     assert {:error, {:job_not_running, :outcome_unknown}} = Jobs.requeue_running_job(job.job_id)
     assert [] = Jobs.claim_jobs(5) |> Enum.filter(&(&1.job_id == job.job_id))
-    assert {:ok, ^unknown} = Cadence.fetch_background_job(job.job_id)
+    assert {:ok, ^unknown} = Jobs.fetch_job(job.job_id)
   end
 end

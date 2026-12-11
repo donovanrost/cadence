@@ -15,6 +15,16 @@ defmodule Cadence.Runtime do
   alias Cadence.Runtime.RealizedContactRuntimeSpec
   alias Cadence.Runtime.RelayHandoff
 
+  @type processing_result :: %{
+          raw_evidence: Cadence.Ingress.RawEvidence.t(),
+          packet_records: [Cadence.Protocol.PacketRecord.t()],
+          transfer_frame_records: [Cadence.Protocol.TransferFrameRecord.t()],
+          protocol_anomalies: [Cadence.Protocol.ProtocolAnomaly.t()],
+          dispatch_decisions: [Cadence.ApplicationDispatch.DispatchDecision.t()],
+          outputs: [term()],
+          runtime_records: map()
+        }
+
   @doc "Drains local contacts and journals while database and archive resources remain available."
   def drain(namespace \\ ProcessNamespace.default()), do: Cadence.Runtime.Drain.run(namespace)
 
@@ -156,13 +166,13 @@ defmodule Cadence.Runtime do
   end
 
   @spec process_telemetry_ingress(RawEvidence.t()) ::
-          {:ok, Cadence.processing_result()} | {:error, term()}
+          {:ok, processing_result()} | {:error, term()}
   def process_telemetry_ingress(%RawEvidence{} = raw_evidence) do
     process_telemetry_ingress(ProcessNamespace.default(), raw_evidence)
   end
 
   @spec process_telemetry_ingress(ProcessNamespace.t(), RawEvidence.t()) ::
-          {:ok, Cadence.processing_result()} | {:error, term()}
+          {:ok, processing_result()} | {:error, term()}
   def process_telemetry_ingress(
         %ProcessNamespace{} = process_namespace,
         %RawEvidence{} = raw_evidence

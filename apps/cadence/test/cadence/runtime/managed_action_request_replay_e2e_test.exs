@@ -56,7 +56,7 @@ defmodule Cadence.Runtime.ManagedActionRequestReplayE2ETest do
 
     log =
       capture_log(fn ->
-        {:ok, _} = Cadence.process_telemetry_ingress(evidence(c, bytes, 0))
+        {:ok, _} = Cadence.IngressTestSupport.process_telemetry_ingress(evidence(c, bytes, 0))
         [first] = request_ids(c)
         assert {:ok, %{kind: :managed_action_request}} = ReplayId.parse(first)
 
@@ -64,8 +64,8 @@ defmodule Cadence.Runtime.ManagedActionRequestReplayE2ETest do
 
         cut = div(@frame_size, 2) + 1
         <<head::binary-size(^cut), tail::binary>> = bytes
-        {:ok, _} = Cadence.process_telemetry_ingress(evidence(c, head, 0))
-        {:ok, _} = Cadence.process_telemetry_ingress(evidence(c, tail, cut))
+        {:ok, _} = Cadence.IngressTestSupport.process_telemetry_ingress(evidence(c, head, 0))
+        {:ok, _} = Cadence.IngressTestSupport.process_telemetry_ingress(evidence(c, tail, cut))
 
         # The replay really asked again (the restart re-initialized the counter), so the writer
         # met the stored id rather than having nothing to write.

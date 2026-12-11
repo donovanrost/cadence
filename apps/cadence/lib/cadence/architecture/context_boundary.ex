@@ -5,8 +5,7 @@ defmodule Cadence.Architecture.ContextBoundary do
 
   Contexts describe business ownership, independently from the authority plane
   classification in `Cadence.Architecture.PlaneBoundary`. Every core source is
-  assigned to a context; web adapters and the compatibility facade are outside
-  the matrix.
+  assigned to a context; web adapters are outside the matrix.
   """
 
   alias Cadence.Architecture.PlaneBoundary
@@ -483,7 +482,7 @@ defmodule Cadence.Architecture.ContextBoundary do
   @spec classify(String.t()) :: context() | nil
   def classify(path) when is_binary(path) do
     cond do
-      path == "lib/cadence.ex" or String.starts_with?(path, "lib/cadence_web/") ->
+      String.starts_with?(path, "lib/cadence_web/") ->
         nil
 
       PlaneBoundary.host_adapter?(path) ->

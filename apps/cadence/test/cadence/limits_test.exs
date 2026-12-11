@@ -121,14 +121,14 @@ defmodule Cadence.LimitsTest do
     assert persisted_limit_definition.limit_set_name == "ops"
 
     assert {:ok, _result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                raw_evidence_fixture(1, 10, 1_700_000_200),
                binding_set.binding_set_id,
                binding_set.version
              )
 
     assert {:ok, _result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                raw_evidence_fixture(2, 30, 1_700_000_210),
                binding_set.binding_set_id,
                binding_set.version

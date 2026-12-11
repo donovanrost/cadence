@@ -158,3 +158,11 @@
 - `archive_backend/1` is not merged: the two archives resolve overrides, instance suffixes and the base_path default differently, and the result is a persisted key. Only the suffix encoding is shared (`Identity`).
 - The ingress writer retains its segment id across a failed flush only while the buffered batch is unchanged; a grown batch takes a fresh id and removes the failed attempt's never-indexed object (it has no backpressure to freeze the batch, unlike record's writer).
 - Ingress retention now removes emptied day directories, as record's already did.
+
+## DEC-E1-1: the root `Cadence` facade is gone, with its architecture enforcement
+- Deleted `lib/cadence.ex` entirely (no docs-only `Cadence` module: nothing needs the bare namespace; `mod:` is `Cadence.Application`).
+- `processing_result()` moved to `Cadence.Runtime`, which returns it; users retargeted.
+- Test calls retargeted by `cleanup/scripts/E1/retarget.py`: to `Jobs`, `Dashboards.Diagnostics`, `Ops.PointCatalog` and `Runtime`. The facade's organisation-scoped forms (extra leading `organization_id`, checked the mission against the org then called the runtime) lost that argument; no test asserted the mismatch error.
+- `process_telemetry_ingress` and `process_and_persist_telemetry_ingress` (resolve evidence, then runtime or binding-set dispatch, then persist; incl. the profiled /1 form) are only reachable from tests, so they live in `apps/cadence/test/support/ingress_test_support.ex` (`Cadence.IngressTestSupport`). The binding-set decode+dispatch path in it is test-only; whether `Dispatcher` and that path should be deleted is a follow-up.
+- Removed the facade's enforcement: the `:compatibility` plane, `DependencyBoundary`'s `:root_facade` finding and its line in `mix cadence.architecture.check` output, with their test cases.
+- `CLAUDE.md` domain-layering line named the "`Cadence` facade"; it now says callers use the owning context.

@@ -57,7 +57,7 @@ defmodule Cadence.ReplayTest do
       })
 
     assert {:ok, _live_result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                raw_evidence,
                binding_set.binding_set_id,
                binding_set.version
@@ -207,14 +207,14 @@ defmodule Cadence.ReplayTest do
       })
 
     assert {:ok, _older_result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                older_evidence,
                binding_set.binding_set_id,
                binding_set.version
              )
 
     assert {:ok, _newer_result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                newer_evidence,
                binding_set.binding_set_id,
                binding_set.version
@@ -270,7 +270,7 @@ defmodule Cadence.ReplayTest do
       })
 
     assert {:ok, _live_result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                raw_evidence,
                binding_set.binding_set_id,
                binding_set.version
@@ -320,7 +320,7 @@ defmodule Cadence.ReplayTest do
       RawEvidence.new(%{mission_id: "mission-alpha", raw: build_space_packet(42, 4, <<0, 33>>)})
 
     assert {:ok, _live_result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                raw_evidence,
                binding_set.binding_set_id,
                binding_set.version

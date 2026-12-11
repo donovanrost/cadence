@@ -5,6 +5,7 @@ defmodule CadenceSimulator.CoordinatorTest do
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact}
+  alias Cadence.Runtime
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
@@ -150,8 +151,7 @@ defmodule CadenceSimulator.CoordinatorTest do
              )
 
     assert {:ok, path_snapshot} =
-             Cadence.path_runtime_snapshot(
-               organization_id,
+             Runtime.path_runtime_snapshot(
                mission_id,
                realized_contact.realized_contact_id,
                "sim-downlink-path"

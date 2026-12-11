@@ -1,6 +1,7 @@
 defmodule Cadence.JobsTest do
   use Cadence.RuntimeCase, async: false
 
+  alias Cadence.Jobs
   alias Cadence.Jobs.Runner, as: JobRunner
 
   alias Cadence.Jobs.{BackgroundJobRow, Job}
@@ -83,7 +84,7 @@ defmodule Cadence.JobsTest do
 
     assert Cadence.Jobs.requeue_running_jobs() == 1
 
-    assert {:ok, requeued_job} = Cadence.fetch_background_job(job.job_id)
+    assert {:ok, requeued_job} = Jobs.fetch_job(job.job_id)
     assert requeued_job.status == :queued
     assert requeued_job.started_at == nil
     assert requeued_job.failure_reason == %{"reason" => "requeued_after_restart"}
@@ -309,7 +310,7 @@ defmodule Cadence.JobsTest do
   defp wait_for_job_status(job_id, status, attempts_left \\ 40)
 
   defp wait_for_job_status(job_id, status, attempts_left) when attempts_left > 0 do
-    case Cadence.fetch_background_job(job_id) do
+    case Jobs.fetch_job(job_id) do
       {:ok, %Job{status: ^status} = job} ->
         job
 

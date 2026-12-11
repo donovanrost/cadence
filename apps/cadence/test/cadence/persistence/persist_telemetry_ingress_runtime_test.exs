@@ -108,7 +108,8 @@ defmodule Cadence.Persistence.PersistTelemetryIngressRuntimeTest do
         raw: build_tm_single_frame(42, 2, <<0, 32>>, frame_size, 3)
       })
 
-    assert {:ok, first_result} = Cadence.process_telemetry_ingress(raw_evidence_one)
+    assert {:ok, first_result} =
+             Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence_one)
 
     assert :ok =
              RuntimePersistence.persist_processing_results(
@@ -122,7 +123,8 @@ defmodule Cadence.Persistence.PersistTelemetryIngressRuntimeTest do
     # before the processing cursor may advance.
     assert Repo.aggregate(Cadence.Protocol.RecordArchive.FileSystem.SegmentRow, :count) > 0
 
-    assert {:ok, second_result} = Cadence.process_telemetry_ingress(raw_evidence_two)
+    assert {:ok, second_result} =
+             Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence_two)
 
     assert {:ok, ^second_result} =
              RuntimePersistence.persist_processing_result(
@@ -256,10 +258,14 @@ defmodule Cadence.Persistence.PersistTelemetryIngressRuntimeTest do
         raw: build_tm_single_frame(42, 2, <<0, 32>>, frame_size, 3)
       })
 
-    assert {:ok, first_result} = Cadence.process_telemetry_ingress(raw_evidence_one)
+    assert {:ok, first_result} =
+             Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence_one)
+
     assert first_result.protocol_anomalies == []
 
-    assert {:ok, second_result} = Cadence.process_telemetry_ingress(raw_evidence_two)
+    assert {:ok, second_result} =
+             Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence_two)
+
     assert length(second_result.protocol_anomalies) == 2
 
     assert :ok =
@@ -351,7 +357,9 @@ defmodule Cadence.Persistence.PersistTelemetryIngressRuntimeTest do
         raw: frame_two
       })
 
-    assert {:ok, first_result} = Cadence.process_and_persist_telemetry_ingress(raw_evidence_one)
+    assert {:ok, first_result} =
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(raw_evidence_one)
+
     assert first_result.packet_records == []
     assert length(first_result.transfer_frame_records) == 1
     assert first_result.protocol_anomalies == []
@@ -361,7 +369,9 @@ defmodule Cadence.Persistence.PersistTelemetryIngressRuntimeTest do
     assert count_for_mission(ProtocolAnomalyRow, :anomaly_id, "mission-alpha") == 0
     assert count_for_mission(TelemetrySampleRow, :sample_id, "mission-alpha") == 0
 
-    assert {:ok, second_result} = Cadence.process_and_persist_telemetry_ingress(raw_evidence_two)
+    assert {:ok, second_result} =
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(raw_evidence_two)
+
     [packet_record] = second_result.packet_records
     assert length(second_result.transfer_frame_records) == 1
     assert second_result.protocol_anomalies == []
@@ -457,10 +467,14 @@ defmodule Cadence.Persistence.PersistTelemetryIngressRuntimeTest do
         raw: build_tm_single_frame(42, 2, <<0, 32>>, frame_size, 3)
       })
 
-    assert {:ok, first_result} = Cadence.process_and_persist_telemetry_ingress(raw_evidence_one)
+    assert {:ok, first_result} =
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(raw_evidence_one)
+
     assert first_result.protocol_anomalies == []
 
-    assert {:ok, second_result} = Cadence.process_and_persist_telemetry_ingress(raw_evidence_two)
+    assert {:ok, second_result} =
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(raw_evidence_two)
+
     assert length(second_result.packet_records) == 1
 
     assert Enum.map(second_result.protocol_anomalies, & &1.anomaly_kind) == [

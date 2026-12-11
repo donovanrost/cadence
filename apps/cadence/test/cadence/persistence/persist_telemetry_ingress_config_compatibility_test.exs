@@ -41,7 +41,7 @@ defmodule Cadence.Persistence.PersistTelemetryIngressConfigCompatibilityTest do
       })
 
     assert {:ok, result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                raw_evidence,
                binding_set.binding_set_id,
                binding_set.version

@@ -157,14 +157,14 @@ defmodule Cadence.Runtime.MissionCoordinator do
     do: active_spec(process_namespace, mission_id)
 
   @spec process_telemetry_ingress(binary(), RawEvidence.t()) ::
-          {:ok, Cadence.processing_result()} | {:error, term()}
+          {:ok, Cadence.Runtime.processing_result()} | {:error, term()}
   def process_telemetry_ingress(mission_id, %RawEvidence{} = raw_evidence)
       when is_binary(mission_id) do
     process_telemetry_ingress(ProcessNamespace.default(), mission_id, raw_evidence)
   end
 
   @spec process_telemetry_ingress(ProcessNamespace.t(), binary(), RawEvidence.t()) ::
-          {:ok, Cadence.processing_result()} | {:error, term()}
+          {:ok, Cadence.Runtime.processing_result()} | {:error, term()}
   def process_telemetry_ingress(
         %ProcessNamespace{} = process_namespace,
         mission_id,

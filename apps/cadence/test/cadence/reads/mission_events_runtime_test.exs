@@ -90,7 +90,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
     assert {:ok, ^limit_definition} = Cadence.Limits.persist_limit_definition(limit_definition)
 
     assert {:ok, _result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                raw_evidence_fixture(mission_id, 42, 1, 30, 1_700_060_100),
                binding_set.binding_set_id,
                binding_set.version
@@ -171,7 +171,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
         raw: build_space_packet(42, 1, <<0, 7>>)
       })
 
-    assert {:ok, _result} = Cadence.process_telemetry_ingress(raw_evidence)
+    assert {:ok, _result} = Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence)
 
     [runtime_event] =
       MissionEventReads.list_for_mission(

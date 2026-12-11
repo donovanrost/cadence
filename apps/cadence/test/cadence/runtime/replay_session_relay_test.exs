@@ -36,8 +36,8 @@ defmodule Cadence.Runtime.ReplaySessionRelayTest do
     r = evidence(c, frames(50, 1, 11), 0)
     a = evidence(c, frames(50, 2, 21), 20)
 
-    {:ok, live_r} = Cadence.process_telemetry_ingress(r)
-    {:ok, live_a} = Cadence.process_telemetry_ingress(a)
+    {:ok, live_r} = Cadence.IngressTestSupport.process_telemetry_ingress(r)
+    {:ok, live_a} = Cadence.IngressTestSupport.process_telemetry_ingress(a)
     assert [live_origin] = live_a.relayed_results
     assert Map.get(live_r, :relayed_results, []) == []
 
