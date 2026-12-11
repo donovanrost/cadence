@@ -148,3 +148,10 @@
 - Approved: B3b steps 0-7 as designed in `cleanup/nodes/B3b.md` (platform/segment_archive, plain modules, `file_system/`, the unprefixed `archive_segment_*` error tags, and ingress empty-day-directory pruning as its own commit).
 - Added: fix B3b's bug 10. The ingress writer takes a new segment id on every flush attempt, so a flush that stores the object but fails to index it leaves an orphan file that retention never sweeps. Retain the segment id across retries, as record does, and add a failing-first test.
 - Not now: B3b2 (moving ingress onto record's per-mission group-commit writer). `Runtime.Ingress` is live (`DevIngestController` -> `Control.Ingress` -> `Runtime.Ingress.process_and_persist`), and the change reshapes the ingest path's concurrency, which needs full suites and a scale check. Logged in LANDING.md as a proposal for the platform Head.
+
+## DEC-F2a-1: Conversion choices where the kit forms differ slightly
+- `shortWhen` (scheduling/unconfirmed.ts, exported through the feature index) is deleted; its callers use `formatWhen(iso, today)` (a bare day is accepted as `now`). Its own unit test went with it; `formatWhen` is tested in the kit.
+- `contacts/singleBookings.ts:expiryWords` uses `formatCountdown` unclamped: an offer already past its expiry reads `T+00:00:05` where it used to read a clamped `T−00:00`.
+- `replan/windowMeta.ts` window text: one `Z` for a same-day window (`02:45–10:45Z`), date prefix when not today, `formatSpan` across midnight (`11-14 02:45–11-15 02:45Z`; before, the first end had no date when it was today's).
+- `scheduling/plan-history.ts:gapWindow`: off-plan-day gaps keep their `MM-DD` prefix; the second date is shown only when the gap crosses midnight.
+- `contacts/passWindow.ts` holds the Window fact's text (moved out of `SelectedPassPanel.vue`, which sat at the 400-line cap); `replan/windowMeta.ts:proposedLine` does the same for `ReplanScreen.vue`.

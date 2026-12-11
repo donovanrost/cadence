@@ -1,3 +1,4 @@
+import { formatWhen } from "@/ui";
 import type { StationId } from "@/api/index.ts";
 import type { Availability } from "@/features/scheduling/index.ts";
 
@@ -21,10 +22,7 @@ export function worstStationIssue(
   if (!worst) return null;
   const words = (st: (typeof issues)[number]) => {
     const since = st.since;
-    const today = since?.slice(0, 10) === now.toISOString().slice(0, 10);
-    const when = since
-      ? ` since ${today ? "" : `${since.slice(5, 10)} `}${since.slice(11, 16)}Z`
-      : "";
+    const when = since ? ` since ${formatWhen(since, now)}` : "";
     return `${codeOf(st.ground_station_id) ?? "A station"} ${st.state}${when}`;
   };
   // ux: "· 1 more station issue", not "(+1)"; the hover lists every one.

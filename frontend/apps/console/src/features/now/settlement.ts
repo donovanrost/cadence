@@ -1,5 +1,5 @@
 import type { RouteLocationRaw } from "vue-router";
-import { plural } from "@/ui";
+import { plural, formatHourMinute, formatIsoDay, formatCount } from "@/ui";
 import { serverKey, settlementEvidence, short, type Attention } from "./attention.ts";
 import type { QueueItem } from "./queue.ts";
 
@@ -32,7 +32,7 @@ const drawer = (a: Attention): RouteLocationRaw => {
 function span(first: string, last: string, now: Date): string {
   if (first === last) return short(first, now);
   const tail =
-    first.slice(0, 10) === last.slice(0, 10) ? `${last.slice(11, 16)}Z` : short(last, now);
+    formatIsoDay(first) === formatIsoDay(last) ? formatHourMinute(last) : short(last, now);
   return `${short(first, now)} … ${tail}`;
 }
 
@@ -71,7 +71,7 @@ export function foldedSettlementRow(
     titleTo: null,
     // Folded: summed backlog, no deadline time (ux 3f61ef71), no per-item try times.
     sentence: lost
-      ? `${queued.toLocaleString("en-US")} ${queued === 1 ? "batch wasn't" : "batches weren't"} stored and can't be recovered.`
+      ? `${formatCount(queued)} ${queued === 1 ? "batch wasn't" : "batches weren't"} stored and can't be recovered.`
       : settlementEvidence(
           {
             lost: false,
@@ -109,7 +109,7 @@ export function foldedSettlementRow(
         return {
           key: m.itemId,
           text: [m.spacecraft?.name, station, short(a.starts_at, now)].filter(Boolean).join(" · "),
-          detail: `${a.backlog.entries.toLocaleString("en-US")} ${one ? "entry" : "entries"}`,
+          detail: `${formatCount(a.backlog.entries)} ${one ? "entry" : "entries"}`,
           to: drawer(a),
         };
       }),

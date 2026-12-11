@@ -1,5 +1,5 @@
 import type { RouteLocationRaw } from "vue-router";
-import { formatCount, plural } from "@/ui";
+import { formatCount, plural, formatIsoDay, formatMonthDay } from "@/ui";
 import { short, type Attention } from "./attention.ts";
 import type { QueueItem } from "./queue.ts";
 
@@ -11,7 +11,8 @@ import type { QueueItem } from "./queue.ts";
  */
 
 /** "11-16" from the item's `YYYY-MM-DD`. */
-export const dayLabel = (day: string | null | undefined) => (day ? day.slice(5, 10) : "this day");
+export const dayLabel = (day: string | null | undefined) =>
+  day ? formatMonthDay(day) : "this day";
 
 const names = (people: readonly Readonly<{ name: string | null }>[] | null | undefined) => {
   const n = (people ?? []).map((p) => p.name).filter((x): x is string => !!x);
@@ -154,7 +155,7 @@ function closedLine(a: Attention): string {
 /** K1's next step for a day: Draft a new plan before it starts, Plan the rest once it has. */
 function k1Action(a: Attention, now: Date): Readonly<{ label: string; to: RouteLocationRaw }> {
   const day = a.day ?? "";
-  const started = now.toISOString().slice(0, 10) >= day;
+  const started = formatIsoDay(now) >= day;
   return {
     label: started
       ? `Plan the rest of ${dayLabel(a.day)}…`

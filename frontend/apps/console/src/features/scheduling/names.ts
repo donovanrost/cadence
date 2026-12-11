@@ -1,3 +1,4 @@
+import { formatWeekdayDayMonth } from "@/ui";
 import type { MissionId } from "@/api/index.ts";
 import { computed, watch, type Ref } from "vue";
 import {
@@ -65,14 +66,5 @@ export function useSpacecraftNames(missionId: Readonly<Ref<MissionId>>) {
 
 /** `FRI 24 OCT` for header lines; days are UTC (U22 Q1). */
 export function dayLabel(day: string): string {
-  const d = new Date(`${day}T00:00:00Z`);
-  return d
-    .toLocaleDateString("en-GB", {
-      weekday: "short",
-      day: "2-digit",
-      month: "short",
-      timeZone: "UTC",
-    })
-    .replaceAll(",", "")
-    .toUpperCase();
+  return formatWeekdayDayMonth(day).toUpperCase();
 }

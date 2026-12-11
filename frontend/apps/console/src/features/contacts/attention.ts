@@ -1,3 +1,4 @@
+import { formatHourMinute } from "@/ui";
 import type { MissionId } from "@/api/index.ts";
 import {
   decoders as d,
@@ -58,8 +59,6 @@ export async function resolveAttention(
 
 export const ACTION_TEXT_MAX = 200;
 
-const hhmm = (iso: string) => `${iso.slice(11, 16)}Z`;
-
 /** "Marked booked by Mira K. 10:52Z · ref NL-48213 · ‘Called the Northlight ops desk.’" */
 export function resolutionRecord(a: Attention): string | null {
   const r = a.resolution;
@@ -72,7 +71,7 @@ export function resolutionRecord(a: Attention): string | null {
       ? "Marked booked"
       : action.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
   return [
-    `${what} by ${r.actor.name ?? "an operator"} ${hhmm(r.at)}`,
+    `${what} by ${r.actor.name ?? "an operator"} ${formatHourMinute(r.at)}`,
     r.provider_reference ? `ref ${r.provider_reference}` : null,
     r.note ? `‘${r.note}’` : null,
   ]

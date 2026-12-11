@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { RemoteState } from "@/api";
-import { ApButton, ApEmptyState, ApRemote, plural } from "@/ui";
+import { ApButton, ApEmptyState, ApRemote, plural, formatHourMinuteRange } from "@/ui";
 import { distinctWindows, stationCode, type Alternative, type Alternatives } from "./api.ts";
 import { gapEffect } from "./focus-day.ts";
 import { geometryLine } from "./geometry.ts";
@@ -12,7 +12,7 @@ import NoPredictedPassNote from "./NoPredictedPassNote.vue";
  */
 defineProps<{ state: RemoteState<Alternatives>; editable: boolean; busy: boolean; name: string }>();
 defineEmits<{ add: [snapshotId: string]; select: [snapshotId: string]; retry: [] }>();
-const when = (a: Alternative) => `${a.starts_at.slice(11, 16)}–${a.ends_at.slice(11, 16)}Z`;
+const when = (a: Alternative) => formatHourMinuteRange(a.starts_at, a.ends_at);
 </script>
 
 <template>

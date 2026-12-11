@@ -1,3 +1,4 @@
+import { formatHourMinute } from "@/ui";
 import type { MissionId } from "@/api/index.ts";
 import type { RouteLocationRaw } from "vue-router";
 import {
@@ -147,7 +148,6 @@ export const attentionUplinkReader = d.object({
  */
 export type ReasonContext = Readonly<{ provider?: string | null; los?: string | null }>;
 
-const hhmm = (iso: string) => `${iso.slice(11, 16)}Z`;
 const sentenceCase = (key: string) => {
   const w = key.replaceAll("_", " ").trim();
   return w.charAt(0).toUpperCase() + w.slice(1);
@@ -171,12 +171,12 @@ const DROPPED: KnownReason = "uplink_leg_dropped";
 
 /** ux U46: "Northlight dropped the uplink from this pass at 02:40Z, so commands can't be sent on it." */
 export function droppedLine(since: string | null, provider: string | null | undefined): string {
-  return `${provider ?? "The provider"} dropped the uplink from this pass${since ? ` at ${hhmm(since)}` : ""}, so commands can't be sent on it.`;
+  return `${provider ?? "The provider"} dropped the uplink from this pass${since ? ` at ${formatHourMinute(since)}` : ""}, so commands can't be sent on it.`;
 }
 
 const BLOCKED: Readonly<Partial<Record<KnownReason, Words>>> = {
   [RESTART]: (c) =>
-    `the uplink restarted after this pass had sent commands, and it can't resume${c.los ? ` before LOS ${hhmm(c.los)}` : ""}`,
+    `the uplink restarted after this pass had sent commands, and it can't resume${c.los ? ` before LOS ${formatHourMinute(c.los)}` : ""}`,
   uplink_farm_locked_out: () => "the spacecraft's receiver reports a lockout",
   [CANNOT_ATTEST]: (_c, p) =>
     `${p} can't vouch for uplink sessions, so Cadence won't command through it`,
@@ -278,7 +278,7 @@ export function readinessTag(
   if (qualifying) {
     // The server's state sets the tone (ux d85b7c3c); any reason it gives is worded.
     const why = r.reason !== null ? reasonSentence(r.reason, c) : null;
-    const since = r.since ? `Qualifying since ${hhmm(r.since)}` : null;
+    const since = r.since ? `Qualifying since ${formatHourMinute(r.since)}` : null;
     return {
       state: "neutral",
       label: "Uplink qualifying…",
@@ -330,16 +330,16 @@ export function groupBlockedLine(
   const provider = providerFor(uplink.pass.station, stations);
   const next = uplink.next_pass ?? null;
   const fixable = recoverable(readiness.reason);
-  const head = `Can't command on the ${station} pass (AOS ${hhmm(uplink.pass.starts_at)}): ${reasonClause(readiness.reason, { provider })}.`;
+  const head = `Can't command on the ${station} pass (AOS ${formatHourMinute(uplink.pass.starts_at)}): ${reasonClause(readiness.reason, { provider })}.`;
   const stop = fixable
     ? "Nothing will be sent on this pass until the uplink recovers."
     : "Nothing will be sent on this pass.";
   if (!next) return `${head} ${stop} No later pass is booked for it yet.`;
   const code = codeFor(next.station, stations);
   const onward = code
-    ? `the next pass (${code} ${hhmm(next.starts_at)})`
-    : `the next pass at ${hhmm(next.starts_at)}`;
-  const expiry = expiresAt ? ` unless it expires at ${hhmm(expiresAt)}` : "";
+    ? `the next pass (${code} ${formatHourMinute(next.starts_at)})`
+    : `the next pass at ${formatHourMinute(next.starts_at)}`;
+  const expiry = expiresAt ? ` unless it expires at ${formatHourMinute(expiresAt)}` : "";
   return `${head} ${stop} ${fixable ? "Otherwise it goes" : "It goes"} on ${onward}${expiry}.`;
 }
 
@@ -359,7 +359,7 @@ export async function recoverUplink(missionId: MissionId, passId: string): Promi
     return r.value.state === "ready"
       ? {
           tone: "nominal",
-          text: `Uplink recovered${r.value.ready_at ? ` · ready at ${hhmm(r.value.ready_at)}` : ""}.`,
+          text: `Uplink recovered${r.value.ready_at ? ` · ready at ${formatHourMinute(r.value.ready_at)}` : ""}.`,
         }
       : { tone: "info", text: "Qualifying now." };
   return recoverErrorWords(r.error);

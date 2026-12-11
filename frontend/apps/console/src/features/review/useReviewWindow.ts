@@ -1,3 +1,4 @@
+import { formatIsoDay } from "@/ui";
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import type { Span } from "./api.ts";
@@ -6,7 +7,7 @@ import type { Span } from "./api.ts";
 export function useReviewWindow() {
   const route = useRoute();
   const router = useRouter();
-  const today = () => new Date().toISOString().slice(0, 10);
+  const today = () => formatIsoDay(new Date());
   const day = computed(() =>
     typeof route.query.day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(route.query.day)
       ? route.query.day

@@ -2,7 +2,15 @@
 import { linkByName, type ParamlessRouteName } from "@/shell";
 import { computed, onBeforeUnmount, watch } from "vue";
 import { describeApiError, isKeyOf } from "@/api";
-import { ApCallout, ApPanel, ApStatusMark, formatCount, formatRelative, useNow } from "@/ui";
+import {
+  ApCallout,
+  ApPanel,
+  ApStatusMark,
+  formatCount,
+  formatRelative,
+  useNow,
+  formatHourMinute,
+} from "@/ui";
 import { runPhases, runPhaseText } from "./api.ts";
 import { planActRole, settlePlanAct } from "./plan-acts.ts";
 import type { PlanView } from "./plan-state.ts";
@@ -136,8 +144,8 @@ const elapsed = computed(() =>
       <!-- ux: state the fact we have. stopped_at on an interrupted run is its last recorded
            progress (scheduling.md), not the moment it stopped. -->
       <template v-if="view.stoppedAt"
-        >Drafting stopped. Last progress {{ view.stoppedAt.slice(11, 16) }}Z<span v-if="view.phase">
-          during {{ runPhaseText(view.phase) }}</span
+        >Drafting stopped. Last progress {{ formatHourMinute(view.stoppedAt)
+        }}<span v-if="view.phase"> during {{ runPhaseText(view.phase) }}</span
         >. Nothing was submitted.</template
       >
       <template v-else

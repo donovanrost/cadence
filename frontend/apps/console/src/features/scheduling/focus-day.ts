@@ -1,4 +1,4 @@
-import { formatDuration } from "@/ui";
+import { formatDuration, formatHourMinuteRange, formatWhen } from "@/ui";
 import { stationCode, type PlanDetail } from "./api.ts";
 
 /**
@@ -36,7 +36,6 @@ export type FocusDay = Readonly<{
   longestGapSeconds: number | null;
 }>;
 
-const hm = (iso: string) => iso.slice(11, 16);
 /** `11h20` on the strip (ux board), `45m` under an hour. */
 export function gapText(seconds: number): string {
   const total = Math.round(seconds / 60);
@@ -62,7 +61,7 @@ export function focusDay(
     from: at(from),
     to: at(to),
     station: stationCode(p.station),
-    text: `${stationCode(p.station)} ${hm(p.starts_at)}–${hm(p.ends_at)}Z`,
+    text: `${stationCode(p.station)} ${formatHourMinuteRange(p.starts_at, p.ends_at)}`,
   }));
   // Covered stretches end at the latest LOS so far; each gap runs to the next AOS.
   const raw: { fromMs: number; toMs: number; seconds: number }[] = [];
@@ -113,8 +112,7 @@ export function gapEffect(
 
 /** `03:10Z`, or `11-14 03:10Z` when not on the plan's day (§4 date prefix). */
 function stamp(iso: string, day: string): string {
-  const time = `${iso.slice(11, 16)}Z`;
-  return iso.slice(0, 10) === day ? time : `${iso.slice(5, 10)} ${time}`;
+  return formatWhen(iso, day);
 }
 
 /**

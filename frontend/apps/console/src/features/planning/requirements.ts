@@ -18,7 +18,7 @@ import {
 } from "@/api";
 import { displayValue } from "@/features/changes/index.ts";
 import { planStates } from "@/features/scheduling/index.ts";
-import { formatCount, formatShort, craftName } from "@/ui";
+import { formatCount, formatShort, craftName, formatIsoDay, formatMonthDay } from "@/ui";
 import { templateStates } from "./api.ts";
 import { templateSchemaReader, type TemplateSchema } from "./templates.ts";
 
@@ -189,8 +189,9 @@ export function planningDay(
   const end = Date.parse(to);
   if (!Number.isFinite(start) || !Number.isFinite(end) || end <= now) return null;
   const begins = Math.max(start, now);
-  const iso = new Date(begins).toISOString().slice(0, 10);
-  return { iso, md: iso.slice(5), from: start < now ? new Date(now).toISOString() : from, to };
+  const iso = formatIsoDay(new Date(begins));
+  const opens = start < now ? new Date(now).toISOString() : from;
+  return { iso, md: formatMonthDay(iso), from: opens, to };
 }
 
 /**
@@ -214,10 +215,8 @@ export function planningButton(
 export function occurrenceDay(content: JsonObject): string | null {
   const v = content["earliest_start"];
   if (typeof v !== "string") return null;
-  const d = new Date(v);
-  if (Number.isNaN(d.getTime())) return null;
-  const pad = (n: number) => String(n).padStart(2, "0");
-  return `${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
+  if (Number.isNaN(Date.parse(v))) return null;
+  return formatMonthDay(v);
 }
 
 /**
@@ -254,7 +253,7 @@ export function endedLine(r: Pick<RequirementRow, "state" | "state_changed">): s
   if (r.state === "active") return null;
   const c = r.state_changed;
   const by = c?.by?.name ? ` by ${c.by.name}` : "";
-  const on = c ? ` on ${c.at.slice(5, 10)}` : "";
+  const on = c ? ` on ${formatMonthDay(c.at)}` : "";
   return `${endedWord[r.state]}${by}${on}${c?.reason ? `: ${c.reason}` : ""}`;
 }
 
@@ -379,7 +378,7 @@ export function templateCountLine(
 ): string {
   const active = row.active_count === row.count ? "" : ` · ${formatCount(row.active_count)} active`;
   const retired = templateStateWord[row.template.state];
-  return `${formatCount(row.count)} for ${day.slice(5)}${active}${retired}`;
+  return `${formatCount(row.count)} for ${formatMonthDay(day)}${active}${retired}`;
 }
 
 /**

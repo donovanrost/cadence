@@ -1,3 +1,4 @@
+import { formatHourMinute, formatIsoDay, formatMonthDay } from "@/ui";
 import type { RouteLocationRaw } from "vue-router";
 import type { Availability, PlanState } from "@/features/scheduling/index.ts";
 
@@ -26,7 +27,7 @@ export function replanSources(
         ? [
             {
               key: `plan-${p.id}`,
-              label: `${day.slice(5)} plan v${p.version} · ${word}`,
+              label: `${formatMonthDay(day)} plan v${p.version} · ${word}`,
               to: { name: "ops.contacts.replan", query: { plan: p.id } },
             },
           ]
@@ -37,7 +38,7 @@ export function replanSources(
     .filter((s) => s.state === "down")
     .map((s): ReplanSource => ({
       key: `station-${s.ground_station_id}`,
-      label: `${nameOf(s.ground_station_id)} is down${s.since ? ` since ${s.since.slice(5, 10)} ${s.since.slice(11, 16)}Z` : ""}`,
+      label: `${nameOf(s.ground_station_id)} is down${s.since ? ` since ${formatMonthDay(s.since)} ${formatHourMinute(s.since)}` : ""}`,
       to: { name: "ops.contacts.replan.station", params: { stationId: s.ground_station_id } },
     }));
   return [...plans, ...stations];
@@ -45,6 +46,6 @@ export function replanSources(
 
 /** Today and tomorrow (UTC), the days a re-plan can still change. */
 export function replanDays(now: Date): [string, string] {
-  const day = (d: Date) => d.toISOString().slice(0, 10);
+  const day = (d: Date) => formatIsoDay(d);
   return [day(now), day(new Date(now.getTime() + 86_400_000))];
 }

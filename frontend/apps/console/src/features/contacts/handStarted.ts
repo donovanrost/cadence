@@ -1,6 +1,6 @@
 import type { MissionId } from "@/api/index.ts";
 import { decoders as d, request, type ApiResult, type Decoded, type Reader } from "@/api/index.ts";
-import { shortWhen } from "@/features/scheduling/index.ts";
+import { formatWhen } from "@/ui";
 import { passReader, passSpacecraft, passStation, type Pass } from "./api.ts";
 
 /**
@@ -63,6 +63,6 @@ export function fetchPassOrContact(
 /** ux U78: the drawer's line for a contact Cadence closed because it never went live, else null. */
 export function neverLiveLine(c: HandStartedContact, today: string): string | null {
   return c.not_started === true && c.ends_at !== null
-    ? `Closed by Cadence at ${shortWhen(c.ends_at, today)}: it never went live.`
+    ? `Closed by Cadence at ${formatWhen(c.ends_at, today)}: it never went live.`
     : null;
 }

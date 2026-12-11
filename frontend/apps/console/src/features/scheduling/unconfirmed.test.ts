@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { PlanDetail } from "./api.ts";
 import { planHeaderTail } from "./plan-primary.ts";
-import { shortWhen, unconfirmedView } from "./unconfirmed.ts";
+import { unconfirmedView } from "./unconfirmed.ts";
 import { station } from "./fixtures.ts";
 
 const NO_GAPS = { spacecraft_uncovered: 0, contacts_short: 0, gaps: 0 };
@@ -109,12 +109,5 @@ describe("U30 unconfirmed", () => {
       "36 of 40 booked · 1 unconfirmed",
     );
     expect(planHeaderTail({ ...plan("reserved", []), unconfirmed: null })).toBe("booked");
-  });
-});
-
-describe("shortWhen (design language §4)", () => {
-  it("drops the date today and keeps MM-DD otherwise", () => {
-    expect(shortWhen("2026-11-15T03:00:00Z", "2026-11-15")).toBe("03:00Z");
-    expect(shortWhen("2026-11-15T03:00:00Z", "2026-11-14")).toBe("11-15 03:00Z");
   });
 });

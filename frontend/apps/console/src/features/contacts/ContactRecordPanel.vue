@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { MissionId } from "@/api/index.ts";
-import { ApPanel, useNow } from "@/ui";
+import { ApPanel, useNow, formatIsoDay } from "@/ui";
 import ContactRecordView from "./ContactRecordView.vue";
 import { neverLiveLine, type HandStartedContact } from "./handStarted.ts";
 
@@ -17,7 +17,7 @@ const props = defineProps<{
 }>();
 const now = useNow();
 const closed = computed(() =>
-  props.contact ? neverLiveLine(props.contact, now.value.toISOString().slice(0, 10)) : null,
+  props.contact ? neverLiveLine(props.contact, formatIsoDay(now.value)) : null,
 );
 </script>
 

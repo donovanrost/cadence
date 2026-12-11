@@ -1,3 +1,4 @@
+import { formatWeekdayDayMonth } from "@/ui";
 import type { MissionId } from "@/api/index.ts";
 import { actor, decoders, request, type ApiResult, type Decoded } from "@/api";
 import { planStates } from "@/features/scheduling/index.ts";
@@ -52,14 +53,7 @@ export async function fetchRequirementSupersedes(
 
 /** "2026-11-15" → "Sun 15 Nov" (sentence case inside prose). */
 function dayText(day: string): string {
-  return new Date(`${day}T00:00:00Z`)
-    .toLocaleDateString("en-GB", {
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-      timeZone: "UTC",
-    })
-    .replace(",", "");
+  return formatWeekdayDayMonth(day);
 }
 
 /**

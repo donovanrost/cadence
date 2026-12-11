@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import type { MissionId } from "@/api/index.ts";
-import type { Scid } from "@/api/index.ts";
+import type { MissionId, Scid } from "@/api/index.ts";
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
 import {
-  formatClock,
   formatCountdown,
   formatDuration,
   useNow,
@@ -25,6 +23,7 @@ import {
 } from "@/features/scheduling/index.ts";
 import type { Pass } from "./api.ts";
 import { replanLink } from "./replanLink.ts";
+import { passWindowText } from "./passWindow.ts";
 import AttentionBlock from "./AttentionBlock.vue";
 import ProviderChangeBlock from "./ProviderChangeBlock.vue";
 import PassChangeHistory from "./PassChangeHistory.vue";
@@ -153,8 +152,7 @@ const facts = computed(() => {
     {
       key: "window",
       label: "Window",
-      // A pass opened from Now can be days out (U31): name its day unless it's today (UTC).
-      value: `${p.starts_at.slice(0, 10) === now.value.toISOString().slice(0, 10) ? "" : `${p.starts_at.slice(5, 10)} `}${formatClock(from)} – ${formatClock(to)}Z`,
+      value: passWindowText(p.starts_at, p.ends_at, now.value),
       mono: true,
     },
     {
