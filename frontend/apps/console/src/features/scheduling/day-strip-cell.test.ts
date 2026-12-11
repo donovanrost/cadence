@@ -11,12 +11,12 @@ vi.mock("@/shell", async (original) => ({
   useMissionScope: () => computed(() => ({ mission: { id: "m-1" } })),
 }));
 /** Synthetic plan days (#1027's REST seed showed the shape), not captured from a server. */
-vi.mock("./day-strip.ts", async (original) => {
-  const real = await original<typeof import("./day-strip.ts")>();
+vi.mock("./api/day-strip.ts", async (original) => {
+  const real = await original<typeof import("./api/day-strip.ts")>();
   return {
     ...real,
     fetchPlanDays: (_m: string, from: string) => {
-      const days: PlanDay[] = real.stripDays(new Date(`${from}T12:00:00Z`)).map((day, i) => ({
+      const days: PlanDay[] = stripDays(new Date(`${from}T12:00:00Z`)).map((day, i) => ({
         day,
         plan: i === 0 ? { id: "p", version: 1, state: "reserved" } : null,
         sent_back: false,

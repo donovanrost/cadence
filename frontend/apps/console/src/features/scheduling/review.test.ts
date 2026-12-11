@@ -4,7 +4,7 @@ import { approvePlan, submitPlan } from "./api/index.ts";
 import { reviewOps, runReview } from "./review-run.ts";
 import { approveRefusal, submitRefusalText } from "./review-words.ts";
 
-vi.mock("./plan-actions-api.ts", () => ({ approvePlan: vi.fn(), submitPlan: vi.fn() }));
+vi.mock("./api/plan-actions.ts", () => ({ approvePlan: vi.fn(), submitPlan: vi.fn() }));
 const submit = vi.mocked(submitPlan);
 const approve = vi.mocked(approvePlan);
 afterEach(() => vi.resetAllMocks());

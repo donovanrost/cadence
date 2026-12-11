@@ -497,6 +497,13 @@ FIXUPS = [
     ("replan/api.ts", "type ApiResult, decoders }", "type ApiResult }"),
     ("planning/api/supersedes.ts", "type ApiResult, decoders }", "type ApiResult }"),
 ]
+FIXUPS += [
+    # tests that mock the module a moved function now lives in
+    ("scheduling/review.test.ts", 'vi.mock("./plan-actions-api.ts"', 'vi.mock("./api/plan-actions.ts"'),
+    ("scheduling/day-strip-cell.test.ts", 'vi.mock("./day-strip.ts", async (original) => {\n  const real = await original<typeof import("./day-strip.ts")>();',
+     'vi.mock("./api/day-strip.ts", async (original) => {\n  const real = await original<typeof import("./api/day-strip.ts")>();'),
+    ("scheduling/day-strip-cell.test.ts", "real.stripDays(", "stripDays("),
+]
 # dynamic imports in tests that named the old scheduling entry
 DYNAMIC = [("scheduling/coverage.test.ts", "scheduling/errors.test.ts")]
 
