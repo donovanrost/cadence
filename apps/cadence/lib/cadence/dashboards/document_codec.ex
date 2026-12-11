@@ -2,8 +2,8 @@ defmodule Cadence.Dashboards.DocumentCodec do
   @moduledoc """
   Serialization, version checking, and scope-safe copying for dashboard documents.
 
-  A raw document map without a `schema_version` is read as the current version
-  (DEC-D1-1); any other version is refused.
+  A raw document map without a `schema_version` is read as the current version;
+  any other version is refused.
   """
 
   alias Cadence.Dashboards.Document

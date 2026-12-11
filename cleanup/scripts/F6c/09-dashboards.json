@@ -1,3 +1,0 @@
-[
- {"from":"features/dashboards/api.ts","to":"features/dashboards/editor/api.ts","only":true,"names":["searchObservables"]}
-]

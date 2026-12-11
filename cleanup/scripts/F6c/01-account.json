@@ -1,4 +1,0 @@
-[
- {"from":"features/account/invitations.ts","to":"features/account/api.ts"},
- {"from":"features/account/notices.ts","to":"features/account/api.ts"}
-]

@@ -2,7 +2,7 @@
   "id": "hand-built-identity-label",
   "language": "TypeScript",
   "severity": "error",
-  "message": 'A spacecraft is named through the @/ui identity words (DEC-F4b-1): craftName(name) for the name, craftLabel({ name, scid }, "row" | "sentence") for NAME · SCID n or NAME (SCID n), scidLabel(scid) for the SCID alone. Never write the "Unknown spacecraft" literal or build a `… · SCID ${…}` / `(SCID ${…})` label by hand. A sentence that merely mentions an SCID is prose: list the file in this rule''s ignores with the reason.',
+  "message": 'A spacecraft is named through the @/ui identity words: craftName(name) for the name, craftLabel({ name, scid }, "row" | "sentence") for NAME · SCID n or NAME (SCID n), scidLabel(scid) for the SCID alone. Never write the "Unknown spacecraft" literal or build a `… · SCID ${…}` / `(SCID ${…})` label by hand. A sentence that merely mentions an SCID is prose: list the file in this rule''s ignores with the reason.',
   "rule":
     {
       "any":
