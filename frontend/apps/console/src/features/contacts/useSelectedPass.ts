@@ -9,8 +9,9 @@ import {
 import { useMissionInvalidation } from "@/live/index.ts";
 import type { FleetSpacecraft } from "@/features/fleet/index.ts";
 import { passStatus } from "./gantt.ts";
-import type { Pass, Passes } from "./api.ts";
-import { fetchPassOrContact, isHandStarted } from "./handStarted.ts";
+import type { Pass, Passes } from "./api/index.ts";
+import { isHandStarted } from "./handStarted.ts";
+import { fetchPassOrContact } from "./api/index.ts";
 
 /**
  * D2's pass (Contacts Live): the pass named in `?contact=` (read on its own when it's outside the

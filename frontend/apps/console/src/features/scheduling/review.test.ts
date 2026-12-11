@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { missionId, type ApiError } from "@/api/index.ts";
-import { approvePlan, submitPlan } from "./plan-actions-api.ts";
+import { approvePlan, submitPlan } from "./api/index.ts";
 import { reviewOps, runReview } from "./review-run.ts";
 import { approveRefusal, submitRefusalText } from "./review-words.ts";
 

@@ -1,22 +1,19 @@
-import type { MissionId } from "@/api/index.ts";
 import {
   decoders as d,
   describeApiError,
   detailsOf,
   isError,
   isKnown,
-  request,
   type ApiError,
 } from "@/api/index.ts";
 import { plural, formatWhen } from "@/ui";
 import {
   contactEndCauses,
-  passReader,
   providerReasonCodes,
   type ContactEnded,
   type Pass,
   type QueuedCommands,
-} from "./api.ts";
+} from "./api/index.ts";
 
 /**
  * U55: cancel a scheduled contact before AOS, or end one now while live. Both stop Cadence's
@@ -179,18 +176,4 @@ export function refusalWords(e: ApiError): string {
   if (isError(e, "pass_not_found")) return "Not canceled: the contact wasn't found.";
   if (e.kind === "forbidden") return NO_ACCESS_CONTACT;
   return describeApiError(e);
-}
-
-/** POST …/passes/:id/cancel-contact or …/end-contact {reason} → the pass row. */
-export function stopContact(
-  missionId: MissionId,
-  passId: string,
-  action: ContactAction,
-  reason: string,
-) {
-  return request(
-    `/missions/${encodeURIComponent(missionId)}/passes/${encodeURIComponent(passId)}/${action === "cancel" ? "cancel-contact" : "end-contact"}`,
-    passReader,
-    { method: "POST", body: { reason } },
-  );
 }

@@ -5,7 +5,8 @@ import { ApButton, ApSheet } from "@/ui";
 import GrantRefusal from "./GrantRefusal.vue";
 import { resumedLine, resumeFailure, resumeLine } from "./grant-suspended.ts";
 import type { Worded } from "./grant-words.ts";
-import { operationIds, resumeGrant, type Grant } from "./grants.ts";
+import { operationIds, type Grant } from "./grants.ts";
+import { resumeGrant } from "./api/index.ts";
 
 /**
  * U105 Resume… (#499): a suspended grant takes effect again, at the hash read, with an

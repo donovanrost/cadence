@@ -1,7 +1,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vite-plus/test";
 import { defineComponent, effectScope, h, nextTick, ref } from "vue";
-import { supersededReader } from "./plans-api.ts";
+import { supersededReader } from "./api/index.ts";
 import { useSupersededRole } from "./superseded-role.ts";
 import SupersededCallout from "./SupersededCallout.vue";
 

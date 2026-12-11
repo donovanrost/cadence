@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ApTable, ApTag, formatShort, type ApColumn, craftName } from "@/ui";
-import { ruleText, type TemplateRow } from "./api.ts";
+import { ruleText, type TemplateRow } from "./api/index.ts";
 import { windowText, type RequirementRow } from "./requirements.ts";
 
 /** P4 rows (ux): spacecraft (→ the requirement), window, rule, state, source, updated. */

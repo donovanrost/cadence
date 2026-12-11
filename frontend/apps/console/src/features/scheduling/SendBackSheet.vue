@@ -2,7 +2,7 @@
 import { computed, ref, useId } from "vue";
 import type { ApiError } from "@/api";
 import { ApButton, ApCallout, ApSheet, ApTextarea } from "@/ui";
-import { REASON_MAX } from "./api.ts";
+import { REASON_MAX } from "./api/index.ts";
 import { planErrorText } from "./errors.ts";
 
 /**

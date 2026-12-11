@@ -6,9 +6,9 @@ import {
   type MissionId,
   type Reader,
 } from "@/api";
-import { startEstimateReader } from "./start-limit.ts";
-import { base } from "./plans-api.ts";
-import { planDetailReader } from "./plan-detail-api.ts";
+import { startEstimateReader } from "../start-limit.ts";
+import { base } from "./plans.ts";
+import { planDetailReader } from "./plan-detail.ts";
 
 /** Contracts: docs/apogee/api/scheduling.md §4: drafting a day's plan (S3), its setup and demand. */
 
@@ -103,7 +103,7 @@ export function continueDraft(missionId: MissionId, runId: string) {
 }
 
 /** Why a requirement went unmet (S2 demand), keyed by the codes the console words (rule A). */
-export { reasonText } from "./plan-reasons.ts";
+export { reasonText } from "../plan-reasons.ts";
 
 export const setupReader = d.object({
   setup: d.object({

@@ -1,6 +1,6 @@
 import { formatCount, plural, type OpState, formatMonthDay, formatClock } from "@/ui";
 import { contactOpState, contactStateWord } from "@/features/scheduling/index.ts";
-import type { Pass } from "../api.ts";
+import type { Pass } from "../api/index.ts";
 import { isHandStarted } from "../handStarted.ts";
 import type { HistoryMeta } from "./api.ts";
 import {

@@ -2,8 +2,8 @@ import { mount } from "@vue/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { decode } from "@/api/index.ts";
 import PassResolutionsCallout from "@/features/scheduling/PassResolutionsCallout.vue";
-import type { Pass } from "./api.ts";
-import { passesPageReader } from "./passes-api.ts";
+import type { Pass } from "./api/index.ts";
+import { passesPageReader } from "./api/index.ts";
 import { passAttentions, passAttentionTag, passUnshown } from "./passAttention.ts";
 
 /** An open item as the pass carries it (the queue's object). */

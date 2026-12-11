@@ -14,12 +14,8 @@ import {
 } from "@/ui";
 import RequirementEditor from "./RequirementEditor.vue";
 import RequirementView from "./RequirementView.vue";
-import {
-  fetchRequirement,
-  fetchRequirementSchema,
-  REQUIREMENT_EDIT,
-  windowText,
-} from "./requirements.ts";
+import { REQUIREMENT_EDIT, windowText } from "./requirements.ts";
+import { fetchRequirement, fetchRequirementSchema } from "./api/index.ts";
 
 /** Contact planning › one one-off requirement (ux ContactPlanning.md P4; api fb7510be). */
 const route = useRoute("setup.contact-planning.requirement");

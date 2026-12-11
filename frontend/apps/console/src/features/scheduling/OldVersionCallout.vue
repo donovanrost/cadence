@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { useRoute } from "vue-router";
 import { ApButton, ApCallout, useNow } from "@/ui";
-import type { PlanDetail } from "./api.ts";
+import type { PlanDetail } from "./api/index.ts";
 import { oldVersionLine } from "./plan-history.ts";
 
 /** U73: an older version (`?version=N`) is read-only; this says which and opens the current one. */

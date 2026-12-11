@@ -1,5 +1,5 @@
 import { formatDuration, formatHourMinuteRange, formatWhen } from "@/ui";
-import { stationCode, type PlanDetail } from "./api.ts";
+import { stationCode, type PlanDetail } from "./api/index.ts";
 
 /**
  * K1 C · the focused spacecraft's day (ScheduleFlow C): its drafted passes on a 24 h strip and

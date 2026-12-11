@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { ApButton, ApCallout, formatCountdown, useNow, formatIsoDay } from "@/ui";
-import type { PlanDetail } from "./api.ts";
+import type { PlanDetail } from "./api/index.ts";
 import type { SpacecraftName } from "./names.ts";
 import { unconfirmedView, type UnconfirmedPass } from "./unconfirmed.ts";
 import UnconfirmedSheet from "./UnconfirmedSheet.vue";

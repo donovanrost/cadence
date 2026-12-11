@@ -2,8 +2,9 @@
 import type { MissionId } from "@/api/index.ts";
 import { computed, ref } from "vue";
 import { ApButton, ApCallout, ApSheet, OutcomeCallout, formatWhen } from "@/ui";
-import { fetchQueuedGroups, type Pass, type QueuedGroups } from "./api.ts";
-import { releasePass, whoMayRelease, type ReleaseOutcome } from "./release.ts";
+import { fetchQueuedGroups, type Pass, type QueuedGroups } from "./api/index.ts";
+import { whoMayRelease, type ReleaseOutcome } from "./release.ts";
+import { releasePass } from "./api/index.ts";
 import { stationLabel } from "./gantt.ts";
 
 /**

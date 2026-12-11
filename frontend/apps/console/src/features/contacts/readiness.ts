@@ -1,5 +1,4 @@
 import { formatHourMinute } from "@/ui";
-import type { MissionId } from "@/api/index.ts";
 import type { RouteLocationRaw } from "vue-router";
 import {
   decoders as d,
@@ -7,7 +6,6 @@ import {
   isError,
   isKnown,
   knownText,
-  request,
   spacecraftRef,
   stationRef,
   type ApiError,
@@ -343,27 +341,10 @@ export function groupBlockedLine(
   return `${head} ${stop} ${fixable ? "Otherwise it goes" : "It goes"} on ${onward}${expiry}.`;
 }
 
-const recovered = d.object({ state: readinessState, ready_at: d.nullable(d.timestamp) });
+export const recovered = d.object({ state: readinessState, ready_at: d.nullable(d.timestamp) });
 const refusal = d.object({ reason: d.optional(d.nullable(readinessReason)) });
 
 export type RecoverOutcome = Readonly<{ tone: "nominal" | "info" | "caution"; text: string }>;
-
-/** `Recover uplink` (U33): re-runs the automatic recovery; audited and safe to repeat, so no confirm. */
-export async function recoverUplink(missionId: MissionId, passId: string): Promise<RecoverOutcome> {
-  const r = await request(
-    `/missions/${encodeURIComponent(missionId)}/passes/${encodeURIComponent(passId)}/recover-uplink`,
-    recovered,
-    { method: "POST" },
-  );
-  if (r.ok)
-    return r.value.state === "ready"
-      ? {
-          tone: "nominal",
-          text: `Uplink recovered${r.value.ready_at ? ` · ready at ${formatHourMinute(r.value.ready_at)}` : ""}.`,
-        }
-      : { tone: "info", text: "Qualifying now." };
-  return recoverErrorWords(r.error);
-}
 
 export function recoverErrorWords(e: ApiError): RecoverOutcome {
   if (isError(e, "uplink_recovery_refused")) {

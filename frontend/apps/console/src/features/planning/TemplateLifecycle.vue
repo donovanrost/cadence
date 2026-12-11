@@ -3,14 +3,9 @@ import type { MissionId } from "@/api/index.ts";
 import { computed, ref } from "vue";
 import { fieldErrors } from "@/api";
 import { ApButton, ApCallout, ApPanel, ApTextarea } from "@/ui";
-import type { TemplateDetail } from "./api.ts";
-import {
-  transitionFailure,
-  transitionTemplate,
-  VERBS,
-  verbsFor,
-  type TemplateVerb,
-} from "./lifecycle.ts";
+import type { TemplateDetail } from "./api/index.ts";
+import { transitionFailure, VERBS, verbsFor, type TemplateVerb } from "./lifecycle.ts";
+import { transitionTemplate } from "./api/index.ts";
 
 /** L2 Pause… / Resume… / Close…: each confirms with a required reason (as requirements' P4). */
 const props = defineProps<{ missionId: MissionId; template: TemplateDetail }>();

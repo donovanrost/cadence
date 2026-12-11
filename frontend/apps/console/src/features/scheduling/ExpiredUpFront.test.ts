@@ -1,6 +1,6 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vite-plus/test";
-import type { PlanDetail } from "./api.ts";
+import type { PlanDetail } from "./api/index.ts";
 import ExpiredUpFront from "./ExpiredUpFront.vue";
 
 const NO_GAPS = { spacecraft_uncovered: 0, contacts_short: 0, gaps: 0 };

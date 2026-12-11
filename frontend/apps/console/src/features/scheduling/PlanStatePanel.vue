@@ -11,7 +11,7 @@ import {
   useNow,
   formatHourMinute,
 } from "@/ui";
-import { runPhases, runPhaseText } from "./api.ts";
+import { runPhases, runPhaseText } from "./api/index.ts";
 import { planActRole, settlePlanAct } from "./plan-acts.ts";
 import type { PlanView } from "./plan-state.ts";
 

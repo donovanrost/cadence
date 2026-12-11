@@ -1,9 +1,9 @@
 import { decoders as d, request, type ApiResult, type Decoded, type MissionId } from "@/api";
-import { offerGeometry } from "./geometry.ts";
-import { expiredReader } from "./lifecycle.ts";
-import { base, type PlanState, planState, stationReader, stationKey } from "./plans-api.ts";
-import { longestGapReader, planDetailReader, type PlanDetail } from "./plan-detail-api.ts";
-import { draftRunReader, startReader } from "./drafting-api.ts";
+import { offerGeometry } from "../geometry.ts";
+import { expiredReader } from "../lifecycle.ts";
+import { base, type PlanState, planState, stationReader, stationKey } from "./plans.ts";
+import { longestGapReader, planDetailReader, type PlanDetail } from "./plan-detail.ts";
+import { draftRunReader, startReader } from "./drafting.ts";
 
 /** Contracts: docs/apogee/api/scheduling.md §4: submit, execute, send back, edit (S4/S5) and repair (S8). */
 

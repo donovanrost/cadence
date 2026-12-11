@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api";
-import { passesPageReader as passesReaderForTests } from "@/features/contacts/passes-api.ts";
+import { passesPageReader as passesReaderForTests } from "@/features/contacts/api/index.ts";
 import { impactOf } from "./impact.ts";
 
 const pass = (id: string, state: string, planId: string | null, sc: string, station: string) => ({

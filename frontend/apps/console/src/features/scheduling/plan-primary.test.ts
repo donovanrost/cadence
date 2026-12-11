@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { stationId as stationIdReader } from "@/api/index.ts";
-import type { PlanDetail } from "./api.ts";
+import type { PlanDetail } from "./api/index.ts";
 import { isBooking, WINDOWS_CLOSED_LINE, windowsClosed } from "./booking-state.ts";
 import { planHeaderTail, planPrimary, type PlanPrimary } from "./plan-primary.ts";
 

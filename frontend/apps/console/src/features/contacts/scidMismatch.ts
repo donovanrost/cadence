@@ -1,6 +1,6 @@
 import { scidWords } from "@/features/now/index.ts";
 import { formatCount } from "@/ui";
-import type { Pass } from "./api.ts";
+import type { Pass } from "./api/index.ts";
 
 type Mismatch = Pass["scid_mismatch"];
 type MismatchPath = NonNullable<Mismatch>["paths"][number];

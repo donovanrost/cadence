@@ -22,17 +22,12 @@ import {
 import { useSession } from "@/shell";
 import TargetPicker from "./TargetPicker.vue";
 import { decidedLine } from "./decided.ts";
-import { fetchTemplateSupersedes, supersedeSentence } from "./supersedes.ts";
-import type { TemplateDetail } from "./api.ts";
+import { supersedeSentence } from "./supersedes.ts";
+import { fetchTemplateSupersedes } from "./api/index.ts";
+import type { TemplateDetail } from "./api/index.ts";
 import { asRecord, draftFromTarget, targetFromDraft, type TargetDraft } from "./targets.ts";
-import {
-  buildNested,
-  fetchTemplateSchema,
-  previewTemplate,
-  saveTemplate,
-  warningText,
-  type TemplateSchema,
-} from "./templates.ts";
+import { buildNested, warningText, type TemplateSchema } from "./templates.ts";
+import { fetchTemplateSchema, previewTemplate, saveTemplate } from "./api/index.ts";
 import { alreadyCreated } from "./requirements.ts";
 
 /** New or edit a requirement template (CP3): form generated from the server's template schema. */

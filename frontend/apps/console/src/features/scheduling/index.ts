@@ -32,7 +32,7 @@ export {
   planStates,
   type PlanState,
   type Repair,
-} from "./api.ts";
+} from "./api/index.ts";
 export { coverage, spacecraftNotCovered } from "./coverage.ts";
 export { useSpacecraftNames, type SpacecraftName } from "./names.ts";
 export { planErrorText } from "./errors.ts";

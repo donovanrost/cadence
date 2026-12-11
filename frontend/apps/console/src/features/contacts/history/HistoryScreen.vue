@@ -17,7 +17,7 @@ import {
 } from "@/ui";
 import { contactsSections } from "../sections.ts";
 import { useSelectedPass } from "../useSelectedPass.ts";
-import type { Pass } from "../api.ts";
+import type { Pass } from "../api/index.ts";
 import { HAND_STARTED_LISTED, stepWeek } from "./history.ts";
 import { useHistory } from "./useHistory.ts";
 import { useHistoryLookups } from "./useHistoryLookups.ts";

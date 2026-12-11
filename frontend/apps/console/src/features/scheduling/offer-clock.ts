@@ -1,5 +1,5 @@
 import { formatCountdown, formatHourMinute, craftName } from "@/ui";
-import { stationCode, type PlanDetail, type PlanPass } from "./api.ts";
+import { stationCode, type PlanDetail, type PlanPass } from "./api/index.ts";
 import type { SpacecraftName } from "./names.ts";
 
 /**

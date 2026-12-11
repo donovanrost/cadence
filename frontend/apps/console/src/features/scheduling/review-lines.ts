@@ -1,5 +1,5 @@
 import { formatHourMinute } from "@/ui";
-import type { PlanDetail } from "./api.ts";
+import type { PlanDetail } from "./api/index.ts";
 
 /** U36 for the reviewer: who resubmitted, with their note, and the earlier round in text-3. */
 export function resubmittedLines(

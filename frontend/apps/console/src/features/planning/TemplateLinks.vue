@@ -3,7 +3,8 @@ import type { MissionId } from "@/api/index.ts";
 import { computed, ref } from "vue";
 import { useRemoteQuery } from "@/api";
 import { ApEmptyState, ApRemote, ApSegmented, formatIsoDay } from "@/ui";
-import { fetchByTemplate, templateCountLine } from "./requirements.ts";
+import { templateCountLine } from "./requirements.ts";
+import { fetchByTemplate } from "./api/index.ts";
 
 /**
  * P4 "From templates" (ux): requirements grouped by template with a count per UTC day, never one per

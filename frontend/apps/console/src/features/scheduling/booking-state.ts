@@ -1,6 +1,6 @@
 import { isKeyOf, isKnown } from "@/api";
 import { formatHourMinute, type GanttBarKind } from "@/ui";
-import { stationCode, type BookingState, type PlanPass, type PlanState } from "./api.ts";
+import { stationCode, type BookingState, type PlanPass, type PlanState } from "./api/index.ts";
 
 /**
  * K1 executing: each drafted bar shows its own booking (api 8e), Requested → Confirmed /

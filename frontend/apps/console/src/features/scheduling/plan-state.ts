@@ -1,5 +1,5 @@
 import type { ApiError, RemoteState } from "@/api";
-import type { DayDemand, Draft, PlanDetail, PlanSummary, RunPhase } from "./api.ts";
+import type { DayDemand, Draft, PlanDetail, PlanSummary, RunPhase } from "./api/index.ts";
 
 /**
  * K1 view state (plans/scheduling.md "K1 state model", ux ScheduleFlow "K1 plan states").

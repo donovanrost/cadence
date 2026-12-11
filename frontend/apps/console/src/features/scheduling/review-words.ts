@@ -12,7 +12,7 @@ import { formatCount, plural } from "@/ui";
 import { planErrorText } from "./errors.ts";
 import { dayLabel, expiredReader, lifecycleRefusal, type Expired } from "./lifecycle.ts";
 import { when } from "./plan-history.ts";
-import { planState, type PlanState } from "./plans-api.ts";
+import { planState, type PlanState } from "./api/index.ts";
 
 const pastReview: ReadonlySet<PlanState> = new Set([
   "approved",

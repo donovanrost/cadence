@@ -3,7 +3,8 @@ import { ref } from "vue";
 import { fieldErrors } from "@/api";
 import { approveFailure, rejectFailure } from "./grant-refusals.ts";
 import { subject, type Worded } from "./grant-words.ts";
-import { approveGrant, operationIds, rejectGrant, untilText, type Grant } from "./grants.ts";
+import { operationIds, untilText, type Grant } from "./grants.ts";
+import { approveGrant, rejectGrant } from "./api/index.ts";
 
 /**
  * U105 decisions on a proposed grant: approve (at the hash read) and reject (with a reason), each

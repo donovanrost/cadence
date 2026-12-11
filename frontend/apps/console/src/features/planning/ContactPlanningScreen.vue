@@ -16,7 +16,7 @@ import GrantsPanel from "./GrantsPanel.vue";
 import PolicyTab from "./PolicyTab.vue";
 import RequirementsTab from "./RequirementsTab.vue";
 import { vocabularyText } from "@/api";
-import { automationWords, fetchPlanning, situation, type PlanningSummary } from "./api.ts";
+import { automationWords, fetchPlanning, situation, type PlanningSummary } from "./api/index.ts";
 
 /** Setup › Contact planning (DECISIONS #27). Spec: docs/apogee/ux/screens/ContactPlanning.md. */
 const route = useRoute();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { PlanDetail } from "./api.ts";
+import type { PlanDetail } from "./api/index.ts";
 import { decode, spacecraftId } from "@/api";
 import { historyLines, oldVersionLine, planHistoryReader } from "./plan-history.ts";
 
