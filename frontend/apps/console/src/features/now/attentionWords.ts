@@ -1,4 +1,11 @@
-import { plural, formatBytes, formatHourMinute, formatIsoDay, formatMonthDay, formatCount } from "@/ui";
+import {
+  plural,
+  formatBytes,
+  formatHourMinute,
+  formatIsoDay,
+  formatMonthDay,
+  formatCount,
+} from "@/ui";
 import { reasonSentence } from "@/features/contacts/readiness.ts";
 import type { Attention } from "./attentionReader.ts";
 

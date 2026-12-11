@@ -3,8 +3,7 @@
   "error-code-compared-as-text": [],
   "vocabulary-field-decoded-as-text": [],
   "word-map-keyed-by-text": [],
-  "hand-rolled-time-format": [
-  ],
+  "hand-rolled-time-format": [],
   "_comment_decoded_text": "Rule B (tools/decoded-text-compared.mjs): hits per file may only fall; a file not listed must have none. Lower or delete a file's count when you migrate it.",
   "decoded-text-compared": {}
 }

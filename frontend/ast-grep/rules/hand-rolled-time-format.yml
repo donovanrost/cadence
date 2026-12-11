@@ -31,9 +31,5 @@
   "files": ["apps/console/src/**"],
   # Shrink-only baseline (F1): convert a file with the @/ui formatters, then delete it here AND from
   # migration-baselines.json.
-  "ignores":
-    [
-      "**/*.test.ts",
-      "ast-grep/fixtures/**",
-    ],
+  "ignores": ["**/*.test.ts", "ast-grep/fixtures/**"],
 }
