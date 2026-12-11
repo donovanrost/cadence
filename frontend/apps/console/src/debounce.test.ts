@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { effectScope } from "vue";
 import { createDebouncer, useDebounce } from "./debounce.ts";
 
@@ -8,7 +8,7 @@ afterEach(() => vi.useRealTimers());
 describe("debouncer", () => {
   it("fires only the last call, after the delay", () => {
     const d = createDebouncer(100);
-    const fn = vi.fn();
+    const fn = vi.fn<(arg?: string) => void>();
     d.run(() => fn("a"));
     vi.advanceTimersByTime(50);
     d.run(() => fn("b"));
@@ -21,7 +21,7 @@ describe("debouncer", () => {
   });
   it("cancel drops the pending call", () => {
     const d = createDebouncer(100);
-    const fn = vi.fn();
+    const fn = vi.fn<(arg?: string) => void>();
     d.run(fn);
     d.cancel();
     vi.advanceTimersByTime(200);
@@ -30,7 +30,7 @@ describe("debouncer", () => {
   });
   it("useDebounce clears its timer when the scope ends", () => {
     const scope = effectScope();
-    const fn = vi.fn();
+    const fn = vi.fn<(arg?: string) => void>();
     scope.run(() => useDebounce(100).run(fn));
     scope.stop();
     vi.advanceTimersByTime(200);

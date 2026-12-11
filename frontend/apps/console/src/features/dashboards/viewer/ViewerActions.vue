@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { ApButton } from "@/ui";
+import { ApActionMenu, ApButton } from "@/ui";
 import type { TimeSelection } from "../model/time-range.ts";
-import MoreMenu from "./MoreMenu.vue";
 import RefreshSheet from "./RefreshSheet.vue";
 import { refreshWords } from "./refresh-words.ts";
 import ViewerControls from "./ViewerControls.vue";
@@ -74,7 +73,8 @@ const menu = computed(() => [
       @click="emit('edit')"
       >Edit</ApButton
     >
-    <MoreMenu
+    <ApActionMenu
+      label="More dashboard actions"
       :items="menu"
       data-viewer-menu
       @select="(id) => (id === 'refresh' ? refreshSheet?.open() : emit('menu', id))"

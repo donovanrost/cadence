@@ -205,3 +205,13 @@
   - Endpoint functions moved whole (path, method, body, reader and outcome mapping unchanged). Readers, types and outcome-word helpers stay in the old sibling files, which no longer call `request`.
   - `planning/lifecycle.ts`'s `transitionTemplate` joined `api/templates.ts`; `resumeGrant` and `narrowGrant` (via `decide`) joined `api/grants.ts` because they are endpoint functions that reached the server through a helper.
   - Moves are scripted: `cleanup/scripts/F6b/move_endpoints.py` (symbol moves, file moves, importer retargeting, index files, a short FIXUPS list).
+
+## DEC-F5b-1: the shared CSV cell guards against formula injection
+- Context: the four copies (audit, review, dashboards inspect, investigate telemetry) quoted commas, quotes and line breaks (telemetry quoted nothing; inspect missed `\r`). None guarded a leading `=`, `+`, `-`, `@`; audit reasons, actor names and point names are user text a spreadsheet would run as a formula.
+- Choice: `api/csv.ts` `csvCell` prefixes `'` to a string starting with `=`, `+`, `-`, `@`, tab or CR, unless the whole string is a plain number (`-5`, `1e3`); real numbers and null are never touched. It then quotes per RFC 4180. `csvText(rows, eol)` joins; audit/review keep CRLF and a trailing break, inspect/telemetry keep LF and none.
+- Consequence: an exported cell that began with one of those characters now has a leading `'`. Intended.
+
+## DEC-F5b-2: ApActionMenu (kit) replaces dashboards MoreMenu; the two binding tables are one BindingsTable
+- `ApActionMenu` takes `label`, `items` (`{id, label, disabled?}`) and emits `select`; `label` is now required (the old default "More dashboard actions" moved to the viewer). Five dashboards screens use it. Menus with link items, conditional items or other children (GrantActions, RoutingRulesPanel, StagedArchive, DeliveryCredentialsPanel, both binding tables) stay on `ApMenuButton`/`ApMenuItem`: their items aren't a plain id list.
+- `sources/BindingsTable.vue` is generic over the row; each screen passes `canSwitch` and `reads` (link or text). MissionBindings and SourceBindings keep their own panel, sheets and focus handling.
+- `useDebounce` / `createDebouncer` in `src/debounce.ts`: `createDebouncer` for non-component owners (BoardGrid).
