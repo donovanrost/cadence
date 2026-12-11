@@ -58,7 +58,7 @@ defmodule CadenceWeb.Console.AlarmAPITest do
                data["alarms"]
     end
 
-    test "lists the active alarm with its first-crossed time; what a live alarm lacks is null",
+    test "lists the active alarm with its first-crossed time; what a live alarm lacks (value, limits) is null",
          c do
       data = c |> get_json("/alarms") |> json_response(200) |> Map.fetch!("data")
 
@@ -68,7 +68,7 @@ defmodule CadenceWeb.Console.AlarmAPITest do
       assert [alarm] = data["alarms"]
       assert alarm["spacecraft_id"] == "spacecraft-001"
       assert alarm["point"]["id"] == "HK.counter"
-      assert alarm["point"]["unit"] == nil
+      assert alarm["point"]["unit"] == "count"
       assert alarm["point"]["description"] == nil
       assert alarm["severity"] == "caution"
       assert alarm["active"] == true

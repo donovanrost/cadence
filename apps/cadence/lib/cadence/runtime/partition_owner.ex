@@ -175,7 +175,8 @@ defmodule Cadence.Runtime.PartitionOwner do
   Processes the packets a relay's partition decoded for this partition's craft (#1078 E1b-2):
   `%{raw_evidence: <the relay's evidence>, packet_records: [...], resume_offset: integer | nil}`.
   """
-  @spec process_relayed_packets(pid(), map()) :: {:ok, map()} | {:error, term()}
+  @spec process_relayed_packets(pid(), map()) ::
+          {:ok, Cadence.Runtime.processing_result()} | {:error, term()}
   def process_relayed_packets(partition_owner, %{} = request) do
     GenServer.call(partition_owner, {:process_relayed_packets, request}, :infinity)
   end

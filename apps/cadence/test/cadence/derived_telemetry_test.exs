@@ -4,7 +4,7 @@ defmodule Cadence.DerivedTelemetryTest do
   alias Cadence.Control.DerivedTelemetry, as: DerivedTelemetryService
   alias Cadence.DerivedTelemetry.Store, as: DerivedTelemetryStore
   alias Cadence.Jobs
-  use Cadence.DataCase, async: false
+  use Cadence.RuntimeCase, async: false
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
   alias Cadence.DerivedTelemetry.Definition
@@ -12,7 +12,7 @@ defmodule Cadence.DerivedTelemetryTest do
   alias Cadence.Telemetry.PacketDefinition
 
   test "evaluates chained governed derived telemetry definitions in topological order" do
-    binding_set = persist_binding_set_fixture()
+    persist_binding_set_fixture()
 
     base_definition =
       Definition.new(%{
@@ -45,16 +45,12 @@ defmodule Cadence.DerivedTelemetryTest do
 
     assert {:ok, _result} =
              Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
-               raw_evidence_fixture(1, 10, 1_700_000_100),
-               binding_set.binding_set_id,
-               binding_set.version
+               raw_evidence_fixture(1, 10, 1_700_000_100)
              )
 
     assert {:ok, _result} =
              Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
-               raw_evidence_fixture(2, 20, 1_700_000_110),
-               binding_set.binding_set_id,
-               binding_set.version
+               raw_evidence_fixture(2, 20, 1_700_000_110)
              )
 
     assert {:ok, run} = DerivedTelemetryService.start_evaluate("mission-alpha")
@@ -150,6 +146,14 @@ defmodule Cadence.DerivedTelemetryTest do
       })
 
     assert {:ok, ^binding_set} = Cadence.Governance.persist_binding_set(binding_set)
+
+    assert {:ok, _activation} =
+             Cadence.ActivationFixtures.activate_binding_set(
+               binding_set.mission_id,
+               binding_set.binding_set_id,
+               binding_set.version
+             )
+
     binding_set
   end
 

@@ -3,7 +3,11 @@ defmodule Cadence.OperationalEventsTest do
 
   import Cadence.OperationalEventsFixtures
 
-  alias Cadence.Dashboards.{DashboardResolveResult, Diagnostics, PlannedSourceRequest}
+  alias Cadence.Dashboards.{
+    DashboardResolveResult,
+    PlannedSourceRequest,
+    SourceExecutionSemantics
+  }
 
   alias Cadence.Management.DataSources
 
@@ -11,6 +15,7 @@ defmodule Cadence.OperationalEventsTest do
 
   alias Cadence.OperationalEvents
   alias Cadence.OperationalEvents.Event
+  alias Cadence.Reads.OperationalEvidence
   alias Cadence.Runtime.MissionRuntimeSpec
 
   @event_bus __MODULE__.EventBus
@@ -234,7 +239,7 @@ defmodule Cadence.OperationalEventsTest do
     }
 
     assert {:ok, [event]} =
-             Diagnostics.record_source_capability_postures(result,
+             record_source_capability_postures(result,
                observed_at: ~U[2026-06-26 12:00:00Z],
                resolve_id: "resolve-capability-events"
              )
@@ -243,7 +248,7 @@ defmodule Cadence.OperationalEventsTest do
     assert event.subject == %{kind: :data_source, id: "flight-questdb"}
 
     assert [listed_event] =
-             Diagnostics.list_source_capability_posture_events(
+             list_source_capability_posture_events(
                organization_id,
                mission_id,
                source_record_id:
@@ -297,7 +302,7 @@ defmodule Cadence.OperationalEventsTest do
     assert {:ok, _event} = OperationalEvents.persist_event(replay_two)
 
     assert [listed_one] =
-             Diagnostics.list_source_capability_posture_events(
+             list_source_capability_posture_events(
                organization_id,
                mission_id,
                source_record_id: posture_id,
@@ -305,7 +310,7 @@ defmodule Cadence.OperationalEventsTest do
              )
 
     assert [listed_two] =
-             Diagnostics.list_source_capability_posture_events(
+             list_source_capability_posture_events(
                organization_id,
                mission_id,
                source_record_id: posture_id,
@@ -318,7 +323,7 @@ defmodule Cadence.OperationalEventsTest do
     assert listed_two.payload["replay_run_id"] == "replay-run-2"
 
     all_replay_postures =
-      Diagnostics.list_source_capability_posture_events(
+      list_source_capability_posture_events(
         organization_id,
         mission_id,
         source_record_id: posture_id,
@@ -1235,5 +1240,31 @@ defmodule Cadence.OperationalEventsTest do
         |> Keyword.put_new(:event_bus, @event_bus)
       )
     end
+  end
+
+  defp record_source_capability_postures(%DashboardResolveResult{} = result, opts) do
+    result
+    |> SourceExecutionSemantics.source_capability_posture_events(opts)
+    |> Enum.reduce_while({:ok, []}, fn event, {:ok, events} ->
+      case OperationalEvents.persist_event(event) do
+        {:ok, persisted_event} -> {:cont, {:ok, [persisted_event | events]}}
+        {:error, reason} -> {:halt, {:error, reason}}
+      end
+    end)
+    |> case do
+      {:ok, events} -> {:ok, Enum.reverse(events)}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp list_source_capability_posture_events(organization_id, mission_id, opts) do
+    OperationalEvidence.list_operational_events(
+      organization_id,
+      mission_id,
+      Keyword.merge(opts,
+        category: :data_source,
+        source_record_kind: :source_capability_posture
+      )
+    )
   end
 end

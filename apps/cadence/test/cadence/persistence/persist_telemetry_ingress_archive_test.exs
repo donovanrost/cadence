@@ -40,7 +40,7 @@ defmodule Cadence.Persistence.PersistTelemetryIngressArchiveTest do
       })
 
     assert {:ok, result} =
-             Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence, binding_set)
+             Cadence.IngressTestSupport.process_telemetry_ingress_under(raw_evidence, binding_set)
 
     assert {:ok, ^result} =
              RuntimePersistence.persist_processing_result(persistence_policy, result, [])
@@ -86,7 +86,7 @@ defmodule Cadence.Persistence.PersistTelemetryIngressArchiveTest do
       })
 
     assert {:ok, result} =
-             Cadence.IngressTestSupport.process_telemetry_ingress(evidence, bindings)
+             Cadence.IngressTestSupport.process_telemetry_ingress_under(evidence, bindings)
 
     assert {:error, {:archive_segment_write_failed, _, _}} =
              RuntimePersistence.persist_semantic_processing_results(policy, [result], [])

@@ -9,7 +9,7 @@ defmodule Cadence.Control.Ingress do
   alias Cadence.SourceEndpoints
 
   @spec process_and_persist(RawEvidence.t()) ::
-          {:ok, RuntimeIngress.processing_result()} | {:error, term()}
+          {:ok, Cadence.Runtime.processing_result()} | {:error, term()}
   def process_and_persist(%RawEvidence{} = raw_evidence) do
     with {:ok, %RawEvidence{} = resolved_raw_evidence} <-
            SourceEndpoints.resolve_raw_evidence(raw_evidence) do
