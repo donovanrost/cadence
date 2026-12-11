@@ -5,7 +5,7 @@ defmodule Cadence.Projections.TelemetryLatestLimitStatesTest do
   alias Cadence.Jobs
   alias Cadence.Limits.Store
   alias Cadence.Projections.TelemetryLatestLimitStates
-  use Cadence.DataCase, async: false
+  use Cadence.RuntimeCase, async: false
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
   alias Cadence.DerivedTelemetry.Definition, as: DerivedTelemetryDefinition
@@ -17,7 +17,7 @@ defmodule Cadence.Projections.TelemetryLatestLimitStatesTest do
   alias Cadence.Telemetry.PacketDefinition
 
   test "rebuilds the latest limit-state projection in an async job" do
-    binding_set = persist_binding_set_fixture()
+    persist_binding_set_fixture()
 
     limit_definition =
       Definition.new(%{
@@ -31,16 +31,12 @@ defmodule Cadence.Projections.TelemetryLatestLimitStatesTest do
 
     assert {:ok, _result} =
              Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
-               raw_evidence_fixture(1, 5, 1_700_000_300),
-               binding_set.binding_set_id,
-               binding_set.version
+               raw_evidence_fixture(1, 5, 1_700_000_300)
              )
 
     assert {:ok, _result} =
              Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
-               raw_evidence_fixture(2, 15, 1_700_000_310),
-               binding_set.binding_set_id,
-               binding_set.version
+               raw_evidence_fixture(2, 15, 1_700_000_310)
              )
 
     assert {:ok, limit_run} = Cadence.Limits.evaluate("mission-alpha")
@@ -87,7 +83,7 @@ defmodule Cadence.Projections.TelemetryLatestLimitStatesTest do
   end
 
   test "refreshes latest limit states from telemetry and derived latest-value projections without writing canonical limit events" do
-    binding_set = persist_binding_set_fixture()
+    persist_binding_set_fixture()
 
     derived_definition =
       DerivedTelemetryDefinition.new(%{
@@ -125,16 +121,12 @@ defmodule Cadence.Projections.TelemetryLatestLimitStatesTest do
 
     assert {:ok, _result} =
              Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
-               raw_evidence_fixture(3, 5, 1_700_000_320),
-               binding_set.binding_set_id,
-               binding_set.version
+               raw_evidence_fixture(3, 5, 1_700_000_320)
              )
 
     assert {:ok, _result} =
              Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
-               raw_evidence_fixture(4, 20, 1_700_000_330),
-               binding_set.binding_set_id,
-               binding_set.version
+               raw_evidence_fixture(4, 20, 1_700_000_330)
              )
 
     assert {:ok, derived_run} = DerivedTelemetryService.evaluate("mission-alpha")
@@ -212,6 +204,14 @@ defmodule Cadence.Projections.TelemetryLatestLimitStatesTest do
       })
 
     assert {:ok, ^binding_set} = Cadence.Governance.persist_binding_set(binding_set)
+
+    assert {:ok, _activation} =
+             Cadence.ActivationFixtures.activate_binding_set(
+               binding_set.mission_id,
+               binding_set.binding_set_id,
+               binding_set.version
+             )
+
     binding_set
   end
 

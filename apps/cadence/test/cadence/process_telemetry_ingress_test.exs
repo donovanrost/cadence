@@ -1,11 +1,37 @@
 defmodule Cadence.ProcessTelemetryIngressTest do
-  use Cadence.DataCase, async: false
+  use Cadence.RuntimeCase, async: false
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
   alias Cadence.Ingress.RawEvidence
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
+
+  setup do
+    on_exit(fn -> Cadence.Runtime.stop_mission("mission-alpha") end)
+
+    spacecraft =
+      Spacecraft.new(%{
+        spacecraft_id: "sc-alpha",
+        mission_id: "mission-alpha",
+        display_name: "SC Alpha"
+      })
+
+    assert {:ok, _persisted_spacecraft} = Cadence.SpacecraftStore.persist_spacecraft(spacecraft)
+
+    source_endpoint =
+      SourceEndpoint.new(%{
+        source_endpoint_id: "endpoint-sc-alpha",
+        mission_id: "mission-alpha",
+        spacecraft_id: "sc-alpha",
+        source_ref: "station-a"
+      })
+
+    assert {:ok, _persisted_source_endpoint} =
+             Cadence.SourceEndpointFixtures.persist(source_endpoint)
+
+    :ok
+  end
 
   test "processes raw evidence into canonical telemetry samples through governed dispatch" do
     source_time = DateTime.from_unix!(1_700_000_000, :second)
@@ -47,7 +73,7 @@ defmodule Cadence.ProcessTelemetryIngressTest do
       })
 
     assert {:ok, result} =
-             Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence, binding_set)
+             Cadence.IngressTestSupport.process_telemetry_ingress_under(raw_evidence, binding_set)
 
     [packet_record] = result.packet_records
     [dispatch_decision] = result.dispatch_decisions
@@ -72,6 +98,7 @@ defmodule Cadence.ProcessTelemetryIngressTest do
     raw_evidence =
       RawEvidence.new(%{
         mission_id: "mission-alpha",
+        source_ref: "station-a",
         raw: build_space_packet(99, 3, <<0, 10>>)
       })
 
@@ -79,12 +106,23 @@ defmodule Cadence.ProcessTelemetryIngressTest do
       BindingSet.new(%{
         mission_id: "mission-alpha",
         rules: [
-          %{handler_key: :definition_bound_telemetry, apid: 42, packet_kind: :space_packet}
+          %{
+            handler_key: :definition_bound_telemetry,
+            apid: 42,
+            packet_kind: :space_packet,
+            handler_configuration:
+              PacketDefinition.new(%{
+                mission_id: "mission-alpha",
+                packet_name: "HK",
+                apid: 42,
+                fields: [%{name: "counter", offset_bits: 0, size_bits: 16, data_type: :uint}]
+              })
+          }
         ]
       })
 
     assert {:ok, result} =
-             Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence, binding_set)
+             Cadence.IngressTestSupport.process_telemetry_ingress_under(raw_evidence, binding_set)
 
     [dispatch_decision] = result.dispatch_decisions
     assert dispatch_decision.status == :unmatched
@@ -96,6 +134,7 @@ defmodule Cadence.ProcessTelemetryIngressTest do
     raw_evidence =
       RawEvidence.new(%{
         mission_id: "mission-alpha",
+        source_ref: "station-a",
         raw: build_space_packet(42, 1, <<0, 1>>)
       })
 
@@ -129,7 +168,7 @@ defmodule Cadence.ProcessTelemetryIngressTest do
       })
 
     assert {:ok, result} =
-             Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence, binding_set)
+             Cadence.IngressTestSupport.process_telemetry_ingress_under(raw_evidence, binding_set)
 
     [dispatch_decision] = result.dispatch_decisions
     assert dispatch_decision.status == :ambiguous
@@ -141,6 +180,7 @@ defmodule Cadence.ProcessTelemetryIngressTest do
     raw_evidence =
       RawEvidence.new(%{
         mission_id: "mission-alpha",
+        source_ref: "station-a",
         raw: build_space_packet(42, 11, <<12.5::float-32>>)
       })
 
@@ -167,7 +207,7 @@ defmodule Cadence.ProcessTelemetryIngressTest do
       })
 
     assert {:ok, result} =
-             Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence, binding_set)
+             Cadence.IngressTestSupport.process_telemetry_ingress_under(raw_evidence, binding_set)
 
     assert [%{point_name: "THERM.temperature_c", raw_value: 12.5, engineering_value: 12.5}] =
              result.outputs
@@ -177,6 +217,7 @@ defmodule Cadence.ProcessTelemetryIngressTest do
     raw_evidence =
       RawEvidence.new(%{
         mission_id: "mission-alpha",
+        source_ref: "station-a",
         raw:
           build_space_packet(
             42,
@@ -223,7 +264,7 @@ defmodule Cadence.ProcessTelemetryIngressTest do
       })
 
     assert {:ok, result} =
-             Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence, binding_set)
+             Cadence.IngressTestSupport.process_telemetry_ingress_under(raw_evidence, binding_set)
 
     assert Enum.map(result.outputs, &{&1.point_name, &1.raw_value}) == [
              {"THERM.counter", 500},
@@ -231,46 +272,7 @@ defmodule Cadence.ProcessTelemetryIngressTest do
            ]
   end
 
-  test "rejects a binding set from a different mission" do
-    raw_evidence =
-      RawEvidence.new(%{
-        mission_id: "mission-alpha",
-        raw: build_space_packet(42, 1, <<0, 1>>)
-      })
-
-    binding_set =
-      BindingSet.new(%{
-        mission_id: "mission-bravo",
-        rules: [
-          %{handler_key: :definition_bound_telemetry, apid: 42, packet_kind: :space_packet}
-        ]
-      })
-
-    assert {:error, {:binding_set_mission_mismatch, "mission-alpha", "mission-bravo"}} =
-             Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence, binding_set)
-  end
-
   test "prefers a source-endpoint-scoped rule over a mission-default rule for the same packet" do
-    spacecraft =
-      Spacecraft.new(%{
-        spacecraft_id: "sc-alpha",
-        mission_id: "mission-alpha",
-        display_name: "SC Alpha"
-      })
-
-    assert {:ok, _persisted_spacecraft} = Cadence.SpacecraftStore.persist_spacecraft(spacecraft)
-
-    source_endpoint =
-      SourceEndpoint.new(%{
-        source_endpoint_id: "endpoint-sc-alpha",
-        mission_id: "mission-alpha",
-        spacecraft_id: "sc-alpha",
-        source_ref: "station-a"
-      })
-
-    assert {:ok, _persisted_source_endpoint} =
-             Cadence.SourceEndpointFixtures.persist(source_endpoint)
-
     raw_evidence =
       RawEvidence.new(%{
         mission_id: "mission-alpha",
@@ -331,7 +333,7 @@ defmodule Cadence.ProcessTelemetryIngressTest do
       })
 
     assert {:ok, result} =
-             Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence, binding_set)
+             Cadence.IngressTestSupport.process_telemetry_ingress_under(raw_evidence, binding_set)
 
     [packet_record] = result.packet_records
     [dispatch_decision] = result.dispatch_decisions

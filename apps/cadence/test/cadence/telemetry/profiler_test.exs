@@ -2,6 +2,7 @@ defmodule Cadence.Telemetry.ProfilerTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
+  alias Cadence.Control.Ingress, as: ControlIngress
   alias Cadence.Ingress.RawEvidence
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
@@ -88,7 +89,7 @@ defmodule Cadence.Telemetry.ProfilerTest do
       })
 
     assert {:ok, processing_result} =
-             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(raw_evidence)
+             ControlIngress.process_and_persist(raw_evidence)
 
     assert length(processing_result.outputs) == 2
 
@@ -124,7 +125,9 @@ defmodule Cadence.Telemetry.ProfilerTest do
     assert snapshot.db.query_count > 0
     assert snapshot.db.operations.select_count > 0
     assert snapshot.db.operations.insert_count > 0
-    assert snapshot.db.by_stage.resolve.query_count > 0
+    # The control handoff resolves the source endpoint before the profiled boundary; the
+    # profiled resolve stage only validates evidence that is already resolved.
+    assert snapshot.db.by_stage.resolve.query_count == 0
     assert snapshot.db.by_stage.persistence.query_count > 0
     assert snapshot.archive.combined.queue_depth == 0
     assert snapshot.archive.combined.flush_count == 0

@@ -4,7 +4,7 @@ defmodule Cadence.Projections.TelemetryLatestValuesTest do
   alias Cadence.Jobs
   alias Cadence.Projections.TelemetryLatestValues
   alias Cadence.Reads.Telemetry, as: TelemetryReads
-  use Cadence.DataCase, async: false
+  use Cadence.RuntimeCase, async: false
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
   alias Cadence.Ingress.RawEvidence
@@ -17,7 +17,7 @@ defmodule Cadence.Projections.TelemetryLatestValuesTest do
   alias Cadence.Telemetry.Storage
 
   test "rebuilds the latest-value projection from canonical telemetry samples" do
-    binding_set = persist_binding_set_fixture()
+    persist_binding_set_fixture()
 
     older_evidence =
       RawEvidence.new(%{
@@ -34,18 +34,10 @@ defmodule Cadence.Projections.TelemetryLatestValuesTest do
       })
 
     assert {:ok, _older_result} =
-             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
-               older_evidence,
-               binding_set.binding_set_id,
-               binding_set.version
-             )
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(older_evidence)
 
     assert {:ok, _newer_result} =
-             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
-               newer_evidence,
-               binding_set.binding_set_id,
-               binding_set.version
-             )
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(newer_evidence)
 
     assert TelemetryReads.latest_value("mission-alpha", "HK.counter").raw_value == 20
 
@@ -57,7 +49,7 @@ defmodule Cadence.Projections.TelemetryLatestValuesTest do
   end
 
   test "rebuild keeps late-arriving older source-time samples from replacing latest" do
-    binding_set = persist_binding_set_fixture()
+    persist_binding_set_fixture()
 
     current_evidence =
       RawEvidence.new(%{
@@ -76,18 +68,10 @@ defmodule Cadence.Projections.TelemetryLatestValuesTest do
       })
 
     assert {:ok, _current_result} =
-             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
-               current_evidence,
-               binding_set.binding_set_id,
-               binding_set.version
-             )
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(current_evidence)
 
     assert {:ok, _late_result} =
-             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
-               late_arrival,
-               binding_set.binding_set_id,
-               binding_set.version
-             )
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(late_arrival)
 
     assert TelemetryReads.latest_value("mission-alpha", "HK.counter").raw_value == 20
 
@@ -310,7 +294,7 @@ defmodule Cadence.Projections.TelemetryLatestValuesTest do
   end
 
   test "rebuilds the latest-value projection in an async job" do
-    binding_set = persist_binding_set_fixture()
+    persist_binding_set_fixture()
 
     older_evidence =
       RawEvidence.new(%{
@@ -327,18 +311,10 @@ defmodule Cadence.Projections.TelemetryLatestValuesTest do
       })
 
     assert {:ok, _older_result} =
-             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
-               older_evidence,
-               binding_set.binding_set_id,
-               binding_set.version
-             )
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(older_evidence)
 
     assert {:ok, _newer_result} =
-             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
-               newer_evidence,
-               binding_set.binding_set_id,
-               binding_set.version
-             )
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(newer_evidence)
 
     Repo.delete_all(TelemetryLatestValueRow)
 
@@ -391,6 +367,14 @@ defmodule Cadence.Projections.TelemetryLatestValuesTest do
       })
 
     assert {:ok, ^binding_set} = Cadence.Governance.persist_binding_set(binding_set)
+
+    assert {:ok, _activation} =
+             Cadence.ActivationFixtures.activate_binding_set(
+               binding_set.mission_id,
+               binding_set.binding_set_id,
+               binding_set.version
+             )
+
     binding_set
   end
 
