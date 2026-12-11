@@ -54,7 +54,7 @@ flowchart TD
   subgraph T3[Tier 3 · consolidation]
     F1{{F1 kit formatters ◆}}; F3[F3 attention endpoints]; F4a[F4a severity + value words]; F4b[F4b identity labels]
     F2a[[F2a format codemod ■]]; F2b[[F2b format codemod ■]]; F2c[[F2c format codemod ■]]
-    F5a[F5a ApLoadMore]; F5b[F5b CSV, debounce, menu, tables]
+    F5a[F5a ApLoadMore]; F5b[F5b CSV, debounce, menu, tables]; F5c[F5c debounce leftovers]
     F6a{{F6a endpoint placement ◆}}; F6b[F6b endpoints batch]; F6c[F6c endpoints batch]
     E1[E1 root Cadence facade]; E2[E2 Dashboards facade]; E3[E3 ProcessNamespace]
     B3b{{B3b shared segment store ◆}}; E4[[E4 param helpers ■]]
@@ -71,7 +71,7 @@ flowchart TD
   F6a-->F6b & F6c
   M1-->E1; D1-->E2; B3a-->B3b
   E1-->D6; D6-->E4; E2-->E4; E3-->E4; B2-->E4; B3b-->E4; M1-->E4
-  E4-->M2; F5a-->M2; F5b-->M2; F6b-->M2; F6c-->M2
+  E4-->M2; F5a-->M2; F5b-->F5c; F6c-->F5c; F5c-->M2; F6b-->M2; F6c-->M2
   M2-->X1
 ```
 
@@ -576,6 +576,12 @@ Added after B1 (see `cleanup/nodes/B1.md`).
 - `sources/MissionBindingsTable.vue` and `sources/SourceBindings.vue` duplicate one table: make it
   one component.
 
+## F5c: Remaining debounce timers · S · deps: F5b, F6c · area: console
+Added after F5b. Replace the hand-written debounce timers F5b left with `useDebounce` /
+`createDebouncer` from `src/debounce.ts`: `catalog/useRolloutDryRun`,
+`dashboards/directory/DirectoryToolbar`, `dashboards/editor/EditSection`, `shell/counts`. Grep for
+any other `setTimeout`-based debounce, and convert only the true debounces. Keep timings.
+
 ## F6a: Endpoint placement ◆ · M · deps: F2a, F2b, F2c · area: console
 - Rule 3 says one function per endpoint in `features/<area>/api.ts`. Today about 60 non-`api.ts`
   files call `request()` directly, many apparently moved there to get under the 400-line gate.
@@ -663,7 +669,7 @@ Added after E1 (see `cleanup/nodes/E1.md` follow-ups).
 - Added after D5: make `defp` the public functions that only their own module calls (list in
   `cleanup/nodes/D5.md`, "used only inside their own module"), after re-checking each.
 
-## M2: Milestone 2 · deps: E4, F5a, F5b, F6b, F6c · orchestrator
+## M2: Milestone 2 · deps: E4, F5a, F5c, F6b, F6c · orchestrator
 Full local gate, then CI dispatch on `cleanup/integration`. BF-n until green.
 
 ## X1: Remove the scaffolding · S · deps: M2 · area: platform
