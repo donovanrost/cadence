@@ -18,7 +18,7 @@ import {
 } from "../model.ts";
 import { tailPoints, type TailSample } from "../tail.ts";
 import TrendBlock from "../TrendBlock.vue";
-import { formatClock, type TimeBand } from "@/ui";
+import { formatClock, type TimeBand, formatWhen } from "@/ui";
 
 /**
  * One T2 small multiple: a point's history over the range (M10) with its limit bands (M11) and the
@@ -70,11 +70,7 @@ const marks = computed(() =>
   props.at ? [{ t: props.at, label: `the sample at ${formatClock(new Date(props.at))}Z` }] : [],
 );
 /** §4 short (ux #11): `15:31Z` today, `11-10 15:31Z` otherwise. */
-const edge = (t: number) => {
-  const iso = new Date(t).toISOString();
-  const today = iso.slice(0, 10) === new Date().toISOString().slice(0, 10);
-  return `${today ? "" : `${iso.slice(5, 10)} `}${iso.slice(11, 16)}Z`;
-};
+const edge = (t: number) => formatWhen(t, new Date());
 const view = computed(() => {
   const h = history.state.value;
   if (h.status !== "ready") return null;

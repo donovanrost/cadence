@@ -1,3 +1,4 @@
+import { formatHourMinute, formatShort, isSameUtcDay } from "@/ui";
 import {
   limitSegments,
   toSeries,
@@ -75,9 +76,8 @@ export function cappedLine(rows: readonly SeriesData[]): string | null {
       return last ? Date.parse(last.t_end) : Date.parse(r.history.from);
     }),
   );
-  const iso = (t: number) => new Date(t).toISOString();
-  const days = iso(from).slice(0, 10) !== iso(end).slice(0, 10);
-  const at = (t: number) => `${days ? `${iso(t).slice(5, 10)} ` : ""}${iso(t).slice(11, 16)}Z`;
-  const endTime = `${iso(end).slice(11, 16)}Z`;
+  const days = !isSameUtcDay(from, end);
+  const at = days ? formatShort : formatHourMinute;
+  const endTime = formatHourMinute(end);
   return `This range has more samples than one read returns (20,000). The plot shows ${at(from)} to ${at(end)}; samples after ${days ? at(end) : endTime} weren't read. Pick a shorter or later range to see the rest.`;
 }

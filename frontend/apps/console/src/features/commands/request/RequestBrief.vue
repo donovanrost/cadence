@@ -14,6 +14,7 @@ import {
   ApCallout,
   ApPanel,
   ApTag,
+  craftName,
 } from "@/ui";
 import { catalogRevisionWords } from "../api.ts";
 import type { Group } from "../groups/show.ts";
@@ -89,7 +90,7 @@ const bytesLine = (position: number) => {
       <template v-if="priority" #header><ApTag :label="priority" /></template>
       <ul class="m-0 flex list-none flex-wrap gap-x-4 gap-y-1 px-4 py-3">
         <li v-for="t in targets" :key="t.spacecraft_id" class="font-mono text-sm text-readout">
-          {{ t.name ?? "Unknown spacecraft" }}
+          {{ craftName(t.name) }}
           <span class="text-text-4">SCID {{ t.scid ?? "not set" }}</span>
         </li>
         <li v-if="group.target_count > LIMIT" class="font-mono text-sm text-text-4">

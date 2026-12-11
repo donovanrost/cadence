@@ -1,3 +1,4 @@
+import { formatAbsolute } from "@/ui";
 import type { ChartAnnotation } from "./chart-markers.ts";
 import type { ChartSurface } from "./chart-surface.ts";
 
@@ -92,13 +93,6 @@ export class ChartAnnotationTooltip {
   annotationTimestampLabel(timestampMs: number | null) {
     if (timestampMs === null) return "Time unavailable";
 
-    return new Date(timestampMs).toLocaleString(undefined, {
-      year: "numeric",
-      month: "short",
-      day: "2-digit",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-    });
+    return formatAbsolute(timestampMs);
   }
 }

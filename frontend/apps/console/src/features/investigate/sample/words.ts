@@ -1,4 +1,4 @@
-import { scidLabel } from "@/ui";
+import { scidLabel, formatClockMillis, formatIsoDay, formatMonthDay } from "@/ui";
 import { isKnown, vocabularyText } from "@/api/index.ts";
 import { originReasons, type Sample, type SampleRead, type SampleValue } from "./api.ts";
 
@@ -8,13 +8,11 @@ import { originReasons, type Sample, type SampleRead, type SampleValue } from ".
  */
 export type SampleRow = Readonly<{ key: string; label: string; value: string; mono?: boolean }>;
 
-const pad = (n: number, w = 2) => String(n).padStart(w, "0");
 /** §4 with milliseconds: `02:08:11.204Z`, with `11-15 ` in front when not on `today` (YYYY-MM-DD). */
 export function sampleTime(iso: string, today: string): string {
   const t = new Date(iso);
-  const clock = `${pad(t.getUTCHours())}:${pad(t.getUTCMinutes())}:${pad(t.getUTCSeconds())}.${pad(t.getUTCMilliseconds(), 3)}Z`;
-  const day = t.toISOString().slice(0, 10);
-  return day === today ? clock : `${day.slice(5)} ${clock}`;
+  const clock = formatClockMillis(t);
+  return formatIsoDay(t) === today ? clock : `${formatMonthDay(t)} ${clock}`;
 }
 
 /**

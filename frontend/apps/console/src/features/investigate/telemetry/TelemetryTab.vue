@@ -15,6 +15,7 @@ import {
   ApSegmented,
   ApStatusMark,
   craftLabel,
+  formatIsoDay,
 } from "@/ui";
 import { formatValue, withUnit } from "@/features/alarms/index.ts";
 import { fetchPoints, pointLimits } from "@/features/telemetry/index.ts";
@@ -115,7 +116,7 @@ const sampleTitle = computed(() => {
   return name ? `Sample · ${name}` : "Sample";
 });
 const atLabel = computed(() => (at.value === null ? null : `${formatClock(new Date(at.value))}Z`));
-const today = computed(() => now.value.toISOString().slice(0, 10));
+const today = computed(() => formatIsoDay(now.value));
 const search = ref<HTMLElement | null>(null);
 const searchInput = () => search.value?.querySelector("input") ?? null;
 async function closeSample() {

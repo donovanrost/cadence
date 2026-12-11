@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ApTable, type ApColumn } from "@/ui";
-import { durationWords, howItEnded, shortTime, valueWords, type Occurrence } from "./api.ts";
+import { ApTable, type ApColumn, formatShort } from "@/ui";
+import { durationWords, howItEnded, valueWords, type Occurrence } from "./api.ts";
 
 /** H3 · Prior occurrences (Investigate.md §History): newest first, how each one ended. */
 defineProps<{ items: readonly Occurrence[] }>();
@@ -16,9 +16,9 @@ const columns: readonly ApColumn[] = [
 
 <template>
   <ApTable :columns="columns" :rows="items" :row-key="(row) => row.id" caption="Prior occurrences">
-    <template #cell-opened="{ row }">{{ shortTime(row.opened_at) }}</template>
+    <template #cell-opened="{ row }">{{ formatShort(row.opened_at) }}</template>
     <template #cell-cleared="{ row }">{{
-      row.cleared_at ? shortTime(row.cleared_at) : "—"
+      row.cleared_at ? formatShort(row.cleared_at) : "—"
     }}</template>
     <template #cell-duration="{ row }">{{ durationWords(row) ?? "Open" }}</template>
     <template #cell-values="{ row }"

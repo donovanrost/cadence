@@ -15,6 +15,7 @@ import {
   ApRemote,
   ApTag,
   planeSlotLabel,
+  formatShort,
 } from "@/ui";
 import type { FleetSpacecraft } from "@/features/fleet/index.ts";
 import {
@@ -38,7 +39,6 @@ const config = useRemoteQuery(
 );
 useMissionInvalidation(missionId, ["spacecraft", "catalog", "configuration"], config.refetch);
 
-const at = (iso: string) => `${iso.slice(5, 10)} ${iso.slice(11, 16)}Z`;
 const facts = (c: SpacecraftConfiguration) => [
   { key: "name", label: "Name", value: c.spacecraft.name },
   {
@@ -84,7 +84,7 @@ const facts = (c: SpacecraftConfiguration) => [
     <template #default="{ value: c }">
       <div class="flex min-h-0 flex-1 flex-col gap-3 overflow-auto">
         <ApCallout v-if="c.spacecraft.archived" tone="stale">
-          Archived {{ at(c.spacecraft.archived.at)
+          Archived {{ formatShort(c.spacecraft.archived.at)
           }}{{ c.spacecraft.archived.by?.name ? ` by ${c.spacecraft.archived.by.name}` : "" }}. It
           isn't commanded or planned.
         </ApCallout>
@@ -184,7 +184,7 @@ const facts = (c: SpacecraftConfiguration) => [
                   v-for="ch in cs.changes"
                   :key="ch.id"
                   :title="`${cs.state.replaceAll('_', ' ')} · ${ch.summary}`"
-                  :sentence="`${ch.author.name} · staged ${at(ch.staged_at)}${cs.base_revision !== null ? ` on r${cs.base_revision}` : ''}`"
+                  :sentence="`${ch.author.name} · staged ${formatShort(ch.staged_at)}${cs.base_revision !== null ? ` on r${cs.base_revision}` : ''}`"
                 >
                   <template #action>
                     <ApButton size="compact" variant="ghost" :to="{ name: 'setup.changes' }"
@@ -222,7 +222,7 @@ const facts = (c: SpacecraftConfiguration) => [
                   >r{{ r.revision }}</RouterLink
                 >
                 <span class="ml-2 font-mono text-sm text-text-3"
-                  >{{ at(r.applied_at) }} · {{ r.applied_by?.name ?? "Cadence" }}</span
+                  >{{ formatShort(r.applied_at) }} · {{ r.applied_by?.name ?? "Cadence" }}</span
                 >
               </template>
             </ApListRow>

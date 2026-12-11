@@ -11,7 +11,7 @@ import {
   type Decoded,
   type Reader,
 } from "@/api/index.ts";
-import { plural } from "@/ui";
+import { plural, formatWhen } from "@/ui";
 
 /**
  * U46 named release (DECISIONS #84; api's shape 11-14): an operator sends the armed groups into one
@@ -82,11 +82,6 @@ export const releaseRefusalReader = d.object({
 });
 export type ReleaseRefusal = Decoded<typeof releaseRefusalReader>;
 
-const hhmm = (iso: string) => `${iso.slice(11, 16)}Z`;
-/** §4 short form: "03:10Z" today, "11-12 03:10Z" otherwise. */
-const shortAt = (iso: string, now: Date) =>
-  `${iso.slice(0, 10) === now.toISOString().slice(0, 10) ? "" : `${iso.slice(5, 10)} `}${hhmm(iso)}`;
-
 export type WindowContext = Readonly<{
   /** The moment the window was judged: the refusal's `at`, or now for a whole-request 409. */
   at: Date;
@@ -110,11 +105,11 @@ export function windowClosedClause(details: unknown, c: WindowContext): string {
   if (aos && t < Date.parse(aos))
     return contact
       ? "the contact hasn't started"
-      : `the pass hasn't started (AOS ${shortAt(aos, c.at)})`;
+      : `the pass hasn't started (AOS ${formatWhen(aos, c.at)})`;
   if (los && t >= Date.parse(los))
     return contact
-      ? `the contact ended at ${shortAt(los, c.at)}`
-      : `the pass has ended (LOS ${shortAt(los, c.at)})`;
+      ? `the contact ended at ${formatWhen(los, c.at)}`
+      : `the pass has ended (LOS ${formatWhen(los, c.at)})`;
   if (contact && !los && w.value.why === "outside_pass") return "the contact has ended";
   return "the command window is closed";
 }
@@ -221,11 +216,11 @@ export async function releaseOnContact(
 /** ux U46 (a): the command-window line from the pass times, not the snapshot. */
 export function windowLine(startsAt: string, endsAt: string | null | undefined, now: Date) {
   if (now.getTime() < Date.parse(startsAt))
-    return `Command window opens at AOS ${shortAt(startsAt, now)}.`;
+    return `Command window opens at AOS ${formatWhen(startsAt, now)}.`;
   if (!endsAt) return null;
   return now.getTime() >= Date.parse(endsAt)
-    ? `Command window closed at LOS ${shortAt(endsAt, now)}.`
-    : `Command window open until LOS ${shortAt(endsAt, now)}.`;
+    ? `Command window closed at LOS ${formatWhen(endsAt, now)}.`
+    : `Command window open until LOS ${formatWhen(endsAt, now)}.`;
 }
 
 /** ux U46 sheet body: "EARENDIL-001's contact at SVA, started by Mira K. at 00:12Z, wasn't …". */
@@ -240,9 +235,9 @@ export function unbookedSheetBody(
   const whose = spacecraft ? `${spacecraft}'s contact` : "This contact";
   const where = station ? ` at ${station}` : "";
   const by = startedBy
-    ? `, started by ${startedBy}${startedAt ? ` at ${shortAt(startedAt, now)}` : ""},`
+    ? `, started by ${startedBy}${startedAt ? ` at ${formatWhen(startedAt, now)}` : ""},`
     : startedAt
-      ? `, started at ${shortAt(startedAt, now)},`
+      ? `, started at ${formatWhen(startedAt, now)},`
       : "";
   return `${whose}${where}${by} wasn't booked as a pass. Release ${plural(groups, "request")} to it anyway?`;
 }
@@ -286,7 +281,7 @@ export function releaseLogContext(
     passLabel: (id, at) => {
       if (!pass || pass.realized_contact_id !== id) return null;
       const code = pass.station.code ?? pass.station.name;
-      const when = shortAt(pass.starts_at, at);
+      const when = formatWhen(pass.starts_at, at);
       return code ? `${code} ${when}` : when;
     },
   };

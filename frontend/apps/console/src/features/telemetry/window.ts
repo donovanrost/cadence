@@ -1,3 +1,4 @@
+import { formatAbsolute } from "@/ui";
 import type { LocationQuery, LocationQueryRaw } from "vue-router";
 import type { RangePreset, TimeRange } from "@/ui";
 import { RANGES, rangeWindow, type RangeKey } from "@/features/investigate/index.ts";
@@ -59,6 +60,5 @@ export function windowFromRange(range: TimeRange, now: Date): WindowSel {
 export function windowLabel(sel: WindowSel): string {
   if (sel.kind === "preset")
     return `Last ${RANGES.find((r) => r.value === sel.key)?.label ?? sel.key}`;
-  const iso = (t: number) => new Date(t).toISOString().slice(0, 16).replace("T", " ");
-  return `${iso(sel.from)} – ${iso(sel.to)}Z`;
+  return `${formatAbsolute(sel.from)} – ${formatAbsolute(sel.to)}`;
 }

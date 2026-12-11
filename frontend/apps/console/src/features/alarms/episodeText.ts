@@ -1,5 +1,12 @@
 import { isKnown } from "@/api";
-import { formatAbsolute, formatClock, formatCountdown, type OpState } from "@/ui";
+import {
+  formatAbsolute,
+  formatClock,
+  formatCountdown,
+  type OpState,
+  isSameUtcDay,
+  formatHourMinute,
+} from "@/ui";
 import { formatValue } from "./format.ts";
 import type { Episode, EpisodeDetail, EpisodeEvent } from "./episodes.ts";
 
@@ -30,7 +37,7 @@ export function lastValueReadout(
   const at = episode.last_evaluated_at;
   if (at === null) return { label: "Last value", value, caption: "time not reported" };
   const d = new Date(at);
-  const sameDay = at.slice(0, 10) === now.toISOString().slice(0, 10);
+  const sameDay = isSameUtcDay(at, now);
   return {
     label: "Last value",
     value,
@@ -49,9 +56,7 @@ export function statusLine(
     case "acknowledged": {
       const actor = episode.acknowledged_by;
       const name = actor && viewerId !== null && actor.id === viewerId ? "you" : actor?.name;
-      const at = episode.acknowledged_at
-        ? ` · ${formatClock(new Date(episode.acknowledged_at)).slice(0, 5)}Z`
-        : "";
+      const at = episode.acknowledged_at ? ` · ${formatHourMinute(episode.acknowledged_at)}` : "";
       return { state: "neutral", text: `Acknowledged${name ? ` by ${name}` : ""}${at}${who}` };
     }
     case "cleared":

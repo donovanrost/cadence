@@ -1,3 +1,4 @@
+import { formatAbsolute, formatMonthDay, formatSpan, isSameUtcDay } from "@/ui";
 import type { WorkspaceSnapshot } from "./snapshot.ts";
 
 /** Grafana-style viewer ranges. Ported from the dashboards module (`features/dashboard/time-range.ts` @ a0a5ac83). */
@@ -62,22 +63,8 @@ export function currentSelection(context: Context): TimeSelection {
   return { kind: "default" };
 }
 
-const formatter = new Intl.DateTimeFormat("en-GB", {
-  timeZone: "UTC",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  second: "2-digit",
-  hourCycle: "h23",
-});
-export function formatUtc(value: string | number): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Invalid time";
-  const parts = Object.fromEntries(formatter.formatToParts(date).map((p) => [p.type, p.value]));
-  return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}:${parts.second}`;
-}
+const shown = (value: string): string =>
+  Number.isNaN(Date.parse(value)) ? "Invalid time" : formatAbsolute(value);
 
 export function selectionLabel(selection: TimeSelection): string {
   switch (selection.kind) {
@@ -86,7 +73,7 @@ export function selectionLabel(selection: TimeSelection): string {
     case "sliding":
       return slidingLabel(selection.seconds);
     case "absolute":
-      return `${formatUtc(selection.from)} → ${formatUtc(selection.to)} UTC`;
+      return `${shown(selection.from)} → ${shown(selection.to)}`;
   }
 }
 
@@ -107,12 +94,8 @@ export function shortSelectionLabel(selection: TimeSelection): string {
       const to = new Date(selection.to);
       if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()))
         return selectionLabel(selection);
-      const [fromDay, fromTime] = [
-        from.toISOString().slice(5, 10),
-        from.toISOString().slice(11, 16),
-      ];
-      const [toDay, toTime] = [to.toISOString().slice(5, 10), to.toISOString().slice(11, 16)];
-      return `${fromDay} ${fromTime}–${toDay === fromDay ? "" : `${toDay} `}${toTime}Z`;
+      const range = formatSpan(from, to);
+      return isSameUtcDay(from, to) ? `${formatMonthDay(from)} ${range}` : range;
     }
   }
 }
