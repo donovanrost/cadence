@@ -30,6 +30,7 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.Index do
 
   alias Cadence.Protocol.RecordArchive.FileSystem
   alias Cadence.Protocol.RecordArchive.FileSystem.{IdentityRow, SegmentRow}
+  alias Cadence.Platform.SegmentArchive.{Segment, Timestamp}
   alias Cadence.Replay.Scope
   alias Cadence.Repo
 
@@ -219,10 +220,7 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.Index do
     end
   end
 
-  defp receipt_time(entry) do
-    {:ok, time, _offset} = entry |> Map.fetch!("receipt_time") |> DateTime.from_iso8601()
-    time
-  end
+  defp receipt_time(entry), do: entry |> Map.fetch!("receipt_time") |> Timestamp.decode!()
 
   defp segment_row(entries, object_key, opts) do
     times = Enum.map(entries, &receipt_time/1)
@@ -235,8 +233,8 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.Index do
       object_key: object_key,
       packet_count: Map.get(kinds, @packet_kind, 0),
       frame_count: Map.get(kinds, @frame_kind, 0),
-      first_receipt_time: usec(Enum.min(times, DateTime)),
-      last_receipt_time: usec(Enum.max(times, DateTime)),
+      first_receipt_time: Timestamp.microsecond(Enum.min(times, DateTime)),
+      last_receipt_time: Timestamp.microsecond(Enum.max(times, DateTime)),
       spacecraft_ids: distinct_values(entries, &Map.get(&1, "spacecraft_id")),
       realized_contact_ids: distinct_values(entries, &contact_id/1),
       source_refs: distinct_values(entries, &Map.get(&1, "source_ref")),
@@ -248,11 +246,6 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.Index do
 
   defp distinct_values(entries, fun),
     do: entries |> Enum.map(fun) |> Enum.reject(&is_nil/1) |> Enum.uniq() |> Enum.sort()
-
-  defp usec(%DateTime{} = time) do
-    {microsecond, _precision} = time.microsecond
-    %{time | microsecond: {microsecond, 6}}
-  end
 
   # Chunked below PostgreSQL's 65,535 parameter limit, inside the caller's transaction. Returns the
   # records that were new (a conflicting row is skipped by the insert and judged afterwards).
@@ -328,12 +321,8 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.Index do
   defp same_record?(row, %{object_key: object_key} = found, opts),
     do: found.sha == row.content_sha256 and segment_present?(object_key, opts)
 
-  defp segment_present?(object_key, opts) do
-    case Keyword.fetch(opts, :base_path) do
-      {:ok, base_path} -> File.regular?(Path.join(base_path, object_key))
-      :error -> true
-    end
-  end
+  defp segment_present?(object_key, opts),
+    do: Segment.present?(Keyword.get(opts, :base_path), object_key)
 
   # The frames this segment newly archived, per realized contact (a replayed duplicate was
   # already counted by the segment that archived it).
@@ -352,9 +341,10 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.Index do
   # points at this segment, so its object would be duplicate bytes nobody can reach (#71 follow-up).
   defp drop_unreferenced_object(object_key, opts) do
     with {:ok, base_path} <- Keyword.fetch(opts, :base_path),
-         path = Path.join(base_path, object_key),
-         {:error, reason} when reason != :enoent <- File.rm(path) do
-      Logger.warning("could not remove unreferenced archive segment #{path}: #{inspect(reason)}")
+         {:error, reason} <- Segment.remove(base_path, object_key) do
+      Logger.warning(
+        "could not remove unreferenced archive segment #{Path.join(base_path, object_key)}: #{inspect(reason)}"
+      )
     end
 
     :ok

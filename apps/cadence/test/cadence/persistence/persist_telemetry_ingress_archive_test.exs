@@ -86,7 +86,7 @@ defmodule Cadence.Persistence.PersistTelemetryIngressArchiveTest do
 
     assert {:ok, result} = Cadence.process_telemetry_ingress(evidence, bindings)
 
-    assert {:error, {:protocol_archive_segment_write_failed, _, _}} =
+    assert {:error, {:archive_segment_write_failed, _, _}} =
              RuntimePersistence.persist_semantic_processing_results(policy, [result], [])
 
     assert Repo.aggregate(Cadence.Protocol.RecordArchive.FileSystem.SegmentRow, :count) == 0

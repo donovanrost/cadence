@@ -396,7 +396,7 @@ defmodule Cadence.Protocol.RecordArchive.FileSystemTest do
     assert {:ok, key, _} = FileSystem.store_segment_object("fixed", [entry], policy.backend_opts)
     assert {:ok, ^key, _} = FileSystem.store_segment_object("fixed", [entry], policy.backend_opts)
 
-    assert {:error, {:protocol_archive_segment_write_failed, _, {:immutable_file_collision, _}}} =
+    assert {:error, {:archive_segment_identity_collision, _}} =
              FileSystem.store_segment_object(
                "fixed",
                [Map.put(entry, "record_id", "changed")],

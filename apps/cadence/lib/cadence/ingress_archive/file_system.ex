@@ -18,13 +18,12 @@ defmodule Cadence.IngressArchive.FileSystem do
 
   alias Ecto.Multi
 
-  alias Cadence.Ids
   alias Cadence.Ingress.RawEvidence
   alias Cadence.IngressArchive.{Batch, Receipt}
   alias Cadence.IngressArchive.FileSystem.EvidenceEntryRow, as: IngressArchiveEvidenceEntryRow
   alias Cadence.IngressArchive.FileSystem.Writer
   alias Cadence.Persistence.OrganizationScope
-  alias Cadence.Platform.DurableFile
+  alias Cadence.Platform.SegmentArchive.{Identity, Metadata, Segment, Timestamp}
   alias Cadence.Replay.Scope
   alias Cadence.Repo
 
@@ -183,7 +182,7 @@ defmodule Cadence.IngressArchive.FileSystem do
     object_key = Keyword.fetch!(opts, :object_key)
     archive_backend = archive_backend(opts)
     repo = repo(opts)
-    inserted_at = normalize_datetime(DateTime.utc_now())
+    inserted_at = Timestamp.microsecond(DateTime.utc_now())
 
     rows =
       Enum.map(raw_evidences, fn %RawEvidence{} = raw_evidence ->
@@ -201,8 +200,8 @@ defmodule Cadence.IngressArchive.FileSystem do
           spacecraft_id: raw_evidence.spacecraft_id,
           protocol_family: Atom.to_string(raw_evidence.protocol_family),
           direction: Atom.to_string(raw_evidence.direction),
-          source_time: normalize_datetime(raw_evidence.source_time),
-          receipt_time: normalize_datetime(raw_evidence.receipt_time),
+          source_time: Timestamp.microsecond(raw_evidence.source_time),
+          receipt_time: Timestamp.microsecond(raw_evidence.receipt_time),
           source_ref: raw_evidence.source_ref,
           realized_contact_id: Map.get(metadata, "realized_contact_id"),
           path_id: Map.get(metadata, "path_id"),
@@ -236,67 +235,21 @@ defmodule Cadence.IngressArchive.FileSystem do
           {:ok, binary(), non_neg_integer()} | {:error, term()}
   def store_segment_object(segment_id, raw_evidences, opts \\ [])
       when is_binary(segment_id) and is_list(raw_evidences) do
-    base_path = Keyword.fetch!(opts, :base_path)
-    mission_id = raw_evidences |> List.first() |> Map.fetch!(:mission_id)
+    first = List.first(raw_evidences)
 
-    receipt_date =
-      raw_evidences |> List.first() |> Map.fetch!(:receipt_time) |> DateTime.to_date()
-
-    object_key =
-      Path.join([
-        mission_id,
-        Date.to_iso8601(receipt_date),
-        "#{segment_id}.bin"
-      ])
-
-    absolute_path = Path.join(base_path, object_key)
-
-    payload =
-      raw_evidences
-      |> Enum.map(&encode_raw_evidence/1)
-      |> then(fn entries -> %{version: 1, entries: entries} end)
-      |> :erlang.term_to_binary(compressed: 6)
-
-    case File.read(absolute_path) do
-      {:ok, ^payload} ->
-        # A previous publication may have linked the object but failed the
-        # directory sync. Retrying must establish durability before receipt.
-        with :ok <- DurableFile.sync_directory(Path.dirname(absolute_path)) do
-          {:ok, object_key, byte_size(payload)}
-        end
-
-      {:ok, _different_payload} ->
-        {:error, {:archive_segment_identity_collision, absolute_path}}
-
-      {:error, :enoent} ->
-        case DurableFile.write_new(absolute_path, payload) do
-          :ok ->
-            {:ok, object_key, byte_size(payload)}
-
-          {:error, reason} ->
-            {:error, {:archive_segment_write_failed, absolute_path, reason}}
-        end
-
-      {:error, reason} ->
-        {:error, {:archive_segment_read_failed, absolute_path, reason}}
-    end
+    Segment.store(
+      Keyword.fetch!(opts, :base_path),
+      Map.fetch!(first, :mission_id),
+      Map.fetch!(first, :receipt_time),
+      segment_id,
+      Enum.map(raw_evidences, &encode_raw_evidence/1)
+    )
   end
 
   @spec load_segment_object(binary(), keyword()) :: {:ok, [RawEvidence.t()]} | {:error, term()}
   def load_segment_object(object_key, opts \\ []) when is_binary(object_key) do
-    base_path = Keyword.fetch!(opts, :base_path)
-    absolute_path = Path.join(base_path, object_key)
-
-    with {:ok, payload} <- File.read(absolute_path),
-         %{version: 1, entries: entries} <- :erlang.binary_to_term(payload),
-         true <- is_list(entries) do
+    with {:ok, entries} <- Segment.load(Keyword.fetch!(opts, :base_path), object_key) do
       {:ok, Enum.map(entries, &decode_raw_evidence/1)}
-    else
-      {:error, reason} ->
-        {:error, {:archive_segment_read_failed, absolute_path, reason}}
-
-      _other ->
-        {:error, {:archive_segment_decode_failed, absolute_path}}
     end
   end
 
@@ -402,15 +355,6 @@ defmodule Cadence.IngressArchive.FileSystem do
     end
   end
 
-  defp matches_metadata_scope?(_raw_evidence, nil), do: true
-
-  defp matches_metadata_scope?(%RawEvidence{metadata: metadata}, metadata_match)
-       when is_map(metadata_match) do
-    Enum.all?(metadata_match, fn {key, value} ->
-      Map.get(metadata || %{}, to_string(key)) == value or Map.get(metadata || %{}, key) == value
-    end)
-  end
-
   defp encode_raw_evidence(%RawEvidence{} = raw_evidence) do
     %{
       "evidence_id" => raw_evidence.evidence_id,
@@ -420,7 +364,7 @@ defmodule Cadence.IngressArchive.FileSystem do
       "protocol_family" => Atom.to_string(raw_evidence.protocol_family),
       "direction" => Atom.to_string(raw_evidence.direction),
       "raw_base64" => Base.encode64(raw_evidence.raw),
-      "source_time" => encode_datetime(raw_evidence.source_time),
+      "source_time" => Timestamp.encode(raw_evidence.source_time),
       "receipt_time" => DateTime.to_iso8601(raw_evidence.receipt_time),
       "source_ref" => raw_evidence.source_ref,
       "metadata" => raw_evidence.metadata || %{}
@@ -436,32 +380,11 @@ defmodule Cadence.IngressArchive.FileSystem do
       protocol_family: String.to_existing_atom(Map.fetch!(entry, "protocol_family")),
       direction: String.to_existing_atom(Map.fetch!(entry, "direction")),
       raw: entry |> Map.fetch!("raw_base64") |> Base.decode64!(),
-      source_time: decode_datetime(Map.get(entry, "source_time")),
-      receipt_time: decode_datetime(Map.fetch!(entry, "receipt_time")),
+      source_time: Timestamp.decode!(Map.get(entry, "source_time")),
+      receipt_time: Timestamp.decode!(Map.fetch!(entry, "receipt_time")),
       source_ref: Map.get(entry, "source_ref"),
       metadata: Map.get(entry, "metadata", %{})
     })
-  end
-
-  defp encode_datetime(nil), do: nil
-  defp encode_datetime(%DateTime{} = value), do: DateTime.to_iso8601(value)
-
-  defp decode_datetime(nil), do: nil
-
-  defp decode_datetime(value) when is_binary(value) do
-    case DateTime.from_iso8601(value) do
-      {:ok, datetime, _offset} -> datetime
-      {:error, reason} -> raise "invalid archive datetime #{inspect(value)}: #{inspect(reason)}"
-    end
-  end
-
-  defp normalize_datetime(nil), do: nil
-
-  defp normalize_datetime(%DateTime{} = value) do
-    naive = DateTime.to_naive(value)
-    {microsecond, _precision} = naive.microsecond
-    with_usec = %{naive | microsecond: {microsecond, 6}}
-    DateTime.from_naive!(with_usec, "Etc/UTC")
   end
 
   defp order_raw_evidences_by_ids(raw_evidences, evidence_ids) do
@@ -479,7 +402,7 @@ defmodule Cadence.IngressArchive.FileSystem do
          backend_opts
        ) do
     MapSet.member?(selected_ids, database_evidence_id(raw_evidence.evidence_id, backend_opts)) and
-      matches_metadata_scope?(raw_evidence, metadata_match)
+      Metadata.match?(raw_evidence.metadata, metadata_match)
   end
 
   defp configured_backend_opts do
@@ -508,15 +431,12 @@ defmodule Cadence.IngressArchive.FileSystem do
 
     MapSet.equal?(found_ids, MapSet.new(expected_ids)) and
       Enum.all?(found_rows, fn {_id, _hash, key} ->
-        case Keyword.fetch(backend_opts, :base_path) do
-          {:ok, base_path} -> File.regular?(Path.join(base_path, key))
-          :error -> true
-        end
+        Segment.present?(Keyword.get(backend_opts, :base_path), key)
       end)
   end
 
   @spec new_segment_id() :: binary()
-  def new_segment_id, do: Ids.new("ingress_segment")
+  def new_segment_id, do: Segment.new_id("ingress_segment")
 
   defp writer_name(backend_opts), do: Writer.process_name(backend_opts)
 
@@ -548,21 +468,17 @@ defmodule Cadence.IngressArchive.FileSystem do
   defp archive_backend(backend_opts) do
     archive_backend = Keyword.get(backend_opts, :archive_backend, @archive_backend)
 
-    case instance_id(backend_opts) do
-      nil -> archive_backend
-      instance_id -> archive_backend <> ":" <> encode_instance_id(instance_id)
-    end
+    Identity.scoped_backend(archive_backend, instance_id(backend_opts))
   end
 
   defp database_evidence_id(evidence_id, backend_opts) do
     case instance_id(backend_opts) do
-      nil -> evidence_id
-      instance_id -> "ingress_archive:" <> encode_instance_id(instance_id) <> ":" <> evidence_id
-    end
-  end
+      nil ->
+        evidence_id
 
-  defp encode_instance_id(instance_id) when is_binary(instance_id) do
-    Base.url_encode64(instance_id, padding: false)
+      instance_id ->
+        "ingress_archive:" <> Identity.encode_instance_id(instance_id) <> ":" <> evidence_id
+    end
   end
 
   defp content_hash(raw_evidence) do
