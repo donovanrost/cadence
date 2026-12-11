@@ -9,6 +9,7 @@ defmodule Cadence.IngressArchive.FileSystem.Writer do
   alias Cadence.Ingress.RawEvidence
   alias Cadence.IngressArchive.FileSystem
   alias Cadence.Persistence.OrganizationScope
+  alias Cadence.Platform.SegmentArchive.Segment
 
   @default_flush_interval_ms 250
   @default_flush_count 100
@@ -95,6 +96,7 @@ defmodule Cadence.IngressArchive.FileSystem.Writer do
        buffer_sizes: %{},
        timer_refs: %{},
        buffer_started_at_ms: %{},
+       attempts: %{},
        metrics: %{}
      }}
   end
@@ -168,6 +170,7 @@ defmodule Cadence.IngressArchive.FileSystem.Writer do
          buffer_sizes: %{},
          timer_refs: %{},
          buffer_started_at_ms: %{},
+         attempts: %{},
          metrics: %{}
      }}
   end
@@ -238,7 +241,7 @@ defmodule Cadence.IngressArchive.FileSystem.Writer do
       queue ->
         state = cancel_flush_timer(state, mission_id)
         raw_evidences = :queue.to_list(queue)
-        segment_id = FileSystem.new_segment_id()
+        {segment_id, state} = segment_for_attempt(state, mission_id, raw_evidences)
         organization_id = OrganizationScope.organization_id_for_mission(mission_id)
         flush_started_us = System.monotonic_time(:microsecond)
         backend_opts = state.backend_opts
@@ -265,6 +268,7 @@ defmodule Cadence.IngressArchive.FileSystem.Writer do
             |> update_in([:buffers], &Map.delete(&1, mission_id))
             |> update_in([:buffer_sizes], &Map.delete(&1, mission_id))
             |> update_in([:buffer_started_at_ms], &Map.delete(&1, mission_id))
+            |> Map.update(:attempts, %{}, &Map.delete(&1, mission_id))
             |> update_in([:metrics, mission_id], fn metrics ->
               metrics
               |> ensure_metrics()
@@ -291,6 +295,34 @@ defmodule Cadence.IngressArchive.FileSystem.Writer do
             {:error, reason, next_state}
         end
     end
+  end
+
+  # A failed flush retries under the segment id it used, so the object it stored is rewritten (an
+  # identical `write_new` is a no-op), not orphaned beside a second one. More evidence may have
+  # been buffered since; that batch is another payload, so its id is fresh and the failed
+  # attempt's object (never indexed) is removed.
+  defp segment_for_attempt(state, mission_id, raw_evidences) do
+    count = length(raw_evidences)
+    attempts = Map.get(state, :attempts, %{})
+
+    {segment_id, attempts} =
+      case Map.get(attempts, mission_id) do
+        {segment_id, ^count} ->
+          {segment_id, attempts}
+
+        previous ->
+          with {stale_id, _count} <- previous, do: remove_attempt(state, raw_evidences, stale_id)
+          segment_id = FileSystem.new_segment_id()
+          {segment_id, Map.put(attempts, mission_id, {segment_id, count})}
+      end
+
+    {segment_id, Map.put(state, :attempts, attempts)}
+  end
+
+  defp remove_attempt(state, [first | _rest], segment_id) do
+    key = Segment.object_key(first.mission_id, first.receipt_time, segment_id)
+    _ = Segment.remove(state.base_path, key)
+    :ok
   end
 
   defp cancel_flush_timer(state, mission_id) do

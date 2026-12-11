@@ -307,4 +307,36 @@ defmodule Cadence.IngressArchive.FileSystemTest do
     assert {:ok, [%RawEvidence{raw: <<1>>}]} =
              FileSystem.load_segment_object(key, base_path: base_path)
   end
+
+  test "a flush that stores its object but fails to index keeps its segment id across retries", %{
+    mission_id: mission_id,
+    base_path: base_path,
+    archive_policy: archive_policy
+  } do
+    evidence = fn raw ->
+      RawEvidence.new(%{
+        evidence_id: "evidence-retry-segment",
+        mission_id: mission_id,
+        protocol_family: :tm,
+        direction: :downlink,
+        raw: raw,
+        receipt_time: DateTime.from_unix!(1_700_960_000, :second)
+      })
+    end
+
+    assert :ok = IngressArchive.persist_raw_evidences(archive_policy, [evidence.(<<1>>)])
+    assert :ok = IngressArchive.flush(archive_policy, mission_id)
+
+    # Same id, other bytes: the index refuses it after the object is stored.
+    assert :ok = IngressArchive.persist_raw_evidences(archive_policy, [evidence.(<<2>>)])
+
+    assert {:error, {:archive_evidence_identity_conflict, _ids}} =
+             IngressArchive.flush(archive_policy, mission_id)
+
+    assert {:error, {:archive_evidence_identity_conflict, _ids}} =
+             IngressArchive.flush(archive_policy, mission_id)
+
+    # The first segment plus ONE object for the failing batch, however often it is retried.
+    assert length(Path.wildcard(Path.join(base_path, "**/*.bin"))) == 2
+  end
 end
