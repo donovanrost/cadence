@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Unshown } from "@/api";
 import { UnshownCallout } from "@/features/now/index.ts";
-import { ApButton, ApCallout, ApEmptyState, ApPanel, formatCount } from "@/ui";
+import { ApCallout, ApEmptyState, ApPanel, ApLoadMore } from "@/ui";
 import AuditTable from "./AuditTable.vue";
 import { listWords, sourcePhrase, type AuditEvent, type AuditPage } from "./api.ts";
 
@@ -36,25 +36,18 @@ const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(
     />
     <AuditTable v-else-if="events.length > 0" :events="events">
       <template #footer>
-        <div
+        <ApLoadMore
           v-if="hasMore || failed || events.length > 0"
-          class="flex items-center gap-3 border-t border-hairline px-4 py-2.5 text-sm text-text-3"
-        >
-          <span>{{ formatCount(events.length) }} shown</span>
-          <ApButton
-            size="compact"
-            :disabled="loading || !hasMore"
-            :disabled-reason="loading ? 'Loading…' : 'No older events'"
-            @click="$emit('older')"
-            >Load older</ApButton
-          >
-          <!-- #244 (B6): it answers the person's own click, so an alert (ca-ux, as #410), always
-            mounted and in the tree (no display:none, ux) so it's announced; usePagedQuery clears
-            moreError as Load older starts, so a repeat failure is said again. -->
-          <span role="alert" class="text-caution-text">{{
-            failed ? "Older events couldn't load. Try Load older again." : ""
-          }}</span>
-        </div>
+          class="border-t border-hairline px-4 py-2.5"
+          :shown="events.length"
+          noun="events"
+          label="Load older"
+          :has-more="hasMore"
+          :busy="loading"
+          :error="failed ? '' : null"
+          end-reason="No older events"
+          @more="$emit('older')"
+        />
       </template>
     </AuditTable>
   </ApPanel>

@@ -2,7 +2,16 @@
 import type { RouteLocationRaw } from "vue-router";
 import { computed, toRef } from "vue";
 import { describeApiError, type MissionId } from "@/api/index.ts";
-import { ApButton, ApCallout, ApListRow, ApPanel, ApRemote, formatCount, craftName } from "@/ui";
+import {
+  ApButton,
+  ApCallout,
+  ApListRow,
+  ApPanel,
+  ApRemote,
+  formatCount,
+  craftName,
+  PagedMore,
+} from "@/ui";
 import { needsYouCards } from "../groups/needsYou.ts";
 import { NEEDS_YOU } from "../groups/words.ts";
 import { useGroupTargets } from "./useGroupPages.ts";
@@ -130,25 +139,15 @@ const resend = (ids: readonly string[]): RouteLocationRaw => ({
             </template>
           </ApListRow>
         </ul>
-        <div
+        <PagedMore
           v-if="page.next !== null || pages.moreError.value"
-          class="flex flex-wrap items-center gap-3 border-t border-hairline px-4 py-2.5 text-sm text-text-3"
-        >
-          <span>{{ formatCount(page.items.length) }} of {{ formatCount(total) }} shown</span>
-          <ApButton
-            size="compact"
-            :disabled="pages.moreBusy.value || page.next === null"
-            :disabled-reason="pages.moreBusy.value ? 'Loading…' : 'Every target is shown'"
-            @click="pages.more"
-            >Load more</ApButton
-          >
-          <!-- It answers the person's own click: an alert, always mounted (a11y B6). -->
-          <span role="alert" class="text-caution-text">{{
-            pages.moreError.value
-              ? `Couldn't load more: ${describeApiError(pages.moreError.value)}`
-              : ""
-          }}</span>
-        </div>
+          class="border-t border-hairline px-4 py-2.5"
+          :query="pages"
+          :shown="page.items.length"
+          :total="total"
+          :has-more="page.next !== null"
+          end-reason="Every target is shown"
+        />
       </template>
     </ApRemote>
   </ApPanel>

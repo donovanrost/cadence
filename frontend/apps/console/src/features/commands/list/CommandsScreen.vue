@@ -1,9 +1,17 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from "vue";
 import { useRoute, useRouter, type LocationQuery } from "vue-router";
-import { describeApiError, useRemoteQuery } from "@/api/index.ts";
+import { useRemoteQuery } from "@/api/index.ts";
 import { useMissionScope } from "@/shell/index.ts";
-import { ApButton, ApEmptyState, ApPageHeader, ApPanel, ApRemote, ApTabLinks } from "@/ui";
+import {
+  ApButton,
+  ApEmptyState,
+  ApPageHeader,
+  ApPanel,
+  ApRemote,
+  ApTabLinks,
+  PagedMore,
+} from "@/ui";
 import { useFleet } from "@/features/fleet/index.ts";
 import { useCommandAccess } from "../access.ts";
 import CommandFilters from "./CommandFilters.vue";
@@ -174,25 +182,13 @@ const EMPTY: Readonly<Record<CommandTab, string>> = {
             <CommandTable :rows="shownRows(value.items)" :name-of="nameOf" :stations="stations" />
           </div>
           <!-- ux U72: only while there's a next page; it disappears at the end. -->
-          <div v-if="value.next" class="flex flex-col gap-1 border-t border-hairline px-4 py-2">
-            <ApButton
-              size="compact"
-              variant="secondary"
-              class="self-start"
-              :disabled="groups.moreBusy.value"
-              disabled-reason="Loading…"
-              @click="loadMore"
-              >Load more</ApButton
-            >
-            <!-- a11y B6 (#243): a failed Load more is an alert, always mounted so it's announced. -->
-            <p role="alert" class="m-0 text-sm text-caution-text">
-              {{
-                groups.moreError.value
-                  ? `Couldn't load more: ${describeApiError(groups.moreError.value)}`
-                  : ""
-              }}
-            </p>
-          </div>
+          <PagedMore
+            v-if="value.next"
+            class="border-t border-hairline px-4 py-2"
+            :query="groups"
+            :has-more="true"
+            :load="loadMore"
+          />
         </template>
       </ApRemote>
     </ApPanel>

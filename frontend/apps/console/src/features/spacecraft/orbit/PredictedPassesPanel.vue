@@ -3,8 +3,15 @@ import { computed, shallowRef } from "vue";
 import { RouterLink } from "vue-router";
 import { usePagedQuery, type MissionId, type SpacecraftId } from "@/api";
 import { useMissionInvalidation } from "@/live";
-import { ApCallout, ApEmptyState, ApPanel, ApRemote, ApTable, type ApColumn } from "@/ui";
-import OrbitPagedFooter from "./OrbitPagedFooter.vue";
+import {
+  ApCallout,
+  ApEmptyState,
+  ApPanel,
+  ApRemote,
+  ApTable,
+  type ApColumn,
+  PagedMore,
+} from "@/ui";
 import { fetchPredictedPassPage, passesKey } from "./api.ts";
 import { coverageLines, elevation, horizonWords, passTime, stationLine } from "./words.ts";
 
@@ -84,13 +91,13 @@ const lines = computed(() => (coverage.value ? coverageLines(coverage.value) : [
             <template #cell-los="{ row }">{{ passTime(row.los) }}</template>
             <template #cell-elevation="{ row }">{{ elevation(row.max_elevation_deg) }}</template>
             <template #footer>
-              <OrbitPagedFooter
+              <PagedMore
+                :query="passes"
                 :shown="page.items.length"
                 :has-more="page.next !== null"
-                :loading="passes.moreBusy.value || passes.pending.value"
-                :error="passes.moreError.value"
-                no-more="No later predicted passes"
-                @more="passes.more"
+                :waiting="passes.pending.value"
+                end-reason="No later predicted passes"
+                class="border-t border-hairline px-4 py-2.5"
               />
             </template>
           </ApTable>

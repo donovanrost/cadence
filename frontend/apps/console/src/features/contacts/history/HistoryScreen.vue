@@ -11,9 +11,9 @@ import {
   ApPanel,
   ApSheet,
   ApTabLinks,
-  formatCount,
   useActed,
   useNow,
+  PagedMore,
 } from "@/ui";
 import { contactsSections } from "../sections.ts";
 import { useSelectedPass } from "../useSelectedPass.ts";
@@ -178,26 +178,14 @@ const clear = () => go({ spacecraft: undefined, station: undefined, state: undef
             :caption="`Contact history. ${announce}`"
             :spacecraft-name="look.spacecraftName"
           />
-          <div
-            class="flex flex-wrap items-center gap-3 border-t border-hairline px-4 py-2.5 text-sm text-text-3"
-          >
-            <span>{{ formatCount(h.rows.value.length) }} of {{ formatCount(total) }} shown</span>
-            <ApButton
-              size="compact"
-              :disabled="
-                h.pages.moreBusy.value || state.status !== 'ready' || state.value.next === null
-              "
-              :disabled-reason="h.pages.moreBusy.value ? 'Loading…' : 'Every row is shown'"
-              @click="h.pages.more"
-              >Load more</ApButton
-            >
-            <!-- It answers the person's own click: an alert, always mounted (a11y B6). -->
-            <span role="alert" class="text-caution-text">{{
-              h.pages.moreError.value
-                ? `Couldn't load more: ${describeApiError(h.pages.moreError.value)}`
-                : ""
-            }}</span>
-          </div>
+          <PagedMore
+            class="border-t border-hairline px-4 py-2.5"
+            :query="h.pages"
+            :shown="h.rows.value.length"
+            :total="total"
+            :has-more="state.status === 'ready' && state.value.next !== null"
+            end-reason="Every row is shown"
+          />
         </template>
         <p v-if="!HAND_STARTED_LISTED" class="m-0 px-4 py-2 text-sm text-text-3">
           Booked passes only. Contacts started by hand show in

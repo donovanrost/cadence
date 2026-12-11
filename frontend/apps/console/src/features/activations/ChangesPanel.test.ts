@@ -84,7 +84,7 @@ describe("#235 What changes panel", () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
-  it("pages a big group's names: Showing 100 of 250, then Load more by offset (#176)", async () => {
+  it("pages a big group's names: 100 of 250 shown, then Load more by offset (#176)", async () => {
     const page = (from: number, to: number, next: number | null) =>
       new Response(
         JSON.stringify({
@@ -120,14 +120,14 @@ describe("#235 What changes panel", () => {
       ?.trigger("click");
     await flushPromises();
     expect(w.findAll("li").filter((li) => li.text().startsWith("EARENDIL-"))).toHaveLength(100);
-    expect(w.text()).toContain("Showing 100 of 250");
+    expect(w.text()).toContain("100 of 250 shown");
     await w
       .findAll("button")
       .find((b) => b.text() === "Load more")
       ?.trigger("click");
     await flushPromises();
     expect(fetch.mock.calls[1]?.[0]).toContain("group=0&offset=100");
-    expect(w.text()).toContain("Showing 200 of 250");
+    expect(w.text()).toContain("200 of 250 shown");
   });
 
   it("keeps Approve off while a change can't be shown, and Reject on", async () => {

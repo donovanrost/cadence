@@ -169,3 +169,10 @@
 - Context: F4b left sentences that mention an SCID (not labels) in place; the guard must not flag them.
 - Choice: ast-grep rule `hand-built-identity-label` flags the "Unknown spacecraft" literal and template strings with `· SCID ${…}` or `(SCID ${…})`. Its `ignores` hold three prose sites, each with its reason in the rule: `contacts/scidMismatch.ts`, `alarms/filters.ts`, `commands/groups/checks.ts`. Not a migration baseline: nothing ratchets it. Plain "SCID ${n}" in a sentence is not flagged at all.
 - Consequence: `spacecraft/SpacecraftDetailScreen.vue`'s title (`${name} · SCID ${…}`, missed by F4b) now uses `craftLabel(sc)`; same output.
+
+## DEC-F5a-1: ApLoadMore takes plain props; the console binds it to usePagedQuery through PagedMore
+- Context: the kit cannot import console code, and `usePagedQuery` lives in the console.
+- Choice: `ApLoadMore` (apogee-ui) takes `shown`, `total`, `noun`, `note`, `label`, `hasMore`, `busy`, `error` (reason text, "" for none known, null for no failure) and `endReason`, and emits `more`. `PagedMore` (console `api/`, exported through `@/ui`) takes the query (`more`, `moreBusy`, `moreError`), `describeApiError`s the failure, and takes optional `load` (a focus-moving wrapper) and `waiting` (`pending`).
+- The button stays in the tree, disabled with its reason, while loading and on the last page (a11y A5); the alert is always mounted (B6). Screens that already hid the footer on the last page keep their `v-if` and move focus to the first new row themselves. `shown` is optional for screens that print the count above the list (alarms, spacecraft, commands).
+- Wording unified: count "40 of 312 {noun} shown[ · note]" (was also "Showing N of M …" and "N shown"); failure "Couldn't load more[ {noun}][: reason]" (was five sentences); label "Load more" (log lists keep "Load older"; admin audit and dashboard activity "Older" became "Load older").
+- `planning/RequirementsPager.vue` is not a load-more footer: it is a numbered Newer/Older page pager (offset pages, not `usePagedQuery`). Left as is.
