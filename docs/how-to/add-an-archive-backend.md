@@ -49,6 +49,12 @@ Examples:
 - [`Cadence.IngressArchive.Postgres`](../../apps/cadence/lib/cadence/ingress_archive/postgres.ex)
 - [`Cadence.Protocol.RecordArchive.FileSystem`](../../apps/cadence/lib/cadence/protocol/record_archive/file_system.ex)
 
+Both filesystem archives keep their segment objects in the shared store,
+`Cadence.Platform.SegmentArchive` (`Segment` for object I/O and the
+`archive_segment_*` error tags, `Metrics` for writer stats, `FlushTimer`,
+`Identity`, `Timestamp`, `Metadata`). A new filesystem-style archive encodes its
+own entries and index rows and calls these; it does not copy them.
+
 Use a runtime backend when the goal is scalable retention outside OLTP
 Postgres.
 

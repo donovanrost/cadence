@@ -148,3 +148,9 @@
 - Approved: B3b steps 0-7 as designed in `cleanup/nodes/B3b.md` (platform/segment_archive, plain modules, `file_system/`, the unprefixed `archive_segment_*` error tags, and ingress empty-day-directory pruning as its own commit).
 - Added: fix B3b's bug 10. The ingress writer takes a new segment id on every flush attempt, so a flush that stores the object but fails to index it leaves an orphan file that retention never sweeps. Retain the segment id across retries, as record does, and add a failing-first test.
 - Not now: B3b2 (moving ingress onto record's per-mission group-commit writer). `Runtime.Ingress` is live (`DevIngestController` -> `Control.Ingress` -> `Runtime.Ingress.process_and_persist`), and the change reshapes the ingest path's concurrency, which needs full suites and a scale check. Logged in LANDING.md as a proposal for the platform Head.
+
+## DEC-B3b-1: one segment error vocabulary; `archive_backend/1` stays per archive
+- Both filesystem archives return the ingress tags from the shared store: `{:archive_segment_identity_collision, path}`, `{:archive_segment_write_failed, path, reason}`, `{:archive_segment_read_failed, path, reason}`, `{:archive_segment_decode_failed, path}`. The record archive lost its `protocol_` prefix; nothing in production matched the tags, and two tests were updated.
+- `archive_backend/1` is not merged: the two archives resolve overrides, instance suffixes and the base_path default differently, and the result is a persisted key. Only the suffix encoding is shared (`Identity`).
+- The ingress writer retains its segment id across a failed flush only while the buffered batch is unchanged; a grown batch takes a fresh id and removes the failed attempt's never-indexed object (it has no backpressure to freeze the batch, unlike record's writer).
+- Ingress retention now removes emptied day directories, as record's already did.
