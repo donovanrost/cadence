@@ -28,9 +28,9 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.Index do
 
   import Ecto.Query
 
+  alias Cadence.Platform.SegmentArchive.{Segment, Timestamp}
   alias Cadence.Protocol.RecordArchive.FileSystem
   alias Cadence.Protocol.RecordArchive.FileSystem.{IdentityRow, SegmentRow}
-  alias Cadence.Platform.SegmentArchive.{Segment, Timestamp}
   alias Cadence.Replay.Scope
   alias Cadence.Repo
 
