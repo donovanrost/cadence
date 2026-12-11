@@ -8,7 +8,7 @@ import {
   formatHourMinuteRange,
   formatHourMinute,
 } from "@/ui";
-import { stationCode, type PlanDetail } from "./api.ts";
+import { stationCode, type PlanDetail } from "./api/index.ts";
 import type { SpacecraftName } from "./names.ts";
 import type { StationHits, UnavailablePass } from "./unavailable.ts";
 

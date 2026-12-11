@@ -1,16 +1,13 @@
-import type { MissionId } from "@/api/index.ts";
 import {
   decoders as d,
-  request,
   spacecraftRef,
   stationRef,
-  type ApiResult,
   type Decoded,
   type Reader,
 } from "@/api/index.ts";
 import { formatCountdown, formatHourMinute, formatShort, formatWhen } from "@/ui";
 import { reasonWords } from "@/features/scheduling/booking-state.ts";
-import { passReader } from "./api.ts";
+import { passReader } from "./api/index.ts";
 import { listenerOverlapKey } from "./listenerOverlap.ts";
 import { offerGeometry } from "@/features/scheduling/geometry.ts";
 
@@ -107,28 +104,6 @@ export type SearchInput = Readonly<{
   /** A16b: the chosen routes' keys; none = every ready route. */
   routeKeys: readonly string[];
 }>;
-
-const base = (missionId: MissionId) => `/missions/${encodeURIComponent(missionId)}/single-bookings`;
-
-export function searchOffers(missionId: MissionId, input: SearchInput): Promise<ApiResult<Search>> {
-  return request(`${base(missionId)}/search`, searchReader, {
-    method: "POST",
-    body: {
-      spacecraft_id: input.spacecraftId,
-      from: input.from.toISOString(),
-      to: input.to.toISOString(),
-      direction: input.direction,
-      ...(input.routeKeys.length ? { route_keys: input.routeKeys } : {}),
-    },
-  });
-}
-
-export function reserveOffer(missionId: MissionId, token: string, note: string) {
-  return request(base(missionId), reserveReader, {
-    method: "POST",
-    body: { token, ...(note.trim() ? { note: note.trim() } : {}) },
-  });
-}
 
 const clock = (iso: string) => formatHourMinute(new Date(iso)).replace(/Z$/, "");
 /** "SVA Svalbard · Northlight · 03:10Z–03:19Z" pieces (§4). */

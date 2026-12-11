@@ -4,7 +4,7 @@ import { readinessTag } from "./readiness.ts";
 import { passAttentionDescription, passAttentionTag } from "./passAttention.ts";
 import type { GanttBand, GanttBar, GanttRow } from "@/ui";
 import type { Availability } from "@/features/scheduling/index.ts";
-import type { Pass } from "./api.ts";
+import type { Pass } from "./api/index.ts";
 
 /** Passes → ApGantt rows (stations) and bars (contacts), for Now A4 and Contacts J4. */
 

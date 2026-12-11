@@ -1,11 +1,4 @@
-import {
-  decoders as d,
-  request,
-  spacecraftRef,
-  type ApiResult,
-  type Decoded,
-  type MissionId,
-} from "@/api";
+import { decoders as d, spacecraftRef, type Decoded } from "@/api";
 import {
   formatCount,
   formatIsoDay,
@@ -15,7 +8,7 @@ import {
   formatSpan,
   isSameUtcDay,
 } from "@/ui";
-import type { PlanDetail } from "./api.ts";
+import type { PlanDetail } from "./api/index.ts";
 import { expiredLine, expiredReader, noWindow, type Expired } from "./lifecycle.ts";
 
 /**
@@ -98,18 +91,6 @@ export const planHistoryReader = d.object({
 export type PlanHistory = Decoded<typeof planHistoryReader>;
 export type VersionRow = PlanHistory["versions"][number];
 export type DecisionRow = PlanHistory["decisions"][number];
-
-export function fetchPlanHistory(
-  missionId: MissionId,
-  planId: string,
-  signal?: AbortSignal,
-): Promise<ApiResult<PlanHistory>> {
-  return request(
-    `/missions/${encodeURIComponent(missionId)}/contact-plans/${encodeURIComponent(planId)}/history`,
-    planHistoryReader,
-    signal ? { signal } : {},
-  );
-}
 
 /** `02:44Z` today, else `11-13 02:44Z` (§4). */
 export function when(iso: string, now: Date = new Date()): string {

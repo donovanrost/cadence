@@ -1,9 +1,9 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api";
-import { passReader } from "@/features/contacts/api.ts";
+import { passReader } from "@/features/contacts/api/index.ts";
 import { searchReader } from "@/features/contacts/singleBookings.ts";
-import { planDetailReader } from "./api.ts";
+import { planDetailReader } from "./api/index.ts";
 import SelectedPanel from "./SelectedPanel.vue";
 
 const NO_GAPS = { spacecraft_uncovered: 0, contacts_short: 0, gaps: 0 };

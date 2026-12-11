@@ -1,5 +1,5 @@
 import { formatIsoDay, formatMonthDay, formatClock } from "@/ui";
-import type { Pass } from "./api.ts";
+import type { Pass } from "./api/index.ts";
 
 /**
  * U56 window_moved, the pass history line (ux's table, in step with api's Timeline sentence):

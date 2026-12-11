@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decode, type ApiError } from "@/api/index.ts";
-import { passReader } from "./api.ts";
+import { passReader } from "./api/index.ts";
 import {
   commandsLine,
   consequenceLines,

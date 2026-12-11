@@ -197,3 +197,11 @@
 - `process_telemetry_ingress` and `process_and_persist_telemetry_ingress` (resolve evidence, then runtime or binding-set dispatch, then persist; incl. the profiled /1 form) are only reachable from tests, so they live in `apps/cadence/test/support/ingress_test_support.ex` (`Cadence.IngressTestSupport`). The binding-set decode+dispatch path in it is test-only; whether `Dispatcher` and that path should be deleted is a follow-up.
 - Removed the facade's enforcement: the `:compatibility` plane, `DependencyBoundary`'s `:root_facade` finding and its line in `mix cadence.architecture.check` output, with their test cases.
 - `CLAUDE.md` domain-layering line named the "`Cadence` facade"; it now says callers use the owning context.
+
+## DEC-F6b-1: contacts, planning and scheduling become `api/` folders; replan gets `api.ts`
+- Context: F6a left 25 offenders in these features. `contacts/api.ts` (374 lines) and the scheduling `*-api.ts` siblings (about 940 lines together) are past the 300-line mark.
+- Choice:
+  - `contacts/api/`, `planning/api/` and `scheduling/api/` each hold one file per resource plus a re-export-only `index.ts`. `replan/api.ts` is one file (two endpoints). `resolutions/api.ts` was already compliant (0 offenders).
+  - Endpoint functions moved whole (path, method, body, reader and outcome mapping unchanged). Readers, types and outcome-word helpers stay in the old sibling files, which no longer call `request`.
+  - `planning/lifecycle.ts`'s `transitionTemplate` joined `api/templates.ts`; `resumeGrant` and `narrowGrant` (via `decide`) joined `api/grants.ts` because they are endpoint functions that reached the server through a helper.
+  - Moves are scripted: `cleanup/scripts/F6b/move_endpoints.py` (symbol moves, file moves, importer retargeting, index files, a short FIXUPS list).

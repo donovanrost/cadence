@@ -8,10 +8,8 @@ import {
   getAt,
   jsonObject,
   orNull,
-  request,
   spacecraftRef,
   type ApiError,
-  type ApiResult,
   type Decoded,
   type Reader,
   type JsonObject,
@@ -19,7 +17,7 @@ import {
 import { displayValue } from "@/features/changes/index.ts";
 import { planStates } from "@/features/scheduling/index.ts";
 import { formatCount, formatShort, craftName, formatIsoDay, formatMonthDay } from "@/ui";
-import { templateStates } from "./api.ts";
+import { templateStates } from "./api/index.ts";
 import { templateSchemaReader, type TemplateSchema } from "./templates.ts";
 
 /** Contract: docs/apogee/api/scheduling.md "Requirements (one-off; BACKLOG §8 8g)", api fb7510be. */
@@ -56,7 +54,7 @@ const requirementRowShape = {
 const requirementRow = object(requirementRowShape);
 export type RequirementRow = Decoded<typeof requirementRow>;
 
-const listReader = object({
+export const listReader = object({
   requirements: array(requirementRow, 200),
   page: integer,
   next_page: nullable(integer),
@@ -67,13 +65,13 @@ export type RequirementPage = Decoded<typeof listReader>;
 export const REQUIREMENT_EDIT = "planning.requirement.edit";
 const requirementPermissions = array(decoders.known([REQUIREMENT_EDIT] as const), 10);
 /** The requirement form's schema, plus whether this viewer may create one. */
-const requirementSchemaReader = (value: unknown, path = "") => ({
+export const requirementSchemaReader = (value: unknown, path = "") => ({
   ...templateSchemaReader(value, path),
   permissions: object({ permissions: requirementPermissions })(value, path).permissions,
 });
 export type RequirementSchema = ReturnType<typeof requirementSchemaReader>;
 
-const detailReader = object({
+export const detailReader = object({
   ...requirementRowShape,
   permissions: requirementPermissions,
   versions: array(object({ version: integer, created_at: timestamp, actor }), 500),
@@ -95,57 +93,11 @@ const detailReader = object({
 });
 export type RequirementDetail = Decoded<typeof detailReader>;
 
-const base = (missionId: MissionId) =>
-  `/missions/${encodeURIComponent(missionId)}/contact-planning/requirements`;
-
-export function fetchRequirementSchema(
-  missionId: MissionId,
-  signal: AbortSignal,
-): Promise<ApiResult<RequirementSchema>> {
-  return request(`${base(missionId)}/schema`, requirementSchemaReader, { signal });
-}
-
 export type RequirementQuery = Readonly<{
   missionId: MissionId;
   source: "one_off" | "template" | null;
   page: number;
 }>;
-
-export function fetchRequirements(
-  q: RequirementQuery,
-  signal: AbortSignal,
-): Promise<ApiResult<RequirementPage>> {
-  const params = new URLSearchParams({ page: String(q.page), limit: "50" });
-  if (q.source) params.set("source", q.source);
-  return request(`${base(q.missionId)}?${params.toString()}`, listReader, { signal });
-}
-
-export function fetchRequirement(
-  key: Readonly<{ missionId: MissionId; requirementId: string }>,
-  signal: AbortSignal,
-): Promise<ApiResult<RequirementDetail>> {
-  return request(`${base(key.missionId)}/${encodeURIComponent(key.requirementId)}`, detailReader, {
-    signal,
-  });
-}
-
-/** Create (id null) or a new version: an omitted key carries over, explicit null clears. */
-export function saveRequirement(
-  missionId: MissionId,
-  id: string | null,
-  body: Readonly<{
-    content: Record<string, unknown>;
-    expected_version?: number;
-    /** Creates only: one per form open, reused on retry (api 66875fb39, qa P4). */
-    operation_id?: string;
-  }>,
-) {
-  return request(
-    id ? `${base(missionId)}/${encodeURIComponent(id)}` : base(missionId),
-    object({ id: token, version: integer }),
-    { method: "POST", body },
-  );
-}
 
 /** A replayed create (409 duplicate_operation): the id of the row the first attempt made. */
 export function alreadyCreated(
@@ -157,20 +109,6 @@ export function alreadyCreated(
 }
 
 export type EndAction = "close" | "cancel";
-
-/** Close (the need is over) or cancel (withdrawn): final, with a required reason. */
-export function endRequirement(
-  missionId: MissionId,
-  id: string,
-  action: EndAction,
-  body: Readonly<{ expected_version: number; reason: string }>,
-) {
-  return request(
-    `${base(missionId)}/${encodeURIComponent(id)}/${action}`,
-    object({ id: token, state: decoders.known(["closed", "canceled"] as const), version: integer }),
-    { method: "POST", body },
-  );
-}
 
 /**
  * ux P4 "Planning it" (director 11-14: whole-day planning): the UTC day an active requirement is
@@ -344,7 +282,7 @@ const templateStateWord: Readonly<
   closed: " · closed",
   unrecognized: " · state not known",
 };
-const byTemplateReader = object({
+export const byTemplateReader = object({
   day: string,
   templates: array(
     object({
@@ -356,20 +294,6 @@ const byTemplateReader = object({
   ),
 });
 export type TemplateDayCounts = Decoded<typeof byTemplateReader>;
-
-/** P4 "From templates" (api df98dcd3): per template, the requirements whose window opens that UTC day. */
-export function fetchByTemplate(
-  key: Readonly<{ missionId: MissionId; day: string }>,
-  signal: AbortSignal,
-): Promise<ApiResult<TemplateDayCounts>> {
-  return request(
-    `${base(key.missionId)}/by-template?day=${encodeURIComponent(key.day)}`,
-    byTemplateReader,
-    {
-      signal,
-    },
-  );
-}
 
 /** ux P4: `Block 1 daily · 1,500 for 11-14 · 1,480 active` (+ `· paused` / `· closed` for a template no longer active). */
 export function templateCountLine(

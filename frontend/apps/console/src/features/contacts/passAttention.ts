@@ -1,7 +1,7 @@
 import type { Unshown } from "@/api/index.ts";
 import { plural } from "@/ui";
 import type { Attention } from "@/features/now/index.ts";
-import type { Pass } from "./api.ts";
+import type { Pass } from "./api/index.ts";
 
 /**
  * ux U45 (recorded): a pass shows its top attention item (api's order: priority, soonest due,

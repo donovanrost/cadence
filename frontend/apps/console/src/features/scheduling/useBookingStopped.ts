@@ -1,5 +1,5 @@
 import { computed, type Ref } from "vue";
-import type { PlanDetail } from "./api.ts";
+import type { PlanDetail } from "./api/index.ts";
 import { bookingStopped, type BookingStopped } from "./booking.ts";
 
 /**

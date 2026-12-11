@@ -5,7 +5,8 @@ import { useRemoteQuery } from "@/api";
 import { paramText } from "@/shell";
 import { fetchStations } from "@/features/stations/index.ts";
 import { useNow } from "@/ui";
-import { fetchAvailability, fetchStationImpact, outageWindow } from "./station.ts";
+import { outageWindow } from "./station.ts";
+import { fetchAvailability, fetchStationImpact } from "./api.ts";
 
 /**
  * K2 station-down entry (`contacts/replan/:stationId`, S7): the station's availability and outage

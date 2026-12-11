@@ -1,5 +1,5 @@
 import { plural } from "@/ui";
-import type { PlanDetail } from "./api.ts";
+import type { PlanDetail } from "./api/index.ts";
 
 /**
  * Plan coverage in ux U23 units: spacecraft is the headline unit, contacts short the secondary

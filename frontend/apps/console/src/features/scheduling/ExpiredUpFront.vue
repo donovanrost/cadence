@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { ApButton, ApCallout, formatCount, useNow } from "@/ui";
-import type { PlanDetail } from "./api.ts";
+import type { PlanDetail } from "./api/index.ts";
 import { expiredLine, noWindow } from "./lifecycle.ts";
 
 /**

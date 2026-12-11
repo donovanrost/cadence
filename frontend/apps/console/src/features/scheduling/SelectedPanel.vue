@@ -16,7 +16,7 @@ import {
 import AlternativesList from "./AlternativesList.vue";
 import StationIssues from "./StationIssues.vue";
 import type { StationHits } from "./unavailable.ts";
-import { stationCode, stationName, type Alternatives, type PlanDetail } from "./api.ts";
+import { stationCode, stationName, type Alternatives, type PlanDetail } from "./api/index.ts";
 import type { SpacecraftName } from "./names.ts";
 import { useArmedRefocus } from "./useArmedRefocus.ts";
 

@@ -1,7 +1,7 @@
 import { formatIsoDay } from "@/ui";
 import type { LocationQuery } from "vue-router";
 import { contactStateWord } from "@/features/scheduling/index.ts";
-import type { Pass } from "../api.ts";
+import type { Pass } from "../api/index.ts";
 import type { HandStartedContact } from "../handStarted.ts";
 
 /**

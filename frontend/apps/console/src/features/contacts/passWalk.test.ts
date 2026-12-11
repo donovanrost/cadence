@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { missionId } from "@/api/index.ts";
-import { fetchPasses, MAX_PASS_PAGES } from "./passes-api.ts";
+import { fetchPasses, MAX_PASS_PAGES } from "./api/index.ts";
 
 const pass = (id: string, o: Record<string, unknown> = {}) => ({
   id,

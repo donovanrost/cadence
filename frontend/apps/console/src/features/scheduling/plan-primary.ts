@@ -3,7 +3,7 @@ import { formatCount, plural } from "@/ui";
 import { coverage, spacecraftNotCovered } from "./coverage.ts";
 import { isStationConflict } from "./unavailable.ts";
 import { unconfirmedTail } from "./unconfirmed.ts";
-import { byAuthor, type PlanDetail } from "./api.ts";
+import { byAuthor, type PlanDetail } from "./api/index.ts";
 import { WINDOWS_CLOSED_LINE, windowsClosed } from "./booking-state.ts";
 import { allPasses } from "./lifecycle.ts";
 import type { ReviewAct } from "./review-run.ts";

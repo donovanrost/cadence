@@ -1,4 +1,4 @@
-import { runPhaseText } from "./api.ts";
+import { runPhaseText } from "./api/index.ts";
 import { planHeaderTail } from "./plan-primary.ts";
 import type { PlanView } from "./plan-state.ts";
 

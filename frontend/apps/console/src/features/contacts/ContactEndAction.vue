@@ -4,7 +4,7 @@ import { computed, ref } from "vue";
 import { ApButton, ApSheet, ApTextarea } from "@/ui";
 import { canAdministerOrganization, useMissionScope, useSession } from "@/shell";
 import { useCommandAccess } from "@/features/commands/index.ts";
-import { fetchQueuedCommands, type Pass, type QueuedCommands } from "./api.ts";
+import { fetchQueuedCommands, type Pass, type QueuedCommands } from "./api/index.ts";
 import {
   consequenceLines,
   NO_ACCESS_CONTACT,
@@ -13,8 +13,8 @@ import {
   REASON_PLACEHOLDER,
   refusalWords,
   sheetTitle,
-  stopContact,
 } from "./contactEnd.ts";
+import { stopContact } from "./api/index.ts";
 
 /**
  * U55 on the selected pass: `Cancel contact…` before AOS, `End contact now…` while live (the

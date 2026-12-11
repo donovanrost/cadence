@@ -9,15 +9,15 @@ import { useSession } from "@/shell";
 import { ApButton, ApCallout, ApRemote, OutcomeCallout, plural } from "@/ui";
 import RequirementGroups from "./RequirementGroups.vue";
 import {
-  fetchRequirementSchema,
   fieldErrors,
   notActiveLine,
   alreadyCreated,
-  saveRequirement,
   withSpacecraftChoices,
   type RequirementDetail,
 } from "./requirements.ts";
-import { fetchRequirementSupersedes, supersedeSentence } from "./supersedes.ts";
+import { fetchRequirementSchema, saveRequirement } from "./api/index.ts";
+import { supersedeSentence } from "./supersedes.ts";
+import { fetchRequirementSupersedes } from "./api/index.ts";
 import { buildNested } from "./templates.ts";
 import { withoutBlankConstraints } from "./requirements.ts";
 

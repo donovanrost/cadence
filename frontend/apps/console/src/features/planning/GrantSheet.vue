@@ -11,10 +11,10 @@ import {
   generalError,
   grantBody,
   grantFailure,
-  issueGrant,
   type GrantDraft,
   type Grants,
 } from "./grants.ts";
+import { issueGrant } from "./api/index.ts";
 
 /**
  * L3 Grant automation…: identity, three limits within the policy's ceilings, days, reason. U105:

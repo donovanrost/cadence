@@ -2,7 +2,7 @@ import { computed, type Ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { usePagedQuery, type MissionId, type RemoteState } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
-import type { Pass, Passes } from "../api.ts";
+import type { Pass, Passes } from "../api/index.ts";
 import { isHandStarted } from "../handStarted.ts";
 import { fetchHistoryPage, type HistoryKey } from "./api.ts";
 import {

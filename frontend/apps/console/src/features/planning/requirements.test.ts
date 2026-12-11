@@ -2,7 +2,6 @@ import { describe, expect, it } from "vite-plus/test";
 import { missionId as missionIdReader, decode, spacecraftId } from "@/api";
 import {
   endedLine,
-  fetchRequirements,
   fieldErrors,
   notActiveLine,
   occurrenceDay,
@@ -13,6 +12,7 @@ import {
   withSpacecraftChoices,
   withoutBlankConstraints,
 } from "./requirements.ts";
+import { fetchRequirements } from "./api/index.ts";
 import { templateSchemaReader } from "./templates.ts";
 
 const schema = decode(templateSchemaReader, {

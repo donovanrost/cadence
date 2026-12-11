@@ -1,11 +1,6 @@
 import { isError, isKnown, type ApiError, type MissionId } from "@/api";
 import { partialApproval, type Expired } from "./lifecycle.ts";
-import {
-  approvePlan,
-  submitPlan,
-  type Acknowledgement,
-  type ApproveResult,
-} from "./plan-actions-api.ts";
+import { approvePlan, submitPlan, type Acknowledgement, type ApproveResult } from "./api/index.ts";
 import {
   approvedLine,
   approveRefusal,

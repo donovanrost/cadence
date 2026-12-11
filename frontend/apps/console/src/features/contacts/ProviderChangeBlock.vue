@@ -10,12 +10,8 @@ import {
   valueWords,
   type ProviderChange,
 } from "@/features/now/index.ts";
-import {
-  decidedLine,
-  decideProviderChange,
-  type ChangeDecision,
-  type ChangeTarget,
-} from "./attention.ts";
+import { decidedLine, type ChangeDecision, type ChangeTarget } from "./attention.ts";
+import { decideProviderChange } from "./api/index.ts";
 
 /**
  * §11 L14 provider change on the pass (ux U44): what changed (Before → After), then Approve /

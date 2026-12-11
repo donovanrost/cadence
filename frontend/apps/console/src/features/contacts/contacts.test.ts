@@ -11,8 +11,8 @@ import {
   decode,
   type ApiError,
 } from "@/api/index.ts";
-import type { Pass } from "./api.ts";
-import { passesPageReader } from "./passes-api.ts";
+import type { Pass } from "./api/index.ts";
+import { passesPageReader } from "./api/index.ts";
 import { availabilityBands, passGantt, passStatus } from "./gantt.ts";
 import { attentionReader, type Attention } from "@/features/now/index.ts";
 import { attentionErrorWords, resolutionRecord, whatToDo } from "./attention.ts";

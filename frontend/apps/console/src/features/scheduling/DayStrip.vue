@@ -5,7 +5,8 @@ import { useRemoteQuery } from "@/api";
 import { useMissionInvalidation } from "@/live";
 import { useMissionScope } from "@/shell";
 import { useNow } from "@/ui";
-import { fetchPlanDays, stripCell, stripDays, type MarkState } from "./day-strip.ts";
+import { stripCell, stripDays, type MarkState } from "./day-strip.ts";
+import { fetchPlanDays } from "./api/index.ts";
 
 /**
  * K1's day strip (DECISIONS #100; ScheduleFlow §K1 day strip): the next 7 UTC days, today first,

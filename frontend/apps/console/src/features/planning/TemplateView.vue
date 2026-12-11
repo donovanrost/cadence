@@ -3,10 +3,11 @@ import type { MissionId } from "@/api/index.ts";
 import { computed } from "vue";
 import { useRemoteQuery } from "@/api";
 import { ApKeyValue, ApPanel, ApTable, formatAbsolute, plural, type ApColumn } from "@/ui";
-import { ruleText, type TemplateDetail } from "./api.ts";
+import { ruleText, type TemplateDetail } from "./api/index.ts";
 import { stateChangedLine } from "./lifecycle.ts";
 import TemplateLifecycle from "./TemplateLifecycle.vue";
-import { fetchTemplateSchema, maxGapFact } from "./templates.ts";
+import { maxGapFact } from "./templates.ts";
+import { fetchTemplateSchema } from "./api/index.ts";
 import VersionByCell from "./VersionByCell.vue";
 
 /** CP3 read view: the rule, its last lifecycle move, Pause/Resume/Close (L2), and versions. */

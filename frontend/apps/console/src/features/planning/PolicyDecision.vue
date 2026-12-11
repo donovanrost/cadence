@@ -3,7 +3,8 @@ import type { MissionId } from "@/api/index.ts";
 import { ref } from "vue";
 import { errorCode, failureOutcome } from "@/features/changes/index.ts";
 import { ApButton, ApCallout, ApField, ApPanel, formatShort } from "@/ui";
-import { authorDecisionRefusal, decidePolicy, pendingLine, type Policy } from "./policy.ts";
+import { authorDecisionRefusal, pendingLine, type Policy } from "./policy.ts";
+import { decidePolicy } from "./api/index.ts";
 
 /** A pending policy version: approve or reject (reviewer ≠ author, enforced by the server). */
 const props = defineProps<{ missionId: MissionId; policy: Policy }>();
