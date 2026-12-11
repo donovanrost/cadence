@@ -70,7 +70,7 @@ flowchart TD
   F2a-->F5a & F5b & F6a; F2b-->F5a & F5b & F6a; F2c-->F5a & F5b & F6a
   F6a-->F6b & F6c
   M1-->E1; D1-->E2; B3a-->B3b
-  E1-->E4; E2-->E4; E3-->E4; B2-->E4; B3b-->E4; M1-->E4
+  E1-->D6; D6-->E4; E2-->E4; E3-->E4; B2-->E4; B3b-->E4; M1-->E4
   E4-->M2; F5a-->M2; F5b-->M2; F6b-->M2; F6c-->M2
   M2-->X1
 ```
@@ -639,7 +639,20 @@ Added after B1 (see `cleanup/nodes/B1.md`).
   B3b2.
 - Run every test under both archives' test folders.
 
-## E4: Shared param helpers ■ · M · deps: E1, E2, E3, B2, B3b, M1 · area: platform
+## D6: Third dead-code pass (E1 leftovers) · S-M · deps: E1 · area: platform
+Added after E1 (see `cleanup/nodes/E1.md` follow-ups).
+- With the root facade gone, `IngressTestSupport`'s binding-set decode and dispatch path is used
+  only by `process_telemetry_ingress_test.exs` and a few persistence tests. Check whether
+  `ApplicationDispatch.Dispatcher` (and what only it uses) still has a production caller. If not,
+  it's dead per DEC-ORCH-1: delete it, its tests, and the helper path.
+- `Runtime.processing_result()` describes the old shape; real runtime results carry
+  `semantic_result`. Make the type match what `Runtime` returns, and fix specs that use it.
+- `profiler_test.exs` exercises the test helper's profiled composition, not production ingress.
+  Point it at the production path or delete it, whichever keeps a real check.
+- Rerun `cleanup/scripts/dead_modules_xref.exs` for anything new that E1, E2 and B3b left dead,
+  and apply AGENT_GUIDE rule 2.
+
+## E4: Shared param helpers ■ · M · deps: D6, E1, E2, E3, B2, B3b, M1 · area: platform
 - `defp optional_string` appears about 27 times and `defp blank_to_nil` about 20, across contexts
   and controllers.
 - Group the copies by actual behaviour; they may differ (trim or not, empty-list handling, …).
