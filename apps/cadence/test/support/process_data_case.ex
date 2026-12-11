@@ -29,6 +29,7 @@ defmodule Cadence.ProcessDataCase do
     owner = Cadence.DataCase.start_sandbox_owner!(tags, shared?: true)
 
     on_exit(fn ->
+      Cadence.RuntimeTestSupport.cleanup_default_runtime()
       Cadence.DataCase.stop_sandbox_owner(owner)
     end)
 

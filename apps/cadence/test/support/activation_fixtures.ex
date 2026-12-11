@@ -10,6 +10,24 @@ defmodule Cadence.ActivationFixtures do
   alias Cadence.Runtime.Missions, as: RuntimeMissions
   alias Cadence.Telemetry.PacketDefinition
 
+  @doc """
+  The organization of `mission_id`, creating the mission row (and an organization) when the test
+  has none. Production activates only missions that have a row: an activation names its
+  organization, and the mission events it emits reference the row.
+  """
+  @spec ensure_mission_org(binary()) :: binary()
+  def ensure_mission_org(mission_id) do
+    case Cadence.Missions.organization_id_for_mission(mission_id) do
+      nil ->
+        organization_id = "org-alpha"
+        Cadence.DataCase.persist_mission_scope(organization_id, mission_id)
+        organization_id
+
+      organization_id ->
+        organization_id
+    end
+  end
+
   def activate_binding_set(organization_id, mission_id, binding_set_id, version, opts)
       when is_binary(organization_id) and is_binary(mission_id) and is_binary(binding_set_id) and
              is_integer(version) and version > 0 and is_list(opts) do
@@ -34,6 +52,7 @@ defmodule Cadence.ActivationFixtures do
   end
 
   defp activate(%BindingSet{organization_id: nil} = binding_set, opts) do
+    ensure_mission_org(binding_set.mission_id)
     content_sha256 = MissionRuntimeSpec.content_sha256(binding_set)
 
     with {:ok, compilation} <- compile_model(binding_set),
