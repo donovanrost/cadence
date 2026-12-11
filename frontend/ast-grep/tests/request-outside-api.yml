@@ -1,0 +1,16 @@
+{
+  "id": "request-outside-api",
+  "valid":
+    [
+      "const r = await fetchPeople(org, signal);",
+      "const r = api.request(path);",
+      "const path = `/requests/${id}`;",
+    ],
+  "invalid":
+    [
+      "const r = await request(path, reader, { signal });",
+      "return requestPage(path, reader, { limit });",
+      "return requestPageMeta(path, reader);",
+      "return requestWithMeta(path, reader);",
+    ],
+}

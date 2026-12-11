@@ -4,7 +4,6 @@ import { jsonText } from "@/api/index.ts";
 import { conditionWords, formatValue, withUnit } from "@/features/alarms/index.ts";
 import {
   actionQueueReader,
-  fetchActionQueue,
   type ActionQueue,
   type Member,
   type ServerItem,
@@ -32,7 +31,7 @@ import { ephemerisRow } from "./providerEphemeris.ts";
 import { withdrawnRow } from "./withdrawnComposition.ts";
 
 /** Now's action queue as rows (M6): the server's ranked items, worded per source. */
-export { actionQueueReader, fetchActionQueue, type ActionQueue };
+export { actionQueueReader, type ActionQueue };
 
 /** An item's state as the mark's tone: critical is the severity's, the rest are already tones. */
 const toneOf = (state: ServerItem["state"]): OpState =>

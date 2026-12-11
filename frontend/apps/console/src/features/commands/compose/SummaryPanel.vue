@@ -13,7 +13,7 @@ import {
   ApStatTile,
   ApTextarea,
 } from "@/ui";
-import { fetchPeople } from "@/features/alarms/index.ts";
+import { fetchPeople } from "@/features/people/index.ts";
 import type { Release } from "./draft.ts";
 import type { ResolvedCommand } from "../groups/resolved.ts";
 import { expiresWords } from "../priority.ts";

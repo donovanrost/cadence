@@ -1,4 +1,3 @@
-import type { OrganizationId } from "@/api/index.ts";
 import type { PointId } from "@/api/index.ts";
 import type { MissionId } from "@/api/index.ts";
 import {
@@ -222,27 +221,6 @@ export async function runEpisodeCommand(
     e.kind === "invalid" ||
     e.kind === "unauthenticated";
   return rejected ? { status: "rejected", error: e } : { status: "unclear", error: e };
-}
-
-/** Assignable people: active members of the mission's organization (setup.md O1). */
-const peopleReader = d.object({
-  members: d.array(
-    d.object({
-      user_id: d.token,
-      display_name: d.nullable(d.string),
-      capabilities: d.array(d.token, 50),
-    }),
-    5_000,
-  ),
-});
-export type Person = Decoded<typeof peopleReader>["members"][number];
-
-export function fetchPeople(organizationId: OrganizationId, signal?: AbortSignal) {
-  return request(
-    `/organizations/${encodeURIComponent(organizationId)}/people`,
-    peopleReader,
-    signal ? { signal } : {},
-  );
 }
 
 /** The active episode behind a limit alarm row: same spacecraft and point. */

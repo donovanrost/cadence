@@ -1,25 +1,9 @@
 import type { MissionId } from "@/api/index.ts";
 import { computed, shallowRef, watch, type Ref } from "vue";
-import { decoders as d, request, useRemoteQuery, type ApiResult } from "@/api/index.ts";
+import { useRemoteQuery } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
-import { attentionReader, attentionWords, short, type Attention } from "./attention.ts";
-
-/**
- * `GET …/attention/contact_settlement?reservation_id=` (#847): the open settlement item for one
- * pass's booking, or null. Contract: docs/apogee/api/contacts.md.
- */
-export function fetchSettlement(
-  missionId: MissionId,
-  reservationId: string,
-  signal?: AbortSignal,
-): Promise<ApiResult<Attention | null>> {
-  const q = new URLSearchParams({ reservation_id: reservationId });
-  return request(
-    `/missions/${encodeURIComponent(missionId)}/attention/contact_settlement?${q.toString()}`,
-    d.nullable(attentionReader),
-    signal ? { signal } : {},
-  );
-}
+import { fetchSettlement } from "./api.ts";
+import { attentionWords, short, type Attention } from "./attention.ts";
 
 /**
  * U37 drawer block: the open contact_settlement for one pass, by the pass's reservation id (domain
