@@ -28,14 +28,14 @@ defmodule Cadence.Projections.DerivedTelemetryLatestValuesTest do
     assert {:ok, ^definition} = Cadence.Governance.persist_derived_definition(definition)
 
     assert {:ok, _result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                raw_evidence_fixture(1, 10, 1_700_000_400),
                binding_set.binding_set_id,
                binding_set.version
              )
 
     assert {:ok, _result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                raw_evidence_fixture(2, 25, 1_700_000_410),
                binding_set.binding_set_id,
                binding_set.version

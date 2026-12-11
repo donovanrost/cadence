@@ -43,14 +43,14 @@ defmodule Cadence.Reads.TelemetryTest do
       })
 
     assert {:ok, _result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                newer_evidence,
                binding_set.binding_set_id,
                binding_set.version
              )
 
     assert {:ok, _result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                older_evidence,
                binding_set.binding_set_id,
                binding_set.version
@@ -219,7 +219,7 @@ defmodule Cadence.Reads.TelemetryTest do
       })
 
     assert {:ok, result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                evidence,
                binding_set.binding_set_id,
                binding_set.version

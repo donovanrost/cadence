@@ -39,7 +39,7 @@ defmodule Cadence.SourceEndpointsTest do
       })
 
     assert {:ok, result} =
-             Cadence.process_telemetry_ingress(
+             Cadence.IngressTestSupport.process_telemetry_ingress(
                raw_evidence,
                telemetry_binding_set(@organization_id, @mission_id)
              )

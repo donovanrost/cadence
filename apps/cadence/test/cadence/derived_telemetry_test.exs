@@ -44,14 +44,14 @@ defmodule Cadence.DerivedTelemetryTest do
              |> Enum.sort()
 
     assert {:ok, _result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                raw_evidence_fixture(1, 10, 1_700_000_100),
                binding_set.binding_set_id,
                binding_set.version
              )
 
     assert {:ok, _result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                raw_evidence_fixture(2, 20, 1_700_000_110),
                binding_set.binding_set_id,
                binding_set.version

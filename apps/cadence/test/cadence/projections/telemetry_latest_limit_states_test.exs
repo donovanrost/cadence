@@ -30,14 +30,14 @@ defmodule Cadence.Projections.TelemetryLatestLimitStatesTest do
     assert {:ok, ^limit_definition} = Cadence.Limits.persist_limit_definition(limit_definition)
 
     assert {:ok, _result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                raw_evidence_fixture(1, 5, 1_700_000_300),
                binding_set.binding_set_id,
                binding_set.version
              )
 
     assert {:ok, _result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                raw_evidence_fixture(2, 15, 1_700_000_310),
                binding_set.binding_set_id,
                binding_set.version
@@ -124,14 +124,14 @@ defmodule Cadence.Projections.TelemetryLatestLimitStatesTest do
              Cadence.Limits.persist_limit_definition(derived_limit_definition)
 
     assert {:ok, _result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                raw_evidence_fixture(3, 5, 1_700_000_320),
                binding_set.binding_set_id,
                binding_set.version
              )
 
     assert {:ok, _result} =
-             Cadence.process_and_persist_telemetry_ingress(
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                raw_evidence_fixture(4, 20, 1_700_000_330),
                binding_set.binding_set_id,
                binding_set.version

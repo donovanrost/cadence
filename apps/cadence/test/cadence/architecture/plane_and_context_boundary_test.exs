@@ -260,9 +260,6 @@ defmodule Cadence.Architecture.PlaneAndContextBoundaryTest do
                    "lib/cadence/management/contacts/store/contact_plan_row.ex" => "export"
                  }
                })
-
-      assert [%{kind: :root_facade}] =
-               DependencyBoundary.findings(%{path => %{"lib/cadence.ex" => "runtime"}})
     end
 
     for {path, plane} <- [
@@ -369,14 +366,11 @@ defmodule Cadence.Architecture.PlaneAndContextBoundaryTest do
   end
 
   test "every current core module has explicit plane and context ownership" do
-    paths = ["lib/cadence.ex" | Path.wildcard("lib/cadence/**/*.ex")]
+    paths = Path.wildcard("lib/cadence/**/*.ex")
 
     assert [] == Enum.reject(paths, &PlaneBoundary.classify/1)
 
-    assert [] ==
-             Enum.reject(paths, fn path ->
-               path == "lib/cadence.ex" or ContextBoundary.classify(path)
-             end)
+    assert [] == Enum.reject(paths, &ContextBoundary.classify/1)
   end
 
   test "administration identity effects retain management authority and identity dependency limits" do

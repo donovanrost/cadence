@@ -614,7 +614,7 @@ defmodule Cadence.Runtime.MonitoringReplayIdsE2ETest do
   # The partition processes; the persistence projector then writes the results. The test makes
   # the projector's own call (journal-owned evidence: semantic outputs only), synchronously.
   defp ingest!(evidence) do
-    {:ok, result} = Cadence.process_telemetry_ingress(evidence)
+    {:ok, result} = Cadence.IngressTestSupport.process_telemetry_ingress(evidence)
     :ok = Persistence.persist_semantic_processing_results([result])
     result
   end

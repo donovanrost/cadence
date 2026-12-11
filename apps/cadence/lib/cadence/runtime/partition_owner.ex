@@ -166,7 +166,7 @@ defmodule Cadence.Runtime.PartitionOwner do
   end
 
   @spec process_raw_evidence(pid(), RawEvidence.t()) ::
-          {:ok, Cadence.processing_result()} | {:error, term()}
+          {:ok, Cadence.Runtime.processing_result()} | {:error, term()}
   def process_raw_evidence(partition_owner, %RawEvidence{} = raw_evidence) do
     GenServer.call(partition_owner, {:process_raw_evidence, raw_evidence}, :infinity)
   end

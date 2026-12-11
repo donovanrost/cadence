@@ -4,6 +4,7 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
   @moduletag :integration
 
   alias Cadence.Jobs.Runner, as: JobRunner
+  alias Cadence.Runtime
 
   alias Cadence.Catalog.Artifact
   alias Cadence.Commanding.CommandRequest
@@ -82,8 +83,7 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
       )
 
     assert {:ok, path_snapshot} =
-             Cadence.path_runtime_snapshot(
-               @organization_id,
+             Runtime.path_runtime_snapshot(
                @mission_id,
                realized_contact.realized_contact_id,
                "uplink-path-alpha"
@@ -108,8 +108,7 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
     assert_eventually(fn ->
       match?(
         {:ok, %{provider_runtimes: [%{connected?: true}]}},
-        Cadence.path_runtime_snapshot(
-          @organization_id,
+        Runtime.path_runtime_snapshot(
           @mission_id,
           realized_contact.realized_contact_id,
           "uplink-path-alpha"

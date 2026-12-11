@@ -6,6 +6,7 @@ defmodule Cadence.CommandingTest do
   import Ecto.Query
 
   alias Cadence.Jobs.Runner, as: JobRunner
+  alias Cadence.Runtime
 
   alias Cadence.Catalog.Artifact
   alias CCSDS.SpacePacket.Codec, as: SpacePacketCodec
@@ -978,8 +979,7 @@ defmodule Cadence.CommandingTest do
     assert request_after_start.verification_state == :pending
 
     assert {:ok, []} =
-             Cadence.handle_path_transport_event(
-               @organization_id,
+             Runtime.handle_path_transport_event(
                @mission_id,
                realized_contact.realized_contact_id,
                "uplink-path-alpha",
@@ -1058,8 +1058,7 @@ defmodule Cadence.CommandingTest do
              )
 
     assert :ok =
-             Cadence.advance_realized_contact_time(
-               @organization_id,
+             Runtime.advance_realized_contact_time(
                @mission_id,
                realized_contact.realized_contact_id,
                DateTime.add(attempted_at, 100, :millisecond)
@@ -1496,8 +1495,7 @@ defmodule Cadence.CommandingTest do
 
   defp clcw_33(c, clcw),
     do:
-      Cadence.handle_path_transport_event(
-        @organization_id,
+      Runtime.handle_path_transport_event(
         @mission_id,
         c.contact.realized_contact_id,
         "uplink-path-alpha",

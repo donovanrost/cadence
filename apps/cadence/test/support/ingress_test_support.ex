@@ -1,51 +1,23 @@
-defmodule Cadence do
-  @moduledoc """
-  Core entry points for the redesigned Cadence system.
-
-  The first implemented vertical slice is:
-
-  1. raw ingress evidence
-  2. canonical packet record decode
-  3. governed application dispatch
-  4. definition-bound telemetry handling
-  5. canonical telemetry samples
-  """
+defmodule Cadence.IngressTestSupport do
+  @moduledoc false
+  # Test-only composition of the ingress steps the removed `Cadence` facade used to bundle:
+  # resolve the raw evidence, process it (through the runtime, or through a binding set's
+  # dispatcher), and optionally persist the result.
 
   alias Cadence.ApplicationDispatch.BindingSet
   alias Cadence.ApplicationDispatch.DispatchDecision
   alias Cadence.ApplicationDispatch.Dispatcher
-  alias Cadence.Dashboards.Diagnostics
   alias Cadence.Governance
   alias Cadence.Ingress.RawEvidence
-  alias Cadence.Jobs
-  alias Cadence.Missions
-  alias Cadence.Ops.PointCatalog, as: OpsPointCatalog
-  alias Cadence.Protocol.{PacketRecord, ProtocolAnomaly, TMFrameIngress, TransferFrameRecord}
+  alias Cadence.Protocol.{PacketRecord, TMFrameIngress}
   alias Cadence.Protocol.SpacePacketDecoder
   alias Cadence.Runtime
   alias Cadence.Runtime.Persistence
   alias Cadence.SourceEndpoints
   alias Cadence.Telemetry.Profiler, as: TelemetryProfiler
-  alias Cadence.Telemetry.RuntimeHealth
-
-  @type processing_result :: %{
-          raw_evidence: RawEvidence.t(),
-          packet_records: [PacketRecord.t()],
-          transfer_frame_records: [TransferFrameRecord.t()],
-          protocol_anomalies: [ProtocolAnomaly.t()],
-          dispatch_decisions: [DispatchDecision.t()],
-          outputs: [term()],
-          runtime_records: map()
-        }
-
-  @spec list_ops_telemetry_points(binary(), binary()) :: [OpsPointCatalog.point_info()]
-  def list_ops_telemetry_points(organization_id, mission_id)
-      when is_binary(organization_id) and is_binary(mission_id) do
-    OpsPointCatalog.list_points(organization_id, mission_id)
-  end
 
   @spec process_telemetry_ingress(RawEvidence.t(), BindingSet.t()) ::
-          {:ok, processing_result()} | {:error, term()}
+          {:ok, map()} | {:error, term()}
   def process_telemetry_ingress(%RawEvidence{} = raw_evidence, %BindingSet{} = binding_set) do
     with {:ok, %RawEvidence{} = resolved_raw_evidence} <- resolve_raw_evidence(raw_evidence),
          :ok <- validate_binding_set_mission(resolved_raw_evidence, binding_set),
@@ -56,7 +28,7 @@ defmodule Cadence do
   end
 
   @spec process_telemetry_ingress(RawEvidence.t(), binary()) ::
-          {:ok, processing_result()} | {:error, term()}
+          {:ok, map()} | {:error, term()}
   def process_telemetry_ingress(%RawEvidence{} = raw_evidence, binding_set_id)
       when is_binary(binding_set_id) do
     with {:ok, %BindingSet{} = binding_set} <-
@@ -66,7 +38,7 @@ defmodule Cadence do
   end
 
   @spec process_telemetry_ingress(RawEvidence.t(), binary(), pos_integer()) ::
-          {:ok, processing_result()} | {:error, term()}
+          {:ok, map()} | {:error, term()}
   def process_telemetry_ingress(%RawEvidence{} = raw_evidence, binding_set_id, version)
       when is_binary(binding_set_id) and is_integer(version) and version > 0 do
     with {:ok, %BindingSet{} = binding_set} <-
@@ -76,7 +48,7 @@ defmodule Cadence do
   end
 
   @spec process_telemetry_ingress(RawEvidence.t()) ::
-          {:ok, processing_result()} | {:error, term()}
+          {:ok, map()} | {:error, term()}
   def process_telemetry_ingress(%RawEvidence{} = raw_evidence) do
     with {:ok, %RawEvidence{} = resolved_raw_evidence} <- resolve_raw_evidence(raw_evidence) do
       Runtime.process_telemetry_ingress(resolved_raw_evidence)
@@ -84,7 +56,7 @@ defmodule Cadence do
   end
 
   @spec process_and_persist_telemetry_ingress(RawEvidence.t(), BindingSet.t()) ::
-          {:ok, processing_result()} | {:error, term()}
+          {:ok, map()} | {:error, term()}
   def process_and_persist_telemetry_ingress(
         %RawEvidence{} = raw_evidence,
         %BindingSet{} = binding_set
@@ -95,7 +67,7 @@ defmodule Cadence do
   end
 
   @spec process_and_persist_telemetry_ingress(RawEvidence.t(), binary()) ::
-          {:ok, processing_result()} | {:error, term()}
+          {:ok, map()} | {:error, term()}
   def process_and_persist_telemetry_ingress(%RawEvidence{} = raw_evidence, binding_set_id)
       when is_binary(binding_set_id) do
     with {:ok, processing_result} <- process_telemetry_ingress(raw_evidence, binding_set_id) do
@@ -104,7 +76,7 @@ defmodule Cadence do
   end
 
   @spec process_and_persist_telemetry_ingress(RawEvidence.t(), binary(), pos_integer()) ::
-          {:ok, processing_result()} | {:error, term()}
+          {:ok, map()} | {:error, term()}
   def process_and_persist_telemetry_ingress(
         %RawEvidence{} = raw_evidence,
         binding_set_id,
@@ -118,7 +90,7 @@ defmodule Cadence do
   end
 
   @spec process_and_persist_telemetry_ingress(RawEvidence.t()) ::
-          {:ok, processing_result()} | {:error, term()}
+          {:ok, map()} | {:error, term()}
   def process_and_persist_telemetry_ingress(%RawEvidence{} = raw_evidence) do
     TelemetryProfiler.with_ingress_context(raw_evidence, fn ->
       ingress_started_at = System.monotonic_time()
@@ -217,169 +189,6 @@ defmodule Cadence do
   defp normalize_persistence_result({:ok, persisted_result}), do: {:ok, persisted_result}
   defp normalize_persistence_result({:error, reason}), do: {:error, reason}
 
-  @spec realized_contact_snapshot(binary(), binary()) :: {:ok, map()} | {:error, term()}
-  def realized_contact_snapshot(mission_id, realized_contact_id)
-      when is_binary(mission_id) and is_binary(realized_contact_id) do
-    Runtime.realized_contact_snapshot(mission_id, realized_contact_id)
-  end
-
-  @spec realized_contact_snapshot(binary(), binary(), binary()) ::
-          {:ok, map()} | {:error, term()}
-  def realized_contact_snapshot(organization_id, mission_id, realized_contact_id)
-      when is_binary(organization_id) and is_binary(mission_id) and
-             is_binary(realized_contact_id) do
-    with {:ok, _mission} <- Missions.fetch_mission(organization_id, mission_id) do
-      Runtime.realized_contact_snapshot(mission_id, realized_contact_id)
-    end
-  end
-
-  @spec path_runtime_snapshot(binary(), binary(), binary()) :: {:ok, map()} | {:error, term()}
-  def path_runtime_snapshot(mission_id, realized_contact_id, path_id)
-      when is_binary(mission_id) and is_binary(realized_contact_id) and is_binary(path_id) do
-    Runtime.path_runtime_snapshot(mission_id, realized_contact_id, path_id)
-  end
-
-  @spec path_runtime_snapshot(binary(), binary(), binary(), binary()) ::
-          {:ok, map()} | {:error, term()}
-  def path_runtime_snapshot(organization_id, mission_id, realized_contact_id, path_id)
-      when is_binary(organization_id) and is_binary(mission_id) and
-             is_binary(realized_contact_id) and is_binary(path_id) do
-    with {:ok, _mission} <- Missions.fetch_mission(organization_id, mission_id) do
-      Runtime.path_runtime_snapshot(mission_id, realized_contact_id, path_id)
-    end
-  end
-
-  @spec handle_path_transport_event(binary(), binary(), binary(), binary(), term(), keyword()) ::
-          {:ok, [term()]} | {:error, term()}
-  def handle_path_transport_event(
-        mission_id,
-        realized_contact_id,
-        path_id,
-        transport_binding_id,
-        event,
-        opts \\ []
-      )
-      when is_binary(mission_id) and is_binary(realized_contact_id) and is_binary(path_id) and
-             is_binary(transport_binding_id) and is_list(opts) do
-    Runtime.handle_path_transport_event(
-      mission_id,
-      realized_contact_id,
-      path_id,
-      transport_binding_id,
-      event,
-      opts
-    )
-  end
-
-  @spec handle_path_transport_event(
-          binary(),
-          binary(),
-          binary(),
-          binary(),
-          binary(),
-          term(),
-          keyword()
-        ) :: {:ok, [term()]} | {:error, term()}
-  def handle_path_transport_event(
-        organization_id,
-        mission_id,
-        realized_contact_id,
-        path_id,
-        transport_binding_id,
-        event,
-        opts
-      )
-      when is_binary(organization_id) and is_binary(mission_id) and
-             is_binary(realized_contact_id) and is_binary(path_id) and
-             is_binary(transport_binding_id) and is_list(opts) do
-    with {:ok, _mission} <- Missions.fetch_mission(organization_id, mission_id) do
-      Runtime.handle_path_transport_event(
-        mission_id,
-        realized_contact_id,
-        path_id,
-        transport_binding_id,
-        event,
-        opts
-      )
-    end
-  end
-
-  @spec handle_path_control_input(binary(), binary(), binary(), binary(), term(), keyword()) ::
-          {:ok, [term()]} | {:error, term()}
-  def handle_path_control_input(
-        mission_id,
-        realized_contact_id,
-        path_id,
-        transport_binding_id,
-        control_input,
-        opts \\ []
-      )
-      when is_binary(mission_id) and is_binary(realized_contact_id) and is_binary(path_id) and
-             is_binary(transport_binding_id) and is_list(opts) do
-    Runtime.handle_path_control_input(
-      mission_id,
-      realized_contact_id,
-      path_id,
-      transport_binding_id,
-      control_input,
-      opts
-    )
-  end
-
-  @spec handle_path_control_input(
-          binary(),
-          binary(),
-          binary(),
-          binary(),
-          binary(),
-          term(),
-          keyword()
-        ) :: {:ok, [term()]} | {:error, term()}
-  def handle_path_control_input(
-        organization_id,
-        mission_id,
-        realized_contact_id,
-        path_id,
-        transport_binding_id,
-        control_input,
-        opts
-      )
-      when is_binary(organization_id) and is_binary(mission_id) and
-             is_binary(realized_contact_id) and is_binary(path_id) and
-             is_binary(transport_binding_id) and is_list(opts) do
-    with {:ok, _mission} <- Missions.fetch_mission(organization_id, mission_id) do
-      Runtime.handle_path_control_input(
-        mission_id,
-        realized_contact_id,
-        path_id,
-        transport_binding_id,
-        control_input,
-        opts
-      )
-    end
-  end
-
-  @spec advance_realized_contact_time(binary(), binary(), DateTime.t()) :: :ok | {:error, term()}
-  def advance_realized_contact_time(mission_id, realized_contact_id, %DateTime{} = target_time)
-      when is_binary(mission_id) and is_binary(realized_contact_id) do
-    Runtime.advance_realized_contact_time(mission_id, realized_contact_id, target_time)
-  end
-
-  @spec advance_realized_contact_time(binary(), binary(), binary(), DateTime.t()) ::
-          :ok | {:error, term()}
-  def advance_realized_contact_time(
-        organization_id,
-        mission_id,
-        realized_contact_id,
-        %DateTime{} = target_time
-      )
-      when is_binary(organization_id) and is_binary(mission_id) and
-             is_binary(realized_contact_id) do
-    with {:ok, _mission} <- Missions.fetch_mission(organization_id, mission_id) do
-      Runtime.advance_realized_contact_time(mission_id, realized_contact_id, target_time)
-    end
-  end
-
   defp resolve_raw_evidence(%RawEvidence{} = raw_evidence) do
     SourceEndpoints.resolve_raw_evidence(raw_evidence)
   end
@@ -388,40 +197,6 @@ defmodule Cadence do
     System.monotonic_time()
     |> Kernel.-(started_at)
     |> System.convert_time_unit(:native, :microsecond)
-  end
-
-  @spec runtime_health_snapshot() :: RuntimeHealth.snapshot()
-  def runtime_health_snapshot do
-    RuntimeHealth.snapshot()
-  end
-
-  @spec dashboard_source_capability_posture_events(
-          Cadence.Dashboards.DashboardResolveResult.t(),
-          keyword() | map()
-        ) :: [Cadence.OperationalEvents.Event.t()]
-  def dashboard_source_capability_posture_events(result, opts \\ []) do
-    Diagnostics.source_capability_posture_events(result, opts)
-  end
-
-  @spec record_dashboard_source_capability_postures(
-          Cadence.Dashboards.DashboardResolveResult.t(),
-          keyword() | map()
-        ) :: {:ok, [Cadence.OperationalEvents.Event.t()]} | {:error, term()}
-  def record_dashboard_source_capability_postures(result, opts \\ []) do
-    Diagnostics.record_source_capability_postures(result, opts)
-  end
-
-  @spec list_dashboard_source_capability_posture_events(binary(), binary(), keyword()) :: [
-          Cadence.OperationalEvents.Event.t()
-        ]
-  def list_dashboard_source_capability_posture_events(organization_id, mission_id, opts \\ [])
-      when is_binary(organization_id) and is_binary(mission_id) and is_list(opts) do
-    Diagnostics.list_source_capability_posture_events(organization_id, mission_id, opts)
-  end
-
-  @spec fetch_background_job(binary()) :: {:ok, Cadence.Jobs.Job.t()} | {:error, term()}
-  def fetch_background_job(job_id) when is_binary(job_id) do
-    Jobs.fetch_job(job_id)
   end
 
   defp decode_raw_evidence_packets(%RawEvidence{protocol_family: protocol_family} = raw_evidence)

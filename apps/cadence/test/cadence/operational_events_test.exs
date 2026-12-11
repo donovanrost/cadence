@@ -3,7 +3,7 @@ defmodule Cadence.OperationalEventsTest do
 
   import Cadence.OperationalEventsFixtures
 
-  alias Cadence.Dashboards.{DashboardResolveResult, PlannedSourceRequest}
+  alias Cadence.Dashboards.{DashboardResolveResult, Diagnostics, PlannedSourceRequest}
 
   alias Cadence.Management.DataSources
 
@@ -234,7 +234,7 @@ defmodule Cadence.OperationalEventsTest do
     }
 
     assert {:ok, [event]} =
-             Cadence.record_dashboard_source_capability_postures(result,
+             Diagnostics.record_source_capability_postures(result,
                observed_at: ~U[2026-06-26 12:00:00Z],
                resolve_id: "resolve-capability-events"
              )
@@ -243,7 +243,7 @@ defmodule Cadence.OperationalEventsTest do
     assert event.subject == %{kind: :data_source, id: "flight-questdb"}
 
     assert [listed_event] =
-             Cadence.list_dashboard_source_capability_posture_events(
+             Diagnostics.list_source_capability_posture_events(
                organization_id,
                mission_id,
                source_record_id:
@@ -297,7 +297,7 @@ defmodule Cadence.OperationalEventsTest do
     assert {:ok, _event} = OperationalEvents.persist_event(replay_two)
 
     assert [listed_one] =
-             Cadence.list_dashboard_source_capability_posture_events(
+             Diagnostics.list_source_capability_posture_events(
                organization_id,
                mission_id,
                source_record_id: posture_id,
@@ -305,7 +305,7 @@ defmodule Cadence.OperationalEventsTest do
              )
 
     assert [listed_two] =
-             Cadence.list_dashboard_source_capability_posture_events(
+             Diagnostics.list_source_capability_posture_events(
                organization_id,
                mission_id,
                source_record_id: posture_id,
@@ -318,7 +318,7 @@ defmodule Cadence.OperationalEventsTest do
     assert listed_two.payload["replay_run_id"] == "replay-run-2"
 
     all_replay_postures =
-      Cadence.list_dashboard_source_capability_posture_events(
+      Diagnostics.list_source_capability_posture_events(
         organization_id,
         mission_id,
         source_record_id: posture_id,

@@ -8,7 +8,7 @@ defmodule Cadence.Runtime.ProcessedIngressBatch do
           realized_contact_id: binary(),
           path_id: binary(),
           provider_binding_id: binary(),
-          processing_results: [Cadence.processing_result()],
+          processing_results: [Cadence.Runtime.processing_result()],
           trace_contexts: [OpenTelemetry.span_ctx()],
           completions: [{pid(), reference()}],
           producer_receipts: [{pid(), pos_integer()}],

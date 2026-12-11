@@ -116,7 +116,7 @@ defmodule Cadence.Architecture.DependencyBoundaryTest do
              )
   end
 
-  test "finds root-facade, horizontal schema, and cross-context row dependencies" do
+  test "finds horizontal schema, and cross-context row dependencies" do
     graph = %{
       "lib/cadence/accounts.ex" => %{
         "lib/cadence/organizations/organization_row.ex" => "export"
@@ -125,7 +125,6 @@ defmodule Cadence.Architecture.DependencyBoundaryTest do
         "lib/cadence/catalog/artifact_row.ex" => "export"
       },
       "lib/cadence/dashboards/source.ex" => %{
-        "lib/cadence.ex" => "runtime",
         "lib/cadence/accounts/user_row.ex" => "export",
         "lib/cadence/persistence/schemas/dashboard_row.ex" => "export"
       },
@@ -158,11 +157,6 @@ defmodule Cadence.Architecture.DependencyBoundaryTest do
                kind: :persistence_schema,
                source: "lib/cadence/dashboards/source.ex",
                label: "export"
-             },
-             %{
-               kind: :root_facade,
-               source: "lib/cadence/dashboards/source.ex",
-               label: "runtime"
              }
            ] = DependencyBoundary.findings(graph)
   end

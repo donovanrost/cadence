@@ -123,7 +123,7 @@ defmodule Cadence.Runtime.RelayRewindConsumerTest do
   defp executor_loop(test_pid) do
     receive do
       {:"$gen_cast", {:enqueue, {:telemetry, %RawEvidence{} = evidence, _async, {pid, ref}}}} ->
-        {:ok, result} = Cadence.process_telemetry_ingress(evidence)
+        {:ok, result} = Cadence.IngressTestSupport.process_telemetry_ingress(evidence)
         :ok = Persistence.persist_semantic_processing_results([result])
 
         [{primary, _span, _completion}] =

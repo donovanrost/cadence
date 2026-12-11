@@ -189,3 +189,11 @@
 - The button stays in the tree, disabled with its reason, while loading and on the last page (a11y A5); the alert is always mounted (B6). Screens that already hid the footer on the last page keep their `v-if` and move focus to the first new row themselves. `shown` is optional for screens that print the count above the list (alarms, spacecraft, commands).
 - Wording unified: count "40 of 312 {noun} shown[ · note]" (was also "Showing N of M …" and "N shown"); failure "Couldn't load more[ {noun}][: reason]" (was five sentences); label "Load more" (log lists keep "Load older"; admin audit and dashboard activity "Older" became "Load older").
 - `planning/RequirementsPager.vue` is not a load-more footer: it is a numbered Newer/Older page pager (offset pages, not `usePagedQuery`). Left as is.
+
+## DEC-E1-1: the root `Cadence` facade is gone, with its architecture enforcement
+- Deleted `lib/cadence.ex` entirely (no docs-only `Cadence` module: nothing needs the bare namespace; `mod:` is `Cadence.Application`).
+- `processing_result()` moved to `Cadence.Runtime`, which returns it; users retargeted.
+- Test calls retargeted by `cleanup/scripts/E1/retarget.py`: to `Jobs`, `Dashboards.Diagnostics`, `Ops.PointCatalog` and `Runtime`. The facade's organisation-scoped forms (extra leading `organization_id`, checked the mission against the org then called the runtime) lost that argument; no test asserted the mismatch error.
+- `process_telemetry_ingress` and `process_and_persist_telemetry_ingress` (resolve evidence, then runtime or binding-set dispatch, then persist; incl. the profiled /1 form) are only reachable from tests, so they live in `apps/cadence/test/support/ingress_test_support.ex` (`Cadence.IngressTestSupport`). The binding-set decode+dispatch path in it is test-only; whether `Dispatcher` and that path should be deleted is a follow-up.
+- Removed the facade's enforcement: the `:compatibility` plane, `DependencyBoundary`'s `:root_facade` finding and its line in `mix cadence.architecture.check` output, with their test cases.
+- `CLAUDE.md` domain-layering line named the "`Cadence` facade"; it now says callers use the owning context.

@@ -87,7 +87,9 @@ defmodule Cadence.Telemetry.ProfilerTest do
         raw: build_space_packet(42, 3, <<0, 7, 1::size(1), 0::size(7)>>)
       })
 
-    assert {:ok, processing_result} = Cadence.process_and_persist_telemetry_ingress(raw_evidence)
+    assert {:ok, processing_result} =
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(raw_evidence)
+
     assert length(processing_result.outputs) == 2
 
     assert_receive {:ingress_result_event, event, measurements, metadata}

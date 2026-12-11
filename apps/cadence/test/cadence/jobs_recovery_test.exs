@@ -48,7 +48,7 @@ defmodule Cadence.JobsRecoveryTest do
              Jobs.recover_running_jobs(&(&1 == :mission_event_rebuild))
 
     assert {:ok, %{status: :queued, failure_reason: %{"reason" => "requeued_after_restart"}}} =
-             Cadence.fetch_background_job(rebuild.job_id)
+             Jobs.fetch_job(rebuild.job_id)
 
     assert {:ok,
             %{
@@ -59,10 +59,10 @@ defmodule Cadence.JobsRecoveryTest do
                 "reason" => "outcome_unknown",
                 "cause" => "node_stopped_while_running"
               }
-            }} = Cadence.fetch_background_job(booking.job_id)
+            }} = Jobs.fetch_job(booking.job_id)
 
     # A job that already recorded its outcome is left alone.
-    assert {:ok, %{status: :completed}} = Cadence.fetch_background_job(done.job_id)
+    assert {:ok, %{status: :completed}} = Jobs.fetch_job(done.job_id)
   end
 
   test "the dispatcher's start recovers without re-running an unsafe job" do
@@ -87,7 +87,7 @@ defmodule Cadence.JobsRecoveryTest do
     )
 
     assert_eventually(fn ->
-      match?({:ok, %{status: :outcome_unknown}}, Cadence.fetch_background_job(booking.job_id))
+      match?({:ok, %{status: :outcome_unknown}}, Jobs.fetch_job(booking.job_id))
     end)
 
     Process.sleep(200)
@@ -95,7 +95,7 @@ defmodule Cadence.JobsRecoveryTest do
   end
 
   defp running(job_id) do
-    {:ok, job} = Cadence.fetch_background_job(job_id)
+    {:ok, job} = Jobs.fetch_job(job_id)
     job
   end
 

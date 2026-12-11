@@ -13,6 +13,7 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
   alias Cadence.Protocol.RecordArchive.Postgres.TransferFrameRecordRow
   alias Cadence.ProviderAdapters.TCPSocket.ConnectionStateWriter
   alias Cadence.ProviderAdapters.TCPSocket.Instrumentation, as: TCPSocketInstrumentation
+  alias Cadence.Runtime
   alias Cadence.Runtime.MissionRuntime
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
@@ -185,8 +186,7 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
       with_connection_writer_suspended(fn ->
         snapshot = fn ->
           assert {:ok, path} =
-                   Cadence.path_runtime_snapshot(
-                     organization_id,
+                   Runtime.path_runtime_snapshot(
                      mission_id,
                      realized_contact.realized_contact_id,
                      downlink_path_id
@@ -259,8 +259,7 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
 
     assert_eventually(fn ->
       {:ok, snapshot} =
-        Cadence.path_runtime_snapshot(
-          organization_id,
+        Runtime.path_runtime_snapshot(
           mission_id,
           realized_contact.realized_contact_id,
           downlink_path_id
@@ -271,8 +270,7 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
     end)
 
     assert {:ok, refreshed_snapshot} =
-             Cadence.path_runtime_snapshot(
-               organization_id,
+             Runtime.path_runtime_snapshot(
                mission_id,
                realized_contact.realized_contact_id,
                downlink_path_id
@@ -530,8 +528,7 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
              )
 
     assert {:ok, path_snapshot} =
-             Cadence.path_runtime_snapshot(
-               organization_id,
+             Runtime.path_runtime_snapshot(
                mission_id,
                realized_contact.realized_contact_id,
                path_id
@@ -579,8 +576,7 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
 
         assert_eventually(fn ->
           {:ok, snapshot} =
-            Cadence.path_runtime_snapshot(
-              organization_id,
+            Runtime.path_runtime_snapshot(
               mission_id,
               realized_contact.realized_contact_id,
               path_id
@@ -611,8 +607,7 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
     end)
 
     assert {:ok, recovered_snapshot} =
-             Cadence.path_runtime_snapshot(
-               organization_id,
+             Runtime.path_runtime_snapshot(
                mission_id,
                realized_contact.realized_contact_id,
                path_id
@@ -630,8 +625,7 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
 
     assert_eventually(fn ->
       {:ok, snapshot} =
-        Cadence.path_runtime_snapshot(
-          organization_id,
+        Runtime.path_runtime_snapshot(
           mission_id,
           realized_contact.realized_contact_id,
           path_id
