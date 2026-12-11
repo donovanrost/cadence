@@ -46,7 +46,10 @@ for project in "${projects[@]}"; do
   (cd "$dest/$project" && mise exec -- mix deps.get >&2)
 done
 
-dev/stack env >&2
+# `dev/stack env` writes mise.local.toml first, then asks docker for the QuestDB container's
+# state; a hung docker daemon blocked it for hours (2026-12-10). Cap it: the env file is all a node needs.
+perl -e 'alarm 90; exec @ARGV' dev/stack env >&2 || echo "dev/stack env did not finish (docker?); using the env file it wrote" >&2
+[ -f mise.local.toml ] || { echo "dev/stack env wrote no mise.local.toml" >&2; exit 1; }
 
 if $frontend; then
   (cd frontend && mise exec -- corepack pnpm install --frozen-lockfile >&2)
