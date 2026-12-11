@@ -2,7 +2,7 @@ import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { missionId as missionIdReader, type ApiError } from "@/api/index.ts";
 import ActivationDecide from "./ActivationDecide.vue";
-import type { ActivationDetail } from "./api.ts";
+import type { ActivationDetail } from "./api/index.ts";
 import { approveRefusal } from "./approveRefusal.ts";
 
 const conflict = (code: string, details?: unknown): ApiError => ({

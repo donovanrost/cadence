@@ -1,12 +1,7 @@
 import { vocabularyText } from "@/api/index.ts";
 import { formatCount, plural, craftName } from "@/ui";
-import type {
-  ChangeField,
-  ChangeGroup,
-  ChangeRow,
-  ConfigurationChanges,
-} from "./configurationChanges.ts";
-import { changeFields, craftInSentence } from "./configurationChanges.ts";
+import type { ChangeField, ChangeGroup, ChangeRow, ConfigurationChanges } from "./api/index.ts";
+import { changeFields, craftInSentence } from "./api/index.ts";
 import { compositionInSentence, isComposed } from "@/features/catalog/composition.ts";
 
 /** ux U94 (#235): the What changes panel's words. Values are never ids (U25). */

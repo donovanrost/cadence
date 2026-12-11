@@ -1,14 +1,14 @@
-import type { MissionId } from "@/api/index.ts";
 import {
-  DecodeError,
   decoders as d,
-  isRecord,
-  perItem,
-  request,
-  spacecraftId as spacecraftIdReader,
   type Decoded,
-  type PerItem,
+  spacecraftId as spacecraftIdReader,
+  perItem,
+  isRecord,
+  DecodeError,
   type Reader,
+  type PerItem,
+  type MissionId,
+  request,
 } from "@/api/index.ts";
 import { compositionKey } from "@/features/catalog/composition.ts";
 
@@ -32,16 +32,22 @@ export const changeFields = [
   "ocf_length",
   "truncated_primary_header",
 ] as const;
+
 export type ChangeField = (typeof changeFields)[number];
 
 /** D2 (#581; U109): each side carries the composition behind its revision (composed only after D4). */
 const catalogValue = d.nullable(
   d.object({ id: d.token, number: d.nullable(d.integer), composition: compositionKey }),
 );
+
 const apidsValue = d.nullable(d.array(d.integer, 2048));
+
 const downlinkValue = d.nullable(d.knownText(["tm", "aos", "uslp"] as const));
+
 const uplinkValue = d.nullable(d.knownText(["tc", "uslp"] as const));
+
 const bytesValue = d.nullable(d.integer);
+
 const yesNoValue = d.nullable(d.boolean);
 
 /** One row: `before` is null on a first start (and whenever the active value isn't set). */
@@ -65,6 +71,7 @@ const changeRow = d.variant("field", {
   ocf_length: rowOf("ocf_length", bytesValue),
   truncated_primary_header: rowOf("truncated_primary_header", yesNoValue),
 });
+
 export type ChangeRow = Decoded<typeof changeRow>;
 
 const craftRef = d.object({
@@ -73,7 +80,9 @@ const craftRef = d.object({
   // mission, a failed batch lookup; api #415). Read through the kit's craftName, never as an id (U25).
   name: d.nullable(d.string),
 });
+
 export type CraftRef = Decoded<typeof craftRef>;
+
 /** Inside a sentence (U98, mms-ux): a nameless craft is "this spacecraft". */
 export const craftInSentence = (s: Readonly<{ name: string | null }>) =>
   s.name ?? "this spacecraft";
@@ -93,6 +102,7 @@ const changeGroup = d.object({
   count: d.integer,
   spacecraft: d.array(craftRef, 100),
 });
+
 /** A group with its index as sent: the names route takes it (`?group=N`), even if one is unshown. */
 export type ChangeGroup = Decoded<typeof changeGroup> & Readonly<{ index: number }>;
 
@@ -104,6 +114,7 @@ const readGroups = perItem(
   500,
   { label: "A configuration request's changes", kindOf: () => ["configuration change group"] },
 );
+
 const groupsReader: Reader<PerItem<ChangeGroup>> = (value, path = "") => {
   if (!Array.isArray(value)) throw new DecodeError(path, "array");
   return readGroups(
@@ -116,7 +127,9 @@ export const configurationChangesReader = d.object({
   groups: groupsReader,
   total: d.integer,
 });
+
 export type ConfigurationChanges = Decoded<typeof configurationChangesReader>;
+
 export type ChangeGroups = PerItem<ChangeGroup>;
 
 /** The detail's key: optional until api ships #235, null for other request kinds. */
@@ -129,6 +142,7 @@ export const groupNamesReader = d.object({
   spacecraft: d.array(craftRef, 100),
   next_offset: d.nullable(d.integer),
 });
+
 export type GroupNames = Decoded<typeof groupNamesReader>;
 
 export type GroupNamesKey = Readonly<{

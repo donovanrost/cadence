@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RecordLine } from "@/features/changes/index.ts";
-import { decisionLine, replacedBy, type ActivationRequest } from "./api.ts";
+import { decisionLine, replacedBy } from "./decisionWords.ts";
+import { type ActivationRequest } from "./api/index.ts";
 
 /** Under the facts: who decided and why, or the newer request that replaced this one (lead 11-13). */
 defineProps<{ request: ActivationRequest }>();

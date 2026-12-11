@@ -5,18 +5,15 @@ import { RouterLink } from "vue-router";
 import { ApButton, ApCallout, ApPanel, ApTextarea } from "@/ui";
 import { approveRefusal, type ApproveRefusal } from "./approveRefusal.ts";
 import { APPROVE_UNSHOWN, unshownCount } from "./changesWords.ts";
+import { decide, type ActivationDetail, type DetailKey, type Verb } from "./api/index.ts";
 import {
-  decide,
   decidedLine,
   decideFailure,
   isRequester as requestedBy,
   mayDecide,
-  type ActivationDetail,
   type DecidedNote,
-  type DetailKey,
-  type Verb,
   type Viewer,
-} from "./api.ts";
+} from "./decisionWords.ts";
 
 /** The reviewer's Approve and apply / Reject, or the requester's Withdraw…; a reason is required. */
 const props = defineProps<{
