@@ -1,7 +1,28 @@
 # B3b Shared archive segment store
-Status: PARTIAL (design ready; no lib code changed)
+Status: DONE (steps 0-7 and bug B3b-1; B3b2 not started, by decision)
 ## What changed
-Only this report. The design below is for review before the move.
+Implemented as designed (DEC-ORCH-5). Commits, in order:
+1. characterization tests (stats key sets, ingress collision and idempotent retry);
+2. `filesystem` -> `file_system` in both trees (`cleanup/scripts/B3b/rename_file_system.sh`);
+3. `Platform.SegmentArchive.{Segment,Identity,Timestamp,Metadata,Metrics,FlushTimer}` with unit
+   tests; both `FileSystem` modules, `Index` and `PoisonIsolation` use them; unprefixed
+   `archive_segment_*` tags, 2 pinned tests updated;
+4. bug B3b-1 (below), test first;
+5. both writers use `Metrics` and `FlushTimer`; record's `merge_stats` is `Metrics.merge/1`;
+6. both retention rules use `Segment.remove_many`;
+7. ingress retention prunes emptied day directories (own commit, test first);
+8. `IngressArchive.ScopeFilter` for the filters ingress's two backends shared;
+9. docs and DECISIONS (DEC-B3b-1).
+
+**Shortstat** (`git diff --shortstat cleanup/integration...HEAD`): 32 files changed, 1207
+insertions, 519 deletions. `apps/cadence/lib` alone: 17 files, 549 insertions, 510 deletions.
+That is a net increase, unlike the design's estimate (about -110): the six shared modules and
+their moduledocs and specs are about 400 lines, and the writers kept their own state handling.
+The duplicates are gone, but the size win the design hoped for is in B3b2, not here.
+
+**Deviations from the design:** none in the shared API except `Metrics.flushed/6` takes the batch
+count, `Segment.remove_many/4` takes `prune_directories:`, and `Metrics.ensure/1` is public.
+`Metadata.match?` is used by both; `Timestamp.microsecond/1` shifts to UTC first.
 
 ## Design
 
@@ -327,18 +348,24 @@ Gate for B3b2: both folders plus `ingress_persistence_projector_test.exs`,
   Worth one grep before B3b2.
 
 ## Gate
-Not run: no code changed. `mix cadence.architecture.check` at the base: 0 findings in every
-dependency-boundary class (only the existing size warnings).
+`cleanup/gate backend`: GREEN (14 of 14 steps exit 0, including credo --strict and the
+architecture check with 0 new edges). The first run failed credo on one alias-order warning in
+`index.ex`; fixed. (The 37 `todo(authz)` design suggestions credo prints are other files' and do
+not affect its exit code.)
 
 ## Targeted tests
-None run (design only).
+`mix test` on `test/cadence/ingress_archive`, `test/cadence/protocol/record_archive`,
+`test/cadence/platform/segment_archive`, `persist_telemetry_ingress_archive_test`,
+`persistence/retention_test`, `telemetry/instances_test`, `protocol/record_archive_test`,
+`ingress_archive_test`, `replay_test` and `test/cadence/architecture`: 147 passed, 0 failed.
+Failing-first: the B3b-1 test failed (3 objects, not 2) and the day-directory test failed (5 of 6
+passing) before their fixes.
 
 ## Out-of-scope edits
 None.
 
 ## Bugs logged
-None written to `cleanup/BUGS.md` yet (design phase). To log at implementation:
-- Ingress `FileSystem.Writer.flush_mission` takes a new segment id on every flush attempt. A flush
+B3b-1 in `cleanup/BUGS.md`, FIXED here: ingress `FileSystem.Writer.flush_mission` takes a new segment id on every flush attempt. A flush
   that stores the object and then fails to index it leaves an unreferenced object, and the retry
   writes another. `IngressArchive.Retention` only deletes keys it finds in the index, and has no
   orphan walk (the record archive does), so those files are never removed. Fixed by B3b2 (retained
@@ -348,7 +375,17 @@ None written to `cleanup/BUGS.md` yet (design phase). To log at implementation:
   step 1.
 
 ## Decisions logged
-None yet. At step 7: error vocabulary (section 6) and "`archive_backend/1` stays per archive" (7.8).
+DEC-B3b-1 in `cleanup/DECISIONS.md`: the error vocabulary, `archive_backend/1` stays per archive,
+the grown-batch rule for the retained ingress segment id, and ingress directory pruning.
+
+## Implementation notes
+- The retained ingress segment id is valid only while the buffered batch is unchanged. Ingress has
+  no backpressure, so more evidence can arrive between retries; that batch is another payload
+  (`write_new` would report a collision under the old id), so it takes a fresh id and the failed
+  attempt's never-indexed object is removed.
+- The stale fixture named in the design (`record_entry_row.ex` in `dependency_boundary_test.exs`)
+  is a deliberately fake path for a negative test; left alone.
+- `normalize_state` and its test stay (that belongs to B3b2).
 
 ## Follow-ups / notes for downstream nodes
 - E4 (param helpers): none from here.
