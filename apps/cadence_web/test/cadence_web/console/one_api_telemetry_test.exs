@@ -127,6 +127,20 @@ defmodule CadenceWeb.Console.OneAPITelemetryTest do
     end
   end
 
+  test "a mission with no activation answers the dev routes with a 422, nothing ingested", c do
+    org = TestFixtures.persist_org!()
+    TestFixtures.grant_membership!(c.user, org)
+    bare = TestFixtures.persist_mission!(org)
+    base = "/api/v1/missions/#{bare.mission_id}"
+
+    for {name, _method, path, body} <- dev_endpoints() do
+      conn = c.user |> TestFixtures.member_conn() |> post(base <> path, body)
+
+      assert %{"error" => %{"code" => "invalid_params"} = error} = json_response(conn, 422), name
+      assert inspect(error) =~ "no_active_binding_set", name
+    end
+  end
+
   test "a malformed dev ingest is a 422 problem, never a crash", c do
     member = fn -> TestFixtures.member_conn(c.user) end
 

@@ -39,14 +39,10 @@ defmodule Cadence.IngressTestSupport do
     ControlIngress.process_and_persist(raw_evidence)
   end
 
+  # The mission needs its row first, as in production; the set is then org-scoped like any other.
   defp persist_and_activate(%BindingSet{organization_id: nil} = binding_set) do
-    with {:ok, %BindingSet{} = persisted} <- Governance.persist_binding_set(binding_set) do
-      ActivationFixtures.activate_binding_set(
-        persisted.mission_id,
-        persisted.binding_set_id,
-        persisted.version
-      )
-    end
+    organization_id = ActivationFixtures.ensure_mission_org(binding_set.mission_id)
+    persist_and_activate(%{binding_set | organization_id: organization_id})
   end
 
   defp persist_and_activate(%BindingSet{organization_id: organization_id} = binding_set) do

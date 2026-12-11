@@ -223,3 +223,8 @@
 ## DEC-D6-2: `Cadence.Dashboards.Diagnostics` deleted
 - Context: three delegating functions with no production caller since the facade (E1) went; only two tests used it. `record_source_capability_postures/2` has no production caller at all.
 - Choice: delete; `source_execution_semantics_test` calls `SourceExecutionSemantics.summarize/1`; `operational_events_test` keeps the record/list composition as two private helpers (the test persists posture events through `OperationalEvents` itself).
+
+## DEC-T1-1: mission_events FK noise fixed in the fixtures, not lib
+- Context: tests that activated a binding set for a mission with no mission row logged a `mission_events_org_mission_fk` error from `DomainFactConsumer` (it restarted). Production activations always name an organization (the org-scoped `record_binding_set_activation/5`, which fetches the mission row first), and mission events reference that row; the org-less 4-arg path is reached in lib only with a nil organization, which production callers do not pass.
+- Choice: `ActivationFixtures.ensure_mission_org/1` creates the mission row (org "org-alpha") before an org-less activation; `IngressTestSupport` then persists and activates the set org-scoped. No lib change.
+- Note: `Missions.organization_id_for_mission/1` memoizes hits per process, and the long-lived `DomainFactConsumer` keeps a mission-to-org answer across tests (sandbox rolled back), so the fixture uses one org id ("org-alpha", what the other mission-alpha tests use). A test that gives `mission-alpha` another org can still trip it.
