@@ -7,8 +7,8 @@ import {
   ApRemote,
   ApTable,
   formatAbsolute,
-  formatCount,
   type ApColumn,
+  PagedMore,
 } from "@/ui";
 import type { Anomaly } from "./api.ts";
 import { anomalyCraft, causeWords, detailWords, endpointName, kindWords } from "./words.ts";
@@ -88,24 +88,13 @@ const craftTo = (a: Anomaly) =>
             }}</template>
             <template #cell-detail="{ row }">{{ detailWords(row) }}</template>
           </ApTable>
-          <div
-            class="flex flex-wrap items-center gap-3 border-t border-hairline px-4 py-2.5 text-sm text-text-3"
-          >
-            <span>{{ formatCount(value.items.length) }} shown</span>
-            <ApButton
-              size="compact"
-              :disabled="pages.moreBusy.value || value.next === null"
-              :disabled-reason="pages.moreBusy.value ? 'Loading…' : 'Every anomaly is shown'"
-              @click="pages.more"
-              >Load more</ApButton
-            >
-            <!-- It answers the person's own click: an alert, always mounted (a11y B6). -->
-            <span role="alert" class="text-caution-text">{{
-              pages.moreError.value
-                ? `Couldn't load more: ${describeApiError(pages.moreError.value)}`
-                : ""
-            }}</span>
-          </div>
+          <PagedMore
+            class="border-t border-hairline px-4 py-2.5"
+            :query="pages"
+            :shown="value.items.length"
+            :has-more="value.next !== null"
+            end-reason="Every anomaly is shown"
+          />
         </template>
       </template>
     </ApRemote>

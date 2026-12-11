@@ -1,57 +1,48 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from "vue";
-import { useRemoteQuery } from "@/api";
-import { ApButton, ApEmptyState, ApPanel, ApRemote, formatShort, refocusFirst } from "@/ui";
+import { nextTick } from "vue";
+import { usePagedQuery, type PageFetcher } from "@/api";
+import { ApEmptyState, ApPanel, ApRemote, PagedMore, formatShort, refocusFirst } from "@/ui";
 import { fetchActivity, type ActivityEvent, type SettingsKey } from "./api.ts";
 import { activityText } from "./present.ts";
 
 /** Activity (ux): save, restore, archive, share, export, with actor and time; newest first. */
 const props = defineProps<{ settingsKey: SettingsKey }>();
-const first = useRemoteQuery(() => ({ ...props.settingsKey, before: null }), fetchActivity);
-const older = ref<readonly ActivityEvent[]>([]);
-const cursor = ref<string | null>(null);
-const loading = ref(false);
-/** B6: a failed Older is said, in a line that's always there so the words are announced. */
-const olderFailed = ref(false);
-watch(first.state, (s) => {
-  if (s.status !== "ready") return;
-  older.value = [];
-  cursor.value = s.value.next;
-  olderFailed.value = false;
-});
-async function loadOlder() {
-  if (!cursor.value || loading.value) return;
-  loading.value = true;
-  olderFailed.value = false;
-  try {
-    const r = await fetchActivity(
-      { ...props.settingsKey, before: cursor.value },
-      new AbortController().signal,
-    );
-    if (!r.ok) return void (olderFailed.value = true);
-    const firstNew = r.value.events[0]?.id;
-    older.value = [...older.value, ...r.value.events];
-    cursor.value = r.value.next;
-    // A5: the last page takes Older away; focus goes to the first event it loaded.
-    await nextTick();
-    if (firstNew)
-      refocusFirst(document.querySelector<HTMLElement>(`[data-activity="${firstNew}"]`));
-  } finally {
-    loading.value = false;
-  }
+const fetchPage: PageFetcher<SettingsKey, ActivityEvent, null> = async (key, cursor, signal) => {
+  const r = await fetchActivity({ ...key, before: cursor }, signal);
+  if (!r.ok) return r;
+  return { ok: true, value: { items: r.value.events, next: r.value.next, meta: null } };
+};
+const activity = usePagedQuery(
+  () => props.settingsKey,
+  fetchPage,
+  (e) => e.id,
+);
+
+/** A5: the last page takes Load more away; focus goes to the first event it loaded. */
+async function loadMore() {
+  const s = activity.state.value;
+  const seen = new Set(s.status === "ready" ? s.value.items.map((e) => e.id) : []);
+  await activity.more();
+  await nextTick();
+  const after = activity.state.value;
+  const firstNew = after.status === "ready" ? after.value.items.find((e) => !seen.has(e.id)) : null;
+  if (firstNew)
+    refocusFirst(document.querySelector<HTMLElement>(`[data-activity="${firstNew.id}"]`));
 }
-const all = (events: readonly ActivityEvent[]) => [...events, ...older.value];
-const hasMore = computed(() => cursor.value !== null);
 </script>
 
 <template>
   <ApPanel index="S5" title="Activity" flush>
-    <ApRemote :state="first.state.value" loading-label="Loading activity…" @retry="first.refetch">
+    <ApRemote
+      :state="activity.state.value"
+      loading-label="Loading activity…"
+      @retry="activity.refetch"
+    >
       <template #default="{ value }">
-        <ApEmptyState v-if="value.events.length === 0" headline="No activity yet" />
+        <ApEmptyState v-if="value.items.length === 0" headline="No activity yet" />
         <ol v-else class="m-0 list-none p-0">
           <li
-            v-for="e in all(value.events)"
+            v-for="e in value.items"
             :key="e.id"
             :data-activity="e.id"
             class="grid grid-cols-[120px_minmax(0,1fr)] gap-3 border-t border-hairline px-4 py-2.5 first:border-t-0"
@@ -65,14 +56,16 @@ const hasMore = computed(() => cursor.value !== null);
             >
           </li>
         </ol>
-        <div v-if="hasMore" class="border-t border-hairline px-4 py-2.5">
-          <ApButton size="compact" :disabled="loading" disabled-reason="Loading…" @click="loadOlder"
-            >Older</ApButton
-          >
-          <p role="alert" class="m-0 text-sm text-caution-text">
-            {{ olderFailed ? "Couldn't load older activity. Try Older again." : "" }}
-          </p>
-        </div>
+        <PagedMore
+          v-if="value.next !== null"
+          class="border-t border-hairline px-4 py-2.5"
+          :query="activity"
+          :shown="value.items.length"
+          :has-more="true"
+          noun="events"
+          label="Load older"
+          :load="loadMore"
+        />
       </template>
     </ApRemote>
   </ApPanel>

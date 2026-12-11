@@ -8,7 +8,6 @@ import {
   formatCount,
   formatCountdown,
   useNow,
-  ApButton,
   ApCallout,
   ApEmptyState,
   ApPanel,
@@ -17,6 +16,7 @@ import {
   ApTable,
   ApTag,
   type ApColumn,
+  PagedMore,
 } from "@/ui";
 import type { FleetSpacecraft } from "@/features/fleet/index.ts";
 import {
@@ -171,24 +171,15 @@ const filterOptions = [
           }}</template>
           <template #cell-value="{ row }">{{ valueText(row) }}</template>
         </ApTable>
-        <div class="flex flex-wrap items-center gap-3">
-          <p class="m-0 font-mono text-xs text-text-3 uppercase">
-            Showing {{ formatCount(rows.length) }} of {{ formatCount(meta?.counts.total ?? 0) }}
-            rows, worst first
-          </p>
-          <ApButton
-            v-if="hasMore"
-            size="compact"
-            variant="secondary"
-            :disabled="paged.moreBusy.value"
-            disabled-reason="Loading…"
-            @click="paged.more()"
-            >Load more</ApButton
-          >
-          <span role="alert" class="text-sm text-caution-text">{{
-            paged.moreError.value ? "More points couldn't load. Try Load more again." : ""
-          }}</span>
-        </div>
+        <PagedMore
+          :query="paged"
+          :shown="rows.length"
+          :total="meta?.counts.total ?? 0"
+          noun="rows"
+          note="worst first"
+          :has-more="hasMore"
+          end-reason="Every row is shown"
+        />
         <p class="m-0 text-sm text-text-3">
           Monitoring rules that have never changed state are not listed yet.
         </p>

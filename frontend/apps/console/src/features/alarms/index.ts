@@ -9,7 +9,6 @@ export {
   type Alarms,
   type Thresholds,
 } from "./api.ts";
-export { default as AlarmsMore } from "./AlarmsMore.vue";
 export { useAlarmPages, type AlarmsPage } from "./useAlarmPages.ts";
 export { formatLimitLike, formatValue, withUnit } from "./format.ts";
 export {

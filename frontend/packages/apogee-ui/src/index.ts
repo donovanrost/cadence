@@ -12,6 +12,7 @@ export { default as ApField } from "./ApField.vue";
 export { default as ApGantt } from "./ApGantt.vue";
 export { default as ApKbd } from "./ApKbd.vue";
 export { default as ApKeyValue, type ApKeyValueItem } from "./ApKeyValue.vue";
+export { default as ApLoadMore } from "./ApLoadMore.vue";
 export { default as ApListRow } from "./ApListRow.vue";
 export { default as ApMenuButton } from "./ApMenuButton.vue";
 export { default as ApMenuItem } from "./ApMenuItem.vue";

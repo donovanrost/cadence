@@ -18,19 +18,19 @@ function panel(props: Partial<{ failed: boolean; hasMore: boolean; loading: bool
 /** R4 on usePagedQuery (#176): the pages shown, Load more, and its failure said as an alert. */
 describe("LostPanel's paging footer", () => {
   it("says how many of the matching passes are shown", () => {
-    expect(panel().text()).toContain("Showing 50 of 1,204");
+    expect(panel().text()).toContain("50 of 1,204 passes shown");
   });
 
-  it("offers Load more only while there is a next page", () => {
-    expect(panel().find("button").exists()).toBe(true);
-    expect(panel({ hasMore: false }).find("button").exists()).toBe(false);
+  it("keeps Load more on the last page, disabled, so focus has somewhere to stay", () => {
+    expect(panel().get("button").attributes("aria-disabled")).toBeUndefined();
+    expect(panel({ hasMore: false }).get("button").attributes("aria-disabled")).toBe("true");
   });
 
   it("says a failed Load more in an alert that is always mounted", async () => {
     const w = panel();
     expect(w.get("[role=alert]").text()).toBe("");
     await w.setProps({ failed: true });
-    expect(w.get("[role=alert]").text()).toBe("More passes couldn't load. Try Load more again.");
+    expect(w.get("[role=alert]").text()).toBe("Couldn't load more passes.");
   });
 
   it("shows the empty state, not the footer, when no pass was lost", () => {
