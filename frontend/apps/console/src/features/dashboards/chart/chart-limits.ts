@@ -1,3 +1,4 @@
+import { formatHourMinute } from "@/ui";
 import type { LimitDefinitionMarker, LimitEventMarker } from "./chart-markers.ts";
 import type { ChartSurface } from "./chart-surface.ts";
 
@@ -68,7 +69,7 @@ export class ChartLimits {
     if (!first) return;
     const crit = markers.some((m) => m.limit_state === "red");
     const at = (m: LimitEventMarker | undefined) =>
-      m?.timestamp_ms ? `${new Date(m.timestamp_ms).toISOString().slice(11, 16)}Z` : "";
+      m?.timestamp_ms ? formatHourMinute(m.timestamp_ms) : "";
     const word = crit ? "crit" : "caution";
     const button = document.createElement("div");
     button.setAttribute("role", "img");
@@ -124,7 +125,7 @@ export class ChartLimits {
     // A definition that starts inside the window is a change (ux): a 1px tick and its time.
     const changed = interval.left > 0.5;
     button.title = changed
-      ? `Limits changed ${new Date(marker.starts_at_ms).toISOString().slice(11, 16)}Z`
+      ? `Limits changed ${formatHourMinute(marker.starts_at_ms)}`
       : `${marker.limit_set_name ?? "Active"} limits`;
     button.setAttribute("aria-label", button.title);
     button.dataset.limitMarkerTarget = "limit definition";

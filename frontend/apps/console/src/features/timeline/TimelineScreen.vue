@@ -18,6 +18,7 @@ import {
   ApSheet,
   ApTimeRange,
   type TimeRange,
+  formatWhen,
 } from "@/ui";
 import { useFleet } from "@/features/fleet/index.ts";
 import {
@@ -258,10 +259,7 @@ const missing = computed(
   () => events.state.value.status === "failed" && events.state.value.error.kind === "not_found",
 );
 /** OpsLists §Timeline empty range: "No events between 02:00Z and 03:00Z." */
-const short = (iso: string) => {
-  const today = iso.slice(0, 10) === new Date().toISOString().slice(0, 10);
-  return `${today ? "" : `${iso.slice(5, 10)} `}${iso.slice(11, 16)}Z`;
-};
+const short = (iso: string) => formatWhen(iso, new Date());
 </script>
 
 <template>

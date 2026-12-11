@@ -1,3 +1,4 @@
+import { formatHourMinute } from "@/ui";
 import type {
   ContactMarker,
   EventMarker,
@@ -288,8 +289,7 @@ export function chained<M>(placed: readonly { marker: M; left: number }[], px: n
   return clusters;
 }
 
-const clock = (ms: number | undefined) =>
-  ms ? `${new Date(ms).toISOString().slice(11, 16)}Z` : "";
+const clock = (ms: number | undefined) => (ms ? formatHourMinute(ms) : "");
 
 const isContact = (m: EventMarker): m is ContactMarker => m.marker_type === "contact_interval";
 const isMissionEvent = (m: EventMarker): m is MissionEventMarker =>

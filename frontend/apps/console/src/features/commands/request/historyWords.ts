@@ -1,7 +1,6 @@
-import { decode, isKnown } from "@/api/index.ts";
+import { decode, isKnown, jsonText } from "@/api/index.ts";
 import { formatClock } from "@/ui";
 import { releaseClause, releaseCode } from "../groups/release.ts";
-import { shownValue } from "../groups/resolved.ts";
 import type { Attempt, HistoryVerifier } from "./history.ts";
 
 /** ux U70: times with seconds, `03:11:58Z`. */
@@ -104,8 +103,8 @@ export function evidenceLine(
       crit: e.signal_phase === "failure",
     };
   }
-  const eng = e.engineering_value_json === null ? null : shownValue(e.engineering_value_json);
-  const raw = e.raw_value_json === null ? null : shownValue(e.raw_value_json);
+  const eng = e.engineering_value_json === null ? null : jsonText(e.engineering_value_json);
+  const raw = e.raw_value_json === null ? null : jsonText(e.raw_value_json);
   const unit = e.unit && eng !== null ? ` ${e.unit}` : "";
   const value = eng === null ? (raw ?? "no value") : `${eng}${unit}`;
   const rawPart = raw !== null && eng !== null && raw !== eng ? ` (raw ${raw})` : "";

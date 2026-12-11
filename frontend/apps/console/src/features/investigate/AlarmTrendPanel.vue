@@ -13,6 +13,7 @@ import {
   ApSegmented,
   ApStatStrip,
   ApStatTile,
+  isSameUtcDay,
 } from "@/ui";
 import {
   conditionWords,
@@ -85,9 +86,7 @@ const resolvedAt = computed(() => {
   const at = props.resolved?.cleared_at;
   if (!at) return null;
   const d = new Date(at);
-  return at.slice(0, 10) === new Date().toISOString().slice(0, 10)
-    ? `${formatClock(d)}Z`
-    : formatAbsolute(d);
+  return isSameUtcDay(at, new Date()) ? `${formatClock(d)}Z` : formatAbsolute(d);
 });
 
 const trend = usePointTrend(

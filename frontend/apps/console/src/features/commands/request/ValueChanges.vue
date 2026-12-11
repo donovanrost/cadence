@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { useRemoteQuery } from "@/api/index.ts";
 import { useMissionScope } from "@/shell/index.ts";
-import { ApCallout, ApRemote, formatCount } from "@/ui";
+import { ApCallout, ApRemote, craftName, formatCount } from "@/ui";
 import type { Group } from "../groups/show.ts";
 import { argChanges, BRIEF_TARGETS, fetchGroupBriefs, overwriteCallouts } from "./brief.ts";
 import OwnValuesTable from "./OwnValuesTable.vue";
@@ -33,7 +33,7 @@ const briefs = useRemoteQuery(key, (k, signal) =>
   fetchGroupBriefs(scope.value.mission.id, k.group, k.positions, signal),
 );
 const nameOf = (id: string) =>
-  props.group.targets.find((t) => t.spacecraft_id === id)?.name ?? "Unknown spacecraft";
+  craftName(props.group.targets.find((t) => t.spacecraft_id === id)?.name);
 /** ux C2: targets with their own values; units and ranges come from the catalog's command. */
 const argsOf = useCatalogArgs(
   computed(() => scope.value.mission.id),

@@ -1,5 +1,5 @@
 import type { RouteLocationRaw } from "vue-router";
-import { SEVERITY_STATE, SEVERITY_WORD, type OpState } from "@/ui";
+import { SEVERITY_STATE, SEVERITY_WORD, type OpState, formatClock, formatMonthDay } from "@/ui";
 import type { MissionEvent } from "./api.ts";
 import { craftLink, KIND_WORDS, kindLabel, subjectLink } from "./model.ts";
 
@@ -24,7 +24,7 @@ export type EventDetail = Readonly<{
 
 /** "11-15 02:51:03Z": date and seconds (UTC). */
 export function occurredText(at: string): string {
-  return `Occurred ${at.slice(5, 10)} ${at.slice(11, 19)}Z`;
+  return `Occurred ${formatMonthDay(at)} ${formatClock(at)}Z`;
 }
 
 /** A status is shown in words when it is words ('canceled', 'in_flight'); a code goes to Technical. */

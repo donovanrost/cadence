@@ -1,5 +1,5 @@
 import { isKnown } from "@/api/index.ts";
-import { formatHourMinute, plural, type OpState, craftName } from "@/ui";
+import { formatHourMinute, plural, type OpState, craftName, formatWhen } from "@/ui";
 import type { GroupState, MemberStage } from "./api.ts";
 import { checkLabel } from "./checks.ts";
 import { releaseClause, type ReleaseLogContext } from "./release.ts";
@@ -235,7 +235,7 @@ export function eventText(
       const what = sent
         ? `${plural(sent, "uplink")} sent, ${p?.not_sent ?? 0} not sent`
         : "nothing sent";
-      return `Expired at ${shortWhen(e.at, new Date())} · ${what}`;
+      return `Expired at ${formatWhen(e.at, new Date())} · ${what}`;
     }
     case "released_on_contact": {
       // ux U46 audit line; the log's own column carries the time.
@@ -260,7 +260,3 @@ export function eventText(
       return `${who} · ${(isKnown(e.kind) ? e.kind : e.kind.unrecognized).replaceAll("_", " ")}`;
   }
 }
-
-/** §4 short form: '04:00Z' today, '11-15 04:00Z' otherwise. */
-export const shortWhen = (iso: string, now: Date) =>
-  `${iso.slice(0, 10) === now.toISOString().slice(0, 10) ? "" : `${iso.slice(5, 10)} `}${iso.slice(11, 16)}Z`;

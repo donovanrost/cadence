@@ -8,7 +8,15 @@ import {
   type FleetSpacecraft,
 } from "@/features/fleet/index.ts";
 import type { History, LimitIntervals } from "./api.ts";
-import { runs, type LimitSegment, type SeriesPoint, type TimeWindow } from "@/ui";
+import {
+  runs,
+  type LimitSegment,
+  type SeriesPoint,
+  type TimeWindow,
+  isSameUtcDay,
+  formatShort,
+  formatHourMinute,
+} from "@/ui";
 
 /** Pure logic for Investigate (J2). Spec: docs/apogee/ux/screens/Investigate.md. */
 
@@ -238,8 +246,7 @@ export function truncatedLine(
   if (!h.truncated) return null;
   const from = h.from;
   const to = h.buckets.at(-1)?.t_end ?? h.from;
-  const days = from.slice(0, 10) !== to.slice(0, 10);
-  const at = (iso: string) => `${days ? `${iso.slice(5, 10)} ` : ""}${iso.slice(11, 16)}Z`;
+  const at = isSameUtcDay(from, to) ? formatHourMinute : formatShort;
   return (
     `This range has more samples than one read returns (20,000). The plot shows ${at(from)} to ` +
     `${at(to)}; samples after ${at(to)} weren't read. Pick a shorter or later range to see the rest.`
