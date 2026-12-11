@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, inject } from "vue";
 import TelemetryChart from "../chart/TelemetryChart.vue";
 import type { ChartAnnotation } from "../chart/chart-markers.ts";
 import type { ReadyPlacement, WorkspaceSnapshot } from "../model/snapshot.ts";
@@ -7,6 +7,8 @@ import { overlayMarkers } from "../model/overlay-markers.ts";
 import { hasData } from "../model/widget-data.ts";
 import { snapshotSeries } from "../model/snapshot-series.ts";
 import { chartSentence } from "../model/chart-sentence.ts";
+import { PICK_CHART_RANGE } from "../model/chart-range.ts";
+import { useConnection } from "@/live";
 
 /** Time series on the ported uPlot engine, from the snapshot's decimated envelope frames. */
 const props = defineProps<{
@@ -18,6 +20,8 @@ const props = defineProps<{
   now: number;
 }>();
 
+/** Null outside the viewer: nothing owns a range to set, so the plot offers no drag. */
+const pickRange = inject(PICK_CHART_RANGE, null);
 const options = computed(() => props.placement.widget.options);
 const series = computed(() => {
   // No samples: nothing to parse (a past range's empty frames needn't be parseable; qa's fixed
@@ -33,6 +37,8 @@ const series = computed(() => {
     return null;
   }
 });
+/** A chart's live edge reads STALE while the socket isn't live (CLAUDE.md UI rule 4). */
+const connection = useConnection();
 /**
  * No samples in range (ux, Overlays): the chart still draws its frame (x axis from the range, the
  * stale hatch, bands and marks) under a caption that never says why, since dropped and never sent
@@ -66,8 +72,7 @@ const annotations = computed(() =>
     ends_at_ms: a.ends_at_ms,
   })),
 );
-// Every refresh delivers a complete snapshot (moving window included). Append mode would wait
-// for a stream heartbeat the console doesn't send yet (plan: live step 3).
+// Every refresh delivers a complete snapshot (moving window included).
 const timeMode = computed(() =>
   liveEmpty.value
     ? "live"
@@ -125,6 +130,9 @@ const optional = computed(() => {
       :data_realm="context.realm"
       :data_view="context.data_view"
       :engine_backed="true"
+      :stale="connection !== 'live'"
+      :selectable="pickRange !== null"
+      @range="pickRange?.($event)"
       v-bind="optional"
     />
     <p v-else-if="!empty" class="m-auto text-sm text-text-3">This chart's data can't be plotted.</p>

@@ -35,8 +35,6 @@ export interface OrgRoutes {
 
   "org.home": InOrg<"org.home", "">;
   "org.people": InOrg<"org.people", "/org/people">;
-  "org.people.invite": InOrg<"org.people.invite", "/org/people/invite">;
-  "org.people.services": InOrg<"org.people.services", "/org/people/services">;
   "org.people.services.new": InOrg<"org.people.services.new", "/org/people/services/new">;
   "org.people.service": InOrg<
     "org.people.service",

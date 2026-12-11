@@ -1,7 +1,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api";
-import { kindSchemaReader } from "./kindSchema.ts";
+import { kindSchemaReader } from "./api/index.ts";
 import SchemaForm from "./SchemaForm.vue";
 
 const read = decode(kindSchemaReader, {

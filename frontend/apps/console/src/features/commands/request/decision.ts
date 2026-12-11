@@ -6,10 +6,10 @@ import {
   type ApiError,
   type ErrorCode,
 } from "@/api/index.ts";
-import { plural } from "@/ui";
-import type { Preflight } from "../groups/api.ts";
+import { plural, formatWhen } from "@/ui";
+import type { Preflight } from "../groups/api/index.ts";
 import { checkLabel } from "../groups/checks.ts";
-import type { DecisionKind, Group } from "../groups/show.ts";
+import type { DecisionKind, Group } from "../groups/api/index.ts";
 import type { PersonName } from "../groups/words.ts";
 
 /**
@@ -155,8 +155,7 @@ export function decisionErrorWords(e: ApiError): string {
 /** §4 short: `03:10Z` today, `11-10 03:10Z` otherwise. */
 function at(iso: string | null, now: Date): string {
   if (!iso) return "";
-  const today = iso.slice(0, 10) === now.toISOString().slice(0, 10);
-  return ` at ${today ? "" : `${iso.slice(5, 10)} `}${iso.slice(11, 16)}Z`;
+  return ` at ${formatWhen(iso, now)}`;
 }
 
 /**

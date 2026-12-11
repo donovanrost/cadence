@@ -5,7 +5,7 @@ import {
   type Composition,
 } from "@/features/catalog/composition.ts";
 import { catalogRevText, type CatalogRevision } from "./api.ts";
-import type { ProfileDetail } from "./detail.ts";
+import type { ProfileDetail } from "./api.ts";
 
 /** U65: an unnumbered revision (not among the mission's, #246) reads "a catalog revision". */
 function catalogPart(r: CatalogRevision | null, c?: Composition | null): string {

@@ -2,9 +2,9 @@
 import type { MissionId } from "@/api/index.ts";
 import { computed, ref } from "vue";
 import { ApButton, ApCallout, ApField, ApSheet } from "@/ui";
-import type { DataSource } from "./api.ts";
+import type { DataSource } from "./api/index.ts";
 import { sourceFailure } from "./present.ts";
-import { rotateCredential } from "./writes.ts";
+import { rotateCredential } from "./api/index.ts";
 
 /** L11 W5: point the source at a new secret reference (the reference only, never the secret). */
 const props = defineProps<{ missionId: MissionId; source: DataSource }>();

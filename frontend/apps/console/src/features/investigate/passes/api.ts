@@ -1,3 +1,4 @@
+import { formatIsoDay } from "@/ui";
 import type { MissionId } from "@/api/index.ts";
 import {
   decoders as d,
@@ -116,7 +117,7 @@ export function ruleWords(c: SpacecraftCoverage["coverage"]["contact_rule"]) {
 export function byDay(rows: readonly RecentPass[]): { day: string; rows: RecentPass[] }[] {
   const groups = new Map<string, RecentPass[]>();
   for (const r of [...rows].sort((a, b) => Date.parse(b.planned_aos) - Date.parse(a.planned_aos))) {
-    const day = r.planned_aos.slice(0, 10);
+    const day = formatIsoDay(r.planned_aos);
     groups.set(day, [...(groups.get(day) ?? []), r]);
   }
   return [...groups.entries()].map(([day, rs]) => ({ day, rows: rs }));

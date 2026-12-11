@@ -3,16 +3,10 @@ import type { MissionId } from "@/api/index.ts";
 import { computed, ref, useId } from "vue";
 import { describeApiError, isError, type ApiError } from "@/api/index.ts";
 import { ApButton, ApSheet, ApTextarea } from "@/ui";
+import { resolveAttention } from "./api.ts";
 import type { Attention } from "./attention.ts";
-import {
-  CLOSE_BODY,
-  NO_ACCESS_JOB,
-  closeJob,
-  jobWords,
-  retryBody,
-  retryCheck,
-  retryJob,
-} from "./jobs.ts";
+import { retryJob } from "./api.ts";
+import { CLOSE_BODY, NO_ACCESS_JOB, jobWords, retryBody, retryCheck } from "./jobs.ts";
 
 /**
  * U54 sheets for a job whose outcome is unknown. Retry (danger): the operator ticks that they've
@@ -66,7 +60,7 @@ async function run(kind: "retry" | "close") {
     const r =
       kind === "retry"
         ? await retryJob(props.missionId, a, text)
-        : await closeJob(props.missionId, a, text);
+        : await resolveAttention(props.missionId, a, text);
     const sheet = kind === "retry" ? retrySheet.value : closeSheet.value;
     if (r.ok) {
       sheet?.close();

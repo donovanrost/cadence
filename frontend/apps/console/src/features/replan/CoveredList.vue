@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import type { Pass } from "@/features/contacts/index.ts";
-import { useNow } from "@/ui";
+import { useNow, formatIsoDay } from "@/ui";
 import { coveredLine, type CoveredPass } from "./covered.ts";
 
 /** C · Changes: lost bookings a separate booking already covers (domain #56); none are re-sent. */
@@ -12,7 +12,7 @@ const props = defineProps<{
 }>();
 const now = useNow();
 const lines = computed(() => {
-  const today = now.value.toISOString().slice(0, 10);
+  const today = formatIsoDay(now.value);
   return props.covered.map((c) => ({
     key: c.snapshot_id,
     text: coveredLine(c, props.bookings, props.name(c.spacecraft_id), today),

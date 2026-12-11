@@ -5,7 +5,7 @@ import { computed, nextTick, ref } from "vue";
 import { useRemoteQuery } from "@/api";
 import { ApButton, ApChip, ApField, refocusFirst } from "@/ui";
 import type { WidgetFields } from "./contracts.ts";
-import { searchObservables } from "./observables.ts";
+import { searchObservables } from "./api.ts";
 
 /**
  * Points bound to a widget: chosen ids as removable chips, and a search to add more. The search

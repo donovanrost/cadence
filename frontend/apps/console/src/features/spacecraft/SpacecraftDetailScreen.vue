@@ -6,13 +6,20 @@ import { spacecraftIdParam, useRemoteQuery } from "@/api";
 import { useMissionInvalidation } from "@/live";
 import { useMissionScope } from "@/shell";
 import { useCanStage } from "@/features/changes/index.ts";
-import { ApBreadcrumb, ApButton, ApPageHeader, ApRemote, ApTag, type ApCrumb } from "@/ui";
+import {
+  ApBreadcrumb,
+  ApButton,
+  ApPageHeader,
+  ApRemote,
+  ApTag,
+  type ApCrumb,
+  craftLabel,
+} from "@/ui";
 import SpacecraftAdmin from "./SpacecraftAdmin.vue";
 import ExtraRouteEditor from "./ExtraRouteEditor.vue";
 import SpacecraftEditor from "./SpacecraftEditor.vue";
 import SpacecraftPanels from "./SpacecraftPanels.vue";
-import { fetchSpacecraftDetail } from "./detail.ts";
-import { CONFIGURATION_WORKSPACE_LIVE } from "./configuration/api.ts";
+import { fetchSpacecraftDetail } from "./api/index.ts";
 
 /** Setup › Spacecraft › one (ux U6: Profile layout, `Open in Ops →`). */
 const route = useRoute("setup.spacecraft.one");
@@ -45,8 +52,7 @@ const title = computed(() => {
   if (state.value.status !== "ready") return "Spacecraft";
   const sc = state.value.value.spacecraft;
   // Spacecraft.md B (U25): an empty name reads "Unknown spacecraft", never the id.
-  const name = sc.name.trim() || "Unknown spacecraft";
-  return sc.scid === null ? name : `${name} · SCID ${sc.scid}`;
+  return craftLabel(sc);
 });
 // Ops addresses a spacecraft by SCID (fe-ops `ops.spacecraft`).
 const opsScid = computed(() =>
@@ -74,9 +80,9 @@ const crumbs = computed((): readonly ApCrumb[] => [
         :detail="state.value"
         :editing="editing"
       />
-      <!-- (B) U94: the craft's configuration workspace, once its GET is live. -->
+      <!-- (B) U94: the craft's configuration workspace. -->
       <ApButton
-        v-if="CONFIGURATION_WORKSPACE_LIVE && spacecraftId"
+        v-if="spacecraftId"
         :to="{ name: 'setup.spacecraft.configuration', params: { spacecraftId } }"
         >Configuration</ApButton
       >

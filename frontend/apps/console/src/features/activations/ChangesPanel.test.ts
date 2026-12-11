@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { missionId as missionIdReader } from "@/api/index.ts";
 import ActivationDecide from "./ActivationDecide.vue";
 import ChangesPanel from "./ChangesPanel.vue";
-import type { ActivationDetail } from "./api.ts";
+import type { ActivationDetail } from "./api/index.ts";
 import { APPROVE_UNSHOWN } from "./changesWords.ts";
-import { configurationChangesReader } from "./configurationChanges.ts";
+import { configurationChangesReader } from "./api/index.ts";
 
 const requestKey = { missionId: missionIdReader("m-1"), requestId: "act_1" };
 const stubs = { RouterLink: { template: "<a><slot /></a>" } };
@@ -84,7 +84,7 @@ describe("#235 What changes panel", () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
-  it("pages a big group's names: Showing 100 of 250, then Load more by offset (#176)", async () => {
+  it("pages a big group's names: 100 of 250 shown, then Load more by offset (#176)", async () => {
     const page = (from: number, to: number, next: number | null) =>
       new Response(
         JSON.stringify({
@@ -120,14 +120,14 @@ describe("#235 What changes panel", () => {
       ?.trigger("click");
     await flushPromises();
     expect(w.findAll("li").filter((li) => li.text().startsWith("EARENDIL-"))).toHaveLength(100);
-    expect(w.text()).toContain("Showing 100 of 250");
+    expect(w.text()).toContain("100 of 250 shown");
     await w
       .findAll("button")
       .find((b) => b.text() === "Load more")
       ?.trigger("click");
     await flushPromises();
     expect(fetch.mock.calls[1]?.[0]).toContain("group=0&offset=100");
-    expect(w.text()).toContain("Showing 200 of 250");
+    expect(w.text()).toContain("200 of 250 shown");
   });
 
   it("keeps Approve off while a change can't be shown, and Reject on", async () => {

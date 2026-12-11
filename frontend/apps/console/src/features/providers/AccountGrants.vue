@@ -7,14 +7,8 @@ import AccountGrantsTable from "./AccountGrantsTable.vue";
 import AccountMissions from "./AccountMissions.vue";
 import GrantMissionSheet from "./GrantMissionSheet.vue";
 import ReasonSheet from "./ReasonSheet.vue";
-import {
-  accountFailure,
-  fetchAccountDetail,
-  PA2_LIVE,
-  revokedLine,
-  revokeGrant,
-  type AccountGrant,
-} from "./grants.ts";
+import { accountFailure, revokedLine } from "./grants.ts";
+import { fetchAccountDetail, revokeGrant, type AccountGrant } from "./api.ts";
 
 /** L13: which missions may use the account (grants), and the credential's revoke. */
 const props = defineProps<{
@@ -24,7 +18,7 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ changed: [] }>();
 const key = computed(() => ({ orgId: props.organization.id, accountId: props.accountId }));
-const detail = useRemoteQuery(() => (PA2_LIVE ? key.value : null), fetchAccountDetail);
+const detail = useRemoteQuery(() => key.value, fetchAccountDetail);
 const ready = computed(() =>
   detail.state.value.status === "ready" ? detail.state.value.value : null,
 );

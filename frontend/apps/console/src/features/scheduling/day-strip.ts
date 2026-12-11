@@ -1,6 +1,12 @@
-import { decoders as d, request, type ApiResult, type Decoded, type MissionId } from "@/api";
-import { formatCount } from "@/ui";
-import { planStates, type PlanState } from "./api.ts";
+import { decoders as d, type Decoded } from "@/api";
+import {
+  formatCount,
+  formatHourMinute,
+  formatIsoDay,
+  formatWeekdayDayMonth,
+  formatWeekdayDay,
+} from "@/ui";
+import { planStates, type PlanState } from "./api/plans.ts";
 
 /**
  * K1's day strip (DECISIONS #100, A14; ScheduleFlow §K1 day strip; api 901cd1e0d): the next 7 UTC
@@ -26,36 +32,16 @@ const dayRow = d.object({
 export const planDaysReader = d.object({ days: d.array(dayRow, 14) });
 export type PlanDay = Decoded<typeof dayRow>;
 
-export function fetchPlanDays(
-  missionId: MissionId,
-  from: string,
-  to: string,
-  signal?: AbortSignal,
-): Promise<ApiResult<Decoded<typeof planDaysReader>>> {
-  return request(
-    `/missions/${encodeURIComponent(missionId)}/contact-plans/days?from=${from}&to=${to}`,
-    planDaysReader,
-    signal ? { signal } : {},
-  );
-}
-
 const DAY = 86_400_000;
 /** The strip's 7 UTC days, today first. */
 export function stripDays(now: Date): readonly string[] {
-  const today = Date.parse(`${now.toISOString().slice(0, 10)}T00:00:00Z`);
-  return Array.from({ length: 7 }, (_, i) => new Date(today + i * DAY).toISOString().slice(0, 10));
+  const today = Date.parse(`${formatIsoDay(now)}T00:00:00Z`);
+  return Array.from({ length: 7 }, (_, i) => formatIsoDay(new Date(today + i * DAY)));
 }
 
-const weekday = (day: string, month: boolean) =>
-  new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    ...(month ? { month: "short" } : {}),
-    timeZone: "UTC",
-  });
 /** `Tue 17` in the cell; `Tue 17 Nov` in its accessible name. */
-export const cellDay = (day: string) => weekday(day, false).replace(",", "");
-const longDay = (day: string) => weekday(day, true).replace(",", "");
+export const cellDay = (day: string) => formatWeekdayDay(day);
+const longDay = (day: string) => formatWeekdayDayMonth(day);
 
 export type MarkState = "nominal" | "caution" | "crit";
 export type StripCell = Readonly<{
@@ -139,7 +125,9 @@ function wordFor(d: PlanDay, now: Date): Pick<StripCell, "word" | "mark"> {
 
 export function stripCell(d: PlanDay, now: Date = new Date()): StripCell {
   const w = wordFor(d, now);
-  const firstWindow = d.first_window_at ? `, first window ${d.first_window_at.slice(11, 16)}Z` : "";
+  const firstWindow = d.first_window_at
+    ? `, first window ${formatHourMinute(d.first_window_at)}`
+    : "";
   return {
     day: d.day,
     label: cellDay(d.day),

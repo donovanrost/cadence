@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useDebounce } from "@/debounce.ts";
 import { computed, ref, watch } from "vue";
 import { ApButton, ApField, ApSelect } from "@/ui";
 import {
@@ -30,11 +31,11 @@ watch(
     if (q !== text.value.trim()) text.value = q;
   },
 );
-let timer: ReturnType<typeof setTimeout> | null = null;
+const debounce = useDebounce(300);
 watch(text, (t) => {
-  if (timer) clearTimeout(timer);
+  debounce.cancel();
   if (qProblem(t)) return;
-  timer = setTimeout(() => emit("q", t.trim() || null), 300);
+  debounce.run(() => emit("q", t.trim() || null));
 });
 const targets = computed(() => [
   { value: "", label: "Any target" },

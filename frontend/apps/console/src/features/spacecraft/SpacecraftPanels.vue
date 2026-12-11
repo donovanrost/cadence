@@ -6,7 +6,8 @@ import OperationPanel from "./OperationPanel.vue";
 import OrbitSection from "./orbit/OrbitSection.vue";
 import ProviderNameForm from "./ProviderNameForm.vue";
 import RoutingRulesPanel from "./RoutingRulesPanel.vue";
-import { identityFacts, type SpacecraftDetail } from "./detail.ts";
+import { identityFacts } from "./detail.ts";
+import type { SpacecraftDetail } from "./api/index.ts";
 
 /** Readiness, identity, pinned profile, routing, operation switches and orbit for one spacecraft. */
 defineProps<{ missionId: MissionId; detail: SpacecraftDetail; canStage: boolean }>();

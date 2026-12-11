@@ -1,3 +1,4 @@
+import { formatHourMinute } from "@/ui";
 import type { LimitDefinitionMarker, LimitEventMarker } from "./chart-markers.ts";
 import type { ChartSurface } from "./chart-surface.ts";
 
@@ -68,10 +69,10 @@ export class ChartLimits {
     if (!first) return;
     const crit = markers.some((m) => m.limit_state === "red");
     const at = (m: LimitEventMarker | undefined) =>
-      m?.timestamp_ms ? `${new Date(m.timestamp_ms).toISOString().slice(11, 16)}Z` : "";
+      m?.timestamp_ms ? formatHourMinute(m.timestamp_ms) : "";
     const word = crit ? "crit" : "caution";
-    const button = document.createElement("button");
-    button.type = "button";
+    const button = document.createElement("div");
+    button.setAttribute("role", "img");
     button.title =
       markers.length === 1
         ? `${crit ? "Red" : "Yellow"} limit entered ${at(first)}`
@@ -79,7 +80,6 @@ export class ChartLimits {
     button.setAttribute("aria-label", button.title);
     button.dataset.limitMarkerTarget = "limit event";
     button.dataset.limitMarkerId = first.limit_event_id ?? "";
-    button.dataset.limitMarkerRef = first.link_id;
     Object.assign(button.style, {
       position: "absolute",
       left: `${left}px`,
@@ -92,7 +92,6 @@ export class ChartLimits {
       border: "0",
       padding: "0",
       background: "transparent",
-      cursor: "pointer",
       pointerEvents: "auto",
     });
     // The status grammar's shapes (ApStatusMark): crit diamond, caution triangle; never colour only.
@@ -114,19 +113,6 @@ export class ChartLimits {
           },
     );
     button.appendChild(mark);
-    button.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      this.surface.pushEvent(
-        "open_data_link",
-        this.surface.markerDataLinkPayload(
-          first.link_id,
-          "limit_event",
-          first.limit_event_id,
-          first.timestamp_ms,
-        ),
-      );
-    });
     this.markerLayer.appendChild(button);
   }
 
@@ -134,17 +120,16 @@ export class ChartLimits {
     const interval = this.surface.intervalBounds(marker);
     if (!interval) return;
 
-    const button = document.createElement("button");
-    button.type = "button";
+    const button = document.createElement("div");
+    button.setAttribute("role", "img");
     // A definition that starts inside the window is a change (ux): a 1px tick and its time.
     const changed = interval.left > 0.5;
     button.title = changed
-      ? `Limits changed ${new Date(marker.starts_at_ms).toISOString().slice(11, 16)}Z`
+      ? `Limits changed ${formatHourMinute(marker.starts_at_ms)}`
       : `${marker.limit_set_name ?? "Active"} limits`;
     button.setAttribute("aria-label", button.title);
     button.dataset.limitMarkerTarget = "limit definition";
     button.dataset.limitMarkerId = marker.limit_definition_id ?? "";
-    button.dataset.limitMarkerRef = marker.link_id;
     Object.assign(button.style, {
       position: "absolute",
       left: `${interval.left}px`,
@@ -155,26 +140,11 @@ export class ChartLimits {
       borderLeft: changed ? `1px solid ${this.surface.themeColor("--chart-muted-62")}` : "0",
       padding: "0",
       background: "transparent",
-      cursor: "pointer",
       pointerEvents: "auto",
     });
 
     this.renderThresholdBands(button, marker);
     this.renderThresholdLines(button, marker);
-
-    button.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      this.surface.pushEvent(
-        "open_data_link",
-        this.surface.markerDataLinkPayload(
-          marker.link_id,
-          "limit_definition",
-          marker.limit_definition_id,
-          marker.starts_at_ms,
-        ),
-      );
-    });
 
     this.markerLayer.appendChild(button);
   }

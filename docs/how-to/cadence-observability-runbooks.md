@@ -50,8 +50,7 @@ Cadence TCP ingress endpoint with OTLP metrics enabled.
 
 1. Split `http.server.request.duration` by `http.route`, method, status, and
    `error.type`; do not use raw paths because IDs would create unbounded series.
-2. Open a representative failed request trace and inspect its child database and
-   LiveView spans.
+2. Open a representative failed request trace and inspect its child database spans.
 3. Pivot to Loki using the trace ID. Look for a bounded `cadence_event` and
    `error_class`, then verify whether the failure is isolated to one route or
    shared infrastructure.

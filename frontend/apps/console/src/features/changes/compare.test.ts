@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { missionId as missionIdReader } from "@/api/index.ts";
-import { fetchComparison } from "./compare.ts";
+import { fetchComparison } from "./api/index.ts";
 
 afterEach(() => vi.unstubAllGlobals());
 

@@ -1,10 +1,10 @@
 defmodule Cadence.ReplayTest do
   alias Cadence.Jobs.Runner, as: JobRunner
 
+  alias Cadence.Control.Replay.Store, as: ReplayStore
   alias Cadence.Jobs
-  alias Cadence.Reads.Replay, as: ReplayReads
   alias Cadence.Replay
-  alias Cadence.Replay.Diff, as: ReplayDiff
+  alias Cadence.ReplayDiff
   use Cadence.DataCase, async: false
 
   alias Cadence.ApplicationDispatch.{
@@ -57,11 +57,7 @@ defmodule Cadence.ReplayTest do
       })
 
     assert {:ok, _live_result} =
-             Cadence.process_and_persist_telemetry_ingress(
-               raw_evidence,
-               binding_set.binding_set_id,
-               binding_set.version
-             )
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(raw_evidence)
 
     live_sample_count = Repo.aggregate(TelemetrySampleRow, :count, :sample_id)
     live_latest_count = Repo.aggregate(TelemetryLatestValueRow, :count, :id)
@@ -87,11 +83,11 @@ defmodule Cadence.ReplayTest do
     assert Repo.aggregate(TelemetrySampleRow, :count, :sample_id) == live_sample_count
     assert Repo.aggregate(TelemetryLatestValueRow, :count, :id) == live_latest_count
 
-    assert {:ok, fetched_run} = ReplayReads.fetch_run(replay_run.replay_run_id)
+    assert {:ok, fetched_run} = ReplayStore.fetch_run(replay_run.replay_run_id)
     assert fetched_run.status == :completed
     assert fetched_run.replayed_sample_count == 1
 
-    replay_samples = ReplayReads.telemetry_samples(replay_run.replay_run_id)
+    replay_samples = ReplayStore.telemetry_samples(replay_run.replay_run_id)
     assert Enum.map(replay_samples, & &1.raw_value) == [7]
 
     diff_report = ReplayDiff.diff_run(replay_run.replay_run_id)
@@ -178,12 +174,12 @@ defmodule Cadence.ReplayTest do
 
     assert ["replay-run-newer", "replay-run-older"] =
              "org-replay-list"
-             |> ReplayReads.list_runs("mission-replay-list")
+             |> ReplayStore.list_runs("mission-replay-list")
              |> Enum.map(& &1.replay_run_id)
 
     assert ["replay-run-older"] =
              "org-replay-list"
-             |> ReplayReads.list_runs("mission-replay-list", order: :asc, limit: 1)
+             |> ReplayStore.list_runs("mission-replay-list", order: :asc, limit: 1)
              |> Enum.map(& &1.replay_run_id)
   end
 
@@ -207,18 +203,10 @@ defmodule Cadence.ReplayTest do
       })
 
     assert {:ok, _older_result} =
-             Cadence.process_and_persist_telemetry_ingress(
-               older_evidence,
-               binding_set.binding_set_id,
-               binding_set.version
-             )
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(older_evidence)
 
     assert {:ok, _newer_result} =
-             Cadence.process_and_persist_telemetry_ingress(
-               newer_evidence,
-               binding_set.binding_set_id,
-               binding_set.version
-             )
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(newer_evidence)
 
     scope =
       Scope.new(%{
@@ -248,13 +236,13 @@ defmodule Cadence.ReplayTest do
     assert {:ok, completed_job} = JobRunner.run_job(claimed_job.job_id)
     assert completed_job.status == :completed
 
-    assert {:ok, completed_run} = ReplayReads.fetch_run(replay_run.replay_run_id)
+    assert {:ok, completed_run} = ReplayStore.fetch_run(replay_run.replay_run_id)
 
     assert completed_run.replayed_evidence_count == 1
     assert completed_run.replayed_packet_count == 1
     assert completed_run.replayed_sample_count == 1
 
-    replay_samples = ReplayReads.telemetry_samples(replay_run.replay_run_id)
+    replay_samples = ReplayStore.telemetry_samples(replay_run.replay_run_id)
     assert completed_job.job_type == :replay_telemetry_scope
     assert completed_job.attempt_count == 1
     assert Enum.map(replay_samples, & &1.raw_value) == [20]
@@ -270,11 +258,7 @@ defmodule Cadence.ReplayTest do
       })
 
     assert {:ok, _live_result} =
-             Cadence.process_and_persist_telemetry_ingress(
-               raw_evidence,
-               binding_set.binding_set_id,
-               binding_set.version
-             )
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(raw_evidence)
 
     assert {1, nil} =
              Repo.update_all(
@@ -320,11 +304,7 @@ defmodule Cadence.ReplayTest do
       RawEvidence.new(%{mission_id: "mission-alpha", raw: build_space_packet(42, 4, <<0, 33>>)})
 
     assert {:ok, _live_result} =
-             Cadence.process_and_persist_telemetry_ingress(
-               raw_evidence,
-               binding_set.binding_set_id,
-               binding_set.version
-             )
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(raw_evidence)
 
     assert {:ok, replay_run} =
              Replay.replay_telemetry_evidence(
@@ -436,7 +416,7 @@ defmodule Cadence.ReplayTest do
 
     assert Repo.aggregate(ManagedTimerEventRow, :count, :timer_event_id) == live_timer_event_count
 
-    capability_records = ReplayReads.managed_capability_records(replay_run.replay_run_id)
+    capability_records = ReplayStore.managed_capability_records(replay_run.replay_run_id)
     assert length(capability_records) == 3
 
     assert Enum.map(capability_records, & &1.family_key) == [
@@ -458,12 +438,12 @@ defmodule Cadence.ReplayTest do
     assert DateTime.compare(initialized_record.recorded_at, raw_evidence.receipt_time) == :eq
     assert DateTime.compare(handled_record.recorded_at, raw_evidence.receipt_time) == :eq
 
-    action_requests = ReplayReads.managed_action_requests(replay_run.replay_run_id)
+    action_requests = ReplayStore.managed_action_requests(replay_run.replay_run_id)
     assert Enum.map(action_requests, & &1.action_kind) == [:schedule_timer]
     assert Enum.map(action_requests, & &1.request_document["timer_key"]) == ["flush"]
     assert DateTime.compare(hd(action_requests).requested_at, raw_evidence.receipt_time) == :eq
 
-    timer_events = ReplayReads.managed_timer_events(replay_run.replay_run_id)
+    timer_events = ReplayStore.managed_timer_events(replay_run.replay_run_id)
     assert Enum.map(timer_events, & &1.event_kind) == [:scheduled, :fired]
     assert Enum.map(timer_events, & &1.timer_key) == ["flush", "flush"]
 

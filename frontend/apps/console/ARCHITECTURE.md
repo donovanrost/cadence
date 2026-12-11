@@ -69,12 +69,34 @@ params are in `src/router/route-map*.ts`, and `route-map.test.ts` checks the two
     and the rest still render.
   - Resource ids are branded types (`missionId`, `scid`, `spacecraftId`, `stationId`), minted only
     by their decoders and param readers.
+- Code inside an `api/` folder (or an `api.ts`) never imports its own feature's barrel, and no
+  module an api file imports may import that api entry back: a cycle through an api entry can
+  leave a reader undefined at load. Put the reader in the api file that owns it, and import
+  specific api files, not the barrel, from the feature's other modules. `node tools/import-cycles.ts`
+  lists cycles; `test:tools` fails on any through an api entry.
 - Results are `ApiResult<T>`: either `{ ok: true, value }` or `{ ok: false, error }`, where `error`
   is a closed union (`unauthenticated`, `forbidden`, `not_found`, `conflict`, `invalid`,
   `unavailable`, `malformed`). Handle it exhaustively. Server error codes are typed (`codeOf`,
   `hasErrorCode`, `fieldErrors`), never compared as text (ast-grep: `error-code-compared-as-text`).
-- Each feature has an `api.ts` with one function per endpoint and precise types. Generic paths and
-  `unknown` stay inside `src/api`.
+- **Endpoint placement.** Every call to `request`, `requestPage`, `requestPageMeta` or
+  `requestWithMeta` lives in a feature's `api.ts` or `api/` folder (or the `src/api` transport
+  itself), and nowhere else. Components, composables, `*Reader.ts` and helper files call the
+  endpoint function. ast-grep `request-outside-api` enforces it; its `ignores` list is a
+  shrink-only baseline mirrored in `migration-baselines.json`.
+  - One function per endpoint, with precise types. The function owns the path, the method and the
+    body; it returns `Promise<ApiResult<T>>`. Generic paths and `unknown` stay inside `src/api`.
+  - **Readers.** A reader used by one endpoint is declared in `api.ts` beside it. A large or
+    shared reader may live in a sibling file (`actionQueueReader.ts`, `attention.ts`) that
+    `api.ts` imports; the sibling never calls `request`.
+  - **Size.** Start with one `api.ts`. At about 300 lines (the cap is 400), turn it into an
+    `api/` folder: `api/<resource>.ts` per resource (endpoint functions, with their readers and
+    types), and `api/index.ts` that only re-exports. Siblings import `./api/index.ts`, so the
+    move changes no import path in the feature. Never put an endpoint function in a non-api file
+    to dodge the line cap.
+  - **Barrel.** The feature's `index.ts` exports only what other features use, and re-exports
+    endpoint functions and types from `./api.ts` (or `./api/index.ts`). Another feature calls
+    `fetchX` from the barrel and never declares a second reader for the same endpoint.
+  - Shell code that reads the API uses `shell/api.ts`.
 - Reads go through `useRemoteQuery(key, fetch)`. It aborts on a key change or unmount, drops stale
   responses, and keeps the last value while it refetches. It exposes a `RemoteState<T>` that a
   screen renders with `<ApRemote :state @retry>`. Refetch on server changes with

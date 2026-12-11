@@ -4,7 +4,7 @@ defmodule Cadence.Configuration.RevisionRow do
 
   @type t :: %__MODULE__{}
 
-  @kinds ~w(baseline change_set rollback legacy_activation)
+  @kinds ~w(baseline change_set rollback)
 
   @primary_key {:revision_id, :string, autogenerate: false}
   schema "mission_config_revisions" do

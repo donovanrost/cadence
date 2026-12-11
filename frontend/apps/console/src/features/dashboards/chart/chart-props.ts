@@ -14,6 +14,12 @@ export type ChartTimeMode =
   | "unrecognized"
   | "";
 
+/** A span the viewer dragged on the plot, as UTC ISO instants. */
+export interface ChartRange {
+  from: string;
+  to: string;
+}
+
 /** Chart input boundary. Series payloads are admitted by the chart model; overlays come typed. */
 export interface TelemetryChartProps {
   chart_id: string;
@@ -22,6 +28,10 @@ export interface TelemetryChartProps {
   window_seconds: number;
   correlation_group: string;
   edit_mode?: boolean;
+  /** The host takes a dragged span as its time range; without it the plot offers no drag. */
+  selectable?: boolean;
+  /** The console's socket isn't live: a live chart's edge says STALE instead of LIVE. */
+  stale?: boolean;
   show_min_max_band?: boolean;
   legend_mode?: ChartLegendMode;
   line_width?: ChartLineWidth;

@@ -1,6 +1,7 @@
 import type { RouteLocationRaw } from "vue-router";
-import { plural } from "@/ui";
-import { findingTitle, type Finding } from "./findings.ts";
+import { plural, craftName, formatHourMinute, formatIsoDay } from "@/ui";
+import type { Finding } from "./api/findings.ts";
+import { findingTitle } from "./findings.ts";
 
 /**
  * D4 rows (ux §7 review, 83ee8a26): coverage gaps of the same length from the same moment fold into
@@ -27,8 +28,7 @@ export type FindingMember = Readonly<{
 }>;
 
 const FOLD_AT = 3;
-const hhmm = (iso: string) => `${iso.slice(11, 16)}Z`;
-const day = (iso: string | null, now: Date) => (iso ?? now.toISOString()).slice(0, 10);
+const day = (iso: string | null, now: Date) => formatIsoDay(iso ?? now);
 
 /** `6 h`, `1.5 h`, `40 min`. */
 export function duration(seconds: number): string {
@@ -39,14 +39,14 @@ export function duration(seconds: number): string {
 
 const state = (f: Finding) => (f.severity === "critical" ? "crit" : "caution");
 const gapOf = (f: Finding) => (f.kind === "coverage_gap" && f.gap && f.spacecraft ? f.gap : null);
-const scName = (f: Finding) => f.spacecraft?.name ?? "Unknown spacecraft";
+const scName = (f: Finding) => craftName(f.spacecraft?.name);
 
 /** Within a minute of now reads "in the next 6 h"; later reads "for 6 h from 03:20Z". */
 function span(gap: NonNullable<Finding["gap"]>, now: Date): string {
   const soon = Date.parse(gap.from) - now.getTime() <= 60_000;
   return soon
     ? `in the next ${duration(gap.seconds)}`
-    : `for ${duration(gap.seconds)} from ${hhmm(gap.from)}`;
+    : `for ${duration(gap.seconds)} from ${formatHourMinute(gap.from)}`;
 }
 
 function single(f: Finding, now: Date): FindingRow {
@@ -70,7 +70,7 @@ function member(f: Finding): FindingMember {
   return {
     key: f.id,
     text: scName(f),
-    detail: f.gap ? `no pass ${hhmm(f.gap.from)}–${hhmm(f.gap.to)}` : null,
+    detail: f.gap ? `no pass ${formatHourMinute(f.gap.from)}–${formatHourMinute(f.gap.to)}` : null,
     to:
       scid == null ? null : { name: "ops.spacecraft", params: { scId: scid, tab: "investigate" } },
   };

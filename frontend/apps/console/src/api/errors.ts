@@ -64,7 +64,6 @@ export const errorCodes = [
   "preview_failed",
   "invalid_rollback_target",
   "nothing_to_roll_back",
-  "rollback_crosses_legacy",
   "rollback_in_progress",
   "reserved_metadata_key",
   "catalog_revision_not_found",
@@ -261,7 +260,6 @@ export const errorCodes = [
   "automation_grant_not_active",
   "automation_grant_not_narrower",
   "automation_grant_narrow_unchanged",
-  "automation_grant_legacy",
   "automation_grant_capability_required",
   "authenticated_user_required",
   // #499 (U105 Suspended): resume refused, the grant isn't suspended (or it expired).

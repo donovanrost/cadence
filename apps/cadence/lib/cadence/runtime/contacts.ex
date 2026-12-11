@@ -90,15 +90,6 @@ defmodule Cadence.Runtime.Contacts do
     end
   end
 
-  @doc "Every stored journal stream on that disk, largest first, with its bytes (all missions)."
-  @spec journal_volume_streams() :: [map()]
-  def journal_volume_streams do
-    case journal_base_path() do
-      nil -> []
-      base_path -> JournalVolume.streams(base_path)
-    end
-  end
-
   @doc "The mission's stored ingress journal streams on disk (reclaim, #71 follow-up)."
   @spec stored_journals(binary()) :: [map()]
   def stored_journals(mission_id) do

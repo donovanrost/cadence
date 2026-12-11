@@ -8,7 +8,7 @@ import {
   type ApiError,
   type Decoded,
 } from "@/api";
-import { formatCount, plural } from "@/ui";
+import { formatCount, plural, craftName, formatMonthDay, formatWhen } from "@/ui";
 
 /**
  * The day-plan lifecycle (U61; domain's proposal, the director's ruling; api's wire 11-15): a new
@@ -80,20 +80,14 @@ const replaced = d.object({ plan_id: d.token, revision: d.integer, at: d.timesta
 const allExpired = d.object({ expired: d.optional(expiredReader) });
 
 /** `11-16` from `2026-11-16`. */
-export const dayLabel = (day: string) => day.slice(5, 10);
-
-/** `10:05Z`, with the date before it when it isn't `now`'s UTC day (§4). */
-function at(iso: string, now: Date): string {
-  const time = `${iso.slice(11, 16)}Z`;
-  return iso.slice(0, 10) === now.toISOString().slice(0, 10) ? time : `${iso.slice(5, 10)} ${time}`;
-}
+export const dayLabel = (day: string) => formatMonthDay(day);
 
 const revisionBy = (revision: number, author: SupersededBy["author"]) =>
   `R${revision}${author?.name ? ` (${author.name})` : ""}`;
 
 /** A superseded plan's state line: "Superseded by R44 (Mira K.) at 10:05Z." */
 export const supersededByLine = (s: SupersededBy, now: Date = new Date()) =>
-  `Superseded by ${revisionBy(s.revision, s.author)} at ${at(s.at, now)}.`;
+  `Superseded by ${revisionBy(s.revision, s.author)} at ${formatWhen(s.at, now)}.`;
 
 /** Where a refusal points: the plan to open. */
 export type LifecycleRefusal = Readonly<{
@@ -121,7 +115,7 @@ export function lifecycleRefusal(error: ApiError, now: Date = new Date()): Lifec
     const p = detailsOf(error, replaced);
     return p
       ? {
-          text: `Not approved: R${p.revision} replaced this plan at ${at(p.at, now)}.`,
+          text: `Not approved: R${p.revision} replaced this plan at ${formatWhen(p.at, now)}.`,
           open: { planId: p.plan_id, label: `Open R${p.revision}`, day: null },
         }
       : { text: "Not approved: a newer plan replaced this one.", open: null };
@@ -157,9 +151,9 @@ export function partialApproval(e: Expired): string {
 export function expiredLine(item: Expired["items"][number], now: Date = new Date()): string {
   const station = item.station?.code ?? item.station?.name ?? item.station?.ref ?? null;
   return [
-    item.spacecraft ? (item.spacecraft.name ?? "Unknown spacecraft") : null,
+    item.spacecraft ? craftName(item.spacecraft.name) : null,
     station,
-    `AOS ${at(item.aos, now)}`,
+    `AOS ${formatWhen(item.aos, now)}`,
     noWindow(item) ? "No booking window from the provider" : null,
   ]
     .filter((p): p is string => p !== null)

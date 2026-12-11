@@ -2,7 +2,7 @@ defmodule Cadence.Applications.PacketInputDefinition do
   @moduledoc """
   Versioned declaration of packet-model resources accepted by one capability.
 
-  The declaration is host-owned validation and presentation metadata. It never
+  The declaration is Cadence-owned validation and presentation metadata. It never
   contains executable callbacks or application-supplied rendering behavior.
   """
 

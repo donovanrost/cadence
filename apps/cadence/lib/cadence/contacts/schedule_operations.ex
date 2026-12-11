@@ -1,6 +1,6 @@
 defmodule Cadence.Contacts.ScheduleOperations do
   @moduledoc """
-  Versioned contact scheduling application API shared by LiveVue and federation.
+  Versioned contact scheduling application API.
 
   Acceptance and job publication commit together. Jobs claim the intent before
   provider I/O; a restarted job only reconciles an already claimed intent. Neither
@@ -8,7 +8,7 @@ defmodule Cadence.Contacts.ScheduleOperations do
   """
   import Ecto.Query
   alias Cadence.{Accounts, Jobs, Repo}
-  alias Cadence.Applications.JSONBoundary
+  alias Cadence.JSONBoundary
 
   alias Cadence.Auth.{Policy, Scope}
 

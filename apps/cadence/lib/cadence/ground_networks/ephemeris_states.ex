@@ -322,10 +322,6 @@ defmodule Cadence.GroundNetworks.EphemerisStates do
     |> Enum.map(&List.to_tuple/1)
   end
 
-  @doc false
-  # For the EXPLAIN shape check.
-  def pending_sql, do: bound_sql(:all) <> "SELECT * FROM pairs WHERE bucket = 'pending' LIMIT $1"
-
   @doc """
   The bound pairs of these spacecraft that have a current element set, as the reconcile reads
   them (one query): `%{{provider_id, spacecraft_id} => %{provider_version, provider_spacecraft_ref,

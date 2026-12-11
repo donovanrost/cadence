@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import type { Pass } from "./api.ts";
+import type { Pass } from "./api/index.ts";
 import { cutOffWords } from "./cutOff.ts";
 
 /** ux U67: a quiet note (text-3, no mark, no status colour) when the pass ended mid-frame. */

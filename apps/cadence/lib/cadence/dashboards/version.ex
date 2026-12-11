@@ -9,7 +9,7 @@ defmodule Cadence.Dashboards.Version do
 
   alias Cadence.Dashboards.Document
 
-  @type snapshot_kind :: :draft_save | :publish | :revert | :migration
+  @type snapshot_kind :: :draft_save | :publish | :revert
 
   @type t :: %__MODULE__{
           dashboard_version_id: binary() | nil,

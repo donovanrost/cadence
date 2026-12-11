@@ -2,7 +2,7 @@ import { DecodeError, decoders as d, type Decoded, type Reader, actor } from "@/
 import { context, placement, workspaceSnapshot, type WorkspaceSnapshot } from "./snapshot.ts";
 
 /**
- * C1 `view` pushes (plans/dashboards-live.md) and how they apply to the snapshot on screen.
+ * C1 `view` pushes and how they apply to the snapshot on screen.
  * A full push replaces it; a delta replaces changed placements by id, drops removed ones and
  * takes the new context. Pure: the channel composable owns ordering (`seq`) and resubscribes.
  */

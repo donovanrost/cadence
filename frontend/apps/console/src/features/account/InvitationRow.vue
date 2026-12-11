@@ -2,13 +2,8 @@
 import { ref } from "vue";
 import { failureOutcome } from "@/features/changes/index.ts";
 import { ApButton } from "@/ui";
-import {
-  acceptInvitation,
-  declineInvitation,
-  invitationFailure,
-  invitationLine,
-  type MyInvitation,
-} from "./invitations.ts";
+import { acceptInvitation, declineInvitation, type MyInvitation } from "./api.ts";
+import { invitationFailure, invitationLine } from "./invitations.ts";
 
 /** One pending invitation: Accept opens the org; Decline confirms first (People.md Account). */
 const props = defineProps<{ invitation: MyInvitation }>();

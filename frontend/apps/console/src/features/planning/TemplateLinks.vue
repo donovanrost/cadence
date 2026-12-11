@@ -2,16 +2,16 @@
 import type { MissionId } from "@/api/index.ts";
 import { computed, ref } from "vue";
 import { useRemoteQuery } from "@/api";
-import { ApEmptyState, ApRemote, ApSegmented } from "@/ui";
-import { fetchByTemplate, templateCountLine } from "./requirements.ts";
+import { ApEmptyState, ApRemote, ApSegmented, formatIsoDay } from "@/ui";
+import { templateCountLine } from "./requirements.ts";
+import { fetchByTemplate } from "./api/index.ts";
 
 /**
  * P4 "From templates" (ux): requirements grouped by template with a count per UTC day, never one per
  * row (api df98dcd3). Each links to its template.
  */
 const props = defineProps<{ missionId: MissionId }>();
-const utcDay = (offset: number) =>
-  new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10);
+const utcDay = (offset: number) => formatIsoDay(new Date(Date.now() + offset * 86_400_000));
 const days = [
   { value: utcDay(-1), label: "Yesterday" },
   { value: utcDay(0), label: "Today" },

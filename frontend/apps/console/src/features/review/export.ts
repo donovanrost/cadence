@@ -1,4 +1,5 @@
-import type { ApiResult } from "@/api";
+import { formatIsoDay } from "@/ui";
+import { csvText, type ApiResult } from "@/api";
 import type { ReviewKey, ReviewRow } from "./api.ts";
 import { causeText, outcomeTag, ownerWord, stationText } from "./format.ts";
 
@@ -24,11 +25,6 @@ const header = [
   "Received bytes",
 ] as const;
 
-const cell = (v: string | number | null | undefined): string => {
-  if (v === null || v === undefined) return "";
-  const t = String(v);
-  return /[",\n\r]/.test(t) ? `"${t.replaceAll('"', '""')}"` : t;
-};
 const mins = (s: number | null) => (s === null ? null : Math.round((s / 60) * 10) / 10);
 /** "2026-11-10T02:59:40Z": full ISO UTC that spreadsheets parse. */
 const iso = (t: string | null) =>
@@ -70,7 +66,7 @@ export function reviewCsv(lost: readonly LostLine[]): string {
     r.provider_bytes,
     r.received_bytes,
   ]);
-  return [header.join(","), ...lines.map((l) => l.map(cell).join(","))].join("\r\n") + "\r\n";
+  return csvText([header, ...lines]) + "\r\n";
 }
 
 /** `pass-review-earendil-2026-11-09.csv`, or the range for Week/Month (UTC dates, end inclusive). */
@@ -81,8 +77,8 @@ export function reviewFileName(
   to: string,
 ): string {
   if (key.span === "day") return `pass-review-${missionSlug}-${key.day}.csv`;
-  const last = new Date(Date.parse(to) - 1).toISOString().slice(0, 10);
-  return `pass-review-${missionSlug}-${from.slice(0, 10)}_${last}.csv`;
+  const last = formatIsoDay(new Date(Date.parse(to) - 1));
+  return `pass-review-${missionSlug}-${formatIsoDay(from)}_${last}.csv`;
 }
 
 /** Every lost-pass page for the window (cursor walk, capped so a runaway can't loop forever). */

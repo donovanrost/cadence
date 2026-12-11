@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decode, type ApiError } from "@/api";
-import type { DataSource } from "./api.ts";
+import type { DataSource } from "./api/index.ts";
 import {
   access,
   kindText,
@@ -12,7 +12,8 @@ import {
   SHARED_LINE,
 } from "./present.ts";
 import { blankDraft, blockedReason, registerBody } from "./register.ts";
-import { sourceRunReader, type SourceDetail, type SourceOptions } from "./writes.ts";
+import { sourceRunReader } from "./writes.ts";
+import type { SourceDetail, SourceOptions } from "./api/index.ts";
 
 /** Fixtures: api-ops' L11 shapes with fe-setup's 8 changes (agreed 11-13). */
 const options: SourceOptions = {

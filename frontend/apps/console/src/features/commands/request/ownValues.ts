@@ -1,8 +1,8 @@
+import { jsonText } from "@/api/index.ts";
 import { plural } from "@/ui";
-import { shownValue } from "../groups/resolved.ts";
 import type { CommandArgument } from "../api.ts";
 import { checkArg } from "../args.ts";
-import type { Group } from "../groups/show.ts";
+import type { Group } from "../groups/api/index.ts";
 
 /**
  * Targets with their own values (ux, CommandFlow C2; lead, safety; api f1bed1880): a command's
@@ -182,7 +182,7 @@ export function radiateMeta(group: Pick<Group, "commands" | "target_count">): st
 }
 
 /** A value as an operator reads it: strings unquoted, numbers and the rest as sent. */
-const shown = shownValue;
+const shown = jsonText;
 
 /**
  * Uplink & verify (ux C2): a target's own values as Approve shows them, `setpoint 9.5 °C · mode 1`,

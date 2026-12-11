@@ -1,3 +1,4 @@
+import { planeWord } from "@/ui";
 import type { LocationQuery } from "vue-router";
 import { fleetStateWord, type FleetSpacecraft, type FleetState } from "@/features/fleet/index.ts";
 
@@ -47,7 +48,7 @@ export function resolveTargets(
 /** Chip words for the query line and the group's `matched_by` (e.g. `plane 07`, `state caution`). */
 export function chipWords(q: TargetQuery, profileName: (id: string) => string): string[] {
   return [
-    ...(q.plane === null ? [] : [`plane ${String(q.plane).padStart(2, "0")}`]),
+    ...(q.plane === null ? [] : [planeWord(q.plane).toLowerCase()]),
     ...(q.profile === null ? [] : [`profile ${profileName(q.profile)}`]),
     ...(q.states.length ? [`state ${q.states.join("+")}`] : []),
   ];

@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { ApActionMenu } from "@/ui";
 import { computed } from "vue";
-import MoreMenu from "../viewer/MoreMenu.vue";
 import type { DirectoryRow } from "./api.ts";
 
 /** A row's secondary actions. Star is anyone's; duplicate and archive need dashboard.author. */
@@ -24,5 +24,9 @@ const items = computed(() => {
 </script>
 
 <template>
-  <MoreMenu :items="items" :label="`Actions for ${row.name}`" @select="emit('action', $event)" />
+  <ApActionMenu
+    :items="items"
+    :label="`Actions for ${row.name}`"
+    @select="emit('action', $event)"
+  />
 </template>

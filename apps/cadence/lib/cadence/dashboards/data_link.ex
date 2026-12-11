@@ -146,7 +146,7 @@ defmodule Cadence.Dashboards.DataLink do
   def resolvable_targets, do: @resolvable_targets
 
   @spec resolvable_target?(term()) :: boolean()
-  def resolvable_target?(target), do: target in @resolvable_targets
+  defp resolvable_target?(target), do: target in @resolvable_targets
 
   @spec presentations() :: [presentation()]
   def presentations, do: @presentations
@@ -162,9 +162,6 @@ defmodule Cadence.Dashboards.DataLink do
 
   @spec relationship_kinds() :: [relationship_kind()]
   def relationship_kinds, do: @relationship_kinds
-
-  @spec relationship_kind?(term()) :: boolean()
-  def relationship_kind?(relationship_kind), do: relationship_kind in @relationship_kinds
 
   @spec parse_resolvable_target(term()) :: resolvable_target() | nil
   def parse_resolvable_target(target) when is_atom(target) do

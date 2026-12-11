@@ -3,7 +3,7 @@ defmodule Cadence.Dashboards.DashboardContract do
   Stable dashboard engine request/result contract checks.
 
   The dashboard engine is intentionally more than a render helper: downstream
-  LiveViews, evidence panels, runtime invalidation, source health, and cache
+  console screens, evidence panels, runtime invalidation, source health, and cache
   diagnostics all depend on a predictable request/result shape. This module
   captures that shape as executable checks so contract drift is visible in tests
   and at future runtime boundaries.

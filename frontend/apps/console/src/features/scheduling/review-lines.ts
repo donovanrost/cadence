@@ -1,4 +1,5 @@
-import type { PlanDetail } from "./api.ts";
+import { formatHourMinute } from "@/ui";
+import type { PlanDetail } from "./api/index.ts";
 
 /** U36 for the reviewer: who resubmitted, with their note, and the earlier round in text-3. */
 export function resubmittedLines(
@@ -8,7 +9,7 @@ export function resubmittedLines(
   const { submission: sub, previous_round: prev } = plan;
   if (!sub || sub.round < 2) return null;
   const who = sub.actor.name ?? "The author";
-  const at = `${sub.at.slice(11, 16)}Z`;
+  const at = formatHourMinute(sub.at);
   const line = sub.note
     ? `Resubmitted by ${who} · ${at}: ${sub.note}`
     : sub.unchanged
@@ -17,7 +18,7 @@ export function resubmittedLines(
   const a = prev?.approval;
   const earlier =
     a?.decision === "rejected"
-      ? `Round ${prev?.round ?? sub.round - 1}: sent back by ${a.actor.name ?? "an org admin"} at ${a.at.slice(11, 16)}Z${a.reason ? `: ${a.reason}` : ""}`
+      ? `Round ${prev?.round ?? sub.round - 1}: sent back by ${a.actor.name ?? "an org admin"} at ${formatHourMinute(a.at)}${a.reason ? `: ${a.reason}` : ""}`
       : null;
   return { line, earlier };
 }
@@ -33,5 +34,5 @@ export function sentBackLine(plan: PlanDetail, userId: string, isAdmin: boolean)
   const author = plan.author;
   const mine = author?.kind !== "system" && author?.id === userId;
   const next = mine || !isAdmin ? " Change the plan or its gap reasons, then submit it again." : "";
-  return `Sent back by ${who} at ${a.at.slice(11, 16)}Z${why}${next}`;
+  return `Sent back by ${who} at ${formatHourMinute(a.at)}${why}${next}`;
 }

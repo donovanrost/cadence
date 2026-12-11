@@ -1,19 +1,11 @@
+import { formatHourMinute } from "@/ui";
 import type { MissionId } from "@/api/index.ts";
+import { decoders as d, isError, type ApiError, type ApiResult } from "@/api/index.ts";
 import {
-  decoders as d,
-  describeApiError,
-  detailsOf,
-  fieldErrors,
-  isError,
-  request,
-  type ApiError,
-  type ApiResult,
-} from "@/api/index.ts";
-import {
+  acknowledgeAttention as acknowledgeItem,
   actionText,
   attentionReader,
-  serverKey,
-  short,
+  resolveAttention as resolveItem,
   type Attention,
 } from "@/features/now/index.ts";
 
@@ -40,16 +32,11 @@ function outcome(result: ApiResult<Attention>): AttentionOutcome {
   return rejected ? { status: "rejected", error: e } : { status: "unclear", error: e };
 }
 
-const itemPath = (missionId: MissionId, a: Attention) =>
-  `/missions/${encodeURIComponent(missionId)}/attention/${encodeURIComponent(serverKey(a.source))}/${encodeURIComponent(a.id)}`;
-
 export async function acknowledgeAttention(
   missionId: MissionId,
   a: Attention,
 ): Promise<AttentionOutcome> {
-  return outcome(
-    await request(`${itemPath(missionId, a)}/acknowledge`, attentionReader, { method: "POST" }),
-  );
+  return outcome(await acknowledgeItem(missionId, a));
 }
 
 export async function resolveAttention(
@@ -57,17 +44,10 @@ export async function resolveAttention(
   a: Attention,
   actionText: string,
 ): Promise<AttentionOutcome> {
-  return outcome(
-    await request(`${itemPath(missionId, a)}/resolve`, attentionReader, {
-      method: "POST",
-      body: { action_text: actionText },
-    }),
-  );
+  return outcome(await resolveItem(missionId, a, actionText));
 }
 
 export const ACTION_TEXT_MAX = 200;
-
-const hhmm = (iso: string) => `${iso.slice(11, 16)}Z`;
 
 /** "Marked booked by Mira K. 10:52Z · ref NL-48213 · ‘Called the Northlight ops desk.’" */
 export function resolutionRecord(a: Attention): string | null {
@@ -81,7 +61,7 @@ export function resolutionRecord(a: Attention): string | null {
       ? "Marked booked"
       : action.replaceAll("_", " ").replace(/^./, (c) => c.toUpperCase());
   return [
-    `${what} by ${r.actor.name ?? "an operator"} ${hhmm(r.at)}`,
+    `${what} by ${r.actor.name ?? "an operator"} ${formatHourMinute(r.at)}`,
     r.provider_reference ? `ref ${r.provider_reference}` : null,
     r.note ? `‘${r.note}’` : null,
   ]
@@ -175,7 +155,7 @@ export type ChangeOutcome =
     }
   | { status: "unclear"; text: string };
 
-const replyReader = d.object({ item: d.nullable(attentionReader) });
+export const replyReader = d.object({ item: d.nullable(attentionReader) });
 
 /** What a decision needs of a change: from the live attention item or the pass's history. */
 export type ChangeTarget = Readonly<{
@@ -191,64 +171,6 @@ export const targetOfAttention = (a: Attention): ChangeTarget => ({
   deadlineAt: a.deadline_at ?? a.provider_change?.deadline_at ?? null,
   provider: a.provider?.name ?? null,
 });
-
-/**
- * POST …/attention/provider_change/:id/<decision> {reason, proposal_hash} (api 30b3f60b9). The
- * endpoint also finds a flown pass's changes (acknowledge keeps working; api, L14 flown passes).
- */
-export async function decideProviderChange(
-  missionId: MissionId,
-  t: ChangeTarget,
-  decision: ChangeDecision,
-  reason: string,
-): Promise<ChangeOutcome> {
-  const path = `/missions/${encodeURIComponent(missionId)}/attention/provider_change/${encodeURIComponent(t.id)}/${decision}`;
-  const r = await request(path, replyReader, {
-    method: "POST",
-    body: { reason, proposal_hash: t.proposalHash },
-  });
-  if (r.ok) return { status: "done", item: r.value.item };
-  const e = r.error;
-  const provider = t.provider ?? "The provider";
-  if (isError(e, "provider_change_stale")) {
-    const item = detailsOf(e, replyReader)?.item ?? null;
-    return item
-      ? {
-          status: "refused",
-          text: `${provider} changed it again. Here's the current change.`,
-          item,
-        }
-      : { status: "refused", text: "This change was already decided or replaced.", item: null };
-  }
-  if (isError(e, "attention_item_not_found"))
-    return { status: "refused", text: "This change was already decided or replaced.", item: null };
-  // api 84f58b73d / ux U44: past the deadline neither approve nor reject lands.
-  if (isError(e, "provider_change_deadline_passed"))
-    return {
-      status: "refused",
-      text: `The deadline passed${t.deadlineAt ? ` at ${short(t.deadlineAt, new Date())}` : ""}. This change stays until ${t.provider ?? "the provider"}'s next update replaces it.`,
-      deadlinePassed: true,
-    };
-  // api (L14 flown passes; ux U44 final): a pending change whose pass has ended.
-  if (isError(e, "provider_change_expired"))
-    return {
-      status: "refused",
-      text: "The pass has ended, so this change can't be decided any more.",
-      item: null,
-    };
-  if (e.kind === "forbidden")
-    return { status: "refused", text: "Org admins decide provider changes." };
-  if (isError(e, "invalid_params")) {
-    const f = fieldErrors(e);
-    return f.reason
-      ? { status: "refused", text: "", reasonError: f.reason }
-      : { status: "refused", text: f.proposal_hash ?? describeApiError(e) };
-  }
-  return {
-    status: "unclear",
-    text: `It's unclear whether it was recorded (${describeApiError(e)}).`,
-  };
-}
 
 /**
  * The decided line after the signed-in person's own decision (U44): "Approved by Mira K. at 06:52:

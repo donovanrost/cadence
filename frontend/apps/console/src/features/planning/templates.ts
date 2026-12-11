@@ -1,12 +1,9 @@
-import type { MissionId } from "@/api/index.ts";
 import {
   decoders,
   getAt,
   isRecord,
   jsonObject,
-  request,
   setAt,
-  type ApiResult,
   type Decoded,
   type Reader,
   type JsonObject,
@@ -33,16 +30,6 @@ export const templateSchemaReader = (value: unknown, path = "") => {
 };
 export type TemplateSchema = ReturnType<typeof templateSchemaReader>;
 
-const base = (missionId: MissionId) =>
-  `/missions/${encodeURIComponent(missionId)}/contact-planning/templates`;
-
-export function fetchTemplateSchema(
-  missionId: MissionId,
-  signal: AbortSignal,
-): Promise<ApiResult<TemplateSchema>> {
-  return request(`${base(missionId)}/schema`, templateSchemaReader, { signal });
-}
-
 export type Target =
   | Readonly<{ kind: "profile"; spacecraft_type_id: string }>
   | Readonly<{ kind: "plane"; plane: number }>
@@ -58,36 +45,6 @@ export const previewReader = object({
   warnings: array(object({ code: decoders.knownText(previewWarnings) }), 20),
 });
 export type TemplatePreview = Decoded<typeof previewReader>;
-
-export function previewTemplate(
-  missionId: MissionId,
-  body: Readonly<{ target: Target; document: unknown; days?: number }>,
-  signal: AbortSignal,
-) {
-  return request(`${base(missionId)}/preview`, previewReader, { method: "POST", body, signal });
-}
-
-export function saveTemplate(
-  missionId: MissionId,
-  id: string | null,
-  body: Readonly<{
-    name: string;
-    target: Target;
-    document: unknown;
-    expected_version?: number;
-    /** Creates only: one per form open, reused on retry (api 66875fb39). */
-    operation_id?: string;
-  }>,
-) {
-  return request(
-    id ? `${base(missionId)}/${encodeURIComponent(id)}` : base(missionId),
-    object({ id: token, version: integer }),
-    {
-      method: "POST",
-      body,
-    },
-  );
-}
 
 /**
  * The nested document from form values over any depth of dotted paths, starting from `base` (the

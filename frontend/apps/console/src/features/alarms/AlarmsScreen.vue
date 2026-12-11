@@ -15,6 +15,7 @@ import {
   ApRemote,
   ApTabLinks,
   useActed,
+  PagedMore,
 } from "@/ui";
 import { useFleet } from "@/features/fleet/index.ts";
 import AlarmRowList from "./AlarmRowList.vue";
@@ -306,23 +307,14 @@ const empty = computed(() =>
               </div>
               <AlarmRowList class="md:hidden" :rows="rowsOf(value.items)" @toggle="toggle" />
               <!-- ux U72: Load more only while there's a next page (A6d cursor). -->
-              <div v-if="value.next" class="border-t border-hairline px-4 py-2">
-                <ApButton
-                  size="compact"
-                  variant="secondary"
-                  :disabled="(tab === 'cleared' ? cleared : active).moreBusy.value"
-                  disabled-reason="Loading…"
-                  @click="loadMore"
-                  >Load more</ApButton
-                >
-                <!-- ux U72, a11y B6: a failed Load more is said next to it, as an alert, always
-                  mounted so it's announced; the rows stay. Cleared as Load more starts again. -->
-                <span role="alert" class="ml-3 text-sm text-caution-text">{{
-                  (tab === "cleared" ? cleared : active).moreError.value
-                    ? "More alarms couldn't load. Try Load more again."
-                    : ""
-                }}</span>
-              </div>
+              <PagedMore
+                v-if="value.next"
+                class="border-t border-hairline px-4 py-2"
+                :query="tab === 'cleared' ? cleared : active"
+                :has-more="true"
+                :load="loadMore"
+                noun="alarms"
+              />
             </template>
           </template>
         </ApRemote>

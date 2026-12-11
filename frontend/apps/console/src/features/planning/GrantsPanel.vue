@@ -12,7 +12,8 @@ import GrantSheet from "./GrantSheet.vue";
 import GrantState from "./GrantState.vue";
 import GrantWaiting from "./GrantWaiting.vue";
 import { decideOffer } from "./grant-words.ts";
-import { canText, fetchGrants, identityName, limitsText, untilText, type Grant } from "./grants.ts";
+import { canText, identityName, limitsText, untilText, type Grant } from "./grants.ts";
+import { fetchGrants } from "./api/index.ts";
 
 /** Policy › Grants (L3, U105): what lets a service identity act without a person. */
 const props = defineProps<{ missionId: MissionId }>();

@@ -1,5 +1,5 @@
 import { MAX_TARGETS } from "./bounds.ts";
-import { decoders as d, isKnown, type Decoded } from "@/api/index.ts";
+import { decoders as d, isKnown, jsonText, type Decoded } from "@/api/index.ts";
 
 /**
  * U68 R1 (api d33d48f11): where the server's value differs from what was entered, per command.
@@ -21,18 +21,8 @@ export type ResolvedArgument = Decoded<typeof resolvedArgumentReader>;
 /** Optional until the server ships R1 everywhere. */
 export const resolvedArgumentsReader = d.optional(d.array(resolvedArgumentReader, 1_000));
 
-/** A value as an operator reads it: strings unquoted, numbers and the rest as sent (64-bit safe). */
-export function shownValue(raw: string): string {
-  if (!raw.startsWith('"')) return raw;
-  try {
-    const v: unknown = JSON.parse(raw);
-    return typeof v === "string" ? v : raw;
-  } catch {
-    return raw;
-  }
-}
 const withUnit = (raw: string, unit: string | null) =>
-  unit ? `${shownValue(raw)} ${unit}` : shownValue(raw);
+  unit ? `${jsonText(raw)} ${unit}` : jsonText(raw);
 
 /** How a blank argument was filled; an unknown source keeps the server's word. */
 function filledWord(source: ResolvedArgument["source"]): string {
@@ -49,7 +39,7 @@ export function resolvedWords(r: ResolvedArgument): string {
     const filled = `${r.name}: ${filledWord(r.source)}, ${withUnit(r.resolved_value_json, r.unit)}`;
     return sent ? `${filled}; sent as ${sent}` : filled;
   }
-  return `${r.name}: sent as ${sent ?? withUnit(r.resolved_value_json, r.unit)} (entered ${shownValue(r.entered_value_json)})`;
+  return `${r.name}: sent as ${sent ?? withUnit(r.resolved_value_json, r.unit)} (entered ${jsonText(r.entered_value_json)})`;
 }
 
 const PLAIN = /^-?\d+(?:\.(\d+))?$/;
@@ -117,8 +107,8 @@ export function resolvedCell(
       entered: null,
     };
   return {
-    text: shownValue(r.sent_value_json ?? r.resolved_value_json),
-    entered: `entered ${shownValue(r.entered_value_json)}`,
+    text: jsonText(r.sent_value_json ?? r.resolved_value_json),
+    entered: `entered ${jsonText(r.entered_value_json)}`,
   };
 }
 

@@ -4,13 +4,13 @@ import { useRemoteQuery } from "@/api";
 import { useMissionInvalidation } from "@/live";
 import { useAdminMode, useMissionScope } from "@/shell";
 import { ApBreadcrumb, ApCallout, ApPageHeader, ApRemote, ApTag, type ApCrumb } from "@/ui";
-import { fetchSources } from "./api.ts";
+import { fetchSources } from "./api/index.ts";
 import { access, enabledTag, kindText, runsActive } from "./present.ts";
 import SourceActions from "./SourceActions.vue";
 import SourceBindings from "./SourceBindings.vue";
 import SourceFacts from "./SourceFacts.vue";
 import SourceRuns from "./SourceRuns.vue";
-import { fetchSourceDetail } from "./writes.ts";
+import { fetchSourceDetail } from "./api/index.ts";
 
 /** One data source (L11 R2): facts, actions, bindings, TSDB runs. Polls while a run is active. */
 const props = defineProps<{ sourceId: string }>();

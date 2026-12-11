@@ -4,6 +4,7 @@ defmodule Cadence.Ops.PointCatalogTest do
   @moduletag :runtime
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
+  alias Cadence.Ops.PointCatalog
   alias Cadence.Telemetry.PacketDefinition
 
   setup do
@@ -19,7 +20,7 @@ defmodule Cadence.Ops.PointCatalogTest do
     organization_id: organization_id,
     mission_id: mission_id
   } do
-    assert [] = Cadence.list_ops_telemetry_points(organization_id, mission_id)
+    assert [] = PointCatalog.list_points(organization_id, mission_id)
   end
 
   test "lists points from the active Mission Model binding set", %{
@@ -29,7 +30,7 @@ defmodule Cadence.Ops.PointCatalogTest do
     activate_binding_set_fixture(organization_id, mission_id)
 
     assert [bus_voltage, counter] =
-             Cadence.list_ops_telemetry_points(organization_id, mission_id)
+             PointCatalog.list_points(organization_id, mission_id)
 
     assert %{
              point_id: "HK.bus_voltage",

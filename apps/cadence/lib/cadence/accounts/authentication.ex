@@ -22,8 +22,6 @@ defmodule Cadence.Accounts.Authentication do
 
   @environment_admin_provider_key "environment_admin"
   @environment_admin_user_id "user_environment_admin"
-  @legacy_bootstrap_provider_key "bootstrap_env"
-  @legacy_bootstrap_user_id "user_bootstrap_admin"
   @password_provider_key "password"
   @browser_session_context "browser"
   @default_browser_session_ttl_seconds 2_592_000
@@ -237,22 +235,6 @@ defmodule Cadence.Accounts.Authentication do
     upsert_local_credential(repo, user_id, @password_provider_key, password, metadata)
   end
 
-  @doc """
-  Deletes every session of the user. Returns their token digests, so a caller in the web layer
-  disconnects their live sockets (`CadenceWeb.ConsoleSocket.disconnect_sessions/1`, #876) once
-  the transaction it ran in has committed.
-  """
-  @spec revoke_all_user_sessions(Ecto.Repo.t(), binary()) :: {:ok, [binary()]}
-  def revoke_all_user_sessions(repo, user_id) when is_binary(user_id) do
-    {_count, digests} =
-      UserSessionTokenRow
-      |> where([row], row.user_id == ^user_id)
-      |> select([row], row.token_digest)
-      |> repo.delete_all()
-
-    {:ok, digests}
-  end
-
   @spec issue_browser_session(User.t(), binary() | nil) ::
           {:ok, issued_user_session()} | {:error, Changeset.t()}
   def issue_browser_session(%User{} = user, current_organization_id) do
@@ -292,8 +274,6 @@ defmodule Cadence.Accounts.Authentication do
   end
 
   defp reconcile_environment_admin_transaction(%EnvironmentAdminPolicy{} = policy) do
-    remove_legacy_bootstrap_admin()
-
     if environment_admin_enabled?(policy) do
       case persist_environment_admin(policy) do
         {:ok, %User{} = user} -> user
@@ -339,25 +319,6 @@ defmodule Cadence.Accounts.Authentication do
         end
 
       nil ->
-        :ok
-    end
-  end
-
-  defp remove_legacy_bootstrap_admin do
-    legacy_credential =
-      Repo.get_by(UserLocalCredentialRow,
-        user_id: @legacy_bootstrap_user_id,
-        provider_key: @legacy_bootstrap_provider_key
-      )
-
-    case {Repo.get(UserRow, @legacy_bootstrap_user_id), legacy_credential} do
-      {%UserRow{} = row, %UserLocalCredentialRow{}} ->
-        case Repo.delete(row) do
-          {:ok, %UserRow{}} -> :ok
-          {:error, %Changeset{} = changeset} -> Repo.rollback(changeset)
-        end
-
-      _other ->
         :ok
     end
   end

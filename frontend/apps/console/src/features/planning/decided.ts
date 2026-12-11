@@ -1,5 +1,5 @@
 import { decoders, type Decoded } from "@/api";
-import { formatCount, plural } from "@/ui";
+import { formatCount, plural, formatMonthDay } from "@/ui";
 
 /**
  * ux U48 (domain's template-version fix): the template's days an edit leaves alone, from the
@@ -26,7 +26,7 @@ export type Decided = Decoded<typeof decidedReader>;
 type DecidedGroup = Decided["closed"];
 
 /** "2026-11-14" → "11-14" (ux §4). */
-const md = (date: string) => date.slice(5);
+const md = (date: string) => formatMonthDay(date);
 
 /**
  * One group's sentence, without the full stop; null when the group is empty. Up to 3 days are listed

@@ -1,5 +1,5 @@
 import type { KindSchema, Preview, PreviewItem, StageOp } from "@/features/changes/index.ts";
-import type { SpacecraftDetail } from "./detail.ts";
+import type { SpacecraftDetail } from "./api/index.ts";
 
 /**
  * L17 spacecraft edits (setup.md "Spacecraft edits"): the editor's starting document, the pinned

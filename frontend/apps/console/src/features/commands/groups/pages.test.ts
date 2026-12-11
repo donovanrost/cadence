@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { decode, missionId } from "@/api/index.ts";
-import { preflightReader } from "./api.ts";
+import { preflightReader } from "./api/index.ts";
 import { MAX_TARGETS } from "./bounds.ts";
 import { groupOf, showBody } from "./fixtures.ts";
-import { fetchAllEvents, fetchAllTargets, fetchTargetsPage } from "./pages.ts";
-import { groupPushReader, groupReader } from "./show.ts";
+import { fetchAllEvents, fetchAllTargets } from "./pages.ts";
+import { fetchTargetsPage } from "./api/index.ts";
+import { groupPushReader } from "./show.ts";
+import { groupReader } from "./api/index.ts";
 
 afterEach(() => vi.unstubAllGlobals());
 

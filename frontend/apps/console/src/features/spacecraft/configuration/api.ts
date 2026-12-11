@@ -15,9 +15,6 @@ import { approvalWithdrawnKey } from "./withdrawn.ts";
  * from the host's SpacecraftConfigurationPage). Its own subtree, so Investigate's
  * `GET …/spacecraft/:sc/configuration` read stays as it is. Approve and reject stay on L10.
  */
-/** On with api's (B) set 1 routes (picked together, lead 11-18); the craft's page links here. */
-export const CONFIGURATION_WORKSPACE_LIVE = true;
-
 export const workspacePath = (missionId: MissionId, spacecraftId: SpacecraftId) =>
   `/missions/${encodeURIComponent(missionId)}/spacecraft/${encodeURIComponent(spacecraftId)}/configuration/workspace`;
 

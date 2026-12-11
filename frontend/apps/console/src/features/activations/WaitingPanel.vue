@@ -5,12 +5,13 @@ import { useRemoteQuery } from "@/api";
 import { useMissionInvalidation } from "@/live";
 import { useSession } from "@/shell";
 import { ApPanel, ApTable, ApTag, plural, type ApColumn } from "@/ui";
-import { ACTIVATIONS_LIVE, fetchActivations, mayDecide, requestedLine, stateTag } from "./api.ts";
+import { fetchActivations } from "./api/index.ts";
+import { mayDecide, requestedLine, stateTag } from "./decisionWords.ts";
 
 /** Setup › Changes · Waiting for activation (L10): app saves a second person approves. */
 const props = defineProps<{ missionId: MissionId }>();
 const key = computed(() => ({ missionId: props.missionId, state: "pending" as const }));
-const list = useRemoteQuery(() => (ACTIVATIONS_LIVE ? key.value : null), fetchActivations);
+const list = useRemoteQuery(() => key.value, fetchActivations);
 useMissionInvalidation(
   computed(() => props.missionId),
   ["activations"],

@@ -6,7 +6,7 @@ import { ApButton, ApEmptyState, ApPanel, useInPlaceSwap } from "@/ui";
 import OverridesPanel from "./OverridesPanel.vue";
 import RuleBlock from "./RuleBlock.vue";
 import RulesEditor from "./RulesEditor.vue";
-import type { ProfileDetail } from "./detail.ts";
+import type { ProfileDetail } from "./api.ts";
 
 /** P2 Routing rules and P3 Overrides (DECISIONS #3, domain P2). */
 const props = defineProps<{ detail: ProfileDetail; part: "routing" | "overrides" }>();

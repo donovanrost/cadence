@@ -3,6 +3,7 @@ defmodule Cadence.Dashboards.SourceRegistry.HealthMerge do
   Applies classified persisted source health to facts, metadata, and watermarks.
   """
 
+  import Cadence.Platform.Params, only: [maybe_put: 3]
   alias Cadence.Dashboards.SourceFacts
 
   alias Cadence.DataSources.SourceWatermark
@@ -119,9 +120,6 @@ defmodule Cadence.Dashboards.SourceRegistry.HealthMerge do
   end
 
   def put_watermark(watermark, _meta), do: watermark
-
-  defp maybe_put(map, _key, nil), do: map
-  defp maybe_put(map, key, value), do: Map.put(map, key, value)
 
   defp ensure_map(map) when is_map(map), do: map
   defp ensure_map(_value), do: %{}

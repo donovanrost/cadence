@@ -3,8 +3,8 @@ defmodule Cadence.Reads.OrganizationAudit.SettingsEvents do
   Settings changes for the organization audit (`kind: "config"`): one entry per saved revision
   of a section, for the organization's defaults (`mission_id` nil) or a mission's override.
 
-  The per-field migration (`Cadence.Management.SettingsOverrideMigration`) may rewrite several
-  of a mission's sections. Those revisions make one entry for the mission (ux), by the system
+  A system write may rewrite several of a mission's sections. Those revisions make one entry for
+  the mission (ux), by the system
   (`actor` nil), with no target, at its last write.
   """
 

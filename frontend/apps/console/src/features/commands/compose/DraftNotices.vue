@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ApButton, ApCallout, OutcomeCallout } from "@/ui";
-import type { StoredDraft } from "./saved.ts";
+import type { StoredDraft } from "../api.ts";
 import { savedWhen, type DraftNotice, type DraftStatus } from "./useComposeDraft.ts";
 
 /**

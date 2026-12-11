@@ -5,8 +5,9 @@ import { useRemoteQuery } from "@/api";
 import { KindEditor, type FormValues, type KindSchema } from "@/features/changes/index.ts";
 import { fetchStations } from "@/features/stations/index.ts";
 import { ApButton, ApCallout, ApRemote } from "@/ui";
-import type { SpacecraftDetail } from "./detail.ts";
-import { fetchExtraRoute, routeChangeSummary, routeSummary, stationWord } from "./routes.ts";
+import type { SpacecraftDetail } from "./api/index.ts";
+import { fetchExtraRoute } from "./api/index.ts";
+import { routeChangeSummary, routeSummary, stationWord } from "./routes.ts";
 
 /**
  * U79: add (`new`) or edit one extra route of this spacecraft through the change set. The form is

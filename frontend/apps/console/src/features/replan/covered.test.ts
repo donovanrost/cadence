@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api";
-import { passesPageReader } from "@/features/contacts/passes-api.ts";
+import { passesPageReader } from "@/features/contacts/api/index.ts";
 import { coveredLine, type CoveredPass } from "./covered.ts";
 
 const covered: CoveredPass = {

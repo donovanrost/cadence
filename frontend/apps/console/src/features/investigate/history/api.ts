@@ -143,9 +143,6 @@ export function minutes(seconds: number): string {
   return h ? `${h}h ${m % 60}m` : `${m}m`;
 }
 
-const hhmm = (iso: string) => `${iso.slice(5, 10)} ${iso.slice(11, 16)}Z`;
-export const shortTime = hhmm;
-
 /** "2h 14m", or null while open (the row shows a live T+ instead). */
 export const durationWords = (o: Occurrence) =>
   o.duration_s === null ? null : minutes(o.duration_s);

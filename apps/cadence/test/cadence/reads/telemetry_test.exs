@@ -2,7 +2,7 @@ defmodule Cadence.Reads.TelemetryTest do
   alias Cadence.Runtime.Persistence, as: RuntimePersistence
 
   alias Cadence.Reads.Telemetry, as: TelemetryReads
-  use Cadence.DataCase, async: false
+  use Cadence.RuntimeCase, async: false
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
   alias Cadence.Ingress.RawEvidence
@@ -26,7 +26,7 @@ defmodule Cadence.Reads.TelemetryTest do
     mission_id: mission_id,
     policies: policies
   } do
-    binding_set = persist_binding_set_fixture(organization_id, mission_id)
+    persist_binding_set_fixture(organization_id, mission_id)
 
     newer_evidence =
       RawEvidence.new(%{
@@ -43,18 +43,10 @@ defmodule Cadence.Reads.TelemetryTest do
       })
 
     assert {:ok, _result} =
-             Cadence.process_and_persist_telemetry_ingress(
-               newer_evidence,
-               binding_set.binding_set_id,
-               binding_set.version
-             )
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(newer_evidence)
 
     assert {:ok, _result} =
-             Cadence.process_and_persist_telemetry_ingress(
-               older_evidence,
-               binding_set.binding_set_id,
-               binding_set.version
-             )
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(older_evidence)
 
     latest_sample =
       TelemetryReads.latest_value(
@@ -192,6 +184,16 @@ defmodule Cadence.Reads.TelemetryTest do
 
     assert persisted_binding_set.binding_set_id == binding_set.binding_set_id
     assert persisted_binding_set.organization_id == organization_id
+
+    assert {:ok, _activation} =
+             Cadence.ActivationFixtures.activate_binding_set(
+               organization_id,
+               mission_id,
+               persisted_binding_set.binding_set_id,
+               persisted_binding_set.version,
+               []
+             )
+
     persisted_binding_set
   end
 
@@ -219,11 +221,7 @@ defmodule Cadence.Reads.TelemetryTest do
       })
 
     assert {:ok, result} =
-             Cadence.process_and_persist_telemetry_ingress(
-               evidence,
-               binding_set.binding_set_id,
-               binding_set.version
-             )
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(evidence)
 
     assert {:ok, samples} = RuntimePersistence.telemetry_samples(result.outputs)
     samples

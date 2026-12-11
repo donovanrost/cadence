@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { describeApiError, type RemoteState } from "@/api/index.ts";
 import { ApButton, ApCallout, ApCheckRows, ApEmptyState, ApPanel } from "@/ui";
-import type { Preflight } from "../groups/api.ts";
+import type { Preflight } from "../groups/api/index.ts";
 import HoldAckFields from "./HoldAckFields.vue";
 import {
   checkMeta,

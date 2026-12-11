@@ -1,12 +1,7 @@
 import { vocabularyText } from "@/api/index.ts";
-import { formatCount, plural } from "@/ui";
-import type {
-  ChangeField,
-  ChangeGroup,
-  ChangeRow,
-  ConfigurationChanges,
-} from "./configurationChanges.ts";
-import { changeFields, craftInSentence, craftName } from "./configurationChanges.ts";
+import { formatCount, plural, craftName } from "@/ui";
+import type { ChangeField, ChangeGroup, ChangeRow, ConfigurationChanges } from "./api/index.ts";
+import { changeFields, craftInSentence } from "./api/index.ts";
 import { compositionInSentence, isComposed } from "@/features/catalog/composition.ts";
 
 /** ux U94 (#235): the What changes panel's words. Values are never ids (U25). */
@@ -186,12 +181,12 @@ export function telemetryOffLine(
 /** A group's heading: "300 spacecraft", or the craft's name for a group of one. */
 export const groupHeading = (g: ChangeGroup) =>
   g.count === 1 && g.spacecraft[0]
-    ? craftName(g.spacecraft[0])
+    ? craftName(g.spacecraft[0].name)
     : `${formatCount(g.count)} spacecraft`;
 
 /** "EARENDIL-001, EARENDIL-002, EARENDIL-003 and 297 more"; all names when there are few. */
 export function namesLine(g: ChangeGroup): string {
-  const names = g.spacecraft.map(craftName);
+  const names = g.spacecraft.map((s) => craftName(s.name));
   if (g.count <= NAMES_LISTED && names.length === g.count) {
     if (names.length <= 1) return names.join("");
     return `${names.slice(0, -1).join(", ")} and ${names.at(-1) ?? ""}`;

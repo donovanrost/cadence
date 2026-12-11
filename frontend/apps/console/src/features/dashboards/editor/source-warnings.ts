@@ -1,5 +1,5 @@
 import { isKnown } from "@/api";
-import { formatHourMinute, formatShort } from "@/ui";
+import { formatWhen } from "@/ui";
 import type { LOGICAL_SOURCES, REALMS, SourceWarning } from "./contracts.ts";
 
 /**
@@ -30,9 +30,7 @@ function sourceName(w: SourceWarning): string {
 /** observed_at is when health was checked, not when it failed (ux U20); §4 short form. */
 function checked(observedAt: string | null, now: Date): string {
   if (!observedAt) return "";
-  const at = new Date(observedAt);
-  const today = at.toISOString().slice(0, 10) === now.toISOString().slice(0, 10);
-  return ` when checked at ${today ? formatHourMinute(at) : formatShort(at)}`;
+  return ` when checked at ${formatWhen(observedAt, now)}`;
 }
 
 export function warningText(w: SourceWarning, now: Date): string {

@@ -1,7 +1,6 @@
 defmodule Cadence.GroundNetworks.ProviderContext do
   @moduledoc "Provider-neutral control-plane context for one mission provider binding."
 
-  alias Cadence.Contacts.ProviderProfile
   alias Cadence.GroundNetworks.{MissionProvider, ProviderAccountVersion, ProviderCapabilities}
 
   @type t :: %__MODULE__{
@@ -46,24 +45,6 @@ defmodule Cadence.GroundNetworks.ProviderContext do
          metadata: value(attrs, :metadata, %{})
        }}
     end
-  end
-
-  @doc "Temporary bridge until Stage 2 mission Provider persistence replaces ProviderProfile setup."
-  @spec from_provider_profile(ProviderProfile.t()) :: {:ok, t()} | {:error, term()}
-  def from_provider_profile(%ProviderProfile{} = profile) do
-    scheduling = scheduling_config(profile)
-
-    new(%{
-      provider_ref: profile.provider_profile_id,
-      organization_id: profile.organization_id,
-      mission_id: profile.mission_id,
-      client_key: scheduling["client"],
-      base_url: scheduling["base_url"],
-      credential_ref: credential_ref(profile, scheduling),
-      environment_ref: scheduling["environment_ref"] || scheduling["run_id"],
-      capabilities: scheduling["capabilities"],
-      metadata: profile.metadata
-    })
   end
 
   @doc "Builds the exact provider control-plane context for a Mission Provider version."
@@ -128,38 +109,6 @@ defmodule Cadence.GroundNetworks.ProviderContext do
          }
        }}
     end
-  end
-
-  @doc "Adds a request-local resolver for pre-MissionProvider profiles that still contain a token."
-  @spec with_legacy_credential(ProviderProfile.t(), t(), keyword()) :: keyword()
-  def with_legacy_credential(%ProviderProfile{} = profile, %__MODULE__{} = context, opts) do
-    token = scheduling_config(profile)["api_token"]
-
-    if is_binary(token) and token != "" and is_binary(context.credential_ref) do
-      resolver = fn reference ->
-        resolve_legacy_credential(reference, context.credential_ref, token)
-      end
-
-      Keyword.put_new(opts, :credential_resolver, resolver)
-    else
-      opts
-    end
-  end
-
-  defp resolve_legacy_credential(reference, reference, token), do: {:ok, token}
-
-  defp resolve_legacy_credential(_reference, _expected_reference, _token),
-    do: {:error, :credential_reference_not_found}
-
-  defp scheduling_config(%ProviderProfile{configuration: configuration}) do
-    Map.get(configuration, "scheduling", Map.get(configuration, :scheduling, %{}))
-  end
-
-  defp credential_ref(profile, scheduling) do
-    scheduling["credential_ref"] ||
-      if is_binary(scheduling["api_token"]) and scheduling["api_token"] != "" do
-        "legacy-provider-profile:#{profile.provider_profile_id}:#{profile.version}"
-      end
   end
 
   defp normalize_capabilities(nil), do: {:ok, nil}

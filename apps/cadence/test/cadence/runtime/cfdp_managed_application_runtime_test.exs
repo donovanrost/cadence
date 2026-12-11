@@ -159,7 +159,7 @@ defmodule Cadence.Runtime.CFDPManagedApplicationRuntimeTest do
         raw: build_space_packet(88, sequence_count, encoded_pdu)
       })
 
-    Cadence.process_telemetry_ingress(raw_evidence)
+    Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence)
   end
 
   defp persist_source_endpoint(mission_id) do

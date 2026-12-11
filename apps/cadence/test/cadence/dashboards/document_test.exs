@@ -1,8 +1,7 @@
 defmodule Cadence.Dashboards.DocumentTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Dashboards
-  alias Cadence.Dashboards.{Document, WidgetDef, WidgetRegistry}
+  alias Cadence.Dashboards.{Contracts, Document, DocumentCodec, WidgetDef, WidgetRegistry}
 
   @fixture_dir Path.expand("../../fixtures/dashboards", __DIR__)
 
@@ -38,7 +37,7 @@ defmodule Cadence.Dashboards.DocumentTest do
         document = load_fixture!(fixture)
 
         assert %Document{schema_version: 1, placements: [_ | _]} = document
-        assert %{valid?: true, errors: [], warnings: []} = Dashboards.validate_document(document)
+        assert %{valid?: true, errors: [], warnings: []} = Contracts.validate_document(document)
       end
     end
 
@@ -144,72 +143,24 @@ defmodule Cadence.Dashboards.DocumentTest do
       assert round_tripped == document
     end
 
-    test "migrates schema-less canonical document maps to the current schema" do
+    test "schema-less canonical document maps are read as the current schema" do
       attrs =
         "value_tile_latest.v1.json"
         |> load_fixture_map!()
         |> Map.delete("schema_version")
 
-      assert {:ok, %Dashboards.DocumentMigration.Result{} = result} =
-               Dashboards.migrate_document_map(attrs)
-
-      assert result.changed?
-      assert result.source_schema_version == 0
-      assert result.target_schema_version == 1
-      assert result.migrations == ["dashboard_document.v0_to_v1"]
-      assert %Document{schema_version: 1, placements: [_ | _]} = result.document
-
-      assert %{valid?: true, errors: [], warnings: []} =
-               Dashboards.validate_document(result.document)
+      assert {:ok, %Document{schema_version: 1, placements: [_ | _]}} =
+               DocumentCodec.decode_map(attrs)
     end
 
-    test "migrates legacy widget arrays to canonical placements" do
-      legacy = %{
-        "dashboard_id" => "dashboard_legacy_widgets",
-        "organization_id" => "org_dashboards",
-        "mission_id" => "mission_dashboards",
-        "name" => "Legacy Widgets",
-        "grid" => %{"columns" => 12, "row_height_px" => 64, "gap_px" => 8},
-        "widgets" => [
-          %{
-            "widget_id" => "legacy_counter",
-            "type" => "value_tile",
-            "title" => "Counter",
-            "point_id" => "HK.counter",
-            "layout" => %{"x" => 0, "y" => 0, "w" => 2, "h" => 2}
-          },
-          %{
-            "widget_id" => "legacy_spectrum",
-            "type" => "partner.spectrum_waterfall",
-            "title" => "Spectrum",
-            "point_id" => "RF.spectrum",
-            "layout" => %{"x" => 2, "y" => 0, "w" => 4, "h" => 3}
-          }
-        ],
-        "metadata" => %{"version" => 1}
-      }
+    test "rejects schema versions other than the current one" do
+      attrs = load_fixture_map!("value_tile_latest.v1.json")
 
-      assert {:ok, %Dashboards.DocumentMigration.Result{} = result} =
-               Dashboards.migrate_document_map(legacy)
+      assert {:error, {:unsupported_dashboard_document_schema_version, 0}} =
+               DocumentCodec.decode_map(Map.put(attrs, "schema_version", 0))
 
-      assert result.changed?
-
-      assert result.migrations == [
-               "dashboard_document.v0_to_v1",
-               "dashboard_document.legacy_widgets_to_placements"
-             ]
-
-      assert %Document{placements: [counter, spectrum]} = result.document
-      assert counter.placement_id == "legacy_counter"
-      assert counter.widget_def.widget_type_id == "cadence.value_tile"
-      assert counter.widget_def.binding.observables == ["HK.counter"]
-      assert spectrum.placement_id == "legacy_spectrum"
-      assert spectrum.widget_def.widget_type_id == "partner.spectrum_waterfall"
-
-      validation = Dashboards.validate_document(result.document)
-      assert validation.valid?
-      assert [%{code: :unknown_widget_type, details: details}] = validation.warnings
-      assert details.placement_id == "legacy_spectrum"
+      assert {:error, {:unsupported_dashboard_document_schema_version, 2}} =
+               DocumentCodec.decode_map(Map.put(attrs, "schema_version", 2))
     end
 
     test "retains unknown widget types as validation warnings" do
@@ -218,7 +169,7 @@ defmodule Cadence.Dashboards.DocumentTest do
       assert [placement] = document.placements
       assert placement.widget_def.widget_type_id == "partner.spectrum_waterfall"
 
-      result = Dashboards.validate_document(document)
+      result = Contracts.validate_document(document)
 
       assert result.valid?
       assert result.errors == []
@@ -236,7 +187,7 @@ defmodule Cadence.Dashboards.DocumentTest do
         |> put_in([Access.key!(:defaults), "scope", "primary", "kind"], "antenna")
         |> put_in([Access.key!(:defaults), "limits", "semantics_mode"], "latest")
 
-      result = Dashboards.validate_document(document)
+      result = Contracts.validate_document(document)
 
       refute result.valid?
 
@@ -392,7 +343,7 @@ defmodule Cadence.Dashboards.DocumentTest do
       result =
         attrs
         |> Document.from_map()
-        |> Dashboards.validate_document()
+        |> Contracts.validate_document()
 
       refute result.valid?
       assert [%{code: :placement_below_widget_minimum, details: details}] = result.errors
@@ -451,7 +402,7 @@ defmodule Cadence.Dashboards.DocumentTest do
         result =
           attrs
           |> Document.from_map()
-          |> Dashboards.validate_document()
+          |> Contracts.validate_document()
 
         assert result.valid?
         assert result.errors == []
@@ -478,7 +429,7 @@ defmodule Cadence.Dashboards.DocumentTest do
       result =
         attrs
         |> Document.from_map()
-        |> Dashboards.validate_document()
+        |> Contracts.validate_document()
 
       refute result.valid?
 
@@ -517,7 +468,7 @@ defmodule Cadence.Dashboards.DocumentTest do
       result =
         attrs
         |> Document.from_map()
-        |> Dashboards.validate_document()
+        |> Contracts.validate_document()
 
       refute result.valid?
 
@@ -549,7 +500,7 @@ defmodule Cadence.Dashboards.DocumentTest do
       result =
         attrs
         |> Document.from_map()
-        |> Dashboards.validate_document()
+        |> Contracts.validate_document()
 
       refute result.valid?
       assert Enum.any?(result.errors, &(&1.code == :duplicate_placement_ids))
@@ -564,7 +515,7 @@ defmodule Cadence.Dashboards.DocumentTest do
       result =
         attrs
         |> Document.from_map()
-        |> Dashboards.validate_document()
+        |> Contracts.validate_document()
 
       refute result.valid?
       assert [%{code: :repeat_instance_limit_exceeded}] = result.errors
@@ -574,7 +525,7 @@ defmodule Cadence.Dashboards.DocumentTest do
   defp load_fixture!(name) do
     @fixture_dir
     |> Path.join(name)
-    |> Dashboards.load_document!()
+    |> DocumentCodec.load!()
   end
 
   defp load_fixture_map!(name) do

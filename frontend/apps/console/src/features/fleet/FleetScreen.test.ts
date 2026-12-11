@@ -18,7 +18,7 @@ vi.mock("@/shell/index.ts", async (original) => {
 });
 vi.mock("./useFleet.ts", async () => {
   const { computed } = await import("vue");
-  const { fleetOf: fleet, spacecraftRow: row } = await import("./fixtures.ts");
+  const { fleetOf: fleet, spacecraftRow: row } = await import("./fixtures.test-support.ts");
   const value = fleet(Array.from({ length: 300 }, (_, i) => row(i + 1)));
   return {
     useFleet: () => ({

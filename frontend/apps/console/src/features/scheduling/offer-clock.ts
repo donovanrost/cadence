@@ -1,6 +1,6 @@
-import { formatCountdown, formatHourMinute } from "@/ui";
-import { stationCode, type PlanDetail, type PlanPass } from "./api.ts";
-import { craftLabel, type SpacecraftName } from "./names.ts";
+import { formatCountdown, formatHourMinute, craftName } from "@/ui";
+import { stationCode, type PlanDetail, type PlanPass } from "./api/index.ts";
+import type { SpacecraftName } from "./names.ts";
 
 /**
  * K1 header clock (ux, ScheduleFlow K1): providers publish no day-level cutoff, so the clock is
@@ -53,7 +53,7 @@ export function expiredRows(plan: Pick<PlanDetail, "passes" | "state">, now: Dat
       {
         snapshotId: p.snapshot_id,
         spacecraftId: p.spacecraft_id,
-        sentence: `Expired · ${stationCode(p.station)} ${p.starts_at.slice(11, 16)}Z: the offer lapsed at ${formatHourMinute(new Date(at))} before it was sent.`,
+        sentence: `Expired · ${stationCode(p.station)} ${formatHourMinute(p.starts_at)}: the offer lapsed at ${formatHourMinute(new Date(at))} before it was sent.`,
         next: "replan" as const,
         code: null,
       },
@@ -98,7 +98,7 @@ export function offerClock(
 
   const passText = subject
     ? [
-        craftLabel(nameOf(subject.spacecraft_id)),
+        craftName(nameOf(subject.spacecraft_id)?.name),
         stationCode(subject.station),
         formatHourMinute(new Date(subject.starts_at)),
       ].join(" · ")

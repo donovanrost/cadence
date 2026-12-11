@@ -101,7 +101,7 @@ Optional controls:
   deliberately reusing the same persisted demo objects)
 
 - Bandit spans cover the complete HTTP request lifecycle.
-- Phoenix adds route and LiveView spans.
+- Phoenix adds route spans.
 - Ecto adds query spans without recording SQL statements.
 - A bounded Logger handler sends batched OTLP protobuf records to the collector.
 - A bounded metrics reporter aggregates `:telemetry` events and periodic runtime

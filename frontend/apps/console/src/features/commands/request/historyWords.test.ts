@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api/index.ts";
-import { historyReader, type Attempt, type HistoryVerifier } from "./history.ts";
+import { historyReader } from "./api.ts";
+import type { Attempt, HistoryVerifier } from "./history.ts";
 import { attemptLine, evidenceLine, technicalLines, verifierLine } from "./historyWords.ts";
 
 const attempt = (o: Record<string, unknown> = {}): Attempt => {

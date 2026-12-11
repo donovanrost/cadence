@@ -13,6 +13,7 @@ defmodule Cadence.Reads.CommandCatalog do
   against. With no active generation they return `{:ok, :not_active}`.
   """
 
+  import Cadence.Platform.Params, only: [blank_to_nil: 1]
   alias Cadence.Commanding.RequestValidation
   alias Cadence.MissionModels
   alias Cadence.Ops.PointCatalog
@@ -290,7 +291,4 @@ defmodule Cadence.Reads.CommandCatalog do
   end
 
   defp normalize_query(_query), do: nil
-
-  defp blank_to_nil(value) when is_binary(value) and value != "", do: value
-  defp blank_to_nil(_value), do: nil
 end

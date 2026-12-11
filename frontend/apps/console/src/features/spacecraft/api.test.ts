@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api/index.ts";
-import { directoryPageReader } from "./api.ts";
+import { directoryPageReader } from "./api/index.ts";
 
 const summary = {
   total: 2,

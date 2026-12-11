@@ -59,7 +59,7 @@ org and mission (decision U1): `O = /console/:orgId`, `M = O/:missionId` (e.g.
 | (phase 3) | **Monitoring** (U108, #28) | `M/setup/monitoring` · tabs `limits` · `derived` · `alarm-rules` | – |
 | 10 | **Mission settings** **[decision]** | `M/setup/settings[/:section]` | – |
 | | staged changes | `M/setup/changes` (review & apply) · `M/setup/revisions[/:rev]` (history, compare, roll back). Target design: `screens/Changes.md` (DECISIONS #1); hidden in v1 (U2). | Setup R2 + staged bar |
-| Org | **People & access** | `O/org/people` · `O/org/people/invite` · service identities `O/org/people/services` | People (S5) |
+| Org | **People & access** | `O/org/people` (tabs People, Invitations, Service identities, Policies via `?tab=`) · `O/org/people/services/:serviceId` | People (S5) |
 | Org | **Missions** | `O/org/missions` · `New mission` links to the existing mission-create page (DECISIONS #64; no console route for now) | – |
 | Org | **Provider accounts** **[decision]** | `O/org/provider-accounts[/:id]` | – |
 | Org | **Settings** | `O/org/settings[/:section]` | – |

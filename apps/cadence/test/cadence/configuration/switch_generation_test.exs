@@ -2,7 +2,7 @@ defmodule Cadence.Configuration.SwitchGenerationTest do
   @moduledoc "Commanding and telemetry switches as change-set fields (L22)."
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Applications.{ApplicationInstallations, HostContext}
+  alias Cadence.Applications.{ApplicationInstallations, ConsoleContext}
   alias Cadence.Applications.SpacecraftConfiguration.{CatalogAuthority, Drafts, Review}
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
 
@@ -216,7 +216,7 @@ defmodule Cadence.Configuration.SwitchGenerationTest do
     {:ok, off} = stage(c, [switch_op(id, "telemetry_enabled", false)])
     assert {:ok, %{state: :applied}} = submit(c, off)
 
-    host = HostContext.spacecraft(c.mission.mission_id, id)
+    host = ConsoleContext.spacecraft(c.mission.mission_id, id)
     assert {:ok, _} = ApplicationInstallations.uninstall(c.scope, host, "telemetry_decom")
 
     {:ok, on} = stage(c, [switch_op(id, "telemetry_enabled", true)])

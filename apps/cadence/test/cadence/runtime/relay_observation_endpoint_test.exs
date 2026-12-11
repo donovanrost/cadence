@@ -109,7 +109,7 @@ defmodule Cadence.Runtime.RelayObservationEndpointTest do
   end
 
   defp ingest!(evidence) do
-    {:ok, result} = Cadence.process_telemetry_ingress(evidence)
+    {:ok, result} = Cadence.IngressTestSupport.process_telemetry_ingress(evidence)
     :ok = Persistence.persist_semantic_processing_results([result])
     result
   end

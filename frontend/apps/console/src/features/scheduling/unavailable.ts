@@ -1,5 +1,5 @@
 import type { RemoteState } from "@/api";
-import type { Availability, AvailabilityWindow, PlanDetail, PlanIssue } from "./api.ts";
+import type { Availability, AvailabilityWindow, PlanDetail, PlanIssue } from "./api/index.ts";
 
 /**
  * Drafted passes the server flags against station availability (ux U26, scheduling.md):

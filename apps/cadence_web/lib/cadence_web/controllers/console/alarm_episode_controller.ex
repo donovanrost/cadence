@@ -6,6 +6,8 @@ defmodule CadenceWeb.Console.AlarmEpisodeController do
 
   use CadenceWeb, :controller
 
+  import Cadence.Platform.Params, only: [blank_to_nil: 1]
+
   alias Cadence.Control.Alarms
   alias Cadence.Reads.AlarmEpisodes
   alias CadenceWeb.Console.{AlarmEpisodeJSON, Problem}
@@ -184,9 +186,6 @@ defmodule CadenceWeb.Console.AlarmEpisodeController do
       _other -> {:error, {:invalid_params, %{key => "must be a user id or null"}}}
     end
   end
-
-  defp blank_to_nil(value) when is_binary(value) and value != "", do: value
-  defp blank_to_nil(_value), do: nil
 
   defp scope(conn), do: conn.assigns.current_scope
   defp mission_id(conn), do: conn.assigns.current_mission.mission_id

@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { ApTag } from "@/ui";
 import { resumeOffer, suspendedLine } from "./grant-suspended.ts";
-import { LEGACY_LINE, stateLine } from "./grant-words.ts";
+import { stateLine } from "./grant-words.ts";
 import { grantTag, type Grant, type Grants } from "./grants.ts";
 
 /**
@@ -23,9 +23,6 @@ const code = computed(() => {
   <span class="flex flex-col items-start gap-1">
     <ApTag :state="tag.state" :label="tag.label" />
     <span v-if="line" class="text-sm text-text-2">{{ line }}</span>
-    <span v-if="grant.issued_before_two_person_approval" class="text-sm text-text-3">{{
-      LEGACY_LINE
-    }}</span>
     <details v-if="code" class="text-sm">
       <summary class="ap-label cursor-pointer">Technical details</summary>
       <p class="m-0 mt-1 font-mono text-xs text-text-3">{{ code }}</p>

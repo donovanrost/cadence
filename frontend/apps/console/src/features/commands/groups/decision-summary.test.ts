@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { decode, missionId } from "@/api/index.ts";
 import { actor, showBody } from "./fixtures.ts";
-import { decide, decisionSummaryReader } from "./show.ts";
+import { decide, decisionSummaryReader } from "./api/index.ts";
 
 afterEach(() => vi.unstubAllGlobals());
 

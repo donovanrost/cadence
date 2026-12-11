@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decoders as d } from "@/api";
-import { planDetailReader } from "./api.ts";
+import { planDetailReader } from "./api/index.ts";
 import { planErrorText } from "./errors.ts";
 import {
   expiredLine,

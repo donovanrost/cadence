@@ -6,14 +6,15 @@ import { failureOutcome } from "@/features/changes/index.ts";
 import { useSession } from "@/shell";
 import { ApButton, ApCallout, ApInlineConfirm, ApTextarea } from "@/ui";
 import {
-  endRequirement,
   fieldErrors,
   notActiveLine,
   occurrenceScope,
   type EndAction,
   type RequirementDetail,
 } from "./requirements.ts";
-import { fetchRequirementSupersedes, supersedeSentence } from "./supersedes.ts";
+import { endRequirement } from "./api/index.ts";
+import { supersedeSentence } from "./supersedes.ts";
+import { fetchRequirementSupersedes } from "./api/index.ts";
 
 /**
  * ux P4 Close… / Cancel…: each confirms in place with a required reason; both are final. The kit's

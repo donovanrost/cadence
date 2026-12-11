@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { missionId as missionIdReader, decode } from "@/api/index.ts";
-import { spacecraftRow } from "@/features/fleet/index.ts";
+import { spacecraftRow } from "@/features/fleet/fixtures.test-support.ts";
 import type { CommandArgument, CommandDetail } from "../api.ts";
 import { argumentValuesJson, buildDraft } from "../compose/draft.ts";
 import { splitArgs } from "../compose/resend.ts";
@@ -17,20 +17,16 @@ import {
 } from "../compose/stack.ts";
 import { resendFrom } from "../compose/useResend.ts";
 import { EMPTY_QUERY } from "../compose/targets.ts";
-import { fetchGroups, groupRow, preflightReader, type Preflight } from "./api.ts";
+import { fetchGroups, groupRow, preflightReader, type Preflight } from "./api/index.ts";
 import { memberStageWord } from "./words.ts";
 import { checkMeta, checkRows, noGoReason, routingProfile } from "./checks.ts";
 import { groupOf, showBody } from "./fixtures.ts";
-import { groupReader } from "./show.ts";
-import {
-  notPlottable,
-  plotSentence,
-  seriesChart,
-  seriesMeta,
-  type VerifierSeries,
-} from "./series.ts";
+import { groupReader } from "./api/index.ts";
+import { notPlottable, plotSentence, seriesChart, seriesMeta } from "./series.ts";
+import type { VerifierSeries } from "./api/index.ts";
 import { onlyFrom } from "../compose/useResend.ts";
-import { fetchEncoding, hexBytes } from "./encoding.ts";
+import { fetchGroupEncodings } from "./api/index.ts";
+import { hexBytes } from "./encoding.ts";
 
 function arg(overrides: Partial<CommandArgument>): CommandArgument {
   return {
@@ -368,27 +364,69 @@ describe("resend", () => {
 });
 
 describe("M24 encode preview", () => {
-  it("shows bytes in pairs and reads a fail-closed 409 as words", async () => {
+  const entry = (over: Record<string, unknown>) => ({
+    position: 0,
+    command_request_id: "r-1",
+    outcome: "encoded",
+    size_bytes: 3,
+    hex: "0A0007",
+    reason: null,
+    detail: null,
+    ...over,
+  });
+  const answer = (encodings: unknown[]) => {
+    globalThis.fetch = () =>
+      Promise.resolve(new Response(JSON.stringify({ data: { encodings } }), { status: 200 }));
+  };
+
+  it("shows bytes in pairs, one read for every position, and reads an unavailable one as words", async () => {
     expect(hexBytes("0a0007")).toBe("0A 00 07");
     const original = globalThis.fetch;
-    globalThis.fetch = () =>
-      Promise.resolve(
-        new Response(
-          JSON.stringify({
-            error: {
-              code: "encode_unavailable",
-              message: "x",
-              details: { reason: "revision_superseded", detail: null },
-            },
-          }),
-          { status: 409 },
-        ),
-      );
+    answer([
+      entry({}),
+      entry({
+        position: 1,
+        command_request_id: "r-2",
+        outcome: "unavailable",
+        size_bytes: null,
+        hex: null,
+        reason: "revision_superseded",
+      }),
+    ]);
     try {
-      expect(await fetchEncoding(missionIdReader("m"), "r")).toEqual({
+      const r = await fetchGroupEncodings(missionIdReader("m"), "g");
+      expect(r.ok && r.value.get(0)).toEqual({
+        ok: true,
+        encoding: { command_request_id: "r-1", size_bytes: 3, hex: "0A0007" },
+      });
+      expect(r.ok && r.value.get(1)).toEqual({
         ok: false,
         reason: "the catalog revision it was submitted against has been superseded",
       });
+    } finally {
+      globalThis.fetch = original;
+    }
+  });
+
+  it("keeps the encoder's own words for a failed encode, and a newer reason reads as words", async () => {
+    const original = globalThis.fetch;
+    answer([
+      entry({
+        outcome: "unavailable",
+        size_bytes: null,
+        hex: null,
+        reason: "encode_failed",
+        detail: "value_out_of_range",
+      }),
+      entry({ position: 1, outcome: "unavailable", hex: null, reason: "brand_new_reason" }),
+    ]);
+    try {
+      const r = await fetchGroupEncodings(missionIdReader("m"), "g");
+      expect(r.ok && r.value.get(0)).toEqual({
+        ok: false,
+        reason: "encoding failed (value_out_of_range)",
+      });
+      expect(r.ok && r.value.get(1)).toEqual({ ok: false, reason: "brand new reason" });
     } finally {
       globalThis.fetch = original;
     }

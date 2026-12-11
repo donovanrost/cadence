@@ -48,7 +48,6 @@ defmodule CadenceWeb.Console.ConfigJSON do
     invalid_rollback_target: 422,
     nothing_to_roll_back: 422,
     rollback_unknown_kind: 422,
-    rollback_crosses_legacy: 409,
     change_set_open: 409,
     rollback_in_progress: 409,
     # U82: an archive refused because the transport or station is still used (stage, submit, review).
@@ -92,8 +91,6 @@ defmodule CadenceWeb.Console.ConfigJSON do
     invalid_rollback_target: "Choose a revision from r1 up to the one before the current one.",
     nothing_to_roll_back: "Nothing differs from that revision.",
     rollback_unknown_kind: "A revision in that range has changes this version can't undo.",
-    rollback_crosses_legacy:
-      "The range includes a legacy activation; roll back to it, not past it.",
     change_set_open: "Finish or discard the open change set first.",
     rollback_in_progress:
       "A rollback is staged; apply or discard it before staging other changes.",

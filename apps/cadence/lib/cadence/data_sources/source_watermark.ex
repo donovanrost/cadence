@@ -71,9 +71,6 @@ defmodule Cadence.DataSources.SourceWatermark do
   @spec freshness_states() :: [atom()]
   def freshness_states, do: @freshness_states
 
-  @spec freshness_state?(term()) :: boolean()
-  def freshness_state?(freshness_state), do: freshness_state in @freshness_states
-
   @spec new(map() | t()) :: t()
   def new(attrs), do: normalize(attrs)
 

@@ -1,27 +1,13 @@
-import type { MissionId } from "@/api/index.ts";
-import { actorName, decoders as d, detailsOf, isError, request, type ApiError } from "@/api";
+import { actorName, decoders as d, detailsOf, isError, type ApiError } from "@/api";
 import { failureOutcome } from "@/features/changes/index.ts";
 import { formatShort } from "@/ui";
-import { templateStates, type TemplateDetail } from "./api.ts";
+import { templateStates, type TemplateDetail } from "./api/index.ts";
 
 /**
  * L2 template pause / resume / close (plans/planning-verbs.md, api agreed 11-13). A lifecycle move
  * keeps the version; expected_version still guards it. Pause and close stop new requirements only.
  */
 export type TemplateVerb = "pause" | "activate" | "close";
-
-export function transitionTemplate(
-  missionId: MissionId,
-  templateId: string,
-  verb: TemplateVerb,
-  body: Readonly<{ expected_version: number; reason: string }>,
-) {
-  return request(
-    `/missions/${encodeURIComponent(missionId)}/contact-planning/templates/${encodeURIComponent(templateId)}/${verb}`,
-    d.object({ id: d.token, state: d.known(templateStates), version: d.integer }),
-    { method: "POST", body },
-  );
-}
 
 /** Which moves a template in this state offers: active ↔ paused, active | paused → closed. */
 export function verbsFor(state: TemplateDetail["state"]): readonly TemplateVerb[] {

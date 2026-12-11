@@ -16,9 +16,8 @@ defmodule Cadence.IngressArchive.Retention do
 
   @behaviour Cadence.Persistence.Retention.Rule
 
-  require Logger
-
   alias Cadence.Persistence.Retention
+  alias Cadence.Platform.SegmentArchive.Segment
   alias Cadence.Repo
 
   @archive_backend "filesystem"
@@ -83,22 +82,9 @@ defmodule Cadence.IngressArchive.Retention do
     rows |> List.flatten() |> Enum.take(limit)
   end
 
-  defp remove_files(keys) do
-    base = base_path()
-
-    Enum.each(keys, fn key ->
-      case File.rm(Path.join(base, key)) do
-        :ok ->
-          :ok
-
-        {:error, :enoent} ->
-          :ok
-
-        {:error, reason} ->
-          Logger.warning("ingress archive retention: could not remove #{key}: #{inspect(reason)}")
-      end
-    end)
-  end
+  defp remove_files(keys),
+    do:
+      Segment.remove_many(base_path(), keys, "ingress archive retention", prune_directories: true)
 
   defp base_path do
     :cadence |> Application.get_env(:ingress_archive, []) |> Keyword.get(:base_path)

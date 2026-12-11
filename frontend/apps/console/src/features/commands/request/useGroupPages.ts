@@ -1,14 +1,15 @@
 import { computed, watch, type Ref } from "vue";
 import { usePagedQuery, useRemoteQuery, type MissionId } from "@/api/index.ts";
+import { fetchAllEvents } from "../groups/pages.ts";
 import {
-  fetchAllEvents,
   fetchEventsPage,
   fetchTargetsPage,
   type EventsKey,
   type TargetsKey,
-} from "../groups/pages.ts";
-import type { EventKind, Group } from "../groups/show.ts";
-import type { MemberStage } from "../groups/api.ts";
+} from "../groups/api/index.ts";
+import type { EventKind } from "../groups/show.ts";
+import type { Group } from "../groups/api/index.ts";
+import type { MemberStage } from "../groups/api/index.ts";
 
 export type TargetFilter = Readonly<{
   stages?: readonly MemberStage[];

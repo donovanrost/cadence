@@ -6,7 +6,7 @@ import { useMissionScope } from "@/shell";
 import { ApBreadcrumb, ApButton, ApPageHeader, ApRemote, type ApCrumb } from "@/ui";
 import TemplateEditor from "./TemplateEditor.vue";
 import TemplateView from "./TemplateView.vue";
-import { fetchPlanning, fetchTemplate } from "./api.ts";
+import { fetchPlanning, fetchTemplate } from "./api/index.ts";
 
 /** Contact planning › one requirement template (CP3): read, edit (new version) or create. */
 const route = useRoute("setup.contact-planning.template");

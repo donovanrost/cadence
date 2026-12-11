@@ -19,7 +19,7 @@ import {
   configurationChangesReader,
   groupNamesReader,
   type ChangeRow,
-} from "./configurationChanges.ts";
+} from "./api/index.ts";
 
 const craft = (n: number) => ({
   spacecraft_id: `sc_${n}`,

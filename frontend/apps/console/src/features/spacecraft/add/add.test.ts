@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { scid as scidOf, spacecraftId } from "@/api";
-import type { SpacecraftRow } from "../api.ts";
+import type { SpacecraftRow } from "../api/index.ts";
 import {
   checkClashes,
   generateRows,

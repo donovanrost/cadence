@@ -1,5 +1,5 @@
 import { plural } from "@/ui";
-import type { ImportRunDetail } from "./importRun.ts";
+import type { ImportRunDetail } from "./api/index.ts";
 
 /**
  * U102 (amended by #363): what C3 knows about a revision's breaking changes. Only the server's

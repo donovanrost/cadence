@@ -1,17 +1,9 @@
-import type { MissionId } from "@/api/index.ts";
-import { actor, decoders as d, isError, orNull, request, type ApiError, type Decoded } from "@/api";
+import { actor, decoders as d, isError, orNull, type ApiError, type Decoded } from "@/api";
 import { failureOutcome } from "@/features/changes/index.ts";
 import { formatDuration, formatShort, plural } from "@/ui";
 
-/**
- * L3 automation grants (plans/planning-verbs.md, api agreed 11-13): what lets a service identity
- * plan, repair or submit without a person. Cost stays hidden (DECISIONS #63); the server fills it.
- */
-const base = (missionId: MissionId) =>
-  `/missions/${encodeURIComponent(missionId)}/contact-planning/grants`;
-
 export const grantActions = ["plan", "repair", "execute", "submit", "approve"] as const;
-const grant = d.object({
+export const grant = d.object({
   id: d.token,
   /** name is null when the identity no longer exists (api 12562f5ca). */
   service_identity: d.object({ id: d.token, name: d.nullable(d.string) }),
@@ -81,8 +73,6 @@ const grant = d.object({
   cannot_decide_details: orNull(d.object({ grantee: orNull(actor), service: orNull(actor) })),
   /** #497: the viewer may narrow it now (the server's flag; the console never computes it). */
   viewer_can_narrow: orNull(d.boolean),
-  /** #497: issued before #283, so it can only be revoked; its proposal fields read null. */
-  issued_before_two_person_approval: orNull(d.boolean),
   // free-text: the reason the admin gave when granting it.
   reason: d.nullable(d.string),
   revoked_by: orNull(actor),
@@ -112,10 +102,6 @@ export const grantsReader = d.object({
 });
 export type Grants = Decoded<typeof grantsReader>;
 
-export function fetchGrants(missionId: MissionId, signal: AbortSignal) {
-  return request(base(missionId), grantsReader, { signal });
-}
-
 export type GrantBody = Readonly<{
   service_identity_id: string;
   maximum_horizon_seconds: number;
@@ -125,31 +111,10 @@ export type GrantBody = Readonly<{
   reason: string;
   policy_version: number;
 }>;
-export function issueGrant(missionId: MissionId, body: GrantBody) {
-  return request(base(missionId), d.object({ grant }), { method: "POST", body });
-}
-/** #283: revoke is at once and never refused for a reason or a hash; a reason goes when given. */
-export function revokeGrant(missionId: MissionId, g: Grant, reason: string) {
-  const why = reason.trim();
-  return request(`${base(missionId)}/${encodeURIComponent(g.id)}/revoke`, d.object({ grant }), {
-    method: "POST",
-    body: why ? { reason: why } : {},
-  });
-}
 
 /** #283 decisions answer the grant and whether this was a replay of an earlier operation_id. */
-const decided = d.object({ grant, replayed: orNull(d.boolean) });
+export const decided = d.object({ grant, replayed: orNull(d.boolean) });
 export type Decided = Decoded<typeof decided>;
-const decide = (missionId: MissionId, g: Grant, act: string, body: Record<string, unknown>) =>
-  request(`${base(missionId)}/${encodeURIComponent(g.id)}/${act}`, decided, {
-    method: "POST",
-    body,
-  });
-/** Approve the proposal as read (its sha256). */
-export const approveGrant = (missionId: MissionId, g: Grant, operationId: string) =>
-  decide(missionId, g, "approve", { sha256: g.sha256, operation_id: operationId });
-export const rejectGrant = (missionId: MissionId, g: Grant, reason: string, operationId: string) =>
-  decide(missionId, g, "reject", { reason, operation_id: operationId });
 export type NarrowChanges = Readonly<
   Partial<{
     allowed_actions: readonly string[];
@@ -159,15 +124,6 @@ export type NarrowChanges = Readonly<
     validity_seconds: number;
   }>
 >;
-/** #499: resume a suspended grant as read (its sha256); refused like approve. */
-export const resumeGrant = (missionId: MissionId, g: Grant, operationId: string) =>
-  decide(missionId, g, "resume", { sha256: g.sha256, operation_id: operationId });
-export const narrowGrant = (
-  missionId: MissionId,
-  g: Grant,
-  changes: NarrowChanges,
-  operationId: string,
-) => decide(missionId, g, "narrow", { changes, operation_id: operationId });
 
 /**
  * #257's rule for operation ids (as reviewOps): a retry of the SAME request reuses its id, so the

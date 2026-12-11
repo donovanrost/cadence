@@ -4,6 +4,7 @@ import { useRemoteQuery } from "@/api";
 import { useMissionInvalidation } from "@/live";
 import { useMissionScope } from "@/shell";
 import {
+  ApActionMenu,
   ApBreadcrumb,
   ApButton,
   ApEmptyState,
@@ -15,13 +16,15 @@ import {
   type ApCrumb,
 } from "@/ui";
 import TelemetryTabs from "../directory/TelemetryTabs.vue";
-import MoreMenu from "../viewer/MoreMenu.vue";
 import { fetchPlaylists, type PlaylistSummary } from "./api.ts";
 import DeleteSheet from "./DeleteSheet.vue";
 import PlaylistSheet from "./PlaylistSheet.vue";
 import { focusLost, refetchKeepingFocus } from "../focus-fallback.ts";
 
-/** Playlists (ux): Name · Dashboards · Dwell · Updated · Present; editor and delete in sheets. */
+/**
+ * Playlists (ux): Name (the link that presents it) · Dashboards · Dwell · Updated · a ⋯ menu with
+ * Edit… and Delete…; editor and delete in sheets.
+ */
 const scope = useMissionScope();
 /** ux § Where it sits: Playlists belongs to Dashboards, so it crumbs back to the directory. */
 const crumbs: readonly ApCrumb[] = [
@@ -60,12 +63,14 @@ watch(
 const canEdit = computed(
   () => list.state.value.status === "ready" && list.state.value.value.can_edit,
 );
-const columns: readonly ApColumn[] = [
+const columns = (canEditRows: boolean): readonly ApColumn[] => [
   { key: "name", label: "Name" },
   { key: "dashboards", label: "Dashboards", align: "end", mono: true },
   { key: "dwell", label: "Dwell", align: "end", mono: true },
   { key: "updated", label: "Updated", mono: true },
-  { key: "actions", label: "Actions", hiddenLabel: true, align: "end" },
+  ...(canEditRows
+    ? [{ key: "actions", label: "Actions", hiddenLabel: true, align: "end" as const }]
+    : []),
 ];
 const items = [
   { id: "edit" as const, label: "Edit…" },
@@ -96,13 +101,18 @@ function onAction(id: "edit" | "delete", p: PlaylistSummary) {
       />
       <ApTable
         v-else
-        :columns="columns"
+        :columns="columns(value.can_edit)"
         :rows="value.playlists"
         :row-key="(r) => r.id"
         caption="Playlists"
       >
         <template #cell-name="{ row }"
-          ><span class="text-readout">{{ row.name }}</span></template
+          ><RouterLink
+            :to="{ name: 'ops.dashboards.present', params: { playlistId: row.id } }"
+            :data-present="row.id"
+            class="text-readout hover:underline"
+            >{{ row.name }}</RouterLink
+          ></template
         >
         <template #cell-dashboards="{ row }">{{ row.dashboard_count }}</template>
         <template #cell-dwell="{ row }">{{ row.dwell_seconds }} s</template>
@@ -112,21 +122,11 @@ function onAction(id: "edit" | "delete", p: PlaylistSummary) {
           }}</span></template
         >
         <template #cell-actions="{ row }">
-          <span class="flex items-center justify-end gap-2">
-            <ApButton
-              size="compact"
-              variant="secondary"
-              :to="{ name: 'ops.dashboards.present', params: { playlistId: row.id } }"
-              :data-present="row.id"
-              >Present</ApButton
-            >
-            <MoreMenu
-              v-if="value.can_edit"
-              :items="items"
-              :label="`Actions for ${row.name}`"
-              @select="(a) => onAction(a, row)"
-            />
-          </span>
+          <ApActionMenu
+            :items="items"
+            :label="`Actions for ${row.name}`"
+            @select="(a) => onAction(a, row)"
+          />
         </template>
       </ApTable>
     </template>

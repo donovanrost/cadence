@@ -15,9 +15,7 @@ defmodule Cadence.Configuration.Rollback do
   - unchanged → no op.
 
   Refusals: the target must be `r1` or later and before the head (there is no
-  ledger before `r1`), and the range must not contain a `legacy_activation`
-  revision (its entries are snapshot diffs, not ledger inverses). The error
-  names the newest one, which you can roll back to but not past.
+  ledger before `r1`).
 
   Entities whose current document differs from the ledger's latest `after`
   were changed outside a change set; they're listed in `outside` and become a
@@ -41,7 +39,6 @@ defmodule Cadence.Configuration.Rollback do
 
     with :ok <- target_in_range(target, head),
          reverted = revisions_after(mission_id, target, head),
-         :ok <- no_legacy(reverted),
          entries = Ledger.entries_between(mission_id, target, head),
          {:ok, ops, outside} <- inverse_ops(organization_id, mission_id, entries) do
       ops = ops |> without_rollout_pins() |> order()
@@ -131,17 +128,6 @@ defmodule Cadence.Configuration.Rollback do
 
   defp target_in_range(target, head) when target >= 1 and target < head, do: :ok
   defp target_in_range(_target, _head), do: {:error, :invalid_rollback_target}
-
-  defp no_legacy(revisions) do
-    case Enum.filter(revisions, &(&1.kind == "legacy_activation")) do
-      [] ->
-        :ok
-
-      legacy ->
-        {:error,
-         {:rollback_crosses_legacy, legacy |> Enum.map(& &1.revision_number) |> Enum.max()}}
-    end
-  end
 
   defp inverse_ops(organization_id, mission_id, entries) do
     by_entity =

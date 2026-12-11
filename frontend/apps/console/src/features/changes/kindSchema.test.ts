@@ -6,13 +6,13 @@ import {
   formatSeconds,
   fromDocument,
   inputModeFor,
-  kindSchemaReader,
   parseDuration,
   ratioSlip,
   toValue,
   visible,
   type SchemaField,
 } from "./kindSchema.ts";
+import { kindSchemaReader } from "./api/index.ts";
 
 const decoded = decode(kindSchemaReader, {
   kind: "transport",

@@ -1,7 +1,18 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { decoders as d, detailsOf, isError, type ApiError, type Reader } from "@/api";
-import { ApButton, ApCallout, ApSheet, ApTextarea, plural } from "@/ui";
+import {
+  ApButton,
+  ApCallout,
+  ApSheet,
+  ApTextarea,
+  plural,
+  craftName,
+  formatHourMinuteRange,
+  formatIsoDay,
+  formatCount,
+  formatDayMonth,
+} from "@/ui";
 import {
   reasonText,
   REASON_MAX,
@@ -9,12 +20,12 @@ import {
   stationCode,
   type Acknowledgement,
   type PlanDetail,
-} from "./api.ts";
+} from "./api/index.ts";
 import type { ReviewAct } from "./review-run.ts";
 import { approveRefusal, submitRefusalText, type Refusal } from "./review-words.ts";
 import { dayLabel, expiredLine, lifecycleRefusal, planOfDayRoute } from "./lifecycle.ts";
 import { contactsShortText, coverage, gapGroups } from "./coverage.ts";
-import { craftLabel, type SpacecraftName } from "./names.ts";
+import type { SpacecraftName } from "./names.ts";
 
 /**
  * Accept-gaps sheet (ScheduleFlow K1, DECISIONS #28, U23 amended): one row per uncovered
@@ -52,7 +63,7 @@ const noteError = computed(() =>
 /** U76 (as U65's reasons): a counter from 1,800 characters, else the hint. */
 const noteHint = computed(() =>
   note.value.length >= 1800
-    ? `${note.value.length.toLocaleString("en-US")} / ${NOTE_MAX.toLocaleString("en-US")}`
+    ? `${formatCount(note.value.length)} / ${formatCount(NOTE_MAX)}`
     : "Saved with your name in the plan's history.",
 );
 const error = defineModel<ApiError | null>("error", { default: null });
@@ -78,10 +89,8 @@ function requirementLine(requirementId: string): string {
   if (!r) return requirementId;
   const { from, to } = r.window;
   if (!from || !to) return r.text;
-  const day = new Date(from)
-    .toLocaleDateString("en-GB", { day: "2-digit", month: "short", timeZone: "UTC" })
-    .toUpperCase();
-  return `${day} ${from.slice(11, 16)}–${to.slice(11, 16)}Z · ${r.text}`;
+  const day = formatDayMonth(from).toUpperCase();
+  return `${day} ${formatHourMinuteRange(from, to)} · ${r.text}`;
 }
 const valid = (text: string | undefined) => {
   const t = (text ?? "").trim();
@@ -172,7 +181,7 @@ const refusalOpen = computed(() => {
   if (open && day) return { label: open.label, to: planOfDayRoute(day, open.planId) };
   const closed = isError(e, "contact_plan_all_opportunities_expired");
   if (!closed || !day) return null;
-  const started = new Date().toISOString().slice(0, 10) >= day;
+  const started = formatIsoDay(new Date()) >= day;
   return {
     label: started
       ? `Plan the rest of ${dayLabel(day)}…`
@@ -218,7 +227,7 @@ const atRisk = computed(() => {
     .filter((p) => ids.has(p.snapshot_id))
     .map((p) => ({
       id: p.snapshot_id,
-      text: `${craftLabel(props.nameOf(p.spacecraft_id))} · ${stationCode(p.station)} · ${p.starts_at.slice(11, 16)}–${p.ends_at.slice(11, 16)}Z`,
+      text: `${craftName(props.nameOf(p.spacecraft_id)?.name)} · ${stationCode(p.station)} · ${formatHourMinuteRange(p.starts_at, p.ends_at)}`,
     }));
 });
 defineExpose({ open, close });
@@ -261,7 +270,7 @@ defineExpose({ open, close });
           {{
             group.spacecraftId === null
               ? "Requirements without a spacecraft"
-              : craftLabel(nameOf(group.spacecraftId))
+              : craftName(nameOf(group.spacecraftId)?.name)
           }}
         </p>
         <ul class="m-0 list-none p-0 font-mono text-xs text-text-3">

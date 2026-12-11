@@ -6,6 +6,7 @@ import {
   vocabularyText,
   type Decoded,
 } from "@/api/index.ts";
+import { SEVERITY_STATE, SEVERITY_WORD } from "@/ui";
 import { engineeringValue, formatValue, withUnit } from "@/features/alarms/index.ts";
 
 /**
@@ -102,20 +103,13 @@ const SOURCE_WORDS: Readonly<Record<(typeof sources)[number], string>> = {
 /** "Ground limits" / "Monitoring"; the server's text for a source this console doesn't know. */
 export const sourceWords = (row: PointCondition) => vocabularyText(row.source, SOURCE_WORDS);
 
-const CONDITION_WORDS: Readonly<Record<(typeof conditions)[number], string>> = {
-  critical: "Critical",
-  caution: "Caution",
-  nominal: "Nominal",
-};
-
 /** The condition's word; a condition this console doesn't know shows the server's text. */
-export const conditionText = (row: PointCondition) =>
-  vocabularyText(row.condition, CONDITION_WORDS);
+export const conditionText = (row: PointCondition) => vocabularyText(row.condition, SEVERITY_WORD);
 
 /** The state a row's mark shows: its condition, but a stale or unknown point never reads healthy. */
 export function markState(row: PointCondition): "crit" | "caution" | "stale" | "nominal" | "off" {
-  if (row.condition === "critical") return "crit";
-  if (row.condition === "caution") return "caution";
+  if (row.condition === "critical" || row.condition === "caution")
+    return SEVERITY_STATE[row.condition];
   if (row.freshness === "stale") return "stale";
   if (row.freshness === "unknown") return "off";
   if (!row.evaluated) return "off";

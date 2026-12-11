@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decode, type ApiError } from "@/api/index.ts";
-import { passReader } from "./api.ts";
+import { passReader } from "./api/index.ts";
 import {
   commandsLine,
   consequenceLines,
@@ -57,6 +57,7 @@ const ended = (o: Record<string, unknown>) =>
       by: { kind: "user", id: "u-1", name: "Mira K." },
       at: "2026-11-14T12:58:00Z",
       reason: "Its booking failed.",
+      reason_code: null,
       ...o,
     },
   }).contact_ended;
@@ -151,11 +152,6 @@ describe("U55 cancel or end a contact", () => {
       "Canceled by Cadence at 12:58Z: Northlight canceled this pass.",
     );
     expect(endedLine(odd, "Northlight", NOW)).toBe("Canceled by Cadence at 12:58Z.");
-    const bare = ended({ cause: null, by: null, at: null, reason: null });
-    if (!bare) throw new Error("ended");
-    expect(endedLine(bare, "Northlight", NOW)).toBe(
-      "Canceled; when, who and why weren't recorded.",
-    );
     const timed = ended({ cause: null, by: null, reason: null });
     const earlyBare = ended({
       kind: "ended_early",
@@ -171,24 +167,19 @@ describe("U55 cancel or end a contact", () => {
     expect(endedLine(earlyBare, "Northlight", NOW)).toBe(
       "Ended early at 13:07Z; who and why weren't recorded.",
     );
-    expect(endedTag(bare)).toEqual({ state: "off", label: "Canceled" });
-    const earlyNoTime = ended({
-      kind: "ended_early",
-      cause: null,
-      by: null,
-      at: null,
-      reason: null,
-    });
-    if (!earlyNoTime) throw new Error("ended");
-    expect(endedLine(earlyNoTime, "Northlight", NOW)).toBe(
-      "Ended early; when, who and why weren't recorded.",
-    );
+    expect(endedTag(timed)).toEqual({ state: "off", label: "Canceled" });
     const rejected = ended({
       ...sys,
       cause: "provider_rejected",
-      reason: "delivery_descriptor_conflicts_with_transport",
+      reason: null,
+      reason_code: "delivery_descriptor_conflicts_with_transport",
     });
-    const unknownCode = ended({ ...sys, cause: "provider_failed", reason: "station_busy_42" });
+    const unknownCode = ended({
+      ...sys,
+      cause: "provider_failed",
+      reason: null,
+      reason_code: "station_busy_42",
+    });
     if (!rejected || !unknownCode) throw new Error("ended");
     expect(endedLine(rejected, "Northlight", NOW)).toBe(
       "Canceled by Cadence at 12:58Z: Northlight rejected the booking for this pass (its delivery settings don't match the transport set up in Cadence).",
@@ -215,7 +206,7 @@ describe("U55 cancel or end a contact", () => {
       "Canceled by Cadence at 12:58Z: Northlight rejected the booking for this pass (its delivery settings don't match the transport set up in Cadence: “Antenna 2 is down”).",
     );
     expect(endedCode(split)).toBe("delivery_descriptor_conflicts_with_transport");
-    // With reason_code sent, reason is never guessed to be a code.
+    // The reason is never guessed to be a code.
     expect(endedLine(textOnly, "Northlight", NOW)).toBe(
       "Canceled by Cadence at 12:58Z: Northlight couldn't book this pass (“no_slot”).",
     );

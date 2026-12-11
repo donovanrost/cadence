@@ -1,7 +1,6 @@
-import type { MissionId } from "@/api/index.ts";
-import { decoders as d, request, type ApiResult, type Decoded, type Reader } from "@/api/index.ts";
-import { shortWhen } from "@/features/scheduling/index.ts";
-import { passReader, passSpacecraft, passStation, type Pass } from "./api.ts";
+import { decoders as d, type Decoded, type Reader } from "@/api/index.ts";
+import { formatWhen } from "@/ui";
+import { passReader, passSpacecraft, passStation, type Pass } from "./api/passes.ts";
 
 /**
  * U78 (api): a contact started by hand, with no reservation, as a `booked: false` row of
@@ -47,22 +46,9 @@ export const passOrContactReader: Reader<Pass | HandStartedContact> = (value, pa
 export const isHandStarted = (row: Pass | HandStartedContact): row is HandStartedContact =>
   row.booked === false;
 
-/** `GET /passes/:id` for any id ?contact= can carry: reservation, scheduled or realized (U78). */
-export function fetchPassOrContact(
-  missionId: MissionId,
-  id: string,
-  signal?: AbortSignal,
-): Promise<ApiResult<Pass | HandStartedContact>> {
-  return request(
-    `/missions/${encodeURIComponent(missionId)}/passes/${encodeURIComponent(id)}`,
-    passOrContactReader,
-    signal ? { signal } : {},
-  );
-}
-
 /** ux U78: the drawer's line for a contact Cadence closed because it never went live, else null. */
 export function neverLiveLine(c: HandStartedContact, today: string): string | null {
   return c.not_started === true && c.ends_at !== null
-    ? `Closed by Cadence at ${shortWhen(c.ends_at, today)}: it never went live.`
+    ? `Closed by Cadence at ${formatWhen(c.ends_at, today)}: it never went live.`
     : null;
 }

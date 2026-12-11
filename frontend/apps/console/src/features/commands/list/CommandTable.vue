@@ -3,7 +3,7 @@ import { RouterLink } from "vue-router";
 import { expiredRowLabel } from "../groups/expiryReader.ts";
 import { formatRelative, plural, useNow, ApTable, ApTag, type ApColumn } from "@/ui";
 import { groupBlockedLine, type StationLookup } from "@/features/contacts/readiness.ts";
-import type { GroupRow } from "../groups/api.ts";
+import type { GroupRow } from "../groups/api/index.ts";
 import { statusTag, type PersonName } from "../groups/words.ts";
 import { priorityTag } from "../priority.ts";
 

@@ -3,15 +3,19 @@ import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
 import { useRemoteQuery } from "@/api";
 import { useMissionScope } from "@/shell";
-import { ApBreadcrumb, ApButton, ApPageHeader, ApRemote, useInPlaceSwap, type ApCrumb } from "@/ui";
+import {
+  ApBreadcrumb,
+  ApButton,
+  ApPageHeader,
+  ApRemote,
+  useInPlaceSwap,
+  type ApCrumb,
+  craftName,
+} from "@/ui";
 import RequirementEditor from "./RequirementEditor.vue";
 import RequirementView from "./RequirementView.vue";
-import {
-  fetchRequirement,
-  fetchRequirementSchema,
-  REQUIREMENT_EDIT,
-  windowText,
-} from "./requirements.ts";
+import { REQUIREMENT_EDIT, windowText } from "./requirements.ts";
+import { fetchRequirement, fetchRequirementSchema } from "./api/index.ts";
 
 /** Contact planning › one one-off requirement (ux ContactPlanning.md P4; api fb7510be). */
 const route = useRoute("setup.contact-planning.requirement");
@@ -51,7 +55,7 @@ const title = computed(() => {
   if (isNew.value) return "New requirement";
   const s = state.value;
   return s.status === "ready"
-    ? `${s.value.spacecraft.name ?? "Unknown spacecraft"} · ${windowText(s.value.content)}`
+    ? `${craftName(s.value.spacecraft.name)} · ${windowText(s.value.content)}`
     : "Requirement";
 });
 const crumbs = computed((): readonly ApCrumb[] => [

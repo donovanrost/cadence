@@ -38,7 +38,7 @@ describe("isPlanSuperseded", () => {
 
 describe("byAuthor (ux, api af0279d1)", () => {
   it("names a person, marks a system run as automatic, and says nothing when unknown", async () => {
-    const { byAuthor } = await import("./api.ts");
+    const { byAuthor } = await import("./api/index.ts");
     expect(byAuthor({ kind: "user", id: "u", name: "Cadence Administrator" })).toBe(
       " by Cadence Administrator",
     );
@@ -59,7 +59,7 @@ describe("byAuthor (ux, api af0279d1)", () => {
 
 describe("draftedByOther (ux K1 drafter line)", () => {
   it("names someone else's or the system's draft, never your own", async () => {
-    const { draftedByOther } = await import("./api.ts");
+    const { draftedByOther } = await import("./api/index.ts");
     const row = (author: Parameters<typeof draftedByOther>[0]["author"]) =>
       ({
         id: "p",

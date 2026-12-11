@@ -12,6 +12,7 @@ defmodule Cadence.Runtime.SnapshotUnderLoadTest do
 
   import Cadence.TestSupport.TCPContactFixture
 
+  alias Cadence.Runtime
   alias Cadence.Runtime.MissionRuntime
 
   test "a busy projector doesn't terminate the provider: the snapshot returns, naming the unavailable part" do
@@ -45,8 +46,7 @@ defmodule Cadence.Runtime.SnapshotUnderLoadTest do
 
     {micros, result} =
       :timer.tc(fn ->
-        Cadence.path_runtime_snapshot(
-          c.organization_id,
+        Runtime.path_runtime_snapshot(
           c.mission_id,
           c.realized_contact_id,
           c.path_id
@@ -83,7 +83,7 @@ defmodule Cadence.Runtime.SnapshotUnderLoadTest do
     on_exit(fn -> if Process.alive?(combiner), do: :sys.resume(combiner) end)
 
     {micros, result} =
-      :timer.tc(fn -> Cadence.realized_contact_snapshot(c.mission_id, c.realized_contact_id) end)
+      :timer.tc(fn -> Runtime.realized_contact_snapshot(c.mission_id, c.realized_contact_id) end)
 
     assert {:error, :snapshot_timeout} = result
     assert micros < 5_000_000

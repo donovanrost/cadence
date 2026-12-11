@@ -60,18 +60,6 @@ defmodule Cadence.Dashboards.Management do
     end
   end
 
-  @spec list_deployments(binary(), binary(), binary()) :: [DashboardDeployment.t()]
-  def list_deployments(organization_id, mission_id, dashboard_id) do
-    DashboardDeployment
-    |> where(
-      [deployment],
-      deployment.organization_id == ^organization_id and deployment.mission_id == ^mission_id and
-        deployment.dashboard_id == ^dashboard_id
-    )
-    |> order_by([deployment], desc: deployment.inserted_at)
-    |> Repo.all()
-  end
-
   @spec create_share(binary(), binary(), binary(), map(), keyword()) ::
           {:ok, DashboardShare.t()} | {:error, term()}
   def create_share(organization_id, mission_id, dashboard_id, runtime_context, opts \\ []) do
@@ -93,18 +81,6 @@ defmodule Cadence.Dashboards.Management do
       |> DashboardShare.changeset(attrs)
       |> Repo.insert()
     end
-  end
-
-  @spec list_shares(binary(), binary(), binary()) :: [DashboardShare.t()]
-  def list_shares(organization_id, mission_id, dashboard_id) do
-    DashboardShare
-    |> where(
-      [share],
-      share.organization_id == ^organization_id and share.mission_id == ^mission_id and
-        share.dashboard_id == ^dashboard_id
-    )
-    |> order_by([share], desc: share.inserted_at)
-    |> Repo.all()
   end
 
   @spec fetch_active_share(binary(), binary(), binary()) ::
@@ -278,20 +254,6 @@ defmodule Cadence.Dashboards.Management do
     Document.replace_placements(document, placements)
   end
 
-  @spec library_usage(binary(), binary(), DashboardLibraryItem.t()) :: map()
-  def library_usage(organization_id, mission_id, %DashboardLibraryItem{} = item) do
-    consumers =
-      organization_id
-      |> DocumentStore.list_documents(mission_id)
-      |> Enum.flat_map(&document_library_consumers(&1, item))
-
-    %{
-      consumer_count: length(consumers),
-      outdated_count: Enum.count(consumers, & &1.update_available?),
-      consumers: consumers
-    }
-  end
-
   @spec create_playlist(binary(), binary(), map(), keyword()) ::
           {:ok, DashboardPlaylist.t()} | {:error, term()}
   def create_playlist(organization_id, mission_id, attrs, opts \\ []) do
@@ -457,27 +419,6 @@ defmodule Cadence.Dashboards.Management do
     case Repo.update(changeset) do
       {:ok, struct} -> struct
       {:error, changeset} -> Repo.rollback(changeset)
-    end
-  end
-
-  defp document_library_consumers(document, item) do
-    Enum.flat_map(document.placements, &library_consumer(&1, document, item))
-  end
-
-  defp library_consumer(placement, document, item) do
-    if placement.library_widget_id == item.dashboard_library_item_id do
-      [
-        %{
-          dashboard_id: document.dashboard_id,
-          dashboard_name: document.name,
-          placement_id: placement.placement_id,
-          version: placement.library_version,
-          latest_version: item.latest_version,
-          update_available?: placement.library_version < item.latest_version
-        }
-      ]
-    else
-      []
     end
   end
 

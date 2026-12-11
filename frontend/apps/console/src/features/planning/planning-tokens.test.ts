@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { computed, defineComponent, h } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 import { missionId } from "@/api/index.ts";
-import type { PlanningSummary } from "./api.ts";
+import type { PlanningSummary } from "./api/index.ts";
 import PolicyTab from "./PolicyTab.vue";
 import RequirementScreen from "./RequirementScreen.vue";
 import RequirementsTab from "./RequirementsTab.vue";

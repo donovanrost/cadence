@@ -4,7 +4,7 @@ import { useRoute } from "vue-router";
 import { TakeoverHeader } from "@/shell/index.ts";
 import { ApPageHeader, ApRemote, ApStationBar, ApTag } from "@/ui";
 import { useCommandAccess } from "../access.ts";
-import type { Group } from "../groups/show.ts";
+import type { Group } from "../groups/api/index.ts";
 import { statusTag } from "../groups/words.ts";
 import ApproveView from "./ApproveView.vue";
 import UplinkView from "./UplinkView.vue";

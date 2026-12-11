@@ -6,7 +6,7 @@ import {
   pointId as pointIdReader,
 } from "@/api/index.ts";
 import { latestMark, pointsReader } from "./api.ts";
-import { spacecraftRow } from "@/features/fleet/index.ts";
+import { spacecraftRow } from "@/features/fleet/fixtures.test-support.ts";
 import type { History } from "@/features/investigate/index.ts";
 import { cappedLine, latestRows, plotView } from "./plot.ts";
 import { MAX_SERIES, parseSelection, selectionQuery, seriesOf, STYLES } from "./selection.ts";

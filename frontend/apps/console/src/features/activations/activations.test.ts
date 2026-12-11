@@ -1,19 +1,17 @@
 import { describe, expect, it } from "vite-plus/test";
 import { missionId as missionIdReader } from "@/api/index.ts";
 import type { ApiError } from "@/api";
+import { applyCodes, fetchActivations, type ActivationRequest } from "./api/index.ts";
 import {
-  applyCodes,
   applySentence,
   decidedLine,
   decideFailure,
   decisionLine,
   decisionText,
-  fetchActivations,
   notApplied,
   requestedLine,
   resumeFailure,
-  type ActivationRequest,
-} from "./api.ts";
+} from "./decisionWords.ts";
 
 /** Fixtures: plans/activations.md (proposed 11-13). */
 const request: ActivationRequest = {

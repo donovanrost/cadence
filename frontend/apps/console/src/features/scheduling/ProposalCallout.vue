@@ -3,8 +3,8 @@ import type { MissionId } from "@/api/index.ts";
 import type { RouteLocationRaw } from "vue-router";
 import { computed } from "vue";
 import { useRemoteQuery } from "@/api";
-import { ApCallout, plural } from "@/ui";
-import { byAuthor, fetchRepair, stationCode, type PlanSummary } from "./api.ts";
+import { ApCallout, plural, formatHourMinute } from "@/ui";
+import { byAuthor, fetchRepair, stationCode, type PlanSummary } from "./api/index.ts";
 
 /**
  * U28: K1 never opens a repair proposal; it says one is open for the day and links to K2, which
@@ -34,7 +34,7 @@ const moves = computed(() => {
   return `${parts.join(", ")}${off.length > 0 ? ` off ${off.join(", ")}` : ""}`;
 });
 const proposed = computed(() => {
-  return `proposed ${props.proposal.updated_at.slice(11, 16)}Z${byAuthor(props.proposal.author)}`;
+  return `proposed ${formatHourMinute(props.proposal.updated_at)}${byAuthor(props.proposal.author)}`;
 });
 const to = computed((): RouteLocationRaw | null =>
   repairOf.value

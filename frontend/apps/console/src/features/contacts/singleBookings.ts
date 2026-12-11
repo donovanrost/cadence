@@ -1,26 +1,21 @@
-import type { MissionId } from "@/api/index.ts";
 import {
   decoders as d,
-  request,
   spacecraftRef,
   stationRef,
-  type ApiResult,
   type Decoded,
   type Reader,
 } from "@/api/index.ts";
-import { formatHourMinute, formatShort } from "@/ui";
+import { formatCountdown, formatHourMinute, formatShort, formatWhen } from "@/ui";
 import { reasonWords } from "@/features/scheduling/booking-state.ts";
-import { passReader } from "./api.ts";
+import { passReader } from "./api/passes.ts";
 import { listenerOverlapKey } from "./listenerOverlap.ts";
 import { offerGeometry } from "@/features/scheduling/geometry.ts";
 
 /**
  * §11 L15 single bookings outside a plan (proposal plans/single-bookings.md; ux Contacts.md § Book a
  * pass). Search over the spacecraft's ready routes, reserve one offer by its signed token
- * (idempotent), release through the pass's usual Release. Live since api 1ef9e85ef (qa's live
- * check 11-13); flip back to false to hide the entries.
+ * (idempotent), release through the pass's usual Release.
  */
-export const SINGLE_BOOKINGS_LIVE = true;
 
 /** The provider's own cost, passed through (search.ex); anything but a number reads as unknown. */
 const costReader: Reader<number | null> = (value) => (typeof value === "number" ? value : null);
@@ -110,28 +105,6 @@ export type SearchInput = Readonly<{
   routeKeys: readonly string[];
 }>;
 
-const base = (missionId: MissionId) => `/missions/${encodeURIComponent(missionId)}/single-bookings`;
-
-export function searchOffers(missionId: MissionId, input: SearchInput): Promise<ApiResult<Search>> {
-  return request(`${base(missionId)}/search`, searchReader, {
-    method: "POST",
-    body: {
-      spacecraft_id: input.spacecraftId,
-      from: input.from.toISOString(),
-      to: input.to.toISOString(),
-      direction: input.direction,
-      ...(input.routeKeys.length ? { route_keys: input.routeKeys } : {}),
-    },
-  });
-}
-
-export function reserveOffer(missionId: MissionId, token: string, note: string) {
-  return request(base(missionId), reserveReader, {
-    method: "POST",
-    body: { token, ...(note.trim() ? { note: note.trim() } : {}) },
-  });
-}
-
 const clock = (iso: string) => formatHourMinute(new Date(iso)).replace(/Z$/, "");
 /** "SVA Svalbard · Northlight · 03:10Z–03:19Z" pieces (§4). */
 /** ux U69 A16a: the station, then the antenna's label as given ('Svalbard · Antenna SG2'). */
@@ -166,11 +139,10 @@ export function offerBlocked(o: Offer, now: Date): string | null {
   return null;
 }
 
-/** `EXPIRES T−14:32`; `soon` under 2 min (caution). */
+/** `Expires T−00:14:32`; `soon` under 2 min (caution). */
 export function expiryWords(o: Offer, now: Date): { text: string; soon: boolean } {
   const s = Math.max(0, Math.round((Date.parse(o.expires_at) - now.getTime()) / 1000));
-  const text = `Expires T−${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
-  return { text, soon: s < 120 };
+  return { text: `Expires ${formatCountdown(o.expires_at, now)}`, soon: s < 120 };
 }
 
 /** "Book EARENDIL-312 · SVA 03:10Z–03:19Z with Northlight, with an uplink." */
@@ -234,8 +206,7 @@ export function offPlanLine(
 ): string | null {
   if (!offPlan) return null;
   const iso = offPlan.booked_at;
-  const today = iso.slice(0, 10) === now.toISOString().slice(0, 10);
-  const when = `${today ? "" : `${iso.slice(5, 10)} `}${iso.slice(11, 16)}Z`;
+  const when = formatWhen(iso, now);
   const by = offPlan.booked_by?.name ? ` by ${offPlan.booked_by.name}` : "";
   const note = offPlan.note ? `: “${offPlan.note}”` : "";
   return `Booked outside a plan${by} at ${when}${note} · doesn't count toward contact rules.`;

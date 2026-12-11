@@ -1,13 +1,14 @@
+import { decoders as d, spacecraftRef, type Decoded } from "@/api";
 import {
-  decoders as d,
-  request,
-  spacecraftRef,
-  type ApiResult,
-  type Decoded,
-  type MissionId,
-} from "@/api";
-import { formatCount } from "@/ui";
-import type { PlanDetail } from "./api.ts";
+  formatCount,
+  formatIsoDay,
+  formatMonthDay,
+  formatHourMinuteRange,
+  formatWhen,
+  formatSpan,
+  isSameUtcDay,
+} from "@/ui";
+import type { PlanDetail } from "./api/index.ts";
 import { expiredLine, expiredReader, noWindow, type Expired } from "./lifecycle.ts";
 
 /**
@@ -91,22 +92,9 @@ export type PlanHistory = Decoded<typeof planHistoryReader>;
 export type VersionRow = PlanHistory["versions"][number];
 export type DecisionRow = PlanHistory["decisions"][number];
 
-export function fetchPlanHistory(
-  missionId: MissionId,
-  planId: string,
-  signal?: AbortSignal,
-): Promise<ApiResult<PlanHistory>> {
-  return request(
-    `/missions/${encodeURIComponent(missionId)}/contact-plans/${encodeURIComponent(planId)}/history`,
-    planHistoryReader,
-    signal ? { signal } : {},
-  );
-}
-
 /** `02:44Z` today, else `11-13 02:44Z` (§4). */
 export function when(iso: string, now: Date = new Date()): string {
-  const time = `${iso.slice(11, 16)}Z`;
-  return iso.slice(0, 10) === now.toISOString().slice(0, 10) ? time : `${iso.slice(5, 10)} ${time}`;
+  return formatWhen(iso, now);
 }
 
 /** A person or service by name; Cadence's planner as "Cadence" (U73). */
@@ -193,12 +181,12 @@ export function gapWindow(
   w: Readonly<{ from: string; to: string }>,
   planDay: string | null,
 ): string {
-  const toDay = new Date(Date.parse(w.to) - 1).toISOString().slice(0, 10);
-  const onDay = planDay !== null && w.from.slice(0, 10) === planDay && toDay === planDay;
-  const at = (iso: string) => `${iso.slice(11, 16)}`;
-  return onDay
-    ? `${at(w.from)}–${at(w.to)}Z`
-    : `${w.from.slice(5, 10)} ${at(w.from)}–${w.to.slice(5, 10)} ${at(w.to)}Z`;
+  const toDay = formatIsoDay(new Date(Date.parse(w.to) - 1));
+  const onDay = planDay !== null && formatIsoDay(w.from) === planDay && toDay === planDay;
+  if (onDay) return formatHourMinuteRange(w.from, w.to);
+  return isSameUtcDay(w.from, w.to)
+    ? `${formatMonthDay(w.from)} ${formatHourMinuteRange(w.from, w.to)}`
+    : formatSpan(w.from, w.to);
 }
 
 export function gapText(g: Gap, planDay: string | null = null): string {

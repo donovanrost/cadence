@@ -1,5 +1,6 @@
 import type { Pass } from "@/features/contacts/index.ts";
-import { shortWhen, stationCode, type Repair } from "@/features/scheduling/index.ts";
+import { formatWhen } from "@/ui";
+import { stationCode, type Repair } from "@/features/scheduling/index.ts";
 
 export type CoveredPass = NonNullable<Repair["diff"]>["covered"][number];
 
@@ -15,10 +16,10 @@ export function coveredLine(
   spacecraft: string,
   today: string,
 ): string {
-  const lost = `${spacecraft} · ${stationCode(c.station)} ${shortWhen(c.starts_at, today)}`;
+  const lost = `${spacecraft} · ${stationCode(c.station)} ${formatWhen(c.starts_at, today)}`;
   const by = bookings.find((p) => p.id === c.covered_by);
   const where = by
-    ? ` · ${by.station.code ?? by.station.ref ?? "—"} ${shortWhen(by.starts_at, today)}`
+    ? ` · ${by.station.code ?? by.station.ref ?? "—"} ${formatWhen(by.starts_at, today)}`
     : "";
   return `${lost} · covered by a separate booking${where}`;
 }

@@ -13,8 +13,8 @@ import {
   formatAbsolute,
   useNow,
   type ApColumn,
+  PagedMore,
 } from "@/ui";
-import OrbitPagedFooter from "./OrbitPagedFooter.vue";
 import {
   fetchCurrentElementSet,
   fetchElementSetPage,
@@ -109,13 +109,12 @@ const received = (s: ElementSet) => formatAbsolute(new Date(s.received_at));
                 <template #cell-norad="{ row }">{{ row.norad_id ?? "Not in the set" }}</template>
                 <template #cell-received="{ row }">{{ received(row) }}</template>
                 <template #footer>
-                  <OrbitPagedFooter
+                  <PagedMore
+                    :query="history"
                     :shown="page.items.length"
                     :has-more="page.next !== null"
-                    :loading="history.moreBusy.value"
-                    :error="history.moreError.value"
-                    no-more="No older element sets"
-                    @more="history.more"
+                    end-reason="No older element sets"
+                    class="border-t border-hairline px-4 py-2.5"
                   />
                 </template>
               </ApTable>

@@ -17,6 +17,7 @@ defmodule Cadence.MissionModels.ReimportSeparationTest do
   alias Cadence.Auth.Scope
   alias Cadence.Catalog
   alias Cadence.Catalog.{Actor, ImportRunRow, Reimport}
+  alias Cadence.MissionModelFixtures
   alias Cadence.MissionModels
   alias Cadence.MissionModels.Comparison
   alias Cadence.Reads.MissionModelApprovals
@@ -136,7 +137,11 @@ defmodule Cadence.MissionModels.ReimportSeparationTest do
     do: MissionModels.approve_revision(scope, c.mid, model, report["comparison_report_id"])
 
   defp compare!(c, model) do
-    {:ok, report} = Comparison.run(c.org, c.mid, model, "reimport-binding", 1)
+    {:ok, report} =
+      Comparison.run(c.org, c.mid, model, "reimport-binding", 1,
+        baseline_revision_id: MissionModelFixtures.active_baseline(c.org, c.mid, model)
+      )
+
     report
   end
 

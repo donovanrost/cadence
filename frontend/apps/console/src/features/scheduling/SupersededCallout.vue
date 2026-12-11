@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { ApCallout, formatAbsolute } from "@/ui";
 import { isKnown } from "@/api";
-import type { Superseded } from "./api.ts";
+import type { Superseded } from "./api/index.ts";
 
 type SupersededReason = Exclude<Superseded["reason"], Readonly<{ unrecognized: string }>>;
 

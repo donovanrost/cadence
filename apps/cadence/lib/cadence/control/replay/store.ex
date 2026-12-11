@@ -57,31 +57,6 @@ defmodule Cadence.Control.Replay.Store do
     |> Enum.map(&ReplayTelemetrySampleRow.to_domain/1)
   end
 
-  @doc false
-  @spec telemetry_comparison_samples(binary()) :: [map()]
-  def telemetry_comparison_samples(replay_run_id) when is_binary(replay_run_id) do
-    ReplayTelemetrySampleRow
-    |> where([sample_row], sample_row.replay_run_id == ^replay_run_id)
-    |> order_by([sample_row],
-      asc: sample_row.evidence_id,
-      asc: sample_row.point_id,
-      asc: sample_row.sample_id
-    )
-    |> Repo.all()
-    |> Enum.map(fn row ->
-      sample = ReplayTelemetrySampleRow.to_domain(row)
-
-      %{
-        evidence_id: sample.evidence_id,
-        point_id: sample.point_id,
-        sample_id: sample.sample_id,
-        raw_value: sample.raw_value,
-        engineering_value: sample.engineering_value,
-        quality_state: Atom.to_string(sample.quality_state)
-      }
-    end)
-  end
-
   @spec managed_capability_records(binary(), keyword()) :: [ManagedCapabilityRecord.t()]
   def managed_capability_records(replay_run_id, opts \\ [])
       when is_binary(replay_run_id) and is_list(opts) do

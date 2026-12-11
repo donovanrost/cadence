@@ -214,6 +214,26 @@ defmodule Cadence.Contacts.ContactStore do
     end
   end
 
+  @doc "Realized contacts of a mission by id in one query: `%{realized_contact_id => contact}`."
+  @spec fetch_realized_many(binary(), binary(), [binary()]) :: %{binary() => RealizedContact.t()}
+  def fetch_realized_many(_organization_id, _mission_id, []), do: %{}
+
+  def fetch_realized_many(organization_id, mission_id, ids) when is_list(ids) do
+    ids
+    |> Enum.uniq()
+    |> Enum.chunk_every(500)
+    |> Enum.flat_map(fn chunk ->
+      RealizedContactRow
+      |> where(
+        [row],
+        row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+          row.realized_contact_id in ^chunk
+      )
+      |> Repo.all()
+    end)
+    |> Map.new(&{&1.realized_contact_id, RealizedContactRow.to_domain(&1)})
+  end
+
   @spec list_realized(binary()) :: [RealizedContact.t()]
   def list_realized(mission_id) when is_binary(mission_id) do
     RealizedContactRow

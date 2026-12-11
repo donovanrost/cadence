@@ -29,7 +29,7 @@
   font-size: var(--text-xs);
 }
 
-/* Live edge: the now-line. White when receiving, stale/caution when the stream isn't. */
+/* Live edge: the now-line. Reads as live while the socket is, stale when it isn't. */
 .telemetry-chart-live-edge {
   position: absolute;
   z-index: 5;
@@ -81,20 +81,10 @@
   line-height: 1;
 }
 
-.telemetry-chart-live-edge[data-live-stream-state="connecting"] {
-  color: var(--color-text-4);
-}
-
-.telemetry-chart-live-edge[data-live-stream-state="paused"],
-.telemetry-chart-live-edge[data-live-stream-state="delayed"] {
+.telemetry-chart-live-edge[data-live-stream-state="stale"] {
   color: var(--color-stale-text);
 }
 
-.telemetry-chart-live-edge[data-live-stream-state="degraded"] {
-  color: var(--color-caution-text);
-}
-
-.telemetry-chart-live-edge[data-live-stream-state="paused"] .telemetry-chart-live-edge-beacon,
-.telemetry-chart-live-edge[data-live-stream-state="degraded"] .telemetry-chart-live-edge-beacon {
+.telemetry-chart-live-edge[data-live-stream-state="stale"] .telemetry-chart-live-edge-beacon {
   background: currentColor;
 }

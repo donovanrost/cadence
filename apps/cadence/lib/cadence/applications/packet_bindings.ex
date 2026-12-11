@@ -1,6 +1,6 @@
 defmodule Cadence.Applications.PacketBindings do
   @moduledoc """
-  Host-owned persistence and validation boundary for shareable packet inputs.
+  Cadence-owned persistence and validation boundary for shareable packet inputs.
 
   An APID participates in packet selection, but this context deliberately has
   no cross-application uniqueness rule. Exact installation, capability, packet
@@ -17,7 +17,7 @@ defmodule Cadence.Applications.PacketBindings do
     ApplicationInstallation,
     ApplicationInstallations,
     ConfigurationLock,
-    HostContext,
+    ConsoleContext,
     PacketBinding,
     PacketBindingConfiguration,
     PacketBindingResource,
@@ -44,17 +44,17 @@ defmodule Cadence.Applications.PacketBindings do
           input_definition: PacketInputDefinition.t()
         }
 
-  @spec list(Scope.t(), HostContext.t(), binary(), keyword()) ::
+  @spec list(Scope.t(), ConsoleContext.t(), binary(), keyword()) ::
           {:ok, [PacketBindingConfiguration.t()]} | {:error, term()}
   def list(
         %Scope{} = current_scope,
-        %HostContext{} = host_context,
+        %ConsoleContext{} = console_context,
         application_installation_id,
         opts \\ []
       )
       when is_binary(application_installation_id) and is_list(opts) do
     with {:ok, %ApplicationInstallation{} = installation} <-
-           fetch_scoped_installation(current_scope, host_context, application_installation_id) do
+           fetch_scoped_installation(current_scope, console_context, application_installation_id) do
       configurations =
         ConfigurationRow
         |> where(
@@ -70,18 +70,24 @@ defmodule Cadence.Applications.PacketBindings do
     end
   end
 
-  @spec preview(Scope.t(), HostContext.t(), binary(), map()) ::
+  @spec preview(Scope.t(), ConsoleContext.t(), binary(), map()) ::
           {:ok, preview()} | {:error, term()}
   def preview(
         %Scope{} = current_scope,
-        %HostContext{} = host_context,
+        %ConsoleContext{} = console_context,
         application_installation_id,
         attrs
       )
       when is_binary(application_installation_id) and is_map(attrs) do
     with {:ok, %ApplicationInstallation{} = installation} <-
-           fetch_scoped_installation(current_scope, host_context, application_installation_id) do
-      preview_installation(current_scope.organization_id, host_context, installation, attrs, nil)
+           fetch_scoped_installation(current_scope, console_context, application_installation_id) do
+      preview_installation(
+        current_scope.organization_id,
+        console_context,
+        installation,
+        attrs,
+        nil
+      )
     end
   end
 
@@ -113,10 +119,10 @@ defmodule Cadence.Applications.PacketBindings do
     end)
     |> Enum.reduce_while({:ok, []}, fn {input, attrs, telemetry}, {:ok, rows} ->
       installation = Map.fetch!(installations, input.application_installation_id)
-      host = HostContext.spacecraft(mission, input.spacecraft_id)
+      context = ConsoleContext.spacecraft(mission, input.spacecraft_id)
 
       with {:ok, desired} <-
-             resync_configuration(host, installation, input, attrs, telemetry, endpoints),
+             resync_configuration(context, installation, input, attrs, telemetry, endpoints),
            {:ok, updated} <- resync_configuration_rows(input, desired) do
         {:cont, {:ok, if(updated, do: [updated | rows], else: rows)}}
       else
@@ -125,13 +131,13 @@ defmodule Cadence.Applications.PacketBindings do
     end)
   end
 
-  defp resync_configuration(_host, _installation, _input, _attrs, nil, _endpoints),
+  defp resync_configuration(_context, _installation, _input, _attrs, nil, _endpoints),
     do: {:error, :spacecraft_configuration_catalog_not_loaded}
 
-  defp resync_configuration(host, installation, input, attrs, telemetry, endpoints) do
+  defp resync_configuration(context, installation, input, attrs, telemetry, endpoints) do
     with {:ok, definition} <- resolve_input_definition(installation, attrs),
          :ok <- validate_expected_version(input, attrs),
-         {:ok, source} <- resync_endpoint(host, attrs.source_endpoint_ref, endpoints),
+         {:ok, source} <- resync_endpoint(context, attrs.source_endpoint_ref, endpoints),
          {:ok, bindings} <-
            selected_bindings(telemetry.catalog_revision, telemetry, definition, attrs, source),
          :ok <- validate_cardinality(definition, bindings) do
@@ -139,12 +145,12 @@ defmodule Cadence.Applications.PacketBindings do
     end
   end
 
-  defp resync_endpoint(_host, nil, _endpoints),
+  defp resync_endpoint(_context, nil, _endpoints),
     do: {:error, :packet_binding_source_endpoint_required}
 
-  defp resync_endpoint(host, id, endpoints) do
+  defp resync_endpoint(context, id, endpoints) do
     with {:ok, endpoint} <- Map.fetch(endpoints, id),
-         :ok <- endpoint_matches_host(endpoint, host) do
+         :ok <- endpoint_matches_context(endpoint, context) do
       {:ok, endpoint.source_endpoint_id}
     else
       :error -> {:error, :source_endpoint_not_found}
@@ -238,7 +244,7 @@ defmodule Cadence.Applications.PacketBindings do
     end)
   end
 
-  defp preview_installation(organization_id, host_context, installation, attrs, telemetry) do
+  defp preview_installation(organization_id, console_context, installation, attrs, telemetry) do
     with {:ok, input_definition} <- resolve_input_definition(installation, attrs),
          {:ok, existing} <-
            fetch_existing(installation.application_installation_id, input_definition),
@@ -246,7 +252,7 @@ defmodule Cadence.Applications.PacketBindings do
          {:ok, bindings} <-
            resolve_catalog_bindings(
              organization_id,
-             host_context,
+             console_context,
              input_definition,
              attrs,
              telemetry
@@ -261,39 +267,43 @@ defmodule Cadence.Applications.PacketBindings do
     end
   end
 
-  @spec replace(Scope.t(), HostContext.t(), binary(), map()) ::
+  @spec replace(Scope.t(), ConsoleContext.t(), binary(), map()) ::
           {:ok, PacketBindingConfiguration.t()} | {:error, term()}
   def replace(
         %Scope{} = current_scope,
-        %HostContext{} = host_context,
+        %ConsoleContext{} = console_context,
         application_installation_id,
         attrs
       )
       when is_binary(application_installation_id) and is_map(attrs) do
-    ConfigurationLock.run(current_scope.organization_id, host_context.mission_id, fn ->
+    ConfigurationLock.run(current_scope.organization_id, console_context.mission_id, fn ->
       with {:ok, %{configuration: desired}} <-
-             preview(current_scope, host_context, application_installation_id, attrs) do
+             preview(current_scope, console_context, application_installation_id, attrs) do
         persist_replacement(desired, attrs)
       end
     end)
     |> ScopedReadUpdates.publish_result(
       :spacecraft_configuration_changed,
       current_scope.organization_id,
-      host_context.mission_id
+      console_context.mission_id
     )
   end
 
-  @spec disable(Scope.t(), HostContext.t(), binary()) ::
+  @spec disable(Scope.t(), ConsoleContext.t(), binary()) ::
           {:ok, [PacketBindingConfiguration.t()]} | {:error, term()}
   def disable(
         %Scope{} = current_scope,
-        %HostContext{} = host_context,
+        %ConsoleContext{} = console_context,
         application_installation_id
       )
       when is_binary(application_installation_id) do
-    ConfigurationLock.run(current_scope.organization_id, host_context.mission_id, fn ->
+    ConfigurationLock.run(current_scope.organization_id, console_context.mission_id, fn ->
       with {:ok, %ApplicationInstallation{} = installation} <-
-             fetch_scoped_installation(current_scope, host_context, application_installation_id) do
+             fetch_scoped_installation(
+               current_scope,
+               console_context,
+               application_installation_id
+             ) do
         installation
         |> disable_installation_bindings_transaction()
         |> normalize_configuration_transaction()
@@ -302,7 +312,7 @@ defmodule Cadence.Applications.PacketBindings do
     |> ScopedReadUpdates.publish_result(
       :spacecraft_configuration_changed,
       current_scope.organization_id,
-      host_context.mission_id
+      console_context.mission_id
     )
   end
 
@@ -402,8 +412,8 @@ defmodule Cadence.Applications.PacketBindings do
 
   defp normalize_configuration_transaction({:error, reason}), do: {:error, reason}
 
-  defp fetch_scoped_installation(current_scope, host_context, installation_id) do
-    with {:ok, installations} <- ApplicationInstallations.list(current_scope, host_context),
+  defp fetch_scoped_installation(current_scope, console_context, installation_id) do
+    with {:ok, installations} <- ApplicationInstallations.list(current_scope, console_context),
          %ApplicationInstallation{lifecycle_state: :installed} = installation <-
            Enum.find(installations, &(&1.application_installation_id == installation_id)) do
       {:ok, installation}
@@ -468,7 +478,7 @@ defmodule Cadence.Applications.PacketBindings do
 
   defp resolve_catalog_bindings(
          organization_id,
-         %HostContext{mission_id: mission_id} = host_context,
+         %ConsoleContext{mission_id: mission_id} = console_context,
          %PacketInputDefinition{} = input_definition,
          attrs,
          preloaded
@@ -480,7 +490,7 @@ defmodule Cadence.Applications.PacketBindings do
            validate_source_endpoint(
              organization_id,
              mission_id,
-             host_context,
+             console_context,
              value(attrs, :source_endpoint_ref)
            ) do
       selected_bindings(revision, telemetry, input_definition, attrs, source_endpoint_ref)
@@ -511,13 +521,13 @@ defmodule Cadence.Applications.PacketBindings do
     end
   end
 
-  defp validate_source_endpoint(_organization_id, _mission_id, _host_context, nil),
+  defp validate_source_endpoint(_organization_id, _mission_id, _console_context, nil),
     do: {:error, :packet_binding_source_endpoint_required}
 
   defp validate_source_endpoint(
          organization_id,
          mission_id,
-         %HostContext{} = host_context,
+         %ConsoleContext{} = console_context,
          source_endpoint_ref
        )
        when is_binary(source_endpoint_ref) and source_endpoint_ref != "" do
@@ -527,24 +537,24 @@ defmodule Cadence.Applications.PacketBindings do
              mission_id,
              source_endpoint_ref
            ),
-         :ok <- endpoint_matches_host(endpoint, host_context) do
+         :ok <- endpoint_matches_context(endpoint, console_context) do
       {:ok, endpoint.source_endpoint_id}
     end
   end
 
-  defp validate_source_endpoint(_organization_id, _mission_id, _host_context, _source),
+  defp validate_source_endpoint(_organization_id, _mission_id, _console_context, _source),
     do: {:error, :packet_binding_source_endpoint_required}
 
-  defp endpoint_matches_host(%SourceEndpoint{}, %HostContext{placement: :mission}), do: :ok
-  defp endpoint_matches_host(%SourceEndpoint{spacecraft_id: nil}, %HostContext{}), do: :ok
+  defp endpoint_matches_context(%SourceEndpoint{}, %ConsoleContext{placement: :mission}), do: :ok
+  defp endpoint_matches_context(%SourceEndpoint{spacecraft_id: nil}, %ConsoleContext{}), do: :ok
 
-  defp endpoint_matches_host(
+  defp endpoint_matches_context(
          %SourceEndpoint{spacecraft_id: spacecraft_id},
-         %HostContext{placement: :spacecraft, spacecraft_id: spacecraft_id}
+         %ConsoleContext{placement: :spacecraft, spacecraft_id: spacecraft_id}
        ),
        do: :ok
 
-  defp endpoint_matches_host(%SourceEndpoint{}, %HostContext{}),
+  defp endpoint_matches_context(%SourceEndpoint{}, %ConsoleContext{}),
     do: {:error, :source_endpoint_belongs_to_other_spacecraft}
 
   defp selected_packet_ids(attrs) do

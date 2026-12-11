@@ -1,3 +1,4 @@
+import { formatIsoDay } from "@/ui";
 import type { RouteLocationRaw } from "vue-router";
 
 /**
@@ -15,7 +16,7 @@ export const planRoute = (p: PlanRef): RouteLocationRaw => ({
   name: "ops.contacts.plan",
   query: {
     plan: p.id,
-    ...(p.day ? { day: p.day.slice(0, 10) } : {}),
+    ...(p.day ? { day: formatIsoDay(p.day) } : {}),
     ...(p.version === null ? {} : { version: String(p.version) }),
   },
 });

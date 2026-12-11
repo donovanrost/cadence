@@ -86,7 +86,7 @@ Ops mode, `nav: "telemetry"`. Base `M` = `/console/:org/:mission`.
 | `M/telemetry/dashboards` | `ops.dashboards` (kept) | ops | **Directory**: Telemetry header with `Explore · Dashboards` tabs (`ApTabLinks`), search, tag filter, starred/recent shortcuts, `ApTable` (Name link · Tags/Folder · Bound to · Updated by/when), row `⋯` (Star, Duplicate, Archive/Restore, Settings, Export), primary `New dashboard`. Archived toggle |
 | `M/telemetry/dashboards/new` | `ops.dashboards.new` | ops | **New**: a small focused page: name, description, or import JSON. Clone arrives as `?from=:id` |
 | `M/telemetry/dashboards/:id` | `ops.dashboard` | takeover | **Viewer** (ux spec). Query: `from`, `to`, `spacecraft`, `refresh`, `kiosk=1`, `edit=1`. `⋯` holds Versions (sheet), Share, Snapshot, Save as copy, Export, Kiosk, Settings, Diagnostics |
-| `M/telemetry/dashboards/:id/edit` | — | — | Redirect → viewer `?edit=1` (user decision) |
+| `M/telemetry/dashboards/:id/edit` | — | — | Removed (2026-12-09); edit mode is the viewer's `?edit=1` |
 | `M/telemetry/dashboards/:id/settings/:tab?` | `ops.dashboard.settings` | ops | **Settings**: tabs General (name, description, tags, defaults), Sharing (shares + snapshots), Activity, Diagnostics |
 | `M/telemetry/dashboards/library` | `ops.dashboards.library` | ops | **Library** of reusable widgets |
 | `M/telemetry/dashboards/playlists` | `ops.dashboards.playlists` | ops | **Playlists** directory + editor |

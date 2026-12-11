@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { useDebounce } from "@/debounce.ts";
 import type { MissionId } from "@/api/index.ts";
 import type { SpacecraftId } from "@/api/index.ts";
-import { computed, nextTick, onScopeDispose, ref, watch } from "vue";
+import { computed, nextTick, ref, watch } from "vue";
 import { useRemoteQuery } from "@/api/index.ts";
 import { ApButton, ApField, ApRemote } from "@/ui";
 import { fetchPoints, type TelemetryPoint } from "@/features/telemetry/index.ts";
@@ -22,13 +23,9 @@ const open = ref(false);
 const root = ref<HTMLElement | null>(null);
 const q = ref("");
 const term = ref("");
-let timer: ReturnType<typeof setTimeout> | null = null;
+const debounce = useDebounce(150);
 watch(q, (v) => {
-  if (timer !== null) clearTimeout(timer);
-  timer = setTimeout(() => (term.value = v.trim()), 150);
-});
-onScopeDispose(() => {
-  if (timer !== null) clearTimeout(timer);
+  debounce.run(() => (term.value = v.trim()));
 });
 const results = useRemoteQuery(
   computed(() =>

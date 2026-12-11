@@ -10,7 +10,6 @@ const KIND: Readonly<Record<VersionRow["kind"], string>> = {
   create: "Created",
   save: "Saved",
   revert: "Restored",
-  migration: "Migrated",
 };
 const who = (r: VersionRow) =>
   r.saved_by?.name ?? (r.saved_by?.kind === "system" ? "Cadence" : "Someone");

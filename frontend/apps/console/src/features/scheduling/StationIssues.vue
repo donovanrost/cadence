@@ -1,8 +1,15 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { ApButton, ApStatusMark, plural } from "@/ui";
-import { stationCode, type PlanDetail } from "./api.ts";
-import { craftLabel, type SpacecraftName } from "./names.ts";
+import {
+  ApButton,
+  ApStatusMark,
+  plural,
+  craftName,
+  formatHourMinuteRange,
+  formatHourMinute,
+} from "@/ui";
+import { stationCode, type PlanDetail } from "./api/index.ts";
+import type { SpacecraftName } from "./names.ts";
 import type { StationHits, UnavailablePass } from "./unavailable.ts";
 
 /**
@@ -34,11 +41,11 @@ const groups = computed<Group[]>(() => {
   return [...map.values()].sort((a, b) => Number(b.blocking) - Number(a.blocking));
 });
 const passOf = (id: string) => props.plan.passes.find((p) => p.snapshot_id === id) ?? null;
-const hhmm = (t: string | null) => (t ? `${t.slice(11, 16)}Z` : "open-ended");
+const timeOrOpen = (t: string | null) => (t ? formatHourMinute(t) : "open-ended");
 /** B7 (ux on #588; U107's commas): a row's buttons are named by their pass: "Remove, EARENDIL-12, 17:00Z". */
 const rowName = (id: string) => {
   const p = passOf(id);
-  return `${craftLabel(props.nameOf(p?.spacecraft_id ?? null))}, ${hhmm(p?.starts_at ?? null)}`;
+  return `${craftName(props.nameOf(p?.spacecraft_id ?? null)?.name)}, ${timeOrOpen(p?.starts_at ?? null)}`;
 };
 function headline(g: Group): string {
   const first = g.hits[0];
@@ -48,8 +55,8 @@ function headline(g: Group): string {
   const w = first.window;
   const span = w
     ? w.to
-      ? ` ${w.from.slice(11, 16)}–${w.to.slice(11, 16)}Z`
-      : ` from ${hhmm(w.from)}, no end reported`
+      ? ` ${formatHourMinuteRange(w.from, w.to)}`
+      : ` from ${timeOrOpen(w.from)}, no end reported`
     : "";
   return g.blocking
     ? `${code} is down${span} (${first.kind || "unavailable"}) · ${plural(g.hits.length, "drafted pass", "drafted passes")} ${g.hits.length === 1 ? "falls" : "fall"} in it`
@@ -58,7 +65,7 @@ function headline(g: Group): string {
 const reportedAfter = (g: Group) => {
   const at = g.hits[0]?.window?.reported_at;
   return at && Date.parse(at) > Date.parse(props.plan.updated_at)
-    ? `Reported ${at.slice(11, 16)}Z, after this draft.`
+    ? `Reported ${formatHourMinute(at)}, after this draft.`
     : null;
 };
 </script>
@@ -85,8 +92,8 @@ const reportedAfter = (g: Group) => {
           class="flex flex-wrap items-center gap-2 font-mono text-sm"
         >
           <span class="flex-1 text-text-2">
-            {{ craftLabel(nameOf(passOf(h.snapshotId)?.spacecraft_id ?? null)) }}
-            {{ hhmm(passOf(h.snapshotId)?.starts_at ?? null) }}
+            {{ craftName(nameOf(passOf(h.snapshotId)?.spacecraft_id ?? null)?.name) }}
+            {{ timeOrOpen(passOf(h.snapshotId)?.starts_at ?? null) }}
           </span>
           <template v-if="editable && g.blocking">
             <ApButton

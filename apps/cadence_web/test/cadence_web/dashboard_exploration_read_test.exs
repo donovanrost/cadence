@@ -116,7 +116,7 @@ defmodule CadenceWeb.DashboardExplorationReadTest do
       "selected_source_binding_id" => "inspection-only-binding"
     }
 
-    before = Cadence.Dashboards.list_dashboard_summaries(c.org, c.mission)
+    before = Documents.list_summaries(c.org, c.mission)
     assert {:ok, prepared} = Exploration.prepare(c.scope, c.mission, params, c.opts)
 
     assert prepared.context.query ==
@@ -136,7 +136,7 @@ defmodule CadenceWeb.DashboardExplorationReadTest do
     assert prepared.request.document.metadata == %{ephemeral: true}
     refute Map.has_key?(prepared, :result)
     refute Map.has_key?(prepared, :selected_sample)
-    assert Cadence.Dashboards.list_dashboard_summaries(c.org, c.mission) == before
+    assert Documents.list_summaries(c.org, c.mission) == before
     refute_received {:read_explore, _, _, _, _, _}
 
     assert {:ok, read} = load(c, params)

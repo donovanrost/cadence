@@ -19,10 +19,11 @@ import SummaryPanel from "./SummaryPanel.vue";
 import TargetsPanel from "./TargetsPanel.vue";
 import { checkItem, move, moveTo, newItem, type StackItem } from "./stack.ts";
 import { queryFromRoute, resolveTargets, type TargetQuery } from "./targets.ts";
-import type { ComposeFields, Restored } from "./saved.ts";
+import type { ComposeFields } from "../api.ts";
+import type { Restored } from "./saved.ts";
 import { closeLabel, draftLine, savedWhen, useComposeDraft } from "./useComposeDraft.ts";
 import { useComposeRequest } from "./useComposeRequest.ts";
-import type { Preflight } from "../groups/api.ts";
+import type { Preflight } from "../groups/api/index.ts";
 import { groupsAt, spanText, targetRevisions } from "../groups/verifierGroups.ts";
 import { onlyFrom, resendFrom, useResend } from "./useResend.ts";
 

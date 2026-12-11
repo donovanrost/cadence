@@ -1,13 +1,12 @@
 defmodule Cadence.Architecture.DependencyBoundary do
   @moduledoc """
-  Finds root-facade, persistence-schema, cross-context schema, cross-plane, and
+  Finds persistence-schema, cross-context schema, cross-plane, and
   web-boundary dependency violations. There is no tolerated-debt baseline: any
   finding fails the architecture check.
   """
 
-  alias Cadence.Architecture.{ContextBoundary, DashboardBoundary, PlaneBoundary, WebBoundary}
+  alias Cadence.Architecture.{ContextBoundary, DashboardBoundary, PlaneBoundary}
 
-  @root_facade "lib/cadence.ex"
   @schema_prefix "lib/cadence/persistence/schemas/"
   @persistence_context ["lib/cadence/persistence.ex", "lib/cadence/persistence/"]
   @identity_context [
@@ -200,10 +199,7 @@ defmodule Cadence.Architecture.DependencyBoundary do
             | :dashboard_io_boundary
             | :plane_direction
             | :plane_internal
-            | :root_facade
             | :persistence_schema
-            | :web_catch_all
-            | :web_legacy_adapter
             | :unclassified_plane
             | :unclassified_context,
           required(:source) => String.t(),
@@ -238,8 +234,7 @@ defmodule Cadence.Architecture.DependencyBoundary do
       [] ->
         ContextBoundary.findings_for_edge(source, sink, label) ++
           DashboardBoundary.findings_for_edge(source, sink, label) ++
-          PlaneBoundary.findings_for_edge(source, sink, label) ++
-          WebBoundary.findings_for_edge(source, sink, label)
+          PlaneBoundary.findings_for_edge(source, sink, label)
 
       ownership_findings ->
         ownership_findings
@@ -248,9 +243,6 @@ defmodule Cadence.Architecture.DependencyBoundary do
 
   defp legacy_edge_findings(source, sink, label) do
     cond do
-      internal_cadence_source?(source) and sink == @root_facade ->
-        [finding(:root_facade, source, sink, label)]
-
       not persistence_context?(source) and String.starts_with?(sink, @schema_prefix) ->
         [finding(:persistence_schema, source, sink, label)]
 
@@ -297,18 +289,12 @@ defmodule Cadence.Architecture.DependencyBoundary do
   end
 
   defp internal_production_path?(path) do
-    path == @root_facade or String.starts_with?(path, "lib/cadence/") or
+    String.starts_with?(path, "lib/cadence/") or
       String.starts_with?(path, "lib/cadence_web/")
   end
 
   defp core_context_path?(path) do
-    path != @root_facade and String.starts_with?(path, "lib/cadence/")
-  end
-
-  defp internal_cadence_source?(source) do
-    source != @root_facade and
-      (String.starts_with?(source, "lib/cadence/") or
-         String.starts_with?(source, "lib/cadence_web/"))
+    String.starts_with?(path, "lib/cadence/")
   end
 
   defp persistence_context?(source) do

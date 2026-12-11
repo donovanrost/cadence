@@ -13,8 +13,8 @@ import {
   unseenCraft,
   unshownRows,
 } from "./changesWords.ts";
-import type { ConfigurationChanges } from "./configurationChanges.ts";
-import type { DetailKey } from "./api.ts";
+import type { ConfigurationChanges } from "./api/index.ts";
+import type { DetailKey } from "./api/index.ts";
 
 /**
  * #235 (ux U94): what a spacecraft-configuration request changes, so the approver approves the

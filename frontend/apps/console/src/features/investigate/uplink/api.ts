@@ -1,3 +1,4 @@
+import { formatWhen } from "@/ui";
 import type { MissionId } from "@/api/index.ts";
 import {
   actor,
@@ -8,7 +9,7 @@ import {
   type ApiResult,
   type Decoded,
 } from "@/api/index.ts";
-import { memberStages } from "@/features/commands/groups/api.ts";
+import { memberStages } from "@/features/commands/groups/api/index.ts";
 import { passReadinessReader } from "@/features/contacts/readiness.ts";
 
 /**
@@ -99,11 +100,6 @@ export function fetchSpacecraftUplink(
   );
 }
 
-const hhmm = (iso: string) => `${iso.slice(11, 16)}Z`;
-/** §4 short form: "03:00Z" today, "11-12 03:00Z" otherwise. */
-export const shortAt = (iso: string, now: Date) =>
-  `${iso.slice(0, 10) === now.toISOString().slice(0, 10) ? "" : `${iso.slice(5, 10)} `}${hhmm(iso)}`;
-
 /** Header meta: 'Route · S-band TC · rule "BLOCK 1 · ALL STATIONS"', or none. */
 export function routeMeta(u: SpacecraftUplink): string | undefined {
   const r = u.route;
@@ -115,8 +111,8 @@ export function routeMeta(u: SpacecraftUplink): string | undefined {
 
 /** U3 release rule: "At next AOS" / "Not before 03:00Z", plus "expires 04:00Z". */
 export function releaseRule(q: SpacecraftUplink["queue"][number], now: Date): string {
-  const rule = q.not_before ? `Not before ${shortAt(q.not_before, now)}` : "At next AOS";
-  return q.expires_at ? `${rule} · expires ${shortAt(q.expires_at, now)}` : rule;
+  const rule = q.not_before ? `Not before ${formatWhen(q.not_before, now)}` : "At next AOS";
+  return q.expires_at ? `${rule} · expires ${formatWhen(q.expires_at, now)}` : rule;
 }
 
 /** U2 evidence (U32/#46): "Booked", or "Attested · uplink unconfirmed" (caution). */

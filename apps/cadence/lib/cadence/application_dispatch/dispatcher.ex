@@ -1,8 +1,7 @@
-# credo:disable-for-this-file Credo.Check.Refactor.Nesting
 defmodule Cadence.ApplicationDispatch.Dispatcher do
   @moduledoc """
-  Applies governed binding rules to canonical packet records and executes the
-  selected handlers.
+  Applies governed binding rules to canonical packet records and decides which
+  handlers a packet is dispatched to. The partition owner executes the work items.
   """
 
   alias Cadence.ApplicationDispatch.{
@@ -10,10 +9,10 @@ defmodule Cadence.ApplicationDispatch.Dispatcher do
     BindingSet,
     CapabilityInstance,
     DispatchDecision,
-    Registry,
     WorkItem
   }
 
+  alias Cadence.Capabilities.Registry
   alias Cadence.Ids
   alias Cadence.Protocol.PacketRecord
 
@@ -34,43 +33,6 @@ defmodule Cadence.ApplicationDispatch.Dispatcher do
 
     with :ok <- validate_handlers(matched_rules, capability_instances_by_id, registry) do
       {:ok, build_decision(packet_record, binding_set, matched_rules)}
-    end
-  end
-
-  @spec execute(PacketRecord.t(), DispatchDecision.t(), Registry.t()) ::
-          {:ok, [term()]} | {:error, term()}
-  def execute(packet_record, decision, registry \\ Registry.default())
-
-  def execute(%PacketRecord{} = packet_record, %DispatchDecision{} = decision, registry) do
-    do_execute(packet_record, decision, registry)
-  end
-
-  def execute(_packet_record, %DispatchDecision{status: status}, _registry)
-      when status in [:unmatched, :ambiguous] do
-    {:ok, []}
-  end
-
-  defp do_execute(%PacketRecord{} = packet_record, %DispatchDecision{} = decision, registry) do
-    Enum.reduce_while(decision.work_items, {:ok, []}, fn %WorkItem{} = work_item, {:ok, acc} ->
-      case Registry.fetch(registry, work_item.handler_key) do
-        {:ok, handler_module} ->
-          execute_work_item(handler_module, packet_record, work_item, acc)
-
-        :error ->
-          {:halt, {:error, {:unknown_handler, work_item.handler_key}}}
-      end
-    end)
-  end
-
-  defp execute_work_item(
-         handler_module,
-         %PacketRecord{} = packet_record,
-         %WorkItem{} = work_item,
-         acc
-       ) do
-    case handler_module.handle(packet_record, work_item) do
-      {:ok, outputs} -> {:cont, {:ok, acc ++ outputs}}
-      {:error, reason} -> {:halt, {:error, {work_item.handler_key, reason}}}
     end
   end
 
@@ -111,18 +73,20 @@ defmodule Cadence.ApplicationDispatch.Dispatcher do
   end
 
   defp validate_handlers(rules, capability_instances_by_id, registry) do
-    case Enum.find_value(rules, fn %BindingRule{} = rule ->
-           with {:ok, %CapabilityInstance{} = capability_instance} <-
-                  fetch_capability_instance(rule, capability_instances_by_id),
-                :error <- Registry.fetch(registry, capability_instance.family_key) do
-             {:unknown_handler, capability_instance.family_key}
-           else
-             {:error, reason} -> reason
-             {:ok, _family_module} -> nil
-           end
-         end) do
+    case Enum.find_value(rules, &handler_problem(&1, capability_instances_by_id, registry)) do
       nil -> :ok
       reason -> {:error, reason}
+    end
+  end
+
+  defp handler_problem(%BindingRule{} = rule, capability_instances_by_id, registry) do
+    with {:ok, %CapabilityInstance{} = capability_instance} <-
+           fetch_capability_instance(rule, capability_instances_by_id),
+         :error <- Registry.fetch(registry, capability_instance.family_key) do
+      {:unknown_handler, capability_instance.family_key}
+    else
+      {:error, reason} -> reason
+      {:ok, _family_module} -> nil
     end
   end
 

@@ -1,0 +1,35 @@
+{
+  "id": "hand-rolled-time-format",
+  "language": "TypeScript",
+  "severity": "error",
+  "message": "Times and dates go through the @/ui formatters (design-language §4), never ISO slicing or toLocale*String: formatHourMinute, formatWhen, formatHourMinuteRange, formatSpan, formatMonthDay, formatIsoDay, isSameUtcDay, formatDayMonth, formatWeekdayDay, formatWeekdayDayMonth, formatClockMillis; numbers through formatCount. Not time display (an array slice)? Rename the receiver so it doesn't read as an ISO string.",
+  "rule":
+    {
+      "any":
+        [
+          { "pattern": "$S.slice(11, 16)" },
+          { "pattern": "$S.slice(11, 19)" },
+          { "pattern": "$S.slice(11, 13)" },
+          { "pattern": "$S.slice(5, 10)" },
+          { "pattern": "$S.slice(5, 19)" },
+          { "pattern": "$S.slice(0, 16)" },
+          { "pattern": "$S.slice(0, 19)" },
+          { "pattern": "$S.slice(0, 10)" },
+          {
+            "all":
+              [
+                { "pattern": "$S.slice(5)" },
+                { "regex": "(?i)(day|iso|date|since|\\bat)[\\w.()]*\\.slice\\(5\\)$" },
+              ],
+          },
+          { "pattern": "$S.toLocaleString($$$A)" },
+          { "pattern": "$S.toLocaleDateString($$$A)" },
+          { "pattern": "$S.toLocaleTimeString($$$A)" },
+        ],
+    },
+  "constraints": { "S": { "not": { "regex": "(?i)\\b(events|rows|items|list)\\b" } } },
+  "files": ["apps/console/src/**"],
+  # Shrink-only baseline (F1): convert a file with the @/ui formatters, then delete it here AND from
+  # migration-baselines.json.
+  "ignores": ["**/*.test.ts", "ast-grep/fixtures/**"],
+}

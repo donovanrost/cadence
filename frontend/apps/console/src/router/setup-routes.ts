@@ -1,6 +1,5 @@
 import { spacecraftIdParam } from "@/api/ids.ts";
 import { paramText } from "@/shell/route-params.ts";
-import { CONFIGURATION_WORKSPACE_LIVE } from "@/features/spacecraft/configuration/api.ts";
 import type { RouteRecordRaw } from "vue-router";
 
 /** Setup mode, children of /console/:org/:mission. Owner: fe-setup (swap `pending` for your screen). */
@@ -40,12 +39,6 @@ export const setupMissionRoutes: RouteRecordRaw[] = [
     name: "setup.spacecraft.configuration",
     component: () => import("@/features/spacecraft/configuration/ConfigurationScreen.vue"),
     props: (to) => ({ spacecraftId: spacecraftIdParam(paramText(to.params, "spacecraftId")) }),
-    // While the flag is off, a typed URL lands on the craft's page (lead), not a 404.
-    beforeEnter: (to) =>
-      CONFIGURATION_WORKSPACE_LIVE || {
-        name: "setup.spacecraft.one",
-        params: { ...to.params, spacecraftId: paramText(to.params, "spacecraftId") },
-      },
     meta: { mode: "setup", nav: "spacecraft", title: "Configuration" },
   },
   {
@@ -209,17 +202,6 @@ export const setupOrgRoutes: RouteRecordRaw[] = [
     name: "org.people",
     component: () => import("@/features/people/PeopleScreen.vue"),
     meta: { mode: "setup", nav: "people", title: "People & access", board: "People (S5)" },
-  },
-  {
-    // ux §7 #8: the invite form lives on People (U2); this path focuses its email field.
-    path: "org/people/invite",
-    name: "org.people.invite",
-    redirect: (to) => ({ name: "org.people", params: to.params, query: { invite: "1" } }),
-  },
-  {
-    path: "org/people/services",
-    name: "org.people.services",
-    redirect: (to) => ({ name: "org.people", params: to.params, query: { tab: "services" } }),
   },
   {
     path: "org/people/services/new",

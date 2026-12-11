@@ -9,7 +9,6 @@ defmodule Cadence.Management.DataSources.Writes do
   the payload of the record the write makes.
   """
 
-  alias Cadence.Applications.JSONBoundary
   alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Control.DataSources, as: DataSourceControl
   alias Cadence.Control.ManagedResources
@@ -17,6 +16,7 @@ defmodule Cadence.Management.DataSources.Writes do
   alias Cadence.ExtensionCatalog
   alias Cadence.Jobs
   alias Cadence.Jobs.Job
+  alias Cadence.JSONBoundary
   alias Cadence.Management.DataSources
   alias Cadence.Management.DataSources.PlatformBindings
   alias Cadence.Secrets.EnvBackend

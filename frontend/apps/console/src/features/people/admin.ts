@@ -1,47 +1,4 @@
-import type { OrganizationId } from "@/api/index.ts";
-import { codeOf, request, type ApiError, type ApiResult, outcomeUnknown } from "@/api";
-import { decoders as d } from "@/api";
-import { roles, type Role } from "./api.ts";
-
-/** O5 people administration (api 1b4defb8, setup.md). All need org.manage_members. */
-const base = (orgId: OrganizationId) => `/organizations/${encodeURIComponent(orgId)}`;
-
-const membershipReader = d.object({
-  user_id: d.token,
-  role: d.oneOf(roles),
-  state: d.oneOf(["active", "revoked"]),
-});
-
-export function setRole(orgId: OrganizationId, userId: string, role: Role) {
-  return request(`${base(orgId)}/people/${encodeURIComponent(userId)}`, membershipReader, {
-    method: "PUT",
-    body: { role },
-  });
-}
-
-export function removeMember(orgId: OrganizationId, userId: string) {
-  return request(`${base(orgId)}/people/${encodeURIComponent(userId)}`, membershipReader, {
-    method: "DELETE",
-  });
-}
-
-/** 201 a fresh invitation (new id; the old link stops working). Only the new id matters here. */
-export function resendInvitation(orgId: OrganizationId, invitationId: string) {
-  return request(
-    `${base(orgId)}/invitations/${encodeURIComponent(invitationId)}/resend`,
-    d.object({ id: d.token }),
-    { method: "POST", body: {} },
-  );
-}
-
-export function revokeInvitation(
-  orgId: OrganizationId,
-  invitationId: string,
-): Promise<ApiResult<null>> {
-  return request(`${base(orgId)}/invitations/${encodeURIComponent(invitationId)}`, () => null, {
-    method: "DELETE",
-  });
-}
+import { codeOf, type ApiError, outcomeUnknown } from "@/api";
 
 /** O5 errors in words (U20: a dropped connection never claims it saved). */
 export function adminErrorText(e: ApiError): string {

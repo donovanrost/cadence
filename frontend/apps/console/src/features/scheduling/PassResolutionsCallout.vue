@@ -2,7 +2,7 @@
 import type { Pass } from "@/features/contacts/index.ts";
 import { computed } from "vue";
 import { attentionMeta, attentionWords, UnshownCallout } from "@/features/now/index.ts";
-import { ApCallout, plural } from "@/ui";
+import { ApCallout, plural, craftName, formatHourMinute } from "@/ui";
 
 /**
  * U31 for K1's day: "2 pass resolutions need you · 1 acknowledged", each linking to its contact
@@ -22,7 +22,7 @@ function what(p: Pass): string {
 /** `SVA · ACK SAM T. · 00:13Z`, Now's meta plus the AOS. */
 function meta(p: Pass): string {
   const m = p.attention ? attentionMeta(p.attention) : null;
-  return `${m ? `${m} · ` : ""}${p.starts_at.slice(11, 16)}Z`;
+  return `${m ? `${m} · ` : ""}${formatHourMinute(p.starts_at)}`;
 }
 </script>
 
@@ -41,7 +41,7 @@ function meta(p: Pass): string {
         :key="p.id"
         :to="{ name: 'ops.contacts', query: { contact: p.id } }"
         class="max-md:hit-44 text-sm text-readout underline-offset-2 hover:underline"
-        >{{ p.spacecraft?.name ?? "Unknown spacecraft" }} · {{ what(p) }}
+        >{{ craftName(p.spacecraft?.name) }} · {{ what(p) }}
         <span class="font-mono text-text-3">{{ meta(p) }}</span></RouterLink
       >
     </span>

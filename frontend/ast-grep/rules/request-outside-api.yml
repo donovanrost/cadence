@@ -1,0 +1,25 @@
+{
+  "id": "request-outside-api",
+  "language": "TypeScript",
+  "severity": "error",
+  "message": "Endpoint calls (request, requestPage, requestPageMeta, requestWithMeta) live only in a feature's api.ts or api/ folder (ARCHITECTURE.md, Data). Add one function per endpoint there, with its path and reader, and call that function.",
+  "rule":
+    {
+      "kind": "call_expression",
+      "has":
+        {
+          "field": "function",
+          "kind": "identifier",
+          "regex": "^(request|requestPage|requestPageMeta|requestWithMeta)$",
+        },
+    },
+  "files": ["apps/console/src/**"],
+  "ignores": [
+      # Permanent: the transport itself, and the allowed homes of endpoint functions.
+      "apps/console/src/api/**",
+      "apps/console/src/**/api.ts",
+      "apps/console/src/**/api/**",
+      "**/*.test.ts",
+      "ast-grep/fixtures/**",
+    ],
+}

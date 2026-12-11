@@ -7,3 +7,4 @@ export { focusFirstConnected, focusLost, pageLandmark, refocusFirst } from "./fo
 export { announcePolite } from "./announce.ts";
 /** Windowed rows for long tables and lists (ApTable `virtual`; Fleet's phone list, #868). */
 export { useRowWindow, type RowWindow, type VirtualOptions } from "./virtualRows.ts";
+export * from "./identity.ts";

@@ -12,9 +12,7 @@ review_by: 2026-11-20
 
 ## Purpose
 
-This policy turns the bounded-context direction in the
-[architecture and test performance review](../architecture-and-test-performance-review.md)
-into a concrete dependency target. It describes ownership and allowed
+This policy turns the bounded-context direction into a concrete dependency target. It describes ownership and allowed
 dependencies inside `:cadence`; it does not require an immediate umbrella split.
 
 The
@@ -120,7 +118,7 @@ The ratchet enforces the complete plane and bounded-context axes:
    facade;
 6. no production module may cross a context or plane boundary through an Ecto
    row;
-7. controllers and LiveViews reach the transitional
+7. controllers reach the transitional
    `CadenceWeb.ControlPlane*` modules only through resource-owned
    `CadenceWeb.API.*` boundaries; and
 8. dashboard source, registry, and evidence adapters cannot call management,

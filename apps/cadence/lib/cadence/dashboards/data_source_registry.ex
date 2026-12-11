@@ -1,9 +1,11 @@
 defmodule Cadence.Dashboards.DataSourceRegistry do
   @moduledoc """
-  In-memory dashboard data-source and binding resolver.
+  Resolves a planned source request to the data-source binding that serves it.
 
-  This is the v0 seam before persisted source bindings exist. Callers may pass
-  `:data_sources` and `:data_bindings` opts to override or augment defaults.
+  Current-time requests read the persisted sources, bindings and source-health
+  statuses through `Cadence.Reads.DataSources`; historical requests resolve
+  against the binding intervals through `HistoricalResolver`. Callers may pass
+  `:data_sources` and `:data_bindings` opts to override the persisted rows.
   """
 
   alias Cadence.Dashboards.{
@@ -13,7 +15,6 @@ defmodule Cadence.Dashboards.DataSourceRegistry do
     ResolvedSourceBinding,
     ResolveWarning,
     SourceActions,
-    SourceFacts,
     SourceReadiness,
     TelemetryActions
   }
@@ -26,7 +27,6 @@ defmodule Cadence.Dashboards.DataSourceRegistry do
 
   alias Cadence.DataSources.{DataBinding, DataSource}
 
-  alias Cadence.Dashboards.DataSourceRegistry.Facts
   alias Cadence.Dashboards.DataSourceRegistry.HistoricalResolver
   alias Cadence.Reads.DataSources
 
@@ -44,12 +44,6 @@ defmodule Cadence.Dashboards.DataSourceRegistry do
     with :ok <- validate_replay_request(request) do
       do_resolve_segments(request, opts)
     end
-  end
-
-  @spec facts(PlannedSourceRequest.t(), keyword()) ::
-          {:ok, SourceFacts.t()} | {:error, ResolveWarning.t()}
-  def facts(%PlannedSourceRequest{} = request, opts \\ []) when is_list(opts) do
-    Facts.fetch(request, opts, &resolve/2, &warning/5)
   end
 
   defp do_resolve(%PlannedSourceRequest{} = request, opts) do

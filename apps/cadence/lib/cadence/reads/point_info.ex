@@ -12,6 +12,7 @@ defmodule Cadence.Reads.PointInfo do
   `description` is always `nil`.
   """
 
+  import Cadence.Platform.Params, only: [blank_to_nil: 1]
   alias Cadence.Ops.PointCatalog
   alias Cadence.Reads.CatalogDeclarations
 
@@ -75,7 +76,4 @@ defmodule Cadence.Reads.PointInfo do
   def kind(type) when type in @text_types, do: :text
   def kind(:enum), do: :enum
   def kind(_numeric), do: :numeric
-
-  defp blank_to_nil(value) when is_binary(value) and value != "", do: value
-  defp blank_to_nil(_value), do: nil
 end

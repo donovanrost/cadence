@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { ApButton, ApCallout, formatCountdown, useNow } from "@/ui";
-import type { PlanDetail } from "./api.ts";
+import { ApButton, ApCallout, formatCountdown, useNow, formatIsoDay } from "@/ui";
+import type { PlanDetail } from "./api/index.ts";
 import type { SpacecraftName } from "./names.ts";
 import { unconfirmedView, type UnconfirmedPass } from "./unconfirmed.ts";
 import UnconfirmedSheet from "./UnconfirmedSheet.vue";
@@ -21,9 +21,7 @@ const props = defineProps<{
 }>();
 defineSlots<{ "row-actions"?: (props: { pass: UnconfirmedPass }) => unknown }>();
 const now = useNow();
-const view = computed(() =>
-  unconfirmedView(props.plan, props.nameOf, now.value.toISOString().slice(0, 10)),
-);
+const view = computed(() => unconfirmedView(props.plan, props.nameOf, formatIsoDay(now.value)));
 /** ux U30 cap: the soonest 5; every pass in a sheet, so the callout never pushes A/B/D out. */
 const CAP = 5;
 const sheet = ref<InstanceType<typeof UnconfirmedSheet> | null>(null);

@@ -279,34 +279,6 @@ defmodule Cadence.Platform.ScopedSettings do
   end
 
   @doc """
-  Every mission's current override that sets something (`value` not nil), for the per-field
-  migration: `[%{organization_id, mission_id, section_id, version, value}]`.
-  """
-  def mission_overrides do
-    from(row in RevisionRow,
-      where: like(row.scope_key, "mission:%"),
-      distinct: [row.organization_id, row.scope_key, row.section_id],
-      order_by: [
-        asc: row.organization_id,
-        asc: row.scope_key,
-        asc: row.section_id,
-        desc: row.version
-      ]
-    )
-    |> Repo.all()
-    |> Enum.filter(&is_map(&1.document["value"]))
-    |> Enum.map(
-      &%{
-        organization_id: &1.organization_id,
-        mission_id: String.replace_prefix(&1.scope_key, "mission:", ""),
-        section_id: &1.section_id,
-        version: &1.version,
-        value: &1.document["value"]
-      }
-    )
-  end
-
-  @doc """
   Writes `document` as a mission override's next revision when its latest is still
   `expected_version` (the per-field migration, which has no section default or token at hand);
   else `{:error, :settings_changed}`. A section whose saves carry a who-may-change rule (the

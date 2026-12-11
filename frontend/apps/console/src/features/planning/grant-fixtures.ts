@@ -36,7 +36,6 @@ export const activeBody = {
   viewer_can_decide: false,
   cannot_decide_because: "not_proposed",
   cannot_decide_details: null,
-  issued_before_two_person_approval: false,
 };
 
 export const proposalBody = {

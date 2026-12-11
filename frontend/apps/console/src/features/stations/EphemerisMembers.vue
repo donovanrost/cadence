@@ -3,21 +3,17 @@ import { computed } from "vue";
 import { describeApiError, usePagedQuery, type MissionId } from "@/api";
 import { useMissionInvalidation } from "@/live";
 import {
-  ApButton,
   ApEmptyState,
   ApRemote,
   ApTable,
   formatCount,
   formatShort,
   type ApColumn,
+  craftName,
+  PagedMore,
 } from "@/ui";
-import {
-  fetchMembersPage,
-  membersHeading,
-  retryLabel,
-  type EphemerisMember,
-  type MembersKey,
-} from "./ephemerisMembers.ts";
+import { fetchMembersPage, type EphemerisMember, type MembersKey } from "./api.ts";
+import { membersHeading, retryLabel } from "./ephemerisMembers.ts";
 import { ephemerisReasonWords, type EphemerisCause } from "./ephemerisReasons.ts";
 
 /**
@@ -54,7 +50,7 @@ const columns = computed<readonly ApColumn[]>(() => [
   ...(coded.value ? [{ key: "retry", label: retryLabel(props.cause), mono: true }] : []),
 ]);
 const at = (iso: string | null) => (iso ? formatShort(new Date(iso)) : "Not scheduled");
-const named = (m: EphemerisMember) => m.spacecraft.name?.trim() || "Unknown spacecraft";
+const named = (m: EphemerisMember) => craftName(m.spacecraft.name);
 </script>
 
 <template>
@@ -111,24 +107,13 @@ const named = (m: EphemerisMember) => m.spacecraft.name?.trim() || "Unknown spac
           <template #cell-since="{ row }">{{ at(row.since) }}</template>
           <template #cell-retry="{ row }">{{ at(row.next_retry_at) }}</template>
           <template #footer>
-            <div
-              class="flex flex-wrap items-center gap-3 border-t border-hairline px-4 py-2.5 text-sm text-text-3"
-            >
-              <span>{{ formatCount(page.items.length) }} shown</span>
-              <ApButton
-                size="compact"
-                :disabled="members.moreBusy.value || page.next === null"
-                :disabled-reason="members.moreBusy.value ? 'Loading…' : 'No more spacecraft'"
-                @click="members.more"
-                >Load more</ApButton
-              >
-              <!-- It answers the person's own click: an alert, always mounted (a11y B6). -->
-              <span role="alert" class="text-caution-text">{{
-                members.moreError.value
-                  ? `Couldn't load more: ${describeApiError(members.moreError.value)}`
-                  : ""
-              }}</span>
-            </div>
+            <PagedMore
+              class="border-t border-hairline px-4 py-2.5"
+              :query="members"
+              :shown="page.items.length"
+              :has-more="page.next !== null"
+              end-reason="No more spacecraft"
+            />
           </template>
         </ApTable>
       </template>

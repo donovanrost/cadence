@@ -9,7 +9,7 @@ import {
   stationRef,
   type Unrecognized,
 } from "@/api/index.ts";
-import { plural, type OpState } from "@/ui";
+import { plural, type OpState, formatHourMinute, formatIsoDay } from "@/ui";
 import { GROUP_AT, type QueueItem } from "./queue.ts";
 
 /**
@@ -90,7 +90,6 @@ const WINDOW: Readonly<Record<"outage" | "maintenance" | "degraded", string>> = 
   degraded: "degraded",
 };
 
-const hhmm = (iso: string) => `${iso.slice(11, 16)}Z`;
 const code = (s: MissedPass["station"]) => s.code ?? s.name ?? "a station";
 
 export type MissedItem = Readonly<{
@@ -107,7 +106,7 @@ export type MissedItem = Readonly<{
 /** Where Review goes: the pass review for the day of the (latest) missed pass. */
 const reviewTo = (aos: string): RouteLocationRaw => ({
   name: "ops.contacts.review",
-  query: { day: aos.slice(0, 10) },
+  query: { day: formatIsoDay(aos) },
 });
 
 /** One spacecraft's row: "EARENDIL-004 · missed pass at SVB-1 · antenna fault". */
@@ -124,7 +123,7 @@ function oneRow(m: MissedItem, horizonH: number): QueueItem {
     state: m.state,
     title: `${m.scName} · ${plural(m.missed.length, "missed pass", "missed passes")}${where}`,
     titleTo: { name: "ops.spacecraft", params: { scId: m.scid, tab: "investigate" } },
-    sentence: `${last ? `${last.outcome === "failed" ? "Failed" : "Missed"} at ${hhmm(last.planned_aos)}${owner ? ` (${owner})` : ""}. ` : ""}${next}`,
+    sentence: `${last ? `${last.outcome === "failed" ? "Failed" : "Missed"} at ${formatHourMinute(last.planned_aos)}${owner ? ` (${owner})` : ""}. ` : ""}${next}`,
     meta: null,
     ...(m.next ? { due: { label: "AOS", at: m.next.aos } } : {}),
     action: { label: "Review", to: reviewTo(last?.planned_aos ?? new Date().toISOString()) },
@@ -185,7 +184,7 @@ export function stationRow(
   const st = issue.station.code ?? issue.station.name ?? "A station";
   const w = issue.window;
   const kind = vocabularyText(w.kind, WINDOW).replaceAll("_", " ");
-  const until = w.ends_at ? ` until ${hhmm(w.ends_at)}` : " · no end reported";
+  const until = w.ends_at ? ` until ${formatHourMinute(w.ends_at)}` : " · no end reported";
   const n = issue.affected.length;
   const first = [...issue.affected].sort((a, b) => Date.parse(a.aos) - Date.parse(b.aos))[0];
   return {
@@ -193,7 +192,7 @@ export function stationRow(
     key: id,
     title: `${st} · ${kind} overlaps ${plural(n, "booked pass", "booked passes")}`,
     titleTo: null,
-    sentence: `${kind.charAt(0).toUpperCase()}${kind.slice(1)} from ${hhmm(w.starts_at)}${until}${w.source ? ` (${w.source})` : ""}.`,
+    sentence: `${kind.charAt(0).toUpperCase()}${kind.slice(1)} from ${formatHourMinute(w.starts_at)}${until}${w.source ? ` (${w.source})` : ""}.`,
     meta: null,
     ...(first ? { due: { label: "AOS", at: first.aos } } : {}),
     action: {

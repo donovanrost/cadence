@@ -1,22 +1,19 @@
-import type { MissionId } from "@/api/index.ts";
 import {
   decoders as d,
   describeApiError,
   detailsOf,
   isError,
   isKnown,
-  request,
   type ApiError,
 } from "@/api/index.ts";
-import { plural } from "@/ui";
+import { plural, formatWhen } from "@/ui";
 import {
   contactEndCauses,
-  passReader,
   providerReasonCodes,
   type ContactEnded,
   type Pass,
   type QueuedCommands,
-} from "./api.ts";
+} from "./api/index.ts";
 
 /**
  * U55: cancel a scheduled contact before AOS, or end one now while live. Both stop Cadence's
@@ -24,37 +21,30 @@ import {
  * U56 words Cadence's own cancels (the reservation failed or the provider canceled it).
  */
 
-const hhmm = (iso: string) => `${iso.slice(11, 16)}Z`;
-/** §4 short form: "13:04Z" today, "11-13 13:04Z" otherwise. */
-const short = (iso: string, now: Date) =>
-  `${iso.slice(0, 10) === now.toISOString().slice(0, 10) ? "" : `${iso.slice(5, 10)} `}${hhmm(iso)}`;
 const quoted = (reason: string | null) => (reason ? `: “${reason.trim()}”` : "");
 
 /**
  * ux U56: the provider's code is worded or left out, its text is quoted. domain sends them apart
- * (reason_code, reason); an older read without reason_code falls back to treating a bare
- * snake_case reason as a code.
+ * (reason_code, reason).
  */
-const CODE = /^[a-z0-9_]+$/;
 type ProviderReasonCode = (typeof providerReasonCodes)[number];
 const CODE_WORDS: Readonly<Record<ProviderReasonCode, string>> = {
   delivery_descriptor_conflicts_with_transport:
     "its delivery settings don't match the transport set up in Cadence",
 };
 function split(e: ContactEnded): Readonly<{ code: string | null; text: string | null }> {
-  const r = e.reason?.trim() || null;
-  if (e.reason_code !== undefined) {
-    const c = e.reason_code;
-    return { code: c === null ? null : isKnown(c) ? c : c.unrecognized, text: r };
-  }
-  return r && CODE.test(r) ? { code: r, text: null } : { code: null, text: r };
+  const c = e.reason_code;
+  return {
+    code: c === null ? null : isKnown(c) ? c : c.unrecognized,
+    text: e.reason?.trim() || null,
+  };
 }
 /** The raw provider code behind a Cadence cancel, for Technical details. */
 export const endedCode = (e: ContactEnded | null | undefined): string | null =>
   e && e.by?.kind === "system" ? split(e).code : null;
 function providerReason(e: ContactEnded): string {
   const { code, text } = split(e);
-  // A legacy bare reason may be any snake_case text: match it against the codes the console words.
+  // Only the codes the console words are spelled out; any other code stays out of the sentence.
   const known = providerReasonCodes.find((k) => k === code);
   const words = known ? CODE_WORDS[known] : undefined;
   const parts = [words ?? null, text ? `“${text}”` : null].filter((p): p is string => p !== null);
@@ -73,10 +63,7 @@ const CADENCE_CANCELS: Readonly<
 /** History line: "Canceled by Mira K. at 12:58Z: “Its booking failed.”" (and U56's Cadence forms). */
 export function endedLine(e: ContactEnded, provider: string | null, now: Date): string {
   const what0 = e.kind === "ended_early" ? "Ended early" : "Canceled";
-  // ux U55: a legacy cancel without an action record says what's missing (U20), so it isn't
-  // read as Cadence's or the provider's.
-  if (e.at === null) return `${what0}; when, who and why weren't recorded.`;
-  const at = short(e.at, now);
+  const at = formatWhen(e.at, now);
   const p = provider ?? "The provider";
   const cadence =
     e.cause !== null && isKnown(e.cause) && e.cause !== "operator"
@@ -102,7 +89,7 @@ export type ContactAction = "cancel" | "end";
 /** `Cancel EARENDIL-007's PUQ 13:04Z contact?` / `End … contact now?` */
 export function sheetTitle(action: ContactAction, spacecraft: string, pass: Pass, now: Date) {
   const station = pass.station.code ?? pass.station.name;
-  const label = [station, short(pass.starts_at, now)].filter(Boolean).join(" ");
+  const label = [station, formatWhen(pass.starts_at, now)].filter(Boolean).join(" ");
   return action === "cancel"
     ? `Cancel ${spacecraft}'s ${label} contact?`
     : `End ${spacecraft}'s ${label} contact now?`;
@@ -118,7 +105,7 @@ export function commandsLine(
   if (!q || q.count === 0) return null;
   const next = q.next_contact;
   const where = next
-    ? ` (${[next.station.code ?? next.station.name, short(next.starts_at, now)].filter(Boolean).join(" ")})`
+    ? ` (${[next.station.code ?? next.station.name, formatWhen(next.starts_at, now)].filter(Boolean).join(" ")})`
     : "";
   const head =
     action === "cancel"
@@ -129,10 +116,10 @@ export function commandsLine(
   const expires =
     e && e.count > 0
       ? q.count === 1
-        ? ` It expires at ${short(e.earliest_at, now)}, before then.`
+        ? ` It expires at ${formatWhen(e.earliest_at, now)}, before then.`
         : e.count === 1
-          ? ` 1 of them expires at ${short(e.earliest_at, now)}, before then.`
-          : ` ${e.count} of them expire before then, the first at ${short(e.earliest_at, now)}.`
+          ? ` 1 of them expires at ${formatWhen(e.earliest_at, now)}, before then.`
+          : ` ${e.count} of them expire before then, the first at ${formatWhen(e.earliest_at, now)}.`
       : "";
   return `${head}${tail}${expires}`;
 }
@@ -154,7 +141,7 @@ export function consequenceLines(
   const booking =
     action === "cancel"
       ? `${provider}'s booking isn't changed.${mayRelease ? " If you don't want the pass either, release it after this." : ""}`
-      : `${provider}'s booking isn't changed: the provider may keep flying the pass until LOS ${short(pass.ends_at, now)}.`;
+      : `${provider}'s booking isn't changed: the provider may keep flying the pass until LOS ${formatWhen(pass.ends_at, now)}.`;
   return [stops, booking, commandsLine(action, spacecraft, queued, now)].filter(
     (l): l is string => l !== null,
   );
@@ -189,18 +176,4 @@ export function refusalWords(e: ApiError): string {
   if (isError(e, "pass_not_found")) return "Not canceled: the contact wasn't found.";
   if (e.kind === "forbidden") return NO_ACCESS_CONTACT;
   return describeApiError(e);
-}
-
-/** POST …/passes/:id/cancel-contact or …/end-contact {reason} → the pass row. */
-export function stopContact(
-  missionId: MissionId,
-  passId: string,
-  action: ContactAction,
-  reason: string,
-) {
-  return request(
-    `/missions/${encodeURIComponent(missionId)}/passes/${encodeURIComponent(passId)}/${action === "cancel" ? "cancel-contact" : "end-contact"}`,
-    passReader,
-    { method: "POST", body: { reason } },
-  );
 }

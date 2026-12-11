@@ -1,4 +1,4 @@
-import type { OpState } from "@/ui";
+import { SEVERITY_STATE, scidLabel, planeCode } from "@/ui";
 import type { Alarm } from "@/features/alarms/index.ts";
 import type { GroupRow } from "@/features/commands/index.ts";
 import { fleetOpState, fleetStateWord, type FleetSpacecraft } from "@/features/fleet/index.ts";
@@ -18,12 +18,6 @@ export function ago(iso: string | null, now: number): string | null {
   if (s < 86_400) return `T+${Math.floor(s / 3600)}h`;
   return `T+${Math.floor(s / 86_400)}d`;
 }
-
-const SEVERITY: Readonly<Record<Alarm["severity"], OpState>> = {
-  critical: "crit",
-  caution: "caution",
-  nominal: "nominal",
-};
 
 /** Active alarms whose spacecraft (name or SCID) or point matches; critical first, newest first. */
 export function alarmItems(
@@ -57,7 +51,7 @@ export function alarmItems(
         title: `${sc.name} · ${a.point.name}`,
         subtitle: since === null ? "Out of limits" : `Out of limits since ${since}`,
         hint: "",
-        state: SEVERITY[a.severity],
+        state: SEVERITY_STATE[a.severity],
         to: {
           name: "ops.spacecraft",
           params: { scId: sc.scid, tab: "investigate" },
@@ -133,11 +127,7 @@ export function phoneSpacecraftItems(
       key: `sc-${sc.id}`,
       group: "Spacecraft" as const,
       title: sc.name,
-      subtitle: [
-        `SCID ${sc.scid}`,
-        sc.plane === null ? null : `P${String(sc.plane).padStart(2, "0")}`,
-        fleetStateWord(sc.state).toLowerCase(),
-      ]
+      subtitle: [scidLabel(sc.scid), planeCode(sc.plane), fleetStateWord(sc.state).toLowerCase()]
         .filter((p): p is string => p !== null)
         .join(" · "),
       hint: "",

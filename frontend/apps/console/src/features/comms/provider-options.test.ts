@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decode, isKnown, type ApiError } from "@/api";
-import {
-  egressReady,
-  errorWords,
-  providerOptionsReader,
-  stageEgressRefusal,
-} from "./provider-options.ts";
+import { egressReady, errorWords, stageEgressRefusal } from "./provider-options.ts";
+import { providerOptionsReader } from "./api.ts";
 
 /** api's agreed shape (comms parity 2): exact refs carry versions; preview and errors per derive/3. */
 const chosen = {

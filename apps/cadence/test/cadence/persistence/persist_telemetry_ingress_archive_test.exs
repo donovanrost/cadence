@@ -12,7 +12,6 @@ defmodule Cadence.Persistence.PersistTelemetryIngressArchiveTest do
   alias Cadence.Protocol.RecordArchive
   alias Cadence.Protocol.RecordArchive.FileSystem, as: ProtocolRecordArchiveFileSystem
   alias Cadence.Protocol.RecordArchive.Postgres.PacketRecordRow
-  alias Cadence.Runtime.DispatchRecords.DispatchDecisionRow
   alias Cadence.Telemetry.{CurrentValueStore, Storage}
 
   @tag :tmp_dir
@@ -40,7 +39,8 @@ defmodule Cadence.Persistence.PersistTelemetryIngressArchiveTest do
         rules: []
       })
 
-    assert {:ok, result} = Cadence.process_telemetry_ingress(raw_evidence, binding_set)
+    assert {:ok, result} =
+             Cadence.IngressTestSupport.process_telemetry_ingress_under(raw_evidence, binding_set)
 
     assert {:ok, ^result} =
              RuntimePersistence.persist_processing_result(persistence_policy, result, [])
@@ -56,7 +56,6 @@ defmodule Cadence.Persistence.PersistTelemetryIngressArchiveTest do
 
     assert count_for_mission(RawEvidenceRow, :evidence_id, "mission-dispatch-archive") == 0
     assert count_for_mission(PacketRecordRow, :packet_id, "mission-dispatch-archive") == 0
-    assert count_dispatch_decisions_for_evidence(raw_evidence.evidence_id) == 0
 
     [dispatch_decision] = result.dispatch_decisions
     assert dispatch_decision.packet_id
@@ -86,9 +85,10 @@ defmodule Cadence.Persistence.PersistTelemetryIngressArchiveTest do
         rules: []
       })
 
-    assert {:ok, result} = Cadence.process_telemetry_ingress(evidence, bindings)
+    assert {:ok, result} =
+             Cadence.IngressTestSupport.process_telemetry_ingress_under(evidence, bindings)
 
-    assert {:error, {:protocol_archive_segment_write_failed, _, _}} =
+    assert {:error, {:archive_segment_write_failed, _, _}} =
              RuntimePersistence.persist_semantic_processing_results(policy, [result], [])
 
     assert Repo.aggregate(Cadence.Protocol.RecordArchive.FileSystem.SegmentRow, :count) == 0
@@ -99,14 +99,6 @@ defmodule Cadence.Persistence.PersistTelemetryIngressArchiveTest do
     schema
     |> where([row], row.mission_id == ^mission_id)
     |> Repo.aggregate(:count, field)
-  end
-
-  defp count_dispatch_decisions_for_evidence(evidence_ids) do
-    evidence_ids = List.wrap(evidence_ids)
-
-    DispatchDecisionRow
-    |> where([row], row.evidence_id in ^evidence_ids)
-    |> Repo.aggregate(:count, :dispatch_decision_id)
   end
 
   defp filesystem_persistence_policy(ingress_base_path, protocol_base_path) do

@@ -6,8 +6,7 @@ defmodule Cadence.Architecture.PlaneBoundary do
   Remaining core modules are explicitly `:shared`; shared code may be consumed
   by planes but may not reach back into an authoritative plane. Web and
   observability are adapter boundaries, application startup is the composition
-  root, and the historical root facade is an isolated compatibility boundary
-  whose production callers are rejected separately.
+  root.
   """
 
   @plane_paths [
@@ -184,7 +183,7 @@ defmodule Cadence.Architecture.PlaneBoundary do
     "lib/cadence/runtime/supervisor.ex" => :composition,
     "lib/cadence/projections/supervisor.ex" => :composition,
     "lib/cadence/platform/root_composition.ex" => :composition,
-    "lib/cadence/applications/json_boundary.ex" => :shared,
+    "lib/cadence/json_boundary.ex" => :shared,
     "lib/cadence/applications/packet_input_definition.ex" => :shared,
     "lib/cadence/application.ex" => :composition,
     "lib/cadence/extension_catalog.ex" => :composition,
@@ -205,7 +204,7 @@ defmodule Cadence.Architecture.PlaneBoundary do
     "lib/cadence/applications/application_installations.ex" => :management,
     "lib/cadence/applications/application_installations/installation_row.ex" => :management,
     "lib/cadence/applications/application_installations/lifecycle_event_row.ex" => :management,
-    "lib/cadence/applications/host_context.ex" => :shared,
+    "lib/cadence/applications/console_context.ex" => :shared,
     "lib/cadence/applications/registry.ex" => :composition,
     "lib/cadence/applications/resource_claim_definition.ex" => :shared,
     "lib/cadence/applications/resource_contract.ex" => :shared,
@@ -502,7 +501,6 @@ defmodule Cadence.Architecture.PlaneBoundary do
           | :web
           | :adapter
           | :composition
-          | :compatibility
 
   @type finding :: %{
           required(:kind) => :plane_direction | :plane_internal,
@@ -532,9 +530,6 @@ defmodule Cadence.Architecture.PlaneBoundary do
 
   def classify(path) when is_binary(path) do
     cond do
-      path == "lib/cadence.ex" ->
-        :compatibility
-
       String.starts_with?(path, "lib/cadence_web/") ->
         :adapter
 
@@ -574,8 +569,8 @@ defmodule Cadence.Architecture.PlaneBoundary do
   end
 
   defp outer_boundary?(source_plane, sink_plane, sink) do
-    source_plane in [:adapter, :composition, :compatibility] or
-      sink_plane in [:adapter, :compatibility] or public_composition_value?(sink)
+    source_plane in [:adapter, :composition] or
+      sink_plane == :adapter or public_composition_value?(sink)
   end
 
   defp finding(kind, source, source_plane, sink, sink_plane, label) do

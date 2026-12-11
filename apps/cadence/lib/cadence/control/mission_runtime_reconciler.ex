@@ -335,7 +335,7 @@ defmodule Cadence.Control.MissionRuntimeReconciler do
   # `rule_retired` and their states go (#451 T3b). Once per generation (the receipt's gate), best
   # effort: a failure is logged and the next generation's run, or a restart's, repeats it (it is
   # idempotent), so it never fails the application of a generation. Only a ready monitoring plan
-  # says what is live; a mission model with none (or a legacy activation with no organization)
+  # says what is live; a mission model with none (or an activation with no organization)
   # retires nothing.
   defp retire_dropped_rules(basis, activation, runtime_spec, applied_at) do
     if is_nil(basis) or basis.durable != BindingSetActivation.identity(activation) do

@@ -1,6 +1,7 @@
+import { formatIsoDay } from "@/ui";
 import type { LocationQuery } from "vue-router";
 import { contactStateWord } from "@/features/scheduling/index.ts";
-import type { Pass } from "../api.ts";
+import type { Pass } from "../api/index.ts";
 import type { HandStartedContact } from "../handStarted.ts";
 
 /**
@@ -11,7 +12,7 @@ import type { HandStartedContact } from "../handStarted.ts";
 export const DAY_MS = 86_400_000;
 export const WEEK_MS = 7 * DAY_MS;
 
-export const isoDay = (t: number) => new Date(t).toISOString().slice(0, 10);
+export const isoDay = (t: number) => formatIsoDay(new Date(t));
 const dayStart = (t: number) => Math.floor(t / DAY_MS) * DAY_MS;
 const parseDay = (v: string) => Date.parse(`${v}T00:00:00Z`);
 

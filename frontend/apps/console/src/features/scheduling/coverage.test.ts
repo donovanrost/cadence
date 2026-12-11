@@ -15,7 +15,7 @@ describe("coverage (ux U23, #793)", () => {
 
 describe("distinctWindows (ux K1 #5)", () => {
   it("keeps one row per station + window", async () => {
-    const { distinctWindows } = await import("./api.ts");
+    const { distinctWindows } = await import("./api/index.ts");
     const alt = (id: string, req: string) => ({
       snapshot_id: id,
       requirement_id: req,
@@ -43,7 +43,7 @@ describe("distinctWindows (ux K1 #5)", () => {
 
 describe("station labels (ux U25)", () => {
   it("prefer the confirmed code, then the name, never a guess", async () => {
-    const { stationCode, stationName } = await import("./api.ts");
+    const { stationCode, stationName } = await import("./api/index.ts");
     expect(
       stationCode(
         station({ ref: "earendil-fairbanks", id: "gs_1", code: "FAI", name: "Fairbanks" }),

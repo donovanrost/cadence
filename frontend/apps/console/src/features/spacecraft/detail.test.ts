@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api";
-import { detailReader, identityFacts } from "./detail.ts";
+import { detailReader } from "./api/index.ts";
+import { identityFacts } from "./detail.ts";
 
 const body = (extra: Record<string, unknown> = {}) => ({
   spacecraft: {

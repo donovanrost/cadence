@@ -1,6 +1,7 @@
 defmodule Cadence.ContactPlanning.ContactPlanExecutionItem do
   @moduledoc "Durable execution state for one approved Contact Plan selection."
 
+  import Cadence.Platform.Params, only: [optional_string!: 2]
   alias Cadence.Ids
 
   @states [:pending, :requesting, :reserved, :uncertain, :rejected, :failed, :skipped]
@@ -85,9 +86,9 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutionItem do
     end
   end
 
-  defp optional_string(nil), do: nil
-  defp optional_string(item) when is_binary(item) and item != "", do: item
-  defp optional_string(_item), do: raise(ArgumentError, "reservation reference must be a string")
+  defp optional_string(value),
+    do: optional_string!(value, "reservation reference must be a string")
+
   defp positive(item, _field) when is_integer(item) and item > 0, do: item
   defp positive(_item, field), do: raise(ArgumentError, "#{field} must be positive")
   defp nonnegative(item, _field) when is_integer(item) and item >= 0, do: item

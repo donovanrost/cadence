@@ -93,13 +93,13 @@ defmodule Cadence.Dashboards.Sources.OperationalObservables.ContactPhase do
   end
 
   @spec source_endpoint_scope_required?(PlannedSourceRequest.t() | map()) :: boolean()
-  def source_endpoint_scope_required?(%PlannedSourceRequest{} = request) do
+  defp source_endpoint_scope_required?(%PlannedSourceRequest{} = request) do
     request
     |> scope()
     |> source_endpoint_scope_required?()
   end
 
-  def source_endpoint_scope_required?(scope) when is_map(scope) do
+  defp source_endpoint_scope_required?(scope) when is_map(scope) do
     Map.get(scope, :source_endpoint_ids, []) != [] or
       Map.get(scope, :spacecraft_ids, []) != [] or
       Map.get(scope, :ground_station_ids, []) != []

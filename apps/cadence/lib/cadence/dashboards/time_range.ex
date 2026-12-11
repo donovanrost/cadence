@@ -90,27 +90,6 @@ defmodule Cadence.Dashboards.TimeRange do
     end
   end
 
-  @doc """
-  Freezes a bound pair into absolute ISO-8601 strings for surfaces that do
-  not understand relative expressions (sliding windows resolve against
-  `now`). Unresolvable pairs pass through unchanged.
-  """
-  @spec frozen_bounds(term(), term(), DateTime.t()) :: {term(), term()}
-  def frozen_bounds(from, to, %DateTime{} = now) do
-    case resolve(from, to, now) do
-      {:ok, {:sliding, window_seconds}} ->
-        to_value = DateTime.truncate(now, :second)
-        from_value = DateTime.add(to_value, -window_seconds, :second)
-        {DateTime.to_iso8601(from_value), DateTime.to_iso8601(to_value)}
-
-      {:ok, {:absolute, from_value, to_value}} ->
-        {DateTime.to_iso8601(from_value), DateTime.to_iso8601(to_value)}
-
-      {:error, _reason} ->
-        {from, to}
-    end
-  end
-
   @doc "Shifts an absolute range backwards or forwards by half its span."
   @spec shift({DateTime.t(), DateTime.t()}, :back | :forward) :: {DateTime.t(), DateTime.t()}
   def shift({%DateTime{} = from, %DateTime{} = to}, direction)

@@ -191,16 +191,6 @@ export const opsRoutes: RouteRecordRaw[] = [
     meta: { mode: "takeover", nav: "telemetry", title: "Dashboard" },
   },
   {
-    // `/edit` opens the viewer in edit mode (user decision 2026-10-08).
-    path: "telemetry/dashboards/:dashboardId/edit",
-    name: "ops.dashboard.edit",
-    redirect: (to) => ({
-      name: "ops.dashboard",
-      params: { dashboardId: paramText(to.params, "dashboardId") },
-      query: { ...to.query, edit: "1" },
-    }),
-  },
-  {
     path: "timeline",
     name: "ops.timeline",
     component: () => import("@/features/timeline/TimelineScreen.vue"),

@@ -2,7 +2,7 @@ defmodule Cadence.Dashboards.PublishReadinessPayload do
   @moduledoc """
   Builds auditable publish-readiness lifecycle payloads.
 
-  LiveView decides when to record a readiness check; this module owns what the
+  The caller decides when to record a readiness check; this module owns what the
   persisted event payload means.
   """
 

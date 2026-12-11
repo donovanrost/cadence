@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, toRef } from "vue";
 import { describeApiError, type MissionId } from "@/api/index.ts";
-import { ApButton, ApRemote, formatCount } from "@/ui";
-import type { Group } from "../groups/show.ts";
+import { ApRemote, PagedMore } from "@/ui";
+import type { Group } from "../groups/api/index.ts";
 import { useGroupTargets } from "./useGroupPages.ts";
 
 /**
@@ -32,24 +32,15 @@ const pages = useGroupTargets(
       <ul class="m-0 list-none p-0 font-mono">
         <li v-for="t in page.items" :key="t.spacecraft_id">{{ t.spacecraft_id }}</li>
       </ul>
-      <div v-if="page.next !== null || pages.moreError.value" class="flex items-center gap-2 pt-1">
-        <span
-          >{{ formatCount(page.items.length) }} of {{ formatCount(page.meta.total) }} shown</span
-        >
-        <ApButton
-          size="compact"
-          :disabled="pages.moreBusy.value || page.next === null"
-          :disabled-reason="pages.moreBusy.value ? 'Loading…' : 'Every target is shown'"
-          @click="pages.more"
-          >Load more</ApButton
-        >
-      </div>
-      <!-- It answers the person's own click: an alert, always mounted (a11y B6). -->
-      <span role="alert" class="text-caution-text">{{
-        pages.moreError.value
-          ? `Couldn't load more: ${describeApiError(pages.moreError.value)}`
-          : ""
-      }}</span>
+      <PagedMore
+        v-if="page.next !== null || pages.moreError.value"
+        class="pt-1"
+        :query="pages"
+        :shown="page.items.length"
+        :total="page.meta.total"
+        :has-more="page.next !== null"
+        end-reason="Every target is shown"
+      />
     </template>
   </ApRemote>
 </template>

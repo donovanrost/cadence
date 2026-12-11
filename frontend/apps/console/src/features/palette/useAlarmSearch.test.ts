@@ -1,7 +1,7 @@
 import { effectScope, nextTick, ref } from "vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { missionId as missionIdReader } from "@/api/index.ts";
-import { spacecraftRow } from "@/features/fleet/index.ts";
+import { spacecraftRow } from "@/features/fleet/fixtures.test-support.ts";
 import { useAlarmSearch } from "./useAlarmSearch.ts";
 
 vi.mock("@/live", () => ({ useMissionInvalidation: () => undefined }));

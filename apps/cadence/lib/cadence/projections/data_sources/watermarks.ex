@@ -10,7 +10,7 @@ defmodule Cadence.Projections.DataSources.Watermarks do
 
   alias Ecto.Changeset
 
-  alias Cadence.DataSources.{Facts, SourceWatermark, SourceWatermarkEvent, SourceWatermarkStatus}
+  alias Cadence.DataSources.{Facts, SourceWatermarkEvent, SourceWatermarkStatus}
 
   alias Cadence.OperationalEvents
   alias Cadence.OperationalEvents.Event, as: OperationalEvent
@@ -84,19 +84,6 @@ defmodule Cadence.Projections.DataSources.Watermarks do
     if same_watermark?(current_status, seed),
       do: touch_status!(current_row, seed),
       else: record_transition!(attrs, seed, current_status)
-  end
-
-  @spec maybe_record_source_watermark(map(), keyword()) :: :ok | {:error, term()}
-  def maybe_record_source_watermark(attrs, opts \\ []) when is_map(attrs) and is_list(opts) do
-    if enabled?(opts) do
-      case record_source_watermark(attrs, opts) do
-        {:ok, :unchanged, _status} -> :ok
-        {:ok, _event, _status} -> :ok
-        {:error, reason} -> {:error, reason}
-      end
-    else
-      :ok
-    end
   end
 
   @spec list_source_watermark_events(binary() | nil, binary() | nil, keyword()) :: [
@@ -191,29 +178,6 @@ defmodule Cadence.Projections.DataSources.Watermarks do
       {:ok, enabled?} -> enabled?
       :error -> data_source_watermark_events_enabled?()
     end
-  end
-
-  @spec attrs_from_source_watermark(SourceWatermark.t(), map(), keyword()) :: map()
-  def attrs_from_source_watermark(%SourceWatermark{} = watermark, identity, opts \\ [])
-      when is_map(identity) and is_list(opts) do
-    %{
-      organization_id: get_attr(identity, :organization_id),
-      mission_id: get_attr(identity, :mission_id),
-      logical_source: watermark.logical_source || get_attr(identity, :logical_source),
-      data_source_id: watermark.data_source_id || get_attr(identity, :data_source_id),
-      source_binding_id: watermark.source_binding_id || get_attr(identity, :source_binding_id),
-      realm: watermark.realm || get_attr(identity, :realm),
-      replay_run_id: watermark.replay_run_id || get_attr(identity, :replay_run_id),
-      dataset: watermark.dataset || get_attr(identity, :dataset),
-      complete_through: watermark.complete_through,
-      latest_receipt_time: watermark.latest_receipt_time,
-      retention_starts_at: watermark.retention_starts_at,
-      sample_count: watermark.sample_count,
-      confidence: watermark.confidence,
-      reason: Keyword.get(opts, :reason, :source_watermark_observed),
-      observed_at: Keyword.get_lazy(opts, :observed_at, &DateTime.utc_now/0),
-      payload: Keyword.get(opts, :payload, %{})
-    }
   end
 
   defp same_watermark?(%SourceWatermarkStatus{} = status, %SourceWatermarkEvent{} = event) do
@@ -382,17 +346,6 @@ defmodule Cadence.Projections.DataSources.Watermarks do
     |> Keyword.get(:enabled?, true)
   end
 
-  defp get_attr(%_{} = attrs, key) when is_atom(key) do
-    attrs
-    |> Map.from_struct()
-    |> get_attr(key)
-  end
-
-  defp get_attr(attrs, key) when is_map(attrs) and is_atom(key) do
-    Map.get(attrs, key, Map.get(attrs, Atom.to_string(key)))
-  end
-
-  defp get_attr(_attrs, _key), do: nil
   defp inventory_limit(query, nil), do: query
 
   defp inventory_limit(query, count) when is_integer(count) and count > 0,

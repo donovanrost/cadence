@@ -60,10 +60,6 @@ defmodule Cadence.Contacts.ProviderClients.Registry do
     end
   end
 
-  @spec fetch_webhook_authenticator(atom()) :: {:ok, module()} | {:error, term()}
-  def fetch_webhook_authenticator(provider_type) when is_atom(provider_type),
-    do: {:error, :provider_webhook_authenticator_not_configured}
-
   defp find_definition(value) when is_binary(value),
     do: Enum.find(all(), &(&1.form_value == value))
 

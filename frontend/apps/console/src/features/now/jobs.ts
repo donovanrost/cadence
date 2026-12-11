@@ -1,7 +1,5 @@
-import type { MissionId } from "@/api/index.ts";
 import type { RouteLocationRaw } from "vue-router";
-import { decoders as d, request, type ApiResult } from "@/api/index.ts";
-import { attentionReader, serverKey, short, type Attention } from "./attention.ts";
+import { serverKey, short, type Attention } from "./attention.ts";
 import { passLabel } from "./ingress.ts";
 import type { QueueItem } from "./queue.ts";
 
@@ -85,33 +83,6 @@ export const retryCheck = (a: Attention) =>
   `I've checked ${jobWords(a).check_place}: it didn't happen.`;
 export const CLOSE_BODY =
   "Use this when you've checked that it finished, or when it shouldn't run again. Cadence leaves the job as it is.";
-
-const itemPath = (missionId: MissionId, a: Attention) =>
-  `/missions/${encodeURIComponent(missionId)}/attention/${encodeURIComponent(serverKey(a.source))}/${encodeURIComponent(a.id)}`;
-
-/** 202 {item, run}: only the item is read; the job's own run shows where the job shows. */
-const retried = d.object({ item: attentionReader });
-
-/** POST …/retry {confirmed: true, note?}: the job is queued again. */
-export async function retryJob(
-  missionId: MissionId,
-  a: Attention,
-  note: string,
-): Promise<ApiResult<Attention>> {
-  const r = await request(`${itemPath(missionId, a)}/retry`, retried, {
-    method: "POST",
-    body: { confirmed: true, ...(note ? { note } : {}) },
-  });
-  return r.ok ? { ok: true, value: r.value.item } : r;
-}
-
-/** Close without retry = resolve with the required note as action_text. */
-export function closeJob(missionId: MissionId, a: Attention, note: string) {
-  return request(`${itemPath(missionId, a)}/resolve`, attentionReader, {
-    method: "POST",
-    body: { action_text: note },
-  });
-}
 
 export function jobRow(
   base: Pick<QueueItem, "priority" | "state" | "spacecraftIds">,

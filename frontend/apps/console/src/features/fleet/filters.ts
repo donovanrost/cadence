@@ -1,3 +1,4 @@
+import { planeWord } from "@/ui";
 import type { LocationQuery, LocationQueryRaw } from "vue-router";
 import { fleetStates, type FleetSpacecraft, type FleetState } from "./api.ts";
 import { fleetStateWord } from "./matrix.ts";
@@ -75,7 +76,7 @@ export function matches(sc: FleetSpacecraft, filter: FleetFilter): boolean {
 /** "plane 07 + critical", for the empty-result sentence. */
 export function describeFilter(filter: FleetFilter, profileName: (id: string) => string): string {
   return [
-    filter.plane === null ? null : `plane ${String(filter.plane).padStart(2, "0")}`,
+    filter.plane === null ? null : planeWord(filter.plane).toLowerCase(),
     filter.states.length
       ? filter.states.map((s) => fleetStateWord(s).toLowerCase()).join(" or ")
       : null,

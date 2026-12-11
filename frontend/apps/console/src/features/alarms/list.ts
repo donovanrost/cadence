@@ -1,6 +1,7 @@
+import { craftName, formatWhen } from "@/ui";
 import type { PointId } from "@/api/index.ts";
 import type { FleetSpacecraft } from "@/features/fleet/index.ts";
-import { bandFor } from "./api.ts";
+import { bandFor } from "./api/index.ts";
 import { formatValue, withUnit } from "./format.ts";
 import type { Episode } from "./episodes.ts";
 
@@ -120,8 +121,7 @@ export function lastClearedLine(cleared: readonly Episode[], now: Date): string 
     if (e.cleared_at && (!last?.cleared_at || e.cleared_at > last.cleared_at)) last = e;
   if (!last?.cleared_at) return null;
   const iso = last.cleared_at;
-  const today = iso.slice(0, 10) === now.toISOString().slice(0, 10);
-  const when = `${today ? "" : `${iso.slice(5, 10)} `}${iso.slice(11, 16)}Z`;
+  const when = formatWhen(iso, now);
   const on = last.spacecraft ? (last.spacecraft.name ?? "an unknown spacecraft") : "the mission";
   return `Last cleared ${when} on ${on}.`;
 }
@@ -129,7 +129,7 @@ export function lastClearedLine(cleared: readonly Episode[], now: Date): string 
 /** A row's spacecraft label: its name, "Unknown spacecraft" when it has none, "Mission" for a
  * mission-level alarm (ux, #190: never "Mission" for a craft's alarm). */
 export const craftOrMission = (e: Pick<Episode, "spacecraft">) =>
-  e.spacecraft ? (e.spacecraft.name ?? "Unknown spacecraft") : "Mission";
+  e.spacecraft ? craftName(e.spacecraft.name) : "Mission";
 
 export function ownerText(e: Episode): string {
   if (e.status === "cleared") return e.cleared_unacknowledged ? "Cleared unacknowledged" : "—";
@@ -243,8 +243,7 @@ export function lastChangeLine(
 ): string | null {
   if (!change) return null;
   const iso = change.at;
-  const today = iso.slice(0, 10) === now.toISOString().slice(0, 10);
-  const when = `${today ? "" : `${iso.slice(5, 10)} `}${iso.slice(11, 16)}Z`;
+  const when = formatWhen(iso, now);
   if (change.spacecraft_id === null)
     return `Last change ${when}: ${changeClause(change.kind, "on the mission")}.`;
   // A craft's change never reads "on the mission"; until it can be named, the line waits (#652).

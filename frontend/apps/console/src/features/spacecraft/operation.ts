@@ -1,5 +1,5 @@
 import type { KindSchema, StageOp } from "@/features/changes/index.ts";
-import type { SpacecraftDetail } from "./detail.ts";
+import type { SpacecraftDetail } from "./api/index.ts";
 
 /** One U40 Operation row: the switch's running value (null: no active configuration says). */
 export type OperationRow = Readonly<{

@@ -16,6 +16,8 @@ import {
   ApPanel,
   ApRemote,
   ApTag,
+  formatWhen,
+  formatHourMinute,
 } from "@/ui";
 import { fetchPasses, passGantt, type Pass } from "@/features/contacts/index.ts";
 import { readinessTag } from "@/features/contacts/readiness.ts";
@@ -35,7 +37,6 @@ import {
   type RecentPass,
   type SpacecraftCoverage,
 } from "./api.ts";
-import { SINGLE_BOOKINGS_LIVE } from "@/features/contacts/singleBookings.ts";
 
 /** Tab · Passes (Investigate.md): when is it heard, and how did its recent passes go? */
 const props = defineProps<{ sc: FleetSpacecraft }>();
@@ -82,9 +83,7 @@ function gapWords(c: SpacecraftCoverage): string {
   return g ? `${minutes(g.seconds)} from ${short(g.from)}` : "None";
 }
 const code = (s: { code: string | null; name: string | null } | null) => s?.code ?? s?.name ?? "—";
-const t = (iso: string) => `${iso.slice(11, 16)}Z`;
-const short = (iso: string) =>
-  `${iso.slice(0, 10) === now.value.toISOString().slice(0, 10) ? "" : `${iso.slice(5, 10)} `}${t(iso)}`;
+const short = (iso: string) => formatWhen(iso, now.value);
 
 const gantt = computed(() => {
   const s = passes.state.value;
@@ -121,7 +120,9 @@ const notReady = (p: Pass) => {
 /** P4 line: flown window, cause and owner, received bytes only when known (ux review 4). */
 const recentLine = (r: RecentPass) =>
   [
-    r.actual_aos ? `Flown ${t(r.actual_aos)}–${r.actual_los ? t(r.actual_los) : "…"}` : "Not flown",
+    r.actual_aos
+      ? `Flown ${formatHourMinute(r.actual_aos)}–${r.actual_los ? formatHourMinute(r.actual_los) : "…"}`
+      : "Not flown",
     causeWithOwner(r.cause, r.owner),
     r.received_bytes !== null ? `${bytesWords(r.received_bytes)} received` : null,
   ]
@@ -248,10 +249,7 @@ const unshownPasses = computed(() =>
             :headline="`No passes booked for ${sc.name} in the next 24 h.`"
           >
             <!-- L15: the empty state links to Book a pass for this spacecraft (ux Contacts.md). -->
-            <ApButton
-              v-if="SINGLE_BOOKINGS_LIVE"
-              size="compact"
-              :to="{ name: 'ops.contacts', query: { book: sc.id } }"
+            <ApButton size="compact" :to="{ name: 'ops.contacts', query: { book: sc.id } }"
               >Book a pass</ApButton
             >
             <ApButton v-else size="compact" :to="{ name: 'ops.contacts' }">Open Contacts</ApButton>
@@ -312,7 +310,7 @@ const unshownPasses = computed(() =>
                 v-for="r in g.rows"
                 :key="r.id"
                 :state="recentTag(g.rows, r).state"
-                :title="`${code(r.station)} · ${t(r.planned_aos)}–${t(r.planned_los)}${rebooked(g.rows, r) ? ' · re-booked' : ''}`"
+                :title="`${code(r.station)} · ${formatHourMinute(r.planned_aos)}–${formatHourMinute(r.planned_los)}${rebooked(g.rows, r) ? ' · re-booked' : ''}`"
                 :sentence="recentLine(r)"
               >
                 <template #action>

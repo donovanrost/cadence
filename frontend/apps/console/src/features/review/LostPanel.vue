@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import {
-  ApButton,
   ApEmptyState,
   ApPanel,
   ApTable,
   ApTag,
   formatAbsolute,
-  formatCount,
   type ApColumn,
+  craftName,
+  ApLoadMore,
 } from "@/ui";
 import type { ReviewRow } from "./api.ts";
 import { bytes, causeText, duration, outcomeTag, ownerWord, stationText } from "./format.ts";
@@ -49,9 +49,7 @@ const columns: readonly ApColumn[] = [
       caption="Missed and partial passes"
     >
       <template #cell-aos="{ row }">{{ formatAbsolute(new Date(row.planned_aos)) }}</template>
-      <template #cell-spacecraft="{ row }">{{
-        row.spacecraft.name ?? "Unknown spacecraft"
-      }}</template>
+      <template #cell-spacecraft="{ row }">{{ craftName(row.spacecraft.name) }}</template>
       <template #cell-antenna="{ row }"
         >{{ stationText(row.station)
         }}<span v-if="row.antenna_ref" class="block font-mono text-xs text-text-3">{{
@@ -70,24 +68,17 @@ const columns: readonly ApColumn[] = [
       <template #cell-cause="{ row }">{{ causeText(row.cause) }}</template>
       <template #cell-owner="{ row }">{{ row.owner ? ownerWord[row.owner] : "—" }}</template>
       <template #footer>
-        <div
-          class="flex flex-wrap items-center gap-3 border-t border-hairline px-4 py-2.5 font-mono text-xs text-text-3 uppercase"
-        >
-          <span>Showing {{ formatCount(rows.length) }} of {{ formatCount(total) }}</span>
-          <ApButton
-            v-if="hasMore"
-            size="compact"
-            :disabled="loading"
-            disabled-reason="Loading…"
-            @click="$emit('more')"
-            >Load more</ApButton
-          >
-          <!-- ux U72, a11y B6: a failed Load more is said next to it as an alert, always mounted
-            so it's announced; usePagedQuery clears it as Load more starts again. -->
-          <span role="alert" class="text-caution-text normal-case">{{
-            failed ? "More passes couldn't load. Try Load more again." : ""
-          }}</span>
-        </div>
+        <ApLoadMore
+          class="border-t border-hairline px-4 py-2.5"
+          :shown="rows.length"
+          :total="total"
+          noun="passes"
+          :has-more="hasMore"
+          :busy="loading"
+          :error="failed ? '' : null"
+          end-reason="Every pass is shown"
+          @more="$emit('more')"
+        />
       </template>
     </ApTable>
   </ApPanel>

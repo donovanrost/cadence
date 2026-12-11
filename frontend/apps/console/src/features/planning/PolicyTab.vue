@@ -7,15 +7,14 @@ import { ApButton, ApCallout, ApEmptyState, ApField, ApPanel, ApRemote } from "@
 import PolicyDecision from "./PolicyDecision.vue";
 import {
   buildDocument,
-  fetchPolicy,
   groups,
   groupSummaries,
   groupTitles,
   initialValues,
   policySaveFailure,
   REASON_MAX,
-  savePolicy,
 } from "./policy.ts";
+import { fetchPolicy, savePolicy } from "./api/index.ts";
 
 /** Policy tab (CP2): grouped fields from the server schema; save makes a version needing approval. */
 const props = defineProps<{ missionId: MissionId }>();

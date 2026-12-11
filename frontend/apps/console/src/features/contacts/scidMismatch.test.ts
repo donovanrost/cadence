@@ -1,7 +1,7 @@
 import { mount } from "@vue/test-utils";
 import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api/index.ts";
-import { passReader } from "./api.ts";
+import { passReader } from "./api/index.ts";
 import ScidMismatchNote from "./ScidMismatchNote.vue";
 import { scidMismatchIds, scidMismatchLines } from "./scidMismatch.ts";
 

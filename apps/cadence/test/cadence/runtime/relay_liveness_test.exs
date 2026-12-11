@@ -289,7 +289,7 @@ defmodule Cadence.Runtime.RelayLivenessTest do
   defp now_ms, do: System.monotonic_time(:millisecond)
 
   defp ingest!(evidence) do
-    {:ok, result} = Cadence.process_telemetry_ingress(evidence)
+    {:ok, result} = Cadence.IngressTestSupport.process_telemetry_ingress(evidence)
     :ok = Persistence.persist_semantic_processing_results([result])
     result
   end

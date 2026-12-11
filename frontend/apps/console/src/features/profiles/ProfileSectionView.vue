@@ -4,7 +4,8 @@ import { computed, ref } from "vue";
 import { useInPlaceSwap } from "@/ui";
 import SchemaSectionPanel from "./SchemaSectionPanel.vue";
 import SectionEditor from "./SectionEditor.vue";
-import type { ProfileDetail, ProfileSection } from "./detail.ts";
+import type { ProfileDetail } from "./api.ts";
+import type { ProfileSection } from "./detail.ts";
 import { editableSection } from "./sectionEdit.ts";
 import type { StagedField } from "./staged.ts";
 

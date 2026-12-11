@@ -1,3 +1,4 @@
+import { formatHourMinute } from "@/ui";
 import { decoders as d, isKnown, orNull, type Decoded } from "@/api";
 
 /**
@@ -49,7 +50,7 @@ const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 function otherPass(o: ListenerOverlap): string {
   const craft = o.with.spacecraft?.name?.trim() || "an unknown spacecraft";
   const code = o.with.station?.code?.trim();
-  const at = o.with.starts_at ? `${o.with.starts_at.slice(11, 16)}Z` : null;
+  const at = o.with.starts_at ? formatHourMinute(o.with.starts_at) : null;
   return `${craft}'s ${[code, at].filter(Boolean).join(" ")}${code || at ? " " : ""}pass`;
 }
 

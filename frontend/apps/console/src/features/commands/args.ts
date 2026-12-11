@@ -1,3 +1,4 @@
+import { jsonText } from "@/api/index.ts";
 import type { CommandArgument } from "./api.ts";
 
 /**
@@ -16,16 +17,6 @@ export type ArgInput =
 
 export const UNSUPPORTED_ARG = "This argument type isn't supported here.";
 
-/** JSON text → display text: strings unquoted, everything else as written. */
-function display(json: string): string {
-  try {
-    const value: unknown = JSON.parse(json);
-    return typeof value === "string" ? value : json;
-  } catch {
-    return json;
-  }
-}
-
 /** A bound as a JS number only when it's exactly representable (the range bar is visual). */
 function safeNumber(json: string | null | undefined): number | undefined {
   if (json === null || json === undefined) return undefined;
@@ -34,7 +25,7 @@ function safeNumber(json: string | null | undefined): number | undefined {
 }
 
 export function argInput(arg: CommandArgument): ArgInput {
-  if (arg.fixed_value_json !== null) return { kind: "fixed", text: display(arg.fixed_value_json) };
+  if (arg.fixed_value_json !== null) return { kind: "fixed", text: jsonText(arg.fixed_value_json) };
   switch (arg.type) {
     case "enumerated":
       return {
@@ -65,7 +56,7 @@ export function argInput(arg: CommandArgument): ArgInput {
 
 /** Form text for a JSON value: enums keep their JSON (choice keys), strings unwrap, numbers stay exact. */
 export function textFromJson(arg: CommandArgument, json: string): string {
-  return arg.type === "enumerated" ? json : display(json);
+  return arg.type === "enumerated" ? json : jsonText(json);
 }
 
 /** The form's starting text: fixed value, else the catalog default, else empty. */

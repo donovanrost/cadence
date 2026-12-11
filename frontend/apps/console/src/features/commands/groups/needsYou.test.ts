@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 import { groupOf } from "./fixtures.ts";
 import { needsYouCards } from "./needsYou.ts";
-import { notPlottable, plotSentence, pointName, type VerifierSeries } from "./series.ts";
+import { notPlottable, plotSentence, pointName } from "./series.ts";
+import type { VerifierSeries } from "./api/index.ts";
 
 const member = (stage: string, position = 0, end_reason: string | null = null) => ({
   target_index: 0,

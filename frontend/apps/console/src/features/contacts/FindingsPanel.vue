@@ -3,7 +3,7 @@ import { computed, ref, shallowRef } from "vue";
 import { RouterLink } from "vue-router";
 import { ApButton, ApCallout, ApListRow, ApPanel, ApSheet } from "@/ui";
 import { findingRows, type FindingRow } from "./findingRows.ts";
-import type { Findings } from "./findings.ts";
+import type { Findings } from "./api/findings.ts";
 
 /**
  * D4 · Needs a decision (Contacts.md): one row per finding, the server's sentence, and `Open in

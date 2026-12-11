@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { missionId as missionIdReader, decode } from "@/api/index.ts";
-import { preflightReader, type Preflight } from "../groups/api.ts";
+import { preflightReader, type Preflight } from "../groups/api/index.ts";
 import { groupOf, showBody } from "../groups/fixtures.ts";
 import { namelessLine, phoneGoBlocked, requestFor, yourGoWords } from "./yourGo.ts";
 

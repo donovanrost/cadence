@@ -5,7 +5,8 @@ import { fieldErrors } from "@/api";
 import { ApButton, ApCallout, ApSheet, ApTextarea } from "@/ui";
 import { revokeFailure } from "./grant-refusals.ts";
 import { subject } from "./grant-words.ts";
-import { grantFailure, revokeGrant, type Grant } from "./grants.ts";
+import { grantFailure, type Grant } from "./grants.ts";
+import { revokeGrant } from "./api/index.ts";
 
 /**
  * L3 Revoke…: ends a grant now (U105: one person, at once, with a reason). #283: never refused for

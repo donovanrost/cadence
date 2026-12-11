@@ -2,10 +2,10 @@ defmodule Cadence.Projections.DerivedTelemetryLatestValuesTest do
   alias Cadence.Jobs.Runner, as: JobRunner
 
   alias Cadence.Control.DerivedTelemetry, as: DerivedTelemetryService
+  alias Cadence.DerivedTelemetry.Store, as: DerivedTelemetryStore
   alias Cadence.Jobs
   alias Cadence.Projections.DerivedTelemetryLatestValues
-  alias Cadence.Reads.DerivedTelemetry, as: DerivedTelemetryReads
-  use Cadence.DataCase, async: false
+  use Cadence.RuntimeCase, async: false
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
   alias Cadence.DerivedTelemetry.Definition
@@ -14,7 +14,7 @@ defmodule Cadence.Projections.DerivedTelemetryLatestValuesTest do
   alias Cadence.Telemetry.PacketDefinition
 
   test "rebuilds the latest derived telemetry value projection in an async job" do
-    binding_set = persist_binding_set_fixture()
+    persist_binding_set_fixture()
 
     definition =
       Definition.new(%{
@@ -28,31 +28,27 @@ defmodule Cadence.Projections.DerivedTelemetryLatestValuesTest do
     assert {:ok, ^definition} = Cadence.Governance.persist_derived_definition(definition)
 
     assert {:ok, _result} =
-             Cadence.process_and_persist_telemetry_ingress(
-               raw_evidence_fixture(1, 10, 1_700_000_400),
-               binding_set.binding_set_id,
-               binding_set.version
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
+               raw_evidence_fixture(1, 10, 1_700_000_400)
              )
 
     assert {:ok, _result} =
-             Cadence.process_and_persist_telemetry_ingress(
-               raw_evidence_fixture(2, 25, 1_700_000_410),
-               binding_set.binding_set_id,
-               binding_set.version
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
+               raw_evidence_fixture(2, 25, 1_700_000_410)
              )
 
     assert {:ok, derived_run} = DerivedTelemetryService.evaluate("mission-alpha")
     assert derived_run.status == :completed
 
-    assert DerivedTelemetryReads.latest_value("mission-alpha", "DERIVED.counter_double").value ==
+    assert DerivedTelemetryStore.latest_value(nil, "mission-alpha", "DERIVED.counter_double", []).value ==
              50
 
     Repo.delete_all(DerivedTelemetryLatestValueRow)
 
-    assert DerivedTelemetryReads.latest_value("mission-alpha", "DERIVED.counter_double") ==
+    assert DerivedTelemetryStore.latest_value(nil, "mission-alpha", "DERIVED.counter_double", []) ==
              nil
 
-    assert DerivedTelemetryReads.latest_values_for_mission("mission-alpha") == []
+    assert DerivedTelemetryStore.list_latest_values("mission-alpha") == []
 
     assert {:ok, rebuild_run} =
              DerivedTelemetryLatestValues.start_rebuild("mission-alpha")
@@ -82,10 +78,10 @@ defmodule Cadence.Projections.DerivedTelemetryLatestValuesTest do
     assert completed_run.status == :completed
     assert completed_run.rebuilt_value_count == 1
 
-    assert DerivedTelemetryReads.latest_value("mission-alpha", "DERIVED.counter_double").value ==
+    assert DerivedTelemetryStore.latest_value(nil, "mission-alpha", "DERIVED.counter_double", []).value ==
              50
 
-    assert DerivedTelemetryReads.latest_values_for_mission("mission-alpha")
+    assert DerivedTelemetryStore.list_latest_values("mission-alpha")
            |> Enum.map(fn sample -> {sample.point_id, sample.value} end) == [
              {"DERIVED.counter_double", 50}
            ]
@@ -117,6 +113,14 @@ defmodule Cadence.Projections.DerivedTelemetryLatestValuesTest do
       })
 
     assert {:ok, ^binding_set} = Cadence.Governance.persist_binding_set(binding_set)
+
+    assert {:ok, _activation} =
+             Cadence.ActivationFixtures.activate_binding_set(
+               binding_set.mission_id,
+               binding_set.binding_set_id,
+               binding_set.version
+             )
+
     binding_set
   end
 

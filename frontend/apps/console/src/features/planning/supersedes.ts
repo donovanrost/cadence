@@ -1,7 +1,7 @@
-import type { MissionId } from "@/api/index.ts";
-import { actor, decoders, request, type ApiResult, type Decoded } from "@/api";
+import { formatWeekdayDayMonth } from "@/ui";
+import { actor, decoders, type Decoded } from "@/api";
 import { planStates } from "@/features/scheduling/index.ts";
-import { decidedReader, type Decided } from "./decided.ts";
+import { decidedReader } from "./decided.ts";
 
 /** Contract: docs/apogee/api/scheduling.md, "Dry run before saving" (writes nothing). */
 const { array, integer, nullable, object, string, token } = decoders;
@@ -18,48 +18,14 @@ const draftsShape = {
     500,
   ),
 };
-const reader = object(draftsShape);
+export const reader = object(draftsShape);
 /** A template's read also carries the days an edit leaves alone (U48), counted by the server (#793). */
-const templateReader = object({ ...draftsShape, decided_counts: decidedReader });
+export const templateReader = object({ ...draftsShape, decided_counts: decidedReader });
 export type SupersededDraft = Decoded<typeof reader>["drafts"][number];
-
-export async function fetchTemplateSupersedes(
-  key: Readonly<{ missionId: MissionId; templateId: string }>,
-  signal: AbortSignal,
-): Promise<ApiResult<Readonly<{ drafts: readonly SupersededDraft[]; decided: Decided | null }>>> {
-  const r = await request(
-    `/missions/${encodeURIComponent(key.missionId)}/contact-planning/templates/${encodeURIComponent(key.templateId)}/supersedes`,
-    templateReader,
-    { signal },
-  );
-  return r.ok
-    ? { ok: true, value: { drafts: r.value.drafts, decided: r.value.decided_counts } }
-    : r;
-}
-
-/** One-off requirements: the drafts a new version, close or cancel supersedes (same row shape). */
-export async function fetchRequirementSupersedes(
-  key: Readonly<{ missionId: MissionId; requirementId: string }>,
-  signal: AbortSignal,
-): Promise<ApiResult<readonly SupersededDraft[]>> {
-  const r = await request(
-    `/missions/${encodeURIComponent(key.missionId)}/contact-planning/requirements/${encodeURIComponent(key.requirementId)}/supersedes`,
-    reader,
-    { signal },
-  );
-  return r.ok ? { ok: true, value: r.value.drafts } : r;
-}
 
 /** "2026-11-15" → "Sun 15 Nov" (sentence case inside prose). */
 function dayText(day: string): string {
-  return new Date(`${day}T00:00:00Z`)
-    .toLocaleDateString("en-GB", {
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-      timeZone: "UTC",
-    })
-    .replace(",", "");
+  return formatWeekdayDayMonth(day);
 }
 
 /**

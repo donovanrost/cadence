@@ -1,16 +1,11 @@
+import { formatMonthDay } from "@/ui";
 import type { MissionId } from "@/api/index.ts";
 import { nextTick, shallowRef, type Ref } from "vue";
-import {
-  decoders as d,
-  describeApiError,
-  detailsOf,
-  isError,
-  request,
-  type ApiResult,
-} from "@/api/index.ts";
+import { decoders as d, describeApiError, detailsOf, isError } from "@/api/index.ts";
+import { acknowledgeAttention, executeContactPlan, retrySettlement } from "./api.ts";
 import { NO_ACCESS_ARCHIVE } from "./archive.ts";
 import { NO_ACCESS_JOB } from "./jobs.ts";
-import { attentionReader, serverKey, type Attention } from "./attention.ts";
+import { attentionReader, type Attention } from "./attention.ts";
 import type { QueueItem } from "./queue.ts";
 
 export const NO_ACCESS = "Operators can retry storing.";
@@ -45,15 +40,6 @@ export const noAccessText = (kind: CommandKind, targets: readonly Attention[]) =
         ? NO_ACCESS_ARCHIVE
         : NO_ACCESS;
 
-/** POST …/acknowledge on a lost settlement (backlog.lost) or a missed pass (U45). */
-export function markSeen(missionId: MissionId, a: Attention) {
-  return request(
-    `/missions/${encodeURIComponent(missionId)}/attention/${encodeURIComponent(serverKey(a.source))}/${encodeURIComponent(a.id)}/acknowledge`,
-    attentionReader,
-    { method: "POST" },
-  );
-}
-
 /** Mark as seen: the returned item (resolved) shows at once; 404 = already closed, silently. */
 export async function seenTargets(
   missionId: MissionId,
@@ -61,7 +47,7 @@ export async function seenTargets(
 ): Promise<RetryOutcome> {
   const items: Attention[] = [];
   for (const a of targets) {
-    const r = await markSeen(missionId, a);
+    const r = await acknowledgeAttention(missionId, a);
     if (r.ok) items.push(r.value);
     else if (r.error.kind === "forbidden")
       return { text: seenNoAccess(a), items, emptied: false, failed: true };
@@ -81,18 +67,14 @@ export async function bookTargets(
 ): Promise<RetryOutcome> {
   const planId = targets[0]?.plan?.id;
   if (!planId) return { text: null, items: [], emptied: false, failed: false };
-  const r = await request(
-    `/missions/${encodeURIComponent(missionId)}/contact-plans/${encodeURIComponent(planId)}/execute`,
-    d.object({ plan_id: d.token }),
-    { method: "POST", body: {} },
-  );
+  const r = await executeContactPlan(missionId, planId);
   if (r.ok) return { text: "Booking started.", items: [], emptied: false, failed: false };
   if (r.error.kind === "forbidden")
     return { text: NO_ACCESS_BOOK, items: [], emptied: false, failed: true };
   // #268 (ux): nothing started; the item then resolves as the day ended.
   if (isError(r.error, "contact_plan_day_ended")) {
     const t = targets[0];
-    const day = t?.day ? t.day.slice(5, 10) : "This day";
+    const day = t?.day ? formatMonthDay(t.day) : "This day";
     const plan = t?.plan ? `R${t.plan.revision}` : "the plan";
     return {
       text: `Not booked: ${day} has ended, so ${plan} can't be booked any more.`,
@@ -102,27 +84,6 @@ export async function bookTargets(
     };
   }
   return { text: describeApiError(r.error), items: [], emptied: false, failed: true };
-}
-
-/** archive_quarantine's retry answers with counts beside the item (api, U49). */
-const archiveRetry = d.object({
-  item: attentionReader,
-  indexed: d.integer,
-  still_failing: d.integer,
-});
-
-/**
- * POST …/attention/:source/:id/retry (operate_mission): contact_settlement (#71) answers with the
- * item; archive_quarantine (#88) with {item, indexed, still_failing}, read here down to the item.
- */
-export async function retrySettlement(
-  missionId: MissionId,
-  a: Attention,
-): Promise<ApiResult<Attention>> {
-  const path = `/missions/${encodeURIComponent(missionId)}/attention/${encodeURIComponent(serverKey(a.source))}/${encodeURIComponent(a.id)}/retry`;
-  if (a.source !== "archive_quarantine") return request(path, attentionReader, { method: "POST" });
-  const r = await request(path, archiveRetry, { method: "POST" });
-  return r.ok ? { ok: true, value: r.value.item } : r;
 }
 
 export type RetryOutcome = Readonly<{

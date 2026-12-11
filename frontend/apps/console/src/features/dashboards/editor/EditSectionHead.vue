@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { ApButton, ApInlineConfirm } from "@/ui";
-import MoreMenu from "../viewer/MoreMenu.vue";
+import { ApActionMenu, ApButton, ApInlineConfirm } from "@/ui";
 import { untitled } from "../model/widget-data.ts";
 import type { Command, Outline } from "./contracts.ts";
 
@@ -83,7 +82,7 @@ function remove() {
         @click="emit('edit')"
         >Edit</ApButton
       >
-      <MoreMenu :items="items" :label="`More actions for section ${name}`" @select="onMenu" />
+      <ApActionMenu :items="items" :label="`More actions for section ${name}`" @select="onMenu" />
     </div>
     <p v-if="section.description" class="m-0 line-clamp-2 text-sm text-text-3">
       {{ section.description }}

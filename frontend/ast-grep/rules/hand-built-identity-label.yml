@@ -1,0 +1,27 @@
+{
+  "id": "hand-built-identity-label",
+  "language": "TypeScript",
+  "severity": "error",
+  "message": 'A spacecraft is named through the @/ui identity words: craftName(name) for the name, craftLabel({ name, scid }, "row" | "sentence") for NAME · SCID n or NAME (SCID n), scidLabel(scid) for the SCID alone. Never write the "Unknown spacecraft" literal or build a `… · SCID ${…}` / `(SCID ${…})` label by hand. A sentence that merely mentions an SCID is prose: list the file in this rule''s ignores with the reason.',
+  "rule":
+    {
+      "any":
+        [
+          { "kind": "string", "regex": "Unknown spacecraft" },
+          { "kind": "template_string", "regex": "Unknown spacecraft" },
+          { "kind": "template_string", "regex": "(· |\\()SCID \\$\\{" },
+        ],
+    },
+  "files": ["apps/console/src/**"],
+  # Permanent exceptions (F4b "Left alone on purpose"): sentences that mention an SCID, not labels.
+  "ignores": [
+      "**/*.test.ts",
+      "ast-grep/fixtures/**",
+      # "…which is NAME's (SCID n)": the SCID sits in a sentence about a mismatch.
+      "apps/console/src/features/contacts/scidMismatch.ts",
+      # "a spacecraft (SCID n)": a generic noun for a filter chip sentence, no name to label.
+      "apps/console/src/features/alarms/filters.ts",
+      # "All 3 targets resolve · SCID 1, 2, 3": a check's verdict line listing several SCIDs.
+      "apps/console/src/features/commands/groups/checks.ts",
+    ],
+}

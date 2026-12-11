@@ -1,5 +1,5 @@
 defmodule Cadence.Persistence.PersistTelemetryIngressTest do
-  use Cadence.DataCase, async: true
+  use Cadence.RuntimeCase, async: false
 
   alias Cadence.Runtime.Persistence, as: RuntimePersistence
 
@@ -8,7 +8,6 @@ defmodule Cadence.Persistence.PersistTelemetryIngressTest do
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.Platform.EventBus
   alias Cadence.Protocol.RecordArchive.Postgres.PacketRecordRow
-  alias Cadence.Runtime.DispatchRecords.DispatchDecisionRow
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
   alias Cadence.Telemetry.CurrentValueStore.Postgres.TelemetryLatestValueRow
@@ -94,7 +93,8 @@ defmodule Cadence.Persistence.PersistTelemetryIngressTest do
         ]
       })
 
-    assert {:ok, result} = Cadence.process_telemetry_ingress(raw_evidence, binding_set)
+    assert {:ok, result} =
+             Cadence.IngressTestSupport.process_telemetry_ingress_under(raw_evidence, binding_set)
 
     assert {:ok, ^result} =
              RuntimePersistence.persist_processing_result(
@@ -105,7 +105,6 @@ defmodule Cadence.Persistence.PersistTelemetryIngressTest do
 
     assert count_for_mission(RawEvidenceRow, :evidence_id, "mission-alpha") == 1
     assert count_for_mission(PacketRecordRow, :packet_id, "mission-alpha") == 1
-    assert count_dispatch_decisions_for_evidence(raw_evidence.evidence_id) == 0
     assert count_for_mission(TelemetrySampleRow, :sample_id, "mission-alpha") == 2
     assert count_for_mission(TelemetryLatestValueRow, :id, "mission-alpha") == 2
 
@@ -193,8 +192,6 @@ defmodule Cadence.Persistence.PersistTelemetryIngressTest do
         ]
       })
 
-    assert {:ok, _binding_set} = Cadence.Governance.persist_binding_set(binding_set)
-
     raw_evidence =
       RawEvidence.new(%{
         mission_id: "mission-alpha",
@@ -207,10 +204,9 @@ defmodule Cadence.Persistence.PersistTelemetryIngressTest do
       })
 
     assert {:ok, result} =
-             Cadence.process_telemetry_ingress(
+             Cadence.IngressTestSupport.process_telemetry_ingress_under(
                raw_evidence,
-               binding_set.binding_set_id,
-               binding_set.version
+               binding_set
              )
 
     assert {:ok, ^result} =
@@ -297,8 +293,17 @@ defmodule Cadence.Persistence.PersistTelemetryIngressTest do
         raw: build_space_packet(42, 22, <<0, 8>>)
       })
 
-    assert {:ok, first_result} = Cadence.process_telemetry_ingress(raw_evidence_one, binding_set)
-    assert {:ok, second_result} = Cadence.process_telemetry_ingress(raw_evidence_two, binding_set)
+    assert {:ok, first_result} =
+             Cadence.IngressTestSupport.process_telemetry_ingress_under(
+               raw_evidence_one,
+               binding_set
+             )
+
+    assert {:ok, second_result} =
+             Cadence.IngressTestSupport.process_telemetry_ingress_under(
+               raw_evidence_two,
+               binding_set
+             )
 
     assert :ok =
              RuntimePersistence.persist_processing_results(
@@ -325,14 +330,6 @@ defmodule Cadence.Persistence.PersistTelemetryIngressTest do
     schema
     |> where([row], row.mission_id == ^mission_id)
     |> Repo.aggregate(:count, field)
-  end
-
-  defp count_dispatch_decisions_for_evidence(evidence_ids) do
-    evidence_ids = List.wrap(evidence_ids)
-
-    DispatchDecisionRow
-    |> where([row], row.evidence_id in ^evidence_ids)
-    |> Repo.aggregate(:count, :dispatch_decision_id)
   end
 
   defp build_space_packet(apid, sequence_count, packet_data) do

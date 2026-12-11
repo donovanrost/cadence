@@ -166,7 +166,7 @@ defmodule Cadence.Runtime.PartitionOwner do
   end
 
   @spec process_raw_evidence(pid(), RawEvidence.t()) ::
-          {:ok, Cadence.processing_result()} | {:error, term()}
+          {:ok, Cadence.Runtime.processing_result()} | {:error, term()}
   def process_raw_evidence(partition_owner, %RawEvidence{} = raw_evidence) do
     GenServer.call(partition_owner, {:process_raw_evidence, raw_evidence}, :infinity)
   end
@@ -175,14 +175,10 @@ defmodule Cadence.Runtime.PartitionOwner do
   Processes the packets a relay's partition decoded for this partition's craft (#1078 E1b-2):
   `%{raw_evidence: <the relay's evidence>, packet_records: [...], resume_offset: integer | nil}`.
   """
-  @spec process_relayed_packets(pid(), map()) :: {:ok, map()} | {:error, term()}
+  @spec process_relayed_packets(pid(), map()) ::
+          {:ok, Cadence.Runtime.processing_result()} | {:error, term()}
   def process_relayed_packets(partition_owner, %{} = request) do
     GenServer.call(partition_owner, {:process_relayed_packets, request}, :infinity)
-  end
-
-  @doc "Processes ordered partition work and replies directly to the original ingress caller."
-  def submit_raw_evidence(partition_owner, %RawEvidence{} = raw_evidence, from) do
-    GenServer.cast(partition_owner, {:process_raw_evidence, raw_evidence, from})
   end
 
   @spec drain_runtime_records(pid()) :: {:ok, map()} | {:error, term()}

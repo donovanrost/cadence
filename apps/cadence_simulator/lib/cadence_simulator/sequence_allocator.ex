@@ -41,15 +41,6 @@ defmodule CadenceSimulator.SequenceAllocator do
     :ok
   end
 
-  @spec reset_all(t()) :: :ok
-  def reset_all(%__MODULE__{ref: ref}) do
-    for slot <- 1..@max_apids do
-      :atomics.put(ref, slot, 0)
-    end
-
-    :ok
-  end
-
   defp build_apid_mapping(apids) do
     apids
     |> Enum.with_index(1)

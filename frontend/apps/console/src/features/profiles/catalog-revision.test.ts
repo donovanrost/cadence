@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api";
 import { catalogRevText } from "./api.ts";
-import { profileDetailReader } from "./detail.ts";
+import { profileDetailReader } from "./api.ts";
 import { profileSubline } from "./present.ts";
 
 /** A profile detail as the read sends it, with the given catalog_revision (#247). */

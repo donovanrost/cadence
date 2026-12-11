@@ -6,7 +6,7 @@ import {
   endpointName,
   type AnomalyCause,
 } from "@/features/protocol/index.ts";
-import { plural } from "@/ui";
+import { plural, craftLabel } from "@/ui";
 import type { Attention } from "./attention.ts";
 import { short } from "./attention.ts";
 import type { QueueItem } from "./queue.ts";
@@ -48,7 +48,7 @@ function causeOf(a: Attention): AnomalyCause | { unrecognized: string } {
 export function relayRefusalTitle(a: Attention, sample: readonly Member[]): string {
   const count = a.spacecraft_count ?? sample.length;
   const one = count === 1 ? sample[0] : undefined;
-  const who = one ? `${one.name} (SCID ${one.scid})` : plural(count, "spacecraft", "spacecraft");
+  const who = one ? craftLabel(one, "sentence") : plural(count, "spacecraft", "spacecraft");
   return `Telemetry from ${who} isn't getting through ${endpointName(a.relay ?? null)}`;
 }
 

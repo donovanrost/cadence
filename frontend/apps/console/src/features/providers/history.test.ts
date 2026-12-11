@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api";
-import { changeLines, versionsReader } from "./history.ts";
+import { changeLines } from "./history.ts";
+import { versionsReader } from "./api.ts";
 
 describe("provider account history (PA1)", () => {
   it("reads versions and words each change; v1 reads Created", () => {

@@ -1,6 +1,7 @@
 defmodule Cadence.ContactPlanning.FleetPlanningRunRequirementRef do
   @moduledoc "Exact Requirement input and durable per-Requirement progress for a fleet run."
 
+  import Cadence.Platform.Params, only: [optional_string!: 2]
   alias Cadence.Ids
   alias Cadence.Persistence.JsonDocument
 
@@ -78,9 +79,7 @@ defmodule Cadence.ContactPlanning.FleetPlanningRunRequirementRef do
     end
   end
 
-  defp optional_string(nil), do: nil
-  defp optional_string(value) when is_binary(value) and value != "", do: value
-  defp optional_string(_value), do: raise(ArgumentError, "planning run id must be non-empty")
+  defp optional_string(value), do: optional_string!(value, "planning run id must be non-empty")
 
   defp positive(value, _field) when is_integer(value) and value > 0, do: value
   defp positive(_value, field), do: raise(ArgumentError, "#{field} must be positive")

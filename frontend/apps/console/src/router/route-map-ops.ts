@@ -77,12 +77,6 @@ export interface OpsRoutes {
     { dashboardId: Raw },
     { dashboardId: string }
   >;
-  "ops.dashboard.edit": InMission<
-    "ops.dashboard.edit",
-    "/telemetry/dashboards/:dashboardId/edit",
-    { dashboardId: Raw },
-    { dashboardId: string }
-  >;
   "ops.dashboard.settings": InMission<
     "ops.dashboard.settings",
     "/telemetry/dashboards/:dashboardId/settings/:tab?",

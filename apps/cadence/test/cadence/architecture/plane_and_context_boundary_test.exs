@@ -260,9 +260,6 @@ defmodule Cadence.Architecture.PlaneAndContextBoundaryTest do
                    "lib/cadence/management/contacts/store/contact_plan_row.ex" => "export"
                  }
                })
-
-      assert [%{kind: :root_facade}] =
-               DependencyBoundary.findings(%{path => %{"lib/cadence.ex" => "runtime"}})
     end
 
     for {path, plane} <- [
@@ -333,7 +330,7 @@ defmodule Cadence.Architecture.PlaneAndContextBoundaryTest do
 
   test "pure host validation and packet declarations are shared values without runtime authority" do
     for path <- [
-          "lib/cadence/applications/json_boundary.ex",
+          "lib/cadence/json_boundary.ex",
           "lib/cadence/applications/packet_input_definition.ex"
         ] do
       assert PlaneBoundary.classify(path) == :shared
@@ -353,7 +350,7 @@ defmodule Cadence.Architecture.PlaneAndContextBoundaryTest do
                )
     end
 
-    assert ContextBoundary.classify("lib/cadence/applications/json_boundary.ex") == :platform
+    assert ContextBoundary.classify("lib/cadence/json_boundary.ex") == :platform
 
     assert ContextBoundary.classify("lib/cadence/applications/packet_input_definition.ex") ==
              :catalog
@@ -369,14 +366,11 @@ defmodule Cadence.Architecture.PlaneAndContextBoundaryTest do
   end
 
   test "every current core module has explicit plane and context ownership" do
-    paths = ["lib/cadence.ex" | Path.wildcard("lib/cadence/**/*.ex")]
+    paths = Path.wildcard("lib/cadence/**/*.ex")
 
     assert [] == Enum.reject(paths, &PlaneBoundary.classify/1)
 
-    assert [] ==
-             Enum.reject(paths, fn path ->
-               path == "lib/cadence.ex" or ContextBoundary.classify(path)
-             end)
+    assert [] == Enum.reject(paths, &ContextBoundary.classify/1)
   end
 
   test "administration identity effects retain management authority and identity dependency limits" do
@@ -630,30 +624,5 @@ defmodule Cadence.Architecture.PlaneAndContextBoundaryTest do
 
     assert :management == PlaneBoundary.classify("lib/cadence/commanding/request_store.ex")
     assert :management == PlaneBoundary.classify("lib/cadence/commanding/command_approval_row.ex")
-  end
-
-  test "web catch-all and resource-adapter migration debt are distinguished" do
-    findings =
-      DependencyBoundary.findings(%{
-        "lib/cadence_web/controllers/command_request_controller.ex" => %{
-          "lib/cadence_web/control_plane_params.ex" => "runtime"
-        },
-        "lib/cadence_web/api/catalog_params.ex" => %{
-          "lib/cadence_web/control_plane_params/catalog.ex" => "runtime"
-        }
-      })
-
-    assert [
-             %{
-               kind: :web_catch_all,
-               source: "lib/cadence_web/controllers/command_request_controller.ex",
-               sink: "lib/cadence_web/control_plane_params.ex"
-             },
-             %{
-               kind: :web_legacy_adapter,
-               source: "lib/cadence_web/api/catalog_params.ex",
-               sink: "lib/cadence_web/control_plane_params/catalog.ex"
-             }
-           ] = findings
   end
 end

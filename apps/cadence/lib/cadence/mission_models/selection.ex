@@ -33,9 +33,6 @@ defmodule Cadence.MissionModels.Selection do
   @spec runnable() :: [binary()]
   def runnable, do: @runnable
 
-  @spec runnable?(binary()) :: boolean()
-  def runnable?(compiler_version), do: compiler_version in @runnable
-
   @doc """
   The revision `composition_id` runs: `{:ok, revision_id}`; `{:error, :reapproval_needed}` when
   only revisions this server can't run are approved; `{:error, :withdrawn}` when none is approved

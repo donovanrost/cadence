@@ -2,8 +2,17 @@
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
 import { useMissionScope } from "@/shell/index.ts";
-import { useNow, ApCallout, ApEmptyState, ApListRow, ApPanel, ApRemote } from "@/ui";
-import { AlarmsMore, type Alarm } from "@/features/alarms/index.ts";
+import {
+  useNow,
+  ApCallout,
+  ApEmptyState,
+  ApListRow,
+  ApPanel,
+  ApRemote,
+  planeWord,
+  PagedMore,
+} from "@/ui";
+import { type Alarm } from "@/features/alarms/index.ts";
 import { fleetOpState, type FleetSpacecraft } from "@/features/fleet/index.ts";
 import { sisters } from "./model.ts";
 import PlaneRing from "./PlaneRing.vue";
@@ -32,9 +41,7 @@ const pointAlarms = useSisterAlarms(
       : { pointId: props.alarm.point.id, plane: props.sc.plane, spacecraftId: props.sc.id },
   ),
 );
-const planeLabel = computed(() =>
-  props.sc.plane === null ? "Plane" : `Plane ${String(props.sc.plane).padStart(2, "0")}`,
-);
+const planeLabel = computed(() => planeWord(props.sc.plane) ?? "Plane");
 const planeSize = computed(() => props.fleet.filter((o) => o.plane === props.sc.plane).length - 1);
 const rows = computed(() => {
   const s = pointAlarms.state.value;
@@ -89,15 +96,14 @@ const tones = computed(
       loading-label="LOADING…"
       @retry="pointAlarms.refetch"
     >
-      <AlarmsMore
+      <PagedMore
         v-if="partial"
         class="border-b border-hairline-faint px-4 py-2"
+        :query="pointAlarms"
         :shown="partial.shown"
         :total="partial.total"
-        :what="`${planeLabel.toLowerCase()} sisters in alarm`"
-        :busy="pointAlarms.moreBusy.value"
-        :failed="pointAlarms.moreError.value !== null"
-        @more="pointAlarms.more()"
+        :has-more="true"
+        :noun="`${planeLabel.toLowerCase()} sisters in alarm`"
       />
       <div class="flex justify-center border-b border-hairline-faint py-2">
         <PlaneRing :fleet="fleet" :sc="sc" :sisters="tones" />

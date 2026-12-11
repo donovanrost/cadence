@@ -6,6 +6,8 @@ defmodule CadenceWeb.Console.ObservationController do
 
   use CadenceWeb, :controller
 
+  import Cadence.Platform.Params, only: [blank_to_nil: 1]
+
   alias Cadence.Reads.{PointInfo, RawObservations}
   alias CadenceWeb.Console.{Problem, WindowParams}
 
@@ -98,7 +100,4 @@ defmodule CadenceWeb.Console.ObservationController do
   end
 
   defp limit(_other), do: {:error, %{limit: "must be an integer"}}
-
-  defp blank_to_nil(value) when is_binary(value) and value != "", do: value
-  defp blank_to_nil(_value), do: nil
 end

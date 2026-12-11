@@ -11,11 +11,12 @@ import {
   ApPageHeader,
   ApPanel,
   ApRemote,
+  PagedMore,
 } from "@/ui";
 import { useMissionScope } from "@/shell";
 import { useCanStage } from "@/features/changes/index.ts";
 import SpacecraftTable from "./SpacecraftTable.vue";
-import type { DirectorySummary } from "./api.ts";
+import type { DirectorySummary } from "./api/index.ts";
 import { useSpacecraftDirectory } from "./useSpacecraftDirectory.ts";
 
 /** Setup › Spacecraft: the mission's spacecraft directory (rail 02), a page at a time (#796). */
@@ -147,25 +148,14 @@ async function loadMore() {
                 :rows="value.items"
                 :degraded="value.meta.telemetry === 'degraded'"
               />
-              <div
+              <PagedMore
                 v-if="value.next !== null"
-                class="flex flex-wrap items-center gap-3 border-t border-hairline px-4 py-2"
-              >
-                <ApButton
-                  size="compact"
-                  variant="secondary"
-                  :disabled="directory.moreBusy.value"
-                  disabled-reason="Loading more spacecraft…"
-                  @click="loadMore"
-                  >Load more</ApButton
-                >
-                <!-- ux U72, a11y B6: said next to the button as an alert, always mounted. -->
-                <span role="alert" class="text-sm text-caution-text">{{
-                  directory.moreError.value
-                    ? `Couldn't load more spacecraft: ${describeApiError(directory.moreError.value)}`
-                    : ""
-                }}</span>
-              </div>
+                class="border-t border-hairline px-4 py-2"
+                :query="directory"
+                :has-more="true"
+                :load="loadMore"
+                noun="spacecraft"
+              />
             </template>
           </template>
         </ApRemote>

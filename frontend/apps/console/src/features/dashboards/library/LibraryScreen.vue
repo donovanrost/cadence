@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import { RouterLink, useRoute, useRouter } from "vue-router";
 import { useMissionScope } from "@/shell";
 import {
+  ApActionMenu,
   formatShort,
   plural,
   ApBreadcrumb,
@@ -16,7 +17,6 @@ import {
   type ApCrumb,
 } from "@/ui";
 import { refetchKeepingFocus } from "../focus-fallback.ts";
-import MoreMenu from "../viewer/MoreMenu.vue";
 import { kindWord, type LibraryRow } from "./api.ts";
 import RenameSheet from "./RenameSheet.vue";
 import RetireSheet from "./RetireSheet.vue";
@@ -131,7 +131,7 @@ function act(row: LibraryRow, id: "rename" | "delete") {
               ><span class="text-text-3">{{ updated(row) }}</span></template
             >
             <template #cell-actions="{ row }">
-              <MoreMenu
+              <ApActionMenu
                 v-if="value.can_edit"
                 :items="actions"
                 :label="`Actions for ${row.name}`"

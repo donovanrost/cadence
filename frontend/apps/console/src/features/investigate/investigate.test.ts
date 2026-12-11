@@ -20,7 +20,8 @@ import {
   pointId as pointIdReader,
 } from "@/api/index.ts";
 import { formatLimitLike, formatValue, type Alarm } from "@/features/alarms/index.ts";
-import { spacecraftRow, type FleetSpacecraft } from "@/features/fleet/index.ts";
+import { spacecraftRow } from "@/features/fleet/fixtures.test-support.ts";
+import { type FleetSpacecraft } from "@/features/fleet/index.ts";
 import { aosShort, ringDots, sparkPoints } from "./sisters.ts";
 import { historyReader, type LimitIntervals } from "./api.ts";
 import {

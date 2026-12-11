@@ -2,9 +2,9 @@ defmodule Cadence.DerivedTelemetryTest do
   alias Cadence.Jobs.Runner, as: JobRunner
 
   alias Cadence.Control.DerivedTelemetry, as: DerivedTelemetryService
+  alias Cadence.DerivedTelemetry.Store, as: DerivedTelemetryStore
   alias Cadence.Jobs
-  alias Cadence.Reads.DerivedTelemetry, as: DerivedTelemetryReads
-  use Cadence.DataCase, async: false
+  use Cadence.RuntimeCase, async: false
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
   alias Cadence.DerivedTelemetry.Definition
@@ -12,7 +12,7 @@ defmodule Cadence.DerivedTelemetryTest do
   alias Cadence.Telemetry.PacketDefinition
 
   test "evaluates chained governed derived telemetry definitions in topological order" do
-    binding_set = persist_binding_set_fixture()
+    persist_binding_set_fixture()
 
     base_definition =
       Definition.new(%{
@@ -44,17 +44,13 @@ defmodule Cadence.DerivedTelemetryTest do
              |> Enum.sort()
 
     assert {:ok, _result} =
-             Cadence.process_and_persist_telemetry_ingress(
-               raw_evidence_fixture(1, 10, 1_700_000_100),
-               binding_set.binding_set_id,
-               binding_set.version
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
+               raw_evidence_fixture(1, 10, 1_700_000_100)
              )
 
     assert {:ok, _result} =
-             Cadence.process_and_persist_telemetry_ingress(
-               raw_evidence_fixture(2, 20, 1_700_000_110),
-               binding_set.binding_set_id,
-               binding_set.version
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
+               raw_evidence_fixture(2, 20, 1_700_000_110)
              )
 
     assert {:ok, run} = DerivedTelemetryService.start_evaluate("mission-alpha")
@@ -91,22 +87,23 @@ defmodule Cadence.DerivedTelemetryTest do
     assert completed_run.definition_count == 2
 
     base_history =
-      DerivedTelemetryReads.sample_history("mission-alpha", "DERIVED.counter_double")
+      DerivedTelemetryStore.list_samples("mission-alpha", point_id: "DERIVED.counter_double")
 
     assert Enum.map(base_history, & &1.value) == [40, 20]
 
     chained_history =
-      DerivedTelemetryReads.sample_history(
-        "mission-alpha",
-        "DERIVED.counter_double_plus_one"
+      DerivedTelemetryStore.list_samples("mission-alpha",
+        point_id: "DERIVED.counter_double_plus_one"
       )
 
     assert Enum.map(chained_history, & &1.value) == [41, 21]
 
     latest =
-      DerivedTelemetryReads.latest_value(
+      DerivedTelemetryStore.latest_value(
+        nil,
         "mission-alpha",
-        "DERIVED.counter_double_plus_one"
+        "DERIVED.counter_double_plus_one",
+        []
       )
 
     assert latest.value == 41
@@ -114,7 +111,7 @@ defmodule Cadence.DerivedTelemetryTest do
     assert latest.provenance["source_point_ids"] == ["DERIVED.counter_double"]
 
     latest_values =
-      DerivedTelemetryReads.latest_values_for_mission("mission-alpha")
+      DerivedTelemetryStore.list_latest_values("mission-alpha")
       |> Enum.map(fn sample -> {sample.point_id, sample.value} end)
 
     assert latest_values == [
@@ -149,6 +146,14 @@ defmodule Cadence.DerivedTelemetryTest do
       })
 
     assert {:ok, ^binding_set} = Cadence.Governance.persist_binding_set(binding_set)
+
+    assert {:ok, _activation} =
+             Cadence.ActivationFixtures.activate_binding_set(
+               binding_set.mission_id,
+               binding_set.binding_set_id,
+               binding_set.version
+             )
+
     binding_set
   end
 

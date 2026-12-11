@@ -14,11 +14,11 @@ import {
   EGRESS_NOT_READY,
   egressReady,
   errorWords,
-  fetchProviderOptions,
   stageEgressRefusal,
   type DeliveryChoice,
   type ProviderErrorPath,
 } from "./provider-options.ts";
+import { fetchProviderOptions } from "./api.ts";
 import ProviderTransportPreview from "./ProviderTransportPreview.vue";
 import {
   listenerOptions,

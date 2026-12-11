@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ApStatTile } from "@/ui";
-import type { PlanningSummary } from "./api.ts";
+import type { PlanningSummary } from "./api/index.ts";
 
 /** P1 coverage tiles: spacecraft covered, templates, contacts and uplink passes a day. */
 defineProps<{ summary: PlanningSummary }>();

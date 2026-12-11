@@ -10,7 +10,7 @@ import {
 } from "./api.ts";
 import {
   causeWords,
-  craftName,
+  anomalyCraft,
   findingCrafts,
   findingHeadline,
   kindWords,
@@ -92,7 +92,7 @@ describe("the reads (#1211)", () => {
     expect(refused?.detail.packets).toBe(3);
     if (!odd) throw new Error("no row");
     expect(kindWords(odd.kind)).toBe("Brand new kind");
-    expect(craftName(odd.spacecraft)).toBe("No spacecraft");
+    expect(anomalyCraft(odd.spacecraft)).toBe("No spacecraft");
   });
 
   it("reads the summary by finding and the open refusals", async () => {
@@ -159,11 +159,11 @@ describe("words (#1211)", () => {
   });
 
   it("names a craft by name and SCID, dropping what isn't resolved, never an id", () => {
-    expect(craftName(craft(21, "EARENDIL-014"))).toBe("EARENDIL-014 (SCID 21)");
+    expect(anomalyCraft(craft(21, "EARENDIL-014"))).toBe("EARENDIL-014 (SCID 21)");
     const id = spacecraftId("sc-9");
-    expect(craftName({ id, name: null, scid: scid(9) })).toBe("SCID 9");
-    expect(craftName({ id, name: "EARENDIL-009", scid: null })).toBe("EARENDIL-009");
-    expect(craftName({ id, name: null, scid: null })).toBe("A spacecraft Cadence can't name");
+    expect(anomalyCraft({ id, name: null, scid: scid(9) })).toBe("Unknown spacecraft (SCID 9)");
+    expect(anomalyCraft({ id, name: "EARENDIL-009", scid: null })).toBe("EARENDIL-009");
+    expect(anomalyCraft({ id, name: null, scid: null })).toBe("A spacecraft Cadence can't name");
   });
 
   it("groups Now's open refusals by relay and cause, naming one craft and counting several", () => {

@@ -3,7 +3,7 @@ import { describeApiError } from "@/api/index.ts";
 import { fetchCommand } from "../api.ts";
 import { textFromJson } from "../args.ts";
 import { fetchAllTargets } from "../groups/pages.ts";
-import { fetchGroup, type Group } from "../groups/show.ts";
+import { fetchGroup, type Group } from "../groups/api/index.ts";
 import { newItem, type StackItem } from "./stack.ts";
 
 /**

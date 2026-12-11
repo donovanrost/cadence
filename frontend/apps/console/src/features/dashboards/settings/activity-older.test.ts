@@ -16,7 +16,9 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 const older = () =>
-  Array.from(document.querySelectorAll("button")).find((b) => b.textContent?.trim() === "Older");
+  Array.from(document.querySelectorAll("button")).find(
+    (b) => b.textContent?.includes("Load older") === true,
+  );
 const lastPage = {
   events: [
     {
@@ -34,7 +36,7 @@ describe("Activity › Older", () => {
   it("says a failed Older in the live line, then focuses the first older event once Older is gone", async () => {
     api.pages.push(
       { ok: true, value: activityWire },
-      { ok: false, error: { kind: "network", message: "offline" } },
+      { ok: false, error: { kind: "unavailable", message: "offline" } },
       { ok: true, value: lastPage },
     );
     mount(ActivityTab, {
@@ -49,7 +51,7 @@ describe("Activity › Older", () => {
     older()?.focus();
     older()?.click();
     await flushPromises();
-    expect(live()).toBe("Couldn't load older activity. Try Older again.");
+    expect(live()).toBe("Couldn't load more events: offline");
     expect(document.activeElement).toBe(older());
 
     older()?.click();

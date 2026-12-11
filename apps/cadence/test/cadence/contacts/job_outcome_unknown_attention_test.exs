@@ -78,7 +78,7 @@ defmodule Cadence.Contacts.JobOutcomeUnknownAttentionTest do
               }
             }} = JobOutcomeUnknownAttention.resolve(c.scope, c.mission, item.id, "Booked.")
 
-    assert {:ok, %{status: :outcome_unknown}} = Cadence.fetch_background_job(job.job_id)
+    assert {:ok, %{status: :outcome_unknown}} = Jobs.fetch_job(job.job_id)
     assert [] = JobOutcomeUnknownAttention.items(c.org, c.mission)
 
     assert {:error, :attention_item_not_open} =
@@ -113,7 +113,7 @@ defmodule Cadence.Contacts.JobOutcomeUnknownAttentionTest do
     assert [{:error, :attention_item_not_open}, {:ok, %{resolution: %{action: "retried"}}}] =
              Enum.sort_by(results, &elem(&1, 0))
 
-    assert {:ok, %{status: :queued, attempt_count: 1}} = Cadence.fetch_background_job(job.job_id)
+    assert {:ok, %{status: :queued, attempt_count: 1}} = Jobs.fetch_job(job.job_id)
   end
 
   test "a retried job cut off again is a new item next to the resolved one", c do

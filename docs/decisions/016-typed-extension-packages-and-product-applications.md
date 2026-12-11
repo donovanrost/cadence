@@ -3,7 +3,7 @@ title: "ADR-016: Typed Extension Packages and Product Applications"
 aliases:
   [application host, extension package, product application, surface definition]
 tags:
-  [adr, architecture, extensibility, application, plugin, liveview, runtime]
+  [adr, architecture, extensibility, application, plugin, runtime]
 status: accepted
 created: 2026-07-24
 updated: 2026-07-26
@@ -13,7 +13,10 @@ updated: 2026-07-26
 
 ## Status
 
-Accepted
+Accepted, with the frontend parts superseded by DECISIONS #116 (2026-11-28; `docs/apogee/DECISIONS.md`).
+The surface and action framework, the application host and the LiveView renderers described below were deleted;
+the console is the only UI and applications are headless. The package, installation, versioning and
+runtime-capability decisions stand. Where the text below still says surface, host renderer or LiveView, read it as history.
 
 The implemented slices provide typed application, surface, surface-query,
 surface-document, action, host-context, status, installation, and
@@ -432,369 +435,20 @@ compilation checks. It retains ownership of resource identity, conflict
 detection, validation, and compilation. A preflight report may be ready, carry
 non-blocking advisories, or be blocked; it cannot execute activation effects.
 
-### 7. SurfaceDefinition Is The Shared UI Contract
+### 7. Surfaces And Host Actions (retired)
 
-Cadence will introduce a host-owned `SurfaceDefinition` contract usable by
-product applications and other typed resource extensions.
+This section described a host-owned `SurfaceDefinition` contract, a declarative
+surface grammar, a typed action dispatcher, and host-owned lifecycle and domain
+actions, all rendered by a LiveView application host. DECISIONS #116 retired that
+framework: applications are headless. An application has install, status and
+settings, which the console shows in its own screens; it declares no surfaces and
+no actions, and its configuration goes through its owning domain.
 
-Conceptually, a surface declares:
+What still holds from this decision: extension packages install no Phoenix routes;
+Phoenix owns routes, scope, authorization and side effects; reads are scoped and
+authorized; a gesture that crosses a durable, governance, runtime or
+external-effect boundary goes through the owning domain, which reauthorizes it.
 
-```elixir
-%SurfaceDefinition{
-  surface_id: binary(),
-  version: pos_integer(),
-  purpose: surface_purpose(),
-  scope: application_scope(),
-  placement: host_slot(),
-  subject_contract: subject_contract() | nil,
-  navigation: navigation_contract(),
-  data_contract: surface_data_contract(),
-  references: %{reference_id() => reference_definition()},
-  actions: [action_id()],
-  refresh: refresh_contract(),
-  renderer: renderer_definition()
-}
-```
-
-The initial surface purposes are:
-
-- **Overview** — application identity, dependencies, installation state,
-  configuration version, activation state, health, and important diagnostics.
-- **Configuration** — forms, reference selectors, resource claims, validation,
-  and draft configuration state.
-- **Preview and diagnostics** — compiled intent, conflicts, warnings, affected
-  resources, expression results, or other expected operational outcomes.
-- **Operations** — live application state and application-specific operational
-  commands.
-- **Collection** — a pageable or filterable collection owned by the application,
-  such as CFDP transactions, derived telemetry definitions, evaluation runs, or
-  limit events.
-- **Subject detail** — a deep-linkable view of one application-owned subject such
-  as a transaction, definition, run, diagnostic, or event.
-- **Activity and evidence** — configuration history, activation history, domain
-  events, failures, and audit evidence.
-
-Application inventory summaries are host-standard projections rather than
-custom-rendered surfaces. Their definition and status contracts provide the
-application name, installed version, configuration state, activation state,
-health, and outstanding actions. This keeps the inventory consistent as the
-number of applications grows.
-
-The implemented `CadenceWeb.ApplicationInventory` host adapter is the shared
-entry point for mission inventory, spacecraft inventory, spacecraft overview,
-and spacecraft readiness. It resolves package contributions at the composition
-boundary, then delegates to `Cadence.Reads.Applications.Inventory` to compose
-the exact retained installation version, lifecycle state, and plane-owned status
-provider into one typed item. This keeps projections from depending upward on
-the composition root. Catalog inventory lists all available applications at a
-host scope; profile inventory lists the profile's declared keys and retains
-unknown custom extension keys as unavailable. Retained installations that are
-absent from the current profile remain visible and manageable, because profile
-declaration and installation lifecycle are separate facts; only a brand-new
-install requires a declaration. A missing exact installed version is reported
-as an upgrade requirement rather than being silently interpreted through the
-latest contract. Cross-application host surfaces therefore do not call Telemetry
-Decom or any other application-owned configuration module directly.
-
-Mission and spacecraft inventories render the same
-`CadenceWeb.ApplicationInventoryCard` and delegate lifecycle transitions to
-`CadenceWeb.ApplicationInventoryLifecycle`. Their LiveViews now own only the
-scope-specific inventory source, installation eligibility, breadcrumbs, and
-workspace path. Status facts, action controls, stable DOM identities, lifecycle
-feedback, and refresh behavior are host-standard. Supporting another durable
-application scope therefore requires a scoped context and route shell, not
-another copy of the application lifecycle UI.
-
-An application may opt its standard status into a bounded cross-application
-surface with a `StatusPlacement`. The placement declares only a host-approved
-location, application scope, and whether an absent installation is blocking.
-It cannot provide copy, routes, rendering metadata, or a callback. A definition
-with a status placement must name a registered status query, and each placement
-must match one of the application's installation scopes.
-
-The first status placement is spacecraft-scoped `:comms_validation`. The Comms
-host loads the exact pinned Spacecraft Profile plus retained installations
-through `CadenceWeb.ApplicationInventory`, selects only applications that
-declare that placement, and converts their standard status tone into a Comms
-finding. Comms owns the Spacecraft Setup group, blocking-versus-warning policy,
-and links to host-owned application inventory or workspace routes. Telemetry
-Decom owns only its registered status provider and declares that its absence is
-blocking. Unrelated applications do not become Comms findings merely because
-they are installed, and Comms no longer knows Telemetry Decom states, stores,
-or route keys.
-
-The initial declarative block vocabulary is limited to:
-
-- status summaries;
-- key-value details;
-- form sections and fields;
-- host-provided reference selectors;
-- data tables with host-owned filtering and pagination;
-- diagnostics and validation results;
-- progress or job-status panels;
-- activity timelines;
-- action bars and confirmation forms; and
-- links to or embeddings of existing dashboard surfaces.
-
-Definitions describe semantic grouping, data, and actions. They do not describe
-Tailwind classes, responsive breakpoints, arbitrary HTML nesting, or general page
-layout. The host owns visual styling, accessibility, loading and error states,
-and responsive composition.
-
-Surface data contracts name registered, scoped queries and bounded result
-schemas; they do not contain arbitrary Ecto queries or module calls. Refresh
-contracts may select host-supported behavior such as static loading, reload after
-an action, bounded polling, or a registered projection subscription. They do not
-grant access to arbitrary PubSub topics or browser timers.
-
-The implemented table contract carries a bounded `Cadence.Listing.Page` rather
-than an unbounded row list. The host rejects oversized pages, inconsistent page
-metadata, malformed row identities, and duplicate row identities before
-rendering. Derived Telemetry and Limits both use the same 20-row query helper.
-Pagination is ephemeral presentation state rather than an application action;
-the host emits it as a query-string patch, reloads the authorized registered
-surface, and resets the LiveView row stream to the returned page. This preserves
-shareable links and browser history without exposing provider modules or query
-functions to the renderer.
-
-The implemented diagnostic contract is an exception-only, bounded list rather
-than a general notification feed. Each finding has a stable identity, code,
-severity, title, detail, and optional compact value; the block also carries its
-total count so a trusted adapter may report omitted findings. The host validates
-the contract, limits rendered items to 20, owns severity presentation and
-accessibility semantics, and renders nothing when there are no exceptional
-findings. Limits uses the block declaratively for current red and yellow
-departures. Telemetry Decom adapts compiler findings to the same block from its
-trusted renderer, proving that the primitive crosses both renderer tiers.
-Activation preflight remains a separate typed contract because it governs
-whether an operational transition may proceed.
-
-The host validates the complete declarative surface document, not only its
-largest collections. Documents are limited to six summary facts, 24 generated
-form fields, 12 table columns with schema-complete bounded rows, 20 activity
-items, and 20 rendered diagnostics. All host-visible block, row, activity, and
-field identities must be well formed and unique within their namespace; tones,
-field types, options, numeric bounds, table columns, and optional text values
-must match the compiled vocabulary. A generated form may submit only the exact
-action declared by its containing surface. Invalid provider output is rejected
-before HEEx rendering or action dispatch, making the renderer boundary
-fail-closed rather than relying on first-party provider correctness.
-
-The compiled definition boundary is also validated before registry resolution,
-inventory inclusion, navigation, or rendering. Application validation composes
-the separate dependency, resource-claim, lifecycle, domain-action, surface, and
-reference validators; it does not replace them with one universal schema.
-Definitions fail closed on malformed or duplicate identities, unsupported
-vocabulary, self-dependencies, lifecycle/domain action collisions, actions not
-declared by both the application and surface, action or surface scope mismatch,
-unbounded references, application-owned presentation keys, or an available
-installation scope without an application workspace. Roadmap definitions may
-remain intentionally surface-less until their product contract is ready.
-
-The supported renderer tiers are:
-
-1. **Generated form** — host-rendered fields from configuration and presentation
-   contracts.
-2. **Declarative blocks** — host-owned status, detail, table, diagnostics,
-   action, and dashboard primitives composed as data.
-3. **Trusted renderer** — a compiled first-party LiveView function component,
-   LiveComponent where isolated state and lifecycle are necessary, or registered
-   client hook for interactions not covered by host primitives.
-4. **Sandboxed renderer** — a future restricted scene or specification protocol;
-   this tier is not approved by this ADR.
-
-The host may add a reusable primitive after repeated product evidence. A
-declarative surface cannot introduce arbitrary DOM behavior or a new rendering
-primitive.
-
-Collection and subject-detail surfaces may declare an opaque subject contract so
-the host can provide stable deep links without allowing application-owned
-routes. Comms Validation establishes the first concrete embedded status
-placement: it uses the authenticated mission and organization scope already
-owned by the `:comms` LiveView session, reads the existing bounded application
-status contract at spacecraft scope, and renders a host-standard finding rather
-than an application-owned layout. Additional embedded placements require their
-own concrete authorization, data, readiness, and layout semantics; they are not
-enabled by this first vocabulary entry.
-
-Telemetry Decom's APID claim table remains a trusted renderer initially. Its
-catalog revision selection, resource conflicts, filtering, bulk selection,
-preview diagnostics, autosave, and activation behavior must not be flattened
-into a generic settings form merely to satisfy this architecture.
-
-### 8. Hosts Own Routes, Scope, Authorization, And Side Effects
-
-Extension packages do not install Phoenix routes.
-
-Cadence hosts resolve registered definitions, load authorized scope, verify the
-installation, build host context, render a declared surface, and mediate typed
-actions.
-
-The initial route ownership is:
-
-- spacecraft application surfaces remain inside the authenticated
-  `:spacecraft_show` LiveView session so organization, mission, spacecraft, user,
-  navigation, and authorization context are loaded by the host;
-- mission configuration workspaces live inside the authenticated `:mission`
-  LiveView session so organization, mission, user, navigation, and authorization
-  context are loaded by the host;
-- mission operational surfaces may live inside the authenticated `:ops`
-  LiveView session when the Ops shell and operational context are required; and
-- organization-scoped provider and administration surfaces remain in their
-  existing authenticated and administrator-gated sessions.
-
-An extension may request a host-approved navigation or surface placement. It may
-not contribute routes or authentication plugs. Declarative definitions may not
-embed HEEx, JavaScript, CSS, browser globals, or direct DOM access. A trusted
-renderer may reference only a compiled first-party component or client hook that
-the host has registered explicitly.
-
-Host-owned route shapes may include registered surface and opaque subject
-identifiers, for example an application workspace, collection surface, and
-subject-detail surface. The host resolves and authorizes every segment; the
-application definition does not install or generate a Phoenix route.
-
-The implemented workspace route shapes are
-`/missions/:mission_id/applications/:application_key/:surface_id` and
-`/missions/:mission_id/spacecraft/:spacecraft_id/applications/:application_key/:surface_id`.
-The shorter application route resolves the first workspace surface by declared
-navigation order. The host resolves exact registered surface identifiers and
-renders navigation only when an application contributes more than one workspace
-surface. Unknown surface identifiers do not fall through to application code.
-
-Retired application-specific URLs are compatibility redirects, not alternate
-application hosts. The legacy Telemetry paths remain inside the authenticated
-browser pipeline and issue permanent redirects to the generic spacecraft
-application route. `ApplicationHostLive` therefore resolves an application key
-only from the host-owned route parameter; it has no application-specific
-`live_action` branches. New applications require neither new routes nor redirect
-mappings unless they are replacing a previously shipped URL.
-
-`ApplicationDefinition.actions` contains application-defined domain action
-definitions. Its lifecycle contract declares supported host-standard actions. A
-surface references stable identifiers from either set rather than redefining an
-action for each placement.
-
-#### Surface Queries Are Not Actions
-
-Read operations such as loading configuration, projected status, history,
-reference data, and subject details belong to typed surface-data query contracts.
-They remain scoped and authorized, but they do not become `ActionDefinition`s.
-
-Renderer interactions that only change ephemeral presentation state are also not
-application actions. Filtering a table, expanding a row, changing a tab, editing
-a local draft, or making a local bulk selection remains renderer behavior. A
-gesture becomes an action only when it crosses a durable, authorization,
-governance, runtime, or external-effect boundary.
-
-#### Standard Lifecycle Actions Are Host-Owned
-
-Cadence defines the common lifecycle operations and their semantics. An
-application lifecycle contract declares which operations it supports rather than
-redefining them. The standard set includes:
-
-- install;
-- upgrade or migrate stored configuration;
-- save a new configuration version;
-- restore a prior configuration version;
-- request activation;
-- request deactivation;
-- disable; and
-- uninstall.
-
-In the implemented installation lifecycle, `disable` means disable host
-workspace access and `uninstall` means retain the durable installation record as
-uninstalled. Neither operation is a runtime deactivation request. Applications
-with active behavior continue to use their separately authorized deactivation
-and reconciliation contracts, so the UI cannot imply that removing a workspace
-has made the runtime safe or inactive.
-
-Activation approval and rejection remain core activation-governance operations,
-not actions contributed independently by every application. A pure configuration
-preview is a query. A preview or test that persists a run, consumes significant
-resources, contacts an external system, or produces an operational effect is an
-explicit application action.
-
-Before dispatching a declared `request_activation`, the host reruns the
-authorized preflight against the exact installed application version. Any
-blocking check prevents provider execution even if the browser submits the
-action directly. Advisory checks remain visible but do not block. Approval and
-control-plane activation still occur through the existing governance boundary
-after preflight succeeds.
-
-The standard lifecycle vocabulary is implemented as a typed host registry.
-Each `LifecycleActionDefinition` owns the stable action identity, label,
-permission, effect, execution mode, button treatment, and optional typed
-confirmation. An application's `LifecycleContract` contains only the standard
-action identities it supports, so an application cannot redefine `disable` or
-`request_activation`. The dispatcher resolves lifecycle permissions through the
-same registry rather than hard-coded action branches.
-
-The trusted Telemetry Decom renderer and both mission and spacecraft application
-inventories render lifecycle controls through the same host component. Its
-confirmation metadata supplies stable DOM evidence and the browser confirmation
-prompt, including the warning that disabling or uninstalling workspace access
-does not change active runtime state. Confirmation is an operator safeguard, not
-authorization: direct or replayed events are still reauthorized, version-checked,
-preflighted where applicable, and dispatched only through the host boundary.
-
-#### Domain Actions Are Application-Defined
-
-Applications may declare operations unique to their product behavior. Examples
-include submitting or cancelling a CFDP transfer, requesting a historical
-derived-telemetry recomputation, acknowledging an alarm event if acknowledgement
-becomes part of the Limits product model, or retrying a failed event-processing
-run.
-
-Conceptually, a domain action declares:
-
-```elixir
-%ActionDefinition{
-  action_id: binary(),
-  version: pos_integer(),
-  intent: :configuration | :diagnostic | :operation | :maintenance,
-  scope: application_scope(),
-  input_contract: action_input_contract(),
-  result_contract: action_result_contract(),
-  required_permission: binary(),
-  effect: :none | :durable | :external,
-  execution: :immediate | :asynchronous | :approval_required,
-  concurrency: concurrency_contract(),
-  confirmation: confirmation_contract(),
-  progress_contract: progress_contract() | nil
-}
-```
-
-Action identity and version are durable strings and integers. An asynchronous or
-external action defines idempotency, progress, terminal results, and cancellation
-semantics where cancellation is supported. Availability reported to a surface is
-not authorization; the host reauthorizes and revalidates every request.
-
-The implemented domain-action trigger resolves the action through both the
-application definition and the current surface declaration, validates the typed
-definition, and fails closed on an undeclared action or scope mismatch. It emits
-stable intent, scope, effect, execution, version, and confirmation metadata while
-retaining the surface-owned label. Generated forms are the first real consumer,
-so their submit controls now share the same host action treatment as lifecycle
-controls. A standalone action-bar document primitive remains deferred until a
-real application contributes a non-form action that needs it.
-
-Actions are dispatched through host-owned domain services. The host re-resolves
-the installation and definition, verifies the declared action and expected
-versions, authorizes the current scope, validates input, records audit evidence,
-and then invokes the registered domain operation. An application renderer does
-not directly execute external effects. Runtime and control-plane effects continue
-through typed action requests, governed services, and platform-owned executors.
-
-First-party action adapters also own translation of application-specific domain
-failures into a bounded `ActionFailure` contract with a stable string code,
-operator-facing message, optional declared field identifier, and retryability
-fact. The host may attach that failure to an exact field declared by the current
-generated form and renders one standard inline outcome treatment. It does not
-pattern-match on application-specific error tuples, inspect arbitrary failures
-into operator copy, or create atoms from returned field identifiers. Generated
-forms supply their own successful-action message because that copy belongs to
-the surface, not the generic host.
 
 ### 9. Core Platform Verticals Do Not Become Applications By Default
 
@@ -1169,6 +823,4 @@ evidence; they are not a backlog for speculative application-host expansion.
 - [ADR-014: Shared CCSDS Library Boundary](014-shared-ccsds-library-boundary.md)
 - [ADR-015: Management Plane, Control Plane, and Data Plane Architecture](015-management-control-data-plane-architecture.md)
 - [Add a Product Application or Typed Extension](../how-to/add-a-product-application-or-typed-extension.md)
-- [Packet Model and Application Binding Design](../superpowers/specs/2026-04-20-packet-model-and-application-binding-design.md)
-- [Application APID Selection Design](../superpowers/specs/2026-04-23-application-apid-selection-design.md)
 - [Dashboard Visualization Engine Design](../dashboards-visualization-engine-design.md)

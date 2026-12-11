@@ -2,12 +2,22 @@
 import { computed, ref } from "vue";
 import type { RemoteState } from "@/api";
 import { ListenerOverlapNote } from "@/features/contacts/index.ts";
-import { ApButton, ApEmptyState, ApKeyValue, ApPanel, ApTag, formatDuration } from "@/ui";
+import {
+  ApButton,
+  ApEmptyState,
+  ApKeyValue,
+  ApPanel,
+  ApTag,
+  formatDuration,
+  craftName,
+  formatHourMinuteRange,
+  formatIsoDay,
+} from "@/ui";
 import AlternativesList from "./AlternativesList.vue";
 import StationIssues from "./StationIssues.vue";
 import type { StationHits } from "./unavailable.ts";
-import { stationCode, stationName, type Alternatives, type PlanDetail } from "./api.ts";
-import { craftLabel, type SpacecraftName } from "./names.ts";
+import { stationCode, stationName, type Alternatives, type PlanDetail } from "./api/index.ts";
+import type { SpacecraftName } from "./names.ts";
 import { useArmedRefocus } from "./useArmedRefocus.ts";
 
 /**
@@ -68,7 +78,7 @@ const items = computed(() => {
     {
       key: "window",
       label: "Window",
-      value: `${p.starts_at.slice(0, 16).replace("T", " ")}–${p.ends_at.slice(11, 16)}Z`,
+      value: `${formatIsoDay(p.starts_at)} ${formatHourMinuteRange(p.starts_at, p.ends_at)}`,
       mono: true,
     },
     {
@@ -111,7 +121,7 @@ const items = computed(() => {
     <template v-if="pass">
       <div class="mb-3 flex flex-wrap items-center gap-2.5">
         <span class="font-mono text-base font-semibold">{{
-          craftLabel(nameOf(pass.spacecraft_id))
+          craftName(nameOf(pass.spacecraft_id)?.name)
         }}</span>
         <ApTag v-if="pass.synthetic" state="stale" label="Synthetic" />
       </div>

@@ -2,8 +2,9 @@
 import type { MissionId } from "@/api/index.ts";
 import { computed, ref } from "vue";
 import { useRemoteQuery } from "@/api";
-import { ApRemote, ApSheet } from "@/ui";
-import { fetchPlanHistory, historyLines } from "./plan-history.ts";
+import { ApRemote, ApSheet, formatMonthDay } from "@/ui";
+import { historyLines } from "./plan-history.ts";
+import { fetchPlanHistory } from "./api/index.ts";
 import PlanHistoryRow from "./PlanHistoryRow.vue";
 
 /**
@@ -28,7 +29,7 @@ defineExpose({ open });
 <template>
   <ApSheet
     ref="sheet"
-    :title="`Contact plan for ${day.slice(5)} · history`"
+    :title="`Contact plan for ${formatMonthDay(day)} · history`"
     width="wide"
     @closed="opened = false"
   >

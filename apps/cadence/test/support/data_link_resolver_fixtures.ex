@@ -33,7 +33,7 @@ defmodule Cadence.Dashboards.DataLinkResolverFixtures do
     persist_mission_scope(organization_id, mission_id)
     binding_set = persist_binding_set!(organization_id, mission_id)
     activate_binding_set!(organization_id, mission_id, binding_set)
-    ingest!(mission_id, binding_set, spacecraft_id, value)
+    ingest!(mission_id, spacecraft_id, value)
 
     sample = TelemetryReads.latest_value(organization_id, mission_id, "HK.counter", [])
 
@@ -56,7 +56,6 @@ defmodule Cadence.Dashboards.DataLinkResolverFixtures do
 
     ingest!(
       mission_id,
-      binding_set,
       spacecraft_id,
       41,
       receipt_time: ~U[2026-06-20 12:00:00Z],
@@ -67,7 +66,6 @@ defmodule Cadence.Dashboards.DataLinkResolverFixtures do
 
     ingest!(
       mission_id,
-      binding_set,
       spacecraft_id,
       42,
       receipt_time: ~U[2026-06-20 12:01:00Z],
@@ -132,7 +130,7 @@ defmodule Cadence.Dashboards.DataLinkResolverFixtures do
              )
   end
 
-  def ingest!(mission_id, binding_set, spacecraft_id, value, opts \\ []) do
+  def ingest!(mission_id, spacecraft_id, value, opts \\ []) do
     evidence =
       RawEvidence.new(%{
         mission_id: mission_id,
@@ -142,11 +140,7 @@ defmodule Cadence.Dashboards.DataLinkResolverFixtures do
       })
 
     assert {:ok, _result} =
-             Cadence.process_and_persist_telemetry_ingress(
-               evidence,
-               binding_set.binding_set_id,
-               binding_set.version
-             )
+             Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(evidence)
   end
 
   def build_space_packet(apid, sequence_count, packet_data) do

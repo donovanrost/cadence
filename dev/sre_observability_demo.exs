@@ -1,5 +1,8 @@
 defmodule Cadence.Dev.SreObservabilityDemo do
+  alias Cadence.Dashboards.DocumentCodec
+  alias Cadence.Dashboards.Documents
   alias Cadence.Reads.Telemetry, as: TelemetryReads
+  alias Cadence.Runtime
   @moduledoc false
 
   alias Cadence.Accounts.OrganizationMembership
@@ -488,9 +491,9 @@ defmodule Cadence.Dev.SreObservabilityDemo do
       }
     }
 
-    with {:ok, overview} <- Cadence.Dashboards.persist_document(ids.organization_id, overview),
+    with {:ok, overview} <- Documents.persist(ids.organization_id, overview),
          {:ok, investigation} <-
-           Cadence.Dashboards.persist_document(ids.organization_id, investigation) do
+           Documents.persist(ids.organization_id, investigation) do
       {:ok, %{overview: overview, investigation: investigation}}
     end
   end
@@ -599,7 +602,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
     dashboards
     |> Map.values()
     |> Enum.reduce_while(:ok, fn document, :ok ->
-      case Cadence.Dashboards.publish_document(
+      case Documents.publish(
              ids.organization_id,
              ids.mission_id,
              document.dashboard_id,
@@ -830,7 +833,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
              },
              created_by: demo_actor()
            ),
-         {:ok, artifact} <- Cadence.Dashboards.export_bundle(dashboards.overview),
+         {:ok, artifact} <- DocumentCodec.encode_bundle(dashboards.overview),
          {:ok, deployment} <-
            Management.record_deployment(
              ids.organization_id,
@@ -877,8 +880,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   end
 
   defp fetch_downlink_path(ids, realized_contact) do
-    Cadence.path_runtime_snapshot(
-      ids.organization_id,
+    Runtime.path_runtime_snapshot(
       ids.mission_id,
       realized_contact.realized_contact_id,
       ids.downlink_path_id
@@ -940,7 +942,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   defp announce(state) do
     cadence_url = System.get_env("CADENCE_DASHBOARD_DEMO_CADENCE_URL") || "http://localhost:4001"
     grafana_url = System.get_env("CADENCE_DASHBOARD_DEMO_GRAFANA_URL") || "http://localhost:3000"
-    mission_ops_url = "#{cadence_url}/missions/#{state.ids.mission_id}/ops"
+    console_url = "#{cadence_url}/console/#{state.ids.organization_id}/#{state.ids.mission_id}"
 
     IO.puts("""
 
@@ -954,21 +956,17 @@ defmodule Cadence.Dev.SreObservabilityDemo do
       TCP ingress port:   #{state.port}
       Grafana:            #{grafana_url}/d/cadence-sre-overview/cadence-sre-overview
 
-      Start here:         #{mission_ops_url}/dashboards
-      Pass overview:      #{mission_ops_url}/dashboards/#{state.dashboard.dashboard_id}?time_mode=live
-      Investigation:      #{mission_ops_url}/dashboards/#{state.dashboards.investigation.dashboard_id}?time_mode=live
-      Alarm workspace:    #{mission_ops_url}/alarms
-      Command workspace:  #{mission_ops_url}/commands
-      Explore:            #{mission_ops_url}/explore
-      Timeline:           #{mission_ops_url}/timeline
-      Data sources:       #{mission_ops_url}/data-sources
-      Activity:           #{mission_ops_url}/dashboards/#{state.dashboard.dashboard_id}/activity
-      Diagnostics:        #{mission_ops_url}/dashboards/#{state.dashboard.dashboard_id}/diagnostics
-      Editor:             #{mission_ops_url}/dashboards/#{state.dashboard.dashboard_id}/edit
-      Settings:           #{mission_ops_url}/dashboards/#{state.dashboard.dashboard_id}/settings
-      Frozen snapshot:    #{mission_ops_url}/dashboard-snapshots/#{state.management.snapshot.dashboard_snapshot_id}
-      Authenticated share: #{mission_ops_url}/dashboard-shares/#{state.management.share.dashboard_share_id}
-      Playlist:           #{mission_ops_url}/dashboards/playlists/#{state.management.playlist.dashboard_playlist_id}/present
+      Start here:         #{console_url}/telemetry/dashboards
+      Pass overview:      #{console_url}/telemetry/dashboards/#{state.dashboard.dashboard_id}
+      Investigation:      #{console_url}/telemetry/dashboards/#{state.dashboards.investigation.dashboard_id}
+      Alarms:             #{console_url}/alarms
+      Commands:           #{console_url}/commands
+      Timeline:           #{console_url}/timeline
+      Data sources:       #{console_url}/setup/data-sources
+      Dashboard settings: #{console_url}/telemetry/dashboards/#{state.dashboard.dashboard_id}/settings
+      Frozen snapshot:    #{console_url}/telemetry/dashboards/snapshots/#{state.management.snapshot.dashboard_snapshot_id}
+      Authenticated share: #{console_url}/telemetry/dashboards/shares/#{state.management.share.dashboard_share_id}
+      Playlist:           #{console_url}/telemetry/dashboards/playlists/#{state.management.playlist.dashboard_playlist_id}/present
 
     Stop this process with Ctrl-C when the exercise is complete.
     """)

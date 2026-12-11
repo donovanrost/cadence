@@ -6,6 +6,8 @@ defmodule CadenceWeb.Console.CommandGroupController do
 
   use CadenceWeb, :controller
 
+  import Cadence.Platform.Params, only: [blank_to_nil: 1]
+
   alias Cadence.Commanding.CommandPolicy
   alias Cadence.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.{GroupAbort, GroupDecision, GroupNotes, GroupSubmission}
@@ -305,7 +307,4 @@ defmodule CadenceWeb.Console.CommandGroupController do
     do: conn.assigns.current_scope.user && conn.assigns.current_scope.user.user_id
 
   defp actor(conn), do: %{"actor_kind" => "user", "user_id" => viewer(conn)}
-
-  defp blank_to_nil(value) when is_binary(value) and value != "", do: value
-  defp blank_to_nil(_value), do: nil
 end

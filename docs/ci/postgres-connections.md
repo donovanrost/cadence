@@ -59,8 +59,8 @@ B is a fallback if a Postgres restart is refused. C stays qa's decision.
    `:4011` comes back afterwards in qa's restart.
 
 **What `:4001` (main checkout) sees:** each pooled connection is closed by the server
-(`57P01 terminating connection due to administrator command`). A query in flight at that moment fails, and an
-open LiveView may remount. DBConnection reconnects every pool connection on its own, with backoff (default 1–30 s,
+(`57P01 terminating connection due to administrator command`). A query in flight at that moment fails, and a
+request may fail and be retried. DBConnection reconnects every pool connection on its own, with backoff (default 1–30 s,
 randomized exponential), so the app doesn't crash or need a restart. The exception is the lock connections in
 the preflight note.
 

@@ -4,7 +4,7 @@ import { computed } from "vue";
 import { useRemoteQuery, type ApiResult } from "@/api";
 import { useMissionScope } from "@/shell";
 import { isEditableKind, opFields, opHead } from "./change-ops-words.ts";
-import { fetchKindSchema, type EditableKind, type KindSchema } from "./kindSchema.ts";
+import { fetchKindSchema, type EditableKind, type KindSchema } from "./api/index.ts";
 import type { Change } from "./shapes.ts";
 
 /**

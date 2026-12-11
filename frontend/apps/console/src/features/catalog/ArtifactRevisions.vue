@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ApEmptyState, ApPanel, ApTable, formatShort, plural, type ApColumn } from "@/ui";
-import type { ArtifactPage } from "./artifact.ts";
+import type { ArtifactPage } from "./api/index.ts";
 
 /** F1 · the catalog revisions this file made (L18). */
 defineProps<{ revisions: ArtifactPage["revisions"] }>();

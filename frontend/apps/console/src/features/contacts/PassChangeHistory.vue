@@ -4,7 +4,7 @@ import { useRemoteQuery, type MissionId } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
 import { ApCallout, ApStatusMark, ApTag } from "@/ui";
 import { historyEntry } from "@/features/now/index.ts";
-import { fetchPass } from "./api.ts";
+import { fetchPass } from "./api/index.ts";
 import ProviderChangeBlock from "./ProviderChangeBlock.vue";
 import { contactState } from "@/features/scheduling/index.ts";
 import { listensUntil, windowMoveLine, windowMoves } from "./windowMoves.ts";

@@ -1,6 +1,6 @@
 import { isKeyOf, isKnown } from "@/api";
 import { formatHourMinute, type GanttBarKind } from "@/ui";
-import { stationCode, type BookingState, type PlanPass, type PlanState } from "./api.ts";
+import { stationCode, type BookingState, type PlanPass, type PlanState } from "./api/index.ts";
 
 /**
  * K1 executing: each drafted bar shows its own booking (api 8e), Requested → Confirmed /
@@ -174,7 +174,7 @@ export function rejectedRows(passes: readonly PlanPass[]) {
       {
         snapshotId: p.snapshot_id,
         spacecraftId: p.spacecraft_id,
-        sentence: `${word} · ${stationCode(p.station)} ${p.starts_at.slice(11, 16)}Z: ${text}.${retry ? ` ${retry}` : ""}`,
+        sentence: `${word} · ${stationCode(p.station)} ${formatHourMinute(p.starts_at)}: ${text}.${retry ? ` ${retry}` : ""}`,
         next,
         code: b.reason ?? null,
       },

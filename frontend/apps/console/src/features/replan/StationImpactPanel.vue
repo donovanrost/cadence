@@ -3,13 +3,8 @@ import type { MissionId } from "@/api/index.ts";
 import { computed } from "vue";
 import { useRemoteQuery } from "@/api";
 import { ApEmptyState, ApPanel, ApRemote, ApStatTile, ApTag, formatShort, useNow } from "@/ui";
-import {
-  fetchStationImpact,
-  outageWindow,
-  sourceText,
-  stationTag,
-  type StationAvailability,
-} from "./station.ts";
+import { outageWindow, sourceText, stationTag, type StationAvailability } from "./station.ts";
+import { fetchStationImpact } from "./api.ts";
 
 /** A Impact (station entry, S7): station state, the provider's report, passes hit in the outage. */
 const props = defineProps<{

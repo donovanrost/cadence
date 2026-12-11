@@ -2,7 +2,7 @@ import type { MissionId } from "@/api/index.ts";
 import { computed, type Ref } from "vue";
 import { useRemoteQuery } from "@/api/index.ts";
 import { fetchCommand, type CommandArgument } from "../api.ts";
-import type { Group } from "../groups/show.ts";
+import type { Group } from "../groups/api/index.ts";
 
 /**
  * The catalog arguments (units, ranges, order) of the group's commands that some target sends with

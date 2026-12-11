@@ -4,7 +4,7 @@ defmodule Cadence.Dashboards.DocumentStoreFixtures do
   import ExUnit.Assertions
   import ExUnit.Callbacks, only: [on_exit: 1]
 
-  alias Cadence.Dashboards
+  alias Cadence.Dashboards.DocumentCodec
 
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
@@ -28,7 +28,7 @@ defmodule Cadence.Dashboards.DocumentStoreFixtures do
   def load_fixture!(name) do
     @fixture_dir
     |> Path.join(name)
-    |> Dashboards.load_document!()
+    |> DocumentCodec.load!()
   end
 
   def scope_document(%Document{} = document, organization_id, mission_id, dashboard_id) do

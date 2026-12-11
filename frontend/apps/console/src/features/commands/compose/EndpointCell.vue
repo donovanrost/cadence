@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { ApSelect, ApTag } from "@/ui";
 import { isKnown } from "@/api/index.ts";
-import type { EndpointFailure, TargetEndpoints } from "../groups/api.ts";
+import type { EndpointFailure, TargetEndpoints } from "../groups/api/index.ts";
 
 /**
  * C4 endpoint for one target (DECISIONS #41): what routing resolves, or why it can't, and an

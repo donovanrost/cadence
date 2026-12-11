@@ -4,8 +4,8 @@ import {
   scid as scidReader,
   pointId as pointIdReader,
 } from "@/api/index.ts";
-import { spacecraftRow } from "@/features/fleet/index.ts";
-import { alarmQueryString, bandFor, conditionWords } from "./api.ts";
+import { spacecraftRow } from "@/features/fleet/fixtures.test-support.ts";
+import { alarmQueryString, bandFor, conditionWords } from "./api/index.ts";
 import type { Episode } from "./episodes.ts";
 import {
   alarmRows,

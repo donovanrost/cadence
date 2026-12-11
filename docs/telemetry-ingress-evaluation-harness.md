@@ -77,8 +77,6 @@ Cadence already has several useful measurement surfaces:
   periodically samples BEAM and runtime state.
 - [`CadenceSimulator.SimulatorMetrics`](../apps/cadence_simulator/lib/cadence_simulator/simulator_metrics.ex)
   counts generated and transmitted bytes and supports sampled stage timings.
-- [`CadenceSimulator.DrainSink`](../apps/cadence_simulator/lib/cadence_simulator/drain_sink.ex)
-  counts bytes and chunks received by a receiver with no Cadence processing.
 - The [local observability stack](how-to/local-observability-stack.md) routes
   OTLP metrics, logs, and traces into GreptimeDB, Loki, Tempo, and Grafana.
 

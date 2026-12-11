@@ -20,16 +20,6 @@ defmodule CadenceWeb.Console.OneAPITelemetryTest do
     mission = TestFixtures.persist_mission!(org)
     MissionReadModelFixtures.seed_mission_read_models(org.organization_id, mission.mission_id)
 
-    # Ingest needs an active binding set.
-    {:ok, _activation} =
-      Cadence.Activations.record_binding_set_activation(
-        org.organization_id,
-        mission.mission_id,
-        "read-models",
-        1,
-        binding_set_content_sha256: String.duplicate("0", 64)
-      )
-
     {:ok, %{api_token: token}} =
       Cadence.Auth.issue_service_identity(
         ServiceIdentity.new(%{
@@ -126,17 +116,28 @@ defmodule CadenceWeb.Console.OneAPITelemetryTest do
     end
   end
 
-  # The success path against an activated Mission Model is in ControlPlaneMissionDataApiTest.
+  # The seeded mission has an active binding set, so the dev routes ingest through its runtime.
   test "a person's session reaches the real ingest on the dev routes", c do
     for {name, method, path, body} <- dev_endpoints() do
       conn = c.user |> TestFixtures.member_conn() |> call(method, c.base <> path, body)
 
-      # No Mission Model is active for this mission, and the ingest says so: it ran.
-      assert %{"error" => %{"code" => "invalid_params", "details" => %{"ingest" => ingest}}} =
-               json_response(conn, 422),
+      assert %{"data" => %{"dispatch_decisions" => [%{"status" => "matched"}]}} =
+               json_response(conn, 200),
              name
+    end
+  end
 
-      assert ingest =~ "no_active_binding_set"
+  test "a mission with no activation answers the dev routes with a 422, nothing ingested", c do
+    org = TestFixtures.persist_org!()
+    TestFixtures.grant_membership!(c.user, org)
+    bare = TestFixtures.persist_mission!(org)
+    base = "/api/v1/missions/#{bare.mission_id}"
+
+    for {name, _method, path, body} <- dev_endpoints() do
+      conn = c.user |> TestFixtures.member_conn() |> post(base <> path, body)
+
+      assert %{"error" => %{"code" => "invalid_params"} = error} = json_response(conn, 422), name
+      assert inspect(error) =~ "no_active_binding_set", name
     end
   end
 

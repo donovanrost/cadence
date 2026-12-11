@@ -9,7 +9,7 @@ import {
   type Preflight,
   type PreflightCheck,
   type TwoPersonReason,
-} from "./api.ts";
+} from "./api/index.ts";
 import type { GroupEvent } from "./show.ts";
 import { withdrawnSentence } from "./withdrawnSentence.ts";
 

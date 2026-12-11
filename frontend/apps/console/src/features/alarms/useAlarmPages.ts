@@ -2,7 +2,7 @@ import type { MissionId } from "@/api/index.ts";
 import { computed, toValue, type MaybeRefOrGetter, type Ref } from "vue";
 import { usePagedQuery, type PageFetcher, type RemoteState } from "@/api/index.ts";
 import { useMissionInvalidation } from "@/live/index.ts";
-import { fetchAlarmPage, type Alarm, type AlarmQuery, type Alarms } from "./api.ts";
+import { fetchAlarmPage, type Alarm, type AlarmQuery, type Alarms } from "./api/index.ts";
 
 /** A page's envelope besides its alarms: the mission summary and the matching total. */
 export type AlarmsMeta = Omit<Alarms, "alarms">;

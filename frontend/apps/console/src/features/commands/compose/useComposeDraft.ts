@@ -1,20 +1,16 @@
 import type { MissionId } from "@/api/index.ts";
 import { computed, nextTick, onBeforeUnmount, shallowRef, watch, type Ref } from "vue";
 import { codeOf, describeApiError, isError, type ApiError } from "@/api/index.ts";
-import { formatClock, formatShort } from "@/ui";
+import { formatClock, formatWhen } from "@/ui";
+import { changedBy, isBlank, restoreDraft, type DraftSaved, type Restored } from "./saved.ts";
 import {
-  changedBy,
   discardComposeDraft,
   fetchComposeDraft,
-  isBlank,
-  restoreDraft,
   saveComposeDraft,
   toDocument,
   type ComposeFields,
-  type DraftSaved,
-  type Restored,
   type StoredDraft,
-} from "./saved.ts";
+} from "../api.ts";
 
 /** Autosave settles this long after the last edit. */
 export const AUTOSAVE_MS = 1_500;
@@ -276,10 +272,7 @@ export function useComposeDraft(
 
 /** `02:44Z` today (UTC), else `11-10 02:44Z`. */
 export function savedWhen(at: string, now: Date = new Date()): string {
-  const d = new Date(at);
-  return d.toISOString().slice(0, 10) === now.toISOString().slice(0, 10)
-    ? `${formatClock(d).slice(0, 5)}Z`
-    : formatShort(d);
+  return formatWhen(at, now);
 }
 
 /** The takeover request line (ux 36cca988, 601a32f9): `Draft · saved 02:44:31Z`, no number. */

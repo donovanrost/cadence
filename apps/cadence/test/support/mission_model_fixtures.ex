@@ -10,7 +10,19 @@ defmodule Cadence.MissionModelFixtures do
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModels
   alias Cadence.MissionModels.Comparison
+  alias Cadence.Reads.MissionModels.ActiveBasis
   alias Cadence.Runtime.MissionRuntimeSpec
+
+  @doc """
+  The comparison baseline most tests want: the mission's active revision, or nil when none is
+  active or the candidate is the active one.
+  """
+  def active_baseline(organization_id, mission_id, candidate_revision_id) do
+    case ActiveBasis.active_revision_id(organization_id, mission_id) do
+      ^candidate_revision_id -> nil
+      id -> id
+    end
+  end
 
   def activate_imported_model!(organization_id, mission_id, result_document, opts \\ []) do
     revision_id = get_in(result_document, ["mission_model", "revision_id"])
@@ -90,7 +102,14 @@ defmodule Cadence.MissionModelFixtures do
          {:ok, plans} <-
            MissionModels.fetch_runtime_plans(organization_id, mission_id, revision_id),
          {:ok, %{"status" => "passed"} = comparison} <-
-           Comparison.run(organization_id, mission_id, revision_id, binding_set_id, version) do
+           Comparison.run(
+             organization_id,
+             mission_id,
+             revision_id,
+             binding_set_id,
+             version,
+             baseline_revision_id: active_baseline(organization_id, mission_id, revision_id)
+           ) do
       metadata =
         opts
         |> Keyword.get(:metadata, %{})

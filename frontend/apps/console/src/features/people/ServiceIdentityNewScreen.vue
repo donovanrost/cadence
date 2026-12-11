@@ -13,12 +13,8 @@ import {
   refocusFirst,
 } from "@/ui";
 import TokenOnce from "./TokenOnce.vue";
-import {
-  createServiceIdentity,
-  serviceFailure,
-  type Issued,
-  type ServiceScope,
-} from "./services.ts";
+import { createServiceIdentity, type Issued, type ServiceScope } from "./api.ts";
+import { serviceFailure } from "./services.ts";
 
 /** U3 · New service identity (O6): name + scope; the token is shown once afterwards. */
 const scope = useConsoleScope();

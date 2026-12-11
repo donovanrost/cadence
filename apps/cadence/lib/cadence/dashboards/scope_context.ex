@@ -3,6 +3,8 @@ defmodule Cadence.Dashboards.ScopeContext do
   Dashboard runtime operational scope context.
   """
 
+  import Cadence.Platform.Params, only: [maybe_put: 3]
+
   @type scope_selector :: %{
           optional(:kind) => atom() | binary(),
           optional(:mode) => atom() | binary(),
@@ -352,9 +354,6 @@ defmodule Cadence.Dashboards.ScopeContext do
 
   defp get_attr(attrs, key) when is_map(attrs),
     do: Map.get(attrs, key, Map.get(attrs, to_string(key)))
-
-  defp maybe_put(acc, _key, nil), do: acc
-  defp maybe_put(acc, key, value), do: Map.put(acc, key, value)
 
   defp drop_nil_values(map) do
     Map.reject(map, fn {_key, value} -> is_nil(value) end)

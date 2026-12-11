@@ -1,32 +1,6 @@
-import type { MissionId } from "@/api/index.ts";
-import { decoders as d, isKnown, recordOf, request, type ApiResult, type Decoded } from "@/api";
-
-/** O4 command policies (api commanding.md): keys + parameters; the console writes the sentences. */
-export const policyKeys = [
-  "command_classification",
-  "policy_hint",
-  "fleet_reach",
-  "no_self_approval",
-] as const;
-export const policiesReader = d.object({
-  policies: d.array(
-    d.object({
-      key: d.knownText(policyKeys),
-      parameters: (v: unknown) => (v && typeof v === "object" ? v : {}),
-    }),
-    50,
-  ),
-});
+import { isKnown, recordOf, type Decoded } from "@/api";
+import { policiesReader } from "./api.ts";
 export type CommandPolicy = Decoded<typeof policiesReader>["policies"][number];
-
-export function fetchCommandPolicies(
-  missionId: MissionId,
-  signal: AbortSignal,
-): Promise<ApiResult<Decoded<typeof policiesReader>>> {
-  return request(`/missions/${encodeURIComponent(missionId)}/command-policies`, policiesReader, {
-    signal,
-  });
-}
 
 const and = (items: readonly string[]) =>
   items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;

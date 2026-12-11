@@ -2,7 +2,16 @@
 import type { MissionId } from "@/api/index.ts";
 import { computed } from "vue";
 import { useRemoteQuery } from "@/api/index.ts";
-import { ApEmptyState, ApPanel, ApRemote, ApSegmented, ApTable, type ApColumn } from "@/ui";
+import {
+  ApEmptyState,
+  ApPanel,
+  ApRemote,
+  ApSegmented,
+  ApTable,
+  type ApColumn,
+  formatClock,
+  formatMonthDay,
+} from "@/ui";
 import { formatValue, withUnit } from "@/features/alarms/index.ts";
 import type { TelemetryPoint } from "@/features/telemetry/index.ts";
 import type { FleetSpacecraft } from "@/features/fleet/index.ts";
@@ -100,9 +109,7 @@ const csvHref = computed(() =>
         :headline="`No samples in the last ${rangeLabel}.`"
       />
       <ApTable v-else :columns="columns" :rows="valueRows" :row-key="(r) => r.key" caption="Values">
-        <template #cell-t="{ row }"
-          >{{ new Date(row.t).toISOString().slice(5, 19).replace("T", " ") }}Z</template
-        >
+        <template #cell-t="{ row }">{{ formatMonthDay(row.t) }} {{ formatClock(row.t) }}Z</template>
         <template #cell-mean="{ row }">{{ withUnit(formatValue(row.mean), point.unit) }}</template>
         <template #cell-range="{ row }"
           >{{ formatValue(row.min) }} – {{ formatValue(row.max) }}</template

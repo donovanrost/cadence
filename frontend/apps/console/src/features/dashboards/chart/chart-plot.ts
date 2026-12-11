@@ -1,4 +1,5 @@
 import uPlot from "uplot";
+import type { ChartRange } from "./chart-props.ts";
 import type { ChartSurface } from "./chart-surface.ts";
 
 const two = (n: number) => String(n).padStart(2, "0");
@@ -23,14 +24,31 @@ export function utcTimeLabels(
 
 const blankLabels = (_u: uPlot, splits: number[]) => splits.map(() => "");
 
+/** What a drag covers: UTC instants, or null for a drag narrower than a click (8 px). */
+export function draggedRange(chart: {
+  select: { left: number; width: number };
+  posToVal(position: number, scale: "x"): number;
+}): ChartRange | null {
+  const { left, width } = chart.select;
+  if (width < 8) return null;
+  const a = chart.posToVal(left, "x");
+  const b = chart.posToVal(left + width, "x");
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+  return {
+    from: new Date(Math.min(a, b) * 1000).toISOString(),
+    to: new Date(Math.max(a, b) * 1000).toISOString(),
+  };
+}
+
 /** Owns uPlot creation, options and range-selection listeners. */
 export class ChartPlot {
   private rangeSelectionOverlay: Element | null = null;
   private handleRangeSelection: (() => void) | null = null;
-  private rangeSelectionTimer: ReturnType<typeof setTimeout> | undefined;
   constructor(
     private readonly surface: ChartSurface,
     private readonly cursor: (plot: uPlot) => void,
+    /** Null where the host owns no time range (present, shared): the plot doesn't offer a drag. */
+    private readonly onRange: ((range: ChartRange) => void) | null,
   ) {}
   mount() {
     this.surface.plot = new uPlot(
@@ -41,12 +59,10 @@ export class ChartPlot {
     this.installRangeSelection();
   }
   destroy() {
-    clearTimeout(this.rangeSelectionTimer);
     if (this.rangeSelectionOverlay && this.handleRangeSelection)
       this.rangeSelectionOverlay.removeEventListener("mouseup", this.handleRangeSelection);
     this.rangeSelectionOverlay = null;
     this.handleRangeSelection = null;
-    this.surface.rangeSelectionInFlight = false;
     this.surface.plot?.destroy();
     this.surface.plot = null;
   }
@@ -67,7 +83,7 @@ export class ChartPlot {
       // The console is UTC throughout (§4): ticks on UTC boundaries, labelled in UTC.
       tzDate: (ts) => uPlot.tzDate(new Date(ts * 1000), "Etc/UTC"),
       cursor: {
-        drag: { x: this.surface.el.dataset.editMode !== "true", y: false },
+        drag: { x: this.onRange !== null && this.surface.el.dataset.editMode !== "true", y: false },
         sync: { key: this.surface.el.dataset.correlationGroup || "cadence-dashboard-time" },
       },
       hooks: {
@@ -169,7 +185,8 @@ export class ChartPlot {
   }
 
   installRangeSelection() {
-    if (!this.surface.chart || this.surface.el.dataset.editMode === "true") return;
+    const onRange = this.onRange;
+    if (!onRange || !this.surface.chart || this.surface.el.dataset.editMode === "true") return;
 
     const overlay = this.surface.el.querySelector(".u-over");
     if (!overlay) return;
@@ -180,22 +197,10 @@ export class ChartPlot {
 
     this.rangeSelectionOverlay = overlay;
     this.handleRangeSelection = () => {
-      const selection = this.surface.chart.select;
-      if (!selection || selection.width < 8) return;
-
-      const fromSeconds = this.surface.chart.posToVal(selection.left, "x");
-      const toSeconds = this.surface.chart.posToVal(selection.left + selection.width, "x");
-      if (!Number.isFinite(fromSeconds) || !Number.isFinite(toSeconds)) return;
-
-      const from = new Date(Math.min(fromSeconds, toSeconds) * 1000).toISOString();
-      const to = new Date(Math.max(fromSeconds, toSeconds) * 1000).toISOString();
-      this.surface.rangeSelectionInFlight = true;
-      this.surface.pushEvent("set_chart_time_range", { from, to });
+      const range = draggedRange(this.surface.chart);
+      if (!range) return;
       this.surface.chart.setSelect({ left: 0, width: 0, top: 0, height: 0 }, false);
-      clearTimeout(this.rangeSelectionTimer);
-      this.rangeSelectionTimer = setTimeout(() => {
-        this.surface.rangeSelectionInFlight = false;
-      }, 0);
+      onRange(range);
     };
     overlay.addEventListener("mouseup", this.handleRangeSelection);
   }

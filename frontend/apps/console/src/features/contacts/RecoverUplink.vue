@@ -2,7 +2,8 @@
 import type { MissionId } from "@/api/index.ts";
 import { ref } from "vue";
 import { ApButton, OutcomeCallout } from "@/ui";
-import { recoverUplink, type RecoverOutcome } from "./readiness.ts";
+import { type RecoverOutcome } from "./readiness.ts";
+import { recoverUplink } from "./api/index.ts";
 
 /**
  * `Recover uplink` (U33): a secondary button, no confirm; while it runs it's disabled with

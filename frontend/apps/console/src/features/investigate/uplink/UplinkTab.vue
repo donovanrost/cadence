@@ -15,10 +15,11 @@ import {
   ApPanel,
   ApRemote,
   ApTag,
+  formatWhen,
 } from "@/ui";
 import { useCommandAccess } from "@/features/commands/index.ts";
 import { STAGE_STATE, STAGE_WORDS } from "@/features/commands/groups/words.ts";
-import type { MemberStage } from "@/features/commands/groups/api.ts";
+import type { MemberStage } from "@/features/commands/groups/api/index.ts";
 import {
   groupBlockedLine,
   noRecoverText,
@@ -33,7 +34,6 @@ import {
   fetchSpacecraftUplink,
   releaseRule,
   routeMeta,
-  shortAt,
   type SpacecraftUplink,
 } from "./api.ts";
 
@@ -95,7 +95,7 @@ const composeTo = computed((): RouteLocationRaw => ({
               >
               <template v-else
                 >Next commandable pass · {{ code(u.now.pass.station) }}
-                {{ shortAt(u.now.pass.starts_at, now) }} ·
+                {{ formatWhen(u.now.pass.starts_at, now) }} ·
                 {{ formatCountdown(new Date(u.now.pass.starts_at), now) }}</template
               >
             </span>
@@ -135,7 +135,7 @@ const composeTo = computed((): RouteLocationRaw => ({
               <ApListRow
                 v-for="p in u.next_passes"
                 :key="p.reservation_id"
-                :title="`${code(p.station)} · ${shortAt(p.starts_at, now)}`"
+                :title="`${code(p.station)} · ${formatWhen(p.starts_at, now)}`"
                 :sentence="`${p.provider?.name ?? 'Provider unknown'} · ${formatCountdown(new Date(p.starts_at), now)} · ${formatDuration((Date.parse(p.ends_at) - Date.parse(p.starts_at)) / 1000)}`"
                 :meta="evidenceWords(p).text"
                 :state="evidenceWords(p).caution ? 'caution' : undefined"
@@ -169,7 +169,7 @@ const composeTo = computed((): RouteLocationRaw => ({
                 <ApListRow
                   v-for="q in u.queue"
                   :key="q.request_id"
-                  :sentence="`${releaseRule(q, now)}${u.waits_for ? ` · waits for ${code(u.waits_for.pass.station)} ${shortAt(u.waits_for.pass.starts_at, now)}` : ''}`"
+                  :sentence="`${releaseRule(q, now)}${u.waits_for ? ` · waits for ${code(u.waits_for.pass.station)} ${formatWhen(u.waits_for.pass.starts_at, now)}` : ''}`"
                 >
                   <template #title>
                     <span class="font-mono text-xs text-text-4">{{
@@ -210,7 +210,7 @@ const composeTo = computed((): RouteLocationRaw => ({
               v-for="r in u.released"
               :key="r.request_id"
               :state="stageTag(r.verification_state).state"
-              :sentence="shortAt(r.released_at, now)"
+              :sentence="formatWhen(r.released_at, now)"
             >
               <template #title>
                 <span class="font-mono font-semibold text-readout">{{

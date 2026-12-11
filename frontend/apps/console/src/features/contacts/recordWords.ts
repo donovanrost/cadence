@@ -1,5 +1,5 @@
+import { jsonText } from "@/api/index.ts";
 import { formatClock } from "@/ui";
-import { shownValue } from "@/features/commands/groups/resolved.ts";
 import type { Reservation } from "./records.ts";
 
 /** ux U74: a store or provider code in sentence case ('release_pending' → 'Release pending'). */
@@ -30,8 +30,8 @@ export function valueCells(row: ValueRow): [ValueCell, ValueCell, ValueCell] {
     if (row.restricted && json === null)
       return { text: "Not shown", tone: "withheld", title: WITHHELD_TITLE };
     if (json === null) return { text: "not set", tone: "missing" };
-    if (!compare) return { text: shownValue(json), tone: "base" };
-    return { text: shownValue(json), tone: json === row.requested_json ? "same" : "differs" };
+    if (!compare) return { text: jsonText(json), tone: "base" };
+    return { text: jsonText(json), tone: json === row.requested_json ? "same" : "differs" };
   };
   return [
     cell(row.requested_json, false),

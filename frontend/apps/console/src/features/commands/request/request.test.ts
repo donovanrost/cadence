@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vite-plus/test";
 import { LOOK_OF, legendLooks } from "../groups/matrix.ts";
 import { decode } from "@/api/index.ts";
-import { preflightReader, type Preflight } from "../groups/api.ts";
+import { preflightReader, type Preflight } from "../groups/api/index.ts";
 import { groupOf, showBody } from "../groups/fixtures.ts";
 import { eventState, eventText, memberStageWord, statusTag } from "../groups/words.ts";
 import { inTab } from "../list/list.ts";
-import type { GroupRow } from "../groups/api.ts";
+import type { GroupRow } from "../groups/api/index.ts";
 import {
   cannotDecide,
   decisionOptions,

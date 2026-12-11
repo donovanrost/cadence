@@ -2,8 +2,8 @@
 import { computed, toRef } from "vue";
 import { describeApiError, type MissionId } from "@/api/index.ts";
 import { useSpacecraftNames } from "@/features/scheduling/names.ts";
-import { formatClock, formatCount, ApButton, ApEventLine, ApRemote } from "@/ui";
-import type { Group } from "../groups/show.ts";
+import { formatClock, ApEventLine, ApRemote, PagedMore } from "@/ui";
+import type { Group } from "../groups/api/index.ts";
 import { releaseLogContext } from "../groups/release.ts";
 import { eventState, eventText, type PersonName } from "../groups/words.ts";
 import { eventTargets } from "./eventNames.ts";
@@ -62,28 +62,17 @@ const release = computed(() =>
           >{{ eventText(e, nameOf, targets, release) }}</ApEventLine
         >
       </ol>
-      <div
+      <PagedMore
         v-if="page.next !== null || pages.moreError.value"
-        class="flex flex-wrap items-center gap-3 border-t border-hairline px-4 py-2.5 text-sm text-text-3"
-      >
-        <span
-          >{{ formatCount(page.items.length) }} of {{ formatCount(page.meta.total) }} entries
-          shown</span
-        >
-        <ApButton
-          size="compact"
-          :disabled="pages.moreBusy.value || page.next === null"
-          :disabled-reason="pages.moreBusy.value ? 'Loading…' : 'Every entry is shown'"
-          @click="pages.more"
-          >Load older</ApButton
-        >
-        <!-- It answers the person's own click: an alert, always mounted (a11y B6). -->
-        <span role="alert" class="text-caution-text">{{
-          pages.moreError.value
-            ? `Couldn't load older entries: ${describeApiError(pages.moreError.value)}`
-            : ""
-        }}</span>
-      </div>
+        class="border-t border-hairline px-4 py-2.5"
+        :query="pages"
+        :shown="page.items.length"
+        :total="page.meta.total"
+        noun="entries"
+        label="Load older"
+        :has-more="page.next !== null"
+        end-reason="Every entry is shown"
+      />
     </template>
   </ApRemote>
 </template>

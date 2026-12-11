@@ -1,3 +1,4 @@
+import { scidLabel, formatClockMillis, formatIsoDay, formatMonthDay } from "@/ui";
 import { isKnown, vocabularyText } from "@/api/index.ts";
 import { originReasons, type Sample, type SampleRead, type SampleValue } from "./api.ts";
 
@@ -7,13 +8,11 @@ import { originReasons, type Sample, type SampleRead, type SampleValue } from ".
  */
 export type SampleRow = Readonly<{ key: string; label: string; value: string; mono?: boolean }>;
 
-const pad = (n: number, w = 2) => String(n).padStart(w, "0");
 /** §4 with milliseconds: `02:08:11.204Z`, with `11-15 ` in front when not on `today` (YYYY-MM-DD). */
 export function sampleTime(iso: string, today: string): string {
   const t = new Date(iso);
-  const clock = `${pad(t.getUTCHours())}:${pad(t.getUTCMinutes())}:${pad(t.getUTCSeconds())}.${pad(t.getUTCMilliseconds(), 3)}Z`;
-  const day = t.toISOString().slice(0, 10);
-  return day === today ? clock : `${day.slice(5)} ${clock}`;
+  const clock = formatClockMillis(t);
+  return formatIsoDay(t) === today ? clock : `${formatMonthDay(t)} ${clock}`;
 }
 
 /**
@@ -104,7 +103,7 @@ export function originLine(s: Sample, craft: string | null): string | null {
   }
   if (!isKnown(o.kind) || o.kind === "direct") return null;
   const via = s.source.endpoint_label ?? "a relay Cadence can't name";
-  const who = craft ?? (o.scid === null ? null : `SCID ${o.scid}`);
+  const who = craft ?? scidLabel(o.scid);
   return `Relayed via ${via}${who ? ` · origin ${who}` : ""}`;
 }
 
@@ -159,7 +158,7 @@ export const cautionRow = (r: SampleRow) => r.value.startsWith("▲");
 function packetOrigin(o: Sample["origin"]): string | null {
   if (o === null) return null;
   const parts = [
-    o.scid === null ? null : `SCID ${o.scid}`,
+    scidLabel(o.scid),
     o.vcid === null ? null : `VC ${o.vcid}`,
     o.map_id === null ? null : `MAP ${o.map_id}`,
     o.apid === null ? null : `APID ${o.apid}`,

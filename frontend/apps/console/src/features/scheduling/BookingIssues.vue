@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from "vue-router";
 import { PROVIDER_NAME_ANCHOR } from "@/features/spacecraft/index.ts";
-import { ApButton, ApListRow } from "@/ui";
+import { ApButton, ApListRow, craftName } from "@/ui";
 import type { SpacecraftName } from "./names.ts";
 
 /**
@@ -61,7 +61,7 @@ function nextTo(row: Row): RouteLocationRaw | null {
           :title="row.code ?? undefined"
           @click="row.spacecraftId && $emit('focus', row.spacecraftId)"
         >
-          {{ nameOf(row.spacecraftId)?.name ?? row.spacecraftId ?? "Unknown spacecraft" }}
+          {{ craftName(nameOf(row.spacecraftId)?.name) }}
         </button>
       </template>
       <template v-if="row.next && nextTo(row)" #action>

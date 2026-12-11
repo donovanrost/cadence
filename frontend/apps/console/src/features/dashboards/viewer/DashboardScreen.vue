@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { dashboardIdSegment } from "@/api/index.ts";
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, nextTick, provide, ref, watch } from "vue";
 import { useRoute, useRouter, type LocationQueryValue } from "vue-router";
 import { TakeoverHeader, useMissionScope, useSmallScreen } from "@/shell";
 import { useConnection } from "@/live";
@@ -16,6 +16,7 @@ import { warningsText } from "../editor/source-warnings.ts";
 import { useEditSession } from "../editor/useEditSession.ts";
 import VersionsSheet from "../versions/VersionsSheet.vue";
 import {
+  absoluteSelection,
   selectionFromQuery,
   selectionLabel,
   selectionParams,
@@ -29,6 +30,7 @@ import CockpitStatus from "./CockpitStatus.vue";
 import PhoneStatusBar from "./PhoneStatusBar.vue";
 import ViewerControls from "./ViewerControls.vue";
 import { refreshChoices, useDashboardView, type RefreshChoice } from "./useDashboardView.ts";
+import { PICK_CHART_RANGE } from "../model/chart-range.ts";
 import { liveSnapshot } from "../model/live-merge.ts";
 import { LIVE_PUSH, useDashboardLive } from "./useDashboardLive.ts";
 import { refocus } from "../focus-fallback.ts";
@@ -198,6 +200,12 @@ function setQuery(changes: Record<string, string | null>) {
 }
 const onRange = (s: TimeSelection) =>
   setQuery({ from: null, to: null, ...selectionParams(s), time_mode: null });
+/** A span dragged on a chart sets the dashboard's range, like one picked in the header. */
+provide(PICK_CHART_RANGE, (range) => {
+  const picked = absoluteSelection({ start: range.from, end: range.to });
+  if (typeof picked === "string") announcePolite(picked);
+  else onRange(picked);
+});
 </script>
 
 <template>

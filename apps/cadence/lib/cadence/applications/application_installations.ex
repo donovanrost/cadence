@@ -1,6 +1,6 @@
 defmodule Cadence.Applications.ApplicationInstallations do
   @moduledoc """
-  Host-owned lifecycle boundary for durable application installations.
+  Cadence-owned lifecycle boundary for durable application installations.
 
   The initial implementation supports one installation of an application per
   mission or spacecraft scope. The explicit scope fields and version pin keep
@@ -16,7 +16,7 @@ defmodule Cadence.Applications.ApplicationInstallations do
 
   alias Cadence.Applications.ApplicationInstallation.LifecycleEvent
   alias Cadence.Applications.ApplicationInstallations.{InstallationRow, LifecycleEventRow}
-  alias Cadence.Applications.{HostContext, Registry}
+  alias Cadence.Applications.{ConsoleContext, Registry}
   alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Listing
   alias Cadence.Missions
@@ -68,11 +68,11 @@ defmodule Cadence.Applications.ApplicationInstallations do
     |> Enum.group_by(&elem(&1, 0), &elem(&1, 1))
   end
 
-  @spec install(Scope.t(), HostContext.t(), binary(), keyword()) ::
+  @spec install(Scope.t(), ConsoleContext.t(), binary(), keyword()) ::
           {:ok, ApplicationInstallation.t()} | {:error, term()}
   def install(
         %Scope{} = current_scope,
-        %HostContext{} = host_context,
+        %ConsoleContext{} = console_context,
         application_key,
         opts \\ []
       )
@@ -80,11 +80,11 @@ defmodule Cadence.Applications.ApplicationInstallations do
     requested_version = Keyword.get(opts, :application_version, :latest)
 
     with {:ok, definition} <- Registry.fetch_available(application_key, requested_version),
-         :ok <- ensure_host_scope(definition.installable_scopes, host_context),
-         {:ok, scope_attrs} <- scope_attrs(current_scope, host_context),
+         :ok <- ensure_installable_scope(definition.installable_scopes, console_context),
+         {:ok, scope_attrs} <- scope_attrs(current_scope, console_context),
          :ok <- authorize_management(current_scope, scope_attrs),
          {:ok, actor_id} <- actor_id(current_scope),
-         {:ok, _host_resource} <- fetch_host_resource(scope_attrs) do
+         {:ok, _scope_resource} <- fetch_scope_resource(scope_attrs) do
       transact(fn ->
         persist_install(
           scope_attrs,
@@ -98,15 +98,15 @@ defmodule Cadence.Applications.ApplicationInstallations do
     |> ScopedReadUpdates.publish_result(
       :spacecraft_configuration_changed,
       current_scope.organization_id,
-      host_context.mission_id
+      console_context.mission_id
     )
   end
 
-  @spec disable(Scope.t(), HostContext.t(), binary()) ::
+  @spec disable(Scope.t(), ConsoleContext.t(), binary()) ::
           {:ok, ApplicationInstallation.t()} | {:error, term()}
-  def disable(%Scope{} = current_scope, %HostContext{} = host_context, application_key)
+  def disable(%Scope{} = current_scope, %ConsoleContext{} = console_context, application_key)
       when is_binary(application_key) do
-    with {:ok, scope_attrs} <- scope_attrs(current_scope, host_context),
+    with {:ok, scope_attrs} <- scope_attrs(current_scope, console_context),
          :ok <- authorize_management(current_scope, scope_attrs),
          {:ok, actor_id} <- actor_id(current_scope) do
       transact(fn -> persist_disable(scope_attrs, application_key, actor_id) end)
@@ -114,15 +114,15 @@ defmodule Cadence.Applications.ApplicationInstallations do
     |> ScopedReadUpdates.publish_result(
       :spacecraft_configuration_changed,
       current_scope.organization_id,
-      host_context.mission_id
+      console_context.mission_id
     )
   end
 
-  @spec uninstall(Scope.t(), HostContext.t(), binary()) ::
+  @spec uninstall(Scope.t(), ConsoleContext.t(), binary()) ::
           {:ok, ApplicationInstallation.t()} | {:error, term()}
-  def uninstall(%Scope{} = current_scope, %HostContext{} = host_context, application_key)
+  def uninstall(%Scope{} = current_scope, %ConsoleContext{} = console_context, application_key)
       when is_binary(application_key) do
-    with {:ok, scope_attrs} <- scope_attrs(current_scope, host_context),
+    with {:ok, scope_attrs} <- scope_attrs(current_scope, console_context),
          :ok <- authorize_management(current_scope, scope_attrs),
          {:ok, actor_id} <- actor_id(current_scope) do
       transact(fn -> persist_uninstall(scope_attrs, application_key, actor_id) end)
@@ -130,15 +130,15 @@ defmodule Cadence.Applications.ApplicationInstallations do
     |> ScopedReadUpdates.publish_result(
       :spacecraft_configuration_changed,
       current_scope.organization_id,
-      host_context.mission_id
+      console_context.mission_id
     )
   end
 
-  @spec fetch(Scope.t(), HostContext.t(), binary()) ::
+  @spec fetch(Scope.t(), ConsoleContext.t(), binary()) ::
           {:ok, ApplicationInstallation.t()} | {:error, fetch_error()}
-  def fetch(%Scope{} = current_scope, %HostContext{} = host_context, application_key)
+  def fetch(%Scope{} = current_scope, %ConsoleContext{} = console_context, application_key)
       when is_binary(application_key) do
-    with {:ok, scope_attrs} <- scope_attrs(current_scope, host_context),
+    with {:ok, scope_attrs} <- scope_attrs(current_scope, console_context),
          :ok <- authorize_management(current_scope, scope_attrs) do
       case scoped_row(scope_attrs, application_key) do
         nil -> {:error, :application_not_installed}
@@ -158,12 +158,16 @@ defmodule Cadence.Applications.ApplicationInstallations do
     |> Map.new(&{&1.application_installation_id, InstallationRow.to_domain(&1)})
   end
 
-  @spec fetch_installed(Scope.t(), HostContext.t(), binary()) ::
+  @spec fetch_installed(Scope.t(), ConsoleContext.t(), binary()) ::
           {:ok, ApplicationInstallation.t()} | {:error, fetch_error()}
-  def fetch_installed(%Scope{} = current_scope, %HostContext{} = host_context, application_key)
+  def fetch_installed(
+        %Scope{} = current_scope,
+        %ConsoleContext{} = console_context,
+        application_key
+      )
       when is_binary(application_key) do
     with {:ok, %ApplicationInstallation{} = installation} <-
-           fetch(current_scope, host_context, application_key),
+           fetch(current_scope, console_context, application_key),
          :installed <- installation.lifecycle_state do
       {:ok, installation}
     else
@@ -173,10 +177,10 @@ defmodule Cadence.Applications.ApplicationInstallations do
     end
   end
 
-  @spec list(Scope.t(), HostContext.t()) ::
+  @spec list(Scope.t(), ConsoleContext.t()) ::
           {:ok, [ApplicationInstallation.t()]} | {:error, fetch_error()}
-  def list(%Scope{} = current_scope, %HostContext{} = host_context) do
-    with {:ok, scope_attrs} <- scope_attrs(current_scope, host_context),
+  def list(%Scope{} = current_scope, %ConsoleContext{} = console_context) do
+    with {:ok, scope_attrs} <- scope_attrs(current_scope, console_context),
          :ok <- authorize_management(current_scope, scope_attrs) do
       installations =
         InstallationRow
@@ -195,12 +199,12 @@ defmodule Cadence.Applications.ApplicationInstallations do
     end
   end
 
-  @doc "Returns one bounded page of installations for a host context."
-  @spec list_page(Scope.t(), HostContext.t(), keyword()) ::
+  @doc "Returns one bounded page of installations for a console context."
+  @spec list_page(Scope.t(), ConsoleContext.t(), keyword()) ::
           {:ok, Listing.Page.t()} | {:error, term()}
-  def list_page(%Scope{} = current_scope, %HostContext{} = host_context, opts \\ [])
+  def list_page(%Scope{} = current_scope, %ConsoleContext{} = console_context, opts \\ [])
       when is_list(opts) do
-    with {:ok, scope_attrs} <- scope_attrs(current_scope, host_context),
+    with {:ok, scope_attrs} <- scope_attrs(current_scope, console_context),
          :ok <- authorize_management(current_scope, scope_attrs) do
       query =
         InstallationRow
@@ -217,38 +221,12 @@ defmodule Cadence.Applications.ApplicationInstallations do
     end
   end
 
-  @doc "Returns one bounded page of all installations in a mission."
-  @spec list_for_mission_page(Scope.t(), binary(), keyword()) ::
-          {:ok, Listing.Page.t()} | {:error, term()}
-  def list_for_mission_page(%Scope{} = current_scope, mission_id, opts \\ [])
-      when is_binary(mission_id) and is_list(opts) do
-    scope_attrs = %{organization_id: current_scope.organization_id, mission_id: mission_id}
-
-    with true <- is_binary(scope_attrs.organization_id),
-         true <- scope_matches_mission?(current_scope.mission_id, mission_id),
-         :ok <- authorize_management(current_scope, scope_attrs),
-         {:ok, _mission} <- Missions.fetch_mission(scope_attrs.organization_id, mission_id) do
-      query =
-        InstallationRow
-        |> where(
-          [row],
-          row.organization_id == ^scope_attrs.organization_id and row.mission_id == ^mission_id
-        )
-        |> maybe_filter_lifecycle_state(Keyword.get(opts, :lifecycle_state))
-
-      bounded_installation_page(query, opts, 10_000)
-    else
-      false -> {:error, :application_installation_scope_required}
-      {:error, reason} -> {:error, reason}
-    end
-  end
-
-  @spec list_events(Scope.t(), HostContext.t(), binary()) ::
+  @spec list_events(Scope.t(), ConsoleContext.t(), binary()) ::
           {:ok, [LifecycleEvent.t()]} | {:error, fetch_error()}
-  def list_events(%Scope{} = current_scope, %HostContext{} = host_context, application_key)
+  def list_events(%Scope{} = current_scope, %ConsoleContext{} = console_context, application_key)
       when is_binary(application_key) do
     with {:ok, %ApplicationInstallation{} = installation} <-
-           fetch(current_scope, host_context, application_key) do
+           fetch(current_scope, console_context, application_key) do
       events =
         LifecycleEventRow
         |> where(
@@ -416,7 +394,7 @@ defmodule Cadence.Applications.ApplicationInstallations do
 
   defp scope_attrs(
          %Scope{organization_id: organization_id, mission_id: scoped_mission_id},
-         %HostContext{placement: :mission, mission_id: mission_id}
+         %ConsoleContext{placement: :mission, mission_id: mission_id}
        )
        when is_binary(organization_id) and is_binary(mission_id) do
     if scope_matches_mission?(scoped_mission_id, mission_id) do
@@ -434,7 +412,7 @@ defmodule Cadence.Applications.ApplicationInstallations do
 
   defp scope_attrs(
          %Scope{organization_id: organization_id, mission_id: scoped_mission_id},
-         %HostContext{
+         %ConsoleContext{
            placement: :spacecraft,
            mission_id: mission_id,
            spacecraft_id: spacecraft_id
@@ -454,18 +432,18 @@ defmodule Cadence.Applications.ApplicationInstallations do
     end
   end
 
-  defp scope_attrs(%Scope{}, %HostContext{}),
+  defp scope_attrs(%Scope{}, %ConsoleContext{}),
     do: {:error, :application_installation_scope_required}
 
-  defp ensure_host_scope(scopes, %HostContext{placement: placement}) do
-    if placement in scopes, do: :ok, else: {:error, :unsupported_application_host_context}
+  defp ensure_installable_scope(scopes, %ConsoleContext{placement: placement}) do
+    if placement in scopes, do: :ok, else: {:error, :unsupported_application_context}
   end
 
-  defp fetch_host_resource(%{scope_kind: :mission} = scope_attrs) do
+  defp fetch_scope_resource(%{scope_kind: :mission} = scope_attrs) do
     Missions.fetch_mission(scope_attrs.organization_id, scope_attrs.mission_id)
   end
 
-  defp fetch_host_resource(%{scope_kind: :spacecraft} = scope_attrs) do
+  defp fetch_scope_resource(%{scope_kind: :spacecraft} = scope_attrs) do
     SpacecraftStore.fetch_spacecraft(
       scope_attrs.organization_id,
       scope_attrs.mission_id,

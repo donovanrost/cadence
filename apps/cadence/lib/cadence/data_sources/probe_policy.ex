@@ -39,12 +39,6 @@ defmodule Cadence.DataSources.ProbePolicy do
     Keyword.put(opts, :source_health_freshness, default_max_age_ms: stale_after_ms)
   end
 
-  @spec stale_after_ms_text(t()) :: binary()
-  def stale_after_ms_text(%{stale_after_ms: stale_after_ms}) when is_integer(stale_after_ms),
-    do: Integer.to_string(stale_after_ms)
-
-  def stale_after_ms_text(_policy), do: "default"
-
   defp policy_id(policy) do
     policy
     |> value(:id)

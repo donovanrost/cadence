@@ -16,6 +16,7 @@ defmodule Cadence.ContactPlanning.AutomationGrant do
   (`AutomationGrants.authorize/6`), never trusted. The dev reset recreates grants (#112).
   """
 
+  import Cadence.Platform.Params, only: [optional_string!: 2]
   alias Cadence.ContactPlanning.ContentHash
   alias Cadence.Ids
   alias Cadence.Persistence.JsonDocument
@@ -71,7 +72,6 @@ defmodule Cadence.ContactPlanning.AutomationGrant do
           suspension: suspension() | nil,
           resumption: %{by: binary(), at: DateTime.t()} | nil,
           replaces_grant_id: binary() | nil,
-          legacy_issue: boolean(),
           content_sha256: binary(),
           inserted_at: DateTime.t() | nil,
           updated_at: DateTime.t() | nil
@@ -107,8 +107,7 @@ defmodule Cadence.ContactPlanning.AutomationGrant do
     :replaces_grant_id,
     :content_sha256,
     :inserted_at,
-    :updated_at,
-    legacy_issue: false
+    :updated_at
   ]
 
   @spec actions() :: [action()]
@@ -197,8 +196,6 @@ defmodule Cadence.ContactPlanning.AutomationGrant do
         suspension: suspension(value(attrs, :suspension)),
         resumption: resumption(value(attrs, :resumption)),
         replaces_grant_id: optional_string(value(attrs, :replaces_grant_id)),
-        # Issued before #283 (lead 11-19): its proposal fields were filled from its approval.
-        legacy_issue: value(attrs, :legacy_issue, false) == true,
         content_sha256: value(attrs, :content_sha256),
         inserted_at: value(attrs, :inserted_at),
         updated_at: value(attrs, :updated_at)
@@ -235,18 +232,6 @@ defmodule Cadence.ContactPlanning.AutomationGrant do
   # Validity starts at approval: a proposal has no window yet; an approved grant's window is
   # exactly validity_seconds long, from its approval.
   defp validate_validity(%__MODULE__{valid_from: nil, valid_until: nil} = grant), do: grant
-
-  # #506: a grant issued before #283 had its validity_seconds filled from its window by the
-  # migration, rounded down to whole seconds, so only the window's order is checked. It's never
-  # usable anyway (its hash is the old layout) and is revoke-only.
-  defp validate_validity(
-         %__MODULE__{legacy_issue: true, valid_from: %DateTime{}, valid_until: %DateTime{}} =
-           grant
-       ) do
-    if DateTime.before?(grant.valid_from, grant.valid_until),
-      do: grant,
-      else: raise(ArgumentError, "automation grant valid_until must be after valid_from")
-  end
 
   defp validate_validity(%__MODULE__{valid_from: %DateTime{}, valid_until: %DateTime{}} = grant) do
     if DateTime.diff(grant.valid_until, grant.valid_from, :microsecond) ==
@@ -381,9 +366,7 @@ defmodule Cadence.ContactPlanning.AutomationGrant do
   defp currency(value) when is_binary(value) and value != "", do: String.upcase(value)
   defp currency(_value), do: raise(ArgumentError, "currency must be an ISO-style code")
 
-  defp optional_string(nil), do: nil
-  defp optional_string(value) when is_binary(value) and value != "", do: value
-  defp optional_string(_value), do: raise(ArgumentError, "optional actor must be non-empty")
+  defp optional_string(value), do: optional_string!(value, "optional actor must be non-empty")
 
   defp datetime(%DateTime{} = value, _field), do: DateTime.truncate(value, :microsecond)
   defp datetime(_value, field), do: raise(ArgumentError, "#{field} must be a timestamp")

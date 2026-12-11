@@ -7,6 +7,7 @@ defmodule Cadence.MissionModels.ComparisonTest do
   alias Cadence.Catalog.MissionModel.{Declaration, Expression, Layer, Reference}
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModelCatalogNaming
+  alias Cadence.MissionModelFixtures
   alias Cadence.MissionModels
   alias Cadence.MissionModels.Comparison
   alias Cadence.Platform.ContentHash
@@ -48,7 +49,13 @@ defmodule Cadence.MissionModels.ComparisonTest do
                mission_id,
                revision.revision_id,
                binding_set.binding_set_id,
-               binding_set.version
+               binding_set.version,
+               baseline_revision_id:
+                 MissionModelFixtures.active_baseline(
+                   organization_id,
+                   mission_id,
+                   revision.revision_id
+                 )
              )
 
     assert %{"status" => "not_run", "reason" => "qualification_corpus_required"} = replay
@@ -73,7 +80,13 @@ defmodule Cadence.MissionModels.ComparisonTest do
                mission_id,
                revision.revision_id,
                binding_set.binding_set_id,
-               binding_set.version
+               binding_set.version,
+               baseline_revision_id:
+                 MissionModelFixtures.active_baseline(
+                   organization_id,
+                   mission_id,
+                   revision.revision_id
+                 )
              )
 
     assert {:ok, report} = Comparison.fetch(organization_id, mission_id, comparison_id)

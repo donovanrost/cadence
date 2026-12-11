@@ -1,9 +1,9 @@
 import type { PointId } from "@/api/index.ts";
 import type { RouteLocationRaw } from "vue-router";
-import { formatClock, type OpState } from "@/ui";
+import { formatClock, SEVERITY_STATE, type OpState } from "@/ui";
 import { eventState, eventText, type EpisodeEvent } from "@/features/alarms/index.ts";
 import type { SampleRef } from "./sample/link.ts";
-import { severityState, type MissionEvent } from "@/features/timeline/index.ts";
+import type { MissionEvent } from "@/features/timeline/index.ts";
 
 /** B2 lines: mission events plus the shown alarm's lifecycle actions, newest first. */
 export type LogLine = Readonly<{
@@ -75,7 +75,7 @@ export function logLines(
     Date.parse(e.at) <= to;
   const fromMission = (events ?? [])
     .filter((e) => !replaced(e))
-    .map((e) => ({ key: e.id, at: e.at, state: severityState(e.severity), text: e.text }));
+    .map((e) => ({ key: e.id, at: e.at, state: SEVERITY_STATE[e.severity], text: e.text }));
   // Without the mission read, show the whole episode history rather than nothing.
   const fromEpisode = (episode?.events ?? [])
     .filter((e) => events === null || LIFECYCLE.has(e.kind))

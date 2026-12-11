@@ -30,14 +30,14 @@ defmodule Cadence.Runtime.StreamBookkeepingTest do
     s1 = evidence(c, frames(50, 1, 11), 0, "stream-1")
 
     # S1's result was produced but its persistence failed: nothing was written.
-    assert {:ok, first} = Cadence.process_telemetry_ingress(s1)
+    assert {:ok, first} = Cadence.IngressTestSupport.process_telemetry_ingress(s1)
     assert transition?(first, :critical)
 
     # S2's evidence (another stream of the same partition) is processed and persisted.
     ingest!(evidence(c, frames(1, 2, 11), 0, "stream-2"))
 
     # S1's retry (the same evidence) is answered with what it produced, not taken for a rewind.
-    assert {:ok, retry} = Cadence.process_telemetry_ingress(s1)
+    assert {:ok, retry} = Cadence.IngressTestSupport.process_telemetry_ingress(s1)
     assert transition?(retry, :critical)
     assert retry.semantic_result.parameter_updates != []
 
@@ -193,7 +193,7 @@ defmodule Cadence.Runtime.StreamBookkeepingTest do
   end
 
   defp ingest!(evidence) do
-    {:ok, result} = Cadence.process_telemetry_ingress(evidence)
+    {:ok, result} = Cadence.IngressTestSupport.process_telemetry_ingress(evidence)
     :ok = Persistence.persist_semantic_processing_results([result])
     result
   end

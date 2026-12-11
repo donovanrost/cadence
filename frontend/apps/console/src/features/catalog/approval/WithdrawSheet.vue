@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useId } from "vue";
-import { ApButton, ApCallout, ApSheet, ApTextarea } from "@/ui";
+import { ApButton, ApCallout, ApSheet, ApTextarea, formatCount } from "@/ui";
 import { WITHDRAW_LINES, type WithdrawFailure } from "./withdraw-words.ts";
 import { REASON_MAX } from "./words.ts";
 
@@ -16,7 +16,7 @@ const reason = ref("");
 const linesId = useId();
 const counter = computed(() =>
   reason.value.length >= 1800
-    ? `${reason.value.length.toLocaleString("en-US")} / ${REASON_MAX.toLocaleString("en-US")}`
+    ? `${formatCount(reason.value.length)} / ${formatCount(REASON_MAX)}`
     : undefined,
 );
 const blocked = computed(() =>

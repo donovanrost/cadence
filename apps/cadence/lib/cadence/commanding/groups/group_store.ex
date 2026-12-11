@@ -144,6 +144,27 @@ defmodule Cadence.Commanding.Groups.GroupStore do
   end
 
   @doc """
+  The members of a group at the given target indexes (a page of its targets), in one query;
+  `positions` (`nil` for all) narrows to those stack positions.
+  """
+  @spec members_at(binary(), binary(), binary(), [integer()], [integer()] | nil) ::
+          [CommandRequest.t()]
+  def members_at(_org, _mission, _id, [], _positions), do: []
+
+  def members_at(org, mission, id, target_indexes, positions) do
+    CommandRequestRow
+    |> where(
+      [r],
+      r.organization_id == ^org and r.mission_id == ^mission and r.command_group_id == ^id and
+        r.group_target_index in ^target_indexes
+    )
+    |> then(&if(positions, do: where(&1, [r], r.group_position in ^positions), else: &1))
+    |> order_by([r], asc: r.group_target_index, asc: r.group_position)
+    |> Repo.all()
+    |> Enum.map(&CommandRequestRow.to_domain/1)
+  end
+
+  @doc """
   What the GO that armed a member recorded about withdrawn model approvals (E2, #546): the basis
   string of its craft's withdrawal it knew of, or nil when its craft ran an approved model. A
   member with no GO row, or one that predates the record, answers `:unrecorded`, which never

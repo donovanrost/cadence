@@ -8,7 +8,7 @@ defmodule Cadence.Applications.SpacecraftConfigurationBasesTest do
 
   alias Cadence.Applications.{
     ApplicationInstallations,
-    HostContext,
+    ConsoleContext,
     PacketBindings
   }
 
@@ -108,7 +108,7 @@ defmodule Cadence.Applications.SpacecraftConfigurationBasesTest do
     # The same configurations, hydrated one installation at a time.
     one_at_a_time =
       Enum.flat_map(ids, fn id ->
-        host = HostContext.spacecraft(@mid, id)
+        host = ConsoleContext.spacecraft(@mid, id)
 
         {:ok, installation} =
           ApplicationInstallations.fetch_installed(c.scope, host, "telemetry_decom")
@@ -142,7 +142,7 @@ defmodule Cadence.Applications.SpacecraftConfigurationBasesTest do
   end
 
   defp select_packets(c, craft) do
-    host = HostContext.spacecraft(@mid, craft.spacecraft_id)
+    host = ConsoleContext.spacecraft(@mid, craft.spacecraft_id)
 
     {:ok, installation} =
       ApplicationInstallations.fetch_installed(c.scope, host, "telemetry_decom")

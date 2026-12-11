@@ -10,7 +10,7 @@ defmodule Cadence.Control.LimitDefinitionKind do
 
   Writes run with facts held back: a change set announces limit changes to alarms and dashboards
   only after it commits (`after_commit/3`), so a preview or a discarded change set announces
-  nothing. The ops-console direct save keeps announcing as it always has (#77 decisions 1 and 2
+  nothing. The console's direct save keeps announcing as it always has (#77 decisions 1 and 2
   are the user's).
 
   Acknowledge HOLD `limit_alarm_active` (ux U43) when the point's limit alarm is raised now.

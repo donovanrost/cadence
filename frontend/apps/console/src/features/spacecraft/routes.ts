@@ -1,13 +1,4 @@
-import type { MissionId } from "@/api/index.ts";
-import {
-  decoders,
-  isKnown,
-  jsonObject,
-  request,
-  type ApiResult,
-  type Decoded,
-  type SpacecraftId,
-} from "@/api";
+import { isKnown } from "@/api";
 import type { StageOp } from "@/features/changes/index.ts";
 import type { RoutingRule } from "./detail.ts";
 
@@ -83,24 +74,3 @@ export const removeRouteOp = (routeId: string): StageOp => ({
   action: "delete",
   entity_id: routeId,
 });
-
-const extraRouteReader = decoders.object({
-  id: decoders.token,
-  // Field values are read through the kind schema's paths.
-  document: jsonObject,
-});
-export type ExtraRoute = Decoded<typeof extraRouteReader>;
-
-/** U79 (api B): one extra route's stored document, for KindEditor's Edit. */
-export function fetchExtraRoute(
-  key: Readonly<{ missionId: MissionId; spacecraftId: SpacecraftId; routeId: string }>,
-  signal: AbortSignal,
-): Promise<ApiResult<ExtraRoute>> {
-  const m = encodeURIComponent(key.missionId);
-  const sc = encodeURIComponent(key.spacecraftId);
-  return request(
-    `/missions/${m}/spacecraft/${sc}/routes/${encodeURIComponent(key.routeId)}`,
-    extraRouteReader,
-    { signal },
-  );
-}

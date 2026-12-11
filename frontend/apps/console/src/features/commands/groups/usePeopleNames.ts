@@ -1,6 +1,6 @@
 import { useRemoteQuery } from "@/api/index.ts";
 import { useMissionScope, useSession } from "@/shell/index.ts";
-import { fetchPeople } from "@/features/alarms/index.ts";
+import { fetchPeople } from "@/features/people/index.ts";
 import type { PersonName } from "./words.ts";
 
 /**

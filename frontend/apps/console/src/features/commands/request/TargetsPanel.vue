@@ -1,9 +1,19 @@
 <script setup lang="ts">
 import { computed, toRef } from "vue";
 import { describeApiError, type MissionId } from "@/api/index.ts";
-import { ApButton, ApPanel, ApRemote, ApStatusMark, ApTag, formatCount } from "@/ui";
+import {
+  ApButton,
+  ApPanel,
+  ApRemote,
+  ApStatusMark,
+  ApTag,
+  formatCount,
+  craftName,
+  PagedMore,
+} from "@/ui";
 import { useFleet } from "@/features/fleet/index.ts";
-import type { Group, GroupTarget } from "../groups/show.ts";
+import type { Group } from "../groups/api/index.ts";
+import type { GroupTarget } from "../groups/show.ts";
 import { memberStageWord, STAGE_STATE } from "../groups/words.ts";
 import { refusalLine } from "../groups/release.ts";
 import { targetVerifyTime } from "../groups/verifyTimes.ts";
@@ -70,7 +80,7 @@ const ownOf = (t: GroupTarget) =>
           >
             <ApStatusMark :state="STAGE_STATE[t.stage]" class="self-center" />
             <span class="font-mono text-md text-readout"
-              >{{ t.name ?? "Unknown spacecraft" }}
+              >{{ craftName(t.name) }}
               <span class="text-text-4">SCID {{ t.scid ?? "not set" }}</span></span
             >
             <span class="min-w-0 truncate font-mono text-sm text-text-3">
@@ -121,26 +131,14 @@ const ownOf = (t: GroupTarget) =>
             </p>
           </li>
         </ul>
-        <div
-          class="flex flex-wrap items-center gap-3 border-t border-hairline px-4 py-2.5 text-sm text-text-3"
-        >
-          <span
-            >{{ formatCount(page.items.length) }} of {{ formatCount(page.meta.total) }} shown</span
-          >
-          <ApButton
-            size="compact"
-            :disabled="pages.moreBusy.value || page.next === null"
-            :disabled-reason="pages.moreBusy.value ? 'Loading…' : 'Every target is shown'"
-            @click="pages.more"
-            >Load more</ApButton
-          >
-          <!-- It answers the person's own click: an alert, always mounted (a11y B6). -->
-          <span role="alert" class="text-caution-text">{{
-            pages.moreError.value
-              ? `Couldn't load more: ${describeApiError(pages.moreError.value)}`
-              : ""
-          }}</span>
-        </div>
+        <PagedMore
+          class="border-t border-hairline px-4 py-2.5"
+          :query="pages"
+          :shown="page.items.length"
+          :total="page.meta.total"
+          :has-more="page.next !== null"
+          end-reason="Every target is shown"
+        />
       </template>
     </ApRemote>
   </ApPanel>

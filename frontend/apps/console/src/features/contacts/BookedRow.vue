@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import { formatMonthDay } from "@/ui";
 import type { MissionId } from "@/api/index.ts";
 import type { RouteLocationRaw } from "vue-router";
 import { computed } from "vue";
 import { RouterLink } from "vue-router";
 import { useRemoteQuery } from "@/api/index.ts";
-import { fetchPass, type Pass } from "./api.ts";
+import { fetchPass, type Pass } from "./api/index.ts";
 import { planRoute, requirementRoute } from "./planLinks.ts";
 
 /**
@@ -29,7 +30,7 @@ const planWords = computed(() => {
   const p = plan.value;
   if (!p) return null;
   const r = p.version === null ? "" : ` (R${p.version})`;
-  return p.day ? `the ${p.day.slice(5, 10)} plan${r}` : `a contact plan${r}`;
+  return p.day ? `the ${formatMonthDay(p.day)} plan${r}` : `a contact plan${r}`;
 });
 const planTo = computed<RouteLocationRaw | null>(() => (plan.value ? planRoute(plan.value) : null));
 const requirement = computed(() => {

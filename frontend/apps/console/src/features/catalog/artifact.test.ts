@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { ApiError } from "@/api";
-import { artifactLine, reimportFailure, runningRun, type ArtifactPage } from "./artifact.ts";
+import { artifactLine, reimportFailure, runningRun } from "./artifact.ts";
+import type { ArtifactPage } from "./api/index.ts";
 
 /** Fixtures: api setup.md "Source files" (05aa7e399). */
 const artifact: ArtifactPage["artifact"] = {

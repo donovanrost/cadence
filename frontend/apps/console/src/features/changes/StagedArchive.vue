@@ -3,7 +3,7 @@ import type { MissionId } from "@/api/index.ts";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { ApButton, ApInlineConfirm, ApMenuButton, ApMenuItem } from "@/ui";
-import { stageChange } from "./actions.ts";
+import { stageChange } from "./api/index.ts";
 import { refusalOutcome, type RefusalOutcome } from "./refusals.ts";
 import { refreshConfigState } from "./useConfigState.ts";
 

@@ -14,6 +14,7 @@ import {
   ApSegmented,
   ApTag,
   type TimeBand,
+  formatShort,
 } from "@/ui";
 import type { FleetSpacecraft } from "@/features/fleet/index.ts";
 import { fetchHistory, fetchLimitIntervals } from "../api.ts";
@@ -27,7 +28,6 @@ import {
   fetchEpisodeList,
   occurrenceSummary,
   peakFrom,
-  shortTime,
   sourceTag,
   valueWords,
   type Occurrence,
@@ -142,9 +142,7 @@ const peakMeta = computed(() => {
   const v = view.value;
   if (!o || !v) return undefined;
   const p = peakFrom(o, v.series, now.value.getTime());
-  return p
-    ? `Peak ${valueWords(p.value, o.point.unit)} · ${shortTime(new Date(p.t).toISOString())}`
-    : undefined;
+  return p ? `Peak ${valueWords(p.value, o.point.unit)} · ${formatShort(p.t)}` : undefined;
 });
 /** ux U71: H2 rings the selected episode's triggering sample, when the read carries it. */
 const triggerMarks = computed(() => {
@@ -224,7 +222,7 @@ const live = (o: Occurrence) => `OPEN · ${formatRelative(new Date(o.opened_at),
               v-for="o in items"
               :key="o.id"
               :state="o.severity === 'critical' ? 'crit' : 'caution'"
-              :sentence="`${shortTime(o.opened_at)} · ${durationWords(o) ?? live(o)}`"
+              :sentence="`${formatShort(o.opened_at)} · ${durationWords(o) ?? live(o)}`"
               :meta="
                 o.acknowledged_by?.name ? `Ack ${o.acknowledged_by.name}`.toUpperCase() : undefined
               "

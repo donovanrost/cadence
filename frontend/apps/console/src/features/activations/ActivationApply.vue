@@ -1,15 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { ApButton, ApCallout } from "@/ui";
-import {
-  decidedLine,
-  notApplied,
-  resume,
-  resumeFailure,
-  type ActivationDetail,
-  type DecidedNote,
-  type DetailKey,
-} from "./api.ts";
+import { decidedLine, notApplied, resumeFailure, type DecidedNote } from "./decisionWords.ts";
+import { resume, type ActivationDetail, type DetailKey } from "./api/index.ts";
 
 /** U41: an approved activation that didn't apply: why, since when, and Retry apply or the next step. */
 const props = defineProps<{ requestKey: DetailKey; request: ActivationDetail }>();

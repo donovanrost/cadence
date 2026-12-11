@@ -6,7 +6,7 @@ import {
   spacecraftId as spacecraftIdReader,
   pointId as pointIdReader,
 } from "@/api/index.ts";
-import { spacecraftRow } from "@/features/fleet/index.ts";
+import { spacecraftRow } from "@/features/fleet/fixtures.test-support.ts";
 import type { History } from "@/features/investigate/index.ts";
 import PlotPanel from "./PlotPanel.vue";
 import type { SeriesData } from "./useSeries.ts";

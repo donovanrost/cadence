@@ -1,11 +1,4 @@
-import type { MissionId } from "@/api/index.ts";
-import {
-  decoders as d,
-  request,
-  spacecraftRef,
-  type ApiResult,
-  type Decoded,
-} from "@/api/index.ts";
+import { decoders as d, spacecraftRef, type Decoded } from "@/api/index.ts";
 import { formatShort, plural } from "@/ui";
 
 /**
@@ -55,18 +48,6 @@ export const routesReader = d.object({
 });
 export type Routes = Decoded<typeof routesReader>;
 export type Route = Routes["routes"][number];
-
-export function fetchRoutes(
-  missionId: MissionId,
-  spacecraftId: string,
-  signal?: AbortSignal,
-): Promise<ApiResult<Routes>> {
-  return request(
-    `/missions/${encodeURIComponent(missionId)}/single-bookings/routes?spacecraft_id=${encodeURIComponent(spacecraftId)}`,
-    routesReader,
-    signal ? { signal } : {},
-  );
-}
 
 const stationOf = (r: Route) => r.station?.code ?? r.station?.name ?? null;
 const providerOf = (r: Route) => r.provider.name ?? "The provider";

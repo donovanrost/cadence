@@ -1,7 +1,7 @@
 defmodule Cadence.Applications.PacketBindingsTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Applications.{ApplicationInstallations, HostContext, PacketBindings}
+  alias Cadence.Applications.{ApplicationInstallations, ConsoleContext, PacketBindings}
 
   alias Cadence.Auth.Scope
   alias Cadence.Catalog
@@ -50,14 +50,14 @@ defmodule Cadence.Applications.PacketBindingsTest do
       organization_membership: %{lifecycle_state: :active}
     }
 
-    host_context = HostContext.spacecraft(@mission_id, @spacecraft_id)
+    console_context = ConsoleContext.spacecraft(@mission_id, @spacecraft_id)
 
     assert {:ok, installation} =
-             ApplicationInstallations.install(scope, host_context, "telemetry_decom")
+             ApplicationInstallations.install(scope, console_context, "telemetry_decom")
 
     %{
       scope: scope,
-      host_context: host_context,
+      console_context: console_context,
       installation: installation,
       endpoint: endpoint,
       revision: revision,
@@ -72,7 +72,7 @@ defmodule Cadence.Applications.PacketBindingsTest do
     assert {:ok, configuration} =
              PacketBindings.replace(
                context.scope,
-               context.host_context,
+               context.console_context,
                context.installation.application_installation_id,
                attrs
              )
@@ -97,7 +97,7 @@ defmodule Cadence.Applications.PacketBindingsTest do
     assert {:ok, [persisted]} =
              PacketBindings.list(
                context.scope,
-               context.host_context,
+               context.console_context,
                context.installation.application_installation_id
              )
 
@@ -107,7 +107,7 @@ defmodule Cadence.Applications.PacketBindingsTest do
     assert {:ok, unchanged} =
              PacketBindings.replace(
                context.scope,
-               context.host_context,
+               context.console_context,
                context.installation.application_installation_id,
                Map.put(attrs, :expected_configuration_version, 1)
              )
@@ -121,7 +121,7 @@ defmodule Cadence.Applications.PacketBindingsTest do
     assert {:ok, configured} =
              PacketBindings.replace(
                context.scope,
-               context.host_context,
+               context.console_context,
                context.installation.application_installation_id,
                attrs
              )
@@ -129,7 +129,7 @@ defmodule Cadence.Applications.PacketBindingsTest do
     assert {:error, {:packet_binding_configuration_version_conflict, 0, 1}} =
              PacketBindings.replace(
                context.scope,
-               context.host_context,
+               context.console_context,
                context.installation.application_installation_id,
                Map.put(attrs, :expected_configuration_version, 0)
              )
@@ -137,7 +137,7 @@ defmodule Cadence.Applications.PacketBindingsTest do
     assert {:error, {:packet_binding_selection_too_small, 1, 0}} =
              PacketBindings.replace(
                context.scope,
-               context.host_context,
+               context.console_context,
                context.installation.application_installation_id,
                attrs
                |> Map.put(:expected_configuration_version, 1)
@@ -147,7 +147,7 @@ defmodule Cadence.Applications.PacketBindingsTest do
     assert {:ok, [persisted]} =
              PacketBindings.list(
                context.scope,
-               context.host_context,
+               context.console_context,
                context.installation.application_installation_id
              )
 
@@ -158,7 +158,7 @@ defmodule Cadence.Applications.PacketBindingsTest do
     assert {:ok, configured} =
              PacketBindings.replace(
                context.scope,
-               context.host_context,
+               context.console_context,
                context.installation.application_installation_id,
                binding_attrs(context)
              )
@@ -166,7 +166,7 @@ defmodule Cadence.Applications.PacketBindingsTest do
     assert {:ok, [disabled]} =
              PacketBindings.disable(
                context.scope,
-               context.host_context,
+               context.console_context,
                context.installation.application_installation_id
              )
 

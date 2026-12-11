@@ -40,9 +40,6 @@ export function fetchApps(missionId: MissionId, signal: AbortSignal): Promise<Ap
   return request(`/missions/${encodeURIComponent(missionId)}/apps`, appsReader, { signal });
 }
 
-/** api serves L19 (b18dcf7b5); on since the live check 11-13. */
-export const SPACECRAFT_APPS_LIVE = true;
-
 /** Mission apps (A1), or one spacecraft's (L19, plans/spacecraft-apps.md: the same row shape). */
 export type AppsKey = Readonly<{ missionId: MissionId; spacecraftId: SpacecraftId | null }>;
 export function fetchScopedApps(k: AppsKey, signal: AbortSignal): Promise<ApiResult<Apps>> {

@@ -1,6 +1,7 @@
 defmodule Cadence.ContactPlanning.ContactPlanningSearch do
   @moduledoc "Durable outcome for one exact provider route considered by a planning run."
 
+  import Cadence.Platform.Params, only: [optional_string!: 2]
   alias Cadence.Ids
 
   @outcomes [
@@ -130,9 +131,7 @@ defmodule Cadence.ContactPlanning.ContactPlanningSearch do
     end
   end
 
-  defp optional_string(nil, _field), do: nil
-  defp optional_string(item, _field) when is_binary(item) and item != "", do: item
-  defp optional_string(_item, field), do: raise(ArgumentError, "#{field} must be a string")
+  defp optional_string(value, field), do: optional_string!(value, "#{field} must be a string")
 
   defp optional_positive(nil, _field), do: nil
   defp optional_positive(item, field), do: positive(item, field)

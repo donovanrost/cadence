@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { afterText, beforeText } from "./api.ts";
+import { afterText, beforeText } from "./api/index.ts";
 import type { RevisionEntry } from "./shapes.ts";
 
 /** One entity's field rows: `label  before → after` (Changes.md §4; Profile History reuses it). */

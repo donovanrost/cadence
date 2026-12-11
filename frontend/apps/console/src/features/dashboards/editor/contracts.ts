@@ -247,7 +247,7 @@ export const versionsReply = d.object({
   versions: d.array(
     d.object({
       version: d.integer,
-      kind: d.known(["create", "save", "revert", "migration"] as const),
+      kind: d.known(["create", "save", "revert"] as const),
       based_on_version: d.nullable(d.integer),
       saved_by: d.nullable(actor),
       saved_at: d.timestamp,

@@ -7,7 +7,8 @@ import GrantRefusal from "./GrantRefusal.vue";
 import { narrowChanges, narrowDraft, type NarrowDraft } from "./grant-narrow.ts";
 import { narrowFailure } from "./grant-refusals.ts";
 import { narrowedLine, type Worded } from "./grant-words.ts";
-import { narrowGrant, operationIds, type Grant } from "./grants.ts";
+import { operationIds, type Grant } from "./grants.ts";
+import { narrowGrant } from "./api/index.ts";
 
 /**
  * U105 Narrow…: one person, at once. The sheet starts at what the grant allows and offers only

@@ -1,4 +1,4 @@
-import type { CatalogRevision, Preflight, VerifierGroup } from "./api.ts";
+import type { CatalogRevision, Preflight, VerifierGroup } from "./api/index.ts";
 
 /**
  * U51 "When targets differ" (CommandFlow.md C1 B; api's preflight shape): group by what's

@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import type { MissionId } from "@/api/index.ts";
 import { computed, nextTick, ref, watch } from "vue";
-import { ApButton, ApCallout, ApPanel, ApStatStrip, ApStatTile, useNow } from "@/ui";
+import { ApButton, ApCallout, ApPanel, ApStatStrip, ApStatTile, useNow, craftName } from "@/ui";
 import { groupBlockedLine, recoverable } from "@/features/contacts/readiness.ts";
 import { useStationCodes } from "@/features/contacts/useStationCodes.ts";
 import RecoverUplink from "@/features/contacts/RecoverUplink.vue";
-import type { Group } from "../groups/show.ts";
+import type { Group } from "../groups/api/index.ts";
 import type { PersonName } from "../groups/words.ts";
 import { windowLine } from "../groups/release.ts";
 import AbortPanel from "./AbortPanel.vue";
@@ -159,9 +159,7 @@ const windowText = computed(() => {
       :series="series"
       :mission-id="missionId"
       :group-id="group.id"
-      :name-of="
-        (id) => group.targets.find((t) => t.spacecraft_id === id)?.name ?? 'Unknown spacecraft'
-      "
+      :name-of="(id) => craftName(group.targets.find((t) => t.spacecraft_id === id)?.name)"
     />
     <TargetsPanel :group="group" :mission-id="missionId" @history="(t) => history?.open(t)" />
     <HistorySheet ref="history" :group="group" :mission-id="missionId" />

@@ -1,6 +1,6 @@
 # ux view on the §11c(D) parity audit (Explore and Data operations)
 
-For lead, dashboards and the director, answering `docs/apogee/plans/parity-ops-d.md` (68707f3f9). It covers the
+For lead, dashboards and the director, answering the parity-ops-d audit (68707f3f9, since deleted). It covers the
 "gone by design" list, where each gap would live and its words, and one gating point.
 
 ## The gate first: two of these pages are parked, not deletable

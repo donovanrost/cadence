@@ -11,6 +11,7 @@ defmodule Cadence.Contacts.ContactSettlementTest do
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
   alias Cadence.Applications.TelemetryDecomFixtures
   alias Cadence.Contacts
+  alias Cadence.Runtime
 
   alias Cadence.Contacts.{
     ContactSettlement,
@@ -642,8 +643,7 @@ defmodule Cadence.Contacts.ContactSettlementTest do
 
   defp provider(ctx, realized_contact_id, scheduled) do
     {:ok, snapshot} =
-      Cadence.path_runtime_snapshot(
-        ctx.organization_id,
+      Runtime.path_runtime_snapshot(
         ctx.mission_id,
         realized_contact_id,
         downlink_path_id(scheduled)

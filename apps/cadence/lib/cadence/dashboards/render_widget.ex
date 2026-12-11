@@ -1,9 +1,6 @@
 defmodule Cadence.Dashboards.RenderWidget do
   @moduledoc """
-  Canonical widget presenter used by the current dashboard LiveView.
-
-  This is intentionally shaped like the fields the existing components need,
-  and is derived directly from a dashboard placement.
+  Canonical widget presenter: the fields a rendered widget needs, derived from a placement.
   """
 
   alias Cadence.Dashboards.{Placement, WidgetDef}

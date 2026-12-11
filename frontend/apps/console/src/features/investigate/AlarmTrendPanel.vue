@@ -13,10 +13,11 @@ import {
   ApSegmented,
   ApStatStrip,
   ApStatTile,
+  isSameUtcDay,
+  ApLoadMore,
 } from "@/ui";
 import {
   conditionWords,
-  AlarmsMore,
   lastValueReadout,
   type Alarm,
   type AlarmsPage,
@@ -85,9 +86,7 @@ const resolvedAt = computed(() => {
   const at = props.resolved?.cleared_at;
   if (!at) return null;
   const d = new Date(at);
-  return at.slice(0, 10) === new Date().toISOString().slice(0, 10)
-    ? `${formatClock(d)}Z`
-    : formatAbsolute(d);
+  return isSameUtcDay(at, new Date()) ? `${formatClock(d)}Z` : formatAbsolute(d);
 });
 
 const trend = usePointTrend(
@@ -181,14 +180,15 @@ const ranges = RANGES.map((r) => ({ value: r.value, label: r.label }));
       >
     </template>
     <ApRemote :state="alarms" loading-label="LOADING ALARMS…" @retry="$emit('retry')">
-      <AlarmsMore
+      <ApLoadMore
         v-if="partial"
         class="mb-3"
         :shown="partial.shown"
         :total="partial.total"
-        :what="`active alarms on ${sc.name}`"
+        :noun="`active alarms on ${sc.name}`"
+        :has-more="true"
         :busy="more.busy"
-        :failed="more.failed"
+        :error="more.failed ? '' : null"
         @more="more.load"
       />
       <ApCallout v-if="!alarm && !limitsConfigured" tone="off">

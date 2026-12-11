@@ -49,55 +49,11 @@ defmodule Cadence.Organizations do
     end
   end
 
-  @doc "A maximum of 50 organizations in binary slug and identity order."
-  def page_organizations(cursor \\ nil) do
-    query =
-      OrganizationRow
-      |> order_by([row],
-        asc: fragment(~s(? COLLATE "C"), row.slug),
-        asc: fragment(~s(? COLLATE "C"), row.organization_id)
-      )
-      |> limit(51)
-
-    query =
-      case cursor do
-        nil ->
-          query
-
-        %{slug: slug, id: id} ->
-          where(
-            query,
-            [row],
-            fragment(~s(? COLLATE "C" > ? COLLATE "C"), row.slug, ^slug) or
-              (row.slug == ^slug and
-                 fragment(~s(? COLLATE "C" > ? COLLATE "C"), row.organization_id, ^id))
-          )
-      end
-
-    rows = Repo.all(query)
-    entries = Enum.take(rows, 50)
-    last = List.last(entries)
-
-    %{
-      entries: Enum.map(entries, &OrganizationRow.to_domain/1),
-      next_cursor:
-        if(length(rows) > 50,
-          do: %{"after_slug" => last.slug, "after_id" => last.organization_id},
-          else: nil
-        )
-    }
-  end
-
   @spec list_organizations() :: [Organization.t()]
   def list_organizations do
     OrganizationRow
     |> order_by([organization_row], asc: organization_row.slug)
     |> Repo.all()
     |> Enum.map(&OrganizationRow.to_domain/1)
-  end
-
-  @spec count_organizations() :: non_neg_integer()
-  def count_organizations do
-    Repo.aggregate(OrganizationRow, :count, :organization_id)
   end
 end

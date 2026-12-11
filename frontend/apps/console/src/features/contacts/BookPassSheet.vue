@@ -15,11 +15,13 @@ import {
   ApTextarea,
   ApTimeRange,
   type TimeRange,
+  craftLabel,
 } from "@/ui";
 import RoutePicker from "./RoutePicker.vue";
-import { fetchRoutes, rangePresets, uplinkBlock, viaWords, windowProblem } from "./routes.ts";
+import { rangePresets, uplinkBlock, viaWords, windowProblem } from "./routes.ts";
+import { fetchRoutes } from "./api/index.ts";
 import type { FleetSpacecraft } from "@/features/fleet/index.ts";
-import type { Pass } from "./api.ts";
+import type { Pass } from "./api/index.ts";
 import {
   confirmLine,
   emptyWords,
@@ -28,14 +30,13 @@ import {
   offerBlocked,
   outcomeWords,
   providerWords,
-  reserveOffer,
-  searchOffers,
   stationWords,
   windowWords,
   type Offer,
   type Reserve,
   type Search,
 } from "./singleBookings.ts";
+import { reserveOffer, searchOffers } from "./api/index.ts";
 import ListenerOverlapNote from "./ListenerOverlapNote.vue";
 import NoPredictedPassNote from "@/features/scheduling/NoPredictedPassNote.vue";
 import { geometryLine } from "@/features/scheduling/geometry.ts";
@@ -82,7 +83,7 @@ const presets = computed(() =>
   rangePresets(now.value.getTime(), routeData.value?.limits.reach_until ?? null),
 );
 const scOptions = computed(() =>
-  props.fleet.map((sc) => ({ value: sc.id, label: `${sc.name} · SCID ${sc.scid}` })),
+  props.fleet.map((sc) => ({ value: sc.id, label: craftLabel(sc) })),
 );
 const directions = [
   { value: "downlink", label: "Downlink" },

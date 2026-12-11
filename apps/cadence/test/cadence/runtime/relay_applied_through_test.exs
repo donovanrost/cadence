@@ -158,7 +158,7 @@ defmodule Cadence.Runtime.AppliedThroughTest do
     do: <<0::3, 0::1, 0::1, apid::11, 3::2, seq::14, byte_size(data) - 1::16, data::binary>>
 
   defp ingest!(evidence) do
-    {:ok, result} = Cadence.process_telemetry_ingress(evidence)
+    {:ok, result} = Cadence.IngressTestSupport.process_telemetry_ingress(evidence)
     :ok = Persistence.persist_semantic_processing_results([result])
     result
   end

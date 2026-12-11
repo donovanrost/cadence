@@ -1,22 +1,9 @@
 import type { RouteLocationRaw } from "vue-router";
 import type { Scid } from "@/api/index.ts";
-import { formatCount, formatHourMinute, plural, type OpState } from "@/ui";
+import { formatCount, formatHourMinute, plural, formatIsoDay, formatShort } from "@/ui";
 import type { Density, EventKind, EventSeverity, MissionEvent } from "./api.ts";
 
 /** Timeline (OpsLists §Timeline): pure helpers. */
-
-export function severityState(severity: EventSeverity): OpState {
-  switch (severity) {
-    case "critical":
-      return "crit";
-    case "caution":
-      return "caution";
-    case "nominal":
-      return "nominal";
-    case "info":
-      return "neutral";
-  }
-}
 
 /**
  * Where an event's subject lives. Kinds without a page of their own (e.g. `activation`) stay plain
@@ -153,7 +140,7 @@ export function rawKindLabel(key: string): string {
  * spacecraft, so the text differs per row (ux review 7). The row takes its worst severity's mark.
  */
 function foldFanOut(rows: LogRow[]): LogRow[] {
-  const keyOf = (r: LogRow) => `${r.event.raw_kind ?? r.event.kind}|${r.event.at.slice(0, 16)}`;
+  const keyOf = (r: LogRow) => `${r.event.raw_kind ?? r.event.kind}|${formatShort(r.event.at)}`;
   const groups = new Map<string, LogRow[]>();
   for (const row of rows) groups.set(keyOf(row), [...(groups.get(keyOf(row)) ?? []), row]);
   const out: LogRow[] = [];
@@ -205,7 +192,7 @@ export function byHour(events: readonly MissionEvent[]): HourGroup[] {
     }[];
   }[] = [];
   for (const event of sorted) {
-    const hour = `${event.at.slice(0, 10)} ${event.at.slice(11, 13)}:00Z`;
+    const hour = `${formatIsoDay(event.at)} ${formatHourMinute(event.at).slice(0, 2)}:00Z`;
     let group = groups.at(-1);
     if (!group || group.hour !== hour) {
       group = { hour, rows: [] };

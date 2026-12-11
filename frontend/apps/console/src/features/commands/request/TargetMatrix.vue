@@ -2,7 +2,8 @@
 import { computed } from "vue";
 import { targetVerifyTime } from "../groups/verifyTimes.ts";
 import { layoutMatrix, type FleetSpacecraft } from "@/features/fleet/index.ts";
-import type { Group, GroupTarget } from "../groups/show.ts";
+import type { Group } from "../groups/api/index.ts";
+import type { GroupTarget } from "../groups/show.ts";
 import { LOOK_WORDS, legendLooks, targetLook, type CellLook } from "../groups/matrix.ts";
 import { targetStageWord } from "../groups/expiry.ts";
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api/index.ts";
-import { passReader } from "./api.ts";
+import { passReader } from "./api/index.ts";
 import { listensUntil, moveDuration, windowMoveLine, windowMoves } from "./windowMoves.ts";
 
 /** A move as GET /passes/:id carries it (decoded through the pass reader). */

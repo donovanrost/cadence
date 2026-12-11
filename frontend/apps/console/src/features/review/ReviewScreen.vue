@@ -3,7 +3,7 @@ import { computed } from "vue";
 import { useRemoteQuery } from "@/api";
 import { useMissionInvalidation } from "@/live";
 import { useMissionScope } from "@/shell";
-import { ApCallout, ApPageHeader, ApRemote, ApTabLinks, plural } from "@/ui";
+import { ApCallout, ApPageHeader, ApRemote, ApTabLinks, plural, formatIsoDay } from "@/ui";
 import { contactsSections } from "@/features/contacts/index.ts";
 import DailyPanel from "./DailyPanel.vue";
 import LostPanel from "./LostPanel.vue";
@@ -53,8 +53,7 @@ const exporter = useReviewExport(
   s,
 );
 const dayAt = computed(() => Date.parse(`${win.day.value}T00:00:00Z`));
-const pickDay = (t: number | null) =>
-  t !== null && win.set({ day: new Date(t).toISOString().slice(0, 10) });
+const pickDay = (t: number | null) => t !== null && win.set({ day: formatIsoDay(new Date(t)) });
 </script>
 
 <template>
@@ -79,8 +78,8 @@ const pickDay = (t: number | null) =>
       />
     </ApPageHeader>
     <ApTabLinks :links="contactsSections" active="review" label="Contacts sections" />
-    <ApCallout v-if="exporter.failure.value" tone="caution" role="alert">{{
-      exporter.failure.value
+    <ApCallout v-if="exporter.note.value" tone="caution" role="alert">{{
+      exporter.note.value.text
     }}</ApCallout>
     <SummarySection :state="summary.state.value" @retry="summary.refetch" />
     <ApRemote :state="daily.state.value" loading-label="Loading 30 days…" @retry="daily.refetch">

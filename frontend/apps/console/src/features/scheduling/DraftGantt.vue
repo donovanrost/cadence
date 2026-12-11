@@ -8,6 +8,8 @@ import {
   type GanttBand,
   type GanttBar,
   type GanttRow,
+  craftLabel,
+  formatHourMinuteRange,
 } from "@/ui";
 import type { RemoteState } from "@/api";
 import {
@@ -19,7 +21,7 @@ import {
   type Alternatives,
   type PlanDetail,
   type StationRef,
-} from "./api.ts";
+} from "./api/index.ts";
 import { bookingLook } from "./booking-state.ts";
 import type { SpacecraftName } from "./names.ts";
 import { overlapWords, type ListenerOverlap } from "@/features/contacts/listenerOverlap.ts";
@@ -93,17 +95,13 @@ const windowBars = computed<GanttBar[]>(() =>
     from: Date.parse(a.starts_at),
     to: Date.parse(a.ends_at),
     kind: a.effect.clashes_with.length > 0 ? "clash" : "window",
-    description: `Other window · ${stationName(a.station)} · ${a.starts_at.slice(11, 16)}–${a.ends_at.slice(11, 16)}Z${a.effect.clashes_with.length > 0 ? " · clashes" : ""}`,
+    description: `Other window · ${stationName(a.station)} · ${formatHourMinuteRange(a.starts_at, a.ends_at)}${a.effect.clashes_with.length > 0 ? " · clashes" : ""}`,
   })),
 );
 const draftedBars = computed<GanttBar[]>(() =>
   props.plan.passes.map((p) => {
     const sc = props.nameOf(p.spacecraft_id);
-    const who = sc
-      ? sc.scid === null
-        ? sc.name
-        : `${sc.name} (SCID ${sc.scid})`
-      : (p.spacecraft_id ?? "unknown spacecraft");
+    const who = sc ? craftLabel(sc, "sentence") : (p.spacecraft_id ?? "unknown spacecraft");
     // Executing: the pass's own booking wins (api 8e), except the U30 unconfirmed hatch.
     const booked = props.muted ? null : bookingLook(p.booking);
     return {
@@ -127,15 +125,13 @@ const draftedBars = computed<GanttBar[]>(() =>
       label: sc && sc.scid !== null ? String(sc.scid) : undefined,
       // U58 (b), #361: the pass that may lose its start gets U45's caution mark, said in words too.
       ...(losesStart(p) ? { attention: "caution" as const } : {}),
-      description: `${who} · ${stationName(p.station)} · ${p.starts_at.slice(11, 16)}–${p.ends_at.slice(11, 16)}Z${clashing.value.has(p.snapshot_id) ? " · conflict" : ""}${down.value.has(p.snapshot_id) ? " · station down" : risky.value.has(p.snapshot_id) ? " · station degraded, may lose data" : ""}${unconfirmed.value.has(p.snapshot_id) ? ` · UNCONFIRMED · sent ${unconfirmed.value.get(p.snapshot_id)?.slice(11, 16) ?? "?"}Z` : booked ? ` · ${booked.word}${p.booking?.reason && p.booking.reason !== "sending" ? `: ${p.booking.reason.replaceAll("_", " ")}` : ""}` : ""}${losesStart(p) ? " · listener overlap" : ""}`,
+      description: `${who} · ${stationName(p.station)} · ${formatHourMinuteRange(p.starts_at, p.ends_at)}${clashing.value.has(p.snapshot_id) ? " · conflict" : ""}${down.value.has(p.snapshot_id) ? " · station down" : risky.value.has(p.snapshot_id) ? " · station degraded, may lose data" : ""}${unconfirmed.value.has(p.snapshot_id) ? ` · UNCONFIRMED · sent ${unconfirmed.value.get(p.snapshot_id)?.slice(11, 16) ?? "?"}Z` : booked ? ` · ${booked.word}${p.booking?.reason && p.booking.reason !== "sending" ? `: ${p.booking.reason.replaceAll("_", " ")}` : ""}` : ""}${losesStart(p) ? " · listener overlap" : ""}`,
     };
   }),
 );
 const bars = computed(() => [...draftedBars.value, ...windowBars.value]);
 const rangeText = computed(() =>
-  props.span
-    ? `${new Date(props.span.from).toISOString().slice(11, 16)}–${new Date(props.span.to).toISOString().slice(11, 16)}Z`
-    : "00–24Z",
+  props.span ? formatHourMinuteRange(props.span.from, props.span.to) : "00–24Z",
 );
 const stations = computed(() =>
   props.availability?.status === "ready" ? props.availability.value.stations : [],

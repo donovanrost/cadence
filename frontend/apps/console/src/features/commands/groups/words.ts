@@ -1,16 +1,11 @@
 import { isKnown } from "@/api/index.ts";
-import { formatHourMinute, plural, type OpState } from "@/ui";
-import type { GroupState, MemberStage } from "./api.ts";
+import { formatHourMinute, plural, type OpState, craftName, formatWhen } from "@/ui";
+import type { GroupState, MemberStage } from "./api/index.ts";
 import { checkLabel } from "./checks.ts";
 import { releaseClause, type ReleaseLogContext } from "./release.ts";
 import { craftList } from "./withdrawn.ts";
-import {
-  outcomeKeys,
-  reasonText,
-  type GroupEvent,
-  type GroupMember,
-  type OutcomeKey,
-} from "./show.ts";
+import { outcomeKeys } from "./api/index.ts";
+import { reasonText, type GroupEvent, type GroupMember, type OutcomeKey } from "./show.ts";
 
 /**
  * Words for command groups (CommandFlow: "sent is not done"; only Verify turns green). Progress
@@ -213,9 +208,7 @@ export function eventText(
     case "hold_acknowledged": {
       // #546 (ca-ux): the targets the HOLD named, when its evidence lists them; names, never ids.
       const ids = p?.evidence?.spacecraft_ids ?? [];
-      const names = ids.map(
-        (id) => targets.find((t) => t.spacecraft_id === id)?.name ?? "Unknown spacecraft",
-      );
+      const names = ids.map((id) => craftName(targets.find((t) => t.spacecraft_id === id)?.name));
       const on = names.length ? ` on ${craftList(names)}` : "";
       return `${who} acknowledged the ${p?.key ? checkLabel(p.key) : "a"} HOLD${on}${p?.at_decision ? " at GO" : ""}${note}`;
     }
@@ -237,7 +230,7 @@ export function eventText(
       const what = sent
         ? `${plural(sent, "uplink")} sent, ${p?.not_sent ?? 0} not sent`
         : "nothing sent";
-      return `Expired at ${shortWhen(e.at, new Date())} · ${what}`;
+      return `Expired at ${formatWhen(e.at, new Date())} · ${what}`;
     }
     case "released_on_contact": {
       // ux U46 audit line; the log's own column carries the time.
@@ -262,7 +255,3 @@ export function eventText(
       return `${who} · ${(isKnown(e.kind) ? e.kind : e.kind.unrecognized).replaceAll("_", " ")}`;
   }
 }
-
-/** §4 short form: '04:00Z' today, '11-15 04:00Z' otherwise. */
-export const shortWhen = (iso: string, now: Date) =>
-  `${iso.slice(0, 10) === now.toISOString().slice(0, 10) ? "" : `${iso.slice(5, 10)} `}${iso.slice(11, 16)}Z`;

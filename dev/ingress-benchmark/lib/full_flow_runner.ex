@@ -9,6 +9,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
   alias Cadence.Missions.Mission
   alias Cadence.Organizations.Organization
   alias Cadence.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
+  alias Cadence.Runtime
   alias Cadence.Runtime.MissionRuntimeSpec
   alias Cadence.Spacecraft
   alias Cadence.Telemetry.Profiler
@@ -581,8 +582,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
   end
 
   defp path_snapshot(ids) do
-    Cadence.path_runtime_snapshot(
-      ids.organization_id,
+    Runtime.path_runtime_snapshot(
       ids.mission_id,
       ids.realized_contact_id,
       ids.path_id

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { decode } from "@/api";
-import { policiesReader, policyText } from "./policies.ts";
+import { policiesReader } from "./api.ts";
+import { policyText } from "./policies.ts";
 
 describe("policyText (U4)", () => {
   it("writes each live policy as a title and one sentence; unknown keys say so", () => {

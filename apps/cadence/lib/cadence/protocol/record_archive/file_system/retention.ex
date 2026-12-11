@@ -24,9 +24,8 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.Retention do
 
   @behaviour Cadence.Persistence.Retention.Rule
 
-  require Logger
-
   alias Cadence.Persistence.Retention
+  alias Cadence.Platform.SegmentArchive.Segment
   alias Cadence.Repo
 
   @archive_backend "filesystem"
@@ -168,36 +167,9 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.Retention do
     end
   end
 
+  # A day directory left empty goes too. The days are old ones, so no live write is racing it.
   defp remove_files(keys) do
-    base = base_path()
-
-    Enum.each(keys, fn key ->
-      path = Path.join(base, key)
-
-      case File.rm(path) do
-        :ok ->
-          :ok
-
-        {:error, :enoent} ->
-          :ok
-
-        {:error, reason} ->
-          Logger.warning(
-            "protocol archive retention: could not remove #{key}: #{inspect(reason)}"
-          )
-      end
-    end)
-
-    remove_empty_directories(keys, base)
-  end
-
-  # A day directory left empty goes (`rmdir` refuses a directory with anything in it). The days
-  # are old ones, so no live write is racing it.
-  defp remove_empty_directories(keys, base) do
-    keys
-    |> Enum.map(&Path.dirname/1)
-    |> Enum.uniq()
-    |> Enum.each(&File.rmdir(Path.join(base, &1)))
+    Segment.remove_many(base_path(), keys, "protocol archive retention", prune_directories: true)
   end
 
   defp config, do: Application.get_env(:cadence, :protocol_record_archive, [])

@@ -12,7 +12,6 @@ defmodule Cadence.Dashboards.DataSourcesBindingHistoryTest do
   alias Cadence.DataSources.{DataBinding, DataBindingEvent, DataBindingInterval}
 
   alias Cadence.OperationalEvents
-  alias Cadence.Projections.DataSourceBindings
 
   setup do
     persist_mission_scope("org-dash-source", "mission-dash-source")
@@ -283,7 +282,7 @@ defmodule Cadence.Dashboards.DataSourcesBindingHistoryTest do
                invalidate_runtime_cache?: false
              )
 
-    assert {:ok, resolved} = DataSourceBindings.resolve(source_request())
+    assert {:ok, resolved} = resolve_current(source_request())
 
     assert resolved.binding.binding_id == "backup-health-flight"
     assert resolved.data_source.data_source_id == "backup-health-questdb"
@@ -343,7 +342,7 @@ defmodule Cadence.Dashboards.DataSourcesBindingHistoryTest do
              )
 
     assert {:ok, resolved} =
-             DataSourceBindings.resolve(source_request(),
+             resolve_current(source_request(),
                source_readiness_policy: [
                  policy_id: :strict_ops,
                  block_source_health: [:unavailable, :degraded],
@@ -851,5 +850,26 @@ defmodule Cadence.Dashboards.DataSourcesBindingHistoryTest do
     assert_received {:watermark_opts, second_opts}
     assert Keyword.fetch!(first_opts, :data_source_id) == "mission-questdb-v1"
     assert Keyword.fetch!(second_opts, :data_source_id) == "mission-questdb-v2"
+  end
+
+  defp resolve_current(request, opts \\ []) do
+    registry_opts =
+      Keyword.merge(
+        [
+          data_sources:
+            DataSources.list_data_sources(request.organization_id, request.mission_id),
+          data_bindings:
+            DataSources.list_data_bindings(request.organization_id, request.mission_id),
+          source_health_statuses:
+            SourceHealth.list_source_health_statuses(
+              request.organization_id,
+              request.mission_id,
+              logical_source: request.logical_source
+            )
+        ],
+        opts
+      )
+
+    DataSourceRegistry.resolve(request, registry_opts)
   end
 end

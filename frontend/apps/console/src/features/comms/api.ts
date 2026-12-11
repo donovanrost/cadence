@@ -1,6 +1,13 @@
 import type { MissionId } from "@/api/index.ts";
-import { decoders, jsonObject, request, spacecraftRef, type ApiResult, type Decoded } from "@/api";
-import { deliveryAuths } from "./provider-options.ts";
+import {
+  decoders,
+  jsonObject,
+  request,
+  spacecraftRef,
+  type ApiResult,
+  type Decoded,
+  decoders as d,
+} from "@/api";
 
 /** Requested shapes: docs/apogee/plans/setup-shapes.md §T1/§T2 (final contract in api/setup.md). */
 const { array, boolean, integer, known, nullable, object, oneOf, string, token } = decoders;
@@ -97,6 +104,9 @@ export function directionLabel(d: Decoded<typeof direction>): string {
   return d === "inbound" ? "Downlink" : d === "outbound" ? "Uplink" : "Both";
 }
 
+/** #1257: how a delivery authenticates (setup.md; an absent value reads as plaintext). */
+export const deliveryAuths = ["mtls", "plaintext"] as const;
+
 const transportDetail = object({
   id: token,
   version: integer,
@@ -116,5 +126,108 @@ export function fetchTransport(
     `${base(key.missionId)}/transports/${encodeURIComponent(key.transportId)}`,
     transportDetail,
     { signal },
+  );
+}
+
+/**
+ * Comms parity 2 (lead 11-16): the choices and preview for a provider-managed transport, readers
+ * first. api's read over domain's Management.Transports.derive/3, which the transport kind's
+ * validation also calls, so the preview and the stored transport can't disagree.
+ *
+ * services is empty until a provider is chosen, deliveries until a service is; preview is null until
+ * all three are, or when derive refuses (then errors carries its field errors).
+ */
+
+const choiceShape = {
+  id: d.token,
+  version: d.integer,
+  // free-text: a provider's or profile's display name, shown as written.
+  name: d.string,
+};
+
+export const choice = d.object(choiceShape);
+
+/**
+ * #993 (DECISIONS #115): a delivery the listening transport could use but for the provider's
+ * egress addresses is listed with `egress_addresses_ready: false`.
+ */
+
+export const delivery = d.object({
+  ...choiceShape,
+  egress_addresses_ready: d.boolean,
+  delivery_auth: d.known(deliveryAuths),
+});
+
+/** #993: derive's coded refusals on delivery_profile_ref (setup.md, transport). */
+export const egressCodes = [
+  "provider_egress_addresses_missing",
+  "provider_egress_addresses_too_broad",
+  "provider_egress_addresses_invalid",
+] as const;
+
+export const codeReader = d.optional(d.nullable(d.knownText(egressCodes)));
+
+const row = d.object({
+  // free-text: api's rendered label for a derived setting, shown as written.
+  label: d.string,
+  // free-text: the setting's rendered value.
+  value: d.string,
+});
+
+/** The paths derive refuses on (domain); anything else is a general refusal (path null). */
+export const providerErrorPaths = [
+  "mission_provider_id",
+  "mission_provider_version",
+  "service_profile_ref",
+  "delivery_profile_ref",
+] as const;
+
+export const providerOptionsReader = d.object({
+  providers: d.array(choice, 200),
+  services: d.array(choice, 200),
+  deliveries: d.array(delivery, 200),
+  preview: d.nullable(
+    d.object({
+      configuration: d.array(row, 64),
+      direction_capability: d.knownText(["inbound", "outbound", "bidirectional"] as const),
+      /** #202: a derived listening downlink, which may choose Own or Shared. */
+      listener_eligible: d.boolean,
+      provider_version: d.integer,
+      summary: d.array(row, 16),
+    }),
+  ),
+  errors: d.array(
+    d.object({
+      path: d.nullable(d.knownText(providerErrorPaths)),
+      // free-text: derive's refusal sentence, shown as written.
+      message: d.string,
+      /** #993: additive; the egress refusals carry one (worded by errorWords). */
+      code: codeReader,
+    }),
+    32,
+  ),
+});
+
+export type ProviderOptions = Decoded<typeof providerOptionsReader>;
+
+export type ProviderSelection = Readonly<{
+  providerId: string | null;
+  serviceProfileId: string | null;
+  deliveryProfileId: string | null;
+}>;
+
+export function fetchProviderOptions(
+  key: Readonly<{ missionId: MissionId } & ProviderSelection>,
+  signal?: AbortSignal,
+): Promise<ApiResult<ProviderOptions>> {
+  const query = new URLSearchParams();
+  if (key.providerId) query.set("provider_id", key.providerId);
+  if (key.serviceProfileId) query.set("service_profile_id", key.serviceProfileId);
+  if (key.deliveryProfileId) query.set("delivery_profile_id", key.deliveryProfileId);
+  const q = query.toString();
+  return request(
+    `/missions/${encodeURIComponent(key.missionId)}/config/kinds/transport/provider-options${q ? `?${q}` : ""}`,
+    providerOptionsReader,
+    signal ? { signal } : {},
   );
 }

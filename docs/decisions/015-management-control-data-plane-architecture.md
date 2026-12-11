@@ -221,11 +221,10 @@ Cadence.Runtime.Contacts
 Cadence.Runtime.Transports
 Cadence.Runtime.Commanding
 Cadence.Runtime.Telemetry
-
-Cadence.Projections.ActivationStatus
-Cadence.Projections.ContactStatus
-Cadence.Projections.CommandStatus
 ```
+
+Read-side projections live under `Cadence.Projections` and `Cadence.Reads`, named for what they
+project (for example `Cadence.Projections.DataSources.Health`).
 
 An existing context that is cohesive and belongs to one plane may retain its
 domain-first namespace while the architecture is migrated. A context or facade

@@ -156,10 +156,6 @@ export function resumeFailure(e: ApiError, g: Grant): Worded & { disable?: Worde
       text: `Not resumed: this grant lets ${s ?? "the service identity this grant is for"} do something you can't do yourself, so you can't resume it. ${NOTHING} Ask an org admin who can do everything it allows to resume it.`,
       disable: REFUSED,
     };
-  if (isError(e, "automation_grant_legacy"))
-    return {
-      text: `Not resumed: this grant was made before Cadence checked grants against the mission's approval setting, so it can only be revoked. ${NOTHING} To change it, propose a new grant.`,
-    };
   if (isError(e, "automation_grant_not_suspended")) return { text: notSuspendedLine(e) };
   if (isError(e, "grant_changed"))
     return {

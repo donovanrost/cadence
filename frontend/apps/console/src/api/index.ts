@@ -41,6 +41,8 @@ export {
   isKeyOf,
   isRecord,
   jsonObject,
+  jsonText,
+  jsonValue,
   pathGet,
   pathSet,
   getAt,
@@ -117,3 +119,12 @@ export {
   knownErrorCode,
   type ErrorCode,
 } from "./errors.ts";
+export {
+  csvCell,
+  csvText,
+  downloadCsv,
+  useCsvExport,
+  type CsvCell,
+  type ExportFile,
+  type ExportNote,
+} from "./csv.ts";

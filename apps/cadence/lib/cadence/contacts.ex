@@ -276,6 +276,14 @@ defmodule Cadence.Contacts do
     ContactStore.fetch_realized(organization_id, mission_id, realized_contact_id)
   end
 
+  @doc "`fetch_realized_contact/3` for many ids in one read: `%{realized_contact_id => contact}`."
+  @spec fetch_realized_contacts(binary(), binary(), [binary()]) :: %{
+          binary() => RealizedContact.t()
+        }
+  def fetch_realized_contacts(organization_id, mission_id, ids) do
+    ContactStore.fetch_realized_many(organization_id, mission_id, ids)
+  end
+
   @spec list_realized_contacts(binary()) :: [RealizedContact.t()]
   def list_realized_contacts(mission_id) when is_binary(mission_id) do
     ContactStore.list_realized(mission_id)

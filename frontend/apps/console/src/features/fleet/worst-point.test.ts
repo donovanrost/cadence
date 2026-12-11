@@ -6,7 +6,7 @@ import { heroStatus } from "@/features/investigate/model.ts";
 import { deriveQueue } from "@/features/now/queue.ts";
 import { search } from "@/features/palette/results.ts";
 import { fleetReader, type FleetWorstPoint } from "./api.ts";
-import { fleetOf, spacecraftRow } from "./fixtures.ts";
+import { fleetOf, spacecraftRow } from "./fixtures.test-support.ts";
 import FleetMatrix from "./FleetMatrix.vue";
 import FleetTable from "./FleetTable.vue";
 import { worstPointWhen } from "./worstPoint.ts";

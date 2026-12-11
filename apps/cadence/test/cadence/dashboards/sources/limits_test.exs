@@ -6,7 +6,6 @@ defmodule Cadence.Dashboards.Sources.LimitsTest do
     EvidenceRef,
     Field,
     Frame,
-    FrameEvidence,
     PlannedSourceRequest,
     ResolvedSourceBinding,
     ResolveWarning,
@@ -648,20 +647,6 @@ defmodule Cadence.Dashboards.Sources.LimitsTest do
              },
              %EvidenceRef{kind: :limit_definition_lifecycle_event, id: "limit-lifecycle-2"}
            ] = frame.meta.evidence
-
-    assert [
-             %EvidenceRef{
-               kind: :limit_definition_interval,
-               id: "effective_interval:limit_definition:limit-activation-1"
-             },
-             %EvidenceRef{kind: :limit_definition_lifecycle_event, id: "limit-lifecycle-1"},
-             %EvidenceRef{kind: :limit_definition, id: "limit-def-1"},
-             %EvidenceRef{
-               kind: :limit_definition_interval,
-               id: "effective_interval:limit_definition:limit-activation-2"
-             },
-             %EvidenceRef{kind: :limit_definition_lifecycle_event, id: "limit-lifecycle-2"}
-           ] = FrameEvidence.frame_evidence_refs(frame)
 
     assert Enum.map(frame.meta.links, &{&1.target, &1.target_id}) == [
              {:telemetry_point, "HK.counter"},

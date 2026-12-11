@@ -1,4 +1,5 @@
-import type { FormValues, KindSchema } from "./kindSchema.ts";
+import type { FormValues } from "./kindSchema.ts";
+import type { KindSchema } from "./api/index.ts";
 
 export type Change = Readonly<{ path: string; value: unknown }>;
 

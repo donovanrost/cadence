@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { spacecraftId as spacecraftIdReader, pointId as pointIdReader } from "@/api/index.ts";
 import type { Alarm } from "@/features/alarms/index.ts";
 import type { GroupRow } from "@/features/commands/index.ts";
-import { spacecraftRow } from "@/features/fleet/index.ts";
+import { spacecraftRow } from "@/features/fleet/fixtures.test-support.ts";
 import { ago, alarmItems, MOBILE_GROUPS, phoneSpacecraftItems, requestItems } from "./mobile.ts";
 import { grouped } from "./results.ts";
 

@@ -1,5 +1,5 @@
 defmodule CadenceWeb.Console.DashboardChannelTest do
-  @moduledoc "C1: dashboard:<mission>:<dashboard> live pushes (docs/apogee/plans/dashboards-live.md)."
+  @moduledoc "C1: dashboard:<mission>:<dashboard> live pushes (docs/apogee/api/realtime.md §dashboard)."
   use CadenceWeb.ConnCase, async: false
 
   import Phoenix.ChannelTest, except: [connect: 2, connect: 3, push: 3]

@@ -5,6 +5,7 @@ defmodule CadenceWeb.Console.CommandGroupListParams do
   commanding.md.
   """
 
+  import Cadence.Platform.Params, only: [blank_to_nil: 1]
   alias Cadence.Reads.CommandGroups.Search
 
   @states ~w(approval_pending queued rejected sent_back aborted)
@@ -91,7 +92,4 @@ defmodule CadenceWeb.Console.CommandGroupListParams do
   end
 
   defp limit(_value), do: {:error, "must be an integer from 1 to 200"}
-
-  defp blank_to_nil(value) when is_binary(value) and value != "", do: value
-  defp blank_to_nil(_value), do: nil
 end

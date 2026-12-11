@@ -1,9 +1,10 @@
+import { craftName } from "@/ui";
 import type { Scid, SpacecraftId } from "@/api/index.ts";
 import { readinessTag } from "./readiness.ts";
 import { passAttentionDescription, passAttentionTag } from "./passAttention.ts";
 import type { GanttBand, GanttBar, GanttRow } from "@/ui";
 import type { Availability } from "@/features/scheduling/index.ts";
-import type { Pass } from "./api.ts";
+import type { Pass } from "./api/index.ts";
 
 /** Passes → ApGantt rows (stations) and bars (contacts), for Now A4 and Contacts J4. */
 
@@ -74,7 +75,7 @@ export function passGantt(
       (p.spacecraft ? { name: p.spacecraft.name, scid: p.spacecraft.scid } : null);
     const key = axis === "station" ? stationKey(p) : (p.spacecraft_id ?? "unknown");
     // A spacecraft the fleet doesn't know is still identified, never by a truncated raw id.
-    const rowLabel = axis === "station" ? stationLabel(p) : (sc?.name ?? "Unknown spacecraft");
+    const rowLabel = axis === "station" ? stationLabel(p) : craftName(sc?.name);
     if (!rows.has(key)) rows.set(key, { id: key, label: rowLabel });
     const status = passStatus(p, now);
     // ux U45: ◆ the top item is a missed pass, ▲ any other open item (lead bf3f36aac).
@@ -91,7 +92,7 @@ export function passGantt(
             ? String(sc.scid).padStart(3, "0")
             : undefined
           : stationLabel(p),
-      description: `${sc?.name ?? "Unknown spacecraft"} at ${p.station.name ?? stationLabel(p)}, ${status}${evidence(p)}${p.source.synthetic ? " (synthetic window)" : ""}${marks.uplinks?.has(p.id) ? ", uplink queued" : ""}`,
+      description: `${craftName(sc?.name)} at ${p.station.name ?? stationLabel(p)}, ${status}${evidence(p)}${p.source.synthetic ? " (synthetic window)" : ""}${marks.uplinks?.has(p.id) ? ", uplink queued" : ""}`,
       ...(marks.match && !marks.match(p) ? { dim: true } : {}),
       ...(marks.uplinks?.has(p.id) ? { notch: true } : {}),
       ...(attention ? { attention } : {}),

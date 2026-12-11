@@ -270,7 +270,7 @@ export function decisionFailure(
   const base = (text: string, runAgain = false) => ({ text, runAgain });
   if (isError(e, "mission_model_decision_reason_required")) return base("Give a reason first.");
   if (isError(e, "mission_model_decision_reason_too_long"))
-    return base(`Keep the reason under ${REASON_MAX.toLocaleString("en-US")} characters.`);
+    return base(`Keep the reason under ${formatCount(REASON_MAX)} characters.`);
   return act === "approve" ? approveFailure(e, rev, viewerId, composedName) : rejectFailure(e);
 }
 

@@ -23,13 +23,6 @@ defmodule CadenceWeb.Endpoint do
   plug(Plug.RequestId)
   plug(Plug.Telemetry, event_prefix: [:phoenix, :endpoint])
 
-  plug(Plug.Static,
-    at: "/",
-    from: :cadence_web,
-    gzip: false,
-    only: CadenceWeb.static_paths()
-  )
-
   # Hashed console bundles from `vite build` (frontend/apps/console). The
   # index.html is deliberately not static: CadenceWeb.Console.SPAController
   # serves it behind authentication with the CSRF token injected.

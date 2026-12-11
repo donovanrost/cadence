@@ -3,6 +3,8 @@ defmodule Cadence.Dashboards.LimitContext do
   Dashboard runtime limit semantics context.
   """
 
+  import Cadence.Platform.Params, only: [maybe_put: 3]
+
   @type t :: %__MODULE__{
           semantics_mode: atom() | binary() | nil,
           compare_to: atom() | binary() | nil,
@@ -81,9 +83,6 @@ defmodule Cadence.Dashboards.LimitContext do
 
   defp get_attr(attrs, key) when is_map(attrs),
     do: Map.get(attrs, key, Map.get(attrs, to_string(key)))
-
-  defp maybe_put(acc, _key, nil), do: acc
-  defp maybe_put(acc, key, value), do: Map.put(acc, key, value)
 
   defp drop_nil_values(map) do
     Map.reject(map, fn {_key, value} -> is_nil(value) end)

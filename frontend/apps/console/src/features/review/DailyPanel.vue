@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { ApPanel } from "@/ui";
+import { ApPanel, formatDayMonth } from "@/ui";
 import type { ReviewDaily } from "./api.ts";
 import PercentTicks from "./PercentTicks.vue";
 import { causeText, dayRatio, fillDays, percent } from "./format.ts";
@@ -8,10 +8,7 @@ import { causeText, dayRatio, fillDays, percent } from "./format.ts";
 /** R3 · Realization over 30 days: one bar per UTC day (height = realized %), dashed target. */
 const props = defineProps<{ daily: ReviewDaily; day: string }>();
 const days = computed(() => fillDays(props.daily.days, props.day));
-const short = (day: string) =>
-  new Date(`${day}T00:00:00Z`)
-    .toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })
-    .toUpperCase();
+const short = (day: string) => formatDayMonth(day).toUpperCase();
 /** The two worst days under target, annotated with what drove them. */
 const dips = computed(() =>
   days.value

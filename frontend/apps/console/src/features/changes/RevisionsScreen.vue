@@ -5,7 +5,7 @@ import { useMissionInvalidation } from "@/live";
 import { useMissionScope } from "@/shell";
 import { ApButton, ApEmptyState, ApPageHeader, ApPanel, ApRemote } from "@/ui";
 import RevisionsTable from "./RevisionsTable.vue";
-import { fetchRevisions } from "./api.ts";
+import { fetchRevisions } from "./api/index.ts";
 
 /** Setup › Revisions (Changes.md §4): the mission's applied configuration revisions. */
 const scope = useMissionScope();

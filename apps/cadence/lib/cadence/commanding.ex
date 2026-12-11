@@ -157,6 +157,13 @@ defmodule Cadence.Commanding do
     RequestStore.list_requests(organization_id, mission_id, opts)
   end
 
+  @doc "`RequestStore.newest_by_pair/5`: the newest requests of each (endpoint, command) pair."
+  @spec newest_command_requests_by_pair(binary(), binary(), [binary()], [binary()], pos_integer()) ::
+          %{{binary(), binary()} => [CommandRequest.t()]}
+  def newest_command_requests_by_pair(organization_id, mission_id, refs, command_ids, per_pair) do
+    RequestStore.newest_by_pair(organization_id, mission_id, refs, command_ids, per_pair)
+  end
+
   @spec fetch_command_queue_entry(binary(), binary(), binary()) ::
           {:ok, CommandQueueEntry.t()} | {:error, term()}
   def fetch_command_queue_entry(organization_id, mission_id, command_queue_entry_id)

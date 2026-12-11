@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { MissionId } from "@/api/index.ts";
 import { ApListRow, ApPanel, plural } from "@/ui";
-import type { PlanningSummary } from "./api.ts";
+import type { PlanningSummary } from "./api/index.ts";
 import PlanningStats from "./PlanningStats.vue";
 import RequirementsPanel from "./RequirementsPanel.vue";
 import TemplatesPanel from "./TemplatesPanel.vue";

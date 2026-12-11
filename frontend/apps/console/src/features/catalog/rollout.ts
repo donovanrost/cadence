@@ -1,44 +1,9 @@
-import { decoders, isKnown, request, type ApiResult, type Decoded, type Unrecognized } from "@/api";
+import { isKnown, type Unrecognized } from "@/api";
 import type { HoldReason, Preview, StageOp } from "@/features/changes/index.ts";
 import { overrideOp } from "@/features/profiles/index.ts";
 import { plural } from "@/ui";
-
-const { array, integer, nullable, object, string, token } = decoders;
-const revisionRef = object({ id: token, number: integer, label: nullable(string) });
-
-/** api 34b8cc27 (setup.md "…/rollout"): what staging this revision on each profile would move. */
-export const rolloutReader = object({
-  revision: revisionRef,
-  profiles: array(
-    object({
-      id: token,
-      name: string,
-      current_revision: nullable(revisionRef),
-      spacecraft_count: integer,
-      on_current_version: integer,
-      on_older_versions: integer,
-      override_pinned: integer,
-      already_on_revision: integer,
-      moves_default: integer,
-      moves_all: integer,
-    }),
-    1000,
-  ),
-  unprofiled_count: integer,
-});
-export type Rollout = Decoded<typeof rolloutReader>;
+import type { Rollout } from "./api/index.ts";
 export type RolloutProfile = Rollout["profiles"][number];
-
-export function fetchRollout(
-  key: Readonly<{ missionId: string; revisionId: string }>,
-  signal: AbortSignal,
-): Promise<ApiResult<Rollout>> {
-  const mission = encodeURIComponent(key.missionId);
-  const revision = encodeURIComponent(key.revisionId);
-  return request(`/missions/${mission}/catalog/revisions/${revision}/rollout`, rolloutReader, {
-    signal,
-  });
-}
 
 /** "Earendil Block 1 · 500 spacecraft · rev 14" (ux C3; U102, never "SC"). */
 export const profileCard = (p: RolloutProfile) =>

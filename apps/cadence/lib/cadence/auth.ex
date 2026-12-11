@@ -316,37 +316,6 @@ defmodule Cadence.Auth do
     |> Repo.all()
   end
 
-  @doc "Bounded organization identity facts; token digests and metadata are not selected."
-  def page_organization_service_identities(organization_id, after_id) do
-    query =
-      ServiceIdentityRow
-      |> where([r], r.organization_id == ^organization_id)
-      |> order_by([r], asc: fragment(~s(? COLLATE "C"), r.service_identity_id))
-      |> limit(26)
-      |> select([r], %{
-        id: r.service_identity_id,
-        name: r.display_name,
-        mission_id: r.mission_id,
-        token_hint: r.token_hint,
-        lifecycle_state: r.lifecycle_state,
-        capabilities: r.capabilities
-      })
-
-    query =
-      if after_id,
-        do:
-          where(
-            query,
-            [r],
-            fragment(~s(? COLLATE "C" > ? COLLATE "C"), r.service_identity_id, ^after_id)
-          ),
-        else: query
-
-    rows = Repo.all(query)
-    entries = Enum.take(rows, 25)
-    %{entries: entries, next_after: if(length(rows) > 25, do: List.last(entries).id, else: nil)}
-  end
-
   @doc "Bounded active mission identity choices; credential material is never projected."
   def list_service_identity_choices(%Scope{} = scope, mission_id, page)
       when is_integer(page) and page in 1..1_000_000 do
