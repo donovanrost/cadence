@@ -9,7 +9,7 @@ defmodule Cadence.IngressArchive.FileSystem.Writer do
   alias Cadence.Ingress.RawEvidence
   alias Cadence.IngressArchive.FileSystem
   alias Cadence.Persistence.OrganizationScope
-  alias Cadence.Platform.SegmentArchive.Segment
+  alias Cadence.Platform.SegmentArchive.{FlushTimer, Metrics, Segment}
 
   @default_flush_interval_ms 250
   @default_flush_count 100
@@ -152,16 +152,14 @@ defmodule Cadence.IngressArchive.FileSystem.Writer do
 
   def handle_call({:reset_stats, mission_id}, _from, state) when is_binary(mission_id) do
     state = normalize_state(state)
-    {:reply, :ok, put_in(state.metrics[mission_id], zero_metrics())}
+    {:reply, :ok, put_in(state.metrics[mission_id], Metrics.new())}
   end
 
   def handle_call(:reset, _from, state) do
     state = normalize_state(state)
     _ = File.rm_rf(state.base_path)
 
-    Enum.each(state.timer_refs, fn {_mission_id, {timer_ref, _flush_ref}} ->
-      _ = Process.cancel_timer(timer_ref)
-    end)
+    Enum.each(state.timer_refs, fn {_mission_id, timer} -> FlushTimer.cancel(timer) end)
 
     {:reply, :ok,
      %{
@@ -193,12 +191,10 @@ defmodule Cadence.IngressArchive.FileSystem.Writer do
     state = normalize_state(state)
 
     state =
-      case Map.get(state.timer_refs, mission_id) do
-        {_process_timer_ref, ^timer_ref} ->
-          update_in(state.timer_refs, &Map.delete(&1, mission_id))
-
-        _other ->
-          state
+      if FlushTimer.current?(Map.get(state.timer_refs, mission_id), timer_ref) do
+        update_in(state.timer_refs, &Map.delete(&1, mission_id))
+      else
+        state
       end
 
     case flush_mission(state, mission_id) do
@@ -228,9 +224,8 @@ defmodule Cadence.IngressArchive.FileSystem.Writer do
   end
 
   defp schedule_flush(state, mission_id, delay_ms) when is_integer(delay_ms) and delay_ms >= 0 do
-    flush_ref = make_ref()
-    timer_ref = Process.send_after(self(), {:flush_mission, mission_id, flush_ref}, delay_ms)
-    put_in(state.timer_refs[mission_id], {timer_ref, flush_ref})
+    timer = FlushTimer.schedule(delay_ms, &{:flush_mission, mission_id, &1})
+    put_in(state.timer_refs[mission_id], timer)
   end
 
   defp flush_mission(state, mission_id) do
@@ -270,27 +265,21 @@ defmodule Cadence.IngressArchive.FileSystem.Writer do
             |> update_in([:buffer_started_at_ms], &Map.delete(&1, mission_id))
             |> Map.update(:attempts, %{}, &Map.delete(&1, mission_id))
             |> update_in([:metrics, mission_id], fn metrics ->
-              metrics
-              |> ensure_metrics()
-              |> Map.update!(:flush_count, &(&1 + 1))
-              |> Map.update!(:flushed_count, &(&1 + length(raw_evidences)))
-              |> Map.update!(:segment_count, &(&1 + 1))
-              |> Map.update!(:flushed_bytes_total, &(&1 + segment_size_bytes))
-              |> Map.update!(:flush_total_us, &(&1 + flush_duration_us))
-              |> Map.put(:last_completed_at, completed_at)
-              |> Map.put(:last_flush_error, nil)
+              Metrics.flushed(
+                metrics,
+                length(raw_evidences),
+                0,
+                segment_size_bytes,
+                flush_duration_us,
+                completed_at
+              )
             end)
 
           {:ok, next_state}
         else
           {:error, reason} ->
             next_state =
-              update_in(state.metrics[mission_id], fn metrics ->
-                metrics
-                |> ensure_metrics()
-                |> Map.update!(:flush_failure_count, &(&1 + 1))
-                |> Map.put(:last_flush_error, inspect(reason))
-              end)
+              update_in(state.metrics[mission_id], &Metrics.failed(&1, reason))
 
             {:error, reason, next_state}
         end
@@ -330,8 +319,8 @@ defmodule Cadence.IngressArchive.FileSystem.Writer do
       {nil, _timer_refs} ->
         state
 
-      {{timer_ref, _flush_ref}, timer_refs} ->
-        _ = Process.cancel_timer(timer_ref)
+      {timer, timer_refs} ->
+        FlushTimer.cancel(timer)
         %{state | timer_refs: timer_refs}
     end
   end
@@ -346,36 +335,19 @@ defmodule Cadence.IngressArchive.FileSystem.Writer do
   end
 
   defp build_stats(state, mission_id) do
-    metrics = ensure_metrics(Map.get(state.metrics, mission_id))
-    queue_depth = Map.get(state.buffer_sizes, mission_id, 0)
-
     oldest_buffered_age_ms =
       case Map.get(state.buffer_started_at_ms, mission_id) do
         nil -> 0
         started_at_ms -> max(System.monotonic_time(:millisecond) - started_at_ms, 0)
       end
 
-    %{
-      queue_depth: queue_depth,
+    Metrics.stats(Map.get(state.metrics, mission_id), %{
+      queue_depth: Map.get(state.buffer_sizes, mission_id, 0),
       processing?: Map.has_key?(state.timer_refs, mission_id),
       backpressured?: false,
-      oldest_buffered_age_ms: oldest_buffered_age_ms,
-      flush_count: metrics.flush_count,
-      flush_failure_count: metrics.flush_failure_count,
-      last_error: metrics.last_flush_error,
-      last_flush_error: metrics.last_flush_error,
-      last_completed_at: metrics.last_completed_at,
-      flushed_count: metrics.flushed_count,
-      segment_count: metrics.segment_count,
-      flush_total_us: metrics.flush_total_us,
-      avg_flush_us: average(metrics.flush_total_us, metrics.flush_count),
-      flushed_bytes_total: metrics.flushed_bytes_total,
-      avg_segment_bytes: average(metrics.flushed_bytes_total, metrics.segment_count)
-    }
+      oldest_buffered_age_ms: oldest_buffered_age_ms
+    })
   end
-
-  defp ensure_metrics(nil), do: zero_metrics()
-  defp ensure_metrics(metrics), do: Map.merge(zero_metrics(), metrics)
 
   defp normalize_state(state) do
     buffers =
@@ -446,20 +418,4 @@ defmodule Cadence.IngressArchive.FileSystem.Writer do
   defp queue_join(queue, raw_evidences) do
     :queue.join(queue, :queue.from_list(raw_evidences))
   end
-
-  defp zero_metrics do
-    %{
-      flush_count: 0,
-      flush_failure_count: 0,
-      last_flush_error: nil,
-      last_completed_at: nil,
-      flushed_count: 0,
-      segment_count: 0,
-      flush_total_us: 0,
-      flushed_bytes_total: 0
-    }
-  end
-
-  defp average(_total, 0), do: 0.0
-  defp average(total, count), do: total / count
 end
