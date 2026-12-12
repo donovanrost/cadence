@@ -13,7 +13,10 @@ updated: 2026-07-23
 
 ## Status
 
-Accepted
+Accepted. Amended by
+[ADR-025](025-three-planes-platform-and-libraries.md) (proposed 2026-12-12),
+which moves the read side to an edge layer, identity and tenancy to the
+platform, and plane membership to namespaces.
 
 This ADR supersedes the plane definitions in
 [ADR-013](013-control-plane-data-plane-and-reconciliation-patterns.md). The
