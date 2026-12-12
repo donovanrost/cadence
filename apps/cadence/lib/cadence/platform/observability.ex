@@ -9,7 +9,6 @@ defmodule Cadence.Platform.Observability do
   alias Cadence.Platform.Observability.LogExporter
   alias Cadence.Platform.Observability.Metrics.{Reporter, RuntimeSampler}
   alias Cadence.Platform.Observability.RepoTracing
-  alias Cadence.Reads.MissionHealthSampler
   alias OpenTelemetry.{Ctx, Span}
 
   require Logger
@@ -57,20 +56,6 @@ defmodule Cadence.Platform.Observability do
          interval_ms: Keyword.get(metrics_config, :sample_interval_ms, 10_000),
          log_max_queue: Keyword.get(log_config, :max_queue, 5_000)},
         id: RuntimeSampler
-      )
-    end
-  end
-
-  @spec mission_health_sampler_child_spec() :: Supervisor.child_spec() | nil
-  def mission_health_sampler_child_spec do
-    metrics_config = Application.get_env(:cadence, :otel_metrics, [])
-
-    if Keyword.get(metrics_config, :enabled, false) do
-      Supervisor.child_spec(
-        {MissionHealthSampler,
-         interval_ms: Keyword.get(metrics_config, :mission_health_interval_ms, 15_000),
-         freshness_grace_seconds: Keyword.get(metrics_config, :freshness_grace_seconds, 30)},
-        id: MissionHealthSampler
       )
     end
   end

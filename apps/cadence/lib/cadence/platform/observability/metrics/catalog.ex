@@ -7,10 +7,13 @@ defmodule Cadence.Platform.Observability.Metrics.Catalog do
   mission identifier.
   """
 
-  alias Cadence.Dashboards.RuntimeInvalidation
   alias Cadence.Platform.Observability.Metrics.{Definition, MissionRuntimeMetrics}
-  alias Cadence.ProviderAdapters.TCPSocket.Instrumentation, as: TCPSocketInstrumentation
-  alias Cadence.Telemetry.Profiler
+
+  # Event names the planes emit. Observability attaches to the names and never to the plane
+  # modules that emit them; each plane's tests pin its own name to the one written here.
+  @ingress_result_event [:cadence, :runtime, :telemetry_ingress, :processing_result]
+  @tcp_receive_event [:cadence, :provider_adapters, :tcp_socket, :receive]
+  @runtime_invalidation_event [:cadence, :dashboards, :runtime_invalidation, :invalidate]
 
   @forbidden_attributes MapSet.new([
                           "cadence.command.id",
@@ -350,7 +353,7 @@ defmodule Cadence.Platform.Observability.Metrics.Catalog do
       ),
       counter(
         "cadence.telemetry.ingress.evidence",
-        Profiler.ingress_result_event(),
+        @ingress_result_event,
         :evidence_count,
         "{evidence}",
         "Evidence items processed by the telemetry ingress runtime.",
@@ -360,7 +363,7 @@ defmodule Cadence.Platform.Observability.Metrics.Catalog do
       ),
       counter(
         "cadence.telemetry.ingress.packet",
-        Profiler.ingress_result_event(),
+        @ingress_result_event,
         :packet_count,
         "{packet}",
         "Packets produced by telemetry ingress processing.",
@@ -370,7 +373,7 @@ defmodule Cadence.Platform.Observability.Metrics.Catalog do
       ),
       counter(
         "cadence.telemetry.ingress.transfer_frame",
-        Profiler.ingress_result_event(),
+        @ingress_result_event,
         :transfer_frame_count,
         "{frame}",
         "Transfer frames produced by telemetry ingress processing.",
@@ -380,7 +383,7 @@ defmodule Cadence.Platform.Observability.Metrics.Catalog do
       ),
       counter(
         "cadence.telemetry.ingress.sample",
-        Profiler.ingress_result_event(),
+        @ingress_result_event,
         :sample_count,
         "{sample}",
         "Telemetry samples produced by ingress processing.",
@@ -390,7 +393,7 @@ defmodule Cadence.Platform.Observability.Metrics.Catalog do
       ),
       counter(
         "cadence.telemetry.ingress.anomaly",
-        Profiler.ingress_result_event(),
+        @ingress_result_event,
         :anomaly_count,
         "{anomaly}",
         "Protocol anomalies detected during ingress processing.",
@@ -400,7 +403,7 @@ defmodule Cadence.Platform.Observability.Metrics.Catalog do
       ),
       histogram(
         "cadence.telemetry.ingress.processing.duration",
-        Profiler.ingress_result_event(),
+        @ingress_result_event,
         :end_to_end_us,
         "s",
         "End-to-end duration of telemetry ingress processing.",
@@ -411,7 +414,7 @@ defmodule Cadence.Platform.Observability.Metrics.Catalog do
       ),
       counter(
         "cadence.telemetry.ingress.received",
-        TCPSocketInstrumentation.receive_event(),
+        @tcp_receive_event,
         :byte_count,
         "By",
         "Bytes returned by successful telemetry transport receive operations.",
@@ -420,7 +423,7 @@ defmodule Cadence.Platform.Observability.Metrics.Catalog do
       ),
       histogram(
         "cadence.telemetry.ingress.receive.operation.duration",
-        TCPSocketInstrumentation.receive_event(),
+        @tcp_receive_event,
         :duration_us,
         "s",
         "Duration of blocking telemetry transport receive operations that returned bytes.",
@@ -431,7 +434,7 @@ defmodule Cadence.Platform.Observability.Metrics.Catalog do
       ),
       histogram(
         "cadence.telemetry.ingress.receive.size",
-        TCPSocketInstrumentation.receive_event(),
+        @tcp_receive_event,
         :byte_count,
         "By",
         "Bytes returned by each successful telemetry transport receive operation.",
@@ -619,7 +622,7 @@ defmodule Cadence.Platform.Observability.Metrics.Catalog do
       ),
       counter(
         "cadence.telemetry.ingress.processed",
-        Profiler.ingress_result_event(),
+        @ingress_result_event,
         :raw_byte_count,
         "By",
         "Raw bytes successfully handled by semantic telemetry ingress processing.",
@@ -1117,7 +1120,7 @@ defmodule Cadence.Platform.Observability.Metrics.Catalog do
       ),
       histogram(
         "cadence.dashboard.runtime.invalidation.duration",
-        RuntimeInvalidation.telemetry_event(),
+        @runtime_invalidation_event,
         :duration,
         "s",
         "Duration of dashboard runtime invalidation.",

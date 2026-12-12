@@ -15,6 +15,7 @@ defmodule Cadence.RootComposition do
   alias Cadence.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.Platform.Observability
   alias Cadence.Protocol.RecordArchive
+  alias Cadence.Reads.MissionHealthSampler
   alias Cadence.Runtime.{IngressArchiveConsumer, Persistence}
   alias Cadence.Runtime.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.Telemetry.{CurrentValueStore, HistoryStore, Storage}
@@ -527,8 +528,20 @@ defmodule Cadence.RootComposition do
   end
 
   defp configured_mission_health_children do
-    [Observability.mission_health_sampler_child_spec()]
-    |> Enum.reject(&is_nil/1)
+    metrics_config = Application.get_env(:cadence, :otel_metrics, [])
+
+    if Keyword.get(metrics_config, :enabled, false) do
+      [
+        Supervisor.child_spec(
+          {MissionHealthSampler,
+           interval_ms: Keyword.get(metrics_config, :mission_health_interval_ms, 15_000),
+           freshness_grace_seconds: Keyword.get(metrics_config, :freshness_grace_seconds, 30)},
+          id: MissionHealthSampler
+        )
+      ]
+    else
+      []
+    end
   end
 
   # Postgres latest values reference `protocol_packet_records`, which only the Postgres record

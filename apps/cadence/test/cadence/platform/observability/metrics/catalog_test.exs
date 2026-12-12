@@ -1,6 +1,7 @@
 defmodule Cadence.Platform.Observability.Metrics.CatalogTest do
   use Cadence.UnitCase, async: true
 
+  alias Cadence.Dashboards.RuntimeInvalidation
   alias Cadence.Platform.Observability.Metrics.Catalog
   alias Cadence.ProviderAdapters.TCPSocket.Instrumentation, as: TCPSocketInstrumentation
   alias Cadence.Telemetry.Profiler
@@ -13,6 +14,14 @@ defmodule Cadence.Platform.Observability.Metrics.CatalogTest do
     refute Enum.any?(definitions, fn definition ->
              Enum.any?(definition.attributes, &MapSet.member?(Catalog.forbidden_attributes(), &1))
            end)
+  end
+
+  test "the catalog names the events the planes emit" do
+    events = Catalog.events()
+
+    assert Profiler.ingress_result_event() in events
+    assert TCPSocketInstrumentation.receive_event() in events
+    assert RuntimeInvalidation.telemetry_event() in events
   end
 
   test "catalog event list is unique and excludes sampler-only metrics" do
