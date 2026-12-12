@@ -11,7 +11,7 @@ ExUnit.start(autorun: true)
 defmodule Planes.MoveTest do
   use ExUnit.Case, async: true
 
-  alias Planes.Move.{Inventory, Rewrite, Rules}
+  alias Planes.Move.{AliasSort, Hoist, Inventory, Rewrite, Rules}
 
   @manifest """
   # a comment
@@ -260,6 +260,113 @@ defmodule Planes.MoveTest do
       {out, issues} = run(text)
       assert out == text
       assert issues == []
+    end
+  end
+
+  describe "credo follow-ups" do
+    defp full(text, manifest) do
+      {:ok, rules} = Rules.parse(manifest)
+      opts = %{rules: rules, pathmap: %{}, relmap: %{}, ext: ".ex", file: "f"}
+      {edits, _} = Rewrite.edits(text, opts)
+      {moved, _} = Rewrite.apply_edits(text, edits)
+      {hoisted, issues} = Hoist.run(moved, rules, "f")
+      {AliasSort.run(text, hoisted), issues}
+    end
+
+    test "a call through a name that grew to three segments gets an alias, in order" do
+      {out, issues} =
+        full(
+          """
+          defmodule Foo do
+            @moduledoc false
+            alias Cadence.Accounts
+            alias Cadence.Zeta
+
+            def all, do: Cadence.Repo.all(Accounts)
+            def one, do: Cadence.Repo.one(Zeta)
+          end
+          """,
+          "Cadence.Repo -> Cadence.Platform.Repo\n"
+        )
+
+      assert issues == []
+
+      assert out == """
+             defmodule Foo do
+               @moduledoc false
+               alias Cadence.Accounts
+               alias Cadence.Platform.Repo
+               alias Cadence.Zeta
+
+               def all, do: Repo.all(Accounts)
+               def one, do: Repo.one(Zeta)
+             end
+             """
+    end
+
+    test "a module without aliases gets one after its directives" do
+      {out, issues} =
+        full(
+          """
+          defmodule Foo do
+            @moduledoc false
+            use Bar
+
+            # explains all
+            def all, do: Cadence.Repo.all(X)
+          end
+          """,
+          "Cadence.Repo -> Cadence.Platform.Repo\n"
+        )
+
+      assert issues == []
+
+      assert out == """
+             defmodule Foo do
+               @moduledoc false
+               use Bar
+
+               alias Cadence.Platform.Repo
+
+               # explains all
+               def all, do: Repo.all(X)
+             end
+             """
+    end
+
+    test "a name that was already three segments, or a clash, is left alone or reported" do
+      {out, _} =
+        full(
+          "defmodule Foo do\n  def a, do: Cadence.A.B.run()\nend\n",
+          "Cadence.A.B -> Cadence.C.B\n"
+        )
+
+      assert out =~ "Cadence.C.B.run()"
+
+      {_, issues} =
+        full(
+          "defmodule Foo do\n  def a, do: Cadence.Repo.all(Repo.x())\nend\n",
+          "Cadence.Repo -> Cadence.Platform.Repo\n"
+        )
+
+      assert [{:error, 2, msg}] = issues
+      assert msg =~ "cannot alias"
+    end
+
+    test "touched alias blocks are sorted, untouched ones are not" do
+      old = "alias B\nalias A\n\nalias Cadence.Runtime.Z\nalias Cadence.Y\n"
+      new = "alias B\nalias A\n\nalias Cadence.Data.Z\nalias Cadence.Y\n"
+
+      assert AliasSort.run(old, new) ==
+               "alias B\nalias A\n\nalias Cadence.Data.Z\nalias Cadence.Y\n"
+
+      new2 = "alias B\nalias A\n\nalias Cadence.Platform.Z\nalias Cadence.Alpha\n"
+
+      assert AliasSort.run(
+               "alias B\nalias A\n\nalias Cadence.Runtime.Z\nalias Cadence.Alpha\n",
+               new2
+             ) ==
+               "alias B\nalias A\n\nalias Cadence.Alpha\nalias Cadence.Platform.Z\n"
     end
   end
 

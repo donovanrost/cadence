@@ -1,7 +1,7 @@
 #!/usr/bin/env elixir
 # The planes move tool: rename Elixir modules, move their files, rewrite every reference.
 #
-#   mise exec -- elixir planes/scripts/move.exs [--dry-run] [--no-format] [--quiet] <manifest>
+#   mise exec -- elixir planes/scripts/move.exs [--dry-run] [--no-format] [--no-hoist] [--quiet] <manifest>
 #
 # Run it from anywhere inside the worktree; it works on the git toplevel of the current
 # directory. Full documentation: planes/scripts/MOVES.md.
@@ -169,6 +169,28 @@ defmodule Planes.Move.Rules do
   defp skipped?(%__MODULE__{skip: skip}, segs) do
     MapSet.size(skip) > 0 and
       Enum.any?(1..length(segs), &MapSet.member?(skip, Enum.take(segs, &1)))
+  end
+
+  @doc "The old name a move maps to `segs` (the reverse of resolve), or nil."
+  def old_of(%__MODULE__{rules: rules}, segs) do
+    rules
+    |> Enum.flat_map(fn r ->
+      cond do
+        r.prefix? and List.starts_with?(segs, r.new) ->
+          [{length(r.new), r.old ++ Enum.drop(segs, length(r.new))}]
+
+        not r.prefix? and segs == r.new ->
+          [{length(r.new) + 1000, r.old}]
+
+        true ->
+          []
+      end
+    end)
+    |> Enum.max_by(&elem(&1, 0), fn -> nil end)
+    |> case do
+      nil -> nil
+      {_, old} -> old
+    end
   end
 
   def with_skip(%__MODULE__{} = r, segs_list), do: %{r | skip: MapSet.new(segs_list)}
@@ -806,11 +828,439 @@ defmodule Planes.Move.Rewrite do
   end
 
   # 1-based line and (codepoint) column -> byte offset
-  defp byte_at(text, ls, line, col) do
+  def byte_at(text, ls, line, col) do
     start = elem(ls, line - 1)
     rest = binary_part(text, start, byte_size(text) - start)
     prefix = rest |> String.codepoints() |> Enum.take(col - 1) |> IO.iodata_length()
     start + prefix
+  end
+end
+
+defmodule Planes.Move.Hoist do
+  @moduledoc false
+  # Credo (AliasUsage, if_nested_deeper_than: 2) flags a call through a module name of three or
+  # more segments. A move that lengthens `Cadence.Repo` to `Cadence.Platform.Repo` would turn every
+  # inline call red. For names that grew from at most two segments to three or more, add
+  # `alias New.Name` to the module and use the short name in code. Whatever it cannot do safely is
+  # reported.
+  alias Planes.Move.{Names, Rewrite, Rules}
+
+  @attr_directives [:moduledoc, :behaviour, :compile]
+  @scope_forms [:defmodule, :defimpl, :defprotocol]
+
+  @doc "Returns {new_text, issues}."
+  def run(text, rules, file) do
+    case Code.string_to_quoted(text, columns: true, token_metadata: true) do
+      {:ok, ast} -> hoist(text, ast, rules, file)
+      _ -> {text, []}
+    end
+  end
+
+  defp hoist(text, ast, rules, _file) do
+    targets =
+      ast
+      |> call_names()
+      |> Enum.uniq()
+      |> Enum.filter(fn full ->
+        old = Rules.old_of(rules, full)
+        length(full) >= 3 and old != nil and length(old) <= 2
+      end)
+
+    if targets == [] do
+      {text, []}
+    else
+      ls = Rewrite.line_starts(text)
+      scopes = scopes(ast)
+      {table, uses} = Rewrite.alias_table(ast)
+      quoted = ast |> quote_uses() |> MapSet.new()
+      calls = ast |> call_positions() |> MapSet.new()
+
+      ctx = %{
+        text: text,
+        ls: ls,
+        scopes: scopes,
+        table: table,
+        uses: uses,
+        quoted: quoted,
+        calls: calls
+      }
+
+      {edits, issues} =
+        Enum.reduce(targets, {[], []}, fn full, {edits, issues} ->
+          {e, i} = hoist_one(ctx, full)
+          {e ++ edits, i ++ issues}
+        end)
+
+      {new, overlap} = Rewrite.apply_edits(text, edits)
+      {new, issues ++ overlap}
+    end
+  end
+
+  defp hoist_one(ctx, full) do
+    short = Names.last(full)
+    mine = for {^full, l, c} <- ctx.uses, do: {l, c}
+    in_quote = Enum.filter(mine, &MapSet.member?(ctx.quoted, &1))
+
+    calls =
+      Enum.filter(mine, &(MapSet.member?(ctx.calls, &1) and not MapSet.member?(ctx.quoted, &1)))
+
+    bound = Map.get(ctx.table, short)
+
+    cond do
+      calls == [] ->
+        {[], []}
+
+      # credo does not flag it when the short name is taken by another alias: leave it
+      bound != nil and not match?({^full, _}, bound) ->
+        {[], []}
+
+      bound == nil and
+          Enum.any?(ctx.uses, fn {segs, _, _} -> hd(segs) == short and segs != full end) ->
+        {[],
+         [
+           {:error, line(hd(calls)),
+            "cannot alias #{Names.join(full)}: `#{short}` already names something else in this file; alias it by hand"}
+         ]}
+
+      in_quote != [] ->
+        {[],
+         [
+           {:error, line(hd(in_quote)),
+            "#{Names.join(full)} is also used inside a quote; alias it by hand"}
+         ]}
+
+      true ->
+        owners = owners(ctx.scopes, calls)
+
+        Enum.reduce(owners, {[], []}, fn scope, {edits, issues} ->
+          here = for {^full, l, c} <- ctx.uses, within?(scope, {l, c}), do: {l, c}
+          replace = Enum.flat_map(here, &use_edit(ctx, &1, full, short))
+
+          if visible?(ctx.scopes, scope, full) do
+            {replace ++ edits, issues}
+          else
+            case insertion(ctx, scope, full) do
+              {:ok, ins} ->
+                {[ins | replace] ++ edits, issues}
+
+              :error ->
+                {edits,
+                 [
+                   {:error, scope.line,
+                    "no place to add `alias #{Names.join(full)}`; add it by hand"}
+                   | issues
+                 ]}
+            end
+          end
+        end)
+    end
+  end
+
+  defp line({l, _}), do: l
+
+  defp use_edit(ctx, {l, c}, full, short) do
+    start = Rewrite.byte_at(ctx.text, ctx.ls, l, c)
+    old = Names.join(full)
+
+    if start + byte_size(old) <= byte_size(ctx.text) and
+         binary_part(ctx.text, start, byte_size(old)) == old,
+       do: [%{start: start, len: byte_size(old), repl: short}],
+       else: []
+  end
+
+  # ---- collecting ----------------------------------------------------------------------------
+
+  defp call_names(ast), do: for({names, _} <- call_nodes(ast), do: names)
+  defp call_positions(ast), do: for({_, pos} <- call_nodes(ast), do: pos)
+
+  defp call_nodes(ast) do
+    {_, found} =
+      Macro.prewalk(ast, [], fn
+        {:alias, _, args}, acc when is_list(args) ->
+          {:ok, acc}
+
+        {:quote, _, _}, acc ->
+          {:ok, acc}
+
+        {{:., _, [{:__aliases__, meta, segs}, fun]}, _, _} = node, acc when is_atom(fun) ->
+          if Enum.all?(segs, &is_atom/1) and meta[:line] do
+            {node, [{Enum.map(segs, &Atom.to_string/1), {meta[:line], meta[:column]}} | acc]}
+          else
+            {node, acc}
+          end
+
+        node, acc ->
+          {node, acc}
+      end)
+
+    found
+  end
+
+  defp quote_uses(ast) do
+    {_, acc} =
+      Macro.prewalk(ast, [], fn
+        {:quote, _, _} = q, acc ->
+          {_, inner} =
+            Macro.prewalk(q, [], fn
+              {:__aliases__, meta, segs} = n, a ->
+                if is_list(segs) and meta[:line],
+                  do: {n, [{meta[:line], meta[:column]} | a]},
+                  else: {n, a}
+
+              n, a ->
+                {n, a}
+            end)
+
+          {:ok, inner ++ acc}
+
+        n, acc ->
+          {n, acc}
+      end)
+
+    acc
+  end
+
+  # ---- scopes --------------------------------------------------------------------------------
+
+  defp scopes(ast) do
+    {_, acc} =
+      Macro.prewalk(ast, [], fn
+        {form, meta, args} = node, acc when form in @scope_forms and is_list(args) ->
+          with {:ok, body} <- body_of(args),
+               from when from != nil <- pos(meta[:do]),
+               to when to != nil <- pos(meta[:end]) do
+            stmts = statements(body)
+
+            scope = %{
+              from: from,
+              to: to,
+              line: meta[:line],
+              stmts: stmts,
+              aliases: direct_aliases(stmts)
+            }
+
+            {node, [scope | acc]}
+          else
+            _ -> {node, acc}
+          end
+
+        node, acc ->
+          {node, acc}
+      end)
+
+    acc
+  end
+
+  defp body_of(args) do
+    case List.last(args) do
+      kw when is_list(kw) ->
+        if Keyword.keyword?(kw) and Keyword.has_key?(kw, :do),
+          do: {:ok, Keyword.fetch!(kw, :do)},
+          else: :error
+
+      _ ->
+        :error
+    end
+  end
+
+  defp statements({:__block__, _, stmts}), do: stmts
+  defp statements(nil), do: []
+  defp statements(stmt), do: [stmt]
+
+  defp direct_aliases(stmts) do
+    for {:alias, _, _} = s <- stmts, {_, full, _, _} <- Rewrite.alias_entries(s), do: full
+  end
+
+  defp pos(nil), do: nil
+  defp pos(kw), do: {kw[:line], kw[:column]}
+
+  defp within?(scope, p), do: scope.from <= p and p <= scope.to
+  defp contains?(outer, inner), do: outer.from <= inner.from and inner.to <= outer.to
+
+  # the outermost of the innermost scopes of the calls
+  defp owners(scopes, calls) do
+    inner =
+      calls
+      |> Enum.map(fn call ->
+        scopes |> Enum.filter(&within?(&1, call)) |> Enum.min_by(&size/1, fn -> nil end)
+      end)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.uniq_by(& &1.from)
+
+    Enum.reject(inner, fn s -> Enum.any?(inner, &(&1.from != s.from and contains?(&1, s))) end)
+  end
+
+  defp size(%{from: {fl, fc}, to: {tl, tc}}), do: (tl - fl) * 1000 + (tc - fc)
+
+  defp visible?(scopes, scope, full) do
+    scopes |> Enum.filter(&contains?(&1, scope)) |> Enum.any?(&(full in &1.aliases))
+  end
+
+  # ---- insertion -----------------------------------------------------------------------------
+
+  defp insertion(ctx, scope, full) do
+    text = "alias #{Names.join(full)}\n"
+
+    case Enum.find(scope.stmts, &match?({:alias, _, _}, &1)) do
+      {:alias, meta, _} ->
+        {:ok,
+         %{start: elem(ctx.ls, meta[:line] - 1), len: 0, repl: indent(ctx, meta[:line]) <> text}}
+
+      nil ->
+        case Enum.find(scope.stmts, &(not directive?(&1))) do
+          {_, meta, _} when is_list(meta) ->
+            line = skip_comments_up(ctx, meta[:line])
+            prev = if line > 1, do: String.trim(line_text(ctx, line - 1)), else: ""
+            lead = if prev == "" or String.ends_with?(prev, " do"), do: "", else: "\n"
+
+            {:ok,
+             %{
+               start: elem(ctx.ls, line - 1),
+               len: 0,
+               repl: lead <> indent(ctx, meta[:line]) <> text <> "\n"
+             }}
+
+          _ ->
+            :error
+        end
+    end
+  end
+
+  defp directive?({form, _, _}) when form in [:use, :import, :require], do: true
+  defp directive?({:@, _, [{name, _, _}]}) when name in @attr_directives, do: true
+  defp directive?(_), do: false
+
+  defp skip_comments_up(ctx, line) do
+    if line > 1 and String.starts_with?(String.trim_leading(line_text(ctx, line - 1)), "#"),
+      do: skip_comments_up(ctx, line - 1),
+      else: line
+  end
+
+  defp line_text(%{text: text, ls: ls}, line) do
+    start = elem(ls, line - 1)
+    stop = if line < tuple_size(ls), do: elem(ls, line) - 1, else: byte_size(text)
+    binary_part(text, start, max(stop - start, 0))
+  end
+
+  defp indent(ctx, line), do: ~r/^\s*/ |> Regex.run(line_text(ctx, line)) |> hd()
+end
+
+defmodule Planes.Move.AliasSort do
+  @moduledoc false
+  # Credo's AliasOrder: a contiguous block of `alias` lines must be in alphabetical order (case
+  # insensitive; a group sorts by its first member, and its members sort among themselves). After a
+  # rewrite, re-sort the blocks the rewrite touched. Blocks the move did not touch are left alone.
+  @start ~r/^(\s*)alias\s+[A-Z]/
+
+  def run(old_text, new_text) do
+    seen = old_text |> String.split("\n") |> MapSet.new(&String.trim/1)
+
+    new_text
+    |> String.split("\n")
+    |> Enum.map(fn line ->
+      if MapSet.member?(seen, String.trim(line)), do: line, else: sort_members(line)
+    end)
+    |> rebuild(seen)
+  end
+
+  # list of {first_index, [line, ...]} for each alias statement
+  defp statements(lines) do
+    lines |> Enum.with_index() |> collect([])
+  end
+
+  defp collect([], acc), do: Enum.reverse(acc)
+
+  defp collect([{line, i} | rest], acc) do
+    if Regex.match?(@start, line) do
+      {stmt, rest} = take_statement(line, rest)
+      collect(rest, [{i, [line | Enum.map(stmt, &elem(&1, 0))]} | acc])
+    else
+      collect(rest, acc)
+    end
+  end
+
+  defp take_statement(line, rest) do
+    if String.contains?(line, "{") and not String.contains?(line, "}") do
+      {taken, [closing | tail]} =
+        Enum.split_while(rest, fn {l, _} -> not String.contains?(l, "}") end)
+
+      {taken ++ [closing], tail}
+    else
+      {[], rest}
+    end
+  end
+
+  defp blocks(stmts) do
+    stmts
+    |> Enum.chunk_while(
+      [],
+      fn {i, ls} = s, acc ->
+        case acc do
+          [] ->
+            {:cont, [s]}
+
+          [{pi, pls} | _] ->
+            if i == pi + length(pls) and indent(ls) == indent(pls),
+              do: {:cont, [s | acc]},
+              else: {:cont, Enum.reverse(acc), [s]}
+        end
+      end,
+      fn
+        [] -> {:cont, []}
+        acc -> {:cont, Enum.reverse(acc), []}
+      end
+    )
+  end
+
+  defp indent([line | _]), do: Regex.run(~r/^\s*/, line) |> hd()
+
+  defp rebuild(lines, seen) do
+    stmts = lines |> statements() |> blocks()
+    arr = List.to_tuple(lines)
+
+    out =
+      Enum.reduce(stmts, arr, fn block, arr ->
+        touched =
+          Enum.any?(block, fn {_, ls} ->
+            Enum.any?(ls, &(not MapSet.member?(seen, String.trim(&1))))
+          end)
+
+        sorted = Enum.sort_by(block, fn {i, ls} -> {key(ls), i} end)
+
+        if touched and sorted != block do
+          start = block |> hd() |> elem(0)
+          flat = sorted |> Enum.flat_map(fn {_, ls} -> ls end)
+
+          flat
+          |> Enum.with_index(start)
+          |> Enum.reduce(arr, fn {l, i}, a -> put_elem(a, i, l) end)
+        else
+          arr
+        end
+      end)
+
+    out |> Tuple.to_list() |> Enum.join("\n")
+  end
+
+  defp key([line | _] = stmt) do
+    joined = stmt |> Enum.join(" ")
+
+    case Regex.run(~r/alias\s+([A-Za-z0-9_.]+)\.\{\s*([A-Za-z0-9_.]+)/, joined) do
+      [_, parent, first] ->
+        String.downcase(parent <> "." <> first)
+
+      _ ->
+        [_, name] = Regex.run(~r/alias\s+([A-Za-z0-9_.]+)/, line)
+        String.downcase(name)
+    end
+  end
+
+  defp sort_members(text) do
+    Regex.replace(~r/(alias\s+[A-Za-z0-9_.]+\.\{)([^}\n]*)(\})/, text, fn _, open, body, close ->
+      members = body |> String.split(",") |> Enum.map(&String.trim/1)
+      sorted = Enum.sort_by(members, &String.downcase/1)
+      open <> Enum.join(sorted, ", ") <> close
+    end)
   end
 end
 
@@ -835,7 +1285,13 @@ defmodule Planes.Move do
   def main(argv) do
     {opts, files, _} =
       OptionParser.parse(argv,
-        strict: [dry_run: :boolean, no_format: :boolean, quiet: :boolean, root: :string]
+        strict: [
+          dry_run: :boolean,
+          no_format: :boolean,
+          no_hoist: :boolean,
+          quiet: :boolean,
+          root: :string
+        ]
       )
 
     manifest =
@@ -845,6 +1301,7 @@ defmodule Planes.Move do
       end
 
     root = opts[:root] || git_root()
+    :persistent_term.put({__MODULE__, :hoist}, !opts[:no_hoist])
     dry? = !!opts[:dry_run]
 
     rules =
@@ -892,7 +1349,7 @@ defmodule Planes.Move do
   defp usage do
     IO.puts(
       :stderr,
-      "usage: elixir planes/scripts/move.exs [--dry-run] [--no-format] [--quiet] <manifest>"
+      "usage: elixir planes/scripts/move.exs [--dry-run] [--no-format] [--no-hoist] [--quiet] <manifest>"
     )
 
     System.halt(2)
@@ -1180,7 +1637,8 @@ defmodule Planes.Move do
         })
 
       {new_text, overlap} = Rewrite.apply_edits(text, edits)
-      issues = Enum.map(issues ++ overlap, &tag(&1, new_path, text))
+      {new_text, hoist_issues} = hoist_and_sort(new_text, text, rules, new_path)
+      issues = Enum.map(issues ++ overlap ++ hoist_issues, &tag(&1, new_path, text))
       issues = issues ++ alias_collisions(new_path, text, new_text)
 
       changed? = new_text != text
@@ -1188,6 +1646,21 @@ defmodule Planes.Move do
       {new_path, changed?, issues}
     else
       _ -> {new_path, false, []}
+    end
+  end
+
+  # Elixir files only: name the long module with an alias where credo would flag the call, then
+  # put the touched alias blocks back in order.
+  defp hoist_and_sort(new_text, old_text, rules, path) do
+    if new_text != old_text and Path.extname(path) in [".ex", ".exs"] do
+      {hoisted, issues} =
+        if :persistent_term.get({__MODULE__, :hoist}, true),
+          do: Planes.Move.Hoist.run(new_text, rules, path),
+          else: {new_text, []}
+
+      {Planes.Move.AliasSort.run(old_text, hoisted), issues}
+    else
+      {new_text, []}
     end
   end
 
