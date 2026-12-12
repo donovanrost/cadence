@@ -12,7 +12,7 @@ mise exec -- elixir planes/scripts/move_test.exs                                
 ```
 
 Flags: `--dry-run` (print the plan and the summary, change nothing), `--no-format` (skip
-`mix format`), `--quiet` (do not print each file move). Run from anywhere inside the worktree;
+`mix format`), `--no-hoist` (skip the alias follow-ups below), `--quiet` (do not print each file move). Run from anywhere inside the worktree;
 it works on the git toplevel. It takes about 5 s plus formatting.
 
 ## Manifest
@@ -82,6 +82,22 @@ yaml json sh toml heex eex sql py pkl). Not rewritten (history or the tool itsel
 | `Module.concat` with a literal prefix that moves and then a dynamic element | **reported**, not rewritten (needs a human) |
 | File paths (`apps/cadence/lib/cadence/runtime/a.ex`, and `lib/cadence/runtime/a.ex` when unambiguous) in text | rewritten to the new path |
 
+### Credo follow-ups (Elixir files only)
+
+A move changes two things credo checks, and the tool handles both:
+
+- **Alias usage.** Credo's `AliasUsage` flags a call through a module of three or more segments
+  (`if_nested_deeper_than: 2`). When a name grew from at most two segments to three or more
+  (`Cadence.Repo` -> `Cadence.Platform.Repo`), the tool adds `alias Cadence.Platform.Repo` to the
+  module that calls it (before the module's first `alias`, or after its `@moduledoc`/`use`/`import`/
+  `require` lines) and writes the short name in that module's code. It leaves the call alone, with
+  no alias, when the short name is already bound to another module (credo does not flag it then).
+  It **reports** (exit 1) when the short name is already used for something else in the file, when
+  the name is also used inside a `quote`, or when it finds no place for the alias.
+- **Alias order.** Contiguous `alias` blocks that the rewrite touched are re-sorted the way
+  credo's `AliasOrder` wants (case-insensitive; groups by first member; single-line group members
+  sorted). Blocks the rewrite did not touch are left as they were.
+
 Afterwards `mix format` runs on the changed Elixir files, per mix project (nearest `mix.exs`),
 through `mise exec --`.
 
@@ -106,7 +122,8 @@ conventional path (not moved), files not moved for lack of a conventional path.
 
 - It does not know which `alias` lines become unused after a move that writes a use out in full;
   `mix compile --warnings-as-errors` will say.
-- It does not re-sort `alias` lines (credo's alias order check, if enabled, will say).
+- Hoisting looks at calls (`Name.fun()`) in modules, `defimpl`s and `defprotocol`s; calls in a
+  top-level script (`.exs` outside a module) are not hoisted and credo will flag them.
 - It rewrites file paths only for files it moved, not directory prefixes.
 - Short names without an alias line (`defmodule` nesting in the same file, `use`d imports) are
   not tracked beyond the parse above.

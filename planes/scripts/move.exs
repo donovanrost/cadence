@@ -171,28 +171,6 @@ defmodule Planes.Move.Rules do
       Enum.any?(1..length(segs), &MapSet.member?(skip, Enum.take(segs, &1)))
   end
 
-  @doc "The old name a move maps to `segs` (the reverse of resolve), or nil."
-  def old_of(%__MODULE__{rules: rules}, segs) do
-    rules
-    |> Enum.flat_map(fn r ->
-      cond do
-        r.prefix? and List.starts_with?(segs, r.new) ->
-          [{length(r.new), r.old ++ Enum.drop(segs, length(r.new))}]
-
-        not r.prefix? and segs == r.new ->
-          [{length(r.new) + 1000, r.old}]
-
-        true ->
-          []
-      end
-    end)
-    |> Enum.max_by(&elem(&1, 0), fn -> nil end)
-    |> case do
-      nil -> nil
-      {_, old} -> old
-    end
-  end
-
   def with_skip(%__MODULE__{} = r, segs_list), do: %{r | skip: MapSet.new(segs_list)}
 end
 
@@ -843,28 +821,31 @@ defmodule Planes.Move.Hoist do
   # inline call red. For names that grew from at most two segments to three or more, add
   # `alias New.Name` to the module and use the short name in code. Whatever it cannot do safely is
   # reported.
-  alias Planes.Move.{Names, Rewrite, Rules}
+  alias Planes.Move.{Names, Rewrite}
 
   @attr_directives [:moduledoc, :behaviour, :compile]
   @scope_forms [:defmodule, :defimpl, :defprotocol]
 
   @doc "Returns {new_text, issues}."
-  def run(text, rules, file) do
-    case Code.string_to_quoted(text, columns: true, token_metadata: true) do
-      {:ok, ast} -> hoist(text, ast, rules, file)
+  def run(text, old_text, _file) do
+    with {:ok, ast} <- Code.string_to_quoted(text, columns: true, token_metadata: true),
+         {:ok, old_ast} <- Code.string_to_quoted(old_text, columns: true) do
+      hoist(text, ast, old_ast)
+    else
       _ -> {text, []}
     end
   end
 
-  defp hoist(text, ast, rules, _file) do
+  # Targets: names called inline in the new text that were not called inline in the old text.
+  # (A name that was already called inline in the old text passed credo then.)
+  defp hoist(text, ast, old_ast) do
+    before = old_ast |> call_names() |> MapSet.new()
+
     targets =
       ast
       |> call_names()
       |> Enum.uniq()
-      |> Enum.filter(fn full ->
-        old = Rules.old_of(rules, full)
-        length(full) >= 3 and old != nil and length(old) <= 2
-      end)
+      |> Enum.filter(&(length(&1) >= 3 and not MapSet.member?(before, &1)))
 
     if targets == [] do
       {text, []}
@@ -1637,7 +1618,7 @@ defmodule Planes.Move do
         })
 
       {new_text, overlap} = Rewrite.apply_edits(text, edits)
-      {new_text, hoist_issues} = hoist_and_sort(new_text, text, rules, new_path)
+      {new_text, hoist_issues} = hoist_and_sort(new_text, text, new_path)
       issues = Enum.map(issues ++ overlap ++ hoist_issues, &tag(&1, new_path, text))
       issues = issues ++ alias_collisions(new_path, text, new_text)
 
@@ -1651,11 +1632,11 @@ defmodule Planes.Move do
 
   # Elixir files only: name the long module with an alias where credo would flag the call, then
   # put the touched alias blocks back in order.
-  defp hoist_and_sort(new_text, old_text, rules, path) do
+  defp hoist_and_sort(new_text, old_text, path) do
     if new_text != old_text and Path.extname(path) in [".ex", ".exs"] do
       {hoisted, issues} =
         if :persistent_term.get({__MODULE__, :hoist}, true),
-          do: Planes.Move.Hoist.run(new_text, rules, path),
+          do: Planes.Move.Hoist.run(new_text, old_text, path),
           else: {new_text, []}
 
       {Planes.Move.AliasSort.run(old_text, hoisted), issues}

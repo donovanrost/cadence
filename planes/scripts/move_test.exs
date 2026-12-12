@@ -269,7 +269,7 @@ defmodule Planes.MoveTest do
       opts = %{rules: rules, pathmap: %{}, relmap: %{}, ext: ".ex", file: "f"}
       {edits, _} = Rewrite.edits(text, opts)
       {moved, _} = Rewrite.apply_edits(text, edits)
-      {hoisted, issues} = Hoist.run(moved, rules, "f")
+      {hoisted, issues} = Hoist.run(moved, text, "f")
       {AliasSort.run(text, hoisted), issues}
     end
 
@@ -334,14 +334,25 @@ defmodule Planes.MoveTest do
              """
     end
 
-    test "a name that was already three segments, or a clash, is left alone or reported" do
-      {out, _} =
+    test "hoisting: grown names get an alias, names already inline do not, clashes are reported" do
+      {out, issues} =
         full(
-          "defmodule Foo do\n  def a, do: Cadence.A.B.run()\nend\n",
+          "defmodule Foo do\n  def a, do: Cadence.A.run()\nend\n",
+          "Cadence.A -> Cadence.Platform.A\n"
+        )
+
+      assert issues == []
+      assert out =~ "alias Cadence.Platform.A\n"
+      assert out =~ "def a, do: A.run()"
+
+      # the name was already called inline before the move: not hoisted
+      {same, _} =
+        full(
+          "defmodule Foo do\n  def a, do: Cadence.A.B.run()\n  def b, do: Cadence.C.B.run()\nend\n",
           "Cadence.A.B -> Cadence.C.B\n"
         )
 
-      assert out =~ "Cadence.C.B.run()"
+      assert same =~ "Cadence.C.B.run()"
 
       {_, issues} =
         full(
