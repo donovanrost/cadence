@@ -14,10 +14,10 @@ defmodule Cadence.Control.Providers.EphemerisNotReadyTest do
   alias Cadence.Control.Providers.EphemerisUploads
   alias Cadence.GroundNetworks.EphemerisStates
   alias Cadence.GroundNetworks.MissionProviders.ProviderRow, as: MissionProviderRow
-  alias Cadence.Jobs
   alias Cadence.Management.Transports
+  alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.CommsDirectory
-  alias Cadence.Repo
 
   setup do
     setup_ephemeris()

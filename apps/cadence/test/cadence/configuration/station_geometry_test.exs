@@ -12,7 +12,7 @@ defmodule Cadence.Configuration.StationGeometryTest do
 
   alias Cadence.Comms.{GroundStation, GroundStationStore, StationLocations}
   alias Cadence.Control.Configuration
-  alias Cadence.Jobs.BackgroundJobRow
+  alias Cadence.Platform.Jobs.BackgroundJobRow
   alias Cadence.Reads.{CommsDirectory, ConfigKindSchema}
 
   @synced_at ~U[2026-11-27 12:00:00.000000Z]

@@ -19,9 +19,9 @@ defmodule Cadence.Comms.StationAvailability do
   alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Comms.GroundStationStore
   alias Cadence.Comms.StationAvailability.WindowRow
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Repo
 
   @kinds ~w(outage maintenance degraded)
   @blocking ~w(outage maintenance)

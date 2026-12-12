@@ -10,7 +10,7 @@ defmodule Cadence.Contacts.UplinkPasses do
 
   alias Cadence.Contacts.ContactStore.ScheduledContactRow
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @live ~w(requesting pending confirmed active unknown)
 

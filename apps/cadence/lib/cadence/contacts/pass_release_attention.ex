@@ -16,7 +16,7 @@ defmodule Cadence.Contacts.PassReleaseAttention do
 
   alias Cadence.Contacts.ProviderReservation
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @source "pass_release"
   @ended ~w(canceled completed rejected failed abandoned_by_archive)a

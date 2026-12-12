@@ -24,7 +24,7 @@ defmodule Cadence.Contacts.ProviderReservationChanges do
     Validation
   }
 
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.ScopedReadUpdates
 
   alias Cadence.Control.Contacts.Store.{
@@ -34,7 +34,7 @@ defmodule Cadence.Contacts.ProviderReservationChanges do
     ScheduledContactRevisionRow
   }
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @pending_states ~w(pending_approval acknowledgment_required policy_accepted)
   @expirable_states ["configuration_failure" | @pending_states]

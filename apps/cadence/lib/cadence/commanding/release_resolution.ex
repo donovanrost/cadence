@@ -11,8 +11,8 @@ defmodule Cadence.Commanding.ReleaseResolution do
   }
 
   alias Cadence.Platform.{ContentHash, ResolutionEvidence}
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates, as: ReadUpdates
-  alias Cadence.Repo
   alias Ecto.Changeset
 
   def review(org, mission, id) do

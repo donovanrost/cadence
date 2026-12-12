@@ -6,7 +6,7 @@ defmodule Cadence.Management.Activations.ActivationRequestRow do
   import Ecto.Changeset
 
   alias Cadence.Management.Activations.ActivationRequest
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:activation_request_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

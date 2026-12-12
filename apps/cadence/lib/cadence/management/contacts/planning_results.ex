@@ -22,8 +22,8 @@ defmodule Cadence.Management.Contacts.PlanningResults do
     ContactPlanningSearchRow
   }
 
-  alias Cadence.Persistence.{BulkInsert, JsonDocument}
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.{BulkInsert, JsonDocument}
+  alias Cadence.Platform.Repo
 
   # The caller commits these immutable results with the fleet requirement checkpoints.
   @doc false

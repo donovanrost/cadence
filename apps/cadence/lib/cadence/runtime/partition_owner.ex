@@ -8,6 +8,7 @@ defmodule Cadence.Runtime.PartitionOwner do
 
   require Logger
 
+  alias Cadence.Platform.Ids
   alias Cadence.Runtime.AdmittedFraming
   alias Cadence.Runtime.Cluster
   alias Cadence.Runtime.PartitionOwner.SemanticSnapshots
@@ -1961,7 +1962,7 @@ defmodule Cadence.Runtime.PartitionOwner do
   end
 
   defp schedule_semantic_timer(entry, timer_service) do
-    timer_id = Cadence.Ids.new("semantic_timer")
+    timer_id = Ids.new("semantic_timer")
 
     timer_ref =
       if TimerService.live?(timer_service) do

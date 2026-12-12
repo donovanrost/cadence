@@ -8,7 +8,7 @@ defmodule Cadence.Organizations do
   alias Ecto.Changeset
 
   alias Cadence.Organizations.{Organization, OrganizationRow}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @spec persist_organization(Organization.t()) :: {:ok, Organization.t()} | {:error, term()}
   def persist_organization(%Organization{} = organization) do

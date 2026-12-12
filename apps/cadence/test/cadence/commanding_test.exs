@@ -5,7 +5,8 @@ defmodule Cadence.CommandingTest do
 
   import Ecto.Query
 
-  alias Cadence.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Runtime
 
   alias Cadence.Catalog.Artifact
@@ -36,7 +37,7 @@ defmodule Cadence.CommandingTest do
 
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.OperationalEvents
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.Runtime.TransportRecords
   alias Cadence.Runtime.TransportRecords.TransportActionRequestRow
   alias Cadence.SessionTestSupport
@@ -1670,9 +1671,9 @@ defmodule Cadence.CommandingTest do
              )
 
     assert {:ok, queued_job} =
-             Cadence.Jobs.fetch_job_for_run(:catalog_import_run, queued_run.import_run_id)
+             Jobs.fetch_job_for_run(:catalog_import_run, queued_run.import_run_id)
 
-    assert [claimed_job] = Cadence.Jobs.claim_jobs(1)
+    assert [claimed_job] = Jobs.claim_jobs(1)
     assert claimed_job.job_id == queued_job.job_id
     assert {:ok, completed_job} = JobRunner.run_job(queued_job.job_id)
     assert completed_job.status == :completed

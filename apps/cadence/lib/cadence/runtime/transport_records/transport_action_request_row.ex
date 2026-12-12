@@ -5,8 +5,8 @@ defmodule Cadence.Runtime.TransportRecords.TransportActionRequestRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Persistence.OrganizationScope
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.OrganizationScope
   alias Cadence.Runtime.TransportActionRequest
 
   @primary_key {:action_request_id, :string, autogenerate: false}

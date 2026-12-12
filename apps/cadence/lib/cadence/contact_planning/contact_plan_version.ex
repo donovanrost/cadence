@@ -2,8 +2,8 @@ defmodule Cadence.ContactPlanning.ContactPlanVersion do
   @moduledoc "Immutable review and commitment manifest for one Contact Plan version."
 
   alias Cadence.ContactPlanning.ContentHash
-  alias Cadence.Ids
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @type t :: %__MODULE__{
           contact_plan_version_id: binary(),

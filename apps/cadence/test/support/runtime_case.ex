@@ -13,7 +13,7 @@ defmodule Cadence.RuntimeCase do
         @moduletag runtime_case: :isolated
       end
 
-      alias Cadence.Repo
+      alias Cadence.Platform.Repo
 
       import Ecto
       import Ecto.Changeset

@@ -22,11 +22,11 @@ defmodule Cadence.Comms.TransportStore do
   alias Cadence.Comms.TransportKinds.TCPSocket
   alias Cadence.Contacts.ProfileStore
   alias Cadence.Missions
-  alias Cadence.Persistence.BulkLookup
+  alias Cadence.Platform.Persistence.BulkLookup
   alias Cadence.Platform.RedactedJson
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Repo
-  alias Cadence.Secrets.ProviderDeliveryListenerIdentity, as: ServerIdentity
+  alias Cadence.Platform.Secrets.ProviderDeliveryListenerIdentity, as: ServerIdentity
 
   @max_batch_size 100
 

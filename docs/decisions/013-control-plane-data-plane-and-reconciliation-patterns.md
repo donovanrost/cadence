@@ -39,7 +39,7 @@ Cadence currently has several different database access patterns:
 - contact lifecycle scheduling uses mission-owned `Cadence.Contacts.Scheduler`
   processes under `Cadence.Runtime.MissionRuntime`; the global reconciler path
   remains explicit/manual or opt-in safety machinery
-- jobs use a durable Postgres queue plus `Cadence.Jobs.Dispatcher`; enqueue
+- jobs use a durable Postgres queue plus `Cadence.Platform.Jobs.Dispatcher`; enqueue
   signals and worker-exit monitors drive normal dispatch, while a slow safety
   scan remains as the recovery backstop
 - command dispatch uses durable queue records, direct lane kicks after queue or
@@ -136,7 +136,7 @@ The write path:
 4. relies on a slower safety reconciler if the signal is missed
 
 This is the preferred shape for durable queues and many lifecycle transitions.
-`Cadence.Jobs.Dispatcher` is the current closest example: jobs are durable, new
+`Cadence.Platform.Jobs.Dispatcher` is the current closest example: jobs are durable, new
 work can notify the dispatcher, worker exits trigger more dispatch, and a slow
 safety dispatch remains as the backstop.
 
@@ -289,7 +289,7 @@ from one node to many nodes:
 
 ### Partial Fit Today
 
-- `Cadence.Jobs.Dispatcher` uses durable Postgres jobs, enqueue signals,
+- `Cadence.Platform.Jobs.Dispatcher` uses durable Postgres jobs, enqueue signals,
   worker supervision, worker-exit monitors, and a slow safety dispatch. This is
   the durable queue reference shape.
 - `Cadence.Commanding.Dispatcher` reconciles pending lanes as a safety

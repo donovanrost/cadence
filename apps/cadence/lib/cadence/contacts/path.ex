@@ -4,7 +4,7 @@ defmodule Cadence.Contacts.Path do
   """
 
   alias Cadence.Contacts.{KnownAtom, ProviderBinding, TransportBinding}
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type direction :: :uplink | :downlink
   @type selection_role :: :selected | :candidate | :contributing

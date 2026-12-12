@@ -3,6 +3,7 @@ defmodule Cadence.ContactPlanning.ContactRequirements do
 
   import Ecto.Query
 
+  alias Cadence.Platform.Ids
   alias Ecto.{Changeset, Multi}
 
   alias Cadence.Auth.{Policy, Scope}
@@ -21,8 +22,8 @@ defmodule Cadence.ContactPlanning.ContactRequirements do
     ContactRequirementVersionRow
   }
 
-  alias Cadence.Persistence.BulkLookup
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.BulkLookup
+  alias Cadence.Platform.Repo
   alias Cadence.SpacecraftStore
 
   @content_fields [
@@ -159,7 +160,7 @@ defmodule Cadence.ContactPlanning.ContactRequirements do
            Missions.fetch_mission(current_scope.organization_id, mission_id),
          {:ok, actor_id} <- actor_id(current_scope),
          requirement_id <-
-           value(attrs, :contact_requirement_id, Cadence.Ids.new("contact_requirement")),
+           value(attrs, :contact_requirement_id, Ids.new("contact_requirement")),
          {:ok, version} <-
            build_version(
              nil,
@@ -715,7 +716,7 @@ defmodule Cadence.ContactPlanning.ContactRequirements do
     {:ok,
      ContactRequirementVersion.new(
        Map.merge(content, %{
-         contact_requirement_version_id: Cadence.Ids.new("contact_requirement_version"),
+         contact_requirement_version_id: Ids.new("contact_requirement_version"),
          contact_requirement_id: requirement_id,
          organization_id: organization_id,
          mission_id: mission_id,

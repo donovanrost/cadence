@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.AuthAPITest do
 
   alias Cadence.Accounts
   alias Cadence.Accounts.{AttemptLimit, OrganizationInvitationRow, UserRow}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 
   setup do

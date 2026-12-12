@@ -14,6 +14,8 @@ defmodule CadenceWeb.ActivationLifecycleTest do
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.OperationalEvents.EventRow
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -98,7 +100,7 @@ defmodule CadenceWeb.ActivationLifecycleTest do
              Activations.approve(c.scope, old.activation_request_id, "Stale")
 
     assert [_event] =
-             Cadence.Repo.all(
+             Repo.all(
                from(e in EventRow,
                  where: e.kind == "activation_superseded" and e.mission_id == ^c.mission
                )
@@ -145,7 +147,7 @@ defmodule CadenceWeb.ActivationLifecycleTest do
       BindingSet.new(%{
         organization_id: org,
         mission_id: mission,
-        binding_set_id: Cadence.Ids.new("review-basis"),
+        binding_set_id: Ids.new("review-basis"),
         version: 1
       })
 

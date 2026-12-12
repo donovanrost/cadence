@@ -12,7 +12,7 @@ defmodule Cadence.DataSources.ProbeSchedulerTest do
 
   alias Cadence.Projections.DataSources.Health, as: SourceHealth
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   alias Cadence.Management.DataSources
 

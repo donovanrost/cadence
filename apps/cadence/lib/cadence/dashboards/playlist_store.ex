@@ -3,7 +3,7 @@ defmodule Cadence.Dashboards.PlaylistStore do
   import Ecto.Query
   alias Cadence.Dashboards.{DashboardPlaylist, Management}
   alias Cadence.Dashboards.DocumentStore.DashboardRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   def create(org, mission, attrs, actor) do
     Repo.transaction(fn ->

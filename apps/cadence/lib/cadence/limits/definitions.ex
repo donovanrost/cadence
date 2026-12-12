@@ -5,9 +5,9 @@ defmodule Cadence.Limits.Definitions do
 
   alias Cadence.Limits.{Definition, DefinitionLifecycle, DefinitionLock, Facts}
   alias Cadence.Limits.GovernedLimitDefinitionRow, as: Row
-  alias Cadence.Persistence.{JsonDocument, OrganizationScope}
   alias Cadence.Platform.{EventBus, SaveTrail}
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.{JsonDocument, OrganizationScope}
+  alias Cadence.Platform.Repo
 
   def persist(%Definition{} = definition, opts \\ []) do
     with :ok <- Definition.validate(definition) do

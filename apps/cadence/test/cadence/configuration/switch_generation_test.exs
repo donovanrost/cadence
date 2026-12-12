@@ -17,7 +17,7 @@ defmodule Cadence.Configuration.SwitchGenerationTest do
   alias Cadence.Control.{Configuration, ConfigurationSwitches}
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Spacecraft.ConfigKinds.Spacecraft, as: SpacecraftKind
   alias Cadence.SpacecraftStore
 

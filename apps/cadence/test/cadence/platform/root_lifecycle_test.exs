@@ -16,8 +16,9 @@ defmodule Cadence.Platform.RootLifecycleTest do
   alias Cadence.Dashboards.{RuntimeComposition, SourceCircuitBreaker}
   alias Cadence.IngressArchive
   alias Cadence.IngressJournal.{FileSystem, Identity}
-  alias Cadence.Platform.RootComposition
+  alias Cadence.Platform.Repo
   alias Cadence.Protocol.RecordArchive
+  alias Cadence.RootComposition
   alias Cadence.Runtime.{IngressArchiveConsumer, ManagedRecordsPersisted, TransportActionRequest}
   alias Cadence.Runtime.{MissionRuntime, ProcessingResultsPersisted, RealizedContactRuntimeSpec}
   alias Cadence.Runtime.ProcessNamespace, as: RuntimeProcessNamespace
@@ -464,7 +465,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
           name: addresses.ingress_writer,
           instance_id: "root-lifecycle-#{owner}-#{mission_id}",
           base_path: ingress_root,
-          repo: Cadence.Repo,
+          repo: Repo,
           flush_interval_ms: 60_000,
           flush_count: 100
         ],
@@ -473,7 +474,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
           name: addresses.record_writer,
           instance_id: "root-lifecycle-records-#{owner}-#{mission_id}",
           base_path: record_root,
-          repo: Cadence.Repo,
+          repo: Repo,
           flush_interval_ms: 60_000,
           flush_count: 100
         ],
@@ -659,10 +660,10 @@ defmodule Cadence.Platform.RootLifecycleTest do
       })
 
     assert %CommandRequestRow{} =
-             Cadence.Repo.insert!(Cadence.CommandMemberFixtures.changeset(command_request))
+             Repo.insert!(Cadence.CommandMemberFixtures.changeset(command_request))
 
     assert %CommandQueueEntryRow{} =
-             Cadence.Repo.insert!(CommandQueueEntryRow.changeset(queue_entry))
+             Repo.insert!(CommandQueueEntryRow.changeset(queue_entry))
   end
 
   defp assert_contact_command_routing(instance, organization_id, mission_id) do

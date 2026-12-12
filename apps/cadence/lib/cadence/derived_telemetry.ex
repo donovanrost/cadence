@@ -9,10 +9,10 @@ defmodule Cadence.DerivedTelemetry do
 
   alias Cadence.DerivedTelemetry.{Definition, ExpressionEvaluator, Run, Sample}
   alias Cadence.DerivedTelemetry.EvaluationRunRow, as: DerivedTelemetryEvaluationRunRow
-  alias Cadence.Jobs
+  alias Cadence.Platform.Jobs
 
   alias Cadence.DerivedTelemetry.Store
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.Telemetry.Sample, as: TelemetrySample
   alias Cadence.Telemetry.SampleRecords
 

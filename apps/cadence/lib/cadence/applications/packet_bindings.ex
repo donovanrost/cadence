@@ -31,9 +31,9 @@ defmodule Cadence.Applications.PacketBindings do
   alias Cadence.Catalog
   alias Cadence.Catalog.Revision
   alias Cadence.MissionModels.TelemetryProjection
-  alias Cadence.Persistence.JsonDocument
   alias Cadence.Platform.ContentHash
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
   alias Cadence.SourceEndpoints
   alias Cadence.SourceEndpoints.SourceEndpoint
 

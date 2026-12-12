@@ -9,7 +9,7 @@ defmodule Cadence.Commanding.VerifierWorkflow do
     VerifierTransportSignals
   }
 
-  alias Cadence.Persistence.OrganizationScope
+  alias Cadence.Platform.Persistence.OrganizationScope
   alias Cadence.Runtime.{TransportActionRequest, TransportCapabilityRecord}
   alias Cadence.Telemetry.Sample
 

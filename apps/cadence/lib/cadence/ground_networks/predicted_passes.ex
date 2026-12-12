@@ -4,7 +4,7 @@ defmodule Cadence.GroundNetworks.PredictedPasses do
   stored rows of each spacecraft's passes over each located station, computed with SGP4 from the
   spacecraft's current element set and kept fresh by supervised jobs, never in a request.
 
-  Every recompute is one durable `:pass_prediction` job (`Cadence.Jobs`) whose payload names the
+  Every recompute is one durable `:pass_prediction` job (`Cadence.Platform.Jobs`) whose payload names the
   run, with the mission's `organization_id`:
 
   | `"kind"` | Payload | Enqueued by |
@@ -21,10 +21,10 @@ defmodule Cadence.GroundNetworks.PredictedPasses do
   """
 
   alias Cadence.GroundNetworks.PredictedPasses.{Match, Read, Recompute, Settings, Store}
-  alias Cadence.Jobs
-  alias Cadence.Jobs.Available
+  alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Jobs.Available
   alias Cadence.Platform.{PassPredictionJobs, ScopedReadUpdates}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @job_type :pass_prediction
   @max_window_days 14
@@ -80,7 +80,7 @@ defmodule Cadence.GroundNetworks.PredictedPasses do
     :ok
   end
 
-  @doc "Runs a durable `:pass_prediction` job (`Cadence.Jobs.Runner`)."
+  @doc "Runs a durable `:pass_prediction` job (`Cadence.Platform.Jobs.Runner`)."
   @spec execute_enqueued_run(binary()) :: {:ok, Recompute.summary()} | {:error, term()}
   def execute_enqueued_run(run_id) do
     with {:ok, job} <- Jobs.fetch_job_for_run(@job_type, run_id),

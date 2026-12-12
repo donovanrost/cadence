@@ -23,7 +23,7 @@ defmodule Cadence.Configuration.ReviewRecord do
 
   alias Cadence.Configuration.{ChangeSetStore, Document, ReviewRow}
   alias Cadence.Governance.DecisionRecord
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   # The term's version (#108: a golden test pins it). 2: D3's selections joined the term (#544).
   @digest_version 2

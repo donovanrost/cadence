@@ -4,6 +4,7 @@ defmodule Cadence.Reads.ConfigLabelsTest do
 
   import Cadence.ConfigurationFixtures
 
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.ConfigLabels
 
   defp entry(kind, doc, paths),
@@ -65,7 +66,7 @@ defmodule Cadence.Reads.ConfigLabelsTest do
           }
         end
 
-      Cadence.Repo.insert_all("mission_spacecraft", rows)
+      Repo.insert_all("mission_spacecraft", rows)
       Enum.map(rows, & &1.spacecraft_id)
     end
 

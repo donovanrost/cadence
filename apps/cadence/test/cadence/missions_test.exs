@@ -4,7 +4,7 @@ defmodule Cadence.MissionsTest do
   import Ecto.Query
 
   alias Cadence.Missions
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   test "resolves organization ownership for a persisted mission" do
     persist_mission_scope("org-missions-owner", "mission-missions-owner")

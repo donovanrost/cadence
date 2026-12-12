@@ -10,8 +10,8 @@ defmodule Cadence.Projections.DomainFactConsumer do
   alias Cadence.Limits.Event, as: LimitEvent
   alias Cadence.Limits.Facts, as: LimitFacts
   alias Cadence.Platform.EventBus
+  alias Cadence.Platform.Repo
   alias Cadence.Projections.MissionEvents
-  alias Cadence.Repo
 
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do

@@ -1,6 +1,7 @@
 defmodule Cadence.Runtime.PreparedSendReconciliationTest do
   use Cadence.ProcessDataCase, async: false
-  alias Cadence.{CommandReviewFixtures, Ids}
+  alias Cadence.CommandReviewFixtures
+  alias Cadence.Platform.Ids
 
   alias Cadence.Auth.{Scope, ServiceIdentity}
 

@@ -12,7 +12,7 @@ defmodule Cadence.Reads.FleetStatusScaleTest do
   @moduletag timeout: 600_000
 
   alias Cadence.Limits.Store.{FleetSummary, LatestStateRow}
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Reads.FleetStatus
   alias Cadence.SemanticObservations.{FleetAlarms, LatestAlarmStateRow}
   alias Cadence.Spacecraft

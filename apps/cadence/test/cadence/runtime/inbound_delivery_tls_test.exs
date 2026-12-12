@@ -13,12 +13,13 @@ defmodule Cadence.Runtime.InboundDeliveryTLSTest do
   alias Cadence.GroundNetworks.ProviderDeliveryCredentials
   alias Cadence.IngressJournal.FileSystem, as: Journal
   alias Cadence.Management.Transports
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Secrets.DevelopmentDeliveryTLS
   alias Cadence.ProviderAdapters.InboundSocket.Authorization
   alias Cadence.ProviderAdapters.TCPSocket
   alias Cadence.ProviderAdapters.TCPSocket.Configuration
   alias Cadence.Runtime.Contacts
   alias Cadence.Runtime.{ProcessNamespace, ProfileAcceptor, ProviderIngressExecutor}
-  alias Cadence.Secrets.DevelopmentDeliveryTLS
   alias Cadence.SharedListenerFixtures
 
   @service_ref %{"id" => "service-downlink", "version" => 3}
@@ -424,8 +425,8 @@ defmodule Cadence.Runtime.InboundDeliveryTLSTest do
 
   defp issue_binding!(material, listener \\ nil, tls_peers \\ nil, mission_scope \\ nil) do
     {org, mission, scope} = mission_scope || new_mission_scope!()
-    credential_ref = Cadence.Ids.new("provider_credential")
-    account_id = Cadence.Ids.new("provider_account")
+    credential_ref = Ids.new("provider_credential")
+    account_id = Ids.new("provider_account")
 
     {:ok, _credential} =
       ProviderCredentials.create(
@@ -530,8 +531,8 @@ defmodule Cadence.Runtime.InboundDeliveryTLSTest do
   end
 
   defp new_mission_scope! do
-    org = Cadence.Ids.new("org")
-    mission = Cadence.Ids.new("mission")
+    org = Ids.new("org")
+    mission = Ids.new("mission")
     %{organization: organization} = persist_mission_scope(org, mission)
     {org, mission, admin_scope(organization)}
   end
@@ -596,7 +597,7 @@ defmodule Cadence.Runtime.InboundDeliveryTLSTest do
     id = transport.materialized_provider_profile_id
     {:ok, profile} = ProfileStore.fetch_provider_profile(ctx.org, ctx.mission, id)
 
-    contact_id = Cadence.Ids.new("contact")
+    contact_id = Ids.new("contact")
 
     base = [
       organization_id: ctx.org,

@@ -6,7 +6,7 @@ defmodule Cadence.Control.Contacts.Store.FleetAutomationActionRow do
   import Ecto.Changeset
 
   alias Cadence.ContactPlanning.FleetAutomationAction
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:fleet_automation_action_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

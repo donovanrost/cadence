@@ -6,7 +6,7 @@ defmodule Cadence.Control.Contacts.Store.ProviderReservationRow do
   import Ecto.Changeset
 
   alias Cadence.Contacts.ProviderReservation
-  alias Cadence.Persistence.{JsonDocument, OrganizationScope}
+  alias Cadence.Platform.Persistence.{JsonDocument, OrganizationScope}
 
   @primary_key {:provider_reservation_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

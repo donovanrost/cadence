@@ -15,7 +15,7 @@ defmodule Cadence.Commanding.VerifierStore do
     CommandVerifierInstanceRow
   }
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @spec fetch(binary(), binary(), binary()) ::
           {:ok, CommandVerifierInstance.t()} | {:error, term()}

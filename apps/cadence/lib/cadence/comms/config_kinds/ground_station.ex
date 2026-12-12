@@ -19,7 +19,7 @@ defmodule Cadence.Comms.ConfigKinds.GroundStation do
 
   alias Cadence.Comms.{GroundStation, GroundStationRow, GroundStationStore, StationGeometry}
   alias Cadence.Platform.ConfigFields, as: F
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @fields ~w(display_name code provider region metadata latitude_deg longitude_deg height_m
              elevation_mask_deg)

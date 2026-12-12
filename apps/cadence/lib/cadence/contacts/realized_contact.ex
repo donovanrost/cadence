@@ -4,7 +4,7 @@ defmodule Cadence.Contacts.RealizedContact do
   """
 
   alias Cadence.Contacts.{KnownAtom, Path}
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type clock_mode :: :live | :replay
   @type lifecycle_state :: :defined | :active | :stopped | :completed

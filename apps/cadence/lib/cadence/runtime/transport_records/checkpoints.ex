@@ -1,8 +1,8 @@
 defmodule Cadence.Runtime.TransportRecords.Checkpoints do
   @moduledoc false
   import Ecto.Query
-  alias Cadence.{Ids, Repo}
   alias Cadence.Platform.ContentHash
+  alias Cadence.Platform.{Ids, Repo}
   alias Cadence.Runtime.{ProtocolCheckpoint, TransportCapabilityRecord, TransportRecords}
 
   alias Cadence.Runtime.TransportRecords.{

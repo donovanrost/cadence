@@ -5,7 +5,7 @@ defmodule Cadence.Commanding.CommandVerifierInstance do
 
   alias Cadence.Catalog.Command.Compiler.VerifierPlan
   alias Cadence.Catalog.Command.MatchCriteria
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type lifecycle_state :: :pending | :satisfied | :failed | :timed_out | :canceled
   @type phase :: VerifierPlan.phase()

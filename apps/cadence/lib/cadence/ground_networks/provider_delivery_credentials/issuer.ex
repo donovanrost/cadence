@@ -4,7 +4,7 @@ defmodule Cadence.GroundNetworks.ProviderDeliveryCredentials.Issuer do
   require Record
   import Bitwise
 
-  alias Cadence.Secrets.Resolver
+  alias Cadence.Platform.Secrets.Resolver
 
   for {name, type} <- [
         request: :CertificationRequest,

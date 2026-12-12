@@ -4,8 +4,8 @@ defmodule Cadence.Runtime.ProviderIngressExecutor.Instrumentation do
   require Logger
 
   alias Cadence.Ingress.RawEvidence
-  alias Cadence.Observability
-  alias Cadence.Observability.AsyncContext
+  alias Cadence.Platform.Observability
+  alias Cadence.Platform.Observability.AsyncContext
 
   @event_prefix [:cadence, :runtime, :provider_ingress_executor]
 

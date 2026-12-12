@@ -7,7 +7,7 @@ defmodule Cadence.Commanding.RequestActivity do
   import Ecto.Query
 
   alias Cadence.Commanding.{CommandQueueEntryRow, CommandRequestRow}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @not_yet_queued ~w(validated approval_pending approved)
 

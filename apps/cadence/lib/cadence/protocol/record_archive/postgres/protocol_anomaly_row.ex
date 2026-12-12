@@ -5,8 +5,8 @@ defmodule Cadence.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Persistence.OrganizationScope
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.OrganizationScope
   alias Cadence.Protocol.ProtocolAnomaly
 
   @primary_key {:anomaly_id, :string, autogenerate: false}

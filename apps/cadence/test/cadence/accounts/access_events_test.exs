@@ -2,7 +2,7 @@ defmodule Cadence.Accounts.AccessEventsTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Accounts.AccessEvents
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   test "a subscriber hears that a person's access changed" do
     :ok = AccessEvents.subscribe("user-1")

@@ -5,7 +5,7 @@ defmodule Cadence.DerivedTelemetry.Store do
 
   alias Cadence.DerivedTelemetry.Sample
   alias Cadence.DerivedTelemetry.Store.{LatestValueRow, SampleRow}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.Telemetry.LatestProjectionOrder
   alias Ecto.Multi
 

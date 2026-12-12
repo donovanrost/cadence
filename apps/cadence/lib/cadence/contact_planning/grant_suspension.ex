@@ -24,8 +24,8 @@ defmodule Cadence.ContactPlanning.GrantSuspension do
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Contacts.Store.AutomationGrantRow
   alias Cadence.Missions
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
 
   @digest_version 1
 

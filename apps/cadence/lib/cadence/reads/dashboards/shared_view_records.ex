@@ -6,8 +6,8 @@ defmodule Cadence.Reads.Dashboards.SharedViewRecords do
   """
 
   alias Cadence.Dashboards.{DashboardShare, DashboardSnapshot}
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.Dashboards.Authors
-  alias Cadence.Repo
 
   @spec fetch(binary(), binary(), :share | :snapshot, binary()) :: {:ok, map()} | :error
   def fetch(organization_id, mission_id, :share, id) do

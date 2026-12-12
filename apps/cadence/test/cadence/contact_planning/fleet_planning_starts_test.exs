@@ -3,8 +3,8 @@ defmodule Cadence.ContactPlanning.FleetPlanningStartsTest do
   alias Cadence.Control.Scheduling
   alias Cadence.FleetStartFixtures, as: Fixtures
   alias Cadence.Management.Contacts.Store.{ContactRequirementRow, ContactRequirementTemplateRow}
+  alias Cadence.Platform.Repo
   alias Cadence.PolicyReviewer
-  alias Cadence.Repo
   alias Ecto.Changeset
 
   alias Cadence.ContactPlanning.{

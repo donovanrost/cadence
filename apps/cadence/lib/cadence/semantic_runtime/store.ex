@@ -23,7 +23,7 @@ defmodule Cadence.SemanticRuntime.Store do
 
   require Logger
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.Runtime.{MissionRuntimeSpec, PartitionKey}
   alias Cadence.SemanticRuntime.{HeadRow, Snapshot, State, Writer}
 

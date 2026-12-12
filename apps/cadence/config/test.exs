@@ -14,7 +14,7 @@ config :cadence, :opportunity_capability_secret, "cadence-test-opportunity-capab
 # reclaims in every suite. Tests give the reading themselves (Cadence.IngressJournal.Volume).
 config :os_mon, start_disksup: false
 
-config :cadence, Cadence.Repo,
+config :cadence, Cadence.Platform.Repo,
   username: "postgres",
   password: "postgres",
   hostname: "localhost",
@@ -31,7 +31,7 @@ config :cadence, control_supervisor: [start_mission_recovery?: false]
 
 config :cadence, :event_bus,
   delivery: :sync,
-  before_notify: {Ecto.Adapters.SQL.Sandbox, :allow, [Cadence.Repo]}
+  before_notify: {Ecto.Adapters.SQL.Sandbox, :allow, [Cadence.Platform.Repo]}
 
 config :cadence, contact_scheduler: [enabled: false]
 config :cadence, contact_scheduler_global_safety: [enabled: false]

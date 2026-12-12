@@ -3,6 +3,7 @@ defmodule Cadence.GroundNetworks.ProviderEventInbox do
 
   import Ecto.Query
 
+  alias Cadence.Platform.Ids
   alias Ecto.Adapters.SQL
   alias Ecto.{Changeset, Multi}
 
@@ -20,8 +21,8 @@ defmodule Cadence.GroundNetworks.ProviderEventInbox do
   }
 
   alias Cadence.GroundNetworks.ProviderEventInbox.InboxRow, as: ProviderEventInboxRow
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
 
   @known_event_types MapSet.new([
                        "run.created",
@@ -378,7 +379,7 @@ defmodule Cadence.GroundNetworks.ProviderEventInbox do
       end
 
     ProviderEventInboxEntry.new(%{
-      provider_event_inbox_id: Cadence.Ids.new("provider_event_inbox"),
+      provider_event_inbox_id: Ids.new("provider_event_inbox"),
       organization_id: value(candidate.scope, :organization_id),
       provider_account_id: value(candidate.scope, :provider_account_id),
       provider_account_version: value(candidate.scope, :provider_account_version),

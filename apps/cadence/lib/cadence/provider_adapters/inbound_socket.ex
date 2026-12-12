@@ -4,7 +4,7 @@ defmodule Cadence.ProviderAdapters.InboundSocket do
   certificate against server-supplied bindings before returning a socket to the frame reader.
   """
 
-  alias Cadence.Secrets.ProviderDeliveryListenerIdentity, as: ServerIdentity
+  alias Cadence.Platform.Secrets.ProviderDeliveryListenerIdentity, as: ServerIdentity
 
   @handshake_timeout 2_000
   @options [:binary, packet: 0, active: false, reuseaddr: true, nodelay: true]

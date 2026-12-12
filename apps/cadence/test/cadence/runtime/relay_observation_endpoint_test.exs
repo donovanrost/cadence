@@ -16,6 +16,7 @@ defmodule Cadence.Runtime.RelayObservationEndpointTest do
   import Ecto.Query
 
   alias Cadence.Ingress.RawEvidence
+  alias Cadence.Platform.Repo
   alias Cadence.Protocol.Origin
   alias Cadence.Runtime.Persistence
   alias Cadence.Telemetry.{HistoryStore, SpacecraftReceipts}
@@ -92,7 +93,7 @@ defmodule Cadence.Runtime.RelayObservationEndpointTest do
   end
 
   defp rows(c) do
-    Cadence.Repo.all(
+    Repo.all(
       from(s in Cadence.Telemetry.SampleRecords.TelemetrySampleRow,
         where: s.mission_id == ^c.mission.mission_id,
         select: %{

@@ -16,7 +16,7 @@ defmodule Cadence.ContactPlanning.GrantSeparation do
   alias Cadence.ContactPlanning.AutomationGrant
   alias Cadence.Governance.{Accountability, ActivationPolicy}
   alias Cadence.Management.Contacts.Store.AutomationGrantRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc "The deciding person's id, if they're an org admin (#283: person-only)."
   @spec decider(Scope.t()) :: {:ok, binary()} | {:error, term()}

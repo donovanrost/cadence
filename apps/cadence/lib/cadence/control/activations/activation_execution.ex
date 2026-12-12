@@ -1,7 +1,7 @@
 defmodule Cadence.Control.Activations.ActivationExecution do
   @moduledoc "Durable Control-plane result for one approved activation handoff."
 
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type status :: :in_progress | :succeeded | :failed
   @type t :: %__MODULE__{

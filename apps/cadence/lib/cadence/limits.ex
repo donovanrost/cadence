@@ -10,7 +10,7 @@ defmodule Cadence.Limits do
   alias Ecto.Changeset
   alias Ecto.Multi
 
-  alias Cadence.Jobs
+  alias Cadence.Platform.Jobs
 
   alias Cadence.Limits.{
     Definition,
@@ -31,7 +31,7 @@ defmodule Cadence.Limits do
   alias Cadence.Platform.EventBus
   alias Cadence.SemanticRuntime.ThresholdLimits
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.Telemetry.SampleRecords
 
   @type evaluation_mode :: :canonical_event | :latest_value_projection

@@ -69,11 +69,11 @@ Cadence already has several useful measurement surfaces:
 - [`mix cadence.profile`](../apps/cadence/lib/mix/tasks/cadence.profile.ex)
   samples a running Cadence node and reports ingress, packet, sample, database,
   and archive rates.
-- [`Cadence.Observability.Metrics.Catalog`](../apps/cadence/lib/cadence/observability/metrics/catalog.ex)
+- [`Cadence.Platform.Observability.Metrics.Catalog`](../apps/cadence/lib/cadence/observability/metrics/catalog.ex)
   exports bounded OTLP metrics for ingress results, processing duration,
   backpressure, executor and projector queue depth, persistence, BEAM memory,
   and exporter health.
-- [`Cadence.Observability.Metrics.RuntimeSampler`](../apps/cadence/lib/cadence/observability/metrics/runtime_sampler.ex)
+- [`Cadence.Platform.Observability.Metrics.RuntimeSampler`](../apps/cadence/lib/cadence/observability/metrics/runtime_sampler.ex)
   periodically samples BEAM and runtime state.
 - [`CadenceSimulator.SimulatorMetrics`](../apps/cadence_simulator/lib/cadence_simulator/simulator_metrics.ex)
   counts generated and transmitted bytes and supports sampled stage timings.
@@ -866,7 +866,7 @@ each invariant. A dashboard screenshot is not a substitute for this record.
 
 Metric names below are the proposed semantic contract. Final implementation
 names should follow the conventions already used by
-`Cadence.Observability.Metrics.Catalog`, but changes to spelling must not change
+`Cadence.Platform.Observability.Metrics.Catalog`, but changes to spelling must not change
 the meanings.
 
 ### 9.1 Receive Boundary

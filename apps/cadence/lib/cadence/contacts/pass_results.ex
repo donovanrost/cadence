@@ -23,7 +23,7 @@ defmodule Cadence.Contacts.PassResults do
   alias Cadence.GroundNetworks
   alias Cadence.GroundNetworks.{CredentialResolver, MissionProviders}
   alias Cadence.Platform.{PassReviewSettings, ScopedReadUpdates}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @closing ~w(confirmed active completed failed unknown canceled rejected canceling)
   @sweep_limit 200

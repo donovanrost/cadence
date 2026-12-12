@@ -11,7 +11,7 @@ defmodule Cadence.TestSupport.TCPContactFixture do
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.Runtime
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft

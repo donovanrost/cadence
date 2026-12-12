@@ -8,10 +8,10 @@ defmodule Cadence.Projections.DerivedTelemetryLatestValues do
 
   alias Cadence.DerivedTelemetry.Sample
   alias Cadence.DerivedTelemetry.Store
-  alias Cadence.Jobs
+  alias Cadence.Platform.Jobs
 
+  alias Cadence.Platform.Repo
   alias Cadence.Projections.DerivedTelemetryLatestValues.{RebuildRunRow, Run}
-  alias Cadence.Repo
   alias Cadence.Telemetry.LatestProjectionOrder
 
   @spec rebuild(binary(), keyword()) :: {:ok, non_neg_integer()} | {:error, term()}

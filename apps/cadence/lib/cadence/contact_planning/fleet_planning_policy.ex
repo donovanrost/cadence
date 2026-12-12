@@ -1,7 +1,7 @@
 defmodule Cadence.ContactPlanning.FleetPlanningPolicy do
   @moduledoc "Stable mission-scoped identity and active projection for fleet planning policy."
 
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @states [:draft, :active, :retired]
 

@@ -12,7 +12,7 @@ defmodule CadenceWeb.Console.PassController do
   alias Cadence.Contacts.{ProviderChangeAttention, ScheduleCommands}
   alias Cadence.Control.{Contacts, UplinkReadiness}
   alias Cadence.GroundNetworks.MissionProviders
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Reads.ActionQueue.AttentionItems
   alias Cadence.Reads.{Attention, PassContactFields, Passes, PassUplink}
   alias CadenceWeb.Console.{PassJSON, PassListParams, Problem, WindowPageParams, WindowParams}

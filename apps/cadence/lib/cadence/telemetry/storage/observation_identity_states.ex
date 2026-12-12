@@ -17,7 +17,7 @@ defmodule Cadence.Telemetry.Storage.ObservationIdentityStates do
 
   alias Cadence.Platform.EventBus
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   alias Cadence.Telemetry.{
     Facts,

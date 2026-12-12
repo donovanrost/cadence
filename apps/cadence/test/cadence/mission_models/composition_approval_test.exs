@@ -14,7 +14,7 @@ defmodule Cadence.MissionModels.CompositionApprovalTest do
   alias Cadence.MissionModelFixtures
   alias Cadence.MissionModels
   alias Cadence.MissionModels.{Comparison, Compositions, RevisionRow}
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @payload_yaml """
   packets:

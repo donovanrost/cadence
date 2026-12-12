@@ -6,6 +6,7 @@ defmodule Cadence.Contacts.RealizationFailureTest do
   import ExUnit.CaptureLog
 
   alias Cadence.Applications.TelemetryDecomFixtures
+  alias Cadence.Platform.Repo
 
   alias Cadence.Contacts.{
     ContactStartAttention,
@@ -143,6 +144,6 @@ defmodule Cadence.Contacts.RealizationFailureTest do
     {1, _} =
       Cadence.Contacts.ContactStore.ScheduledContactRow
       |> where([row], row.scheduled_contact_id == ^contact.scheduled_contact_id)
-      |> Cadence.Repo.update_all(set: [realized_contact_id: contact.realized_contact_id])
+      |> Repo.update_all(set: [realized_contact_id: contact.realized_contact_id])
   end
 end

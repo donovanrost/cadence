@@ -172,7 +172,7 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.PoisonIsolation do
   # Indexes `entries` in a transaction that is always rolled back: :ok, :fail (a data error),
   # or :error (anything else, which stops the bisect).
   defp probe(entries, opts) do
-    repo = Keyword.get(opts, :repo, Cadence.Repo)
+    repo = Keyword.get(opts, :repo, Cadence.Platform.Repo)
 
     repo.transaction(fn ->
       result =

@@ -5,8 +5,8 @@ defmodule Cadence.GroundNetworks.ProviderEvidenceStore do
 
   alias Cadence.GroundNetworks.{ProviderEvidence, Validation}
   alias Cadence.GroundNetworks.ProviderEvidenceStore.EvidenceRow, as: ProviderEvidenceRow
-  alias Cadence.Ids
-  alias Cadence.Repo
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Repo
 
   @inline_byte_limit 262_144
   @metadata_byte_limit 16_384

@@ -5,7 +5,7 @@ defmodule Cadence.GroundNetworks.ProviderAccounts.AccountVersionRow do
   import Ecto.Changeset
 
   alias Cadence.GroundNetworks.ProviderAccountVersion
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.SecretMetadata
 
   @primary_key false

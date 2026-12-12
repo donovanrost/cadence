@@ -5,7 +5,7 @@ defmodule Cadence.Telemetry.Storage.ObservationIdentityStates.DecisionEventRow d
 
   import Ecto.Changeset
 
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Telemetry.Storage.ObservationIdentityDecisionEvent
   alias Cadence.Telemetry.Storage.WriteContext
 

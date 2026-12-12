@@ -14,8 +14,8 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
   alias Cadence.GroundNetworks.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
   alias Cadence.GroundNetworks.{ProviderAudit, ProviderError}
   alias Cadence.Management.Transports
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Repo
   alias Cadence.TestSupport.FakeProviderClient
   alias CadenceWeb.TestFixtures
 
@@ -537,13 +537,13 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
   test "a policy without a mode lists as approval_required, never null", c do
     id = create!(c)["id"]
 
-    Cadence.Repo.query!(
+    Repo.query!(
       "UPDATE mission_providers SET delivery_policy_document = delivery_policy_document #- '{value,mode}' WHERE provider_id = $1",
       [id]
     )
 
     assert %{rows: [[nil]]} =
-             Cadence.Repo.query!(
+             Repo.query!(
                "SELECT delivery_policy_document #> '{value,mode}' FROM mission_providers WHERE provider_id = $1",
                [id]
              )
@@ -555,7 +555,7 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
   test "a direct binding (no account grant) lists account: null and grant: null", c do
     id = create!(c)["id"]
 
-    Cadence.Repo.query!(
+    Repo.query!(
       "UPDATE mission_providers SET provider_account_id = NULL, provider_account_version = NULL, provider_account_grant_id = NULL, provider_account_grant_version = NULL WHERE provider_id = $1",
       [id]
     )

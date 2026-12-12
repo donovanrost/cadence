@@ -18,7 +18,7 @@ defmodule Cadence.Reads.EventDensity do
   `current` status.
   """
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Ecto.Adapters.SQL
 
   @housekeeping "AND kind NOT LIKE 'source\\_%' AND kind NOT LIKE '%watermark%'"

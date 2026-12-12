@@ -18,7 +18,7 @@ defmodule Cadence.GroundNetworks.ProviderAccountGrants do
     as: ProviderAccountGrantRow
 
   alias Cadence.Missions
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @spec grant(Scope.t(), binary(), binary(), map(), keyword()) ::
           {:ok, ProviderAccountGrant.t()} | {:error, term()}

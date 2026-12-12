@@ -17,7 +17,7 @@ defmodule Cadence.Runtime.MissionGenerationTest do
 
     assert Process.whereis(Cadence.Management.Supervisor) == nil
     assert Process.whereis(Cadence.Control.Supervisor) == nil
-    assert Process.whereis(Cadence.Repo) == nil
+    assert Process.whereis(Cadence.Platform.Repo) == nil
 
     start_supervised!(Cadence.Runtime.Supervisor)
 
@@ -47,7 +47,7 @@ defmodule Cadence.Runtime.MissionGenerationTest do
     assert Process.whereis(Cadence.Management.Supervisor) == nil
     assert Process.whereis(Cadence.Control.Supervisor) == nil
     assert Process.whereis(Cadence.Control.Registry) == nil
-    assert Process.whereis(Cadence.Repo) == nil
+    assert Process.whereis(Cadence.Platform.Repo) == nil
   end
 
   defp runtime_spec(mission_id, binding_set_id, version, generation, activation_id) do

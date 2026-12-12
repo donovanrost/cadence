@@ -1,7 +1,7 @@
 defmodule Cadence.Applications.PacketBindingResource do
   @moduledoc "A selected, version-pinned resource within one application packet binding."
 
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type resource_kind :: :whole_packet | :field | :binary_region
   @type role :: :primary | :context

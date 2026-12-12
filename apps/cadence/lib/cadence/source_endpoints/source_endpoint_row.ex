@@ -5,8 +5,8 @@ defmodule Cadence.SourceEndpoints.SourceEndpointRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Persistence.OrganizationScope
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.OrganizationScope
   alias Cadence.SourceEndpoints.SourceEndpoint
 
   @primary_key {:source_endpoint_id, :string, autogenerate: false}

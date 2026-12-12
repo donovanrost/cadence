@@ -24,8 +24,8 @@ defmodule Cadence.ContactPlanning.FleetAutomationTest do
   alias Cadence.GroundNetworks
   alias Cadence.GroundNetworks.MissionProvider
   alias Cadence.Management.Contacts.Store.ContactPlanApprovalRow
+  alias Cadence.Platform.Repo
   alias Cadence.PolicyReviewer
-  alias Cadence.Repo
   alias Cadence.Spacecraft
 
   @organization_id "org-fleet-automation"

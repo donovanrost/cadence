@@ -3,6 +3,7 @@ defmodule Cadence.ContactPlanning.Planner do
 
   alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Comms.StationAvailability
+  alias Cadence.Platform.Ids
 
   alias Cadence.ContactPlanning.{
     ContactOpportunitySnapshot,
@@ -16,7 +17,7 @@ defmodule Cadence.ContactPlanning.Planner do
   alias Cadence.Contacts.ProviderScheduling
   alias Cadence.GroundNetworks.{ProviderError, Validation}
   alias Cadence.Management.Contacts.PlanningResults
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @route_binding_fields [
     :route_key,
@@ -469,7 +470,7 @@ defmodule Cadence.ContactPlanning.Planner do
         :collision -> {:failed, %{"code" => "provider_opportunity_identity_collision"}, []}
       end
 
-    search_id = Cadence.Ids.new("planning_search")
+    search_id = Ids.new("planning_search")
 
     search_content = %{
       "route" => route_document,

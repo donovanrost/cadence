@@ -8,7 +8,7 @@ defmodule Cadence.GroundNetworks.MissionProviders.Archived do
   import Ecto.Query
 
   alias Cadence.GroundNetworks.MissionProviders.ProviderRow, as: MissionProviderRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc """
   The `{provider_id, version}` keys among `keys` whose provider has a NEWER archived version (#985):

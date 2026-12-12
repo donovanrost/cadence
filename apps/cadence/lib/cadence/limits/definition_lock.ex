@@ -1,7 +1,7 @@
 defmodule Cadence.Limits.DefinitionLock do
   @moduledoc false
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Ecto.Adapters.SQL
 
   # Include every activation realm in the same point/set lock. Definition

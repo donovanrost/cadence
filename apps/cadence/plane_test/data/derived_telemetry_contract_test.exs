@@ -6,7 +6,7 @@ defmodule Cadence.DerivedTelemetryContractTest do
   test "data-plane evaluation requires an exact definition snapshot" do
     assert Process.whereis(Cadence.Management.Supervisor) == nil
     assert Process.whereis(Cadence.Control.Supervisor) == nil
-    assert Process.whereis(Cadence.Repo) == nil
+    assert Process.whereis(Cadence.Platform.Repo) == nil
 
     assert {:error, :derived_definition_snapshot_required} =
              DerivedTelemetry.evaluate("mission-data-plane")

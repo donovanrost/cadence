@@ -7,8 +7,8 @@ defmodule Cadence.GroundNetworks.ProviderEventCursors do
 
   alias Cadence.GroundNetworks.{ProviderAccountVersion, ProviderEventCursor, Validation}
   alias Cadence.GroundNetworks.ProviderEventCursors.CursorRow, as: ProviderEventCursorRow
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
 
   @default_lease_ms 30_000
 

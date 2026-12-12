@@ -10,8 +10,8 @@ defmodule Cadence.Comms.StationAvailability.ProviderReports do
 
   alias Cadence.Comms.{GroundStationStore, StationAvailability}
   alias Cadence.Comms.StationAvailability.WindowRow
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Repo
 
   # The inventory is the provider's own data: a malformed station or window is skipped (and so
   # cleared like any window it stopped reporting), never raised on; an inventory that isn't a list

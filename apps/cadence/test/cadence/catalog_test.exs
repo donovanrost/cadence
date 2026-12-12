@@ -1,7 +1,8 @@
 defmodule Cadence.CatalogTest do
   use Cadence.ConfigCase, async: false
 
-  alias Cadence.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.Catalog
   alias Cadence.Catalog.{Artifact, Database, Registry}
@@ -125,9 +126,9 @@ defmodule Cadence.CatalogTest do
              )
 
     assert {:ok, queued_job} =
-             Cadence.Jobs.fetch_job_for_run(:catalog_import_run, queued_run.import_run_id)
+             Jobs.fetch_job_for_run(:catalog_import_run, queued_run.import_run_id)
 
-    assert [claimed_job] = Cadence.Jobs.claim_jobs(1)
+    assert [claimed_job] = Jobs.claim_jobs(1)
     assert claimed_job.job_id == queued_job.job_id
     assert {:ok, completed_job} = run_catalog_job(queued_job.job_id, importer_opts)
     assert completed_job.status == :completed
@@ -261,8 +262,8 @@ defmodule Cadence.CatalogTest do
                  )
                )
 
-      assert {:ok, job} = Cadence.Jobs.fetch_job_for_run(:catalog_import_run, run.import_run_id)
-      assert [claimed_job] = Cadence.Jobs.claim_jobs(1)
+      assert {:ok, job} = Jobs.fetch_job_for_run(:catalog_import_run, run.import_run_id)
+      assert [claimed_job] = Jobs.claim_jobs(1)
       assert claimed_job.job_id == job.job_id
 
       assert {:ok, _completed_job} =
@@ -427,8 +428,8 @@ defmodule Cadence.CatalogTest do
                  CatalogTestActor.opts(importer_opts)
                )
 
-      assert {:ok, job} = Cadence.Jobs.fetch_job_for_run(:catalog_import_run, run.import_run_id)
-      assert [claimed_job] = Cadence.Jobs.claim_jobs(1)
+      assert {:ok, job} = Jobs.fetch_job_for_run(:catalog_import_run, run.import_run_id)
+      assert [claimed_job] = Jobs.claim_jobs(1)
       assert claimed_job.job_id == job.job_id
       assert {:ok, _completed_job} = run_catalog_job(claimed_job.job_id, importer_opts)
 

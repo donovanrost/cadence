@@ -5,9 +5,9 @@ defmodule Cadence.Telemetry.InstancesTest do
   alias Cadence.Ingress.RawEvidence
   alias Cadence.IngressArchive
   alias Cadence.IngressArchive.FileSystem, as: IngressFileSystem
+  alias Cadence.Platform.Repo
   alias Cadence.Protocol.{PacketRecord, RecordArchive}
   alias Cadence.Protocol.RecordArchive.FileSystem, as: RecordFileSystem
-  alias Cadence.Repo
   alias Cadence.Telemetry.{Profiler, RuntimeHealth}
 
   @ingress_writer_a __MODULE__.IngressWriterA

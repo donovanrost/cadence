@@ -43,7 +43,7 @@ defmodule Cadence.Commanding do
   alias Cadence.Control.Commanding, as: ControlCommanding
   alias Cadence.Control.WithdrawnPins
   alias Cadence.MissionModels
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   alias Cadence.Runtime.{
     MissionModelPlanDecoder,
@@ -55,8 +55,8 @@ defmodule Cadence.Commanding do
 
   alias Cadence.Runtime.TransportRecords
 
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates, as: ReadUpdates
-  alias Cadence.Repo
 
   defp publish_verifier_changes({:ok, instances} = result) when is_list(instances) do
     instances

@@ -4,7 +4,7 @@ defmodule Cadence.Runtime.TimerService do
   """
 
   alias Cadence.ActionRequests.{CancelTimer, ScheduleTimer}
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
   alias Cadence.Runtime.Clock
 
   @type timer_entry :: %{

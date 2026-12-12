@@ -2,7 +2,7 @@ defmodule Cadence.ContactPlanning.ContactPlanApproval do
   @moduledoc "Append-only named actor decision on one exact Contact Plan version."
 
   import Cadence.Platform.Params, only: [optional_string!: 2]
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @decisions [:approved, :rejected]
 

@@ -9,8 +9,8 @@ defmodule Cadence.GroundNetworks.MissionProviders do
   alias Cadence.GroundNetworks.{MissionProvider, ProviderAccountGrants, ProviderAccounts}
   alias Cadence.GroundNetworks.MissionProviders.ProviderRow, as: MissionProviderRow
   alias Cadence.Missions
-  alias Cadence.Persistence.{BulkLookup, JsonDocument}
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.{BulkLookup, JsonDocument}
+  alias Cadence.Platform.Repo
 
   @session_connection_keys ~w(hostname endpoints socket_dir socket port database username password parameters ssl socket_options types prepare connect_timeout timeout handshake_timeout ping_timeout after_connect)a
 

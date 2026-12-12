@@ -19,9 +19,9 @@ defmodule Cadence.Reads.SourceTelemetry do
   import Ecto.Query
 
   alias Cadence.Dashboards.OperationalObservable
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.SourceTelemetry.{Names, Scope, Value}
-  alias Cadence.Repo
 
   # The scopes that have a producer today (ground, #698): a transport's `comms.transport.execution_state`
   # and `comms.transport.connection_state`. No observable has a contact subject, so a pass would read

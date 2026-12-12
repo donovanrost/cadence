@@ -3,6 +3,7 @@ defmodule Cadence.ContactPlanning.ContactPlans do
 
   import Ecto.Query
 
+  alias Cadence.Platform.Ids
   alias Ecto.Changeset
 
   alias Cadence.Auth.{Policy, Scope}
@@ -33,8 +34,8 @@ defmodule Cadence.ContactPlanning.ContactPlans do
   alias Cadence.Management.Contacts.Store.ContactPlanVersionRow
   alias Cadence.Management.Contacts.Store.ContactRequirementVersionRow
 
-  alias Cadence.Persistence.BulkInsert
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.BulkInsert
+  alias Cadence.Platform.Repo
 
   @insert_batch_size 3_000
 
@@ -54,7 +55,7 @@ defmodule Cadence.ContactPlanning.ContactPlans do
          {:ok, actor_id} <- actor_id(current_scope),
          {:ok, proposal} <-
            build_proposal(current_scope.organization_id, mission_id, attrs, nil),
-         plan_id <- value(attrs, :contact_plan_id, Cadence.Ids.new("contact_plan")),
+         plan_id <- value(attrs, :contact_plan_id, Ids.new("contact_plan")),
          {:ok, version} <- build_version(plan_id, 1, actor_id, now, proposal),
          plan <-
            ContactPlan.new(%{
@@ -533,7 +534,7 @@ defmodule Cadence.ContactPlanning.ContactPlans do
     requirements =
       Stream.map(proposal.requirement_refs, fn ref ->
         %{
-          contact_plan_requirement_ref_id: Cadence.Ids.new("contact_plan_requirement_ref"),
+          contact_plan_requirement_ref_id: Ids.new("contact_plan_requirement_ref"),
           contact_requirement_id: ref["id"],
           contact_requirement_version: ref["version"]
         }
@@ -542,7 +543,7 @@ defmodule Cadence.ContactPlanning.ContactPlans do
     runs =
       Stream.map(proposal.run_ids, fn run_id ->
         %{
-          contact_plan_run_ref_id: Cadence.Ids.new("contact_plan_run_ref"),
+          contact_plan_run_ref_id: Ids.new("contact_plan_run_ref"),
           contact_planning_run_id: run_id
         }
       end)
@@ -556,7 +557,7 @@ defmodule Cadence.ContactPlanning.ContactPlans do
       |> Stream.with_index()
       |> Stream.map(fn {{snapshot, disposition}, index} ->
         %{
-          contact_plan_opportunity_ref_id: Cadence.Ids.new("contact_plan_opportunity_ref"),
+          contact_plan_opportunity_ref_id: Ids.new("contact_plan_opportunity_ref"),
           contact_opportunity_snapshot_id: snapshot.contact_opportunity_snapshot_id,
           disposition: disposition,
           selection_order: index,

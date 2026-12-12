@@ -8,7 +8,7 @@ defmodule Cadence.Dashboards.InvestigationPreset do
   can evolve without changing the row identity contract.
   """
 
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @kinds [:comparison]
 

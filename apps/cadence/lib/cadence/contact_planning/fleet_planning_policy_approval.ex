@@ -1,8 +1,8 @@
 defmodule Cadence.ContactPlanning.FleetPlanningPolicyApproval do
   @moduledoc "Append-only administrator decision on one exact fleet policy version."
 
-  alias Cadence.Ids
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @decisions [:approved, :rejected]
 

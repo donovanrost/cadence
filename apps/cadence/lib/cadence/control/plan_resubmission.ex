@@ -34,7 +34,7 @@ defmodule Cadence.Control.PlanResubmission do
   }
 
   alias Cadence.Management.Contacts, as: ManagementContacts
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @rationale "Resubmitted after send back"
   @default_reason "Submitted from the console contact plan"

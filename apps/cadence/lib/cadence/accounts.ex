@@ -8,6 +8,7 @@ defmodule Cadence.Accounts do
 
   import Ecto.Query
 
+  alias Cadence.Platform.Notifications
   alias Ecto.Changeset
 
   alias Cadence.Accounts.{
@@ -21,10 +22,10 @@ defmodule Cadence.Accounts do
     UserRow
   }
 
-  alias Cadence.Notifications.Notification
   alias Cadence.Organizations
   alias Cadence.Organizations.OrganizationRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Notifications.Notification
+  alias Cadence.Platform.Repo
 
   @default_invitation_ttl_seconds 604_800
 
@@ -612,7 +613,7 @@ defmodule Cadence.Accounts do
       {:ok, %{invitation: invitation}} = success ->
         _ = mark_related_notifications_read(user_id, invitation.organization_invitation_id)
 
-        Cadence.Notifications.broadcast(user_id, {:invitation_accepted, invitation})
+        Notifications.broadcast(user_id, {:invitation_accepted, invitation})
 
         success
 
@@ -678,13 +679,13 @@ defmodule Cadence.Accounts do
 
   defp mark_related_notifications_read(user_id, organization_invitation_id) do
     user_id
-    |> Cadence.Notifications.list_notifications(only_unread: true)
+    |> Notifications.list_notifications(only_unread: true)
     |> Enum.filter(fn n ->
       n.kind == :organization_invitation and
         n.metadata["organization_invitation_id"] == organization_invitation_id
     end)
     |> Enum.each(fn n ->
-      Cadence.Notifications.mark_notification_read(n.notification_id, user_id)
+      Notifications.mark_notification_read(n.notification_id, user_id)
     end)
   end
 
@@ -704,7 +705,7 @@ defmodule Cadence.Accounts do
             }
           })
 
-        case Cadence.Notifications.persist_notification(notification) do
+        case Notifications.persist_notification(notification) do
           {:ok, _} = ok ->
             ok
 
@@ -743,7 +744,7 @@ defmodule Cadence.Accounts do
             }
           })
 
-        case Cadence.Notifications.persist_notification(notification) do
+        case Notifications.persist_notification(notification) do
           {:ok, _} = ok ->
             ok
 

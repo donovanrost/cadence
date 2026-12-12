@@ -5,7 +5,7 @@ defmodule Cadence.TestSupport.DecisionRecordPurge do
   database (DECISIONS #107, P3 step 1). Never used under lib/ or priv/ (the guard test checks).
   """
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   def run(fun) when is_function(fun, 0) do
     Repo.transaction(fn ->

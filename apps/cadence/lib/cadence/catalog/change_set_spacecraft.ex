@@ -12,7 +12,7 @@ defmodule Cadence.Catalog.ChangeSetSpacecraft do
   import Ecto.Query
 
   alias Cadence.Catalog.ChangeSetSpacecraft.Row
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @chunk 1_000
 

@@ -26,9 +26,9 @@ defmodule Cadence.ContactPlanning.FleetPlannerTest do
   alias Cadence.Control.Contacts.Store.ContactPlanExecutionItemRow
   alias Cadence.Management.Contacts.Store.ContactPlanRow
 
+  alias Cadence.Platform.Repo
   alias Cadence.PolicyReviewer
   alias Cadence.Reads.RepairDiff
-  alias Cadence.Repo
   alias Cadence.Spacecraft
 
   @organization_id "org-fleet-planner"

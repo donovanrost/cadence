@@ -42,8 +42,8 @@ defmodule Cadence.Governance.ActivationLocks do
   its configuration lock, and its executes and applies on its generation lock.
   """
   alias Cadence.Governance.ActivationPolicy
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedSettings
-  alias Cadence.Repo
   alias Ecto.Adapters.SQL
 
   @doc "Takes the policy lock, then the generation lock, inside the caller's transaction."

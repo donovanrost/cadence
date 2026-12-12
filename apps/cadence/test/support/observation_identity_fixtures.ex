@@ -4,6 +4,7 @@ defmodule Cadence.TestSupport.ObservationIdentityFixtures do
   (the first-seen rule, 11-17).
   """
 
+  alias Cadence.Platform.Repo
   alias Cadence.Telemetry.Sample
   alias Cadence.Telemetry.Storage.{ObservationEnvelope, WriteContext}
   alias Cadence.Telemetry.Storage.ObservationIdentityStates.TelemetryObservationIdentityStateRow
@@ -107,7 +108,7 @@ defmodule Cadence.TestSupport.ObservationIdentityFixtures do
 
     %TelemetryObservationIdentityStateRow{}
     |> TelemetryObservationIdentityStateRow.changeset(attrs)
-    |> Cadence.Repo.insert!()
+    |> Repo.insert!()
   end
 
   @doc "The sample a history backend returns for the envelope's row (with its storage provenance)."
@@ -122,7 +123,7 @@ defmodule Cadence.TestSupport.ObservationIdentityFixtures do
   @spec fetch_sample_fun(pid(), term()) :: (term(), keyword() -> term())
   def fetch_sample_fun(test_pid, result) do
     fn query, _opts ->
-      send(test_pid, {:fetch_sample, query, Cadence.Repo.in_transaction?()})
+      send(test_pid, {:fetch_sample, query, Repo.in_transaction?()})
       result
     end
   end

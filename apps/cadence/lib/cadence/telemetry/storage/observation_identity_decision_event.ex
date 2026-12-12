@@ -6,7 +6,7 @@ defmodule Cadence.Telemetry.Storage.ObservationIdentityDecisionEvent do
   question. These events preserve why and when that projection changed.
   """
 
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
   alias Cadence.Telemetry.Storage.WriteContext
 
   @type decision :: :mark_canonical | :mark_conflict | :mark_superseded | :mark_advisory

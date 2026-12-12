@@ -1,8 +1,8 @@
 defmodule Cadence.JobsRunnerTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Jobs.Job
-  alias Cadence.Jobs.Runner
+  alias Cadence.Platform.Jobs.Job
+  alias Cadence.Platform.Jobs.Runner
 
   test "routes a job through the injected handler snapshot" do
     job = job(:catalog_import_run, "catalog-run-alpha")

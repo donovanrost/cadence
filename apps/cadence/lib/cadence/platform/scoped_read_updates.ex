@@ -1,7 +1,7 @@
 defmodule Cadence.Platform.ScopedReadUpdates do
   @moduledoc "Scoped read invalidations shared by management and execution transaction owners."
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   @pubsub Cadence.PubSub
 
   def subscribe(event, organization_id, mission_id) when is_atom(event),

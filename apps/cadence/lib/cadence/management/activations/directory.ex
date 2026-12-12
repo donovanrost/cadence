@@ -15,8 +15,8 @@ defmodule Cadence.Management.Activations.Directory do
     ActivationRequestRow
   }
 
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
 
   @page 25
 

@@ -10,8 +10,8 @@ defmodule Cadence.Accounts.AccountEvents do
   import Ecto.Query
 
   alias Cadence.Accounts.AccountEventRow
-  alias Cadence.Ids
-  alias Cadence.Repo
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Repo
 
   @actions ~w(password_changed session_signed_out other_sessions_signed_out)
 

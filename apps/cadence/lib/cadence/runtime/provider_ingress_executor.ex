@@ -14,8 +14,8 @@ defmodule Cadence.Runtime.ProviderIngressExecutor do
 
   alias Cadence.Ingress.RawEvidence
   alias Cadence.IngressJournal.IngestTelemetry
-  alias Cadence.Observability
-  alias Cadence.Observability.AsyncContext
+  alias Cadence.Platform.Observability
+  alias Cadence.Platform.Observability.AsyncContext
   alias Cadence.Runtime, as: RuntimeBoundary
   alias Cadence.Runtime.{IngressEvidence, IngressPersistenceProjector, ProcessedIngressBatch}
   alias Cadence.Runtime.ProviderIngressExecutor.Instrumentation

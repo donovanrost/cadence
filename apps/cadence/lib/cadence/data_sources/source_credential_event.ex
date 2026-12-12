@@ -3,7 +3,7 @@ defmodule Cadence.DataSources.SourceCredentialEvent do
   Append-only lifecycle event for a source credential reference.
   """
 
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type event_type :: :registered | :rotated | :enabled | :disabled
   @type status :: :active | :disabled

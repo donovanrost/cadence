@@ -17,7 +17,7 @@ defmodule Cadence.Reads.AlarmEpisodes.Triggers do
 
   import Ecto.Query
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @spec put(binary(), binary(), [map()]) :: [map()]
   def put(org, mission, episodes) do

@@ -26,7 +26,7 @@ defmodule Cadence.MissionModels.CompositionApproval do
 
   alias Cadence.Catalog
   alias Cadence.MissionModels.{Compositions, RevisionLayerRow, RevisionRow}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc """
   The composition that names `revision_id`, when every one of its imported layers comes from a

@@ -23,8 +23,8 @@ defmodule Cadence.Comms.ListenClaims do
 
   alias Cadence.Comms.{ListenEndpoint, ListenerChoice, TransportRow}
   alias Cadence.Contacts.ProfileStore
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
 
   @loopback_hosts ["localhost", "127.0.0.1"]
 

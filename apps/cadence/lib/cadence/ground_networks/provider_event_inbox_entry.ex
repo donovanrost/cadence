@@ -1,8 +1,8 @@
 defmodule Cadence.GroundNetworks.ProviderEventInboxEntry do
   @moduledoc "Immutable provider event delivery plus mutable processing state."
 
-  alias Cadence.Ids
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @states [:received, :processing, :processed, :quarantined, :reprocessing]
 

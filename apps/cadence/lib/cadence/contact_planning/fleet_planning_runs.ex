@@ -4,6 +4,7 @@ defmodule Cadence.ContactPlanning.FleetPlanningRuns do
   import Ecto.Query
 
   alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Platform.Ids
 
   alias Cadence.ContactPlanning.PlanUpdates
 
@@ -27,8 +28,8 @@ defmodule Cadence.ContactPlanning.FleetPlanningRuns do
     FleetPlanningScoreDocumentRow
   }
 
-  alias Cadence.Persistence.{BulkInsert, JsonDocument}
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.{BulkInsert, JsonDocument}
+  alias Cadence.Platform.Repo
 
   @algorithm_key "deterministic_bounded_greedy"
   @algorithm_version 1
@@ -692,7 +693,7 @@ defmodule Cadence.ContactPlanning.FleetPlanningRuns do
     run =
       FleetPlanningRun.new(%{
         fleet_planning_run_id:
-          value(attrs, :fleet_planning_run_id, Cadence.Ids.new("fleet_planning_run")),
+          value(attrs, :fleet_planning_run_id, Ids.new("fleet_planning_run")),
         organization_id: organization_id,
         mission_id: mission_id,
         lifecycle_state: :queued,

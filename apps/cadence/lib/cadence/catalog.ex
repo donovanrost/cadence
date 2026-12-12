@@ -28,13 +28,13 @@ defmodule Cadence.Catalog do
     TelemetryBinding
   }
 
-  alias Cadence.Jobs
   alias Cadence.Missions
   alias Cadence.OperationalEvents
   alias Cadence.OperationalEvents.Event, as: OperationalEvent
   alias Cadence.Platform.EventBus
+  alias Cadence.Platform.Jobs
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc """
   The binding rule id a packet observation of `spacecraft_id` carries, decoded by `producer_id`

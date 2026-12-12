@@ -2,7 +2,7 @@ defmodule CadenceWeb.Console.JobOutcomeUnknownAPITest do
   @moduledoc "U54 over HTTP: retry needs the confirmation (202 with the run), close needs a note."
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Jobs
+  alias Cadence.Platform.Jobs
   alias CadenceWeb.TestFixtures
 
   setup do

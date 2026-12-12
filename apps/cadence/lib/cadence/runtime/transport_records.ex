@@ -7,7 +7,7 @@ defmodule Cadence.Runtime.TransportRecords do
 
   import Ecto.Query
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   alias Cadence.Runtime.{TransportActionRequest, TransportCapabilityRecord, TransportTimerEvent}
 

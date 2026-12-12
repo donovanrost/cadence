@@ -19,7 +19,7 @@ defmodule Cadence.Catalog.CompositionPins do
   }
 
   alias Cadence.MissionModels.RevisionLayerRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc "The catalog revision's one-layer composition at '/', when it exists in the tenant."
   @spec for_catalog_revision(binary(), binary(), binary()) :: {:ok, binary()} | {:error, :none}

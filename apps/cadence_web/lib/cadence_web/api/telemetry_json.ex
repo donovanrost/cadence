@@ -3,7 +3,7 @@ defmodule CadenceWeb.API.TelemetryJSON do
 
   alias Cadence.ApplicationDispatch.{DispatchDecision, WorkItem}
   alias Cadence.Ingress.RawEvidence
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Protocol.{PacketRecord, ProtocolAnomaly, TransferFrameRecord}
   alias Cadence.Telemetry.Sample
 

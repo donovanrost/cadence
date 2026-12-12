@@ -4,7 +4,7 @@ defmodule Cadence.Management.Contacts.Store.PlanDemandCounts do
   import Ecto.Query
 
   alias Cadence.Management.Contacts.Store.ContactRequirementVersionRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   def load(org, mission, evaluations, unmet) do
     grouped = per_spacecraft(org, mission, evaluations)

@@ -3,7 +3,7 @@ defmodule Cadence.DerivedTelemetry.Run do
   Summary of one derived telemetry evaluation run.
   """
 
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type status :: :running | :completed | :failed
 

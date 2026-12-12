@@ -21,8 +21,8 @@ defmodule Cadence.MissionModels do
     RuntimePlanRow
   }
 
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
 
   @doc "Builds the exact revision and compiled-plan identity manifest for activation requests."
   def manifest(revision, plans) do

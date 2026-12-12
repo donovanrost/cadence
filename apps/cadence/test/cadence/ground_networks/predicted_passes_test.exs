@@ -10,9 +10,9 @@ defmodule Cadence.GroundNetworks.PredictedPassesTest do
   alias Cadence.Comms.{GroundStation, GroundStationStore, StationLocations}
   alias Cadence.GroundNetworks.{ElementSets, PredictedPasses}
   alias Cadence.GroundNetworks.PredictedPasses.{PredictedPassRow, Store}
-  alias Cadence.Jobs.BackgroundJobRow
+  alias Cadence.Platform.Jobs.BackgroundJobRow
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Repo
   alias Cadence.SpacecraftStore
   alias Cadence.SpacecraftStore.SpacecraftRow
 

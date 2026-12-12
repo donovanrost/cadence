@@ -2,7 +2,7 @@ defmodule Cadence.Commanding.QueueLaneSequence do
   @moduledoc "Allocates durable lane order while the enqueue transaction retains its lane lock."
   import Ecto.Query
   alias Cadence.Commanding.{CommandQueueEntryRow, QueueLaneLock}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @maximum_sequence 9_223_372_036_854_775_807
 

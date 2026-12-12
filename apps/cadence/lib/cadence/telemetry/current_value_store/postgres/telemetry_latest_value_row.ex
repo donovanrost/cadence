@@ -5,8 +5,8 @@ defmodule Cadence.Telemetry.CurrentValueStore.Postgres.TelemetryLatestValueRow d
 
   import Ecto.Changeset
 
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Persistence.OrganizationScope
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.OrganizationScope
   alias Cadence.Telemetry.{Sample, SourceFilters}
 
   @mission_scope_key "__mission__"

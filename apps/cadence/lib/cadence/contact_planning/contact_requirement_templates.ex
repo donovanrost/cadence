@@ -3,6 +3,7 @@ defmodule Cadence.ContactPlanning.ContactRequirementTemplates do
 
   import Ecto.Query
 
+  alias Cadence.Platform.Ids
   alias Ecto.{Changeset, Multi}
 
   alias Cadence.Auth.{Policy, Scope}
@@ -29,7 +30,7 @@ defmodule Cadence.ContactPlanning.ContactRequirementTemplates do
     ContactRequirementTemplateVersionRow
   }
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @document_limit 64 * 1_024
 
@@ -78,7 +79,7 @@ defmodule Cadence.ContactPlanning.ContactRequirementTemplates do
            value(
              attrs,
              :contact_requirement_template_id,
-             Cadence.Ids.new("contact_requirement_template")
+             Ids.new("contact_requirement_template")
            ),
          {:ok, version} <-
            build_version(
@@ -680,7 +681,7 @@ defmodule Cadence.ContactPlanning.ContactRequirementTemplates do
     {:ok,
      ContactRequirementTemplateVersion.new(
        attrs
-       |> Map.put(:contact_requirement_template_version_id, Cadence.Ids.new("template_version"))
+       |> Map.put(:contact_requirement_template_version_id, Ids.new("template_version"))
        |> Map.put(:contact_requirement_template_id, template_id)
        |> Map.put(:organization_id, organization_id)
        |> Map.put(:mission_id, mission_id)

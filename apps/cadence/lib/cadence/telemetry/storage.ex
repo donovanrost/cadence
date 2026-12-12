@@ -7,8 +7,8 @@ defmodule Cadence.Telemetry.Storage do
   """
 
   alias Cadence.Ingress.RawEvidence
-  alias Cadence.Persistence.OrganizationScope
   alias Cadence.Platform.EventBus
+  alias Cadence.Platform.Persistence.OrganizationScope
   alias Cadence.Projections.DataSources.Watermarks, as: SourceWatermarks
 
   alias Cadence.Telemetry.Storage.{

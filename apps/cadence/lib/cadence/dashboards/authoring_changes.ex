@@ -9,6 +9,8 @@ defmodule Cadence.Dashboards.AuthoringChanges do
     Section
   }
 
+  alias Cadence.Platform.Ids
+
   def apply(document, "rename", fields),
     do:
       {:ok,
@@ -19,7 +21,7 @@ defmodule Cadence.Dashboards.AuthoringChanges do
        }, %{}}
 
   def apply(document, "add_section", fields) do
-    id = fields["section_id"] || Cadence.Ids.new("dash_section")
+    id = fields["section_id"] || Ids.new("dash_section")
 
     cond do
       length(document.sections) >= 64 ->

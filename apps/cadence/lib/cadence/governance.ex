@@ -37,8 +37,8 @@ defmodule Cadence.Governance do
   alias Cadence.Governance.Persistence, as: GovernancePersistence
   alias Cadence.Management.Comms.SourceEndpointReferences
   alias Cadence.Missions
-  alias Cadence.Persistence.OrganizationScope
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.Repo
   alias Cadence.Telemetry.{FieldDefinition, PacketDefinition}
 
   @spec persist_binding_set(binary(), BindingSet.t()) :: {:ok, BindingSet.t()} | {:error, term()}

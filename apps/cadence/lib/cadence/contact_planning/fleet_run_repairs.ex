@@ -11,7 +11,7 @@ defmodule Cadence.ContactPlanning.FleetRunRepairs do
     FleetStartProjection
   }
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   def review(scope, snapshot) do
     run = snapshot.run

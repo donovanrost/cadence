@@ -4,7 +4,7 @@ defmodule Cadence.ApplicationDispatch.BindingRule do
   """
 
   alias Cadence.ApplicationDispatch.{CapabilityConfig, Selector}
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
   alias Cadence.Telemetry.PacketDefinition
 
   @type fanout_mode :: :exclusive | :multi

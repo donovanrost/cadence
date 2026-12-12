@@ -7,9 +7,9 @@ defmodule CadenceWeb.Console.ObservationAPITest do
 
   alias Cadence.Ingress.RawEvidence
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.Platform.Repo
   alias Cadence.Protocol.PacketRecord
   alias Cadence.Protocol.RecordArchive.Postgres.PacketRecordRow
-  alias Cadence.Repo
   alias Cadence.Telemetry.HistoryStore
   alias Cadence.Telemetry.SampleRecords
   alias Cadence.Telemetry.Storage.ObservationIdentityStates.TelemetryObservationIdentityStateRow
@@ -289,7 +289,7 @@ defmodule CadenceWeb.Console.ObservationAPITest do
   end
 
   describe "a boolean or text point over time (#696)" do
-    alias Cadence.Persistence.JsonDocument
+    alias Cadence.Platform.Persistence.JsonDocument
     alias Cadence.Reads.PointHistory
     alias CadenceWeb.Console.PointJSON
 

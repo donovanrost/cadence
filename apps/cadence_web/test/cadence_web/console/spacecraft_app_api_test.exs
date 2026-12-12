@@ -9,6 +9,7 @@ defmodule CadenceWeb.Console.SpacecraftAppAPITest do
   alias Cadence.Auth.Scope
   alias Cadence.Catalog.ConfigurationReviews
   alias Cadence.Management.Activations
+  alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -120,7 +121,7 @@ defmodule CadenceWeb.Console.SpacecraftAppAPITest do
 
     id = c.user.user_id
 
-    Cadence.Repo.update_all(
+    Repo.update_all(
       from(u in Cadence.Accounts.UserRow, where: u.user_id == ^id),
       set: [display_name: ""]
     )
@@ -161,7 +162,7 @@ defmodule CadenceWeb.Console.SpacecraftAppAPITest do
 
     leaver_id = leaver.user_id
 
-    Cadence.Repo.update_all(
+    Repo.update_all(
       from(m in Cadence.Accounts.OrganizationMembershipRow, where: m.user_id == ^leaver_id),
       set: [lifecycle_state: "revoked"]
     )

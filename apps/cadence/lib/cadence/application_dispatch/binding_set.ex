@@ -12,8 +12,8 @@ defmodule Cadence.ApplicationDispatch.BindingSet do
     SelectorScope
   }
 
-  alias Cadence.Ids
   alias Cadence.Platform.ContentBasis
+  alias Cadence.Platform.Ids
   alias Cadence.Telemetry.{FieldDefinition, PacketDefinition}
 
   @basis_version 1

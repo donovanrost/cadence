@@ -14,8 +14,8 @@ defmodule Cadence.SpacecraftType do
   not here.
   """
 
-  alias Cadence.Ids
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @type lifecycle_state :: :active | :deleted
   @type downlink_protocol :: :tm | :aos | :uslp

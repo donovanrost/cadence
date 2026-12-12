@@ -18,7 +18,7 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
   alias Cadence.Missions.Mission
   alias Cadence.Organizations
   alias Cadence.Organizations.Organization
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.Telemetry.Sample
 
   alias Cadence.Telemetry.Storage.{

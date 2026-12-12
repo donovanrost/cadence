@@ -7,7 +7,7 @@ defmodule Cadence.Telemetry.Storage.QuestDB.ObservationProvenanceTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Catalog
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Telemetry.Sample
   alias Cadence.Telemetry.Storage.{ObservationEnvelope, WriteContext}
 

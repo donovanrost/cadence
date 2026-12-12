@@ -10,7 +10,7 @@ defmodule Cadence.Control.Providers.EphemerisUploadsTest do
 
   alias Cadence.Control.Providers.EphemerisUploads
   alias Cadence.GroundNetworks.{EphemerisStates, ProviderCapabilities}
-  alias Cadence.Jobs
+  alias Cadence.Platform.Jobs
 
   @now ~U[2026-11-28 12:00:00.000000Z]
 

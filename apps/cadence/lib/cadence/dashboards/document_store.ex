@@ -28,7 +28,7 @@ defmodule Cadence.Dashboards.DocumentStore do
   alias Cadence.Missions
   alias Cadence.Platform.ScopedReadUpdates
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @spec persist_document(binary(), Document.t()) :: {:ok, Document.t()} | {:error, term()}
   # `opts`: `:created_by`, the actor of the first version (else the document's metadata

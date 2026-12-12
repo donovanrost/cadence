@@ -8,7 +8,7 @@ defmodule Cadence.DataSources.DeploymentStatus do
   """
 
   alias Cadence.DataSources.DataSource
-  alias Cadence.Jobs.Job
+  alias Cadence.Platform.Jobs.Job
 
   @type status :: :planned | :queued | :provisioning | :ready | :failed | :external | :unknown
   @type mode :: :managed_questdb | :byo_tsdb | :unknown

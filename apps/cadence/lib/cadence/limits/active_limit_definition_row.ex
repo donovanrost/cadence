@@ -6,7 +6,7 @@ defmodule Cadence.Limits.ActiveLimitDefinitionRow do
   import Ecto.Changeset
 
   alias Cadence.Limits.ActiveDefinition
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:definition_activation_key, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

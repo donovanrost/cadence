@@ -7,6 +7,7 @@ defmodule Cadence.Dashboards.DocumentCodec do
   """
 
   alias Cadence.Dashboards.Document
+  alias Cadence.Platform.Ids
 
   @current_schema_version 1
 
@@ -115,7 +116,7 @@ defmodule Cadence.Dashboards.DocumentCodec do
 
     %Document{
       source
-      | dashboard_id: Cadence.Ids.new("ops_dashboard"),
+      | dashboard_id: Ids.new("ops_dashboard"),
         organization_id: organization_id,
         mission_id: mission_id,
         name: Keyword.fetch!(opts, :name),

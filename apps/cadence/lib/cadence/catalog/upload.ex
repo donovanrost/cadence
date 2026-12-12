@@ -5,7 +5,7 @@ defmodule Cadence.Catalog.Upload do
   alias Cadence.Catalog
   alias Cadence.Catalog.{Actor, Artifact, Registry}
   alias Cadence.Missions
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @max_bytes 52_428_800
   def max_bytes, do: @max_bytes

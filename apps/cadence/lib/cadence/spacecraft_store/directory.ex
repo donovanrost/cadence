@@ -6,7 +6,7 @@ defmodule Cadence.SpacecraftStore.Directory do
 
   import Ecto.Query
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.Spacecraft
   alias Cadence.SpacecraftStore.SpacecraftRow
 

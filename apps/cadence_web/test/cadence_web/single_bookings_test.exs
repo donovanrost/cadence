@@ -6,8 +6,8 @@ defmodule CadenceWeb.SingleBookingsTest do
   alias Cadence.ContactPlanning.OpportunityCapability
   alias Cadence.Contacts.{ProviderReservations, SingleBookings}
   alias Cadence.ContactScheduleFixtures, as: Fixtures
-  alias Cadence.Jobs
-  alias Cadence.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.TestSupport.FakeProviderClient
   alias CadenceWeb.TestFixtures
 

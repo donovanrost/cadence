@@ -33,7 +33,8 @@ defmodule Cadence.Contacts.ProviderChangeApprovalsTest do
     ProviderReservationRow
   }
 
-  alias Cadence.{ProviderChangeFixtures, Repo}
+  alias Cadence.Platform.Repo
+  alias Cadence.ProviderChangeFixtures
 
   test "an organization admin approves the exact proposal and appends one revision" do
     context = pending_change()

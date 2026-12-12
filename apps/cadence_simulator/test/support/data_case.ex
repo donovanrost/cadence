@@ -12,7 +12,7 @@ defmodule CadenceSimulator.DataCase do
 
   using do
     quote do
-      alias Cadence.Repo
+      alias Cadence.Platform.Repo
 
       import Ecto
       import Ecto.Changeset
@@ -43,11 +43,11 @@ defmodule CadenceSimulator.DataCase do
   defp start_owner_with_retry!(opts, attempts \\ 20)
 
   defp start_owner_with_retry!(_opts, 0) do
-    raise "Cadence.Repo sandbox owner did not start in time"
+    raise "Cadence.Platform.Repo sandbox owner did not start in time"
   end
 
   defp start_owner_with_retry!(opts, attempts) do
-    Sandbox.start_owner!(Cadence.Repo, opts)
+    Sandbox.start_owner!(Cadence.Platform.Repo, opts)
   rescue
     MatchError ->
       retry_start_owner(opts, attempts)

@@ -23,7 +23,7 @@ defmodule Cadence.Control.ActivationPreflightTest do
   alias Cadence.MissionModelFixtures
   alias Cadence.MissionModels
   alias Cadence.MissionModels.RevisionRow
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Runtime
 
   @organization_id "org-activation-preflight"

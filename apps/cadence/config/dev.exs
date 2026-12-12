@@ -15,7 +15,7 @@ config :cadence, :ingress_journal,
   early_reclaim_to: 0.95,
   disk_emergency_free_bytes: 10 * 1_024 * 1_024 * 1_024
 
-config :cadence, Cadence.Repo,
+config :cadence, Cadence.Platform.Repo,
   username: "postgres",
   password: "postgres",
   hostname: "localhost",

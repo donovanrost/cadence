@@ -5,9 +5,9 @@ defmodule CadenceWeb.Console.NoOrganizationSessionTest do
   use CadenceWeb.ConnCase, async: true
   alias Cadence.Accounts
   alias Cadence.Accounts.OrganizationInvitationRow
-  alias Cadence.Notifications
-  alias Cadence.Notifications.Notification
-  alias Cadence.Repo
+  alias Cadence.Platform.Notifications
+  alias Cadence.Platform.Notifications.Notification
+  alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 
   test "a user without invitations has none counted" do

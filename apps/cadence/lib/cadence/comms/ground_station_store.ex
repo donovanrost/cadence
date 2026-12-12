@@ -7,8 +7,8 @@ defmodule Cadence.Comms.GroundStationStore do
 
   alias Cadence.Comms.{GroundStation, GroundStationRow}
   alias Cadence.Missions
-  alias Cadence.Persistence.{BulkLookup, JsonDocument}
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.{BulkLookup, JsonDocument}
+  alias Cadence.Platform.Repo
 
   @spec persist_ground_station(binary(), GroundStation.t()) ::
           {:ok, GroundStation.t()} | {:error, term()}

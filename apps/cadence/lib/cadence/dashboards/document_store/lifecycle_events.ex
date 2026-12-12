@@ -8,7 +8,7 @@ defmodule Cadence.Dashboards.DocumentStore.LifecycleEvents do
   alias Cadence.Dashboards.DocumentStore.LifecycleEventRow, as: DashboardLifecycleEventRow
   alias Cadence.OperationalEvents
   alias Cadence.OperationalEvents.Event, as: OperationalEvent
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Ecto.Changeset
 
   @spec list_lifecycle_events(binary(), binary(), binary()) :: [LifecycleEvent.t()]

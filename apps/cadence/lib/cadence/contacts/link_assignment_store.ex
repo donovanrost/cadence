@@ -13,10 +13,10 @@ defmodule Cadence.Contacts.LinkAssignmentStore do
   alias Cadence.Contacts.PathTemplate
   alias Cadence.Contacts.PathTemplateStore
   alias Cadence.Contacts.ProfileStore
-  alias Cadence.Listing
   alias Cadence.Missions
-  alias Cadence.Persistence.{BulkInsert, BulkLookup, JsonDocument}
-  alias Cadence.Repo
+  alias Cadence.Platform.Listing
+  alias Cadence.Platform.Persistence.{BulkInsert, BulkLookup, JsonDocument}
+  alias Cadence.Platform.Repo
   alias Cadence.SourceEndpoints
   alias Cadence.SpacecraftStore
 

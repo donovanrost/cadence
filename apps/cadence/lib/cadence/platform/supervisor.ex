@@ -3,7 +3,8 @@ defmodule Cadence.Platform.Supervisor do
 
   use Supervisor
 
-  alias Cadence.Platform.{EventBus, RootComposition}
+  alias Cadence.Platform.EventBus
+  alias Cadence.RootComposition
 
   def child_spec(opts) do
     composition = root_composition(opts)

@@ -39,7 +39,7 @@ defmodule Cadence.Control.UplinkSessionQualificationTest do
 
     {:ok, gate} = SessionReadiness.start_link(policy: Policy)
     # The policy reads the booking from inside the gate process.
-    Sandbox.allow(Cadence.Repo, self(), gate)
+    Sandbox.allow(Cadence.Platform.Repo, self(), gate)
 
     basis = %{
       adapter_key: :tcp_socket,

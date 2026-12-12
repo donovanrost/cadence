@@ -5,7 +5,7 @@ defmodule Mix.Tasks.Cadence.Scale.Run do
       mix cadence.scale.run --duration 600 --label peak-1000 [--node cadence_3] [--module Mod]
 
   Connects to the worktree's node (`cadence_<CADENCE_DEV_SLOT>`, cookie `CADENCE_ERLANG_COOKIE`,
-  both set by `dev/stack env`), starts `Cadence.Observability.ScaleSampler` there, waits
+  both set by `dev/stack env`), starts `Cadence.Platform.Observability.ScaleSampler` there, waits
   `--duration` seconds and stops it. The node writes a JSON line with the elapsed time for
   each sample to `var/scale/<utc>-<label>.jsonl`. This task writes the run summary beside it
   as `.summary.json` and prints counter totals and per-second rate percentiles.
@@ -87,7 +87,7 @@ defmodule Mix.Tasks.Cadence.Scale.Run do
         Mix.raise(
           "A scale sampler is already running on #{node}. It stops when its runner exits or at " <>
             "its deadline; wait for it, or stop it with " <>
-            "`:rpc.call(:\"#{node}\", Cadence.Observability.ScaleSampler, :stop, [])`."
+            "`:rpc.call(:\"#{node}\", Cadence.Platform.Observability.ScaleSampler, :stop, [])`."
         )
 
       {:error, reason} ->
@@ -101,7 +101,7 @@ defmodule Mix.Tasks.Cadence.Scale.Run do
         workload.()
       catch
         kind, reason ->
-          :rpc.call(node, Cadence.Observability.ScaleSampler, :stop, [], 60_000)
+          :rpc.call(node, Cadence.Platform.Observability.ScaleSampler, :stop, [], 60_000)
           :erlang.raise(kind, reason, __STACKTRACE__)
       end
 
@@ -210,7 +210,7 @@ defmodule Mix.Tasks.Cadence.Scale.Run do
   end
 
   defp rpc!(node, function, args) do
-    case :rpc.call(node, Cadence.Observability.ScaleSampler, function, args, 60_000) do
+    case :rpc.call(node, Cadence.Platform.Observability.ScaleSampler, function, args, 60_000) do
       {:badrpc, reason} ->
         Mix.raise("ScaleSampler.#{function} failed on #{node}: #{inspect(reason)}")
 

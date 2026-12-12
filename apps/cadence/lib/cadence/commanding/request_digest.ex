@@ -13,7 +13,7 @@ defmodule Cadence.Commanding.RequestDigest do
   Version 3 (#708): the request's group (`command_group_id`, `group_slot`) is reviewed with it. Version 2 carried the group inside `metadata["group"]`.
   """
   alias Cadence.Commanding.CommandRequest
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @basis_version 3
   @basis ~w(command_request_id organization_id mission_id source_endpoint_ref

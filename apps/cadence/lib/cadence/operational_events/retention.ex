@@ -33,11 +33,11 @@ defmodule Cadence.OperationalEvents.Retention do
   transaction holds, and says `:more` until the last class is done.
   """
 
-  @behaviour Cadence.Persistence.Retention.Rule
+  @behaviour Cadence.Platform.Persistence.Retention.Rule
 
   alias Cadence.OperationalEvents
-  alias Cadence.Persistence.Retention
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.Retention
+  alias Cadence.Platform.Repo
 
   @runtime ~w(managed_action_requested managed_capability_initialized managed_capability_record_handled
               managed_capability_timer_handled managed_timer_canceled managed_timer_fired

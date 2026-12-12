@@ -6,7 +6,7 @@ defmodule Cadence.Missions.MissionRow do
   import Ecto.Changeset
 
   alias Cadence.Missions.Mission
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:mission_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

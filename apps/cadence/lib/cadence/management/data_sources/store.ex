@@ -30,9 +30,9 @@ defmodule Cadence.Management.DataSources.Store do
 
   alias Cadence.OperationalEvents
   alias Cadence.OperationalEvents.Event, as: OperationalEvent
-  alias Cadence.Persistence.JsonDocument
   alias Cadence.Platform.EventBus
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
   alias Ecto.Changeset
 
   @default_data_source_id "managed_questdb_primary"

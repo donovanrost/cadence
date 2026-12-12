@@ -2,7 +2,7 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutionItem do
   @moduledoc "Durable execution state for one approved Contact Plan selection."
 
   import Cadence.Platform.Params, only: [optional_string!: 2]
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @states [:pending, :requesting, :reserved, :uncertain, :rejected, :failed, :skipped]
 

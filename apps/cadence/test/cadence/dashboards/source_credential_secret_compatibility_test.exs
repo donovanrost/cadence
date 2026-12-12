@@ -8,7 +8,7 @@ defmodule Cadence.Dashboards.SourceCredentialSecretCompatibilityTest do
     SecretMaterialResolver
   }
 
-  alias Cadence.Secrets.MaterialPolicy
+  alias Cadence.Platform.Secrets.MaterialPolicy
 
   @organization_id "org-source-credentials"
   @mission_id "mission-source-credentials"

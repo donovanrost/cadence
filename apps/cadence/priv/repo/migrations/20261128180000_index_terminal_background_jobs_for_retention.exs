@@ -2,7 +2,7 @@ defmodule Cadence.Repo.Migrations.IndexTerminalBackgroundJobsForRetention do
   use Ecto.Migration
 
   def change do
-    # Match Cadence.Jobs.Retention's terminal statuses and its #976 workflow exemption.
+    # Match Cadence.Platform.Jobs.Retention's terminal statuses and its #976 workflow exemption.
     create(
       index(:background_jobs, [:completed_at, :job_id],
         where:

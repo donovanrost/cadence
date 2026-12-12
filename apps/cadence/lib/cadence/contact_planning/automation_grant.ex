@@ -18,8 +18,8 @@ defmodule Cadence.ContactPlanning.AutomationGrant do
 
   import Cadence.Platform.Params, only: [optional_string!: 2]
   alias Cadence.ContactPlanning.ContentHash
-  alias Cadence.Ids
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @actions [:plan, :repair, :submit, :approve, :execute]
   @states [:proposed, :active, :suspended, :rejected, :revoked, :withdrawn]

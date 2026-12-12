@@ -4,8 +4,8 @@ defmodule Cadence.Configuration.ChangeSetStore do
   import Ecto.Query
 
   alias Cadence.Configuration.{ChangeRow, ChangeSetRow, OpRow, ReviewRow}
-  alias Cadence.Ids
-  alias Cadence.Repo
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Repo
 
   # The states that make a set its lane's active one (U108): a configuration set is active while
   # open or in review (it freezes in review); a monitoring set only while open, so review never

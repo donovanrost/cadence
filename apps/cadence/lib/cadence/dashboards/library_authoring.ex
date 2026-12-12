@@ -10,6 +10,8 @@ defmodule Cadence.Dashboards.LibraryAuthoring do
     Placement
   }
 
+  alias Cadence.Platform.Ids
+
   def execute(scope, mission, event, input) do
     with :ok <- Authoring.authorize(scope, mission),
          {:ok, command} <- LibraryInput.admit(event, input) do
@@ -72,7 +74,7 @@ defmodule Cadence.Dashboards.LibraryAuthoring do
          :ok <- observed(document, command["expected_version"]),
          true <- length(document.placements) < 1024 do
       placement = %Placement{
-        placement_id: Cadence.Ids.new("dash_placement"),
+        placement_id: Ids.new("dash_placement"),
         content_kind: :library,
         library_widget_id: command["item_id"],
         library_version: command["version"],

@@ -4,8 +4,8 @@ defmodule Cadence.Governance.DerivedDefinitions do
   alias Cadence.DerivedTelemetry.Definition
   alias Cadence.Governance.GovernedDerivedTelemetryDefinitionRow, as: Row
   alias Cadence.Missions
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.SaveTrail
-  alias Cadence.Repo
   alias Ecto.Adapters.SQL
 
   def persist(%Definition{} = definition) do

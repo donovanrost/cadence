@@ -1,6 +1,6 @@
 defmodule Cadence.Commanding.QueueLaneLock do
   @moduledoc "Serializes queue ordering and release admission within one database transaction."
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Ecto.Adapters.SQL
 
   @spec acquire(binary(), binary(), binary()) :: :ok

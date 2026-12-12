@@ -14,7 +14,7 @@ defmodule Cadence.Comms.TransportStoreTest do
   alias Cadence.GroundNetworks
   alias Cadence.GroundNetworks.{MissionProvider, ProviderAudit}
   alias Cadence.Management.Transports
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   describe "TCP transport kind" do
     test "normalizes and summarizes TCP config" do

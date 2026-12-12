@@ -8,9 +8,9 @@ defmodule CadenceWeb.Console.ProtocolAnomalyAPITest do
 
   alias Cadence.Ingress.RawEvidence
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.Platform.Repo
   alias Cadence.Protocol.PacketRecord
   alias Cadence.Protocol.RecordArchive.Postgres.PacketRecordRow
-  alias Cadence.Repo
   alias Cadence.Telemetry.SampleRecords
   alias Cadence.TestSupport.PhysicalSampleFixtures
   alias CadenceWeb.TestFixtures

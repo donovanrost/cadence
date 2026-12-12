@@ -12,7 +12,7 @@ defmodule Cadence.Control.PlanningGrantDecisions do
   alias Cadence.ContactPlanning.GrantSeparation
   alias Cadence.Control.PlanningGrants
   alias Cadence.Governance.ActivationPolicy
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc "Approves the proposal read at `sha256`: `{:ok, {:decided | :replayed, row}}`."
   @spec approve(Scope.t(), binary(), binary(), map()) :: {:ok, tuple()} | {:error, term()}

@@ -2,7 +2,7 @@ defmodule Cadence.ContactPlanning.ContactPlanningSearch do
   @moduledoc "Durable outcome for one exact provider route considered by a planning run."
 
   import Cadence.Platform.Params, only: [optional_string!: 2]
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @outcomes [
     :succeeded_with_results,

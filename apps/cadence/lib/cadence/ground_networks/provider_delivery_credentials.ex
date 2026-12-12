@@ -12,9 +12,9 @@ defmodule Cadence.GroundNetworks.ProviderDeliveryCredentials do
   alias Cadence.GroundNetworks.{MissionProviders, ProviderAccountGrants, ProviderAccounts}
   alias Cadence.GroundNetworks.{ProviderAudit, ProviderAuditEntry}
   alias Cadence.GroundNetworks.ProviderDeliveryCredentials.{CredentialRow, GenerationRow, Issuer}
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Repo
 
   @overlap_hours 24
   @reason_codes %{

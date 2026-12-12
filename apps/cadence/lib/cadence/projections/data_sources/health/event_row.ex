@@ -6,7 +6,7 @@ defmodule Cadence.Projections.DataSources.Health.EventRow do
   import Ecto.Changeset
 
   alias Cadence.DataSources.SourceHealthEvent
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:source_health_event_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

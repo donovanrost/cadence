@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.MissionEventsRuntimeTest do
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.ApplicationDispatch.{
     BindingRule,
@@ -12,12 +12,12 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
 
   alias Cadence.Contacts.{Path, ScheduledContact}
   alias Cadence.Ingress.RawEvidence
-  alias Cadence.Jobs
   alias Cadence.Limits.Definition, as: LimitDefinition
+  alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Repo
   alias Cadence.Projections.MissionEvents
   alias Cadence.Projections.MissionEvents.Store.MissionEventRow
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
-  alias Cadence.Repo
   alias Cadence.Runtime
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
@@ -233,7 +233,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
     assert queued_job.status == :queued
     assert queued_job.job_type == :mission_event_rebuild
 
-    [claimed_job] = Cadence.Jobs.claim_jobs(1)
+    [claimed_job] = Jobs.claim_jobs(1)
     assert claimed_job.job_id == queued_job.job_id
 
     assert {:ok, completed_job} = JobRunner.run_job(claimed_job.job_id)

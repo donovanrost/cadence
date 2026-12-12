@@ -2,6 +2,8 @@ defmodule Cadence.ProtocolArchiveFaultRepo do
   @moduledoc false
   use Agent
 
+  alias Cadence.Platform.Repo
+
   def start_link(opts) do
     Agent.start_link(fn -> %{owner: Keyword.fetch!(opts, :owner), failure: nil} end,
       name: __MODULE__
@@ -18,16 +20,16 @@ defmodule Cadence.ProtocolArchiveFaultRepo do
       send(owner, :archive_write_failed)
       raise failure
     else
-      result = Cadence.Repo.transaction(fun)
+      result = Repo.transaction(fun)
       send(owner, {:archive_write_completed, result})
       result
     end
   end
 
-  defdelegate insert_all(schema, rows, opts), to: Cadence.Repo
-  defdelegate all(query), to: Cadence.Repo
-  defdelegate exists?(query), to: Cadence.Repo
-  defdelegate insert!(struct), to: Cadence.Repo
-  defdelegate update!(changeset), to: Cadence.Repo
-  defdelegate rollback(reason), to: Cadence.Repo
+  defdelegate insert_all(schema, rows, opts), to: Repo
+  defdelegate all(query), to: Repo
+  defdelegate exists?(query), to: Repo
+  defdelegate insert!(struct), to: Repo
+  defdelegate update!(changeset), to: Repo
+  defdelegate rollback(reason), to: Repo
 end

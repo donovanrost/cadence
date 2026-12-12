@@ -19,7 +19,7 @@ defmodule Cadence.Protocol.RecordArchive.QuarantineTest do
         start_supervised!({Cadence.ProtocolArchiveFaultRepo, owner: self()})
         Cadence.ProtocolArchiveFaultRepo
       else
-        Cadence.Repo
+        Cadence.Platform.Repo
       end
 
     policy =
@@ -129,7 +129,7 @@ defmodule Cadence.Protocol.RecordArchive.QuarantineTest do
       end
     end
 
-    opts = [base_path: c.base_path, repo: Cadence.Repo]
+    opts = [base_path: c.base_path, repo: Cadence.Platform.Repo]
 
     assert {:error, :archive_quarantine_full, [%{error_code: "data_rejected", entry: entry}]} =
              PoisonIsolation.persist(FileSystem.new_segment_id(), entries, opts, quarantine)
@@ -152,7 +152,7 @@ defmodule Cadence.Protocol.RecordArchive.QuarantineTest do
         FileSystem.build_entries(good_evidence, [], [good_packet])
 
     quarantine = fn _poisoned -> :ok end
-    opts = [base_path: c.base_path, repo: Cadence.Repo]
+    opts = [base_path: c.base_path, repo: Cadence.Platform.Repo]
 
     assert {:ok,
             %{

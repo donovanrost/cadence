@@ -6,8 +6,8 @@ defmodule Cadence.Projections.MissionEvents.Store.MissionEventRow do
   import Ecto.Changeset
 
   alias Cadence.MissionEvents.Entry
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Persistence.OrganizationScope
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.OrganizationScope
 
   @primary_key {:mission_event_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

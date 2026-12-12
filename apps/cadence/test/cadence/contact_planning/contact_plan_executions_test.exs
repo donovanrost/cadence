@@ -801,7 +801,7 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutionsTest do
           row.contact_plan_id == ^context.plan.contact_plan_id and
             row.lifecycle_state == "pending"
         )
-        |> Cadence.Repo.update_all(set: [lifecycle_state: "reserved"])
+        |> Repo.update_all(set: [lifecycle_state: "reserved"])
 
         reserve_with_response(
           organization_id,

@@ -1,8 +1,8 @@
 defmodule Cadence.GroundNetworks.ProviderAccount do
   @moduledoc "Stable organization-owned ground network Provider Account identity."
 
-  alias Cadence.Ids
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @states [:active, :archived]
   @credential_states [:active, :revoked, :unknown]

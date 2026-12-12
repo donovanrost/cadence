@@ -1,10 +1,10 @@
 defmodule Cadence.Protocol.RecordArchive.Quarantine.RetentionTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Persistence.Retention.Sweeper
+  alias Cadence.Platform.Persistence.Retention.Sweeper
+  alias Cadence.Platform.Repo
   alias Cadence.Protocol.RecordArchive.Quarantine
   alias Cadence.Protocol.RecordArchive.Quarantine.Retention, as: Rule
-  alias Cadence.Repo
   alias Cadence.TestSupport.RetentionLock
 
   @now ~U[2026-11-26 12:00:00.000000Z]

@@ -13,9 +13,9 @@ defmodule CadenceWeb.Console.DataSourceWritesController do
 
   require Logger
 
-  alias Cadence.Jobs
   alias Cadence.Management.DataSources
   alias Cadence.Management.DataSources.Writes
+  alias Cadence.Platform.Jobs
   alias Cadence.Reads.DataSourceDirectory
   alias CadenceWeb.Console.{ConfigJSON, Problem}
   alias CadenceWeb.Console.DataSourceRunError, as: RunError

@@ -3,7 +3,7 @@ defmodule Cadence.Comms.RoutingRuleEvent do
   Append-only event for Routing Rule state changes.
   """
 
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type event_type :: :created | :updated | :enabled | :disabled | :archived | :materialized
 

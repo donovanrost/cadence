@@ -16,7 +16,7 @@ defmodule Cadence.Contacts.ContactSettlement do
   alias Cadence.Contacts.{ContactStore, RealizedContact, ScidMismatch}
   alias Cadence.Contacts.ContactStore.RealizedContactRow
   alias Cadence.Control.Contacts, as: Runtime
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @storage_failure "telemetry_storage_unavailable"
   @max_message_bytes 500

@@ -6,8 +6,8 @@ defmodule Cadence.Commanding.CommandReleaseAttemptRow do
   import Ecto.Changeset
 
   alias Cadence.Commanding.CommandReleaseAttempt
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Persistence.OrganizationScope
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.OrganizationScope
 
   @primary_key {:command_release_attempt_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

@@ -16,9 +16,9 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem do
   alias Cadence.Platform.SegmentArchive.{Identity, Metadata, Segment, Timestamp}
   alias Cadence.Protocol.{Origin, PacketRecord, TransferFrameRecord}
 
+  alias Cadence.Platform.Repo
   alias Cadence.Protocol.RecordArchive.FileSystem.{Index, SegmentRow, Writer}
   alias Cadence.Replay.Scope
-  alias Cadence.Repo
 
   @behaviour Cadence.Protocol.RecordArchive
   @archive_backend "filesystem"

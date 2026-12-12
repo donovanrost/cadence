@@ -16,8 +16,8 @@ defmodule Cadence.Projections.DataSources.Watermarks do
   alias Cadence.OperationalEvents.Event, as: OperationalEvent
   alias Cadence.Platform.EventBus
 
+  alias Cadence.Platform.Repo
   alias Cadence.Projections.DataSources.Watermarks.{EventRow, StatusRow}
-  alias Cadence.Repo
 
   @type record_result ::
           {:ok, SourceWatermarkEvent.t(), SourceWatermarkStatus.t()}

@@ -1,7 +1,8 @@
 defmodule Cadence.Catalog.BroadcastsTest do
   use Cadence.ConfigCase, async: false
 
-  alias Cadence.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.Catalog.{Artifact, Events, Registry}
   alias Cadence.TestSupport.CatalogTestActor
@@ -41,8 +42,8 @@ defmodule Cadence.Catalog.BroadcastsTest do
   end
 
   defp run_enqueued_job(import_run_id, importer_opts) do
-    {:ok, job} = Cadence.Jobs.fetch_job_for_run(:catalog_import_run, import_run_id)
-    [_] = Cadence.Jobs.claim_jobs(1)
+    {:ok, job} = Jobs.fetch_job_for_run(:catalog_import_run, import_run_id)
+    [_] = Jobs.claim_jobs(1)
 
     runner =
       JobRunner.new(%{

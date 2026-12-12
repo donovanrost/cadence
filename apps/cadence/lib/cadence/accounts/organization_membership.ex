@@ -3,7 +3,7 @@ defmodule Cadence.Accounts.OrganizationMembership do
   Durable human membership inside an organization tenant.
   """
 
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @roles [:organization_admin, :member]
   @lifecycle_states [:active, :revoked]

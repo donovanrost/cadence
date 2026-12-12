@@ -15,7 +15,7 @@ defmodule Cadence.Configuration.Editing do
   import Ecto.Query
 
   alias Cadence.Configuration.{ChangeSetStore, Document, Kinds, OpRow}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @spec withdraw(String.t(), String.t(), map(), boolean()) :: {:ok, map()} | {:error, term()}
   def withdraw(mission_id, change_id, actor, discard_any?) do

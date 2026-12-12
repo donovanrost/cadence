@@ -15,7 +15,7 @@ defmodule Cadence.ContactPlanning.RequirementListing do
     ContactRequirementVersionRow
   }
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @type filters :: %{
           optional(:spacecraft_id) => binary() | nil,

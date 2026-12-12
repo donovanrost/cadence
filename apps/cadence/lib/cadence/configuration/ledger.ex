@@ -10,8 +10,8 @@ defmodule Cadence.Configuration.Ledger do
   import Ecto.Query
 
   alias Cadence.Configuration.{Document, HeadRow, RevisionEntryRow, RevisionRow}
-  alias Cadence.Ids
-  alias Cadence.Repo
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Repo
 
   @baseline_summary "Configuration as of the start of the revision ledger"
 

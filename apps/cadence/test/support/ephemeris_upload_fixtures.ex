@@ -13,7 +13,7 @@ defmodule Cadence.EphemerisUploadFixtures do
   alias Cadence.Control.Providers.EphemerisUploads
   alias Cadence.GroundNetworks.{ElementSets, EphemerisStates}
   alias Cadence.GroundNetworks.MissionProviders.ProviderRow, as: MissionProviderRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.SourceEndpointFixtures
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.{Spacecraft, SpacecraftStore}

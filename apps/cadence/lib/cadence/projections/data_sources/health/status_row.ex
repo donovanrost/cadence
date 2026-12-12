@@ -6,7 +6,7 @@ defmodule Cadence.Projections.DataSources.Health.StatusRow do
   import Ecto.Changeset
 
   alias Cadence.DataSources.SourceHealthStatus
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:source_health_key, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

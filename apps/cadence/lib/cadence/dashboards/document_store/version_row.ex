@@ -6,8 +6,8 @@ defmodule Cadence.Dashboards.DocumentStore.VersionRow do
   import Ecto.Changeset
 
   alias Cadence.Dashboards.{Document, Version}
-  alias Cadence.Ids
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:dashboard_version_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

@@ -12,7 +12,7 @@ defmodule Cadence.Contacts.ProviderChangeApprovals do
   }
 
   alias Cadence.Control.Contacts.Store.ProviderChangeApprovalRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @spec approve(Scope.t(), binary(), binary(), binary(), keyword()) ::
           {:ok, map()} | {:error, term()}

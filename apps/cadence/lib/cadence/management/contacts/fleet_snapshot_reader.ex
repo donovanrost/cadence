@@ -10,8 +10,8 @@ defmodule Cadence.Management.Contacts.FleetSnapshotReader do
     ContactPlanningSearchRow
   }
 
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
 
   @run_batch_size 2_000
   @snapshot_fields [

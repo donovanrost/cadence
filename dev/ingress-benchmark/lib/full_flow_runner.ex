@@ -8,6 +8,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
   alias Cadence.IngressBenchmark.{EphemeralIngressArchive, EphemeralProtocolRecordArchive}
   alias Cadence.Missions.Mission
   alias Cadence.Organizations.Organization
+  alias Cadence.Platform.Repo
   alias Cadence.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
   alias Cadence.Runtime
   alias Cadence.Runtime.MissionRuntimeSpec
@@ -237,7 +238,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
       timeout: 60_000
     ]
 
-    Application.put_env(:cadence, Cadence.Repo, repo_config)
+    Application.put_env(:cadence, Repo, repo_config)
     Application.put_env(:cadence, :start_background_jobs, false)
     Application.put_env(:cadence, :contact_scheduler, enabled: false)
     Application.put_env(:cadence, :provider_reservation_reconciler, enabled: false)
@@ -287,7 +288,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
   end
 
   defp migrate! do
-    Mix.Task.run("ecto.migrate", ["--quiet", "-r", "Cadence.Repo"])
+    Mix.Task.run("ecto.migrate", ["--quiet", "-r", "Cadence.Platform.Repo"])
   end
 
   defp setup_runtime!(frame_size) do
@@ -609,7 +610,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
   defp anomaly_count(mission_id) do
     ProtocolAnomalyRow
     |> where([row], row.mission_id == ^mission_id)
-    |> Cadence.Repo.aggregate(:count, :anomaly_id)
+    |> Repo.aggregate(:count, :anomaly_id)
   end
 
   defp write_result!(result) do

@@ -26,7 +26,7 @@ defmodule Cadence.GroundNetworks.PredictedPasses.Recompute do
   alias Cadence.Comms.GroundStationStore
   alias Cadence.GroundNetworks.ElementSets
   alias Cadence.GroundNetworks.PredictedPasses.{Basis, Compute, Settings, Store}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.SpacecraftStore
 
   @prune_after_days 7

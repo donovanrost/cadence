@@ -9,7 +9,7 @@ defmodule Cadence.GroundNetworks.ProviderAudit do
   alias Cadence.GroundNetworks.ProviderAuditEntry
   alias Cadence.OperationalEvents
   alias Cadence.OperationalEvents.Event
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @spec append(ProviderAuditEntry.t()) :: {:ok, ProviderAuditEntry.t()} | {:error, term()}
   def append(%ProviderAuditEntry{} = entry) do

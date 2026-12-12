@@ -1,7 +1,7 @@
 defmodule Cadence.ContactPlanning.ContactPlanningRun do
   @moduledoc "Durable record of one multi-provider search for an exact Requirement version."
 
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @states [:running, :completed, :partial, :failed]
 

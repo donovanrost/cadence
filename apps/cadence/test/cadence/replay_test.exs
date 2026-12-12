@@ -1,8 +1,8 @@
 defmodule Cadence.ReplayTest do
-  alias Cadence.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.Control.Replay.Store, as: ReplayStore
-  alias Cadence.Jobs
+  alias Cadence.Platform.Jobs
   alias Cadence.Replay
   alias Cadence.ReplayDiff
   use Cadence.DataCase, async: false
@@ -229,7 +229,7 @@ defmodule Cadence.ReplayTest do
 
     assert queued_job.status == :queued
 
-    assert [claimed_job] = Cadence.Jobs.claim_jobs(1)
+    assert [claimed_job] = Jobs.claim_jobs(1)
     assert claimed_job.job_id == queued_job.job_id
     assert claimed_job.run_id == replay_run.replay_run_id
 

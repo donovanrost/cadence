@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.ContactPlanReviewTest do
 
   alias Cadence.Accounts.{OrganizationMembershipRow, UserRow}
   alias Cadence.ContactPlanning.PlanSubmissions
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias CadenceWeb.{ContactPlanningFixtures, TestFixtures}
 
   setup do

@@ -9,7 +9,7 @@ defmodule Cadence.Auth.ServiceAccountabilityTest do
   alias Cadence.Auth.ServiceAccountableRow
   alias Cadence.ContactPlanning.FleetPlanningPolicies
   alias Cadence.Governance.Accountability
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @org "org-service-accountability"
   @mission "mission-service-accountability"

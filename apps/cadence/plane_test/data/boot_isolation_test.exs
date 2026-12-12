@@ -5,7 +5,7 @@ defmodule Cadence.Runtime.BootIsolationTest do
     assert_unstarted(Cadence.Management.Supervisor)
     assert_unstarted(Cadence.Control.Supervisor)
     assert_unstarted(Cadence.Projections.Supervisor)
-    assert_unstarted(Cadence.Repo)
+    assert_unstarted(Cadence.Platform.Repo)
 
     supervisor = start_supervised!(Cadence.Runtime.Supervisor)
 
@@ -15,7 +15,7 @@ defmodule Cadence.Runtime.BootIsolationTest do
     assert is_pid(Process.whereis(Cadence.Runtime.MissionSupervisor))
     assert_unstarted(Cadence.Management.Supervisor)
     assert_unstarted(Cadence.Control.Supervisor)
-    assert_unstarted(Cadence.Repo)
+    assert_unstarted(Cadence.Platform.Repo)
   end
 
   defp assert_unstarted(name), do: assert(Process.whereis(name) == nil)

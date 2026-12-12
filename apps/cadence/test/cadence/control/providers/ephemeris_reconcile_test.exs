@@ -11,8 +11,8 @@ defmodule Cadence.Control.Providers.EphemerisReconcileTest do
 
   alias Cadence.Control.Providers.EphemerisUploads
   alias Cadence.GroundNetworks.EphemerisStates
-  alias Cadence.Jobs
-  alias Cadence.Repo
+  alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Repo
 
   setup do
     setup_ephemeris()

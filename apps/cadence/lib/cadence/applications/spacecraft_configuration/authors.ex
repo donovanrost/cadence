@@ -10,7 +10,7 @@ defmodule Cadence.Applications.SpacecraftConfiguration.Authors do
 
   alias Cadence.Applications.SpacecraftConfiguration.{Active, AssignmentRow}
   alias Cadence.Catalog.ConfigurationReviews
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc """
   `{:ok, %{spacecraft_id => [user ids]}}` for a review's metadata (`{:ok, %{}}` for a request that

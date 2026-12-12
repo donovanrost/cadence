@@ -13,7 +13,7 @@ defmodule Cadence.Commanding.RequestStore do
     CommandRequestRow
   }
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @spec fetch_request(binary(), binary(), binary()) ::
           {:ok, CommandRequest.t()} | {:error, term()}

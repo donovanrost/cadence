@@ -24,8 +24,8 @@ defmodule Cadence.Management.Activations.Lifecycle do
   alias Cadence.Management.Activations.{ActivationRequest, ActivationRequestRow}
   alias Cadence.OperationalEvents
   alias Cadence.OperationalEvents.Event
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
 
   @doc """
   Withdraws a pending request (its requester only). `{:ok, request, decision}`, or `{:error,

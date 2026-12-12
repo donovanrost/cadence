@@ -13,9 +13,9 @@ defmodule Cadence.AccountsTest do
     UserRow
   }
 
-  alias Cadence.Ids
   alias Cadence.Organizations.Organization
-  alias Cadence.Repo
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Repo
 
   @environment_admin_email "environment-admin@example.com"
   @environment_admin_password "environment-admin-password-123"

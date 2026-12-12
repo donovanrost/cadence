@@ -3,6 +3,7 @@ defmodule Cadence.ContactPlanning.FleetPlanningPolicies do
 
   import Ecto.Query
 
+  alias Cadence.Platform.Ids
   alias Ecto.{Changeset, Multi}
 
   alias Cadence.Auth.{Policy, Scope}
@@ -22,7 +23,7 @@ defmodule Cadence.ContactPlanning.FleetPlanningPolicies do
     FleetPlanningPolicyVersionRow
   }
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @content_fields [
     :horizon_document,
@@ -45,7 +46,7 @@ defmodule Cadence.ContactPlanning.FleetPlanningPolicies do
          {:ok, _mission} <- Missions.fetch_mission(scope.organization_id, mission_id),
          {:ok, actor_id} <- actor_id(scope),
          policy_id <-
-           value(attrs, :fleet_planning_policy_id, Cadence.Ids.new("fleet_planning_policy")),
+           value(attrs, :fleet_planning_policy_id, Ids.new("fleet_planning_policy")),
          {:ok, version} <-
            build_version(
              attrs,
@@ -475,7 +476,7 @@ defmodule Cadence.ContactPlanning.FleetPlanningPolicies do
   defp build_version(attrs, organization_id, mission_id, policy_id, version, actor_id, now) do
     FleetPlanningPolicyVersion.new(
       attrs
-      |> Map.put(:fleet_planning_policy_version_id, Cadence.Ids.new("fleet_policy_version"))
+      |> Map.put(:fleet_planning_policy_version_id, Ids.new("fleet_policy_version"))
       |> Map.put(:fleet_planning_policy_id, policy_id)
       |> Map.put(:organization_id, organization_id)
       |> Map.put(:mission_id, mission_id)

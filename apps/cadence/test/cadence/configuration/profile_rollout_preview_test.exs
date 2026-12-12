@@ -18,7 +18,7 @@ defmodule Cadence.Configuration.ProfileRolloutPreviewTest do
   alias Cadence.Management.Activations
   alias Cadence.MissionModels
   alias Cadence.Missions
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.SpacecraftStore
 
   @fleet String.to_integer(System.get_env("ROLLOUT_FLEET", "500"))
@@ -377,7 +377,8 @@ defmodule Cadence.Configuration.ProfileRolloutPreviewTest do
   end
 
   defp cadence_caller?(name) do
-    String.starts_with?(name, "Cadence.") and not String.starts_with?(name, "Cadence.Repo") and
+    String.starts_with?(name, "Cadence.") and
+      not String.starts_with?(name, "Cadence.Platform.Repo") and
       not String.contains?(name, "Store") and not String.contains?(name, "Row")
   end
 

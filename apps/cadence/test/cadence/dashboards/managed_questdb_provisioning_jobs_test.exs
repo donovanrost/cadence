@@ -2,7 +2,8 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioningJobsTest do
   use Cadence.DataCase, async: true
   use GenServer
 
-  alias Cadence.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs
   alias Cadence.Control.ManagedResources
@@ -86,7 +87,7 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioningJobsTest do
                run_id: @run_id
              )
 
-    assert [claimed_job] = Cadence.Jobs.claim_jobs(1)
+    assert [claimed_job] = Jobs.claim_jobs(1)
     assert claimed_job.job_id == job.job_id
     assert claimed_job.status == :running
     assert DeploymentStatus.from_job(claimed_job).status == :provisioning
@@ -120,7 +121,7 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioningJobsTest do
                run_id: @run_id
              )
 
-    assert [claimed_job] = Cadence.Jobs.claim_jobs(1)
+    assert [claimed_job] = Jobs.claim_jobs(1)
     assert {:ok, failed_job} = run_job(claimed_job.job_id, policy)
 
     assert failed_job.job_id == job.job_id
@@ -158,7 +159,7 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioningJobsTest do
                })
              )
 
-    assert [claimed_failed_job] = Cadence.Jobs.claim_jobs(1)
+    assert [claimed_failed_job] = Jobs.claim_jobs(1)
     assert claimed_failed_job.job_id == failed_job.job_id
     assert {:ok, failed_job} = run_job(claimed_failed_job.job_id, policy)
 
@@ -217,12 +218,12 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioningJobsTest do
                run_id: @run_id
              )
 
-    assert [claimed_job] = Cadence.Jobs.claim_jobs(1)
+    assert [claimed_job] = Jobs.claim_jobs(1)
     assert {:ok, failed_job} = run_job(claimed_job.job_id, policy)
     assert failed_job.status == :failed
     assert_receive :provisioner_called
 
-    assert {:ok, retried_job} = Cadence.Jobs.retry_failed_job(job.job_id)
+    assert {:ok, retried_job} = Jobs.retry_failed_job(job.job_id)
     assert retried_job.status == :queued
     assert retried_job.payload == job.payload
     refute inspect(retried_job) =~ "quest-password"
@@ -241,7 +242,7 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioningJobsTest do
                run_id: @run_id
              )
 
-    assert [claimed_job] = Cadence.Jobs.claim_jobs(1)
+    assert [claimed_job] = Jobs.claim_jobs(1)
     assert {:ok, failed_job} = run_job(claimed_job.job_id, policy)
     assert failed_job.status == :failed
 
@@ -259,7 +260,7 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioningJobsTest do
 
   test "does not retry unrelated jobs through the managed-resource control boundary" do
     assert {:ok, job} =
-             Cadence.Jobs.enqueue(:catalog_import_run, @mission_id, "catalog-import-run", %{})
+             Jobs.enqueue(:catalog_import_run, @mission_id, "catalog-import-run", %{})
 
     assert {:error, {:unsupported_deployment_job, :catalog_import_run}} =
              ManagedResources.retry_deployment_run(job.job_id)
@@ -272,7 +273,7 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioningJobsTest do
                run_id: @run_id
              )
 
-    assert [claimed_job] = Cadence.Jobs.claim_jobs(1)
+    assert [claimed_job] = Jobs.claim_jobs(1)
     assert claimed_job.job_id == job.job_id
     assert claimed_job.status == :running
 

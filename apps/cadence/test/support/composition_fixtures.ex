@@ -7,7 +7,7 @@ defmodule Cadence.CompositionFixtures do
 
   alias Cadence.Catalog.CompositionPins
   alias Cadence.MissionModels.Compositions
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc "The catalog revision's one-layer composition: what a profile or override pins (D3, #544)."
   def pin!(org, mission_id, catalog_revision_id) do

@@ -6,6 +6,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
   import ExUnit.Callbacks, only: [start_supervised!: 1, stop_supervised: 1]
 
   alias Cadence.Comms.RoutingRuleStore
+  alias Cadence.Platform.Repo
 
   alias Cadence.Accounts.{OrganizationMembership, User}
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
@@ -636,7 +637,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
   def due_read_at(reservation, min_s \\ 1) do
     floor = DateTime.add(DateTime.utc_now(), min_s, :second)
 
-    case Cadence.Repo.get_by!(ProviderReservationRow,
+    case Repo.get_by!(ProviderReservationRow,
            organization_id: reservation.organization_id,
            mission_id: reservation.mission_id,
            provider_reservation_id: reservation.provider_reservation_id
@@ -777,7 +778,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
   def count_for_mission(schema, field, mission_id) do
     schema
     |> where([row], row.mission_id == ^mission_id)
-    |> Cadence.Repo.aggregate(:count, field)
+    |> Repo.aggregate(:count, field)
   end
 
   def assert_eventually(fun, attempts \\ 100)

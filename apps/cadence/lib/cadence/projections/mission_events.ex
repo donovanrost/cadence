@@ -10,16 +10,16 @@ defmodule Cadence.Projections.MissionEvents do
 
   alias Cadence.Activations.BindingSetActivation
   alias Cadence.Contacts.{CombinedDownlinkRecord, ContactAction, ContactStore, DownlinkDiagnostic}
-  alias Cadence.Jobs
   alias Cadence.Limits.Event, as: LimitEvent
   alias Cadence.Limits.Store, as: LimitStore
   alias Cadence.MissionEvents.Entry
   alias Cadence.OperationalEvents
   alias Cadence.OperationalEvents.Event, as: OperationalEvent
+  alias Cadence.Platform.Jobs
 
+  alias Cadence.Platform.Repo
   alias Cadence.Projections.MissionEvents.{RebuildRunRow, Run}
   alias Cadence.Projections.MissionEvents.Store.MissionEventRow
-  alias Cadence.Repo
   alias Cadence.Runtime.DownlinkRecords
   alias Cadence.Runtime.ManagedActionRequest
   alias Cadence.Runtime.ManagedRecords

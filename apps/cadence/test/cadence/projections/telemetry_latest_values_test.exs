@@ -1,7 +1,7 @@
 defmodule Cadence.Projections.TelemetryLatestValuesTest do
-  alias Cadence.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
-  alias Cadence.Jobs
+  alias Cadence.Platform.Jobs
   alias Cadence.Projections.TelemetryLatestValues
   alias Cadence.Reads.Telemetry, as: TelemetryReads
   use Cadence.RuntimeCase, async: false
@@ -326,7 +326,7 @@ defmodule Cadence.Projections.TelemetryLatestValuesTest do
 
     assert queued_job.status == :queued
 
-    assert [claimed_job] = Cadence.Jobs.claim_jobs(1)
+    assert [claimed_job] = Jobs.claim_jobs(1)
     assert claimed_job.job_id == queued_job.job_id
     assert claimed_job.run_id == rebuild_run.rebuild_run_id
 

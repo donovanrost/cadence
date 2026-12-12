@@ -3,7 +3,7 @@ defmodule Cadence.Commanding.CommandQueueEntry do
   Durable queued command entry ordered within a dispatch lane.
   """
 
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type lifecycle_state :: :pending | :release_pending | :released | :canceled
 

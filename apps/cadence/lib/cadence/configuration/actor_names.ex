@@ -24,7 +24,7 @@ defmodule Cadence.Configuration.ActorNames do
   alias Cadence.Accounts.MemberNames
   alias Cadence.Auth
   alias Cadence.Configuration.HeadRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc "`view` with every actor's `name` resolved under the mission's organization."
   @spec named(term(), String.t()) :: term()

@@ -4,10 +4,10 @@ defmodule Cadence.Protocol.RecordArchive.WriterTest do
 
   alias Cadence.Ingress.RawEvidence
 
+  alias Cadence.Platform.Repo
   alias Cadence.Protocol.{PacketRecord, RecordArchive}
   alias Cadence.Protocol.RecordArchive.FileSystem
   alias Cadence.Protocol.RecordArchive.FileSystem.{IdentityRow, SegmentRow}
-  alias Cadence.Repo
 
   setup %{tmp_dir: base_path} do
     unique = System.unique_integer([:positive])

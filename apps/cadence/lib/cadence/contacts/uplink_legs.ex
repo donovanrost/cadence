@@ -15,8 +15,8 @@ defmodule Cadence.Contacts.UplinkLegs do
   alias Cadence.Comms.{RoutingRule, RoutingRuleStore, StationRefs, Transport, TransportStore}
   alias Cadence.Contacts.{LinkAssignment, LinkAssignmentStore, ProviderReservation}
   alias Cadence.Control.Contacts.Store.{ProviderReservationChangeRow, ProviderReservationRow}
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
 
   @not_booked "uplink not booked"
   @unconfirmed "uplink unconfirmed"

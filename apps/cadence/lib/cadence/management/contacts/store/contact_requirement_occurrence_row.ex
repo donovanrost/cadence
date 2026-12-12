@@ -6,7 +6,7 @@ defmodule Cadence.Management.Contacts.Store.ContactRequirementOccurrenceRow do
   import Ecto.Changeset
 
   alias Cadence.ContactPlanning.ContactRequirementOccurrence
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:contact_requirement_occurrence_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

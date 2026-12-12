@@ -11,7 +11,7 @@ defmodule Cadence.Runtime.IngressPersistenceProjector do
   require Logger
 
   alias Cadence.Ingress.RawEvidence
-  alias Cadence.Observability
+  alias Cadence.Platform.Observability
   alias Cadence.Platform.SnapshotCall
   alias Cadence.Runtime.Persistence
   alias Cadence.Runtime.ProcessedIngressBatch

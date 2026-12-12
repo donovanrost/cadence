@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.DashboardSharingAPITest do
 
   alias Cadence.Accounts.OrganizationMembershipRow
   alias Cadence.Dashboards.StatelessAuthoring
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 
   setup do: authoring_draft_setup()

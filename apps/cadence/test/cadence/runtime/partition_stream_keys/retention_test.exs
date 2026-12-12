@@ -1,8 +1,8 @@
 defmodule Cadence.Runtime.PartitionStreamKeys.RetentionTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Persistence.Retention.Sweeper
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.Retention.Sweeper
+  alias Cadence.Platform.Repo
   alias Cadence.Runtime.PartitionStreamKeys
   alias Cadence.Runtime.PartitionStreamKeys.Retention, as: Rule
   alias Cadence.TestSupport.RetentionLock

@@ -14,7 +14,7 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceSwitchesAPITest do
   alias Cadence.Applications.TelemetryDecomFixtures, as: CatalogFixtures
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations.ActivationRequestRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.SpacecraftStore
   alias CadenceWeb.TestFixtures
 

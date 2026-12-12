@@ -34,7 +34,7 @@ defmodule Cadence.Contacts.BookingResolutions do
     ProviderReservations
   }
 
-  alias Cadence.{Ids, Repo}
+  alias Cadence.Platform.{Ids, Repo}
   alias Cadence.Platform.ScopedReadUpdates
 
   @marker "operator_resolution"

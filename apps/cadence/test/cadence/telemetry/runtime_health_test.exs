@@ -248,7 +248,7 @@ defmodule Cadence.Telemetry.RuntimeHealthTest do
       |> Path.expand()
       |> File.read!()
 
-    refute source =~ "Cadence.Repo"
+    refute source =~ "Cadence.Platform.Repo"
     refute source =~ "Repo."
   end
 

@@ -10,17 +10,19 @@ defmodule Cadence.Application do
   alias Cadence.Contacts.ProviderClients.OutboundGuard
   alias Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs
   alias Cadence.Control.DataSources.TSDBBackendLifecycleJobs
-  alias Cadence.Jobs.Runner, as: JobRunner
   alias Cadence.Management.DataSources
   alias Cadence.Platform.Drain
-  alias Cadence.Platform.RootComposition
+  alias Cadence.Platform.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.Observability
+  alias Cadence.Platform.Persistence.Retention
+  alias Cadence.RootComposition
 
   @impl true
   def start(_type, _args) do
     Drain.reset()
     # A malformed or too-wide provider outbound allowlist stops the node here, not on each call.
     OutboundGuard.validate_config!()
-    Cadence.Observability.setup_repo_tracing()
+    Observability.setup_repo_tracing()
     root_composition = RootComposition.from_application()
 
     environment_admin_policy =
@@ -135,8 +137,8 @@ defmodule Cadence.Application do
 
   # Retention for the tables nothing else cleans (#694): one chunked sweeper per rule.
   defp retention_children do
-    Cadence.Persistence.Retention.children([
-      Cadence.Jobs.Retention,
+    Retention.children([
+      Cadence.Platform.Jobs.Retention,
       Cadence.Runtime.PartitionStreamKeys.Retention,
       Cadence.IngressArchive.Retention,
       Cadence.Telemetry.Storage.ObservationIdentityStates.Retention,
@@ -175,7 +177,7 @@ defmodule Cadence.Application do
         |> Application.get_env(:background_jobs, [])
         |> Keyword.put_new(:runner, job_runner)
 
-      [{Cadence.Jobs.Supervisor, background_job_opts}]
+      [{Cadence.Platform.Jobs.Supervisor, background_job_opts}]
     else
       []
     end

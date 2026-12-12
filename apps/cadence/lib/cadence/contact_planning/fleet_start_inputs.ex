@@ -21,7 +21,7 @@ defmodule Cadence.ContactPlanning.FleetStartInputs do
     ContactRequirementVersionRow
   }
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc """
   The reviewed inputs. `as_of` is the instant that decides which requirements are still in the

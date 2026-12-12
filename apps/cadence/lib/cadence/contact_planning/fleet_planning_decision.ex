@@ -1,8 +1,8 @@
 defmodule Cadence.ContactPlanning.FleetPlanningDecision do
   @moduledoc "Durable explainable optimizer disposition for one considered snapshot."
 
-  alias Cadence.Ids
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @dispositions [:selected, :displaced, :ineligible, :locked]
 

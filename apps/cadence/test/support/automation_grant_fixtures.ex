@@ -10,8 +10,8 @@ defmodule Cadence.AutomationGrantFixtures do
   alias Cadence.Auth
   alias Cadence.Auth.{Scope, ServiceIdentity}
   alias Cadence.ContactPlanning.FleetPlanningPolicies
+  alias Cadence.Platform.Repo
   alias Cadence.PolicyReviewer
-  alias Cadence.Repo
 
   @now ~U[2026-07-17 10:00:00.000000Z]
 

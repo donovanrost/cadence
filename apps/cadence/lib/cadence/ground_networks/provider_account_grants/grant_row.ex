@@ -5,7 +5,7 @@ defmodule Cadence.GroundNetworks.ProviderAccountGrants.GrantRow do
   import Ecto.Changeset
 
   alias Cadence.GroundNetworks.ProviderAccountGrant
-  alias Cadence.Persistence.{JsonDocument, OrganizationScope}
+  alias Cadence.Platform.Persistence.{JsonDocument, OrganizationScope}
   alias Cadence.Platform.SecretMetadata
 
   @primary_key false

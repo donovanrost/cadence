@@ -10,7 +10,7 @@ defmodule Cadence.Commanding.Drafts do
   import Ecto.Query
 
   alias Cadence.Commanding.Drafts.DraftRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @idle_days 30
 

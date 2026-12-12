@@ -22,6 +22,7 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
   alias Cadence.Comms.PeerAddresses
   alias Cadence.Ingress.{RawEvidence, ReceiveBackpressure}
   alias Cadence.IngressJournal.FileSystem, as: IngressJournal
+  alias Cadence.Platform.Ids
   alias Cadence.Platform.SnapshotCall
   alias Cadence.ProviderAdapters.InboundSocket
   alias Cadence.ProviderAdapters.InboundSocket.Authorization
@@ -1257,7 +1258,7 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
       ingress_metadata:
         (state.ingress_metadata || %{})
         |> Map.delete(:transport_session_id)
-        |> Map.put("transport_session_id", Cadence.Ids.new("tcp"))
+        |> Map.put("transport_session_id", Ids.new("tcp"))
         |> put_peer_identity(stream_provenance(state, peer_identity)),
       socket: nil,
       receive_buffer: <<>>,

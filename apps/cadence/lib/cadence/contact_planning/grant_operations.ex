@@ -17,7 +17,8 @@ defmodule Cadence.ContactPlanning.GrantOperations do
   import Ecto.Query
 
   alias Cadence.Auth.Scope
-  alias Cadence.Repo
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Repo
 
   @primary_key {:automation_grant_operation_id, :string, autogenerate: false}
   schema "automation_grant_operations" do
@@ -62,7 +63,7 @@ defmodule Cadence.ContactPlanning.GrantOperations do
         {status, body}
       ) do
     row = %{
-      automation_grant_operation_id: Cadence.Ids.new("automation_grant_operation"),
+      automation_grant_operation_id: Ids.new("automation_grant_operation"),
       organization_id: scope.organization_id,
       mission_id: mission_id,
       operation_id: operation_id,

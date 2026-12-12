@@ -13,7 +13,7 @@ defmodule Cadence.SemanticObservations.AlarmPage do
 
   import Ecto.Query
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.SemanticObservations.LatestAlarmStateRow
   alias Cadence.SemanticRuntime.AlarmLevel
 

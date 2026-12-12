@@ -10,7 +10,7 @@ defmodule Cadence.IngressArchive.FileSystem do
   Independently supervised instances use `:name` for the writer address and
   `:instance_id` for the durable index namespace. `:base_path` and `:repo`
   complete the instance state. Omitting those identity options keeps the
-  legacy module-named writer, unqualified index keys, and `Cadence.Repo`;
+  legacy module-named writer, unqualified index keys, and `Cadence.Platform.Repo`;
   named writers without an explicit instance ID derive one from their root.
   """
 
@@ -22,10 +22,10 @@ defmodule Cadence.IngressArchive.FileSystem do
   alias Cadence.IngressArchive.{Batch, Receipt, ScopeFilter}
   alias Cadence.IngressArchive.FileSystem.EvidenceEntryRow, as: IngressArchiveEvidenceEntryRow
   alias Cadence.IngressArchive.FileSystem.Writer
-  alias Cadence.Persistence.OrganizationScope
+  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.SegmentArchive.{Identity, Metadata, Segment, Timestamp}
   alias Cadence.Replay.Scope
-  alias Cadence.Repo
 
   @behaviour Cadence.IngressArchive
   @archive_backend "filesystem"
@@ -457,7 +457,7 @@ defmodule Cadence.IngressArchive.FileSystem do
     |> where([e], e.mission_id == ^mission_id and e.realized_contact_id in ^realized_contact_ids)
     |> group_by([e], e.realized_contact_id)
     |> select([e], {e.realized_contact_id, sum(e.raw_size_bytes)})
-    |> Cadence.Repo.all()
+    |> Repo.all()
     |> Map.new(fn {id, bytes} -> {id, to_integer(bytes)} end)
   end
 

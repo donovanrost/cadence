@@ -7,7 +7,7 @@ defmodule Cadence.Management.DataSources.Store.DataSourceRow do
 
   alias Cadence.DataSources.DataSource
   alias Cadence.Management.DataSources.ExecutionPolicy
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:data_source_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

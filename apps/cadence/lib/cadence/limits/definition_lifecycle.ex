@@ -22,7 +22,7 @@ defmodule Cadence.Limits.DefinitionLifecycle do
   alias Cadence.OperationalEvents.Event, as: OperationalEvent
   alias Cadence.Platform.EventBus
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @type record_result ::
           {:ok, DefinitionLifecycleEvent.t(), ActiveDefinition.t()}

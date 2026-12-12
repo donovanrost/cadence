@@ -20,7 +20,7 @@ defmodule Cadence.Contacts.PassWindows do
   alias Cadence.Contacts.ContactStore.RealizedContactRow
   alias Cadence.Contacts.{ProviderReservation, RealizedContact}
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @default_limit 500
   @open ~w(defined active)

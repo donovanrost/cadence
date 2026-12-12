@@ -16,8 +16,8 @@ defmodule Cadence.Commanding.ReleaseStore do
     RequestQueueStore
   }
 
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates, as: ReadUpdates
-  alias Cadence.Repo
 
   @spec persist(binary(), CommandReleaseAttempt.t()) ::
           {:ok, CommandReleaseAttempt.t()} | {:error, term()}

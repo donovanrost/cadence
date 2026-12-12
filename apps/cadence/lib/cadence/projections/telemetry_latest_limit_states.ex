@@ -7,15 +7,15 @@ defmodule Cadence.Projections.TelemetryLatestLimitStates do
 
   alias Ecto.Changeset
 
-  alias Cadence.Jobs
   alias Cadence.Limits
   alias Cadence.Limits.Event
   alias Cadence.Limits.Store
+  alias Cadence.Platform.Jobs
 
   alias Cadence.DerivedTelemetry.Store, as: DerivedTelemetryStore
 
+  alias Cadence.Platform.Repo
   alias Cadence.Projections.TelemetryLatestLimitStates.{RebuildRunRow, Run}
-  alias Cadence.Repo
   alias Cadence.Telemetry.CurrentValueStore
   alias Cadence.Telemetry.LatestProjectionOrder
 

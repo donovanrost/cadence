@@ -7,8 +7,8 @@ defmodule Cadence.Limits.Store.LatestStateRow do
 
   alias Cadence.Limits.Event
   alias Cadence.Limits.StateText
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Persistence.OrganizationScope
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.OrganizationScope
 
   @mission_scope_key "__mission__"
   @timestamps_opts [type: :utc_datetime_usec]

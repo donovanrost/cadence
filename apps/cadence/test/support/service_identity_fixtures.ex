@@ -8,7 +8,7 @@ defmodule Cadence.ServiceIdentityFixtures do
 
   alias Cadence.Accounts.User
   alias Cadence.Auth.{Scope, ServiceAccountableRow}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @spec issuer_scope(binary(), binary()) :: Scope.t()
   def issuer_scope(organization_id, user_id \\ "user-service-issuer") do

@@ -3,6 +3,7 @@ defmodule Cadence.Dashboards.Creation do
   require Logger
 
   alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Platform.Ids
 
   alias Cadence.Dashboards.{
     AuthoringDefaults,
@@ -351,7 +352,7 @@ defmodule Cadence.Dashboards.Creation do
 
   defp blank(scope, mission, fields, defaults) do
     %Document{
-      dashboard_id: Cadence.Ids.new("ops_dashboard"),
+      dashboard_id: Ids.new("ops_dashboard"),
       organization_id: scope.organization_id,
       mission_id: mission,
       name: fields.name,

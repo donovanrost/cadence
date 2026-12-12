@@ -22,7 +22,7 @@ defmodule Cadence.SemanticObservations.FleetAlarms do
 
   import Ecto.Query
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.SemanticObservations.{FleetAlarmSummaryRow, LatestAlarmStateRow}
   alias Cadence.SemanticRuntime.AlarmLevel
 

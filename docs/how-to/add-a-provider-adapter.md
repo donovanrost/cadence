@@ -139,8 +139,8 @@ A versioned Provider Account is organization-owned and stores:
 - account validation, capability, and health evidence.
 
 The secret itself belongs to the configured backend, not the database or the
-provider-account form in the console. Production integrations use `Cadence.Secrets.ExternalBackend`
-or another reviewed `Cadence.Secrets.Backend`; HTTP integrations use `Req` and
+provider-account form in the console. Production integrations use `Cadence.Platform.Secrets.ExternalBackend`
+or another reviewed `Cadence.Platform.Secrets.Backend`; HTTP integrations use `Req` and
 HTTPS by default. The environment backend is local-only and must be explicitly
 enabled. Never pass raw material into provider evidence, audit, errors, or
 diagnostics. Rotation keeps the stable credential reference; revocation fails

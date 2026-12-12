@@ -20,7 +20,7 @@ defmodule Cadence.MissionModels.AuthoredHead do
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.MissionModels
   alias Cadence.MissionModels.AuthoredVersionRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @type version :: %{
           version: pos_integer(),

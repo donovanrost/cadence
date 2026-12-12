@@ -16,7 +16,7 @@ defmodule Cadence.SpacecraftType.RoutingRule do
   transports are resolved by the comms route materializer.
   """
 
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @directions ~w(downlink uplink)
   @roles ~w(primary candidate contributing)

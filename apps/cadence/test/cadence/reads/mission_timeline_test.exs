@@ -4,8 +4,8 @@ defmodule Cadence.Reads.MissionTimelineTest do
   alias Cadence.Contacts.ScheduledContact
   alias Cadence.OperationalEvents
   alias Cadence.OperationalEvents.{Event, EventRow}
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.MissionTimeline
-  alias Cadence.Repo
 
   test "projects otherwise unprojected operational events into the canonical read" do
     organization_id = "org-mission-timeline"

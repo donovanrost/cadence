@@ -13,7 +13,7 @@ defmodule Cadence.OperationalEvents do
   alias Cadence.Governance
   alias Cadence.OperationalEvents.{EffectiveInterval, Event, EventQuery, ObservableProjections}
   alias Cadence.OperationalEvents.EventRow, as: OperationalEventRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @max_read_window_days 31
 

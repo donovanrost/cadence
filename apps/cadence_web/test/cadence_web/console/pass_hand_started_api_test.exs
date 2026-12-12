@@ -9,9 +9,9 @@ defmodule CadenceWeb.Console.PassHandStartedAPITest do
   alias Cadence.Contacts.ContactStore
   alias Cadence.Contacts.ContactStore.RealizedContactRow
   alias Cadence.Contacts.RealizedContact
+  alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures
   alias Cadence.Reads.Passes
-  alias Cadence.Repo
   alias CadenceWeb.TestFixtures
 
   setup do

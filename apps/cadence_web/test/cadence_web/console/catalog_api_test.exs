@@ -6,6 +6,7 @@ defmodule CadenceWeb.Console.CatalogAPITest do
   alias Cadence.Accounts
   alias Cadence.Auth.Scope
   alias Cadence.Catalog.{Reimport, Upload}
+  alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -289,7 +290,7 @@ defmodule CadenceWeb.Console.CatalogAPITest do
     assert_names_its_file.("running")
 
     {1, _} =
-      Cadence.Repo.update_all(
+      Repo.update_all(
         from(r in Cadence.Catalog.ImportRunRow, where: r.import_run_id == ^run.import_run_id),
         set: [status: "failed", completed_at: DateTime.utc_now()]
       )

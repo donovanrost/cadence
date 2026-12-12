@@ -6,10 +6,10 @@ defmodule Cadence.Projections.TelemetryLatestValues do
 
   alias Ecto.Changeset
 
-  alias Cadence.Jobs
+  alias Cadence.Platform.Jobs
 
+  alias Cadence.Platform.Repo
   alias Cadence.Projections.TelemetryLatestValues.{RebuildRunRow, Run}
-  alias Cadence.Repo
   alias Cadence.Telemetry.CurrentValueStore
   alias Cadence.Telemetry.EffectiveSelection
   alias Cadence.Telemetry.LatestProjectionOrder

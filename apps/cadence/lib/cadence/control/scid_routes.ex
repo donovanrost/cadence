@@ -13,7 +13,7 @@ defmodule Cadence.Control.ScidRoutes do
   An endpoint that can't be read yields routes that check nothing: a doubt refuses no frame.
   """
 
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
   alias Cadence.Protocol.ScidRoutes
   alias Cadence.SourceEndpoints
   alias Cadence.Spacecraft

@@ -8,7 +8,7 @@ defmodule Cadence.IngressArchive.FileSystem.Writer do
 
   alias Cadence.Ingress.RawEvidence
   alias Cadence.IngressArchive.FileSystem
-  alias Cadence.Persistence.OrganizationScope
+  alias Cadence.Platform.Persistence.OrganizationScope
   alias Cadence.Platform.SegmentArchive.{FlushTimer, Metrics, Segment}
 
   @default_flush_interval_ms 250

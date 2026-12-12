@@ -12,8 +12,8 @@ defmodule Cadence.ContactPlanning.PlanUpdates do
   """
 
   alias Cadence.ContactPlanning.ConfirmationWindow
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Repo
 
   @event :contact_plans_changed
   @after_commit_ms 1_000

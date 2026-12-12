@@ -4,7 +4,7 @@ defmodule Cadence.Contacts.ProviderBinding do
   """
 
   alias Cadence.Contacts.KnownAtom
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type adapter_key :: atom()
 

@@ -14,8 +14,8 @@ defmodule Cadence.Reads.RequirementLabels do
 
   alias Cadence.ContactPlanning.{ContactRequirements, ContactRequirementTemplates}
   alias Cadence.Management.Contacts
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.ContactPlanOverview.Demand
-  alias Cadence.Repo
   alias Cadence.SpacecraftStore
 
   @type ref :: {binary(), pos_integer() | nil}

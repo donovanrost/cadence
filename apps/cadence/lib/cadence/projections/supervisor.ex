@@ -4,7 +4,7 @@ defmodule Cadence.Projections.Supervisor do
   use Supervisor
 
   alias Cadence.Dashboards.{RuntimeCache, RuntimeComposition, SourceCircuitBreaker}
-  alias Cadence.Platform.RootComposition
+  alias Cadence.RootComposition
 
   def child_spec(opts) do
     composition = root_composition(opts)

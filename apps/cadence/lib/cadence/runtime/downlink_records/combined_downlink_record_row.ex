@@ -6,8 +6,8 @@ defmodule Cadence.Runtime.DownlinkRecords.CombinedDownlinkRecordRow do
   import Ecto.Changeset
 
   alias Cadence.Contacts.CombinedDownlinkRecord
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Persistence.OrganizationScope
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.OrganizationScope
 
   @primary_key {:merged_record_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

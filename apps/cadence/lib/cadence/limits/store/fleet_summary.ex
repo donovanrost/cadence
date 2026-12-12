@@ -23,7 +23,7 @@ defmodule Cadence.Limits.Store.FleetSummary do
 
   alias Cadence.Limits.Event
   alias Cadence.Limits.Store.{FleetSummaryRow, LatestStateRow}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @type summary :: %{
           limit_state: :critical | :caution | :nominal,

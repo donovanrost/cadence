@@ -7,8 +7,8 @@ defmodule Cadence.Alarms.Notify do
   import Ecto.Query
 
   alias Cadence.Alarms.EpisodeRow
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Repo
 
   @doc "Publishes for every mission id given (duplicates collapse)."
   @spec missions_changed([String.t()]) :: :ok

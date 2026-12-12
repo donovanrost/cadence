@@ -12,7 +12,7 @@ defmodule Cadence.Reads.CommandGroupMembersChangedTest do
   alias Cadence.Commanding.Groups.GroupStore
   alias Cadence.CommandMemberFixtures
   alias Cadence.Control.Commanding.{GroupDecision, GroupSubmission}
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
   alias Cadence.Reads.CommandGroups
 
   setup do

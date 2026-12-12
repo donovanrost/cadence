@@ -20,9 +20,9 @@ defmodule Cadence.AccountsInvitationAcceptanceTest do
     UserRow
   }
 
-  alias Cadence.Ids
   alias Cadence.Organizations
   alias Cadence.Organizations.Organization
+  alias Cadence.Platform.Ids
 
   @existing_password "existing-password-123"
   @new_password "a-brand-new-password"

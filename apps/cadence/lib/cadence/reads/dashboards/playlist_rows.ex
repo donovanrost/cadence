@@ -9,8 +9,8 @@ defmodule Cadence.Reads.Dashboards.PlaylistRows do
 
   alias Cadence.Auth.Policy
   alias Cadence.Dashboards.{Authoring, DashboardPlaylist, Documents}
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.Dashboards.Authors
-  alias Cadence.Repo
 
   @limit 200
 

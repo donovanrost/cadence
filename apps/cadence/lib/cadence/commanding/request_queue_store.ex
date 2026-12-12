@@ -13,8 +13,8 @@ defmodule Cadence.Commanding.RequestQueueStore do
     QueueLaneLock
   }
 
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates, as: ReadUpdates
-  alias Cadence.Repo
 
   defp lock_request(organization_id, mission_id, command_request_id) do
     row =

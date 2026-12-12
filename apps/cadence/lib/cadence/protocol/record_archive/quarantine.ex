@@ -11,13 +11,13 @@ defmodule Cadence.Protocol.RecordArchive.Quarantine do
 
   import Ecto.Query
 
-  alias Cadence.Ids
-  alias Cadence.Persistence.Retention
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Persistence.Retention
+  alias Cadence.Platform.Repo
   alias Cadence.Protocol.RecordArchive
   alias Cadence.Protocol.RecordArchive.FileSystem
   alias Cadence.Protocol.RecordArchive.FileSystem.PoisonIsolation
   alias Cadence.Protocol.RecordArchive.Quarantine.{EntryRow, ResolutionRow}
-  alias Cadence.Repo
 
   @max_entries_per_mission 10_000
   @max_error_bytes 300

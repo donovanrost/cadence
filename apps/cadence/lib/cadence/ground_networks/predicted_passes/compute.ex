@@ -14,7 +14,7 @@ defmodule Cadence.GroundNetworks.PredictedPasses.Compute do
 
   alias Cadence.Comms.GroundStation
   alias Cadence.GroundNetworks.ElementSet
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type row :: %{
           predicted_pass_id: binary(),

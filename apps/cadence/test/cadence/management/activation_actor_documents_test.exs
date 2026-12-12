@@ -10,7 +10,7 @@ defmodule Cadence.Management.ActivationActorDocumentsTest do
   alias Cadence.Auth.Scope
   alias Cadence.Management.Activations
   alias Cadence.Management.Activations.{ActivationDecisionRow, ActivationRequestRow}
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   setup do
     organization_id = "org-466-activations"

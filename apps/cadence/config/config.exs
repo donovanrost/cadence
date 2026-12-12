@@ -92,7 +92,7 @@ config :cadence,
   withdrawn_decisions: Cadence.Control.WithdrawnPins,
   # Builds runtime activations for profile-framed change-set applies (DECISIONS #36).
   configuration_generation: Cadence.Control.ConfigurationGeneration,
-  ecto_repos: [Cadence.Repo],
+  ecto_repos: [Cadence.Platform.Repo],
   start_background_jobs: true,
   background_jobs: [
     safety_poll_interval_ms: 60_000,
@@ -132,7 +132,7 @@ config :cadence,
     flush_interval_ms: 250,
     flush_count: 250
   ],
-  # Retention for the tables nothing else cleans (#694; Cadence.Persistence.Retention): chunk size,
+  # Retention for the tables nothing else cleans (#694; Cadence.Platform.Persistence.Retention): chunk size,
   # pause, budget and interval are its defaults; the archives follow the observation retention.
   retention: [enabled?: true],
   telemetry_current_value_store: [module: Cadence.Telemetry.CurrentValueStore.ETS],

@@ -5,7 +5,7 @@ defmodule Cadence.Protocol.RecordArchive.AnomalyRetention do
   to an origin is open every evidence refuses that craft's packets with one more row, so the table
   grew at the evidence rate.
 
-  An anomaly lives `protocol_anomaly_days` (`Cadence.Persistence.Retention`; the protocol archive's
+  An anomaly lives `protocol_anomaly_days` (`Cadence.Platform.Persistence.Retention`; the protocol archive's
   retention unless set), counted from `recorded_at`: it is evidence about a frame or packet and does
   not outlive the archive that holds it. Every kind and every mission ages the same way.
 
@@ -15,10 +15,10 @@ defmodule Cadence.Protocol.RecordArchive.AnomalyRetention do
   wait on it. Nothing references the rows.
   """
 
-  @behaviour Cadence.Persistence.Retention.Rule
+  @behaviour Cadence.Platform.Persistence.Retention.Rule
 
-  alias Cadence.Persistence.Retention
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.Retention
+  alias Cadence.Platform.Repo
 
   @impl true
   def name, do: :protocol_anomalies

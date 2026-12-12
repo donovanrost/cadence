@@ -20,7 +20,7 @@ defmodule Cadence.GroundNetworks.PredictedPasses.Match do
   alias Cadence.Comms.GroundStationStore
   alias Cadence.GroundNetworks.ElementSets
   alias Cadence.GroundNetworks.PredictedPasses.{Basis, Store}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @type window :: %{
           required(:key) => term(),

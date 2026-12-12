@@ -9,7 +9,7 @@ defmodule Cadence.Configuration.ChangeSetsTest do
   alias Cadence.Configuration.{Access, ChangeSetStore, Ledger, Submission}
   alias Cadence.Control.Configuration
   alias Cadence.Organizations
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.ScopedReadUpdates
 
   setup do

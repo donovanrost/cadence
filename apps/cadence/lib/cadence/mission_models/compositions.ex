@@ -41,7 +41,7 @@ defmodule Cadence.MissionModels.Compositions do
     RevisionRow
   }
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @prefix "mission_model_composition"
   # run_by is the person a system actor ran for, which #513's separation counts (mms-security,

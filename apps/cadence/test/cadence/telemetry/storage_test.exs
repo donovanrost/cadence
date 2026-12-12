@@ -1,4 +1,5 @@
 defmodule Cadence.Telemetry.StorageTest do
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.DataSources
   alias Cadence.Reads.Telemetry, as: TelemetryReads
   use Cadence.ConfigCase, async: false
@@ -212,7 +213,7 @@ defmodule Cadence.Telemetry.StorageTest do
     end
 
     # Nothing is written per batch: the read flushes the pending window.
-    assert [] = Cadence.Repo.all(EventRow)
+    assert [] = Repo.all(EventRow)
     assert [status] = DataSources.list_source_watermark_statuses("org-storage", mission)
 
     assert status.sample_count == 3

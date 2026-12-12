@@ -6,7 +6,7 @@ defmodule Cadence.Contacts.ProviderArchiveReservations do
   alias Cadence.Contacts.{ContactLifecycle, ContactSettler, ContactStore}
   alias Cadence.Contacts.ContactStore.RealizedContactRow
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.SpacecraftStore
 
   @sample_size 10

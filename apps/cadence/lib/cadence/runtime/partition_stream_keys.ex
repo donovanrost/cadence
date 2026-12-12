@@ -13,7 +13,7 @@ defmodule Cadence.Runtime.PartitionStreamKeys do
 
   import Ecto.Query
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @timer "timer"
   @init "init"

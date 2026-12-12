@@ -11,12 +11,12 @@ defmodule Cadence.Runtime.Persistence do
   alias Cadence.IngressArchive
   alias Cadence.OperationalEvents
   alias Cadence.OperationalEvents.Event, as: OperationalEvent
-  alias Cadence.Persistence.OrganizationScope
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.EventBus
+  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Protocol.RecordArchive
-  alias Cadence.Repo
   alias Cadence.SemanticObservations
   alias Cadence.SemanticRuntime.{AlarmRules, Result}
 

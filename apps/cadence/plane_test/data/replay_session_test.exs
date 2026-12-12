@@ -10,7 +10,7 @@ defmodule Cadence.Runtime.ReplaySessionTest do
     assert Process.whereis(Cadence.Management.Supervisor) == nil
     assert Process.whereis(Cadence.Control.Supervisor) == nil
     assert Process.whereis(Cadence.Projections.Supervisor) == nil
-    assert Process.whereis(Cadence.Repo) == nil
+    assert Process.whereis(Cadence.Platform.Repo) == nil
 
     mission_id = "isolated-replay-#{System.unique_integer([:positive])}"
 
@@ -59,7 +59,7 @@ defmodule Cadence.Runtime.ReplaySessionTest do
     assert Process.whereis(Cadence.Management.Supervisor) == nil
     assert Process.whereis(Cadence.Control.Supervisor) == nil
     assert Process.whereis(Cadence.Projections.Supervisor) == nil
-    assert Process.whereis(Cadence.Repo) == nil
+    assert Process.whereis(Cadence.Platform.Repo) == nil
   end
 
   defp build_space_packet(apid, sequence_count, packet_data) do

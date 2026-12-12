@@ -4,7 +4,7 @@ defmodule Cadence.Auth.ServiceIdentity do
   automation authentication.
   """
 
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type capability :: :organization_admin | :mission_admin
   @type lifecycle_state :: :active | :disabled

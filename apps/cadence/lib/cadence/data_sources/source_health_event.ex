@@ -7,8 +7,8 @@ defmodule Cadence.DataSources.SourceHealthEvent do
   cache invalidation, operator diagnostics, and health recovery audits.
   """
 
-  alias Cadence.Ids
   alias Cadence.Platform.Fingerprint
+  alias Cadence.Platform.Ids
 
   @type source_health :: :healthy | :degraded | :unavailable | :unknown
   @type event_type :: :degraded | :recovered | :unavailable | :unknown

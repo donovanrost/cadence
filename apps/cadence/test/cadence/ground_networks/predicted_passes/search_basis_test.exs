@@ -11,7 +11,7 @@ defmodule Cadence.GroundNetworks.PredictedPasses.SearchBasisTest do
   alias Cadence.Comms.{GroundStation, GroundStationRow, GroundStationStore}
   alias Cadence.GroundNetworks.{ElementSets, PredictedPasses}
   alias Cadence.GroundNetworks.PredictedPasses.{Basis, Store}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.SpacecraftStore.SpacecraftRow
 
   @now ~U[2026-11-27 00:00:00.000000Z]

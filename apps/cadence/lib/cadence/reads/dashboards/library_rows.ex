@@ -10,8 +10,8 @@ defmodule Cadence.Reads.Dashboards.LibraryRows do
 
   alias Cadence.Auth.Policy
   alias Cadence.Dashboards.{Authoring, DashboardLibraryVersion, LibraryLifecycle}
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.Dashboards.Authors
-  alias Cadence.Repo
 
   @page_size 25
   @versions 100

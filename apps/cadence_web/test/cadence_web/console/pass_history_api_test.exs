@@ -3,8 +3,8 @@ defmodule CadenceWeb.Console.PassHistoryAPITest do
 
   alias Cadence.Contacts.{ContactStore, RealizedContact}
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures
-  alias Cadence.Repo
   alias CadenceWeb.TestFixtures
 
   @from ~U[2026-11-16 00:00:00.000000Z]

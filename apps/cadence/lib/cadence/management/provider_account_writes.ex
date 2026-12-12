@@ -8,9 +8,10 @@ defmodule Cadence.Management.ProviderAccountWrites do
   """
 
   alias Cadence.Auth.Scope
+  alias Cadence.Platform.Ids
 
   alias Cadence.GroundNetworks.{MissionProvider, ProviderAccounts, ProviderCredentials}
-  alias Cadence.Secrets.{EnvBackend, ResolverConfiguration}
+  alias Cadence.Platform.Secrets.{EnvBackend, ResolverConfiguration}
 
   @backends %{"external" => :external, "env" => :env}
   # ProviderAccountVersion's modes, as the API sends them.
@@ -28,7 +29,7 @@ defmodule Cadence.Management.ProviderAccountWrites do
   @doc ~S|`%{"provider_key", "name", "settings", "credential"}` → `{:ok, %{id, version}}`.|
   @spec create(Scope.t(), map()) :: {:ok, map()} | {:error, term()}
   def create(%Scope{} = scope, params) do
-    account_id = Cadence.Ids.new("provider_account")
+    account_id = Ids.new("provider_account")
 
     # Name and address are checked before the credential is registered, so a refused create
     # leaves nothing behind.
@@ -193,7 +194,7 @@ defmodule Cadence.Management.ProviderAccountWrites do
 
   defp register_credential(scope, account_id, %{"backend" => backend, "key" => key})
        when is_map_key(@backends, backend) and is_binary(key) and key != "" do
-    ref = Cadence.Ids.new("provider_credential")
+    ref = Ids.new("provider_credential")
 
     with :ok <- backend_allowed(@backends[backend]),
          :ok <- key_allowed(@backends[backend], key, scope.organization_id),

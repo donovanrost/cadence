@@ -27,7 +27,7 @@ defmodule Cadence.Dashboards.DataLinkResolverTest do
   alias Cadence.Limits
   alias Cadence.Limits.{Definition, DefinitionLifecycle, Store}
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
 

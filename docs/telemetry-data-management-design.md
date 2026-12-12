@@ -617,7 +617,7 @@ runner can wrap a write operation with that event sequence.
 Product-level sample backfill/import entrypoints now derive lifecycle scope
 from the samples, call that runner, and persist through the canonical telemetry
 storage path. Historical workflow start transitions can now enqueue a durable
-background job through the existing `Cadence.Jobs` runner. The job executor
+background job through the existing `Cadence.Platform.Jobs` runner. The job executor
 reads the selected point's source window from the configured history store,
 writes the matching samples back through canonical telemetry storage with
 duplicate write-outcome lifecycle rows suppressed, then records completed or
@@ -886,7 +886,7 @@ event, and data-source evidence.
 `Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs` is the durable execution
 boundary for that operation. It enqueues a `managed_questdb_provisioning`
 background job with a redacted request payload, executes provisioning through
-the shared `Cadence.Jobs` runner, gets runtime-only migration credentials or
+the shared `Cadence.Platform.Jobs` runner, gets runtime-only migration credentials or
 callbacks from deployment config, and uses existing job failure/retry state
 instead of storing secret material in the job row.
 
@@ -1144,7 +1144,7 @@ to the intended TSDB contract.
 
 `Cadence.Ingress.RawEvidence` · `Cadence.Protocol.PacketRecord` ·
 `Cadence.Telemetry.Sample` · `Cadence.Telemetry.{CurrentValueStore,HistoryStore}` ·
-`Cadence.Persistence.Schemas.TelemetrySampleRow` ·
+`Cadence.Platform.Persistence.Schemas.TelemetrySampleRow` ·
 `Cadence.Projections.TelemetryLatestValues` ·
 `Cadence.Limits.Event` · `Cadence.DerivedTelemetry.Sample` ·
 `Cadence.Replay`.

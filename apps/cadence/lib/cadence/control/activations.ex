@@ -20,7 +20,7 @@ defmodule Cadence.Control.Activations do
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Governance
   alias Cadence.Management.Activations.ApprovedActivation
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.Runtime.MissionRuntimeSpec
 
   @spec execute(ApprovedActivation.t(), keyword()) ::

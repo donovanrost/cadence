@@ -23,7 +23,7 @@ defmodule Cadence.Catalog.ConfigurationReviews do
 
   alias Cadence.Catalog.ConfigurationReviews.{MemberRow, SetRow}
   alias Cadence.Platform.ContentHash
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @chunk 1_000
   @stale {:error, :spacecraft_configuration_review_stale}

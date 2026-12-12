@@ -1,8 +1,9 @@
 defmodule Cadence.Administration.OrganizationInvitations do
   @moduledoc "Authorized organization invitations with separate persistence and mail submission outcomes."
-  alias Cadence.{Accounts, Ids, Organizations}
+  alias Cadence.{Accounts, Organizations}
   alias Cadence.Accounts.InvitationDelivery
   alias Cadence.Administration.Access
+  alias Cadence.Platform.Ids
 
   def create(scope, organization_id, input) do
     with {:ok, user} <- Access.authorize(scope),

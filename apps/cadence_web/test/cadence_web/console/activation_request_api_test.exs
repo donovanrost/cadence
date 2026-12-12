@@ -10,6 +10,7 @@ defmodule CadenceWeb.Console.ActivationRequestAPITest do
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.Control.ActivationRequests
   alias Cadence.Management.Activations
+  alias Cadence.Platform.Ids
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -283,7 +284,7 @@ defmodule CadenceWeb.Console.ActivationRequestAPITest do
       BindingSet.new(%{
         organization_id: c.org.organization_id,
         mission_id: c.mission.mission_id,
-        binding_set_id: Cadence.Ids.new("review-basis"),
+        binding_set_id: Ids.new("review-basis"),
         version: 1
       })
 
@@ -333,7 +334,7 @@ defmodule CadenceWeb.Console.ActivationRequestAPITest do
             BindingSet.new(%{
               organization_id: c.org.organization_id,
               mission_id: c.mission.mission_id,
-              binding_set_id: Cadence.Ids.new("review-basis"),
+              binding_set_id: Ids.new("review-basis"),
               version: 1
             })
 

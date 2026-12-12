@@ -8,6 +8,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
   import Ecto.Query
 
   alias Cadence.Comms.TransportStore
+  alias Cadence.Platform.Repo
 
   alias Cadence.ContactPlanning.{
     ContactPlans,
@@ -325,7 +326,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
       TelemetrySampleRow
       |> where([row], row.mission_id == ^setup.mission_id)
       |> order_by([row], asc: row.receipt_time)
-      |> Cadence.Repo.one()
+      |> Repo.one()
 
     assert sample.spacecraft_id == setup.spacecraft.spacecraft_id
     assert is_binary(sample.point_name)

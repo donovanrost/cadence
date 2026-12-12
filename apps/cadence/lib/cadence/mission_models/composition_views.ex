@@ -27,7 +27,7 @@ defmodule Cadence.MissionModels.CompositionViews do
     RevisionRow
   }
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @type layer :: %{
           layer_id: binary(),

@@ -1,8 +1,9 @@
 defmodule Cadence.Management.Commanding.ReviewAccess do
   @moduledoc "Fresh human authorization for command request review and decisions."
-  alias Cadence.{Accounts, Ids, Missions}
+  alias Cadence.{Accounts, Missions}
   alias Cadence.Accounts.User
   alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Platform.Ids
 
   def authorize(%Scope{actor_kind: :user, user: %{user_id: user_id}} = scope, mission_id) do
     with true <- is_binary(scope.organization_id) and scope.mission_id in [nil, mission_id],

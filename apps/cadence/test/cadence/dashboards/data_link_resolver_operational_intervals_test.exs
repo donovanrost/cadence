@@ -14,7 +14,7 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalIntervalsTest do
   alias Cadence.OperationalEvents
   alias Cadence.OperationalEvents.Event
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   test "resolves projected operational interval links from canonical events" do
     organization_id = "org-resolver-operational-interval"

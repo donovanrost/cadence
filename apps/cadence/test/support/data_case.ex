@@ -3,6 +3,7 @@ defmodule Cadence.DataCase do
 
   use ExUnit.CaseTemplate
 
+  alias Cadence.Platform.Repo
   alias Ecto.Adapters.SQL
   alias Ecto.Adapters.SQL.Sandbox
 
@@ -18,7 +19,7 @@ defmodule Cadence.DataCase do
     quote do
       @moduletag :data
 
-      alias Cadence.Repo
+      alias Cadence.Platform.Repo
 
       import Ecto
       import Ecto.Changeset
@@ -48,14 +49,14 @@ defmodule Cadence.DataCase do
   defp start_owner_with_retry!(opts, attempts \\ 20)
 
   defp start_owner_with_retry!(_opts, 0) do
-    raise "Cadence.Repo sandbox owner did not start in time"
+    raise "Cadence.Platform.Repo sandbox owner did not start in time"
   end
 
   defp start_owner_with_retry!(opts, attempts) do
     ensure_cadence_started!()
-    Sandbox.mode(Cadence.Repo, :manual)
+    Sandbox.mode(Repo, :manual)
 
-    Cadence.Repo
+    Repo
     |> Sandbox.start_owner!(opts)
     |> verify_owner_ready!(opts, attempts)
   rescue
@@ -67,8 +68,8 @@ defmodule Cadence.DataCase do
   end
 
   defp verify_owner_ready!(pid, opts, attempts) do
-    SQL.query!(Cadence.Repo, "SELECT 1", [])
-    Cadence.Repo.exists?(MissionRow)
+    SQL.query!(Repo, "SELECT 1", [])
+    Repo.exists?(MissionRow)
     pid
   rescue
     _error in [
@@ -157,8 +158,8 @@ defmodule Cadence.DataCase do
   end
 
   defp retryable_repo_runtime_error?(%RuntimeError{message: message}) do
-    String.contains?(message, "could not lookup Ecto repo Cadence.Repo") or
-      String.contains?(message, "Cadence.Repo did not become ready in time")
+    String.contains?(message, "could not lookup Ecto repo Cadence.Platform.Repo") or
+      String.contains?(message, "Cadence.Platform.Repo did not become ready in time")
   end
 
   defp retryable_repo_exit?(:shutdown), do: true
@@ -197,11 +198,11 @@ defmodule Cadence.DataCase do
   defp wait_for_repo_ready!(attempts \\ @repo_ready_attempts)
 
   defp wait_for_repo_ready!(0) do
-    raise "Cadence.Repo did not become ready in time"
+    raise "Cadence.Platform.Repo did not become ready in time"
   end
 
   defp wait_for_repo_ready!(attempts) do
-    case Process.whereis(Cadence.Repo) do
+    case Process.whereis(Repo) do
       nil ->
         Process.sleep(@repo_ready_sleep_ms)
         wait_for_repo_ready!(attempts - 1)

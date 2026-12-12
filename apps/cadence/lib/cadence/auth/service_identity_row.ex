@@ -6,7 +6,7 @@ defmodule Cadence.Auth.ServiceIdentityRow do
   import Ecto.Changeset
 
   alias Cadence.Auth.ServiceIdentity
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:service_identity_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

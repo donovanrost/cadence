@@ -9,7 +9,7 @@ defmodule CadenceWeb.Console.SourceTelemetryAPITest do
   alias Cadence.Comms.{Transport, TransportStore}
   alias Cadence.OperationalEvents
   alias Cadence.OperationalEvents.Event
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 
   @observable "comms.transport.connection_state"

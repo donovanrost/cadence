@@ -10,7 +10,7 @@ defmodule Cadence.Contacts.OpenContacts do
 
   alias Cadence.Contacts.ContactStore.RealizedContactRow
   alias Cadence.Contacts.RealizedContact
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @open ~w(defined active)
 

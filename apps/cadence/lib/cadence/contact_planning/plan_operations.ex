@@ -21,7 +21,8 @@ defmodule Cadence.ContactPlanning.PlanOperations do
   import Ecto.Query
 
   alias Cadence.Auth.Scope
-  alias Cadence.Repo
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Repo
 
   @primary_key {:contact_plan_operation_id, :string, autogenerate: false}
   schema "contact_plan_operations" do
@@ -67,7 +68,7 @@ defmodule Cadence.ContactPlanning.PlanOperations do
   @spec record(map(), answer()) :: :ok | {:error, :duplicate_operation | :operation_conflict}
   def record(attrs, {status, body}) do
     row = %{
-      contact_plan_operation_id: Cadence.Ids.new("contact_plan_operation"),
+      contact_plan_operation_id: Ids.new("contact_plan_operation"),
       organization_id: attrs.organization_id,
       mission_id: attrs.mission_id,
       operation_id: attrs.operation_id,

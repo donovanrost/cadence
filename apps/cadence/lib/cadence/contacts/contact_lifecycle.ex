@@ -18,7 +18,7 @@ defmodule Cadence.Contacts.ContactLifecycle do
   alias Cadence.Contacts.Validation
   alias Cadence.Control.Contacts, as: Runtime
   alias Cadence.GroundNetworks.MissionProviders
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   # Who starts a scheduled pass on time (api U46 "started_by").
   @scheduler %{"kind" => "system", "id" => "contact_scheduler"}

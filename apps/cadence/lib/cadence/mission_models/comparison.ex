@@ -7,9 +7,9 @@ defmodule Cadence.MissionModels.Comparison do
   alias Cadence.Catalog.MissionModel.{Declaration, Revision, RuntimePlan}
   alias Cadence.MissionModels
   alias Cadence.MissionModels.{ComparisonReportRow, QualificationCaseRow}
-  alias Cadence.Persistence.JsonDocument
   alias Cadence.Platform.ContentHash
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
   alias Cadence.SemanticRuntime
   alias Cadence.SemanticRuntime.{PlanDecoder, Result, State, Update}
 

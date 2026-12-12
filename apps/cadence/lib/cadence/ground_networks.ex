@@ -5,7 +5,7 @@ defmodule Cadence.GroundNetworks do
   alias Cadence.Comms.StationAvailability.ProviderReports
   alias Cadence.Comms.StationLocations
   alias Cadence.Contacts.ProviderClients.Registry
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
   alias Cadence.Platform.ScopedReadUpdates
 
   alias Cadence.GroundNetworks.{

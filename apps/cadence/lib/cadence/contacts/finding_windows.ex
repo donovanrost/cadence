@@ -2,7 +2,7 @@ defmodule Cadence.Contacts.FindingWindows do
   @moduledoc "Set-based contact findings and counts over a mission's filtered time window."
 
   alias Cadence.Contacts.PassWindows
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Ecto.Adapters.SQL
 
   @doc "Returns only one page of finding facts, with counts over all matching findings."

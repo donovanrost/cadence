@@ -2,7 +2,7 @@ import Config
 
 if config_env() == :dev do
   if directory = System.get_env("CADENCE_DEV_DELIVERY_TLS_DIRECTORY") do
-    backend = {Cadence.Secrets.DevelopmentDeliveryTLS, :resolve}
+    backend = {Cadence.Platform.Secrets.DevelopmentDeliveryTLS, :resolve}
 
     config :cadence, :provider_delivery_listener,
       secret_reference: "dev-delivery-listener",
@@ -30,7 +30,7 @@ case System.get_env("CADENCE_STORAGE_PATH") do
 end
 
 if config_env() == :dev do
-  config :cadence, Cadence.Repo,
+  config :cadence, Cadence.Platform.Repo,
     pool_size: String.to_integer(System.get_env("POOL_SIZE", "10")),
     queue_target: String.to_integer(System.get_env("DB_QUEUE_TARGET_MS", "50"))
 end
@@ -288,14 +288,14 @@ if config_env() == :prod do
     System.get_env("DATABASE_URL") ||
       raise """
       environment variable DATABASE_URL is missing.
-      Expected a PostgreSQL connection URL for Cadence.Repo.
+      Expected a PostgreSQL connection URL for Cadence.Platform.Repo.
       """
 
   pool_size =
     System.get_env("POOL_SIZE", "10")
     |> String.to_integer()
 
-  config :cadence, Cadence.Repo,
+  config :cadence, Cadence.Platform.Repo,
     url: database_url,
     pool_size: pool_size
 
@@ -330,7 +330,7 @@ end
 if config_env() == :test do
   partition = System.get_env("MIX_TEST_PARTITION", "")
 
-  config :cadence, Cadence.Repo, database: "cadence_test#{partition}"
+  config :cadence, Cadence.Platform.Repo, database: "cadence_test#{partition}"
 
   config :cadence, :ingress_journal,
     base_path:

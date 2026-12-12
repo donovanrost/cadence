@@ -10,10 +10,10 @@ defmodule Cadence.Reads.LimitBandsTest do
 
   import Ecto.Query
 
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.LimitBands
   alias Cadence.Reads.Limits
   alias Cadence.RelayMissionFixture, as: Mission
-  alias Cadence.Repo
 
   @point "HEALTH.mode"
 

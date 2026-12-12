@@ -9,7 +9,7 @@ defmodule Cadence.Configuration.ChangeSetLanesTest do
   import Cadence.ConfigurationFixtures
 
   alias Cadence.Configuration.{ChangeSetRow, ChangeSetStore, Kinds, Staging, Status}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   defmodule MonitoringStubKind do
     @moduledoc false

@@ -35,7 +35,7 @@ defmodule Cadence.Control.MissionRecovery do
   end
 
   defp recover_active_missions(process_namespace) do
-    if Process.whereis(Cadence.Repo) do
+    if Process.whereis(Cadence.Platform.Repo) do
       Activations.list_active_bases()
       |> Enum.each(fn activation ->
         _ = Missions.ensure_started(process_namespace, activation.mission_id)

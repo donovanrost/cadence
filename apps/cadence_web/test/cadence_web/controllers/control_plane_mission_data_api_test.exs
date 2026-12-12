@@ -8,9 +8,9 @@ defmodule CadenceWeb.ControlPlaneMissionDataApiTest do
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet, CapabilityInstance}
   alias Cadence.Auth.ServiceIdentity
-  alias Cadence.Jobs
-  alias Cadence.Jobs.Runner, as: JobRunner
   alias Cadence.Organizations.Organization
+  alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Runtime.MissionModelPlanDecoder
   alias CadenceWeb.TestFixtures
 

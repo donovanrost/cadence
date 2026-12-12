@@ -4,7 +4,7 @@ defmodule Cadence.Contacts.TransportBinding do
   """
 
   alias Cadence.Contacts.KnownAtom
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type target_scope :: :path | :transport
 
