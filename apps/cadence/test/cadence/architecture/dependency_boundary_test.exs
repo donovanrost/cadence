@@ -145,6 +145,28 @@ defmodule Cadence.Architecture.DependencyBoundaryTest do
     assert :context_schema in kinds(analyze(graph, modules, plane_map: map))
   end
 
+  test "legacy context checks skip an edge once either end is namespaced" do
+    graph = %{
+      "lib/cadence/platform/observability/sampler.ex" => %{"lib/cadence/contacts.ex" => "runtime"},
+      "lib/cadence/contacts.ex" => %{}
+    }
+
+    modules = %{
+      "lib/cadence/platform/observability/sampler.ex" => "Cadence.Platform.Observability.Sampler",
+      "lib/cadence/contacts.ex" => "Cadence.Contacts"
+    }
+
+    map =
+      PlaneMap.parse("""
+      x\tCadence.Platform.Observability.Sampler\tplatform\tplatform\tPF1
+      y\tCadence.Contacts\tcontrol\tcontrol\tC2
+      """)
+
+    kinds = kinds(analyze(graph, modules, plane_map: map))
+    assert :direction in kinds
+    refute :context_direction in kinds
+  end
+
   describe "report" do
     @graph %{"lib/a.ex" => %{"lib/b.ex" => "runtime"}, "lib/b.ex" => %{}}
     @modules %{

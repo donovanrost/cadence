@@ -65,7 +65,7 @@ defmodule Cadence.Architecture.DependencyBoundary do
     edge_findings =
       Enum.flat_map(edges, fn {source, sink, label} ->
         layer_edge_findings(info[source], info[sink], label, sealed) ++
-          legacy_edge_findings(source, sink, label, layer_of)
+          legacy_edge_findings(info[source], info[sink], label, layer_of)
       end)
 
     findings =
@@ -192,7 +192,13 @@ defmodule Cadence.Architecture.DependencyBoundary do
     end)
   end
 
-  defp legacy_edge_findings(source, sink, label, layer_of) do
+  # The path-keyed legacy checks know only today's paths. Once either end carries its final layer
+  # prefix, the layer rules (direction, surface, schema_internal) own the edge, so a move never
+  # trips a legacy finding for an edge the baseline already tracks. Z1 deletes the legacy checks.
+  defp legacy_edge_findings(%{namespaced?: true}, _sink, _label, _layer_of), do: []
+  defp legacy_edge_findings(_source, %{namespaced?: true}, _label, _layer_of), do: []
+
+  defp legacy_edge_findings(%{path: source}, %{path: sink}, label, layer_of) do
     case LegacyRowLedger.cross_context_schema?(source, sink) do
       true ->
         [raw(:context_schema, source, sink, nil, nil, to_string(label))]
