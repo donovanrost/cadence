@@ -22,19 +22,19 @@ defmodule Cadence.Architecture.PlaneMap do
     text
     |> String.split("\n", trim: true)
     |> Enum.reject(&String.starts_with?(&1, "#"))
-    |> Enum.reduce(%{}, fn line, rows ->
-      case String.split(line, "\t") do
-        [_path, module, _class, target, node] when module != "" ->
-          row = %{layer: layer(target), node: node}
+    |> Enum.reduce(%{}, &add_row/2)
+  end
 
-          if Map.has_key?(rows, module),
-            do: raise(ArgumentError, "planes/MAP.tsv lists #{module} twice"),
-            else: Map.put(rows, module, row)
+  defp add_row(line, rows) do
+    case String.split(line, "\t") do
+      [_path, module, _class, target, node] when module != "" ->
+        if Map.has_key?(rows, module),
+          do: raise(ArgumentError, "planes/MAP.tsv lists #{module} twice"),
+          else: Map.put(rows, module, %{layer: layer(target), node: node})
 
-        _ ->
-          rows
-      end
-    end)
+      _ ->
+        rows
+    end
   end
 
   defp layer("dashboards:" <> layer), do: layer(layer)

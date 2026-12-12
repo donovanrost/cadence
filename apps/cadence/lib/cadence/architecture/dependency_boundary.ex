@@ -112,12 +112,10 @@ defmodule Cadence.Architecture.DependencyBoundary do
 
   defp layer_edge_findings(%{layer: ls} = source, %{layer: lt} = sink, label, sealed)
        when not is_nil(ls) and not is_nil(lt) and ls != :composition and lt != :composition do
-    cond do
-      ls != lt and not Layer.allowed?(ls, lt) ->
-        [finding(:direction, source, sink, "#{label}; #{ls} -> #{lt}")]
-
-      true ->
-        surface_findings(source, sink, label, sealed) ++ schema_findings(source, sink, label)
+    if ls != lt and not Layer.allowed?(ls, lt) do
+      [finding(:direction, source, sink, "#{label}; #{ls} -> #{lt}")]
+    else
+      surface_findings(source, sink, label, sealed) ++ schema_findings(source, sink, label)
     end
   end
 
@@ -144,16 +142,21 @@ defmodule Cadence.Architecture.DependencyBoundary do
   end
 
   defp unsealed_surface(edges, info, sealed) do
-    Enum.count(edges, fn {s, t, _label} ->
-      source = info[s]
-      sink = info[t]
+    Enum.count(edges, fn {s, t, _label} -> unsealed_edge?(info[s], info[t], sealed) end)
+  end
 
-      source.layer not in [nil, :composition] and sink.layer != :composition and
-        source.layer != sink.layer and Layer.allowed?(source.layer, sink.layer) and
-        Layer.plane?(sink.layer) and sink.namespaced? and
-        not MapSet.member?(sealed, sink.feature) and not Layer.public_surface?(sink.module) and
-        not (source.layer == :reads and sink.schema?)
-    end)
+  defp unsealed_edge?(source, sink, sealed) do
+    comparable? =
+      source.layer not in [nil, :composition] and sink.layer not in [nil, :composition] and
+        source.layer != sink.layer and Layer.allowed?(source.layer, sink.layer)
+
+    comparable? and surface_candidate?(source, sink) and
+      not MapSet.member?(sealed, sink.feature)
+  end
+
+  defp surface_candidate?(source, sink) do
+    Layer.plane?(sink.layer) and sink.namespaced? and not Layer.public_surface?(sink.module) and
+      not (source.layer == :reads and sink.schema?)
   end
 
   defp reads_write_findings(edges, info, read_source) do
@@ -224,12 +227,14 @@ defmodule Cadence.Architecture.DependencyBoundary do
   @spec source_reader(Path.t()) :: (String.t() -> String.t() | nil)
   def source_reader(root) do
     fn path ->
-      Enum.find_value(["apps/cadence", "apps/cadence_web"], fn app ->
-        case File.read(Path.join([root, app, path])) do
-          {:ok, text} -> text
-          {:error, _} -> nil
-        end
-      end)
+      Enum.find_value(["apps/cadence", "apps/cadence_web"], &read_file(root, &1, path))
+    end
+  end
+
+  defp read_file(root, app, path) do
+    case File.read(Path.join([root, app, path])) do
+      {:ok, text} -> text
+      {:error, _} -> nil
     end
   end
 
