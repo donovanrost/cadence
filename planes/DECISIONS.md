@@ -17,3 +17,27 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 - One binding-set storage form: the user prefers membership only (a compression refusal becomes a validation error), but it isn't scheduled here.
 - The console lane (feature boundaries with 93 deep imports, the `now/` cycle, the three API files near 400 lines), the shared archive writer, and the ADR-016 rewrite.
 - A node that touches these areas moves them as they are and doesn't redesign them.
+
+## DEC-ORCH-5.1: The public-surface rule is enforced per sealed feature (orchestrator, 2026-12-12)
+- `planes/sealed_features.txt` lists `Layer.Feature` entries. A node that leaves a feature in its final shape adds it (AGENT_GUIDE, rule 3). Z1 widens the rule to every feature.
+
+## DEC-ORCH-5.2: Each plane's own ProcessNamespace lives in that plane (orchestrator, 2026-12-12)
+- `Data.ProcessNamespace` for runtime, `Control.ProcessNamespace` for control. The shared `Cadence.Platform.ProcessNamespace` stays in Platform; ADR-025's Platform list refers to the shared one only.
+
+## DEC-ORCH-5.3: Composition MAP rows get real layers (orchestrator, 2026-12-12)
+- A layer's supervisor or registry belongs to that layer; `Jobs.*` and `Platform.*` supervisors go to platform. Only `Application`, `ExtensionCatalog`, `Smoke.*`, Mix tasks and the root modules are composition. Edited in the P1 commit "Give composition and adapter MAP rows real layers".
+
+## DEC-ORCH-5.4: The three adapter rows (orchestrator, 2026-12-12)
+- `Contacts.KnownAtom` is control; `Management.DataSources.Writes` and `.PlatformBindings` are management. C2 and C7 may re-home them (and must edit the MAP row when they do).
+
+## DEC-ORCH-5.5: A schema is internal to its feature (orchestrator, 2026-12-12)
+- A module with `use Ecto.Schema` may not be referenced from another feature in any layer; Reads reading any schema is the one exception. It is namespace-derived, applies between two namespaced (moved) modules, and has no baseline. It replaces the legacy cross-context row-edge check at Z1.
+
+## DEC-ORCH-5.6: The Reads write proxy (orchestrator, 2026-12-12)
+- Clause-level: a foreign schema named together with a Repo write or `Ecto.Multi` call in one function clause. The gap (a write in another function than the changeset) is documented in `Cadence.Architecture.ReadsWrites`.
+
+## DEC-ORCH-5.7: Baseline entries survive moves by module name (orchestrator, 2026-12-12)
+- `planes/wrong_way_baseline.tsv` is keyed by module names so P2's textual rewrite carries it along. `baseline_test.exs` proves an entry survives a plain textual rename.
+
+## DEC-ORCH-5.8: "Namespace disagrees with MAP" is informational until Z1 (orchestrator, 2026-12-12)
+- It is printed on the third summary line. A node must leave zero disagreements among its own MAP rows; Z1 makes the count a failure.

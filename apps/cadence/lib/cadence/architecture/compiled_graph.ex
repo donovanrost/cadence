@@ -16,10 +16,34 @@ defmodule Cadence.Architecture.CompiledGraph do
   def projects, do: @projects
 
   def load!(root, build_path) do
+    {graph, _modules} = load_with_modules!(root, build_path)
+    graph
+  end
+
+  @doc """
+  The graph plus each source file's primary module name, the one top-level `defmodule`
+  of the file (the first column-0 `defmodule` when there are several). Module names, not
+  paths, identify a file for the layer rules and the baseline, so a move rewrites them.
+  """
+  @spec load_with_modules!(Path.t(), Path.t()) :: {map(), %{String.t() => String.t()}}
+  def load_with_modules!(root, build_path) do
     entries = Enum.flat_map(@projects, &project_entries!(&1, root, build_path))
     graph = from_entries!(entries)
     Enum.each(entries, &assert_current!/1)
-    graph
+    {graph, Map.new(entries, &{&1.path, primary_module(&1)})}
+  end
+
+  @doc false
+  def primary_module(entry) do
+    case Regex.run(~r/^defmodule\s+([\w.]+)/m, File.read!(entry.file)) do
+      [_, name] ->
+        name
+
+      nil ->
+        entry.modules
+        |> Enum.map(&inspect/1)
+        |> Enum.min_by(&{length(String.split(&1, ".")), &1}, fn -> nil end)
+    end
   end
 
   @doc false

@@ -1,318 +1,239 @@
 defmodule Cadence.Architecture.DependencyBoundary do
   @moduledoc """
-  Finds persistence-schema, cross-context schema, cross-plane, and
-  web-boundary dependency violations. There is no tolerated-debt baseline: any
-  finding fails the architecture check.
+  Finds ADR-025 layer violations in the compiled production graph.
+
+  Findings, by kind:
+    * `:direction`: an edge the direction table forbids (baselined in
+      `planes/wrong_way_baseline.tsv` while the plane split runs);
+    * `:surface`: a cross-layer edge into a *sealed* feature that is not its top module or
+      `Contracts.*` (sealed features: `planes/sealed_features.txt`);
+    * `:reads_write`: Reads writing another layer's schema (`Cadence.Architecture.ReadsWrites`);
+    * `:schema_internal`: a schema module (`use Ecto.Schema`) referenced from another feature;
+      Reads reading any schema is the one exception;
+    * `:unclassified_module`: a module with no layer;
+    * the temporary legacy checks (`:context_schema`, `:context_direction`,
+      `:unclassified_context`, `:dashboard_io_boundary`) between files that have not moved.
+
+  Only `:direction`, `:surface` and `:reads_write` can be baselined. Everything else fails on
+  first appearance.
   """
 
-  alias Cadence.Architecture.{ContextBoundary, DashboardBoundary, PlaneBoundary}
-
-  @schema_prefix "lib/cadence/persistence/schemas/"
-  @persistence_context ["lib/cadence/persistence.ex", "lib/cadence/persistence/"]
-  @identity_context [
-    "lib/cadence/accounts.ex",
-    "lib/cadence/accounts/",
-    "lib/cadence/auth.ex",
-    "lib/cadence/auth/",
-    "lib/cadence/missions.ex",
-    "lib/cadence/missions/",
-    "lib/cadence/organizations.ex",
-    "lib/cadence/organizations/",
-    "lib/cadence/spacecraft_store.ex",
-    "lib/cadence/spacecraft_store/",
-    "lib/cadence/spacecraft_type_store.ex",
-    "lib/cadence/spacecraft_type_store/"
-  ]
-  @catalog_context [
-    "lib/cadence/activations.ex",
-    "lib/cadence/activations/",
-    "lib/cadence/catalog.ex",
-    "lib/cadence/catalog/",
-    "lib/cadence/governance.ex",
-    "lib/cadence/governance/"
-  ]
-  @comms_context [
-    "lib/cadence/comms/",
-    "lib/cadence/source_endpoints.ex",
-    "lib/cadence/source_endpoints/"
-  ]
-  @contacts_context ["lib/cadence/contacts.ex", "lib/cadence/contacts/"]
-  @management_contacts_context [
-    "lib/cadence/management/contacts.ex",
-    "lib/cadence/management/contacts/",
-    "lib/cadence/contact_planning/automation_grants.ex",
-    # #283: the grant proposal, review and decision modules, with the grants they review.
-    "lib/cadence/contact_planning/automation_grant_review.ex",
-    "lib/cadence/contact_planning/automation_grant_decisions.ex",
-    "lib/cadence/contact_planning/grant_separation.ex",
-    "lib/cadence/contact_planning/grant_narrowing.ex",
-    "lib/cadence/contact_planning/grant_operations.ex",
-    # #499: the suspension a tightening of the approval setting makes, with the grants it suspends.
-    "lib/cadence/contact_planning/grant_suspension.ex",
-    "lib/cadence/contact_planning/contact_plan_approvals.ex",
-    "lib/cadence/contact_planning/contact_plans.ex",
-    "lib/cadence/contact_planning/contact_requirement_templates.ex",
-    "lib/cadence/contact_planning/contact_requirements.ex",
-    "lib/cadence/contact_planning/requirement_listing.ex",
-    "lib/cadence/contact_planning/fleet_planning_policies.ex",
-    "lib/cadence/contact_planning/fleet_planning_runs.ex",
-    "lib/cadence/contact_planning/repair_links.ex",
-    "lib/cadence/contact_planning/fleet_start_inputs.ex",
-    "lib/cadence/contact_planning/planner.ex"
-  ]
-  @control_contacts_context @contacts_context ++
-                              [
-                                "lib/cadence/control/contacts.ex",
-                                "lib/cadence/control/contacts/",
-                                "lib/cadence/contact_planning/contact_plan_executions.ex",
-                                "lib/cadence/contact_planning/booking_outcomes.ex",
-                                "lib/cadence/contact_planning/fleet_automation_actions.ex"
-                              ]
-  @limits_context ["lib/cadence/limits.ex", "lib/cadence/limits/"]
-  @jobs_context ["lib/cadence/jobs.ex", "lib/cadence/jobs/"]
-  @notifications_context ["lib/cadence/notifications.ex", "lib/cadence/notifications/"]
-  @applications_context ["lib/cadence/applications/"]
-  @dashboards_context ["lib/cadence/dashboards/"]
-  @derived_telemetry_context [
-    "lib/cadence/derived_telemetry.ex",
-    "lib/cadence/derived_telemetry/"
-  ]
-  @ground_networks_context ["lib/cadence/ground_networks/"]
-  @ingress_archive_context [
-    "lib/cadence/ingress_archive.ex",
-    "lib/cadence/ingress_archive/"
-  ]
-  @operational_events_context [
-    "lib/cadence/operational_events.ex",
-    "lib/cadence/operational_events/"
-  ]
-  @protocol_record_archive_context [
-    "lib/cadence/protocol/record_archive.ex",
-    "lib/cadence/protocol/record_archive/"
-  ]
-  @projections_context [
-    "lib/cadence/projections/",
-    "lib/cadence/reads/mission_events.ex"
-  ]
-  @telemetry_context ["lib/cadence/telemetry/"]
-  @context_owned_schemas [
-    {[
-       "lib/cadence/accounts/",
-       "lib/cadence/missions/",
-       "lib/cadence/organizations/",
-       "lib/cadence/spacecraft_store/",
-       "lib/cadence/spacecraft_type_store/"
-     ], @identity_context},
-    {["lib/cadence/activations/", "lib/cadence/catalog/", "lib/cadence/governance/"],
-     @catalog_context},
-    {["lib/cadence/comms/", "lib/cadence/source_endpoints/"], @comms_context},
-    {[
-       "lib/cadence/contacts/contact_store/",
-       "lib/cadence/contacts/link_assignment_store/",
-       "lib/cadence/contacts/path_template_store/",
-       "lib/cadence/contacts/profile_store/"
-     ], @contacts_context},
-    {["lib/cadence/management/contacts/store/"], @management_contacts_context},
-    {["lib/cadence/control/contacts/store/"], @control_contacts_context},
-    {["lib/cadence/control/replay/store/"],
-     [
-       "lib/cadence/control/replay/store.ex",
-       "lib/cadence/control/replay/store/",
-       "lib/cadence/replay.ex"
-     ]},
-    {["lib/cadence/limits/store/"],
-     [
-       "lib/cadence/limits/store.ex",
-       "lib/cadence/limits/store/"
-     ]},
-    {["lib/cadence/limits/"], @limits_context},
-    {["lib/cadence/alarms/"], ["lib/cadence/alarms/"]},
-    {["lib/cadence/jobs/"], @jobs_context},
-    {["lib/cadence/notifications/"], @notifications_context},
-    {["lib/cadence/applications/"], @applications_context},
-    {["lib/cadence/dashboards/"], @dashboards_context},
-    {["lib/cadence/derived_telemetry/store/"],
-     [
-       "lib/cadence/derived_telemetry/store.ex",
-       "lib/cadence/derived_telemetry/store/"
-     ]},
-    {["lib/cadence/derived_telemetry/"], @derived_telemetry_context},
-    {["lib/cadence/ground_networks/"], @ground_networks_context},
-    {[
-       "lib/cadence/ingress_archive/file_system/",
-       "lib/cadence/ingress_archive/postgres/"
-     ], @ingress_archive_context},
-    {["lib/cadence/operational_events/"], @operational_events_context},
-    {[
-       "lib/cadence/protocol/record_archive/file_system/",
-       "lib/cadence/protocol/record_archive/postgres/"
-     ], @protocol_record_archive_context},
-    {["lib/cadence/projections/"], @projections_context},
-    {["lib/cadence/telemetry/storage/observation_identity_states/"], @telemetry_context},
-    {[
-       "lib/cadence/telemetry/sample_records/"
-     ],
-     [
-       "lib/cadence/telemetry/sample_records.ex",
-       "lib/cadence/telemetry/sample_records/"
-     ]},
-    {[
-       "lib/cadence/telemetry/current_value_store/postgres/"
-     ],
-     [
-       "lib/cadence/telemetry/current_value_store.ex",
-       "lib/cadence/telemetry/current_value_store/"
-     ]},
-    {[
-       "lib/cadence/projections/mission_events/store/"
-     ],
-     [
-       "lib/cadence/projections/mission_events.ex",
-       "lib/cadence/projections/mission_events/",
-       "lib/cadence/reads/mission_events.ex"
-     ]},
-    {[
-       "lib/cadence/runtime/downlink_records/"
-     ],
-     [
-       "lib/cadence/runtime/downlink_records.ex",
-       "lib/cadence/runtime/downlink_records/"
-     ]},
-    {[
-       "lib/cadence/runtime/managed_records/"
-     ],
-     [
-       "lib/cadence/runtime/managed_records.ex",
-       "lib/cadence/runtime/managed_records/"
-     ]},
-    {["lib/cadence/runtime/transport_records/"],
-     [
-       "lib/cadence/runtime/transport_records.ex",
-       "lib/cadence/runtime/transport_records/"
-     ]}
-  ]
+  alias Cadence.Architecture.{
+    Baseline,
+    DashboardBoundary,
+    Layer,
+    LegacyContext,
+    LegacyRowLedger,
+    ReadsWrites
+  }
 
   @type finding :: %{
-          required(:kind) =>
-            :context_schema
-            | :context_direction
-            | :dashboard_io_boundary
-            | :plane_direction
-            | :plane_internal
-            | :persistence_schema
-            | :unclassified_plane
-            | :unclassified_context,
+          required(:kind) => atom(),
           required(:source) => String.t(),
           required(:sink) => String.t(),
+          required(:source_module) => String.t() | nil,
+          required(:sink_module) => String.t() | nil,
           required(:label) => String.t(),
           required(:fingerprint) => String.t()
         }
 
-  @spec findings(map()) :: [finding()]
-  def findings(graph) when is_map(graph) do
+  @type options :: [
+          plane_map: map(),
+          sealed: MapSet.t(String.t()),
+          read_source: (String.t() -> String.t() | nil)
+        ]
+
+  @doc """
+  `graph` is path => %{sink path => label}; `modules` is path => primary module.
+  Returns the findings plus the informational counts.
+  """
+  @spec analyze(map(), %{String.t() => String.t()}, options()) :: %{
+          findings: [finding()],
+          unsealed_surface: non_neg_integer(),
+          disagreements: non_neg_integer()
+        }
+  def analyze(graph, modules, opts) do
+    plane_map = Keyword.get(opts, :plane_map, %{})
+    sealed = Keyword.get(opts, :sealed, MapSet.new())
+    read_source = Keyword.get(opts, :read_source, fn _path -> nil end)
+
+    info = file_info(graph, modules, plane_map, read_source)
+    layer_of = fn path -> info |> Map.get(path, %{}) |> Map.get(:layer) end
+
+    edges = for {source, sinks} <- graph, {sink, label} <- sinks, do: {source, sink, label}
+
     edge_findings =
-      Enum.flat_map(graph, fn {source, sinks} ->
-        Enum.flat_map(sinks, &edge_finding(source, &1))
+      Enum.flat_map(edges, fn {source, sink, label} ->
+        layer_edge_findings(info[source], info[sink], label, sealed) ++
+          legacy_edge_findings(source, sink, label, layer_of)
       end)
 
-    classification_findings =
-      graph
-      |> graph_paths()
-      |> Enum.flat_map(&classification_findings/1)
+    findings =
+      edge_findings ++
+        reads_write_findings(edges, info, read_source) ++
+        classification_findings(info)
 
-    (edge_findings ++ classification_findings)
-    |> Enum.sort_by(& &1.fingerprint)
+    %{
+      findings: findings |> Enum.uniq_by(& &1.fingerprint) |> Enum.sort_by(& &1.fingerprint),
+      unsealed_surface: unsealed_surface(edges, info, sealed),
+      disagreements: Enum.count(info, fn {_path, i} -> i.disagrees? end)
+    }
   end
 
   @spec format_finding(finding()) :: String.t()
   def format_finding(finding) do
-    "#{finding.kind}: #{finding.source} -> #{finding.sink} (#{finding.label})"
+    "#{finding.kind}: #{finding.source_module || finding.source} -> " <>
+      "#{finding.sink_module || finding.sink} (#{finding.label})"
   end
 
-  defp edge_finding(source, {sink, label}) do
-    case legacy_edge_findings(source, sink, label) do
-      [] ->
-        ContextBoundary.findings_for_edge(source, sink, label) ++
-          DashboardBoundary.findings_for_edge(source, sink, label) ++
-          PlaneBoundary.findings_for_edge(source, sink, label)
+  defp file_info(graph, modules, plane_map, read_source) do
+    paths = graph |> Enum.flat_map(fn {s, sinks} -> [s | Map.keys(sinks)] end) |> Enum.uniq()
 
-      ownership_findings ->
-        ownership_findings
+    Map.new(paths, fn path ->
+      module = Map.get(modules, path)
+      layer = module && Layer.classify(module, plane_map)
+      prefix = module && Layer.prefix_layer(module)
+
+      {path,
+       %{
+         path: path,
+         module: module,
+         layer: layer,
+         namespaced?: module != nil and Layer.namespaced?(module, plane_map),
+         feature: module && Layer.feature_key(module),
+         schema?: module != nil and schema?(read_source.(path)),
+         disagrees?: prefix != nil and layer != prefix
+       }}
+    end)
+  end
+
+  defp schema?(nil), do: false
+  defp schema?(source), do: String.contains?(source, "use Ecto.Schema")
+
+  defp layer_edge_findings(%{layer: ls} = source, %{layer: lt} = sink, label, sealed)
+       when not is_nil(ls) and not is_nil(lt) and ls != :composition and lt != :composition do
+    cond do
+      ls != lt and not Layer.allowed?(ls, lt) ->
+        [finding(:direction, source, sink, "#{label}; #{ls} -> #{lt}")]
+
+      true ->
+        surface_findings(source, sink, label, sealed) ++ schema_findings(source, sink, label)
     end
   end
 
-  defp legacy_edge_findings(source, sink, label) do
-    cond do
-      not persistence_context?(source) and String.starts_with?(sink, @schema_prefix) ->
-        [finding(:persistence_schema, source, sink, label)]
+  defp layer_edge_findings(_source, _sink, _label, _sealed), do: []
 
-      cross_context_schema?(source, sink) ->
-        [finding(:context_schema, source, sink, label)]
+  defp surface_findings(source, sink, label, sealed) do
+    if sealed_surface_violation?(source, sink, sealed),
+      do: [finding(:surface, source, sink, "#{label}; #{sink.feature} is sealed")],
+      else: []
+  end
 
+  defp sealed_surface_violation?(source, sink, sealed) do
+    source.layer != sink.layer and Layer.plane?(sink.layer) and sink.namespaced? and
+      MapSet.member?(sealed, sink.feature) and not Layer.public_surface?(sink.module) and
+      not (source.layer == :reads and sink.schema?)
+  end
+
+  defp schema_findings(source, sink, label) do
+    if sink.schema? and source.namespaced? and sink.namespaced? and source.layer != :reads and
+         source.layer in [:management, :control, :data, :platform] and
+         source.feature != sink.feature and not Layer.public_surface?(sink.module),
+       do: [finding(:schema_internal, source, sink, "#{label}; schema of #{sink.feature}")],
+       else: []
+  end
+
+  defp unsealed_surface(edges, info, sealed) do
+    Enum.count(edges, fn {s, t, _label} ->
+      source = info[s]
+      sink = info[t]
+
+      source.layer not in [nil, :composition] and sink.layer != :composition and
+        source.layer != sink.layer and Layer.allowed?(source.layer, sink.layer) and
+        Layer.plane?(sink.layer) and sink.namespaced? and
+        not MapSet.member?(sealed, sink.feature) and not Layer.public_surface?(sink.module) and
+        not (source.layer == :reads and sink.schema?)
+    end)
+  end
+
+  defp reads_write_findings(edges, info, read_source) do
+    edges
+    |> Enum.filter(fn {s, t, _label} ->
+      info[s].layer == :reads and info[t].schema? and
+        info[t].layer in [:management, :control, :data, :platform]
+    end)
+    |> Enum.group_by(fn {s, _t, _label} -> s end)
+    |> Enum.flat_map(fn {source, group} ->
+      candidates = MapSet.new(group, fn {_s, t, _label} -> info[t].module end)
+      written = ReadsWrites.written(read_source.(source) || "", candidates)
+
+      for {_s, t, label} <- group, MapSet.member?(written, info[t].module) do
+        finding(:reads_write, info[source], info[t], "#{label}; reads writes a foreign schema")
+      end
+    end)
+  end
+
+  defp classification_findings(info) do
+    Enum.flat_map(info, fn {path, i} ->
+      cond do
+        i.module == nil or i.layer == nil ->
+          [raw(:unclassified_module, path, "(classification)", nil, nil, "unclassified")]
+
+        String.starts_with?(path, "lib/cadence/") and not i.namespaced? and
+          is_nil(LegacyContext.classify(path)) and i.layer != :composition ->
+          [raw(:unclassified_context, path, "(classification)", i.module, nil, "unclassified")]
+
+        true ->
+          []
+      end
+    end)
+  end
+
+  defp legacy_edge_findings(source, sink, label, layer_of) do
+    case LegacyRowLedger.cross_context_schema?(source, sink) do
       true ->
-        []
+        [raw(:context_schema, source, sink, nil, nil, to_string(label))]
+
+      false ->
+        convert = fn %{kind: kind} = f ->
+          raw(kind, f.source, f.sink, nil, nil, f.label)
+        end
+
+        Enum.map(LegacyContext.findings_for_edge(source, sink, label, layer_of), convert) ++
+          Enum.map(DashboardBoundary.findings_for_edge(source, sink, label), convert)
     end
   end
 
   defp finding(kind, source, sink, label) do
+    raw(kind, source.path, sink.path, source.module, sink.module, label)
+  end
+
+  defp raw(kind, source, sink, source_module, sink_module, label) do
     %{
       kind: kind,
       source: source,
       sink: sink,
+      source_module: source_module,
+      sink_module: sink_module,
       label: to_string(label),
       fingerprint: Enum.join([kind, source, sink], "|")
     }
   end
 
-  defp graph_paths(graph) do
-    graph
-    |> Enum.flat_map(fn {source, sinks} -> [source | Map.keys(sinks)] end)
-    |> Enum.uniq()
-  end
-
-  defp classification_findings(path) do
-    plane_findings =
-      if internal_production_path?(path) and is_nil(PlaneBoundary.classify(path)) do
-        [finding(:unclassified_plane, path, "(classification)", "unclassified")]
-      else
-        []
-      end
-
-    context_findings =
-      if core_context_path?(path) and is_nil(ContextBoundary.classify(path)) do
-        [finding(:unclassified_context, path, "(classification)", "unclassified")]
-      else
-        []
-      end
-
-    plane_findings ++ context_findings
-  end
-
-  defp internal_production_path?(path) do
-    String.starts_with?(path, "lib/cadence/") or
-      String.starts_with?(path, "lib/cadence_web/")
-  end
-
-  defp core_context_path?(path) do
-    String.starts_with?(path, "lib/cadence/")
-  end
-
-  defp persistence_context?(source) do
-    path_in_context?(source, @persistence_context)
-  end
-
-  defp cross_context_schema?(source, sink) do
-    case Enum.find(@context_owned_schemas, fn {schema_paths, _context_paths} ->
-           String.ends_with?(sink, "_row.ex") and path_in_context?(sink, schema_paths)
-         end) do
-      {_schema_paths, context_paths} -> not path_in_context?(source, context_paths)
-      nil -> false
+  @doc "Reads source text for a graph path, from whichever project holds it."
+  @spec source_reader(Path.t()) :: (String.t() -> String.t() | nil)
+  def source_reader(root) do
+    fn path ->
+      Enum.find_value(["apps/cadence", "apps/cadence_web"], fn app ->
+        case File.read(Path.join([root, app, path])) do
+          {:ok, text} -> text
+          {:error, _} -> nil
+        end
+      end)
     end
   end
 
-  defp path_in_context?(path, context_paths) do
-    Enum.any?(context_paths, fn context_path ->
-      path == context_path or String.starts_with?(path, context_path)
-    end)
-  end
+  @doc "Findings that may live in the baseline."
+  @spec baselinable?(finding()) :: boolean()
+  def baselinable?(finding), do: finding.kind in Baseline.kinds()
 end

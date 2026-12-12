@@ -109,10 +109,8 @@ apps/cadence/lib/cadence/applications/telemetry_decom.ex	Cadence.Applications.Te
 apps/cadence/lib/cadence/applications/telemetry_decom/apid_selection.ex	Cadence.Applications.TelemetryDecom.APIDSelection	management	management	M2
 apps/cadence/lib/cadence/applications/telemetry_decom/config.ex	Cadence.Applications.TelemetryDecom.Config	management	management	M2
 apps/cadence/lib/cadence/architecture/compiled_graph.ex	Cadence.Architecture.CompiledGraph	platform	platform	PF1
-apps/cadence/lib/cadence/architecture/context_boundary.ex	Cadence.Architecture.ContextBoundary	platform	platform	PF1
 apps/cadence/lib/cadence/architecture/dashboard_boundary.ex	Cadence.Architecture.DashboardBoundary	platform	platform	PF1
 apps/cadence/lib/cadence/architecture/dependency_boundary.ex	Cadence.Architecture.DependencyBoundary	platform	platform	PF1
-apps/cadence/lib/cadence/architecture/plane_boundary.ex	Cadence.Architecture.PlaneBoundary	platform	platform	PF1
 apps/cadence/lib/cadence/architecture/source_size.ex	Cadence.Architecture.SourceSize	platform	platform	PF1
 apps/cadence/lib/cadence/auth.ex	Cadence.Auth	management	platform	PF2
 apps/cadence/lib/cadence/auth/mission_organization_cache.ex	Cadence.Auth.MissionOrganizationCache	management	platform	PF2
@@ -1687,3 +1685,11 @@ apps/cadence/lib/cadence/telemetry/storage/write_context.ex	Cadence.Telemetry.St
 apps/cadence/lib/cadence/telemetry/storage/writer.ex	Cadence.Telemetry.Storage.Writer	data	data	D1
 apps/cadence/lib/cadence/telemetry/storage/writers/noop.ex	Cadence.Telemetry.Storage.Writers.Noop	data	data	D1
 apps/cadence/lib/cadence/telemetry/storage/writers/questdb.ex	Cadence.Telemetry.Storage.Writers.QuestDB	data	data	D1
+apps/cadence/lib/cadence/architecture/baseline.ex	Cadence.Architecture.Baseline	platform	platform	PF1
+apps/cadence/lib/cadence/architecture/layer.ex	Cadence.Architecture.Layer	platform	platform	PF1
+apps/cadence/lib/cadence/architecture/legacy_context.ex	Cadence.Architecture.LegacyContext	platform	platform	PF1
+apps/cadence/lib/cadence/architecture/legacy_row_ledger.ex	Cadence.Architecture.LegacyRowLedger	platform	platform	PF1
+apps/cadence/lib/cadence/architecture/plane_map.ex	Cadence.Architecture.PlaneMap	platform	platform	PF1
+apps/cadence/lib/cadence/architecture/reads_writes.ex	Cadence.Architecture.ReadsWrites	platform	platform	PF1
+apps/cadence/lib/cadence/architecture/report.ex	Cadence.Architecture.Report	platform	platform	PF1
+apps/cadence/lib/cadence/architecture/sealed_features.ex	Cadence.Architecture.SealedFeatures	platform	platform	PF1
