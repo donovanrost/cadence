@@ -52,6 +52,20 @@ orchestrator's checkout.
    Never add a wrapper, `defdelegate`, compatibility alias or new baseline entry. If a fix needs a
    design choice the brief doesn't settle, log it in `DECISIONS.md`. If it would change another
    node's scope, stop with a PARTIAL report.
+
+   Two more duties that the checker (`mix cadence.architecture.check`) enforces or reports:
+   - **Seal what you finish.** When your node leaves a feature in its final shape (top module plus
+     `Contracts.*`, no outside reference to its internals), add `Layer.Feature` (for example
+     `Control.Commanding`) to `planes/sealed_features.txt`. Sealed features are held to ADR-025 §4;
+     Z1 widens the rule to every feature.
+   - **Leave no MAP disagreement.** The summary's "namespace disagrees with MAP" count must be zero
+     for your node's rows when you finish. If you re-home a file, edit its `target_layer` in
+     `planes/MAP.tsv` as well as logging the decision.
+   - A schema module (`use Ecto.Schema`) is internal to its feature: another feature may not
+     reference it (Reads reading is the one exception). This has no baseline; fix it when it shows.
+   - Fixing a baselined edge: delete its line from `planes/wrong_way_baseline.tsv`, or run
+     `mix workspace.run -t cadence.architecture.check -p cadence --env-var MIX_ENV=test -- --prune-baseline`.
+     Never add a line.
 4. **Breaking changes are allowed** (greenfield, ADR-025).
    - Function shapes, API responses and console code may change when a fix needs it. Change the
      console in the same node, and run `planes/gate all`.

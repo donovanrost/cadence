@@ -137,7 +137,7 @@ any finding; fix the dependency in the change that introduces it.
 
 ## Reviewed source ownership
 
-`PlaneBoundary` maintains an exact `@host_adapter_paths` ledger for the reviewed
+`Cadence.Architecture.LegacyContext` (temporary, ADR-025) keeps an exact `@host_adapter_paths` ledger for the reviewed
 Ops action cohorts and first-party application action/query providers, including
 organization-admin compatibility providers. These modules admit host request
 identities and scope, translate bounded input, and delegate to domain owners.

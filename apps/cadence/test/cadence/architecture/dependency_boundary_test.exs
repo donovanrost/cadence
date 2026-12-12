@@ -1,375 +1,214 @@
 defmodule Cadence.Architecture.DependencyBoundaryTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Architecture.DependencyBoundary
+  alias Cadence.Architecture.{Baseline, DependencyBoundary, PlaneMap, Report}
 
-  test "dashboard adapters use reads and configured providers instead of owner IO" do
-    graph = %{
-      "lib/cadence/dashboards/sources/telemetry.ex" => %{
-        "lib/cadence/reads/telemetry.ex" => "runtime",
-        "lib/cadence/telemetry/storage.ex" => "runtime"
-      },
-      "lib/cadence/dashboards/data_link_resolver/command_targets.ex" => %{
-        "lib/cadence/commanding.ex" => "runtime",
-        "lib/cadence/reads/commands.ex" => "runtime"
-      },
-      "lib/cadence/dashboards/runtime_fact_consumer.ex" => %{
-        "lib/cadence/telemetry/storage/observation_identity_states.ex" => "runtime"
-      },
-      "lib/cadence/dashboards/source_registry/adapter_options.ex" => %{
-        "lib/cadence/management/data_sources/credentials.ex" => "runtime",
-        "lib/cadence/reads/data_sources.ex" => "runtime"
-      }
-    }
-
-    assert [
-             %{
-               kind: :dashboard_io_boundary,
-               source: "lib/cadence/dashboards/data_link_resolver/command_targets.ex",
-               sink: "lib/cadence/commanding.ex"
-             },
-             %{
-               kind: :dashboard_io_boundary,
-               source: "lib/cadence/dashboards/runtime_fact_consumer.ex",
-               sink: "lib/cadence/telemetry/storage/observation_identity_states.ex"
-             },
-             %{
-               kind: :dashboard_io_boundary,
-               source: "lib/cadence/dashboards/source_registry/adapter_options.ex",
-               sink: "lib/cadence/management/data_sources/credentials.ex"
-             },
-             %{
-               kind: :dashboard_io_boundary,
-               source: "lib/cadence/dashboards/sources/telemetry.ex",
-               sink: "lib/cadence/telemetry/storage.ex"
-             }
-           ] =
-             graph
-             |> DependencyBoundary.findings()
-             |> Enum.filter(&(&1.kind == :dashboard_io_boundary))
+  defp analyze(graph, modules, opts \\ []) do
+    DependencyBoundary.analyze(graph, modules, opts)
   end
 
-  test "enforces plane direction and explicit public cross-plane boundaries" do
+  defp kinds(analysis), do: analysis.findings |> Enum.map(& &1.kind) |> Enum.sort()
+
+  defp sources(files), do: fn path -> Map.get(files, path) end
+
+  test "direction follows the ADR-025 table" do
     graph = %{
-      "lib/cadence/control/activations/executor.ex" => %{
-        "lib/cadence/runtime/managed_action_request.ex" => "export",
-        "lib/cadence/runtime/mission_runtime_spec.ex" => "export",
-        "lib/cadence/runtime/missions.ex" => "runtime",
-        "lib/cadence/runtime/mission_coordinator.ex" => "runtime"
-      },
-      "lib/cadence/management/activations.ex" => %{
-        "lib/cadence/runtime/managed_action_request.ex" => "export"
-      },
-      "lib/cadence/projections/mission_events.ex" => %{
-        "lib/cadence/runtime/managed_action_request.ex" => "export"
-      },
-      "lib/cadence/runtime/mission_coordinator.ex" => %{
-        "lib/cadence/management/activations.ex" => "runtime",
-        "lib/cadence/runtime/mission_runtime.ex" => "runtime"
-      }
+      "lib/a.ex" => %{"lib/b.ex" => "runtime", "lib/c.ex" => "runtime"},
+      "lib/b.ex" => %{},
+      "lib/c.ex" => %{}
     }
 
-    findings = DependencyBoundary.findings(graph)
+    modules = %{
+      "lib/a.ex" => "Cadence.Management.Settings.Thing",
+      "lib/b.ex" => "Cadence.Data.Telemetry",
+      "lib/c.ex" => "Cadence.Platform.Repo"
+    }
 
-    assert Enum.any?(findings, fn finding ->
-             finding.kind == :plane_internal and
-               finding.source == "lib/cadence/control/activations/executor.ex" and
-               finding.sink == "lib/cadence/runtime/mission_coordinator.ex"
-           end)
+    assert [%{kind: :direction, source_module: "Cadence.Management.Settings.Thing"} = finding] =
+             analyze(graph, modules).findings
 
-    assert Enum.count(findings, &(&1.kind == :plane_direction)) == 2
-
-    refute Enum.any?(findings, fn finding ->
-             finding.sink == "lib/cadence/runtime/managed_action_request.ex" and
-               finding.source in [
-                 "lib/cadence/control/activations/executor.ex",
-                 "lib/cadence/projections/mission_events.ex"
-               ]
-           end)
-
-    refute Enum.any?(findings, fn finding ->
-             finding.source == "lib/cadence/control/activations/executor.ex" and
-               finding.sink in [
-                 "lib/cadence/runtime/mission_runtime_spec.ex",
-                 "lib/cadence/runtime/missions.ex"
-               ]
-           end)
-
-    refute Enum.any?(findings, fn finding ->
-             finding.source == "lib/cadence/runtime/mission_coordinator.ex" and
-               finding.sink == "lib/cadence/runtime/mission_runtime.ex"
-           end)
+    assert finding.sink_module == "Cadence.Data.Telemetry"
   end
 
-  test "data-plane source does not reach into activation or governance persistence" do
-    runtime_sources =
-      ["lib/cadence/runtime.ex" | Path.wildcard("lib/cadence/runtime/**/*.ex")]
+  test "composition is exempt and unclassified modules fail" do
+    graph = %{
+      "lib/a.ex" => %{"lib/b.ex" => "runtime"},
+      "lib/b.ex" => %{"lib/c.ex" => "runtime"},
+      "lib/c.ex" => %{}
+    }
 
-    forbidden_references = ["Cadence.Activations", "Cadence.Governance"]
+    modules = %{
+      "lib/a.ex" => "Cadence.Application",
+      "lib/b.ex" => "Cadence.Data.Telemetry",
+      "lib/c.ex" => "Cadence.Mystery.Thing"
+    }
 
-    assert [] ==
-             for(
-               source <- runtime_sources,
-               reference <- forbidden_references,
-               String.contains?(File.read!(source), reference),
-               do: {source, reference}
+    assert kinds(analyze(graph, modules)) == [:unclassified_module]
+  end
+
+  test "the surface rule applies to sealed features only" do
+    graph = %{
+      "lib/w.ex" => %{"lib/q.ex" => "runtime", "lib/top.ex" => "runtime", "lib/c.ex" => "export"}
+    }
+
+    modules = %{
+      "lib/w.ex" => "CadenceWeb.Thing",
+      "lib/q.ex" => "Cadence.Control.Commanding.Queue",
+      "lib/top.ex" => "Cadence.Control.Commanding",
+      "lib/c.ex" => "Cadence.Control.Commanding.Contracts.Order"
+    }
+
+    open = analyze(graph, modules)
+    assert open.findings == []
+    assert open.unsealed_surface == 1
+
+    sealed = analyze(graph, modules, sealed: MapSet.new(["Control.Commanding"]))
+    assert [%{kind: :surface, sink_module: "Cadence.Control.Commanding.Queue"}] = sealed.findings
+    assert sealed.unsealed_surface == 0
+  end
+
+  test "a schema is internal to its feature, except for Reads" do
+    graph = %{
+      "lib/same.ex" => %{"lib/row.ex" => "runtime"},
+      "lib/other.ex" => %{"lib/row.ex" => "runtime"},
+      "lib/reads.ex" => %{"lib/row.ex" => "runtime"},
+      "lib/row.ex" => %{}
+    }
+
+    modules = %{
+      "lib/same.ex" => "Cadence.Control.Contacts.Planner",
+      "lib/other.ex" => "Cadence.Control.Providers.Sync",
+      "lib/reads.ex" => "Cadence.Reads.Screens.Contacts",
+      "lib/row.ex" => "Cadence.Control.Contacts.ContactRow"
+    }
+
+    files = %{"lib/row.ex" => "defmodule X do\n  use Ecto.Schema\nend\n"}
+    result = analyze(graph, modules, read_source: sources(files))
+
+    assert [%{kind: :schema_internal, source_module: "Cadence.Control.Providers.Sync"}] =
+             result.findings
+  end
+
+  test "Reads writing a foreign schema is flagged, reading is not" do
+    graph = %{
+      "lib/w.ex" => %{"lib/row.ex" => "runtime"},
+      "lib/r.ex" => %{"lib/row.ex" => "runtime"},
+      "lib/row.ex" => %{}
+    }
+
+    modules = %{
+      "lib/w.ex" => "Cadence.Reads.Writer",
+      "lib/r.ex" => "Cadence.Reads.Reader",
+      "lib/row.ex" => "Cadence.Control.Contacts.ContactRow"
+    }
+
+    files = %{
+      "lib/row.ex" => "use Ecto.Schema",
+      "lib/w.ex" => """
+      defmodule Cadence.Reads.Writer do
+        alias Cadence.Control.Contacts.ContactRow
+        def go(row), do: Cadence.Platform.Repo.delete(ContactRow.changeset(row))
+      end
+      """,
+      "lib/r.ex" => """
+      defmodule Cadence.Reads.Reader do
+        alias Cadence.Control.Contacts.ContactRow
+        def go, do: Cadence.Platform.Repo.all(ContactRow)
+      end
+      """
+    }
+
+    assert [%{kind: :reads_write, source_module: "Cadence.Reads.Writer"}] =
+             analyze(graph, modules, read_source: sources(files)).findings
+  end
+
+  test "legacy context checks still apply between unmoved files" do
+    graph = %{
+      "lib/cadence/telemetry/a.ex" => %{
+        "lib/cadence/contacts/contact_store/contact_row.ex" => "runtime"
+      },
+      "lib/cadence/contacts/contact_store/contact_row.ex" => %{}
+    }
+
+    modules = %{
+      "lib/cadence/telemetry/a.ex" => "Cadence.Telemetry.A",
+      "lib/cadence/contacts/contact_store/contact_row.ex" =>
+        "Cadence.Contacts.ContactStore.ContactRow"
+    }
+
+    map =
+      PlaneMap.parse("""
+      x\tCadence.Telemetry.A\tdata\tdata\tD1
+      y\tCadence.Contacts.ContactStore.ContactRow\tcontrol\tcontrol\tC2
+      """)
+
+    assert :context_schema in kinds(analyze(graph, modules, plane_map: map))
+  end
+
+  describe "report" do
+    @graph %{"lib/a.ex" => %{"lib/b.ex" => "runtime"}, "lib/b.ex" => %{}}
+    @modules %{
+      "lib/a.ex" => "Cadence.Management.Settings.Thing",
+      "lib/b.ex" => "Cadence.Data.Telemetry"
+    }
+
+    defp report(entries) do
+      Report.build(analyze(@graph, @modules), entries, %{})
+    end
+
+    test "a baselined edge is silent and the gate line shows zeros" do
+      entry = %{
+        node: "M2",
+        kind: :direction,
+        source: "Cadence.Management.Settings.Thing",
+        sink: "Cadence.Data.Telemetry"
+      }
+
+      %{failures: [], lines: [summary, tolerated | _]} = report([entry])
+
+      assert summary =~ "dependency boundaries: 0 new wrong-way edges, 0 stale baseline entries"
+
+      refute Regex.match?(
+               ~r/(^|[ ,])[1-9][0-9]* /,
+               String.replace(summary, ~r/^.*boundaries:/, "")
              )
+
+      assert tolerated =~ "1 tolerated edges (M2 1)"
+    end
+
+    test "a new edge and a stale entry both fail" do
+      stale = %{
+        node: "M2",
+        kind: :direction,
+        source: "Cadence.Management.Gone",
+        sink: "Cadence.Data.Telemetry"
+      }
+
+      %{failures: failures, lines: [summary | _]} = report([stale])
+
+      assert summary =~ "1 new wrong-way edges, 1 stale baseline entries"
+      assert Enum.any?(failures, &String.starts_with?(&1, "new: direction"))
+      assert Enum.any?(failures, &String.starts_with?(&1, "stale baseline entry"))
+    end
+
+    test "an owner that disagrees with MAP is stale" do
+      entry = %{
+        node: "ZZ",
+        kind: :direction,
+        source: "Cadence.Management.Settings.Thing",
+        sink: "Cadence.Data.Telemetry"
+      }
+
+      map = %{"Cadence.Management.Settings.Thing" => %{layer: :management, node: "M2"}}
+
+      %{failures: failures} =
+        Report.build(analyze(@graph, @modules, plane_map: map), [entry], map)
+
+      assert Enum.any?(failures, &(&1 =~ "owner is M2"))
+    end
   end
 
-  test "finds horizontal schema, and cross-context row dependencies" do
-    graph = %{
-      "lib/cadence/accounts.ex" => %{
-        "lib/cadence/organizations/organization_row.ex" => "export"
-      },
-      "lib/cadence/catalog/importer.ex" => %{
-        "lib/cadence/catalog/artifact_row.ex" => "export"
-      },
-      "lib/cadence/dashboards/source.ex" => %{
-        "lib/cadence/accounts/user_row.ex" => "export",
-        "lib/cadence/persistence/schemas/dashboard_row.ex" => "export"
-      },
-      "lib/cadence/persistence.ex" => %{
-        "lib/cadence/persistence/schemas/dashboard_row.ex" => "runtime"
-      },
-      "lib/cadence/persistence/organization_scope.ex" => %{
-        "lib/cadence/missions/mission_row.ex" => "export"
-      },
-      "lib/cadence/persistence/store.ex" => %{
-        "lib/cadence/persistence/schemas/dashboard_row.ex" => "runtime"
-      },
-      "lib/cadence/source_endpoints.ex" => %{
-        "lib/cadence/comms/transport_row.ex" => "export"
-      }
-    }
-
-    assert [
-             %{
-               kind: :context_schema,
-               source: "lib/cadence/dashboards/source.ex",
-               sink: "lib/cadence/accounts/user_row.ex"
-             },
-             %{
-               kind: :context_schema,
-               source: "lib/cadence/persistence/organization_scope.ex",
-               sink: "lib/cadence/missions/mission_row.ex"
-             },
-             %{
-               kind: :persistence_schema,
-               source: "lib/cadence/dashboards/source.ex",
-               label: "export"
-             }
-           ] = DependencyBoundary.findings(graph)
-  end
-
-  test "protects limits jobs and notifications rows through their owning contexts" do
-    graph = %{
-      "lib/cadence/accounts.ex" => %{
-        "lib/cadence/notifications/notification_row.ex" => "export"
-      },
-      "lib/cadence/dashboards/source.ex" => %{
-        "lib/cadence/limits/governed_limit_definition_row.ex" => "export"
-      },
-      "lib/cadence/jobs.ex" => %{
-        "lib/cadence/jobs/background_job_row.ex" => "export"
-      },
-      "lib/cadence/limits/definition_lifecycle.ex" => %{
-        "lib/cadence/limits/governed_limit_definition_row.ex" => "export"
-      },
-      "lib/cadence/notifications.ex" => %{
-        "lib/cadence/notifications/notification_row.ex" => "export"
-      },
-      "lib/cadence/telemetry/storage.ex" => %{
-        "lib/cadence/jobs/background_job_row.ex" => "export"
-      }
-    }
-
-    assert [
-             %{
-               kind: :context_schema,
-               source: "lib/cadence/accounts.ex",
-               sink: "lib/cadence/notifications/notification_row.ex"
-             },
-             %{
-               kind: :context_schema,
-               source: "lib/cadence/dashboards/source.ex",
-               sink: "lib/cadence/limits/governed_limit_definition_row.ex"
-             },
-             %{
-               kind: :context_schema,
-               source: "lib/cadence/telemetry/storage.ex",
-               sink: "lib/cadence/jobs/background_job_row.ex"
-             }
-           ] = DependencyBoundary.findings(graph)
-  end
-
-  test "protects application dashboard network and projection rows through owning contexts" do
-    graph = %{
-      "lib/cadence/accounts.ex" => %{
-        "lib/cadence/applications/spacecraft_configuration/assignment_row.ex" => "export",
-        "lib/cadence/dashboards/data_sources/data_source_row.ex" => "export",
-        "lib/cadence/ground_networks/provider_accounts/account_row.ex" => "export"
-      },
-      "lib/cadence/applications/spacecraft_configuration/assignments.ex" => %{
-        "lib/cadence/applications/spacecraft_configuration/assignment_row.ex" => "export"
-      },
-      "lib/cadence/dashboards/data_sources.ex" => %{
-        "lib/cadence/dashboards/data_sources/data_source_row.ex" => "export"
-      },
-      "lib/cadence/ground_networks/provider_accounts.ex" => %{
-        "lib/cadence/ground_networks/provider_accounts/account_row.ex" => "export"
-      },
-      "lib/cadence/dashboards/source.ex" => %{
-        "lib/cadence/projections/telemetry_latest_values/rebuild_run_row.ex" => "export"
-      },
-      "lib/cadence/projections/telemetry_latest_values.ex" => %{
-        "lib/cadence/projections/telemetry_latest_values/rebuild_run_row.ex" => "export"
-      }
-    }
-
-    assert [
-             %{
-               kind: :context_schema,
-               source: "lib/cadence/accounts.ex",
-               sink: "lib/cadence/applications/spacecraft_configuration/assignment_row.ex"
-             },
-             %{
-               kind: :context_schema,
-               source: "lib/cadence/accounts.ex",
-               sink: "lib/cadence/dashboards/data_sources/data_source_row.ex"
-             },
-             %{
-               kind: :context_schema,
-               source: "lib/cadence/accounts.ex",
-               sink: "lib/cadence/ground_networks/provider_accounts/account_row.ex"
-             },
-             %{
-               kind: :context_schema,
-               source: "lib/cadence/dashboards/source.ex",
-               sink: "lib/cadence/projections/telemetry_latest_values/rebuild_run_row.ex"
-             }
-           ] = DependencyBoundary.findings(graph)
-  end
-
-  test "protects operational event rows through their owning context" do
-    graph = %{
-      "lib/cadence/dashboards/data_link_resolver.ex" => %{
-        "lib/cadence/operational_events/event_row.ex" => "export"
-      },
-      "lib/cadence/operational_events.ex" => %{
-        "lib/cadence/operational_events/event_row.ex" => "export"
-      }
-    }
-
-    assert [
-             %{
-               kind: :context_schema,
-               source: "lib/cadence/dashboards/data_link_resolver.ex",
-               sink: "lib/cadence/operational_events/event_row.ex"
-             }
-           ] = DependencyBoundary.findings(graph)
-  end
-
-  test "protects contact profile rows through their owning context" do
-    graph = %{
-      "lib/cadence/contact_planning/planner.ex" => %{
-        "lib/cadence/contacts/contact_store/scheduled_contact_row.ex" => "export",
-        "lib/cadence/contacts/link_assignment_store/link_assignment_row.ex" => "export",
-        "lib/cadence/contacts/path_template_store/path_template_row.ex" => "export",
-        "lib/cadence/contacts/profile_store/provider_profile_row.ex" => "export"
-      },
-      "lib/cadence/contacts/profile_store.ex" => %{
-        "lib/cadence/contacts/profile_store/provider_profile_row.ex" => "export",
-        "lib/cadence/contacts/profile_store/transport_profile_row.ex" => "export"
-      }
-    }
-
-    assert [
-             %{
-               kind: :context_schema,
-               source: "lib/cadence/contact_planning/planner.ex",
-               sink: "lib/cadence/contacts/contact_store/scheduled_contact_row.ex"
-             },
-             %{
-               kind: :context_schema,
-               source: "lib/cadence/contact_planning/planner.ex",
-               sink: "lib/cadence/contacts/link_assignment_store/link_assignment_row.ex"
-             },
-             %{
-               kind: :context_schema,
-               source: "lib/cadence/contact_planning/planner.ex",
-               sink: "lib/cadence/contacts/path_template_store/path_template_row.ex"
-             },
-             %{
-               kind: :context_schema,
-               source: "lib/cadence/contact_planning/planner.ex",
-               sink: "lib/cadence/contacts/profile_store/provider_profile_row.ex"
-             }
-           ] = DependencyBoundary.findings(graph)
-  end
-
-  test "protects derived telemetry rows through their owning context" do
-    graph = %{
-      "lib/cadence/dashboards/data_link_resolver.ex" => %{
-        "lib/cadence/derived_telemetry/evaluation_run_row.ex" => "export"
-      },
-      "lib/cadence/derived_telemetry.ex" => %{
-        "lib/cadence/derived_telemetry/evaluation_run_row.ex" => "export"
-      }
-    }
-
-    assert [
-             %{
-               kind: :context_schema,
-               source: "lib/cadence/dashboards/data_link_resolver.ex",
-               sink: "lib/cadence/derived_telemetry/evaluation_run_row.ex"
-             }
-           ] = DependencyBoundary.findings(graph)
-  end
-
-  test "protects telemetry storage rows through their owning context" do
-    graph = %{
-      "lib/cadence/dashboards/data_link_resolver.ex" => %{
-        "lib/cadence/telemetry/storage/observation_identity_states/state_row.ex" => "export"
-      },
-      "lib/cadence/telemetry/storage/observation_identity_states.ex" => %{
-        "lib/cadence/telemetry/storage/observation_identity_states/state_row.ex" => "export"
-      }
-    }
-
-    assert [
-             %{
-               kind: :context_schema,
-               source: "lib/cadence/dashboards/data_link_resolver.ex",
-               sink: "lib/cadence/telemetry/storage/observation_identity_states/state_row.ex"
-             }
-           ] = DependencyBoundary.findings(graph)
-  end
-
-  test "protects archive manifest rows through their owning contexts" do
-    graph = %{
-      "lib/cadence/dashboards/data_link_resolver.ex" => %{
-        "lib/cadence/ingress_archive/file_system/evidence_entry_row.ex" => "export",
-        "lib/cadence/protocol/record_archive/file_system/record_entry_row.ex" => "export"
-      },
-      "lib/cadence/ingress_archive/file_system.ex" => %{
-        "lib/cadence/ingress_archive/file_system/evidence_entry_row.ex" => "export"
-      },
-      "lib/cadence/protocol/record_archive/file_system.ex" => %{
-        "lib/cadence/protocol/record_archive/file_system/record_entry_row.ex" => "export"
-      }
-    }
-
-    assert [
-             %{
-               kind: :context_schema,
-               source: "lib/cadence/dashboards/data_link_resolver.ex",
-               sink: "lib/cadence/ingress_archive/file_system/evidence_entry_row.ex"
-             },
-             %{
-               kind: :context_schema,
-               source: "lib/cadence/dashboards/data_link_resolver.ex",
-               sink: "lib/cadence/protocol/record_archive/file_system/record_entry_row.ex"
-             }
-           ] = DependencyBoundary.findings(graph)
+  test "the baseline module is the only baselinable surface" do
+    assert Baseline.kinds() == [:direction, :surface, :reads_write]
   end
 end

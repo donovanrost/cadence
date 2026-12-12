@@ -55,6 +55,11 @@ defmodule Cadence.Architecture.CompiledGraphTest do
            }
 
     assert CompiledGraph.validate_prepared!(graph, graph) == graph
+
+    assert {^graph,
+            %{"lib/domain_fixture.ex" => "DomainFixture", "lib/web_fixture.ex" => "WebFixture"}} =
+             CompiledGraph.load_with_modules!(root, build)
+
     File.write!(domain_source, "defmodule DomainFixture do\n  def read, do: :changed\nend\n")
 
     assert_raise ArgumentError, ~r/source changed since compilation/, fn ->

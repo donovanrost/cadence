@@ -1,14 +1,27 @@
-defmodule Cadence.Architecture.ContextBoundary do
+defmodule Cadence.Architecture.LegacyContext do
   @moduledoc """
-  Enforces the bounded-context dependency matrix documented in
-  `docs/architecture/context-dependency-policy.md`.
+  The pre-ADR-025 bounded-context matrix (`docs/architecture/context-dependency-policy.md`),
+  kept unchanged until Z1 and applied only between files that have not moved.
 
-  Contexts describe business ownership, independently from the authority plane
-  classification in `Cadence.Architecture.PlaneBoundary`. Every core source is
-  assigned to a context; web adapters are outside the matrix.
+  It is path-keyed, so a moved file no longer matches any entry and leaves the matrix: the
+  namespace feature segment replaces the context. Findings here are never baselined. Z1
+  deletes this module.
   """
 
-  alias Cadence.Architecture.PlaneBoundary
+  # The ledgers below name two paths that the namespace classifier no longer knows.
+  @host_adapter_paths MapSet.new([
+                        "lib/cadence/management/data_sources/writes.ex",
+                        "lib/cadence/management/data_sources/platform_bindings.ex"
+                      ])
+
+  @public_composition_values MapSet.new([
+                               "lib/cadence/applications/settings_provider.ex",
+                               "lib/cadence/applications/settings_section_definition.ex",
+                               "lib/cadence/applications/registry.ex",
+                               "lib/cadence/extension_catalog.ex",
+                               "lib/cadence/control/process_namespace.ex",
+                               "lib/cadence/runtime/process_namespace.ex"
+                             ])
 
   @contexts [
     :identity,
@@ -463,15 +476,16 @@ defmodule Cadence.Architecture.ContextBoundary do
           required(:fingerprint) => String.t()
         }
 
-  @spec findings_for_edge(String.t(), String.t(), term()) :: [finding()]
-  def findings_for_edge(source, sink, label) do
+  @spec findings_for_edge(String.t(), String.t(), term(), (String.t() -> atom() | nil)) ::
+          [finding()]
+  def findings_for_edge(source, sink, label, layer_of) when is_function(layer_of, 1) do
     with source_context when not is_nil(source_context) <- classify(source),
          sink_context when not is_nil(sink_context) <- classify(sink),
          false <- source_context == sink_context,
          false <- source_context == :adapter or sink_context == :adapter,
-         false <- PlaneBoundary.public_composition_value?(sink),
+         false <- MapSet.member?(@public_composition_values, sink),
          false <- MapSet.member?(@public_orchestration_edges, {source, sink}),
-         false <- adjacent_plane_handoff?(source, sink),
+         false <- adjacent_plane_handoff?(source, sink, layer_of),
          false <- sink_context in Map.fetch!(@allowed, source_context) do
       [finding(source, source_context, sink, sink_context, label)]
     else
@@ -485,7 +499,7 @@ defmodule Cadence.Architecture.ContextBoundary do
       String.starts_with?(path, "lib/cadence_web/") ->
         nil
 
-      PlaneBoundary.host_adapter?(path) ->
+      MapSet.member?(@host_adapter_paths, path) ->
         :adapter
 
       context = Map.get(@file_context_overrides, path) ->
@@ -515,13 +529,12 @@ defmodule Cadence.Architecture.ContextBoundary do
     }
   end
 
-  defp adjacent_plane_handoff?(source, sink) do
-    source_plane = PlaneBoundary.classify(source)
-    sink_plane = PlaneBoundary.classify(sink)
+  defp adjacent_plane_handoff?(source, sink, layer_of) do
+    source_layer = layer_of.(source)
+    sink_layer = layer_of.(sink)
 
-    source_plane in [:management, :control, :data, :projections] and
-      sink_plane in [:management, :control, :data, :projections] and
-      source_plane != sink_plane
+    source_layer in [:management, :control, :data, :reads] and
+      sink_layer in [:management, :control, :data, :reads] and source_layer != sink_layer
   end
 
   defp classify_from_paths(path, paths) do

@@ -15,11 +15,22 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
     * `--skip-dependencies` - run only the advisory source-size diagnostic
     * `--summary` - print counts without listing every finding
     * `--strict` - fail when any source-size finding is present
+    * `--generate-baseline` - one-off: write `planes/wrong_way_baseline.tsv` from the current
+      findings; refuses to run when the file exists (a node never adds an entry)
+    * `--prune-baseline` - drop baseline entries that are no longer findings
   """
 
   use Mix.Task
 
-  alias Cadence.Architecture.{CompiledGraph, DependencyBoundary, SourceSize}
+  alias Cadence.Architecture.{
+    Baseline,
+    CompiledGraph,
+    DependencyBoundary,
+    PlaneMap,
+    Report,
+    SealedFeatures,
+    SourceSize
+  }
 
   @shortdoc "Check architecture size and dependency boundaries"
 
@@ -30,7 +41,9 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
     xref_json: :string,
     skip_dependencies: :boolean,
     summary: :boolean,
-    strict: :boolean
+    strict: :boolean,
+    generate_baseline: :boolean,
+    prune_baseline: :boolean
   ]
 
   @impl true
@@ -95,44 +108,75 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
   end
 
   defp check_dependencies(repo_root, opts) do
-    graph = load_xref_graph!(repo_root, opts)
-    findings = DependencyBoundary.findings(graph)
+    {graph, modules} = load_xref_graph!(repo_root, opts)
+    plane_map = PlaneMap.load(repo_root)
+
+    analysis =
+      DependencyBoundary.analyze(graph, modules,
+        plane_map: plane_map,
+        sealed: SealedFeatures.load(repo_root),
+        read_source: DependencyBoundary.source_reader(repo_root)
+      )
+
+    maintain_baseline!(repo_root, analysis, plane_map, opts)
+    report = Report.build(analysis, Baseline.read(repo_root), plane_map)
 
     unless Keyword.get(opts, :summary, false) do
-      Enum.each(findings, fn finding ->
-        Mix.shell().info("error: " <> DependencyBoundary.format_finding(finding))
-      end)
+      Enum.each(report.failures, &Mix.shell().info("error: " <> &1))
     end
 
-    counts = Enum.frequencies_by(findings, & &1.kind)
+    Enum.each(report.lines, fn line -> Mix.shell().info(line) end)
+    report.failures
+  end
 
-    Mix.shell().info(
-      "Architecture dependency boundaries: " <>
-        "#{Map.get(counts, :persistence_schema, 0)} schema edges, " <>
-        "#{Map.get(counts, :context_schema, 0)} cross-context row edges, " <>
-        "#{Map.get(counts, :context_direction, 0)} reverse-context edges, " <>
-        "#{Map.get(counts, :plane_direction, 0)} reverse-plane edges, " <>
-        "#{Map.get(counts, :plane_internal, 0)} cross-plane internal edges, " <>
-        "#{Map.get(counts, :unclassified_plane, 0)} unclassified plane modules, " <>
-        "#{Map.get(counts, :unclassified_context, 0)} unclassified context modules."
-    )
+  defp maintain_baseline!(repo_root, analysis, plane_map, opts) do
+    baselinable = Enum.filter(analysis.findings, &DependencyBoundary.baselinable?/1)
 
-    findings
+    if opts[:generate_baseline] do
+      if File.exists?(Baseline.path(repo_root)),
+        do: Mix.raise("the baseline exists; it only shrinks (use --prune-baseline)")
+
+      Baseline.write(repo_root, Enum.map(baselinable, &baseline_entry(&1, plane_map)))
+    end
+
+    if opts[:prune_baseline] do
+      entries = Baseline.read(repo_root)
+      {_new, stale} = Baseline.diff(baselinable, entries)
+      Baseline.write(repo_root, entries -- stale)
+      Mix.shell().info("Pruned #{length(stale)} stale baseline entries.")
+    end
+  end
+
+  defp baseline_entry(finding, plane_map) do
+    row = Map.get(plane_map, finding.source_module, %{node: "-"})
+
+    %{
+      node: row.node,
+      kind: finding.kind,
+      source: finding.source_module,
+      sink: finding.sink_module
+    }
   end
 
   defp load_xref_graph!(repo_root, opts) do
     build_path = compile_web_project!(repo_root)
-    current = CompiledGraph.load!(repo_root, build_path)
+    {current, modules} = CompiledGraph.load_with_modules!(repo_root, build_path)
 
     Mix.shell().info(
       "Architecture production coverage: #{map_size(current)} domain and web sources, " <>
         "#{Enum.sum(Enum.map(current, fn {_, references} -> map_size(references) end))} dependencies, MIX_ENV=#{Mix.env()}."
     )
 
-    case opts[:xref_json] do
-      nil -> current
-      path -> path |> File.read!() |> Jason.decode!() |> CompiledGraph.validate_prepared!(current)
-    end
+    graph =
+      case opts[:xref_json] do
+        nil ->
+          current
+
+        path ->
+          path |> File.read!() |> Jason.decode!() |> CompiledGraph.validate_prepared!(current)
+      end
+
+    {graph, modules}
   end
 
   defp compile_web_project!(repo_root) do
