@@ -1,0 +1,3 @@
+# Applied after moves.txt: the mission-health sampler reads contacts, commanding, runtime and
+# telemetry, so it is a read (Reads may depend on every layer); platform may not.
+Cadence.Platform.Observability.Metrics.MissionHealthSampler -> Cadence.Reads.MissionHealthSampler

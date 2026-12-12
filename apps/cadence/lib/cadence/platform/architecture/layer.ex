@@ -52,7 +52,13 @@ defmodule Cadence.Platform.Architecture.Layer do
   @doc "The fixed composition list: the only modules outside the layers."
   @spec composition?(String.t()) :: boolean()
   def composition?(module) do
-    module in ["Cadence", "Cadence.Application", "Cadence.ExtensionCatalog", "Cadence.RootComposition", "CadenceWeb"] or
+    module in [
+      "Cadence",
+      "Cadence.Application",
+      "Cadence.ExtensionCatalog",
+      "Cadence.RootComposition",
+      "CadenceWeb"
+    ] or
       String.starts_with?(module, "Cadence.Smoke.") or String.starts_with?(module, "Mix.Tasks.")
   end
 

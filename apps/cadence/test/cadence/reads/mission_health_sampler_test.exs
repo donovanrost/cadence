@@ -1,9 +1,9 @@
-defmodule Cadence.Platform.Observability.Metrics.MissionHealthSamplerTest do
+defmodule Cadence.Reads.MissionHealthSamplerTest do
   use Cadence.UnitCase, async: false
 
   alias Cadence.Commanding.CommandQueueEntry
   alias Cadence.Contacts.{RealizedContact, ScheduledContact}
-  alias Cadence.Platform.Observability.Metrics.MissionHealthSampler
+  alias Cadence.Reads.MissionHealthSampler
   alias Cadence.Telemetry.Sample
 
   test "classifies recent telemetry as available during an expected live downlink" do

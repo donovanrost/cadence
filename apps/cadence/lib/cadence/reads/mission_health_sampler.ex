@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.Observability.Metrics.MissionHealthSampler do
+defmodule Cadence.Reads.MissionHealthSampler do
   @moduledoc """
   Produces contact-aware telemetry and commanding health metrics.
 

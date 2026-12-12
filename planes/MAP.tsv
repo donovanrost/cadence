@@ -1096,7 +1096,7 @@ apps/cadence/lib/cadence/platform/observability/logger_handler.ex	Cadence.Platfo
 apps/cadence/lib/cadence/platform/observability/metrics/catalog.ex	Cadence.Platform.Observability.Metrics.Catalog	adapter	platform	PF1
 apps/cadence/lib/cadence/platform/observability/metrics/definition.ex	Cadence.Platform.Observability.Metrics.Definition	adapter	platform	PF1
 apps/cadence/lib/cadence/platform/observability/metrics/handler.ex	Cadence.Platform.Observability.Metrics.Handler	adapter	platform	PF1
-apps/cadence/lib/cadence/platform/observability/metrics/mission_health_sampler.ex	Cadence.Platform.Observability.Metrics.MissionHealthSampler	adapter	platform	PF1
+apps/cadence/lib/cadence/reads/mission_health_sampler.ex	Cadence.Reads.MissionHealthSampler	adapter	reads	PF1
 apps/cadence/lib/cadence/platform/observability/metrics/mission_runtime_metrics.ex	Cadence.Platform.Observability.Metrics.MissionRuntimeMetrics	adapter	platform	PF1
 apps/cadence/lib/cadence/platform/observability/metrics/reporter.ex	Cadence.Platform.Observability.Metrics.Reporter	adapter	platform	PF1
 apps/cadence/lib/cadence/platform/observability/metrics/runtime_sampler.ex	Cadence.Platform.Observability.Metrics.RuntimeSampler	adapter	platform	PF1

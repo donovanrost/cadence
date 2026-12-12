@@ -7,8 +7,9 @@ defmodule Cadence.Platform.Observability do
   """
 
   alias Cadence.Platform.Observability.LogExporter
-  alias Cadence.Platform.Observability.Metrics.{MissionHealthSampler, Reporter, RuntimeSampler}
+  alias Cadence.Platform.Observability.Metrics.{Reporter, RuntimeSampler}
   alias Cadence.Platform.Observability.RepoTracing
+  alias Cadence.Reads.MissionHealthSampler
   alias OpenTelemetry.{Ctx, Span}
 
   require Logger
