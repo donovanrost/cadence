@@ -1,9 +1,13 @@
-# Plane split, stage 1: work DAG
+# Plane split, stages 1 and 2: work DAG
 
-Goal: the end state of [ADR-025](../docs/decisions/025-three-planes-platform-and-libraries.md)
-stage 1. Every module in `apps/cadence/lib` sits under `Cadence.{Management,Control,Data,Platform,Reads}`
+Goal: the end state of [ADR-025](../docs/decisions/025-three-planes-platform-and-libraries.md).
+
+**Stage 1** (through MS2): every module in `apps/cadence/lib` sits under `Cadence.{Management,Control,Data,Platform,Reads}`
 or in a pure package under `packages/`. The checker classifies by prefix alone, and there are zero
-wrong-way dependencies.
+wrong-way dependencies, and each layer has its own test suite and boot-isolation check.
+
+**Stage 2** (through MS3): each layer is its own umbrella app, Mix enforces the direction, and the
+database has one Postgres schema per layer with squashed migrations.
 
 Inputs:
 - [MAP.tsv](MAP.tsv): every core file with today's class, its draft target layer and its owning
@@ -35,15 +39,16 @@ worktrees, merges, reviews the ◆ gates and triages milestones.
   - A node must delete every entry it owns, and may not add one.
   - Stale entries (edges that no longer exist) also fail the check, so the baseline only shrinks.
   - Z1 deletes the baseline when it is empty.
-- **◆ Review gate (P1, L1, EV, SP, B0).** The node writes its design as
+- **◆ Review gate (P1, L1, EV, SP, B0, S0).** The node writes its design as
   `planes/nodes/<ID>-design.md` and stops. The orchestrator approves it, or sends it back, before
   the node implements it or any dependent starts.
 - **Milestones.**
   - **MS1** follows the foundations. The full local gate runs, then CI is dispatched on the pushed
     integration branch, with the user's OK before the first push.
-  - **MS2** follows Z1, with the same steps plus the browser e2e.
+  - **MS2** ends stage 1 (after Z2 and T1), with the same steps plus the browser e2e.
+  - **MS3** ends stage 2, with the same steps as MS2.
   - Failures go to BUGS.md; a BF-n node is scheduled when a fix is worthwhile.
-- **Done.** After MS2, X1 deletes `planes/`. The landing decision is the user's.
+- **Done.** After MS3, X1 deletes `planes/`. The landing decision is the user's.
 
 Size: **S** less than half a session · **M** about one session · **L** a long session.
 
@@ -72,7 +77,13 @@ flowchart TD
     B0{{B0 dashboards design ◆}}; B1[B1 definitions → mgmt]; B2[B2 engine → data]; B3[B3 frames → reads]
   end
   subgraph P5x[Finish]
-    Z1[[Z1 strict checker ■]]; Z2[Z2 docs]; MS2([MS2 milestone]); X1[X1 remove planes/]
+    Z1[[Z1 strict checker ■]]; Z2[Z2 docs]; T1[T1 per-layer suites + boot isolation]; MS2([MS2 milestone])
+  end
+  subgraph S2x[Stage 2 · apps and database]
+    S0{{S0 stage 2 design ◆}}; DB[[DB per-layer schemas + squashed migrations ■]]
+    AP[[AP extract cadence_platform ■]]; AD[[AD extract cadence_data ■]]; AM[[AM extract cadence_management ■]]
+    AC[[AC extract cadence_control ■]]; AR[[AR extract cadence_reads ■]]; AZ[AZ root app + checker trim + docs]
+    MS3([MS3 milestone]); X1[X1 remove planes/]
   end
   P1 --> PF1; P2 --> PF1; PF1 --> PF2; PF2 --> RN
   PF1 --> EV; P1 --> L1; L1 --> L2; PF1 --> L2
@@ -83,7 +94,8 @@ flowchart TD
   SP --> C2
   R1 --> B0; L2 --> B0; B0 --> B1 & B2; B1 & B2 --> B3
   C1 & C2 & C3 & C4 & C5 & C7 & B3 & SP --> Z1
-  Z1 --> Z2 --> MS2 --> X1
+  Z1 --> Z2 & T1; Z2 & T1 --> MS2
+  MS2 --> S0 --> DB --> AP --> AD --> AM --> AC --> AR --> AZ --> MS3 --> X1
 ```
 
 The gate nodes are deliberately not on the critical path for unrelated work. L1 runs in parallel
@@ -277,13 +289,89 @@ gets a top module plus `Contracts.*`. Existing facades for the feature in `manag
 - Assert zero unclassified modules and zero wrong-way edges.
 - Delete any `plane_boundary.ex` lists left over.
 
+**T1 Per-layer suites and boot isolation** · M · deps: Z1
+- ADR-015 §14 for the new layers.
+  - Give each layer a `mix` alias that runs only its tests: `test.platform`, `test.management`,
+    `test.control`, `test.data`, `test.reads`. Tests move with their modules, so `test/cadence/<layer>/` is
+    the natural root; tests that span layers go under `test/integration/`.
+  - Give each layer a boot-isolation test proving its supervisor starts with only Platform (and,
+    for Control, Management and Data).
+- Replace today's boot-isolation suites for the old categories (Management, Control, Runtime,
+  Projections, Platform) rather than keeping both. Wire the aliases into CI as separate jobs if
+  that is cheaper than the current split; say so in the report rather than changing CI's shape
+  unasked.
+- Moves before T1 keep the existing suites green; T1 only re-cuts them.
+
 **Z2 Docs** · M · deps: Z1
 - Developer architecture guide, context dependency policy, the plane target doc (rewrite it to
   ADR-025, or mark it superseded), the CLAUDE.md architecture reference, how-tos naming moved
   modules.
-- ADR-025 → Accepted.
+- ADR-025 → Accepted for stage 1.
 
-**MS2 milestone** · deps: Z2. The full local gate, CI on the pushed integration branch, and the
+**MS2 milestone** · deps: Z2, T1. The full local gate, CI on the pushed integration branch, and
+the browser e2e. Stage 1 is complete here; the user may choose to land it before stage 2 starts.
+
+### Stage 2: apps and database
+
+Every stage 2 node is a ■ barrier: each one rewrites `mix.exs` files, `config/`, CI and the
+workspace tooling that every other node depends on.
+
+**S0 ◆ Stage 2 design** · M · deps: MS2
+- **Applications:** the app list and each app's `deps`, which must match ADR-025 §2 exactly, plus
+  the `extra_applications` and start order.
+  - Who owns `Cadence.Application` and the composition modules: a thin `cadence` root app, or
+    `cadence_web`.
+  - How the extension catalog and Mix tasks find their modules once they're split.
+- **Repo:** one `Cadence.Platform.Repo` with a migration directory per app, or one Repo per app on
+  the same database. Recommend one, with transactions in mind: no transaction may span layers
+  (ADR-015 §6.10).
+- **Postgres schemas:** one per layer (`platform`, `management`, `control`, `data`, `reads`).
+  - `@schema_prefix` vs `search_path`.
+  - What Reads' cross-schema queries look like.
+  - Grants: whether Reads' DB role gets read-only access to the plane schemas. Recommend whether to
+    do this now or record it as a follow-up.
+- **Migrations:** squash the current history into per-layer baselines. Tables whose names
+  mislead get renamed; list each with the reason.
+- **Test databases and partitions:** per app or shared. Include `dev/stack` and seeds.
+- **CI and the gate:** the project list, caching, `workspace.run` ordering, and per-app jobs.
+- **What the checker still needs:** Mix enforces the direction, but the public-surface rule (§4)
+  and Reads' read-only rule (§5) remain.
+
+**DB ■ Per-layer schemas and squashed migrations** · L · deps: S0
+- Inside the still-single `:cadence` app:
+  - move every table into its layer's Postgres schema;
+  - squash `priv/repo/migrations` into one baseline per layer, in per-layer directories;
+  - apply the approved renames.
+- `dev/stack reset` and seeds must work from scratch. QuestDB and the archive are untouched.
+- Targeted tests: every schema module's tests plus each layer's suite (T1 aliases). Check Postgres
+  headroom first.
+
+**AP ■ Extract `cadence_platform`** · L · deps: DB
+- `apps/cadence_platform` gets `Cadence.Platform.*`, its migrations, config and tests.
+- Every other project depends on it. It depends only on libraries.
+
+**AD ■ Extract `cadence_data`** · L · deps: AP
+
+**AM ■ Extract `cadence_management`** · L · deps: AD
+
+**AC ■ Extract `cadence_control`** · L · deps: AM
+- Depends on management and data.
+
+**AR ■ Extract `cadence_reads`** · M · deps: AC
+
+Each extraction:
+- moves the layer's lib, tests, migrations and config into a new app with the deps S0 fixed;
+- adds the app to the gate's project loop, `workspace.check` and CI;
+- proves with compile `-W` that no wrong-way call remains. A compile failure here means stage 1
+  missed something: fix it in the right layer, never by adding a dep.
+
+**AZ Root app, checker trim, docs** · M · deps: AR
+- What remains of `apps/cadence` becomes the composition root S0 chose, or goes away.
+- Trim `cadence.architecture.check` to the rules Mix doesn't enforce.
+- Update `docs/` (architecture guide, ADR-021's project layout, CLAUDE.md) and mark ADR-025
+  Accepted with stage 2 done.
+
+**MS3 milestone** · deps: AZ. The full local gate, CI on the pushed integration branch, and the
 browser e2e.
 
-**X1 Remove `planes/`** · S · deps: MS2.
+**X1 Remove `planes/`** · S · deps: MS3.
