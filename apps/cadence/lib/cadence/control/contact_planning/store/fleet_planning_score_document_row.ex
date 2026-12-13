@@ -7,6 +7,7 @@ defmodule Cadence.Control.ContactPlanning.Store.FleetPlanningScoreDocumentRow do
 
   @primary_key false
 
+  @schema_prefix "control"
   schema "fleet_planning_score_documents" do
     field(:organization_id, :string)
     field(:mission_id, :string, primary_key: true)

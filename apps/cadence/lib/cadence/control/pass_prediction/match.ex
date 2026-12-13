@@ -42,7 +42,7 @@ defmodule Cadence.Control.PassPrediction.Match do
     AS w(k, spacecraft_id, ground_station_id, starts_at, ends_at)
   CROSS JOIN LATERAL (
     SELECT pp.predicted_pass_id, pp.max_elevation_deg, pp.tca
-    FROM predicted_passes pp
+    FROM control.predicted_passes pp
     WHERE pp.organization_id = $1 AND pp.mission_id = $2
       AND pp.spacecraft_id = w.spacecraft_id AND pp.ground_station_id = w.ground_station_id
       AND pp.los > w.starts_at AND pp.aos < w.ends_at

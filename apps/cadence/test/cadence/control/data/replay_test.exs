@@ -117,6 +117,7 @@ defmodule Cadence.Data.ReplayTest do
 
       Repo.update_all(
         from(row in "mission_binding_set_activations",
+          prefix: "control",
           where: row.mission_id == "mission-alpha"
         ),
         set: [binding_set_content_sha256: "not-what-was-recorded"]
@@ -358,6 +359,7 @@ defmodule Cadence.Data.ReplayTest do
     assert "membership" ==
              Repo.one!(
                from(row in "governed_binding_sets",
+                 prefix: "management",
                  where:
                    row.mission_id == ^mission_id and row.binding_set_id == "managed-replay-basis",
                  select: row.storage_form
@@ -366,6 +368,7 @@ defmodule Cadence.Data.ReplayTest do
 
     assert Repo.one!(
              from(member in "governed_binding_set_members",
+               prefix: "management",
                where: member.mission_id == ^mission_id,
                select: count(member.id)
              )

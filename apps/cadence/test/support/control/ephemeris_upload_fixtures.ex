@@ -110,7 +110,10 @@ defmodule Cadence.EphemerisUploadFixtures do
   end
 
   def clear_jobs!(c),
-    do: Repo.delete_all(from(job in "background_jobs", where: job.mission_id == ^c.mission))
+    do:
+      Repo.delete_all(
+        from(job in "background_jobs", prefix: "platform", where: job.mission_id == ^c.mission)
+      )
 
   def state(c),
     do:

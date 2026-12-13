@@ -12,6 +12,7 @@ defmodule Cadence.Data.Runtime.ManagedRecords.ManagedTimerEventRow do
   @primary_key {:timer_event_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "data"
   schema "managed_timer_events" do
     field(:mission_id, :string)
     field(:organization_id, :string)

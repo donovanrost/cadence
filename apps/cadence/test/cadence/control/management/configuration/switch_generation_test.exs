@@ -60,7 +60,7 @@ defmodule Cadence.Management.Configuration.SwitchGenerationTest do
     assert {:error, {:holds_blocking, _preview}} = submit(c, staged)
 
     Repo.query!(
-      "UPDATE command_requests SET verification_state = 'satisfied' WHERE command_request_id = $1",
+      "UPDATE control.command_requests SET verification_state = 'satisfied' WHERE command_request_id = $1",
       [in_flight]
     )
 
@@ -68,7 +68,7 @@ defmodule Cadence.Management.Configuration.SwitchGenerationTest do
 
     %{rows: [[state, metadata]]} =
       Repo.query!(
-        "SELECT lifecycle_state, metadata_document FROM command_requests WHERE command_request_id = $1",
+        "SELECT lifecycle_state, metadata_document FROM control.command_requests WHERE command_request_id = $1",
         [waiting]
       )
 
@@ -286,7 +286,7 @@ defmodule Cadence.Management.Configuration.SwitchGenerationTest do
 
     Repo.query!(
       """
-      INSERT INTO command_requests (command_request_id, organization_id, mission_id,
+      INSERT INTO control.command_requests (command_request_id, organization_id, mission_id,
         source_endpoint_ref, mission_model_revision_id, command_id, command_name, lifecycle_state,
         verification_state, command_group_id, group_target_index, group_position, requested_at,
         inserted_at, updated_at)

@@ -7,6 +7,7 @@ defmodule Cadence.Management.SpacecraftAssignments.AssignmentRow do
   @primary_key {:configuration_revision_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "management"
   schema "spacecraft_configuration_assignments" do
     field(:organization_id, :string)
     field(:mission_id, :string)

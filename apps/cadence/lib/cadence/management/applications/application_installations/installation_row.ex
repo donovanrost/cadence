@@ -11,6 +11,7 @@ defmodule Cadence.Management.Applications.ApplicationInstallations.InstallationR
   @primary_key {:application_installation_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
+  @schema_prefix "management"
   schema "application_installations" do
     field(:organization_id, :string)
     field(:mission_id, :string)

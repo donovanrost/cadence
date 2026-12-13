@@ -12,6 +12,7 @@ defmodule Cadence.Data.Runtime.DownlinkRecords.DownlinkDiagnosticRow do
   @primary_key {:diagnostic_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "data"
   schema "downlink_diagnostics" do
     field(:mission_id, :string)
     field(:organization_id, :string)

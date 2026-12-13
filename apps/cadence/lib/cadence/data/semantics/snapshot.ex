@@ -36,6 +36,7 @@ defmodule Cadence.Data.Semantics.Snapshot do
   @type t :: %__MODULE__{}
 
   @primary_key false
+  @schema_prefix "data"
   schema "semantic_runtime_snapshots" do
     field(:organization_scope_id, :string, primary_key: true)
     field(:mission_id, :string, primary_key: true)

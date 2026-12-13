@@ -9,6 +9,7 @@ defmodule Cadence.Control.PassPrediction.PredictedPassRow do
 
   @type t :: %__MODULE__{}
 
+  @schema_prefix "control"
   schema "predicted_passes" do
     field(:organization_id, :string)
     field(:mission_id, :string)

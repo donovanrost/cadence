@@ -27,27 +27,37 @@ defmodule Cadence.Platform.OperationalEvents.RetentionTest do
     id = "event-#{Ecto.UUID.generate()}"
     at = @now |> DateTime.add(-days_old * 86_400 + 60, :second) |> DateTime.to_naive()
 
-    Repo.insert_all("operational_events", [
-      %{
-        event_id: id,
-        organization_id: c.org,
-        mission_id: mission,
-        occurred_at: at,
-        recorded_at: at,
-        category: "telemetry",
-        kind: Atom.to_string(kind),
-        replay_run_id: Keyword.get(opts, :replay_run_id),
-        subject_kind: if(opts[:subject], do: "contact"),
-        subject_id: opts[:subject],
-        inserted_at: at
-      }
-    ])
+    Repo.insert_all(
+      "operational_events",
+      [
+        %{
+          event_id: id,
+          organization_id: c.org,
+          mission_id: mission,
+          occurred_at: at,
+          recorded_at: at,
+          category: "telemetry",
+          kind: Atom.to_string(kind),
+          replay_run_id: Keyword.get(opts, :replay_run_id),
+          subject_kind: if(opts[:subject], do: "contact"),
+          subject_id: opts[:subject],
+          inserted_at: at
+        }
+      ],
+      prefix: "platform"
+    )
 
     id
   end
 
   defp present(ids) do
-    Repo.all(from(e in "operational_events", where: e.event_id in ^ids, select: e.event_id))
+    Repo.all(
+      from(e in "operational_events",
+        prefix: "platform",
+        where: e.event_id in ^ids,
+        select: e.event_id
+      )
+    )
     |> Enum.sort()
   end
 
@@ -248,7 +258,7 @@ defmodule Cadence.Platform.OperationalEvents.RetentionTest do
   test "the sweep scans a class from the old end by the kind index" do
     %{rows: [[definition]]} =
       Repo.query!(
-        "SELECT pg_get_indexdef('operational_events_kind_occurred_at_idx'::regclass)",
+        "SELECT pg_get_indexdef('platform.operational_events_kind_occurred_at_idx'::regclass)",
         []
       )
 
@@ -256,7 +266,7 @@ defmodule Cadence.Platform.OperationalEvents.RetentionTest do
 
     %{rows: [[settled]]} =
       Repo.query!(
-        "SELECT pg_get_indexdef('operational_events_settled_subject_idx'::regclass)",
+        "SELECT pg_get_indexdef('platform.operational_events_settled_subject_idx'::regclass)",
         []
       )
 
@@ -267,7 +277,7 @@ defmodule Cadence.Platform.OperationalEvents.RetentionTest do
   test "a chunk reads the old end of the kind index and never sorts the expired backlog" do
     Repo.query!(
       """
-      INSERT INTO operational_events (event_id, organization_id, mission_id, occurred_at, recorded_at,
+      INSERT INTO platform.operational_events (event_id, organization_id, mission_id, occurred_at, recorded_at,
                                       category, kind, subject_kind, subject_id, inserted_at)
       SELECT 'ev-' || g, 'org-explain', 'mission-explain',
              TIMESTAMP '2026-01-01' + (g || ' seconds')::interval,
@@ -284,7 +294,7 @@ defmodule Cadence.Platform.OperationalEvents.RetentionTest do
       []
     )
 
-    Repo.query!("ANALYZE operational_events", [])
+    Repo.query!("ANALYZE platform.operational_events", [])
     # The statement is the sweep's own; with sequential scans off, the plan shows which order the
     # index serves.
     Repo.query!("SET LOCAL enable_seqscan = off", [])

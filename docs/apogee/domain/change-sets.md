@@ -107,7 +107,7 @@ overrides are change-set kinds). `L` = `apps/cadence/lib/cadence`.
 | Spacecraft configuration (artifact, assignment history, head) | Per-spacecraft drafts point to immutable shared artifacts. Review resolves the assignments and builds a binding set and activation request with a fleet snapshot. | Assignment `created_by`; decisions have actor + reason | **the only governed path**: activation → generation → `MissionRuntimeReconciler.apply_generation` |
 | Routing rule (`comms_routing_rules`) | mutable, no PK; per-rule event log (actor never passed) | partial | read at scheduling; snapshotted into contacts |
 | Catalog revision (`catalog_revisions`) | immutable imports | `created_by` | via spacecraft configuration `catalog_revision_id` |
-| Ground station (`comms_ground_stations`) | mutable | none | not linked to routing at all |
+| Ground station (`ground_stations`) | mutable | none | not linked to routing at all |
 
 The activation generation is already a mission-wide counter, but it only covers spacecraft
 configuration. Everything else is written directly, unaudited, with silent `on_conflict: :nothing`

@@ -12,7 +12,8 @@ defmodule Cadence.Management.Dashboards.DocumentStore.DashboardRow do
   @primary_key {:dashboard_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
-  schema "ops_dashboards" do
+  @schema_prefix "management"
+  schema "dashboards" do
     field(:organization_id, :string)
     field(:mission_id, :string)
     field(:name, :string)
@@ -57,10 +58,10 @@ defmodule Cadence.Management.Dashboards.DocumentStore.DashboardRow do
     |> validate_required(@required_fields)
     |> validate_length(:name, min: 1, max: 120)
     |> validate_length(:description, max: 500)
-    |> unique_constraint([:mission_id, :dashboard_id], name: :ops_dashboards_scope_idx)
+    |> unique_constraint([:mission_id, :dashboard_id], name: :dashboards_scope_idx)
     # The id is the primary key, unique across every mission and organization: a lost race for an
     # id is a changeset error to answer, never a raised constraint.
-    |> unique_constraint(:dashboard_id, name: :ops_dashboards_pkey)
+    |> unique_constraint(:dashboard_id, name: :dashboards_pkey)
   end
 
   @spec to_document(struct()) :: Document.t()

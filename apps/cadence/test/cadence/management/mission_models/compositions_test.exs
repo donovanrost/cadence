@@ -185,8 +185,9 @@ defmodule Cadence.Management.MissionModels.CompositionsTest do
     test "no UPDATE, DELETE or TRUNCATE on any of the three tables", c do
       {:ok, _} = Compositions.for_revision(c.org, c.mid, c.revision_id)
 
-      for table <- ~w(mission_model_compositions mission_model_composition_layers
-                      mission_model_effective_revisions) do
+      for table <-
+            ~w(management.mission_model_compositions management.mission_model_composition_layers
+                      management.mission_model_effective_revisions) do
         for sql <- [
               "UPDATE #{table} SET mission_id = mission_id",
               "DELETE FROM #{table}",

@@ -50,6 +50,7 @@ defmodule Cadence.Reads.ProtocolAnomalies.OpenRefusals do
   defp refusals(organization_id, mission_id, since) do
     Repo.all(
       from(a in "protocol_anomalies",
+        prefix: "data",
         where:
           a.organization_id == ^organization_id and a.mission_id == ^mission_id and
             a.anomaly_kind == "relay_origin_unavailable" and not is_nil(a.spacecraft_id) and

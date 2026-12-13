@@ -114,6 +114,7 @@ defmodule Cadence.Control.Providers.EphemerisReconcileTest do
 
     {1, _rows} =
       from(row in "mission_source_endpoints",
+        prefix: "management",
         where:
           row.mission_id == ^c.mission and row.spacecraft_id == ^c.sc and
             row.source_ref == "SIM-001"
@@ -140,6 +141,7 @@ defmodule Cadence.Control.Providers.EphemerisReconcileTest do
 
     {1, _rows} =
       from(row in "mission_source_endpoints",
+        prefix: "management",
         where:
           row.mission_id == ^c.mission and row.spacecraft_id == ^c.sc and
             row.source_ref == "SIM-001"

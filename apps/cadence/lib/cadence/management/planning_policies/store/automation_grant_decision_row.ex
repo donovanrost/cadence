@@ -12,6 +12,7 @@ defmodule Cadence.Management.PlanningPolicies.Store.AutomationGrantDecisionRow d
 
   @primary_key {:automation_grant_decision_id, :string, autogenerate: false}
 
+  @schema_prefix "management"
   schema "automation_grant_decisions" do
     field(:organization_id, :string)
     field(:mission_id, :string)

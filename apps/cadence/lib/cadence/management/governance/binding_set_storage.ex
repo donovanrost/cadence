@@ -124,7 +124,8 @@ defmodule Cadence.Management.Governance.BindingSetStorage do
         &Map.merge(scope, %{artifact_sha256: &1.sha, template: &1.template, inserted_at: now})
       ),
       on_conflict: :nothing,
-      conflict_target: [:organization_id, :mission_id, :artifact_sha256]
+      conflict_target: [:organization_id, :mission_id, :artifact_sha256],
+      prefix: "management"
     )
 
     repo.insert_all(
@@ -137,7 +138,8 @@ defmodule Cadence.Management.Governance.BindingSetStorage do
           inserted_at: now
         })
       end),
-      on_conflict: :nothing
+      on_conflict: :nothing,
+      prefix: "management"
     )
 
     {:ok, length(members)}
@@ -164,6 +166,7 @@ defmodule Cadence.Management.Governance.BindingSetStorage do
         }
   def stored_members_digest(%BindingSetRow{} = row) do
     from(member in "governed_binding_set_members",
+      prefix: "management",
       where:
         member.binding_set_row_id == ^row.id and member.organization_id == ^row.organization_id and
           member.mission_id == ^row.mission_id,
@@ -194,6 +197,7 @@ defmodule Cadence.Management.Governance.BindingSetStorage do
 
   defp read_members(%BindingSetRow{} = row) do
     from(member in "governed_binding_set_members",
+      prefix: "management",
       where:
         member.binding_set_row_id == ^row.id and member.organization_id == ^row.organization_id and
           member.mission_id == ^row.mission_id,
@@ -207,6 +211,7 @@ defmodule Cadence.Management.Governance.BindingSetStorage do
 
     found =
       from(artifact in "governed_binding_artifacts",
+        prefix: "management",
         where:
           artifact.organization_id == ^row.organization_id and
             artifact.mission_id == ^row.mission_id and artifact.artifact_sha256 in ^shas,

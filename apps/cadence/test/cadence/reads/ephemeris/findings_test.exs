@@ -260,6 +260,7 @@ defmodule Cadence.Reads.Ephemeris.FindingsTest do
     # The rule binding the pair is disabled: no run will ever write this pair again.
     {_n, _rows} =
       from(rule in "comms_routing_rules",
+        prefix: "management",
         where: rule.mission_id == ^c.mission and rule.spacecraft_id == ^c.sc
       )
       |> Repo.update_all(set: [enabled: false])

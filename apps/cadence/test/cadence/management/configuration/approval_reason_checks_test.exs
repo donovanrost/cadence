@@ -57,7 +57,7 @@ defmodule Cadence.Management.Configuration.ApprovalReasonChecksTest do
 
     Repo.query!(
       """
-      INSERT INTO mission_config_change_sets (change_set_id, organization_id, mission_id, state,
+      INSERT INTO management.mission_config_change_sets (change_set_id, organization_id, mission_id, state,
         version, base_revision_number, opened_by, opened_at, inserted_at, updated_at)
       VALUES ($1, $2, $3, 'in_review', 2, 1, '{"kind":"user","id":"u"}', $4, $4, $4)
       """,
@@ -68,24 +68,28 @@ defmodule Cadence.Management.Configuration.ApprovalReasonChecksTest do
   end
 
   defp review!(c, set, decision, comment) do
-    Repo.insert_all("mission_config_reviews", [
-      %{
-        review_id: "config_review-521c-#{System.unique_integer([:positive])}",
-        change_set_id: set,
-        organization_id: c.org,
-        mission_id: c.mission,
-        decision: decision,
-        actor: %{"kind" => "user", "id" => "u"},
-        comment: comment,
-        decided_at: @now,
-        # #117 step 2's required record fields.
-        subject_version: 1,
-        subject_digest: String.duplicate("a", 64),
-        policy_document: %{},
-        separated_from: [],
-        admin_mode: false
-      }
-    ])
+    Repo.insert_all(
+      "mission_config_reviews",
+      [
+        %{
+          review_id: "config_review-521c-#{System.unique_integer([:positive])}",
+          change_set_id: set,
+          organization_id: c.org,
+          mission_id: c.mission,
+          decision: decision,
+          actor: %{"kind" => "user", "id" => "u"},
+          comment: comment,
+          decided_at: @now,
+          # #117 step 2's required record fields.
+          subject_version: 1,
+          subject_digest: String.duplicate("a", 64),
+          policy_document: %{},
+          separated_from: [],
+          admin_mode: false
+        }
+      ],
+      prefix: "management"
+    )
   end
 
   defp activation_request!(c) do
@@ -118,20 +122,25 @@ defmodule Cadence.Management.Configuration.ApprovalReasonChecksTest do
   end
 
   defp decision!(c, request, decision, reason) do
-    Repo.insert_all("activation_decisions", [
-      %{
-        activation_decision_id: "activation_decision-521c-#{System.unique_integer([:positive])}",
-        activation_request_id: request,
-        organization_id: c.org,
-        mission_id: c.mission,
-        decision: decision,
-        actor_kind: "user",
-        actor_id: "decider",
-        actor_document: %{"kind" => "user", "id" => "decider"},
-        reason: reason,
-        decided_at: @now,
-        inserted_at: @now
-      }
-    ])
+    Repo.insert_all(
+      "activation_decisions",
+      [
+        %{
+          activation_decision_id:
+            "activation_decision-521c-#{System.unique_integer([:positive])}",
+          activation_request_id: request,
+          organization_id: c.org,
+          mission_id: c.mission,
+          decision: decision,
+          actor_kind: "user",
+          actor_id: "decider",
+          actor_document: %{"kind" => "user", "id" => "decider"},
+          reason: reason,
+          decided_at: @now,
+          inserted_at: @now
+        }
+      ],
+      prefix: "management"
+    )
   end
 end

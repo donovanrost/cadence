@@ -66,7 +66,10 @@ defmodule Cadence.Platform.MissionsTest do
         ] do
       assert_raise Postgrex.Error, ~r/never change/, fn ->
         Repo.transaction(fn ->
-          from(m in "missions", where: m.mission_id == "mission-missions-fixed")
+          from(m in "missions",
+            prefix: "platform",
+            where: m.mission_id == "mission-missions-fixed"
+          )
           |> Repo.update_all(set: change)
         end)
       end

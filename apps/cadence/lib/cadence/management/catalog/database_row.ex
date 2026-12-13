@@ -12,6 +12,7 @@ defmodule Cadence.Management.Catalog.DatabaseRow do
   @primary_key {:catalog_database_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
+  @schema_prefix "management"
   schema "catalog_databases" do
     field(:organization_id, :string)
     field(:mission_id, :string)

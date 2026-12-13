@@ -8,6 +8,7 @@ defmodule Cadence.Data.IngressArchive.FileSystem.EvidenceEntryRow do
   @primary_key {:evidence_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "data"
   schema "ingress_archive_evidence_entries" do
     field(:segment_id, :string)
     field(:content_sha256, :binary)

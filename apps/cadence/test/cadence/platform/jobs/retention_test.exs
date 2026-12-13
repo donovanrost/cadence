@@ -10,7 +10,7 @@ defmodule Cadence.Platform.Jobs.RetentionTest do
   test "retention index covers every terminal job, whatever its type" do
     %{rows: [[definition]]} =
       Repo.query!(
-        "SELECT pg_get_indexdef('background_jobs_terminal_completed_at_idx'::regclass)",
+        "SELECT pg_get_indexdef('platform.background_jobs_terminal_completed_at_idx'::regclass)",
         []
       )
 

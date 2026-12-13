@@ -779,22 +779,27 @@ defmodule Cadence.Management.ContactPlanning.ContactPlanApprovalsTest do
 
   # An approval of `version` on record, written around the code (no path re-approves a plan).
   defp record_prior_approval(plan, version) do
-    Repo.insert_all("contact_plan_approvals", [
-      %{
-        contact_plan_approval_id: "approval-277-prior-#{plan.contact_plan_id}",
-        organization_id: @organization_id,
-        mission_id: @mission_id,
-        contact_plan_id: plan.contact_plan_id,
-        contact_plan_version: version,
-        decision: "approved",
-        content_sha256: String.duplicate("a", 64),
-        actor_kind: "user",
-        actor_id: "earlier-approver",
-        actor_document: JsonDocument.wrap_value(%{"kind" => "user", "id" => "earlier-approver"}),
-        decided_at: @now,
-        inserted_at: @now
-      }
-    ])
+    Repo.insert_all(
+      "contact_plan_approvals",
+      [
+        %{
+          contact_plan_approval_id: "approval-277-prior-#{plan.contact_plan_id}",
+          organization_id: @organization_id,
+          mission_id: @mission_id,
+          contact_plan_id: plan.contact_plan_id,
+          contact_plan_version: version,
+          decision: "approved",
+          content_sha256: String.duplicate("a", 64),
+          actor_kind: "user",
+          actor_id: "earlier-approver",
+          actor_document:
+            JsonDocument.wrap_value(%{"kind" => "user", "id" => "earlier-approver"}),
+          decided_at: @now,
+          inserted_at: @now
+        }
+      ],
+      prefix: "management"
+    )
   end
 
   defp set_created_by(plan_id, version, created_by) do

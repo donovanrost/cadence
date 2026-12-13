@@ -12,6 +12,7 @@ defmodule Cadence.Management.Configuration.ChangeSetRow do
   @lanes ~w(configuration monitoring)
 
   @primary_key {:change_set_id, :string, autogenerate: false}
+  @schema_prefix "management"
   schema "mission_config_change_sets" do
     field(:organization_id, :string)
     field(:mission_id, :string)

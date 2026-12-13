@@ -12,7 +12,8 @@ defmodule Cadence.Management.GroundStations.GroundStationRow do
   @primary_key false
   @timestamps_opts [type: :utc_datetime_usec]
 
-  schema "comms_ground_stations" do
+  @schema_prefix "management"
+  schema "ground_stations" do
     field(:ground_station_id, :string)
     field(:organization_id, :string)
     field(:mission_id, :string)
@@ -54,11 +55,11 @@ defmodule Cadence.Management.GroundStations.GroundStationRow do
     |> validate_length(:display_name, min: 1, max: 200)
     |> validate_format(:code, ~r/^[A-Z0-9]{2,8}$/)
     |> unique_constraint([:mission_id, :ground_station_id],
-      name: :comms_ground_stations_scope_idx
+      name: :ground_stations_scope_idx
     )
-    |> check_constraint(:latitude_deg, name: :comms_ground_stations_location_range)
-    |> check_constraint(:latitude_deg, name: :comms_ground_stations_location_complete)
-    |> check_constraint(:elevation_mask_deg, name: :comms_ground_stations_elevation_mask_range)
+    |> check_constraint(:latitude_deg, name: :ground_stations_location_range)
+    |> check_constraint(:latitude_deg, name: :ground_stations_location_complete)
+    |> check_constraint(:elevation_mask_deg, name: :ground_stations_elevation_mask_range)
   end
 
   @spec to_domain(struct()) :: GroundStation.t()

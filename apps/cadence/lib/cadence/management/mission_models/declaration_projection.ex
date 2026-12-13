@@ -14,7 +14,7 @@ defmodule Cadence.Management.MissionModels.DeclarationProjection do
 
   @query """
   SELECT requested.id, revision.revision_document->'value'->'declarations'->requested.id
-  FROM mission_model_revisions AS revision
+  FROM management.mission_model_revisions AS revision
   CROSS JOIN unnest($4::text[]) AS requested(id)
   WHERE revision.organization_id = $1 AND revision.mission_id = $2 AND revision.revision_id = $3
     AND revision.revision_document->'value'->'declarations' ? requested.id

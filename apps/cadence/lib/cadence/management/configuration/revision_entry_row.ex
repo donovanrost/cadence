@@ -5,6 +5,7 @@ defmodule Cadence.Management.Configuration.RevisionEntryRow do
   @type t :: %__MODULE__{}
 
   @primary_key {:entry_id, :string, autogenerate: false}
+  @schema_prefix "management"
   schema "mission_config_revision_entries" do
     field(:revision_id, :string)
     field(:organization_id, :string)

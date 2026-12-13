@@ -66,7 +66,7 @@ defmodule Cadence.Reads.ConfigLabelsTest do
           }
         end
 
-      Repo.insert_all("mission_spacecraft", rows)
+      Repo.insert_all("mission_spacecraft", rows, prefix: "management")
       Enum.map(rows, & &1.spacecraft_id)
     end
 

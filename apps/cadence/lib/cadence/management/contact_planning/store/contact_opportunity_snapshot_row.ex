@@ -12,6 +12,7 @@ defmodule Cadence.Management.ContactPlanning.Store.ContactOpportunitySnapshotRow
   @primary_key {:contact_opportunity_snapshot_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "management"
   schema "contact_opportunity_snapshots" do
     field(:contact_planning_run_id, :string)
     field(:contact_planning_search_id, :string)

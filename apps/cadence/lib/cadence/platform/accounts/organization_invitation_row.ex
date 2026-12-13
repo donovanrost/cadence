@@ -24,6 +24,7 @@ defmodule Cadence.Platform.Accounts.OrganizationInvitationRow do
     :metadata
   ]
 
+  @schema_prefix "platform"
   schema "organization_invitations" do
     field(:organization_id, :string)
     field(:email, :string)

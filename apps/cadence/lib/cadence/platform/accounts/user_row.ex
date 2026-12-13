@@ -11,6 +11,7 @@ defmodule Cadence.Platform.Accounts.UserRow do
   @primary_key {:user_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
+  @schema_prefix "platform"
   schema "users" do
     field(:email, :string)
     field(:display_name, :string)

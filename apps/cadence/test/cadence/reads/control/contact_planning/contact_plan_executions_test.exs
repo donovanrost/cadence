@@ -751,7 +751,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
     |> where([i], i.contact_plan_execution_item_id == ^unplaced.contact_plan_execution_item_id)
     |> Repo.update_all(set: [lifecycle_state: "pending", provider_reservation_id: nil])
 
-    Repo.query!("DELETE FROM provider_reservations WHERE provider_reservation_id = $1", [
+    Repo.query!("DELETE FROM control.provider_reservations WHERE provider_reservation_id = $1", [
       unplaced.provider_reservation_id
     ])
 
@@ -1110,7 +1110,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
   defp put_pending(item) do
     put_item_state(item, "pending", provider_reservation_id: nil)
 
-    Repo.query!("DELETE FROM provider_reservations WHERE provider_reservation_id = $1", [
+    Repo.query!("DELETE FROM control.provider_reservations WHERE provider_reservation_id = $1", [
       item.provider_reservation_id
     ])
   end

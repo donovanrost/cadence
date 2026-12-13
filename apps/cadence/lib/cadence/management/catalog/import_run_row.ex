@@ -13,6 +13,7 @@ defmodule Cadence.Management.Catalog.ImportRunRow do
   @primary_key {:import_run_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "management"
   schema "catalog_import_runs" do
     field(:organization_id, :string)
     field(:mission_id, :string)

@@ -12,6 +12,7 @@ defmodule Cadence.Management.Contacts.PathTemplateStore.PathTemplateRow do
   @primary_key false
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "management"
   schema "contact_path_templates" do
     field(:path_template_id, :string)
     field(:organization_id, :string)

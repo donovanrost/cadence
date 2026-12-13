@@ -49,7 +49,7 @@ defmodule Cadence.Integration.DevSeedGuardTest do
              scan("Repo.insert(%Cadence.Control.Commanding.CommandApprovalRow{})", names)
 
     assert [%{kind: :table, name: "command_approvals"}] =
-             scan(~s|Repo.query!("INSERT INTO command_approvals VALUES (1)")|, names)
+             scan(~s|Repo.query!("INSERT INTO control.command_approvals VALUES (1)")|, names)
 
     assert scan("MissionModels.approve(scope, mission, revision, reason)", names) == []
   end

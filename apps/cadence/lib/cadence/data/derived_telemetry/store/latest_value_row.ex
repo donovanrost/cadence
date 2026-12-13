@@ -12,6 +12,7 @@ defmodule Cadence.Data.DerivedTelemetry.Store.LatestValueRow do
   @mission_scope_key "__mission__"
   @timestamps_opts [type: :utc_datetime_usec]
 
+  @schema_prefix "data"
   schema "derived_telemetry_latest_values" do
     field(:mission_id, :string)
     field(:organization_id, :string)

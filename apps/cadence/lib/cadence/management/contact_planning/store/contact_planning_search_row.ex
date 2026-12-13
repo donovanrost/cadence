@@ -11,6 +11,7 @@ defmodule Cadence.Management.ContactPlanning.Store.ContactPlanningSearchRow do
   @primary_key {:contact_planning_search_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "management"
   schema "contact_planning_searches" do
     field(:contact_planning_run_id, :string)
     field(:organization_id, :string)

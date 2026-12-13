@@ -9,6 +9,7 @@ defmodule Cadence.Data.Semantics.Observations.LatestAlarmStateRow do
 
   @timestamps_opts [type: :utc_datetime_usec]
 
+  @schema_prefix "data"
   schema "semantic_latest_alarm_states" do
     field(:organization_id, :string)
     field(:mission_id, :string)

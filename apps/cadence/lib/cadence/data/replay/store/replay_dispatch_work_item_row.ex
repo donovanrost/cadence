@@ -9,6 +9,7 @@ defmodule Cadence.Data.Replay.Store.ReplayDispatchWorkItemRow do
 
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "data"
   schema "replay_dispatch_work_items" do
     field(:dispatch_decision_id, :string)
     field(:binding_rule_id, :string)

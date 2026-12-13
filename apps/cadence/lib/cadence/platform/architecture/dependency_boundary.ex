@@ -18,7 +18,9 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
     * `:contracts_purity`: a `Contracts` module referencing anything but other `Contracts`
       modules, libraries and Platform top modules (DEC-ORCH-20);
     * `:unclassified_module`: a module with no layer;
-    * `:sql_table`: a SQL string naming another feature's table (`SqlTables`);
+    * `:sql_table`: a SQL string naming another feature's table, or a table without its owner's
+      schema (`SqlTables`);
+    * `:schema_prefix`: a schema module whose `@schema_prefix` is not its layer's Postgres schema;
     * `:config_inversion`: a config-hidden dependency without its documented behaviour
       (`ConfigInversion`).
   """
@@ -37,7 +39,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
 
   @type options :: [
           read_source: (String.t() -> String.t() | nil),
-          table_owners: {%{String.t() => String.t()}, [{String.t(), [String.t()]}]},
+          table_owners: {%{String.t() => SqlTables.owner()}, [{String.t(), [String.t()]}]},
           config_values: %{atom() => [String.t()]},
           describe: (String.t() -> ConfigInversion.described() | nil)
         ]
@@ -223,6 +225,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
 
   defp sql_findings(files, {owners, conflicts}, read_source) do
     SqlTables.conflict_findings(conflicts, files) ++
+      SqlTables.prefix_findings(Enum.map(files, & &1.module), files) ++
       SqlTables.findings(files, owners, read_source)
   end
 

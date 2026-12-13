@@ -3,6 +3,7 @@ defmodule Cadence.Control.Contacts.ScheduleOperation do
   use Ecto.Schema
 
   @primary_key {:operation_id, :binary_id, autogenerate: false}
+  @schema_prefix "control"
   schema "contact_schedule_operations" do
     field(:organization_id, :string)
     field(:user_id, :string)

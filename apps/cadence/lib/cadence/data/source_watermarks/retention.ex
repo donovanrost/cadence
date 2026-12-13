@@ -38,17 +38,17 @@ defmodule Cadence.Data.SourceWatermarks.Retention do
       Repo.query!(
         """
         WITH doomed AS (
-          SELECT e.source_watermark_event_id FROM data_source_watermark_events e
+          SELECT e.source_watermark_event_id FROM data.data_source_watermark_events e
           WHERE e.observed_at < $1
             AND NOT EXISTS (
-              SELECT 1 FROM data_source_watermark_statuses s
+              SELECT 1 FROM data.data_source_watermark_statuses s
               WHERE s.source_watermark_event_id = e.source_watermark_event_id
             )
           ORDER BY e.observed_at
           LIMIT $2
           FOR UPDATE OF e SKIP LOCKED
         )
-        DELETE FROM data_source_watermark_events e USING doomed d
+        DELETE FROM data.data_source_watermark_events e USING doomed d
         WHERE e.source_watermark_event_id = d.source_watermark_event_id
         """,
         [cutoff, limit]

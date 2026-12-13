@@ -40,6 +40,7 @@ defmodule Cadence.Data.Semantics.Observations.MonitoringEvaluationRow do
   @primary_key {:evaluation_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "data"
   schema "semantic_monitoring_evaluations" do
     field(:organization_id, :string)
     field(:mission_id, :string)

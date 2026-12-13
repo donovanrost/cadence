@@ -5,6 +5,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.FileSystem.IdentityRow do
 
   @primary_key false
 
+  @schema_prefix "data"
   schema "protocol_archive_record_identities" do
     field(:record_kind, :string, primary_key: true)
     field(:record_id, :string, primary_key: true)

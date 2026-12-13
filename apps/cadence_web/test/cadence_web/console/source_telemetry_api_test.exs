@@ -160,7 +160,7 @@ defmodule CadenceWeb.Console.SourceTelemetryAPITest do
     # More recent events of the sibling than any mission-wide batch would hold.
     Repo.query!(
       """
-      INSERT INTO operational_events (event_id, organization_id, mission_id, occurred_at, recorded_at,
+      INSERT INTO platform.operational_events (event_id, organization_id, mission_id, occurred_at, recorded_at,
                                       category, kind, severity, subject_kind, subject_id, payload_document,
                                       source_record_kind, source_record_id, inserted_at)
       SELECT 'busy-' || g, $1, $2, TIMESTAMP '2026-11-20 13:00:00' + (g || ' seconds')::interval,

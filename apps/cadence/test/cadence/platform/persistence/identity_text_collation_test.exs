@@ -6,7 +6,7 @@ defmodule Cadence.Platform.Persistence.IdentityTextCollationTest do
       Repo.query!("""
       SELECT table_name, column_name, collation_name
       FROM information_schema.columns
-      WHERE table_schema = 'public'
+      WHERE table_schema IN ('platform', 'management', 'data', 'control', 'reads')
         AND data_type IN ('text', 'character varying')
         AND (column_name ~ '(_id|_key)$' OR column_name IN ('slug', 'key'))
         AND collation_name IS DISTINCT FROM 'C'

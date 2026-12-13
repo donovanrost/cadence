@@ -7,6 +7,7 @@ defmodule Cadence.Management.MissionModels.RevisionLayerRow do
 
   @primary_key false
 
+  @schema_prefix "management"
   schema "mission_model_revision_layers" do
     field(:revision_id, :string, primary_key: true)
     field(:layer_id, :string, primary_key: true)

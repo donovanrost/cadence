@@ -6,7 +6,7 @@ Reviewers: director, api-ops, lead. See "As built" at the end for where the buil
 
 ## What exists
 
-- `comms_ground_stations`: setup data only (name, code, provider, region, lifecycle). It has no
+- `ground_stations`: setup data only (name, code, provider, region, lifecycle). It has no
   availability.
 - **No provider reports station status.** Our only provider, the simulator, has one fault knob:
   `provider_outage` for the whole provider (`cadence_simulator/provider/fault_profile.ex`).

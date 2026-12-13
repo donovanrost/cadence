@@ -12,6 +12,7 @@ defmodule Cadence.Management.DataSources.Store.DataSourceRow do
   @primary_key {:data_source_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
+  @schema_prefix "management"
   schema "data_source_definitions" do
     field(:owner, :string)
     field(:kind, :string)

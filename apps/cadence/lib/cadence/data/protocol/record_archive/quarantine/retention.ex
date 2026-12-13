@@ -61,13 +61,13 @@ defmodule Cadence.Data.Protocol.RecordArchive.Quarantine.Retention do
       Repo.query!(
         """
         WITH doomed AS (
-          SELECT resolution_id FROM protocol_archive_quarantine_resolutions
+          SELECT resolution_id FROM data.protocol_archive_quarantine_resolutions
           WHERE resolved_at < $1
           ORDER BY resolved_at
           LIMIT $2
           FOR UPDATE SKIP LOCKED
         )
-        DELETE FROM protocol_archive_quarantine_resolutions r USING doomed d
+        DELETE FROM data.protocol_archive_quarantine_resolutions r USING doomed d
         WHERE r.resolution_id = d.resolution_id
         """,
         [cutoff, limit]
@@ -83,13 +83,13 @@ defmodule Cadence.Data.Protocol.RecordArchive.Quarantine.Retention do
       Repo.query!(
         """
         WITH doomed AS (
-          SELECT quarantine_entry_id FROM protocol_archive_quarantine
+          SELECT quarantine_entry_id FROM data.protocol_archive_quarantine
           WHERE coalesce(receipt_time, first_seen_at) < $1
           ORDER BY coalesce(receipt_time, first_seen_at)
           LIMIT $2
           FOR UPDATE SKIP LOCKED
         ), gone AS (
-          DELETE FROM protocol_archive_quarantine q USING doomed d
+          DELETE FROM data.protocol_archive_quarantine q USING doomed d
           WHERE q.quarantine_entry_id = d.quarantine_entry_id
           RETURNING q.mission_id, q.realized_contact_id, q.spacecraft_id, q.error_code,
                     q.record_kind
@@ -141,7 +141,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.Quarantine.Retention do
         SELECT g.m, g.c, g.e
         FROM unnest($1::text[], $2::text[], $3::text[]) AS g(m, c, e)
         WHERE EXISTS (
-          SELECT 1 FROM protocol_archive_quarantine r
+          SELECT 1 FROM data.protocol_archive_quarantine r
           WHERE r.mission_id = g.m AND r.error_code = g.e
             AND (r.realized_contact_id = g.c OR (g.c IS NULL AND r.realized_contact_id IS NULL)))
         """,

@@ -73,6 +73,7 @@ defmodule Cadence.Reads.RequirementLabels do
   defp template_names(org, mission, ids) do
     by_requirement =
       from(o in "contact_requirement_occurrences",
+        prefix: "management",
         where:
           o.organization_id == ^org and o.mission_id == ^mission and
             o.generated_contact_requirement_id in ^Enum.uniq(ids),

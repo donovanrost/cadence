@@ -175,20 +175,20 @@ defmodule Cadence.Management.Configuration.ProfileRolloutPreviewTest do
 
     assert %{rows: [[2]]} =
              Repo.query!(
-               "SELECT count(*) FROM spacecraft_configuration_artifacts WHERE organization_id = $1 AND mission_id = $2",
+               "SELECT count(*) FROM management.spacecraft_configuration_artifacts WHERE organization_id = $1 AND mission_id = $2",
                [c.org, c.mission.mission_id]
              )
 
     assert %{rows: [[^size]]} =
              Repo.query!(
-               "SELECT count(*) FROM spacecraft_configuration_heads WHERE organization_id = $1 AND mission_id = $2",
+               "SELECT count(*) FROM management.spacecraft_configuration_heads WHERE organization_id = $1 AND mission_id = $2",
                [c.org, c.mission.mission_id]
              )
 
     assert %{rows: [["membership", ^size]]} =
              Repo.query!(
                """
-               SELECT storage_form, member_count FROM governed_binding_sets
+               SELECT storage_form, member_count FROM management.governed_binding_sets
                WHERE organization_id = $1 AND mission_id = $2 ORDER BY version DESC LIMIT 1
                """,
                [c.org, c.mission.mission_id]
@@ -198,13 +198,13 @@ defmodule Cadence.Management.Configuration.ProfileRolloutPreviewTest do
 
     assert %{rows: [[^assignments]]} =
              Repo.query!(
-               "SELECT count(*) FROM spacecraft_configuration_assignments WHERE organization_id = $1 AND mission_id = $2",
+               "SELECT count(*) FROM management.spacecraft_configuration_assignments WHERE organization_id = $1 AND mission_id = $2",
                [c.org, c.mission.mission_id]
              )
 
     assert %{rows: [[2]]} =
              Repo.query!(
-               "SELECT count(*) FROM mission_generation_receipts WHERE organization_id = $1 AND mission_id = $2",
+               "SELECT count(*) FROM control.mission_generation_receipts WHERE organization_id = $1 AND mission_id = $2",
                [c.org, c.mission.mission_id]
              )
 

@@ -68,17 +68,21 @@ defmodule Cadence.Reads.CatalogRevisionSpacecraftTest do
       for n <- 1..1_000 do
         id = "sc-rev-#{String.pad_leading(Integer.to_string(n), 4, "0")}"
 
-        Repo.insert_all("mission_spacecraft", [
-          %{
-            spacecraft_id: id,
-            organization_id: c.org,
-            mission_id: c.mid,
-            display_name: "CRAFT-#{String.pad_leading(Integer.to_string(1_001 - n), 4, "0")}",
-            metadata: %{},
-            lifecycle_state: "active",
-            inserted_at: NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)
-          }
-        ])
+        Repo.insert_all(
+          "mission_spacecraft",
+          [
+            %{
+              spacecraft_id: id,
+              organization_id: c.org,
+              mission_id: c.mid,
+              display_name: "CRAFT-#{String.pad_leading(Integer.to_string(1_001 - n), 4, "0")}",
+              metadata: %{},
+              lifecycle_state: "active",
+              inserted_at: NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)
+            }
+          ],
+          prefix: "management"
+        )
 
         id
       end

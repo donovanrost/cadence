@@ -12,6 +12,7 @@ defmodule Cadence.Data.Runtime.TransportRecords.TransportTimerEventRow do
   @primary_key {:timer_event_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "data"
   schema "transport_timer_events" do
     field(:mission_id, :string)
     field(:organization_id, :string)

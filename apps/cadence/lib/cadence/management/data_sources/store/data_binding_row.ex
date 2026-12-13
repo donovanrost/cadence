@@ -12,6 +12,7 @@ defmodule Cadence.Management.DataSources.Store.DataBindingRow do
   @primary_key {:binding_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
+  @schema_prefix "management"
   schema "data_source_bindings" do
     field(:organization_id, :string)
     field(:mission_id, :string)

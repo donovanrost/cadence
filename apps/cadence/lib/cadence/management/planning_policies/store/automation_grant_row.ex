@@ -10,6 +10,7 @@ defmodule Cadence.Management.PlanningPolicies.Store.AutomationGrantRow do
   @primary_key {:automation_grant_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
+  @schema_prefix "management"
   schema "automation_grants" do
     field(:organization_id, :string)
     field(:mission_id, :string)

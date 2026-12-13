@@ -10,6 +10,7 @@ defmodule Cadence.Management.MissionModels.DecisionRow do
   @type t :: %__MODULE__{}
 
   @primary_key {:decision_id, :string, autogenerate: false}
+  @schema_prefix "management"
   schema "mission_model_decisions" do
     field(:organization_id, :string)
     field(:mission_id, :string)

@@ -40,7 +40,7 @@ defmodule Cadence.Data.IngressArchive.Retention do
 
     %{num_rows: deleted} =
       Repo.query!(
-        "DELETE FROM ingress_archive_evidence_entries WHERE archive_backend = $1 AND object_key = ANY($2)",
+        "DELETE FROM data.ingress_archive_evidence_entries WHERE archive_backend = $1 AND object_key = ANY($2)",
         [@archive_backend, keys]
       )
 
@@ -57,7 +57,7 @@ defmodule Cadence.Data.IngressArchive.Retention do
     %{rows: rows} =
       Repo.query!(
         """
-        SELECT object_key FROM ingress_archive_evidence_entries
+        SELECT object_key FROM data.ingress_archive_evidence_entries
         WHERE archive_backend = $1 AND object_key = ANY($2)
         GROUP BY object_key HAVING max(receipt_time) < $3
         """,
@@ -72,7 +72,7 @@ defmodule Cadence.Data.IngressArchive.Retention do
       Repo.query!(
         """
         SELECT DISTINCT object_key FROM (
-          SELECT object_key FROM ingress_archive_evidence_entries
+          SELECT object_key FROM data.ingress_archive_evidence_entries
           WHERE archive_backend = $1 AND receipt_time < $2
           LIMIT $3
         ) expired

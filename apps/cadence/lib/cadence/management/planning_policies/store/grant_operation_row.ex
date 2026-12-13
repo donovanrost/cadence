@@ -4,6 +4,7 @@ defmodule Cadence.Management.PlanningPolicies.Store.GrantOperationRow do
   use Ecto.Schema
 
   @primary_key {:automation_grant_operation_id, :string, autogenerate: false}
+  @schema_prefix "management"
   schema "automation_grant_operations" do
     field(:organization_id, :string)
     field(:mission_id, :string)

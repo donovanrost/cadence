@@ -26,26 +26,36 @@ defmodule Cadence.Data.Protocol.RecordArchive.AnomalyRetentionTest do
     id = "anomaly-#{Ecto.UUID.generate()}"
     at = @now |> DateTime.add(-days_old * 86_400 + 60, :second) |> DateTime.to_naive()
 
-    Repo.insert_all("protocol_anomalies", [
-      %{
-        anomaly_id: id,
-        organization_id: c.org,
-        mission_id: mission,
-        evidence_id: "evidence-#{id}",
-        protocol_family: "tm",
-        direction: "downlink",
-        anomaly_kind: kind,
-        recorded_at: at,
-        metadata: %{},
-        inserted_at: at
-      }
-    ])
+    Repo.insert_all(
+      "protocol_anomalies",
+      [
+        %{
+          anomaly_id: id,
+          organization_id: c.org,
+          mission_id: mission,
+          evidence_id: "evidence-#{id}",
+          protocol_family: "tm",
+          direction: "downlink",
+          anomaly_kind: kind,
+          recorded_at: at,
+          metadata: %{},
+          inserted_at: at
+        }
+      ],
+      prefix: "data"
+    )
 
     id
   end
 
   defp present(ids) do
-    Repo.all(from(a in "protocol_anomalies", where: a.anomaly_id in ^ids, select: a.anomaly_id))
+    Repo.all(
+      from(a in "protocol_anomalies",
+        prefix: "data",
+        where: a.anomaly_id in ^ids,
+        select: a.anomaly_id
+      )
+    )
     |> Enum.sort()
   end
 
@@ -122,7 +132,10 @@ defmodule Cadence.Data.Protocol.RecordArchive.AnomalyRetentionTest do
 
   test "the sweep scans from the old end by the retention index" do
     %{rows: [[definition]]} =
-      Repo.query!("SELECT pg_get_indexdef('protocol_anomalies_recorded_at_idx'::regclass)", [])
+      Repo.query!(
+        "SELECT pg_get_indexdef('data.protocol_anomalies_recorded_at_idx'::regclass)",
+        []
+      )
 
     assert definition =~ "(recorded_at, anomaly_id)"
   end

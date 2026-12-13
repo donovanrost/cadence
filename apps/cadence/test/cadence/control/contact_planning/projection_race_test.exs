@@ -150,7 +150,7 @@ defmodule Cadence.Control.ContactPlanning.ProjectionRaceTest do
     SQL.query!(Repo, "SET CONSTRAINTS ALL DEFERRED", [])
 
     Enum.each(deletion_order(), fn table ->
-      SQL.query!(Repo, ~s(DELETE FROM "#{table}" WHERE organization_id = $1), [organization_id])
+      SQL.query!(Repo, ~s(DELETE FROM #{table} WHERE organization_id = $1), [organization_id])
     end)
   end
 
@@ -158,9 +158,9 @@ defmodule Cadence.Control.ContactPlanning.ProjectionRaceTest do
     tables =
       SQL.query!(
         Repo,
-        "SELECT table_name FROM information_schema.columns " <>
-          "WHERE table_schema = 'public' AND column_name = 'organization_id' " <>
-          "AND table_name NOT LIKE 'schema_%'",
+        "SELECT table_schema || '.' || table_name FROM information_schema.columns " <>
+          "WHERE table_schema IN ('platform', 'management', 'data', 'control', 'reads') " <>
+          "AND column_name = 'organization_id'",
         []
       ).rows
       |> List.flatten()

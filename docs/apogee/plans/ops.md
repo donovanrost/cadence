@@ -16,7 +16,7 @@ collected in [the ask list](#missing-data-ask-list-for-api) at the end.
   **20 planes × 25**, not the canvas's 10 × 50, so the matrix and orbit views must be data-driven.
   Nothing in the domain types these fields (`apps/cadence/lib/cadence/management/spacecraft.ex:8-28`).
 - **Ground-station lat/lon exist only in the simulator scenario** (`fixture.exs:78-108`); the
-  `comms_ground_stations` struct has no location, antenna or mask fields and no JSON API
+  `ground_stations` struct has no location, antenna or mask fields and no JSON API
   (`apps/cadence/lib/cadence/management/ground_stations/contracts/ground_station.ex:13-33`).
 - **No propagation anywhere.** Passes come from the simulator's deterministic pass model
   (97-min cadence, 8-min windows), not from orbits. No eclipse/umbra data exists.

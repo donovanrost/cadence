@@ -14,6 +14,7 @@ defmodule Cadence.Control.Commanding.Groups.CommandGroupRow do
   @documents ~w(requested_by target_query targets commands release basis policy preflight
                 decided_by decision aborted_by abort_result)a
 
+  @schema_prefix "control"
   schema "command_groups" do
     field(:organization_id, :string)
     field(:mission_id, :string)

@@ -12,6 +12,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow do
   @primary_key {:anomaly_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "data"
   schema "protocol_anomalies" do
     field(:evidence_id, :string)
     field(:mission_id, :string)

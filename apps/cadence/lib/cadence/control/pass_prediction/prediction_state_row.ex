@@ -7,6 +7,7 @@ defmodule Cadence.Control.PassPrediction.PredictionStateRow do
 
   @type t :: %__MODULE__{}
 
+  @schema_prefix "control"
   schema "pass_prediction_states" do
     field(:organization_id, :string)
     field(:horizon_end, :utc_datetime_usec)

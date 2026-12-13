@@ -9,6 +9,7 @@ defmodule Cadence.Platform.Auth.ServiceAccountableRow do
   @events ~w(issued rotated attributed)
   @actor_kinds ~w(user service)
 
+  @schema_prefix "platform"
   schema "service_identity_accountables" do
     field(:organization_id, :string)
     field(:service_identity_id, :string)

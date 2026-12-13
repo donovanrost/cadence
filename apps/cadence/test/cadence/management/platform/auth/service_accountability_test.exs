@@ -221,7 +221,7 @@ defmodule Cadence.Platform.Auth.ServiceAccountabilityTest do
       for write <- [
             fn -> Repo.update_all(rows, set: [user_id: "mallory"]) end,
             fn -> Repo.delete_all(rows) end,
-            fn -> Repo.query!("TRUNCATE service_identity_accountables") end
+            fn -> Repo.query!("TRUNCATE platform.service_identity_accountables") end
           ] do
         assert_raise Postgrex.Error, ~r/append-only/, fn ->
           Repo.transaction(fn -> write.() end)
@@ -237,7 +237,9 @@ defmodule Cadence.Platform.Auth.ServiceAccountabilityTest do
 
       assert_raise Postgrex.Error, ~r/foreign key/, fn ->
         Repo.transaction(fn ->
-          Repo.query!("DELETE FROM service_identities WHERE service_identity_id = $1", [id])
+          Repo.query!("DELETE FROM platform.service_identities WHERE service_identity_id = $1", [
+            id
+          ])
         end)
       end
 

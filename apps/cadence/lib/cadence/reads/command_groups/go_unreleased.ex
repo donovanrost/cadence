@@ -69,8 +69,8 @@ defmodule Cadence.Reads.CommandGroups.GoUnreleased do
         fragment(
           """
           EXISTS (
-            SELECT 1 FROM command_requests r
-            JOIN command_queue_entries q ON q.command_request_id = r.command_request_id
+            SELECT 1 FROM control.command_requests r
+            JOIN control.command_queue_entries q ON q.command_request_id = r.command_request_id
             WHERE r.command_group_id = ? AND r.lifecycle_state = 'queued'
               AND q.lifecycle_state = 'pending'
               AND r.group_target_index IN (

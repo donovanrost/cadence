@@ -11,6 +11,7 @@ defmodule Cadence.Management.Dashboards.UserPreferences.PreferenceRow do
   @primary_key {:dashboard_user_preference_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
+  @schema_prefix "management"
   schema "dashboard_user_preferences" do
     field(:organization_id, :string)
     field(:mission_id, :string)

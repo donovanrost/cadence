@@ -137,7 +137,7 @@ defmodule Cadence.Control.ActivationPreflightTest do
 
     decision =
       Enum.find_index(queries, fn {query, _params} ->
-        query =~ ~r/INSERT INTO "activation_decisions"/
+        query =~ ~r/INSERT INTO "management"."activation_decisions"/
       end)
 
     assert is_integer(share), "no FOR SHARE on the request's model revision"

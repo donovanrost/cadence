@@ -17,7 +17,10 @@ defmodule Cadence.Reads.SourceTelemetry.PlanTest do
 
   test "the index's two kinds are the reads' two kinds" do
     %{rows: [[definition]]} =
-      Repo.query!("SELECT pg_get_indexdef('operational_events_source_subject_idx'::regclass)", [])
+      Repo.query!(
+        "SELECT pg_get_indexdef('platform.operational_events_source_subject_idx'::regclass)",
+        []
+      )
 
     for kind <- SourceTelemetry.event_kinds(), do: assert(definition =~ "'#{kind}'")
     assert definition =~ "replay_run_id IS NULL"
@@ -29,7 +32,7 @@ defmodule Cadence.Reads.SourceTelemetry.PlanTest do
 
     Repo.query!(
       """
-      INSERT INTO operational_events (event_id, organization_id, mission_id, occurred_at, recorded_at,
+      INSERT INTO platform.operational_events (event_id, organization_id, mission_id, occurred_at, recorded_at,
                                       category, kind, severity, subject_kind, subject_id, payload_document,
                                       source_record_kind, source_record_id, inserted_at)
       SELECT 'ev-' || g, $1, $2, TIMESTAMP '2026-11-20 00:00:00' + (g || ' seconds')::interval,
@@ -44,7 +47,7 @@ defmodule Cadence.Reads.SourceTelemetry.PlanTest do
       [@org, @mission, @observable]
     )
 
-    Repo.query!("ANALYZE operational_events", [])
+    Repo.query!("ANALYZE platform.operational_events", [])
     Repo.query!("SET LOCAL enable_seqscan = off", [])
 
     from_t = ~U[2026-11-20 00:00:00Z]

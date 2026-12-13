@@ -55,6 +55,7 @@ defmodule Cadence.Control.Missions.ReconcilerTest do
     assert "membership" ==
              Repo.one!(
                from(row in "governed_binding_sets",
+                 prefix: "management",
                  where: row.mission_id == ^mission,
                  select: row.storage_form
                )
@@ -80,24 +81,29 @@ defmodule Cadence.Control.Missions.ReconcilerTest do
     row =
       Repo.one!(
         from(row in "governed_binding_sets",
+          prefix: "management",
           where: row.mission_id == ^mission,
           select: %{id: row.id, organization_id: row.organization_id}
         )
       )
 
     %{rows: [[sha]]} =
-      Repo.query!("SELECT artifact_sha256 FROM governed_binding_set_members LIMIT 1")
+      Repo.query!("SELECT artifact_sha256 FROM management.governed_binding_set_members LIMIT 1")
 
-    Repo.insert_all("governed_binding_set_members", [
-      %{
-        binding_set_row_id: row.id,
-        organization_id: row.organization_id,
-        mission_id: mission,
-        artifact_sha256: sha,
-        source_endpoint_ref: "spacecraft_runtime:sc-extra",
-        inserted_at: DateTime.utc_now()
-      }
-    ])
+    Repo.insert_all(
+      "governed_binding_set_members",
+      [
+        %{
+          binding_set_row_id: row.id,
+          organization_id: row.organization_id,
+          mission_id: mission,
+          artifact_sha256: sha,
+          source_endpoint_ref: "spacecraft_runtime:sc-extra",
+          inserted_at: DateTime.utc_now()
+        }
+      ],
+      prefix: "management"
+    )
 
     assert {:error, :binding_set_members_mismatch} = Reconciler.reconcile(mission)
 
@@ -341,7 +347,7 @@ defmodule Cadence.Control.Missions.ReconcilerTest do
   end
 
   defp set_hash!(mission, hash) do
-    for table <- ~w(mission_binding_set_activations mission_active_binding_sets) do
+    for table <- ~w(control.mission_binding_set_activations control.mission_active_binding_sets) do
       Repo.query!(
         "UPDATE #{table} SET binding_set_content_sha256 = $1 WHERE mission_id = $2",
         [hash, mission]

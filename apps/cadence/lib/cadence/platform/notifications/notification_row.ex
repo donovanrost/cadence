@@ -11,6 +11,7 @@ defmodule Cadence.Platform.Notifications.NotificationRow do
   @primary_key {:notification_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
+  @schema_prefix "platform"
   schema "notifications" do
     field(:user_id, :string)
     field(:kind, :string)

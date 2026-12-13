@@ -33,25 +33,29 @@ defmodule Cadence.Data.Protocol.RecordArchive.Quarantine.RetentionTest do
     received? = Keyword.get(opts, :received?, true)
 
     {1, _} =
-      Repo.insert_all("protocol_archive_quarantine", [
-        %{
-          quarantine_entry_id: "q-#{id}",
-          mission_id: c.mission,
-          organization_id: "org-#{c.mission}",
-          realized_contact_id: Keyword.get(opts, :contact, "contact-1"),
-          spacecraft_id: "sc-1",
-          record_kind: Keyword.get(opts, :kind, "packet_record"),
-          record_id: "record-#{id}",
-          error_code: Keyword.get(opts, :code, "data_rejected"),
-          error: "bad",
-          entry: :erlang.term_to_binary(%{}),
-          receipt_time: if(received?, do: at),
-          first_seen_at: at,
-          last_seen_at: at,
-          inserted_at: at,
-          updated_at: at
-        }
-      ])
+      Repo.insert_all(
+        "protocol_archive_quarantine",
+        [
+          %{
+            quarantine_entry_id: "q-#{id}",
+            mission_id: c.mission,
+            organization_id: "org-#{c.mission}",
+            realized_contact_id: Keyword.get(opts, :contact, "contact-1"),
+            spacecraft_id: "sc-1",
+            record_kind: Keyword.get(opts, :kind, "packet_record"),
+            record_id: "record-#{id}",
+            error_code: Keyword.get(opts, :code, "data_rejected"),
+            error: "bad",
+            entry: :erlang.term_to_binary(%{}),
+            receipt_time: if(received?, do: at),
+            first_seen_at: at,
+            last_seen_at: at,
+            inserted_at: at,
+            updated_at: at
+          }
+        ],
+        prefix: "data"
+      )
 
     "q-#{id}"
   end
@@ -60,27 +64,32 @@ defmodule Cadence.Data.Protocol.RecordArchive.Quarantine.RetentionTest do
     at = ago(days)
 
     {1, _} =
-      Repo.insert_all("protocol_archive_quarantine_resolutions", [
-        %{
-          resolution_id: "r-#{id}",
-          mission_id: c.mission,
-          item_id: "contact-9:data_rejected",
-          error_code: "data_rejected",
-          action: "discarded",
-          actor: %{"kind" => "user", "id" => "u"},
-          counts: %{},
-          resolved_at: at,
-          inserted_at: at
-        }
-      ])
+      Repo.insert_all(
+        "protocol_archive_quarantine_resolutions",
+        [
+          %{
+            resolution_id: "r-#{id}",
+            mission_id: c.mission,
+            item_id: "contact-9:data_rejected",
+            error_code: "data_rejected",
+            action: "discarded",
+            actor: %{"kind" => "user", "id" => "u"},
+            counts: %{},
+            resolved_at: at,
+            inserted_at: at
+          }
+        ],
+        prefix: "data"
+      )
   end
 
   defp ids(table, column),
-    do: Repo.all(from(r in table, select: field(r, ^column))) |> Enum.sort()
+    do: Repo.all(from(r in table, prefix: "data", select: field(r, ^column))) |> Enum.sort()
 
   defp entry_ids(c) do
     Repo.all(
       from(r in "protocol_archive_quarantine",
+        prefix: "data",
         where: r.mission_id == ^c.mission,
         select: r.quarantine_entry_id
       )

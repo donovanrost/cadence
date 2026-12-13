@@ -5,6 +5,7 @@ defmodule Cadence.Management.ConfigurationReviews.SetRow do
   @type t :: %__MODULE__{}
 
   @primary_key false
+  @schema_prefix "management"
   schema "spacecraft_configuration_reviews" do
     field(:mission_id, :string, primary_key: true)
     field(:review_sha256, :string, primary_key: true)

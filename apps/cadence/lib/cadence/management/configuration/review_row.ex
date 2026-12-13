@@ -5,6 +5,7 @@ defmodule Cadence.Management.Configuration.ReviewRow do
   @type t :: %__MODULE__{}
 
   @primary_key {:review_id, :string, autogenerate: false}
+  @schema_prefix "management"
   schema "mission_config_reviews" do
     field(:change_set_id, :string)
     field(:organization_id, :string)

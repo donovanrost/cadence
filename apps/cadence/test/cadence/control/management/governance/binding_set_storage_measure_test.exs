@@ -25,8 +25,9 @@ defmodule Cadence.Management.Governance.BindingSetStorageMeasureTest do
   alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Platform.Missions
 
-  @tables ~w(governed_binding_sets governed_capability_instances governed_binding_rules
-             governed_binding_artifacts governed_binding_set_members)
+  @tables ~w(management.governed_binding_sets management.governed_capability_instances
+             management.governed_binding_rules management.governed_binding_artifacts
+             management.governed_binding_set_members)
 
   setup do
     # The equivalence verifier reads every version back: it would be counted as statements here.

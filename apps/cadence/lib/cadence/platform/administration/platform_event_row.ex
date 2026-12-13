@@ -5,6 +5,7 @@ defmodule Cadence.Platform.Administration.PlatformEventRow do
 
   @primary_key {:platform_event_id, :string, autogenerate: false}
 
+  @schema_prefix "platform"
   schema "platform_events" do
     field(:actor_id, :string)
     field(:action, :string)

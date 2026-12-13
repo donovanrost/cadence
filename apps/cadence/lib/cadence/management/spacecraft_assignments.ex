@@ -12,12 +12,14 @@ defmodule Cadence.Management.SpacecraftAssignments do
 
   alias Cadence.Boundary.ContentBasis
   alias Cadence.Boundary.Ids
+  alias Cadence.Management.SpacecraftAssignments.ArtifactRow
   alias Cadence.Management.SpacecraftAssignments.AssignmentRow
+  alias Cadence.Management.SpacecraftAssignments.HeadRow
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.Repo
 
-  @artifacts "spacecraft_configuration_artifacts"
-  @heads "spacecraft_configuration_heads"
+  @artifacts ArtifactRow
+  @heads HeadRow
   @scope [:organization_id, :mission_id, :spacecraft_id]
   # Bound the number of PostgreSQL parameters per INSERT while keeping ordinary fleets in one batch.
   @batch_size 4_000

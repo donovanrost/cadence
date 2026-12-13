@@ -12,6 +12,7 @@ defmodule Cadence.Data.DerivedTelemetry.EvaluationRunRow do
   @primary_key {:derived_run_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "data"
   schema "derived_telemetry_evaluation_runs" do
     field(:mission_id, :string)
     field(:organization_id, :string)

@@ -50,7 +50,7 @@ defmodule Cadence.Data.Runtime.PartitionStreamKeys.Retention do
       Repo.query!(
         """
         WITH doomed AS (
-          SELECT ordinal FROM partition_stream_keys
+          SELECT ordinal FROM data.partition_stream_keys
           WHERE inserted_at < $1
             AND stream_key <> ALL($3)
             AND NOT EXISTS (
@@ -61,7 +61,7 @@ defmodule Cadence.Data.Runtime.PartitionStreamKeys.Retention do
           LIMIT $2
           FOR UPDATE SKIP LOCKED
         )
-        DELETE FROM partition_stream_keys k USING doomed d WHERE k.ordinal = d.ordinal
+        DELETE FROM data.partition_stream_keys k USING doomed d WHERE k.ordinal = d.ordinal
         """,
         [cutoff, limit, reserved]
       )

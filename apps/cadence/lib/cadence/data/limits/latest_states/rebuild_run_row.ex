@@ -12,6 +12,7 @@ defmodule Cadence.Data.Limits.LatestStates.RebuildRunRow do
   @primary_key {:rebuild_run_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "data"
   schema "telemetry_latest_limit_state_rebuild_runs" do
     field(:mission_id, :string)
     field(:organization_id, :string)

@@ -27,7 +27,7 @@ defmodule Cadence.Data.Runtime.PartitionStreamKeys.RetentionTest do
 
     %{rows: [[ordinal]]} =
       Repo.query!(
-        "INSERT INTO partition_stream_keys (mission_id, partition_id, stream_key, inserted_at) VALUES ($1, 'p', $2, $3) RETURNING ordinal",
+        "INSERT INTO data.partition_stream_keys (mission_id, partition_id, stream_key, inserted_at) VALUES ($1, 'p', $2, $3) RETURNING ordinal",
         [mission, stream, inserted]
       )
 
@@ -36,7 +36,7 @@ defmodule Cadence.Data.Runtime.PartitionStreamKeys.RetentionTest do
 
   defp present?(ordinal),
     do:
-      Repo.query!("SELECT 1 FROM partition_stream_keys WHERE ordinal = $1", [ordinal]).num_rows ==
+      Repo.query!("SELECT 1 FROM data.partition_stream_keys WHERE ordinal = $1", [ordinal]).num_rows ==
         1
 
   defp sweep(opts \\ []),
