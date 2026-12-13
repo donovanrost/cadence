@@ -49,4 +49,40 @@ defmodule Cadence.Platform.Architecture.ReadsWritesTest do
   test "unparseable source is not flagged" do
     assert ReadsWrites.written("defmodule do", MapSet.new([@row])) == MapSet.new()
   end
+
+  describe "written_calls/3" do
+    @contacts "Cadence.Control.Contacts"
+
+    test "a write-verb function of a plane module is flagged, a read is not" do
+      source = """
+      defmodule Cadence.Reads.Thing do
+        alias Cadence.Control.Contacts
+
+        def act(scope), do: Contacts.acknowledge_booking_conflict(scope, "m", "id")
+        def look(id), do: Contacts.fetch_realized_contact("o", "m", id)
+        def paths(c), do: Contacts.resolve_contact_paths_many(c)
+      end
+      """
+
+      assert ReadsWrites.written_calls("Cadence.Reads.Thing", source, MapSet.new([@contacts])) ==
+               [{@contacts, :acknowledge_booking_conflict}]
+    end
+
+    test "the allow-list passes the reviewed calls only" do
+      source = """
+      defmodule Cadence.Reads.ContactStartAttention do
+        alias Cadence.Control.Contacts
+
+        def acknowledge(s), do: Contacts.acknowledge_missed_contact_start(s, "m", "id")
+        def other(s), do: Contacts.acknowledge_lost_settlement(s, "m", "id")
+      end
+      """
+
+      assert ReadsWrites.written_calls(
+               "Cadence.Reads.ContactStartAttention",
+               source,
+               MapSet.new([@contacts])
+             ) == [{@contacts, :acknowledge_lost_settlement}]
+    end
+  end
 end
