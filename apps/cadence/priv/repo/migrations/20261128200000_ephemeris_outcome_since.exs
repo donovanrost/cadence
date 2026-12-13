@@ -6,7 +6,7 @@ defmodule Cadence.Repo.Migrations.EphemerisOutcomeSince do
   # list show how long a pair has been stuck, not its last re-check. Existing rows start at their
   # last update.
   #
-  # `reason` now holds only a closed code (`Cadence.GroundNetworks.EphemerisReasons`). A failed
+  # `reason` now holds only a closed code (`Cadence.Control.Ephemeris.Contracts.Reasons`). A failed
   # row written before this could hold a provider's own text, which may carry evidence: it is
   # replaced by `other`, and a not_ready code outside the vocabulary by `no_ready_route`.
   @not_ready ~w(mission_provider_not_validated mission_provider_not_active

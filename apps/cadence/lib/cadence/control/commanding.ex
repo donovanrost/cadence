@@ -6,9 +6,9 @@ defmodule Cadence.Control.Commanding do
   alias Cadence.Commanding, as: LegacyCommanding
   alias Cadence.Commanding.CommandReleaseAttempt
   alias Cadence.Commanding.ProcessNamespace
+  alias Cadence.Control.ProviderEvents.EvidenceStore
   alias Cadence.Data.Runtime.Commanding, as: RuntimeCommanding
   alias Cadence.Data.Runtime.{TransmitCommand, TransportRecords}
-  alias Cadence.GroundNetworks
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.{PreparedSendEvidence, ResolutionEvidence}
 
@@ -55,7 +55,7 @@ defmodule Cadence.Control.Commanding do
          %{"provider_evidence_id" => id} = evidence
        )
        when is_binary(id) do
-    with {:ok, stored} <- GroundNetworks.fetch_provider_evidence(organization, id),
+    with {:ok, stored} <- EvidenceStore.fetch(organization, id),
          true <- stored.content_sha256 == evidence["evidence_sha256"] do
       :ok
     else

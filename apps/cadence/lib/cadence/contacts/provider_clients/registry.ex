@@ -10,7 +10,7 @@ defmodule Cadence.Contacts.ProviderClients.Registry do
     SectionDefinition
   }
 
-  alias Cadence.GroundNetworks.ProviderContext
+  alias Cadence.Control.Providers.ProviderContext
 
   @type definition_fetch_error ::
           {:unknown_provider_connector, term()}

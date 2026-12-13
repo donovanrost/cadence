@@ -436,7 +436,7 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
                                  "lib/cadence/control/missions.ex"},
                                 {"lib/cadence/control/mission_runtime.ex",
                                  "lib/cadence/contacts/scheduler.ex"},
-                                {"lib/cadence/ground_networks/provider_event_processor.ex",
+                                {"lib/cadence/control/provider_events/processor.ex",
                                  "lib/cadence/control/contacts/provider_events.ex"},
                                 {"lib/cadence/control/providers.ex",
                                  "lib/cadence/control/contacts/provider_grants.ex"},

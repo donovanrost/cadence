@@ -21,8 +21,8 @@ defmodule Cadence.Management.Transports do
     TransportStore
   }
 
-  alias Cadence.GroundNetworks.{MissionProviders, ProviderAudit, ProviderAuditEntry}
-  alias Cadence.Management.Providers
+  alias Cadence.Management.{ProviderAudit, Providers}
+  alias Cadence.Management.ProviderAudit.Contracts.ProviderAuditEntry
   alias Cadence.Platform.ScopedReadUpdates
 
   @type field_error :: %{path: String.t(), message: String.t()}
@@ -94,7 +94,7 @@ defmodule Cadence.Management.Transports do
          {:ok, expected, reason, profile_ref} <- downgrade_params(params),
          {:ok, current} <- TransportStore.fetch_transport(org, mission_id, binding_id),
          :ok <- check_downgrade_scope(current, provider_id, expected),
-         {:ok, provider} <- MissionProviders.fetch_provider(org, mission_id, provider_id) do
+         {:ok, provider} <- Providers.fetch_provider(org, mission_id, provider_id) do
       version_transport(
         org,
         mission_id,
@@ -241,7 +241,11 @@ defmodule Cadence.Management.Transports do
 
   defp basis(organization_id, mission_id, provider_id) do
     with {:ok, configuration} <-
-           Providers.operational_configuration(organization_id, mission_id, provider_id) do
+           Providers.operational_configuration(
+             organization_id,
+             mission_id,
+             provider_id
+           ) do
       {:ok, provider_transport_basis(configuration)}
     end
   end

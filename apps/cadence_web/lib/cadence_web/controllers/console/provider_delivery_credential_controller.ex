@@ -2,7 +2,7 @@ defmodule CadenceWeb.Console.ProviderDeliveryCredentialController do
   @moduledoc false
   use CadenceWeb, :controller
 
-  alias Cadence.GroundNetworks.ProviderDeliveryCredentials
+  alias Cadence.Management.ProviderDeliveryCredentials
   alias Cadence.Management.Transports
   alias CadenceWeb.Console.Problem
 

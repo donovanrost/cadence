@@ -7,7 +7,7 @@ defmodule Cadence.Contacts.ProviderArchiveReservationsTest do
   alias Cadence.Contacts.ProviderScheduling
   alias Cadence.ContactScheduleFixtures
   alias Cadence.Control.Providers.MissionProviderWrites
-  alias Cadence.GroundNetworks.{MissionProviders, ProviderAudit}
+  alias Cadence.Management.{ProviderAudit, Providers}
   alias Cadence.Reads.{Attention, ProviderArchiveAttention}
   alias Cadence.TestSupport.FakeProviderClient
   alias Ecto.Adapters.SQL.Sandbox
@@ -24,7 +24,7 @@ defmodule Cadence.Contacts.ProviderArchiveReservationsTest do
     provider_id = c.provider.provider_id
 
     assert {:ok, newer} =
-             MissionProviders.version_provider(c.organization_id, c.mission_id, provider_id, %{
+             Providers.version_provider(c.organization_id, c.mission_id, provider_id, %{
                display_name: "Current provider"
              })
 
@@ -50,7 +50,7 @@ defmodule Cadence.Contacts.ProviderArchiveReservationsTest do
     assert second.ends_at == future.provider_reservation.ends_at
 
     assert {:ok, ^newer} =
-             MissionProviders.fetch_provider(c.organization_id, c.mission_id, provider_id)
+             Providers.fetch_provider(c.organization_id, c.mission_id, provider_id)
   end
 
   test "terminal bookings stay readable after a normal archive", c do

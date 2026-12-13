@@ -10,7 +10,8 @@ defmodule Cadence.Management.ProviderAccountWrites do
   alias Cadence.Boundary.Ids
   alias Cadence.Platform.Auth.Scope
 
-  alias Cadence.GroundNetworks.{MissionProvider, ProviderAccounts, ProviderCredentials}
+  alias Cadence.Management.{ProviderAccounts, ProviderCredentials}
+  alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Platform.Secrets.{EnvBackend, ResolverConfiguration}
 
   @backends %{"external" => :external, "env" => :env}
@@ -55,7 +56,7 @@ defmodule Cadence.Management.ProviderAccountWrites do
 
   @doc """
   A new account version from the changed settings (and credential reference, if sent). The
-  name is renamed separately (the web layer calls `ProviderAccountRename`); with nothing else
+  name is renamed separately (the web layer calls `ProviderAccounts.rename/3`); with nothing else
   to change, no version is written.
   """
   @spec update(Scope.t(), binary(), map()) :: {:ok, map()} | {:error, term()}
@@ -137,7 +138,7 @@ defmodule Cadence.Management.ProviderAccountWrites do
     }
   end
 
-  # As a rename (ProviderAccountRename): trimmed, 1 to 120 bytes.
+  # As a rename (ProviderAccounts.rename/3): trimmed, 1 to 120 bytes.
   defp create_name(value) when is_binary(value) do
     case String.trim(value) do
       trimmed when byte_size(trimmed) in 1..120 -> {:ok, trimmed}

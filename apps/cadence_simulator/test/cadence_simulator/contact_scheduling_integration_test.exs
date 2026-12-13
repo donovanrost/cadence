@@ -35,17 +35,13 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
   }
 
   alias Cadence.Contacts.ProviderClients.SimulatorHTTP
-  alias Cadence.GroundNetworks
 
-  alias Cadence.GroundNetworks.{
-    ProviderAudit,
-    ProviderContact,
-    ProviderCredentials,
-    ProviderError
-  }
+  alias Cadence.Control.Providers.{ProviderContact, ProviderError}
+  alias Cadence.Management.{ProviderAudit, ProviderCredentials}
 
+  alias Cadence.Control.Providers
+  alias Cadence.Control.Providers.Opportunity
   alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.GroundNetworks.Opportunity
   alias Cadence.Management.Spacecraft
   alias CadenceSimulator.Provider.{FleetScenarios, Orchestrator, Router, Store}
 
@@ -524,7 +520,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     end
 
     assert {:ok, first_provider} =
-             GroundNetworks.validate_provider(
+             Providers.validate_provider(
                setup.organization_id,
                setup.mission_id,
                setup.provider.provider_id,
@@ -544,7 +540,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     Agent.update(secret_state, &%{&1 | version: "two"})
 
     assert {:ok, second_provider} =
-             GroundNetworks.validate_provider(
+             Providers.validate_provider(
                setup.organization_id,
                setup.mission_id,
                setup.provider.provider_id,

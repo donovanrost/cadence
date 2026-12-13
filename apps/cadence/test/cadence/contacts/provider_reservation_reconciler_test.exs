@@ -1,6 +1,7 @@
 defmodule Cadence.Contacts.ProviderReservationReconcilerTest do
   use Cadence.RuntimeCase, async: false
 
+  alias Cadence.Management.Providers
   alias Cadence.Management.Transports
   alias Cadence.Platform.Repo
 
@@ -13,15 +14,9 @@ defmodule Cadence.Contacts.ProviderReservationReconcilerTest do
     ProviderReservations
   }
 
-  alias Cadence.GroundNetworks
-
-  alias Cadence.GroundNetworks.{
-    MissionProvider,
-    ProviderAccountGrants,
-    ProviderAccounts,
-    ProviderCredentials,
-    ProviderError
-  }
+  alias Cadence.Control.Providers.ProviderError
+  alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
+  alias Cadence.Management.Providers.Contracts.MissionProvider
 
   alias Cadence.TestSupport.FakeProviderClient
 
@@ -548,7 +543,9 @@ defmodule Cadence.Contacts.ProviderReservationReconcilerTest do
         inventory_sync_document: provider_inventory()
       })
 
-    {:ok, provider} = GroundNetworks.persist_provider(organization_id, provider)
+    {:ok, provider} =
+      Providers.persist_provider(organization_id, provider)
+
     provider
   end
 

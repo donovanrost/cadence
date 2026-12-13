@@ -2,7 +2,7 @@ defmodule CadenceWeb.Console.PredictedPassAPITest do
   @moduledoc "GET /api/v1/missions/:id/predicted-passes and its spacecraft path (#891)."
   use CadenceWeb.ConnCase, async: true
 
-  alias Cadence.GroundNetworks.{ElementSets, PredictedPasses}
+  alias Cadence.Control.{ElementSets, PassPrediction}
   alias Cadence.Management.Comms.{GroundStation, GroundStationStore}
   alias Cadence.Platform.Organizations
   alias CadenceWeb.{MissionReadModelFixtures, TestFixtures}
@@ -40,7 +40,7 @@ defmodule CadenceWeb.Console.PredictedPassAPITest do
 
     svalbard = station!(org, mission, "Svalbard", "SVA", {78.23, 15.41})
     _unlocated = station!(org, mission, "Nowhere", "NOW", nil)
-    {:ok, _} = PredictedPasses.run(org, mission, :full, @now)
+    {:ok, _} = PassPrediction.run(org, mission, :full, @now)
 
     Map.merge(fixture, %{
       crafts: crafts,

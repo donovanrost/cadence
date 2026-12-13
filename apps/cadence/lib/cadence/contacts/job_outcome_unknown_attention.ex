@@ -10,7 +10,7 @@ defmodule Cadence.Contacts.JobOutcomeUnknownAttention do
   """
 
   alias Cadence.Contacts.{JobOutcomeWords, ProviderReservations, ScheduleOperation}
-  alias Cadence.GroundNetworks.MissionProviders
+  alias Cadence.Management.Providers
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Jobs.{Job, OutcomeResolutions}
   alias Cadence.Platform.Repo
@@ -215,7 +215,7 @@ defmodule Cadence.Contacts.JobOutcomeUnknownAttention do
 
   defp providers(org, mission) do
     org
-    |> MissionProviders.list_providers(mission)
+    |> Providers.list_providers(mission)
     |> Map.new(&{&1.provider_id, &1.display_name})
   end
 

@@ -7,6 +7,7 @@ defmodule CadenceWeb.Console.TransportProviderOptionsAPITest do
 
   import Cadence.ReadyProviderFixtures
 
+  alias Cadence.Management.Providers
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -76,7 +77,7 @@ defmodule CadenceWeb.Console.TransportProviderOptionsAPITest do
       )
 
     {:ok, provider} =
-      Cadence.GroundNetworks.persist_provider(
+      Providers.persist_provider(
         c.provider.organization_id,
         %{c.provider | version: c.provider.version + 1, inventory_sync_document: mtls}
       )
@@ -100,7 +101,7 @@ defmodule CadenceWeb.Console.TransportProviderOptionsAPITest do
       )
 
     {:ok, provider} =
-      Cadence.GroundNetworks.persist_provider(
+      Providers.persist_provider(
         c.provider.organization_id,
         %{c.provider | version: c.provider.version + 1, inventory_sync_document: too_broad}
       )

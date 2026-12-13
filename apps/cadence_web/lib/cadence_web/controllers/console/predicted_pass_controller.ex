@@ -15,7 +15,7 @@ defmodule CadenceWeb.Console.PredictedPassController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.GroundNetworks.PredictedPasses
+  alias Cadence.Control.PassPrediction
   alias Cadence.Management.Comms.GroundStationStore
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Auth.Policy
@@ -23,7 +23,7 @@ defmodule CadenceWeb.Console.PredictedPassController do
 
   def index(conn, params) do
     with {:ok, query} <- query(conn, params, Map.get(params, "spacecraft_id")),
-         {:ok, page} <- PredictedPasses.page(org(conn), mission(conn), query) do
+         {:ok, page} <- PassPrediction.page(org(conn), mission(conn), query) do
       json(conn, PredictedPassJSON.page(page))
     else
       error -> failure(conn, error)
@@ -35,7 +35,7 @@ defmodule CadenceWeb.Console.PredictedPassController do
            SpacecraftStore.fetch_spacecraft(org(conn), mission(conn), spacecraft_id),
          {:ok, query} <- query(conn, Map.delete(params, "station_id"), nil),
          {:ok, page} <-
-           PredictedPasses.page(org(conn), mission(conn), %{query | spacecraft_id: spacecraft_id}) do
+           PassPrediction.page(org(conn), mission(conn), %{query | spacecraft_id: spacecraft_id}) do
       json(conn, PredictedPassJSON.page(page))
     else
       error -> failure(conn, error)
@@ -48,7 +48,7 @@ defmodule CadenceWeb.Console.PredictedPassController do
              organization_id: org(conn),
              mission_id: mission(conn)
            }),
-         {:ok, job} <- PredictedPasses.enqueue_full(org(conn), mission(conn)) do
+         {:ok, job} <- PassPrediction.enqueue_full(org(conn), mission(conn)) do
       conn
       |> put_status(:accepted)
       |> json(%{data: %{run_id: job.run_id, status: Atom.to_string(job.status)}})

@@ -13,7 +13,8 @@ defmodule Cadence.Management.Comms.UplinkGatewayTest do
 
   alias Cadence.ContactPlanning.ContactOpportunitySnapshot
   alias Cadence.Contacts.{PathTemplateStore, UplinkLegs}
-  alias Cadence.GroundNetworks.{MissionProvider, MissionProviders}
+  alias Cadence.Management.Providers
+  alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Transports
   alias Cadence.Reads.PlanMeasures
@@ -23,7 +24,7 @@ defmodule Cadence.Management.Comms.UplinkGatewayTest do
     org = "org-uplink-#{suffix}"
     mission = "mission-uplink-#{suffix}"
     Cadence.DataCase.persist_mission_scope(org, mission)
-    {:ok, provider} = MissionProviders.persist_provider(org, provider(mission, suffix))
+    {:ok, provider} = Providers.persist_provider(org, provider(mission, suffix))
 
     {:ok, craft} =
       SpacecraftStore.persist_spacecraft(

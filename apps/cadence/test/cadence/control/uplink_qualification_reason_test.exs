@@ -2,8 +2,8 @@ defmodule Cadence.Control.UplinkQualificationReasonTest do
   @moduledoc "Recorded uplink readiness reasons are keys, normalized where they're recorded (§8 domain 9)."
   use ExUnit.Case, async: true
 
+  alias Cadence.Control.Providers.ProviderError
   alias Cadence.Control.UplinkQualification
-  alias Cadence.GroundNetworks.ProviderError
 
   test "atoms and strings stay, provider errors and tuples become keys, anything else is unknown" do
     assert UplinkQualification.reason_key(:attestation_peer_mismatch) ==

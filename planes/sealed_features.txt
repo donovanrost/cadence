@@ -3,3 +3,14 @@
 Platform.OperationalEvents
 Management.Dashboards
 Data.TelemetryQuery
+Management.Providers
+Management.ProviderAccounts
+Management.ProviderAccountGrants
+Management.ProviderCredentials
+Management.ProviderAudit
+Management.ProviderDeliveryCredentials
+Control.ProviderEvents
+Control.ProviderCursors
+Control.PassPrediction
+Control.ElementSets
+Control.Ephemeris

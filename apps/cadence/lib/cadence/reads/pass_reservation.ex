@@ -12,7 +12,7 @@ defmodule Cadence.Reads.PassReservation do
   """
 
   alias Cadence.Control.Contacts
-  alias Cadence.GroundNetworks.ProviderAudit
+  alias Cadence.Management.ProviderAudit
 
   @fields ~w(provider_contact_ref opportunity_ref spacecraft_ref ground_station_ref antenna_or_service_pool_ref service_profile_ref delivery_profile_ref starts_at ends_at status pass_phase delivery_state status_reason)
   @max_bytes 512

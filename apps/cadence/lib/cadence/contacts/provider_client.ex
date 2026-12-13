@@ -6,14 +6,15 @@ defmodule Cadence.Contacts.ProviderClient do
   path-local byte I/O only after a Contact has been realized.
   """
 
-  alias Cadence.GroundNetworks.{
+  alias Cadence.Control.ProviderEvents.Event
+
+  alias Cadence.Control.Providers.{
     DeliveryProfile,
     Opportunity,
     ProviderCapabilities,
     ProviderContact,
     ProviderContext,
     ProviderError,
-    ProviderEvent,
     ServiceProfile
   }
 
@@ -25,7 +26,7 @@ defmodule Cadence.Contacts.ProviderClient do
           provider_evidence: map()
         }
   @type event_page :: %{
-          data: [ProviderEvent.t()],
+          data: [Event.t()],
           next_cursor: binary() | non_neg_integer() | nil,
           truncated: boolean()
         }

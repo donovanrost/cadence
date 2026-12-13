@@ -1,7 +1,7 @@
 defmodule Cadence.GroundNetworks.ProviderDeliveryCredentialStorageTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.GroundNetworks.ProviderDeliveryCredentials.{CredentialRow, GenerationRow}
+  alias Cadence.Management.ProviderDeliveryCredentials.{CredentialRow, GenerationRow}
 
   test "credential and generation history survives attempted updates, deletions and truncation" do
     credential =

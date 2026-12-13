@@ -30,7 +30,7 @@ defmodule Cadence.Contacts.ProviderReservations do
   }
 
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.GroundNetworks.MissionProviders
+  alias Cadence.Management.Providers
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Persistence.BulkLookup
   alias Cadence.Platform.Persistence.JsonDocument
@@ -337,8 +337,8 @@ defmodule Cadence.Contacts.ProviderReservations do
     mission = reservation.mission_id
     provider = reservation.provider_id
 
-    :ok = MissionProviders.lock_archive(org, mission, provider, :shared)
-    MissionProviders.check_not_archived(org, mission, provider)
+    :ok = Providers.lock_archive(org, mission, provider, :shared)
+    Providers.check_not_archived(org, mission, provider)
   end
 
   defp insert_attempt_with_current_pin(organization_id, reservation) do
@@ -588,7 +588,7 @@ defmodule Cadence.Contacts.ProviderReservations do
               fragment("?->'value'->>'source'", row.last_error_document) in ^@cadence_side_sources and
               row.ends_at > ^due_before))
     )
-    |> MissionProviders.exclude_archived(organization_id)
+    |> Providers.exclude_archived(organization_id)
     |> due_by_schedule(now, due_before)
     |> maybe_filter_mission(Keyword.get(opts, :mission_id))
     |> order_by([row], asc_nulls_first: row.next_due_at, asc: row.inserted_at)

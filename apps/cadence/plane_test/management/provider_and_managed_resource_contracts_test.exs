@@ -2,9 +2,9 @@ defmodule Cadence.Management.ProviderAndManagedResourceContractsTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Flight.DataSources.DataSource
-  alias Cadence.GroundNetworks.MissionProvider
   alias Cadence.Management.ManagedResources.ManagedResourceRequest
-  alias Cadence.Management.Providers.ProviderConfiguration
+  alias Cadence.Management.Providers.Contracts.MissionProvider
+  alias Cadence.Management.Providers.Contracts.ProviderConfiguration
 
   test "provider configuration hash ignores operational observations" do
     provider =

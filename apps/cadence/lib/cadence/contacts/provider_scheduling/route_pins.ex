@@ -8,13 +8,13 @@ defmodule Cadence.Contacts.ProviderScheduling.RoutePins do
   grant still binds it, and the provider has no newer ARCHIVED version (#985). Archiving adds a
   newer archived version while transports keep pinning the older active one, so the pinned
   version alone would still look schedulable; `mission_provider_archived` refuses it, the same
-  rule as `Cadence.GroundNetworks.EphemerisStates`' bound pairs.
+  rule as `Cadence.Control.Ephemeris`' bound pairs.
   """
 
   alias Cadence.Contacts.{LinkAssignmentStore, PathTemplateStore, ProfileStore}
-  alias Cadence.GroundNetworks.{MissionProvider, MissionProviders, ProviderAccountGrants}
-  alias Cadence.GroundNetworks.MissionProviders.Archived
   alias Cadence.Management.Comms.TransportStore
+  alias Cadence.Management.{ProviderAccountGrants, Providers}
+  alias Cadence.Management.Providers.Contracts.MissionProvider
 
   @doc "Loads the pins for `rules` (one batch per store, one archived-provider query)."
   @spec load(binary(), binary(), [struct()]) :: map()
@@ -44,8 +44,8 @@ defmodule Cadence.Contacts.ProviderScheduling.RoutePins do
 
     managed = transports |> Map.values() |> Enum.filter(&(&1.origin == :provider_managed))
     keys = Enum.map(managed, &{&1.mission_provider_id, &1.mission_provider_version})
-    providers = MissionProviders.fetch_provider_versions(organization_id, mission_id, keys)
-    archived = Archived.archived_since(organization_id, mission_id, keys)
+    providers = Providers.fetch_provider_versions(organization_id, mission_id, keys)
+    archived = Providers.archived_since(organization_id, mission_id, keys)
 
     profiles =
       ProfileStore.fetch_provider_profiles(

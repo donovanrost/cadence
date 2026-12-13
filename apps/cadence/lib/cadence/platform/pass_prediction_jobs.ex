@@ -2,7 +2,7 @@ defmodule Cadence.Platform.PassPredictionJobs do
   @moduledoc """
   Stages the durable `:pass_prediction` jobs (#891) for the contexts that change what pass
   prediction reads but may not depend on GroundNetworks, where the work runs
-  (`Cadence.GroundNetworks.PredictedPasses`):
+  (`Cadence.Control.PassPrediction`):
 
   - `"spacecraft"`: those spacecraft's passes from now on are recomputed; a spacecraft that is
     no longer active only loses them. Staged when an element set becomes current and when a

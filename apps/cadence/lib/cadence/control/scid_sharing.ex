@@ -10,8 +10,8 @@ defmodule Cadence.Control.ScidSharing do
   spacecraft kind needs no compile-time edge to ground networks.
   """
 
-  alias Cadence.GroundNetworks.{MissionProviders, ProviderAccounts}
   alias Cadence.Management.Configuration.Access
+  alias Cadence.Management.{ProviderAccounts, Providers}
   alias Cadence.Management.Spacecraft.ConfigKinds.ScidHolds
   alias Cadence.Management.Spacecraft.SpacecraftStore.Bulk
   alias Cadence.Platform.Auth.Scope
@@ -142,7 +142,7 @@ defmodule Cadence.Control.ScidSharing do
     ]
 
   defp account_ids(organization_id, mission_id) do
-    for provider <- MissionProviders.list_providers(organization_id, mission_id),
+    for provider <- Providers.list_providers(organization_id, mission_id),
         is_binary(provider.provider_account_id),
         into: MapSet.new(),
         do: provider.provider_account_id

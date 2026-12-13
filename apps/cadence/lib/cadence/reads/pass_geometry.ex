@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.PassGeometry do
   @moduledoc """
   Predicted geometry on contacts and opportunities (#892, slice 4 of #732). Each page is matched
-  to predicted passes in one query (`Cadence.GroundNetworks.PredictedPasses.match/3`): same
+  to predicted passes in one query (`Cadence.Control.PassPrediction.match/3`): same
   spacecraft and station, overlapping windows, the longest overlap winning.
 
   Contacts (the passes read, booked and hand-started rows):
@@ -25,7 +25,7 @@ defmodule Cadence.Reads.PassGeometry do
   pass is geometry, not a booking.
   """
 
-  alias Cadence.GroundNetworks.PredictedPasses
+  alias Cadence.Control.PassPrediction
 
   @doc "Annotates contact rows (the passes read) with their predicted geometry."
   @spec contacts(binary(), binary(), [map()], DateTime.t()) :: [map()]
@@ -36,7 +36,7 @@ defmodule Cadence.Reads.PassGeometry do
   def contacts(organization_id, mission_id, rows, now) do
     indexed = Enum.with_index(rows)
     windows = Enum.map(indexed, fn {row, i} -> window(i, row.spacecraft_id, row, now) end)
-    matches = PredictedPasses.match(organization_id, mission_id, windows)
+    matches = PassPrediction.match(organization_id, mission_id, windows)
 
     Enum.map(indexed, fn {row, i} -> put_geometry(row, Map.get(matches, i)) end)
   end
@@ -52,8 +52,8 @@ defmodule Cadence.Reads.PassGeometry do
   def opportunities(organization_id, mission_id, spacecraft_id, opportunities) do
     indexed = Enum.with_index(opportunities)
     windows = Enum.map(indexed, fn {o, i} -> window(i, spacecraft_id, o, nil) end)
-    matches = PredictedPasses.match(organization_id, mission_id, windows)
-    covered = PredictedPasses.predictable(organization_id, mission_id, windows)
+    matches = PassPrediction.match(organization_id, mission_id, windows)
+    covered = PassPrediction.predictable(organization_id, mission_id, windows)
 
     Enum.map(indexed, fn {opportunity, i} ->
       match = Map.get(matches, i)

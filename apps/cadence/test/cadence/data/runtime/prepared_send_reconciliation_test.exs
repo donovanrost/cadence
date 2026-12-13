@@ -15,9 +15,9 @@ defmodule Cadence.Data.Runtime.PreparedSendReconciliationTest do
   }
 
   alias Cadence.Control.Commanding
+  alias Cadence.Control.ProviderEvents.EvidenceStore
   alias Cadence.Data.Runtime.{TransportActionRequest, TransportRecords}
   alias Cadence.Data.Runtime.TransportRecords.TransportActionRequestRow
-  alias Cadence.GroundNetworks.ProviderEvidenceStore
   alias Cadence.Platform.ContentHash
 
   setup do
@@ -194,7 +194,7 @@ defmodule Cadence.Data.Runtime.PreparedSendReconciliationTest do
 
   test "scoped evidence-store references verify their content hash", c do
     {:ok, stored} =
-      ProviderEvidenceStore.persist(c.org, "account", %{document: %{"receipt" => "sanitized"}})
+      EvidenceStore.persist(c.org, "account", %{document: %{"receipt" => "sanitized"}})
 
     attrs =
       evidence(c, "not_sent") |> Map.put("provider_evidence_id", stored.provider_evidence_id)

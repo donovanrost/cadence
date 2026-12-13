@@ -9,6 +9,7 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
   alias Cadence.Contacts.ProviderBooking
   alias Cadence.Contacts.ProviderClients.SimulatorHTTP
   alias Cadence.Contacts.ProviderScheduling
+  alias Cadence.Control.Providers
   alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.Data.IngressJournal.FileSystem, as: Journal
   alias Cadence.Data.ProviderAdapters.TCPSocket
@@ -16,7 +17,6 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
   alias Cadence.Data.Runtime.MissionRuntime
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Dev.Seed.DeliveryTLS, as: SeedEnrollment
-  alias Cadence.GroundNetworks
   alias Cadence.Management.Transports
   alias Cadence.Platform.Secrets.DevelopmentDeliveryTLS
   alias CadenceSimulator.Provider
@@ -176,7 +176,7 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
       )
 
     {:ok, provider} =
-      GroundNetworks.sync_provider(
+      Providers.sync_provider(
         setup.organization_id,
         setup.mission_id,
         setup.provider.provider_id,

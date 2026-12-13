@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.ProviderAccountController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.GroundNetworks.{ProviderAccountRename, ProviderAccountRetirement}
+  alias Cadence.Management.ProviderAccounts
 
   alias Cadence.Management.{
     ProviderAccountDirectory,
@@ -65,11 +65,11 @@ defmodule CadenceWeb.Console.ProviderAccountController do
     end
   end
 
-  # The name is presentation, renamed without a new version (domain ProviderAccountRename).
+  # The name is presentation, renamed without a new version (domain ProviderAccounts.rename).
   defp rename(_scope, _id, nil), do: :ok
 
   defp rename(scope, id, name) do
-    case ProviderAccountRename.rename(scope, id, name) do
+    case ProviderAccounts.rename(scope, id, name) do
       {:ok, _account} ->
         :ok
 
@@ -84,7 +84,7 @@ defmodule CadenceWeb.Console.ProviderAccountController do
   def delete(conn, %{"id" => id} = params) do
     scope = conn.assigns.current_scope
 
-    case ProviderAccountRetirement.retire(scope, id, params["reason"] || "Removed in the console") do
+    case ProviderAccounts.retire(scope, id, params["reason"] || "Removed in the console") do
       {:ok, account} ->
         json(conn, %{
           data:

@@ -7,6 +7,7 @@ defmodule Cadence.ContactPlanExecutionFixtures do
   import ExUnit.Assertions
   import Cadence.DataCase, only: [persist_mission_scope: 2]
 
+  alias Cadence.Management.Providers
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.Transports
 
@@ -25,8 +26,7 @@ defmodule Cadence.ContactPlanExecutionFixtures do
   alias Cadence.Management.Contacts, as: ManagementContacts
 
   alias Cadence.Contacts.{PathTemplate, ProviderBooking}
-  alias Cadence.GroundNetworks
-  alias Cadence.GroundNetworks.MissionProvider
+  alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Management.Spacecraft
   alias Cadence.TestSupport.FakeProviderClient
 
@@ -351,7 +351,9 @@ defmodule Cadence.ContactPlanExecutionFixtures do
         inventory_sync_document: provider_inventory()
       })
 
-    {:ok, provider} = GroundNetworks.persist_provider(organization_id, provider)
+    {:ok, provider} =
+      Providers.persist_provider(organization_id, provider)
+
     provider
   end
 

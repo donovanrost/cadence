@@ -21,17 +21,18 @@ defmodule Cadence.Control.Providers.EphemerisUploads do
   version than the rules bind is re-checked on the same cadence so it moves up once that route
   is ready.
 
-  The outcome of every pair is stored in `Cadence.GroundNetworks.EphemerisStates`, in bulk. Runs
+  The outcome of every pair is stored in `Cadence.Control.Ephemeris`, in bulk. Runs
   are staged by `Cadence.Platform.EphemerisUploadJobs` and never run in a request.
   """
 
   require Logger
 
   alias Cadence.Contacts.ProviderScheduling
+  alias Cadence.Control.{ElementSets, Ephemeris}
+  alias Cadence.Control.ElementSets.OmmDocument
+  alias Cadence.Control.Ephemeris.Contracts.Reasons
   alias Cadence.Control.Providers
   alias Cadence.Control.Providers.EphemerisUploads.Outcomes
-  alias Cadence.GroundNetworks.{ElementSets, EphemerisReasons, EphemerisStates}
-  alias Cadence.GroundNetworks.ElementSets.OmmDocument
   alias Cadence.Platform.{EphemerisUploadJobs, ScopedReadUpdates}
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.OpenMissions
@@ -76,7 +77,7 @@ defmodule Cadence.Control.Providers.EphemerisUploads do
              Map.keys(sets)
            ) do
       pairs = Keyword.get(opts, :pairs)
-      bound = EphemerisStates.bound_pairs(organization_id, mission_id, Map.keys(sets))
+      bound = Ephemeris.bound_pairs(organization_id, mission_id, Map.keys(sets))
       # Only bindings the reconcile's own query binds: a provider with a newer archived version is
       # dropped there (#983) even while a transport still pins its older active version, which
       # ProviderScheduling still schedules; nothing is uploaded or recorded for it.
@@ -90,7 +91,7 @@ defmodule Cadence.Control.Providers.EphemerisUploads do
       prepared = prepare(bindings, providers, opts)
 
       previous =
-        EphemerisStates.fetch_many(
+        Ephemeris.fetch_many(
           organization_id,
           mission_id,
           Enum.map(bindings, &{&1.provider_id, &1.spacecraft_id}) ++
@@ -108,11 +109,11 @@ defmodule Cadence.Control.Providers.EphemerisUploads do
           end)
 
       states = Enum.map(states, &Outcomes.since(&1, previous, now))
-      :ok = EphemerisStates.put_all(organization_id, mission_id, states, now)
+      :ok = Ephemeris.put_all(organization_id, mission_id, states, now)
 
       # A pair that stopped being bound is never written again; drop its row (#983).
       removed =
-        EphemerisStates.delete_unbound(organization_id, mission_id, Map.keys(sets), bound, pairs)
+        Ephemeris.delete_unbound(organization_id, mission_id, Map.keys(sets), bound, pairs)
 
       if removed > 0 or Enum.any?(states, &Outcomes.changed?(&1, previous)),
         do: published(organization_id, mission_id)
@@ -130,7 +131,7 @@ defmodule Cadence.Control.Providers.EphemerisUploads do
   @spec retry_due(DateTime.t()) :: non_neg_integer()
   def retry_due(now \\ DateTime.utc_now()) do
     now
-    |> EphemerisStates.claim_due(DateTime.add(now, @retry_lease_minutes * 60))
+    |> Ephemeris.claim_due(DateTime.add(now, @retry_lease_minutes * 60))
     |> stage_pairs()
   end
 
@@ -143,7 +144,7 @@ defmodule Cadence.Control.Providers.EphemerisUploads do
   """
   @spec reconcile(pos_integer()) :: non_neg_integer()
   def reconcile(limit \\ @reconcile_limit) do
-    pending = EphemerisStates.pending(limit)
+    pending = Ephemeris.pending(limit)
     open = if pending == [], do: MapSet.new(), else: OpenMissions.of_type(@job_type)
 
     pending
@@ -225,12 +226,12 @@ defmodule Cadence.Control.Providers.EphemerisUploads do
 
     findings
     |> Enum.filter(&MapSet.member?(rules, &1[:resource_id]))
-    |> Enum.map(&EphemerisReasons.not_ready_code(&1.code))
+    |> Enum.map(&Reasons.not_ready_code(&1.code))
     |> Enum.min(fn -> "no_ready_route" end)
   end
 
   def refusal({:error, reason}, _rule_ids) when is_atom(reason),
-    do: EphemerisReasons.not_ready_code(reason)
+    do: Reasons.not_ready_code(reason)
 
   def refusal(_none, _rule_ids), do: "no_ready_route"
 
@@ -348,7 +349,7 @@ defmodule Cadence.Control.Providers.EphemerisUploads do
           1
       end
 
-    code = EphemerisReasons.failed_code(reason)
+    code = Reasons.failed_code(reason)
 
     Logger.warning("Ephemeris upload failed; retrying",
       cadence_event: "ephemeris_upload.failed",

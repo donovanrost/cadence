@@ -3,14 +3,15 @@ defmodule Cadence.Contacts.ProviderClients.SimulatorHTTPTest do
 
   alias Cadence.Contacts.ProviderClients.SimulatorHTTP
 
-  alias Cadence.GroundNetworks.{
+  alias Cadence.Control.ProviderEvents.Event
+
+  alias Cadence.Control.Providers.{
     DeliveryProfile,
     Opportunity,
     ProviderCapabilities,
     ProviderContact,
     ProviderContext,
-    ProviderError,
-    ProviderEvent
+    ProviderError
   }
 
   test "search uses Provider Contract v1 and normalizes its page" do
@@ -264,7 +265,7 @@ defmodule Cadence.Contacts.ProviderClients.SimulatorHTTPTest do
     assert {:ok,
             %{
               data: [
-                %ProviderEvent{
+                %Event{
                   id: "event-123",
                   sequence: 123,
                   resource_revision: 2,

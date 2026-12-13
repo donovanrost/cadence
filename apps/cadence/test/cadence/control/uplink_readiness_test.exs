@@ -12,7 +12,7 @@ defmodule Cadence.Control.UplinkReadinessTest do
   alias Cadence.Control.{UplinkQualification, UplinkReadiness}
   alias Cadence.Control.UplinkReadiness.{Attention, Groups}
   alias Cadence.Data.ProcessNamespace
-  alias Cadence.GroundNetworks.ProviderAudit
+  alias Cadence.Management.ProviderAudit
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Platform.Persistence.JsonDocument
 

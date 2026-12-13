@@ -5,7 +5,7 @@ defmodule Cadence.Management.ProviderAccountHistory do
   reference (`credential_ref`); Cadence never holds the secret itself.
   """
 
-  alias Cadence.GroundNetworks.ProviderAccounts
+  alias Cadence.Management.ProviderAccounts
   alias Cadence.Platform.Accounts.ActorRef
   alias Cadence.Platform.Auth.Scope
 

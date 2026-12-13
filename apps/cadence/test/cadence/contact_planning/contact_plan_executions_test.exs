@@ -3,6 +3,7 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutionsTest do
 
   import Ecto.Query
 
+  alias Cadence.Management.Providers
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.Transports
 
@@ -29,8 +30,8 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutionsTest do
   alias Cadence.Reads.{Passes, PlanCoverageAttention}
 
   alias Cadence.Contacts.{PathTemplate, ProviderBooking, ProviderReservations}
-  alias Cadence.GroundNetworks
-  alias Cadence.GroundNetworks.{MissionProvider, ProviderError}
+  alias Cadence.Control.Providers.ProviderError
+  alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Management.Spacecraft
   alias Cadence.TestSupport.FakeProviderClient
 
@@ -1358,7 +1359,9 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutionsTest do
         inventory_sync_document: provider_inventory()
       })
 
-    {:ok, provider} = GroundNetworks.persist_provider(organization_id, provider)
+    {:ok, provider} =
+      Providers.persist_provider(organization_id, provider)
+
     provider
   end
 
