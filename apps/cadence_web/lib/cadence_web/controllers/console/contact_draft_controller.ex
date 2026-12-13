@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.ContactDraftController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Control.ContactPlanning.RepairChain
+  alias Cadence.Control.ContactPlanning
   alias Cadence.Control.Scheduling
   alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.ContactPlanning.FleetPlanningRuns
@@ -120,7 +120,7 @@ defmodule CadenceWeb.Console.ContactDraftController do
   # qa #30: the bookings the repair started from (across the day's repair chain) against the
   # candidate, classified by the candidate's locked passes.
   defp diff(conn, run) do
-    case RepairChain.review_passes(run) do
+    case ContactPlanning.repair_review_passes(run) do
       nil ->
         nil
 

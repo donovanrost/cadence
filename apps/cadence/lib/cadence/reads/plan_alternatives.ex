@@ -17,9 +17,14 @@ defmodule Cadence.Reads.PlanAlternatives do
   (`Cadence.Reads.PassGeometry.opportunities/4`, #892).
   """
 
-  alias Cadence.Control.ContactPlanning.Planner
   alias Cadence.Management.Comms.StationRefs
-  alias Cadence.Management.ContactPlanning.{ContactOpportunitySnapshot, RequirementEvaluator}
+
+  alias Cadence.Management.ContactPlanning.{
+    ContactOpportunitySnapshot,
+    PlanningResults,
+    RequirementEvaluator
+  }
+
   alias Cadence.Management.Contacts
   alias Cadence.Reads.{PassGeometry, PlanMeasures}
 
@@ -43,7 +48,7 @@ defmodule Cadence.Reads.PlanAlternatives do
 
     candidates =
       ((version.planning_run_refs_document || %{})["runs"] || [])
-      |> Enum.flat_map(&Planner.list_snapshots(organization_id, mission_id, &1))
+      |> Enum.flat_map(&PlanningResults.list_snapshots(organization_id, mission_id, &1))
       |> Enum.filter(&(&1.eligible and spacecraft?(&1, spacecraft_id)))
       |> Enum.reject(&MapSet.member?(selected_ids, &1.contact_opportunity_snapshot_id))
       |> Enum.uniq_by(& &1.contact_opportunity_snapshot_id)

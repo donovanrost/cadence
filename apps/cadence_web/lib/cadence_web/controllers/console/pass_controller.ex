@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.PassController do
   use CadenceWeb, :controller
 
   alias Cadence.Contacts.{ProviderChangeAttention, ScheduleCommands}
-  alias Cadence.Control.ContactPlanning.RepairChain
+  alias Cadence.Control.ContactPlanning
   alias Cadence.Control.{Contacts, UplinkReadiness}
   alias Cadence.Management.Providers
   alias Cadence.Platform.Accounts.MemberNames
@@ -361,7 +361,7 @@ defmodule CadenceWeb.Console.PassController do
   # qa #30: a lost booking that an applied repair replaced says by which plan and booking.
   defp with_replacements(conn, %{passes: passes} = result) do
     replaced =
-      RepairChain.replacements_for(
+      ContactPlanning.repair_replacements(
         org_id(conn),
         mission_id(conn),
         for(%{plan: %{id: plan_id}, ended_by: %{}} <- passes, do: plan_id)
