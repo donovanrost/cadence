@@ -1,10 +1,11 @@
 defmodule CadenceWeb.DashboardAuthoringTest do
   use CadenceWeb.ConnCase, async: false
 
-  alias CadenceWeb.Console.DashboardReadiness
-  alias Cadence.Dashboards.{Authoring, AuthoringWidget, Document, DocumentCodec, Documents}
+  alias Cadence.Management.Dashboards.{Authoring, DocumentCodec, Documents}
+  alias Cadence.Management.Dashboards.Contracts.{AuthoringWidget, Document}
   alias Cadence.Management.DataSources
   alias Cadence.Platform.Auth.Scope
+  alias CadenceWeb.Console.DashboardReadiness
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(

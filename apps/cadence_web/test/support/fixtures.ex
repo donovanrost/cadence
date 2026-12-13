@@ -3,7 +3,7 @@ defmodule CadenceWeb.TestFixtures do
 
   import ExUnit.Assertions
 
-  alias Cadence.Dashboards.Documents
+  alias Cadence.Management.Dashboards.Documents
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
@@ -18,7 +18,8 @@ defmodule CadenceWeb.TestFixtures do
   }
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Dashboards.{Document, Placement, PlacementEditor}
+  alias Cadence.Management.Dashboards.Contracts.{Document, Placement}
+  alias Cadence.Management.Dashboards.PlacementEditor
   alias Cadence.Platform.Missions.Mission
   alias Cadence.Platform.Organizations.Organization
   alias Cadence.{Spacecraft, SpacecraftType}

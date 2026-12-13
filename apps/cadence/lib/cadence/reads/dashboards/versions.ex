@@ -4,15 +4,8 @@ defmodule Cadence.Reads.Dashboards.Versions do
   exposed as pretty JSON for diffing, without authoring metadata. (The legacy page's list and
   staged views went with L8a.)
   """
-  alias Cadence.Dashboards.{
-    Authoring,
-    AuthoringInput,
-    Document,
-    Documents,
-    DocumentStore,
-    Version,
-    VersionDiff
-  }
+  alias Cadence.Management.Dashboards.{Authoring, Documents, DocumentStore}
+  alias Cadence.Management.Dashboards.Contracts.{AuthoringInput, Document, Version, VersionDiff}
 
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Reads.Dashboards.Authors

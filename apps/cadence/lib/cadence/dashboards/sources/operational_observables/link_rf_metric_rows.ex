@@ -3,8 +3,9 @@ defmodule Cadence.Dashboards.Sources.OperationalObservables.LinkRfMetricRows do
   Materializes latest and historical RF link metric rows.
   """
 
-  alias Cadence.Dashboards.{PlannedSourceRequest, ScopeContext}
+  alias Cadence.Dashboards.PlannedSourceRequest
   alias Cadence.Dashboards.Sources.OperationalObservables.LinkRfStateRows
+  alias Cadence.Management.Dashboards.Contracts.ScopeContext
 
   @observable_ids [
     "link.snr_db",

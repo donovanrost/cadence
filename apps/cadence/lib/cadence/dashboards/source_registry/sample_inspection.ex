@@ -8,13 +8,14 @@ defmodule Cadence.Dashboards.SourceRegistry.SampleInspection do
   """
 
   alias Cadence.Dashboards.{
-    DataContext,
     PlannedSourceRequest,
     ResolvedSourceBinding,
     ResolveWarning,
     SourceExecutionPolicy,
     SourceResult
   }
+
+  alias Cadence.Management.Dashboards.Contracts.DataContext
 
   alias Cadence.Dashboards.SourceRegistry.{AdapterOptions, AdapterSelection, ExecutionMonitoring}
   alias Cadence.Dashboards.Sources.Telemetry.PhysicalSampleRequest

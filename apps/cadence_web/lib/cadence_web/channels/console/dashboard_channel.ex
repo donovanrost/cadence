@@ -19,7 +19,8 @@ defmodule CadenceWeb.Console.DashboardChannel do
 
   use Phoenix.Channel
 
-  alias Cadence.Dashboards.{Documents, RuntimeInvalidation}
+  alias Cadence.Dashboards.RuntimeInvalidation
+  alias Cadence.Management.Dashboards.Documents
   alias Cadence.Reads.Dashboards.{Authors, DashboardPage}
   alias CadenceWeb.Console.{Access, ChannelAccess, DashboardRuntime}
 

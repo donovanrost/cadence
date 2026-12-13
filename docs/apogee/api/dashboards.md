@@ -44,7 +44,7 @@ up to 31 days; both or neither) and `spacecraft_id` (one of this mission's space
 
 ## D7-D13: editing (owner: api)
 
-Stateless on the server (DECISIONS #76; `Cadence.Dashboards.StatelessAuthoring`). The browser keeps
+Stateless on the server (DECISIONS #76; `Cadence.Management.Dashboards.StatelessAuthoring`). The browser keeps
 `{base_version, commands}`, autosaves it locally, and sends it with every call. A **command** is
 `{event, input}` with the legacy draft's events: `rename`, `add_section`, `update_section`,
 `remove_section`, `move_section`, `add_widget`, `update_widget`, `remove_widget`, `layout`,

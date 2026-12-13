@@ -6,7 +6,8 @@ defmodule Cadence.Dashboards.PublishReadinessPayload do
   persisted event payload means.
   """
 
-  alias Cadence.Dashboards.{Document, PublishReadinessPresentation, ValidationResult}
+  alias Cadence.Dashboards.PublishReadinessPresentation
+  alias Cadence.Management.Dashboards.Contracts.{Document, ValidationResult}
 
   @source_evidence_warning_reasons %{
     :stale_data => "source_watermark_stale",

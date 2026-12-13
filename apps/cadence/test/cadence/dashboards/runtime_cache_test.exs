@@ -1,12 +1,11 @@
 defmodule Cadence.Dashboards.RuntimeCacheTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Dashboards.DocumentCodec
+  alias Cadence.Management.Dashboards.DocumentCodec
 
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
     DashboardResolveResult,
-    Document,
     Engine,
     Frame,
     PlannedSourceRequest,
@@ -14,6 +13,8 @@ defmodule Cadence.Dashboards.RuntimeCacheTest do
     RuntimeCacheKey,
     SourceResult
   }
+
+  alias Cadence.Management.Dashboards.Contracts.Document
 
   alias Cadence.Dashboards.Sources.Telemetry.RevisionState
   alias Cadence.Data.Telemetry.Sample

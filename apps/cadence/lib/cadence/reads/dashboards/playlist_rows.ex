@@ -7,7 +7,8 @@ defmodule Cadence.Reads.Dashboards.PlaylistRows do
 
   import Ecto.Query
 
-  alias Cadence.Dashboards.{Authoring, DashboardPlaylist, Documents}
+  alias Cadence.Management.Dashboards.{Authoring, Documents}
+  alias Cadence.Management.Dashboards.Contracts.DashboardPlaylist
   alias Cadence.Platform.Auth.Policy
   alias Cadence.Platform.Repo
   alias Cadence.Reads.Dashboards.Authors

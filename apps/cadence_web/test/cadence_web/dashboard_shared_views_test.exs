@@ -9,14 +9,9 @@ defmodule CadenceWeb.DashboardSharedViewsTest do
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
 
-  alias Cadence.Dashboards.{
-    Document,
-    DocumentCodec,
-    Documents,
-    ResolutionContext,
-    SharedViewContext,
-    WidgetDef
-  }
+  alias Cadence.Dashboards.ResolutionContext
+  alias Cadence.Management.Dashboards.Contracts.{Document, SharedViewContext, WidgetDef}
+  alias Cadence.Management.Dashboards.{DocumentCodec, Documents}
 
   alias Cadence.Data.Telemetry.Sample
   alias Cadence.Reads.Dashboards.SharedViews

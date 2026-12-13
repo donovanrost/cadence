@@ -4,25 +4,25 @@ defmodule Cadence.Dashboards.DocumentStoreFixtures do
   import ExUnit.Assertions
   import ExUnit.Callbacks, only: [on_exit: 1]
 
-  alias Cadence.Dashboards.DocumentCodec
+  alias Cadence.Management.Dashboards.DocumentCodec
 
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
-    Document,
-    DocumentStore,
     Engine,
     PublishReadinessPayload,
     RuntimeCache,
-    RuntimeInvalidation,
-    ValidationResult
+    RuntimeInvalidation
   }
+
+  alias Cadence.Management.Dashboards.Contracts.{Document, ValidationResult}
+  alias Cadence.Management.Dashboards.DocumentStore
 
   alias Cadence.Management.DataSources
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  alias Cadence.Dashboards.DocumentStore.DashboardRow, as: OpsDashboardRow
-  alias Cadence.Dashboards.DocumentStore.VersionRow, as: DashboardVersionRow
+  alias Cadence.Management.Dashboards.DocumentStore.DashboardRow, as: OpsDashboardRow
+  alias Cadence.Management.Dashboards.DocumentStore.VersionRow, as: DashboardVersionRow
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo
 

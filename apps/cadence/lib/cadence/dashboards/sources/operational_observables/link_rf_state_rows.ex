@@ -3,7 +3,8 @@ defmodule Cadence.Dashboards.Sources.OperationalObservables.LinkRfStateRows do
   Materializes latest and historical RF lock and frame-synchronization rows.
   """
 
-  alias Cadence.Dashboards.{PlannedSourceRequest, ScopeContext}
+  alias Cadence.Dashboards.PlannedSourceRequest
+  alias Cadence.Management.Dashboards.Contracts.ScopeContext
 
   @rf_lock_states [:locked, :acquiring, :degraded, :unlocked, :unknown]
   @frame_sync_states [:synchronized, :acquiring, :degraded, :lost, :unknown]

@@ -1,9 +1,9 @@
 defmodule Cadence.Dev.SreObservabilityDemo do
-  alias Cadence.Management.Dashboards.{Library, Playlists, Sharing}
-  alias Cadence.Dashboards.DocumentCodec
-  alias Cadence.Dashboards.Documents
   alias Cadence.Dashboards.PublishReadiness
   alias Cadence.Data.Runtime
+  alias Cadence.Management.Dashboards.DocumentCodec
+  alias Cadence.Management.Dashboards.Documents
+  alias Cadence.Management.Dashboards.{Library, Playlists, Sharing}
   alias Cadence.Management.Governance
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Missions
@@ -18,11 +18,11 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact, ScheduledContact}
   alias Cadence.Control.MissionRuntimeReconciler
   alias Cadence.Control.Missions, as: ControlMissions
-  alias Cadence.Dashboards.{Document, Placement, Section, WidgetDef}
   alias Cadence.Data.Limits.Event, as: LimitEvent
   alias Cadence.Data.Limits.Store, as: LimitStore
   alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Data.Telemetry.Profiler
+  alias Cadence.Management.Dashboards.Contracts.{Document, Placement, Section, WidgetDef}
   alias Cadence.Management.DataSources
   alias Cadence.Platform.Accounts.OrganizationMembership
   alias Cadence.Platform.Accounts.OrganizationMembershipRow

@@ -4,13 +4,9 @@ defmodule CadenceWeb.DashboardWorkspaceReadTest do
   alias CadenceWeb.Console.DashboardReadiness
   alias Cadence.Platform.Auth.Scope
 
-  alias Cadence.Dashboards.{
-    DocumentCodec,
-    Documents,
-    Placement,
-    ResolutionContext,
-    WidgetDef
-  }
+  alias Cadence.Dashboards.ResolutionContext
+  alias Cadence.Management.Dashboards.Contracts.{Placement, WidgetDef}
+  alias Cadence.Management.Dashboards.{DocumentCodec, Documents}
 
   alias Cadence.Data.Telemetry.Sample
   alias Cadence.Reads.Dashboards.Workspace

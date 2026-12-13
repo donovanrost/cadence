@@ -8,12 +8,15 @@ defmodule Cadence.Dashboards.SourceRequestPlanning do
 
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
+    PlacementExpansion,
+    PlannedSourceRequest,
+    ResolveWarning
+  }
+
+  alias Cadence.Management.Dashboards.Contracts.{
     DataContext,
     LimitContext,
     Placement,
-    PlacementExpansion,
-    PlannedSourceRequest,
-    ResolveWarning,
     ScopeContext,
     TimeContext
   }

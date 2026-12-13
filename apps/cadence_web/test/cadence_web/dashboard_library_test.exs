@@ -4,14 +4,8 @@ defmodule CadenceWeb.DashboardLibraryTest do
   alias CadenceWeb.Console.DashboardReadiness
   alias Cadence.Platform.Auth.Scope
 
-  alias Cadence.Dashboards.{
-    Document,
-    DocumentCodec,
-    Documents,
-    LibraryAuthoring,
-    LibraryInput,
-    WidgetDef
-  }
+  alias Cadence.Management.Dashboards.Contracts.{Document, LibraryInput, WidgetDef}
+  alias Cadence.Management.Dashboards.{DocumentCodec, Documents, LibraryAuthoring}
 
   alias Cadence.Reads.Dashboards.Library
   alias CadenceWeb.TestFixtures
@@ -83,7 +77,7 @@ defmodule CadenceWeb.DashboardLibraryTest do
   test "consumer and target pages are bounded and exclude foreign and archived documents", c do
     {:ok, item} = execute(c, "create_item", creation(c))
 
-    pin = %Cadence.Dashboards.Placement{
+    pin = %Cadence.Management.Dashboards.Contracts.Placement{
       placement_id: "pin",
       content_kind: :library,
       library_widget_id: item.item_id,

@@ -3,7 +3,7 @@ defmodule Cadence.Dashboards.RenderWidget do
   Canonical widget presenter: the fields a rendered widget needs, derived from a placement.
   """
 
-  alias Cadence.Dashboards.{Placement, WidgetDef}
+  alias Cadence.Management.Dashboards.Contracts.{Placement, WidgetDef}
 
   @type widget_type ::
           :value_tile

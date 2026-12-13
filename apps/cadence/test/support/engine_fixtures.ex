@@ -1,9 +1,10 @@
 defmodule Cadence.Dashboards.EngineFixtures do
   @moduledoc false
 
-  alias Cadence.Dashboards.DocumentCodec
+  alias Cadence.Management.Dashboards.DocumentCodec
 
-  alias Cadence.Dashboards.{DashboardResolveRequest, Document}
+  alias Cadence.Dashboards.DashboardResolveRequest
+  alias Cadence.Management.Dashboards.Contracts.Document
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

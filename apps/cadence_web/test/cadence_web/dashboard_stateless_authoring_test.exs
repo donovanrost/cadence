@@ -2,9 +2,10 @@ defmodule CadenceWeb.DashboardStatelessAuthoringTest do
   # DECISIONS #76: authoring with no server-held draft; the client sends its commands.
   use CadenceWeb.ConnCase, async: false
   import CadenceWeb.DashboardAuthoringDraftTestSupport
-  alias CadenceWeb.Console.DashboardReadiness
-  alias Cadence.Dashboards.{Document, StatelessAuthoring}
+  alias Cadence.Management.Dashboards.Contracts.Document
+  alias Cadence.Management.Dashboards.StatelessAuthoring
   alias Cadence.Reads.Dashboards.Versions
+  alias CadenceWeb.Console.DashboardReadiness
 
   setup do: authoring_draft_setup()
 

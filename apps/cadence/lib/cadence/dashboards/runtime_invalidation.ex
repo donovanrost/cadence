@@ -145,7 +145,7 @@ defmodule Cadence.Dashboards.RuntimeInvalidation do
       layers: [:plan],
       default_cache_policy: nil,
       producer_status: :wired,
-      producer: "Cadence.Dashboards.DocumentStore",
+      producer: "Cadence.Management.Dashboards.DocumentStore",
       notes: "Document writes invalidate plan artifacts for the affected dashboard/version scope."
     },
     %{

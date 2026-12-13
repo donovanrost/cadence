@@ -5,12 +5,13 @@ defmodule Cadence.Dashboards.EngineLiveResolutionTest do
 
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
-    Document,
     Engine,
     Frame,
     ResolveWarning,
     RuntimeCacheKey
   }
+
+  alias Cadence.Management.Dashboards.Contracts.Document
 
   alias Cadence.Flight.DataSources.DataSource
 

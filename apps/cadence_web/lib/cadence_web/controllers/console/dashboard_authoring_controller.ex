@@ -2,7 +2,7 @@ defmodule CadenceWeb.Console.DashboardAuthoringController do
   @moduledoc """
   Dashboard editing for the console, D7-D13 (owner: api; contract dashboards.md §Authoring),
   stateless on the server: the browser keeps `{base_version, commands}` and sends them each time
-  (`Cadence.Dashboards.StatelessAuthoring`, DECISIONS #76). A command is `{event, input}` with
+  (`Cadence.Management.Dashboards.StatelessAuthoring`, DECISIONS #76). A command is `{event, input}` with
   the legacy draft's events.
 
   D7 preview, D8 observable choices, D9 save, D10 rebase, D11 copy, D12 versions and compare,
@@ -12,9 +12,12 @@ defmodule CadenceWeb.Console.DashboardAuthoringController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Dashboards.{Document, SaveWarnings, StatelessAuthoring}
+  alias Cadence.Dashboards.PublishReadinessPresentation
+  alias Cadence.Dashboards.SaveWarnings
+  alias Cadence.Management.Dashboards.Contracts.Document
+  alias Cadence.Management.Dashboards.Contracts.ValidationResult
+  alias Cadence.Management.Dashboards.StatelessAuthoring
   alias Cadence.Reads.Dashboards.{Editor, ObservableChoices, Versions, Workspace}
-  alias Cadence.Dashboards.{PublishReadinessPresentation, ValidationResult}
 
   alias CadenceWeb.Console.{
     ConfigJSON,

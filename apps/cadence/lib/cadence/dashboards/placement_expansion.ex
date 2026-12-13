@@ -7,7 +7,7 @@ defmodule Cadence.Dashboards.PlacementExpansion do
   stable placement identity, scope, layout, request ids, cache keys, and links.
   """
 
-  alias Cadence.Dashboards.{Document, Placement, ScopeContext}
+  alias Cadence.Management.Dashboards.Contracts.{Document, Placement, ScopeContext}
 
   @type scope_context :: map() | struct() | nil
 

@@ -15,20 +15,23 @@ defmodule Cadence.Dashboards.DashboardContract do
     DashboardAction,
     DashboardResolveRequest,
     DashboardResolveResult,
-    DataContext,
     DataLink,
     EvidenceRef,
     Field,
     Frame,
-    LimitContext,
     PlacementFrames,
     PlannedSourceRequest,
     ResolvedSourceBinding,
     ResolveWarning,
     RuntimeCacheKey,
-    ScopeContext,
     SourceFacts,
-    SourceResult,
+    SourceResult
+  }
+
+  alias Cadence.Management.Dashboards.Contracts.{
+    DataContext,
+    LimitContext,
+    ScopeContext,
     TimeContext
   }
 
@@ -91,7 +94,11 @@ defmodule Cadence.Dashboards.DashboardContract do
     |> require_binary([:organization_id], request.organization_id)
     |> require_binary([:mission_id], request.mission_id)
     |> require_binary([:dashboard_id], request.dashboard_id)
-    |> require_struct([:document], request.document, Cadence.Dashboards.Document)
+    |> require_struct(
+      [:document],
+      request.document,
+      Cadence.Management.Dashboards.Contracts.Document
+    )
     |> require_in([:document_mode], request.document_mode, @document_modes)
     |> require_in([:resolve_mode], request.resolve_mode, @resolve_modes)
     |> require_struct([:time_context], request.time_context, TimeContext)

@@ -9,8 +9,8 @@ defmodule Cadence.Dashboards.SaveWarnings do
   `observed_at` is the latest health time seen (nil without a health row).
   """
 
-  alias Cadence.Dashboards.Document
   alias Cadence.Dashboards.PublishReadiness
+  alias Cadence.Management.Dashboards.Contracts.Document
 
   @codes [:source_unavailable, :source_degraded]
 

@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.DashboardLibrary do
   item's latest version.
   """
 
-  alias Cadence.Dashboards.{LibraryAuthoring, LibraryLifecycle}
+  alias Cadence.Management.Dashboards.{LibraryAuthoring, LibraryLifecycle}
   alias Cadence.Reads.Dashboards.LibraryRows
   alias CadenceWeb.Console.DashboardReadiness
 

@@ -1,12 +1,13 @@
 defmodule Cadence.Reads.Dashboards.Editor do
   @moduledoc "The editable outline of a dashboard document, without frontend presentation."
-  alias Cadence.Dashboards.{
+  alias Cadence.Management.Dashboards.Contracts.{
     AuthoringDefaults,
     AuthoringInput,
     AuthoringWidget,
-    Document,
-    LibraryLifecycle
+    Document
   }
+
+  alias Cadence.Management.Dashboards.LibraryLifecycle
 
   @doc "Editable outline of a server-held document, without resolving a preview."
   def outline(%Document{} = document), do: document |> project(nil) |> Map.delete(:preview)

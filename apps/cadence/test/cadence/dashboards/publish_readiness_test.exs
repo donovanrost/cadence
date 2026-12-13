@@ -1,9 +1,10 @@
 defmodule Cadence.Dashboards.PublishReadinessTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Dashboards.DocumentCodec
+  alias Cadence.Management.Dashboards.DocumentCodec
 
-  alias Cadence.Dashboards.{Document, Placement, PublishReadiness, WidgetDef}
+  alias Cadence.Dashboards.PublishReadiness
+  alias Cadence.Management.Dashboards.Contracts.{Document, Placement, WidgetDef}
 
   alias Cadence.DataSources.{SourceHealthEvent, SourceHealthStatus}
 

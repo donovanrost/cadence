@@ -6,7 +6,8 @@ defmodule Cadence.Reads.Dashboards.ExplorationRequest do
   Callers must authorize the mission and operational scope before resolving it.
   Navigation-only selection does not change the source query or its identity.
   """
-  alias Cadence.Dashboards.{DashboardResolveRequest, Document}
+  alias Cadence.Dashboards.DashboardResolveRequest
+  alias Cadence.Management.Dashboards.Contracts.Document
 
   def build(organization_id, mission_id, %{point_id: point} = context)
       when is_binary(point) and byte_size(point) > 0 do

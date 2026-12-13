@@ -2,7 +2,6 @@ defmodule Cadence.Dashboards.DataSourceRegistry.HistoricalResolver do
   @moduledoc false
 
   alias Cadence.Dashboards.{
-    DataContext,
     DataLinks,
     PlannedSourceRequest,
     ResolvedSourceBinding,
@@ -10,6 +9,8 @@ defmodule Cadence.Dashboards.DataSourceRegistry.HistoricalResolver do
     SourceActions,
     TelemetryActions
   }
+
+  alias Cadence.Management.Dashboards.Contracts.DataContext
 
   alias Cadence.ExtensionCatalog
   alias Cadence.Flight.DataSources.AdapterRegistry

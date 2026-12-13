@@ -1,11 +1,11 @@
 defmodule Cadence.Reads.Dashboards.ObservableChoices do
   @moduledoc "Authorized, bounded observable choices for the displayed dashboard draft."
-  alias Cadence.Dashboards.{
-    Authoring,
+  alias Cadence.Management.Dashboards.{Authoring, Documents}
+
+  alias Cadence.Management.Dashboards.Contracts.{
     AuthoringInput,
     AuthoringWidget,
     Document,
-    Documents,
     OperationalObservable
   }
 

@@ -4,12 +4,8 @@ defmodule CadenceWeb.DashboardExecutionDiagnosticsTest do
   alias CadenceWeb.Console.DashboardReadiness
   alias Cadence.Platform.Auth.Scope
 
-  alias Cadence.Dashboards.{
-    DocumentCodec,
-    Documents,
-    ResolutionContext,
-    RuntimeCache
-  }
+  alias Cadence.Dashboards.{ResolutionContext, RuntimeCache}
+  alias Cadence.Management.Dashboards.{DocumentCodec, Documents}
 
   alias Cadence.Data.Telemetry.{RuntimeHealth, Sample}
   alias Cadence.Reads.Dashboards.ExecutionDiagnostics

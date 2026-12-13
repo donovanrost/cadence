@@ -5,7 +5,7 @@ defmodule CadenceWeb.Console.DashboardPlaylists do
   `updated_at` as `expected_updated_at`; a stale one answers the current row.
   """
 
-  alias Cadence.Dashboards.PlaylistAuthoring
+  alias Cadence.Management.Dashboards.PlaylistAuthoring
   alias Cadence.Reads.Dashboards.PlaylistRows
 
   @fields ~w(name description dashboard_ids dwell_seconds wallboard_mode)

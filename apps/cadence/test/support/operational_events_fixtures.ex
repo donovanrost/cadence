@@ -10,10 +10,10 @@ defmodule Cadence.OperationalEventsFixtures do
     CapabilityInstance
   }
 
-  alias Cadence.Dashboards.Contracts.OperationalEvents, as: DashboardEvents
   alias Cadence.Data.Runtime.Contracts.ObservableOperationalEvents
   alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents
   alias Cadence.Management.Catalog.Revision
+  alias Cadence.Management.Dashboards.Contracts.OperationalEvents, as: DashboardEvents
 
   alias Cadence.Data.Runtime.{
     TransportActionRequest,

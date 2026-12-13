@@ -1,12 +1,8 @@
 defmodule Cadence.Dashboards.HydratedResolveRequestTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Dashboards.{
-    DashboardResolveRequest,
-    Document,
-    HydratedResolveRequest,
-    Placement
-  }
+  alias Cadence.Dashboards.{DashboardResolveRequest, HydratedResolveRequest}
+  alias Cadence.Management.Dashboards.Contracts.{Document, Placement}
 
   test "rejects unresolved library placements at the planning boundary" do
     request = %DashboardResolveRequest{

@@ -10,12 +10,13 @@ defmodule Cadence.Dashboards.Resolution do
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
     DashboardResolveResult,
-    Document,
     Engine,
     HydratedResolveRequest,
     ResolutionContext,
     ResolveRequestHydrator
   }
+
+  alias Cadence.Management.Dashboards.Contracts.Document
 
   @spec resolve(DashboardResolveRequest.t(), ResolutionContext.t()) ::
           DashboardResolveResult.t()

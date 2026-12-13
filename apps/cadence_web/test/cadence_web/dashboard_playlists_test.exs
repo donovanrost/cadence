@@ -9,11 +9,7 @@ defmodule CadenceWeb.DashboardPlaylistsTest do
   alias Cadence.Management.Dashboards.Playlists
   alias Cadence.Platform.Auth.Scope
 
-  alias Cadence.Dashboards.{
-    DocumentCodec,
-    Documents,
-    PlaylistAuthoring
-  }
+  alias Cadence.Management.Dashboards.{DocumentCodec, Documents, PlaylistAuthoring}
 
   alias CadenceWeb.TestFixtures
 

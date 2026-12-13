@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.DashboardSettings do
   hours, and `expected_version` alone (the lock revision stays server-side).
   """
 
-  alias Cadence.Dashboards.{SettingsAuthoring, Snapshots}
+  alias Cadence.Management.Dashboards.{SettingsAuthoring, Snapshots}
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
   alias Cadence.Reads.Dashboards.Settings

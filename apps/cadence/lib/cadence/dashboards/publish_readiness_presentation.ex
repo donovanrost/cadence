@@ -1,7 +1,8 @@
 defmodule Cadence.Dashboards.PublishReadinessPresentation do
   @moduledoc false
 
-  alias Cadence.Dashboards.{DashboardAction, PublishReadiness, SourceActions, ValidationResult}
+  alias Cadence.Dashboards.{DashboardAction, PublishReadiness, SourceActions}
+  alias Cadence.Management.Dashboards.Contracts.ValidationResult
 
   def build(validation, freshness \\ nil)
 

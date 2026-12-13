@@ -9,7 +9,7 @@ defmodule CadenceWeb.Console.DashboardController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Dashboards.Documents
+  alias Cadence.Management.Dashboards.Documents
   alias Cadence.Reads.Dashboards.DashboardPage
   alias CadenceWeb.Console.{DashboardRuntime, Problem}
 

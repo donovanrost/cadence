@@ -5,14 +5,15 @@ defmodule CadenceWeb.DashboardDirectoryReadTest do
   and revoked-session checks are in `Console.DashboardDirectoryAPITest`.
   """
   use CadenceWeb.ConnCase, async: false
-  alias Cadence.Dashboards.UserPreferences
-  alias CadenceWeb.Console.DashboardReadiness
+  alias Cadence.Management.Dashboards.UserPreferences
   alias Cadence.Platform.Auth.Scope
+  alias CadenceWeb.Console.DashboardReadiness
 
-  alias Cadence.Dashboards.{
+  alias Cadence.Management.Dashboards.Contracts.Document
+
+  alias Cadence.Management.Dashboards.{
     CurrentVersions,
     DirectoryActions,
-    Document,
     DocumentCodec,
     Documents
   }

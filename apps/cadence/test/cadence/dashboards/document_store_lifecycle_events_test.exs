@@ -3,10 +3,10 @@ defmodule Cadence.Dashboards.DocumentStoreLifecycleEventsTest do
 
   import Cadence.Dashboards.DocumentStoreFixtures
 
-  alias Cadence.Dashboards.Documents
-  alias Cadence.Dashboards.DocumentStore
+  alias Cadence.Management.Dashboards.Documents
+  alias Cadence.Management.Dashboards.DocumentStore
 
-  alias Cadence.Dashboards.{Document, LifecycleEvent, ValidationResult}
+  alias Cadence.Management.Dashboards.Contracts.{Document, LifecycleEvent, ValidationResult}
 
   test "records comparison review requests as dashboard lifecycle audit events" do
     persist_mission_scope("org-doc-comparison-review", "mission-doc-comparison-review")

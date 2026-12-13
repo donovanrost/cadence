@@ -250,10 +250,10 @@ Implementation should therefore start as a new bounded context:
 
 ```text
 Cadence.Dashboards
-Cadence.Dashboards.Document
+Cadence.Management.Dashboards.Contracts.Document
 Cadence.Dashboards.Engine
 Cadence.Dashboards.ObservableRegistry
-Cadence.Dashboards.WidgetRegistry
+Cadence.Management.Dashboards.Contracts.WidgetRegistry
 Cadence.Dashboards.Frame
 Cadence.Dashboards.Sources.Telemetry
 Cadence.Dashboards.Sources.Limits
@@ -845,15 +845,15 @@ boundary/domain fact, affected layers, normalized filters, per-layer match
 filters, and runtime cache target. Audit-only fields such as `reason`,
 `revision`, and `evidence_ref` remain in the normalized event filters but are
 not copied into the per-layer match filters.
-`Cadence.Dashboards.DocumentStore` now provides an initial canonical document
+`Cadence.Management.Dashboards.DocumentStore` now provides an initial canonical document
 persistence path backed by the existing `ops_dashboards` table: new writes store
-`Cadence.Dashboards.Document` JSON, assign document versions in metadata, fetch
+`Cadence.Management.Dashboards.Contracts.Document` JSON, assign document versions in metadata, fetch
 documents directly for engine planning/resolution, and invalidate dashboard
 plans after successful document writes. Canonical document updates enforce expected document versions and return a
 dashboard-version conflict instead of silently overwriting newer shared edits. Layout and widget
-edits write through `Cadence.Dashboards.PlacementEditor`. The storage and runtime path has one
+edits write through `Cadence.Management.Dashboards.PlacementEditor`. The storage and runtime path has one
 dashboard representation:
-`Cadence.Dashboards.Document`. Immutable `dashboard_versions` snapshots are now
+`Cadence.Management.Dashboards.Contracts.Document`. Immutable `dashboard_versions` snapshots are now
 written transactionally on create/update and can be listed/fetched for audit and
 future rollback. The mutable dashboard row now carries version pointers
 (`latest_version`, `draft_version`, `published_version`) and lifecycle columns
@@ -891,7 +891,7 @@ Current v0 runtime invalidation coverage:
 
 | Domain fact | Runtime boundary | Cache layers | Default cache policy | Producer status |
 | --- | --- | --- | --- | --- |
-| dashboard version changed | `dashboard_version_changed/2` | plan | n/a | wired from `Cadence.Dashboards.DocumentStore` |
+| dashboard version changed | `dashboard_version_changed/2` | plan | n/a | wired from `Cadence.Management.Dashboards.DocumentStore` |
 | catalog revision activated/superseded | `catalog_revision_changed/2` | plan, source result, frame | n/a | wired from `Cadence.Management.Catalog` |
 | limit definition activated/superseded/disabled/reverted | `limit_definition_changed/2` | plan, source result, frame | n/a | wired from `Cadence.Management.Governance` |
 | data source or binding changed | typed `Cadence.DataSources` facts | plan, source result, frame | n/a | wired from `Cadence.Management.DataSources`; binding writes record `data_source_binding_events` |
@@ -3005,7 +3005,7 @@ constellation rollup is the zoomed-out view that drills into detail (Grafana's
 
 ## 10. Widget system & extensibility
 
-Today first-party widget types live in `Cadence.Dashboards.WidgetRegistry`, with
+Today first-party widget types live in `Cadence.Management.Dashboards.Contracts.WidgetRegistry`, with
 per-type validation, pattern-matched rendering, and a bespoke edit form in
 `FormComponents` — every new widget still touches several files. The product
 goal is an ever-growing, eventually user-/third-party-extensible widget set, so

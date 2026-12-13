@@ -9,13 +9,8 @@ defmodule Cadence.Dashboards.Sources.Telemetry do
 
   @behaviour Cadence.Dashboards.SourceRegistry.SampleInspection
 
-  alias Cadence.Dashboards.{
-    DataContext,
-    PlannedSourceRequest,
-    ResolveWarning,
-    SourceFacts,
-    SourceResult
-  }
+  alias Cadence.Dashboards.{PlannedSourceRequest, ResolveWarning, SourceFacts, SourceResult}
+  alias Cadence.Management.Dashboards.Contracts.DataContext
 
   alias Cadence.DataSources.SourceCapabilities
 

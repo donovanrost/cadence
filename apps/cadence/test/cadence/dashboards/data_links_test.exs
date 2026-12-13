@@ -1,14 +1,8 @@
 defmodule Cadence.Dashboards.DataLinksTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Dashboards.{
-    DataContext,
-    DataLink,
-    DataLinks,
-    EvidenceRef,
-    PlannedSourceRequest,
-    ScopeContext
-  }
+  alias Cadence.Dashboards.{DataLink, DataLinks, EvidenceRef, PlannedSourceRequest}
+  alias Cadence.Management.Dashboards.Contracts.{DataContext, ScopeContext}
 
   test "parses only resolvable dashboard data-link targets" do
     assert DataLink.parse_resolvable_target("telemetry_sample") == :telemetry_sample

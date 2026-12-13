@@ -1,14 +1,13 @@
 defmodule Cadence.Reads.Dashboards.Settings do
   @moduledoc "Authorized persisted settings and bounded sharing metadata, independent of frontend delivery."
 
-  alias Cadence.Dashboards.{
-    Authoring,
+  alias Cadence.Management.Dashboards.{Authoring, Documents, SettingsStore}
+
+  alias Cadence.Management.Dashboards.Contracts.{
     AuthoringDefaults,
     AuthoringInput,
     Document,
-    Documents,
-    SettingsInput,
-    SettingsStore
+    SettingsInput
   }
 
   alias Cadence.Platform.Repo

@@ -1,6 +1,7 @@
 defmodule Cadence.Reads.Dashboards.Library do
   @moduledoc "Authorized library metadata, selected immutable definitions and current-draft consumers."
-  alias Cadence.Dashboards.{Authoring, Document, Documents, LibraryInput, LibraryStore}
+  alias Cadence.Management.Dashboards.{Authoring, Documents, LibraryStore}
+  alias Cadence.Management.Dashboards.Contracts.{Document, LibraryInput}
 
   def load(scope, mission, params \\ %{}) do
     with :ok <- Authoring.authorize(scope, mission),

@@ -11,16 +11,11 @@ defmodule CadenceWeb.Console.DashboardDirectoryController do
 
   require Logger
 
-  alias Cadence.Dashboards.UserPreferences
+  alias Cadence.Management.Dashboards.UserPreferences
 
-  alias Cadence.Dashboards.{
-    Creation,
-    DirectoryActions,
-    Documents,
-    PlaylistStore,
-    PublishReadinessPresentation,
-    ValidationResult
-  }
+  alias Cadence.Dashboards.PublishReadinessPresentation
+  alias Cadence.Management.Dashboards.Contracts.ValidationResult
+  alias Cadence.Management.Dashboards.{Creation, DirectoryActions, Documents, PlaylistStore}
 
   alias Cadence.Reads.Dashboards.{Authors, BindingSummary, Directory}
   alias CadenceWeb.Console.{DashboardReadiness, Problem}

@@ -1,7 +1,8 @@
 defmodule Cadence.Dashboards.AnnotationCompositionTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Dashboards.{Annotation, AnnotationComposition, AnnotationSpan, WidgetDef}
+  alias Cadence.Dashboards.{Annotation, AnnotationComposition, AnnotationSpan}
+  alias Cadence.Management.Dashboards.Contracts.WidgetDef
 
   test "normalizes explicit layer references from widget options" do
     widget_def = %WidgetDef{

@@ -4,16 +4,10 @@ defmodule CadenceWeb.DashboardSettingsTest do
   alias CadenceWeb.Console.DashboardReadiness
   alias Cadence.Platform.Auth.Scope
 
-  alias Cadence.Dashboards.{
-    Document,
-    DocumentCodec,
-    Documents,
-    SettingsAuthoring,
-    SettingsInput,
-    SettingsStore
-  }
+  alias Cadence.Management.Dashboards.Contracts.{Document, SettingsInput}
+  alias Cadence.Management.Dashboards.{DocumentCodec, Documents, SettingsAuthoring, SettingsStore}
 
-  alias Cadence.Dashboards.DocumentStore.DashboardRow
+  alias Cadence.Management.Dashboards.DocumentStore.DashboardRow
   alias Cadence.Platform.Repo
   alias Cadence.Reads.Dashboards.Settings
   alias CadenceWeb.TestFixtures
@@ -366,7 +360,8 @@ defmodule CadenceWeb.DashboardSettingsTest do
     refute foreign_share.dashboard_share_id in ids
     refute Enum.any?(first.shares.rows, &Map.has_key?(&1, :runtime_context))
 
-    expired = Repo.get!(Cadence.Dashboards.DashboardShare, hd(first.shares.rows).id)
+    expired =
+      Repo.get!(Cadence.Management.Dashboards.Contracts.DashboardShare, hd(first.shares.rows).id)
 
     expired
     |> Ecto.Changeset.change(expires_at: DateTime.add(DateTime.utc_now(), -1, :second))

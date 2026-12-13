@@ -1,11 +1,10 @@
 defmodule Cadence.Dashboards.RuntimeInvalidationTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Dashboards.DocumentCodec
+  alias Cadence.Management.Dashboards.DocumentCodec
 
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
-    Document,
     Engine,
     Frame,
     PlannedSourceRequest,
@@ -15,6 +14,8 @@ defmodule Cadence.Dashboards.RuntimeInvalidationTest do
     RuntimeInvalidation.Event,
     SourceResult
   }
+
+  alias Cadence.Management.Dashboards.Contracts.Document
 
   alias Cadence.DataSources.SourceWatermark
 

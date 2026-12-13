@@ -9,12 +9,13 @@ defmodule Cadence.Reads.Dashboards.ExecutionDiagnostics do
 
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
-    Document,
-    Documents,
     Resolution,
     ResolutionContext,
     RuntimeComposition
   }
+
+  alias Cadence.Management.Dashboards.Contracts.Document
+  alias Cadence.Management.Dashboards.Documents
 
   alias Cadence.Platform.Missions
   alias Cadence.Reads.Dashboards.ExecutionEvidence

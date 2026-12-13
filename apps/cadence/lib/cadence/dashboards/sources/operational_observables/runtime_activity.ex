@@ -8,14 +8,8 @@ defmodule Cadence.Dashboards.Sources.OperationalObservables.RuntimeActivity do
   for the two runtime activity products.
   """
 
-  alias Cadence.Dashboards.{
-    DataLinks,
-    Field,
-    Frame,
-    PlannedSourceRequest,
-    RuntimeCacheKey,
-    ScopeContext
-  }
+  alias Cadence.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest, RuntimeCacheKey}
+  alias Cadence.Management.Dashboards.Contracts.ScopeContext
 
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Reads.OperationalState

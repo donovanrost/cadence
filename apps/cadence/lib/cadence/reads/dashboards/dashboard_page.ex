@@ -2,7 +2,7 @@ defmodule Cadence.Reads.Dashboards.DashboardPage do
   @moduledoc """
   Authorized read model for the Ops dashboard page.
 
-  Every save makes a new current version (`Cadence.Dashboards.CurrentVersions`),
+  Every save makes a new current version (`Cadence.Management.Dashboards.CurrentVersions`),
   so everyone sees the same dashboard. A legacy dashboard that was never made
   current is shown to authors from its latest version and reported unavailable
   to everyone else.
@@ -10,7 +10,8 @@ defmodule Cadence.Reads.Dashboards.DashboardPage do
   The runtime spacecraft scope comes from the browser, so it is admitted only
   when it names a spacecraft of this mission.
   """
-  alias Cadence.Dashboards.{DashboardSummary, Documents}
+  alias Cadence.Management.Dashboards.Contracts.DashboardSummary
+  alias Cadence.Management.Dashboards.Documents
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Reads.Dashboards.Workspace
   alias Cadence.SpacecraftStore

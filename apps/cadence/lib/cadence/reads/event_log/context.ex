@@ -5,7 +5,7 @@ defmodule Cadence.Reads.EventLog.Context do
   """
 
   alias Cadence.Comms.StationRefs
-  alias Cadence.Dashboards.DocumentStore
+  alias Cadence.Management.Dashboards.DocumentStore
   alias Cadence.Platform.Accounts.ActorRef
   alias Cadence.Platform.Accounts.MemberNames
   alias Cadence.Reads.EventSentences

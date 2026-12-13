@@ -5,10 +5,10 @@ defmodule CadenceWeb.Console.DashboardSharingAPITest do
 
   import Ecto.Query
 
-  alias CadenceWeb.Console.DashboardReadiness
-  alias Cadence.Dashboards.StatelessAuthoring
+  alias Cadence.Management.Dashboards.StatelessAuthoring
   alias Cadence.Platform.Accounts.OrganizationMembershipRow
   alias Cadence.Platform.Repo
+  alias CadenceWeb.Console.DashboardReadiness
   alias CadenceWeb.TestFixtures
 
   setup do: authoring_draft_setup()

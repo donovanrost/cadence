@@ -14,7 +14,8 @@ defmodule Cadence.Reads.Dashboards.BindingSummary do
   placements count as bound by scope like any other widget.
   """
 
-  alias Cadence.Dashboards.{Document, Documents, Placement, WidgetDef}
+  alias Cadence.Management.Dashboards.Contracts.{Document, Placement, WidgetDef}
+  alias Cadence.Management.Dashboards.Documents
   alias Cadence.SpacecraftStore
 
   @fleet_widgets ~w(cadence.constellation_health constellation_health)

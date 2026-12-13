@@ -7,14 +7,8 @@ defmodule Cadence.Dashboards.Sources.OperationalObservables.TransportExecutionSt
   presentation, and the revision projection for the transport execution family.
   """
 
-  alias Cadence.Dashboards.{
-    DataLinks,
-    Field,
-    Frame,
-    PlannedSourceRequest,
-    RuntimeCacheKey,
-    ScopeContext
-  }
+  alias Cadence.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest, RuntimeCacheKey}
+  alias Cadence.Management.Dashboards.Contracts.ScopeContext
 
   alias Cadence.Reads.OperationalState
 

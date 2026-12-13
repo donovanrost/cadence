@@ -3,7 +3,8 @@ defmodule Cadence.Dashboards.EngineFrameResolutionTest do
 
   import Cadence.Dashboards.EngineFixtures
 
-  alias Cadence.Dashboards.{DashboardResolveRequest, Document, Engine, Frame}
+  alias Cadence.Dashboards.{DashboardResolveRequest, Engine, Frame}
+  alias Cadence.Management.Dashboards.Contracts.Document
 
   alias Cadence.Management.DataSources
 

@@ -3,12 +3,13 @@ defmodule Cadence.Dashboards.SourceExecutionPersistenceTest do
 
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
-    Document,
     Engine,
     HydratedResolveRequest,
     SourceCircuitBreaker,
     SourceExecutionSemantics
   }
+
+  alias Cadence.Management.Dashboards.Contracts.Document
 
   alias Cadence.Management.DataSources.Credentials, as: SourceCredentials
 

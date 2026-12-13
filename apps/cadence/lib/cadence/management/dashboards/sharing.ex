@@ -9,13 +9,8 @@ defmodule Cadence.Management.Dashboards.Sharing do
 
   import Ecto.Query
 
-  alias Cadence.Dashboards.{
-    DashboardDeployment,
-    DashboardShare,
-    DashboardSnapshot,
-    Document,
-    DocumentStore
-  }
+  alias Cadence.Management.Dashboards.Contracts.{DashboardShare, DashboardSnapshot, Document}
+  alias Cadence.Management.Dashboards.{DashboardDeployment, DocumentStore}
 
   alias Cadence.Boundary.Ids
   alias Cadence.Platform.Repo

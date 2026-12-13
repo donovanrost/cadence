@@ -2,7 +2,7 @@ defmodule Cadence.Dashboards.DashboardContractTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Dashboards.DashboardContract
-  alias Cadence.Dashboards.DocumentCodec
+  alias Cadence.Management.Dashboards.DocumentCodec
 
   alias Cadence.Dashboards.{
     Annotation,
@@ -11,20 +11,23 @@ defmodule Cadence.Dashboards.DashboardContractTest do
     DashboardContract,
     DashboardResolveRequest,
     DashboardResolveResult,
-    DataContext,
     DataLink,
     Engine,
     EvidenceRef,
     Field,
     Frame,
-    LimitContext,
     PlacementFrames,
     PlannedSourceRequest,
     ResolveWarning,
     RuntimeCacheKey,
-    ScopeContext,
     SourceFacts,
-    SourceResult,
+    SourceResult
+  }
+
+  alias Cadence.Management.Dashboards.Contracts.{
+    DataContext,
+    LimitContext,
+    ScopeContext,
     TimeContext
   }
 

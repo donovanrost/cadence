@@ -9,9 +9,10 @@ defmodule Cadence.Dashboards.SourceRegistry.OperationalIntervalProvenance do
     Frame,
     PlannedSourceRequest,
     ResolvedSourceBinding,
-    ScopeContext,
     SourceResult
   }
+
+  alias Cadence.Management.Dashboards.Contracts.ScopeContext
 
   alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
   alias Cadence.Reads.OperationalEvidence

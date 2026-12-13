@@ -4,16 +4,20 @@ defmodule Cadence.Reads.Dashboards.SharedViews do
   alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.Dashboards.{
-    AuthoringInput,
     DashboardResolveRequest,
-    Document,
-    Documents,
     Resolution,
     ResolutionContext,
-    RuntimeComposition,
+    RuntimeComposition
+  }
+
+  alias Cadence.Management.Dashboards.Contracts.{
+    AuthoringInput,
+    Document,
     SharedViewContext,
     TimeRange
   }
+
+  alias Cadence.Management.Dashboards.Documents
 
   alias Cadence.Platform.Missions
   alias Cadence.Reads.Dashboards.WorkspaceSnapshot

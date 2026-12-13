@@ -10,7 +10,7 @@ defmodule CadenceWeb.DashboardQ6Test do
   alias CadenceWeb.Console.DashboardReadiness
   alias Cadence.Platform.Auth.Scope
 
-  alias Cadence.Dashboards.{
+  alias Cadence.Management.Dashboards.{
     ConfigAudit,
     DocumentCodec,
     Documents,
@@ -18,9 +18,10 @@ defmodule CadenceWeb.DashboardQ6Test do
     LibraryLifecycle,
     PlaylistAuthoring,
     Snapshots,
-    StatelessAuthoring,
-    WidgetDef
+    StatelessAuthoring
   }
+
+  alias Cadence.Management.Dashboards.Contracts.WidgetDef
 
   alias Cadence.Reads.Dashboards.{Editor, Settings, SharedViews}
   alias CadenceWeb.TestFixtures

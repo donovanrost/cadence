@@ -7,14 +7,13 @@ defmodule Cadence.Dashboards.ResolveRequestHydratorTest do
 
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
-    Document,
     HydratedResolveRequest,
-    Placement,
     Resolution,
     ResolutionContext,
-    ResolveRequestHydrator,
-    WidgetDef
+    ResolveRequestHydrator
   }
+
+  alias Cadence.Management.Dashboards.Contracts.{Document, Placement, WidgetDef}
 
   test "hydrates a pinned library widget and applies placement overrides" do
     organization_id = "org-resolve-hydrator"

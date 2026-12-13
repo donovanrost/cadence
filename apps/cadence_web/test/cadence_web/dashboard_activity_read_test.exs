@@ -4,10 +4,10 @@ defmodule CadenceWeb.DashboardActivityReadTest do
   test when L8b deleted the page; the console's D17 reads it (`console/dashboard_settings_api_test`).
   """
   use CadenceWeb.ConnCase, async: false
-  alias CadenceWeb.Console.DashboardReadiness
-  alias Cadence.Dashboards.{CurrentVersions, DocumentCodec, Documents}
+  alias Cadence.Management.Dashboards.{CurrentVersions, DocumentCodec, Documents}
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.Dashboards.Activity
+  alias CadenceWeb.Console.DashboardReadiness
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(

@@ -14,7 +14,7 @@ defmodule Cadence.ExtensionCatalog do
   alias Cadence.Contacts.ProviderClients.Definition, as: ProviderConnectorDefinition
   alias Cadence.Contacts.ProviderClients.Registry, as: ProviderConnectorRegistry
 
-  alias Cadence.Dashboards.{WidgetRegistry, WidgetType}
+  alias Cadence.Management.Dashboards.Contracts.{WidgetRegistry, WidgetType}
 
   alias Cadence.Flight.DataSources.AdapterRegistry
 

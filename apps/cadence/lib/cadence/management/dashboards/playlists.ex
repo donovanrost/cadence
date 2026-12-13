@@ -9,7 +9,8 @@ defmodule Cadence.Management.Dashboards.Playlists do
   import Ecto.Query
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Dashboards.{DashboardPlaylist, DocumentStore}
+  alias Cadence.Management.Dashboards.Contracts.DashboardPlaylist
+  alias Cadence.Management.Dashboards.DocumentStore
   alias Cadence.Platform.Repo
 
   @spec create_playlist(binary(), binary(), map(), keyword()) ::

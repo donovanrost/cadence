@@ -8,12 +8,9 @@ defmodule Cadence.Dashboards.DataLinkResolver do
 
   import Cadence.Dashboards.DataLinkResolver.Support
 
-  alias Cadence.Dashboards.{
-    DataLink,
-    DataLinkInspector,
-    DocumentStore,
-    LifecycleEvent
-  }
+  alias Cadence.Dashboards.{DataLink, DataLinkInspector}
+  alias Cadence.Management.Dashboards.Contracts.LifecycleEvent
+  alias Cadence.Management.Dashboards.DocumentStore
 
   alias Cadence.Dashboards.DataLinkResolver.CommandTargets
   alias Cadence.Dashboards.DataLinkResolver.EventTargets

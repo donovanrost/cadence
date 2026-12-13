@@ -7,14 +7,8 @@ defmodule Cadence.Dashboards.Sources.OperationalObservables.ContactPhase do
   This module owns the contact-phase product contract.
   """
 
-  alias Cadence.Dashboards.{
-    DataLinks,
-    Field,
-    Frame,
-    PlannedSourceRequest,
-    RuntimeCacheKey,
-    ScopeContext
-  }
+  alias Cadence.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest, RuntimeCacheKey}
+  alias Cadence.Management.Dashboards.Contracts.ScopeContext
 
   alias Cadence.Dashboards.Sources.OperationalObservables.LatestFreshness
   alias Cadence.Reads.OperationalState

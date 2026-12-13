@@ -5,14 +5,14 @@ defmodule Cadence.Dashboards.SourceRegistry.SampleInspectionTest do
     only: [source_request: 1, data_binding: 1, data_source: 2]
 
   alias Cadence.Dashboards.{
-    DataContext,
     PlannedSourceRequest,
     ResolvedSourceBinding,
     SourceCircuitBreaker,
     SourceExecutionPolicy,
-    SourceRegistry,
-    TimeContext
+    SourceRegistry
   }
+
+  alias Cadence.Management.Dashboards.Contracts.{DataContext, TimeContext}
 
   alias Cadence.Dashboards.Sources.Telemetry
   alias Cadence.Data.Telemetry.{HistoryStore, PhysicalSampleQuery, Sample}

@@ -9,11 +9,8 @@ defmodule Cadence.Dashboards.ResolveRequestHydrator do
 
   alias Cadence.Management.Dashboards.Library
 
-  alias Cadence.Dashboards.{
-    DashboardResolveRequest,
-    Document,
-    HydratedResolveRequest
-  }
+  alias Cadence.Dashboards.{DashboardResolveRequest, HydratedResolveRequest}
+  alias Cadence.Management.Dashboards.Contracts.Document
 
   @spec hydrate(DashboardResolveRequest.t()) :: HydratedResolveRequest.t()
   def hydrate(%DashboardResolveRequest{} = request) do

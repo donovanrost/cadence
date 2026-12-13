@@ -16,11 +16,9 @@ defmodule Cadence.Dashboards.Engine do
     DashboardResolveRequest,
     DashboardResolveResult,
     DataSourceRegistry,
-    Document,
     FrameMaterializer,
     HydratedResolveRequest,
     LimitSelectedClockAudit,
-    Placement,
     PlacementExpansion,
     PlacementFrames,
     PlannedRequestValidation,
@@ -31,7 +29,12 @@ defmodule Cadence.Dashboards.Engine do
     RuntimeCacheKey,
     SourceRegistry,
     SourceRequestExecution,
-    SourceRequestPlanning,
+    SourceRequestPlanning
+  }
+
+  alias Cadence.Management.Dashboards.Contracts.{
+    Document,
+    Placement,
     ValidationResult,
     WidgetFrameContract,
     WidgetRegistry

@@ -1,7 +1,8 @@
 defmodule Cadence.Dashboards.PublishReadinessPayloadTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Dashboards.{Document, PublishReadinessPayload, ValidationResult}
+  alias Cadence.Dashboards.PublishReadinessPayload
+  alias Cadence.Management.Dashboards.Contracts.{Document, ValidationResult}
 
   test "builds reasoned freshness for current drafts" do
     freshness =

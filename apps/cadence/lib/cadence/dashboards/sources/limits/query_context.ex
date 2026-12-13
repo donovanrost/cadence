@@ -7,14 +7,14 @@ defmodule Cadence.Dashboards.Sources.Limits.QueryContext do
   """
 
   alias Cadence.Dashboards.{
-    DataContext,
     DataLinks,
     DataSourceRegistry,
     PlannedSourceRequest,
     ResolvedSourceBinding,
-    ResolveWarning,
-    ScopeContext
+    ResolveWarning
   }
+
+  alias Cadence.Management.Dashboards.Contracts.{DataContext, ScopeContext}
 
   alias Cadence.DataSources.SourceWatermark
 

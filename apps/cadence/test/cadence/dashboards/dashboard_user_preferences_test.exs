@@ -1,10 +1,10 @@
 defmodule Cadence.Dashboards.DashboardUserPreferencesTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Dashboards.UserPreferences
   alias Cadence.Boundary.Ids
-  alias Cadence.Dashboards.Document
-  alias Cadence.Dashboards.Documents
+  alias Cadence.Management.Dashboards.Contracts.Document
+  alias Cadence.Management.Dashboards.Documents
+  alias Cadence.Management.Dashboards.UserPreferences
   alias Cadence.Platform.Accounts.{User, UserRow}
 
   setup do

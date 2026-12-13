@@ -8,14 +8,15 @@ defmodule Cadence.Management.Dashboards.Library do
 
   import Ecto.Query
 
-  alias Cadence.Dashboards.{
-    DashboardLibraryItem,
+  alias Cadence.Management.Dashboards.Contracts.{
     DashboardLibraryVersion,
     Document,
     Placement,
     ValidationResult,
     WidgetDef
   }
+
+  alias Cadence.Management.Dashboards.DashboardLibraryItem
 
   alias Cadence.Boundary.Ids
   alias Cadence.Platform.Repo
