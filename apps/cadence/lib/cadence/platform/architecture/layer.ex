@@ -74,7 +74,7 @@ defmodule Cadence.Platform.Architecture.Layer do
   @spec prefix_feature(String.t()) :: String.t() | nil
   def prefix_feature(module), do: module |> split() |> elem(1)
 
-  @doc "`Layer.Feature` of a namespaced module, the key of `planes/unsealed_features.txt`."
+  @doc "`Layer.Feature` of a namespaced module, the key the SQL table owners use."
   @spec feature_key(String.t()) :: String.t() | nil
   def feature_key(module) do
     case String.split(module, ".") do

@@ -32,8 +32,9 @@ worktrees, merges, reviews the ◆ gates and triages milestones.
   - Rename conflicts get the node's move script replayed on the new base. Every move goes through
     the P2 tool, so a move can always be replayed.
 - **Strict checker.** `cadence.architecture.check` classifies by module prefix alone and fails on
-  every finding: there is no MAP and no baseline (Z1a deleted both). Features not yet sealed are
-  listed in `planes/unsealed_features.txt`; a seal node deletes its lines, and Z1z deletes the file.
+  every finding: there is no MAP, no baseline and no list of exempt features (Z1a deleted the first
+  two, Z1z the third). The surface rule covers every plane and Platform feature (Reads is never a
+  sink), and only `Cadence.RootComposition` may be referenced from a plane, Reads or Platform.
 - **◆ Review gate (P1, L1, EV, SP, B0, S0).** The node writes its design as
   `planes/nodes/<ID>-design.md` and stops. The orchestrator approves it, or sends it back, before
   the node implements it or any dependent starts.
@@ -442,7 +443,7 @@ gets a top module plus `Contracts.*`. Existing facades for the feature in `manag
 - The `ReadsWrites` allow-list ends with only the Platform audit and notification entries
   (DEC-ORCH-12.4).
 
-**Z1z Close** · S ■ · deps: S1-S9, Z1c, Z1r, Z1w
+**Z1z Close** · S ■ · deps: S1-S9, Z1c, Z1r, Z1w · DONE
 - Delete `unsealed_features.txt` and its loader; turn on `composition_reference` (only
   `RootComposition` allowed); the surface rule now applies to every plane and Platform feature (Reads
   never a sink); final full local gate.

@@ -57,12 +57,16 @@ orchestrator's checkout.
    a PARTIAL report.
 
    What `mix cadence.architecture.check` enforces (summary line: `dependency boundaries:` followed by
-   counts that must all be 0):
+   counts that must all be 0, and nothing else):
    - **Direction** (ADR-025 section 2) and **unclassified modules** (no `Cadence.<Layer>.` prefix).
    - **Surface** (ADR-025 section 4): another layer may reference only a plane or Platform feature's
-     top module and `Contracts.*`. Every feature is sealed unless `planes/unsealed_features.txt` lists
-     it. A seal node deletes its features' lines; a listed feature with no surface edge fails ("delete
-     its line"). Reads features are never sinks of this rule (DEC-ORCH-17.2).
+     top module and `Contracts.*`. This holds for every plane and Platform feature; there is no
+     exemption list. Reads features are never sinks of this rule (DEC-ORCH-17.2).
+   - **Composition reference**: no plane, Reads or Platform module may reference a composition module
+     (`Cadence.Application`, `ExtensionCatalog`, `Smoke.*`, Mix tasks, ...) except
+     `Cadence.RootComposition`. Reach an extension registry through a Platform port with a config key
+     (`Platform.ExtensionPorts`, DEC-Z1c-1). The check reads compiled references, so a module name in
+     a `@moduledoc` or string does not count.
    - **Schema internal**: a schema module (`use Ecto.Schema`) is internal to its feature; Reads
      reading is the one exception.
    - **Reads write**: Reads may read any schema but not write another layer's.
