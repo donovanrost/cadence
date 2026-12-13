@@ -12,11 +12,12 @@ Status: DONE
 - `DecisionRecordRetentionTest` and `DevSeedGuardTest` move to the root (`test/cadence/root/management/`, pinned): they need Control's tables and modules (DEC-AM-4).
 - `apps/cadence/test/fixtures/dashboards` moves to `apps/cadence_management/test/fixtures` (lowest user); Reads and Web paths follow.
 ## Gate
-`planes/gate backend`: every step exit 0 except `format.all`, which failed on lines the key rewrite made longer; formatted and committed. Not re-run in full after the last two commits (format, `compiled_graph_test` fixture): re-run `planes/gate backend` before merging.
+`planes/gate backend`, re-run on the final tree: all 21 steps exit 0 (format, compile --force -W every project, credo --strict, workspace.check, extensions, architecture 0, dev scripts, test files compile in every project). The first run failed `format.all` on lines the key rewrite made longer; formatted.
+
 ## Targeted tests
 - `mix test` in `apps/cadence_management`: 588 passed; no-start `plane_test/management`: 4 passed. `apps/cadence_data`: 775 passed. `apps/cadence_platform`: 310 passed (after the `compiled_graph_test` fix).
 - From the root, one at a time: `test.planes` (all pass: platform 2, data 2 + 36, management 4, control 2, reads 2), `test.control` 1110, `test.reads` 1960, `test.root` 95.
-- Web activation, catalog, config API and dashboard samples, and web/simulator test-file compile (gate): see the final message.
+- Web `activation_request_api`, `catalog_api`, `config_api`, `dashboard_show_request_cost`, `dashboard_library`: 36 passed. Web and simulator test files compile (gate).
 ## Out-of-scope edits
 - Root `RootComposition`, `LayerJobRunner`, `root_composition_test`, the vocabularies root test, the Control and Reads boot tests (exclude `:cadence_management` from the start list), web `runtime.exs`/`dev.exs`, the Control/Reads/Web tests that set a moved key, dashboard fixture paths in Reads and Web, `Platform.Repo.@layer_apps`, `CompiledGraph`, `compiled_graph_test`, `docs/` links to moved paths.
 ## Bugs logged
