@@ -32,7 +32,7 @@ for layer in $LAYERS; do
         -e '/^SELECT pg_catalog.set_config(.search_path/d' \
         -e 's/^SET \(statement_timeout\|lock_timeout\|idle_in_transaction_session_timeout\|client_encoding\|standard_conforming_strings\|check_function_bodies\|xmloption\|client_min_messages\|row_security\) /SET LOCAL \1 /' |
     perl -pe "$in_form" | cat -s > "$dir/baseline.sql"
-  module="$(printf '%s' "$layer" | sed 's/./\U&/')"
+  module="$(printf '%s' "$layer" | awk '{ print toupper(substr($0, 1, 1)) substr($0, 2) }')"
   guard_extra=""
   if [ "$layer" = platform ]; then
     guard_extra='
