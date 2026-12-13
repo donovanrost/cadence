@@ -164,7 +164,7 @@ defmodule Cadence.Platform.Architecture.LegacyRowLedger do
        "lib/cadence/projections/mission_events/store/"
      ],
      [
-       "lib/cadence/projections/mission_events.ex",
+       "lib/cadence/reads/mission_events/projection.ex",
        "lib/cadence/projections/mission_events/",
        "lib/cadence/reads/mission_events.ex"
      ]},

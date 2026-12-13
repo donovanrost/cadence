@@ -26,12 +26,12 @@ defmodule Cadence.Reads.PointConditions do
   (its points, not the fleet) are merged in memory, because staleness is not in the database.
   """
 
-  alias Cadence.Data.Semantics.AlarmLevel
-  alias Cadence.Data.Semantics.Observations
-  alias Cadence.Data.Telemetry.{CurrentValueStore, SpacecraftReceipts}
-  alias Cadence.Ops.PointCatalog
   alias Cadence.Reads.{DurableReceiptCache, FleetStatus, MonitoredParameters, PointInfo}
+  alias Cadence.Reads.PointCatalog
+  alias Cadence.SemanticObservations
+  alias Cadence.SemanticRuntime.AlarmLevel
   alias Cadence.SpacecraftStore
+  alias Cadence.Telemetry.{CurrentValueStore, SpacecraftReceipts}
 
   @default_limit 100
   @max_limit 200
@@ -86,7 +86,7 @@ defmodule Cadence.Reads.PointConditions do
 
     names = Map.new(points, &{&1.point_id, Map.get(&1, :point_name) || &1.point_id})
 
-    live = Observations.list_for_spacecraft(organization_id, mission_id, spacecraft_id)
+    live = SemanticObservations.list_for_spacecraft(organization_id, mission_id, spacecraft_id)
 
     live_rows = Enum.map(live, &live_row(&1, by_parameter, names))
 

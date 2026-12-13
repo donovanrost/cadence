@@ -11,8 +11,8 @@ defmodule Cadence.Reads.SpacecraftLive do
   """
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
-  alias Cadence.Ops.PointCatalog
   alias Cadence.Reads.{CatalogDeclarations, PointLimitState, Telemetry}
+  alias Cadence.Reads.PointCatalog
 
   @max_points 200
 

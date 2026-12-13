@@ -9,7 +9,7 @@ defmodule Cadence.Data.Runtime.ReplaySessionTest do
   test "processes a bounded replay without management, control, projections, or Repo" do
     assert Process.whereis(Cadence.Management.Supervisor) == nil
     assert Process.whereis(Cadence.Control.Supervisor) == nil
-    assert Process.whereis(Cadence.Projections.Supervisor) == nil
+    assert Process.whereis(Cadence.Reads.Supervisor) == nil
     assert Process.whereis(Cadence.Platform.Repo) == nil
 
     mission_id = "isolated-replay-#{System.unique_integer([:positive])}"
@@ -58,7 +58,7 @@ defmodule Cadence.Data.Runtime.ReplaySessionTest do
 
     assert Process.whereis(Cadence.Management.Supervisor) == nil
     assert Process.whereis(Cadence.Control.Supervisor) == nil
-    assert Process.whereis(Cadence.Projections.Supervisor) == nil
+    assert Process.whereis(Cadence.Reads.Supervisor) == nil
     assert Process.whereis(Cadence.Platform.Repo) == nil
   end
 

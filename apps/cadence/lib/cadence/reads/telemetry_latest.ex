@@ -10,8 +10,8 @@ defmodule Cadence.Reads.TelemetryLatest do
   point's own stale timeout, else the fleet's (`FleetStatus.stale_after_s/0`).
   """
 
-  alias Cadence.Ops.PointCatalog
   alias Cadence.Reads.{FleetStatus, Telemetry}
+  alias Cadence.Reads.PointCatalog
   alias Cadence.SpacecraftStore
 
   @max_points 10

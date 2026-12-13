@@ -21,12 +21,12 @@ defmodule Cadence.Dashboards.DataLinkResolver do
   alias Cadence.Dashboards.DataLinkResolver.OperationalResourceTargets
   alias Cadence.Dashboards.DataLinkResolver.SourceStateTargets
   alias Cadence.Dashboards.DataLinkResolver.TransportRuntimeTargets
-  alias Cadence.Data.Limits
   alias Cadence.IngressArchive
-  alias Cadence.Ops.PointCatalog
+  alias Cadence.Limits
+  alias Cadence.Reads.PointCatalog
   alias Cadence.Reads.Telemetry, as: TelemetryReads
 
-  alias Cadence.Data.Telemetry.SampleRecords
+  alias Cadence.Telemetry.SampleRecords
 
   @type inspector :: DataLinkInspector.t()
 

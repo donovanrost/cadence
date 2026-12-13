@@ -6,8 +6,8 @@ defmodule Cadence.Reads.Dashboards.CanonicalTelemetryPoints do
   its parameter's semantic id, labelled by its qualified name.
   """
 
-  alias Cadence.Ops.PointCatalog
   alias Cadence.Platform.Auth.Scope
+  alias Cadence.Reads.PointCatalog
 
   @type option :: %{value: binary(), label: binary(), description: binary()}
   @type page :: %{query: binary(), options: [option()], more?: boolean()}

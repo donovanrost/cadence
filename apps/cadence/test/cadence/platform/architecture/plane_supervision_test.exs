@@ -6,7 +6,7 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
     Cadence.Management.Supervisor,
     Cadence.Data.Runtime.Supervisor,
     Cadence.Control.Supervisor,
-    Cadence.Projections.Supervisor
+    Cadence.Reads.Supervisor
   ]
 
   setup do
@@ -30,7 +30,7 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
     runtime_pid = Process.whereis(Cadence.Data.Runtime.Supervisor)
     control_pid = Process.whereis(Cadence.Control.Supervisor)
     platform_pid = Process.whereis(Cadence.Platform.Supervisor)
-    projections_pid = Process.whereis(Cadence.Projections.Supervisor)
+    projections_pid = Process.whereis(Cadence.Reads.Supervisor)
 
     assert is_pid(runtime_pid)
     assert is_pid(control_pid)
@@ -39,7 +39,7 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
     assert Process.whereis(Cadence.Control.Supervisor) == nil
     assert Process.whereis(Cadence.Data.Runtime.Supervisor) == runtime_pid
     assert Process.whereis(Cadence.Platform.Supervisor) == platform_pid
-    assert Process.whereis(Cadence.Projections.Supervisor) == projections_pid
+    assert Process.whereis(Cadence.Reads.Supervisor) == projections_pid
 
     restarted_control_pid = restart_root_child!(Cadence.Control.Supervisor)
     assert restarted_control_pid != control_pid
@@ -48,7 +48,7 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
     assert Process.whereis(Cadence.Data.Runtime.Supervisor) == nil
     assert Process.whereis(Cadence.Control.Supervisor) == restarted_control_pid
     assert Process.whereis(Cadence.Platform.Supervisor) == platform_pid
-    assert Process.whereis(Cadence.Projections.Supervisor) == projections_pid
+    assert Process.whereis(Cadence.Reads.Supervisor) == projections_pid
 
     restarted_runtime_pid = restart_root_child!(Cadence.Data.Runtime.Supervisor)
     assert restarted_runtime_pid != runtime_pid

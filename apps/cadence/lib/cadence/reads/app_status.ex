@@ -10,7 +10,7 @@ defmodule Cadence.Reads.AppStatus do
     request naming that spacecraft (or none) counts.
   - `failed`: installed but its status can't be loaded.
 
-  `label` is the app's own status words (`Cadence.Applications.Status.label`, e.g. "Monitoring")
+  `label` is the app's own status words (`Cadence.Reads.AppStatus.Status.label`, e.g. "Monitoring")
   or nil; `version` is the installed version. While `activation_pending`, `activation_request` is
   `%{requested_by: %{name} | nil, requested_at}` (ux #77: "requested by Mira K. at 02:10Z").
   Callers authorize first; the status providers authorize again.
