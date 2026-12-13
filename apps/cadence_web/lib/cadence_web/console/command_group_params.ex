@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.CommandGroupParams do
   from the body (DECISIONS #30).
   """
 
-  alias Cadence.Control.Commanding
+  alias Cadence.Control.CommandGroups
   alias Cadence.Management.Commanding.Contracts.ArgumentDocument
 
   @max_text 4_000
@@ -24,7 +24,7 @@ defmodule CadenceWeb.Console.CommandGroupParams do
   """
   @spec spacecraft_ids(map()) :: {:ok, [binary()]} | {:error, term()}
   def spacecraft_ids(%{"spacecraft_ids" => ids}) when is_list(ids) do
-    max = Commanding.command_group_bounds().max_targets
+    max = CommandGroups.bounds().max_targets
 
     with {:ok, ids} <- string_list(ids, "spacecraft_ids") do
       if length(ids) > max,

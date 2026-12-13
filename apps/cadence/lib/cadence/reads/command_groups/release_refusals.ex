@@ -7,7 +7,7 @@ defmodule Cadence.Reads.CommandGroups.ReleaseRefusals do
   stop closed says why on its own row: `end_reason`).
   """
 
-  alias Cadence.Control.Commanding
+  alias Cadence.Control.CommandGroups, as: ControlCommandGroups
 
   @spec put([map()], [map()], binary(), binary()) :: [map()]
   def put(targets, events, org, mission) do
@@ -17,7 +17,7 @@ defmodule Cadence.Reads.CommandGroups.ReleaseRefusals do
       Enum.map(targets, &put_members(&1, %{}, []))
     else
       ids = for target <- targets, member <- target.members, do: member.request_id
-      pending = Commanding.pending_queue_entry_ids(org, mission, ids)
+      pending = ControlCommandGroups.pending_entry_ids(org, mission, ids)
       Enum.map(targets, &put_members(&1, pending, Enum.reverse(releases)))
     end
   end

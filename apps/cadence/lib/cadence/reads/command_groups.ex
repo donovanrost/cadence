@@ -19,6 +19,7 @@ defmodule Cadence.Reads.CommandGroups do
   """
 
   alias Cadence.Control.CommandGroups.Contracts.CommandGroup
+  alias Cadence.Control.CommandGroups, as: ControlCommandGroups
   alias Cadence.Control.Commanding
   alias Cadence.Reads.{CommandCatalog, Commands}
   alias Cadence.Reads.CommandGroups.{Expiry, ReleaseRefusals, VerifyTimes, WithdrawnAfterGo}
@@ -114,7 +115,7 @@ defmodule Cadence.Reads.CommandGroups do
 
   @spec fetch_by_operation(binary(), binary(), binary()) :: {:ok, map()} | {:error, term()}
   def fetch_by_operation(org, mission, operation_id) do
-    with {:ok, group} <- Commanding.fetch_command_group_by_operation(org, mission, operation_id) do
+    with {:ok, group} <- ControlCommandGroups.fetch_by_operation(org, mission, operation_id) do
       delivery = delivery(org, mission, [group])
 
       {:ok,
@@ -129,8 +130,8 @@ defmodule Cadence.Reads.CommandGroups do
   @spec get(binary(), binary(), binary(), binary() | nil) ::
           {:ok, map()} | {:error, :command_group_not_found}
   def get(org, mission, id, viewer_id) do
-    with {:ok, group} <- Commanding.fetch_command_group(org, mission, id) do
-      members = Commanding.command_group_members(org, mission, id)
+    with {:ok, group} <- ControlCommandGroups.fetch(org, mission, id) do
+      members = ControlCommandGroups.members(org, mission, id)
       rows = command_rows(org, mission, members)
       held = held_lanes(org, mission, members)
       lanes = Map.new(members, &{&1.group_slot.target_index, &1.source_endpoint_ref})

@@ -11,6 +11,7 @@ defmodule Cadence.Reads.CommandPreflight do
   """
 
   alias Cadence.Control.CommandGroups.Contracts.CommandGroup
+  alias Cadence.Control.CommandGroups, as: ControlCommandGroups
   alias Cadence.Control.Commanding
   alias Cadence.Control.ModelPromotion
   alias Cadence.Management.Comms
@@ -35,7 +36,7 @@ defmodule Cadence.Reads.CommandPreflight do
       | targets: Comms.annotate_uplink(organization_id, mission_id, draft.targets)
     }
 
-    case Commanding.validate_command_group(organization_id, mission_id, requested_by, draft) do
+    case ControlCommandGroups.validate(organization_id, mission_id, requested_by, draft) do
       {:ok, validated} ->
         {:ok, result(organization_id, mission_id, draft, validated, opts)}
 
@@ -67,7 +68,7 @@ defmodule Cadence.Reads.CommandPreflight do
 
     own =
       organization_id
-      |> Commanding.command_group_members(mission_id, group.command_group_id)
+      |> ControlCommandGroups.members(mission_id, group.command_group_id)
       |> Enum.map(& &1.command_request_id)
 
     with {:ok, preflight} <-
@@ -88,7 +89,7 @@ defmodule Cadence.Reads.CommandPreflight do
         :size,
         :go,
         [],
-        Map.merge(Commanding.command_group_bounds(), %{
+        Map.merge(ControlCommandGroups.bounds(), %{
           targets: length(draft.targets),
           commands: length(draft.commands)
         })

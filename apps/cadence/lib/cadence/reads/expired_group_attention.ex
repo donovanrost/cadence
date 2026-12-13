@@ -3,7 +3,7 @@ defmodule Cadence.Reads.ExpiredGroupAttention do
   The `expired_group` source of the mission attention read (ux U75, DECISIONS #97): a command group
   whose deadline passed before all its members went out. One item per group (`id` = the group
   id), from its `expired` timeline event (`Groups.ExpiryEvent`), for 7 days or until an operator
-  marks it as seen (`acknowledge/3`, written by `Commanding.acknowledge_expired_group/3`). Seen is
+  marks it as seen (`acknowledge/3`, written by `CommandGroups.acknowledge_expired/3`). Seen is
   recorded on that event's payload (`seen_at`, `seen_by`), so the group's log gets no extra line.
 
   P2. The queue row is `caution` when part of the group went out (`sent > 0`), `info` when none
@@ -11,7 +11,7 @@ defmodule Cadence.Reads.ExpiredGroupAttention do
   `target_count`, `sent`, `total`, `expired_at`, `actions: ["acknowledge"]`.
   """
 
-  alias Cadence.Control.Commanding
+  alias Cadence.Control.CommandGroups, as: ControlCommandGroups
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.JsonDocument
 
@@ -51,7 +51,7 @@ defmodule Cadence.Reads.ExpiredGroupAttention do
   @spec acknowledge(Scope.t(), binary(), binary()) :: {:ok, map()} | {:error, term()}
   def acknowledge(%Scope{} = scope, mission, group_id) do
     with {:ok, %{event: event, actor: actor, at: now}} <-
-           Commanding.acknowledge_expired_group(scope, mission, group_id),
+           ControlCommandGroups.acknowledge_expired(scope, mission, group_id),
          [item] <- item(scope.organization_id, mission, event) do
       {:ok,
        Map.merge(item, %{
@@ -73,10 +73,10 @@ defmodule Cadence.Reads.ExpiredGroupAttention do
   @spec retry(Scope.t(), binary(), binary()) :: {:error, :attention_item_not_found}
   def retry(_scope, _mission, _id), do: {:error, :attention_item_not_found}
 
-  defp events(org, mission), do: Commanding.expired_group_events(org, mission)
+  defp events(org, mission), do: ControlCommandGroups.expired_events(org, mission)
 
   defp item(org, mission, event) do
-    case Commanding.fetch_command_group(org, mission, event.command_group_id) do
+    case ControlCommandGroups.fetch(org, mission, event.command_group_id) do
       {:ok, group} ->
         payload = payload(event)
         sent = payload["sent"] || 0

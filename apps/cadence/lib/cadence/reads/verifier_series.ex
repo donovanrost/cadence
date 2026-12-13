@@ -12,6 +12,7 @@ defmodule Cadence.Reads.VerifierSeries do
       and samples are empty.
   """
 
+  alias Cadence.Control.CommandGroups, as: ControlCommandGroups
   alias Cadence.Control.Commanding
   alias Cadence.Platform.JsonDocument
   alias Cadence.Reads.PointCatalog
@@ -24,8 +25,8 @@ defmodule Cadence.Reads.VerifierSeries do
 
   @spec load(binary(), binary(), binary(), keyword()) :: {:ok, map()} | {:error, term()}
   def load(org, mission, group_id, opts \\ []) do
-    with {:ok, group} <- Commanding.fetch_command_group(org, mission, group_id) do
-      members = Commanding.command_group_members(org, mission, group_id)
+    with {:ok, group} <- ControlCommandGroups.fetch(org, mission, group_id) do
+      members = ControlCommandGroups.members(org, mission, group_id)
       member_ids = MapSet.new(members, & &1.command_request_id)
 
       verifiers =
