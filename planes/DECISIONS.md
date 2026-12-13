@@ -189,3 +189,18 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 
 ## DEC-ORCH-10: Full suites only after the whole DAG (user, 2026-12-13)
 - MS1 closed on the local gate (26/26 green at ce753af95). The user wants the full suites and CI run once the DAG is complete, not at each milestone. MS2 likewise closes on the local gate; the full Elixir suites, CI and e2e run at the end (MS3).
+
+## DEC-M1-1: Feature names under Management (M1)
+- Choice: `Management.Catalog`, `.MissionModels`, `.Governance`, `.Configuration` (change sets, ledger, reviews). `Configuration` keeps its context name because the console, docs and tests all say "configuration"; it cannot collide with the C5 facades (`Management.ConfigKinds`, `ConfigurationSettingsSection`). The library package `cadence_catalog` keeps `Cadence.Catalog.*`; the app's `Cadence.Catalog.*` modules are gone, so the two namespaces no longer share a prefix (exact rules in the manifest, no prefix rule, so library modules were not touched). `Catalog.SpacecraftConfigurationInput` is M2's and still reads `Cadence.Catalog`.
+
+## DEC-M1-2: Catalog setup choices are a Reads query (M1)
+- `Catalog.ConfigurationChoices` joined catalog revisions, databases and mission-model revisions for the spacecraft setup form (a screen). Per DEC-ORCH-8 it is now `Reads.Spacecraft.ConfigurationCatalogs.list/2` (same statement, the delegate is gone); the MAP row is removed.
+
+## DEC-M1-3: Catalog and mission models meet through ids (M1)
+- `Catalog.CompositionPins` joined catalog revision rows with mission-model layer rows. The mission-model half is `MissionModels.CompositionProvenance` (`one_layer_composition/3`, `carriers/3`, `number/3`); the catalog half stays. `for_catalog_revision/3` now costs 3 small keyed queries instead of 2 (catalog row, imported layers, stored check); `catalog_revision_for/3` stays at 2. This is the one place a join became two statements; it is not a screen read, so DEC-ORCH-8 does not send it to Reads, and no Reads caller can serve control and management.
+
+## DEC-M1-4: `revision_at/4` and `revisions_at/3` live with the generation receipts (M1)
+- Management delegated them to `Reads.MissionModels.ActiveBasis` (the baselined M1 edge). They answer from generation receipts and fleet snapshots, so they are now `Activations.GenerationReceipts.revision_at/4` / `revisions_at/3` (control, C5 renames), calling the management `FleetSnapshot.revision_assignments_query/3`. Callers: `Reads.RevisionsInUse` and `Control.MissionRuntimeReconciler`. The delegates are deleted.
+
+## DEC-M1-5: Control reads management rows through values (M1)
+- `Control.WithdrawnPins` no longer queries `DecisionRow`/`RevisionRow`: `RevisionDecisions.withdrawals/3` and `withdrawal/3` return plain maps (`revision_id, actor, decided_at, reason, operation_id`). `Control.AuthoredVersions` no longer holds `ChangeSetRow`/`ReviewRow`: `Configuration.ChangeSetStore.lock_monitoring_approval/4` settles the apply's approval and `record/5` takes any map with `change_set_id` and `policy_document`. `Governance.Accountability` asks `Platform.Auth.fetch_service_identity/2` and the new `Auth.service_identity_ids/2` instead of querying `ServiceIdentityRow`.
