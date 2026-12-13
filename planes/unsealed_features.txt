@@ -21,7 +21,9 @@ Management.Applications
 Management.Catalog
 Management.Configuration
 Management.ContactPlanning
+Management.ContactRequirements
 Management.Extensions
 Management.Governance
 Management.MissionModels
+Management.PlanningPolicies
 Management.SourceEndpoints

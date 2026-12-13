@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.ContactPlanController do
 
   alias Cadence.Control.ContactPlanning
   alias Cadence.Management.ContactPlanning.Contracts.ContactPlan
-  alias Cadence.Management.ContactRequirements.PlanningTemplates
+  alias Cadence.Management.ContactRequirements
   alias Cadence.Platform.Policy
   alias Cadence.Reads.{ContactPlanOverview, PlanAlternatives, PlanningSetup}
   alias CadenceWeb.Console.{ConfigJSON, ContactPlanWrites, PlanDetail, Problem}
@@ -106,7 +106,7 @@ defmodule CadenceWeb.Console.ContactPlanController do
 
   defp template_names(conn, _capped) do
     org_id(conn)
-    |> PlanningTemplates.list(mission_id(conn))
+    |> ContactRequirements.list_templates(mission_id(conn))
     |> Map.new(&{&1.id, &1.name})
   end
 

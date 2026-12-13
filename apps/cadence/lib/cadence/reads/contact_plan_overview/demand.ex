@@ -12,7 +12,7 @@ defmodule Cadence.Reads.ContactPlanOverview.Demand do
     ContactPlanVersion
   }
 
-  alias Cadence.Management.ContactPlanning.Store.PlanDemandCounts
+  alias Cadence.Reads.ContactPlanOverview.PlanDemandCounts
   alias Cadence.Reads.PlanMeasures
 
   @doc """

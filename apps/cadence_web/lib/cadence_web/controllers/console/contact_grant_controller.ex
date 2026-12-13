@@ -6,32 +6,44 @@ defmodule CadenceWeb.Console.ContactGrantController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Management.PlanningPolicies.{PlanningGrantDecisions, PlanningGrants}
+  alias Cadence.Management.PlanningPolicies
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def index(conn, _params),
-    do: reply(conn, :ok, PlanningGrants.load(scope(conn), mission_id(conn)))
+    do: reply(conn, :ok, PlanningPolicies.load_grants(scope(conn), mission_id(conn)))
 
   def create(conn, params),
-    do: reply(conn, :created, PlanningGrants.issue(scope(conn), mission_id(conn), params), :grant)
+    do:
+      reply(
+        conn,
+        :created,
+        PlanningPolicies.issue_grant(scope(conn), mission_id(conn), params),
+        :grant
+      )
 
   def revoke(conn, %{"grant_id" => id} = params),
-    do: reply(conn, :ok, PlanningGrants.revoke(scope(conn), mission_id(conn), id, params), :grant)
+    do:
+      reply(
+        conn,
+        :ok,
+        PlanningPolicies.revoke_grant(scope(conn), mission_id(conn), id, params),
+        :grant
+      )
 
   # #283 (U105): approve, reject and narrow take an operation_id; a replay answers the original
   # body with `replayed: true`.
   def approve(conn, %{"grant_id" => id} = params),
-    do: decided(conn, PlanningGrantDecisions.approve(scope(conn), mission_id(conn), id, params))
+    do: decided(conn, PlanningPolicies.approve_grant(scope(conn), mission_id(conn), id, params))
 
   def reject(conn, %{"grant_id" => id} = params),
-    do: decided(conn, PlanningGrantDecisions.reject(scope(conn), mission_id(conn), id, params))
+    do: decided(conn, PlanningPolicies.reject_grant(scope(conn), mission_id(conn), id, params))
 
   # #499: resume a grant a tightening suspended (an approval-like act, with replays).
   def resume(conn, %{"grant_id" => id} = params),
-    do: decided(conn, PlanningGrantDecisions.resume(scope(conn), mission_id(conn), id, params))
+    do: decided(conn, PlanningPolicies.resume_grant(scope(conn), mission_id(conn), id, params))
 
   def narrow(conn, %{"grant_id" => id} = params),
-    do: decided(conn, PlanningGrantDecisions.narrow(scope(conn), mission_id(conn), id, params))
+    do: decided(conn, PlanningPolicies.narrow_grant(scope(conn), mission_id(conn), id, params))
 
   defp decided(conn, {:ok, {:decided, row}}),
     do: json(conn, %{data: %{grant: row, replayed: false}})

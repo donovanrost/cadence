@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.Store.PlanDemandCounts do
+defmodule Cadence.Reads.ContactPlanOverview.PlanDemandCounts do
   @moduledoc "Coverage totals from the requirement versions pinned by one plan version."
 
   import Ecto.Query

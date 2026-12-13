@@ -30,7 +30,7 @@ defmodule Cadence.Management.ContactPlanning.ContactPlans do
   alias Cadence.Management.ContactPlanning.Store.ContactPlanRow
   alias Cadence.Management.ContactPlanning.Store.ContactPlanRunRefRow
   alias Cadence.Management.ContactPlanning.Store.ContactPlanVersionRow
-  alias Cadence.Management.ContactRequirements.Store.ContactRequirementVersionRow
+  alias Cadence.Management.ContactRequirements.PlanReads
 
   alias Cadence.Platform.BulkInsert
   alias Cadence.Platform.Repo
@@ -462,7 +462,11 @@ defmodule Cadence.Management.ContactPlanning.ContactPlans do
          :ok <- completed_runs(runs),
          requirement_refs <- requirement_refs(runs),
          {:ok, requirements} <-
-           fetch_requirements(organization_id, mission_id, requirement_refs),
+           PlanReads.fetch_referenced_versions(
+             organization_id,
+             mission_id,
+             requirement_refs
+           ),
          snapshot_ids <-
            FleetSnapshotReader.snapshot_ids_for_runs(organization_id, mission_id, run_ids),
          :ok <- selected_belongs(selected_ids ++ locked_ids, snapshot_ids),
@@ -756,27 +760,6 @@ defmodule Cadence.Management.ContactPlanning.ContactPlans do
     if length(runs) == length(run_ids),
       do: {:ok, Enum.sort_by(runs, & &1.contact_planning_run_id)},
       else: {:error, :contact_plan_planning_run_not_found}
-  end
-
-  defp fetch_requirements(organization_id, mission_id, refs) do
-    required_keys = MapSet.new(refs, &{&1["id"], &1["version"]})
-    requirement_ids = refs |> Enum.map(& &1["id"]) |> Enum.uniq()
-
-    requirements =
-      ContactRequirementVersionRow
-      |> where(
-        [version],
-        version.organization_id == ^organization_id and version.mission_id == ^mission_id and
-          version.contact_requirement_id in ^requirement_ids
-      )
-      |> Repo.all()
-      |> Enum.map(&ContactRequirementVersionRow.to_domain/1)
-      |> Enum.filter(&MapSet.member?(required_keys, {&1.contact_requirement_id, &1.version}))
-      |> Enum.sort_by(&{&1.contact_requirement_id, &1.version})
-
-    if length(requirements) == MapSet.size(required_keys),
-      do: {:ok, requirements},
-      else: {:error, :contact_plan_requirement_version_not_found}
   end
 
   defp fetch_snapshots(organization_id, mission_id, selected_ids) do
