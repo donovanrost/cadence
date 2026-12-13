@@ -246,7 +246,7 @@ or adapter execution time.
 
 Profile-driven local tooling is loaded through:
 
-- [`Cadence.Platform.DevProfile`](../../apps/cadence/lib/cadence/dev_profile.ex)
+- [`Cadence.Platform.DevProfile`](../../apps/cadence/lib/cadence/platform/dev_profile.ex)
 
 Profiles live under:
 

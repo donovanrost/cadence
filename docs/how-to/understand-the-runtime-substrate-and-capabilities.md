@@ -27,7 +27,7 @@ Cadence runtime is mission-rooted.
 
 The top-level supervisor is:
 
-- [`Cadence.Data.Runtime.MissionRuntime`](../../apps/cadence/lib/cadence/runtime/mission_runtime.ex)
+- [`Cadence.Data.Runtime.MissionRuntime`](../../apps/cadence/lib/cadence/data/runtime/mission_runtime.ex)
 
 For each mission, it provides stable runtime names and supervisors for:
 
@@ -50,7 +50,7 @@ different responsibilities.
 ### MissionCoordinator
 
 - module:
-  [`Cadence.Data.Runtime.MissionCoordinator`](../../apps/cadence/lib/cadence/runtime/mission_coordinator.ex)
+  [`Cadence.Data.Runtime.MissionCoordinator`](../../apps/cadence/lib/cadence/data/runtime/mission_coordinator.ex)
 - scope: mission
 - job:
   - load the active activation and binding set
@@ -64,7 +64,7 @@ processing in partition Y".
 ### PartitionOwner
 
 - module:
-  [`Cadence.Data.Runtime.PartitionOwner`](../../apps/cadence/lib/cadence/runtime/partition_owner.ex)
+  [`Cadence.Data.Runtime.PartitionOwner`](../../apps/cadence/lib/cadence/data/runtime/partition_owner.ex)
 - scope: mission partition, usually by source endpoint
 - job:
   - own ordered semantic processing for that partition
@@ -78,7 +78,7 @@ This is the core semantic execution engine for mission telemetry handling.
 ### ContactCoordinator
 
 - module:
-  [`Cadence.Data.Runtime.ContactCoordinator`](../../apps/cadence/lib/cadence/runtime/contact_coordinator.ex)
+  [`Cadence.Data.Runtime.ContactCoordinator`](../../apps/cadence/lib/cadence/data/runtime/contact_coordinator.ex)
 - scope: realized contact
 - job:
   - start path runtimes for the realized contact
@@ -89,7 +89,7 @@ This is the core semantic execution engine for mission telemetry handling.
 ### PathCoordinator
 
 - module:
-  [`Cadence.Data.Runtime.PathCoordinator`](../../apps/cadence/lib/cadence/runtime/path_coordinator.ex)
+  [`Cadence.Data.Runtime.PathCoordinator`](../../apps/cadence/lib/cadence/data/runtime/path_coordinator.ex)
 - scope: realized contact path
 - job:
   - start provider runtimes for the path
@@ -102,7 +102,7 @@ This is the bridge between link-local workers and the mission runtime.
 ### ProviderIngressExecutor
 
 - module:
-  [`Cadence.Data.Runtime.ProviderIngressExecutor`](../../apps/cadence/lib/cadence/runtime/provider_ingress_executor.ex)
+  [`Cadence.Data.Runtime.ProviderIngressExecutor`](../../apps/cadence/lib/cadence/data/runtime/provider_ingress_executor.ex)
 - scope: path-local provider lane
 - job:
   - accept canonical ingress units from providers
@@ -116,7 +116,7 @@ persistence.
 ### IngressPersistenceProjector
 
 - module:
-  [`Cadence.Data.Runtime.IngressPersistenceProjector`](../../apps/cadence/lib/cadence/runtime/ingress_persistence_projector.ex)
+  [`Cadence.Data.Runtime.IngressPersistenceProjector`](../../apps/cadence/lib/cadence/data/runtime/ingress_persistence_projector.ex)
 - scope: path-local provider lane
 - job:
   - perform slower durable writes asynchronously
@@ -133,7 +133,7 @@ and lag remain independent.
 ### TransportRuntime
 
 - module:
-  [`Cadence.Data.Runtime.TransportRuntime`](../../apps/cadence/lib/cadence/runtime/transport_runtime.ex)
+  [`Cadence.Data.Runtime.TransportRuntime`](../../apps/cadence/lib/cadence/data/runtime/transport_runtime.ex)
 - scope: one transport capability instance
 - job:
   - own the state of a transport extension
@@ -146,7 +146,7 @@ or transport layer rather than mission packet dispatch.
 ### DownlinkCombiner
 
 - module:
-  [`Cadence.Data.Runtime.DownlinkCombiner`](../../apps/cadence/lib/cadence/runtime/downlink_combiner.ex)
+  [`Cadence.Data.Runtime.DownlinkCombiner`](../../apps/cadence/lib/cadence/data/runtime/downlink_combiner.ex)
 - scope: realized contact
 - job:
   - merge competing downlink observations from multiple active paths
@@ -159,7 +159,7 @@ general capability family.
 ### TimerService
 
 - module:
-  [`Cadence.Data.Runtime.TimerService`](../../apps/cadence/lib/cadence/runtime/timer_service.ex)
+  [`Cadence.Data.Runtime.TimerService`](../../apps/cadence/lib/cadence/data/runtime/timer_service.ex)
 - scope: partition-owned managed applications and transport runtimes
 - job:
   - schedule and cancel timers
@@ -175,7 +175,7 @@ Capability families are the plugin-like execution units of the runtime.
 
 They are registered in:
 
-- [`Cadence.Data.Capabilities.Registry`](../../apps/cadence/lib/cadence/capabilities/registry.ex)
+- [`Cadence.Data.Capabilities.Registry`](../../apps/cadence/lib/cadence/data/capabilities/registry.ex)
 
 Current first-party families include:
 
@@ -186,7 +186,7 @@ Current first-party families include:
 
 The runtime-facing service boundary for those families is:
 
-- [`Cadence.Data.Runtime.CapabilityRegistry`](../../apps/cadence/lib/cadence/runtime/capability_registry.ex)
+- [`Cadence.Data.Runtime.CapabilityRegistry`](../../apps/cadence/lib/cadence/data/runtime/capability_registry.ex)
 
 That service:
 
@@ -205,7 +205,7 @@ modules.
 
 Every capability family exposes a platform-visible descriptor:
 
-- [`Cadence.Capability.Descriptor`](../../apps/cadence/lib/cadence/capabilities/descriptor.ex)
+- [`Cadence.Capability.Descriptor`](../../packages/cadence_capabilities/lib/cadence/capability/descriptor.ex)
 
 A descriptor tells the runtime:
 
@@ -259,7 +259,7 @@ making them reach into global runtime state.
 
 Two important context types are:
 
-- [`Cadence.Data.Runtime.ActivationContext`](../../apps/cadence/lib/cadence/runtime/activation_context.ex)
+- [`Cadence.Data.Runtime.ActivationContext`](../../apps/cadence/lib/cadence/data/runtime/activation_context.ex)
 - `Cadence.Data.Capabilities.ExecutionContext`
 
 `ActivationContext` is used when building runtime-owned instances from the

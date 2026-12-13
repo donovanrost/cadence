@@ -54,7 +54,7 @@ For a product application, add or reuse:
 
 - domain services for reads and writes;
 - an `ApplicationDefinition` in
-  [`Cadence.Management.Applications.Registry`](../../apps/cadence/lib/cadence/applications/registry.ex);
+  [`Cadence.Management.Applications.Registry`](../../apps/cadence/lib/cadence/management/applications/registry.ex);
 - a status provider registered in `Cadence.Reads.Applications` when the
   definition declares a `status_query_id`; and
 - resource claims when the application owns scarce runtime resources.
@@ -86,7 +86,7 @@ configuration, presentation, or behavior module is invalid.
 Add the appropriate contribution value under
 [`Cadence.Management.Extensions`](../../apps/cadence/lib/cadence/extensions), then include
 it in a compiled `ExtensionPackage` in
-[`Cadence.Management.Extensions.Registry`](../../apps/cadence/lib/cadence/extensions/registry.ex).
+[`Cadence.Management.Extensions.Registry`](../../apps/cadence/lib/cadence/management/extensions/registry.ex).
 
 Keep these identities separate:
 

@@ -1,270 +1,129 @@
 ---
-title: Cadence Context Dependency Policy
-tags: [developer, architecture, boundaries, xref]
+title: Cadence Layer and Context Dependency Policy
+tags: [developer, architecture, boundaries, layers, xref]
 status: active
 created: 2026-07-18
-updated: 2026-10-20
+updated: 2026-12-13
 owner: Cadence core architecture
-review_by: 2026-11-20
 ---
 
-# Cadence Context Dependency Policy
+# Cadence Layer and Context Dependency Policy
 
 ## Purpose
 
-This policy turns the bounded-context direction into a concrete dependency target. It describes ownership and allowed
-dependencies inside `:cadence`; it does not require an immediate umbrella split.
+This policy states which code may depend on which, and how the checker knows. It implements
+[ADR-025](../decisions/025-three-planes-platform-and-libraries.md), which supersedes the earlier
+bounded-context matrix and its path ledgers. The authority model behind it is
+[ADR-015](../decisions/015-management-control-data-plane-architecture.md); the end state is
+described in the [plane target architecture](management-control-data-plane-target.md).
 
-The
-[management, control, and data plane target](management-control-data-plane-target.md)
-adds a second architectural axis. This policy answers which business context
-owns a capability. The plane architecture answers which authority owns a
-specific state transition. A module must satisfy both. Current contexts that
-contain operations from multiple planes are migration boundaries, not evidence
-that the plane distinction should be collapsed.
+Dependencies point from caller to callee. Asynchronous facts cross boundaries as events or
+projections; synchronous calls use the callee's top module or its `Contracts.*` values.
 
-Dependencies point from a caller to a callee. A context may call only the
-contexts listed in its row, plus its own modules. Asynchronous facts should
-cross boundaries through explicit events or projections. Synchronous calls
-should use the callee context's public application service or value types.
+## The namespace is the classification
 
-## Target context matrix
+Every module in `apps/cadence/lib` is named `Cadence.<Layer>.<Feature>...`.
 
-| Context | Primary ownership | May depend on |
-| --- | --- | --- |
-| Identity and tenancy | organizations, users, mission scope, spacecraft identity, authorization | Platform |
-| Catalog and activation | telemetry/command definitions, revisions, imports, governance, activation | Identity and tenancy; Platform |
-| Mission configuration | change sets, configuration revision ledger, `ConfigKind` contract (entity kinds live in their owning context and are registered by config) | Identity and tenancy; Catalog and activation (approval policy); Platform |
-| Comms configuration | spacecraft profiles, transports, routing rules, ground-station configuration, source endpoints | Identity and tenancy; Catalog and activation; Platform |
-| Ground-network provider integration | provider accounts, credentials, capabilities, opportunities, provider contacts, wire translation | Identity and tenancy; Comms configuration; Platform |
-| Contact planning | requirements, candidates, constraints, scoring, optimization, proposed plans | Identity and tenancy; Catalog and activation; Comms configuration; Ground-network provider integration; Platform |
-| Contact lifecycle | committed schedules, provider reservations, realized contacts, runtime handoff | Identity and tenancy; Comms configuration; Ground-network provider integration; Contact planning; Mission runtime and capabilities; Platform |
-| Commanding | staging, approvals, release queues, dispatch, verification | Identity and tenancy; Catalog and activation; Comms configuration; Mission runtime and capabilities; Telemetry, history, and projections; Platform |
-| Mission runtime and capabilities | runtime partitions, workload ownership, capability descriptors and execution | Identity and tenancy; Catalog and activation; Comms configuration; Telemetry, history, and projections; Platform |
-| Telemetry and history | ingress, decom, current values, history, archives, replay inputs, and limits | Identity and tenancy; Catalog and activation; Comms configuration; Data Sources through public observation APIs; Platform |
-| Data Sources | physical source definitions, logical bindings, non-secret credential references, health/watermark projections, probes, and provisioning | Identity and tenancy; Platform |
-| Dashboards | documents, lifecycle, source requests, data links, execution, and visualization contracts | Data Sources and Read models for IO; other contexts only through public value types and pure domain services; Platform |
-| Read models | cross-plane mission events, status, health, and query projections | All domain contexts through public facts, services, and value types; Platform |
-| Platform | observability, jobs, secrets, notifications, identifiers, generic infrastructure | Platform only |
-| Composition roots | supervisors, job runners, and explicit workflow assembly | All contexts through public boundaries |
-| Adapters | web, external I/O, operational event delivery, and cache invalidation | All contexts through public boundaries |
-
-This matrix deliberately avoids bidirectional context pairs. When an existing
-workflow appears to need a reverse dependency, move the orchestration to the
-higher-level caller, publish an event, or introduce a small public value/API
-boundary instead of adding the reverse call.
-
-## Namespace ownership map
-
-The current tree does not map perfectly to the target contexts. These prefixes
-are the working ownership map for refactors and future xref enforcement:
-
-| Context | Current namespace prefixes |
+| Layer prefix | Role |
 | --- | --- |
-| Identity and tenancy | `Accounts`, `Auth`, `Missions`, `Organizations`, `Spacecraft*` |
-| Catalog and activation | `Catalog`, `Activations`, `Governance` |
-| Mission configuration | `Configuration` (facade: `Control.Configuration`, a composition root) |
-| Comms configuration | `Comms`, `SourceEndpoints` |
-| Ground-network provider integration | `GroundNetworks`, `ProviderAdapters` |
-| Contact planning | `ContactPlanning` |
-| Contact lifecycle | `Contacts` |
-| Commanding | `Commanding`, `ActionRequests` |
-| Mission runtime and capabilities | `Runtime`, `Capabilities`, `Applications`, `ApplicationDispatch` |
-| Telemetry and history | `Telemetry`, `Ingress*`, `DerivedTelemetry`, `Limits`, `Replay`, `Protocol` |
-| Data Sources | `DataSources`, `Management.DataSources`, `Control.DataSources`, `Projections.DataSources`, `Reads.DataSources` |
-| Dashboards | `Dashboards` |
-| Platform | `Observability`, `Jobs`, `Secrets`, `Notifications`, `Ids` |
-| Read models | `Projections`, `Reads`, `MissionEvents`, `Ops` |
-| Composition roots | application and plane supervisors, job runners |
-| Adapters | `CadenceWeb`, external delivery adapters, operational event and cache-invalidation boundaries |
+| `Cadence.Management` | what is allowed and wanted: authoring, approval, policy, audit |
+| `Cadence.Control` | what happens now or next: execution, scheduling, reconciliation, building runtime specs |
+| `Cadence.Data` | live execution: runtime, ingress, protocol, telemetry, delivery adapters |
+| `Cadence.Platform` | tenancy, identity, and infrastructure; no flight logic |
+| `Cadence.Reads` | the read edge: screen queries, projections, dashboard engine; no authority |
 
-The following namespaces are transitional and are not context APIs:
+Also classified by where they live, not by prefix:
+- **Libraries** are `packages/*` (`ccsds`, `xtce`, `sgp4`, `cadence_catalog`, `cadence_boundary`,
+  `cadence_semantics`, `cadence_capabilities`, `cadence_flight_types`). They name themselves
+  `Cadence.Boundary`, `Cadence.Semantics`, `Cadence.Capability`, `Cadence.Flight`, and so on,
+  never with a layer prefix.
+- **Web** is `cadence_web` (`CadenceWeb.*`).
+- **Composition** is a fixed list outside the layers: `Cadence.Application`,
+  `Cadence.RootComposition`, `Cadence.ExtensionCatalog`, smoke checks and Mix tasks. It may
+  reference any layer.
 
-- root `Cadence` is a facade to retire;
-- `Cadence.Platform.Persistence` and `Cadence.Platform.Persistence.Schemas` are horizontal storage
-  namespaces whose schemas should move under their owning contexts;
-- `Cadence.Reads` is the explicit query boundary for cross-context projections;
-  owner-specific implementations remain behind those APIs; and
-- `Cadence.Application` is composition-root code, not a domain dependency
-  escape hatch.
+The bounded context is the `<Feature>` segment. A feature that spans authorities is one feature
+name in each layer it touches: `Management.Commanding`, `Control.Commanding`, `Data.Commanding`.
+There are no delegate facades or compatibility aliases; callers use the owning module. There is no
+root `Cadence` facade.
+
+## Direction table
+
+| From | May depend on |
+| --- | --- |
+| web | Reads, every plane's public surface, Platform, libraries |
+| Reads | Management, Control, Data (read-only), Platform, libraries |
+| Control | Management and Data public surfaces, Platform, libraries |
+| Management | Platform, libraries |
+| Data | Platform, libraries |
+| Platform | libraries |
+| libraries | other libraries |
+
+- No plane or Platform depends on Reads or web.
+- Management and Data never depend on each other. Control translates: it turns approved management
+  artifacts into the specs, pushes and leases that data runs from (ADR-025 section 6).
+- When a workflow seems to need a reverse dependency, move the decision to the layer that owns it,
+  expose a `Contracts.*` type or top-module function, have control pass the value down, or (for pure
+  code) use a library. Do not add a wrapper, `defdelegate` or alias.
+
+## Public surface and sealing
+
+Another layer may reference only a feature's **top module** (for example
+`Cadence.Control.Commanding`) or its **`Contracts.*`** modules (for example
+`Cadence.Management.Commanding.Contracts.ApprovedCommand`). Everything else in a feature is
+internal. A top module carries only what outsiders call.
+
+A feature whose rule the checker enforces is **sealed**; the list is `planes/sealed_features.txt`
+and is being widened to every feature. Edges into unsealed features are reported as information.
+
+## Schemas are private to their feature
+
+An Ecto schema (`use Ecto.Schema`) belongs to one layer and one feature, and no other feature may
+reference it, in its own layer or another. Hand rows across a boundary as `Contracts.*` values.
+
+The exception is Reads, which may use any feature's schemas for queries and never for writes. A
+query that serves a screen and needs several features' tables is a Reads query: one statement, joining
+the tables, not several owners' results merged in Elixir (DEC-ORCH-8). Reads may also write a Platform
+audit event from the dashboard resolve path, which is not plane state.
+
+## Sanctioned data-owned behaviour
+
+Data may call a behaviour that another layer implements only when: the behaviour module lives in data;
+the data call site names only the behaviour, never the implementing module; and any config key that
+holds a module of another layer is documented in the behaviour's moduledoc. The one case is
+`Data.Runtime.SessionQualification` (`:uplink_session_policy`). Everything else flows as specs, pushes
+and leases built by control.
+
+## Libraries
+
+A package has no Repo, processes, ETS or schemas, and depends on nothing in `apps/`. A package module
+defined under `Cadence.<Layer>.` is a violation.
 
 ## Executable enforcement
 
-Run the policy check from the Workspace root:
-
 ```bash
-mix cadence.architecture.check
+mix workspace.run -t cadence.architecture.check -p cadence --env-var MIX_ENV=test
 ```
 
-The check compiles `apps/cadence_web` and its domain dependency in the selected
-Mix environment, then reads both compiler manifests from that child's actual
-build path. One module index includes cross-project references. Both `lib/**/*.ex`
-inventories must be nonempty and exactly match the compiled sources, and each
-source must match its compiler content digest. Test helpers are outside this
-production graph. Missing, stale, incomplete, or duplicate source/module
-ownership fails closed. A supplied `--xref-json` must equal that complete current
-graph, including reference labels and edges; it cannot remove dependencies.
+(`planes/gate backend` runs it.) The check compiles `apps/cadence_web` and its dependencies, reads
+the compiler manifests for one module index across projects, and fails closed when the inventory is
+stale, incomplete or duplicated. It reports:
 
-The ratchet enforces the complete plane and bounded-context axes:
+1. **direction**: an edge the table above forbids;
+2. **schema internal**: a feature referencing another feature's schema (Reads excepted);
+3. **reads write**: Reads naming a foreign schema together with a `Repo` write, within one function
+   clause;
+4. **public surface**: a reference into a sealed feature that is neither its top module nor a
+   `Contracts.*` module;
+5. **library purity**: a package using a Repo, process, ETS or schema, or naming `apps/`;
+6. **dashboard boundary**: dashboard source, registry and evidence code reaching management, control
+   or the Repo directly instead of Reads or a configured provider;
+7. **unclassified**: a module with no layer; and
+8. **source size** and the other structural checks.
 
-1. every core production module has an explicit plane and context
-   classification; every `cadence_web` module is explicitly an adapter;
-2. new namespaces fail closed as unclassified until ownership is assigned;
-3. the full context matrix rejects reverse dependencies while named vertical
-   orchestration handoffs remain explicit;
-4. plane direction and cross-plane public API rules reject reverse and
-   implementation-level dependencies;
-5. no internal production module may call the root `Cadence` compatibility
-   facade;
-6. no production module may cross a context or plane boundary through an Ecto
-   row;
-7. controllers reach the transitional
-   `CadenceWeb.ControlPlane*` modules only through resource-owned
-   `CadenceWeb.API.*` boundaries; and
-8. dashboard source, registry, and evidence adapters cannot call management,
-   control, repository, or owner-store IO directly; they must use
-   `Cadence.Reads` or a configured provider boundary.
+There is no tolerated-debt baseline: `planes/wrong_way_baseline.tsv` is empty and a finding fails the
+gate. Fix the dependency in the change that introduces it.
 
-The schema ownership guard covers Identity and tenancy, Catalog and activation,
-Comms configuration, Contacts, Limits, Jobs, Notifications, Applications,
-Dashboards, Derived Telemetry, Ground Networks, Operational Events,
-Projections, Telemetry, Runtime persistence, and the archive backends. Extend
-the executable ownership map in the same change whenever another context
-receives row modules.
-
-There is no tolerated-debt baseline. `mix cadence.architecture.check` fails on
-any finding; fix the dependency in the change that introduces it.
-
-## Reviewed source ownership
-
-`Cadence.Platform.Architecture.LegacyContext` (temporary, ADR-025) keeps an exact `@host_adapter_paths` ledger for the reviewed
-Ops action cohorts and first-party application action/query providers, including
-organization-admin compatibility providers. These modules admit host request
-identities and scope, translate bounded input, and delegate to domain owners.
-They are adapters on both architectural axes. Neighboring `Applications` modules
-retain their own classification; adding a module under an action directory does
-not grant adapter authority. Root-facade and cross-context row guards also apply
-to adapters.
-
-Packet binding declarations and surface DTOs are shared values. Configuration
-locking, packet-binding persistence and mission binding preparation belong to
-Management. Data Sources health/watermark observation journals and their live status rows
-belong to Data in the Data Sources context, despite their historical
-`Projections.DataSources` namespace. Their two public owner APIs record observed
-source facts; operator/dashboard composition remains read-side. The exact file
-ledger does not permit Data to call general projections or Management. Reads access domain events and
-credential references through the public owning APIs; persistence rows remain
-inside their stores. Notification recipient authorization and invitation actions
-belong to Identity in Management, while generic notification persistence remains
-Platform.
-
-The four subsystem supervisors and `Platform.RootComposition` are composition.
-`Control.ProcessNamespace` and `Runtime.ProcessNamespace` are the two explicit
-public process-address contracts. They construct validated existing-atom
-addresses and `:via` tuples, including default module-named process addresses;
-they do not start, stop or call supervised processes. Domain callers may consume
-these address contracts. This does not grant access to the supervisors or other
-composition modules. Cadence core architecture owns these contracts; review of
-changes to either constructor must preserve that value-only boundary.
-
-The exact public composition value ledger also names the compiled application
-and extension catalogs and the metadata-only application contributors: Comms,
-DerivedTelemetry, Limits, MissionCatalog, Spacecraft,
-LegacyCommsOverview and OrganizationAdmin. Their public APIs assemble typed
-contribution declarations, provider identities and validated catalog values.
-Callers consume these declarations without obtaining workflow authority. The
-mixed `TelemetryDecom` module remains Management and delegates its surface-query
-declarations to `TelemetryDecomCatalogContribution`, alongside that module's
-existing catalog/release declarations. The internal extension
-package registry remains private composition. The action contract ledger and
-provider dispatch registries are host adapters. Cadence core architecture owns
-this explicit metadata contract; effectful configuration and runtime functions
-must remain outside it.
-
-The deterministic semantic evaluator, expression/monitoring plans, state/result
-values and Mission Model plan decoder are shared Catalog services used by both
-qualification and live execution. Their exact file ledger excludes the semantic
-runtime store and commit row, which remain Runtime-owned Data persistence.
-Reuse of the pure evaluator does not grant a
-qualification workflow access to active partitions or runtime persistence.
-
-`Control.Missions` is explicit cross-context mission lifecycle assembly while
-retaining Control-plane authority. It settles the public Contact owner before
-shutdown or reconfiguration; it no longer calls the contact scheduler directly.
-Job availability is a producer-owned fact delivered through the platform event
-bus. The job store does not reference the dispatcher; a subscribing dispatcher
-claims durable queued rows and retains its safety scan for missed notifications.
-
-`ContactPlanning.FleetRunActions` and `FleetRunRepairs` belong to Contact lifecycle
-in Control, alongside `FleetPlanner` and `FleetRepairs`: they continue persisted
-execution and claim exact execution/commitment evidence before creating repair
-successors. Requirement, template, policy and proposed-run declarations retain
-Management ownership.
-
-`Reads.MissionModels.ActiveBasis` is the exact read-only adapter between Control's
-active-generation records and Management's command qualification/authoring.
-Its API returns a current revision identity, an immutable runtime basis, or a
-bounded command-catalog snapshot under the Control owner's held read transaction.
-It exposes no activation mutation, runtime process operation, or persistence row.
-Management callers retain their plane and cannot call Control services directly.
-The command evidence digest is a shared value contract; extracting the adapter
-preserves its existing deterministic bytes and lock duration. General read-model
-modules do not inherit this adapter classification. Cadence core architecture
-owns this specific read contract and its native scope/concurrency checks.
-
-Spacecraft configuration drafts, application input reconciliation, and review
-preparation belong to Management in the Applications context, under
-`Applications.SpacecraftConfiguration`. Its immutable revision rows stay private
-to that owner. `Activations.SpacecraftConfiguration` belongs to Control in the
-Catalog and activation context and admits the exact reviewed configuration in
-the activation transaction. Profile resolution remains an Identity store API;
-catalog choices and installation identities are queried through their owners.
-The existing `Reads.MissionModels.ActiveBasis` adapter also exposes an immutable
-active generation for saved-versus-active comparison and applied-state stamps.
-It grants no activation mutation or runtime process authority.
-
-`Catalog.SpacecraftConfigurationInput`, `Catalog.SpacecraftModelBindings`, and
-`Catalog.Command.Compatibility` are shared Catalog value services. They validate
-finite documents and compute deterministic command semantics without IO.
-`Control.SpacecraftModelBindings` owns activation admission and runtime model
-resolution in the Catalog context, using artifacts already parsed and compiled
-during import. `Reads.Catalog.SpacecraftUsage` assembles saved and active catalog
-bindings through public owner APIs.
-
-Telemetry ingestion may synchronously record observed source progress through
-Data Sources' public observation APIs. This is a forward dependency: Data Sources
-does not call Telemetry. The journal write result remains part of the ingestion
-result; replacing it with fire-and-forget notification would weaken failure
-semantics. Cross-context rows and Management/Control writes remain forbidden.
-
-The public mission lifecycle ingress has two exact additional orchestration
-contracts: `Contacts.Scheduler -> Control.Missions` ensures its mission owner
-exists, and `Control.MissionRecovery -> Control.Missions` restores approved active
-missions after restart. Both retain Control-plane authority; other contexts do
-not receive a general composition dependency. Owner: Cadence core architecture.
-Review by: 2026-11-20. Remove each exact entry when its caller is removed or moved
-into the mission composition owner. Events cannot replace these calls because
-the caller needs the concrete startup result before continuing.
-
-The 2026-10-20 chaos-lab review confirmed both startup calls still serve this
-purpose. These are node-local startup
-contracts; they do not establish exclusive mission ownership across replicas.
-
-## Dependency exceptions
-
-There are none. A dependency the rules reject is a modelling problem: move the
-code, add a public boundary, or change the rule in this policy in the same PR.
-
-### Scoped settings and spacecraft review
-
-`Management.Settings` is an explicit composition boundary for registered settings
-providers. `Applications.SettingsSectionDefinition` and `SettingsProvider` are
-shared public composition contracts (definition metadata and provider callbacks only); `Platform.ScopedSettings` owns generic revision storage.
-Governance owns activation requirements and Commanding owns workspace defaults.
-
-`Control.SpacecraftConfiguration` belongs to Catalog and activation. It consumes
-the public saved-configuration review and approved-activation boundaries.
-`Activations.ApprovalAdmission` validates the durable approved handoff against
-current Governance evidence within the final activation transaction. Its section
-lock precedes the generation/configuration locks. These additions preserve the
-existing context matrix and plane directions.
+Transitional pieces still in the tree and removed by node Z1: the `planes/MAP.tsv` fallback
+(`PlaneMap`), `LegacyContext` and `LegacyRowLedger` (the old path-keyed context matrix, applied only
+between files that have not moved), and `SealedFeatures`.
