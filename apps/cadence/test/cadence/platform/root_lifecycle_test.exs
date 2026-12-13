@@ -9,6 +9,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
   alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Control.Missions.MissionRuntime, as: ControlMissionRuntime
+  alias Cadence.Control.Missions.Reconciler
   alias Cadence.Control.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.Data.Runtime

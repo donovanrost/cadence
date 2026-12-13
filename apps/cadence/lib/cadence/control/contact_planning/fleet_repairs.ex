@@ -18,6 +18,7 @@ defmodule Cadence.Control.ContactPlanning.FleetRepairs do
   }
 
   alias Cadence.Control.Contacts.SingleBookings
+  alias Cadence.Management.ContactPlanning.Contracts.FleetPlanningRun
 
   @repairable_plan_states [:executing, :partially_reserved, :windows_closed, :failed]
 

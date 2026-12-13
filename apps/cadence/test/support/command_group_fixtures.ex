@@ -4,6 +4,7 @@ defmodule Cadence.CommandGroupFixtures do
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.CommandAuthoringFixtures
   alias Cadence.CommandReviewFixtures
+  alias Cadence.Control.ActivationGenerations.ActiveBindingSetRow
   alias Cadence.Control.Commanding.Groups.Validation
   alias Cadence.Control.Configuration.AuthoredVersions
   alias Cadence.Control.Contacts.ProviderReservation
