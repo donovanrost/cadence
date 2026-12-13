@@ -51,7 +51,11 @@ defmodule Cadence.Control.Contacts.ListenerOverlap do
         endpoint = ListenClaims.endpoint(configuration),
         endpoint != nil,
         direction = Map.get(path, :direction),
-        ProviderAdapters.own_listener?(binding.adapter_key, configuration, direction),
+        ProviderAdapters.own_listener?(
+          Map.get(binding, :adapter_key, :tcp_socket),
+          configuration,
+          direction
+        ),
         uniq: true,
         do: Map.put(endpoint, :direction, direction)
   end
