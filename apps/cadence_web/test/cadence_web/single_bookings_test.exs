@@ -8,6 +8,7 @@ defmodule CadenceWeb.SingleBookingsTest do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
+  alias Cadence.RootComposition
   alias Cadence.TestSupport.FakeProviderClient
   alias CadenceWeb.TestFixtures
 
@@ -156,7 +157,8 @@ defmodule CadenceWeb.SingleBookingsTest do
   end
 
   defp run_jobs do
-    for job <- Jobs.claim_jobs(100), do: JobRunner.run_job(job.job_id)
+    for job <- Jobs.claim_jobs(100),
+        do: JobRunner.run_job(RootComposition.job_runner(), job.job_id)
   end
 
   def run(request), do: :persistent_term.get({__MODULE__, :handler}).(request)

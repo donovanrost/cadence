@@ -4,7 +4,6 @@ defmodule Cadence.Platform.Jobs.Supervisor do
   use Supervisor
 
   alias Cadence.Platform.Jobs.Dispatcher
-  alias Cadence.Platform.Jobs.Runner
 
   @worker_supervisor_child_id Cadence.Platform.Jobs.WorkerSupervisor
   @dispatcher_child_id Dispatcher
@@ -48,7 +47,7 @@ defmodule Cadence.Platform.Jobs.Supervisor do
       ])
       |> Keyword.put(:name, Keyword.get(opts, :dispatcher_name, Dispatcher.default_name()))
       |> Keyword.put(:worker_supervisor, worker_supervisor)
-      |> Keyword.put(:runner, Keyword.get(opts, :runner, Runner.default()))
+      |> Keyword.put(:runner, Keyword.fetch!(opts, :runner))
 
     children = [
       Supervisor.child_spec({DynamicSupervisor, worker_supervisor_opts},

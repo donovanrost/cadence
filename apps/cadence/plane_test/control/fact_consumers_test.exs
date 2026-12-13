@@ -10,7 +10,6 @@ defmodule Cadence.Control.FactConsumersTest do
   alias Cadence.Data.Runtime.Contracts.{ProcessingResultsPersisted, TransportRecordsPersisted}
 
   test "reacts to committed runtime and contact facts without starting other planes" do
-    assert Process.whereis(Cadence.Management.Supervisor) == nil
     assert Process.whereis(Cadence.Data.Runtime.Supervisor) == nil
     assert Process.whereis(Cadence.Reads.Supervisor) == nil
     assert Process.whereis(Cadence.Platform.Repo) == nil
@@ -62,7 +61,6 @@ defmodule Cadence.Control.FactConsumersTest do
     assert :ok = Cadence.Control.Contacts.Contracts.Facts.publish(contact)
     assert_receive {:contact, ^contact}
 
-    assert Process.whereis(Cadence.Management.Supervisor) == nil
     assert Process.whereis(Cadence.Data.Runtime.Supervisor) == nil
     assert Process.whereis(Cadence.Reads.Supervisor) == nil
     assert Process.whereis(Cadence.Platform.Repo) == nil

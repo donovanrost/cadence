@@ -17,6 +17,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.AnomalyRetention do
 
   @behaviour Cadence.Platform.Retention.Contracts.Rule
 
+  alias Cadence.Data.Retention, as: DataRetention
   alias Cadence.Platform.Repo
   alias Cadence.Platform.Retention
 
@@ -32,7 +33,9 @@ defmodule Cadence.Data.Protocol.RecordArchive.AnomalyRetention do
   @impl true
   def sweep_chunk(_cursor, %DateTime{} = now, settings) do
     cutoff =
-      now |> Retention.cutoff(Retention.protocol_anomaly_days(settings)) |> DateTime.to_naive()
+      now
+      |> Retention.cutoff(DataRetention.protocol_anomaly_days(settings))
+      |> DateTime.to_naive()
 
     limit = Keyword.fetch!(settings, :chunk_rows)
 

@@ -76,7 +76,8 @@ defmodule Mix.Tasks.Cadence.Scale.Run do
         owner: self(),
         max_ms: duration * 1_000 + 120_000,
         modules: if(modules == [], do: @default_modules, else: modules),
-        questdb_exec: &RestClient.exec/1
+        questdb_exec: &RestClient.exec/1,
+        journal: journal_settings(node)
       ] ++ Keyword.take(opts, [:pre_run_host])
 
     case rpc!(node, :start, [sampler_opts]) do
@@ -206,6 +207,17 @@ defmodule Mix.Tasks.Cadence.Scale.Run do
       # dev/stack binds distribution to loopback even if DNS resolves this host elsewhere.
       :ok = :inet_db.add_host({127, 0, 0, 1}, [host])
       :ok = :inet_db.set_lookup([:file, :native])
+    end
+  end
+
+  # The ingress journal is Data's setting; the node it records is the one being sampled.
+  defp journal_settings(node) do
+    case :rpc.call(node, Application, :get_env, [:cadence, :ingress_journal, []], 60_000) do
+      {:badrpc, reason} ->
+        Mix.raise("Could not read the journal settings on #{node}: #{inspect(reason)}")
+
+      settings ->
+        Keyword.take(settings, [:enabled?, :durability])
     end
   end
 

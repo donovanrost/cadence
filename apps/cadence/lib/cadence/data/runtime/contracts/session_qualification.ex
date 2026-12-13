@@ -6,6 +6,8 @@ defmodule Cadence.Data.Runtime.Contracts.SessionQualification do
   that validates actual external evidence against the exact session basis. An
   implementation must not accept a configuration flag as proof of authority.
   These callbacks must be bounded and must not call the session gate recursively.
+
+  Inversion (DEC-SP-4): config :cadence, :uplink_session_policy
   """
 
   @callback verify_fencing(map(), map()) :: :ok | {:error, term()}

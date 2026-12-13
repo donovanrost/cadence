@@ -24,6 +24,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.FileSystem.Retention do
 
   @behaviour Cadence.Platform.Retention.Contracts.Rule
 
+  alias Cadence.Data.Retention, as: DataRetention
   alias Cadence.Platform.Repo
   alias Cadence.Platform.Retention
   alias Cadence.Platform.SegmentArchive
@@ -43,7 +44,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.FileSystem.Retention do
 
   @impl true
   def sweep_chunk(nil, %DateTime{} = now, settings) do
-    cutoff = now |> Retention.cutoff(Retention.protocol_archive_days(settings)) |> naive()
+    cutoff = now |> Retention.cutoff(DataRetention.protocol_archive_days(settings)) |> naive()
     limit = Keyword.fetch!(settings, :chunk_segments)
 
     %{rows: rows} =
@@ -67,7 +68,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.FileSystem.Retention do
   end
 
   def sweep_chunk({:orphans, position}, %DateTime{} = now, settings) do
-    cutoff_date = now |> Retention.cutoff(Retention.protocol_archive_days(settings)) |> date()
+    cutoff_date = now |> Retention.cutoff(DataRetention.protocol_archive_days(settings)) |> date()
     limit = Keyword.fetch!(settings, :chunk_rows)
 
     case orphan_chunk(position, Date.add(cutoff_date, -@day_margin), limit) do

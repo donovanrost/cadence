@@ -22,6 +22,7 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.Repo
+  alias Cadence.RootComposition
 
   @organization_id "org-dispatcher"
   @mission_id "mission-dispatcher"
@@ -385,7 +386,10 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
 
     assert [claimed_job] = Jobs.claim_jobs(1)
     assert claimed_job.job_id == queued_job.job_id
-    assert {:ok, completed_job} = JobRunner.run_job(queued_job.job_id)
+
+    assert {:ok, completed_job} =
+             JobRunner.run_job(RootComposition.job_runner(), queued_job.job_id)
+
     assert completed_job.status == :completed
 
     assert {:ok, completed_run} =

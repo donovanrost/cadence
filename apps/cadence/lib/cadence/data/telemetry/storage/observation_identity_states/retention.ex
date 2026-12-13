@@ -10,7 +10,7 @@ defmodule Cadence.Data.Telemetry.Storage.ObservationIdentityStates.Retention do
   decision.
 
   **The cutoff** is the later of two windows before `now`, so a state goes only when both have
-  passed: the observation retention (`Cadence.Platform.Retention.observation_days/0`, the
+  passed: the observation retention (`Cadence.Data.Retention.observation_days/0`, the
   window the observation store keeps the observation) and the re-delivery window (the journal's
   retention after settlement plus `identity_state_settlement_allowance_hours`, 24: a pass's
   observations settle within a day).
@@ -34,6 +34,7 @@ defmodule Cadence.Data.Telemetry.Storage.ObservationIdentityStates.Retention do
 
   @behaviour Cadence.Platform.Retention.Contracts.Rule
 
+  alias Cadence.Data.Retention, as: DataRetention
   alias Cadence.Platform.Repo
   alias Cadence.Platform.Retention
 
@@ -57,10 +58,10 @@ defmodule Cadence.Data.Telemetry.Storage.ObservationIdentityStates.Retention do
   @doc "The instant a state must be last seen before to go: the earlier of the two windows."
   @spec cutoff(DateTime.t(), keyword()) :: DateTime.t()
   def cutoff(%DateTime{} = now, settings \\ Retention.settings()) do
-    store_ms = Retention.observation_days() * 86_400_000
+    store_ms = DataRetention.observation_days() * 86_400_000
 
     redelivery_ms =
-      Retention.journal_retention_ms() +
+      DataRetention.journal_retention_ms() +
         settings[:identity_state_settlement_allowance_hours] * 3_600_000
 
     # Whole seconds; rounding down only makes the cutoff earlier (keeps more).

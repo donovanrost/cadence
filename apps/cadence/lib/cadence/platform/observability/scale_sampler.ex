@@ -41,7 +41,9 @@ defmodule Cadence.Platform.Observability.ScaleSampler do
   `:questdb_tables` (`Storage` defaults), `:postgres` (true; false where there's no database to
   ask), `:questdb_exec` (a `sql -> result` function for QuestDB; no QuestDB probes without it),
   `:owner` (a pid; the sampler stops when it goes down), `:max_ms` (required: a hard stop),
-  and `:pre_run_host` (the dedicated runner's settle result from before the workload).
+  `:pre_run_host` (the dedicated runner's settle result from before the workload) and `:journal`
+  (the node's ingress journal settings, `enabled?` and `durability`, recorded in the summary; Data
+  owns them, so the runner passes them in).
   """
   @spec start(keyword()) :: GenServer.on_start()
   def start(opts), do: GenServer.start(__MODULE__, opts, name: __MODULE__)
@@ -75,6 +77,7 @@ defmodule Cadence.Platform.Observability.ScaleSampler do
         pg_tables: Keyword.get(opts, :postgres_tables, Storage.default_postgres_tables()),
         qdb_tables: Keyword.get(opts, :questdb_tables, Storage.default_questdb_tables()),
         pre_run_host: Keyword.get(opts, :pre_run_host, :local),
+        journal: Keyword.get(opts, :journal, []),
         wall_time_was_on?: :erlang.system_flag(:scheduler_wall_time, true),
         owner: Keyword.get(opts, :owner),
         rows: []
@@ -294,7 +297,7 @@ defmodule Cadence.Platform.Observability.ScaleSampler do
 
   # What makes two runs comparable; the git sha is added by the runner.
   defp meta(state) do
-    journal = Application.get_env(:cadence, :ingress_journal, [])
+    journal = state.journal
 
     %{
       node: node(),

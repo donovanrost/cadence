@@ -13,7 +13,7 @@ defmodule Cadence.Management.BootIsolationTest do
     BootIsolation.assert_running([:platform, :management])
     BootIsolation.assert_not_running([:data, :control, :reads])
 
-    # Management owns no process of its own yet (the throttle and the cache are Platform's).
-    assert BootIsolation.child_ids(Cadence.Management.Supervisor) == []
+    # Management starts nothing of its own: the throttle and the cache are Platform's.
+    assert BootIsolation.supervisors(:management) == []
   end
 end

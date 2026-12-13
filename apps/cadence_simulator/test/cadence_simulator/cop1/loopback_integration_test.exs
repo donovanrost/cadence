@@ -19,6 +19,7 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding, TransportBinding}
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
+  alias Cadence.RootComposition
   alias Cadence.SessionTestSupport
   alias CadenceSimulator.COP1.LoopbackPeer
 
@@ -276,7 +277,10 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
 
     assert [claimed_job] = Jobs.claim_jobs(1)
     assert claimed_job.job_id == queued_job.job_id
-    assert {:ok, completed_job} = JobRunner.run_job(queued_job.job_id)
+
+    assert {:ok, completed_job} =
+             JobRunner.run_job(RootComposition.job_runner(), queued_job.job_id)
+
     assert completed_job.status == :completed
 
     assert {:ok, completed_run} =

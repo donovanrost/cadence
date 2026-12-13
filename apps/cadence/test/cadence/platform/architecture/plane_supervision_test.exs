@@ -3,7 +3,6 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
 
   @plane_supervisors [
     Cadence.Platform.Supervisor,
-    Cadence.Management.Supervisor,
     Cadence.Data.Runtime.Supervisor,
     Cadence.Control.Supervisor,
     Cadence.Reads.Supervisor,

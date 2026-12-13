@@ -8,7 +8,6 @@ defmodule Cadence.Data.Runtime.ReplaySessionTest do
   alias Cadence.MissionModelFixtures
 
   test "processes a bounded replay without management, control, projections, or Repo" do
-    assert Process.whereis(Cadence.Management.Supervisor) == nil
     assert Process.whereis(Cadence.Control.Supervisor) == nil
     assert Process.whereis(Cadence.Reads.Supervisor) == nil
     assert Process.whereis(Cadence.Platform.Repo) == nil
@@ -57,7 +56,6 @@ defmodule Cadence.Data.Runtime.ReplaySessionTest do
              timer_events: []
            }
 
-    assert Process.whereis(Cadence.Management.Supervisor) == nil
     assert Process.whereis(Cadence.Control.Supervisor) == nil
     assert Process.whereis(Cadence.Reads.Supervisor) == nil
     assert Process.whereis(Cadence.Platform.Repo) == nil

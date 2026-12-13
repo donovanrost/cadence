@@ -15,6 +15,7 @@ defmodule Cadence.Data.Telemetry.LatestValuesTest do
   alias Cadence.Data.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Data.Telemetry.CurrentValueStore.Postgres.TelemetryLatestValueRow
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.RootComposition
   alias Cadence.Telemetry.PacketDefinition
 
   test "rebuilds the latest-value projection from canonical telemetry samples" do
@@ -331,7 +332,9 @@ defmodule Cadence.Data.Telemetry.LatestValuesTest do
     assert claimed_job.job_id == queued_job.job_id
     assert claimed_job.run_id == rebuild_run.rebuild_run_id
 
-    assert {:ok, rebuild_job} = JobRunner.run_job(claimed_job.job_id)
+    assert {:ok, rebuild_job} =
+             JobRunner.run_job(RootComposition.job_runner(), claimed_job.job_id)
+
     assert rebuild_job.status == :completed
 
     assert {:ok, completed_run} = LatestValues.fetch_run(rebuild_run.rebuild_run_id)

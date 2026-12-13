@@ -16,8 +16,8 @@ defmodule Cadence.Data.Protocol.RecordArchive.Quarantine do
   alias Cadence.Data.Protocol.RecordArchive.FileSystem
   alias Cadence.Data.Protocol.RecordArchive.FileSystem.PoisonIsolation
   alias Cadence.Data.Protocol.RecordArchive.Quarantine.{EntryRow, ResolutionRow}
+  alias Cadence.Data.Retention, as: DataRetention
   alias Cadence.Platform.Repo
-  alias Cadence.Platform.Retention
 
   @max_entries_per_mission 10_000
   @max_error_bytes 300
@@ -123,7 +123,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.Quarantine do
       |> Enum.map(&(&1.receipt_time || &1.first_seen_at))
       |> Enum.max(DateTime)
 
-    DateTime.add(newest, Retention.quarantine_entry_days() * 86_400, :second)
+    DateTime.add(newest, DataRetention.quarantine_entry_days() * 86_400, :second)
   end
 
   @doc "A quarantined entry as the writer built it."

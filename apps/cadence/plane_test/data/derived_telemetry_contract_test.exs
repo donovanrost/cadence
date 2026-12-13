@@ -4,7 +4,6 @@ defmodule Cadence.DerivedTelemetryContractTest do
   alias Cadence.Data.DerivedTelemetry
 
   test "data-plane evaluation requires an exact definition snapshot" do
-    assert Process.whereis(Cadence.Management.Supervisor) == nil
     assert Process.whereis(Cadence.Control.Supervisor) == nil
     assert Process.whereis(Cadence.Platform.Repo) == nil
 

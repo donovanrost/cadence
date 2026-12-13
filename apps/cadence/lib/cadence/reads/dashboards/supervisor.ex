@@ -14,6 +14,8 @@ defmodule Cadence.Reads.Dashboards.Supervisor do
 
   use Supervisor
 
+  alias Cadence.Reads.Composition
+
   alias Cadence.Reads.Dashboards.{
     RuntimeCache,
     RuntimeComposition,
@@ -21,30 +23,28 @@ defmodule Cadence.Reads.Dashboards.Supervisor do
     SourceCircuitBreaker
   }
 
-  alias Cadence.RootComposition
-
   @doc false
   def child_spec(opts) do
-    composition = root_composition(opts)
+    composition = composition(opts)
 
     %{
       id: composition.dashboards_supervisor_name,
-      start: {__MODULE__, :start_link, [Keyword.put(opts, :root_composition, composition)]},
+      start: {__MODULE__, :start_link, [Keyword.put(opts, :composition, composition)]},
       type: :supervisor
     }
   end
 
   @doc false
   def start_link(opts \\ []) do
-    composition = root_composition(opts)
-    opts = Keyword.put(opts, :root_composition, composition)
+    composition = composition(opts)
+    opts = Keyword.put(opts, :composition, composition)
 
     Supervisor.start_link(__MODULE__, opts, name: composition.dashboards_supervisor_name)
   end
 
   @impl true
   def init(opts) do
-    composition = root_composition(opts)
+    composition = composition(opts)
     dashboard_runtime = composition.dashboard_runtime_composition
 
     children =
@@ -65,7 +65,7 @@ defmodule Cadence.Reads.Dashboards.Supervisor do
 
   defp fact_consumer_children(
          %RuntimeComposition{} = dashboard_runtime,
-         %RootComposition{} = root
+         %Composition{} = root
        ) do
     if dashboard_runtime.runtime_invalidation? do
       [
@@ -88,10 +88,10 @@ defmodule Cadence.Reads.Dashboards.Supervisor do
     end
   end
 
-  defp root_composition(opts) do
-    case Keyword.fetch(opts, :root_composition) do
-      {:ok, %RootComposition{} = composition} -> composition
-      :error -> RootComposition.from_application([])
+  defp composition(opts) do
+    case Keyword.fetch(opts, :composition) do
+      {:ok, %Composition{} = composition} -> composition
+      :error -> Composition.from_application([])
     end
   end
 end

@@ -10,6 +10,7 @@ defmodule Cadence.Data.DerivedTelemetryTest do
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.RootComposition
   alias Cadence.Semantics.Derived.Definition
   alias Cadence.Telemetry.PacketDefinition
 
@@ -77,7 +78,9 @@ defmodule Cadence.Data.DerivedTelemetryTest do
     assert claimed_job.job_id == queued_job.job_id
     assert claimed_job.run_id == run.derived_run_id
 
-    assert {:ok, completed_job} = JobRunner.run_job(claimed_job.job_id)
+    assert {:ok, completed_job} =
+             JobRunner.run_job(RootComposition.job_runner(), claimed_job.job_id)
+
     assert completed_job.status == :completed
     assert completed_job.job_type == :derived_telemetry_evaluation
     assert completed_job.attempt_count == 1

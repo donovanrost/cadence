@@ -6,8 +6,8 @@ defmodule Cadence.Data.Runtime.Supervisor do
   alias Cadence.Data.IngressArchive
   alias Cadence.Data.Protocol.RecordArchive
   alias Cadence.Platform.Missions
-  alias Cadence.RootComposition
 
+  alias Cadence.Data.Composition
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.Contracts.SessionQualification
   alias Cadence.Data.Runtime.{ProfileAcceptor, SessionReadiness}
@@ -15,26 +15,26 @@ defmodule Cadence.Data.Runtime.Supervisor do
   alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Storage}
 
   def child_spec(opts) do
-    composition = root_composition(opts)
+    composition = composition(opts)
     process_namespace = process_namespace(opts, composition)
 
     %{
       id: process_namespace.root_supervisor,
-      start: {__MODULE__, :start_link, [Keyword.put(opts, :root_composition, composition)]},
+      start: {__MODULE__, :start_link, [Keyword.put(opts, :composition, composition)]},
       type: :supervisor
     }
   end
 
   def start_link(opts \\ []) do
-    composition = root_composition(opts)
-    opts = Keyword.put(opts, :root_composition, composition)
+    composition = composition(opts)
+    opts = Keyword.put(opts, :composition, composition)
     process_namespace = process_namespace(opts, composition)
     Supervisor.start_link(__MODULE__, opts, name: process_namespace.root_supervisor)
   end
 
   @impl true
   def init(opts) do
-    composition = root_composition(opts)
+    composition = composition(opts)
     policies = persistence_policies(opts, composition)
     process_namespace = process_namespace(opts, composition)
 
@@ -110,18 +110,18 @@ defmodule Cadence.Data.Runtime.Supervisor do
     end
   end
 
-  defp profiler_children(_opts, _policies, %RootComposition{profiler: :disabled}), do: []
+  defp profiler_children(_opts, _policies, %Composition{profiler: :disabled}), do: []
 
-  defp profiler_children(opts, policies, %RootComposition{} = composition) do
+  defp profiler_children(opts, policies, %Composition{} = composition) do
     [{Cadence.Data.Telemetry.Profiler, profiler_child_opts(opts, policies, composition)}]
   end
 
   # The in-memory health view of the runtime's schedulers and dispatchers: a data process.
-  defp runtime_health_children(%RootComposition{} = composition),
+  defp runtime_health_children(%Composition{} = composition),
     do: [{Cadence.Data.Telemetry.RuntimeHealth, composition.runtime_health_child_opts}]
 
   # Keeps the latest-value projection in step with the observation identity selections (Z1r).
-  defp telemetry_fact_consumer_children(%RootComposition{} = composition),
+  defp telemetry_fact_consumer_children(%Composition{} = composition),
     do: [{Cadence.Data.Telemetry.FactConsumer, composition.telemetry_fact_consumer_opts}]
 
   defp telemetry_backend_children(policies) do
@@ -143,7 +143,7 @@ defmodule Cadence.Data.Runtime.Supervisor do
     |> Enum.reject(&is_nil/1)
   end
 
-  defp persistence_policies(_opts, %RootComposition{} = composition) do
+  defp persistence_policies(_opts, %Composition{} = composition) do
     %{
       current_value_store: composition.current_value_store_policy,
       telemetry_storage: composition.telemetry_storage_policy,
@@ -155,7 +155,7 @@ defmodule Cadence.Data.Runtime.Supervisor do
     }
   end
 
-  defp profiler_child_opts(_opts, policies, %RootComposition{} = composition) do
+  defp profiler_child_opts(_opts, policies, %Composition{} = composition) do
     composition.profiler_child_opts
     |> Keyword.put(:ingress_archive_policy, policies.ingress_archive)
     |> Keyword.put(:record_archive_policy, policies.record_archive)
@@ -165,7 +165,7 @@ defmodule Cadence.Data.Runtime.Supervisor do
          opts,
          policies,
          process_namespace,
-         %RootComposition{} = composition
+         %Composition{} = composition
        ) do
     opts
     |> Keyword.get(:mission_runtime_opts, [])
@@ -178,12 +178,12 @@ defmodule Cadence.Data.Runtime.Supervisor do
     |> Keyword.put(:profiler, composition.profiler)
   end
 
-  defp process_namespace(_opts, %RootComposition{} = composition),
+  defp process_namespace(_opts, %Composition{} = composition),
     do: composition.runtime_process_namespace
 
-  defp root_composition(opts) do
-    case Keyword.fetch(opts, :root_composition) do
-      {:ok, %RootComposition{} = composition} ->
+  defp composition(opts) do
+    case Keyword.fetch(opts, :composition) do
+      {:ok, %Composition{} = composition} ->
         composition
 
       :error ->
@@ -209,7 +209,7 @@ defmodule Cadence.Data.Runtime.Supervisor do
           |> copy_option(opts, :persistence_policy, :runtime_persistence_policy)
           |> copy_option(opts, :ingress_archive_consumer_policy)
 
-        RootComposition.from_application(compatibility_opts)
+        Composition.from_application(compatibility_opts)
     end
   end
 

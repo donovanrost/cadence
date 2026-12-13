@@ -2,17 +2,70 @@ import Config
 
 config :opentelemetry, traces_exporter: :none
 
+# Composition (the root's config): the values a lower layer reads through a documented port
+# (DEC-SP-4, `Inversion (DEC-SP-4): config :cadence, :<key>` in the port's moduledoc) but whose
+# implementation lives in a higher layer. Only this file names those modules; a lower layer's own
+# test config names a test double instead.
+#
 # Uplink sessions are qualified only by signed provider attestations (#44 D2); without
-# provider evidence a session stays blocked (fencing_unproven).
+# provider evidence a session stays blocked (fencing_unproven). Data reads it, Control owns it.
 config :cadence, :uplink_session_policy, Cadence.Control.UplinkQualification.Session
-# #499: a tightening of a mission's approval setting suspends grants approved by one person.
 # Provider ephemeris pairs: one statement over several features' tables, so Reads owns it
-# (DEC-SP-4; Cadence.Control.Ephemeris.Contracts.Pairs).
+# (Cadence.Control.Ephemeris.Contracts.Pairs).
 config :cadence, :ephemeris_pairs, Cadence.Reads.Ephemeris.Pairs
 # The delivery listener's generations check: one statement over four management features' tables,
-# owned by Reads (DEC-SP-4; ProviderDeliveryCredentials.Contracts.Generations).
+# owned by Reads (ProviderDeliveryCredentials.Contracts.Generations).
 config :cadence, :provider_delivery_generations, Cadence.Reads.ProviderDeliveryGenerations
+# #499: a tightening of a mission's approval setting suspends grants approved by one person.
 config :cadence, :approval_tightening, Cadence.Management.PlanningPolicies.GrantSuspension
+# Which spacecraft have had traffic, for the archive HOLD (#49/#50).
+config :cadence, :spacecraft_traffic, Cadence.Control.Configuration.SpacecraftTraffic
+# Which other missions of the organization fly a SCID through a shared provider account, for
+# the same-SCID HOLD (ux U81 §1).
+config :cadence, :scid_sharing, Cadence.Control.Configuration.ScidSharing
+# What still uses a transport or ground station, for the archive refusal (ux U82).
+config :cadence, :config_users, Cadence.Control.Configuration.ConfigUsers
+# The withdrawal behind a :withdrawn pin, named by C1 (E2, #546).
+config :cadence, :withdrawn_decisions, Cadence.Control.ModelPromotion.WithdrawnPins
+# The mission's catalog points for the derived_telemetry kind's checks (#77), so governance has no
+# compile-time edge to projections.
+config :cadence, :derived_point_catalog, Cadence.Reads.PointCatalog
+# The extension catalog (the root) the planes and Reads ask for algorithms, adapter policy and
+# installed applications, through Cadence.Platform.ExtensionPorts.
+config :cadence, :extension_ports, Cadence.ExtensionCatalog
+
+# The durable job handlers, by job type (Cadence.Platform.Jobs.Handler). Each layer declares its
+# own; the root merges them in dependency order (Cadence.RootComposition.job_handlers/0).
+config :cadence, :management_job_handlers, %{
+  catalog_import_run: {Cadence.Management.Catalog, :execute_enqueued_run}
+}
+
+config :cadence, :data_job_handlers, %{
+  telemetry_latest_value_rebuild: {Cadence.Data.Telemetry.LatestValues, :execute_enqueued_run},
+  derived_telemetry_evaluation: {Cadence.Data.DerivedTelemetry, :execute_enqueued_run},
+  derived_telemetry_latest_value_rebuild:
+    {Cadence.Data.DerivedTelemetry.LatestValues, :execute_enqueued_run},
+  telemetry_limit_evaluation: {Cadence.Data.Limits, :execute_enqueued_run},
+  telemetry_latest_limit_state_refresh:
+    {Cadence.Data.Limits.LatestStates, :execute_enqueued_refresh_run},
+  telemetry_latest_limit_state_rebuild: {Cadence.Data.Limits.LatestStates, :execute_enqueued_run}
+}
+
+config :cadence, :control_job_handlers, %{
+  contact_schedule_operation:
+    {Cadence.Control.Contacts.ScheduleOperations, :execute_enqueued_run},
+  replay_telemetry_scope: {Cadence.Control.Replay, :execute_enqueued_run},
+  managed_questdb_provisioning:
+    {Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs, :execute_enqueued_run},
+  tsdb_backend_lifecycle:
+    {Cadence.Control.DataSources.TSDBBackendLifecycleJobs, :execute_enqueued_run},
+  pass_prediction: {Cadence.Control.PassPrediction, :execute_enqueued_run},
+  ephemeris_upload: {Cadence.Control.Providers.EphemerisUploads, :execute_enqueued_run}
+}
+
+config :cadence, :reads_job_handlers, %{
+  mission_event_rebuild: {Cadence.Reads.MissionEvents.Projection, :execute_enqueued_run}
+}
 
 config :logger, :default_formatter,
   metadata: [
@@ -79,19 +132,6 @@ config :cadence,
     # Derived: handled APIDs HOLDs (L22).
     Cadence.Management.Spacecraft.ConfigKinds.ApidCompatibility
   ],
-  # Which spacecraft have had traffic, for the archive HOLD (#49/#50).
-  spacecraft_traffic: Cadence.Control.Configuration.SpacecraftTraffic,
-  # Which other missions of the organization fly a SCID through a shared provider account, for
-  # the same-SCID HOLD (ux U81 §1).
-  scid_sharing: Cadence.Control.Configuration.ScidSharing,
-  # What still uses a transport or ground station, for the archive refusal (ux U82).
-  config_users: Cadence.Control.Configuration.ConfigUsers,
-  # The mission's catalog points for the derived_telemetry kind's checks (#77), configured so
-  # governance has no compile-time edge to projections.
-  derived_point_catalog: Cadence.Reads.PointCatalog,
-  # The extension catalog (composition) the planes and Reads ask for algorithms, adapter policy
-  # and installed applications, through Cadence.Platform.ExtensionPorts.
-  extension_ports: Cadence.ExtensionCatalog,
   # Catalog revision lookup for profile/override catalog changes (#36/#65), configured so the
   # spacecraft kinds have no compile-time edge to the catalog context.
   catalog_revisions: Cadence.Management.Catalog,
@@ -99,8 +139,6 @@ config :cadence,
   catalog_apids: Cadence.Management.CatalogApids,
   # D3's composition pin rules (#544) for the profile and override kinds, configured likewise.
   composition_pins: Cadence.Management.MissionModels.CompositionPin,
-  # The withdrawal behind a :withdrawn pin, named by C1 (E2, #546), configured likewise.
-  withdrawn_decisions: Cadence.Control.ModelPromotion.WithdrawnPins,
   # Builds runtime activations for profile-framed change-set applies (DECISIONS #36).
   configuration_generation: Cadence.Control.Configuration.Generation,
   ecto_repos: [Cadence.Platform.Repo],
@@ -285,5 +323,4 @@ config :cadence,
   command_verifier_scheduler: [enabled: true, safety_poll_interval_ms: 60_000],
   generators: [timestamp_type: :utc_datetime_usec]
 
-import_config "job_handlers.exs"
 import_config "#{config_env()}.exs"

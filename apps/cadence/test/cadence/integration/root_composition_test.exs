@@ -16,98 +16,143 @@ defmodule Cadence.Integration.RootCompositionTest do
     end
   end
 
+  test "the root builds one composition per layer and passes the lower layers' values up" do
+    composition = composition(:alpha)
+
+    assert %Cadence.Platform.Composition{} = composition.platform
+    assert %Cadence.Data.Composition{} = composition.data
+    assert %Cadence.Control.Composition{} = composition.control
+    assert %Cadence.Reads.Composition{} = composition.reads
+
+    assert composition.control.runtime_process_namespace ==
+             composition.data.runtime_process_namespace
+
+    assert composition.control.uplink_session_policy == composition.data.uplink_session_policy
+    assert composition.reads.event_bus == composition.platform.event_bus
+
+    assert composition.reads.dashboard_runtime_composition.telemetry_storage_policy ==
+             composition.data.telemetry_storage_policy
+  end
+
+  test "each layer declares its job handlers under its own key and the root merges them" do
+    layers = [
+      :management_job_handlers,
+      :data_job_handlers,
+      :control_job_handlers,
+      :reads_job_handlers
+    ]
+
+    declared = Enum.map(layers, &Application.fetch_env!(:cadence, &1))
+
+    assert Enum.all?(declared, &(map_size(&1) > 0))
+    assert RootComposition.job_handlers() == Enum.reduce(declared, %{}, &Map.merge(&2, &1))
+
+    assert map_size(RootComposition.job_handlers()) ==
+             declared |> Enum.map(&map_size/1) |> Enum.sum()
+
+    assert %{handlers: handlers} = RootComposition.job_runner()
+    assert handlers == RootComposition.job_handlers()
+  end
+
   test "two explicit compositions retain distinct process and storage ownership" do
     alpha = composition(:alpha)
     bravo = composition(:bravo)
 
-    assert alpha.event_bus == __MODULE__.AlphaEventBus
-    assert bravo.event_bus == __MODULE__.BravoEventBus
-    assert alpha.event_bus_child_opts[:name] == alpha.event_bus
-    assert bravo.event_bus_child_opts[:name] == bravo.event_bus
-    assert alpha.profiler == __MODULE__.AlphaProfiler
-    assert bravo.profiler == __MODULE__.BravoProfiler
+    assert alpha.platform.event_bus == __MODULE__.AlphaEventBus
+    assert bravo.platform.event_bus == __MODULE__.BravoEventBus
+    assert alpha.platform.event_bus_child_opts[:name] == alpha.platform.event_bus
+    assert bravo.platform.event_bus_child_opts[:name] == bravo.platform.event_bus
+    assert alpha.data.profiler == __MODULE__.AlphaProfiler
+    assert bravo.data.profiler == __MODULE__.BravoProfiler
 
-    assert alpha.ingress_archive_policy.backend_opts[:base_path] ==
+    assert alpha.data.ingress_archive_policy.backend_opts[:base_path] ==
              "/tmp/cadence-root-composition-alpha/ingress"
 
-    assert bravo.ingress_archive_policy.backend_opts[:base_path] ==
+    assert bravo.data.ingress_archive_policy.backend_opts[:base_path] ==
              "/tmp/cadence-root-composition-bravo/ingress"
 
-    assert alpha.record_archive_policy.backend_opts[:base_path] ==
+    assert alpha.data.record_archive_policy.backend_opts[:base_path] ==
              "/tmp/cadence-root-composition-alpha/records"
 
-    assert bravo.record_archive_policy.backend_opts[:base_path] ==
+    assert bravo.data.record_archive_policy.backend_opts[:base_path] ==
              "/tmp/cadence-root-composition-bravo/records"
 
-    assert alpha.current_value_store_policy.backend_opts[:table_name] ==
+    assert alpha.data.current_value_store_policy.backend_opts[:table_name] ==
              :cadence_root_composition_alpha_current_values
 
-    assert bravo.current_value_store_policy.backend_opts[:table_name] ==
+    assert bravo.data.current_value_store_policy.backend_opts[:table_name] ==
              :cadence_root_composition_bravo_current_values
 
-    assert alpha.history_store_policy.backend_opts[:table_name] ==
+    assert alpha.data.history_store_policy.backend_opts[:table_name] ==
              :cadence_root_composition_alpha_history
 
-    assert bravo.history_store_policy.backend_opts[:table_name] ==
+    assert bravo.data.history_store_policy.backend_opts[:table_name] ==
              :cadence_root_composition_bravo_history
 
-    assert alpha.runtime_persistence_policy.event_bus == alpha.event_bus
-    assert bravo.runtime_persistence_policy.event_bus == bravo.event_bus
-    assert alpha.runtime_persistence_policy.ingress_archive == alpha.ingress_archive_policy
-    assert bravo.runtime_persistence_policy.record_archive == bravo.record_archive_policy
+    assert alpha.data.runtime_persistence_policy.event_bus == alpha.platform.event_bus
+    assert bravo.data.runtime_persistence_policy.event_bus == bravo.platform.event_bus
 
-    assert alpha.ingress_archive_consumer_policy.archive_policy ==
-             alpha.ingress_archive_policy
+    assert alpha.data.runtime_persistence_policy.ingress_archive ==
+             alpha.data.ingress_archive_policy
 
-    assert alpha.telemetry_storage_policy.current_value_store_policy ==
-             alpha.current_value_store_policy
+    assert bravo.data.runtime_persistence_policy.record_archive ==
+             bravo.data.record_archive_policy
 
-    assert bravo.telemetry_storage_policy.current_value_store_policy ==
-             bravo.current_value_store_policy
+    assert alpha.data.ingress_archive_consumer_policy.archive_policy ==
+             alpha.data.ingress_archive_policy
 
-    assert RuntimeCache.server(alpha.dashboard_runtime_composition.runtime_cache) ==
+    assert alpha.data.telemetry_storage_policy.current_value_store_policy ==
+             alpha.data.current_value_store_policy
+
+    assert bravo.data.telemetry_storage_policy.current_value_store_policy ==
+             bravo.data.current_value_store_policy
+
+    assert RuntimeCache.server(alpha.reads.dashboard_runtime_composition.runtime_cache) ==
              __MODULE__.AlphaDashboardCache
 
-    assert RuntimeCache.server(bravo.dashboard_runtime_composition.runtime_cache) ==
+    assert RuntimeCache.server(bravo.reads.dashboard_runtime_composition.runtime_cache) ==
              __MODULE__.BravoDashboardCache
 
-    assert alpha.control_contact_fact_consumer_opts[:event_bus] == alpha.event_bus
-    assert bravo.projections_runtime_fact_consumer_opts[:event_bus] == bravo.event_bus
+    assert alpha.control.control_contact_fact_consumer_opts[:event_bus] ==
+             alpha.platform.event_bus
 
-    assert alpha.control_contact_fact_consumer_opts[:name] ==
-             alpha.control_process_namespace.contact_fact_consumer
+    assert bravo.reads.projections_runtime_fact_consumer_opts[:event_bus] ==
+             bravo.platform.event_bus
 
-    assert alpha.control_contact_fact_consumer_opts[:process_namespace] ==
-             alpha.command_process_namespace
+    assert alpha.control.control_contact_fact_consumer_opts[:name] ==
+             alpha.control.control_process_namespace.contact_fact_consumer
 
-    assert bravo.control_contact_fact_consumer_opts[:process_namespace] ==
-             bravo.command_process_namespace
+    assert alpha.control.control_contact_fact_consumer_opts[:process_namespace] ==
+             alpha.control.command_process_namespace
 
-    assert alpha.control_runtime_fact_consumer_opts[:process_namespace] ==
-             alpha.command_process_namespace
+    assert bravo.control.control_contact_fact_consumer_opts[:process_namespace] ==
+             bravo.control.command_process_namespace
 
-    assert bravo.control_runtime_fact_consumer_opts[:process_namespace] ==
-             bravo.command_process_namespace
+    assert alpha.control.control_runtime_fact_consumer_opts[:process_namespace] ==
+             alpha.control.command_process_namespace
 
-    assert bravo.control_runtime_fact_consumer_opts[:name] ==
-             bravo.control_process_namespace.runtime_fact_consumer
+    assert bravo.control.control_runtime_fact_consumer_opts[:process_namespace] ==
+             bravo.control.command_process_namespace
 
-    assert alpha.command_dispatch_supervisor_child_opts[:process_namespace] ==
-             alpha.command_process_namespace
+    assert bravo.control.control_runtime_fact_consumer_opts[:name] ==
+             bravo.control.control_process_namespace.runtime_fact_consumer
 
-    assert bravo.command_verifier_scheduler_child_opts[:process_namespace] ==
-             bravo.command_process_namespace
+    assert alpha.control.command_dispatch_supervisor_child_opts[:process_namespace] ==
+             alpha.control.command_process_namespace
 
-    assert alpha.command_verifier_scheduler_child_opts[:name] ==
-             alpha.command_process_namespace.verifier_scheduler
+    assert bravo.control.command_verifier_scheduler_child_opts[:process_namespace] ==
+             bravo.control.command_process_namespace
 
-    assert bravo.command_verifier_scheduler_child_opts[:name] ==
-             bravo.command_process_namespace.verifier_scheduler
+    assert alpha.control.command_verifier_scheduler_child_opts[:name] ==
+             alpha.control.command_process_namespace.verifier_scheduler
 
-    assert alpha.ingress_journal_policy.file_system_opts[:base_path] ==
+    assert bravo.control.command_verifier_scheduler_child_opts[:name] ==
+             bravo.control.command_process_namespace.verifier_scheduler
+
+    assert alpha.data.ingress_journal_policy.file_system_opts[:base_path] ==
              "/tmp/cadence-root-composition-alpha/journal"
 
-    assert bravo.ingress_journal_policy.file_system_opts[:base_path] ==
+    assert bravo.data.ingress_journal_policy.file_system_opts[:base_path] ==
              "/tmp/cadence-root-composition-bravo/journal"
 
     incompatible_dashboard =

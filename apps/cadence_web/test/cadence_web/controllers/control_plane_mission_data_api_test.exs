@@ -14,6 +14,7 @@ defmodule CadenceWeb.ControlPlaneMissionDataApiTest do
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Platform.Organizations.Contracts.Organization
+  alias Cadence.RootComposition
   alias Cadence.Semantics.MissionModelPlanDecoder
   alias CadenceWeb.TestFixtures
 
@@ -197,7 +198,9 @@ defmodule CadenceWeb.ControlPlaneMissionDataApiTest do
 
     assert %{"data" => %{"import_run_id" => import_run_id}} = json_response(import_conn, 202)
     assert [claimed_job] = Jobs.claim_jobs(1)
-    assert {:ok, _completed_job} = JobRunner.run_job(claimed_job.job_id)
+
+    assert {:ok, _completed_job} =
+             JobRunner.run_job(RootComposition.job_runner(), claimed_job.job_id)
 
     assert {:ok, %{result_document: result_document}} =
              Catalog.fetch_import_run(organization_id, mission_id, import_run_id)

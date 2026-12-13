@@ -3,32 +3,32 @@ defmodule Cadence.Control.Supervisor do
 
   use Supervisor
 
+  alias Cadence.Control.Composition
   alias Cadence.Control.Contacts.ContactSettler
   alias Cadence.Control.ProcessNamespace
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
-  alias Cadence.RootComposition
 
   def child_spec(opts) do
-    composition = root_composition(opts)
+    composition = composition(opts)
     process_namespace = process_namespace(opts, composition)
 
     %{
       id: process_namespace.root_supervisor,
-      start: {__MODULE__, :start_link, [Keyword.put(opts, :root_composition, composition)]},
+      start: {__MODULE__, :start_link, [Keyword.put(opts, :composition, composition)]},
       type: :supervisor
     }
   end
 
   def start_link(opts \\ []) do
-    composition = root_composition(opts)
-    opts = Keyword.put(opts, :root_composition, composition)
+    composition = composition(opts)
+    opts = Keyword.put(opts, :composition, composition)
     process_namespace = process_namespace(opts, composition)
     Supervisor.start_link(__MODULE__, opts, name: process_namespace.root_supervisor)
   end
 
   @impl true
   def init(opts) do
-    composition = root_composition(opts)
+    composition = composition(opts)
     process_namespace = process_namespace(opts, composition)
     runtime_process_namespace = runtime_process_namespace(opts, composition)
 
@@ -100,7 +100,7 @@ defmodule Cadence.Control.Supervisor do
     end
   end
 
-  defp data_source_probe_scheduler_children(%RootComposition{} = composition) do
+  defp data_source_probe_scheduler_children(%Composition{} = composition) do
     config = composition.data_source_probe_scheduler_config
 
     if Keyword.get(config, :enabled?, false) do
@@ -117,7 +117,7 @@ defmodule Cadence.Control.Supervisor do
 
   # Provider-attested uplink qualification runs only when that policy is configured (#44 D2).
   defp uplink_qualification_children(
-         %RootComposition{uplink_session_policy: Cadence.Control.UplinkQualification.Session} =
+         %Composition{uplink_session_policy: Cadence.Control.UplinkQualification.Session} =
            composition
        ) do
     [
@@ -133,7 +133,7 @@ defmodule Cadence.Control.Supervisor do
          opts,
          process_namespace,
          runtime_process_namespace,
-         %RootComposition{} = composition
+         %Composition{} = composition
        ) do
     mission_runtime_opts = Keyword.get(opts, :mission_runtime_opts, [])
 
@@ -149,13 +149,13 @@ defmodule Cadence.Control.Supervisor do
     |> Keyword.put(:runtime_process_namespace, runtime_process_namespace)
   end
 
-  defp process_namespace(_opts, %RootComposition{} = composition),
+  defp process_namespace(_opts, %Composition{} = composition),
     do: composition.control_process_namespace
 
-  defp runtime_process_namespace(_opts, %RootComposition{} = composition),
+  defp runtime_process_namespace(_opts, %Composition{} = composition),
     do: composition.runtime_process_namespace
 
-  defp contact_scheduler_global_safety_children(%RootComposition{} = composition) do
+  defp contact_scheduler_global_safety_children(%Composition{} = composition) do
     config = composition.contact_scheduler_global_safety_config
 
     if Keyword.get(config, :enabled, false) do
@@ -165,7 +165,7 @@ defmodule Cadence.Control.Supervisor do
     end
   end
 
-  defp provider_reservation_reconciler_children(%RootComposition{} = composition) do
+  defp provider_reservation_reconciler_children(%Composition{} = composition) do
     config = composition.provider_reservation_reconciler_config
 
     if Keyword.get(config, :enabled, true) do
@@ -175,7 +175,7 @@ defmodule Cadence.Control.Supervisor do
     end
   end
 
-  defp provider_event_ingestion_children(%RootComposition{} = composition) do
+  defp provider_event_ingestion_children(%Composition{} = composition) do
     config = composition.provider_event_ingestion_config
 
     if Keyword.get(config, :enabled, true) do
@@ -187,7 +187,7 @@ defmodule Cadence.Control.Supervisor do
     end
   end
 
-  defp command_dispatcher_children(%RootComposition{} = composition) do
+  defp command_dispatcher_children(%Composition{} = composition) do
     if composition.command_dispatch_supervisor_enabled? do
       [
         {Cadence.Control.Commanding.DispatchSupervisor,
@@ -198,7 +198,7 @@ defmodule Cadence.Control.Supervisor do
     end
   end
 
-  defp command_verifier_scheduler_children(%RootComposition{} = composition) do
+  defp command_verifier_scheduler_children(%Composition{} = composition) do
     if composition.command_verifier_scheduler_enabled? do
       [
         {Cadence.Control.Commanding.VerifierScheduler,
@@ -209,9 +209,9 @@ defmodule Cadence.Control.Supervisor do
     end
   end
 
-  defp root_composition(opts) do
-    case Keyword.fetch(opts, :root_composition) do
-      {:ok, %RootComposition{} = composition} ->
+  defp composition(opts) do
+    case Keyword.fetch(opts, :composition) do
+      {:ok, %Composition{} = composition} ->
         composition
 
       :error ->
@@ -252,7 +252,7 @@ defmodule Cadence.Control.Supervisor do
             :contact_scheduler_opts
           )
 
-        RootComposition.from_application(compatibility_opts)
+        Composition.from_application(compatibility_opts)
     end
   end
 

@@ -16,6 +16,7 @@ defmodule Cadence.Data.IngressArchive.Retention do
 
   @behaviour Cadence.Platform.Retention.Contracts.Rule
 
+  alias Cadence.Data.Retention, as: DataRetention
   alias Cadence.Platform.Repo
   alias Cadence.Platform.Retention
   alias Cadence.Platform.SegmentArchive
@@ -33,7 +34,7 @@ defmodule Cadence.Data.IngressArchive.Retention do
 
   @impl true
   def sweep_chunk(_cursor, %DateTime{} = now, settings) do
-    cutoff = now |> Retention.cutoff(Retention.ingress_archive_days(settings)) |> naive()
+    cutoff = now |> Retention.cutoff(DataRetention.ingress_archive_days(settings)) |> naive()
     limit = Keyword.fetch!(settings, :chunk_segments)
     keys = whole_segments(cutoff, limit)
 

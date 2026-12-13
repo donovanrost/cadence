@@ -4,13 +4,12 @@ defmodule Cadence.Platform.Jobs.Runner do
 
   The platform-owned `Cadence.Platform.Jobs` queue has no domain dependencies. This
   runner is started by the jobs worker and is the one explicit place that maps
-  a durable job type to the public API owned by the executing context.
+  a durable job type to the public API owned by the executing context. The handler map comes from
+  the composition root (`Cadence.RootComposition.job_handlers/0`); the runner reads no config.
   """
 
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Contracts.Job
-
-  @default_handlers Application.compile_env(:cadence, :job_handlers, %{})
 
   @type handler :: {module(), atom()} | (binary() -> {:ok, term()} | {:error, term()})
   @type handler_map :: %{optional(Job.job_type()) => handler()}
@@ -21,15 +20,6 @@ defmodule Cadence.Platform.Jobs.Runner do
 
   @spec new(handler_map()) :: t()
   def new(handlers) when is_map(handlers), do: %__MODULE__{handlers: handlers}
-
-  @doc false
-  @spec default() :: t()
-  def default, do: new(@default_handlers)
-
-  @spec run_job(binary()) :: {:ok, Job.t()} | {:error, term()}
-  def run_job(job_id) when is_binary(job_id) do
-    run_job(default(), job_id)
-  end
 
   @spec run_job(t(), binary()) :: {:ok, Job.t()} | {:error, term()}
   def run_job(%__MODULE__{} = runner, job_id) when is_binary(job_id) do
