@@ -4,10 +4,10 @@ defmodule Cadence.Data.Commanding.BoundaryTest do
   alias Cadence.Catalog.Command.Compiler.RuntimeDefinition
   alias Cadence.Data.Commanding
   alias Cadence.Data.Commanding.Contracts.TransmitCommand
+  alias Cadence.TestSupport.NotRunning
 
   test "encodes an immutable command definition without Control or Repo" do
-    assert Process.whereis(Cadence.Control.Supervisor) == nil
-    assert Process.whereis(Cadence.Platform.Repo) == nil
+    NotRunning.assert_not_running(["Cadence.Control.Supervisor", "Cadence.Platform.Repo"])
 
     definition =
       RuntimeDefinition.new(%{

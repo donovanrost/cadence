@@ -4,6 +4,7 @@ defmodule Cadence.Data.ReplayTest do
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Platform.OperationalEvents
+  alias Cadence.TestSupport.LayerJobRunner
 
   alias Cadence.Control.Replay, as: ControlReplay
   alias Cadence.Data.Replay
@@ -44,7 +45,6 @@ defmodule Cadence.Data.ReplayTest do
 
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
-  alias Cadence.RootComposition
   alias Cadence.Telemetry.PacketDefinition
 
   setup do
@@ -240,7 +240,7 @@ defmodule Cadence.Data.ReplayTest do
     assert claimed_job.run_id == replay_run.replay_run_id
 
     assert {:ok, completed_job} =
-             JobRunner.run_job(RootComposition.job_runner(), claimed_job.job_id)
+             JobRunner.run_job(LayerJobRunner.for_layer(:control), claimed_job.job_id)
 
     assert completed_job.status == :completed
 

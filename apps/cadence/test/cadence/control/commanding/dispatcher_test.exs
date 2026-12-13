@@ -9,6 +9,8 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
+  alias Cadence.TestSupport.LayerJobRunner
+  alias Cadence.TestSupport.MissionModelBuilders
 
   alias Cadence.Control.Commanding.ContactFactConsumer
   alias Cadence.Control.Commanding.{Dispatcher, DispatchSupervisor, ProcessNamespace}
@@ -22,7 +24,6 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.Repo
-  alias Cadence.RootComposition
 
   @organization_id "org-dispatcher"
   @mission_id "mission-dispatcher"
@@ -388,7 +389,7 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
     assert claimed_job.job_id == queued_job.job_id
 
     assert {:ok, completed_job} =
-             JobRunner.run_job(RootComposition.job_runner(), queued_job.job_id)
+             JobRunner.run_job(LayerJobRunner.for_layer(:management), queued_job.job_id)
 
     assert completed_job.status == :completed
 
@@ -553,7 +554,7 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
   end
 
   defp fetch_command_id(command_model, command_name),
-    do: Cadence.MissionModelFixtures.command_id!(command_model, command_name)
+    do: MissionModelBuilders.command_id!(command_model, command_name)
 
   defp enqueue_two!(dispatcher_scope, command_model, source_endpoint, _process_namespace) do
     for {priority, label} <- [{5, "low"}, {1, "high"}] do

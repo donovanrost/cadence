@@ -1,0 +1,47 @@
+defmodule Cadence.Reads.BootTest do
+  @moduledoc """
+  Reads boots with every layer below it and owns no plane process.
+
+  Runs with the application not started (`mix test.planes`). It starts the layers' supervisors by
+  hand, in dependency order, and asserts no layer above started. After extraction the same check is
+  `Application.started_applications/0` of the layer's app (S0 design 2.2).
+  """
+
+  use ExUnit.Case, async: false
+
+  setup_all do
+    for app <- Application.spec(:cadence, :applications) -- [:cadence] do
+      {:ok, _started} = Application.ensure_all_started(app)
+    end
+
+    :ok
+  end
+
+  test "starts Reads with every layer below it, and owns no plane's process" do
+    start_supervised!(Cadence.Platform.Supervisor)
+    assert is_pid(Process.whereis(Cadence.Platform.Supervisor))
+    start_supervised!(Cadence.Data.Runtime.Supervisor)
+    assert is_pid(Process.whereis(Cadence.Data.Runtime.Supervisor))
+    start_supervised!(Cadence.Control.Supervisor)
+    assert is_pid(Process.whereis(Cadence.Control.Supervisor))
+    start_supervised!(Cadence.Reads.Supervisor)
+    assert is_pid(Process.whereis(Cadence.Reads.Supervisor))
+    start_supervised!(Cadence.Reads.Dashboards.Supervisor)
+    assert is_pid(Process.whereis(Cadence.Reads.Dashboards.Supervisor))
+
+    reads_children =
+      Cadence.Reads.Supervisor |> Supervisor.which_children() |> Enum.map(&elem(&1, 0))
+
+    for plane_process <- [
+          Cadence.Data.Telemetry.RuntimeHealth,
+          Cadence.Data.Telemetry.FactConsumer,
+          Cadence.Reads.Dashboards.RuntimeCache,
+          Cadence.Reads.Dashboards.SourceCircuitBreaker
+        ] do
+      refute plane_process in reads_children
+    end
+
+    # The dashboards' cache and breaker are the sibling supervisor's (DEC-ORCH-11).
+    assert is_pid(Process.whereis(Cadence.Reads.Dashboards.RuntimeCache))
+  end
+end

@@ -281,8 +281,7 @@ defmodule CadenceWorkspace.MixProject do
       "test/cadence/data/runtime/processed_ingress_batch_test.exs",
       "test/cadence/data/runtime/provider_ingress_executor_test.exs",
       "test/cadence/data/runtime/timer_service_test.exs",
-      "test/cadence/data/runtime/transport_runtime_test.exs",
-      "test/cadence/data/provider_adapters/inbound_delivery_tls_test.exs"
+      "test/cadence/data/runtime/transport_runtime_test.exs"
     ]
   end
 

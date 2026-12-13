@@ -42,7 +42,7 @@ defmodule Cadence.DataCase do
   end
 
   def start_sandbox_owner!(tags, opts \\ []) do
-    ensure_cadence_started!()
+    ensure_started!()
     # Confirmed (organization, mission) pairs outlive a test's rolled-back rows (BUG-T1-1).
     MissionOrganizationCache.reset()
     shared? = Keyword.get(opts, :shared?, false)
@@ -58,7 +58,7 @@ defmodule Cadence.DataCase do
   end
 
   defp start_owner_with_retry!(opts, attempts) do
-    ensure_cadence_started!()
+    ensure_started!()
     Sandbox.mode(Repo, :manual)
 
     Repo
@@ -105,7 +105,7 @@ defmodule Cadence.DataCase do
   end
 
   defp do_persist_mission_scope(organization_id, mission_id, opts) do
-    ensure_cadence_started!()
+    ensure_started!()
 
     organization =
       Organization.new(%{
@@ -158,7 +158,7 @@ defmodule Cadence.DataCase do
 
   defp retry_repo_operation(fun, attempts) do
     Process.sleep(@repo_ready_sleep_ms)
-    ensure_cadence_started!()
+    ensure_started!()
     with_repo_operation_retry(fun, attempts - 1)
   end
 
@@ -186,26 +186,23 @@ defmodule Cadence.DataCase do
 
   defp retry_start_owner(opts, attempts) do
     Process.sleep(50)
-    ensure_cadence_started!()
+    ensure_started!()
     start_owner_with_retry!(opts, attempts - 1)
   end
 
-  def ensure_cadence_started! do
-    # Under the per-layer boot suites the application stays down; the test started its layers.
-    if Cadence.BootIsolation.plane_mode?() do
-      wait_for_repo_ready!()
-    else
-      start_cadence!()
-    end
-  end
+  @doc """
+  Makes sure the application under test is running and its repo is ready. `mix test` starts it
+  (the helper does); this restarts it if a test left it down. The app is the project being tested.
+  """
+  def ensure_started! do
+    app = Mix.Project.config()[:app]
 
-  defp start_cadence! do
-    case Application.ensure_all_started(:cadence) do
+    case Application.ensure_all_started(app) do
       {:ok, _started_apps} ->
         wait_for_repo_ready!()
 
       {:error, reason} ->
-        raise "Cadence application did not start: #{inspect(reason)}"
+        raise "#{app} did not start: #{inspect(reason)}"
     end
   end
 

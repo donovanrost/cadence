@@ -1,14 +1,14 @@
 defmodule Cadence.Management.Catalog.CadenceYamlTelemetryImporterTest do
   use Cadence.ConfigCase, async: false
 
-  alias Cadence.ExtensionCatalog
   alias Cadence.Management.Catalog
+  alias Cadence.Platform.ExtensionPorts
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
+  alias Cadence.TestSupport.LayerJobRunner
 
   alias Cadence.Management.Catalog.Contracts.Artifact
   alias Cadence.Management.MissionModels
-  alias Cadence.RootComposition
   alias Cadence.Semantics.MissionModelPlanDecoder
   alias Cadence.TestSupport.CatalogTestActor
 
@@ -86,7 +86,7 @@ defmodule Cadence.Management.Catalog.CadenceYamlTelemetryImporterTest do
     assert claimed_job.job_id == queued_job.job_id
 
     assert {:ok, completed_job} =
-             JobRunner.run_job(RootComposition.job_runner(), queued_job.job_id)
+             JobRunner.run_job(LayerJobRunner.for_layer(:management), queued_job.job_id)
 
     assert completed_job.status == :completed
 
@@ -115,7 +115,7 @@ defmodule Cadence.Management.Catalog.CadenceYamlTelemetryImporterTest do
 
     assert Enum.all?(plans, fn {_target, plan} -> plan.status == :ready end)
     assert "MM_CALIBRATOR_RUNTIME_UNSUPPORTED" in Enum.map(plans.telemetry.diagnostics, & &1.code)
-    assert :ok = MissionModelPlanDecoder.validate(plans, ExtensionCatalog.registered_algorithms())
+    assert :ok = MissionModelPlanDecoder.validate(plans, ExtensionPorts.registered_algorithms())
 
     assert {:ok, [packet_definition]} =
              MissionModelPlanDecoder.telemetry_packet_definitions(plans)
@@ -175,7 +175,7 @@ defmodule Cadence.Management.Catalog.CadenceYamlTelemetryImporterTest do
     assert claimed_job.job_id == queued_job.job_id
 
     assert {:ok, completed_job} =
-             JobRunner.run_job(RootComposition.job_runner(), queued_job.job_id)
+             JobRunner.run_job(LayerJobRunner.for_layer(:management), queued_job.job_id)
 
     assert completed_job.status == :completed
 
@@ -241,7 +241,7 @@ defmodule Cadence.Management.Catalog.CadenceYamlTelemetryImporterTest do
     assert claimed_job.job_id == queued_job.job_id
 
     assert {:ok, completed_job} =
-             JobRunner.run_job(RootComposition.job_runner(), queued_job.job_id)
+             JobRunner.run_job(LayerJobRunner.for_layer(:management), queued_job.job_id)
 
     assert completed_job.status == :completed
 

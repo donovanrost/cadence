@@ -1,8 +1,8 @@
 defmodule Cadence.Reads.Dashboards.ExtensionDefinitionTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.ExtensionCatalog
   alias Cadence.Management.Dashboards.Contracts.{WidgetRegistry, WidgetType}
+  alias Cadence.Platform.ExtensionPorts
 
   alias Cadence.Flight.DataSources.AdapterRegistry
 
@@ -26,7 +26,7 @@ defmodule Cadence.Reads.Dashboards.ExtensionDefinitionTest do
   end
 
   test "resolves only exact validated built-in source adapter versions" do
-    for definition <- AdapterRegistry.list_definitions(ExtensionCatalog.adapter_policy()) do
+    for definition <- AdapterRegistry.list_definitions(ExtensionPorts.adapter_policy()) do
       assert :ok = AdapterDefinition.validate(definition)
 
       assert %SourceCapabilities{logical_source: logical_source} =
@@ -38,18 +38,18 @@ defmodule Cadence.Reads.Dashboards.ExtensionDefinitionTest do
                AdapterRegistry.fetch_definition(
                  definition.logical_source,
                  definition.version,
-                 ExtensionCatalog.adapter_policy()
+                 ExtensionPorts.adapter_policy()
                )
     end
 
     assert {:error, :unsupported_source_adapter_version} =
-             AdapterRegistry.fetch_definition(:telemetry, 99, ExtensionCatalog.adapter_policy())
+             AdapterRegistry.fetch_definition(:telemetry, 99, ExtensionPorts.adapter_policy())
 
     assert {:error, :unknown_source_adapter} =
              AdapterRegistry.fetch_definition(
                :unknown,
                :latest,
-               ExtensionCatalog.adapter_policy()
+               ExtensionPorts.adapter_policy()
              )
   end
 end

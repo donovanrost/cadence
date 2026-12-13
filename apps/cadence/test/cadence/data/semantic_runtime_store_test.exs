@@ -7,7 +7,7 @@ defmodule Cadence.Data.SemanticRuntimeStoreTest do
 
   alias Cadence.Data.Runtime.Contracts.PartitionKey
   alias Cadence.Data.Semantics.{Snapshot, Store}
-  alias Cadence.ExtensionCatalog
+  alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics
   alias Cadence.Semantics.{PlanDecoder, State}
   alias Cadence.TestSupport.SemanticRuntimeFixture, as: Fixture
@@ -25,7 +25,7 @@ defmodule Cadence.Data.SemanticRuntimeStoreTest do
       spec: spec,
       input_id: input_id,
       key: key,
-      plan: PlanDecoder.decode(spec.runtime_plans, ExtensionCatalog.registered_algorithms())
+      plan: PlanDecoder.decode(spec.runtime_plans, ExtensionPorts.registered_algorithms())
     }
   end
 

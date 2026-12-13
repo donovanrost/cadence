@@ -1,11 +1,17 @@
 defmodule Cadence.ConfigCase do
-  @moduledoc false
+  @moduledoc """
+  Tests of configuration that may also run the mission runtime (`@moduletag :runtime`). Like
+  `Cadence.RuntimeCase`, a Control test passes `support: Cadence.ControlRuntimeTestSupport`.
+  """
 
   use ExUnit.CaseTemplate
 
-  using do
+  using opts do
+    support = Keyword.get(opts, :support, Cadence.RuntimeTestSupport)
+
     quote do
       @moduletag :config
+      @moduletag runtime_support: unquote(support)
 
       alias Cadence.Platform.Repo
 
@@ -25,13 +31,13 @@ defmodule Cadence.ConfigCase do
   end
 
   defp setup_owned_config(tags) do
-    Cadence.DataCase.ensure_cadence_started!()
+    Cadence.DataCase.ensure_started!()
 
     pid = Cadence.DataCase.start_sandbox_owner!(tags, shared?: true)
 
     on_exit(fn ->
       Cadence.DataCase.stop_sandbox_owner(pid)
-      Cadence.DataCase.ensure_cadence_started!()
+      Cadence.DataCase.ensure_started!()
     end)
 
     :ok

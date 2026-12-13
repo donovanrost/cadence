@@ -11,6 +11,7 @@ defmodule Cadence.Management.ActivationGovernanceTest do
   alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Organizations.Contracts.Organization
+  alias Cadence.TestSupport.NotRunning
   alias Ecto.Adapters.SQL.Sandbox
 
   setup do
@@ -23,8 +24,7 @@ defmodule Cadence.Management.ActivationGovernanceTest do
   end
 
   test "persists a distinct human approval without booting Control or Data" do
-    assert Process.whereis(Cadence.Control.Supervisor) == nil
-    assert Process.whereis(Cadence.Data.Runtime.Supervisor) == nil
+    NotRunning.assert_not_running(["Cadence.Control.Supervisor", "Cadence.Data.Runtime.Supervisor"])
 
     organization_id = unique("org-activation")
     mission_id = unique("mission-activation")
@@ -71,8 +71,7 @@ defmodule Cadence.Management.ActivationGovernanceTest do
     assert approved.approval_decision_ids == [decision.activation_decision_id]
     assert {:ok, ^approved} = Activations.fetch_approved(request.activation_request_id)
 
-    assert Process.whereis(Cadence.Control.Supervisor) == nil
-    assert Process.whereis(Cadence.Data.Runtime.Supervisor) == nil
+    NotRunning.assert_not_running(["Cadence.Control.Supervisor", "Cadence.Data.Runtime.Supervisor"])
   end
 
   defp persist_basis(organization_id, mission_id) do

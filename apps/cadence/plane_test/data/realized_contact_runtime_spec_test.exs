@@ -3,10 +3,10 @@ defmodule Cadence.Data.Runtime.Contracts.RealizedContactRuntimeSpecTest do
 
   alias Cadence.Data.Contacts, as: RuntimeContacts
   alias Cadence.Data.Runtime.Contracts.RealizedContactRuntimeSpec
+  alias Cadence.TestSupport.NotRunning
 
   test "starts an exact realized Contact spec without Control or Repo" do
-    assert Process.whereis(Cadence.Control.Supervisor) == nil
-    assert Process.whereis(Cadence.Platform.Repo) == nil
+    NotRunning.assert_not_running(["Cadence.Control.Supervisor", "Cadence.Platform.Repo"])
     start_supervised!(Cadence.Data.Runtime.Supervisor)
 
     mission_id = "isolated-contact-#{System.unique_integer([:positive])}"
@@ -39,8 +39,7 @@ defmodule Cadence.Data.Runtime.Contracts.RealizedContactRuntimeSpecTest do
     assert snapshot.path_count == 1
     assert hd(snapshot.paths).path_id == "downlink-primary"
 
-    assert Process.whereis(Cadence.Control.Supervisor) == nil
-    assert Process.whereis(Cadence.Platform.Repo) == nil
+    NotRunning.assert_not_running(["Cadence.Control.Supervisor", "Cadence.Platform.Repo"])
   end
 
   test "rejects a caller-claimed content hash that does not match the exact spec" do

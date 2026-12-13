@@ -3,7 +3,7 @@ defmodule Cadence.Data.Runtime.Contracts.MissionRuntimeSpecTest do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
-  alias Cadence.MissionModelFixtures
+  alias Cadence.TestSupport.MissionModelBuilders
 
   test "constructs an exact specification with a deterministic content hash" do
     binding_set = binding_set("mission-a", "basis-a", 3)
@@ -30,7 +30,7 @@ defmodule Cadence.Data.Runtime.Contracts.MissionRuntimeSpecTest do
   end
 
   defp runtime_spec(binding_set, generation, activation_id, overrides \\ []) do
-    assert {:ok, compilation} = MissionModelFixtures.compile_empty_model(binding_set.mission_id)
+    assert {:ok, compilation} = MissionModelBuilders.compile_empty_model(binding_set.mission_id)
 
     attrs = %{
       activation_id: activation_id,

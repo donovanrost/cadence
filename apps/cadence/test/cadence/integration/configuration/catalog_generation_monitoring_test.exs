@@ -12,12 +12,12 @@ defmodule Cadence.Integration.Configuration.CatalogGenerationMonitoringTest do
   alias Cadence.Control.Missions.MissionRuntime, as: ControlMissionRuntime
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Data.Runtime.MissionCoordinator
-  alias Cadence.ExtensionCatalog
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.SpacecraftDrafts
+  alias Cadence.Platform.ExtensionPorts
   alias Cadence.Platform.Missions
   alias Cadence.Semantics
   alias Cadence.Semantics.MissionModelPlanDecoder
@@ -119,7 +119,7 @@ defmodule Cadence.Integration.Configuration.CatalogGenerationMonitoringTest do
              Semantics.process(
                %State{},
                [update],
-               PlanDecoder.decode(spec.runtime_plans, ExtensionCatalog.registered_algorithms())
+               PlanDecoder.decode(spec.runtime_plans, ExtensionPorts.registered_algorithms())
              )
 
     assert [%{parameter_id: parameter_id, effective_state: :critical, transition: transition}] =
@@ -135,7 +135,7 @@ defmodule Cadence.Integration.Configuration.CatalogGenerationMonitoringTest do
              Semantics.process(
                %State{},
                [at_red],
-               PlanDecoder.decode(spec.runtime_plans, ExtensionCatalog.registered_algorithms())
+               PlanDecoder.decode(spec.runtime_plans, ExtensionPorts.registered_algorithms())
              )
 
     assert [%{evaluated_state: :warning}] = at_result.monitoring_results

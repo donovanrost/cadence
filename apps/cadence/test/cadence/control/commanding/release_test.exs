@@ -6,6 +6,8 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
   import Ecto.Query
 
   alias Cadence.Control.Commanding.Release
+  alias Cadence.TestSupport.LayerJobRunner
+  alias Cadence.TestSupport.MissionModelBuilders
 
   alias Cadence.Control.Commanding
   alias Cadence.Control.Contacts
@@ -16,7 +18,6 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.Management.Catalog.Contracts.Artifact
-  alias Cadence.RootComposition
   alias CCSDS.SpacePacket.Codec, as: SpacePacketCodec
   alias CCSDS.TC.TransferFrame
   alias CCSDS.Transport.COP1.CLCW
@@ -1682,7 +1683,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
     assert claimed_job.job_id == queued_job.job_id
 
     assert {:ok, completed_job} =
-             JobRunner.run_job(RootComposition.job_runner(), queued_job.job_id)
+             JobRunner.run_job(LayerJobRunner.for_layer(:management), queued_job.job_id)
 
     assert completed_job.status == :completed
 
@@ -1780,7 +1781,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
   end
 
   defp fetch_command_id(command_model, command_name),
-    do: Cadence.MissionModelFixtures.command_id!(command_model, command_name)
+    do: MissionModelBuilders.command_id!(command_model, command_name)
 
   defp operational_event_value(event, key) when is_atom(key) do
     Map.get(event.current, key) || Map.get(event.current, Atom.to_string(key))

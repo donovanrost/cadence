@@ -7,7 +7,7 @@ defmodule Cadence.Data.Semantics.CarryTest do
 
   alias Cadence.Catalog.MissionModel.{Compiler, Declaration, Layer}
   alias Cadence.Data.Semantics.Carry
-  alias Cadence.ExtensionCatalog
+  alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics.{AlgorithmPlan, MonitoringPlan, PlanDecoder, State}
 
   @scope {"mission", "craft-a"}
@@ -259,7 +259,7 @@ defmodule Cadence.Data.Semantics.CarryTest do
     do:
       Carry.fingerprints(
         compilation.plans,
-        PlanDecoder.decode(compilation.plans, ExtensionCatalog.registered_algorithms())
+        PlanDecoder.decode(compilation.plans, ExtensionPorts.registered_algorithms())
       )
 
   defp monitored(compilation, streak) do

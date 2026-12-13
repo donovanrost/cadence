@@ -4,7 +4,7 @@ defmodule Cadence.Data.ProviderAdapters.InboundDeliveryTLSTest do
   who may connect, a push changes it, and the lease fails closed.
   """
 
-  use Cadence.RuntimeCase, async: false, layers: [:platform, :data]
+  use Cadence.RuntimeCase, async: false
 
   alias Cadence.Boundary.Ids
   alias Cadence.Data.IngressJournal.FileSystem, as: Journal

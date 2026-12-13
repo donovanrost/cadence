@@ -1,7 +1,6 @@
 defmodule Cadence.Management.Applications.TelemetryDecomFixtures do
   @moduledoc false
 
-  alias Cadence.ExtensionCatalog
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.Contracts.Artifact
   alias Cadence.Management.MissionModels
@@ -13,6 +12,7 @@ defmodule Cadence.Management.Applications.TelemetryDecomFixtures do
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ContentHash
+  alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics
   alias Cadence.Semantics.MissionModelPlanDecoder
   alias Cadence.Semantics.{PlanDecoder, State, Update}
@@ -250,7 +250,7 @@ defmodule Cadence.Management.Applications.TelemetryDecomFixtures do
       Semantics.process(
         %State{},
         [update],
-        PlanDecoder.decode(plans, ExtensionCatalog.registered_algorithms())
+        PlanDecoder.decode(plans, ExtensionPorts.registered_algorithms())
       )
 
     expected_result_sha256 =

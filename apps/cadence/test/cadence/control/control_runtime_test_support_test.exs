@@ -1,9 +1,9 @@
-defmodule Cadence.Control.RuntimeTestSupportTest do
+defmodule Cadence.Control.ControlRuntimeTestSupportTest do
   @moduledoc "The default RuntimeCase teardown stops contact-settler children before its sandbox closes."
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Control.Contacts.ContactSettler
-  alias Cadence.RuntimeTestSupport
+  alias Cadence.ControlRuntimeTestSupport
 
   test "cleanup stops every child of the default contact-settler supervisor" do
     supervisor = ContactSettler.supervisor_name()
@@ -25,7 +25,7 @@ defmodule Cadence.Control.RuntimeTestSupportTest do
              pid == child
            end)
 
-    assert :ok = RuntimeTestSupport.cleanup_default_runtime()
+    assert :ok = ControlRuntimeTestSupport.cleanup_default_runtime()
     assert_receive {:DOWN, ^ref, :process, ^child, :shutdown}
     assert DynamicSupervisor.which_children(supervisor) == []
   end

@@ -3,7 +3,7 @@ defmodule Cadence.Data.Runtime.MissionSupervisionTest do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Data.Runtime
-  alias Cadence.MissionModelFixtures
+  alias Cadence.TestSupport.MissionModelBuilders
 
   alias Cadence.Data.ProcessNamespace
 
@@ -234,7 +234,7 @@ defmodule Cadence.Data.Runtime.MissionSupervisionTest do
 
   defp runtime_spec do
     binding = BindingSet.new(%{mission_id: @mission, binding_set_id: "basis", version: 1})
-    {:ok, compilation} = MissionModelFixtures.compile_empty_model(@mission)
+    {:ok, compilation} = MissionModelBuilders.compile_empty_model(@mission)
 
     {:ok, spec} =
       MissionRuntimeSpec.new(%{

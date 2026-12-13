@@ -11,8 +11,8 @@ defmodule Cadence.Data.Semantics.EffectivePoliciesTest do
 
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.MonitoringPlanCache
-  alias Cadence.ExtensionCatalog
   alias Cadence.MonitoringPlanFixtures, as: Fixtures
+  alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics
 
   alias Cadence.Data.Semantics.AlarmRules
@@ -31,7 +31,7 @@ defmodule Cadence.Data.Semantics.EffectivePoliciesTest do
   # {entries of the parameter as decoded, the parameter's id}
   defp compile(mission, catalog, authored \\ []) do
     plans = Fixtures.compile!(@org, mission, catalog, authored)
-    entries = PlanDecoder.decode(plans, ExtensionCatalog.registered_algorithms()).monitoring
+    entries = PlanDecoder.decode(plans, ExtensionPorts.registered_algorithms()).monitoring
     {plans, entries, hd(entries).parameter_id}
   end
 
@@ -187,7 +187,7 @@ defmodule Cadence.Data.Semantics.EffectivePoliciesTest do
       ]
 
       from_map =
-        plans |> PlanDecoder.decode(ExtensionCatalog.registered_algorithms()) |> run(updates)
+        plans |> PlanDecoder.decode(ExtensionPorts.registered_algorithms()) |> run(updates)
 
       {:ok, index} = MonitoringPlanCache.acquire(c.cache, plans)
       from_cache = run(index, updates)
@@ -224,7 +224,7 @@ defmodule Cadence.Data.Semantics.EffectivePoliciesTest do
 
       {result, _state} =
         plans
-        |> PlanDecoder.decode(ExtensionCatalog.registered_algorithms())
+        |> PlanDecoder.decode(ExtensionPorts.registered_algorithms())
         |> run([update(p, 1, "sc-1", 50), update(p, 3, "sc-2", 500)])
 
       matched = AlarmRules.for_result(plans, result)
@@ -236,7 +236,7 @@ defmodule Cadence.Data.Semantics.EffectivePoliciesTest do
       # The partition's own index gives the same names.
       index =
         plans
-        |> PlanDecoder.decode(ExtensionCatalog.registered_algorithms())
+        |> PlanDecoder.decode(ExtensionPorts.registered_algorithms())
         |> PlanIndex.from_plan()
 
       assert AlarmRules.for_result(index, result) == matched
@@ -253,7 +253,7 @@ defmodule Cadence.Data.Semantics.EffectivePoliciesTest do
         ])
 
       {_r1, state} =
-        run(PlanDecoder.decode(v1, ExtensionCatalog.registered_algorithms()), [
+        run(PlanDecoder.decode(v1, ExtensionPorts.registered_algorithms()), [
           update(p, 1, "sc-1", 50)
         ])
 
@@ -262,7 +262,7 @@ defmodule Cadence.Data.Semantics.EffectivePoliciesTest do
 
       {r2, _state2} =
         run(
-          PlanDecoder.decode(v2, ExtensionCatalog.registered_algorithms()),
+          PlanDecoder.decode(v2, ExtensionPorts.registered_algorithms()),
           [update(p, 2, "sc-1", 50)],
           state
         )
@@ -287,13 +287,13 @@ defmodule Cadence.Data.Semantics.EffectivePoliciesTest do
         ])
 
       {_r, state} =
-        run(PlanDecoder.decode(mission_only, ExtensionCatalog.registered_algorithms()), [
+        run(PlanDecoder.decode(mission_only, ExtensionPorts.registered_algorithms()), [
           update(p, 1, "sc-1", 50)
         ])
 
       {result, _state} =
         run(
-          PlanDecoder.decode(with_override, ExtensionCatalog.registered_algorithms()),
+          PlanDecoder.decode(with_override, ExtensionPorts.registered_algorithms()),
           [update(p, 2, "sc-1", 50)],
           state
         )

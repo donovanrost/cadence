@@ -1,5 +1,8 @@
 defmodule Cadence.ProcessDataCase do
-  @moduledoc false
+  @moduledoc """
+  Tests that hold process data (shared sandbox, no async). Cleanup stops the runtime's missions: a
+  Control test passes `support: Cadence.ControlRuntimeTestSupport` (see `Cadence.RuntimeCase`).
+  """
 
   use ExUnit.CaseTemplate
 
@@ -8,9 +11,12 @@ defmodule Cadence.ProcessDataCase do
       raise ArgumentError, "Cadence.ProcessDataCase does not support async tests"
     end
 
+    support = Keyword.get(opts, :support, Cadence.RuntimeTestSupport)
+
     quote do
       @moduletag :data
       @moduletag :process_data
+      @moduletag runtime_support: unquote(support)
 
       alias Cadence.Platform.Repo
 
@@ -29,7 +35,7 @@ defmodule Cadence.ProcessDataCase do
     owner = Cadence.DataCase.start_sandbox_owner!(tags, shared?: true)
 
     on_exit(fn ->
-      Cadence.RuntimeTestSupport.cleanup_default_runtime()
+      Map.get(tags, :runtime_support, Cadence.RuntimeTestSupport).cleanup_default_runtime()
       Cadence.DataCase.stop_sandbox_owner(owner)
     end)
 

@@ -2,7 +2,6 @@ defmodule Cadence.MissionModelFixtures do
   @moduledoc false
 
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Catalog.MissionModel.{Compiler, Layer}
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Control.Missions.Reconciler
@@ -125,17 +124,5 @@ defmodule Cadence.MissionModelFixtures do
         now: Keyword.get(opts, :at, DateTime.utc_now())
       )
     end
-  end
-
-  def command_id!(model, name), do: Map.fetch!(model.commands_by_name, name)
-
-  def compile_empty_model(mission_id, organization_id \\ nil) do
-    Layer.new(%{
-      organization_id: organization_id,
-      mission_id: mission_id,
-      name: "Minimal native Mission Model",
-      declarations: [%{kind: :space_system, qualified_name: "/"}]
-    })
-    |> then(&Compiler.compile([&1]))
   end
 end

@@ -4,6 +4,7 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
   @moduletag :integration
 
   alias Cadence.Control.Commanding.Release
+  alias Cadence.TestSupport.MissionModelBuilders
 
   alias Cadence.Control.Commanding
   alias Cadence.Control.Contacts
@@ -137,7 +138,7 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
         mission_id: @mission_id,
         source_endpoint_ref: source_endpoint.source_endpoint_id,
         mission_model_revision_id: command_model.revision_id,
-        command_id: Cadence.MissionModelFixtures.command_id!(command_model, "TRANSMIT_BURST"),
+        command_id: MissionModelBuilders.command_id!(command_model, "TRANSMIT_BURST"),
         requested_by: %{"user_id" => "requester-loopback"}
       })
 

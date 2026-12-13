@@ -3,7 +3,6 @@ defmodule Cadence.Management.MissionModels.ComparisonTest do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.{Declaration, Expression, Layer, Reference}
-  alias Cadence.ExtensionCatalog
   alias Cadence.Management.Governance
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.Comparison
@@ -13,6 +12,7 @@ defmodule Cadence.Management.MissionModels.ComparisonTest do
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ContentHash
+  alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics
   alias Cadence.Semantics.{PlanDecoder, State, Update}
 
@@ -171,7 +171,7 @@ defmodule Cadence.Management.MissionModels.ComparisonTest do
              Semantics.process(
                %State{},
                updates,
-               PlanDecoder.decode(plans, ExtensionCatalog.registered_algorithms())
+               PlanDecoder.decode(plans, ExtensionPorts.registered_algorithms())
              )
 
     ContentHash.term_sha256(%{

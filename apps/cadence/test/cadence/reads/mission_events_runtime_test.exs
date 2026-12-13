@@ -7,6 +7,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Platform.Missions
+  alias Cadence.TestSupport.LayerJobRunner
 
   alias Cadence.Capability.Dispatch.{
     BindingRule,
@@ -27,7 +28,6 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
   alias Cadence.Reads.MissionEvents.MissionEventRow
   alias Cadence.Reads.MissionEvents.Projection
-  alias Cadence.RootComposition
   alias Cadence.Telemetry.PacketDefinition
 
   setup do
@@ -244,7 +244,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
     assert claimed_job.job_id == queued_job.job_id
 
     assert {:ok, completed_job} =
-             JobRunner.run_job(RootComposition.job_runner(), claimed_job.job_id)
+             JobRunner.run_job(LayerJobRunner.for_layer(:reads), claimed_job.job_id)
 
     assert completed_job.status == :completed
 

@@ -3,6 +3,7 @@ defmodule Cadence.Data.Telemetry.LatestValuesTest do
   alias Cadence.Data.Telemetry.Storage
   alias Cadence.Management.Governance
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
+  alias Cadence.TestSupport.LayerJobRunner
 
   alias Cadence.Data.Telemetry.LatestValues
   alias Cadence.Platform.Jobs
@@ -15,7 +16,6 @@ defmodule Cadence.Data.Telemetry.LatestValuesTest do
   alias Cadence.Data.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Data.Telemetry.CurrentValueStore.Postgres.TelemetryLatestValueRow
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.RootComposition
   alias Cadence.Telemetry.PacketDefinition
 
   test "rebuilds the latest-value projection from canonical telemetry samples" do
@@ -333,7 +333,7 @@ defmodule Cadence.Data.Telemetry.LatestValuesTest do
     assert claimed_job.run_id == rebuild_run.rebuild_run_id
 
     assert {:ok, rebuild_job} =
-             JobRunner.run_job(RootComposition.job_runner(), claimed_job.job_id)
+             JobRunner.run_job(LayerJobRunner.for_layer(:data), claimed_job.job_id)
 
     assert rebuild_job.status == :completed
 

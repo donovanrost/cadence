@@ -9,6 +9,8 @@ defmodule Cadence.GroupReleaseFixtures do
   alias Cadence.Management.Catalog.Contracts.Artifact
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Jobs
+  alias Cadence.TestSupport.LayerJobRunner
+  alias Cadence.TestSupport.MissionModelBuilders
 
   alias Cadence.Boundary.Ids
   alias Cadence.CommandMemberFixtures
@@ -20,7 +22,6 @@ defmodule Cadence.GroupReleaseFixtures do
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
-  alias Cadence.RootComposition
 
   @org "org-group-release"
   @mission "mission-group-release"
@@ -64,7 +65,7 @@ defmodule Cadence.GroupReleaseFixtures do
               mission_id: @mission,
               source_endpoint_ref: endpoint.source_endpoint_id,
               mission_model_revision_id: c.model.revision_id,
-              command_id: Cadence.MissionModelFixtures.command_id!(c.model, "NOOP"),
+              command_id: MissionModelBuilders.command_id!(c.model, "NOOP"),
               priority: 3,
               requested_by: %{"user_id" => "requester"}
             }),
@@ -203,7 +204,10 @@ defmodule Cadence.GroupReleaseFixtures do
 
     {:ok, job} = Jobs.fetch_job_for_run(:catalog_import_run, run.import_run_id)
     _claimed = Jobs.claim_jobs(1)
-    {:ok, %{status: :completed}} = JobRunner.run_job(RootComposition.job_runner(), job.job_id)
+
+    {:ok, %{status: :completed}} =
+      JobRunner.run_job(LayerJobRunner.for_layer(:management), job.job_id)
+
     {:ok, completed} = Catalog.fetch_import_run(@org, @mission, run.import_run_id)
 
     Cadence.MissionModelFixtures.activate_imported_model!(
