@@ -13,8 +13,8 @@ defmodule Cadence.Control.Providers.EphemerisNotReadyTest do
   alias Cadence.Control.Ephemeris
   alias Cadence.Control.Providers.EphemerisUploads
   alias Cadence.Management.Comms.{RoutingRule, RoutingRuleStore, Transport}
+  alias Cadence.Management.Comms.Transports
   alias Cadence.Management.Providers.ProviderRow, as: MissionProviderRow
-  alias Cadence.Management.Transports
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Repo
   alias Cadence.Reads.CommsDirectory

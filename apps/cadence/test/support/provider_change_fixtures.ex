@@ -1,7 +1,7 @@
 defmodule Cadence.ProviderChangeFixtures do
   @moduledoc false
 
-  alias Cadence.Management.Transports
+  alias Cadence.Management.Comms.Transports
 
   alias Cadence.Contacts.{PathTemplate, ProviderReservations}
   alias Cadence.Management.Comms.Transport

@@ -3,7 +3,7 @@ defmodule Cadence.Management.Settings do
   require Logger
   alias Cadence.Management.Applications.{ApplicationInstallations, Registry}
   alias Cadence.Management.Governance.ActivationPolicy
-  alias Cadence.Management.{PassReviewSettingsSection, SettingsHistory}
+  alias Cadence.Management.Settings.{History, PassReviewSection}
   alias Cadence.Platform.Auth.SettingsAccess
 
   def load(scope, mission_id, section_id) do
@@ -16,7 +16,7 @@ defmodule Cadence.Management.Settings do
          sections: Enum.map(sections, &Map.delete(&1, :provider)),
          can_edit: SettingsAccess.authorize(scope, :manage_settings, mission_id) == :ok,
          settings: read_section(selected.provider, scope.organization_id, mission_id),
-         history: SettingsHistory.list(scope.organization_id, mission_id, section_id)
+         history: History.list(scope.organization_id, mission_id, section_id)
        }}
     end
   end
@@ -112,7 +112,7 @@ defmodule Cadence.Management.Settings do
       version: 1,
       title: "Pass review",
       description: "When a pass counts as realized, and the fleet's realization target.",
-      provider: PassReviewSettingsSection,
+      provider: PassReviewSection,
       scopes: ["organization", "mission"],
       owner: %{kind: "cadence", label: "Cadence"}
     }

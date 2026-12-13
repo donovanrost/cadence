@@ -3,9 +3,9 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
 
   import Ecto.Query
 
+  alias Cadence.Management.Comms.Transports
   alias Cadence.Management.Providers
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.Transports
 
   alias Cadence.ConfigurationFixtures
   alias Cadence.Management.Comms.Transport
@@ -21,10 +21,10 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
     FleetRunLock
   }
 
+  alias Cadence.Control.ContactPlanning.PlanConfirmation
+  alias Cadence.Control.ContactPlanning.Scheduling
   alias Cadence.Control.ContactPlanning.Store.ContactPlanExecutionItemRow
   alias Cadence.Control.Contacts, as: ControlContacts
-  alias Cadence.Control.PlanConfirmation
-  alias Cadence.Control.Scheduling
   alias Cadence.Management.ContactPlanning.Store.ContactPlanRow
   alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Reads.{Passes, PlanCoverageAttention}

@@ -7,8 +7,8 @@ defmodule Cadence.Contacts.Scheduler do
 
   alias Cadence.Contacts
   alias Cadence.Contacts.{RealizedContact, ScheduledContact}
-  alias Cadence.Control.MissionRuntime
   alias Cadence.Control.Missions
+  alias Cadence.Control.Missions.MissionRuntime
 
   @default_safety_poll_interval_ms 60_000
   @max_timer_ms 2_147_483_647

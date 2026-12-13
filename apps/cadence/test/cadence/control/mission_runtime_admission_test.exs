@@ -12,8 +12,9 @@ defmodule Cadence.Control.MissionRuntimeAdmissionTest do
   import ExUnit.CaptureLog
 
   alias Cadence.Contacts.{ContactStore, ScheduledContact}
-  alias Cadence.Control.{MissionRuntimeGauges, MissionRuntimeStatus}
-  alias Cadence.Control.MissionRuntimeReconciler.AdmissionLog
+  alias Cadence.Control.ActivationGenerations
+  alias Cadence.Control.Missions.Reconciler.AdmissionLog
+  alias Cadence.Control.Missions.{RuntimeGauges, RuntimeStatus}
   alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Reads.MissionRuntimeAttention
 
@@ -31,7 +32,7 @@ defmodule Cadence.Control.MissionRuntimeAdmissionTest do
     :ok = ScopedReadUpdates.subscribe(:attention_changed, c.org, c.mission)
     state = failing(c.mission, DateTime.add(DateTime.utc_now(), -59_600, :millisecond))
 
-    :ok = MissionRuntimeStatus.record(state, nil)
+    :ok = RuntimeStatus.record(state, nil)
     assert_receive {:attention_changed, _, _}
     assert MissionRuntimeAttention.items(c.org, c.mission) == []
 
@@ -39,7 +40,7 @@ defmodule Cadence.Control.MissionRuntimeAdmissionTest do
 
     # The same failure at the next poll (or the reconciler's debounce check): now visible, and
     # announced (before the fix, nothing was).
-    :ok = MissionRuntimeStatus.record(state, nil)
+    :ok = RuntimeStatus.record(state, nil)
     assert_receive {:attention_changed, _, _}
 
     assert [
@@ -52,7 +53,7 @@ defmodule Cadence.Control.MissionRuntimeAdmissionTest do
            ] = MissionRuntimeAttention.items(c.org, c.mission)
 
     # A further identical poll says nothing.
-    :ok = MissionRuntimeStatus.record(state, nil)
+    :ok = RuntimeStatus.record(state, nil)
     refute_receive {:attention_changed, _, _}, 100
   end
 
@@ -99,7 +100,7 @@ defmodule Cadence.Control.MissionRuntimeAdmissionTest do
         })
       )
 
-    :ok = MissionRuntimeStatus.record(failing(c.mission, DateTime.add(now, -90, :second)), nil)
+    :ok = RuntimeStatus.record(failing(c.mission, DateTime.add(now, -90, :second)), nil)
 
     assert [%{next_pass: pass}] = MissionRuntimeAttention.items(c.org, c.mission)
     id = contact.scheduled_contact_id
@@ -116,7 +117,7 @@ defmodule Cadence.Control.MissionRuntimeAdmissionTest do
 
   test "gauges: per active mission, desired vs applied (0 when none) and admitted", c do
     {:ok, activation} =
-      Cadence.Activations.record_binding_set_activation(c.org, c.mission, "gauge-binding", 1,
+      ActivationGenerations.record_binding_set_activation(c.org, c.mission, "gauge-binding", 1,
         binding_set_content_sha256: String.duplicate("0", 64)
       )
 
@@ -124,7 +125,7 @@ defmodule Cadence.Control.MissionRuntimeAdmissionTest do
     assert %{desired: ^desired, applied: 0, admitted: 0} = gauge(c.mission)
 
     :ok =
-      MissionRuntimeStatus.record(
+      RuntimeStatus.record(
         %{failing(c.mission, nil) | last_error: nil, applied_generation: desired},
         nil
       )
@@ -132,7 +133,7 @@ defmodule Cadence.Control.MissionRuntimeAdmissionTest do
     assert %{desired: ^desired, applied: ^desired, admitted: 1} = gauge(c.mission)
   end
 
-  defp gauge(mission), do: Enum.find(MissionRuntimeGauges.read(), &(&1.mission_id == mission))
+  defp gauge(mission), do: Enum.find(RuntimeGauges.read(), &(&1.mission_id == mission))
 
   defp failing(mission, since) do
     %{

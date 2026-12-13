@@ -215,7 +215,7 @@ Cadence.Management.Activations
 Cadence.Management.ContactPlanning
 Cadence.Management.Commanding
 
-Cadence.Control.Activations
+Cadence.Control.ActivationExecution
 Cadence.Control.Contacts
 Cadence.Control.Commanding
 Cadence.Control.Missions

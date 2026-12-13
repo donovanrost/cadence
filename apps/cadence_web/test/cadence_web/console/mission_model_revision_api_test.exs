@@ -6,6 +6,7 @@ defmodule CadenceWeb.Console.MissionModelRevisionAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Catalog
   alias Cadence.TestSupport.CatalogTestActor
@@ -21,7 +22,7 @@ defmodule CadenceWeb.Console.MissionModelRevisionAPITest do
     mission = TestFixtures.persist_mission!(org)
 
     {:ok, _activation} =
-      Cadence.Activations.record_binding_set_activation(
+      ActivationGenerations.record_binding_set_activation(
         org.organization_id,
         mission.mission_id,
         "gate-binding",

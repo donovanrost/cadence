@@ -10,6 +10,7 @@ defmodule Cadence.DerivedPointFixtures do
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Catalog.MissionModel.{Declaration, Expression, Layer, Reference}
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Management.Governance
   alias Cadence.Management.MissionModels
@@ -137,7 +138,7 @@ defmodule Cadence.DerivedPointFixtures do
     {:ok, persisted} = Governance.persist_binding_set(organization_id, binding_set)
 
     {:ok, _activation} =
-      Cadence.Activations.record_binding_set_activation(
+      ActivationGenerations.record_binding_set_activation(
         mission_id,
         persisted.binding_set_id,
         persisted.version,

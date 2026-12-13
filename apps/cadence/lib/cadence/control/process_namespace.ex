@@ -45,8 +45,8 @@ defmodule Cadence.Control.ProcessNamespace do
       root_supervisor: Cadence.Control.Supervisor,
       registry: Cadence.Control.Registry,
       mission_supervisor: Cadence.Control.MissionSupervisor,
-      mission_recovery: Cadence.Control.MissionRecovery,
-      contact_fact_consumer: Cadence.Control.ContactFactConsumer,
+      mission_recovery: Cadence.Control.Missions.Recovery,
+      contact_fact_consumer: Cadence.Control.Commanding.ContactFactConsumer,
       runtime_fact_consumer: Cadence.Control.RuntimeFactConsumer,
       pass_results_close_out: Cadence.Control.PassResultsCloseOut
     }

@@ -2,7 +2,7 @@ defmodule Cadence.Management.ManagedResources do
   @moduledoc "Management-plane boundary for desired managed-resource lifecycle."
 
   alias Cadence.Management.DataSources
-  alias Cadence.Management.ManagedResources.ManagedResourceRequest
+  alias Cadence.Management.ManagedResources.Contracts.ManagedResourceRequest
 
   @spec request_tsdb_backend(binary(), ManagedResourceRequest.operation(), map(), keyword()) ::
           {:ok, ManagedResourceRequest.t()} | {:error, term()}

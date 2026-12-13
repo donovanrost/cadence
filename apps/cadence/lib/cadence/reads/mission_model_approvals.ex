@@ -9,7 +9,8 @@ defmodule Cadence.Reads.MissionModelApprovals do
   earlier: `against` null, ux U90).
   """
 
-  alias Cadence.Control.{Activations, ModelApprovalGate}
+  alias Cadence.Control.ActivationExecution
+  alias Cadence.Control.ModelPromotion.ApprovalGate
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.ModelRevisions
   alias Cadence.Management.MissionModels
@@ -125,7 +126,7 @@ defmodule Cadence.Reads.MissionModelApprovals do
   @spec approve(Scope.t(), binary(), binary(), binary(), binary() | nil) ::
           {:ok, term()} | {:error, term()}
   def approve(%Scope{} = scope, mission_id, revision_id, report_id, operation_id \\ nil) do
-    retroactive = ModelApprovalGate.running?(scope.organization_id, mission_id, revision_id)
+    retroactive = ApprovalGate.running?(scope.organization_id, mission_id, revision_id)
 
     scope
     |> MissionModels.approve_revision(mission_id, revision_id, report_id,
@@ -452,7 +453,7 @@ defmodule Cadence.Reads.MissionModelApprovals do
   # -- comparison inputs ------------------------------------------------------------------
 
   defp active_basis(org, mission_id) do
-    case Activations.fetch_active_basis(org, mission_id) do
+    case ActivationExecution.fetch_active_basis(org, mission_id) do
       {:ok, %{binding_set_id: id, binding_set_version: version}} when is_binary(id) ->
         {:ok, %{binding_set_id: id, binding_set_version: version}}
 
@@ -466,5 +467,5 @@ defmodule Cadence.Reads.MissionModelApprovals do
   # domain 11-15: the previous import of the same catalog database, else the revision most craft
   # run, else none (everything counts as added).
   defp baseline(org, mission_id, revision_id),
-    do: ModelApprovalGate.default_baseline(org, mission_id, revision_id)
+    do: ApprovalGate.default_baseline(org, mission_id, revision_id)
 end

@@ -60,7 +60,7 @@ defmodule Cadence.Control.Supervisor do
   defp mission_recovery_children(opts, process_namespace) do
     if Keyword.get(opts, :start_mission_recovery?, true) do
       [
-        {Cadence.Control.MissionRecovery,
+        {Cadence.Control.Missions.Recovery,
          name: process_namespace.mission_recovery, process_namespace: process_namespace}
       ]
     else
@@ -71,7 +71,7 @@ defmodule Cadence.Control.Supervisor do
   defp fact_consumer_children(opts, process_namespace, composition) do
     if Keyword.get(opts, :start_fact_consumers?, true) do
       [
-        {Cadence.Control.ContactFactConsumer,
+        {Cadence.Control.Commanding.ContactFactConsumer,
          composition.control_contact_fact_consumer_opts
          |> Keyword.put(:name, process_namespace.contact_fact_consumer)
          |> Keyword.put(:event_bus, composition.event_bus)},
@@ -117,7 +117,7 @@ defmodule Cadence.Control.Supervisor do
 
   # Provider-attested uplink qualification runs only when that policy is configured (#44 D2).
   defp uplink_qualification_children(
-         %RootComposition{uplink_session_policy: Cadence.Control.UplinkSessionQualification} =
+         %RootComposition{uplink_session_policy: Cadence.Control.UplinkQualification.Session} =
            composition
        ) do
     [

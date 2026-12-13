@@ -1,8 +1,10 @@
 defmodule Cadence.Dev.ReflectOrbital.Activation do
   @moduledoc "Activates and verifies the complete Earendil configuration through the governed APIs."
   alias Cadence.Contacts.ProviderScheduling
+  alias Cadence.Control.ActivationExecution
+  alias Cadence.Control.ActivationGenerations
+  alias Cadence.Control.ModelPromotion.SpacecraftBindings
   alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
-  alias Cadence.Control.SpacecraftModelBindings
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Catalog
@@ -76,12 +78,12 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
       # A killed executor can leave the generation committed before its applied
       # projections and execution receipt are finished. Resume the same approval.
       request_id = active.activation.activation_request_id
-      {:ok, execution} = Cadence.Control.Activations.fetch_execution(request_id)
+      {:ok, execution} = ActivationExecution.fetch_execution(request_id)
 
       unless execution.status == :succeeded do
         IO.puts("Resuming interrupted fleet activation #{request_id}")
         {:ok, approved} = Cadence.Management.Activations.fetch_approved(request_id)
-        {:ok, execution} = Cadence.Control.Activations.execute(approved)
+        {:ok, execution} = ActivationExecution.execute(approved)
         :succeeded = execution.status
       end
     end
@@ -128,7 +130,7 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
           {:ok, approved} =
             Cadence.Management.Activations.fetch_approved(request.activation_request_id)
 
-          {:ok, execution} = Cadence.Control.Activations.execute(approved)
+          {:ok, execution} = ActivationExecution.execute(approved)
           execution
         end,
         :millisecond
@@ -169,7 +171,7 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
     verify_routes(fleet, active.entries)
 
     {:ok, verified} =
-      Cadence.Activations.with_locked_command_basis(
+      ActivationGenerations.with_locked_command_basis(
         F.organization_id(),
         F.mission_id(),
         fn activation ->
@@ -194,7 +196,7 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
               })
 
             true = partition.mission_model_revision_id == revision.mission_model_revision_id
-            {:ok, basis} = SpacecraftModelBindings.command_basis(activation, source)
+            {:ok, basis} = SpacecraftBindings.command_basis(activation, source)
             true = basis.mission_model_revision_id == revision.mission_model_revision_id
 
             {:ok, catalog} =

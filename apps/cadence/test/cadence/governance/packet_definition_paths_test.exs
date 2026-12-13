@@ -13,8 +13,10 @@ defmodule Cadence.Governance.PacketDefinitionPathsTest do
   import Ecto.Query
 
   alias Cadence.CompositionFixtures
-  alias Cadence.Control.Activations, as: ControlActivations
-  alias Cadence.Control.{Configuration, ConfigurationRollback}
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
+  alias Cadence.Control.ActivationGenerations
+  alias Cadence.Control.Configuration
+  alias Cadence.Control.Configuration.Rollback
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
@@ -89,7 +91,7 @@ defmodule Cadence.Governance.PacketDefinitionPathsTest do
 
     assert health_versions(c) == [2]
 
-    {:ok, rollback} = ConfigurationRollback.stage(c.scope, c.mission.mission_id, moved - 1)
+    {:ok, rollback} = Rollback.stage(c.scope, c.mission.mission_id, moved - 1)
     assert {:ok, %{state: :applied}} = submit(c, rollback)
 
     assert health_versions(c) == [1]
@@ -186,7 +188,7 @@ defmodule Cadence.Governance.PacketDefinitionPathsTest do
 
   # Every activation, current and past: its binding set re-read now hashes as it recorded.
   defp assert_every_activation_rereads(c) do
-    activations = Cadence.Activations.list_activations(c.org, c.mission.mission_id)
+    activations = ActivationGenerations.list_activations(c.org, c.mission.mission_id)
     assert activations != []
 
     for activation <- activations do
@@ -205,7 +207,7 @@ defmodule Cadence.Governance.PacketDefinitionPathsTest do
 
   # The HEALTH packet definition versions the active binding set names.
   defp health_versions(c) do
-    {:ok, active} = Cadence.Activations.fetch_active_activation(c.org, c.mission.mission_id)
+    {:ok, active} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
 
     {:ok, set} =
       Governance.fetch_binding_set(

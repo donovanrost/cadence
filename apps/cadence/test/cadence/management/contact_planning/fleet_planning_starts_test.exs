@@ -1,6 +1,6 @@
 defmodule Cadence.Management.ContactPlanning.FleetPlanningStartsTest do
   use Cadence.DataCase, async: false
-  alias Cadence.Control.Scheduling
+  alias Cadence.Control.ContactPlanning.Scheduling
   alias Cadence.FleetStartFixtures, as: Fixtures
 
   alias Cadence.Management.ContactPlanning.Store.{

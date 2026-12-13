@@ -5,8 +5,8 @@ defmodule Cadence.ContactsSchedulerBootPolicyTest do
 
   alias Cadence.Contacts.{Path, ScheduledContact, TransportBinding}
   alias Cadence.Contacts.Scheduler
-  alias Cadence.Control.MissionRuntime
   alias Cadence.Control.Missions, as: ControlMissions
+  alias Cadence.Control.Missions.MissionRuntime
   alias Cadence.Control.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.Control.Supervisor, as: ControlSupervisor
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace

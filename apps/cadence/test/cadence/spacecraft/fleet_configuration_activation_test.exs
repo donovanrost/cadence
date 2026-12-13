@@ -1,10 +1,11 @@
-defmodule Cadence.Activations.FleetConfigurationTest do
+defmodule Cadence.Control.ActivationGenerations.FleetConfigurationTest do
   use Cadence.RuntimeCase, async: false
 
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.ActivationRequests
-  alias Cadence.Control.Activations, as: ControlActivations
+  alias Cadence.Control.ModelPromotion.SpacecraftBindings
   alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
-  alias Cadence.Control.SpacecraftModelBindings
   alias Cadence.Data.Runtime.SourceRuntimeBases
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
@@ -87,11 +88,11 @@ defmodule Cadence.Activations.FleetConfigurationTest do
     source = hd(active.entries[last.spacecraft_id]["source_endpoint_ids"])
 
     assert {:ok, basis} =
-             Cadence.Activations.with_locked_command_basis(
+             ActivationGenerations.with_locked_command_basis(
                c.org,
                c.mission.mission_id,
                fn activation ->
-                 SpacecraftModelBindings.command_basis(activation, source)
+                 SpacecraftBindings.command_basis(activation, source)
                end
              )
 
@@ -379,10 +380,10 @@ defmodule Cadence.Activations.FleetConfigurationTest do
     source = hd(active.entries[last.spacecraft_id]["source_endpoint_ids"])
 
     assert {:ok, _basis} =
-             Cadence.Activations.with_locked_command_basis(
+             ActivationGenerations.with_locked_command_basis(
                c.org,
                c.mission.mission_id,
-               &SpacecraftModelBindings.command_basis(&1, source)
+               &SpacecraftBindings.command_basis(&1, source)
              )
   end
 
@@ -473,7 +474,7 @@ defmodule Cadence.Activations.FleetConfigurationTest do
     assert {:error, :spacecraft_configuration_changed} = ControlActivations.execute(approved)
 
     assert {:error, :no_active_binding_set} =
-             Cadence.Activations.fetch_active_activation(c.org, c.mission.mission_id)
+             ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
 
     {:ok, first} =
       SpacecraftStore.fetch_spacecraft(c.org, c.mission.mission_id, c.first.spacecraft_id)

@@ -21,7 +21,7 @@ defmodule Cadence.Reads.CommandGroups.Search do
   import Ecto.Query
 
   alias Cadence.Control.Commanding.Groups.CommandGroupRow
-  alias Cadence.Control.WithdrawnPins
+  alias Cadence.Control.ModelPromotion.WithdrawnPins
   alias Cadence.Platform.Repo
   alias Cadence.Reads.CommandGroups
 

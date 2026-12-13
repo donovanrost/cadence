@@ -10,7 +10,7 @@ defmodule CadenceWeb.Console.ContactPlanWrites do
   import Phoenix.Controller, only: [json: 2]
   import Plug.Conn, only: [put_status: 2]
 
-  alias Cadence.Control.Scheduling
+  alias Cadence.Control.ContactPlanning.Scheduling
   alias Cadence.Reads.ContactPlanOverview
   alias CadenceWeb.Console.{ConfigJSON, PlanDetail, Problem, SchedulingRunner}
 

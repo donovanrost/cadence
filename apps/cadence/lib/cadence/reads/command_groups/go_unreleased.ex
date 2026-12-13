@@ -15,7 +15,7 @@ defmodule Cadence.Reads.CommandGroups.GoUnreleased do
 
   alias Cadence.Control.Commanding.{CommandQueueEntryRow, CommandRequestRow}
   alias Cadence.Control.Commanding.Groups.CommandGroupRow
-  alias Cadence.Control.WithdrawnPins
+  alias Cadence.Control.ModelPromotion.WithdrawnPins
   alias Cadence.Platform.Repo
 
   @default_limit 50

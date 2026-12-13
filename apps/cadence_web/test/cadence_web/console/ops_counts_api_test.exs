@@ -1,7 +1,7 @@
 defmodule CadenceWeb.Console.OpsCountsAPITest do
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Control.MissionRuntimeStatus
+  alias Cadence.Control.Missions.RuntimeStatus
   alias Cadence.MonitoringPlanFixtures
   alias CadenceWeb.MissionReadModelFixtures
   alias CadenceWeb.TestFixtures
@@ -56,10 +56,10 @@ defmodule CadenceWeb.Console.OpsCountsAPITest do
   test "runtime reports a generation the runtime has failed to apply (U38)", c do
     mission_id = c.mission.mission_id
     since = DateTime.add(DateTime.utc_now(), -120, :second) |> DateTime.truncate(:second)
-    on_exit(fn -> :persistent_term.erase({MissionRuntimeStatus, mission_id}) end)
+    on_exit(fn -> :persistent_term.erase({RuntimeStatus, mission_id}) end)
 
     :ok =
-      MissionRuntimeStatus.record(
+      RuntimeStatus.record(
         %{
           mission_id: mission_id,
           desired_generation: 8,

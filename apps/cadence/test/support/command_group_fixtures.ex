@@ -1,17 +1,19 @@
 defmodule Cadence.CommandGroupFixtures do
   @moduledoc false
 
-  alias Cadence.Activations.ActiveBindingSetRow
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.CommandAuthoringFixtures
   alias Cadence.CommandReviewFixtures
   alias Cadence.Contacts.ProviderReservation
-  alias Cadence.Control.{AuthoredVersions, ModelWithdrawal}
+  alias Cadence.Control.ActivationGenerations.ActiveBindingSetRow
   alias Cadence.Control.Commanding.Groups.Validation
+  alias Cadence.Control.Configuration.AuthoredVersions
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Control.ModelPromotion.Withdrawal
   alias Cadence.ExactCommandAuthoringFixtures
   alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Management.Comms.Transport
+  alias Cadence.Management.Comms.Transports
   alias Cadence.Management.Configuration.{ChangeSetStore, Ledger}
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.Compositions
@@ -19,7 +21,6 @@ defmodule Cadence.CommandGroupFixtures do
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.ConfigurationInput
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.Transports
   alias Cadence.MissionModelApproval
 
   alias Cadence.Platform.Accounts.{
@@ -248,7 +249,7 @@ defmodule Cadence.CommandGroupFixtures do
   @doc "Withdraws the approval of the revision `pin_fleet!/1`'s craft run, through the real path."
   def withdraw_approval!(c, revision_id \\ nil) do
     {:ok, _revision} =
-      ModelWithdrawal.withdraw(
+      Withdrawal.withdraw(
         c.scope,
         c.mission,
         revision_id || c.revision_id,

@@ -1,7 +1,7 @@
 defmodule Cadence.Projections.FactConsumersTest do
   use ExUnit.Case, async: false
 
-  alias Cadence.Activations.BindingSetActivation
+  alias Cadence.Control.ActivationGenerations.BindingSetActivation
   alias Cadence.Data.Runtime.Facts
   alias Cadence.Platform.EventBus
   alias Cadence.Reads.FactConsumers.{Domain, Runtime, Telemetry}
@@ -64,7 +64,7 @@ defmodule Cadence.Projections.FactConsumersTest do
         binding_set_version: 1
       })
 
-    assert :ok = Cadence.Activations.Facts.publish(activation)
+    assert :ok = Cadence.Control.ActivationGenerations.Facts.publish(activation)
     assert_receive {:domain_fact, ^activation}
 
     telemetry_fact = %ObservationIdentitySelectionChanged{

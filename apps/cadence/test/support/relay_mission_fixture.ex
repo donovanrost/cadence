@@ -8,9 +8,9 @@ defmodule Cadence.RelayMissionFixture do
   import ExUnit.Assertions
 
   alias Cadence.CompositionFixtures
-  alias Cadence.Control.Activations, as: ControlActivations
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.Configuration
-  alias Cadence.Control.MissionRuntime, as: ControlMissionRuntime
+  alias Cadence.Control.Missions.MissionRuntime, as: ControlMissionRuntime
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.MissionCoordinator

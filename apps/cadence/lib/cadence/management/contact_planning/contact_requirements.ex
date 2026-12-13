@@ -841,7 +841,7 @@ defmodule Cadence.Management.ContactPlanning.ContactRequirements do
   (`:operate_mission`). A requirement says what to plan for; nothing books until a contact plan
   is approved or an automation grant books on its terms, so the human decision sits there
   (#1160 row 4). The check every write here makes, and `planning.requirement.edit`
-  (`Cadence.Control.PlanningPolicy.permissions/2`) reports.
+  (`Cadence.Management.ContactPlanning.PlanningPolicy.permissions/2`) reports.
   """
   @spec authorize_edit(Scope.t(), binary()) :: :ok | {:error, term()}
   def authorize_edit(current_scope, mission_id) do

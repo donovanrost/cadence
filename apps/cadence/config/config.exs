@@ -4,7 +4,7 @@ config :opentelemetry, traces_exporter: :none
 
 # Uplink sessions are qualified only by signed provider attestations (#44 D2); without
 # provider evidence a session stays blocked (fencing_unproven).
-config :cadence, :uplink_session_policy, Cadence.Control.UplinkSessionQualification
+config :cadence, :uplink_session_policy, Cadence.Control.UplinkQualification.Session
 # #499: a tightening of a mission's approval setting suspends grants approved by one person.
 config :cadence, :approval_tightening, Cadence.Management.ContactPlanning.GrantSuspension
 
@@ -49,7 +49,7 @@ config :cadence,
   configuration_kinds: [
     Cadence.Management.Comms.ConfigKinds.GroundStation,
     # Composition: provider-managed transports cross Ground Networks and Comms (comms parity 2).
-    Cadence.Management.ConfigKinds.Transport,
+    Cadence.Management.Comms.ConfigKinds.Transport,
     Cadence.Management.SourceEndpoints.ConfigKind,
     Cadence.Management.Spacecraft.ConfigKinds.Spacecraft,
     Cadence.Management.Spacecraft.ConfigKinds.SpacecraftProfile,
@@ -57,9 +57,9 @@ config :cadence,
     # App configuration through change sets (DECISIONS #77): derived telemetry points.
     Cadence.Management.Governance.DerivedTelemetryKind,
     # ... and limit definitions (DECISIONS #77, stage 2).
-    Cadence.Control.LimitDefinitionKind,
+    Cadence.Control.Configuration.LimitDefinitionKind,
     # The monitoring lane (ADR-020 P3, #451): a mission's limits and alarm rules.
-    Cadence.Control.MonitoringPolicyKind,
+    Cadence.Control.Configuration.MonitoringPolicyKind,
     # A spacecraft's own extra routes (DECISIONS #3 per-spacecraft overrides; profile-routing.md §2.2).
     Cadence.Management.Comms.ConfigKinds.SpacecraftRoute,
     # Derived: re-materializes profile routes after the ops above (finalize/3).
@@ -74,12 +74,12 @@ config :cadence,
     Cadence.Management.Spacecraft.ConfigKinds.ApidCompatibility
   ],
   # Which spacecraft have had traffic, for the archive HOLD (#49/#50).
-  spacecraft_traffic: Cadence.Control.SpacecraftTraffic,
+  spacecraft_traffic: Cadence.Control.Configuration.SpacecraftTraffic,
   # Which other missions of the organization fly a SCID through a shared provider account, for
   # the same-SCID HOLD (ux U81 §1).
-  scid_sharing: Cadence.Control.ScidSharing,
+  scid_sharing: Cadence.Control.Configuration.ScidSharing,
   # What still uses a transport or ground station, for the archive refusal (ux U82).
-  config_users: Cadence.Control.ConfigUsers,
+  config_users: Cadence.Control.Configuration.ConfigUsers,
   # The mission's catalog points for the derived_telemetry kind's checks (#77), configured so
   # governance has no compile-time edge to projections.
   derived_point_catalog: Cadence.Reads.PointCatalog,
@@ -91,9 +91,9 @@ config :cadence,
   # D3's composition pin rules (#544) for the profile and override kinds, configured likewise.
   composition_pins: Cadence.Management.MissionModels.CompositionPin,
   # The withdrawal behind a :withdrawn pin, named by C1 (E2, #546), configured likewise.
-  withdrawn_decisions: Cadence.Control.WithdrawnPins,
+  withdrawn_decisions: Cadence.Control.ModelPromotion.WithdrawnPins,
   # Builds runtime activations for profile-framed change-set applies (DECISIONS #36).
-  configuration_generation: Cadence.Control.ConfigurationGeneration,
+  configuration_generation: Cadence.Control.Configuration.Generation,
   ecto_repos: [Cadence.Platform.Repo],
   start_background_jobs: true,
   background_jobs: [
@@ -144,7 +144,7 @@ config :cadence,
     Cadence.Data.SourceState.Contracts.SourceStateEvents,
     Cadence.Management.Dashboards.Contracts.OperationalEvents,
     Cadence.Data.Runtime.Contracts.ObservableOperationalEvents,
-    Cadence.Activations.Contracts.OperationalEvents,
+    Cadence.Control.ActivationGenerations.Contracts.OperationalEvents,
     Cadence.Management.Catalog.Contracts.OperationalEvents,
     Cadence.Contacts.Contracts.OperationalEvents,
     Cadence.Management.DataSources.Contracts.OperationalEvents,

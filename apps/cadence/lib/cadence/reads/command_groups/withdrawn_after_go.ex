@@ -14,7 +14,7 @@ defmodule Cadence.Reads.CommandGroups.WithdrawnAfterGo do
   """
 
   alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Control.WithdrawnPins
+  alias Cadence.Control.ModelPromotion.WithdrawnPins
 
   @type flag :: %{revision_id: binary(), decision: map()}
   @type summary :: %{count: pos_integer(), latest: flag()} | nil

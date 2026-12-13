@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.BookingResolutionController do
   use CadenceWeb, :controller
 
   alias Cadence.Contacts.BookingResolutions
-  alias Cadence.Control.PlanConfirmation
+  alias Cadence.Control.ContactPlanning.PlanConfirmation
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   @actions %{"booked" => :booked, "not_booked" => :not_booked}

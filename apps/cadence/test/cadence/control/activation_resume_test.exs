@@ -6,9 +6,9 @@ defmodule Cadence.Control.ActivationResumeTest do
   """
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Activations.GenerationReceipts
-  alias Cadence.Control.Activations, as: ControlActivations
-  alias Cadence.Control.Activations.{ActivationExecutionRow, ApplyAttention, ExecutionLock}
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
+  alias Cadence.Control.ActivationExecution.{ApplyAttention, ExecutionLock, ExecutionRow}
+  alias Cadence.Control.ActivationGenerations.Receipts
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
@@ -46,7 +46,7 @@ defmodule Cadence.Control.ActivationResumeTest do
     assert {:error, :activation_execution_interrupted} = ControlActivations.execute(c.approved)
     Repo.query!("DROP TRIGGER interrupt_apply ON mission_generation_receipts")
 
-    assert is_nil(GenerationReceipts.latest(@org, @mid))
+    assert is_nil(Receipts.latest(@org, @mid))
 
     assert [item] = ApplyAttention.items(@org, @mid)
 
@@ -69,7 +69,7 @@ defmodule Cadence.Control.ActivationResumeTest do
     assert {:ok, %{status: :succeeded}} = ControlActivations.resume(c.scope, @mid, c.id)
 
     assert {%{activation_request_id: request_id}, %DateTime{}} =
-             GenerationReceipts.latest(@org, @mid)
+             Receipts.latest(@org, @mid)
 
     assert request_id == c.id
     assert ApplyAttention.items(@org, @mid) == []
@@ -171,7 +171,7 @@ defmodule Cadence.Control.ActivationResumeTest do
     Repo.query!("DROP TRIGGER interrupt_apply ON mission_generation_receipts")
 
     {1, _} =
-      from(e in ActivationExecutionRow, where: e.activation_request_id == ^c.id)
+      from(e in ExecutionRow, where: e.activation_request_id == ^c.id)
       |> Repo.update_all(
         set: [
           error_document: %{
@@ -219,7 +219,7 @@ defmodule Cadence.Control.ActivationResumeTest do
 
   defp set_execution!(request_id, status, started_at) do
     {1, _} =
-      from(e in ActivationExecutionRow, where: e.activation_request_id == ^request_id)
+      from(e in ExecutionRow, where: e.activation_request_id == ^request_id)
       |> Repo.update_all(set: [status: status, started_at: started_at, completed_at: nil])
   end
 

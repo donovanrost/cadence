@@ -5,8 +5,8 @@ defmodule Cadence.Management.MissionModels.AuthoredLayerTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Activations.SpacecraftConfiguration
   alias Cadence.Catalog.MissionModel.{Canonical, Declaration, Layer}
+  alias Cadence.Control.ActivationGenerations.SpacecraftAdmission
   alias Cadence.Management.Configuration.{ChangeSetStore, Ledger}
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.{AuthoredLayer, AuthoredVersionRow, Compositions}
@@ -228,7 +228,7 @@ defmodule Cadence.Management.MissionModels.AuthoredLayerTest do
     running = %{"sc" => %{"mission_model" => %{"revision_id" => base}}}
     to = fn revision -> %{"sc" => %{"mission_model" => %{"revision_id" => revision}}} end
 
-    assert SpacecraftConfiguration.at_this_head?(
+    assert SpacecraftAdmission.at_this_head?(
              @org,
              c.mission,
              set_id,
@@ -238,7 +238,7 @@ defmodule Cadence.Management.MissionModels.AuthoredLayerTest do
            )
 
     # Another composition's head, or a base, is never this craft's model at this head.
-    refute SpacecraftConfiguration.at_this_head?(
+    refute SpacecraftAdmission.at_this_head?(
              @org,
              c.mission,
              set_id,
@@ -247,7 +247,7 @@ defmodule Cadence.Management.MissionModels.AuthoredLayerTest do
              running
            )
 
-    refute SpacecraftConfiguration.at_this_head?(
+    refute SpacecraftAdmission.at_this_head?(
              @org,
              c.mission,
              set_id,

@@ -9,7 +9,8 @@ defmodule Cadence.Configuration.BatchedSpacecraftChangesTest do
 
   import Cadence.ConfigurationFixtures
 
-  alias Cadence.Control.{Configuration, ConfigurationRollback}
+  alias Cadence.Control.Configuration
+  alias Cadence.Control.Configuration.Rollback
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.Spacecraft.SpacecraftStore.Bulk
@@ -66,7 +67,7 @@ defmodule Cadence.Configuration.BatchedSpacecraftChangesTest do
         apply_ops(ctx, "Seed #{n}", adds(n, 1))
 
         {result, queries} =
-          count(fn -> ConfigurationRollback.preview(ctx.scope, ctx.mission, 1) end)
+          count(fn -> Rollback.preview(ctx.scope, ctx.mission, 1) end)
 
         assert {:ok, %{ops: ops, preview: %{verdict: verdict}}} = result
         assert length(ops) == n

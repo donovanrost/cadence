@@ -6,7 +6,7 @@ defmodule Cadence.Control.ManagedResources do
   alias Cadence.Control.DataSources.TSDBBackendLifecycleJobs
 
   alias Cadence.Management.ManagedResources
-  alias Cadence.Management.ManagedResources.ManagedResourceRequest
+  alias Cadence.Management.ManagedResources.Contracts.ManagedResourceRequest
 
   @spec request_tsdb_backend(binary(), ManagedResourceRequest.operation(), map(), keyword()) ::
           {:ok, struct(), struct()} | {:error, term()}

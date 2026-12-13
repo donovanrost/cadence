@@ -8,7 +8,7 @@ defmodule Cadence.Reads.SpacecraftDirectory do
   metadata until they become first-class fields. Callers authorize first.
   """
 
-  alias Cadence.Control.WithdrawnPins
+  alias Cadence.Control.ModelPromotion.WithdrawnPins
   alias Cadence.Management.Comms.RoutingRuleStore
   alias Cadence.Management.Configuration.ChangeSetStore
   alias Cadence.Management.Spacecraft

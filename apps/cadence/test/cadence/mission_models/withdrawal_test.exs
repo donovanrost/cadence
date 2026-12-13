@@ -16,7 +16,7 @@ defmodule Cadence.MissionModels.WithdrawalTest do
   import Ecto.Query
 
   alias Cadence.CompositionFixtures
-  alias Cadence.Control.Activations, as: ControlActivations
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
@@ -25,13 +25,9 @@ defmodule Cadence.MissionModels.WithdrawalTest do
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Missions
 
-  alias Cadence.Control.{
-    Configuration,
-    ConfigurationSelections,
-    ModelApprovalGate,
-    ModelWithdrawal,
-    WithdrawnPins
-  }
+  alias Cadence.Control.Configuration
+  alias Cadence.Control.Configuration.Selections
+  alias Cadence.Control.ModelPromotion.{ApprovalGate, Withdrawal, WithdrawnPins}
 
   alias Cadence.Management.Activations
   alias Cadence.Management.Governance.ActivationPolicy
@@ -66,7 +62,7 @@ defmodule Cadence.MissionModels.WithdrawalTest do
   end
 
   defp withdraw(c, revision, opts \\ [operation_id: "op-1"]),
-    do: ModelWithdrawal.withdraw(c.scope, c.mid, revision, "Limits were wrong", opts)
+    do: Withdrawal.withdraw(c.scope, c.mid, revision, "Limits were wrong", opts)
 
   defp records(revision),
     do: Repo.all(from(d in DecisionRow, where: d.revision_id == ^revision))
@@ -126,7 +122,7 @@ defmodule Cadence.MissionModels.WithdrawalTest do
 
       for blank <- [nil, "", "   "] do
         assert {:error, :mission_model_decision_reason_required} =
-                 ModelWithdrawal.withdraw(c.scope, c.mid, c.model, blank)
+                 Withdrawal.withdraw(c.scope, c.mid, c.model, blank)
       end
 
       operator =
@@ -141,7 +137,7 @@ defmodule Cadence.MissionModels.WithdrawalTest do
         })
 
       assert {:error, :forbidden} =
-               ModelWithdrawal.withdraw(operator, c.mid, c.model, "Not mine to take back")
+               Withdrawal.withdraw(operator, c.mid, c.model, "Not mine to take back")
 
       assert records(c.model) == []
     end
@@ -189,7 +185,7 @@ defmodule Cadence.MissionModels.WithdrawalTest do
       recorded = %{c.composition => newer}
 
       assert {:error, {:restage_needed, [entry]}} =
-               ConfigurationSelections.check(
+               Selections.check(
                  c.org,
                  c.mid,
                  recorded,
@@ -214,10 +210,10 @@ defmodule Cadence.MissionModels.WithdrawalTest do
       model = c.model
 
       assert {:error, {:mission_model_revision_not_approved, [^model]}} =
-               ModelApprovalGate.check(c.org, c.mid, changed, running, nil)
+               ApprovalGate.check(c.org, c.mid, changed, running, nil)
 
       # An untouched craft keeps running it: nothing auto-stops (§5).
-      assert :ok = ModelApprovalGate.check(c.org, c.mid, running, running, nil)
+      assert :ok = ApprovalGate.check(c.org, c.mid, running, running, nil)
     end
   end
 
@@ -227,7 +223,7 @@ defmodule Cadence.MissionModels.WithdrawalTest do
       recorded = %{c.composition => "withdrawn"}
 
       assert {:error, {:restage_needed, [entry]}} =
-               ConfigurationSelections.check(c.org, c.mid, recorded, [
+               Selections.check(c.org, c.mid, recorded, [
                  c.catalog.catalog_revision_id
                ])
 

@@ -12,7 +12,7 @@ defmodule Cadence.Data.Alarms.RuleRetiredCompositionsTest do
 
   import Cadence.TestSupport.SemanticTransitionFixtures
 
-  alias Cadence.Control.MissionRuntimeReconciler
+  alias Cadence.Control.Missions.Reconciler
   alias Cadence.Data.Alarms.EpisodeRow
   alias Cadence.Data.Semantics.Observations
   alias Cadence.Data.Semantics.Observations.{FleetAlarms, LatestAlarmStateRow}
@@ -149,7 +149,7 @@ defmodule Cadence.Data.Alarms.RuleRetiredCompositionsTest do
     activation = %{organization_id: @org, mission_id: c.mission}
 
     assert {:ok, groups} =
-             MissionRuntimeReconciler.live_groups(activation, %{runtime_plans: %{}}, @applied)
+             Reconciler.live_groups(activation, %{runtime_plans: %{}}, @applied)
 
     by_craft = Map.new(groups, &{&1.spacecraft, Enum.sort(&1.policies)})
     assert by_craft[["craft-a"]] == Enum.sort(x.policies)
@@ -162,7 +162,7 @@ defmodule Cadence.Data.Alarms.RuleRetiredCompositionsTest do
     activation = %{organization_id: @org, mission_id: c.mission}
 
     assert :unknown =
-             MissionRuntimeReconciler.live_groups(activation, %{runtime_plans: %{}}, @applied)
+             Reconciler.live_groups(activation, %{runtime_plans: %{}}, @applied)
   end
 
   test "the statements of a retirement follow the groups, not the spacecraft", c do

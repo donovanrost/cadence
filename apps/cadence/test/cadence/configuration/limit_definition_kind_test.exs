@@ -10,7 +10,7 @@ defmodule Cadence.Configuration.LimitDefinitionKindTest do
   import Cadence.ConfigurationFixtures
 
   alias Cadence.Control.Configuration
-  alias Cadence.Control.LimitDefinitionKind, as: ConfigKind
+  alias Cadence.Control.Configuration.LimitDefinitionKind, as: ConfigKind
   alias Cadence.Data.Alarms.EpisodeRow
   alias Cadence.Data.Limits
   alias Cadence.Data.Limits.Facts

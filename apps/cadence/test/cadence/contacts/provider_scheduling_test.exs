@@ -22,10 +22,10 @@ defmodule Cadence.Contacts.ProviderSchedulingTest do
 
   alias Cadence.Control.Configuration
   alias Cadence.Control.Providers.FleetOpportunitySearch
+  alias Cadence.Management.Comms.Transports
   alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Transports
   alias Cadence.Reads.ConfigLabels
   alias Cadence.TestSupport.FakeProviderClient
 

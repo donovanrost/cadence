@@ -11,7 +11,7 @@ defmodule Cadence.Configuration.ChangeSetReviewRecordTest do
 
   import Ecto.Query
 
-  alias Cadence.Control.Activations, as: ControlActivations
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.Configuration
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.Activations

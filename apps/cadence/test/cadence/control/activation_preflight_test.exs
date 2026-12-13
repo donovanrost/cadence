@@ -11,8 +11,8 @@ defmodule Cadence.Control.ActivationPreflightTest do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.Layer
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ActivationRequests
-  alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Missions
   alias Cadence.Data.Runtime
   alias Cadence.Management.Activations, as: ManagementActivations

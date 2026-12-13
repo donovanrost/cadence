@@ -5,6 +5,7 @@ defmodule CadenceWeb.Console.SpacecraftChannelTest do
   import Phoenix.ChannelTest, except: [connect: 2, connect: 3]
   require Phoenix.ChannelTest
 
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.Reads.Dashboards.RuntimeInvalidation
   alias CadenceWeb.{ConsoleSocket, MissionReadModelFixtures}
   alias CadenceWeb.TestFixtures
@@ -52,7 +53,7 @@ defmodule CadenceWeb.Console.SpacecraftChannelTest do
 
     # The points come from the active binding set's catalog.
     {:ok, _activation} =
-      Cadence.Activations.record_binding_set_activation(
+      ActivationGenerations.record_binding_set_activation(
         c.org.organization_id,
         c.mission.mission_id,
         "read-models",

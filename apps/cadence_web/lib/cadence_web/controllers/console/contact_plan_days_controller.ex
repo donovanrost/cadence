@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.ContactPlanDaysController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Control.{PlanConfirmation, Scheduling}
+  alias Cadence.Control.ContactPlanning.{PlanConfirmation, Scheduling}
   alias Cadence.Reads.ContactPlanDays
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 

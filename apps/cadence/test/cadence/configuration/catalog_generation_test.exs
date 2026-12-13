@@ -2,7 +2,8 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
   @moduledoc "Catalog-path generations (DECISIONS #36/#65)."
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Activations.GenerationReceipts
+  alias Cadence.Control.ActivationGenerations
+  alias Cadence.Control.ActivationGenerations.Receipts
   alias Cadence.Management.Applications.{ApplicationInstallations, ConsoleContext, PacketBindings}
   alias Cadence.Management.Catalog
   alias Cadence.Management.Governance
@@ -17,9 +18,11 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
     Drafts
   }
 
-  alias Cadence.Control.Activations, as: ControlActivations
-  alias Cadence.Control.{Configuration, ConfigurationRollback, ModelApprovalGate}
-  alias Cadence.Control.MissionRuntime, as: ControlMissionRuntime
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
+  alias Cadence.Control.Configuration
+  alias Cadence.Control.Configuration.Rollback
+  alias Cadence.Control.Missions.MissionRuntime, as: ControlMissionRuntime
+  alias Cadence.Control.ModelPromotion.ApprovalGate
   alias Cadence.Data.Runtime.{MissionCoordinator, MissionRuntimeSpec}
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
@@ -64,7 +67,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
   test "a profile catalog change set moves its pinned spacecraft onto the new catalog in one generation",
        c do
     profile = profile!(c, c.rev1)
-    {:ok, before} = Cadence.Activations.fetch_active_activation(c.org, c.mission.mission_id)
+    {:ok, before} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
 
     {:ok, staged} =
       stage(c, [update("spacecraft_profile", profile, "composition_id", pin!(c, c.rev2))])
@@ -88,7 +91,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
 
     assert generation > before.generation
 
-    {:ok, active} = Cadence.Activations.fetch_active_activation(c.org, c.mission.mission_id)
+    {:ok, active} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
     assert {:ok, entry} = FleetSnapshot.entry(active.metadata, c.craft.spacecraft_id)
     assert entry["catalog_revision_id"] == c.rev2
 
@@ -105,13 +108,13 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
     assert active.binding_set_content_sha256 == MissionRuntimeSpec.content_sha256(persisted)
 
     assert {^active, %DateTime{} = applied_at} =
-             GenerationReceipts.latest(c.org, c.mission.mission_id)
+             Receipts.latest(c.org, c.mission.mission_id)
 
-    assert :ok = GenerationReceipts.record(active, DateTime.add(applied_at, 1, :second))
-    assert {^active, ^applied_at} = GenerationReceipts.latest(c.org, c.mission.mission_id)
+    assert :ok = Receipts.record(active, DateTime.add(applied_at, 1, :second))
+    assert {^active, ^applied_at} = Receipts.latest(c.org, c.mission.mission_id)
 
     assert {:error, :spacecraft_configuration_review_stale} =
-             GenerationReceipts.record(before, DateTime.utc_now())
+             Receipts.record(before, DateTime.utc_now())
 
     assert_readmitted(c)
 
@@ -126,10 +129,10 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
     assert_projected(c, c.rev2)
 
     # Rolling it back goes the same way.
-    {:ok, rollback} = ConfigurationRollback.stage(c.scope, c.mission.mission_id, revision - 1)
+    {:ok, rollback} = Rollback.stage(c.scope, c.mission.mission_id, revision - 1)
     assert {:ok, %{state: :applied}} = submit(c, rollback)
 
-    {:ok, active} = Cadence.Activations.fetch_active_activation(c.org, c.mission.mission_id)
+    {:ok, active} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
 
     assert {:ok, %{"catalog_revision_id" => rev1}} =
              FleetSnapshot.entry(active.metadata, c.craft.spacecraft_id)
@@ -168,7 +171,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
              TelemetryDecomConfigs.fetch(c.org, c.mission.mission_id, c.craft.spacecraft_id)
 
     assert {:ok, running} =
-             Cadence.Activations.fetch_active_activation(c.org, c.mission.mission_id)
+             ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
 
     assert {:ok, entry} = FleetSnapshot.entry(running.metadata, c.craft.spacecraft_id)
     refute Map.has_key?(entry["document"], "telemetry_source_endpoint_id")
@@ -340,10 +343,10 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
 
     # The default baseline for its approval: no earlier import in its database, so the revision
     # the fleet runs now.
-    {:ok, active} = Cadence.Activations.fetch_active_activation(c.org, c.mission.mission_id)
+    {:ok, active} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
     {:ok, entry} = FleetSnapshot.entry(active.metadata, c.craft.spacecraft_id)
 
-    assert ModelApprovalGate.default_baseline(
+    assert ApprovalGate.default_baseline(
              c.org,
              c.mission.mission_id,
              rev3.mission_model_revision_id
@@ -392,7 +395,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
         yaml: yaml_with_apid(44)
       )
 
-    assert ModelApprovalGate.default_baseline(
+    assert ApprovalGate.default_baseline(
              c.org,
              c.mission.mission_id,
              latest.mission_model_revision_id
@@ -416,7 +419,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
   end
 
   test "a running model nobody approved is grandfathered: other changes still apply", c do
-    {:ok, active} = Cadence.Activations.fetch_active_activation(c.org, c.mission.mission_id)
+    {:ok, active} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
     {:ok, entry} = FleetSnapshot.entry(active.metadata, c.craft.spacecraft_id)
     running = entry["mission_model"]["revision_id"]
 
@@ -425,10 +428,10 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
       [running]
     )
 
-    assert ModelApprovalGate.running?(c.org, c.mission.mission_id, running)
+    assert ApprovalGate.running?(c.org, c.mission.mission_id, running)
 
     # The gate would refuse it if a generation introduced it...
-    assert ModelApprovalGate.unapproved(c.org, c.mission.mission_id, [running]) == [running]
+    assert ApprovalGate.unapproved(c.org, c.mission.mission_id, [running]) == [running]
 
     # ...but it's running, so a change set that keeps the spacecraft on it still applies.
     assert {:ok, %{state: :applied}} =
@@ -570,7 +573,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
     end)
 
     assert {:ok, spec} = MissionCoordinator.active_spec(c.mission.mission_id)
-    {:ok, active} = Cadence.Activations.fetch_active_activation(c.org, c.mission.mission_id)
+    {:ok, active} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
     assert spec.generation == active.generation
 
     # Re-read, the binding set's packet fields carry their parameter ids (#73: stored on the field

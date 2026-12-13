@@ -11,8 +11,8 @@ defmodule CadenceWeb.Console.TransportProviderOptionsController do
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
 
+  alias Cadence.Management.Comms.Transports
   alias Cadence.Management.Configuration.Access
-  alias Cadence.Management.Transports
   alias Cadence.Reads.TransportProviderOptions
   alias CadenceWeb.Console.Problem
 

@@ -55,7 +55,7 @@ defmodule Cadence.ArchitectureRuntimeGuardTest do
     },
     %{
       name: "mission runtime reconciler",
-      path: "lib/cadence/control/mission_runtime_reconciler.ex",
+      path: "lib/cadence/control/missions/reconciler.ex",
       required_markers: [
         "@default_safety_poll_interval_ms",
         "await_settled",

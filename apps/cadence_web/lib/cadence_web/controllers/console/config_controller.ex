@@ -9,12 +9,8 @@ defmodule CadenceWeb.Console.ConfigController do
 
   alias Cadence.Management.Configuration.{Access, Kinds}
 
-  alias Cadence.Control.{
-    Activations,
-    Configuration,
-    ConfigurationRollback,
-    SpacecraftOps
-  }
+  alias Cadence.Control.{ActivationExecution, Configuration}
+  alias Cadence.Control.Configuration.{Rollback, SpacecraftOps}
 
   alias Cadence.Reads.{ChangeSetOutcome, ChangeSetViewer, ConfigKindSchema, ConfigLabels}
   alias CadenceWeb.Console.{ConfigJSON, ConfigParams, Problem}
@@ -194,7 +190,7 @@ defmodule CadenceWeb.Console.ConfigController do
   def rollback_preview(conn, params) do
     with {:ok, to} <- params(ConfigParams.revision_number(params["to"])),
          {:ok, result} <-
-           rollback_error(ConfigurationRollback.preview(scope(conn), mission_id(conn), to)),
+           rollback_error(Rollback.preview(scope(conn), mission_id(conn), to)),
          {:ok, preview} <- labelled({:ok, result.preview}, conn) do
       ok(conn, %{result | preview: preview})
     end
@@ -205,7 +201,7 @@ defmodule CadenceWeb.Console.ConfigController do
   def rollback(conn, params) do
     with {:ok, to} <- params(ConfigParams.revision_number(params["to"])),
          {:ok, result} <-
-           rollback_error(ConfigurationRollback.stage(scope(conn), mission_id(conn), to)) do
+           rollback_error(Rollback.stage(scope(conn), mission_id(conn), to)) do
       ok(conn, result)
     end
     |> reply(conn)
@@ -239,7 +235,7 @@ defmodule CadenceWeb.Console.ConfigController do
   defp active_configuration?(conn) do
     match?(
       {:ok, _activation},
-      Activations.fetch_active_basis(scope(conn).organization_id, mission_id(conn))
+      ActivationExecution.fetch_active_basis(scope(conn).organization_id, mission_id(conn))
     )
   end
 

@@ -35,7 +35,7 @@ defmodule Cadence.Reads.Attention do
   alias Cadence.Contacts.PassReleaseAttention, as: PassRelease
   alias Cadence.Contacts.ProviderChangeAttention, as: ProviderChange
   alias Cadence.Contacts.ScidMismatchAttention, as: ScidMismatch
-  alias Cadence.Control.Activations.ApplyAttention, as: ActivationApply
+  alias Cadence.Control.ActivationExecution.ApplyAttention, as: ActivationApply
   alias Cadence.Control.Commanding.Groups.ExpiredGroupAttention, as: ExpiredGroup
   alias Cadence.Control.UplinkReadiness.Attention, as: UplinkBlocked
   alias Cadence.Platform.Auth.{Policy, Scope}

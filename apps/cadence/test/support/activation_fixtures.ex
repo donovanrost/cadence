@@ -3,6 +3,7 @@ defmodule Cadence.ActivationFixtures do
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Catalog.MissionModel.{Compiler, Declaration, Layer, Reference}
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Data.Runtime.Missions, as: RuntimeMissions
   alias Cadence.Management.Governance
@@ -65,7 +66,7 @@ defmodule Cadence.ActivationFixtures do
              MissionModels.manifest(compilation.revision, compilation.plans)
            ),
          {:ok, activation} <-
-           Cadence.Activations.record_binding_set_activation(
+           ActivationGenerations.record_binding_set_activation(
              binding_set.mission_id,
              binding_set.binding_set_id,
              binding_set.version,
@@ -102,7 +103,7 @@ defmodule Cadence.ActivationFixtures do
            |> Keyword.get(:metadata, %{})
            |> Map.put("mission_model", MissionModels.manifest(revision, plans)),
          {:ok, activation} <-
-           Cadence.Activations.record_binding_set_activation(
+           ActivationGenerations.record_binding_set_activation(
              binding_set.organization_id,
              binding_set.mission_id,
              binding_set.binding_set_id,

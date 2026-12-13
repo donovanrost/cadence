@@ -1,13 +1,13 @@
 defmodule Cadence.Management.MissionModelsTest do
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Activations
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.Layer
-  alias Cadence.Control.Activations, as: ControlActivations
-  alias Cadence.Control.MissionModelPromotion
-  alias Cadence.Control.MissionRuntimeReconciler
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.Missions
+  alias Cadence.Control.Missions.Reconciler
+  alias Cadence.Control.ModelPromotion
   alias Cadence.Data.Runtime
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Governance
@@ -69,18 +69,18 @@ defmodule Cadence.Management.MissionModelsTest do
              ControlActivations.execute(approved, now: ~U[2026-08-11 12:00:00Z])
 
     assert {:ok, activation} =
-             Activations.fetch_active_activation(@organization_id, mission_id)
+             ActivationGenerations.fetch_active_activation(@organization_id, mission_id)
 
     assert execution.activation_id == activation.activation_id
     assert activation.generation == 1
     assert activation.binding_set_id == binding_set.binding_set_id
     assert get_in(activation.metadata, ["mission_model", "revision_id"]) == revision.revision_id
 
-    assert {:ok, basis} = MissionModelPromotion.runtime_basis(activation)
+    assert {:ok, basis} = ModelPromotion.runtime_basis(activation)
     assert basis.mission_model_revision_id == revision.revision_id
     assert map_size(basis.runtime_plans) == 4
 
-    snapshot = MissionRuntimeReconciler.snapshot(mission_id)
+    snapshot = Reconciler.snapshot(mission_id)
     assert snapshot.applied_generation == activation.generation
     assert snapshot.last_error == nil
   end

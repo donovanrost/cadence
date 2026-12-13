@@ -7,8 +7,9 @@ defmodule Cadence.Configuration.CompositionPinsApplyTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.CompositionFixtures
-  alias Cadence.Control.Activations, as: ControlActivations
-  alias Cadence.Control.{Configuration, ConfigurationSelections}
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
+  alias Cadence.Control.Configuration
+  alias Cadence.Control.Configuration.Selections
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
@@ -93,7 +94,7 @@ defmodule Cadence.Configuration.CompositionPinsApplyTest do
 
     # Not yet approved: the selection is unchanged.
     assert {:ok, _} =
-             ConfigurationSelections.check(c.org, c.mid, recorded, catalogs, runnable: runnable)
+             Selections.check(c.org, c.mid, recorded, catalogs, runnable: runnable)
 
     CompositionFixtures.approve!(newer)
 
@@ -106,7 +107,7 @@ defmodule Cadence.Configuration.CompositionPinsApplyTest do
                  current_reason: "newer_approved"
                }
              ]}} =
-             ConfigurationSelections.check(c.org, c.mid, recorded, catalogs, runnable: runnable)
+             Selections.check(c.org, c.mid, recorded, catalogs, runnable: runnable)
 
     assert old == c.revision_id
   end
@@ -121,7 +122,7 @@ defmodule Cadence.Configuration.CompositionPinsApplyTest do
     # A release drops '2' from the runnable list; '3' is approved.
     assert {:error,
             {:restage_needed, [%{current_revision_id: ^newer, current_reason: "unrunnable"}]}} =
-             ConfigurationSelections.check(c.org, c.mid, recorded, catalogs, runnable: ["3"])
+             Selections.check(c.org, c.mid, recorded, catalogs, runnable: ["3"])
   end
 
   ## Fixtures

@@ -11,7 +11,7 @@ defmodule Cadence.Control.Configuration do
 
   require Logger
 
-  alias Cadence.Activations
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.Commanding.Groups
   alias Cadence.Management.Applications.TelemetryDecom
   alias Cadence.Management.Catalog.FleetSnapshot
@@ -29,10 +29,10 @@ defmodule Cadence.Control.Configuration do
   }
 
   alias Cadence.Contacts.Scheduler
-  alias Cadence.Control.AuthoredVersions
-  alias Cadence.Control.MissionRuntimeReconciler
+  alias Cadence.Control.Configuration.AuthoredVersions
+  alias Cadence.Control.Configuration.ScidSharing
   alias Cadence.Control.Missions, as: ControlMissions
-  alias Cadence.Control.ScidSharing
+  alias Cadence.Control.Missions.Reconciler
   alias Cadence.Management.Configuration.ChangeSetStore
   alias Cadence.Platform.ScopedReadUpdates
 
@@ -403,12 +403,12 @@ defmodule Cadence.Control.Configuration do
          mission,
          %{activation_payload: %{activation: activation, binding_set: binding_set}} = result
        ) do
-    Activations.publish_activation(activation)
+    ActivationGenerations.publish_activation(activation)
 
     runtime =
       with {:ok, _} <- ControlMissions.ensure_started(mission.mission_id),
            {:ok, _} <-
-             MissionRuntimeReconciler.apply_generation(
+             Reconciler.apply_generation(
                mission.mission_id,
                activation,
                binding_set
@@ -416,7 +416,10 @@ defmodule Cadence.Control.Configuration do
            {:ok, entries} <- FleetSnapshot.entries(activation.metadata),
            :ok <-
              TelemetryDecom.activation_applied(binding_set, {:fleet, entries}, fn ->
-               Activations.fetch_active_activation(mission.organization_id, mission.mission_id)
+               ActivationGenerations.fetch_active_activation(
+                 mission.organization_id,
+                 mission.mission_id
+               )
              end) do
         :applied
       else

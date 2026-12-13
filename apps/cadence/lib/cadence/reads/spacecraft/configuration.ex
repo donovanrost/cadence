@@ -4,9 +4,9 @@ defmodule Cadence.Reads.Spacecraft.Configuration do
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Auth.Policy
 
-  alias Cadence.Control.Activations, as: ControlActivations
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
+  alias Cadence.Control.ModelPromotion.WithdrawnPins
   alias Cadence.Control.SpacecraftConfiguration.Active, as: ConfigurationActive
-  alias Cadence.Control.WithdrawnPins
   alias Cadence.Management.Applications.ConfigurationLock
   alias Cadence.Management.Applications.SpacecraftConfiguration.CatalogAuthority
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts, as: ConfigurationDrafts

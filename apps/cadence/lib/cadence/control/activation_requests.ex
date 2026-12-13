@@ -9,8 +9,8 @@ defmodule Cadence.Control.ActivationRequests do
   `:approve_activation` (today `:operate_mission`), which Cedar should settle.
   """
 
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ActivationRequests.{ConfigurationChanges, Refusals, Rows}
-  alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Activations.Directory
   alias Cadence.Platform.Auth.Scope

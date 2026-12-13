@@ -5,7 +5,7 @@ defmodule Cadence.FleetRevisionFixtures do
   composition per revision, `assign!/5` makes a generation effective from a receipt time.
   """
 
-  alias Cadence.Activations.{BindingSetActivation, BindingSetActivationRow}
+  alias Cadence.Control.ActivationGenerations.{BindingSetActivation, BindingSetActivationRow}
   alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Management.Spacecraft.ConfigurationInput
   alias Cadence.Platform.Repo

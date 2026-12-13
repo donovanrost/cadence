@@ -12,7 +12,7 @@ defmodule Cadence.Reads.CommandPreflight do
 
   alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.Groups.{CommandGroup, GroupStore, Validation}
-  alias Cadence.Control.WithdrawnPins
+  alias Cadence.Control.ModelPromotion.WithdrawnPins
   alias Cadence.Management.Comms.UplinkResolution
   alias Cadence.Reads.{CommandGroups, CompositionActors, Passes}
   alias Cadence.Reads.CommandPreflight.{ResolvedArguments, VerifierGroups}

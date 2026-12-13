@@ -3,7 +3,8 @@ defmodule Cadence.Configuration.ProfileRoutingTest do
 
   import Cadence.ConfigurationFixtures
 
-  alias Cadence.Control.{Configuration, ConfigurationRollback}
+  alias Cadence.Control.Configuration
+  alias Cadence.Control.Configuration.Rollback
   alias Cadence.Management.Comms.RoutingRuleStore
   alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Reads.ProfileRouting
@@ -138,12 +139,12 @@ defmodule Cadence.Configuration.ProfileRoutingTest do
     ])
 
     assert {:ok, %{ops: ops, preview: %{verdict: :go}}} =
-             ConfigurationRollback.preview(ctx.alice, ctx.mission, before_edit)
+             Rollback.preview(ctx.alice, ctx.mission, before_edit)
 
     assert [%{kind: "spacecraft_profile", action: "update"}] = ops
 
     {:ok, staged} =
-      ConfigurationRollback.stage(ctx.alice, ctx.mission, before_edit)
+      Rollback.stage(ctx.alice, ctx.mission, before_edit)
 
     {:ok, %{state: :applied}} =
       Configuration.submit(ctx.alice, ctx.mission, staged.change_set_id, %{

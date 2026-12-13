@@ -957,7 +957,7 @@ defmodule Cadence.Management.ContactPlanning.ContactRequirementTemplates do
   @doc """
   Who may create, version, activate, pause or close a template: `:manage_mission`. The check
   every template write and lifecycle move here makes, and `planning.template.manage`
-  (`Cadence.Control.PlanningPolicy.permissions/2`) reports (#1160 row 5).
+  (`Cadence.Management.ContactPlanning.PlanningPolicy.permissions/2`) reports (#1160 row 5).
   """
   @spec authorize_manage(Scope.t(), binary()) :: :ok | {:error, term()}
   def authorize_manage(scope, mission_id) do

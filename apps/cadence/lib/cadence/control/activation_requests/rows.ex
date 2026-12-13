@@ -6,9 +6,9 @@ defmodule Cadence.Control.ActivationRequests.Rows do
   may decide it. `detail/3` adds server-made facts and the decom comparison report.
   """
 
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
+  alias Cadence.Control.ActivationExecution.{ApplyAttention, Description}
   alias Cadence.Control.ActivationRequests.ConfigurationChanges
-  alias Cadence.Control.Activations, as: ControlActivations
-  alias Cadence.Control.Activations.{ApplyAttention, Description}
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Activations.Directory
   alias Cadence.Management.Spacecraft.SpacecraftStore

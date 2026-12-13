@@ -13,7 +13,7 @@ defmodule Cadence.Control.Commanding.WithdrawnHeadTest do
   alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.GroupSubmission
   alias Cadence.Control.Commanding.Release
-  alias Cadence.Control.WithdrawnPins
+  alias Cadence.Control.ModelPromotion.WithdrawnPins
   alias Cadence.Reads.{CommandGroups, CommandPreflight}
 
   @key "model_approval_withdrawn"

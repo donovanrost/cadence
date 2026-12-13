@@ -1,9 +1,9 @@
 defmodule Cadence.Platform.FactConsumerIsolationTest do
   use ExUnit.Case, async: false
 
-  alias Cadence.Activations.BindingSetActivation
   alias Cadence.Contacts.RealizedContact
-  alias Cadence.Control.ContactFactConsumer
+  alias Cadence.Control.ActivationGenerations.BindingSetActivation
+  alias Cadence.Control.Commanding.ContactFactConsumer
   alias Cadence.Control.RuntimeFactConsumer, as: ControlRuntimeFactConsumer
   alias Cadence.Data.Runtime.DownlinkRecordsPersisted
   alias Cadence.Data.Runtime.Facts
@@ -277,7 +277,7 @@ defmodule Cadence.Platform.FactConsumerIsolationTest do
         binding_set_version: 1
       })
 
-    assert :ok = Cadence.Activations.Facts.publish(event_bus, activation)
+    assert :ok = Cadence.Control.ActivationGenerations.Facts.publish(event_bus, activation)
     assert_received {:consumed, ^set, :domain, ^activation_id}
 
     telemetry_fact = %ObservationIdentitySelectionChanged{

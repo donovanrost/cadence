@@ -21,7 +21,8 @@ defmodule Cadence.Configuration.ConfigInUseTest do
     ScheduledContact
   }
 
-  alias Cadence.Control.{Configuration, ConfigUsers}
+  alias Cadence.Control.Configuration
+  alias Cadence.Control.Configuration.ConfigUsers
   alias Cadence.ProviderChangeFixtures
 
   setup do

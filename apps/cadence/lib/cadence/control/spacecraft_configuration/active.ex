@@ -1,7 +1,7 @@
 defmodule Cadence.Control.SpacecraftConfiguration.Active do
   @moduledoc "Reads immutable active spacecraft configurations, including the previous mission-wide basis."
 
-  alias Cadence.Activations
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Management.Governance
@@ -10,7 +10,10 @@ defmodule Cadence.Control.SpacecraftConfiguration.Active do
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
   def load(mission) do
-    case Activations.fetch_active_activation(mission.organization_id, mission.mission_id) do
+    case ActivationGenerations.fetch_active_activation(
+           mission.organization_id,
+           mission.mission_id
+         ) do
       {:ok, activation} ->
         with {:ok, binding_set} <-
                Governance.fetch_binding_set(

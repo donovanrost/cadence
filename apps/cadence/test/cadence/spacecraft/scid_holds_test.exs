@@ -3,7 +3,8 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.ScidHoldsTest do
 
   import Cadence.ConfigurationFixtures
 
-  alias Cadence.Control.{Configuration, ScidSharing}
+  alias Cadence.Control.Configuration
+  alias Cadence.Control.Configuration.ScidSharing
   alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
 
   alias Cadence.Management.{

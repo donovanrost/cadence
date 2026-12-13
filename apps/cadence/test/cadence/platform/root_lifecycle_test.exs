@@ -8,9 +8,9 @@ defmodule Cadence.Platform.RootLifecycleTest do
   alias Cadence.Control.Commanding.{CommandQueueEntry, CommandQueueEntryRow}
   alias Cadence.Control.Commanding.{CommandRequestRow, Dispatcher, DispatchSupervisor}
   alias Cadence.Control.Commanding.{ProcessNamespace, VerifierScheduler}
-  alias Cadence.Control.MissionRuntime, as: ControlMissionRuntime
-  alias Cadence.Control.MissionRuntimeReconciler
   alias Cadence.Control.Missions, as: ControlMissions
+  alias Cadence.Control.Missions.MissionRuntime, as: ControlMissionRuntime
+  alias Cadence.Control.Missions.Reconciler
   alias Cadence.Control.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.Data.Runtime
@@ -298,7 +298,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
     assert {:ok, control} = ControlMissions.ensure_started(control_namespace, mission_id)
 
     assert %{mission_id: ^mission_id, safety_timer_scheduled?: false} =
-             MissionRuntimeReconciler.snapshot(control_namespace, mission_id)
+             Reconciler.snapshot(control_namespace, mission_id)
 
     scheduler =
       GenServer.whereis(

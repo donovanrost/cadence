@@ -2,8 +2,8 @@ defmodule Cadence.Control.Missions do
   @moduledoc "Public Control-plane lifecycle boundary for mission control owners."
 
   alias Cadence.Control.Contacts
-  alias Cadence.Control.MissionRuntime
-  alias Cadence.Control.MissionRuntimeReconciler
+  alias Cadence.Control.Missions.MissionRuntime
+  alias Cadence.Control.Missions.Reconciler
   alias Cadence.Control.ProcessNamespace
   alias Cadence.Platform.Drain
 
@@ -68,7 +68,7 @@ defmodule Cadence.Control.Missions do
       when is_binary(mission_id) do
     with {:ok, _mission_control_runtime} <- lookup(process_namespace, mission_id),
          {:ok, reconciler} <-
-           MissionRuntimeReconciler.await_settled(process_namespace, mission_id),
+           Reconciler.await_settled(process_namespace, mission_id),
          {:ok, contact_scheduler} <- await_contact_scheduler(process_namespace, mission_id) do
       {:ok,
        %{

@@ -4,7 +4,8 @@ defmodule Cadence.Management.Configuration.RollbackTest do
 
   import Cadence.ConfigurationFixtures
 
-  alias Cadence.Control.{Configuration, ConfigurationRollback}
+  alias Cadence.Control.Configuration
+  alias Cadence.Control.Configuration.Rollback
   alias Cadence.Management.Comms.GroundStationStore
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
@@ -52,7 +53,7 @@ defmodule Cadence.Management.Configuration.RollbackTest do
         }
       ])
 
-    assert {:ok, preview} = ConfigurationRollback.preview(ctx.alice, ctx.mission, 2)
+    assert {:ok, preview} = Rollback.preview(ctx.alice, ctx.mission, 2)
 
     assert %{
              target: 2,
@@ -66,7 +67,7 @@ defmodule Cadence.Management.Configuration.RollbackTest do
     assert [%{kind: "ground_station", entity_id: ^id, action: "update"}] = preview.ops
     assert preview.preview.verdict == :go
 
-    assert {:ok, _staged} = ConfigurationRollback.stage(ctx.alice, ctx.mission, 2)
+    assert {:ok, _staged} = Rollback.stage(ctx.alice, ctx.mission, 2)
     assert {:ok, %{state: :applied, revision: 4}} = submit_open(ctx)
     assert {:ok, %{display_name: "Svalbard"}} = station(ctx, id)
 
@@ -78,9 +79,9 @@ defmodule Cadence.Management.Configuration.RollbackTest do
     {%{entity_ids: [id]}, 2} = apply_ops(ctx, "Add Kiruna", [station_op("Kiruna")])
 
     assert {:ok, %{ops: [%{action: "delete", entity_id: ^id}]}} =
-             ConfigurationRollback.preview(ctx.alice, ctx.mission, 1)
+             Rollback.preview(ctx.alice, ctx.mission, 1)
 
-    assert {:ok, _} = ConfigurationRollback.stage(ctx.alice, ctx.mission, 1)
+    assert {:ok, _} = Rollback.stage(ctx.alice, ctx.mission, 1)
     assert {:ok, %{state: :applied}} = submit_open(ctx)
     # The ground station kind archives on delete; archived stations aren't fetched.
     assert {:error, :ground_station_not_found} = station(ctx, id)
@@ -104,14 +105,14 @@ defmodule Cadence.Management.Configuration.RollbackTest do
 
     assert {:ok,
             %{ops: [%{kind: "spacecraft", action: "delete", entity_id: ^id}], preview: preview}} =
-             ConfigurationRollback.preview(ctx.alice, ctx.mission, 1)
+             Rollback.preview(ctx.alice, ctx.mission, 1)
 
     assert preview.verdict == :hold
 
     assert %{items: [%{reason: :spacecraft_has_traffic, entity_id: ^id}]} =
              Enum.find(preview.checks, &(&1.key == "compatibility"))
 
-    assert {:ok, _} = ConfigurationRollback.stage(ctx.alice, ctx.mission, 1)
+    assert {:ok, _} = Rollback.stage(ctx.alice, ctx.mission, 1)
     assert {:ok, %{state: :applied}} = submit_open(ctx, %{acknowledged_holds: true})
 
     assert {:ok, %{lifecycle_state: :archived}} =
@@ -123,15 +124,15 @@ defmodule Cadence.Management.Configuration.RollbackTest do
     {_, 2} = apply_ops(ctx, "Add Troll", [station_op("Troll")])
 
     assert {:error, :invalid_rollback_target} =
-             ConfigurationRollback.preview(ctx.alice, ctx.mission, 0)
+             Rollback.preview(ctx.alice, ctx.mission, 0)
 
     assert {:error, :invalid_rollback_target} =
-             ConfigurationRollback.preview(ctx.alice, ctx.mission, 2)
+             Rollback.preview(ctx.alice, ctx.mission, 2)
 
     {:ok, _} =
       Configuration.stage(ctx.alice, ctx.mission, %{summary: "Open"}, [station_op("Open")])
 
-    assert {:error, :change_set_open} = ConfigurationRollback.stage(ctx.alice, ctx.mission, 1)
+    assert {:error, :change_set_open} = Rollback.stage(ctx.alice, ctx.mission, 1)
   end
 
   test "deletes come children first, and nothing joins a rollback's set", ctx do
@@ -154,9 +155,9 @@ defmodule Cadence.Management.Configuration.RollbackTest do
                 %{kind: "ground_station", action: "delete"}
               ]
             }} =
-             ConfigurationRollback.preview(ctx.alice, ctx.mission, 1)
+             Rollback.preview(ctx.alice, ctx.mission, 1)
 
-    assert {:ok, _} = ConfigurationRollback.stage(ctx.alice, ctx.mission, 1)
+    assert {:ok, _} = Rollback.stage(ctx.alice, ctx.mission, 1)
 
     assert {:error, :rollback_in_progress} =
              Configuration.stage(ctx.alice, ctx.mission, %{summary: "Sneak in"}, [
@@ -184,9 +185,9 @@ defmodule Cadence.Management.Configuration.RollbackTest do
 
     assert {:ok,
             %{outside: [%{kind: "ground_station", entity_id: ^id}], preview: %{verdict: :hold}}} =
-             ConfigurationRollback.preview(ctx.alice, ctx.mission, 2)
+             Rollback.preview(ctx.alice, ctx.mission, 2)
 
-    assert {:ok, _} = ConfigurationRollback.stage(ctx.alice, ctx.mission, 2)
+    assert {:ok, _} = Rollback.stage(ctx.alice, ctx.mission, 2)
     assert {:error, {:holds_not_acknowledged, _}} = submit_open(ctx)
     assert {:ok, %{state: :applied}} = submit_open(ctx, %{acknowledged_holds: true})
   end

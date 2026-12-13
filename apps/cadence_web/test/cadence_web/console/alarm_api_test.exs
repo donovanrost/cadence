@@ -1,6 +1,7 @@
 defmodule CadenceWeb.Console.AlarmAPITest do
   use CadenceWeb.ConnCase, async: false
 
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.MonitoringPlanFixtures
   alias CadenceWeb.MissionReadModelFixtures
   alias CadenceWeb.TestFixtures
@@ -44,7 +45,7 @@ defmodule CadenceWeb.Console.AlarmAPITest do
 
     test "takes the point unit from the active binding set", c do
       assert {:ok, _activation} =
-               Cadence.Activations.record_binding_set_activation(
+               ActivationGenerations.record_binding_set_activation(
                  c.org.organization_id,
                  c.mission.mission_id,
                  "read-models",

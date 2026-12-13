@@ -27,7 +27,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
 
   alias Cadence.Contacts.ProviderClients.SimulatorHTTP
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.Management.Transports
+  alias Cadence.Management.Comms.Transports
 
   alias Cadence.Control.ProviderEvents
   alias Cadence.Control.ProviderEvents.{Poller, Processor}
