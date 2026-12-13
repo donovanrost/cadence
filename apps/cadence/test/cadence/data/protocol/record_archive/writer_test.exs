@@ -4,7 +4,8 @@ defmodule Cadence.Data.Protocol.RecordArchive.WriterTest do
 
   alias Cadence.Flight.Ingress.RawEvidence
 
-  alias Cadence.Data.Protocol.{PacketRecord, RecordArchive}
+  alias Cadence.Data.Protocol.Contracts.PacketRecord
+  alias Cadence.Data.Protocol.RecordArchive
   alias Cadence.Data.Protocol.RecordArchive.FileSystem
   alias Cadence.Data.Protocol.RecordArchive.FileSystem.{IdentityRow, SegmentRow}
   alias Cadence.Platform.Repo

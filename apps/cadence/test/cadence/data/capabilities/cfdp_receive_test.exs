@@ -5,7 +5,7 @@ defmodule Cadence.Data.Capabilities.CFDPReceiveTest do
   alias Cadence.Capability.ValidationContext
   alias Cadence.Data.Capabilities.ExecutionContext
   alias Cadence.Data.Capabilities.ManagedApplications.CFDPReceive
-  alias Cadence.Data.Protocol.PacketRecord
+  alias Cadence.Data.Protocol.Contracts.PacketRecord
   alias CCSDS.CFDP.Codec
   alias CCSDS.CFDP.Directive.Metadata
   alias CCSDS.CFDP.PDU

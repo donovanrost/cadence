@@ -18,11 +18,11 @@ defmodule Cadence.Control.Missions.Reconciler do
   alias Cadence.Control.ModelPromotion
   alias Cadence.Control.ProcessNamespace
   alias Cadence.Control.ScidRoutes.Reconciler, as: ScidRoutesReconciler
+  alias Cadence.Data.MissionGenerations, as: RuntimeMissions
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
-  alias Cadence.Data.Runtime.GenerationApplied
-  alias Cadence.Data.Runtime.MissionRuntimeSpec
-  alias Cadence.Data.Runtime.Missions, as: RuntimeMissions
-  alias Cadence.Data.Semantics.Observations
+  alias Cadence.Data.Runtime.Contracts.GenerationApplied
+  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
+  alias Cadence.Data.Semantics
   alias Cadence.Management.Governance
   alias Cadence.Management.MissionModels
   alias Cadence.Platform.ExtensionPorts
@@ -360,7 +360,7 @@ defmodule Cadence.Control.Missions.Reconciler do
   defp do_retire_dropped_rules(activation, runtime_spec, applied_at) do
     case live_groups(activation, runtime_spec, applied_at) do
       {:ok, groups} ->
-        case Observations.retire_rules(
+        case Semantics.retire_rules(
                activation.organization_id,
                activation.mission_id,
                groups,

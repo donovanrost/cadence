@@ -11,7 +11,7 @@ defmodule Cadence.Reads.ArchiveQuarantineAttention do
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.Data.Protocol.RecordArchive.Quarantine
+  alias Cadence.Data.Protocol, as: DataProtocol
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
@@ -26,7 +26,7 @@ defmodule Cadence.Reads.ArchiveQuarantineAttention do
   @spec items(binary(), binary()) :: [map()]
   def items(org, mission) do
     mission
-    |> Quarantine.rows()
+    |> DataProtocol.quarantine_rows()
     |> Enum.group_by(&{&1.realized_contact_id, &1.error_code})
     |> Enum.map(fn {_key, rows} -> item(org, mission, rows) end)
     |> Enum.sort_by(&(&1.raised_at || @epoch), DateTime)
@@ -37,7 +37,7 @@ defmodule Cadence.Reads.ArchiveQuarantineAttention do
 
   @spec resolved_since(binary(), binary(), DateTime.t()) :: [map()]
   def resolved_since(_org, mission, %DateTime{} = since) do
-    for resolution <- Quarantine.resolutions_since(mission, since) do
+    for resolution <- DataProtocol.quarantine_resolutions_since(mission, since) do
       %{
         id: resolution.item_id,
         source: @source,
@@ -67,9 +67,10 @@ defmodule Cadence.Reads.ArchiveQuarantineAttention do
     with {:ok, actor} <- actor(scope, mission),
          :ok <- if(note == "", do: {:error, :reason_required}, else: :ok),
          {:ok, {contact_id, code}} <- parse(id),
-         [_ | _] = rows <- Quarantine.item_rows(mission, contact_id, code),
+         [_ | _] = rows <- DataProtocol.quarantine_item_rows(mission, contact_id, code),
          item = item(scope.organization_id, mission, rows),
-         {:ok, _discarded} <- Quarantine.discard_item(mission, contact_id, code, actor, note) do
+         {:ok, _discarded} <-
+           DataProtocol.discard_quarantine_item(mission, contact_id, code, actor, note) do
       ScopedReadUpdates.publish(:attention_changed, scope.organization_id, mission)
       {:ok, resolved(item, "discarded", actor, note)}
     else
@@ -86,14 +87,14 @@ defmodule Cadence.Reads.ArchiveQuarantineAttention do
   def retry(%Scope{} = scope, mission, id) do
     with {:ok, actor} <- actor(scope, mission),
          {:ok, {contact_id, code}} <- parse(id),
-         [_ | _] = rows <- Quarantine.item_rows(mission, contact_id, code),
+         [_ | _] = rows <- DataProtocol.quarantine_item_rows(mission, contact_id, code),
          before = item(scope.organization_id, mission, rows),
          {:ok, %{indexed: indexed, still_failing: still}} <-
-           Quarantine.retry_item(mission, contact_id, code, actor) do
+           DataProtocol.retry_quarantine_item(mission, contact_id, code, actor) do
       ScopedReadUpdates.publish(:attention_changed, scope.organization_id, mission)
 
       item =
-        case Quarantine.item_rows(mission, contact_id, code) do
+        case DataProtocol.quarantine_item_rows(mission, contact_id, code) do
           [] -> resolved(before, "retried", actor, nil)
           remaining -> item(scope.organization_id, mission, remaining)
         end
@@ -106,7 +107,7 @@ defmodule Cadence.Reads.ArchiveQuarantineAttention do
   end
 
   defp parse(id) do
-    case Quarantine.parse_item_id(id) do
+    case DataProtocol.parse_quarantine_item_id(id) do
       {:ok, key} -> {:ok, key}
       :error -> {:error, :attention_item_not_found}
     end
@@ -126,17 +127,17 @@ defmodule Cadence.Reads.ArchiveQuarantineAttention do
   end
 
   defp item(org, mission, [first | _] = rows) do
-    counts = Quarantine.counts(rows)
+    counts = DataProtocol.quarantine_counts(rows)
     contact = contact(org, mission, first.realized_contact_id)
 
     %{
-      id: Quarantine.item_id(first.realized_contact_id, first.error_code),
+      id: DataProtocol.quarantine_item_id(first.realized_contact_id, first.error_code),
       source: @source,
       conflict: @conflict,
       state: "open",
       raised_at: rows |> Enum.map(& &1.first_seen_at) |> Enum.min(DateTime),
       last_seen_at: rows |> Enum.map(& &1.last_seen_at) |> Enum.max(DateTime),
-      expires_at: Quarantine.expires_at(rows),
+      expires_at: DataProtocol.quarantine_expires_at(rows),
       acknowledged_by: nil,
       resolution: nil,
       spacecraft_id: Enum.find_value(rows, & &1.spacecraft_id),

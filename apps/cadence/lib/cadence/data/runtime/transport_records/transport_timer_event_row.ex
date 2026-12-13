@@ -5,7 +5,7 @@ defmodule Cadence.Data.Runtime.TransportRecords.TransportTimerEventRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Data.Runtime.TransportTimerEvent
+  alias Cadence.Data.Runtime.Contracts.TransportTimerEvent
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OrganizationScope
 

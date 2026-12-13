@@ -17,18 +17,21 @@ defmodule Cadence.Data.Runtime.PathCoordinator do
   alias Cadence.Data.Runtime.{
     ActivationContext,
     CapabilityRegistry,
-    ContactPathSpec,
     IngressArchiveConsumer,
     IngressJournalConsumer,
     IngressPersistenceProjector,
     MissionRuntime,
     PartitionKey,
     Persistence,
-    ProviderBindingSpec,
     ProviderIngressExecutor,
-    TransportBindingSpec,
     TransportRuntime,
     UplinkAdmission
+  }
+
+  alias Cadence.Data.Runtime.Contracts.{
+    ContactPathSpec,
+    ProviderBindingSpec,
+    TransportBindingSpec
   }
 
   alias Cadence.Data.Telemetry.{CurrentValueStore, Profiler, Storage}

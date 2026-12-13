@@ -4,9 +4,9 @@ defmodule Cadence.Control.ActivationGenerationsTest do
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.ActivationGenerations.Contracts.Facts, as: ActivationFacts
+  alias Cadence.Data.MissionGenerations, as: RuntimeMissions
   alias Cadence.Data.Runtime
-  alias Cadence.Data.Runtime.MissionRuntimeSpec
-  alias Cadence.Data.Runtime.Missions, as: RuntimeMissions
+  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
   alias Cadence.Management.Governance
   alias Cadence.Platform.EventBus
   alias Cadence.Telemetry.PacketDefinition

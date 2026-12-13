@@ -1,0 +1,55 @@
+# Z1-S9 Rest of Data. Value types, facts and behaviours go to Contracts; the boundary modules of
+# Runtime become the tops of their own features (Data.MissionGenerations, Data.Contacts,
+# Data.UplinkSessions, Data.Ingress); the alarm list's page reads are Reads-only and move to Reads.
+
+# Runtime specs, records, facts, behaviour: Data.Runtime.Contracts
+Cadence.Data.Runtime.MissionRuntimeSpec -> Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
+Cadence.Data.Runtime.RealizedContactRuntimeSpec -> Cadence.Data.Runtime.Contracts.RealizedContactRuntimeSpec
+Cadence.Data.Runtime.ContactPathSpec -> Cadence.Data.Runtime.Contracts.ContactPathSpec
+Cadence.Data.Runtime.ProviderBindingSpec -> Cadence.Data.Runtime.Contracts.ProviderBindingSpec
+Cadence.Data.Runtime.TransportBindingSpec -> Cadence.Data.Runtime.Contracts.TransportBindingSpec
+Cadence.Data.Runtime.GenerationApplied -> Cadence.Data.Runtime.Contracts.GenerationApplied
+Cadence.Data.Runtime.ManagedActionRequest -> Cadence.Data.Runtime.Contracts.ManagedActionRequest
+Cadence.Data.Runtime.ManagedCapabilityRecord -> Cadence.Data.Runtime.Contracts.ManagedCapabilityRecord
+Cadence.Data.Runtime.ManagedTimerEvent -> Cadence.Data.Runtime.Contracts.ManagedTimerEvent
+Cadence.Data.Runtime.TransportActionRequest -> Cadence.Data.Runtime.Contracts.TransportActionRequest
+Cadence.Data.Runtime.TransportCapabilityRecord -> Cadence.Data.Runtime.Contracts.TransportCapabilityRecord
+Cadence.Data.Runtime.TransportTimerEvent -> Cadence.Data.Runtime.Contracts.TransportTimerEvent
+Cadence.Data.Runtime.ProcessingResultsPersisted -> Cadence.Data.Runtime.Contracts.ProcessingResultsPersisted
+Cadence.Data.Runtime.TransportRecordsPersisted -> Cadence.Data.Runtime.Contracts.TransportRecordsPersisted
+Cadence.Data.Runtime.DownlinkRecordsPersisted -> Cadence.Data.Runtime.Contracts.DownlinkRecordsPersisted
+Cadence.Data.Runtime.ManagedRecordsPersisted -> Cadence.Data.Runtime.Contracts.ManagedRecordsPersisted
+Cadence.Data.Runtime.SessionQualification -> Cadence.Data.Runtime.Contracts.SessionQualification
+Cadence.Data.Runtime.Facts -> Cadence.Data.Runtime.Contracts.Facts
+Cadence.Data.Runtime.SourceRuntimeBases -> Cadence.Data.Runtime.Contracts.SourceRuntimeBases
+
+# Runtime boundary modules that become tops of their own features
+Cadence.Data.Runtime.Missions -> Cadence.Data.MissionGenerations
+Cadence.Data.Runtime.Contacts -> Cadence.Data.Contacts
+Cadence.Data.Runtime.UplinkSessions -> Cadence.Data.UplinkSessions
+Cadence.Data.Runtime.Ingress -> Cadence.Data.Ingress
+
+# Limits
+Cadence.Data.Limits.Event -> Cadence.Data.Limits.Contracts.Event
+Cadence.Data.Limits.Definition -> Cadence.Data.Limits.Contracts.Definition
+Cadence.Data.Limits.DefinitionInterval -> Cadence.Data.Limits.Contracts.DefinitionInterval
+Cadence.Data.Limits.DefinitionLifecycleEvent -> Cadence.Data.Limits.Contracts.DefinitionLifecycleEvent
+Cadence.Data.Limits.Facts -> Cadence.Data.Limits.Contracts.Facts
+
+# Semantics
+Cadence.Data.Semantics.AlarmLevel -> Cadence.Data.Semantics.Contracts.AlarmLevel
+Cadence.Data.Semantics.ThresholdLimits -> Cadence.Data.Semantics.Contracts.ThresholdLimits
+Cadence.Data.Semantics.Observations.AlarmPage -> Cadence.Reads.AlarmList.StatePage
+
+# Protocol
+Cadence.Data.Protocol.PacketRecord -> Cadence.Data.Protocol.Contracts.PacketRecord
+Cadence.Data.Protocol.TransferFrameRecord -> Cadence.Data.Protocol.Contracts.TransferFrameRecord
+Cadence.Data.Protocol.ProtocolAnomaly -> Cadence.Data.Protocol.Contracts.ProtocolAnomaly
+Cadence.Data.Protocol.Origin -> Cadence.Data.Protocol.Contracts.Origin
+
+# Replay, Dispatch, ActionRequests
+Cadence.Data.Replay.Run -> Cadence.Data.Replay.Contracts.Run
+Cadence.Data.Replay.Scope -> Cadence.Data.Replay.Contracts.Scope
+Cadence.Data.Dispatch.WorkItem -> Cadence.Data.Dispatch.Contracts.WorkItem
+Cadence.Data.Dispatch.DispatchDecision -> Cadence.Data.Dispatch.Contracts.DispatchDecision
+Cadence.Data.ActionRequests.UplinkRequest -> Cadence.Data.ActionRequests.Contracts.UplinkRequest

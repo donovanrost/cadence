@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.ObservationAPITest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.Data.Protocol.PacketRecord
+  alias Cadence.Data.Protocol.Contracts.PacketRecord
   alias Cadence.Data.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Data.Telemetry.HistoryStore
   alias Cadence.Data.Telemetry.SampleRecords

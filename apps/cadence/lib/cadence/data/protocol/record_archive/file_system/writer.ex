@@ -5,7 +5,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.FileSystem.Writer do
   # its own partition. `partition_key/1` is the one place that decides the partition (a mission
   # today); moving to a finer key (a path) changes only that function.
 
-  alias Cadence.Data.Protocol.{PacketRecord, TransferFrameRecord}
+  alias Cadence.Data.Protocol.Contracts.{PacketRecord, TransferFrameRecord}
   alias Cadence.Data.Protocol.RecordArchive.FileSystem
   alias Cadence.Data.Protocol.RecordArchive.FileSystem.Writer.Mission
   alias Cadence.Flight.Ingress.RawEvidence

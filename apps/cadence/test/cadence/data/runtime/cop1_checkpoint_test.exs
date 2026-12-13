@@ -1,6 +1,6 @@
 defmodule Cadence.Data.Runtime.COP1CheckpointTest do
   use Cadence.UnitCase, async: true
-  alias Cadence.Data.ActionRequests.UplinkRequest
+  alias Cadence.Data.ActionRequests.Contracts.UplinkRequest
   alias Cadence.Data.Capabilities.ExecutionContext
   alias Cadence.Data.Capabilities.TransportExtensions.UplinkGateway
   alias Cadence.Data.Runtime.ProtocolCheckpoint.Data

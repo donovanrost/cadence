@@ -9,7 +9,7 @@ defmodule Cadence.Data.Runtime.TransportRecords do
 
   alias Cadence.Platform.Repo
 
-  alias Cadence.Data.Runtime.{
+  alias Cadence.Data.Runtime.Contracts.{
     TransportActionRequest,
     TransportCapabilityRecord,
     TransportTimerEvent

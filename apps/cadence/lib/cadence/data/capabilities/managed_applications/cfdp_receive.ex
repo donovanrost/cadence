@@ -17,8 +17,8 @@ defmodule Cadence.Data.Capabilities.ManagedApplications.CFDPReceive do
   alias Cadence.Data.Capabilities.ExecutionContext
   alias Cadence.Data.Capabilities.ExecutionResult
   alias Cadence.Data.Cfdp.TransactionEvent
-  alias Cadence.Data.Dispatch.WorkItem
-  alias Cadence.Data.Protocol.PacketRecord
+  alias Cadence.Data.Dispatch.Contracts.WorkItem
+  alias Cadence.Data.Protocol.Contracts.PacketRecord
   alias CCSDS.CFDP.Class1.Receiver
   alias CCSDS.CFDP.Codec
   alias CCSDS.CFDP.Directive.EndOfFile

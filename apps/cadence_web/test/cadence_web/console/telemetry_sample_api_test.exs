@@ -9,7 +9,7 @@ defmodule CadenceWeb.Console.TelemetrySampleAPITest do
   alias Cadence.TestSupport.TelemetryStub
 
   alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.Data.Protocol.{Origin, PacketRecord}
+  alias Cadence.Data.Protocol.Contracts.{Origin, PacketRecord}
   alias Cadence.Data.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Data.Telemetry.Contracts.PhysicalSampleQuery
   alias Cadence.Data.Telemetry.HistoryStore

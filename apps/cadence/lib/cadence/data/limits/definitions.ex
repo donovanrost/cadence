@@ -3,7 +3,8 @@ defmodule Cadence.Data.Limits.Definitions do
 
   import Ecto.Query
 
-  alias Cadence.Data.Limits.{Definition, DefinitionLifecycle, DefinitionLock, Facts}
+  alias Cadence.Data.Limits.Contracts.{Definition, Facts}
+  alias Cadence.Data.Limits.{DefinitionLifecycle, DefinitionLock}
   alias Cadence.Data.Limits.GovernedLimitDefinitionRow, as: Row
   alias Cadence.Platform.{EventBus, SaveTrail}
   alias Cadence.Platform.{JsonDocument, OrganizationScope}

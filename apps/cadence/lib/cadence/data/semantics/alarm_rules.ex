@@ -14,7 +14,7 @@ defmodule Cadence.Data.Semantics.AlarmRules do
   evaluated or replayed under; recovered commits are scoped to its `runtime_basis_sha256`.
   """
 
-  alias Cadence.Data.Semantics.AlarmLevel
+  alias Cadence.Data.Semantics.Contracts.AlarmLevel
   alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics.{MonitoringEvaluator, PlanDecoder, PlanIndex, PlanSource, Result, Scope}
 

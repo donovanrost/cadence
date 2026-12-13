@@ -4,7 +4,7 @@
             System.get_env("POD_NAMESPACE") == "cadence-chaos",
           do: raise("Not the lab")
 
-   {:ok, spec} = Cadence.Data.Runtime.Missions.applied_spec("mission-earendil-demo")
+   {:ok, spec} = Cadence.Data.MissionGenerations.applied_spec("mission-earendil-demo")
    index = spec.source_runtime_bases
 
    legacy =

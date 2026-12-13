@@ -10,7 +10,7 @@ defmodule Cadence.Data.Capabilities.ManagedApplications.PacketCounter do
 
   alias Cadence.Capability.Definitions.PacketCounter, as: Definition
   alias Cadence.Data.ActionRequests.ScheduleTimer
-  alias Cadence.Data.Dispatch.WorkItem
+  alias Cadence.Data.Dispatch.Contracts.WorkItem
 
   alias Cadence.Data.Capabilities.{ExecutionContext, ExecutionResult}
 

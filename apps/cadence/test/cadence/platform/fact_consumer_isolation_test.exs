@@ -5,10 +5,10 @@ defmodule Cadence.Platform.FactConsumerIsolationTest do
   alias Cadence.Control.Commanding.ContactFactConsumer
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.RuntimeFactConsumer, as: ControlRuntimeFactConsumer
-  alias Cadence.Data.Runtime.DownlinkRecordsPersisted
-  alias Cadence.Data.Runtime.Facts
-  alias Cadence.Data.Runtime.ManagedRecordsPersisted
-  alias Cadence.Data.Runtime.ProcessingResultsPersisted
+  alias Cadence.Data.Runtime.Contracts.DownlinkRecordsPersisted
+  alias Cadence.Data.Runtime.Contracts.Facts
+  alias Cadence.Data.Runtime.Contracts.ManagedRecordsPersisted
+  alias Cadence.Data.Runtime.Contracts.ProcessingResultsPersisted
   alias Cadence.Data.Telemetry.Contracts.ObservationIdentitySelectionChanged
   alias Cadence.Data.Telemetry.FactConsumer
   alias Cadence.Platform.EventBus

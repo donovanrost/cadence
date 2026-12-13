@@ -13,16 +13,15 @@ defmodule Cadence.Reads.MissionEvents.Projection do
   alias Cadence.Control.ActivationGenerations.Contracts.OperationalEvents, as: ActivationEvents
   alias Cadence.Control.Contacts.Contracts.ContactAction
   alias Cadence.Data.Contacts.Contracts.{CombinedDownlinkRecord, DownlinkDiagnostic}
-  alias Cadence.Data.Limits.Event, as: LimitEvent
-  alias Cadence.Data.Limits.Store, as: LimitStore
+  alias Cadence.Data.Limits
+  alias Cadence.Data.Limits.Contracts.Event, as: LimitEvent
+  alias Cadence.Data.MissionRecords
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
   alias Cadence.Reads.MissionEvents.Entry
 
-  alias Cadence.Data.Runtime.DownlinkRecords
-  alias Cadence.Data.Runtime.ManagedActionRequest
-  alias Cadence.Data.Runtime.ManagedRecords
+  alias Cadence.Data.Runtime.Contracts.ManagedActionRequest
   alias Cadence.Platform.Repo
   alias Cadence.Reads.MissionEvents.MissionEventRow
   alias Cadence.Reads.MissionEvents.{RebuildRunRow, Run}
@@ -515,12 +514,12 @@ defmodule Cadence.Reads.MissionEvents.Projection do
     contact_actions = Contacts.list_contact_actions(mission_id, [])
 
     limit_events =
-      LimitStore.list_events(mission_id)
+      Limits.list_limit_events(mission_id)
 
-    managed_action_requests = ManagedRecords.list_action_requests(mission_id)
+    managed_action_requests = MissionRecords.managed_action_requests(mission_id)
 
-    combined_records = DownlinkRecords.list_combined(mission_id)
-    diagnostics = DownlinkRecords.list_diagnostics(mission_id)
+    combined_records = MissionRecords.combined_downlink_records(mission_id)
+    diagnostics = MissionRecords.downlink_diagnostics(mission_id)
 
     operational_events = OperationalEvents.list_all_events(mission_id)
 

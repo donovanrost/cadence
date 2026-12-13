@@ -4,7 +4,7 @@ defmodule Cadence.Reads.SampleOrigin do
 
   The observation row carries no origin (it gains nothing in E1a), so it is read back from the
   archived packet the sample came from: one lookup on `packet_id` for the whole page of samples,
-  never one per row (`RecordArchive.fetch_packet_origins/2`). A derived sample has no packet of its
+  never one per row (`Data.Protocol.fetch_packet_origins/2`). A derived sample has no packet of its
   own, but it carries its trigger's packet id, so the same lookup serves it.
 
   Never a guess. Each sample answers `%{origin: map | nil, origin_reason: nil | reason}`:
@@ -17,7 +17,8 @@ defmodule Cadence.Reads.SampleOrigin do
     * `"archive_unavailable"`: the archive could not be read now.
   """
 
-  alias Cadence.Data.Protocol.{Origin, RecordArchive}
+  alias Cadence.Data.Protocol, as: DataProtocol
+  alias Cadence.Data.Protocol.Contracts.Origin
 
   @derived_prefix "mission_model_algorithm:"
 
@@ -69,10 +70,10 @@ defmodule Cadence.Reads.SampleOrigin do
   defp timer_triggered?(_sample), do: false
 
   defp lookup(_policy, _mission_id, []), do: {:ok, %{}}
-  defp lookup(nil, mission_id, ids), do: RecordArchive.fetch_packet_origins(mission_id, ids)
+  defp lookup(nil, mission_id, ids), do: DataProtocol.fetch_packet_origins(mission_id, ids)
 
   defp lookup(policy, mission_id, ids),
-    do: RecordArchive.fetch_packet_origins(policy, mission_id, ids)
+    do: DataProtocol.fetch_packet_origins(policy, mission_id, ids)
 
   defp answer({:error, _reason}, _packet_id), do: reason("archive_unavailable")
   defp answer({:ok, _origins}, nil), do: reason("packet_not_archived")

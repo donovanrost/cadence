@@ -15,7 +15,7 @@ defmodule Cadence.Data.Runtime.RelayObservationEndpointTest do
 
   import Ecto.Query
 
-  alias Cadence.Data.Protocol.Origin
+  alias Cadence.Data.Protocol.Contracts.Origin
   alias Cadence.Data.Runtime.Persistence
   alias Cadence.Data.Telemetry.{HistoryStore, SpacecraftReceipts}
   alias Cadence.Flight.Ingress.RawEvidence

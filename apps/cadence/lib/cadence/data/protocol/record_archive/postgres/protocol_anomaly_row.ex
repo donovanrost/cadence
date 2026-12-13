@@ -5,7 +5,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Data.Protocol.ProtocolAnomaly
+  alias Cadence.Data.Protocol.Contracts.ProtocolAnomaly
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OrganizationScope
 

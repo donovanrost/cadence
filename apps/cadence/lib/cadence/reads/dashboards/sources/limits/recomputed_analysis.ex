@@ -7,8 +7,8 @@ defmodule Cadence.Reads.Dashboards.Sources.Limits.RecomputedAnalysis do
   divergent recomputation.
   """
 
-  alias Cadence.Data.Limits.{DefinitionInterval, Event}
-  alias Cadence.Data.Semantics.ThresholdLimits
+  alias Cadence.Data.Limits.Contracts.{DefinitionInterval, Event}
+  alias Cadence.Data.Semantics.Contracts.ThresholdLimits
   alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Reads.Dashboards.{DataLinks, PlannedSourceRequest, ResolveWarning}
 

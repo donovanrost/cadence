@@ -30,7 +30,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.FileSystem.Index do
 
   alias Cadence.Data.Protocol.RecordArchive.FileSystem
   alias Cadence.Data.Protocol.RecordArchive.FileSystem.{IdentityRow, SegmentRow}
-  alias Cadence.Data.Replay.Scope
+  alias Cadence.Data.Replay.Contracts.Scope
   alias Cadence.Platform.Repo
   alias Cadence.Platform.SegmentArchive
   alias Cadence.Platform.SegmentArchive.Contracts.Timestamp

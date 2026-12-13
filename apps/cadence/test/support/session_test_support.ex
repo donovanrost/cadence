@@ -1,6 +1,6 @@
 defmodule Cadence.SessionTestSupport do
   @moduledoc false
-  @behaviour Cadence.Data.Runtime.SessionQualification
+  @behaviour Cadence.Data.Runtime.Contracts.SessionQualification
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.{MissionRuntime, TransportRuntime}
   alias Cadence.RootComposition

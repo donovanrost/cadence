@@ -13,10 +13,10 @@ defmodule Cadence.Data.Runtime.DownlinkCombiner do
   }
 
   alias Cadence.Data.ProcessNamespace
-  alias Cadence.Data.Runtime.ContactPathSpec
+  alias Cadence.Data.Runtime.Contracts.ContactPathSpec
+  alias Cadence.Data.Runtime.Contracts.RealizedContactRuntimeSpec
   alias Cadence.Data.Runtime.MissionRuntime
   alias Cadence.Data.Runtime.Persistence
-  alias Cadence.Data.Runtime.RealizedContactRuntimeSpec
   alias Cadence.Platform.SnapshotCall
 
   @type state :: %{

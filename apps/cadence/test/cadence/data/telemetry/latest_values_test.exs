@@ -11,7 +11,7 @@ defmodule Cadence.Data.Telemetry.LatestValuesTest do
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.Data.Protocol.PacketRecord
+  alias Cadence.Data.Protocol.Contracts.PacketRecord
   alias Cadence.Data.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Data.Telemetry.CurrentValueStore.Postgres.TelemetryLatestValueRow
   alias Cadence.Flight.Ingress.RawEvidence

@@ -28,7 +28,7 @@ defmodule Cadence.Management.Governance.PacketDefinitionPathsTest do
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Governance.{GovernedPacketDefinitionRow, PacketDefinitionFieldRow}
 
-  alias Cadence.Data.Runtime.MissionRuntimeSpec
+  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
   alias Cadence.Management.Activations
   alias Cadence.Telemetry.PacketDefinition
 

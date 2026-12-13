@@ -16,7 +16,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
   }
 
   alias Cadence.Control.Contacts.Contracts.ScheduledContact
-  alias Cadence.Data.Limits.Definition, as: LimitDefinition
+  alias Cadence.Data.Limits.Contracts.Definition, as: LimitDefinition
   alias Cadence.Data.Runtime
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.Contacts.Contracts.Path

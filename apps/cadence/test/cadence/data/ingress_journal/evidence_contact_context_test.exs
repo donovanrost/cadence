@@ -7,8 +7,8 @@ defmodule Cadence.Data.IngressJournal.EvidenceContactContextTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Data.IngressJournal.{Evidence, FileSystem}
+  alias Cadence.Data.Protocol.Contracts.TransferFrameRecord
   alias Cadence.Data.Protocol.RecordArchive.FileSystem, as: RecordArchive
-  alias Cadence.Data.Protocol.TransferFrameRecord
 
   @tag :tmp_dir
   test "merged journal evidence carries the contact, path and binding into the archive entry", %{

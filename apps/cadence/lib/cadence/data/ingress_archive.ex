@@ -11,7 +11,7 @@ defmodule Cadence.Data.IngressArchive do
   alias Ecto.Multi
 
   alias Cadence.Data.IngressArchive.{Batch, Receipt}
-  alias Cadence.Data.Replay.Scope
+  alias Cadence.Data.Replay.Contracts.Scope
   alias Cadence.Flight.Ingress.RawEvidence
 
   @default_backend Cadence.Data.IngressArchive.Postgres

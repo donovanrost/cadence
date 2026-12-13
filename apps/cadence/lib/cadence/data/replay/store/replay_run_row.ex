@@ -5,7 +5,7 @@ defmodule Cadence.Data.Replay.Store.ReplayRunRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Data.Replay.Run
+  alias Cadence.Data.Replay.Contracts.Run
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OrganizationScope
 

@@ -9,7 +9,7 @@ defmodule Cadence.Reads.AlarmEpisodes do
   """
 
   alias Cadence.Control.Alarms
-  alias Cadence.Data.Alarms.EpisodeCursor
+  alias Cadence.Data.Alarms, as: DataAlarms
   alias Cadence.Data.Limits
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -24,7 +24,7 @@ defmodule Cadence.Reads.AlarmEpisodes do
           {:ok, %{episodes: [map()], summary: map(), next_cursor: binary() | nil}}
           | {:error, term()}
   def list(%Scope{} = scope, mission_id, filters \\ %{}) do
-    with {:ok, after_key} <- EpisodeCursor.decode(Map.get(filters, :cursor)),
+    with {:ok, after_key} <- DataAlarms.decode_cursor(Map.get(filters, :cursor)),
          filters = filters |> Map.delete(:cursor) |> Map.put(:after, after_key),
          {:ok, page} <- Alarms.page_episodes(scope, mission_id, filters),
          {:ok, summary} <- Alarms.summary(scope, mission_id) do
@@ -32,7 +32,7 @@ defmodule Cadence.Reads.AlarmEpisodes do
        %{
          episodes: enrich(scope.organization_id, mission_id, page.episodes),
          summary: summary,
-         next_cursor: EpisodeCursor.encode(page.next)
+         next_cursor: DataAlarms.encode_cursor(page.next)
        }}
     end
   end

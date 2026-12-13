@@ -1,7 +1,7 @@
 defmodule Cadence.Data.Protocol.ProtocolAnomalyKindsTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Data.Protocol.ProtocolAnomaly
+  alias Cadence.Data.Protocol.Contracts.ProtocolAnomaly
 
   # The console wire's closed vocabulary (#1211) is the type's: a kind added to one and not the
   # other fails here.

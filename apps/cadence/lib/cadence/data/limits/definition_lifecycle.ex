@@ -10,13 +10,12 @@ defmodule Cadence.Data.Limits.DefinitionLifecycle do
   alias Cadence.Data.Limits.{
     ActiveDefinition,
     ActiveLimitDefinitionRow,
-    Definition,
-    DefinitionLifecycleEvent,
     DefinitionLock,
-    Facts,
     GovernedLimitDefinitionRow,
     LimitDefinitionLifecycleEventRow
   }
+
+  alias Cadence.Data.Limits.Contracts.{Definition, DefinitionLifecycleEvent, Facts}
 
   alias Cadence.Data.Limits.Contracts.OperationalEvents, as: LimitEvents
   alias Cadence.Platform.EventBus

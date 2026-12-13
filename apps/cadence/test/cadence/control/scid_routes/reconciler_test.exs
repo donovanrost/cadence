@@ -14,9 +14,9 @@ defmodule Cadence.Control.ScidRoutes.ReconcilerTest do
   alias Cadence.Data.Protocol.Contracts.ScidRefused
   alias Cadence.Data.Protocol.Contracts.ScidRoutes
   alias Cadence.Data.Protocol.Contracts.UpdateScidRoutes
-  alias Cadence.Data.Runtime.Facts
-  alias Cadence.Data.Runtime.MissionRuntimeSpec
-  alias Cadence.Data.Runtime.SourceRuntimeBases
+  alias Cadence.Data.Runtime.Contracts.Facts
+  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
+  alias Cadence.Data.Runtime.Contracts.SourceRuntimeBases
   alias Cadence.Platform.ScopedReadUpdates
 
   @org "org-reconciler"

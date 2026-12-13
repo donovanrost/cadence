@@ -11,9 +11,9 @@ defmodule Cadence.Reads.AlarmList do
   words), and `thresholds` (a rule is not a red/yellow pair).
   """
 
-  alias Cadence.Data.Semantics.AlarmLevel
-  alias Cadence.Data.Semantics.Observations.AlarmPage
+  alias Cadence.Data.Semantics.Contracts.AlarmLevel
   alias Cadence.Management.Spacecraft
+  alias Cadence.Reads.AlarmList.StatePage
   alias Cadence.Reads.PointCatalog
   alias Cadence.Reads.{PointInfo, SpacecraftMetadata}
 
@@ -29,7 +29,7 @@ defmodule Cadence.Reads.AlarmList do
   `:exclude_spacecraft_id`, `:limit` (1 to #{@max_limit}, default #{@default_limit}), `:cursor`
   (a previous page's `next_cursor`).
 
-  The filters, the order and the page are SQL (`Cadence.Data.Semantics.Observations.AlarmPage`), so a page
+  The filters, the order and the page are SQL (`Cadence.Reads.AlarmList.StatePage`), so a page
   costs the page, not the fleet; the point catalog is read once for the names. `total` counts the
   rows matching the filters, whatever the page; `summary` counts every active alarm of the mission.
   """
@@ -42,7 +42,7 @@ defmodule Cadence.Reads.AlarmList do
       sql_filters = sql_filters(organization_id, mission_id, filters, points)
 
       {states, more?} =
-        case AlarmPage.rows(organization_id, mission_id, sql_filters, after_key, limit) do
+        case StatePage.rows(organization_id, mission_id, sql_filters, after_key, limit) do
           states when length(states) > limit -> {Enum.take(states, limit), true}
           states -> {states, false}
         end
@@ -53,9 +53,9 @@ defmodule Cadence.Reads.AlarmList do
       {:ok,
        %{
          observed_at: DateTime.utc_now(),
-         summary: AlarmPage.summary(organization_id, mission_id),
-         total: AlarmPage.count(organization_id, mission_id, sql_filters),
-         next_cursor: if(more?, do: states |> List.last() |> AlarmPage.key() |> encode_cursor()),
+         summary: StatePage.summary(organization_id, mission_id),
+         total: StatePage.count(organization_id, mission_id, sql_filters),
+         next_cursor: if(more?, do: states |> List.last() |> StatePage.key() |> encode_cursor()),
          alarms: Enum.map(states, &alarm(&1, by_parameter, info))
        }}
     end

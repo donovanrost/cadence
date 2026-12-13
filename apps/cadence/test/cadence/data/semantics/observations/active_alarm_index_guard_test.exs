@@ -8,7 +8,7 @@ defmodule Cadence.Data.Semantics.Observations.ActiveAlarmIndexGuardTest do
   """
   use Cadence.DataCase, async: true
 
-  alias Cadence.Data.Semantics.AlarmLevel
+  alias Cadence.Data.Semantics.Contracts.AlarmLevel
 
   test "semantic_latest_alarm_states_active_idx names exactly the alarming severities" do
     %{rows: [[definition]]} =

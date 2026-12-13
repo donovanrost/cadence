@@ -6,7 +6,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.LimitTargets do
   import Cadence.Reads.Dashboards.DataLinkResolver.Support
 
   alias Cadence.Data.Limits
-  alias Cadence.Data.Limits.{DefinitionInterval, DefinitionLifecycle}
+  alias Cadence.Data.Limits.Contracts.DefinitionInterval
   alias Cadence.Reads.AlarmEvents
   alias Cadence.Reads.Dashboards.{DataLink, DataLinkInspector}
 
@@ -68,7 +68,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.LimitTargets do
     with activation_key when is_binary(activation_key) <-
            interval_activation_key(link.target_id),
          {:ok, event} <-
-           DefinitionLifecycle.fetch_latest_definition_lifecycle_event(
+           Limits.fetch_latest_definition_lifecycle_event(
              organization_id,
              mission_id,
              activation_key,
@@ -97,7 +97,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.LimitTargets do
         organization_id,
         mission_id
       ) do
-    case DefinitionLifecycle.fetch_definition_lifecycle_event(
+    case Limits.fetch_definition_lifecycle_event(
            organization_id,
            mission_id,
            link.target_id,

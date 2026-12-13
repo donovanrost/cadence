@@ -8,7 +8,8 @@ defmodule Cadence.Data.FlightEventHookTest do
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.{Compiler, Layer, RuntimePlan}
   alias Cadence.Data.Alarms.EpisodeRow
-  alias Cadence.Data.Runtime.{MissionRuntimeSpec, Persistence}
+  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
+  alias Cadence.Data.Runtime.Persistence
   alias Cadence.Data.Semantics.Observations
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Semantics.{MonitoringEvaluator, MonitoringPlan, Result, Update}

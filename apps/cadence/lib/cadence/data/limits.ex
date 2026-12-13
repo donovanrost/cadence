@@ -12,23 +12,22 @@ defmodule Cadence.Data.Limits do
 
   alias Cadence.Platform.Jobs
 
+  alias Cadence.Data.Limits.Contracts.{Definition, DefinitionLifecycleEvent, Event}
+
   alias Cadence.Data.Limits.{
-    Definition,
     DefinitionLifecycle,
-    DefinitionLifecycleEvent,
     Definitions,
-    Event,
     GovernedLimitDefinitionRow,
     LimitDefinitionLifecycleEventRow,
     Run,
     TelemetryLimitEvaluationRunRow
   }
 
-  alias Cadence.Data.Limits.Facts
+  alias Cadence.Data.Limits.Contracts.Facts
 
   alias Cadence.Data.DerivedTelemetry.Store, as: DerivedTelemetryStore
   alias Cadence.Data.Limits.Store
-  alias Cadence.Data.Semantics.ThresholdLimits
+  alias Cadence.Data.Semantics.Contracts.ThresholdLimits
   alias Cadence.Platform.EventBus
 
   alias Cadence.Data.Telemetry.SampleRecords
@@ -283,6 +282,51 @@ defmodule Cadence.Data.Limits do
       limit: query_limit
     )
   end
+
+  @doc "A mission's limit events (`opts`: organization, point, sample, spacecraft, window, order, limit)."
+  @spec list_limit_events(binary(), keyword()) :: [Event.t()]
+  def list_limit_events(mission_id, opts \\ []), do: Store.list_events(mission_id, opts)
+
+  @doc "A mission's latest evaluated limit states (`opts`: organization, points, spacecraft, order, limit)."
+  @spec list_latest_limit_states(binary(), keyword()) :: [Event.t()]
+  def list_latest_limit_states(mission_id, opts \\ []),
+    do: Store.list_latest_states(mission_id, opts)
+
+  @doc "Replaces a mission's latest evaluated limit states (all, or one spacecraft's) with `events`."
+  @spec replace_latest_limit_states(binary(), [Event.t()], keyword()) :: :ok | {:error, term()}
+  def replace_latest_limit_states(mission_id, events, opts \\ []),
+    do: Store.replace_latest_states(mission_id, events, opts)
+
+  @doc "One limit definition lifecycle event by id."
+  @spec fetch_definition_lifecycle_event(binary() | nil, binary(), binary(), keyword()) ::
+          {:ok, DefinitionLifecycleEvent.t()}
+          | {:error, :limit_definition_lifecycle_event_not_found}
+  def fetch_definition_lifecycle_event(organization_id, mission_id, event_id, opts \\ []),
+    do:
+      DefinitionLifecycle.fetch_definition_lifecycle_event(
+        organization_id,
+        mission_id,
+        event_id,
+        opts
+      )
+
+  @doc "The newest lifecycle event of one definition activation."
+  @spec fetch_latest_definition_lifecycle_event(binary() | nil, binary(), binary(), keyword()) ::
+          {:ok, DefinitionLifecycleEvent.t()}
+          | {:error, :limit_definition_lifecycle_event_not_found}
+  def fetch_latest_definition_lifecycle_event(
+        organization_id,
+        mission_id,
+        activation_key,
+        opts \\ []
+      ),
+      do:
+        DefinitionLifecycle.fetch_latest_definition_lifecycle_event(
+          organization_id,
+          mission_id,
+          activation_key,
+          opts
+        )
 
   @spec evaluate(binary(), keyword()) :: {:ok, Run.t()} | {:error, term()}
   def evaluate(mission_id, opts \\ []) when is_binary(mission_id) and is_list(opts) do

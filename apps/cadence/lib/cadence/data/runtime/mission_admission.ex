@@ -15,7 +15,8 @@ defmodule Cadence.Data.Runtime.MissionAdmission do
   use GenServer
 
   alias Cadence.Data.Protocol.Contracts.ScidRoutesBasis
-  alias Cadence.Data.Runtime.{MissionRuntime, MissionRuntimeSpec}
+  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
+  alias Cadence.Data.Runtime.MissionRuntime
 
   def start_link(opts) do
     name =

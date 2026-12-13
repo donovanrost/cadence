@@ -10,7 +10,8 @@ defmodule Cadence.Data.Runtime.PathJournalInstanceIsolationTest do
   alias Cadence.TestSupport.TelemetryPersistencePolicies
 
   alias Cadence.Data.ProcessNamespace
-  alias Cadence.Data.Runtime.{MissionRuntime, Persistence, RealizedContactRuntimeSpec, Supervisor}
+  alias Cadence.Data.Runtime.Contracts.RealizedContactRuntimeSpec
+  alias Cadence.Data.Runtime.{MissionRuntime, Persistence, Supervisor}
 
   @alpha_archive_writer __MODULE__.AlphaArchiveWriter
   @bravo_archive_writer __MODULE__.BravoArchiveWriter

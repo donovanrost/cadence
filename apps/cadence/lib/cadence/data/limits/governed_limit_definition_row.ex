@@ -5,7 +5,7 @@ defmodule Cadence.Data.Limits.GovernedLimitDefinitionRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Data.Limits.Definition
+  alias Cadence.Data.Limits.Contracts.Definition
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OrganizationScope
 

@@ -24,14 +24,14 @@ defmodule Cadence.Control.ScidRoutes.Reconciler do
   alias Cadence.Control.Missions.MissionRuntime
   alias Cadence.Control.ProcessNamespace
   alias Cadence.Control.ScidRoutes, as: Builder
+  alias Cadence.Data.MissionGenerations
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.Data.Protocol.Contracts.ScidRefused
   alias Cadence.Data.Protocol.Contracts.ScidRoutesBasis
   alias Cadence.Data.Protocol.Contracts.UpdateScidRoutes
-  alias Cadence.Data.Runtime.Facts
-  alias Cadence.Data.Runtime.MissionRuntimeSpec
-  alias Cadence.Data.Runtime.Missions
-  alias Cadence.Data.Runtime.SourceRuntimeBases
+  alias Cadence.Data.Runtime.Contracts.Facts
+  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
+  alias Cadence.Data.Runtime.Contracts.SourceRuntimeBases
   alias Cadence.Platform.ScopedReadUpdates
 
   @default_tick_ms 60_000
@@ -89,8 +89,8 @@ defmodule Cadence.Control.ScidRoutes.Reconciler do
       tick_ms: Keyword.get(opts, :tick_ms, @default_tick_ms),
       debounce_ms: Keyword.get(opts, :debounce_ms, @default_debounce_ms),
       build: Keyword.get(opts, :build, &Builder.build_many/4),
-      update: Keyword.get(opts, :update, &Missions.update_scid_routes/2),
-      applied_spec: Keyword.get(opts, :applied_spec, &Missions.applied_spec/2),
+      update: Keyword.get(opts, :update, &MissionGenerations.update_scid_routes/2),
+      applied_spec: Keyword.get(opts, :applied_spec, &MissionGenerations.applied_spec/2),
       debounce_timer: nil
     }
 

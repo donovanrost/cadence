@@ -19,7 +19,7 @@ defmodule Cadence.Data.ReplayTest do
     CapabilityInstance
   }
 
-  alias Cadence.Data.Replay.{Run, Scope}
+  alias Cadence.Data.Replay.Contracts.{Run, Scope}
   alias Cadence.Flight.Ingress.RawEvidence
 
   alias Cadence.Data.Runtime.ManagedRecords.{

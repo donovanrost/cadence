@@ -8,7 +8,8 @@ defmodule Cadence.Reads.SampleOriginTest do
   use Cadence.ProcessDataCase, async: false
   @moduletag :tmp_dir
 
-  alias Cadence.Data.Protocol.{Origin, PacketRecord, RecordArchive}
+  alias Cadence.Data.Protocol.Contracts.{Origin, PacketRecord}
+  alias Cadence.Data.Protocol.RecordArchive
   alias Cadence.Data.Protocol.RecordArchive.FileSystem
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.Repo

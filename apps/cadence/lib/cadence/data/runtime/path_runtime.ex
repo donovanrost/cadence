@@ -4,7 +4,8 @@ defmodule Cadence.Data.Runtime.PathRuntime do
   use Supervisor
 
   alias Cadence.Data.ProcessNamespace
-  alias Cadence.Data.Runtime.{ContactPathSpec, MissionRuntime}
+  alias Cadence.Data.Runtime.Contracts.ContactPathSpec
+  alias Cadence.Data.Runtime.MissionRuntime
 
   def start_link(opts) when is_list(opts) do
     start_link([], opts)

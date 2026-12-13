@@ -8,13 +8,16 @@ defmodule Cadence.Data.Commanding do
   session admission it obtained from `admit/4`; data reads no management or control state.
   """
 
-  alias Cadence.Data.ActionRequests.UplinkRequest
+  alias Cadence.Data.ActionRequests.Contracts.UplinkRequest
   alias Cadence.Data.Commanding.Encoder
 
   alias Cadence.Data.ProcessNamespace
 
   alias Cadence.Data.Commanding.Contracts.TransmitCommand
+  alias Cadence.Data.Runtime.Contracts.{TransportActionRequest, TransportCapabilityRecord}
   alias Cadence.Data.Runtime.{MissionRuntime, PathCoordinator, TransportRuntime, UplinkAdmission}
+  alias Cadence.Data.Runtime.TransportRecords
+  alias Cadence.Platform.Repo
 
   @spec encode(term(), map()) :: {:ok, map()} | {:error, term()}
   def encode(immutable_runtime_definition, resolved_argument_values)
@@ -52,6 +55,31 @@ defmodule Cadence.Data.Commanding do
   end
 
   def transmit(%TransmitCommand{}), do: {:error, :uplink_admission_required}
+
+  @doc "Reviews the complete durable stream basis of a prepared physical send."
+  def review_prepared_send(organization, mission, id, opts \\ []),
+    do: TransportRecords.review_prepared_send(organization, mission, id, opts)
+
+  @doc "Audits exact-frame evidence of a prepared physical send."
+  def reconcile_prepared_send(organization, mission, id, evidence, opts \\ []),
+    do: TransportRecords.reconcile_prepared_send(organization, mission, id, evidence, opts)
+
+  @doc "The transport capability records and action requests of one command release attempt."
+  @spec transport_records_for_release_attempt(module(), binary(), binary(), binary()) ::
+          {[TransportCapabilityRecord.t()], [TransportActionRequest.t()]}
+  def transport_records_for_release_attempt(
+        repo \\ Repo,
+        organization_id,
+        mission_id,
+        release_attempt_id
+      ),
+      do:
+        TransportRecords.for_command_release_attempt(
+          repo,
+          organization_id,
+          mission_id,
+          release_attempt_id
+        )
 
   defp to_uplink_request(%TransmitCommand{} = request) do
     UplinkRequest.new(%{

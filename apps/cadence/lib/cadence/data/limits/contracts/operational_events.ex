@@ -9,7 +9,7 @@ defmodule Cadence.Data.Limits.Contracts.OperationalEvents do
 
   import Cadence.Platform.OperationalEvents.Contracts.Fields, only: [compact: 1]
 
-  alias Cadence.Data.Limits.DefinitionLifecycleEvent
+  alias Cadence.Data.Limits.Contracts.DefinitionLifecycleEvent
   alias Cadence.Platform.OperationalEvents.Contracts.Event
 
   @impl true

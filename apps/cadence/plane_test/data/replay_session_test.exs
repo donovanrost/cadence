@@ -2,7 +2,8 @@ defmodule Cadence.Data.Runtime.ReplaySessionTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Data.Runtime.{MissionRuntimeSpec, ReplaySession}
+  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
+  alias Cadence.Data.Runtime.ReplaySession
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.MissionModelFixtures
 

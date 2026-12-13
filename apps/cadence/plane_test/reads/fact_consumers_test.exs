@@ -2,11 +2,12 @@ defmodule Cadence.Reads.FactConsumersTest do
   use ExUnit.Case, async: false
 
   alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
-  alias Cadence.Data.Runtime.Facts
+  alias Cadence.Data.Runtime.Contracts.Facts
   alias Cadence.Platform.EventBus
   alias Cadence.Reads.FactConsumers.{Domain, Runtime}
 
-  alias Cadence.Data.Runtime.{DownlinkRecordsPersisted, ManagedRecordsPersisted}
+  alias Cadence.Data.Runtime.Contracts.{DownlinkRecordsPersisted, ManagedRecordsPersisted}
+  alias Cadence.Data.Telemetry.Contracts.ObservationIdentitySelectionChanged
 
   test "projects committed facts without starting authoritative plane services" do
     assert Process.whereis(Cadence.Management.Supervisor) == nil

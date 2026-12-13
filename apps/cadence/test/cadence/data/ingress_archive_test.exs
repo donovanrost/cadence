@@ -5,7 +5,7 @@ defmodule Cadence.Data.IngressArchiveTest do
 
   alias Cadence.Data.IngressArchive
   alias Cadence.Data.IngressArchive.{Batch, Receipt}
-  alias Cadence.Data.Replay.Scope
+  alias Cadence.Data.Replay.Contracts.Scope
   alias Cadence.Flight.Ingress.RawEvidence
 
   test "threads backend options through option-aware callbacks and the per-evidence fallback" do

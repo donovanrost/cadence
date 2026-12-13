@@ -5,7 +5,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.Postgres.TransferFrameRecordRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Data.Protocol.TransferFrameRecord
+  alias Cadence.Data.Protocol.Contracts.TransferFrameRecord
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OrganizationScope
 

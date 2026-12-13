@@ -30,7 +30,7 @@ defmodule Cadence.Control.Contacts.JournalReclaim do
   alias Cadence.Control.Contacts.ContactStore
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Runtime
-  alias Cadence.Data.IngressJournal.Volume
+  alias Cadence.Data.IngressJournal
 
   @default_retention_ms 72 * 60 * 60 * 1000
   @pressure_key {__MODULE__, :volume_pressure}
@@ -90,14 +90,14 @@ defmodule Cadence.Control.Contacts.JournalReclaim do
   """
   @spec pressure(keyword()) :: nil | %{percent: float()}
   def pressure(opts \\ []) do
-    t = Keyword.get_lazy(opts, :thresholds, &Volume.thresholds/0)
+    t = Keyword.get_lazy(opts, :thresholds, &IngressJournal.thresholds/0)
     volume = Keyword.get_lazy(opts, :volume, fn -> Runtime.ingress_journal_volume() end)
     active? = :persistent_term.get(@pressure_key, false)
 
     case volume do
       {:ok, %{percent: percent} = reading} ->
         under? = percent >= t.reclaim_at or (active? and percent >= t.reclaim_to)
-        set_pressure(active?, under? and Volume.low_on_free?(reading, t), percent)
+        set_pressure(active?, under? and IngressJournal.low_on_free?(reading, t), percent)
 
       _unknown ->
         set_pressure(active?, false, nil)

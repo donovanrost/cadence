@@ -1,8 +1,8 @@
 defmodule Cadence.Data.Limits.Contracts.OperationalEventsTest do
   use Cadence.UnitCase, async: true
 
+  alias Cadence.Data.Limits.Contracts.DefinitionLifecycleEvent
   alias Cadence.Data.Limits.Contracts.OperationalEvents, as: LimitEvents
-  alias Cadence.Data.Limits.DefinitionLifecycleEvent
 
   test "builds a canonical limit definition lifecycle event envelope" do
     observed_at = DateTime.from_unix!(1_700_060_100, :second)

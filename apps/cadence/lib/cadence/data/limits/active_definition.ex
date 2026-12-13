@@ -3,7 +3,7 @@ defmodule Cadence.Data.Limits.ActiveDefinition do
   Latest effective limit definition projection for a point/scope/realm.
   """
 
-  alias Cadence.Data.Limits.DefinitionLifecycleEvent
+  alias Cadence.Data.Limits.Contracts.DefinitionLifecycleEvent
 
   @type t :: %__MODULE__{
           definition_activation_key: binary(),

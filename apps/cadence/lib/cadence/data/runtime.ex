@@ -4,19 +4,19 @@ defmodule Cadence.Data.Runtime do
   """
 
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Data.Dispatch.DispatchDecision
+  alias Cadence.Data.Dispatch.Contracts.DispatchDecision
   alias Cadence.Data.ProcessNamespace
-  alias Cadence.Data.Protocol.PacketRecord
-  alias Cadence.Data.Protocol.ProtocolAnomaly
-  alias Cadence.Data.Protocol.TransferFrameRecord
+  alias Cadence.Data.Protocol.Contracts.PacketRecord
+  alias Cadence.Data.Protocol.Contracts.ProtocolAnomaly
+  alias Cadence.Data.Protocol.Contracts.TransferFrameRecord
   alias Cadence.Data.Runtime.Cluster
   alias Cadence.Data.Runtime.ContactCoordinator
+  alias Cadence.Data.Runtime.Contracts.RealizedContactRuntimeSpec
   alias Cadence.Data.Runtime.Drain
   alias Cadence.Data.Runtime.MissionCoordinator
   alias Cadence.Data.Runtime.MissionRuntime
   alias Cadence.Data.Runtime.PartitionKey
   alias Cadence.Data.Runtime.RealizedContactRuntime
-  alias Cadence.Data.Runtime.RealizedContactRuntimeSpec
   alias Cadence.Data.Runtime.RelayHandoff
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Semantics.Result

@@ -3,9 +3,10 @@ defmodule Cadence.Data.Limits.StateTextTest do
 
   import ExUnit.CaptureLog
 
-  alias Cadence.Data.Limits.{Event, StateText}
+  alias Cadence.Data.Limits.Contracts.Event
+  alias Cadence.Data.Limits.StateText
   alias Cadence.Data.Limits.Store.{LatestStateRow, LimitEventRow}
-  alias Cadence.Data.Semantics.ThresholdLimits
+  alias Cadence.Data.Semantics.Contracts.ThresholdLimits
 
   @all [:green, :blue, :yellow_low, :yellow_high, :red_low, :red_high]
 

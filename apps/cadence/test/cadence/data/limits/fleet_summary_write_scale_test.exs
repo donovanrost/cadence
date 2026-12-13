@@ -9,7 +9,8 @@ defmodule Cadence.Data.Limits.FleetSummaryWriteScaleTest do
   @moduletag :scale
   @moduletag timeout: 900_000
 
-  alias Cadence.Data.Limits.{Event, Store}
+  alias Cadence.Data.Limits.Contracts.Event
+  alias Cadence.Data.Limits.Store
   alias Cadence.Data.Limits.Store.{FleetSummary, LatestStateRow}
   alias Cadence.Platform.JsonDocument
 

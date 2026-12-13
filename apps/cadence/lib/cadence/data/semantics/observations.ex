@@ -13,7 +13,7 @@ defmodule Cadence.Data.Semantics.Observations do
 
   alias Cadence.Catalog.MissionModel.Canonical
   alias Cadence.Data.Alarms.{Episodes, Notify, Sources}
-  alias Cadence.Data.Semantics.AlarmLevel
+  alias Cadence.Data.Semantics.Contracts.AlarmLevel
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.ReplayId
   alias Cadence.Platform.Repo

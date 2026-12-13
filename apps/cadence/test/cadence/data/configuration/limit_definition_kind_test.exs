@@ -13,7 +13,7 @@ defmodule Cadence.Data.Configuration.LimitDefinitionKindTest do
   alias Cadence.Control.Configuration.LimitDefinitionKind, as: ConfigKind
   alias Cadence.Data.Alarms.EpisodeRow
   alias Cadence.Data.Limits
-  alias Cadence.Data.Limits.Facts
+  alias Cadence.Data.Limits.Contracts.Facts
 
   @point "DERIVED.BUS_VOLTAGE"
 

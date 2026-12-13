@@ -3,7 +3,8 @@ defmodule Cadence.OTPClusterSpike.Runtime do
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime
-  alias Cadence.Data.Runtime.{MissionRuntime, MissionRuntimeSpec}
+  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
+  alias Cadence.Data.Runtime.MissionRuntime
   alias Cadence.Data.Runtime.Supervisor
 
   def namespace do

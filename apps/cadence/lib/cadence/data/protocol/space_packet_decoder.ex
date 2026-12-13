@@ -4,7 +4,7 @@ defmodule Cadence.Data.Protocol.SpacePacketDecoder do
   """
 
   alias Cadence.Data.IngressJournal.Identity
-  alias Cadence.Data.Protocol.{Origin, PacketRecord}
+  alias Cadence.Data.Protocol.Contracts.{Origin, PacketRecord}
   alias Cadence.Flight.Ingress.RawEvidence
   alias CCSDS.SpacePacket
   alias CCSDS.SpacePacket.Codec

@@ -7,9 +7,10 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Runtime, as: ContactsRuntime
+  alias Cadence.Data.MissionGenerations
   alias Cadence.Data.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
   alias Cadence.Data.Runtime
-  alias Cadence.Data.Runtime.MissionRuntimeSpec
+  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
   alias Cadence.Data.Telemetry.Profiler
   alias Cadence.IngressBenchmark.{EphemeralIngressArchive, EphemeralProtocolRecordArchive}
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
@@ -372,7 +373,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
         metadata: %{"source" => "ingress_benchmark"}
       })
 
-    {:ok, _generation} = Cadence.Data.Runtime.Missions.apply(runtime_spec)
+    {:ok, _generation} = MissionGenerations.apply(runtime_spec)
 
     realized_contact =
       RealizedContact.new(%{

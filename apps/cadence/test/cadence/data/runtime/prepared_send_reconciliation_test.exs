@@ -18,7 +18,8 @@ defmodule Cadence.Data.Runtime.PreparedSendReconciliationTest do
 
   alias Cadence.Control.Commanding
   alias Cadence.Control.ProviderEvents.EvidenceStore
-  alias Cadence.Data.Runtime.{TransportActionRequest, TransportRecords}
+  alias Cadence.Data.Runtime.Contracts.TransportActionRequest
+  alias Cadence.Data.Runtime.TransportRecords
   alias Cadence.Data.Runtime.TransportRecords.TransportActionRequestRow
   alias Cadence.Platform.ContentHash
 

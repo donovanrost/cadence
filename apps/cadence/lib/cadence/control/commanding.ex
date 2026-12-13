@@ -30,7 +30,7 @@ defmodule Cadence.Control.Commanding do
   alias Cadence.Control.Commanding.VerifierStore
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.ProviderEvents.EvidenceStore
-  alias Cadence.Data.Runtime.TransportRecords
+  alias Cadence.Data.Commanding, as: DataCommanding
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
@@ -39,7 +39,7 @@ defmodule Cadence.Control.Commanding do
   @doc "Reviews the complete durable stream basis for a prepared physical send."
   def review_prepared_send(%Scope{} = scope, mission, id) do
     with :ok <- authorize_reconciliation(scope, mission) do
-      TransportRecords.review_prepared_send(
+      DataCommanding.review_prepared_send(
         scope.organization_id,
         mission,
         id,
@@ -54,7 +54,7 @@ defmodule Cadence.Control.Commanding do
          {:ok, evidence} <-
            PreparedSendEvidence.new(Scope.audit_actor(scope), attrs),
          :ok <- validate_prepared_provider_evidence(scope.organization_id, evidence) do
-      TransportRecords.reconcile_prepared_send(
+      DataCommanding.reconcile_prepared_send(
         scope.organization_id,
         mission,
         id,

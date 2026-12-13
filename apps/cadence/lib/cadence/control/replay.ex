@@ -9,14 +9,13 @@ defmodule Cadence.Control.Replay do
 
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.ScidRoutes
+  alias Cadence.Data.MissionGenerations
   alias Cadence.Data.Protocol.Contracts.ScidRoutesBasis
   alias Cadence.Data.Replay
   alias Cadence.Data.Replay.Contracts.ReplaySpec
-  alias Cadence.Data.Replay.Run
-  alias Cadence.Data.Replay.Scope
-  alias Cadence.Data.Replay.Store
-  alias Cadence.Data.Runtime.Missions
-  alias Cadence.Data.Runtime.SourceRuntimeBases
+  alias Cadence.Data.Replay.Contracts.Run
+  alias Cadence.Data.Replay.Contracts.Scope
+  alias Cadence.Data.Runtime.Contracts.SourceRuntimeBases
   alias Cadence.Management.Governance
 
   @doc "Replays the named raw evidence under one binding-set version, synchronously."
@@ -52,7 +51,7 @@ defmodule Cadence.Control.Replay do
   @doc "The job handler for `:replay_telemetry_scope`: resolves the run's binding set, then runs it."
   @spec execute_enqueued_run(binary()) :: {:ok, Run.t()} | {:error, term()}
   def execute_enqueued_run(replay_run_id) when is_binary(replay_run_id) do
-    with {:ok, %Run{} = run} <- Store.fetch_run(replay_run_id) do
+    with {:ok, %Run{} = run} <- Replay.fetch_run(replay_run_id) do
       Replay.execute_enqueued_run(
         replay_run_id,
         resolve(run.mission_id, run.binding_set_id, run.binding_set_version)
@@ -76,7 +75,7 @@ defmodule Cadence.Control.Replay do
   # applied now. With none running there is nothing to check against (a doubt refuses no frame).
   defp scid_routes(mission_id) do
     with {:ok, %{organization_id: org, source_runtime_bases: %SourceRuntimeBases{} = bases}}
-         when is_binary(org) <- Missions.applied_spec(mission_id),
+         when is_binary(org) <- MissionGenerations.applied_spec(mission_id),
          sources = SourceRuntimeBases.endpoints(bases),
          routes = ScidRoutes.build_many(org, mission_id, sources, MapSet.new(sources)),
          {:ok, %ScidRoutesBasis{} = basis} <-

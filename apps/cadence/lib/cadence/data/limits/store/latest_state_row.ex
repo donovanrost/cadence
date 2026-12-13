@@ -5,7 +5,7 @@ defmodule Cadence.Data.Limits.Store.LatestStateRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Data.Limits.Event
+  alias Cadence.Data.Limits.Contracts.Event
   alias Cadence.Data.Limits.StateText
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OrganizationScope

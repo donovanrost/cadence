@@ -11,7 +11,7 @@ defmodule Cadence.Control.PassResultsCloseOut do
 
   alias Cadence.Control.Contacts.PassResults
   alias Cadence.Data.IngressArchive
-  alias Cadence.Data.Protocol.RecordArchive
+  alias Cadence.Data.Protocol, as: DataProtocol
   alias Cadence.Platform.Organizations
 
   @tick_ms 60_000
@@ -40,7 +40,7 @@ defmodule Cadence.Control.PassResultsCloseOut do
         }
   def received(mission_id, realized_contact_id) do
     frames =
-      case RecordArchive.received_frames(mission_id, [realized_contact_id]) do
+      case DataProtocol.received_frames(mission_id, [realized_contact_id]) do
         {:ok, counts} -> Map.get(counts, realized_contact_id, 0)
         :unknown -> nil
       end

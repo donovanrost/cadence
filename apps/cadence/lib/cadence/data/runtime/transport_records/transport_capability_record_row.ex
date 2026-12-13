@@ -5,7 +5,7 @@ defmodule Cadence.Data.Runtime.TransportRecords.TransportCapabilityRecordRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Data.Runtime.TransportCapabilityRecord
+  alias Cadence.Data.Runtime.Contracts.TransportCapabilityRecord
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OrganizationScope
 

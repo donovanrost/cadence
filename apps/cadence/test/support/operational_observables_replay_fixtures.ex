@@ -11,7 +11,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesReplayFixtures 
 
   alias Cadence.Data.Runtime.Contracts.ObservableOperationalEvents
   alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents
-  alias Cadence.Data.Runtime.TransportCapabilityRecord
+  alias Cadence.Data.Runtime.Contracts.TransportCapabilityRecord
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables
 

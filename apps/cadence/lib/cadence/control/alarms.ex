@@ -9,36 +9,36 @@ defmodule Cadence.Control.Alarms do
   `alarm.acknowledge` / `alarm.assign`). Every command publishes `:alarms_changed` after commit.
   """
 
-  alias Cadence.Data.Alarms.{History, Lifecycle, Notify, Queries}
+  alias Cadence.Data.Alarms, as: DataAlarms
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.Platform.Policy
 
-  @spec list_episodes(Scope.t(), String.t(), Queries.filters()) ::
+  @spec list_episodes(Scope.t(), String.t(), DataAlarms.filters()) ::
           {:ok, [map()]} | {:error, term()}
   def list_episodes(%Scope{} = scope, mission_id, filters \\ %{}) do
     with {:ok, mission} <- authorize(scope, mission_id, :read),
-         do: {:ok, Queries.list(mission.mission_id, filters)}
+         do: {:ok, DataAlarms.list_episodes(mission.mission_id, filters)}
   end
 
-  @doc "U69 A6d: one page of episodes and the key after it (`Queries.page/2`)."
-  @spec page_episodes(Scope.t(), String.t(), Queries.filters()) ::
+  @doc "U69 A6d: one page of episodes and the key after it (`Cadence.Data.Alarms.page_episodes/2`)."
+  @spec page_episodes(Scope.t(), String.t(), DataAlarms.filters()) ::
           {:ok, %{episodes: [map()], next: term()}} | {:error, term()}
   def page_episodes(%Scope{} = scope, mission_id, filters \\ %{}) do
     with {:ok, mission} <- authorize(scope, mission_id, :read),
-         do: {:ok, Queries.page(mission.mission_id, filters)}
+         do: {:ok, DataAlarms.page_episodes(mission.mission_id, filters)}
   end
 
   @spec get_episode(Scope.t(), String.t(), String.t()) :: {:ok, map()} | {:error, term()}
   def get_episode(%Scope{} = scope, mission_id, episode_id) do
     with {:ok, mission} <- authorize(scope, mission_id, :read),
-         do: Queries.get(mission.mission_id, episode_id)
+         do: DataAlarms.get_episode(mission.mission_id, episode_id)
   end
 
   @doc """
-  A spacecraft's past episodes for Investigate's History tab (`Cadence.Data.Alarms.History`):
+  A spacecraft's past episodes for Investigate's History tab (`Cadence.Data.Alarms.history_page/5`):
   `%{stats, page}`, optionally for one point. `opts`: `point_id`, `before`, `limit`, `now`.
   """
   @spec spacecraft_history(Scope.t(), String.t(), String.t(), map()) ::
@@ -58,9 +58,13 @@ defmodule Cadence.Control.Alarms do
           {:ok, map()} | {:error, term()}
   def episode_history(%Scope{} = scope, mission_id, episode_id, opts) do
     with {:ok, mission} <- authorize(scope, mission_id, :read),
-         {:ok, episode} <- Queries.get(mission.mission_id, episode_id),
+         {:ok, episode} <- DataAlarms.get_episode(mission.mission_id, episode_id),
          {:ok, filter} <-
-           History.filter_for(mission.mission_id, episode_id, Map.get(opts, :scope, :alarm)) do
+           DataAlarms.history_filter_for(
+             mission.mission_id,
+             episode_id,
+             Map.get(opts, :scope, :alarm)
+           ) do
       {:ok, Map.put(history(mission.mission_id, filter, opts), :episode, episode)}
     end
   end
@@ -69,22 +73,28 @@ defmodule Cadence.Control.Alarms do
     now = Map.get_lazy(opts, :now, &DateTime.utc_now/0)
 
     %{
-      stats: History.stats(mission_id, filter, now),
+      stats: DataAlarms.history_stats(mission_id, filter, now),
       page:
-        History.page(mission_id, filter, Map.get(opts, :before), Map.get(opts, :limit, 50), now)
+        DataAlarms.history_page(
+          mission_id,
+          filter,
+          Map.get(opts, :before),
+          Map.get(opts, :limit, 50),
+          now
+        )
     }
   end
 
   @spec summary(Scope.t(), String.t()) :: {:ok, map()} | {:error, term()}
   def summary(%Scope{} = scope, mission_id) do
     with {:ok, mission} <- authorize(scope, mission_id, :read),
-         do: {:ok, Queries.summary(mission.mission_id)}
+         do: {:ok, DataAlarms.episode_summary(mission.mission_id)}
   end
 
   @spec acknowledge(Scope.t(), String.t(), String.t(), String.t() | nil) ::
           {:ok, map()} | {:error, term()}
   def acknowledge(%Scope{} = scope, mission_id, episode_id, note \\ nil) do
-    command(scope, mission_id, &Lifecycle.acknowledge(&1, episode_id, &2, note))
+    command(scope, mission_id, &DataAlarms.acknowledge(&1, episode_id, &2, note))
   end
 
   @doc "Assigns the episode to an organization member (`nil` unassigns). Doesn't acknowledge."
@@ -93,7 +103,7 @@ defmodule Cadence.Control.Alarms do
   def assign(%Scope{} = scope, mission_id, episode_id, user_id, note \\ nil) do
     with {:ok, mission} <- authorize(scope, mission_id, :act),
          {:ok, assignee} <- assignee(mission.organization_id, user_id) do
-      command(scope, mission_id, &Lifecycle.assign(&1, episode_id, &2, assignee, note))
+      command(scope, mission_id, &DataAlarms.assign(&1, episode_id, &2, assignee, note))
     end
   end
 
@@ -103,13 +113,13 @@ defmodule Cadence.Control.Alarms do
   def hand_off(%Scope{} = scope, mission_id, episode_id, %{note: note} = params) do
     with {:ok, mission} <- authorize(scope, mission_id, :act),
          {:ok, assignee} <- assignee(mission.organization_id, Map.get(params, :to)) do
-      command(scope, mission_id, &Lifecycle.hand_off(&1, episode_id, &2, assignee, note))
+      command(scope, mission_id, &DataAlarms.hand_off(&1, episode_id, &2, assignee, note))
     end
   end
 
   @spec add_note(Scope.t(), String.t(), String.t(), String.t()) :: {:ok, map()} | {:error, term()}
   def add_note(%Scope{} = scope, mission_id, episode_id, note) do
-    command(scope, mission_id, &Lifecycle.add_note(&1, episode_id, &2, note))
+    command(scope, mission_id, &DataAlarms.add_note(&1, episode_id, &2, note))
   end
 
   @doc "Console capabilities for alarm actions in this mission."
@@ -125,8 +135,8 @@ defmodule Cadence.Control.Alarms do
   defp command(scope, mission_id, fun) do
     with {:ok, mission} <- authorize(scope, mission_id, :act),
          {:ok, episode} <- fun.(mission.mission_id, actor(scope)) do
-      Notify.missions_changed([mission.mission_id])
-      {:ok, Queries.view(episode)}
+      DataAlarms.missions_changed([mission.mission_id])
+      {:ok, DataAlarms.episode_view(episode)}
     end
   end
 

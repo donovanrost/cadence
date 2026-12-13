@@ -9,9 +9,10 @@ defmodule Cadence.Data.Limits.FleetSummaryPropertyTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Data.Limits.{Event, Store}
+  alias Cadence.Data.Limits.Contracts.Event
+  alias Cadence.Data.Limits.Store
   alias Cadence.Data.Limits.Store.{FleetSummary, LatestStateRow}
-  alias Cadence.Data.Semantics.ThresholdLimits
+  alias Cadence.Data.Semantics.Contracts.ThresholdLimits
 
   @org "org-summary-prop"
   @mission "mission-summary-prop"

@@ -10,11 +10,13 @@ defmodule Cadence.Data.Replay do
   alias Ecto.Changeset
   alias Ecto.Multi
 
-  alias Cadence.Data.Dispatch.{DispatchDecision, WorkItem}
+  alias Cadence.Data.Dispatch.Contracts.{DispatchDecision, WorkItem}
   alias Cadence.Data.Runtime.Contracts.ManagedOperationalEvents, as: ManagedEvents
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
+
+  alias Cadence.Data.Replay.Store
 
   alias Cadence.Data.Replay.Store.{
     ReplayDispatchDecisionRow,
@@ -26,23 +28,28 @@ defmodule Cadence.Data.Replay do
     ReplayTelemetrySampleRow
   }
 
-  alias Cadence.Data.Protocol.PacketRecord
+  alias Cadence.Data.Protocol.Contracts.PacketRecord
   alias Cadence.Data.Replay.Contracts.ReplaySpec
-  alias Cadence.Data.Replay.Run
-  alias Cadence.Data.Replay.Scope
+  alias Cadence.Data.Replay.Contracts.Run
+  alias Cadence.Data.Replay.Contracts.Scope
   alias Cadence.Platform.Repo
 
-  alias Cadence.Data.Runtime.{
+  alias Cadence.Data.Runtime.Contracts.{
     ManagedActionRequest,
     ManagedCapabilityRecord,
     ManagedTimerEvent,
-    MissionRuntimeSpec,
-    ReplaySession
+    MissionRuntimeSpec
   }
 
-  alias Cadence.Data.Runtime.Missions, as: RuntimeMissions
+  alias Cadence.Data.Runtime.ReplaySession
+
+  alias Cadence.Data.MissionGenerations, as: RuntimeMissions
 
   alias Cadence.Data.Telemetry.Contracts.Sample
+
+  @doc "One replay run by id."
+  @spec fetch_run(binary()) :: {:ok, Run.t()} | {:error, term()}
+  def fetch_run(replay_run_id), do: Store.fetch_run(replay_run_id)
 
   @spec replay_telemetry_scope(
           binary(),

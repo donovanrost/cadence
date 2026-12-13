@@ -27,17 +27,16 @@ defmodule Cadence.Data.Runtime.Persistence do
   alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Semantics.Result
 
-  alias Cadence.Data.Runtime.{
-    DownlinkRecords,
+  alias Cadence.Data.Runtime.Contracts.{
     DownlinkRecordsPersisted,
     Facts,
-    ManagedRecords,
     ManagedRecordsPersisted,
     MissionRuntimeSpec,
     ProcessingResultsPersisted,
-    TransportRecords,
     TransportRecordsPersisted
   }
+
+  alias Cadence.Data.Runtime.{DownlinkRecords, ManagedRecords, TransportRecords}
 
   alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.Telemetry.Storage

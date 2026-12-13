@@ -10,8 +10,8 @@ defmodule Cadence.Data.Alarms.Sources do
     last *evaluated*, so the UI can say "evaluated 3m ago" instead of implying live data.
   """
 
-  alias Cadence.Data.Limits.Event
-  alias Cadence.Data.Semantics.AlarmLevel
+  alias Cadence.Data.Limits.Contracts.Event
+  alias Cadence.Data.Semantics.Contracts.AlarmLevel
 
   @doc """
   Observation for one catalog monitoring transition. `match` is the rule that opened or escalated

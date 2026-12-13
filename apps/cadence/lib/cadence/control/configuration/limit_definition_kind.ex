@@ -20,9 +20,9 @@ defmodule Cadence.Control.Configuration.LimitDefinitionKind do
 
   @behaviour Cadence.Platform.ConfigKind
 
-  alias Cadence.Data.Alarms.Queries, as: Alarms
+  alias Cadence.Data.Alarms
   alias Cadence.Data.Limits
-  alias Cadence.Data.Limits.Definition
+  alias Cadence.Data.Limits.Contracts.Definition
   alias Cadence.Management.Governance
   alias Cadence.Platform.ConfigFields, as: F
   alias Cadence.Platform.SaveTrail

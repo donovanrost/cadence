@@ -6,8 +6,8 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.ConstellationH
   presentation. The source adapter supplies tenant context and source identity.
   """
 
-  alias Cadence.Data.Limits.Event
-  alias Cadence.Data.Semantics.Observations.FleetAlarms
+  alias Cadence.Data.Limits.Contracts.Event
+  alias Cadence.Data.Semantics
   alias Cadence.Management.Spacecraft
   alias Cadence.Reads.Dashboards.{Field, Frame, PlannedSourceRequest}
   alias Cadence.Reads.{MonitoredParameters, OperationalState}
@@ -112,7 +112,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.ConstellationH
   # state of the mission.
   defp default_latest_states(organization_id, mission_id, _opts) do
     organization_id
-    |> FleetAlarms.load(mission_id)
+    |> Semantics.fleet_alarms(mission_id)
     |> Enum.map(fn {spacecraft_id, alarm} ->
       %Event{spacecraft_id: spacecraft_id, normalized_state: normalized(alarm.limit_state)}
     end)

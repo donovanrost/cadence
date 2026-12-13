@@ -9,7 +9,8 @@ defmodule Cadence.Data.Runtime.SessionReadiness do
   use GenServer
   alias Cadence.Boundary.Ids
   alias Cadence.Data.ProcessNamespace
-  alias Cadence.Data.Runtime.{RecoveryExchange, SessionQualification}
+  alias Cadence.Data.Runtime.Contracts.SessionQualification
+  alias Cadence.Data.Runtime.RecoveryExchange
   alias Cadence.Platform.ContentHash
 
   def start_link(opts), do: GenServer.start_link(__MODULE__, opts, Keyword.take(opts, [:name]))

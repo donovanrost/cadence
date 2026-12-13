@@ -13,8 +13,14 @@ defmodule Cadence.Data.Replay.Store do
     ReplayTelemetrySampleRow
   }
 
-  alias Cadence.Data.Replay.Run
-  alias Cadence.Data.Runtime.{ManagedActionRequest, ManagedCapabilityRecord, ManagedTimerEvent}
+  alias Cadence.Data.Replay.Contracts.Run
+
+  alias Cadence.Data.Runtime.Contracts.{
+    ManagedActionRequest,
+    ManagedCapabilityRecord,
+    ManagedTimerEvent
+  }
+
   alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Platform.Repo
 

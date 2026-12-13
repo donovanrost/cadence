@@ -13,7 +13,7 @@ defmodule Cadence.Data.Runtime.Contracts.OperationalEvents do
 
   alias Cadence.Platform.OperationalEvents.Contracts.Event
 
-  alias Cadence.Data.Runtime.{
+  alias Cadence.Data.Runtime.Contracts.{
     TransportActionRequest,
     TransportCapabilityRecord,
     TransportTimerEvent
