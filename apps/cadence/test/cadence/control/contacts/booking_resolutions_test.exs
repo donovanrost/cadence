@@ -1,7 +1,6 @@
 defmodule Cadence.Control.Contacts.BookingResolutionsTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.AttentionActions
   alias Cadence.ContactPlanExecutionFixtures, as: Plan
   alias Cadence.Control.ContactPlanning.ContactPlanExecutions
   alias Cadence.Control.Contacts
@@ -162,8 +161,7 @@ defmodule Cadence.Control.Contacts.BookingResolutionsTest do
     [%{id: id}] = Attention.items(c.organization_id, c.mission_id)
 
     assert {:ok, %{state: "resolved", id: ^id}} =
-             AttentionActions.resolve(
-               "pass_resolution",
+             resolve_conflict(
                c.member_scope,
                c.mission_id,
                id,
@@ -231,8 +229,7 @@ defmodule Cadence.Control.Contacts.BookingResolutionsTest do
     assert %{open: 1, acknowledged: 0} = AttentionRead.counts(c.organization_id, c.mission_id)
 
     assert {:ok, %{state: "acknowledged", acknowledged_by: %{"kind" => "user"}}} =
-             AttentionActions.acknowledge(
-               "pass_resolution",
+             acknowledge_conflict(
                c.member_scope,
                c.mission_id,
                row.booking_resolution_id
@@ -250,8 +247,7 @@ defmodule Cadence.Control.Contacts.BookingResolutionsTest do
              resolved
 
     assert {:error, :attention_item_not_open} =
-             AttentionActions.resolve(
-               "pass_resolution",
+             resolve_conflict(
                c.member_scope,
                c.mission_id,
                row.booking_resolution_id,
@@ -334,5 +330,15 @@ defmodule Cadence.Control.Contacts.BookingResolutionsTest do
     assert {:ok, confirmed} = provider_says(c, c.first.provider_reservation_id, "confirmed")
     assert {:ok, :not_applicable} = LateUplink.revise(confirmed, now: Plan.now())
     refute :command_window in contact(c, confirmed).contact_intents
+  end
+
+  defp acknowledge_conflict(scope, mission, id) do
+    with {:ok, row} <- Contacts.acknowledge_booking_conflict(scope, mission, id),
+         do: {:ok, Attention.item(row)}
+  end
+
+  defp resolve_conflict(scope, mission, id, action) do
+    with {:ok, row} <- Contacts.resolve_booking_conflict(scope, mission, id, action),
+         do: {:ok, Attention.item(row)}
   end
 end

@@ -4,7 +4,7 @@ defmodule Cadence.Control.Contacts.ScidMismatchTest do
 
   import Cadence.ConfigurationFixtures
 
-  alias Cadence.AttentionActions
+  alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.{ContactSettlement, ContactStore, ScidMismatch}
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Reads.ScidMismatchAttention
@@ -125,13 +125,13 @@ defmodule Cadence.Control.Contacts.ScidMismatchTest do
       assert ScidMismatchAttention.counts(ctx.org, ctx.mission) == %{open: 1, acknowledged: 0}
 
       assert {:ok, %{state: "resolved", resolution: %{action: "seen", actor: actor}}} =
-               AttentionActions.acknowledge("contact_scid_mismatch", scope, ctx.mission, id)
+               acknowledge_scid(scope, ctx.mission, id)
 
       assert actor["name"] == "Alice"
       assert ScidMismatchAttention.items(ctx.org, ctx.mission) == []
 
       assert {:error, :attention_item_not_found} =
-               AttentionActions.acknowledge("contact_scid_mismatch", scope, ctx.mission, id)
+               acknowledge_scid(scope, ctx.mission, id)
 
       since = DateTime.add(DateTime.utc_now(), -60)
 
@@ -220,4 +220,18 @@ defmodule Cadence.Control.Contacts.ScidMismatchTest do
   end
 
   defp event(event_id), do: Repo.get_by(EventRow, event_id: event_id)
+
+  defp acknowledge_scid(scope, mission, id) do
+    with {:ok, %{contact: contact, actor: actor, at: at}} <-
+           Contacts.acknowledge_scid_mismatch(scope, mission, id),
+         do:
+           {:ok,
+            ScidMismatchAttention.resolved_item(
+              scope.organization_id,
+              mission,
+              contact,
+              actor,
+              at
+            )}
+  end
 end

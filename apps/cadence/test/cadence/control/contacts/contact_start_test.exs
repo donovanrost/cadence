@@ -10,7 +10,6 @@ defmodule Cadence.Control.Contacts.ContactStartTest do
 
   @moduletag :ingest_journal_matrix
 
-  alias Cadence.AttentionActions
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.{ContactStore, Scheduler}
@@ -154,12 +153,12 @@ defmodule Cadence.Control.Contacts.ContactStartTest do
     scope = TelemetryDecomFixtures.user_scope(ctx.organization_id, "op")
 
     assert {:ok, %{state: "resolved", acknowledged_by: %{"kind" => "user"}}} =
-             AttentionActions.acknowledge("contact_start", scope, ctx.mission_id, inner_run)
+             acknowledge_start(scope, ctx.mission_id, inner_run)
 
     assert [] = ContactStartAttention.items(ctx.organization_id, ctx.mission_id)
 
     assert {:error, :attention_item_not_found} =
-             AttentionActions.acknowledge("contact_start", scope, ctx.mission_id, inner_run)
+             acknowledge_start(scope, ctx.mission_id, inner_run)
 
     assert [%{id: ^inner_run, action: "acknowledged"}] =
              ContactStartAttention.resolved_since(
@@ -181,7 +180,7 @@ defmodule Cadence.Control.Contacts.ContactStartTest do
     scope = TelemetryDecomFixtures.user_scope(ctx.organization_id, "op")
 
     assert {:error, :contact_start_not_missed} =
-             AttentionActions.acknowledge("contact_start", scope, ctx.mission_id, run_id(second))
+             acknowledge_start(scope, ctx.mission_id, run_id(second))
 
     :ok = Runtime.terminate_realized_contact(ctx.mission_id, run_id(first))
   end
@@ -409,4 +408,19 @@ defmodule Cadence.Control.Contacts.ContactStartTest do
 
   defp restore(key, nil), do: Application.delete_env(:cadence, key)
   defp restore(key, value), do: Application.put_env(:cadence, key, value)
+
+  # The operator's "mark as seen": control writes it, the Reads source builds the item.
+  defp acknowledge_start(scope, mission, id) do
+    with {:ok, %{contact: contact, actor: actor, at: at}} <-
+           Contacts.acknowledge_missed_contact_start(scope, mission, id),
+         do:
+           {:ok,
+            ContactStartAttention.resolved_item(
+              contact,
+              scope.organization_id,
+              mission,
+              actor,
+              at
+            )}
+  end
 end

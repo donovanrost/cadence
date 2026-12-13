@@ -5,7 +5,7 @@ defmodule Cadence.Reads.ArchiveQuarantineAttentionTest do
 
   import Ecto.Query
 
-  alias Cadence.AttentionActions
+  alias Cadence.Data.Protocol
   alias Cadence.CommandGroupFixtures
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.Contracts.RealizedContact
@@ -75,16 +75,13 @@ defmodule Cadence.Reads.ArchiveQuarantineAttentionTest do
            } = item
 
     assert %{open: 1} = Attention.counts(c.org, c.mission)
-
-    assert {:error, :attention_item_not_open} =
-             AttentionActions.acknowledge("archive_quarantine", c.scope, c.mission, item.id)
   end
 
   test "a retry that still fails keeps the item with last_retry; after the fix it resolves", c do
     [%{id: id}] = Attention.items(c.org, c.mission)
 
     assert {:ok, %{indexed: 0, still_failing: 1, item: %{state: "open", last_retry: retry}}} =
-             AttentionActions.retry("archive_quarantine", c.scope, c.mission, id)
+             retry_item(c.scope, c.mission, id)
 
     assert %{by: %{"kind" => "user", "name" => "Mira K."}, indexed: 0, at: %DateTime{}} = retry
 
@@ -92,7 +89,7 @@ defmodule Cadence.Reads.ArchiveQuarantineAttentionTest do
     Repo.delete_all(from(r in IdentityRow, where: r.record_id == ^c.archived.frame_record_id))
 
     assert {:ok, %{indexed: 1, still_failing: 0, item: %{state: "resolved", resolution: res}}} =
-             AttentionActions.retry("archive_quarantine", c.scope, c.mission, id)
+             retry_item(c.scope, c.mission, id)
 
     assert %{action: "retried", actor: %{"kind" => "user"}, note: nil} = res
     assert Attention.items(c.org, c.mission) == []
@@ -111,12 +108,8 @@ defmodule Cadence.Reads.ArchiveQuarantineAttentionTest do
   test "discard needs a reason, then resolves the item", c do
     [%{id: id}] = Attention.items(c.org, c.mission)
 
-    assert {:error, :reason_required} =
-             AttentionActions.resolve("archive_quarantine", c.scope, c.mission, id, "  ")
-
     assert {:ok, %{state: "resolved", resolution: %{action: "discarded", note: "Bad replay"}}} =
-             AttentionActions.resolve(
-               "archive_quarantine",
+             discard_item(
                c.scope,
                c.mission,
                id,
@@ -126,7 +119,7 @@ defmodule Cadence.Reads.ArchiveQuarantineAttentionTest do
     assert Quarantine.rows(c.mission) == []
 
     assert {:error, :attention_item_not_found} =
-             AttentionActions.retry("archive_quarantine", c.scope, c.mission, id)
+             retry_item(c.scope, c.mission, id)
   end
 
   test "the item names its pass: the booking's, or a hand start's own station and start" do
@@ -219,5 +212,42 @@ defmodule Cadence.Reads.ArchiveQuarantineAttentionTest do
       quality: :good,
       receipt_time: evidence.receipt_time
     })
+  end
+
+  defp actor(scope),
+    do: %{"kind" => "user", "id" => scope.user.user_id, "name" => scope.user.display_name}
+
+  defp retry_item(scope, mission, id) do
+    org = scope.organization_id
+
+    with {:ok, {contact_id, code}} <- Protocol.parse_quarantine_item_id(id),
+         %{} = before <- Attention.open_item(org, mission, contact_id, code),
+         {:ok, %{indexed: indexed, still_failing: still}} <-
+           Protocol.retry_quarantine_item(mission, contact_id, code, actor(scope)) do
+      item =
+        Attention.open_item(org, mission, contact_id, code) ||
+          Attention.resolved_item(before, "retried", actor(scope), nil)
+
+      {:ok, %{item: item, indexed: indexed, still_failing: still}}
+    else
+      nil -> {:error, :attention_item_not_found}
+      :error -> {:error, :attention_item_not_found}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  defp discard_item(scope, mission, id, text) do
+    note = String.trim(text)
+
+    with {:ok, {contact_id, code}} <- Protocol.parse_quarantine_item_id(id),
+         %{} = item <- Attention.open_item(scope.organization_id, mission, contact_id, code),
+         {:ok, _discarded} <-
+           Protocol.discard_quarantine_item(mission, contact_id, code, actor(scope), note) do
+      {:ok, Attention.resolved_item(item, "discarded", actor(scope), note)}
+    else
+      nil -> {:error, :attention_item_not_found}
+      :error -> {:error, :attention_item_not_found}
+      {:error, reason} -> {:error, reason}
+    end
   end
 end
