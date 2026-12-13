@@ -3,7 +3,6 @@ defmodule Cadence.Control.Commanding.Dispatcher do
 
   use GenServer
 
-  alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.{DispatchSupervisor, LaneDispatcher, ProcessNamespace}
   alias Cadence.Control.Commanding.Release
 
@@ -190,10 +189,10 @@ defmodule Cadence.Control.Commanding.Dispatcher do
         Keyword.get(
           opts,
           :requeue_release_pending_fun,
-          &Commanding.requeue_release_pending_queue_entries/0
+          &Release.requeue_release_pending_queue_entries/0
         ),
       list_pending_queue_lanes_fun:
-        Keyword.get(opts, :list_pending_queue_lanes_fun, &Commanding.list_pending_queue_lanes/0),
+        Keyword.get(opts, :list_pending_queue_lanes_fun, &Release.list_pending_queue_lanes/0),
       expire_due_fun: Keyword.get(opts, :expire_due_fun, &Release.expire_due_requests/0),
       lane_dispatcher_opts: lane_dispatcher_opts(opts),
       safety_poll_interval_ms:
@@ -353,7 +352,7 @@ defmodule Cadence.Control.Commanding.Dispatcher do
       Keyword.get(
         lane_opts,
         :dispatch_fun,
-        Keyword.get(opts, :dispatch_fun, &Commanding.dispatch_queue_lane/5)
+        Keyword.get(opts, :dispatch_fun, &Release.dispatch_queue_lane/5)
       )
 
     owned_dispatch_fun = fn organization_id,

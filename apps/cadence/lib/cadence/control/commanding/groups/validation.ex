@@ -15,8 +15,9 @@ defmodule Cadence.Control.Commanding.Groups.Validation do
         not_before, expires_at, priority}
   """
 
+  alias Cadence.Control.Commanding.ActiveBasis
+  alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Management.Commanding.Contracts.{AuthoringIdentity, CommandPolicy, CommandRequest}
-  alias Cadence.Management.Commanding.RequestValidation
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Platform.Repo
@@ -60,7 +61,7 @@ defmodule Cadence.Control.Commanding.Groups.Validation do
   end
 
   defp in_snapshot(organization_id, mission_id, requested_by, draft) do
-    case RequestValidation.authoring_snapshot(organization_id, mission_id) do
+    case ActiveBasis.command_catalog_snapshot(organization_id, mission_id) do
       {:ok, snapshot} -> evaluate(organization_id, mission_id, requested_by, draft, snapshot)
       {:error, reason} -> Repo.rollback({:command_catalog_not_active, reason})
     end
@@ -179,12 +180,16 @@ defmodule Cadence.Control.Commanding.Groups.Validation do
          member_request(org, mission, target, command, draft, requested_by, now)}
       end
 
-    context = RequestValidation.prepare(Enum.map(pending, &elem(&1, 3)), snapshot)
+    context = ManagementCommanding.prepare_validation(
+        Enum.map(pending, &elem(&1, 3)),
+        snapshot,
+        ActiveBasis.bases_for(snapshot)
+      )
 
     {members, failures, _context} =
       Enum.reduce(pending, {[], [], context}, fn {target, command, position, request},
                                                  {members, failures, context} ->
-        case RequestValidation.validate_prepared(request, context) do
+        case ManagementCommanding.validate_prepared(request, context) do
           {{:ok, enriched, state}, context} ->
             member = %{
               target_index: target.index,

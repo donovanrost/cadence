@@ -160,14 +160,14 @@ apps/cadence/lib/cadence/control/commanding/release.ex	Cadence.Control.Commandin
 apps/cadence/lib/cadence/management/commanding/contracts/authoring_identity.ex	Cadence.Management.Commanding.Contracts.AuthoringIdentity	shared	management	C1
 apps/cadence/lib/cadence/control/commanding/cancellation.ex	Cadence.Control.Commanding.Cancellation	control	control	C1
 apps/cadence/lib/cadence/management/commanding/contracts/command_approval.ex	Cadence.Management.Commanding.Contracts.CommandApproval	management	management	C1
-apps/cadence/lib/cadence/control/commanding/command_approval_row.ex	Cadence.Control.Commanding.CommandApprovalRow	management	management	C1
-apps/cadence/lib/cadence/management/commanding/contracts/command_policy.ex	Cadence.Management.Commanding.Contracts.CommandPolicy	control	control	C1
+apps/cadence/lib/cadence/control/commanding/command_approval_row.ex	Cadence.Control.Commanding.CommandApprovalRow	management	control	C1
+apps/cadence/lib/cadence/management/commanding/contracts/command_policy.ex	Cadence.Management.Commanding.Contracts.CommandPolicy	control	management	C1
 apps/cadence/lib/cadence/control/commanding/command_queue_entry.ex	Cadence.Control.Commanding.CommandQueueEntry	control	control	C1
 apps/cadence/lib/cadence/control/commanding/command_queue_entry_row.ex	Cadence.Control.Commanding.CommandQueueEntryRow	control	control	C1
 apps/cadence/lib/cadence/control/commanding/command_release_attempt.ex	Cadence.Control.Commanding.CommandReleaseAttempt	control	control	C1
 apps/cadence/lib/cadence/control/commanding/command_release_attempt_row.ex	Cadence.Control.Commanding.CommandReleaseAttemptRow	control	control	C1
 apps/cadence/lib/cadence/management/commanding/contracts/command_request.ex	Cadence.Management.Commanding.Contracts.CommandRequest	management	management	C1
-apps/cadence/lib/cadence/control/commanding/command_request_row.ex	Cadence.Control.Commanding.CommandRequestRow	management	management	C1
+apps/cadence/lib/cadence/control/commanding/command_request_row.ex	Cadence.Control.Commanding.CommandRequestRow	management	control	C1
 apps/cadence/lib/cadence/control/commanding/command_verifier_instance.ex	Cadence.Control.Commanding.CommandVerifierInstance	control	control	C1
 apps/cadence/lib/cadence/control/commanding/command_verifier_instance_row.ex	Cadence.Control.Commanding.CommandVerifierInstanceRow	control	control	C1
 apps/cadence/lib/cadence/control/commanding/command_window.ex	Cadence.Control.Commanding.CommandWindow	control	control	C1
@@ -192,7 +192,7 @@ apps/cadence/lib/cadence/control/commanding/groups/validation.ex	Cadence.Control
 apps/cadence/lib/cadence/control/commanding/groups/waiting.ex	Cadence.Control.Commanding.Groups.Waiting	control	control	C1
 apps/cadence/lib/cadence/control/commanding/lane_dispatcher.ex	Cadence.Control.Commanding.LaneDispatcher	control	control	C1
 apps/cadence/lib/cadence/control/commanding/lane_dispatcher/summary.ex	Cadence.Control.Commanding.LaneDispatcher.Summary	control	control	C1
-apps/cadence/lib/cadence/control/commanding/lifecycle_policy.ex	Cadence.Control.Commanding.LifecyclePolicy	management	management	C1
+apps/cadence/lib/cadence/control/commanding/lifecycle_policy.ex	Cadence.Control.Commanding.LifecyclePolicy	management	control	C1
 apps/cadence/lib/cadence/control/commanding/process_namespace.ex	Cadence.Control.Commanding.ProcessNamespace	control	control	C1
 apps/cadence/lib/cadence/control/commanding/queue_lane_lock.ex	Cadence.Control.Commanding.QueueLaneLock	control	control	C1
 apps/cadence/lib/cadence/control/commanding/queue_lane_sequence.ex	Cadence.Control.Commanding.QueueLaneSequence	control	control	C1
@@ -205,7 +205,7 @@ apps/cadence/lib/cadence/control/commanding/release_target_selection.ex	Cadence.
 apps/cadence/lib/cadence/control/commanding/request_activity.ex	Cadence.Control.Commanding.RequestActivity	control	control	C1
 apps/cadence/lib/cadence/control/commanding/request_digest.ex	Cadence.Control.Commanding.RequestDigest	control	control	C1
 apps/cadence/lib/cadence/control/commanding/request_queue_store.ex	Cadence.Control.Commanding.RequestQueueStore	control	control	C1
-apps/cadence/lib/cadence/control/commanding/request_store.ex	Cadence.Control.Commanding.RequestStore	management	management	C1
+apps/cadence/lib/cadence/control/commanding/request_store.ex	Cadence.Control.Commanding.RequestStore	management	control	C1
 apps/cadence/lib/cadence/management/commanding/request_validation.ex	Cadence.Management.Commanding.RequestValidation	management	management	C1
 apps/cadence/lib/cadence/control/commanding/verifier_arguments.ex	Cadence.Control.Commanding.VerifierArguments	control	control	C1
 apps/cadence/lib/cadence/control/commanding/verifier_evaluation.ex	Cadence.Control.Commanding.VerifierEvaluation	control	control	C1
@@ -944,7 +944,7 @@ apps/cadence/lib/cadence/management/activations/lifecycle.ex	Cadence.Management.
 apps/cadence/lib/cadence/management/approval_setting_access.ex	Cadence.Management.ApprovalSettingAccess	management	management	C5
 apps/cadence/lib/cadence/management/commanding.ex	Cadence.Management.Commanding	management	management	C5
 apps/cadence/lib/cadence/management/commanding/contracts/approved_command.ex	Cadence.Management.Commanding.Contracts.ApprovedCommand	management	management	C5
-apps/cadence/lib/cadence/management/commanding/argument_document.ex	Cadence.Management.Commanding.ArgumentDocument	management	management	C5
+apps/cadence/lib/cadence/management/commanding/contracts/argument_document.ex	Cadence.Management.Commanding.Contracts.ArgumentDocument	management	management	C5
 apps/cadence/lib/cadence/management/commanding/review_access.ex	Cadence.Management.Commanding.ReviewAccess	management	management	C5
 apps/cadence/lib/cadence/management/comms/source_endpoint_references.ex	Cadence.Management.Comms.SourceEndpointReferences	management	management	C5
 apps/cadence/lib/cadence/management/config_kinds/transport.ex	Cadence.Management.ConfigKinds.Transport	management	management	C5

@@ -11,13 +11,13 @@ defmodule Cadence.Control.Commanding.CommandTokenTest do
   import Cadence.CommandGroupFixtures
 
   alias Cadence.Activations.ActiveBindingSetRow
+  alias Cadence.Control.Commanding.ActiveBasis
   alias Cadence.Control.Commanding.{GroupDecision, GroupSubmission}
   alias Cadence.Control.Commanding.Groups.GroupStore
+  alias Cadence.Control.Commanding.RequestBasis
   alias Cadence.Management.Catalog.FleetSnapshot
-  alias Cadence.Management.Commanding.RequestValidation
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Reads.CommandPreflight
-  alias Cadence.Reads.MissionModels.ActiveBasis
 
   setup do
     c = setup!(3)
@@ -221,9 +221,9 @@ defmodule Cadence.Control.Commanding.CommandTokenTest do
     test "still resolves once its craft runs the head (the command plan is exactly the same)",
          c do
       assert {:ok, %{runtime_plan_id: plan_id}} =
-               RequestValidation.resolve_basis_of(c.org, c.mission, c.member)
+               RequestBasis.resolve_basis_of(c.org, c.mission, c.member)
 
-      assert plan_id == RequestValidation.pinned_plan_id(c.member)
+      assert plan_id == RequestBasis.pinned_plan_id(c.member)
       before_revision = c.member.mission_model_revision_id
       assert before_revision == c.manifests.base["revision_id"]
 
@@ -231,7 +231,7 @@ defmodule Cadence.Control.Commanding.CommandTokenTest do
 
       # The craft runs the head revision now, and the request still pins the base's.
       assert {:ok, %{runtime_plan_id: ^plan_id}} =
-               RequestValidation.resolve_basis_of(c.org, c.mission, c.member)
+               RequestBasis.resolve_basis_of(c.org, c.mission, c.member)
     end
 
     test "is refused when the command plan it pinned isn't the one its craft runs", c do
@@ -245,11 +245,11 @@ defmodule Cadence.Control.Commanding.CommandTokenTest do
         )
 
       assert {:error, {:mission_model_revision_mismatch, _requested, _active}} =
-               RequestValidation.resolve_basis_of(c.org, c.mission, %{c.member | metadata: other})
+               RequestBasis.resolve_basis_of(c.org, c.mission, %{c.member | metadata: other})
 
       # A request that pinned no plan can't be shown to have the same one: refused as well.
       assert {:error, {:mission_model_revision_mismatch, _, _}} =
-               RequestValidation.resolve_basis_of(c.org, c.mission, %{c.member | metadata: %{}})
+               RequestBasis.resolve_basis_of(c.org, c.mission, %{c.member | metadata: %{}})
     end
   end
 end

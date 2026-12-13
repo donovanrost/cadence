@@ -2,3 +2,5 @@
 # A node that leaves a feature in its final shape adds it here. Z1 widens the rule to every feature.
 Platform.OperationalEvents
 Management.Dashboards
+Management.Commanding
+Data.Commanding

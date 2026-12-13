@@ -8,6 +8,7 @@ Cadence.Commanding.CommandApproval -> Cadence.Management.Commanding.Contracts.Co
 Cadence.Commanding.AuthoringIdentity -> Cadence.Management.Commanding.Contracts.AuthoringIdentity
 Cadence.Commanding.CommandPolicy -> Cadence.Management.Commanding.Contracts.CommandPolicy
 Cadence.Management.Commanding.ApprovedCommand -> Cadence.Management.Commanding.Contracts.ApprovedCommand
+Cadence.Management.Commanding.ArgumentDocument -> Cadence.Management.Commanding.Contracts.ArgumentDocument
 # Encoding and live transmission are data's; the transmit request is data-owned (RN rows, DEC-C1-4).
 Cadence.Commanding.Encoder -> Cadence.Data.Commanding.Encoder
 Cadence.Data.Runtime.Commanding -> Cadence.Data.Commanding

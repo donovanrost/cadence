@@ -1,6 +1,6 @@
-defmodule Cadence.Management.Commanding.ArgumentDocumentTest do
+defmodule Cadence.Management.Commanding.Contracts.ArgumentDocumentTest do
   use ExUnit.Case, async: true
-  alias Cadence.Management.Commanding.ArgumentDocument
+  alias Cadence.Management.Commanding.Contracts.ArgumentDocument
 
   test "exact unsigned64, signed64 and scalar types retain native values" do
     values = %{

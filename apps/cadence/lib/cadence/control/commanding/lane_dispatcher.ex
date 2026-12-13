@@ -5,9 +5,9 @@ defmodule Cadence.Control.Commanding.LaneDispatcher do
 
   require Logger
 
-  alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.LaneDispatcher.Summary
   alias Cadence.Control.Commanding.ProcessNamespace
+  alias Cadence.Control.Commanding.Release
 
   @default_safety_poll_interval_ms 60_000
   # #33: the uplink is busy with a COP-1 release in flight; retry soon (completion also kicks).
@@ -115,7 +115,7 @@ defmodule Cadence.Control.Commanding.LaneDispatcher do
       session_recovery_wait_ms:
         Keyword.get(opts, :session_recovery_wait_ms, @default_session_recovery_wait_ms),
       reference_time_fun: Keyword.get(opts, :reference_time_fun, &DateTime.utc_now/0),
-      dispatch_fun: Keyword.get(opts, :dispatch_fun, &Commanding.dispatch_queue_lane/5),
+      dispatch_fun: Keyword.get(opts, :dispatch_fun, &Release.dispatch_queue_lane/5),
       run_on_boot?: Keyword.get(opts, :run_on_boot?, true),
       dispatch_timer: nil,
       last_result: nil,

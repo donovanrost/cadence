@@ -1,7 +1,8 @@
 defmodule Cadence.Control.Commanding.Release do
   @moduledoc """
-  Persistence and validation boundary for validated command requests, command approvals, queued
-  command entries, and release attempts.
+  Releases queued commands onto a contact and follows them to a verified outcome: lane dispatch,
+  the release claim and attempt, transmission through the data plane, the verifier evaluations
+  that close an attempt, and the sweep that expires work whose window has passed.
   """
 
   require Logger
@@ -36,22 +37,21 @@ defmodule Cadence.Control.Commanding.Release do
     VerifierWorkflow
   }
 
+  alias Cadence.Control.Commanding.RequestBasis
   alias Cadence.Management.Commanding.Contracts.CommandRequest
-  alias Cadence.Management.Commanding.RequestValidation
 
   alias Cadence.Contacts
   alias Cadence.Contacts.{Path, RealizedContact, TransportBinding}
-  alias Cadence.Control.Commanding, as: ControlCommanding
   alias Cadence.Control.WithdrawnPins
   alias Cadence.Management.MissionModels
   alias Cadence.Platform.Persistence.JsonDocument
 
-  alias Cadence.Data.Runtime.{TransportActionRequest, TransportCapabilityRecord}
+  alias Cadence.Data.Commanding, as: DataCommanding
+  alias Cadence.Data.Commanding.Contracts.TransmitCommand
+  alias Cadence.Data.Runtime.{TransportActionRequest, TransportCapabilityRecord, TransportRecords}
   alias Cadence.Semantics.MissionModelPlanDecoder
 
   alias Cadence.Data.Telemetry.Sample
-
-  alias Cadence.Data.Runtime.TransportRecords
 
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates, as: ReadUpdates
@@ -69,11 +69,6 @@ defmodule Cadence.Control.Commanding.Release do
   end
 
   defp publish_verifier_changes(result), do: result
-
-  @doc "Reviews the exact durable claim before an evidence-backed resolution."
-  defdelegate review_release_resolution(org, mission, id),
-    to: ReleaseResolution,
-    as: :review
 
   @doc "Resolves an existing attempt without transmitting or automatically requeueing it."
   def resolve_release_attempt(org, mission, id, evidence) do
@@ -140,40 +135,6 @@ defmodule Cadence.Control.Commanding.Release do
     else
       {:error, _} -> {:error, :verification_basis_unavailable}
     end
-  end
-
-  @spec fetch_command_request(binary(), binary(), binary()) ::
-          {:ok, CommandRequest.t()} | {:error, term()}
-  def fetch_command_request(organization_id, mission_id, command_request_id)
-      when is_binary(organization_id) and is_binary(mission_id) and is_binary(command_request_id) do
-    RequestStore.fetch_request(organization_id, mission_id, command_request_id)
-  end
-
-  @spec list_command_requests(binary(), binary(), keyword()) :: [CommandRequest.t()]
-  def list_command_requests(organization_id, mission_id, opts \\ [])
-      when is_binary(organization_id) and is_binary(mission_id) and is_list(opts) do
-    RequestStore.list_requests(organization_id, mission_id, opts)
-  end
-
-  @doc "`RequestStore.newest_by_pair/5`: the newest requests of each (endpoint, command) pair."
-  @spec newest_command_requests_by_pair(binary(), binary(), [binary()], [binary()], pos_integer()) ::
-          %{{binary(), binary()} => [CommandRequest.t()]}
-  def newest_command_requests_by_pair(organization_id, mission_id, refs, command_ids, per_pair) do
-    RequestStore.newest_by_pair(organization_id, mission_id, refs, command_ids, per_pair)
-  end
-
-  @spec fetch_command_queue_entry(binary(), binary(), binary()) ::
-          {:ok, CommandQueueEntry.t()} | {:error, term()}
-  def fetch_command_queue_entry(organization_id, mission_id, command_queue_entry_id)
-      when is_binary(organization_id) and is_binary(mission_id) and
-             is_binary(command_queue_entry_id) do
-    RequestQueueStore.fetch_queue_entry(organization_id, mission_id, command_queue_entry_id)
-  end
-
-  @spec list_command_queue_entries(binary(), binary(), keyword()) :: [CommandQueueEntry.t()]
-  def list_command_queue_entries(organization_id, mission_id, opts \\ [])
-      when is_binary(organization_id) and is_binary(mission_id) and is_list(opts) do
-    RequestQueueStore.list_queue_entries(organization_id, mission_id, opts)
   end
 
   @spec list_pending_queue_lanes(keyword()) :: [
@@ -317,38 +278,6 @@ defmodule Cadence.Control.Commanding.Release do
           result
       end
     end
-  end
-
-  @spec fetch_command_release_attempt(binary(), binary(), binary()) ::
-          {:ok, CommandReleaseAttempt.t()} | {:error, term()}
-  def fetch_command_release_attempt(organization_id, mission_id, command_release_attempt_id)
-      when is_binary(organization_id) and is_binary(mission_id) and
-             is_binary(command_release_attempt_id) do
-    ReleaseStore.fetch(organization_id, mission_id, command_release_attempt_id)
-  end
-
-  @spec list_command_release_attempts(binary(), binary(), keyword()) :: [
-          CommandReleaseAttempt.t()
-        ]
-  def list_command_release_attempts(organization_id, mission_id, opts \\ [])
-      when is_binary(organization_id) and is_binary(mission_id) and is_list(opts) do
-    ReleaseStore.list(organization_id, mission_id, opts)
-  end
-
-  @spec fetch_command_verifier_instance(binary(), binary(), binary()) ::
-          {:ok, CommandVerifierInstance.t()} | {:error, term()}
-  def fetch_command_verifier_instance(organization_id, mission_id, command_verifier_instance_id)
-      when is_binary(organization_id) and is_binary(mission_id) and
-             is_binary(command_verifier_instance_id) do
-    VerifierStore.fetch(organization_id, mission_id, command_verifier_instance_id)
-  end
-
-  @spec list_command_verifier_instances(binary(), binary(), keyword()) :: [
-          CommandVerifierInstance.t()
-        ]
-  def list_command_verifier_instances(organization_id, mission_id, opts \\ [])
-      when is_binary(organization_id) and is_binary(mission_id) and is_list(opts) do
-    VerifierStore.list(organization_id, mission_id, opts)
   end
 
   @spec evaluate_command_verifiers([Sample.t()]) ::
@@ -639,7 +568,7 @@ defmodule Cadence.Control.Commanding.Release do
              request_basis.constraint_plans
            ),
          {:ok, encoded_command} <-
-           ControlCommanding.encode_command(
+           DataCommanding.encode(
              request_basis.runtime_definition,
              JsonDocument.unwrap_value(request_row.resolved_argument_values_document)
            ) do
@@ -704,7 +633,7 @@ defmodule Cadence.Control.Commanding.Release do
   # A queued request whose model revision is no longer active can never release. Fail it
   # closed (canceled, `release_basis_changed`) instead of holding its lane forever.
   defp release_basis(organization_id, mission_id, request_row) do
-    case RequestValidation.resolve_basis_of(organization_id, mission_id, request_row) do
+    case RequestBasis.resolve_basis_of(organization_id, mission_id, request_row) do
       {:error, {:mission_model_revision_mismatch, _requested, _active}} ->
         fail_closed(organization_id, mission_id, request_row)
 
@@ -857,7 +786,7 @@ defmodule Cadence.Control.Commanding.Release do
         release_context.metadata
       )
 
-    with {:ok, admission} <- ControlCommanding.admit_release(release_context),
+    with {:ok, admission} <- admit_release(release_context),
          {:ok, %{queue: claimed, attempt: persisted}} <-
            ReleaseStore.claim(
              release_context.queue_entry_row,
@@ -954,11 +883,51 @@ defmodule Cadence.Control.Commanding.Release do
   end
 
   defp transmit_release_attempt(context, attempt) do
-    ControlCommanding.transmit_release_attempt(context, attempt)
+    with {:ok, %TransmitCommand{} = request} <- transmit_command(context, attempt) do
+      DataCommanding.transmit(request)
+    end
   rescue
     error -> {:error, {:transport_exception, Exception.message(error)}}
   catch
     kind, reason -> {:error, {kind, reason}}
+  end
+
+  # The session and path the release was admitted on, before a durable claim exists.
+  defp admit_release(context) do
+    DataCommanding.admit(
+      context.mission_id,
+      context.realized_contact.realized_contact_id,
+      context.path.path_id,
+      context.transport_binding.transport_binding_id
+    )
+  end
+
+  # The exact transmit request data executes: the attempt's frame and the admitted session.
+  defp transmit_command(release_context, %CommandReleaseAttempt{} = attempt) do
+    TransmitCommand.new(%{
+      transmit_request_id: attempt.command_release_attempt_id,
+      session_admission: release_context.uplink_admission,
+      mission_id: release_context.mission_id,
+      realized_contact_id: release_context.realized_contact.realized_contact_id,
+      path_id: release_context.path.path_id,
+      transport_binding_id: release_context.transport_binding.transport_binding_id,
+      occurred_at: release_context.attempted_at,
+      command_queue_entry_id: attempt.command_queue_entry_id,
+      command_request_id: attempt.command_request_id,
+      source_endpoint_ref: attempt.source_endpoint_ref,
+      mission_model_revision_id: attempt.mission_model_revision_id,
+      command_id: attempt.command_id,
+      command_name: attempt.command_name,
+      layout_kind: attempt.layout_kind,
+      preferred_uplink_service: attempt.preferred_uplink_service,
+      apid: attempt.apid,
+      service_type: attempt.service_type,
+      service_subtype: attempt.service_subtype,
+      opcode: attempt.opcode,
+      encoded_binary_base64: attempt.encoded_binary_base64,
+      encoded_size_bytes: attempt.encoded_size_bytes || 0,
+      metadata: attempt.metadata
+    })
   end
 
   defp retain_uncertain_release(context, attempt, reason) do

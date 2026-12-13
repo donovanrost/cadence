@@ -1,6 +1,11 @@
 defmodule Cadence.Data.Commanding do
   @moduledoc """
-  Data-plane boundary for command encoding and live transmission.
+  The data plane's command surface: encodes a compiled command definition, admits the exact
+  transport session, and transmits one command.
+
+  Control owns the decision to release. It hands data exactly what to send as a
+  `Cadence.Data.Commanding.Contracts.TransmitCommand` (receiver-owned, built with `new/1`) and the
+  session admission it obtained from `admit/4`; data reads no management or control state.
   """
 
   alias Cadence.Data.ActionRequests.UplinkRequest

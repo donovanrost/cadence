@@ -9,6 +9,7 @@ defmodule Cadence.Control.Commanding.TransportVerifierRaceTest do
   alias Cadence.Catalog.Command.MatchCriteria
   alias Cadence.Control.Commanding.Release
 
+  alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.{
     CommandQueueEntryRow,
     CommandReleaseAttempt,
@@ -146,12 +147,12 @@ defmodule Cadence.Control.Commanding.TransportVerifierRaceTest do
 
   defp states do
     @org
-    |> Release.list_command_verifier_instances(@mission, command_request_id: @request)
+    |> Commanding.list_command_verifier_instances(@mission, command_request_id: @request)
     |> Map.new(&{&1.phase, &1.lifecycle_state})
   end
 
   defp request_state do
-    {:ok, request} = Release.fetch_command_request(@org, @mission, @request)
+    {:ok, request} = Commanding.fetch_command_request(@org, @mission, @request)
     request.verification_state
   end
 

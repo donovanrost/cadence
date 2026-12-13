@@ -18,9 +18,9 @@ defmodule Cadence.Reads.CommandGroups do
   stage of its first unfinished member, or of its last member when all are finished.
   """
 
+  alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.Groups.{CommandGroup, GroupStore, MemberCheck}
-  alias Cadence.Control.Commanding.Release
-  alias Cadence.Management.Commanding.RequestValidation
+  alias Cadence.Control.Commanding.RequestBasis
   alias Cadence.Reads.{CommandCatalog, Commands}
   alias Cadence.Reads.CommandGroups.{Expiry, ReleaseRefusals, VerifyTimes, WithdrawnAfterGo}
   alias Cadence.Reads.CommandPreflight.{ResolvedArguments, VerifierGroups}
@@ -146,7 +146,7 @@ defmodule Cadence.Reads.CommandGroups do
 
       # The verifier groups and the resolved arguments both read each command's pinned basis: once.
       bases =
-        RequestValidation.resolve_keyed(
+        RequestBasis.resolve_keyed(
           org,
           mission,
           Enum.reject(members, &(&1.lifecycle_state == :rejected))
@@ -361,7 +361,7 @@ defmodule Cadence.Reads.CommandGroups do
     lanes = members |> Enum.map(& &1.source_endpoint_ref) |> Enum.uniq()
 
     org
-    |> Release.list_command_release_attempts(mission,
+    |> Commanding.list_command_release_attempts(mission,
       lifecycle_state: :release_uncertain,
       source_endpoint_refs: lanes
     )

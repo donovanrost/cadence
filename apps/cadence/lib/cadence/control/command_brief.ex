@@ -22,12 +22,12 @@ defmodule Cadence.Control.CommandBrief do
   """
 
   alias Cadence.Contacts
+  alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Control.Commanding.Release
   alias Cadence.Control.Commanding.ReleaseTargetGuard
+  alias Cadence.Control.Commanding.RequestBasis
   alias Cadence.Data.Telemetry.{CurrentValueStore, LatestProjectionOrder}
   alias Cadence.Management.Commanding, as: ManagementCommanding
-  alias Cadence.Management.Commanding.RequestValidation
   alias Cadence.Management.MissionModels
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Platform.Auth.Scope
@@ -71,7 +71,6 @@ defmodule Cadence.Control.CommandBrief do
        }}
     else
       {:error, :unavailable} -> {:error, :forbidden}
-      {:error, :forbidden} -> {:error, :forbidden}
       _missing -> {:error, :command_group_not_found}
     end
   end
@@ -90,7 +89,7 @@ defmodule Cadence.Control.CommandBrief do
     spacecraft = SourceEndpoints.spacecraft_ids(organization_id, mission_id, refs)
 
     bases =
-      RequestValidation.resolve_keyed(
+      RequestBasis.resolve_keyed(
         organization_id,
         mission_id,
         Enum.reject(members, &(&1.lifecycle_state == :rejected))
@@ -276,7 +275,7 @@ defmodule Cadence.Control.CommandBrief do
     commands = members |> Enum.map(& &1.command_id) |> Enum.uniq()
 
     newest =
-      Release.newest_command_requests_by_pair(
+      Commanding.newest_command_requests_by_pair(
         organization_id,
         mission_id,
         refs,
@@ -327,7 +326,7 @@ defmodule Cadence.Control.CommandBrief do
         do: %{},
         else:
           organization_id
-          |> Release.list_command_release_attempts(mission_id,
+          |> Commanding.list_command_release_attempts(mission_id,
             command_request_ids: prior_ids,
             lifecycle_state: :released
           )

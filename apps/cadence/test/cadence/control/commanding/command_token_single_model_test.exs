@@ -8,7 +8,7 @@ defmodule Cadence.Control.Commanding.CommandTokenSingleModelTest do
 
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Reads.MissionModels.ActiveBasis
+  alias Cadence.Control.Commanding.ActiveBasis
 
   setup do
     setup!(1)

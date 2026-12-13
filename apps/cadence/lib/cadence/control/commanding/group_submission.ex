@@ -12,9 +12,9 @@ defmodule Cadence.Control.Commanding.GroupSubmission do
 
   require Logger
 
+  alias Cadence.Control.Commanding.ActiveBasis
   alias Cadence.Control.Commanding.{Dispatcher, Drafts, ProcessNamespace, RequestDigest}
   alias Cadence.Management.Commanding.Contracts.CommandApproval
-  alias Cadence.Management.Commanding.RequestValidation
 
   alias Cadence.Platform.Auth.Scope
 
@@ -94,7 +94,7 @@ defmodule Cadence.Control.Commanding.GroupSubmission do
   defp admit(org, mission, actor, draft, validated, opts) do
     {elapsed_us, result} =
       :timer.tc(fn ->
-        RequestValidation.with_authoring_catalog(
+        ActiveBasis.with_command_catalog(
           org,
           mission,
           &locked_insert(&1, org, mission, actor, draft, validated, opts)

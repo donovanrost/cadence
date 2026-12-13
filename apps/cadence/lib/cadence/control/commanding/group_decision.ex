@@ -12,9 +12,9 @@ defmodule Cadence.Control.Commanding.GroupDecision do
   submit the group must be resubmitted.
   """
 
+  alias Cadence.Control.Commanding.ActiveBasis
   alias Cadence.Control.Commanding.{Dispatcher, ProcessNamespace, RequestDigest}
   alias Cadence.Management.Commanding.Contracts.{AuthoringIdentity, CommandApproval}
-  alias Cadence.Management.Commanding.RequestValidation
 
   alias Cadence.Platform.Auth.Scope
 
@@ -77,7 +77,7 @@ defmodule Cadence.Control.Commanding.GroupDecision do
       decision = Map.put(decision, :admin_mode, fresh.admin_mode? == true)
 
       org
-      |> RequestValidation.with_authoring_catalog(
+      |> ActiveBasis.with_command_catalog(
         mission_id,
         &locked(&1, org, mission_id, group_id, actor, decision)
       )

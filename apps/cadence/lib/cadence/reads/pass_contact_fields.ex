@@ -15,7 +15,7 @@ defmodule Cadence.Reads.PassContactFields do
 
   alias Cadence.Contacts.{ContactAction, ListenerRefusalAttention, OpenContacts, PassContacts}
   alias Cadence.Contacts.UplinkPasses
-  alias Cadence.Control.Commanding.Release
+  alias Cadence.Control.Commanding
   alias Cadence.Control.UplinkReadiness.Groups
   alias Cadence.Management.Comms.StationRefs
   alias Cadence.Platform.Accounts.MemberNames
@@ -190,7 +190,7 @@ defmodule Cadence.Reads.PassContactFields do
 
     requests =
       Enum.flat_map(refs, fn ref ->
-        Release.list_command_requests(org, mission,
+        Commanding.list_command_requests(org, mission,
           source_endpoint_ref: ref,
           lifecycle_state: :queued
         )

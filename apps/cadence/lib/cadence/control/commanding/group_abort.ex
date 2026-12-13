@@ -8,9 +8,9 @@ defmodule Cadence.Control.Commanding.GroupAbort do
   keep running. A single request can be canceled under the same rule.
   """
 
+  alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.{Cancellation, Dispatcher, ProcessNamespace}
   alias Cadence.Control.Commanding.Groups.{CommandGroup, GroupStore, Timeline}
-  alias Cadence.Control.Commanding.Release
   alias Cadence.Platform.Accounts.User
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Missions
@@ -102,7 +102,7 @@ defmodule Cadence.Control.Commanding.GroupAbort do
   end
 
   defp record_member_cancel(org, mission, request_id, reason, actor) do
-    case Release.fetch_command_request(org, mission, request_id) do
+    case Commanding.fetch_command_request(org, mission, request_id) do
       {:ok, request} ->
         GroupStore.append_events([
           %{

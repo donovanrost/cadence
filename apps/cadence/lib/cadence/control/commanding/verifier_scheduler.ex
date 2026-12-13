@@ -5,8 +5,7 @@ defmodule Cadence.Control.Commanding.VerifierScheduler do
 
   use GenServer
 
-  alias Cadence.Control.Commanding
-  alias Cadence.Control.Commanding.{CommandVerifierInstance, ProcessNamespace}
+  alias Cadence.Control.Commanding.{CommandVerifierInstance, ProcessNamespace, Release}
 
   @default_safety_poll_interval_ms 60_000
   @max_timer_ms 2_147_483_647
@@ -64,13 +63,13 @@ defmodule Cadence.Control.Commanding.VerifierScheduler do
         Keyword.get(
           opts,
           :projection_query_fun,
-          &Commanding.command_verifier_timeout_projection/0
+          &Release.command_verifier_timeout_projection/0
         ),
       timeout_reconcile_fun:
         Keyword.get(
           opts,
           :timeout_reconcile_fun,
-          &Commanding.timeout_command_verifier_instances/1
+          &Release.timeout_command_verifier_instances/1
         ),
       telemetry_metadata: telemetry_metadata(opts),
       safety_poll_interval_ms:

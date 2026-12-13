@@ -10,8 +10,6 @@ defmodule Cadence.Management.Commanding.Contracts.CommandPolicy do
   Reasons carry stable keys plus facts; the UI words them.
   """
 
-  alias Cadence.Management.Commanding.RequestValidation
-
   @policy_version 1
   @default_fleet_reach_threshold 10
 
@@ -31,6 +29,16 @@ defmodule Cadence.Management.Commanding.Contracts.CommandPolicy do
             name: binary() | nil
           }
           | %{key: :fleet_reach, targets: non_neg_integer(), threshold: pos_integer()}
+
+  @doc """
+  Whether a request for a command with this binding needs a second operator's
+  approval (DECISIONS #7: critical or hazardous commands, or a policy hint).
+  """
+  @spec approval_required?(atom() | nil, boolean(), boolean(), binary() | nil) :: boolean()
+  def approval_required?(significance, critical, hazardous, release_policy_hint) do
+    critical or hazardous or significance in [:critical, :hazardous] or
+      release_policy_hint in ["confirmation_required", "approval_required"]
+  end
 
   @spec evaluate([command()], non_neg_integer(), keyword()) :: %{
           second_go_required: boolean(),
@@ -77,7 +85,7 @@ defmodule Cadence.Management.Commanding.Contracts.CommandPolicy do
     hint = Map.get(command, :release_policy_hint)
 
     cond do
-      not RequestValidation.approval_required?(significance, critical, hazardous, hint) -> []
+      not approval_required?(significance, critical, hazardous, hint) -> []
       hazardous or significance == :hazardous -> [reason(:hazardous_command, command)]
       critical or significance == :critical -> [reason(:critical_command, command)]
       true -> [reason(:policy_hint, command)]

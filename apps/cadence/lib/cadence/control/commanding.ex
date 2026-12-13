@@ -1,15 +1,29 @@
 defmodule Cadence.Control.Commanding do
   @moduledoc """
-  Control-plane boundary for command queueing, release, and verification.
+  Control's command queueing, release and verification: the public surface other features, the
+  console and Reads call.
+
+  Control queues what management approved (`Management.Commanding.Contracts.ApprovedCommand`),
+  releases it onto a contact through the data plane (`Cadence.Data.Commanding`), and follows each
+  release to a verified outcome. The release, the lanes, the verifiers and the group workflows
+  live in this feature's modules; this module holds the entry points other features use and the
+  reads of the commanding records.
   """
 
-  alias Cadence.Control.Commanding.CommandReleaseAttempt
+  alias Cadence.Contacts.RealizedContact
+  alias Cadence.Control.Commanding.{CommandQueueEntry, CommandReleaseAttempt}
+  alias Cadence.Control.Commanding.CommandVerifierInstance
+  alias Cadence.Control.Commanding.GroupRelease
   alias Cadence.Control.Commanding.ProcessNamespace
-  alias Cadence.Control.Commanding.Release, as: LegacyCommanding
-  alias Cadence.Data.Commanding, as: RuntimeCommanding
-  alias Cadence.Data.Commanding.Contracts.TransmitCommand
+  alias Cadence.Control.Commanding.Release
+  alias Cadence.Control.Commanding.ReleaseResolution
+  alias Cadence.Control.Commanding.ReleaseStore
+  alias Cadence.Control.Commanding.RequestQueueStore
+  alias Cadence.Control.Commanding.RequestStore
+  alias Cadence.Control.Commanding.VerifierStore
   alias Cadence.Data.Runtime.TransportRecords
   alias Cadence.GroundNetworks
+  alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.{PreparedSendEvidence, ResolutionEvidence}
 
@@ -44,9 +58,7 @@ defmodule Cadence.Control.Commanding do
   defp reconciliation_options(organization, mission) do
     [
       attempt_basis: fn ids ->
-        Map.new(ids, fn id ->
-          {id, LegacyCommanding.fetch_command_release_attempt(organization, mission, id)}
-        end)
+        Map.new(ids, fn id -> {id, ReleaseStore.fetch(organization, mission, id)} end)
       end
     ]
   end
@@ -80,7 +92,7 @@ defmodule Cadence.Control.Commanding do
              organization_id: scope.organization_id,
              mission_id: mission
            }) do
-      LegacyCommanding.review_release_resolution(scope.organization_id, mission, id)
+      ReleaseResolution.review(scope.organization_id, mission, id)
     end
   end
 
@@ -92,128 +104,109 @@ defmodule Cadence.Control.Commanding do
              mission_id: mission
            }),
          {:ok, evidence} <- ResolutionEvidence.new(Scope.audit_actor(scope), attrs) do
-      LegacyCommanding.resolve_release_attempt(scope.organization_id, mission, id, evidence)
+      Release.resolve_release_attempt(scope.organization_id, mission, id, evidence)
     end
   end
 
-  defdelegate dispatch_queue_lane(
-                organization_id,
-                mission_id,
-                queue_lane_key,
-                released_by \\ %{},
-                opts \\ []
-              ),
-              to: LegacyCommanding
-
   @doc "Release an armed group onto a named contact (U46): `GroupRelease.release/5`."
-  defdelegate release_group_to_contact(
-                scope,
-                mission_id,
-                command_group_id,
-                realized_contact_id,
-                opts \\ []
-              ),
-              to: Cadence.Control.Commanding.GroupRelease,
-              as: :release
-
-  defdelegate requeue_release_pending_queue_entries(), to: LegacyCommanding
-  defdelegate list_pending_queue_lanes(opts \\ []), to: LegacyCommanding
-  defdelegate notify_release_target_available(realized_contact), to: LegacyCommanding
-
-  defdelegate notify_release_target_available(realized_contact, process_namespace),
-    to: LegacyCommanding
-
-  defdelegate timeout_command_verifier_instances(current_time), to: LegacyCommanding
-  defdelegate command_verifier_timeout_projection(), to: LegacyCommanding
-
-  defdelegate evaluate_command_verifiers(telemetry_samples), to: LegacyCommanding
-
-  def evaluate_command_verifiers(telemetry_samples, %ProcessNamespace{} = process_namespace)
-      when is_list(telemetry_samples) do
-    LegacyCommanding.evaluate_command_verifiers(telemetry_samples, process_namespace)
+  def release_group_to_contact(
+        scope,
+        mission_id,
+        command_group_id,
+        realized_contact_id,
+        opts \\ []
+      ) do
+    GroupRelease.release(scope, mission_id, command_group_id, realized_contact_id, opts)
   end
 
-  def evaluate_command_verifiers(repo, telemetry_samples) when is_list(telemetry_samples) do
-    LegacyCommanding.evaluate_command_verifiers(repo, telemetry_samples)
+  @doc "A contact that can carry released commands is available: kick the lanes waiting for it."
+  @spec notify_release_target_available(RealizedContact.t(), ProcessNamespace.t()) :: :ok
+  def notify_release_target_available(
+        %RealizedContact{} = realized_contact,
+        %ProcessNamespace{} = process_namespace \\ ProcessNamespace.default()
+      ) do
+    Release.notify_release_target_available(realized_contact, process_namespace)
   end
 
-  defdelegate evaluate_transport_command_verifiers(
-                transport_capability_records,
-                transport_action_requests
-              ),
-              to: LegacyCommanding
+  @doc "Evaluates telemetry samples against the pending verifiers and settles what they decide."
+  def evaluate_command_verifiers(telemetry_samples, %ProcessNamespace{} = process_namespace) do
+    Release.evaluate_command_verifiers(telemetry_samples, process_namespace)
+  end
 
+  @doc "Evaluates transport records against the pending verifiers and settles what they decide."
   def evaluate_transport_command_verifiers(
         transport_capability_records,
         transport_action_requests,
         %ProcessNamespace{} = process_namespace
-      )
-      when is_list(transport_capability_records) and is_list(transport_action_requests) do
-    LegacyCommanding.evaluate_transport_command_verifiers(
+      ) do
+    Release.evaluate_transport_command_verifiers(
       transport_capability_records,
       transport_action_requests,
       process_namespace
     )
   end
 
-  def evaluate_transport_command_verifiers(
-        repo,
-        transport_capability_records,
-        transport_action_requests
-      )
-      when is_list(transport_capability_records) and is_list(transport_action_requests) do
-    LegacyCommanding.evaluate_transport_command_verifiers(
-      repo,
-      transport_capability_records,
-      transport_action_requests
-    )
+  @spec fetch_command_request(binary(), binary(), binary()) ::
+          {:ok, CommandRequest.t()} | {:error, term()}
+  def fetch_command_request(organization_id, mission_id, command_request_id)
+      when is_binary(organization_id) and is_binary(mission_id) and is_binary(command_request_id) do
+    RequestStore.fetch_request(organization_id, mission_id, command_request_id)
   end
 
-  @spec encode_command(term(), map()) :: {:ok, map()} | {:error, term()}
-  def encode_command(immutable_runtime_definition, resolved_argument_values) do
-    RuntimeCommanding.encode(immutable_runtime_definition, resolved_argument_values)
+  @spec list_command_requests(binary(), binary(), keyword()) :: [CommandRequest.t()]
+  def list_command_requests(organization_id, mission_id, opts \\ [])
+      when is_binary(organization_id) and is_binary(mission_id) and is_list(opts) do
+    RequestStore.list_requests(organization_id, mission_id, opts)
   end
 
-  @doc false
-  def admit_release(context) do
-    RuntimeCommanding.admit(
-      context.mission_id,
-      context.realized_contact.realized_contact_id,
-      context.path.path_id,
-      context.transport_binding.transport_binding_id
-    )
+  @doc "`RequestStore.newest_by_pair/5`: the newest requests of each (endpoint, command) pair."
+  @spec newest_command_requests_by_pair(binary(), binary(), [binary()], [binary()], pos_integer()) ::
+          %{{binary(), binary()} => [CommandRequest.t()]}
+  def newest_command_requests_by_pair(organization_id, mission_id, refs, command_ids, per_pair) do
+    RequestStore.newest_by_pair(organization_id, mission_id, refs, command_ids, per_pair)
   end
 
-  @spec transmit_release_attempt(map(), CommandReleaseAttempt.t()) ::
-          {:ok, [term()]} | {:error, term()}
-  def transmit_release_attempt(release_context, %CommandReleaseAttempt{} = attempt)
-      when is_map(release_context) do
-    with {:ok, %TransmitCommand{} = request} <-
-           TransmitCommand.new(%{
-             transmit_request_id: attempt.command_release_attempt_id,
-             session_admission: release_context.uplink_admission,
-             mission_id: release_context.mission_id,
-             realized_contact_id: release_context.realized_contact.realized_contact_id,
-             path_id: release_context.path.path_id,
-             transport_binding_id: release_context.transport_binding.transport_binding_id,
-             occurred_at: release_context.attempted_at,
-             command_queue_entry_id: attempt.command_queue_entry_id,
-             command_request_id: attempt.command_request_id,
-             source_endpoint_ref: attempt.source_endpoint_ref,
-             mission_model_revision_id: attempt.mission_model_revision_id,
-             command_id: attempt.command_id,
-             command_name: attempt.command_name,
-             layout_kind: attempt.layout_kind,
-             preferred_uplink_service: attempt.preferred_uplink_service,
-             apid: attempt.apid,
-             service_type: attempt.service_type,
-             service_subtype: attempt.service_subtype,
-             opcode: attempt.opcode,
-             encoded_binary_base64: attempt.encoded_binary_base64,
-             encoded_size_bytes: attempt.encoded_size_bytes || 0,
-             metadata: attempt.metadata
-           }) do
-      RuntimeCommanding.transmit(request)
-    end
+  @spec fetch_command_queue_entry(binary(), binary(), binary()) ::
+          {:ok, CommandQueueEntry.t()} | {:error, term()}
+  def fetch_command_queue_entry(organization_id, mission_id, command_queue_entry_id)
+      when is_binary(organization_id) and is_binary(mission_id) and
+             is_binary(command_queue_entry_id) do
+    RequestQueueStore.fetch_queue_entry(organization_id, mission_id, command_queue_entry_id)
+  end
+
+  @spec list_command_queue_entries(binary(), binary(), keyword()) :: [CommandQueueEntry.t()]
+  def list_command_queue_entries(organization_id, mission_id, opts \\ [])
+      when is_binary(organization_id) and is_binary(mission_id) and is_list(opts) do
+    RequestQueueStore.list_queue_entries(organization_id, mission_id, opts)
+  end
+
+  @spec fetch_command_release_attempt(binary(), binary(), binary()) ::
+          {:ok, CommandReleaseAttempt.t()} | {:error, term()}
+  def fetch_command_release_attempt(organization_id, mission_id, command_release_attempt_id)
+      when is_binary(organization_id) and is_binary(mission_id) and
+             is_binary(command_release_attempt_id) do
+    ReleaseStore.fetch(organization_id, mission_id, command_release_attempt_id)
+  end
+
+  @spec list_command_release_attempts(binary(), binary(), keyword()) :: [CommandReleaseAttempt.t()]
+  def list_command_release_attempts(organization_id, mission_id, opts \\ [])
+      when is_binary(organization_id) and is_binary(mission_id) and is_list(opts) do
+    ReleaseStore.list(organization_id, mission_id, opts)
+  end
+
+  @spec fetch_command_verifier_instance(binary(), binary(), binary()) ::
+          {:ok, CommandVerifierInstance.t()} | {:error, term()}
+  def fetch_command_verifier_instance(organization_id, mission_id, command_verifier_instance_id)
+      when is_binary(organization_id) and is_binary(mission_id) and
+             is_binary(command_verifier_instance_id) do
+    VerifierStore.fetch(organization_id, mission_id, command_verifier_instance_id)
+  end
+
+  @spec list_command_verifier_instances(binary(), binary(), keyword()) :: [
+          CommandVerifierInstance.t()
+        ]
+  def list_command_verifier_instances(organization_id, mission_id, opts \\ [])
+      when is_binary(organization_id) and is_binary(mission_id) and is_list(opts) do
+    VerifierStore.list(organization_id, mission_id, opts)
   end
 end

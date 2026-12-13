@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.CommandGroupParams do
   """
 
   alias Cadence.Control.Commanding.Groups.Validation
-  alias Cadence.Management.Commanding.ArgumentDocument
+  alias Cadence.Management.Commanding.Contracts.ArgumentDocument
 
   @max_text 4_000
   @decisions %{

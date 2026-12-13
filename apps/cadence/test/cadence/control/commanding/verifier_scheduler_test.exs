@@ -3,8 +3,7 @@ defmodule Cadence.Control.Commanding.VerifierSchedulerTest do
 
   alias Ecto.Adapters.SQL.Sandbox
 
-  alias Cadence.Control.Commanding.Release
-
+  alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.{
     CommandReleaseAttempt,
     CommandReleaseAttemptRow,
@@ -167,7 +166,7 @@ defmodule Cadence.Control.Commanding.VerifierSchedulerTest do
     end)
 
     assert {:ok, timed_out_verifier_instance} =
-             Release.fetch_command_verifier_instance(
+             Commanding.fetch_command_verifier_instance(
                @organization_id,
                @mission_id,
                @command_verifier_instance_id
@@ -177,14 +176,14 @@ defmodule Cadence.Control.Commanding.VerifierSchedulerTest do
     assert timed_out_verifier_instance.failure_reason == "timed_out"
 
     assert {:ok, command_request} =
-             Release.fetch_command_request(
+             Commanding.fetch_command_request(
                @organization_id,
                @mission_id,
                @command_request_id
              )
 
     assert {:ok, command_release_attempt} =
-             Release.fetch_command_release_attempt(
+             Commanding.fetch_command_release_attempt(
                @organization_id,
                @mission_id,
                @command_release_attempt_id

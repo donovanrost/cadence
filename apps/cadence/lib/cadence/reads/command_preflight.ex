@@ -10,8 +10,8 @@ defmodule Cadence.Reads.CommandPreflight do
   backend can't compute (plan impact, umbra margin) are absent, never `:go`.
   """
 
+  alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.Groups.{CommandGroup, GroupStore, Validation}
-  alias Cadence.Control.Commanding.Release
   alias Cadence.Control.WithdrawnPins
   alias Cadence.Management.Comms.UplinkResolution
   alias Cadence.Reads.{CommandGroups, CompositionActors, Passes}
@@ -178,13 +178,13 @@ defmodule Cadence.Reads.CommandPreflight do
   defp conflicts_check(org, mission, lanes, own) do
     # Only the open work on these lanes is read (in SQL), never the mission's whole history.
     queued =
-      Release.list_command_queue_entries(org, mission,
+      Commanding.list_command_queue_entries(org, mission,
         queue_lane_keys: lanes,
         lifecycle_states: @open_queue_states
       )
 
     pending =
-      Release.list_command_requests(org, mission,
+      Commanding.list_command_requests(org, mission,
         source_endpoint_refs: lanes,
         lifecycle_state: :approval_pending
       )

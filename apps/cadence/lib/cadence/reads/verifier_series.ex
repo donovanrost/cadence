@@ -12,9 +12,9 @@ defmodule Cadence.Reads.VerifierSeries do
       and samples are empty.
   """
 
+  alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Control.Commanding.Release
-  alias Cadence.Management.Commanding.RequestValidation
+  alias Cadence.Control.Commanding.RequestBasis
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Reads.PointCatalog
   alias Cadence.Reads.{SpacecraftLive, Telemetry}
@@ -32,7 +32,7 @@ defmodule Cadence.Reads.VerifierSeries do
 
       verifiers =
         org
-        |> Release.list_command_verifier_instances(mission)
+        |> Commanding.list_command_verifier_instances(mission)
         |> Enum.filter(&MapSet.member?(member_ids, &1.command_request_id))
 
       {:ok, build(org, mission, group, members, verifiers, opts)}
@@ -143,7 +143,7 @@ defmodule Cadence.Reads.VerifierSeries do
   end
 
   defp catalog_plans(org, mission, member) do
-    case RequestValidation.resolve_basis_of(org, mission, member) do
+    case RequestBasis.resolve_basis_of(org, mission, member) do
       {:ok, %{verifier_plans: plans}} when is_list(plans) -> plans
       _not_active -> []
     end
@@ -296,7 +296,7 @@ defmodule Cadence.Reads.VerifierSeries do
 
     attempts =
       case Keyword.get(opts, :releases_fun) do
-        nil -> Release.list_command_release_attempts(org, mission)
+        nil -> Commanding.list_command_release_attempts(org, mission)
         fun -> fun.()
       end
 

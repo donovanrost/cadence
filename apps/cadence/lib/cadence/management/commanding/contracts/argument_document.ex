@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Commanding.ArgumentDocument do
+defmodule Cadence.Management.Commanding.Contracts.ArgumentDocument do
   @moduledoc "Bounded scalar argument JSON that preserves native integer precision."
   @max_bytes 32_768
   @max_arguments 64

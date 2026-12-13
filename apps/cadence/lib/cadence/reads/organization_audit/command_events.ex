@@ -14,9 +14,9 @@ defmodule Cadence.Reads.OrganizationAudit.CommandEvents do
   """
 
   alias Cadence.Contacts
+  alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.Groups.AuditRecords
   alias Cadence.Control.UplinkReadiness.Groups
-  alias Cadence.Management.Commanding
   alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.OrganizationAudit.CommandLines, as: Lines

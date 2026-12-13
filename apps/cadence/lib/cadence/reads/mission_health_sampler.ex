@@ -10,7 +10,7 @@ defmodule Cadence.Reads.MissionHealthSampler do
 
   alias Cadence.Contacts
   alias Cadence.Contacts.{RealizedContact, ScheduledContact}
-  alias Cadence.Control.Commanding.Release
+  alias Cadence.Control.Commanding
   alias Cadence.Control.MissionRuntimeGauges
   alias Cadence.Data.Runtime
   alias Cadence.Data.Telemetry.CurrentValueStore
@@ -298,6 +298,6 @@ defmodule Cadence.Reads.MissionHealthSampler do
   end
 
   defp command_entries(organization_id, mission_id) do
-    Release.list_command_queue_entries(organization_id, mission_id)
+    Commanding.list_command_queue_entries(organization_id, mission_id)
   end
 end

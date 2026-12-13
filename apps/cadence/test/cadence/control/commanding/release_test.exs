@@ -6,6 +6,8 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
   import Ecto.Query
 
   alias Cadence.Control.Commanding.Release
+
+  alias Cadence.Control.Commanding
   alias Cadence.Data.Runtime
   alias Cadence.Management.Catalog
   alias Cadence.Management.Spacecraft.SpacecraftStore
@@ -109,7 +111,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
              )
 
     listed_queue_entries =
-      Release.list_command_queue_entries(
+      Commanding.list_command_queue_entries(
         @organization_id,
         @mission_id,
         queue_lane_key: source_endpoint.source_endpoint_id
@@ -127,7 +129,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
              expected_queue_entry_ids
 
     assert [filtered_queue_entry] =
-             Release.list_command_queue_entries(
+             Commanding.list_command_queue_entries(
                @organization_id,
                @mission_id,
                command_request_id: first_high_priority_request.command_request_id
@@ -221,7 +223,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
     assert released_request.verification_state == :not_required
 
     assert {:ok, fetched_release_attempt} =
-             Release.fetch_command_release_attempt(
+             Commanding.fetch_command_release_attempt(
                @organization_id,
                @mission_id,
                release_attempt.command_release_attempt_id
@@ -230,7 +232,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
     assert fetched_release_attempt.command_request_id == persisted_request.command_request_id
 
     [listed_release_attempt] =
-      Release.list_command_release_attempts(
+      Commanding.list_command_release_attempts(
         @organization_id,
         @mission_id,
         command_queue_entry_id: queue_entry.command_queue_entry_id
@@ -738,7 +740,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
     assert released_request.verification_state == :pending
 
     verifier_instances =
-      Release.list_command_verifier_instances(
+      Commanding.list_command_verifier_instances(
         @organization_id,
         @mission_id,
         command_request_id: released_request.command_request_id
@@ -789,7 +791,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
     end
 
     assert {:ok, %{lifecycle_state: :pending}} =
-             Release.fetch_command_verifier_instance(
+             Commanding.fetch_command_verifier_instance(
                @organization_id,
                @mission_id,
                completion_verifier_instance.command_verifier_instance_id
@@ -806,7 +808,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
     assert satisfied_verifier_instance.matched_record_id == sample.sample_id
 
     assert {:ok, fetched_verifier_instance} =
-             Release.fetch_command_verifier_instance(
+             Commanding.fetch_command_verifier_instance(
                @organization_id,
                @mission_id,
                completion_verifier_instance.command_verifier_instance_id
@@ -815,7 +817,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
     assert fetched_verifier_instance.lifecycle_state == :satisfied
 
     assert {:ok, fetched_request} =
-             Release.fetch_command_request(
+             Commanding.fetch_command_request(
                @organization_id,
                @mission_id,
                released_request.command_request_id
@@ -824,7 +826,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
     assert fetched_request.verification_state == :satisfied
 
     assert {:ok, fetched_release_attempt} =
-             Release.fetch_command_release_attempt(
+             Commanding.fetch_command_release_attempt(
                @organization_id,
                @mission_id,
                release_attempt.command_release_attempt_id
@@ -892,7 +894,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
     assert timed_out_verifier_instance.failure_reason == "timed_out"
 
     assert {:ok, fetched_request} =
-             Release.fetch_command_request(
+             Commanding.fetch_command_request(
                @organization_id,
                @mission_id,
                released_request.command_request_id
@@ -901,7 +903,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
     assert fetched_request.verification_state == :timed_out
 
     assert {:ok, fetched_release_attempt} =
-             Release.fetch_command_release_attempt(
+             Commanding.fetch_command_release_attempt(
                @organization_id,
                @mission_id,
                release_attempt.command_release_attempt_id
@@ -959,7 +961,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
     assert released_request.verification_state == :pending
 
     initial_verifier_instances =
-      Release.list_command_verifier_instances(
+      Commanding.list_command_verifier_instances(
         @organization_id,
         @mission_id,
         command_request_id: released_request.command_request_id
@@ -975,7 +977,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
     assert started_verifier_instance.matched_record_kind == :transport_capability_record
 
     assert {:ok, request_after_start} =
-             Release.fetch_command_request(
+             Commanding.fetch_command_request(
                @organization_id,
                @mission_id,
                released_request.command_request_id
@@ -994,7 +996,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
              )
 
     completed_verifier_instance =
-      Release.list_command_verifier_instances(
+      Commanding.list_command_verifier_instances(
         @organization_id,
         @mission_id,
         command_request_id: released_request.command_request_id
@@ -1006,7 +1008,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
     assert completed_verifier_instance.matched_record_kind == :transport_capability_record
 
     assert {:ok, request_after_completion} =
-             Release.fetch_command_request(
+             Commanding.fetch_command_request(
                @organization_id,
                @mission_id,
                released_request.command_request_id
@@ -1015,7 +1017,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
     assert request_after_completion.verification_state == :satisfied
 
     assert {:ok, release_attempt_after_completion} =
-             Release.fetch_command_release_attempt(
+             Commanding.fetch_command_release_attempt(
                @organization_id,
                @mission_id,
                release_attempt.command_release_attempt_id
@@ -1153,7 +1155,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
                release_38(c, bravo)
 
       assert {:ok, %{lifecycle_state: :release_failed}} =
-               Release.fetch_command_release_attempt(
+               Commanding.fetch_command_release_attempt(
                  @organization_id,
                  @mission_id,
                  attempt_id
@@ -1245,7 +1247,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
                release_38(c, contact)
 
       assert {:ok, %{lifecycle_state: :release_failed}} =
-               Release.fetch_command_release_attempt(
+               Commanding.fetch_command_release_attempt(
                  @organization_id,
                  @mission_id,
                  attempt_id
@@ -1511,7 +1513,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
 
   defp request_33(member) do
     {:ok, request} =
-      Release.fetch_command_request(
+      Commanding.fetch_command_request(
         @organization_id,
         @mission_id,
         member.request.command_request_id
@@ -1522,7 +1524,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
 
   defp attempts_33(member) do
     @organization_id
-    |> Release.list_command_release_attempts(@mission_id)
+    |> Commanding.list_command_release_attempts(@mission_id)
     |> Enum.filter(&(&1.command_request_id == member.request.command_request_id))
   end
 

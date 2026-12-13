@@ -10,14 +10,15 @@ defmodule Cadence.Control.Commanding.MonitoringApplyCommandingTest do
 
   alias Cadence.CommandGroupFixtures
   alias Cadence.Control.Activations, as: ControlActivations
+  alias Cadence.Control.Commanding.ActiveBasis
   alias Cadence.Control.Commanding.{GroupDecision, GroupSubmission}
   alias Cadence.Control.Commanding.Groups.GroupStore
+  alias Cadence.Control.Commanding.RequestBasis
   alias Cadence.Control.Configuration
   alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Commanding.RequestValidation
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.MissionModels
   alias Cadence.Management.SourceEndpoints
@@ -26,7 +27,6 @@ defmodule Cadence.Control.Commanding.MonitoringApplyCommandingTest do
   alias Cadence.Platform.Missions
   alias Cadence.Reads.CommandCatalog
   alias Cadence.Reads.CommandPreflight
-  alias Cadence.Reads.MissionModels.ActiveBasis
 
   @yaml """
   packets:
@@ -183,9 +183,9 @@ defmodule Cadence.Control.Commanding.MonitoringApplyCommandingTest do
 
     # And the queued request resolves its command plan on the head (it doesn't fail closed).
     assert {:ok, %{runtime_plan_id: plan_id}} =
-             RequestValidation.resolve_basis_of(c.org, c.mid, member)
+             RequestBasis.resolve_basis_of(c.org, c.mid, member)
 
-    assert plan_id == RequestValidation.pinned_plan_id(member)
+    assert plan_id == RequestBasis.pinned_plan_id(member)
   end
 
   defp apply!(c) do

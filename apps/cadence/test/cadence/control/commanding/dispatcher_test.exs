@@ -3,7 +3,7 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
 
   import Ecto.Query
 
-  alias Cadence.Control.Commanding.Release
+  alias Cadence.Control.Commanding
   alias Cadence.Management.Catalog
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Jobs
@@ -81,7 +81,7 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
                admin_mode: false
              )
 
-    assert Release.list_command_release_attempts(
+    assert Commanding.list_command_release_attempts(
              dispatcher_scope.organization_id,
              dispatcher_scope.mission_id
            ) == []
@@ -104,7 +104,7 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
              )
 
     release_attempts =
-      Release.list_command_release_attempts(
+      Commanding.list_command_release_attempts(
         dispatcher_scope.organization_id,
         dispatcher_scope.mission_id
       )
@@ -115,14 +115,14 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
            ]
 
     assert {:ok, released_high_priority_queue_entry} =
-             Release.fetch_command_queue_entry(
+             Commanding.fetch_command_queue_entry(
                dispatcher_scope.organization_id,
                dispatcher_scope.mission_id,
                high_priority_queue_entry.command_queue_entry_id
              )
 
     assert {:ok, released_low_priority_queue_entry} =
-             Release.fetch_command_queue_entry(
+             Commanding.fetch_command_queue_entry(
                dispatcher_scope.organization_id,
                dispatcher_scope.mission_id,
                low_priority_queue_entry.command_queue_entry_id
@@ -188,7 +188,7 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
                [source_endpoint.source_endpoint_id]
              )
 
-    assert Release.list_command_release_attempts(
+    assert Commanding.list_command_release_attempts(
              dispatcher_scope.organization_id,
              dispatcher_scope.mission_id
            ) == []
@@ -252,7 +252,7 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
                source_endpoint.source_endpoint_id
              )
 
-    assert Release.list_command_release_attempts(
+    assert Commanding.list_command_release_attempts(
              dispatcher_scope.organization_id,
              dispatcher_scope.mission_id
            ) == []
@@ -265,7 +265,7 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
       )
 
     assert [release_attempt] =
-             Release.list_command_release_attempts(
+             Commanding.list_command_release_attempts(
                dispatcher_scope.organization_id,
                dispatcher_scope.mission_id
              )
@@ -274,7 +274,7 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
     assert release_attempt.lifecycle_state == :released
 
     assert {:ok, released_queue_entry} =
-             Release.fetch_command_queue_entry(
+             Commanding.fetch_command_queue_entry(
                dispatcher_scope.organization_id,
                dispatcher_scope.mission_id,
                queue_entry.command_queue_entry_id
@@ -577,7 +577,7 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
   # The lane releases on its own, so wait for it (it isn't asked to answer).
   defp assert_released(dispatcher_scope, requests, tries \\ 100) do
     attempts =
-      Release.list_command_release_attempts(
+      Commanding.list_command_release_attempts(
         dispatcher_scope.organization_id,
         dispatcher_scope.mission_id
       )

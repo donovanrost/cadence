@@ -10,10 +10,10 @@ defmodule Cadence.Control.Commanding.CommandDrafts do
   current one, and the stacked commands the current catalog no longer has.
   """
 
+  alias Cadence.Control.Commanding.ActiveBasis
   alias Cadence.Control.Commanding.Drafts
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Platform.Auth.Scope
-  alias Cadence.Reads.MissionModels.ActiveBasis
 
   @max_bytes 256 * 1024
   @max_stack 500

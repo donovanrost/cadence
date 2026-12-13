@@ -21,8 +21,9 @@ defmodule Cadence.CommandMemberFixtures do
     RequestStore
   }
 
+  alias Cadence.Control.Commanding.ActiveBasis
+  alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Management.Commanding.Contracts.{CommandApproval, CommandRequest}
-  alias Cadence.Management.Commanding.RequestValidation
 
   alias Cadence.Boundary.Ids
   alias Cadence.Control.Commanding.Groups.{Admission, CommandGroup, CommandGroupRow, GroupStore}
@@ -237,8 +238,9 @@ defmodule Cadence.CommandMemberFixtures do
 
     result =
       Repo.transaction(fn ->
-        with {:ok, snapshot} <- RequestValidation.authoring_snapshot(org, mission),
-             {:ok, enriched, _state} <- RequestValidation.validate_on_snapshot(request, snapshot) do
+        with {:ok, snapshot} <- ActiveBasis.command_catalog_snapshot(org, mission),
+             {:ok, enriched, _state} <-
+               ManagementCommanding.validate_request(request, snapshot, ActiveBasis.bases_for(snapshot)) do
           enriched
         else
           {:error, reason} -> Repo.rollback(reason)

@@ -7,9 +7,9 @@ defmodule Cadence.Control.Commanding.ListFiltersTest do
 
   import Cadence.CommandGroupFixtures
 
+  alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.GroupSubmission
-  alias Cadence.Control.Commanding.Release
   alias Cadence.Management.MissionModels
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Reads.CommandPreflight
@@ -37,20 +37,20 @@ defmodule Cadence.Control.Commanding.ListFiltersTest do
     c.submit.(c.second)
 
     assert [%{queue_lane_key: lane}] =
-             Release.list_command_queue_entries(c.org, c.mission,
+             Commanding.list_command_queue_entries(c.org, c.mission,
                queue_lane_keys: [lane(c.first), lane(c.third)]
              )
 
     assert lane == lane(c.first)
-    assert Release.list_command_queue_entries(c.org, c.mission, queue_lane_keys: []) == []
+    assert Commanding.list_command_queue_entries(c.org, c.mission, queue_lane_keys: []) == []
 
-    assert Release.list_command_queue_entries(c.org, c.mission,
+    assert Commanding.list_command_queue_entries(c.org, c.mission,
              queue_lane_keys: [lane(c.first)],
              lifecycle_states: [:released, :cancelled]
            ) == []
 
     assert [_] =
-             Release.list_command_queue_entries(c.org, c.mission,
+             Commanding.list_command_queue_entries(c.org, c.mission,
                queue_lane_keys: [lane(c.first)],
                lifecycle_states: [:pending, :release_pending]
              )
@@ -59,16 +59,16 @@ defmodule Cadence.Control.Commanding.ListFiltersTest do
       GroupStore.members(c.org, c.mission, one.command_group_id)
 
     assert [%{command_request_id: id}] =
-             Release.list_command_queue_entries(c.org, c.mission,
+             Commanding.list_command_queue_entries(c.org, c.mission,
                command_request_ids: [member.command_request_id]
              )
 
     assert id == member.command_request_id
 
-    assert Release.list_command_release_attempts(c.org, c.mission, command_request_ids: [id]) ==
+    assert Commanding.list_command_release_attempts(c.org, c.mission, command_request_ids: [id]) ==
              []
 
-    assert Release.list_command_verifier_instances(c.org, c.mission, command_request_ids: [id]) ==
+    assert Commanding.list_command_verifier_instances(c.org, c.mission, command_request_ids: [id]) ==
              []
   end
 
@@ -77,7 +77,7 @@ defmodule Cadence.Control.Commanding.ListFiltersTest do
     c.submit.(c.second)
 
     assert [%{source_endpoint_ref: ref}] =
-             Release.list_command_requests(c.org, c.mission,
+             Commanding.list_command_requests(c.org, c.mission,
                source_endpoint_refs: [lane(c.second)]
              )
 

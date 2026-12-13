@@ -1,39 +1,33 @@
 defmodule Cadence.Management.Commanding.RequestValidation do
   @moduledoc """
-  Resolves the active Mission Model command plan and validates request arguments.
+  Validates command request arguments against the command authoring basis Control hands in.
+
+  Management never reads the active generation. Control builds the snapshot (the basis, the
+  catalog and an exact generation token) and a function that gives the basis of each target
+  (`bases_for`), and this module checks a request against them with the exact authoring rules.
   """
 
-  alias Cadence.Catalog.Command.Compiler.{
-    OperationalBinding,
-    RuntimeDefinition
-  }
-
   alias Cadence.Catalog.Command.{Invocation, WireEncoding}
+  alias Cadence.Management.Commanding.Contracts.AuthoringIdentity
+  alias Cadence.Management.Commanding.Contracts.CommandPolicy
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.MissionModels
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Platform.Persistence.JsonDocument
-  alias Cadence.Reads.MissionModels.ActiveBasis
   alias Cadence.Semantics.MissionModelPlanDecoder
 
-  @doc "Runs an authoring snapshot against one locked active generation and bounded command plan."
-  defdelegate with_authoring_catalog(organization_id, mission_id, operation),
-    to: Cadence.Reads.MissionModels.ActiveBasis,
-    as: :with_command_catalog
-
-  @doc "The active command-catalog snapshot, read without the activation lock."
-  defdelegate authoring_snapshot(organization_id, mission_id),
-    to: Cadence.Reads.MissionModels.ActiveBasis,
-    as: :command_catalog_snapshot
-
   @doc """
-  Validates one request against a snapshot (from `authoring_snapshot/2` or
-  `with_authoring_catalog/3`) with the exact authoring rules. Must run inside a
-  transaction: target identities are read `FOR SHARE`. Returns the enriched
-  request and `%{target, target_token, snapshot}`.
+  Validates one request against a snapshot (Control's `ActiveBasis.command_catalog_snapshot/2` or
+  `with_command_catalog/3`) with the exact authoring rules. `bases_for` gives the basis of each
+  target read (`ActiveBasis.bases_for/1`). Must run inside a transaction: target identities are
+  read `FOR SHARE`. Returns the enriched request and `%{target, target_token, snapshot}`.
   """
-  def validate_on_snapshot(%CommandRequest{} = request, snapshot, expected_target \\ nil) do
-    context = prepare([request], snapshot)
+  def validate_on_snapshot(
+        %CommandRequest{} = request,
+        snapshot,
+        bases_for,
+        expected_target \\ nil
+      ) do
+    context = prepare([request], snapshot, bases_for)
     {result, _context} = validate_prepared(request, context, expected_target)
     result
   end
@@ -45,11 +39,13 @@ defmodule Cadence.Management.Commanding.RequestValidation do
   for `validate_prepared/3`, which also remembers what it decodes (a command's plan, the values
   an argument set resolves to, an enumerated argument's choices), so a group of thousands of
   members costs a fixed number of reads. Must run inside a transaction, like
-  `validate_on_snapshot/3`.
+  `validate_on_snapshot/4`.
   """
-  def prepare([], snapshot), do: %{snapshot: snapshot, targets: %{}, bases: %{}, memo: %{}}
+  def prepare([], snapshot, _bases_for),
+    do: %{snapshot: snapshot, targets: %{}, bases: %{}, memo: %{}}
 
-  def prepare([%CommandRequest{} = first | _] = requests, snapshot) do
+  def prepare([%CommandRequest{} = first | _] = requests, snapshot, bases_for)
+      when is_function(bases_for, 1) do
     targets =
       SourceEndpoints.fetch_command_authoring_targets(
         first.organization_id,
@@ -62,19 +58,19 @@ defmodule Cadence.Management.Commanding.RequestValidation do
     %{
       snapshot: snapshot,
       targets: targets,
-      bases: ActiveBasis.for_targets(snapshot, found),
+      bases: bases_for.(found),
       memo: %{}
     }
   end
 
   @doc """
-  `validate_on_snapshot/3` for a request `prepare/2` was given: `{result, context}`, the result
-  exactly what `validate_on_snapshot/3` returns, the context carrying what this request decoded
+  `validate_on_snapshot/4` for a request `prepare/3` was given: `{result, context}`, the result
+  exactly what `validate_on_snapshot/4` returns, the context carrying what this request decoded
   for the next.
   """
   def validate_prepared(%CommandRequest{} = request, context, expected_target \\ nil) do
     with {:ok, target} <- Map.fetch!(context.targets, request.source_endpoint_ref),
-         target_token = authoring_digest(target),
+         target_token = AuthoringIdentity.digest(target),
          true <- is_nil(expected_target) or target_token == expected_target,
          {:ok, snapshot} <- Map.fetch!(context.bases, target.source_endpoint_id) do
       resolve(request, %{target: target, target_token: target_token, snapshot: snapshot}, context)
@@ -238,149 +234,6 @@ defmodule Cadence.Management.Commanding.RequestValidation do
     })
   end
 
-  @spec resolve_basis(binary(), binary(), binary(), binary()) ::
-          {:ok,
-           %{
-             runtime_definition: RuntimeDefinition.t(),
-             constraint_plans: [Cadence.Catalog.Command.Compiler.ConstraintPlan.t()],
-             verifier_plans: [Cadence.Catalog.Command.Compiler.VerifierPlan.t()],
-             operational_binding: OperationalBinding.t(),
-             mission_model_revision_id: binary(),
-             runtime_plan_id: binary()
-           }}
-          | {:error, term()}
-  def resolve_basis(organization_id, mission_id, mission_model_revision_id, command_id)
-      when is_binary(organization_id) and is_binary(mission_id) and
-             is_binary(mission_model_revision_id) and is_binary(command_id) do
-    resolve_basis(organization_id, mission_id, mission_model_revision_id, command_id, nil)
-  end
-
-  def resolve_basis(
-        organization_id,
-        mission_id,
-        mission_model_revision_id,
-        command_id,
-        source_endpoint_id,
-        pinned_plan_id \\ nil
-      ) do
-    organization_id
-    |> resolve_bases(
-      mission_id,
-      mission_model_revision_id,
-      [command_id],
-      source_endpoint_id,
-      pinned_plan_id
-    )
-    |> Map.fetch!(command_id)
-  end
-
-  @doc """
-  `resolve_basis/6` for a stored request (its row or domain value): the revision, command and
-  source endpoint it was validated on, and the command plan it pinned (#1107).
-  """
-  def resolve_basis_of(organization_id, mission_id, request) do
-    resolve_basis(
-      organization_id,
-      mission_id,
-      request.mission_model_revision_id,
-      request.command_id,
-      request.source_endpoint_ref,
-      pinned_plan_id(request)
-    )
-  end
-
-  @doc "The command plan id a request pinned when it was validated (`nil` for one that didn't)."
-  def pinned_plan_id(%{metadata: %{"validation_basis" => %{"runtime_plan_id" => id}}}), do: id
-
-  def pinned_plan_id(%{metadata_document: document}) when is_map(document),
-    do: pinned_plan_id(%{metadata: JsonDocument.unwrap_value(document)})
-
-  def pinned_plan_id(_request), do: nil
-
-  @doc """
-  `resolve_basis/5` for several commands of one revision and endpoint: the active basis (the
-  activation, the revision and its plans) is read once, and each command is decoded from it.
-  `%{command_id => result}`, each result what `resolve_basis/5` returns for that command.
-  """
-  @spec resolve_bases(binary(), binary(), binary(), [binary()], binary() | nil, binary() | nil) ::
-          %{binary() => {:ok, map()} | {:error, term()}}
-  def resolve_bases(
-        organization_id,
-        mission_id,
-        revision_id,
-        command_ids,
-        source_endpoint_id,
-        pinned_plan_id \\ nil
-      ) do
-    with {:ok, %{runtime_plans: plans} = runtime_basis} <-
-           ActiveBasis.fetch_command_runtime_basis(
-             organization_id,
-             mission_id,
-             source_endpoint_id
-           ),
-         :ok <- exact_revision(runtime_basis, revision_id, pinned_plan_id) do
-      Map.new(command_ids, fn command_id ->
-        {command_id, command_resolved(plans, command_id, runtime_basis)}
-      end)
-    else
-      {:error, _reason} = error -> Map.new(command_ids, &{&1, error})
-    end
-  end
-
-  defp command_resolved(plans, command_id, runtime_basis) do
-    with {:ok, basis} <- MissionModelPlanDecoder.command_basis(plans, command_id) do
-      {:ok,
-       basis
-       |> Map.put(:mission_model_revision_id, runtime_basis.mission_model_revision_id)
-       |> Map.put(:runtime_plan_id, basis.plan_id)
-       |> Map.delete(:plan_id)}
-    end
-  end
-
-  @doc """
-  The basis of each distinct (pinned revision, command) among `requests`: `%{{revision, command}
-  => result}`, with one read of the active basis per distinct (revision, endpoint of the first
-  request carrying it) instead of one per command.
-  """
-  @spec resolve_keyed(binary(), binary(), [map()]) :: %{{binary(), binary()} => term()}
-  def resolve_keyed(organization_id, mission_id, requests) do
-    requests
-    |> Enum.uniq_by(&{&1.mission_model_revision_id, &1.command_id})
-    |> Enum.group_by(&{&1.mission_model_revision_id, &1.source_endpoint_ref, pinned_plan_id(&1)})
-    |> Enum.reduce(%{}, fn {{revision, endpoint, pinned}, same}, acc ->
-      commands = Enum.map(same, & &1.command_id)
-
-      organization_id
-      |> resolve_bases(mission_id, revision, commands, endpoint, pinned)
-      |> Enum.reduce(acc, fn {command, result}, acc ->
-        Map.put(acc, {revision, command}, result)
-      end)
-    end)
-  end
-
-  # The revision a request was validated on is still the one its craft runs, or (#1107) its craft
-  # runs another revision whose command plan is exactly the one the request pinned: a monitoring
-  # apply moves craft to a new head revision, and a head reuses its base's command plan unchanged
-  # (same plan id), so what a command encodes and verifies against is the same, and a request
-  # already queued can still release. Never "the same base": only an equal command plan id.
-  defp exact_revision(%{mission_model_revision_id: revision_id}, revision_id, _pinned), do: :ok
-
-  defp exact_revision(
-         %{mission_model_revision_id: active, runtime_plans: %{command: %{plan_id: plan_id}}},
-         requested,
-         pinned
-       ) do
-    if is_binary(pinned) and pinned == plan_id,
-      do: :ok,
-      else: {:error, {:mission_model_revision_mismatch, requested, active}}
-  end
-
-  defp exact_revision(%{mission_model_revision_id: active}, requested, _pinned),
-    do: {:error, {:mission_model_revision_mismatch, requested, active}}
-
-  defp exact_revision(%{}, requested, _pinned),
-    do: {:error, {:mission_model_revision_not_active, requested}}
-
   defp validation_basis(request_basis) do
     %{
       "runtime_layout_id" => request_basis.runtime_definition.layout_id,
@@ -396,20 +249,10 @@ defmodule Cadence.Management.Commanding.RequestValidation do
   defp normalize_argument_values(_other), do: %{}
 
   defp request_lifecycle_state(significance, critical, hazardous, release_policy_hint) do
-    if approval_required?(significance, critical, hazardous, release_policy_hint) do
+    if CommandPolicy.approval_required?(significance, critical, hazardous, release_policy_hint) do
       :approval_pending
     else
       :validated
     end
-  end
-
-  @doc """
-  Whether a request for a command with this binding needs a second operator's
-  approval (DECISIONS #7: critical or hazardous commands, or a policy hint).
-  """
-  @spec approval_required?(atom() | nil, boolean(), boolean(), binary() | nil) :: boolean()
-  def approval_required?(significance, critical, hazardous, release_policy_hint) do
-    critical or hazardous or significance in [:critical, :hazardous] or
-      release_policy_hint in ["confirmation_required", "approval_required"]
   end
 end
