@@ -7,6 +7,7 @@ defmodule Cadence.Limits.DefinitionLifecycleTest do
   alias Cadence.Limits.DefinitionLifecycleEvent
   alias Cadence.Limits.Facts, as: LimitFacts
   alias Cadence.Platform.EventBus
+  alias Cadence.Platform.OperationalEvents
 
   @organization_id "org-limit-lifecycle"
   @mission_id "mission-limit-lifecycle"
@@ -62,7 +63,7 @@ defmodule Cadence.Limits.DefinitionLifecycleTest do
              )
 
     assert [operational_event] =
-             Cadence.OperationalEvents.list_events(
+             OperationalEvents.list_events(
                @organization_id,
                @mission_id,
                category: :limits,

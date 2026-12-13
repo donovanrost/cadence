@@ -7,7 +7,7 @@ defmodule Cadence.Reads.OperationalEvidence do
   """
 
   alias Cadence.Contacts
-  alias Cadence.OperationalEvents
+  alias Cadence.Platform.OperationalEvents
   alias Cadence.Projections.MissionEvents, as: MissionEventProjection
   alias Cadence.Reads.DataSources
   alias Cadence.Reads.MissionEvents, as: MissionEventReads

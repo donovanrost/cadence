@@ -9,7 +9,7 @@ defmodule Cadence.Reads.OperationalState do
   alias Cadence.Commanding
   alias Cadence.Comms.{GroundStationStore, RoutingRuleStore, TransportStore}
   alias Cadence.Contacts
-  alias Cadence.OperationalEvents
+  alias Cadence.Platform.OperationalEvents
   alias Cadence.SourceEndpoints
   alias Cadence.SpacecraftStore
   alias Cadence.Telemetry.RuntimeHealth

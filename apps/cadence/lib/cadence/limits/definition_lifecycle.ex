@@ -18,9 +18,9 @@ defmodule Cadence.Limits.DefinitionLifecycle do
     LimitDefinitionLifecycleEventRow
   }
 
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event, as: OperationalEvent
   alias Cadence.Platform.EventBus
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
 
   alias Cadence.Platform.Repo
 

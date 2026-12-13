@@ -24,8 +24,8 @@ defmodule Cadence.Management.DataSources.Credentials do
     as: DashboardSourceCredentialReferenceRow
 
   alias Cadence.Management.DataSources.Credentials.SecretMaterialResolver
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event, as: OperationalEvent
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
 
   alias Cadence.Platform.Repo
   alias Cadence.Platform.Secrets.ResolverConfiguration

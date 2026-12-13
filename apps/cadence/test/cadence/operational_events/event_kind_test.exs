@@ -1,7 +1,7 @@
 defmodule Cadence.OperationalEvents.EventKindTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.OperationalEvents.Event
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
 
   test "decodes persisted event kinds without producer module load order" do
     for kind <- [

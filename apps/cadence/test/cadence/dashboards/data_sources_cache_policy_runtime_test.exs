@@ -7,8 +7,8 @@ defmodule Cadence.Dashboards.DataSourcesCachePolicyRuntimeTest do
   alias Cadence.Management.DataSources
 
   alias Cadence.DataSources.DataBinding
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
 
   setup do
     persist_mission_scope("org-dash-source", "mission-dash-source")

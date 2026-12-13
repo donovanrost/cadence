@@ -1,7 +1,8 @@
-defmodule Cadence.OperationalEvents.ObservableProjections do
+defmodule Cadence.Reads.OperationalIntervals.Observables do
   @moduledoc false
 
-  alias Cadence.OperationalEvents.{EffectiveInterval, Event, EventQuery}
+  alias Cadence.Platform.OperationalEvents.Contracts.{EffectiveInterval, Event}
+  alias Cadence.Platform.OperationalEvents.EventQuery
 
   @spec operational_observable_state_intervals(binary(), keyword()) :: [EffectiveInterval.t()]
   def operational_observable_state_intervals(mission_id, opts \\ [])

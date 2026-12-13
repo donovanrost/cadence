@@ -10,7 +10,7 @@ defmodule Cadence.Dashboards.SourceRegistry.OperationalIntervalProvenanceTest do
   }
 
   alias Cadence.Dashboards.SourceRegistry.OperationalIntervalProvenance
-  alias Cadence.OperationalEvents.EffectiveInterval
+  alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
 
   test "selects injected binding, application, and catalog intervals at the result time" do
     parent = self()

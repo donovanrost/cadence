@@ -1,4 +1,4 @@
-defmodule Cadence.OperationalEvents.RetentionTest do
+defmodule Cadence.Platform.OperationalEvents.RetentionTest do
   @moduledoc """
   #771: `operational_events` is aged out by class of kind under the shared sweeper. A kind with no
   class is kept; a settled watermark event outlives the watermark history; replay-run events are not
@@ -6,9 +6,9 @@ defmodule Cadence.OperationalEvents.RetentionTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.OperationalEvents
   alias Cadence.OperationalEvents.Event.Kind
-  alias Cadence.OperationalEvents.Retention
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Retention
   alias Cadence.Platform.Persistence.Retention, as: Settings
   alias Cadence.Platform.Persistence.Retention.Sweeper
   alias Cadence.Reads.EventLog

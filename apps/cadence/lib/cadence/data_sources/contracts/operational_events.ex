@@ -1,7 +1,7 @@
-defmodule Cadence.OperationalEvents.Event.SourceEvents do
+defmodule Cadence.DataSources.Contracts.OperationalEvents do
   @moduledoc false
 
-  import Cadence.OperationalEvents.Event.Normalization
+  import Cadence.Platform.OperationalEvents.Contracts.Fields
 
   alias Cadence.Dashboards.LifecycleEvent
 

@@ -28,11 +28,11 @@ defmodule Cadence.Catalog do
     TelemetryBinding
   }
 
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event, as: OperationalEvent
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Missions
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
 
   alias Cadence.Platform.Repo
 

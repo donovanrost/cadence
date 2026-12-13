@@ -3,8 +3,8 @@ defmodule Cadence.ProviderAdapters.TCPSocketConnectionStateTest do
 
   alias Ecto.Adapters.SQL.Sandbox
 
-  alias Cadence.OperationalEvents
   alias Cadence.Platform.Ids
+  alias Cadence.Platform.OperationalEvents
 
   alias Cadence.ProviderAdapters.TCPSocket.{
     ConnectionState,

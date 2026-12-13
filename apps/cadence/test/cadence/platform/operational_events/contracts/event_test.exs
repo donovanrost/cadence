@@ -1,4 +1,4 @@
-defmodule Cadence.OperationalEvents.EventTest do
+defmodule Cadence.Platform.OperationalEvents.Contracts.EventTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Activations.BindingSetActivation
@@ -12,7 +12,7 @@ defmodule Cadence.OperationalEvents.EventTest do
   alias Cadence.DataSources.DataBindingEvent
 
   alias Cadence.Limits.DefinitionLifecycleEvent
-  alias Cadence.OperationalEvents.Event
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
 
   alias Cadence.Telemetry.Storage.ObservationIdentityDecisionEvent
 

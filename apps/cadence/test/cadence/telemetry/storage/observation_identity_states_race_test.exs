@@ -11,7 +11,7 @@ defmodule Cadence.Telemetry.Storage.ObservationIdentityStatesRaceTest do
   import Cadence.TestSupport.ObservationIdentityFixtures
   import Ecto.Query
 
-  alias Cadence.OperationalEvents.EventRow
+  alias Cadence.Platform.OperationalEvents.EventRow
   alias Cadence.Platform.Repo
   alias Cadence.Telemetry.Storage.ObservationIdentityStates
   alias Cadence.Telemetry.Storage.ObservationIdentityStates.DecisionEventRow

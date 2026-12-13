@@ -22,7 +22,7 @@ defmodule Cadence.Platform.Persistence.Retention do
     * `operational_event_runtime_days`, `operational_event_watermark_days`,
       `operational_event_settled_days` (90), `operational_event_health_days` (90),
       `operational_event_capability_days` and `operational_event_observable_days`: how long each
-      class of operational event kinds is kept (`Cadence.OperationalEvents.Retention`); the others are
+      class of operational event kinds is kept (`Cadence.Platform.OperationalEvents.Retention`); the others are
       kept until their owner sets days;
     * `quarantine_review_days` (7) and `quarantine_resolution_days` (30): how long a quarantined
       protocol-archive entry outlives the archive's retention for an operator to review it, and how

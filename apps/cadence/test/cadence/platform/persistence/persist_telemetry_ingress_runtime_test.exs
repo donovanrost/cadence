@@ -8,8 +8,8 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
   alias Cadence.IngressArchive
   alias Cadence.IngressArchive.FileSystem, as: IngressArchiveFileSystem
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.OperationalEvents
   alias Cadence.Platform.EventBus
+  alias Cadence.Platform.OperationalEvents
   alias Cadence.Protocol.RecordArchive
   alias Cadence.Protocol.RecordArchive.FileSystem, as: ProtocolRecordArchiveFileSystem
   alias Cadence.Protocol.RecordArchive.Postgres.{PacketRecordRow, TransferFrameRecordRow}

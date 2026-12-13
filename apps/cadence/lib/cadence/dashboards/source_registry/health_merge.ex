@@ -7,7 +7,7 @@ defmodule Cadence.Dashboards.SourceRegistry.HealthMerge do
   alias Cadence.Dashboards.SourceFacts
 
   alias Cadence.DataSources.SourceWatermark
-  alias Cadence.OperationalEvents.EffectiveInterval
+  alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
 
   @spec merge_facts(SourceFacts.t(), map(), EffectiveInterval.t() | nil) :: SourceFacts.t()
   def merge_facts(%SourceFacts{} = facts, classification, interval)

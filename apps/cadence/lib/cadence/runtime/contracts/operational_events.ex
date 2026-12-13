@@ -1,7 +1,7 @@
-defmodule Cadence.OperationalEvents.Event.RuntimeEvents do
+defmodule Cadence.Runtime.Contracts.OperationalEvents do
   @moduledoc false
 
-  import Cadence.OperationalEvents.Event.Normalization
+  import Cadence.Platform.OperationalEvents.Contracts.Fields
 
   alias Cadence.Runtime.{
     ManagedActionRequest,

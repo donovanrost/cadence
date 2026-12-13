@@ -4,6 +4,7 @@ defmodule Cadence.CatalogTest do
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Platform.Missions
+  alias Cadence.Platform.OperationalEvents
 
   alias Cadence.Catalog
   alias Cadence.Catalog.{Artifact, Database, Registry}
@@ -306,7 +307,7 @@ defmodule Cadence.CatalogTest do
       assert latest.catalog_revision_id == revision.catalog_revision_id
 
       assert [operational_event] =
-               Cadence.OperationalEvents.list_events(organization_id(), mission_id(),
+               OperationalEvents.list_events(organization_id(), mission_id(),
                  category: :catalog,
                  kind: :catalog_revision_registered,
                  source_record_kind: :catalog_revision,
@@ -347,7 +348,7 @@ defmodule Cadence.CatalogTest do
                )
 
       assert [_one] =
-               Cadence.OperationalEvents.list_events(organization_id(), mission_id(),
+               OperationalEvents.list_events(organization_id(), mission_id(),
                  category: :catalog,
                  kind: :catalog_revision_registered,
                  source_record_kind: :catalog_revision,

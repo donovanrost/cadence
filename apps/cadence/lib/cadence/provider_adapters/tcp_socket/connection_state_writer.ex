@@ -3,8 +3,8 @@ defmodule Cadence.ProviderAdapters.TCPSocket.ConnectionStateWriter do
 
   use GenServer
 
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.ProviderAdapters.TCPSocket.ConnectionStateQueue, as: Queue
 
   @retry_ms 500

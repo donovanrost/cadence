@@ -1,4 +1,4 @@
-defmodule Cadence.OperationalEvents.Retention do
+defmodule Cadence.Platform.OperationalEvents.Retention do
   @moduledoc """
   Retention for `operational_events` (#771, #694): the table the timeline, the event sentences, a
   pass's "telemetry stored" and the dashboards' event sources read, which nothing aged out.
@@ -35,7 +35,7 @@ defmodule Cadence.OperationalEvents.Retention do
 
   @behaviour Cadence.Platform.Persistence.Retention.Rule
 
-  alias Cadence.OperationalEvents
+  alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.Persistence.Retention
   alias Cadence.Platform.Repo
 

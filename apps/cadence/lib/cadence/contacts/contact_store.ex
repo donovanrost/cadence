@@ -19,9 +19,9 @@ defmodule Cadence.Contacts.ContactStore do
   alias Cadence.Contacts.Scheduler
   alias Cadence.Contacts.SchedulerReadModel
   alias Cadence.Contacts.Validation
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event, as: OperationalEvent
   alias Cadence.Platform.EventBus
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
   alias Cadence.Platform.Repo
 
   @spec persist_scheduled(ScheduledContact.t()) ::

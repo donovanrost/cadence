@@ -1,10 +1,10 @@
-defmodule Cadence.OperationalEvents.EventQuery do
+defmodule Cadence.Platform.OperationalEvents.EventQuery do
   @moduledoc false
 
   import Ecto.Query
 
-  alias Cadence.OperationalEvents.Event
-  alias Cadence.OperationalEvents.EventRow, as: OperationalEventRow
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
+  alias Cadence.Platform.OperationalEvents.EventRow, as: OperationalEventRow
   alias Cadence.Platform.Repo
 
   @spec fetch_event(binary()) :: {:ok, Event.t()} | {:error, :not_found}

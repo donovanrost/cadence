@@ -11,7 +11,7 @@ defmodule Cadence.Dashboards.SourceCredentialsTest do
     SourceCredentialReference
   }
 
-  alias Cadence.OperationalEvents
+  alias Cadence.Platform.OperationalEvents
 
   @organization_id "org-source-credentials"
   @mission_id "mission-source-credentials"

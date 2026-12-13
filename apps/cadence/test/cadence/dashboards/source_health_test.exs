@@ -14,6 +14,8 @@ defmodule Cadence.Dashboards.SourceHealthTest do
     SourceResultPreflight
   }
 
+  alias Cadence.Platform.OperationalEvents
+
   alias Cadence.Projections.DataSources.Health, as: SourceHealth
 
   alias Cadence.DataSources.SourceHealthEvent
@@ -103,7 +105,7 @@ defmodule Cadence.Dashboards.SourceHealthTest do
     assert first_event.source_health == :unavailable
 
     assert [operational_event] =
-             Cadence.OperationalEvents.list_events(
+             OperationalEvents.list_events(
                @organization_id,
                @mission_id,
                category: :data_source,

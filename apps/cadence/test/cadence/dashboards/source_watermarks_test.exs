@@ -2,6 +2,7 @@ defmodule Cadence.Dashboards.SourceWatermarksTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Dashboards.{PlannedSourceRequest, SourceFacts, SourceRegistry, SourceResult}
+  alias Cadence.Platform.OperationalEvents
 
   alias Cadence.Projections.DataSources.Watermarks, as: SourceWatermarks
 
@@ -45,9 +46,8 @@ defmodule Cadence.Dashboards.SourceWatermarksTest do
     assert SourceWatermarks.list_source_watermark_events(@organization_id, @mission_id) == []
     assert SourceWatermarks.list_source_watermark_statuses(@organization_id, @mission_id) == []
 
-    assert Cadence.OperationalEvents.list_events(@organization_id, @mission_id,
-             category: :data_source
-           ) == []
+    assert OperationalEvents.list_events(@organization_id, @mission_id, category: :data_source) ==
+             []
   end
 
   test "records source watermark transitions and maintains latest status projection" do
@@ -122,7 +122,7 @@ defmodule Cadence.Dashboards.SourceWatermarksTest do
     assert first_event.event_type == :observed
 
     assert [operational_event] =
-             Cadence.OperationalEvents.list_events(
+             OperationalEvents.list_events(
                @organization_id,
                @mission_id,
                category: :data_source,

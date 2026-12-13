@@ -1,4 +1,4 @@
-defmodule Cadence.OperationalEvents do
+defmodule Cadence.Platform.OperationalEvents do
   @moduledoc """
   Durable operational event store.
 
@@ -11,9 +11,11 @@ defmodule Cadence.OperationalEvents do
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet, CapabilityInstance}
   alias Cadence.Governance
-  alias Cadence.OperationalEvents.{EffectiveInterval, Event, EventQuery, ObservableProjections}
-  alias Cadence.OperationalEvents.EventRow, as: OperationalEventRow
+  alias Cadence.Platform.OperationalEvents.Contracts.{EffectiveInterval, Event}
+  alias Cadence.Platform.OperationalEvents.EventQuery
+  alias Cadence.Platform.OperationalEvents.EventRow, as: OperationalEventRow
   alias Cadence.Platform.Repo
+  alias Cadence.Reads.OperationalIntervals.Observables
 
   @max_read_window_days 31
 
@@ -155,14 +157,14 @@ defmodule Cadence.OperationalEvents do
 
   @spec operational_observable_state_intervals(binary(), keyword()) :: [EffectiveInterval.t()]
   def operational_observable_state_intervals(mission_id, opts \\ []) do
-    ObservableProjections.operational_observable_state_intervals(mission_id, opts)
+    Observables.operational_observable_state_intervals(mission_id, opts)
   end
 
   @spec operational_observable_state_intervals(binary(), binary(), keyword()) :: [
           EffectiveInterval.t()
         ]
   def operational_observable_state_intervals(organization_id, mission_id, opts) do
-    ObservableProjections.operational_observable_state_intervals(
+    Observables.operational_observable_state_intervals(
       organization_id,
       mission_id,
       opts
@@ -171,32 +173,32 @@ defmodule Cadence.OperationalEvents do
 
   @spec connection_state_intervals(binary(), keyword()) :: [EffectiveInterval.t()]
   def connection_state_intervals(mission_id, opts \\ []) do
-    ObservableProjections.connection_state_intervals(mission_id, opts)
+    Observables.connection_state_intervals(mission_id, opts)
   end
 
   @spec connection_state_intervals(binary(), binary(), keyword()) :: [EffectiveInterval.t()]
   def connection_state_intervals(organization_id, mission_id, opts) do
-    ObservableProjections.connection_state_intervals(organization_id, mission_id, opts)
+    Observables.connection_state_intervals(organization_id, mission_id, opts)
   end
 
   @spec link_rf_state_intervals(binary(), keyword()) :: [EffectiveInterval.t()]
   def link_rf_state_intervals(mission_id, opts \\ []) do
-    ObservableProjections.link_rf_state_intervals(mission_id, opts)
+    Observables.link_rf_state_intervals(mission_id, opts)
   end
 
   @spec link_rf_state_intervals(binary(), binary(), keyword()) :: [EffectiveInterval.t()]
   def link_rf_state_intervals(organization_id, mission_id, opts) do
-    ObservableProjections.link_rf_state_intervals(organization_id, mission_id, opts)
+    Observables.link_rf_state_intervals(organization_id, mission_id, opts)
   end
 
   @spec operational_observable_metric_samples(binary(), keyword()) :: [map()]
   def operational_observable_metric_samples(mission_id, opts \\ []) do
-    ObservableProjections.operational_observable_metric_samples(mission_id, opts)
+    Observables.operational_observable_metric_samples(mission_id, opts)
   end
 
   @spec operational_observable_metric_samples(binary(), binary(), keyword()) :: [map()]
   def operational_observable_metric_samples(organization_id, mission_id, opts) do
-    ObservableProjections.operational_observable_metric_samples(
+    Observables.operational_observable_metric_samples(
       organization_id,
       mission_id,
       opts

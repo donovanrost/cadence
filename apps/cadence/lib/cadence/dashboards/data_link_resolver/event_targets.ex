@@ -10,7 +10,7 @@ defmodule Cadence.Dashboards.DataLinkResolver.EventTargets do
 
   alias Cadence.Dashboards.{DataLink, DataLinkInspector}
   alias Cadence.Dashboards.DataLinkResolver.TransportRuntimeTargets
-  alias Cadence.OperationalEvents.Event, as: OperationalEvent
+  alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
   alias Cadence.Projections.MissionEvents, as: MissionEventProjection
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
   alias Cadence.Reads.OperationalEvidence

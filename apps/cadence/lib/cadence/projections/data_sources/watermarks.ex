@@ -12,9 +12,9 @@ defmodule Cadence.Projections.DataSources.Watermarks do
 
   alias Cadence.DataSources.{Facts, SourceWatermarkEvent, SourceWatermarkStatus}
 
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event, as: OperationalEvent
   alias Cadence.Platform.EventBus
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
 
   alias Cadence.Platform.Repo
   alias Cadence.Projections.DataSources.Watermarks.{EventRow, StatusRow}

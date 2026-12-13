@@ -11,8 +11,8 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalIntervalsTest do
   }
 
   alias Cadence.Dashboards.{DataLink, DataLinkResolver}
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
 
   alias Cadence.Platform.Repo
 

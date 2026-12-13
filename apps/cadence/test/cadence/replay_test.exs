@@ -1,5 +1,6 @@
 defmodule Cadence.ReplayTest do
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.OperationalEvents
 
   alias Cadence.Control.Replay.Store, as: ReplayStore
   alias Cadence.Platform.Jobs
@@ -460,7 +461,7 @@ defmodule Cadence.ReplayTest do
              :eq
 
     replay_runtime_events =
-      Cadence.OperationalEvents.list_events(mission_id,
+      OperationalEvents.list_events(mission_id,
         category: :runtime,
         replay_run_id: replay_run.replay_run_id,
         limit: 20,

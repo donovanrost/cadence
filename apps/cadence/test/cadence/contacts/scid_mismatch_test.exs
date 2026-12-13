@@ -12,7 +12,7 @@ defmodule Cadence.Contacts.ScidMismatchTest do
     ScidMismatchAttention
   }
 
-  alias Cadence.OperationalEvents.EventRow
+  alias Cadence.Platform.OperationalEvents.EventRow
 
   setup do
     %{organization_id: org, mission_id: mission} = configuration_mission("scid-mismatch")

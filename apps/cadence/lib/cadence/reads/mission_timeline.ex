@@ -8,7 +8,7 @@ defmodule Cadence.Reads.MissionTimeline do
   """
 
   alias Cadence.MissionEvents.Entry
-  alias Cadence.OperationalEvents
+  alias Cadence.Platform.OperationalEvents
   alias Cadence.Projections.MissionEvents, as: MissionEventProjection
   alias Cadence.Reads.{ConfigRevisionEvents, MissionEvents, OffPlanBookingEvents}
   alias Cadence.SourceEndpoints

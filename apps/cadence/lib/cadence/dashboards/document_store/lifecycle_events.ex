@@ -6,8 +6,8 @@ defmodule Cadence.Dashboards.DocumentStore.LifecycleEvents do
   alias Cadence.Dashboards.{ComparisonReviewQueue, LifecycleEvent}
   alias Cadence.Dashboards.DocumentStore.DashboardRow, as: OpsDashboardRow
   alias Cadence.Dashboards.DocumentStore.LifecycleEventRow, as: DashboardLifecycleEventRow
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event, as: OperationalEvent
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
   alias Cadence.Platform.Repo
   alias Ecto.Changeset
 

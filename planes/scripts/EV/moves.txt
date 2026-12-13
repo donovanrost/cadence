@@ -1,0 +1,10 @@
+Cadence.OperationalEvents                       -> Cadence.Platform.OperationalEvents
+Cadence.OperationalEvents.Event                 -> Cadence.Platform.OperationalEvents.Contracts.Event
+Cadence.OperationalEvents.EffectiveInterval     -> Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
+Cadence.OperationalEvents.Event.Normalization   -> Cadence.Platform.OperationalEvents.Contracts.Fields
+Cadence.OperationalEvents.EventQuery            -> Cadence.Platform.OperationalEvents.EventQuery
+Cadence.OperationalEvents.EventRow              -> Cadence.Platform.OperationalEvents.EventRow
+Cadence.OperationalEvents.Retention             -> Cadence.Platform.OperationalEvents.Retention
+Cadence.OperationalEvents.ObservableProjections -> Cadence.Reads.OperationalIntervals.Observables
+Cadence.OperationalEvents.Event.RuntimeEvents   -> Cadence.Runtime.Contracts.OperationalEvents
+Cadence.OperationalEvents.Event.SourceEvents    -> Cadence.DataSources.Contracts.OperationalEvents

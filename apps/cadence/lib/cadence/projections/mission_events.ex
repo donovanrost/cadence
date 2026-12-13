@@ -13,9 +13,9 @@ defmodule Cadence.Projections.MissionEvents do
   alias Cadence.Limits.Event, as: LimitEvent
   alias Cadence.Limits.Store, as: LimitStore
   alias Cadence.MissionEvents.Entry
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event, as: OperationalEvent
   alias Cadence.Platform.Jobs
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
 
   alias Cadence.Platform.Repo
   alias Cadence.Projections.MissionEvents.{RebuildRunRow, Run}

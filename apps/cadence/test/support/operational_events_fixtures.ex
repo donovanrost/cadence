@@ -12,7 +12,7 @@ defmodule Cadence.OperationalEventsFixtures do
 
   alias Cadence.Catalog.Revision
   alias Cadence.DataSources.{SourceHealthEvent, SourceWatermarkEvent}
-  alias Cadence.OperationalEvents.Event
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Runtime.{TransportActionRequest, TransportCapabilityRecord, TransportTimerEvent}
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft

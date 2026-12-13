@@ -1,11 +1,11 @@
-defmodule Cadence.OperationalEvents.EventRow do
+defmodule Cadence.Platform.OperationalEvents.EventRow do
   @moduledoc false
 
   use Ecto.Schema
 
   import Ecto.Changeset
 
-  alias Cadence.OperationalEvents.Event
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Persistence.OrganizationScope
 

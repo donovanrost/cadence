@@ -1,4 +1,4 @@
-defmodule Cadence.OperationalEvents.EffectiveInterval do
+defmodule Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval do
   @moduledoc """
   Effective interval projected from canonical operational events.
 

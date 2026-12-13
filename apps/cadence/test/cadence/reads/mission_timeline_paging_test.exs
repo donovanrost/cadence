@@ -1,8 +1,9 @@
 defmodule Cadence.Reads.MissionTimelinePagingTest do
   use Cadence.DataCase, async: false
   alias Cadence.MissionEvents.Entry
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.{Event, EventRow}
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
+  alias Cadence.Platform.OperationalEvents.EventRow
   alias Cadence.Projections.MissionEvents, as: Projection
   alias Cadence.Reads.MissionTimeline
   alias Cadence.SourceEndpoints

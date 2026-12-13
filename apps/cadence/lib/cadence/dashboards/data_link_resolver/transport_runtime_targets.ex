@@ -8,7 +8,7 @@ defmodule Cadence.Dashboards.DataLinkResolver.TransportRuntimeTargets do
   import Cadence.Dashboards.DataLinkResolver.Support
 
   alias Cadence.Dashboards.{DataLink, DataLinkInspector}
-  alias Cadence.OperationalEvents.Event, as: OperationalEvent
+  alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
   alias Cadence.Reads.OperationalEvidence
 
   @spec resolve(DataLink.t(), binary(), binary()) ::

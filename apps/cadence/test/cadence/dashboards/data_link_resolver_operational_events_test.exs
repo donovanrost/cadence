@@ -5,8 +5,8 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalEventsTest do
 
   alias Cadence.Contacts.ScheduledContact
   alias Cadence.Dashboards.{DataLink, DataLinkResolver}
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Platform.Repo
   alias Cadence.Projections.DataSources.Health, as: SourceHealth
   alias Cadence.Projections.MissionEvents
@@ -817,7 +817,7 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalEventsTest do
              )
 
     operational_event_id = Event.from_source_health_event(source_health_event).event_id
-    assert {:ok, _operational_event} = Cadence.OperationalEvents.fetch_event(operational_event_id)
+    assert {:ok, _operational_event} = OperationalEvents.fetch_event(operational_event_id)
 
     link = %DataLink{
       label: "Source health operational event",

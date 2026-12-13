@@ -14,6 +14,8 @@ defmodule Cadence.Dashboards.LimitSelectedClockAuditTest do
     TimeContext
   }
 
+  alias Cadence.Platform.OperationalEvents
+
   @organization_id "org-dashboard-limit-clock-audit"
   @mission_id "mission-dashboard-limit-clock-audit"
   @observed_at ~U[2026-06-28 16:00:00Z]
@@ -82,7 +84,7 @@ defmodule Cadence.Dashboards.LimitSelectedClockAuditTest do
              )
 
     assert [event] =
-             Cadence.OperationalEvents.list_events(@organization_id, @mission_id,
+             OperationalEvents.list_events(@organization_id, @mission_id,
                category: :limits,
                kind: :dashboard_limit_selected_clock,
                subject_kind: :telemetry_point,

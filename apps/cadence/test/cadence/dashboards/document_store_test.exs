@@ -7,6 +7,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
   alias Cadence.Dashboards.Contracts
   alias Cadence.Dashboards.Documents
   alias Cadence.Dashboards.Lifecycle
+  alias Cadence.Platform.OperationalEvents
 
   alias Cadence.Dashboards.{Document, Engine, LifecycleEvent, RuntimeCache, Version}
 
@@ -323,7 +324,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert LifecycleEvent.details(event).current.published_version == 1
 
     assert [operational_event] =
-             Cadence.OperationalEvents.list_events(
+             OperationalEvents.list_events(
                "org-doc-publish-latest",
                "mission-doc-publish-latest",
                category: :dashboard,

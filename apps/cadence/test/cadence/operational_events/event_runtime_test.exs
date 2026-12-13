@@ -1,7 +1,7 @@
 defmodule Cadence.OperationalEvents.EventRuntimeTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.OperationalEvents.Event
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
 
   alias Cadence.Runtime.{
     ManagedActionRequest,

@@ -11,8 +11,8 @@ defmodule Cadence.Reads.MissionEventsTest do
 
   alias Cadence.Contacts.{CombinedDownlinkRecord, DownlinkDiagnostic}
   alias Cadence.MissionEvents.Entry
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Platform.Repo
   alias Cadence.Projections.MissionEvents
   alias Cadence.Projections.MissionEvents.Store.MissionEventRow
@@ -91,7 +91,7 @@ defmodule Cadence.Reads.MissionEventsTest do
     assert activation_event.metadata["change_request"] == "CR-17"
 
     [operational_event] =
-      Cadence.OperationalEvents.list_events(
+      OperationalEvents.list_events(
         organization_id,
         mission_id,
         kind: :binding_set_activated,

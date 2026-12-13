@@ -22,7 +22,7 @@ defmodule Cadence.Dashboards.Sources.EventsTest do
 
   alias Cadence.Dashboards.Sources.Events
   alias Cadence.MissionEvents.Entry
-  alias Cadence.OperationalEvents.Event
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Telemetry.Storage.ObservationIdentityDecisionEvent
 
   test "resolves contact intervals and mission timeline annotations" do

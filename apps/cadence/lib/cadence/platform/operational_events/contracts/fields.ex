@@ -1,4 +1,4 @@
-defmodule Cadence.OperationalEvents.Event.Normalization do
+defmodule Cadence.Platform.OperationalEvents.Contracts.Fields do
   @moduledoc false
 
   alias Cadence.OperationalEvents.Event.Kind

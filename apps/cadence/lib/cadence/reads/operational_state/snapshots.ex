@@ -6,7 +6,7 @@ defmodule Cadence.Reads.OperationalState.Snapshots do
   OperationalEvents records into stable maps consumed by presentation adapters.
   """
 
-  alias Cadence.OperationalEvents
+  alias Cadence.Platform.OperationalEvents
 
   @connection_observable_ids [
     "comms.transport.connection_state",

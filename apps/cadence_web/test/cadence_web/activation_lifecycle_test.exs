@@ -12,9 +12,9 @@ defmodule CadenceWeb.ActivationLifecycleTest do
   alias Cadence.Catalog.ConfigurationReviews
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
-  alias Cadence.OperationalEvents.EventRow
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Ids
+  alias Cadence.Platform.OperationalEvents.EventRow
   alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 

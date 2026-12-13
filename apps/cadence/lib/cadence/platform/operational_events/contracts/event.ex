@@ -1,4 +1,4 @@
-defmodule Cadence.OperationalEvents.Event do
+defmodule Cadence.Platform.OperationalEvents.Contracts.Event do
   @moduledoc """
   Canonical operational event envelope.
 
@@ -9,9 +9,11 @@ defmodule Cadence.OperationalEvents.Event do
   """
 
   alias Cadence.Activations.BindingSetActivation
-  alias Cadence.OperationalEvents.Event.{Normalization, RuntimeEvents, SourceEvents}
+  alias Cadence.DataSources.Contracts.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Fields
+  alias Cadence.Runtime.Contracts.OperationalEvents
 
-  import Normalization
+  import Fields
 
   alias Cadence.Catalog.Revision
   alias Cadence.Contacts.{ContactAction, RealizedContact, ScheduledContact}
@@ -401,12 +403,12 @@ defmodule Cadence.OperationalEvents.Event do
 
   @spec from_operational_observable_state_snapshot(map()) :: t()
   def from_operational_observable_state_snapshot(attrs) when is_map(attrs) do
-    RuntimeEvents.from_operational_observable_state_snapshot(attrs, &new/1)
+    OperationalEvents.from_operational_observable_state_snapshot(attrs, &new/1)
   end
 
   @spec from_operational_observable_metric_sample(map()) :: t()
   def from_operational_observable_metric_sample(attrs) when is_map(attrs) do
-    RuntimeEvents.from_operational_observable_metric_sample(attrs, &new/1)
+    OperationalEvents.from_operational_observable_metric_sample(attrs, &new/1)
   end
 
   @spec from_transport_capability_record(TransportCapabilityRecord.t(), binary() | nil) :: t()
@@ -414,7 +416,7 @@ defmodule Cadence.OperationalEvents.Event do
         %TransportCapabilityRecord{} = capability_record,
         replay_run_id \\ nil
       ) do
-    RuntimeEvents.from_transport_capability_record(capability_record, replay_run_id, &new/1)
+    OperationalEvents.from_transport_capability_record(capability_record, replay_run_id, &new/1)
   end
 
   @spec from_transport_action_request(TransportActionRequest.t(), binary() | nil) :: t()
@@ -422,12 +424,12 @@ defmodule Cadence.OperationalEvents.Event do
         %TransportActionRequest{} = action_request,
         replay_run_id \\ nil
       ) do
-    RuntimeEvents.from_transport_action_request(action_request, replay_run_id, &new/1)
+    OperationalEvents.from_transport_action_request(action_request, replay_run_id, &new/1)
   end
 
   @spec from_transport_timer_event(TransportTimerEvent.t(), binary() | nil) :: t()
   def from_transport_timer_event(%TransportTimerEvent{} = timer_event, replay_run_id \\ nil) do
-    RuntimeEvents.from_transport_timer_event(timer_event, replay_run_id, &new/1)
+    OperationalEvents.from_transport_timer_event(timer_event, replay_run_id, &new/1)
   end
 
   @spec from_managed_capability_record(ManagedCapabilityRecord.t(), binary() | nil) :: t()
@@ -435,17 +437,17 @@ defmodule Cadence.OperationalEvents.Event do
         %ManagedCapabilityRecord{} = capability_record,
         replay_run_id \\ nil
       ) do
-    RuntimeEvents.from_managed_capability_record(capability_record, replay_run_id, &new/1)
+    OperationalEvents.from_managed_capability_record(capability_record, replay_run_id, &new/1)
   end
 
   @spec from_managed_action_request(ManagedActionRequest.t(), binary() | nil) :: t()
   def from_managed_action_request(%ManagedActionRequest{} = action_request, replay_run_id \\ nil) do
-    RuntimeEvents.from_managed_action_request(action_request, replay_run_id, &new/1)
+    OperationalEvents.from_managed_action_request(action_request, replay_run_id, &new/1)
   end
 
   @spec from_managed_timer_event(ManagedTimerEvent.t(), binary() | nil) :: t()
   def from_managed_timer_event(%ManagedTimerEvent{} = timer_event, replay_run_id \\ nil) do
-    RuntimeEvents.from_managed_timer_event(timer_event, replay_run_id, &new/1)
+    OperationalEvents.from_managed_timer_event(timer_event, replay_run_id, &new/1)
   end
 
   @spec from_catalog_revision(Revision.t(), DateTime.t()) :: t()
@@ -632,27 +634,27 @@ defmodule Cadence.OperationalEvents.Event do
 
   @spec from_dashboard_lifecycle_event(LifecycleEvent.t()) :: t()
   def from_dashboard_lifecycle_event(%LifecycleEvent{} = lifecycle_event) do
-    SourceEvents.from_dashboard_lifecycle_event(lifecycle_event, &new/1)
+    OperationalEvents.from_dashboard_lifecycle_event(lifecycle_event, &new/1)
   end
 
   @spec from_data_binding_event(DataBindingEvent.t()) :: t()
   def from_data_binding_event(%DataBindingEvent{} = binding_event) do
-    SourceEvents.from_data_binding_event(binding_event, &new/1)
+    OperationalEvents.from_data_binding_event(binding_event, &new/1)
   end
 
   @spec from_source_capability_posture(map()) :: t()
   def from_source_capability_posture(attrs) when is_map(attrs) do
-    SourceEvents.from_source_capability_posture(attrs, &new/1)
+    OperationalEvents.from_source_capability_posture(attrs, &new/1)
   end
 
   @spec from_source_health_event(SourceHealthEvent.t()) :: t()
   def from_source_health_event(%SourceHealthEvent{} = source_event) do
-    SourceEvents.from_source_health_event(source_event, &new/1)
+    OperationalEvents.from_source_health_event(source_event, &new/1)
   end
 
   @spec from_source_watermark_event(SourceWatermarkEvent.t()) :: t()
   def from_source_watermark_event(%SourceWatermarkEvent{} = source_event) do
-    SourceEvents.from_source_watermark_event(source_event, &new/1)
+    OperationalEvents.from_source_watermark_event(source_event, &new/1)
   end
 
   @spec from_limit_definition_lifecycle_event(DefinitionLifecycleEvent.t()) :: t()

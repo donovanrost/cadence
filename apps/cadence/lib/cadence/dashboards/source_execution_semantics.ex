@@ -8,7 +8,7 @@ defmodule Cadence.Dashboards.SourceExecutionSemantics do
   """
 
   alias Cadence.Dashboards.{DashboardResolveResult, PlannedSourceRequest, ResolveWarning}
-  alias Cadence.OperationalEvents.Event, as: OperationalEvent
+  alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
 
   @type status ::
           :executed

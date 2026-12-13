@@ -1,8 +1,9 @@
 defmodule Cadence.OperationalEvents.BindingSetIntervalsTest do
   use Cadence.DataCase, async: true
 
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.{Event, EventQuery}
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
+  alias Cadence.Platform.OperationalEvents.EventQuery
 
   test "interval reads omit fleet metadata while preserving boundaries, scope and full evidence" do
     organization_id = "org-interval-#{Ecto.UUID.generate()}"

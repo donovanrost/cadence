@@ -80,7 +80,7 @@ defmodule Cadence.Platform.Architecture.LegacyRowLedger do
     "lib/cadence/ingress_archive/"
   ]
   @operational_events_context [
-    "lib/cadence/operational_events.ex",
+    "lib/cadence/platform/operational_events.ex",
     "lib/cadence/operational_events/"
   ]
   @protocol_record_archive_context [
