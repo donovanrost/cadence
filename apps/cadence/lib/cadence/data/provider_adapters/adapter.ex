@@ -5,6 +5,11 @@ defmodule Cadence.Data.ProviderAdapters.Adapter do
 
   alias Cadence.Data.ActionRequests.ProviderRequest
 
+  alias Cadence.Data.ProviderAdapters.Contracts.{
+    ListenerAuthorizationApplied,
+    UpdateListenerAuthorization
+  }
+
   @callback child_spec(keyword()) :: Supervisor.child_spec()
   @callback uplink_session(pid()) :: {:ok, map()} | {:error, term()}
   @callback snapshot(pid()) :: {:ok, map()} | {:error, term()}
@@ -17,5 +22,12 @@ defmodule Cadence.Data.ProviderAdapters.Adapter do
   """
   @callback drop_unverified_peer(pid(), binary(), term()) :: :ok | {:error, term()}
 
-  @optional_callbacks drop_unverified_peer: 3
+  @doc """
+  Applies a control-issued `ListenerAuthorization` to a listening adapter (the adapter is a
+  receiver of the command; it never reads the configuration itself).
+  """
+  @callback update_listener_authorization(pid(), UpdateListenerAuthorization.t()) ::
+              {:ok, ListenerAuthorizationApplied.t()} | {:error, term()}
+
+  @optional_callbacks drop_unverified_peer: 3, update_listener_authorization: 2
 end

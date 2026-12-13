@@ -9,6 +9,7 @@ defmodule Cadence.Data.Runtime.PathCoordinator do
   alias Cadence.Capability.Descriptor
   alias Cadence.Data.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.Data.ProviderAdapters
+  alias Cadence.Data.ProviderAdapters.Contracts.ListenerAuthorization
   alias Cadence.Platform.SnapshotCall
 
   alias Cadence.Data.ProcessNamespace
@@ -56,7 +57,8 @@ defmodule Cadence.Data.Runtime.PathCoordinator do
           quiescence_settlement: map() | nil,
           provider_bindings: %{required(binary()) => ProviderBindingSpec.t()},
           transport_bindings: %{required(binary()) => TransportBindingSpec.t()},
-          intake?: boolean()
+          intake?: boolean(),
+          listener_authorizations: %{optional(binary()) => ListenerAuthorization.t()}
         }
 
   def start_link(opts) when is_list(opts) do
@@ -175,7 +177,8 @@ defmodule Cadence.Data.Runtime.PathCoordinator do
       quiescence_settlement: nil,
       provider_bindings: Map.new(path.provider_bindings, &{&1.provider_binding_id, &1}),
       transport_bindings: Map.new(path.transport_bindings, &{&1.transport_binding_id, &1}),
-      intake?: Keyword.get(opts, :intake?, true)
+      intake?: Keyword.get(opts, :intake?, true),
+      listener_authorizations: Keyword.get(opts, :listener_authorizations, %{})
     }
 
     case start_provider_runtimes(state) do
@@ -590,7 +593,9 @@ defmodule Cadence.Data.Runtime.PathCoordinator do
             state.path.path_id,
             provider_binding.provider_binding_id
           ),
-        configuration: provider_binding.configuration
+        configuration: provider_binding.configuration,
+        listener_authorization:
+          Map.get(state.listener_authorizations, provider_binding.provider_binding_id)
       ]
       |> maybe_put_ingress_journal_name(state, provider_binding)
 
