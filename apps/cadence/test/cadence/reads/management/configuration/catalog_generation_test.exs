@@ -201,7 +201,8 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
       assert {:error, %Postgrex.Error{postgres: %{code: :raise_exception, message: message}}} =
                Repo.query(sql, params, mode: :savepoint)
 
-      assert message == "decision records are append-only: #{operation} on #{table |> String.split(".") |> List.last()} refused"
+      assert message ==
+               "decision records are append-only: #{operation} on #{table |> String.split(".") |> List.last()} refused"
     end
   end
 

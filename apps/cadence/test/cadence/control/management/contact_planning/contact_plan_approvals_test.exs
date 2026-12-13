@@ -797,7 +797,9 @@ defmodule Cadence.Management.ContactPlanning.ContactPlanApprovalsTest do
           decided_at: @now,
           inserted_at: @now
         }
-      ], prefix: "management")
+      ],
+      prefix: "management"
+    )
   end
 
   defp set_created_by(plan_id, version, created_by) do

@@ -87,7 +87,9 @@ defmodule Cadence.Management.Configuration.ApprovalReasonChecksTest do
           separated_from: [],
           admin_mode: false
         }
-      ], prefix: "management")
+      ],
+      prefix: "management"
+    )
   end
 
   defp activation_request!(c) do
@@ -137,6 +139,8 @@ defmodule Cadence.Management.Configuration.ApprovalReasonChecksTest do
           decided_at: @now,
           inserted_at: @now
         }
-      ], prefix: "management")
+      ],
+      prefix: "management"
+    )
   end
 end

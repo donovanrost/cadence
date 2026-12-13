@@ -17,7 +17,10 @@ defmodule Cadence.Reads.SourceTelemetry.PlanTest do
 
   test "the index's two kinds are the reads' two kinds" do
     %{rows: [[definition]]} =
-      Repo.query!("SELECT pg_get_indexdef('platform.operational_events_source_subject_idx'::regclass)", [])
+      Repo.query!(
+        "SELECT pg_get_indexdef('platform.operational_events_source_subject_idx'::regclass)",
+        []
+      )
 
     for kind <- SourceTelemetry.event_kinds(), do: assert(definition =~ "'#{kind}'")
     assert definition =~ "replay_run_id IS NULL"

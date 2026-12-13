@@ -132,7 +132,10 @@ defmodule Cadence.Data.Protocol.RecordArchive.AnomalyRetentionTest do
 
   test "the sweep scans from the old end by the retention index" do
     %{rows: [[definition]]} =
-      Repo.query!("SELECT pg_get_indexdef('data.protocol_anomalies_recorded_at_idx'::regclass)", [])
+      Repo.query!(
+        "SELECT pg_get_indexdef('data.protocol_anomalies_recorded_at_idx'::regclass)",
+        []
+      )
 
     assert definition =~ "(recorded_at, anomaly_id)"
   end

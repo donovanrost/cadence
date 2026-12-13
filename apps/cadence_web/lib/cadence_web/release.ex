@@ -2,9 +2,10 @@ defmodule CadenceWeb.Release do
   @moduledoc "Database preparation and graceful draining for the Cadence web release."
 
   alias Cadence.Platform.Drain
+  alias Cadence.Platform.Repo
 
   @doc "Runs every layer's pending migrations, lowest layer first."
-  def migrate, do: Cadence.Platform.Repo.migrate()
+  def migrate, do: Repo.migrate()
 
   @doc "Drains a running release via RPC; usable by any process supervisor."
   def drain do

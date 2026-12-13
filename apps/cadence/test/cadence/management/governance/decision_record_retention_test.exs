@@ -67,7 +67,9 @@ defmodule Cadence.Management.Governance.DecisionRecordRetentionTest do
     # Without the setting, not even a test database is allowed. (Checked first: SET LOCAL lasts
     # until the outermost transaction ends, which in the SQL sandbox is the whole test.)
     assert %{rows: [[false]]} =
-             Repo.query!("SELECT platform.cadence_decision_record_purge_allowed('cadence_test12')")
+             Repo.query!(
+               "SELECT platform.cadence_decision_record_purge_allowed('cadence_test12')"
+             )
 
     assert {:ok, _} =
              DecisionRecordPurge.run(fn -> Repo.query!("DELETE FROM decision_guard_probe") end)

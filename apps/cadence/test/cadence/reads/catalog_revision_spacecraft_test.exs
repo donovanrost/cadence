@@ -80,7 +80,9 @@ defmodule Cadence.Reads.CatalogRevisionSpacecraftTest do
               lifecycle_state: "active",
               inserted_at: NaiveDateTime.truncate(NaiveDateTime.utc_now(), :second)
             }
-          ], prefix: "management")
+          ],
+          prefix: "management"
+        )
 
         id
       end

@@ -45,7 +45,9 @@ defmodule Cadence.Reads.RelayRefusalAttentionTest do
           metadata: %{"cause" => Map.get(attrs, :cause, "partition_not_running")},
           inserted_at: DateTime.to_naive(at)
         }
-      ], prefix: "data")
+      ],
+      prefix: "data"
+    )
   end
 
   test "40 craft refused for one cause through one relay are one item", c do
