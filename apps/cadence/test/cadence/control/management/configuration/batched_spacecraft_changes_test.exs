@@ -9,6 +9,8 @@ defmodule Cadence.Management.Configuration.BatchedSpacecraftChangesTest do
 
   import Cadence.ConfigurationFixtures
 
+  import Cadence.ActivationGovernanceFixtures, only: [with_approval_required: 1]
+
   alias Cadence.Control.Configuration
   alias Cadence.Control.Configuration.Rollback
   alias Cadence.Management.Spacecraft

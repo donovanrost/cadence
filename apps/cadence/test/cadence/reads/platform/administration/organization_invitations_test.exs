@@ -11,18 +11,21 @@ defmodule Cadence.Platform.Administration.OrganizationInvitationsTest do
   alias Cadence.Test.AdministrationInvitationDeliveryProbe
 
   setup do
-    previous = Application.fetch_env(:cadence, :organization_invitation_delivery)
+    previous = Application.fetch_env(:cadence_platform, :organization_invitation_delivery)
 
     Application.put_env(
-      :cadence,
+      :cadence_platform,
       :organization_invitation_delivery,
       AdministrationInvitationDeliveryProbe
     )
 
     on_exit(fn ->
       case previous do
-        {:ok, value} -> Application.put_env(:cadence, :organization_invitation_delivery, value)
-        :error -> Application.delete_env(:cadence, :organization_invitation_delivery)
+        {:ok, value} ->
+          Application.put_env(:cadence_platform, :organization_invitation_delivery, value)
+
+        :error ->
+          Application.delete_env(:cadence_platform, :organization_invitation_delivery)
       end
     end)
 

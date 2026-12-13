@@ -2,7 +2,7 @@
 # release retains its external-secret requirement.
 if System.get_env("CADENCE_CHAOS_LAB") == "true" and
      System.get_env("POD_NAMESPACE") == "cadence-chaos" do
-  config :cadence, :provider_local_credentials, enabled: true
+  config :cadence_platform, :provider_local_credentials, enabled: true
   config :logger, level: :info
 
   config :cadence_web, CadenceWeb.Endpoint,

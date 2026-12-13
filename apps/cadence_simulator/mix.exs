@@ -42,6 +42,7 @@ defmodule CadenceSimulator.MixProject do
       # The pass search; the simulator will generate opportunities with it (#732 slice 5).
       {:sgp4, path: "../../packages/sgp4"},
       {:cadence, path: "../cadence", env: Mix.env(), only: :test},
+      {:cadence_platform, path: "../cadence_platform", env: Mix.env(), only: :test},
       {:jason, "~> 1.4"},
       {:plug, "~> 1.18"},
       {:req, "~> 0.5"},

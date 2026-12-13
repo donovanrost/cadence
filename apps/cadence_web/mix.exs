@@ -41,6 +41,7 @@ defmodule CadenceWeb.MixProject do
     [
       {:bandit, "~> 1.5"},
       {:cadence, path: "../cadence", env: Mix.env()},
+      {:cadence_platform, path: "../cadence_platform", env: Mix.env()},
       {:cadence_boundary, path: "../../packages/cadence_boundary"},
       {:cadence_capabilities, path: "../../packages/cadence_capabilities"},
       # override: the libraries depend on it too, and a dependency's own Mix.env() is :prod.

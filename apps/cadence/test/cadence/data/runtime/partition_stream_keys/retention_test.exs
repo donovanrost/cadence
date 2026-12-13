@@ -10,13 +10,13 @@ defmodule Cadence.Data.Runtime.PartitionStreamKeys.RetentionTest do
   @now ~U[2026-11-26 12:00:00Z]
 
   setup do
-    saved = Application.get_env(:cadence, :retention)
-    Application.put_env(:cadence, :retention, stream_key_margin_days: 7)
+    saved = Application.get_env(:cadence_platform, :retention)
+    Application.put_env(:cadence_platform, :retention, stream_key_margin_days: 7)
 
     on_exit(fn ->
       if saved,
-        do: Application.put_env(:cadence, :retention, saved),
-        else: Application.delete_env(:cadence, :retention)
+        do: Application.put_env(:cadence_platform, :retention, saved),
+        else: Application.delete_env(:cadence_platform, :retention)
     end)
 
     %{mission: "mission-stream-keys-#{System.unique_integer([:positive])}"}
@@ -65,7 +65,11 @@ defmodule Cadence.Data.Runtime.PartitionStreamKeys.RetentionTest do
   end
 
   test "the horizon is derived from the archives' settings, not a number of its own", c do
-    Application.put_env(:cadence, :retention, ingress_archive_days: 60, stream_key_margin_days: 7)
+    Application.put_env(:cadence_platform, :retention,
+      ingress_archive_days: 60,
+      stream_key_margin_days: 7
+    )
+
     # 60 + 7 = 67: a 50 day old key is still inside it, a 70 day old key is not.
     fifty = key(c.mission, "stream-50", 50)
     seventy = key(c.mission, "stream-70", 70)

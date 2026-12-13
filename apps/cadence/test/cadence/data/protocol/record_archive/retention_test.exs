@@ -12,26 +12,26 @@ defmodule Cadence.Data.Protocol.RecordArchive.FileSystem.RetentionTest do
   setup %{tmp_dir: base} do
     saved =
       {Application.get_env(:cadence, :protocol_record_archive),
-       Application.get_env(:cadence, :retention)}
+       Application.get_env(:cadence_platform, :retention)}
 
     Application.put_env(:cadence, :protocol_record_archive,
       module: Cadence.Data.Protocol.RecordArchive.FileSystem,
       base_path: base
     )
 
-    Application.put_env(:cadence, :retention, protocol_archive_days: 30)
+    Application.put_env(:cadence_platform, :retention, protocol_archive_days: 30)
 
     on_exit(fn ->
       {archive, retention} = saved
-      restore(:protocol_record_archive, archive)
-      restore(:retention, retention)
+      restore(:cadence, :protocol_record_archive, archive)
+      restore(:cadence_platform, :retention, retention)
     end)
 
     %{base: base, mission: "mission-protocol-retention-#{System.unique_integer([:positive])}"}
   end
 
-  defp restore(key, nil), do: Application.delete_env(:cadence, key)
-  defp restore(key, value), do: Application.put_env(:cadence, key, value)
+  defp restore(app, key, nil), do: Application.delete_env(app, key)
+  defp restore(app, key, value), do: Application.put_env(app, key, value)
 
   # A segment last receiving `days_old` days ago (its file under that day's directory) with
   # `identities` identity rows.

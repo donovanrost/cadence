@@ -130,7 +130,7 @@ defmodule Cadence.Management.Governance.DecisionRecordRetentionTest do
 
   test "the purge setting's name appears in no lib or priv file but the baseline SQL" do
     files = lib_files() ++ Path.wildcard(Path.join(@root, "apps/*/priv/**/*.{ex,exs,sql}"))
-    baseline = Path.join(@root, "apps/cadence/priv/repo/platform/baseline.sql")
+    baseline = Path.join(@root, "apps/cadence_platform/priv/repo/platform/baseline.sql")
 
     assert File.read!(baseline) =~ @setting
 

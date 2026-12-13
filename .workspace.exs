@@ -8,6 +8,7 @@
       opts: [
         allowed: [
           {:layer, :foundation},
+          {:layer, :platform},
           {:layer, :domain},
           {:layer, :application}
         ]
@@ -29,21 +30,31 @@
       ]
     ],
     [
+      id: :platform_boundaries,
+      module: Workspace.Checks.EnforceBoundaries,
+      description: "the Platform layer only depends on foundation libraries (ADR-025 section 2)",
+      opts: [
+        tag: {:layer, :platform},
+        allowed_tags: [{:layer, :foundation}]
+      ]
+    ],
+    # The layers still in the root app (each extraction node moves one out into its own tag).
+    [
       id: :domain_boundaries,
       module: Workspace.Checks.EnforceBoundaries,
-      description: "the domain only depends on foundation libraries",
+      description: "the domain only depends on Platform and foundation libraries",
       opts: [
         tag: {:layer, :domain},
-        allowed_tags: [{:layer, :foundation}]
+        allowed_tags: [{:layer, :platform}, {:layer, :foundation}]
       ]
     ],
     [
       id: :application_boundaries,
       module: Workspace.Checks.EnforceBoundaries,
-      description: "applications only depend on the domain and foundation libraries",
+      description: "applications only depend on the domain, Platform and foundation libraries",
       opts: [
         tag: {:layer, :application},
-        allowed_tags: [{:layer, :domain}, {:layer, :foundation}]
+        allowed_tags: [{:layer, :domain}, {:layer, :platform}, {:layer, :foundation}]
       ]
     ]
   ]

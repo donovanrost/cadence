@@ -1,7 +1,9 @@
 defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
   use Cadence.DataCase, async: false
 
-  import Cadence.ConfigurationFixtures, only: [member_scope: 2, with_approval_required: 1]
+  import Cadence.ConfigurationFixtures, only: [member_scope: 2]
+
+  import Cadence.ActivationGovernanceFixtures, only: [with_approval_required: 1]
 
   alias Cadence.Boundary.Ids
   alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}

@@ -12,13 +12,13 @@ defmodule Cadence.Control.UplinkQualification.SessionTest do
   @peer "127.0.0.1:50123"
 
   setup do
-    previous = Application.get_env(:cadence, :ground_network_credentials)
-    Application.put_env(:cadence, :ground_network_credentials, %{"simulator" => @key})
+    previous = Application.get_env(:cadence_platform, :ground_network_credentials)
+    Application.put_env(:cadence_platform, :ground_network_credentials, %{"simulator" => @key})
 
     on_exit(fn ->
       if previous,
-        do: Application.put_env(:cadence, :ground_network_credentials, previous),
-        else: Application.delete_env(:cadence, :ground_network_credentials)
+        do: Application.put_env(:cadence_platform, :ground_network_credentials, previous),
+        else: Application.delete_env(:cadence_platform, :ground_network_credentials)
     end)
 
     c = ProviderChangeFixtures.setup_contact()

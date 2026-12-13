@@ -41,9 +41,9 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
 
   setup do
     material = DevelopmentDeliveryTLS.generate()
-    previous = Application.fetch_env(:cadence, :provider_delivery_listener)
+    previous = Application.fetch_env(:cadence_platform, :provider_delivery_listener)
 
-    Application.put_env(:cadence, :provider_delivery_listener,
+    Application.put_env(:cadence_platform, :provider_delivery_listener,
       secret_reference: "test-delivery-server",
       secret_backend: fn %{purpose: "provider_delivery_listener"} ->
         {:ok,
@@ -59,8 +59,8 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
 
     on_exit(fn ->
       case previous do
-        {:ok, opts} -> Application.put_env(:cadence, :provider_delivery_listener, opts)
-        :error -> Application.delete_env(:cadence, :provider_delivery_listener)
+        {:ok, opts} -> Application.put_env(:cadence_platform, :provider_delivery_listener, opts)
+        :error -> Application.delete_env(:cadence_platform, :provider_delivery_listener)
       end
     end)
 
@@ -511,7 +511,7 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
 
     assert {:error, :delivery_binding_unavailable} = enable_tls(%{ctx | client: other.client})
 
-    Application.delete_env(:cadence, :provider_delivery_listener)
+    Application.delete_env(:cadence_platform, :provider_delivery_listener)
     assert {:error, :delivery_tls_identity_unavailable} = enable_tls(ctx)
   end
 

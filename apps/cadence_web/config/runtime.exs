@@ -4,7 +4,7 @@ if config_env() == :dev do
   if directory = System.get_env("CADENCE_DEV_DELIVERY_TLS_DIRECTORY") do
     backend = {Cadence.Platform.Secrets.DevelopmentDeliveryTLS, :resolve}
 
-    config :cadence, :provider_delivery_listener,
+    config :cadence_platform, :provider_delivery_listener,
       secret_reference: "dev-delivery-listener",
       secret_backend: backend,
       development_directory: directory
@@ -30,7 +30,7 @@ case System.get_env("CADENCE_STORAGE_PATH") do
 end
 
 if config_env() == :dev do
-  config :cadence, Cadence.Platform.Repo,
+  config :cadence_platform, Cadence.Platform.Repo,
     pool_size: String.to_integer(System.get_env("POOL_SIZE", "10")),
     queue_target: String.to_integer(System.get_env("DB_QUEUE_TARGET_MS", "50"))
 end
@@ -67,7 +67,7 @@ end
 # each organization may also use its own CADENCE_TENANT_<ORG>_ prefix.
 case System.get_env("CADENCE_ENV_CREDENTIALS_ALLOW") do
   names when is_binary(names) and names != "" ->
-    config :cadence, :env_credentials,
+    config :cadence_platform, :env_credentials,
       allow: names |> String.split(",", trim: true) |> Enum.map(&String.trim/1),
       allow_prefixes: []
 
@@ -166,7 +166,7 @@ if config_env() != :test and is_binary(metrics_endpoint) do
       System.get_env("OTEL_EXPORTER_OTLP_HEADERS") ||
       ""
 
-  config :cadence, :otel_metrics,
+  config :cadence_platform, :otel_metrics,
     enabled: true,
     endpoint: metrics_endpoint,
     headers: parse_headers.(headers),
@@ -216,7 +216,7 @@ if config_env() != :test and is_binary(logs_endpoint) do
       System.get_env("OTEL_EXPORTER_OTLP_HEADERS") ||
       ""
 
-  config :cadence, :otel_logs,
+  config :cadence_platform, :otel_logs,
     enabled: true,
     endpoint: logs_endpoint,
     headers: parse_headers.(headers),
@@ -232,11 +232,11 @@ admin_password = System.get_env("CADENCE_ADMIN_PASSWORD")
 
 case {admin_email, admin_password} do
   {nil, nil} ->
-    config :cadence, :environment_admin, enabled: false
+    config :cadence_platform, :environment_admin, enabled: false
 
   {email, password}
   when is_binary(email) and email != "" and is_binary(password) and password != "" ->
-    config :cadence, :environment_admin,
+    config :cadence_platform, :environment_admin,
       enabled: true,
       email: email,
       display_name: System.get_env("CADENCE_ADMIN_DISPLAY_NAME", "Cadence Administrator"),
@@ -263,7 +263,7 @@ case System.get_env("CADENCE_DATA_SOURCE_CREDENTIAL_ENV_PROFILES") ||
   encoded_profiles ->
     case Jason.decode(encoded_profiles) do
       {:ok, profiles} when is_map(profiles) ->
-        config :cadence,
+        config :cadence_platform,
                :data_source_credentials,
                material_resolver:
                  {Cadence.Management.DataSourceCredentials.SecretMaterialResolver, :resolve},
@@ -295,7 +295,7 @@ if config_env() == :prod do
     System.get_env("POOL_SIZE", "10")
     |> String.to_integer()
 
-  config :cadence, Cadence.Platform.Repo,
+  config :cadence_platform, Cadence.Platform.Repo,
     url: database_url,
     pool_size: pool_size
 
@@ -323,19 +323,13 @@ if config_env() == :prod do
     server: true
 end
 
-# #50: test values that change between runs (the partition, the OS pid) are runtime config, so the
-# compile-time config stays stable and switching MIX_TEST_PARTITION doesn't recompile everything.
-# The same block is in each project's runtime.exs (root, cadence, cadence_web, cadence_simulator),
-# because each project reads only its own.
+# #50: the test database and the per-run test values are shared by every project (S0 design 2.4).
 if config_env() == :test do
-  partition = System.get_env("MIX_TEST_PARTITION", "")
-
-  config :cadence, Cadence.Platform.Repo, database: "cadence_test#{partition}"
-
-  config :cadence, :ingress_journal,
-    base_path:
-      Path.join(
-        System.tmp_dir!(),
-        "cadence-ingress-journal-test-#{System.pid()}-#{System.get_env("MIX_TEST_PARTITION", "0")}"
-      )
+  # runtime.exs cannot import_config: read the shared file and apply what it sets.
+  for {app, opts} <-
+        Config.Reader.read!(Path.expand("../../../config/test_partition.exs", __DIR__),
+          env: :test
+        ) do
+    config app, opts
+  end
 end

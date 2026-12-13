@@ -118,10 +118,15 @@ defmodule Cadence.Platform.Administration.PlatformNamesTest do
   end
 
   test "only the administration modules (Platform and Reads) call PlatformNames or PlatformDirectory.display_names" do
-    lib = Path.expand("../../../../../lib", __DIR__)
+    # The Platform layer is its own app: scan its lib too.
+    libs = [
+      Path.expand("../../../../../lib", __DIR__),
+      Path.expand("../../../../../../cadence_platform/lib", __DIR__)
+    ]
 
     callers =
-      for file <- Path.wildcard(Path.join(lib, "**/*.ex")),
+      for lib <- libs,
+          file <- Path.wildcard(Path.join(lib, "**/*.ex")),
           File.read!(file) =~ ~r/PlatformNames\.display_names|PlatformDirectory\.display_names/,
           do: Path.relative_to(file, lib)
 

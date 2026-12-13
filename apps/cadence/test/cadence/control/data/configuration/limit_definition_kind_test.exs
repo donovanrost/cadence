@@ -9,6 +9,8 @@ defmodule Cadence.Data.Configuration.LimitDefinitionKindTest do
 
   import Cadence.ConfigurationFixtures
 
+  import Cadence.ActivationGovernanceFixtures, only: [with_approval_required: 1]
+
   alias Cadence.Control.Configuration
   alias Cadence.Control.Configuration.LimitDefinitionKind, as: ConfigKind
   alias Cadence.Data.Alarms.EpisodeRow

@@ -3,6 +3,8 @@ defmodule Cadence.Management.Comms.FramingDriftTest do
 
   import Cadence.ConfigurationFixtures
 
+  import Cadence.ActivationGovernanceFixtures, only: [with_approval_required: 1]
+
   alias Cadence.Control.Configuration
   alias Cadence.Management.Comms.FramingDrift
   alias Cadence.Reads.Readiness

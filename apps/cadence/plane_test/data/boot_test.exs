@@ -12,7 +12,7 @@ defmodule Cadence.Data.BootTest do
   alias Cadence.TestSupport.NotRunning
 
   setup_all do
-    for app <- Application.spec(:cadence, :applications) -- [:cadence] do
+    for app <- Application.spec(:cadence, :applications) -- [:cadence, :cadence_platform] do
       {:ok, _started} = Application.ensure_all_started(app)
     end
 
@@ -20,7 +20,9 @@ defmodule Cadence.Data.BootTest do
   end
 
   test "starts Data with Platform, without Management, Control or Reads" do
-    start_supervised!(Cadence.Platform.Supervisor)
+    # Platform is its own application (AP): started here, stopped with the test.
+    {:ok, _started} = Application.ensure_all_started(:cadence_platform)
+    on_exit(fn -> Application.stop(:cadence_platform) end)
     assert is_pid(Process.whereis(Cadence.Platform.Supervisor))
     start_supervised!(Cadence.Data.Runtime.Supervisor)
     assert is_pid(Process.whereis(Cadence.Data.Runtime.Supervisor))

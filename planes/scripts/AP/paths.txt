@@ -1,0 +1,7 @@
+apps/cadence/lib/cadence/platform	apps/cadence_platform/lib/cadence/platform
+apps/cadence/priv/repo/platform	apps/cadence_platform/priv/repo/platform
+apps/cadence/test/cadence/platform	apps/cadence_platform/test/cadence/platform
+apps/cadence/test/support/platform	apps/cadence_platform/test/support/platform
+apps/cadence/plane_test/platform/boot_test.exs	apps/cadence_platform/test/cadence/platform/boot_test.exs
+apps/cadence/lib/mix/tasks/cadence.architecture.check.ex	apps/cadence_platform/lib/mix/tasks/cadence.architecture.check.ex
+apps/cadence/lib/mix/tasks/cadence.db.migrate.ex	apps/cadence_platform/lib/mix/tasks/cadence.db.migrate.ex

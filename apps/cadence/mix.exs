@@ -50,6 +50,7 @@ defmodule Cadence.MixProject do
       # override: the libraries depend on it too, and a dependency's own Mix.env() is :prod.
       {:cadence_catalog, path: "../../packages/cadence_catalog", env: Mix.env(), override: true},
       {:cadence_flight_types, path: "../../packages/cadence_flight_types"},
+      {:cadence_platform, path: "../cadence_platform", env: Mix.env()},
       {:cadence_semantics, path: "../../packages/cadence_semantics"},
       {:ccsds, path: "../../packages/ccsds"},
       # SGP4 and the pass search for predicted passes (#891).
@@ -72,7 +73,10 @@ defmodule Cadence.MixProject do
 
   defp aliases do
     [
-      "db.setup.test": ["ecto.create --quiet", "cadence.db.migrate --quiet"],
+      "db.setup.test": [
+        "ecto.create --quiet -r Cadence.Platform.Repo",
+        "cadence.db.migrate --quiet"
+      ],
       test: [&run_tests/1]
     ]
   end

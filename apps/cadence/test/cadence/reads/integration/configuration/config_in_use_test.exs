@@ -6,6 +6,8 @@ defmodule Cadence.Integration.Configuration.ConfigInUseTest do
   use Cadence.DataCase, async: false
 
   import Cadence.ConfigurationFixtures
+
+  import Cadence.ActivationGovernanceFixtures, only: [with_approval_required: 1]
   import ExUnit.CaptureLog
 
   alias Cadence.Control.Contacts

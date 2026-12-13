@@ -2,6 +2,8 @@ defmodule Cadence.Management.Configuration.ConfigKindsTest do
   use Cadence.DataCase, async: false
 
   import Cadence.ConfigurationFixtures
+
+  import Cadence.ActivationGovernanceFixtures, only: [with_approval_required: 1]
   import Cadence.ReadyProviderFixtures
 
   alias Cadence.Control.Configuration

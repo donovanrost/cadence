@@ -117,9 +117,9 @@ jobs:
               - "scripts/ci/{source_index,tune_postgres}.sh"
               - "mise.toml"
               - "mix.{exs,lock}"
-              - "apps/{cadence,cadence_web,cadence_simulator}/mix.{exs,lock}"
-              - "config/{config,dev,runtime}.exs"
-              - "apps/{cadence,cadence_web,cadence_simulator}/config/{config,dev,runtime}.exs"
+              - "apps/{cadence_platform,cadence,cadence_web,cadence_simulator}/mix.{exs,lock}"
+              - "config/{config,dev,runtime,test_partition}.exs"
+              - "apps/{cadence_platform,cadence,cadence_web,cadence_simulator}/config/{config,dev,runtime}.exs"
               - "dev/reflect_orbital_simulator.exs"
               - "dev/reflect_orbital/{fixture,configuration,activation,live_contacts}.exs"
               - "dev/seed/**"
@@ -200,7 +200,7 @@ jobs:
       # here as soon as the first lands (#767/#769 on 11-26).
       - name: Migration versions are unique and follow the baselines
         if: ${{ !cancelled() }}
-        # Per-layer migration directories (apps/cadence/priv/repo/<layer>/migrations) share one
+        # Per-layer migration directories (apps/<app>/priv/repo/<layer>/migrations) share one
         # version space: unique across all of them, and every migration that is not one of the five
         # layer baselines (20261213000001..05) sorts after them.
         run: |
@@ -332,6 +332,11 @@ jobs:
       - uses: ./.github/actions/setup-cadence
         with:
           node: "false"
+      # The Platform app's own suite, on its own database (cadence_test_platform_<partition>): no
+      # higher layer's schema exists there. The layers still in apps/cadence follow.
+      - name: Platform app, mix test --partitions 2
+        working-directory: apps/cadence_platform
+        run: mix test --partitions 2 --slowest-modules 10
       - name: mix test --partitions 2
         working-directory: apps/cadence
         run: mix test --partitions 2 --slowest-modules 10

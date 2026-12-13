@@ -12,6 +12,8 @@
 !apps/cadence_simulator/config/**
 !apps/cadence_simulator/lib/
 !apps/cadence_simulator/lib/**
+!apps/cadence_platform/
+!apps/cadence_platform/**
 !apps/cadence/
 !apps/cadence/**
 !apps/cadence_web/

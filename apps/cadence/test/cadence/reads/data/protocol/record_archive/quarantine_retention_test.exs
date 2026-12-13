@@ -13,8 +13,8 @@ defmodule Cadence.Data.Protocol.RecordArchive.Quarantine.RetentionTest do
   @days 37
 
   setup do
-    saved = Application.get_env(:cadence, :retention)
-    Application.put_env(:cadence, :retention, protocol_archive_days: 30)
+    saved = Application.get_env(:cadence_platform, :retention)
+    Application.put_env(:cadence_platform, :retention, protocol_archive_days: 30)
     on_exit(fn -> restore(saved) end)
 
     mission = "mission-quarantine-retention-#{System.unique_integer([:positive])}"
@@ -22,8 +22,8 @@ defmodule Cadence.Data.Protocol.RecordArchive.Quarantine.RetentionTest do
     %{mission: mission}
   end
 
-  defp restore(nil), do: Application.delete_env(:cadence, :retention)
-  defp restore(value), do: Application.put_env(:cadence, :retention, value)
+  defp restore(nil), do: Application.delete_env(:cadence_platform, :retention)
+  defp restore(value), do: Application.put_env(:cadence_platform, :retention, value)
 
   defp ago(days), do: DateTime.add(@now, -days * 86_400 + 60, :second)
 
@@ -129,7 +129,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.Quarantine.RetentionTest do
   end
 
   test "the retention is the archive's and the margin is configurable", c do
-    Application.put_env(:cadence, :retention,
+    Application.put_env(:cadence_platform, :retention,
       protocol_archive_days: 10,
       quarantine_review_days: 2
     )

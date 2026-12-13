@@ -68,9 +68,9 @@ defmodule Cadence.Control.DataSourceWritesTest do
   end
 
   test "register-source can't select another organization's credential profile" do
-    previous = Application.get_env(:cadence, :data_source_credentials)
+    previous = Application.get_env(:cadence_platform, :data_source_credentials)
 
-    Application.put_env(:cadence, :data_source_credentials,
+    Application.put_env(:cadence_platform, :data_source_credentials,
       env_material_profiles: %{
         "other_org_questdb" => %{"organization_id" => "org-someone-else", "password_env" => "X"}
       }
@@ -78,8 +78,8 @@ defmodule Cadence.Control.DataSourceWritesTest do
 
     on_exit(fn ->
       if previous,
-        do: Application.put_env(:cadence, :data_source_credentials, previous),
-        else: Application.delete_env(:cadence, :data_source_credentials)
+        do: Application.put_env(:cadence_platform, :data_source_credentials, previous),
+        else: Application.delete_env(:cadence_platform, :data_source_credentials)
     end)
 
     request =

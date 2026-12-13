@@ -1,8 +1,9 @@
 defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
   use Cadence.UnitCase, async: false
 
+  # The Platform layer is its own application (Cadence.Platform.Application), so its supervisor is
+  # not a child of the root supervisor; the layers still in this app are.
   @plane_supervisors [
-    Cadence.Platform.Supervisor,
     Cadence.Data.Runtime.Supervisor,
     Cadence.Control.Supervisor,
     Cadence.Reads.Supervisor,
@@ -24,6 +25,8 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
       |> Enum.map(fn {id, _pid, _type, _modules} -> id end)
 
     assert Enum.all?(@plane_supervisors, &(&1 in child_ids))
+    refute Cadence.Platform.Supervisor in child_ids
+    assert is_pid(Process.whereis(Cadence.Platform.Supervisor))
   end
 
   test "control and data supervisors restart independently" do

@@ -764,10 +764,10 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
   def restore_config(key, value), do: Application.put_env(:cadence_simulator, key, value)
 
   def restore_cadence_credentials(nil),
-    do: Application.delete_env(:cadence, :ground_network_credentials)
+    do: Application.delete_env(:cadence_platform, :ground_network_credentials)
 
   def restore_cadence_credentials(value),
-    do: Application.put_env(:cadence, :ground_network_credentials, value)
+    do: Application.put_env(:cadence_platform, :ground_network_credentials, value)
 
   def free_port do
     {:ok, socket} = :gen_tcp.listen(0, [:binary, active: false, reuseaddr: true])

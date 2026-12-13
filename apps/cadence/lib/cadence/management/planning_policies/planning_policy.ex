@@ -164,7 +164,6 @@ defmodule Cadence.Management.PlanningPolicies.PlanningPolicy do
            version.content_sha256,
            comment
          ) do
-      {:ok, policy} -> {:ok, policy}
       {:ok, policy, _version, _approval} -> {:ok, policy}
       {:error, _reason} = error -> error
     end

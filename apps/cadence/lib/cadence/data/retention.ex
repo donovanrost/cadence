@@ -3,7 +3,7 @@ defmodule Cadence.Data.Retention do
   Data's retention decisions: how long the stores keep what they hold, and how far back a journal
   stream can still be replayed from.
 
-  The settings come from `Cadence.Platform.Retention.settings/0` (`config :cadence, :retention`)
+  The settings come from `Cadence.Platform.Retention.settings/0` (`config :cadence_platform, :retention`)
   and from Data's own keys: `:telemetry_observation_retention`'s `retention_days` (30, the same
   setting QuestDB's day-partition retention uses) and `:ingress_journal`'s
   `completed_stream_retention_ms` (72 h). The archives' windows default to the observation
