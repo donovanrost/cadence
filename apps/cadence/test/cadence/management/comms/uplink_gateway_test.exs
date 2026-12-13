@@ -11,8 +11,8 @@ defmodule Cadence.Management.Comms.UplinkGatewayTest do
 
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
-  alias Cadence.ContactPlanning.ContactOpportunitySnapshot
   alias Cadence.Contacts.{PathTemplateStore, UplinkLegs}
+  alias Cadence.Management.ContactPlanning.ContactOpportunitySnapshot
   alias Cadence.Management.Providers
   alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Management.Spacecraft

@@ -5,7 +5,7 @@ defmodule Cadence.Reads.ContactPlanOverview.Demand do
   version leaves unmet (what an approver must acknowledge).
   """
 
-  alias Cadence.ContactPlanning.{ContactOpportunitySnapshot, ContactPlanVersion}
+  alias Cadence.Management.ContactPlanning.{ContactOpportunitySnapshot, ContactPlanVersion}
   alias Cadence.Management.Contacts
   alias Cadence.Reads.PlanMeasures
 

@@ -5,7 +5,7 @@ defmodule Cadence.Reads.PlanApproval do
   (`exceptions`, DECISIONS #28).
   """
 
-  alias Cadence.ContactPlanning.ContactPlanApprovals
+  alias Cadence.Management.ContactPlanning.ContactPlanApprovals
 
   @spec latest(binary(), binary(), binary(), pos_integer()) :: map() | nil
   def latest(organization_id, mission_id, plan_id, version) do

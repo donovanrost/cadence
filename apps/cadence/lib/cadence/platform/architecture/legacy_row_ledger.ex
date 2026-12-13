@@ -37,33 +37,33 @@ defmodule Cadence.Platform.Architecture.LegacyRowLedger do
   @management_contacts_context [
     "lib/cadence/management/contacts.ex",
     "lib/cadence/management/contacts/",
-    "lib/cadence/contact_planning/automation_grants.ex",
+    "lib/cadence/management/contact_planning/automation_grants.ex",
     # #283: the grant proposal, review and decision modules, with the grants they review.
-    "lib/cadence/contact_planning/automation_grant_review.ex",
-    "lib/cadence/contact_planning/automation_grant_decisions.ex",
-    "lib/cadence/contact_planning/grant_separation.ex",
-    "lib/cadence/contact_planning/grant_narrowing.ex",
-    "lib/cadence/contact_planning/grant_operations.ex",
+    "lib/cadence/management/contact_planning/automation_grant_review.ex",
+    "lib/cadence/management/contact_planning/automation_grant_decisions.ex",
+    "lib/cadence/management/contact_planning/grant_separation.ex",
+    "lib/cadence/management/contact_planning/grant_narrowing.ex",
+    "lib/cadence/management/contact_planning/grant_operations.ex",
     # #499: the suspension a tightening of the approval setting makes, with the grants it suspends.
-    "lib/cadence/contact_planning/grant_suspension.ex",
-    "lib/cadence/contact_planning/contact_plan_approvals.ex",
-    "lib/cadence/contact_planning/contact_plans.ex",
-    "lib/cadence/contact_planning/contact_requirement_templates.ex",
-    "lib/cadence/contact_planning/contact_requirements.ex",
-    "lib/cadence/contact_planning/requirement_listing.ex",
-    "lib/cadence/contact_planning/fleet_planning_policies.ex",
-    "lib/cadence/contact_planning/fleet_planning_runs.ex",
-    "lib/cadence/contact_planning/repair_links.ex",
-    "lib/cadence/contact_planning/fleet_start_inputs.ex",
-    "lib/cadence/contact_planning/planner.ex"
+    "lib/cadence/management/contact_planning/grant_suspension.ex",
+    "lib/cadence/management/contact_planning/contact_plan_approvals.ex",
+    "lib/cadence/management/contact_planning/contact_plans.ex",
+    "lib/cadence/management/contact_planning/contact_requirement_templates.ex",
+    "lib/cadence/management/contact_planning/contact_requirements.ex",
+    "lib/cadence/management/contact_planning/requirement_listing.ex",
+    "lib/cadence/management/contact_planning/fleet_planning_policies.ex",
+    "lib/cadence/management/contact_planning/fleet_planning_runs.ex",
+    "lib/cadence/management/contact_planning/repair_links.ex",
+    "lib/cadence/management/contact_planning/fleet_start_inputs.ex",
+    "lib/cadence/control/contact_planning/planner.ex"
   ]
   @control_contacts_context @contacts_context ++
                               [
                                 "lib/cadence/control/contacts.ex",
                                 "lib/cadence/control/contacts/",
-                                "lib/cadence/contact_planning/contact_plan_executions.ex",
-                                "lib/cadence/contact_planning/booking_outcomes.ex",
-                                "lib/cadence/contact_planning/fleet_automation_actions.ex"
+                                "lib/cadence/control/contact_planning/contact_plan_executions.ex",
+                                "lib/cadence/control/contact_planning/booking_outcomes.ex",
+                                "lib/cadence/control/contact_planning/fleet_automation_actions.ex"
                               ]
   @limits_context ["lib/cadence/data/limits.ex", "lib/cadence/data/limits/"]
   @jobs_context ["lib/cadence/platform/jobs.ex", "lib/cadence/jobs/"]

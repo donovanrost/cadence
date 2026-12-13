@@ -11,10 +11,11 @@ defmodule Cadence.Reads.ContactPlanOverview do
 
   alias Cadence.Management.Comms.StationRefs
 
-  alias Cadence.ContactPlanning.{
+  alias Cadence.Control.ContactPlanning.ContactPlanExecutions
+
+  alias Cadence.Management.ContactPlanning.{
     ContactOpportunitySnapshot,
     ContactPlan,
-    ContactPlanExecutions,
     ContactPlanVersion,
     FleetPlanningRuns,
     PlanSupersession,

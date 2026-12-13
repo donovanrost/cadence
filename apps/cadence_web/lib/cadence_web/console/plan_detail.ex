@@ -4,7 +4,7 @@ defmodule CadenceWeb.Console.PlanDetail do
   send-back), so they all carry the same keys. Contract: docs/apogee/api/scheduling.md.
   """
 
-  alias Cadence.ContactPlanning.RepairChain
+  alias Cadence.Control.ContactPlanning.RepairChain
   alias Cadence.Control.{PlanConfirmation, Scheduling}
   alias Cadence.Control.PlanSkippedPasses
   alias Cadence.Reads.PlanRepairHeader

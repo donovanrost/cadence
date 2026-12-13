@@ -10,7 +10,8 @@ defmodule Cadence.Reads.PlanRepairHeader do
   when none are left or nothing is lost to repair. `cause` is nil for now (U76 words that case).
   """
 
-  alias Cadence.ContactPlanning.{FleetPlanningPolicies, FleetRepairs, RepairChain}
+  alias Cadence.Control.ContactPlanning.{FleetRepairs, RepairChain}
+  alias Cadence.Management.ContactPlanning.FleetPlanningPolicies
 
   @spec for_plan(binary(), binary(), binary(), DateTime.t()) :: map() | nil
   def for_plan(organization_id, mission_id, plan_id, %DateTime{} = now) do

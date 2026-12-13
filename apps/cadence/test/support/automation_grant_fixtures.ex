@@ -6,7 +6,7 @@ defmodule Cadence.AutomationGrantFixtures do
   """
   import ExUnit.Assertions
 
-  alias Cadence.ContactPlanning.FleetPlanningPolicies
+  alias Cadence.Management.ContactPlanning.FleetPlanningPolicies
 
   alias Cadence.Platform.Accounts.{
     OrganizationMembership,

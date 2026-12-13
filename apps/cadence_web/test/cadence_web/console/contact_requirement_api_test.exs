@@ -2,7 +2,7 @@ defmodule CadenceWeb.Console.ContactRequirementAPITest do
   @moduledoc "BACKLOG 8g: console one-off contact requirements (list, show, schema, writes)."
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.ContactPlanning.ContactRequirements
+  alias Cadence.Management.ContactPlanning.ContactRequirements
   alias Cadence.Platform.Auth
   alias CadenceWeb.TestFixtures
 

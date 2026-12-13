@@ -4,8 +4,8 @@ defmodule CadenceWeb.Console.ContactChangesTest do
   import Phoenix.ChannelTest, except: [connect: 2, connect: 3]
   require Phoenix.ChannelTest
 
-  alias Cadence.ContactPlanning.PlanUpdates
   alias Cadence.Contacts.ScheduledContact
+  alias Cadence.Management.ContactPlanning.PlanUpdates
   alias Cadence.Platform.ScopedReadUpdates
   alias CadenceWeb.Console.ContactChanges
   alias CadenceWeb.ConsoleSocket

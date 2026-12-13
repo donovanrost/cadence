@@ -9,7 +9,7 @@ defmodule Cadence.Reads.PlanRounds do
     first round.
   """
 
-  alias Cadence.ContactPlanning.PlanSubmissions
+  alias Cadence.Management.ContactPlanning.PlanSubmissions
   alias Cadence.Platform.Accounts.ActorRef
   alias Cadence.Reads.PlanApproval
 

@@ -10,7 +10,7 @@ defmodule Cadence.Control.PlanningRequirements do
 
   alias Cadence.Platform.Auth.Scope
 
-  alias Cadence.ContactPlanning.{
+  alias Cadence.Management.ContactPlanning.{
     ContactRequirements,
     ContactRequirementTemplates,
     ContactRequirementVersion,

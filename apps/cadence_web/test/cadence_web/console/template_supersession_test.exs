@@ -5,7 +5,7 @@ defmodule CadenceWeb.Console.TemplateSupersessionTest do
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
 
-  alias Cadence.ContactPlanning.{
+  alias Cadence.Management.ContactPlanning.{
     ContactPlans,
     ContactRequirements,
     ContactRequirementTemplates,

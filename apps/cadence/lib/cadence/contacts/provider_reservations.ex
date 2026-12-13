@@ -13,8 +13,8 @@ defmodule Cadence.Contacts.ProviderReservations do
   alias Ecto.Changeset
   alias Ecto.Multi
 
-  alias Cadence.ContactPlanning.BookingOutcomes
   alias Cadence.Contacts
+  alias Cadence.Control.ContactPlanning.BookingOutcomes
   alias Cadence.Management.Comms.{Transport, TransportStore}
 
   alias Cadence.Contacts.{

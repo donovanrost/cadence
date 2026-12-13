@@ -10,8 +10,8 @@ defmodule CadenceWeb.Console.ContactPlanApproveHardeningTest do
 
   import Ecto.Query
 
-  alias Cadence.ContactPlanning.{ContactPlanApprovals, ContactPlans, PlanOperations}
   alias Cadence.Control.Scheduling
+  alias Cadence.Management.ContactPlanning.{ContactPlanApprovals, ContactPlans, PlanOperations}
   alias Cadence.Platform.Accounts.OrganizationMembershipRow
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo

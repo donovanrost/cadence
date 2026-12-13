@@ -3,7 +3,7 @@ defmodule Cadence.Reads.RequirementLabelsTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.ContactPlanExecutionFixtures, as: Plan
-  alias Cadence.ContactPlanning.{ContactRequirements, ContactRequirementTemplates}
+  alias Cadence.Management.ContactPlanning.{ContactRequirements, ContactRequirementTemplates}
   alias Cadence.Reads.{PassBooking, RequirementLabels}
 
   test "a plain requirement is named by its rule; a pass booked from the plan gets its day" do

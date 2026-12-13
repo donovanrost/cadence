@@ -4,12 +4,8 @@ defmodule Cadence.Control.Contacts do
   alias Cadence.Management.Comms.{ListenClaims, StationRefs}
   alias Cadence.Platform.Auth.{Policy, Scope}
 
-  alias Cadence.ContactPlanning.{
-    ConfirmationWindow,
-    ContactPlanExecutionItem,
-    ContactPlanExecutions,
-    FleetRunLock
-  }
+  alias Cadence.Control.ContactPlanning.{ContactPlanExecutionItem, ContactPlanExecutions}
+  alias Cadence.Management.ContactPlanning.{ConfirmationWindow, FleetRunLock}
 
   alias Cadence.Contacts.{
     ContactStore,
@@ -23,8 +19,8 @@ defmodule Cadence.Control.Contacts do
 
   alias Cadence.Data.Runtime.Contacts, as: RuntimeContacts
   alias Cadence.Data.Runtime.RealizedContactRuntimeSpec
+  alias Cadence.Management.ContactPlanning.Contracts.ApprovedContactPlan
   alias Cadence.Management.Contacts, as: ManagementContacts
-  alias Cadence.Management.Contacts.ApprovedContactPlan
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.ResolutionEvidence

@@ -6,8 +6,8 @@ defmodule CadenceWeb.Console.PassController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.ContactPlanning.RepairChain
   alias Cadence.Contacts.{ProviderChangeAttention, ScheduleCommands}
+  alias Cadence.Control.ContactPlanning.RepairChain
   alias Cadence.Control.{Contacts, UplinkReadiness}
   alias Cadence.Management.Providers
   alias Cadence.Platform.Accounts.MemberNames
