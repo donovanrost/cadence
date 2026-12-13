@@ -1,8 +1,8 @@
 defmodule Cadence.Contacts.KnownAtom do
   @moduledoc false
 
-  alias Cadence.Capabilities.Registry, as: CapabilityRegistry
   alias Cadence.Capability.Descriptor
+  alias Cadence.Data.Capabilities.Registry, as: CapabilityRegistry
   alias Cadence.Data.ProviderAdapters.Registry, as: ProviderAdapterRegistry
 
   @directions %{

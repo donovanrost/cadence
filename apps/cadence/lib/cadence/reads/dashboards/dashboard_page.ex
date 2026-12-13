@@ -11,9 +11,9 @@ defmodule Cadence.Reads.Dashboards.DashboardPage do
   when it names a spacecraft of this mission.
   """
   alias Cadence.Dashboards.{DashboardSummary, Documents}
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Reads.Dashboards.Workspace
-  alias Cadence.SpacecraftStore
 
   @max_scope_options 1_000
 

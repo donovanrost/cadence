@@ -15,9 +15,10 @@ defmodule Cadence.Reads.Passes do
   need a live provider search per spacecraft.
   """
 
-  alias Cadence.Comms.{GroundStationStore, StationRefs}
   alias Cadence.Contacts.{PassWindows, ProviderReservation, RealizedContact}
   alias Cadence.Control.Contacts
+  alias Cadence.Management.Comms.{GroundStationStore, StationRefs}
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.{HandStartedPasses, PassEnders, PassListenerOverlap, WindowCursor}
   alias Cadence.Reads.{PassGeometry, PassRow}
 
@@ -301,7 +302,7 @@ defmodule Cadence.Reads.Passes do
     ids = for r <- reservations, is_binary(r.spacecraft_id), do: r.spacecraft_id
 
     {:ok, spacecraft} =
-      Cadence.SpacecraftStore.fetch_spacecrafts_in_batches(organization_id, mission_id, ids)
+      SpacecraftStore.fetch_spacecrafts_in_batches(organization_id, mission_id, ids)
 
     window
     |> Map.merge(%{

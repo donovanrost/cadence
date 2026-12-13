@@ -6,7 +6,7 @@ defmodule Cadence.Management.MissionModels.CompositionsTest do
 
   import Ecto.Query
 
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
 
   alias Cadence.Management.MissionModels.{CompositionRow, Compositions, EffectiveRevisionRow}
 

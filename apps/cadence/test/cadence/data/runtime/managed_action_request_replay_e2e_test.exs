@@ -19,15 +19,17 @@ defmodule Cadence.Data.Runtime.ManagedActionRequestReplayE2ETest do
     CapabilityInstance
   }
 
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+
   alias Cadence.Management.Governance
 
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.ManagedRecords.{ManagedActionRequestRow, ManagedCapabilityRecordRow}
   alias Cadence.Data.Runtime.{PartitionKey, PartitionOwner}
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.ReplayId
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation
 
@@ -199,7 +201,7 @@ defmodule Cadence.Data.Runtime.ManagedActionRequestReplayE2ETest do
 
   defp persist_source_endpoint(mission_id) do
     {:ok, _} =
-      Cadence.SpacecraftStore.persist_spacecraft(
+      SpacecraftStore.persist_spacecraft(
         Spacecraft.new(%{
           spacecraft_id: "sc-alpha",
           mission_id: mission_id,

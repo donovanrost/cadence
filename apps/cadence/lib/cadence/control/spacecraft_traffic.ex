@@ -11,7 +11,7 @@ defmodule Cadence.Control.SpacecraftTraffic do
 
   alias Cadence.Commanding.RequestActivity
   alias Cadence.Contacts.ReservationActivity
-  alias Cadence.SourceEndpoints
+  alias Cadence.Management.SourceEndpoints
 
   @spec with_traffic(binary(), binary(), [binary()]) :: MapSet.t()
   def with_traffic(_organization_id, _mission_id, []), do: MapSet.new()

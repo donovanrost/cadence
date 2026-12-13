@@ -17,11 +17,18 @@ defmodule Cadence.Control.ConfigUsers do
   - listening_now: open contacts (defined, active) on it.
   """
 
-  alias Cadence.Comms.{GroundStationStore, RoutingRuleStore, StationRefs, TransportStore}
   alias Cadence.Contacts.{OpenContacts, ReservationActivity}
-  alias Cadence.SourceEndpoints
-  alias Cadence.SpacecraftStore
-  alias Cadence.SpacecraftTypeStore
+
+  alias Cadence.Management.Comms.{
+    GroundStationStore,
+    RoutingRuleStore,
+    StationRefs,
+    TransportStore
+  }
+
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
 
   @listed 3
 

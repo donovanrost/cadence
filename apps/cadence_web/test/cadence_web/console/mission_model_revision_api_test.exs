@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.MissionModelRevisionAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Catalog
   alias Cadence.TestSupport.CatalogTestActor
   alias CadenceWeb.Console.Problem

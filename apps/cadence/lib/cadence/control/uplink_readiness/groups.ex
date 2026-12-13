@@ -11,7 +11,7 @@ defmodule Cadence.Control.UplinkReadiness.Groups do
   alias Cadence.Commanding.Groups.Waiting
   alias Cadence.Contacts.UplinkPasses
   alias Cadence.Control.UplinkReadiness
-  alias Cadence.SourceEndpoints
+  alias Cadence.Management.SourceEndpoints
 
   @spec for_command_groups(binary(), binary(), [binary()], keyword()) :: map()
   def for_command_groups(org, mission, group_ids, opts \\ []) do

@@ -6,9 +6,9 @@ defmodule Cadence.AlarmsTest do
   alias Cadence.Control.Alarms
   alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow, Episodes, Ground, Notify}
   alias Cadence.Data.Limits.Event
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.AlarmEpisodes
-  alias Cadence.Spacecraft
-  alias Cadence.SpacecraftStore
 
   setup do
     %{organization_id: org, mission_id: mission} = configuration_mission("alarms")

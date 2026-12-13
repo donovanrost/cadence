@@ -9,7 +9,7 @@ defmodule Cadence.Control.ActivationRequests.Refusals do
 
   alias Cadence.Control.Activations.Description
   alias Cadence.Management.Catalog.{FleetSnapshot, ModelRevisions}
-  alias Cadence.SpacecraftStore
+  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   @plain ~w(approved_activation_content_mismatch change_set_activation_stale
             mission_model_activation_manifest_required mission_model_comparison_report_required

@@ -1,10 +1,10 @@
 defmodule CadenceWeb.Console.ContactRuntimeAPITest do
   use CadenceWeb.ConnCase, async: false
 
+  alias Cadence.Management.SourceEndpoints
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.Platform.Organizations
-  alias Cadence.SourceEndpoints
   alias CadenceWeb.{MissionReadModelFixtures, TestFixtures}
 
   setup %{conn: conn} do

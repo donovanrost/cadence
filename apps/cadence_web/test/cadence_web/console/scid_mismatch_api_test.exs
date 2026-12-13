@@ -8,7 +8,9 @@ defmodule CadenceWeb.Console.ScidMismatchAPITest do
 
   alias Cadence.Contacts
   alias Cadence.Contacts.RealizedContact
-  alias Cadence.{ProviderChangeFixtures, Spacecraft, SpacecraftStore}
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.ProviderChangeFixtures
   alias CadenceWeb.TestFixtures
 
   setup do

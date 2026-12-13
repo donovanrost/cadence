@@ -6,8 +6,8 @@ defmodule Cadence.FleetRevisionFixtures do
   """
 
   alias Cadence.Activations.{BindingSetActivation, BindingSetActivationRow}
-  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.Spacecraft.ConfigurationInput
   alias Cadence.Platform.Repo
 
   @doc """
@@ -54,7 +54,7 @@ defmodule Cadence.FleetRevisionFixtures do
     %{
       "catalog_revision_id" => "catalog",
       "commanding_enabled" => false,
-      "document" => %{SpacecraftConfigurationInput.empty() | "catalog_revision_id" => "catalog"},
+      "document" => %{ConfigurationInput.empty() | "catalog_revision_id" => "catalog"},
       "mission_model" => %{"revision_id" => revision},
       "source_endpoint_ids" => ["source-#{id}"]
     }

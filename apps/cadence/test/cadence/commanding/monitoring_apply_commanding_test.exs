@@ -8,18 +8,21 @@ defmodule Cadence.Commanding.MonitoringApplyCommandingTest do
   """
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Applications.SpacecraftConfiguration.{Active, Drafts, Review}
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.CommandGroupFixtures
   alias Cadence.Commanding.Groups.GroupStore
   alias Cadence.Commanding.RequestValidation
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Commanding.{GroupDecision, GroupSubmission}
   alias Cadence.Control.Configuration
+  alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
   alias Cadence.Management.Activations
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.MissionModels
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Missions
   alias Cadence.Reads.CommandCatalog
   alias Cadence.Reads.CommandPreflight
@@ -78,8 +81,8 @@ defmodule Cadence.Commanding.MonitoringApplyCommandingTest do
     }
 
     # A commandable craft has a SCID; its managed endpoint carries the craft's (#1191).
-    {:ok, craft} = Cadence.SpacecraftStore.update_spacecraft(org, %{craft | scid: 1})
-    {:ok, _endpoint} = Cadence.SourceEndpoints.ensure_managed_source_endpoint(org, craft)
+    {:ok, craft} = SpacecraftStore.update_spacecraft(org, %{craft | scid: 1})
+    {:ok, _endpoint} = SourceEndpoints.ensure_managed_source_endpoint(org, craft)
     c = %{c | craft: craft}
 
     configure!(c)
@@ -229,7 +232,7 @@ defmodule Cadence.Commanding.MonitoringApplyCommandingTest do
     current = Drafts.snapshot(mission, c.craft)
 
     document =
-      Map.merge(SpacecraftConfigurationInput.empty(), %{
+      Map.merge(ConfigurationInput.empty(), %{
         "catalog_revision_id" => c.catalog,
         "telemetry_enabled" => true,
         "commanding_enabled" => true,

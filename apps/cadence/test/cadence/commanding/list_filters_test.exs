@@ -11,6 +11,7 @@ defmodule Cadence.Commanding.ListFiltersTest do
   alias Cadence.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.GroupSubmission
   alias Cadence.Management.MissionModels
+  alias Cadence.Management.SourceEndpoints
   alias Cadence.Reads.CommandPreflight
 
   setup do
@@ -29,7 +30,7 @@ defmodule Cadence.Commanding.ListFiltersTest do
     Map.merge(c, %{first: first, second: second, third: third, submit: submit})
   end
 
-  defp lane(craft), do: Cadence.SourceEndpoints.managed_source_endpoint_id(craft)
+  defp lane(craft), do: SourceEndpoints.managed_source_endpoint_id(craft)
 
   test "queue entries by lane, by state and by request", c do
     one = c.submit.(c.first)

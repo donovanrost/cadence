@@ -1,0 +1,20 @@
+# M2 Management: setup family. Prefix rules are safe: no library package shares these namespaces.
+Cadence.Comms.* -> Cadence.Management.Comms.*
+Cadence.Applications.* -> Cadence.Management.Applications.*
+Cadence.Extensions.* -> Cadence.Management.Extensions.*
+Cadence.SourceEndpoints.* -> Cadence.Management.SourceEndpoints.*
+# Desired-plus-applied projection joins control's generation state: a screen read, so Reads (DEC-M2-3).
+Cadence.Applications.SpacecraftConfiguration.TelemetryDecomProjection -> Cadence.Reads.Applications.TelemetryDecomConfigs
+# Reading and building from the active generation serves control (approval, generation, monitoring), DEC-M2-2.
+Cadence.Applications.SpacecraftConfiguration.Active -> Cadence.Control.SpacecraftConfiguration.Active
+Cadence.Applications.SpacecraftConfiguration.Review -> Cadence.Control.SpacecraftConfiguration.Review
+Cadence.Applications.SpacecraftConfiguration.Authors -> Cadence.Control.SpacecraftConfiguration.Authors
+# Spacecraft feature; the store folds into it (last segments kept so aliases do not collide).
+Cadence.Spacecraft.* -> Cadence.Management.Spacecraft.*
+Cadence.SpacecraftStore.* -> Cadence.Management.Spacecraft.SpacecraftStore.*
+Cadence.Catalog.SpacecraftConfigurationInput -> Cadence.Management.Spacecraft.ConfigurationInput
+# Spacecraft types feature (the struct stays a child; the feature has no top struct).
+Cadence.SpacecraftType.* -> Cadence.Management.SpacecraftTypes.SpacecraftType.*
+Cadence.SpacecraftTypeStore.* -> Cadence.Management.SpacecraftTypes.SpacecraftTypeStore.*
+# Capabilities remainder is the data plane's managed-application and transport-extension runtime (MAP: data).
+Cadence.Capabilities.* -> Cadence.Data.Capabilities.*

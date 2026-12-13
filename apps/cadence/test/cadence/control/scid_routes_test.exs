@@ -9,9 +9,9 @@ defmodule Cadence.Control.ScidRoutesTest do
 
   alias Cadence.Control.ScidRoutes, as: Builder
   alias Cadence.Data.Protocol.ScidRoutes
-  alias Cadence.SourceEndpoints
-  alias Cadence.Spacecraft
-  alias Cadence.SpacecraftStore
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   setup do
     suffix = Integer.to_string(System.unique_integer([:positive]))

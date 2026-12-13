@@ -7,9 +7,10 @@ defmodule Cadence.ContactPlanning.TemplateDaysTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.ContactPlanning.{ContactRequirements, ContactRequirementTemplates, TemplateDays}
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
-  alias Cadence.Spacecraft
 
   @org "org-template-days"
   @mission "mission-template-days"
@@ -20,7 +21,7 @@ defmodule Cadence.ContactPlanning.TemplateDaysTest do
     %{organization: organization} = persist_mission_scope(@org, @mission)
 
     {:ok, _} =
-      Cadence.SpacecraftStore.persist_spacecraft(
+      SpacecraftStore.persist_spacecraft(
         @org,
         Spacecraft.new(%{spacecraft_id: @spacecraft, mission_id: @mission, display_name: "Days"})
       )

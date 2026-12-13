@@ -47,13 +47,13 @@ config :cadence,
   activation_governance: [approval_required: true],
   # Mission change-set kinds (Cadence.Platform.ConfigKind), see docs/apogee/domain/change-sets.md.
   configuration_kinds: [
-    Cadence.Comms.ConfigKinds.GroundStation,
+    Cadence.Management.Comms.ConfigKinds.GroundStation,
     # Composition: provider-managed transports cross Ground Networks and Comms (comms parity 2).
     Cadence.Management.ConfigKinds.Transport,
-    Cadence.SourceEndpoints.ConfigKind,
-    Cadence.Spacecraft.ConfigKinds.Spacecraft,
-    Cadence.Spacecraft.ConfigKinds.SpacecraftProfile,
-    Cadence.Spacecraft.ConfigKinds.SpacecraftOverride,
+    Cadence.Management.SourceEndpoints.ConfigKind,
+    Cadence.Management.Spacecraft.ConfigKinds.Spacecraft,
+    Cadence.Management.Spacecraft.ConfigKinds.SpacecraftProfile,
+    Cadence.Management.Spacecraft.ConfigKinds.SpacecraftOverride,
     # App configuration through change sets (DECISIONS #77): derived telemetry points.
     Cadence.Management.Governance.DerivedTelemetryKind,
     # ... and limit definitions (DECISIONS #77, stage 2).
@@ -61,17 +61,17 @@ config :cadence,
     # The monitoring lane (ADR-020 P3, #451): a mission's limits and alarm rules.
     Cadence.Control.MonitoringPolicyKind,
     # A spacecraft's own extra routes (DECISIONS #3 per-spacecraft overrides; profile-routing.md §2.2).
-    Cadence.Comms.ConfigKinds.SpacecraftRoute,
+    Cadence.Management.Comms.ConfigKinds.SpacecraftRoute,
     # Derived: re-materializes profile routes after the ops above (finalize/3).
-    Cadence.Comms.ConfigKinds.SpacecraftRoutes,
+    Cadence.Management.Comms.ConfigKinds.SpacecraftRoutes,
     # Derived: framing compatibility HOLDs when the profile becomes framing authority.
-    Cadence.Comms.ConfigKinds.FramingCompatibility,
+    Cadence.Management.Comms.ConfigKinds.FramingCompatibility,
     # Derived: catalog compatibility HOLDs when spacecraft move to another catalog (#36/#65).
-    Cadence.Spacecraft.ConfigKinds.CatalogCompatibility,
+    Cadence.Management.Spacecraft.ConfigKinds.CatalogCompatibility,
     # Derived: commanding and telemetry switch HOLDs (L22).
-    Cadence.Spacecraft.ConfigKinds.SwitchCompatibility,
+    Cadence.Management.Spacecraft.ConfigKinds.SwitchCompatibility,
     # Derived: handled APIDs HOLDs (L22).
-    Cadence.Spacecraft.ConfigKinds.ApidCompatibility
+    Cadence.Management.Spacecraft.ConfigKinds.ApidCompatibility
   ],
   # Which spacecraft have had traffic, for the archive HOLD (#49/#50).
   spacecraft_traffic: Cadence.Control.SpacecraftTraffic,

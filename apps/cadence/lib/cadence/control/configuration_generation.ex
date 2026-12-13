@@ -27,13 +27,13 @@ defmodule Cadence.Control.ConfigurationGeneration do
   alias Cadence.Activations
   alias Cadence.Capability.Dispatch.BindingSet
 
-  alias Cadence.Applications.SpacecraftConfiguration.{
-    Active,
+  alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
+
+  alias Cadence.Management.Applications.SpacecraftConfiguration.{
     ApplicationInputs,
     Assignments,
     CatalogAuthority,
-    Drafts,
-    Review
+    Drafts
   }
 
   alias Cadence.Commanding.{Cancellation, RequestActivity}
@@ -54,12 +54,12 @@ defmodule Cadence.Control.ConfigurationGeneration do
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Governance
   alias Cadence.Management.MissionModels.CatalogApids
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft.SpacecraftStore.Overrides
+  alias Cadence.Management.SpacecraftTypes.SpacecraftType.Effective
   alias Cadence.Platform.ConfigurationSettings
   alias Cadence.Platform.Missions
-  alias Cadence.SourceEndpoints
-  alias Cadence.SpacecraftStore
-  alias Cadence.SpacecraftStore.Overrides
-  alias Cadence.SpacecraftType.Effective
 
   @framing_keys ~w(frame_size secondary_header_length ocf_length fecf)
 

@@ -1,6 +1,7 @@
 defmodule Cadence.ContactPlanning.PlanningResultPagesTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
 
@@ -13,7 +14,7 @@ defmodule Cadence.ContactPlanning.PlanningResultPagesTest do
   }
 
   alias Cadence.Management.Contacts.PlanningResults
-  alias Cadence.Spacecraft
+  alias Cadence.Management.Spacecraft
 
   @now ~U[2027-01-01 00:00:00Z]
   @hash String.duplicate("a", 64)
@@ -204,7 +205,7 @@ defmodule Cadence.ContactPlanning.PlanningResultPagesTest do
     craft = "craft-#{mission}"
 
     assert {:ok, _} =
-             Cadence.SpacecraftStore.persist_spacecraft(
+             SpacecraftStore.persist_spacecraft(
                org,
                Spacecraft.new(%{
                  spacecraft_id: craft,

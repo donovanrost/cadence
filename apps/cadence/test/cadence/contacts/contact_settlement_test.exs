@@ -8,11 +8,12 @@ defmodule Cadence.Contacts.ContactSettlementTest do
 
   import Ecto.Query
 
-  alias Cadence.Applications.TelemetryDecomFixtures
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Contacts
   alias Cadence.Data.Runtime
+  alias Cadence.Management.Applications.TelemetryDecomFixtures
   alias Cadence.Management.Governance
+  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   alias Cadence.Contacts.{
     ContactSettlement,
@@ -32,9 +33,9 @@ defmodule Cadence.Contacts.ContactSettlementTest do
   alias Cadence.Control.ProcessNamespace
 
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
   alias Cadence.OutageTelemetryWriter
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation
@@ -517,7 +518,7 @@ defmodule Cadence.Contacts.ContactSettlementTest do
         display_name: "SC settlement"
       })
 
-    {:ok, _} = Cadence.SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
+    {:ok, _} = SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
 
     {:ok, endpoint} =
       Cadence.SourceEndpointFixtures.persist(

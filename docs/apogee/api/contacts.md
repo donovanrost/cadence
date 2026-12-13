@@ -890,7 +890,7 @@ no need to poll.
 
 ## Station availability (S7)
 
-Over domain's `Cadence.Comms.StationAvailability` and `Cadence.Reads.StationImpact`
+Over domain's `Cadence.Management.Comms.StationAvailability` and `Cadence.Reads.StationImpact`
 (`docs/apogee/domain/station-availability.md`). Station ids are api's
 `GET /ground-stations` ids. Refetch on `invalidate` with `stations` (and `contacts`; every window
 change publishes both).

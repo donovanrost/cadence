@@ -8,10 +8,10 @@ defmodule Cadence.GroundNetworks.ProviderDeliveryCredentials do
   import Ecto.Query
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Comms.{Transport, TransportStore}
   alias Cadence.GroundNetworks.{MissionProviders, ProviderAccountGrants, ProviderAccounts}
   alias Cadence.GroundNetworks.{ProviderAudit, ProviderAuditEntry}
   alias Cadence.GroundNetworks.ProviderDeliveryCredentials.{CredentialRow, GenerationRow, Issuer}
+  alias Cadence.Management.Comms.{Transport, TransportStore}
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates

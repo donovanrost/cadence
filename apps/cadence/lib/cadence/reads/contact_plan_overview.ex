@@ -9,7 +9,7 @@ defmodule Cadence.Reads.ContactPlanOverview do
   and the latest end), since plans don't store a horizon.
   """
 
-  alias Cadence.Comms.StationRefs
+  alias Cadence.Management.Comms.StationRefs
 
   alias Cadence.ContactPlanning.{
     ContactOpportunitySnapshot,

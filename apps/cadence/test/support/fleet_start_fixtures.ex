@@ -1,10 +1,11 @@
 defmodule Cadence.FleetStartFixtures do
   @moduledoc false
   alias Cadence.ContactPlanning.{ContactRequirements, FleetPlanningPolicies}
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
   alias Cadence.PolicyReviewer
-  alias Cadence.Spacecraft
   @organization_id "org-fleet-start"
   @mission_id "mission-fleet-start"
   @spacecraft_id "craft-fleet-start"
@@ -21,7 +22,7 @@ defmodule Cadence.FleetStartFixtures do
         display_name: "Fleet craft"
       })
 
-    {:ok, _} = Cadence.SpacecraftStore.persist_spacecraft(@organization_id, craft)
+    {:ok, _} = SpacecraftStore.persist_spacecraft(@organization_id, craft)
     admin = scope(org, :organization_admin)
     member = scope(org, :member)
     {:ok, policy, version} = FleetPlanningPolicies.create(admin, @mission_id, policy_attrs())

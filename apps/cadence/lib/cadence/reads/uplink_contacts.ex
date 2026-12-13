@@ -14,11 +14,11 @@ defmodule Cadence.Reads.UplinkContacts do
   """
 
   alias Cadence.Commanding.Groups.Waiting
-  alias Cadence.Comms.StationRefs
   alias Cadence.Contacts.{OpenContacts, RealizedContact}
   alias Cadence.Control.UplinkReadiness.Groups
+  alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.ContactStart
-  alias Cadence.SpacecraftStore
 
   @spec load(binary(), binary(), [binary()]) :: map()
   def load(org, mission, spacecraft_ids) do

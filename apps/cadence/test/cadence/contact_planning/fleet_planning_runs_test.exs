@@ -1,6 +1,7 @@
 defmodule Cadence.ContactPlanning.FleetPlanningRunsTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
@@ -14,9 +15,9 @@ defmodule Cadence.ContactPlanning.FleetPlanningRunsTest do
 
   alias Cadence.Management.Contacts.Store.FleetPlanningRunRow
   alias Cadence.Management.Contacts.Store.FleetPlanningScoreDocumentRow
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.PolicyReviewer
-  alias Cadence.Spacecraft
 
   @organization_id "org-fleet-planning-runs"
   @mission_id "mission-fleet-planning-runs"
@@ -35,7 +36,7 @@ defmodule Cadence.ContactPlanning.FleetPlanningRunsTest do
       })
 
     assert {:ok, _spacecraft} =
-             Cadence.SpacecraftStore.persist_spacecraft(@organization_id, spacecraft)
+             SpacecraftStore.persist_spacecraft(@organization_id, spacecraft)
 
     admin_scope = scope(organization, :organization_admin)
     member_scope = scope(organization, :member)

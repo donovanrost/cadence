@@ -14,9 +14,10 @@ defmodule Cadence.TestSupport.TCPContactFixture do
   alias Cadence.Data.Runtime
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Management.Governance
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Repo
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation
@@ -71,7 +72,7 @@ defmodule Cadence.TestSupport.TCPContactFixture do
     spacecraft =
       Spacecraft.new(%{spacecraft_id: "sc-bp-" <> id, mission_id: mission_id, display_name: "BP"})
 
-    {:ok, _} = Cadence.SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
+    {:ok, _} = SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
 
     {:ok, endpoint} =
       Cadence.SourceEndpointFixtures.persist(

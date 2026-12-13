@@ -1,7 +1,8 @@
 defmodule CadenceWeb.Console.SourceEndpointRelayAPITest do
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.SpacecraftStore
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias CadenceWeb.{MissionReadModelFixtures, TestFixtures}
 
   @path "relay.origin_spacecraft_ids"
@@ -150,9 +151,9 @@ defmodule CadenceWeb.Console.SourceEndpointRelayAPITest do
   # #1191: the provider's name for a spacecraft lives on the endpoint its routes deliver to,
   # the managed one, and is set through the reviewed kind. Route ensure keeps it.
   test "a reviewed provider spacecraft reference is set on the managed endpoint and kept", c do
-    managed = Cadence.SourceEndpoints.managed_source_endpoint_id(c.delivery)
+    managed = SourceEndpoints.managed_source_endpoint_id(c.delivery)
     craft = SpacecraftStore.fetch_spacecraft(c.org, c.mission, c.delivery) |> elem(1)
-    {:ok, _} = Cadence.SourceEndpoints.ensure_managed_source_endpoint(c.org, craft)
+    {:ok, _} = SourceEndpoints.ensure_managed_source_endpoint(c.org, craft)
 
     staged = stage!(c, op(managed, "source_ref", "  EARENDIL-010  "))
     preview = request(c.author, set_path(c, staged) <> "/preview", %{}, 200)
@@ -173,8 +174,8 @@ defmodule CadenceWeb.Console.SourceEndpointRelayAPITest do
     assert read(c, managed)["source_ref"] == "EARENDIL-010"
 
     # Every route materialization re-ensures the managed endpoint; the reference survives.
-    {:ok, _} = Cadence.SourceEndpoints.ensure_managed_source_endpoint(c.org, craft)
-    :ok = Cadence.SourceEndpoints.ensure_managed_source_endpoints(c.org, c.mission, [craft])
+    {:ok, _} = SourceEndpoints.ensure_managed_source_endpoint(c.org, craft)
+    :ok = SourceEndpoints.ensure_managed_source_endpoints(c.org, c.mission, [craft])
     assert read(c, managed)["source_ref"] == "EARENDIL-010"
 
     assert %{"error" => %{"details" => %{"errors" => [%{"path" => "source_ref"}]}}} =
@@ -190,9 +191,9 @@ defmodule CadenceWeb.Console.SourceEndpointRelayAPITest do
   # on source_ref (the state the old seeded TT&C endpoints leave), never a failed write.
   test "a provider reference another endpoint of the spacecraft holds is refused on the field",
        c do
-    managed = Cadence.SourceEndpoints.managed_source_endpoint_id(c.delivery)
+    managed = SourceEndpoints.managed_source_endpoint_id(c.delivery)
     craft = SpacecraftStore.fetch_spacecraft(c.org, c.mission, c.delivery) |> elem(1)
-    {:ok, _} = Cadence.SourceEndpoints.ensure_managed_source_endpoint(c.org, craft)
+    {:ok, _} = SourceEndpoints.ensure_managed_source_endpoint(c.org, craft)
 
     # The fixture endpoint already holds "relay-rx" for this spacecraft: a NO-GO preview.
     duplicate = stage!(c, op(managed, "source_ref", "relay-rx"))
@@ -231,9 +232,9 @@ defmodule CadenceWeb.Console.SourceEndpointRelayAPITest do
   # #1194's move: one reviewed set clears the old endpoint's reference, then gives the same
   # reference to the managed endpoint. The order within the set makes it valid.
   test "one reviewed set moves a provider reference from an old endpoint to the managed one", c do
-    managed = Cadence.SourceEndpoints.managed_source_endpoint_id(c.delivery)
+    managed = SourceEndpoints.managed_source_endpoint_id(c.delivery)
     craft = SpacecraftStore.fetch_spacecraft(c.org, c.mission, c.delivery) |> elem(1)
-    {:ok, _} = Cadence.SourceEndpoints.ensure_managed_source_endpoint(c.org, craft)
+    {:ok, _} = SourceEndpoints.ensure_managed_source_endpoint(c.org, craft)
     assert read(c)["source_ref"] == "relay-rx"
 
     ops = [op(c.endpoint, "source_ref", nil), op(managed, "source_ref", "relay-rx")]
@@ -253,11 +254,11 @@ defmodule CadenceWeb.Console.SourceEndpointRelayAPITest do
   test "a provider name another spacecraft's managed endpoint uses is refused with its name", c do
     for id <- [c.delivery, c.origin] do
       craft = SpacecraftStore.fetch_spacecraft(c.org, c.mission, id) |> elem(1)
-      {:ok, _} = Cadence.SourceEndpoints.ensure_managed_source_endpoint(c.org, craft)
+      {:ok, _} = SourceEndpoints.ensure_managed_source_endpoint(c.org, craft)
     end
 
-    first = Cadence.SourceEndpoints.managed_source_endpoint_id(c.origin)
-    second = Cadence.SourceEndpoints.managed_source_endpoint_id(c.delivery)
+    first = SourceEndpoints.managed_source_endpoint_id(c.origin)
+    second = SourceEndpoints.managed_source_endpoint_id(c.delivery)
     approve!(c, stage!(c, op(first, "source_ref", "PROVIDER-1")))
 
     staged = stage!(c, op(second, "source_ref", "PROVIDER-1"))

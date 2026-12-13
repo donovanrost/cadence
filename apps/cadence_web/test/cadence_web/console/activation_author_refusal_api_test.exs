@@ -8,14 +8,15 @@ defmodule CadenceWeb.Console.ActivationAuthorRefusalAPITest do
 
   import Ecto.Query
 
-  alias Cadence.Applications.SpacecraftConfiguration.{Drafts, Review}
-  alias Cadence.Applications.TelemetryDecomFixtures, as: CatalogFixtures
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Control.ActivationRequests.Refusals
+  alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.Activations, as: ManagementActivations
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: CatalogFixtures
   alias Cadence.Management.Governance
   alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.Spacecraft.ConfigurationInput
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.{Scope, ServiceAccountableRow, ServiceIdentity}
   alias Cadence.Platform.Missions
@@ -236,7 +237,7 @@ defmodule CadenceWeb.Console.ActivationAuthorRefusalAPITest do
 
   defp save!(scope, mission, craft, catalog, apids) do
     document =
-      Map.merge(SpacecraftConfigurationInput.empty(), %{
+      Map.merge(ConfigurationInput.empty(), %{
         "catalog_revision_id" => catalog,
         "handled_apids" => apids
       })

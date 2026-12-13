@@ -5,7 +5,7 @@ defmodule Cadence.CommandAuthoringFixtures do
   alias Cadence.Catalog.Source
   alias Cadence.{CommandReviewFixtures, MissionModelFixtures}
   alias Cadence.Management.MissionModels
-  alias Cadence.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
 
   def fixture! do
     c = CommandReviewFixtures.scope!()

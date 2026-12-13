@@ -14,8 +14,8 @@ defmodule Cadence.Dashboards.Creation do
     Documents
   }
 
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Missions
-  alias Cadence.SpacecraftStore
 
   def authorize(
         %Scope{organization_id: org, mission_id: scoped, user: %{user_id: user}} = scope,

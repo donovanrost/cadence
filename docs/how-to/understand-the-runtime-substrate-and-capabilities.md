@@ -175,7 +175,7 @@ Capability families are the plugin-like execution units of the runtime.
 
 They are registered in:
 
-- [`Cadence.Capabilities.Registry`](../../apps/cadence/lib/cadence/capabilities/registry.ex)
+- [`Cadence.Data.Capabilities.Registry`](../../apps/cadence/lib/cadence/capabilities/registry.ex)
 
 Current first-party families include:
 
@@ -260,7 +260,7 @@ making them reach into global runtime state.
 Two important context types are:
 
 - [`Cadence.Data.Runtime.ActivationContext`](../../apps/cadence/lib/cadence/runtime/activation_context.ex)
-- `Cadence.Capabilities.ExecutionContext`
+- `Cadence.Data.Capabilities.ExecutionContext`
 
 `ActivationContext` is used when building runtime-owned instances from the
 active basis. It carries:

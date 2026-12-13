@@ -19,8 +19,8 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
   alias Cadence.Capability.Dispatch.{BindingSet, CapabilityInstance}
   alias Cadence.Data.Dispatch.{DispatchDecision, Dispatcher, WorkItem}
 
-  alias Cadence.Capabilities.ExecutionResult
   alias Cadence.Capability.Descriptor
+  alias Cadence.Data.Capabilities.ExecutionResult
   alias Cadence.Flight.Ingress.RawEvidence
 
   alias Cadence.Data.Protocol.{

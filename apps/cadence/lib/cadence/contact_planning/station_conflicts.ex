@@ -10,7 +10,7 @@ defmodule Cadence.ContactPlanning.StationConflicts do
   submitted.
   """
 
-  alias Cadence.Comms.{StationAvailability, StationRefs}
+  alias Cadence.Management.Comms.{StationAvailability, StationRefs}
 
   @type item :: %{
           code: binary(),

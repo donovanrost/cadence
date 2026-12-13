@@ -4,10 +4,12 @@ defmodule Cadence.Contacts.ProviderSchedulingTest do
   import Cadence.ConfigurationFixtures, only: [member_scope: 2, with_approval_required: 1]
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Comms.{RoutingRuleStore, TransportStore}
+  alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft.SpacecraftStore
 
-  alias Cadence.Comms.{RoutingRule, Transport}
   alias Cadence.ContactPlanning.OpportunityCapability
+  alias Cadence.Management.Comms.{RoutingRule, Transport}
 
   alias Cadence.Contacts.{
     ContactRuntimeConfig,
@@ -21,10 +23,10 @@ defmodule Cadence.Contacts.ProviderSchedulingTest do
   alias Cadence.Control.Providers.FleetOpportunitySearch
   alias Cadence.GroundNetworks
   alias Cadence.GroundNetworks.MissionProvider
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
   alias Cadence.Management.Transports
   alias Cadence.Reads.ConfigLabels
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
   alias Cadence.TestSupport.FakeProviderClient
 
   setup do
@@ -122,10 +124,10 @@ defmodule Cadence.Contacts.ProviderSchedulingTest do
   # managed one its link assignment delivers to and decode binds. Another endpoint of the same
   # spacecraft that happens to carry a reference never stands in for it.
   test "only the route's own endpoint supplies the provider spacecraft reference", context do
-    managed = Cadence.SourceEndpoints.managed_source_endpoint_id(context.spacecraft.spacecraft_id)
+    managed = SourceEndpoints.managed_source_endpoint_id(context.spacecraft.spacecraft_id)
 
     {:ok, _} =
-      Cadence.SourceEndpoints.write_source_ref(
+      SourceEndpoints.write_source_ref(
         context.organization_id,
         context.mission_id,
         managed,
@@ -697,15 +699,14 @@ defmodule Cadence.Contacts.ProviderSchedulingTest do
         display_name: "Spacecraft #{name}"
       })
 
-    {:ok, spacecraft} = Cadence.SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
+    {:ok, spacecraft} = SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
     spacecraft
   end
 
   defp persist_mapping(organization_id, mission_id, spacecraft, _suffix, source_ref) do
     endpoint =
       SourceEndpoint.new(%{
-        source_endpoint_id:
-          Cadence.SourceEndpoints.managed_source_endpoint_id(spacecraft.spacecraft_id),
+        source_endpoint_id: SourceEndpoints.managed_source_endpoint_id(spacecraft.spacecraft_id),
         mission_id: mission_id,
         spacecraft_id: spacecraft.spacecraft_id,
         source_ref: source_ref,

@@ -13,11 +13,11 @@ defmodule Cadence.Reads.PassUplink do
   the groups it holds back; none listed means none queued) and `nil` otherwise.
   """
 
-  alias Cadence.Comms.StationRefs
   alias Cadence.Contacts.UplinkPasses
   alias Cadence.Control.Contacts
   alias Cadence.Control.UplinkReadiness
   alias Cadence.Control.UplinkReadiness.Groups
+  alias Cadence.Management.Comms.StationRefs
   alias Cadence.Reads.{CommandGroups, Passes, UplinkContacts}
 
   @doc """

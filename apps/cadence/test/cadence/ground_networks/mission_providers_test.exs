@@ -1,9 +1,10 @@
 defmodule Cadence.GroundNetworks.MissionProvidersTest do
   use Cadence.ConfigCase, async: false
 
-  alias Cadence.Comms.{GroundStation, GroundStationStore}
   alias Cadence.GroundNetworks
   alias Cadence.GroundNetworks.{CredentialResolver, MissionProvider, ProviderError}
+  alias Cadence.Management.Comms.{GroundStation, GroundStationStore}
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.TestSupport.FakeProviderClient
 
   setup do
@@ -194,7 +195,7 @@ defmodule Cadence.GroundNetworks.MissionProvidersTest do
           %{"id" => "SC-#{index}", "display_name" => "Provider craft #{index}"}
         end)
 
-      assert Cadence.SpacecraftStore.list_spacecraft(
+      assert SpacecraftStore.list_spacecraft(
                organization.organization_id,
                mission.mission_id
              ) == []
@@ -221,7 +222,7 @@ defmodule Cadence.GroundNetworks.MissionProvidersTest do
       assert length(get_in(synced.inventory_sync_document, ["service_profiles", "items"])) == 1
       assert length(get_in(synced.inventory_sync_document, ["delivery_profiles", "items"])) == 1
 
-      assert Cadence.SpacecraftStore.list_spacecraft(
+      assert SpacecraftStore.list_spacecraft(
                organization.organization_id,
                mission.mission_id
              ) == []

@@ -15,10 +15,10 @@ defmodule CadenceWeb.Console.PredictedPassController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Comms.GroundStationStore
   alias Cadence.GroundNetworks.PredictedPasses
+  alias Cadence.Management.Comms.GroundStationStore
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Auth.Policy
-  alias Cadence.SpacecraftStore
   alias CadenceWeb.Console.{PredictedPassJSON, Problem}
 
   def index(conn, params) do

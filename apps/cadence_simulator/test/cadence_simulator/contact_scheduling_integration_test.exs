@@ -7,9 +7,10 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
 
   import Ecto.Query
 
-  alias Cadence.Comms.TransportStore
   alias Cadence.Data.Runtime
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
+  alias Cadence.Management.Comms.TransportStore
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Repo
 
   alias Cadence.ContactPlanning.{
@@ -45,7 +46,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
 
   alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.GroundNetworks.Opportunity
-  alias Cadence.Spacecraft
+  alias Cadence.Management.Spacecraft
   alias CadenceSimulator.Provider.{FleetScenarios, Orchestrator, Router, Store}
 
   @definitions Path.expand(
@@ -851,7 +852,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
       spacecraft_id = fleet_spacecraft_id(index)
 
       assert {:ok, _spacecraft} =
-               Cadence.SpacecraftStore.persist_spacecraft(
+               SpacecraftStore.persist_spacecraft(
                  setup.organization_id,
                  Spacecraft.new(%{
                    spacecraft_id: spacecraft_id,

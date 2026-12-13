@@ -14,6 +14,7 @@ defmodule CadenceWeb.Console.CommandGroupRequestCostTest do
   @ceilings %{preflight: 50, create: 85, go: 78}
 
   alias Cadence.{CommandAuthoringFixtures, ExactCommandAuthoringFixtures}
+  alias Cadence.Management.SourceEndpoints
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -35,8 +36,7 @@ defmodule CadenceWeb.Console.CommandGroupRequestCostTest do
         endpoint =
           CommandAuthoringFixtures.target!(org.organization_id, mission.mission_id, %{
             spacecraft_id: craft.spacecraft_id,
-            source_endpoint_id:
-              Cadence.SourceEndpoints.managed_source_endpoint_id(craft.spacecraft_id)
+            source_endpoint_id: SourceEndpoints.managed_source_endpoint_id(craft.spacecraft_id)
           })
 
         if i <= targets_n do

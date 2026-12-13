@@ -1,14 +1,15 @@
 defmodule Cadence.Reads.MissionTimelinePagingTest do
   use Cadence.DataCase, async: false
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Platform.OperationalEvents.EventRow
   alias Cadence.Reads.MissionEvents.Entry
   alias Cadence.Reads.MissionEvents.Projection, as: Projection
   alias Cadence.Reads.MissionTimeline
-  alias Cadence.SourceEndpoints
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.{Spacecraft, SpacecraftStore}
   @org "org-timeline-pages"
   @mission "mission-timeline-pages"
   @at ~U[2026-09-01 00:00:00.000000Z]

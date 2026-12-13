@@ -4,8 +4,9 @@ defmodule Cadence.Reads.EventLog.Context do
   people, dashboards and stations only when the page's entries mention them.
   """
 
-  alias Cadence.Comms.StationRefs
   alias Cadence.Dashboards.DocumentStore
+  alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.ActorRef
   alias Cadence.Platform.Accounts.MemberNames
   alias Cadence.Reads.EventSentences
@@ -52,7 +53,7 @@ defmodule Cadence.Reads.EventLog.Context do
     organization_id
     # Archived craft keep their name (L22): their past events still name them, and a Timeline row
     # never goes out with a known craft unnamed.
-    |> Cadence.SpacecraftStore.list_spacecraft(mission_id, include_archived: true)
+    |> SpacecraftStore.list_spacecraft(mission_id, include_archived: true)
     |> Map.new(&{&1.spacecraft_id, {&1.display_name, &1.scid}})
   end
 end

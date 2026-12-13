@@ -7,16 +7,17 @@ defmodule Cadence.Configuration.SwitchOwnerTest do
   """
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Applications.SpacecraftConfiguration.{Drafts, Review}
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Configuration
+  alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.Activations
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Missions
-  alias Cadence.SpacecraftStore
 
   setup do
     org = "org-switch-owner-#{System.unique_integer([:positive])}"
@@ -105,7 +106,7 @@ defmodule Cadence.Configuration.SwitchOwnerTest do
     # The save authorizes (reading the spacecraft) BEFORE it takes the configuration lock. A change
     # set landing in between is simulated right after the lock is granted: the save must store the
     # row's switch as it is under the lock, not the earlier read (api-ops R1).
-    lock_key = key(Cadence.Applications.ConfigurationLock, c.org, c.mission.mission_id)
+    lock_key = key(Cadence.Management.Applications.ConfigurationLock, c.org, c.mission.mission_id)
     handler = "switch-owner-race-#{System.unique_integer([:positive])}"
     config = %{pid: self(), key: lock_key, c: c}
 
@@ -133,7 +134,7 @@ defmodule Cadence.Configuration.SwitchOwnerTest do
     # before the lock. The save stores what the row says under the lock, and its checks compare
     # with that same row (api-ops' review of (B): comparing with the authorize read refused it).
     switches_on(c)
-    lock_key = key(Cadence.Applications.ConfigurationLock, c.org, c.mission.mission_id)
+    lock_key = key(Cadence.Management.Applications.ConfigurationLock, c.org, c.mission.mission_id)
     handler = "switch-owner-off-#{System.unique_integer([:positive])}"
     config = %{pid: self(), key: lock_key, c: c}
 
@@ -252,7 +253,7 @@ defmodule Cadence.Configuration.SwitchOwnerTest do
     current = Drafts.snapshot(c.mission, c.craft)
 
     document =
-      SpacecraftConfigurationInput.empty()
+      ConfigurationInput.empty()
       |> Map.merge(%{"catalog_revision_id" => c.catalog, "handled_apids" => [42]})
       |> Map.merge(switches)
 

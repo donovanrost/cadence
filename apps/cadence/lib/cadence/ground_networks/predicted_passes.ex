@@ -10,7 +10,7 @@ defmodule Cadence.GroundNetworks.PredictedPasses do
   | `"kind"` | Payload | Enqueued by |
   | --- | --- | --- |
   | `"spacecraft"` | `"spacecraft_ids"` | `ElementSets.submit/4`, when a stored set becomes a spacecraft's current one; `SpacecraftStore.archive_spacecraft/4` |
-  | `"station"` | `"ground_station_ids"` | `Cadence.Comms.StationGeometry`, when a station's location, mask or lifecycle changes |
+  | `"station"` | `"ground_station_ids"` | `Cadence.Management.Comms.StationGeometry`, when a station's location, mask or lifecycle changes |
 
   Other contexts stage these through `Cadence.Platform.PassPredictionJobs`.
   | `"full"` | | `enqueue_full/2` (seeds, admins) |

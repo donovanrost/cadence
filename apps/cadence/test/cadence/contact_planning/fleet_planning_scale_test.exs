@@ -11,8 +11,8 @@ defmodule Cadence.ContactPlanning.FleetPlanningScaleTest do
   }
 
   alias Cadence.FleetStartFixtures, as: Fixtures
+  alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.PolicyReviewer
-  alias Cadence.SpacecraftStore.SpacecraftRow
 
   @moduletag timeout: 600_000
   @moduletag sandbox_ownership_timeout: 600_000

@@ -1,12 +1,13 @@
 defmodule Cadence.SharedSchemaBackfillTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Missions.Mission
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Organizations.Organization
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
 
   test "mission-owned inserts inherit organization scope from persisted missions" do
     %{organization: organization, mission: mission} = persist_org_and_mission()
@@ -18,7 +19,7 @@ defmodule Cadence.SharedSchemaBackfillTest do
         display_name: "SC-001"
       })
 
-    assert {:ok, _persisted_spacecraft} = Cadence.SpacecraftStore.persist_spacecraft(spacecraft)
+    assert {:ok, _persisted_spacecraft} = SpacecraftStore.persist_spacecraft(spacecraft)
 
     source_endpoint =
       SourceEndpoint.new(%{

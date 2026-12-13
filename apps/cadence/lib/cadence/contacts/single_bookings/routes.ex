@@ -11,11 +11,11 @@ defmodule Cadence.Contacts.SingleBookings.Routes do
   one, `false` when it has none via that provider at all, `nil` when it depends on the station.
   """
 
-  alias Cadence.Comms.{RoutingRuleStore, StationRefs, TransportStore}
   alias Cadence.Contacts.{ProviderScheduling, UplinkLegs}
   alias Cadence.Contacts.SingleBookings.Search
+  alias Cadence.Management.Comms.{RoutingRuleStore, StationRefs, TransportStore}
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Auth.{Policy, Scope}
-  alias Cadence.SpacecraftStore
 
   @spec list(Scope.t(), binary(), binary() | nil) :: {:ok, map()} | {:error, term()}
   def list(%Scope{} = scope, mission, spacecraft_id) when is_binary(spacecraft_id) do

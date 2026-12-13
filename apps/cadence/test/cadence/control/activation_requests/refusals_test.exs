@@ -2,8 +2,8 @@ defmodule Cadence.Control.ActivationRequests.RefusalsTest do
   @moduledoc "ux U95: what the approve preflight's refusals carry for the console's words."
   use Cadence.DataCase, async: false
 
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Control.ActivationRequests.Refusals
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
 
   setup do
     id = Integer.to_string(System.unique_integer([:positive]))

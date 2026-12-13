@@ -7,14 +7,14 @@ defmodule Cadence.GroundNetworks.PredictedPassesTest do
 
   import Ecto.Query
 
-  alias Cadence.Comms.{GroundStation, GroundStationStore, StationLocations}
   alias Cadence.GroundNetworks.{ElementSets, PredictedPasses}
   alias Cadence.GroundNetworks.PredictedPasses.{PredictedPassRow, Store}
+  alias Cadence.Management.Comms.{GroundStation, GroundStationStore, StationLocations}
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.Platform.Jobs.BackgroundJobRow
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.SpacecraftStore
-  alias Cadence.SpacecraftStore.SpacecraftRow
 
   @now ~U[2026-11-27 00:00:00.000000Z]
   @day 86_400

@@ -3,9 +3,10 @@ defmodule Cadence.ContactPlanning.FleetAutomationTest do
 
   import Ecto.Query
 
-  alias Cadence.Comms.TransportStore
+  alias Cadence.Management.Comms.TransportStore
+  alias Cadence.Management.Spacecraft.SpacecraftStore
 
-  alias Cadence.Comms.Transport
+  alias Cadence.Management.Comms.Transport
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
@@ -24,9 +25,9 @@ defmodule Cadence.ContactPlanning.FleetAutomationTest do
   alias Cadence.GroundNetworks.MissionProvider
   alias Cadence.Management.Contacts.Store.ContactPlanApprovalRow
   alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Repo
   alias Cadence.PolicyReviewer
-  alias Cadence.Spacecraft
 
   @organization_id "org-fleet-automation"
   @mission_id "mission-fleet-automation"
@@ -38,7 +39,7 @@ defmodule Cadence.ContactPlanning.FleetAutomationTest do
       persist_mission_scope(@organization_id, @mission_id)
 
     assert {:ok, _spacecraft} =
-             Cadence.SpacecraftStore.persist_spacecraft(
+             SpacecraftStore.persist_spacecraft(
                @organization_id,
                Spacecraft.new(%{
                  spacecraft_id: @spacecraft_id,

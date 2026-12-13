@@ -8,7 +8,7 @@ defmodule Cadence.Data.Dispatch.Dispatcher do
   alias Cadence.Data.Dispatch.{DispatchDecision, WorkItem}
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Capabilities.Registry
+  alias Cadence.Data.Capabilities.Registry
   alias Cadence.Data.Protocol.PacketRecord
 
   @spec dispatch(PacketRecord.t(), BindingSet.t(), Registry.t()) ::

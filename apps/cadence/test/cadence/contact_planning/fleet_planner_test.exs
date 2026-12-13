@@ -1,6 +1,7 @@
 defmodule Cadence.ContactPlanning.FleetPlannerTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
 
@@ -26,10 +27,10 @@ defmodule Cadence.ContactPlanning.FleetPlannerTest do
   alias Cadence.Control.Contacts.Store.ContactPlanExecutionItemRow
   alias Cadence.Management.Contacts.Store.ContactPlanRow
 
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Repo
   alias Cadence.PolicyReviewer
   alias Cadence.Reads.RepairDiff
-  alias Cadence.Spacecraft
 
   @organization_id "org-fleet-planner"
   @mission_id "mission-fleet-planner"
@@ -41,7 +42,7 @@ defmodule Cadence.ContactPlanning.FleetPlannerTest do
 
     for suffix <- ~w(alpha beta gamma) do
       assert {:ok, _spacecraft} =
-               Cadence.SpacecraftStore.persist_spacecraft(
+               SpacecraftStore.persist_spacecraft(
                  @organization_id,
                  Spacecraft.new(%{
                    spacecraft_id: spacecraft_id(suffix),

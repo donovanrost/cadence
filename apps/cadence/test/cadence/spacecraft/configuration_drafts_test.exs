@@ -1,13 +1,13 @@
-defmodule Cadence.Applications.SpacecraftConfiguration.DraftsTest do
+defmodule Cadence.Management.Applications.SpacecraftConfiguration.DraftsTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Platform.Missions
   alias Cadence.Reads.Spacecraft.Configuration, as: ConfigurationRead
   alias Cadence.Reads.Spacecraft.ConfigurationCatalogs
 
-  alias Cadence.Applications.SpacecraftConfiguration.Drafts, as: ConfigurationDrafts
-  alias Cadence.Applications.TelemetryDecomFixtures
-  alias Cadence.Catalog.SpacecraftConfigurationInput, as: ConfigurationInput
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts, as: ConfigurationDrafts
+  alias Cadence.Management.Applications.TelemetryDecomFixtures
+  alias Cadence.Management.Spacecraft.ConfigurationInput, as: ConfigurationInput
 
   setup do
     org = "org-spacecraft-config"

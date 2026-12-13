@@ -6,10 +6,10 @@ defmodule Cadence.Management.MissionModels.AuthoredHeadTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.Control.AuthoredVersions
   alias Cadence.Control.ModelApprovalGate
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Configuration.{ChangeSetRow, ChangeSetStore, Ledger, ReviewRow}
   alias Cadence.Management.MissionModels
 

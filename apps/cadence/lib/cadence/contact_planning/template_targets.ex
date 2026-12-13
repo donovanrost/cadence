@@ -17,8 +17,10 @@ defmodule Cadence.ContactPlanning.TemplateTargets do
   spacecraft. `normalize/1` and `select/2` are pure.
   """
 
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Platform.Persistence.JsonDocument
-  alias Cadence.{Spacecraft, SpacecraftStore, SpacecraftTypeStore}
 
   @max_ids 10_000
 

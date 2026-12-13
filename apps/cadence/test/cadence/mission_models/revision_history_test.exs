@@ -5,8 +5,8 @@ defmodule Cadence.MissionModels.RevisionHistoryTest do
 
   alias Cadence.Activations.{BindingSetActivation, BindingSetActivationRow}
   alias Cadence.Activations.GenerationReceipts
-  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.Spacecraft.ConfigurationInput
 
   @activated_at ~U[2026-11-28 12:00:00.000000Z]
   @first_receipt ~U[2026-11-28 12:00:00.000001Z]
@@ -141,7 +141,7 @@ defmodule Cadence.MissionModels.RevisionHistoryTest do
     %{
       "catalog_revision_id" => "catalog",
       "commanding_enabled" => false,
-      "document" => %{SpacecraftConfigurationInput.empty() | "catalog_revision_id" => "catalog"},
+      "document" => %{ConfigurationInput.empty() | "catalog_revision_id" => "catalog"},
       "mission_model" => %{"revision_id" => revision},
       "source_endpoint_ids" => ["source-#{id}"]
     }

@@ -11,6 +11,8 @@ defmodule Cadence.DataSourcesFixtures do
     CapabilityInstance
   }
 
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+
   alias Cadence.Management.Catalog.Revision
 
   alias Cadence.Dashboards.{
@@ -31,8 +33,8 @@ defmodule Cadence.DataSourcesFixtures do
 
   alias Cadence.Data.Telemetry.Sample
   alias Cadence.Data.Telemetry.Storage.QuestDB.{ObservationReader, ObservationRow}
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
 
   @fixture_dir Path.expand("../fixtures/dashboards", __DIR__)
 
@@ -292,7 +294,7 @@ defmodule Cadence.DataSourcesFixtures do
       })
 
     assert {:ok, _spacecraft} =
-             Cadence.SpacecraftStore.persist_spacecraft("org-dash-source", spacecraft)
+             SpacecraftStore.persist_spacecraft("org-dash-source", spacecraft)
 
     source_endpoint =
       SourceEndpoint.new(%{

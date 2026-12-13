@@ -12,8 +12,8 @@ defmodule Cadence.Control.Configuration do
   require Logger
 
   alias Cadence.Activations
-  alias Cadence.Applications.TelemetryDecom
   alias Cadence.Commanding.Groups
+  alias Cadence.Management.Applications.TelemetryDecom
   alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Platform.Auth.Scope
 
@@ -418,7 +418,9 @@ defmodule Cadence.Control.Configuration do
              ),
            {:ok, entries} <- FleetSnapshot.entries(activation.metadata),
            :ok <-
-             TelemetryDecom.activation_applied(binding_set, {:fleet, entries}) do
+             TelemetryDecom.activation_applied(binding_set, {:fleet, entries}, fn ->
+               Activations.fetch_active_activation(mission.organization_id, mission.mission_id)
+             end) do
         :applied
       else
         _failed -> :degraded

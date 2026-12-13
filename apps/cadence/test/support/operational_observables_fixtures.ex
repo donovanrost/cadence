@@ -4,8 +4,8 @@ defmodule Cadence.Dashboards.Sources.OperationalObservablesFixtures do
   import ExUnit.Assertions
 
   alias Cadence.Commanding.CommandQueueEntry
-  alias Cadence.Comms.Transport
   alias Cadence.Contacts.{RealizedContact, ScheduledContact}
+  alias Cadence.Management.Comms.Transport
 
   alias Cadence.Dashboards.{Field, PlannedSourceRequest, ResolvedSourceBinding}
 
@@ -13,10 +13,10 @@ defmodule Cadence.Dashboards.Sources.OperationalObservablesFixtures do
 
   alias Cadence.Dashboards.Sources.OperationalObservables
   alias Cadence.Data.Limits.Event
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
 
   def source_request do
     %PlannedSourceRequest{

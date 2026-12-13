@@ -2,8 +2,8 @@ defmodule Cadence.Contacts.ProviderClients.RegistryTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Contacts.ProviderClients.{Definition, Registry, SimulatorHTTP}
-  alias Cadence.Extensions.Presentation.ConfigurationDefinition
   alias Cadence.GroundNetworks.ProviderContext
+  alias Cadence.Management.Extensions.Presentation.ConfigurationDefinition
 
   test "publishes a typed provider connector and resolves its runtime client" do
     assert [{"Ground Network Simulator", "simulator"}] = Registry.form_options()

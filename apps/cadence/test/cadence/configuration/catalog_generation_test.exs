@@ -3,33 +3,35 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Activations.GenerationReceipts
-  alias Cadence.Applications.{ApplicationInstallations, ConsoleContext, PacketBindings}
+  alias Cadence.Management.Applications.{ApplicationInstallations, ConsoleContext, PacketBindings}
   alias Cadence.Management.Catalog
   alias Cadence.Management.Governance
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Missions
 
-  alias Cadence.Applications.SpacecraftConfiguration.{
+  alias Cadence.Control.SpacecraftConfiguration.Review
+
+  alias Cadence.Management.Applications.SpacecraftConfiguration.{
     Assignments,
     CatalogAuthority,
-    Drafts,
-    Review
+    Drafts
   }
 
-  alias Cadence.Applications.TelemetryDecom
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.{Configuration, ConfigurationRollback, ModelApprovalGate}
   alias Cadence.Control.MissionRuntime, as: ControlMissionRuntime
   alias Cadence.Data.Runtime.{MissionCoordinator, MissionRuntimeSpec}
   alias Cadence.Management.Activations
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Catalog.{CompositionPins, FleetSnapshot}
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.MissionModels.TelemetryProjection
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft.ConfigurationInput
   alias Cadence.MissionModelApproval
+  alias Cadence.Reads.Applications.TelemetryDecomConfigs
   alias Cadence.Reads.Readiness
   alias Cadence.Semantics.MissionModelPlanDecoder
-  alias Cadence.SourceEndpoints
   alias Cadence.Telemetry.PacketDefinition
 
   setup do
@@ -163,7 +165,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
     assert c.endpoint.source_endpoint_id == managed
 
     assert {:ok, %{source_endpoint_id: ^managed}} =
-             TelemetryDecom.fetch_config(c.org, c.mission.mission_id, c.craft.spacecraft_id)
+             TelemetryDecomConfigs.fetch(c.org, c.mission.mission_id, c.craft.spacecraft_id)
 
     assert {:ok, running} =
              Cadence.Activations.fetch_active_activation(c.org, c.mission.mission_id)
@@ -226,7 +228,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
       Fixtures.persist_spacecraft!(c.org, c.mission.mission_id, display_name: "Unconfigured")
 
     current = Drafts.snapshot(c.mission, craft)
-    document = SpacecraftConfigurationInput.empty()
+    document = ConfigurationInput.empty()
 
     assert {:ok, %{version: 1} = assignment} =
              Drafts.save(
@@ -266,7 +268,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
       ApplicationInstallations.fetch_installed(c.scope, host, "telemetry_decom")
 
     {:ok, config} =
-      TelemetryDecom.fetch_config(c.org, c.mission.mission_id, c.craft.spacecraft_id)
+      TelemetryDecomConfigs.fetch(c.org, c.mission.mission_id, c.craft.spacecraft_id)
 
     assert {:ok, input} =
              PacketBindings.replace(c.scope, host, installation.application_installation_id, %{
@@ -301,7 +303,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
 
   defp assert_projected(c, catalog) do
     assert {:ok, config} =
-             TelemetryDecom.fetch_config(c.org, c.mission.mission_id, c.craft.spacecraft_id)
+             TelemetryDecomConfigs.fetch(c.org, c.mission.mission_id, c.craft.spacecraft_id)
 
     assert config.catalog_revision_id == catalog
 
@@ -509,7 +511,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
     pin_without_generation!(c)
     latest = Drafts.latest(c.org, c.mission.mission_id, c.craft.spacecraft_id)
 
-    clones = Cadence.SpacecraftStore.max_batch_size()
+    clones = SpacecraftStore.max_batch_size()
 
     Repo.query!(
       "INSERT INTO mission_spacecraft (spacecraft_id, organization_id, mission_id, display_name, " <>
@@ -749,7 +751,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
     current = Drafts.snapshot(mission, craft)
 
     document =
-      Map.merge(SpacecraftConfigurationInput.empty(), %{
+      Map.merge(ConfigurationInput.empty(), %{
         "catalog_revision_id" => catalog,
         "telemetry_enabled" => true,
         "commanding_enabled" => true,

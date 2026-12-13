@@ -5,9 +5,9 @@ defmodule Cadence.Management.MissionModels.SelectionTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.CompositionFixtures
   alias Cadence.ExtensionCatalog
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.{Compositions, RevisionRow, Selection}
   alias Cadence.Semantics.MissionModelPlanDecoder

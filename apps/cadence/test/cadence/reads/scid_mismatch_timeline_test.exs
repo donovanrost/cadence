@@ -6,8 +6,9 @@ defmodule Cadence.Reads.ScidMismatchTimelineTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Contacts.{RealizedContact, ScidMismatch}
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.EventLog
-  alias Cadence.{Spacecraft, SpacecraftStore}
 
   @org "org-scid-timeline"
   @mission "mission-scid-timeline"

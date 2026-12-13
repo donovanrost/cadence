@@ -9,7 +9,6 @@ defmodule Cadence.Control.Activations do
 
   alias Cadence.Activations
   alias Cadence.Activations.BindingSetActivation
-  alias Cadence.Applications.TelemetryDecom
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Control.Activations.{ActivationExecution, ActivationExecutionRow, ExecutionLock}
   alias Cadence.Control.Activations.{Approval, Preflight}
@@ -18,6 +17,7 @@ defmodule Cadence.Control.Activations do
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Management.Activations.ApprovedActivation
+  alias Cadence.Management.Applications.TelemetryDecom
   alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Management.Governance
   alias Cadence.Platform.Auth.Scope
@@ -158,7 +158,13 @@ defmodule Cadence.Control.Activations do
            :ok <-
              TelemetryDecom.activation_applied(
                binding_set,
-               applied(approved_activation.metadata)
+               applied(approved_activation.metadata),
+               fn ->
+                 Activations.fetch_active_activation(
+                   approved_activation.organization_id,
+                   approved_activation.mission_id
+                 )
+               end
              ) do
         complete_execution(execution_row, activation, now(opts))
       end

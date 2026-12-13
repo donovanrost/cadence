@@ -15,9 +15,10 @@ defmodule Cadence.Reads.HandStartedPasses do
       never-started sweep (`stopped` with `not_started` metadata; `ends_at` is the close).
   """
 
-  alias Cadence.Comms.StationRefs
   alias Cadence.Contacts.{PassWindows, RealizedContact}
   alias Cadence.Control.UplinkReadiness.Groups
+  alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.{ContactStart, PassRow}
 
   @states ~w(defined active stopped completed)
@@ -87,7 +88,7 @@ defmodule Cadence.Reads.HandStartedPasses do
     index = StationRefs.index(org, mission)
 
     ids = for contact <- contacts, ref <- contact.source_endpoint_refs, id = owners[ref], do: id
-    {:ok, crafts} = Cadence.SpacecraftStore.fetch_spacecrafts_in_batches(org, mission, ids)
+    {:ok, crafts} = SpacecraftStore.fetch_spacecrafts_in_batches(org, mission, ids)
 
     people = ContactStart.people(org, contacts)
     Enum.map(contacts, &build(&1, owners, crafts, index, people))

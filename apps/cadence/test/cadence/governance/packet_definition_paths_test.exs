@@ -12,13 +12,15 @@ defmodule Cadence.Governance.PacketDefinitionPathsTest do
 
   import Ecto.Query
 
-  alias Cadence.Applications.SpacecraftConfiguration.{Drafts, Review}
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.CompositionFixtures
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.{Configuration, ConfigurationRollback}
+  alias Cadence.Control.SpacecraftConfiguration.Review
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Governance
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft.ConfigurationInput
   alias Cadence.Platform.Missions
 
   alias Cadence.Management.Governance.{
@@ -98,7 +100,7 @@ defmodule Cadence.Governance.PacketDefinitionPathsTest do
   test "one Review generation over two catalogs gives each new content its own version", c do
     second = Fixtures.persist_spacecraft!(c.org, c.mission.mission_id, display_name: "Craft 2")
 
-    {:ok, _managed} = Cadence.SourceEndpoints.ensure_managed_source_endpoint(c.org, second)
+    {:ok, _managed} = SourceEndpoints.ensure_managed_source_endpoint(c.org, second)
 
     b = catalog!(c, "B", ["mode", "aux"])
     d = catalog!(c, "D", ["mode", "flag"])
@@ -309,7 +311,7 @@ defmodule Cadence.Governance.PacketDefinitionPathsTest do
         current = Drafts.snapshot(c.mission, craft)
 
         document =
-          Map.merge(SpacecraftConfigurationInput.empty(), %{
+          Map.merge(ConfigurationInput.empty(), %{
             "catalog_revision_id" => catalog,
             "telemetry_enabled" => true,
             "commanding_enabled" => true,

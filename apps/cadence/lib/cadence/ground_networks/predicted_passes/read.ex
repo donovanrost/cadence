@@ -13,11 +13,11 @@ defmodule Cadence.GroundNetworks.PredictedPasses.Read do
 
   import Ecto.Query
 
-  alias Cadence.Comms.{GroundStation, GroundStationStore}
   alias Cadence.GroundNetworks.ElementSets
   alias Cadence.GroundNetworks.PredictedPasses.{PredictedPassRow, Store}
+  alias Cadence.Management.Comms.{GroundStation, GroundStationStore}
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Repo
-  alias Cadence.SpacecraftStore
 
   @type filters :: %{
           from: DateTime.t(),

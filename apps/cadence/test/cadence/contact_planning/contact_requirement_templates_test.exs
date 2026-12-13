@@ -1,6 +1,7 @@
 defmodule Cadence.ContactPlanning.ContactRequirementTemplatesTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
 
@@ -13,7 +14,7 @@ defmodule Cadence.ContactPlanning.ContactRequirementTemplatesTest do
 
   alias Cadence.Control.PlanningRequirements.Schema, as: RequirementSchema
 
-  alias Cadence.Spacecraft
+  alias Cadence.Management.Spacecraft
 
   @organization_id "org-requirement-templates"
   @mission_id "mission-requirement-templates"
@@ -32,7 +33,7 @@ defmodule Cadence.ContactPlanning.ContactRequirementTemplatesTest do
       })
 
     assert {:ok, _spacecraft} =
-             Cadence.SpacecraftStore.persist_spacecraft(@organization_id, spacecraft)
+             SpacecraftStore.persist_spacecraft(@organization_id, spacecraft)
 
     %{
       admin_scope: scope(organization, :organization_admin),

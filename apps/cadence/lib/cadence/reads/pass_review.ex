@@ -9,13 +9,13 @@ defmodule Cadence.Reads.PassReview do
   passes count as missed on the strip.
   """
 
-  alias Cadence.Comms.StationRefs
   alias Cadence.Contacts.PassResults
   alias Cadence.Contacts.PassResults.Queries
   alias Cadence.GroundNetworks.{MissionProviders, ProviderEventCursors}
+  alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.PassReviewSettings
-  alias Cadence.SpacecraftStore
 
   @spec rows(Scope.t(), binary(), DateTime.t(), DateTime.t(), map()) ::
           {:ok, map()} | {:error, term()}

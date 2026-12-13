@@ -3,8 +3,8 @@ defmodule Cadence.Reads.PassReviewStationsTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.CommandReviewFixtures
-  alias Cadence.Comms.{GroundStation, GroundStationStore}
   alias Cadence.Contacts.PassResults.Row
+  alias Cadence.Management.Comms.{GroundStation, GroundStationStore}
   alias Cadence.Reads.PassReview
 
   setup do

@@ -6,7 +6,7 @@ defmodule Cadence.Reads.Commands do
 
   alias Cadence.Commanding
   alias Cadence.Commanding.{CommandQueueEntry, CommandReleaseAttempt, CommandRequest}
-  alias Cadence.SourceEndpoints
+  alias Cadence.Management.SourceEndpoints
 
   def fetch_command_request(organization_id, mission_id, command_request_id) do
     Commanding.fetch_command_request(organization_id, mission_id, command_request_id)

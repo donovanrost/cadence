@@ -15,7 +15,7 @@ defmodule Cadence.Management.Governance.ActivationLocks do
     3. a change set's own rows: its set row and the mission's ledger head (FOR UPDATE). Only
        `Cadence.Configuration`'s paths lock them (apply, staging, edits), always before the
        configuration lock, and nothing holding the configuration lock locks them;
-    4. the mission's configuration lock (`Cadence.Applications.ConfigurationLock`);
+    4. the mission's configuration lock (`Cadence.Management.Applications.ConfigurationLock`);
     5. then rows: reviewed spacecraft FOR UPDATE, an activation request's model revisions
        FOR SHARE, the request row FOR UPDATE.
 

@@ -1,6 +1,6 @@
 defmodule Cadence.Data.Runtime.ProtocolCheckpoint do
   @moduledoc "Versioned, data-only checkpoints. Installation never grants send authority."
-  alias Cadence.Capabilities.ExecutionResult
+  alias Cadence.Data.Capabilities.ExecutionResult
   alias Cadence.Platform.ContentHash
 
   alias Cadence.Data.Runtime.{

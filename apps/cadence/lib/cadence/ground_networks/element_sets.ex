@@ -18,10 +18,10 @@ defmodule Cadence.GroundNetworks.ElementSets do
   alias Cadence.Boundary.Ids
   alias Cadence.GroundNetworks.{ElementSet, PredictedPasses}
   alias Cadence.GroundNetworks.ElementSets.{Elements, ElementSetRow, HistoryCursor, Omm, Tle}
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.EphemerisUploadJobs
   alias Cadence.Platform.Persistence.BulkInsert
   alias Cadence.Platform.Repo
-  alias Cadence.SpacecraftStore
 
   @max_batch 1_000
   @default_history_limit 50

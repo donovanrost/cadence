@@ -8,7 +8,7 @@ defmodule Cadence.Contacts.ProviderScheduling do
   a later reservation must snapshot before mutating provider state.
   """
 
-  alias Cadence.Comms.{RoutingRule, RoutingRuleStore, Transport}
+  alias Cadence.Management.Comms.{RoutingRule, RoutingRuleStore, Transport}
 
   alias Cadence.Contacts.{
     LinkAssignment,
@@ -21,9 +21,9 @@ defmodule Cadence.Contacts.ProviderScheduling do
   alias Cadence.GroundNetworks.{Opportunity, ProviderContext}
   alias Cadence.Platform.RedactedJson
 
-  alias Cadence.SourceEndpoints
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.SpacecraftStore
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   @default_result_limit 100
   @maximum_horizon_seconds 7 * 24 * 60 * 60

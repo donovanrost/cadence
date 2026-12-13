@@ -15,7 +15,7 @@ defmodule Cadence.Management.Configuration.Submission do
 
   require Logger
 
-  alias Cadence.SpacecraftTypeStore
+  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
 
   alias Cadence.Management.Configuration.{
     ChangeSetRow,

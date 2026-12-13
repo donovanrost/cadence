@@ -14,7 +14,7 @@ defmodule Cadence.Reads.EventSentences do
   never Title Case. Pure: `context` carries the name lookups.
   """
 
-  alias Cadence.Comms.StationRefs
+  alias Cadence.Management.Comms.StationRefs
   alias Cadence.Platform.Accounts.ActorRef
   alias Cadence.Reads.MissionEvents.Entry
 

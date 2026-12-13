@@ -4,7 +4,7 @@ defmodule Cadence.Contacts.ProviderClients.Registry do
   alias Cadence.Contacts.ProviderClients.Definition
   alias Cadence.Contacts.ProviderClients.SimulatorHTTP
 
-  alias Cadence.Extensions.Presentation.{
+  alias Cadence.Management.Extensions.Presentation.{
     ConfigurationDefinition,
     FieldDefinition,
     SectionDefinition

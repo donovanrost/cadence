@@ -17,8 +17,8 @@ defmodule Cadence.Control.ConfigurationSelections do
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.CompositionProvenance
   alias Cadence.Management.MissionModels.Selection
-  alias Cadence.SpacecraftStore.Overrides
-  alias Cadence.SpacecraftTypeStore
+  alias Cadence.Management.Spacecraft.SpacecraftStore.Overrides
+  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
 
   @type answer :: binary()
   @type entry :: %{

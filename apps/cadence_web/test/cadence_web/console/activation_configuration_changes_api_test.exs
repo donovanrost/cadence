@@ -7,12 +7,13 @@ defmodule CadenceWeb.Console.ActivationConfigurationChangesAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Applications.SpacecraftConfiguration.{Drafts, Review}
-  alias Cadence.Applications.TelemetryDecomFixtures, as: CatalogFixtures
-  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Control.Activations, as: ControlActivations
+  alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.Activations
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: CatalogFixtures
   alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.Spacecraft.ConfigurationInput
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Missions
   alias CadenceWeb.TestFixtures
@@ -183,7 +184,7 @@ defmodule CadenceWeb.Console.ActivationConfigurationChangesAPITest do
 
   defp save!(scope, mission, craft, catalog) do
     document =
-      Map.merge(SpacecraftConfigurationInput.empty(), %{
+      Map.merge(ConfigurationInput.empty(), %{
         "catalog_revision_id" => catalog,
         "handled_apids" => [42]
       })

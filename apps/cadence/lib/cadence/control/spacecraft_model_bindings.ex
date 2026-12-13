@@ -7,8 +7,8 @@ defmodule Cadence.Control.SpacecraftModelBindings do
   alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.Compositions
-  alias Cadence.SourceEndpoints
-  alias Cadence.SpacecraftStore
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   def validate(organization_id, mission_id, metadata) do
     with {:ok, entries} <- FleetSnapshot.entries(metadata),

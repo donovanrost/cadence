@@ -106,7 +106,7 @@ spacecraft_config_overrides
 - `path` must be a schema field with `overridable: true` (§3), or a routing path:
   - `routing.<rule_id>.excluded_stations`: a list of station ids
   - `routing.<rule_id>.enabled`: `false` to opt out of a rule
-- **Effective config** (`Cadence.SpacecraftType.Effective.resolve(profile_version, overrides)`)
+- **Effective config** (`Cadence.Management.SpacecraftTypes.SpacecraftType.Effective.resolve(profile_version, overrides)`)
   is pure and used everywhere: materialization, spacecraft configuration entries for the binding
   set, reads, preview.
 - When the profile changes a path that a spacecraft overrides, the **override wins** (P4 "keeps
@@ -139,7 +139,7 @@ sugar for "profile catalog update with rollout" or "override on a subset". This 
 
 ## 3. Field schema (P1 form generation)
 
-`Cadence.SpacecraftType.Schema.sections/0` returns, per section, a list of
+`Cadence.Management.SpacecraftTypes.SpacecraftType.Schema.sections/0` returns, per section, a list of
 `%{path, label, type, unit, enum, range, default, overridable, runtime_impact, help}`:
 - `type`: `integer | boolean | enum | string | reference`
 - `enum`: `[%{value, label}]` (e.g. `%{value: "tm", label: "CCSDS TM"}`), so the UI never

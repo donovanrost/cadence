@@ -4671,5 +4671,5 @@ and the dashboards owner's backlog.
 `Cadence.Reads.{Telemetry,Limits}` ·
 `Cadence.Data.Limits.Event` (+ `telemetry_limit_events`, `telemetry_latest_limit_states`) ·
 `Cadence.Data.DerivedTelemetry` · `Cadence.Contacts.{ScheduledContact,RealizedContact}` ·
-`Cadence.MissionEvents` · `Cadence.Spacecraft` / `Cadence.SpacecraftType` ·
+`Cadence.MissionEvents` · `Cadence.Management.Spacecraft` / `Cadence.Management.SpacecraftTypes.SpacecraftType` ·
 the console's `features/dashboards`.

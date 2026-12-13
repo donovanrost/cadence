@@ -15,7 +15,7 @@ defmodule CadenceWeb.CatalogActorExposureAPITest do
   import CadenceWeb.MissionReadModelFixtures
   import Ecto.Query
 
-  alias Cadence.Applications.TelemetryDecomFixtures, as: CatalogFixtures
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: CatalogFixtures
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.Platform.Missions

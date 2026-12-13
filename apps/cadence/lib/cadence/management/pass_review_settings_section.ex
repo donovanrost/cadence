@@ -5,7 +5,7 @@ defmodule Cadence.Management.PassReviewSettingsSection do
   Lives in management because authorizing needs `SettingsAccess`.
   """
 
-  @behaviour Cadence.Applications.SettingsProvider
+  @behaviour Cadence.Management.Applications.SettingsProvider
 
   alias Cadence.Platform.Auth.SettingsAccess
   alias Cadence.Platform.{PassReviewSettings, ScopedSettings}

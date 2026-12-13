@@ -7,8 +7,8 @@ defmodule CadenceWeb.Console.ExtraRouteReadsAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Comms.{GroundStation, GroundStationStore}
-  alias Cadence.Comms.{Transport, TransportStore}
+  alias Cadence.Management.Comms.{GroundStation, GroundStationStore}
+  alias Cadence.Management.Comms.{Transport, TransportStore}
   alias CadenceWeb.TestFixtures
 
   setup do

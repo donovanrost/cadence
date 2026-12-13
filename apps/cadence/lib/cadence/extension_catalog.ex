@@ -4,15 +4,15 @@ defmodule Cadence.ExtensionCatalog do
   through each contribution's owning domain registry.
   """
 
-  alias Cadence.Applications.ApplicationDefinition
-  alias Cadence.Applications.Registry, as: ApplicationRegistry
   alias Cadence.Capability.{DefinitionRegistry, Descriptor}
   alias Cadence.Catalog.ImporterDescriptor
   alias Cadence.Catalog.Registry, as: CatalogImporterRegistry
-  alias Cadence.Comms.TransportKind
-  alias Cadence.Comms.TransportKind.Definition, as: TransportKindDefinition
   alias Cadence.Contacts.ProviderClients.Definition, as: ProviderConnectorDefinition
   alias Cadence.Contacts.ProviderClients.Registry, as: ProviderConnectorRegistry
+  alias Cadence.Management.Applications.ApplicationDefinition
+  alias Cadence.Management.Applications.Registry, as: ApplicationRegistry
+  alias Cadence.Management.Comms.TransportKind
+  alias Cadence.Management.Comms.TransportKind.Definition, as: TransportKindDefinition
 
   alias Cadence.Dashboards.{WidgetRegistry, WidgetType}
 
@@ -20,7 +20,7 @@ defmodule Cadence.ExtensionCatalog do
 
   alias Cadence.Flight.DataSources.AdapterDefinition
 
-  alias Cadence.Extensions.{
+  alias Cadence.Management.Extensions.{
     ApplicationContribution,
     CapabilityContribution,
     CatalogImporterContribution,

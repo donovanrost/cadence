@@ -12,9 +12,17 @@ defmodule Cadence.Contacts.UplinkLegs do
 
   import Ecto.Query
 
-  alias Cadence.Comms.{RoutingRule, RoutingRuleStore, StationRefs, Transport, TransportStore}
   alias Cadence.Contacts.{LinkAssignment, LinkAssignmentStore, ProviderReservation}
   alias Cadence.Control.Contacts.Store.{ProviderReservationChangeRow, ProviderReservationRow}
+
+  alias Cadence.Management.Comms.{
+    RoutingRule,
+    RoutingRuleStore,
+    StationRefs,
+    Transport,
+    TransportStore
+  }
+
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo
 

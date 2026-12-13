@@ -1,11 +1,12 @@
 defmodule Cadence.Reads.SpacecraftDetailTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Comms.{RoutingRule, Transport}
+  alias Cadence.Management.Comms.{RoutingRule, Transport}
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.SpacecraftTypes.SpacecraftType
   alias Cadence.Reads.SpacecraftDetail
-  alias Cadence.SourceEndpoints
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.{Spacecraft, SpacecraftType}
 
   @profile %SpacecraftType{spacecraft_type_id: "p", display_name: "Block 1", version: 4}
 

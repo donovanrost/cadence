@@ -8,15 +8,17 @@ defmodule Cadence.EphemerisUploadFixtures do
 
   import Ecto.Query
 
-  alias Cadence.Comms.{RoutingRule, RoutingRuleStore}
   alias Cadence.ContactScheduleFixtures
   alias Cadence.Control.Providers.EphemerisUploads
   alias Cadence.GroundNetworks.{ElementSets, EphemerisStates}
   alias Cadence.GroundNetworks.MissionProviders.ProviderRow, as: MissionProviderRow
+  alias Cadence.Management.Comms.{RoutingRule, RoutingRuleStore}
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Repo
   alias Cadence.SourceEndpointFixtures
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.{Spacecraft, SpacecraftStore}
 
   @now ~U[2026-11-28 12:00:00.000000Z]
   @opts [actor: %{"actor_kind" => "user", "user_id" => "user-ephemeris"}, source: "manual"]
@@ -79,7 +81,7 @@ defmodule Cadence.EphemerisUploadFixtures do
       SourceEndpointFixtures.persist(
         c.org,
         SourceEndpoint.new(%{
-          source_endpoint_id: Cadence.SourceEndpoints.managed_source_endpoint_id(id),
+          source_endpoint_id: SourceEndpoints.managed_source_endpoint_id(id),
           mission_id: c.mission,
           spacecraft_id: id,
           source_ref: "SIM-002",

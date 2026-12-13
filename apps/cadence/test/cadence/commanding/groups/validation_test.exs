@@ -5,6 +5,8 @@ defmodule Cadence.Commanding.Groups.ValidationTest do
   alias Cadence.Commanding.Groups.Validation
   alias Cadence.CommandReviewFixtures
   alias Cadence.ExactCommandAuthoringFixtures, as: Fixtures
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   setup do
     c = CommandReviewFixtures.scope!()
@@ -12,9 +14,9 @@ defmodule Cadence.Commanding.Groups.ValidationTest do
 
     for id <- ~w(sc-a sc-b) do
       {:ok, _} =
-        Cadence.SpacecraftStore.persist_spacecraft(
+        SpacecraftStore.persist_spacecraft(
           c.org,
-          Cadence.Spacecraft.new(%{
+          Spacecraft.new(%{
             spacecraft_id: id,
             organization_id: c.org,
             mission_id: c.mission,

@@ -1,4 +1,4 @@
-defmodule Cadence.Spacecraft.ConfigKinds.ScidHoldsTest do
+defmodule Cadence.Management.Spacecraft.ConfigKinds.ScidHoldsTest do
   use Cadence.DataCase, async: false
 
   import Cadence.ConfigurationFixtures
@@ -14,9 +14,9 @@ defmodule Cadence.Spacecraft.ConfigKinds.ScidHoldsTest do
     ProviderCredentials
   }
 
-  alias Cadence.Spacecraft
-  alias Cadence.Spacecraft.ConfigKinds.ScidHolds
-  alias Cadence.SpacecraftStore
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.ConfigKinds.ScidHolds
+  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   defmodule Sharing do
     @moduledoc false

@@ -6,20 +6,21 @@ defmodule Cadence.Configuration.ProfileRolloutPreviewTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Activations.GenerationReceipts
-  alias Cadence.Applications.SpacecraftConfiguration.{Active, Drafts, Review}
-  alias Cadence.Applications.TelemetryDecom
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.CompositionFixtures
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Configuration
+  alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
   alias Cadence.Management.Activations
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Catalog.CompositionPins
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.MissionModels
+  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Repo
-  alias Cadence.SpacecraftStore
+  alias Cadence.Reads.Applications.TelemetryDecomConfigs
 
   @fleet String.to_integer(System.get_env("ROLLOUT_FLEET", "500"))
 
@@ -219,7 +220,7 @@ defmodule Cadence.Configuration.ProfileRolloutPreviewTest do
     {activation, applied_at} = GenerationReceipts.latest(c.org, c.mission.mission_id)
 
     {configs, _ms, queries, _by_query, _receipt_writes} =
-      measure(fn -> TelemetryDecom.list_configs(c.org, c.mission.mission_id) end)
+      measure(fn -> TelemetryDecomConfigs.list(c.org, c.mission.mission_id) end)
 
     assert length(configs) == size
 
@@ -387,7 +388,7 @@ defmodule Cadence.Configuration.ProfileRolloutPreviewTest do
 
   defp save(c, craft, opts) do
     document =
-      Map.merge(SpacecraftConfigurationInput.empty(), %{
+      Map.merge(ConfigurationInput.empty(), %{
         "catalog_revision_id" => c.revision.catalog_revision_id,
         "telemetry_enabled" => true,
         "commanding_enabled" => true,

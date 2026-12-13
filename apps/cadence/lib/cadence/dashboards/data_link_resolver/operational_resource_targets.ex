@@ -8,7 +8,7 @@ defmodule Cadence.Dashboards.DataLinkResolver.OperationalResourceTargets do
 
   import Cadence.Dashboards.DataLinkResolver.Support
 
-  alias Cadence.Comms.{GroundStation, RoutingRule, Transport}
+  alias Cadence.Management.Comms.{GroundStation, RoutingRule, Transport}
 
   alias Cadence.Contacts.{LinkAssignment, RealizedContact, ScheduledContact}
 
@@ -18,8 +18,8 @@ defmodule Cadence.Dashboards.DataLinkResolver.OperationalResourceTargets do
     DataLinkInspector
   }
 
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Reads.OperationalState
-  alias Cadence.SourceEndpoints.SourceEndpoint
 
   @spec resolve(DataLink.t(), binary(), binary()) ::
           {:ok, DataLinkInspector.t()} | {:error, DataLinkInspector.t()}

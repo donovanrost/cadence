@@ -20,8 +20,8 @@ defmodule Cadence.Control.PlanningRequirements do
 
   alias Cadence.Control.PlanningOperations
   alias Cadence.Control.PlanningRequirements.Schema
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.ActorRef
-  alias Cadence.SpacecraftStore
 
   # Explicit string -> atom maps, never String.to_existing_atom: an atom may not exist yet when its
   # module hasn't loaded (qa #53, the 11-11 'criteria' class).

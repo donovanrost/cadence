@@ -11,11 +11,11 @@ defmodule Cadence.Reads.PointConditionsTest do
   alias Cadence.Data.Telemetry.{CurrentValueStore, Sample, SampleRecords}
   alias Cadence.Data.Telemetry.CurrentValueStore.ETS
   alias Cadence.ExtensionCatalog
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.MonitoringPlanFixtures
   alias Cadence.Reads.PointConditions
   alias Cadence.Semantics.PlanDecoder
-  alias Cadence.Spacecraft
-  alias Cadence.SpacecraftStore
 
   @org "org-point-conditions"
   @mission "mission-point-conditions"

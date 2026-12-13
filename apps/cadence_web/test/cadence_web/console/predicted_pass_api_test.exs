@@ -2,8 +2,8 @@ defmodule CadenceWeb.Console.PredictedPassAPITest do
   @moduledoc "GET /api/v1/missions/:id/predicted-passes and its spacecraft path (#891)."
   use CadenceWeb.ConnCase, async: true
 
-  alias Cadence.Comms.{GroundStation, GroundStationStore}
   alias Cadence.GroundNetworks.{ElementSets, PredictedPasses}
+  alias Cadence.Management.Comms.{GroundStation, GroundStationStore}
   alias Cadence.Platform.Organizations
   alias CadenceWeb.{MissionReadModelFixtures, TestFixtures}
 

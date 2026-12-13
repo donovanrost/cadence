@@ -1,14 +1,16 @@
 defmodule Cadence.ContactScheduleFixtures do
   @moduledoc false
-  alias Cadence.Comms.{RoutingRule, RoutingRuleStore, Transport}
   alias Cadence.Contacts.ProviderScheduling
   alias Cadence.GroundNetworks
   alias Cadence.GroundNetworks.MissionProvider
+  alias Cadence.Management.Comms.{RoutingRule, RoutingRuleStore, Transport}
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.Transports
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
 
   def setup_schedule do
     suffix = System.unique_integer([:positive])
@@ -48,15 +50,14 @@ defmodule Cadence.ContactScheduleFixtures do
         display_name: "Spacecraft #{name}"
       })
 
-    {:ok, spacecraft} = Cadence.SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
+    {:ok, spacecraft} = SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
     spacecraft
   end
 
   defp persist_mapping(organization_id, mission_id, spacecraft, _suffix, source_ref) do
     endpoint =
       SourceEndpoint.new(%{
-        source_endpoint_id:
-          Cadence.SourceEndpoints.managed_source_endpoint_id(spacecraft.spacecraft_id),
+        source_endpoint_id: SourceEndpoints.managed_source_endpoint_id(spacecraft.spacecraft_id),
         mission_id: mission_id,
         spacecraft_id: spacecraft.spacecraft_id,
         source_ref: source_ref,

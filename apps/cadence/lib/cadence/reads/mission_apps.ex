@@ -19,16 +19,16 @@ defmodule Cadence.Reads.MissionApps do
   host lifecycle record, versioned by its own lifecycle events.
   """
 
-  alias Cadence.Applications.{
+  alias Cadence.Management.Applications.{
     ApplicationDefinition,
     ApplicationInstallations,
     ConsoleContext,
     Registry
   }
 
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Reads.AppStatus
-  alias Cadence.SpacecraftStore
 
   @spec load(Scope.t(), binary()) :: {:ok, map()} | {:error, term()}
   def load(%Scope{} = scope, mission_id),

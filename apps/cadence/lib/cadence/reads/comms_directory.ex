@@ -8,7 +8,7 @@ defmodule Cadence.Reads.CommsDirectory do
   and a transport's `station` are `nil` (unknown) rather than invented.
   """
 
-  alias Cadence.Comms.{
+  alias Cadence.Management.Comms.{
     GroundStation,
     GroundStationStore,
     RoutingRule,
@@ -16,6 +16,8 @@ defmodule Cadence.Reads.CommsDirectory do
     Transport,
     TransportStore
   }
+
+  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   alias Cadence.Management.Configuration.Kinds
   alias Cadence.Platform.Auth.Scope
@@ -248,7 +250,7 @@ defmodule Cadence.Reads.CommsDirectory do
          {:ok, offset} <- offset(params["cursor"]) do
       names =
         organization_id
-        |> Cadence.SpacecraftStore.list_spacecraft(mission_id)
+        |> SpacecraftStore.list_spacecraft(mission_id)
         |> Map.new(&{&1.spacecraft_id, &1.display_name})
 
       transports =

@@ -12,13 +12,13 @@ defmodule Cadence.Reads.SpacecraftUplink do
 
   alias Cadence.Commanding
   alias Cadence.Commanding.Groups.GroupStore
-  alias Cadence.Comms.{RoutingRuleStore, TransportStore}
   alias Cadence.Contacts.UplinkPasses
   alias Cadence.Control.UplinkReadiness
   alias Cadence.Control.UplinkReadiness.Attention, as: UplinkBlocked
+  alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.{CommandGroups, Commands, PassUplink}
-  alias Cadence.SourceEndpoints
-  alias Cadence.SpacecraftStore
 
   @horizon_s 24 * 3_600
   @next_passes 3

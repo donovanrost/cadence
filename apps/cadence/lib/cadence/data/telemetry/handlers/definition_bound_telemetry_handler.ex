@@ -4,7 +4,7 @@ defmodule Cadence.Data.Telemetry.Handlers.DefinitionBoundTelemetryHandler do
   """
 
   @behaviour Cadence.Data.Dispatch.Handler
-  @behaviour Cadence.Capabilities.Family
+  @behaviour Cadence.Data.Capabilities.Family
 
   alias Cadence.Capability.Definitions.DefinitionBoundTelemetry, as: Definition
   alias Cadence.Data.Dispatch.WorkItem

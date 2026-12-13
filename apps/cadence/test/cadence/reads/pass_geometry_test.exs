@@ -8,12 +8,12 @@ defmodule Cadence.Reads.PassGeometryTest do
 
   import Ecto.Query
 
-  alias Cadence.Comms.{GroundStation, GroundStationRow, GroundStationStore}
   alias Cadence.GroundNetworks.ElementSets
   alias Cadence.GroundNetworks.PredictedPasses.{Basis, PredictedPassRow, Store}
+  alias Cadence.Management.Comms.{GroundStation, GroundStationRow, GroundStationStore}
+  alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.Platform.Repo
   alias Cadence.Reads.PassGeometry
-  alias Cadence.SpacecraftStore.SpacecraftRow
 
   @t0 ~U[2026-11-28 00:00:00.000000Z]
   @actor %{"actor_kind" => "user", "user_id" => "user-pass-geometry"}

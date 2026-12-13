@@ -11,9 +11,9 @@ defmodule Cadence.Control.ActivationRequests.Rows do
   alias Cadence.Control.Activations.{ApplyAttention, Description}
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Activations.Directory
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.ActorRef
   alias Cadence.Platform.Missions
-  alias Cadence.SpacecraftStore
 
   @states %{
     approval_pending: "approval_pending",

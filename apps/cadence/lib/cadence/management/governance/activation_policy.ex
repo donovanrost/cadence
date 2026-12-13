@@ -5,7 +5,7 @@ defmodule Cadence.Management.Governance.ActivationPolicy do
   alias Cadence.Platform.Missions
   alias Cadence.Platform.ScopedSettings
 
-  @behaviour Cadence.Applications.SettingsProvider
+  @behaviour Cadence.Management.Applications.SettingsProvider
   @section "cadence.governance"
   def section_id, do: @section
 

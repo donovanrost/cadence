@@ -10,9 +10,9 @@ defmodule Cadence.GroundNetworks.PredictedPassesScaleTest do
   @moduletag :scale
   @moduletag timeout: 1_800_000
 
-  alias Cadence.Comms.{GroundStation, GroundStationStore}
   alias Cadence.GroundNetworks.{ElementSets, PredictedPasses}
-  alias Cadence.SpacecraftStore.SpacecraftRow
+  alias Cadence.Management.Comms.{GroundStation, GroundStationStore}
+  alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
 
   @now ~U[2026-11-27 00:00:00.000000Z]
   @actor %{"actor_kind" => "user", "user_id" => "scale"}

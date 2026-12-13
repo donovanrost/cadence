@@ -13,8 +13,9 @@ defmodule Cadence.SharedListenerFixtures do
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime
   alias Cadence.Management.Governance
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Telemetry.PacketDefinition
 
   @frame_size 10
@@ -61,7 +62,7 @@ defmodule Cadence.SharedListenerFixtures do
     spacecraft_id = "sc-#{name}-#{System.unique_integer([:positive])}"
 
     {:ok, _} =
-      Cadence.SpacecraftStore.persist_spacecraft(
+      SpacecraftStore.persist_spacecraft(
         ctx.organization_id,
         Spacecraft.new(%{
           spacecraft_id: spacecraft_id,
@@ -162,7 +163,7 @@ defmodule Cadence.SharedListenerFixtures do
         display_name: "SC start"
       })
 
-    {:ok, _} = Cadence.SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
+    {:ok, _} = SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
 
     {:ok, endpoint} =
       Cadence.SourceEndpointFixtures.persist(

@@ -28,9 +28,9 @@ defmodule Cadence.Contacts.ListenerOverlap do
   passes it overlaps (1 when single). `seconds` is nil when neither pass has an end.
   """
 
-  alias Cadence.Comms.ListenClaims
   alias Cadence.Contacts.{ContactRuntimeConfig, PathTemplateStore, ScheduledContact}
   alias Cadence.Data.ProviderAdapters.TCPSocket
+  alias Cadence.Management.Comms.ListenClaims
 
   @type listener :: %{host: binary(), port: pos_integer(), direction: :uplink | :downlink}
   @type pass :: %{

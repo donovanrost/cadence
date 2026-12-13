@@ -2,7 +2,6 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Activations.SpacecraftConfiguration, as: ConfigurationActivation
-  alias Cadence.Applications.TelemetryDecom
   alias Cadence.Control.ActivationRequests
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.ModelApprovalGate
@@ -16,19 +15,20 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
   alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.MissionModels.{ComparisonReportRow, QualificationCaseRow, RevisionRow}
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.MissionModelApproval
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.Missions
+  alias Cadence.Reads.Applications.TelemetryDecomConfigs
   alias Cadence.Reads.Spacecraft.Configuration, as: ConfigurationRead
-  alias Cadence.SpacecraftStore
 
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Control.MissionModelPromotion
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
 
-  alias Cadence.Applications.SpacecraftConfiguration.Active, as: ConfigurationActive
-  alias Cadence.Applications.SpacecraftConfiguration.Drafts, as: ConfigurationDrafts
-  alias Cadence.Applications.SpacecraftConfiguration.Review, as: ConfigurationReview
-  alias Cadence.Catalog.SpacecraftConfigurationInput, as: ConfigurationInput
+  alias Cadence.Control.SpacecraftConfiguration.Active, as: ConfigurationActive
+  alias Cadence.Control.SpacecraftConfiguration.Review, as: ConfigurationReview
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts, as: ConfigurationDrafts
+  alias Cadence.Management.Spacecraft.ConfigurationInput, as: ConfigurationInput
 
   alias Cadence.Activations
   alias Cadence.Management.Governance
@@ -158,14 +158,14 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
     assert {:ok, %{status: :succeeded}} = ControlActivations.execute(approved)
 
     {:ok, first_config} =
-      TelemetryDecom.fetch_config(
+      TelemetryDecomConfigs.fetch(
         c.org,
         c.mission.mission_id,
         c.first.spacecraft_id
       )
 
     {:ok, second_config} =
-      TelemetryDecom.fetch_config(
+      TelemetryDecomConfigs.fetch(
         c.org,
         c.mission.mission_id,
         c.second.spacecraft_id

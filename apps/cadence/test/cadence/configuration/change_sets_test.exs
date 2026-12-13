@@ -3,8 +3,8 @@ defmodule Cadence.Configuration.ChangeSetsTest do
 
   import Cadence.ConfigurationFixtures
 
-  alias Cadence.Comms.{GroundStation, GroundStationRow, GroundStationStore}
   alias Cadence.Control.Configuration
+  alias Cadence.Management.Comms.{GroundStation, GroundStationRow, GroundStationStore}
   alias Cadence.Management.Configuration.{Access, ChangeSetStore, Ledger, Submission}
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.{Scope, ServiceIdentity}

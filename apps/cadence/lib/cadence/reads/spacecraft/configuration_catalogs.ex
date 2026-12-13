@@ -3,8 +3,8 @@ defmodule Cadence.Reads.Spacecraft.ConfigurationCatalogs do
 
   import Ecto.Query
 
-  alias Cadence.Applications.SpacecraftConfiguration.Drafts, as: ConfigurationDrafts
-  alias Cadence.Applications.TelemetryDecom
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts, as: ConfigurationDrafts
+  alias Cadence.Management.Applications.TelemetryDecom
   alias Cadence.Management.Catalog.DatabaseRow
   alias Cadence.Management.Catalog.RevisionRow, as: CatalogRevisionRow
   alias Cadence.Management.MissionModels.RevisionRow, as: ModelRevisionRow

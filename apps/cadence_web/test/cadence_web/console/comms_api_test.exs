@@ -2,7 +2,7 @@ defmodule CadenceWeb.Console.CommsAPITest do
   # Mutates :activation_governance application env in one test.
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Comms.{GroundStation, GroundStationStore}
+  alias Cadence.Management.Comms.{GroundStation, GroundStationStore}
   alias CadenceWeb.TestFixtures
 
   setup do

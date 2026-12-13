@@ -16,10 +16,10 @@ defmodule Cadence.Commanding.ReleaseTargetGuard do
   refused too (`spacecraft_archived`, L22): nothing is sent to a spacecraft nobody lists.
   """
 
-  alias Cadence.Comms.RoutingRuleStore
   alias Cadence.Contacts.{Path, RealizedContact, TransportBinding}
-  alias Cadence.SourceEndpoints
-  alias Cadence.SpacecraftStore
+  alias Cadence.Management.Comms.RoutingRuleStore
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   @type reason ::
           {:release_target_spacecraft_unknown, binary()}

@@ -15,11 +15,12 @@ defmodule Cadence.MissionModels.WithdrawalTest do
 
   import Ecto.Query
 
-  alias Cadence.Applications.SpacecraftConfiguration.{Drafts, Review}
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.CompositionFixtures
   alias Cadence.Control.Activations, as: ControlActivations
+  alias Cadence.Control.SpacecraftConfiguration.Review
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Management.Spacecraft.ConfigurationInput
   alias Cadence.Platform.Accounts.User
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Missions
@@ -314,7 +315,7 @@ defmodule Cadence.MissionModels.WithdrawalTest do
     current = Drafts.snapshot(mission, c.craft)
 
     document =
-      Map.merge(SpacecraftConfigurationInput.empty(), %{
+      Map.merge(ConfigurationInput.empty(), %{
         "catalog_revision_id" => c.catalog.catalog_revision_id,
         "telemetry_enabled" => true,
         "commanding_enabled" => true,

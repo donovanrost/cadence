@@ -6,11 +6,11 @@ defmodule Cadence.Contacts.SingleBookings.Occupancy do
 
   import Ecto.Query
 
-  alias Cadence.Comms.StationRefs
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo
-  alias Cadence.SpacecraftStore
 
   @live ~w(requesting pending confirmed active unknown)
 

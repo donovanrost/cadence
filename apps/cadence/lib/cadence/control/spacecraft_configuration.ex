@@ -1,7 +1,7 @@
 defmodule Cadence.Control.SpacecraftConfiguration do
   @moduledoc "Explicit human submission and direct activation of a spacecraft revision; a review is decided from the activation."
-  alias Cadence.Applications.SpacecraftConfiguration.Review
   alias Cadence.Control.Activations, as: ControlActivations
+  alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.Activations
   alias Cadence.Platform.ScopedReadUpdates
 

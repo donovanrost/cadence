@@ -3,10 +3,10 @@ defmodule Cadence.Configuration.ProfileRoutingTest do
 
   import Cadence.ConfigurationFixtures
 
-  alias Cadence.Comms.RoutingRuleStore
   alias Cadence.Control.{Configuration, ConfigurationRollback}
+  alias Cadence.Management.Comms.RoutingRuleStore
+  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Reads.ProfileRouting
-  alias Cadence.SpacecraftTypeStore
 
   setup do
     on_exit(with_approval_required(false))

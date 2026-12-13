@@ -22,9 +22,9 @@ defmodule Cadence.ContactPlanning.ContactRequirements do
     ContactRequirementVersionRow
   }
 
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Persistence.BulkLookup
   alias Cadence.Platform.Repo
-  alias Cadence.SpacecraftStore
 
   @content_fields [
     :spacecraft_id,

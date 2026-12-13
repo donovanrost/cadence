@@ -4,9 +4,9 @@ defmodule Cadence.Management.Configuration.RollbackTest do
 
   import Cadence.ConfigurationFixtures
 
-  alias Cadence.Comms.GroundStationStore
   alias Cadence.Control.{Configuration, ConfigurationRollback}
-  alias Cadence.SpacecraftStore
+  alias Cadence.Management.Comms.GroundStationStore
+  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   setup do
     %{organization_id: org, mission_id: mission} = configuration_mission()

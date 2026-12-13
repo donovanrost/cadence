@@ -1,17 +1,19 @@
 defmodule Cadence.Activations.FleetConfigurationTest do
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Applications.SpacecraftConfiguration.{Active, Drafts, Review}
-  alias Cadence.Applications.TelemetryDecom
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Control.ActivationRequests
   alias Cadence.Control.Activations, as: ControlActivations
+  alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
   alias Cadence.Control.SpacecraftModelBindings
   alias Cadence.Data.Runtime.SourceRuntimeBases
   alias Cadence.Management.Activations
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Missions
+  alias Cadence.Reads.Applications.TelemetryDecomConfigs
   alias Cadence.Reads.Spacecraft.Configuration, as: ConfigurationRead
 
   setup do
@@ -69,7 +71,7 @@ defmodule Cadence.Activations.FleetConfigurationTest do
       assert entry["document"]["telemetry_enabled"]
 
       assert {:ok, config} =
-               TelemetryDecom.fetch_config(c.org, c.mission.mission_id, craft.spacecraft_id)
+               TelemetryDecomConfigs.fetch(c.org, c.mission.mission_id, craft.spacecraft_id)
 
       assert config.applied_binding_set_version == active.binding_set.version
       assert config.applied_at
@@ -271,7 +273,7 @@ defmodule Cadence.Activations.FleetConfigurationTest do
 
     stored =
       Map.new(
-        Cadence.SpacecraftStore.list_spacecraft(c.org, c.mission.mission_id),
+        SpacecraftStore.list_spacecraft(c.org, c.mission.mission_id),
         &{&1.spacecraft_id, &1}
       )
 
@@ -285,9 +287,9 @@ defmodule Cadence.Activations.FleetConfigurationTest do
                "spacecraft_configuration_profile_#{row.configuration_revision_id}"
 
       assert current.spacecraft_type_version == 1
-      assert {:ok, pinned} = Cadence.SpacecraftStore.fetch_pinned_profile(c.mission, current)
+      assert {:ok, pinned} = SpacecraftStore.fetch_pinned_profile(c.mission, current)
 
-      assert SpacecraftConfigurationInput.from_profile(pinned) ==
+      assert ConfigurationInput.from_profile(pinned) ==
                protocol.(frame_size)
 
       assert current.metadata["spacecraft_configuration_revision_id"] ==
@@ -352,7 +354,7 @@ defmodule Cadence.Activations.FleetConfigurationTest do
   # {spacecraft_id, the reviewed revision id its metadata carries (nil before admission)}.
   defp pinned_revisions(c) do
     c.org
-    |> Cadence.SpacecraftStore.list_spacecraft(c.mission.mission_id)
+    |> SpacecraftStore.list_spacecraft(c.mission.mission_id)
     |> Enum.map(&{&1.spacecraft_id, &1.metadata["spacecraft_configuration_revision_id"]})
   end
 
@@ -474,7 +476,7 @@ defmodule Cadence.Activations.FleetConfigurationTest do
              Cadence.Activations.fetch_active_activation(c.org, c.mission.mission_id)
 
     {:ok, first} =
-      Cadence.SpacecraftStore.fetch_spacecraft(c.org, c.mission.mission_id, c.first.spacecraft_id)
+      SpacecraftStore.fetch_spacecraft(c.org, c.mission.mission_id, c.first.spacecraft_id)
 
     refute first.metadata["spacecraft_configuration_revision_id"]
   end
@@ -520,7 +522,7 @@ defmodule Cadence.Activations.FleetConfigurationTest do
     current = Drafts.snapshot(c.mission, craft)
 
     document =
-      SpacecraftConfigurationInput.empty()
+      ConfigurationInput.empty()
       |> Map.merge(%{
         "catalog_revision_id" => c.revision.catalog_revision_id,
         "telemetry_enabled" => true,

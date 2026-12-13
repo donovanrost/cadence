@@ -1,16 +1,17 @@
 defmodule Cadence.Configuration.FramingGenerationTest do
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Applications.SpacecraftConfiguration.{Drafts, Review}
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Catalog.SpacecraftConfigurationInput
-  alias Cadence.Comms.{RoutingRule, RoutingRuleStore, TransportStore}
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.{Configuration, ConfigurationRollback}
+  alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Data.Runtime.SourceRuntimeBases
   alias Cadence.Management.Activations
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Catalog.{FleetSnapshot, RequestSpacecraft}
+  alias Cadence.Management.Comms.{RoutingRule, RoutingRuleStore, TransportStore}
   alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.Spacecraft.ConfigurationInput
   alias Cadence.Platform.ConfigurationSettings
   alias Cadence.Platform.Missions
 
@@ -422,7 +423,7 @@ defmodule Cadence.Configuration.FramingGenerationTest do
     current = Drafts.snapshot(mission, craft)
 
     document =
-      Map.merge(SpacecraftConfigurationInput.empty(), %{
+      Map.merge(ConfigurationInput.empty(), %{
         "catalog_revision_id" => revision.catalog_revision_id,
         "telemetry_enabled" => true,
         "commanding_enabled" => true,

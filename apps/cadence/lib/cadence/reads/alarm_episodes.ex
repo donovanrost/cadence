@@ -11,10 +11,10 @@ defmodule Cadence.Reads.AlarmEpisodes do
   alias Cadence.Control.Alarms
   alias Cadence.Data.Alarms.EpisodeCursor
   alias Cadence.Data.Limits
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.AlarmEpisodes.{People, Triggers}
   alias Cadence.Reads.PointInfo
-  alias Cadence.SpacecraftStore
 
   @doc """
   One page of episodes with the summary and `next_cursor` (U69 A6d; `nil` on the last page).

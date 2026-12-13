@@ -3,6 +3,8 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Dashboards.Documents
   alias Cadence.Data.Runtime
   alias Cadence.Management.Governance
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
@@ -22,13 +24,13 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Data.Telemetry.Profiler
   alias Cadence.Management.DataSources
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Accounts.OrganizationMembership
   alias Cadence.Platform.Accounts.OrganizationMembershipRow
   alias Cadence.Platform.Missions.Mission
   alias Cadence.Platform.Observability
   alias Cadence.Platform.Organizations.Organization
   alias Cadence.Reads.MissionModels.ActiveBasis
-  alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
 
   @definitions """
@@ -235,11 +237,11 @@ defmodule Cadence.Dev.SreObservabilityDemo do
         scid: 11
       })
 
-    Cadence.SpacecraftStore.persist_spacecraft(ids.organization_id, spacecraft)
+    SpacecraftStore.persist_spacecraft(ids.organization_id, spacecraft)
   end
 
   defp create_source_endpoint(ids) do
-    Cadence.SourceEndpoints.create_source_endpoint(ids.organization_id, ids.mission_id, %{
+    SourceEndpoints.create_source_endpoint(ids.organization_id, ids.mission_id, %{
       spacecraft_id: ids.spacecraft_id,
       source_ref: "sre-demo/tcp/downlink",
       display_name: "SRE demo telemetry endpoint"

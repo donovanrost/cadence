@@ -12,7 +12,7 @@ defmodule Cadence.MissionModels.ReimportSeparationTest do
 
   import Ecto.Query
 
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.{Actor, ImportRunRow, Reimport}
   alias Cadence.Management.MissionModels

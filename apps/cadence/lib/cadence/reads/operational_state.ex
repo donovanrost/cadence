@@ -7,13 +7,13 @@ defmodule Cadence.Reads.OperationalState do
   """
 
   alias Cadence.Commanding
-  alias Cadence.Comms.{GroundStationStore, RoutingRuleStore, TransportStore}
   alias Cadence.Contacts
   alias Cadence.Data.Telemetry.RuntimeHealth
+  alias Cadence.Management.Comms.{GroundStationStore, RoutingRuleStore, TransportStore}
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Reads.OperationalIntervals.Transport
-  alias Cadence.SourceEndpoints
-  alias Cadence.SpacecraftStore
 
   def list_transports(organization_id, mission_id) do
     TransportStore.list_transports(organization_id, mission_id)

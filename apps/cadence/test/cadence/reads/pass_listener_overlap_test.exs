@@ -7,6 +7,7 @@ defmodule Cadence.Reads.PassListenerOverlapTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.{CommandGroupFixtures, Contacts}
+  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   alias Cadence.Contacts.{
     ContactRuntimeConfig,
@@ -23,9 +24,9 @@ defmodule Cadence.Reads.PassListenerOverlapTest do
     TransportProfile
   }
 
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.{Passes, PassListenerOverlap}
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
 
   @port 45_105
   @t0 ~U[2026-11-21 00:00:00Z]
@@ -43,7 +44,7 @@ defmodule Cadence.Reads.PassListenerOverlapTest do
         display_name: "EARENDIL-006"
       })
 
-    {:ok, _} = Cadence.SpacecraftStore.persist_spacecraft(org, craft)
+    {:ok, _} = SpacecraftStore.persist_spacecraft(org, craft)
 
     {:ok, endpoint} =
       Cadence.SourceEndpointFixtures.persist(
@@ -468,7 +469,7 @@ defmodule Cadence.Reads.PassListenerOverlapTest do
 
   defp craft_and_endpoint!(c, i) do
     assert {:ok, craft} =
-             Cadence.SpacecraftStore.persist_spacecraft(
+             SpacecraftStore.persist_spacecraft(
                c.org,
                Spacecraft.new(%{mission_id: c.mission, display_name: "Craft #{i}"})
              )

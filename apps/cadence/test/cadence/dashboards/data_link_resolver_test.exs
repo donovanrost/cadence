@@ -1,12 +1,13 @@
 defmodule Cadence.Dashboards.DataLinkResolverTest do
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.Limits, as: LimitReads
   use Cadence.RuntimeCase, async: false
 
   import Cadence.Dashboards.DataLinkResolverFixtures
 
-  alias Cadence.Comms.{GroundStationStore, RoutingRuleStore, TransportStore}
+  alias Cadence.Management.Comms.{GroundStationStore, RoutingRuleStore, TransportStore}
 
-  alias Cadence.Comms.{GroundStation, RoutingRule, Transport}
+  alias Cadence.Management.Comms.{GroundStation, RoutingRule, Transport}
 
   alias Cadence.Commanding.{
     CommandQueueEntry,
@@ -27,9 +28,9 @@ defmodule Cadence.Dashboards.DataLinkResolverTest do
   alias Cadence.Data.Limits
   alias Cadence.Data.Limits.{Definition, DefinitionLifecycle, Store}
 
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Repo
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
 
   test "resolves command queue entry links from persisted mission-scoped queue rows" do
     organization_id = "org-command-queue-entry-link"
@@ -667,7 +668,7 @@ defmodule Cadence.Dashboards.DataLinkResolverTest do
       })
 
     assert {:ok, spacecraft} =
-             Cadence.SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
+             SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
 
     transport =
       Transport.new(%{

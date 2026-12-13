@@ -1,7 +1,7 @@
 defmodule Cadence.Contacts.ScheduleCommands do
   @moduledoc "Reviewed scheduling commands shared by durable operations and the console's scheduling endpoints."
-  alias Cadence.Comms.TransportStore
   alias Cadence.ContactPlanning.OpportunityCapability
+  alias Cadence.Management.Comms.TransportStore
   alias Cadence.Platform.Auth.Policy
 
   alias Cadence.Contacts.{

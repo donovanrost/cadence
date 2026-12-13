@@ -11,10 +11,10 @@ defmodule Cadence.Commanding.RequestValidation do
   alias Cadence.Catalog.Command.{Invocation, WireEncoding}
   alias Cadence.Commanding.CommandRequest
   alias Cadence.Management.MissionModels
+  alias Cadence.Management.SourceEndpoints
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Reads.MissionModels.ActiveBasis
   alias Cadence.Semantics.MissionModelPlanDecoder
-  alias Cadence.SourceEndpoints
 
   @doc "Runs an authoring snapshot against one locked active generation and bounded command plan."
   defdelegate with_authoring_catalog(organization_id, mission_id, operation),

@@ -7,18 +7,18 @@ defmodule Cadence.Contacts.LinkAssignmentStore do
 
   alias Ecto.Changeset
 
-  alias Cadence.Comms.ConfigurationValidation
   alias Cadence.Contacts.LinkAssignment
   alias Cadence.Contacts.LinkAssignmentStore.LinkAssignmentRow
   alias Cadence.Contacts.PathTemplate
   alias Cadence.Contacts.PathTemplateStore
   alias Cadence.Contacts.ProfileStore
+  alias Cadence.Management.Comms.ConfigurationValidation
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Listing
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Persistence.{BulkInsert, BulkLookup, JsonDocument}
   alias Cadence.Platform.Repo
-  alias Cadence.SourceEndpoints
-  alias Cadence.SpacecraftStore
 
   @spec persist(binary(), LinkAssignment.t()) ::
           {:ok, LinkAssignment.t()} | {:error, term()}

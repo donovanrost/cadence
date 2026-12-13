@@ -5,8 +5,8 @@ defmodule Cadence.Reads.CommandEndpoints do
   operator could choose instead (an explicit choice is an audited override).
   """
 
-  alias Cadence.Comms.UplinkResolution
-  alias Cadence.SourceEndpoints
+  alias Cadence.Management.Comms.UplinkResolution
+  alias Cadence.Management.SourceEndpoints
 
   @spec for_spacecraft(binary(), binary(), [binary()]) :: [map()]
   def for_spacecraft(organization_id, mission_id, spacecraft_ids) do

@@ -15,9 +15,9 @@ defmodule Cadence.Platform.Architecture.LegacyRowLedger do
     "lib/cadence/missions/",
     "lib/cadence/platform/organizations.ex",
     "lib/cadence/organizations/",
-    "lib/cadence/spacecraft_store.ex",
+    "lib/cadence/management/spacecraft/spacecraft_store.ex",
     "lib/cadence/spacecraft_store/",
-    "lib/cadence/spacecraft_type_store.ex",
+    "lib/cadence/management/spacecraft_types/spacecraft_type_store.ex",
     "lib/cadence/spacecraft_type_store/"
   ]
   @catalog_context [
@@ -30,7 +30,7 @@ defmodule Cadence.Platform.Architecture.LegacyRowLedger do
   ]
   @comms_context [
     "lib/cadence/comms/",
-    "lib/cadence/source_endpoints.ex",
+    "lib/cadence/management/source_endpoints.ex",
     "lib/cadence/source_endpoints/"
   ]
   @contacts_context ["lib/cadence/contacts.ex", "lib/cadence/contacts/"]

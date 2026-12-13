@@ -5,7 +5,7 @@ defmodule Cadence.Contacts.RealizationFailureTest do
 
   import ExUnit.CaptureLog
 
-  alias Cadence.Applications.TelemetryDecomFixtures
+  alias Cadence.Management.Applications.TelemetryDecomFixtures
   alias Cadence.Platform.Repo
 
   alias Cadence.Contacts.{

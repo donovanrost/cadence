@@ -7,8 +7,8 @@ defmodule Cadence.Contacts.ProfileStore do
 
   alias Ecto.Changeset
 
-  alias Cadence.Comms.ListenClaims
   alias Cadence.Contacts.PathTemplateStore.VersionedReferences
+  alias Cadence.Management.Comms.ListenClaims
 
   alias Cadence.Contacts.ProfileStore.{
     ListenAllowlist,

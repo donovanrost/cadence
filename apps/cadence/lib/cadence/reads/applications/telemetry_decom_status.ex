@@ -3,8 +3,9 @@ defmodule Cadence.Reads.Applications.TelemetryDecomStatus do
 
   @behaviour Cadence.Reads.Applications.StatusProvider
 
-  alias Cadence.Applications.{ConsoleContext, TelemetryDecom}
+  alias Cadence.Management.Applications.{ConsoleContext, TelemetryDecom}
   alias Cadence.Platform.Auth.Scope
+  alias Cadence.Reads.Applications.TelemetryDecomConfigs
   alias Cadence.Reads.AppStatus.Status
 
   @impl true
@@ -34,7 +35,7 @@ defmodule Cadence.Reads.Applications.TelemetryDecomStatus do
       {:ok, %{}}
     else
       with {:ok, configs} <-
-             TelemetryDecom.status_configs_for_spacecrafts(
+             TelemetryDecomConfigs.by_spacecraft(
                organization_id,
                mission_id,
                spacecraft_ids
@@ -50,7 +51,7 @@ defmodule Cadence.Reads.Applications.TelemetryDecomStatus do
   end
 
   defp load_configuration(organization_id, mission_id, spacecraft_id) do
-    case TelemetryDecom.fetch_config(organization_id, mission_id, spacecraft_id) do
+    case TelemetryDecomConfigs.fetch(organization_id, mission_id, spacecraft_id) do
       {:ok, config} -> config
       {:error, :not_configured} -> nil
     end

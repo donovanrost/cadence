@@ -5,9 +5,9 @@ defmodule CadenceWeb.Console.SourceEndpointController do
 
   import CadenceWeb.API.ParamParser, only: [positive_integer: 3]
 
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Auth.Policy
-  alias Cadence.SourceEndpoints
-  alias Cadence.SpacecraftStore
   alias CadenceWeb.Console.{Problem, SourceEndpointParams}
 
   @max_offset 9_223_372_036_854_775_807
