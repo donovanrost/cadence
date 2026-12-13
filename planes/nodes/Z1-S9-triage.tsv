@@ -1,0 +1,51 @@
+feature	sink_module	outside_edges	shape	result
+Data.ActionRequests	UplinkRequest	1	Contracts (value type)	Data.ActionRequests.Contracts.UplinkRequest
+Data.Alarms	EpisodeCursor	1	top module forwards (encode/decode)	Data.Alarms.{encode_cursor,decode_cursor}
+Data.Alarms	History	2	top module forwards	Data.Alarms.{history_filter_for,history_page,history_stats,history_retention_days}
+Data.Alarms	Lifecycle	1	top module forwards	Data.Alarms.{acknowledge,assign,hand_off,add_note}
+Data.Alarms	Notify	1	top module forward	Data.Alarms.missions_changed
+Data.Alarms	Queries	3	top module forwards (no Queries surface)	Data.Alarms.{list_episodes,page_episodes,get_episode,episode_summary,episode_view,list_actions,active_limit_alarms}
+Data.Dispatch	DispatchDecision	1	Contracts (value type)	Data.Dispatch.Contracts.DispatchDecision
+Data.Dispatch	WorkItem	1	Contracts (value type)	Data.Dispatch.Contracts.WorkItem
+Data.IngressJournal	Volume	1	top module forwards (thresholds, low_on_free?)	Data.IngressJournal.{thresholds,low_on_free?}
+Data.Limits	Definition	1	Contracts (value type)	Data.Limits.Contracts.Definition
+Data.Limits	DefinitionInterval	7	Contracts (value type)	Data.Limits.Contracts.DefinitionInterval
+Data.Limits	DefinitionLifecycle	1	top module forwards (two point reads)	Data.Limits.{fetch_definition_lifecycle_event,fetch_latest_definition_lifecycle_event}
+Data.Limits	DefinitionLifecycleEvent	1	Contracts (value type)	Data.Limits.Contracts.DefinitionLifecycleEvent
+Data.Limits	Event	12	Contracts (value type)	Data.Limits.Contracts.Event
+Data.Limits	Facts	3	Contracts (fact bus, as Telemetry.Contracts.Facts)	Data.Limits.Contracts.Facts
+Data.Limits	Store	3	top module forwards (reads and the latest-state replace)	Data.Limits.{list_limit_events,list_latest_limit_states,replace_latest_limit_states}
+Data.Protocol	Origin	1	Contracts (pure builder and encoder)	Data.Protocol.Contracts.Origin
+Data.Protocol	PacketRecord	1	Contracts (value type)	Data.Protocol.Contracts.PacketRecord
+Data.Protocol	ProtocolAnomaly	2	Contracts (value type)	Data.Protocol.Contracts.ProtocolAnomaly
+Data.Protocol	RecordArchive	2	top module forwards	Data.Protocol.{fetch_packet_origins,received_frames}
+Data.Protocol	RecordArchive.Quarantine	1	top module forwards	Data.Protocol.quarantine_*
+Data.Protocol	TransferFrameRecord	1	Contracts (value type)	Data.Protocol.Contracts.TransferFrameRecord
+Data.Replay	Run	1	Contracts (value type)	Data.Replay.Contracts.Run
+Data.Replay	Scope	1	Contracts (value type)	Data.Replay.Contracts.Scope
+Data.Replay	Store	1	top module forward (fetch_run)	Data.Replay.fetch_run
+Data.Runtime	Contacts	1	carve: the boundary module becomes the top of Data.Contacts (22 functions)	Data.Contacts
+Data.Runtime	DownlinkRecords	1	top module forwards on the new Data.MissionRecords	Data.MissionRecords.{combined_downlink_records,downlink_diagnostics}
+Data.Runtime	DownlinkRecordsPersisted	1	Contracts (fact)	Data.Runtime.Contracts.DownlinkRecordsPersisted
+Data.Runtime	Facts	3	Contracts (fact bus)	Data.Runtime.Contracts.Facts
+Data.Runtime	GenerationApplied	1	Contracts (value type)	Data.Runtime.Contracts.GenerationApplied
+Data.Runtime	Ingress	2	carve: the boundary module becomes the top of Data.Ingress	Data.Ingress
+Data.Runtime	ManagedActionRequest	1	Contracts (value type)	Data.Runtime.Contracts.ManagedActionRequest
+Data.Runtime	ManagedRecords	1	top module forward on the new Data.MissionRecords	Data.MissionRecords.managed_action_requests
+Data.Runtime	ManagedRecordsPersisted	1	Contracts (fact)	Data.Runtime.Contracts.ManagedRecordsPersisted
+Data.Runtime	MissionRuntimeSpec	3	Contracts (runtime spec)	Data.Runtime.Contracts.MissionRuntimeSpec
+Data.Runtime	Missions	3	carve: the boundary module becomes the top of Data.MissionGenerations	Data.MissionGenerations
+Data.Runtime	ProcessingResultsPersisted	1	Contracts (fact)	Data.Runtime.Contracts.ProcessingResultsPersisted
+Data.Runtime	RealizedContactRuntimeSpec	1	Contracts (runtime spec)	Data.Runtime.Contracts.RealizedContactRuntimeSpec
+Data.Runtime	SessionQualification	1	Contracts (behaviour)	Data.Runtime.Contracts.SessionQualification
+Data.Runtime	SourceRuntimeBases	2	Contracts (pure value type)	Data.Runtime.Contracts.SourceRuntimeBases
+Data.Runtime	TransportActionRequest	1	Contracts (value type)	Data.Runtime.Contracts.TransportActionRequest
+Data.Runtime	TransportCapabilityRecord	1	Contracts (value type)	Data.Runtime.Contracts.TransportCapabilityRecord
+Data.Runtime	TransportRecords	2	top module forwards on Data.Commanding (prepared sends, release-attempt records)	Data.Commanding.{review_prepared_send,reconcile_prepared_send,transport_records_for_release_attempt}
+Data.Runtime	TransportRecordsPersisted	1	Contracts (fact)	Data.Runtime.Contracts.TransportRecordsPersisted
+Data.Runtime	UplinkSessions	1	carve: the boundary module becomes the top of Data.UplinkSessions	Data.UplinkSessions
+Data.Semantics	AlarmLevel	5	Contracts (pure level table)	Data.Semantics.Contracts.AlarmLevel
+Data.Semantics	Observations	3	top module forwards	Data.Semantics.{list_alarm_transitions_for_spacecraft,alarm_levels_for_spacecraft,retire_rules}
+Data.Semantics	Observations.AlarmPage	1	Reads-only (single statements): moved to Reads	Reads.AlarmList.StatePage
+Data.Semantics	Observations.FleetAlarms	2	top module forward (load)	Data.Semantics.fleet_alarms
+Data.Semantics	ThresholdLimits	1	Contracts (pure limit table)	Data.Semantics.Contracts.ThresholdLimits
