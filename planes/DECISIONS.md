@@ -204,3 +204,20 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 - R1 found `Reads.Supervisor` starting telemetry `RuntimeHealth` and the dashboards runtime cache and circuit breaker. A plane's processes belong in that plane's supervisor and restart domain (ADR-015 target, T1).
 - D1 moves `RuntimeHealth`'s child spec under the data supervisor. B0 designs where the dashboards cache and breaker live, and B2/B3 implement it. `Reads.Supervisor` keeps only Reads' own consumers and projections.
 - BUG-T1-1 (the cleanup's DomainFactConsumer mission-to-org cache) was not found in `Reads.FactConsumers.Domain`. The only such cache is `Platform.Auth.MissionOrganizationCache`. T1 looks at it when it re-cuts the per-layer test suites.
+
+## DEC-D1-1: Source watermarks move to `Cadence.Data.SourceWatermarks` with their own fact topic (D1)
+- Context: baseline edges `Telemetry.Storage` and `WatermarkCoalescer` -> `Projections.DataSources.Watermarks` (the watermark journal and status store). DEC-ORCH-6.5 says watermarks are data, so the edge was a data module in the wrong namespace, not a data -> reads need.
+- Choice: `Watermarks`, `EventRow`, `StatusRow`, `Retention` moved into `Cadence.Data.SourceWatermarks.*` (MAP rows re-homed: layer data, node D1; they were reads/C7). The module published its facts through `Cadence.DataSources.Facts` (a management-owned shared topic, which would be a new data -> management edge), so it now has `Cadence.Data.SourceWatermarks.Facts` (topic `{:cadence, :source_watermarks, :facts}`). The dashboards' `RuntimeFactConsumer` subscribes to both topics.
+- Consequence: C7 owns source health and `DataSources.Facts`; it may fold the two topics. Tests that asserted a watermark fact on the data-sources topic assert the new one.
+
+## DEC-D1-2: `RuntimeHealth` records dashboards' invalidation events by name (D1)
+- Context: `Telemetry.RuntimeHealth` called `Dashboards.RuntimeInvalidation` (event name) and built its `Event` struct for each invalidation.
+- Choice: the event name is a literal in `RuntimeHealth` (as DEC-PF1-2); it counts the boundary from the event metadata and stores the raw recent event. `Dashboards.RuntimeInvalidation.Event.from_recent_event/1` (already there) builds the struct for a consumer, so `:runtime_event` is no longer in the recent-event map. `runtime_health_test` pins the name against `RuntimeInvalidation.telemetry_event/0`.
+- Consequence: B0 may move `RuntimeInvalidation` freely; renaming the event needs the literal changed, and the test says so.
+
+## DEC-D1-3: `RuntimeHealth` is started by the data supervisor (D1, DEC-ORCH-11)
+- `Data.Runtime.Supervisor` starts it with the resource children (`runtime_health_children/1`, options from `RootComposition.runtime_health_child_opts`); `Reads.Supervisor` no longer does. The projections boot test asserts it is not started there; the data boot test asserts it is.
+
+## DEC-D1-4: Feature layout of the telemetry family (D1)
+- `Cadence.Data.Telemetry`, `.Limits`, `.Alarms`, `.DerivedTelemetry`, `.ActionRequests` (prefix swap), `Cadence.Data.Semantics.*` (the `SemanticRuntime` modules, beside `CachedPlan`), `Cadence.Data.Semantics.Observations.*` (was `SemanticObservations`). The move used exact rules because `cadence_catalog` keeps `Cadence.Telemetry.{FieldDefinition,PacketDefinition}` (a library may not take a `Data` name). `Terms` loads modules under `Cadence.Data.Semantics.`; the `planes:keep-name` markers are gone.
+- `MonitoringSeed` read `LatestAlarmStateRow` (another feature's schema); it calls `Observations.latest_states_in/3`.
