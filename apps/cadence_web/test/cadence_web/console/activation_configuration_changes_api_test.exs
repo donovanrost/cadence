@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.ActivationConfigurationChangesAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Control.Activations, as: ControlActivations
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts

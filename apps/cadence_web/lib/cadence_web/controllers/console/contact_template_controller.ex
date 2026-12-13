@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.ContactTemplateController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Control.PlanningTemplates
+  alias Cadence.Management.ContactPlanning.PlanningTemplates
   alias Cadence.Management.ContactPlanning.{TemplateDayReview, TemplateSchema}
   alias Cadence.Reads.ContactPlanOverview
   alias CadenceWeb.Console.{ConfigJSON, Problem}

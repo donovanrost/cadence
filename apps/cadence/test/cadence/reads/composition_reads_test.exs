@@ -9,7 +9,7 @@ defmodule Cadence.Reads.CompositionReadsTest do
 
   import Ecto.Query
 
-  alias Cadence.Control.ModelApprovalGate
+  alias Cadence.Control.ModelPromotion.ApprovalGate
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.Actor
@@ -204,7 +204,7 @@ defmodule Cadence.Reads.CompositionReadsTest do
       assert %{kind: "system", run_by: %{id: person_id, name: "Ada"}} = hd(importers)
       assert person_id == person.user_id
 
-      base = ModelApprovalGate.default_baseline(c.org, c.mid, id)
+      base = ApprovalGate.default_baseline(c.org, c.mid, id)
 
       case keys.breaking_base do
         nil ->

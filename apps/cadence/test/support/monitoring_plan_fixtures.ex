@@ -11,6 +11,7 @@ defmodule Cadence.MonitoringPlanFixtures do
   """
 
   alias Cadence.Catalog.MissionModel.{Declaration, Layer}
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.Data.Semantics.Observations.{FleetAlarms, LatestAlarmStateRow}
   alias Cadence.Management.MissionModels
   alias Cadence.Platform.Persistence.JsonDocument
@@ -51,7 +52,7 @@ defmodule Cadence.MonitoringPlanFixtures do
     plans = compile!(organization_id, mission_id, catalog, authored)
 
     {:ok, _activation} =
-      Cadence.Activations.record_binding_set_activation(
+      ActivationGenerations.record_binding_set_activation(
         mission_id,
         binding_set_id,
         version,

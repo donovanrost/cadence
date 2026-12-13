@@ -3,6 +3,7 @@ defmodule Cadence.Data.DerivedTelemetryTest do
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.Control.DerivedTelemetry, as: DerivedTelemetryService
+  alias Cadence.Data.DerivedTelemetry, as: DataDerivedTelemetry
   alias Cadence.Data.DerivedTelemetry.Store, as: DerivedTelemetryStore
   alias Cadence.Platform.Jobs
   use Cadence.RuntimeCase, async: false
@@ -81,7 +82,7 @@ defmodule Cadence.Data.DerivedTelemetryTest do
     assert completed_job.job_type == :derived_telemetry_evaluation
     assert completed_job.attempt_count == 1
 
-    assert {:ok, completed_run} = DerivedTelemetryService.fetch_run(run.derived_run_id)
+    assert {:ok, completed_run} = DataDerivedTelemetry.fetch_run(run.derived_run_id)
     assert completed_run.status == :completed
     assert completed_run.evaluated_sample_count == 2
     assert completed_run.emitted_sample_count == 4

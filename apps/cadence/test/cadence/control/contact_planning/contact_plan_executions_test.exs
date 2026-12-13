@@ -3,11 +3,11 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
 
   import Ecto.Query
 
+  alias Cadence.Management.Comms.Transports
   alias Cadence.Management.ContactPlanning.ApprovedPlans
   alias Cadence.Management.Contacts
   alias Cadence.Management.Providers
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.Transports
 
   alias Cadence.ConfigurationFixtures
   alias Cadence.Management.Comms.Transport
@@ -23,10 +23,10 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
     FleetRunLock
   }
 
+  alias Cadence.Control.ContactPlanning
+  alias Cadence.Control.ContactPlanning.PlanConfirmation
   alias Cadence.Control.ContactPlanning.Store.ContactPlanExecutionItemRow
   alias Cadence.Control.Contacts, as: ControlContacts
-  alias Cadence.Control.PlanConfirmation
-  alias Cadence.Control.Scheduling
   alias Cadence.Management.ContactPlanning.Store.ContactPlanRow
   alias Cadence.Reads.{Passes, PlanCoverageAttention}
 
@@ -721,7 +721,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
              execute(context, ambiguous_reserver(self()))
 
     state = fn opts ->
-      Scheduling.plan_state(
+      ContactPlanning.plan_state(
         context.organization_id,
         context.mission_id,
         context.plan.contact_plan_id,
@@ -756,7 +756,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
       unplaced.provider_reservation_id
     ])
 
-    assert Scheduling.plan_state(
+    assert ContactPlanning.plan_state(
              context.organization_id,
              context.mission_id,
              context.plan.contact_plan_id,
@@ -1093,7 +1093,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
 
   defp plan_state(context, state),
     do:
-      Scheduling.plan_state(
+      ContactPlanning.plan_state(
         context.organization_id,
         context.mission_id,
         context.plan.contact_plan_id,

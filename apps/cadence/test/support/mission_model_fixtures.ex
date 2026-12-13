@@ -3,9 +3,9 @@ defmodule Cadence.MissionModelFixtures do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.{Compiler, Layer}
-  alias Cadence.Control.MissionModelPromotion
-  alias Cadence.Control.MissionRuntimeReconciler
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.Missions, as: ControlMissions
+  alias Cadence.Control.Missions.Reconciler
   alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Governance
@@ -59,20 +59,20 @@ defmodule Cadence.MissionModelFixtures do
     {:ok, binding_set} = Governance.persist_binding_set(binding_set)
 
     {:ok, activation} =
-      Cadence.Activations.record_binding_set_activation(
+      ActivationGenerations.record_binding_set_activation(
         organization_id,
         mission_id,
         binding_set.binding_set_id,
         binding_set.version,
         binding_set_content_sha256: MissionRuntimeSpec.content_sha256(binding_set),
-        metadata: %{"mission_model" => MissionModelPromotion.manifest(revision, plans)}
+        metadata: %{"mission_model" => MissionModels.manifest(revision, plans)}
       )
 
     if Keyword.get(opts, :reconcile?, false) do
       {:ok, _mission_control} = ControlMissions.ensure_started(mission_id)
 
       {:ok, _generation_applied} =
-        MissionRuntimeReconciler.apply_generation(mission_id, activation, binding_set)
+        Reconciler.apply_generation(mission_id, activation, binding_set)
     end
 
     runtime_definitions = plans.command.plan["runtime_definitions"]

@@ -2,7 +2,7 @@ defmodule Cadence.Management.ProviderAndManagedResourceContractsTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Flight.DataSources.DataSource
-  alias Cadence.Management.ManagedResources.ManagedResourceRequest
+  alias Cadence.Management.ManagedResources.Contracts.ManagedResourceRequest
   alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Management.Providers.Contracts.ProviderConfiguration
 

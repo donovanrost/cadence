@@ -5,7 +5,7 @@ defmodule Cadence.Management.ContactPlanning.Store.ContactPlanningRunRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Management.ContactPlanning.ContactPlanningRun
+  alias Cadence.Management.ContactPlanning.Contracts.ContactPlanningRun
   alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:contact_planning_run_id, :string, autogenerate: false}

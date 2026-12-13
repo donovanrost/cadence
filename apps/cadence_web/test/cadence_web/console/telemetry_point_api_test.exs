@@ -2,6 +2,7 @@ defmodule CadenceWeb.Console.TelemetryPointAPITest do
   @moduledoc "M23 point search."
   use CadenceWeb.ConnCase, async: false
 
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.Data.Telemetry.CurrentValueStore
   alias Cadence.MonitoringPlanFixtures
   alias CadenceWeb.{MissionReadModelFixtures, TestFixtures}
@@ -14,7 +15,7 @@ defmodule CadenceWeb.Console.TelemetryPointAPITest do
     MissionReadModelFixtures.seed_mission_read_models(org.organization_id, mission.mission_id)
 
     {:ok, _activation} =
-      Cadence.Activations.record_binding_set_activation(
+      ActivationGenerations.record_binding_set_activation(
         org.organization_id,
         mission.mission_id,
         "read-models",

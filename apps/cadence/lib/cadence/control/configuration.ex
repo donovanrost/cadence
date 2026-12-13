@@ -11,7 +11,7 @@ defmodule Cadence.Control.Configuration do
 
   require Logger
 
-  alias Cadence.Activations
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.Commanding.Groups
   alias Cadence.Management.Applications.TelemetryDecom
   alias Cadence.Management.Catalog.FleetSnapshot
@@ -28,11 +28,12 @@ defmodule Cadence.Control.Configuration do
     Submission
   }
 
-  alias Cadence.Control.AuthoredVersions
+  alias Cadence.Control.Configuration.AuthoredVersions
+  alias Cadence.Control.Configuration.{Rollback, SpacecraftOps}
+  alias Cadence.Control.Configuration.ScidSharing
   alias Cadence.Control.Contacts.Scheduler
-  alias Cadence.Control.MissionRuntimeReconciler
   alias Cadence.Control.Missions, as: ControlMissions
-  alias Cadence.Control.ScidSharing
+  alias Cadence.Control.Missions.Reconciler
   alias Cadence.Management.Configuration.ChangeSetStore
   alias Cadence.Platform.ScopedReadUpdates
 
@@ -43,9 +44,6 @@ defmodule Cadence.Control.Configuration do
     {"notify_runtime", "Notify runtime"},
     {"verify", "Verify"}
   ]
-
-  @spec permissions(Scope.t(), String.t()) :: {:ok, [String.t()]} | {:error, term()}
-  defdelegate permissions(scope, mission_id), to: Access
 
   @spec current(Scope.t(), String.t(), String.t()) :: {:ok, map()} | {:error, term()}
   def current(%Scope{} = scope, mission_id, lane \\ "configuration") do
@@ -406,12 +404,12 @@ defmodule Cadence.Control.Configuration do
          mission,
          %{activation_payload: %{activation: activation, binding_set: binding_set}} = result
        ) do
-    Activations.publish_activation(activation)
+    ActivationGenerations.publish_activation(activation)
 
     runtime =
       with {:ok, _} <- ControlMissions.ensure_started(mission.mission_id),
            {:ok, _} <-
-             MissionRuntimeReconciler.apply_generation(
+             Reconciler.apply_generation(
                mission.mission_id,
                activation,
                binding_set
@@ -419,7 +417,10 @@ defmodule Cadence.Control.Configuration do
            {:ok, entries} <- FleetSnapshot.entries(activation.metadata),
            :ok <-
              TelemetryDecom.activation_applied(binding_set, {:fleet, entries}, fn ->
-               Activations.fetch_active_activation(mission.organization_id, mission.mission_id)
+               ActivationGenerations.fetch_active_activation(
+                 mission.organization_id,
+                 mission.mission_id
+               )
              end) do
         :applied
       else
@@ -467,4 +468,19 @@ defmodule Cadence.Control.Configuration do
        Map.take(result, [:revision, :activation_id, :generation, :runtime, :degraded_partitions])}
     )
   end
+
+  @doc "What rolling back to revision `target` would change (`Rollback.preview/3`)."
+  @spec rollback_preview(Scope.t(), String.t(), integer()) :: {:ok, map()} | {:error, term()}
+  def rollback_preview(%Scope{} = scope, mission_id, target),
+    do: Rollback.preview(scope, mission_id, target)
+
+  @doc "Stages the changes that roll the mission back to revision `target` (`Rollback.stage/3`)."
+  @spec rollback_stage(Scope.t(), String.t(), integer()) :: {:ok, map()} | {:error, term()}
+  def rollback_stage(%Scope{} = scope, mission_id, target),
+    do: Rollback.stage(scope, mission_id, target)
+
+  @doc "Applies the console rules for staged `spacecraft` ops before staging (`SpacecraftOps.prepare/3`)."
+  @spec prepare_spacecraft_ops(binary(), binary(), [map()]) :: {:ok, [map()]} | {:error, map()}
+  def prepare_spacecraft_ops(organization_id, mission_id, ops),
+    do: SpacecraftOps.prepare(organization_id, mission_id, ops)
 end

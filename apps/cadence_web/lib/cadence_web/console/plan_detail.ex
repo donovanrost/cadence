@@ -5,8 +5,7 @@ defmodule CadenceWeb.Console.PlanDetail do
   """
 
   alias Cadence.Control.ContactPlanning
-  alias Cadence.Control.{PlanConfirmation, Scheduling}
-  alias Cadence.Control.PlanSkippedPasses
+  alias Cadence.Management.ContactPlanning.SkippedPasses
   alias Cadence.Reads.PlanRepairHeader
 
   @doc """
@@ -17,7 +16,10 @@ defmodule CadenceWeb.Console.PlanDetail do
   def build(conn, plan) do
     # U30 unconfirmed, the execution summary and each pass's booking (lead), from one read.
     {bookings, confirmation} =
-      conn |> org_id() |> PlanConfirmation.detail(mission_id(conn), plan.id) |> Map.pop(:bookings)
+      conn
+      |> org_id()
+      |> ContactPlanning.confirmation_detail(mission_id(conn), plan.id)
+      |> Map.pop(:bookings)
 
     conn
     |> effective_state(plan)
@@ -36,7 +38,7 @@ defmodule CadenceWeb.Console.PlanDetail do
   # approver sends back and when the set next changes. One call to the domain's rule.
   defp expired(conn, plan),
     do:
-      PlanSkippedPasses.for_read(
+      SkippedPasses.for_read(
         org_id(conn),
         mission_id(conn),
         plan.id,
@@ -49,7 +51,7 @@ defmodule CadenceWeb.Console.PlanDetail do
   detail and the plans list rows, so the console offers the right act.
   """
   @spec approval_setting(Plug.Conn.t()) :: binary()
-  def approval_setting(conn), do: Scheduling.approval_setting(org_id(conn), mission_id(conn))
+  def approval_setting(conn), do: ContactPlanning.approval_setting(org_id(conn), mission_id(conn))
 
   # K1 8e: passes[].booking, null for a pass the approved version doesn't book (or before approval).
   defp with_bookings(%{passes: passes} = plan, bookings) when is_list(passes),
@@ -76,7 +78,7 @@ defmodule CadenceWeb.Console.PlanDetail do
   def effective_state(conn, plan),
     do: %{
       plan
-      | state: Scheduling.plan_state(org_id(conn), mission_id(conn), plan.id, plan.state)
+      | state: ContactPlanning.plan_state(org_id(conn), mission_id(conn), plan.id, plan.state)
     }
 
   defp org_id(conn), do: conn.assigns.current_scope.organization_id

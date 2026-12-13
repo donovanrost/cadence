@@ -12,34 +12,34 @@ defmodule CadenceWeb.Console.MissionProviderController do
 
   require Logger
 
-  alias Cadence.Control.Providers.MissionProviderWrites
+  alias Cadence.Control.MissionProviders
   alias Cadence.Reads.Comms.ProviderHealth
   alias Cadence.Reads.CommsDirectory
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def options(conn, _params) do
-    case MissionProviderWrites.options(scope(conn), mission_id(conn)) do
+    case MissionProviders.options(scope(conn), mission_id(conn)) do
       {:ok, options} -> json(conn, %{data: ConfigJSON.encode(options)})
       error -> error(conn, error)
     end
   end
 
   def create(conn, params) do
-    case MissionProviderWrites.create(scope(conn), mission_id(conn), params) do
+    case MissionProviders.create(scope(conn), mission_id(conn), params) do
       {:ok, provider} -> conn |> put_status(:created) |> reply(provider, nil)
       error -> error(conn, error)
     end
   end
 
   def validate(conn, %{"provider_id" => id}) do
-    case MissionProviderWrites.validate(scope(conn), mission_id(conn), id, opts()) do
+    case MissionProviders.validate(scope(conn), mission_id(conn), id, opts()) do
       {:ok, provider, outcome} -> reply(conn, provider, result(provider, outcome, :validate))
       error -> error(conn, error)
     end
   end
 
   def sync(conn, %{"provider_id" => id}) do
-    case MissionProviderWrites.sync(scope(conn), mission_id(conn), id, opts()) do
+    case MissionProviders.sync(scope(conn), mission_id(conn), id, opts()) do
       {:ok, provider, outcome} ->
         stations =
           if outcome == :ok,
@@ -53,7 +53,7 @@ defmodule CadenceWeb.Console.MissionProviderController do
   end
 
   def archive(conn, %{"provider_id" => id} = params) do
-    case MissionProviderWrites.archive(scope(conn), mission_id(conn), id, params) do
+    case MissionProviders.archive(scope(conn), mission_id(conn), id, params) do
       {:ok, provider} -> reply(conn, provider, nil)
       error -> error(conn, error)
     end

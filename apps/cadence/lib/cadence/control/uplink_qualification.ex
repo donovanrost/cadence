@@ -6,7 +6,7 @@ defmodule Cadence.Control.UplinkQualification do
   isn't ready, or whose evidence is about to lapse, is challenged: the driver asks the booking's
   provider for a `fencing` attestation over the session's current basis hash and begins recovery
   with it, then asks for a `protocol` attestation and completes recovery. The configured
-  `Cadence.Control.UplinkSessionQualification` decides; this process only fetches evidence.
+  `Cadence.Control.UplinkQualification.Session` decides; this process only fetches evidence.
   Sessions with deliveries in flight are left alone until their evidence lapses.
   """
 

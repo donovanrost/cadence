@@ -1,8 +1,8 @@
 defmodule Cadence.ProviderChangeFixtures do
   @moduledoc false
 
+  alias Cadence.Management.Comms.Transports
   alias Cadence.Management.Contacts
-  alias Cadence.Management.Transports
 
   alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.Management.Comms.Transport

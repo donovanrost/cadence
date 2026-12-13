@@ -2,6 +2,7 @@ defmodule CadenceWeb.Console.TelemetryLatestAPITest do
   @moduledoc "Compose B2's Now column: latest values for a few points across many spacecraft."
   use CadenceWeb.ConnCase, async: false
 
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias CadenceWeb.{MissionReadModelFixtures, TestFixtures}
@@ -14,7 +15,7 @@ defmodule CadenceWeb.Console.TelemetryLatestAPITest do
     MissionReadModelFixtures.seed_mission_read_models(org.organization_id, mission.mission_id)
 
     {:ok, _activation} =
-      Cadence.Activations.record_binding_set_activation(
+      ActivationGenerations.record_binding_set_activation(
         org.organization_id,
         mission.mission_id,
         "read-models",

@@ -2,8 +2,7 @@ defmodule Cadence.Control.Missions do
   @moduledoc "Public Control-plane lifecycle boundary for mission control owners."
 
   alias Cadence.Control.Contacts
-  alias Cadence.Control.MissionRuntime
-  alias Cadence.Control.MissionRuntimeReconciler
+  alias Cadence.Control.Missions.{MissionRuntime, Reconciler, RuntimeGauges, RuntimeStatus}
   alias Cadence.Control.ProcessNamespace
   alias Cadence.Platform.Drain
 
@@ -68,7 +67,7 @@ defmodule Cadence.Control.Missions do
       when is_binary(mission_id) do
     with {:ok, _mission_control_runtime} <- lookup(process_namespace, mission_id),
          {:ok, reconciler} <-
-           MissionRuntimeReconciler.await_settled(process_namespace, mission_id),
+           Reconciler.await_settled(process_namespace, mission_id),
          {:ok, contact_scheduler} <- await_contact_scheduler(process_namespace, mission_id) do
       {:ok,
        %{
@@ -116,4 +115,16 @@ defmodule Cadence.Control.Missions do
 
     Contacts.await_scheduler_settled(server)
   end
+
+  @doc "One gauge per active mission: its desired and applied generation (`RuntimeGauges.read/0`)."
+  @spec runtime_gauges() :: [map()]
+  def runtime_gauges, do: RuntimeGauges.read()
+
+  @doc "Whether a mission's runtime has applied its active generation, as last recorded (`RuntimeStatus`)."
+  @spec runtime_status(binary()) :: map() | nil
+  def runtime_status(mission_id), do: RuntimeStatus.status(mission_id)
+
+  @doc "A plain-language reason the mission's runtime is behind, or nil."
+  @spec runtime_status_reason(binary()) :: String.t() | nil
+  def runtime_status_reason(mission_id), do: RuntimeStatus.reason_detail(mission_id)
 end

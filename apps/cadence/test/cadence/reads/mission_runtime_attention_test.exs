@@ -2,7 +2,7 @@ defmodule Cadence.Reads.MissionRuntimeAttentionTest do
   @moduledoc "2026-11-12: an unapplied active generation is a P1 attention item until applied."
   use ExUnit.Case, async: true
 
-  alias Cadence.Control.MissionRuntimeStatus
+  alias Cadence.Control.Missions.RuntimeStatus
   alias Cadence.Reads.MissionRuntimeAttention
 
   test "opens once not_applied, then resolves as applied when the runtime recovers" do
@@ -12,7 +12,7 @@ defmodule Cadence.Reads.MissionRuntimeAttentionTest do
     activation = %{activated_at: activated_at, metadata: %{"change_set" => %{"id" => "cs-9"}}}
 
     :ok =
-      MissionRuntimeStatus.record(
+      RuntimeStatus.record(
         state(mission,
           applied_generation: nil,
           last_error: {:mission_runtime_spec_mismatch, :binding_set_content_sha256},
@@ -42,7 +42,7 @@ defmodule Cadence.Reads.MissionRuntimeAttentionTest do
     applied_at = DateTime.utc_now()
 
     :ok =
-      MissionRuntimeStatus.record(
+      RuntimeStatus.record(
         state(mission, applied_generation: 8, applied_at: applied_at),
         nil
       )
@@ -57,7 +57,7 @@ defmodule Cadence.Reads.MissionRuntimeAttentionTest do
 
   test "a generation that applies without ever failing is not a resolution" do
     mission = "mission-runtime-attention-#{System.unique_integer([:positive])}"
-    :ok = MissionRuntimeStatus.record(state(mission, applied_generation: 3), nil)
+    :ok = RuntimeStatus.record(state(mission, applied_generation: 3), nil)
 
     assert MissionRuntimeAttention.items("org", mission) == []
 

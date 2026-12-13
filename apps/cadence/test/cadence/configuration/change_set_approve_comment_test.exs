@@ -10,8 +10,8 @@ defmodule Cadence.Configuration.ChangeSetApproveCommentTest do
 
   import Ecto.Query
 
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ActivationRequests.Rows
-  alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Configuration
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.Activations

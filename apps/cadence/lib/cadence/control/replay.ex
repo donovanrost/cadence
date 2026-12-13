@@ -7,7 +7,7 @@ defmodule Cadence.Control.Replay do
   data plane's `Replay` reads only that.
   """
 
-  alias Cadence.Activations
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.ScidRoutes
   alias Cadence.Data.Protocol.Contracts.ScidRoutesBasis
   alias Cadence.Data.Replay
@@ -66,7 +66,7 @@ defmodule Cadence.Control.Replay do
        %ReplaySpec{
          binding_set: binding_set,
          recorded_content_sha256:
-           Activations.recorded_content_sha256(mission_id, binding_set_id, version),
+           ActivationGenerations.recorded_content_sha256(mission_id, binding_set_id, version),
          scid_routes: scid_routes(mission_id)
        }}
     end

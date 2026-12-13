@@ -11,7 +11,7 @@ defmodule Cadence.Control.Contacts.ReservationWindowTruthTest do
   alias Cadence.Control.Commanding.CommandWindow
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.{ContactStore, ProviderReservations, ScheduledContactRevisions}
-  alias Cadence.Control.Providers.MissionProviderWrites
+  alias Cadence.Control.MissionProviders
   alias Cadence.Data.Runtime
   alias Cadence.ProviderChangeFixtures, as: Fixtures
 
@@ -74,7 +74,7 @@ defmodule Cadence.Control.Contacts.ReservationWindowTruthTest do
       assert DateTime.before?(c.reservation.ends_at, DateTime.utc_now())
 
       archive_provider =
-        &MissionProviderWrites.archive(c.admin_scope, c.mission_id, c.provider.provider_id, &1)
+        &MissionProviders.archive(c.admin_scope, c.mission_id, c.provider.provider_id, &1)
 
       params = %{"reason" => "Provider no longer reachable"}
 

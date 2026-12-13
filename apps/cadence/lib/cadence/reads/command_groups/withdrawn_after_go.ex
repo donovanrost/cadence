@@ -14,14 +14,14 @@ defmodule Cadence.Reads.CommandGroups.WithdrawnAfterGo do
   """
 
   alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Control.WithdrawnPins
+  alias Cadence.Control.ModelPromotion
 
   @type flag :: %{revision_id: binary(), decision: map()}
   @type summary :: %{count: pos_integer(), latest: flag()} | nil
 
   @spec put([map()], binary(), binary()) :: {[map()], summary()}
   def put(targets, org, mission) do
-    pins = WithdrawnPins.for_spacecraft(org, mission, Enum.map(targets, & &1.spacecraft_id))
+    pins = ModelPromotion.withdrawn_pins(org, mission, Enum.map(targets, & &1.spacecraft_id))
 
     if pins == %{} do
       {Enum.map(targets, &Map.put(&1, :withdrawn_after_go, nil)), nil}

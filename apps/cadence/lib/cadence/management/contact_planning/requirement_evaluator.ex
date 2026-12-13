@@ -1,8 +1,9 @@
 defmodule Cadence.Management.ContactPlanning.RequirementEvaluator do
   @moduledoc "Pure, deterministic Contact Requirement opportunity and coverage evaluation."
 
-  alias Cadence.Management.ContactPlanning.{
-    ContactGaps,
+  alias Cadence.Management.ContactPlanning.ContactGaps
+
+  alias Cadence.Management.ContactPlanning.Contracts.{
     ContactOpportunitySnapshot,
     ContactRequirementVersion
   }

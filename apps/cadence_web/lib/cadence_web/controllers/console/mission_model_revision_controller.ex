@@ -9,7 +9,7 @@ defmodule CadenceWeb.Console.MissionModelRevisionController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Control.ModelWithdrawal
+  alias Cadence.Control.ModelPromotion
   alias Cadence.Management.MissionModels
   alias Cadence.Reads.MissionModelApprovals
   alias CadenceWeb.Console.Problem
@@ -89,7 +89,7 @@ defmodule CadenceWeb.Console.MissionModelRevisionController do
       {:ok, operation_id} ->
         conn
         |> scope()
-        |> ModelWithdrawal.withdraw(mission_id(conn), id, params["reason"],
+        |> ModelPromotion.withdraw_approval(mission_id(conn), id, params["reason"],
           operation_id: operation_id
         )
         |> withdrawn(conn, id)

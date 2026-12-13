@@ -3,8 +3,8 @@ defmodule Cadence.Reads.FactConsumers.Domain do
 
   use GenServer
 
-  alias Cadence.Activations.BindingSetActivation
-  alias Cadence.Activations.Facts, as: ActivationFacts
+  alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
+  alias Cadence.Control.ActivationGenerations.Contracts.Facts, as: ActivationFacts
   alias Cadence.Control.Contacts.ContactAction
   alias Cadence.Control.Contacts.Contracts.Facts, as: ContactFacts
   alias Cadence.Data.Limits.Event, as: LimitEvent

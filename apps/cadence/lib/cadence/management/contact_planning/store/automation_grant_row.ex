@@ -5,7 +5,7 @@ defmodule Cadence.Management.ContactPlanning.Store.AutomationGrantRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Management.ContactPlanning.AutomationGrant
+  alias Cadence.Management.ContactPlanning.Contracts.AutomationGrant
 
   @primary_key {:automation_grant_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

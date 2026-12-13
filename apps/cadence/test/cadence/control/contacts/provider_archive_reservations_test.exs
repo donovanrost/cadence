@@ -13,7 +13,7 @@ defmodule Cadence.Control.Contacts.ProviderArchiveReservationsTest do
   alias Cadence.Control.Contacts
 
   alias Cadence.Control.Contacts.ProviderScheduling
-  alias Cadence.Control.Providers.MissionProviderWrites
+  alias Cadence.Control.MissionProviders
   alias Cadence.Management.{ProviderAudit, Providers}
   alias Cadence.Reads.{Attention, ProviderArchiveAttention}
   alias Cadence.TestSupport.FakeProviderClient
@@ -257,7 +257,7 @@ defmodule Cadence.Control.Contacts.ProviderArchiveReservationsTest do
   end
 
   defp archive(c, opts \\ %{}) do
-    MissionProviderWrites.archive(
+    MissionProviders.archive(
       c.scope,
       c.mission_id,
       c.provider.provider_id,

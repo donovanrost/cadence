@@ -11,8 +11,8 @@ defmodule CadenceWeb.Console.TransportProviderOptionsController do
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
 
-  alias Cadence.Control.Configuration
-  alias Cadence.Management.Transports
+  alias Cadence.Management.Comms.Transports
+  alias Cadence.Management.Configuration.Access
   alias Cadence.Reads.TransportProviderOptions
   alias CadenceWeb.Console.Problem
 
@@ -26,7 +26,7 @@ defmodule CadenceWeb.Console.TransportProviderOptionsController do
     scope = conn.assigns.current_scope
     mission_id = conn.assigns.current_mission.mission_id
 
-    with {:ok, permissions} <- Configuration.permissions(scope, mission_id),
+    with {:ok, permissions} <- Access.permissions(scope, mission_id),
          true <- "config.stage" in permissions,
          {:ok, selection} <- selection(params) do
       json(conn, %{

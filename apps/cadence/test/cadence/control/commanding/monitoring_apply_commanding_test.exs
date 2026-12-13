@@ -9,7 +9,7 @@ defmodule Cadence.Control.Commanding.MonitoringApplyCommandingTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.CommandGroupFixtures
-  alias Cadence.Control.Activations, as: ControlActivations
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.Commanding.ActiveBasis
   alias Cadence.Control.Commanding.{GroupDecision, GroupSubmission}
   alias Cadence.Control.Commanding.Groups.GroupStore

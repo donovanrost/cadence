@@ -22,12 +22,12 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
   alias Cadence.DeliveryCredentialFixtures
   alias Cadence.Management.Comms
   alias Cadence.Management.Comms.Transport
+  alias Cadence.Management.Comms.Transports
   alias Cadence.Management.Contacts.ProfileStore
   alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, Providers}
   alias Cadence.Management.ProviderCredentials
   alias Cadence.Management.ProviderDeliveryCredentials
   alias Cadence.Management.ProviderDeliveryCredentials.Contracts.CredentialGeneration
-  alias Cadence.Management.Transports
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.ScopedReadUpdates

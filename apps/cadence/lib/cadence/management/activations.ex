@@ -16,9 +16,11 @@ defmodule Cadence.Management.Activations do
     ActivationDecisionRow,
     ActivationRequest,
     ActivationRequestRow,
-    ApprovedActivation,
+    Directory,
     Lifecycle
   }
+
+  alias Cadence.Management.Activations.Contracts.ApprovedActivation
 
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo
@@ -551,4 +553,24 @@ defmodule Cadence.Management.Activations do
     {microsecond, _precision} = datetime.microsecond
     %{datetime | microsecond: {microsecond, 6}}
   end
+
+  @doc """
+  One page of a mission's activation requests by tab, newest first, and whether more follow
+  (`Directory.page/4`).
+  """
+  @spec requests_page(binary(), binary(), :pending | :decided, {DateTime.t(), binary()} | nil) ::
+          {[ActivationRequest.t()], boolean()}
+  def requests_page(organization_id, mission_id, tab, before),
+    do: Directory.page(organization_id, mission_id, tab, before)
+
+  @doc "A request of this mission (`fetch/2` checks only the organization)."
+  @spec fetch_in_mission(binary(), binary(), binary()) ::
+          {:ok, ActivationRequest.t()} | {:error, :activation_request_not_found}
+  def fetch_in_mission(organization_id, mission_id, request_id),
+    do: Directory.fetch(organization_id, mission_id, request_id)
+
+  @doc "Each request's latest decision: `%{request_id => %{decision, actor, reason, decided_at}}`."
+  @spec latest_decisions(binary(), binary(), [binary()]) :: %{binary() => map()}
+  def latest_decisions(organization_id, mission_id, request_ids),
+    do: Directory.decisions(organization_id, mission_id, request_ids)
 end

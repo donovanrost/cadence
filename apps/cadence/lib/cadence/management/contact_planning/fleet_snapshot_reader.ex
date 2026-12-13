@@ -3,7 +3,7 @@ defmodule Cadence.Management.ContactPlanning.FleetSnapshotReader do
 
   import Ecto.Query
 
-  alias Cadence.Management.ContactPlanning.ContactOpportunitySnapshot
+  alias Cadence.Management.ContactPlanning.Contracts.ContactOpportunitySnapshot
 
   alias Cadence.Management.ContactPlanning.Store.{
     ContactOpportunitySnapshotRow,

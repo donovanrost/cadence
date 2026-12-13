@@ -5,9 +5,9 @@ defmodule Cadence.Configuration.ProfileRolloutPreviewTest do
   """
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Activations.GenerationReceipts
   alias Cadence.CompositionFixtures
-  alias Cadence.Control.Activations, as: ControlActivations
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
+  alias Cadence.Control.ActivationGenerations.Receipts
   alias Cadence.Control.Configuration
   alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
   alias Cadence.Management.Activations
@@ -217,7 +217,7 @@ defmodule Cadence.Configuration.ProfileRolloutPreviewTest do
   end
 
   defp count_projection(c, revision, size) do
-    {activation, applied_at} = GenerationReceipts.latest(c.org, c.mission.mission_id)
+    {activation, applied_at} = Receipts.latest(c.org, c.mission.mission_id)
 
     {configs, _ms, queries, _by_query, _receipt_writes} =
       measure(fn -> TelemetryDecomConfigs.list(c.org, c.mission.mission_id) end)

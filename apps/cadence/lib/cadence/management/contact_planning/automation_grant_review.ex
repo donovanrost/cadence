@@ -21,11 +21,8 @@ defmodule Cadence.Management.ContactPlanning.AutomationGrantReview do
 
   import Ecto.Query
 
-  alias Cadence.Management.ContactPlanning.{
-    AutomationGrant,
-    AutomationGrantDecisions,
-    GrantNarrowing
-  }
+  alias Cadence.Management.ContactPlanning.{AutomationGrantDecisions, GrantNarrowing}
+  alias Cadence.Management.ContactPlanning.Contracts.AutomationGrant
 
   alias Cadence.Management.ContactPlanning.GrantSeparation
   alias Cadence.Management.ContactPlanning.Store.AutomationGrantRow

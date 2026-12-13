@@ -12,7 +12,7 @@ defmodule Cadence.Reads.ActorDocumentsTest do
   import Cadence.ConfigurationFixtures
   import Ecto.Query
 
-  alias Cadence.Control.PlanConfirmation
+  alias Cadence.Control.ContactPlanning.PlanConfirmation
   alias Cadence.Management.Comms.{GroundStation, GroundStationStore, StationAvailability}
   alias Cadence.Management.Comms.StationAvailability.WindowRow
   alias Cadence.Management.ContactPlanning.PlanSubmissions

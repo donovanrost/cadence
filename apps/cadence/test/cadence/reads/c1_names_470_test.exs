@@ -21,7 +21,8 @@ defmodule Cadence.Reads.C1Names470Test do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Control.ActivationRequests.Rows
-  alias Cadence.Management.{Activations, SettingsHistory}
+  alias Cadence.Management.Activations
+  alias Cadence.Management.Settings.History
   alias Cadence.Platform.Auth.{Scope, SettingsAccess}
   alias Cadence.Platform.ScopedSettings
   alias Cadence.Platform.ScopedSettings.RevisionRow
@@ -135,7 +136,7 @@ defmodule Cadence.Reads.C1Names470Test do
 
       actors =
         @org
-        |> SettingsHistory.list(nil, "cadence.pass_review")
+        |> History.list(nil, "cadence.pass_review")
         |> Map.new(&{&1.version, &1.actor})
 
       # The raw history carries the id only, never the stored name.

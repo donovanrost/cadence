@@ -10,12 +10,12 @@ defmodule Cadence.Management.ContactPlanning.FleetPlanningRuns do
 
   alias Cadence.Management.ContactPlanning.{
     ContactRequirements,
-    ContentHash,
     FleetPlanningDecision,
     FleetPlanningPolicies,
-    FleetPlanningRun,
     FleetPlanningRunRequirementRef
   }
+
+  alias Cadence.Management.ContactPlanning.Contracts.{ContentHash, FleetPlanningRun}
 
   alias Cadence.Management.ContactPlanning.PlanningResults
 

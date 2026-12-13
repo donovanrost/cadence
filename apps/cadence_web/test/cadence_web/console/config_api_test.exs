@@ -2,6 +2,7 @@ defmodule CadenceWeb.Console.ConfigAPITest do
   # Mutates :activation_governance application env.
   use CadenceWeb.ConnCase, async: false
 
+  alias Cadence.Control.ActivationGenerations
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -154,7 +155,7 @@ defmodule CadenceWeb.Console.ConfigAPITest do
     approval_required(false)
 
     {:ok, _} =
-      Cadence.Activations.record_binding_set_activation(
+      ActivationGenerations.record_binding_set_activation(
         c.org.organization_id,
         c.mission.mission_id,
         "u93-binding",

@@ -10,13 +10,13 @@ defmodule Cadence.Reads.RevisionsInUse do
     * `all/3`: `%{revision_id => [spacecraft_id] | :all}`; `:all` for the single-model fallback.
   """
 
-  alias Cadence.Activations.GenerationReceipts
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.Reads.MissionModels.ActiveBasis
 
   @doc "The revision `spacecraft_id` runs at `at` (default now), or nil."
   @spec of_spacecraft(binary(), binary(), binary(), DateTime.t() | nil) :: binary() | nil
   def of_spacecraft(organization_id, mission_id, spacecraft_id, at \\ nil) do
-    GenerationReceipts.revision_at(
+    ActivationGenerations.revision_at(
       organization_id,
       mission_id,
       spacecraft_id,
@@ -28,7 +28,7 @@ defmodule Cadence.Reads.RevisionsInUse do
   @doc "The revisions in use at `at` (default now) with the spacecraft on each."
   @spec all(binary(), binary(), DateTime.t() | nil) :: %{binary() => [binary()] | :all}
   def all(organization_id, mission_id, at \\ nil) do
-    case GenerationReceipts.revisions_at(organization_id, mission_id, at || DateTime.utc_now()) do
+    case ActivationGenerations.revisions_at(organization_id, mission_id, at || DateTime.utc_now()) do
       assignments when map_size(assignments) > 0 ->
         assignments
 

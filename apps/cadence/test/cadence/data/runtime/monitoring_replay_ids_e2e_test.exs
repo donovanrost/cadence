@@ -14,9 +14,9 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
   import ExUnit.CaptureLog
 
   alias Cadence.CompositionFixtures
-  alias Cadence.Control.Activations, as: ControlActivations
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.Configuration
-  alias Cadence.Control.MissionRuntime, as: ControlMissionRuntime
+  alias Cadence.Control.Missions.MissionRuntime, as: ControlMissionRuntime
   alias Cadence.Control.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.Control.ScidRoutes.Reconciler, as: ScidRoutesReconciler
   alias Cadence.Control.SpacecraftConfiguration.Review

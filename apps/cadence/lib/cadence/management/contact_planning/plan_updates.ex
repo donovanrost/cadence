@@ -11,7 +11,7 @@ defmodule Cadence.Management.ContactPlanning.PlanUpdates do
   the console still refetches on reconnect.
   """
 
-  alias Cadence.Management.ContactPlanning.ConfirmationWindow
+  alias Cadence.Management.ContactPlanning.Contracts.ConfirmationWindow
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
 

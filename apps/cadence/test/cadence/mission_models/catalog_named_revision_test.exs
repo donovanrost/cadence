@@ -10,8 +10,8 @@ defmodule Cadence.MissionModels.CatalogNamedRevisionTest do
   import Ecto.Query
 
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Control.Activations, as: ControlActivations
-  alias Cadence.Control.Activations.Resume
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
+  alias Cadence.Control.ActivationExecution.Resume
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Catalog

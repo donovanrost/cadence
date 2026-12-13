@@ -7,7 +7,8 @@ defmodule Cadence.Configuration.SwitchOwnerTest do
   """
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Control.Activations, as: ControlActivations
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.Configuration
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.Activations
@@ -62,7 +63,7 @@ defmodule Cadence.Configuration.SwitchOwnerTest do
     id = c.craft.spacecraft_id
 
     assert {:error, _none} =
-             Cadence.Activations.fetch_active_activation(c.org, c.mission.mission_id)
+             ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
 
     # The craft has no fleet entry (nothing has run): the change set stores the switch, no refusal.
     op = %{
@@ -95,7 +96,7 @@ defmodule Cadence.Configuration.SwitchOwnerTest do
     assert {:ok, %{status: :succeeded}} = ControlActivations.execute(approved)
 
     # It runs, decoding telemetry.
-    {:ok, active} = Cadence.Activations.fetch_active_activation(c.org, c.mission.mission_id)
+    {:ok, active} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
     assert {:ok, entry} = FleetSnapshot.entry(active.metadata, id)
     assert entry["document"]["telemetry_enabled"] == true
     assert entry["telemetry_capability_ids"] != []
@@ -183,7 +184,7 @@ defmodule Cadence.Configuration.SwitchOwnerTest do
     {:ok, request} = Review.request_many(c.scope, c.mission.mission_id, %{id => token})
     {:ok, approved} = Activations.fetch_approved(request.activation_request_id)
     {:ok, %{status: :succeeded}} = ControlActivations.execute(approved)
-    {:ok, before} = Cadence.Activations.fetch_active_activation(c.org, c.mission.mission_id)
+    {:ok, before} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
 
     # The legacy state (qa, Earendil 11-17): running with both switches on, rows never set.
     Repo.query!(
@@ -216,7 +217,9 @@ defmodule Cadence.Configuration.SwitchOwnerTest do
                acknowledged_holds: true
              })
 
-    {:ok, after_align} = Cadence.Activations.fetch_active_activation(c.org, c.mission.mission_id)
+    {:ok, after_align} =
+      ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
+
     assert after_align.activation_id == before.activation_id
 
     assert {:ok, %{telemetry_enabled: true, commanding_enabled: true}} =

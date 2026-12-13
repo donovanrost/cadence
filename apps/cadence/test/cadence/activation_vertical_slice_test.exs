@@ -5,8 +5,9 @@ defmodule Cadence.ActivationVerticalSliceTest do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.Layer
-  alias Cadence.Control.Activations, as: ControlActivations
-  alias Cadence.Control.MissionRuntimeReconciler
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
+  alias Cadence.Control.ActivationGenerations
+  alias Cadence.Control.Missions.Reconciler
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.Missions, as: RuntimeMissions
   alias Cadence.Management.Activations, as: ManagementActivations
@@ -87,7 +88,7 @@ defmodule Cadence.ActivationVerticalSliceTest do
 
     assert {:ok, same_execution} = ControlActivations.execute(approved)
     assert same_execution.activation_execution_id == execution.activation_execution_id
-    assert Enum.count(Cadence.Activations.list_activations(organization_id, mission_id)) == 1
+    assert Enum.count(ActivationGenerations.list_activations(organization_id, mission_id)) == 1
 
     assert :ok = Runtime.stop_mission(mission_id)
 
@@ -99,7 +100,7 @@ defmodule Cadence.ActivationVerticalSliceTest do
 
     assert {:error, :mission_runtime_not_running} = RuntimeMissions.applied_summary(mission_id)
 
-    assert {:ok, %{generation: 1}} = MissionRuntimeReconciler.reconcile(mission_id)
+    assert {:ok, %{generation: 1}} = Reconciler.reconcile(mission_id)
 
     assert {:ok, %{generation: 1}} = RuntimeMissions.applied_spec(mission_id)
   end

@@ -14,11 +14,11 @@ defmodule Cadence.Control.ContactPlanning.FleetRepairs do
   alias Cadence.Management.ContactPlanning.{
     ContactPlans,
     FleetPlanningPolicies,
-    FleetPlanningRun,
     FleetPlanningRuns
   }
 
   alias Cadence.Control.Contacts.SingleBookings
+  alias Cadence.Management.ContactPlanning.Contracts.FleetPlanningRun
 
   @repairable_plan_states [:executing, :partially_reserved, :windows_closed, :failed]
 

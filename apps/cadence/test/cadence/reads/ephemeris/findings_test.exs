@@ -10,7 +10,8 @@ defmodule Cadence.Reads.Ephemeris.FindingsTest do
   import Cadence.EphemerisUploadFixtures
   import Ecto.Query
 
-  alias Cadence.Control.Providers.{EphemerisUploads, MissionProviderWrites}
+  alias Cadence.Control.MissionProviders
+  alias Cadence.Control.Providers.EphemerisUploads
   alias Cadence.EphemerisUploadFixtures.UploadClient
 
   alias Cadence.Control.{ElementSets, Ephemeris}
@@ -212,7 +213,7 @@ defmodule Cadence.Reads.Ephemeris.FindingsTest do
 
     # Archiving adds a newer, archived version; the transport still pins the active one.
     {:ok, _archived} =
-      MissionProviderWrites.archive(c.scope, c.mission, c.provider.provider_id, %{
+      MissionProviders.archive(c.scope, c.mission, c.provider.provider_id, %{
         "reason" => "Retired"
       })
 
@@ -234,7 +235,7 @@ defmodule Cadence.Reads.Ephemeris.FindingsTest do
     # The transport still pins the older, active version, which ProviderScheduling still
     # schedules; the archive must stop both the retry sweep and a direct run.
     {:ok, _archived} =
-      MissionProviderWrites.archive(c.scope, c.mission, c.provider.provider_id, %{
+      MissionProviders.archive(c.scope, c.mission, c.provider.provider_id, %{
         "reason" => "Retired"
       })
 

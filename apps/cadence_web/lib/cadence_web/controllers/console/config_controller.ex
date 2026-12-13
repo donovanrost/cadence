@@ -7,14 +7,9 @@ defmodule CadenceWeb.Console.ConfigController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Management.Configuration.Kinds
+  alias Cadence.Management.Configuration.{Access, Kinds}
 
-  alias Cadence.Control.{
-    Activations,
-    Configuration,
-    ConfigurationRollback,
-    SpacecraftOps
-  }
+  alias Cadence.Control.{ActivationExecution, Configuration}
 
   alias Cadence.Reads.{ChangeSetOutcome, ChangeSetViewer, ConfigKindSchema, ConfigLabels}
   alias CadenceWeb.Console.{ConfigJSON, ConfigParams, Problem}
@@ -24,7 +19,7 @@ defmodule CadenceWeb.Console.ConfigController do
   def show(conn, params) do
     with {:ok, lane} <- lane(params),
          {:ok, current} <- Configuration.current(scope(conn), mission_id(conn), lane),
-         {:ok, permissions} <- Configuration.permissions(scope(conn), mission_id(conn)) do
+         {:ok, permissions} <- Access.permissions(scope(conn), mission_id(conn)) do
       current = Map.update!(current, :change_set, &annotate(conn, &1))
 
       ok(conn, Map.put(current, :permissions, permissions))
@@ -47,7 +42,13 @@ defmodule CadenceWeb.Console.ConfigController do
   def stage(conn, body) do
     with {:ok, attrs, ops} <- params(ConfigParams.stage(body)),
          {:ok, ops} <-
-           params(SpacecraftOps.prepare(scope(conn).organization_id, mission_id(conn), ops)),
+           params(
+             Configuration.prepare_spacecraft_ops(
+               scope(conn).organization_id,
+               mission_id(conn),
+               ops
+             )
+           ),
          {:ok, result} <- Configuration.stage(scope(conn), mission_id(conn), attrs, ops) do
       conn |> put_status(:created) |> ok(result)
     end
@@ -76,7 +77,13 @@ defmodule CadenceWeb.Console.ConfigController do
   def preview_ops(conn, body) do
     with {:ok, ops} <- params(ConfigParams.ops(body)),
          {:ok, ops} <-
-           params(SpacecraftOps.prepare(scope(conn).organization_id, mission_id(conn), ops)),
+           params(
+             Configuration.prepare_spacecraft_ops(
+               scope(conn).organization_id,
+               mission_id(conn),
+               ops
+             )
+           ),
          {:ok, preview} <-
            Configuration.preview(scope(conn), mission_id(conn), {:ops, ops},
              outcome: ChangeSetOutcome
@@ -194,7 +201,7 @@ defmodule CadenceWeb.Console.ConfigController do
   def rollback_preview(conn, params) do
     with {:ok, to} <- params(ConfigParams.revision_number(params["to"])),
          {:ok, result} <-
-           rollback_error(ConfigurationRollback.preview(scope(conn), mission_id(conn), to)),
+           rollback_error(Configuration.rollback_preview(scope(conn), mission_id(conn), to)),
          {:ok, preview} <- labelled({:ok, result.preview}, conn) do
       ok(conn, %{result | preview: preview})
     end
@@ -205,7 +212,7 @@ defmodule CadenceWeb.Console.ConfigController do
   def rollback(conn, params) do
     with {:ok, to} <- params(ConfigParams.revision_number(params["to"])),
          {:ok, result} <-
-           rollback_error(ConfigurationRollback.stage(scope(conn), mission_id(conn), to)) do
+           rollback_error(Configuration.rollback_stage(scope(conn), mission_id(conn), to)) do
       ok(conn, result)
     end
     |> reply(conn)
@@ -239,7 +246,7 @@ defmodule CadenceWeb.Console.ConfigController do
   defp active_configuration?(conn) do
     match?(
       {:ok, _activation},
-      Activations.fetch_active_basis(scope(conn).organization_id, mission_id(conn))
+      ActivationExecution.fetch_active_basis(scope(conn).organization_id, mission_id(conn))
     )
   end
 

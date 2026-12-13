@@ -10,7 +10,8 @@ defmodule Cadence.MissionModels.FirstRevisionTest do
   """
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Control.Activations, as: ControlActivations
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
@@ -43,7 +44,7 @@ defmodule Cadence.MissionModels.FirstRevisionTest do
 
   test "compare with nothing earlier, the importer refused, another admin approves, then it is introduced",
        c do
-    assert {:error, _none} = Cadence.Activations.fetch_active_activation(c.org, c.mid)
+    assert {:error, _none} = ActivationGenerations.fetch_active_activation(c.org, c.mid)
 
     assert {:ok, %{against: nil, passed: true, report_id: report_id} = cmp} =
              MissionModelApprovals.compare(c.admin, c.mid, c.model)
@@ -69,7 +70,7 @@ defmodule Cadence.MissionModels.FirstRevisionTest do
     # (ConfigurationGeneration.build_for). The model gate checks this path too.
     introduce!(c)
 
-    {:ok, active} = Cadence.Activations.fetch_active_activation(c.org, c.mid)
+    {:ok, active} = ActivationGenerations.fetch_active_activation(c.org, c.mid)
     assert {:ok, entry} = FleetSnapshot.entry(active.metadata, c.craft.spacecraft_id)
     assert entry["catalog_revision_id"] == c.catalog
     assert entry["mission_model"]["revision_id"] == c.model

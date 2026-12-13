@@ -21,7 +21,7 @@ defmodule Cadence.Platform.Architecture.LegacyRowLedger do
     "lib/cadence/spacecraft_type_store/"
   ]
   @catalog_context [
-    "lib/cadence/activations.ex",
+    "lib/cadence/control/activation_generations.ex",
     "lib/cadence/activations/",
     "lib/cadence/management/catalog.ex",
     "lib/cadence/catalog/",

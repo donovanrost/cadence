@@ -1,7 +1,8 @@
 defmodule Cadence.Reads.MissionEventsTest do
   use Cadence.DataCase, async: true
 
-  alias Cadence.Activations.BindingSetActivationRow
+  alias Cadence.Control.ActivationGenerations
+  alias Cadence.Control.ActivationGenerations.BindingSetActivationRow
   alias Cadence.Management.Governance
   alias Cadence.Platform.Missions
 
@@ -378,7 +379,7 @@ defmodule Cadence.Reads.MissionEventsTest do
              binding_set_id,
              version
            ) do
-      Cadence.Activations.record_binding_set_activation(
+      ActivationGenerations.record_binding_set_activation(
         organization_id,
         mission_id,
         binding_set_id,

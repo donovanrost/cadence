@@ -21,8 +21,9 @@ defmodule Cadence.Control.Contacts do
     SchedulerReadModel
   }
 
-  alias Cadence.Management.ContactPlanning.{ApprovedPlans, ConfirmationWindow, FleetRunLock}
+  alias Cadence.Management.ContactPlanning.{ApprovedPlans, FleetRunLock}
   alias Cadence.Management.ContactPlanning.Contracts.ApprovedContactPlan
+  alias Cadence.Management.ContactPlanning.Contracts.ConfirmationWindow
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Missions
   alias Cadence.Platform.ResolutionEvidence

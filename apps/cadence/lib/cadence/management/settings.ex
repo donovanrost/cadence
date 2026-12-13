@@ -3,7 +3,8 @@ defmodule Cadence.Management.Settings do
   require Logger
   alias Cadence.Management.Applications.{ApplicationInstallations, Registry}
   alias Cadence.Management.Governance.ActivationPolicy
-  alias Cadence.Management.{PassReviewSettingsSection, SettingsHistory}
+  alias Cadence.Management.Settings.{ConsoleSettings, History, PassReviewSection}
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Auth.SettingsAccess
 
   def load(scope, mission_id, section_id) do
@@ -16,7 +17,7 @@ defmodule Cadence.Management.Settings do
          sections: Enum.map(sections, &Map.delete(&1, :provider)),
          can_edit: SettingsAccess.authorize(scope, :manage_settings, mission_id) == :ok,
          settings: read_section(selected.provider, scope.organization_id, mission_id),
-         history: SettingsHistory.list(scope.organization_id, mission_id, section_id)
+         history: History.list(scope.organization_id, mission_id, section_id)
        }}
     end
   end
@@ -112,11 +113,28 @@ defmodule Cadence.Management.Settings do
       version: 1,
       title: "Pass review",
       description: "When a pass counts as realized, and the fleet's realization target.",
-      provider: PassReviewSettingsSection,
+      provider: PassReviewSection,
       scopes: ["organization", "mission"],
       owner: %{kind: "cadence", label: "Cadence"}
     }
 
     [governance, pass_review | admitted]
   end
+
+  @doc "Every section a console member may see for a mission or the organization, with its values."
+  @spec console_view(Scope.t(), binary() | nil) ::
+          {:ok, map()} | {:error, term()}
+  def console_view(scope, mission_id), do: ConsoleSettings.load(scope, mission_id)
+
+  @doc "Saves one section from the console (`ConsoleSettings.save/6`)."
+  @spec save_console_section(
+          Scope.t(),
+          binary() | nil,
+          binary(),
+          map(),
+          integer() | nil,
+          keyword()
+        ) :: {:ok, map()} | {:error, term()}
+  def save_console_section(scope, mission_id, section_id, values, expected_version, opts \\ []),
+    do: ConsoleSettings.save(scope, mission_id, section_id, values, expected_version, opts)
 end

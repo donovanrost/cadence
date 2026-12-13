@@ -2,6 +2,7 @@ defmodule Cadence.Configuration.SwitchGenerationTest do
   @moduledoc "Commanding and telemetry switches as change-set fields (L22)."
   use Cadence.RuntimeCase, async: false
 
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.Applications.{ApplicationInstallations, ConsoleContext}
   alias Cadence.Management.Applications.SpacecraftConfiguration.{CatalogAuthority, Drafts}
@@ -11,8 +12,9 @@ defmodule Cadence.Configuration.SwitchGenerationTest do
   alias Cadence.Management.Catalog.{ChangeSetSpacecraft, FleetSnapshot, RequestSpacecraft}
   alias Cadence.Management.Spacecraft.ConfigurationInput
 
-  alias Cadence.Control.Activations, as: ControlActivations
-  alias Cadence.Control.{Configuration, ConfigurationSwitches}
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
+  alias Cadence.Control.Configuration
+  alias Cadence.Control.Configuration.Switches
   alias Cadence.Management.Activations
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.Spacecraft.ConfigKinds.Spacecraft, as: SpacecraftKind
@@ -76,7 +78,7 @@ defmodule Cadence.Configuration.SwitchGenerationTest do
   # #734: a change set touching thousands of craft used to inline `spacecraft_ids` in the generation's
   # metadata, which broke command authoring's 64 KiB bound at about 2,500 craft.
   test "a change set over 3,000 craft keeps the generation's metadata constant-size", c do
-    {:ok, active} = Cadence.Activations.fetch_active_activation(c.org, c.mission.mission_id)
+    {:ok, active} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
     ids = for _ <- 1..3_500, do: "spacecraft_" <> Ecto.UUID.generate()
     assert byte_size(Jason.encode!(ids)) > 65_536
 
@@ -88,13 +90,14 @@ defmodule Cadence.Configuration.SwitchGenerationTest do
     metadata = Map.put(active.metadata, "change_set", reference)
     assert byte_size(Jason.encode!(metadata)) < 65_536
 
-    row = Repo.get!(Cadence.Activations.ActiveBindingSetRow, c.mission.mission_id)
+    row =
+      Repo.get!(Cadence.Control.ActivationGenerations.ActiveBindingSetRow, c.mission.mission_id)
 
     Repo.update!(Ecto.Changeset.change(row, metadata: JsonDocument.wrap_value(metadata)))
 
     # Command authoring still works after it...
     assert {:ok, :basis_ready} =
-             Cadence.Activations.with_locked_command_basis(
+             ActivationGenerations.with_locked_command_basis(
                c.org,
                c.mission.mission_id,
                fn _activation -> {:ok, :basis_ready} end
@@ -123,13 +126,13 @@ defmodule Cadence.Configuration.SwitchGenerationTest do
              "display_name" => "b"
            }) == :none
 
-    {:ok, before} = Cadence.Activations.fetch_active_activation(c.org, c.mission.mission_id)
+    {:ok, before} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
     {:ok, staged} = stage(c, [switch_op(id, "commanding_enabled", false)])
 
     assert {:ok, %{state: :applied, generation: generation}} = submit(c, staged)
     assert generation > before.generation
 
-    {:ok, active} = Cadence.Activations.fetch_active_activation(c.org, c.mission.mission_id)
+    {:ok, active} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
 
     # The generation's metadata names its change set by reference; the changed craft are rows (#734).
     assert %{"id" => change_set_id, "revision" => _, "count" => 1} = active.metadata["change_set"]
@@ -196,13 +199,13 @@ defmodule Cadence.Configuration.SwitchGenerationTest do
     assert sentence =~ "telemetry from #{c.craft.display_name} isn't decoded"
 
     assert {:ok, %{state: :applied}} = submit(c, staged)
-    {:ok, active} = Cadence.Activations.fetch_active_activation(c.org, c.mission.mission_id)
+    {:ok, active} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
     assert {:ok, entry} = FleetSnapshot.entry(active.metadata, id)
     assert entry["telemetry_capability_ids"] == []
 
     {:ok, again} = stage(c, [switch_op(id, "telemetry_enabled", true)])
     assert {:ok, %{state: :applied}} = submit(c, again)
-    {:ok, active} = Cadence.Activations.fetch_active_activation(c.org, c.mission.mission_id)
+    {:ok, active} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
     assert {:ok, entry} = FleetSnapshot.entry(active.metadata, id)
     assert entry["telemetry_capability_ids"] != []
   end
@@ -234,7 +237,7 @@ defmodule Cadence.Configuration.SwitchGenerationTest do
     assert %{app_key: "telemetry_decom", app_name: name} = details
     assert is_binary(name)
     assert {:error, {:holds_blocking, _preview}} = submit(c, on)
-    assert ConfigurationSwitches.not_installed(c.org, c.mission.mission_id, [id]) == [id]
+    assert Switches.not_installed(c.org, c.mission.mission_id, [id]) == [id]
   end
 
   test "an edit that doesn't move a switch doesn't take it over" do
@@ -247,13 +250,13 @@ defmodule Cadence.Configuration.SwitchGenerationTest do
     }
 
     running = %{"document" => %{"commanding_enabled" => true, "telemetry_enabled" => false}}
-    assert ConfigurationSwitches.targets(%{"s" => sc}, %{"s" => running}) == %{}
+    assert Switches.targets(%{"s" => sc}, %{"s" => running}) == %{}
 
-    assert ConfigurationSwitches.targets(%{"s" => %{sc | telemetry_enabled: true}}, %{
+    assert Switches.targets(%{"s" => %{sc | telemetry_enabled: true}}, %{
              "s" => running
            }) == %{"s" => %{"telemetry_enabled" => true}}
 
-    refute ConfigurationSwitches.packet_inputs?(%{"document" => %{"handled_apids" => []}})
+    refute Switches.packet_inputs?(%{"document" => %{"handled_apids" => []}})
   end
 
   defp switch_op(id, path, value),

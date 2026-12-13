@@ -14,8 +14,8 @@ defmodule Cadence.Reads.PlanHistory do
   At most #{200} versions and #{500} decisions (newest kept), `truncated` past either.
   """
 
-  alias Cadence.Control.PlanSkippedPasses
   alias Cadence.Management.ContactPlanning.{ContactPlanApprovals, ContactPlans, PlanSubmissions}
+  alias Cadence.Management.ContactPlanning.SkippedPasses
   alias Cadence.Platform.Accounts.ActorRef
   alias Cadence.Reads.{PlanApproval, RequirementLabels}
 
@@ -174,7 +174,7 @@ defmodule Cadence.Reads.PlanHistory do
        ),
        do: %{
          decision
-         | skipped: PlanSkippedPasses.describe(org, mission, plan, decision.version, skipped)
+         | skipped: SkippedPasses.describe(org, mission, plan, decision.version, skipped)
        }
 
   defp with_skipped(decision, _org, _mission, _plan), do: %{decision | skipped: nil}

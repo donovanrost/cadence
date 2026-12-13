@@ -5,7 +5,7 @@ defmodule Cadence.Management.ContactPlanning.Store.FleetPlanningDecisionRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Management.ContactPlanning.ContentHash
+  alias Cadence.Management.ContactPlanning.Contracts.ContentHash
   alias Cadence.Management.ContactPlanning.FleetPlanningDecision
   alias Cadence.Management.ContactPlanning.Store.FleetPlanningScoreDocumentRow
   alias Cadence.Platform.Persistence.JsonDocument

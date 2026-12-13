@@ -12,7 +12,7 @@ defmodule Cadence.Management.ContactPlanning.ContactRequirementTemplatesTest do
     TemplateSchema
   }
 
-  alias Cadence.Control.PlanningRequirements.Schema, as: RequirementSchema
+  alias Cadence.Management.ContactPlanning.PlanningRequirements.Schema, as: RequirementSchema
 
   alias Cadence.Management.Spacecraft
 

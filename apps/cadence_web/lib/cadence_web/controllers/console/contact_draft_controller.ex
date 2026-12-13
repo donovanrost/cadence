@@ -9,7 +9,6 @@ defmodule CadenceWeb.Console.ContactDraftController do
   use CadenceWeb, :controller
 
   alias Cadence.Control.ContactPlanning
-  alias Cadence.Control.Scheduling
   alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.ContactPlanning.FleetPlanningRuns
   alias Cadence.Reads.{ContactPlanOverview, PlanRepairHeader, RepairDiff}
@@ -19,8 +18,9 @@ defmodule CadenceWeb.Console.ContactDraftController do
     with {:ok, day} <- day(params["day"]),
          {:ok, operation_id} <- operation_id(params["operation_id"]),
          {:ok, run, outcome} <-
-           Scheduling.start_draft(scope(conn), mission_id(conn), day, operation_id) do
-      if outcome == :created, do: start(conn, run.fleet_planning_run_id, &Scheduling.run_draft/3)
+           ContactPlanning.start_draft(scope(conn), mission_id(conn), day, operation_id) do
+      if outcome == :created,
+        do: start(conn, run.fleet_planning_run_id, &ContactPlanning.run_draft/3)
 
       conn
       |> put_status(:accepted)
@@ -43,7 +43,7 @@ defmodule CadenceWeb.Console.ContactDraftController do
     with {:ok, run} <-
            FleetPlanningRuns.fetch(org_id(conn), mission_id(conn), run_id) |> not_found(),
          :interrupted <- state(conn, run) do
-      start(conn, run_id, &Scheduling.continue_draft/3)
+      start(conn, run_id, &ContactPlanning.continue_draft/3)
       conn |> put_status(:accepted) |> json(%{data: %{run_id: run_id, state: :running}})
     else
       {:error, :draft_not_found} -> Problem.respond(conn, :draft_not_found)
@@ -62,8 +62,15 @@ defmodule CadenceWeb.Console.ContactDraftController do
     with {:ok, operation_id} <- operation_id(params["operation_id"]),
          {:ok, window} <- window(params["from"], params["to"]),
          {:ok, run, outcome} <-
-           Scheduling.start_repair(scope(conn), mission_id(conn), plan_id, window, operation_id) do
-      if outcome == :created, do: start(conn, run.fleet_planning_run_id, &Scheduling.run_draft/3)
+           ContactPlanning.start_repair(
+             scope(conn),
+             mission_id(conn),
+             plan_id,
+             window,
+             operation_id
+           ) do
+      if outcome == :created,
+        do: start(conn, run.fleet_planning_run_id, &ContactPlanning.run_draft/3)
 
       conn
       |> put_status(:accepted)
@@ -169,7 +176,7 @@ defmodule CadenceWeb.Console.ContactDraftController do
         # The same derived state as GET /contact-plans/:id (`interrupted` when nobody executes).
         %{
           plan
-          | state: Scheduling.plan_state(org_id(conn), mission_id(conn), plan.id, plan.state)
+          | state: ContactPlanning.plan_state(org_id(conn), mission_id(conn), plan.id, plan.state)
         }
       else
         _none -> nil
@@ -192,7 +199,7 @@ defmodule CadenceWeb.Console.ContactDraftController do
     }
   end
 
-  defp state(conn, run), do: Scheduling.draft_state(org_id(conn), mission_id(conn), run)
+  defp state(conn, run), do: ContactPlanning.draft_state(org_id(conn), mission_id(conn), run)
 
   # Backlog: when the run stopped. A finished run's completion time; an interrupted run's last
   # recorded progress (nothing records the moment a node dies, so it stopped at or after this).

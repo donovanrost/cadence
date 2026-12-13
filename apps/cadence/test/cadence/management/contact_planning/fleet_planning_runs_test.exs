@@ -8,10 +8,11 @@ defmodule Cadence.Management.ContactPlanning.FleetPlanningRunsTest do
 
   alias Cadence.Management.ContactPlanning.{
     ContactRequirements,
-    ContentHash,
     FleetPlanningPolicies,
     FleetPlanningRuns
   }
+
+  alias Cadence.Management.ContactPlanning.Contracts.ContentHash
 
   alias Cadence.Management.ContactPlanning.Store.FleetPlanningRunRow
   alias Cadence.Management.ContactPlanning.Store.FleetPlanningScoreDocumentRow

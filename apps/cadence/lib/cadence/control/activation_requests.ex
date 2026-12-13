@@ -9,10 +9,9 @@ defmodule Cadence.Control.ActivationRequests do
   `:approve_activation` (today `:operate_mission`), which Cedar should settle.
   """
 
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ActivationRequests.{ConfigurationChanges, Refusals, Rows}
-  alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.Management.Activations.Directory
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.ExitShape
   alias Cadence.Platform.Missions
@@ -27,7 +26,8 @@ defmodule Cadence.Control.ActivationRequests do
   def list(%Scope{} = scope, mission_id, params) do
     with {:ok, tab} <- tab(params["state"]),
          {:ok, before} <- Rows.decode_cursor(params["before"]) do
-      {requests, more?} = Directory.page(scope.organization_id, mission_id, tab, before)
+      {requests, more?} =
+        ManagementActivations.requests_page(scope.organization_id, mission_id, tab, before)
 
       {:ok,
        %{
@@ -40,7 +40,8 @@ defmodule Cadence.Control.ActivationRequests do
 
   @spec get(Scope.t(), binary(), binary()) :: {:ok, map()} | {:error, term()}
   def get(%Scope{} = scope, mission_id, request_id) do
-    with {:ok, request} <- Directory.fetch(scope.organization_id, mission_id, request_id) do
+    with {:ok, request} <-
+           ManagementActivations.fetch_in_mission(scope.organization_id, mission_id, request_id) do
       {:ok, Rows.detail(scope, mission_id, request)}
     end
   end
@@ -53,7 +54,8 @@ defmodule Cadence.Control.ActivationRequests do
           {:ok, map()} | {:error, term()}
   def configuration_change_names(%Scope{} = scope, mission_id, request_id, params) do
     with {:ok, group, offset} <- names_params(params),
-         {:ok, request} <- Directory.fetch(scope.organization_id, mission_id, request_id),
+         {:ok, request} <-
+           ManagementActivations.fetch_in_mission(scope.organization_id, mission_id, request_id),
          {:ok, mission} <- Missions.fetch_mission(scope.organization_id, mission_id) do
       ConfigurationChanges.names(mission, request, group, offset)
     end
@@ -168,7 +170,7 @@ defmodule Cadence.Control.ActivationRequests do
   end
 
   defp pending(scope, mission_id, request_id) do
-    case Directory.fetch(scope.organization_id, mission_id, request_id) do
+    case ManagementActivations.fetch_in_mission(scope.organization_id, mission_id, request_id) do
       {:ok, %{state: :approval_pending} = request} -> {:ok, request}
       {:ok, request} -> {:error, {:not_pending, Atom.to_string(request.state)}}
       error -> error

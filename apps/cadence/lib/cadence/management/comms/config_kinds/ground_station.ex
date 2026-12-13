@@ -79,7 +79,7 @@ defmodule Cadence.Management.Comms.ConfigKinds.GroundStation do
   @impl true
   # Archiving: refused while anything still uses it (director 11-16, ux U82), at stage
   # (stage_check/4) and again here, which re-runs at preview and apply. The uses come through the
-  # :config_users adapter (Cadence.Control.ConfigUsers), so comms needs no edge to contacts.
+  # :config_users adapter (Cadence.Control.Configuration.ConfigUsers), so comms needs no edge to contacts.
   def validate(organization_id, mission_id, :delete, entity_id, previous, nil) do
     case uses(organization_id, mission_id, entity_id) do
       nil ->

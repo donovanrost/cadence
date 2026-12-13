@@ -7,8 +7,8 @@ defmodule Cadence.Management.MissionModels.AuthoredHeadTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Catalog.MissionModel.Layer
-  alias Cadence.Control.AuthoredVersions
-  alias Cadence.Control.ModelApprovalGate
+  alias Cadence.Control.Configuration.AuthoredVersions
+  alias Cadence.Control.ModelPromotion.ApprovalGate
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Configuration.{ChangeSetRow, ChangeSetStore, Ledger, ReviewRow}
   alias Cadence.Management.MissionModels
@@ -350,7 +350,7 @@ defmodule Cadence.Management.MissionModels.AuthoredHeadTest do
       base_status!(c, "candidate")
       assert %{} = statuses = MissionModels.effective_statuses(c.org, c.mid, [c.head_revision])
       assert statuses[c.head_revision] == :candidate
-      assert ModelApprovalGate.unapproved(c.org, c.mid, [c.head_revision]) == [c.head_revision]
+      assert ApprovalGate.unapproved(c.org, c.mid, [c.head_revision]) == [c.head_revision]
     end
 
     test "approved once the base is, with nothing written on the head revision", c do
@@ -361,7 +361,7 @@ defmodule Cadence.Management.MissionModels.AuthoredHeadTest do
                c.base => :approved
              }
 
-      assert ModelApprovalGate.unapproved(c.org, c.mid, [c.head_revision]) == []
+      assert ApprovalGate.unapproved(c.org, c.mid, [c.head_revision]) == []
       # Derived, never stored: the head revision's own row is untouched.
       assert Repo.get_by!(RevisionRow, revision_id: c.head_revision).status != "approved"
     end

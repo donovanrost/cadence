@@ -1,9 +1,9 @@
 defmodule Cadence.Control.Contacts.ProviderReservationsTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.Management.Comms.Transports
   alias Cadence.Management.Contacts
   alias Cadence.Management.Providers
-  alias Cadence.Management.Transports
 
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Control.Contacts.ProviderReservations

@@ -334,7 +334,7 @@ pod identities; in traces, filter `service.name="cadence-chaos"`.
 
 ## Known architecture boundaries under test
 
-- `Cadence.Control.MissionRecovery` recovers every active mission on each node.
+- `Cadence.Control.Missions.Recovery` recovers every active mission on each node.
   Its registries and dynamic supervisors are node-local. There is no demonstrated
   cross-pod placement lease or fenced handoff. Replicas can recover the same mission.
 - Erlang nodes have unique names, but this lab does not invent distributed mission

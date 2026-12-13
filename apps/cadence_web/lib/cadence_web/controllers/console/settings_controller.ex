@@ -7,11 +7,11 @@ defmodule CadenceWeb.Console.SettingsController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Management.ConsoleSettings
+  alias Cadence.Management.Settings
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def show(conn, _params) do
-    case ConsoleSettings.load(conn.assigns.current_scope, mission_id(conn)) do
+    case Settings.console_view(conn.assigns.current_scope, mission_id(conn)) do
       {:ok, data} -> json(conn, %{data: ConfigJSON.encode(data)})
       {:error, reason} -> error(conn, reason)
     end
@@ -24,7 +24,7 @@ defmodule CadenceWeb.Console.SettingsController do
     acknowledged =
       if is_binary(params["acknowledged_suspensions"]), do: params["acknowledged_suspensions"]
 
-    case ConsoleSettings.save(
+    case Settings.save_console_section(
            conn.assigns.current_scope,
            mission_id(conn),
            key,

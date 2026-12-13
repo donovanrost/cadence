@@ -1,12 +1,12 @@
 defmodule Cadence.Management.ContactPlanning.RequirementEvaluatorTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Management.ContactPlanning.{
+  alias Cadence.Management.ContactPlanning.{ContactRequirements, RequirementEvaluator}
+
+  alias Cadence.Management.ContactPlanning.Contracts.{
     ContactOpportunitySnapshot,
-    ContactRequirements,
     ContactRequirementVersion,
-    ContentHash,
-    RequirementEvaluator
+    ContentHash
   }
 
   @now ~U[2026-07-16 20:00:00.000000Z]

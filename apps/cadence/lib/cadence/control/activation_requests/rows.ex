@@ -6,11 +6,10 @@ defmodule Cadence.Control.ActivationRequests.Rows do
   may decide it. `detail/3` adds server-made facts and the decom comparison report.
   """
 
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
+  alias Cadence.Control.ActivationExecution.{ApplyAttention, Description}
   alias Cadence.Control.ActivationRequests.ConfigurationChanges
-  alias Cadence.Control.Activations, as: ControlActivations
-  alias Cadence.Control.Activations.{ApplyAttention, Description}
   alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.Management.Activations.Directory
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.ActorRef
   alias Cadence.Platform.Missions
@@ -30,7 +29,11 @@ defmodule Cadence.Control.ActivationRequests.Rows do
     org = scope.organization_id
 
     decisions =
-      Directory.decisions(org, mission_id, Enum.map(requests, & &1.activation_request_id))
+      ManagementActivations.latest_decisions(
+        org,
+        mission_id,
+        Enum.map(requests, & &1.activation_request_id)
+      )
 
     approver? = ManagementActivations.authorize_review(scope, mission_id) == :ok
     viewer = scope.user && scope.user.user_id

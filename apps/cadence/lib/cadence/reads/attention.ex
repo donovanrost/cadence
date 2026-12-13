@@ -25,7 +25,7 @@ defmodule Cadence.Reads.Attention do
   `:attention_changed` on the mission's read-updates topic.
   """
 
-  alias Cadence.Control.Activations.ApplyAttention, as: ActivationApply
+  alias Cadence.Control.ActivationExecution.ApplyAttention, as: ActivationApply
   alias Cadence.Control.Commanding.Groups.ExpiredGroupAttention, as: ExpiredGroup
   alias Cadence.Control.Contacts.BookingResolutions.Attention, as: PassResolutions
   alias Cadence.Control.Contacts.ListenerRefusalAttention, as: ListenerRefusal

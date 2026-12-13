@@ -10,7 +10,7 @@ defmodule Cadence.Control.Commanding.CommandTokenTest do
 
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Activations.ActiveBindingSetRow
+  alias Cadence.Control.ActivationGenerations.ActiveBindingSetRow
   alias Cadence.Control.Commanding.ActiveBasis
   alias Cadence.Control.Commanding.{GroupDecision, GroupSubmission}
   alias Cadence.Control.Commanding.Groups.GroupStore

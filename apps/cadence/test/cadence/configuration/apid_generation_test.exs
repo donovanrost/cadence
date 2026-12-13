@@ -3,7 +3,8 @@ defmodule Cadence.Configuration.ApidGenerationTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.CompositionFixtures
-  alias Cadence.Control.Activations, as: ControlActivations
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.Configuration
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.Activations
@@ -111,7 +112,7 @@ defmodule Cadence.Configuration.ApidGenerationTest do
                "(today only 0x2A)."
 
     assert {:ok, %{state: :applied}} = submit(c, staged)
-    {:ok, active} = Cadence.Activations.fetch_active_activation(c.org, c.mission.mission_id)
+    {:ok, active} = ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
     assert {:ok, entry} = FleetSnapshot.entry(active.metadata, c.craft.spacecraft_id)
     assert entry["document"]["handled_apids"] == [42, 43]
   end

@@ -3,6 +3,7 @@ defmodule Cadence.Reads.OperationalIntervals.BindingSetsTest do
 
   import Cadence.OperationalEventsFixtures
 
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Management.Governance
   alias Cadence.Reads.OperationalIntervals.BindingSets
@@ -209,7 +210,7 @@ defmodule Cadence.Reads.OperationalIntervals.BindingSetsTest do
              binding_set_id,
              version
            ) do
-      Cadence.Activations.record_binding_set_activation(
+      ActivationGenerations.record_binding_set_activation(
         organization_id,
         mission_id,
         binding_set_id,

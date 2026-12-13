@@ -4,7 +4,7 @@ defmodule Cadence.Management.ProviderAccountsTest do
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
 
-  alias Cadence.Control.Providers.ProviderAccountOperations
+  alias Cadence.Control.ProviderGrants.Operations
 
   alias Cadence.Management.{
     ProviderAccountGrants,
@@ -155,7 +155,7 @@ defmodule Cadence.Management.ProviderAccountsTest do
              )
 
     assert {:ok, %{completed: true}} =
-             ProviderAccountOperations.execute(admin_scope, "revoke_provider_credential", %{
+             Operations.execute(admin_scope, "revoke_provider_credential", %{
                "provider_account_id" => @account_id,
                "expected_account_version" => version.version,
                "credential_ref" => @credential_ref,
@@ -189,7 +189,7 @@ defmodule Cadence.Management.ProviderAccountsTest do
       ProviderAccountGrants.grant(admin_scope, @mission_id, @account_id, %{}, now: @now)
 
     assert {:ok, %{revoke_reason: "Contract ended", lifecycle_state: :revoked}} =
-             ProviderAccountOperations.execute(admin_scope, "revoke_provider_account_mission", %{
+             Operations.execute(admin_scope, "revoke_provider_account_mission", %{
                "provider_account_id" => @account_id,
                "expected_account_version" => version.version,
                "credential_ref" => @credential_ref,

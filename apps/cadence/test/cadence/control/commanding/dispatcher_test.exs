@@ -10,8 +10,8 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
+  alias Cadence.Control.Commanding.ContactFactConsumer
   alias Cadence.Control.Commanding.{Dispatcher, DispatchSupervisor, ProcessNamespace}
-  alias Cadence.Control.ContactFactConsumer
   alias Cadence.Control.Contacts.{ContactStore, RealizedContact, ScheduledContact}
   alias Cadence.Data.Runtime.TransportRecords.TransportActionRequestRow
   alias Cadence.Management.Catalog.Artifact

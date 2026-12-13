@@ -6,6 +6,7 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioningJobsTest do
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs
+  alias Cadence.Control.DataSources.ManagedQuestDBProvisioningRuns
   alias Cadence.Control.ManagedResources
 
   alias Cadence.Control.DataSources.DeploymentStatus
@@ -36,7 +37,7 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioningJobsTest do
 
   test "enqueues a durable provisioning request without secret material" do
     assert {:ok, job} =
-             ManagedResources.enqueue_managed_questdb(
+             ManagedQuestDBProvisioningJobs.enqueue(
                attrs(%{
                  http_endpoint: "http://mission-questdb:9000",
                  password: "quest-password",
@@ -181,7 +182,7 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioningJobsTest do
                })
              )
 
-    runs = ManagedResources.list_managed_questdb_runs(@mission_id, limit: 10)
+    runs = ManagedQuestDBProvisioningRuns.list_for_mission(@mission_id, limit: 10)
     failed_run = Enum.find(runs, &(&1.run_id == "failed-managed-questdb-run"))
     queued_run = Enum.find(runs, &(&1.run_id == "queued-managed-questdb-run"))
 

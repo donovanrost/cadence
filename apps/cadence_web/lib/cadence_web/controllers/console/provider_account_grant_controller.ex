@@ -9,7 +9,7 @@ defmodule CadenceWeb.Console.ProviderAccountGrantController do
 
   require Logger
 
-  alias Cadence.Control.Providers.ProviderAccountGrantWrites
+  alias Cadence.Control.ProviderGrants
   alias Cadence.Management.ProviderAccountDetail
   alias Cadence.Management.ProviderAccountDirectory
   alias Cadence.Management.ProviderAccounts
@@ -40,7 +40,7 @@ defmodule CadenceWeb.Console.ProviderAccountGrantController do
   end
 
   def grant(conn, %{"id" => id} = params) do
-    case ProviderAccountGrantWrites.grant(scope(conn), id, params) do
+    case ProviderGrants.grant(scope(conn), id, params) do
       {:ok, grant} ->
         conn
         |> put_status(:created)
@@ -52,7 +52,7 @@ defmodule CadenceWeb.Console.ProviderAccountGrantController do
   end
 
   def revoke_grant(conn, %{"id" => id, "grant_id" => grant_id} = params) do
-    case ProviderAccountGrantWrites.revoke_grant(scope(conn), id, grant_id, params) do
+    case ProviderGrants.revoke_grant(scope(conn), id, grant_id, params) do
       {:ok, %{grant: grant, flagged_reservations: flagged}} ->
         json(conn, %{
           data: ConfigJSON.encode(%{grant: grant_row(conn, grant), flagged_reservations: flagged})
@@ -64,7 +64,7 @@ defmodule CadenceWeb.Console.ProviderAccountGrantController do
   end
 
   def revoke_credential(conn, %{"id" => id} = params) do
-    with :ok <- ProviderAccountGrantWrites.revoke_credential(scope(conn), id, params),
+    with :ok <- ProviderGrants.revoke_credential(scope(conn), id, params),
          {:ok, account, version} <- ProviderAccounts.fetch(scope(conn), id) do
       json(conn, %{
         data:

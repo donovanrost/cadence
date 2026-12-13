@@ -7,13 +7,16 @@ defmodule Cadence.Management.ContactPlanning.FleetStartMaterialization do
   """
 
   alias Cadence.Management.ContactPlanning.{
-    ContactRequirement,
     ContactRequirementOccurrence,
     ContactRequirements,
     ContactRequirementTemplates,
-    ContactRequirementVersion,
     RequirementSchedule,
     TemplateDays
+  }
+
+  alias Cadence.Management.ContactPlanning.Contracts.{
+    ContactRequirement,
+    ContactRequirementVersion
   }
 
   alias Cadence.Boundary.Ids

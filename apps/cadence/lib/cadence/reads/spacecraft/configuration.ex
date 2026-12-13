@@ -4,9 +4,9 @@ defmodule Cadence.Reads.Spacecraft.Configuration do
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Auth.Policy
 
-  alias Cadence.Control.Activations, as: ControlActivations
-  alias Cadence.Control.SpacecraftConfiguration.Active, as: ConfigurationActive
-  alias Cadence.Control.WithdrawnPins
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
+  alias Cadence.Control.ModelPromotion
+  alias Cadence.Control.SpacecraftConfiguration
   alias Cadence.Management.Applications.ConfigurationLock
   alias Cadence.Management.Applications.SpacecraftConfiguration.CatalogAuthority
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts, as: ConfigurationDrafts
@@ -33,7 +33,7 @@ defmodule Cadence.Reads.Spacecraft.Configuration do
   defp load_locked(scope, mission, craft, section) do
     id = craft.spacecraft_id
 
-    with {:ok, active} <- ConfigurationActive.load(mission),
+    with {:ok, active} <- SpacecraftConfiguration.active_configuration(mission),
          {:ok, switches} <- switches(mission, id) do
       current = ConfigurationDrafts.snapshot(mission, craft)
       approval = ActivationPolicy.load(mission.organization_id, mission.mission_id)
@@ -274,7 +274,9 @@ defmodule Cadence.Reads.Spacecraft.Configuration do
   # `{revision_id, decision: {kind, by, at, reason}}` from the same read as commanding's HOLD and
   # the attention item (`Control.WithdrawnPins.for_spacecraft/3`), so the three always agree.
   defp approval_withdrawn(mission, spacecraft_id) do
-    case WithdrawnPins.for_spacecraft(mission.organization_id, mission.mission_id, [spacecraft_id]) do
+    case ModelPromotion.withdrawn_pins(mission.organization_id, mission.mission_id, [
+           spacecraft_id
+         ]) do
       %{^spacecraft_id => pin} ->
         %{
           revision_id: pin.revision_id,

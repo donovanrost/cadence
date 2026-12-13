@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.ContactGrantController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Control.{PlanningGrantDecisions, PlanningGrants}
+  alias Cadence.Management.ContactPlanning.{PlanningGrantDecisions, PlanningGrants}
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def index(conn, _params),

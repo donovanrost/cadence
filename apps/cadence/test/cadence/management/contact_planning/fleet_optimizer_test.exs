@@ -1,12 +1,12 @@
 defmodule Cadence.Management.ContactPlanning.FleetOptimizerTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Management.ContactPlanning.{
+  alias Cadence.Management.ContactPlanning.Contracts.{
     ContactOpportunitySnapshot,
-    ContactRequirementVersion,
-    FleetOptimizer,
-    FleetPlanningPolicyVersion
+    ContactRequirementVersion
   }
+
+  alias Cadence.Management.ContactPlanning.{FleetOptimizer, FleetPlanningPolicyVersion}
 
   @organization_id "org-fleet-optimizer"
   @mission_id "mission-fleet-optimizer"

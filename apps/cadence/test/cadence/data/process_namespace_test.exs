@@ -3,9 +3,9 @@ defmodule Cadence.Data.ProcessNamespaceTest do
 
   @moduletag :ingest_journal_matrix
 
-  alias Cadence.Control.MissionRuntime, as: ControlMissionRuntime
-  alias Cadence.Control.MissionRuntimeReconciler
   alias Cadence.Control.Missions, as: ControlMissions
+  alias Cadence.Control.Missions.MissionRuntime, as: ControlMissionRuntime
+  alias Cadence.Control.Missions.Reconciler
   alias Cadence.Control.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.Control.Supervisor, as: ControlSupervisor
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
@@ -32,8 +32,8 @@ defmodule Cadence.Data.ProcessNamespaceTest do
                root_supervisor: Cadence.Control.Supervisor,
                registry: Cadence.Control.Registry,
                mission_supervisor: Cadence.Control.MissionSupervisor,
-               mission_recovery: Cadence.Control.MissionRecovery,
-               contact_fact_consumer: Cadence.Control.ContactFactConsumer,
+               mission_recovery: Cadence.Control.Missions.Recovery,
+               contact_fact_consumer: Cadence.Control.Commanding.ContactFactConsumer,
                runtime_fact_consumer: Cadence.Control.RuntimeFactConsumer,
                pass_results_close_out: Cadence.Control.PassResultsCloseOut
              )
@@ -198,10 +198,10 @@ defmodule Cadence.Data.ProcessNamespaceTest do
     assert control_alpha_reconciler != control_bravo_reconciler
 
     assert %{mission_id: @mission_id, safety_timer_scheduled?: false} =
-             MissionRuntimeReconciler.snapshot(control_alpha, @mission_id)
+             Reconciler.snapshot(control_alpha, @mission_id)
 
     assert %{mission_id: @mission_id, safety_timer_scheduled?: false} =
-             MissionRuntimeReconciler.snapshot(control_bravo, @mission_id)
+             Reconciler.snapshot(control_bravo, @mission_id)
 
     assert :ok = stop_supervised(control_alpha.root_supervisor)
     assert :ok = stop_supervised(runtime_alpha.root_supervisor)

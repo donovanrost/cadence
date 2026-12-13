@@ -99,7 +99,7 @@ activation_fleet_members               -- the fleet of one activation request
   `members WHERE activation_request_id = active.activation_request_id`. Nothing is copied to
   activations, the active row or operational events.
 
-**One read API**, `Cadence.Activations.Fleet` (catalog context), replaces direct metadata access:
+**One read API**, `Cadence.Control.ActivationGenerations.Fleet` (catalog context), replaces direct metadata access:
 
 | Function | Replaces | Query |
 | --- | --- | --- |

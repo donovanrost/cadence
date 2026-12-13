@@ -9,7 +9,7 @@ defmodule Cadence.Governance.ActivationLockOrderTest do
   """
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Control.Activations, as: ControlActivations
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.Configuration
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.Activations

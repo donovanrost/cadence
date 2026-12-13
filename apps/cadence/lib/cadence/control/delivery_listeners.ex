@@ -20,7 +20,7 @@ defmodule Cadence.Control.DeliveryListeners do
 
   @doc """
   The supervision child that keeps one mission's running listeners current: a
-  `Cadence.Control.DeliveryListeners.Reconciler`, which `Cadence.Control.MissionRuntime` starts
+  `Cadence.Control.DeliveryListeners.Reconciler`, which `Cadence.Control.Missions.MissionRuntime` starts
   beside the mission's other reconcilers. Options as the reconciler documents them.
   """
   @spec child_spec(keyword()) :: Supervisor.child_spec()

@@ -13,7 +13,7 @@ defmodule Cadence.Control.ActivationAuthorSeparationTest do
 
   alias Cadence.Platform.Missions
 
-  alias Cadence.Control.Activations, as: ControlActivations
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Catalog.ConfigurationReviews

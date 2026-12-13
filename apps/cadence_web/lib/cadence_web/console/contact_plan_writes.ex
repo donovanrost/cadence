@@ -10,7 +10,7 @@ defmodule CadenceWeb.Console.ContactPlanWrites do
   import Phoenix.Controller, only: [json: 2]
   import Plug.Conn, only: [put_status: 2]
 
-  alias Cadence.Control.Scheduling
+  alias Cadence.Control.ContactPlanning
   alias Cadence.Reads.ContactPlanOverview
   alias CadenceWeb.Console.{ConfigJSON, PlanDetail, Problem, SchedulingRunner}
 
@@ -65,7 +65,7 @@ defmodule CadenceWeb.Console.ContactPlanWrites do
     mission_id = mission_id(conn)
 
     SchedulingRunner.start(mission_id, :execute, plan_id, fn ->
-      Scheduling.execute_plan(scope, mission_id, plan_id, version, sha)
+      ContactPlanning.execute_plan(scope, mission_id, plan_id, version, sha)
     end)
   end
 
@@ -179,7 +179,7 @@ defmodule CadenceWeb.Console.ContactPlanWrites do
       end
 
     decision =
-      case Scheduling.latest_decision(org_id(conn), mission_id(conn), plan_id) do
+      case ContactPlanning.latest_decision(org_id(conn), mission_id(conn), plan_id) do
         %{actor_document: %{"id" => id} = actor, decided_at: at} ->
           # The plan read's own rule for a decider's name (ContactPlanOverview). Never the
           # email a row written before #466 may hold.

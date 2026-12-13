@@ -2,8 +2,8 @@ defmodule CadenceWeb.Console.ProviderDeliveryCredentialController do
   @moduledoc false
   use CadenceWeb, :controller
 
+  alias Cadence.Management.Comms.Transports
   alias Cadence.Management.ProviderDeliveryCredentials
-  alias Cadence.Management.Transports
   alias CadenceWeb.Console.Problem
 
   # #1105: `data` is null while the binding has no credential yet; `meta.permissions` says whether

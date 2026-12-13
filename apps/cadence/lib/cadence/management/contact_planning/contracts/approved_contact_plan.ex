@@ -6,7 +6,12 @@ defmodule Cadence.Management.ContactPlanning.Contracts.ApprovedContactPlan do
   version or infers approval from a workflow projection.
   """
 
-  alias Cadence.Management.ContactPlanning.{ContactPlan, ContactPlanApproval, ContactPlanVersion}
+  alias Cadence.Management.ContactPlanning.Contracts.{
+    ContactPlan,
+    ContactPlanApproval,
+    ContactPlanVersion
+  }
+
   alias Cadence.Platform.ContentHash
 
   @type t :: %__MODULE__{

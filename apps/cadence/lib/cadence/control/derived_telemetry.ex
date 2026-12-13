@@ -24,13 +24,6 @@ defmodule Cadence.Control.DerivedTelemetry do
     |> then(&DataDerivedTelemetry.start_evaluate(mission_id, &1))
   end
 
-  @spec fetch_run(binary()) :: {:ok, Run.t()} | {:error, term()}
-  defdelegate fetch_run(derived_run_id), to: DataDerivedTelemetry
-
-  @doc false
-  @spec execute_enqueued_run(binary()) :: {:ok, Run.t()} | {:error, term()}
-  defdelegate execute_enqueued_run(derived_run_id), to: DataDerivedTelemetry
-
   defp evaluation_opts(mission_id, opts) do
     Keyword.put(opts, :definitions, Governance.list_derived_definitions(mission_id))
   end

@@ -5,7 +5,7 @@ defmodule Cadence.Control.ContactPlanning.Store.FleetAutomationActionRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Management.ContactPlanning.FleetAutomationAction
+  alias Cadence.Management.ContactPlanning.Contracts.FleetAutomationAction
   alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:fleet_automation_action_id, :string, autogenerate: false}

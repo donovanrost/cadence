@@ -15,10 +15,10 @@ defmodule Cadence.Reads.PointCatalog do
   binding set and one cache lookup per revision, whatever the fleet size.
   """
 
-  alias Cadence.Activations
-  alias Cadence.Activations.BindingSetActivation
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Capability.Dispatch.CapabilityInstance
+  alias Cadence.Control.ActivationGenerations
+  alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Management.Governance
   alias Cadence.Reads.{DerivedPoints, RevisionsInUse}
   alias Cadence.Telemetry.PacketDefinition
@@ -51,7 +51,7 @@ defmodule Cadence.Reads.PointCatalog do
   @spec list_points(binary(), binary(), keyword()) :: [point_info()]
   def list_points(organization_id, mission_id, opts \\ [])
       when is_binary(organization_id) and is_binary(mission_id) and is_list(opts) do
-    case Activations.fetch_active_activation(organization_id, mission_id) do
+    case ActivationGenerations.fetch_active_activation(organization_id, mission_id) do
       {:ok, %BindingSetActivation{} = activation} ->
         packets = packet_points(organization_id, activation)
         packet_ids = MapSet.new(packets, & &1.point_id)

@@ -1,4 +1,5 @@
 defmodule Cadence.Dev.SreObservabilityDemo do
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.Contacts
   alias Cadence.Data.Runtime
   alias Cadence.Management.Dashboards.DocumentCodec
@@ -19,8 +20,8 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Control.Commanding.{CommandQueueEntry, CommandQueueEntryRow}
   alias Cadence.Control.Commanding.CommandRequestRow
   alias Cadence.Control.Contacts.{RealizedContact, ScheduledContact}
-  alias Cadence.Control.MissionRuntimeReconciler
   alias Cadence.Control.Missions, as: ControlMissions
+  alias Cadence.Control.Missions.Reconciler
   alias Cadence.Data.Limits.Event, as: LimitEvent
   alias Cadence.Data.Limits.Store, as: LimitStore
   alias Cadence.Data.Runtime.MissionRuntimeSpec
@@ -301,7 +302,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
            Governance.persist_binding_set(ids.organization_id, binding_set),
          content_sha256 <- MissionRuntimeSpec.content_sha256(persisted_binding_set),
          {:ok, activation} <-
-           Cadence.Activations.record_binding_set_activation(
+           ActivationGenerations.record_binding_set_activation(
              ids.organization_id,
              ids.mission_id,
              persisted_binding_set.binding_set_id,
@@ -311,7 +312,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
            ),
          {:ok, _mission_control} <- ControlMissions.ensure_started(ids.mission_id),
          {:ok, _generation_applied} <-
-           MissionRuntimeReconciler.apply_generation(
+           Reconciler.apply_generation(
              ids.mission_id,
              activation,
              persisted_binding_set

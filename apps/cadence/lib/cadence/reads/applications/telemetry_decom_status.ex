@@ -3,6 +3,7 @@ defmodule Cadence.Reads.Applications.TelemetryDecomStatus do
 
   @behaviour Cadence.Reads.Applications.StatusProvider
 
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.Management.Applications.{ConsoleContext, TelemetryDecom}
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.Applications.TelemetryDecomConfigs
@@ -58,7 +59,7 @@ defmodule Cadence.Reads.Applications.TelemetryDecomStatus do
   end
 
   defp load_active_binding_set(organization_id, mission_id) do
-    case Cadence.Activations.fetch_active_activation(organization_id, mission_id) do
+    case ActivationGenerations.fetch_active_activation(organization_id, mission_id) do
       {:ok, activation} ->
         %{
           binding_set_id: activation.binding_set_id,

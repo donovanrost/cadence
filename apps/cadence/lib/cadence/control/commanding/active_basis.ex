@@ -9,9 +9,9 @@ defmodule Cadence.Control.Commanding.ActiveBasis do
   exposes no activation mutation or runtime process operation.
   """
 
-  alias Cadence.Activations
-  alias Cadence.Control.MissionModelPromotion
-  alias Cadence.Control.SpacecraftModelBindings
+  alias Cadence.Control.ActivationGenerations
+  alias Cadence.Control.ModelPromotion
+  alias Cadence.Control.ModelPromotion.SpacecraftBindings
   alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Management.Commanding.Contracts.AuthoringIdentity
   alias Cadence.Semantics.MissionModelPlanDecoder
@@ -21,7 +21,7 @@ defmodule Cadence.Control.Commanding.ActiveBasis do
   generation lock is held.
   """
   def with_command_catalog(organization_id, mission_id, operation) do
-    Activations.with_locked_command_basis(organization_id, mission_id, fn activation ->
+    ActivationGenerations.with_locked_command_basis(organization_id, mission_id, fn activation ->
       with {:ok, snapshot} <- command_snapshot(activation), do: operation.(snapshot)
     end)
   end
@@ -32,12 +32,13 @@ defmodule Cadence.Control.Commanding.ActiveBasis do
   the generation, so a later locked step can check nothing changed in between.
   """
   def command_catalog_snapshot(organization_id, mission_id) do
-    with {:ok, activation} <- Activations.fetch_active_activation(organization_id, mission_id),
+    with {:ok, activation} <-
+           ActivationGenerations.fetch_active_activation(organization_id, mission_id),
          do: command_snapshot(activation)
   end
 
   defp command_snapshot(activation) do
-    with {:ok, basis} <- MissionModelPromotion.command_authoring_basis(activation),
+    with {:ok, basis} <- ModelPromotion.command_authoring_basis(activation),
          {:ok, catalog} <- MissionModelPlanDecoder.command_authoring_catalog(basis.runtime_plans),
          {:ok, resolved_against} <- command_identity(activation, basis) do
       {:ok,
@@ -68,17 +69,18 @@ defmodule Cadence.Control.Commanding.ActiveBasis do
   end
 
   def fetch_command_runtime_basis(organization_id, mission_id, source_endpoint_id) do
-    with {:ok, activation} <- Activations.fetch_active_activation(organization_id, mission_id) do
+    with {:ok, activation} <-
+           ActivationGenerations.fetch_active_activation(organization_id, mission_id) do
       if FleetSnapshot.fleet?(activation.metadata),
         do: command_runtime_basis(activation, source_endpoint_id),
-        else: MissionModelPromotion.runtime_basis(activation)
+        else: ModelPromotion.runtime_basis(activation)
     end
   end
 
   defp command_runtime_basis(activation, source) do
     case FleetSnapshot.entry_for_source(activation.metadata, source) do
       {:ok, %{"commanding_enabled" => true}} ->
-        SpacecraftModelBindings.runtime_basis(activation, source)
+        SpacecraftBindings.runtime_basis(activation, source)
 
       _ ->
         {:error, :spacecraft_commanding_not_active}
@@ -94,7 +96,7 @@ defmodule Cadence.Control.Commanding.ActiveBasis do
     ids = Enum.map(targets, & &1.source_endpoint_id)
 
     if FleetSnapshot.fleet?(metadata) do
-      bases = SpacecraftModelBindings.command_bases(activation, ids)
+      bases = SpacecraftBindings.command_bases(activation, ids)
 
       catalogs =
         bases

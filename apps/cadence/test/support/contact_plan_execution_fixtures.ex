@@ -7,11 +7,11 @@ defmodule Cadence.ContactPlanExecutionFixtures do
   import ExUnit.Assertions
   import Cadence.DataCase, only: [persist_mission_scope: 2]
 
+  alias Cadence.Management.Comms.Transports
   alias Cadence.Management.ContactPlanning.ApprovedPlans
   alias Cadence.Management.Contacts
   alias Cadence.Management.Providers
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.Transports
 
   alias Cadence.Management.Comms.Transport
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}

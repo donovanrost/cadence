@@ -1,6 +1,7 @@
 defmodule Cadence.Management.Applications.SpacecraftConfiguration.DraftsTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.Platform.Missions
   alias Cadence.Reads.Spacecraft.Configuration, as: ConfigurationRead
   alias Cadence.Reads.Spacecraft.ConfigurationCatalogs
@@ -58,7 +59,7 @@ defmodule Cadence.Management.Applications.SpacecraftConfiguration.DraftsTest do
     assert saved.catalog_revision_id == nil
 
     assert {:error, :no_active_binding_set} =
-             Cadence.Activations.fetch_active_activation(c.org, c.mission.mission_id)
+             ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
 
     after_save = ConfigurationDrafts.snapshot(c.mission, c.spacecraft)
     assert after_save.saved == saved.document

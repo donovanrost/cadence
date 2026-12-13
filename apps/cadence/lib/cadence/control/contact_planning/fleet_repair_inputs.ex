@@ -8,7 +8,8 @@ defmodule Cadence.Control.ContactPlanning.FleetRepairInputs do
   without depending on the Contacts-owned repair workflow.
   """
 
-  alias Cadence.Management.ContactPlanning.{ContactPlans, FleetPlanningRun}
+  alias Cadence.Management.ContactPlanning.ContactPlans
+  alias Cadence.Management.ContactPlanning.Contracts.FleetPlanningRun
 
   @spec locked_commitments(FleetPlanningRun.t()) :: {:ok, [struct()]} | {:error, term()}
   def locked_commitments(%FleetPlanningRun{trigger_kind: trigger})

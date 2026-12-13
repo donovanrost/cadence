@@ -19,7 +19,7 @@ defmodule Cadence.Reads.ConfigKindSchema do
   (`type: :text`, multiline); `metadata` isn't in the form.
   `spacecraft` (L17/L22) is identity (`section: "identity"`) plus the commanding and telemetry
   switches (`section: "switches"`, help is ux's U40). Profile choices are the mission's shared
-  profiles; a version left empty means the profile's latest (`Cadence.Control.SpacecraftOps`).
+  profiles; a version left empty means the profile's latest (`Cadence.Control.Configuration.SpacecraftOps`).
   `spacecraft_route` (DECISIONS #3, ux U79): spacecraft (`create_only`), station, optional
   transport, required `downlink` and `uplink` (`none` or a role; the kind maps them to legs),
   route name and purpose.

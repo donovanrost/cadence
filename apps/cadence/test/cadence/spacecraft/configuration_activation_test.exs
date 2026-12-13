@@ -1,12 +1,12 @@
-defmodule Cadence.Activations.SpacecraftConfigurationTest do
+defmodule Cadence.Control.ActivationGenerations.SpacecraftAdmissionTest do
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Activations.SpacecraftConfiguration, as: ConfigurationActivation
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
+  alias Cadence.Control.ActivationGenerations.SpacecraftAdmission, as: ConfigurationActivation
   alias Cadence.Control.ActivationRequests
-  alias Cadence.Control.Activations, as: ControlActivations
-  alias Cadence.Control.ModelApprovalGate
+  alias Cadence.Control.ModelPromotion.ApprovalGate
+  alias Cadence.Control.ModelPromotion.SpacecraftBindings
   alias Cadence.Control.SpacecraftConfiguration
-  alias Cadence.Control.SpacecraftModelBindings
   alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Data.Runtime.Missions, as: RuntimeMissions
   alias Cadence.Data.Runtime.PartitionKey
@@ -22,7 +22,7 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
   alias Cadence.Reads.Applications.TelemetryDecomConfigs
   alias Cadence.Reads.Spacecraft.Configuration, as: ConfigurationRead
 
-  alias Cadence.Control.MissionModelPromotion
+  alias Cadence.Control.ModelPromotion
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
 
   alias Cadence.Control.SpacecraftConfiguration.Active, as: ConfigurationActive
@@ -30,7 +30,7 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts, as: ConfigurationDrafts
   alias Cadence.Management.Spacecraft.ConfigurationInput, as: ConfigurationInput
 
-  alias Cadence.Activations
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.Management.Governance
 
   setup do
@@ -79,7 +79,7 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
     assert active.entries[c.second.spacecraft_id]["configuration_revision_id"] ==
              second.configuration_revision_id
 
-    assert {:ok, basis} = MissionModelPromotion.runtime_basis(activation)
+    assert {:ok, basis} = ModelPromotion.runtime_basis(activation)
 
     {:ok, spec} =
       MissionRuntimeSpec.new(
@@ -191,7 +191,7 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
              })
 
     assert {:error, :spacecraft_configuration_review_required} =
-             Activations.record_binding_set_activation(
+             ActivationGenerations.record_binding_set_activation(
                c.mission.mission_id,
                active.binding_set.binding_set_id,
                active.binding_set.version,
@@ -212,17 +212,21 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
              c.other_revision.mission_model_revision_id
 
     assert {:ok, commands} =
-             Activations.with_locked_command_basis(c.org, c.mission.mission_id, fn locked ->
-               SpacecraftModelBindings.command_basis(
-                 locked,
-                 c.other_endpoint.source_endpoint_id
-               )
-             end)
+             ActivationGenerations.with_locked_command_basis(
+               c.org,
+               c.mission.mission_id,
+               fn locked ->
+                 SpacecraftBindings.command_basis(
+                   locked,
+                   c.other_endpoint.source_endpoint_id
+                 )
+               end
+             )
 
     assert commands.mission_model_revision_id == c.other_revision.mission_model_revision_id
 
     assert {:error, :spacecraft_model_not_active} =
-             SpacecraftModelBindings.command_basis(activation, "unknown-source")
+             SpacecraftBindings.command_basis(activation, "unknown-source")
   end
 
   test "a changed saved draft cannot consume an earlier review", c do
@@ -232,7 +236,7 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
     assert {:error, :spacecraft_configuration_changed} = activate(c, request)
 
     assert {:error, :no_active_binding_set} =
-             Activations.fetch_active_activation(c.org, c.mission.mission_id)
+             ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
   end
 
   test "competing activation reviews cannot restore an older fleet generation", c do
@@ -242,7 +246,10 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
     assert {:ok, second_request} = review(c, c.second)
     assert {:ok, activation} = activate(c, first_request)
     assert {:error, :spacecraft_configuration_review_stale} = activate(c, second_request)
-    assert {:ok, active} = Activations.fetch_active_activation(c.org, c.mission.mission_id)
+
+    assert {:ok, active} =
+             ActivationGenerations.fetch_active_activation(c.org, c.mission.mission_id)
+
     assert active.activation_id == activation.activation_id
     assert {:ok, repeated} = activate(c, first_request)
     assert repeated.activation_id == activation.activation_id
@@ -396,7 +403,7 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
 
     # #92 a's gate refuses the generation (mission_model_revision_not_approved); the direct
     # path reports any execution refusal as needing review, and nothing is activated.
-    assert ModelApprovalGate.unapproved(c.org, c.mission.mission_id, [model_id]) == [model_id]
+    assert ApprovalGate.unapproved(c.org, c.mission.mission_id, [model_id]) == [model_id]
     assert {:ok, %{"outcome" => "application_needs_review"}} = submit_direct(c, page)
     refute running_on?(c, model_id)
 
@@ -411,7 +418,7 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
     assert {:ok, request} = review(c, c.first)
     assert {:ok, entry} = FleetSnapshot.entry(request.metadata, c.first.spacecraft_id)
     refute Map.has_key?(entry, "mission_model_comparison")
-    assert :ok = SpacecraftModelBindings.validate(c.org, c.mission.mission_id, request.metadata)
+    assert :ok = SpacecraftBindings.validate(c.org, c.mission.mission_id, request.metadata)
 
     # Tamper with the stored entries: validation reads what the fleet holds.
     {:ok, entries} = FleetSnapshot.entries(request.metadata)
@@ -426,7 +433,7 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
       tampered.(put_in(entries, path ++ ["content_sha256"], String.duplicate("0", 64)))
 
     assert {:error, {:mission_model_manifest_mismatch, :revision_content}} =
-             SpacecraftModelBindings.validate(c.org, c.mission.mission_id, wrong_revision)
+             SpacecraftBindings.validate(c.org, c.mission.mission_id, wrong_revision)
 
     wrong_plan =
       tampered.(
@@ -434,7 +441,7 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
       )
 
     assert {:error, :mission_model_runtime_plan_manifest_mismatch} =
-             SpacecraftModelBindings.validate(c.org, c.mission.mission_id, wrong_plan)
+             SpacecraftBindings.validate(c.org, c.mission.mission_id, wrong_plan)
   end
 
   test "the activation route rejects self review and applies a teammate's exact revision",
@@ -477,7 +484,7 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
   # The revision #92 a's gate treats as a spacecraft's baseline: the one it runs in the active
   # generation (a mission-wide entry counts for every spacecraft), else nil.
   defp running_model(c, spacecraft_id) do
-    running = ModelApprovalGate.running_entries(c.org, c.mission.mission_id)
+    running = ApprovalGate.running_entries(c.org, c.mission.mission_id)
 
     case running[spacecraft_id] || running["__mission__"] do
       %{"mission_model" => %{"revision_id" => id}} -> id
@@ -579,14 +586,14 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
       )
 
     assert :ok =
-             MissionModelPromotion.validate_activation_metadata(
+             ModelPromotion.validate_activation_metadata(
                c.org,
                c.mission.mission_id,
                binding_set,
                request.metadata
              )
 
-    Activations.record_binding_set_activation(
+    ActivationGenerations.record_binding_set_activation(
       c.org,
       c.mission.mission_id,
       request.binding_set_id,

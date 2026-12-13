@@ -5,7 +5,7 @@ defmodule Cadence.Management.ContactPlanning.Store.ContactOpportunitySnapshotRow
 
   import Ecto.Changeset
 
-  alias Cadence.Management.ContactPlanning.ContactOpportunitySnapshot
+  alias Cadence.Management.ContactPlanning.Contracts.ContactOpportunitySnapshot
   alias Cadence.Management.ContactPlanning.Store.ContactPlanningSearchRow
   alias Cadence.Platform.Persistence.JsonDocument
 

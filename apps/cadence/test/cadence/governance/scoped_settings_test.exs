@@ -1,9 +1,11 @@
 defmodule Cadence.Governance.ScopedSettingsTest do
   use Cadence.DataCase, async: false
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Management.{Activations, PassReviewSettingsSection}
+  alias Cadence.Control.ActivationGenerations
+  alias Cadence.Management.Activations
   alias Cadence.Management.Governance
   alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.Settings.PassReviewSection
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.{PassReviewSettings, ScopedReadUpdates, ScopedSettings}
@@ -102,7 +104,7 @@ defmodule Cadence.Governance.ScopedSettingsTest do
     pass_review = PassReviewSettings.load(c.org, c.mission)
 
     assert {:ok, revision} =
-             PassReviewSettingsSection.save(c.scope, c.mission, pass_review.token, %{
+             PassReviewSection.save(c.scope, c.mission, pass_review.token, %{
                "value" => %{"pass_realized_threshold" => 0.9}
              })
 
@@ -161,7 +163,7 @@ defmodule Cadence.Governance.ScopedSettingsTest do
     save_policy(c.admin, c.mission, "direct")
 
     assert {:error, :activation_policy_changed} =
-             Cadence.Activations.record_binding_set_activation(
+             ActivationGenerations.record_binding_set_activation(
                c.org,
                c.mission,
                request.binding_set_id,
@@ -170,7 +172,7 @@ defmodule Cadence.Governance.ScopedSettingsTest do
                binding_set_content_sha256: request.binding_set_content_sha256
              )
 
-    assert Cadence.Activations.list_activations(c.org, c.mission) == []
+    assert ActivationGenerations.list_activations(c.org, c.mission) == []
   end
 
   test "only committed settings publish scoped updates", c do

@@ -2,7 +2,7 @@ defmodule Cadence.Control.ProviderEvents.ProcessorTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Control.Contacts
-  alias Cadence.Management.Transports
+  alias Cadence.Management.Comms.Transports
 
   alias Cadence.Control.Contacts.{ProviderReservation, ProviderReservations}
   alias Cadence.Management.Comms.Transport
