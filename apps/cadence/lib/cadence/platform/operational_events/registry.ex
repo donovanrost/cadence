@@ -27,8 +27,11 @@ defmodule Cadence.Platform.OperationalEvents.Registry do
     names = Enum.map(specs, & &1.kind)
 
     case names -- Enum.uniq(names) do
-      [] -> :ok
-      [duplicate | _] -> raise ArgumentError, "operational event kind registered twice: #{inspect(duplicate)}"
+      [] ->
+        :ok
+
+      [duplicate | _] ->
+        raise ArgumentError, "operational event kind registered twice: #{inspect(duplicate)}"
     end
 
     %{

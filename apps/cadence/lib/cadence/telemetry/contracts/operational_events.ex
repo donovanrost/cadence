@@ -31,7 +31,8 @@ defmodule Cadence.Telemetry.Contracts.OperationalEvents do
   @impl true
   def source_record_kinds, do: [:telemetry_observation_identity_decision_event]
 
-  @spec from_observation_identity_decision_event(ObservationIdentityDecisionEvent.t()) :: Event.t()
+  @spec from_observation_identity_decision_event(ObservationIdentityDecisionEvent.t()) ::
+          Event.t()
   def from_observation_identity_decision_event(
         %ObservationIdentityDecisionEvent{} = decision_event
       ) do

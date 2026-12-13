@@ -12,6 +12,7 @@ defmodule Cadence.Runtime.Contracts.OperationalEvents do
   import Cadence.Platform.OperationalEvents.Contracts.Fields
 
   alias Cadence.Platform.OperationalEvents.Contracts.Event
+
   alias Cadence.Runtime.{
     TransportActionRequest,
     TransportCapabilityRecord,
@@ -262,5 +263,4 @@ defmodule Cadence.Runtime.Contracts.OperationalEvents do
       timer_metadata: timer_event.metadata
     })
   end
-
 end

@@ -6,6 +6,7 @@ defmodule Cadence.Dashboards.DataSourcesCachePolicyRuntimeTest do
   alias Cadence.Dashboards.{EvidenceRef, Frame, SourceRegistry}
   alias Cadence.Management.DataSources
 
+  alias Cadence.Catalog.Contracts.OperationalEvents, as: CatalogEvents
   alias Cadence.DataSources.DataBinding
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
@@ -21,7 +22,7 @@ defmodule Cadence.Dashboards.DataSourcesCachePolicyRuntimeTest do
 
     assert {:ok, _event} =
              catalog_revision("catalog-revision-a", revision_number: 1)
-             |> Event.from_catalog_revision(~U[2026-06-21 20:00:00Z])
+             |> CatalogEvents.from_catalog_revision(~U[2026-06-21 20:00:00Z])
              |> OperationalEvents.persist_event()
 
     binding_set =

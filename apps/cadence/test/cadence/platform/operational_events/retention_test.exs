@@ -6,7 +6,6 @@ defmodule Cadence.Platform.OperationalEvents.RetentionTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.OperationalEvents.Event.Kind
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Retention
   alias Cadence.Platform.Persistence.Retention, as: Settings
@@ -239,7 +238,7 @@ defmodule Cadence.Platform.OperationalEvents.RetentionTest do
   test "every kind is in a class or explicitly kept, never both" do
     classed = Retention.classes([]) |> Enum.flat_map(& &1.kinds)
     kept = Retention.kept_kinds()
-    all = Enum.map(Kind.all(), &Atom.to_string/1)
+    all = Enum.map(OperationalEvents.registered_kinds(), &Atom.to_string/1)
 
     assert Enum.sort(classed ++ kept) == Enum.sort(all)
     assert classed -- Enum.uniq(classed) == []

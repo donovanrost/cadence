@@ -5,6 +5,7 @@ defmodule Cadence.ProviderAdapters.TCPSocketConnectionStateTest do
 
   alias Cadence.Platform.Ids
   alias Cadence.Platform.OperationalEvents
+  alias Cadence.Reads.OperationalIntervals.Observables
 
   alias Cadence.ProviderAdapters.TCPSocket.{
     ConnectionState,
@@ -69,7 +70,7 @@ defmodule Cadence.ProviderAdapters.TCPSocketConnectionStateTest do
     |> flush()
 
     intervals =
-      OperationalEvents.connection_state_intervals(org, mission, transport_id: "tcp-transport")
+      Observables.connection_state_intervals(org, mission, transport_id: "tcp-transport")
 
     assert Enum.map(intervals, & &1.payload["connection_state"]) ==
              ~w(connecting degraded connected degraded connected disconnected)
@@ -119,7 +120,7 @@ defmodule Cadence.ProviderAdapters.TCPSocketConnectionStateTest do
       assert :dropped = ConnectionStateWriter.submit(overflow, name)
       assert_receive {:connection_state_dropped, %{count: 1}, %{reason: :queue_full}}
       assert :ok = ConnectionStateWriter.submit(closed, name)
-      assert OperationalEvents.connection_state_intervals(org, mission, []) == []
+      assert Observables.connection_state_intervals(org, mission, []) == []
     after
       :ok = :sys.resume(writer)
     end
@@ -128,18 +129,14 @@ defmodule Cadence.ProviderAdapters.TCPSocketConnectionStateTest do
     assert :ok = ConnectionStateWriter.flush(closed, name)
 
     assert [disconnected_interval, connected_interval] =
-             OperationalEvents.connection_state_intervals(org, mission,
-               transport_id: "tcp-transport"
-             )
+             Observables.connection_state_intervals(org, mission, transport_id: "tcp-transport")
 
     assert disconnected_interval.payload["connection_state"] == "disconnected"
     assert disconnected_interval.ends_at == connected_interval.starts_at
     assert connected_interval.payload["connection_state"] == "connected"
 
     assert [closed_interval] =
-             OperationalEvents.connection_state_intervals(org, mission,
-               transport_id: "other-transport"
-             )
+             Observables.connection_state_intervals(org, mission, transport_id: "other-transport")
 
     assert closed_interval.payload["connection_state"] == "disconnected"
 
@@ -165,11 +162,11 @@ defmodule Cadence.ProviderAdapters.TCPSocketConnectionStateTest do
     # The writer cannot reach this transaction until explicitly allowed.
     assert :ok = ConnectionStateWriter.submit(closed, name)
     assert :deferred = ConnectionStateWriter.flush(closed, name)
-    assert OperationalEvents.connection_state_intervals(org, mission, []) == []
+    assert Observables.connection_state_intervals(org, mission, []) == []
 
     assert :ok = Sandbox.allow(Repo, self(), writer)
     assert :ok = ConnectionStateWriter.flush(closed, name)
-    assert [interval] = OperationalEvents.connection_state_intervals(org, mission, [])
+    assert [interval] = Observables.connection_state_intervals(org, mission, [])
     assert interval.starts_at == closed.observed_at
     assert interval.payload["connection_state"] == "disconnected"
   end
@@ -207,7 +204,7 @@ defmodule Cadence.ProviderAdapters.TCPSocketConnectionStateTest do
 
     try do
       assert :ok = ConnectionStateWriter.submit(closed, name)
-      assert [%{ends_at: nil}] = OperationalEvents.connection_state_intervals(org, mission, [])
+      assert [%{ends_at: nil}] = Observables.connection_state_intervals(org, mission, [])
 
       monitor = Process.monitor(writer)
       Process.exit(writer, :kill)
@@ -225,7 +222,7 @@ defmodule Cadence.ProviderAdapters.TCPSocketConnectionStateTest do
     assert :ok = Sandbox.allow(Repo, self(), replacement)
 
     assert eventually(fn ->
-             case OperationalEvents.connection_state_intervals(org, mission, []) do
+             case Observables.connection_state_intervals(org, mission, []) do
                [opened, ended] ->
                  opened.ends_at == closed.observed_at and ended.starts_at == closed.observed_at and
                    ended.payload["connection_state"] == "disconnected"
@@ -285,7 +282,7 @@ defmodule Cadence.ProviderAdapters.TCPSocketConnectionStateTest do
     assert_receive {:event_written, ^replacement}, 2_000
     assert :ok = ConnectionStateWriter.flush(closed, name)
 
-    assert [interval] = OperationalEvents.connection_state_intervals(org, mission, [])
+    assert [interval] = Observables.connection_state_intervals(org, mission, [])
     assert interval.payload["connection_state"] == "disconnected"
     assert interval.starts_at == closed.observed_at
   end

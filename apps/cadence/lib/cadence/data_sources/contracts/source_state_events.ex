@@ -40,9 +40,9 @@ defmodule Cadence.DataSources.Contracts.SourceStateEvents do
   @impl true
   def retention_classes do
     [
-      %{name: :health},
       %{name: :watermark, floor_window?: true},
-      %{name: :settled, keep_newest_per_subject?: true}
+      %{name: :settled, keep_newest_per_subject?: true},
+      %{name: :health}
     ]
   end
 

@@ -8,11 +8,11 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
   alias Cadence.Comms.{GroundStation, GroundStationStore}
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact}
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.Platform.OperationalEvents
   alias Cadence.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
   alias Cadence.Protocol.RecordArchive.Postgres.TransferFrameRecordRow
   alias Cadence.ProviderAdapters.TCPSocket.ConnectionStateWriter
   alias Cadence.ProviderAdapters.TCPSocket.Instrumentation, as: TCPSocketInstrumentation
+  alias Cadence.Reads.OperationalIntervals.Observables
   alias Cadence.Runtime
   alias Cadence.Runtime.MissionRuntime
   alias Cadence.SourceEndpoints.SourceEndpoint
@@ -673,7 +673,7 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
   end
 
   defp connection_intervals(org, mission, transport_id) do
-    OperationalEvents.connection_state_intervals(org, mission,
+    Observables.connection_state_intervals(org, mission,
       observable_id: "comms.transport.connection_state",
       transport_id: transport_id
     )

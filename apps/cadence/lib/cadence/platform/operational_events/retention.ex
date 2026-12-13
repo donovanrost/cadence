@@ -20,7 +20,7 @@ defmodule Cadence.Platform.OperationalEvents.Retention do
 
   Events of a replay run (`replay_run_id` set) are not touched.
 
-  A chunk takes one class at a time (the cursor), in class-name order, deletes the oldest `chunk_rows`
+  A chunk takes one class at a time (the cursor), in the order the vocabularies declare them, deletes the oldest `chunk_rows`
   of its expired rows by `occurred_at` (the `(kind, occurred_at)` index starts the scan at the old
   end), skipping rows another transaction holds, and says `:more` until the last class is done.
   """
@@ -46,7 +46,6 @@ defmodule Cadence.Platform.OperationalEvents.Retention do
     floor = OperationalEvents.max_read_window_days()
 
     snapshot.classes
-    |> Enum.sort_by(& &1.name)
     |> Enum.map(fn spec ->
       %{
         name: spec.name,

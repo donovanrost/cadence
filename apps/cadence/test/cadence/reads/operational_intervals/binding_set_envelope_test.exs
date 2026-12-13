@@ -1,9 +1,9 @@
-defmodule Cadence.OperationalEvents.BindingSetIntervalsTest do
+defmodule Cadence.Reads.OperationalIntervals.BindingSetEnvelopeTest do
   use Cadence.DataCase, async: true
 
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
-  alias Cadence.Platform.OperationalEvents.EventQuery
+  alias Cadence.Reads.OperationalIntervals.BindingSets
 
   test "interval reads omit fleet metadata while preserving boundaries, scope and full evidence" do
     organization_id = "org-interval-#{Ecto.UUID.generate()}"
@@ -40,15 +40,15 @@ defmodule Cadence.OperationalEvents.BindingSetIntervalsTest do
       end)
 
     assert [first, second] =
-             EventQuery.list_binding_set_interval_events(organization_id, mission_id, 1_000)
+             binding_set_events(organization_id, mission_id, 1_000)
 
     assert first.metadata == %{}
     assert second.metadata == %{}
-    assert [limited] = EventQuery.list_binding_set_interval_events(nil, mission_id, 1)
+    assert [limited] = binding_set_events(nil, mission_id, 1)
     assert limited.event_id == first.event_id
-    assert [] = EventQuery.list_binding_set_interval_events("another-org", mission_id, 1_000)
+    assert [] = binding_set_events("another-org", mission_id, 1_000)
 
-    assert [one, two] = OperationalEvents.binding_set_intervals(organization_id, mission_id, [])
+    assert [one, two] = BindingSets.binding_set_intervals(organization_id, mission_id, [])
     assert one.starts_at == first.occurred_at
     assert one.ends_at == second.occurred_at
     assert two.starts_at == second.occurred_at
@@ -63,6 +63,16 @@ defmodule Cadence.OperationalEvents.BindingSetIntervalsTest do
                OperationalEvents.fetch_event(organization_id, mission_id, event.event_id)
 
       assert full.metadata == metadata
+    end
+  end
+
+  defp binding_set_events(organization_id, mission_id, limit) do
+    opts = [kind: [:binding_set_activated], order: :asc, limit: limit, select: :envelope]
+
+    if is_binary(organization_id) do
+      OperationalEvents.list_events(organization_id, mission_id, opts)
+    else
+      OperationalEvents.list_events(mission_id, opts)
     end
   end
 end

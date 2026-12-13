@@ -1,6 +1,7 @@
 defmodule Cadence.Reads.MissionTimelineTest do
   use Cadence.DataCase, async: true
 
+  alias Cadence.Contacts.Contracts.OperationalEvents, as: ContactEvents
   alias Cadence.Contacts.ScheduledContact
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
@@ -63,7 +64,7 @@ defmodule Cadence.Reads.MissionTimelineTest do
     assert {:ok, _event} =
              contact
              |> Map.put(:organization_id, organization_id)
-             |> Event.from_scheduled_contact_interval()
+             |> ContactEvents.from_scheduled_contact_interval()
              |> OperationalEvents.persist_event()
 
     inserted_at = ~U[2026-08-01 13:00:00Z]

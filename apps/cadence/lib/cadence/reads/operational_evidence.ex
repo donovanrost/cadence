@@ -11,7 +11,16 @@ defmodule Cadence.Reads.OperationalEvidence do
   alias Cadence.Projections.MissionEvents, as: MissionEventProjection
   alias Cadence.Reads.DataSources
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
-  alias Cadence.Reads.OperationalIntervals.{BindingSets, CatalogRevisions, Observables, SourceBindings, SourceHealth, Transport}
+
+  alias Cadence.Reads.OperationalIntervals.{
+    BindingSets,
+    CatalogRevisions,
+    Observables,
+    SourceBindings,
+    SourceHealth,
+    Transport
+  }
+
   alias Cadence.Telemetry.Storage, as: TelemetryStorage
 
   @canonical_mission_timeline_kinds [

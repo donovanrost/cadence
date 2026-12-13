@@ -20,6 +20,7 @@ defmodule Cadence.Dashboards.Sources.EventsTest do
 
   alias Cadence.DataSources.{DataBinding, DataSource}
 
+  alias Cadence.Dashboards.Contracts.OperationalEvents, as: DashboardEvents
   alias Cadence.Dashboards.Sources.Events
   alias Cadence.MissionEvents.Entry
   alias Cadence.Platform.OperationalEvents.Contracts.Event
@@ -870,7 +871,7 @@ defmodule Cadence.Dashboards.Sources.EventsTest do
       send(parent, {:source_capability_posture_events, organization_id, mission_id, opts})
 
       [
-        Event.from_source_capability_posture(%{
+        DashboardEvents.from_source_capability_posture(%{
           organization_id: organization_id,
           mission_id: mission_id,
           source_capability_posture_id: "dashboard-1:resolve-1:events-request-1",
@@ -1009,7 +1010,7 @@ defmodule Cadence.Dashboards.Sources.EventsTest do
       send(parent, {:source_capability_posture_events, organization_id, mission_id, opts})
 
       [
-        Event.from_source_capability_posture(%{
+        DashboardEvents.from_source_capability_posture(%{
           organization_id: organization_id,
           mission_id: mission_id,
           source_capability_posture_id: "dashboard-1:resolve-1:events-request-1",

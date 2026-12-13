@@ -160,8 +160,7 @@ defmodule Cadence.Platform.OperationalEvents.Contracts.Event do
         |> Map.get(:severity, Map.get(attrs, "severity"))
         |> known_optional_atom!(@severities, :severity),
       actor: normalize_actor(Map.get(attrs, :actor, Map.get(attrs, "actor", %{kind: :system}))),
-      subject:
-        normalize_subject(Map.get(attrs, :subject, Map.get(attrs, "subject")), snapshot),
+      subject: normalize_subject(Map.get(attrs, :subject, Map.get(attrs, "subject")), snapshot),
       scope: normalize_scope(Map.get(attrs, :scope, Map.get(attrs, "scope", %{}))),
       causality:
         normalize_causality(
@@ -204,7 +203,13 @@ defmodule Cadence.Platform.OperationalEvents.Contracts.Event do
     |> map_value()
     |> normalize_text_optional(:correlation_id)
     |> normalize_text_optional(:causation_event_id)
-    |> normalize_registered(:source_record_kind, :source_record_kinds, snapshot, :source_record_kind, :optional)
+    |> normalize_registered(
+      :source_record_kind,
+      :source_record_kinds,
+      snapshot,
+      :source_record_kind,
+      :optional
+    )
     |> normalize_text_optional(:source_record_id)
     |> normalize_text_optional(:job_id)
     |> normalize_text_optional(:replay_run_id)

@@ -94,23 +94,23 @@ defmodule Cadence.Platform.OperationalEvents.EventRow do
   def to_domain(%__MODULE__{} = row, snapshot \\ nil) do
     Event.new(
       %{
-      event_id: row.event_id,
-      organization_id: row.organization_id,
-      mission_id: row.mission_id,
-      occurred_at: row.occurred_at,
-      recorded_at: row.recorded_at,
-      effective_at: row.effective_at,
-      category: row.category,
-      kind: row.kind,
-      severity: row.severity,
-      actor: JsonDocument.unwrap_value(row.actor_document),
-      subject: subject_document(row),
-      scope: JsonDocument.unwrap_value(row.scope_document),
-      causality: causality_document(row),
-      payload: JsonDocument.unwrap_value(row.payload_document),
-      previous: JsonDocument.unwrap_value(row.previous_document),
-      current: JsonDocument.unwrap_value(row.current_document),
-      metadata: JsonDocument.unwrap_value(row.metadata_document)
+        event_id: row.event_id,
+        organization_id: row.organization_id,
+        mission_id: row.mission_id,
+        occurred_at: row.occurred_at,
+        recorded_at: row.recorded_at,
+        effective_at: row.effective_at,
+        category: row.category,
+        kind: row.kind,
+        severity: row.severity,
+        actor: JsonDocument.unwrap_value(row.actor_document),
+        subject: subject_document(row),
+        scope: JsonDocument.unwrap_value(row.scope_document),
+        causality: causality_document(row),
+        payload: JsonDocument.unwrap_value(row.payload_document),
+        previous: JsonDocument.unwrap_value(row.previous_document),
+        current: JsonDocument.unwrap_value(row.current_document),
+        metadata: JsonDocument.unwrap_value(row.metadata_document)
       },
       snapshot
     )

@@ -23,7 +23,8 @@ defmodule Cadence.Runtime.Contracts.ObservableOperationalEvents do
   def retention_classes, do: [%{name: :observable, floor_window?: true}]
 
   @impl true
-  def subject_kinds, do: [
+  def subject_kinds,
+    do: [
       :ground_station,
       :link,
       :transport,
@@ -345,5 +346,4 @@ defmodule Cadence.Runtime.Contracts.ObservableOperationalEvents do
        do: kind
 
   defp operational_observable_subject_kind(_kind), do: :capability_instance
-
 end

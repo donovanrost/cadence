@@ -10,9 +10,16 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalIntervalsTest do
     CommandVerifierInstanceRow
   }
 
+  alias Cadence.Catalog.Contracts.OperationalEvents, as: CatalogEvents
   alias Cadence.Dashboards.{DataLink, DataLinkResolver}
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
+  alias Cadence.Reads.OperationalIntervals.BindingSets
+  alias Cadence.Reads.OperationalIntervals.CatalogRevisions
+  alias Cadence.Reads.OperationalIntervals.Observables
+  alias Cadence.Reads.OperationalIntervals.Transport
+  alias Cadence.Runtime.Contracts.ObservableOperationalEvents
+  alias Cadence.Runtime.Contracts.OperationalEvents, as: TransportEvents
 
   alias Cadence.Platform.Repo
 
@@ -106,7 +113,7 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalIntervalsTest do
              )
 
     [interval] =
-      OperationalEvents.application_binding_intervals(organization_id, mission_id,
+      BindingSets.application_binding_intervals(organization_id, mission_id,
         source_endpoint_ref: "endpoint-sc-001",
         order: :asc
       )
@@ -151,11 +158,11 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalIntervalsTest do
 
     assert {:ok, persisted_event} =
              revision
-             |> Event.from_catalog_revision(~U[2026-06-21 20:00:00Z])
+             |> CatalogEvents.from_catalog_revision(~U[2026-06-21 20:00:00Z])
              |> OperationalEvents.persist_event()
 
     [interval] =
-      OperationalEvents.catalog_revision_intervals(organization_id, mission_id,
+      CatalogRevisions.catalog_revision_intervals(organization_id, mission_id,
         catalog_database_id: "bus-catalog",
         order: :asc
       )
@@ -199,11 +206,11 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalIntervalsTest do
                ~U[2026-06-30 12:00:00Z],
                state_snapshot: %{active?: true, heartbeat_count: 0}
              )
-             |> Event.from_transport_capability_record()
+             |> TransportEvents.from_transport_capability_record()
              |> OperationalEvents.persist_event()
 
     [interval] =
-      OperationalEvents.transport_execution_intervals(organization_id, mission_id,
+      Transport.transport_execution_intervals(organization_id, mission_id,
         capability_instance_id: "uplink-heartbeat",
         order: :asc
       )
@@ -273,7 +280,7 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalIntervalsTest do
                request_document: %{command_request_id: "command-request-1", frame_count: 1},
                metadata: %{release_attempt_id: "release-attempt-1"}
              )
-             |> Event.from_transport_action_request()
+             |> TransportEvents.from_transport_action_request()
              |> OperationalEvents.persist_event()
 
     action_link = %DataLink{
@@ -489,7 +496,7 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalIntervalsTest do
                state: :acquiring,
                observed_at: ~U[2026-06-30 12:00:00Z]
              }
-             |> Event.from_operational_observable_state_snapshot()
+             |> ObservableOperationalEvents.from_operational_observable_state_snapshot()
              |> OperationalEvents.persist_event()
 
     assert {:ok, _replay_event} =
@@ -507,11 +514,11 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalIntervalsTest do
                replay_run_id: replay_run_id,
                observed_at: ~U[2026-06-30 12:05:00Z]
              }
-             |> Event.from_operational_observable_state_snapshot()
+             |> ObservableOperationalEvents.from_operational_observable_state_snapshot()
              |> OperationalEvents.persist_event()
 
     [replay_interval] =
-      OperationalEvents.link_rf_state_intervals(organization_id, mission_id,
+      Observables.link_rf_state_intervals(organization_id, mission_id,
         rf_state_family: :frame_sync,
         replay_run_id: replay_run_id
       )
@@ -585,7 +592,7 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalIntervalsTest do
                replay_run_id: replay_run_id,
                observed_at: observed_at
              }
-             |> Event.from_operational_observable_state_snapshot()
+             |> ObservableOperationalEvents.from_operational_observable_state_snapshot()
              |> OperationalEvents.persist_event()
 
     link = %DataLink{
@@ -646,7 +653,7 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalIntervalsTest do
                replay_run_id: replay_run_id,
                observed_at: observed_at
              }
-             |> Event.from_operational_observable_state_snapshot()
+             |> ObservableOperationalEvents.from_operational_observable_state_snapshot()
              |> OperationalEvents.persist_event()
 
     link = %DataLink{
@@ -712,7 +719,7 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalIntervalsTest do
                replay_run_id: replay_run_id,
                observed_at: observed_at
              }
-             |> Event.from_operational_observable_metric_sample()
+             |> ObservableOperationalEvents.from_operational_observable_metric_sample()
              |> OperationalEvents.persist_event()
 
     link = %DataLink{
