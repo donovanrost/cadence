@@ -9,8 +9,8 @@ defmodule Cadence.Control.Contacts.ReservationWindowTruthTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Control.Commanding.CommandWindow
-  alias Cadence.Control.Contacts.{ContactStore, ProviderReservations, ScheduledContactRevisions}
   alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.{ContactStore, ProviderReservations, ScheduledContactRevisions}
   alias Cadence.Control.Providers.MissionProviderWrites
   alias Cadence.Data.Runtime
   alias Cadence.ProviderChangeFixtures, as: Fixtures

@@ -15,7 +15,7 @@ defmodule Cadence.Control.Contacts.ProviderReservationReconcilerTest do
     ProviderReservations
   }
 
-  alias Cadence.Management.Contacts.PathTemplate
+  alias Cadence.Management.Contacts.Contracts.PathTemplate
 
   alias Cadence.Control.Providers.ProviderError
   alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}

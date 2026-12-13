@@ -8,8 +8,8 @@ defmodule Cadence.Management.Contacts.PathTemplateStore do
   alias Ecto.Changeset
 
   alias Cadence.Management.Comms.ConfigurationValidation
-  alias Cadence.Management.Contacts.Path
-  alias Cadence.Management.Contacts.PathTemplate
+  alias Cadence.Management.Contacts.Contracts.Path
+  alias Cadence.Management.Contacts.Contracts.PathTemplate
 
   alias Cadence.Management.Contacts.PathTemplateStore.{
     ArchivedProfile,
@@ -17,11 +17,11 @@ defmodule Cadence.Management.Contacts.PathTemplateStore do
     VersionedReferences
   }
 
+  alias Cadence.Management.Contacts.Contracts.ProviderBinding
+  alias Cadence.Management.Contacts.Contracts.ProviderProfile
+  alias Cadence.Management.Contacts.Contracts.TransportBinding
+  alias Cadence.Management.Contacts.Contracts.TransportProfile
   alias Cadence.Management.Contacts.ProfileStore
-  alias Cadence.Management.Contacts.ProviderBinding
-  alias Cadence.Management.Contacts.ProviderProfile
-  alias Cadence.Management.Contacts.TransportBinding
-  alias Cadence.Management.Contacts.TransportProfile
   alias Cadence.Platform.Listing
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Persistence.{BulkInsert, BulkLookup}

@@ -25,7 +25,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Data.Telemetry.Profiler
   alias Cadence.Management.Commanding.Contracts.CommandRequest
-  alias Cadence.Management.Contacts.{Path, ProviderBinding}
+  alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
   alias Cadence.Management.Dashboards.Contracts.{Document, Placement, Section, WidgetDef}
   alias Cadence.Management.DataSources
   alias Cadence.Management.Spacecraft

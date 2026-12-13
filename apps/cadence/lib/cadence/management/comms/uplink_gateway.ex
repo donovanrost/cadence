@@ -13,7 +13,8 @@ defmodule Cadence.Management.Comms.UplinkGateway do
   """
 
   alias Cadence.Management.Comms.{RoutingRule, Transport}
-  alias Cadence.Management.Contacts.{ProfileStore, ProviderProfile, TransportProfile}
+  alias Cadence.Management.Contacts.Contracts.{ProviderProfile, TransportProfile}
+  alias Cadence.Management.Contacts.ProfileStore
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.ContentHash
 

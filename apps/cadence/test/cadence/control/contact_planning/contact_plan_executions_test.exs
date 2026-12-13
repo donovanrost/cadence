@@ -32,7 +32,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
 
   alias Cadence.Control.Contacts.{ProviderBooking, ProviderReservations}
   alias Cadence.Control.Providers.ProviderError
-  alias Cadence.Management.Contacts.PathTemplate
+  alias Cadence.Management.Contacts.Contracts.PathTemplate
   alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Management.Spacecraft
   alias Cadence.TestSupport.FakeProviderClient

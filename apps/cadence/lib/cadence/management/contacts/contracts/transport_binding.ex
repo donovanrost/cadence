@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Contacts.TransportBinding do
+defmodule Cadence.Management.Contacts.Contracts.TransportBinding do
   @moduledoc """
   Runtime configuration for one transport-local capability bound under a path.
   """

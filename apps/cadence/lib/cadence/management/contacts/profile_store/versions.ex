@@ -4,7 +4,7 @@ defmodule Cadence.Management.Contacts.ProfileStore.Versions do
   active again and one version on. `ProfileStore` stores it through its usual checks.
   """
 
-  alias Cadence.Management.Contacts.{ProviderProfile, TransportProfile}
+  alias Cadence.Management.Contacts.Contracts.{ProviderProfile, TransportProfile}
 
   @doc "The provider profile's next version with `attrs` applied."
   def next_provider_profile(%ProviderProfile{} = provider_profile, attrs) do

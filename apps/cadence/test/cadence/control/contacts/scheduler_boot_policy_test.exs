@@ -12,7 +12,7 @@ defmodule Cadence.Control.Contacts.SchedulerBootPolicyTest do
   alias Cadence.Control.Supervisor, as: ControlSupervisor
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.Data.Runtime
-  alias Cadence.Management.Contacts.{Path, TransportBinding}
+  alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
 
   setup do
     mission_id =

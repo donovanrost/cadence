@@ -1,11 +1,11 @@
-defmodule Cadence.Management.Contacts.Path do
+defmodule Cadence.Management.Contacts.Contracts.Path do
   @moduledoc """
   Directional realized-contact path runtime definition.
   """
 
   alias Cadence.Boundary.Ids
+  alias Cadence.Management.Contacts.Contracts.{ProviderBinding, TransportBinding}
   alias Cadence.Management.Contacts.KnownAtom
-  alias Cadence.Management.Contacts.{ProviderBinding, TransportBinding}
 
   @type direction :: :uplink | :downlink
   @type selection_role :: :selected | :candidate | :contributing

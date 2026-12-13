@@ -19,7 +19,7 @@ defmodule Cadence.Control.Contacts.ContactSettlementTest do
   alias Cadence.Reads.ContactSettlementAttention
 
   alias Cadence.Control.Contacts.{RealizedContact, ScheduledContact}
-  alias Cadence.Management.Contacts.{Path, ProviderBinding, TransportBinding}
+  alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding, TransportBinding}
 
   alias Cadence.Control.ProcessNamespace
 

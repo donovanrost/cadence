@@ -5,7 +5,7 @@ defmodule Cadence.Management.Contacts.LinkAssignmentStore.LinkAssignmentRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Management.Contacts.LinkAssignment
+  alias Cadence.Management.Contacts.Contracts.LinkAssignment
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Persistence.OrganizationScope
 

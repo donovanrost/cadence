@@ -14,7 +14,8 @@ defmodule Cadence.Control.Contacts.UplinkLegs do
 
   alias Cadence.Control.Contacts.ProviderReservation
   alias Cadence.Control.Contacts.Store.{ProviderReservationChangeRow, ProviderReservationRow}
-  alias Cadence.Management.Contacts.{LinkAssignment, LinkAssignmentStore}
+  alias Cadence.Management.Contacts.Contracts.LinkAssignment
+  alias Cadence.Management.Contacts.LinkAssignmentStore
 
   alias Cadence.Management.Comms.{
     RoutingRule,

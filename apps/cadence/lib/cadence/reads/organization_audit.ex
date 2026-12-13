@@ -18,8 +18,8 @@ defmodule Cadence.Reads.OrganizationAudit do
   alias Cadence.Management.Configuration.Status
   alias Cadence.Management.ContactPlanning.ContactPlanApprovals
   alias Cadence.Management.ContactPlanning.ContactPlans
-  alias Cadence.Management.DataSources
   alias Cadence.Management.Dashboards
+  alias Cadence.Management.DataSources
   alias Cadence.Platform.Accounts.{MemberNames, MembershipAdministration}
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Missions

@@ -8,9 +8,9 @@ defmodule Cadence.Management.Contacts.LinkAssignmentStore do
   alias Ecto.Changeset
 
   alias Cadence.Management.Comms.ConfigurationValidation
-  alias Cadence.Management.Contacts.LinkAssignment
+  alias Cadence.Management.Contacts.Contracts.LinkAssignment
+  alias Cadence.Management.Contacts.Contracts.PathTemplate
   alias Cadence.Management.Contacts.LinkAssignmentStore.LinkAssignmentRow
-  alias Cadence.Management.Contacts.PathTemplate
   alias Cadence.Management.Contacts.PathTemplateStore
   alias Cadence.Management.Contacts.ProfileStore
   alias Cadence.Management.SourceEndpoints

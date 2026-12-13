@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Contacts.ProviderBinding do
+defmodule Cadence.Management.Contacts.Contracts.ProviderBinding do
   @moduledoc """
   Runtime configuration for one provider adapter bound under a path.
   """

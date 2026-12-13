@@ -5,7 +5,7 @@ defmodule Cadence.Management.Contacts.ProfileStore.TransportProfileRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Management.Contacts.TransportProfile
+  alias Cadence.Management.Contacts.Contracts.TransportProfile
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Persistence.OrganizationScope
 

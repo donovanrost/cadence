@@ -15,7 +15,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.Facts
   alias Cadence.Management.Commanding.Contracts.CommandRequest
-  alias Cadence.Management.Contacts.Path, as: ContactPath
+  alias Cadence.Management.Contacts.Contracts.Path, as: ContactPath
   alias Cadence.Reads.Dashboards.{DashboardResolveResult, RuntimeCache, RuntimeCacheKey}
   alias Cadence.Reads.Dashboards.{RuntimeComposition, SourceCircuitBreaker}
 

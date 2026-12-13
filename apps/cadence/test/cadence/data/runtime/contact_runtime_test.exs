@@ -7,8 +7,14 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
 
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.RealizedContact
-  alias Cadence.Data.Contacts.{CombinedDownlinkRecord, DownlinkDiagnostic, DownlinkObservation}
-  alias Cadence.Management.Contacts.{Path, TransportBinding}
+
+  alias Cadence.Data.Contacts.Contracts.{
+    CombinedDownlinkRecord,
+    DownlinkDiagnostic,
+    DownlinkObservation
+  }
+
+  alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
 
   alias Cadence.Platform.OperationalEvents
 

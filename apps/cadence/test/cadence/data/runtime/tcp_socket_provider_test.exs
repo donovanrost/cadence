@@ -16,7 +16,7 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
   alias Cadence.Data.Runtime.MissionRuntime
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Management.Comms.{GroundStation, GroundStationStore}
-  alias Cadence.Management.Contacts.{Path, ProviderBinding}
+  alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
   alias Cadence.Management.Governance
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Management.Spacecraft

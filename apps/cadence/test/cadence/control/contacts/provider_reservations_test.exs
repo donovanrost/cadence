@@ -8,7 +8,7 @@ defmodule Cadence.Control.Contacts.ProviderReservationsTest do
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.Management.Comms.Transport
-  alias Cadence.Management.Contacts.PathTemplate
+  alias Cadence.Management.Contacts.Contracts.PathTemplate
   alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
 

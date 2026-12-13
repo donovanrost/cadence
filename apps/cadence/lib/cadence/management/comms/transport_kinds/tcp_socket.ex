@@ -14,7 +14,7 @@ defmodule Cadence.Management.Comms.TransportKinds.TCPSocket do
   alias Cadence.Flight.Comms.PeerAddresses
   alias Cadence.Management.Comms.{ListenerChoice, Transport}
   alias Cadence.Management.Comms.TransportKind.Definition
-  alias Cadence.Management.Contacts.ProviderProfile
+  alias Cadence.Management.Contacts.Contracts.ProviderProfile
 
   alias Cadence.Management.Extensions.Presentation.{
     ConfigurationDefinition,

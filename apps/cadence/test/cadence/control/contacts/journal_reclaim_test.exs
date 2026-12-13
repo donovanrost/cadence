@@ -9,8 +9,8 @@ defmodule Cadence.Control.Contacts.JournalReclaimTest do
 
   import ExUnit.CaptureLog
 
-  alias Cadence.Control.Contacts.{ContactStore, JournalReclaim, RealizedContact}
   alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.{ContactStore, JournalReclaim, RealizedContact}
   alias Cadence.Data.IngressJournal.FileSystem
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.SemanticSnapshotNotifier

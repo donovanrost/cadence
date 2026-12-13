@@ -12,7 +12,7 @@ defmodule Cadence.SharedListenerFixtures do
   alias Cadence.Control.Contacts.ScheduledContact
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime
-  alias Cadence.Management.Contacts.{Path, ProviderBinding}
+  alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
   alias Cadence.Management.Governance
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Management.Spacecraft

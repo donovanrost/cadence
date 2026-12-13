@@ -1,46 +1,48 @@
-defmodule Cadence.Management.Contacts.ProviderProfile do
+defmodule Cadence.Management.Contacts.Contracts.TransportProfile do
   @moduledoc """
-  Mission-owned reusable provider adapter configuration.
+  Mission-owned reusable transport-extension configuration.
   """
 
   alias Cadence.Boundary.Ids
   alias Cadence.Management.Contacts.KnownAtom
 
-  @type adapter_key :: atom()
+  @type target_scope :: :path | :transport
   @type lifecycle_state :: :active | :deleted
 
   @type t :: %__MODULE__{
-          provider_profile_id: binary(),
+          transport_profile_id: binary(),
           organization_id: binary() | nil,
           mission_id: binary(),
           version: pos_integer(),
           lifecycle_state: lifecycle_state(),
-          adapter_key: adapter_key(),
+          family_key: atom(),
+          target_scope: target_scope(),
           configuration: map(),
           metadata: map()
         }
 
   defstruct [
-    :provider_profile_id,
+    :transport_profile_id,
     :organization_id,
     :mission_id,
     :version,
     :lifecycle_state,
-    :adapter_key,
+    :family_key,
+    :target_scope,
     configuration: %{},
     metadata: %{}
   ]
 
   @spec new(map()) :: t()
   def new(attrs) when is_map(attrs) do
-    adapter_key = Map.get(attrs, :adapter_key, Map.get(attrs, "adapter_key"))
+    family_key = Map.get(attrs, :family_key, Map.get(attrs, "family_key"))
 
     %__MODULE__{
-      provider_profile_id:
+      transport_profile_id:
         Map.get(
           attrs,
-          :provider_profile_id,
-          Map.get(attrs, "provider_profile_id", Ids.new("provider_profile"))
+          :transport_profile_id,
+          Map.get(attrs, "transport_profile_id", Ids.new("transport_profile"))
         ),
       organization_id: Map.get(attrs, :organization_id, Map.get(attrs, "organization_id")),
       mission_id: Map.fetch!(attrs, :mission_id),
@@ -48,13 +50,17 @@ defmodule Cadence.Management.Contacts.ProviderProfile do
       lifecycle_state:
         Map.get(attrs, :lifecycle_state, Map.get(attrs, "lifecycle_state", :active))
         |> normalize_lifecycle_state(),
-      adapter_key: normalize_adapter_key(adapter_key),
+      family_key: normalize_family_key(family_key),
+      target_scope:
+        Map.get(attrs, :target_scope, Map.get(attrs, "target_scope", :path))
+        |> normalize_target_scope(),
       configuration: Map.get(attrs, :configuration, Map.get(attrs, "configuration", %{})),
       metadata: Map.get(attrs, :metadata, Map.get(attrs, "metadata", %{}))
     }
   end
 
-  defp normalize_adapter_key(adapter_key), do: KnownAtom.provider_adapter_key!(adapter_key)
+  defp normalize_family_key(family_key), do: KnownAtom.transport_family_key!(family_key)
+  defp normalize_target_scope(target_scope), do: KnownAtom.target_scope!(target_scope)
 
   defp normalize_lifecycle_state(lifecycle_state),
     do: KnownAtom.versioned_resource_lifecycle_state!(lifecycle_state)

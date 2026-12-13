@@ -6,7 +6,7 @@ defmodule Cadence.Control.Contacts.ContactStoreTest do
   alias Cadence.Control.Contacts.Contracts.Facts, as: ContactFacts
   alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Control.Contacts.ScheduledContact
-  alias Cadence.Management.Contacts.Path
+  alias Cadence.Management.Contacts.Contracts.Path
   alias Cadence.Platform.EventBus
 
   setup do

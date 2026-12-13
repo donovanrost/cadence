@@ -5,8 +5,8 @@ defmodule Cadence.Reads.JournalDiskAttentionTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Control.Contacts.{ContactStore, RealizedContact}
   alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.{ContactStore, RealizedContact}
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.IngressBackpressureMonitor, as: Monitor
   alias Cadence.Management.Comms.StationRefs

@@ -3,7 +3,7 @@ defmodule Cadence.ContactsKnownAtomTest do
 
   alias Cadence.Control.Contacts.{ContactAction, RealizedContact, ScheduledContact}
 
-  alias Cadence.Management.Contacts.{
+  alias Cadence.Management.Contacts.Contracts.{
     Path,
     PathTemplate,
     ProviderBinding,

@@ -194,7 +194,7 @@ Update the explicit registry and type allow lists in `Cadence.Management.Comms.T
 and `Cadence.Management.Comms.TransportKind`. Provider-managed fields must render read-only;
 direct-origin fields may render as inputs when operators genuinely own them.
 
-The internal `Cadence.Management.Contacts.ProviderProfile` is execution evidence only. Do
+The internal `Cadence.Management.Contacts.Contracts.ProviderProfile` is execution evidence only. Do
 not add it to the Provider product form or use it as scheduling control-plane
 identity.
 

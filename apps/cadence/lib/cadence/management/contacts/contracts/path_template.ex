@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Contacts.PathTemplate do
+defmodule Cadence.Management.Contacts.Contracts.PathTemplate do
   @moduledoc """
   Mission-owned reusable path definition that references provider and transport
   profiles.

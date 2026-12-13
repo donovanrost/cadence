@@ -7,7 +7,7 @@ defmodule Cadence.Management.Contacts.ProfileStore.ListenAllowlist do
 
   alias Cadence.Flight.Comms.PeerAddresses
   alias Cadence.Management.Comms
-  alias Cadence.Management.Contacts.ProviderProfile
+  alias Cadence.Management.Contacts.Contracts.ProviderProfile
   alias Cadence.Platform.Secrets.ProviderDeliveryListenerIdentity, as: ServerIdentity
 
   @doc """

@@ -6,7 +6,11 @@ defmodule Cadence.Data.Runtime.DownlinkCombiner do
 
   use GenServer
 
-  alias Cadence.Data.Contacts.{CombinedDownlinkRecord, DownlinkDiagnostic, DownlinkObservation}
+  alias Cadence.Data.Contacts.Contracts.{
+    CombinedDownlinkRecord,
+    DownlinkDiagnostic,
+    DownlinkObservation
+  }
 
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.ContactPathSpec

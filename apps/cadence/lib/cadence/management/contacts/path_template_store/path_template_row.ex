@@ -5,7 +5,7 @@ defmodule Cadence.Management.Contacts.PathTemplateStore.PathTemplateRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Management.Contacts.PathTemplate
+  alias Cadence.Management.Contacts.Contracts.PathTemplate
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Persistence.OrganizationScope
 

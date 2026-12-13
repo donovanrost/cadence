@@ -19,7 +19,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
   alias Cadence.Data.Limits.Definition, as: LimitDefinition
   alias Cadence.Data.Runtime
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Management.Contacts.Path
+  alias Cadence.Management.Contacts.Contracts.Path
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Jobs

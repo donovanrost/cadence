@@ -1,11 +1,11 @@
 defmodule Cadence.Management.Contacts.PathTemplateStoreTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Management.Contacts.PathTemplate
+  alias Cadence.Management.Contacts.Contracts.PathTemplate
+  alias Cadence.Management.Contacts.Contracts.ProviderProfile
+  alias Cadence.Management.Contacts.Contracts.TransportProfile
   alias Cadence.Management.Contacts.PathTemplateStore
   alias Cadence.Management.Contacts.ProfileStore
-  alias Cadence.Management.Contacts.ProviderProfile
-  alias Cadence.Management.Contacts.TransportProfile
 
   setup do
     suffix = System.unique_integer([:positive])

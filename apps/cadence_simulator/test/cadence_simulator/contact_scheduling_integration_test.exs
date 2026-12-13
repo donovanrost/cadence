@@ -14,6 +14,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
   alias Cadence.Management.ContactPlanning.ContactPlanApprovals
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Repo
+  alias CadenceSimulator.Provider.Contacts
 
   alias Cadence.Control.ContactPlanning.{FleetPlanner, Planner}
 
@@ -796,7 +797,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     assert reconciled.provider_revision == described.provider_revision
 
     assert {:ok, internal} =
-             CadenceSimulator.Provider.Contacts.fetch_internal(reservation.provider_contact_ref)
+             Contacts.fetch_internal(reservation.provider_contact_ref)
 
     assert length(internal["modification_history"]) == 1
   end

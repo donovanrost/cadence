@@ -11,7 +11,7 @@ defmodule Cadence.Control.Contacts.ProviderScheduling do
   alias Cadence.Management.Comms.{RoutingRule, RoutingRuleStore, Transport}
 
   alias Cadence.Control.Contacts.{ProviderClients.Registry, ProviderScheduling.RoutePins}
-  alias Cadence.Management.Contacts.LinkAssignment
+  alias Cadence.Management.Contacts.Contracts.LinkAssignment
 
   alias Cadence.Control.Providers, as: ProviderControl
 

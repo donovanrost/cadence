@@ -5,7 +5,7 @@ defmodule Cadence.Control.Contacts.RealizedContact do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Control.Contacts.KnownAtom
-  alias Cadence.Management.Contacts.Path
+  alias Cadence.Management.Contacts.Contracts.Path
 
   @type clock_mode :: :live | :replay
   @type lifecycle_state :: :defined | :active | :stopped | :completed

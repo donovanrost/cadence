@@ -5,10 +5,10 @@ defmodule Cadence.Control.Contacts.ContactRuntimeConfig do
 
   alias Cadence.Control.Contacts.ScheduledContact
   alias Cadence.Control.Contacts.Validation
-  alias Cadence.Management.Contacts.LinkAssignment
+  alias Cadence.Management.Contacts.Contracts.LinkAssignment
+  alias Cadence.Management.Contacts.Contracts.Path
+  alias Cadence.Management.Contacts.Contracts.PathTemplate
   alias Cadence.Management.Contacts.LinkAssignmentStore
-  alias Cadence.Management.Contacts.Path
-  alias Cadence.Management.Contacts.PathTemplate
   alias Cadence.Management.Contacts.PathTemplateStore
   alias Cadence.Management.Contacts.PathTemplateStore.VersionedReferences
 

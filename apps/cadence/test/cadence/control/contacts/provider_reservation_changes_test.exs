@@ -1,8 +1,8 @@
 defmodule Cadence.Control.Contacts.ProviderReservationChangesTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Control.Contacts.{ProviderReservationChanges, ProviderReservations}
   alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.{ProviderReservationChanges, ProviderReservations}
   alias Cadence.ProviderChangeFixtures
 
   test "revision one establishes requested, confirmed, and accepted truth" do

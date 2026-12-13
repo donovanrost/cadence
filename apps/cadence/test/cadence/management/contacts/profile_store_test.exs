@@ -1,7 +1,8 @@
 defmodule Cadence.Management.Contacts.ProfileStoreTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Management.Contacts.{ProfileStore, ProviderProfile, TransportProfile}
+  alias Cadence.Management.Contacts.Contracts.{ProviderProfile, TransportProfile}
+  alias Cadence.Management.Contacts.ProfileStore
 
   setup do
     suffix = System.unique_integer([:positive])

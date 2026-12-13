@@ -14,7 +14,8 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttentionTest do
   alias Cadence.Data.Runtime
 
   alias Cadence.Control.Contacts.{ContactSettlement, ContactStore, ListenerRefusalAttention}
-  alias Cadence.Management.Contacts.{ProfileStore, ProviderProfile}
+  alias Cadence.Management.Contacts.Contracts.ProviderProfile
+  alias Cadence.Management.Contacts.ProfileStore
 
   alias Cadence.Data.ProviderAdapters.TCPSocket
 

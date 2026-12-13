@@ -19,8 +19,8 @@ defmodule Cadence.Control.Commanding.CommandWindow do
   through.
   """
 
-  alias Cadence.Control.Contacts.{ProviderReservation, RealizedContact}
   alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Control.Contacts.{ProviderReservation, RealizedContact}
   alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.Control.Contacts.UplinkLegs
 

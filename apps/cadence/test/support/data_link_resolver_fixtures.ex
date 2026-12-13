@@ -21,7 +21,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverFixtures do
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.Catalog.Revision
   alias Cadence.Management.Comms.Transport
-  alias Cadence.Management.Contacts.Path
+  alias Cadence.Management.Contacts.Contracts.Path
 
   alias Cadence.Data.Runtime.{TransportActionRequest, TransportCapabilityRecord}
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow

@@ -6,15 +6,14 @@ defmodule Cadence.Management.Contacts do
   Control reads what is authored here when it books and runs a contact; it never edits it.
   """
 
-  alias Cadence.Management.Contacts.{
+  alias Cadence.Management.Contacts.Contracts.{
     LinkAssignment,
-    LinkAssignmentStore,
     PathTemplate,
-    PathTemplateStore,
-    ProfileStore,
     ProviderProfile,
     TransportProfile
   }
+
+  alias Cadence.Management.Contacts.{LinkAssignmentStore, PathTemplateStore, ProfileStore}
 
   @spec persist_provider_profile(binary(), ProviderProfile.t()) ::
           {:ok, ProviderProfile.t()} | {:error, term()}

@@ -18,3 +18,6 @@ Management.Commanding
 Data.Commanding
 Control.DeliveryListeners
 Control.ContactPlanning
+Data.ProviderAdapters
+Management.Contacts
+Data.Contacts

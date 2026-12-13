@@ -8,7 +8,8 @@ defmodule Cadence.Management.Contacts.ProfileStoreListenAllowlistTest do
   """
   use Cadence.DataCase, async: true
 
-  alias Cadence.Management.Contacts.{ProfileStore, ProviderProfile}
+  alias Cadence.Management.Contacts.Contracts.ProviderProfile
+  alias Cadence.Management.Contacts.ProfileStore
   alias Cadence.Management.Contacts.ProfileStore.Versions
 
   setup do

@@ -9,7 +9,7 @@ defmodule Cadence.Management.Comms.TransportKind do
   alias Cadence.Management.Comms.Transport
   alias Cadence.Management.Comms.TransportKind.Definition
   alias Cadence.Management.Comms.TransportKinds.TCPSocket
-  alias Cadence.Management.Contacts.ProviderProfile
+  alias Cadence.Management.Contacts.Contracts.ProviderProfile
 
   @callback normalize_config(map()) :: {:ok, map()} | {:error, term()}
   @callback validate_config(map()) :: :ok | {:error, term()}

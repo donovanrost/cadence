@@ -18,7 +18,7 @@ defmodule Cadence.Control.Commanding.ReleaseTargetGuard do
 
   alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Management.Comms.RoutingRuleStore
-  alias Cadence.Management.Contacts.{Path, TransportBinding}
+  alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.SpacecraftStore
 

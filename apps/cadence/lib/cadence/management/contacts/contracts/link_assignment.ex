@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Contacts.LinkAssignment do
+defmodule Cadence.Management.Contacts.Contracts.LinkAssignment do
   @moduledoc """
   Spacecraft-specific application of a mission-owned link template.
   """

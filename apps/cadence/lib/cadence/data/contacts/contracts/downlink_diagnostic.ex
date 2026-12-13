@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Contacts.DownlinkDiagnostic do
+defmodule Cadence.Data.Contacts.Contracts.DownlinkDiagnostic do
   @moduledoc """
   Canonical diagnostic emitted by the contact-level downlink combiner.
   """

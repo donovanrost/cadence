@@ -17,7 +17,7 @@ defmodule Cadence.Management.Contacts.ProfileStore do
     Versions
   }
 
-  alias Cadence.Management.Contacts.{ProviderProfile, TransportProfile}
+  alias Cadence.Management.Contacts.Contracts.{ProviderProfile, TransportProfile}
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Persistence.JsonDocument
 

@@ -1,11 +1,11 @@
 defmodule Cadence.Control.Contacts.SchedulerTest do
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Control.Contacts.{RealizedContact, ScheduledContact}
   alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.{RealizedContact, ScheduledContact}
   alias Cadence.Control.Contacts.Scheduler
   alias Cadence.Data.Runtime
-  alias Cadence.Management.Contacts.{Path, TransportBinding}
+  alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
 
   @scheduler_event_prefix [:cadence, :contacts, :scheduler]
   @scheduler_events [
