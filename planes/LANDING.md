@@ -1,0 +1,16 @@
+# Landing the plane split
+
+The landing decision is the user's. This file lists what must be true when `planes/integration` lands.
+
+1. **Migrations.** Stage 2 squashes `priv/repo/migrations` into one baseline per layer (versions
+   `20261213000001`..`05`). Any migration added on develop after e2f5de614 must be folded into the owning
+   layer's baseline (re-run `planes/scripts/DB/` generation with it applied). Re-check migration versions
+   against every open PR and develop before merging (migration versions must not collide).
+2. **Databases.** Every dev and test database needs `dev/stack reset` once. Test databases are renamed
+   `cadence_test_<stack>_<partition>`; old `cadence_test<N>` can be dropped.
+3. **Grants are a follow-up (DEC-ORCH-25.4).** No second Repo in stage 2. A read-only Reads role needs a
+   `Cadence.Reads.Repo` (second pool, credential, sandbox handling). Revisit with a read replica or a separate
+   read database. Until then the Reads-writes checker rule is the only enforcement.
+4. **Open branches.** Every in-flight branch touching `apps/cadence` needs rebasing; module names did not
+   change in stage 2 but paths did (`planes/scripts/<NODE>/paths.txt` lists each directory move).
+5. **CI.** Full suites, CI and browser e2e run once at MS3 (DEC-ORCH-10, -24).

@@ -1,5 +1,5 @@
 # S0 Stage 2 design
-Status: DESIGN
+Status: DESIGN (approved, DEC-ORCH-25)
 
 Everything below was measured on `planes/integration` at 41893675e (stage 1 complete, `MIX_ENV=test`).
 The scripts that produced the numbers are in `planes/scripts/S0/` (README there); the data tables are
@@ -683,3 +683,14 @@ per-app database split).
 5. Confirm that **Management gets no `mod:`** and `Management.Supervisor` is deleted (T1's note).
 6. Do you want the DEC-ORCH-20 `ActorRef` split inside CT, or left as a recorded issue (the purity rule does not see it)?
 7. Landing: the user decides when stage 1/2 land; the baselines then fold in whatever migrations develop gained.
+
+## Follow-ups (approved answers, DEC-ORCH-25)
+
+- Grants / read-only Reads role: follow-up with a second Repo; see `planes/LANDING.md`.
+- Config namespace per node: AP platform, AD data, AM management, AC control, AR reads, AZ root keys; web and simulator
+  tests change in the node that owns the key.
+- CP owns the three wrong-way config reads and the nine inversion keys; CT owns the `ActorRef` split.
+- DB: nine trigger-function bodies qualified, a test that each trigger fires after the move, index and constraint
+  names of the two renamed tables (`ops_dashboards_pkey`, `ops_dashboards_scope_idx`). The two dropped orphans are
+  named only by `baseline.sql`.
+- Management's boot test asserts it starts nothing.

@@ -725,3 +725,13 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 ## DEC-ORCH-24: MS2 closes on the local gate; stage 2 starts (user, 2026-12-13)
 - Stage 1 is complete at 9a9e552f2: full local gate green, per-layer suites pass, all architecture checks 0. The user chose to continue to stage 2 rather than land stage 1 first. Full suites, CI and e2e run once at MS3. BUG-ORCH-1 (flakes, including the `RevisionHistoryTest` buffer ceiling) is triaged then.
 - S0 also settles DEC-ORCH-20 (enforce `Contracts` purity or not) and whether same-layer cross-feature calls into internals get sealed between apps.
+
+## DEC-ORCH-25: S0 design approved (orchestrator, 2026-12-13)
+- 25.1: CT, CP and TS are inserted before DB (CT ∥ CP, then TS). CP also owns the 3 wrong-way config reads (`Platform.Retention` and `ScaleSampler` take values composition passes down) and the 9 inversion keys' "set only in composition config".
+- 25.2: Per-app config namespaces (`config :cadence_<layer>`), scripted inside the extraction nodes: AP platform keys, AD data, AM management, AC control, AR reads, AZ root keys.
+- 25.3: Two renames (`ops_dashboards` to `dashboards`, `comms_ground_stations` to `ground_stations`) and two orphan drops. S0 confirmed no trigger, view or function names the orphans (only the pg_dump `baseline.sql`; the FK from the dashboard orphan points outward). DB renames the indexes and constraints named in changesets.
+- 25.4: Grants are a follow-up: one Repo, no second Repo in stage 2. Recorded in `planes/LANDING.md`.
+- 25.5: Management gets no `mod:`; `Management.Supervisor` is deleted; its boot test asserts it starts nothing.
+- 25.6: The `ActorRef` split is in CT (value in `Accounts.Contracts`, queries on `Platform.Accounts`).
+- 25.7: At landing, migrations added on develop after e2f5de614 are folded into their layer baseline and versions re-checked against open PRs (`planes/LANDING.md`).
+- 25.8: DB's scope includes qualified trigger-function bodies and a test that each trigger fires after the move.
