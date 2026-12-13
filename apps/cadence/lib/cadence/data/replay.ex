@@ -16,6 +16,8 @@ defmodule Cadence.Data.Replay do
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
 
+  alias Cadence.Data.Replay.Store
+
   alias Cadence.Data.Replay.Store.{
     ReplayDispatchDecisionRow,
     ReplayDispatchWorkItemRow,
@@ -44,6 +46,10 @@ defmodule Cadence.Data.Replay do
   alias Cadence.Data.MissionGenerations, as: RuntimeMissions
 
   alias Cadence.Data.Telemetry.Contracts.Sample
+
+  @doc "One replay run by id."
+  @spec fetch_run(binary()) :: {:ok, Run.t()} | {:error, term()}
+  def fetch_run(replay_run_id), do: Store.fetch_run(replay_run_id)
 
   @spec replay_telemetry_scope(
           binary(),

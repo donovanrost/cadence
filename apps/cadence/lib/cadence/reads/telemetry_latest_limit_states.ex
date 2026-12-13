@@ -9,7 +9,6 @@ defmodule Cadence.Reads.TelemetryLatestLimitStates do
 
   alias Cadence.Data.Limits
   alias Cadence.Data.Limits.Contracts.Event
-  alias Cadence.Data.Limits.Store
   alias Cadence.Platform.Jobs
 
   alias Cadence.Data.DerivedTelemetry
@@ -115,7 +114,7 @@ defmodule Cadence.Reads.TelemetryLatestLimitStates do
   @doc """
   Whether a run of these job types is safe to run again after the node stopped mid-run (Jobs
   recovery, 11-14): yes, for the refresh and the rebuild. Both replace the latest limit states
-  in one transaction (Limits.Store.replace_latest_states). The alarm-episode reconcile inside it
+  in one transaction (Limits.replace_latest_limit_states). The alarm-episode reconcile inside it
   skips an observation whose ref is already recorded (Alarms.Episodes seen?), and the refs are
   deterministic per definition, version and sample, so a rerun appends no episode events. The
   only publish is the :alarms_changed read invalidation, and only when something changed.
@@ -162,7 +161,7 @@ defmodule Cadence.Reads.TelemetryLatestLimitStates do
 
     latest_events =
       mission_id
-      |> Store.list_events(spacecraft_id: spacecraft_id)
+      |> Limits.list_limit_events(spacecraft_id: spacecraft_id)
       |> Enum.reduce(%{}, fn %Event{} = event, acc ->
         key = {event.mission_id, event.spacecraft_id || "__mission__", event.point_id}
 
@@ -170,7 +169,7 @@ defmodule Cadence.Reads.TelemetryLatestLimitStates do
       end)
       |> Map.values()
 
-    Store.replace_latest_states(mission_id, latest_events, opts)
+    Limits.replace_latest_limit_states(mission_id, latest_events, opts)
     |> case do
       :ok ->
         completed_run =
@@ -209,7 +208,7 @@ defmodule Cadence.Reads.TelemetryLatestLimitStates do
              definitions,
              mode: :latest_value_projection
            ) do
-      Store.replace_latest_states(mission_id, latest_state_events, opts)
+      Limits.replace_latest_limit_states(mission_id, latest_state_events, opts)
       |> case do
         :ok ->
           completed_run =

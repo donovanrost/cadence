@@ -9,8 +9,8 @@ defmodule Cadence.Reads.Limits do
   remain, and go with them.
   """
 
+  alias Cadence.Data.Limits, as: DataLimits
   alias Cadence.Data.Limits.Contracts.{DefinitionInterval, Event}
-  alias Cadence.Data.Limits.Store
   alias Cadence.Data.Telemetry.Contracts.SourceFilters
   alias Cadence.Reads.AlarmEvents
   alias Cadence.Reads.LimitBands
@@ -36,7 +36,7 @@ defmodule Cadence.Reads.Limits do
   def latest_states_for_mission(organization_id, mission_id, opts)
       when is_binary(organization_id) and is_binary(mission_id) and is_list(opts) do
     mission_id
-    |> Store.list_latest_states(Keyword.put(opts, :organization_id, organization_id))
+    |> DataLimits.list_latest_limit_states(Keyword.put(opts, :organization_id, organization_id))
     |> filter_source_events(opts)
   end
 

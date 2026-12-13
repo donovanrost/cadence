@@ -24,8 +24,8 @@ defmodule Cadence.Reads.FleetStatus do
   """
 
   alias Cadence.Data.Limits.Contracts.Event
+  alias Cadence.Data.Semantics
   alias Cadence.Data.Semantics.Contracts.AlarmLevel
-  alias Cadence.Data.Semantics.Observations.FleetAlarms
   alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.TelemetryQuery
   alias Cadence.Management.Spacecraft
@@ -87,7 +87,7 @@ defmodule Cadence.Reads.FleetStatus do
   # store keeps it as values are recorded) and the durable history's. A fixed number of reads
   # however large the fleet is.
   defp live_inputs(organization_id, mission_id) do
-    alarms = FleetAlarms.load(organization_id, mission_id)
+    alarms = Semantics.fleet_alarms(organization_id, mission_id)
     durable = durable(organization_id, mission_id)
 
     limits = Map.new(alarms, fn {id, alarm} -> {id, alarm_facts(alarm)} end)

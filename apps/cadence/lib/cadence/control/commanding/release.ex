@@ -52,7 +52,6 @@ defmodule Cadence.Control.Commanding.Release do
   alias Cadence.Data.Commanding, as: DataCommanding
   alias Cadence.Data.Commanding.Contracts.TransmitCommand
   alias Cadence.Data.Runtime.Contracts.{TransportActionRequest, TransportCapabilityRecord}
-  alias Cadence.Data.Runtime.TransportRecords
   alias Cadence.Semantics.MissionModelPlanDecoder
 
   alias Cadence.Data.Telemetry.Contracts.Sample
@@ -1154,7 +1153,7 @@ defmodule Cadence.Control.Commanding.Release do
        when is_binary(organization_id) and is_binary(mission_id) and
               is_binary(command_release_attempt_id) do
     {transport_capability_records, transport_action_requests} =
-      TransportRecords.for_command_release_attempt(
+      DataCommanding.transport_records_for_release_attempt(
         repo,
         organization_id,
         mission_id,

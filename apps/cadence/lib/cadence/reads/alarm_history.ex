@@ -2,12 +2,12 @@ defmodule Cadence.Reads.AlarmHistory do
   @moduledoc """
   Investigate's History tab (ux Investigate.md, 7631176e): a spacecraft's alarm episodes over
   the last 90 days with counts, and one episode with the same alarm's (or point's) earlier
-  occurrences, counts and median duration. Items are `Cadence.Data.Alarms.History` occurrences with
+  occurrences, counts and median duration. Items are `Cadence.Data.Alarms.history_page/5` occurrences with
   the point's catalog unit added; the episode is the full `Cadence.Reads.AlarmEpisodes` shape.
   """
 
   alias Cadence.Control.Alarms
-  alias Cadence.Data.Alarms.History
+  alias Cadence.Data.Alarms, as: DataAlarms
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.{AlarmEpisodes, PointInfo}
 
@@ -39,7 +39,7 @@ defmodule Cadence.Reads.AlarmHistory do
 
     %{
       counts: stats.counts,
-      retention_days: History.retention_days(),
+      retention_days: DataAlarms.history_retention_days(),
       items: Enum.map(page.items, &with_unit(&1, points)),
       next_before: page.next_before
     }
