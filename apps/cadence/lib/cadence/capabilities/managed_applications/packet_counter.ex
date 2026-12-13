@@ -4,13 +4,13 @@ defmodule Cadence.Capabilities.ManagedApplications.PacketCounter do
   and timer execution.
   """
 
-  @behaviour Cadence.ApplicationDispatch.Handler
+  @behaviour Cadence.Data.Dispatch.Handler
   @behaviour Cadence.Capabilities.Family
   @behaviour Cadence.Capabilities.ManagedApplication
 
-  alias Cadence.ApplicationDispatch.WorkItem
   alias Cadence.Capability.Definitions.PacketCounter, as: Definition
   alias Cadence.Data.ActionRequests.ScheduleTimer
+  alias Cadence.Data.Dispatch.WorkItem
 
   alias Cadence.Capabilities.{
     ExecutionContext,

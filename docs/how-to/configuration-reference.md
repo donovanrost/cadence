@@ -33,7 +33,7 @@ Important keys:
 
 Default:
 
-- `Cadence.IngressArchive.FileSystem`
+- `Cadence.Data.IngressArchive.FileSystem`
 
 Default options:
 
@@ -45,7 +45,7 @@ Default options:
 
 Default:
 
-- `Cadence.Protocol.RecordArchive.FileSystem`
+- `Cadence.Data.Protocol.RecordArchive.FileSystem`
 
 Default options:
 

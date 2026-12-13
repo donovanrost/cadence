@@ -1,11 +1,11 @@
 defmodule Cadence.Data.Runtime.PathJournalInstanceIsolationTest do
   use Cadence.ProcessDataCase, async: false
 
+  alias Cadence.Data.IngressArchive
+  alias Cadence.Data.IngressArchive.FileSystem, as: ArchiveFileSystem
+  alias Cadence.Data.IngressJournal.{Evidence, FileSystem, Identity}
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.IngressArchiveConsumer
-  alias Cadence.IngressArchive
-  alias Cadence.IngressArchive.FileSystem, as: ArchiveFileSystem
-  alias Cadence.IngressJournal.{Evidence, FileSystem, Identity}
   alias Cadence.Platform.Repo
   alias Cadence.TestSupport.TelemetryPersistencePolicies
 

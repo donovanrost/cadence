@@ -27,7 +27,7 @@ defmodule Cadence.Platform.Persistence.Retention do
     * `quarantine_review_days` (7) and `quarantine_resolution_days` (30): how long a quarantined
       protocol-archive entry outlives the archive's retention for an operator to review it, and how
       long the record of a resolved item is kept
-      (`Cadence.Protocol.RecordArchive.Quarantine.Retention`);
+      (`Cadence.Data.Protocol.RecordArchive.Quarantine.Retention`);
     * `stream_key_margin_days` (7): added to the replay horizon below;
     * `identity_state_settlement_allowance_hours` (24) and `identity_state_interval_ms` (1 h): the
       identity-state rule (`Cadence.Data.Telemetry.Storage.ObservationIdentityStates.Retention`);

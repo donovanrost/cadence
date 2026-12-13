@@ -1179,7 +1179,7 @@ days by default) from `recorded_at` and then swept, every kind alike. The reads 
 kept, so a window reaching back past it (the longest a read takes is 31 days) returns less; inside
 retention nothing changes.
 
-**`kind` is a closed vocabulary** (`Cadence.Protocol.ProtocolAnomaly.kinds/0`; decode it with a
+**`kind` is a closed vocabulary** (`Cadence.Data.Protocol.ProtocolAnomaly.kinds/0`; decode it with a
 `known` reader and handle every member): `frame_decode_dropped`, `frame_reassembly_error`,
 `frame_sequence_discontinuity`, `master_channel_frame_count_discontinuity`,
 `partial_packet_on_frame_count_discontinuity`, `orphan_packet_continuation`,

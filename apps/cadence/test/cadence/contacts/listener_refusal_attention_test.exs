@@ -21,7 +21,7 @@ defmodule Cadence.Contacts.ListenerRefusalAttentionTest do
   }
 
   alias Cadence.Control.Contacts, as: ControlContacts
-  alias Cadence.ProviderAdapters.TCPSocket
+  alias Cadence.Data.ProviderAdapters.TCPSocket
 
   setup do
     ctx = fixture!()

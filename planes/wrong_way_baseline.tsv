@@ -382,7 +382,7 @@ C7	direction	Cadence.DataSources.ProbeScheduler	Cadence.Reads.DataSources
 C7	direction	Cadence.Management.DataSources.PlatformBindings	Cadence.Contacts.ProviderReservations
 C7	direction	Cadence.Management.DataSources.Writes	Cadence.Control.DataSources
 C7	direction	Cadence.Management.DataSources.Writes	Cadence.Control.ManagedResources
-D2	direction	Cadence.ProviderAdapters.InboundSocket.Authorization	Cadence.Comms.ProviderDeliveryListenerRead
+D2	direction	Cadence.Data.ProviderAdapters.InboundSocket.Authorization	Cadence.Comms.ProviderDeliveryListenerRead
 M2	direction	Cadence.Applications.SpacecraftConfiguration.Active	Cadence.Reads.MissionModels.ActiveBasis
 M2	direction	Cadence.Applications.SpacecraftConfiguration.TelemetryDecomProjection	Cadence.Reads.MissionModels.ActiveBasis
 M2	direction	Cadence.Applications.TelemetryDecom	Cadence.Reads.MissionModels.ActiveBasis

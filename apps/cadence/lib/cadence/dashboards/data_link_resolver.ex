@@ -21,8 +21,8 @@ defmodule Cadence.Dashboards.DataLinkResolver do
   alias Cadence.Dashboards.DataLinkResolver.OperationalResourceTargets
   alias Cadence.Dashboards.DataLinkResolver.SourceStateTargets
   alias Cadence.Dashboards.DataLinkResolver.TransportRuntimeTargets
+  alias Cadence.Data.IngressArchive
   alias Cadence.Data.Limits
-  alias Cadence.IngressArchive
   alias Cadence.Reads.PointCatalog
   alias Cadence.Reads.Telemetry, as: TelemetryReads
 

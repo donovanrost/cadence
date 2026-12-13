@@ -1045,13 +1045,13 @@ defmodule Cadence.Dev.SreObservabilityDemo do
     Application.put_env(
       :cadence,
       :ingress_archive,
-      module: Cadence.IngressArchive.Postgres
+      module: Cadence.Data.IngressArchive.Postgres
     )
 
     Application.put_env(
       :cadence,
       :protocol_record_archive,
-      module: Cadence.Protocol.RecordArchive.Postgres
+      module: Cadence.Data.Protocol.RecordArchive.Postgres
     )
 
     Application.put_env(

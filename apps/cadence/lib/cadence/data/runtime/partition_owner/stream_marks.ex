@@ -37,9 +37,9 @@ defmodule Cadence.Data.Runtime.PartitionOwner.StreamMarks do
   offset), so a rewind never starts mid-frame.
   """
 
+  alias Cadence.Data.Protocol.TMFrameIngress
   alias Cadence.Data.Runtime.SemanticSnapshotNotifier
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Protocol.TMFrameIngress
 
   @doc "The state to process `evidence` with: after a rewind, a fresh decoder and a raised floor."
   @spec before_decode(map(), RawEvidence.t()) :: map()

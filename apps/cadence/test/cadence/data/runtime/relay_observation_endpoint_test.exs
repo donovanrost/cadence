@@ -15,11 +15,11 @@ defmodule Cadence.Data.Runtime.RelayObservationEndpointTest do
 
   import Ecto.Query
 
+  alias Cadence.Data.Protocol.Origin
   alias Cadence.Data.Runtime.Persistence
   alias Cadence.Data.Telemetry.{HistoryStore, SpacecraftReceipts}
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.Repo
-  alias Cadence.Protocol.Origin
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation
 

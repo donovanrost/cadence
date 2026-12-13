@@ -10,9 +10,9 @@ defmodule Cadence.Data.Runtime.ProfileAcceptorRuntimeTest do
 
   alias Cadence.Contacts
   alias Cadence.Data.ProcessNamespace
+  alias Cadence.Data.ProviderAdapters.TCPSocket
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.ProfileAcceptor
-  alias Cadence.ProviderAdapters.TCPSocket
 
   setup do
     settlement = Application.get_env(:cadence, :contact_settlement)

@@ -16,14 +16,14 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
   alias Cadence.Data.Semantics.Writer
   alias Cadence.ExtensionCatalog
 
-  alias Cadence.ApplicationDispatch.{DispatchDecision, Dispatcher, WorkItem}
   alias Cadence.Capability.Dispatch.{BindingSet, CapabilityInstance}
+  alias Cadence.Data.Dispatch.{DispatchDecision, Dispatcher, WorkItem}
 
   alias Cadence.Capabilities.ExecutionResult
   alias Cadence.Capability.Descriptor
   alias Cadence.Flight.Ingress.RawEvidence
 
-  alias Cadence.Protocol.{
+  alias Cadence.Data.Protocol.{
     PacketRecord,
     ScidRoutes,
     SpacePacketDecoder,

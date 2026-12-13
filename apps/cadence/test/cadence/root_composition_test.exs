@@ -10,7 +10,7 @@ defmodule Cadence.RootCompositionTest do
   test "refuses Postgres current values without the Postgres packet record archive" do
     assert_raise ArgumentError, ~r/needs the Postgres protocol record archive/, fn ->
       RootComposition.new!(
-        record_archive_config: [module: Cadence.Protocol.RecordArchive.FileSystem],
+        record_archive_config: [module: Cadence.Data.Protocol.RecordArchive.FileSystem],
         current_value_store_config: [module: Cadence.Data.Telemetry.CurrentValueStore.Postgres]
       )
     end
@@ -155,13 +155,13 @@ defmodule Cadence.RootCompositionTest do
       command_process_namespace: command_process_namespace(owner),
       projections_supervisor_name: addresses.projections_supervisor,
       ingress_archive_config: [
-        module: Cadence.IngressArchive.FileSystem,
+        module: Cadence.Data.IngressArchive.FileSystem,
         name: addresses.ingress_writer,
         instance_id: addresses.ingress_instance_id,
         base_path: addresses.ingress_path
       ],
       record_archive_config: [
-        module: Cadence.Protocol.RecordArchive.FileSystem,
+        module: Cadence.Data.Protocol.RecordArchive.FileSystem,
         name: addresses.record_writer,
         instance_id: addresses.record_instance_id,
         base_path: addresses.record_path

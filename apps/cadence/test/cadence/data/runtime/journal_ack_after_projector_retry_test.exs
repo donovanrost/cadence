@@ -8,7 +8,7 @@ defmodule Cadence.Data.Runtime.JournalAckAfterProjectorRetryTest do
   use Cadence.UnitCase, async: false
 
   alias Cadence.ControllableRuntimePersistence
-  alias Cadence.IngressJournal.FileSystem, as: IngressJournal
+  alias Cadence.Data.IngressJournal.FileSystem, as: IngressJournal
 
   alias Cadence.Data.Runtime.{
     IngressJournalConsumer,

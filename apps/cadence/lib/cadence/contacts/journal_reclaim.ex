@@ -29,7 +29,7 @@ defmodule Cadence.Contacts.JournalReclaim do
 
   alias Cadence.Contacts.{ContactStore, RealizedContact}
   alias Cadence.Control.Contacts, as: Runtime
-  alias Cadence.IngressJournal.Volume
+  alias Cadence.Data.IngressJournal.Volume
 
   @default_retention_ms 72 * 60 * 60 * 1000
   @pressure_key {__MODULE__, :volume_pressure}

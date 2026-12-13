@@ -16,9 +16,9 @@ defmodule Cadence.Data.Runtime.IngressJournalConsumer do
 
   require Logger
 
+  alias Cadence.Data.IngressJournal.{Entry, Evidence, FileSystem, IngestTelemetry}
   alias Cadence.Data.Runtime.IngressJournalConsumer.SnapshotGate
   alias Cadence.Data.Runtime.{ProviderIngressExecutor, SemanticSnapshotNotifier}
-  alias Cadence.IngressJournal.{Entry, Evidence, FileSystem, IngestTelemetry}
   alias Cadence.Platform.SnapshotCall
 
   @default_poll_interval_ms 10

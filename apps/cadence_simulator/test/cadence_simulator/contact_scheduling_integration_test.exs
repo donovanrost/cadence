@@ -9,6 +9,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
 
   alias Cadence.Comms.TransportStore
   alias Cadence.Data.Runtime
+  alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Platform.Repo
 
   alias Cadence.ContactPlanning.{
@@ -42,9 +43,8 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     ProviderError
   }
 
-  alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
+  alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.GroundNetworks.Opportunity
-  alias Cadence.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.Spacecraft
   alias CadenceSimulator.Provider.{FleetScenarios, Orchestrator, Router, Store}
 

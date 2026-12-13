@@ -8,7 +8,7 @@ defmodule Cadence.Control.ScidRoutesTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Control.ScidRoutes, as: Builder
-  alias Cadence.Protocol.ScidRoutes
+  alias Cadence.Data.Protocol.ScidRoutes
   alias Cadence.SourceEndpoints
   alias Cadence.Spacecraft
   alias Cadence.SpacecraftStore

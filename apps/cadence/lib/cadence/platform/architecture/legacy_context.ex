@@ -197,7 +197,7 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
     "lib/cadence/semantics/derived/definition.ex" => :catalog,
     "lib/cadence/semantics/derived/expression_evaluator.ex" => :catalog,
     "lib/cadence/semantics/derived/expression_parser.ex" => :catalog,
-    "lib/cadence/cfdp/transaction_event.ex" => :telemetry,
+    "lib/cadence/data/cfdp/transaction_event.ex" => :telemetry,
     "lib/cadence/dashboards/runtime_cache.ex" => :adapter,
     "lib/cadence/dashboards/runtime_invalidation.ex" => :adapter,
     "lib/cadence/dashboards/runtime_invalidation/event.ex" => :adapter,
@@ -207,7 +207,7 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
     "lib/cadence/telemetry/packet_definition.ex" => :catalog,
     "lib/cadence/data/telemetry/handlers/definition_bound_telemetry_handler.ex" => :runtime,
     "lib/cadence/data/telemetry/profiler.ex" => :adapter,
-    "lib/cadence/provider_adapters.ex" => :runtime
+    "lib/cadence/data/provider_adapters.ex" => :runtime
   }
 
   @prefix_context_overrides [
@@ -295,7 +295,7 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
     ground_networks: [
       "lib/cadence/ground_networks.ex",
       "lib/cadence/ground_networks/",
-      "lib/cadence/provider_adapters.ex",
+      "lib/cadence/data/provider_adapters.ex",
       "lib/cadence/provider_adapters/"
     ],
     contact_planning: ["lib/cadence/contact_planning/"],
@@ -317,13 +317,13 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
       "lib/cadence/data/derived_telemetry.ex",
       "lib/cadence/data/derived_telemetry/",
       "lib/cadence/ingress/",
-      "lib/cadence/ingress_archive.ex",
+      "lib/cadence/data/ingress_archive.ex",
       "lib/cadence/ingress_archive/",
       "lib/cadence/ingress_journal/",
       "lib/cadence/data/limits.ex",
       "lib/cadence/data/limits/",
       "lib/cadence/protocol/",
-      "lib/cadence/replay.ex",
+      "lib/cadence/data/replay.ex",
       "lib/cadence/replay/",
       "lib/cadence/data/semantics/observations.ex",
       "lib/cadence/data/semantics/observations/",

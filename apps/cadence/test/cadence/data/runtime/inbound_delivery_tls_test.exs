@@ -6,21 +6,21 @@ defmodule Cadence.Data.Runtime.InboundDeliveryTLSTest do
   alias Cadence.Boundary.Ids
   alias Cadence.Comms.{ProviderDeliveryListenerRead, Transport}
   alias Cadence.Contacts.ProfileStore
+  alias Cadence.Data.IngressJournal.FileSystem, as: Journal
   alias Cadence.Data.ProcessNamespace
+  alias Cadence.Data.ProviderAdapters.InboundSocket.Authorization
+  alias Cadence.Data.ProviderAdapters.TCPSocket
+  alias Cadence.Data.ProviderAdapters.TCPSocket.Configuration
   alias Cadence.Data.Runtime.Contacts
   alias Cadence.Data.Runtime.{ProfileAcceptor, ProviderIngressExecutor}
   alias Cadence.DeliveryCredentialFixtures
   alias Cadence.GroundNetworks.{MissionProviders, ProviderAccountGrants, ProviderAccounts}
   alias Cadence.GroundNetworks.ProviderCredentials
   alias Cadence.GroundNetworks.ProviderDeliveryCredentials
-  alias Cadence.IngressJournal.FileSystem, as: Journal
   alias Cadence.Management.Transports
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Secrets.DevelopmentDeliveryTLS
-  alias Cadence.ProviderAdapters.InboundSocket.Authorization
-  alias Cadence.ProviderAdapters.TCPSocket
-  alias Cadence.ProviderAdapters.TCPSocket.Configuration
   alias Cadence.SharedListenerFixtures
 
   @service_ref %{"id" => "service-downlink", "version" => 3}

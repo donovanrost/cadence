@@ -9,9 +9,9 @@ defmodule Cadence.Data.Runtime.ProfileAcceptorTest do
   use ExUnit.Case, async: false
 
   alias Cadence.Data.ProcessNamespace
+  alias Cadence.Data.ProviderAdapters.TCPSocket
   alias Cadence.Data.Runtime.ProfileAcceptor
   alias Cadence.Flight.Comms.PeerAddresses
-  alias Cadence.ProviderAdapters.TCPSocket
 
   @frame_size 14
   @loopback PeerAddresses.ranges(["127.0.0.1/32", "::1/128"])

@@ -1,12 +1,12 @@
 defmodule Cadence.Data.Telemetry.CurrentValueStorePostgresTest do
   use Cadence.DataCase, async: true
 
+  alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.Data.Protocol.PacketRecord
+  alias Cadence.Data.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Data.Telemetry.CurrentValueStore.Postgres
   alias Cadence.Data.Telemetry.Sample
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.Protocol.PacketRecord
-  alias Cadence.Protocol.RecordArchive.Postgres.PacketRecordRow
 
   setup do
     scope_id = Integer.to_string(System.unique_integer([:positive]))

@@ -37,7 +37,7 @@ The better BEAM shape is:
 
 Current example:
 
-- `Cadence.ProviderAdapters.TCPSocket` pauses passive TCP reads when
+- `Cadence.Data.ProviderAdapters.TCPSocket` pauses passive TCP reads when
   `Cadence.Data.Runtime.ProviderIngressExecutor` crosses the executor high
   watermark.
 - The current working-tree slice adds
@@ -63,10 +63,10 @@ the caller to wait for the buffer mutation.
 
 Current examples:
 
-- `Cadence.IngressArchive.FileSystem.Writer.enqueue/1`
-- `Cadence.IngressArchive.FileSystem.Writer.enqueue_many/1`
-- `Cadence.Protocol.RecordArchive.FileSystem.Writer.enqueue/3`
-- `Cadence.Protocol.RecordArchive.FileSystem.Writer.enqueue_many/1`
+- `Cadence.Data.IngressArchive.FileSystem.Writer.enqueue/1`
+- `Cadence.Data.IngressArchive.FileSystem.Writer.enqueue_many/1`
+- `Cadence.Data.Protocol.RecordArchive.FileSystem.Writer.enqueue/3`
+- `Cadence.Data.Protocol.RecordArchive.FileSystem.Writer.enqueue_many/1`
 
 Those currently use `GenServer.call/2`, while flush, stats, reset, and manual
 flush operations also use `call`. The control operations should remain calls.
@@ -87,8 +87,8 @@ Current queue owners:
 
 - `Cadence.Data.Runtime.ProviderIngressExecutor`
 - `Cadence.Data.Runtime.IngressPersistenceProjector`
-- `Cadence.IngressArchive.FileSystem.Writer`
-- `Cadence.Protocol.RecordArchive.FileSystem.Writer`
+- `Cadence.Data.IngressArchive.FileSystem.Writer`
+- `Cadence.Data.Protocol.RecordArchive.FileSystem.Writer`
 - `Cadence.Platform.Jobs.Dispatcher`
 - `Cadence.Commanding.LaneDispatcher`
 

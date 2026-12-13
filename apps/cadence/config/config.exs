@@ -31,7 +31,7 @@ config :logger, :default_formatter,
   ]
 
 # os_mon runs for disksup only: the ingress journal reads its own disk on demand
-# (Cadence.IngressJournal.Volume, ux U66). No cpu/mem/os supervisors; its periodic check is
+# (Cadence.Data.IngressJournal.Volume, ux U66). No cpu/mem/os supervisors; its periodic check is
 # hourly and its almost-full alarm threshold is 100 %, so it never raises alarms of its own.
 config :os_mon,
   start_cpu_sup: false,
@@ -115,7 +115,7 @@ config :cadence,
     consumers: [:processing, :archive]
   ],
   ingress_archive: [
-    module: Cadence.IngressArchive.FileSystem,
+    module: Cadence.Data.IngressArchive.FileSystem,
     base_path: Path.expand("../../../var/ingress_archive", __DIR__),
     flush_interval_ms: 250,
     flush_count: 100
@@ -129,7 +129,7 @@ config :cadence,
     retry_max_ms: 5_000
   ],
   protocol_record_archive: [
-    module: Cadence.Protocol.RecordArchive.FileSystem,
+    module: Cadence.Data.Protocol.RecordArchive.FileSystem,
     base_path: Path.expand("../../../var/protocol_record_archive", __DIR__),
     flush_interval_ms: 250,
     flush_count: 250

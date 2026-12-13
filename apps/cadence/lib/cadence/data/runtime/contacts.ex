@@ -1,10 +1,10 @@
 defmodule Cadence.Data.Runtime.Contacts do
   @moduledoc "Public data-plane command and observation boundary for realized Contacts."
 
+  alias Cadence.Data.IngressJournal.FileSystem, as: JournalFileSystem
+  alias Cadence.Data.IngressJournal.Volume, as: JournalVolume
+  alias Cadence.Data.ProviderAdapters.TCPSocket
   alias Cadence.Data.Runtime
-  alias Cadence.IngressJournal.FileSystem, as: JournalFileSystem
-  alias Cadence.IngressJournal.Volume, as: JournalVolume
-  alias Cadence.ProviderAdapters.TCPSocket
 
   alias Cadence.Data.ProcessNamespace
 

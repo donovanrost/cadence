@@ -75,7 +75,7 @@ defmodule Cadence.Platform.Persistence.RetentionTest do
     rules = [
       Cadence.Platform.Jobs.Retention,
       Cadence.Data.Runtime.PartitionStreamKeys.Retention,
-      Cadence.IngressArchive.Retention
+      Cadence.Data.IngressArchive.Retention
     ]
 
     assert Retention.children(rules, enabled?: false) == []

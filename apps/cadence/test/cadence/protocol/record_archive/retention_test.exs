@@ -1,10 +1,10 @@
-defmodule Cadence.Protocol.RecordArchive.FileSystem.RetentionTest do
+defmodule Cadence.Data.Protocol.RecordArchive.FileSystem.RetentionTest do
   use Cadence.DataCase, async: false
   @moduletag :tmp_dir
 
+  alias Cadence.Data.Protocol.RecordArchive.FileSystem.Retention, as: Rule
   alias Cadence.Platform.Persistence.Retention.Sweeper
   alias Cadence.Platform.Repo
-  alias Cadence.Protocol.RecordArchive.FileSystem.Retention, as: Rule
   alias Cadence.TestSupport.RetentionLock
 
   @now ~U[2026-11-26 12:00:00Z]
@@ -15,7 +15,7 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.RetentionTest do
        Application.get_env(:cadence, :retention)}
 
     Application.put_env(:cadence, :protocol_record_archive,
-      module: Cadence.Protocol.RecordArchive.FileSystem,
+      module: Cadence.Data.Protocol.RecordArchive.FileSystem,
       base_path: base
     )
 
@@ -209,13 +209,13 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.RetentionTest do
     assert Rule.enabled?([])
 
     Application.put_env(:cadence, :protocol_record_archive,
-      module: Cadence.Protocol.RecordArchive.Postgres
+      module: Cadence.Data.Protocol.RecordArchive.Postgres
     )
 
     refute Rule.enabled?([])
 
     Application.put_env(:cadence, :protocol_record_archive,
-      module: Cadence.Protocol.RecordArchive.FileSystem
+      module: Cadence.Data.Protocol.RecordArchive.FileSystem
     )
 
     refute Rule.enabled?([])

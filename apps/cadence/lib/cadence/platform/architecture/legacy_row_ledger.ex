@@ -76,7 +76,7 @@ defmodule Cadence.Platform.Architecture.LegacyRowLedger do
   ]
   @ground_networks_context ["lib/cadence/ground_networks/"]
   @ingress_archive_context [
-    "lib/cadence/ingress_archive.ex",
+    "lib/cadence/data/ingress_archive.ex",
     "lib/cadence/ingress_archive/"
   ]
   @operational_events_context [
@@ -84,7 +84,7 @@ defmodule Cadence.Platform.Architecture.LegacyRowLedger do
     "lib/cadence/operational_events/"
   ]
   @protocol_record_archive_context [
-    "lib/cadence/protocol/record_archive.ex",
+    "lib/cadence/data/protocol/record_archive.ex",
     "lib/cadence/protocol/record_archive/"
   ]
   @projections_context [
@@ -113,9 +113,9 @@ defmodule Cadence.Platform.Architecture.LegacyRowLedger do
     {["lib/cadence/control/contacts/store/"], @control_contacts_context},
     {["lib/cadence/control/replay/store/"],
      [
-       "lib/cadence/control/replay/store.ex",
+       "lib/cadence/data/replay/store.ex",
        "lib/cadence/control/replay/store/",
-       "lib/cadence/replay.ex"
+       "lib/cadence/data/replay.ex"
      ]},
     {["lib/cadence/data/limits/store/"],
      [

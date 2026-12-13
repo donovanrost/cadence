@@ -6,11 +6,11 @@ defmodule Cadence.Data.Runtime.IngressJournalSnapshotGateTest do
   """
   use Cadence.UnitCase, async: true
 
+  alias Cadence.Data.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.Data.Runtime.IngressJournalConsumer
   alias Cadence.Data.Runtime.IngressJournalConsumer.SnapshotGate
   alias Cadence.Data.Runtime.SemanticSnapshotNotifier
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.IngressJournal.FileSystem, as: IngressJournal
 
   describe "SnapshotGate" do
     test "with no gating partition the durable resume point is where processing finished" do

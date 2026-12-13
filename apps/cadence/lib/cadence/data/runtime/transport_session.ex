@@ -1,9 +1,9 @@
 defmodule Cadence.Data.Runtime.TransportSession do
   @moduledoc false
   alias Cadence.Data.ActionRequests.ProviderRequest
+  alias Cadence.Data.ProviderAdapters
   alias Cadence.Data.Runtime.{RecoveryExchange, SessionReadiness, TimerService, TransportRecords}
   alias Cadence.Platform.ContentHash
-  alias Cadence.ProviderAdapters
 
   def ensure(%{session_handle: nil} = state) do
     case provider(state.configuration) do

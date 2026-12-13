@@ -16,10 +16,10 @@ defmodule Cadence.Data.Telemetry.Profiler do
 
   use GenServer
 
-  alias Cadence.ApplicationDispatch.DispatchDecision
+  alias Cadence.Data.Dispatch.DispatchDecision
+  alias Cadence.Data.IngressArchive
+  alias Cadence.Data.Protocol.RecordArchive
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.IngressArchive
-  alias Cadence.Protocol.RecordArchive
 
   @repo_query_event [:cadence, :repo, :query]
   @ingress_result_event [:cadence, :runtime, :telemetry_ingress, :processing_result]

@@ -7,10 +7,10 @@ defmodule Cadence.Data.Runtime.IngressJournalScidCheckTest do
   """
   use Cadence.UnitCase, async: true
 
+  alias Cadence.Data.IngressJournal.FileSystem, as: IngressJournal
+  alias Cadence.Data.Protocol.TMFrameIngress
   alias Cadence.Data.Runtime.IngressJournalConsumer
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.IngressJournal.FileSystem, as: IngressJournal
-  alias Cadence.Protocol.TMFrameIngress
 
   @tag :tmp_dir
   test "a pass's frames of another SCID are refused and counted across batches", %{tmp_dir: dir} do

@@ -3,7 +3,7 @@ defmodule Cadence.Contacts.KnownAtom do
 
   alias Cadence.Capabilities.Registry, as: CapabilityRegistry
   alias Cadence.Capability.Descriptor
-  alias Cadence.ProviderAdapters.Registry, as: ProviderAdapterRegistry
+  alias Cadence.Data.ProviderAdapters.Registry, as: ProviderAdapterRegistry
 
   @directions %{
     "uplink" => :uplink,

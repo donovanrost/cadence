@@ -11,7 +11,7 @@ config :cadence, :relay_handoff,
 config :cadence, :opportunity_capability_secret, "cadence-test-opportunity-capability-secret-2026"
 
 # No disksup under test: the host's own disk would raise the journal-disk item and start early
-# reclaims in every suite. Tests give the reading themselves (Cadence.IngressJournal.Volume).
+# reclaims in every suite. Tests give the reading themselves (Cadence.Data.IngressJournal.Volume).
 config :os_mon, start_disksup: false
 
 config :cadence, Cadence.Platform.Repo,
@@ -58,8 +58,8 @@ config :cadence,
     consumers: [:processing, :archive]
   ]
 
-config :cadence, ingress_archive: [module: Cadence.IngressArchive.Postgres]
-config :cadence, protocol_record_archive: [module: Cadence.Protocol.RecordArchive.Postgres]
+config :cadence, ingress_archive: [module: Cadence.Data.IngressArchive.Postgres]
+config :cadence, protocol_record_archive: [module: Cadence.Data.Protocol.RecordArchive.Postgres]
 
 config :cadence,
   telemetry_current_value_store: [module: Cadence.Data.Telemetry.CurrentValueStore.Postgres]

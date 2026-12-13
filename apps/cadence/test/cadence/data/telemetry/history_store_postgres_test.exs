@@ -1,13 +1,13 @@
 defmodule Cadence.Data.Telemetry.HistoryStorePostgresTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.Data.Protocol.PacketRecord
+  alias Cadence.Data.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Data.Telemetry.HistoryStore
   alias Cadence.Data.Telemetry.HistoryStore.Postgres
   alias Cadence.Data.Telemetry.Sample
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.Protocol.PacketRecord
-  alias Cadence.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.TestSupport.PhysicalSampleFixtures, as: PhysicalFixtures
 
   setup do

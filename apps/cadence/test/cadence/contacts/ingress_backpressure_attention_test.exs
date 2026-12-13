@@ -4,10 +4,10 @@ defmodule Cadence.Contacts.IngressBackpressureAttentionTest do
 
   alias Cadence.Applications.TelemetryDecomFixtures
   alias Cadence.Contacts.IngressBackpressureAttention, as: BackpressureAttention
+  alias Cadence.Data.Ingress.ReceiveBackpressure
+  alias Cadence.Data.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.IngressBackpressureMonitor, as: BackpressureMonitor
-  alias Cadence.Ingress.ReceiveBackpressure
-  alias Cadence.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.Reads.ActionQueue.AttentionItems
 
   setup do

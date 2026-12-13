@@ -3,7 +3,7 @@ defmodule Cadence.ControllableIngressArchive do
 
   use Agent
 
-  alias Cadence.IngressArchive.{Batch, Receipt}
+  alias Cadence.Data.IngressArchive.{Batch, Receipt}
 
   def start_link(opts \\ []) do
     Agent.start_link(fn -> initial_state(opts) end, name: __MODULE__)

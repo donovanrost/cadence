@@ -2,13 +2,13 @@ defmodule Cadence.Data.Telemetry.InstancesTest do
   use Cadence.ProcessDataCase, async: false
   @moduletag :tmp_dir
 
+  alias Cadence.Data.IngressArchive
+  alias Cadence.Data.IngressArchive.FileSystem, as: IngressFileSystem
+  alias Cadence.Data.Protocol.{PacketRecord, RecordArchive}
+  alias Cadence.Data.Protocol.RecordArchive.FileSystem, as: RecordFileSystem
   alias Cadence.Data.Telemetry.{Profiler, RuntimeHealth}
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.IngressArchive
-  alias Cadence.IngressArchive.FileSystem, as: IngressFileSystem
   alias Cadence.Platform.Repo
-  alias Cadence.Protocol.{PacketRecord, RecordArchive}
-  alias Cadence.Protocol.RecordArchive.FileSystem, as: RecordFileSystem
 
   @ingress_writer_a __MODULE__.IngressWriterA
   @ingress_writer_b __MODULE__.IngressWriterB

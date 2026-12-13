@@ -11,13 +11,13 @@ defmodule Cadence.RootComposition do
   alias Cadence.Commanding.ProcessNamespace, as: CommandProcessNamespace
   alias Cadence.Control.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.Dashboards.{RuntimeCache, RuntimeComposition, SourceCircuitBreaker}
+  alias Cadence.Data.IngressArchive
+  alias Cadence.Data.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
+  alias Cadence.Data.Protocol.RecordArchive
   alias Cadence.Data.Runtime.{IngressArchiveConsumer, Persistence}
   alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Storage}
-  alias Cadence.IngressArchive
-  alias Cadence.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.Platform.Observability
-  alias Cadence.Protocol.RecordArchive
   alias Cadence.Reads.MissionHealthSampler
 
   @enforce_keys [
@@ -551,12 +551,12 @@ defmodule Cadence.RootComposition do
          %{backend: Cadence.Data.Telemetry.CurrentValueStore.Postgres},
          %{backend: backend}
        )
-       when backend != Cadence.Protocol.RecordArchive.Postgres do
+       when backend != Cadence.Data.Protocol.RecordArchive.Postgres do
     raise ArgumentError,
           "the Postgres telemetry current value store needs the Postgres protocol record " <>
             "archive (got #{inspect(backend)}): latest values reference protocol_packet_records. " <>
             "Use the ETS current value store, or set protocol_record_archive to " <>
-            "Cadence.Protocol.RecordArchive.Postgres."
+            "Cadence.Data.Protocol.RecordArchive.Postgres."
   end
 
   defp ensure_current_values_have_packet_records!(_current_values, _record_archive), do: :ok

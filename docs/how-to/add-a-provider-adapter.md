@@ -20,7 +20,7 @@ A provider integration can touch three independent layers:
 | --- | --- | --- |
 | Provider Client | Vendor control plane: capabilities, inventory, profiles, opportunities, Contacts, and recovery | `Cadence.Contacts.ProviderClient` |
 | Transport Kind | Durable mission setup and derivation of approved byte-moving configuration | `Cadence.Comms.TransportKind` |
-| Runtime adapter | Path-local data-plane I/O after a Contact is realized | `Cadence.ProviderAdapters.Adapter` |
+| Runtime adapter | Path-local data-plane I/O after a Contact is realized | `Cadence.Data.ProviderAdapters.Adapter` |
 
 Do not collapse these layers. A REST reservation API does not imply that
 telemetry travels over HTTP, and a TCP runtime does not make an internal runtime
@@ -201,12 +201,12 @@ identity.
 ## 8. Add a runtime adapter when byte I/O is new
 
 Runtime adapters implement
-[`Cadence.ProviderAdapters.Adapter`](../../apps/cadence/lib/cadence/provider_adapters/adapter.ex)
-under `apps/cadence/lib/cadence/provider_adapters/` and are registered in
-[`Cadence.ProviderAdapters.Registry`](../../apps/cadence/lib/cadence/provider_adapters/registry.ex).
+[`Cadence.Data.ProviderAdapters.Adapter`](../../apps/cadence/lib/cadence/data/provider_adapters/adapter.ex)
+under `apps/cadence/lib/cadence/data/provider_adapters/` and are registered in
+[`Cadence.Data.ProviderAdapters.Registry`](../../apps/cadence/lib/cadence/data/provider_adapters/registry.ex).
 
 The reference implementation is
-[`Cadence.ProviderAdapters.TCPSocket`](../../apps/cadence/lib/cadence/provider_adapters/tcp_socket.ex).
+[`Cadence.Data.ProviderAdapters.TCPSocket`](../../apps/cadence/lib/cadence/data/provider_adapters/tcp_socket.ex).
 
 A runtime adapter owns:
 

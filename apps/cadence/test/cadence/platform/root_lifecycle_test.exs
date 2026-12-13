@@ -30,12 +30,16 @@ defmodule Cadence.Platform.RootLifecycleTest do
     RealizedContactRuntimeSpec
   }
 
+  alias Cadence.Data.IngressArchive
+  alias Cadence.Data.IngressJournal.{FileSystem, Identity}
+  alias Cadence.Data.Protocol.RecordArchive
   alias Cadence.Data.Runtime.TransportRecordsPersisted
-  alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Profiler, RuntimeHealth, Sample}
-  alias Cadence.IngressArchive
-  alias Cadence.IngressJournal.{FileSystem, Identity}
+  alias Cadence.Data.Telemetry.CurrentValueStore
+  alias Cadence.Data.Telemetry.HistoryStore
+  alias Cadence.Data.Telemetry.Profiler
+  alias Cadence.Data.Telemetry.RuntimeHealth
+  alias Cadence.Data.Telemetry.Sample
   alias Cadence.Platform.Repo
-  alias Cadence.Protocol.RecordArchive
   alias Cadence.RootComposition
 
   @tag :tmp_dir
@@ -474,7 +478,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
         command_process_namespace: command_namespace(owner),
         projections_supervisor_name: addresses.projections_supervisor,
         ingress_archive_config: [
-          module: Cadence.IngressArchive.FileSystem,
+          module: Cadence.Data.IngressArchive.FileSystem,
           name: addresses.ingress_writer,
           instance_id: "root-lifecycle-#{owner}-#{mission_id}",
           base_path: ingress_root,
@@ -483,7 +487,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
           flush_count: 100
         ],
         record_archive_config: [
-          module: Cadence.Protocol.RecordArchive.FileSystem,
+          module: Cadence.Data.Protocol.RecordArchive.FileSystem,
           name: addresses.record_writer,
           instance_id: "root-lifecycle-records-#{owner}-#{mission_id}",
           base_path: record_root,

@@ -4,9 +4,9 @@ defmodule Cadence.Data.Runtime.IngressArchiveConsumerTest do
   import ExUnit.CaptureLog
 
   alias Cadence.ControllableIngressArchive
+  alias Cadence.Data.IngressArchive.Batch
+  alias Cadence.Data.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.Data.Runtime.IngressArchiveConsumer
-  alias Cadence.IngressArchive.Batch
-  alias Cadence.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.TestSupport.TelemetryPersistencePolicies
 
   @context [

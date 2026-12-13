@@ -8,17 +8,17 @@ defmodule Cadence.Capabilities.ManagedApplications.CFDPReceive do
   are defined.
   """
 
-  @behaviour Cadence.ApplicationDispatch.Handler
+  @behaviour Cadence.Data.Dispatch.Handler
   @behaviour Cadence.Capabilities.Family
   @behaviour Cadence.Capabilities.ManagedApplication
 
-  alias Cadence.ApplicationDispatch.WorkItem
   alias Cadence.Capabilities.ExecutionContext
   alias Cadence.Capabilities.ExecutionResult
   alias Cadence.Capability.Definitions.CFDPReceive, as: Definition
-  alias Cadence.CFDP.TransactionEvent
   alias Cadence.Data.ActionRequests.{CancelTimer, ScheduleTimer}
-  alias Cadence.Protocol.PacketRecord
+  alias Cadence.Data.Cfdp.TransactionEvent
+  alias Cadence.Data.Dispatch.WorkItem
+  alias Cadence.Data.Protocol.PacketRecord
   alias CCSDS.CFDP.Class1.Receiver
   alias CCSDS.CFDP.Codec
   alias CCSDS.CFDP.Directive.EndOfFile

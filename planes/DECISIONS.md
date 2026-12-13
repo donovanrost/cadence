@@ -204,6 +204,19 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 - R1 found `Reads.Supervisor` starting telemetry `RuntimeHealth` and the dashboards runtime cache and circuit breaker. A plane's processes belong in that plane's supervisor and restart domain (ADR-015 target, T1).
 - D1 moves `RuntimeHealth`'s child spec under the data supervisor. B0 designs where the dashboards cache and breaker live, and B2/B3 implement it. `Reads.Supervisor` keeps only Reads' own consumers and projections.
 - BUG-T1-1 (the cleanup's DomainFactConsumer mission-to-org cache) was not found in `Reads.FactConsumers.Domain`. The only such cache is `Platform.Auth.MissionOrganizationCache`. T1 looks at it when it re-cuts the per-layer test suites.
+
+## DEC-D2-1: Feature names of the ingress family (D2)
+- Choice: `Data.Protocol`, `Data.Ingress`, `Data.IngressArchive`, `Data.IngressJournal`, `Data.Cfdp` (was `CFDP`), `Data.ProviderAdapters` (kept: it names the live-delivery adapters operators configure), `Data.Replay`, and `Data.Dispatch` (was `ApplicationDispatch`: the four stateful dispatch files). One prefix rule each.
+- No routing-rule authoring was found in these files; nothing went to management.
+
+## DEC-D2-2: The replay store moves to data with Replay (D2, re-homes five C5 rows)
+- Context: `Control.Replay.Store` and its seven row schemas (C5 rows) are the persistence of Replay's own output, written only by `Replay` and read by test support. With Replay in data they were 7 data -> control schema edges and a control feature owning only a table.
+- Choice: `Cadence.Control.Replay.Store.*` -> `Cadence.Data.Replay.Store.*` (MAP rows now `data`, node D2). Table names unchanged.
+- Consequence: C5 has no replay store to carry; control callers (none today) would call the data feature.
+
+## DEC-D2-3: Replay still reads management/control configuration (D2, left for SP)
+- Context: `Data.Replay.execute_run` calls `Governance.fetch_binding_set/3` and `Cadence.Activations.recorded_content_sha256/3` at job time (the job carries only the binding-set id and version). `Data.ProviderAdapters.InboundSocket.Authorization` (the baseline D2 entry) reads `Comms.ProviderDeliveryListenerRead` and subscribes to its change events at runtime. All three are "data reads mutable configuration at runtime", the SP node's job (exact runtime spec); none was wrapped or baselined.
+- Consequence: SP replaces them with spec-carried values (for replay: the job args carry the binding set and its recorded hash; for the listener: the listener spec carries the delivery-credential generations and a push channel for revocation). The checker reports the two Replay edges as new until then; the Authorization edge stays in the baseline under D2.
 ## DEC-M1-1: Feature names under Management (M1)
 - Choice: `Management.Catalog`, `.MissionModels`, `.Governance`, `.Configuration` (change sets, ledger, reviews). `Configuration` keeps its context name because the console, docs and tests all say "configuration"; it cannot collide with the C5 facades (`Management.ConfigKinds`, `ConfigurationSettingsSection`). The library package `cadence_catalog` keeps `Cadence.Catalog.*`; the app's `Cadence.Catalog.*` modules are gone, so the two namespaces no longer share a prefix (exact rules in the manifest, no prefix rule, so library modules were not touched). `Catalog.SpacecraftConfigurationInput` is M2's and still reads `Cadence.Catalog`.
 
@@ -256,3 +269,7 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 
 ## DEC-ORCH-12.7: D1 owns its RuntimeHealth edges; B1 owns the rest of B0's baseline (orchestrator, 2026-12-13)
 - D1 removed `RuntimeHealth -> RuntimeInvalidation`; `RuntimeHealth` holds the event name as a literal and the consumer builds the `Event`. B0 owns 366 entries after D1's prune; re-tag every remaining B0 entry to B1.
+## DEC-D2-4: Control resolves a replay's configuration into a ReplaySpec (D2, supersedes the plan in DEC-D2-3 for Replay)
+- Context: a replay job carries only the run id, and `BindingSet` is a struct tree that the run row's JSON `metadata` cannot hold (no migrations in stage 1), so the spec cannot ride in the job args.
+- Choice: `Cadence.Control.Replay` is the caller and the job handler (`replay_telemetry_scope` now points at it). It fetches the run, calls `Governance.fetch_binding_set/3` and `Activations.recorded_content_sha256/3`, and passes the resolution (`{:ok, ReplaySpec} | {:error, reason}`) to `Data.Replay.execute_enqueued_run/2` or `replay_telemetry_scope/5`. `Cadence.Data.Replay.Contracts.ReplaySpec` carries the binding set and the recorded hash (nil when never activated; Replay still refuses with `:binding_set_hash_not_recorded`). A resolution error marks the run failed exactly as before. Resolving at execution time keeps the old semantics (the set is read when the job runs). `Data.Replay.start_replay_telemetry_scope/4` is unchanged (no configuration read); the unused `start_replay_telemetry_evidence` arities were deleted, and the evidence arities of the synchronous replay moved to `Control.Replay`.
+- Consequence: `Data.Replay` has no management or control reference. The `InboundSocket.Authorization -> Comms.ProviderDeliveryListenerRead` entry stays in the baseline for SP.
