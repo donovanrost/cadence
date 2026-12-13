@@ -204,3 +204,24 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 - R1 found `Reads.Supervisor` starting telemetry `RuntimeHealth` and the dashboards runtime cache and circuit breaker. A plane's processes belong in that plane's supervisor and restart domain (ADR-015 target, T1).
 - D1 moves `RuntimeHealth`'s child spec under the data supervisor. B0 designs where the dashboards cache and breaker live, and B2/B3 implement it. `Reads.Supervisor` keeps only Reads' own consumers and projections.
 - BUG-T1-1 (the cleanup's DomainFactConsumer mission-to-org cache) was not found in `Reads.FactConsumers.Domain`. The only such cache is `Platform.Auth.MissionOrganizationCache`. T1 looks at it when it re-cuts the per-layer test suites.
+
+## DEC-ORCH-12.1: Data gets only `Data.TelemetryQuery` (orchestrator, 2026-12-13)
+- B0 found the sources, registry and materializer read cross-plane projections and build frames, so they are Reads. Data owns a sealed, backend-agnostic series query (`Query`, `Target`, `Result`). Z2 rewords ADR-025 §1.
+
+## DEC-ORCH-12.2: `Reads.Dashboards.Supervisor` is a Reads-owned sibling (orchestrator, 2026-12-13)
+- The runtime cache, breaker and fact consumer hold frames and plans derived from cross-plane reads: Reads state, not plane state. DEC-ORCH-11's plane home applied to plane processes.
+
+## DEC-ORCH-12.3: `Data.TelemetryQuery` is its own sealed feature (orchestrator, 2026-12-13)
+- `Data.Telemetry` is large and unsealed; a small query surface with its own `Contracts` is the better boundary.
+
+## DEC-ORCH-12.4: Reads may write Platform audit events from the resolve path (orchestrator, 2026-12-13)
+- Capability-posture and selected-clock events go through the Platform event store. That is a Platform audit write, not plane state, so ADR-025's "Reads never writes plane state" holds. The writing modules document it.
+
+## DEC-ORCH-12.5: Seal `Management.Dashboards` and `Data.TelemetryQuery` only (orchestrator, 2026-12-13)
+- `Reads.Dashboards` stays unsealed.
+
+## DEC-ORCH-12.6: Publish readiness is a function option (orchestrator, 2026-12-13)
+- Publishing Management use cases take `publish_readiness:`, supplied by the web layer from `Reads.Dashboards.PublishReadiness`.
+
+## DEC-ORCH-12.7: D1 owns its RuntimeHealth edges; B1 owns the rest of B0's baseline (orchestrator, 2026-12-13)
+- D1 removed `RuntimeHealth -> RuntimeInvalidation`; `RuntimeHealth` holds the event name as a literal and the consumer builds the `Event`. B0 owns 366 entries after D1's prune; re-tag every remaining B0 entry to B1.
