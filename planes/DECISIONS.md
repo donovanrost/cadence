@@ -84,3 +84,12 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 
 ## DEC-PF1-5: The repo keeps its telemetry prefix `[:cadence, :repo]` (PF1)
 - Ecto derives the prefix from the module name, so `Cadence.Platform.Repo` would have emitted `[:cadence, :platform, :repo, :query]` and silently broken repo tracing, request-cost and the metric catalog. `config/config.exs` now sets `telemetry_prefix: [:cadence, :repo]` explicitly (a `use` option is ignored by Ecto).
+
+## DEC-PF2-1: Feature names under Platform keep the context names (PF2)
+- Choice: `Cadence.Platform.Accounts`, `.Administration`, `.Auth` (incl. `Auth.Scope`), `.Missions`, `.Organizations`; no rename beyond the prefix. They already named flight/tenancy concepts, and every caller reads the same short alias as before.
+- Consequence: none of the five is sealed yet; their structs (`Organization`, `Mission`, `User`, `Scope`) are referenced everywhere, so sealing needs Contracts types (Z1).
+
+## DEC-PF2-2: Platform had no plane edges; the PF2 violations were cross-feature schema reads (PF2)
+- Context: the moved files call nothing in management, control, data or Reads (checked by grep and by the checker: 0 wrong-way edges). The only new findings were 7 `schema_internal` edges: `Accounts.PlatformDirectory`, `Accounts`, `InvitationTokens` and `InvitationResponses` queried `OrganizationRow`, `MissionRow`, `ServiceIdentityRow` and `ServiceAccountableRow`, which belong to other features.
+- Choice: each feature answers for its own rows through its top module. `Organizations` gained `search/3`, `fetch_listing/1`, `display_names/1`, `summaries/1`, `list_organizations_by_ids/1`, `slug_taken?/1`; `Missions` gained `counts_by_organization/1`, `listing/2`, `listing_with_organizations/1`, `display_names/1`; `Auth` gained `list_service_identity_views/2` and `fetch_service_identity_view/2`. `PlatformDirectory` keeps only people, memberships and invitations. The former joins are now a second keyed query merged in Elixir (the mission list walks organizations in slug order, 50 at a time, so it stays bounded by its limit).
+- Consequence: API shapes unchanged. `ConsoleOrganizations`, `ConsoleServiceIdentities` and `PlatformAudit` call the owning top modules; `list_user_memberships` still orders by organization name.
