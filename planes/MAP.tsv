@@ -39,12 +39,12 @@ apps/cadence/lib/cadence/activations/spacecraft_configuration.ex	Cadence.Activat
 apps/cadence/lib/cadence/platform/administration/access.ex	Cadence.Platform.Administration.Access	management	platform	PF2
 apps/cadence/lib/cadence/platform/administration/console_admin.ex	Cadence.Platform.Administration.ConsoleAdmin	management	platform	PF2
 apps/cadence/lib/cadence/platform/administration/console_missions.ex	Cadence.Platform.Administration.ConsoleMissions	management	platform	PF2
-apps/cadence/lib/cadence/reads/administration/console_organizations.ex	Cadence.Reads.Administration.ConsoleOrganizations	management	platform	PF2
-apps/cadence/lib/cadence/reads/administration/console_service_identities.ex	Cadence.Reads.Administration.ConsoleServiceIdentities	management	platform	PF2
+apps/cadence/lib/cadence/reads/administration/console_organizations.ex	Cadence.Reads.Administration.ConsoleOrganizations	management	reads	PF2
+apps/cadence/lib/cadence/reads/administration/console_service_identities.ex	Cadence.Reads.Administration.ConsoleServiceIdentities	management	reads	PF2
 apps/cadence/lib/cadence/platform/administration/organization_creation.ex	Cadence.Platform.Administration.OrganizationCreation	management	platform	PF2
 apps/cadence/lib/cadence/platform/administration/organization_invitations.ex	Cadence.Platform.Administration.OrganizationInvitations	management	platform	PF2
 apps/cadence/lib/cadence/platform/administration/organization_people.ex	Cadence.Platform.Administration.OrganizationPeople	management	platform	PF2
-apps/cadence/lib/cadence/reads/administration/platform_audit.ex	Cadence.Reads.Administration.PlatformAudit	management	platform	PF2
+apps/cadence/lib/cadence/reads/administration/platform_audit.ex	Cadence.Reads.Administration.PlatformAudit	management	reads	PF2
 apps/cadence/lib/cadence/platform/administration/platform_event_row.ex	Cadence.Platform.Administration.PlatformEventRow	management	platform	PF2
 apps/cadence/lib/cadence/platform/administration/platform_events.ex	Cadence.Platform.Administration.PlatformEvents	management	platform	PF2
 apps/cadence/lib/cadence/platform/administration/platform_names.ex	Cadence.Platform.Administration.PlatformNames	management	platform	PF2
