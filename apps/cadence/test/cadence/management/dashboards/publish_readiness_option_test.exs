@@ -3,8 +3,8 @@ defmodule Cadence.Management.Dashboards.PublishReadinessOptionTest do
 
   import Cadence.Dashboards.DocumentStoreFixtures
 
-  alias Cadence.Management.Dashboards.{CurrentVersions, Documents, DocumentStore}
   alias Cadence.Management.Dashboards.Contracts.{Document, ValidationResult}
+  alias Cadence.Management.Dashboards.{CurrentVersions, Documents, DocumentStore}
 
   @org "org-readiness-option"
   @mission "mission-readiness-option"
