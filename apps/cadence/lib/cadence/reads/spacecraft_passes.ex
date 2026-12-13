@@ -14,10 +14,10 @@ defmodule Cadence.Reads.SpacecraftPasses do
   - `queued`: `%{pass_id => count}` of queued, unfinished command groups bound to the pass (> 0).
   """
 
-  alias Cadence.Management.ContactRequirements.ContactRequirements
   alias Cadence.Management.Spacecraft
   alias Cadence.Reads.{CommandGroups, Passes}
   alias Cadence.Reads.Contacts.GroupPasses
+  alias Cadence.Reads.RequirementList
 
   @day_s 86_400
   @horizon_s @day_s
@@ -127,7 +127,7 @@ defmodule Cadence.Reads.SpacecraftPasses do
     day_end = DateTime.add(day_start, @day_s)
 
     org
-    |> ContactRequirements.list(mission, lifecycle_state: :active)
+    |> RequirementList.list(mission, lifecycle_state: :active)
     |> Enum.filter(fn {_requirement, version} ->
       version.spacecraft_id == spacecraft_id and before?(version.earliest_start, day_end) and
         after?(version.latest_end, day_start)

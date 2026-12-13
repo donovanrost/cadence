@@ -3,6 +3,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
 
   import Ecto.Query
 
+  alias Cadence.Management.PlanUpdates
   alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Management.GroundStations
   alias Cadence.Management.PlanningPolicies
@@ -527,7 +528,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
   # S10: a plan can turn unconfirmed by time alone; tell the console when it does.
   defp announce_uncertain(%{lifecycle_state: before}, %{lifecycle_state: :uncertain} = item)
        when before != "uncertain" and not is_nil(item.started_at) do
-    PlanRecords.plan_unconfirmed_at(item.organization_id, item.mission_id, item.started_at)
+    PlanUpdates.when_unconfirmed(item.organization_id, item.mission_id, item.started_at)
     item
   end
 

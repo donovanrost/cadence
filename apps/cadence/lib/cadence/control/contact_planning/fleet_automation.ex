@@ -7,6 +7,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
   that exact grant before changing Plan or provider state.
   """
 
+  alias Cadence.Management.ApprovedPlans
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Control.Contacts.SingleBookings
   alias Cadence.Management.ContactPlanning, as: PlanRecords
@@ -362,7 +363,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
               :windows_closed
             ] do
     with {:ok, handoff} <-
-           PlanRecords.fetch_approved_plan(
+           ApprovedPlans.fetch(
              plan.organization_id,
              plan.mission_id,
              plan.contact_plan_id

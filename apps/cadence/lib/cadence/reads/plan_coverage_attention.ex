@@ -24,7 +24,7 @@ defmodule Cadence.Reads.PlanCoverageAttention do
   """
 
   alias Cadence.Control.Contacts, as: ControlContacts
-  alias Cadence.Management.ContactPlanning.ContactPlans
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.ReadMemo
   alias Cadence.Reads.{ContactPlanDays, PlanApproval}
@@ -92,7 +92,7 @@ defmodule Cadence.Reads.PlanCoverageAttention do
     do: %{open?: true, state: nil, plan: nil, summary: nil, booking: nil}
 
   defp coverage(org, mission, %{plan: summary}, now) do
-    {:ok, plan, _version} = ContactPlans.fetch(org, mission, summary.id)
+    {:ok, plan, _version} = PlanRecords.fetch_plan(org, mission, summary.id)
 
     derived =
       ControlContacts.plan_state(org, mission, plan.contact_plan_id, summary.state, now: now)

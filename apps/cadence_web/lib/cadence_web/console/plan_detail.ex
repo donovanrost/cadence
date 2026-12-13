@@ -4,8 +4,8 @@ defmodule CadenceWeb.Console.PlanDetail do
   send-back), so they all carry the same keys. Contract: docs/apogee/api/scheduling.md.
   """
 
+  alias Cadence.Management.SkippedPasses
   alias Cadence.Control.ContactPlanning
-  alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Reads.PlanRepairHeader
 
   @doc """
@@ -38,7 +38,7 @@ defmodule CadenceWeb.Console.PlanDetail do
   # approver sends back and when the set next changes. One call to the domain's rule.
   defp expired(conn, plan),
     do:
-      PlanRecords.skipped_passes_for_read(
+      SkippedPasses.for_read(
         org_id(conn),
         mission_id(conn),
         plan.id,

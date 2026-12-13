@@ -16,8 +16,7 @@ defmodule Cadence.Reads.OrganizationAudit do
 
   alias Cadence.Data.Alarms.Queries, as: Alarms
   alias Cadence.Management.Configuration
-  alias Cadence.Management.ContactPlanning.ContactPlanApprovals
-  alias Cadence.Management.ContactPlanning.ContactPlans
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Management.Dashboards
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth
@@ -139,11 +138,11 @@ defmodule Cadence.Reads.OrganizationAudit do
 
   defp plan_events(organization_id, mission_id) do
     organization_id
-    |> ContactPlans.list(mission_id)
+    |> PlanRecords.list_plans(mission_id)
     |> Enum.take(@plan_cap)
     |> Enum.flat_map(fn {plan, _version} ->
       organization_id
-      |> ContactPlanApprovals.list(mission_id, plan.contact_plan_id)
+      |> PlanRecords.list_plan_approvals(mission_id, plan.contact_plan_id)
       |> Enum.map(fn approval ->
         event(
           "contacts",

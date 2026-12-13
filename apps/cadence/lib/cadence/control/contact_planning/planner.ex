@@ -200,18 +200,6 @@ defmodule Cadence.Control.ContactPlanning.Planner do
     PlanRecords.list_planning_snapshots(organization_id, mission_id, run_id)
   end
 
-  defdelegate list_runs_page(organization_id, mission_id, requirement_id, page),
-    to: PlanRecords,
-    as: :list_planning_runs_page
-
-  defdelegate list_searches_page(organization_id, mission_id, run_id, page),
-    to: PlanRecords,
-    as: :list_planning_searches_page
-
-  defdelegate list_snapshots_page(organization_id, mission_id, run_id, page),
-    to: PlanRecords,
-    as: :list_planning_snapshots_page
-
   defp fetch_requirement(organization_id, mission_id, requirement_id) do
     case PlanRecords.planning_basis(organization_id, mission_id, %PlanningBasis.Query{
            requirements: {:ids, [requirement_id]}

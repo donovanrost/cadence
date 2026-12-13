@@ -9,30 +9,34 @@ defmodule Cadence.Reads.PlanningSetup do
   that day (previewed from each template's schedule; nothing is materialized).
   """
 
-  alias Cadence.Management.ContactRequirements.{
-    ContactRequirements,
-    ContactRequirementTemplates,
-    TemplateTargets
-  }
-
-  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
+  alias Cadence.Management.ContactPlanning.Contracts.PlanningBasis
+  alias Cadence.Management.ContactRequirements
+  alias Cadence.Reads.RequirementList
 
   alias Cadence.Management.Spacecraft
 
   @spec setup(binary(), binary()) :: map()
   def setup(organization_id, mission_id) do
     policy =
-      case FleetPlanningPolicies.fetch_active(organization_id, mission_id) do
-        {:ok, policy, version} -> %{id: policy.fleet_planning_policy_id, version: version.version}
-        _none -> nil
+      case PlanRecords.planning_basis(organization_id, mission_id, %PlanningBasis.Query{
+             policy: :active
+           }) do
+        {:ok, %{policy: version}} ->
+          %{id: version.fleet_planning_policy_id, version: version.version}
+
+        _none ->
+          nil
       end
 
     requirements =
-      length(ContactRequirements.list(organization_id, mission_id, lifecycle_state: :active))
+      length(RequirementList.list(organization_id, mission_id, lifecycle_state: :active))
 
     templates =
       length(
-        ContactRequirementTemplates.list(organization_id, mission_id, lifecycle_state: :active)
+        ContactRequirements.list_requirement_templates(organization_id, mission_id,
+          lifecycle_state: :active
+        )
       )
 
     missing =
@@ -63,14 +67,18 @@ defmodule Cadence.Reads.PlanningSetup do
   """
   @spec demand_days(binary(), binary(), [Date.t()]) :: %{Date.t() => map()}
   def demand_days(organization_id, mission_id, days) do
-    requirements = ContactRequirements.list(organization_id, mission_id, lifecycle_state: :active)
+    requirements = RequirementList.list(organization_id, mission_id, lifecycle_state: :active)
 
     templates =
       organization_id
-      |> ContactRequirementTemplates.list(mission_id, lifecycle_state: :active)
+      |> ContactRequirements.list_requirement_templates(mission_id, lifecycle_state: :active)
       |> Enum.map(fn {template, version} ->
         {template, version,
-         TemplateTargets.resolve(organization_id, mission_id, version.target_document)}
+         ContactRequirements.resolve_template_targets(
+           organization_id,
+           mission_id,
+           version.target_document
+         )}
       end)
 
     total = length(Spacecraft.list_spacecraft(organization_id, mission_id))
@@ -98,7 +106,7 @@ defmodule Cadence.Reads.PlanningSetup do
         count = (version.requirement_document || %{})["contact_count"] || 1
 
         # The schedule range includes `until`; that occurrence belongs to the next day.
-        for occurrence <- ContactRequirementTemplates.preview_occurrences(version, from, until),
+        for occurrence <- ContactRequirements.preview_template_occurrences(version, from, until),
             DateTime.before?(occurrence, until),
             spacecraft_id <- targets,
             not MapSet.member?(

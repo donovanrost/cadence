@@ -27,6 +27,8 @@ defmodule Cadence.Control.ContactPlanning.PlanApproval do
   the same transaction), described by `SkippedPasses`, never recomputed.
   """
 
+  alias Cadence.Management.SkippedPasses
+  alias Cadence.Management.PlanUpdates
   alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
@@ -74,7 +76,7 @@ defmodule Cadence.Control.ContactPlanning.PlanApproval do
 
   # #278 (F3): once, after the commit, and only for a new approval (not a replay or a refusal).
   defp published({:ok, {:approved, _answer, _version, _sha}} = result, organization_id, mission) do
-    PlanRecords.plan_changed(organization_id, mission)
+    PlanUpdates.changed(organization_id, mission)
     result
   end
 
@@ -194,7 +196,7 @@ defmodule Cadence.Control.ContactPlanning.PlanApproval do
         nil -> nil
       end
 
-    PlanRecords.describe_skipped_passes(organization_id, mission_id, plan_id, version, skipped)
+    SkippedPasses.describe(organization_id, mission_id, plan_id, version, skipped)
   end
 
   # #273: a refusal carries the CURRENT set (the domain's, at the decision's now) and its digest.
@@ -202,7 +204,7 @@ defmodule Cadence.Control.ContactPlanning.PlanApproval do
   defp refusal_details(organization_id, mission_id, plan_id, params, set),
     do: %{
       expired:
-        PlanRecords.describe_skipped_passes(
+        SkippedPasses.describe(
           organization_id,
           mission_id,
           plan_id,

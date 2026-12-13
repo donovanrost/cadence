@@ -14,10 +14,14 @@ defmodule Cadence.Reads.PlanHistory do
   At most #{200} versions and #{500} decisions (newest kept), `truncated` past either.
   """
 
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
+  import Ecto.Query
+
   alias Cadence.Control.ContactPlanning
-  alias Cadence.Management.ContactPlanning.{ContactPlanApprovals, ContactPlans}
+  alias Cadence.Management.ContactPlanning.Store.ContactPlanVersionRow
   alias Cadence.Management.SkippedPasses
   alias Cadence.Platform.Accounts.Contracts.ActorRef
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.{PlanApproval, RequirementLabels}
 
   @max_versions 200
@@ -25,10 +29,10 @@ defmodule Cadence.Reads.PlanHistory do
 
   @spec load(binary(), binary(), binary()) :: {:ok, map()} | {:error, :plan_not_found}
   def load(org, mission, plan_id) do
-    case ContactPlans.fetch(org, mission, plan_id) do
+    case PlanRecords.fetch_plan(org, mission, plan_id) do
       {:ok, _plan, latest} ->
-        versions = ContactPlans.list_versions(org, mission, plan_id)
-        approvals = ContactPlanApprovals.list(org, mission, plan_id)
+        versions = list_versions(org, mission, plan_id)
+        approvals = PlanRecords.list_plan_approvals(org, mission, plan_id)
         rounds = ContactPlanning.plan_submissions(org, mission, plan_id)
         shown_versions = Enum.take(versions, @max_versions)
         names = actor_names(org, shown_versions, rounds, approvals)
@@ -196,5 +200,18 @@ defmodule Cadence.Reads.PlanHistory do
       %{kind: "service", id: ^id} = actor -> %{actor | kind: "service_identity"}
       _unidentified -> %{kind: "system", id: nil, name: nil}
     end
+  end
+
+  # Moved here from the plan store (Z1-S5c): only this screen asks, and Reads may read plan rows.
+  defp list_versions(organization_id, mission_id, plan_id) do
+    ContactPlanVersionRow
+    |> where(
+      [version],
+      version.organization_id == ^organization_id and version.mission_id == ^mission_id and
+        version.contact_plan_id == ^plan_id
+    )
+    |> order_by([version], desc: version.version)
+    |> Repo.all()
+    |> Enum.map(&ContactPlanVersionRow.to_domain/1)
   end
 end

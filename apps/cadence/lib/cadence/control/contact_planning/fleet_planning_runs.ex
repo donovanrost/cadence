@@ -3,6 +3,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanningRuns do
 
   import Ecto.Query
 
+  alias Cadence.Management.PlanUpdates
   alias Cadence.Boundary.Ids
   alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Management.ContactPlanning.Contracts.PlanningBasis
@@ -39,7 +40,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanningRuns do
           {:ok, FleetPlanningRun.t(), [FleetPlanningRunRequirementRef.t()]} | {:error, term()}
   def create(%Scope{} = scope, mission_id, attrs, opts \\ []) do
     create_unpublished(scope, mission_id, attrs, nil, opts)
-    |> PlanRecords.publish_plan_update(scope.organization_id, mission_id)
+    |> PlanUpdates.published(scope.organization_id, mission_id)
   end
 
   @doc "Creates a run from inputs locked and materialized by the reviewed fleet start transaction."
@@ -49,7 +50,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanningRuns do
       when is_list(requirements) do
     if Repo.in_transaction?() do
       create_unpublished(scope, mission_id, attrs, requirements, [])
-      |> PlanRecords.publish_plan_update(scope.organization_id, mission_id)
+      |> PlanUpdates.published(scope.organization_id, mission_id)
     else
       {:error, :fleet_run_transaction_required}
     end
@@ -292,7 +293,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanningRuns do
         opts \\ []
       ) do
     advance_phase_unpublished(scope, mission_id, run_id, expected_phase, next_phase, attrs, opts)
-    |> PlanRecords.publish_plan_update(scope.organization_id, mission_id)
+    |> PlanUpdates.published(scope.organization_id, mission_id)
   end
 
   defp advance_phase_unpublished(
@@ -325,7 +326,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanningRuns do
           {:ok, FleetPlanningRun.t()} | {:error, term()}
   def cancel(%Scope{} = scope, mission_id, run_id, reason, opts \\ []) do
     cancel_unpublished(scope, mission_id, run_id, reason, opts)
-    |> PlanRecords.publish_plan_update(scope.organization_id, mission_id)
+    |> PlanUpdates.published(scope.organization_id, mission_id)
   end
 
   defp cancel_unpublished(%Scope{} = scope, mission_id, run_id, reason, opts) do
@@ -342,7 +343,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanningRuns do
           {:ok, FleetPlanningRun.t()} | {:error, term()}
   def fail(%Scope{} = scope, mission_id, run_id, expected_phase, failure_document, opts \\ []) do
     fail_unpublished(scope, mission_id, run_id, expected_phase, failure_document, opts)
-    |> PlanRecords.publish_plan_update(scope.organization_id, mission_id)
+    |> PlanUpdates.published(scope.organization_id, mission_id)
   end
 
   defp fail_unpublished(
