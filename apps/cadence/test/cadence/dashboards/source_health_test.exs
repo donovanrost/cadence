@@ -24,7 +24,7 @@ defmodule Cadence.Dashboards.SourceHealthTest do
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  alias Cadence.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Sample
 
   @organization_id "org-source-health"
   @mission_id "mission-source-health"

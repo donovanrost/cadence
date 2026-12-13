@@ -87,7 +87,7 @@ defmodule CadenceWeb.Console.MissionChannelTest do
       {:ok, _reply, _socket} =
         subscribe_and_join(c.socket, "mission:" <> c.mission.mission_id, %{})
 
-      event = %Cadence.Limits.Event{
+      event = %Cadence.Data.Limits.Event{
         mission_id: c.mission.mission_id,
         spacecraft_id: "sc-1",
         point_id: "vbat",

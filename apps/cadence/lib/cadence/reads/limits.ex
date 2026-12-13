@@ -9,11 +9,11 @@ defmodule Cadence.Reads.Limits do
   remain, and go with them.
   """
 
-  alias Cadence.Limits.{DefinitionInterval, Event}
-  alias Cadence.Limits.Store
+  alias Cadence.Data.Limits.{DefinitionInterval, Event}
+  alias Cadence.Data.Limits.Store
+  alias Cadence.Data.Telemetry.SourceFilters
   alias Cadence.Reads.AlarmEvents
   alias Cadence.Reads.LimitBands
-  alias Cadence.Telemetry.SourceFilters
 
   @spec latest_state(binary(), binary(), keyword()) :: Event.t() | nil
   def latest_state(mission_id, point_id, opts \\ [])

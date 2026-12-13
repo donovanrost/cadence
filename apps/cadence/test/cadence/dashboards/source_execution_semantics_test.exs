@@ -19,8 +19,8 @@ defmodule Cadence.Dashboards.SourceExecutionSemanticsTest do
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  alias Cadence.Limits.Event
-  alias Cadence.Telemetry.Sample
+  alias Cadence.Data.Limits.Event
+  alias Cadence.Data.Telemetry.Sample
 
   @fixture_dir Path.expand("../../fixtures/dashboards", __DIR__)
 

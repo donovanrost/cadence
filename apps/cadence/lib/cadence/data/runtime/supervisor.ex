@@ -11,7 +11,7 @@ defmodule Cadence.Data.Runtime.Supervisor do
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.{ProfileAcceptor, SessionQualification, SessionReadiness}
 
-  alias Cadence.Telemetry.{CurrentValueStore, HistoryStore, Storage}
+  alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Storage}
 
   def child_spec(opts) do
     composition = root_composition(opts)
@@ -110,7 +110,7 @@ defmodule Cadence.Data.Runtime.Supervisor do
   defp profiler_children(_opts, _policies, %RootComposition{profiler: :disabled}), do: []
 
   defp profiler_children(opts, policies, %RootComposition{} = composition) do
-    [{Cadence.Telemetry.Profiler, profiler_child_opts(opts, policies, composition)}]
+    [{Cadence.Data.Telemetry.Profiler, profiler_child_opts(opts, policies, composition)}]
   end
 
   defp telemetry_backend_children(policies) do

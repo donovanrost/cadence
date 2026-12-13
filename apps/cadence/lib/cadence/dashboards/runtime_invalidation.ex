@@ -181,7 +181,7 @@ defmodule Cadence.Dashboards.RuntimeInvalidation do
       layers: [:source_result, :frame],
       default_cache_policy: :live,
       producer_status: :wired,
-      producer: "Cadence.Telemetry.Storage",
+      producer: "Cadence.Data.Telemetry.Storage",
       notes:
         "Telemetry writes invalidate live source/frame artifacts for affected source identity."
     },
@@ -191,7 +191,7 @@ defmodule Cadence.Dashboards.RuntimeInvalidation do
       layers: [:source_result, :frame],
       default_cache_policy: :snapshot,
       producer_status: :wired,
-      producer: "Cadence.Telemetry.Storage",
+      producer: "Cadence.Data.Telemetry.Storage",
       notes:
         "Telemetry writes invalidate overlapping snapshot artifacts for corrections/backfills."
     },
@@ -201,7 +201,7 @@ defmodule Cadence.Dashboards.RuntimeInvalidation do
       layers: [:source_result, :frame],
       default_cache_policy: nil,
       producer_status: :wired,
-      producer: "Cadence.Telemetry.Storage.ObservationIdentityStates",
+      producer: "Cadence.Data.Telemetry.Storage.ObservationIdentityStates",
       notes:
         "Observation identity state changes invalidate source/frame artifacts whose revision badges depend on the affected identity."
     },

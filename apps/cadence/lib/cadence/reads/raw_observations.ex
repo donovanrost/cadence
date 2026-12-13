@@ -19,9 +19,9 @@ defmodule Cadence.Reads.RawObservations do
   `revision` is the row's revision number where the backend stores it (QuestDB), else `null`.
   """
 
+  alias Cadence.Data.Telemetry.{EffectiveSelection, HistoryStore, Sample, Storage}
   alias Cadence.Reads.Dashboards.ExplorationSampleValue
   alias Cadence.Reads.EntityNames
-  alias Cadence.Telemetry.{EffectiveSelection, HistoryStore, Sample, Storage}
 
   @default_limit 100
   @max_limit 200

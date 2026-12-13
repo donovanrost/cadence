@@ -47,7 +47,7 @@ Examples:
 
 The main current example is:
 
-- [`Cadence.Telemetry.CurrentValueStore`](../../apps/cadence/lib/cadence/telemetry/current_value_store.ex)
+- [`Cadence.Data.Telemetry.CurrentValueStore`](../../apps/cadence/lib/cadence/telemetry/current_value_store.ex)
 
 The default backend is ETS, which is hot-path safe and optimized for latest
 value reads.

@@ -1,7 +1,7 @@
-defmodule Cadence.Telemetry.Storage.QuestDB.ObservationReaderTest do
+defmodule Cadence.Data.Telemetry.Storage.QuestDB.ObservationReaderTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Telemetry.Storage.QuestDB.ObservationReader
+  alias Cadence.Data.Telemetry.Storage.QuestDB.ObservationReader
 
   test "builds canonical history query with tenant and source filters" do
     from_receipt = ~U[2026-06-17 12:00:00Z]

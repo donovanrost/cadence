@@ -21,8 +21,9 @@ defmodule Cadence.TestSupport.QuestDBCase do
 
   import ExUnit.Callbacks, only: [on_exit: 1]
 
+  alias Cadence.Data.Telemetry.Storage.QuestDB.{RestClient, SchemaMigrator, SQL}
+  alias Cadence.Data.Telemetry.Storage.Writers.QuestDB
   alias Cadence.OutageTelemetryWriter
-  alias Cadence.Telemetry.Storage.QuestDB.{RestClient, SchemaMigrator, SQL}
   alias Cadence.Telemetry.Storage.Writers
   alias Cadence.TestSupport.TCPContactFixture
 
@@ -43,10 +44,10 @@ defmodule Cadence.TestSupport.QuestDBCase do
 
     # The runtime took its storage policy at boot (the test writer), so writes are switched
     # through that writer's delegate; the history store is read per call, from the env.
-    OutageTelemetryWriter.delegate(Cadence.Telemetry.Storage.Writers.QuestDB)
+    OutageTelemetryWriter.delegate(QuestDB)
 
     Application.put_env(:cadence, :telemetry_history_store,
-      module: Cadence.Telemetry.HistoryStore.QuestDB,
+      module: Cadence.Data.Telemetry.HistoryStore.QuestDB,
       realm: :flight,
       data_source_id: Keyword.get(storage, :data_source_id, "managed_questdb_primary")
     )
@@ -117,7 +118,7 @@ defmodule Cadence.TestSupport.QuestDBCase do
   """
   @spec write_observations!([map()], keyword()) :: :ok
   def write_observations!(envelopes, opts \\ []) when is_list(envelopes) and is_list(opts) do
-    case Writers.QuestDB.persist_envelopes(envelopes, opts) do
+    case QuestDB.persist_envelopes(envelopes, opts) do
       :ok -> :ok
       {:error, reason} -> raise "QuestDB write failed: #{inspect(reason)}"
     end

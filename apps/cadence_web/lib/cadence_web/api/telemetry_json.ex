@@ -2,10 +2,10 @@ defmodule CadenceWeb.API.TelemetryJSON do
   @moduledoc "Telemetry and data-plane ingress response serialization boundary."
 
   alias Cadence.ApplicationDispatch.{DispatchDecision, WorkItem}
+  alias Cadence.Data.Telemetry.Sample
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Protocol.{PacketRecord, ProtocolAnomaly, TransferFrameRecord}
-  alias Cadence.Telemetry.Sample
 
   @spec telemetry_sample(Sample.t()) :: map()
   def telemetry_sample(%Sample{} = sample) do

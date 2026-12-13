@@ -4,10 +4,12 @@ defmodule Cadence.TestSupport.ObservationIdentityFixtures do
   (the first-seen rule, 11-17).
   """
 
+  alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Storage.{ObservationEnvelope, WriteContext}
+
+  alias Cadence.Data.Telemetry.Storage.ObservationIdentityStates.TelemetryObservationIdentityStateRow
+
   alias Cadence.Platform.Repo
-  alias Cadence.Telemetry.Sample
-  alias Cadence.Telemetry.Storage.{ObservationEnvelope, WriteContext}
-  alias Cadence.Telemetry.Storage.ObservationIdentityStates.TelemetryObservationIdentityStateRow
 
   @doc "An envelope as the storage path builds it. Overrides: any context or sample field."
   @spec envelope(keyword()) :: ObservationEnvelope.t()

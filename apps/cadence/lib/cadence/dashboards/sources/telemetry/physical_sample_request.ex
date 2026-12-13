@@ -14,7 +14,7 @@ defmodule Cadence.Dashboards.Sources.Telemetry.PhysicalSampleRequest do
   }
 
   alias Cadence.Dashboards.Sources.Telemetry.FrameContext
-  alias Cadence.Telemetry.PhysicalSampleQuery
+  alias Cadence.Data.Telemetry.PhysicalSampleQuery
 
   @scope_fields [:mission_id, :spacecraft_id, :source_endpoint_id]
   @filter_fields [:mission_ids, :spacecraft_ids, :source_endpoint_ids]

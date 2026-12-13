@@ -9,7 +9,7 @@ defmodule Cadence.Dashboards.Sources.Limits.FrameMetadata do
 
   alias Cadence.Dashboards.{DataLinks, PlannedSourceRequest}
   alias Cadence.Dashboards.Sources.Limits.RecomputedAnalysis
-  alias Cadence.Limits.{DefinitionInterval, Event}
+  alias Cadence.Data.Limits.{DefinitionInterval, Event}
 
   @spec latest(
           PlannedSourceRequest.t(),

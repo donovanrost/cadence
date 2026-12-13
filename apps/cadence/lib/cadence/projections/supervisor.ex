@@ -33,7 +33,7 @@ defmodule Cadence.Projections.Supervisor do
 
     children =
       [
-        {Cadence.Telemetry.RuntimeHealth, runtime_health_child_opts(opts, composition)},
+        {Cadence.Data.Telemetry.RuntimeHealth, runtime_health_child_opts(opts, composition)},
         {Cadence.Projections.RuntimeFactConsumer,
          fact_consumer_opts(
            opts,

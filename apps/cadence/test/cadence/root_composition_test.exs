@@ -11,7 +11,7 @@ defmodule Cadence.RootCompositionTest do
     assert_raise ArgumentError, ~r/needs the Postgres protocol record archive/, fn ->
       RootComposition.new!(
         record_archive_config: [module: Cadence.Protocol.RecordArchive.FileSystem],
-        current_value_store_config: [module: Cadence.Telemetry.CurrentValueStore.Postgres]
+        current_value_store_config: [module: Cadence.Data.Telemetry.CurrentValueStore.Postgres]
       )
     end
   end
@@ -167,14 +167,14 @@ defmodule Cadence.RootCompositionTest do
         base_path: addresses.record_path
       ],
       current_value_store_config: [
-        module: Cadence.Telemetry.CurrentValueStore.ETS,
+        module: Cadence.Data.Telemetry.CurrentValueStore.ETS,
         name: addresses.current_store,
         child_id: addresses.current_child_id,
         table_name: addresses.current_table
       ],
-      telemetry_storage_config: [writer: Cadence.Telemetry.Storage.Writers.Noop],
+      telemetry_storage_config: [writer: Cadence.Data.Telemetry.Storage.Writers.Noop],
       history_store_config: [
-        module: Cadence.Telemetry.HistoryStore.ETS,
+        module: Cadence.Data.Telemetry.HistoryStore.ETS,
         name: addresses.history_store,
         child_id: addresses.history_child_id,
         table_name: addresses.history_table,

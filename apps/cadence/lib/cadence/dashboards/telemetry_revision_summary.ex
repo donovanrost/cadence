@@ -8,8 +8,8 @@ defmodule Cadence.Dashboards.TelemetryRevisionSummary do
   """
 
   alias Cadence.Dashboards.DataLinks
-  alias Cadence.Telemetry.ObservationIdentityDependency
-  alias Cadence.Telemetry.Storage.ObservationIdentityState
+  alias Cadence.Data.Telemetry.ObservationIdentityDependency
+  alias Cadence.Data.Telemetry.Storage.ObservationIdentityState
 
   @validity_states [:canonical, :duplicate, :conflict, :superseded, :advisory]
 

@@ -1,6 +1,6 @@
 defmodule Cadence.Data.Runtime.TransportSession do
   @moduledoc false
-  alias Cadence.ActionRequests.ProviderRequest
+  alias Cadence.Data.ActionRequests.ProviderRequest
   alias Cadence.Data.Runtime.{RecoveryExchange, SessionReadiness, TimerService, TransportRecords}
   alias Cadence.Platform.ContentHash
   alias Cadence.ProviderAdapters

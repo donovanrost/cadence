@@ -18,7 +18,7 @@ defmodule Cadence.Data.Runtime.RelayLivenessTest do
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.{MissionCoordinator, PartitionKey, PartitionOwner, Persistence}
 
-  alias Cadence.Alarms.EpisodeRow
+  alias Cadence.Data.Alarms.EpisodeRow
   alias Cadence.Data.Runtime.RelayHandoff
   alias Cadence.Data.Runtime.RelayHandoff.Breaker
   alias CCSDS.Core.SDUOctets

@@ -30,7 +30,7 @@ defmodule Cadence.Data.Runtime.PathCoordinator do
     UplinkAdmission
   }
 
-  alias Cadence.Telemetry.{CurrentValueStore, Profiler, Storage}
+  alias Cadence.Data.Telemetry.{CurrentValueStore, Profiler, Storage}
 
   @type state :: %{
           process_namespace: ProcessNamespace.t(),

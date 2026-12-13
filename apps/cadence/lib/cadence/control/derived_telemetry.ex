@@ -6,8 +6,8 @@ defmodule Cadence.Control.DerivedTelemetry do
   definitions so data-plane execution never queries management state.
   """
 
-  alias Cadence.DerivedTelemetry, as: DataDerivedTelemetry
-  alias Cadence.DerivedTelemetry.Run
+  alias Cadence.Data.DerivedTelemetry, as: DataDerivedTelemetry
+  alias Cadence.Data.DerivedTelemetry.Run
   alias Cadence.Governance
 
   @spec evaluate(binary(), keyword()) :: {:ok, Run.t()} | {:error, term()}

@@ -10,6 +10,7 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
 
   alias Cadence.Control.DataSources, as: DataSourceControl
   alias Cadence.Dashboards.{PlannedSourceRequest, SourceRegistry}
+  alias Cadence.Data.Telemetry.Sample
   alias Cadence.Flight.DataSources.{DataBinding, DataSource, SourceCredentialMaterial}
   alias Cadence.Management.DataSources
   alias Cadence.Management.DataSources.Credentials, as: SourceCredentials
@@ -19,9 +20,8 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Organizations.Organization
   alias Cadence.Platform.Repo
-  alias Cadence.Telemetry.Sample
 
-  alias Cadence.Telemetry.Storage.{
+  alias Cadence.Data.Telemetry.Storage.{
     ObservationEnvelope,
     QuestDB.ObservationReader,
     QuestDB.ObservationWriter,

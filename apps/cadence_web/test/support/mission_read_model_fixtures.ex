@@ -6,8 +6,9 @@ defmodule CadenceWeb.MissionReadModelFixtures do
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Contacts.{Path, RealizedContact, ScheduledContact, TransportBinding}
+  alias Cadence.Data.Limits
+  alias Cadence.Data.Limits.Definition, as: LimitDefinition
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Limits.Definition, as: LimitDefinition
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.Platform.Missions
@@ -225,8 +226,8 @@ defmodule CadenceWeb.MissionReadModelFixtures do
                []
              )
 
-    assert {:ok, ^counter_limit} = Cadence.Limits.persist_limit_definition(counter_limit)
-    assert {:ok, ^voltage_limit} = Cadence.Limits.persist_limit_definition(voltage_limit)
+    assert {:ok, ^counter_limit} = Limits.persist_limit_definition(counter_limit)
+    assert {:ok, ^voltage_limit} = Limits.persist_limit_definition(voltage_limit)
 
     assert {:ok, _scheduled_contact} =
              Cadence.Contacts.persist_scheduled_contact(organization_id, scheduled_contact)
@@ -245,7 +246,7 @@ defmodule CadenceWeb.MissionReadModelFixtures do
              )
 
     assert {:ok, _mission} = Missions.fetch_mission(organization_id, mission_id)
-    assert {:ok, limit_run} = Cadence.Limits.evaluate(mission_id, [])
+    assert {:ok, limit_run} = Limits.evaluate(mission_id, [])
     assert limit_run.status == :completed
   end
 

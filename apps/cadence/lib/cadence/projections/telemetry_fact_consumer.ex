@@ -5,9 +5,9 @@ defmodule Cadence.Projections.TelemetryFactConsumer do
 
   require Logger
 
+  alias Cadence.Data.Telemetry.{Facts, ObservationIdentitySelectionChanged}
   alias Cadence.Platform.EventBus
   alias Cadence.Projections.TelemetryLatestValues
-  alias Cadence.Telemetry.{Facts, ObservationIdentitySelectionChanged}
 
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do

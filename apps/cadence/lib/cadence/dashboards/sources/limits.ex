@@ -21,10 +21,10 @@ defmodule Cadence.Dashboards.Sources.Limits do
   alias Cadence.Dashboards.Sources.Limits.QueryContext
   alias Cadence.Dashboards.Sources.Limits.RecomputedAnalysis
   alias Cadence.Dashboards.Sources.Limits.RequestPolicy
-  alias Cadence.Limits.{DefinitionInterval, Event}
+  alias Cadence.Data.Limits.{DefinitionInterval, Event}
+  alias Cadence.Data.Telemetry.Sample
   alias Cadence.Reads.Limits, as: LimitReads
   alias Cadence.Reads.Telemetry, as: TelemetryReads
-  alias Cadence.Telemetry.Sample
 
   @supported_products [:latest_state, :event_history, :definition_intervals, :analysis_buckets]
   @default_event_limit 1_000

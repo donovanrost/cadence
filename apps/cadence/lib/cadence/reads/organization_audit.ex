@@ -14,9 +14,9 @@ defmodule Cadence.Reads.OrganizationAudit do
   is empty; it stays so the console can say when a source is absent.
   """
 
-  alias Cadence.Alarms.Queries, as: Alarms
   alias Cadence.Configuration.Status
   alias Cadence.Dashboards.ConfigAudit
+  alias Cadence.Data.Alarms.Queries, as: Alarms
   alias Cadence.Management.{Contacts, DataSources}
   alias Cadence.Platform.Accounts.{MemberNames, MembershipAdministration}
   alias Cadence.Platform.Auth

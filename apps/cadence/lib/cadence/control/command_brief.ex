@@ -25,11 +25,11 @@ defmodule Cadence.Control.CommandBrief do
   alias Cadence.Commanding.Groups.GroupStore
   alias Cadence.Commanding.{ReleaseTargetGuard, RequestValidation}
   alias Cadence.Contacts
+  alias Cadence.Data.Telemetry.{CurrentValueStore, LatestProjectionOrder}
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.MissionModels
   alias Cadence.Platform.Auth.Scope
   alias Cadence.SourceEndpoints
-  alias Cadence.Telemetry.{CurrentValueStore, LatestProjectionOrder}
 
   @prior_limit 5
   @default_targets 40

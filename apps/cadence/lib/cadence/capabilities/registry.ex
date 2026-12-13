@@ -7,7 +7,7 @@ defmodule Cadence.Capabilities.Registry do
   alias Cadence.Capabilities.TransportExtensions.{HeartbeatMonitor, UplinkGateway}
   alias Cadence.Capability.{DefinitionRegistry, Descriptor, ValidationContext}
   alias Cadence.Capability.Dispatch.{BindingRule, CapabilityInstance}
-  alias Cadence.Telemetry.Handlers.DefinitionBoundTelemetryHandler
+  alias Cadence.Data.Telemetry.Handlers.DefinitionBoundTelemetryHandler
 
   @type t :: %{required(atom()) => module()}
 

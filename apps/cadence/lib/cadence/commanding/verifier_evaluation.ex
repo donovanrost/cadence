@@ -8,7 +8,7 @@ defmodule Cadence.Commanding.VerifierEvaluation do
 
   alias Cadence.Catalog.Command.MatchCriteria
   alias Cadence.Commanding.CommandVerifierInstance
-  alias Cadence.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Sample
 
   @spec evaluate_samples(CommandVerifierInstance.t(), [Sample.t()]) ::
           CommandVerifierInstance.t() | nil

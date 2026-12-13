@@ -66,7 +66,7 @@ is kept for the shift report.
 
 ## 2. Transitions (hooks)
 
-All of this lives in `Cadence.Alarms.Episodes.record/2`, a pure-ish function that takes the
+All of this lives in `Cadence.Data.Alarms.Episodes.record/2`, a pure-ish function that takes the
 previous and next subject state and returns Multi steps.
 
 | Previous → next | Effect |
@@ -143,7 +143,7 @@ episodes.
 
 ## 5. Placement and migration
 
-- `L/alarms/` (`Cadence.Alarms`, `Cadence.Alarms.Episodes`, rows), classified as **telemetry
+- `L/alarms/` (`Cadence.Alarms`, `Cadence.Data.Alarms.Episodes`, rows), classified as **telemetry
   context, data plane** (new entries in `@context_paths` and `@domain_plane_paths`). The callers in
   `limits/` and `semantic_observations/` are in the same context and plane. The row-guard owner
   list gets `alarms/`.

@@ -35,7 +35,7 @@ defmodule Cadence.Contacts.ContactSettler do
   alias Cadence.Contacts.Scheduler
   alias Cadence.Control.Contacts, as: Runtime
   alias Cadence.Control.ProcessNamespace
-  alias Cadence.Telemetry.Storage, as: TelemetryStorage
+  alias Cadence.Data.Telemetry.Storage, as: TelemetryStorage
 
   @doc "The settlers' supervisor, a child of the control root supervisor."
   @spec supervisor_name(ProcessNamespace.t()) :: GenServer.name()

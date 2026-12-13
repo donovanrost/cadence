@@ -3,8 +3,8 @@ defmodule Cadence.Data.Runtime.TimerService do
   Partition-owned timer state for managed applications.
   """
 
-  alias Cadence.ActionRequests.{CancelTimer, ScheduleTimer}
   alias Cadence.Boundary.Ids
+  alias Cadence.Data.ActionRequests.{CancelTimer, ScheduleTimer}
   alias Cadence.Data.Runtime.Clock
 
   @type timer_entry :: %{

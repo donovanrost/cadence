@@ -1,6 +1,7 @@
 defmodule Cadence.Reads.MissionEventsRuntimeTest do
   use Cadence.RuntimeCase, async: false
 
+  alias Cadence.Data.Limits
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Platform.Missions
 
@@ -12,9 +13,9 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
   }
 
   alias Cadence.Contacts.{Path, ScheduledContact}
+  alias Cadence.Data.Limits.Definition, as: LimitDefinition
   alias Cadence.Data.Runtime
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Limits.Definition, as: LimitDefinition
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Repo
   alias Cadence.Projections.MissionEvents
@@ -98,14 +99,14 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
                []
              )
 
-    assert {:ok, ^limit_definition} = Cadence.Limits.persist_limit_definition(limit_definition)
+    assert {:ok, ^limit_definition} = Limits.persist_limit_definition(limit_definition)
 
     assert {:ok, _result} =
              Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
                raw_evidence_fixture(mission_id, 42, 1, 30, 1_700_060_100)
              )
 
-    assert {:ok, limit_run} = Cadence.Limits.evaluate(mission_id)
+    assert {:ok, limit_run} = Limits.evaluate(mission_id)
     assert limit_run.status == :completed
 
     mission_events = MissionEventReads.list_for_mission(organization_id, mission_id, limit: 10)

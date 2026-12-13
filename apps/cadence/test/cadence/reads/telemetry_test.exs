@@ -5,9 +5,9 @@ defmodule Cadence.Reads.TelemetryTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
+  alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Telemetry.PacketDefinition
-  alias Cadence.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.TestSupport.TelemetryPersistencePolicies
 
   setup do

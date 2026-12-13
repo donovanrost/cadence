@@ -4,8 +4,8 @@ defmodule Cadence.Data.Runtime.PartitionOwner.DerivedSamples do
   shares its trigger's time, identity ref and (#1078 E1a) origin.
   """
 
+  alias Cadence.Data.Telemetry.Sample
   alias Cadence.Semantics.Update
-  alias Cadence.Telemetry.Sample
 
   @doc """
   The origin of each sample of a batch, by sample id: a derived value takes its trigger's (#1078

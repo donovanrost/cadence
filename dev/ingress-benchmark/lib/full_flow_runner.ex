@@ -7,6 +7,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact}
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.MissionRuntimeSpec
+  alias Cadence.Data.Telemetry.Profiler
   alias Cadence.IngressBenchmark.{EphemeralIngressArchive, EphemeralProtocolRecordArchive}
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Missions.Mission
@@ -15,7 +16,6 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
   alias Cadence.Platform.Repo
   alias Cadence.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
   alias Cadence.Spacecraft
-  alias Cadence.Telemetry.Profiler
   alias CadenceSimulator.IngressBenchmark.{Manifest, Preflight}
 
   @manifest_path "/benchmark/config/run-manifest.yaml"
@@ -278,14 +278,14 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
     )
 
     Application.put_env(:cadence, :telemetry_storage,
-      writer: Cadence.Telemetry.Storage.Writers.Noop,
+      writer: Cadence.Data.Telemetry.Storage.Writers.Noop,
       realm: :flight,
       data_source_id: "ingress_benchmark",
       binding_id: "ingress_benchmark"
     )
 
     Application.put_env(:cadence, :telemetry_current_value_store,
-      module: Cadence.Telemetry.CurrentValueStore.ETS
+      module: Cadence.Data.Telemetry.CurrentValueStore.ETS
     )
   end
 

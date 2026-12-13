@@ -1,4 +1,4 @@
-defmodule Cadence.Telemetry.Storage.QuestDB.RetentionQuestDBTest do
+defmodule Cadence.Data.Telemetry.Storage.QuestDB.RetentionQuestDBTest do
   @moduledoc """
   The retention against a REAL QuestDB (#693): it pins what the unit tests take on faith from the
   docs, namely `table_partitions`' column names, `maxTimestamp`'s format, `active`, and the
@@ -11,9 +11,9 @@ defmodule Cadence.Telemetry.Storage.QuestDB.RetentionQuestDBTest do
 
   import Cadence.TestSupport.QuestDBCase
 
-  alias Cadence.Telemetry.Sample
-  alias Cadence.Telemetry.Storage.{ObservationEnvelope, WriteContext}
-  alias Cadence.Telemetry.Storage.QuestDB.{RestClient, Retention}
+  alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Storage.{ObservationEnvelope, WriteContext}
+  alias Cadence.Data.Telemetry.Storage.QuestDB.{RestClient, Retention}
 
   @moduletag :questdb
 

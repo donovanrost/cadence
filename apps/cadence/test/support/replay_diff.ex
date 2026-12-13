@@ -13,8 +13,8 @@ defmodule Cadence.ReplayDiff do
 
   alias Cadence.Control.Replay.Store, as: ReplayStore
   alias Cadence.Control.Replay.Store.ReplayTelemetrySampleRow
+  alias Cadence.Data.Telemetry.SampleRecords
   alias Cadence.Platform.Repo
-  alias Cadence.Telemetry.SampleRecords
 
   @type report :: %{
           replay_run_id: binary(),

@@ -6,10 +6,10 @@ defmodule CadenceSimulator.CoordinatorTest do
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact}
   alias Cadence.Data.Runtime
+  alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
-  alias Cadence.Telemetry.SampleRecords.TelemetrySampleRow
   alias CadenceSimulator.Coordinator
   alias CadenceSimulator.Providers.DatabaseDynamics
 

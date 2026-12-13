@@ -7,7 +7,7 @@ defmodule Cadence.Reads.AlarmEvents do
 
   A point is its catalog point (`PointCatalog`); its parameter is what the alarm tables key on (a
   point the catalog does not map is its own parameter). A state or transition becomes a
-  `Cadence.Limits.Event` the frame builders already read:
+  `Cadence.Data.Limits.Event` the frame builders already read:
 
     * `normalized_state` is the alarm level: critical `:red`, caution `:yellow`, normal `:green`;
       a state that raises and clears nothing (`disabled`, `unknown`) is not an event.
@@ -19,12 +19,12 @@ defmodule Cadence.Reads.AlarmEvents do
 
   import Ecto.Query
 
-  alias Cadence.Limits.Event
+  alias Cadence.Data.Limits.Event
+  alias Cadence.Data.Semantics.AlarmLevel
+  alias Cadence.Data.Semantics.Observations.{AlarmTransitionRow, LatestAlarmStateRow}
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Repo
   alias Cadence.Reads.PointParameters
-  alias Cadence.SemanticObservations.{AlarmTransitionRow, LatestAlarmStateRow}
-  alias Cadence.SemanticRuntime.AlarmLevel
 
   @default_limit 100
 

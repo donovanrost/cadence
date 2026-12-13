@@ -16,8 +16,8 @@ defmodule Cadence.Dashboards.RuntimeCacheTest do
   }
 
   alias Cadence.Dashboards.Sources.Telemetry.RevisionState
+  alias Cadence.Data.Telemetry.Sample
   alias Cadence.DataSources.SourceWatermark
-  alias Cadence.Telemetry.Sample
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

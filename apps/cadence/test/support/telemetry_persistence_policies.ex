@@ -2,18 +2,18 @@ defmodule Cadence.TestSupport.TelemetryPersistencePolicies do
   @moduledoc false
 
   alias Cadence.Data.Runtime.Persistence
+  alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Storage}
   alias Cadence.IngressArchive
   alias Cadence.Protocol.RecordArchive
-  alias Cadence.Telemetry.{CurrentValueStore, HistoryStore, Storage}
 
   def postgres(opts \\ []) do
     current_value_store =
-      CurrentValueStore.policy(module: Cadence.Telemetry.CurrentValueStore.Postgres)
+      CurrentValueStore.policy(module: Cadence.Data.Telemetry.CurrentValueStore.Postgres)
 
     telemetry_storage =
       Storage.policy(
         [
-          writer: Cadence.Telemetry.Storage.Writers.PostgresReadModel,
+          writer: Cadence.Data.Telemetry.Storage.Writers.PostgresReadModel,
           organization_id: Keyword.get(opts, :organization_id, "org-test"),
           realm: Keyword.get(opts, :realm, :flight),
           data_source_id: Keyword.get(opts, :data_source_id, "managed_questdb_primary"),
@@ -27,7 +27,7 @@ defmodule Cadence.TestSupport.TelemetryPersistencePolicies do
 
     history_store =
       HistoryStore.policy(
-        [module: Cadence.Telemetry.HistoryStore.Postgres],
+        [module: Cadence.Data.Telemetry.HistoryStore.Postgres],
         storage_policy: telemetry_storage
       )
 

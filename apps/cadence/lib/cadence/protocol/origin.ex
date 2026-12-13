@@ -12,7 +12,7 @@ defmodule Cadence.Protocol.Origin do
 
   Where it is kept: on the archived packet, as `PacketRecord.provenance.origin`, only `stored/1` of
   it (`v`, `kind`, `relay`: the rest is the packet's own fields, rebuilt by `rebuild/3`), and, in
-  memory, whole on the sample (`Cadence.Telemetry.Sample.origin`, runtime only) so a later slice can
+  memory, whole on the sample (`Cadence.Data.Telemetry.Sample.origin`, runtime only) so a later slice can
   key per-origin state on it. It is **not** written to the observation store: that row gains
   nothing in E1a, and a sample's origin is read back from its archived packet
   (`Cadence.Reads.SampleOrigin`).

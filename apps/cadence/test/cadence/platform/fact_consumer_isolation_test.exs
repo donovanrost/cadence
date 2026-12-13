@@ -9,11 +9,11 @@ defmodule Cadence.Platform.FactConsumerIsolationTest do
   alias Cadence.Data.Runtime.Facts
   alias Cadence.Data.Runtime.ManagedRecordsPersisted
   alias Cadence.Data.Runtime.ProcessingResultsPersisted
+  alias Cadence.Data.Telemetry.ObservationIdentitySelectionChanged
   alias Cadence.Platform.EventBus
   alias Cadence.Projections.DomainFactConsumer
   alias Cadence.Projections.RuntimeFactConsumer, as: ProjectionsRuntimeFactConsumer
   alias Cadence.Projections.TelemetryFactConsumer
-  alias Cadence.Telemetry.ObservationIdentitySelectionChanged
 
   @bus_names %{
     a: __MODULE__.BusA,
@@ -293,7 +293,7 @@ defmodule Cadence.Platform.FactConsumerIsolationTest do
       committed_at: now
     }
 
-    assert :ok = Cadence.Telemetry.Facts.publish(event_bus, telemetry_fact)
+    assert :ok = Cadence.Data.Telemetry.Facts.publish(event_bus, telemetry_fact)
 
     assert_received {:consumed, ^set, :telemetry, {^mission_id, ^point_id, ^selection_opts}}
   end

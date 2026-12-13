@@ -11,7 +11,7 @@ config :cadence, :job_handlers, %{
   derived_telemetry_evaluation: {Cadence.Control.DerivedTelemetry, :execute_enqueued_run},
   derived_telemetry_latest_value_rebuild:
     {Cadence.Projections.DerivedTelemetryLatestValues, :execute_enqueued_run},
-  telemetry_limit_evaluation: {Cadence.Limits, :execute_enqueued_run},
+  telemetry_limit_evaluation: {Cadence.Data.Limits, :execute_enqueued_run},
   telemetry_latest_limit_state_refresh:
     {Cadence.Projections.TelemetryLatestLimitStates, :execute_enqueued_refresh_run},
   telemetry_latest_limit_state_rebuild:

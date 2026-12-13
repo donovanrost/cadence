@@ -10,8 +10,8 @@ defmodule CadenceWeb.DashboardExecutionDiagnosticsTest do
     RuntimeCache
   }
 
+  alias Cadence.Data.Telemetry.{RuntimeHealth, Sample}
   alias Cadence.Reads.Dashboards.ExecutionDiagnostics
-  alias Cadence.Telemetry.{RuntimeHealth, Sample}
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(

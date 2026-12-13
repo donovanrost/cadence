@@ -12,7 +12,7 @@ defmodule Cadence.Dashboards.Sources.OperationalObservablesFixtures do
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Dashboards.Sources.OperationalObservables
-  alias Cadence.Limits.Event
+  alias Cadence.Data.Limits.Event
   alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
   alias Cadence.SourceEndpoints.SourceEndpoint

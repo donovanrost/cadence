@@ -31,12 +31,12 @@ defmodule Cadence.Platform.RootLifecycleTest do
   }
 
   alias Cadence.Data.Runtime.TransportRecordsPersisted
+  alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Profiler, RuntimeHealth, Sample}
   alias Cadence.IngressArchive
   alias Cadence.IngressJournal.{FileSystem, Identity}
   alias Cadence.Platform.Repo
   alias Cadence.Protocol.RecordArchive
   alias Cadence.RootComposition
-  alias Cadence.Telemetry.{CurrentValueStore, HistoryStore, Profiler, RuntimeHealth, Sample}
 
   @tag :tmp_dir
   test "two composed roots isolate same-identity behavior and survivor lifecycle", %{
@@ -492,14 +492,14 @@ defmodule Cadence.Platform.RootLifecycleTest do
           flush_count: 100
         ],
         current_value_store_config: [
-          module: Cadence.Telemetry.CurrentValueStore.ETS,
+          module: Cadence.Data.Telemetry.CurrentValueStore.ETS,
           name: addresses.current_store,
           child_id: addresses.current_child_id,
           table_name: addresses.current_table
         ],
-        telemetry_storage_config: [writer: Cadence.Telemetry.Storage.Writers.Noop],
+        telemetry_storage_config: [writer: Cadence.Data.Telemetry.Storage.Writers.Noop],
         history_store_config: [
-          module: Cadence.Telemetry.HistoryStore.ETS,
+          module: Cadence.Data.Telemetry.HistoryStore.ETS,
           name: addresses.history_store,
           child_id: addresses.history_child_id,
           table_name: addresses.history_table,

@@ -6,8 +6,8 @@ defmodule Cadence.Reads.FleetStatusLiveAlarmsTest do
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.Data.Semantics.Observations.{FleetAlarms, LatestAlarmStateRow}
   alias Cadence.Reads.FleetStatus
-  alias Cadence.SemanticObservations.{FleetAlarms, LatestAlarmStateRow}
   alias Cadence.Spacecraft
   alias Cadence.SpacecraftStore
 

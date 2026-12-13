@@ -5,12 +5,12 @@ defmodule Cadence.FlightEventHookTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Alarms.EpisodeRow
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.{Compiler, Layer, RuntimePlan}
+  alias Cadence.Data.Alarms.EpisodeRow
   alias Cadence.Data.Runtime.{MissionRuntimeSpec, Persistence}
+  alias Cadence.Data.Semantics.Observations
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.SemanticObservations
   alias Cadence.Semantics.{MonitoringEvaluator, MonitoringPlan, Result, Update}
 
   @org "org-flight-event-hook"
@@ -56,7 +56,7 @@ defmodule Cadence.FlightEventHookTest do
       observation_context: MissionRuntimeSpec.observation_context(spec)
     }
 
-    assert :ok = SemanticObservations.persist_many([prepared])
+    assert :ok = Observations.persist_many([prepared])
     assert %EpisodeRow{context: context} = Repo.one!(EpisodeRow)
     refute Map.has_key?(context, "rule_kind")
   end

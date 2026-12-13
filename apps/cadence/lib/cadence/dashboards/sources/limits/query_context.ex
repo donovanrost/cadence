@@ -19,7 +19,7 @@ defmodule Cadence.Dashboards.Sources.Limits.QueryContext do
   alias Cadence.DataSources.SourceWatermark
 
   alias Cadence.Dashboards.Sources.Limits.RecomputedAnalysis
-  alias Cadence.Limits.{DefinitionInterval, Event}
+  alias Cadence.Data.Limits.{DefinitionInterval, Event}
   alias Cadence.Reads.Limits, as: LimitReads
 
   @default_event_limit 1_000

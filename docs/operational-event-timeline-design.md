@@ -303,7 +303,7 @@ Cadence now has the first durable operational-event spine slice:
   state.
 - `Cadence.Reads.Limits.definition_intervals/3` and `/4` derive dashboard-facing
   limit-definition intervals from canonical `:limit_definition_*` operational
-  events while preserving the existing `Cadence.Limits.DefinitionInterval`
+  events while preserving the existing `Cadence.Data.Limits.DefinitionInterval`
   contract and evidence refs.
 - `Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval` defines the first generic
   interval read model, and `Cadence.Platform.OperationalEvents.binding_set_intervals/2`

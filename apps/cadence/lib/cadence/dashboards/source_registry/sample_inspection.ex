@@ -18,7 +18,7 @@ defmodule Cadence.Dashboards.SourceRegistry.SampleInspection do
 
   alias Cadence.Dashboards.SourceRegistry.{AdapterOptions, AdapterSelection, ExecutionMonitoring}
   alias Cadence.Dashboards.Sources.Telemetry.PhysicalSampleRequest
-  alias Cadence.Telemetry.{PhysicalSampleQuery, Sample}
+  alias Cadence.Data.Telemetry.{PhysicalSampleQuery, Sample}
 
   @doc "Optional source-adapter contract; implementations must enforce stored tenant identity."
   @callback inspect_sample(PhysicalSampleQuery.t(), keyword()) ::

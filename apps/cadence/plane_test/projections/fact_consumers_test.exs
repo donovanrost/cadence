@@ -7,7 +7,7 @@ defmodule Cadence.Projections.FactConsumersTest do
   alias Cadence.Projections.{DomainFactConsumer, RuntimeFactConsumer, TelemetryFactConsumer}
 
   alias Cadence.Data.Runtime.{DownlinkRecordsPersisted, ManagedRecordsPersisted}
-  alias Cadence.Telemetry.ObservationIdentitySelectionChanged
+  alias Cadence.Data.Telemetry.ObservationIdentitySelectionChanged
 
   test "projects committed facts without starting authoritative plane services" do
     assert Process.whereis(Cadence.Management.Supervisor) == nil
@@ -82,7 +82,7 @@ defmodule Cadence.Projections.FactConsumersTest do
       committed_at: now
     }
 
-    assert :ok = Cadence.Telemetry.Facts.publish(telemetry_fact)
+    assert :ok = Cadence.Data.Telemetry.Facts.publish(telemetry_fact)
 
     assert_receive {:refresh_point, "mission-alpha", "HK.counter", opts}
     assert opts[:organization_id] == "org-alpha"

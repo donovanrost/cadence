@@ -1,8 +1,8 @@
 defmodule Cadence.Capabilities.TransportExtensions.UplinkGateway.FOPIntegrationTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.ActionRequests.{CancelTimer, ScheduleTimer, UplinkRequest}
   alias Cadence.Capabilities.{ExecutionContext, TransportExtensions.UplinkGateway}
+  alias Cadence.Data.ActionRequests.{CancelTimer, ScheduleTimer, UplinkRequest}
   alias Cadence.Data.Runtime.PartitionKey
   alias CCSDS.Transport.COP1.CLCW
 

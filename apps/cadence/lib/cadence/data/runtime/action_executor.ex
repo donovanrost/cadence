@@ -3,7 +3,7 @@ defmodule Cadence.Data.Runtime.ActionExecutor do
   Executes platform-owned action requests on behalf of managed capabilities.
   """
 
-  alias Cadence.ActionRequests.{CancelTimer, ProviderRequest, ScheduleTimer, UplinkRequest}
+  alias Cadence.Data.ActionRequests.{CancelTimer, ProviderRequest, ScheduleTimer, UplinkRequest}
   alias Cadence.Data.Runtime.TimerService
 
   @spec execute_many([term()], binary(), TimerService.t()) ::

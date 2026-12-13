@@ -11,9 +11,9 @@ defmodule Cadence.Dashboards.Sources.Telemetry.RevisionState do
     TelemetryRevisionSummary
   }
 
+  alias Cadence.Data.Telemetry.ObservationIdentityDependency
+  alias Cadence.Data.Telemetry.Sample
   alias Cadence.Reads.Telemetry, as: TelemetryReads
-  alias Cadence.Telemetry.ObservationIdentityDependency
-  alias Cadence.Telemetry.Sample
 
   @spec resolve(
           [{Frame.t(), [Sample.t()]}],

@@ -13,12 +13,12 @@ defmodule Cadence.RootComposition do
   alias Cadence.Dashboards.{RuntimeCache, RuntimeComposition, SourceCircuitBreaker}
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.Data.Runtime.{IngressArchiveConsumer, Persistence}
+  alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Storage}
   alias Cadence.IngressArchive
   alias Cadence.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.Platform.Observability
   alias Cadence.Protocol.RecordArchive
   alias Cadence.Reads.MissionHealthSampler
-  alias Cadence.Telemetry.{CurrentValueStore, HistoryStore, Storage}
 
   @enforce_keys [
     :platform_supervisor_name,
@@ -176,7 +176,7 @@ defmodule Cadence.RootComposition do
     profiler_child_opts =
       opts
       |> Keyword.get(:profiler_child_opts, [])
-      |> Keyword.put_new(:name, Cadence.Telemetry.Profiler)
+      |> Keyword.put_new(:name, Cadence.Data.Telemetry.Profiler)
       |> Keyword.put(:ingress_archive_policy, ingress_archive_policy)
       |> Keyword.put(:record_archive_policy, record_archive_policy)
 
@@ -185,7 +185,7 @@ defmodule Cadence.RootComposition do
     runtime_health_child_opts =
       opts
       |> Keyword.get(:runtime_health_child_opts, [])
-      |> Keyword.put_new(:name, Cadence.Telemetry.RuntimeHealth)
+      |> Keyword.put_new(:name, Cadence.Data.Telemetry.RuntimeHealth)
       |> Keyword.put_new(:event_route, :default)
 
     runtime_process_namespace =
@@ -548,7 +548,7 @@ defmodule Cadence.RootComposition do
   # archive writes. Any other pairing fails every latest-value upsert at runtime with a
   # foreign-key violation (qa #36 gate), so refuse it at boot.
   defp ensure_current_values_have_packet_records!(
-         %{backend: Cadence.Telemetry.CurrentValueStore.Postgres},
+         %{backend: Cadence.Data.Telemetry.CurrentValueStore.Postgres},
          %{backend: backend}
        )
        when backend != Cadence.Protocol.RecordArchive.Postgres do

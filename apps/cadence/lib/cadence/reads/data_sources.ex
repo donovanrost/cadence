@@ -6,8 +6,8 @@ defmodule Cadence.Reads.DataSources do
   know which plane owns the authoritative write or projection.
   """
 
+  alias Cadence.Data.Telemetry.Storage, as: TelemetryStorage
   alias Cadence.Projections.DataSources.{Health, Watermarks}
-  alias Cadence.Telemetry.Storage, as: TelemetryStorage
 
   alias Cadence.Management.DataSources, as: Definitions
 

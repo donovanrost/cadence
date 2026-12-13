@@ -5,8 +5,8 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDBTest do
 
   alias Cadence.Management.DataSources
 
+  alias Cadence.Data.Telemetry.Storage.QuestDB.{ObservationReader, ObservationRow}
   alias Cadence.Management.DataSources.Credentials, as: SourceCredentials
-  alias Cadence.Telemetry.Storage.QuestDB.{ObservationReader, ObservationRow}
 
   @timestamp ~U[2026-06-30 12:00:00Z]
   @timestamp_naive ~N[2026-06-30 12:00:00]

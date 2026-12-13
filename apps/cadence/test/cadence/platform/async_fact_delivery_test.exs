@@ -12,9 +12,9 @@ defmodule Cadence.Platform.AsyncFactDeliveryTest do
   alias Cadence.Control.RuntimeFactConsumer, as: ControlRuntimeFactConsumer
   alias Cadence.Data.Runtime.Facts
   alias Cadence.Data.Runtime.ProcessingResultsPersisted
+  alias Cadence.Data.Telemetry.ObservationIdentitySelectionChanged
   alias Cadence.Platform.EventBus
   alias Cadence.Projections.{TelemetryFactConsumer, TelemetryLatestValues}
-  alias Cadence.Telemetry.ObservationIdentitySelectionChanged
 
   @facts 20
 
@@ -138,7 +138,7 @@ defmodule Cadence.Platform.AsyncFactDeliveryTest do
 
   defp publish_selection!(bus, mission_id, point_id) do
     assert :ok =
-             Cadence.Telemetry.Facts.publish(bus, %ObservationIdentitySelectionChanged{
+             Cadence.Data.Telemetry.Facts.publish(bus, %ObservationIdentitySelectionChanged{
                observation_identity_id: "observation-#{point_id}",
                organization_id: "organization-async",
                mission_id: mission_id,

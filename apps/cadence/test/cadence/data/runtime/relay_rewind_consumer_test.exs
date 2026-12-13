@@ -17,7 +17,7 @@ defmodule Cadence.Data.Runtime.RelayRewindConsumerTest do
   import Ecto.Query
   import ExUnit.CaptureLog
 
-  alias Cadence.Alarms.{EpisodeEventRow, EpisodeRow}
+  alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow}
   alias Cadence.Data.Runtime.{IngressJournalConsumer, PartitionKey, PartitionOwner, Persistence}
   alias Cadence.Data.Runtime.{ProviderIngressExecutor, SemanticSnapshotNotifier}
   alias Cadence.Flight.Ingress.RawEvidence

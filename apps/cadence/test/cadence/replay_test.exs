@@ -25,9 +25,9 @@ defmodule Cadence.ReplayTest do
     ManagedTimerEventRow
   }
 
+  alias Cadence.Data.Telemetry.CurrentValueStore.Postgres.TelemetryLatestValueRow
+  alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.Telemetry.CurrentValueStore.Postgres.TelemetryLatestValueRow
-  alias Cadence.Telemetry.SampleRecords.TelemetrySampleRow
 
   alias Cadence.Control.Replay.Store.{
     ReplayDispatchDecisionRow,

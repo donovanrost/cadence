@@ -9,8 +9,8 @@ defmodule Cadence.Data.Runtime.TransportRecords.Send do
   import Ecto.Query
   alias Ecto.Multi
 
-  alias Cadence.ActionRequests.ProviderRequest
   alias Cadence.Boundary.Ids
+  alias Cadence.Data.ActionRequests.ProviderRequest
   alias Cadence.Data.Runtime.{SessionReadiness, TransportActionRequest}
   alias Cadence.Data.Runtime.TransportRecords.TransportActionRequestRow
   alias Cadence.Platform.ContentHash

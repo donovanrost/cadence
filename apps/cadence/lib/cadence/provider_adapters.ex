@@ -3,7 +3,7 @@ defmodule Cadence.ProviderAdapters do
   Runtime lookup and dispatch facade for path-local provider adapters.
   """
 
-  alias Cadence.ActionRequests.ProviderRequest
+  alias Cadence.Data.ActionRequests.ProviderRequest
   alias Cadence.Data.ProcessNamespace
   alias Cadence.ProviderAdapters.Registry, as: ProviderRegistry
 

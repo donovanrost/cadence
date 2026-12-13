@@ -17,8 +17,8 @@ defmodule CadenceWeb.DashboardSharedViewsTest do
     WidgetDef
   }
 
+  alias Cadence.Data.Telemetry.Sample
   alias Cadence.Reads.Dashboards.SharedViews
-  alias Cadence.Telemetry.Sample
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(

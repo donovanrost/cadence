@@ -4,6 +4,8 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
   alias Cadence.Data.Runtime.Persistence, as: RuntimePersistence
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
+  alias Cadence.Data.Telemetry.{CurrentValueStore, Storage}
+  alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressArchive
   alias Cadence.IngressArchive.FileSystem, as: IngressArchiveFileSystem
@@ -16,9 +18,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
   alias Cadence.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
-  alias Cadence.Telemetry.{CurrentValueStore, Storage}
   alias Cadence.Telemetry.PacketDefinition
-  alias Cadence.Telemetry.SampleRecords.TelemetrySampleRow
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation
 
@@ -32,7 +32,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
     persistence_policy =
       filesystem_persistence_policy(ingress_base_path, protocol_base_path,
         current_value_store: Cadence.TestSupport.LazyCurrentValueStore,
-        telemetry_writer: Cadence.Telemetry.Storage.Writers.Noop,
+        telemetry_writer: Cadence.Data.Telemetry.Storage.Writers.Noop,
         telemetry_storage_opts: [organization_id: "org-test"]
       )
 
@@ -171,7 +171,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
 
     persistence_policy =
       filesystem_persistence_policy(ingress_base_path, protocol_base_path,
-        telemetry_writer: Cadence.Telemetry.Storage.Writers.Noop,
+        telemetry_writer: Cadence.Data.Telemetry.Storage.Writers.Noop,
         telemetry_storage_opts: [organization_id: "org-test"]
       )
 
@@ -528,7 +528,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
           Keyword.get(
             opts,
             :current_value_store,
-            Cadence.Telemetry.CurrentValueStore.Postgres
+            Cadence.Data.Telemetry.CurrentValueStore.Postgres
           )
       )
 
@@ -538,7 +538,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
           Keyword.get(
             opts,
             :telemetry_writer,
-            Cadence.Telemetry.Storage.Writers.PostgresReadModel
+            Cadence.Data.Telemetry.Storage.Writers.PostgresReadModel
           ),
         organization_id: "org-test",
         realm: :flight,

@@ -65,13 +65,13 @@ defmodule Cadence.Platform.Architecture.LegacyRowLedger do
                                 "lib/cadence/contact_planning/booking_outcomes.ex",
                                 "lib/cadence/contact_planning/fleet_automation_actions.ex"
                               ]
-  @limits_context ["lib/cadence/limits.ex", "lib/cadence/limits/"]
+  @limits_context ["lib/cadence/data/limits.ex", "lib/cadence/limits/"]
   @jobs_context ["lib/cadence/platform/jobs.ex", "lib/cadence/jobs/"]
   @notifications_context ["lib/cadence/platform/notifications.ex", "lib/cadence/notifications/"]
   @applications_context ["lib/cadence/applications/"]
   @dashboards_context ["lib/cadence/dashboards/"]
   @derived_telemetry_context [
-    "lib/cadence/derived_telemetry.ex",
+    "lib/cadence/data/derived_telemetry.ex",
     "lib/cadence/derived_telemetry/"
   ]
   @ground_networks_context ["lib/cadence/ground_networks/"]
@@ -119,7 +119,7 @@ defmodule Cadence.Platform.Architecture.LegacyRowLedger do
      ]},
     {["lib/cadence/limits/store/"],
      [
-       "lib/cadence/limits/store.ex",
+       "lib/cadence/data/limits/store.ex",
        "lib/cadence/limits/store/"
      ]},
     {["lib/cadence/limits/"], @limits_context},
@@ -130,7 +130,7 @@ defmodule Cadence.Platform.Architecture.LegacyRowLedger do
     {["lib/cadence/dashboards/"], @dashboards_context},
     {["lib/cadence/derived_telemetry/store/"],
      [
-       "lib/cadence/derived_telemetry/store.ex",
+       "lib/cadence/data/derived_telemetry/store.ex",
        "lib/cadence/derived_telemetry/store/"
      ]},
     {["lib/cadence/derived_telemetry/"], @derived_telemetry_context},
@@ -150,14 +150,14 @@ defmodule Cadence.Platform.Architecture.LegacyRowLedger do
        "lib/cadence/telemetry/sample_records/"
      ],
      [
-       "lib/cadence/telemetry/sample_records.ex",
+       "lib/cadence/data/telemetry/sample_records.ex",
        "lib/cadence/telemetry/sample_records/"
      ]},
     {[
        "lib/cadence/telemetry/current_value_store/postgres/"
      ],
      [
-       "lib/cadence/telemetry/current_value_store.ex",
+       "lib/cadence/data/telemetry/current_value_store.ex",
        "lib/cadence/telemetry/current_value_store/"
      ]},
     {[

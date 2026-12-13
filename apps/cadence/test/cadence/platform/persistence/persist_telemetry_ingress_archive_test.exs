@@ -4,6 +4,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressArchiveTest do
   alias Cadence.Data.Runtime.Persistence, as: RuntimePersistence
 
   alias Cadence.Capability.Dispatch.BindingSet
+  alias Cadence.Data.Telemetry.{CurrentValueStore, Storage}
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressArchive
   alias Cadence.IngressArchive.FileSystem, as: IngressArchiveFileSystem
@@ -12,7 +13,6 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressArchiveTest do
   alias Cadence.Protocol.RecordArchive
   alias Cadence.Protocol.RecordArchive.FileSystem, as: ProtocolRecordArchiveFileSystem
   alias Cadence.Protocol.RecordArchive.Postgres.PacketRecordRow
-  alias Cadence.Telemetry.{CurrentValueStore, Storage}
 
   @tag :tmp_dir
   test "does not persist dispatch decisions when packet and raw evidence rows are archived outside Postgres",
@@ -119,12 +119,12 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressArchiveTest do
       )
 
     current_value_store_policy =
-      CurrentValueStore.policy(module: Cadence.Telemetry.CurrentValueStore.Postgres)
+      CurrentValueStore.policy(module: Cadence.Data.Telemetry.CurrentValueStore.Postgres)
 
     storage_policy =
       Storage.policy(
         [
-          writer: Cadence.Telemetry.Storage.Writers.PostgresReadModel,
+          writer: Cadence.Data.Telemetry.Storage.Writers.PostgresReadModel,
           organization_id: "org-test",
           realm: :flight,
           data_source_id: "managed_questdb_primary",

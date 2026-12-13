@@ -12,8 +12,8 @@ defmodule Cadence.Dashboards.Sources.LimitsAnalysisBucketsTest do
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Dashboards.Sources.Limits
-  alias Cadence.Limits.{DefinitionInterval, Event}
-  alias Cadence.Telemetry.Sample
+  alias Cadence.Data.Limits.{DefinitionInterval, Event}
+  alias Cadence.Data.Telemetry.Sample
 
   test "resolves compare limit analysis buckets from telemetry samples" do
     from_time = ~U[2026-06-17 12:00:00Z]

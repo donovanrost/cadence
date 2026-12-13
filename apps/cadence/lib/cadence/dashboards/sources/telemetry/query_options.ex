@@ -11,8 +11,8 @@ defmodule Cadence.Dashboards.Sources.Telemetry.QueryOptions do
   }
 
   alias Cadence.Dashboards.Sources.Telemetry.FrameContext
+  alias Cadence.Data.Telemetry.SelectionPolicy
   alias Cadence.Reads.OperationalState
-  alias Cadence.Telemetry.SelectionPolicy
 
   @default_limit 10_000
 

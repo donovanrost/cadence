@@ -5,17 +5,17 @@ defmodule Cadence.Control.MissionRuntimeReconcilerTest do
 
   alias Cadence.Activations
   alias Cadence.Activations.ActiveBindingSetRow
-  alias Cadence.Alarms.{EpisodeEventRow, EpisodeRow}
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.Control.{MissionModelPromotion, MissionRuntimeReconciler, MissionRuntimeStatus}
+  alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow}
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.{MissionRuntimeSpec, Missions}
+  alias Cadence.Data.Semantics.Observations
+  alias Cadence.Data.Semantics.Observations.LatestAlarmStateRow
   alias Cadence.ExtensionCatalog
   alias Cadence.MissionModels
   alias Cadence.Platform.{ContentHash, ScopedReadUpdates}
-  alias Cadence.SemanticObservations
-  alias Cadence.SemanticObservations.LatestAlarmStateRow
   alias Cadence.Semantics.RegisteredRegistry
   alias Cadence.TestSupport.BindingFleet
 
@@ -137,7 +137,7 @@ defmodule Cadence.Control.MissionRuntimeReconcilerTest do
     org = bindings.organization_id
 
     :ok =
-      SemanticObservations.persist_many([
+      Observations.persist_many([
         transition(
           org,
           mission,

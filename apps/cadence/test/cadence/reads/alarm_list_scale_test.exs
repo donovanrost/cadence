@@ -13,10 +13,10 @@ defmodule Cadence.Reads.AlarmListScaleTest do
   @moduletag :scale
   @moduletag timeout: 900_000
 
+  alias Cadence.Data.Semantics.AlarmLevel
+  alias Cadence.Data.Semantics.Observations.{AlarmPage, LatestAlarmStateRow}
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Reads.AlarmList
-  alias Cadence.SemanticObservations.{AlarmPage, LatestAlarmStateRow}
-  alias Cadence.SemanticRuntime.AlarmLevel
 
   @org "org-alarm-scale"
   @mission "mission-alarm-scale"

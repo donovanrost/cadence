@@ -12,12 +12,12 @@ defmodule Cadence.Capabilities.ManagedApplications.CFDPReceive do
   @behaviour Cadence.Capabilities.Family
   @behaviour Cadence.Capabilities.ManagedApplication
 
-  alias Cadence.ActionRequests.{CancelTimer, ScheduleTimer}
   alias Cadence.ApplicationDispatch.WorkItem
   alias Cadence.Capabilities.ExecutionContext
   alias Cadence.Capabilities.ExecutionResult
   alias Cadence.Capability.Definitions.CFDPReceive, as: Definition
   alias Cadence.CFDP.TransactionEvent
+  alias Cadence.Data.ActionRequests.{CancelTimer, ScheduleTimer}
   alias Cadence.Protocol.PacketRecord
   alias CCSDS.CFDP.Class1.Receiver
   alias CCSDS.CFDP.Codec

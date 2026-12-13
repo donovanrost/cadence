@@ -23,8 +23,8 @@ defmodule Cadence.Dashboards.Sources.Telemetry do
 
   alias Cadence.Dashboards.Sources.Telemetry.{FrameBuilder, FrameContext, QueryOptions, Warnings}
   alias Cadence.Dashboards.Sources.Telemetry.RevisionState
+  alias Cadence.Data.Telemetry.{PhysicalSampleQuery, Sample}
   alias Cadence.Reads.Telemetry, as: TelemetryReads
-  alias Cadence.Telemetry.{PhysicalSampleQuery, Sample}
 
   @history_sampling_modes [:raw_series, :bounded_history, :bounded_raw_series]
   @native_decimated_sampling_modes [:decimated_envelope]

@@ -9,6 +9,7 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact}
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.MissionRuntime
+  alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
   alias Cadence.Protocol.RecordArchive.Postgres.TransferFrameRecordRow
@@ -18,7 +19,6 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
-  alias Cadence.Telemetry.SampleRecords.TelemetrySampleRow
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation
 

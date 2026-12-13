@@ -24,15 +24,15 @@ defmodule Cadence.Reads.FleetStatus do
   """
 
   alias Cadence.Control.Contacts
-  alias Cadence.Limits.Event
+  alias Cadence.Data.Limits.Event
+  alias Cadence.Data.Semantics.AlarmLevel
+  alias Cadence.Data.Semantics.Observations.FleetAlarms
+  alias Cadence.Data.Telemetry.{Sample, SpacecraftReceipts}
   alias Cadence.Reads.DurableReceiptCache
   alias Cadence.Reads.SpacecraftMetadata
   alias Cadence.Reads.Telemetry, as: TelemetryReads
-  alias Cadence.SemanticObservations.FleetAlarms
-  alias Cadence.SemanticRuntime.AlarmLevel
   alias Cadence.Spacecraft
   alias Cadence.SpacecraftType
-  alias Cadence.Telemetry.{Sample, SpacecraftReceipts}
 
   @default_stale_after_s 900
   @limit_rank %{critical: 2, caution: 1, nominal: 0}

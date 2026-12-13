@@ -21,7 +21,7 @@ defmodule Cadence.Reads.OperationalEvidence do
     Transport
   }
 
-  alias Cadence.Telemetry.Storage, as: TelemetryStorage
+  alias Cadence.Data.Telemetry.Storage, as: TelemetryStorage
 
   @canonical_mission_timeline_kinds [
     :binding_set_activated,

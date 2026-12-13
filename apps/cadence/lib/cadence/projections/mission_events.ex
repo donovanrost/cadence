@@ -11,8 +11,8 @@ defmodule Cadence.Projections.MissionEvents do
   alias Cadence.Activations.BindingSetActivation
   alias Cadence.Activations.Contracts.OperationalEvents, as: ActivationEvents
   alias Cadence.Contacts.{CombinedDownlinkRecord, ContactAction, ContactStore, DownlinkDiagnostic}
-  alias Cadence.Limits.Event, as: LimitEvent
-  alias Cadence.Limits.Store, as: LimitStore
+  alias Cadence.Data.Limits.Event, as: LimitEvent
+  alias Cadence.Data.Limits.Store, as: LimitStore
   alias Cadence.MissionEvents.Entry
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.OperationalEvents

@@ -4,7 +4,7 @@ defmodule CadenceWeb.Console.AlarmHistoryAPITest do
 
   import Ecto.Query
 
-  alias Cadence.Alarms.{EpisodeEventRow, EpisodeRow}
+  alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow}
   alias Cadence.Platform.Repo
   alias CadenceWeb.MissionReadModelFixtures
   alias CadenceWeb.TestFixtures

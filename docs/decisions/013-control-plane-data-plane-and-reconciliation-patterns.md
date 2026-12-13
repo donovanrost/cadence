@@ -215,7 +215,7 @@ Avoid these in new feature work:
 
 ## Regression Guardrails
 
-`Cadence.Telemetry.RuntimeHealth` subscribes to the runtime scheduler and
+`Cadence.Data.Telemetry.RuntimeHealth` subscribes to the runtime scheduler and
 dispatcher telemetry events and keeps a process-local health view in memory.
 This is the first operational surface for the BEAM-owned data plane; it is not
 durable state and it does not write observations back to Postgres.
@@ -282,9 +282,9 @@ from one node to many nodes:
   reconcile mission activation into supervised runtime owners.
 - `Cadence.Data.Runtime.ContactCoordinator`, `PathRuntime`, `TransportRuntime`, and
   `ProviderIngressExecutor` keep ordered runtime work in OTP processes.
-- `Cadence.Telemetry.CurrentValueStore.ETS` provides a hot-path-safe runtime
+- `Cadence.Data.Telemetry.CurrentValueStore.ETS` provides a hot-path-safe runtime
   projection for latest values.
-- `Cadence.Telemetry.HistoryStore.ETS` provides a bounded local recent-history
+- `Cadence.Data.Telemetry.HistoryStore.ETS` provides a bounded local recent-history
   window.
 
 ### Partial Fit Today
@@ -317,10 +317,10 @@ from one node to many nodes:
 
 - Runtime dashboards and alerts should use the scheduler and dispatcher
   telemetry events documented in `docs/how-to/configuration-reference.md`;
-  `Cadence.Telemetry.RuntimeHealth` now provides the process-local read model,
+  `Cadence.Data.Telemetry.RuntimeHealth` now provides the process-local read model,
   while the architecture guard only prevents obvious polling regressions.
 - A future ops/runtime UI or API surface should expose
-  `Cadence.Telemetry.RuntimeHealth.snapshot/0` for operators. That surface should be
+  `Cadence.Data.Telemetry.RuntimeHealth.snapshot/0` for operators. That surface should be
   labeled as node-local/process-local, should not create a durable health table,
   and should remain separate from mission setup pages.
 - Contact scheduling should wire dashboards or alerts from the scheduler

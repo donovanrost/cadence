@@ -1,9 +1,9 @@
-defmodule Cadence.Telemetry.Storage.QuestDB.PhysicalSampleReaderTest do
+defmodule Cadence.Data.Telemetry.Storage.QuestDB.PhysicalSampleReaderTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Telemetry.HistoryStore
-  alias Cadence.Telemetry.HistoryStore.QuestDB
-  alias Cadence.Telemetry.Storage.QuestDB.PhysicalSampleReader
+  alias Cadence.Data.Telemetry.HistoryStore
+  alias Cadence.Data.Telemetry.HistoryStore.QuestDB
+  alias Cadence.Data.Telemetry.Storage.QuestDB.PhysicalSampleReader
   alias Cadence.TestSupport.PhysicalSampleFixtures, as: Fixtures
 
   test "SQL binds exact identity, source, endpoint scope and both clocks before a two-row bound" do

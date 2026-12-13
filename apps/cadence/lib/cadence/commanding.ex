@@ -48,7 +48,7 @@ defmodule Cadence.Commanding do
   alias Cadence.Data.Runtime.{TransportActionRequest, TransportCapabilityRecord}
   alias Cadence.Semantics.MissionModelPlanDecoder
 
-  alias Cadence.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Sample
 
   alias Cadence.Data.Runtime.TransportRecords
 

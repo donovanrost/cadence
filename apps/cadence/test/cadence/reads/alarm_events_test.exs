@@ -11,10 +11,10 @@ defmodule Cadence.Reads.AlarmEventsTest do
 
   import Cadence.TestSupport.SemanticTransitionFixtures
 
-  alias Cadence.Limits.Event
+  alias Cadence.Data.Limits.Event
+  alias Cadence.Data.Semantics.Observations
   alias Cadence.Reads.AlarmEvents
   alias Cadence.Reads.Limits, as: LimitReads
-  alias Cadence.SemanticObservations
 
   @org "org-alarm-events"
   @mission "mission-alarm-events"
@@ -32,7 +32,7 @@ defmodule Cadence.Reads.AlarmEventsTest do
     mission = Keyword.get(opts, :mission, @mission)
 
     :ok =
-      SemanticObservations.persist_many([
+      Observations.persist_many([
         transition(
           @org,
           mission,

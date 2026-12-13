@@ -1,6 +1,6 @@
 defmodule Cadence.ProviderAdapters.TCPSocket.Session do
   @moduledoc false
-  alias Cadence.ActionRequests.ProviderRequest
+  alias Cadence.Data.ActionRequests.ProviderRequest
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.{RecoveryExchange, SessionReadiness}
   alias Cadence.Platform.ContentHash

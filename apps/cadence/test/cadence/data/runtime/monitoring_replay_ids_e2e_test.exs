@@ -13,7 +13,6 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
   import Ecto.Query
   import ExUnit.CaptureLog
 
-  alias Cadence.Alarms.{EpisodeEventRow, EpisodeRow}
   alias Cadence.Applications.SpacecraftConfiguration.{Drafts, Review}
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Catalog.SpacecraftConfigurationInput
@@ -21,6 +20,7 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Configuration
   alias Cadence.Control.MissionRuntime, as: ControlMissionRuntime
+  alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow}
   alias Cadence.Data.Runtime
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Governance.ActivationPolicy
@@ -356,9 +356,9 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
   # any new frame, each with its own (old) time. (The test runtime records into Postgres and has no
   # QuestDB, so the owner is started by hand under an ETS store with a QuestDB answer injected.)
   test "a starting owner seeds the ETS store from the history store before any new frame", c do
-    alias Cadence.Telemetry.{CurrentValueStore, HistoryStore}
-    alias Cadence.Telemetry.CurrentValueStore.ETS
-    alias Cadence.Telemetry.Storage.QuestDB.ObservationReader
+    alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore}
+    alias Cadence.Data.Telemetry.CurrentValueStore.ETS
+    alias Cadence.Data.Telemetry.Storage.QuestDB.ObservationReader
 
     mission = c.mission.mission_id
     endpoint = c.endpoint.source_endpoint_id

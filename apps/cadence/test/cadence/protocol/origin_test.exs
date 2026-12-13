@@ -9,6 +9,9 @@ defmodule Cadence.Protocol.OriginTest do
 
   alias Cadence.ApplicationDispatch.WorkItem
   alias Cadence.Data.Runtime.PartitionOwner.DerivedSamples
+  alias Cadence.Data.Telemetry.Handlers.DefinitionBoundTelemetryHandler, as: Handler
+  alias Cadence.Data.Telemetry.Storage.{ObservationEnvelope, WriteContext}
+  alias Cadence.Data.Telemetry.Storage.QuestDB.ObservationRow
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressJournal.Identity
   alias Cadence.Platform.ContentHash
@@ -17,9 +20,6 @@ defmodule Cadence.Protocol.OriginTest do
   alias Cadence.Protocol.RecordArchive.FileSystem.Index
   alias Cadence.Semantics.Update
   alias Cadence.Telemetry.{FieldDefinition, PacketDefinition}
-  alias Cadence.Telemetry.Handlers.DefinitionBoundTelemetryHandler, as: Handler
-  alias Cadence.Telemetry.Storage.{ObservationEnvelope, WriteContext}
-  alias Cadence.Telemetry.Storage.QuestDB.ObservationRow
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation
 

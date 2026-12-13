@@ -1,9 +1,9 @@
 defmodule Cadence.Reads.PointHistory.StatesTest do
   use ExUnit.Case, async: true
 
+  alias Cadence.Data.Telemetry.Sample
   alias Cadence.Reads.PointHistory.States
   alias Cadence.Reads.PointInfo
-  alias Cadence.Telemetry.Sample
 
   @base ~U[2026-11-20 12:00:00Z]
 

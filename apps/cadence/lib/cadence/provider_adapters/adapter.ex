@@ -3,7 +3,7 @@ defmodule Cadence.ProviderAdapters.Adapter do
   ABI for one path-local provider adapter runtime.
   """
 
-  alias Cadence.ActionRequests.ProviderRequest
+  alias Cadence.Data.ActionRequests.ProviderRequest
 
   @callback child_spec(keyword()) :: Supervisor.child_spec()
   @callback uplink_session(pid()) :: {:ok, map()} | {:error, term()}

@@ -191,14 +191,14 @@ defmodule Cadence.Data.Runtime.PartitionOwner.RuntimeRecords do
     }
   end
 
-  defp action_kind(%Cadence.ActionRequests.ScheduleTimer{}), do: :schedule_timer
-  defp action_kind(%Cadence.ActionRequests.CancelTimer{}), do: :cancel_timer
+  defp action_kind(%Cadence.Data.ActionRequests.ScheduleTimer{}), do: :schedule_timer
+  defp action_kind(%Cadence.Data.ActionRequests.CancelTimer{}), do: :cancel_timer
 
   defp action_kind(action_request) do
     raise ArgumentError, "unsupported managed action request: #{inspect(action_request)}"
   end
 
-  defp record_kind(%Cadence.Telemetry.Sample{}), do: :telemetry_sample
+  defp record_kind(%Cadence.Data.Telemetry.Sample{}), do: :telemetry_sample
 
   defp record_kind(record) do
     record

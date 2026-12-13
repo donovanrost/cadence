@@ -19,7 +19,7 @@ defmodule Cadence.Commanding.VerifierSubjectTest do
     VerifierWorkflow
   }
 
-  alias Cadence.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Sample
 
   @organization_id "org-verifier-subject"
   @mission_id "mission-verifier-subject"

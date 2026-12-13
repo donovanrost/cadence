@@ -18,8 +18,8 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
 
   require Logger
 
-  alias Cadence.ActionRequests.ProviderRequest
   alias Cadence.Boundary.Ids
+  alias Cadence.Data.ActionRequests.ProviderRequest
   alias Cadence.Flight.Comms.PeerAddresses
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Ingress.ReceiveBackpressure

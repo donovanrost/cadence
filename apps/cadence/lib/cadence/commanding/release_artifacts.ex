@@ -3,8 +3,8 @@ defmodule Cadence.Commanding.ReleaseArtifacts do
   Builds release-attempt, uplink-request, and verifier-instance domain values.
   """
 
-  alias Cadence.ActionRequests.UplinkRequest
   alias Cadence.Catalog.Command.Compiler.{RuntimeDefinition, VerifierPlan}
+  alias Cadence.Data.ActionRequests.UplinkRequest
 
   alias Cadence.Commanding.{
     CommandQueueEntry,
