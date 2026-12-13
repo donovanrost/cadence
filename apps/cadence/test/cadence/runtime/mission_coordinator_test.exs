@@ -1,7 +1,7 @@
 defmodule Cadence.Runtime.MissionCoordinatorTest do
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Ingress.RawEvidence
   alias Cadence.Runtime
   alias Cadence.SourceEndpoints.SourceEndpoint

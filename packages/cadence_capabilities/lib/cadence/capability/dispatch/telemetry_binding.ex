@@ -1,4 +1,4 @@
-defmodule Cadence.Catalog.TelemetryBinding do
+defmodule Cadence.Capability.Dispatch.TelemetryBinding do
   @moduledoc """
   The ids telemetry decom gives a mission model revision's packet bindings. One owner for the
   format: `Cadence.Applications.TelemetryDecom` builds its capability instances and binding rules

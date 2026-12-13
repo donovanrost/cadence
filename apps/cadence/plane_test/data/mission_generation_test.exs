@@ -1,7 +1,7 @@
 defmodule Cadence.Runtime.MissionGenerationTest do
   use ExUnit.Case, async: false
 
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.MissionModelFixtures
   alias Cadence.Runtime.GenerationApplied
   alias Cadence.Runtime.MissionRuntimeSpec

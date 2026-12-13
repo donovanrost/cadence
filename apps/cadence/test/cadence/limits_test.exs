@@ -6,7 +6,7 @@ defmodule Cadence.LimitsTest do
   alias Cadence.Platform.Jobs
   use Cadence.ConfigCase, async: false
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
 
   alias Cadence.Dashboards.{
     Frame,

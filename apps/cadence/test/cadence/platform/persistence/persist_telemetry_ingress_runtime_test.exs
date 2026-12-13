@@ -3,7 +3,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
 
   alias Cadence.Runtime.Persistence, as: RuntimePersistence
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Ingress.RawEvidence
   alias Cadence.IngressArchive
   alias Cadence.IngressArchive.FileSystem, as: IngressArchiveFileSystem

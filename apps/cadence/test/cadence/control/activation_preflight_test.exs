@@ -9,7 +9,7 @@ defmodule Cadence.Control.ActivationPreflightTest do
 
   import Ecto.Query
 
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.Control.ActivationRequests
   alias Cadence.Control.Activations, as: ControlActivations

@@ -1,7 +1,7 @@
 defmodule Cadence.Runtime.MissionModelSemanticRuntimeTest do
   use ExUnit.Case, async: false
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
 
   alias Cadence.Catalog.MissionModel.{
     Compiler,

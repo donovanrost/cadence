@@ -1,7 +1,7 @@
 defmodule Cadence.Telemetry.ProfilerTest do
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Control.Ingress, as: ControlIngress
   alias Cadence.Ingress.RawEvidence
   alias Cadence.SourceEndpoints.SourceEndpoint

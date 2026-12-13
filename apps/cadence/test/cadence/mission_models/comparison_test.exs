@@ -1,7 +1,7 @@
 defmodule Cadence.MissionModels.ComparisonTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.{Declaration, Expression, Layer, Reference}
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModelCatalogNaming

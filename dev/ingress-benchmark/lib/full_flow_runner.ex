@@ -3,7 +3,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
 
   import Ecto.Query
 
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact}
   alias Cadence.IngressBenchmark.{EphemeralIngressArchive, EphemeralProtocolRecordArchive}
   alias Cadence.Platform.Missions

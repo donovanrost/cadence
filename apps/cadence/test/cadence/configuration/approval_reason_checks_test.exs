@@ -6,7 +6,7 @@ defmodule Cadence.Configuration.ApprovalReasonChecksTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Management.Activations
   alias Cadence.Platform.Accounts.User
   alias Cadence.Platform.Auth.Scope

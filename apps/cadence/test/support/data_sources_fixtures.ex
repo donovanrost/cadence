@@ -4,7 +4,7 @@ defmodule Cadence.DataSourcesFixtures do
   import ExUnit.Assertions
   import ExUnit.Callbacks
 
-  alias Cadence.ApplicationDispatch.{
+  alias Cadence.Capability.Dispatch.{
     BindingRule,
     BindingSet,
     CapabilityConfig,

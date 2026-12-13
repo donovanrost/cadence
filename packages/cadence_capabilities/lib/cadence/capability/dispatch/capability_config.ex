@@ -1,4 +1,4 @@
-defmodule Cadence.ApplicationDispatch.CapabilityConfig do
+defmodule Cadence.Capability.Dispatch.CapabilityConfig do
   @moduledoc """
   First-class governed capability configuration document.
   """

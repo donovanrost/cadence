@@ -7,7 +7,7 @@ defmodule Cadence.Projections.TelemetryLatestLimitStatesTest do
   alias Cadence.Projections.TelemetryLatestLimitStates
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.DerivedTelemetry.Definition, as: DerivedTelemetryDefinition
   alias Cadence.Ingress.RawEvidence
   alias Cadence.Limits.Definition

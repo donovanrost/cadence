@@ -1,4 +1,4 @@
-defmodule Cadence.ApplicationDispatch.SelectorMatch do
+defmodule Cadence.Capability.Dispatch.SelectorMatch do
   @moduledoc """
   Protocol-stage selector for governed application dispatch.
   """

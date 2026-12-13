@@ -4,8 +4,8 @@ defmodule CadenceWeb.Console.ActivationRequestAPITest do
 
   import ExUnit.CaptureLog
 
-  alias Cadence.ApplicationDispatch.BindingSet
   alias Cadence.Boundary.Ids
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.Control.ActivationRequests
   alias Cadence.Management.Activations

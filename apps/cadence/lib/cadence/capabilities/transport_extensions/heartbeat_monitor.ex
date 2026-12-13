@@ -8,7 +8,7 @@ defmodule Cadence.Capabilities.TransportExtensions.HeartbeatMonitor do
   @behaviour Cadence.Capabilities.TransportExtension
 
   alias Cadence.ActionRequests.{CancelTimer, ScheduleTimer}
-  alias Cadence.Capabilities.Definitions.HeartbeatMonitor, as: Definition
+  alias Cadence.Capability.Definitions.HeartbeatMonitor, as: Definition
 
   alias Cadence.Capabilities.{
     ExecutionContext,

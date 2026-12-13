@@ -6,7 +6,7 @@ defmodule Cadence.DerivedTelemetryTest do
   alias Cadence.Platform.Jobs
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.DerivedTelemetry.Definition
   alias Cadence.Ingress.RawEvidence
   alias Cadence.Telemetry.PacketDefinition

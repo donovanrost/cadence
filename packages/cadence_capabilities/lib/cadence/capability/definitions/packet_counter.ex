@@ -1,7 +1,7 @@
-defmodule Cadence.Capabilities.Definitions.PacketCounter do
+defmodule Cadence.Capability.Definitions.PacketCounter do
   @moduledoc false
 
-  alias Cadence.Capabilities.{Descriptor, ValidationContext}
+  alias Cadence.Capability.{Descriptor, ValidationContext}
 
   @spec descriptor() :: Descriptor.t()
   def descriptor do

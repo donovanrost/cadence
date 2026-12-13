@@ -1,4 +1,4 @@
-defmodule Cadence.ApplicationDispatch.SelectorScope do
+defmodule Cadence.Capability.Dispatch.SelectorScope do
   @moduledoc """
   Scope selector for governed application dispatch.
   """

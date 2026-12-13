@@ -2,7 +2,7 @@ defmodule Cadence.ActivationsTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Activations.Facts, as: ActivationFacts
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Platform.EventBus
   alias Cadence.Runtime
   alias Cadence.Runtime.MissionRuntimeSpec

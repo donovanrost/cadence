@@ -7,8 +7,8 @@ defmodule Cadence.Runtime.BindingSetIndex do
   exactly, including explicit capability descriptors and legacy runtime values.
   Selection expands only the instances and ordered rules needed by a partition.
   """
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
-  alias Cadence.ApplicationDispatch.BindingSetMembership, as: Membership
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
+  alias Cadence.Capability.Dispatch.BindingSetMembership, as: Membership
   alias Cadence.Runtime.PartitionKey
 
   @enforce_keys [:template, :rules, :instances, :configurations]

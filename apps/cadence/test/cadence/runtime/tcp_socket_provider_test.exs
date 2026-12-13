@@ -4,7 +4,7 @@ defmodule Cadence.Runtime.TCPSocketProviderTest do
   import Ecto.Query
   import ExUnit.CaptureLog
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Comms.{GroundStation, GroundStationStore}
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact}
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow

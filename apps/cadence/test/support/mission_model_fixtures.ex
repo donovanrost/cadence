@@ -1,7 +1,7 @@
 defmodule Cadence.MissionModelFixtures do
   @moduledoc false
 
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.{Compiler, Layer}
   alias Cadence.Control.MissionModelPromotion
   alias Cadence.Control.MissionRuntimeReconciler

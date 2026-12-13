@@ -6,7 +6,7 @@ defmodule Cadence.Runtime.PathCoordinator do
 
   use GenServer
 
-  alias Cadence.Capabilities.Descriptor
+  alias Cadence.Capability.Descriptor
   alias Cadence.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.Platform.SnapshotCall
   alias Cadence.ProviderAdapters

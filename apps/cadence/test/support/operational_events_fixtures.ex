@@ -3,7 +3,7 @@ defmodule Cadence.OperationalEventsFixtures do
 
   import ExUnit.Assertions
 
-  alias Cadence.ApplicationDispatch.{
+  alias Cadence.Capability.Dispatch.{
     BindingRule,
     BindingSet,
     CapabilityConfig,

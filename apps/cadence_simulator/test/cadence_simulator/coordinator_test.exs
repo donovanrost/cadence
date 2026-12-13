@@ -3,7 +3,7 @@ defmodule CadenceSimulator.CoordinatorTest do
 
   import Ecto.Query
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact}
   alias Cadence.Runtime
   alias Cadence.SourceEndpoints.SourceEndpoint

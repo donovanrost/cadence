@@ -1,7 +1,6 @@
 defmodule Cadence.Applications.SpacecraftConfiguration.Review do
   @moduledoc "Builds a reviewed spacecraft change while retaining every other spacecraft's active inputs."
 
-  alias Cadence.ApplicationDispatch.BindingSet
   alias Cadence.Applications.ConfigurationLock
   alias Cadence.Applications.SpacecraftConfiguration.Active, as: ConfigurationActive
   alias Cadence.Applications.SpacecraftConfiguration.ApplicationInputs
@@ -9,6 +8,7 @@ defmodule Cadence.Applications.SpacecraftConfiguration.Review do
   alias Cadence.Applications.SpacecraftConfiguration.Drafts, as: ConfigurationDrafts
   alias Cadence.Applications.TelemetryDecom
   alias Cadence.Applications.TelemetryDecom.Config
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog
   alias Cadence.Catalog.ConfigurationReviews
   alias Cadence.Catalog.FleetSnapshot

@@ -3,7 +3,7 @@ defmodule Cadence.Runtime do
   Supervised data-plane boundary for mission and partition execution.
   """
 
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Ingress.RawEvidence
   alias Cadence.Runtime.Cluster
   alias Cadence.Runtime.ContactCoordinator

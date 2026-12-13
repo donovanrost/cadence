@@ -11,7 +11,7 @@ defmodule Cadence.TestSupport.BindingSetEquivalence do
   whichever path wrote it fails there, not in a later apply.
   """
 
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Governance
   alias Cadence.Platform.Persistence.OrganizationScope
 

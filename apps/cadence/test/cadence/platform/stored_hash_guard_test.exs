@@ -19,7 +19,7 @@ defmodule Cadence.Platform.StoredHashGuardTest do
   """
   use Cadence.UnitCase, async: true
 
-  alias Cadence.ApplicationDispatch.{
+  alias Cadence.Capability.Dispatch.{
     BindingRule,
     BindingSet,
     CapabilityConfig,

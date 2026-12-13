@@ -15,7 +15,7 @@ defmodule Cadence.Telemetry.Storage.QuestDB.ObservationProvenance do
   Rows written before the columns existed have them null (flags false) and decode as before.
   """
 
-  alias Cadence.Catalog.TelemetryBinding
+  alias Cadence.Capability.Dispatch.TelemetryBinding
   alias Cadence.Telemetry.Storage.ObservationEnvelope
 
   @symbol_keys [

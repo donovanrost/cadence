@@ -21,12 +21,13 @@ defmodule Cadence.Applications.PacketBindings do
     PacketBinding,
     PacketBindingConfiguration,
     PacketBindingResource,
-    PacketInputDefinition,
     Registry
   }
 
+  alias Cadence.Capability.PacketInputDefinition
+
   alias Cadence.Applications.PacketBindings.{BindingRow, ConfigurationRow, ResourceRow}
-  alias Cadence.Capabilities.{DefinitionRegistry, Descriptor}
+  alias Cadence.Capability.{DefinitionRegistry, Descriptor}
   alias Cadence.Catalog
   alias Cadence.Catalog.Revision
   alias Cadence.MissionModels.TelemetryProjection

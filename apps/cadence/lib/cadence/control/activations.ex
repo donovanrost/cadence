@@ -9,8 +9,8 @@ defmodule Cadence.Control.Activations do
 
   alias Cadence.Activations
   alias Cadence.Activations.BindingSetActivation
-  alias Cadence.ApplicationDispatch.BindingSet
   alias Cadence.Applications.TelemetryDecom
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.FleetSnapshot
   alias Cadence.Control.Activations.{ActivationExecution, ActivationExecutionRow, ExecutionLock}
   alias Cadence.Control.Activations.{Approval, Preflight}

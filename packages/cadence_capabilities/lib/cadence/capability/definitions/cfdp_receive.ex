@@ -1,7 +1,7 @@
-defmodule Cadence.Capabilities.Definitions.CFDPReceive do
+defmodule Cadence.Capability.Definitions.CFDPReceive do
   @moduledoc false
 
-  alias Cadence.Capabilities.{Descriptor, ValidationContext}
+  alias Cadence.Capability.{Descriptor, ValidationContext}
 
   @default_check_limit 2
   @default_check_interval_ms 5_000

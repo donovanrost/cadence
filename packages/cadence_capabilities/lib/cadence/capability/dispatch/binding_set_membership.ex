@@ -1,4 +1,4 @@
-defmodule Cadence.ApplicationDispatch.BindingSetMembership do
+defmodule Cadence.Capability.Dispatch.BindingSetMembership do
   @moduledoc """
   A binding set the runtime holds as the membership it is stored as (#450, ADR-020 phase 4a): the
   version's shared templates (one per distinct configuration), which endpoint uses which, and the
@@ -16,7 +16,7 @@ defmodule Cadence.ApplicationDispatch.BindingSetMembership do
   Copy-safe: plain data, no process or connection.
   """
 
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
 
   @enforce_keys [
     :shell,

@@ -5,7 +5,7 @@ defmodule Cadence.Management.Activations do
 
   import Ecto.Query
 
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.ConfigurationReviews
   alias Cadence.Governance
   alias Cadence.Governance.{Accountability, ActivationPolicy}

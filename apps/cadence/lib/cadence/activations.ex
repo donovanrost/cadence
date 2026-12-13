@@ -5,6 +5,7 @@ defmodule Cadence.Activations do
 
   alias Cadence.Activations.ApprovalAdmission
   alias Cadence.Activations.SpacecraftConfiguration, as: ConfigurationActivation
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Platform.ScopedReadUpdates
 
   import Ecto.Query
@@ -163,7 +164,7 @@ defmodule Cadence.Activations do
   end
 
   @spec fetch_active_binding_set(binary()) ::
-          {:ok, Cadence.ApplicationDispatch.BindingSet.t()} | {:error, term()}
+          {:ok, BindingSet.t()} | {:error, term()}
   def fetch_active_binding_set(mission_id) when is_binary(mission_id) do
     with {:ok, %BindingSetActivation{} = activation} <- fetch_active_activation(mission_id) do
       Governance.fetch_binding_set(
@@ -175,7 +176,7 @@ defmodule Cadence.Activations do
   end
 
   @spec fetch_active_binding_set(binary(), binary()) ::
-          {:ok, Cadence.ApplicationDispatch.BindingSet.t()} | {:error, term()}
+          {:ok, BindingSet.t()} | {:error, term()}
   def fetch_active_binding_set(organization_id, mission_id)
       when is_binary(organization_id) and is_binary(mission_id) do
     with {:ok, %BindingSetActivation{} = activation} <-

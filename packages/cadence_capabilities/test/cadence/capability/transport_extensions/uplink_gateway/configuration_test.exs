@@ -1,7 +1,7 @@
-defmodule Cadence.Capabilities.TransportExtensions.UplinkGateway.ConfigurationTest do
+defmodule Cadence.Capability.TransportExtensions.UplinkGateway.ConfigurationTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Capabilities.TransportExtensions.UplinkGateway.Configuration
+  alias Cadence.Capability.TransportExtensions.UplinkGateway.Configuration
 
   test "normalizes defaults without changing the gateway configuration shape" do
     assert {:ok, configuration} = Configuration.normalize(%{})

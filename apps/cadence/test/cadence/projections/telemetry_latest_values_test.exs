@@ -6,7 +6,7 @@ defmodule Cadence.Projections.TelemetryLatestValuesTest do
   alias Cadence.Reads.Telemetry, as: TelemetryReads
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Ingress.RawEvidence
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.Protocol.PacketRecord

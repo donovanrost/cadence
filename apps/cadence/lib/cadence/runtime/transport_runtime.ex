@@ -8,7 +8,8 @@ defmodule Cadence.Runtime.TransportRuntime do
 
   alias Cadence.ActionRequests.{CancelTimer, ProviderRequest, ScheduleTimer, UplinkRequest}
   alias Cadence.Boundary.Ids
-  alias Cadence.Capabilities.{Descriptor, ExecutionContext, ExecutionResult}
+  alias Cadence.Capabilities.{ExecutionContext, ExecutionResult}
+  alias Cadence.Capability.Descriptor
   alias Cadence.Contacts.{CombinedDownlinkRecord, DownlinkDiagnostic, DownlinkObservation}
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.SnapshotCall

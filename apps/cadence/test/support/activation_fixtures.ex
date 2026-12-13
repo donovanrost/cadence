@@ -1,7 +1,7 @@
 defmodule Cadence.ActivationFixtures do
   @moduledoc false
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Catalog.MissionModel.{Compiler, Declaration, Layer, Reference}
   alias Cadence.Control.MissionModelPromotion
   alias Cadence.MissionModelApproval

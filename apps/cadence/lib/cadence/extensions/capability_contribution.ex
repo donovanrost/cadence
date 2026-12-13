@@ -1,7 +1,7 @@
 defmodule Cadence.Extensions.CapabilityContribution do
   @moduledoc "A typed package contribution referencing one runtime capability family version."
 
-  alias Cadence.Capabilities.Descriptor
+  alias Cadence.Capability.Descriptor
 
   @type t :: %__MODULE__{
           family_key: atom(),

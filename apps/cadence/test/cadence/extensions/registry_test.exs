@@ -2,7 +2,7 @@ defmodule Cadence.Extensions.RegistryTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Applications.Registry, as: ApplicationRegistry
-  alias Cadence.Capabilities.{DefinitionRegistry, Descriptor}
+  alias Cadence.Capability.{DefinitionRegistry, Descriptor}
   alias Cadence.Catalog.Registry, as: CatalogImporterRegistry
   alias Cadence.Comms.TransportKind
   alias Cadence.Contacts.ProviderClients.Registry, as: ProviderConnectorRegistry

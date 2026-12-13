@@ -5,7 +5,7 @@ defmodule Cadence.TestSupport.BindingFleet do
   one APID fewer (the last), so there is more than one distinct configuration.
   """
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet, CapabilityInstance}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Telemetry.PacketDefinition
 

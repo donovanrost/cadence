@@ -1,8 +1,8 @@
-defmodule Cadence.Capabilities.Definitions.DefinitionBoundTelemetry do
+defmodule Cadence.Capability.Definitions.DefinitionBoundTelemetry do
   @moduledoc false
 
-  alias Cadence.Applications.PacketInputDefinition
-  alias Cadence.Capabilities.{Descriptor, ValidationContext}
+  alias Cadence.Capability.{Descriptor, ValidationContext}
+  alias Cadence.Capability.PacketInputDefinition
   alias Cadence.Telemetry.PacketDefinition
 
   @spec descriptor() :: Descriptor.t()

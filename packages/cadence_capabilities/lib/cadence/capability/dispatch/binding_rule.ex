@@ -1,10 +1,10 @@
-defmodule Cadence.ApplicationDispatch.BindingRule do
+defmodule Cadence.Capability.Dispatch.BindingRule do
   @moduledoc """
   Mission-scoped routing rule for packet-to-handler dispatch.
   """
 
-  alias Cadence.ApplicationDispatch.{CapabilityConfig, Selector}
   alias Cadence.Boundary.Ids
+  alias Cadence.Capability.Dispatch.{CapabilityConfig, Selector}
   alias Cadence.Telemetry.PacketDefinition
 
   @type fanout_mode :: :exclusive | :multi

@@ -9,7 +9,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Runtime
   @moduledoc false
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Commanding.{CommandQueueEntry, CommandQueueEntryRow}
   alias Cadence.Commanding.{CommandRequest, CommandRequestRow}
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact, ScheduledContact}

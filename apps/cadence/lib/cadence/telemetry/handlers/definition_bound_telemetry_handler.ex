@@ -7,7 +7,7 @@ defmodule Cadence.Telemetry.Handlers.DefinitionBoundTelemetryHandler do
   @behaviour Cadence.Capabilities.Family
 
   alias Cadence.ApplicationDispatch.WorkItem
-  alias Cadence.Capabilities.Definitions.DefinitionBoundTelemetry, as: Definition
+  alias Cadence.Capability.Definitions.DefinitionBoundTelemetry, as: Definition
   alias Cadence.Platform.ContentHash
   alias Cadence.Protocol.{Origin, PacketRecord}
   alias Cadence.Telemetry.{Extractor, PacketDefinition, Sample}

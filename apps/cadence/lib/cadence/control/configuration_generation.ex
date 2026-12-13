@@ -25,7 +25,7 @@ defmodule Cadence.Control.ConfigurationGeneration do
   """
 
   alias Cadence.Activations
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
 
   alias Cadence.Applications.SpacecraftConfiguration.{
     Active,

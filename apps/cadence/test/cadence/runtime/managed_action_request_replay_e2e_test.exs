@@ -12,7 +12,7 @@ defmodule Cadence.Runtime.ManagedActionRequestReplayE2ETest do
   import Ecto.Query
   import ExUnit.CaptureLog
 
-  alias Cadence.ApplicationDispatch.{
+  alias Cadence.Capability.Dispatch.{
     BindingRule,
     BindingSet,
     CapabilityConfig,

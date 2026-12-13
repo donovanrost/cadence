@@ -7,7 +7,7 @@ defmodule Cadence.Projections.DerivedTelemetryLatestValuesTest do
   alias Cadence.Projections.DerivedTelemetryLatestValues
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.DerivedTelemetry.Definition
   alias Cadence.DerivedTelemetry.Store.LatestValueRow, as: DerivedTelemetryLatestValueRow
   alias Cadence.Ingress.RawEvidence

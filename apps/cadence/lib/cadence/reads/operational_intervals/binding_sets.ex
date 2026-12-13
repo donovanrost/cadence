@@ -9,7 +9,7 @@ defmodule Cadence.Reads.OperationalIntervals.BindingSets do
 
   import Cadence.Reads.OperationalIntervals.Filters
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet, CapabilityInstance}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
   alias Cadence.Governance
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.{EffectiveInterval, Event}

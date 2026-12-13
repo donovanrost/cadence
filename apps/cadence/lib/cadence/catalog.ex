@@ -8,6 +8,8 @@ defmodule Cadence.Catalog do
 
   alias Ecto.Changeset
 
+  alias Cadence.Capability.Dispatch.TelemetryBinding
+
   alias Cadence.Catalog.{
     Actor,
     Artifact,
@@ -24,8 +26,7 @@ defmodule Cadence.Catalog do
     Registry,
     Revision,
     RevisionRow,
-    Source,
-    TelemetryBinding
+    Source
   }
 
   alias Cadence.Catalog.Contracts.OperationalEvents, as: CatalogEvents
@@ -39,7 +40,7 @@ defmodule Cadence.Catalog do
 
   @doc """
   The binding rule id a packet observation of `spacecraft_id` carries, decoded by `producer_id`
-  under mission model revision `revision_id` (see `Cadence.Catalog.TelemetryBinding`).
+  under mission model revision `revision_id` (see `Cadence.Capability.Dispatch.TelemetryBinding`).
   Telemetry storage rebuilds stored observations' binding ids with it (DECISIONS #103).
   """
   @spec binding_rule_id(binary(), binary(), binary()) :: binary()

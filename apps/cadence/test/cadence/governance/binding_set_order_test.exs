@@ -6,7 +6,7 @@ defmodule Cadence.Governance.BindingSetOrderTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Telemetry.PacketDefinition
 
   @mission "mission-collation"

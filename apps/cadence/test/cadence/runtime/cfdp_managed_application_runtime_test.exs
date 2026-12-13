@@ -1,7 +1,7 @@
 defmodule Cadence.Runtime.CFDPManagedApplicationRuntimeTest do
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.ApplicationDispatch.{
+  alias Cadence.Capability.Dispatch.{
     BindingRule,
     BindingSet,
     CapabilityConfig,

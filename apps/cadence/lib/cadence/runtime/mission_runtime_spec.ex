@@ -7,8 +7,8 @@ defmodule Cadence.Runtime.MissionRuntimeSpec do
   artifact from an id and version.
   """
 
-  alias Cadence.ApplicationDispatch.BindingSet
-  alias Cadence.ApplicationDispatch.BindingSetMembership, as: Membership
+  alias Cadence.Capability.Dispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSetMembership, as: Membership
   alias Cadence.Catalog.MissionModel.RuntimePlan
   alias Cadence.Platform.ContentHash
   alias Cadence.Runtime.BindingSetIndex

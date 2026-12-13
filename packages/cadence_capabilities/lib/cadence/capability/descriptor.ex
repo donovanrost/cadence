@@ -1,10 +1,10 @@
-defmodule Cadence.Capabilities.Descriptor do
+defmodule Cadence.Capability.Descriptor do
   @moduledoc """
   Declares the platform-visible contract for one registered first-party
   capability family.
   """
 
-  alias Cadence.Applications.PacketInputDefinition
+  alias Cadence.Capability.PacketInputDefinition
 
   @type kind :: :semantic_handler | :managed_application | :projection | :transport_extension
   @type scope :: :mission | :source_endpoint | :realized_contact | :path | :transport

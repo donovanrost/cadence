@@ -4,13 +4,8 @@ defmodule Cadence.ApplicationDispatch.Dispatcher do
   handlers a packet is dispatched to. The partition owner executes the work items.
   """
 
-  alias Cadence.ApplicationDispatch.{
-    BindingRule,
-    BindingSet,
-    CapabilityInstance,
-    DispatchDecision,
-    WorkItem
-  }
+  alias Cadence.ApplicationDispatch.{DispatchDecision, WorkItem}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
 
   alias Cadence.Boundary.Ids
   alias Cadence.Capabilities.Registry

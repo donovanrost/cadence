@@ -2,7 +2,7 @@ defmodule Cadence.MissionModelsTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Activations
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.MissionModelPromotion

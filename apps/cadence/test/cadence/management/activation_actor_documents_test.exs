@@ -5,7 +5,7 @@ defmodule Cadence.Management.ActivationActorDocumentsTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Management.Activations
   alias Cadence.Management.Activations.{ActivationDecisionRow, ActivationRequestRow}
   alias Cadence.Platform.Accounts.User

@@ -10,7 +10,7 @@ defmodule Cadence.Governance.PacketDefinitionVersionsTest do
 
   import Ecto.Query
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Governance
 
   alias Cadence.Governance.{

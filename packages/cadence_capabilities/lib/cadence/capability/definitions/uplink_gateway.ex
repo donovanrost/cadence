@@ -1,8 +1,8 @@
-defmodule Cadence.Capabilities.Definitions.UplinkGateway do
+defmodule Cadence.Capability.Definitions.UplinkGateway do
   @moduledoc false
 
-  alias Cadence.Capabilities.{Descriptor, ValidationContext}
-  alias Cadence.Capabilities.TransportExtensions.UplinkGateway.Configuration
+  alias Cadence.Capability.{Descriptor, ValidationContext}
+  alias Cadence.Capability.TransportExtensions.UplinkGateway.Configuration
 
   @spec descriptor() :: Descriptor.t()
   def descriptor do

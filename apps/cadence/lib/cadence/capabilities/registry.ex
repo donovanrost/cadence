@@ -3,10 +3,10 @@ defmodule Cadence.Capabilities.Registry do
   Registry of first-party capability families available to the Cadence runtime.
   """
 
-  alias Cadence.ApplicationDispatch.{BindingRule, CapabilityInstance}
-  alias Cadence.Capabilities.{DefinitionRegistry, Descriptor, ValidationContext}
   alias Cadence.Capabilities.ManagedApplications.{CFDPReceive, PacketCounter}
   alias Cadence.Capabilities.TransportExtensions.{HeartbeatMonitor, UplinkGateway}
+  alias Cadence.Capability.{DefinitionRegistry, Descriptor, ValidationContext}
+  alias Cadence.Capability.Dispatch.{BindingRule, CapabilityInstance}
   alias Cadence.Telemetry.Handlers.DefinitionBoundTelemetryHandler
 
   @type t :: %{required(atom()) => module()}

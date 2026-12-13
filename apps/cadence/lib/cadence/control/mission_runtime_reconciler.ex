@@ -10,7 +10,7 @@ defmodule Cadence.Control.MissionRuntimeReconciler do
 
   alias Cadence.Activations.BindingSetActivation
   alias Cadence.Activations.GenerationReceipts
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Control.Activations
   alias Cadence.Control.MissionModelPromotion
   alias Cadence.Control.MissionRuntime

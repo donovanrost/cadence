@@ -1,9 +1,10 @@
-defmodule Cadence.Capabilities.DefinitionRegistryTest do
+defmodule Cadence.Capability.DefinitionRegistryTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.ApplicationDispatch.CapabilityInstance
-  alias Cadence.Capabilities.{DefinitionRegistry, Registry, ValidationContext}
-  alias Cadence.Capabilities.Definitions.DefinitionBoundTelemetry
+  alias Cadence.Capabilities.Registry
+  alias Cadence.Capability.{DefinitionRegistry, ValidationContext}
+  alias Cadence.Capability.Definitions.DefinitionBoundTelemetry
+  alias Cadence.Capability.Dispatch.CapabilityInstance
 
   test "resolves exact capability family versions" do
     definitions = DefinitionRegistry.default()

@@ -5,7 +5,7 @@ defmodule Cadence.Governance.CapabilityInstanceRow do
 
   import Ecto.Changeset
 
-  alias Cadence.ApplicationDispatch.CapabilityInstance
+  alias Cadence.Capability.Dispatch.CapabilityInstance
 
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
