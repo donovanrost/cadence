@@ -15,7 +15,7 @@ defmodule Cadence.Control.ActivationExecution.Approval do
   alias Cadence.Management.Governance.Accountability
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.MissionModels
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
 
   @doc """

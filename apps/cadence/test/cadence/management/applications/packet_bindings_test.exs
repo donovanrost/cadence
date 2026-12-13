@@ -9,7 +9,7 @@ defmodule Cadence.Management.Applications.PacketBindingsTest do
   alias Cadence.Management.MissionModels.TelemetryProjection
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Management.Spacecraft
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.TestSupport.CatalogTestActor
 
   @organization_id "org-packet-bindings"

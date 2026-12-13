@@ -1,7 +1,7 @@
 defmodule CadenceWeb.Console.ContactDraftAPITest do
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias CadenceWeb.Console.SchedulingRunner
   alias CadenceWeb.{ContactPlanningFixtures, TestFixtures}
 

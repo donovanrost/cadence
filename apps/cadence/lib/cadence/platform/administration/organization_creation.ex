@@ -2,7 +2,7 @@ defmodule Cadence.Platform.Administration.OrganizationCreation do
   @moduledoc "Finite administrator organization creation with curated validation errors."
   alias Cadence.Platform.Administration.Access
   alias Cadence.Platform.Organizations
-  alias Cadence.Platform.Organizations.Organization
+  alias Cadence.Platform.Organizations.Contracts.Organization
 
   def create(scope, params) do
     with {:ok, _user} <- Access.authorize(scope),

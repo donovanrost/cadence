@@ -12,8 +12,8 @@ defmodule Cadence.Control.PlatformBindings do
   alias Cadence.Management.DataSources
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts
-  alias Cadence.Platform.Accounts.MemberNames
   alias Cadence.Platform.Administration.PlatformEvents
+  alias Cadence.Platform.MemberNames
   alias Cadence.Platform.Missions
 
   @first_passes 3

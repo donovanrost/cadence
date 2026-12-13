@@ -9,8 +9,8 @@ defmodule Cadence.Management.Settings.ConfigurationSection do
 
   @behaviour Cadence.Management.Applications.SettingsProvider
 
-  alias Cadence.Platform.Auth.SettingsAccess
   alias Cadence.Platform.{ConfigurationSettings, ScopedSettings}
+  alias Cadence.Platform.SettingsAccess
 
   # Kept equal to ConfigurationSettings' default (on since DECISIONS #45).
   @default %{"value" => %{"profile_framing_generations" => true}, "allow_override" => true}

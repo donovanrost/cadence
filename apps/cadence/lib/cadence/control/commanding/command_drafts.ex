@@ -13,7 +13,7 @@ defmodule Cadence.Control.Commanding.CommandDrafts do
   alias Cadence.Control.Commanding.ActiveBasis
   alias Cadence.Control.Commanding.Drafts
   alias Cadence.Management.Commanding, as: ManagementCommanding
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   @max_bytes 256 * 1024
   @max_stack 500

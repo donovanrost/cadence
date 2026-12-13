@@ -6,7 +6,7 @@ defmodule Cadence.Control.Contacts.Store.ScheduledContactRevisionRow do
   import Ecto.Changeset
 
   alias Cadence.Control.Contacts.ScheduledContactRevision
-  alias Cadence.Platform.Persistence.{JsonDocument, OrganizationScope}
+  alias Cadence.Platform.{JsonDocument, OrganizationScope}
 
   @primary_key {:scheduled_contact_revision_id, :string, autogenerate: false}
 

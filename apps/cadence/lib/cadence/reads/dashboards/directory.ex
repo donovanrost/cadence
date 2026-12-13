@@ -8,8 +8,9 @@ defmodule Cadence.Reads.Dashboards.Directory do
   """
   alias Cadence.Management.Dashboards
   alias Cadence.Management.Dashboards.Contracts.DashboardSummary
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
+  alias Cadence.Platform.Policy
   alias Cadence.Reads.Dashboards.Authors
 
   @page_size 50

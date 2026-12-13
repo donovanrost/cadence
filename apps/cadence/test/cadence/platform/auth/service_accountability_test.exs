@@ -5,9 +5,10 @@ defmodule Cadence.Platform.Auth.ServiceAccountabilityTest do
 
   alias Cadence.Management.ContactPlanning.FleetPlanningPolicies
   alias Cadence.Management.Governance.Accountability
-  alias Cadence.Platform.Accounts.User
+  alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth
-  alias Cadence.Platform.Auth.{Scope, ServiceAccountability, ServiceIdentity, ServiceIdentityKeys}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Auth.{ServiceAccountability, ServiceIdentity, ServiceIdentityKeys}
   alias Cadence.Platform.Auth.ServiceAccountableRow
   alias Cadence.Platform.Repo
 

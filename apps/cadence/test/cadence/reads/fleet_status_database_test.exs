@@ -9,7 +9,7 @@ defmodule Cadence.Reads.FleetStatusDatabaseTest do
   alias Cadence.Data.Limits.Store.{FleetSummary, LatestStateRow}
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Reads.FleetStatus
 
   @org "org-fleet-db"

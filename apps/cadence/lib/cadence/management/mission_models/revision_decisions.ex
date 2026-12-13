@@ -25,7 +25,8 @@ defmodule Cadence.Management.MissionModels.RevisionDecisions do
   alias Cadence.Boundary.Ids
   alias Cadence.Catalog.MissionModel.Revision
   alias Cadence.Management.Governance.{Accountability, ActivationPolicy, DecisionRecord}
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   alias Cadence.Management.MissionModels.{
     Comparison,
@@ -35,7 +36,7 @@ defmodule Cadence.Management.MissionModels.RevisionDecisions do
     RuntimePlanRow
   }
 
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 
   @typedoc "A service as a refusal names it (U100): `name` is nil when its row is gone."

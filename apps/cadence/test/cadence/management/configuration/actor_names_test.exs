@@ -15,7 +15,8 @@ defmodule Cadence.Management.Configuration.ActorNamesTest do
   alias Cadence.Management.Configuration.{Access, ActorNames, RevisionRow}
   alias Cadence.Platform.Accounts.UserRow
   alias Cadence.Platform.Auth
-  alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Auth.ServiceIdentity
 
   setup do
     on_exit(with_approval_required(false))
@@ -149,7 +150,7 @@ defmodule Cadence.Management.Configuration.ActorNamesTest do
     issuer = %Scope{
       actor_kind: :user,
       organization_id: org,
-      user: %Cadence.Platform.Accounts.User{user_id: "issuer"}
+      user: %Cadence.Platform.Accounts.Contracts.User{user_id: "issuer"}
     }
 
     {:ok, %{service_identity: service}} = Auth.issue_service_identity(identity, issuer)

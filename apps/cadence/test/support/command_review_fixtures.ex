@@ -3,19 +3,15 @@ defmodule Cadence.CommandReviewFixtures do
   alias Cadence.CommandMemberFixtures
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 
-  alias Cadence.Platform.Accounts.{
-    OrganizationMembership,
-    OrganizationMembershipRow,
-    User,
-    UserRow
-  }
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.{OrganizationMembership, OrganizationMembershipRow, UserRow}
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
-  alias Cadence.Platform.Missions.Mission
+  alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.Platform.Organizations
-  alias Cadence.Platform.Organizations.Organization
+  alias Cadence.Platform.Organizations.Contracts.Organization
   alias Cadence.Platform.Repo
 
   @doc "A mission and a reviewer in it; `role` is the reviewer's organization role."

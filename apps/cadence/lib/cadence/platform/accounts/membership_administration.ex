@@ -18,7 +18,7 @@ defmodule Cadence.Platform.Accounts.MembershipAdministration do
   import Ecto.Query
 
   alias Cadence.Platform.Accounts.{OrganizationInvitationRow, OrganizationMembershipRow}
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 
   @roles %{"organization_admin" => "organization_admin", "member" => "member"}

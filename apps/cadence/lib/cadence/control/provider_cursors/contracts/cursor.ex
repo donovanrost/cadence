@@ -2,7 +2,7 @@ defmodule Cadence.Control.ProviderCursors.Contracts.Cursor do
   @moduledoc "Durable polling position and lease for one exact provider event stream."
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @health_states [:healthy, :degraded, :disabled, :unknown]
 

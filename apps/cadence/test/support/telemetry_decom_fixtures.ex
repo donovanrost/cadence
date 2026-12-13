@@ -10,8 +10,8 @@ defmodule Cadence.Management.Applications.TelemetryDecomFixtures do
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.MissionModelApproval
-  alias Cadence.Platform.Accounts.User
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ContentHash
   alias Cadence.Semantics
   alias Cadence.Semantics.MissionModelPlanDecoder

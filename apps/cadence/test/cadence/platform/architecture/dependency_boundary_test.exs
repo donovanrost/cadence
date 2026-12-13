@@ -74,7 +74,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
 
     modules = %{
       "lib/a.ex" => "Cadence.Control.Thing",
-      "lib/p.ex" => "Cadence.Platform.Persistence.JsonDocument"
+      "lib/p.ex" => "Cadence.Platform.JsonDocument"
     }
 
     assert [%{kind: :surface}] = analyze(graph, modules).findings

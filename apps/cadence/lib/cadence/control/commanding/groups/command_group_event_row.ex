@@ -6,7 +6,7 @@ defmodule Cadence.Control.Commanding.Groups.CommandGroupEventRow do
   import Ecto.Changeset
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @primary_key {:event_id, :string, autogenerate: false}
 

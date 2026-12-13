@@ -12,7 +12,7 @@ defmodule Cadence.Reads.ActionQueue.ContactItems do
   """
 
   alias Cadence.Management.Comms.StationAvailability
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.ActionQueue.Item
   alias Cadence.Reads.{Passes, PassReview}
 

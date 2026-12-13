@@ -10,8 +10,9 @@ defmodule Cadence.Management.Governance.ApprovalPolicyOverrideAuditTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Management.Governance.ActivationPolicy
-  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.OrganizationMembership
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ScopedSettings
 
   setup do

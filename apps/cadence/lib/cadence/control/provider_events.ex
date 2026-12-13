@@ -7,7 +7,8 @@ defmodule Cadence.Control.ProviderEvents do
   alias Ecto.Adapters.SQL
   alias Ecto.{Changeset, Multi}
 
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   alias Cadence.Platform.RedactedJson
 
@@ -18,7 +19,7 @@ defmodule Cadence.Control.ProviderEvents do
   alias Cadence.Management.ProviderAudit.Contracts.ProviderAuditEntry
 
   alias Cadence.Control.ProviderEvents.InboxRow, as: ProviderEventInboxRow
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 
   @known_event_types MapSet.new([

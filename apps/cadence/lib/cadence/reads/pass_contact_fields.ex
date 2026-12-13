@@ -25,7 +25,7 @@ defmodule Cadence.Reads.PassContactFields do
   alias Cadence.Control.Contacts.UplinkPasses
   alias Cadence.Control.UplinkReadiness.Groups
   alias Cadence.Management.Comms.StationRefs
-  alias Cadence.Platform.Accounts.MemberNames
+  alias Cadence.Platform.MemberNames
   alias Cadence.Reads.{PassBooking, PassIncompleteAtEnd, PassScidMismatch, PassTelemetryStored}
 
   @terminal [:canceled, :completed, :expired]

@@ -9,7 +9,8 @@ defmodule CadenceWeb.Console.CapabilitiesAgreementTest do
   alias Cadence.Management.Commanding
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Administration.OrganizationPeople
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
   alias CadenceWeb.Console.Capabilities
   alias CadenceWeb.TestFixtures
 

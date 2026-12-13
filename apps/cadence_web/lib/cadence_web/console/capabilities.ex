@@ -17,7 +17,7 @@ defmodule CadenceWeb.Console.Capabilities do
   alias Cadence.Control.Commanding.GroupAbort
   alias Cadence.Management.Commanding
   alias Cadence.Platform.Administration.OrganizationPeople
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.Dashboards.Capabilities, as: DashboardCapabilities
 
   @doc "Capabilities other contexts evaluate, for People members (`OrganizationPeople.load/3`)."

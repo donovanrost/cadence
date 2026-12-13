@@ -13,7 +13,7 @@ defmodule Cadence.TestSupport.BindingSetEquivalence do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Management.Governance
-  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.OrganizationScope
 
   @spec verify(BindingSet.t()) :: :ok
   def verify(%BindingSet{} = written) do

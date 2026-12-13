@@ -6,18 +6,14 @@ defmodule Cadence.Platform.Auth do
   import Ecto.Query
 
   alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Accounts.Contracts.OrganizationInvitation
+  alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Accounts.EnvironmentAdminPolicy
-  alias Cadence.Platform.Accounts.OrganizationInvitation
   alias Cadence.Platform.Accounts.OrganizationMembership
-  alias Cadence.Platform.Accounts.User
 
-  alias Cadence.Platform.Auth.{
-    Policy,
-    Scope,
-    ServiceAccountability,
-    ServiceIdentity,
-    ServiceIdentityRow
-  }
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Auth.{ServiceAccountability, ServiceIdentity, ServiceIdentityRow}
+  alias Cadence.Platform.Policy
 
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations

@@ -11,11 +11,12 @@ defmodule Cadence.Reads.C1Names470Test do
 
   alias Cadence.Management.Governance
 
+  alias Cadence.Platform.Accounts.Contracts.User
+
   alias Cadence.Platform.Accounts.{
     MembershipAdministration,
     OrganizationMembership,
     OrganizationMembershipRow,
-    User,
     UserRow
   }
 
@@ -23,9 +24,10 @@ defmodule Cadence.Reads.C1Names470Test do
   alias Cadence.Control.ActivationRequests.Rows
   alias Cadence.Management.Activations
   alias Cadence.Management.Settings.History
-  alias Cadence.Platform.Auth.{Scope, SettingsAccess}
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ScopedSettings
   alias Cadence.Platform.ScopedSettings.RevisionRow
+  alias Cadence.Platform.SettingsAccess
   alias Cadence.Reads.CommandRequestHistory
 
   @org "org-470-c1"

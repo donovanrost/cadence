@@ -18,7 +18,9 @@ defmodule Cadence.Platform.Auth.ServiceAccountability do
   import Ecto.Query
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Platform.Auth.{Policy, Scope, ServiceAccountableRow, ServiceIdentityRow}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Auth.{ServiceAccountableRow, ServiceIdentityRow}
+  alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
 
   @type event :: :issued | :rotated | :attributed

@@ -11,7 +11,7 @@ defmodule CadenceWeb.SettingsSectionsGoldenTest do
   alias Cadence.Management.Applications.Registry
   alias Cadence.Management.Settings
   alias Cadence.Management.Settings.ConsoleSettings
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias CadenceWeb.TestFixtures
 
   @golden_path Path.expand("../support/golden/settings_sections.json", __DIR__)

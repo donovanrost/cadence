@@ -11,7 +11,8 @@ defmodule Cadence.Control.Contacts.ScheduleOperations do
   alias Cadence.Platform.{Jobs, Repo}
   alias Cadence.Platform.JSONBoundary
 
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   alias Cadence.Control.Contacts.{
     ProviderReservations,

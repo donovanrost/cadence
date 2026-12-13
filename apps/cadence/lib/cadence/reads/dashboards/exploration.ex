@@ -7,8 +7,9 @@ defmodule Cadence.Reads.Dashboards.Exploration do
   Unsupported source/scope semantics are errors, never mission-wide fallbacks.
   """
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
+  alias Cadence.Platform.Policy
   alias Cadence.Reads.Dashboards.{ExplorationQuery, ExplorationRequest, ExplorationSample}
   alias Cadence.Reads.Dashboards.{Resolution, ResolutionContext, RuntimeComposition}
   alias Cadence.Reads.OperationalState

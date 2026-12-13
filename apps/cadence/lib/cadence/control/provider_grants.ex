@@ -9,7 +9,7 @@ defmodule Cadence.Control.ProviderGrants do
   """
 
   alias Cadence.Control.Providers, as: ControlProviders
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Control.ProviderGrants.Operations
   alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}

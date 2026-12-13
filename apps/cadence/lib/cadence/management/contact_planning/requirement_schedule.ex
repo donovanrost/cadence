@@ -1,7 +1,7 @@
 defmodule Cadence.Management.ContactPlanning.RequirementSchedule do
   @moduledoc "Normalized UTC schedules and bounded occurrence calculation for Requirement Templates."
 
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @maximum_interval_seconds 31 * 24 * 60 * 60
   @maximum_window_seconds 7 * 24 * 60 * 60

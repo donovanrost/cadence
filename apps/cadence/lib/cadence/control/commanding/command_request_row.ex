@@ -6,8 +6,8 @@ defmodule Cadence.Control.Commanding.CommandRequestRow do
   import Ecto.Changeset
 
   alias Cadence.Management.Commanding.Contracts.CommandRequest
-  alias Cadence.Platform.Persistence.JsonDocument
-  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.JsonDocument
+  alias Cadence.Platform.OrganizationScope
 
   @primary_key {:command_request_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

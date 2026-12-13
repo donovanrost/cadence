@@ -3,8 +3,8 @@ defmodule Cadence.Data.IngressArchive.RetentionTest do
   @moduletag :tmp_dir
 
   alias Cadence.Data.IngressArchive.Retention, as: Rule
-  alias Cadence.Platform.Persistence.Retention.Sweeper
   alias Cadence.Platform.Repo
+  alias Cadence.Platform.Retention.Sweeper
   alias Cadence.TestSupport.RetentionLock
 
   @now ~U[2026-11-26 12:00:00Z]

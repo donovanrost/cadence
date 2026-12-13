@@ -9,9 +9,9 @@ defmodule Cadence.Management.ActivationActorDocumentsTest do
   alias Cadence.Management.Activations
   alias Cadence.Management.Activations.{ActivationDecisionRow, ActivationRequestRow}
   alias Cadence.Management.Governance
-  alias Cadence.Platform.Accounts.User
-  alias Cadence.Platform.Auth.Scope
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.JsonDocument
 
   setup do
     organization_id = "org-466-activations"

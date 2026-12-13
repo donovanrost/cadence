@@ -9,7 +9,8 @@ defmodule Cadence.Management.Activations do
   alias Cadence.Management.Catalog.ConfigurationReviews
   alias Cadence.Management.Governance
   alias Cadence.Management.Governance.{Accountability, ActivationPolicy}
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   alias Cadence.Management.Activations.{
     ActivationDecision,
@@ -22,7 +23,7 @@ defmodule Cadence.Management.Activations do
 
   alias Cadence.Management.Activations.Contracts.ApprovedActivation
 
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
 

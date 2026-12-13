@@ -5,7 +5,7 @@ defmodule CadenceWeb.DashboardActivityReadTest do
   """
   use CadenceWeb.ConnCase, async: false
   alias Cadence.Management.Dashboards.{CurrentVersions, DocumentCodec, Documents}
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.Dashboards.Activity
   alias CadenceWeb.Console.DashboardReadiness
   alias CadenceWeb.TestFixtures

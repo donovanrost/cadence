@@ -18,7 +18,8 @@ defmodule CadenceWeb.Console.ActivationAuthorRefusalAPITest do
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.Spacecraft.ConfigurationInput
   alias Cadence.Platform.Auth
-  alias Cadence.Platform.Auth.{Scope, ServiceAccountableRow, ServiceIdentity}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Auth.{ServiceAccountableRow, ServiceIdentity}
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Repo
   alias CadenceWeb.Console.ApproveRefusals

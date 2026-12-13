@@ -202,10 +202,10 @@ defmodule CadenceWeb.Console.DataSourceWritesController do
       when action in ~w(retry requeue) do
     case act(conn, action <> "-deployment-run", %{"job-id" => job_id}) do
       # Retry and requeue answer the run's job wrapped with its deployment status (qa L11 (D)).
-      {:ok, %{job: %Jobs.Job{} = job}} ->
+      {:ok, %{job: %Cadence.Platform.Jobs.Contracts.Job{} = job}} ->
         conn |> put_status(:accepted) |> json(%{data: ConfigJSON.encode(%{run: run_view(job)})})
 
-      {:ok, %Jobs.Job{} = job} ->
+      {:ok, %Cadence.Platform.Jobs.Contracts.Job{} = job} ->
         conn |> put_status(:accepted) |> json(%{data: ConfigJSON.encode(%{run: run_view(job)})})
 
       {:ok, _other} ->
@@ -362,7 +362,7 @@ defmodule CadenceWeb.Console.DataSourceWritesController do
 
   defp run_view(nil), do: nil
 
-  defp run_view(%Jobs.Job{} = job) do
+  defp run_view(%Cadence.Platform.Jobs.Contracts.Job{} = job) do
     payload = unwrap(job.payload)
     operation = to_string(payload["operation"] || "")
 

@@ -7,7 +7,8 @@ defmodule Cadence.Reads.Dashboards.Workspace do
   Published views never fall back to drafts; edit reads require author authority.
   """
   alias Cadence.Management.Dashboards
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   alias Cadence.Reads.Dashboards.{
     DashboardResolveRequest,

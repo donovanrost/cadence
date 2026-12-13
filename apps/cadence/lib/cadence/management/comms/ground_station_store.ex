@@ -6,8 +6,8 @@ defmodule Cadence.Management.Comms.GroundStationStore do
   import Ecto.Query
 
   alias Cadence.Management.Comms.{GroundStation, GroundStationRow}
+  alias Cadence.Platform.{BulkLookup, JsonDocument}
   alias Cadence.Platform.Missions
-  alias Cadence.Platform.Persistence.{BulkLookup, JsonDocument}
   alias Cadence.Platform.Repo
 
   @spec persist_ground_station(binary(), GroundStation.t()) ::

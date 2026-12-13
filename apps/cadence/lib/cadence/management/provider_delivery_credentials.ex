@@ -14,7 +14,8 @@ defmodule Cadence.Management.ProviderDeliveryCredentials do
   alias Cadence.Management.ProviderAudit.Contracts.ProviderAuditEntry
   alias Cadence.Management.ProviderDeliveryCredentials.Contracts.{CredentialGeneration, Facts}
   alias Cadence.Management.ProviderDeliveryCredentials.{CredentialRow, GenerationRow, Issuer}
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
 

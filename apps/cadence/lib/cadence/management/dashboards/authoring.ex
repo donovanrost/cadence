@@ -7,7 +7,8 @@ defmodule Cadence.Management.Dashboards.Authoring do
   its optimistic-lock transaction and publication-readiness checks. Frontend
   delivery, page tokens and interaction sequencing are separate host concerns.
   """
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   alias Cadence.Management.Dashboards.{AuthoringChanges, AuthoringErrors, Documents}
   alias Cadence.Management.Dashboards.Contracts.{AuthoringInput, Document}

@@ -12,7 +12,7 @@ defmodule Cadence.Management.Dashboards.Snapshots do
   import Ecto.Query
 
   alias Cadence.Management.Dashboards.Sharing
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Management.Dashboards.{Authoring, ConfigAudit, SettingsStore}
   alias Cadence.Management.Dashboards.Contracts.{AuthoringInput, DashboardSnapshot}

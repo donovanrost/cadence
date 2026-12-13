@@ -10,9 +10,9 @@ defmodule Cadence.DataCase do
   alias Ecto.Adapters.SQL
   alias Ecto.Adapters.SQL.Sandbox
 
-  alias Cadence.Platform.Missions.Mission
+  alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.Platform.Missions.MissionRow
-  alias Cadence.Platform.Organizations.Organization
+  alias Cadence.Platform.Organizations.Contracts.Organization
 
   @repo_ready_attempts 200
   @repo_ready_sleep_ms 50

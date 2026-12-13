@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.ActorDocumentsTest do
   @moduledoc """
   #468 C (#146; security checklist 12): stored actor documents are named at read time through
-  `Cadence.Platform.Accounts.ActorRef`, never by the name stored in them, and the writers store no email.
+  `Cadence.Platform.Accounts.Contracts.ActorRef`, never by the name stored in them, and the writers store no email.
   An active member of the record's organization is named (or keeps their id with a nil name);
   anyone else (a platform admin from another organization acting in admin mode, a removed member)
   reads id and name nil. Rows written before this change, which may hold an email in "name",
@@ -16,7 +16,7 @@ defmodule Cadence.Reads.ActorDocumentsTest do
   alias Cadence.Management.Comms.{GroundStation, GroundStationStore, StationAvailability}
   alias Cadence.Management.Comms.StationAvailability.WindowRow
   alias Cadence.Management.ContactPlanning.PlanSubmissions
-  alias Cadence.Platform.Accounts.ActorRef
+  alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Accounts.{OrganizationMembershipRow, UserRow}
   alias Cadence.Reads.{PassEnders, PlanRounds, StationWindowActors}
 

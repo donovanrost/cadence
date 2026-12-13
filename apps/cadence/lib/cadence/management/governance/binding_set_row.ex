@@ -6,7 +6,7 @@ defmodule Cadence.Management.Governance.BindingSetRow do
   import Ecto.Changeset
 
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.OrganizationScope
 
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 

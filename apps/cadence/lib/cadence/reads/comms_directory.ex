@@ -22,7 +22,7 @@ defmodule Cadence.Reads.CommsDirectory do
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
   alias Cadence.Management.Configuration.Kinds
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts}
 

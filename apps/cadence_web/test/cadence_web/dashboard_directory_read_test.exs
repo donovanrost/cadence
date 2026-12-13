@@ -6,7 +6,7 @@ defmodule CadenceWeb.DashboardDirectoryReadTest do
   """
   use CadenceWeb.ConnCase, async: false
   alias Cadence.Management.Dashboards.UserPreferences
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias CadenceWeb.Console.DashboardReadiness
 
   alias Cadence.Management.Dashboards.Contracts.Document

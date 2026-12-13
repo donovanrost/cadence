@@ -1,8 +1,10 @@
 defmodule Cadence.Platform.Auth.DashboardAuthorPolicyTest do
   use Cadence.DataCase, async: true
 
-  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.OrganizationMembership
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   test "ratifies active human mission operators as dashboard authors" do
     persist_mission_scope("org-author", "mission-author")

@@ -2,7 +2,7 @@ defmodule Cadence.Platform.Listing do
   @moduledoc """
   Shared vocabulary for paginated list queries.
 
-  Stores that support fleet-scale listing return a `Cadence.Platform.Listing.Page`
+  Stores that support fleet-scale listing return a `Cadence.Platform.Listing.Contracts.Page`
   so callers get the items and the total count for the active filter in
   one value. Offset pagination is deliberate: list URLs (`?page=2`) must
   be shareable and per-mission row counts stay in the hundreds.

@@ -2,7 +2,8 @@ defmodule Cadence.Management.ContactPlanning.FleetRunReviews do
   @moduledoc "Exact scoped run evidence shared by semantic reads and reviewed operator decisions."
   alias Cadence.Management.ContactPlanning.Contracts.ContentHash
   alias Cadence.Management.ContactPlanning.{FleetPlanningPolicies, FleetPlanningRuns}
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   def load(%Scope{} = scope, mission_id, run_id) do
     with :ok <- authorize(scope, mission_id),

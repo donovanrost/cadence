@@ -12,11 +12,12 @@ defmodule CadenceWeb.TestFixtures do
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
 
+  alias Cadence.Platform.Accounts.Contracts.User
+
   alias Cadence.Platform.Accounts.{
     OrganizationMembership,
     OrganizationMembershipRow,
     Password,
-    User,
     UserLocalCredentialRow,
     UserRow
   }
@@ -24,8 +25,8 @@ defmodule CadenceWeb.TestFixtures do
   alias Cadence.Boundary.Ids
   alias Cadence.Management.Dashboards.Contracts.{Document, Placement}
   alias Cadence.Management.Dashboards.PlacementEditor
-  alias Cadence.Platform.Missions.Mission
-  alias Cadence.Platform.Organizations.Organization
+  alias Cadence.Platform.Missions.Contracts.Mission
+  alias Cadence.Platform.Organizations.Contracts.Organization
 
   alias Cadence.Platform.Repo
   alias Cadence.TestSupport.CatalogTestActor

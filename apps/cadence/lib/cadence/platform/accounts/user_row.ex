@@ -5,8 +5,8 @@ defmodule Cadence.Platform.Accounts.UserRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Platform.Accounts.User
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.JsonDocument
 
   @primary_key {:user_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

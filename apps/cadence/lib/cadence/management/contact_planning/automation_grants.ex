@@ -10,7 +10,8 @@ defmodule Cadence.Management.ContactPlanning.AutomationGrants do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Platform.Auth
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   alias Cadence.Management.ContactPlanning.{
     AutomationGrantDecisions,

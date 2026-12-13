@@ -4,9 +4,11 @@ defmodule Cadence.Platform.NotificationsTest do
   import Ecto.Query
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Platform.Accounts.{User, UserRow}
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.UserRow
   alias Cadence.Platform.Notifications
-  alias Cadence.Platform.Notifications.{Notification, NotificationRow}
+  alias Cadence.Platform.Notifications.Contracts.Notification
+  alias Cadence.Platform.Notifications.NotificationRow
   alias Cadence.Platform.Repo
 
   setup do

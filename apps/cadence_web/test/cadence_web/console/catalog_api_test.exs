@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.CatalogAPITest do
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.{Reimport, Upload}
   alias Cadence.Platform.Accounts
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 

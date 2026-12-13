@@ -6,7 +6,7 @@ defmodule Cadence.Management.ContactPlanning.Store.FleetPlanningPolicyApprovalRo
   import Ecto.Changeset
 
   alias Cadence.Management.ContactPlanning.FleetPlanningPolicyApproval
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @primary_key {:fleet_planning_policy_approval_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

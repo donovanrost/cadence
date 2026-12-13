@@ -10,7 +10,8 @@ defmodule Cadence.Platform.Auth.OrganizationActionsPersonOnlyTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   @org "org-282"
 

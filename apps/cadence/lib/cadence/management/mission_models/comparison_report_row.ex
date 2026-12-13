@@ -5,7 +5,7 @@ defmodule Cadence.Management.MissionModels.ComparisonReportRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @primary_key {:comparison_report_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

@@ -10,7 +10,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.FileSystem.Writer do
   alias Cadence.Data.Protocol.RecordArchive.FileSystem.Writer.Mission
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.Repo
-  alias Cadence.Platform.SegmentArchive.Metrics
+  alias Cadence.Platform.SegmentArchive.Contracts.Metrics
 
   @default_flush_interval_ms 250
   @default_flush_count 250

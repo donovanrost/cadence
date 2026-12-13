@@ -3,8 +3,9 @@ defmodule Cadence.Management.ContactPlanning.ContactPlanApprovalsTest do
 
   alias Cadence.Management.ContactPlanning.ApprovedPlans
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.OrganizationMembership
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Control.ContactPlanning.Planner
 
@@ -20,7 +21,7 @@ defmodule Cadence.Management.ContactPlanning.ContactPlanApprovalsTest do
   alias Cadence.Management.ContactPlanning.Store.{ContactPlanApprovalRow, ContactPlanVersionRow}
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.Spacecraft
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @organization_id "org-contact-plan-approvals"
   @mission_id "mission-contact-plan-approvals"

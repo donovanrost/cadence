@@ -2,7 +2,7 @@ defmodule Cadence.Management.ProviderCredentials.Contracts.ProviderCredential do
   @moduledoc "Stable, non-secret registry record for a Provider Account credential."
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @statuses [:active, :revoked]
   @backend_types [:env, :external]

@@ -6,8 +6,8 @@ defmodule Cadence.Data.DerivedTelemetry.Store.LatestValueRow do
   import Ecto.Changeset
 
   alias Cadence.Data.DerivedTelemetry.Sample
-  alias Cadence.Platform.Persistence.JsonDocument
-  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.JsonDocument
+  alias Cadence.Platform.OrganizationScope
 
   @mission_scope_key "__mission__"
   @timestamps_opts [type: :utc_datetime_usec]

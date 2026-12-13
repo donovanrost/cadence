@@ -23,7 +23,7 @@ defmodule Cadence.Control.ModelPromotion.WithdrawnPins do
   alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Management.Catalog.ModelRevisions
   alias Cadence.Management.MissionModels
-  alias Cadence.Platform.Accounts.ActorRef
+  alias Cadence.Platform.Accounts.Contracts.ActorRef
 
   alias Cadence.Management.MissionModels.{
     CompositionViews,

@@ -5,8 +5,8 @@ defmodule Cadence.Management.Catalog.ActorTest do
 
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.{Actor, Artifact}
-  alias Cadence.Platform.Accounts.User
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.CatalogOverview
 
   setup do

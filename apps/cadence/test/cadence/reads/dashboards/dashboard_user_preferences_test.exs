@@ -5,7 +5,8 @@ defmodule Cadence.Reads.Dashboards.DashboardUserPreferencesTest do
   alias Cadence.Management.Dashboards.Contracts.Document
   alias Cadence.Management.Dashboards.Documents
   alias Cadence.Management.Dashboards.UserPreferences
-  alias Cadence.Platform.Accounts.{User, UserRow}
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.UserRow
 
   setup do
     organization_id = Ids.new("org")

@@ -161,10 +161,10 @@ defmodule CadenceWeb.CatalogActorExposureAPITest do
         capabilities: [:organization_admin]
       })
 
-    issuer = %Cadence.Platform.Auth.Scope{
+    issuer = %Cadence.Platform.Auth.Contracts.Scope{
       actor_kind: :user,
       organization_id: org.organization_id,
-      user: %Cadence.Platform.Accounts.User{user_id: "user-service-issuer"}
+      user: %Cadence.Platform.Accounts.Contracts.User{user_id: "user-service-issuer"}
     }
 
     {:ok, %{service_identity: service}} = Auth.issue_service_identity(identity, issuer)

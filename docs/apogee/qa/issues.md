@@ -88,7 +88,7 @@ Status: `open` → `fixed` (owner says so) → `verified` (qa re-tested).
   `/console/reflect-orbital/earendil/setup/spacecraft` and `/setup`.
 - Actual: same UI as an org admin: **Add spacecraft**, **Import catalog**, and the Organization
   nav section (People & access, Missions, Provider accounts, Settings, Audit log).
-- Server policy (`apps/cadence/lib/cadence/platform/auth/policy.ex`): `manage_mission`,
+- Server policy (`apps/cadence/lib/cadence/platform/policy.ex`): `manage_mission`,
   `manage_missions`, `read_organization`, `manage_provider_accounts` need `organization_admin`
   (or `platform_admin`). A member clicking through gets a refusal instead of a hidden/disabled action.
 - Expected: gate on session `capabilities` (not role names); hide or disable with a reason.

@@ -2,7 +2,7 @@ defmodule Cadence.Reads.Spacecraft.Configuration do
   @moduledoc "Spacecraft workspace read model with explicit saved and active configuration evidence."
   alias Cadence.Management.Activations
   alias Cadence.Management.Governance.ActivationPolicy
-  alias Cadence.Platform.Auth.Policy
+  alias Cadence.Platform.Policy
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ModelPromotion

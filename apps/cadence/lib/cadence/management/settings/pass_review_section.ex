@@ -7,8 +7,8 @@ defmodule Cadence.Management.Settings.PassReviewSection do
 
   @behaviour Cadence.Management.Applications.SettingsProvider
 
-  alias Cadence.Platform.Auth.SettingsAccess
   alias Cadence.Platform.{PassReviewSettings, ScopedSettings}
+  alias Cadence.Platform.SettingsAccess
 
   @impl true
   def settings_snapshot(organization_id, mission_id),

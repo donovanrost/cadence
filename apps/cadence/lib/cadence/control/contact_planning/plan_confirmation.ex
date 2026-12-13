@@ -11,7 +11,7 @@ defmodule Cadence.Control.ContactPlanning.PlanConfirmation do
   alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.Management.ContactPlanning.ApprovedPlans
   alias Cadence.Management.Providers
-  alias Cadence.Platform.Accounts.ActorRef
+  alias Cadence.Platform.Accounts.Contracts.ActorRef
 
   # No resolvers looked up: everyone reads unnamed (ActorRef.names/2's shape).
   @no_names %{users: %{}, user_ids: MapSet.new(), services: %{}, service_ids: MapSet.new()}

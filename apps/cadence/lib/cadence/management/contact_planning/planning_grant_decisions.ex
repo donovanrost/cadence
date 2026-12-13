@@ -17,7 +17,7 @@ defmodule Cadence.Management.ContactPlanning.PlanningGrantDecisions do
 
   alias Cadence.Management.ContactPlanning.GrantSeparation
   alias Cadence.Management.Governance.ActivationPolicy
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
 
   @doc "Approves the proposal read at `sha256`: `{:ok, {:decided | :replayed, row}}`."

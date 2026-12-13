@@ -68,7 +68,7 @@ Cadence will not treat `current_user`, `current_organization`, and
 `current_scope` should be modeled as one struct with this shape:
 
 ```elixir
-%Cadence.Platform.Auth.Scope{
+%Cadence.Platform.Auth.Contracts.Scope{
   actor_kind: :user | :service,
   organization_id: binary(),
   organization: %Organization{},

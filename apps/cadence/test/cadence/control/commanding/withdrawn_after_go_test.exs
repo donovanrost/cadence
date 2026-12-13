@@ -16,7 +16,7 @@ defmodule Cadence.Control.Commanding.WithdrawnAfterGoTest do
   alias Cadence.Control.Commanding.Groups.CommandGroupRow
   alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.Release
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Reads.{CommandGroups, CommandPreflight}
   alias Cadence.TestSupport.DecisionRecordPurge
 

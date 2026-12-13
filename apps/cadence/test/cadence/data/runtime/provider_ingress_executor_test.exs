@@ -3,7 +3,7 @@ defmodule Cadence.Data.Runtime.ProviderIngressExecutorTest do
 
   alias Cadence.Data.Runtime.{IngressPersistenceProjector, ProviderIngressExecutor}
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Platform.Observability.AsyncContext
+  alias Cadence.Platform.Observability.Contracts.AsyncContext
   alias Cadence.TestSupport.TelemetryPersistencePolicies
   alias OpenTelemetry.{Span, Tracer}
 

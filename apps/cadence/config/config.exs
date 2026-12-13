@@ -159,7 +159,7 @@ config :cadence,
     Cadence.Data.Telemetry.Contracts.OperationalEvents
   ],
 
-  # Retention for the tables nothing else cleans (#694; Cadence.Platform.Persistence.Retention): chunk size,
+  # Retention for the tables nothing else cleans (#694; Cadence.Platform.Retention): chunk size,
   # pause, budget and interval are its defaults; the archives follow the observation retention.
   retention: [enabled?: true],
   telemetry_current_value_store: [module: Cadence.Data.Telemetry.CurrentValueStore.ETS],

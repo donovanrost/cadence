@@ -5,6 +5,7 @@ defmodule Cadence.Management.Contacts.LinkAssignmentStore do
 
   import Ecto.Query
 
+  alias Cadence.Platform.Listing.Contracts.Page
   alias Ecto.Changeset
 
   alias Cadence.Management.Comms.ConfigurationValidation
@@ -15,9 +16,9 @@ defmodule Cadence.Management.Contacts.LinkAssignmentStore do
   alias Cadence.Management.Contacts.ProfileStore
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Platform.{BulkInsert, BulkLookup, JsonDocument}
   alias Cadence.Platform.Listing
   alias Cadence.Platform.Missions
-  alias Cadence.Platform.Persistence.{BulkInsert, BulkLookup, JsonDocument}
   alias Cadence.Platform.Repo
 
   @spec persist(binary(), LinkAssignment.t()) ::
@@ -122,7 +123,7 @@ defmodule Cadence.Management.Contacts.LinkAssignmentStore do
   end
 
   @doc "Returns one bounded page of active mission link assignments."
-  @spec list_page(binary(), binary(), keyword()) :: Listing.Page.t()
+  @spec list_page(binary(), binary(), keyword()) :: Page.t()
   def list_page(organization_id, mission_id, opts \\ [])
       when is_binary(organization_id) and is_binary(mission_id) and is_list(opts) do
     %{page: page, page_size: page_size, offset: offset} = Listing.page_opts(opts)
@@ -144,7 +145,7 @@ defmodule Cadence.Management.Contacts.LinkAssignmentStore do
       |> Repo.all()
       |> Enum.map(&LinkAssignmentRow.to_domain/1)
 
-    %Listing.Page{
+    %Page{
       items: items,
       total_count: Repo.aggregate(filtered, :count),
       page: page,

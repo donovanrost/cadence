@@ -9,7 +9,7 @@ defmodule Cadence.Control.Contacts.ProviderReservation do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Control.Contacts.KnownAtom
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @type lifecycle_state ::
           :requesting

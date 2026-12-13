@@ -13,7 +13,7 @@ defmodule Cadence.Data.Telemetry.Storage.QuestDB.ObservationProvenanceQuestDBTes
   alias Cadence.Capability.Dispatch.TelemetryBinding
   alias Cadence.Data.Telemetry.Sample
   alias Cadence.Data.Telemetry.Storage.{ObservationEnvelope, WriteContext}
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   alias Cadence.Data.Telemetry.Storage.QuestDB.{
     ObservationProvenance,

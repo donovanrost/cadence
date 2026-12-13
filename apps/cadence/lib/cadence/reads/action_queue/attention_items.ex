@@ -19,7 +19,7 @@ defmodule Cadence.Reads.ActionQueue.AttentionItems do
   alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.Providers
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.ActionQueue.{ContactStartItem, Item, ScidMismatchItem, SourceKeys}
   alias Cadence.Reads.{Attention, PassUplink}
 

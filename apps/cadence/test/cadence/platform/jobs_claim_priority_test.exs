@@ -7,7 +7,8 @@ defmodule Cadence.Platform.JobsClaimPriorityTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Platform.Jobs
-  alias Cadence.Platform.Jobs.{BackgroundJobRow, Job}
+  alias Cadence.Platform.Jobs.BackgroundJobRow
+  alias Cadence.Platform.Jobs.Contracts.Job
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Platform.Repo
 

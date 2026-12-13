@@ -6,7 +6,7 @@ defmodule Cadence.Data.Limits.Definitions do
   alias Cadence.Data.Limits.{Definition, DefinitionLifecycle, DefinitionLock, Facts}
   alias Cadence.Data.Limits.GovernedLimitDefinitionRow, as: Row
   alias Cadence.Platform.{EventBus, SaveTrail}
-  alias Cadence.Platform.Persistence.{JsonDocument, OrganizationScope}
+  alias Cadence.Platform.{JsonDocument, OrganizationScope}
   alias Cadence.Platform.Repo
 
   def persist(%Definition{} = definition, opts \\ []) do

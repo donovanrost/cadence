@@ -17,7 +17,7 @@ defmodule Cadence.Management.Catalog.FleetSnapshot do
   alias Cadence.Management.Catalog.FleetSnapshot.{EntryRow, FleetRow, MemberRow}
   alias Cadence.Management.Catalog.SpacecraftModelBindings
   alias Cadence.Platform.ContentHash
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 
   @version 2

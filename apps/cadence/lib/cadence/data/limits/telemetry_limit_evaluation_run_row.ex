@@ -6,8 +6,8 @@ defmodule Cadence.Data.Limits.TelemetryLimitEvaluationRunRow do
   import Ecto.Changeset
 
   alias Cadence.Data.Limits.Run
-  alias Cadence.Platform.Persistence.JsonDocument
-  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.JsonDocument
+  alias Cadence.Platform.OrganizationScope
 
   @primary_key {:limit_run_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

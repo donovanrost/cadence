@@ -7,7 +7,8 @@ defmodule Cadence.Platform.Jobs do
 
   alias Ecto.Changeset
 
-  alias Cadence.Platform.Jobs.{Available, BackgroundJobRow, Job}
+  alias Cadence.Platform.Jobs.{Available, BackgroundJobRow}
+  alias Cadence.Platform.Jobs.Contracts.Job
   alias Cadence.Platform.Repo
 
   @spec enqueue(Job.job_type(), binary(), binary(), map()) :: {:ok, Job.t()} | {:error, term()}

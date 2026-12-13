@@ -8,7 +8,7 @@ defmodule Cadence.Reads.AlarmEpisodes.People do
   is never shown, nor an email. A service or the system actor keeps what it was stored with.
   """
 
-  alias Cadence.Platform.Accounts.MemberNames
+  alias Cadence.Platform.MemberNames
 
   @spec put(binary(), [map()]) :: [map()]
   def put(organization_id, episodes) do

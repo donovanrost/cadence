@@ -23,9 +23,10 @@ defmodule Cadence.Reads.MissionModelApprovals do
   }
 
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Accounts.ActorRef
-  alias Cadence.Platform.Accounts.MemberNames
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Accounts.Contracts.ActorRef
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.MemberNames
+  alias Cadence.Platform.Policy
   alias Cadence.Reads.Catalog.RevisionBase
   alias Cadence.Reads.CommandGroups
   alias Cadence.Reads.MissionModelApprovals.CompositionKeys

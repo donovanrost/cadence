@@ -14,8 +14,9 @@ defmodule Cadence.Reads.Readiness do
   alias Cadence.Management.Catalog
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
+  alias Cadence.Platform.Policy
 
   alias Cadence.Management.Comms.{
     FramingDrift,

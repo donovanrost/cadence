@@ -21,8 +21,8 @@ defmodule Cadence.Management.MissionModels.WithdrawalTest do
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Spacecraft.ConfigurationInput
-  alias Cadence.Platform.Accounts.User
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
 
   alias Cadence.Control.Configuration

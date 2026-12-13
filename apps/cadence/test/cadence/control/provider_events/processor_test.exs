@@ -6,8 +6,9 @@ defmodule Cadence.Control.ProviderEvents.ProcessorTest do
 
   alias Cadence.Control.Contacts.{ProviderReservation, ProviderReservations}
   alias Cadence.Management.Comms.Transport
-  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.OrganizationMembership
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Control.ProviderCursors
   alias Cadence.Control.ProviderEvents

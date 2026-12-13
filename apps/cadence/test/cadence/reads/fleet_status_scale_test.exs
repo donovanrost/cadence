@@ -17,7 +17,7 @@ defmodule Cadence.Reads.FleetStatusScaleTest do
   alias Cadence.Data.Telemetry.CurrentValueStore.ETS
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Reads.FleetStatus
 
   @org "org-fleet-scale"

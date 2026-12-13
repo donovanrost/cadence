@@ -7,9 +7,10 @@ defmodule Cadence.Management.MissionModels.Comparison do
   alias Cadence.ExtensionCatalog
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.{ComparisonReportRow, QualificationCaseRow}
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ContentHash
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
+  alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
   alias Cadence.Semantics
   alias Cadence.Semantics.{PlanDecoder, Result, State, Update}

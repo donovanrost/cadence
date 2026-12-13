@@ -5,7 +5,7 @@ defmodule Cadence.Reads.ContactStart do
   """
 
   alias Cadence.Control.Contacts.RealizedContact
-  alias Cadence.Platform.Accounts.MemberNames
+  alias Cadence.Platform.MemberNames
 
   @doc """
   Who started it (domain's metadata "started_by" {kind, id}); nil before it starts. kind is

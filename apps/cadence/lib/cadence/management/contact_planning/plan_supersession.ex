@@ -16,7 +16,7 @@ defmodule Cadence.Management.ContactPlanning.PlanSupersession do
   state, the console shows it dimmed with why.
   """
 
-  alias Cadence.Platform.Accounts.MemberNames
+  alias Cadence.Platform.MemberNames
 
   alias Cadence.Management.ContactPlanning.{
     ContactPlans,

@@ -16,9 +16,10 @@ defmodule Cadence.Management.ContactPlanning.PlanningGrants do
   alias Cadence.Management.ContactPlanning.FleetPlanningPolicies
   alias Cadence.Management.ContactPlanning.GrantSeparation
   alias Cadence.Management.Governance.ActivationPolicy
-  alias Cadence.Platform.Accounts.MemberNames
   alias Cadence.Platform.Auth
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.MemberNames
+  alias Cadence.Platform.Policy
 
   @field_errors %{
     automation_grant_horizon_exceeds_policy:

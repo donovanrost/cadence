@@ -23,7 +23,7 @@ defmodule Cadence.Platform.Accounts.AttemptLimit do
 
   require Logger
 
-  alias Cadence.Platform.Accounts.User
+  alias Cadence.Platform.Accounts.Contracts.User
 
   @table :cadence_password_attempts
   @free %{pair: 5, account: 20, ip: 50}

@@ -21,7 +21,7 @@ defmodule Cadence.Reads.ContactPlanOverview do
   alias Cadence.Management.ContactPlanning.ContactPlans
   alias Cadence.Management.ContactPlanning.{FleetPlanningRuns, PlanSupersession, StationConflicts}
   alias Cadence.Management.Providers
-  alias Cadence.Platform.Accounts.ActorRef
+  alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Reads.ContactPlanOverview.Demand
   alias Cadence.Reads.{PassListenerOverlap, PlanApproval, PlanMeasures, PlanRounds}
 

@@ -28,7 +28,8 @@ defmodule Cadence.Control.UplinkReadiness do
   alias Cadence.Control.UplinkQualification
   alias Cadence.Management.ProviderAudit
   alias Cadence.Management.ProviderAudit.Contracts.ProviderAuditEntry
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
   alias Cadence.Platform.ScopedReadUpdates
 
   @table __MODULE__

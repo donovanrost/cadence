@@ -22,8 +22,8 @@ defmodule Cadence.Management.Configuration.ActorNames do
   import Ecto.Query
 
   alias Cadence.Management.Configuration.HeadRow
-  alias Cadence.Platform.Accounts.MemberNames
   alias Cadence.Platform.Auth
+  alias Cadence.Platform.MemberNames
   alias Cadence.Platform.Repo
 
   @doc "`view` with every actor's `name` resolved under the mission's organization."

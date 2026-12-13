@@ -25,10 +25,10 @@ defmodule CadenceWeb.Console.ServiceBearerAPITest do
           display_name: "Mission Alpha automation",
           capabilities: [:mission_admin]
         }),
-        %Cadence.Platform.Auth.Scope{
+        %Cadence.Platform.Auth.Contracts.Scope{
           actor_kind: :user,
           organization_id: base.organization_id,
-          user: %Cadence.Platform.Accounts.User{user_id: "user-service-issuer"}
+          user: %Cadence.Platform.Accounts.Contracts.User{user_id: "user-service-issuer"}
         }
       )
 

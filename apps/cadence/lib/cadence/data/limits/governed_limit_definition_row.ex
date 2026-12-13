@@ -6,8 +6,8 @@ defmodule Cadence.Data.Limits.GovernedLimitDefinitionRow do
   import Ecto.Changeset
 
   alias Cadence.Data.Limits.Definition
-  alias Cadence.Platform.Persistence.JsonDocument
-  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.JsonDocument
+  alias Cadence.Platform.OrganizationScope
 
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 

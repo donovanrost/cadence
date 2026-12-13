@@ -18,14 +18,11 @@ defmodule Cadence.Platform.Administration.OrganizationPeople do
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Missions
 
-  alias Cadence.Platform.Accounts.{
-    AccessEvents,
-    InvitationDelivery,
-    MembershipAdministration,
-    OrganizationMembership
-  }
+  alias Cadence.Platform.Accounts.{AccessEvents, MembershipAdministration, OrganizationMembership}
+  alias Cadence.Platform.Accounts.Contracts.InvitationDelivery
 
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   @roles %{"member" => :member, "organization_admin" => :organization_admin}
 

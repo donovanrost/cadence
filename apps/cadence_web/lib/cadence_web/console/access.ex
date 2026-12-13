@@ -6,15 +6,15 @@ defmodule CadenceWeb.Console.Access do
   derived from the mission rather than from the session's current
   organization. That keeps two tabs on missions in different organizations
   working without one silently switching the other. Every mission read still
-  goes through `Cadence.Platform.Auth.Policy` (`:operate_mission`), and a mission the
+  goes through `Cadence.Platform.Policy` (`:operate_mission`), and a mission the
   actor cannot operate is reported as not found so its existence is not leaked.
   """
 
   alias Cadence.Platform.Auth
-  alias Cadence.Platform.Auth.Policy
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
-  alias Cadence.Platform.Missions.Mission
+  alias Cadence.Platform.Missions.Contracts.Mission
+  alias Cadence.Platform.Policy
 
   @typedoc """
   A person's browser session (cookie plus CSRF), or a service identity's bearer token (#753). A

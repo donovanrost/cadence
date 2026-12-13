@@ -15,8 +15,8 @@ defmodule Cadence.Reads.CompositionActors do
   """
 
   alias Cadence.Management.MissionModels.CompositionViews
-  alias Cadence.Platform.Accounts.ActorRef
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Accounts.Contracts.ActorRef
+  alias Cadence.Platform.JsonDocument
 
   @type actor :: %{
           kind: binary(),

@@ -9,7 +9,7 @@ defmodule Cadence.Reads.Dashboards.PlaylistRows do
 
   alias Cadence.Management.Dashboards
   alias Cadence.Management.Dashboards.Contracts.DashboardPlaylist
-  alias Cadence.Platform.Auth.Policy
+  alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
   alias Cadence.Reads.Dashboards.Authors
 

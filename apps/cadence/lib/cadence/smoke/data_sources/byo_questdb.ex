@@ -15,9 +15,9 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
   alias Cadence.Management.DataSourceCredentials.EnvMaterialResolver
   alias Cadence.Management.DataSources
   alias Cadence.Platform.Missions
-  alias Cadence.Platform.Missions.Mission
+  alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.Platform.Organizations
-  alias Cadence.Platform.Organizations.Organization
+  alias Cadence.Platform.Organizations.Contracts.Organization
   alias Cadence.Platform.Repo
   alias Cadence.Reads.Dashboards.{PlannedSourceRequest, SourceRegistry}
 

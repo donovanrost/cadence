@@ -7,8 +7,8 @@ defmodule Cadence.Management.ProviderAccountDetail do
   """
 
   alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
-  alias Cadence.Platform.Accounts.ActorRef
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Accounts.Contracts.ActorRef
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
 
   @spec fetch(Scope.t(), binary()) :: {:ok, map()} | {:error, term()}

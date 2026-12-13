@@ -2,7 +2,7 @@ defmodule Cadence.Control.ProviderEvents.InboxEntry do
   @moduledoc "Immutable provider event delivery plus mutable processing state."
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @states [:received, :processing, :processed, :quarantined, :reprocessing]
 

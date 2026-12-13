@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.NoOrganizationSessionTest do
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.OrganizationInvitationRow
   alias Cadence.Platform.Notifications
-  alias Cadence.Platform.Notifications.Notification
+  alias Cadence.Platform.Notifications.Contracts.Notification
   alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 

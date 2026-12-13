@@ -22,7 +22,7 @@ defmodule Cadence.Data.Runtime.Persistence do
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
-  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.OrganizationScope
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Semantics.Result

@@ -1,6 +1,6 @@
 defmodule CadenceWeb.UserNotifier do
   @moduledoc false
-  @behaviour Cadence.Platform.Accounts.InvitationDelivery
+  @behaviour Cadence.Platform.Accounts.Contracts.InvitationDelivery
 
   @impl true
   def deliver(invitation, organization, token) do
@@ -10,8 +10,8 @@ defmodule CadenceWeb.UserNotifier do
 
   import Swoosh.Email
 
-  alias Cadence.Platform.Accounts.OrganizationInvitation
-  alias Cadence.Platform.Organizations.Organization
+  alias Cadence.Platform.Accounts.Contracts.OrganizationInvitation
+  alias Cadence.Platform.Organizations.Contracts.Organization
   alias CadenceWeb.Mailer
 
   @from_address {"Cadence", "no-reply@cadence.local"}

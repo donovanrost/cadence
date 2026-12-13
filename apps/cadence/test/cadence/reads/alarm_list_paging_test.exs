@@ -10,7 +10,7 @@ defmodule Cadence.Reads.AlarmListPagingTest do
   alias Cadence.Data.Semantics.Observations.LatestAlarmStateRow
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Reads.AlarmList
 
   @org "org-alarm-paging"

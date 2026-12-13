@@ -11,8 +11,10 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttention do
 
   alias Cadence.Control.Contacts.{ProviderReservations, ScheduleOperation}
   alias Cadence.Management.Providers
-  alias Cadence.Platform.Auth.{Policy, Scope}
-  alias Cadence.Platform.Jobs.{Job, OutcomeResolutions}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Jobs.Contracts.Job
+  alias Cadence.Platform.Jobs.OutcomeResolutions
+  alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Reads.JobOutcomeWords

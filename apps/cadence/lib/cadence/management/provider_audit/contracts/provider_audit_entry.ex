@@ -3,7 +3,7 @@ defmodule Cadence.Management.ProviderAudit.Contracts.ProviderAuditEntry do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Management.ProviderAudit.References
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.RedactedJson
 
   @type t :: %__MODULE__{

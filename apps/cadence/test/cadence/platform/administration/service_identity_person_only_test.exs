@@ -11,7 +11,9 @@ defmodule Cadence.Platform.Administration.ServiceIdentityPersonOnlyTest do
 
   alias Cadence.Platform.Administration.{OrganizationPeople, ServiceIdentityAdministration}
   alias Cadence.Platform.Auth
-  alias Cadence.Platform.Auth.{Policy, Scope, ServiceIdentity, ServiceIdentityRow}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Auth.{ServiceIdentity, ServiceIdentityRow}
+  alias Cadence.Platform.Policy
 
   @org "org-281"
 

@@ -1,7 +1,7 @@
 defmodule Cadence.Data.Protocol.RecordArchive.FileSystem.Retention do
   @moduledoc """
   Retention for the filesystem protocol archive (#694): a segment lives `protocol_archive_days`
-  (`Cadence.Platform.Persistence.Retention`), and with it its summary row, its identity rows and its file.
+  (`Cadence.Platform.Retention`), and with it its summary row, its identity rows and its file.
 
   **Rows, then files.** A chunk takes the first `chunk_segments` segments whose *last* receipt time
   is past the cutoff (a segment is wholly expired only then, so no unexpired record loses its
@@ -22,11 +22,11 @@ defmodule Cadence.Data.Protocol.RecordArchive.FileSystem.Retention do
   cascaded, never queried by age, so a chunk's cost is its segments' record count.
   """
 
-  @behaviour Cadence.Platform.Persistence.Retention.Rule
+  @behaviour Cadence.Platform.Retention.Contracts.Rule
 
-  alias Cadence.Platform.Persistence.Retention
   alias Cadence.Platform.Repo
-  alias Cadence.Platform.SegmentArchive.Segment
+  alias Cadence.Platform.Retention
+  alias Cadence.Platform.SegmentArchive
 
   @archive_backend "filesystem"
   @file_system Cadence.Data.Protocol.RecordArchive.FileSystem
@@ -169,7 +169,9 @@ defmodule Cadence.Data.Protocol.RecordArchive.FileSystem.Retention do
 
   # A day directory left empty goes too. The days are old ones, so no live write is racing it.
   defp remove_files(keys) do
-    Segment.remove_many(base_path(), keys, "protocol archive retention", prune_directories: true)
+    SegmentArchive.remove_many(base_path(), keys, "protocol archive retention",
+      prune_directories: true
+    )
   end
 
   defp config, do: Application.get_env(:cadence, :protocol_record_archive, [])

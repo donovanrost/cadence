@@ -5,7 +5,7 @@ defmodule Cadence.Data.Runtime.ProviderIngressExecutor.Instrumentation do
 
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.Observability
-  alias Cadence.Platform.Observability.AsyncContext
+  alias Cadence.Platform.Observability.Contracts.AsyncContext
 
   @event_prefix [:cadence, :runtime, :provider_ingress_executor]
 

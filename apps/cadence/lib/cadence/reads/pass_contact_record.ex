@@ -16,7 +16,7 @@ defmodule Cadence.Reads.PassContactRecord do
 
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.ScheduledContactRevisions
-  alias Cadence.Platform.Accounts.ActorRef
+  alias Cadence.Platform.Accounts.Contracts.ActorRef
 
   @max_paths 100
   @max_listed 200

@@ -1,7 +1,7 @@
 defmodule CadenceWeb.DashboardSettingsTest do
   use CadenceWeb.ConnCase, async: false
   alias Cadence.Management.Dashboards.Sharing
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias CadenceWeb.Console.DashboardReadiness
 
   alias Cadence.Management.Dashboards.Contracts.{Document, SettingsInput}

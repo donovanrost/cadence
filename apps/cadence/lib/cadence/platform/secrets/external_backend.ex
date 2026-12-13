@@ -3,7 +3,7 @@ defmodule Cadence.Platform.Secrets.ExternalBackend do
 
   @behaviour Cadence.Platform.Secrets.Backend
 
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @default_timeout_ms 5_000
   @max_timeout_ms 30_000

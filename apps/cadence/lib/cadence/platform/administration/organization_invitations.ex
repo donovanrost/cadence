@@ -2,7 +2,7 @@ defmodule Cadence.Platform.Administration.OrganizationInvitations do
   @moduledoc "Authorized organization invitations with separate persistence and mail submission outcomes."
   alias Cadence.Boundary.Ids
   alias Cadence.Platform.{Accounts, Organizations}
-  alias Cadence.Platform.Accounts.InvitationDelivery
+  alias Cadence.Platform.Accounts.Contracts.InvitationDelivery
   alias Cadence.Platform.Administration.Access
 
   def create(scope, organization_id, input) do

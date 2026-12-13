@@ -6,7 +6,7 @@ defmodule Cadence.Data.Semantics.Observations.MonitoringEvaluationRow do
   import Ecto.Changeset
 
   alias Cadence.Boundary.ContentBasis
-  alias Cadence.Platform.Persistence.{JsonDocument, OrganizationScope}
+  alias Cadence.Platform.{JsonDocument, OrganizationScope}
 
   # The evaluation id (#950): a versioned basis of NAMED scalars, the evaluation's identity and
   # nothing else (the outcome, counts, plan and times are payload, `unique (policy_id, update_id)`

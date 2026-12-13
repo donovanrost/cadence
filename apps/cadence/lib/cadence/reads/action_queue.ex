@@ -31,7 +31,7 @@ defmodule Cadence.Reads.ActionQueue do
 
   alias Cadence.Control.Commanding
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.ActionQueue.{AlarmItems, AttentionItems, ChangeSetItems, ContactItems, Item}
 
   alias Cadence.Reads.{

@@ -5,7 +5,7 @@ defmodule CadenceWeb.API.TelemetryJSON do
   alias Cadence.Data.Protocol.{PacketRecord, ProtocolAnomaly, TransferFrameRecord}
   alias Cadence.Data.Telemetry.Sample
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @spec telemetry_sample(Sample.t()) :: map()
   def telemetry_sample(%Sample{} = sample) do

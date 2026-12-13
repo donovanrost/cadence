@@ -14,7 +14,7 @@ defmodule Cadence.MonitoringPlanFixtures do
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Data.Semantics.Observations.{FleetAlarms, LatestAlarmStateRow}
   alias Cadence.Management.MissionModels
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 
   @doc """

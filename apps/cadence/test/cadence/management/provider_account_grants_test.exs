@@ -6,8 +6,9 @@ defmodule Cadence.Management.ProviderAccountGrantsTest do
   alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.Control.Providers, as: ControlProviders
   alias Cadence.Management.Comms.Transport
-  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.OrganizationMembership
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Management.{
     ProviderAccountGrants,

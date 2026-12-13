@@ -14,7 +14,7 @@ defmodule Cadence.Control.ProviderEvents.Poller do
   alias Cadence.Management.ProviderAccounts.Contracts.ProviderAccountVersion
   alias Cadence.Management.ProviderAudit.Contracts.ProviderAuditEntry
 
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @default_poll_interval_ms 5_000
   @default_max_concurrency 4

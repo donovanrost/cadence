@@ -3,7 +3,7 @@ defmodule Cadence.Management.ContactPlanning.Contracts.ContactPlanVersion do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Management.ContactPlanning.Contracts.ContentHash
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @type t :: %__MODULE__{
           contact_plan_version_id: binary(),

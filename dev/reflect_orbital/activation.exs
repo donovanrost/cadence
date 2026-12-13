@@ -13,7 +13,7 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
   alias Cadence.Reads.Applications.TelemetryDecomConfigs

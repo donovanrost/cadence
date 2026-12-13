@@ -15,7 +15,7 @@ defmodule Cadence.Application do
   alias Cadence.Platform.Drain
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Platform.Observability
-  alias Cadence.Platform.Persistence.Retention
+  alias Cadence.Platform.Retention
   alias Cadence.RootComposition
 
   @impl true

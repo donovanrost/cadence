@@ -1,7 +1,7 @@
 defmodule Cadence.Management.ContactPlanning.Contracts.ContentHash do
   @moduledoc false
 
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @spec sha256(term()) :: binary()
   def sha256(value), do: value |> JsonDocument.encode() |> sha256_json()

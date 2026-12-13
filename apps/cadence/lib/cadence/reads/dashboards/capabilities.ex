@@ -8,8 +8,9 @@ defmodule Cadence.Reads.Dashboards.Capabilities do
     it per mission.
   """
 
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
+  alias Cadence.Platform.Policy
 
   @spec list(Scope.t()) :: [binary()]
   def list(%Scope{actor_kind: :user, organization_id: org} = scope) when is_binary(org) do

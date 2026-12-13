@@ -10,7 +10,7 @@ defmodule Cadence.Reads.PlanRounds do
   """
 
   alias Cadence.Management.ContactPlanning.PlanSubmissions
-  alias Cadence.Platform.Accounts.ActorRef
+  alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Reads.PlanApproval
 
   @spec load(binary(), binary(), binary(), pos_integer()) :: %{

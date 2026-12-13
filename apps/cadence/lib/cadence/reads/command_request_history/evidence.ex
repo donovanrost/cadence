@@ -22,7 +22,7 @@ defmodule Cadence.Reads.CommandRequestHistory.Evidence do
 
   import Ecto.Query
 
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
   alias Cadence.Reads.PointInfo
 

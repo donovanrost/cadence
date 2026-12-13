@@ -10,7 +10,7 @@ defmodule CadenceWeb.Console.SessionController do
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Administration.ConsoleAdmin
   alias Cadence.Platform.Auth
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Notifications
   alias Cadence.Platform.Organizations

@@ -8,7 +8,7 @@ defmodule Cadence.Management.ProviderAccountWrites do
   """
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Management.{ProviderAccounts, ProviderCredentials}
   alias Cadence.Management.Providers.Contracts.MissionProvider

@@ -12,7 +12,7 @@ defmodule Cadence.Control.ActivationRequests do
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ActivationRequests.{ConfigurationChanges, Refusals, Rows}
   alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ExitShape
   alias Cadence.Platform.Missions
   alias Cadence.Platform.ScopedReadUpdates

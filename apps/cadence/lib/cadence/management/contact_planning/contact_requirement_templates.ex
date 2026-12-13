@@ -6,7 +6,8 @@ defmodule Cadence.Management.ContactPlanning.ContactRequirementTemplates do
   alias Cadence.Boundary.Ids
   alias Ecto.{Changeset, Multi}
 
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   alias Cadence.Management.ContactPlanning.PlanUpdates
 

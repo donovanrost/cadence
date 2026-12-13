@@ -9,7 +9,7 @@ defmodule Cadence.Data.Telemetry.Storage do
   alias Cadence.Data.SourceWatermarks, as: SourceWatermarks
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.EventBus
-  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.OrganizationScope
 
   alias Cadence.Data.Telemetry.Storage.{
     ObservationEnvelope,

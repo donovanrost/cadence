@@ -10,8 +10,8 @@ defmodule CadenceSimulator.DataCase do
 
   alias Cadence.Data.Telemetry.CurrentValueStore
   alias Cadence.Data.Telemetry.CurrentValueStore.ETS
-  alias Cadence.Platform.Missions.Mission
-  alias Cadence.Platform.Organizations.Organization
+  alias Cadence.Platform.Missions.Contracts.Mission
+  alias Cadence.Platform.Organizations.Contracts.Organization
 
   using do
     quote do

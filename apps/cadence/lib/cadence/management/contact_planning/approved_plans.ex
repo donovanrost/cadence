@@ -10,7 +10,7 @@ defmodule Cadence.Management.ContactPlanning.ApprovedPlans do
   alias Cadence.Management.ContactPlanning.ContactPlanApprovals
   alias Cadence.Management.ContactPlanning.ContactPlans
   alias Cadence.Management.ContactPlanning.Contracts.ApprovedContactPlan
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   @spec fetch(binary(), binary(), binary()) ::
           {:ok, ApprovedContactPlan.t()} | {:error, term()}

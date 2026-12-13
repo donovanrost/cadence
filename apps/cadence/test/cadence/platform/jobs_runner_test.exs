@@ -1,7 +1,7 @@
 defmodule Cadence.Platform.JobsRunnerTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Platform.Jobs.Job
+  alias Cadence.Platform.Jobs.Contracts.Job
   alias Cadence.Platform.Jobs.Runner
 
   test "routes a job through the injected handler snapshot" do

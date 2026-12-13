@@ -13,9 +13,10 @@ defmodule Cadence.Management.Comms.TransportStoreTest do
   alias Cadence.Management.ProviderAudit
   alias Cadence.Management.Providers
   alias Cadence.Management.Providers.Contracts.MissionProvider
-  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
-  alias Cadence.Platform.Auth.Scope
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.OrganizationMembership
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.JsonDocument
 
   describe "TCP transport kind" do
     test "normalizes and summarizes TCP config" do

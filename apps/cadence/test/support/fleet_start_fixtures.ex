@@ -3,8 +3,9 @@ defmodule Cadence.FleetStartFixtures do
   alias Cadence.Management.ContactPlanning.{ContactRequirements, FleetPlanningPolicies}
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.OrganizationMembership
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.PolicyReviewer
   @organization_id "org-fleet-start"
   @mission_id "mission-fleet-start"

@@ -19,8 +19,8 @@ defmodule Cadence.Data.Telemetry.Storage.IdentityStateRetentionTest do
 
   alias Cadence.Data.Telemetry.Storage.ObservationIdentityStates.TelemetryObservationIdentityStateRow
 
-  alias Cadence.Platform.Persistence.Retention
-  alias Cadence.Platform.Persistence.Retention.Sweeper
+  alias Cadence.Platform.Retention
+  alias Cadence.Platform.Retention.Sweeper
   alias Cadence.TestSupport.ObservationIdentityFixtures
   alias Cadence.TestSupport.RetentionLock
 

@@ -1,17 +1,17 @@
 defmodule Cadence.Platform.Jobs.Retention do
   @moduledoc """
   Retention for terminal `background_jobs` (#973). Completed and failed jobs remain for
-  `Cadence.Platform.Persistence.Retention.background_job_days/1` after completion; queued and running
+  `Cadence.Platform.Retention.background_job_days/1` after completion; queued and running
   jobs, and unknown outcomes awaiting an operator decision, are never swept.
 
   Each chunk takes the oldest expired rows through the partial completion-time index, locks
   only those rows, and deletes them in the sweeper's short transaction.
   """
 
-  @behaviour Cadence.Platform.Persistence.Retention.Rule
+  @behaviour Cadence.Platform.Retention.Contracts.Rule
 
-  alias Cadence.Platform.Persistence.Retention
   alias Cadence.Platform.Repo
+  alias Cadence.Platform.Retention
 
   @impl true
   def name, do: :background_jobs

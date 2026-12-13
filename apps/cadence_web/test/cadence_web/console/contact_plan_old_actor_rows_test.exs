@@ -14,7 +14,7 @@ defmodule CadenceWeb.Console.ContactPlanOldActorRowsTest do
     ContactPlanVersionRow
   }
 
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
   alias CadenceWeb.{ContactPlanningFixtures, TestFixtures}
 

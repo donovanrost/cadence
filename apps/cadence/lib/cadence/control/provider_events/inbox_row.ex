@@ -5,7 +5,7 @@ defmodule Cadence.Control.ProviderEvents.InboxRow do
   import Ecto.Changeset
 
   alias Cadence.Control.ProviderEvents.InboxEntry
-  alias Cadence.Platform.Persistence.{JsonDocument, OrganizationScope}
+  alias Cadence.Platform.{JsonDocument, OrganizationScope}
 
   @primary_key {:provider_event_inbox_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

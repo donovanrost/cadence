@@ -6,8 +6,8 @@ defmodule Cadence.Management.Catalog.ArtifactRow do
   import Ecto.Changeset
 
   alias Cadence.Management.Catalog.Artifact
-  alias Cadence.Platform.Persistence.JsonDocument
-  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.JsonDocument
+  alias Cadence.Platform.OrganizationScope
 
   @primary_key {:artifact_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

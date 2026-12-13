@@ -5,7 +5,7 @@ defmodule Cadence.Data.Semantics.Observations.AlarmAcknowledgementRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Platform.Persistence.{JsonDocument, OrganizationScope}
+  alias Cadence.Platform.{JsonDocument, OrganizationScope}
 
   @primary_key {:acknowledgement_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

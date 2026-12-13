@@ -16,13 +16,9 @@ defmodule Cadence.Platform.Administration.ServiceIdentityAdministration do
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth
 
-  alias Cadence.Platform.Auth.{
-    Policy,
-    Scope,
-    ServiceAccountability,
-    ServiceIdentity,
-    ServiceIdentityKeys
-  }
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Auth.{ServiceAccountability, ServiceIdentity, ServiceIdentityKeys}
+  alias Cadence.Platform.Policy
 
   alias Cadence.Platform.Missions
 

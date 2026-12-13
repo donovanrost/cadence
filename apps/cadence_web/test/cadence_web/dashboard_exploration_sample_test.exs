@@ -6,7 +6,7 @@ defmodule CadenceWeb.DashboardExplorationSampleTest do
   alias Cadence.Data.Telemetry.{HistoryStore, PhysicalSampleQuery}
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
   alias Cadence.Management.DataSources
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.Dashboards.{Exploration, ExplorationSampleSnapshot}
   alias Cadence.Reads.Dashboards.ResolutionContext
   alias Cadence.Reads.Dashboards.Sources.Telemetry

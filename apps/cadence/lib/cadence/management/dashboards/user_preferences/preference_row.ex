@@ -6,7 +6,7 @@ defmodule Cadence.Management.Dashboards.UserPreferences.PreferenceRow do
   import Ecto.Changeset
 
   alias Cadence.Management.Dashboards.DashboardUserPreference
-  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.OrganizationScope
 
   @primary_key {:dashboard_user_preference_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

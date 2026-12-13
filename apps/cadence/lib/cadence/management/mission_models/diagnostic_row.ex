@@ -6,7 +6,7 @@ defmodule Cadence.Management.MissionModels.DiagnosticRow do
   import Ecto.Changeset
 
   alias Cadence.Catalog.MissionModel.{Canonical, Diagnostic}
-  alias Cadence.Platform.Persistence.{JsonDocument, OrganizationScope}
+  alias Cadence.Platform.{JsonDocument, OrganizationScope}
 
   @primary_key {:diagnostic_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

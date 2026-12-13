@@ -10,8 +10,8 @@ defmodule Cadence.Management.MissionModels.ComparisonTest do
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModelCatalogNaming
   alias Cadence.MissionModelFixtures
-  alias Cadence.Platform.Accounts.User
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ContentHash
   alias Cadence.Semantics
   alias Cadence.Semantics.{PlanDecoder, State, Update}

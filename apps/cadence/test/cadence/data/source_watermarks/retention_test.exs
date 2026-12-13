@@ -6,7 +6,7 @@ defmodule Cadence.Data.SourceWatermarks.RetentionTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Data.SourceWatermarks.Retention, as: Rule
-  alias Cadence.Platform.Persistence.Retention.Sweeper
+  alias Cadence.Platform.Retention.Sweeper
   alias Cadence.TestSupport.RetentionLock
 
   @now ~U[2026-11-26 12:00:00Z]

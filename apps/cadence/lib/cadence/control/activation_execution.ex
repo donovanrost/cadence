@@ -20,7 +20,7 @@ defmodule Cadence.Control.ActivationExecution do
   alias Cadence.Management.Applications.TelemetryDecom
   alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Management.Governance
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
 
   @spec execute(ApprovedActivation.t(), keyword()) ::

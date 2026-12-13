@@ -20,8 +20,8 @@ defmodule Cadence.Control.ElementSets do
   alias Cadence.Control.ElementSets.{Elements, ElementSetRow, HistoryCursor, Omm, Tle}
   alias Cadence.Control.PassPrediction
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Platform.BulkInsert
   alias Cadence.Platform.EphemerisUploadJobs
-  alias Cadence.Platform.Persistence.BulkInsert
   alias Cadence.Platform.Repo
 
   @max_batch 1_000

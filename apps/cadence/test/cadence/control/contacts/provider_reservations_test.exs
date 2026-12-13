@@ -10,7 +10,8 @@ defmodule Cadence.Control.Contacts.ProviderReservationsTest do
   alias Cadence.Management.Comms.Transport
   alias Cadence.Management.Contacts.Contracts.PathTemplate
   alias Cadence.Management.Providers.Contracts.MissionProvider
-  alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Auth.ServiceIdentity
 
   setup do
     suffix = System.unique_integer([:positive])

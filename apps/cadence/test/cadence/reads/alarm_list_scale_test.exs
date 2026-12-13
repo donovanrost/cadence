@@ -15,7 +15,7 @@ defmodule Cadence.Reads.AlarmListScaleTest do
 
   alias Cadence.Data.Semantics.AlarmLevel
   alias Cadence.Data.Semantics.Observations.{AlarmPage, LatestAlarmStateRow}
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Reads.AlarmList
 
   @org "org-alarm-scale"

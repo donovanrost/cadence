@@ -7,7 +7,7 @@ defmodule Cadence.Management.Dashboards.ConfigAudit do
   ("Deleted playlist Ops wall", "Retired library widget Battery tile").
   """
 
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
 

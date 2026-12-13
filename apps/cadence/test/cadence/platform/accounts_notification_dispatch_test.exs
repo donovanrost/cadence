@@ -4,18 +4,19 @@ defmodule Cadence.Platform.AccountsNotificationDispatchTest do
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Organizations
 
+  alias Cadence.Platform.Accounts.Contracts.User
+
   alias Cadence.Platform.Accounts.{
     OrganizationInvitationRow,
     Password,
-    User,
     UserLocalCredentialRow,
     UserRow
   }
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Notifications
-  alias Cadence.Platform.Organizations.Organization
+  alias Cadence.Platform.Organizations.Contracts.Organization
   alias Cadence.Platform.Repo
 
   setup do

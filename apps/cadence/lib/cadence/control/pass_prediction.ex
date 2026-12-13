@@ -23,6 +23,7 @@ defmodule Cadence.Control.PassPrediction do
   alias Cadence.Control.PassPrediction.{Match, Read, Recompute, Settings, Store}
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Available
+  alias Cadence.Platform.Jobs.Contracts.Job
   alias Cadence.Platform.{PassPredictionJobs, ScopedReadUpdates}
   alias Cadence.Platform.Repo
 
@@ -34,7 +35,7 @@ defmodule Cadence.Control.PassPrediction do
 
   @doc "Stages (in a transaction) or enqueues a recompute of these spacecraft."
   @spec stage_spacecraft(binary(), binary(), [binary()]) ::
-          {:ok, Jobs.Job.t() | nil} | {:error, term()}
+          {:ok, Job.t() | nil} | {:error, term()}
   defdelegate stage_spacecraft(organization_id, mission_id, spacecraft_ids),
     to: PassPredictionJobs
 
@@ -42,7 +43,7 @@ defmodule Cadence.Control.PassPrediction do
   Enqueues a full recompute of the mission, unless one is already queued or running: then it
   answers that job, so a repeat request never stages a second run.
   """
-  @spec enqueue_full(binary(), binary()) :: {:ok, Jobs.Job.t()} | {:error, term()}
+  @spec enqueue_full(binary(), binary()) :: {:ok, Job.t()} | {:error, term()}
   def enqueue_full(organization_id, mission_id) do
     Repo.transaction(fn ->
       # Two requests at once must not both find no open run.
@@ -74,7 +75,7 @@ defmodule Cadence.Control.PassPrediction do
   end
 
   @doc "Wakes the dispatcher for a job staged in a transaction that has now committed."
-  @spec publish_staged(Jobs.Job.t()) :: :ok
+  @spec publish_staged(Job.t()) :: :ok
   def publish_staged(job) do
     Available.publish(job)
     :ok

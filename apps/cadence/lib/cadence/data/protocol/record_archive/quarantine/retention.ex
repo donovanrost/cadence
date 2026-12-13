@@ -23,11 +23,11 @@ defmodule Cadence.Data.Protocol.RecordArchive.Quarantine.Retention do
   holds, so a retry or discard in progress is never waited on and never skipped for a pass.
   """
 
-  @behaviour Cadence.Platform.Persistence.Retention.Rule
+  @behaviour Cadence.Platform.Retention.Contracts.Rule
 
   alias Cadence.Data.Protocol.RecordArchive.Quarantine
-  alias Cadence.Platform.Persistence.Retention
   alias Cadence.Platform.Repo
+  alias Cadence.Platform.Retention
 
   @system %{"kind" => "system", "id" => "quarantine_retention", "name" => "Cadence"}
 

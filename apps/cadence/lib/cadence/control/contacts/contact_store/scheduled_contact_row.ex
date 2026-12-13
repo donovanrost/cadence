@@ -7,8 +7,8 @@ defmodule Cadence.Control.Contacts.ContactStore.ScheduledContactRow do
 
   alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Control.Contacts.ScheduledContact
-  alias Cadence.Platform.Persistence.JsonDocument
-  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.JsonDocument
+  alias Cadence.Platform.OrganizationScope
 
   @primary_key {:scheduled_contact_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

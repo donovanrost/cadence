@@ -2,8 +2,9 @@ defmodule Cadence.Reads.Dashboards.Activity do
   @moduledoc "Authorized, bounded dashboard version and lifecycle history without presentation or raw audit payloads."
   alias Cadence.Management.Dashboards
   alias Cadence.Management.Dashboards.Contracts.AuthoringInput
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
+  alias Cadence.Platform.Policy
   @max_version 9_007_199_254_740_990
 
   def load(scope, mission, dashboard, params \\ %{}) do

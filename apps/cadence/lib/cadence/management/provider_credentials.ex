@@ -15,9 +15,11 @@ defmodule Cadence.Management.ProviderCredentials do
   alias Cadence.Management.ProviderAudit.Contracts.ProviderAuditEntry
   alias Cadence.Management.ProviderCredentials.Contracts.ProviderCredential
   alias Cadence.Management.ProviderCredentials.CredentialRow, as: ProviderCredentialRow
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
-  alias Cadence.Platform.Secrets.{EnvBackend, ExternalBackend, ResolvedSecret, Resolver}
+  alias Cadence.Platform.Secrets.Contracts.ResolvedSecret
+  alias Cadence.Platform.Secrets.{EnvBackend, ExternalBackend, Resolver}
   alias Cadence.Platform.Secrets.ResolverConfiguration
 
   @resolve_quiet_s 300

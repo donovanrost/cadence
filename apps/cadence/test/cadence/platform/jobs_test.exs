@@ -5,7 +5,8 @@ defmodule Cadence.Platform.JobsTest do
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Platform.Jobs.Supervisor
 
-  alias Cadence.Platform.Jobs.{BackgroundJobRow, Job}
+  alias Cadence.Platform.Jobs.BackgroundJobRow
+  alias Cadence.Platform.Jobs.Contracts.Job
 
   @dispatcher_event_prefix [:cadence, :jobs, :dispatcher]
   @dispatcher_events [

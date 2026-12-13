@@ -22,8 +22,8 @@ defmodule Cadence.Control.Contacts.ProviderReservationReconciler do
   alias Cadence.Management.Providers
   alias Cadence.Management.Providers.Contracts.MissionProvider
 
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Organizations
-  alias Cadence.Platform.Persistence.JsonDocument
 
   @default_poll_interval_ms 5_000
   @default_backoff_ms 5_000

@@ -12,7 +12,7 @@ defmodule Cadence.Control.DataSources.TSDBBackendLifecycleJobs do
   alias Cadence.Flight.DataSources.DataSource
   alias Cadence.Management.ManagedResources
   alias Cadence.Platform.Jobs
-  alias Cadence.Platform.Jobs.Job
+  alias Cadence.Platform.Jobs.Contracts.Job
 
   @job_type :tsdb_backend_lifecycle
 

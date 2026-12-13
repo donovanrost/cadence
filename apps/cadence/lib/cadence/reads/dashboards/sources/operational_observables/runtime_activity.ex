@@ -11,7 +11,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.RuntimeActivit
   alias Cadence.Management.Dashboards.Contracts.ScopeContext
   alias Cadence.Reads.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest, RuntimeCacheKey}
 
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Reads.OperationalState
 
   @managed_observable_id "runtime.managed_activity"

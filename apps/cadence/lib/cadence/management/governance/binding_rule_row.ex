@@ -6,7 +6,7 @@ defmodule Cadence.Management.Governance.BindingRuleRow do
   import Ecto.Changeset
 
   alias Cadence.Capability.Dispatch.BindingRule
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 

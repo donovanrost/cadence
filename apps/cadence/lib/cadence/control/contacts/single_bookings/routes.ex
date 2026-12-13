@@ -15,7 +15,8 @@ defmodule Cadence.Control.Contacts.SingleBookings.Routes do
   alias Cadence.Control.Contacts.SingleBookings.Search
   alias Cadence.Management.Comms.{RoutingRuleStore, StationRefs, TransportStore}
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   @spec list(Scope.t(), binary(), binary() | nil) :: {:ok, map()} | {:error, term()}
   def list(%Scope{} = scope, mission, spacecraft_id) when is_binary(spacecraft_id) do

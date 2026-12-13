@@ -15,7 +15,7 @@ defmodule Cadence.Control.Commanding.EncodingPreview do
   alias Cadence.Control.Commanding.RequestBasis
   alias Cadence.Data.Commanding, as: DataCommanding
   alias Cadence.Management.Commanding, as: ManagementCommanding
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   # todo(authz): Cedar should decide who may see encoded command bytes (today: anyone who may
   # review the mission's requests, :operate_mission since #62).

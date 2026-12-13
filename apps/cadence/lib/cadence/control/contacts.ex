@@ -24,8 +24,9 @@ defmodule Cadence.Control.Contacts do
   alias Cadence.Management.ContactPlanning.{ApprovedPlans, FleetRunLock}
   alias Cadence.Management.ContactPlanning.Contracts.ApprovedContactPlan
   alias Cadence.Management.ContactPlanning.Contracts.ConfirmationWindow
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
+  alias Cadence.Platform.Policy
   alias Cadence.Platform.ResolutionEvidence
 
   @doc "Reviews a scoped provider reservation before resolving its uncertain outcome."

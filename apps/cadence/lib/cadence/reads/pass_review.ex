@@ -15,8 +15,9 @@ defmodule Cadence.Reads.PassReview do
   alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.Providers
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.PassReviewSettings
+  alias Cadence.Platform.Policy
 
   @spec rows(Scope.t(), binary(), DateTime.t(), DateTime.t(), map()) ::
           {:ok, map()} | {:error, term()}

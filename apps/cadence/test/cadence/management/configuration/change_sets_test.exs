@@ -7,9 +7,10 @@ defmodule Cadence.Management.Configuration.ChangeSetsTest do
   alias Cadence.Management.Comms.{GroundStation, GroundStationRow, GroundStationStore}
   alias Cadence.Management.Configuration.{Access, ChangeSetStore, Ledger, Submission}
   alias Cadence.Platform.Auth
-  alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Auth.ServiceIdentity
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Organizations
-  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.ScopedReadUpdates
 
   setup do

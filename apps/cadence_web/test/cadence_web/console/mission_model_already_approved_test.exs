@@ -14,7 +14,7 @@ defmodule CadenceWeb.Console.MissionModelAlreadyApprovedTest do
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.MissionModels.RevisionRow
   alias Cadence.Platform.Accounts.OrganizationMembershipRow
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 

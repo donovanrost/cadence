@@ -19,8 +19,8 @@ defmodule Cadence.Reads.ProviderChangeAttention do
 
   alias Cadence.Control.Contacts.{ProviderChangeApprovals, ProviderReservationChanges}
   alias Cadence.Control.Contacts.Store.{ProviderReservationChangeRow, ProviderReservationRow}
-  alias Cadence.Platform.Accounts.MemberNames
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
+  alias Cadence.Platform.MemberNames
   alias Cadence.Platform.Repo
 
   @source "provider_change"

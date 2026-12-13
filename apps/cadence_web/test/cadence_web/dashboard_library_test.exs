@@ -1,7 +1,7 @@
 defmodule CadenceWeb.DashboardLibraryTest do
   use CadenceWeb.ConnCase, async: false
   alias Cadence.Management.Dashboards.Library, as: LibraryItems
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias CadenceWeb.Console.DashboardReadiness
 
   alias Cadence.Management.Dashboards.Contracts.{Document, LibraryInput, WidgetDef}

@@ -3,7 +3,7 @@ defmodule CadenceWeb.Console.SourceEndpointAPITest do
 
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Platform.Organizations
-  alias Cadence.Platform.Organizations.Organization
+  alias Cadence.Platform.Organizations.Contracts.Organization
   alias CadenceWeb.{MissionReadModelFixtures, TestFixtures}
 
   setup %{conn: conn} do

@@ -10,8 +10,9 @@ defmodule Cadence.Management.Commanding do
   alias Cadence.Boundary.Ids
   alias Cadence.Management.Commanding.RequestValidation
   alias Cadence.Platform.{Accounts, Missions}
-  alias Cadence.Platform.Accounts.User
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   @doc """
   Validates one request against the command authoring basis Control hands in (its snapshot and

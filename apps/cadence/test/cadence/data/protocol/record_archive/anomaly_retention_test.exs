@@ -7,8 +7,8 @@ defmodule Cadence.Data.Protocol.RecordArchive.AnomalyRetentionTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Data.Protocol.RecordArchive.AnomalyRetention
-  alias Cadence.Platform.Persistence.Retention
-  alias Cadence.Platform.Persistence.Retention.Sweeper
+  alias Cadence.Platform.Retention
+  alias Cadence.Platform.Retention.Sweeper
 
   @now ~U[2026-11-28 12:00:00Z]
 

@@ -11,10 +11,11 @@ defmodule Cadence.Control.Alarms do
 
   alias Cadence.Data.Alarms.{History, Lifecycle, Notify, Queries}
   alias Cadence.Platform.Accounts
-  alias Cadence.Platform.Accounts.MemberNames
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.MemberNames
   alias Cadence.Platform.Missions
-  alias Cadence.Platform.Missions.Mission
+  alias Cadence.Platform.Missions.Contracts.Mission
+  alias Cadence.Platform.Policy
 
   @spec list_episodes(Scope.t(), String.t(), Queries.filters()) ::
           {:ok, [map()]} | {:error, term()}

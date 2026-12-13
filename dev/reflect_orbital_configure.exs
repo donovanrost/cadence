@@ -17,7 +17,7 @@ alias Cadence.Dev.ReflectOrbital.Fixture, as: F
   Cadence.Platform.Accounts.fetch_user_membership(user.user_id, F.organization_id())
 
 scope =
-  Cadence.Platform.Auth.Scope.new(%{
+  Cadence.Platform.Auth.Contracts.Scope.new(%{
     user: user,
     organization: organization,
     organization_membership: membership

@@ -11,7 +11,7 @@ defmodule Cadence.Management.Governance.ApprovalTightening do
   `apply/6` after it, in the same transaction. `opts`: `:now` (default the current time).
   """
 
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   @doc """
   `:ok` when the tightening of `mission_ids` suspends nothing, or the caller's `acknowledged`

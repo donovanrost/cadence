@@ -268,10 +268,10 @@ defmodule CadenceWeb.Console.CatalogTwoReadsAPITest do
       })
 
     # #280: issuing records who issued it (a person of the same organization).
-    issuer = %Cadence.Platform.Auth.Scope{
+    issuer = %Cadence.Platform.Auth.Contracts.Scope{
       actor_kind: :user,
       organization_id: org.organization_id,
-      user: %Cadence.Platform.Accounts.User{user_id: "user-service-issuer"}
+      user: %Cadence.Platform.Accounts.Contracts.User{user_id: "user-service-issuer"}
     }
 
     assert {:ok, %{service_identity: service}} =

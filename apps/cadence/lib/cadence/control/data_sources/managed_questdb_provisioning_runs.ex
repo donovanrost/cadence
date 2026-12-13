@@ -9,7 +9,7 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioningRuns do
 
   alias Cadence.Control.DataSources.DeploymentStatus
   alias Cadence.Platform.Jobs
-  alias Cadence.Platform.Jobs.Job
+  alias Cadence.Platform.Jobs.Contracts.Job
 
   @job_type :managed_questdb_provisioning
 

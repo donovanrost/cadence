@@ -14,16 +14,16 @@ defmodule Cadence.Platform.Accounts do
 
   alias Cadence.Platform.Accounts.{
     Authentication,
-    OrganizationInvitation,
     OrganizationInvitationRow,
     OrganizationMembership,
     OrganizationMembershipRow,
     Token,
-    User,
     UserRow
   }
 
-  alias Cadence.Platform.Notifications.Notification
+  alias Cadence.Platform.Accounts.Contracts.{OrganizationInvitation, User}
+
+  alias Cadence.Platform.Notifications.Contracts.Notification
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Repo
 

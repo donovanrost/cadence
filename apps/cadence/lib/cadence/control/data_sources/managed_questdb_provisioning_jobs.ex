@@ -9,6 +9,7 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Jobs.Contracts.Job
 
   alias Cadence.Control.DataSources.ManagedQuestDBProvisioning
 
@@ -35,7 +36,7 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs do
 
   @redacted_attrs [:password, :exec_fun, :migrator]
 
-  @type enqueue_result :: {:ok, Jobs.Job.t()} | {:error, term()}
+  @type enqueue_result :: {:ok, Job.t()} | {:error, term()}
   @type policy :: %{
           required(:provisioner) => (map(), keyword() -> {:ok, map()} | {:error, term()}),
           required(:execution_opts) => keyword()

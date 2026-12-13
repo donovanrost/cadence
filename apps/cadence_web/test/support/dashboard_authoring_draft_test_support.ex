@@ -5,7 +5,7 @@ defmodule CadenceWeb.DashboardAuthoringDraftTestSupport do
 
   import ExUnit.Assertions
   alias Cadence.Management.Dashboards.{DocumentCodec, Documents}
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(

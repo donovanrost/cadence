@@ -11,9 +11,9 @@ defmodule CadenceWeb.Console.PassController do
   alias Cadence.Control.Contacts.ScheduleCommands
   alias Cadence.Control.UplinkReadiness
   alias Cadence.Management.Providers
-  alias Cadence.Platform.Accounts.MemberNames
-  alias Cadence.Platform.Auth.Policy
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
+  alias Cadence.Platform.MemberNames
+  alias Cadence.Platform.Policy
   alias Cadence.Reads.ActionQueue.AttentionItems
   alias Cadence.Reads.{Attention, PassContactFields, Passes, PassUplink}
   alias Cadence.Reads.ProviderChangeAttention

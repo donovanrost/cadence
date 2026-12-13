@@ -6,7 +6,7 @@ defmodule Cadence.Management.Applications.PacketBindings.BindingRow do
   import Ecto.Changeset
 
   alias Cadence.Management.Applications.PacketBinding
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @primary_key {:packet_binding_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

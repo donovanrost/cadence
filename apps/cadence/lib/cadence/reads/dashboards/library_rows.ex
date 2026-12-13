@@ -11,7 +11,7 @@ defmodule Cadence.Reads.Dashboards.LibraryRows do
   alias Cadence.Management.Dashboards
   alias Cadence.Management.Dashboards.Contracts.DashboardLibraryVersion
   alias Cadence.Management.Dashboards.DashboardLibraryItem
-  alias Cadence.Platform.Auth.Policy
+  alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
   alias Cadence.Reads.Dashboards.Authors
 

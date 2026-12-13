@@ -7,7 +7,7 @@ defmodule Cadence.Control.Commanding.GroupNotes do
 
   alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Management.Commanding, as: ManagementCommanding
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ScopedReadUpdates
 
   @max_bytes 4_000

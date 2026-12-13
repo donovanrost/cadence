@@ -2,7 +2,7 @@ defmodule Cadence.Platform.Jobs.Available do
   @moduledoc "A durable queued job is available; consumers must still claim it through Jobs."
 
   alias Cadence.Platform.EventBus
-  alias Cadence.Platform.Jobs.Job
+  alias Cadence.Platform.Jobs.Contracts.Job
 
   @enforce_keys [:job_id, :mission_id, :job_type, :run_id]
   defstruct @enforce_keys

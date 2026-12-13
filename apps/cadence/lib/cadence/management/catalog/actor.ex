@@ -21,7 +21,7 @@ defmodule Cadence.Management.Catalog.Actor do
   operational event by `user_id` or `service_identity_id`.
   """
 
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   @type t :: %{required(binary()) => binary() | nil}
 

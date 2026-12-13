@@ -2,7 +2,8 @@ defmodule Cadence.Platform.ObservabilityTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Platform.Observability
-  alias Cadence.Platform.Observability.{AsyncContext, RepoTracing}
+  alias Cadence.Platform.Observability.Contracts.AsyncContext
+  alias Cadence.Platform.Observability.RepoTracing
   alias OpenTelemetry.{Span, Tracer}
 
   test "traces repository queries without capturing SQL statements" do

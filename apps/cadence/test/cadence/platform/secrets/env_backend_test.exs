@@ -124,7 +124,7 @@ defmodule Cadence.Platform.Secrets.EnvBackendTest do
         metadata: %{"http_endpoint_env" => endpoint, "bearer_token_env" => token}
       }
 
-      assert {:ok, %Cadence.Platform.Secrets.ResolvedSecret{}} =
+      assert {:ok, %Cadence.Platform.Secrets.Contracts.ResolvedSecret{}} =
                Resolver.resolve(
                  descriptor,
                  @local ++

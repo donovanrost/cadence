@@ -10,8 +10,8 @@ defmodule Cadence.Management.ContactPlanning.PlanningPolicy do
   (`Cadence.Management.ContactPlanning.FleetPlanningPolicySchema.groups/0`).
   """
 
-  alias Cadence.Platform.Accounts.MemberNames
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.MemberNames
 
   alias Cadence.Management.ContactPlanning.{
     ContactRequirements,

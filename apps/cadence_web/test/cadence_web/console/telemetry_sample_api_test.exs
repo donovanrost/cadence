@@ -16,7 +16,7 @@ defmodule CadenceWeb.Console.TelemetrySampleAPITest do
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.DataSources
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
   alias Cadence.Reads.ConsoleSample
   alias Cadence.Reads.Dashboards.ResolutionContext

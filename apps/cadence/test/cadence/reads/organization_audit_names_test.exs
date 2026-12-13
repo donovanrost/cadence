@@ -15,17 +15,18 @@ defmodule Cadence.Reads.OrganizationAuditNamesTest do
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.Platform.Accounts.Contracts.User
+
   alias Cadence.Platform.Accounts.{
     MembershipAdministration,
     OrganizationMembership,
     OrganizationMembershipRow,
-    User,
     UserRow
   }
 
-  alias Cadence.Platform.Accounts.ActorRef
+  alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Administration.PlatformEvents
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.ScopedSettings.RevisionRow
   alias Cadence.Reads.OrganizationAudit
 
