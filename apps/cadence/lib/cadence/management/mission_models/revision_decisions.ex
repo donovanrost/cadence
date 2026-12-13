@@ -263,16 +263,46 @@ defmodule Cadence.Management.MissionModels.RevisionDecisions do
   defp withdraw_locked(%RevisionRow{}, _scope, _actor, _reason, _opts),
     do: {:error, :mission_model_revision_not_withdrawable}
 
+  @typedoc "A withdrawal as a value: who withdrew a revision, when, and why."
+  @type withdrawal :: %{
+          revision_id: binary(),
+          actor: map(),
+          decided_at: DateTime.t(),
+          reason: term()
+        }
+
   @doc "The revision's withdrawal record, or nil."
-  @spec withdrawal(binary(), binary(), binary()) :: DecisionRow.t() | nil
+  @spec withdrawal(binary(), binary(), binary()) :: withdrawal() | nil
   def withdrawal(organization_id, mission_id, revision_id) do
     Repo.one(
       from(decision in DecisionRow,
         where:
           decision.organization_id == ^organization_id and decision.mission_id == ^mission_id and
-            decision.revision_id == ^revision_id and decision.decision == "withdrawn"
+            decision.revision_id == ^revision_id and decision.decision == "withdrawn",
+        select: map(decision, [:revision_id, :actor, :decided_at, :reason])
       )
     )
+  end
+
+  @doc """
+  `%{revision_id => withdrawal}` for the revisions among `revision_ids` whose approval is
+  withdrawn now: one statement for any number of revisions.
+  """
+  @spec withdrawals(binary(), binary(), [binary()]) :: %{binary() => withdrawal()}
+  def withdrawals(_organization_id, _mission_id, []), do: %{}
+
+  def withdrawals(organization_id, mission_id, revision_ids) do
+    from(decision in DecisionRow,
+      join: revision in RevisionRow,
+      on: revision.revision_id == decision.revision_id,
+      where:
+        decision.organization_id == ^organization_id and decision.mission_id == ^mission_id and
+          decision.revision_id in ^revision_ids and decision.decision == "withdrawn" and
+          revision.status == "withdrawn",
+      select: map(decision, [:revision_id, :actor, :decided_at, :reason])
+    )
+    |> Repo.all()
+    |> Map.new(&{&1.revision_id, &1})
   end
 
   defp composition(organization_id, mission_id, revision_id) do

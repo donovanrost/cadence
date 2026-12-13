@@ -131,7 +131,6 @@ apps/cadence/lib/cadence/management/catalog/artifact_row.ex	Cadence.Management.C
 apps/cadence/lib/cadence/management/catalog/change_set_spacecraft.ex	Cadence.Management.Catalog.ChangeSetSpacecraft	management	management	M1
 apps/cadence/lib/cadence/management/catalog/change_set_spacecraft/row.ex	Cadence.Management.Catalog.ChangeSetSpacecraft.Row	management	management	M1
 apps/cadence/lib/cadence/management/catalog/composition_pins.ex	Cadence.Management.Catalog.CompositionPins	management	management	M1
-apps/cadence/lib/cadence/management/catalog/configuration_choices.ex	Cadence.Management.Catalog.ConfigurationChoices	management	management	M1
 apps/cadence/lib/cadence/management/catalog/configuration_reviews.ex	Cadence.Management.Catalog.ConfigurationReviews	management	management	M1
 apps/cadence/lib/cadence/management/catalog/configuration_reviews/member_row.ex	Cadence.Management.Catalog.ConfigurationReviews.MemberRow	management	management	M1
 apps/cadence/lib/cadence/management/catalog/configuration_reviews/set_row.ex	Cadence.Management.Catalog.ConfigurationReviews.SetRow	management	management	M1

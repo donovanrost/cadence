@@ -70,6 +70,46 @@ defmodule Cadence.Management.Configuration.ChangeSetStore do
     )
   end
 
+  @doc """
+  Locks one set of the mission for update and settles how its approval stands for an apply:
+  `{:ok, "direct"}` for an open set whose policy (`policy_document`, the one the apply validated,
+  which a direct apply carries in memory before the set is written) applies it directly,
+  `{:ok, "reviewed"}` for an `in_review` set whose latest review approved its current version,
+  and `:error` for a set of another organization or lane, one already applied, or one with no
+  settled approval. Must run inside a transaction.
+  """
+  @spec lock_monitoring_approval(String.t(), String.t(), String.t(), map() | nil) ::
+          {:ok, String.t()} | :error
+  def lock_monitoring_approval(organization_id, mission_id, change_set_id, policy_document) do
+    with {:ok, %ChangeSetRow{organization_id: ^organization_id, lane: "monitoring"} = set} <-
+           lock_set(mission_id, change_set_id),
+         true <- is_nil(set.applied_revision_number) do
+      settled_approval(%{set | policy_document: policy_document})
+    else
+      _other -> :error
+    end
+  end
+
+  # Settled before the apply: a direct set by its own policy, or a reviewed set whose latest
+  # review approved the version being applied.
+  defp settled_approval(%ChangeSetRow{
+         state: "open",
+         policy_document: %{"approval_required" => false}
+       }),
+       do: {:ok, "direct"}
+
+  defp settled_approval(%ChangeSetRow{state: "in_review"} = set) do
+    case set.change_set_id |> reviews() |> List.last() do
+      %ReviewRow{decision: "approved", subject_version: version} when version == set.version ->
+        {:ok, "reviewed"}
+
+      _none ->
+        :error
+    end
+  end
+
+  defp settled_approval(_set), do: :error
+
   @doc "Locks one set of the mission for update. Must run inside a transaction."
   @spec lock_set(String.t(), String.t()) ::
           {:ok, ChangeSetRow.t()} | {:error, :change_set_not_found}

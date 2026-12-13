@@ -4,7 +4,7 @@ defmodule Cadence.Alarms.RuleRetiredCompositionsTest do
   with its own compiled monitoring plan, so a generation keeps policies PER GROUP of spacecraft. A
   policy dropped for A but kept for B retires on A only (its episode, its latest state, its fleet
   summary); a craft that runs no revision retires everything; the groups come from the revisions in
-  use (`MissionModels.revisions_at/3`) with their own plans; a late batch of an older generation is
+  use (`GenerationReceipts.revisions_at/3`) with their own plans; a late batch of an older generation is
   dropped per craft; and the statements per retirement follow the number of groups, not of
   spacecraft.
   """

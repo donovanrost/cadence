@@ -16,10 +16,8 @@ defmodule Cadence.Management.Governance.Accountability do
   `%{"kind" => "service", "id" => id}`, …) or as `{:user, id}` / `{:service, id}`.
   """
 
-  import Ecto.Query
-
-  alias Cadence.Platform.Auth.{ServiceAccountability, ServiceIdentityRow}
-  alias Cadence.Platform.Repo
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.ServiceAccountability
 
   @type actor :: map() | {:user, binary()} | {:service, binary()} | nil
 
@@ -123,10 +121,10 @@ defmodule Cadence.Management.Governance.Accountability do
 
   defp service_ref({:service, id}, organization_id) do
     name =
-      ServiceIdentityRow
-      |> where([row], row.organization_id == ^organization_id and row.service_identity_id == ^id)
-      |> select([row], row.display_name)
-      |> Repo.one()
+      case Auth.fetch_service_identity(organization_id, id) do
+        {:ok, service} -> service.display_name
+        {:error, _not_found} -> nil
+      end
 
     %{id: id, name: name}
   end
@@ -140,11 +138,7 @@ defmodule Cadence.Management.Governance.Accountability do
   def actors_for_ids(organization_id, ids) when is_binary(organization_id) and is_list(ids) do
     ids = ids |> Enum.filter(&(is_binary(&1) and &1 != "")) |> Enum.uniq()
 
-    services =
-      ServiceIdentityRow
-      |> where([row], row.organization_id == ^organization_id and row.service_identity_id in ^ids)
-      |> select([row], row.service_identity_id)
-      |> Repo.all()
+    services = Auth.service_identity_ids(organization_id, ids)
 
     Enum.map(ids, &{:user, &1}) ++ Enum.map(services, &{:service, &1})
   end

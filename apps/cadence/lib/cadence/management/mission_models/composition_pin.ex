@@ -19,7 +19,7 @@ defmodule Cadence.Management.MissionModels.CompositionPin do
   """
 
   alias Cadence.Management.Catalog.CompositionPins
-  alias Cadence.Management.MissionModels.{Compositions, Selection}
+  alias Cadence.Management.MissionModels.{CompositionProvenance, Compositions, Selection}
   alias Cadence.Platform.ConfigFields, as: F
 
   @type pin :: {binary() | nil, binary() | nil}
@@ -139,8 +139,7 @@ defmodule Cadence.Management.MissionModels.CompositionPin do
       catalog_revision_id: catalog,
       catalog_revision_number:
         CompositionPins.catalog_number(organization_id, mission_id, catalog),
-      composition_number:
-        CompositionPins.composition_number(organization_id, mission_id, composition)
+      composition_number: CompositionProvenance.number(organization_id, mission_id, composition)
     }
   end
 

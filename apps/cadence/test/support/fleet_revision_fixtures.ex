@@ -1,6 +1,6 @@
 defmodule Cadence.FleetRevisionFixtures do
   @moduledoc """
-  A fleet whose spacecraft run different model revisions, as `MissionModels.revision_at/4` and
+  A fleet whose spacecraft run different model revisions, as `GenerationReceipts.revision_at/4` and
   `revisions_at/3` read it (the generation's fleet snapshot and its runtime receipt): one
   composition per revision, `assign!/5` makes a generation effective from a receipt time.
   """
