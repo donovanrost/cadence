@@ -12,9 +12,11 @@ defmodule Cadence.Platform.BulkInsert do
     fields = schema.__schema__(:fields) -- shared_fields
     columns = Enum.map(fields, &column_values(rows, &1))
     params = columns ++ Enum.map(Keyword.values(shared), &postgres_value/1)
-    table = schema.__schema__(:source)
+    source = schema.__schema__(:source)
+    # Tables live in their layer's schema, and nothing resolves an unqualified name.
+    table = "#{schema.__schema__(:prefix)}.#{source}"
 
-    Repo.query!(insert_sql(table, schema, fields, shared_fields), params, source: table).num_rows
+    Repo.query!(insert_sql(table, schema, fields, shared_fields), params, source: source).num_rows
   end
 
   # For caller-assigned keys. The changeset supplies casts, defaults and validation before SQL.

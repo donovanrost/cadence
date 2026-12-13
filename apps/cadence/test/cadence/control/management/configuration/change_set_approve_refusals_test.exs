@@ -72,7 +72,7 @@ defmodule Cadence.Management.Configuration.ChangeSetApproveRefusalsTest do
     # transactional, so the rename lives only inside this test's sandbox.
     Repo.query!("ALTER TABLE control.command_requests RENAME TO command_requests_262")
     result = approve(c, staged, version)
-    Repo.query!("ALTER TABLE command_requests_262 RENAME TO command_requests")
+    Repo.query!("ALTER TABLE control.command_requests_262 RENAME TO command_requests")
 
     assert {:error, {:preview_failed, _message}} = result
     assert_unchanged(c, staged, version)

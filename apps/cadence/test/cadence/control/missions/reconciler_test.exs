@@ -347,7 +347,7 @@ defmodule Cadence.Control.Missions.ReconcilerTest do
   end
 
   defp set_hash!(mission, hash) do
-    for table <- ~w(mission_binding_set_activations mission_active_binding_sets) do
+    for table <- ~w(control.mission_binding_set_activations control.mission_active_binding_sets) do
       Repo.query!(
         "UPDATE #{table} SET binding_set_content_sha256 = $1 WHERE mission_id = $2",
         [hash, mission]

@@ -104,7 +104,7 @@ defmodule Cadence.Control.MissionModels.RevisionHistoryTest do
       # rows left behind (BUG-ORCH-1). ANALYZE sees this transaction's fixture, so the plan under
       # test is the one production tables get.
       Repo.query!(
-        "ANALYZE management.activation_fleet_entries, activation_fleet_members, mission_generation_receipts, mission_binding_set_activations"
+        "ANALYZE management.activation_fleet_entries, management.activation_fleet_members, control.mission_generation_receipts, control.mission_binding_set_activations"
       )
 
       assert {"left", single_query} =

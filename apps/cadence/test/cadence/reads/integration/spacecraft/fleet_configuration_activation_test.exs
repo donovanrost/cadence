@@ -402,7 +402,7 @@ defmodule Cadence.Integration.ActivationGenerations.FleetConfigurationTest do
     """)
 
     Repo.query!("""
-    CREATE TRIGGER interrupt_apply BEFORE INSERT ON mission_generation_receipts
+    CREATE TRIGGER interrupt_apply BEFORE INSERT ON control.mission_generation_receipts
     FOR EACH ROW EXECUTE FUNCTION pg_temp.interrupt_apply()
     """)
 
@@ -414,7 +414,7 @@ defmodule Cadence.Integration.ActivationGenerations.FleetConfigurationTest do
     assert code == "activation_execution_interrupted"
     assert reason =~ "injected"
 
-    Repo.query!("DROP TRIGGER interrupt_apply ON mission_generation_receipts")
+    Repo.query!("DROP TRIGGER interrupt_apply ON control.mission_generation_receipts")
 
     # Every step is idempotent, so the same approved request completes on a retry.
     assert {:ok, %{status: :succeeded}} = ControlActivations.execute(approved)

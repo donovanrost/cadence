@@ -278,10 +278,10 @@ defmodule Cadence.Data.Limits.ReviewedDefinitionsTest do
         race(org, mission)
       after
         for table <- [
-              "active_limit_definitions",
-              "operational_events",
-              "limit_definition_lifecycle_events",
-              "governed_limit_definitions"
+              "data.active_limit_definitions",
+              "platform.operational_events",
+              "data.limit_definition_lifecycle_events",
+              "data.governed_limit_definitions"
             ] do
           SQL.query!(
             Repo,

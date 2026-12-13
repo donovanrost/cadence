@@ -72,7 +72,7 @@ ${guard_extra}
 
   defp schema_exists? do
     sql = "SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_namespace WHERE nspname = '${layer}')"
-    Ecto.Adapters.SQL.query!(repo(), sql).rows == [[true]]
+    Ecto.Adapters.SQL.query!(repo(), sql, [], log: false).rows == [[true]]
   end
 EXS
     if [ "$layer" = platform ]; then
@@ -87,7 +87,7 @@ EXS
     )
     """
 
-    Ecto.Adapters.SQL.query!(repo(), sql).rows == [[true]]
+    Ecto.Adapters.SQL.query!(repo(), sql, [], log: false).rows == [[true]]
   end
 EXS
     fi

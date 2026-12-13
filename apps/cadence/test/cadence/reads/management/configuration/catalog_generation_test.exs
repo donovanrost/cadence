@@ -180,13 +180,13 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
     assignment = SpacecraftDrafts.latest(c.org, c.mission.mission_id, c.craft.spacecraft_id)
 
     assert_append_only(
-      "spacecraft_configuration_assignments",
+      "management.spacecraft_configuration_assignments",
       "configuration_revision_id",
       assignment.configuration_revision_id
     )
 
     assert_append_only(
-      "spacecraft_configuration_artifacts",
+      "management.spacecraft_configuration_artifacts",
       "sha256",
       assignment.artifact_sha256
     )
@@ -201,7 +201,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
       assert {:error, %Postgrex.Error{postgres: %{code: :raise_exception, message: message}}} =
                Repo.query(sql, params, mode: :savepoint)
 
-      assert message == "decision records are append-only: #{operation} on #{table} refused"
+      assert message == "decision records are append-only: #{operation} on #{table |> String.split(".") |> List.last()} refused"
     end
   end
 

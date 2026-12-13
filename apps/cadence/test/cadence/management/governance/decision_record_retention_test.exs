@@ -67,7 +67,7 @@ defmodule Cadence.Management.Governance.DecisionRecordRetentionTest do
     # Without the setting, not even a test database is allowed. (Checked first: SET LOCAL lasts
     # until the outermost transaction ends, which in the SQL sandbox is the whole test.)
     assert %{rows: [[false]]} =
-             Repo.query!("SELECT cadence_decision_record_purge_allowed('cadence_test12')")
+             Repo.query!("SELECT platform.cadence_decision_record_purge_allowed('cadence_test12')")
 
     assert {:ok, _} =
              DecisionRecordPurge.run(fn -> Repo.query!("DELETE FROM decision_guard_probe") end)
@@ -79,7 +79,7 @@ defmodule Cadence.Management.Governance.DecisionRecordRetentionTest do
              DecisionRecordPurge.run(fn ->
                for name <- ["cadence_apogee_dev", "cadence_test12", "cadence_dev"] do
                  %{rows: [[allowed]]} =
-                   Repo.query!("SELECT cadence_decision_record_purge_allowed($1)", [name])
+                   Repo.query!("SELECT platform.cadence_decision_record_purge_allowed($1)", [name])
 
                  allowed
                end
@@ -128,7 +128,7 @@ defmodule Cadence.Management.Governance.DecisionRecordRetentionTest do
 
   test "the purge setting's name appears in no lib or priv file but the baseline SQL" do
     files = lib_files() ++ Path.wildcard(Path.join(@root, "apps/*/priv/**/*.{ex,exs,sql}"))
-    baseline = Path.join(@root, "apps/cadence/priv/repo/baseline.sql")
+    baseline = Path.join(@root, "apps/cadence/priv/repo/platform/baseline.sql")
 
     assert File.read!(baseline) =~ @setting
 
@@ -157,12 +157,12 @@ defmodule Cadence.Management.Governance.DecisionRecordRetentionTest do
 
     Repo.query!("""
     CREATE TRIGGER decision_guard_probe_rows BEFORE UPDATE OR DELETE ON decision_guard_probe
-      FOR EACH ROW EXECUTE FUNCTION cadence_decision_record_append_only()
+      FOR EACH ROW EXECUTE FUNCTION platform.cadence_decision_record_append_only()
     """)
 
     Repo.query!("""
     CREATE TRIGGER decision_guard_probe_truncate BEFORE TRUNCATE ON decision_guard_probe
-      FOR EACH STATEMENT EXECUTE FUNCTION cadence_decision_record_append_only()
+      FOR EACH STATEMENT EXECUTE FUNCTION platform.cadence_decision_record_append_only()
     """)
 
     Repo.query!("INSERT INTO decision_guard_probe VALUES (1)")

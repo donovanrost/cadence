@@ -344,7 +344,7 @@ defmodule Cadence.Control.PassPredictionTest do
         [:cadence, :repo, :query],
         fn _event, _measurements, meta, caller ->
           if self() == caller and
-               String.contains?(meta.query, ~s(FROM "control.predicted_passes")) do
+               String.contains?(meta.query, ~s(FROM "control"."predicted_passes")) do
             send(caller, {:pass_query, meta.query, meta.params})
           end
         end,

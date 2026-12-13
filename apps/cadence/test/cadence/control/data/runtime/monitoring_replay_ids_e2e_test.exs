@@ -583,7 +583,7 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
     refute log =~ "MM_REPLAY_ID_CONFLICT"
   end
 
-  @semantic_tables ["semantic_runtime_heads", "semantic_runtime_snapshots"]
+  @semantic_tables ["data.semantic_runtime_heads", "data.semantic_runtime_snapshots"]
 
   defp drop_semantic_rows!(c) do
     for table <- Enum.reverse(@semantic_tables) do
@@ -601,7 +601,13 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
     mission = c.mission.mission_id
 
     ids = fn table, column ->
-      Repo.all(from(row in table, where: row.mission_id == ^mission, select: field(row, ^column)))
+      Repo.all(
+        from(row in table,
+          prefix: "data",
+          where: row.mission_id == ^mission,
+          select: field(row, ^column)
+        )
+      )
       |> Enum.sort()
     end
 

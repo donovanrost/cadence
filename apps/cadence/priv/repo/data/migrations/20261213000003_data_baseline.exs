@@ -27,6 +27,6 @@ defmodule Cadence.Repo.Migrations.UdataBaseline do
 
   defp schema_exists? do
     sql = "SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_namespace WHERE nspname = 'data')"
-    Ecto.Adapters.SQL.query!(repo(), sql).rows == [[true]]
+    Ecto.Adapters.SQL.query!(repo(), sql, [], log: false).rows == [[true]]
   end
 end

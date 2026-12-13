@@ -84,7 +84,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.Quarantine.RetentionTest do
   end
 
   defp ids(table, column),
-    do: Repo.all(from(r in table, select: field(r, ^column))) |> Enum.sort()
+    do: Repo.all(from(r in table, prefix: "data", select: field(r, ^column))) |> Enum.sort()
 
   defp entry_ids(c) do
     Repo.all(

@@ -38,7 +38,7 @@ defmodule Cadence.Data.Telemetry.Storage.ObservationIdentityStates.Retention do
   alias Cadence.Platform.Repo
   alias Cadence.Platform.Retention
 
-  @table "telemetry_observation_identity_states"
+  @table "data.telemetry_observation_identity_states"
 
   @typedoc "A walk position: the last primary key read, or `\"\"` to start from the beginning."
   @type cursor :: binary()

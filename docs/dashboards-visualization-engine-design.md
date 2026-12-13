@@ -846,7 +846,7 @@ filters, and runtime cache target. Audit-only fields such as `reason`,
 `revision`, and `evidence_ref` remain in the normalized event filters but are
 not copied into the per-layer match filters.
 `Cadence.Management.Dashboards.DocumentStore` now provides an initial canonical document
-persistence path backed by the existing `ops_dashboards` table: new writes store
+persistence path backed by the existing `dashboards` table: new writes store
 `Cadence.Management.Dashboards.Contracts.Document` JSON, assign document versions in metadata, fetch
 documents directly for engine planning/resolution, and invalidate dashboard
 plans after successful document writes. Canonical document updates enforce expected document versions and return a
@@ -3949,7 +3949,7 @@ Editor behavior:
 
 ### 11.7 Implementation path
 
-Do not contort this model around the current `ops_dashboards` JSON shape. The
+Do not contort this model around the current `dashboards` JSON shape. The
 prototype can be replaced.
 
 Recommended path:
@@ -4414,9 +4414,9 @@ Migration strategy:
    through Frames.
 4. Add canonical document persistence and route new dashboard writes through
    `Cadence.Reads.Dashboards`. Initial implementation stores document JSON on
-   `ops_dashboards`, writes immutable `dashboard_versions` snapshots, and
+   `dashboards`, writes immutable `dashboard_versions` snapshots, and
    maintains row pointers for latest/draft version state.
-5. Optionally write a best-effort importer from existing `ops_dashboards` JSON
+5. Optionally write a best-effort importer from existing `dashboards` JSON
    into v1 dashboard documents, but do not let importer quirks shape the target
    model.
 6. Cut over the ops dashboard routes once parity and focused UX tests pass.

@@ -31,7 +31,7 @@ defmodule Cadence.Repo.Migrations.UplatformBaseline do
 
   defp schema_exists? do
     sql = "SELECT EXISTS (SELECT 1 FROM pg_catalog.pg_namespace WHERE nspname = 'platform')"
-    Ecto.Adapters.SQL.query!(repo(), sql).rows == [[true]]
+    Ecto.Adapters.SQL.query!(repo(), sql, [], log: false).rows == [[true]]
   end
 
   # A database migrated before the squash has its tables in `public` and old versions recorded.
@@ -43,6 +43,6 @@ defmodule Cadence.Repo.Migrations.UplatformBaseline do
     )
     """
 
-    Ecto.Adapters.SQL.query!(repo(), sql).rows == [[true]]
+    Ecto.Adapters.SQL.query!(repo(), sql, [], log: false).rows == [[true]]
   end
 end

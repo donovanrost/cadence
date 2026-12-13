@@ -2,7 +2,7 @@ defmodule Cadence.Management.Dashboards.DocumentStore do
   @moduledoc """
   Persistence boundary for canonical dashboard engine documents.
 
-  This store uses the existing `ops_dashboards` table while moving new dashboard
+  This store uses the `dashboards` table while moving new dashboard
   writes to `Cadence.Management.Dashboards.Contracts.Document` as the persisted artifact.
   """
 

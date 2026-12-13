@@ -557,7 +557,7 @@ defmodule Cadence.Data.Runtime.UplinkSessionGateTest do
     """)
 
     Repo.query!("""
-    CREATE TRIGGER reject_send_record BEFORE #{operation} ON transport_action_requests
+    CREATE TRIGGER reject_send_record BEFORE #{operation} ON data.transport_action_requests
     FOR EACH ROW EXECUTE FUNCTION pg_temp.reject_send_record()
     """)
   end

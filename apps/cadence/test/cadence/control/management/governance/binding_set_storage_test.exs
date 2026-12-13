@@ -798,7 +798,8 @@ defmodule Cadence.Management.Governance.BindingSetStorageTest do
     )
   end
 
-  defp count(table), do: Repo.aggregate(from(row in table, select: 1), :count)
+  defp count(table),
+    do: Repo.aggregate(from(row in table, prefix: "management", select: 1), :count)
 
   # Writes to the governed binding tables, counted in this test's own process only.
   defp statements(fun) do

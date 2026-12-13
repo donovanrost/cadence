@@ -147,8 +147,8 @@ defmodule Cadence.Management.Governance.PacketDefinitionVersionsTest do
       [field] = row.field_rows
 
       for {table, schema, kind, id} <- [
-            {"governed_packet_definitions", GovernedPacketDefinitionRow, :definition, row.id},
-            {"governed_packet_definition_fields", PacketDefinitionFieldRow, :field, field.id}
+            {"management.governed_packet_definitions", GovernedPacketDefinitionRow, :definition, row.id},
+            {"management.governed_packet_definition_fields", PacketDefinitionFieldRow, :field, field.id}
           ],
           column <- PacketDefinitionContent.columns(kind) do
         changed = changed_value(schema.__schema__(:type, column))
@@ -160,7 +160,10 @@ defmodule Cadence.Management.Governance.PacketDefinitionVersionsTest do
     end
 
     test "neither table can be truncated (ca-security on #548)" do
-      for table <- ["governed_packet_definition_fields", "governed_packet_definitions"] do
+      for table <- [
+            "management.governed_packet_definition_fields",
+            "management.governed_packet_definitions"
+          ] do
         assert_raise Postgrex.Error, ~r/TRUNCATE refused/, fn ->
           Repo.query!("TRUNCATE #{table} CASCADE")
         end
