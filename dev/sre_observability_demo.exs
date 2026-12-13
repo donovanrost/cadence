@@ -20,8 +20,8 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Control.Commanding.{CommandQueueEntry, CommandQueueEntryRow}
   alias Cadence.Control.Commanding.CommandRequestRow
   alias Cadence.Control.Contacts.{RealizedContact, ScheduledContact}
-  alias Cadence.Control.Missions.Reconciler
   alias Cadence.Control.Missions, as: ControlMissions
+  alias Cadence.Control.Missions.Reconciler
   alias Cadence.Data.Limits.Event, as: LimitEvent
   alias Cadence.Data.Limits.Store, as: LimitStore
   alias Cadence.Data.Runtime.MissionRuntimeSpec

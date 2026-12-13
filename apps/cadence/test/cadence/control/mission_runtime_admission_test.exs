@@ -11,8 +11,8 @@ defmodule Cadence.Control.MissionRuntimeAdmissionTest do
 
   import ExUnit.CaptureLog
 
-  alias Cadence.Control.Contacts.{ContactStore, ScheduledContact}
   alias Cadence.Control.ActivationGenerations
+  alias Cadence.Control.Contacts.{ContactStore, ScheduledContact}
   alias Cadence.Control.Missions.Reconciler.AdmissionLog
   alias Cadence.Control.Missions.{RuntimeGauges, RuntimeStatus}
   alias Cadence.Platform.ScopedReadUpdates
