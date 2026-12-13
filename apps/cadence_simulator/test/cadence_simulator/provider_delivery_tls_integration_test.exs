@@ -116,7 +116,11 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
       [secret_reference: "listener"] ++ common
     )
 
-    configure(:cadence, :provider_delivery_issuer, [issuer_reference: "issuer"] ++ common)
+    configure(
+      :cadence_management,
+      :provider_delivery_issuer,
+      [issuer_reference: "issuer"] ++ common
+    )
 
     configure(
       :cadence_simulator,

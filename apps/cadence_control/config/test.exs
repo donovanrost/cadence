@@ -22,9 +22,9 @@ config :cadence_control, :pass_prediction_maintenance, enabled?: false
 config :cadence_control, :ephemeris_upload_retries, enabled?: false
 
 # Ports and composition values a layer reads but a higher layer implements (DEC-SP-4): this app's
-# tests name Control's modules or a test double. The root's config names the real catalog and the
+# tests name Control's modules or a test double (Data's registries behind Platform's). The root's config names the real catalog and the
 # full vocabulary list after this one.
-config :cadence_platform, :extension_ports, Cadence.Control.TestPorts
+config :cadence_platform, :extension_ports, Cadence.Data.TestPorts
 
 # Data reads the session policy and Management reads five values whose modules Control owns.
 config :cadence_data, :uplink_session_policy, Cadence.Control.UplinkQualification.Session

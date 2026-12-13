@@ -6,9 +6,9 @@ defmodule Cadence.TestSupport.LayerJobRunner do
 
   The keys are `config :cadence_management, :job_handlers`, `config :cadence_data, :job_handlers`,
   `config :cadence_control, :job_handlers` and `config :cadence, :reads_job_handlers` (CP, AD, AC).
-  Control is the lowest app whose tests run jobs of the layers below it, so the module lives
-  here; the root's and Reads' tests use it through the dependency. Tests that check the merge
-  itself belong to the root.
+  It reads configuration only and names no layer's module, so it lives in Platform's test support;
+  every app above uses it through the dependency. Tests that check the merge itself belong to the
+  root.
   """
 
   alias Cadence.Platform.Jobs.Runner

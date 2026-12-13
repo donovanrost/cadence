@@ -1,10 +1,11 @@
-defmodule Cadence.Control.TestPorts do
+defmodule Cadence.Data.TestPorts do
   @moduledoc """
-  The `Cadence.Platform.ExtensionPorts` implementation the Control app's own test run configures
-  (`config :cadence_platform, :extension_ports, Cadence.Control.TestPorts` in `config/test.exs`).
+  The `Cadence.Platform.ExtensionPorts` implementation a test run above Data configures when it
+  needs Data's real registries (`config :cadence_platform, :extension_ports, Cadence.Data.TestPorts`
+  in the Control app's `config/test.exs`).
 
-  `Cadence.Platform.TestPorts` answers with empty registries. Control sits on Data, so the
-  provider adapter keys and transport family keys are Data's real registries; everything else is
+  `Cadence.Platform.TestPorts` answers with empty registries. The provider adapter keys and the
+  transport family keys are Data's own registries, so this double reads them; everything else is
   Platform's double. The real catalog (`Cadence.ExtensionCatalog`) lives in the root, so a test
   that needs installed applications, transport kinds or registered algorithms is a root test.
   """
