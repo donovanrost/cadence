@@ -382,9 +382,13 @@ Cadence.Supervisor
 |               +-- ingress executor and projector
 |
 +-- Cadence.Reads.Supervisor
-    +-- durable event projectors
-    +-- dashboard/runtime read caches
-    +-- health and notification projections
+|   +-- durable event projectors
+|   +-- health and notification projections
+|
++-- Cadence.Reads.Dashboards.Supervisor
+    +-- dashboard frame cache
+    +-- source circuit breaker
+    +-- dashboard fact consumer
 ```
 
 The critical change is that a mission control owner is not a child of the

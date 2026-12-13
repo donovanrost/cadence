@@ -6,7 +6,8 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
     Cadence.Management.Supervisor,
     Cadence.Data.Runtime.Supervisor,
     Cadence.Control.Supervisor,
-    Cadence.Reads.Supervisor
+    Cadence.Reads.Supervisor,
+    Cadence.Reads.Dashboards.Supervisor
   ]
 
   setup do

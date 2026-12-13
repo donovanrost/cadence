@@ -1658,3 +1658,4 @@ apps/cadence/lib/cadence/data/telemetry_query/contracts/query.ex	Cadence.Data.Te
 apps/cadence/lib/cadence/data/telemetry_query/contracts/target.ex	Cadence.Data.TelemetryQuery.Contracts.Target	projections	data	B2
 apps/cadence/lib/cadence/data/telemetry_query/contracts/result.ex	Cadence.Data.TelemetryQuery.Contracts.Result	projections	data	B2
 apps/cadence/lib/cadence/data/telemetry_query/contracts/sample_query.ex	Cadence.Data.TelemetryQuery.Contracts.SampleQuery	projections	data	B2
+apps/cadence/lib/cadence/reads/dashboards/supervisor.ex	Cadence.Reads.Dashboards.Supervisor	composition	reads	B3

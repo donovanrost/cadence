@@ -15,7 +15,7 @@ defmodule Cadence.Reads.Dashboards.SourceExecutionPersistenceTest do
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  @fixture_dir Path.expand("../../fixtures/dashboards", __DIR__)
+  @fixture_dir Path.expand("../../../fixtures/dashboards", __DIR__)
 
   test "BYO source timeout opens only that physical source circuit while managed source still executes" do
     persist_mission_scope("org_dashboards", "mission_dashboards")

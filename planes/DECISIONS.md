@@ -385,3 +385,9 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 - Confirmed: the C5 entry `CommandDrafts -> ActiveBasis` was fixed by the same redesign as C1's own, and stays removed.
 - `Control.Commanding` stays unsealed. Z1 seals it by moving the group screen reads that reach `GroupStore` into Reads and giving the console workflows a top-module surface.
 - The `Control.Providers` writes the console calls (C4's note) are C5's to surface; Z1 seals `Control.Providers` if C5 does not.
+## DEC-B3-1: `Reads.Dashboards.Supervisor` is an Application sibling named by the composition (B3, DEC-ORCH-12.2)
+- Choice: the frame cache, the source circuit breaker and the dashboard fact consumer are children of `Cadence.Reads.Dashboards.Supervisor`, started by `Cadence.Application` after `Cadence.Reads.Supervisor`. `RootComposition.dashboards_supervisor_name` names it (default the module), like `projections_supervisor_name`, so two roots can coexist in tests. The consumer still starts whenever `runtime_invalidation?` is on (DEC-B1-3); the cache and breaker keep their own enable flags.
+- Consequence: `Reads.Supervisor` holds only the three fact consumers, the probe scheduler and the health children. A crash in either Reads supervisor restarts only that one.
+
+## DEC-B3-2: `RuntimeCacheKey.plan` already embeds the document version (B3, confirms DEC-B1-3)
+- The key's `document` part holds `document_version` (the `:document_version` option, else the document's `metadata.version`, which `Document.put_version/2` sets on every load) and a fingerprint of the whole document. A request for a new version therefore misses the old plan even before the asynchronous invalidation fact arrives; the fact only cleans. `runtime_cache_key_test` pins this with two documents that differ only in version.

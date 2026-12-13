@@ -16,7 +16,7 @@ defmodule Cadence.Reads.Dashboards.RuntimeCacheKeyTest do
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  @fixture_dir Path.expand("../../fixtures/dashboards", __DIR__)
+  @fixture_dir Path.expand("../../../fixtures/dashboards", __DIR__)
 
   test "plan key changes when dashboard document identity changes" do
     %Document{} = document = load_fixture!("value_tile_latest.v1.json")
@@ -29,6 +29,19 @@ defmodule Cadence.Reads.Dashboards.RuntimeCacheKeyTest do
     assert key.parts.document.document_version == 1
     assert renamed_key.parts.document.document_version == 2
     assert key.fingerprint != renamed_key.fingerprint
+  end
+
+  test "plan key embeds the document version, so a late invalidation cannot serve a stale plan" do
+    # Invalidation is asynchronous in production (DEC-B1-3): after a publish, a request for the new
+    # version may run before the fact reaches the cache. The key alone must keep the versions apart.
+    %Document{} = document = load_fixture!("value_tile_latest.v1.json")
+
+    v1_key = RuntimeCacheKey.plan(resolve_request(Document.put_version(document, 1)))
+    v2_key = RuntimeCacheKey.plan(resolve_request(Document.put_version(document, 2)))
+
+    assert v1_key.parts.document.document_version == 1
+    assert v2_key.parts.document.document_version == 2
+    assert v1_key.fingerprint != v2_key.fingerprint
   end
 
   test "plan key changes when source capability version changes" do

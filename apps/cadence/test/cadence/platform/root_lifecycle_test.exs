@@ -171,7 +171,9 @@ defmodule Cadence.Platform.RootLifecycleTest do
            root_composition: composition,
            dashboard_runtime_composition: RuntimeComposition.new!(),
            runtime_fact_consumer_opts: [event_bus: Cadence.Platform.EventBus]}
-        )
+        ),
+      dashboards:
+        start_supervised!({Cadence.Reads.Dashboards.Supervisor, root_composition: composition})
     }
   end
 
@@ -478,6 +480,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
         control_process_namespace: control_namespace(owner),
         command_process_namespace: command_namespace(owner),
         projections_supervisor_name: addresses.projections_supervisor,
+        dashboards_supervisor_name: addresses.dashboards_supervisor,
         ingress_archive_config: [
           module: Cadence.Data.IngressArchive.FileSystem,
           name: addresses.ingress_writer,
@@ -774,6 +777,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
   defp stop_root_set(composition) do
     assert :ok = stop_supervised(composition.control_process_namespace.root_supervisor)
+    assert :ok = stop_supervised(composition.dashboards_supervisor_name)
     assert :ok = stop_supervised(composition.projections_supervisor_name)
     assert :ok = stop_supervised(composition.runtime_process_namespace.root_supervisor)
     assert :ok = stop_supervised(composition.platform_supervisor_name)
@@ -872,6 +876,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
       platform_supervisor: __MODULE__.AlphaPlatformSupervisor,
       event_bus: __MODULE__.AlphaEventBus,
       projections_supervisor: __MODULE__.AlphaProjectionsSupervisor,
+      dashboards_supervisor: __MODULE__.AlphaDashboardsSupervisor,
       ingress_writer: __MODULE__.AlphaIngressWriter,
       record_writer: __MODULE__.AlphaRecordWriter,
       current_store: __MODULE__.AlphaCurrentStore,
@@ -898,6 +903,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
       platform_supervisor: __MODULE__.BravoPlatformSupervisor,
       event_bus: __MODULE__.BravoEventBus,
       projections_supervisor: __MODULE__.BravoProjectionsSupervisor,
+      dashboards_supervisor: __MODULE__.BravoDashboardsSupervisor,
       ingress_writer: __MODULE__.BravoIngressWriter,
       record_writer: __MODULE__.BravoRecordWriter,
       current_store: __MODULE__.BravoCurrentStore,

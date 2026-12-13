@@ -25,7 +25,7 @@ defmodule Cadence.Reads.Dashboards.SourceExecutionSemanticsTest do
   alias Cadence.Data.Limits.Event
   alias Cadence.Data.Telemetry.Sample
 
-  @fixture_dir Path.expand("../../fixtures/dashboards", __DIR__)
+  @fixture_dir Path.expand("../../../fixtures/dashboards", __DIR__)
 
   test "summarizes source-result cache miss and hit semantics" do
     cache = start_supervised!({RuntimeCache, name: nil})

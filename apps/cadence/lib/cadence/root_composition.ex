@@ -29,6 +29,7 @@ defmodule Cadence.RootComposition do
     :control_process_namespace,
     :command_process_namespace,
     :projections_supervisor_name,
+    :dashboards_supervisor_name,
     :current_value_store_policy,
     :telemetry_storage_policy,
     :history_store_policy,
@@ -237,6 +238,8 @@ defmodule Cadence.RootComposition do
       command_process_namespace: command_process_namespace,
       projections_supervisor_name:
         Keyword.get(opts, :projections_supervisor_name, Cadence.Reads.Supervisor),
+      dashboards_supervisor_name:
+        Keyword.get(opts, :dashboards_supervisor_name, Cadence.Reads.Dashboards.Supervisor),
       current_value_store_policy: current_value_store_policy,
       telemetry_storage_policy: telemetry_storage_policy,
       history_store_policy: history_store_policy,
