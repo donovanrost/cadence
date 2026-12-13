@@ -15,8 +15,8 @@ defmodule Cadence.Data.Runtime.ProfileAcceptorRuntimeTest do
   alias Cadence.Data.Runtime.ProfileAcceptor
 
   setup do
-    settlement = Application.get_env(:cadence, :contact_settlement)
-    Application.put_env(:cadence, :contact_settlement, deadline_ms: 2_000)
+    settlement = Application.get_env(:cadence_control, :contact_settlement)
+    Application.put_env(:cadence_control, :contact_settlement, deadline_ms: 2_000)
     on_exit(fn -> restore(:contact_settlement, settlement) end)
 
     ctx = fixture!()
@@ -255,6 +255,6 @@ defmodule Cadence.Data.Runtime.ProfileAcceptorRuntimeTest do
     end
   end
 
-  defp restore(key, nil), do: Application.delete_env(:cadence, key)
-  defp restore(key, value), do: Application.put_env(:cadence, key, value)
+  defp restore(key, nil), do: Application.delete_env(:cadence_control, key)
+  defp restore(key, value), do: Application.put_env(:cadence_control, key, value)
 end

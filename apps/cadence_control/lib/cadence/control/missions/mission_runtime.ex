@@ -108,7 +108,7 @@ defmodule Cadence.Control.Missions.MissionRuntime do
         runtime_opts
 
       _incomplete ->
-        config = Application.get_env(:cadence, :contact_scheduler, [])
+        config = Application.get_env(:cadence_control, :contact_scheduler, [])
 
         runtime_opts
         |> Keyword.put_new(:start_contact_scheduler?, Keyword.get(config, :enabled, true))

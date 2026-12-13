@@ -191,5 +191,5 @@ defmodule Cadence.Control.Ephemeris do
   def bound_pairs(organization_id, mission_id, spacecraft_ids),
     do: pairs().bound_pairs(organization_id, mission_id, spacecraft_ids)
 
-  defp pairs, do: Application.fetch_env!(:cadence, :ephemeris_pairs)
+  defp pairs, do: Application.fetch_env!(:cadence_control, :ephemeris_pairs)
 end

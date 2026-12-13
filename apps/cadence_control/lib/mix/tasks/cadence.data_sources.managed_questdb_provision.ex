@@ -42,7 +42,7 @@ defmodule Mix.Tasks.Cadence.DataSources.ManagedQuestdbProvision do
   @impl true
   def run(args) do
     policy =
-      :cadence
+      :cadence_control
       |> Application.get_env(:managed_questdb_provisioning, [])
       |> policy()
 

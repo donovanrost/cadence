@@ -4,7 +4,7 @@ defmodule Cadence.Control.Ephemeris.Contracts.Pairs do
   endpoint, element set and outcome tables of several features, so Reads implements it (Reads may
   read any table) and Control calls it through config.
 
-  Inversion (DEC-SP-4): config :cadence, :ephemeris_pairs
+  Inversion (DEC-SP-4): config :cadence_control, :ephemeris_pairs
   """
 
   @callback buckets(String.t(), String.t()) :: %{String.t() => %{String.t() => integer()}}

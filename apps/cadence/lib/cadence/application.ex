@@ -5,7 +5,6 @@ defmodule Cadence.Application do
 
   use Application
 
-  alias Cadence.Control.Contacts.ProviderClients.OutboundGuard
   alias Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs
   alias Cadence.Control.DataSources.TSDBBackendLifecycleJobs
   alias Cadence.Data.Retention, as: DataRetention
@@ -21,8 +20,6 @@ defmodule Cadence.Application do
   @impl true
   def start(_type, _args) do
     Drain.reset()
-    # A malformed or too-wide provider outbound allowlist stops the node here, not on each call.
-    OutboundGuard.validate_config!()
     composition = RootComposition.from_application()
 
     environment_admin_policy =
@@ -31,7 +28,7 @@ defmodule Cadence.Application do
       |> EnvironmentAdminPolicy.from_config()
 
     control_supervisor_opts =
-      :cadence
+      :cadence_control
       |> Application.get_env(:control_supervisor, [])
       |> Keyword.put(:composition, composition.control)
 
@@ -43,14 +40,11 @@ defmodule Cadence.Application do
         # what it monitors, the derived points (#1228).
         Cadence.Reads.RevisionPlans,
         Cadence.Reads.PointParameters,
-        {Cadence.Control.Supervisor, control_supervisor_opts},
         {Cadence.Reads.Supervisor, composition: composition.reads},
         {Cadence.Reads.Dashboards.Supervisor, composition: composition.reads}
       ] ++
         background_job_children() ++
         retention_children() ++
-        pass_prediction_children() ++
-        ephemeris_upload_children() ++
         [{Drain, callback: fn -> drain_runtime(composition) end}]
 
     opts = [strategy: :one_for_one, name: Cadence.Supervisor]
@@ -82,7 +76,7 @@ defmodule Cadence.Application do
     # data-plane admission. Database and archive resources stay alive to drain.
     with :ok <-
            Supervisor.terminate_child(
-             Cadence.Supervisor,
+             Cadence.Control.ApplicationSupervisor,
              composition.control.control_process_namespace.root_supervisor
            ) do
       Runtime.drain(composition.data.runtime_process_namespace)
@@ -103,28 +97,6 @@ defmodule Cadence.Application do
     end
 
     :ok
-  end
-
-  # The daily predicted-pass extension and prune (#891); jobs do the work.
-  defp pass_prediction_children do
-    config = Application.get_env(:cadence, :pass_prediction_maintenance, [])
-
-    if Keyword.get(config, :enabled?, true),
-      do: [
-        {Cadence.Control.PassPrediction.Maintenance, Keyword.delete(config, :enabled?)}
-      ],
-      else: []
-  end
-
-  # The retry sweep for failed ephemeris uploads (#968); jobs do the work.
-  defp ephemeris_upload_children do
-    config = Application.get_env(:cadence, :ephemeris_upload_retries, [])
-
-    if Keyword.get(config, :enabled?, true),
-      do: [
-        {Cadence.Control.Providers.EphemerisUploads.Retrier, Keyword.delete(config, :enabled?)}
-      ],
-      else: []
   end
 
   # Retention for Platform's own tables (#694): one chunked sweeper per rule. Data's rules start
@@ -176,7 +148,7 @@ defmodule Cadence.Application do
     case Map.get(handlers, job_type) do
       {^module, :execute_enqueued_run} ->
         policy =
-          :cadence
+          :cadence_control
           |> Application.get_env(config_key, [])
           |> module.policy()
 

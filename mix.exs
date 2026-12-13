@@ -6,14 +6,15 @@ defmodule CadenceWorkspace.MixProject do
   # layer by layer, with their no-start boot suites (`@plane_layers`). Each extraction node moves
   # its layer from the second list to the first. An extracted layer may still keep a few no-start
   # tests of its own (`plane_test/<layer>` in its app): `@no_start_layers`.
-  @app_layers [:platform, :data, :management]
-  @plane_layers [:control, :reads]
-  @no_start_layers [:data, :management | @plane_layers]
+  @app_layers [:platform, :data, :management, :control]
+  @plane_layers [:reads]
+  @no_start_layers [:data, :management, :control | @plane_layers]
 
   @child_apps [
     :cadence_platform,
     :cadence_data,
     :cadence_management,
+    :cadence_control,
     :cadence,
     :cadence_boundary,
     :cadence_semantics,
@@ -158,7 +159,12 @@ defmodule CadenceWorkspace.MixProject do
     run_plane_test(:management, args)
   end
 
-  defp run_control_tests(args), do: run_layer_tests(:control, args)
+  # The Control app's own suite (its boot check included), then its tests that need the application
+  # down (`plane_test/control`, run with `--no-start`).
+  defp run_control_tests(args) do
+    run_app_tests(:control, args)
+    run_plane_test(:control, args)
+  end
 
   # The Data app's own suite (its boot check included), then its tests that need the application
   # down (`plane_test/data` and five runtime tests, run with `--no-start`).
@@ -308,6 +314,7 @@ defmodule CadenceWorkspace.MixProject do
   defp child_path(:cadence_platform), do: "apps/cadence_platform"
   defp child_path(:cadence_data), do: "apps/cadence_data"
   defp child_path(:cadence_management), do: "apps/cadence_management"
+  defp child_path(:cadence_control), do: "apps/cadence_control"
   defp child_path(:cadence), do: "apps/cadence"
   defp child_path(:cadence_catalog), do: "packages/cadence_catalog"
   defp child_path(:cadence_boundary), do: "packages/cadence_boundary"

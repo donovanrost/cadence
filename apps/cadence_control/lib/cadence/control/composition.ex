@@ -137,7 +137,7 @@ defmodule Cadence.Control.Composition do
           config
 
         :error ->
-          :cadence
+          :cadence_control
           |> Application.get_env(:contact_scheduler, [])
           |> Keyword.merge(Keyword.get(opts, :contact_scheduler_opts, []))
           |> maybe_put_enabled(opts, :contact_scheduler_enabled?)
@@ -152,16 +152,16 @@ defmodule Cadence.Control.Composition do
         ),
       contact_scheduler_config: contact_scheduler_config,
       contact_scheduler_global_safety_config:
-        Application.get_env(:cadence, :contact_scheduler_global_safety, []),
+        Application.get_env(:cadence_control, :contact_scheduler_global_safety, []),
       provider_reservation_reconciler_config:
-        Application.get_env(:cadence, :provider_reservation_reconciler, []),
+        Application.get_env(:cadence_control, :provider_reservation_reconciler, []),
       provider_event_ingestion_config:
-        Application.get_env(:cadence, :provider_event_ingestion, []),
-      command_dispatcher_config: Application.get_env(:cadence, :command_dispatcher, []),
+        Application.get_env(:cadence_control, :provider_event_ingestion, []),
+      command_dispatcher_config: Application.get_env(:cadence_control, :command_dispatcher, []),
       command_verifier_scheduler_config:
-        Application.get_env(:cadence, :command_verifier_scheduler, []),
+        Application.get_env(:cadence_control, :command_verifier_scheduler, []),
       data_source_probe_scheduler_config:
-        Application.get_env(:cadence, :data_source_probe_scheduler, [])
+        Application.get_env(:cadence_control, :data_source_probe_scheduler, [])
     ]
     |> Keyword.merge(opts)
     |> new!()

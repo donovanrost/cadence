@@ -58,7 +58,7 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs do
   @spec execute_enqueued_run(binary()) :: {:ok, map()} | {:error, term()}
   def execute_enqueued_run(run_id) when is_binary(run_id) do
     configured_policy =
-      :cadence
+      :cadence_control
       |> Application.get_env(:managed_questdb_provisioning, [])
       |> policy()
 

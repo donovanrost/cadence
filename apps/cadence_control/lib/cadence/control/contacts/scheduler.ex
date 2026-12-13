@@ -413,7 +413,7 @@ defmodule Cadence.Control.Contacts.Scheduler do
   end
 
   defp scheduler_enabled? do
-    :cadence
+    :cadence_control
     |> Application.get_env(:contact_scheduler, [])
     |> Keyword.get(:enabled, true)
   end

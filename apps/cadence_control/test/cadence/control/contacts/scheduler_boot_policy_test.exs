@@ -24,10 +24,10 @@ defmodule Cadence.Control.Contacts.SchedulerBootPolicyTest do
   test "legacy control startup captures scheduler config before mission children start", %{
     mission_id: mission_id
   } do
-    previous_contact_scheduler_config = Application.fetch_env(:cadence, :contact_scheduler)
+    previous_contact_scheduler_config = Application.fetch_env(:cadence_control, :contact_scheduler)
     reference_time = DateTime.utc_now()
 
-    Application.put_env(:cadence, :contact_scheduler,
+    Application.put_env(:cadence_control, :contact_scheduler,
       enabled: true,
       auto_schedule?: false,
       run_on_boot?: false,
@@ -53,7 +53,7 @@ defmodule Cadence.Control.Contacts.SchedulerBootPolicyTest do
        ]}
     )
 
-    Application.put_env(:cadence, :contact_scheduler, enabled: false)
+    Application.put_env(:cadence_control, :contact_scheduler, enabled: false)
 
     assert {:ok, _mission_control} = ControlMissions.ensure_started(process_namespace, mission_id)
 
@@ -108,9 +108,9 @@ defmodule Cadence.Control.Contacts.SchedulerBootPolicyTest do
   end
 
   defp restore_application_env(key, {:ok, value}),
-    do: Application.put_env(:cadence, key, value)
+    do: Application.put_env(:cadence_control, key, value)
 
-  defp restore_application_env(key, :error), do: Application.delete_env(:cadence, key)
+  defp restore_application_env(key, :error), do: Application.delete_env(:cadence_control, key)
 
   defp contact_paths do
     [

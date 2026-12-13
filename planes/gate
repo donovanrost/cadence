@@ -109,7 +109,7 @@ backend() {
     in_dir apps/cadence_simulator mx run --no-start --no-compile ../../scripts/ci/check_dev_scripts.exs
   local dir
   # Every package, including the ones L2 adds.
-  for dir in apps/cadence_platform apps/cadence_data apps/cadence_management apps/cadence apps/cadence_web apps/cadence_simulator packages/*; do
+  for dir in apps/cadence_platform apps/cadence_data apps/cadence_management apps/cadence_control apps/cadence apps/cadence_web apps/cadence_simulator packages/*; do
     step "backend: test files compile ($dir)" compile_tests "$dir"
   done
 }

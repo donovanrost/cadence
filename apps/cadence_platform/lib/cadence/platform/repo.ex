@@ -21,7 +21,7 @@ defmodule Cadence.Platform.Repo do
     platform: :cadence_platform,
     management: :cadence_management,
     data: :cadence_data,
-    control: :cadence,
+    control: :cadence_control,
     reads: :cadence
   ]
 

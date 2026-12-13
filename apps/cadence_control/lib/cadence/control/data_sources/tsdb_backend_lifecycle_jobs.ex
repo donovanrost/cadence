@@ -59,7 +59,7 @@ defmodule Cadence.Control.DataSources.TSDBBackendLifecycleJobs do
   @spec execute_enqueued_run(binary()) :: run_result()
   def execute_enqueued_run(run_id) when is_binary(run_id) do
     configured_policy =
-      :cadence
+      :cadence_control
       |> Application.get_env(:tsdb_backend_lifecycle, [])
       |> policy()
 

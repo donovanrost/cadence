@@ -29,7 +29,7 @@ defmodule Cadence.Control.Contacts.ContactSettlement do
   """
   @spec deadline_ms() :: pos_integer()
   def deadline_ms do
-    :cadence
+    :cadence_control
     |> Application.get_env(:contact_settlement, [])
     |> Keyword.get(:deadline_ms, @default_deadline_ms)
   end
@@ -42,7 +42,7 @@ defmodule Cadence.Control.Contacts.ContactSettlement do
   @doc "A replay's drain deadline (director 2026-11-11: 30 min; config `:replay_deadline_ms`)."
   @spec replay_deadline_ms() :: pos_integer()
   def replay_deadline_ms do
-    :cadence
+    :cadence_control
     |> Application.get_env(:contact_settlement, [])
     |> Keyword.get(:replay_deadline_ms, @default_replay_deadline_ms)
   end

@@ -22,7 +22,7 @@ defmodule Cadence.Control.DataSources.Probes.QuestDB do
   @spec probe(DataSource.t(), keyword()) :: SourceProbe.t()
   def probe(%DataSource{} = data_source, opts) when is_list(opts) do
     configured_policy =
-      :cadence
+      :cadence_control
       |> Application.get_env(:data_source_probe, [])
       |> policy()
 
