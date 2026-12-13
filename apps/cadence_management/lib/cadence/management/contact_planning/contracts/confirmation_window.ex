@@ -26,5 +26,10 @@ defmodule Cadence.Management.ContactPlanning.Contracts.ConfirmationWindow do
   @doc "The window in milliseconds."
   @spec window_ms() :: pos_integer()
   def window_ms,
-    do: Application.get_env(:cadence_management, :provider_confirmation_window_ms, :timer.minutes(10))
+    do:
+      Application.get_env(
+        :cadence_management,
+        :provider_confirmation_window_ms,
+        :timer.minutes(10)
+      )
 end

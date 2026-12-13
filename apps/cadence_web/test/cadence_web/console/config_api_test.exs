@@ -26,7 +26,10 @@ defmodule CadenceWeb.Console.ConfigAPITest do
   end
 
   defp approval_required(required?),
-    do: Application.put_env(:cadence_management, :activation_governance, approval_required: required?)
+    do:
+      Application.put_env(:cadence_management, :activation_governance,
+        approval_required: required?
+      )
 
   defp station_op(name),
     do: %{

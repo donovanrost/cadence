@@ -58,7 +58,8 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.SwitchCompatibility do
 
     with [_ | _] <- touched,
          true <- ConfigurationSettings.profile_framing_generations?(organization_id, mission_id),
-         builder when builder != nil <- Application.get_env(:cadence_management, :configuration_generation) do
+         builder when builder != nil <-
+           Application.get_env(:cadence_management, :configuration_generation) do
       impact = builder.switch_impact(organization_id, mission_id, touched)
 
       Enum.flat_map(impact.commanding_off, &commanding_items/1) ++

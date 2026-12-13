@@ -270,7 +270,8 @@ defmodule Cadence.Management.ProviderDeliveryCredentials do
   defp expected_generation(:rotate, _params), do: {:error, :invalid_delivery_generation}
 
   defp issuer_options(opts),
-    do: Keyword.merge(Application.get_env(:cadence_management, :provider_delivery_issuer, []), opts)
+    do:
+      Keyword.merge(Application.get_env(:cadence_management, :provider_delivery_issuer, []), opts)
 
   defp advance_overlap("suspected_compromise", current, previous, now),
     do: deny_generations(Enum.reject([current, previous], &is_nil/1), now)

@@ -11,7 +11,9 @@ config :cadence_management, :binding_set_storage_raise_on_fallback, true
 
 # #447: every binding set a test persists is read back and compared with its rows-form expansion
 # (the expansion before membership storage), in every path's suite.
-config :cadence_management, :binding_set_storage_verifier, Cadence.TestSupport.BindingSetEquivalence
+config :cadence_management,
+       :binding_set_storage_verifier,
+       Cadence.TestSupport.BindingSetEquivalence
 
 # Ports a layer reads but a higher layer implements (DEC-SP-4): this app's tests name test doubles.
 # The root's config names the real catalog and the full vocabulary list after this one.

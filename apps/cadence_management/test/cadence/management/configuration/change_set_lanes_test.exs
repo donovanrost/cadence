@@ -92,7 +92,13 @@ defmodule Cadence.Management.Configuration.ChangeSetLanesTest do
   describe "a staging request goes to one lane" do
     setup do
       previous = Application.get_env(:cadence_management, :configuration_kinds, [])
-      Application.put_env(:cadence_management, :configuration_kinds, previous ++ [MonitoringStubKind])
+
+      Application.put_env(
+        :cadence_management,
+        :configuration_kinds,
+        previous ++ [MonitoringStubKind]
+      )
+
       on_exit(fn -> Application.put_env(:cadence_management, :configuration_kinds, previous) end)
       :ok
     end

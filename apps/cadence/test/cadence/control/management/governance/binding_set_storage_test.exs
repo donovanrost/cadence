@@ -162,8 +162,11 @@ defmodule Cadence.Management.Governance.BindingSetStorageTest do
 
   describe "the equivalence verifier (#447)" do
     test "is on for every test, and every persist is read back and compared with its rows" do
-      assert Application.get_env(:cadence_management, :binding_set_storage_verifier) == BindingSetEquivalence
-      assert Application.get_env(:cadence_management, :binding_set_storage_raise_on_fallback) == true
+      assert Application.get_env(:cadence_management, :binding_set_storage_verifier) ==
+               BindingSetEquivalence
+
+      assert Application.get_env(:cadence_management, :binding_set_storage_raise_on_fallback) ==
+               true
 
       set = fleet("fleet", 1, 6)
       assert {:ok, _} = Governance.persist_binding_set(@org, set)

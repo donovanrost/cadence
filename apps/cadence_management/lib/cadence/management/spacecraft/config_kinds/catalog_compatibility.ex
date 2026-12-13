@@ -57,7 +57,8 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.CatalogCompatibility do
 
     with [_ | _] <- touched,
          true <- ConfigurationSettings.profile_framing_generations?(organization_id, mission_id),
-         builder when builder != nil <- Application.get_env(:cadence_management, :configuration_generation) do
+         builder when builder != nil <-
+           Application.get_env(:cadence_management, :configuration_generation) do
       catalog_items(builder, organization_id, mission_id, touched) ++
         withdrawn_items(builder, organization_id, mission_id, touched)
     else

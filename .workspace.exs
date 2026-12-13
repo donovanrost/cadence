@@ -64,7 +64,8 @@
     [
       id: :domain_boundaries,
       module: Workspace.Checks.EnforceBoundaries,
-      description: "the domain only depends on Management, Data, Platform and foundation libraries",
+      description:
+        "the domain only depends on Management, Data, Platform and foundation libraries",
       opts: [
         tag: {:layer, :domain},
         allowed_tags: [

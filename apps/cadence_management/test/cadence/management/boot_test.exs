@@ -41,7 +41,10 @@ defmodule Cadence.Management.BootTest do
     ])
 
     # What Management uses at run time is Platform's: the throttle and the confirmed-pair cache.
-    for name <- [Cadence.Platform.Accounts.AttemptLimit, Cadence.Platform.Auth.MissionOrganizationCache] do
+    for name <- [
+          Cadence.Platform.Accounts.AttemptLimit,
+          Cadence.Platform.Auth.MissionOrganizationCache
+        ] do
       assert is_pid(Process.whereis(name)), "#{inspect(name)} is not running"
     end
 

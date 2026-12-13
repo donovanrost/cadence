@@ -22,7 +22,10 @@ config :cadence_data, :uplink_session_policy, Cadence.Control.UplinkQualificatio
 config :cadence, :ephemeris_pairs, Cadence.Reads.Ephemeris.Pairs
 # The delivery listener's generations check: one statement over four management features' tables,
 # owned by Reads (ProviderDeliveryCredentials.Contracts.Generations).
-config :cadence_management, :provider_delivery_generations, Cadence.Reads.ProviderDeliveryGenerations
+config :cadence_management,
+       :provider_delivery_generations,
+       Cadence.Reads.ProviderDeliveryGenerations
+
 # Which spacecraft have had traffic, for the archive HOLD (#49/#50).
 config :cadence_management, :spacecraft_traffic, Cadence.Control.Configuration.SpacecraftTraffic
 # Which other missions of the organization fly a SCID through a shared provider account, for

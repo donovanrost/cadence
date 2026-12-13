@@ -34,7 +34,12 @@ defmodule Cadence.Management.ContactRequirements.FleetStartInputs do
   """
   @spec maximum_requirements() :: pos_integer()
   def maximum_requirements,
-    do: Application.get_env(:cadence_management, :fleet_planning_requirement_limit, @maximum_requirements)
+    do:
+      Application.get_env(
+        :cadence_management,
+        :fleet_planning_requirement_limit,
+        @maximum_requirements
+      )
 
   @doc """
   The reviewed inputs. `as_of` is the instant that decides which requirements are still in the

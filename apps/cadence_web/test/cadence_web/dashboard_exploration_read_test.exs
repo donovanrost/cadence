@@ -483,7 +483,10 @@ defmodule CadenceWeb.DashboardExplorationReadTest do
 
   defp dashboard(c) do
     fixture =
-      Path.expand("../../../cadence_management/test/fixtures/dashboards/value_tile_latest.v1.json", __DIR__)
+      Path.expand(
+        "../../../cadence_management/test/fixtures/dashboards/value_tile_latest.v1.json",
+        __DIR__
+      )
 
     base = DocumentCodec.load!(fixture)
     [placement] = base.placements
