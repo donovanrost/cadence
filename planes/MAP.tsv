@@ -1656,3 +1656,10 @@ apps/cadence/lib/cadence/management/dashboards/library.ex	Cadence.Management.Das
 apps/cadence/lib/cadence/management/dashboards/playlists.ex	Cadence.Management.Dashboards.Playlists	management	management	B1
 apps/cadence/lib/cadence/management/dashboards/contracts/facts.ex	Cadence.Management.Dashboards.Contracts.Facts	management	management	B1
 apps/cadence/lib/cadence/management/dashboards.ex	Cadence.Management.Dashboards	management	management	B1
+apps/cadence/lib/cadence/data/telemetry_query.ex	Cadence.Data.TelemetryQuery	projections	data	B2
+apps/cadence/lib/cadence/data/telemetry_query/execution.ex	Cadence.Data.TelemetryQuery.Execution	projections	data	B2
+apps/cadence/lib/cadence/data/telemetry_query/store_options.ex	Cadence.Data.TelemetryQuery.StoreOptions	projections	data	B2
+apps/cadence/lib/cadence/data/telemetry_query/contracts/query.ex	Cadence.Data.TelemetryQuery.Contracts.Query	projections	data	B2
+apps/cadence/lib/cadence/data/telemetry_query/contracts/target.ex	Cadence.Data.TelemetryQuery.Contracts.Target	projections	data	B2
+apps/cadence/lib/cadence/data/telemetry_query/contracts/result.ex	Cadence.Data.TelemetryQuery.Contracts.Result	projections	data	B2
+apps/cadence/lib/cadence/data/telemetry_query/contracts/sample_query.ex	Cadence.Data.TelemetryQuery.Contracts.SampleQuery	projections	data	B2

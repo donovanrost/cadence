@@ -1,6 +1,8 @@
 defmodule Cadence.Dashboards.DashboardContractTest do
   use Cadence.UnitCase, async: true
 
+  alias Cadence.TestSupport.TelemetryStub
+
   alias Cadence.Dashboards.DashboardContract
   alias Cadence.Management.Dashboards.DocumentCodec
 
@@ -622,7 +624,7 @@ defmodule Cadence.Dashboards.DashboardContractTest do
     result =
       Engine.resolve(resolve_request(document),
         source_opts: %{
-          telemetry: [latest_fun: telemetry_latest_fun],
+          telemetry: TelemetryStub.source_opts(latest_fun: telemetry_latest_fun),
           limits: [
             latest_fun: limits_latest_fun,
             watermark_fun: fn _organization_id, _mission_id, _point_id, _opts ->

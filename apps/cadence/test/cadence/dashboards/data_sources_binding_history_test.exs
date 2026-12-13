@@ -3,6 +3,8 @@ defmodule Cadence.Dashboards.DataSourcesBindingHistoryTest do
 
   import Cadence.DataSourcesFixtures
 
+  alias Cadence.TestSupport.TelemetryStub
+
   alias Cadence.Dashboards.{DataSourceRegistry, EvidenceRef, Frame, SourceFacts, SourceRegistry}
 
   alias Cadence.Projections.DataSources.Health, as: SourceHealth
@@ -707,7 +709,7 @@ defmodule Cadence.Dashboards.DataSourcesBindingHistoryTest do
         persisted?: true,
         source_binding_at: from_time,
         source_binding_range: %{from: from_time, to: to_time},
-        source_opts: %{telemetry: [history_fun: history_fun]}
+        source_opts: %{telemetry: TelemetryStub.source_opts(history_fun: history_fun)}
       )
 
     refute Enum.any?(result.warnings, &(&1.severity == :error))
@@ -811,7 +813,7 @@ defmodule Cadence.Dashboards.DataSourcesBindingHistoryTest do
                persisted?: true,
                source_binding_at: from_time,
                source_binding_range: %{from: from_time, to: to_time},
-               source_opts: %{telemetry: [watermark_fun: watermark_fun]}
+               source_opts: %{telemetry: TelemetryStub.source_opts(watermark_fun: watermark_fun)}
              )
 
     assert facts.source_binding == nil

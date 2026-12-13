@@ -25,8 +25,11 @@ defmodule Cadence.Dashboards.ExplorationSamplingTest do
         [planned] = result.planned_source_requests
         assert planned.sampling.max_raw_points == limit
         assert planned.sampling.order == order
-        {query, _} = QueryOptions.history(planned, nil, [])
-        assert query[:limit] == limit and query[:order] == order
+
+        {query, _} =
+          QueryOptions.history(planned, nil, planned.organization_id, planned.mission_id, [])
+
+        assert query.limit == limit and query.order == order
         {RuntimeCacheKey.plan(request).fingerprint, planned.request_id}
       end
 
@@ -36,7 +39,11 @@ defmodule Cadence.Dashboards.ExplorationSamplingTest do
     [ordinary] = Engine.plan(base).planned_source_requests
     assert ordinary.sampling.max_raw_points == 10_000
     refute Map.has_key?(ordinary.sampling, :order)
-    assert elem(QueryOptions.history(ordinary, nil, []), 0)[:order] == :asc
+
+    {ordinary_query, _} =
+      QueryOptions.history(ordinary, nil, ordinary.organization_id, ordinary.mission_id, [])
+
+    assert ordinary_query.order == :asc
   end
 
   test "malformed ad-hoc limits cannot widen a query" do

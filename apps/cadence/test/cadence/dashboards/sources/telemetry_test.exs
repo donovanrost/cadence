@@ -3,6 +3,8 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
 
   import Cadence.Dashboards.Sources.TelemetryFixtures
 
+  alias Cadence.TestSupport.TelemetryStub
+
   alias Cadence.Dashboards.{
     DashboardAction,
     DataLink,
@@ -33,7 +35,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(
           time_context: %{axis: :receipt_time, from: from_time, to: to_time},
           sampling: %{mode: :raw_series, max_raw_points: 250}
@@ -164,7 +166,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
       []
     end
 
-    Telemetry.resolve(
+    resolve_with_stubs(
       source_request(
         time_context: %{
           mode: :live,
@@ -197,7 +199,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(
           observables: ["HK.counter", "HK.voltage"],
           time_context: %{axis: :receipt_time, from: from_time, to: to_time},
@@ -239,7 +241,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(
           observables: ["HK.counter", "HK.voltage"],
           sampling: %{mode: :latest}
@@ -291,7 +293,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(
           time_context: %{
             mode: :replay_run,
@@ -347,7 +349,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(
           time_context: %{axis: :receipt_time, from: from_time, to: to_time},
           sampling: %{mode: :raw_series}
@@ -394,7 +396,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(
           data_context: %{
             realm: :flight,
@@ -438,7 +440,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
     refute Keyword.has_key?(opts, :validity_state)
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(
           data_context: %{
             realm: :flight,
@@ -464,7 +466,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(
           data_context: %{
             realm: :flight,
@@ -497,7 +499,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(
           data_context: %{
             realm: :flight,
@@ -519,99 +521,6 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
            ] = frame.fields
   end
 
-  test "adds observation identity revision metadata and warnings to telemetry frames" do
-    parent = self()
-    from_time = ~U[2026-06-17 12:00:00Z]
-    to_time = ~U[2026-06-17 12:05:00Z]
-
-    history_fun = fn _organization_id, _mission_id, point_id, _opts ->
-      [
-        sample(point_id, "sample-canonical", 41, from_time, "evidence-canonical",
-          provenance: storage_provenance("identity-canonical")
-        ),
-        sample(point_id, "sample-conflict", 42, to_time, "evidence-conflict",
-          provenance: storage_provenance("identity-conflict")
-        )
-      ]
-    end
-
-    identity_states_fun = fn identity_ids, lookup_opts ->
-      send(parent, {:identity_states, identity_ids, lookup_opts})
-
-      [
-        identity_state("identity-canonical"),
-        identity_state("identity-conflict",
-          validity_state: :conflict,
-          conflict_count: 1,
-          decision_event_id: "decision-conflict",
-          decided_at: ~U[2026-06-17 12:06:00Z]
-        )
-      ]
-    end
-
-    result =
-      Telemetry.resolve(
-        source_request(
-          time_context: %{axis: :receipt_time, from: from_time, to: to_time},
-          sampling: %{mode: :raw_series}
-        ),
-        history_fun: history_fun,
-        identity_states_fun: identity_states_fun
-      )
-
-    assert [%Frame{} = frame] = result.frames
-
-    assert_receive {:identity_states, ["identity-canonical", "identity-conflict"], lookup_opts}
-    assert lookup_opts[:organization_id] == "org-1"
-    assert lookup_opts[:mission_id] == "mission-1"
-    assert lookup_opts[:realm] == :flight
-    assert lookup_opts[:data_source_id] == "managed_questdb_primary"
-    refute Keyword.has_key?(lookup_opts, :binding_id)
-
-    assert frame.meta.revision_state.identity_count == 2
-    assert frame.meta.revision_state.conflict_count == 1
-    assert frame.meta.revision_state.has_conflicts?
-    refute frame.meta.revision_state.has_duplicates?
-
-    assert String.starts_with?(
-             frame.meta.revision_state.dependency_fingerprint,
-             "telemetry-revision:"
-           )
-
-    assert frame.meta.telemetry_revision_dependency == frame.meta.revision_state.dependency
-
-    assert frame.meta.telemetry_revision_dependency.observation_identity_ids == [
-             "identity-canonical",
-             "identity-conflict"
-           ]
-
-    assert result.meta.telemetry_revision_dependency == frame.meta.telemetry_revision_dependency
-    assert :conflicting_observations in frame.meta.warning_codes
-    assert :mixed_revisions in frame.meta.warning_codes
-
-    assert %EvidenceRef{
-             kind: :telemetry_revision_decision_event,
-             id: "decision-conflict",
-             observed_at: ~U[2026-06-17 12:06:00Z],
-             source: :events,
-             confidence: :direct
-           } in frame.meta.evidence
-
-    assert Enum.map(result.warnings, & &1.code) == [
-             :watermark_unknown,
-             :conflicting_observations,
-             :mixed_revisions
-           ]
-
-    assert %ResolveWarning{
-             scope: :frame,
-             frame_id: "source-request-1:HK.counter",
-             details: %{identity_count: 2, conflict_count: 1, point_id: "HK.counter"}
-           } = Enum.find(result.warnings, &(&1.code == :conflicting_observations))
-
-    assert result.meta.degraded?
-  end
-
   test "surfaces exhausted telemetry history candidate windows as frame warnings" do
     diagnostics = %{
       effective_selection?: true,
@@ -627,7 +536,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(
           time_context: %{
             axis: :receipt_time,
@@ -665,7 +574,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request([]),
         history_fun: history_fun,
         source_binding: source_binding()
@@ -722,7 +631,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(
           organization_id: "org-direct",
           mission_id: "mission-direct",
@@ -744,7 +653,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(
           scope_context: %{
             primary: %{kind: "contact", mode: "one", ids: ["contact-1"]}
@@ -773,7 +682,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(
           scope_context: %{
             primary: %{kind: "contact", mode: "one", ids: ["contact-1"]}
@@ -799,7 +708,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(
           scope_context: %{
             primary: %{kind: "contact", mode: "one", ids: ["contact-1"]}
@@ -828,7 +737,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
     source_binding = source_binding()
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(
           time_context: %{mode: :replay_run, axis: :receipt_time, replay_run_id: "replay-run-1"},
           data_context: %{
@@ -898,7 +807,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(
           time_context: %{mode: :replay_run, axis: :receipt_time, replay_run_id: "replay-run-1"},
           data_context: %{
@@ -950,7 +859,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request([]),
         history_fun: history_fun,
         watermark_fun: watermark_fun,
@@ -993,7 +902,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(observables: ["HK.counter", "radio.bit_rate"]),
         history_fun: history_fun
       )
@@ -1021,7 +930,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
     history_fun = fn _organization_id, _mission_id, _point_id, _opts -> [] end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(time_context: %{axis: :occurred_at, from: ~U[2026-06-17 12:00:00Z]}),
         history_fun: history_fun
       )
@@ -1062,7 +971,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(time_context: %{axis: :generation_time, from: from_time, to: to_time}),
         history_fun: history_fun,
         supported_time_axes: [:receipt_time]
@@ -1132,7 +1041,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(
           time_context: %{axis: :receipt_time, from: from_time, to: to_time},
           sampling: %{mode: :decimated_envelope, target_points: 320, bucket_width_ms: 60_000}
@@ -1207,7 +1116,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(sampling: %{mode: :decimated_envelope}),
         history_fun: history_fun,
         decimated_history_fun: decimated_history_fun,
@@ -1230,7 +1139,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(sampling: %{mode: :decimated_envelope}),
         decimated_history_fun: decimated_history_fun,
         source_binding: source_binding(%{native_decimation?: true})
@@ -1267,7 +1176,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
 
   test "requires tenant and mission context" do
     result =
-      Telemetry.resolve(%PlannedSourceRequest{
+      resolve_with_stubs(%PlannedSourceRequest{
         request_id: "source-request-1",
         organization_id: nil,
         mission_id: nil,
@@ -1280,4 +1189,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryTest do
     assert %SourceResult{frames: [], warnings: warnings} = result
     assert Enum.map(warnings, & &1.code) == [:watermark_unknown, :missing_tenant_context]
   end
+
+  defp resolve_with_stubs(request, opts \\ []),
+    do: Telemetry.resolve(request, TelemetryStub.source_opts(opts))
 end

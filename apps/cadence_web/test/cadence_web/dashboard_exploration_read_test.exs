@@ -7,6 +7,7 @@ defmodule CadenceWeb.DashboardExplorationReadTest do
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.Dashboards.{Exploration, ExplorationSampleSnapshot, Workspace}
+  alias Cadence.TestSupport.TelemetryStub
   alias CadenceWeb.Console.DashboardReadiness
   alias CadenceWeb.TestFixtures
 
@@ -48,17 +49,18 @@ defmodule CadenceWeb.DashboardExplorationReadTest do
           record_source_health_events?: false,
           source_watermark_events?: false,
           source_opts: %{
-            telemetry: [
-              latest_fun: fn org, mission, point, opts ->
-                send(parent, {:read_explore, :latest, org, mission, point, opts})
-                sample
-              end,
-              history_fun: fn org, mission, point, opts ->
-                send(parent, {:read_explore, :history, org, mission, point, opts})
-                {:ok, [sample]}
-              end,
-              watermark_fun: fn _, _, _, _ -> nil end
-            ]
+            telemetry:
+              TelemetryStub.source_opts(
+                latest_fun: fn org, mission, point, opts ->
+                  send(parent, {:read_explore, :latest, org, mission, point, opts})
+                  sample
+                end,
+                history_fun: fn org, mission, point, opts ->
+                  send(parent, {:read_explore, :history, org, mission, point, opts})
+                  {:ok, [sample]}
+                end,
+                watermark_fun: fn _, _, _, _ -> nil end
+              )
           }
         ]
       )

@@ -5,6 +5,8 @@ defmodule Cadence.Dashboards.EngineCacheExecutionTest do
 
   import Cadence.Dashboards.EngineFixtures
 
+  alias Cadence.TestSupport.TelemetryStub
+
   alias Cadence.Dashboards.{Engine, Frame, RuntimeCache, SourceCircuitBreaker}
   alias Cadence.Management.Dashboards.Contracts.Document
 
@@ -45,7 +47,11 @@ defmodule Cadence.Dashboards.EngineCacheExecutionTest do
         source_result_cache?: true,
         freshness_now: ~U[2026-06-17 12:00:02Z],
         source_opts: %{
-          telemetry: [latest_fun: telemetry_latest_fun, watermark_fun: telemetry_watermark_fun],
+          telemetry:
+            TelemetryStub.source_opts(
+              latest_fun: telemetry_latest_fun,
+              watermark_fun: telemetry_watermark_fun
+            ),
           limits: [latest_fun: limits_latest_fun, watermark_fun: limits_watermark_fun]
         }
       )
@@ -71,7 +77,11 @@ defmodule Cadence.Dashboards.EngineCacheExecutionTest do
         source_result_cache?: true,
         freshness_now: ~U[2026-06-17 12:00:02Z],
         source_opts: %{
-          telemetry: [latest_fun: telemetry_latest_fun, watermark_fun: telemetry_watermark_fun],
+          telemetry:
+            TelemetryStub.source_opts(
+              latest_fun: telemetry_latest_fun,
+              watermark_fun: telemetry_watermark_fun
+            ),
           limits: [latest_fun: limits_latest_fun, watermark_fun: limits_watermark_fun]
         }
       )
@@ -142,7 +152,10 @@ defmodule Cadence.Dashboards.EngineCacheExecutionTest do
         runtime_cache: cache,
         source_result_cache?: true,
         freshness_now: ~U[2026-06-17 12:00:02Z],
-        source_opts: %{telemetry: [latest_fun: latest_fun, watermark_fun: watermark_fun]}
+        source_opts: %{
+          telemetry:
+            TelemetryStub.source_opts(latest_fun: latest_fun, watermark_fun: watermark_fun)
+        }
       )
 
     assert source_cache_statuses(first) == [:miss]
@@ -154,11 +167,12 @@ defmodule Cadence.Dashboards.EngineCacheExecutionTest do
         source_result_cache?: true,
         freshness_now: ~U[2026-06-17 12:00:02Z],
         source_opts: %{
-          telemetry: [
-            latest_fun: latest_fun,
-            watermark_fun: watermark_fun,
-            source_health: :degraded
-          ]
+          telemetry:
+            TelemetryStub.source_opts(
+              latest_fun: latest_fun,
+              watermark_fun: watermark_fun,
+              source_health: :degraded
+            )
         }
       )
 
@@ -199,7 +213,10 @@ defmodule Cadence.Dashboards.EngineCacheExecutionTest do
         source_result_cache?: true,
         frame_cache?: true,
         freshness_now: ~U[2026-06-17 12:00:02Z],
-        source_opts: %{telemetry: [latest_fun: latest_fun, watermark_fun: watermark_fun]}
+        source_opts: %{
+          telemetry:
+            TelemetryStub.source_opts(latest_fun: latest_fun, watermark_fun: watermark_fun)
+        }
       )
 
     assert source_cache_statuses(first) == [:miss]
@@ -213,11 +230,12 @@ defmodule Cadence.Dashboards.EngineCacheExecutionTest do
         frame_cache?: true,
         freshness_now: ~U[2026-06-17 12:00:02Z],
         source_opts: %{
-          telemetry: [
-            latest_fun: latest_fun,
-            watermark_fun: watermark_fun,
-            source_health: :degraded
-          ]
+          telemetry:
+            TelemetryStub.source_opts(
+              latest_fun: latest_fun,
+              watermark_fun: watermark_fun,
+              source_health: :degraded
+            )
         }
       )
 
@@ -290,7 +308,10 @@ defmodule Cadence.Dashboards.EngineCacheExecutionTest do
         frame_cache?: true,
         source_execution_timeout_ms: :infinity,
         freshness_now: ~U[2026-06-17 12:10:00Z],
-        source_opts: %{telemetry: [latest_fun: latest_fun, watermark_fun: watermark_fun]}
+        source_opts: %{
+          telemetry:
+            TelemetryStub.source_opts(latest_fun: latest_fun, watermark_fun: watermark_fun)
+        }
       )
 
     assert source_cache_statuses(first) == [:miss]
@@ -314,11 +335,12 @@ defmodule Cadence.Dashboards.EngineCacheExecutionTest do
         source_execution_timeout_ms: :infinity,
         freshness_now: ~U[2026-06-17 12:15:00Z],
         source_opts: %{
-          telemetry: [
-            latest_fun: latest_fun,
-            watermark_fun: watermark_fun,
-            source_health: :degraded
-          ]
+          telemetry:
+            TelemetryStub.source_opts(
+              latest_fun: latest_fun,
+              watermark_fun: watermark_fun,
+              source_health: :degraded
+            )
         }
       )
 
@@ -389,7 +411,10 @@ defmodule Cadence.Dashboards.EngineCacheExecutionTest do
         frame_cache?: true,
         data_sources: [DataSources.default_managed_data_source(), replay_source],
         data_bindings: [DataSources.default_flight_telemetry_binding(), replay_binding],
-        source_opts: %{telemetry: [latest_fun: latest_fun, watermark_fun: watermark_fun]}
+        source_opts: %{
+          telemetry:
+            TelemetryStub.source_opts(latest_fun: latest_fun, watermark_fun: watermark_fun)
+        }
       )
 
     assert source_cache_statuses(result) == [:miss]
@@ -473,7 +498,10 @@ defmodule Cadence.Dashboards.EngineCacheExecutionTest do
         runtime_cache: cache,
         frame_cache?: true,
         freshness_now: ~U[2026-06-17 12:00:02Z],
-        source_opts: %{telemetry: [latest_fun: latest_fun, watermark_fun: watermark_fun]}
+        source_opts: %{
+          telemetry:
+            TelemetryStub.source_opts(latest_fun: latest_fun, watermark_fun: watermark_fun)
+        }
       )
 
     assert frame_cache_statuses(first) == [:miss]
@@ -494,7 +522,10 @@ defmodule Cadence.Dashboards.EngineCacheExecutionTest do
         runtime_cache: cache,
         frame_cache?: true,
         freshness_now: ~U[2026-06-17 12:00:02Z],
-        source_opts: %{telemetry: [latest_fun: latest_fun, watermark_fun: watermark_fun]}
+        source_opts: %{
+          telemetry:
+            TelemetryStub.source_opts(latest_fun: latest_fun, watermark_fun: watermark_fun)
+        }
       )
 
     assert frame_cache_statuses(second) == [:hit]

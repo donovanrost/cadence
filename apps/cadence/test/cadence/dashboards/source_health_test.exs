@@ -1,6 +1,8 @@
 defmodule Cadence.Dashboards.SourceHealthTest do
   use Cadence.RuntimeCase, async: false
 
+  alias Cadence.TestSupport.TelemetryStub
+
   alias Cadence.Dashboards.{
     EvidenceRef,
     Frame,
@@ -706,11 +708,12 @@ defmodule Cadence.Dashboards.SourceHealthTest do
       data_sources: [data_source(Cadence.Dashboards.Sources.Telemetry, data_source_id)],
       data_bindings: [data_binding(realm, data_source_id)],
       source_opts: %{
-        telemetry: [
-          latest_fun: Keyword.get(opts, :latest_fun, &telemetry_sample/4),
-          history_fun: Keyword.get(opts, :history_fun, &default_history/4),
-          watermark_fun: Keyword.get(opts, :watermark_fun, &best_effort_watermark/4)
-        ]
+        telemetry:
+          TelemetryStub.source_opts(
+            latest_fun: Keyword.get(opts, :latest_fun, &telemetry_sample/4),
+            history_fun: Keyword.get(opts, :history_fun, &default_history/4),
+            watermark_fun: Keyword.get(opts, :watermark_fun, &best_effort_watermark/4)
+          )
       }
     ]
   end
@@ -726,10 +729,11 @@ defmodule Cadence.Dashboards.SourceHealthTest do
       now: ~U[2026-06-21 15:00:30Z],
       source_health_freshness: [default_max_age_ms: 60_000],
       source_opts: %{
-        telemetry: [
-          latest_fun: &telemetry_sample/4,
-          watermark_fun: &best_effort_watermark/4
-        ]
+        telemetry:
+          TelemetryStub.source_opts(
+            latest_fun: &telemetry_sample/4,
+            watermark_fun: &best_effort_watermark/4
+          )
       }
     ]
   end

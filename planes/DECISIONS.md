@@ -326,3 +326,17 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 
 ## DEC-ORCH-13.5: Follow-ups (orchestrator, 2026-12-13)
 - Z1 checks raw-SQL string-table joins across layers; Z2 adds the exact-spec and lease rule to ADR-025 section 6; C2 seals `Data.ProviderAdapters`.
+## DEC-B2-1: Data owns the store reads; Reads keeps planning, frames and warnings (B2)
+- Context: B0 said to carve the "fetch half" of `Sources.Telemetry`, `QueryOptions`, `PhysicalSampleRequest`, `RevisionState` and `SampleInspection`. In the code, the fetch half is the per-point `HistoryStore`/`CurrentValueStore` calls plus one batch read of observation identity states; everything else in those modules is dashboard meaning (time axis fallback warnings, live window, sampling caps, scope-to-endpoint resolution through `Reads.OperationalState`, frame building, revision warnings and actions).
+- Choice: `Cadence.Data.TelemetryQuery.run/2` (`Query` + `Target` -> `Result`) and `inspect_sample/2` (`SampleQuery` + `Target`). `QueryOptions` still decides every value but returns a `Query` (and a `Target` from the adapter options) instead of a keyword list. `PhysicalSampleRequest` (compiles a planned request into a `PhysicalSampleQuery`, a D1 type) and `SourceRegistry.SampleInspection` (binding checks, breaker, timeout) stay Reads and call Data only for the store lookup. `RevisionState` keeps frame annotation; Data reads the states.
+- Consequence for B3: these Reads files move unchanged in shape. Nothing in `Cadence.Data.TelemetryQuery` names Reads, management or dashboards.
+
+## DEC-B2-2: Test hooks become a stub `HistoryStore`/`CurrentValueStore` backend; the captured policies reach the reads (B2)
+- Context: `history_fun`, `latest_fun`, `decimated_history_fun`, `watermark_fun` and `identity_states_fun` let tests replace the store calls, and the history policy captured by `RuntimeComposition` was only used for physical sample lookups (the adapter's history reads took the configured policy).
+- Choice: the hooks are gone from the adapter. `Target.history_store_policy` and `Target.current_value_store_policy` carry the policies the adapter was given (nil falls back to the configured policy, as before); tests build them with `Cadence.TestSupport.TelemetryStub.source_opts/1`, which keeps the old function signatures and key names but installs them as backends. The identity state read goes to the database, so the one test that fed fake states (`telemetry_revision_state_test`) inserts rows.
+- Consequence: a runtime that captures a policy other than the configured one now reads history and latest values through it, which is what `RuntimeComposition` documents. The Limits source keeps its own `*_fun` hooks (it is not part of B2).
+
+## DEC-B2-3: `Target` carries identity and connection only; Reads decides native decimation and watermark support (B2)
+- Context: the B0 sketch put `capabilities` (native decimation, watermarks) on `Target` and `capabilities/0` on the top module.
+- Choice: Reads reads `data_source.capabilities` and the sampling vocabulary (`:raw_series`, `:decimated_envelope`) to choose the query kind, so the capability declaration stays on `Sources.Telemetry.capabilities/0`. Data answers a kind it is asked; an unsupported one is the store's `{:unsupported_history_capability, ...}` error.
+- Consequence: no `Data.TelemetryQuery.capabilities/0`. A second backend still changes nothing in `Query`/`Result`.

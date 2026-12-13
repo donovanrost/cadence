@@ -10,56 +10,25 @@ defmodule Cadence.Dashboards.Sources.Telemetry do
   @behaviour Cadence.Dashboards.SourceRegistry.SampleInspection
 
   alias Cadence.Dashboards.{PlannedSourceRequest, ResolveWarning, SourceFacts, SourceResult}
-  alias Cadence.Management.Dashboards.Contracts.DataContext
-
-  alias Cadence.DataSources.SourceCapabilities
-
-  alias Cadence.DataSources.SourceWatermark
-
   alias Cadence.Dashboards.Sources.Telemetry.{FrameBuilder, FrameContext, QueryOptions, Warnings}
   alias Cadence.Dashboards.Sources.Telemetry.RevisionState
   alias Cadence.Data.Telemetry.{PhysicalSampleQuery, Sample}
-  alias Cadence.Reads.Telemetry, as: TelemetryReads
+  alias Cadence.Data.TelemetryQuery
+  alias Cadence.Data.TelemetryQuery.Contracts.{Query, Result, SampleQuery}
+  alias Cadence.DataSources.SourceCapabilities
+  alias Cadence.DataSources.SourceWatermark
+  alias Cadence.Management.Dashboards.Contracts.DataContext
 
   @history_sampling_modes [:raw_series, :bounded_history, :bounded_raw_series]
   @native_decimated_sampling_modes [:decimated_envelope]
   @supported_sampling_modes [:latest | @history_sampling_modes]
-  @type decimated_history_fun :: (binary() | nil, binary(), binary(), keyword() ->
-                                    [map()] | {:ok, map()} | map() | {:error, term()})
-  @type history_fun :: (binary() | nil, binary(), binary(), keyword() ->
-                          [Sample.t()] | {:ok, map()} | map() | {:error, term()})
-  @type latest_fun :: (binary() | nil, binary(), binary(), keyword() -> Sample.t() | nil)
-  @type watermark_fun :: (binary() | nil, binary(), binary(), keyword() ->
-                            {:ok, map()} | {:error, term()} | map())
 
   @doc "Inspects an exact sample through the captured history policy and resolved binding."
   @impl true
   @spec inspect_sample(PhysicalSampleQuery.t(), keyword()) ::
           {:ok, %{organization_id: binary(), sample: Sample.t()}} | {:error, term()}
   def inspect_sample(%PhysicalSampleQuery{} = query, opts) when is_list(opts) do
-    case Keyword.fetch(opts, :history_store_policy) do
-      {:ok, policy} when is_map(policy) ->
-        read_opts =
-          Keyword.take(opts, [
-            :http_endpoint,
-            :headers,
-            :source_connection_profile,
-            :source_connection_material
-          ])
-
-        with {:ok, sample} <-
-               TelemetryReads.fetch_sample(
-                 query,
-                 Keyword.put(read_opts, :history_store_policy, policy)
-               ) do
-          # The history facade already compared the backend's stored tenant
-          # identity with this query before returning the sample.
-          {:ok, %{organization_id: query.organization_id, sample: sample}}
-        end
-
-      _ ->
-        {:error, :missing_physical_sample_policy}
-    end
+    TelemetryQuery.inspect_sample(SampleQuery.new(query), QueryOptions.sample_target(opts))
   end
 
   @spec capabilities() :: SourceCapabilities.t()
@@ -238,144 +207,230 @@ defmodule Cadence.Dashboards.Sources.Telemetry do
        ) do
     data_view_warnings = Warnings.data_view(request)
     request_warnings = request_warnings ++ data_view_warnings
+    target = QueryOptions.target(request, source_binding, opts)
 
     case sampling_mode(request) do
       :latest ->
-        latest_opts = QueryOptions.latest(request, source_binding, opts)
-        time_warnings = QueryOptions.latest_warnings(request)
-        latest_fun = Keyword.get(opts, :latest_fun, &default_latest/4)
+        query = QueryOptions.latest(request, source_binding, organization_id, mission_id, opts)
+
+        resolve_latest(
+          request,
+          source_binding,
+          query,
+          target,
+          data_view_warnings,
+          request_warnings
+        )
+
+      mode when mode in @history_sampling_modes ->
+        {query, time_warnings} =
+          QueryOptions.history(request, source_binding, organization_id, mission_id, opts)
+
+        resolve_history(
+          request,
+          source_binding,
+          query,
+          target,
+          data_view_warnings,
+          request_warnings,
+          time_warnings
+        )
+
+      :decimated_envelope ->
+        {query, time_warnings} =
+          QueryOptions.decimated(request, source_binding, organization_id, mission_id, opts)
+
+        resolve_decimated(
+          request,
+          source_binding,
+          query,
+          target,
+          data_view_warnings,
+          request_warnings,
+          time_warnings
+        )
+    end
+  end
+
+  defp resolve_latest(
+         %PlannedSourceRequest{} = request,
+         source_binding,
+         %Query{} = query,
+         target,
+         data_view_warnings,
+         request_warnings
+       ) do
+    time_warnings = QueryOptions.latest_warnings(request)
+
+    case TelemetryQuery.run(query, target) do
+      {:ok, %Result{} = result} ->
+        context = FrameContext.source_filter_context(query)
 
         {frames, revision_warnings} =
-          Enum.map(request.observables, fn observable_id ->
-            sample = latest_fun.(organization_id, mission_id, observable_id, latest_opts)
-
+          result.points
+          |> Enum.map(fn point ->
             {
               FrameBuilder.latest(
                 request,
                 source_binding,
-                observable_id,
-                sample,
+                point.point_id,
+                List.first(point.samples),
                 request_warnings ++ time_warnings,
-                FrameContext.source_filter_context(latest_opts)
+                context
               ),
-              List.wrap(sample)
+              point.identity_ids
             }
           end)
-          |> resolve_revision_state(request, source_binding, organization_id, mission_id, opts)
+          |> RevisionState.resolve(result.identity_states, request)
 
-        partial_warnings =
-          Warnings.partial_coverage(request, source_binding, frames)
-
-        frames =
-          Warnings.annotate_frames(frames, partial_warnings)
+        partial_warnings = Warnings.partial_coverage(request, source_binding, frames)
+        frames = Warnings.annotate_frames(frames, partial_warnings)
 
         {frames, data_view_warnings ++ time_warnings ++ revision_warnings ++ partial_warnings,
          :latest_value}
 
-      mode when mode in @history_sampling_modes ->
-        {history_opts, time_warnings} = QueryOptions.history(request, source_binding, opts)
-        history_fun = Keyword.get(opts, :history_fun, &default_history/4)
+      {:error, %{point_id: point_id, reason: reason}} ->
+        source_warning =
+          Warnings.source_query_failure(
+            request,
+            source_binding,
+            point_id,
+            :latest,
+            :latest_value,
+            reason
+          )
 
-        case resolve_history_entries(
-               request,
-               source_binding,
-               organization_id,
-               mission_id,
-               history_opts,
-               history_fun,
-               request_warnings ++ time_warnings
-             ) do
-          {:ok, entries} ->
-            bounded_history_success_result(
-              entries,
+        {[], data_view_warnings ++ request_warnings ++ time_warnings ++ [source_warning],
+         :latest_value}
+    end
+  end
+
+  defp resolve_history(
+         %PlannedSourceRequest{} = request,
+         source_binding,
+         %Query{} = query,
+         target,
+         data_view_warnings,
+         request_warnings,
+         time_warnings
+       ) do
+    case TelemetryQuery.run(query, target) do
+      {:ok, %Result{} = result} ->
+        bounded_history_success_result(
+          result,
+          request,
+          source_binding,
+          query,
+          data_view_warnings,
+          request_warnings ++ time_warnings,
+          time_warnings
+        )
+
+      {:error, %{point_id: point_id, reason: reason}} ->
+        bounded_history_error_result(
+          request,
+          source_binding,
+          point_id,
+          reason,
+          data_view_warnings,
+          request_warnings,
+          time_warnings
+        )
+    end
+  end
+
+  defp resolve_decimated(
+         %PlannedSourceRequest{} = request,
+         source_binding,
+         %Query{} = query,
+         target,
+         data_view_warnings,
+         request_warnings,
+         time_warnings
+       ) do
+    aggregate_warnings = Warnings.native_aggregate_semantics(request)
+
+    case TelemetryQuery.run(query, target) do
+      {:ok, %Result{} = result} ->
+        frames =
+          Enum.map(result.points, fn point ->
+            FrameBuilder.decimated(
               request,
               source_binding,
-              organization_id,
-              mission_id,
-              opts,
-              data_view_warnings,
-              time_warnings
+              point.point_id,
+              point.buckets,
+              request_warnings ++ time_warnings ++ aggregate_warnings,
+              point.diagnostics,
+              FrameContext.source_filter_context(query)
             )
+          end)
 
-          {:error, observable_id, reason} ->
-            bounded_history_error_result(
-              request,
-              source_binding,
-              observable_id,
-              reason,
-              data_view_warnings,
-              request_warnings,
-              time_warnings
-            )
-        end
+        partial_warnings = Warnings.partial_coverage(request, source_binding, frames)
 
-      :decimated_envelope ->
-        {decimated_opts, time_warnings} = QueryOptions.decimated(request, source_binding, opts)
-        aggregate_warnings = Warnings.native_aggregate_semantics(request)
+        {frames, data_view_warnings ++ time_warnings ++ aggregate_warnings ++ partial_warnings,
+         :native_decimated_envelope}
 
-        decimated_history_fun =
-          Keyword.get(opts, :decimated_history_fun, &default_decimated_history/4)
+      {:error, %{reason: reason}} ->
+        source_warning =
+          Warnings.source_query_failure(
+            request,
+            source_binding,
+            nil,
+            :native_decimated_history,
+            :native_decimation,
+            reason
+          )
 
-        case resolve_decimated_frames(
-               request,
-               source_binding,
-               organization_id,
-               mission_id,
-               decimated_opts,
-               decimated_history_fun,
-               request_warnings ++ time_warnings ++ aggregate_warnings
-             ) do
-          {:ok, frames} ->
-            partial_warnings =
-              Warnings.partial_coverage(request, source_binding, frames)
-
-            {frames,
-             data_view_warnings ++ time_warnings ++ aggregate_warnings ++ partial_warnings,
-             :native_decimated_envelope}
-
-          {:error, reason} ->
-            source_warning =
-              Warnings.source_query_failure(
-                request,
-                source_binding,
-                nil,
-                :native_decimated_history,
-                :native_decimation,
-                reason
-              )
-
-            {[],
-             data_view_warnings ++
-               request_warnings ++
-               time_warnings ++
-               aggregate_warnings ++
-               [source_warning], :native_decimated_envelope}
-        end
+        {[],
+         data_view_warnings ++
+           request_warnings ++
+           time_warnings ++
+           aggregate_warnings ++
+           [source_warning], :native_decimated_envelope}
     end
   end
 
   defp bounded_history_success_result(
-         entries,
+         %Result{} = result,
          %PlannedSourceRequest{} = request,
          source_binding,
-         organization_id,
-         mission_id,
-         opts,
+         %Query{} = query,
          data_view_warnings,
+         frame_warnings,
          time_warnings
        ) do
+    context = FrameContext.source_filter_context(query)
+
+    entries =
+      Enum.map(result.points, fn point ->
+        history_warnings =
+          Warnings.history_diagnostics(request, point.point_id, point.diagnostics)
+
+        frame =
+          FrameBuilder.history(
+            request,
+            source_binding,
+            point.point_id,
+            point.samples,
+            frame_warnings ++ history_warnings,
+            point.diagnostics,
+            context
+          )
+
+        {frame, point.identity_ids, history_warnings}
+      end)
+
     {frames, revision_warnings} =
       entries
-      |> Enum.map(fn {frame, samples, _history_warnings} -> {frame, samples} end)
-      |> resolve_revision_state(request, source_binding, organization_id, mission_id, opts)
+      |> Enum.map(fn {frame, identity_ids, _history_warnings} -> {frame, identity_ids} end)
+      |> RevisionState.resolve(result.identity_states, request)
 
     history_warnings =
       entries
-      |> Enum.flat_map(fn {_frame, _samples, history_warnings} -> history_warnings end)
+      |> Enum.flat_map(fn {_frame, _identity_ids, history_warnings} -> history_warnings end)
       |> Enum.uniq_by(&Warnings.key/1)
 
-    partial_warnings =
-      Warnings.partial_coverage(request, source_binding, frames)
+    partial_warnings = Warnings.partial_coverage(request, source_binding, frames)
 
     {frames,
      data_view_warnings ++
@@ -407,165 +462,6 @@ defmodule Cadence.Dashboards.Sources.Telemetry do
     {[], data_view_warnings ++ request_warnings ++ time_warnings ++ [source_warning],
      bounded_history_capability(request)}
   end
-
-  defp resolve_history_entries(
-         %PlannedSourceRequest{} = request,
-         source_binding,
-         organization_id,
-         mission_id,
-         history_opts,
-         history_fun,
-         warnings
-       ) do
-    request.observables
-    |> Enum.reduce_while({:ok, []}, fn observable_id, {:ok, entries} ->
-      history_result =
-        history_fun.(organization_id, mission_id, observable_id, history_opts)
-
-      case normalize_history_result(history_result) do
-        {:ok, samples, diagnostics} ->
-          history_warnings = Warnings.history_diagnostics(request, observable_id, diagnostics)
-
-          entry =
-            {
-              FrameBuilder.history(
-                request,
-                source_binding,
-                observable_id,
-                samples,
-                warnings ++ history_warnings,
-                diagnostics,
-                FrameContext.source_filter_context(history_opts)
-              ),
-              samples,
-              history_warnings
-            }
-
-          {:cont, {:ok, [entry | entries]}}
-
-        {:error, reason} ->
-          {:halt, {:error, observable_id, reason}}
-      end
-    end)
-    |> case do
-      {:ok, entries} -> {:ok, Enum.reverse(entries)}
-      {:error, observable_id, reason} -> {:error, observable_id, reason}
-    end
-  end
-
-  defp resolve_decimated_frames(
-         %PlannedSourceRequest{} = request,
-         source_binding,
-         organization_id,
-         mission_id,
-         opts,
-         decimated_history_fun,
-         warnings
-       ) do
-    request.observables
-    |> Enum.reduce_while({:ok, []}, fn observable_id, {:ok, frames} ->
-      case resolve_decimated_frame(
-             request,
-             source_binding,
-             organization_id,
-             mission_id,
-             observable_id,
-             opts,
-             decimated_history_fun,
-             warnings
-           ) do
-        {:ok, frame} -> {:cont, {:ok, [frame | frames]}}
-        {:error, reason} -> {:halt, {:error, reason}}
-      end
-    end)
-    |> case do
-      {:ok, frames} -> {:ok, Enum.reverse(frames)}
-      {:error, reason} -> {:error, reason}
-    end
-  end
-
-  defp resolve_decimated_frame(
-         %PlannedSourceRequest{} = request,
-         source_binding,
-         organization_id,
-         mission_id,
-         observable_id,
-         opts,
-         decimated_history_fun,
-         warnings
-       ) do
-    decimated_history_fun.(organization_id, mission_id, observable_id, opts)
-    |> normalize_decimated_history_result()
-    |> decimated_frame_result(request, source_binding, observable_id, warnings, opts)
-  end
-
-  defp decimated_frame_result(
-         {:ok, buckets, diagnostics},
-         request,
-         source_binding,
-         observable_id,
-         warnings,
-         opts
-       ) do
-    frame =
-      FrameBuilder.decimated(
-        request,
-        source_binding,
-        observable_id,
-        buckets,
-        warnings,
-        diagnostics,
-        FrameContext.source_filter_context(opts)
-      )
-
-    {:ok, frame}
-  end
-
-  defp decimated_frame_result(
-         {:error, reason},
-         _request,
-         _source_binding,
-         _observable_id,
-         _warnings,
-         _opts
-       ) do
-    {:error, reason}
-  end
-
-  defp normalize_history_result({:ok, %{samples: samples, diagnostics: diagnostics}})
-       when is_list(samples) and is_map(diagnostics) do
-    {:ok, samples, diagnostics}
-  end
-
-  defp normalize_history_result(%{samples: samples, diagnostics: diagnostics})
-       when is_list(samples) and is_map(diagnostics) do
-    {:ok, samples, diagnostics}
-  end
-
-  defp normalize_history_result({:error, reason}), do: {:error, reason}
-  defp normalize_history_result({:ok, samples}) when is_list(samples), do: {:ok, samples, %{}}
-  defp normalize_history_result(samples) when is_list(samples), do: {:ok, samples, %{}}
-  defp normalize_history_result(other), do: {:error, {:invalid_history_result, other}}
-
-  defp normalize_decimated_history_result({:ok, %{buckets: buckets, diagnostics: diagnostics}})
-       when is_list(buckets) and is_map(diagnostics) do
-    {:ok, buckets, diagnostics}
-  end
-
-  defp normalize_decimated_history_result(%{buckets: buckets, diagnostics: diagnostics})
-       when is_list(buckets) and is_map(diagnostics) do
-    {:ok, buckets, diagnostics}
-  end
-
-  defp normalize_decimated_history_result({:error, reason}), do: {:error, reason}
-
-  defp normalize_decimated_history_result({:ok, buckets}) when is_list(buckets),
-    do: {:ok, buckets, %{}}
-
-  defp normalize_decimated_history_result(buckets) when is_list(buckets), do: {:ok, buckets, %{}}
-
-  defp normalize_decimated_history_result(other),
-    do: {:error, {:invalid_decimated_history_result, other}}
 
   defp required_request_context(%PlannedSourceRequest{} = request, key) do
     case request_context_value(request, key) do
@@ -599,39 +495,6 @@ defmodule Cadence.Dashboards.Sources.Telemetry do
     context_value(request.scope_context, key)
   end
 
-  defp resolve_revision_state(
-         frames_with_samples,
-         %PlannedSourceRequest{} = request,
-         source_binding,
-         organization_id,
-         mission_id,
-         opts
-       ) do
-    RevisionState.resolve(
-      frames_with_samples,
-      request,
-      identity_state_opts(request, source_binding, organization_id, mission_id),
-      opts
-    )
-  end
-
-  defp identity_state_opts(
-         %PlannedSourceRequest{} = request,
-         source_binding,
-         organization_id,
-         mission_id
-       ) do
-    [
-      organization_id: organization_id,
-      mission_id: mission_id,
-      realm: realm(request, source_binding),
-      replay_run_id: replay_run_id(request),
-      data_source_id: data_source_id(request, source_binding),
-      binding_id: source_binding_id(source_binding)
-    ]
-    |> Enum.reject(fn {_key, value} -> is_nil(value) or value == "" end)
-  end
-
   defp watermark(
          %PlannedSourceRequest{} = request,
          source_binding,
@@ -640,15 +503,12 @@ defmodule Cadence.Dashboards.Sources.Telemetry do
          opts
        ) do
     if watermarks_supported?(source_binding) do
-      watermark_fun = Keyword.get(opts, :watermark_fun, &default_watermark/4)
-      watermark_opts = QueryOptions.watermark(request, source_binding, opts)
+      query = QueryOptions.watermark(request, source_binding, organization_id, mission_id, opts)
 
-      request.observables
-      |> Enum.map(fn observable_id ->
-        {observable_id,
-         watermark_fun.(organization_id, mission_id, observable_id, watermark_opts)}
-      end)
-      |> request_watermark(request, source_binding)
+      case TelemetryQuery.run(query, QueryOptions.target(request, source_binding, opts)) do
+        {:ok, %Result{} = result} -> request_watermark(result, request, source_binding)
+        {:error, _failure} -> unknown_watermark(request, source_binding)
+      end
     else
       unknown_watermark(request, source_binding)
     end
@@ -668,86 +528,36 @@ defmodule Cadence.Dashboards.Sources.Telemetry do
     }
   end
 
-  defp request_watermark(point_results, %PlannedSourceRequest{} = request, source_binding) do
-    normalized_results =
-      Enum.map(point_results, fn {observable_id, result} ->
-        {observable_id, normalize_watermark_result(result)}
-      end)
+  defp request_watermark(%Result{} = result, %PlannedSourceRequest{} = request, source_binding) do
+    point_watermarks = Map.new(result.points, &{&1.point_id, &1.watermark})
 
-    point_watermarks =
-      Map.new(normalized_results, fn {observable_id, result} ->
-        {observable_id, result}
-      end)
+    meta = %{
+      point_watermarks: point_watermarks,
+      canonical_mode: :physical,
+      aggregate_semantics: :physical_as_recorded
+    }
 
-    if Enum.all?(normalized_results, fn {_observable_id, result} ->
-         Map.get(result, :confidence) in [:authoritative, :best_effort]
-       end) do
-      %SourceWatermark{
-        logical_source: :telemetry,
-        request_id: request.request_id,
-        source_binding_id: source_binding_id(source_binding),
-        realm: realm(request, source_binding),
-        replay_run_id: replay_run_id(request),
-        data_source_id: data_source_id(request, source_binding),
-        dataset: dataset(source_binding),
-        scope: request.scope_context,
-        complete_through: minimum_datetime(normalized_results, :complete_through),
-        latest_receipt_time: maximum_datetime(normalized_results, :latest_receipt_time),
-        retention_starts_at: minimum_datetime(normalized_results, :retention_starts_at),
-        confidence: :best_effort,
-        meta:
-          source_watermark_meta(%{
-            point_watermarks: point_watermarks,
-            canonical_mode: :physical,
-            aggregate_semantics: :physical_as_recorded
-          })
-      }
-    else
-      %SourceWatermark{
-        unknown_watermark(request, source_binding)
-        | meta:
-            source_watermark_meta(%{
-              point_watermarks: point_watermarks,
-              canonical_mode: :physical,
-              aggregate_semantics: :physical_as_recorded
-            })
-      }
+    case result.watermark do
+      %{confidence: :best_effort} = aggregate ->
+        %SourceWatermark{
+          logical_source: :telemetry,
+          request_id: request.request_id,
+          source_binding_id: source_binding_id(source_binding),
+          realm: realm(request, source_binding),
+          replay_run_id: replay_run_id(request),
+          data_source_id: data_source_id(request, source_binding),
+          dataset: dataset(source_binding),
+          scope: request.scope_context,
+          complete_through: aggregate.complete_through,
+          latest_receipt_time: aggregate.latest_receipt_time,
+          retention_starts_at: aggregate.retention_starts_at,
+          confidence: :best_effort,
+          meta: meta
+        }
+
+      _unknown ->
+        %SourceWatermark{unknown_watermark(request, source_binding) | meta: meta}
     end
-  end
-
-  defp source_watermark_meta(meta), do: meta
-
-  defp normalize_watermark_result({:ok, result}) when is_map(result), do: result
-
-  defp normalize_watermark_result({:error, reason}) do
-    %{confidence: :unknown, error: inspect(reason)}
-  end
-
-  defp normalize_watermark_result(result) when is_map(result), do: result
-  defp normalize_watermark_result(other), do: %{confidence: :unknown, error: inspect(other)}
-
-  defp minimum_datetime(normalized_results, key) do
-    normalized_results
-    |> Enum.map(fn {_observable_id, result} -> Map.get(result, key) end)
-    |> Enum.reject(&is_nil/1)
-    |> Enum.reduce(nil, &earlier_datetime/2)
-  end
-
-  defp maximum_datetime(normalized_results, key) do
-    normalized_results
-    |> Enum.map(fn {_observable_id, result} -> Map.get(result, key) end)
-    |> Enum.reject(&is_nil/1)
-    |> Enum.reduce(nil, &later_datetime/2)
-  end
-
-  defp earlier_datetime(datetime, nil), do: datetime
-  defp earlier_datetime(datetime, minimum), do: compare_datetime(datetime, minimum, :lt)
-
-  defp later_datetime(datetime, nil), do: datetime
-  defp later_datetime(datetime, maximum), do: compare_datetime(datetime, maximum, :gt)
-
-  defp compare_datetime(datetime, other, comparison) do
-    if DateTime.compare(datetime, other) == comparison, do: datetime, else: other
   end
 
   defp watermarks_supported?(%{data_source: %{capabilities: capabilities}})
@@ -775,46 +585,6 @@ defmodule Cadence.Dashboards.Sources.Telemetry do
   defp replay_run_id(%PlannedSourceRequest{} = request) do
     DataContext.source_value(request.data_context, request.logical_source, :replay_run_id) ||
       context_value(request.time_context, :replay_run_id)
-  end
-
-  defp default_decimated_history(nil, _mission_id, _point_id, _opts) do
-    {:error, :missing_tenant_context}
-  end
-
-  defp default_decimated_history(organization_id, mission_id, point_id, opts) do
-    case TelemetryReads.decimated_sample_history_result(
-           organization_id,
-           mission_id,
-           point_id,
-           opts
-         ) do
-      {:ok, result} -> result
-      {:error, reason} -> {:error, reason}
-    end
-  end
-
-  defp default_history(nil, mission_id, point_id, opts) do
-    TelemetryReads.sample_history_result(mission_id, point_id, opts)
-  end
-
-  defp default_history(organization_id, mission_id, point_id, opts) do
-    TelemetryReads.sample_history_result(organization_id, mission_id, point_id, opts)
-  end
-
-  defp default_watermark(nil, _mission_id, _point_id, _opts) do
-    {:error, :missing_tenant_context}
-  end
-
-  defp default_watermark(organization_id, mission_id, point_id, opts) do
-    TelemetryReads.sample_watermark(organization_id, mission_id, point_id, opts)
-  end
-
-  defp default_latest(nil, mission_id, point_id, opts) do
-    TelemetryReads.latest_value(mission_id, point_id, opts)
-  end
-
-  defp default_latest(organization_id, mission_id, point_id, opts) do
-    TelemetryReads.latest_value(organization_id, mission_id, point_id, opts)
   end
 
   defp supported_capability(%PlannedSourceRequest{} = request) do

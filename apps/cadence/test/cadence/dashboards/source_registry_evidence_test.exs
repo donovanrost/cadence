@@ -3,6 +3,8 @@ defmodule Cadence.Dashboards.SourceRegistryEvidenceTest do
 
   import Cadence.Dashboards.SourceRegistryFixtures
 
+  alias Cadence.TestSupport.TelemetryStub
+
   alias Cadence.Dashboards.{Field, Frame, SourceRegistry}
 
   alias Cadence.Management.DataSources
@@ -32,7 +34,7 @@ defmodule Cadence.Dashboards.SourceRegistryEvidenceTest do
         ),
         data_sources: [data_source("flight-questdb", range_scan?: true)],
         data_bindings: [data_binding("flight-questdb")],
-        source_opts: %{telemetry: [history_fun: history_fun]},
+        source_opts: %{telemetry: TelemetryStub.source_opts(history_fun: history_fun)},
         persisted?: true,
         source_binding_at: selected_at,
         binding_set_intervals_fun: fn organization_id, mission_id, opts ->

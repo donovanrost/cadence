@@ -3,6 +3,8 @@ defmodule Cadence.Dashboards.EngineRuntimePlanningTest do
 
   import Cadence.Dashboards.EngineFixtures
 
+  alias Cadence.TestSupport.TelemetryStub
+
   alias Cadence.Dashboards.{DashboardResolveRequest, Engine, ResolveWarning}
   alias Cadence.Management.Dashboards.Contracts.{DataContext, Document, LimitContext, Placement}
 
@@ -377,7 +379,10 @@ defmodule Cadence.Dashboards.EngineRuntimePlanningTest do
           limits_binding(:replay)
         ],
         freshness_now: ~U[2026-06-16 00:00:06Z],
-        source_opts: %{telemetry: [history_fun: history_fun, watermark_fun: watermark_fun]}
+        source_opts: %{
+          telemetry:
+            TelemetryStub.source_opts(history_fun: history_fun, watermark_fun: watermark_fun)
+        }
       )
 
     assert [%ResolveWarning{code: :stale_data, severity: :warning} = warning] =

@@ -1,6 +1,8 @@
 defmodule Cadence.Dashboards.SourceExecutionSemanticsTest do
   use Cadence.UnitCase, async: true
 
+  alias Cadence.TestSupport.TelemetryStub
+
   alias Cadence.Management.Dashboards.DocumentCodec
 
   alias Cadence.Dashboards.{
@@ -77,7 +79,11 @@ defmodule Cadence.Dashboards.SourceExecutionSemanticsTest do
         source_result_cache?: true,
         freshness_now: ~U[2026-06-17 12:00:02Z],
         source_opts: %{
-          telemetry: [latest_fun: telemetry_latest_fun(), watermark_fun: watermark_fun()]
+          telemetry:
+            TelemetryStub.source_opts(
+              latest_fun: telemetry_latest_fun(),
+              watermark_fun: watermark_fun()
+            )
         }
       )
 
@@ -89,11 +95,12 @@ defmodule Cadence.Dashboards.SourceExecutionSemanticsTest do
         source_result_cache?: true,
         freshness_now: ~U[2026-06-17 12:00:02Z],
         source_opts: %{
-          telemetry: [
-            latest_fun: telemetry_latest_fun(),
-            watermark_fun: watermark_fun(),
-            source_health: :degraded
-          ]
+          telemetry:
+            TelemetryStub.source_opts(
+              latest_fun: telemetry_latest_fun(),
+              watermark_fun: watermark_fun(),
+              source_health: :degraded
+            )
         }
       )
 
@@ -735,7 +742,11 @@ defmodule Cadence.Dashboards.SourceExecutionSemanticsTest do
 
   defp source_opts do
     %{
-      telemetry: [latest_fun: telemetry_latest_fun(), watermark_fun: watermark_fun()],
+      telemetry:
+        TelemetryStub.source_opts(
+          latest_fun: telemetry_latest_fun(),
+          watermark_fun: watermark_fun()
+        ),
       limits: [latest_fun: limits_latest_fun(), watermark_fun: watermark_fun()]
     }
   end
