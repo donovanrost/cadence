@@ -13,8 +13,8 @@ defmodule Cadence.Platform.Administration.PlatformAudit do
     ca-ux #523: "the team that runs Cadence").
   """
 
-  alias Cadence.Platform.Accounts.PlatformDirectory
   alias Cadence.Platform.Administration.{Access, PlatformEvents, PlatformNames}
+  alias Cadence.Platform.Organizations
 
   @page 100
 
@@ -126,6 +126,6 @@ defmodule Cadence.Platform.Administration.PlatformAudit do
     |> Enum.map(& &1.organization_id)
     |> Enum.reject(&is_nil/1)
     |> Enum.uniq()
-    |> PlatformDirectory.organization_names()
+    |> Organizations.display_names()
   end
 end

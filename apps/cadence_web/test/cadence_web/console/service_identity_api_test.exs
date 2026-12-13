@@ -2,7 +2,6 @@ defmodule CadenceWeb.Console.ServiceIdentityAPITest do
   @moduledoc "Service identity create / rotate / revoke (O6): the token is shown once."
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Platform.Accounts.PlatformDirectory
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceAccountability
   alias Cadence.Platform.Organizations
@@ -118,9 +117,9 @@ defmodule CadenceWeb.Console.ServiceIdentityAPITest do
 
     assert {:ok, [admin_id]} = ServiceAccountability.people(org_id, id)
     assert admin_id == c.admin.user_id
-    # The platform directory's creator is the recorded issuer, never identity metadata.
+    # The admin view's creator is the recorded issuer, never identity metadata.
     assert %{created_by_id: ^admin_id} =
-             PlatformDirectory.service_identity(org_id, id)
+             Auth.fetch_service_identity_view(org_id, id)
 
     second_admin |> conn() |> post(c.base <> "/#{id}/rotate", %{}) |> json_response(200)
     assert {:ok, people} = ServiceAccountability.people(org_id, id)

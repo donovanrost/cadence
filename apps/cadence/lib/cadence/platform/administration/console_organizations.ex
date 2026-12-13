@@ -10,6 +10,8 @@ defmodule Cadence.Platform.Administration.ConsoleOrganizations do
 
   alias Cadence.Platform.Accounts.PlatformDirectory
   alias Cadence.Platform.Administration.{Access, PlatformEvents, PlatformNames}
+  alias Cadence.Platform.Missions
+  alias Cadence.Platform.Organizations
 
   @page 50
   @detail_cap 500
@@ -19,12 +21,12 @@ defmodule Cadence.Platform.Administration.ConsoleOrganizations do
     with {:ok, _admin} <- Access.authorize(scope) do
       {page, more} =
         params["q"]
-        |> PlatformDirectory.organizations(params["after"], @page + 1)
+        |> Organizations.search(params["after"], @page + 1)
         |> Enum.split(@page)
 
       ids = Enum.map(page, & &1.id)
       members = PlatformDirectory.member_counts(ids)
-      missions = PlatformDirectory.mission_counts(ids)
+      missions = Missions.counts_by_organization(ids)
       creators = PlatformEvents.creators(ids)
       {:ok, names} = PlatformNames.display_names(scope, Map.values(creators))
 
@@ -48,13 +50,13 @@ defmodule Cadence.Platform.Administration.ConsoleOrganizations do
   @spec show(term(), binary()) :: {:ok, map()} | {:error, term()}
   def show(scope, organization_id) do
     with {:ok, _admin} <- Access.authorize(scope),
-         %{} = org <- PlatformDirectory.organization(organization_id) do
+         %{} = org <- Organizations.fetch_listing(organization_id) do
       {:ok,
        %{
          organization: org,
          members: PlatformDirectory.members(organization_id, @detail_cap),
          invitations: invitations(organization_id),
-         missions: PlatformDirectory.missions(organization_id, @detail_cap)
+         missions: Missions.listing(organization_id, @detail_cap)
        }}
     else
       nil -> {:error, :organization_not_found}
@@ -63,14 +65,14 @@ defmodule Cadence.Platform.Administration.ConsoleOrganizations do
   end
 
   @doc "Every mission with its organization (AD4)."
-  def missions(limit), do: PlatformDirectory.all_missions(limit)
+  def missions(limit), do: Missions.listing_with_organizations(limit)
 
   @doc "Whether a slug is free; when it isn't, a free variant to suggest."
   @spec slug(term(), binary()) :: {:ok, map()} | {:error, term()}
   def slug(scope, slug) do
     with {:ok, _admin} <- Access.authorize(scope) do
       slug = String.trim(slug)
-      available = not PlatformDirectory.slug_taken?(slug)
+      available = not Organizations.slug_taken?(slug)
 
       {:ok,
        %{
@@ -86,7 +88,7 @@ defmodule Cadence.Platform.Administration.ConsoleOrganizations do
     do:
       Enum.find_value(2..50, fn n ->
         candidate = "#{slug}-#{n}"
-        if PlatformDirectory.slug_taken?(candidate), do: nil, else: candidate
+        if Organizations.slug_taken?(candidate), do: nil, else: candidate
       end)
 
   defp invitations(organization_id) do

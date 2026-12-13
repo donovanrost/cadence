@@ -15,6 +15,7 @@ defmodule Cadence.Platform.Auth do
     Policy,
     Scope,
     ServiceAccountability,
+    ServiceAccountableRow,
     ServiceIdentity,
     ServiceIdentityRow
   }
@@ -325,6 +326,80 @@ defmodule Cadence.Platform.Auth do
         )
     })
     |> Repo.all()
+  end
+
+  @doc """
+  Active service identities for the platform admin area, newest first, optionally for one
+  organization, each with its organization, mission and the user who issued it.
+  """
+  @spec list_service_identity_views(binary() | nil, pos_integer()) :: [map()]
+  def list_service_identity_views(organization_id, limit) do
+    organization_id
+    |> active_identities_query()
+    |> limit(^limit)
+    |> Repo.all()
+    |> service_identity_views()
+  end
+
+  @doc "One active service identity of the organization in the list's shape, or nil."
+  @spec fetch_service_identity_view(binary(), binary()) :: map() | nil
+  def fetch_service_identity_view(organization_id, id)
+      when is_binary(organization_id) and organization_id != "" and is_binary(id) do
+    organization_id
+    |> active_identities_query()
+    |> where([s], s.service_identity_id == ^id)
+    |> Repo.all()
+    |> service_identity_views()
+    |> List.first()
+  end
+
+  def fetch_service_identity_view(_organization_id, _id), do: nil
+
+  defp active_identities_query(organization_id) do
+    ServiceIdentityRow
+    |> where([s], s.lifecycle_state == "active")
+    |> then(fn query ->
+      if is_binary(organization_id) and organization_id != "",
+        do: where(query, [s], s.organization_id == ^organization_id),
+        else: query
+    end)
+    # The issuer the server recorded (#280), never the client-writable metadata.
+    |> join(:left, [s], a in ServiceAccountableRow,
+      on:
+        a.organization_id == s.organization_id and
+          a.service_identity_id == s.service_identity_id and a.event == "issued" and
+          a.actor_kind == "user"
+    )
+    |> order_by([s], desc: s.inserted_at, desc: s.service_identity_id)
+    |> select([s, a], {s, a.user_id})
+  end
+
+  defp service_identity_views(found) do
+    organizations =
+      found
+      |> Enum.map(fn {s, _} -> s.organization_id end)
+      |> Enum.uniq()
+      |> Organizations.display_names()
+
+    missions =
+      found
+      |> Enum.map(fn {s, _} -> s.mission_id end)
+      |> Enum.reject(&is_nil/1)
+      |> Enum.uniq()
+      |> Missions.display_names()
+
+    for {s, issued_by} <- found,
+        Map.has_key?(organizations, s.organization_id) do
+      %{
+        id: s.service_identity_id,
+        name: s.display_name,
+        organization: %{id: s.organization_id, name: organizations[s.organization_id]},
+        capabilities: s.capabilities,
+        mission: s.mission_id && %{id: s.mission_id, name: missions[s.mission_id]},
+        created_at: s.inserted_at,
+        created_by_id: issued_by
+      }
+    end
   end
 
   @doc "Bounded active mission identity choices; credential material is never projected."

@@ -120,7 +120,7 @@ defmodule Cadence.Platform.Administration.PlatformNamesTest do
   end
 
   test "only Cadence.Platform.Administration.* calls PlatformNames or PlatformDirectory.display_names" do
-    lib = Path.expand("../../../lib", __DIR__)
+    lib = Path.expand("../../../../lib", __DIR__)
 
     callers =
       for file <- Path.wildcard(Path.join(lib, "**/*.ex")),
@@ -130,7 +130,7 @@ defmodule Cadence.Platform.Administration.PlatformNamesTest do
     assert callers != []
 
     for file <- callers do
-      assert String.starts_with?(file, "cadence/administration/"),
+      assert String.starts_with?(file, "cadence/platform/administration/"),
              "#{file} names people for platform admins only; customer reads use Accounts.ActorRef"
     end
   end
