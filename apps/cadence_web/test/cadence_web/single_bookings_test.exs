@@ -157,7 +157,8 @@ defmodule CadenceWeb.SingleBookingsTest do
   end
 
   defp run_jobs do
-    for job <- Jobs.claim_jobs(100), do: JobRunner.run_job(RootComposition.job_runner(), job.job_id)
+    for job <- Jobs.claim_jobs(100),
+        do: JobRunner.run_job(RootComposition.job_runner(), job.job_id)
   end
 
   def run(request), do: :persistent_term.get({__MODULE__, :handler}).(request)

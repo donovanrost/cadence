@@ -16,8 +16,8 @@ defmodule Cadence.Data.Protocol.RecordArchive.Quarantine do
   alias Cadence.Data.Protocol.RecordArchive.FileSystem
   alias Cadence.Data.Protocol.RecordArchive.FileSystem.PoisonIsolation
   alias Cadence.Data.Protocol.RecordArchive.Quarantine.{EntryRow, ResolutionRow}
-  alias Cadence.Platform.Repo
   alias Cadence.Data.Retention, as: DataRetention
+  alias Cadence.Platform.Repo
 
   @max_entries_per_mission 10_000
   @max_error_bytes 300

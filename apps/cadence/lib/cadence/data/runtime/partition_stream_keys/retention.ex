@@ -26,9 +26,9 @@ defmodule Cadence.Data.Runtime.PartitionStreamKeys.Retention do
 
   @behaviour Cadence.Platform.Retention.Contracts.Rule
 
+  alias Cadence.Data.Retention, as: DataRetention
   alias Cadence.Data.Runtime.PartitionStreamKeys
   alias Cadence.Platform.Repo
-  alias Cadence.Data.Retention, as: DataRetention
   alias Cadence.Platform.Retention
 
   @impl true

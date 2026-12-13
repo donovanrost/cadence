@@ -26,8 +26,8 @@ defmodule Cadence.Data.Protocol.RecordArchive.Quarantine.Retention do
   @behaviour Cadence.Platform.Retention.Contracts.Rule
 
   alias Cadence.Data.Protocol.RecordArchive.Quarantine
-  alias Cadence.Platform.Repo
   alias Cadence.Data.Retention, as: DataRetention
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.Retention
 
   @system %{"kind" => "system", "id" => "quarantine_retention", "name" => "Cadence"}

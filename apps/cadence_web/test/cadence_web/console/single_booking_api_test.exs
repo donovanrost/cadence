@@ -221,7 +221,12 @@ defmodule CadenceWeb.Console.SingleBookingAPITest do
              json_response(get_json(c, "/single-bookings/routes?spacecraft_id=nope"), 404)
   end
 
-  defp run_jobs, do: for(job <- Jobs.claim_jobs(100), do: JobRunner.run_job(RootComposition.job_runner(), job.job_id))
+  defp run_jobs,
+    do:
+      for(
+        job <- Jobs.claim_jobs(100),
+        do: JobRunner.run_job(RootComposition.job_runner(), job.job_id)
+      )
 
   def run(request), do: :persistent_term.get({__MODULE__, :handler}).(request)
 

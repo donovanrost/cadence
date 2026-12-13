@@ -24,8 +24,8 @@ defmodule Cadence.Data.Protocol.RecordArchive.FileSystem.Retention do
 
   @behaviour Cadence.Platform.Retention.Contracts.Rule
 
-  alias Cadence.Platform.Repo
   alias Cadence.Data.Retention, as: DataRetention
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.Retention
   alias Cadence.Platform.SegmentArchive
 

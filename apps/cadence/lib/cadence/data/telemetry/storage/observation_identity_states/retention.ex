@@ -34,8 +34,8 @@ defmodule Cadence.Data.Telemetry.Storage.ObservationIdentityStates.Retention do
 
   @behaviour Cadence.Platform.Retention.Contracts.Rule
 
-  alias Cadence.Platform.Repo
   alias Cadence.Data.Retention, as: DataRetention
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.Retention
 
   @table "telemetry_observation_identity_states"

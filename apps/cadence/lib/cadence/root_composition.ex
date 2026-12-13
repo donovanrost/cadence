@@ -18,6 +18,7 @@ defmodule Cadence.RootComposition do
   alias Cadence.Control.Composition, as: ControlComposition
   alias Cadence.Data.Composition, as: DataComposition
   alias Cadence.Platform.Composition, as: PlatformComposition
+  alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Reads.Composition, as: ReadsComposition
 
   @layer_job_handler_keys [
@@ -56,7 +57,7 @@ defmodule Cadence.RootComposition do
   `:reads_job_handlers`); they are merged in dependency order. `Cadence.Platform.Jobs.Runner`
   routes by this map.
   """
-  @spec job_handlers() :: %{optional(atom()) => Cadence.Platform.Jobs.Runner.handler()}
+  @spec job_handlers() :: %{optional(atom()) => JobRunner.handler()}
   def job_handlers do
     Enum.reduce(@layer_job_handler_keys, %{}, fn key, handlers ->
       Map.merge(handlers, Application.get_env(:cadence, key, %{}))
@@ -64,8 +65,8 @@ defmodule Cadence.RootComposition do
   end
 
   @doc "A `Cadence.Platform.Jobs.Runner` over `job_handlers/0`, for a caller that runs jobs in-process."
-  @spec job_runner() :: Cadence.Platform.Jobs.Runner.t()
-  def job_runner, do: Cadence.Platform.Jobs.Runner.new(job_handlers())
+  @spec job_runner() :: JobRunner.t()
+  def job_runner, do: JobRunner.new(job_handlers())
 
   defp build(opts, builder) do
     platform = builder.(PlatformComposition, opts)

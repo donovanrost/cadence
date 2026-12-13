@@ -277,7 +277,10 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
 
     assert [claimed_job] = Jobs.claim_jobs(1)
     assert claimed_job.job_id == queued_job.job_id
-    assert {:ok, completed_job} = JobRunner.run_job(RootComposition.job_runner(), queued_job.job_id)
+
+    assert {:ok, completed_job} =
+             JobRunner.run_job(RootComposition.job_runner(), queued_job.job_id)
+
     assert completed_job.status == :completed
 
     assert {:ok, completed_run} =

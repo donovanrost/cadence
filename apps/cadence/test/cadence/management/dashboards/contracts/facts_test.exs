@@ -2,6 +2,7 @@ defmodule Cadence.Management.Dashboards.Contracts.FactsTest do
   use Cadence.UnitCase, async: false
 
   alias Cadence.Management.Dashboards.Contracts.Facts
+  alias Cadence.Reads.Composition
   alias Cadence.Reads.Dashboards.{RuntimeCache, RuntimeComposition, RuntimeFactConsumer}
   alias Cadence.Reads.Dashboards.RuntimeInvalidation
   alias Cadence.Reads.Dashboards.Supervisor, as: DashboardsSupervisor
@@ -42,7 +43,7 @@ defmodule Cadence.Management.Dashboards.Contracts.FactsTest do
 
   defp children(opts) do
     composition =
-      Cadence.Reads.Composition.new!(dashboard_runtime_composition: RuntimeComposition.new!(opts))
+      Composition.new!(dashboard_runtime_composition: RuntimeComposition.new!(opts))
 
     {:ok, {_flags, specs}} = DashboardsSupervisor.init(composition: composition)
 
