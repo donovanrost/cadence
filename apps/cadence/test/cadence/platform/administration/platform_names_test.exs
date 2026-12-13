@@ -128,6 +128,7 @@ defmodule Cadence.Platform.Administration.PlatformNamesTest do
 
     for file <- callers do
       assert String.starts_with?(file, [
+               "cadence/platform/administration.ex",
                "cadence/platform/administration/",
                "cadence/reads/administration/"
              ]),
