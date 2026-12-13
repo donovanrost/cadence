@@ -4,11 +4,12 @@ defmodule Cadence.UplinkSessionFixture do
   import Cadence.DataCase, only: [persist_mission_scope: 2]
   alias Cadence.ProviderAdapters.TCPSocket
 
-  alias Cadence.Runtime.{
+  alias Cadence.Data.ProcessNamespace
+
+  alias Cadence.Data.Runtime.{
     CapabilityRegistry,
     MissionRuntime,
     PartitionKey,
-    ProcessNamespace,
     ProviderIngressExecutor,
     SessionReadiness,
     TransportRuntime

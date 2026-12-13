@@ -3,10 +3,10 @@ defmodule Cadence.ActivationsTest do
 
   alias Cadence.Activations.Facts, as: ActivationFacts
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
+  alias Cadence.Data.Runtime
+  alias Cadence.Data.Runtime.MissionRuntimeSpec
+  alias Cadence.Data.Runtime.Missions, as: RuntimeMissions
   alias Cadence.Platform.EventBus
-  alias Cadence.Runtime
-  alias Cadence.Runtime.MissionRuntimeSpec
-  alias Cadence.Runtime.Missions, as: RuntimeMissions
   alias Cadence.Telemetry.PacketDefinition
 
   @organization_id "org-alpha"

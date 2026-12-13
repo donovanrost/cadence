@@ -1,4 +1,4 @@
-defmodule Cadence.Runtime.AppliedThroughTest do
+defmodule Cadence.Data.Runtime.AppliedThroughTest do
   @moduledoc """
   A partition's semantic state includes every packet COMPLETED before the end of what it processed,
   not only what precedes the stream's resume offset (the start of the earliest incomplete frame or
@@ -17,9 +17,9 @@ defmodule Cadence.Runtime.AppliedThroughTest do
 
   import ExUnit.CaptureLog
 
+  alias Cadence.Data.Runtime.{PartitionKey, PartitionOwner, Persistence}
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.RelayMissionFixture, as: Mission
-  alias Cadence.Runtime.{PartitionKey, PartitionOwner, Persistence}
 
   @frame_size 30
   @stream "applied-through-stream"

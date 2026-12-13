@@ -3,13 +3,14 @@ defmodule Cadence.Control.FactConsumersTest do
 
   alias Cadence.Contacts.RealizedContact
   alias Cadence.Control.{ContactFactConsumer, RuntimeFactConsumer}
+  alias Cadence.Data.Runtime.Facts
   alias Cadence.Platform.EventBus
 
-  alias Cadence.Runtime.{ProcessingResultsPersisted, TransportRecordsPersisted}
+  alias Cadence.Data.Runtime.{ProcessingResultsPersisted, TransportRecordsPersisted}
 
   test "reacts to committed runtime and contact facts without starting other planes" do
     assert Process.whereis(Cadence.Management.Supervisor) == nil
-    assert Process.whereis(Cadence.Runtime.Supervisor) == nil
+    assert Process.whereis(Cadence.Data.Runtime.Supervisor) == nil
     assert Process.whereis(Cadence.Projections.Supervisor) == nil
     assert Process.whereis(Cadence.Platform.Repo) == nil
 
@@ -32,7 +33,7 @@ defmodule Cadence.Control.FactConsumersTest do
     action_requests = [%{request_id: "action-1"}]
 
     assert :ok =
-             Cadence.Runtime.Facts.publish(%ProcessingResultsPersisted{
+             Facts.publish(%ProcessingResultsPersisted{
                batch_id: "batch-1",
                evidence_ids: [],
                telemetry_samples: telemetry_samples,
@@ -42,7 +43,7 @@ defmodule Cadence.Control.FactConsumersTest do
     assert_receive {:telemetry, ^telemetry_samples}
 
     assert :ok =
-             Cadence.Runtime.Facts.publish(%TransportRecordsPersisted{
+             Facts.publish(%TransportRecordsPersisted{
                capability_records: capability_records,
                action_requests: action_requests,
                timer_events: [],
@@ -61,7 +62,7 @@ defmodule Cadence.Control.FactConsumersTest do
     assert_receive {:contact, ^contact}
 
     assert Process.whereis(Cadence.Management.Supervisor) == nil
-    assert Process.whereis(Cadence.Runtime.Supervisor) == nil
+    assert Process.whereis(Cadence.Data.Runtime.Supervisor) == nil
     assert Process.whereis(Cadence.Projections.Supervisor) == nil
     assert Process.whereis(Cadence.Platform.Repo) == nil
   end

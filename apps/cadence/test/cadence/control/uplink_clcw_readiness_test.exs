@@ -6,7 +6,7 @@ defmodule Cadence.Control.UplinkCLCWReadinessTest do
   use ExUnit.Case, async: false
 
   alias Cadence.Control.{UplinkQualification, UplinkReadiness}
-  alias Cadence.Runtime.ProcessNamespace
+  alias Cadence.Data.ProcessNamespace
 
   @key {"mission-clcw", "realized-clcw", "uplink-path", "gateway"}
 

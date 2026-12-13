@@ -4,7 +4,7 @@ defmodule Cadence.Capabilities.ExecutionContext do
   instance.
   """
 
-  alias Cadence.Runtime.PartitionKey
+  alias Cadence.Data.Runtime.PartitionKey
 
   @type t :: %__MODULE__{
           mission_id: binary(),

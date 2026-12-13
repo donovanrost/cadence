@@ -1,4 +1,4 @@
-defmodule Cadence.Runtime.RelayHandoffE2ETest do
+defmodule Cadence.Data.Runtime.RelayHandoffE2ETest do
   @moduledoc """
   #1078 P5 slice E1b-2, end to end. A relay endpoint (craft R, SCID 11) declares craft A (SCID 21)
   in `relay.origin_spacecraft_ids`. A's TM frames arrive on R's endpoint, in R's journal stream.
@@ -19,12 +19,13 @@ defmodule Cadence.Runtime.RelayHandoffE2ETest do
   alias Cadence.Platform.{ReplayId, ScopedReadUpdates}
   alias Cadence.Protocol.Origin
 
-  alias Cadence.Runtime.{
+  alias Cadence.Data.ProcessNamespace
+
+  alias Cadence.Data.Runtime.{
     MissionCoordinator,
     PartitionKey,
     PartitionOwner,
     Persistence,
-    ProcessNamespace,
     RelayHandoff
   }
 

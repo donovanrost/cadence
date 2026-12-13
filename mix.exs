@@ -260,11 +260,11 @@ defmodule CadenceWorkspace.MixProject do
   defp plane_test_paths(:data) do
     [
       "plane_test/data",
-      "test/cadence/runtime/ingress_persistence_projector_test.exs",
-      "test/cadence/runtime/processed_ingress_batch_test.exs",
-      "test/cadence/runtime/provider_ingress_executor_test.exs",
-      "test/cadence/runtime/timer_service_test.exs",
-      "test/cadence/runtime/transport_runtime_test.exs"
+      "test/cadence/data/runtime/ingress_persistence_projector_test.exs",
+      "test/cadence/data/runtime/processed_ingress_batch_test.exs",
+      "test/cadence/data/runtime/provider_ingress_executor_test.exs",
+      "test/cadence/data/runtime/timer_service_test.exs",
+      "test/cadence/data/runtime/transport_runtime_test.exs"
     ]
   end
 

@@ -10,9 +10,9 @@ defmodule Cadence.CommandingDispatcherTest do
   alias Cadence.Commanding.{CommandRequest, Dispatcher, DispatchSupervisor, ProcessNamespace}
   alias Cadence.Contacts.{ContactStore, Path, RealizedContact, ScheduledContact, TransportBinding}
   alias Cadence.Control.ContactFactConsumer
+  alias Cadence.Data.Runtime.TransportRecords.TransportActionRequestRow
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.Repo
-  alias Cadence.Runtime.TransportRecords.TransportActionRequestRow
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
 

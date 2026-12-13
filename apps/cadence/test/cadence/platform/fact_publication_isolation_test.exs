@@ -2,12 +2,12 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
   use Cadence.DataCase, async: true
   use GenServer
 
+  alias Cadence.Data.Runtime.{ManagedRecordsPersisted, Persistence}
   alias Cadence.DataSources.{DataSourceEvent, SourceHealthEvent, SourceWatermarkEvent}
   alias Cadence.Flight.DataSources.DataSource
   alias Cadence.Management.DataSources.Store, as: DataSourceStore
   alias Cadence.Platform.EventBus
   alias Cadence.Projections.DataSources.Health, as: SourceHealth
-  alias Cadence.Runtime.{ManagedRecordsPersisted, Persistence}
 
   alias Cadence.Telemetry.Storage.WatermarkCoalescer
 
@@ -101,7 +101,12 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
     bus_a = start_bus()
     bus_b = start_bus()
 
-    fact_facades = [Cadence.Telemetry.Facts, Cadence.DataSources.Facts, Cadence.Runtime.Facts]
+    fact_facades = [
+      Cadence.Telemetry.Facts,
+      Cadence.DataSources.Facts,
+      Cadence.Data.Runtime.Facts
+    ]
+
     start_fact_forwarder(:bus_a, bus_a, fact_facades)
     start_fact_forwarder(:bus_b, bus_b, fact_facades)
 

@@ -5,13 +5,14 @@ defmodule Cadence.Platform.FactConsumerIsolationTest do
   alias Cadence.Contacts.RealizedContact
   alias Cadence.Control.ContactFactConsumer
   alias Cadence.Control.RuntimeFactConsumer, as: ControlRuntimeFactConsumer
+  alias Cadence.Data.Runtime.DownlinkRecordsPersisted
+  alias Cadence.Data.Runtime.Facts
+  alias Cadence.Data.Runtime.ManagedRecordsPersisted
+  alias Cadence.Data.Runtime.ProcessingResultsPersisted
   alias Cadence.Platform.EventBus
   alias Cadence.Projections.DomainFactConsumer
   alias Cadence.Projections.RuntimeFactConsumer, as: ProjectionsRuntimeFactConsumer
   alias Cadence.Projections.TelemetryFactConsumer
-  alias Cadence.Runtime.DownlinkRecordsPersisted
-  alias Cadence.Runtime.ManagedRecordsPersisted
-  alias Cadence.Runtime.ProcessingResultsPersisted
   alias Cadence.Telemetry.ObservationIdentitySelectionChanged
 
   @bus_names %{
@@ -235,7 +236,7 @@ defmodule Cadence.Platform.FactConsumerIsolationTest do
     assert_received {:consumed, ^set, :contact, ^contact_id}
 
     assert :ok =
-             Cadence.Runtime.Facts.publish(event_bus, %ProcessingResultsPersisted{
+             Facts.publish(event_bus, %ProcessingResultsPersisted{
                batch_id: "batch-#{token}",
                evidence_ids: [],
                telemetry_samples: telemetry_samples,
@@ -245,7 +246,7 @@ defmodule Cadence.Platform.FactConsumerIsolationTest do
     assert_received {:consumed, ^set, :control_runtime, ^telemetry_samples}
 
     assert :ok =
-             Cadence.Runtime.Facts.publish(event_bus, %ManagedRecordsPersisted{
+             Facts.publish(event_bus, %ManagedRecordsPersisted{
                capability_records: [],
                action_requests: action_requests,
                timer_events: [],
@@ -259,7 +260,7 @@ defmodule Cadence.Platform.FactConsumerIsolationTest do
     projected_downlink_records = combined_records ++ diagnostics
 
     assert :ok =
-             Cadence.Runtime.Facts.publish(event_bus, %DownlinkRecordsPersisted{
+             Facts.publish(event_bus, %DownlinkRecordsPersisted{
                observations: [],
                combined_records: combined_records,
                diagnostics: diagnostics,

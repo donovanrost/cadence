@@ -17,7 +17,7 @@ defmodule Cadence.Control.UplinkSessionQualification do
   Configuration never qualifies a session: without provider evidence it stays blocked.
   """
 
-  @behaviour Cadence.Runtime.SessionQualification
+  @behaviour Cadence.Data.Runtime.SessionQualification
 
   alias Cadence.Control.UplinkQualification.Booking
 

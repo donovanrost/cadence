@@ -21,11 +21,11 @@ defmodule Cadence.Control.Contacts do
     Scheduler
   }
 
+  alias Cadence.Data.Runtime.Contacts, as: RuntimeContacts
+  alias Cadence.Data.Runtime.RealizedContactRuntimeSpec
   alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Management.Contacts.ApprovedContactPlan
   alias Cadence.Platform.ResolutionEvidence
-  alias Cadence.Runtime.Contacts, as: RuntimeContacts
-  alias Cadence.Runtime.RealizedContactRuntimeSpec
   alias Cadence.SourceEndpoints
   alias Cadence.SpacecraftStore
 

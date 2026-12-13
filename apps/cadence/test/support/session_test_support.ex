@@ -1,8 +1,9 @@
 defmodule Cadence.SessionTestSupport do
   @moduledoc false
-  @behaviour Cadence.Runtime.SessionQualification
+  @behaviour Cadence.Data.Runtime.SessionQualification
+  alias Cadence.Data.ProcessNamespace
+  alias Cadence.Data.Runtime.{MissionRuntime, TransportRuntime}
   alias Cadence.RootComposition
-  alias Cadence.Runtime.{MissionRuntime, ProcessNamespace, TransportRuntime}
 
   # This policy exists only in test/support. It is not a TCP qualification.
   def verify_fencing(_basis, %{reference: "test-only:fencing"}), do: :ok
@@ -25,10 +26,11 @@ defmodule Cadence.SessionTestSupport do
     }
 
   def install_default_policy! do
-    {:ok, original} = :supervisor.get_childspec(Cadence.Supervisor, Cadence.Runtime.Supervisor)
+    {:ok, original} =
+      :supervisor.get_childspec(Cadence.Supervisor, Cadence.Data.Runtime.Supervisor)
 
     replace_root(
-      {Cadence.Runtime.Supervisor,
+      {Cadence.Data.Runtime.Supervisor,
        root_composition: RootComposition.from_application(uplink_session_policy: __MODULE__)}
     )
 
@@ -36,8 +38,8 @@ defmodule Cadence.SessionTestSupport do
   end
 
   defp replace_root(spec) do
-    :ok = Supervisor.terminate_child(Cadence.Supervisor, Cadence.Runtime.Supervisor)
-    :ok = Supervisor.delete_child(Cadence.Supervisor, Cadence.Runtime.Supervisor)
+    :ok = Supervisor.terminate_child(Cadence.Supervisor, Cadence.Data.Runtime.Supervisor)
+    :ok = Supervisor.delete_child(Cadence.Supervisor, Cadence.Data.Runtime.Supervisor)
     {:ok, _} = Supervisor.start_child(Cadence.Supervisor, spec)
   end
 

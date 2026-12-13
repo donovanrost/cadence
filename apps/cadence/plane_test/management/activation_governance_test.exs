@@ -23,7 +23,7 @@ defmodule Cadence.Management.ActivationGovernanceTest do
 
   test "persists a distinct human approval without booting Control or Data" do
     assert Process.whereis(Cadence.Control.Supervisor) == nil
-    assert Process.whereis(Cadence.Runtime.Supervisor) == nil
+    assert Process.whereis(Cadence.Data.Runtime.Supervisor) == nil
 
     organization_id = unique("org-activation")
     mission_id = unique("mission-activation")
@@ -71,7 +71,7 @@ defmodule Cadence.Management.ActivationGovernanceTest do
     assert {:ok, ^approved} = Activations.fetch_approved(request.activation_request_id)
 
     assert Process.whereis(Cadence.Control.Supervisor) == nil
-    assert Process.whereis(Cadence.Runtime.Supervisor) == nil
+    assert Process.whereis(Cadence.Data.Runtime.Supervisor) == nil
   end
 
   defp persist_basis(organization_id, mission_id) do

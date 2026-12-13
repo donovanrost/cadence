@@ -1,0 +1,3 @@
+# RN: Runtime -> Data. The runtime feature keeps its name under Data (DEC-RN-1).
+Cadence.Runtime.ProcessNamespace -> Cadence.Data.ProcessNamespace
+Cadence.Runtime.* -> Cadence.Data.Runtime.*

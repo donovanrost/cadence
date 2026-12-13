@@ -16,7 +16,7 @@ defmodule Cadence.Platform.Architecture.BaselineTest do
     entries = Baseline.parse(@text)
 
     findings = [
-      finding(:direction, "Cadence.Runtime.Events", "Cadence.Control.Thing"),
+      finding(:direction, "Cadence.Data.Runtime.Events", "Cadence.Control.Thing"),
       finding(:direction, "Cadence.Dashboards.Source", "Cadence.Projections.Query")
     ]
 
@@ -27,17 +27,17 @@ defmodule Cadence.Platform.Architecture.BaselineTest do
     entries = Baseline.parse(@text)
 
     findings = [
-      finding(:direction, "Cadence.Runtime.Events", "Cadence.Control.Other"),
+      finding(:direction, "Cadence.Data.Runtime.Events", "Cadence.Control.Other"),
       finding(:direction, "Cadence.Dashboards.Source", "Cadence.Projections.Query")
     ]
 
-    assert {[%{sink_module: "Cadence.Control.Other"}], [%{source: "Cadence.Runtime.Events"}]} =
+    assert {[%{sink_module: "Cadence.Control.Other"}], [%{source: "Cadence.Data.Runtime.Events"}]} =
              Baseline.diff(findings, entries)
   end
 
   test "a different kind is a different edge" do
     entries = Baseline.parse(@text)
-    findings = [finding(:surface, "Cadence.Runtime.Events", "Cadence.Control.Thing")]
+    findings = [finding(:surface, "Cadence.Data.Runtime.Events", "Cadence.Control.Thing")]
     assert {[_new], [_, _]} = Baseline.diff(findings, entries)
   end
 

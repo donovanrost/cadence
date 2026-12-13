@@ -4,14 +4,15 @@ defmodule Cadence.RuntimeClusterTest do
   alias Cadence.OTPClusterSpike.Cluster
   alias Cadence.OTPClusterSpike.Runtime, as: Fixture
 
-  alias Cadence.Runtime.{
+  alias Cadence.Data.ProcessNamespace
+
+  alias Cadence.Data.Runtime.{
     MissionAdmission,
     MissionRuntime,
     MissionRuntimeSpec,
     Missions,
     PartitionKey,
-    PartitionOwner,
-    ProcessNamespace
+    PartitionOwner
   }
 
   @moduletag timeout: 60_000
@@ -26,7 +27,7 @@ defmodule Cadence.RuntimeClusterTest do
     end)
 
     namespace = Fixture.namespace()
-    group = {Cadence.Runtime.Cluster, :production_runtime_test, namespace.registry}
+    group = {Cadence.Data.Runtime.Cluster, :production_runtime_test, namespace.registry}
 
     Cluster.await(fn ->
       Enum.all?(
@@ -46,7 +47,7 @@ defmodule Cadence.RuntimeClusterTest do
     key = key_on(b, [a, b, c])
 
     assert {:ok, %{generation: 1}} =
-             Cluster.call(c, Cadence.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
+             Cluster.call(c, Cadence.Data.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
 
     assert {:ok, owner} = Cluster.call(a, PartitionOwner, :lookup, [ns, spec.mission_id, key])
     assert node(owner) == b.node
@@ -56,7 +57,7 @@ defmodule Cadence.RuntimeClusterTest do
     assert {:ok, %{generation: 2}} = Cluster.call(c, Missions, :apply, [ns, next])
 
     assert {:ok, %{generation: 2}} =
-             Cluster.call(a, Cadence.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
+             Cluster.call(a, Cadence.Data.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
 
     evidence =
       RawEvidence.new(%{
@@ -66,7 +67,7 @@ defmodule Cadence.RuntimeClusterTest do
       })
 
     assert {:ok, processed} =
-             Cluster.call(c, Cadence.Runtime, :process_telemetry_ingress, [ns, evidence])
+             Cluster.call(c, Cadence.Data.Runtime, :process_telemetry_ingress, [ns, evidence])
 
     assert processed.observation_context.generation == 2
     assert processed.raw_evidence.evidence_id == evidence.evidence_id
@@ -85,7 +86,7 @@ defmodule Cadence.RuntimeClusterTest do
     assert Cluster.call(b, Process, :alive?, [owner])
 
     assert {:ok, %{generation: 2}} =
-             Cluster.call(c, Cadence.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
+             Cluster.call(c, Cadence.Data.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
 
     groups = Cluster.call(b, Process, :whereis, [Fixture.Groups])
     Cluster.call(b, Process, :exit, [groups, :kill])
@@ -106,7 +107,7 @@ defmodule Cadence.RuntimeClusterTest do
     end)
 
     assert Cluster.call(b, Process, :alive?, [owner])
-    assert :ok = Cluster.call(c, Cadence.Runtime, :stop_mission, [ns, spec.mission_id])
+    assert :ok = Cluster.call(c, Cadence.Data.Runtime, :stop_mission, [ns, spec.mission_id])
     Cluster.await(fn -> not Cluster.call(b, Process, :alive?, [owner]) end)
   end
 
@@ -118,7 +119,7 @@ defmodule Cadence.RuntimeClusterTest do
     key = key_on(b, [a, b, c])
 
     assert {:ok, _} =
-             Cluster.call(a, Cadence.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
+             Cluster.call(a, Cadence.Data.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
 
     assert {:ok, old} = Cluster.call(c, PartitionOwner, :lookup, [ns, spec.mission_id, key])
     assert node(old) == b.node
@@ -130,7 +131,7 @@ defmodule Cadence.RuntimeClusterTest do
     end)
 
     assert {:ok, %{generation: 1}} =
-             Cluster.call(c, Cadence.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
+             Cluster.call(c, Cadence.Data.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
 
     assert {:ok, replacement} =
              Cluster.call(a, PartitionOwner, :lookup, [ns, spec.mission_id, key])
@@ -146,12 +147,12 @@ defmodule Cadence.RuntimeClusterTest do
     key = key_on(b, [a, b, c])
 
     assert {:ok, _} =
-             Cluster.call(c, Cadence.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
+             Cluster.call(c, Cadence.Data.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
 
     holder = Cluster.call(c, Fixture, :hold_routes, [ns, key])
 
     assert {:error, {:partition_busy, _}} =
-             Cluster.call(a, Cadence.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
+             Cluster.call(a, Cadence.Data.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
 
     Cluster.call(c, Process, :exit, [holder, :kill])
     coordinator = Cluster.call(a, MissionRuntime, :coordinator_name, [ns, spec.mission_id])
@@ -185,19 +186,23 @@ defmodule Cadence.RuntimeClusterTest do
     key = key_on(b, peers)
 
     assert {:ok, _} =
-             Cluster.call(a, Cadence.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
+             Cluster.call(a, Cadence.Data.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
 
-    Enum.each(peers, &Cluster.call(&1, Cadence.Runtime.ExecutionAgent, :withdraw, [ns]))
-    group = {Cadence.Runtime.Cluster, :production_runtime_test, ns.registry}
+    Enum.each(peers, &Cluster.call(&1, Cadence.Data.Runtime.ExecutionAgent, :withdraw, [ns]))
+    group = {Cadence.Data.Runtime.Cluster, :production_runtime_test, ns.registry}
     Cluster.await(fn -> Cluster.call(a, :pg, :get_members, [Fixture.Groups, group]) == [] end)
 
     assert {:ok, _} =
-             Cluster.call(c, Cadence.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
+             Cluster.call(c, Cadence.Data.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
 
     other = PartitionKey.new(%{affinity: :source_endpoint, value: "unplaced"})
 
     assert {:error, :no_execution_nodes} =
-             Cluster.call(a, Cadence.Runtime, :partition_snapshot, [ns, spec.mission_id, other])
+             Cluster.call(a, Cadence.Data.Runtime, :partition_snapshot, [
+               ns,
+               spec.mission_id,
+               other
+             ])
   end
 
   test "admission loss retires remote execution and stale restart sources do not loop", %{
@@ -208,7 +213,7 @@ defmodule Cadence.RuntimeClusterTest do
     key = key_on(b, [a, b, c])
 
     assert {:ok, _} =
-             Cluster.call(c, Cadence.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
+             Cluster.call(c, Cadence.Data.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
 
     assert {:ok, owner} = Cluster.call(a, PartitionOwner, :lookup, [ns, spec.mission_id, key])
     admission_name = Cluster.call(a, MissionRuntime, :admission_name, [ns, spec.mission_id])
@@ -242,7 +247,7 @@ defmodule Cadence.RuntimeClusterTest do
     assert {:ok, _} = Cluster.call(c, Missions, :apply, [ns, spec])
 
     assert {:ok, %{generation: 1}} =
-             Cluster.call(c, Cadence.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
+             Cluster.call(c, Cadence.Data.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
   end
 
   test "a fencing rejection survives controller restart and only a new admission permits recovery",
@@ -250,7 +255,7 @@ defmodule Cadence.RuntimeClusterTest do
     key = key_on(b, [a, b, c])
 
     assert {:ok, _} =
-             Cluster.call(c, Cadence.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
+             Cluster.call(c, Cadence.Data.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
 
     assert {:ok, owner} = Cluster.call(a, PartitionOwner, :lookup, [ns, spec.mission_id, key])
     admission = Cluster.call(a, MissionRuntime, :admission_name, [ns, spec.mission_id])
@@ -265,7 +270,7 @@ defmodule Cadence.RuntimeClusterTest do
     assert :ok = Cluster.call(b, GenServer, :stop, [owner])
 
     assert {:error, {:partition_fenced, 1}} =
-             Cluster.call(c, Cadence.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
+             Cluster.call(c, Cadence.Data.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
 
     coordinator = Cluster.call(a, MissionRuntime, :coordinator_name, [ns, spec.mission_id])
     old = Cluster.call(a, GenServer, :whereis, [coordinator])
@@ -277,7 +282,7 @@ defmodule Cadence.RuntimeClusterTest do
     end)
 
     assert {:error, {:partition_fenced, 1}} =
-             Cluster.call(c, Cadence.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
+             Cluster.call(c, Cadence.Data.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
 
     assert {:error, :partition_not_running} =
              Cluster.call(a, PartitionOwner, :lookup, [ns, spec.mission_id, key])
@@ -286,7 +291,7 @@ defmodule Cadence.RuntimeClusterTest do
     assert {:ok, %{generation: 2}} = Cluster.call(c, Missions, :apply, [ns, next])
 
     assert {:ok, %{generation: 2}} =
-             Cluster.call(a, Cadence.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
+             Cluster.call(a, Cadence.Data.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
   end
 
   test "concurrent mission starts wait for the globally named control unit to be ready", %{
@@ -295,7 +300,7 @@ defmodule Cadence.RuntimeClusterTest do
     spec: spec
   } do
     [a | _] = peers
-    assert :ok = Cluster.call(a, Cadence.Runtime, :stop_mission, [ns, spec.mission_id])
+    assert :ok = Cluster.call(a, Cadence.Data.Runtime, :stop_mission, [ns, spec.mission_id])
 
     results =
       Task.async_stream(

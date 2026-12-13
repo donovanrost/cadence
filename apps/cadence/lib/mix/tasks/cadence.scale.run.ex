@@ -32,8 +32,8 @@ defmodule Mix.Tasks.Cadence.Scale.Run do
     Cadence.Platform.EventBus,
     Cadence.Dashboards.RuntimeFactConsumer,
     Cadence.Dashboards.RuntimeCache,
-    Cadence.Runtime.CapabilityRegistry,
-    Cadence.Runtime.MissionCoordinator
+    Cadence.Data.Runtime.CapabilityRegistry,
+    Cadence.Data.Runtime.MissionCoordinator
   ]
 
   @doc "The mailbox modules watched by default (telemetry's #686 list)."

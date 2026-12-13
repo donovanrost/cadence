@@ -8,6 +8,7 @@ defmodule Cadence.MissionModelsTest do
   alias Cadence.Control.MissionModelPromotion
   alias Cadence.Control.MissionRuntimeReconciler
   alias Cadence.Control.Missions
+  alias Cadence.Data.Runtime
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModelCatalogNaming
@@ -15,7 +16,6 @@ defmodule Cadence.MissionModelsTest do
   alias Cadence.MissionModels
   alias Cadence.Platform.Accounts.User
   alias Cadence.Platform.Auth.Scope
-  alias Cadence.Runtime
 
   @organization_id "org-mission-models"
 

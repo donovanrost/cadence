@@ -1,4 +1,4 @@
-defmodule Cadence.Runtime.MissionModelSemanticRuntimeTest do
+defmodule Cadence.Data.Runtime.MissionModelSemanticRuntimeTest do
   use ExUnit.Case, async: false
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
@@ -11,13 +11,13 @@ defmodule Cadence.Runtime.MissionModelSemanticRuntimeTest do
     Reference
   }
 
+  alias Cadence.Data.Runtime.{MissionRuntimeSpec, ReplaySession}
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Runtime.{MissionRuntimeSpec, ReplaySession}
   alias Cadence.Telemetry.PacketDefinition
 
   setup do
-    if is_nil(Process.whereis(Cadence.Runtime.CapabilityRegistry)) do
-      start_supervised!({Cadence.Runtime.CapabilityRegistry, []})
+    if is_nil(Process.whereis(Cadence.Data.Runtime.CapabilityRegistry)) do
+      start_supervised!({Cadence.Data.Runtime.CapabilityRegistry, []})
     end
 
     :ok

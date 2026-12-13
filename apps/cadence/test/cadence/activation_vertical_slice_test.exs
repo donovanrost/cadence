@@ -7,6 +7,8 @@ defmodule Cadence.ActivationVerticalSliceTest do
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.MissionRuntimeReconciler
+  alias Cadence.Data.Runtime
+  alias Cadence.Data.Runtime.Missions, as: RuntimeMissions
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.MissionModelApproval
@@ -16,8 +18,6 @@ defmodule Cadence.ActivationVerticalSliceTest do
   alias Cadence.Platform.Accounts.User
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
-  alias Cadence.Runtime
-  alias Cadence.Runtime.Missions, as: RuntimeMissions
 
   setup do
     previous_governance = Application.get_env(:cadence, :activation_governance, [])

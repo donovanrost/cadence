@@ -3,8 +3,8 @@ defmodule Cadence.Commanding.VerifierTransportSignals do
   Normalizes transport runtime evidence into command-verifier input signals.
   """
 
+  alias Cadence.Data.Runtime.{TransportActionRequest, TransportCapabilityRecord}
   alias Cadence.Platform.Persistence.JsonDocument
-  alias Cadence.Runtime.{TransportActionRequest, TransportCapabilityRecord}
 
   @spec build([TransportCapabilityRecord.t()], [TransportActionRequest.t()]) :: [map()]
   def build(transport_capability_records, transport_action_requests)

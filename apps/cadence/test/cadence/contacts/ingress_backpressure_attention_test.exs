@@ -4,11 +4,11 @@ defmodule Cadence.Contacts.IngressBackpressureAttentionTest do
 
   alias Cadence.Applications.TelemetryDecomFixtures
   alias Cadence.Contacts.IngressBackpressureAttention, as: BackpressureAttention
+  alias Cadence.Data.ProcessNamespace
+  alias Cadence.Data.Runtime.IngressBackpressureMonitor, as: BackpressureMonitor
   alias Cadence.Ingress.ReceiveBackpressure
   alias Cadence.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.Reads.ActionQueue.AttentionItems
-  alias Cadence.Runtime.IngressBackpressureMonitor, as: BackpressureMonitor
-  alias Cadence.Runtime.ProcessNamespace
 
   setup do
     id = Integer.to_string(System.unique_integer([:positive]))
@@ -124,7 +124,7 @@ defmodule Cadence.Contacts.IngressBackpressureAttentionTest do
     on_exit(fn -> Enum.each(partitions, &resume/1) end)
 
     stop_supervised!(:journal)
-    assert [_still_listed] = Registry.lookup(Cadence.Runtime.Registry, journal_key(ctx))
+    assert [_still_listed] = Registry.lookup(Cadence.Data.Runtime.Registry, journal_key(ctx))
 
     :ok = BackpressureMonitor.sample_now()
     Enum.each(partitions, &resume/1)
@@ -261,7 +261,7 @@ defmodule Cadence.Contacts.IngressBackpressureAttentionTest do
 
   defp registry_partitions do
     for {_id, pid, _type, [Registry.Partition]} <-
-          Supervisor.which_children(Cadence.Runtime.Registry),
+          Supervisor.which_children(Cadence.Data.Runtime.Registry),
         is_pid(pid),
         do: pid
   end

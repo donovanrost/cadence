@@ -2,9 +2,9 @@ defmodule Cadence.CommandHistoryFixtures do
   @moduledoc false
   alias Cadence.Boundary.Ids
   alias Cadence.Dashboards.DataLinkResolverFixtures, as: DataFixtures
+  alias Cadence.Data.Runtime.TransportRecords
   alias Cadence.Platform.Repo
   alias Cadence.Reads.Telemetry
-  alias Cadence.Runtime.TransportRecords
   alias Cadence.Telemetry.SampleRecords
 
   def sample!(c, value \\ 18_446_744_073_709_551_615) do

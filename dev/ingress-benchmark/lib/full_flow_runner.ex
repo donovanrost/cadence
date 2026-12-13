@@ -5,6 +5,8 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact}
+  alias Cadence.Data.Runtime
+  alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.IngressBenchmark.{EphemeralIngressArchive, EphemeralProtocolRecordArchive}
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Missions.Mission
@@ -12,8 +14,6 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
   alias Cadence.Platform.Organizations.Organization
   alias Cadence.Platform.Repo
   alias Cadence.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
-  alias Cadence.Runtime
-  alias Cadence.Runtime.MissionRuntimeSpec
   alias Cadence.Spacecraft
   alias Cadence.Telemetry.Profiler
   alias CadenceSimulator.IngressBenchmark.{Manifest, Preflight}
@@ -367,7 +367,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
         metadata: %{"source" => "ingress_benchmark"}
       })
 
-    {:ok, _generation} = Cadence.Runtime.Missions.apply(runtime_spec)
+    {:ok, _generation} = Cadence.Data.Runtime.Missions.apply(runtime_spec)
 
     realized_contact =
       RealizedContact.new(%{

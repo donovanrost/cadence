@@ -14,10 +14,11 @@ defmodule Cadence.RelayMissionFixture do
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Configuration
   alias Cadence.Control.MissionRuntime, as: ControlMissionRuntime
+  alias Cadence.Data.Runtime
+  alias Cadence.Data.Runtime.MissionCoordinator
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Platform.Missions
-  alias Cadence.Runtime.MissionCoordinator
   alias Cadence.SourceEndpoints
   alias Cadence.SpacecraftStore
 
@@ -133,7 +134,7 @@ defmodule Cadence.RelayMissionFixture do
 
     readmit!(c)
 
-    ExUnit.Callbacks.on_exit(fn -> Cadence.Runtime.stop_mission(mid) end)
+    ExUnit.Callbacks.on_exit(fn -> Runtime.stop_mission(mid) end)
     Map.put(c, :profile, profile)
   end
 

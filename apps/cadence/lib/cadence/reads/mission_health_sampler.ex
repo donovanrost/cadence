@@ -12,8 +12,8 @@ defmodule Cadence.Reads.MissionHealthSampler do
   alias Cadence.Contacts
   alias Cadence.Contacts.{RealizedContact, ScheduledContact}
   alias Cadence.Control.MissionRuntimeGauges
+  alias Cadence.Data.Runtime
   alias Cadence.Platform.Observability.Metrics.Reporter
-  alias Cadence.Runtime
   alias Cadence.Telemetry.CurrentValueStore
 
   @default_freshness_grace_seconds 30

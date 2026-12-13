@@ -2,13 +2,14 @@ defmodule Cadence.ProcessTelemetryIngressTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
+  alias Cadence.Data.Runtime
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
 
   setup do
-    on_exit(fn -> Cadence.Runtime.stop_mission("mission-alpha") end)
+    on_exit(fn -> Runtime.stop_mission("mission-alpha") end)
 
     spacecraft =
       Spacecraft.new(%{

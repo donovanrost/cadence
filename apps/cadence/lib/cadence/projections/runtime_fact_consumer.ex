@@ -7,11 +7,7 @@ defmodule Cadence.Projections.RuntimeFactConsumer do
   alias Cadence.Platform.Repo
   alias Cadence.Projections.MissionEvents
 
-  alias Cadence.Runtime.{
-    DownlinkRecordsPersisted,
-    Facts,
-    ManagedRecordsPersisted
-  }
+  alias Cadence.Data.Runtime.{DownlinkRecordsPersisted, Facts, ManagedRecordsPersisted}
 
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do

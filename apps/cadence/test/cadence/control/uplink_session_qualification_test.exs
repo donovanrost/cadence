@@ -3,8 +3,8 @@ defmodule Cadence.Control.UplinkSessionQualificationTest do
 
   alias Cadence.Contacts.RealizedContact
   alias Cadence.Control.UplinkSessionQualification, as: Policy
+  alias Cadence.Data.Runtime.SessionReadiness
   alias Cadence.ProviderChangeFixtures
-  alias Cadence.Runtime.SessionReadiness
   alias Ecto.Adapters.SQL.Sandbox
 
   @key "provider-secret"

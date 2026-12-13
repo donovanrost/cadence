@@ -19,12 +19,12 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.{Configuration, ConfigurationRollback, ModelApprovalGate}
   alias Cadence.Control.MissionRuntime, as: ControlMissionRuntime
+  alias Cadence.Data.Runtime.{MissionCoordinator, MissionRuntimeSpec}
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModels.TelemetryProjection
   alias Cadence.Reads.Readiness
-  alias Cadence.Runtime.{MissionCoordinator, MissionRuntimeSpec}
   alias Cadence.Semantics.MissionModelPlanDecoder
   alias Cadence.SourceEndpoints
   alias Cadence.Telemetry.PacketDefinition

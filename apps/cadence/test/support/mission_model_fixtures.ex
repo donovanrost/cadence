@@ -6,12 +6,12 @@ defmodule Cadence.MissionModelFixtures do
   alias Cadence.Control.MissionModelPromotion
   alias Cadence.Control.MissionRuntimeReconciler
   alias Cadence.Control.Missions, as: ControlMissions
+  alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModels
   alias Cadence.MissionModels.Comparison
   alias Cadence.Reads.MissionModels.ActiveBasis
-  alias Cadence.Runtime.MissionRuntimeSpec
 
   @doc """
   The comparison baseline most tests want: the mission's active revision, or nil when none is

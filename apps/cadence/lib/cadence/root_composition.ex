@@ -11,13 +11,13 @@ defmodule Cadence.RootComposition do
   alias Cadence.Commanding.ProcessNamespace, as: CommandProcessNamespace
   alias Cadence.Control.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.Dashboards.{RuntimeCache, RuntimeComposition, SourceCircuitBreaker}
+  alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
+  alias Cadence.Data.Runtime.{IngressArchiveConsumer, Persistence}
   alias Cadence.IngressArchive
   alias Cadence.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.Platform.Observability
   alias Cadence.Protocol.RecordArchive
   alias Cadence.Reads.MissionHealthSampler
-  alias Cadence.Runtime.{IngressArchiveConsumer, Persistence}
-  alias Cadence.Runtime.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.Telemetry.{CurrentValueStore, HistoryStore, Storage}
 
   @enforce_keys [
@@ -232,7 +232,7 @@ defmodule Cadence.RootComposition do
       runtime_process_namespace: runtime_process_namespace,
       runtime_cluster: Keyword.get(opts, :runtime_cluster),
       uplink_session_policy:
-        Keyword.get(opts, :uplink_session_policy, Cadence.Runtime.SessionQualification),
+        Keyword.get(opts, :uplink_session_policy, Cadence.Data.Runtime.SessionQualification),
       control_process_namespace: control_process_namespace,
       command_process_namespace: command_process_namespace,
       projections_supervisor_name:
@@ -369,7 +369,7 @@ defmodule Cadence.RootComposition do
         Application.get_env(
           :cadence,
           :uplink_session_policy,
-          Cadence.Runtime.SessionQualification
+          Cadence.Data.Runtime.SessionQualification
         ),
       event_bus: event_bus,
       event_bus_child_opts: Application.get_env(:cadence, :event_bus, []),

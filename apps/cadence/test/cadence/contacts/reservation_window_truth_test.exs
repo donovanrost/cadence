@@ -12,6 +12,7 @@ defmodule Cadence.Contacts.ReservationWindowTruthTest do
   alias Cadence.Contacts
   alias Cadence.Contacts.{ContactStore, ProviderReservations, ScheduledContactRevisions}
   alias Cadence.Control.Providers.MissionProviderWrites
+  alias Cadence.Data.Runtime
   alias Cadence.ProviderChangeFixtures, as: Fixtures
 
   describe "an effective provider shift" do
@@ -194,7 +195,7 @@ defmodule Cadence.Contacts.ReservationWindowTruthTest do
         []
       )
 
-    _ = Cadence.Runtime.terminate_realized_contact(c.mission_id, realized.realized_contact_id)
+    _ = Runtime.terminate_realized_contact(c.mission_id, realized.realized_contact_id)
     {:ok, realized} = ContactStore.update_realized_lifecycle(realized, :active, %{})
     realized
   end

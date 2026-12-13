@@ -1,9 +1,9 @@
-defmodule Cadence.Runtime.PartitionOwner.MonitoringSeedTest do
+defmodule Cadence.Data.Runtime.PartitionOwner.MonitoringSeedTest do
   @moduledoc "The seed reads the mission's active alarm states for the plan's policies."
   use Cadence.DataCase, async: true
 
-  alias Cadence.Runtime.PartitionKey
-  alias Cadence.Runtime.PartitionOwner.MonitoringSeed
+  alias Cadence.Data.Runtime.PartitionKey
+  alias Cadence.Data.Runtime.PartitionOwner.MonitoringSeed
   alias Cadence.SemanticObservations.LatestAlarmStateRow
   alias Cadence.Semantics.{MonitoringPlan, Scope, State}
 

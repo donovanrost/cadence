@@ -8,9 +8,9 @@ defmodule Cadence.Dashboards.Sources.OperationalObservablesReplayIntegrationTest
   alias Cadence.Dashboards.{Frame, SourceResult}
 
   alias Cadence.Dashboards.Sources.OperationalObservables
+  alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
-  alias Cadence.Runtime.Contracts.OperationalEvents, as: TransportEvents
 
   setup do
     organization_id =

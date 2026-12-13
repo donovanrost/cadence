@@ -1,9 +1,9 @@
 defmodule Cadence.Dev.ReflectOrbital.LiveContacts do
   @moduledoc "Continuous local downlinks for Earendil demos and scale runs."
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact, ScheduledContact}
+  alias Cadence.Data.Runtime
+  alias Cadence.Data.Runtime.MissionRuntime
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
-  alias Cadence.Runtime
-  alias Cadence.Runtime.MissionRuntime
   alias Cadence.SemanticRuntime.Terms
 
   def run(duration_seconds, scids \\ Enum.to_list(1..10), opts \\ [])
@@ -44,7 +44,7 @@ defmodule Cadence.Dev.ReflectOrbital.LiveContacts do
 
       # Recover the decoder before the short path-snapshot call. A coordinator
       # replaying saved telemetry cannot answer that call within five seconds.
-      partition = %Cadence.Runtime.PartitionKey{
+      partition = %Cadence.Data.Runtime.PartitionKey{
         affinity: :source_endpoint,
         value: "spacecraft_runtime:#{craft.spacecraft_id}"
       }

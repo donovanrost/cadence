@@ -3,9 +3,9 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
 
   @moduletag :integration
 
+  alias Cadence.Data.Runtime
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
-  alias Cadence.Runtime
 
   alias Cadence.Catalog.Artifact
   alias Cadence.Commanding.CommandRequest

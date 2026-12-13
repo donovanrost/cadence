@@ -172,19 +172,19 @@ defmodule Cadence.Platform.Architecture.LegacyRowLedger do
        "lib/cadence/runtime/downlink_records/"
      ],
      [
-       "lib/cadence/runtime/downlink_records.ex",
+       "lib/cadence/data/runtime/downlink_records.ex",
        "lib/cadence/runtime/downlink_records/"
      ]},
     {[
        "lib/cadence/runtime/managed_records/"
      ],
      [
-       "lib/cadence/runtime/managed_records.ex",
+       "lib/cadence/data/runtime/managed_records.ex",
        "lib/cadence/runtime/managed_records/"
      ]},
     {["lib/cadence/runtime/transport_records/"],
      [
-       "lib/cadence/runtime/transport_records.ex",
+       "lib/cadence/data/runtime/transport_records.ex",
        "lib/cadence/runtime/transport_records/"
      ]}
   ]

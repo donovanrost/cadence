@@ -5,9 +5,9 @@ defmodule Cadence.CommandingTest do
 
   import Ecto.Query
 
+  alias Cadence.Data.Runtime
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
-  alias Cadence.Runtime
 
   alias Cadence.Catalog.Artifact
   alias CCSDS.SpacePacket.Codec, as: SpacePacketCodec
@@ -35,11 +35,11 @@ defmodule Cadence.CommandingTest do
     TransportBinding
   }
 
+  alias Cadence.Data.Runtime.TransportRecords
+  alias Cadence.Data.Runtime.TransportRecords.TransportActionRequestRow
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.Repo
-  alias Cadence.Runtime.TransportRecords
-  alias Cadence.Runtime.TransportRecords.TransportActionRequestRow
   alias Cadence.SessionTestSupport
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
@@ -366,7 +366,7 @@ defmodule Cadence.CommandingTest do
     assert {:error, :timeout} = :gen_tcp.recv(socket, 0, 25)
 
     assert :ok =
-             Cadence.Runtime.stop_realized_contact_sync(@mission_id, contact.realized_contact_id)
+             Runtime.stop_realized_contact_sync(@mission_id, contact.realized_contact_id)
   end
 
   test "delivers framed uplink bytes through the configured tcp provider adapter", %{
@@ -429,7 +429,7 @@ defmodule Cadence.CommandingTest do
 
     on_exit(fn ->
       :ok =
-        Cadence.Runtime.stop_realized_contact_sync(
+        Runtime.stop_realized_contact_sync(
           realized_contact.mission_id,
           realized_contact.realized_contact_id
         )
@@ -478,7 +478,7 @@ defmodule Cadence.CommandingTest do
     assert provider_request_row.request_document["payload_count"] == 1
 
     assert :ok =
-             Cadence.Runtime.stop_realized_contact_sync(
+             Runtime.stop_realized_contact_sync(
                realized_contact.mission_id,
                realized_contact.realized_contact_id
              )
@@ -545,7 +545,7 @@ defmodule Cadence.CommandingTest do
 
     on_exit(fn ->
       :ok =
-        Cadence.Runtime.stop_realized_contact_sync(
+        Runtime.stop_realized_contact_sync(
           realized_contact.mission_id,
           realized_contact.realized_contact_id
         )

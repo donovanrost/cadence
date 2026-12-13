@@ -13,10 +13,10 @@ defmodule Cadence.Governance.BindingSetStorageTest do
   import Ecto.Query
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
+  alias Cadence.Data.Runtime.{BindingSetIndex, PartitionKey}
   alias Cadence.Governance
   alias Cadence.Governance.{BindingSetRow, CapabilityInstanceRow}
   alias Cadence.Governance.Persistence, as: GovernancePersistence
-  alias Cadence.Runtime.{BindingSetIndex, PartitionKey}
   alias Cadence.Telemetry.PacketDefinition
   alias Cadence.TestSupport.{BindingFleet, BindingSetEquivalence}
 

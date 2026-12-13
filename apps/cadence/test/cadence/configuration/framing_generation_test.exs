@@ -7,11 +7,11 @@ defmodule Cadence.Configuration.FramingGenerationTest do
   alias Cadence.Comms.{RoutingRule, RoutingRuleStore, TransportStore}
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.{Configuration, ConfigurationRollback}
+  alias Cadence.Data.Runtime.SourceRuntimeBases
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Platform.ConfigurationSettings
   alias Cadence.Platform.Missions
-  alias Cadence.Runtime.SourceRuntimeBases
 
   setup do
     org = "org-framing-#{System.unique_integer([:positive])}"
@@ -54,7 +54,7 @@ defmodule Cadence.Configuration.FramingGenerationTest do
     assert [_] =
              RequestSpacecraft.ids(c.org, c.mission.mission_id, active.metadata)
 
-    assert {:ok, spec} = Cadence.Runtime.Missions.applied_spec(c.mission.mission_id)
+    assert {:ok, spec} = Cadence.Data.Runtime.Missions.applied_spec(c.mission.mission_id)
     [source | _] = entry["source_endpoint_ids"]
 
     assert {:ok, %{framing: %{"frame_size" => 1279}}} =

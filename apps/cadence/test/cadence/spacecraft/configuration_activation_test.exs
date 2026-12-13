@@ -9,6 +9,10 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
   alias Cadence.Control.ModelApprovalGate
   alias Cadence.Control.SpacecraftConfiguration
   alias Cadence.Control.SpacecraftModelBindings
+  alias Cadence.Data.Runtime.MissionRuntimeSpec
+  alias Cadence.Data.Runtime.Missions, as: RuntimeMissions
+  alias Cadence.Data.Runtime.PartitionKey
+  alias Cadence.Data.Runtime.SourceRuntimeBases
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.MissionModelApproval
@@ -16,10 +20,6 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.Missions
   alias Cadence.Reads.Spacecraft.Configuration, as: ConfigurationRead
-  alias Cadence.Runtime.MissionRuntimeSpec
-  alias Cadence.Runtime.Missions, as: RuntimeMissions
-  alias Cadence.Runtime.PartitionKey
-  alias Cadence.Runtime.SourceRuntimeBases
   alias Cadence.SpacecraftStore
 
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures

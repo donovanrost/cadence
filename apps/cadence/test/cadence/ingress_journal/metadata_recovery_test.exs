@@ -63,7 +63,7 @@ defmodule Cadence.IngressJournal.MetadataRecoveryTest do
     [
       name:
         {:via, Registry,
-         {Cadence.Runtime.Registry, {:journal_metadata_test, provider_binding_id}}},
+         {Cadence.Data.Runtime.Registry, {:journal_metadata_test, provider_binding_id}}},
       mission_id: "mission-metadata",
       realized_contact_id: "contact-metadata",
       path_id: "path-metadata",

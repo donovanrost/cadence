@@ -15,9 +15,10 @@ defmodule Cadence.Contacts.ContactStartFailureTest do
       {wrap({:tcp_provider_connect_failed, "p", :econnrefused}), {"connect_failed", "p"}},
       {:no_active_binding_set, {"no_runtime_spec", nil}},
       {{:mission_runtime_spec_mismatch, :binding_set_identity}, {"no_runtime_spec", nil}},
-      {{:shutdown, {:failed_to_start_child, Cadence.Runtime.TransportRuntime, :boom}},
+      {{:shutdown, {:failed_to_start_child, Cadence.Data.Runtime.TransportRuntime, :boom}},
        {"uplink_session_failed", nil}},
-      {{:shutdown, {:failed_to_start_child, Cadence.Runtime.IngressPersistenceProjector, :boom}},
+      {{:shutdown,
+        {:failed_to_start_child, Cadence.Data.Runtime.IngressPersistenceProjector, :boom}},
        {"ingress_pipeline_failed", nil}},
       {{:listen_endpoint_claimed, %{port: 5012, provider_binding_id: "b"}},
        {"listen_endpoint_claimed", "b"}},
@@ -92,7 +93,7 @@ defmodule Cadence.Contacts.ContactStartFailureTest do
   end
 
   defp wrap(cause),
-    do: {:shutdown, {:failed_to_start_child, Cadence.Runtime.PathCoordinator, cause}}
+    do: {:shutdown, {:failed_to_start_child, Cadence.Data.Runtime.PathCoordinator, cause}}
 
   defp contact(metadata),
     do:

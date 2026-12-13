@@ -1,4 +1,4 @@
-defmodule Cadence.Runtime.ManagedActionRequestReplayE2ETest do
+defmodule Cadence.Data.Runtime.ManagedActionRequestReplayE2ETest do
   @moduledoc """
   DECISIONS #99 for managed action requests, end to end (lead 11-17, R3). A live partition runs a
   packet counter that asks for a flush timer on the first packet it handles. The same journal
@@ -19,11 +19,11 @@ defmodule Cadence.Runtime.ManagedActionRequestReplayE2ETest do
     CapabilityInstance
   }
 
+  alias Cadence.Data.Runtime
+  alias Cadence.Data.Runtime.ManagedRecords.{ManagedActionRequestRow, ManagedCapabilityRecordRow}
+  alias Cadence.Data.Runtime.{PartitionKey, PartitionOwner}
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.ReplayId
-  alias Cadence.Runtime
-  alias Cadence.Runtime.ManagedRecords.{ManagedActionRequestRow, ManagedCapabilityRecordRow}
-  alias Cadence.Runtime.{PartitionKey, PartitionOwner}
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
   alias CCSDS.Core.SDUOctets

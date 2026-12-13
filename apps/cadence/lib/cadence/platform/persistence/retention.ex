@@ -40,7 +40,7 @@ defmodule Cadence.Platform.Persistence.Retention do
   **The replay horizon** is the longest window a journal stream can still be replayed from: the
   longest of the ingress archive's, the protocol archive's and the journal's own retention
   (`:ingress_journal`'s `completed_stream_retention_ms`, 72 h), plus the margin. A partition
-  stream key may only be deleted after it (`Cadence.Runtime.PartitionStreamKeys.Retention`),
+  stream key may only be deleted after it (`Cadence.Data.Runtime.PartitionStreamKeys.Retention`),
   because a replay of a stream whose key was deleted would allocate a new ordinal and give its
   effects new ids. It is computed from these same settings, never a separate number.
   """

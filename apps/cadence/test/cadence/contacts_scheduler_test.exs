@@ -4,7 +4,7 @@ defmodule Cadence.ContactsSchedulerTest do
   alias Cadence.Contacts
   alias Cadence.Contacts.{Path, RealizedContact, ScheduledContact, TransportBinding}
   alias Cadence.Contacts.Scheduler
-  alias Cadence.Runtime
+  alias Cadence.Data.Runtime
 
   @scheduler_event_prefix [:cadence, :contacts, :scheduler]
   @scheduler_events [

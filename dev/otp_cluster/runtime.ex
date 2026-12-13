@@ -1,7 +1,10 @@
 defmodule Cadence.OTPClusterSpike.Runtime do
   @moduledoc false
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Runtime.{MissionRuntime, MissionRuntimeSpec, ProcessNamespace}
+  alias Cadence.Data.ProcessNamespace
+  alias Cadence.Data.Runtime
+  alias Cadence.Data.Runtime.{MissionRuntime, MissionRuntimeSpec}
+  alias Cadence.Data.Runtime.Supervisor
 
   def namespace do
     ProcessNamespace.new!(
@@ -14,7 +17,7 @@ defmodule Cadence.OTPClusterSpike.Runtime do
 
   def boot(hosts) do
     {:ok, pid} =
-      Cadence.Runtime.Supervisor.start_link(
+      Supervisor.start_link(
         process_namespace: namespace(),
         resource_children: [],
         profiler: :disabled,
@@ -59,7 +62,7 @@ defmodule Cadence.OTPClusterSpike.Runtime do
     {:ok, holder} = Agent.start(fn -> nil end)
 
     spawn(fn ->
-      result = Cadence.Runtime.partition_snapshot(namespace, "cluster-mission", key)
+      result = Runtime.partition_snapshot(namespace, "cluster-mission", key)
       Agent.update(holder, fn _ -> result end)
     end)
 

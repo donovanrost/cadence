@@ -6,6 +6,10 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalEventsTest do
   alias Cadence.Contacts.ScheduledContact
   alias Cadence.Dashboards.Contracts.OperationalEvents, as: DashboardEvents
   alias Cadence.Dashboards.{DataLink, DataLinkResolver}
+  alias Cadence.Data.Runtime.Contracts.ManagedOperationalEvents, as: ManagedEvents
+  alias Cadence.Data.Runtime.Contracts.ObservableOperationalEvents
+  alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents
+  alias Cadence.Data.Runtime.{ManagedActionRequest, ManagedCapabilityRecord}
   alias Cadence.DataSources.Contracts.SourceStateEvents
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
@@ -14,10 +18,6 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalEventsTest do
   alias Cadence.Projections.MissionEvents
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
   alias Cadence.Reads.OperationalIntervals.SourceHealth, as: SourceHealthIntervals
-  alias Cadence.Runtime.Contracts.ManagedOperationalEvents, as: ManagedEvents
-  alias Cadence.Runtime.Contracts.ObservableOperationalEvents
-  alias Cadence.Runtime.Contracts.OperationalEvents, as: TransportEvents
-  alias Cadence.Runtime.{ManagedActionRequest, ManagedCapabilityRecord}
 
   test "resolves mission event and contact links" do
     organization_id = "org-resolver-events"

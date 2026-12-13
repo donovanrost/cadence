@@ -1,4 +1,4 @@
-defmodule Cadence.Runtime.MonitoringReplayIdsE2ETest do
+defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
   @moduledoc """
   DECISIONS #99, the end-to-end test (lead 11-17: required before #99's restart). A live mission
   runtime with a catalog limit takes journal-positioned TM frames; the limit fires and the alarm
@@ -21,19 +21,21 @@ defmodule Cadence.Runtime.MonitoringReplayIdsE2ETest do
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Configuration
   alias Cadence.Control.MissionRuntime, as: ControlMissionRuntime
+  alias Cadence.Data.Runtime
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Platform.Missions
   alias Cadence.Platform.ReplayId
 
-  alias Cadence.Runtime.{
+  alias Cadence.Data.ProcessNamespace
+
+  alias Cadence.Data.Runtime.{
     MissionCoordinator,
     MonitoringPlanCache,
     PartitionKey,
     PartitionOwner,
-    Persistence,
-    ProcessNamespace
+    Persistence
   }
 
   alias CCSDS.Core.SDUOctets
@@ -97,7 +99,7 @@ defmodule Cadence.Runtime.MonitoringReplayIdsE2ETest do
 
     readmit!(c)
 
-    on_exit(fn -> Cadence.Runtime.stop_mission(mid) end)
+    on_exit(fn -> Runtime.stop_mission(mid) end)
     c
   end
 

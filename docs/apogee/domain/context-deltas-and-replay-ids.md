@@ -215,7 +215,7 @@ bytes are `pg_column_size`. Figures are means of the per-run figures: 6 built ru
 limits on two parameters (the end-to-end test's setup): 10 warm-up frames, then 1,000 timed frames
 per run. Both limits flap on every frame (two raises, then two clears), so a run writes 1,010
 episodes and 2,020 events, two transitions per frame: the worst case. Decode-to-commit is the wall
-time of `Cadence.Runtime.process_telemetry_ingress/1` plus the projector's
+time of `Cadence.Data.Runtime.process_telemetry_ingress/1` plus the projector's
 `Persistence.persist_semantic_processing_results/1`, made synchronously, per frame.
 
 | | Base | Built | Delta |

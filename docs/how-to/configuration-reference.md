@@ -88,7 +88,7 @@ These are controlled through:
 - `:start_background_jobs`
 
 `:contact_scheduler` controls mission-scoped schedulers started under
-`Cadence.Runtime.MissionRuntime`.
+`Cadence.Data.Runtime.MissionRuntime`.
 
 Mission schedulers emit `[:cadence, :contacts, :scheduler, event]` telemetry
 for `:notification`, `:projection_rebuild`, `:timer_scheduled`,

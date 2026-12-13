@@ -11,9 +11,9 @@ defmodule Cadence.Control.UplinkReadinessTest do
   alias Cadence.Control.Commanding.GroupSubmission
   alias Cadence.Control.{UplinkQualification, UplinkReadiness}
   alias Cadence.Control.UplinkReadiness.{Attention, Groups}
+  alias Cadence.Data.ProcessNamespace
   alias Cadence.GroundNetworks.ProviderAudit
   alias Cadence.Platform.Persistence.JsonDocument
-  alias Cadence.Runtime.ProcessNamespace
 
   defmodule FakeDriver do
     @moduledoc false
