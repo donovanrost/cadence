@@ -7,8 +7,8 @@ defmodule Cadence.Reads.PassRow do
   (L15). Fields the controller or `Cadence.Reads.PassGeometry` fill start as `nil`.
   """
 
+  alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.Contracts.ProviderReservation
-  alias Cadence.Control.Contacts.UplinkLegs
   alias Cadence.Management.Comms.StationRefs
 
   @provider_booked [:confirmed, :active, :completed]
@@ -134,7 +134,7 @@ defmodule Cadence.Reads.PassRow do
   defp uplink_confirmed(%ProviderReservation{} = reservation) do
     if is_map(get_in(reservation.request_document || %{}, ["uplink"])) do
       get_in(reservation.provider_confirmed_snapshot_document || %{}, ["uplink", "status"]) ==
-        "included" and not UplinkLegs.dropped?(reservation)
+        "included" and not Contacts.uplink_leg_dropped?(reservation)
     end
   end
 

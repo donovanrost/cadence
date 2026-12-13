@@ -25,7 +25,7 @@ defmodule Cadence.Reads.IngressBackpressureAttention do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.{ContactStore, JournalReclaim}
+  alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Data.Runtime.Ingress, as: RuntimeIngress
@@ -234,7 +234,7 @@ defmodule Cadence.Reads.IngressBackpressureAttention do
     with "settled" <- settlement["state"],
          nil <- settlement["journal_disk"],
          {:ok, settled_at, _offset} <- DateTime.from_iso8601(settlement["settled_at"] || "") do
-      kept_until = DateTime.add(settled_at, JournalReclaim.retention_ms(), :millisecond)
+      kept_until = DateTime.add(settled_at, Contacts.journal_retention_ms(), :millisecond)
       {"kept", DateTime.truncate(kept_until, :second)}
     else
       _storing -> {"storing", nil}
@@ -270,7 +270,7 @@ defmodule Cadence.Reads.IngressBackpressureAttention do
       |> Enum.map(fn {_mission, contact, _binding} -> contact end)
       |> Enum.uniq()
       |> Enum.flat_map(fn id ->
-        case ContactStore.fetch_realized(org, mission, id) do
+        case Contacts.fetch_realized_contact(org, mission, id) do
           {:ok, %RealizedContact{} = contact} -> [{id, contact}]
           _missing -> []
         end

@@ -9,7 +9,6 @@ defmodule Cadence.Reads.PassReview do
   passes count as missed on the strip.
   """
 
-  alias Cadence.Control.Contacts.PassResults
   alias Cadence.Control.ProviderCursors
   alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.Providers
@@ -319,7 +318,7 @@ defmodule Cadence.Reads.PassReview do
     cursors = org |> ProviderCursors.list() |> Enum.group_by(& &1.provider_account_id)
 
     org
-    |> PassResults.freshness(mission_id)
+    |> PassResultsQueries.freshness(mission_id)
     |> Enum.filter(&(&1.provider_id in provider_ids or &1.pending_reports > 0))
     |> Enum.map(fn entry ->
       account = get_in(providers, [entry.provider_id, :account_id])

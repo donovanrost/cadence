@@ -17,7 +17,7 @@ defmodule Cadence.Reads.ScidMismatchAttention do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.{ContactStore, ScidMismatch}
+  alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
@@ -79,7 +79,7 @@ defmodule Cadence.Reads.ScidMismatchAttention do
     with {:ok, actor} <- actor(scope, mission),
          {:ok, contact} <- fetch_open(scope.organization_id, mission, id, now),
          {:ok, updated} <-
-           ContactStore.update_realized_lifecycle(contact, contact.lifecycle_state, %{
+           Contacts.update_realized_contact_lifecycle(contact, contact.lifecycle_state, %{
              @ack_key => %{
                "acknowledged_at" => DateTime.to_iso8601(now),
                "acknowledged_by" => actor
@@ -166,7 +166,7 @@ defmodule Cadence.Reads.ScidMismatchAttention do
   defp actor(%Scope{}, _mission), do: {:error, :forbidden}
 
   defp fetch_open(org, mission, id, now) do
-    with {:ok, %RealizedContact{} = contact} <- ContactStore.fetch_realized(org, mission, id),
+    with {:ok, %RealizedContact{} = contact} <- Contacts.fetch_realized_contact(org, mission, id),
          true <- raised?(contact) and open?(contact, now) do
       {:ok, contact}
     else
@@ -174,7 +174,8 @@ defmodule Cadence.Reads.ScidMismatchAttention do
     end
   end
 
-  defp raised?(contact), do: contact |> ScidMismatch.entries() |> ScidMismatch.most?()
+  defp raised?(contact),
+    do: contact |> Contacts.scid_mismatch_entries() |> Contacts.scid_mismatch_most?()
 
   defp open_contacts(org, mission, now) do
     org
@@ -210,7 +211,7 @@ defmodule Cadence.Reads.ScidMismatchAttention do
   end
 
   defp item(%RealizedContact{} = contact, reservation) do
-    entries = ScidMismatch.entries(contact)
+    entries = Contacts.scid_mismatch_entries(contact)
 
     %{
       id: contact.realized_contact_id,

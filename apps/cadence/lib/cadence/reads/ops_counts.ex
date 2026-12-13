@@ -9,9 +9,9 @@ defmodule Cadence.Reads.OpsCounts do
   """
 
   alias Cadence.Control.Alarms
-  alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Reads.Contacts.ProviderReservations
 
   alias Cadence.Reads.{
     Attention,

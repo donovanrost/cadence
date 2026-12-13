@@ -13,7 +13,7 @@ defmodule Cadence.Reads.PlanMeasures do
     offer) among passes not yet sent to the provider, overall and per provider.
   """
 
-  alias Cadence.Control.Contacts.UplinkLegs
+  alias Cadence.Control.Contacts
   alias Cadence.Management.ContactPlanning.ContactGaps
   alias Cadence.Management.ContactPlanning.Contracts.ContactOpportunitySnapshot
 
@@ -78,7 +78,7 @@ defmodule Cadence.Reads.PlanMeasures do
   @spec uplink_passes_by_spacecraft(binary(), binary(), [ContactOpportunitySnapshot.t()]) :: map()
   def uplink_passes_by_spacecraft(organization_id, mission_id, passes) do
     keys = Enum.map(passes, &leg_key/1)
-    eligible = UplinkLegs.booking_keys(organization_id, mission_id, keys)
+    eligible = Contacts.uplink_booking_keys(organization_id, mission_id, keys)
 
     keys |> Enum.filter(&MapSet.member?(eligible, &1)) |> Enum.frequencies_by(&elem(&1, 0))
   end

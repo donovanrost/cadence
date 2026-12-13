@@ -19,10 +19,9 @@ defmodule Cadence.Reads.PassListenerOverlap do
   counts.
   """
 
-  alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Reads.Contacts.{ListenerOverlap, OverlappingContacts}
+  alias Cadence.Reads.Contacts.{ListenerOverlap, OverlappingContacts, PassWindows}
   alias Cadence.Reads.EventContacts
 
   @margin_s 12 * 3600
@@ -168,7 +167,7 @@ defmodule Cadence.Reads.PassListenerOverlap do
     ids = MapSet.new(snapshots, & &1.contact_opportunity_snapshot_id)
 
     {reservations, _truncated} =
-      ProviderReservations.list_in_window(org, mission, from, to, limit: @max_contacts)
+      PassWindows.reservations(org, mission, from, to, limit: @max_contacts)
 
     own = own_booking_ids(reservations, ids)
 

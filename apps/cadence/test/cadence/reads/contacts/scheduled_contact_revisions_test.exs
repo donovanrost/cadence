@@ -1,8 +1,9 @@
-defmodule Cadence.Control.Contacts.ScheduledContactReviewPagesTest do
+defmodule Cadence.Reads.Contacts.ScheduledContactRevisionsTest do
   use Cadence.DataCase, async: false
-  alias Cadence.Control.Contacts.{ScheduledContactRevision, ScheduledContactRevisions}
+  alias Cadence.Control.Contacts.ScheduledContactRevision
   alias Cadence.Control.Contacts.Store.ScheduledContactRevisionRow
   alias Cadence.ProviderChangeFixtures, as: Fixtures
+  alias Cadence.Reads.Contacts.ScheduledContactRevisions
 
   test "scoped immutable history seeks behind the reviewed revision without page drift" do
     c = Fixtures.setup_contact()

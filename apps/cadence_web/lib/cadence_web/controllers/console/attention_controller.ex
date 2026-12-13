@@ -8,7 +8,6 @@ defmodule CadenceWeb.Console.AttentionController do
   use CadenceWeb, :controller
 
   alias Cadence.Control.Commanding.Groups.ExpiredGroupAttention
-  alias Cadence.Control.Contacts.BookingResolutions.Attention, as: PassResolutions
 
   alias Cadence.Reads.{
     ArchiveQuarantineAttention,
@@ -16,6 +15,7 @@ defmodule CadenceWeb.Console.AttentionController do
     ContactStartAttention,
     IngressBackpressureAttention,
     JobOutcomeUnknownAttention,
+    PassResolutionAttention,
     ScidMismatchAttention
   }
 
@@ -152,7 +152,7 @@ defmodule CadenceWeb.Console.AttentionController do
   defp respond_retry(conn, result), do: respond(conn, result)
 
   # Sources with operator actions. contact_settlement: only a lost item can be acknowledged.
-  defp source("pass_resolution"), do: {:ok, PassResolutions}
+  defp source("pass_resolution"), do: {:ok, PassResolutionAttention}
   defp source("contact_settlement"), do: {:ok, ContactSettlementAttention}
   # U45: only a missed pass can be marked as seen (acknowledge); there's nothing to resolve.
   defp source("contact_start"), do: {:ok, ContactStartAttention}

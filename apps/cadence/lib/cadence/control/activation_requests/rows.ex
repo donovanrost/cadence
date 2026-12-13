@@ -2,7 +2,7 @@ defmodule Cadence.Control.ActivationRequests.Rows do
   @moduledoc """
   Activation request rows for the console (L10, activations.md `<row>`): what it activates
   (`Description`), who asked and when, its state and latest decision, its execution in the console's
-  words (`ApplyAttention.execution_view/2`, the same sentences as the Now item) and whether the viewer
+  words (`ExecutionView.execution_view/2`, the same sentences as the Now item) and whether the viewer
   may decide it. `detail/3` adds server-made facts and the decom comparison report.
   """
 

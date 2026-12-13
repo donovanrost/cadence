@@ -6,7 +6,10 @@ defmodule Cadence.Reads.OffPlanBookingEvents do
   `Cadence.Reads.MissionTimeline` merges these in when asked (`off_plan_bookings: true`).
   """
 
-  alias Cadence.Control.Contacts.ReservationActivity
+  import Ecto.Query
+
+  alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.MissionEvents.Entry
   alias Cadence.Reads.Passes
 
@@ -16,7 +19,7 @@ defmodule Cadence.Reads.OffPlanBookingEvents do
   @spec entries(binary(), binary(), keyword()) :: [Entry.t()]
   def entries(organization_id, mission_id, opts \\ []) do
     organization_id
-    |> ReservationActivity.off_plan(
+    |> off_plan_ids(
       mission_id,
       Keyword.get(opts, :from_occurred_at),
       Keyword.get(opts, :to_occurred_at),
@@ -57,6 +60,25 @@ defmodule Cadence.Reads.OffPlanBookingEvents do
     do: "“#{note}” Doesn't count toward contact rules."
 
   def detail(_entry), do: "Doesn't count toward contact rules."
+
+  # Ids of the mission's off-plan bookings (L15, DECISIONS #78) made in `[from, to)` (either may be
+  # nil), newest first, at most `limit`. The booking row is written when it's booked.
+  @spec off_plan_ids(binary(), binary(), DateTime.t() | nil, DateTime.t() | nil, pos_integer()) ::
+          [binary()]
+  defp off_plan_ids(organization_id, mission_id, from, to, limit) do
+    ProviderReservationRow
+    |> where(
+      [r],
+      r.organization_id == ^organization_id and r.mission_id == ^mission_id and
+        fragment("(? -> 'value') \\? 'off_plan'", r.metadata)
+    )
+    |> then(&if(from, do: where(&1, [r], r.inserted_at >= ^from), else: &1))
+    |> then(&if(to, do: where(&1, [r], r.inserted_at < ^to), else: &1))
+    |> order_by([r], desc: r.inserted_at)
+    |> limit(^limit)
+    |> select([r], r.provider_reservation_id)
+    |> Repo.all()
+  end
 
   defp entry(mission_id, pass, off_plan) do
     Entry.new(%{

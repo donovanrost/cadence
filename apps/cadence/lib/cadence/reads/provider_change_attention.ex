@@ -17,7 +17,7 @@ defmodule Cadence.Reads.ProviderChangeAttention do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.{ProviderChangeApprovals, ProviderReservationChanges}
+  alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.Store.{ProviderReservationChangeRow, ProviderReservationRow}
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.JsonDocument
@@ -98,7 +98,7 @@ defmodule Cadence.Reads.ProviderChangeAttention do
   end
 
   defp ended?(%{ends_at: ends_at}, now),
-    do: ProviderReservationChanges.pass_ended?(%{ends_at: ends_at}, now)
+    do: Contacts.provider_pass_ended?(%{ends_at: ends_at}, now)
 
   @spec resolved_since(binary(), binary(), DateTime.t()) :: [map()]
   def resolved_since(org, mission, %DateTime{} = since) do
@@ -210,7 +210,7 @@ defmodule Cadence.Reads.ProviderChangeAttention do
         is_nil(change.decided_at) and
           (Map.has_key?(@open, change.lifecycle_state) or
              change.lifecycle_state == "policy_accepted") and
-          ProviderReservationChanges.pass_ended?(reservation || %{}, now),
+          Contacts.provider_pass_ended?(reservation || %{}, now),
       fields: fields(change.changed_fields_document)
     }
   end
@@ -233,7 +233,7 @@ defmodule Cadence.Reads.ProviderChangeAttention do
     do: nil
 
   defp note(org, row) do
-    case ProviderChangeApprovals.fetch(org, row.provider_reservation_change_id) do
+    case Contacts.fetch_provider_change_approval(org, row.provider_reservation_change_id) do
       {:ok, approval} -> approval.reason
       _none -> nil
     end

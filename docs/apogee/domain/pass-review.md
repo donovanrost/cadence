@@ -79,7 +79,7 @@ Writes publish `:contacts_changed` (and a new `:pass_results_changed`) after com
 
 ## Freshness (K3 "Provider report freshness / provisional")
 
-`PassResults.freshness(org, mission)` returns, per provider:
+`Reads.Contacts.PassResultsQueries.freshness(org, mission)` returns, per provider:
 
 - `last_report_at`;
 - `pending_reports` (past LOS, no result);
@@ -93,7 +93,7 @@ PassReview.rows(scope, mission_id, from, to, filters)   # per pass, with outcome
 PassReview.summary(scope, mission_id, from, to)         # realized % (realized / (planned − canceled)),
                                                         # by station, by cause, flown vs planned minutes
 PassReview.daily(scope, mission_id, from, to)           # R3 30-day series
-PassResults.freshness(scope, mission_id)
+Reads.Contacts.PassResultsQueries.freshness(scope, mission_id)
 ```
 
 Authorization: `operate_mission`. Money and billing (R5) are out of scope: no provider reports

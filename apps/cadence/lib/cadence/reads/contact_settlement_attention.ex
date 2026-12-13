@@ -18,7 +18,7 @@ defmodule Cadence.Reads.ContactSettlementAttention do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.{ContactSettlement, ContactStore}
+  alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
@@ -120,7 +120,7 @@ defmodule Cadence.Reads.ContactSettlementAttention do
              "acknowledged_by" => actor
            }),
          {:ok, updated} <-
-           ContactStore.update_realized_lifecycle(contact, contact.lifecycle_state, %{
+           Contacts.update_realized_contact_lifecycle(contact, contact.lifecycle_state, %{
              "settlement" => settlement
            }) do
       ScopedReadUpdates.publish(:attention_changed, scope.organization_id, mission)
@@ -157,7 +157,7 @@ defmodule Cadence.Reads.ContactSettlementAttention do
           contact.scheduled_contact_id
         )
 
-      case ContactSettlement.retry(contact) do
+      case Contacts.retry_contact_settlement(contact) do
         {:ok, updated} ->
           ScopedReadUpdates.publish(:attention_changed, scope.organization_id, mission)
           {:ok, item(updated, reservation)}
@@ -172,7 +172,7 @@ defmodule Cadence.Reads.ContactSettlementAttention do
   end
 
   defp fetch_open(org, mission, id) do
-    case ContactStore.fetch_realized(org, mission, id) do
+    case Contacts.fetch_realized_contact(org, mission, id) do
       {:ok,
        %RealizedContact{metadata: %{"settlement" => %{"state" => "unsettled"} = s}} = contact}
       when not is_map_key(s, "acknowledged_at") ->
@@ -200,7 +200,7 @@ defmodule Cadence.Reads.ContactSettlementAttention do
   defp actor(%Scope{}, _mission), do: {:error, :forbidden}
 
   defp fetch_lost(org, mission, id) do
-    case ContactStore.fetch_realized(org, mission, id) do
+    case Contacts.fetch_realized_contact(org, mission, id) do
       {:ok,
        %RealizedContact{
          metadata: %{

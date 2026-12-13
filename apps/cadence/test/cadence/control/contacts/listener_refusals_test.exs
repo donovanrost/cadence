@@ -16,6 +16,7 @@ defmodule Cadence.Control.Contacts.ListenerRefusalsTest do
   alias Cadence.Control.Contacts.{ContactSettlement, ContactStore, ListenerRefusals}
   alias Cadence.Management.Contacts.Contracts.ProviderProfile
   alias Cadence.Management.Contacts.ProfileStore
+  alias Cadence.Reads.ListenerRefusalAttention
 
   alias Cadence.Data.ProviderAdapters.TCPSocket
 
@@ -85,7 +86,7 @@ defmodule Cadence.Control.Contacts.ListenerRefusalsTest do
   end
 
   test "a refused connection raises an item for every open pass on the listener", ctx do
-    assert ListenerRefusals.items(ctx.organization_id, ctx.mission_id) == []
+    assert ListenerRefusalAttention.items(ctx.organization_id, ctx.mission_id) == []
 
     _stranger = connect!(ctx.port, frame(9))
     items = eventually_items(ctx, 2)
@@ -111,7 +112,7 @@ defmodule Cadence.Control.Contacts.ListenerRefusalsTest do
     assert alpha.contact_id == ctx.alpha.scheduled_contact_id
 
     assert %{open: 2, acknowledged: 0} =
-             ListenerRefusals.counts(ctx.organization_id, ctx.mission_id)
+             ListenerRefusalAttention.counts(ctx.organization_id, ctx.mission_id)
   end
 
   test "a second connection on an Own listener raises and resolves the holder's item", ctx do
@@ -152,7 +153,7 @@ defmodule Cadence.Control.Contacts.ListenerRefusalsTest do
            ] = eventually_items(ctx, 1)
 
     assert refused_peer =~ "127.0.0.1"
-    assert %{open: 1} = ListenerRefusals.counts(ctx.organization_id, ctx.mission_id)
+    assert %{open: 1} = ListenerRefusalAttention.counts(ctx.organization_id, ctx.mission_id)
 
     :ok = :gen_tcp.close(peer)
     assert eventually(fn -> match?({:ok, %{connected?: false}}, TCPSocket.refusals(adapter)) end)
@@ -160,7 +161,7 @@ defmodule Cadence.Control.Contacts.ListenerRefusalsTest do
     assert eventually_items(ctx, 0) == []
 
     assert [%{id: ^item_id, action: "accepted", resolved_by: "system"}] =
-             ListenerRefusals.resolved_since(
+             ListenerRefusalAttention.resolved_since(
                ctx.organization_id,
                ctx.mission_id,
                ctx.since
@@ -176,7 +177,7 @@ defmodule Cadence.Control.Contacts.ListenerRefusalsTest do
     assert {:ok, _} = ContactSettlement.record(contact, :settled, %{}, :ok, document)
 
     assert [%{id: ^item_id, action: "ended", resolved_by: "system"}] =
-             ListenerRefusals.resolved_since(
+             ListenerRefusalAttention.resolved_since(
                ctx.organization_id,
                ctx.mission_id,
                ctx.since
@@ -205,7 +206,7 @@ defmodule Cadence.Control.Contacts.ListenerRefusalsTest do
     alpha_id = "#{run_id(ctx.alpha)}:#{ctx.profile_id}"
 
     assert [%{id: ^alpha_id, action: "accepted", resolved_by: "system"}] =
-             ListenerRefusals.resolved_since(
+             ListenerRefusalAttention.resolved_since(
                ctx.organization_id,
                ctx.mission_id,
                ctx.since
@@ -246,13 +247,13 @@ defmodule Cadence.Control.Contacts.ListenerRefusalsTest do
     assert {:ok, _} = ContactSettlement.record(contact, :settled, %{}, :ok, document)
 
     assert [%{realized_contact_id: ^alpha}] =
-             ListenerRefusals.items(ctx.organization_id, ctx.mission_id)
+             ListenerRefusalAttention.items(ctx.organization_id, ctx.mission_id)
 
     bravo_id = "#{bravo}:#{ctx.profile_id}"
 
     assert [%{id: ^bravo_id, action: "ended"}] =
              ctx.organization_id
-             |> ListenerRefusals.resolved_since(ctx.mission_id, ctx.since)
+             |> ListenerRefusalAttention.resolved_since(ctx.mission_id, ctx.since)
              |> Enum.filter(&(&1.realized_contact_id == bravo))
 
     {:ok, settled} = ContactStore.fetch_realized(ctx.organization_id, ctx.mission_id, bravo)
@@ -284,11 +285,11 @@ defmodule Cadence.Control.Contacts.ListenerRefusalsTest do
 
   defp eventually_items(ctx, count) do
     assert eventually(fn ->
-             length(ListenerRefusals.items(ctx.organization_id, ctx.mission_id)) ==
+             length(ListenerRefusalAttention.items(ctx.organization_id, ctx.mission_id)) ==
                count
            end)
 
-    ListenerRefusals.items(ctx.organization_id, ctx.mission_id)
+    ListenerRefusalAttention.items(ctx.organization_id, ctx.mission_id)
   end
 
   defp eventually(fun, attempts \\ 100)

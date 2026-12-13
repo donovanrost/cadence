@@ -23,7 +23,6 @@ defmodule Cadence.Reads.FleetStatus do
   read from spacecraft metadata until they become first-class fields.
   """
 
-  alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.Data.Limits.Event
   alias Cadence.Data.Semantics.AlarmLevel
   alias Cadence.Data.Semantics.Observations.FleetAlarms
@@ -32,6 +31,7 @@ defmodule Cadence.Reads.FleetStatus do
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.SpacecraftTypes.SpacecraftType
   alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
+  alias Cadence.Reads.Contacts.ProviderReservations
   alias Cadence.Reads.DurableReceiptCache
   alias Cadence.Reads.SpacecraftMetadata
   alias Cadence.Reads.Telemetry, as: TelemetryReads

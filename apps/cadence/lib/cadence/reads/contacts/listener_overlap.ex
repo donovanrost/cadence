@@ -28,7 +28,7 @@ defmodule Cadence.Reads.Contacts.ListenerOverlap do
   passes it overlaps (1 when single). `seconds` is nil when neither pass has an end.
   """
 
-  alias Cadence.Control.Contacts.ContactRuntimeConfig
+  alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.Contracts.ScheduledContact
   alias Cadence.Data.ProviderAdapters
   alias Cadence.Management.Comms.ListenClaims
@@ -92,7 +92,7 @@ defmodule Cadence.Reads.Contacts.ListenerOverlap do
   @spec scheduled_listeners_by_id([ScheduledContact.t()]) :: %{binary() => [listener()]}
   def scheduled_listeners_by_id(contacts) do
     routes = contacts |> Enum.group_by(&route_key/1) |> Map.values()
-    resolved = routes |> Enum.map(&hd/1) |> ContactRuntimeConfig.resolve_paths_many()
+    resolved = routes |> Enum.map(&hd/1) |> Contacts.resolve_contact_paths_many()
 
     for [first | _] = same <- routes,
         listeners = resolved_listeners(Map.fetch!(resolved, first)),
@@ -124,7 +124,7 @@ defmodule Cadence.Reads.Contacts.ListenerOverlap do
   @doc "A booked pass's own listeners, its paths resolved as the runtime resolves them."
   @spec scheduled_listeners(ScheduledContact.t()) :: [listener()]
   def scheduled_listeners(%ScheduledContact{} = contact) do
-    contact |> ContactRuntimeConfig.resolve_paths() |> resolved_listeners()
+    contact |> Contacts.resolve_contact_paths() |> resolved_listeners()
   end
 
   defp resolved_listeners({:ok, paths}), do: listeners(paths)
