@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.PlanUpdates do
+defmodule Cadence.Management.PlanUpdates do
   @moduledoc """
   Console read invalidation for contact plans and fleet planning runs (S10 `contact_plans`):
   publishes `:contact_plans_changed` for a mission when a plan or run changes state or version,

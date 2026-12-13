@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.PlanSupersession do
+defmodule Cadence.Management.PlanSupersession do
   @moduledoc """
   Whether newer requirement or template versions have overtaken a draft (K1,
   ux ScheduleFlow `superseded`). A plan that is still `draft` or

@@ -41,7 +41,7 @@ defmodule Cadence.Control.Contacts do
   }
 
   alias Cadence.Control.ContactPlanning.FleetRunLock
-  alias Cadence.Management.ContactPlanning.Contracts.ApprovedContactPlan
+  alias Cadence.Management.ApprovedPlans.Contracts.ApprovedContactPlan
   alias Cadence.Management.ContactPlanning.Contracts.ConfirmationWindow
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions

@@ -9,11 +9,11 @@ defmodule Cadence.Management.ContactPlanning.ContactPlans do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
-  alias Cadence.Management.ContactPlanning.PlanUpdates
+  alias Cadence.Management.PlanUpdates
 
   alias Cadence.Management.ContactPlanning.Contracts.RequirementEvaluator
-  alias Cadence.Management.ContactPlanning.PlanSupersession
   alias Cadence.Management.PlanningPolicies.{AutomationGrants, PolicyNarrowing}
+  alias Cadence.Management.PlanSupersession
 
   alias Cadence.Management.ContactPlanning.Contracts.{ContactPlan, ContactPlanVersion}
 

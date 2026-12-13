@@ -5,7 +5,7 @@ defmodule CadenceWeb.Console.ContactChangesTest do
   require Phoenix.ChannelTest
 
   alias Cadence.Control.Contacts.Contracts.ScheduledContact
-  alias Cadence.Management.ContactPlanning.PlanUpdates
+  alias Cadence.Management.PlanUpdates
   alias Cadence.Platform.ScopedReadUpdates
   alias CadenceWeb.Console.ContactChanges
   alias CadenceWeb.ConsoleSocket

@@ -13,15 +13,13 @@ defmodule Cadence.Management.ContactPlanning do
   Who may approve or reject a plan is decided inside the feature and is not changed here.
   """
 
+  alias Cadence.Management.{ApprovedPlans, PlanUpdates, SkippedPasses, StationConflicts}
+
   alias Cadence.Management.ContactPlanning.{
-    ApprovedPlans,
     ContactPlanApprovals,
     ContactPlans,
     PlanningBasisBuilder,
-    PlanningResults,
-    PlanUpdates,
-    SkippedPasses,
-    StationConflicts
+    PlanningResults
   }
 
   def fetch_plan(organization_id, mission_id, plan_id),

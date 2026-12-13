@@ -1,8 +1,8 @@
-defmodule Cadence.Management.ContactPlanning.PlanUpdatesTest do
+defmodule Cadence.Management.PlanUpdatesTest do
   @moduledoc "S10 contact_plans invalidation: after commit, and when a booking passes the window."
   use Cadence.DataCase, async: false
 
-  alias Cadence.Management.ContactPlanning.PlanUpdates
+  alias Cadence.Management.PlanUpdates
   alias Cadence.Platform.ScopedReadUpdates
 
   setup do
