@@ -27,6 +27,15 @@ defmodule Cadence.Control.MissionRuntime do
 
     children =
       [
+        # Before the reconciler: it pushes the routes of a generation before applying it.
+        {Cadence.Control.ScidRoutes.Reconciler,
+         runtime_opts
+         |> Keyword.get(:scid_routes_opts, [])
+         |> Keyword.merge(
+           mission_id: mission_id,
+           process_namespace: process_namespace,
+           runtime_process_namespace: runtime_process_namespace
+         )},
         {Cadence.Control.MissionRuntimeReconciler,
          reconciler_opts(runtime_opts,
            mission_id: mission_id,
@@ -57,6 +66,11 @@ defmodule Cadence.Control.MissionRuntime do
           {:via, Registry, {atom(), term()}}
   def contact_scheduler_name(%ProcessNamespace{} = process_namespace, mission_id),
     do: ProcessNamespace.via(process_namespace, {:contact_scheduler, mission_id})
+
+  @spec scid_routes_reconciler_name(ProcessNamespace.t(), binary()) ::
+          {:via, Registry, {atom(), term()}}
+  def scid_routes_reconciler_name(%ProcessNamespace{} = process_namespace, mission_id),
+    do: ProcessNamespace.via(process_namespace, {:scid_routes_reconciler, mission_id})
 
   @spec reconciler_name(binary()) :: {:via, Registry, {module(), term()}}
   def reconciler_name(mission_id), do: reconciler_name(ProcessNamespace.default(), mission_id)

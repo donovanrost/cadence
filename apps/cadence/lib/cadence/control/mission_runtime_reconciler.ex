@@ -17,6 +17,7 @@ defmodule Cadence.Control.MissionRuntimeReconciler do
   alias Cadence.Control.MissionRuntimeReconciler.AdmissionLog
   alias Cadence.Control.MissionRuntimeStatus
   alias Cadence.Control.ProcessNamespace
+  alias Cadence.Control.ScidRoutes.Reconciler, as: ScidRoutesReconciler
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.Data.Runtime.GenerationApplied
   alias Cadence.Data.Runtime.MissionRuntimeSpec
@@ -301,6 +302,8 @@ defmodule Cadence.Control.MissionRuntimeReconciler do
   defp apply_state(state, activation, binding_set) do
     with :ok <- matching_mission(state.mission_id, activation.mission_id),
          {:ok, %MissionRuntimeSpec{} = runtime_spec} <- runtime_spec(activation, binding_set),
+         # The routes first: a partition of this generation starts with its endpoint's routes.
+         :ok <- push_scid_routes(state, runtime_spec),
          {:ok, %GenerationApplied{} = observation} <-
            RuntimeMissions.apply(state.runtime_process_namespace, runtime_spec),
          :ok <- record_receipt(state.applied_basis, activation, observation.applied_at) do
@@ -330,6 +333,13 @@ defmodule Cadence.Control.MissionRuntimeReconciler do
              last_error: reason
          })}
     end
+  end
+
+  # A doubt refuses no frame: routes that can't be pushed don't stop a generation being applied (the
+  # push is retried on the reconciler's clock and after a refusal).
+  defp push_scid_routes(state, runtime_spec) do
+    _ = ScidRoutesReconciler.push(state.process_namespace, state.mission_id, runtime_spec)
+    :ok
   end
 
   # A new generation drops the rules its plan no longer has: their open episodes clear with

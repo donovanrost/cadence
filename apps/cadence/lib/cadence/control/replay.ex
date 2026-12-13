@@ -2,16 +2,21 @@ defmodule Cadence.Control.Replay do
   @moduledoc """
   Starts and runs replays on behalf of the console and the job queue. Control resolves what a
   replay needs from governed configuration (the binding set of the requested version and the hash
-  recorded when that version was activated) into a `Data.Replay.Contracts.ReplaySpec`; the data
-  plane's `Replay` reads only that.
+  recorded when that version was activated, and the SCID routes of the mission's source endpoints
+  as they are now, built as for the live runtime) into a `Data.Replay.Contracts.ReplaySpec`; the
+  data plane's `Replay` reads only that.
   """
 
   alias Cadence.Activations
+  alias Cadence.Control.ScidRoutes
+  alias Cadence.Data.Protocol.Contracts.ScidRoutesBasis
   alias Cadence.Data.Replay
   alias Cadence.Data.Replay.Contracts.ReplaySpec
   alias Cadence.Data.Replay.Run
   alias Cadence.Data.Replay.Scope
   alias Cadence.Data.Replay.Store
+  alias Cadence.Data.Runtime.Missions
+  alias Cadence.Data.Runtime.SourceRuntimeBases
   alias Cadence.Management.Governance
 
   @doc "Replays the named raw evidence under one binding-set version, synchronously."
@@ -61,8 +66,24 @@ defmodule Cadence.Control.Replay do
        %ReplaySpec{
          binding_set: binding_set,
          recorded_content_sha256:
-           Activations.recorded_content_sha256(mission_id, binding_set_id, version)
+           Activations.recorded_content_sha256(mission_id, binding_set_id, version),
+         scid_routes: scid_routes(mission_id)
        }}
+    end
+  end
+
+  # The routes the live runtime checks frames against: the source endpoints of the generation
+  # applied now. With none running there is nothing to check against (a doubt refuses no frame).
+  defp scid_routes(mission_id) do
+    with {:ok, %{organization_id: org, source_runtime_bases: %SourceRuntimeBases{} = bases}}
+         when is_binary(org) <- Missions.applied_spec(mission_id),
+         sources = SourceRuntimeBases.endpoints(bases),
+         routes = ScidRoutes.build_many(org, mission_id, sources, MapSet.new(sources)),
+         {:ok, %ScidRoutesBasis{} = basis} <-
+           ScidRoutesBasis.new(org, mission_id, DateTime.utc_now(), routes) do
+      basis
+    else
+      _no_generation_running -> nil
     end
   end
 end

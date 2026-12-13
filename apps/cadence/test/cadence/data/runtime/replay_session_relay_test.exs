@@ -8,6 +8,8 @@ defmodule Cadence.Data.Runtime.ReplaySessionRelayTest do
   """
   use Cadence.RuntimeCase, async: false
 
+  alias Cadence.Data.Protocol.Contracts.ScidRoutes
+  alias Cadence.Data.Protocol.Contracts.ScidRoutesBasis
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.RelayMissionFixture, as: Mission
 
@@ -42,7 +44,9 @@ defmodule Cadence.Data.Runtime.ReplaySessionRelayTest do
     assert Map.get(live_r, :relayed_results, []) == []
 
     watch_events()
-    assert {:ok, %{processing_results: results}} = ReplaySession.process([r, a], c.spec)
+
+    assert {:ok, %{processing_results: results}} =
+             ReplaySession.process([r, a], c.spec, scid_routes: routes(c))
 
     # R's result, A's result (the relay's own packets are not A's), in the evidences' order.
     assert [replayed_r, replayed_a, replayed_origin] = results
@@ -77,7 +81,8 @@ defmodule Cadence.Data.Runtime.ReplaySessionRelayTest do
     bases = SourceRuntimeBases.take(c.spec.source_runtime_bases, [c.endpoint.source_endpoint_id])
     spec = %{c.spec | source_runtime_bases: bases}
 
-    assert {:ok, %{processing_results: [result]}} = ReplaySession.process([a], spec)
+    assert {:ok, %{processing_results: [result]}} =
+             ReplaySession.process([a], spec, scid_routes: routes(c))
 
     assert [%{anomaly_kind: :relay_origin_unroutable, spacecraft_id: origin, metadata: meta}] =
              Enum.filter(
@@ -91,9 +96,26 @@ defmodule Cadence.Data.Runtime.ReplaySessionRelayTest do
 
   test "a replay with no relayed packets is as it was", c do
     r = evidence(c, frames(50, 1, 11), 0)
-    assert {:ok, %{processing_results: [result]}} = ReplaySession.process([r], c.spec)
+
+    assert {:ok, %{processing_results: [result]}} =
+             ReplaySession.process([r], c.spec, scid_routes: routes(c))
+
     assert length(result.packet_records) == 1
     assert Map.get(result, :relayed_packet_records, []) == []
+  end
+
+  # What control hands a replay: R's endpoint checks its own SCID and routes A's to A's managed
+  # endpoint.
+  defp routes(c) do
+    {:ok, basis} =
+      ScidRoutesBasis.new(c.org, c.mission.mission_id, DateTime.utc_now(), %{
+        c.endpoint.source_endpoint_id =>
+          ScidRoutes.new(c.endpoint.source_endpoint_id, c.relay.spacecraft_id, 11, [
+            {c.origin.spacecraft_id, 21, :active, c.origin_endpoint.source_endpoint_id}
+          ])
+      })
+
+    basis
   end
 
   # --- helpers ---------------------------------------------------------------------------------

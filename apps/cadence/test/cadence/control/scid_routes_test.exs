@@ -55,7 +55,7 @@ defmodule Cadence.Control.ScidRoutesTest do
         ]
       })
 
-    routes = Builder.build(c.org, c.mission, endpoint.source_endpoint_id)
+    routes = build(c, endpoint.source_endpoint_id)
 
     assert routes.own_scid == 11
     assert routes.own_spacecraft_id == relay.spacecraft_id
@@ -76,7 +76,7 @@ defmodule Cadence.Control.ScidRoutesTest do
     craft = craft!(c, "plain", 7)
     endpoint = endpoint!(c, craft)
 
-    routes = Builder.build(c.org, c.mission, endpoint.source_endpoint_id)
+    routes = build(c, endpoint.source_endpoint_id)
 
     assert routes.own_scid == 7
     refute ScidRoutes.relay?(routes)
@@ -86,8 +86,8 @@ defmodule Cadence.Control.ScidRoutesTest do
   test "a craft with no SCID, or an endpoint that can't be read, checks nothing", c do
     endpoint = endpoint!(c, craft!(c, "unnumbered", nil))
 
-    refute ScidRoutes.checks?(Builder.build(c.org, c.mission, endpoint.source_endpoint_id))
-    refute ScidRoutes.checks?(Builder.build(c.org, c.mission, "no-such-endpoint"))
+    refute ScidRoutes.checks?(build(c, endpoint.source_endpoint_id))
+    refute ScidRoutes.checks?(build(c, "no-such-endpoint"))
   end
 
   test "the reads don't grow with the relay set", c do
@@ -106,7 +106,7 @@ defmodule Cadence.Control.ScidRoutesTest do
           })
 
         {routes, queries} =
-          count_queries(fn -> Builder.build(c.org, c.mission, endpoint.source_endpoint_id) end)
+          count_queries(fn -> build(c, endpoint.source_endpoint_id) end)
 
         assert map_size(routes.routes) == size
         queries
@@ -116,6 +116,35 @@ defmodule Cadence.Control.ScidRoutesTest do
     # The endpoint, the spacecraft it names, and which managed endpoints exist.
     assert same == 3
   end
+
+  test "many endpoints cost the same three reads as one, and `active` restricts the origins", c do
+    relay = craft!(c, "multi-relay", 1)
+    origin = craft!(c, "multi-origin", 401)
+    managed!(c, origin)
+    relay_endpoint = endpoint!(c, relay)
+    plain_endpoint = endpoint!(c, craft!(c, "multi-plain", 402))
+
+    {:ok, _} =
+      SourceEndpoints.write_relay(c.org, c.mission, relay_endpoint.source_endpoint_id, %{
+        "origin_spacecraft_ids" => [origin.spacecraft_id]
+      })
+
+    ids = [relay_endpoint.source_endpoint_id, plain_endpoint.source_endpoint_id]
+    managed = "spacecraft_runtime:" <> origin.spacecraft_id
+
+    {all, queries} = count_queries(fn -> Builder.build_many(c.org, c.mission, ids) end)
+    assert queries == 3
+    assert ScidRoutes.classify(all[hd(ids)], 401) == {:relayed, origin.spacecraft_id}
+    assert all[List.last(ids)].own_scid == 402
+
+    # The origin's managed endpoint is not a source of the active generation: nothing is handed to it.
+    restricted = Builder.build_many(c.org, c.mission, ids, MapSet.new([hd(ids)]))
+    refute MapSet.member?(MapSet.new([hd(ids)]), managed)
+    assert ScidRoutes.classify(restricted[hd(ids)], 401) == {:unroutable, origin.spacecraft_id}
+  end
+
+  defp build(c, endpoint_id),
+    do: c.org |> Builder.build_many(c.mission, [endpoint_id]) |> Map.fetch!(endpoint_id)
 
   defp craft!(c, name, scid) do
     craft =

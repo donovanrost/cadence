@@ -23,7 +23,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
   alias Cadence.Data.Capabilities.ExecutionResult
   alias Cadence.Flight.Ingress.RawEvidence
 
-  alias Cadence.Data.Protocol.Contracts.ScidRoutes
+  alias Cadence.Data.Protocol.Contracts.{ScidRefused, ScidRoutes, ScidRoutesBasis}
   alias Cadence.Data.Protocol.{PacketRecord, SpacePacketDecoder, TMFrameIngress, TMFramePipeline}
 
   alias Cadence.Data.Telemetry.Profiler, as: TelemetryProfiler
@@ -35,6 +35,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
     ActionExecutor,
     CapabilityRegistry,
     Clock,
+    Facts,
     MissionAdmission,
     MissionRuntime,
     MissionRuntimeSpec,
@@ -403,7 +404,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
                ScidRoutesCache.build(
                  active_activation,
                  partition_key,
-                 Keyword.get(opts, :spec_source)
+                 Keyword.get(opts, :scid_routes_basis, Keyword.get(opts, :spec_source))
                ),
              tm_continuity_state: %{},
              tm_frame_remainder: <<>>,
@@ -542,6 +543,14 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
   defp relayed_expired?(_request), do: false
 
   @impl true
+  # Control pushed a newer basis of SCID routes (`Missions.update_scid_routes/2`).
+  def handle_cast({:scid_routes, %ScidRoutesBasis{} = basis}, %{scid_routes: cache} = state),
+    do:
+      {:noreply,
+       %{state | scid_routes: ScidRoutesCache.apply_basis(cache, basis, state.partition_key)}}
+
+  def handle_cast({:scid_routes, _basis}, state), do: {:noreply, state}
+
   def handle_cast({:process_raw_evidence, %RawEvidence{} = raw_evidence, from}, state) do
     case handle_call({:process_raw_evidence, raw_evidence}, from, state) do
       {:reply, result, next_state} ->
@@ -706,8 +715,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
   # that isn't there.
   defp reroute_relayed(%{relayed_packet_records: [_ | _] = packets} = result, state) do
     # The routes of now: a relay's are re-read on their clock, as for a new evidence.
-    {routes, scid_routes} = current_scid_routes(state)
-    state = %{state | scid_routes: scid_routes}
+    routes = ScidRoutesCache.routes(state.scid_routes)
 
     {kept, dropped} =
       Enum.split_with(packets, fn packet ->
@@ -1345,7 +1353,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
   defp decode_tm_packet_records(protocol_family, %RawEvidence{} = raw_evidence, state) do
     raw_evidence = AdmittedFraming.overlay(raw_evidence, state.active_activation.source_framing)
 
-    {routes, scid_routes} = current_scid_routes(state)
+    routes = ScidRoutesCache.routes(state.scid_routes)
 
     case TMFrameIngress.process(
            raw_evidence,
@@ -1358,7 +1366,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
         {:ok, decode_result,
          %{
            state
-           | scid_routes: ScidRoutesCache.note_refusals(scid_routes, decode_result),
+           | scid_routes: tell_control_of_refusals(state, decode_result),
              tm_pipeline_state: next_tm_pipeline_state,
              tm_continuity_state: next_tm_continuity_state,
              tm_frame_remainder: rest
@@ -1369,15 +1377,26 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
     end
   end
 
-  # The endpoint's SCID routes (E1b), refreshed on a clock and after a refusal (ScidRoutesCache).
-  defp current_scid_routes(%{scid_routes: cache} = state),
-    do:
-      ScidRoutesCache.current(
-        cache,
-        state.active_activation,
-        state.partition_key,
-        Map.get(state, :admission_source)
-      )
+  # A refused batch is the sign a stale SCID shows: control is told (at most every few seconds), and
+  # pushes the routes it reads now (`ScidRefused`, `Missions.update_scid_routes/2`).
+  defp tell_control_of_refusals(state, decode_result) do
+    cache = ScidRoutesCache.note_refusals(state.scid_routes, decode_result)
+
+    case ScidRoutesCache.take_refusal(cache) do
+      {:notify, cache} ->
+        Facts.publish_scid_refused(%ScidRefused{
+          organization_id: state.active_activation.organization_id,
+          mission_id: state.mission_id,
+          source_endpoint_id: state.partition_key.value,
+          observed_at: DateTime.utc_now()
+        })
+
+        cache
+
+      {:none, cache} ->
+        cache
+    end
+  end
 
   defp execute_dispatches(
          %{packet_records: []} = decode_result,
