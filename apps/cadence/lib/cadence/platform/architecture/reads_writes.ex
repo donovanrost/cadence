@@ -46,10 +46,8 @@ defmodule Cadence.Platform.Architecture.ReadsWrites do
     * `MissionHealthSampler` reports metrics to the Platform observability reporter;
     * `ScopedReadUpdates.publish` tells open consoles to re-read (a notification, not state).
 
-  Console action wrappers (DEC-Z1-S6-1, DEC-Z1-S7-2, DEC-Z1r-1): an attention source's
-  `acknowledge`/`resolve`/`retry` is the console's action endpoint. The owning plane (or Platform)
-  does the authorization, the write and the event; the Reads function builds the item from what
-  it returns. They stay until the console composes the action itself (follow-up, Z1z).
+  Nothing else: the console calls the owning plane for an operator action and a Reads source only
+  builds the item (DEC-ORCH-23).
   """
   @spec allowed_calls() :: [{String.t() | :any, String.t(), atom()}]
   def allowed_calls do
@@ -58,29 +56,7 @@ defmodule Cadence.Platform.Architecture.ReadsWrites do
        :persist_event},
       {"Cadence.Reads.MissionEvents.Projection", "Cadence.Platform.Jobs", :enqueue},
       {"Cadence.Reads.MissionHealthSampler", "Cadence.Platform.Observability", :record_metric},
-      {:any, "Cadence.Platform.ScopedReadUpdates", :publish},
-      {"Cadence.Reads.ContactStartAttention", "Cadence.Control.Contacts",
-       :acknowledge_missed_contact_start},
-      {"Cadence.Reads.ContactSettlementAttention", "Cadence.Control.Contacts",
-       :acknowledge_lost_settlement},
-      {"Cadence.Reads.ContactSettlementAttention", "Cadence.Control.Contacts",
-       :retry_contact_settlement},
-      {"Cadence.Reads.ScidMismatchAttention", "Cadence.Control.Contacts",
-       :acknowledge_scid_mismatch},
-      {"Cadence.Reads.PassResolutionAttention", "Cadence.Control.Contacts",
-       :acknowledge_booking_conflict},
-      {"Cadence.Reads.ExpiredGroupAttention", "Cadence.Control.CommandGroups",
-       :acknowledge_expired},
-      {"Cadence.Reads.ArchiveQuarantineAttention", "Cadence.Data.Protocol",
-       :retry_quarantine_item},
-      {"Cadence.Reads.ArchiveQuarantineAttention", "Cadence.Data.Protocol",
-       :discard_quarantine_item},
-      {"Cadence.Reads.JobOutcomeUnknownAttention", "Cadence.Platform.Jobs",
-       :decide_outcome_unknown},
-      {"Cadence.Reads.IngressBackpressureAttention", "Cadence.Data.Ingress",
-       :acknowledge_dropped_frames},
-      {"Cadence.Reads.MissionModelApprovals", "Cadence.Management.MissionModels",
-       :approve_revision}
+      {:any, "Cadence.Platform.ScopedReadUpdates", :publish}
     ]
   end
 

@@ -21,7 +21,6 @@ defmodule Cadence.Reads.ScidMismatchAttention do
   alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
 
   @source "contact_scid_mismatch"
@@ -64,39 +63,20 @@ defmodule Cadence.Reads.ScidMismatchAttention do
   end
 
   @doc """
-  Marks the pass as seen: resolves the item at once (ux U81 §2). Returns the item with state
-  `resolved` and its resolution (action `seen`, the acknowledger), as the other sources do. Not
-  open (seen, retired, or never raised): `{:error, :attention_item_not_found}`.
+  The resolved item of a SCID mismatch an operator marked as seen (control wrote it, from
+  `Contacts.acknowledge_scid_mismatch/3`): action `seen`, the acknowledger.
   """
-  @spec acknowledge(Scope.t(), binary(), binary()) :: {:ok, map()} | {:error, term()}
-  def acknowledge(%Scope{} = scope, mission, id) do
-    with {:ok, %{contact: updated, actor: actor, at: now}} <-
-           Contacts.acknowledge_scid_mismatch(scope, mission, id) do
-      reservations = reservations(scope.organization_id, mission, [updated])
+  @spec resolved_item(binary(), binary(), RealizedContact.t(), map(), DateTime.t()) :: map()
+  def resolved_item(org, mission, %RealizedContact{} = updated, actor, %DateTime{} = now) do
+    reservations = reservations(org, mission, [updated])
 
-      {:ok,
-       updated
-       |> item(Map.get(reservations, updated.scheduled_contact_id))
-       |> Map.merge(%{
-         state: "resolved",
-         resolution: %{
-           action: "seen",
-           actor: actor,
-           at: now,
-           note: nil,
-           provider_reference: nil
-         }
-       })}
-    end
+    updated
+    |> item(Map.get(reservations, updated.scheduled_contact_id))
+    |> Map.merge(%{
+      state: "resolved",
+      resolution: %{action: "seen", actor: actor, at: now, note: nil, provider_reference: nil}
+    })
   end
-
-  @doc "Not an operator action for this source."
-  @spec resolve(Scope.t(), binary(), binary(), String.t()) :: {:error, :attention_item_not_found}
-  def resolve(_scope, _mission, _id, _action), do: {:error, :attention_item_not_found}
-
-  @doc "Not an operator action for this source: the pass is over."
-  @spec retry(Scope.t(), binary(), binary()) :: {:error, :attention_item_not_found}
-  def retry(_scope, _mission, _id), do: {:error, :attention_item_not_found}
 
   defp resolution(contact, now) do
     case Contacts.scid_mismatch_lifecycle(contact, now) do

@@ -231,15 +231,15 @@ defmodule Cadence.Control.Contacts.ContactSettlementTest do
     scope = TelemetryDecomFixtures.user_scope(ctx.organization_id, "op")
 
     assert {:error, :attention_item_not_found} =
-             ContactSettlementAttention.acknowledge(scope, ctx.mission_id, kept)
+             acknowledge_settlement(scope, ctx.mission_id, kept)
 
     assert {:ok, %{state: "resolved", resolution: %{action: "acknowledged", actor: actor}}} =
-             ContactSettlementAttention.acknowledge(scope, ctx.mission_id, lost)
+             acknowledge_settlement(scope, ctx.mission_id, lost)
 
     assert actor["id"] == scope.user.user_id
 
     assert {:error, :attention_item_not_found} =
-             ContactSettlementAttention.acknowledge(scope, ctx.mission_id, lost)
+             acknowledge_settlement(scope, ctx.mission_id, lost)
 
     assert [%{id: ^kept}] = ContactSettlementAttention.items(ctx.organization_id, ctx.mission_id)
 
@@ -249,9 +249,6 @@ defmodule Cadence.Control.Contacts.ContactSettlementTest do
                ctx.mission_id,
                DateTime.add(DateTime.utc_now(), -60)
              )
-
-    assert {:error, :attention_item_not_found} =
-             ContactSettlementAttention.resolve(scope, ctx.mission_id, lost, "x")
   end
 
   describe "replay (#71 follow-up)" do
@@ -326,10 +323,10 @@ defmodule Cadence.Control.Contacts.ContactSettlementTest do
       scope = TelemetryDecomFixtures.user_scope(ctx.organization_id, "op")
 
       assert {:ok, %{retry: "automatic", attempts: 0}} =
-               ContactSettlementAttention.retry(scope, ctx.mission_id, a_run)
+               retry_settlement(scope, ctx.mission_id, a_run)
 
       assert {:error, {:retry_not_manual, %{id: ^a_run}}} =
-               ContactSettlementAttention.retry(scope, ctx.mission_id, a_run)
+               retry_settlement(scope, ctx.mission_id, a_run)
 
       OutageTelemetryWriter.outage(false)
 
@@ -730,5 +727,26 @@ defmodule Cadence.Control.Contacts.ContactSettlementTest do
       )
 
     for <<frame::binary-size(@frame_size) <- encoded>>, do: frame
+  end
+
+  defp acknowledge_settlement(scope, mission, id) do
+    with {:ok, %{contact: contact, actor: actor, at: at}} <-
+           Contacts.acknowledge_lost_settlement(scope, mission, id),
+         do: {:ok, ContactSettlementAttention.resolved_item(contact, actor, at)}
+  end
+
+  defp retry_settlement(scope, mission, id) do
+    org = scope.organization_id
+
+    case Contacts.retry_contact_settlement(scope, mission, id) do
+      {:ok, updated} ->
+        {:ok, ContactSettlementAttention.open_item(org, mission, updated)}
+
+      {:error, {:retry_not_manual, contact}} ->
+        {:error, {:retry_not_manual, ContactSettlementAttention.open_item(org, mission, contact)}}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
   end
 end

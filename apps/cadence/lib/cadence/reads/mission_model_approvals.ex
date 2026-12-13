@@ -4,7 +4,7 @@ defmodule Cadence.Reads.MissionModelApprovals do
   revision named by its catalog revision ("catalog rev 4"), its decision, the latest comparison
   report (summarised: totals and per-kind sections, never the raw declaration lists), and what
   the viewer may do. Decisions go through `MissionModels.approve_revision/5` and
-  `reject_revision/5`; a comparison runs against the mission's active binding set (none for a
+  `reject_revision/5`, called by the console; a comparison runs against the mission's active binding set (none for a
   mission's first revision) and the revision this one replaces (none when there's nothing
   earlier: `against` null, ux U90).
   """
@@ -113,23 +113,14 @@ defmodule Cadence.Reads.MissionModelApprovals do
   end
 
   @doc """
-  Approves against `report_id`; retroactive when a spacecraft already runs the revision (grandfathered,
-  domain 71ce7d850), which the approval records and the audit says. `operation_id` (optional,
-  #260) makes a retry of this approval a replay. An already approved revision's refusal names who
-  decided by C1 (`Accounts.ActorRef`: never a stored name or an email) and when, both or neither.
+  The refusal of an approval, shaped for the console. An already approved revision's refusal
+  names who decided by C1 (`Accounts.ActorRef`: never a stored name or an email) and when, both
+  or neither. The approval itself is the console's call to `MissionModels.approve_revision/5`
+  (retroactive when a spacecraft already runs the revision, `ModelPromotion.revision_running?/3`).
   """
-  @spec approve(Scope.t(), binary(), binary(), binary(), binary() | nil) ::
+  @spec approval_result({:ok, term()} | {:error, term()}, binary()) ::
           {:ok, term()} | {:error, term()}
-  def approve(%Scope{} = scope, mission_id, revision_id, report_id, operation_id \\ nil) do
-    retroactive = ModelPromotion.revision_running?(scope.organization_id, mission_id, revision_id)
-
-    scope
-    |> MissionModels.approve_revision(mission_id, revision_id, report_id,
-      retroactive: retroactive,
-      operation_id: operation_id
-    )
-    |> already_decided(scope.organization_id)
-  end
+  def approval_result(result, organization_id), do: already_decided(result, organization_id)
 
   defp already_decided(
          {:error,

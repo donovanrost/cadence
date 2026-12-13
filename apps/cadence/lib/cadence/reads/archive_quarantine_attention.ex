@@ -12,10 +12,7 @@ defmodule Cadence.Reads.ArchiveQuarantineAttention do
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Data.Protocol, as: DataProtocol
-  alias Cadence.Platform.Auth.Contracts.Scope
-  alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
-  alias Cadence.Platform.ScopedReadUpdates
 
   @source "archive_quarantine"
   @conflict "quarantined"
@@ -54,66 +51,20 @@ defmodule Cadence.Reads.ArchiveQuarantineAttention do
     end
   end
 
-  @doc "Not an operator action for this source: retry or discard is the answer (ux U49)."
-  @spec acknowledge(Scope.t(), binary(), binary()) :: {:error, :attention_item_not_open}
-  def acknowledge(_scope, _mission, _id), do: {:error, :attention_item_not_open}
-
-  @doc "Discard: the entries leave the quarantine, unarchived. The reason is required."
-  @spec resolve(Scope.t(), binary(), binary(), String.t() | nil) ::
-          {:ok, map()} | {:error, term()}
-  def resolve(%Scope{} = scope, mission, id, action_text) do
-    note = String.trim(action_text || "")
-
-    with {:ok, actor} <- actor(scope, mission),
-         :ok <- if(note == "", do: {:error, :reason_required}, else: :ok),
-         {:ok, {contact_id, code}} <- parse(id),
-         [_ | _] = rows <- DataProtocol.quarantine_item_rows(mission, contact_id, code),
-         item = item(scope.organization_id, mission, rows),
-         {:ok, _discarded} <-
-           DataProtocol.discard_quarantine_item(mission, contact_id, code, actor, note) do
-      ScopedReadUpdates.publish(:attention_changed, scope.organization_id, mission)
-      {:ok, resolved(item, "discarded", actor, note)}
-    else
-      [] -> {:error, :attention_item_not_found}
-      {:error, reason} -> {:error, reason}
-    end
-  end
-
   @doc """
-  Retry, synchronously: `{:ok, %{item, indexed, still_failing}}`. The item is resolved
-  (`retried`) when nothing still fails; otherwise it's the open item with `last_retry`.
+  The open item of one (realized contact, error code), or nil when nothing is quarantined for it.
   """
-  @spec retry(Scope.t(), binary(), binary()) :: {:ok, map()} | {:error, term()}
-  def retry(%Scope{} = scope, mission, id) do
-    with {:ok, actor} <- actor(scope, mission),
-         {:ok, {contact_id, code}} <- parse(id),
-         [_ | _] = rows <- DataProtocol.quarantine_item_rows(mission, contact_id, code),
-         before = item(scope.organization_id, mission, rows),
-         {:ok, %{indexed: indexed, still_failing: still}} <-
-           DataProtocol.retry_quarantine_item(mission, contact_id, code, actor) do
-      ScopedReadUpdates.publish(:attention_changed, scope.organization_id, mission)
-
-      item =
-        case DataProtocol.quarantine_item_rows(mission, contact_id, code) do
-          [] -> resolved(before, "retried", actor, nil)
-          remaining -> item(scope.organization_id, mission, remaining)
-        end
-
-      {:ok, %{item: item, indexed: indexed, still_failing: still}}
-    else
-      [] -> {:error, :attention_item_not_found}
-      {:error, reason} -> {:error, reason}
+  @spec open_item(binary(), binary(), binary(), term()) :: map() | nil
+  def open_item(org, mission, contact_id, code) do
+    case DataProtocol.quarantine_item_rows(mission, contact_id, code) do
+      [] -> nil
+      rows -> item(org, mission, rows)
     end
   end
 
-  defp parse(id) do
-    case DataProtocol.parse_quarantine_item_id(id) do
-      {:ok, key} -> {:ok, key}
-      :error -> {:error, :attention_item_not_found}
-    end
-  end
-
-  defp resolved(item, action, actor, note) do
+  @doc "The item an operator's `action` (`discarded`, `retried`) closed, by `actor`."
+  @spec resolved_item(map(), String.t(), map(), String.t() | nil) :: map()
+  def resolved_item(item, action, actor, note) do
     Map.merge(item, %{
       state: "resolved",
       resolution: %{
@@ -235,19 +186,6 @@ defmodule Cadence.Reads.ArchiveQuarantineAttention do
       _missing -> nil
     end
   end
-
-  # todo(authz): Cedar should decide who may retry or discard quarantined archive entries (any
-  # mission operator today).
-  defp actor(%Scope{user: %{user_id: id, display_name: name}} = scope, mission) do
-    with :ok <-
-           Policy.authorize(scope, :operate_mission, %{
-             organization_id: scope.organization_id,
-             mission_id: mission
-           }),
-         do: {:ok, %{"kind" => "user", "id" => id, "name" => name}}
-  end
-
-  defp actor(%Scope{}, _mission), do: {:error, :forbidden}
 
   defp timestamp(at) when is_binary(at) do
     case DateTime.from_iso8601(at) do

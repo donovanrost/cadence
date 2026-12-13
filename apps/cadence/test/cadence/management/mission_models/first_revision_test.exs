@@ -12,12 +12,14 @@ defmodule Cadence.Management.MissionModels.FirstRevisionTest do
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ActivationGenerations
+  alias Cadence.Control.ModelPromotion
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Catalog.Actor
   alias Cadence.Management.FleetSnapshot
+  alias Cadence.Management.MissionModels
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Platform.Missions
@@ -54,9 +56,10 @@ defmodule Cadence.Management.MissionModels.FirstRevisionTest do
     assert cmp.totals.added > 0
 
     assert {:error, :mission_model_self_approval_forbidden} =
-             MissionModelApprovals.approve(c.importer, c.mid, c.model, report_id)
+             approve(c.importer, c.mid, c.model, report_id)
 
-    assert {:ok, _approved} = MissionModelApprovals.approve(c.admin, c.mid, c.model, report_id)
+    assert {:ok, _approved} =
+             approve(c.admin, c.mid, c.model, report_id)
 
     # The configuration request's own approval rule is not what this test is about.
     policy = ActivationPolicy.load(c.org, c.mid)
@@ -96,5 +99,16 @@ defmodule Cadence.Management.MissionModels.FirstRevisionTest do
     {:ok, request} = Review.request_many(c.admin, c.mid, %{c.craft.spacecraft_id => token})
     {:ok, approved} = Activations.fetch_approved(request.activation_request_id)
     assert {:ok, %{status: :succeeded}} = ControlActivations.execute(approved)
+  end
+
+  defp approve(scope, mission_id, revision_id, report_id) do
+    retroactive = ModelPromotion.revision_running?(scope.organization_id, mission_id, revision_id)
+
+    scope
+    |> MissionModels.approve_revision(mission_id, revision_id, report_id,
+      retroactive: retroactive,
+      operation_id: nil
+    )
+    |> MissionModelApprovals.approval_result(scope.organization_id)
   end
 end

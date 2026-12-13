@@ -59,12 +59,9 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttentionTest do
     assert "Limit check of 3 definitions" in nouns
   end
 
-  test "close needs a note and leaves the job as it is", c do
+  test "close leaves the job as it is", c do
     job = cut_off!(c.mission, :contact_schedule_operation, %{})
     [item] = JobOutcomeUnknownAttention.items(c.org, c.mission)
-
-    assert {:error, :reason_required} =
-             JobOutcomeUnknownAttention.resolve(c.scope, c.mission, item.id, " ")
 
     assert {:ok,
             %{
@@ -76,13 +73,14 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttentionTest do
                 note: "Booked.",
                 provider_reference: nil
               }
-            }} = JobOutcomeUnknownAttention.resolve(c.scope, c.mission, item.id, "Booked.")
+            }} =
+             decide(c, :closed, item.id, "Booked.")
 
     assert {:ok, %{status: :outcome_unknown}} = Jobs.fetch_job(job.job_id)
     assert [] = JobOutcomeUnknownAttention.items(c.org, c.mission)
 
     assert {:error, :attention_item_not_open} =
-             JobOutcomeUnknownAttention.resolve(c.scope, c.mission, item.id, "Again.")
+             decide(c, :closed, item.id, "Again.")
 
     assert [%{id: id, action: "closed", note: "Booked."}] =
              JobOutcomeUnknownAttention.resolved_since(
@@ -94,18 +92,15 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttentionTest do
     assert id == item.id
   end
 
-  test "retry needs the confirmation; two at once: one wins and the job is queued once", c do
+  test "two retries at once: one wins and the job is queued once", c do
     job = cut_off!(c.mission, :contact_schedule_operation, %{})
     [item] = JobOutcomeUnknownAttention.items(c.org, c.mission)
-
-    assert {:error, :confirmation_required} =
-             JobOutcomeUnknownAttention.retry(c.scope, c.mission, item.id, false, nil)
 
     results =
       1..2
       |> Enum.map(fn _ ->
         Task.async(fn ->
-          JobOutcomeUnknownAttention.retry(c.scope, c.mission, item.id, true, "Checked.")
+          decide(c, :retried, item.id, "Checked.")
         end)
       end)
       |> Enum.map(&Task.await(&1, 5_000))
@@ -119,7 +114,7 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttentionTest do
   test "a retried job cut off again is a new item next to the resolved one", c do
     job = cut_off!(c.mission, :contact_schedule_operation, %{})
     [first] = JobOutcomeUnknownAttention.items(c.org, c.mission)
-    {:ok, _} = JobOutcomeUnknownAttention.retry(c.scope, c.mission, first.id, true, nil)
+    {:ok, _} = decide(c, :retried, first.id, nil)
 
     assert [_] = Jobs.claim_jobs(1)
     assert %{outcome_unknown: 1} = Jobs.recover_running_jobs(fn _type -> false end)
@@ -188,5 +183,20 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttentionTest do
     assert [_ | _] = Jobs.claim_jobs(5)
     Jobs.recover_running_jobs(fn _type -> false end)
     job
+  end
+
+  defp decide(c, decision, id, note) do
+    note = if is_binary(note) and String.trim(note) != "", do: String.trim(note)
+
+    actor = %{
+      "kind" => "user",
+      "id" => c.scope.user.user_id,
+      "name" => c.scope.user.display_name
+    }
+
+    with {:ok, job} <- Jobs.fetch_outcome_unknown_job(c.mission, id),
+         {:ok, row} <- Jobs.decide_outcome_unknown(job, decision, actor, note) do
+      {:ok, JobOutcomeUnknownAttention.decided_item(c.org, c.mission, job, row)}
+    end
   end
 end

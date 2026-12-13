@@ -12,7 +12,6 @@ defmodule Cadence.Reads.ExpiredGroupAttention do
   """
 
   alias Cadence.Control.CommandGroups, as: ControlCommandGroups
-  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.JsonDocument
 
   @source "expired_group"
@@ -47,31 +46,26 @@ defmodule Cadence.Reads.ExpiredGroupAttention do
     end
   end
 
-  @doc "Marks an expired group as seen. Anything not open is `{:error, :attention_item_not_found}`."
-  @spec acknowledge(Scope.t(), binary(), binary()) :: {:ok, map()} | {:error, term()}
-  def acknowledge(%Scope{} = scope, mission, group_id) do
-    with {:ok, %{event: event, actor: actor, at: now}} <-
-           ControlCommandGroups.acknowledge_expired(scope, mission, group_id),
-         [item] <- item(scope.organization_id, mission, event) do
-      {:ok,
-       Map.merge(item, %{
-         state: "resolved",
-         acknowledged_by: actor,
-         resolution: %{action: "acknowledged", actor: actor, at: now, note: nil}
-       })}
-    else
-      {:error, reason} -> {:error, reason}
-      _not_open -> {:error, :attention_item_not_found}
+  @doc """
+  The resolved item of an expired group an operator marked as seen (control wrote it, from
+  `CommandGroups.acknowledge_expired/3`). A group that vanished is `attention_item_not_found`.
+  """
+  @spec resolved_item(binary(), binary(), map(), map(), DateTime.t()) ::
+          {:ok, map()} | {:error, :attention_item_not_found}
+  def resolved_item(org, mission, event, actor, %DateTime{} = now) do
+    case item(org, mission, event) do
+      [item] ->
+        {:ok,
+         Map.merge(item, %{
+           state: "resolved",
+           acknowledged_by: actor,
+           resolution: %{action: "acknowledged", actor: actor, at: now, note: nil}
+         })}
+
+      _not_open ->
+        {:error, :attention_item_not_found}
     end
   end
-
-  @doc "Not an operator action for this source."
-  @spec resolve(Scope.t(), binary(), binary(), String.t()) :: {:error, :attention_item_not_found}
-  def resolve(_scope, _mission, _id, _text), do: {:error, :attention_item_not_found}
-
-  @doc "Not an operator action for this source."
-  @spec retry(Scope.t(), binary(), binary()) :: {:error, :attention_item_not_found}
-  def retry(_scope, _mission, _id), do: {:error, :attention_item_not_found}
 
   defp events(org, mission), do: ControlCommandGroups.expired_events(org, mission)
 

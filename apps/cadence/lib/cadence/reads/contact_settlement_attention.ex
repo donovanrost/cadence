@@ -18,11 +18,9 @@ defmodule Cadence.Reads.ContactSettlementAttention do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
 
   @source "contact_settlement"
@@ -104,58 +102,34 @@ defmodule Cadence.Reads.ContactSettlementAttention do
   end
 
   @doc """
-  Closes a lost item (journal off: the backlog is gone) as seen by the operator. Anything else,
-  including a recoverable item, is `{:error, :attention_item_not_found}`. The write is control's
-  (`Contacts.acknowledge_lost_settlement/3`); this builds the resolved item.
+  The resolved item of a lost settlement an operator marked as seen (control wrote it, from
+  `Contacts.acknowledge_lost_settlement/3`).
   """
-  @spec acknowledge(Scope.t(), binary(), binary()) :: {:ok, map()} | {:error, term()}
-  def acknowledge(%Scope{} = scope, mission, id) do
-    with {:ok, %{contact: updated, actor: actor, at: at}} <-
-           Contacts.acknowledge_lost_settlement(scope, mission, id) do
-      {:ok,
-       updated
-       |> item(nil)
-       |> Map.merge(%{
-         state: "resolved",
-         acknowledged_by: actor,
-         resolution: %{
-           action: "acknowledged",
-           actor: actor,
-           at: at,
-           note: nil,
-           provider_reference: nil
-         }
-       })}
-    end
+  @spec resolved_item(RealizedContact.t(), map(), DateTime.t()) :: map()
+  def resolved_item(%RealizedContact{} = updated, actor, %DateTime{} = at) do
+    updated
+    |> item(nil)
+    |> Map.merge(%{
+      state: "resolved",
+      acknowledged_by: actor,
+      resolution: %{
+        action: "acknowledged",
+        actor: actor,
+        at: at,
+        note: nil,
+        provider_reference: nil
+      }
+    })
   end
 
   @doc """
-  Starts replay again for a contact whose replay stopped after 6 failed attempts (`retry`
-  `manual`): attempts reset, due at the next reconcile. `{:error, {:retry_not_manual, item}}`
-  while Cadence is still retrying (a double click or a stale screen gets the item back). The
-  write is control's (`Contacts.retry_contact_settlement/3`); this builds the item.
+  The open item of a contact, with its booking: what a settlement retry answers with
+  (`Contacts.retry_contact_settlement/3`, and the item a refused retry hands back).
   """
-  @spec retry(Scope.t(), binary(), binary()) :: {:ok, map()} | {:error, term()}
-  def retry(%Scope{} = scope, mission, id) do
-    case Contacts.retry_contact_settlement(scope, mission, id) do
-      {:ok, updated} ->
-        {:ok, item(updated, reservation(scope.organization_id, mission, updated))}
-
-      {:error, {:retry_not_manual, contact}} ->
-        {:error,
-         {:retry_not_manual, item(contact, reservation(scope.organization_id, mission, contact))}}
-
-      {:error, reason} ->
-        {:error, reason}
-    end
-  end
-
-  defp reservation(org, mission, contact),
-    do: Map.get(reservations(org, mission, [contact]), contact.scheduled_contact_id)
-
-  @doc "Not an operator action for this source."
-  @spec resolve(Scope.t(), binary(), binary(), String.t()) :: {:error, :attention_item_not_found}
-  def resolve(_scope, _mission, _id, _action), do: {:error, :attention_item_not_found}
+  @spec open_item(binary(), binary(), RealizedContact.t()) :: map()
+  def open_item(org, mission, %RealizedContact{} = contact),
+    do:
+      item(contact, Map.get(reservations(org, mission, [contact]), contact.scheduled_contact_id))
 
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: 0}
   def counts(org, mission) do

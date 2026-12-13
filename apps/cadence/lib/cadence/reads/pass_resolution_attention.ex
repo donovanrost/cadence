@@ -4,14 +4,12 @@ defmodule Cadence.Reads.PassResolutionAttention do
   by resolving unconfirmed bookings, and the operator actions on them (acknowledge, resolve).
   The shape is the one every attention source gives `Cadence.Reads.Attention`. The actions
   change the conflict row, so control does them (`Contacts.acknowledge_booking_conflict/3`,
-  `Contacts.resolve_booking_conflict/4`); this module answers with the item.
+  `Contacts.resolve_booking_conflict/4`, called by the console); this module answers with the item.
   """
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.BookingResolutions.Row
-  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
 
   @source "pass_resolution"
@@ -64,21 +62,9 @@ defmodule Cadence.Reads.PassResolutionAttention do
     %{open: Map.get(counts, "open", 0), acknowledged: Map.get(counts, "acknowledged", 0)}
   end
 
-  @doc "Acknowledges an open conflict: it stays listed, sorted last, until resolved."
-  @spec acknowledge(Scope.t(), binary(), binary()) :: {:ok, map()} | {:error, term()}
-  def acknowledge(%Scope{} = scope, mission, id) do
-    with {:ok, row} <- Contacts.acknowledge_booking_conflict(scope, mission, id),
-         do: {:ok, item(row)}
-  end
-
-  @doc "Resolves a conflict by hand (the operator dealt with it); `action` says how."
-  @spec resolve(Scope.t(), binary(), binary(), String.t()) :: {:ok, map()} | {:error, term()}
-  def resolve(%Scope{} = scope, mission, id, action) do
-    with {:ok, row} <- Contacts.resolve_booking_conflict(scope, mission, id, action),
-         do: {:ok, item(row)}
-  end
-
-  defp item(%Row{} = row) do
+  @doc "The console item of a booking conflict row (what the control action returned)."
+  @spec item(Row.t()) :: map()
+  def item(%Row{} = row) do
     %{
       id: row.booking_resolution_id,
       source: @source,

@@ -5,6 +5,7 @@ defmodule Cadence.Control.Contacts.RealizationFailureTest do
 
   import ExUnit.CaptureLog
 
+  alias Cadence.Control.Contacts
   alias Cadence.Management.Applications.TelemetryDecomFixtures
   alias Cadence.Platform.Repo
 
@@ -103,10 +104,14 @@ defmodule Cadence.Control.Contacts.RealizationFailureTest do
           capture_log(fn -> RealizationFailure.after_error(c, refused(), DateTime.utc_now()) end)
 
     assert {:error, :contact_start_not_missed} =
-             ContactStartAttention.acknowledge(ctx.scope, ctx.mission, on.scheduled_contact_id)
+             acknowledge_start(
+               ctx.scope,
+               ctx.mission,
+               on.scheduled_contact_id
+             )
 
     assert {:ok, %{state: "resolved", resolution: %{action: "acknowledged"}}} =
-             ContactStartAttention.acknowledge(
+             acknowledge_start(
                ctx.scope,
                ctx.mission,
                missed.scheduled_contact_id
@@ -116,7 +121,7 @@ defmodule Cadence.Control.Contacts.RealizationFailureTest do
     assert id == on.scheduled_contact_id
 
     assert {:error, :attention_item_not_found} =
-             ContactStartAttention.acknowledge(ctx.scope, ctx.mission, "no-such-pass")
+             acknowledge_start(ctx.scope, ctx.mission, "no-such-pass")
   end
 
   test "an error after the run was persisted resolves the realization failure instead", ctx do
@@ -142,5 +147,20 @@ defmodule Cadence.Control.Contacts.RealizationFailureTest do
       Cadence.Control.Contacts.ContactStore.ScheduledContactRow
       |> where([row], row.scheduled_contact_id == ^contact.scheduled_contact_id)
       |> Repo.update_all(set: [realized_contact_id: contact.realized_contact_id])
+  end
+
+  # The operator's "mark as seen": control writes it, the Reads source builds the item.
+  defp acknowledge_start(scope, mission, id) do
+    with {:ok, %{contact: contact, actor: actor, at: at}} <-
+           Contacts.acknowledge_missed_contact_start(scope, mission, id),
+         do:
+           {:ok,
+            ContactStartAttention.resolved_item(
+              contact,
+              scope.organization_id,
+              mission,
+              actor,
+              at
+            )}
   end
 end
