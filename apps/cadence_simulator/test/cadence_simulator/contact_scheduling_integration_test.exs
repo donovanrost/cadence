@@ -39,6 +39,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
   alias Cadence.Control.Providers.{ProviderContact, ProviderError}
   alias Cadence.Management.{ProviderAudit, ProviderCredentials}
 
+  alias Cadence.Control.Providers
   alias Cadence.Control.Providers.Opportunity
   alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.Management.Spacecraft
@@ -519,7 +520,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     end
 
     assert {:ok, first_provider} =
-             Cadence.Control.Providers.validate_provider(
+             Providers.validate_provider(
                setup.organization_id,
                setup.mission_id,
                setup.provider.provider_id,
@@ -539,7 +540,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     Agent.update(secret_state, &%{&1 | version: "two"})
 
     assert {:ok, second_provider} =
-             Cadence.Control.Providers.validate_provider(
+             Providers.validate_provider(
                setup.organization_id,
                setup.mission_id,
                setup.provider.provider_id,

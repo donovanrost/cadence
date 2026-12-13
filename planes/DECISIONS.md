@@ -311,3 +311,18 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 
 ## DEC-B1-5: Baseline accounting (B1)
 - B0 owned 366 entries after D1. 7 were fixed by commit 1 (`AsCode`/`DocumentStore`/`Engine -> Contracts`, `DocumentStore`/`CurrentVersions -> RuntimeInvalidation`, `Lifecycle`, `StatelessAuthoring -> Authors`) and pruned; the other 359 went stale when the rows re-homed (Management to B1, Reads and former `dashboards:data` to B3) and were pruned. None survived, so none needed re-tagging to B1 and none are left for B2 or B3. B3 and B2 own no baseline entry.
+
+## DEC-C4-1: Feature names and tops for ground networks (C4)
+- Context: `Cadence.GroundNetworks.*` mixed authored setup with provider calls. Every three-segment module is a feature's public surface, so a feature named after its store has no wrapper.
+- Choice: management: `Providers` (the mission-provider store is the top module; `Contracts.{MissionProvider, DeliveryPolicy, ProviderConfiguration}`), `ProviderAccounts` (also `rename/3` and `retire/3`), `ProviderAccountGrants`, `ProviderCredentials`, `ProviderAudit` (with the `provider_audit_recorded` vocabulary), `ProviderDeliveryCredentials`, plus the one-module `ProviderAccountDetail`. Control: `Providers` (the old `GroundNetworks` top module folded in), `ProviderEvents` (inbox top; evidence, poller, processor), `ProviderCursors`, `PassPrediction` (was `PredictedPasses`), `ElementSets`, `Ephemeris` (was `EphemerisStates`). Value types used by other layers are `Contracts.*`. `Cadence.GroundNetworks` is gone.
+- Delegates deleted: `GroundNetworks.{persist,fetch,list,version,archive}_provider...` callers call `Management.Providers`; `validate_provider`, `sync_provider`, `provider_context`, `context_from_provider`, `record_provider_failure` are `Control.Providers`; `fetch_provider_evidence` is `ProviderEvents.EvidenceStore.fetch`. `Management.Providers.operational_configuration/3` moved into the store.
+- Sealed: `Management.{Providers, ProviderAccounts, ProviderAccountGrants, ProviderCredentials, ProviderAudit, ProviderDeliveryCredentials}`, `Control.{ProviderEvents, ProviderCursors, PassPrediction, ElementSets, Ephemeris}`. `Control.Providers` is not sealed: the console calls `MissionProviderWrites` and `ProviderAccountGrantWrites` (C5 rows) directly.
+- Consequence: C2 moves contacts to `Control.Contacts` and calls `Control.Providers.*` (`ProviderContext`, `ProviderError`, ...) and `Management.Providers`; `Control.Contacts.ProviderEvents` and `Control.ProviderEvents` share a short name (alias with `as:`).
+
+## DEC-C4-2: Administered rows re-homed to management (C4)
+- `ProviderDeliveryCredentials` and its Issuer and rows (MAP said control), `ProviderAccountRename` and `ProviderAccountRetirement` (folded into `ProviderAccounts`) are authorized by Policy and write management tables: management. `Reads.Ephemeris.Findings` (was `EphemerisFindings`) is a read over the ephemeris pairs for a screen: Reads. Rows edited in MAP.
+- The old facade rows `Management.Providers` (C5) and `GroundNetworks` are deleted; the checker needs one row per module.
+- Consequence: SP1 finds `generations/5` for the credential owner in `Management.ProviderDeliveryCredentials`; `Management.Comms.ProviderDeliveryListenerRead` is untouched.
+
+## DEC-C4-3: Cross-feature queries moved to their owners (C4)
+- `ProviderAccountRetirement` read mission-provider rows: `Providers.active_for_account/2` now owns the query. `ProviderCredentials` read audit rows: `ProviderAudit.recorded_since?/4` does. `Archived.archived_since/3` is `Providers.archived_since/3`. Same statements.
