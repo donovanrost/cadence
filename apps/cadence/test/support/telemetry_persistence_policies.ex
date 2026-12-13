@@ -1,9 +1,9 @@
 defmodule Cadence.TestSupport.TelemetryPersistencePolicies do
   @moduledoc false
 
+  alias Cadence.Data.IngressArchive
+  alias Cadence.Data.Protocol.RecordArchive
   alias Cadence.Data.Runtime.Persistence
-  alias Cadence.IngressArchive
-  alias Cadence.Protocol.RecordArchive
   alias Cadence.Telemetry.{CurrentValueStore, HistoryStore, Storage}
 
   def postgres(opts \\ []) do
@@ -22,8 +22,8 @@ defmodule Cadence.TestSupport.TelemetryPersistencePolicies do
         current_value_store_policy: current_value_store
       )
 
-    ingress_archive = IngressArchive.policy(module: Cadence.IngressArchive.Postgres)
-    record_archive = RecordArchive.policy(module: Cadence.Protocol.RecordArchive.Postgres)
+    ingress_archive = IngressArchive.policy(module: Cadence.Data.IngressArchive.Postgres)
+    record_archive = RecordArchive.policy(module: Cadence.Data.Protocol.RecordArchive.Postgres)
 
     history_store =
       HistoryStore.policy(

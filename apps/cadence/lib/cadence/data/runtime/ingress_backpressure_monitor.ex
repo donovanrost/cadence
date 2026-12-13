@@ -24,11 +24,11 @@ defmodule Cadence.Data.Runtime.IngressBackpressureMonitor do
 
   require Logger
 
+  alias Cadence.Data.Ingress.ReceiveBackpressure
+  alias Cadence.Data.IngressJournal.FileSystem, as: IngressJournal
+  alias Cadence.Data.IngressJournal.Volume, as: JournalVolume
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.{Cluster, JournalDiskWatch}
-  alias Cadence.Ingress.ReceiveBackpressure
-  alias Cadence.IngressJournal.FileSystem, as: IngressJournal
-  alias Cadence.IngressJournal.Volume, as: JournalVolume
   alias Cadence.Platform.ScopedReadUpdates
 
   @raise_ratio 0.8

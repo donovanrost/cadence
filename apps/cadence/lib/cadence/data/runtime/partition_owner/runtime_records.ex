@@ -4,8 +4,8 @@ defmodule Cadence.Data.Runtime.PartitionOwner.RuntimeRecords do
   alias Cadence.Boundary.Ids
   alias Cadence.Capabilities.{ExecutionContext, ExecutionResult}
   alias Cadence.Capability.Dispatch.CapabilityInstance
+  alias Cadence.Data.Protocol.PacketRecord
   alias Cadence.Data.Runtime.{ManagedActionRequest, ManagedCapabilityRecord, ManagedTimerEvent}
-  alias Cadence.Protocol.PacketRecord
 
   # Initialization has no input time; a fixed one keeps its id stable across restarts.
   @init_receipt_us DateTime.to_unix(~U[2020-01-01 00:00:00Z], :microsecond)

@@ -8,11 +8,11 @@ defmodule Cadence.Data.Runtime.JournalDiskWatch do
   and a full disk stops telemetry from every pass at once. The item opens at 70 % (caution), turns
   critical at 90 %, and clears below 60 % (no flapping). An unreadable disk (`:unknown`) changes
   nothing: an open item stays as last read. The thresholds are deployment config
-  (`Cadence.IngressJournal.Volume.thresholds/0`): those are the defaults, and with a free-bytes
+  (`Cadence.Data.IngressJournal.Volume.thresholds/0`): those are the defaults, and with a free-bytes
   floor set, critical also needs the free space below it.
   """
 
-  alias Cadence.IngressJournal.Volume
+  alias Cadence.Data.IngressJournal.Volume
 
   @rate_window_s 3_600
   @resolved_keep_s 120

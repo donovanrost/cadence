@@ -5,7 +5,7 @@ import Config
 # applications that exercise Cadence jobs without loading the full web config.
 config :cadence, :job_handlers, %{
   contact_schedule_operation: {Cadence.Contacts.ScheduleOperations, :execute_enqueued_run},
-  replay_telemetry_scope: {Cadence.Replay, :execute_enqueued_run},
+  replay_telemetry_scope: {Cadence.Data.Replay, :execute_enqueued_run},
   telemetry_latest_value_rebuild: {Cadence.Reads.TelemetryLatestValues, :execute_enqueued_run},
   derived_telemetry_evaluation: {Cadence.Control.DerivedTelemetry, :execute_enqueued_run},
   derived_telemetry_latest_value_rebuild:

@@ -5,6 +5,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact}
+  alias Cadence.Data.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.IngressBenchmark.{EphemeralIngressArchive, EphemeralProtocolRecordArchive}
@@ -13,7 +14,6 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Organizations.Organization
   alias Cadence.Platform.Repo
-  alias Cadence.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
   alias Cadence.Spacecraft
   alias Cadence.Telemetry.Profiler
   alias CadenceSimulator.IngressBenchmark.{Manifest, Preflight}

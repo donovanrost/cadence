@@ -7,9 +7,9 @@ defmodule Cadence.Data.Runtime.PartitionOwner.ScidRoutesCacheTest do
   """
   use ExUnit.Case, async: false
 
+  alias Cadence.Data.Protocol.ScidRoutes
   alias Cadence.Data.Runtime.PartitionKey
   alias Cadence.Data.Runtime.PartitionOwner.ScidRoutesCache
-  alias Cadence.Protocol.ScidRoutes
 
   @key PartitionKey.new(%{affinity: :source_endpoint, value: "endpoint-1"})
   @activation %{organization_id: "org", mission_id: "mission"}

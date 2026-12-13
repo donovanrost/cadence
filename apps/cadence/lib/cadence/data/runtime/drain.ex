@@ -1,10 +1,10 @@
 defmodule Cadence.Data.Runtime.Drain do
   @moduledoc "Settles local ingress before its resources are stopped; performs no journal handoff."
 
+  alias Cadence.Data.IngressJournal.FileSystem
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.{ContactCoordinator, ExecutionAgent}
-  alias Cadence.IngressJournal.FileSystem
 
   def run(%ProcessNamespace{} = namespace) do
     :ok = ExecutionAgent.withdraw(namespace)

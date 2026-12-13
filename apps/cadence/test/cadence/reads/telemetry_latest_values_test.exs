@@ -7,10 +7,10 @@ defmodule Cadence.Reads.TelemetryLatestValuesTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
+  alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.Data.Protocol.PacketRecord
+  alias Cadence.Data.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.Protocol.PacketRecord
-  alias Cadence.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Telemetry.CurrentValueStore.Postgres.TelemetryLatestValueRow
   alias Cadence.Telemetry.PacketDefinition
   alias Cadence.Telemetry.Sample

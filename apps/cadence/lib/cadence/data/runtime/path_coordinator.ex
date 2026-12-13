@@ -7,9 +7,9 @@ defmodule Cadence.Data.Runtime.PathCoordinator do
   use GenServer
 
   alias Cadence.Capability.Descriptor
-  alias Cadence.IngressJournal.FileSystem, as: IngressJournal
+  alias Cadence.Data.IngressJournal.FileSystem, as: IngressJournal
+  alias Cadence.Data.ProviderAdapters
   alias Cadence.Platform.SnapshotCall
-  alias Cadence.ProviderAdapters
 
   alias Cadence.Data.ProcessNamespace
 
@@ -366,7 +366,7 @@ defmodule Cadence.Data.Runtime.PathCoordinator do
 
   defp maybe_start_provider_runtime(state, provider_binding) do
     with {:ok, provider_module} <-
-           Cadence.ProviderAdapters.Registry.fetch_module(provider_binding.adapter_key) do
+           ProviderAdapters.Registry.fetch_module(provider_binding.adapter_key) do
       start_provider_runtime(state, provider_binding, provider_module)
     end
   end

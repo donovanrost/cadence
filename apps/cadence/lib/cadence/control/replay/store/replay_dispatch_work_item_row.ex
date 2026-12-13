@@ -5,7 +5,7 @@ defmodule Cadence.Control.Replay.Store.ReplayDispatchWorkItemRow do
 
   import Ecto.Changeset
 
-  alias Cadence.ApplicationDispatch.WorkItem
+  alias Cadence.Data.Dispatch.WorkItem
 
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 

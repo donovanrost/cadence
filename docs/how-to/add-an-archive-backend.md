@@ -24,13 +24,13 @@ Postgres indexes. Tests use Postgres compatibility backends.
 
 Cadence currently has two archive behaviors:
 
-- [`Cadence.IngressArchive`](../../apps/cadence/lib/cadence/ingress_archive.ex)
-- [`Cadence.Protocol.RecordArchive`](../../apps/cadence/lib/cadence/protocol/record_archive.ex)
+- [`Cadence.Data.IngressArchive`](../../apps/cadence/lib/cadence/ingress_archive.ex)
+- [`Cadence.Data.Protocol.RecordArchive`](../../apps/cadence/lib/cadence/protocol/record_archive.ex)
 
-Use `Cadence.IngressArchive` when the unit of retention is raw ingress
+Use `Cadence.Data.IngressArchive` when the unit of retention is raw ingress
 evidence.
 
-Use `Cadence.Protocol.RecordArchive` when the unit of retention is decoded
+Use `Cadence.Data.Protocol.RecordArchive` when the unit of retention is decoded
 packet or transfer-frame record data.
 
 Do not create a new archive abstraction unless the existing ones are a poor fit
@@ -45,9 +45,9 @@ Cadence currently has two backend styles:
 
 Examples:
 
-- [`Cadence.IngressArchive.FileSystem`](../../apps/cadence/lib/cadence/ingress_archive/file_system.ex)
-- [`Cadence.IngressArchive.Postgres`](../../apps/cadence/lib/cadence/ingress_archive/postgres.ex)
-- [`Cadence.Protocol.RecordArchive.FileSystem`](../../apps/cadence/lib/cadence/protocol/record_archive/file_system.ex)
+- [`Cadence.Data.IngressArchive.FileSystem`](../../apps/cadence/lib/cadence/ingress_archive/file_system.ex)
+- [`Cadence.Data.IngressArchive.Postgres`](../../apps/cadence/lib/cadence/ingress_archive/postgres.ex)
+- [`Cadence.Data.Protocol.RecordArchive.FileSystem`](../../apps/cadence/lib/cadence/protocol/record_archive/file_system.ex)
 
 Both filesystem archives keep their segment objects in the shared store,
 `Cadence.Platform.SegmentArchive` (`Segment` for object I/O and the
@@ -187,8 +187,8 @@ config :cadence,
 
 `Cadence.Application` starts archive children through the behavior modules:
 
-- `Cadence.IngressArchive.child_spec()`
-- `Cadence.Protocol.RecordArchive.child_spec()`
+- `Cadence.Data.IngressArchive.child_spec()`
+- `Cadence.Data.Protocol.RecordArchive.child_spec()`
 
 If your backend needs a worker process, return a real child spec.
 

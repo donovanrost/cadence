@@ -8,7 +8,7 @@ defmodule Cadence.Data.Runtime.TCPSocketIngestMatrixTest do
 
   import Cadence.TestSupport.TCPContactFixture
 
-  alias Cadence.Ingress.ReceiveBackpressure
+  alias Cadence.Data.Ingress.ReceiveBackpressure
 
   @moduletag :ingest_journal_matrix
 

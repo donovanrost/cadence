@@ -7,13 +7,13 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Comms.{GroundStation, GroundStationStore}
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact}
+  alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.Data.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
+  alias Cadence.Data.Protocol.RecordArchive.Postgres.TransferFrameRecordRow
+  alias Cadence.Data.ProviderAdapters.TCPSocket.ConnectionStateWriter
+  alias Cadence.Data.ProviderAdapters.TCPSocket.Instrumentation, as: TCPSocketInstrumentation
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.MissionRuntime
-  alias Cadence.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
-  alias Cadence.Protocol.RecordArchive.Postgres.TransferFrameRecordRow
-  alias Cadence.ProviderAdapters.TCPSocket.ConnectionStateWriter
-  alias Cadence.ProviderAdapters.TCPSocket.Instrumentation, as: TCPSocketInstrumentation
   alias Cadence.Reads.OperationalIntervals.Observables
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft

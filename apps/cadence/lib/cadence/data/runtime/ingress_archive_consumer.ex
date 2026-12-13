@@ -11,9 +11,9 @@ defmodule Cadence.Data.Runtime.IngressArchiveConsumer do
 
   require Logger
 
-  alias Cadence.IngressArchive
-  alias Cadence.IngressArchive.{Batch, Receipt}
-  alias Cadence.IngressJournal.{Entry, Evidence, FileSystem}
+  alias Cadence.Data.IngressArchive
+  alias Cadence.Data.IngressArchive.{Batch, Receipt}
+  alias Cadence.Data.IngressJournal.{Entry, Evidence, FileSystem}
   alias Cadence.Platform.SnapshotCall
 
   @default_poll_interval_ms 10

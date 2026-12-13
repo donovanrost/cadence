@@ -3,9 +3,9 @@ defmodule Cadence.Data.Runtime.ProfileAcceptor.Routing do
 
   import Bitwise
 
+  alias Cadence.Data.ProviderAdapters.InboundSocket
+  alias Cadence.Data.ProviderAdapters.InboundSocket.Authorization
   alias Cadence.Flight.Comms.{ListenEndpoint, PeerAddresses}
-  alias Cadence.ProviderAdapters.InboundSocket
-  alias Cadence.ProviderAdapters.InboundSocket.Authorization
 
   @identify_timeout_ms 10_000
 

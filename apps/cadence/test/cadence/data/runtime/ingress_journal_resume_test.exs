@@ -7,10 +7,10 @@ defmodule Cadence.Data.Runtime.IngressJournalResumeTest do
   """
   use Cadence.UnitCase, async: true
 
+  alias Cadence.Data.IngressJournal.FileSystem, as: IngressJournal
+  alias Cadence.Data.Protocol.TMFrameIngress
   alias Cadence.Data.Runtime.IngressJournalConsumer
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.IngressJournal.FileSystem, as: IngressJournal
-  alias Cadence.Protocol.TMFrameIngress
 
   @tag :tmp_dir
   test "a frame split across two entries decodes once across a restart", %{tmp_dir: dir} do

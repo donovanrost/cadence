@@ -30,7 +30,7 @@ defmodule Cadence.Contacts.ListenerOverlap do
 
   alias Cadence.Comms.ListenClaims
   alias Cadence.Contacts.{ContactRuntimeConfig, PathTemplateStore, ScheduledContact}
-  alias Cadence.ProviderAdapters.TCPSocket
+  alias Cadence.Data.ProviderAdapters.TCPSocket
 
   @type listener :: %{host: binary(), port: pos_integer(), direction: :uplink | :downlink}
   @type pass :: %{

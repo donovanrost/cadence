@@ -5,7 +5,7 @@ defmodule Cadence.Data.Runtime.ContactBacklog do
   offset a restart resumes from), and the persistence projectors' last errors.
   """
 
-  alias Cadence.IngressJournal.FileSystem, as: IngressJournal
+  alias Cadence.Data.IngressJournal.FileSystem, as: IngressJournal
 
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.{Cluster, IngressJournalConsumer, IngressPersistenceProjector}

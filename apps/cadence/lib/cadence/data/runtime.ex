@@ -4,7 +4,11 @@ defmodule Cadence.Data.Runtime do
   """
 
   alias Cadence.Capability.Dispatch.BindingSet
+  alias Cadence.Data.Dispatch.DispatchDecision
   alias Cadence.Data.ProcessNamespace
+  alias Cadence.Data.Protocol.PacketRecord
+  alias Cadence.Data.Protocol.ProtocolAnomaly
+  alias Cadence.Data.Protocol.TransferFrameRecord
   alias Cadence.Data.Runtime.Cluster
   alias Cadence.Data.Runtime.ContactCoordinator
   alias Cadence.Data.Runtime.Drain
@@ -27,16 +31,16 @@ defmodule Cadence.Data.Runtime do
   """
   @type processing_result :: %{
           required(:raw_evidence) => RawEvidence.t(),
-          required(:packet_records) => [Cadence.Protocol.PacketRecord.t()],
-          required(:relayed_packet_records) => [Cadence.Protocol.PacketRecord.t()],
-          required(:transfer_frame_records) => [Cadence.Protocol.TransferFrameRecord.t()],
-          required(:protocol_anomalies) => [Cadence.Protocol.ProtocolAnomaly.t()],
+          required(:packet_records) => [PacketRecord.t()],
+          required(:relayed_packet_records) => [PacketRecord.t()],
+          required(:transfer_frame_records) => [TransferFrameRecord.t()],
+          required(:protocol_anomalies) => [ProtocolAnomaly.t()],
           required(:resume_offset) => non_neg_integer() | nil,
           required(:applied_through) => non_neg_integer() | nil,
           required(:incomplete) =>
             %{frame_bytes: non_neg_integer(), packet_octets: non_neg_integer()} | nil,
           required(:scid_check) => map() | nil,
-          required(:dispatch_decisions) => [Cadence.ApplicationDispatch.DispatchDecision.t()],
+          required(:dispatch_decisions) => [DispatchDecision.t()],
           required(:outputs) => [term()],
           required(:semantic_result) => Result.t(),
           required(:effect_ordinals) => %{optional(binary()) => pos_integer()},

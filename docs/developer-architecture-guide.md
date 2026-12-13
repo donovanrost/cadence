@@ -132,7 +132,7 @@ Data-plane provider adapters do **not** own:
 - durable persistence strategy
 
 The current TCP data-plane provider implementation is
-`Cadence.ProviderAdapters.TCPSocket`.
+`Cadence.Data.ProviderAdapters.TCPSocket`.
 
 When adding a new provider data adapter, the correct question is:
 
@@ -216,8 +216,8 @@ Cadence now uses multiple storage tiers.
 | --- | --- | --- | --- |
 | Current telemetry values | `Cadence.Telemetry.CurrentValueStore.ETS` | Yes | Runtime state, latest-per-point reads |
 | Telemetry sample history | `Cadence.Telemetry.HistoryStore.Noop` | No | Pluggable; Postgres compatibility exists for tests |
-| Raw ingress evidence | `Cadence.IngressArchive.FileSystem` | Async projector | Filesystem archive plus lightweight index rows |
-| Packet and frame records | `Cadence.Protocol.RecordArchive.FileSystem` | Async projector | Archive-oriented, not default OLTP rows |
+| Raw ingress evidence | `Cadence.Data.IngressArchive.FileSystem` | Async projector | Filesystem archive plus lightweight index rows |
+| Packet and frame records | `Cadence.Data.Protocol.RecordArchive.FileSystem` | Async projector | Archive-oriented, not default OLTP rows |
 | Protocol anomalies | Postgres | Async projector | Low-rate operational facts worth querying live |
 | Numerical ingress/runtime metrics | OpenTelemetry metrics backend | No | Histograms, counters, and gauges; never one operational-event row per observation |
 | Management/control records | Postgres | N/A | Missions, governed configuration, approvals, activations, reservations, queues, and lifecycle state |
@@ -246,8 +246,8 @@ path by default.
 High-rate append-only artifacts are archived through explicit archive
 boundaries:
 
-- `Cadence.IngressArchive`
-- `Cadence.Protocol.RecordArchive`
+- `Cadence.Data.IngressArchive`
+- `Cadence.Data.Protocol.RecordArchive`
 
 Those default to filesystem segment writers in runtime and use Postgres-backed
 compatibility implementations in tests.
@@ -282,7 +282,7 @@ The intended replay basis is:
 2. governed mission configuration and active/runtime materializations
 3. explicit replay scope selection
 
-The replay path in `Cadence.Replay` already reads through archive abstractions
+The replay path in `Cadence.Data.Replay` already reads through archive abstractions
 instead of assuming raw evidence is always stored as Postgres rows.
 
 When designing a new historical feature, prefer:

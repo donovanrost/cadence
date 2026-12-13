@@ -4,16 +4,16 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
   alias Cadence.Data.Runtime.Persistence, as: RuntimePersistence
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
+  alias Cadence.Data.IngressArchive
+  alias Cadence.Data.IngressArchive.FileSystem, as: IngressArchiveFileSystem
+  alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.Data.Protocol.RecordArchive
+  alias Cadence.Data.Protocol.RecordArchive.FileSystem, as: ProtocolRecordArchiveFileSystem
+  alias Cadence.Data.Protocol.RecordArchive.Postgres.{PacketRecordRow, TransferFrameRecordRow}
+  alias Cadence.Data.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.IngressArchive
-  alias Cadence.IngressArchive.FileSystem, as: IngressArchiveFileSystem
-  alias Cadence.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.OperationalEvents
-  alias Cadence.Protocol.RecordArchive
-  alias Cadence.Protocol.RecordArchive.FileSystem, as: ProtocolRecordArchiveFileSystem
-  alias Cadence.Protocol.RecordArchive.Postgres.{PacketRecordRow, TransferFrameRecordRow}
-  alias Cadence.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
   alias Cadence.Telemetry.{CurrentValueStore, Storage}
@@ -121,7 +121,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
 
     # Even an empty output batch must durably archive its protocol records
     # before the processing cursor may advance.
-    assert Repo.aggregate(Cadence.Protocol.RecordArchive.FileSystem.SegmentRow, :count) > 0
+    assert Repo.aggregate(Cadence.Data.Protocol.RecordArchive.FileSystem.SegmentRow, :count) > 0
 
     assert {:ok, second_result} =
              Cadence.IngressTestSupport.process_telemetry_ingress(raw_evidence_two)

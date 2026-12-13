@@ -3,13 +3,13 @@ defmodule Cadence.Telemetry.Handlers.DefinitionBoundTelemetryHandler do
   Telemetry application handler backed by a governed packet definition.
   """
 
-  @behaviour Cadence.ApplicationDispatch.Handler
+  @behaviour Cadence.Data.Dispatch.Handler
   @behaviour Cadence.Capabilities.Family
 
-  alias Cadence.ApplicationDispatch.WorkItem
   alias Cadence.Capability.Definitions.DefinitionBoundTelemetry, as: Definition
+  alias Cadence.Data.Dispatch.WorkItem
+  alias Cadence.Data.Protocol.{Origin, PacketRecord}
   alias Cadence.Platform.ContentHash
-  alias Cadence.Protocol.{Origin, PacketRecord}
   alias Cadence.Telemetry.{Extractor, PacketDefinition, Sample}
 
   @impl true

@@ -14,10 +14,10 @@ defmodule Cadence.Data.Runtime.ProfileAcceptor do
   require Logger
 
   alias Cadence.Data.ProcessNamespace
+  alias Cadence.Data.ProviderAdapters.InboundSocket
+  alias Cadence.Data.ProviderAdapters.InboundSocket.Authorization
   alias Cadence.Data.Runtime.ProfileAcceptor.Routing
   alias Cadence.Flight.Comms.ListenEndpoint
-  alias Cadence.ProviderAdapters.InboundSocket
-  alias Cadence.ProviderAdapters.InboundSocket.Authorization
 
   @default_linger_ms 30_000
   @max_routes 8

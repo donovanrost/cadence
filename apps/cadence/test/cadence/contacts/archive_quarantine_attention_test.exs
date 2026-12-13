@@ -9,11 +9,11 @@ defmodule Cadence.Contacts.ArchiveQuarantineAttentionTest do
   alias Cadence.Contacts
   alias Cadence.Contacts.ArchiveQuarantineAttention, as: Attention
   alias Cadence.Contacts.RealizedContact
+  alias Cadence.Data.Protocol.{RecordArchive, TransferFrameRecord}
+  alias Cadence.Data.Protocol.RecordArchive.FileSystem
+  alias Cadence.Data.Protocol.RecordArchive.FileSystem.IdentityRow
+  alias Cadence.Data.Protocol.RecordArchive.Quarantine
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Protocol.{RecordArchive, TransferFrameRecord}
-  alias Cadence.Protocol.RecordArchive.FileSystem
-  alias Cadence.Protocol.RecordArchive.FileSystem.IdentityRow
-  alias Cadence.Protocol.RecordArchive.Quarantine
   alias Cadence.ProviderChangeFixtures
 
   setup %{tmp_dir: base_path} do

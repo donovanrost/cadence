@@ -3,9 +3,9 @@ defmodule Cadence.Data.Runtime.Supervisor do
 
   use Supervisor
 
-  alias Cadence.IngressArchive
+  alias Cadence.Data.IngressArchive
+  alias Cadence.Data.Protocol.RecordArchive
   alias Cadence.Platform.Missions
-  alias Cadence.Protocol.RecordArchive
   alias Cadence.RootComposition
 
   alias Cadence.Data.ProcessNamespace

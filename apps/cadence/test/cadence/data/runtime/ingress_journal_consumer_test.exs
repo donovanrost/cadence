@@ -1,9 +1,9 @@
 defmodule Cadence.Data.Runtime.IngressJournalConsumerTest do
   use Cadence.UnitCase, async: true
 
+  alias Cadence.Data.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.Data.Runtime.IngressJournalConsumer
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.IngressJournal.FileSystem, as: IngressJournal
 
   @tag :tmp_dir
   test "semantic completion advances only the processing cursor", %{tmp_dir: tmp_dir} do

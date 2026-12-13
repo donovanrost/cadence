@@ -13,10 +13,10 @@ defmodule Cadence.Data.Runtime.ManagedActionRequestReplayIdsTest do
   alias Cadence.ActionRequests.ScheduleTimer
   alias Cadence.Capabilities.{ExecutionContext, ExecutionResult}
   alias Cadence.Capability.Dispatch.CapabilityInstance
+  alias Cadence.Data.Protocol.PacketRecord
   alias Cadence.Data.Runtime.{ManagedRecords, PartitionKey, PartitionStreamKeys, Persistence}
   alias Cadence.Data.Runtime.PartitionOwner.{EffectIds, RuntimeRecords}
   alias Cadence.Platform.ReplayId
-  alias Cadence.Protocol.PacketRecord
 
   @receipt ~U[2026-11-17 01:00:00.123456Z]
 

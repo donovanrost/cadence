@@ -5,9 +5,9 @@ defmodule Cadence.Control.Replay.Store.ReplayDispatchDecisionRow do
 
   import Ecto.Changeset
 
-  alias Cadence.ApplicationDispatch.DispatchDecision
+  alias Cadence.Data.Dispatch.DispatchDecision
+  alias Cadence.Data.Protocol.PacketRecord
   alias Cadence.Platform.Persistence.JsonDocument
-  alias Cadence.Protocol.PacketRecord
 
   @primary_key {:dispatch_decision_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

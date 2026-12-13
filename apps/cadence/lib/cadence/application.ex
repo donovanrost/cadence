@@ -50,7 +50,7 @@ defmodule Cadence.Application do
         # Before the runtime: journal consumers subscribe to partitions' snapshot notices.
         Cadence.Data.Runtime.SemanticSnapshotNotifier,
         Cadence.Management.Supervisor,
-        Cadence.ProviderAdapters.TCPSocket.ConnectionStateSupervisor,
+        Cadence.Data.ProviderAdapters.TCPSocket.ConnectionStateSupervisor,
         {Cadence.Data.Runtime.Supervisor, root_composition: root_composition},
         {Cadence.Control.Supervisor, control_supervisor_opts},
         {Cadence.Reads.Supervisor, root_composition: root_composition}
@@ -141,12 +141,12 @@ defmodule Cadence.Application do
     Retention.children([
       Cadence.Platform.Jobs.Retention,
       Cadence.Data.Runtime.PartitionStreamKeys.Retention,
-      Cadence.IngressArchive.Retention,
+      Cadence.Data.IngressArchive.Retention,
       Cadence.Telemetry.Storage.ObservationIdentityStates.Retention,
       Cadence.Projections.DataSources.Watermarks.Retention,
-      Cadence.Protocol.RecordArchive.FileSystem.Retention,
-      Cadence.Protocol.RecordArchive.Quarantine.Retention,
-      Cadence.Protocol.RecordArchive.AnomalyRetention,
+      Cadence.Data.Protocol.RecordArchive.FileSystem.Retention,
+      Cadence.Data.Protocol.RecordArchive.Quarantine.Retention,
+      Cadence.Data.Protocol.RecordArchive.AnomalyRetention,
       Cadence.Platform.OperationalEvents.Retention
     ])
   end

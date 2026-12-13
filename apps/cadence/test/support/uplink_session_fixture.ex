@@ -2,7 +2,7 @@ defmodule Cadence.UplinkSessionFixture do
   @moduledoc false
   import ExUnit.Callbacks
   import Cadence.DataCase, only: [persist_mission_scope: 2]
-  alias Cadence.ProviderAdapters.TCPSocket
+  alias Cadence.Data.ProviderAdapters.TCPSocket
 
   alias Cadence.Data.ProcessNamespace
 

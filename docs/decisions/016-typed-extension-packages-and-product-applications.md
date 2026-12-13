@@ -101,7 +101,7 @@ The current implementation contains several independent extension mechanisms:
   contracts;
 - `Cadence.Comms.TransportKind` publishes transport-specific validation and
   partial form metadata;
-- `Cadence.ProviderAdapters.Registry` publishes runtime provider adapters; and
+- `Cadence.Data.ProviderAdapters.Registry` publishes runtime provider adapters; and
 - `Cadence.Catalog.Registry` publishes catalog importers.
 
 These registries solve different domain problems, but they repeat parts of the

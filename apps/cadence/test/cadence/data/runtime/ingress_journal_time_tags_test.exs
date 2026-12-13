@@ -6,10 +6,10 @@ defmodule Cadence.Data.Runtime.IngressJournalTimeTagsTest do
   """
   use Cadence.UnitCase, async: true
 
+  alias Cadence.Data.IngressJournal.FileSystem, as: IngressJournal
+  alias Cadence.Data.Protocol.TMFrameIngress
   alias Cadence.Data.Runtime.IngressJournalConsumer
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.IngressJournal.FileSystem, as: IngressJournal
-  alias Cadence.Protocol.TMFrameIngress
 
   @frame_size 14
 

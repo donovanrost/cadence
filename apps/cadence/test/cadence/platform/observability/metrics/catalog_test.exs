@@ -2,8 +2,8 @@ defmodule Cadence.Platform.Observability.Metrics.CatalogTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Dashboards.RuntimeInvalidation
+  alias Cadence.Data.ProviderAdapters.TCPSocket.Instrumentation, as: TCPSocketInstrumentation
   alias Cadence.Platform.Observability.Metrics.Catalog
-  alias Cadence.ProviderAdapters.TCPSocket.Instrumentation, as: TCPSocketInstrumentation
   alias Cadence.Telemetry.Profiler
 
   test "all metric definitions are valid and dimensionally bounded" do

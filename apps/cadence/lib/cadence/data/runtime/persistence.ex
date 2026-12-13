@@ -7,9 +7,10 @@ defmodule Cadence.Data.Runtime.Persistence do
   alias Ecto.Multi
 
   alias Cadence.Contacts.{CombinedDownlinkRecord, DownlinkDiagnostic, DownlinkObservation}
+  alias Cadence.Data.IngressArchive
+  alias Cadence.Data.Protocol.RecordArchive
   alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.IngressArchive
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.OperationalEvents
@@ -17,7 +18,6 @@ defmodule Cadence.Data.Runtime.Persistence do
   alias Cadence.Platform.Persistence.OrganizationScope
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Protocol.RecordArchive
   alias Cadence.SemanticObservations
   alias Cadence.SemanticRuntime.AlarmRules
   alias Cadence.Semantics.Result

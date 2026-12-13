@@ -1,8 +1,8 @@
 defmodule Cadence.Platform.Observability.Metrics.RuntimeSamplerTest do
   use Cadence.UnitCase, async: false
 
+  alias Cadence.Data.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.Data.Runtime.MissionRuntime
-  alias Cadence.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.Platform.Observability.Metrics.RuntimeSampler
 
   test "samples interval BEAM saturation measurements" do
