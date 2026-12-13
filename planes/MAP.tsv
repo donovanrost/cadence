@@ -60,17 +60,9 @@ apps/cadence/lib/cadence/alarms/notify.ex	Cadence.Alarms.Notify	data	data	D1
 apps/cadence/lib/cadence/alarms/queries.ex	Cadence.Alarms.Queries	data	data	D1
 apps/cadence/lib/cadence/alarms/sources.ex	Cadence.Alarms.Sources	data	data	D1
 apps/cadence/lib/cadence/application.ex	Cadence.Application	composition	composition	-
-apps/cadence/lib/cadence/capability/dispatch/binding_rule.ex	Cadence.Capability.Dispatch.BindingRule	shared	library	L2c
-apps/cadence/lib/cadence/capability/dispatch/binding_set.ex	Cadence.Capability.Dispatch.BindingSet	shared	library	L2c
-apps/cadence/lib/cadence/capability/dispatch/binding_set_membership.ex	Cadence.Capability.Dispatch.BindingSetMembership	shared	library	L2c
-apps/cadence/lib/cadence/capability/dispatch/capability_config.ex	Cadence.Capability.Dispatch.CapabilityConfig	shared	library	L2c
-apps/cadence/lib/cadence/capability/dispatch/capability_instance.ex	Cadence.Capability.Dispatch.CapabilityInstance	shared	library	L2c
 apps/cadence/lib/cadence/application_dispatch/dispatch_decision.ex	Cadence.ApplicationDispatch.DispatchDecision	data	data	D2
 apps/cadence/lib/cadence/application_dispatch/dispatcher.ex	Cadence.ApplicationDispatch.Dispatcher	data	data	D2
 apps/cadence/lib/cadence/application_dispatch/handler.ex	Cadence.ApplicationDispatch.Handler	data	data	D2
-apps/cadence/lib/cadence/capability/dispatch/selector.ex	Cadence.Capability.Dispatch.Selector	shared	library	L2c
-apps/cadence/lib/cadence/capability/dispatch/selector_match.ex	Cadence.Capability.Dispatch.SelectorMatch	shared	library	L2c
-apps/cadence/lib/cadence/capability/dispatch/selector_scope.ex	Cadence.Capability.Dispatch.SelectorScope	shared	library	L2c
 apps/cadence/lib/cadence/application_dispatch/work_item.ex	Cadence.ApplicationDispatch.WorkItem	data	data	D2
 apps/cadence/lib/cadence/applications/application_definition.ex	Cadence.Applications.ApplicationDefinition	shared	management	M2
 apps/cadence/lib/cadence/applications/application_installation.ex	Cadence.Applications.ApplicationInstallation	shared	management	M2
@@ -89,7 +81,6 @@ apps/cadence/lib/cadence/applications/packet_bindings.ex	Cadence.Applications.Pa
 apps/cadence/lib/cadence/applications/packet_bindings/binding_row.ex	Cadence.Applications.PacketBindings.BindingRow	management	management	M2
 apps/cadence/lib/cadence/applications/packet_bindings/configuration_row.ex	Cadence.Applications.PacketBindings.ConfigurationRow	management	management	M2
 apps/cadence/lib/cadence/applications/packet_bindings/resource_row.ex	Cadence.Applications.PacketBindings.ResourceRow	management	management	M2
-apps/cadence/lib/cadence/capability/packet_input_definition.ex	Cadence.Capability.PacketInputDefinition	shared	library	L2c
 apps/cadence/lib/cadence/applications/registry.ex	Cadence.Applications.Registry	composition	management	M2
 apps/cadence/lib/cadence/applications/resource_claim_definition.ex	Cadence.Applications.ResourceClaimDefinition	shared	management	M2
 apps/cadence/lib/cadence/applications/resource_contract.ex	Cadence.Applications.ResourceContract	shared	management	M2
@@ -122,13 +113,6 @@ apps/cadence/lib/cadence/platform/auth/service_identity.ex	Cadence.Platform.Auth
 apps/cadence/lib/cadence/platform/auth/service_identity_keys.ex	Cadence.Platform.Auth.ServiceIdentityKeys	management	platform	PF2
 apps/cadence/lib/cadence/platform/auth/service_identity_row.ex	Cadence.Platform.Auth.ServiceIdentityRow	management	platform	PF2
 apps/cadence/lib/cadence/platform/auth/settings_access.ex	Cadence.Platform.Auth.SettingsAccess	management	platform	PF2
-apps/cadence/lib/cadence/capability/definition_registry.ex	Cadence.Capability.DefinitionRegistry	shared	library	L2c
-apps/cadence/lib/cadence/capability/definitions/cfdp_receive.ex	Cadence.Capability.Definitions.CFDPReceive	shared	library	L2c
-apps/cadence/lib/cadence/capability/definitions/definition_bound_telemetry.ex	Cadence.Capability.Definitions.DefinitionBoundTelemetry	shared	library	L2c
-apps/cadence/lib/cadence/capability/definitions/heartbeat_monitor.ex	Cadence.Capability.Definitions.HeartbeatMonitor	shared	library	L2c
-apps/cadence/lib/cadence/capability/definitions/packet_counter.ex	Cadence.Capability.Definitions.PacketCounter	shared	library	L2c
-apps/cadence/lib/cadence/capability/definitions/uplink_gateway.ex	Cadence.Capability.Definitions.UplinkGateway	shared	library	L2c
-apps/cadence/lib/cadence/capability/descriptor.ex	Cadence.Capability.Descriptor	shared	library	L2c
 apps/cadence/lib/cadence/capabilities/execution_context.ex	Cadence.Capabilities.ExecutionContext	data	data	M2
 apps/cadence/lib/cadence/capabilities/execution_result.ex	Cadence.Capabilities.ExecutionResult	data	data	M2
 apps/cadence/lib/cadence/capabilities/family.ex	Cadence.Capabilities.Family	data	data	M2
@@ -140,8 +124,6 @@ apps/cadence/lib/cadence/capabilities/transport_extension.ex	Cadence.Capabilitie
 apps/cadence/lib/cadence/capabilities/transport_extensions/heartbeat_monitor.ex	Cadence.Capabilities.TransportExtensions.HeartbeatMonitor	data	data	M2
 apps/cadence/lib/cadence/capabilities/transport_extensions/uplink_gateway.ex	Cadence.Capabilities.TransportExtensions.UplinkGateway	data	data	M2
 apps/cadence/lib/cadence/capabilities/transport_extensions/uplink_gateway/checkpoint.ex	Cadence.Capabilities.TransportExtensions.UplinkGateway.Checkpoint	data	data	M2
-apps/cadence/lib/cadence/capability/transport_extensions/uplink_gateway/configuration.ex	Cadence.Capability.TransportExtensions.UplinkGateway.Configuration	shared	library	L2c
-apps/cadence/lib/cadence/capability/validation_context.ex	Cadence.Capability.ValidationContext	shared	library	L2c
 apps/cadence/lib/cadence/catalog.ex	Cadence.Catalog	management	management	M1
 apps/cadence/lib/cadence/catalog/actor.ex	Cadence.Catalog.Actor	management	management	M1
 apps/cadence/lib/cadence/catalog/artifact.ex	Cadence.Catalog.Artifact	management	management	M1
@@ -173,7 +155,6 @@ apps/cadence/lib/cadence/catalog/revision.ex	Cadence.Catalog.Revision	management
 apps/cadence/lib/cadence/catalog/revision_row.ex	Cadence.Catalog.RevisionRow	management	management	M1
 apps/cadence/lib/cadence/catalog/spacecraft_configuration_input.ex	Cadence.Catalog.SpacecraftConfigurationInput	shared	management	M2
 apps/cadence/lib/cadence/catalog/spacecraft_model_bindings.ex	Cadence.Catalog.SpacecraftModelBindings	shared	management	M1
-apps/cadence/lib/cadence/capability/dispatch/telemetry_binding.ex	Cadence.Capability.Dispatch.TelemetryBinding	shared	library	L2c
 apps/cadence/lib/cadence/catalog/upload.ex	Cadence.Catalog.Upload	management	management	M1
 apps/cadence/lib/cadence/cfdp/transaction_event.ex	Cadence.CFDP.TransactionEvent	shared	data	D2
 apps/cadence/lib/cadence/commanding.ex	Cadence.Commanding	control	control	C1
