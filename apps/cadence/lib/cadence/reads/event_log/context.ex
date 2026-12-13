@@ -7,8 +7,8 @@ defmodule Cadence.Reads.EventLog.Context do
   alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.Dashboards
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Reads.EventSentences
 
   # Names the sentences use: spacecraft always, people and dashboards only when the page has them.
