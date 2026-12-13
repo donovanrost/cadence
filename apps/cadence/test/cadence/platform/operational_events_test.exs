@@ -14,7 +14,6 @@ defmodule Cadence.Platform.OperationalEventsTest do
   alias Cadence.Reads.OperationalEvidence
   alias Cadence.Runtime.Contracts.OperationalEvents, as: TransportEvents
 
-
   setup do
     organization_id =
       "org-operational-events-" <> Integer.to_string(System.unique_integer([:positive]))
