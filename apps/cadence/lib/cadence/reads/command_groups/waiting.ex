@@ -7,8 +7,8 @@ defmodule Cadence.Reads.CommandGroups.Waiting do
 
   import Ecto.Query
 
-  alias Cadence.Control.CommandGroups.CommandGroupRow
   alias Cadence.Control.Commanding.CommandRequestRow
+  alias Cadence.Control.Commanding.Groups.CommandGroupRow
   alias Cadence.Platform.Repo
 
   @doc "`%{group_id => [source_endpoint_ref]}` in target order."

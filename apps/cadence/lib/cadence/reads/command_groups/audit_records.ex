@@ -18,8 +18,8 @@ defmodule Cadence.Reads.CommandGroups.AuditRecords do
 
   import Ecto.Query
 
-  alias Cadence.Control.CommandGroups.{CommandGroupEventRow, CommandGroupRow}
   alias Cadence.Control.Commanding.{CommandApprovalRow, CommandRequestRow}
+  alias Cadence.Control.Commanding.Groups.{CommandGroupEventRow, CommandGroupRow}
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 

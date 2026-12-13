@@ -1,4 +1,4 @@
-defmodule Cadence.Control.CommandGroups.CommandGroupEventRow do
+defmodule Cadence.Control.Commanding.Groups.CommandGroupEventRow do
   @moduledoc false
 
   use Ecto.Schema

@@ -7,8 +7,8 @@ defmodule Cadence.Control.CommandGroups.Admission do
   """
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Control.CommandGroups.GroupStore
   alias Cadence.Control.Commanding.Contracts.CommandQueueEntry
+  alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 
   @doc "Member requests for a group from `Validation` members, in `state`."

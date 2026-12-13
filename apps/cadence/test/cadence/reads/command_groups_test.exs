@@ -7,7 +7,7 @@ defmodule Cadence.Reads.CommandGroupsTest do
   alias Cadence.Control.Commanding.Contracts.CommandReleaseAttempt
 
   alias Cadence.Control.CommandGroups.{GroupAbort, GroupDecision, GroupSubmission}
-  alias Cadence.Control.CommandGroups.GroupStore
+  alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Reads.CommandGroups
 
   setup do

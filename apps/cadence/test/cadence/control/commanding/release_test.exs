@@ -34,7 +34,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 
   alias Cadence.Control.CommandGroups.Contracts.CommandGroup
-  alias Cadence.Control.CommandGroups.GroupStore
+  alias Cadence.Control.Commanding.Groups.GroupStore
 
   alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding, TransportBinding}

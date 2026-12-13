@@ -13,7 +13,7 @@ defmodule Cadence.Control.Commanding.ReleaseRecoveryConcurrencyTest do
 
   alias Cadence.Control.Commanding.Contracts.CommandReleaseAttempt
 
-  alias Cadence.Control.CommandGroups.CommandGroupRow
+  alias Cadence.Control.Commanding.Groups.CommandGroupRow
 
   alias Cadence.CommandReviewFixtures
   alias Cadence.Control.Commanding, as: ControlCommanding

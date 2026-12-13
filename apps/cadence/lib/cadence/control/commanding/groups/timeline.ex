@@ -1,4 +1,4 @@
-defmodule Cadence.Control.CommandGroups.Timeline do
+defmodule Cadence.Control.Commanding.Groups.Timeline do
   @moduledoc """
   The outcome half of a group's timeline (DECISIONS #51), the operators' audit
   record next to submitted / decision / note / abort events:
@@ -18,8 +18,8 @@ defmodule Cadence.Control.CommandGroups.Timeline do
 
   import Ecto.Query
 
-  alias Cadence.Control.CommandGroups.{CommandGroupEventRow, CommandGroupRow, GroupStore}
   alias Cadence.Control.Commanding.{CommandReleaseAttemptRow, CommandRequestRow}
+  alias Cadence.Control.Commanding.Groups.{CommandGroupEventRow, CommandGroupRow, GroupStore}
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates

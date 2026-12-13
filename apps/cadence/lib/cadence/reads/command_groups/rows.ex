@@ -4,15 +4,15 @@ defmodule Cadence.Reads.CommandGroups.Rows do
   several groups at once, a group's timeline events and what the GO recorded about withdrawn
   model approvals for many requests. Keyed reads that control's workflows share
   (`fetch`, `members`, `fetch_by_operation`, `pending_entry_ids`) stay in
-  `Cadence.Control.CommandGroups.GroupStore` and reach Reads through `Cadence.Control.Commanding`.
+  `Cadence.Control.Commanding.Groups.GroupStore` and reach Reads through `Cadence.Control.Commanding`.
   """
 
   import Ecto.Query
 
-  alias Cadence.Control.CommandGroups.{CommandGroupEventRow, CommandGroupRow}
   alias Cadence.Control.CommandGroups.Contracts.CommandGroup
   alias Cadence.Control.Commanding.CommandApprovalRow
   alias Cadence.Control.Commanding.CommandRequestRow
+  alias Cadence.Control.Commanding.Groups.{CommandGroupEventRow, CommandGroupRow}
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo

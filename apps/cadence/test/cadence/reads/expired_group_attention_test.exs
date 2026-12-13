@@ -5,9 +5,9 @@ defmodule Cadence.Reads.ExpiredGroupAttentionTest do
   import Ecto.Query
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Control.CommandGroups.GroupStore
   alias Cadence.Control.CommandGroups.GroupSubmission
   alias Cadence.Control.Commanding.{Cancellation, CommandQueueEntryRow, CommandRequestRow}
+  alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Reads.Attention
   alias Cadence.Reads.CommandGroups.Rows
   alias Cadence.Reads.ExpiredGroupAttention

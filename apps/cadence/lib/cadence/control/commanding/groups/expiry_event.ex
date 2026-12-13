@@ -1,4 +1,4 @@
-defmodule Cadence.Control.CommandGroups.ExpiryEvent do
+defmodule Cadence.Control.Commanding.Groups.ExpiryEvent do
   @moduledoc """
   ux U75: a group's `expired` timeline event, once per group, written by whichever path first
   ends its members `expired` (lane dispatch, a named release, the sweep; all go through
@@ -12,8 +12,8 @@ defmodule Cadence.Control.CommandGroups.ExpiryEvent do
 
   import Ecto.Query
 
-  alias Cadence.Control.CommandGroups.{CommandGroupEventRow, GroupStore}
   alias Cadence.Control.Commanding.CommandRequestRow
+  alias Cadence.Control.Commanding.Groups.{CommandGroupEventRow, GroupStore}
   alias Cadence.Platform.Repo
 
   @spec record(binary(), binary(), [map()]) :: :ok

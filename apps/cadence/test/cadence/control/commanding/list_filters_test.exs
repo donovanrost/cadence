@@ -7,9 +7,9 @@ defmodule Cadence.Control.Commanding.ListFiltersTest do
 
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Control.CommandGroups.GroupStore
   alias Cadence.Control.CommandGroups.GroupSubmission
   alias Cadence.Control.Commanding
+  alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Management.MissionModels
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Reads.CommandPreflight

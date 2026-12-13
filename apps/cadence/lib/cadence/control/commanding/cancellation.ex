@@ -13,8 +13,8 @@ defmodule Cadence.Control.Commanding.Cancellation do
 
   import Ecto.Query
 
-  alias Cadence.Control.CommandGroups.ExpiryEvent
   alias Cadence.Control.Commanding.{CommandQueueEntryRow, CommandRequestRow}
+  alias Cadence.Control.Commanding.Groups.ExpiryEvent
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 

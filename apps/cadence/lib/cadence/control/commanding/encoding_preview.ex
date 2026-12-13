@@ -11,7 +11,7 @@ defmodule Cadence.Control.Commanding.EncodingPreview do
   frame, segment or CLTU around it); nothing is transmitted.
   """
 
-  alias Cadence.Control.CommandGroups.GroupStore
+  alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.RequestBasis
   alias Cadence.Data.Commanding, as: DataCommanding
   alias Cadence.Management.Commanding, as: ManagementCommanding

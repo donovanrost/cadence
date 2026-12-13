@@ -26,8 +26,9 @@ defmodule Cadence.CommandMemberFixtures do
   alias Cadence.Management.Commanding.Contracts.{CommandApproval, CommandRequest}
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Control.CommandGroups.{Admission, CommandGroupRow, GroupStore}
+  alias Cadence.Control.CommandGroups.Admission
   alias Cadence.Control.CommandGroups.Contracts.CommandGroup
+  alias Cadence.Control.Commanding.Groups.{CommandGroupRow, GroupStore}
   alias Cadence.Management.Commanding.Contracts.ApprovedCommand
   alias Cadence.Platform.Repo
 

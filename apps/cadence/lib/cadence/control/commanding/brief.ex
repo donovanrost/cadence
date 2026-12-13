@@ -21,8 +21,8 @@ defmodule Cadence.Control.Commanding.Brief do
   mission, so a group of another organization or mission reads as not found.
   """
 
-  alias Cadence.Control.CommandGroups.GroupStore
   alias Cadence.Control.Commanding
+  alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.ReleaseTargetGuard
   alias Cadence.Control.Commanding.RequestBasis
   alias Cadence.Control.Contacts

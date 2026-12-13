@@ -13,8 +13,8 @@ defmodule Cadence.Reads.CommandGroups.GoUnreleased do
 
   import Ecto.Query
 
-  alias Cadence.Control.CommandGroups.CommandGroupRow
   alias Cadence.Control.Commanding.{CommandQueueEntryRow, CommandRequestRow}
+  alias Cadence.Control.Commanding.Groups.CommandGroupRow
   alias Cadence.Control.ModelPromotion
   alias Cadence.Platform.Repo
 

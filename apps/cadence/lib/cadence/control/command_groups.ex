@@ -11,9 +11,10 @@ defmodule Cadence.Control.CommandGroups do
   """
 
   alias Cadence.Control.CommandGroups.Contracts.CommandGroup
-  alias Cadence.Control.CommandGroups.{ExpiryAcknowledgement, GroupStore, Validation}
   alias Cadence.Control.CommandGroups.{GroupAbort, GroupDecision, GroupNotes, GroupSubmission}
   alias Cadence.Control.CommandGroups.GroupRelease
+  alias Cadence.Control.CommandGroups.Validation
+  alias Cadence.Control.Commanding.Groups.{ExpiryAcknowledgement, GroupStore}
 
   @doc "Submits a command group draft for approval; see `GroupSubmission.submit/4`."
   def submit(scope, mission_id, draft, opts),

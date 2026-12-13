@@ -128,14 +128,14 @@ defmodule CadenceWeb.Console.CommandGroupController do
   defp replay(_conn, nil), do: :new
 
   defp replay(conn, operation_id) do
-    case ControlCommandGroups.fetch_by_operation(org(conn), mission(conn), operation_id) do
+    case CommandGroups.fetch_by_operation(org(conn), mission(conn), operation_id) do
       {:ok, _group} -> :replay
       {:error, _none} -> :new
     end
   end
 
   def index(conn, %{"operation_id" => operation_id}) when is_binary(operation_id) do
-    case ControlCommandGroups.fetch_by_operation(org(conn), mission(conn), operation_id) do
+    case CommandGroups.fetch_by_operation(org(conn), mission(conn), operation_id) do
       {:ok, group} -> json(conn, %{data: %{groups: [CommandGroupJSON.summary(group)]}})
       {:error, :command_group_not_found} -> json(conn, %{data: %{groups: []}})
     end

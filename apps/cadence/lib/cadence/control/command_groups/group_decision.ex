@@ -18,8 +18,9 @@ defmodule Cadence.Control.CommandGroups.GroupDecision do
 
   alias Cadence.Platform.Auth.Contracts.Scope
 
-  alias Cadence.Control.CommandGroups.{Admission, GroupStore}
+  alias Cadence.Control.CommandGroups.Admission
   alias Cadence.Control.CommandGroups.Contracts.CommandGroup
+  alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.WithdrawnAtGo
   alias Cadence.Management.Accountability
   alias Cadence.Management.Commanding, as: ManagementCommanding

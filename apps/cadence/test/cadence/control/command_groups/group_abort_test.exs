@@ -5,8 +5,8 @@ defmodule Cadence.Control.CommandGroups.GroupAbortTest do
   import Cadence.CommandGroupFixtures
 
   alias Cadence.Control.CommandGroups.{GroupAbort, GroupSubmission}
-  alias Cadence.Control.CommandGroups.GroupStore
   alias Cadence.Control.Commanding.{Cancellation, CommandQueueEntryRow}
+  alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Reads.CommandGroups.Rows
 
   setup do
