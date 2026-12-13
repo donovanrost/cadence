@@ -616,3 +616,7 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 - Accepted: cross-feature SQL that a plane needs for an operational decision stays one statement in Reads. The plane reaches it through a port behaviour in its own layer, wired by config (DEC-Z1a-1). This is dependency inversion (the caller owns the interface), the sanctioned DEC-SP-4 pattern, not a plane depending on Reads.
 - Accepted: a config port behaviour may live in the reader's layer or in Platform (DEC-Z1a-2).
 - Ruling: a port that another layer implements is surface, so it lives under the owning feature's `Contracts`. The seal nodes move the Z1a ports there (`GenerationBuilder`, `ConfigUsage`, `SpacecraftTraffic`, `ScidSharing`, `WithdrawnDecisions`, ...).
+
+## DEC-ORCH-20: S1 follow-ups (orchestrator, 2026-12-13)
+- Accepted for now: `Platform.Accounts.Contracts.ActorRef.names/2` queries the database, and `SegmentArchive.Contracts.FlushTimer` calls `Process.send_after`. `Contracts` purity is a convention the checker does not enforce. Stage 2's S0 decides whether to enforce it (split ActorRef into a value plus an `Accounts` query).
+- `Platform.Administration` (27 forwards) is really two features (admin mode, organization people). Splitting it is a follow-up, not on the stage 1 path.
