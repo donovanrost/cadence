@@ -4,8 +4,8 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
   import Ecto.Query
 
   alias Cadence.Management.ContactPlanning, as: PlanRecords
-  alias Cadence.Management.PlanningPolicies
   alias Cadence.Management.GroundStations
+  alias Cadence.Management.PlanningPolicies
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 

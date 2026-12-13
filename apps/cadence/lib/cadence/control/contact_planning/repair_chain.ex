@@ -18,9 +18,9 @@ defmodule Cadence.Control.ContactPlanning.RepairChain do
   `lost_bookings/1` (lost and not replaced) feeds both the repair and the passes read.
   """
 
-  alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Control.ContactPlanning.{ContactPlanExecutions, RepairPairing}
   alias Cadence.Control.ContactPlanning.{FleetPlanningRuns, RepairLinks}
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
 
   @applied [:approved, :executing, :partially_reserved, :reserved, :windows_closed, :failed]
   @live [:reserved, :uncertain, :requesting]
