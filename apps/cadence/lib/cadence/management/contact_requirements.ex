@@ -10,9 +10,14 @@ defmodule Cadence.Management.ContactRequirements do
   """
 
   alias Cadence.Management.ContactRequirements.{
+    ContactRequirementTemplates,
+    FleetStartInputs,
+    FleetStartMaterialization,
+    FleetStartProjection,
     PlanningRequirements,
     PlanningTemplates,
-    TemplateDayReview
+    TemplateDayReview,
+    TemplateSupersession
   }
 
   @doc "The requirement form's fields and defaults."
@@ -52,4 +57,46 @@ defmodule Cadence.Management.ContactRequirements do
 
   def review_template_days(organization_id, mission_id, template_id, now),
     do: TemplateDayReview.review(organization_id, mission_id, template_id, now)
+
+  # The reviewed manual fleet start (`Control.ContactPlanning.FleetPlanningStarts`) composes these
+  # in one control transaction: the exact inputs, the template materialization, the supersession
+  # of what the new fan-out replaces, and the review shown to the operator.
+
+  @doc "The most requirements one fleet run may pin."
+  def fleet_run_requirement_limit, do: FleetStartInputs.maximum_requirements()
+
+  def fleet_start_inputs(scope, mission_id, window),
+    do: FleetStartInputs.load(scope, mission_id, window)
+
+  def fleet_start_inputs(scope, mission_id, window, locked),
+    do: FleetStartInputs.load(scope, mission_id, window, locked)
+
+  def fleet_start_inputs(scope, mission_id, window, locked, as_of),
+    do: FleetStartInputs.load(scope, mission_id, window, locked, as_of)
+
+  def fleet_start_estimate(organization_id, mission_id, window),
+    do: FleetStartInputs.estimate(organization_id, mission_id, window)
+
+  def fleet_start_estimate(organization_id, mission_id, window, as_of),
+    do: FleetStartInputs.estimate(organization_id, mission_id, window, as_of)
+
+  def materialize_template(scope, mission_id, template),
+    do: FleetStartMaterialization.materialize(scope, mission_id, template)
+
+  def prepare_template_supersession(organization_id, mission_id, templates, as_of),
+    do: TemplateSupersession.prepare(organization_id, mission_id, templates, as_of)
+
+  def cancel_prepared_template_supersession(scope, mission_id, candidates, as_of),
+    do: TemplateSupersession.cancel_prepared(scope, mission_id, candidates, as_of)
+
+  def fleet_start_review(inputs, pages), do: FleetStartProjection.review(inputs, pages)
+
+  def fleet_start_policy(policy_version), do: FleetStartProjection.policy(policy_version)
+
+  @doc "The scheduled planner's template fan-out for a horizon (`ContactRequirementTemplates.materialize_active/5`)."
+  def materialize_active_templates(scope, mission_id, from, until),
+    do: ContactRequirementTemplates.materialize_active(scope, mission_id, from, until)
+
+  def materialize_active_templates(scope, mission_id, from, until, opts),
+    do: ContactRequirementTemplates.materialize_active(scope, mission_id, from, until, opts)
 end
