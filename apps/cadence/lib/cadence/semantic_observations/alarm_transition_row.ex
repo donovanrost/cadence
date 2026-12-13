@@ -5,7 +5,7 @@ defmodule Cadence.SemanticObservations.AlarmTransitionRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Platform.ContentBasis
+  alias Cadence.Boundary.ContentBasis
   alias Cadence.Platform.Persistence.{JsonDocument, OrganizationScope}
 
   # The transition id (#950): a versioned basis of NAMED scalars: the evaluation it came from

@@ -14,7 +14,7 @@ defmodule Cadence.Dashboards.RuntimeCacheKey do
 
   alias Cadence.DataSources.{DataBinding, DataSource}
 
-  alias Cadence.Platform.Fingerprint
+  alias Cadence.Boundary.Fingerprint
 
   @type layer :: :plan | :source_result | :frame
 

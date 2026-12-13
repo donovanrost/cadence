@@ -20,8 +20,8 @@ defmodule Cadence.ContactPlanning.PlanOperations do
 
   import Ecto.Query
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Platform.Auth.Scope
-  alias Cadence.Platform.Ids
   alias Cadence.Platform.Repo
 
   @primary_key {:contact_plan_operation_id, :string, autogenerate: false}

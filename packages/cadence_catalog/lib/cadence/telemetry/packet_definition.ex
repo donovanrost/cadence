@@ -4,7 +4,7 @@ defmodule Cadence.Telemetry.PacketDefinition do
   handler.
   """
 
-  alias Cadence.Catalog.Ids
+  alias Cadence.Boundary.Ids
   alias Cadence.Telemetry.FieldDefinition
 
   @type t :: %__MODULE__{

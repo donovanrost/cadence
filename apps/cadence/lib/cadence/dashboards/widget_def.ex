@@ -6,8 +6,8 @@ defmodule Cadence.Dashboards.WidgetDef do
   options. Layout remains on `Cadence.Dashboards.Placement`.
   """
 
+  alias Cadence.Boundary.ContractNormalization
   alias Cadence.DataSources.AdapterRegistry
-  alias Cadence.Platform.ContractNormalization
 
   @type t :: %__MODULE__{
           widget_type_id: binary(),

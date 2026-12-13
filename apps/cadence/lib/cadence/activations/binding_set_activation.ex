@@ -3,7 +3,7 @@ defmodule Cadence.Activations.BindingSetActivation do
   Immutable activation record for one mission binding-set basis.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @identity_fields [
     :activation_id,

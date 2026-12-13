@@ -12,8 +12,8 @@ defmodule Cadence.AccountsNotificationDispatchTest do
     UserRow
   }
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Platform.Auth.Scope
-  alias Cadence.Platform.Ids
   alias Cadence.Platform.Notifications
   alias Cadence.Platform.Organizations.Organization
   alias Cadence.Platform.Repo

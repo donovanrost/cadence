@@ -28,8 +28,8 @@ defmodule Cadence.Configuration.Submission do
     ReviewRow
   }
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Governance.{Accountability, ActivationLocks, ActivationPolicy}
-  alias Cadence.Platform.Ids
   alias Cadence.Platform.Repo
 
   # Apply runs the pipeline and, for profile-framed sets, builds a fleet generation inside one

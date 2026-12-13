@@ -7,8 +7,8 @@ defmodule Cadence.Dashboards.SourceResult do
   metadata that callers can surface without coupling widgets to backend details.
   """
 
+  alias Cadence.Boundary.ContractNormalization
   alias Cadence.Dashboards.{Annotation, Frame, ResolvedSourceBinding, ResolveWarning}
-  alias Cadence.Platform.ContractNormalization
 
   alias Cadence.DataSources.SourceWatermark
 

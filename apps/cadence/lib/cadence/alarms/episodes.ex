@@ -36,8 +36,8 @@ defmodule Cadence.Alarms.Episodes do
   import Ecto.Query
 
   alias Cadence.Alarms.{EpisodeEventRow, EpisodeRow}
+  alias Cadence.Boundary.Ids
   alias Cadence.Catalog.MissionModel.Canonical
-  alias Cadence.Platform.Ids
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.ReplayId
 

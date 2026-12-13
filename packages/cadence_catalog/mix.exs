@@ -27,6 +27,7 @@ defmodule CadenceCatalog.MixProject do
 
   defp deps do
     [
+      {:cadence_boundary, path: "../cadence_boundary"},
       {:xtce, path: "../xtce"},
       {:jason, "~> 1.4"},
       {:yaml_elixir, "~> 2.12"}

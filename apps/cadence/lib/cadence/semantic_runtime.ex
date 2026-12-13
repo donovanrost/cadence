@@ -4,7 +4,7 @@ defmodule Cadence.SemanticRuntime do
   partitions and replay.
   """
 
-  alias Cadence.Platform.ContentBasis
+  alias Cadence.Boundary.ContentBasis
 
   alias Cadence.SemanticRuntime.{
     AlgorithmPlan,

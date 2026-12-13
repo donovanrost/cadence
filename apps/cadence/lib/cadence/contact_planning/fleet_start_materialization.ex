@@ -16,7 +16,7 @@ defmodule Cadence.ContactPlanning.FleetStartMaterialization do
     TemplateDays
   }
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   alias Cadence.Platform.Repo
 

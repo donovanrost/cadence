@@ -102,3 +102,20 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 - Choice: `Cadence.Reads.PlatformDirectory` holds the admin directory's organization, member, invitation, mission and service-identity listings with their original single-statement joins. `Accounts.PlatformDirectory` keeps only `display_names/1` (people's names for `PlatformNames`, which stays Platform). `ConsoleOrganizations`, `ConsoleServiceIdentities` and `PlatformAudit` call the directory, so they moved to `Cadence.Reads.Administration.*` (MAP rows now `reads`); `OrganizationCreation.suggestion/1` (slug variants) stays Platform because `ConsoleAdmin` uses it on create, and `ConsoleAdmin.revoke_service_identity` reads the name through the existing `Auth.service_identity_names/2`. The user's pending-invitation list and organization list became `Cadence.Reads.PendingInvitations.for_user/1` and `Cadence.Reads.UserMemberships.for_user/1`, with their joins; `Accounts.list_pending_invitations_for_user/1` and `list_user_memberships/1` are gone.
 - Kept in a plane: `InvitationTokens.inspect_token` makes one keyed `Organizations.fetch_organization/1` (a single token's organization, not a listing). Every function added to `Organizations`, `Missions` and `Auth` for the directory was deleted; those three are back to their pre-PF2 content.
 - Consequence: the admin console and session code call Reads; Platform calls no Reads module.
+
+## DEC-L2a-1: SourceHealthEvent and SourceWatermarkEvent stay `library` until EV lands (L2a)
+- Context: re-verification confirmed both are data's (produced by its probes; control, data and Reads use them). Re-homing them to `data` makes `OperationalEvents.Event` and `.Event.SourceEvents -> SourceHealthEvent/SourceWatermarkEvent` four new platform -> data edges, which the baseline may not take (EV owns removing them).
+- Choice: MAP layer `library`, node `C7`, until EV merges. Their own edges (`Fingerprint`, `Ids`) are legal because both helpers are libraries now.
+- Consequence: when EV is merged, the orchestrator (or C7, at the latest when it moves them to `Cadence.Data.*`) changes the two rows to layer `data`; the namespace check reports a disagreement if that is forgotten. All other 44 re-homed rows are final.
+
+## DEC-L2a-2: `ContentBasisTest` stays in cadence_catalog; cadence_boundary depends on jason (L2a)
+- `ContentBasis` calls `Jason.encode!/1`, so the "no dependencies" line of the L1 design is `jason` for the package (lock committed). The test feeds a `Catalog.MissionModel.Reference` to prove the basis rejects structs; the boundary package cannot depend on catalog (catalog depends on it), so the test, renamed `Cadence.Boundary.ContentBasisTest`, remains in `packages/cadence_catalog/test/cadence/boundary/`. `content_basis_canary.exs` is untouched.
+
+## DEC-L2a-3: apps declare `cadence_catalog` with `override: true` (L2a)
+- The new libraries depend on `cadence_catalog`, and a dependency's own `Mix.env()` is `:prod`, so `env: Mix.env()` in an app diverges from the library's declaration. The three apps keep `env: Mix.env()` and add `override: true`.
+
+## DEC-L2a-4: LibraryPurity covers every package and has no baseline (L2a)
+- `Cadence.Platform.Architecture.LibraryPurity` scans `packages/*/lib` (all packages, not only the new ones) from `mix cadence.architecture.check`; its violations count with the boundary failures. It found one real violation in an existing package: `ImporterDescriptor` named the app module `Cadence.Catalog.Artifact` in a typespec; it now defines `catalog_family` itself. The one `:persistent_term` allowance is `get/2` and `put/2` in `Cadence.Boundary.Ids`.
+
+## DEC-L2a-5: The 50 library MAP rows carry their package's node (L2a)
+- Node `L2b` (18, semantics), `L2c` (19, capabilities), `L2d` (13, flight types), so the checker's "owner is X in MAP" rule applies to the baseline entries those nodes still own (`SemanticRuntime -> PlanIndex` L2b, `Validation -> RedactedJson` L2d).

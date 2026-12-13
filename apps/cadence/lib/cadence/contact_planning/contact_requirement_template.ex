@@ -1,7 +1,7 @@
 defmodule Cadence.ContactPlanning.ContactRequirementTemplate do
   @moduledoc "Stable mission-owned identity and lifecycle for one recurring Requirement Template."
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @lifecycle_states [:active, :paused, :closed]
 

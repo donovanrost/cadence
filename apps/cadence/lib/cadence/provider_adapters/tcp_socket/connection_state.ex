@@ -1,7 +1,7 @@
 defmodule Cadence.ProviderAdapters.TCPSocket.ConnectionState do
   @moduledoc false
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
   alias Cadence.ProviderAdapters.TCPSocket.ConnectionStateWriter
 
   @observable_id "comms.transport.connection_state"

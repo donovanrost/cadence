@@ -12,7 +12,7 @@ defmodule Cadence.Comms.GroundStation do
   mission's when set, else the provider's. `elevation_mask_deg` defaults to 5°.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @type lifecycle_state :: :active | :archived
   @type location :: %{latitude_deg: float(), longitude_deg: float(), height_m: float()}

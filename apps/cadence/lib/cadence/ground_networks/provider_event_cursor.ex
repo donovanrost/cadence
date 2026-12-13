@@ -1,7 +1,7 @@
 defmodule Cadence.GroundNetworks.ProviderEventCursor do
   @moduledoc "Durable polling position and lease for one exact provider event stream."
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
   alias Cadence.Platform.Persistence.JsonDocument
 
   @health_states [:healthy, :degraded, :disabled, :unknown]

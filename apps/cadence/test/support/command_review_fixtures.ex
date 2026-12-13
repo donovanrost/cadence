@@ -10,8 +10,8 @@ defmodule Cadence.CommandReviewFixtures do
     UserRow
   }
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Platform.Auth.Scope
-  alias Cadence.Platform.Ids
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Missions.Mission
   alias Cadence.Platform.Organizations

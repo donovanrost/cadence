@@ -18,6 +18,9 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
     * `--generate-baseline` - one-off: write `planes/wrong_way_baseline.tsv` from the current
       findings; refuses to run when the file exists (a node never adds an entry)
     * `--prune-baseline` - drop baseline entries that are no longer findings
+
+  The dependency check also runs `Cadence.Platform.Architecture.LibraryPurity` over
+  `packages/*/lib`; it has no baseline.
   """
 
   use Mix.Task
@@ -26,6 +29,7 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
     Baseline,
     CompiledGraph,
     DependencyBoundary,
+    LibraryPurity,
     PlaneMap,
     Report,
     SealedFeatures,
@@ -126,7 +130,21 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
     end
 
     Enum.each(report.lines, fn line -> Mix.shell().info(line) end)
-    report.failures
+    report.failures ++ library_purity(repo_root, opts)
+  end
+
+  defp library_purity(repo_root, opts) do
+    violations = LibraryPurity.scan(repo_root)
+
+    unless Keyword.get(opts, :summary, false) do
+      Enum.each(violations, &Mix.shell().info("error: " <> LibraryPurity.format_finding(&1)))
+    end
+
+    Mix.shell().info(
+      "Architecture library purity: #{length(violations)} violations in packages/*/lib."
+    )
+
+    Enum.map(violations, &LibraryPurity.format_finding/1)
   end
 
   defp maintain_baseline!(repo_root, analysis, plane_map, opts) do

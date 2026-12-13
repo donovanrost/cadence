@@ -7,7 +7,7 @@ defmodule Cadence.Comms.RoutingRule do
   runtime integrations.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @type lifecycle_state :: :active | :archived
   @type direction :: :inbound | :outbound | :bidirectional

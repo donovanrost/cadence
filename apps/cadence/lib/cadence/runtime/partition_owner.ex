@@ -8,7 +8,7 @@ defmodule Cadence.Runtime.PartitionOwner do
 
   require Logger
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
   alias Cadence.Runtime.AdmittedFraming
   alias Cadence.Runtime.Cluster
   alias Cadence.Runtime.PartitionOwner.SemanticSnapshots

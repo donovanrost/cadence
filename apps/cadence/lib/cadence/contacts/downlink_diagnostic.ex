@@ -3,7 +3,7 @@ defmodule Cadence.Contacts.DownlinkDiagnostic do
   Canonical diagnostic emitted by the contact-level downlink combiner.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @type diagnostic_kind ::
           :accepted

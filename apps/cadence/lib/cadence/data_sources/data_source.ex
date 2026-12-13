@@ -54,7 +54,7 @@ defmodule Cadence.DataSources.DataSource do
     metadata: %{}
   ]
 
-  alias Cadence.Platform.SecretMetadata
+  alias Cadence.Boundary.SecretMetadata
 
   @type validation_error :: {atom(), binary()}
 

@@ -1,8 +1,8 @@
-defmodule Cadence.Platform.ContentBasisTest do
+defmodule Cadence.Boundary.ContentBasisTest do
   use ExUnit.Case, async: true
 
+  alias Cadence.Boundary.ContentBasis
   alias Cadence.Catalog.MissionModel.Reference
-  alias Cadence.Platform.ContentBasis
   alias Cadence.TestSupport.ContentBasisCanary
 
   @golden_bytes ~s(example:v2:{"a":{"$cadence_atom":"active"},"b":[null,true,-7,"x"],"float":{"$cadence_float":"1.5"},"map":{"a":1,"z":2},"negative_zero":{"$cadence_float":"0.0"}})

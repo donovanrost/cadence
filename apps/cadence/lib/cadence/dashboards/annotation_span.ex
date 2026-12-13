@@ -6,7 +6,7 @@ defmodule Cadence.Dashboards.AnnotationSpan do
   renderer decides how that geometry is presented and clipped to a chart.
   """
 
-  alias Cadence.Platform.ContractNormalization
+  alias Cadence.Boundary.ContractNormalization
 
   @kinds [:point, :interval]
 

@@ -8,7 +8,7 @@ defmodule Cadence.Catalog.TelemetryBinding do
       mission_model_telemetry:<revision>:<source endpoint>:<packet definition>        capability instance
       mission_model_telemetry:<revision>:<source endpoint>:<packet definition>:rule   binding rule
 
-  A spacecraft's managed source endpoint ID is defined by `Cadence.Platform.Ids`. A decom
+  A spacecraft's managed source endpoint ID is defined by `Cadence.Boundary.Ids`. A decom
   configuration may name another endpoint; its rule ids follow the same format with that endpoint,
   so `binding_rule_id/3` (by spacecraft) doesn't produce them.
 
@@ -16,7 +16,7 @@ defmodule Cadence.Catalog.TelemetryBinding do
   parts, so a change here needs a migration of the derived rows first.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @doc "The capability instance id for one packet definition on one source endpoint."
   @spec capability_instance_id(binary(), binary(), binary()) :: binary()

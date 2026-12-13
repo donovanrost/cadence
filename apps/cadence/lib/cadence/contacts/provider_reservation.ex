@@ -7,8 +7,8 @@ defmodule Cadence.Contacts.ProviderReservation do
   converge an ambiguous provider response after a process restart.
   """
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Contacts.KnownAtom
-  alias Cadence.Platform.Ids
   alias Cadence.Platform.Persistence.JsonDocument
 
   @type lifecycle_state ::

@@ -8,7 +8,7 @@ defmodule Cadence.Dashboards.DataLink do
   evidence-resolution target set.
   """
 
-  alias Cadence.Platform.ContractNormalization
+  alias Cadence.Boundary.ContractNormalization
 
   @resolvable_targets [
     :telemetry_point,

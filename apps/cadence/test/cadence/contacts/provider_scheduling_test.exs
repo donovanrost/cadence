@@ -3,8 +3,8 @@ defmodule Cadence.Contacts.ProviderSchedulingTest do
 
   import Cadence.ConfigurationFixtures, only: [member_scope: 2, with_approval_required: 1]
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Comms.{RoutingRuleStore, TransportStore}
-  alias Cadence.Platform.Ids
 
   alias Cadence.Comms.{RoutingRule, Transport}
   alias Cadence.ContactPlanning.OpportunityCapability

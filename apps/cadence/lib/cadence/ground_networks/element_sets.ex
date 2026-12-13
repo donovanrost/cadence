@@ -15,10 +15,10 @@ defmodule Cadence.GroundNetworks.ElementSets do
 
   import Ecto.Query
 
+  alias Cadence.Boundary.Ids
   alias Cadence.GroundNetworks.{ElementSet, PredictedPasses}
   alias Cadence.GroundNetworks.ElementSets.{Elements, ElementSetRow, HistoryCursor, Omm, Tle}
   alias Cadence.Platform.EphemerisUploadJobs
-  alias Cadence.Platform.Ids
   alias Cadence.Platform.Persistence.BulkInsert
   alias Cadence.Platform.Repo
   alias Cadence.SpacecraftStore

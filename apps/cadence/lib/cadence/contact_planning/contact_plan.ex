@@ -2,7 +2,7 @@ defmodule Cadence.ContactPlanning.ContactPlan do
   @moduledoc "Stable mission-owned Contact Plan identity and current execution projection."
 
   import Cadence.Platform.Params, only: [optional_string!: 2]
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @states [
     :draft,

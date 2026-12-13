@@ -1,7 +1,7 @@
-defmodule Cadence.Platform.IdsTest do
+defmodule Cadence.Boundary.IdsTest do
   use Cadence.UnitCase, async: false
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   test "managed source endpoints keep their persisted format and decode spacecraft IDs" do
     endpoint_id = Ids.managed_source_endpoint_id("fleet:craft-2")
@@ -12,9 +12,9 @@ defmodule Cadence.Platform.IdsTest do
     assert Ids.spacecraft_id_from_managed_source_endpoint(nil) == nil
   end
 
-  test "only Cadence.Platform.Ids defines the managed source endpoint prefix" do
+  test "only Cadence.Boundary.Ids defines the managed source endpoint prefix" do
     root = Path.expand("../../../../..", __DIR__)
-    ids_path = Path.join(root, "apps/cadence/lib/cadence/platform/ids.ex")
+    ids_path = Path.join(root, "packages/cadence_boundary/lib/cadence/boundary/ids.ex")
 
     paths = Path.wildcard(Path.join(root, "{apps,packages}/*/lib/**/*.{ex,exs}"))
     assert ids_path in paths

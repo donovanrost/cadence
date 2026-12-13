@@ -1,7 +1,7 @@
 defmodule Cadence.Applications.ApplicationInstallation do
   @moduledoc "Durable, version-pinned installation of one application at one scope."
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @type lifecycle_state :: :installed | :disabled | :uninstalled
   @type scope_kind :: :mission | :spacecraft

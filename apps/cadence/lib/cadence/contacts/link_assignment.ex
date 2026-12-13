@@ -3,8 +3,8 @@ defmodule Cadence.Contacts.LinkAssignment do
   Spacecraft-specific application of a mission-owned link template.
   """
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Contacts.KnownAtom
-  alias Cadence.Platform.Ids
 
   @type lifecycle_state :: :active | :superseded | :deleted
 

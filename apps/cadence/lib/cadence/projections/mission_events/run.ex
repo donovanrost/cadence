@@ -3,7 +3,7 @@ defmodule Cadence.Projections.MissionEvents.Run do
   Summary of one mission event projection rebuild run.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @type status :: :running | :completed | :failed
 

@@ -7,8 +7,8 @@ defmodule Cadence.Platform.ScopedSettings do
   nil inherits the whole section.
   """
   import Ecto.Query
+  alias Cadence.Boundary.Ids
   alias Cadence.Platform.ContentHash
-  alias Cadence.Platform.Ids
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Platform.ScopedSettings.RevisionRow

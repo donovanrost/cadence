@@ -7,7 +7,7 @@ defmodule Cadence.DataSources.DataBindingEvent do
   explain which physical source backed a logical source at a point in time.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @type event_type :: :registered | :changed | :enabled | :disabled | :superseded
   @type status :: :active | :disabled | :superseded

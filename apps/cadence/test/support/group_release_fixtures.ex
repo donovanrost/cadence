@@ -7,11 +7,11 @@ defmodule Cadence.GroupReleaseFixtures do
   alias Cadence.Catalog.Artifact
   alias Cadence.Platform.Jobs
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Commanding.CommandRequest
   alias Cadence.Commanding.Groups.{CommandGroup, GroupStore}
   alias Cadence.CommandMemberFixtures
   alias Cadence.Contacts.{Path, RealizedContact, ScheduledContact, TransportBinding}
-  alias Cadence.Platform.Ids
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft

@@ -16,8 +16,8 @@ defmodule Cadence.ContactPlanning.GrantOperations do
 
   import Ecto.Query
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Platform.Auth.Scope
-  alias Cadence.Platform.Ids
   alias Cadence.Platform.Repo
 
   @primary_key {:automation_grant_operation_id, :string, autogenerate: false}

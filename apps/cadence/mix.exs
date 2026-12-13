@@ -45,7 +45,12 @@ defmodule Cadence.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      {:cadence_catalog, path: "../../packages/cadence_catalog", env: Mix.env()},
+      {:cadence_boundary, path: "../../packages/cadence_boundary"},
+      {:cadence_capabilities, path: "../../packages/cadence_capabilities"},
+      # override: the libraries depend on it too, and a dependency's own Mix.env() is :prod.
+      {:cadence_catalog, path: "../../packages/cadence_catalog", env: Mix.env(), override: true},
+      {:cadence_flight_types, path: "../../packages/cadence_flight_types"},
+      {:cadence_semantics, path: "../../packages/cadence_semantics"},
       {:ccsds, path: "../../packages/ccsds"},
       # SGP4 and the pass search for predicted passes (#891).
       {:sgp4, path: "../../packages/sgp4"},

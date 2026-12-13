@@ -7,10 +7,10 @@ defmodule Cadence.Runtime.TransportRuntime do
   use GenServer
 
   alias Cadence.ActionRequests.{CancelTimer, ProviderRequest, ScheduleTimer, UplinkRequest}
+  alias Cadence.Boundary.Ids
   alias Cadence.Capabilities.{Descriptor, ExecutionContext, ExecutionResult}
   alias Cadence.Contacts.{CombinedDownlinkRecord, DownlinkDiagnostic, DownlinkObservation}
   alias Cadence.Platform.EventBus
-  alias Cadence.Platform.Ids
   alias Cadence.Platform.SnapshotCall
   alias Cadence.Runtime.Persistence
 

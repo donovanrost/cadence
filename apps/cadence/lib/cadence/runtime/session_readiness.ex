@@ -7,8 +7,8 @@ defmodule Cadence.Runtime.SessionReadiness do
   This is local admission, not external fencing or a durable protocol checkpoint.
   """
   use GenServer
+  alias Cadence.Boundary.Ids
   alias Cadence.Platform.ContentHash
-  alias Cadence.Platform.Ids
   alias Cadence.Runtime.{ProcessNamespace, RecoveryExchange, SessionQualification}
 
   def start_link(opts), do: GenServer.start_link(__MODULE__, opts, Keyword.take(opts, [:name]))

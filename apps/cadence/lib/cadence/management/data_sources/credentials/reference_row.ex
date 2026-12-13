@@ -5,7 +5,7 @@ defmodule Cadence.Management.DataSources.Credentials.ReferenceRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Platform.SecretMetadata
+  alias Cadence.Boundary.SecretMetadata
 
   alias Cadence.DataSources.SourceCredentialReference
   alias Cadence.Platform.Persistence.JsonDocument

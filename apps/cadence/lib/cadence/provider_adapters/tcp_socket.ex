@@ -19,10 +19,10 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
   require Logger
 
   alias Cadence.ActionRequests.ProviderRequest
+  alias Cadence.Boundary.Ids
   alias Cadence.Comms.PeerAddresses
   alias Cadence.Ingress.{RawEvidence, ReceiveBackpressure}
   alias Cadence.IngressJournal.FileSystem, as: IngressJournal
-  alias Cadence.Platform.Ids
   alias Cadence.Platform.SnapshotCall
   alias Cadence.ProviderAdapters.InboundSocket
   alias Cadence.ProviderAdapters.InboundSocket.Authorization

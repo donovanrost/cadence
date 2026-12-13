@@ -1,8 +1,8 @@
 defmodule Cadence.ContactPlanning.FleetPlanningPolicyVersion do
   @moduledoc "Immutable normalized content for one fleet planning policy version."
 
+  alias Cadence.Boundary.Ids
   alias Cadence.ContactPlanning.{ContentHash, FleetPlanningPolicyDocument}
-  alias Cadence.Platform.Ids
 
   @type t :: %__MODULE__{
           fleet_planning_policy_version_id: binary(),

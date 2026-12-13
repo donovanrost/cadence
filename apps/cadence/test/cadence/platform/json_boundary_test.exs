@@ -1,7 +1,7 @@
-defmodule Cadence.JSONBoundaryTest do
+defmodule Cadence.Platform.JSONBoundaryTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.JSONBoundary
+  alias Cadence.Platform.JSONBoundary
 
   test "preserves valid values while safe normalizes keys for transport" do
     value = %{application: "alpha", values: [nil, true, 7, 1.5]}

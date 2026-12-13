@@ -5,9 +5,9 @@ defmodule Cadence.Dashboards.Frame do
   Sources differ; widgets consume Frames.
   """
 
+  alias Cadence.Boundary.ContractNormalization
   alias Cadence.Dashboards.Field
   alias Cadence.DataSources.AdapterRegistry
-  alias Cadence.Platform.ContractNormalization
 
   @type source :: atom()
   @type shape :: :scalar | :wide | :long | :events | :intervals | :matrix

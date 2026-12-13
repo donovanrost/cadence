@@ -1,4 +1,4 @@
-defmodule Cadence.JSONBoundary do
+defmodule Cadence.Platform.JSONBoundary do
   @moduledoc """
   The one recursive JSON boundary: validates and encodes the free-form JSON that contact
   scheduling, data source writes and application inputs accept.

@@ -5,12 +5,12 @@ defmodule CadenceWeb.Console.ActivationRequestAPITest do
   import ExUnit.CaptureLog
 
   alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Boundary.Ids
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.Control.ActivationRequests
   alias Cadence.Management.Activations
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
-  alias Cadence.Platform.Ids
   alias CadenceWeb.TestFixtures
 
   setup do

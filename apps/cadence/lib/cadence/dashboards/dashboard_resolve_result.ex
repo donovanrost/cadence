@@ -11,7 +11,7 @@ defmodule Cadence.Dashboards.DashboardResolveResult do
     ResolveWarning
   }
 
-  alias Cadence.Platform.ContractNormalization
+  alias Cadence.Boundary.ContractNormalization
 
   alias Cadence.DataSources.SourceWatermark
 

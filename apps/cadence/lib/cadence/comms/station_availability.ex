@@ -16,10 +16,10 @@ defmodule Cadence.Comms.StationAvailability do
 
   import Ecto.Query
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Comms.GroundStationStore
   alias Cadence.Comms.StationAvailability.WindowRow
   alias Cadence.Platform.Auth.{Policy, Scope}
-  alias Cadence.Platform.Ids
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
 

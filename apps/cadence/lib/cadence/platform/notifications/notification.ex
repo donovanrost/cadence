@@ -4,7 +4,7 @@ defmodule Cadence.Platform.Notifications.Notification do
   (e.g. `:organization_invitation`); `metadata` carries kind-specific payload.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @type kind :: atom()
 

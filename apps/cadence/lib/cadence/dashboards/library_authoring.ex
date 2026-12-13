@@ -10,7 +10,7 @@ defmodule Cadence.Dashboards.LibraryAuthoring do
     Placement
   }
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   def execute(scope, mission, event, input) do
     with :ok <- Authoring.authorize(scope, mission),

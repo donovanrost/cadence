@@ -4,7 +4,7 @@ defmodule Cadence.ApplicationDispatch.CapabilityInstance do
   """
 
   alias Cadence.ApplicationDispatch.CapabilityConfig
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
   alias Cadence.Telemetry.PacketDefinition
 
   @type target_scope :: :mission | :source_endpoint

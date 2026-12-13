@@ -3,8 +3,8 @@ defmodule Cadence.Contacts.RealizedContact do
   Mission-scoped realized operational contact definition.
   """
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Contacts.{KnownAtom, Path}
-  alias Cadence.Platform.Ids
 
   @type clock_mode :: :live | :replay
   @type lifecycle_state :: :defined | :active | :stopped | :completed

@@ -4,8 +4,8 @@ defmodule Cadence.Contacts.ContactAction do
   provider's window move (`contact_window_moved`, window truth 11-14).
   """
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Contacts.KnownAtom
-  alias Cadence.Platform.Ids
 
   @type action_kind ::
           :scheduled_contact_canceled | :realized_contact_ended_early | :contact_window_moved

@@ -1,11 +1,11 @@
 defmodule Cadence.GroundNetworks do
   @moduledoc "Mission-scoped provider control-plane context."
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Comms.StationAvailability.ProviderReports
   alias Cadence.Comms.StationLocations
   alias Cadence.Contacts.ProviderClients.Registry
   alias Cadence.Platform.Auth.{Policy, Scope}
-  alias Cadence.Platform.Ids
   alias Cadence.Platform.ScopedReadUpdates
 
   alias Cadence.GroundNetworks.{

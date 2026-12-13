@@ -3,7 +3,7 @@ defmodule Cadence.ContactPlanning.ContactRequirementTemplates do
 
   import Ecto.Query
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
   alias Ecto.{Changeset, Multi}
 
   alias Cadence.Platform.Auth.{Policy, Scope}

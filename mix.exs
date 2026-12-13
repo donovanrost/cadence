@@ -1,7 +1,19 @@
 defmodule CadenceWorkspace.MixProject do
   use Mix.Project
 
-  @child_apps [:cadence, :cadence_catalog, :ccsds, :xtce, :sgp4, :cadence_simulator, :cadence_web]
+  @child_apps [
+    :cadence,
+    :cadence_boundary,
+    :cadence_semantics,
+    :cadence_capabilities,
+    :cadence_flight_types,
+    :cadence_catalog,
+    :ccsds,
+    :xtce,
+    :sgp4,
+    :cadence_simulator,
+    :cadence_web
+  ]
 
   def project do
     [
@@ -235,6 +247,10 @@ defmodule CadenceWorkspace.MixProject do
 
   defp child_path(:cadence), do: "apps/cadence"
   defp child_path(:cadence_catalog), do: "packages/cadence_catalog"
+  defp child_path(:cadence_boundary), do: "packages/cadence_boundary"
+  defp child_path(:cadence_semantics), do: "packages/cadence_semantics"
+  defp child_path(:cadence_capabilities), do: "packages/cadence_capabilities"
+  defp child_path(:cadence_flight_types), do: "packages/cadence_flight_types"
   defp child_path(:ccsds), do: "packages/ccsds"
   defp child_path(:xtce), do: "packages/xtce"
   defp child_path(:sgp4), do: "packages/sgp4"

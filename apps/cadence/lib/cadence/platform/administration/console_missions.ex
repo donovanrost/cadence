@@ -6,8 +6,8 @@ defmodule Cadence.Platform.Administration.ConsoleMissions do
   with a free variant to suggest, the way AD1 does it for organizations.
   """
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Platform.Auth.{Policy, Scope}
-  alias Cadence.Platform.Ids
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Missions.Mission
 

@@ -1,13 +1,13 @@
 defmodule Cadence.Contacts.ProviderArchiveReservationsTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Contacts
   alias Cadence.Contacts.{ProviderBooking, ProviderReservationReconciler, ProviderReservations}
   alias Cadence.Contacts.ProviderScheduling
   alias Cadence.ContactScheduleFixtures
   alias Cadence.Control.Providers.MissionProviderWrites
   alias Cadence.GroundNetworks.{MissionProviders, ProviderAudit}
-  alias Cadence.Platform.Ids
   alias Cadence.Reads.{Attention, ProviderArchiveAttention}
   alias Cadence.TestSupport.FakeProviderClient
   alias Ecto.Adapters.SQL.Sandbox

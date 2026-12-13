@@ -3,7 +3,7 @@ defmodule Cadence.Limits.Definition do
   Mission-scoped governed limit definition for one telemetry point.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @threshold_keys ["red_low", "yellow_low", "yellow_high", "red_high"]
 

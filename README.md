@@ -10,6 +10,10 @@ configuration boundary.
 - `apps/cadence_web` - Phoenix boundary and Cadence server composition root
 - `apps/cadence_simulator` - independently runnable external provider simulator
 - `packages/cadence_catalog` - catalog and Mission Model compiler package
+- `packages/cadence_boundary` - stable ids, content digests and fingerprints for values crossing a boundary
+- `packages/cadence_semantics` - pure semantic, monitoring and derived-telemetry evaluation
+- `packages/cadence_capabilities` - capability definitions and dispatch value types
+- `packages/cadence_flight_types` - data-source, raw-evidence and provider vocabulary shared by management and data
 - `packages/ccsds` - standalone-ready CCSDS protocol package
 - `packages/xtce` - standalone XTCE 1.3 parsing and schema-validation package
 - `packages/sgp4` - dependency-free near-earth SGP4 and station pass search

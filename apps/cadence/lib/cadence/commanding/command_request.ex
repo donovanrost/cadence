@@ -5,7 +5,7 @@ defmodule Cadence.Commanding.CommandRequest do
   spacecraft it is sent to and its `position` in that target's order) are required to persist one.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @type lifecycle_state ::
           :draft

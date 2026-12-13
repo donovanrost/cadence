@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.ContentBasis do
+defmodule Cadence.Boundary.ContentBasis do
   @moduledoc """
   Canonical, versioned bytes for identities that are stored and later recomputed.
 

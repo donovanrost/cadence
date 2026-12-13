@@ -7,8 +7,8 @@ defmodule Cadence.Management.Contacts.Store.AutomationGrantDecisionRow do
 
   import Ecto.Changeset
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Governance.DecisionRecord
-  alias Cadence.Platform.Ids
 
   @primary_key {:automation_grant_decision_id, :string, autogenerate: false}
 

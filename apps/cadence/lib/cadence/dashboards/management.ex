@@ -23,7 +23,7 @@ defmodule Cadence.Dashboards.Management do
     WidgetDef
   }
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   alias Cadence.Platform.Repo
 

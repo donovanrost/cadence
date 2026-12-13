@@ -3,8 +3,8 @@ defmodule Cadence.Contacts.ScheduledContact do
   Mission-scoped planned operational contact definition.
   """
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Contacts.{KnownAtom, Path}
-  alias Cadence.Platform.Ids
 
   @type lifecycle_state :: :scheduled | :realized | :completed | :expired | :canceled
 

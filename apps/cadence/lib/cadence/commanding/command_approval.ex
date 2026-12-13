@@ -3,7 +3,7 @@ defmodule Cadence.Commanding.CommandApproval do
   Durable approval or rejection record attached to a command request.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   # not_required: a request released without a second GO (#117 step 4b; its release's own row).
   @type decision :: :approved | :rejected | :not_required

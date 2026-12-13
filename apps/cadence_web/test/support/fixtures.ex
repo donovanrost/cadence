@@ -17,8 +17,8 @@ defmodule CadenceWeb.TestFixtures do
     UserRow
   }
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Dashboards.{Document, Placement, PlacementEditor}
-  alias Cadence.Platform.Ids
   alias Cadence.Platform.Missions.Mission
   alias Cadence.Platform.Organizations.Organization
   alias Cadence.{Spacecraft, SpacecraftType}

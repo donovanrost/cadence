@@ -9,7 +9,7 @@ defmodule Cadence.Dashboards.AuthoringChanges do
     Section
   }
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   def apply(document, "rename", fields),
     do:

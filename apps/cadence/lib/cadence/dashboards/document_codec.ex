@@ -6,8 +6,8 @@ defmodule Cadence.Dashboards.DocumentCodec do
   any other version is refused.
   """
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Dashboards.Document
-  alias Cadence.Platform.Ids
 
   @current_schema_version 1
 

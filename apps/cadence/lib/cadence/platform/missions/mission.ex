@@ -3,7 +3,7 @@ defmodule Cadence.Platform.Missions.Mission do
   Organization-owned mission runtime boundary.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @type t :: %__MODULE__{
           mission_id: binary(),

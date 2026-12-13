@@ -7,8 +7,8 @@ defmodule Cadence.Management.ProviderAccountWrites do
   registers the reference without calling the provider; `test` checks it.
   """
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Platform.Auth.Scope
-  alias Cadence.Platform.Ids
 
   alias Cadence.GroundNetworks.{MissionProvider, ProviderAccounts, ProviderCredentials}
   alias Cadence.Platform.Secrets.{EnvBackend, ResolverConfiguration}

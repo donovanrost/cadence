@@ -14,6 +14,10 @@ RUN mix local.hex --force && mix local.rebar --force
 COPY apps/cadence_simulator/mix.exs ./apps/cadence_simulator/mix.exs
 COPY apps/cadence_simulator/mix.lock ./apps/cadence_simulator/mix.lock
 COPY apps/cadence_simulator/config ./apps/cadence_simulator/config
+COPY packages/cadence_boundary/mix.exs ./packages/cadence_boundary/mix.exs
+COPY packages/cadence_boundary/mix.lock ./packages/cadence_boundary/mix.lock
+COPY packages/cadence_capabilities/mix.exs ./packages/cadence_capabilities/mix.exs
+COPY packages/cadence_capabilities/mix.lock ./packages/cadence_capabilities/mix.lock
 COPY packages/cadence_catalog/mix.exs ./packages/cadence_catalog/mix.exs
 COPY packages/cadence_catalog/mix.lock ./packages/cadence_catalog/mix.lock
 COPY packages/ccsds/mix.exs ./packages/ccsds/mix.exs
@@ -26,6 +30,8 @@ RUN mix deps.get --only prod
 
 WORKDIR /workspace
 COPY apps/cadence_simulator/lib ./apps/cadence_simulator/lib
+COPY packages/cadence_boundary/lib ./packages/cadence_boundary/lib
+COPY packages/cadence_capabilities/lib ./packages/cadence_capabilities/lib
 COPY packages/cadence_catalog/lib ./packages/cadence_catalog/lib
 COPY packages/ccsds/lib ./packages/ccsds/lib
 COPY packages/xtce/lib ./packages/xtce/lib

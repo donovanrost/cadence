@@ -3,7 +3,7 @@ defmodule Cadence.Protocol.ProtocolAnomaly do
   Canonical protocol-level anomaly emitted during frame and packet extraction.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @kinds ~w(frame_decode_dropped frame_reassembly_error frame_sequence_discontinuity
             master_channel_frame_count_discontinuity partial_packet_on_frame_count_discontinuity

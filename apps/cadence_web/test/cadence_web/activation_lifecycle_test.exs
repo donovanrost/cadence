@@ -9,12 +9,12 @@ defmodule CadenceWeb.ActivationLifecycleTest do
   import Ecto.Query
 
   alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Boundary.Ids
   alias Cadence.Catalog.ConfigurationReviews
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.OperationalEvents.EventRow
   alias Cadence.Platform.Auth.Scope
-  alias Cadence.Platform.Ids
   alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 

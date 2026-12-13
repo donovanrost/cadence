@@ -64,7 +64,17 @@ config :cadence_web, CadenceWeb.Endpoint,
       if(review_url, do: [review_origin], else: []),
   http: [ip: {127, 0, 0, 1}, port: dev_port],
   code_reloader: not ci_server?,
-  reloadable_apps: [:cadence, :cadence_catalog, :ccsds, :xtce, :cadence_web],
+  reloadable_apps: [
+    :cadence,
+    :cadence_boundary,
+    :cadence_semantics,
+    :cadence_capabilities,
+    :cadence_flight_types,
+    :cadence_catalog,
+    :ccsds,
+    :xtce,
+    :cadence_web
+  ],
   debug_errors: true
 
 # #780: the development ingest routes exist in dev and test only; prod never sets this.

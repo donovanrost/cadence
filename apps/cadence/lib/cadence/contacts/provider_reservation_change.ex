@@ -1,7 +1,7 @@
 defmodule Cadence.Contacts.ProviderReservationChange do
   @moduledoc "Durable classification and decision state for one provider Contact revision."
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
   alias Cadence.Platform.Persistence.JsonDocument
 
   @classifications ~w(
