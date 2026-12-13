@@ -661,7 +661,7 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
   test "tcp capture uses journal admission while legacy paths retain capacity notifications" do
     source =
       __DIR__
-      |> Elixir.Path.join("../../../../lib/cadence/provider_adapters/tcp_socket.ex")
+      |> Elixir.Path.join("../../../../lib/cadence/data/provider_adapters/tcp_socket.ex")
       |> Elixir.Path.expand()
       |> File.read!()
 

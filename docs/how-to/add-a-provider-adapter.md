@@ -201,12 +201,12 @@ identity.
 ## 8. Add a runtime adapter when byte I/O is new
 
 Runtime adapters implement
-[`Cadence.Data.ProviderAdapters.Adapter`](../../apps/cadence/lib/cadence/provider_adapters/adapter.ex)
-under `apps/cadence/lib/cadence/provider_adapters/` and are registered in
-[`Cadence.Data.ProviderAdapters.Registry`](../../apps/cadence/lib/cadence/provider_adapters/registry.ex).
+[`Cadence.Data.ProviderAdapters.Adapter`](../../apps/cadence/lib/cadence/data/provider_adapters/adapter.ex)
+under `apps/cadence/lib/cadence/data/provider_adapters/` and are registered in
+[`Cadence.Data.ProviderAdapters.Registry`](../../apps/cadence/lib/cadence/data/provider_adapters/registry.ex).
 
 The reference implementation is
-[`Cadence.Data.ProviderAdapters.TCPSocket`](../../apps/cadence/lib/cadence/provider_adapters/tcp_socket.ex).
+[`Cadence.Data.ProviderAdapters.TCPSocket`](../../apps/cadence/lib/cadence/data/provider_adapters/tcp_socket.ex).
 
 A runtime adapter owns:
 

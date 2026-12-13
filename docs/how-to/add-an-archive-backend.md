@@ -24,8 +24,8 @@ Postgres indexes. Tests use Postgres compatibility backends.
 
 Cadence currently has two archive behaviors:
 
-- [`Cadence.Data.IngressArchive`](../../apps/cadence/lib/cadence/ingress_archive.ex)
-- [`Cadence.Data.Protocol.RecordArchive`](../../apps/cadence/lib/cadence/protocol/record_archive.ex)
+- [`Cadence.Data.IngressArchive`](../../apps/cadence/lib/cadence/data/ingress_archive.ex)
+- [`Cadence.Data.Protocol.RecordArchive`](../../apps/cadence/lib/cadence/data/protocol/record_archive.ex)
 
 Use `Cadence.Data.IngressArchive` when the unit of retention is raw ingress
 evidence.
@@ -45,9 +45,9 @@ Cadence currently has two backend styles:
 
 Examples:
 
-- [`Cadence.Data.IngressArchive.FileSystem`](../../apps/cadence/lib/cadence/ingress_archive/file_system.ex)
-- [`Cadence.Data.IngressArchive.Postgres`](../../apps/cadence/lib/cadence/ingress_archive/postgres.ex)
-- [`Cadence.Data.Protocol.RecordArchive.FileSystem`](../../apps/cadence/lib/cadence/protocol/record_archive/file_system.ex)
+- [`Cadence.Data.IngressArchive.FileSystem`](../../apps/cadence/lib/cadence/data/ingress_archive/file_system.ex)
+- [`Cadence.Data.IngressArchive.Postgres`](../../apps/cadence/lib/cadence/data/ingress_archive/postgres.ex)
+- [`Cadence.Data.Protocol.RecordArchive.FileSystem`](../../apps/cadence/lib/cadence/data/protocol/record_archive/file_system.ex)
 
 Both filesystem archives keep their segment objects in the shared store,
 `Cadence.Platform.SegmentArchive` (`Segment` for object I/O and the
