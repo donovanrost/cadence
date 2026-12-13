@@ -1,7 +1,7 @@
 defmodule Cadence.MissionModels.MonitoringPlanTest do
   @moduledoc """
   ADR-020 P3 (#451), the 12-01 interface for telemetry's T1/T2: `MissionModels.fetch_runtime_plans/3`
-  serves a compiled monitoring plan whose entries decode into `SemanticRuntime.MonitoringPlan`
+  serves a compiled monitoring plan whose entries decode into `Semantics.MonitoringPlan`
   with `rule_id`, `rule_digest`, `origin`, `declaration_id`, `scope` and `spacecraft_id`. The
   revision is compiled through the real compiler from an import and an authored layer (the
   mission's edits); the monitoring lane that will write authored layers comes next.
