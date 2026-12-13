@@ -9,7 +9,7 @@ defmodule CadenceWeb.Console.ContactPlanReviewController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Control.ContactPlanning.Scheduling
+  alias Cadence.Control.ContactPlanning
   alias Cadence.Management.ContactPlanning.ContactPlanApprovals
   alias Cadence.Management.ContactPlanning.ContactPlans
   alias Cadence.Reads.ContactPlanOverview
