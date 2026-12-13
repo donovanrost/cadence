@@ -10,16 +10,16 @@ defmodule Cadence.Management.MissionModels.FirstRevisionTest do
   """
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Control.ModelPromotion
-  alias Cadence.Management.MissionModels
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ActivationGenerations
+  alias Cadence.Control.ModelPromotion
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Catalog.Actor
   alias Cadence.Management.FleetSnapshot
+  alias Cadence.Management.MissionModels
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Platform.Missions

@@ -5,10 +5,10 @@ defmodule Cadence.Reads.ArchiveQuarantineAttentionTest do
 
   import Ecto.Query
 
-  alias Cadence.Data.Protocol
   alias Cadence.CommandGroupFixtures
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Data.Protocol
   alias Cadence.Data.Protocol.Contracts.TransferFrameRecord
   alias Cadence.Data.Protocol.RecordArchive
   alias Cadence.Data.Protocol.RecordArchive.FileSystem
