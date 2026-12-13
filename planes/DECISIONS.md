@@ -630,3 +630,8 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 ## DEC-Z1-S2-2: `ListenClaims.overlaps?/2` was a delegate to `Flight.Comms.ListenEndpoint` (Z1-S2)
 - Context: the one control caller used a `defdelegate` facade on a Management module.
 - Choice: control calls `Cadence.Flight.Comms.ListenEndpoint.overlaps?/2` directly (AGENT_GUIDE rule 5); no top-module forward. The `ListenClaims` delegate stays for its own internal calls.
+
+## DEC-ORCH-21: S2 rulings (orchestrator, 2026-12-13)
+- Accepted: `Management.GroundStations` split out of Comms (DEC-Z1-S2-1). `StationRefs` is `GroundStations.Contracts.StationRefs`, with its query at `GroundStations.station_ref_index/2`. Z1-S5a uses these, not a Comms function or Reads (this supersedes the S5 design's assumption).
+- Accepted as an exception to DEC-ORCH-18.6: five Reads-only routing counts stay as Comms forwards, because `readiness_counts` composes `SpacecraftStore.active_fleet_query`.
+- Accepted: `Management.Spacecraft` stays struct plus top module.
