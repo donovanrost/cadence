@@ -5,7 +5,7 @@ defmodule Cadence.Reads.SampleOriginTest do
   it), it was archived before origins were recorded, a timer produced the value, or the archive
   could not be read.
   """
-  use Cadence.ProcessDataCase, async: false
+  use Cadence.ProcessDataCase, async: false, support: Cadence.ControlRuntimeTestSupport
   @moduletag :tmp_dir
 
   alias Cadence.Data.Protocol.Contracts.{Origin, PacketRecord}

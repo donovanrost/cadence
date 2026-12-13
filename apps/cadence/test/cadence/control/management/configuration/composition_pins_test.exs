@@ -5,7 +5,7 @@ defmodule Cadence.Management.Configuration.CompositionPinsTest do
   (a client-set catalog revision is refused); an unapproved composition is a validation NO-GO; the
   number is display-only.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Ecto.Query
 

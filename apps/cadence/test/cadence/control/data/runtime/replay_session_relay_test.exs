@@ -6,7 +6,7 @@ defmodule Cadence.Data.Runtime.ReplaySessionRelayTest do
   evidence produces the origin craft's results, with the ids the live run wrote. An origin whose
   managed endpoint is not a source of the replayed runtime is refused (`relay_origin_unroutable`).
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Data.Protocol.Contracts.ScidRoutes
   alias Cadence.Data.Protocol.Contracts.ScidRoutesBasis

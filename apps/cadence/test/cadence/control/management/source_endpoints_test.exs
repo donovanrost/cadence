@@ -1,5 +1,5 @@
 defmodule Cadence.Management.SourceEndpointsTest do
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Flight.Ingress.RawEvidence

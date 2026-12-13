@@ -3,7 +3,7 @@ defmodule Cadence.Control.CommandGroups.GroupReleaseTest do
   U46: an operator releases an armed group onto a contact they name. Members of that contact's
   spacecraft go in stack order and the call stops at the first one that doesn't release.
   """
-  use Cadence.ConfigCase, async: false
+  use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Cadence.GroupReleaseFixtures
 

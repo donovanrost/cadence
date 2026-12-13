@@ -8,7 +8,7 @@ defmodule Cadence.Data.Runtime.RelayLivenessTest do
   evidences that follow make one attempt instead of the whole window. The raw evidence is intact,
   so the refused packets can be replayed once the partition is healthy.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Ecto.Query
 

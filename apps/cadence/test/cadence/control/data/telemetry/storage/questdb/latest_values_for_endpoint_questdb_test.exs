@@ -4,7 +4,7 @@ defmodule Cadence.Data.Telemetry.Storage.QuestDB.LatestValuesForEndpointTest do
   the newest canonical flight value of every (spacecraft, point) one source endpoint wrote, and
   nothing of another endpoint's, another mission's, or an older row.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Cadence.TestSupport.QuestDBCase
 

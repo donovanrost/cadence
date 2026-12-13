@@ -1,5 +1,5 @@
 defmodule Cadence.Control.Missions.ReconcilerTest do
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Cadence.TestSupport.SemanticTransitionFixtures
 

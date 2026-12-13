@@ -1,5 +1,5 @@
 defmodule Cadence.Management.ProviderCredentialsTest do
-  use Cadence.ConfigCase, async: false
+  use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Control.Providers.CredentialResolver
   alias Cadence.Management.{ProviderAudit, ProviderCredentials}

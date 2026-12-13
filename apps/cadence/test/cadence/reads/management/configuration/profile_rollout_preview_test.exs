@@ -3,7 +3,7 @@ defmodule Cadence.Management.Configuration.ProfileRolloutPreviewTest do
   A profile move's preview at fleet scale (director 11-14: step 4's preview, a catalog move on a
   profile with 'Also move the 499', ran past the 20 s checkout and returned 422 on a quiet DB).
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.CompositionFixtures
   alias Cadence.Control.ActivationExecution, as: ControlActivations

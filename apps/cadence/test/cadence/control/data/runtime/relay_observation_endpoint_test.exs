@@ -11,7 +11,7 @@ defmodule Cadence.Data.Runtime.RelayObservationEndpointTest do
   durable last-received per spacecraft (ground: the origin craft's last-received moves when its
   packets arrive through a relay, and the relay's does not).
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Ecto.Query
 

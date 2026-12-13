@@ -8,7 +8,7 @@ defmodule Cadence.Data.Telemetry.LatestValuesTest do
   alias Cadence.Data.Telemetry.LatestValues
   alias Cadence.Platform.Jobs
   alias Cadence.Reads.Telemetry, as: TelemetryReads
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow

@@ -1,5 +1,5 @@
 defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Ecto.Query
   import ExUnit.CaptureLog

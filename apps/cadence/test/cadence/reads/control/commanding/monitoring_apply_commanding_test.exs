@@ -6,7 +6,7 @@ defmodule Cadence.Control.Commanding.MonitoringApplyCommandingTest do
   before the apply) still submits, and a request already queued still resolves its command plan
   for release instead of failing closed.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.CommandGroupFixtures
   alias Cadence.Control.ActivationExecution, as: ControlActivations

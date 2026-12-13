@@ -5,7 +5,7 @@ defmodule Cadence.Control.MonitoringApplyTest do
   generation with no pin move, and leaves each craft's configuration and command plan as they
   were. A refused set leaves nothing behind.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.Configuration

@@ -5,7 +5,7 @@ defmodule Cadence.Control.Contacts.ListenerRefusalsTest do
   resolves its item `accepted`; a pass that ends with its window open records the summary at LOS
   and reads `ended`; second connections are counted live and after LOS.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Cadence.SharedListenerFixtures
 

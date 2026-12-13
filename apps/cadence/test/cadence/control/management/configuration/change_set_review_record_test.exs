@@ -7,7 +7,7 @@ defmodule Cadence.Management.Configuration.ChangeSetReviewRecordTest do
   row in the apply's transaction. Revisions record submitted_by, and applied_by is whoever ran
   the apply.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Ecto.Query
 

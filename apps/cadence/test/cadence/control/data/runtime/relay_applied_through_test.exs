@@ -13,7 +13,7 @@ defmodule Cadence.Data.Runtime.AppliedThroughTest do
 
   And the relayed case: the origin's partition takes the relay's `applied_through` in the hand-off.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import ExUnit.CaptureLog
 

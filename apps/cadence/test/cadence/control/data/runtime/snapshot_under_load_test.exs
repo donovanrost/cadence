@@ -8,7 +8,7 @@ defmodule Cadence.Data.Runtime.SnapshotUnderLoadTest do
   timed out too. A busy projector is simulated with `:sys.suspend/1`: it handles nothing, so its
   `:snapshot` call can't be answered, exactly as when it's stuck in a long write.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Cadence.TestSupport.TCPContactFixture
 

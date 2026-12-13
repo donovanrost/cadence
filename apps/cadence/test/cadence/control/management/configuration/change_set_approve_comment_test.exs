@@ -6,7 +6,7 @@ defmodule Cadence.Management.Configuration.ChangeSetApproveCommentTest do
   decision (whose `reason` is optional for approved, as DecisionRecord's rule). A comment over
   2,000 bytes is refused on either decision.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Ecto.Query
 

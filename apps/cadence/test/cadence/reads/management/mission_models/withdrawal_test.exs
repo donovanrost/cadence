@@ -11,7 +11,7 @@ defmodule Cadence.Management.MissionModels.WithdrawalTest do
   The next generation is refused at staging (NO-GO with the decision) and at apply
   (`restage_needed`, `current_reason: "withdrawn"`).
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Ecto.Query
 

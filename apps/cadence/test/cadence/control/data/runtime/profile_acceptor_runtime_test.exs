@@ -4,7 +4,7 @@ defmodule Cadence.Data.Runtime.ProfileAcceptorRuntimeTest do
   listen-mode profile with "listener" => "shared" both run (no :eaddrinuse), and each receives its
   own spacecraft's frames; a crashed acceptor is replaced without dropping either session.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Cadence.SharedListenerFixtures
 

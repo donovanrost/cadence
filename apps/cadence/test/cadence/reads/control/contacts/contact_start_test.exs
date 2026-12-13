@@ -6,7 +6,7 @@ defmodule Cadence.Control.Contacts.ContactStartTest do
   the scheduler never retried it, and only the queued command's dispatch started it at 00:35:01Z.
   Four earlier passes overlapping this way were lost entirely.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   @moduletag :ingest_journal_matrix
 

@@ -5,7 +5,7 @@ defmodule Cadence.Control.ActivationPreflightTest do
   BEFORE deciding. A refused request records no decision and stays pending, and the refusal is the
   code execute would have hit after recording 'approved'.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Ecto.Query
 

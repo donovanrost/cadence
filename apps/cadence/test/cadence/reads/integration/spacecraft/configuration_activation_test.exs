@@ -1,5 +1,5 @@
 defmodule Cadence.Integration.ActivationGenerations.SpacecraftAdmissionTest do
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ActivationGenerations.SpacecraftAdmission, as: ConfigurationActivation

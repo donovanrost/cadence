@@ -5,7 +5,7 @@ defmodule Cadence.Data.Runtime.TCPIngestQuestDBTest do
   while the rest of the suite swaps in Postgres, so this is where QuestDB's own behaviour shows:
   the asynchronous WAL, DEDUP UPSERT KEYS instead of unique errors, and the identity columns.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Cadence.TestSupport.QuestDBCase
   import Cadence.TestSupport.TCPContactFixture

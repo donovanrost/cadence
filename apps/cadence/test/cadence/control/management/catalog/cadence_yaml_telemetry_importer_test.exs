@@ -1,5 +1,5 @@
 defmodule Cadence.Management.Catalog.CadenceYamlTelemetryImporterTest do
-  use Cadence.ConfigCase, async: false
+  use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Management.Catalog
   alias Cadence.Platform.ExtensionPorts

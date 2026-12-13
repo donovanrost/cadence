@@ -1,6 +1,6 @@
 defmodule Cadence.Control.Contacts.ContactSettlementTest do
   @moduledoc "DECISIONS #71: ending a contact never waits on the TSDB, and drops nothing."
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   @moduletag :ingest_journal_matrix
 

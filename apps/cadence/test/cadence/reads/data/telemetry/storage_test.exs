@@ -2,7 +2,7 @@ defmodule Cadence.Data.Telemetry.StorageTest do
   alias Cadence.Platform.Repo
   alias Cadence.Reads.DataSources
   alias Cadence.Reads.Telemetry, as: TelemetryReads
-  use Cadence.ConfigCase, async: false
+  use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Reads.Dashboards.{
     Frame,

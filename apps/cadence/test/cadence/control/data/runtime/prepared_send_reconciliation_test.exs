@@ -1,5 +1,5 @@
 defmodule Cadence.Data.Runtime.PreparedSendReconciliationTest do
-  use Cadence.ProcessDataCase, async: false
+  use Cadence.ProcessDataCase, async: false, support: Cadence.ControlRuntimeTestSupport
   alias Cadence.Boundary.Ids
   alias Cadence.CommandReviewFixtures
 

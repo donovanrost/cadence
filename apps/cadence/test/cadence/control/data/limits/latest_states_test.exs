@@ -8,7 +8,7 @@ defmodule Cadence.Data.Limits.LatestStatesTest do
   alias Cadence.Data.Limits.LatestStates
   alias Cadence.Data.Limits.Store
   alias Cadence.Platform.Jobs
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Data.Limits.Contracts.Definition

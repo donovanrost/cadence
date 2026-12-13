@@ -5,7 +5,7 @@ defmodule Cadence.Management.ContactRequirements.PlanReadsTest do
   real connections (no sandbox transaction), because inside one sandboxed connection a row lock can
   never block anyone.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Management.ContactRequirements.ContactRequirements
   alias Cadence.Management.ContactRequirements.PlanReads

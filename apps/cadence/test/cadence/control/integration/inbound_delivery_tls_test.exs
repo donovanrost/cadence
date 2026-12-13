@@ -5,7 +5,7 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
   What needs only an authorization is tested in data without management rows.
   """
 
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Cadence.ReadyProviderFixtures
 

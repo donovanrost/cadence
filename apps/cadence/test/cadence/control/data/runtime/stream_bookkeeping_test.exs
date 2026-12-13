@@ -6,7 +6,7 @@ defmodule Cadence.Data.Runtime.StreamBookkeepingTest do
   are forgotten when its consumer settles, so a long-lived partition does not grow one entry per
   contact for good, and its snapshot does not carry them.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Ecto.Query
 

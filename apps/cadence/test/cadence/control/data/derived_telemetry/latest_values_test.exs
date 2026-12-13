@@ -7,7 +7,7 @@ defmodule Cadence.Data.DerivedTelemetry.LatestValuesTest do
   alias Cadence.Data.DerivedTelemetry.LatestValues
   alias Cadence.Data.DerivedTelemetry.Store, as: DerivedTelemetryStore
   alias Cadence.Platform.Jobs
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Data.DerivedTelemetry.Store.LatestValueRow, as: DerivedTelemetryLatestValueRow

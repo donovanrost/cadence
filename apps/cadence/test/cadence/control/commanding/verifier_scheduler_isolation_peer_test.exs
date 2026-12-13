@@ -1,5 +1,5 @@
 defmodule Cadence.Control.Commanding.VerifierSchedulerIsolationPeerTest do
-  use Cadence.RuntimeCase, async: true, isolated: true
+  use Cadence.RuntimeCase, async: true, isolated: true, support: Cadence.ControlRuntimeTestSupport
 
   alias Ecto.Adapters.SQL.Sandbox
 

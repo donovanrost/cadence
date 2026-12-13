@@ -1,5 +1,5 @@
 defmodule Cadence.Platform.Persistence.PersistTelemetryIngressConfigCompatibilityTest do
-  use Cadence.ConfigCase, async: false
+  use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow

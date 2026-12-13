@@ -7,7 +7,7 @@ defmodule Cadence.Data.Runtime.TCPSocketBackpressureTest do
   journal consumer), so not in the :ingest_journal_matrix; `TCPSocketIngestMatrixTest` covers the
   same guarantees both ways.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Cadence.TestSupport.TCPContactFixture
 

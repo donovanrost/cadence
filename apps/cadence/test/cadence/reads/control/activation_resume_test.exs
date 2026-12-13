@@ -4,7 +4,7 @@ defmodule Cadence.Control.ActivationResumeTest do
   manual, audited retry under the execution lock, and the `activation_apply` attention item that
   surfaces it.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ActivationExecution.{ExecutionLock, ExecutionRow}

@@ -8,7 +8,7 @@ defmodule Cadence.Management.MissionModels.FirstRevisionTest do
   one). Before the fix, compare refused with `mission_model_no_active_binding_set`, so a new
   mission's first catalog could never be approved through the console.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ActivationGenerations

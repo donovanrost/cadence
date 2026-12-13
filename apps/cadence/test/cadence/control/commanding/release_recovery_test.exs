@@ -1,5 +1,5 @@
 defmodule Cadence.Control.Commanding.ReleaseRecoveryTest do
-  use Cadence.ProcessDataCase, async: false
+  use Cadence.ProcessDataCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.CommandReviewFixtures
 

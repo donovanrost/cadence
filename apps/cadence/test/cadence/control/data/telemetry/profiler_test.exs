@@ -1,5 +1,5 @@
 defmodule Cadence.Data.Telemetry.ProfilerTest do
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Control.Ingress, as: ControlIngress

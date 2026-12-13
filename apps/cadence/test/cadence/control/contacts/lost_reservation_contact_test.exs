@@ -7,7 +7,7 @@ defmodule Cadence.Control.Contacts.LostReservationContactTest do
   """
   # RuntimeCase (shared sandbox): closing a realized contact starts its settler, a runtime
   # process that records the settlement in the database (#270).
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Ecto.Query
 

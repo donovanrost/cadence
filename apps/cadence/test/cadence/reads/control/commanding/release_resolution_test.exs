@@ -1,5 +1,5 @@
 defmodule Cadence.Control.Commanding.ReleaseResolutionTest do
-  use Cadence.ProcessDataCase, async: false
+  use Cadence.ProcessDataCase, async: false, support: Cadence.ControlRuntimeTestSupport
   alias Cadence.{CommandReviewFixtures, ExactCommandAuthoringFixtures}
 
   alias Cadence.Control.Commanding.{

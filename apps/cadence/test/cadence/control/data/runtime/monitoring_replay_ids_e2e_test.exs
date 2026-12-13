@@ -8,7 +8,7 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
   same bytes, once as the same evidence and once re-cut mid-frame (another batching). Each replay
   re-derives the same transition and finds the same ids: no new rows, no MM_REPLAY_ID_CONFLICT.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Ecto.Query
   import ExUnit.CaptureLog

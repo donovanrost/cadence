@@ -1,5 +1,5 @@
 defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Data.Runtime.Persistence, as: RuntimePersistence
   alias Cadence.Data.Telemetry.CurrentValueStore

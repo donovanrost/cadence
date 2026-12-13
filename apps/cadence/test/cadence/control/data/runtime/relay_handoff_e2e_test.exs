@@ -8,7 +8,7 @@ defmodule Cadence.Data.Runtime.RelayHandoffE2ETest do
   survive, and R's journal replays the same bytes (as one batch, and re-cut mid-frame): the
   replay-safe ids are the relay stream's journal positions, so every id is the one written before.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Ecto.Query
   import Cadence.RelayMissionFixture, only: [assert_eventually: 1]

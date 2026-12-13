@@ -1,6 +1,6 @@
 defmodule Cadence.Management.Configuration.ApidGenerationTest do
   @moduledoc "Handled APIDs as a profile/override field (L22): nil = all of the catalog's APIDs."
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.CompositionFixtures
   alias Cadence.Control.ActivationExecution, as: ControlActivations

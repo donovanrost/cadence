@@ -7,7 +7,7 @@ defmodule Cadence.Data.Telemetry.Storage.QuestDB.RetentionQuestDBTest do
   The rows are on 2020 days, far from anything else the suite writes, and `now` is passed in, so
   the run expires only those.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Cadence.TestSupport.QuestDBCase
 

@@ -5,7 +5,7 @@ defmodule Cadence.Management.Configuration.ChangeSetApproveRefusalsTest do
   with the preview, and a preview that couldn't run answers `preview_failed`. Either way nothing
   is written: the set stays in review, at its version, and can be approved once the cause clears.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.Configuration

@@ -3,7 +3,7 @@ defmodule Cadence.Reads.TelemetryTest do
   alias Cadence.Management.Governance
 
   alias Cadence.Reads.Telemetry, as: TelemetryReads
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow

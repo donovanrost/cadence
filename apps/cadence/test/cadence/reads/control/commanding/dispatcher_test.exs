@@ -1,5 +1,5 @@
 defmodule Cadence.Control.Commanding.DispatcherTest do
-  use Cadence.ProcessDataCase, async: false
+  use Cadence.ProcessDataCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Ecto.Query
 

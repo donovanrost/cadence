@@ -1,5 +1,5 @@
 defmodule Cadence.Data.Runtime.ContactRuntimeTest do
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   @moduletag :ingest_journal_matrix
 

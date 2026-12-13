@@ -1,5 +1,5 @@
 defmodule Cadence.Data.Runtime.ProtocolRestorationTest do
-  use Cadence.ProcessDataCase, async: false
+  use Cadence.ProcessDataCase, async: false, support: Cadence.ControlRuntimeTestSupport
   alias Cadence.Control.Commanding.VerifierTransportSignals
   alias Cadence.Data.ActionRequests.Contracts.UplinkRequest
   alias Cadence.Data.ActionRequests.ProviderRequest

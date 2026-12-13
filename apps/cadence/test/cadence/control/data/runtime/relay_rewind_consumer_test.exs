@@ -11,7 +11,7 @@ defmodule Cadence.Data.Runtime.RelayRewindConsumerTest do
   `completion_progress/1` (so the acknowledgement names every gating partition, as the executor's
   does).
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
   @moduletag :tmp_dir
 
   import Ecto.Query

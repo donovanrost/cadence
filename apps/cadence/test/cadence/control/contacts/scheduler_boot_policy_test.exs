@@ -1,5 +1,5 @@
 defmodule Cadence.Control.Contacts.SchedulerBootPolicyTest do
-  use Cadence.ConfigCase, async: false
+  use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   @moduletag :runtime
 

@@ -5,7 +5,7 @@ defmodule Cadence.Data.Telemetry.Storage.QuestDB.ObservationProvenanceQuestDBTes
   `Writers.QuestDB`), and an algorithm row and a JSON-only row from before the columns read back
   to the same provenance.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Cadence.TestSupport.QuestDBCase
   import Cadence.TestSupport.TCPContactFixture

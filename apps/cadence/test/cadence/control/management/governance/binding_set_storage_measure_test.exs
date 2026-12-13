@@ -11,7 +11,7 @@ defmodule Cadence.Management.Governance.BindingSetStorageMeasureTest do
   change after it. The same file runs on develop (the tables of the membership form are read only
   when they exist), so one script gives both sides.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   @moduletag :scale
   @moduletag timeout: 1_800_000

@@ -4,7 +4,7 @@ defmodule Cadence.Management.Configuration.CompositionPinsApplyTest do
   selects again under the activation lock. A difference refuses `restage_needed` and writes
   nothing; only what was reviewed runs.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.CompositionFixtures
   alias Cadence.Control.ActivationExecution, as: ControlActivations

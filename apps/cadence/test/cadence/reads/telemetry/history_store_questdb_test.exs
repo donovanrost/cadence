@@ -9,7 +9,7 @@ defmodule Cadence.Reads.Telemetry.HistoryStoreQuestDBTest do
   `Writers.QuestDB` (QuestDBCase), and are read through the same facades the console uses:
   `Reads.Telemetry` and `Reads.PointHistory` (the console's point plot).
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Cadence.TestSupport.QuestDBCase
   import Cadence.TestSupport.TCPContactFixture

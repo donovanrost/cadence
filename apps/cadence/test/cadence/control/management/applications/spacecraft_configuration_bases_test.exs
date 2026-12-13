@@ -4,7 +4,7 @@ defmodule Cadence.Management.Applications.SpacecraftConfigurationBasesTest do
   (`basis/2`) on a mixed fleet, and the scoped, batched packet reads return what the mission-wide,
   one-configuration-at-a-time reads did.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Management.Applications.{ApplicationInstallations, PacketBindings}
   alias Cadence.Management.Applications.Contracts.ConsoleContext

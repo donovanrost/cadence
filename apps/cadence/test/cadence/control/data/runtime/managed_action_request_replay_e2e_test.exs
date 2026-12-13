@@ -7,7 +7,7 @@ defmodule Cadence.Data.Runtime.ManagedActionRequestReplayE2ETest do
   once, under the same replay-safe id, and the tripwire (action kind, timer key, delay) doesn't
   fire on the honest re-batched replay.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Ecto.Query
   import ExUnit.CaptureLog

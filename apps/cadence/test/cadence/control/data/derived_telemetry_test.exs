@@ -7,7 +7,7 @@ defmodule Cadence.Data.DerivedTelemetryTest do
   alias Cadence.Data.DerivedTelemetry, as: DataDerivedTelemetry
   alias Cadence.Data.DerivedTelemetry.Store, as: DerivedTelemetryStore
   alias Cadence.Platform.Jobs
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Flight.Ingress.RawEvidence

@@ -4,7 +4,7 @@ defmodule Cadence.Data.Runtime.TCPSocketIngestMatrixTest do
   every frame lands, each with its own receipt time and its own observation identity, and none is
   dropped (DECISIONS #83, docs/apogee/plans/ingress-time-tags.md).
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Cadence.TestSupport.TCPContactFixture
 

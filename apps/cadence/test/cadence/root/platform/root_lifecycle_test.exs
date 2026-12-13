@@ -1,5 +1,5 @@
 defmodule Cadence.Platform.RootLifecycleTest do
-  use Cadence.ProcessDataCase, async: false
+  use Cadence.ProcessDataCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   @moduletag :ingest_journal_matrix
 

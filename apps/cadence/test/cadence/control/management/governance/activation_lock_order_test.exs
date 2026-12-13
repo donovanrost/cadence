@@ -7,7 +7,7 @@ defmodule Cadence.Management.Governance.ActivationLockOrderTest do
   never goes back to an earlier one. Recording the order is deterministic; a race would only show
   the interleavings that happened to run.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.Configuration

@@ -8,7 +8,7 @@ defmodule Cadence.Management.Governance.PacketDefinitionPathsTest do
   fields) merged its fields into the stored definition, so earlier activations re-read to other
   content. Here catalog A's HEALTH has `mode`; B's and C's HEALTH add a field.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Ecto.Query
 

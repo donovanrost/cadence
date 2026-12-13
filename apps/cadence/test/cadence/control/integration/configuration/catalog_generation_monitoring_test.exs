@@ -4,7 +4,7 @@ defmodule Cadence.Integration.Configuration.CatalogGenerationMonitoringTest do
   monitors. Its binding set's packet fields read back without parameter ids, so a sample's
   semantic identity must come from the mission-model plan, and a catalog limit must still fire.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.CompositionFixtures
   alias Cadence.Control.ActivationExecution, as: ControlActivations

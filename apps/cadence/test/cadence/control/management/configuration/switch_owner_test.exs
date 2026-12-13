@@ -5,7 +5,7 @@ defmodule Cadence.Management.Configuration.SwitchOwnerTest do
   change set' reads off) and ignores switch input. A new mission's first start: a change set turns
   telemetry on, then the craft's configuration is reviewed and activated, then it runs.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ActivationGenerations

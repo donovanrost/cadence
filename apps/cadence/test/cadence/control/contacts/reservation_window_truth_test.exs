@@ -6,7 +6,7 @@ defmodule Cadence.Control.Contacts.ReservationWindowTruthTest do
   transaction (003's 12:10:57Z pass ran on the pre-shift window). A proposal moves nothing until
   it's decided.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Control.Commanding.CommandWindow
   alias Cadence.Control.Contacts
