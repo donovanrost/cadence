@@ -110,6 +110,12 @@ defmodule Cadence.Management.ContactRequirements do
   def fetch_requirement_version(organization_id, mission_id, requirement_id, version),
     do: ContactRequirements.fetch_version(organization_id, mission_id, requirement_id, version)
 
+  def list_current_requirements(organization_id, mission_id),
+    do: ContactRequirements.list(organization_id, mission_id)
+
+  def list_current_requirements(organization_id, mission_id, opts),
+    do: ContactRequirements.list(organization_id, mission_id, opts)
+
   def list_requirement_templates(organization_id, mission_id),
     do: ContactRequirementTemplates.list(organization_id, mission_id)
 

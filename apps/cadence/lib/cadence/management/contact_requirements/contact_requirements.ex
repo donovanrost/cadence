@@ -325,6 +325,36 @@ defmodule Cadence.Management.ContactRequirements.ContactRequirements do
     end
   end
 
+  @spec list(binary(), binary(), keyword()) ::
+          [{ContactRequirement.t(), ContactRequirementVersion.t()}]
+  def list(organization_id, mission_id, opts \\ [])
+      when is_binary(organization_id) and is_binary(mission_id) and is_list(opts) do
+    ContactRequirementRow
+    |> join(:inner, [requirement], version in ContactRequirementVersionRow,
+      on:
+        version.organization_id == requirement.organization_id and
+          version.mission_id == requirement.mission_id and
+          version.contact_requirement_id == requirement.contact_requirement_id and
+          version.version == requirement.current_version
+    )
+    |> where(
+      [requirement],
+      requirement.organization_id == ^organization_id and requirement.mission_id == ^mission_id
+    )
+    |> maybe_filter_lifecycle(opts[:lifecycle_state])
+    |> order_by([requirement, version],
+      asc: version.latest_end,
+      desc: version.priority,
+      asc: requirement.contact_requirement_id
+    )
+    |> select([requirement, version], {requirement, version})
+    |> Repo.all()
+    |> Enum.map(fn {requirement, version} ->
+      {ContactRequirementRow.to_domain(requirement),
+       ContactRequirementVersionRow.to_domain(version)}
+    end)
+  end
+
   @doc """
   What decides a template day (`TemplateDays`, DECISIONS #86), per requirement id:
   `%{lifecycle_state, lifecycle_reason, current_version, earliest_start}` (state as stored).

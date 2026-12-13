@@ -12,7 +12,6 @@ defmodule Cadence.Reads.PlanningSetup do
   alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Management.ContactPlanning.Contracts.PlanningBasis
   alias Cadence.Management.ContactRequirements
-  alias Cadence.Reads.RequirementList
 
   alias Cadence.Management.Spacecraft
 
@@ -30,7 +29,11 @@ defmodule Cadence.Reads.PlanningSetup do
       end
 
     requirements =
-      length(RequirementList.list(organization_id, mission_id, lifecycle_state: :active))
+      length(
+        ContactRequirements.list_current_requirements(organization_id, mission_id,
+          lifecycle_state: :active
+        )
+      )
 
     templates =
       length(
@@ -67,7 +70,10 @@ defmodule Cadence.Reads.PlanningSetup do
   """
   @spec demand_days(binary(), binary(), [Date.t()]) :: %{Date.t() => map()}
   def demand_days(organization_id, mission_id, days) do
-    requirements = RequirementList.list(organization_id, mission_id, lifecycle_state: :active)
+    requirements =
+      ContactRequirements.list_current_requirements(organization_id, mission_id,
+        lifecycle_state: :active
+      )
 
     templates =
       organization_id
