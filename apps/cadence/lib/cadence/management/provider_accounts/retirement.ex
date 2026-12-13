@@ -12,7 +12,7 @@ defmodule Cadence.Management.ProviderAccounts.Retirement do
   alias Cadence.Management.ProviderAccounts.Contracts.ProviderAccount
   alias Cadence.Management.ProviderAudit
   alias Cadence.Management.ProviderAudit.Contracts.ProviderAuditEntry
-  alias Cadence.Management.Providers.ProviderRow
+  alias Cadence.Management.Providers
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Repo
   alias Ecto.Multi
@@ -32,7 +32,7 @@ defmodule Cadence.Management.ProviderAccounts.Retirement do
 
     with {:ok, row} <- lock_account(org, provider_account_id),
          :ok <- active(row),
-         [] <- users(org, provider_account_id) do
+         [] <- Providers.active_for_account(org, provider_account_id) do
       archive(scope, row, reason)
     else
       [_ | _] = users -> Repo.rollback({:in_use, users})
@@ -62,30 +62,6 @@ defmodule Cadence.Management.ProviderAccounts.Retirement do
 
   defp active(%{lifecycle_state: "active"}), do: :ok
   defp active(_row), do: {:error, :already_retired}
-
-  # Mission providers are versioned; only each provider's latest version says whether it is
-  # still active (archiving writes a new, archived version).
-  defp users(org, id) do
-    latest =
-      from(p in ProviderRow,
-        where: p.organization_id == ^org,
-        group_by: [p.mission_id, p.provider_id],
-        select: %{mission_id: p.mission_id, provider_id: p.provider_id, version: max(p.version)}
-      )
-
-    ProviderRow
-    |> join(:inner, [p], l in subquery(latest),
-      on:
-        p.mission_id == l.mission_id and p.provider_id == l.provider_id and p.version == l.version
-    )
-    |> where(
-      [p],
-      p.organization_id == ^org and p.provider_account_id == ^id and
-        p.lifecycle_state != "archived"
-    )
-    |> select([p], %{mission_id: p.mission_id, provider_id: p.provider_id})
-    |> Repo.all()
-  end
 
   defp archive(scope, row, reason) do
     %ProviderAccount{} = account = AccountRow.to_domain(row)

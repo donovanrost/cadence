@@ -39,6 +39,21 @@ defmodule Cadence.Management.ProviderAudit do
     Multi.insert(multi, name, ProviderAuditEntryRow.changeset(entry))
   end
 
+  @doc """
+  Whether the organization recorded `action` for this credential after `cutoff`: the credential
+  store audits a repeating failure once per quiet period.
+  """
+  @spec recorded_since?(binary(), binary(), binary(), DateTime.t()) :: boolean()
+  def recorded_since?(organization_id, action, credential_ref, %DateTime{} = cutoff) do
+    ProviderAuditEntryRow
+    |> where(
+      [row],
+      row.organization_id == ^organization_id and row.action == ^action and
+        row.recorded_at > ^cutoff and row.credential_ref == ^credential_ref
+    )
+    |> Repo.exists?()
+  end
+
   @spec fetch_entry(binary(), binary()) :: {:ok, ProviderAuditEntry.t()} | {:error, :not_found}
   def fetch_entry(organization_id, provider_audit_entry_id)
       when is_binary(organization_id) and is_binary(provider_audit_entry_id) do

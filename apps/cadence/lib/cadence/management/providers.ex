@@ -67,6 +67,34 @@ defmodule Cadence.Management.Providers do
     end
   end
 
+  @doc """
+  The mission providers still bound to a provider account (`%{mission_id:, provider_id:}`).
+  Providers are versioned; only each provider's latest version says whether it is still active
+  (archiving writes a new, archived version).
+  """
+  @spec active_for_account(binary(), binary()) :: [map()]
+  def active_for_account(organization_id, provider_account_id) do
+    latest =
+      from(p in MissionProviderRow,
+        where: p.organization_id == ^organization_id,
+        group_by: [p.mission_id, p.provider_id],
+        select: %{mission_id: p.mission_id, provider_id: p.provider_id, version: max(p.version)}
+      )
+
+    MissionProviderRow
+    |> join(:inner, [p], l in subquery(latest),
+      on:
+        p.mission_id == l.mission_id and p.provider_id == l.provider_id and p.version == l.version
+    )
+    |> where(
+      [p],
+      p.organization_id == ^organization_id and p.provider_account_id == ^provider_account_id and
+        p.lifecycle_state != "archived"
+    )
+    |> select([p], %{mission_id: p.mission_id, provider_id: p.provider_id})
+    |> Repo.all()
+  end
+
   @doc "Checks the current provider before using a pinned version for a remote operation."
   def check_not_archived(organization_id, mission_id, provider_id) do
     case latest_versioned_row(organization_id, mission_id, provider_id) do

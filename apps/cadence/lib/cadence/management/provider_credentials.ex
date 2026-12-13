@@ -13,7 +13,6 @@ defmodule Cadence.Management.ProviderCredentials do
 
   alias Cadence.Management.ProviderAudit
   alias Cadence.Management.ProviderAudit.Contracts.ProviderAuditEntry
-  alias Cadence.Management.ProviderAudit.EntryRow, as: ProviderAuditEntryRow
   alias Cadence.Management.ProviderCredentials.Contracts.ProviderCredential
   alias Cadence.Management.ProviderCredentials.CredentialRow, as: ProviderCredentialRow
   alias Cadence.Platform.Auth.{Policy, Scope}
@@ -224,14 +223,12 @@ defmodule Cadence.Management.ProviderCredentials do
     cutoff = DateTime.add(now(opts), -@resolve_quiet_s)
 
     recent? =
-      ProviderAuditEntryRow
-      |> where(
-        [row],
-        row.organization_id == ^credential.organization_id and
-          row.action == "provider_credential.resolution_failed" and row.recorded_at > ^cutoff and
-          row.credential_ref == ^credential.provider_credential_ref
+      ProviderAudit.recorded_since?(
+        credential.organization_id,
+        "provider_credential.resolution_failed",
+        credential.provider_credential_ref,
+        cutoff
       )
-      |> Repo.exists?()
 
     if recent?,
       do: {:error, reason},
