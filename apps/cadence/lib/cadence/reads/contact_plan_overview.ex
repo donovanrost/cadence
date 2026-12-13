@@ -19,8 +19,9 @@ defmodule Cadence.Reads.ContactPlanOverview do
     ContactPlanVersion
   }
 
+  alias Cadence.Control.ContactPlanning.FleetPlanningRuns
   alias Cadence.Management.ContactPlanning.ContactPlans
-  alias Cadence.Management.ContactPlanning.{FleetPlanningRuns, PlanSupersession, StationConflicts}
+  alias Cadence.Management.ContactPlanning.{PlanSupersession, StationConflicts}
   alias Cadence.Management.Providers
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Reads.ContactPlanOverview.Demand

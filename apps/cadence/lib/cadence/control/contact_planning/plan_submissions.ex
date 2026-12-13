@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.PlanSubmissions do
+defmodule Cadence.Control.ContactPlanning.PlanSubmissions do
   @moduledoc """
   The rounds of a contact plan's review (U36, qa #40): one record per submit, with the version
   submitted, its actor, an optional note for the reviewer, whether the version was cut
@@ -8,8 +8,8 @@ defmodule Cadence.Management.ContactPlanning.PlanSubmissions do
   import Ecto.Query
 
   alias Cadence.Boundary.Ids
+  alias Cadence.Control.ContactPlanning.Store.PlanSubmissionRow
   alias Cadence.Management.ActivationPolicy
-  alias Cadence.Management.ContactPlanning.Store.PlanSubmissionRow
   alias Cadence.Platform.Repo
 
   @doc "Records the next round for the plan."

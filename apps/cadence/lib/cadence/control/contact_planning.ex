@@ -27,11 +27,11 @@ defmodule Cadence.Control.ContactPlanning do
 
   alias Cadence.Control.ContactPlanning.PlanApproval
   alias Cadence.Control.ContactPlanning.PlanConfirmation
+  alias Cadence.Control.ContactPlanning.PlanResubmission
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Control.Contacts.SingleBookings
   alias Cadence.Management.ContactPlanning.ApprovedPlans
   alias Cadence.Management.ContactPlanning.ContactPlans
-  alias Cadence.Management.ContactPlanning.PlanResubmission
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
@@ -44,14 +44,14 @@ defmodule Cadence.Control.ContactPlanning do
     RepairChain
   }
 
-  alias Cadence.Management.ContactPlanning.{
-    ContactPlanApprovals,
+  alias Cadence.Control.ContactPlanning.{
     FleetPlanningRuns,
     FleetPlanningStarts,
     FleetRunLock,
-    FleetRunReviews,
-    StationConflicts
+    FleetRunReviews
   }
+
+  alias Cadence.Management.ContactPlanning.{ContactPlanApprovals, StationConflicts}
 
   alias Cadence.Management.ContactPlanning.Contracts.{ContactPlan, FleetPlanningRun}
 

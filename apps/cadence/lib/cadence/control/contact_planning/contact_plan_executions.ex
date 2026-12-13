@@ -10,7 +10,8 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
 
   alias Cadence.Control.ContactPlanning.{ContactPlanExecutionItem, Planner}
 
-  alias Cadence.Management.ContactPlanning.{ContactPlans, FleetRunLock, PlanUpdates}
+  alias Cadence.Control.ContactPlanning.FleetRunLock
+  alias Cadence.Management.ContactPlanning.{ContactPlans, PlanUpdates}
   alias Cadence.Management.ContactPlanning.Contracts.ExpiredPasses
 
   alias Cadence.Management.ContactPlanning.Contracts.ContentHash

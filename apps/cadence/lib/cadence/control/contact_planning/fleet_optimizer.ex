@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.FleetOptimizer do
+defmodule Cadence.Control.ContactPlanning.FleetOptimizer do
   @moduledoc """
   Pure deterministic bounded allocator for exact Requirement and opportunity snapshots.
 
@@ -12,7 +12,7 @@ defmodule Cadence.Management.ContactPlanning.FleetOptimizer do
     RequirementEvaluator
   }
 
-  alias Cadence.Management.ContactPlanning.{
+  alias Cadence.Control.ContactPlanning.{
     FleetOptimizer.Constraints,
     FleetOptimizer.Scoring,
     FleetOptimizer.SelectionIndex

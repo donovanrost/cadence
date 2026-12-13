@@ -1,11 +1,11 @@
-defmodule Cadence.Management.ContactPlanning.Store.FleetPlanningRunRequirementRefRow do
+defmodule Cadence.Control.ContactPlanning.Store.FleetPlanningRunRequirementRefRow do
   @moduledoc false
 
   use Ecto.Schema
 
   import Ecto.Changeset
 
-  alias Cadence.Management.ContactPlanning.FleetPlanningRunRequirementRef
+  alias Cadence.Control.ContactPlanning.FleetPlanningRunRequirementRef
   alias Cadence.Platform.JsonDocument
 
   @primary_key {:fleet_planning_run_requirement_ref_id, :string, autogenerate: false}

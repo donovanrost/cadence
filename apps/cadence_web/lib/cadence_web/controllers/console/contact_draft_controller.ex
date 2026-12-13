@@ -9,7 +9,7 @@ defmodule CadenceWeb.Console.ContactDraftController do
   use CadenceWeb, :controller
 
   alias Cadence.Control.ContactPlanning
-  alias Cadence.Management.ContactPlanning.FleetPlanningRuns
+  alias Cadence.Control.ContactPlanning.FleetPlanningRuns
   alias Cadence.Management.GroundStations
   alias Cadence.Reads.{ContactPlanOverview, PlanRepairHeader, RepairDiff}
   alias CadenceWeb.Console.{ConfigJSON, Problem, SchedulingRunner}

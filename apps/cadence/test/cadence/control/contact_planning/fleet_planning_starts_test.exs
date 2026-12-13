@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.FleetPlanningStartsTest do
+defmodule Cadence.Control.ContactPlanning.FleetPlanningStartsTest do
   use Cadence.DataCase, async: false
   alias Cadence.Control.ContactPlanning
   alias Cadence.FleetStartFixtures, as: Fixtures
@@ -12,7 +12,7 @@ defmodule Cadence.Management.ContactPlanning.FleetPlanningStartsTest do
   alias Cadence.PolicyReviewer
   alias Ecto.Changeset
 
-  alias Cadence.Management.ContactPlanning.{FleetPlanningRuns, FleetPlanningStarts}
+  alias Cadence.Control.ContactPlanning.{FleetPlanningRuns, FleetPlanningStarts}
 
   alias Cadence.Management.ContactRequirements.{
     ContactRequirements,

@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.FleetPlanningDecision do
+defmodule Cadence.Control.ContactPlanning.FleetPlanningDecision do
   @moduledoc "Durable explainable optimizer disposition for one considered snapshot."
 
   alias Cadence.Boundary.Ids

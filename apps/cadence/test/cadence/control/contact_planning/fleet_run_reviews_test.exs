@@ -1,9 +1,9 @@
-defmodule Cadence.Management.ContactPlanning.FleetRunReviewsTest do
+defmodule Cadence.Control.ContactPlanning.FleetRunReviewsTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Control.ContactPlanning.{FleetRunActions, FleetRunRepairs}
 
-  alias Cadence.Management.ContactPlanning.{FleetPlanningRuns, FleetRunLock, FleetRunReviews}
+  alias Cadence.Control.ContactPlanning.{FleetPlanningRuns, FleetRunLock, FleetRunReviews}
   alias Cadence.Management.ContactRequirements.ContactRequirements
   alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
 

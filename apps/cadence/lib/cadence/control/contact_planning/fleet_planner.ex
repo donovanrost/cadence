@@ -8,12 +8,8 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanner do
 
   alias Cadence.Control.ContactPlanning.{FleetRepairInputs, FleetSearch, Planner, RepairPairing}
 
-  alias Cadence.Management.ContactPlanning.{
-    ContactPlans,
-    FleetOptimizer,
-    FleetPlanningRuns,
-    FleetRunLock
-  }
+  alias Cadence.Control.ContactPlanning.{FleetOptimizer, FleetPlanningRuns, FleetRunLock}
+  alias Cadence.Management.ContactPlanning.ContactPlans
 
   alias Cadence.Management.ContactRequirements.{ContactRequirements, ContactRequirementTemplates}
   alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies

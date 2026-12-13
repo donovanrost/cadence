@@ -1,7 +1,7 @@
 defmodule Cadence.Control.ContactPlanning.FleetRunActions do
   @moduledoc "Explicit reviewed continuation and repair of scoped fleet runs."
   alias Cadence.Control.ContactPlanning.{FleetPlanner, FleetRunRepairs}
-  alias Cadence.Management.ContactPlanning.{FleetRunLock, FleetRunReviews}
+  alias Cadence.Control.ContactPlanning.{FleetRunLock, FleetRunReviews}
 
   def execute(scope, mission, action, params) do
     with {:ok, run_id, evidence, window} <- admit(action, params),

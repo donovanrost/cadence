@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.PlanOperationsTest do
+defmodule Cadence.Control.ContactPlanning.PlanOperationsTest do
   @moduledoc """
   #257: the stored request digest is recomputed on every retry, so it is pinned (DECISIONS #108):
   a change to the normalization or the encoding would silently turn replays into
@@ -7,7 +7,7 @@ defmodule Cadence.Management.ContactPlanning.PlanOperationsTest do
 
   use ExUnit.Case, async: true
 
-  alias Cadence.Management.ContactPlanning.PlanOperations
+  alias Cadence.Control.ContactPlanning.PlanOperations
   alias Cadence.Platform.Auth.Contracts.Scope
 
   @request %{

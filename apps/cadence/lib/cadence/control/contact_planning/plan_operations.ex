@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.PlanOperations do
+defmodule Cadence.Control.ContactPlanning.PlanOperations do
   @moduledoc """
   #257 (director 11-19): the console's contact-plan submits and approves, one record per
   operation id, scoped to (organization, mission, operation id). Each record holds the action,
@@ -19,7 +19,7 @@ defmodule Cadence.Management.ContactPlanning.PlanOperations do
   import Ecto.Query
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Management.ContactPlanning.Store.PlanOperationRow
+  alias Cadence.Control.ContactPlanning.Store.PlanOperationRow
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
 

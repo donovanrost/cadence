@@ -18,7 +18,8 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
 
   alias Cadence.Control.ContactPlanning.{FleetPlanner, Planner}
 
-  alias Cadence.Management.ContactPlanning.{ContactPlans, FleetPlanningRuns}
+  alias Cadence.Control.ContactPlanning.FleetPlanningRuns
+  alias Cadence.Management.ContactPlanning.ContactPlans
   alias Cadence.Management.ContactRequirements.ContactRequirements
   alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
 

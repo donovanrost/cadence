@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.FleetPlanningRuns do
+defmodule Cadence.Control.ContactPlanning.FleetPlanningRuns do
   @moduledoc "Authorized durable lifecycle and evidence boundary for fleet planning orchestration."
 
   import Ecto.Query
@@ -9,7 +9,7 @@ defmodule Cadence.Management.ContactPlanning.FleetPlanningRuns do
 
   alias Cadence.Management.ContactPlanning.PlanUpdates
 
-  alias Cadence.Management.ContactPlanning.{FleetPlanningDecision, FleetPlanningRunRequirementRef}
+  alias Cadence.Control.ContactPlanning.{FleetPlanningDecision, FleetPlanningRunRequirementRef}
   alias Cadence.Management.ContactRequirements.ContactRequirements
   alias Cadence.Management.ContactRequirements.PlanReads
   alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
@@ -18,7 +18,7 @@ defmodule Cadence.Management.ContactPlanning.FleetPlanningRuns do
 
   alias Cadence.Management.ContactPlanning.PlanningResults
 
-  alias Cadence.Management.ContactPlanning.Store.{
+  alias Cadence.Control.ContactPlanning.Store.{
     FleetPlanningDecisionRow,
     FleetPlanningRunRequirementRefRow,
     FleetPlanningRunRow,

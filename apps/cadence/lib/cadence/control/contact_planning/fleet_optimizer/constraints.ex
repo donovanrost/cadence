@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.FleetOptimizer.Constraints do
+defmodule Cadence.Control.ContactPlanning.FleetOptimizer.Constraints do
   @moduledoc false
 
   alias Cadence.Management.ContactPlanning.Contracts.ContactOpportunitySnapshot
@@ -6,7 +6,7 @@ defmodule Cadence.Management.ContactPlanning.FleetOptimizer.Constraints do
 
   alias Cadence.Management.PlanningPolicies.Contracts.FleetPlanningPolicyVersion
 
-  alias Cadence.Management.ContactPlanning.FleetOptimizer.SelectionIndex
+  alias Cadence.Control.ContactPlanning.FleetOptimizer.SelectionIndex
 
   @spec inherent_failures(
           ContactRequirementVersion.t(),

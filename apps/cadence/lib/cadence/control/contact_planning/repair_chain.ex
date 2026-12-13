@@ -19,7 +19,8 @@ defmodule Cadence.Control.ContactPlanning.RepairChain do
   """
 
   alias Cadence.Control.ContactPlanning.{ContactPlanExecutions, RepairPairing}
-  alias Cadence.Management.ContactPlanning.{ContactPlans, FleetPlanningRuns, RepairLinks}
+  alias Cadence.Control.ContactPlanning.{FleetPlanningRuns, RepairLinks}
+  alias Cadence.Management.ContactPlanning.ContactPlans
 
   @applied [:approved, :executing, :partially_reserved, :reserved, :windows_closed, :failed]
   @live [:reserved, :uncertain, :requesting]

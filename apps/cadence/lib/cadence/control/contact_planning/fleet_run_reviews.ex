@@ -1,7 +1,7 @@
-defmodule Cadence.Management.ContactPlanning.FleetRunReviews do
+defmodule Cadence.Control.ContactPlanning.FleetRunReviews do
   @moduledoc "Exact scoped run evidence shared by semantic reads and reviewed operator decisions."
+  alias Cadence.Control.ContactPlanning.FleetPlanningRuns
   alias Cadence.Management.ContactPlanning.Contracts.ContentHash
-  alias Cadence.Management.ContactPlanning.FleetPlanningRuns
   alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy

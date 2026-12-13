@@ -2,9 +2,9 @@ defmodule Cadence.Management.ContactPlanning.FleetSnapshotEvidenceTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.{ContactScheduleFixtures, FleetRunFixtures}
+  alias Cadence.Control.ContactPlanning.FleetPlanningRuns
   alias Cadence.Control.ContactPlanning.Planner
   alias Cadence.Management.ContactPlanning.Contracts.ContentHash
-  alias Cadence.Management.ContactPlanning.FleetPlanningRuns
 
   test "fleet snapshots read back the pinned route and hashed provider evidence" do
     context = FleetRunFixtures.setup_run()

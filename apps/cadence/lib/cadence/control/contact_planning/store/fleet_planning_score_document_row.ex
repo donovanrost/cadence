@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.Store.FleetPlanningScoreDocumentRow do
+defmodule Cadence.Control.ContactPlanning.Store.FleetPlanningScoreDocumentRow do
   @moduledoc false
 
   use Ecto.Schema

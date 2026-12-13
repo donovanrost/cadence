@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.PlanResubmission do
+defmodule Cadence.Control.ContactPlanning.PlanResubmission do
   @moduledoc """
   U36 (qa #40): submitting a contact plan, including a draft whose current version an approver
   sent back. Decisions bind to a version, so a sent-back (rejected) version can't be submitted
@@ -24,13 +24,8 @@ defmodule Cadence.Management.ContactPlanning.PlanResubmission do
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Auth.Contracts.Scope
 
-  alias Cadence.Management.ContactPlanning.{
-    ContactPlanApprovals,
-    ContactPlans,
-    PlanOperations,
-    PlanSubmissions,
-    PlanUpdates
-  }
+  alias Cadence.Control.ContactPlanning.{PlanOperations, PlanSubmissions}
+  alias Cadence.Management.ContactPlanning.{ContactPlanApprovals, ContactPlans, PlanUpdates}
 
   alias Cadence.Management.ContactPlanning.Contracts.ContactPlan
   alias Cadence.Platform.Repo
