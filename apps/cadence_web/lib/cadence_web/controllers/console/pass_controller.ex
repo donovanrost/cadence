@@ -11,8 +11,8 @@ defmodule CadenceWeb.Console.PassController do
   alias Cadence.Control.Contacts.ScheduleCommands
   alias Cadence.Control.UplinkReadiness
   alias Cadence.Management.Providers
+  alias Cadence.Platform.Accounts
   alias Cadence.Platform.JsonDocument
-  alias Cadence.Platform.MemberNames
   alias Cadence.Platform.Policy
   alias Cadence.Reads.ActionQueue.AttentionItems
   alias Cadence.Reads.{Attention, PassContactFields, Passes, PassUplink}
@@ -95,7 +95,7 @@ defmodule CadenceWeb.Console.PassController do
   # id and name null, never an email. Runs after with_releasable, which compares the booker's id.
   defp with_bookers(%{passes: passes} = result, organization_id) do
     people =
-      MemberNames.members(
+      Accounts.member_names(
         organization_id,
         for(%{off_plan: %{booked_by: %{id: id}}} <- passes, is_binary(id), do: id)
       )

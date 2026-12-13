@@ -16,7 +16,6 @@ Cadence.Platform.Accounts.ActorRef -> Cadence.Platform.Accounts.Contracts.ActorR
 Cadence.Platform.Accounts.User -> Cadence.Platform.Accounts.Contracts.User
 Cadence.Platform.Accounts.OrganizationInvitation -> Cadence.Platform.Accounts.Contracts.OrganizationInvitation
 Cadence.Platform.Accounts.InvitationDelivery -> Cadence.Platform.Accounts.Contracts.InvitationDelivery
-Cadence.Platform.Accounts.MemberNames -> Cadence.Platform.MemberNames
 Cadence.Platform.Organizations.Organization -> Cadence.Platform.Organizations.Contracts.Organization
 Cadence.Platform.Missions.Mission -> Cadence.Platform.Missions.Contracts.Mission
 

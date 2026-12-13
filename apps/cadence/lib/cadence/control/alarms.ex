@@ -12,7 +12,6 @@ defmodule Cadence.Control.Alarms do
   alias Cadence.Data.Alarms.{History, Lifecycle, Notify, Queries}
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth.Contracts.Scope
-  alias Cadence.Platform.MemberNames
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.Platform.Policy
@@ -186,5 +185,5 @@ defmodule Cadence.Control.Alarms do
     }
 
   defp member_name(organization_id, user_id),
-    do: Map.get(MemberNames.display_names(organization_id, [user_id]), user_id)
+    do: Map.get(Accounts.member_display_names(organization_id, [user_id]), user_id)
 end

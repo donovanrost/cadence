@@ -19,8 +19,8 @@ defmodule Cadence.Reads.ProviderChangeAttention do
 
   alias Cadence.Control.Contacts.{ProviderChangeApprovals, ProviderReservationChanges}
   alias Cadence.Control.Contacts.Store.{ProviderReservationChangeRow, ProviderReservationRow}
+  alias Cadence.Platform.Accounts
   alias Cadence.Platform.JsonDocument
-  alias Cadence.Platform.MemberNames
   alias Cadence.Platform.Repo
 
   @source "provider_change"
@@ -276,5 +276,5 @@ defmodule Cadence.Reads.ProviderChangeAttention do
 
   defp resolver(_row, _names), do: %{"kind" => "system"}
 
-  defp names(org, ids), do: MemberNames.members(org, Enum.filter(ids, &is_binary/1))
+  defp names(org, ids), do: Accounts.member_names(org, Enum.filter(ids, &is_binary/1))
 end

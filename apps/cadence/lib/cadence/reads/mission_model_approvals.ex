@@ -24,8 +24,8 @@ defmodule Cadence.Reads.MissionModelApprovals do
 
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.Contracts.ActorRef
+  alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth.Contracts.Scope
-  alias Cadence.Platform.MemberNames
   alias Cadence.Platform.Policy
   alias Cadence.Reads.Catalog.RevisionBase
   alias Cadence.Reads.CommandGroups
@@ -42,7 +42,7 @@ defmodule Cadence.Reads.MissionModelApprovals do
     firsts =
       Map.new(rows, &{&1.id, org |> Catalog.model_importers(mission_id, &1.id) |> List.first()})
 
-    names = MemberNames.members(org, firsts |> Map.values() |> Enum.reject(&is_nil/1))
+    names = Accounts.member_names(org, firsts |> Map.values() |> Enum.reject(&is_nil/1))
     compositions = CompositionKeys.for_list(org, mission_id, ids)
 
     Enum.map(rows, fn row ->
@@ -438,7 +438,7 @@ defmodule Cadence.Reads.MissionModelApprovals do
   # organization, someone who has left) is `%{id: nil, name: nil}`, so neither their name nor their
   # id reaches this organization; it still reads as recorded, not as "Importer not recorded".
   defp first_importer(org, [id | _]),
-    do: person_or_nil(id, MemberNames.members(org, [id]))
+    do: person_or_nil(id, Accounts.member_names(org, [id]))
 
   defp first_importer(_org, []), do: nil
 

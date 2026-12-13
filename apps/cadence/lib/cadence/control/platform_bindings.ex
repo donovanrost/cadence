@@ -13,7 +13,6 @@ defmodule Cadence.Control.PlatformBindings do
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Administration
-  alias Cadence.Platform.MemberNames
   alias Cadence.Platform.Missions
 
   @first_passes 3
@@ -176,7 +175,7 @@ defmodule Cadence.Control.PlatformBindings do
   end
 
   defp names(ids, organization_id) when is_binary(organization_id),
-    do: MemberNames.display_names(organization_id, ids)
+    do: Accounts.member_display_names(organization_id, ids)
 
   defp names(ids, nil) do
     Map.new(ids, fn id ->

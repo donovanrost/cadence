@@ -2,17 +2,17 @@ defmodule Cadence.Reads.AlarmEpisodes.People do
   @moduledoc """
   Names the people on alarm episodes at read time (#469, #146): an episode's assignee, who
   acknowledged it and each event's person actor are checked against the mission's organization
-  now, through `Accounts.MemberNames.members/2`. An active member keeps their id and is named
+  now, through `Accounts.Accounts.member_names/2`. An active member keeps their id and is named
   (null without a display name); anyone else (who has left, or a platform admin from another
   organization) gets id and name null (ca-security, as #474/#487). The name stored when they acted
   is never shown, nor an email. A service or the system actor keeps what it was stored with.
   """
 
-  alias Cadence.Platform.MemberNames
+  alias Cadence.Platform.Accounts
 
   @spec put(binary(), [map()]) :: [map()]
   def put(organization_id, episodes) do
-    names = MemberNames.members(organization_id, user_ids(episodes))
+    names = Accounts.member_names(organization_id, user_ids(episodes))
     Enum.map(episodes, &name(&1, names))
   end
 

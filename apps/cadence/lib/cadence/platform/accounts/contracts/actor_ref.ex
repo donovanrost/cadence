@@ -23,8 +23,8 @@ defmodule Cadence.Platform.Accounts.Contracts.ActorRef do
   answer without a query.
   """
 
+  alias Cadence.Platform.Accounts.MemberNames
   alias Cadence.Platform.Auth
-  alias Cadence.Platform.MemberNames
 
   @type t :: %{kind: binary(), id: binary() | nil, name: binary() | nil}
   @type names :: %{

@@ -11,8 +11,8 @@ defmodule Cadence.Management.ContactPlanning.PlanningTemplates do
   not mission configuration).
   """
 
+  alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth.Contracts.Scope
-  alias Cadence.Platform.MemberNames
 
   alias Cadence.Management.ContactPlanning.{
     ContactRequirementTemplates,
@@ -50,7 +50,7 @@ defmodule Cadence.Management.ContactPlanning.PlanningTemplates do
         listed =
           ContactRequirementTemplates.list_versions(organization_id, mission_id, template_id)
 
-        people = MemberNames.members(organization_id, actor_ids(template, listed))
+        people = Accounts.member_names(organization_id, actor_ids(template, listed))
 
         {:ok,
          template

@@ -16,7 +16,7 @@ defmodule Cadence.Reads.AppStatus do
   Callers authorize first; the status providers authorize again.
   """
 
-  alias Cadence.Platform.MemberNames
+  alias Cadence.Platform.Accounts
 
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.{ApplicationDefinition, ConsoleContext, TelemetryDecom}
@@ -64,7 +64,7 @@ defmodule Cadence.Reads.AppStatus do
   # organization, never by email; otherwise there's no name to show.
   defp requester(org, %{requester_actor_kind: kind, requester_actor_id: id})
        when kind in [:user, "user"] and is_binary(id) and is_binary(org) do
-    case MemberNames.display_names(org, [id]) do
+    case Accounts.member_display_names(org, [id]) do
       %{^id => name} -> %{name: name}
       _not_named -> nil
     end

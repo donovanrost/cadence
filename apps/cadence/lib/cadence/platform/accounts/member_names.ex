@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.MemberNames do
+defmodule Cadence.Platform.Accounts.MemberNames do
   @moduledoc """
   Display names of people, only as members of one organization (mms-security 11-19, #146): a
   read that names who did something shows a person's name to that organization only while they

@@ -25,7 +25,7 @@ defmodule Cadence.Reads.PassContactFields do
   alias Cadence.Control.Contacts.UplinkPasses
   alias Cadence.Control.UplinkReadiness.Groups
   alias Cadence.Management.Comms.StationRefs
-  alias Cadence.Platform.MemberNames
+  alias Cadence.Platform.Accounts
   alias Cadence.Reads.{PassBooking, PassIncompleteAtEnd, PassScidMismatch, PassTelemetryStored}
 
   @terminal [:canceled, :completed, :expired]
@@ -62,7 +62,7 @@ defmodule Cadence.Reads.PassContactFields do
           uniq: true,
           do: id
 
-    MemberNames.members(org, ids)
+    Accounts.member_names(org, ids)
   end
 
   @spec detail(binary(), binary(), map(), DateTime.t()) :: map()

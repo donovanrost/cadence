@@ -17,6 +17,7 @@ defmodule Cadence.Platform.Accounts do
     AccountEvents,
     AccountSecurity,
     Authentication,
+    MemberNames,
     MembershipAdministration,
     OrganizationInvitationRow,
     OrganizationMembership,
@@ -82,6 +83,22 @@ defmodule Cadence.Platform.Accounts do
 
   @spec revoke_user_session(binary()) :: :ok
   defdelegate revoke_user_session(session_token), to: Authentication
+
+  @doc "`%{user_id => display_name | nil}` for every id with an active membership in the organization."
+  @spec member_names(binary(), [binary()]) :: %{binary() => binary() | nil}
+  def member_names(organization_id, user_ids), do: MemberNames.members(organization_id, user_ids)
+
+  @doc "`%{user_id => display_name}` for the ids with an active membership and a display name."
+  @spec member_display_names(binary(), [binary()]) :: %{binary() => binary()}
+  def member_display_names(organization_id, user_ids),
+    do: MemberNames.display_names(organization_id, user_ids)
+
+  @doc "Names of current and former members, with their state and membership id (the Audit's read)."
+  @spec ever_member_names(binary(), [binary()]) :: %{
+          binary() => {binary() | nil, :active | :former, binary()}
+        }
+  def ever_member_names(organization_id, user_ids),
+    do: MemberNames.ever_members(organization_id, user_ids)
 
   @doc "The stored digest of a session token (what sessions are looked up and socket ids are keyed by)."
   @spec token_digest(binary()) :: binary()

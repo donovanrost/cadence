@@ -22,8 +22,8 @@ defmodule Cadence.Management.Configuration.ActorNames do
   import Ecto.Query
 
   alias Cadence.Management.Configuration.HeadRow
+  alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth
-  alias Cadence.Platform.MemberNames
   alias Cadence.Platform.Repo
 
   @doc "`view` with every actor's `name` resolved under the mission's organization."
@@ -46,7 +46,7 @@ defmodule Cadence.Management.Configuration.ActorNames do
 
   defp lookup(organization_id, actors) do
     %{
-      users: MemberNames.members(organization_id, ids(actors, "user")),
+      users: Accounts.member_names(organization_id, ids(actors, "user")),
       services: Auth.organization_service_identities(organization_id, ids(actors, "service"))
     }
   end

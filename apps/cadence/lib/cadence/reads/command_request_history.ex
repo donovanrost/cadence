@@ -9,8 +9,8 @@ defmodule Cadence.Reads.CommandRequestHistory do
 
   import Ecto.Query
 
+  alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth
-  alias Cadence.Platform.MemberNames
 
   alias Cadence.Control.Commanding.{
     CommandReleaseAttemptRow,
@@ -213,7 +213,7 @@ defmodule Cadence.Reads.CommandRequestHistory do
   # id and no name. Never a name or email stored in the log. The wire's kinds stay `user` and
   # `service_identity`; an entry without a kind has no id.
   defp actor(%{"kind" => "user", "id" => id}, org) when is_binary(id) and is_binary(org) do
-    case Map.fetch(MemberNames.members(org, [id]), id) do
+    case Map.fetch(Accounts.member_names(org, [id]), id) do
       {:ok, name} -> %{kind: "user", id: id, name: name}
       :error -> %{kind: "user", id: nil, name: nil}
     end

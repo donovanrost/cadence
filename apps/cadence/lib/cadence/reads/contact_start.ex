@@ -5,7 +5,7 @@ defmodule Cadence.Reads.ContactStart do
   """
 
   alias Cadence.Control.Contacts.RealizedContact
-  alias Cadence.Platform.MemberNames
+  alias Cadence.Platform.Accounts
 
   @doc """
   Who started it (domain's metadata "started_by" {kind, id}); nil before it starts. kind is
@@ -38,7 +38,7 @@ defmodule Cadence.Reads.ContactStart do
           uniq: true,
           do: id
 
-    MemberNames.members(organization_id, ids)
+    Accounts.member_names(organization_id, ids)
   end
 
   @doc "When it went live: the start after a failed one (U45), else when it was realized."
