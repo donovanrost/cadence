@@ -29,8 +29,6 @@ defmodule Cadence.Reads.IngressBackpressureAttention do
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Data.Ingress, as: RuntimeIngress
-  alias Cadence.Platform.Auth.Contracts.Scope
-  alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
 
   @source "ingress_backpressure"
@@ -92,38 +90,12 @@ defmodule Cadence.Reads.IngressBackpressureAttention do
     }
   end
 
-  @doc "Acknowledges lost telemetry (`frames_dropped` only); anything else isn't found."
-  @spec acknowledge(Scope.t(), binary(), binary()) :: {:ok, map()} | {:error, term()}
-  def acknowledge(%Scope{} = scope, mission, id) do
-    with {:ok, "frames_dropped", contact, binding} <- parse(id),
-         {:ok, actor} <- actor(scope, mission),
-         {:ok, drop} <-
-           RuntimeIngress.acknowledge_dropped_frames(mission, {mission, contact, binding}, actor) do
-      context = context(scope.organization_id, mission, [drop.key])
-      {:ok, dropped(drop, context, DateTime.utc_now())}
-    else
-      {:ok, _other_conflict, _contact, _binding} -> {:error, :attention_item_not_found}
-      {:error, reason} -> {:error, reason}
-    end
-  end
-
-  @doc "Not an operator action for this source."
-  @spec resolve(Scope.t(), binary(), binary(), String.t()) :: {:error, :attention_item_not_found}
-  def resolve(_scope, _mission, _id, _action), do: {:error, :attention_item_not_found}
-
-  # todo(authz): Cedar should decide who may acknowledge lost telemetry (any operator today).
-  defp actor(%Scope{user: %{user_id: id, display_name: name}} = scope, mission) do
-    with :ok <-
-           Policy.authorize(scope, :operate_mission, %{
-             organization_id: scope.organization_id,
-             mission_id: mission
-           }),
-         do: {:ok, %{"kind" => "user", "id" => id, "name" => name}}
-  end
-
-  defp actor(%Scope{}, _mission), do: {:error, :forbidden}
-
-  defp parse(id) do
+  @doc """
+  The item id's parts, `{:ok, conflict, realized_contact_id, provider_binding_id}`, or
+  `attention_item_not_found`.
+  """
+  @spec parse_id(binary()) :: {:ok, binary(), binary(), binary()} | {:error, term()}
+  def parse_id(id) do
     case String.split(id, ":", parts: 3) do
       [conflict, contact, binding] when contact != "" and binding != "" ->
         {:ok, conflict, contact, binding}
@@ -132,6 +104,14 @@ defmodule Cadence.Reads.IngressBackpressureAttention do
         {:error, :attention_item_not_found}
     end
   end
+
+  @doc """
+  The item of lost telemetry an operator acknowledged (the console wrote it through
+  `Cadence.Data.Ingress.acknowledge_dropped_frames/3`; `drop` is what it returned).
+  """
+  @spec acknowledged_item(binary(), binary(), map()) :: map()
+  def acknowledged_item(org, mission, drop),
+    do: dropped(drop, context(org, mission, [drop.key]), DateTime.utc_now())
 
   defp id(conflict, contact, binding), do: "#{conflict}:#{contact}:#{binding}"
 

@@ -5,6 +5,7 @@ defmodule Cadence.Control.Contacts.RealizationFailureTest do
 
   import ExUnit.CaptureLog
 
+  alias Cadence.AttentionActions
   alias Cadence.Management.Applications.TelemetryDecomFixtures
   alias Cadence.Platform.Repo
 
@@ -103,10 +104,16 @@ defmodule Cadence.Control.Contacts.RealizationFailureTest do
           capture_log(fn -> RealizationFailure.after_error(c, refused(), DateTime.utc_now()) end)
 
     assert {:error, :contact_start_not_missed} =
-             ContactStartAttention.acknowledge(ctx.scope, ctx.mission, on.scheduled_contact_id)
+             AttentionActions.acknowledge(
+               "contact_start",
+               ctx.scope,
+               ctx.mission,
+               on.scheduled_contact_id
+             )
 
     assert {:ok, %{state: "resolved", resolution: %{action: "acknowledged"}}} =
-             ContactStartAttention.acknowledge(
+             AttentionActions.acknowledge(
+               "contact_start",
                ctx.scope,
                ctx.mission,
                missed.scheduled_contact_id
@@ -116,7 +123,7 @@ defmodule Cadence.Control.Contacts.RealizationFailureTest do
     assert id == on.scheduled_contact_id
 
     assert {:error, :attention_item_not_found} =
-             ContactStartAttention.acknowledge(ctx.scope, ctx.mission, "no-such-pass")
+             AttentionActions.acknowledge("contact_start", ctx.scope, ctx.mission, "no-such-pass")
   end
 
   test "an error after the run was persisted resolves the realization failure instead", ctx do

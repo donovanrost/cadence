@@ -8,6 +8,7 @@ defmodule Cadence.Control.Contacts.ContactSettlementTest do
 
   import Ecto.Query
 
+  alias Cadence.AttentionActions
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Control.Contacts
   alias Cadence.Data.Runtime
@@ -231,15 +232,15 @@ defmodule Cadence.Control.Contacts.ContactSettlementTest do
     scope = TelemetryDecomFixtures.user_scope(ctx.organization_id, "op")
 
     assert {:error, :attention_item_not_found} =
-             ContactSettlementAttention.acknowledge(scope, ctx.mission_id, kept)
+             AttentionActions.acknowledge("contact_settlement", scope, ctx.mission_id, kept)
 
     assert {:ok, %{state: "resolved", resolution: %{action: "acknowledged", actor: actor}}} =
-             ContactSettlementAttention.acknowledge(scope, ctx.mission_id, lost)
+             AttentionActions.acknowledge("contact_settlement", scope, ctx.mission_id, lost)
 
     assert actor["id"] == scope.user.user_id
 
     assert {:error, :attention_item_not_found} =
-             ContactSettlementAttention.acknowledge(scope, ctx.mission_id, lost)
+             AttentionActions.acknowledge("contact_settlement", scope, ctx.mission_id, lost)
 
     assert [%{id: ^kept}] = ContactSettlementAttention.items(ctx.organization_id, ctx.mission_id)
 
@@ -251,7 +252,7 @@ defmodule Cadence.Control.Contacts.ContactSettlementTest do
              )
 
     assert {:error, :attention_item_not_found} =
-             ContactSettlementAttention.resolve(scope, ctx.mission_id, lost, "x")
+             AttentionActions.resolve("contact_settlement", scope, ctx.mission_id, lost, "x")
   end
 
   describe "replay (#71 follow-up)" do
@@ -326,10 +327,10 @@ defmodule Cadence.Control.Contacts.ContactSettlementTest do
       scope = TelemetryDecomFixtures.user_scope(ctx.organization_id, "op")
 
       assert {:ok, %{retry: "automatic", attempts: 0}} =
-               ContactSettlementAttention.retry(scope, ctx.mission_id, a_run)
+               AttentionActions.retry("contact_settlement", scope, ctx.mission_id, a_run)
 
       assert {:error, {:retry_not_manual, %{id: ^a_run}}} =
-               ContactSettlementAttention.retry(scope, ctx.mission_id, a_run)
+               AttentionActions.retry("contact_settlement", scope, ctx.mission_id, a_run)
 
       OutageTelemetryWriter.outage(false)
 

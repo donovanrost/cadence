@@ -715,3 +715,9 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 
 ## DEC-ORCH-23: Z1w: the console calls planes for attention actions (orchestrator, 2026-12-13)
 - Z1r kept thin action wrappers in Reads, allow-listed. Reads would still trigger writes, including a mission-model approval and an authorization check inside Reads. Z1w moves the dispatch to the console (owning plane for the action, Reads for the item), and the allow-list shrinks to the Platform audit and notification entries.
+
+## DEC-Z1w-1: Attention and approval actions are the console's calls; Reads builds items only (Z1w)
+- `CadenceWeb.Console.AttentionActions` dispatches acknowledge/resolve/retry by source: control's actions for contacts, bookings and command groups (they authorize themselves), `Data.Protocol` and `Data.Ingress` for the quarantine and lost telemetry, `Platform.Jobs` for outcome-unknown jobs; the web module authorizes `:operate_mission` for the data and Platform ones (the ingress authorization left Reads here). `MissionModelRevisionController.approve` calls `Management.MissionModels.approve_revision` itself (retroactive from `ModelPromotion.revision_running?`).
+- Reads sources lost `acknowledge`/`resolve`/`retry`/`approve` and gained item builders (`resolved_item`, `open_item`, `decided_item`, `acknowledged_item`, `parse_id`, `PassResolutionAttention.item/1`, `MissionModelApprovals.approval_result/2`). JSON and published events are unchanged.
+- `ReadsWrites.allowed_calls/0` holds four entries: `OperationalEvents.persist_event`, `Jobs.enqueue` (own rebuild), `Observability.record_metric`, `ScopedReadUpdates.publish`.
+- Domain tests that drove the old Reads actions use `Cadence.AttentionActions` (test support), a stand-in for the web module, which the cadence app cannot call; the console API tests cover the real one.

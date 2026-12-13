@@ -70,19 +70,19 @@ defmodule Cadence.Platform.Architecture.ReadsWritesTest do
 
     test "the allow-list passes the reviewed calls only" do
       source = """
-      defmodule Cadence.Reads.ContactStartAttention do
-        alias Cadence.Control.Contacts
+      defmodule Cadence.Reads.MissionHealthSampler do
+        alias Cadence.Platform.Observability, as: Obs
 
-        def acknowledge(s), do: Contacts.acknowledge_missed_contact_start(s, "m", "id")
-        def other(s), do: Contacts.acknowledge_lost_settlement(s, "m", "id")
+        def sample(r), do: Obs.record_metric(r, "m", 1, %{})
+        def other(r), do: Obs.persist_event(r)
       end
       """
 
       assert ReadsWrites.written_calls(
-               "Cadence.Reads.ContactStartAttention",
+               "Cadence.Reads.MissionHealthSampler",
                source,
-               MapSet.new([@contacts])
-             ) == [{@contacts, :acknowledge_lost_settlement}]
+               MapSet.new(["Cadence.Platform.Observability"])
+             ) == [{"Cadence.Platform.Observability", :persist_event}]
     end
   end
 end

@@ -4,6 +4,7 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttentionTest do
 
   import Ecto.Query
 
+  alias Cadence.AttentionActions
   alias Cadence.Management.Applications.TelemetryDecomFixtures
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.BackgroundJobRow
@@ -64,7 +65,7 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttentionTest do
     [item] = JobOutcomeUnknownAttention.items(c.org, c.mission)
 
     assert {:error, :reason_required} =
-             JobOutcomeUnknownAttention.resolve(c.scope, c.mission, item.id, " ")
+             AttentionActions.resolve("job_outcome_unknown", c.scope, c.mission, item.id, " ")
 
     assert {:ok,
             %{
@@ -76,13 +77,26 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttentionTest do
                 note: "Booked.",
                 provider_reference: nil
               }
-            }} = JobOutcomeUnknownAttention.resolve(c.scope, c.mission, item.id, "Booked.")
+            }} =
+             AttentionActions.resolve(
+               "job_outcome_unknown",
+               c.scope,
+               c.mission,
+               item.id,
+               "Booked."
+             )
 
     assert {:ok, %{status: :outcome_unknown}} = Jobs.fetch_job(job.job_id)
     assert [] = JobOutcomeUnknownAttention.items(c.org, c.mission)
 
     assert {:error, :attention_item_not_open} =
-             JobOutcomeUnknownAttention.resolve(c.scope, c.mission, item.id, "Again.")
+             AttentionActions.resolve(
+               "job_outcome_unknown",
+               c.scope,
+               c.mission,
+               item.id,
+               "Again."
+             )
 
     assert [%{id: id, action: "closed", note: "Booked."}] =
              JobOutcomeUnknownAttention.resolved_since(
@@ -99,13 +113,13 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttentionTest do
     [item] = JobOutcomeUnknownAttention.items(c.org, c.mission)
 
     assert {:error, :confirmation_required} =
-             JobOutcomeUnknownAttention.retry(c.scope, c.mission, item.id, false, nil)
+             AttentionActions.retry_job(c.scope, c.mission, item.id, false, nil)
 
     results =
       1..2
       |> Enum.map(fn _ ->
         Task.async(fn ->
-          JobOutcomeUnknownAttention.retry(c.scope, c.mission, item.id, true, "Checked.")
+          AttentionActions.retry_job(c.scope, c.mission, item.id, true, "Checked.")
         end)
       end)
       |> Enum.map(&Task.await(&1, 5_000))
@@ -119,7 +133,7 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttentionTest do
   test "a retried job cut off again is a new item next to the resolved one", c do
     job = cut_off!(c.mission, :contact_schedule_operation, %{})
     [first] = JobOutcomeUnknownAttention.items(c.org, c.mission)
-    {:ok, _} = JobOutcomeUnknownAttention.retry(c.scope, c.mission, first.id, true, nil)
+    {:ok, _} = AttentionActions.retry_job(c.scope, c.mission, first.id, true, nil)
 
     assert [_] = Jobs.claim_jobs(1)
     assert %{outcome_unknown: 1} = Jobs.recover_running_jobs(fn _type -> false end)

@@ -12,12 +12,9 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttention do
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.ScheduleOperation
   alias Cadence.Management.Providers
-  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Contracts.Job
-  alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
-  alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Reads.JobOutcomeWords
 
   @source "job_outcome_unknown"
@@ -56,58 +53,26 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttention do
     end
   end
 
-  @doc "Not an action for this source: retry or close is the answer (ux U54)."
-  @spec acknowledge(Scope.t(), binary(), binary()) :: {:error, :attention_item_not_open}
-  def acknowledge(_scope, _mission, _id), do: {:error, :attention_item_not_open}
-
-  @doc "Close without retry: the job stays as it is. The note is required (for the audit)."
-  @spec resolve(Scope.t(), binary(), binary(), String.t() | nil) ::
-          {:ok, map()} | {:error, term()}
-  def resolve(%Scope{} = scope, mission, id, action_text) do
-    note = String.trim(action_text || "")
-
-    with {:ok, actor} <- actor(scope, mission),
-         :ok <- if(note == "", do: {:error, :reason_required}, else: :ok),
-         {:ok, job} <- Jobs.fetch_outcome_unknown_job(mission, id),
-         {:ok, row} <- Jobs.decide_outcome_unknown(job, :closed, actor, note) do
-      decided(scope, mission, job, row)
-    end
-  end
-
   @doc """
-  Retry: the job goes back in the queue, the only way it runs again. `confirmed` must be true
-  (the operator checked that it didn't happen).
+  The resolved item of a job an operator decided (retried or closed): the console wrote the
+  decision through `Jobs.decide_outcome_unknown/4`; `row` is what it returned.
   """
-  @spec retry(Scope.t(), binary(), binary(), boolean(), String.t() | nil) ::
-          {:ok, map()} | {:error, term()}
-  def retry(%Scope{} = scope, mission, id, confirmed, note) do
-    note = if is_binary(note) and String.trim(note) != "", do: String.trim(note)
+  @spec decided_item(binary(), binary(), Job.t(), map()) :: map()
+  def decided_item(org, mission, %Job{} = job, row) do
+    item = item(job, org, mission, providers(org, mission))
 
-    with {:ok, actor} <- actor(scope, mission),
-         :ok <- if(confirmed == true, do: :ok, else: {:error, :confirmation_required}),
-         {:ok, job} <- Jobs.fetch_outcome_unknown_job(mission, id),
-         {:ok, row} <- Jobs.decide_outcome_unknown(job, :retried, actor, note) do
-      decided(scope, mission, job, row)
-    end
-  end
-
-  defp decided(scope, mission, job, row) do
-    ScopedReadUpdates.publish(:attention_changed, scope.organization_id, mission)
-    item = item(job, scope.organization_id, mission, providers(scope.organization_id, mission))
-
-    {:ok,
-     %{
-       item
-       | state: "resolved",
-         actions: [],
-         resolution: %{
-           action: row.action,
-           actor: row.actor,
-           at: row.resolved_at,
-           note: row.note,
-           provider_reference: nil
-         }
-     }}
+    %{
+      item
+      | state: "resolved",
+        actions: [],
+        resolution: %{
+          action: row.action,
+          actor: row.actor,
+          at: row.resolved_at,
+          note: row.note,
+          provider_reference: nil
+        }
+    }
   end
 
   defp item(%Job{} = job, org, mission, providers) do
@@ -222,19 +187,6 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttention do
     |> Providers.list_providers(mission)
     |> Map.new(&{&1.provider_id, &1.display_name})
   end
-
-  # todo(authz): Cedar should decide who may retry or close an unknown-outcome job (any mission
-  # operator today).
-  defp actor(%Scope{user: %{user_id: id, display_name: name}} = scope, mission) do
-    with :ok <-
-           Policy.authorize(scope, :operate_mission, %{
-             organization_id: scope.organization_id,
-             mission_id: mission
-           }),
-         do: {:ok, %{"kind" => "user", "id" => id, "name" => name}}
-  end
-
-  defp actor(%Scope{}, _mission), do: {:error, :forbidden}
 
   defp text(value) when is_binary(value) and value != "", do: value
   defp text(_value), do: nil

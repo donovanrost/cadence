@@ -10,6 +10,7 @@ defmodule Cadence.Control.Contacts.ContactStartTest do
 
   @moduletag :ingest_journal_matrix
 
+  alias Cadence.AttentionActions
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.{ContactStore, Scheduler}
@@ -153,12 +154,12 @@ defmodule Cadence.Control.Contacts.ContactStartTest do
     scope = TelemetryDecomFixtures.user_scope(ctx.organization_id, "op")
 
     assert {:ok, %{state: "resolved", acknowledged_by: %{"kind" => "user"}}} =
-             ContactStartAttention.acknowledge(scope, ctx.mission_id, inner_run)
+             AttentionActions.acknowledge("contact_start", scope, ctx.mission_id, inner_run)
 
     assert [] = ContactStartAttention.items(ctx.organization_id, ctx.mission_id)
 
     assert {:error, :attention_item_not_found} =
-             ContactStartAttention.acknowledge(scope, ctx.mission_id, inner_run)
+             AttentionActions.acknowledge("contact_start", scope, ctx.mission_id, inner_run)
 
     assert [%{id: ^inner_run, action: "acknowledged"}] =
              ContactStartAttention.resolved_since(
@@ -180,7 +181,7 @@ defmodule Cadence.Control.Contacts.ContactStartTest do
     scope = TelemetryDecomFixtures.user_scope(ctx.organization_id, "op")
 
     assert {:error, :contact_start_not_missed} =
-             ContactStartAttention.acknowledge(scope, ctx.mission_id, run_id(second))
+             AttentionActions.acknowledge("contact_start", scope, ctx.mission_id, run_id(second))
 
     :ok = Runtime.terminate_realized_contact(ctx.mission_id, run_id(first))
   end

@@ -32,7 +32,6 @@ defmodule Cadence.Reads.ContactStartAttention do
   }
 
   alias Cadence.Management.Contacts, as: ManagementContacts
-  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
   alias Cadence.Reads.ContactStartAttention.{Passes, Unrealized}
 
@@ -90,22 +89,21 @@ defmodule Cadence.Reads.ContactStartAttention do
   end
 
   @doc """
-  Marks a missed pass as seen (ux U45, as U37's lost telemetry). A pass still in its window is
-  `{:error, :contact_start_not_missed}`; anything else is `{:error, :attention_item_not_found}`.
-  The write is control's (`Contacts.acknowledge_missed_contact_start/3`); this builds the item.
+  The resolved item of a missed pass an operator marked as seen (control wrote it, from
+  `Contacts.acknowledge_missed_contact_start/3`). Realized or, with no run, scheduled.
   """
-  @spec acknowledge(Scope.t(), binary(), binary()) :: {:ok, map()} | {:error, term()}
-  def acknowledge(%Scope{} = scope, mission, id) do
-    with {:ok, %{contact: contact, actor: actor, at: now}} <-
-           Contacts.acknowledge_missed_contact_start(scope, mission, id) do
-      {:ok, resolved_item(contact, scope.organization_id, mission, actor, now)}
-    end
-  end
-
-  defp resolved_item(%ScheduledContact{} = contact, org, mission, actor, now),
+  @spec resolved_item(
+          RealizedContact.t() | ScheduledContact.t(),
+          binary(),
+          binary(),
+          map(),
+          DateTime.t()
+        ) ::
+          map()
+  def resolved_item(%ScheduledContact{} = contact, org, mission, actor, now),
     do: Unrealized.resolved_item(contact, org, mission, actor, now)
 
-  defp resolved_item(%RealizedContact{} = contact, org, mission, actor, now) do
+  def resolved_item(%RealizedContact{} = contact, org, mission, actor, now) do
     reservations = Passes.reservations(org, mission, [contact])
 
     contact
@@ -116,14 +114,6 @@ defmodule Cadence.Reads.ContactStartAttention do
       resolution: %{action: "acknowledged", actor: actor, at: now, note: nil}
     })
   end
-
-  @doc "Not an operator action for this source."
-  @spec resolve(Scope.t(), binary(), binary(), String.t()) :: {:error, :attention_item_not_found}
-  def resolve(_scope, _mission, _id, _action), do: {:error, :attention_item_not_found}
-
-  @doc "Not an operator action for this source: Cadence retries by itself."
-  @spec retry(Scope.t(), binary(), binary()) :: {:error, :attention_item_not_found}
-  def retry(_scope, _mission, _id), do: {:error, :attention_item_not_found}
 
   defp resolution(%{"started_at" => at}),
     do: [{"started", Passes.timestamp(at), %{"kind" => "system"}}]

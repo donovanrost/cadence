@@ -10,6 +10,7 @@ defmodule Cadence.Management.MissionModels.FirstRevisionTest do
   """
   use Cadence.RuntimeCase, async: false
 
+  alias Cadence.AttentionActions
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.SpacecraftConfiguration.Review
@@ -54,9 +55,10 @@ defmodule Cadence.Management.MissionModels.FirstRevisionTest do
     assert cmp.totals.added > 0
 
     assert {:error, :mission_model_self_approval_forbidden} =
-             MissionModelApprovals.approve(c.importer, c.mid, c.model, report_id)
+             AttentionActions.approve_revision(c.importer, c.mid, c.model, report_id)
 
-    assert {:ok, _approved} = MissionModelApprovals.approve(c.admin, c.mid, c.model, report_id)
+    assert {:ok, _approved} =
+             AttentionActions.approve_revision(c.admin, c.mid, c.model, report_id)
 
     # The configuration request's own approval rule is not what this test is about.
     policy = ActivationPolicy.load(c.org, c.mid)

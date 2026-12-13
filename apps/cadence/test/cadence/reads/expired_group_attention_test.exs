@@ -5,6 +5,7 @@ defmodule Cadence.Reads.ExpiredGroupAttentionTest do
   import Ecto.Query
   import Cadence.CommandGroupFixtures
 
+  alias Cadence.AttentionActions
   alias Cadence.Control.CommandGroups.GroupSubmission
   alias Cadence.Control.Commanding.{Cancellation, CommandQueueEntryRow, CommandRequestRow}
   alias Cadence.Control.Commanding.Groups.GroupStore
@@ -62,7 +63,7 @@ defmodule Cadence.Reads.ExpiredGroupAttentionTest do
     assert Enum.any?(items, &(&1.source == "expired_group" and &1.id == id))
 
     assert {:ok, %{state: "resolved", resolution: %{action: "acknowledged"}}} =
-             ExpiredGroupAttention.acknowledge(c.scope, c.mission, id)
+             AttentionActions.acknowledge("expired_group", c.scope, c.mission, id)
 
     assert ExpiredGroupAttention.items(c.org, c.mission) == []
     assert %{open: 0} = ExpiredGroupAttention.counts(c.org, c.mission)
@@ -75,7 +76,7 @@ defmodule Cadence.Reads.ExpiredGroupAttentionTest do
              )
 
     assert {:error, :attention_item_not_found} =
-             ExpiredGroupAttention.acknowledge(c.scope, c.mission, id)
+             AttentionActions.acknowledge("expired_group", c.scope, c.mission, id)
 
     # Seen is on the expired event's payload: the group's log has still just the one line.
     assert [%{kind: :expired}] =
