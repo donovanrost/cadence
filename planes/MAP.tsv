@@ -920,7 +920,6 @@ apps/cadence/lib/cadence/ground_networks/provider_evidence_store.ex	Cadence.Grou
 apps/cadence/lib/cadence/ground_networks/provider_evidence_store/evidence_row.ex	Cadence.GroundNetworks.ProviderEvidenceStore.EvidenceRow	control	control	C4
 apps/cadence/lib/cadence/ground_networks/service_profile.ex	Cadence.GroundNetworks.ServiceProfile	control	control	C4
 apps/cadence/lib/cadence/ground_networks/validation.ex	Cadence.GroundNetworks.Validation	shared	library	L2d
-apps/cadence/lib/cadence/boundary/ids.ex	Cadence.Boundary.Ids	platform	platform	PF1
 apps/cadence/lib/cadence/ingress/raw_evidence.ex	Cadence.Ingress.RawEvidence	shared	library	L2d
 apps/cadence/lib/cadence/ingress/receive_backpressure.ex	Cadence.Ingress.ReceiveBackpressure	data	data	D2
 apps/cadence/lib/cadence/ingress_archive.ex	Cadence.IngressArchive	data	data	D2
@@ -1134,13 +1133,11 @@ apps/cadence/lib/cadence/platform/config_fields.ex	Cadence.Platform.ConfigFields
 apps/cadence/lib/cadence/platform/config_kind.ex	Cadence.Platform.ConfigKind	platform	platform	PF1
 apps/cadence/lib/cadence/platform/configuration_settings.ex	Cadence.Platform.ConfigurationSettings	platform	platform	PF1
 apps/cadence/lib/cadence/platform/content_hash.ex	Cadence.Platform.ContentHash	platform	platform	PF1
-apps/cadence/lib/cadence/boundary/contract_normalization.ex	Cadence.Boundary.ContractNormalization	platform	platform	PF1
 apps/cadence/lib/cadence/platform/drain.ex	Cadence.Platform.Drain	platform	platform	PF1
 apps/cadence/lib/cadence/platform/durable_file.ex	Cadence.Platform.DurableFile	platform	platform	PF1
 apps/cadence/lib/cadence/platform/ephemeris_upload_jobs.ex	Cadence.Platform.EphemerisUploadJobs	platform	platform	PF1
 apps/cadence/lib/cadence/platform/event_bus.ex	Cadence.Platform.EventBus	platform	platform	PF1
 apps/cadence/lib/cadence/platform/exit_shape.ex	Cadence.Platform.ExitShape	platform	platform	PF1
-apps/cadence/lib/cadence/boundary/fingerprint.ex	Cadence.Boundary.Fingerprint	platform	platform	PF1
 apps/cadence/lib/cadence/platform/params.ex	Cadence.Platform.Params	platform	platform	PF1
 apps/cadence/lib/cadence/platform/pass_prediction_jobs.ex	Cadence.Platform.PassPredictionJobs	platform	platform	PF1
 apps/cadence/lib/cadence/platform/pass_review_settings.ex	Cadence.Platform.PassReviewSettings	platform	platform	PF1
@@ -1155,7 +1152,6 @@ apps/cadence/lib/cadence/platform/save_trail.ex	Cadence.Platform.SaveTrail	platf
 apps/cadence/lib/cadence/platform/scoped_read_updates.ex	Cadence.Platform.ScopedReadUpdates	platform	platform	PF1
 apps/cadence/lib/cadence/platform/scoped_settings.ex	Cadence.Platform.ScopedSettings	platform	platform	PF1
 apps/cadence/lib/cadence/platform/scoped_settings/revision_row.ex	Cadence.Platform.ScopedSettings.RevisionRow	platform	platform	PF1
-apps/cadence/lib/cadence/boundary/secret_metadata.ex	Cadence.Boundary.SecretMetadata	platform	platform	PF1
 apps/cadence/lib/cadence/platform/segment_archive/flush_timer.ex	Cadence.Platform.SegmentArchive.FlushTimer	platform	platform	PF1
 apps/cadence/lib/cadence/platform/segment_archive/identity.ex	Cadence.Platform.SegmentArchive.Identity	platform	platform	PF1
 apps/cadence/lib/cadence/platform/segment_archive/metadata.ex	Cadence.Platform.SegmentArchive.Metadata	platform	platform	PF1
