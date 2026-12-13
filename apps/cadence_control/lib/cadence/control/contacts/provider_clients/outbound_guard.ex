@@ -251,7 +251,9 @@ defmodule Cadence.Control.Contacts.ProviderClients.OutboundGuard do
   end
 
   defp configured_resolver do
-    case :cadence_control |> Application.get_env(:provider_outbound, []) |> Keyword.get(:resolver) do
+    case :cadence_control
+         |> Application.get_env(:provider_outbound, [])
+         |> Keyword.get(:resolver) do
       {module, function} -> &apply(module, function, [&1])
       nil -> nil
     end
