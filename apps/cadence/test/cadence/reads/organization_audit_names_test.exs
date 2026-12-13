@@ -22,7 +22,6 @@ defmodule Cadence.Reads.OrganizationAuditNamesTest do
 
   alias Cadence.Platform.Accounts
 
-  alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Administration.PlatformEvents
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.ScopedSettings.RevisionRow

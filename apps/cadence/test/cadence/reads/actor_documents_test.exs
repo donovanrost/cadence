@@ -18,7 +18,6 @@ defmodule Cadence.Reads.ActorDocumentsTest do
   alias Cadence.Management.GroundStations.{GroundStationStore, StationAvailability}
   alias Cadence.Management.GroundStations.StationAvailability.WindowRow
   alias Cadence.Platform.Accounts
-  alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Accounts.{OrganizationMembershipRow, UserRow}
   alias Cadence.Reads.{PassEnders, PlanRounds, StationWindowActors}
 
