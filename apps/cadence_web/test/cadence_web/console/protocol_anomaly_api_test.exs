@@ -54,7 +54,9 @@ defmodule CadenceWeb.Console.ProtocolAnomalyAPITest do
             Map.get(attrs, :metadata, %{"cause" => "circuit_open", "reason" => "circuit_open"}),
           inserted_at: DateTime.to_naive(at)
         }
-      ], prefix: "data")
+      ],
+      prefix: "data"
+    )
 
     id
   end
