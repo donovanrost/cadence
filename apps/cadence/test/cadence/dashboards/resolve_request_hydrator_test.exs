@@ -3,11 +3,12 @@ defmodule Cadence.Dashboards.ResolveRequestHydratorTest do
 
   import Cadence.Dashboards.EngineFixtures
 
+  alias Cadence.Management.Dashboards.Library
+
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
     Document,
     HydratedResolveRequest,
-    Management,
     Placement,
     Resolution,
     ResolutionContext,
@@ -23,7 +24,7 @@ defmodule Cadence.Dashboards.ResolveRequestHydratorTest do
     widget_def = fixture_widget_def()
 
     assert {:ok, item} =
-             Management.create_library_item(
+             Library.create_library_item(
                organization_id,
                mission_id,
                %{

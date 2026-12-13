@@ -1,7 +1,8 @@
 defmodule Cadence.Dashboards.PlaylistStore do
   @moduledoc false
   import Ecto.Query
-  alias Cadence.Dashboards.{DashboardPlaylist, Management}
+  alias Cadence.Management.Dashboards.Playlists
+  alias Cadence.Dashboards.DashboardPlaylist
   alias Cadence.Dashboards.DocumentStore.DashboardRow
   alias Cadence.Platform.Repo
 
@@ -19,7 +20,7 @@ defmodule Cadence.Dashboards.PlaylistStore do
 
       if Enum.any?(ids, &(&1 not in available)), do: Repo.rollback(:invalid_dashboard)
 
-      case Management.create_playlist(org, mission, attrs, created_by: actor) do
+      case Playlists.create_playlist(org, mission, attrs, created_by: actor) do
         {:ok, playlist} -> playlist
         {:error, reason} -> Repo.rollback(reason)
       end

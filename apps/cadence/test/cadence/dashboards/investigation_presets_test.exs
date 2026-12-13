@@ -1,7 +1,8 @@
 defmodule Cadence.Dashboards.InvestigationPresetsTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Dashboards.{Document, Documents, InvestigationPreset, Personalization}
+  alias Cadence.Dashboards.InvestigationPresets
+  alias Cadence.Dashboards.{Document, Documents, InvestigationPreset}
 
   test "saves, lists, fetches, and deletes dashboard investigation presets" do
     organization_id = unique_id("org-preset")
@@ -11,7 +12,7 @@ defmodule Cadence.Dashboards.InvestigationPresetsTest do
     persist_dashboard!(organization_id, mission_id, dashboard_id)
 
     assert {:ok, %InvestigationPreset{} = preset} =
-             Personalization.save_preset(
+             InvestigationPresets.save(
                organization_id,
                mission_id,
                dashboard_id,
@@ -43,7 +44,7 @@ defmodule Cadence.Dashboards.InvestigationPresetsTest do
     assert preset.updated_by == "operator-2"
 
     assert [listed] =
-             Personalization.list_presets(
+             InvestigationPresets.list(
                organization_id,
                mission_id,
                dashboard_id,
@@ -53,7 +54,7 @@ defmodule Cadence.Dashboards.InvestigationPresetsTest do
     assert listed.dashboard_investigation_preset_id == preset.dashboard_investigation_preset_id
 
     assert {:ok, fetched} =
-             Personalization.fetch_preset(
+             InvestigationPresets.fetch(
                organization_id,
                mission_id,
                dashboard_id,
@@ -63,7 +64,7 @@ defmodule Cadence.Dashboards.InvestigationPresetsTest do
     assert fetched.payload["comparison"]["delta_count"] == 1
 
     assert :ok =
-             Personalization.delete_preset(
+             InvestigationPresets.delete(
                organization_id,
                mission_id,
                dashboard_id,
@@ -71,7 +72,7 @@ defmodule Cadence.Dashboards.InvestigationPresetsTest do
              )
 
     assert [] =
-             Personalization.list_presets(
+             InvestigationPresets.list(
                organization_id,
                mission_id,
                dashboard_id,
@@ -89,7 +90,7 @@ defmodule Cadence.Dashboards.InvestigationPresetsTest do
     attrs = %{name: "Rehearsal discrepancy", payload: comparison_payload()}
 
     assert {:ok, %InvestigationPreset{}} =
-             Personalization.save_preset(
+             InvestigationPresets.save(
                organization_id,
                mission_id,
                dashboard_id,
@@ -98,7 +99,7 @@ defmodule Cadence.Dashboards.InvestigationPresetsTest do
              )
 
     assert {:error, changeset} =
-             Personalization.save_preset(
+             InvestigationPresets.save(
                organization_id,
                mission_id,
                dashboard_id,
@@ -126,7 +127,7 @@ defmodule Cadence.Dashboards.InvestigationPresetsTest do
              )
 
     assert {:error, :dashboard_archived} =
-             Personalization.save_preset(
+             InvestigationPresets.save(
                organization_id,
                mission_id,
                dashboard_id,
@@ -135,7 +136,7 @@ defmodule Cadence.Dashboards.InvestigationPresetsTest do
              )
 
     assert {:error, :dashboard_not_found} =
-             Personalization.save_preset(
+             InvestigationPresets.save(
                organization_id,
                mission_id,
                "missing-dashboard",

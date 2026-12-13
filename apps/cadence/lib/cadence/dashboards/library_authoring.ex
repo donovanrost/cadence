@@ -1,12 +1,13 @@
 defmodule Cadence.Dashboards.LibraryAuthoring do
   @moduledoc "Authorized immutable library version creation and exact-version draft placement."
+  alias Cadence.Management.Dashboards.Library
+
   alias Cadence.Dashboards.{
     Authoring,
     CurrentVersions,
     Document,
     Documents,
     LibraryInput,
-    Management,
     Placement
   }
 
@@ -34,7 +35,7 @@ defmodule Cadence.Dashboards.LibraryAuthoring do
       Map.take(command, ~w(name description change_summary widget_definition))
       |> Map.update!("name", &String.trim/1)
 
-    case Management.create_library_item(scope.organization_id, mission, attrs,
+    case Library.create_library_item(scope.organization_id, mission, attrs,
            created_by: scope.user.user_id
          ) do
       {:ok, item} -> {:ok, receipt("create_item", item.dashboard_library_item_id, 1)}
@@ -43,7 +44,7 @@ defmodule Cadence.Dashboards.LibraryAuthoring do
   end
 
   defp effect(scope, mission, "add_version", command, _opts) do
-    case Management.add_library_version(
+    case Library.add_library_version(
            scope.organization_id,
            mission,
            command["item_id"],
@@ -62,7 +63,7 @@ defmodule Cadence.Dashboards.LibraryAuthoring do
 
   defp effect(scope, mission, "add_to_draft", command, opts) do
     with {:ok, _version} <-
-           Management.fetch_library_version(
+           Library.fetch_library_version(
              scope.organization_id,
              mission,
              command["item_id"],

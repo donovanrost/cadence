@@ -1,5 +1,6 @@
 defmodule Cadence.Reads.Dashboards.SharedViews do
   @moduledoc "Authorized mission shares and immutable definition snapshots."
+  alias Cadence.Management.Dashboards.Sharing
   alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.Dashboards.{
@@ -7,7 +8,6 @@ defmodule Cadence.Reads.Dashboards.SharedViews do
     DashboardResolveRequest,
     Document,
     Documents,
-    Management,
     Resolution,
     ResolutionContext,
     RuntimeComposition,
@@ -150,7 +150,7 @@ defmodule Cadence.Reads.Dashboards.SharedViews do
   defp authorize(_, _), do: {:error, :unavailable}
 
   defp fetch(org, mission, :share, id) do
-    with {:ok, share} <- Management.fetch_active_share(org, mission, id),
+    with {:ok, share} <- Sharing.fetch_active_share(org, mission, id),
          true <- share.access_policy == "mission_member" do
       document =
         case Documents.fetch_for_mode(org, mission, share.dashboard_id, :view) do
@@ -163,7 +163,7 @@ defmodule Cadence.Reads.Dashboards.SharedViews do
   end
 
   defp fetch(org, mission, :snapshot, id) do
-    with {:ok, snapshot} <- Management.fetch_snapshot(org, mission, id),
+    with {:ok, snapshot} <- Sharing.fetch_snapshot(org, mission, id),
          true <-
            snapshot.data_semantics in ~w(definition_at_version_current_data frozen_time_window),
          document = Document.from_map(snapshot.document),

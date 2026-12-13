@@ -1,5 +1,6 @@
 defmodule CadenceWeb.DashboardSettingsTest do
   use CadenceWeb.ConnCase, async: false
+  alias Cadence.Management.Dashboards.Sharing
   alias CadenceWeb.Console.DashboardReadiness
   alias Cadence.Platform.Auth.Scope
 
@@ -7,7 +8,6 @@ defmodule CadenceWeb.DashboardSettingsTest do
     Document,
     DocumentCodec,
     Documents,
-    Management,
     SettingsAuthoring,
     SettingsInput,
     SettingsStore
@@ -168,7 +168,7 @@ defmodule CadenceWeb.DashboardSettingsTest do
     assert {:ok, expiring} = execute(c, "create_share", share_fields(24))
 
     {:ok, share} =
-      Management.fetch_active_share(
+      Sharing.fetch_active_share(
         c.org.organization_id,
         c.mission.mission_id,
         first.resource_id
@@ -180,7 +180,7 @@ defmodule CadenceWeb.DashboardSettingsTest do
     assert share.runtime_context == %{}
 
     {:ok, timed} =
-      Management.fetch_active_share(
+      Sharing.fetch_active_share(
         c.org.organization_id,
         c.mission.mission_id,
         expiring.resource_id
@@ -208,7 +208,7 @@ defmodule CadenceWeb.DashboardSettingsTest do
     assert {:ok, _} = execute(c, "save_settings", save_fields())
 
     {:ok, snapshot} =
-      Management.fetch_snapshot(c.org.organization_id, c.mission.mission_id, receipt.resource_id)
+      Sharing.fetch_snapshot(c.org.organization_id, c.mission.mission_id, receipt.resource_id)
 
     assert snapshot.dashboard_version == 1
     assert snapshot.created_by == c.user.user_id
@@ -335,7 +335,7 @@ defmodule CadenceWeb.DashboardSettingsTest do
       Documents.persist(c.org.organization_id, %{c.document | dashboard_id: "other-dashboard"})
 
     {:ok, foreign_share} =
-      Management.create_share(
+      Sharing.create_share(
         c.org.organization_id,
         c.mission.mission_id,
         other.dashboard_id,
@@ -383,7 +383,7 @@ defmodule CadenceWeb.DashboardSettingsTest do
 
   test "oversized deployment metadata is unavailable rather than an unbounded payload", c do
     {:ok, _} =
-      Management.record_deployment(
+      Sharing.record_deployment(
         c.org.organization_id,
         c.mission.mission_id,
         c.document,
@@ -398,7 +398,7 @@ defmodule CadenceWeb.DashboardSettingsTest do
   defp populate_metadata(c) do
     for i <- 1..26 do
       {:ok, _} =
-        Management.create_share(
+        Sharing.create_share(
           c.org.organization_id,
           c.mission.mission_id,
           c.document.dashboard_id,
@@ -406,7 +406,7 @@ defmodule CadenceWeb.DashboardSettingsTest do
         )
 
       {:ok, _} =
-        Management.create_snapshot(
+        Sharing.create_snapshot(
           c.org.organization_id,
           c.mission.mission_id,
           c.document,
@@ -415,7 +415,7 @@ defmodule CadenceWeb.DashboardSettingsTest do
         )
 
       {:ok, _} =
-        Management.record_deployment(
+        Sharing.record_deployment(
           c.org.organization_id,
           c.mission.mission_id,
           c.document,

@@ -5,8 +5,8 @@ defmodule Cadence.Dashboards.DirectoryActions do
   Any mission operator can star a dashboard for themselves. Archiving, restoring
   and duplicating change shared dashboards, so they need dashboard authorship.
   """
+  alias Cadence.Dashboards.UserPreferences
   alias Cadence.Dashboards.Documents
-  alias Cadence.Dashboards.Personalization
   alias Cadence.Platform.Auth.{Policy, Scope}
 
   @doc """
@@ -39,7 +39,7 @@ defmodule Cadence.Dashboards.DirectoryActions do
        )
        when map_size(input) == 2 and is_binary(id) and byte_size(id) in 1..256 and
               is_boolean(starred) do
-    case Personalization.set_starred(
+    case UserPreferences.set_starred(
            scope.organization_id,
            mission,
            scope.user.user_id,

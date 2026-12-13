@@ -7,7 +7,8 @@ defmodule CadenceWeb.Console.DashboardSettingsController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Dashboards.{Document, DocumentCodec, Documents, Management}
+  alias Cadence.Management.Dashboards.Sharing
+  alias Cadence.Dashboards.{Document, DocumentCodec, Documents}
   alias Cadence.Reads.Dashboards.{Editor, ExecutionDiagnostics}
   alias CadenceWeb.Console.{ConfigJSON, DashboardActivity, DashboardDiagnostics, Problem}
 
@@ -53,7 +54,7 @@ defmodule CadenceWeb.Console.DashboardSettingsController do
            Documents.fetch_for_mode(scope.organization_id, mission, id, :edit),
          {:ok, artifact} <- DocumentCodec.encode_bundle(document, exported_by: user_id),
          {:ok, _deployment} <-
-           Management.record_deployment(
+           Sharing.record_deployment(
              scope.organization_id,
              mission,
              document,

@@ -1,12 +1,12 @@
 defmodule CadenceWeb.DashboardWorkspaceReadTest do
   use CadenceWeb.ConnCase, async: false
+  alias Cadence.Management.Dashboards.Library
   alias CadenceWeb.Console.DashboardReadiness
   alias Cadence.Platform.Auth.Scope
 
   alias Cadence.Dashboards.{
     DocumentCodec,
     Documents,
-    Management,
     Placement,
     ResolutionContext,
     WidgetDef
@@ -200,7 +200,7 @@ defmodule CadenceWeb.DashboardWorkspaceReadTest do
     [source] = c.document.placements
 
     assert {:ok, item} =
-             Management.create_library_item(c.org.organization_id, c.mission.mission_id, %{
+             Library.create_library_item(c.org.organization_id, c.mission.mission_id, %{
                name: "Library voltage",
                widget_definition: WidgetDef.to_map(source.widget_def)
              })

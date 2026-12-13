@@ -4,6 +4,7 @@ defmodule CadenceWeb.DashboardSharedViewsTest do
   sharing feature's producer check; the console's D20 reads it (`console/dashboard_sharing_api_test`).
   """
   use CadenceWeb.ConnCase, async: false
+  alias Cadence.Management.Dashboards.{Library, Sharing}
   alias CadenceWeb.Console.DashboardReadiness
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
@@ -12,7 +13,6 @@ defmodule CadenceWeb.DashboardSharedViewsTest do
     Document,
     DocumentCodec,
     Documents,
-    Management,
     ResolutionContext,
     SharedViewContext,
     WidgetDef
@@ -110,7 +110,7 @@ defmodule CadenceWeb.DashboardSharedViewsTest do
 
   test "shares follow published definitions, never an unpublished or newer draft", c do
     {:ok, share} =
-      Management.create_share(c.org, c.mission, c.document.dashboard_id, %{
+      Sharing.create_share(c.org, c.mission, c.document.dashboard_id, %{
         "spacecraft_id" => "sc_001"
       })
 
@@ -152,12 +152,12 @@ defmodule CadenceWeb.DashboardSharedViewsTest do
   test "definition-only views never resolve runtime sources and snapshots retain the exact version after archive",
        c do
     {:ok, snapshot} =
-      Management.create_snapshot(c.org, c.mission, c.document, %{},
+      Sharing.create_snapshot(c.org, c.mission, c.document, %{},
         data_visibility: "definition_only"
       )
 
     {:ok, share} =
-      Management.create_share(c.org, c.mission, c.document.dashboard_id, %{},
+      Sharing.create_share(c.org, c.mission, c.document.dashboard_id, %{},
         data_visibility: "definition_only"
       )
 
@@ -191,7 +191,7 @@ defmodule CadenceWeb.DashboardSharedViewsTest do
 
   test "persisted shares and snapshots load, including runtime and frozen-window snapshots", c do
     {:ok, share} =
-      Management.create_share(c.org, c.mission, c.document.dashboard_id, %{},
+      Sharing.create_share(c.org, c.mission, c.document.dashboard_id, %{},
         data_visibility: "definition_only"
       )
 
@@ -205,7 +205,7 @@ defmodule CadenceWeb.DashboardSharedViewsTest do
     {:ok, _shared} = load(c, :share, share.dashboard_share_id)
 
     {:ok, snapshot} =
-      Management.create_snapshot(c.org, c.mission, c.document, %{"spacecraft_id" => "sc_001"}, [])
+      Sharing.create_snapshot(c.org, c.mission, c.document, %{"spacecraft_id" => "sc_001"}, [])
 
     {:ok, runtime} = load(c, :snapshot, snapshot.dashboard_snapshot_id)
     assert runtime.canvas.document_mode == "snapshot"
@@ -213,7 +213,7 @@ defmodule CadenceWeb.DashboardSharedViewsTest do
     assert runtime.canvas.document_version == 1
 
     {:ok, fixed} =
-      Management.create_snapshot(
+      Sharing.create_snapshot(
         c.org,
         c.mission,
         c.document,
@@ -226,7 +226,7 @@ defmodule CadenceWeb.DashboardSharedViewsTest do
   end
 
   test "invalid scopes, expired/revoked shares and forged snapshot identity return no data", c do
-    {:ok, share} = Management.create_share(c.org, c.mission, c.document.dashboard_id, %{})
+    {:ok, share} = Sharing.create_share(c.org, c.mission, c.document.dashboard_id, %{})
 
     for scope <- [
           %{c.scope | user: nil},
@@ -244,11 +244,11 @@ defmodule CadenceWeb.DashboardSharedViewsTest do
       |> Repo.update()
 
     assert {:error, :unavailable} = load(c, :share, share.dashboard_share_id)
-    {:ok, _} = Management.revoke_share(c.org, c.mission, share.dashboard_share_id)
+    {:ok, _} = Sharing.revoke_share(c.org, c.mission, share.dashboard_share_id)
     assert {:error, :unavailable} = load(c, :share, share.dashboard_share_id)
 
     {:ok, snapshot} =
-      Management.create_snapshot(c.org, c.mission, c.document, %{},
+      Sharing.create_snapshot(c.org, c.mission, c.document, %{},
         data_visibility: "definition_only"
       )
 
@@ -301,7 +301,7 @@ defmodule CadenceWeb.DashboardSharedViewsTest do
     widget = placement.widget_def
 
     {:ok, item} =
-      Management.create_library_item(c.org, c.mission, %{
+      Library.create_library_item(c.org, c.mission, %{
         "name" => "Pinned widget",
         "widget_definition" => WidgetDef.to_map(widget)
       })
@@ -324,14 +324,14 @@ defmodule CadenceWeb.DashboardSharedViewsTest do
       )
 
     {:ok, captured} =
-      Management.create_snapshot(c.org, c.mission, document, %{"spacecraft_id" => "sc_001"}, [])
+      Sharing.create_snapshot(c.org, c.mission, document, %{"spacecraft_id" => "sc_001"}, [])
 
     {:ok, before} = load(c, :snapshot, captured.dashboard_snapshot_id)
 
     changed = %{widget | title: "Later library title"}
 
     {:ok, _} =
-      Management.add_library_version(
+      Library.add_library_version(
         c.org,
         c.mission,
         item.dashboard_library_item_id,

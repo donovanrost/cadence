@@ -5,6 +5,7 @@ defmodule CadenceWeb.DashboardDirectoryReadTest do
   and revoked-session checks are in `Console.DashboardDirectoryAPITest`.
   """
   use CadenceWeb.ConnCase, async: false
+  alias Cadence.Dashboards.UserPreferences
   alias CadenceWeb.Console.DashboardReadiness
   alias Cadence.Platform.Auth.Scope
 
@@ -13,8 +14,7 @@ defmodule CadenceWeb.DashboardDirectoryReadTest do
     DirectoryActions,
     Document,
     DocumentCodec,
-    Documents,
-    Personalization
+    Documents
   }
 
   alias Cadence.Reads.Dashboards.Directory
@@ -61,7 +61,7 @@ defmodule CadenceWeb.DashboardDirectoryReadTest do
     star(c, c.flight)
 
     {:ok, _} =
-      Personalization.record_view(org(c), mission(c), c.user.user_id, c.power.dashboard_id, [])
+      UserPreferences.record_view(org(c), mission(c), c.user.user_id, c.power.dashboard_id, [])
 
     assert {:ok, model} = Directory.load(c.scope, mission(c))
     assert model.version == 2

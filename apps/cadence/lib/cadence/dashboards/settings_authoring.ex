@@ -1,12 +1,13 @@
 defmodule Cadence.Dashboards.SettingsAuthoring do
   @moduledoc "Dashboard-bound, observed-revision settings and sharing effects."
+  alias Cadence.Management.Dashboards.Sharing
+
   alias Cadence.Dashboards.{
     Authoring,
     AuthoringInput,
     CurrentVersions,
     Document,
     Documents,
-    Management,
     SettingsInput,
     SettingsStore
   }
@@ -100,7 +101,7 @@ defmodule Cadence.Dashboards.SettingsAuthoring do
 
   defp effect(scope, row, "create_share", fields, _opts),
     do:
-      Management.create_share(scope.organization_id, row.mission_id, row.dashboard_id, %{},
+      Sharing.create_share(scope.organization_id, row.mission_id, row.dashboard_id, %{},
         created_by: scope.user.user_id,
         data_visibility: fields["data_visibility"],
         expires_in_hours: fields["expires_in_hours"]
@@ -108,7 +109,7 @@ defmodule Cadence.Dashboards.SettingsAuthoring do
 
   defp effect(scope, row, "create_snapshot", fields, _opts),
     do:
-      Management.create_snapshot(
+      Sharing.create_snapshot(
         scope.organization_id,
         row.mission_id,
         DashboardRow.to_document(row),

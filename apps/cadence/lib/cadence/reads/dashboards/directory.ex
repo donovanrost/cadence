@@ -6,9 +6,9 @@ defmodule Cadence.Reads.Dashboards.Directory do
   Every save is the current version, so a dashboard was last updated when its
   current version was saved, by whoever saved it.
   """
+  alias Cadence.Dashboards.UserPreferences
   alias Cadence.Dashboards.DashboardSummary
   alias Cadence.Dashboards.Documents
-  alias Cadence.Dashboards.Personalization
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Missions
   alias Cadence.Reads.Dashboards.Authors
@@ -51,7 +51,7 @@ defmodule Cadence.Reads.Dashboards.Directory do
 
     preferences =
       Map.new(
-        Personalization.list_preferences(org, mission, user),
+        UserPreferences.list(org, mission, user),
         &{&1.dashboard_id, &1}
       )
 

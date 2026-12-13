@@ -7,11 +7,12 @@ defmodule Cadence.Dashboards.ResolveRequestHydrator do
   this persistence step itself.
   """
 
+  alias Cadence.Management.Dashboards.Library
+
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
     Document,
-    HydratedResolveRequest,
-    Management
+    HydratedResolveRequest
   }
 
   @spec hydrate(DashboardResolveRequest.t()) :: HydratedResolveRequest.t()
@@ -24,7 +25,7 @@ defmodule Cadence.Dashboards.ResolveRequestHydrator do
   end
 
   defp hydrate_document(%DashboardResolveRequest{document: %Document{} = document} = request) do
-    %DashboardResolveRequest{request | document: Management.resolve_document(document)}
+    %DashboardResolveRequest{request | document: Library.resolve_document(document)}
   end
 
   defp hydrate_document(%DashboardResolveRequest{} = request), do: request

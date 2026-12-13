@@ -6,6 +6,7 @@ defmodule CadenceWeb.DashboardQ6Test do
   """
   use CadenceWeb.ConnCase, async: false
 
+  alias Cadence.Management.Dashboards.{Library, Playlists, Sharing}
   alias CadenceWeb.Console.DashboardReadiness
   alias Cadence.Platform.Auth.Scope
 
@@ -15,7 +16,6 @@ defmodule CadenceWeb.DashboardQ6Test do
     Documents,
     LibraryAuthoring,
     LibraryLifecycle,
-    Management,
     PlaylistAuthoring,
     Snapshots,
     StatelessAuthoring,
@@ -97,12 +97,12 @@ defmodule CadenceWeb.DashboardQ6Test do
       assert :ok = LibraryLifecycle.retire_item(c.scope, c.mission, item, 1)
 
       refute Enum.any?(
-               Management.list_library_items(c.org, c.mission),
+               Library.list_library_items(c.org, c.mission),
                &(&1.dashboard_library_item_id == item)
              )
 
       # Its versions still resolve for old dashboard versions; new placements are refused.
-      assert {:ok, _version} = Management.fetch_library_version(c.org, c.mission, item, 1)
+      assert {:ok, _version} = Library.fetch_library_version(c.org, c.mission, item, 1)
 
       assert {:error, {:command, 0, :library_item_unavailable, "library_item_id"}} =
                save(c, 3, [place(item, 1, "dash_widget_again")])
@@ -161,7 +161,7 @@ defmodule CadenceWeb.DashboardQ6Test do
 
       read = fn ->
         Enum.find(
-          Management.list_library_items(c.org, c.mission),
+          Library.list_library_items(c.org, c.mission),
           &(&1.dashboard_library_item_id == item)
         )
       end
@@ -225,7 +225,7 @@ defmodule CadenceWeb.DashboardQ6Test do
           "wallboard_mode" => false
         })
 
-      {:ok, playlist} = Management.fetch_playlist(c.org, c.mission, id)
+      {:ok, playlist} = Playlists.fetch_playlist(c.org, c.mission, id)
       stale = DateTime.add(playlist.updated_at, -1, :microsecond)
 
       assert {:error, {:stale, %{name: "Ops wall"}}} =
@@ -301,7 +301,7 @@ defmodule CadenceWeb.DashboardQ6Test do
                Snapshots.delete(c.scope, c.mission, snapshot.dashboard_snapshot_id)
 
       assert {:error, :dashboard_snapshot_deleted} =
-               Management.fetch_snapshot(c.org, c.mission, snapshot.dashboard_snapshot_id)
+               Sharing.fetch_snapshot(c.org, c.mission, snapshot.dashboard_snapshot_id)
 
       assert {:error, :snapshot_deleted} =
                SharedViews.load(c.scope, c.mission, :snapshot, snapshot.dashboard_snapshot_id)
@@ -317,7 +317,7 @@ defmodule CadenceWeb.DashboardQ6Test do
     test "a live share takes the viewer's range and spacecraft; a scoped one keeps its scope",
          c do
       {:ok, open} =
-        Management.create_share(c.org, c.mission, c.document.dashboard_id, %{},
+        Sharing.create_share(c.org, c.mission, c.document.dashboard_id, %{},
           data_visibility: "definition_only"
         )
 
@@ -333,7 +333,7 @@ defmodule CadenceWeb.DashboardQ6Test do
       assert_in_delta DateTime.diff(DateTime.utc_now(), from), 21_600, 5
 
       {:ok, scoped} =
-        Management.create_share(
+        Sharing.create_share(
           c.org,
           c.mission,
           c.document.dashboard_id,

@@ -11,6 +11,7 @@ defmodule Cadence.Dashboards.Snapshots do
 
   import Ecto.Query
 
+  alias Cadence.Management.Dashboards.Sharing
   alias Cadence.Platform.Auth.Scope
 
   alias Cadence.Dashboards.{
@@ -18,7 +19,6 @@ defmodule Cadence.Dashboards.Snapshots do
     AuthoringInput,
     ConfigAudit,
     DashboardSnapshot,
-    Management,
     SettingsStore
   }
 
@@ -46,7 +46,7 @@ defmodule Cadence.Dashboards.Snapshots do
   end
 
   defp take(scope, row, runtime, visibility) do
-    case Management.create_snapshot(
+    case Sharing.create_snapshot(
            scope.organization_id,
            row.mission_id,
            DashboardRow.to_document(row),
