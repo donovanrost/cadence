@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Telemetry.Storage.ObservationIdentityState do
+defmodule Cadence.Data.Telemetry.Contracts.ObservationIdentityState do
   @moduledoc """
   Domain read model for the current state of a telemetry observation identity.
 

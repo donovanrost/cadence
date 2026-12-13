@@ -11,16 +11,18 @@ defmodule Cadence.Data.Telemetry.Storage do
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.OrganizationScope
 
+  alias Cadence.Data.Telemetry.Contracts.ObservationIdentityState
+
   alias Cadence.Data.Telemetry.Storage.{
     ObservationEnvelope,
     ObservationIdentityDecisionEvent,
-    ObservationIdentityState,
     ObservationIdentityStates,
     WatermarkCoalescer,
     WriteContext
   }
 
-  alias Cadence.Data.Telemetry.{CurrentValueStore, Facts, ObservationsCommitted, Sample}
+  alias Cadence.Data.Telemetry.Contracts.{Facts, ObservationsCommitted, Sample}
+  alias Cadence.Data.Telemetry.CurrentValueStore
 
   @default_realm :flight
   @default_data_source_id "managed_questdb_primary"

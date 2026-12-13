@@ -1,10 +1,9 @@
-defmodule Cadence.Data.Telemetry.ObservationIdentitySelectionChanged do
+defmodule Cadence.Data.Telemetry.Contracts.ObservationIdentityStateChanged do
   @moduledoc """
-  Data-plane fact emitted after an observation-identity selection commits.
+  Data-plane fact emitted after an observation identity state decision commits.
 
-  The fact carries the exact telemetry scope needed by downstream projections;
-  it does not expose persistence rows or require the producer to know which
-  projections consume it.
+  Consumers decide independently whether the state change affects their own
+  projections or runtime artifacts.
   """
 
   @type t :: %__MODULE__{
@@ -17,6 +16,7 @@ defmodule Cadence.Data.Telemetry.ObservationIdentitySelectionChanged do
           replay_run_id: binary() | nil,
           data_source_id: binary() | nil,
           binding_id: binary() | nil,
+          dependency: map() | nil,
           committed_at: DateTime.t()
         }
 
@@ -30,6 +30,7 @@ defmodule Cadence.Data.Telemetry.ObservationIdentitySelectionChanged do
     :replay_run_id,
     :data_source_id,
     :binding_id,
+    :dependency,
     :committed_at
   ]
   defstruct @enforce_keys

@@ -198,7 +198,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner.RuntimeRecords do
     raise ArgumentError, "unsupported managed action request: #{inspect(action_request)}"
   end
 
-  defp record_kind(%Cadence.Data.Telemetry.Sample{}), do: :telemetry_sample
+  defp record_kind(%Cadence.Data.Telemetry.Contracts.Sample{}), do: :telemetry_sample
 
   defp record_kind(record) do
     record

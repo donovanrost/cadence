@@ -9,7 +9,8 @@ defmodule CadenceWeb.DashboardExecutionDiagnosticsTest do
   alias Cadence.Management.Dashboards.{DocumentCodec, Documents}
   alias Cadence.Reads.Dashboards.{ResolutionContext, RuntimeCache}
 
-  alias Cadence.Data.Telemetry.{RuntimeHealth, Sample}
+  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Telemetry.RuntimeHealth
   alias Cadence.Reads.Dashboards.ExecutionDiagnostics
   alias CadenceWeb.TestFixtures
 

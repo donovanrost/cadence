@@ -27,7 +27,7 @@ defmodule Cadence.Data.Runtime do
 
   `outputs` are what the dispatched handlers produced, annotated with the mission-model basis,
   plus the derived samples the semantic runtime computed; `semantic_result` is the semantic
-  runtime's verdict on them. Persistence accepts only `Cadence.Data.Telemetry.Sample` outputs.
+  runtime's verdict on them. Persistence accepts only `Cadence.Data.Telemetry.Contracts.Sample` outputs.
   """
   @type processing_result :: %{
           required(:raw_evidence) => RawEvidence.t(),

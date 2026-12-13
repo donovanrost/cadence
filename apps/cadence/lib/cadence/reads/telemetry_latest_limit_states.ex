@@ -12,10 +12,10 @@ defmodule Cadence.Reads.TelemetryLatestLimitStates do
   alias Cadence.Data.Limits.Store
   alias Cadence.Platform.Jobs
 
-  alias Cadence.Data.DerivedTelemetry.Store, as: DerivedTelemetryStore
+  alias Cadence.Data.DerivedTelemetry
 
-  alias Cadence.Data.Telemetry.CurrentValueStore
-  alias Cadence.Data.Telemetry.LatestProjectionOrder
+  alias Cadence.Data.Telemetry.Contracts.LatestProjectionOrder
+  alias Cadence.Data.TelemetryQuery
   alias Cadence.Platform.Repo
   alias Cadence.Reads.TelemetryLatestLimitStates.{RebuildRunRow, Run}
 
@@ -287,7 +287,7 @@ defmodule Cadence.Reads.TelemetryLatestLimitStates do
 
     telemetry_sources =
       mission_id
-      |> CurrentValueStore.latest_values_for_mission(telemetry_opts)
+      |> TelemetryQuery.latest_values_for_mission(telemetry_opts)
       |> Enum.map(fn latest_value ->
         %{
           source_sample_type: :telemetry_sample,
@@ -305,7 +305,7 @@ defmodule Cadence.Reads.TelemetryLatestLimitStates do
 
     derived_sources =
       mission_id
-      |> DerivedTelemetryStore.list_latest_values(telemetry_opts)
+      |> DerivedTelemetry.list_latest_values(telemetry_opts)
       |> Enum.map(fn latest_value ->
         %{
           source_sample_type: :derived_telemetry_sample,

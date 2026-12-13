@@ -15,7 +15,7 @@ defmodule Cadence.Platform.EventBusTest do
     {Cadence.Data.Limits.Facts, {:cadence, :limits, :facts}},
     {Cadence.Data.Runtime.Facts, {:cadence, :runtime, :facts}},
     {Cadence.Data.SourceState.Contracts.Facts, {:cadence, :source_state, :facts}},
-    {Cadence.Data.Telemetry.Facts, {:cadence, :telemetry, :facts}}
+    {Cadence.Data.Telemetry.Contracts.Facts, {:cadence, :telemetry, :facts}}
   ]
 
   test "synchronous subscribers receive publications only from their event bus" do

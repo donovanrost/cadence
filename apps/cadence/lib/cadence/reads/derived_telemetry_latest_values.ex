@@ -6,11 +6,11 @@ defmodule Cadence.Reads.DerivedTelemetryLatestValues do
 
   alias Ecto.Changeset
 
-  alias Cadence.Data.DerivedTelemetry.Sample
-  alias Cadence.Data.DerivedTelemetry.Store
+  alias Cadence.Data.DerivedTelemetry
+  alias Cadence.Data.DerivedTelemetry.Contracts.Sample
   alias Cadence.Platform.Jobs
 
-  alias Cadence.Data.Telemetry.LatestProjectionOrder
+  alias Cadence.Data.Telemetry.Contracts.LatestProjectionOrder
   alias Cadence.Platform.Repo
   alias Cadence.Reads.DerivedTelemetryLatestValues.{RebuildRunRow, Run}
 
@@ -93,7 +93,7 @@ defmodule Cadence.Reads.DerivedTelemetryLatestValues do
     mission_id = run.mission_id
     spacecraft_id = Keyword.get(opts, :spacecraft_id)
 
-    samples = Store.list_samples(mission_id, spacecraft_id: spacecraft_id)
+    samples = DerivedTelemetry.list_samples(mission_id, spacecraft_id: spacecraft_id)
 
     latest_samples =
       samples
@@ -105,7 +105,7 @@ defmodule Cadence.Reads.DerivedTelemetryLatestValues do
       end)
       |> Map.values()
 
-    Store.replace_latest_values(mission_id, latest_samples, opts)
+    DerivedTelemetry.replace_latest_values(mission_id, latest_samples, opts)
     |> case do
       :ok ->
         completed_run =

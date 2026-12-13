@@ -1,5 +1,5 @@
 defmodule Cadence.Reads.TelemetryLatestValuesTest do
-  alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.Telemetry.Storage
   alias Cadence.Management.Governance
   alias Cadence.Platform.Jobs.Runner, as: JobRunner

@@ -13,7 +13,7 @@ defmodule Cadence.Reads.PointSearch do
   Callers authorize first.
   """
 
-  alias Cadence.Data.Telemetry.PointLatest
+  alias Cadence.Data.TelemetryQuery
   alias Cadence.Reads.{MonitoredParameters, PointLimitState, Telemetry}
   alias Cadence.Reads.PointCatalog
 
@@ -114,7 +114,7 @@ defmodule Cadence.Reads.PointSearch do
   defp stored(organization_id, mission_id, spacecraft_id, points, live) do
     missing = for point <- points, not Map.has_key?(live, point.id), do: point.id
 
-    case PointLatest.for_spacecraft(organization_id, mission_id, spacecraft_id, missing) do
+    case TelemetryQuery.latest_for_points(organization_id, mission_id, spacecraft_id, missing) do
       {:ok, samples} -> Map.new(samples, &{&1.point_id, {:history, &1}})
       {:error, _reason} -> %{}
     end

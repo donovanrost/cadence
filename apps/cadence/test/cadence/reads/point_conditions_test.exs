@@ -8,7 +8,8 @@ defmodule Cadence.Reads.PointConditionsTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Data.Semantics.Observations.LatestAlarmStateRow
-  alias Cadence.Data.Telemetry.{CurrentValueStore, Sample, SampleRecords}
+  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Telemetry.{CurrentValueStore, SampleRecords}
   alias Cadence.Data.Telemetry.CurrentValueStore.ETS
   alias Cadence.ExtensionCatalog
   alias Cadence.Management.Spacecraft

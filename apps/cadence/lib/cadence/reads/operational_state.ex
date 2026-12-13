@@ -8,7 +8,7 @@ defmodule Cadence.Reads.OperationalState do
 
   alias Cadence.Control.Commanding
   alias Cadence.Control.Contacts
-  alias Cadence.Data.Telemetry.RuntimeHealth
+  alias Cadence.Data.Telemetry, as: DataTelemetry
   alias Cadence.Management.Comms
   alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Management.GroundStations
@@ -92,7 +92,7 @@ defmodule Cadence.Reads.OperationalState do
   end
 
   def ingress_processing_latency_snapshots do
-    RuntimeHealth.snapshot()
+    DataTelemetry.runtime_health_snapshot()
     |> Map.get(:metrics, %{})
     |> Map.get(:ingress_processing_latency_ms, [])
   end

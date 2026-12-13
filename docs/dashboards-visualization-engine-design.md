@@ -2939,7 +2939,7 @@ given, surface warnings, and expose data links for audit. The source layer
 selects `DataContext.view` as `:canonical | :as_recorded | :all_revisions |
 :recomputed` and records that selected view in request/cache/link provenance and
 frame metadata. Telemetry sources normalize this through
-`Cadence.Data.Telemetry.SelectionPolicy`; the default dashboard view is `:canonical`,
+`Cadence.Data.Telemetry.Contracts.SelectionPolicy`; the default dashboard view is `:canonical`,
 while investigative views must opt into broader revision sets. Source-specific
 data contexts can override the selected view for one logical source without
 changing the whole dashboard request.

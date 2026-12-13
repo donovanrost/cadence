@@ -9,7 +9,7 @@ defmodule Cadence.Reads.Dashboards.EngineFixtures do
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Data.Limits.{DefinitionInterval, Event}
-  alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Contracts.Sample
 
   @fixture_dir Path.expand("../fixtures/dashboards", __DIR__)
 

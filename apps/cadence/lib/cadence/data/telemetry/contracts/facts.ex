@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Telemetry.Facts do
+defmodule Cadence.Data.Telemetry.Contracts.Facts do
   @moduledoc "Public data-plane telemetry fact publisher."
 
   alias Cadence.Platform.EventBus

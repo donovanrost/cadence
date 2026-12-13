@@ -4,7 +4,6 @@
 # Reads features are never subject to the surface rule. Z1z deletes this file.
 Data.ActionRequests
 Data.Alarms
-Data.DerivedTelemetry
 Data.Dispatch
 Data.IngressJournal
 Data.Limits
@@ -12,7 +11,6 @@ Data.Protocol
 Data.Replay
 Data.Runtime
 Data.Semantics
-Data.Telemetry
 Management.ContactPlanning
 Management.ContactRequirements
 Management.PlanningPolicies

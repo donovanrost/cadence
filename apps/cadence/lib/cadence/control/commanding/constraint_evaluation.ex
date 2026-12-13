@@ -6,13 +6,14 @@ defmodule Cadence.Control.Commanding.ConstraintEvaluation do
 
   alias Cadence.Catalog.Command.Compiler.ConstraintPlan
   alias Cadence.Catalog.Command.MatchCriteria
-  alias Cadence.Data.Telemetry.{Sample, SampleRecords}
+  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.TelemetryQuery
 
   @spec validate(binary(), binary(), [ConstraintPlan.t()]) :: :ok | {:error, term()}
   def validate(organization_id, mission_id, plans)
       when is_binary(organization_id) and is_binary(mission_id) and is_list(plans) do
     samples =
-      SampleRecords.list_samples(mission_id,
+      TelemetryQuery.list_sample_records(mission_id,
         organization_id: organization_id,
         order: :receipt_desc
       )

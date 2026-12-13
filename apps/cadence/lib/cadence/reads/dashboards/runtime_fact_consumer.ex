@@ -24,7 +24,7 @@ defmodule Cadence.Reads.Dashboards.RuntimeFactConsumer do
   alias Cadence.Platform.EventBus
   alias Cadence.Reads.Dashboards.{RuntimeComposition, RuntimeInvalidation}
 
-  alias Cadence.Data.Telemetry.{
+  alias Cadence.Data.Telemetry.Contracts.{
     ObservationIdentitySelectionChanged,
     ObservationIdentityStateChanged,
     ObservationsCommitted
@@ -45,7 +45,7 @@ defmodule Cadence.Reads.Dashboards.RuntimeFactConsumer do
     :ok = Cadence.Management.DataSources.Contracts.Facts.subscribe(event_bus, self())
     :ok = Cadence.Data.SourceState.Contracts.Facts.subscribe(event_bus, self())
     :ok = Cadence.Data.Limits.Facts.subscribe(event_bus, self())
-    :ok = Cadence.Data.Telemetry.Facts.subscribe(event_bus, self())
+    :ok = Cadence.Data.Telemetry.Contracts.Facts.subscribe(event_bus, self())
     :ok = DashboardFacts.subscribe(event_bus, self())
 
     {:ok,

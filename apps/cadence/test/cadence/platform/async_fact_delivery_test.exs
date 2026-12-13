@@ -12,7 +12,7 @@ defmodule Cadence.Platform.AsyncFactDeliveryTest do
   alias Cadence.Control.RuntimeFactConsumer, as: ControlRuntimeFactConsumer
   alias Cadence.Data.Runtime.Facts
   alias Cadence.Data.Runtime.ProcessingResultsPersisted
-  alias Cadence.Data.Telemetry.ObservationIdentitySelectionChanged
+  alias Cadence.Data.Telemetry.Contracts.ObservationIdentitySelectionChanged
   alias Cadence.Platform.EventBus
   alias Cadence.Reads.FactConsumers.Telemetry
   alias Cadence.Reads.TelemetryLatestValues
@@ -139,17 +139,20 @@ defmodule Cadence.Platform.AsyncFactDeliveryTest do
 
   defp publish_selection!(bus, mission_id, point_id) do
     assert :ok =
-             Cadence.Data.Telemetry.Facts.publish(bus, %ObservationIdentitySelectionChanged{
-               observation_identity_id: "observation-#{point_id}",
-               organization_id: "organization-async",
-               mission_id: mission_id,
-               point_id: point_id,
-               spacecraft_id: "spacecraft-async",
-               realm: :flight,
-               replay_run_id: nil,
-               data_source_id: "source-async",
-               binding_id: "binding-async",
-               committed_at: DateTime.utc_now()
-             })
+             Cadence.Data.Telemetry.Contracts.Facts.publish(
+               bus,
+               %ObservationIdentitySelectionChanged{
+                 observation_identity_id: "observation-#{point_id}",
+                 organization_id: "organization-async",
+                 mission_id: mission_id,
+                 point_id: point_id,
+                 spacecraft_id: "spacecraft-async",
+                 realm: :flight,
+                 replay_run_id: nil,
+                 data_source_id: "source-async",
+                 binding_id: "binding-async",
+                 committed_at: DateTime.utc_now()
+               }
+             )
   end
 end

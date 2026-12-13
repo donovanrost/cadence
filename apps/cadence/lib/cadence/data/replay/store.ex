@@ -15,7 +15,7 @@ defmodule Cadence.Data.Replay.Store do
 
   alias Cadence.Data.Replay.Run
   alias Cadence.Data.Runtime.{ManagedActionRequest, ManagedCapabilityRecord, ManagedTimerEvent}
-  alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Platform.Repo
 
   @spec list_runs(binary(), binary(), keyword()) :: [Run.t()]

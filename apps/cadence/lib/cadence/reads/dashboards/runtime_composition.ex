@@ -14,7 +14,7 @@ defmodule Cadence.Reads.Dashboards.RuntimeComposition do
     SourceReadiness
   }
 
-  alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Storage}
+  alias Cadence.Data.Telemetry, as: DataTelemetry
 
   @enforce_keys [
     :runtime_cache_enabled?,
@@ -61,9 +61,9 @@ defmodule Cadence.Reads.Dashboards.RuntimeComposition do
           source_health_freshness: keyword() | map(),
           source_watermark_events?: boolean(),
           data_sources_persisted?: boolean(),
-          telemetry_current_value_store_policy: CurrentValueStore.policy(),
-          telemetry_storage_policy: Storage.policy(),
-          telemetry_history_store_policy: HistoryStore.policy()
+          telemetry_current_value_store_policy: DataTelemetry.current_value_store_policy(),
+          telemetry_storage_policy: DataTelemetry.storage_policy(),
+          telemetry_history_store_policy: DataTelemetry.history_store_policy()
         }
 
   @doc """
@@ -77,17 +77,17 @@ defmodule Cadence.Reads.Dashboards.RuntimeComposition do
   def new!(opts \\ []) when is_list(opts) do
     current_value_store_policy =
       Keyword.get_lazy(opts, :telemetry_current_value_store_policy, fn ->
-        CurrentValueStore.policy([])
+        DataTelemetry.current_value_store_policy([])
       end)
 
     telemetry_storage_policy =
       Keyword.get_lazy(opts, :telemetry_storage_policy, fn ->
-        Storage.policy([], current_value_store_policy: current_value_store_policy)
+        DataTelemetry.storage_policy([], current_value_store_policy: current_value_store_policy)
       end)
 
     telemetry_history_store_policy =
       Keyword.get_lazy(opts, :telemetry_history_store_policy, fn ->
-        HistoryStore.policy([], storage_policy: telemetry_storage_policy)
+        DataTelemetry.history_store_policy([], storage_policy: telemetry_storage_policy)
       end)
 
     runtime_cache = Keyword.get(opts, :runtime_cache, false)
@@ -147,17 +147,17 @@ defmodule Cadence.Reads.Dashboards.RuntimeComposition do
     current_value_store_policy =
       :cadence
       |> Application.get_env(:telemetry_current_value_store, [])
-      |> CurrentValueStore.policy()
+      |> DataTelemetry.current_value_store_policy()
 
     telemetry_storage_policy =
       :cadence
       |> Application.get_env(:telemetry_storage, [])
-      |> Storage.policy(current_value_store_policy: current_value_store_policy)
+      |> DataTelemetry.storage_policy(current_value_store_policy: current_value_store_policy)
 
     telemetry_history_store_policy =
       :cadence
       |> Application.get_env(:telemetry_history_store, [])
-      |> HistoryStore.policy(storage_policy: telemetry_storage_policy)
+      |> DataTelemetry.history_store_policy(storage_policy: telemetry_storage_policy)
 
     cache_runtime = compose_runtime_cache(cache_config, invalidation_config, opts)
     source_circuit_breaker = compose_source_circuit_breaker(circuit_config, opts)

@@ -1,0 +1,22 @@
+# Z1-S8 Telemetry: value types, pure helpers over them and the fact vocabulary to Contracts.
+
+# The sample and what is selected from it.
+Cadence.Data.Telemetry.Sample -> Cadence.Data.Telemetry.Contracts.Sample
+Cadence.Data.Telemetry.SelectionPolicy -> Cadence.Data.Telemetry.Contracts.SelectionPolicy
+Cadence.Data.Telemetry.EffectiveSelection -> Cadence.Data.Telemetry.Contracts.EffectiveSelection
+Cadence.Data.Telemetry.SourceFilters -> Cadence.Data.Telemetry.Contracts.SourceFilters
+Cadence.Data.Telemetry.LatestProjectionOrder -> Cadence.Data.Telemetry.Contracts.LatestProjectionOrder
+Cadence.Data.Telemetry.PhysicalSampleQuery -> Cadence.Data.Telemetry.Contracts.PhysicalSampleQuery
+
+# Observation identity state and what depends on it.
+Cadence.Data.Telemetry.Storage.ObservationIdentityState -> Cadence.Data.Telemetry.Contracts.ObservationIdentityState
+Cadence.Data.Telemetry.ObservationIdentityDependency -> Cadence.Data.Telemetry.Contracts.ObservationIdentityDependency
+
+# Data-plane telemetry facts.
+Cadence.Data.Telemetry.Facts -> Cadence.Data.Telemetry.Contracts.Facts
+Cadence.Data.Telemetry.ObservationsCommitted -> Cadence.Data.Telemetry.Contracts.ObservationsCommitted
+Cadence.Data.Telemetry.ObservationIdentitySelectionChanged -> Cadence.Data.Telemetry.Contracts.ObservationIdentitySelectionChanged
+Cadence.Data.Telemetry.ObservationIdentityStateChanged -> Cadence.Data.Telemetry.Contracts.ObservationIdentityStateChanged
+
+# Derived telemetry sample.
+Cadence.Data.DerivedTelemetry.Sample -> Cadence.Data.DerivedTelemetry.Contracts.Sample

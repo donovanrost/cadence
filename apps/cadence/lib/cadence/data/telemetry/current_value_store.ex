@@ -3,7 +3,7 @@ defmodule Cadence.Data.Telemetry.CurrentValueStore do
   Pluggable backend for live telemetry current values.
   """
 
-  alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Contracts.Sample
 
   @default_backend Cadence.Data.Telemetry.CurrentValueStore.ETS
 

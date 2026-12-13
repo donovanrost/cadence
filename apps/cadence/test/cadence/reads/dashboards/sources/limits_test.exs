@@ -17,7 +17,7 @@ defmodule Cadence.Reads.Dashboards.Sources.LimitsTest do
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Data.Limits.{DefinitionInterval, Event}
-  alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Reads.Dashboards.Sources.Limits
 
   test "resolves latest observed limit state into a scalar overlay frame" do

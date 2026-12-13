@@ -3,7 +3,7 @@ defmodule Cadence.Control.DataSources.Probes.QuestDB do
 
   alias Cadence.Management.DataSources.Contracts.SourceProbe
 
-  alias Cadence.Data.Telemetry.Storage.QuestDB.{RestClient, SchemaMigrator}
+  alias Cadence.Data.Telemetry, as: DataTelemetry
   alias Cadence.Flight.DataSources.DataSource
 
   @type policy :: %{
@@ -74,7 +74,7 @@ defmodule Cadence.Control.DataSources.Probes.QuestDB do
   def policy(config) when is_list(config) do
     %{
       enabled?: Keyword.get(config, :questdb_enabled?, false),
-      exec_fun: Keyword.get(config, :questdb_exec_fun, &RestClient.exec/2),
+      exec_fun: Keyword.get(config, :questdb_exec_fun, &DataTelemetry.questdb_exec/2),
       http_endpoint: Keyword.get(config, :questdb_http_endpoint),
       timeout: Keyword.get(config, :questdb_timeout, 2_000)
     }
@@ -131,7 +131,7 @@ defmodule Cadence.Control.DataSources.Probes.QuestDB do
   end
 
   # The one list `mix cadence.questdb.migrate --check` also compares against.
-  defp probe_columns, do: SchemaMigrator.required_columns()
+  defp probe_columns, do: DataTelemetry.questdb_required_columns()
 
   defp result_columns(%{"columns" => columns}) when is_list(columns) do
     columns

@@ -75,7 +75,7 @@ Current telemetry samples already carry useful provenance:
 
 The current Postgres history store persists samples keyed by `sample_id`.
 Historical range queries are receipt-time based. Latest/current projections use
-the shared `Cadence.Data.Telemetry.LatestProjectionOrder` policy:
+the shared `Cadence.Data.Telemetry.Contracts.LatestProjectionOrder` policy:
 
 ```text
 generation_time || receipt_time, then receipt_time, then sample_id
@@ -463,7 +463,7 @@ the live console under the default projection policy. Backfill/correction
 authority can still introduce explicit supersession rules later; those rules
 must be auditable rather than implicit receipt-time side effects.
 
-The first read-side contract is `Cadence.Data.Telemetry.SelectionPolicy`. It
+The first read-side contract is `Cadence.Data.Telemetry.Contracts.SelectionPolicy`. It
 normalizes dashboard/read options into a data-management view:
 
 - `:canonical` (default) applies `validity_state: :canonical`; missing legacy
@@ -1143,8 +1143,8 @@ to the intended TSDB contract.
 ## 19. Cadence Modules Referenced
 
 `Cadence.Flight.Ingress.RawEvidence` · `Cadence.Data.Protocol.PacketRecord` ·
-`Cadence.Data.Telemetry.Sample` · `Cadence.Data.Telemetry.{CurrentValueStore,HistoryStore}` ·
+`Cadence.Data.Telemetry.Contracts.Sample` · `Cadence.Data.Telemetry.{CurrentValueStore,HistoryStore}` ·
 `Cadence.Platform.Persistence.Schemas.TelemetrySampleRow` ·
 `Cadence.Reads.TelemetryLatestValues` ·
-`Cadence.Data.Limits.Event` · `Cadence.Data.DerivedTelemetry.Sample` ·
+`Cadence.Data.Limits.Event` · `Cadence.Data.DerivedTelemetry.Contracts.Sample` ·
 `Cadence.Data.Replay`.

@@ -7,11 +7,11 @@ defmodule Cadence.Data.Telemetry.CurrentValueStore.Postgres do
 
   import Ecto.Query
 
+  alias Cadence.Data.Telemetry.Contracts.LatestProjectionOrder
+  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Telemetry.Contracts.SelectionPolicy
+  alias Cadence.Data.Telemetry.Contracts.SourceFilters
   alias Cadence.Data.Telemetry.CurrentValueStore.Postgres.TelemetryLatestValueRow
-  alias Cadence.Data.Telemetry.LatestProjectionOrder
-  alias Cadence.Data.Telemetry.Sample
-  alias Cadence.Data.Telemetry.SelectionPolicy
-  alias Cadence.Data.Telemetry.SourceFilters
   alias Cadence.Platform.Repo
 
   @mission_scope_key "__mission__"

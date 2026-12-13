@@ -1,0 +1,25 @@
+feature	sink_module	outside_edges	shape	result
+Data.Telemetry	Data.Telemetry.Sample	12	Contracts	Data.Telemetry.Contracts.Sample
+Data.Telemetry	Data.Telemetry.CurrentValueStore	7	top module (writes) and TelemetryQuery (reads)	Data.Telemetry.{replace_current_value,replace_current_values_for_scope,configured_current_value_store_policy,current_value_store_policy}; TelemetryQuery.{latest_value,latest_values_for_mission,last_receipts}
+Data.Telemetry	Data.Telemetry.Storage	6	top module (watermark flush, policy) and TelemetryQuery (identity reads)	Data.Telemetry.{flush_source_watermark,flush_source_watermarks,storage_policy}; TelemetryQuery.{fetch_observation_identity_states,fetch_observation_identity_decision_event,list_observation_identity_decision_events_for_mission}
+Data.Telemetry	Data.Telemetry.LatestProjectionOrder	4	Contracts (pure order helper)	Data.Telemetry.Contracts.LatestProjectionOrder
+Data.Telemetry	Data.Telemetry.PhysicalSampleQuery	4	Contracts (value and match helper)	Data.Telemetry.Contracts.PhysicalSampleQuery
+Data.Telemetry	Data.Telemetry.HistoryStore	3	TelemetryQuery (history point reads), top module (policy)	TelemetryQuery.{sample_history,sample_history_result,decimated_sample_history,decimated_sample_history_result,sample_watermark_result,observation_page,fetch_sample}; Data.Telemetry.{history_store_policy,configured_history_store_policy}
+Data.Telemetry	Data.Telemetry.SampleRecords	3	TelemetryQuery (keyed sample record reads)	TelemetryQuery.{list_sample_records,fetch_sample_record}
+Data.DerivedTelemetry	Data.DerivedTelemetry.Store	2	top module (DerivedTelemetry)	Data.DerivedTelemetry.{list_samples,list_latest_values,replace_latest_values}
+Data.Telemetry	Data.Telemetry.EffectiveSelection	2	Contracts (pure selection over samples)	Data.Telemetry.Contracts.EffectiveSelection
+Data.Telemetry	Data.Telemetry.Facts	2	Contracts (fact subscription, Catalog.Contracts.Facts precedent)	Data.Telemetry.Contracts.Facts
+Data.Telemetry	Data.Telemetry.ObservationIdentityDependency	2	Contracts (pure helper over identity states)	Data.Telemetry.Contracts.ObservationIdentityDependency
+Data.Telemetry	Data.Telemetry.ObservationIdentitySelectionChanged	2	Contracts (fact)	Data.Telemetry.Contracts.ObservationIdentitySelectionChanged
+Data.Telemetry	Data.Telemetry.SourceFilters	2	Contracts (pure filters over samples)	Data.Telemetry.Contracts.SourceFilters
+Data.Telemetry	Data.Telemetry.SpacecraftReceipts	2	TelemetryQuery (durable receipt reads)	TelemetryQuery.{receipts_by_spacecraft,receipts_by_point}
+Data.Telemetry	Data.Telemetry.Storage.QuestDB.SchemaMigrator	2	top module	Data.Telemetry.{questdb_apply_migrations,questdb_migrations_path,questdb_required_columns,questdb_migration type}
+Data.DerivedTelemetry	Data.DerivedTelemetry.Sample	1	Contracts	Data.DerivedTelemetry.Contracts.Sample
+Data.Telemetry	Data.Telemetry.ObservationIdentityStateChanged	1	Contracts (fact)	Data.Telemetry.Contracts.ObservationIdentityStateChanged
+Data.Telemetry	Data.Telemetry.ObservationsCommitted	1	Contracts (fact)	Data.Telemetry.Contracts.ObservationsCommitted
+Data.Telemetry	Data.Telemetry.PointLatest	1	TelemetryQuery (point read)	TelemetryQuery.latest_for_points
+Data.Telemetry	Data.Telemetry.RuntimeHealth	1	top module	Data.Telemetry.runtime_health_snapshot
+Data.Telemetry	Data.Telemetry.SelectionPolicy	1	Contracts (pure value)	Data.Telemetry.Contracts.SelectionPolicy
+Data.Telemetry	Data.Telemetry.Storage.ObservationIdentityState	1	Contracts (struct)	Data.Telemetry.Contracts.ObservationIdentityState
+Data.Telemetry	Data.Telemetry.Storage.ObservationIdentityStates	1	TelemetryQuery (selection read)	TelemetryQuery.list_observation_identity_states_for_selection
+Data.Telemetry	Data.Telemetry.Storage.QuestDB.RestClient	1	top module	Data.Telemetry.questdb_exec

@@ -11,7 +11,7 @@ defmodule Cadence.Reads.Dashboards.Sources.Telemetry.RevisionState do
     TelemetryRevisionSummary
   }
 
-  alias Cadence.Data.Telemetry.ObservationIdentityDependency
+  alias Cadence.Data.Telemetry.Contracts.ObservationIdentityDependency
 
   @doc """
   Annotates each frame with the revision state of the observation identities on its samples.

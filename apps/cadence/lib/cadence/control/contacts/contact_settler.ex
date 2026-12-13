@@ -35,7 +35,7 @@ defmodule Cadence.Control.Contacts.ContactSettler do
   alias Cadence.Control.Contacts.Runtime
   alias Cadence.Control.Contacts.Scheduler
   alias Cadence.Control.ProcessNamespace
-  alias Cadence.Data.Telemetry.Storage, as: TelemetryStorage
+  alias Cadence.Data.Telemetry, as: DataTelemetry
 
   @doc "The settlers' supervisor, a child of the control root supervisor."
   @spec supervisor_name(ProcessNamespace.t()) :: GenServer.name()
@@ -202,7 +202,7 @@ defmodule Cadence.Control.Contacts.ContactSettler do
 
     stop = Runtime.terminate_realized_contact(mission_id, id)
     # End of pass: write the mission's pending watermark window (#690) so the pass reads settled.
-    log_unwritten_watermark(TelemetryStorage.flush_source_watermarks(mission_id), mission_id)
+    log_unwritten_watermark(DataTelemetry.flush_source_watermarks(mission_id), mission_id)
 
     _ =
       if state.mode == :replay,

@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Telemetry.ObservationsCommitted do
+defmodule Cadence.Data.Telemetry.Contracts.ObservationsCommitted do
   @moduledoc """
   Data-plane fact emitted after a canonical telemetry observation batch commits.
 

@@ -7,7 +7,12 @@ defmodule Cadence.Data.Telemetry.HistoryStore.ETS do
 
   @behaviour Cadence.Data.Telemetry.HistoryStore
 
-  alias Cadence.Data.Telemetry.{PhysicalSampleQuery, Sample, SelectionPolicy, SourceFilters}
+  alias Cadence.Data.Telemetry.Contracts.{
+    PhysicalSampleQuery,
+    Sample,
+    SelectionPolicy,
+    SourceFilters
+  }
 
   @mission_scope_key "__mission__"
   @table_name :cadence_telemetry_history

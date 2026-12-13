@@ -19,16 +19,16 @@ defmodule Cadence.Data.Telemetry.Storage.ObservationIdentityStates do
 
   alias Cadence.Platform.Repo
 
-  alias Cadence.Data.Telemetry.{
+  alias Cadence.Data.Telemetry.Contracts.{
     Facts,
     ObservationIdentityDependency,
     ObservationIdentitySelectionChanged,
     ObservationIdentityStateChanged
   }
 
+  alias Cadence.Data.Telemetry.Contracts.ObservationIdentityState
   alias Cadence.Data.Telemetry.Storage.ObservationEnvelope
   alias Cadence.Data.Telemetry.Storage.ObservationIdentityDecisionEvent
-  alias Cadence.Data.Telemetry.Storage.ObservationIdentityState
 
   alias Cadence.Data.Telemetry.Storage.ObservationIdentityStates.DecisionEventRow,
     as: TelemetryObservationIdentityDecisionEventRow

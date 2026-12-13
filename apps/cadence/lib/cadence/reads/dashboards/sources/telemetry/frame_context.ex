@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.Dashboards.Sources.Telemetry.FrameContext do
   @moduledoc false
 
-  alias Cadence.Data.Telemetry.SelectionPolicy
+  alias Cadence.Data.Telemetry.Contracts.SelectionPolicy
   alias Cadence.Data.TelemetryQuery.Contracts.Query
   alias Cadence.Management.Dashboards.Contracts.DataContext
   alias Cadence.Reads.Dashboards.PlannedSourceRequest

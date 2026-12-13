@@ -3,7 +3,8 @@ defmodule CadenceWeb.DashboardExplorationSampleTest do
 
   alias Cadence.TestSupport.TelemetryStub
 
-  alias Cadence.Data.Telemetry.{HistoryStore, PhysicalSampleQuery}
+  alias Cadence.Data.Telemetry.Contracts.PhysicalSampleQuery
+  alias Cadence.Data.Telemetry.HistoryStore
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
   alias Cadence.Management.DataSources
   alias Cadence.Platform.Auth.Contracts.Scope

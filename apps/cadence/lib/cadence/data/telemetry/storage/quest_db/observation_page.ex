@@ -13,8 +13,8 @@ defmodule Cadence.Data.Telemetry.Storage.QuestDB.ObservationPage do
   `provenance["storage"]`.
   """
 
-  alias Cadence.Data.Telemetry.Sample
-  alias Cadence.Data.Telemetry.SourceFilters
+  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Telemetry.Contracts.SourceFilters
   alias Cadence.Data.Telemetry.Storage.QuestDB.{ObservationReader, SQL}
 
   @columns ObservationReader.select_columns() ++ ["revision", "observed_at"]

@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Telemetry.EffectiveSelection do
+defmodule Cadence.Data.Telemetry.Contracts.EffectiveSelection do
   @moduledoc """
   Applies read-side telemetry selection using durable identity-state decisions.
 
@@ -7,8 +7,8 @@ defmodule Cadence.Data.Telemetry.EffectiveSelection do
   decision can promote a row without mutating immutable history.
   """
 
-  alias Cadence.Data.Telemetry.Sample
-  alias Cadence.Data.Telemetry.SelectionPolicy
+  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Telemetry.Contracts.SelectionPolicy
 
   @noncanonical_decisions ["mark_conflict", "mark_superseded", "mark_advisory"]
 

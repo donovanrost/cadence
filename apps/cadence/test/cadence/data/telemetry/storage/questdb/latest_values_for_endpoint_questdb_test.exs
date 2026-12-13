@@ -8,7 +8,7 @@ defmodule Cadence.Data.Telemetry.Storage.QuestDB.LatestValuesForEndpointTest do
 
   import Cadence.TestSupport.QuestDBCase
 
-  alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.Telemetry.Storage.{ObservationEnvelope, WriteContext}
   alias Cadence.Data.Telemetry.Storage.QuestDB.{ObservationReader, RestClient, SQL}
 
