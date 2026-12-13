@@ -24,9 +24,9 @@ defmodule Cadence.Reads.MemberNamesReadsTest do
 
   alias Cadence.Contacts.ContactStore.ScheduledContactRow
   alias Cadence.Control.Contacts.Store.ScheduledContactRevisionRow
+  alias Cadence.Management.ProviderAccountDetail
   alias Cadence.Management.{ProviderAccountDirectory, ProviderAccountHistory}
   alias Cadence.Management.{ProviderAccounts, ProviderCredentials}
-  alias Cadence.Management.Providers.ProviderAccountDetail
   alias Cadence.Reads.{ContactStart, PassContactFields, PassContactRecord, PassEnders}
 
   setup do

@@ -3,7 +3,7 @@ defmodule Cadence.Control.PassPrediction.PredictedPassRow do
 
   use Ecto.Schema
 
-  alias Cadence.Control.PassPrediction.PredictedPass
+  alias Cadence.Control.PassPrediction.Contracts.PredictedPass
 
   @primary_key {:predicted_pass_id, :string, autogenerate: false}
 

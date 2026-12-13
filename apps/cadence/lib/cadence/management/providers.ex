@@ -7,7 +7,7 @@ defmodule Cadence.Management.Providers do
 
   alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts}
   alias Cadence.Management.Providers.Contracts.MissionProvider
-  alias Cadence.Management.Providers.ProviderConfiguration
+  alias Cadence.Management.Providers.Contracts.ProviderConfiguration
   alias Cadence.Management.Providers.ProviderRow, as: MissionProviderRow
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Missions

@@ -8,8 +8,9 @@ defmodule Cadence.Control.ProviderEvents.ProcessorTest do
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
 
+  alias Cadence.Control.ProviderCursors
   alias Cadence.Control.ProviderEvents
-  alias Cadence.Control.ProviderEvents.{Cursors, Poller, Processor}
+  alias Cadence.Control.ProviderEvents.{Poller, Processor}
 
   alias Cadence.Management.{
     ProviderAccountGrants,
@@ -168,10 +169,10 @@ defmodule Cadence.Control.ProviderEvents.ProcessorTest do
     {other_account, other_version, _credential} =
       persist_account!(context.organization_id, context.suffix + 100)
 
-    assert {:ok, cursor} = Cursors.ensure(other_version)
+    assert {:ok, cursor} = ProviderCursors.ensure(other_version)
 
     assert {:ok, claimed} =
-             Cursors.claim(cursor.provider_event_cursor_id, "other-poller", now: now)
+             ProviderCursors.claim(cursor.provider_event_cursor_id, "other-poller", now: now)
 
     assert {:ok, %{entries: [entry]}} =
              ProviderEvents.ingest_page(
@@ -218,10 +219,10 @@ defmodule Cadence.Control.ProviderEvents.ProcessorTest do
 
   test "account-level run events process without pretending to be mission contacts", context do
     now = ~U[2026-07-15 12:00:00.000000Z]
-    assert {:ok, cursor} = Cursors.ensure(context.account_version)
+    assert {:ok, cursor} = ProviderCursors.ensure(context.account_version)
 
     assert {:ok, claimed} =
-             Cursors.claim(cursor.provider_event_cursor_id, "run-poller", now: now)
+             ProviderCursors.claim(cursor.provider_event_cursor_id, "run-poller", now: now)
 
     run_event = %{
       "id" => "run-event-one",
@@ -451,10 +452,10 @@ defmodule Cadence.Control.ProviderEvents.ProcessorTest do
   end
 
   defp ingest_uncorrelated_event(context, now) do
-    assert {:ok, cursor} = Cursors.ensure(context.account_version)
+    assert {:ok, cursor} = ProviderCursors.ensure(context.account_version)
 
     assert {:ok, claimed} =
-             Cursors.claim(cursor.provider_event_cursor_id, "bad-poller", now: now)
+             ProviderCursors.claim(cursor.provider_event_cursor_id, "bad-poller", now: now)
 
     event =
       event_document("event-uncorrelated", context.reservation)

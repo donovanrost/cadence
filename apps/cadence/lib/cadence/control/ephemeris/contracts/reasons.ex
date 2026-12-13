@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Ephemeris.Reasons do
+defmodule Cadence.Control.Ephemeris.Contracts.Reasons do
   @moduledoc """
   The closed reason codes of ephemeris outcomes (#972) and the fixed sentence each reads as.
 

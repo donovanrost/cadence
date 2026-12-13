@@ -16,8 +16,8 @@ defmodule Cadence.Control.ElementSets do
   import Ecto.Query
 
   alias Cadence.Boundary.Ids
+  alias Cadence.Control.ElementSets.Contracts.ElementSet
   alias Cadence.Control.ElementSets.{Elements, ElementSetRow, HistoryCursor, Omm, Tle}
-  alias Cadence.Control.ElementSets.ElementSet
   alias Cadence.Control.PassPrediction
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.EphemerisUploadJobs

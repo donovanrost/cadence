@@ -1,8 +1,8 @@
 defmodule Cadence.Control.ProviderEventsTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.Control.ProviderCursors
   alias Cadence.Control.ProviderEvents
-  alias Cadence.Control.ProviderEvents.Cursors
   alias Cadence.Management.{ProviderAccounts, ProviderAudit, ProviderCredentials}
 
   setup do
@@ -10,7 +10,7 @@ defmodule Cadence.Control.ProviderEventsTest do
     organization_id = "org-provider-inbox-#{suffix}"
     persist_mission_scope(organization_id, "mission-provider-inbox-#{suffix}")
     account_version = persist_account!(organization_id, suffix)
-    {:ok, cursor} = Cursors.ensure(account_version)
+    {:ok, cursor} = ProviderCursors.ensure(account_version)
 
     %{
       organization_id: organization_id,
@@ -33,7 +33,7 @@ defmodule Cadence.Control.ProviderEventsTest do
     assert String.length(entry.content_sha256) == 64
 
     assert {:ok, advanced} =
-             Cursors.fetch(context.organization_id, cursor.provider_event_cursor_id)
+             ProviderCursors.fetch(context.organization_id, cursor.provider_event_cursor_id)
 
     assert advanced.cursor == "cursor-one"
     assert advanced.health == :healthy
@@ -61,7 +61,7 @@ defmodule Cadence.Control.ProviderEventsTest do
              ProviderEvents.ingest_page(cursor, [original], "cursor-one", "poller-one", now: now)
 
     {:ok, cursor} =
-      Cursors.fetch(context.organization_id, cursor.provider_event_cursor_id)
+      ProviderCursors.fetch(context.organization_id, cursor.provider_event_cursor_id)
 
     cursor = claim!(cursor, "poller-two", DateTime.add(now, 1, :second))
 
@@ -75,7 +75,7 @@ defmodule Cadence.Control.ProviderEventsTest do
              )
 
     {:ok, cursor} =
-      Cursors.fetch(context.organization_id, cursor.provider_event_cursor_id)
+      ProviderCursors.fetch(context.organization_id, cursor.provider_event_cursor_id)
 
     cursor = claim!(cursor, "poller-three", DateTime.add(now, 2, :second))
     collision = put_in(original, ["data", "status"], "confirmed")
@@ -129,7 +129,7 @@ defmodule Cadence.Control.ProviderEventsTest do
     assert states["event-valid"] == :received
 
     assert {:ok, advanced} =
-             Cursors.fetch(context.organization_id, cursor.provider_event_cursor_id)
+             ProviderCursors.fetch(context.organization_id, cursor.provider_event_cursor_id)
 
     assert advanced.cursor == "cursor-after-poison"
   end
@@ -148,7 +148,7 @@ defmodule Cadence.Control.ProviderEventsTest do
     assert ProviderEvents.list(context.organization_id) == []
 
     assert {:ok, unchanged} =
-             Cursors.fetch(context.organization_id, cursor.provider_event_cursor_id)
+             ProviderCursors.fetch(context.organization_id, cursor.provider_event_cursor_id)
 
     assert unchanged.cursor == nil
     assert unchanged.lease_owner == "poller"
@@ -178,7 +178,7 @@ defmodule Cadence.Control.ProviderEventsTest do
 
   defp claim!(cursor, owner, now) do
     assert {:ok, claimed} =
-             Cursors.claim(cursor.provider_event_cursor_id, owner, now: now)
+             ProviderCursors.claim(cursor.provider_event_cursor_id, owner, now: now)
 
     claimed
   end

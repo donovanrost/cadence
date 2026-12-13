@@ -30,7 +30,7 @@ defmodule Cadence.Control.Providers.EphemerisUploads do
   alias Cadence.Contacts.ProviderScheduling
   alias Cadence.Control.{ElementSets, Ephemeris}
   alias Cadence.Control.ElementSets.OmmDocument
-  alias Cadence.Control.Ephemeris.Reasons
+  alias Cadence.Control.Ephemeris.Contracts.Reasons
   alias Cadence.Control.Providers
   alias Cadence.Control.Providers.EphemerisUploads.Outcomes
   alias Cadence.Platform.{EphemerisUploadJobs, ScopedReadUpdates}

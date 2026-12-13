@@ -10,9 +10,9 @@ defmodule CadenceWeb.Console.ProviderAccountGrantController do
   require Logger
 
   alias Cadence.Control.Providers.ProviderAccountGrantWrites
+  alias Cadence.Management.ProviderAccountDetail
   alias Cadence.Management.ProviderAccountDirectory
   alias Cadence.Management.ProviderAccounts
-  alias Cadence.Management.Providers.ProviderAccountDetail
   alias Cadence.Platform.Missions
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 

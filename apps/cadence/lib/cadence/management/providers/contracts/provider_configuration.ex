@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Providers.ProviderConfiguration do
+defmodule Cadence.Management.Providers.Contracts.ProviderConfiguration do
   @moduledoc "Immutable Management fact describing one exact provider configuration."
 
   alias Cadence.Management.Providers.Contracts.MissionProvider

@@ -1,10 +1,10 @@
-defmodule Cadence.Control.ProviderEvents.CursorRow do
+defmodule Cadence.Control.ProviderCursors.CursorRow do
   @moduledoc false
 
   use Ecto.Schema
   import Ecto.Changeset
 
-  alias Cadence.Control.ProviderEvents.Cursor
+  alias Cadence.Control.ProviderCursors.Contracts.Cursor
   alias Cadence.Platform.Persistence.{JsonDocument, OrganizationScope}
 
   @primary_key {:provider_event_cursor_id, :string, autogenerate: false}

@@ -1,4 +1,4 @@
-defmodule Cadence.Control.ElementSets.ElementSet do
+defmodule Cadence.Control.ElementSets.Contracts.ElementSet do
   @moduledoc """
   A stored element set (#889): one spacecraft's SGP4 mean elements at an epoch, with the raw text
   they were parsed from. Immutable; see `Cadence.Control.ElementSets`.

@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Ephemeris.Findings do
+defmodule Cadence.Reads.Ephemeris.Findings do
   @moduledoc """
   Ephemeris problems grouped by cause (#972), from the same bound pairs and recorded outcomes as
   the providers read's `ephemeris` buckets (`EphemerisStates`), so they always agree and a stale

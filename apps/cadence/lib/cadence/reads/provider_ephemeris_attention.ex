@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.ProviderEphemerisAttention do
   @moduledoc """
   The `provider_ephemeris` source of the mission attention read (#972): a provider that can't use
-  some spacecraft's current orbit, grouped by cause (`Cadence.Control.Ephemeris.Findings`).
+  some spacecraft's current orbit, grouped by cause (`Cadence.Reads.Ephemeris.Findings`).
   `conflict` is the cause:
 
     * `norad_id_missing`: a lookup provider, current element sets without a NORAD id;
@@ -21,7 +21,7 @@ defmodule Cadence.Reads.ProviderEphemerisAttention do
   `:attention_changed` when an outcome changes.
   """
 
-  alias Cadence.Control.Ephemeris.Findings
+  alias Cadence.Reads.Ephemeris.Findings
 
   @source "provider_ephemeris"
 

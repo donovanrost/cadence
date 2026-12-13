@@ -1,8 +1,8 @@
-defmodule Cadence.Management.Providers.ProviderAccountDetailTest do
+defmodule Cadence.Management.ProviderAccountDetailTest do
   @moduledoc "PA2 grant rows (setup.md §L13): the mission name is always a string."
   use ExUnit.Case, async: true
 
-  alias Cadence.Management.Providers.ProviderAccountDetail
+  alias Cadence.Management.ProviderAccountDetail
 
   defp grant(mission_id),
     do: %{

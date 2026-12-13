@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Ephemeris.FindingsTest do
+defmodule Cadence.Reads.Ephemeris.FindingsTest do
   @moduledoc """
   Ephemeris findings (#972): the `provider_ephemeris` attention items group a provider's
   spacecraft by cause (`norad_id_missing`, `failed`, `not_ready` by reason) from the same
@@ -14,8 +14,9 @@ defmodule Cadence.Control.Ephemeris.FindingsTest do
   alias Cadence.EphemerisUploadFixtures.UploadClient
 
   alias Cadence.Control.{ElementSets, Ephemeris}
-  alias Cadence.Control.Ephemeris.{Findings, StateRow}
+  alias Cadence.Control.Ephemeris.StateRow
   alias Cadence.Control.Providers.ProviderError
+  alias Cadence.Reads.Ephemeris.Findings
 
   alias Cadence.Management.Providers.ProviderRow, as: MissionProviderRow
   alias Cadence.Platform.Repo

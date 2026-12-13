@@ -1,4 +1,4 @@
-defmodule Cadence.Control.PassPrediction.PredictedPass do
+defmodule Cadence.Control.PassPrediction.Contracts.PredictedPass do
   @moduledoc """
   One predicted pass (#891): a spacecraft above a station's elevation mask, computed with SGP4
   from the spacecraft's current element set. AOS, TCA and LOS are to the second; azimuths are

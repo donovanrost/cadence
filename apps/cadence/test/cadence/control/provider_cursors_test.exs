@@ -1,7 +1,7 @@
-defmodule Cadence.Control.ProviderEvents.CursorsTest do
+defmodule Cadence.Control.ProviderCursorsTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Control.ProviderEvents.Cursors
+  alias Cadence.Control.ProviderCursors
   alias Cadence.Management.{ProviderAccounts, ProviderCredentials}
 
   setup do
@@ -14,8 +14,8 @@ defmodule Cadence.Control.ProviderEvents.CursorsTest do
   end
 
   test "one durable cursor exists for an exact account stream", context do
-    assert {:ok, first} = Cursors.ensure(context.account_version)
-    assert {:ok, second} = Cursors.ensure(context.account_version)
+    assert {:ok, first} = ProviderCursors.ensure(context.account_version)
+    assert {:ok, second} = ProviderCursors.ensure(context.account_version)
 
     assert first.provider_event_cursor_id == second.provider_event_cursor_id
     assert first.provider_account_version == context.account_version.version
@@ -24,7 +24,7 @@ defmodule Cadence.Control.ProviderEvents.CursorsTest do
     assert first.stream_ref == "events"
 
     assert [listed] =
-             Cursors.list(context.organization_id,
+             ProviderCursors.list(context.organization_id,
                provider_account_id: context.account_version.provider_account_id
              )
 
@@ -33,10 +33,10 @@ defmodule Cadence.Control.ProviderEvents.CursorsTest do
 
   test "leases exclude concurrent pollers and can be reclaimed after expiry", context do
     now = ~U[2026-07-15 12:00:00.000000Z]
-    assert {:ok, cursor} = Cursors.ensure(context.account_version)
+    assert {:ok, cursor} = ProviderCursors.ensure(context.account_version)
 
     assert {:ok, claimed} =
-             Cursors.claim(cursor.provider_event_cursor_id, "poller-one",
+             ProviderCursors.claim(cursor.provider_event_cursor_id, "poller-one",
                now: now,
                lease_ms: 1_000
              )
@@ -44,13 +44,13 @@ defmodule Cadence.Control.ProviderEvents.CursorsTest do
     assert claimed.lease_owner == "poller-one"
 
     assert {:error, :lease_unavailable} =
-             Cursors.claim(cursor.provider_event_cursor_id, "poller-two",
+             ProviderCursors.claim(cursor.provider_event_cursor_id, "poller-two",
                now: now,
                lease_ms: 1_000
              )
 
     assert {:ok, reclaimed} =
-             Cursors.claim(cursor.provider_event_cursor_id, "poller-two",
+             ProviderCursors.claim(cursor.provider_event_cursor_id, "poller-two",
                now: DateTime.add(now, 1_001, :millisecond),
                lease_ms: 1_000
              )
@@ -60,13 +60,13 @@ defmodule Cadence.Control.ProviderEvents.CursorsTest do
 
   test "a failed fetch releases the lease and records bounded health evidence", context do
     now = ~U[2026-07-15 12:00:00.000000Z]
-    assert {:ok, cursor} = Cursors.ensure(context.account_version)
+    assert {:ok, cursor} = ProviderCursors.ensure(context.account_version)
 
     assert {:ok, claimed} =
-             Cursors.claim(cursor.provider_event_cursor_id, "poller", now: now)
+             ProviderCursors.claim(cursor.provider_event_cursor_id, "poller", now: now)
 
     assert {:ok, failed} =
-             Cursors.record_failure(
+             ProviderCursors.record_failure(
                claimed,
                "poller",
                {:provider_unavailable, :timeout},

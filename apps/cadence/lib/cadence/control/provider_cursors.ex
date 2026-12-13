@@ -1,12 +1,12 @@
-defmodule Cadence.Control.ProviderEvents.Cursors do
+defmodule Cadence.Control.ProviderCursors do
   @moduledoc "Persistence and lease boundary for durable provider polling cursors."
 
   import Ecto.Query
 
   alias Ecto.Multi
 
-  alias Cadence.Control.ProviderEvents.Cursor
-  alias Cadence.Control.ProviderEvents.CursorRow, as: ProviderEventCursorRow
+  alias Cadence.Control.ProviderCursors.Contracts.Cursor
+  alias Cadence.Control.ProviderCursors.CursorRow, as: ProviderEventCursorRow
   alias Cadence.Management.ProviderAccounts.Contracts.ProviderAccountVersion
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.RedactedJson

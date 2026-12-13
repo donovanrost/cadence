@@ -1,8 +1,9 @@
 defmodule Cadence.Control.ProviderEvents.PollerTest do
   use Cadence.RuntimeCase, async: false
 
+  alias Cadence.Control.ProviderCursors
   alias Cadence.Control.ProviderEvents
-  alias Cadence.Control.ProviderEvents.{Cursors, Poller}
+  alias Cadence.Control.ProviderEvents.Poller
   alias Cadence.Management.{ProviderAccounts, ProviderCredentials}
 
   alias Cadence.TestSupport.FakeProviderClient
@@ -35,7 +36,7 @@ defmodule Cadence.Control.ProviderEvents.PollerTest do
              Poller.poll_once(poll_opts(context, now, {:ok, page}))
 
     assert [cursor] =
-             Cursors.list(context.organization_id,
+             ProviderCursors.list(context.organization_id,
                provider_account_id: context.account.provider_account_id
              )
 
@@ -49,7 +50,7 @@ defmodule Cadence.Control.ProviderEvents.PollerTest do
                poll_opts(context, DateTime.add(now, 1, :second), {:ok, second_page})
              )
 
-    assert [cursor] = Cursors.list(context.organization_id)
+    assert [cursor] = ProviderCursors.list(context.organization_id)
     assert cursor.cursor == "cursor-two"
     assert [_entry] = ProviderEvents.list(context.organization_id)
   end
@@ -73,7 +74,7 @@ defmodule Cadence.Control.ProviderEvents.PollerTest do
              )
 
     refute_received :provider_called
-    assert [cursor] = Cursors.list(context.organization_id)
+    assert [cursor] = ProviderCursors.list(context.organization_id)
     assert cursor.health == :degraded
     assert cursor.error_document["reason"] == "provider_credential_revoked"
   end

@@ -5,8 +5,8 @@ defmodule Cadence.Control.ElementSets.ElementSetRow do
 
   import Ecto.Changeset
 
+  alias Cadence.Control.ElementSets.Contracts.ElementSet
   alias Cadence.Control.ElementSets.Elements
-  alias Cadence.Control.ElementSets.ElementSet
 
   @primary_key {:element_set_id, :string, autogenerate: false}
 

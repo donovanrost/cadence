@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Providers.ProviderAccountDetail do
+defmodule Cadence.Management.ProviderAccountDetail do
   @moduledoc """
   PA2, one provider account for the console (L13): the account and its active version, the
   credential (reference masked) and the guardrails a grant may narrow, and every mission grant

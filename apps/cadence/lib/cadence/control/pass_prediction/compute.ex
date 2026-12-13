@@ -13,7 +13,7 @@ defmodule Cadence.Control.PassPrediction.Compute do
   """
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Control.ElementSets.ElementSet
+  alias Cadence.Control.ElementSets.Contracts.ElementSet
   alias Cadence.Management.Comms.GroundStation
 
   @type row :: %{

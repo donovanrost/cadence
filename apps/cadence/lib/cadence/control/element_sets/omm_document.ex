@@ -5,7 +5,7 @@ defmodule Cadence.Control.ElementSets.OmmDocument do
   mean elements, so a TLE and an OMM of the same orbit give the same document.
   """
 
-  alias Cadence.Control.ElementSets.ElementSet
+  alias Cadence.Control.ElementSets.Contracts.ElementSet
 
   @spec from_element_set(ElementSet.t()) :: map()
   def from_element_set(%ElementSet{} = set) do

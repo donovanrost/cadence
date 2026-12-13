@@ -7,8 +7,8 @@ defmodule Cadence.Control.ProviderEvents.Poller do
 
   alias Cadence.Platform.RedactedJson
 
+  alias Cadence.Control.ProviderCursors
   alias Cadence.Control.ProviderEvents
-  alias Cadence.Control.ProviderEvents.Cursors
   alias Cadence.Control.Providers.{CredentialResolver, ProviderContext}
   alias Cadence.Management.{ProviderAccounts, ProviderAudit}
   alias Cadence.Management.ProviderAccounts.Contracts.ProviderAccountVersion
@@ -73,9 +73,9 @@ defmodule Cadence.Control.ProviderEvents.Poller do
     started_at = System.monotonic_time()
 
     result =
-      with {:ok, cursor} <- Cursors.ensure(version, opts),
+      with {:ok, cursor} <- ProviderCursors.ensure(version, opts),
            {:ok, claimed} <-
-             Cursors.claim(cursor.provider_event_cursor_id, lease_owner,
+             ProviderCursors.claim(cursor.provider_event_cursor_id, lease_owner,
                now: now(opts),
                lease_ms: Keyword.get(opts, :lease_ms, @default_lease_ms)
              ),
@@ -135,8 +135,8 @@ defmodule Cadence.Control.ProviderEvents.Poller do
   defp normalize_page(_page), do: {:error, :malformed_provider_event_page}
 
   defp fail_account(version, lease_owner, reason, opts) do
-    with {:ok, cursor} <- Cursors.ensure(version, opts) do
-      _result = Cursors.record_failure(cursor, lease_owner, reason, now: now(opts))
+    with {:ok, cursor} <- ProviderCursors.ensure(version, opts) do
+      _result = ProviderCursors.record_failure(cursor, lease_owner, reason, now: now(opts))
       _audit = ProviderAudit.append(failure_audit(version, reason, opts))
     end
 

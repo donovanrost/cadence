@@ -28,7 +28,7 @@ defmodule Cadence.Control.Providers do
   alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, Providers}
   alias Cadence.Management.Providers.Contracts.MissionProvider
 
-  alias Cadence.Management.Providers.ProviderConfiguration
+  alias Cadence.Management.Providers.Contracts.ProviderConfiguration
 
   @inventory_limit 500
   @profile_limit 100

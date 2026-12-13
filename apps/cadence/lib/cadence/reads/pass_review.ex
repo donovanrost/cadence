@@ -11,7 +11,7 @@ defmodule Cadence.Reads.PassReview do
 
   alias Cadence.Contacts.PassResults
   alias Cadence.Contacts.PassResults.Queries
-  alias Cadence.Control.ProviderEvents.Cursors
+  alias Cadence.Control.ProviderCursors
   alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.Providers
   alias Cadence.Management.Spacecraft.SpacecraftStore
@@ -315,7 +315,7 @@ defmodule Cadence.Reads.PassReview do
 
   defp freshness(org, mission_id, provider_ids) do
     providers = providers(org, mission_id)
-    cursors = org |> Cursors.list() |> Enum.group_by(& &1.provider_account_id)
+    cursors = org |> ProviderCursors.list() |> Enum.group_by(& &1.provider_account_id)
 
     org
     |> PassResults.freshness(mission_id)

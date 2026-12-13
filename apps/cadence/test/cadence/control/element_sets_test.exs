@@ -2,7 +2,7 @@ defmodule Cadence.Control.ElementSetsTest do
   use Cadence.DataCase, async: true
 
   alias Cadence.Control.ElementSets
-  alias Cadence.Control.ElementSets.ElementSet
+  alias Cadence.Control.ElementSets.Contracts.ElementSet
   alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.Platform.Repo
 

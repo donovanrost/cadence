@@ -11,7 +11,9 @@ defmodule Cadence.Control.ProviderEvents do
 
   alias Cadence.Platform.RedactedJson
 
-  alias Cadence.Control.ProviderEvents.{Cursor, Cursors, Event, EvidenceStore, InboxEntry}
+  alias Cadence.Control.ProviderCursors
+  alias Cadence.Control.ProviderCursors.Contracts.Cursor
+  alias Cadence.Control.ProviderEvents.{Event, EvidenceStore, InboxEntry}
   alias Cadence.Management.ProviderAudit
   alias Cadence.Management.ProviderAudit.Contracts.ProviderAuditEntry
 
@@ -69,7 +71,7 @@ defmodule Cadence.Control.ProviderEvents do
       Multi.new()
       |> put_deliveries(prepared)
       |> maybe_fail_before_cursor(opts)
-      |> Cursors.put_advance(
+      |> ProviderCursors.put_advance(
         :cursor,
         cursor,
         lease_owner,

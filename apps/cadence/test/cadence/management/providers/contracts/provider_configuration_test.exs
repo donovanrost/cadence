@@ -1,9 +1,9 @@
-defmodule Cadence.Management.Providers.ProviderConfigurationTest do
+defmodule Cadence.Management.Providers.Contracts.ProviderConfigurationTest do
   use Cadence.ConfigCase, async: false
 
   alias Cadence.Management.Providers
   alias Cadence.Management.Providers.Contracts.MissionProvider
-  alias Cadence.Management.Providers.ProviderConfiguration
+  alias Cadence.Management.Providers.Contracts.ProviderConfiguration
 
   setup do
     persist_mission_scope("org-management-provider", "mission-management-provider")
