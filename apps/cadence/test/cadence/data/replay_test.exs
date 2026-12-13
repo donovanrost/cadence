@@ -3,8 +3,8 @@ defmodule Cadence.Data.ReplayTest do
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Platform.OperationalEvents
 
-  alias Cadence.Control.Replay.Store, as: ReplayStore
   alias Cadence.Data.Replay
+  alias Cadence.Data.Replay.Store, as: ReplayStore
   alias Cadence.Platform.Jobs
   alias Cadence.ReplayDiff
   use Cadence.DataCase, async: false
@@ -29,7 +29,7 @@ defmodule Cadence.Data.ReplayTest do
   alias Cadence.Telemetry.CurrentValueStore.Postgres.TelemetryLatestValueRow
   alias Cadence.Telemetry.SampleRecords.TelemetrySampleRow
 
-  alias Cadence.Control.Replay.Store.{
+  alias Cadence.Data.Replay.Store.{
     ReplayDispatchDecisionRow,
     ReplayDispatchWorkItemRow,
     ReplayManagedActionRequestRow,

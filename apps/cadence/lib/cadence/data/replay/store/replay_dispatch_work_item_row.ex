@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Replay.Store.ReplayDispatchWorkItemRow do
+defmodule Cadence.Data.Replay.Store.ReplayDispatchWorkItemRow do
   @moduledoc false
 
   use Ecto.Schema

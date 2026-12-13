@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Replay.Store.ReplayTelemetrySampleRow do
+defmodule Cadence.Data.Replay.Store.ReplayTelemetrySampleRow do
   @moduledoc false
 
   use Ecto.Schema

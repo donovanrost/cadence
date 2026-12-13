@@ -113,7 +113,7 @@ defmodule Cadence.Platform.Architecture.LegacyRowLedger do
     {["lib/cadence/control/contacts/store/"], @control_contacts_context},
     {["lib/cadence/control/replay/store/"],
      [
-       "lib/cadence/control/replay/store.ex",
+       "lib/cadence/data/replay/store.ex",
        "lib/cadence/control/replay/store/",
        "lib/cadence/data/replay.ex"
      ]},

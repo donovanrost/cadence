@@ -14,7 +14,7 @@ defmodule Cadence.Data.Replay do
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
 
-  alias Cadence.Control.Replay.Store.{
+  alias Cadence.Data.Replay.Store.{
     ReplayDispatchDecisionRow,
     ReplayDispatchWorkItemRow,
     ReplayManagedActionRequestRow,

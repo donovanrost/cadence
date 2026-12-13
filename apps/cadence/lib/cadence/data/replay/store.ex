@@ -1,11 +1,11 @@
-defmodule Cadence.Control.Replay.Store do
+defmodule Cadence.Data.Replay.Store do
   @moduledoc """
-  Control-plane persistence and query boundary for replay runs and outputs.
+  Persistence and query boundary for replay runs and their outputs.
   """
 
   import Ecto.Query
 
-  alias Cadence.Control.Replay.Store.{
+  alias Cadence.Data.Replay.Store.{
     ReplayManagedActionRequestRow,
     ReplayManagedCapabilityRecordRow,
     ReplayManagedTimerEventRow,

@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Replay.Store.ReplayManagedTimerEventRow do
+defmodule Cadence.Data.Replay.Store.ReplayManagedTimerEventRow do
   @moduledoc false
 
   use Ecto.Schema

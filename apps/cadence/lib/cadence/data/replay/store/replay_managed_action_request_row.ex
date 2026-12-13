@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Replay.Store.ReplayManagedActionRequestRow do
+defmodule Cadence.Data.Replay.Store.ReplayManagedActionRequestRow do
   @moduledoc false
 
   use Ecto.Schema
