@@ -7,7 +7,7 @@ Status: DONE
 - **Skeletons and wiring** for `cadence_boundary`, `cadence_semantics`, `cadence_capabilities`, `cadence_flight_types`: `mix.exs`, committed `mix.lock`, `.formatter.exs`, `.gitignore`, `test/test_helper.exs`, `test/support/unit_case.ex`, `lib/.gitkeep` (L2b-d delete it with their first file); deps in `apps/cadence` (all four), `apps/cadence_web` (boundary, capabilities, flight types), `apps/cadence_simulator` (boundary, capabilities), `cadence_catalog` (boundary); root `@child_apps` and `child_path/1`; CI `test-packages` steps; `.dockerignore`; ingress-benchmark Dockerfile (boundary and capabilities, the two the simulator needs); dev reloadable apps; README list.
 - **cadence_boundary**: `Cadence.Boundary.{Ids, ContractNormalization, Fingerprint, SecretMetadata, ContentBasis}`. Moved by `planes/scripts/L2a/moves.txt` (252 files rewritten), then `planes/scripts/L2a/relocate.sh` (`git mv` into the package, MAP rows dropped), in separate commits. `Catalog.Ids` deleted; its 4 callers use `Boundary.Ids`. `JSONBoundary` is `Cadence.Platform.JSONBoundary` (and its test moved with it).
 - **LibraryPurity** (`Cadence.Platform.Architecture.LibraryPurity`, called from `mix cadence.architecture.check`, 8 tests): see DEC-L2a-4.
-- `git diff --shortstat planes/integration...HEAD`: SHORTSTAT
+- `git diff --shortstat planes/integration...HEAD`: 305 files changed, 1311 insertions(+), 430 deletions(-)
 
 ## Wrong-way edges fixed
 23 removed from the baseline (the DAG's 23): 16 `-> Ids`, `DataSource -> SecretMetadata`, `SourceCapabilities` and `SourceWatermark -> ContractNormalization`, `SourceHealthEvent` and `SourceWatermarkEvent -> Fingerprint`, `DeploymentStatus -> Jobs.Job`, `Facts -> EventBus` (the last two by re-homing to control and management; the rest because the targets are libraries now).
@@ -16,7 +16,7 @@ Status: DONE
 All 46 per the design table (4.5), no verdict changed. Only `SourceHealthEvent` and `SourceWatermarkEvent` are held at `library`/C7 until EV lands (DEC-L2a-1). `JSONBoundary` is node L2a, layer platform. `Applications.Status` is `reads` (R1).
 
 ## Gate
-`planes/gate backend`: GATE_RESULT
+`planes/gate backend`: every step green: format, compile `--force -W` (all 11 projects), workspace.check, extensions check, architecture check (0 new edges, 0 stale, library purity 0), dev scripts, and test-file compile in every app and package. The first full run failed `credo --strict` on one nested-module alias in the new test; fixed, and `credo --strict` then exits 0 (re-run alone, not the whole gate).
 
 ## Targeted tests
 - `packages/cadence_boundary`: 4 passed (`ids_test`); `packages/cadence_catalog`: 89 passed (includes the moved `content_basis_test`); the three other new packages have no tests yet (`mix test` runs, no tests).
