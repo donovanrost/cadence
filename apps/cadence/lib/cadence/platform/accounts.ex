@@ -26,7 +26,7 @@ defmodule Cadence.Platform.Accounts do
 
   alias Cadence.Platform.Notifications.Notification
   alias Cadence.Platform.Organizations
-  alias Cadence.Platform.Organizations
+  alias Cadence.Platform.Organizations.OrganizationRow
   alias Cadence.Platform.Repo
 
   @default_invitation_ttl_seconds 604_800
@@ -131,26 +131,24 @@ defmodule Cadence.Platform.Accounts do
           }
         ]
   def list_user_memberships(user_id) when is_binary(user_id) do
-    rows =
-      OrganizationMembershipRow
-      |> where(
-        [membership_row],
-        membership_row.user_id == ^user_id and
-          membership_row.lifecycle_state == ^Atom.to_string(:active)
-      )
-      |> Repo.all()
-
-    organizations =
-      rows
-      |> Enum.map(& &1.organization_id)
-      |> Organizations.list_organizations_by_ids()
-
-    by_id = Map.new(organizations, &{&1.organization_id, &1})
-
-    for row <- rows, organization = by_id[row.organization_id] do
-      %{membership: OrganizationMembershipRow.to_domain(row), organization: organization}
-    end
-    |> Enum.sort_by(& &1.organization.display_name)
+    OrganizationMembershipRow
+    |> where(
+      [membership_row],
+      membership_row.user_id == ^user_id and
+        membership_row.lifecycle_state == ^Atom.to_string(:active)
+    )
+    |> join(:inner, [membership_row], organization_row in OrganizationRow,
+      on: membership_row.organization_id == organization_row.organization_id
+    )
+    |> order_by([_membership_row, organization_row], asc: organization_row.display_name)
+    |> select([membership_row, organization_row], {membership_row, organization_row})
+    |> Repo.all()
+    |> Enum.map(fn {membership_row, organization_row} ->
+      %{
+        membership: OrganizationMembershipRow.to_domain(membership_row),
+        organization: OrganizationRow.to_domain(organization_row)
+      }
+    end)
   end
 
   @spec fetch_user_membership(binary(), binary()) ::

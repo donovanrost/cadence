@@ -13,7 +13,7 @@ defmodule Cadence.Platform.Accounts.InvitationResponses do
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.OrganizationInvitation
   alias Cadence.Platform.Accounts.{OrganizationInvitationRow, UserRow}
-  alias Cadence.Platform.Organizations
+  alias Cadence.Platform.Organizations.OrganizationRow
   alias Cadence.Platform.Repo
 
   @type pending :: %{
@@ -32,6 +32,7 @@ defmodule Cadence.Platform.Accounts.InvitationResponses do
 
     OrganizationInvitationRow
     |> join(:inner, [i], u in UserRow, on: u.email == i.email)
+    |> join(:inner, [i], o in OrganizationRow, on: o.organization_id == i.organization_id)
     |> join(:left, [i], inviter in UserRow, on: inviter.user_id == i.invited_by_user_id)
     |> where(
       [i, u],
@@ -39,9 +40,9 @@ defmodule Cadence.Platform.Accounts.InvitationResponses do
         i.expires_at > ^now
     )
     |> order_by([i], asc: i.inserted_at, asc: i.organization_invitation_id)
-    |> select([i, _u, inviter], %{
+    |> select([i, _u, o, inviter], %{
       organization_invitation_id: i.organization_invitation_id,
-      organization_id: i.organization_id,
+      organization: %{id: o.organization_id, slug: o.slug, name: o.display_name},
       membership_role: i.membership_role,
       inviter_id: inviter.user_id,
       inviter_name: coalesce(inviter.display_name, inviter.email),
@@ -49,22 +50,12 @@ defmodule Cadence.Platform.Accounts.InvitationResponses do
       expires_at: i.expires_at
     })
     |> Repo.all()
-    |> with_organizations()
     |> Enum.map(fn row ->
       row
       |> Map.put(:invited_by, row.inviter_id && %{name: row.inviter_name})
-      |> Map.drop([:inviter_id, :inviter_name, :organization_id])
+      |> Map.drop([:inviter_id, :inviter_name])
       |> Map.update!(:invited_at, &to_utc/1)
     end)
-  end
-
-  defp with_organizations(rows) do
-    organizations =
-      rows |> Enum.map(& &1.organization_id) |> Enum.uniq() |> Organizations.summaries()
-
-    for row <- rows, organization = organizations[row.organization_id] do
-      Map.put(row, :organization, organization)
-    end
   end
 
   @doc """

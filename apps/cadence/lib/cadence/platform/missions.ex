@@ -11,8 +11,6 @@ defmodule Cadence.Platform.Missions do
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Repo
 
-  @organization_chunk 50
-
   @spec persist_mission(Mission.t()) :: {:ok, Mission.t()} | {:error, term()}
   def persist_mission(%Mission{} = mission) do
     with {:ok, _organization} <- Organizations.fetch_organization(mission.organization_id) do
@@ -110,80 +108,5 @@ defmodule Cadence.Platform.Missions do
       |> Repo.all()
 
     %{total: Repo.aggregate(query, :count, :mission_id), items: items}
-  end
-
-  @doc "Mission counts per organization: `%{organization_id => count}`."
-  @spec counts_by_organization([binary()]) :: %{binary() => non_neg_integer()}
-  def counts_by_organization(organization_ids) do
-    MissionRow
-    |> where([m], m.organization_id in ^organization_ids)
-    |> group_by([m], m.organization_id)
-    |> select([m], {m.organization_id, count()})
-    |> Repo.all()
-    |> Map.new()
-  end
-
-  @doc "An organization's missions by name, as `%{id, name, slug, created_at}`."
-  @spec listing(binary(), pos_integer()) :: [map()]
-  def listing(organization_id, limit) do
-    MissionRow
-    |> where([m], m.organization_id == ^organization_id)
-    |> order_by([m], asc: m.display_name)
-    |> limit(^limit)
-    |> Repo.all()
-    |> Enum.map(
-      &%{id: &1.mission_id, name: &1.display_name, slug: &1.slug, created_at: &1.inserted_at}
-    )
-  end
-
-  @doc "Every mission with its organization, by organization then mission slug, up to `limit`."
-  @spec listing_with_organizations(pos_integer()) :: [map()]
-  def listing_with_organizations(limit), do: collect_with_organizations([], nil, limit)
-
-  # Walks organizations in slug order, a chunk at a time, so the work stays bounded by `limit`.
-  defp collect_with_organizations(acc, after_id, limit) do
-    case Organizations.search(nil, after_id, @organization_chunk) do
-      [] ->
-        acc
-
-      organizations ->
-        found = acc ++ missions_of(organizations)
-
-        if length(found) >= limit or length(organizations) < @organization_chunk do
-          Enum.take(found, limit)
-        else
-          collect_with_organizations(found, List.last(organizations).id, limit)
-        end
-    end
-  end
-
-  defp missions_of(organizations) do
-    by_organization =
-      MissionRow
-      |> where([m], m.organization_id in ^Enum.map(organizations, & &1.id))
-      |> order_by([m], asc: m.slug)
-      |> Repo.all()
-      |> Enum.group_by(& &1.organization_id)
-
-    Enum.flat_map(organizations, fn o ->
-      by_organization
-      |> Map.get(o.id, [])
-      |> Enum.map(fn m ->
-        %{
-          organization: %{id: o.id, name: o.name, slug: o.slug},
-          mission: %{id: m.mission_id, name: m.display_name, slug: m.slug}
-        }
-      end)
-    end)
-  end
-
-  @doc "`%{mission_id => display_name}` for the given ids."
-  @spec display_names([binary()]) :: %{binary() => binary()}
-  def display_names(mission_ids) do
-    MissionRow
-    |> where([m], m.mission_id in ^mission_ids)
-    |> select([m], {m.mission_id, m.display_name})
-    |> Repo.all()
-    |> Map.new()
   end
 end
