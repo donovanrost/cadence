@@ -186,3 +186,6 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 
 ## DEC-RN-2: Name-matched module strings were fixed by hand (RN)
 - `Contacts.ContactStartFailure` recognised failing children by `"Cadence." <> "Runtime.TransportRuntime"` style suffixes; they now read `Data.Runtime.*`. Test fixtures in `LayerTest` and `BaselineTest` that used `Cadence.Runtime.*` as a fake legacy name now use `Cadence.Commanding.*` (a `Cadence.Data.*` name is classified, so it no longer stands for "unplaced").
+
+## DEC-ORCH-10: Full suites only after the whole DAG (user, 2026-12-13)
+- MS1 closed on the local gate (26/26 green at ce753af95). The user wants the full suites and CI run once the DAG is complete, not at each milestone. MS2 likewise closes on the local gate; the full Elixir suites, CI and e2e run at the end (MS3).
