@@ -14,9 +14,9 @@ defmodule Cadence.Reads.CatalogRollout do
   Callers authorize first.
   """
 
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Catalog
   alias Cadence.Management.Spacecraft
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Management.SpacecraftTypes
 
   @spec load(binary(), binary(), binary()) :: {:ok, map()} | {:error, :catalog_revision_not_found}
@@ -115,7 +115,7 @@ defmodule Cadence.Reads.CatalogRollout do
 
   defp configured(organization_id, mission_id) do
     organization_id
-    |> Drafts.catalog_usage_entries(mission_id)
+    |> SpacecraftDrafts.catalog_usage_entries(mission_id)
     |> Map.new(&{&1.spacecraft_id, &1.catalog_revision_id})
   end
 end

@@ -9,7 +9,7 @@ defmodule Cadence.Reads.ConfigRevisionEvents do
   merges these in when asked (`config_revisions: true`). They're mission-wide: no spacecraft.
   """
 
-  alias Cadence.Management.Configuration.Status
+  alias Cadence.Management.Configuration
   alias Cadence.Reads.MissionEvents.Entry
 
   @page 200
@@ -35,7 +35,7 @@ defmodule Cadence.Reads.ConfigRevisionEvents do
   @doc "One applied revision's entry by its number (a Timeline permalink), else `:error`."
   @spec entry_for(binary(), binary(), pos_integer()) :: {:ok, Entry.t()} | :error
   def entry_for(organization_id, mission_id, number) when is_integer(number) and number > 0 do
-    case Status.list_revisions(organization_id, mission_id, limit: 1, before: number + 1) do
+    case Configuration.list_revisions(organization_id, mission_id, limit: 1, before: number + 1) do
       [%{revision: ^number, applied_at: %DateTime{}} = revision] ->
         if to_string(revision.kind) == "baseline",
           do: :error,
@@ -63,7 +63,7 @@ defmodule Cadence.Reads.ConfigRevisionEvents do
   defp revisions(_org, _mission, _from, _before, 0), do: []
 
   defp revisions(org, mission, from, before, pages) do
-    page = Status.list_revisions(org, mission, limit: @page, before: before)
+    page = Configuration.list_revisions(org, mission, limit: @page, before: before)
     oldest = List.last(page)
 
     if length(page) < @page or reaches_back?(oldest, from),

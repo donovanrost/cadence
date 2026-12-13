@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Applications.SpacecraftConfiguration.CatalogAuthority do
+defmodule Cadence.Management.CatalogAuthority do
   @moduledoc """
   One writer for a spacecraft's catalog (DECISIONS #65). While a spacecraft's profile (with its
   overrides) names a catalog revision, that is the catalog: the spacecraft's configuration
@@ -11,9 +11,9 @@ defmodule Cadence.Management.Applications.SpacecraftConfiguration.CatalogAuthori
   them; nothing re-points them silently.
   """
 
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.Spacecraft.SpacecraftStore.Overrides
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Effective
   alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
@@ -92,7 +92,7 @@ defmodule Cadence.Management.Applications.SpacecraftConfiguration.CatalogAuthori
   def mismatches(org, mission_id) do
     configured =
       org
-      |> Drafts.catalog_usage_entries(mission_id)
+      |> SpacecraftDrafts.catalog_usage_entries(mission_id)
       |> Map.new(&{&1.spacecraft_id, &1.catalog_revision_id})
 
     ids = Map.keys(configured)

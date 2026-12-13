@@ -6,8 +6,9 @@ defmodule Cadence.Management.Applications.Registry do
   never converts operator-controlled input into atoms.
   """
 
+  alias Cadence.Management.Applications.Contracts.ApplicationDefinition
+
   alias Cadence.Management.Applications.{
-    ApplicationDefinition,
     ResourceClaimDefinition,
     ResourceContract,
     TelemetryDecom

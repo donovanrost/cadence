@@ -2,7 +2,7 @@ defmodule Cadence.Management.Applications.ApplicationInstallation.LifecycleEvent
   @moduledoc "Append-only history for installation lifecycle and application-version changes."
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Management.Applications.ApplicationInstallation
+  alias Cadence.Management.Applications.Contracts.ApplicationInstallation
 
   @type event_type ::
           :installed

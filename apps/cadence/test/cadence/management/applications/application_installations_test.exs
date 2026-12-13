@@ -1,7 +1,8 @@
 defmodule Cadence.Management.Applications.ApplicationInstallationsTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Management.Applications.{ApplicationInstallations, ConsoleContext}
+  alias Cadence.Management.Applications.ApplicationInstallations
+  alias Cadence.Management.Applications.Contracts.ConsoleContext
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
   alias Cadence.Management.Spacecraft

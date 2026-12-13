@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Applications.SpacecraftConfiguration.AssignmentRow do
+defmodule Cadence.Management.SpacecraftAssignments.AssignmentRow do
   @moduledoc false
   use Ecto.Schema
 

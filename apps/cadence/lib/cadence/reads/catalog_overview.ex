@@ -9,10 +9,10 @@ defmodule Cadence.Reads.CatalogOverview do
   revision diff are not produced by the importers yet, so they are `nil`.
   """
 
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.Contracts.{Artifact, ImportRun, Revision}
   alias Cadence.Management.MissionModels
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Reads.Catalog.{Requesters, RevisionBase}
   alias Cadence.Reads.CatalogDiff
 
@@ -346,7 +346,7 @@ defmodule Cadence.Reads.CatalogOverview do
 
   defp usage_by_revision(organization_id, mission_id) do
     organization_id
-    |> Drafts.catalog_usage_entries(mission_id)
+    |> SpacecraftDrafts.catalog_usage_entries(mission_id)
     |> Enum.frequencies_by(& &1.catalog_revision_id)
   end
 

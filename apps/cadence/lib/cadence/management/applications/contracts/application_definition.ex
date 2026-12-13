@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Applications.ApplicationDefinition do
+defmodule Cadence.Management.Applications.Contracts.ApplicationDefinition do
   @moduledoc """
   Versioned product definition for an operator-facing Cadence application.
 

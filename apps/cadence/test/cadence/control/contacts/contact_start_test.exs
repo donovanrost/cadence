@@ -18,7 +18,7 @@ defmodule Cadence.Control.Contacts.ContactStartTest do
   alias Cadence.Management.Applications.TelemetryDecomFixtures
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
   alias Cadence.Management.Governance
-  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.Contacts.ListenerOverlap

@@ -13,7 +13,7 @@ defmodule Cadence.Reads.ProfileRouting do
   """
 
   alias Cadence.Management.Comms
-  alias Cadence.Management.Configuration.Ledger
+  alias Cadence.Management.Configuration
   alias Cadence.Management.GroundStations
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
@@ -176,7 +176,7 @@ defmodule Cadence.Reads.ProfileRouting do
     key = String.replace(path, ".", "/")
 
     mission_id
-    |> Ledger.entity_entries("spacecraft_override", spacecraft_id)
+    |> Configuration.entity_entries("spacecraft_override", spacecraft_id)
     |> Enum.find(
       &(key in &1.paths or Enum.any?(&1.paths, fn p -> String.starts_with?(p, key <> ".") end))
     )

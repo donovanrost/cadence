@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Configuration.Access do
+defmodule Cadence.Management.ConfigurationAccess do
   @moduledoc """
   Authorization for mission change sets.
 

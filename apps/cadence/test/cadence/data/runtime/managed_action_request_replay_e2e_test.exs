@@ -27,7 +27,7 @@ defmodule Cadence.Data.Runtime.ManagedActionRequestReplayE2ETest do
   alias Cadence.Data.Runtime.ManagedRecords.{ManagedActionRequestRow, ManagedCapabilityRecordRow}
   alias Cadence.Data.Runtime.{PartitionKey, PartitionOwner}
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.ReplayId
   alias CCSDS.Core.SDUOctets

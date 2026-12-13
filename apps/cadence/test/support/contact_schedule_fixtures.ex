@@ -7,7 +7,7 @@ defmodule Cadence.ContactScheduleFixtures do
   alias Cadence.Management.Providers
   alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.Contracts.User

@@ -13,11 +13,11 @@ defmodule Cadence.Management.Configuration.SwitchOwnerTest do
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Platform.Missions
 
   setup do
@@ -90,7 +90,7 @@ defmodule Cadence.Management.Configuration.SwitchOwnerTest do
     assert {:ok, _} = save(c, %{})
     assert %{"telemetry_enabled" => true} = latest(c)
 
-    token = Drafts.snapshot(c.mission, c.craft).token
+    token = SpacecraftDrafts.snapshot(c.mission, c.craft).token
     assert {:ok, request} = Review.request_many(c.scope, c.mission.mission_id, %{id => token})
     {:ok, approved} = Activations.fetch_approved(request.activation_request_id)
     assert {:ok, %{status: :succeeded}} = ControlActivations.execute(approved)
@@ -107,7 +107,7 @@ defmodule Cadence.Management.Configuration.SwitchOwnerTest do
     # The save authorizes (reading the spacecraft) BEFORE it takes the configuration lock. A change
     # set landing in between is simulated right after the lock is granted: the save must store the
     # row's switch as it is under the lock, not the earlier read (api-ops R1).
-    lock_key = key(Cadence.Management.Applications.ConfigurationLock, c.org, c.mission.mission_id)
+    lock_key = key(Cadence.Management.ConfigurationLock, c.org, c.mission.mission_id)
     handler = "switch-owner-race-#{System.unique_integer([:positive])}"
     config = %{pid: self(), key: lock_key, c: c}
 
@@ -135,7 +135,7 @@ defmodule Cadence.Management.Configuration.SwitchOwnerTest do
     # before the lock. The save stores what the row says under the lock, and its checks compare
     # with that same row (api-ops' review of (B): comparing with the authorize read refused it).
     switches_on(c)
-    lock_key = key(Cadence.Management.Applications.ConfigurationLock, c.org, c.mission.mission_id)
+    lock_key = key(Cadence.Management.ConfigurationLock, c.org, c.mission.mission_id)
     handler = "switch-owner-off-#{System.unique_integer([:positive])}"
     config = %{pid: self(), key: lock_key, c: c}
 
@@ -180,7 +180,7 @@ defmodule Cadence.Management.Configuration.SwitchOwnerTest do
     id = c.craft.spacecraft_id
     switches_on(c)
     assert {:ok, _} = save(c, %{})
-    token = Drafts.snapshot(c.mission, c.craft).token
+    token = SpacecraftDrafts.snapshot(c.mission, c.craft).token
     {:ok, request} = Review.request_many(c.scope, c.mission.mission_id, %{id => token})
     {:ok, approved} = Activations.fetch_approved(request.activation_request_id)
     {:ok, %{status: :succeeded}} = ControlActivations.execute(approved)
@@ -253,15 +253,22 @@ defmodule Cadence.Management.Configuration.SwitchOwnerTest do
   end
 
   defp save(c, switches) do
-    current = Drafts.snapshot(c.mission, c.craft)
+    current = SpacecraftDrafts.snapshot(c.mission, c.craft)
 
     document =
       ConfigurationInput.empty()
       |> Map.merge(%{"catalog_revision_id" => c.catalog, "handled_apids" => [42]})
       |> Map.merge(switches)
 
-    Drafts.save(c.scope, c.mission.mission_id, c.craft.spacecraft_id, current.token, document)
+    SpacecraftDrafts.save(
+      c.scope,
+      c.mission.mission_id,
+      c.craft.spacecraft_id,
+      current.token,
+      document
+    )
   end
 
-  defp latest(c), do: Drafts.latest(c.org, c.mission.mission_id, c.craft.spacecraft_id).document
+  defp latest(c),
+    do: SpacecraftDrafts.latest(c.org, c.mission.mission_id, c.craft.spacecraft_id).document
 end

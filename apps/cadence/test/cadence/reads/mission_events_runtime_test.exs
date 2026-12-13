@@ -20,7 +20,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
   alias Cadence.Data.Runtime
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.Contacts.Contracts.Path
-  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Repo

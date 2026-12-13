@@ -23,11 +23,11 @@ defmodule Cadence.Control.Configuration.MonitoringGeneration do
 
   alias Cadence.Control.Configuration.{AuthoredVersions, Generation}
   alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Assignments
   alias Cadence.Management.{AuthoredHead, AuthoredLayer}
   alias Cadence.Management.Catalog
   alias Cadence.Management.MissionModels
   alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.SpacecraftAssignments
   alias Cadence.Platform.Missions
 
   @spec build(map()) :: {:ok, nil | map()} | {:error, term()}
@@ -186,7 +186,7 @@ defmodule Cadence.Control.Configuration.MonitoringGeneration do
 
     rows =
       org
-      |> Assignments.fetch_many(
+      |> SpacecraftAssignments.fetch_many(
         mission_id,
         on_heads
         |> Map.values()

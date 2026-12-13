@@ -24,7 +24,7 @@ defmodule Cadence.OperationalEventsFixtures do
   alias Cadence.Data.SourceHealth.Contracts.SourceHealthEvent
   alias Cadence.Data.SourceState.Contracts.SourceStateEvents
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermarkEvent
-  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Telemetry.PacketDefinition

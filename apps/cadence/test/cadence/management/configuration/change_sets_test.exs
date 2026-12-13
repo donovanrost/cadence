@@ -4,7 +4,8 @@ defmodule Cadence.Management.Configuration.ChangeSetsTest do
   import Cadence.ConfigurationFixtures
 
   alias Cadence.Control.Configuration
-  alias Cadence.Management.Configuration.{Access, ChangeSetStore, Ledger, Submission}
+  alias Cadence.Management.Configuration.{ChangeSetStore, Ledger, Submission}
+  alias Cadence.Management.ConfigurationAccess
   alias Cadence.Management.GroundStations.Contracts.GroundStation
   alias Cadence.Management.GroundStations.{GroundStationRow, GroundStationStore}
   alias Cadence.Platform.Auth
@@ -453,7 +454,7 @@ defmodule Cadence.Management.Configuration.ChangeSetsTest do
       {:ok, before} = ChangeSetStore.fetch(ctx.mission, staged.change_set_id)
       # #261: landed/2 takes what this request wrote (its revision id, chosen before the apply).
       proof = %{
-        actor: Access.actor(alice),
+        actor: ConfigurationAccess.actor(alice),
         act: :submit,
         version: before.version + 1,
         reason: params(staged).reason,
@@ -514,12 +515,12 @@ defmodule Cadence.Management.Configuration.ChangeSetsTest do
     end
 
     test "permissions list the config capabilities", %{alice: alice, org: org, mission: mission} do
-      assert {:ok, permissions} = Access.permissions(alice, mission)
+      assert {:ok, permissions} = ConfigurationAccess.permissions(alice, mission)
       assert "config.stage" in permissions
       refute "config.discard_any" in permissions
 
       admin = member_scope(org, :organization_admin)
-      assert {:ok, admin_permissions} = Access.permissions(admin, mission)
+      assert {:ok, admin_permissions} = ConfigurationAccess.permissions(admin, mission)
       assert "config.discard_any" in admin_permissions
     end
   end

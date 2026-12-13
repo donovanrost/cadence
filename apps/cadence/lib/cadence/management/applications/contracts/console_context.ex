@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Applications.ConsoleContext do
+defmodule Cadence.Management.Applications.Contracts.ConsoleContext do
   @moduledoc """
   Bounded resource context the console supplies for an application request: the organization, user, admin, mission or
   spacecraft the request is placed at.

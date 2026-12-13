@@ -13,16 +13,20 @@ defmodule Cadence.Management.Applications.PacketBindings do
   import Ecto.Query
 
   alias Cadence.Management.Applications.{
-    ApplicationDefinition,
-    ApplicationInstallation,
     ApplicationInstallations,
-    ConfigurationLock,
-    ConsoleContext,
     PacketBinding,
     PacketBindingConfiguration,
     PacketBindingResource,
     Registry
   }
+
+  alias Cadence.Management.Applications.Contracts.{
+    ApplicationDefinition,
+    ApplicationInstallation,
+    ConsoleContext
+  }
+
+  alias Cadence.Management.ConfigurationLock
 
   alias Cadence.Capability.PacketInputDefinition
 
@@ -31,7 +35,7 @@ defmodule Cadence.Management.Applications.PacketBindings do
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.Contracts.Revision
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.TelemetryProjection
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ContentHash

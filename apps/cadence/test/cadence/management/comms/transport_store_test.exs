@@ -10,7 +10,7 @@ defmodule Cadence.Management.Comms.TransportStoreTest do
   alias Cadence.Management.Comms.Transports
   alias Cadence.Management.Comms.TransportStore
   alias Cadence.Management.Contacts
-  alias Cadence.Management.Extensions.Presentation.ConfigurationDefinition
+  alias Cadence.Management.Extensions.Contracts.ConfigurationDefinition
   alias Cadence.Management.ProviderAudit
   alias Cadence.Management.Providers
   alias Cadence.Management.Providers.Contracts.MissionProvider

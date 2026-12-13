@@ -3,12 +3,12 @@ defmodule Cadence.Reads.Spacecraft.ConfigurationCatalogs do
 
   import Ecto.Query
 
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts, as: ConfigurationDrafts
-  alias Cadence.Management.Applications.TelemetryDecom
+  alias Cadence.Management.Applications
   alias Cadence.Management.Catalog.DatabaseRow
   alias Cadence.Management.Catalog.RevisionRow, as: CatalogRevisionRow
   alias Cadence.Management.MissionModels.RevisionRow, as: ModelRevisionRow
   alias Cadence.Management.MissionModels.RuntimePlanRow
+  alias Cadence.Management.SpacecraftDrafts, as: ConfigurationDrafts
   alias Cadence.Platform.Repo
 
   @doc "Bounded catalog summaries for the setup form, the selected ones first."
@@ -82,7 +82,7 @@ defmodule Cadence.Reads.Spacecraft.ConfigurationCatalogs do
            ConfigurationDrafts.authorize(scope, mission_id, spacecraft_id),
          true <- is_binary(catalog_id) and byte_size(catalog_id) in 1..255,
          {:ok, %{rows: rows}} <-
-           TelemetryDecom.list_revision_apid_rows(
+           Applications.list_revision_apid_rows(
              scope.organization_id,
              mission_id,
              catalog_id

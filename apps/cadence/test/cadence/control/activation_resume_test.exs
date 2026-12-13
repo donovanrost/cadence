@@ -12,9 +12,9 @@ defmodule Cadence.Control.ActivationResumeTest do
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Platform.Missions
   alias Cadence.Platform.OperationalEvents.EventRow
   alias Cadence.Reads.ActivationApplyAttention, as: ApplyAttention
@@ -225,7 +225,7 @@ defmodule Cadence.Control.ActivationResumeTest do
   end
 
   defp save(c, craft) do
-    current = Drafts.snapshot(c.mission, craft)
+    current = SpacecraftDrafts.snapshot(c.mission, craft)
 
     document =
       Map.merge(ConfigurationInput.empty(), %{
@@ -235,7 +235,9 @@ defmodule Cadence.Control.ActivationResumeTest do
         "handled_apids" => [42]
       })
 
-    assert {:ok, _} = Drafts.save(c.scope, @mid, craft.spacecraft_id, current.token, document)
-    Drafts.snapshot(c.mission, craft).token
+    assert {:ok, _} =
+             SpacecraftDrafts.save(c.scope, @mid, craft.spacecraft_id, current.token, document)
+
+    SpacecraftDrafts.snapshot(c.mission, craft).token
   end
 end

@@ -10,7 +10,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressTest do
   alias Cadence.Data.Telemetry.CurrentValueStore.Postgres.TelemetryLatestValueRow
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.EventBus
   alias Cadence.Telemetry.PacketDefinition

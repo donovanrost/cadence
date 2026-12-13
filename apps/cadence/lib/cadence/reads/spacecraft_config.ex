@@ -15,10 +15,10 @@ defmodule Cadence.Reads.SpacecraftConfig do
   Callers authorize first.
   """
 
-  alias Cadence.Management.Applications.SpacecraftConfiguration.{CatalogAuthority, Drafts}
   alias Cadence.Management.Catalog
+  alias Cadence.Management.{CatalogAuthority, SpacecraftDrafts}
   alias Cadence.Management.Comms
-  alias Cadence.Management.Configuration.{ChangeSetStore, Status}
+  alias Cadence.Management.Configuration
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Spacecraft
@@ -88,7 +88,7 @@ defmodule Cadence.Reads.SpacecraftConfig do
   defp catalog_ids(scope, craft) do
     running =
       scope.organization_id
-      |> Drafts.catalog_usage_entries(scope.mission_id)
+      |> SpacecraftDrafts.catalog_usage_entries(scope.mission_id)
       |> Enum.find_value(&(&1.spacecraft_id == craft.spacecraft_id && &1.catalog_revision_id))
 
     %{running: running, profile: CatalogAuthority.effective(scope, craft)}
@@ -191,8 +191,8 @@ defmodule Cadence.Reads.SpacecraftConfig do
   # The mission's one open or in-review change set, when any of its changes touches this
   # spacecraft or its profile. Changes are `/config/change-sets/:id`'s, plus `via`.
   defp pending(mission, spacecraft_id, profile_id) do
-    with %{change_set_id: id} <- ChangeSetStore.active(mission),
-         {:ok, set} <- Status.change_set(mission, id),
+    with %{change_set_id: id} <- Configuration.active_change_set(mission),
+         {:ok, set} <- Configuration.change_set(mission, id),
          [_ | _] = changes <- touching(set.changes, spacecraft_id, profile_id) do
       [
         %{
@@ -224,13 +224,13 @@ defmodule Cadence.Reads.SpacecraftConfig do
   # `/config/revisions/:n`'s shape (labelled), with only this spacecraft's entries, plus `via`.
   defp recent_revisions(org, mission, spacecraft_id) do
     @entity_kinds
-    |> Enum.flat_map(&Status.entity_history(mission, &1, spacecraft_id))
+    |> Enum.flat_map(&Configuration.entity_history(mission, &1, spacecraft_id))
     |> Enum.map(& &1.revision)
     |> Enum.uniq()
     |> Enum.sort(:desc)
     |> Enum.take(@recent)
     |> Enum.flat_map(fn number ->
-      case Status.get_revision(org, mission, number) do
+      case Configuration.get_revision(org, mission, number) do
         {:ok, revision} -> [own_entries(org, mission, revision, spacecraft_id)]
         _missing -> []
       end

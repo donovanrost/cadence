@@ -5,7 +5,7 @@ defmodule Cadence.Management.SourceEndpoints.SourceEndpointRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OrganizationScope
 

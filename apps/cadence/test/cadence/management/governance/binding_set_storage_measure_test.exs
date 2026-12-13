@@ -20,9 +20,9 @@ defmodule Cadence.Management.Governance.BindingSetStorageMeasureTest do
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Platform.Missions
 
   @tables ~w(governed_binding_sets governed_capability_instances governed_binding_rules
@@ -150,7 +150,7 @@ defmodule Cadence.Management.Governance.BindingSetStorageMeasureTest do
   end
 
   defp save(mission, scope, revision, craft, commanding) do
-    current = Drafts.snapshot(mission, craft)
+    current = SpacecraftDrafts.snapshot(mission, craft)
 
     document =
       Map.merge(ConfigurationInput.empty(), %{
@@ -169,8 +169,14 @@ defmodule Cadence.Management.Governance.BindingSetStorageMeasureTest do
       )
 
     {:ok, _} =
-      Drafts.save(scope, mission.mission_id, craft.spacecraft_id, current.token, document)
+      SpacecraftDrafts.save(
+        scope,
+        mission.mission_id,
+        craft.spacecraft_id,
+        current.token,
+        document
+      )
 
-    Drafts.snapshot(mission, craft).token
+    SpacecraftDrafts.snapshot(mission, craft).token
   end
 end

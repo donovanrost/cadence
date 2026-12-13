@@ -16,11 +16,11 @@ defmodule Cadence.Management.Configuration.ChangeSetReviewRecordTest do
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Configuration.{ChangeSetStore, ReviewRecord, ReviewRow, RevisionRow}
   alias Cadence.Management.Governance.DecisionRecord
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Platform.Missions
 
   setup do
@@ -231,7 +231,7 @@ defmodule Cadence.Management.Configuration.ChangeSetReviewRecordTest do
   end
 
   defp configure(scope, mission, craft, catalog) do
-    current = Drafts.snapshot(mission, craft)
+    current = SpacecraftDrafts.snapshot(mission, craft)
 
     document =
       Map.merge(ConfigurationInput.empty(), %{
@@ -250,9 +250,15 @@ defmodule Cadence.Management.Configuration.ChangeSetReviewRecordTest do
       )
 
     {:ok, _} =
-      Drafts.save(scope, mission.mission_id, craft.spacecraft_id, current.token, document)
+      SpacecraftDrafts.save(
+        scope,
+        mission.mission_id,
+        craft.spacecraft_id,
+        current.token,
+        document
+      )
 
-    token = Drafts.snapshot(mission, craft).token
+    token = SpacecraftDrafts.snapshot(mission, craft).token
 
     {:ok, request} =
       Review.request_many(scope, mission.mission_id, %{craft.spacecraft_id => token})

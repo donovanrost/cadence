@@ -15,7 +15,7 @@ defmodule Cadence.Reads.ConfigLabels do
   """
 
   alias Cadence.Management.Comms.Contracts.ListenerChoice
-  alias Cadence.Management.Configuration.Kinds
+  alias Cadence.Management.Configuration
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema
   alias Cadence.Reads.ConfigKindSchema
@@ -245,7 +245,7 @@ defmodule Cadence.Reads.ConfigLabels do
 
   defp load_names(organization_id, mission_id, kind, ids, items) do
     loaded =
-      case Kinds.fetch(kind) do
+      case Configuration.fetch_kind(kind) do
         {:ok, module} -> module.load(organization_id, mission_id, ids)
         _unknown -> %{}
       end

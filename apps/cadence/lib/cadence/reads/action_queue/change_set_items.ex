@@ -7,7 +7,7 @@ defmodule Cadence.Reads.ActionQueue.ChangeSetItems do
   changes were all withdrawn has nothing staged and raises nothing.
   """
 
-  alias Cadence.Management.Configuration.Status
+  alias Cadence.Management.Configuration
   alias Cadence.Reads.ActionQueue.Item
 
   @stale_after_s 24 * 3_600
@@ -20,10 +20,10 @@ defmodule Cadence.Reads.ActionQueue.ChangeSetItems do
   # everyone who can see Setup. Cedar should decide whether Ops viewers see change-set authors.
   @spec load(binary(), binary(), DateTime.t()) :: [map()]
   def load(organization_id, mission_id, now) do
-    items(Status.current(organization_id, mission_id).change_set, now)
+    items(Configuration.current(organization_id, mission_id).change_set, now)
   end
 
-  @doc "Pure: the item for `change_set` (`Status.current/2`'s view, or nil) at `now`."
+  @doc "Pure: the item for `change_set` (`Configuration.current/2`'s view, or nil) at `now`."
   @spec items(map() | nil, DateTime.t()) :: [map()]
   def items(nil, _now), do: []
 

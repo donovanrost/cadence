@@ -16,11 +16,11 @@ defmodule Cadence.RelayMissionFixture do
   alias Cadence.Data.Runtime.MissionCoordinator
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Platform.Missions
 
   @limited_yaml """
@@ -279,12 +279,18 @@ defmodule Cadence.RelayMissionFixture do
 
     tokens =
       for craft <- crafts, into: %{} do
-        current = Drafts.snapshot(c.mission, craft)
+        current = SpacecraftDrafts.snapshot(c.mission, craft)
 
         {:ok, _} =
-          Drafts.save(c.scope, c.mission.mission_id, craft.spacecraft_id, current.token, document)
+          SpacecraftDrafts.save(
+            c.scope,
+            c.mission.mission_id,
+            craft.spacecraft_id,
+            current.token,
+            document
+          )
 
-        {craft.spacecraft_id, Drafts.snapshot(c.mission, craft).token}
+        {craft.spacecraft_id, SpacecraftDrafts.snapshot(c.mission, craft).token}
       end
 
     {:ok, request} = Review.request_many(c.scope, c.mission.mission_id, tokens)

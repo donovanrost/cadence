@@ -1,0 +1,26 @@
+feature	sink_module	outside_edges	shape	result
+Management.Applications	Applications.SpacecraftConfiguration.Drafts	12	one-module feature (17 functions would crowd the top; no rows of its own)	Management.SpacecraftDrafts
+Management.Applications	Applications.ApplicationInstallations	6	top-module forwards (owns installation rows)	Applications.{install,disable,uninstall,configuration_bases,fetch_installed,list_installations,settings_application_keys}
+Management.Applications	Applications.ConsoleContext	6	Contracts (value type; ApplicationInstallations and ApplicationInputs build it, management cannot call Reads, so the DAG's Reads is not possible)	Applications.Contracts.ConsoleContext
+Management.Applications	Applications.TelemetryDecom	6	top-module forwards	Applications.{activation_applied,application_key,binding_set_id,compile_mission_contribution,list_revision_apid_rows,decom_status}
+Management.Applications	Applications.ConfigurationLock	5	one-module feature (Repo only, no rows)	Management.ConfigurationLock
+Management.Applications	Applications.SpacecraftConfiguration.CatalogAuthority	5	one-module feature (no rows)	Management.CatalogAuthority
+Management.Applications	Applications.SpacecraftConfiguration.Assignments	4	one-module feature with its row (AssignmentRow used only by it)	Management.SpacecraftAssignments
+Management.Applications	Applications.ApplicationDefinition	3	Contracts (struct)	Applications.Contracts.ApplicationDefinition
+Management.Applications	Applications.Registry	2	top-module forwards	Applications.{all_applications,available_for_scope,fetch_available,fetch_application,fetch_application_error}
+Management.Applications	Applications.SpacecraftConfiguration.ApplicationInputs	2	one-module feature (adapter over drafts; no rows)	Management.ApplicationInputs
+Management.Applications	Applications.TelemetryDecom.Config	2	Contracts (struct)	Applications.Contracts.TelemetryDecomConfig
+Management.Applications	Applications.ApplicationInstallation	1	Contracts (struct)	Applications.Contracts.ApplicationInstallation
+Management.Configuration	Configuration.Access	6	one-module feature (Platform authorization, no rows; 4 forwards saved)	Management.ConfigurationAccess
+Management.Configuration	Configuration.Status	5	top-module forwards (read model of change sets; control calls it too)	Configuration.{current,change_set,list_revisions,get_revision,compare,entity_history}
+Management.Configuration	Configuration.ChangeSetStore	4	top-module forwards	Configuration.{active_change_set,fetch_change_set,staged_ops,lock_monitoring_approval}
+Management.Configuration	Configuration.Kinds	4	top-module forwards	Configuration.{fetch_kind,fetch_kind!}
+Management.Configuration	Configuration.Ledger	3	top-module forwards	Configuration.{ensure_head,entity_entries,lock_head}
+Management.Configuration	Configuration.Preview	2	top-module forward and type	Configuration.{preview,preview/0}
+Management.Configuration	Configuration.Staging	2	top-module forwards	Configuration.{prepare_ops,stage}
+Management.Configuration	Configuration.Submission	2	top-module forwards	Configuration.{submit,review,needs_approval?,review_blocked_reason}
+Management.Configuration	Configuration.Editing	1	top-module forwards	Configuration.{discard,rebase,withdraw}
+Management.Configuration	Configuration.Rollback	1	top-module forward	Configuration.plan_rollback
+Management.Configuration	Configuration.GenerationBuilder	0	Z1a port (DEC-ORCH-19): Contracts	Configuration.Contracts.GenerationBuilder
+Management.Extensions	Extensions.Presentation.{ConfigurationDefinition,FieldDefinition,SectionDefinition}	4	Contracts (structs)	Extensions.Contracts.{ConfigurationDefinition,FieldDefinition,SectionDefinition}
+Management.SourceEndpoints	SourceEndpoints.SourceEndpoint	3	Contracts (struct)	SourceEndpoints.Contracts.SourceEndpoint

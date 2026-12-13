@@ -24,7 +24,7 @@ defmodule Cadence.Control.ActivationExecution do
   alias Cadence.Control.Missions.Reconciler
   alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Management.Activations.Contracts.ApprovedActivation
-  alias Cadence.Management.Applications.TelemetryDecom
+  alias Cadence.Management.Applications
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.Governance
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -163,7 +163,7 @@ defmodule Cadence.Control.ActivationExecution do
                |> Keyword.put(:metadata, approved_activation.metadata)
              ),
            :ok <-
-             TelemetryDecom.activation_applied(
+             Applications.decom_activation_applied(
                binding_set,
                applied(approved_activation.metadata),
                fn ->

@@ -9,7 +9,7 @@ defmodule Cadence.Control.ActivationAuthorSeparationTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Control.SpacecraftConfiguration.{Active, Authors, Review}
-  alias Cadence.Management.Applications.SpacecraftConfiguration.{Assignments, Drafts}
+  alias Cadence.Management.{SpacecraftAssignments, SpacecraftDrafts}
 
   alias Cadence.Platform.Missions
 
@@ -157,11 +157,11 @@ defmodule Cadence.Control.ActivationAuthorSeparationTest do
       ids
       |> Enum.map(fn id ->
         row =
-          Assignments.new(c.mission, id, version, ConfigurationInput.empty(), by, %{})
+          SpacecraftAssignments.new(c.mission, id, version, ConfigurationInput.empty(), by, %{})
 
         %{row | configuration_revision_id: "#{id}-v#{version}", application_basis: "x"}
       end)
-      |> Assignments.append()
+      |> SpacecraftAssignments.append()
     end
 
     # Even craft are reviewed at version 2 (both saved), odd ones at version 1 (only A had).
@@ -300,11 +300,11 @@ defmodule Cadence.Control.ActivationAuthorSeparationTest do
   end
 
   defp assign_as!(c, actor) do
-    current = Drafts.latest(c.org, c.mission.mission_id, c.craft.spacecraft_id)
+    current = SpacecraftDrafts.latest(c.org, c.mission.mission_id, c.craft.spacecraft_id)
     evidence = Map.take(current, [:composition_id, :effective_revision_id])
 
     row =
-      Assignments.new(
+      SpacecraftAssignments.new(
         c.mission,
         c.craft.spacecraft_id,
         current.version + 1,
@@ -313,7 +313,7 @@ defmodule Cadence.Control.ActivationAuthorSeparationTest do
         evidence
       )
 
-    Assignments.append([%{row | application_basis: current.application_basis}])
+    SpacecraftAssignments.append([%{row | application_basis: current.application_basis}])
   end
 
   defp count_queries(fun) do
@@ -347,7 +347,7 @@ defmodule Cadence.Control.ActivationAuthorSeparationTest do
   end
 
   defp save(c, scope, craft, apids) do
-    current = Drafts.snapshot(c.mission, craft)
+    current = SpacecraftDrafts.snapshot(c.mission, craft)
 
     document =
       ConfigurationInput.empty()
@@ -362,7 +362,7 @@ defmodule Cadence.Control.ActivationAuthorSeparationTest do
       Fixtures.change_set_switches!(c.org, c.mission.mission_id, craft.spacecraft_id, document)
 
     {:ok, _} =
-      Drafts.save(
+      SpacecraftDrafts.save(
         scope,
         c.mission.mission_id,
         craft.spacecraft_id,
@@ -372,7 +372,7 @@ defmodule Cadence.Control.ActivationAuthorSeparationTest do
   end
 
   defp submit(c, scope, crafts) do
-    tokens = Map.new(crafts, &{&1.spacecraft_id, Drafts.snapshot(c.mission, &1).token})
+    tokens = Map.new(crafts, &{&1.spacecraft_id, SpacecraftDrafts.snapshot(c.mission, &1).token})
     Review.request_many(scope, c.mission.mission_id, tokens)
   end
 

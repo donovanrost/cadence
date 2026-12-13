@@ -6,7 +6,7 @@ defmodule Cadence.Data.Telemetry.ProfilerTest do
   alias Cadence.Data.Telemetry.Profiler
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.Governance
-  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Telemetry.PacketDefinition

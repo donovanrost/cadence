@@ -4,7 +4,8 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
 
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.ActivationGenerations.Receipts
-  alias Cadence.Management.Applications.{ApplicationInstallations, ConsoleContext, PacketBindings}
+  alias Cadence.Management.Applications.{ApplicationInstallations, PacketBindings}
+  alias Cadence.Management.Applications.Contracts.ConsoleContext
   alias Cadence.Management.Catalog
   alias Cadence.Management.Governance
   alias Cadence.Management.Spacecraft.SpacecraftStore
@@ -12,11 +13,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
 
   alias Cadence.Control.SpacecraftConfiguration.Review
 
-  alias Cadence.Management.Applications.SpacecraftConfiguration.{
-    Assignments,
-    CatalogAuthority,
-    Drafts
-  }
+  alias Cadence.Management.{CatalogAuthority, SpacecraftAssignments, SpacecraftDrafts}
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.Configuration
@@ -119,7 +116,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
 
     assert_readmitted(c)
 
-    latest = Drafts.latest(c.org, c.mission.mission_id, c.craft.spacecraft_id)
+    latest = SpacecraftDrafts.latest(c.org, c.mission.mission_id, c.craft.spacecraft_id)
     assert latest.catalog_revision_id == c.rev2
     assert latest.composition_id == pin!(c, c.rev2)
     assert latest.effective_revision_id == entry["mission_model"]["revision_id"]
@@ -150,14 +147,14 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
         display_name: "Alternate"
       )
 
-    current = Drafts.snapshot(c.mission, c.craft)
+    current = SpacecraftDrafts.snapshot(c.mission, c.craft)
     refute Map.has_key?(current.document, "telemetry_source_endpoint_id")
 
     document =
       Map.put(current.document, "telemetry_source_endpoint_id", endpoint.source_endpoint_id)
 
     assert {:error, :invalid_spacecraft_configuration} =
-             Drafts.save(
+             SpacecraftDrafts.save(
                c.scope,
                c.mission.mission_id,
                c.craft.spacecraft_id,
@@ -179,7 +176,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
   end
 
   test "the database refuses to update, delete, or truncate configuration evidence", c do
-    assignment = Drafts.latest(c.org, c.mission.mission_id, c.craft.spacecraft_id)
+    assignment = SpacecraftDrafts.latest(c.org, c.mission.mission_id, c.craft.spacecraft_id)
 
     assert_append_only(
       "spacecraft_configuration_assignments",
@@ -231,11 +228,11 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
     craft =
       Fixtures.persist_spacecraft!(c.org, c.mission.mission_id, display_name: "Unconfigured")
 
-    current = Drafts.snapshot(c.mission, craft)
+    current = SpacecraftDrafts.snapshot(c.mission, craft)
     document = ConfigurationInput.empty()
 
     assert {:ok, %{version: 1} = assignment} =
-             Drafts.save(
+             SpacecraftDrafts.save(
                c.scope,
                c.mission.mission_id,
                craft.spacecraft_id,
@@ -244,7 +241,11 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
              )
 
     assert {:ok, %{document: ^document}} =
-             Drafts.fetch(c.org, c.mission.mission_id, assignment.configuration_revision_id)
+             SpacecraftDrafts.fetch(
+               c.org,
+               c.mission.mission_id,
+               assignment.configuration_revision_id
+             )
   end
 
   # 11-15 (001 on dev): a change-set move left the stored decom config on the old catalog. The
@@ -257,7 +258,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
     host = ConsoleContext.spacecraft(c.mission.mission_id, c.craft.spacecraft_id)
     assert {:ok, _} = ApplicationInstallations.disable(c.scope, host, "telemetry_decom")
 
-    snapshot = Drafts.snapshot(c.mission, c.craft)
+    snapshot = SpacecraftDrafts.snapshot(c.mission, c.craft)
     assert snapshot.external_changes
     assert snapshot.document["handled_apids"] == [42]
     assert snapshot.document["catalog_revision_id"] == c.rev2
@@ -296,7 +297,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
     assert Enum.map(moved.bindings, & &1.catalog_revision_id) == [c.rev2]
     assert Enum.map(moved.bindings, & &1.apid) == [42]
     # Its basis moved with it, and the revision was stamped with the new one.
-    refute Drafts.snapshot(c.mission, c.craft).external_changes
+    refute SpacecraftDrafts.snapshot(c.mission, c.craft).external_changes
   end
 
   defp packet_ids(c, catalog_id, apids) do
@@ -311,7 +312,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
 
     assert config.catalog_revision_id == catalog
 
-    snapshot = Drafts.snapshot(c.mission, c.craft)
+    snapshot = SpacecraftDrafts.snapshot(c.mission, c.craft)
     refute snapshot.external_changes
     assert snapshot.document["catalog_revision_id"] == catalog
   end
@@ -497,10 +498,10 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
 
     assert {id, rev2, rev1} == {c.craft.spacecraft_id, c.rev2, c.rev1}
 
-    current = Drafts.snapshot(c.mission, c.craft)
+    current = SpacecraftDrafts.snapshot(c.mission, c.craft)
 
     assert {:error, :spacecraft_catalog_set_by_profile} =
-             Drafts.save(
+             SpacecraftDrafts.save(
                c.scope,
                c.mission.mission_id,
                c.craft.spacecraft_id,
@@ -513,7 +514,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
   # crashed the mismatch read, and with it the console's Readiness.
   test "mismatches read a fleet larger than one spacecraft batch", c do
     pin_without_generation!(c)
-    latest = Drafts.latest(c.org, c.mission.mission_id, c.craft.spacecraft_id)
+    latest = SpacecraftDrafts.latest(c.org, c.mission.mission_id, c.craft.spacecraft_id)
 
     clones = SpacecraftStore.max_batch_size()
 
@@ -530,7 +531,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
     1..clones
     |> Enum.map(fn n ->
       row =
-        Assignments.new(
+        SpacecraftAssignments.new(
           c.mission,
           "#{c.craft.spacecraft_id}-clone-#{n}",
           1,
@@ -541,7 +542,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
 
       %{row | application_basis: latest.application_basis}
     end)
-    |> Assignments.append()
+    |> SpacecraftAssignments.append()
 
     mismatches = CatalogAuthority.mismatches(c.org, c.mission.mission_id)
 
@@ -622,10 +623,11 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
     profile = profile!(c, c.rev2)
 
     # Put the craft back on the earlier artifact without changing what the profile pins.
-    [latest, earlier | _] = Drafts.history(c.org, c.mission.mission_id, c.craft.spacecraft_id)
+    [latest, earlier | _] =
+      SpacecraftDrafts.history(c.org, c.mission.mission_id, c.craft.spacecraft_id)
 
     row =
-      Assignments.new(
+      SpacecraftAssignments.new(
         c.mission,
         c.craft.spacecraft_id,
         latest.version + 1,
@@ -634,7 +636,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
         Map.take(earlier, [:composition_id, :effective_revision_id])
       )
 
-    Assignments.append([%{row | application_basis: earlier.application_basis}])
+    SpacecraftAssignments.append([%{row | application_basis: earlier.application_basis}])
     profile
   end
 
@@ -752,7 +754,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
   end
 
   defp try_configure(scope, mission, craft, catalog) do
-    current = Drafts.snapshot(mission, craft)
+    current = SpacecraftDrafts.snapshot(mission, craft)
 
     document =
       Map.merge(ConfigurationInput.empty(), %{
@@ -771,9 +773,15 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
       )
 
     {:ok, _} =
-      Drafts.save(scope, mission.mission_id, craft.spacecraft_id, current.token, document)
+      SpacecraftDrafts.save(
+        scope,
+        mission.mission_id,
+        craft.spacecraft_id,
+        current.token,
+        document
+      )
 
-    token = Drafts.snapshot(mission, craft).token
+    token = SpacecraftDrafts.snapshot(mission, craft).token
 
     {:ok, request} =
       Review.request_many(scope, mission.mission_id, %{craft.spacecraft_id => token})

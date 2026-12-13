@@ -10,7 +10,8 @@ defmodule Cadence.Control.Configuration.Rollback do
   target become a HOLD to acknowledge.
   """
 
-  alias Cadence.Management.Configuration.{Access, Preview, Rollback, Staging}
+  alias Cadence.Management.Configuration, as: ManagedConfiguration
+  alias Cadence.Management.ConfigurationAccess
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ScopedReadUpdates
 
@@ -20,8 +21,9 @@ defmodule Cadence.Control.Configuration.Rollback do
   """
   @spec preview(Scope.t(), String.t(), integer()) :: {:ok, map()} | {:error, term()}
   def preview(%Scope{} = scope, mission_id, target) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :rollback),
-         {:ok, plan} <- Rollback.plan(mission.organization_id, mission.mission_id, target),
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :rollback),
+         {:ok, plan} <-
+           ManagedConfiguration.plan_rollback(mission.organization_id, mission.mission_id, target),
          {:ok, preview} <- checks(mission, plan) do
       {:ok, plan |> view() |> Map.put(:preview, preview)}
     end
@@ -33,15 +35,16 @@ defmodule Cadence.Control.Configuration.Rollback do
   """
   @spec stage(Scope.t(), String.t(), integer()) :: {:ok, map()} | {:error, term()}
   def stage(%Scope{} = scope, mission_id, target) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :rollback),
-         {:ok, plan} <- Rollback.plan(mission.organization_id, mission.mission_id, target),
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :rollback),
+         {:ok, plan} <-
+           ManagedConfiguration.plan_rollback(mission.organization_id, mission.mission_id, target),
          :ok <- something_to_revert(plan),
          {:ok, result} <-
-           Staging.stage(
+           ManagedConfiguration.stage(
              mission.organization_id,
              mission.mission_id,
              plan.head,
-             Access.actor(scope),
+             ConfigurationAccess.actor(scope),
              %{summary: plan.summary, source: source(plan)},
              plan.ops
            ) do
@@ -59,9 +62,9 @@ defmodule Cadence.Control.Configuration.Rollback do
 
   defp checks(mission, plan) do
     with {:ok, prepared} <-
-           Staging.prepare_ops(mission.organization_id, mission.mission_id, plan.ops) do
+           ManagedConfiguration.prepare_ops(mission.organization_id, mission.mission_id, plan.ops) do
       ops = Enum.map(prepared, &Map.put(&1, :source, source(plan)))
-      Preview.run(mission.organization_id, mission.mission_id, plan.head, ops)
+      ManagedConfiguration.preview(mission.organization_id, mission.mission_id, plan.head, ops)
     end
   end
 

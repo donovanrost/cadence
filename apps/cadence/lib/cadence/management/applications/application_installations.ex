@@ -13,7 +13,7 @@ defmodule Cadence.Management.Applications.ApplicationInstallations do
 
   import Ecto.Query
 
-  alias Cadence.Management.Applications.ApplicationInstallation
+  alias Cadence.Management.Applications.Contracts.ApplicationInstallation
 
   alias Cadence.Management.Applications.ApplicationInstallation.LifecycleEvent
 
@@ -22,7 +22,8 @@ defmodule Cadence.Management.Applications.ApplicationInstallations do
     LifecycleEventRow
   }
 
-  alias Cadence.Management.Applications.{ConsoleContext, Registry}
+  alias Cadence.Management.Applications.Contracts.ConsoleContext
+  alias Cadence.Management.Applications.Registry
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Listing

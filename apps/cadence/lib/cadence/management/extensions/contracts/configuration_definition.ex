@@ -1,7 +1,7 @@
-defmodule Cadence.Management.Extensions.Presentation.ConfigurationDefinition do
+defmodule Cadence.Management.Extensions.Contracts.ConfigurationDefinition do
   @moduledoc "Bounded configuration presentation contributed by a typed extension definition."
 
-  alias Cadence.Management.Extensions.Presentation.SectionDefinition
+  alias Cadence.Management.Extensions.Contracts.SectionDefinition
 
   @type t :: %__MODULE__{
           id: binary(),

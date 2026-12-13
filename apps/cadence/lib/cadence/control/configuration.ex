@@ -13,20 +13,13 @@ defmodule Cadence.Control.Configuration do
 
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.Commanding.Groups
-  alias Cadence.Management.Applications.TelemetryDecom
+  alias Cadence.Management.Applications
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Platform.Auth.Contracts.Scope
 
-  alias Cadence.Management.Configuration.{
-    Access,
-    Editing,
-    Kinds,
-    Ledger,
-    Preview,
-    Staging,
-    Status,
-    Submission
-  }
+  alias Cadence.Management.Configuration, as: ManagedConfiguration
+
+  alias Cadence.Management.ConfigurationAccess
 
   alias Cadence.Control.Configuration.AuthoredVersions
   alias Cadence.Control.Configuration.{Rollback, SpacecraftOps}
@@ -34,7 +27,6 @@ defmodule Cadence.Control.Configuration do
   alias Cadence.Control.Contacts.Scheduler
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Control.Missions.Reconciler
-  alias Cadence.Management.Configuration.ChangeSetStore
   alias Cadence.Platform.ScopedReadUpdates
 
   @pubsub Cadence.PubSub
@@ -47,53 +39,63 @@ defmodule Cadence.Control.Configuration do
 
   @spec current(Scope.t(), String.t(), String.t()) :: {:ok, map()} | {:error, term()}
   def current(%Scope{} = scope, mission_id, lane \\ "configuration") do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :read) do
-      {:ok, Status.current(mission.organization_id, mission.mission_id, lane)}
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :read) do
+      {:ok, ManagedConfiguration.current(mission.organization_id, mission.mission_id, lane)}
     end
   end
 
   @spec change_set(Scope.t(), String.t(), String.t()) :: {:ok, map()} | {:error, term()}
   def change_set(%Scope{} = scope, mission_id, change_set_id) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :read),
-         do: Status.change_set(mission.mission_id, change_set_id)
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :read),
+         do: ManagedConfiguration.change_set(mission.mission_id, change_set_id)
   end
 
   @doc """
-  Whether submitting the set is a Request review (see `Submission.needs_approval?/3`). It doesn't
+  Whether submitting the set is a Request review (see `ManagedConfiguration.needs_approval?/3`). It doesn't
   authorize: only for wording a submit the caller already authorized, never as a read (api-ops).
   """
   @spec needs_approval?(Scope.t(), String.t(), String.t()) :: boolean()
   def needs_approval?(%Scope{} = scope, mission_id, change_set_id),
-    do: Submission.needs_approval?(scope.organization_id, mission_id, change_set_id)
+    do: ManagedConfiguration.needs_approval?(scope.organization_id, mission_id, change_set_id)
 
   @spec stage(Scope.t(), String.t(), map(), [map()]) :: {:ok, map()} | {:error, term()}
   def stage(%Scope{} = scope, mission_id, attrs, ops) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :stage) do
-      head = Ledger.ensure_head(mission.organization_id, mission.mission_id)
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :stage) do
+      head = ManagedConfiguration.ensure_head(mission.organization_id, mission.mission_id)
 
       mission.organization_id
-      |> Staging.stage(mission.mission_id, head.revision_number, Access.actor(scope), attrs, ops)
+      |> ManagedConfiguration.stage(
+        mission.mission_id,
+        head.revision_number,
+        ConfigurationAccess.actor(scope),
+        attrs,
+        ops
+      )
       |> changed(mission)
     end
   end
 
   @spec withdraw(Scope.t(), String.t(), String.t()) :: {:ok, map()} | {:error, term()}
   def withdraw(%Scope{} = scope, mission_id, change_id) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :stage) do
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :stage) do
       mission.mission_id
-      |> Editing.withdraw(change_id, Access.actor(scope), discard_any?(scope, mission))
+      |> ManagedConfiguration.withdraw(
+        change_id,
+        ConfigurationAccess.actor(scope),
+        discard_any?(scope, mission)
+      )
       |> changed(mission)
     end
   end
 
   @spec discard(Scope.t(), String.t(), String.t(), integer()) :: {:ok, map()} | {:error, term()}
   def discard(%Scope{} = scope, mission_id, change_set_id, expected_version) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :stage) do
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :stage) do
       mission.mission_id
-      |> Editing.discard(
+      |> ManagedConfiguration.discard(
         change_set_id,
         expected_version,
-        Access.actor(scope),
+        ConfigurationAccess.actor(scope),
         discard_any?(scope, mission)
       )
       |> changed(mission)
@@ -103,13 +105,13 @@ defmodule Cadence.Control.Configuration do
   @spec rebase(Scope.t(), String.t(), String.t(), :keep_mine | :take_live) ::
           {:ok, map()} | {:error, term()}
   def rebase(%Scope{} = scope, mission_id, op_id, resolution) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :stage) do
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :stage) do
       mission.organization_id
-      |> Editing.rebase(
+      |> ManagedConfiguration.rebase(
         mission.mission_id,
         op_id,
         resolution,
-        Access.actor(scope),
+        ConfigurationAccess.actor(scope),
         discard_any?(scope, mission)
       )
       |> changed(mission)
@@ -124,16 +126,17 @@ defmodule Cadence.Control.Configuration do
   the console's preview endpoints, #522) adds K3's `outcome`. Submit and review never pass one.
   """
   @spec preview(Scope.t(), String.t(), String.t() | {:ops, [map()]}, keyword()) ::
-          {:ok, Preview.t()} | {:error, term()}
+          {:ok, ManagedConfiguration.preview()} | {:error, term()}
   def preview(scope, mission_id, arg, opts \\ [])
 
   def preview(%Scope{} = scope, mission_id, {:ops, ops}, opts) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :read),
-         {:ok, prepared} <- Staging.prepare_ops(mission.organization_id, mission.mission_id, ops) do
-      head = Ledger.ensure_head(mission.organization_id, mission.mission_id)
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :read),
+         {:ok, prepared} <-
+           ManagedConfiguration.prepare_ops(mission.organization_id, mission.mission_id, ops) do
+      head = ManagedConfiguration.ensure_head(mission.organization_id, mission.mission_id)
 
       mission.organization_id
-      |> Preview.run(
+      |> ManagedConfiguration.preview(
         mission.mission_id,
         head.revision_number,
         prepared,
@@ -145,12 +148,12 @@ defmodule Cadence.Control.Configuration do
   end
 
   def preview(%Scope{} = scope, mission_id, change_set_id, opts) when is_binary(change_set_id) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :read),
-         {:ok, set} <- ChangeSetStore.fetch(mission.mission_id, change_set_id) do
-      ops = ChangeSetStore.staged_ops(set.change_set_id)
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :read),
+         {:ok, set} <- ManagedConfiguration.fetch_change_set(mission.mission_id, change_set_id) do
+      ops = ManagedConfiguration.staged_ops(set.change_set_id)
 
       mission.organization_id
-      |> Preview.run(
+      |> ManagedConfiguration.preview(
         mission.mission_id,
         set.base_revision_number,
         ops,
@@ -181,15 +184,15 @@ defmodule Cadence.Control.Configuration do
   @doc "Params: `reason` (required), `expected_version`, `acknowledged_holds`."
   @spec submit(Scope.t(), String.t(), String.t(), map()) :: {:ok, map()} | {:error, term()}
   def submit(%Scope{} = scope, mission_id, change_set_id, params) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :apply) do
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :apply) do
       progress(change_set_id, "validate", :running)
 
       fn ->
-        Submission.submit(
+        ManagedConfiguration.submit(
           mission.organization_id,
           mission.mission_id,
           change_set_id,
-          Access.actor(scope),
+          ConfigurationAccess.actor(scope),
           record(scope, params)
         )
       end
@@ -203,15 +206,15 @@ defmodule Cadence.Control.Configuration do
   @spec review(Scope.t(), String.t(), String.t(), :approve | :send_back, map()) ::
           {:ok, map()} | {:error, term()}
   def review(%Scope{} = scope, mission_id, change_set_id, decision, params) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :review) do
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :review) do
       if decision == :approve, do: progress(change_set_id, "validate", :running)
 
       fn ->
-        Submission.review(
+        ManagedConfiguration.review(
           mission.organization_id,
           mission.mission_id,
           change_set_id,
-          Access.actor(scope),
+          ConfigurationAccess.actor(scope),
           decision,
           record(scope, params)
         )
@@ -242,28 +245,31 @@ defmodule Cadence.Control.Configuration do
 
   @spec list_revisions(Scope.t(), String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
   def list_revisions(%Scope{} = scope, mission_id, opts \\ []) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :read),
-         do: {:ok, Status.list_revisions(mission.organization_id, mission.mission_id, opts)}
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :read),
+         do:
+           {:ok,
+            ManagedConfiguration.list_revisions(mission.organization_id, mission.mission_id, opts)}
   end
 
   @spec get_revision(Scope.t(), String.t(), pos_integer()) :: {:ok, map()} | {:error, term()}
   def get_revision(%Scope{} = scope, mission_id, number) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :read),
-         do: Status.get_revision(mission.organization_id, mission.mission_id, number)
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :read),
+         do:
+           ManagedConfiguration.get_revision(mission.organization_id, mission.mission_id, number)
   end
 
   @spec compare(Scope.t(), String.t(), pos_integer(), pos_integer()) ::
           {:ok, [map()]} | {:error, term()}
   def compare(%Scope{} = scope, mission_id, from, to) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :read),
-         do: Status.compare(mission.mission_id, from, to)
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :read),
+         do: ManagedConfiguration.compare(mission.mission_id, from, to)
   end
 
   @spec entity_history(Scope.t(), String.t(), String.t(), String.t()) ::
           {:ok, [map()]} | {:error, term()}
   def entity_history(%Scope{} = scope, mission_id, kind, entity_id) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :read),
-         do: {:ok, Status.entity_history(mission.mission_id, kind, entity_id)}
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :read),
+         do: {:ok, ManagedConfiguration.entity_history(mission.mission_id, kind, entity_id)}
   end
 
   @doc """
@@ -274,10 +280,10 @@ defmodule Cadence.Control.Configuration do
   @spec entity_revisions(Scope.t(), String.t(), String.t(), String.t(), keyword()) ::
           {:ok, [map()]} | {:error, term()}
   def entity_revisions(%Scope{} = scope, mission_id, kind, entity_id, opts \\ []) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :read) do
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :read) do
       by_revision =
         mission.mission_id
-        |> Status.entity_history(kind, entity_id)
+        |> ManagedConfiguration.entity_history(kind, entity_id)
         |> Enum.group_by(& &1.revision)
 
       numbers =
@@ -285,7 +291,7 @@ defmodule Cadence.Control.Configuration do
 
       recent =
         mission.organization_id
-        |> Status.list_revisions(mission.mission_id, limit: 200)
+        |> ManagedConfiguration.list_revisions(mission.mission_id, limit: 200)
         |> Map.new(&{&1.revision, &1})
 
       revisions =
@@ -300,7 +306,7 @@ defmodule Cadence.Control.Configuration do
   # Most entity histories fall within the 200 newest revisions; an older one is read alone.
   defp summary(mission, recent, number) do
     Map.get_lazy(recent, number, fn ->
-      case Status.get_revision(mission.organization_id, mission.mission_id, number) do
+      case ManagedConfiguration.get_revision(mission.organization_id, mission.mission_id, number) do
         {:ok, revision} -> Map.delete(revision, :entries)
         _missing -> nil
       end
@@ -315,7 +321,8 @@ defmodule Cadence.Control.Configuration do
   @spec runtime_topic(String.t(), String.t()) :: String.t()
   def runtime_topic(organization_id, mission_id), do: "config:#{organization_id}:#{mission_id}"
 
-  defp discard_any?(scope, mission), do: Access.allowed?(scope, mission, :discard_any)
+  defp discard_any?(scope, mission),
+    do: ConfigurationAccess.allowed?(scope, mission, :discard_any)
 
   defp changed({:ok, _} = result, mission) do
     ScopedReadUpdates.publish(:configuration_changed, mission.organization_id, mission.mission_id)
@@ -416,7 +423,7 @@ defmodule Cadence.Control.Configuration do
              ),
            {:ok, entries} <- FleetSnapshot.entries(activation.metadata),
            :ok <-
-             TelemetryDecom.activation_applied(binding_set, {:fleet, entries}, fn ->
+             Applications.decom_activation_applied(binding_set, {:fleet, entries}, fn ->
                ActivationGenerations.fetch_active_activation(
                  mission.organization_id,
                  mission.mission_id
@@ -437,7 +444,7 @@ defmodule Cadence.Control.Configuration do
     entries
     |> Enum.group_by(& &1.kind)
     |> Enum.each(fn {kind, kind_entries} ->
-      with {:ok, module} <- Kinds.fetch(kind),
+      with {:ok, module} <- ManagedConfiguration.fetch_kind(kind),
            true <- function_exported?(module, :after_commit, 3) do
         module.after_commit(mission.organization_id, mission.mission_id, kind_entries)
       end

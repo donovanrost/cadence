@@ -41,7 +41,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
   alias Cadence.Data.Runtime.TransportRecords.TransportActionRequestRow
   alias Cadence.Data.Telemetry.Sample
   alias Cadence.Management.Commanding, as: ManagementCommanding
-  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.Repo

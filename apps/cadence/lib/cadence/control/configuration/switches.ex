@@ -16,7 +16,7 @@ defmodule Cadence.Control.Configuration.Switches do
 
   alias Cadence.Control.Commanding.RequestActivity
   alias Cadence.Control.SpacecraftConfiguration.Active
-  alias Cadence.Management.Applications.ApplicationInstallations
+  alias Cadence.Management.Applications
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Missions
@@ -75,7 +75,7 @@ defmodule Cadence.Control.Configuration.Switches do
 
   def not_installed(organization_id, mission_id, ids) do
     installed =
-      ApplicationInstallations.configuration_bases(
+      Applications.configuration_bases(
         organization_id,
         mission_id,
         ids,

@@ -42,7 +42,7 @@ defmodule Cadence.Data.ReplayTest do
     ReplayTelemetrySampleRow
   }
 
-  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
 

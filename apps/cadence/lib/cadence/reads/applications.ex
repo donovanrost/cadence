@@ -1,12 +1,12 @@
 defmodule Cadence.Reads.Applications do
   @moduledoc "Host-standard read boundary for registered application status projections."
 
-  alias Cadence.Management.Applications.{
+  alias Cadence.Management.Applications, as: ManagedApplications
+
+  alias Cadence.Management.Applications.Contracts.{
     ApplicationDefinition,
     ApplicationInstallation,
-    ApplicationInstallations,
-    ConsoleContext,
-    Registry
+    ConsoleContext
   }
 
   alias Cadence.Reads.AppStatus.Status
@@ -22,7 +22,8 @@ defmodule Cadence.Reads.Applications do
 
   @spec validate_providers() ::
           :ok | {:error, :invalid_application_status_provider_registry}
-  def validate_providers, do: validate_providers(Registry.all(), @providers)
+  def validate_providers,
+    do: validate_providers(ManagedApplications.all_applications(), @providers)
 
   @doc false
   @spec validate_providers([ApplicationDefinition.t()], map()) ::
@@ -59,14 +60,14 @@ defmodule Cadence.Reads.Applications do
       )
       when is_binary(query_id) do
     with {:ok, definition} <-
-           Registry.fetch_available(
+           ManagedApplications.fetch_available(
              requested_definition.application_key,
              requested_definition.version
            ),
          true <- definition == requested_definition,
          :ok <- authorize_status(current_scope, console_context),
          {:ok, installation} <-
-           ApplicationInstallations.fetch_installed(
+           ManagedApplications.fetch_installed(
              current_scope,
              console_context,
              definition.application_key

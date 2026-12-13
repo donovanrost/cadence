@@ -25,10 +25,10 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Platform.Missions
   alias Cadence.Platform.ReplayId
 
@@ -827,7 +827,7 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
         "commanding_enabled" => true
       })
 
-    current = Drafts.snapshot(c.mission, c.craft)
+    current = SpacecraftDrafts.snapshot(c.mission, c.craft)
 
     document =
       Map.merge(ConfigurationInput.empty(), %{
@@ -836,9 +836,15 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
       })
 
     {:ok, _} =
-      Drafts.save(c.scope, c.mission.mission_id, c.craft.spacecraft_id, current.token, document)
+      SpacecraftDrafts.save(
+        c.scope,
+        c.mission.mission_id,
+        c.craft.spacecraft_id,
+        current.token,
+        document
+      )
 
-    token = Drafts.snapshot(c.mission, c.craft).token
+    token = SpacecraftDrafts.snapshot(c.mission, c.craft).token
 
     {:ok, request} =
       Review.request_many(c.scope, c.mission.mission_id, %{c.craft.spacecraft_id => token})

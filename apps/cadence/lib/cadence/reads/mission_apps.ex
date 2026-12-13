@@ -19,12 +19,8 @@ defmodule Cadence.Reads.MissionApps do
   host lifecycle record, versioned by its own lifecycle events.
   """
 
-  alias Cadence.Management.Applications.{
-    ApplicationDefinition,
-    ApplicationInstallations,
-    ConsoleContext,
-    Registry
-  }
+  alias Cadence.Management.Applications, as: ManagedApplications
+  alias Cadence.Management.Applications.Contracts.{ApplicationDefinition, ConsoleContext}
 
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -43,14 +39,14 @@ defmodule Cadence.Reads.MissionApps do
   def load_at(%Scope{} = scope, mission_id, context) do
     level = context.placement
 
-    with {:ok, installations} <- ApplicationInstallations.list(scope, context) do
+    with {:ok, installations} <- ManagedApplications.list_installations(scope, context) do
       by_key = Map.new(installations, &{&1.application_key, &1})
 
       {:ok,
        %{
          apps:
            level
-           |> Registry.available_for_scope()
+           |> ManagedApplications.available_for_scope()
            |> Enum.map(&row(scope, context, &1, Map.get(by_key, &1.application_key)))
            |> Enum.sort_by(& &1.name),
          permissions: permissions(scope, mission_id),

@@ -2,7 +2,7 @@ defmodule Cadence.Control.Contacts.ProviderClients.Definition do
   @moduledoc "Typed registry entry for one compiled provider control-plane connector."
 
   alias Cadence.Control.Contacts.ProviderClient
-  alias Cadence.Management.Extensions.Presentation.ConfigurationDefinition
+  alias Cadence.Management.Extensions.Contracts.ConfigurationDefinition
 
   @type t :: %__MODULE__{
           form_value: binary(),

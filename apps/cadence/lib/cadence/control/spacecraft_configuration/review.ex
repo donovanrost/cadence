@@ -4,19 +4,19 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Control.SpacecraftConfiguration.Active, as: ConfigurationActive
   alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.ConfigurationLock
-  alias Cadence.Management.Applications.SpacecraftConfiguration.ApplicationInputs
-  alias Cadence.Management.Applications.SpacecraftConfiguration.CatalogAuthority
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts, as: ConfigurationDrafts
-  alias Cadence.Management.Applications.TelemetryDecom
-  alias Cadence.Management.Applications.TelemetryDecom.Config
+  alias Cadence.Management.ApplicationInputs
+  alias Cadence.Management.Applications
+  alias Cadence.Management.Applications.Contracts.TelemetryDecomConfig
   alias Cadence.Management.Catalog
+  alias Cadence.Management.CatalogAuthority
+  alias Cadence.Management.ConfigurationLock
   alias Cadence.Management.ConfigurationReviews
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.Governance
   alias Cadence.Management.MissionModels
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft
+  alias Cadence.Management.SpacecraftDrafts, as: ConfigurationDrafts
   alias Cadence.Management.TelemetryProjection
   alias Cadence.Platform.ScopedReadUpdates
 
@@ -224,7 +224,7 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
     configs =
       if document["telemetry_enabled"] do
         [
-          Config.new(%{
+          TelemetryDecomConfig.new(%{
             organization_id: mission.organization_id,
             mission_id: mission.mission_id,
             spacecraft_id: spacecraft_id,
@@ -239,7 +239,7 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
         []
       end
 
-    TelemetryDecom.compile_mission_contribution(
+    Applications.compile_decom_contribution(
       mission.organization_id,
       mission.mission_id,
       configs,
@@ -259,7 +259,7 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
       if active.binding_set, do: active.binding_set.capability_instances, else: []
 
     existing_rules = if active.binding_set, do: active.binding_set.rules, else: []
-    id = TelemetryDecom.binding_set_id(mission.mission_id)
+    id = Applications.decom_binding_set_id(mission.mission_id)
 
     version =
       case Governance.fetch_latest_binding_set(mission.organization_id, mission.mission_id, id) do

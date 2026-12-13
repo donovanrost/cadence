@@ -12,9 +12,9 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceSwitchesAPITest do
   alias Cadence.Control.SpacecraftConfiguration.Active
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations.ActivationRequestRow
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: CatalogFixtures
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 
@@ -53,7 +53,7 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceSwitchesAPITest do
     assert %{"data" => saved} = put_draft(c, data["token"], document) |> json_response(200)
 
     assert %{"telemetry_enabled" => true, "commanding_enabled" => true} =
-             Drafts.latest(org(c), mid(c), c.craft.spacecraft_id).document
+             SpacecraftDrafts.latest(org(c), mid(c), c.craft.spacecraft_id).document
 
     assert %{"data" => %{"state" => "active"}} =
              submit(c, saved, "activate") |> json_response(200)

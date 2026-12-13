@@ -9,10 +9,10 @@ defmodule Cadence.Integration.ActivationGenerations.FleetConfigurationTest do
   alias Cadence.Data.Runtime.SourceRuntimeBases
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Platform.Missions
   alias Cadence.Reads.Applications.TelemetryDecomConfigs
   alias Cadence.Reads.Spacecraft.Configuration, as: ConfigurationRead
@@ -150,19 +150,19 @@ defmodule Cadence.Integration.ActivationGenerations.FleetConfigurationTest do
     # `third` has no saved revision: its token has no revision id.
 
     entries = [
-      {c.first, Drafts.latest(c.org, c.mission.mission_id, c.first.spacecraft_id)},
-      {second, Drafts.latest(c.org, c.mission.mission_id, second.spacecraft_id)},
+      {c.first, SpacecraftDrafts.latest(c.org, c.mission.mission_id, c.first.spacecraft_id)},
+      {second, SpacecraftDrafts.latest(c.org, c.mission.mission_id, second.spacecraft_id)},
       {third, nil}
     ]
 
-    tokens = Drafts.tokens(c.mission, entries)
+    tokens = SpacecraftDrafts.tokens(c.mission, entries)
     assert map_size(tokens) == 3
 
     for {craft, _row} <- entries do
-      assert tokens[craft.spacecraft_id] == Drafts.snapshot(c.mission, craft).token
+      assert tokens[craft.spacecraft_id] == SpacecraftDrafts.snapshot(c.mission, craft).token
     end
 
-    assert Drafts.tokens(c.mission, []) == %{}
+    assert SpacecraftDrafts.tokens(c.mission, []) == %{}
   end
 
   # #885: all_saved resolves its tokens in a number of queries that does not grow with the fleet
@@ -204,7 +204,7 @@ defmodule Cadence.Integration.ActivationGenerations.FleetConfigurationTest do
     IO.puts("saved_tokens: #{small_queries} queries for 100 craft, #{large_queries} for 1,000")
     # The same tokens a per-craft snapshot gives, for a sample.
     for craft <- Enum.take_every(first_hundred, 25) do
-      assert large[craft.spacecraft_id] == Drafts.snapshot(c.mission, craft).token
+      assert large[craft.spacecraft_id] == SpacecraftDrafts.snapshot(c.mission, craft).token
     end
   end
 
@@ -278,7 +278,7 @@ defmodule Cadence.Integration.ActivationGenerations.FleetConfigurationTest do
         &{&1.spacecraft_id, &1}
       )
 
-    latest = Drafts.latest_many(c.org, c.mission.mission_id, Map.keys(stored))
+    latest = SpacecraftDrafts.latest_many(c.org, c.mission.mission_id, Map.keys(stored))
 
     for {craft, frame_size} <- [{c.first, 1024}, {second, 2048}] do
       row = latest[craft.spacecraft_id]
@@ -342,7 +342,8 @@ defmodule Cadence.Integration.ActivationGenerations.FleetConfigurationTest do
 
     assert {:ok, _request, _decision, _approved} = result
 
-    latest = Drafts.latest_many(org, mission_id, Enum.map(pinned_revisions(c), &elem(&1, 0)))
+    latest =
+      SpacecraftDrafts.latest_many(org, mission_id, Enum.map(pinned_revisions(c), &elem(&1, 0)))
 
     pinned =
       Enum.count(pinned_revisions(c), fn {id, revision} ->
@@ -520,7 +521,7 @@ defmodule Cadence.Integration.ActivationGenerations.FleetConfigurationTest do
   end
 
   defp save(c, craft, commanding \\ true, overrides \\ %{}) do
-    current = Drafts.snapshot(c.mission, craft)
+    current = SpacecraftDrafts.snapshot(c.mission, craft)
 
     document =
       ConfigurationInput.empty()
@@ -541,7 +542,7 @@ defmodule Cadence.Integration.ActivationGenerations.FleetConfigurationTest do
       )
 
     assert {:ok, _} =
-             Drafts.save(
+             SpacecraftDrafts.save(
                c.scope,
                c.mission.mission_id,
                craft.spacecraft_id,
@@ -549,6 +550,6 @@ defmodule Cadence.Integration.ActivationGenerations.FleetConfigurationTest do
                document
              )
 
-    Drafts.snapshot(c.mission, craft).token
+    SpacecraftDrafts.snapshot(c.mission, craft).token
   end
 end

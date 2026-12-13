@@ -6,7 +6,7 @@ defmodule Cadence.Management.Applications.TelemetryDecomFixtures do
   alias Cadence.Management.Catalog.Contracts.Artifact
   alias Cadence.Management.MissionModels
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.MissionModelApproval

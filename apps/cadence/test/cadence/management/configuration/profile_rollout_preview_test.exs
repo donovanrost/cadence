@@ -12,12 +12,12 @@ defmodule Cadence.Management.Configuration.ProfileRolloutPreviewTest do
   alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Catalog.CompositionPins
   alias Cadence.Management.MissionModels
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Repo
   alias Cadence.Reads.Applications.TelemetryDecomConfigs
@@ -400,11 +400,17 @@ defmodule Cadence.Management.Configuration.ProfileRolloutPreviewTest do
         Fixtures.change_set_switches!(c.org, c.mission.mission_id, craft.spacecraft_id, document)
     end
 
-    current = Drafts.snapshot(c.mission, craft)
+    current = SpacecraftDrafts.snapshot(c.mission, craft)
 
     {:ok, _} =
-      Drafts.save(c.scope, c.mission.mission_id, craft.spacecraft_id, current.token, document)
+      SpacecraftDrafts.save(
+        c.scope,
+        c.mission.mission_id,
+        craft.spacecraft_id,
+        current.token,
+        document
+      )
 
-    Drafts.snapshot(c.mission, craft).token
+    SpacecraftDrafts.snapshot(c.mission, craft).token
   end
 end

@@ -9,12 +9,12 @@ defmodule Cadence.Reads.Spacecraft.Configuration do
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ModelPromotion
   alias Cadence.Control.SpacecraftConfiguration
-  alias Cadence.Management.Applications.ConfigurationLock
-  alias Cadence.Management.Applications.SpacecraftConfiguration.CatalogAuthority
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts, as: ConfigurationDrafts
+  alias Cadence.Management.CatalogAuthority
+  alias Cadence.Management.ConfigurationLock
   alias Cadence.Management.ConfigurationReviews
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput, as: ConfigurationInput
+  alias Cadence.Management.SpacecraftDrafts, as: ConfigurationDrafts
   alias Cadence.Reads.CatalogCompositions
   alias Cadence.Reads.CatalogSystems
   alias Cadence.Reads.Spacecraft.ConfigurationCatalogs

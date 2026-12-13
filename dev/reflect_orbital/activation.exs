@@ -8,10 +8,10 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Catalog
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
@@ -51,7 +51,7 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
               "Use a fresh worktree stack or run dev/stack reset with the requested fleet size."
     end
 
-    snapshots = Map.new(fleet, &{&1.spacecraft_id, Drafts.snapshot(mission, &1)})
+    snapshots = Map.new(fleet, &{&1.spacecraft_id, SpacecraftDrafts.snapshot(mission, &1)})
 
     verify_drafts!(snapshots, revision)
 

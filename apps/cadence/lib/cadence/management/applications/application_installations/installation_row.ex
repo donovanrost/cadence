@@ -5,7 +5,7 @@ defmodule Cadence.Management.Applications.ApplicationInstallations.InstallationR
 
   import Ecto.Changeset
 
-  alias Cadence.Management.Applications.ApplicationInstallation
+  alias Cadence.Management.Applications.Contracts.ApplicationInstallation
   alias Cadence.Platform.JsonDocument
 
   @primary_key {:application_installation_id, :string, autogenerate: false}

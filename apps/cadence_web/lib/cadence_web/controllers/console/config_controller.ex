@@ -7,7 +7,8 @@ defmodule CadenceWeb.Console.ConfigController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Management.Configuration.{Access, Kinds}
+  alias Cadence.Management.Configuration, as: ManagedConfiguration
+  alias Cadence.Management.ConfigurationAccess
 
   alias Cadence.Control.{ActivationExecution, Configuration}
 
@@ -19,7 +20,7 @@ defmodule CadenceWeb.Console.ConfigController do
   def show(conn, params) do
     with {:ok, lane} <- lane(params),
          {:ok, current} <- Configuration.current(scope(conn), mission_id(conn), lane),
-         {:ok, permissions} <- Access.permissions(scope(conn), mission_id(conn)) do
+         {:ok, permissions} <- ConfigurationAccess.permissions(scope(conn), mission_id(conn)) do
       current = Map.update!(current, :change_set, &annotate(conn, &1))
 
       ok(conn, Map.put(current, :permissions, permissions))
@@ -154,7 +155,7 @@ defmodule CadenceWeb.Console.ConfigController do
   end
 
   defp known_kind(kind) do
-    case Kinds.fetch(kind) do
+    case ManagedConfiguration.fetch_kind(kind) do
       {:ok, module} -> {:ok, module}
       {:error, _unknown} -> {:error, %{entity_kind: "is not a configuration kind"}}
     end

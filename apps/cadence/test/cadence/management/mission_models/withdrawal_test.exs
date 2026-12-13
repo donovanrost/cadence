@@ -18,9 +18,9 @@ defmodule Cadence.Management.MissionModels.WithdrawalTest do
   alias Cadence.CompositionFixtures
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.SpacecraftConfiguration.Review
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
@@ -308,7 +308,7 @@ defmodule Cadence.Management.MissionModels.WithdrawalTest do
   # An active generation for the craft on the fixture's catalog (the paths test's configure!/2).
   defp configure!(c) do
     {:ok, mission} = Missions.fetch_mission(c.org, c.mid)
-    current = Drafts.snapshot(mission, c.craft)
+    current = SpacecraftDrafts.snapshot(mission, c.craft)
 
     document =
       Map.merge(ConfigurationInput.empty(), %{
@@ -319,8 +319,11 @@ defmodule Cadence.Management.MissionModels.WithdrawalTest do
       })
 
     :ok = Fixtures.change_set_switches!(c.org, c.mid, c.craft.spacecraft_id, document)
-    {:ok, _} = Drafts.save(c.scope, c.mid, c.craft.spacecraft_id, current.token, document)
-    token = Drafts.snapshot(mission, c.craft).token
+
+    {:ok, _} =
+      SpacecraftDrafts.save(c.scope, c.mid, c.craft.spacecraft_id, current.token, document)
+
+    token = SpacecraftDrafts.snapshot(mission, c.craft).token
 
     {:ok, request} = Review.request_many(c.scope, c.mid, %{c.craft.spacecraft_id => token})
     {:ok, approved} = Activations.fetch_approved(request.activation_request_id)

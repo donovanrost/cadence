@@ -232,8 +232,7 @@ defmodule Cadence.Platform.StoredHashGuardTest do
     for {name, owner} <- [
           {"binding_set", BindingSet},
           {"override_fingerprint", Declaration},
-          {"configuration_inputs",
-           Cadence.Management.Applications.SpacecraftConfiguration.ApplicationInputs}
+          {"configuration_inputs", Cadence.Management.ApplicationInputs}
         ],
         {module, included} <- owner.basis_struct_fields() do
       ContentBasisCanary.assert_struct_fields!(module, name, 1,

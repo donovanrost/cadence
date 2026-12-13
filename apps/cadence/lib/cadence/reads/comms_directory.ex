@@ -14,7 +14,7 @@ defmodule Cadence.Reads.CommsDirectory do
 
   alias Cadence.Management.Providers
 
-  alias Cadence.Management.Configuration.Kinds
+  alias Cadence.Management.Configuration
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
 
@@ -211,7 +211,7 @@ defmodule Cadence.Reads.CommsDirectory do
            Comms.fetch_transport(organization_id, mission_id, transport_id),
          %{} = document <-
            "transport"
-           |> Kinds.fetch!()
+           |> Configuration.fetch_kind!()
            |> then(& &1.load(organization_id, mission_id, [transport_id]))
            |> Map.get(transport_id) do
       {:ok,

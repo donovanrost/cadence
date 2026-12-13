@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Applications.ConfigurationLock do
+defmodule Cadence.Management.ConfigurationLock do
   @moduledoc """
   Serializes mission application configuration reads and writes in one transaction. Its place in
   the lock order (after the policy and generation locks) is `Cadence.Management.ActivationLocks`'.
