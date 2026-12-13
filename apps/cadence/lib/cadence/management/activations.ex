@@ -16,9 +16,10 @@ defmodule Cadence.Management.Activations do
     ActivationDecisionRow,
     ActivationRequest,
     ActivationRequestRow,
-    ApprovedActivation,
     Lifecycle
   }
+
+  alias Cadence.Management.Activations.Contracts.ApprovedActivation
 
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo

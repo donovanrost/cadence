@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Providers.MissionProviderRegistration do
+defmodule Cadence.Control.MissionProviders.Registration do
   @moduledoc "Authorized mission-provider registration independent of frontend transport."
   alias Cadence.Platform.Auth.{Policy, Scope}
 

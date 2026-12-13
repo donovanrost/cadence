@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Providers.ProviderAccountGrantWrites do
+defmodule Cadence.Control.ProviderGrants do
   @moduledoc """
   L13 writes on one provider account for the console: grant it to a mission, revoke a grant,
   revoke its credential. The console sends the version it saw; the server rebuilds the rest of
@@ -11,7 +11,7 @@ defmodule Cadence.Control.Providers.ProviderAccountGrantWrites do
   alias Cadence.Control.Providers, as: ControlProviders
   alias Cadence.Platform.Auth.Scope
 
-  alias Cadence.Control.Providers.ProviderAccountOperations
+  alias Cadence.Control.ProviderGrants.Operations
   alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
   alias Cadence.Management.ProviderAccountGrants.Contracts.ProviderAccountGrant
 
@@ -72,7 +72,7 @@ defmodule Cadence.Control.Providers.ProviderAccountGrantWrites do
            ),
          {:ok, reason} <- reason(params),
          {:ok, _done} <-
-           ProviderAccountOperations.execute(scope, "revoke_provider_credential", %{
+           Operations.execute(scope, "revoke_provider_credential", %{
              "provider_account_id" => account_id,
              "expected_account_version" => version.version,
              "credential_ref" => credential.provider_credential_ref,

@@ -12,11 +12,11 @@ defmodule Cadence.Control.ActivationExecution do
   alias Cadence.Control.ActivationExecution.{Execution, ExecutionLock, ExecutionRow}
   alias Cadence.Control.ActivationExecution.Resume
   alias Cadence.Control.ActivationGenerations
-  alias Cadence.Control.ActivationGenerations.BindingSetActivation
+  alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Control.Missions.Reconciler
   alias Cadence.Data.Runtime.MissionRuntimeSpec
-  alias Cadence.Management.Activations.ApprovedActivation
+  alias Cadence.Management.Activations.Contracts.ApprovedActivation
   alias Cadence.Management.Applications.TelemetryDecom
   alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Management.Governance

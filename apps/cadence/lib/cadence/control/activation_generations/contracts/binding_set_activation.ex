@@ -1,4 +1,4 @@
-defmodule Cadence.Control.ActivationGenerations.BindingSetActivation do
+defmodule Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation do
   @moduledoc """
   Immutable activation record for one mission binding-set basis.
   """

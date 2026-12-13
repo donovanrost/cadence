@@ -12,7 +12,7 @@ defmodule Cadence.Control.ModelPromotion do
   alias Cadence.Management.Catalog.FleetSnapshot
 
   alias Cadence.Catalog.MissionModel.{Revision, RuntimePlan}
-  alias Cadence.Control.ActivationGenerations.BindingSetActivation
+  alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.Comparison
 

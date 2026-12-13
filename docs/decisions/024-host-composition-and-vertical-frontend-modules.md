@@ -940,7 +940,7 @@ verification record; they are not a current list of missing workflows.
   Provider directory, creation and detail now also use feature-local mission
   registrations, bringing Communications to fifteen mission-page contributions.
   Provider reads live in `Cadence.Reads.Comms.MissionProviders`; registration
-  lives in `Cadence.Control.Providers.MissionProviderRegistration`. Existing
+  lives in `Cadence.Control.MissionProviders.Registration`. Existing
   control-plane validation/synchronization and management archival remain their
   authoritative commands. The host binds observed provider versions and ordered
   page-local effect sequences; uncertain effects stay locked across read refresh.
@@ -992,7 +992,7 @@ verification record; they are not a current list of missing workflows.
   Detail now composes through `comms.provider-account-detail`, bound to the account
   URL, user, organization and page token. Scoped reads and credential/grant commands
   live in `Cadence.Reads.Comms.ProviderAccountDetail` and
-  `Cadence.Control.Providers.ProviderAccountOperations`; legacy adapters delegate.
+  `Cadence.Control.ProviderGrants.Operations`; legacy adapters delegate.
   A monotonic page-local effect sequence rejects replay. Uncertain effects lock
   further mutation while permitting read-only refresh, without clearing grant drafts.
   These are page-instance guards, not cross-session or atomic-effect guarantees.

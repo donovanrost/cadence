@@ -3,8 +3,8 @@ defmodule Cadence.Control.ActivationGenerations.Receipts do
 
   import Ecto.Query
 
-  alias Cadence.Control.ActivationGenerations.BindingSetActivation
   alias Cadence.Control.ActivationGenerations.BindingSetActivationRow
+  alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates

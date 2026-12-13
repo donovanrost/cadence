@@ -9,7 +9,7 @@ defmodule Cadence.Reads.MissionEvents.Projection do
   alias Ecto.Changeset
 
   alias Cadence.Contacts.{CombinedDownlinkRecord, ContactAction, ContactStore, DownlinkDiagnostic}
-  alias Cadence.Control.ActivationGenerations.BindingSetActivation
+  alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Control.ActivationGenerations.Contracts.OperationalEvents, as: ActivationEvents
   alias Cadence.Data.Limits.Event, as: LimitEvent
   alias Cadence.Data.Limits.Store, as: LimitStore

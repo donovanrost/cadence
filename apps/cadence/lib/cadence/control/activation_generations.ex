@@ -13,13 +13,10 @@ defmodule Cadence.Control.ActivationGenerations do
   alias Ecto.Changeset
   alias Ecto.Multi
 
-  alias Cadence.Control.ActivationGenerations.{
-    ActiveBindingSetRow,
-    BindingSetActivation,
-    BindingSetActivationRow
-  }
+  alias Cadence.Control.ActivationGenerations.{ActiveBindingSetRow, BindingSetActivationRow}
+  alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
 
-  alias Cadence.Control.ActivationGenerations.Facts
+  alias Cadence.Control.ActivationGenerations.Contracts.Facts
 
   alias Cadence.Control.ActivationGenerations.Contracts.OperationalEvents, as: ActivationEvents
   alias Cadence.Management.Governance

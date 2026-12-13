@@ -18,7 +18,7 @@ defmodule Cadence.Reads.PointCatalog do
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Capability.Dispatch.CapabilityInstance
   alias Cadence.Control.ActivationGenerations
-  alias Cadence.Control.ActivationGenerations.BindingSetActivation
+  alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Management.Governance
   alias Cadence.Reads.{DerivedPoints, RevisionsInUse}
   alias Cadence.Telemetry.PacketDefinition

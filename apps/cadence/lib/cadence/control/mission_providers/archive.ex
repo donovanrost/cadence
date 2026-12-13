@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Providers.MissionProviderArchive do
+defmodule Cadence.Control.MissionProviders.Archive do
   @moduledoc "Archives a mission provider and deals with its Cadence reservations atomically."
 
   alias Cadence.Contacts.ProviderArchiveReservations

@@ -12,7 +12,7 @@ defmodule Cadence.Control.ActivationGenerations.Contracts.OperationalEvents do
 
   @behaviour Cadence.Platform.OperationalEvents.Contracts.Vocabulary
 
-  alias Cadence.Control.ActivationGenerations.BindingSetActivation
+  alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Platform.OperationalEvents.Contracts.Event
 
   @impl true

@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Providers.ProviderAccountOperations do
+defmodule Cadence.Control.ProviderGrants.Operations do
   @moduledoc "Scoped provider-account effects and observed-version admission."
   alias Cadence.Control.Providers, as: ControlProviders
   alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}

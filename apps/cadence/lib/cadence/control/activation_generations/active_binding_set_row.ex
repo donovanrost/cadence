@@ -5,7 +5,7 @@ defmodule Cadence.Control.ActivationGenerations.ActiveBindingSetRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Control.ActivationGenerations.BindingSetActivation
+  alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Persistence.OrganizationScope
 

@@ -1,7 +1,7 @@
 defmodule Cadence.Control.ActivationGenerations.Contracts.OperationalEventsTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Control.ActivationGenerations.BindingSetActivation
+  alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
 
   alias Cadence.Control.ActivationGenerations.Contracts.OperationalEvents, as: ActivationEvents
 

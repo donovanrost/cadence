@@ -1,4 +1,4 @@
-defmodule Cadence.Control.ActivationGenerations.Facts do
+defmodule Cadence.Control.ActivationGenerations.Contracts.Facts do
   @moduledoc "Public control-plane fact publisher for committed activation transitions."
 
   alias Cadence.Platform.EventBus

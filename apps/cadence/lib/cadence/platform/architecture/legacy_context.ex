@@ -96,8 +96,8 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
     "lib/cadence/control/uplink_qualification/session.ex" => :composition,
     "lib/cadence/control/pass_results_close_out.ex" => :composition,
     # Archive is one transaction across Ground Networks and Contacts.
-    "lib/cadence/control/providers/mission_provider_archive.ex" => :composition,
-    "lib/cadence/control/providers/mission_provider_writes.ex" => :composition,
+    "lib/cadence/control/mission_providers/archive.ex" => :composition,
+    "lib/cadence/control/mission_providers.ex" => :composition,
     # #359: composes telemetry's identity state retention rule with the contacts journal's window.
     "lib/cadence/control/configuration/spacecraft_traffic.ex" => :composition,
     "lib/cadence/control/configuration/scid_sharing.ex" => :composition,

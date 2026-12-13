@@ -3,7 +3,7 @@ defmodule Cadence.Control.ActivationGenerationsTest do
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Control.ActivationGenerations
-  alias Cadence.Control.ActivationGenerations.Facts, as: ActivationFacts
+  alias Cadence.Control.ActivationGenerations.Contracts.Facts, as: ActivationFacts
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Data.Runtime.Missions, as: RuntimeMissions

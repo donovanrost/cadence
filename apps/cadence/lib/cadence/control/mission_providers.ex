@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Providers.MissionProviderWrites do
+defmodule Cadence.Control.MissionProviders do
   @moduledoc """
   L12 mission-provider writes for the console: create from an account grant, validate, sync,
   archive. Mission admins (`:manage_mission`, checked by the domain writes).
@@ -12,9 +12,10 @@ defmodule Cadence.Control.Providers.MissionProviderWrites do
   own record holds why (`Reads.Comms.ProviderHealth` words it).
   """
 
+  alias Cadence.Control.MissionProviders.Archive
+  alias Cadence.Control.MissionProviders.Registration
   alias Cadence.Control.Providers, as: ControlProviders
-  alias Cadence.Control.Providers.MissionProviderArchive
-  alias Cadence.Control.Providers.{MissionProviderRegistration, ProviderError}
+  alias Cadence.Control.Providers.ProviderError
   alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts}
   alias Cadence.Management.Providers
   alias Cadence.Platform.Auth.{Policy, Scope}
@@ -66,7 +67,7 @@ defmodule Cadence.Control.Providers.MissionProviderWrites do
     with :ok <- authorize(scope, mission_id),
          {:ok, grant} <- grant(scope.organization_id, mission_id, params),
          {:ok, form} <- form(params, grant) do
-      case MissionProviderRegistration.create(scope, mission_id, form) do
+      case Registration.create(scope, mission_id, form) do
         {:ok, _provider} = created ->
           providers_changed(created, scope, mission_id)
 
@@ -111,7 +112,7 @@ defmodule Cadence.Control.Providers.MissionProviderWrites do
 
       {reason, leave_live?} when is_boolean(leave_live?) ->
         scope
-        |> MissionProviderArchive.archive(mission_id, provider_id, reason, leave_live?)
+        |> Archive.archive(mission_id, provider_id, reason, leave_live?)
         |> providers_changed(scope, mission_id)
         |> attention_changed(scope, mission_id)
 

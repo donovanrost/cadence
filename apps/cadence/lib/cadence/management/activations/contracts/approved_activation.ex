@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Activations.ApprovedActivation do
+defmodule Cadence.Management.Activations.Contracts.ApprovedActivation do
   @moduledoc "Immutable Management-to-Control activation handoff."
 
   @type t :: %__MODULE__{
