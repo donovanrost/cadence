@@ -9,8 +9,8 @@ defmodule Cadence.Reads.CatalogRevisionSpacecraftTest do
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Control.Activations, as: ControlActivations
-  alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
+  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Missions
   alias Cadence.Reads.CatalogRevisionSpacecraft
 

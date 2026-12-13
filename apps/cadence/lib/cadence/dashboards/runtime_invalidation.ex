@@ -154,7 +154,7 @@ defmodule Cadence.Dashboards.RuntimeInvalidation do
       layers: [:plan, :source_result, :frame],
       default_cache_policy: nil,
       producer_status: :wired,
-      producer: "Cadence.Catalog",
+      producer: "Cadence.Management.Catalog",
       notes: "Catalog revision import invalidates scoped semantic plan/source/frame artifacts."
     },
     %{
@@ -163,7 +163,7 @@ defmodule Cadence.Dashboards.RuntimeInvalidation do
       layers: [:plan, :source_result, :frame],
       default_cache_policy: nil,
       producer_status: :wired,
-      producer: "Cadence.Governance",
+      producer: "Cadence.Management.Governance",
       notes: "Limit lifecycle changes default to the limits logical source."
     },
     %{

@@ -11,9 +11,9 @@ defmodule Cadence.Reads.OrganizationAudit.ModelEvents do
   nothing new is written.
   """
 
-  alias Cadence.Catalog.ModelRevisions
-  alias Cadence.MissionModels
-  alias Cadence.MissionModels.ApprovalReads
+  alias Cadence.Management.Catalog.ModelRevisions
+  alias Cadence.Management.MissionModels
+  alias Cadence.Management.MissionModels.ApprovalReads
 
   @replay %{
     "not_run" => "replay not run",

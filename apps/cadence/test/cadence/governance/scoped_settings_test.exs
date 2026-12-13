@@ -1,8 +1,9 @@
 defmodule Cadence.Governance.ScopedSettingsTest do
   use Cadence.DataCase, async: false
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.{Activations, PassReviewSettingsSection}
+  alias Cadence.Management.Governance
+  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.{PassReviewSettings, ScopedReadUpdates, ScopedSettings}
@@ -207,7 +208,7 @@ defmodule Cadence.Governance.ScopedSettingsTest do
         version: 1
       })
 
-    {:ok, _} = Cadence.Governance.persist_binding_set(c.org, binding)
+    {:ok, _} = Governance.persist_binding_set(c.org, binding)
     assert {:ok, request} = Activations.request(c.scope, c.mission, binding.binding_set_id, 1)
     request
   end

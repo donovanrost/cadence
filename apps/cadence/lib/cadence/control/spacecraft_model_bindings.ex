@@ -1,12 +1,12 @@
 defmodule Cadence.Control.SpacecraftModelBindings do
   @moduledoc "Admits the exact model assigned to each spacecraft in an activation generation."
 
-  alias Cadence.Catalog
-  alias Cadence.Catalog.CompositionPins
-  alias Cadence.Catalog.FleetSnapshot
   alias Cadence.Control.MissionModelPromotion
-  alias Cadence.MissionModels
-  alias Cadence.MissionModels.Compositions
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Catalog.CompositionPins
+  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.MissionModels
+  alias Cadence.Management.MissionModels.Compositions
   alias Cadence.SourceEndpoints
   alias Cadence.SpacecraftStore
 

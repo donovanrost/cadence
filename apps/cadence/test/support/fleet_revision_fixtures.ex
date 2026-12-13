@@ -6,7 +6,8 @@ defmodule Cadence.FleetRevisionFixtures do
   """
 
   alias Cadence.Activations.{BindingSetActivation, BindingSetActivationRow}
-  alias Cadence.Catalog.{FleetSnapshot, SpacecraftConfigurationInput}
+  alias Cadence.Catalog.SpacecraftConfigurationInput
+  alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Platform.Repo
 
   @doc """

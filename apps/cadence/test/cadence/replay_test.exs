@@ -1,5 +1,6 @@
 defmodule Cadence.ReplayTest do
   alias Cadence.Data.Runtime
+  alias Cadence.Management.Governance
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Platform.OperationalEvents
 
@@ -137,7 +138,7 @@ defmodule Cadence.ReplayTest do
           version: 1
         })
 
-      assert {:ok, _} = Cadence.Governance.persist_binding_set(binding_set)
+      assert {:ok, _} = Governance.persist_binding_set(binding_set)
 
       raw_evidence =
         RawEvidence.new(%{
@@ -538,7 +539,7 @@ defmodule Cadence.ReplayTest do
         ]
       })
 
-    assert {:ok, ^binding_set} = Cadence.Governance.persist_binding_set(binding_set)
+    assert {:ok, ^binding_set} = Governance.persist_binding_set(binding_set)
 
     assert {:ok, _activation} =
              Cadence.ActivationFixtures.activate_binding_set(
@@ -598,7 +599,7 @@ defmodule Cadence.ReplayTest do
         ]
       })
 
-    assert {:ok, ^binding_set} = Cadence.Governance.persist_binding_set(binding_set)
+    assert {:ok, ^binding_set} = Governance.persist_binding_set(binding_set)
 
     assert {:ok, _activation} =
              Cadence.ActivationFixtures.activate_binding_set(

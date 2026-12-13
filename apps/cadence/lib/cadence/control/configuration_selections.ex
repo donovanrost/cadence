@@ -12,10 +12,10 @@ defmodule Cadence.Control.ConfigurationSelections do
     `{:restage_needed, entries}` and nothing is written.
   """
 
-  alias Cadence.Catalog.CompositionPins
   alias Cadence.Control.WithdrawnPins
-  alias Cadence.MissionModels
-  alias Cadence.MissionModels.Selection
+  alias Cadence.Management.Catalog.CompositionPins
+  alias Cadence.Management.MissionModels
+  alias Cadence.Management.MissionModels.Selection
   alias Cadence.SpacecraftStore.Overrides
   alias Cadence.SpacecraftTypeStore
 

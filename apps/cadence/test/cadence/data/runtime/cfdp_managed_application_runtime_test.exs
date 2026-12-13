@@ -8,6 +8,8 @@ defmodule Cadence.Data.Runtime.CFDPManagedApplicationRuntimeTest do
     CapabilityInstance
   }
 
+  alias Cadence.Management.Governance
+
   alias Cadence.CFDP.TransactionEvent
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.ManagedRecords.ManagedCapabilityRecordRow
@@ -29,7 +31,7 @@ defmodule Cadence.Data.Runtime.CFDPManagedApplicationRuntimeTest do
     source_endpoint = persist_source_endpoint(context.mission_id)
     binding_set = cfdp_binding_set(context.mission_id, source_endpoint.source_endpoint_id)
 
-    assert {:ok, ^binding_set} = Cadence.Governance.persist_binding_set(binding_set)
+    assert {:ok, ^binding_set} = Governance.persist_binding_set(binding_set)
 
     assert {:ok, _activation} =
              Cadence.ActivationFixtures.activate_binding_set(

@@ -9,8 +9,8 @@ defmodule Cadence.Reads.MissionModels.ActiveBasis do
 
   import Ecto.Query
 
-  alias Cadence.Catalog.FleetSnapshot
   alias Cadence.Control.SpacecraftModelBindings
+  alias Cadence.Management.Catalog.FleetSnapshot
 
   alias Cadence.Activations
   alias Cadence.Activations.GenerationReceipts

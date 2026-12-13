@@ -22,9 +22,9 @@ defmodule Cadence.Control.MonitoringGeneration do
   """
 
   alias Cadence.Applications.SpacecraftConfiguration.{Active, Assignments, Review}
-  alias Cadence.Catalog.CompositionPins
   alias Cadence.Control.{AuthoredVersions, ConfigurationGeneration}
-  alias Cadence.MissionModels.{AuthoredHead, AuthoredLayer, Compositions}
+  alias Cadence.Management.Catalog.CompositionPins
+  alias Cadence.Management.MissionModels.{AuthoredHead, AuthoredLayer, Compositions}
   alias Cadence.Platform.Missions
   alias Cadence.SourceEndpoints
 

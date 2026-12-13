@@ -2,6 +2,7 @@ defmodule Cadence.Reads.MissionEventsTest do
   use Cadence.DataCase, async: true
 
   alias Cadence.Activations.BindingSetActivationRow
+  alias Cadence.Management.Governance
   alias Cadence.Platform.Missions
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
@@ -40,7 +41,7 @@ defmodule Cadence.Reads.MissionEventsTest do
     binding_set = telemetry_binding_set(mission_id, "runtime-activation-basis")
 
     assert {:ok, _persisted_binding_set} =
-             Cadence.Governance.persist_binding_set(organization_id, binding_set)
+             Governance.persist_binding_set(organization_id, binding_set)
 
     assert {:ok, activation} =
              record_binding_set_activation(
@@ -371,7 +372,7 @@ defmodule Cadence.Reads.MissionEventsTest do
          opts
        ) do
     with {:ok, binding_set} <-
-           Cadence.Governance.fetch_binding_set(
+           Governance.fetch_binding_set(
              organization_id,
              mission_id,
              binding_set_id,

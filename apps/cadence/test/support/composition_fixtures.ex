@@ -5,8 +5,8 @@ defmodule Cadence.CompositionFixtures do
   and a link for it.
   """
 
-  alias Cadence.Catalog.CompositionPins
-  alias Cadence.MissionModels.Compositions
+  alias Cadence.Management.Catalog.CompositionPins
+  alias Cadence.Management.MissionModels.Compositions
   alias Cadence.Platform.Repo
 
   @doc "The catalog revision's one-layer composition: what a profile or override pins (D3, #544)."

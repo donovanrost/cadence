@@ -10,10 +10,12 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalIntervalsTest do
     CommandVerifierInstanceRow
   }
 
-  alias Cadence.Catalog.Contracts.OperationalEvents, as: CatalogEvents
+  alias Cadence.Management.Governance
+
   alias Cadence.Dashboards.{DataLink, DataLinkResolver}
   alias Cadence.Data.Runtime.Contracts.ObservableOperationalEvents
   alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents
+  alias Cadence.Management.Catalog.Contracts.OperationalEvents, as: CatalogEvents
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Reads.OperationalIntervals.BindingSets
@@ -101,7 +103,7 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalIntervalsTest do
       )
 
     assert {:ok, _binding_set} =
-             Cadence.Governance.persist_binding_set(organization_id, binding_set)
+             Governance.persist_binding_set(organization_id, binding_set)
 
     assert {:ok, _activation} =
              Cadence.ActivationFixtures.activate_binding_set(

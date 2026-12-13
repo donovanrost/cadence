@@ -17,9 +17,9 @@ defmodule Cadence.Commanding.MonitoringApplyCommandingTest do
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Commanding.{GroupDecision, GroupSubmission}
   alias Cadence.Control.Configuration
-  alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
-  alias Cadence.MissionModels
+  alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.MissionModels
   alias Cadence.Platform.Missions
   alias Cadence.Reads.CommandCatalog
   alias Cadence.Reads.CommandPreflight

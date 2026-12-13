@@ -16,6 +16,7 @@ defmodule Cadence.Contacts.ContactStartTest do
   alias Cadence.Contacts.{ContactStartAttention, ContactStore, ListenerOverlap, Scheduler}
   alias Cadence.Contacts.{Path, ProviderBinding, ScheduledContact}
   alias Cadence.Data.Runtime
+  alias Cadence.Management.Governance
   alias Cadence.Reads.PassListenerOverlap
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
@@ -261,7 +262,7 @@ defmodule Cadence.Contacts.ContactStartTest do
       })
 
     {:ok, binding_set} =
-      Cadence.Governance.persist_binding_set(
+      Governance.persist_binding_set(
         organization_id,
         BindingSet.new(%{
           mission_id: mission_id,

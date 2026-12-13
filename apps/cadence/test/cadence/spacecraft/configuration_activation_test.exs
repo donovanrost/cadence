@@ -3,7 +3,6 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
 
   alias Cadence.Activations.SpacecraftConfiguration, as: ConfigurationActivation
   alias Cadence.Applications.TelemetryDecom
-  alias Cadence.Catalog.FleetSnapshot
   alias Cadence.Control.ActivationRequests
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.ModelApprovalGate
@@ -13,10 +12,11 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
   alias Cadence.Data.Runtime.Missions, as: RuntimeMissions
   alias Cadence.Data.Runtime.PartitionKey
   alias Cadence.Data.Runtime.SourceRuntimeBases
-  alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations, as: ManagementActivations
+  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.MissionModels.{ComparisonReportRow, QualificationCaseRow, RevisionRow}
   alias Cadence.MissionModelApproval
-  alias Cadence.MissionModels.{ComparisonReportRow, QualificationCaseRow, RevisionRow}
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.Missions
   alias Cadence.Reads.Spacecraft.Configuration, as: ConfigurationRead
@@ -30,7 +30,8 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
   alias Cadence.Applications.SpacecraftConfiguration.Review, as: ConfigurationReview
   alias Cadence.Catalog.SpacecraftConfigurationInput, as: ConfigurationInput
 
-  alias Cadence.{Activations, Governance}
+  alias Cadence.Activations
+  alias Cadence.Management.Governance
 
   setup do
     org = "org-spacecraft-activation"

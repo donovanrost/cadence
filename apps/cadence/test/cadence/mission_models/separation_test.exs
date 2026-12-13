@@ -7,11 +7,11 @@ defmodule Cadence.MissionModels.SeparationTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Catalog.Actor
-  alias Cadence.Governance.ActivationPolicy
+  alias Cadence.Management.Catalog.Actor
+  alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.MissionModels
+  alias Cadence.Management.MissionModels.{Comparison, RevisionDecisions, RevisionRow}
   alias Cadence.MissionModelFixtures
-  alias Cadence.MissionModels
-  alias Cadence.MissionModels.{Comparison, RevisionDecisions, RevisionRow}
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.MissionModelApprovals

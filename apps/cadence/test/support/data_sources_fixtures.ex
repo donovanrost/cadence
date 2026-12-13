@@ -11,7 +11,7 @@ defmodule Cadence.DataSourcesFixtures do
     CapabilityInstance
   }
 
-  alias Cadence.Catalog.Revision
+  alias Cadence.Management.Catalog.Revision
 
   alias Cadence.Dashboards.{
     Document,

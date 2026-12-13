@@ -2,7 +2,9 @@ defmodule Cadence.Catalog.Xtce13ImportExecutionTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Catalog.Importers.Xtce13
-  alias Cadence.Catalog.{ImportExecution, Source}
+  alias Cadence.Catalog.Source
+  alias Cadence.Management.Catalog.ImportExecution
+  alias Cadence.Management.MissionModels
 
   test "persists an XTCE declaration layer, resolved revision, and all target plans" do
     organization_id = "org-xtce-execution"
@@ -46,12 +48,12 @@ defmodule Cadence.Catalog.Xtce13ImportExecutionTest do
     revision_id = outcome.result_document["mission_model"]["revision_id"]
 
     assert {:ok, revision} =
-             Cadence.MissionModels.fetch_revision(organization_id, mission_id, revision_id)
+             MissionModels.fetch_revision(organization_id, mission_id, revision_id)
 
     assert revision.layer_ids == outcome.result_document["mission_model"]["layer_ids"]
 
     assert {:ok, plans} =
-             Cadence.MissionModels.fetch_runtime_plans(organization_id, mission_id, revision_id)
+             MissionModels.fetch_runtime_plans(organization_id, mission_id, revision_id)
 
     assert Enum.all?(plans, fn {_target, plan} -> plan.status == :ready end)
   end

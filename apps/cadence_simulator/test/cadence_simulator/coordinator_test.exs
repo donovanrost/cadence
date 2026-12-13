@@ -6,6 +6,7 @@ defmodule CadenceSimulator.CoordinatorTest do
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact}
   alias Cadence.Data.Runtime
+  alias Cadence.Management.Governance
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
@@ -89,7 +90,7 @@ defmodule CadenceSimulator.CoordinatorTest do
       })
 
     assert {:ok, persisted_binding_set} =
-             Cadence.Governance.persist_binding_set(organization_id, binding_set)
+             Governance.persist_binding_set(organization_id, binding_set)
 
     assert {:ok, _activation} =
              Cadence.ActivationFixtures.activate_binding_set(

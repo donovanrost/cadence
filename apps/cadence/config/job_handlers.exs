@@ -17,7 +17,7 @@ config :cadence, :job_handlers, %{
   telemetry_latest_limit_state_rebuild:
     {Cadence.Projections.TelemetryLatestLimitStates, :execute_enqueued_run},
   mission_event_rebuild: {Cadence.Projections.MissionEvents, :execute_enqueued_run},
-  catalog_import_run: {Cadence.Catalog, :execute_enqueued_run},
+  catalog_import_run: {Cadence.Management.Catalog, :execute_enqueued_run},
   managed_questdb_provisioning:
     {Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs, :execute_enqueued_run},
   tsdb_backend_lifecycle:

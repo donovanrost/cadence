@@ -4,8 +4,9 @@ defmodule Cadence.MissionModels.RevisionHistoryTest do
   import Cadence.ConfigurationFixtures, only: [configuration_mission: 1]
 
   alias Cadence.Activations.{BindingSetActivation, BindingSetActivationRow}
-  alias Cadence.Catalog.{FleetSnapshot, SpacecraftConfigurationInput}
-  alias Cadence.MissionModels
+  alias Cadence.Catalog.SpacecraftConfigurationInput
+  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.MissionModels
 
   @activated_at ~U[2026-11-28 12:00:00.000000Z]
   @first_receipt ~U[2026-11-28 12:00:00.000001Z]

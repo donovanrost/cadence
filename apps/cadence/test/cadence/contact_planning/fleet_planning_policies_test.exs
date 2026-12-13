@@ -10,8 +10,8 @@ defmodule Cadence.ContactPlanning.FleetPlanningPoliciesTest do
     FleetPlanningPolicyDocument
   }
 
-  alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Contacts.Store.FleetPlanningPolicyApprovalRow
+  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.PolicyReviewer
 

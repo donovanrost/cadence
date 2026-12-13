@@ -22,12 +22,12 @@ defmodule Cadence.Control.WithdrawnPins do
   import Ecto.Query
 
   alias Cadence.Activations
-  alias Cadence.Catalog.FleetSnapshot
-  alias Cadence.Catalog.ModelRevisions
-  alias Cadence.MissionModels
+  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.Catalog.ModelRevisions
+  alias Cadence.Management.MissionModels
   alias Cadence.Platform.Accounts.ActorRef
 
-  alias Cadence.MissionModels.{
+  alias Cadence.Management.MissionModels.{
     CompositionViews,
     DecisionRow,
     RevisionDecisions,

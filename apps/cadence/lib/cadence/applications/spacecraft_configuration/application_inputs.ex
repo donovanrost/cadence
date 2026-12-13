@@ -1,7 +1,8 @@
 defmodule Cadence.Applications.SpacecraftConfiguration.ApplicationInputs do
   @moduledoc "Adapts spacecraft drafts to desired application inputs without confusing applied stamps with edits."
 
-  alias Cadence.MissionModels.TelemetryProjection
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.MissionModels.TelemetryProjection
 
   alias Cadence.Applications.ApplicationInstallations
   alias Cadence.Applications.ConsoleContext
@@ -209,7 +210,7 @@ defmodule Cadence.Applications.SpacecraftConfiguration.ApplicationInputs do
       {:cont, :ok}
     else
       with {:ok, revision} <-
-             Cadence.Catalog.fetch_revision(
+             Catalog.fetch_revision(
                scope.organization_id,
                mission.mission_id,
                document["catalog_revision_id"]

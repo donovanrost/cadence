@@ -22,8 +22,8 @@ defmodule Cadence.Control.MissionRuntimeReconciler do
   alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Data.Runtime.Missions, as: RuntimeMissions
   alias Cadence.ExtensionCatalog
-  alias Cadence.Governance
-  alias Cadence.MissionModels
+  alias Cadence.Management.Governance
+  alias Cadence.Management.MissionModels
   alias Cadence.SemanticObservations
   alias Cadence.Semantics.PlanDecoder
 

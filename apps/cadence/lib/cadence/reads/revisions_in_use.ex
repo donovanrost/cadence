@@ -10,7 +10,7 @@ defmodule Cadence.Reads.RevisionsInUse do
     * `all/3`: `%{revision_id => [spacecraft_id] | :all}`; `:all` for the single-model fallback.
   """
 
-  alias Cadence.MissionModels
+  alias Cadence.Management.MissionModels
   alias Cadence.Reads.MissionModels.ActiveBasis
 
   @doc "The revision `spacecraft_id` runs at `at` (default now), or nil."

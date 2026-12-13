@@ -1,10 +1,12 @@
 defmodule Cadence.Catalog.BroadcastsTest do
   use Cadence.ConfigCase, async: false
 
+  alias Cadence.Management.Catalog
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
-  alias Cadence.Catalog.{Artifact, Events, Registry}
+  alias Cadence.Catalog.Registry
+  alias Cadence.Management.Catalog.{Artifact, Events}
   alias Cadence.TestSupport.CatalogTestActor
 
   @organization_id "org-broadcasts"
@@ -37,7 +39,7 @@ defmodule Cadence.Catalog.BroadcastsTest do
         uploaded_by: %{"service_identity_id" => "svc-bootstrap"}
       })
 
-    {:ok, persisted} = Cadence.Catalog.persist_artifact(@organization_id, artifact)
+    {:ok, persisted} = Catalog.persist_artifact(@organization_id, artifact)
     persisted
   end
 
@@ -48,7 +50,7 @@ defmodule Cadence.Catalog.BroadcastsTest do
     runner =
       JobRunner.new(%{
         catalog_import_run: fn run_id ->
-          Cadence.Catalog.execute_enqueued_run(run_id, importer_opts)
+          Catalog.execute_enqueued_run(run_id, importer_opts)
         end
       })
 
@@ -67,7 +69,7 @@ defmodule Cadence.Catalog.BroadcastsTest do
     :ok = Events.subscribe_import_runs(@mission_id)
 
     {:ok, run} =
-      Cadence.Catalog.start_import_run(
+      Catalog.start_import_run(
         @organization_id,
         @mission_id,
         artifact.artifact_id,
@@ -91,7 +93,7 @@ defmodule Cadence.Catalog.BroadcastsTest do
     :ok = Events.subscribe_import_runs(@mission_id)
 
     {:ok, run} =
-      Cadence.Catalog.start_import_run(
+      Catalog.start_import_run(
         @organization_id,
         @mission_id,
         artifact.artifact_id,
@@ -116,7 +118,7 @@ defmodule Cadence.Catalog.BroadcastsTest do
     :ok = Events.subscribe_import_runs(@mission_id)
 
     {:ok, run} =
-      Cadence.Catalog.start_import_run(
+      Catalog.start_import_run(
         @organization_id,
         @mission_id,
         artifact.artifact_id,

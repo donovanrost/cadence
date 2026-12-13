@@ -6,7 +6,7 @@ defmodule Cadence.Reads.ChangeSetViewer do
   needs approval).
   """
 
-  alias Cadence.Configuration.{Access, Submission}
+  alias Cadence.Management.Configuration.{Access, Submission}
   alias Cadence.Platform.Auth.Scope
 
   @doc "The change set map with `viewer` added; nil stays nil."

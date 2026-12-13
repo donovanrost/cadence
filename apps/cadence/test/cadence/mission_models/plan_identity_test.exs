@@ -7,7 +7,7 @@ defmodule Cadence.MissionModels.PlanIdentityTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Catalog.MissionModel.Layer
-  alias Cadence.MissionModels
+  alias Cadence.Management.MissionModels
 
   @org "org-plan-identity"
 

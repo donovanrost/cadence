@@ -23,9 +23,9 @@ defmodule Cadence.Platform.Architecture.LegacyRowLedger do
   @catalog_context [
     "lib/cadence/activations.ex",
     "lib/cadence/activations/",
-    "lib/cadence/catalog.ex",
+    "lib/cadence/management/catalog.ex",
     "lib/cadence/catalog/",
-    "lib/cadence/governance.ex",
+    "lib/cadence/management/governance.ex",
     "lib/cadence/governance/"
   ]
   @comms_context [

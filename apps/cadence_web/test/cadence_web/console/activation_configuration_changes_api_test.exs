@@ -11,8 +11,8 @@ defmodule CadenceWeb.Console.ActivationConfigurationChangesAPITest do
   alias Cadence.Applications.TelemetryDecomFixtures, as: CatalogFixtures
   alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Control.Activations, as: ControlActivations
-  alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
+  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Missions
   alias CadenceWeb.TestFixtures

@@ -1,6 +1,7 @@
 defmodule Cadence.Reads.MissionEventsRuntimeTest do
   use Cadence.RuntimeCase, async: false
 
+  alias Cadence.Management.Governance
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Platform.Missions
 
@@ -84,7 +85,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
       })
 
     assert {:ok, persisted_binding_set} =
-             Cadence.Governance.persist_binding_set(organization_id, binding_set)
+             Governance.persist_binding_set(organization_id, binding_set)
 
     assert persisted_binding_set.binding_set_id == binding_set.binding_set_id
     assert persisted_binding_set.organization_id == organization_id
@@ -159,7 +160,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
     binding_set = packet_counter_binding_set(mission_id, source_endpoint.source_endpoint_id)
 
     assert {:ok, persisted_binding_set} =
-             Cadence.Governance.persist_binding_set(organization_id, binding_set)
+             Governance.persist_binding_set(organization_id, binding_set)
 
     assert persisted_binding_set.binding_set_id == binding_set.binding_set_id
     assert persisted_binding_set.organization_id == organization_id

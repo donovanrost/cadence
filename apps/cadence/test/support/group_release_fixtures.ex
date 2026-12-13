@@ -4,7 +4,8 @@ defmodule Cadence.GroupReleaseFixtures do
   uplink path and gateway), and armed command groups on it (U46 group release).
   """
 
-  alias Cadence.Catalog.Artifact
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Catalog.Artifact
   alias Cadence.Platform.Jobs
 
   alias Cadence.Boundary.Ids
@@ -168,7 +169,7 @@ defmodule Cadence.GroupReleaseFixtures do
 
   def import_noop_model! do
     {:ok, artifact} =
-      Cadence.Catalog.persist_artifact(
+      Catalog.persist_artifact(
         @org,
         Artifact.new(%{
           artifact_id: "artifact-group-release",
@@ -191,14 +192,14 @@ defmodule Cadence.GroupReleaseFixtures do
       )
 
     {:ok, run} =
-      Cadence.Catalog.start_import_run(@org, @mission, artifact.artifact_id, "cadence_yaml",
+      Catalog.start_import_run(@org, @mission, artifact.artifact_id, "cadence_yaml",
         requested_by: %{"service_identity_id" => "svc-bootstrap"}
       )
 
     {:ok, job} = Jobs.fetch_job_for_run(:catalog_import_run, run.import_run_id)
     _claimed = Jobs.claim_jobs(1)
     {:ok, %{status: :completed}} = JobRunner.run_job(job.job_id)
-    {:ok, completed} = Cadence.Catalog.fetch_import_run(@org, @mission, run.import_run_id)
+    {:ok, completed} = Catalog.fetch_import_run(@org, @mission, run.import_run_id)
 
     Cadence.MissionModelFixtures.activate_imported_model!(
       @org,

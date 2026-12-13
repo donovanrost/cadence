@@ -10,9 +10,9 @@ defmodule Cadence.Reads.CompositionReadsTest do
   import Ecto.Query
 
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Catalog
-  alias Cadence.Catalog.Actor
   alias Cadence.Control.ModelApprovalGate
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Catalog.Actor
 
   alias Cadence.Platform.Accounts.{
     OrganizationMembership,
@@ -21,11 +21,7 @@ defmodule Cadence.Reads.CompositionReadsTest do
     UserRow
   }
 
-  alias Cadence.MissionModels.{
-    CompositionNumberRow,
-    CompositionRow,
-    Compositions
-  }
+  alias Cadence.Management.MissionModels.{CompositionNumberRow, CompositionRow, Compositions}
 
   alias Cadence.Reads.{CompositionActors, MissionModelApprovals}
   alias Cadence.Reads.MissionModelApprovals.CompositionKeys

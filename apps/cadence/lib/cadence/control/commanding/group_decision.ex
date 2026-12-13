@@ -25,9 +25,9 @@ defmodule Cadence.Control.Commanding.GroupDecision do
 
   alias Cadence.Commanding.Groups.{Admission, CommandGroup, GroupStore}
   alias Cadence.Control.Commanding.WithdrawnAtGo
-  alias Cadence.Governance.Accountability
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Management.Commanding.ApprovedCommand
+  alias Cadence.Management.Governance.Accountability
   alias Cadence.Platform.ScopedReadUpdates
 
   @kinds ~w(go go_excluding send_back no_go)a

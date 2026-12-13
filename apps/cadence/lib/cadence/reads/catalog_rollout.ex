@@ -15,7 +15,7 @@ defmodule Cadence.Reads.CatalogRollout do
   """
 
   alias Cadence.Applications.SpacecraftConfiguration.Drafts
-  alias Cadence.Catalog
+  alias Cadence.Management.Catalog
   alias Cadence.SpacecraftStore
   alias Cadence.SpacecraftStore.Overrides
   alias Cadence.SpacecraftTypeStore

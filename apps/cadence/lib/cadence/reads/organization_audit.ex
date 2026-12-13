@@ -15,8 +15,8 @@ defmodule Cadence.Reads.OrganizationAudit do
   """
 
   alias Cadence.Alarms.Queries, as: Alarms
-  alias Cadence.Configuration.Status
   alias Cadence.Dashboards.ConfigAudit
+  alias Cadence.Management.Configuration.Status
   alias Cadence.Management.{Contacts, DataSources}
   alias Cadence.Platform.Accounts.{MemberNames, MembershipAdministration}
   alias Cadence.Platform.Auth

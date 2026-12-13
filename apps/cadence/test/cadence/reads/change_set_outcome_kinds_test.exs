@@ -6,7 +6,7 @@ defmodule Cadence.Reads.ChangeSetOutcomeKindsTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cadence.Configuration.Kinds
+  alias Cadence.Management.Configuration.Kinds
   alias Cadence.Reads.ChangeSetOutcome
 
   test "every registered kind is in exactly one list" do

@@ -18,8 +18,8 @@ defmodule Cadence.ContactPlanning.AutomationGrantReviewTest do
     AutomationGrants
   }
 
-  alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Contacts.Store.AutomationGrantRow
+  alias Cadence.Management.Governance.ActivationPolicy
 
   setup do
     F.setup!("grant-review")

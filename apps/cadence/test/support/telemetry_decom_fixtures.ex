@@ -1,9 +1,10 @@
 defmodule Cadence.Applications.TelemetryDecomFixtures do
   @moduledoc false
 
-  alias Cadence.Catalog
-  alias Cadence.Catalog.Artifact
   alias Cadence.ExtensionCatalog
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Catalog.Artifact
+  alias Cadence.Management.MissionModels
   alias Cadence.MissionModelApproval
   alias Cadence.Platform.Accounts.User
   alias Cadence.Platform.Auth.Scope
@@ -219,7 +220,7 @@ defmodule Cadence.Applications.TelemetryDecomFixtures do
       )
 
     {:ok, plans} =
-      Cadence.MissionModels.fetch_runtime_plans(
+      MissionModels.fetch_runtime_plans(
         organization_id,
         mission_id,
         revision.mission_model_revision_id
@@ -265,7 +266,7 @@ defmodule Cadence.Applications.TelemetryDecomFixtures do
       })
 
     {:ok, _qualification_case} =
-      Cadence.MissionModels.register_qualification_case(
+      MissionModels.register_qualification_case(
         user_scope(organization_id, "qualification"),
         mission_id,
         "Telemetry Decom nominal packet",

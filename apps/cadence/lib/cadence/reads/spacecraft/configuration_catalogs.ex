@@ -3,7 +3,8 @@ defmodule Cadence.Reads.Spacecraft.ConfigurationCatalogs do
   alias Cadence.Applications.SpacecraftConfiguration.Drafts, as: ConfigurationDrafts
   alias Cadence.Applications.TelemetryDecom
 
-  defdelegate list(mission, selected_ids \\ []), to: Cadence.Catalog.ConfigurationChoices
+  defdelegate list(mission, selected_ids \\ []),
+    to: Cadence.Management.Catalog.ConfigurationChoices
 
   def packets(scope, mission_id, spacecraft_id, catalog_id) do
     with {:ok, _mission, _craft} <-

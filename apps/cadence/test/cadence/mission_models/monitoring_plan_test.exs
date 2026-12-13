@@ -10,7 +10,7 @@ defmodule Cadence.MissionModels.MonitoringPlanTest do
 
   alias Cadence.Catalog.MissionModel.{Declaration, Layer}
   alias Cadence.ExtensionCatalog
-  alias Cadence.MissionModels
+  alias Cadence.Management.MissionModels
   alias Cadence.Semantics.{MonitoringPlan, PlanDecoder}
 
   @org "org-monitoring-plan"

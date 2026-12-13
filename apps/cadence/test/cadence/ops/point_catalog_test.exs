@@ -4,6 +4,7 @@ defmodule Cadence.Ops.PointCatalogTest do
   @moduletag :runtime
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
+  alias Cadence.Management.Governance
   alias Cadence.Ops.PointCatalog
   alias Cadence.Telemetry.PacketDefinition
 
@@ -90,7 +91,7 @@ defmodule Cadence.Ops.PointCatalogTest do
         ]
       })
 
-    {:ok, persisted} = Cadence.Governance.persist_binding_set(organization_id, binding_set)
+    {:ok, persisted} = Governance.persist_binding_set(organization_id, binding_set)
 
     {:ok, _activation} =
       Cadence.ActivationFixtures.activate_binding_set(

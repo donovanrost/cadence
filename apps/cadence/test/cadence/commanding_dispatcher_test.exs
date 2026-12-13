@@ -3,14 +3,15 @@ defmodule Cadence.CommandingDispatcherTest do
 
   import Ecto.Query
 
+  alias Cadence.Management.Catalog
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
-  alias Cadence.Catalog.Artifact
   alias Cadence.Commanding.{CommandRequest, Dispatcher, DispatchSupervisor, ProcessNamespace}
   alias Cadence.Contacts.{ContactStore, Path, RealizedContact, ScheduledContact, TransportBinding}
   alias Cadence.Control.ContactFactConsumer
   alias Cadence.Data.Runtime.TransportRecords.TransportActionRequestRow
+  alias Cadence.Management.Catalog.Artifact
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.Repo
   alias Cadence.SourceEndpoints.SourceEndpoint
@@ -362,10 +363,10 @@ defmodule Cadence.CommandingDispatcherTest do
       })
 
     assert {:ok, persisted_artifact} =
-             Cadence.Catalog.persist_artifact(dispatcher_scope.organization_id, artifact)
+             Catalog.persist_artifact(dispatcher_scope.organization_id, artifact)
 
     assert {:ok, queued_run} =
-             Cadence.Catalog.start_import_run(
+             Catalog.start_import_run(
                dispatcher_scope.organization_id,
                dispatcher_scope.mission_id,
                persisted_artifact.artifact_id,
@@ -382,7 +383,7 @@ defmodule Cadence.CommandingDispatcherTest do
     assert completed_job.status == :completed
 
     assert {:ok, completed_run} =
-             Cadence.Catalog.fetch_import_run(
+             Catalog.fetch_import_run(
                dispatcher_scope.organization_id,
                dispatcher_scope.mission_id,
                queued_run.import_run_id

@@ -1,4 +1,5 @@
 defmodule Cadence.Projections.TelemetryLatestValuesTest do
+  alias Cadence.Management.Governance
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.Platform.Jobs
@@ -366,7 +367,7 @@ defmodule Cadence.Projections.TelemetryLatestValuesTest do
         ]
       })
 
-    assert {:ok, ^binding_set} = Cadence.Governance.persist_binding_set(binding_set)
+    assert {:ok, ^binding_set} = Governance.persist_binding_set(binding_set)
 
     assert {:ok, _activation} =
              Cadence.ActivationFixtures.activate_binding_set(

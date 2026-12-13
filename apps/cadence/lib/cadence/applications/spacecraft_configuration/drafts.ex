@@ -15,8 +15,8 @@ defmodule Cadence.Applications.SpacecraftConfiguration.Drafts do
   alias Cadence.Applications.SpacecraftConfiguration.CatalogAuthority
   alias Cadence.Catalog.SpacecraftConfigurationInput, as: ConfigurationInput
 
-  alias Cadence.Catalog
-  alias Cadence.Catalog.CompositionPins
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Catalog.CompositionPins
   alias Cadence.Platform.Missions
   alias Cadence.SpacecraftStore
 

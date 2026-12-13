@@ -1,4 +1,5 @@
 defmodule Cadence.Projections.DerivedTelemetryLatestValuesTest do
+  alias Cadence.Management.Governance
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.Control.DerivedTelemetry, as: DerivedTelemetryService
@@ -25,7 +26,7 @@ defmodule Cadence.Projections.DerivedTelemetryLatestValuesTest do
         expression: "HK.counter * 2"
       })
 
-    assert {:ok, ^definition} = Cadence.Governance.persist_derived_definition(definition)
+    assert {:ok, ^definition} = Governance.persist_derived_definition(definition)
 
     assert {:ok, _result} =
              Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
@@ -112,7 +113,7 @@ defmodule Cadence.Projections.DerivedTelemetryLatestValuesTest do
         ]
       })
 
-    assert {:ok, ^binding_set} = Cadence.Governance.persist_binding_set(binding_set)
+    assert {:ok, ^binding_set} = Governance.persist_binding_set(binding_set)
 
     assert {:ok, _activation} =
              Cadence.ActivationFixtures.activate_binding_set(

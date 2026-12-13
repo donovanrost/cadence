@@ -6,6 +6,7 @@ defmodule Cadence.ActivationsTest do
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Data.Runtime.Missions, as: RuntimeMissions
+  alias Cadence.Management.Governance
   alias Cadence.Platform.EventBus
   alias Cadence.Telemetry.PacketDefinition
 
@@ -117,7 +118,7 @@ defmodule Cadence.ActivationsTest do
       })
 
     assert {:ok, ^binding_set} =
-             Cadence.Governance.persist_binding_set(@organization_id, binding_set)
+             Governance.persist_binding_set(@organization_id, binding_set)
 
     binding_set
   end

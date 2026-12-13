@@ -6,8 +6,8 @@ defmodule Cadence.Control.Activations.Preflight do
   alias Cadence.Activations.SpacecraftConfiguration, as: ConfigurationActivation
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Control.MissionModelPromotion
-  alias Cadence.Governance
-  alias Cadence.Governance.ActivationPolicy
+  alias Cadence.Management.Governance
+  alias Cadence.Management.Governance.ActivationPolicy
 
   @doc """
   Whether an approval of `request` could apply: the deterministic checks an apply runs before it
@@ -19,7 +19,7 @@ defmodule Cadence.Control.Activations.Preflight do
   where Retry apply handles them. `opts[:checks]` replaces the list (tests).
 
   Approval runs it inside the decision's transaction, under the locks in
-  `Cadence.Governance.ActivationLocks`' order (`Cadence.Control.Activations.Approval`), so nothing
+  `Cadence.Management.Governance.ActivationLocks`' order (`Cadence.Control.Activations.Approval`), so nothing
   it read can change before the record. For a reviewed-spacecraft request the admission locks each
   reviewed craft too, so a large review's approval waits for, and holds up, a concurrent change-set
   apply on its mission.

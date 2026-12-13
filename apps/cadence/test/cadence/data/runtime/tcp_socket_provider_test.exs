@@ -10,6 +10,7 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.MissionRuntime
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.Management.Governance
   alias Cadence.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
   alias Cadence.Protocol.RecordArchive.Postgres.TransferFrameRecordRow
   alias Cadence.ProviderAdapters.TCPSocket.ConnectionStateWriter
@@ -94,7 +95,7 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
       })
 
     assert {:ok, persisted_binding_set} =
-             Cadence.Governance.persist_binding_set(organization_id, binding_set)
+             Governance.persist_binding_set(organization_id, binding_set)
 
     assert {:ok, _activation} =
              Cadence.ActivationFixtures.activate_binding_set(
@@ -461,7 +462,7 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
       })
 
     assert {:ok, persisted_binding_set} =
-             Cadence.Governance.persist_binding_set(organization_id, binding_set)
+             Governance.persist_binding_set(organization_id, binding_set)
 
     assert {:ok, _activation} =
              Cadence.ActivationFixtures.activate_binding_set(

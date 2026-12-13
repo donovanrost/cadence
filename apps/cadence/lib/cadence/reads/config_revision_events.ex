@@ -9,7 +9,7 @@ defmodule Cadence.Reads.ConfigRevisionEvents do
   merges these in when asked (`config_revisions: true`). They're mission-wide: no spacecraft.
   """
 
-  alias Cadence.Configuration.Status
+  alias Cadence.Management.Configuration.Status
   alias Cadence.MissionEvents.Entry
 
   @page 200

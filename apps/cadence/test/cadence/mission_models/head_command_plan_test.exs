@@ -11,10 +11,10 @@ defmodule Cadence.MissionModels.HeadCommandPlanTest do
 
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.CommandReviewFixtures
-  alias Cadence.Configuration.{ChangeSetStore, Ledger}
   alias Cadence.ExactCommandAuthoringFixtures
-  alias Cadence.MissionModels
-  alias Cadence.MissionModels.{AuthoredVersionRow, Compositions, RevisionRow}
+  alias Cadence.Management.Configuration.{ChangeSetStore, Ledger}
+  alias Cadence.Management.MissionModels
+  alias Cadence.Management.MissionModels.{AuthoredVersionRow, Compositions, RevisionRow}
 
   @actor %{"actor_kind" => "user", "user_id" => "composer", "name" => "Composer"}
 

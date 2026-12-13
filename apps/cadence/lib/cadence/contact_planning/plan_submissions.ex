@@ -10,7 +10,7 @@ defmodule Cadence.ContactPlanning.PlanSubmissions do
   import Ecto.Query
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Governance.ActivationPolicy
+  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Repo
 
   @primary_key {:contact_plan_submission_id, :string, autogenerate: false}

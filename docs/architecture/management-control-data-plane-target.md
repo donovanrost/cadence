@@ -551,7 +551,7 @@ Cadence.Projections.*
 Cadence.Platform.*
 ```
 
-Existing cohesive namespaces such as `Cadence.Catalog` or
+Existing cohesive namespaces such as `Cadence.Management.Catalog` or
 `Cadence.ContactPlanning` do not need a mechanical rename if their public API is
 unambiguously management-owned and architecture policy classifies them as such.
 Mixed facades such as `Cadence.Commanding`, `Cadence.Contacts`, and

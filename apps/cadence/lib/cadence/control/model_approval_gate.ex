@@ -13,10 +13,10 @@ defmodule Cadence.Control.ModelApprovalGate do
   """
 
   alias Cadence.Activations
-  alias Cadence.Catalog
-  alias Cadence.Catalog.FleetSnapshot
-  alias Cadence.MissionModels
-  alias Cadence.MissionModels.Comparison
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.MissionModels
+  alias Cadence.Management.MissionModels.Comparison
 
   @doc """
   What `entries` (spacecraft id => fleet entry) introduce, per spacecraft: an entry whose model

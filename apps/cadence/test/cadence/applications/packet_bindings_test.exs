@@ -3,9 +3,9 @@ defmodule Cadence.Applications.PacketBindingsTest do
 
   alias Cadence.Applications.{ApplicationInstallations, ConsoleContext, PacketBindings}
 
-  alias Cadence.Catalog
-  alias Cadence.Catalog.Artifact
-  alias Cadence.MissionModels.TelemetryProjection
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Catalog.Artifact
+  alias Cadence.Management.MissionModels.TelemetryProjection
   alias Cadence.Platform.Auth.Scope
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft

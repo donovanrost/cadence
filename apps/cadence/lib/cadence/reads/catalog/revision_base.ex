@@ -10,8 +10,8 @@ defmodule Cadence.Reads.Catalog.RevisionBase do
   revision the two counts are always the same.
   """
 
-  alias Cadence.Catalog
-  alias Cadence.Catalog.Revision
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Catalog.Revision
   alias Cadence.Reads.CatalogDiff
 
   @doc "The revision before `revision` in its database, or nil for the database's first."

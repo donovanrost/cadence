@@ -12,8 +12,8 @@ defmodule Cadence.Configuration.PreviewOutcomeTest do
 
   import Cadence.ConfigurationFixtures
 
-  alias Cadence.Configuration.{Ledger, Preview, Staging}
   alias Cadence.Control.Configuration
+  alias Cadence.Management.Configuration.{Ledger, Preview, Staging}
   alias Cadence.Reads.ChangeSetOutcome
 
   setup do
