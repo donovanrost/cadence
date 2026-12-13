@@ -19,7 +19,8 @@ defmodule Cadence.BootIsolation do
   # Layer => the registered supervisors it owns.
   @supervisors %{
     platform: [Cadence.Platform.Supervisor],
-    management: [Cadence.Management.Supervisor],
+    # Management owns no process: Platform's throttle and cache serve it.
+    management: [],
     data: [Cadence.Data.Runtime.Supervisor],
     control: [Cadence.Control.Supervisor],
     reads: [Cadence.Reads.Supervisor, Cadence.Reads.Dashboards.Supervisor]
@@ -28,6 +29,10 @@ defmodule Cadence.BootIsolation do
   @doc "The layers, in dependency order."
   @spec layers() :: [atom()]
   def layers, do: @layers
+
+  @doc "The registered supervisors a layer owns (none for Management)."
+  @spec supervisors(atom()) :: [atom()]
+  def supervisors(layer), do: Map.fetch!(@supervisors, layer)
 
   @doc "True when the suite runs with the application not started (`mix test.planes`)."
   @spec plane_mode?() :: boolean()

@@ -8,13 +8,14 @@ defmodule Cadence.Platform.JobsRecoveryTest do
 
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
+  alias Cadence.RootComposition
 
   @rerun_safe ~w(telemetry_latest_value_rebuild derived_telemetry_latest_value_rebuild
                  telemetry_latest_limit_state_refresh telemetry_latest_limit_state_rebuild
                  mission_event_rebuild catalog_import_run)a
 
   test "only the verified projection rebuilds and the catalog import are safe to run again" do
-    runner = :cadence |> Application.fetch_env!(:job_handlers) |> JobRunner.new()
+    runner = JobRunner.new(RootComposition.job_handlers())
 
     for job_type <- @rerun_safe,
         do: assert(JobRunner.rerun_safe?(runner, job_type), "#{job_type}")

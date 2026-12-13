@@ -6,7 +6,7 @@ defmodule Cadence.Data.Runtime.PartitionStreamKeys.Retention do
   replay-safe effect ids (DECISIONS #99). If a stream's key were deleted and the stream replayed,
   the replay would allocate a *new* ordinal and its effects would get new ids: duplicates. So a
   key goes only when its stream can no longer be replayed, which is the replay horizon
-  (`Cadence.Platform.Retention.replay_horizon_days/1`: the longest of the archives' and the
+  (`Cadence.Data.Retention.replay_horizon_days/1`: the longest of the archives' and the
   journal's retention, plus a margin) after it was allocated.
 
   The reserved keys, the ones for a partition's timers and its application initialisation, never
@@ -28,6 +28,7 @@ defmodule Cadence.Data.Runtime.PartitionStreamKeys.Retention do
 
   alias Cadence.Data.Runtime.PartitionStreamKeys
   alias Cadence.Platform.Repo
+  alias Cadence.Data.Retention, as: DataRetention
   alias Cadence.Platform.Retention
 
   @impl true
@@ -41,7 +42,7 @@ defmodule Cadence.Data.Runtime.PartitionStreamKeys.Retention do
 
   @impl true
   def sweep_chunk(_cursor, %DateTime{} = now, settings) do
-    cutoff = now |> Retention.cutoff(Retention.replay_horizon_days(settings)) |> naive()
+    cutoff = now |> Retention.cutoff(DataRetention.replay_horizon_days(settings)) |> naive()
     limit = Keyword.fetch!(settings, :chunk_rows)
     reserved = [PartitionStreamKeys.timer_stream(), PartitionStreamKeys.init_stream()]
 

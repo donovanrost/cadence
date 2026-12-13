@@ -7,6 +7,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.AnomalyRetentionTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Data.Protocol.RecordArchive.AnomalyRetention
+  alias Cadence.Data.Retention, as: DataRetention
   alias Cadence.Platform.Retention
   alias Cadence.Platform.Retention.Sweeper
 
@@ -93,9 +94,12 @@ defmodule Cadence.Data.Protocol.RecordArchive.AnomalyRetentionTest do
   end
 
   test "the age follows the protocol archive's retention unless set", c do
-    assert Retention.protocol_anomaly_days(protocol_archive_days: 20) == 20
+    assert DataRetention.protocol_anomaly_days(protocol_archive_days: 20) == 20
 
-    assert Retention.protocol_anomaly_days(protocol_anomaly_days: 5, protocol_archive_days: 20) ==
+    assert DataRetention.protocol_anomaly_days(
+             protocol_anomaly_days: 5,
+             protocol_archive_days: 20
+           ) ==
              5
 
     young = anomaly!(c, c.first, "frame_decode_dropped", 10)

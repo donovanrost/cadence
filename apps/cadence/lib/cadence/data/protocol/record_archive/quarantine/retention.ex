@@ -5,7 +5,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.Quarantine.Retention do
   retry, so each poisoned entry used to stay for good.
 
   **An entry** is kept for the protocol archive's retention plus a review margin
-  (`Retention.quarantine_entry_days/1`: `protocol_archive_days` + `quarantine_review_days`),
+  (`Cadence.Data.Retention.quarantine_entry_days/1`: `protocol_archive_days` + `quarantine_review_days`),
   counted from its record's `receipt_time` (its first sighting when it has none). Past the
   archive's retention, indexing it would only expire it at once, so a retry is no longer useful;
   the margin is the operators' time to decide. The quarantine's console item shows when its last
@@ -27,6 +27,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.Quarantine.Retention do
 
   alias Cadence.Data.Protocol.RecordArchive.Quarantine
   alias Cadence.Platform.Repo
+  alias Cadence.Data.Retention, as: DataRetention
   alias Cadence.Platform.Retention
 
   @system %{"kind" => "system", "id" => "quarantine_retention", "name" => "Cadence"}
@@ -44,7 +45,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.Quarantine.Retention do
   @impl true
   def sweep_chunk(nil, now, settings) do
     limit = Keyword.fetch!(settings, :chunk_rows)
-    cutoff = Retention.cutoff(now, Retention.quarantine_entry_days(settings))
+    cutoff = Retention.cutoff(now, DataRetention.quarantine_entry_days(settings))
     deleted = expire_entries(cutoff, limit, now)
 
     if deleted < limit,

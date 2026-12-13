@@ -1,26 +1,29 @@
 defmodule Cadence.Platform.Supervisor do
-  @moduledoc false
+  @moduledoc """
+  The Platform layer's root supervisor: the repo, the pub/sub and the layer's caches, then the
+  event bus. It takes the layer's own `Cadence.Platform.Composition` as `composition:`; started
+  without one it captures the production composition from application config.
+  """
 
   use Supervisor
 
-  alias Cadence.Platform.EventBus
-  alias Cadence.RootComposition
+  alias Cadence.Platform.Composition
 
   def child_spec(opts) do
-    composition = root_composition(opts)
+    composition = composition(opts)
 
     %{
-      id: supervisor_name(opts, composition),
-      start: {__MODULE__, :start_link, [Keyword.put(opts, :root_composition, composition)]},
+      id: composition.platform_supervisor_name,
+      start: {__MODULE__, :start_link, [Keyword.put(opts, :composition, composition)]},
       type: :supervisor
     }
   end
 
   def start_link(opts \\ []) do
-    composition = root_composition(opts)
-    opts = Keyword.put(opts, :root_composition, composition)
+    composition = composition(opts)
+    opts = Keyword.put(opts, :composition, composition)
 
-    case supervisor_name(opts, composition) do
+    case composition.platform_supervisor_name do
       nil -> Supervisor.start_link(__MODULE__, opts)
       name -> Supervisor.start_link(__MODULE__, opts, name: name)
     end
@@ -28,24 +31,18 @@ defmodule Cadence.Platform.Supervisor do
 
   @impl true
   def init(opts) do
-    composition = root_composition(opts)
+    composition = composition(opts)
 
     children =
       composition.platform_children ++
-        [{EventBus, event_bus_child_opts(opts, composition)}]
+        [{Cadence.Platform.EventBus, composition.event_bus_child_opts}]
 
     Supervisor.init(children, strategy: :one_for_one)
   end
 
-  defp event_bus_child_opts(_opts, %RootComposition{} = composition),
-    do: composition.event_bus_child_opts
-
-  defp supervisor_name(_opts, %RootComposition{} = composition),
-    do: composition.platform_supervisor_name
-
-  defp root_composition(opts) do
-    case Keyword.fetch(opts, :root_composition) do
-      {:ok, %RootComposition{} = composition} ->
+  defp composition(opts) do
+    case Keyword.fetch(opts, :composition) do
+      {:ok, %Composition{} = composition} ->
         composition
 
       :error ->
@@ -55,7 +52,7 @@ defmodule Cadence.Platform.Supervisor do
           |> copy_option(opts, :platform_children)
           |> copy_option(opts, :event_bus_child_opts)
 
-        RootComposition.from_application(compatibility_opts)
+        Composition.from_application(compatibility_opts)
     end
   end
 

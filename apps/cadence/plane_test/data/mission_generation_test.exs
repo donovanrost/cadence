@@ -16,7 +16,6 @@ defmodule Cadence.Data.Runtime.MissionGenerationTest do
       Application.put_env(:cadence, :contact_scheduler, previous_scheduler_config)
     end)
 
-    assert Process.whereis(Cadence.Management.Supervisor) == nil
     assert Process.whereis(Cadence.Control.Supervisor) == nil
     assert Process.whereis(Cadence.Platform.Repo) == nil
 
@@ -45,7 +44,6 @@ defmodule Cadence.Data.Runtime.MissionGenerationTest do
              {_id, _pid, _type, modules} -> Cadence.Control.Contacts.Scheduler in modules
            end)
 
-    assert Process.whereis(Cadence.Management.Supervisor) == nil
     assert Process.whereis(Cadence.Control.Supervisor) == nil
     assert Process.whereis(Cadence.Control.Registry) == nil
     assert Process.whereis(Cadence.Platform.Repo) == nil

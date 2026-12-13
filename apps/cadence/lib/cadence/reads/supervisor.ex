@@ -6,21 +6,21 @@ defmodule Cadence.Reads.Supervisor do
 
   use Supervisor
 
-  alias Cadence.RootComposition
+  alias Cadence.Reads.Composition
 
   def child_spec(opts) do
-    composition = root_composition(opts)
+    composition = composition(opts)
 
     %{
       id: supervisor_name(opts, composition),
-      start: {__MODULE__, :start_link, [Keyword.put(opts, :root_composition, composition)]},
+      start: {__MODULE__, :start_link, [Keyword.put(opts, :composition, composition)]},
       type: :supervisor
     }
   end
 
   def start_link(opts \\ []) do
-    composition = root_composition(opts)
-    opts = Keyword.put(opts, :root_composition, composition)
+    composition = composition(opts)
+    opts = Keyword.put(opts, :composition, composition)
 
     case supervisor_name(opts, composition) do
       nil -> Supervisor.start_link(__MODULE__, opts)
@@ -30,7 +30,7 @@ defmodule Cadence.Reads.Supervisor do
 
   @impl true
   def init(opts) do
-    composition = root_composition(opts)
+    composition = composition(opts)
 
     children =
       [
@@ -54,16 +54,16 @@ defmodule Cadence.Reads.Supervisor do
     Supervisor.init(children, strategy: :one_for_one)
   end
 
-  defp fact_consumer_opts(_opts, _key, configured_opts, %RootComposition{} = composition) do
+  defp fact_consumer_opts(_opts, _key, configured_opts, %Composition{} = composition) do
     Keyword.put(configured_opts, :event_bus, composition.event_bus)
   end
 
-  defp supervisor_name(_opts, %RootComposition{} = composition),
+  defp supervisor_name(_opts, %Composition{} = composition),
     do: composition.projections_supervisor_name
 
-  defp root_composition(opts) do
-    case Keyword.fetch(opts, :root_composition) do
-      {:ok, %RootComposition{} = composition} ->
+  defp composition(opts) do
+    case Keyword.fetch(opts, :composition) do
+      {:ok, %Composition{} = composition} ->
         composition
 
       :error ->
@@ -83,7 +83,7 @@ defmodule Cadence.Reads.Supervisor do
             :projections_domain_fact_consumer_opts
           )
 
-        RootComposition.from_application(compatibility_opts)
+        Composition.from_application(compatibility_opts)
     end
   end
 

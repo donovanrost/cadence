@@ -20,6 +20,7 @@ defmodule Cadence.GroupReleaseFixtures do
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
+  alias Cadence.RootComposition
 
   @org "org-group-release"
   @mission "mission-group-release"
@@ -202,7 +203,7 @@ defmodule Cadence.GroupReleaseFixtures do
 
     {:ok, job} = Jobs.fetch_job_for_run(:catalog_import_run, run.import_run_id)
     _claimed = Jobs.claim_jobs(1)
-    {:ok, %{status: :completed}} = JobRunner.run_job(job.job_id)
+    {:ok, %{status: :completed}} = JobRunner.run_job(RootComposition.job_runner(), job.job_id)
     {:ok, completed} = Catalog.fetch_import_run(@org, @mission, run.import_run_id)
 
     Cadence.MissionModelFixtures.activate_imported_model!(

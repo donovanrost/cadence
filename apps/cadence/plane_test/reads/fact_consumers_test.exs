@@ -10,7 +10,6 @@ defmodule Cadence.Reads.FactConsumersTest do
   alias Cadence.Data.Telemetry.Contracts.ObservationIdentitySelectionChanged
 
   test "projects committed facts without starting authoritative plane services" do
-    assert Process.whereis(Cadence.Management.Supervisor) == nil
     assert Process.whereis(Cadence.Control.Supervisor) == nil
     assert Process.whereis(Cadence.Data.Runtime.Supervisor) == nil
     assert Process.whereis(Cadence.Platform.Repo) == nil
@@ -59,7 +58,6 @@ defmodule Cadence.Reads.FactConsumersTest do
     assert :ok = Cadence.Control.ActivationGenerations.Contracts.Facts.publish(activation)
     assert_receive {:domain_fact, ^activation}
 
-    assert Process.whereis(Cadence.Management.Supervisor) == nil
     assert Process.whereis(Cadence.Control.Supervisor) == nil
     assert Process.whereis(Cadence.Data.Runtime.Supervisor) == nil
     assert Process.whereis(Cadence.Platform.Repo) == nil

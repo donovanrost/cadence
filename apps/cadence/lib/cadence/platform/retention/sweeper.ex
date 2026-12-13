@@ -40,13 +40,16 @@ defmodule Cadence.Platform.Retention.Sweeper do
   One sweep of `rule` from `cursor`: `%{chunks, rows, stopped, cursor}`, `stopped` one of `:done`,
   `:budget`, `:locked` or `{:error, reason}`. Options override the settings (`:now`, `:pause_ms`).
 
+  `:passed` is what other layers decide (`Retention.children/3`), merged over `Retention.settings/0`
+  before the other options.
+
   `:lock_key` names the advisory lock the chunks take (default `"retention:<rule name>"`, the
   one every node shares). A test that sweeps a real rule passes a key of its own, so a session
   outside the test that holds the rule's lock cannot make its sweep report `:locked` (#939).
   """
   @spec sweep(module(), term(), keyword()) :: map()
   def sweep(rule, cursor, opts \\ []) do
-    settings = Keyword.merge(Retention.settings(), opts)
+    settings = settings(opts)
     now = Keyword.get_lazy(opts, :now, &DateTime.utc_now/0)
     started = System.monotonic_time(:millisecond)
 
@@ -106,7 +109,7 @@ defmodule Cadence.Platform.Retention.Sweeper do
   end
 
   defp schedule(%{rule: rule, opts: opts} = state) do
-    settings = Retention.settings()
+    settings = Keyword.merge(Retention.settings(), Keyword.get(opts, :passed, []))
 
     interval =
       Keyword.get(opts, :interval_ms) ||
@@ -115,6 +118,13 @@ defmodule Cadence.Platform.Retention.Sweeper do
 
     Process.send_after(self(), :tick, interval)
     state
+  end
+
+  # The platform settings, the values other layers passed, then the options of this sweep.
+  defp settings(opts) do
+    Retention.settings()
+    |> Keyword.merge(Keyword.get(opts, :passed, []))
+    |> Keyword.merge(Keyword.delete(opts, :passed))
   end
 
   defp walk(rule, cursor, now, settings, started, report) do

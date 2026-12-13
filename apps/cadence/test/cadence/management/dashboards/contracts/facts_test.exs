@@ -5,7 +5,6 @@ defmodule Cadence.Management.Dashboards.Contracts.FactsTest do
   alias Cadence.Reads.Dashboards.{RuntimeCache, RuntimeComposition, RuntimeFactConsumer}
   alias Cadence.Reads.Dashboards.RuntimeInvalidation
   alias Cadence.Reads.Dashboards.Supervisor, as: DashboardsSupervisor
-  alias Cadence.RootComposition
 
   test "a version-changed fact reaches the dashboard runtime through its consumer" do
     cache = start_supervised!({RuntimeCache, name: nil})
@@ -43,9 +42,9 @@ defmodule Cadence.Management.Dashboards.Contracts.FactsTest do
 
   defp children(opts) do
     composition =
-      RootComposition.new!(dashboard_runtime_composition: RuntimeComposition.new!(opts))
+      Cadence.Reads.Composition.new!(dashboard_runtime_composition: RuntimeComposition.new!(opts))
 
-    {:ok, {_flags, specs}} = DashboardsSupervisor.init(root_composition: composition)
+    {:ok, {_flags, specs}} = DashboardsSupervisor.init(composition: composition)
 
     Enum.map(specs, fn
       {module, _opts} -> module

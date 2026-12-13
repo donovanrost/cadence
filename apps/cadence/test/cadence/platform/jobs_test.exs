@@ -7,6 +7,7 @@ defmodule Cadence.Platform.JobsTest do
 
   alias Cadence.Platform.Jobs.BackgroundJobRow
   alias Cadence.Platform.Jobs.Contracts.Job
+  alias Cadence.RootComposition
 
   @dispatcher_event_prefix [:cadence, :jobs, :dispatcher]
   @dispatcher_events [
@@ -128,7 +129,7 @@ defmodule Cadence.Platform.JobsTest do
     assert [claimed_job] = Jobs.claim_jobs(1)
     assert claimed_job.job_id == job.job_id
 
-    assert {:ok, failed_job} = JobRunner.run_job(claimed_job.job_id)
+    assert {:ok, failed_job} = JobRunner.run_job(RootComposition.job_runner(), claimed_job.job_id)
     assert failed_job.status == :failed
     assert failed_job.attempt_count == 1
     assert failed_job.failure_reason
@@ -158,8 +159,7 @@ defmodule Cadence.Platform.JobsTest do
 
   test "fails explicitly when a domain job handler is not configured" do
     runner =
-      :cadence
-      |> Application.fetch_env!(:job_handlers)
+      RootComposition.job_handlers()
       |> Map.delete(:catalog_import_run)
       |> JobRunner.new()
 
@@ -298,10 +298,7 @@ defmodule Cadence.Platform.JobsTest do
         name: nil,
         dispatcher_name: {:global, {__MODULE__, :dispatcher, unique}},
         worker_supervisor_name: {:global, {__MODULE__, :worker_supervisor, unique}},
-        runner:
-          :cadence
-          |> Application.fetch_env!(:job_handlers)
-          |> JobRunner.new()
+        runner: JobRunner.new(RootComposition.job_handlers())
       ]
       |> Keyword.merge(opts)
 

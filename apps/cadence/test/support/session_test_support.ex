@@ -1,9 +1,9 @@
 defmodule Cadence.SessionTestSupport do
   @moduledoc false
   @behaviour Cadence.Data.Runtime.Contracts.SessionQualification
+  alias Cadence.Data.Composition
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.{MissionRuntime, TransportRuntime}
-  alias Cadence.RootComposition
 
   # This policy exists only in test/support. It is not a TCP qualification.
   def verify_fencing(_basis, %{reference: "test-only:fencing"}), do: :ok
@@ -31,7 +31,7 @@ defmodule Cadence.SessionTestSupport do
 
     replace_root(
       {Cadence.Data.Runtime.Supervisor,
-       root_composition: RootComposition.from_application(uplink_session_policy: __MODULE__)}
+       composition: Composition.from_application(uplink_session_policy: __MODULE__)}
     )
 
     ExUnit.Callbacks.on_exit(fn -> replace_root(original) end)

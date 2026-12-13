@@ -5,7 +5,7 @@ defmodule Cadence.Platform.RetentionTest do
 
   setup do
     saved =
-      for key <- [:retention, :telemetry_observation_retention, :ingress_journal],
+      for key <- [:retention],
           do: {key, Application.get_env(:cadence, key)}
 
     on_exit(fn ->
@@ -19,56 +19,11 @@ defmodule Cadence.Platform.RetentionTest do
     :ok
   end
 
-  test "the archives follow the observation retention unless set" do
-    Application.put_env(:cadence, :telemetry_observation_retention, retention_days: 45)
-    Application.delete_env(:cadence, :retention)
-
-    assert Retention.observation_days() == 45
-    assert Retention.ingress_archive_days() == 45
-    assert Retention.protocol_archive_days() == 45
-
-    Application.put_env(:cadence, :retention, ingress_archive_days: 10)
-    assert Retention.ingress_archive_days() == 10
-    assert Retention.protocol_archive_days() == 45
-  end
-
   test "completed jobs keep fourteen days unless configured otherwise" do
     assert Retention.background_job_days() == 14
 
     Application.put_env(:cadence, :retention, background_job_days: 21)
     assert Retention.background_job_days() == 21
-  end
-
-  test "the replay horizon is the longest window a stream can be replayed from, plus the margin" do
-    Application.put_env(:cadence, :telemetry_observation_retention, retention_days: 30)
-    Application.put_env(:cadence, :ingress_journal, completed_stream_retention_ms: 72 * 3_600_000)
-    Application.put_env(:cadence, :retention, stream_key_margin_days: 7)
-
-    # 30 (archives) vs 3 (journal): the archives, + 7.
-    assert Retention.replay_horizon_days() == 37
-
-    Application.put_env(:cadence, :retention, ingress_archive_days: 60, stream_key_margin_days: 7)
-    assert Retention.replay_horizon_days() == 67
-
-    Application.put_env(:cadence, :retention,
-      protocol_archive_days: 90,
-      stream_key_margin_days: 2
-    )
-
-    assert Retention.replay_horizon_days() == 92
-
-    # The journal can be the longest.
-    Application.put_env(:cadence, :retention,
-      ingress_archive_days: 1,
-      protocol_archive_days: 1,
-      stream_key_margin_days: 7
-    )
-
-    Application.put_env(:cadence, :ingress_journal,
-      completed_stream_retention_ms: 20 * 86_400_000 + 1
-    )
-
-    assert Retention.replay_horizon_days() == 21 + 7
   end
 
   test "no sweepers run when retention is off, and each enabled rule gets one" do
@@ -93,5 +48,22 @@ defmodule Cadence.Platform.RetentionTest do
            end)
 
     assert Cadence.Platform.Jobs.Retention in Enum.map(children, fn {_m, opts} -> opts[:rule] end)
+  end
+
+  test "what other layers decide is passed in: the sweepers get it and the default classes follow it" do
+    rules = [Cadence.Platform.OperationalEvents.Retention]
+    settings = Keyword.merge(Retention.settings(), enabled?: true)
+
+    assert [{Cadence.Platform.Retention.Sweeper, opts}] =
+             Retention.children(rules, settings, observation_days: 12)
+
+    assert opts[:rule] == Cadence.Platform.OperationalEvents.Retention
+    assert opts[:passed] == [observation_days: 12]
+
+    assert Retention.operational_event_days([observation_days: 12], :runtime) == 12
+    assert Retention.operational_event_days([observation_days: 12], :watermark) == 12
+    assert Retention.operational_event_days([observation_days: 12], :settled) == 90
+    # Without a value passed in, the platform default.
+    assert Retention.operational_event_days([], :runtime) == 30
   end
 end

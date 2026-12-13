@@ -17,6 +17,7 @@ defmodule Cadence.Data.SourceWatermarks.Retention do
   @behaviour Cadence.Platform.Retention.Contracts.Rule
 
   alias Cadence.Platform.Repo
+  alias Cadence.Data.Retention, as: DataRetention
   alias Cadence.Platform.Retention
 
   @impl true
@@ -30,7 +31,7 @@ defmodule Cadence.Data.SourceWatermarks.Retention do
 
   @impl true
   def sweep_chunk(_cursor, %DateTime{} = now, settings) do
-    cutoff = now |> Retention.cutoff(Retention.watermark_event_days(settings))
+    cutoff = now |> Retention.cutoff(DataRetention.watermark_event_days(settings))
     limit = Keyword.fetch!(settings, :chunk_rows)
 
     %{num_rows: deleted} =

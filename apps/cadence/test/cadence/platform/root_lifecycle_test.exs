@@ -134,12 +134,13 @@ defmodule Cadence.Platform.RootLifecycleTest do
       platform:
         start_supervised!(
           {Cadence.Platform.Supervisor,
-           root_composition: composition, event_bus_child_opts: [name: Cadence.Platform.EventBus]}
+           composition: composition.platform,
+           event_bus_child_opts: [name: Cadence.Platform.EventBus]}
         ),
       runtime:
         start_supervised!(
           {Cadence.Data.Runtime.Supervisor,
-           root_composition: composition,
+           composition: composition.data,
            process_namespace: RuntimeProcessNamespace.default(),
            persistence_policy: %{event_bus: Cadence.Platform.EventBus},
            mission_runtime_opts: [
@@ -151,7 +152,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
       control:
         start_supervised!(
           {Cadence.Control.Supervisor,
-           root_composition: composition,
+           composition: composition.control,
            process_namespace: ControlProcessNamespace.default(),
            runtime_process_namespace: RuntimeProcessNamespace.default(),
            start_mission_recovery?: false,
@@ -163,12 +164,12 @@ defmodule Cadence.Platform.RootLifecycleTest do
       projections:
         start_supervised!(
           {Cadence.Reads.Supervisor,
-           root_composition: composition,
+           composition: composition.reads,
            dashboard_runtime_composition: RuntimeComposition.new!(),
            runtime_fact_consumer_opts: [event_bus: Cadence.Platform.EventBus]}
         ),
       dashboards:
-        start_supervised!({Cadence.Reads.Dashboards.Supervisor, root_composition: composition})
+        start_supervised!({Cadence.Reads.Dashboards.Supervisor, composition: composition.reads})
     }
   end
 
@@ -177,12 +178,14 @@ defmodule Cadence.Platform.RootLifecycleTest do
     sample = sample(mission_id, raw_value)
 
     assert :ok =
-             CurrentValueStore.record_samples(composition.current_value_store_policy, [sample])
+             CurrentValueStore.record_samples(composition.data.current_value_store_policy, [
+               sample
+             ])
 
-    assert :ok = HistoryStore.persist_samples(composition.history_store_policy, [sample])
+    assert :ok = HistoryStore.persist_samples(composition.data.history_store_policy, [sample])
 
     assert CurrentValueStore.latest_value(
-             composition.current_value_store_policy,
+             composition.data.current_value_store_policy,
              mission_id,
              sample.point_id,
              []
@@ -190,7 +193,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
     assert [stored] =
              HistoryStore.sample_history(
-               composition.history_store_policy,
+               composition.data.history_store_policy,
                mission_id,
                sample.point_id,
                order: :asc,
@@ -199,12 +202,12 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
     assert stored.raw_value == raw_value
 
-    profiler = composition.profiler_child_opts[:name]
+    profiler = composition.data.profiler_child_opts[:name]
     count = if instance.owner == :alpha, do: 1, else: 2
     assert :ok = Profiler.record_projected_persistence(profiler, mission_id, count, count * 100)
     assert Profiler.snapshot(profiler, mission_id).stages.persistence.count == count
 
-    runtime_health = composition.runtime_health_child_opts[:name]
+    runtime_health = composition.data.runtime_health_child_opts[:name]
 
     assert :ok =
              RuntimeHealth.execute(
@@ -216,20 +219,24 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
     assert RuntimeHealth.snapshot(runtime_health).total_events == 1
 
-    cache = composition.dashboard_runtime_composition.runtime_cache
+    cache = composition.reads.dashboard_runtime_composition.runtime_cache
     key = cache_key(mission_id)
     result = %DashboardResolveResult{dashboard_id: Atom.to_string(instance.owner)}
     assert :ok = RuntimeCache.put_plan(key, result, cache)
     assert {:ok, ^result} = RuntimeCache.get_plan(key, cache)
 
-    breaker = composition.dashboard_runtime_composition.source_circuit_breaker
+    breaker = composition.reads.dashboard_runtime_composition.source_circuit_breaker
     source_key = {organization_id, mission_id, :telemetry, "shared-source", :flight, "shared"}
     assert %{state: :open} = SourceCircuitBreaker.record_failure(breaker, source_key, :failed, [])
 
     assert is_pid(Process.whereis(instance.addresses.ingress_writer))
     assert is_pid(Process.whereis(instance.addresses.record_writer))
-    assert IngressArchive.stats(composition.ingress_archive_policy, mission_id).queue_depth == 0
-    assert RecordArchive.stats(composition.record_archive_policy, mission_id).queue_depth == 0
+
+    assert IngressArchive.stats(composition.data.ingress_archive_policy, mission_id).queue_depth ==
+             0
+
+    assert RecordArchive.stats(composition.data.record_archive_policy, mission_id).queue_depth ==
+             0
   end
 
   defp assert_fact_routing(instance, mission_id) do
@@ -239,7 +246,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
     assert :ok =
              Facts.publish(
-               instance.composition.event_bus,
+               instance.composition.platform.event_bus,
                %ProcessingResultsPersisted{
                  batch_id: "shared-batch-#{owner}",
                  evidence_ids: [],
@@ -256,7 +263,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
     assert :ok =
              Facts.publish(
-               instance.composition.event_bus,
+               instance.composition.platform.event_bus,
                %TransportRecordsPersisted{
                  capability_records: [],
                  action_requests: [transport_action_request],
@@ -273,7 +280,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
     assert :ok =
              Facts.publish(
-               instance.composition.event_bus,
+               instance.composition.platform.event_bus,
                %ManagedRecordsPersisted{
                  capability_records: [],
                  action_requests: records,
@@ -286,8 +293,8 @@ defmodule Cadence.Platform.RootLifecycleTest do
   end
 
   defp start_same_identity_missions(instance, mission_id) do
-    runtime_namespace = instance.composition.runtime_process_namespace
-    control_namespace = instance.composition.control_process_namespace
+    runtime_namespace = instance.composition.data.runtime_process_namespace
+    control_namespace = instance.composition.control.control_process_namespace
 
     assert {:ok, runtime} = Runtime.ensure_mission_started(runtime_namespace, mission_id)
     assert {:ok, control} = ControlMissions.ensure_started(control_namespace, mission_id)
@@ -306,7 +313,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
   end
 
   defp assert_command_owner(instance, organization_id, mission_id) do
-    namespace = instance.composition.command_process_namespace
+    namespace = instance.composition.control.command_process_namespace
     assert {:ok, %{pending_lane_count: 1}} = Dispatcher.reconcile_now(namespace)
     assert_receive {:root_pending_lanes, owner} when owner == instance.owner
 
@@ -325,7 +332,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
   end
 
   defp start_and_append_path(instance, mission_id, payload) do
-    namespace = instance.composition.runtime_process_namespace
+    namespace = instance.composition.data.runtime_process_namespace
     assert {:ok, spec} = realized_contact_spec(mission_id)
     assert {:ok, _contact} = Runtime.start_realized_contact(namespace, spec)
 
@@ -346,7 +353,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
   end
 
   defp assert_archived(instance, mission_id, entry, expected_payload) do
-    namespace = instance.composition.runtime_process_namespace
+    namespace = instance.composition.data.runtime_process_namespace
 
     consumer =
       MissionRuntime.provider_ingress_archive_consumer_name(
@@ -362,7 +369,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
     assert {:ok, evidence} =
              IngressArchive.fetch_raw_evidence(
-               instance.composition.ingress_archive_policy,
+               instance.composition.data.ingress_archive_policy,
                mission_id,
                Identity.evidence_id(entry)
              )
@@ -374,15 +381,15 @@ defmodule Cadence.Platform.RootLifecycleTest do
     composition = instance.composition
 
     for name <- [
-          composition.event_bus,
+          composition.platform.event_bus,
           instance.addresses.current_store,
           instance.addresses.history_store,
-          composition.profiler_child_opts[:name],
-          composition.runtime_health_child_opts[:name],
-          RuntimeCache.server(composition.dashboard_runtime_composition.runtime_cache),
-          composition.dashboard_runtime_composition.source_circuit_breaker,
-          composition.command_process_namespace.dispatcher,
-          composition.command_process_namespace.verifier_scheduler
+          composition.data.profiler_child_opts[:name],
+          composition.data.runtime_health_child_opts[:name],
+          RuntimeCache.server(composition.reads.dashboard_runtime_composition.runtime_cache),
+          composition.reads.dashboard_runtime_composition.source_circuit_breaker,
+          composition.control.command_process_namespace.dispatcher,
+          composition.control.command_process_namespace.verifier_scheduler
         ] do
       assert Process.whereis(name) == nil
     end
@@ -397,21 +404,24 @@ defmodule Cadence.Platform.RootLifecycleTest do
          scheduler
        ) do
     composition = instance.composition
-    assert Process.whereis(composition.event_bus) |> Process.alive?()
+    assert Process.whereis(composition.platform.event_bus) |> Process.alive?()
 
     assert {:ok, ^runtime} =
              Runtime.ensure_mission_started(
-               composition.runtime_process_namespace,
+               composition.data.runtime_process_namespace,
                mission_id
              )
 
     assert {:ok, ^control} =
-             ControlMissions.ensure_started(composition.control_process_namespace, mission_id)
+             ControlMissions.ensure_started(
+               composition.control.control_process_namespace,
+               mission_id
+             )
 
     assert ^scheduler =
              GenServer.whereis(
                ControlMissionRuntime.contact_scheduler_name(
-                 composition.control_process_namespace,
+                 composition.control.control_process_namespace,
                  mission_id
                )
              )
@@ -422,24 +432,24 @@ defmodule Cadence.Platform.RootLifecycleTest do
     survivor_sample = sample(mission_id, 30)
 
     assert :ok =
-             CurrentValueStore.record_samples(composition.current_value_store_policy, [
+             CurrentValueStore.record_samples(composition.data.current_value_store_policy, [
                survivor_sample
              ])
 
     assert CurrentValueStore.latest_value(
-             composition.current_value_store_policy,
+             composition.data.current_value_store_policy,
              mission_id,
              survivor_sample.point_id,
              []
            ).raw_value == 30
 
-    cache = composition.dashboard_runtime_composition.runtime_cache
+    cache = composition.reads.dashboard_runtime_composition.runtime_cache
 
     assert {:ok, %DashboardResolveResult{dashboard_id: "bravo"}} =
              RuntimeCache.get_plan(cache_key(mission_id), cache)
 
     assert %{projected_verifier_count: 0} =
-             VerifierScheduler.snapshot(composition.command_process_namespace)
+             VerifierScheduler.snapshot(composition.control.command_process_namespace)
   end
 
   defp instance(owner, test_root, organization_id, mission_id, test_pid) do
@@ -684,7 +694,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
   defp assert_contact_command_routing(instance, organization_id, mission_id) do
     owner = instance.owner
-    namespace = instance.composition.command_process_namespace
+    namespace = instance.composition.control.command_process_namespace
 
     contact =
       RealizedContact.new(%{
@@ -704,7 +714,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
     assert :ok =
              Cadence.Control.Contacts.Contracts.Facts.publish(
-               instance.composition.event_bus,
+               instance.composition.platform.event_bus,
                contact
              )
 
@@ -775,11 +785,11 @@ defmodule Cadence.Platform.RootLifecycleTest do
   end
 
   defp stop_root_set(composition) do
-    assert :ok = stop_supervised(composition.control_process_namespace.root_supervisor)
-    assert :ok = stop_supervised(composition.dashboards_supervisor_name)
-    assert :ok = stop_supervised(composition.projections_supervisor_name)
-    assert :ok = stop_supervised(composition.runtime_process_namespace.root_supervisor)
-    assert :ok = stop_supervised(composition.platform_supervisor_name)
+    assert :ok = stop_supervised(composition.control.control_process_namespace.root_supervisor)
+    assert :ok = stop_supervised(composition.reads.dashboards_supervisor_name)
+    assert :ok = stop_supervised(composition.reads.projections_supervisor_name)
+    assert :ok = stop_supervised(composition.data.runtime_process_namespace.root_supervisor)
+    assert :ok = stop_supervised(composition.platform.platform_supervisor_name)
   end
 
   defp cache_key(mission_id),
