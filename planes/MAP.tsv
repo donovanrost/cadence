@@ -1159,7 +1159,7 @@ apps/cadence/lib/cadence/protocol/record_archive/quarantine.ex	Cadence.Data.Prot
 apps/cadence/lib/cadence/protocol/record_archive/quarantine/entry_row.ex	Cadence.Data.Protocol.RecordArchive.Quarantine.EntryRow	data	data	D2
 apps/cadence/lib/cadence/protocol/record_archive/quarantine/resolution_row.ex	Cadence.Data.Protocol.RecordArchive.Quarantine.ResolutionRow	data	data	D2
 apps/cadence/lib/cadence/protocol/record_archive/quarantine/retention.ex	Cadence.Data.Protocol.RecordArchive.Quarantine.Retention	data	data	D2
-apps/cadence/lib/cadence/protocol/scid_routes.ex	Cadence.Data.Protocol.ScidRoutes	data	data	D2
+apps/cadence/lib/cadence/protocol/scid_routes.ex	Cadence.Data.Protocol.Contracts.ScidRoutes	data	data	D2
 apps/cadence/lib/cadence/protocol/space_packet_decoder.ex	Cadence.Data.Protocol.SpacePacketDecoder	data	data	D2
 apps/cadence/lib/cadence/protocol/tm_frame_ingress.ex	Cadence.Data.Protocol.TMFrameIngress	data	data	D2
 apps/cadence/lib/cadence/protocol/tm_frame_pipeline.ex	Cadence.Data.Protocol.TMFramePipeline	data	data	D2

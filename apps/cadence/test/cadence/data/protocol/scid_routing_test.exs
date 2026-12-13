@@ -9,7 +9,8 @@ defmodule Cadence.Data.Protocol.ScidRoutingTest do
   """
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Data.Protocol.{Origin, ScidRoutes, TMFrameIngress}
+  alias Cadence.Data.Protocol.Contracts.ScidRoutes
+  alias Cadence.Data.Protocol.{Origin, TMFrameIngress}
   alias Cadence.Flight.Ingress.RawEvidence
 
   @own 11

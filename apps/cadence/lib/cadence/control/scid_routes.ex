@@ -1,6 +1,6 @@
 defmodule Cadence.Control.ScidRoutes do
   @moduledoc """
-  Builds an endpoint's `Cadence.Data.Protocol.ScidRoutes` (#1078 P5 slice E1b): what its partition may
+  Builds an endpoint's `Cadence.Data.Protocol.Contracts.ScidRoutes` (#1078 P5 slice E1b): what its partition may
   accept by frame SCID. Two reads in all, whatever the size of the relay set: the endpoint, and the
   spacecraft it and its relay set name (bounded batches). The runtime calls it through
   `config :cadence, :scid_routes` (`module:`, `refresh_ms:`), so the data plane reads no
@@ -14,7 +14,7 @@ defmodule Cadence.Control.ScidRoutes do
   """
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Data.Protocol.ScidRoutes
+  alias Cadence.Data.Protocol.Contracts.ScidRoutes
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore

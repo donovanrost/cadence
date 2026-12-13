@@ -23,13 +23,8 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
   alias Cadence.Data.Capabilities.ExecutionResult
   alias Cadence.Flight.Ingress.RawEvidence
 
-  alias Cadence.Data.Protocol.{
-    PacketRecord,
-    ScidRoutes,
-    SpacePacketDecoder,
-    TMFrameIngress,
-    TMFramePipeline
-  }
+  alias Cadence.Data.Protocol.Contracts.ScidRoutes
+  alias Cadence.Data.Protocol.{PacketRecord, SpacePacketDecoder, TMFrameIngress, TMFramePipeline}
 
   alias Cadence.Data.Telemetry.Profiler, as: TelemetryProfiler
   alias Cadence.Data.Telemetry.Sample

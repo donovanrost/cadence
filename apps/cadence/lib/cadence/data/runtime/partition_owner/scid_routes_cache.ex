@@ -1,6 +1,6 @@
 defmodule Cadence.Data.Runtime.PartitionOwner.ScidRoutesCache do
   @moduledoc """
-  A partition's `Cadence.Data.Protocol.ScidRoutes` (#1078 P5 slice E1b): built when the partition
+  A partition's `Cadence.Data.Protocol.Contracts.ScidRoutes` (#1078 P5 slice E1b): built when the partition
   starts and at each activation, and refreshed after that, because a craft's SCID is edited through
   the spacecraft API with no activation, and a relay's set through a reviewed change:
 
@@ -16,7 +16,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner.ScidRoutesCache do
   with no module the routes check nothing.
   """
 
-  alias Cadence.Data.Protocol.ScidRoutes
+  alias Cadence.Data.Protocol.Contracts.ScidRoutes
   alias Cadence.Data.Runtime.PartitionKey
 
   @default_refresh_ms 60_000

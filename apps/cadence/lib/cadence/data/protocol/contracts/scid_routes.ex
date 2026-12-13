@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Protocol.ScidRoutes do
+defmodule Cadence.Data.Protocol.Contracts.ScidRoutes do
   @moduledoc """
   What a source endpoint's partition may accept by frame SCID (#1078 P5 slice E1b). Pure: the data
   comes from `Cadence.Control.ScidRoutes.build/3`, once per partition plan and refreshed on a clock
