@@ -279,6 +279,19 @@ defmodule Cadence.Management.ContactPlanning.ContactPlans do
     end)
   end
 
+  @spec list_versions(binary(), binary(), binary()) :: [ContactPlanVersion.t()]
+  def list_versions(organization_id, mission_id, plan_id) do
+    ContactPlanVersionRow
+    |> where(
+      [version],
+      version.organization_id == ^organization_id and version.mission_id == ^mission_id and
+        version.contact_plan_id == ^plan_id
+    )
+    |> order_by([version], desc: version.version)
+    |> Repo.all()
+    |> Enum.map(&ContactPlanVersionRow.to_domain/1)
+  end
+
   @spec selected_snapshots(binary(), binary(), binary(), pos_integer()) :: [struct()]
   def selected_snapshots(organization_id, mission_id, plan_id, version) do
     ContactPlanOpportunityRefRow

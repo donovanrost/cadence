@@ -31,6 +31,9 @@ defmodule Cadence.Management.ContactPlanning do
   def fetch_plan(organization_id, mission_id, plan_id),
     do: ContactPlans.fetch(organization_id, mission_id, plan_id)
 
+  def list_plan_versions(organization_id, mission_id, plan_id),
+    do: ContactPlans.list_versions(organization_id, mission_id, plan_id)
+
   def fetch_plan_version(organization_id, mission_id, plan_id, version),
     do: ContactPlans.fetch_version(organization_id, mission_id, plan_id, version)
 
