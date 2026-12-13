@@ -1403,8 +1403,8 @@ apps/cadence/lib/cadence/reads/watermark_events.ex	Cadence.Reads.WatermarkEvents
 apps/cadence/lib/cadence/reads/window_cursor.ex	Cadence.Reads.WindowCursor	projections	reads	R1
 apps/cadence/lib/cadence/reads/window_move_events.ex	Cadence.Reads.WindowMoveEvents	projections	reads	R1
 apps/cadence/lib/cadence/reads/withdrawn_approval_attention.ex	Cadence.Reads.WithdrawnApprovalAttention	projections	reads	R1
-apps/cadence/lib/cadence/data/replay.ex	Cadence.Data.Replay	control	control	D2
-apps/cadence/lib/cadence/data/replay/run.ex	Cadence.Data.Replay.Run	control	control	D2
+apps/cadence/lib/cadence/data/replay.ex	Cadence.Data.Replay	control	data	D2
+apps/cadence/lib/cadence/data/replay/run.ex	Cadence.Data.Replay.Run	control	data	D2
 apps/cadence/lib/cadence/data/replay/scope.ex	Cadence.Data.Replay.Scope	shared	data	D2
 apps/cadence/lib/cadence/platform/repo.ex	Cadence.Platform.Repo	platform	platform	PF1
 apps/cadence/lib/cadence/data/runtime.ex	Cadence.Data.Runtime	data	data	RN

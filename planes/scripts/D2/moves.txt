@@ -7,3 +7,4 @@ Cadence.IngressJournal.* -> Cadence.Data.IngressJournal.*
 Cadence.Protocol.* -> Cadence.Data.Protocol.*
 Cadence.ProviderAdapters.* -> Cadence.Data.ProviderAdapters.*
 Cadence.Replay.* -> Cadence.Data.Replay.*
+Cadence.Control.Replay.Store.* -> Cadence.Data.Replay.Store.*
