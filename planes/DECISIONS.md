@@ -712,3 +712,6 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 ## DEC-Z1-S9-3: The alarm list's page reads are Reads (Z1-S9)
 - Context: `Data.Semantics.Observations.AlarmPage` is four read statements (rows, count, summary, key) over `semantic_latest_alarm_states`, called only by `Reads.AlarmList`.
 - Choice: moved whole to `Cadence.Reads.AlarmList.StatePage` by the move tool (Reads may read any schema). `Observations.FleetAlarms.load/2` stays in data (its module also owns `refresh`, a writer) and is forwarded by `Data.Semantics.fleet_alarms/2`.
+
+## DEC-ORCH-23: Z1w: the console calls planes for attention actions (orchestrator, 2026-12-13)
+- Z1r kept thin action wrappers in Reads, allow-listed. Reads would still trigger writes, including a mission-model approval and an authorization check inside Reads. Z1w moves the dispatch to the console (owning plane for the action, Reads for the item), and the allow-list shrinks to the Platform audit and notification entries.

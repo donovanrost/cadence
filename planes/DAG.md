@@ -432,7 +432,17 @@ gets a top module plus `Contracts.*`. Existing facades for the feature in `manag
 - Adds a checker rule if one is feasible: a Reads module may not call a plane top function whose name or
   `@doc` marks it as a write. At least, the rule is documented and listed for Z2b.
 
-**Z1z Close** · S ■ · deps: S1-S9, Z1c, Z1r
+**Z1w Console actions call planes** · M · deps: Z1r, S9 (DEC-ORCH-23)
+- The console's attention actions (acknowledge, resolve, retry, discard, approve) call the owning plane
+  or Platform function directly. The Reads source only builds the item. This applies to the Z1r
+  allow-list wrappers: `PassResolutionAttention`, `ExpiredGroupAttention`, `ArchiveQuarantineAttention`,
+  `JobOutcomeUnknownAttention`, `IngressBackpressureAttention`, the three contact sources, and
+  `Reads.MissionModelApprovals.approve`.
+- Authorization moves with the action (IngressBackpressure's authorization leaves Reads).
+- The `ReadsWrites` allow-list ends with only the Platform audit and notification entries
+  (DEC-ORCH-12.4).
+
+**Z1z Close** · S ■ · deps: S1-S9, Z1c, Z1r, Z1w
 - Delete `unsealed_features.txt` and its loader; turn on `composition_reference` (only
   `RootComposition` allowed); the surface rule now applies to every plane and Platform feature (Reads
   never a sink); final full local gate.
