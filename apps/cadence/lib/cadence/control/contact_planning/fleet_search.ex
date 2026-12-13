@@ -1,11 +1,11 @@
 defmodule Cadence.Control.ContactPlanning.FleetSearch do
   @moduledoc false
 
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Control.ContactPlanning.FleetPlanningRuns
   alias Cadence.Control.ContactPlanning.Planner
   alias Cadence.Control.Contacts.ProviderScheduling
   alias Cadence.Control.Providers.FleetOpportunitySearch
-  alias Cadence.Management.ContactPlanning.PlanningResults
   alias Cadence.Management.GroundStations
 
   @batch_size 250
@@ -24,7 +24,7 @@ defmodule Cadence.Control.ContactPlanning.FleetSearch do
     |> Stream.chunk_every(@batch_size)
     |> Enum.reduce_while({:ok, initial_summary(total)}, fn batch, {:ok, summary} ->
       ids = Enum.map(batch, & &1.contact_planning_run_id)
-      previous = PlanningResults.fetch_runs(run.organization_id, run.mission_id, ids)
+      previous = PlanRecords.fetch_planning_runs(run.organization_id, run.mission_id, ids)
 
       case validate_checkpoints(batch, previous) do
         {:ok, runs} -> {:cont, {:ok, add_runs(summary, runs)}}

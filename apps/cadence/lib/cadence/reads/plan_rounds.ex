@@ -9,7 +9,7 @@ defmodule Cadence.Reads.PlanRounds do
     first round.
   """
 
-  alias Cadence.Control.ContactPlanning.PlanSubmissions
+  alias Cadence.Control.ContactPlanning
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Reads.PlanApproval
 
@@ -18,7 +18,7 @@ defmodule Cadence.Reads.PlanRounds do
           previous_round: map() | nil
         }
   def load(organization_id, mission_id, plan_id, version) do
-    rounds = PlanSubmissions.list(organization_id, mission_id, plan_id)
+    rounds = ContactPlanning.plan_submissions(organization_id, mission_id, plan_id)
     current = Enum.find(rounds, &(&1.contact_plan_version == version))
     previous = current && Enum.find(rounds, &(&1.round == current.round - 1))
 

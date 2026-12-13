@@ -8,7 +8,7 @@ defmodule Cadence.Control.ContactPlanning.FleetRepairInputs do
   without depending on the Contacts-owned repair workflow.
   """
 
-  alias Cadence.Management.ContactPlanning.ContactPlans
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Management.ContactPlanning.Contracts.FleetPlanningRun
 
   @spec locked_commitments(FleetPlanningRun.t()) :: {:ok, [struct()]} | {:error, term()}
@@ -23,7 +23,7 @@ defmodule Cadence.Control.ContactPlanning.FleetRepairInputs do
       |> List.wrap()
 
     with {:ok, version} <-
-           ContactPlans.fetch_version(
+           PlanRecords.fetch_plan_version(
              run.organization_id,
              run.mission_id,
              run.source_contact_plan_id,
@@ -31,7 +31,7 @@ defmodule Cadence.Control.ContactPlanning.FleetRepairInputs do
            ),
          :ok <- exact_source_version(run, version) do
       snapshots =
-        ContactPlans.selected_snapshots(
+        PlanRecords.selected_snapshots(
           run.organization_id,
           run.mission_id,
           run.source_contact_plan_id,

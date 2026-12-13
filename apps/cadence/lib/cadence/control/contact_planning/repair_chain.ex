@@ -18,9 +18,9 @@ defmodule Cadence.Control.ContactPlanning.RepairChain do
   `lost_bookings/1` (lost and not replaced) feeds both the repair and the passes read.
   """
 
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Control.ContactPlanning.{ContactPlanExecutions, RepairPairing}
   alias Cadence.Control.ContactPlanning.{FleetPlanningRuns, RepairLinks}
-  alias Cadence.Management.ContactPlanning.ContactPlans
 
   @applied [:approved, :executing, :partially_reserved, :reserved, :windows_closed, :failed]
   @live [:reserved, :uncertain, :requesting]
@@ -48,7 +48,7 @@ defmodule Cadence.Control.ContactPlanning.RepairChain do
     root = root(plan_id, Map.new(links, &{&1.plan_id, &1.source}), MapSet.new())
 
     # The root is the day's plan in whatever state; only repairs must be applied to join.
-    case ContactPlans.fetch(organization_id, mission_id, root) do
+    case PlanRecords.fetch_plan(organization_id, mission_id, root) do
       {:error, _not_found} ->
         {:error, :contact_plan_not_found}
 
@@ -104,7 +104,12 @@ defmodule Cadence.Control.ContactPlanning.RepairChain do
 
     with {:ok, %{} = chain} <- load(org, mission, source),
          {:ok, version} <-
-           ContactPlans.fetch_version(org, mission, plan_id, run.candidate_contact_plan_version) do
+           PlanRecords.fetch_plan_version(
+             org,
+             mission,
+             plan_id,
+             run.candidate_contact_plan_version
+           ) do
       replaced_elsewhere =
         for {lost, %{plan_id: by}} <- replacements(chain),
             by != plan_id,
@@ -119,13 +124,13 @@ defmodule Cadence.Control.ContactPlanning.RepairChain do
       before =
         chain.plans
         |> Enum.reject(&(&1 == plan_id))
-        |> Enum.flat_map(&ContactPlans.selected_snapshots(org, mission, &1, chain.versions[&1]))
+        |> Enum.flat_map(&PlanRecords.selected_snapshots(org, mission, &1, chain.versions[&1]))
         |> Enum.filter(&MapSet.member?(ids, &1.contact_opportunity_snapshot_id))
         |> Enum.uniq_by(& &1.contact_opportunity_snapshot_id)
 
       %{
         before: before,
-        after: ContactPlans.selected_snapshots(org, mission, plan_id, version.version),
+        after: PlanRecords.selected_snapshots(org, mission, plan_id, version.version),
         locked: MapSet.new(version.locked_snapshot_ids),
         covered: covered_snapshots(chain, run)
       }
@@ -201,7 +206,7 @@ defmodule Cadence.Control.ContactPlanning.RepairChain do
     with %{} = plan <- applied(organization_id, mission_id, link.plan_id),
          {:ok, chain} <- load(organization_id, mission_id, link.source),
          {:ok, version} <-
-           ContactPlans.fetch_version(
+           PlanRecords.fetch_plan_version(
              organization_id,
              mission_id,
              plan.contact_plan_id,
@@ -291,7 +296,7 @@ defmodule Cadence.Control.ContactPlanning.RepairChain do
     snapshots =
       chain.plans
       |> Enum.flat_map(
-        &ContactPlans.selected_snapshots(organization_id, mission_id, &1, chain.versions[&1])
+        &PlanRecords.selected_snapshots(organization_id, mission_id, &1, chain.versions[&1])
       )
       |> Map.new(&{&1.contact_opportunity_snapshot_id, &1})
 
@@ -344,7 +349,7 @@ defmodule Cadence.Control.ContactPlanning.RepairChain do
   end
 
   defp applied(organization_id, mission_id, plan_id) do
-    case ContactPlans.fetch(organization_id, mission_id, plan_id) do
+    case PlanRecords.fetch_plan(organization_id, mission_id, plan_id) do
       {:ok, %{lifecycle_state: state, approved_version: v} = plan, _version}
       when state in @applied and is_integer(v) ->
         plan

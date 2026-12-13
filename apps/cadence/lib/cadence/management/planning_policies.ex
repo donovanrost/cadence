@@ -10,6 +10,7 @@ defmodule Cadence.Management.PlanningPolicies do
   """
 
   alias Cadence.Management.PlanningPolicies.{
+    AutomationGrants,
     PlanningGrantDecisions,
     PlanningGrants,
     PlanningPolicy
@@ -46,4 +47,11 @@ defmodule Cadence.Management.PlanningPolicies do
 
   def resume_grant(scope, mission_id, grant_id, params),
     do: PlanningGrantDecisions.resume(scope, mission_id, grant_id, params)
+
+  @doc "Whether an automation grant allows `action` on the evidence given (`AutomationGrants.authorize/6`)."
+  def authorize_automation(scope, mission_id, grant_id, action, evidence),
+    do: AutomationGrants.authorize(scope, mission_id, grant_id, action, evidence)
+
+  def authorize_automation(scope, mission_id, grant_id, action, evidence, opts),
+    do: AutomationGrants.authorize(scope, mission_id, grant_id, action, evidence, opts)
 end

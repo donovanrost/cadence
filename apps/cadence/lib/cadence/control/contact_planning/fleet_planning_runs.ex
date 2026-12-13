@@ -3,20 +3,16 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanningRuns do
 
   import Ecto.Query
 
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
+  alias Cadence.Management.ContactPlanning.Contracts.PlanningBasis
+  alias Cadence.Management.ContactRequirements
   alias Cadence.Boundary.Ids
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
-  alias Cadence.Management.ContactPlanning.PlanUpdates
-
   alias Cadence.Control.ContactPlanning.{FleetPlanningDecision, FleetPlanningRunRequirementRef}
-  alias Cadence.Management.ContactRequirements.ContactRequirements
-  alias Cadence.Management.ContactRequirements.PlanReads
-  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
 
   alias Cadence.Management.ContactPlanning.Contracts.{ContentHash, FleetPlanningRun}
-
-  alias Cadence.Management.ContactPlanning.PlanningResults
 
   alias Cadence.Control.ContactPlanning.Store.{
     FleetPlanningDecisionRow,
@@ -30,8 +26,6 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanningRuns do
 
   @algorithm_key "deterministic_bounded_greedy"
   @algorithm_version 1
-  # Safety bound, not a planning batch size. A 1,000 spacecraft, 4/day weekly run is 28,000.
-  @maximum_requirements 100_000
   @insert_batch_size 500
   @decision_batch_size 4_000
   @coverage_batch_size 2_000
@@ -39,13 +33,13 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanningRuns do
 
   @spec maximum_requirements() :: pos_integer()
   def maximum_requirements,
-    do: Application.get_env(:cadence, :fleet_planning_requirement_limit, @maximum_requirements)
+    do: ContactRequirements.fleet_run_requirement_limit()
 
   @spec create(Scope.t(), binary(), map(), keyword()) ::
           {:ok, FleetPlanningRun.t(), [FleetPlanningRunRequirementRef.t()]} | {:error, term()}
   def create(%Scope{} = scope, mission_id, attrs, opts \\ []) do
     create_unpublished(scope, mission_id, attrs, nil, opts)
-    |> PlanUpdates.published(scope.organization_id, mission_id)
+    |> PlanRecords.publish_plan_update(scope.organization_id, mission_id)
   end
 
   @doc "Creates a run from inputs locked and materialized by the reviewed fleet start transaction."
@@ -55,7 +49,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanningRuns do
       when is_list(requirements) do
     if Repo.in_transaction?() do
       create_unpublished(scope, mission_id, attrs, requirements, [])
-      |> PlanUpdates.published(scope.organization_id, mission_id)
+      |> PlanRecords.publish_plan_update(scope.organization_id, mission_id)
     else
       {:error, :fleet_run_transaction_required}
     end
@@ -64,8 +58,10 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanningRuns do
   defp create_unpublished(%Scope{} = scope, mission_id, attrs, provided_requirements, _opts)
        when is_binary(mission_id) and is_map(attrs) do
     with :ok <- authorize_member(scope, mission_id),
-         {:ok, _policy, policy_version} <-
-           FleetPlanningPolicies.fetch_active(scope.organization_id, mission_id),
+         {:ok, %{policy: policy_version}} <-
+           PlanRecords.planning_basis(scope.organization_id, mission_id, %PlanningBasis.Query{
+             policy: :active
+           }),
          {:ok, horizon_start} <- datetime(value(attrs, :horizon_start)),
          {:ok, horizon_end} <- datetime(value(attrs, :horizon_end)),
          :ok <- validate_horizon(horizon_start, horizon_end, policy_version),
@@ -156,32 +152,6 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanningRuns do
     end
   end
 
-  @doc """
-  Repair runs that proposed the given plans: `%{candidate_plan_id => %{run_id, plan: %{id,
-  version}}}`, where `plan` is the plan being repaired (console: a draft that is a repair
-  proposal says so).
-  """
-  @spec repairs_for(binary(), binary(), [binary()]) :: %{binary() => map()}
-  def repairs_for(_organization_id, _mission_id, []), do: %{}
-
-  def repairs_for(organization_id, mission_id, plan_ids) do
-    FleetPlanningRunRow
-    |> where(
-      [run],
-      run.organization_id == ^organization_id and run.mission_id == ^mission_id and
-        run.candidate_contact_plan_id in ^plan_ids and not is_nil(run.source_contact_plan_id)
-    )
-    |> select(
-      [run],
-      {run.candidate_contact_plan_id, run.fleet_planning_run_id, run.source_contact_plan_id,
-       run.source_contact_plan_version}
-    )
-    |> Repo.all()
-    |> Map.new(fn {candidate, run_id, source, version} ->
-      {candidate, %{run_id: run_id, plan: %{id: source, version: version}}}
-    end)
-  end
-
   @spec list(binary(), binary(), keyword()) :: [FleetPlanningRun.t()]
   def list(organization_id, mission_id, opts \\ []) do
     FleetPlanningRunRow
@@ -216,46 +186,30 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanningRuns do
 
   @doc false
   def requirements_current?(run) do
-    drift =
-      run
-      |> pinned_requirements_query()
-      |> where(
-        [ref, requirement, version],
-        requirement.current_version != ref.contact_requirement_version or
-          requirement.lifecycle_state != "active" or
-          version.content_sha256 != ref.input_content_sha256
-      )
-
-    not Repo.exists?(drift)
+    match?({:ok, %{drift: []}}, pinned_basis(run))
   end
 
   @doc false
   def optimization_requirements(run) do
-    run
-    |> pinned_requirements_query()
-    |> select(
-      [ref, requirement, version],
-      {version,
-       requirement.current_version == ref.contact_requirement_version and
-         requirement.lifecycle_state == "active" and
-         version.content_sha256 == ref.input_content_sha256}
-    )
-    |> Repo.all()
-    |> Enum.reduce_while({:ok, []}, fn
-      {version, true}, {:ok, versions} ->
-        {:cont, {:ok, [PlanReads.version_from_row(version) | versions]}}
+    case pinned_basis(run) do
+      {:ok, %{drift: [], requirements: requirements}} ->
+        {:ok, Enum.map(requirements, fn {_requirement, version} -> version end)}
 
-      {_version, false}, _versions ->
-        {:halt, {:error, :fleet_planning_input_drift}}
-    end)
+      {:ok, _drifted} ->
+        {:error, :fleet_planning_input_drift}
+
+      {:error, reason} ->
+        {:error, reason}
+    end
   end
 
-  defp pinned_requirements_query(run) do
-    # The scoped ref names an exact version through its FK, and that version has a scoped
-    # FK to the requirement. Join through those keys before testing for drift so PostgreSQL
-    # can use the requirement's primary key even on a freshly populated mission.
-    requirement_refs_query(run.organization_id, run.mission_id, run.fleet_planning_run_id)
-    |> PlanReads.join_pinned()
+  # The run's pinned requirements as management now stands: the pins are this run's own refs.
+  defp pinned_basis(run) do
+    refs = list_requirement_refs(run.organization_id, run.mission_id, run.fleet_planning_run_id)
+
+    PlanRecords.planning_basis(run.organization_id, run.mission_id, %PlanningBasis.Query{
+      requirements: {:pinned, refs}
+    })
   end
 
   defp requirement_refs_query(organization_id, mission_id, run_id) do
@@ -338,7 +292,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanningRuns do
         opts \\ []
       ) do
     advance_phase_unpublished(scope, mission_id, run_id, expected_phase, next_phase, attrs, opts)
-    |> PlanUpdates.published(scope.organization_id, mission_id)
+    |> PlanRecords.publish_plan_update(scope.organization_id, mission_id)
   end
 
   defp advance_phase_unpublished(
@@ -371,7 +325,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanningRuns do
           {:ok, FleetPlanningRun.t()} | {:error, term()}
   def cancel(%Scope{} = scope, mission_id, run_id, reason, opts \\ []) do
     cancel_unpublished(scope, mission_id, run_id, reason, opts)
-    |> PlanUpdates.published(scope.organization_id, mission_id)
+    |> PlanRecords.publish_plan_update(scope.organization_id, mission_id)
   end
 
   defp cancel_unpublished(%Scope{} = scope, mission_id, run_id, reason, opts) do
@@ -388,7 +342,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanningRuns do
           {:ok, FleetPlanningRun.t()} | {:error, term()}
   def fail(%Scope{} = scope, mission_id, run_id, expected_phase, failure_document, opts \\ []) do
     fail_unpublished(scope, mission_id, run_id, expected_phase, failure_document, opts)
-    |> PlanUpdates.published(scope.organization_id, mission_id)
+    |> PlanRecords.publish_plan_update(scope.organization_id, mission_id)
   end
 
   defp fail_unpublished(
@@ -465,7 +419,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanningRuns do
     # Concurrent batches update distinct requirement refs. A phase change waits until they commit.
     case lock_run(organization_id, mission_id, run_id, :shared) do
       {:ok, %{phase: "searching"}} ->
-        :ok = PlanningResults.insert_fleet_entries(entries)
+        :ok = PlanRecords.insert_fleet_entries(entries)
         update_search_refs(organization_id, mission_id, run_id, entries)
 
       {:ok, _run} ->
@@ -778,14 +732,10 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanningRuns do
   end
 
   defp select_active_requirements(organization_id, mission_id, horizon_start, horizon_end) do
-    rows =
-      PlanReads.active_in_window(
-        organization_id,
-        mission_id,
-        horizon_start,
-        horizon_end,
-        maximum_requirements() + 1
-      )
+    {:ok, %{requirements: rows}} =
+      PlanRecords.planning_basis(organization_id, mission_id, %PlanningBasis.Query{
+        requirements: {:window, horizon_start, horizon_end, maximum_requirements() + 1}
+      })
 
     if length(rows) > maximum_requirements() do
       {:error, :fleet_planning_run_requirement_limit_exceeded}
@@ -819,7 +769,16 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanningRuns do
     |> Stream.chunk_every(@insert_batch_size)
     |> Enum.reduce_while({:ok, []}, fn batch, {:ok, selected} ->
       ids = Enum.map(batch, &value(&1, :contact_requirement_id, value(&1, :id, nil)))
-      found = ContactRequirements.fetch_many(organization_id, mission_id, ids)
+
+      {:ok, %{requirements: pairs}} =
+        PlanRecords.planning_basis(organization_id, mission_id, %PlanningBasis.Query{
+          requirements: {:ids, ids}
+        })
+
+      found =
+        Map.new(pairs, fn {requirement, _version} = pair ->
+          {requirement.contact_requirement_id, pair}
+        end)
 
       case select_ref_batch(batch, found) do
         {:ok, rows} -> {:cont, {:ok, [rows | selected]}}

@@ -9,6 +9,8 @@ defmodule Cadence.Reads.ContactPlanOverview do
   and the latest end), since plans don't store a horizon.
   """
 
+  import Ecto.Query
+
   alias Cadence.Control.ContactPlanning
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
@@ -19,11 +21,12 @@ defmodule Cadence.Reads.ContactPlanOverview do
     ContactPlanVersion
   }
 
-  alias Cadence.Control.ContactPlanning.FleetPlanningRuns
+  alias Cadence.Control.ContactPlanning.Store.FleetPlanningRunRow
   alias Cadence.Management.ContactPlanning.ContactPlans
   alias Cadence.Management.ContactPlanning.{PlanSupersession, StationConflicts}
   alias Cadence.Management.Providers
   alias Cadence.Platform.Accounts.Contracts.ActorRef
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.ContactPlanOverview.Demand
   alias Cadence.Reads.{PassListenerOverlap, PlanApproval, PlanMeasures, PlanRounds}
 
@@ -37,7 +40,7 @@ defmodule Cadence.Reads.ContactPlanOverview do
     |> then(fn plans ->
       ids = Enum.map(plans, fn {plan, _} -> plan.contact_plan_id end)
       superseded = PlanSupersession.check_many(organization_id, mission_id, plans)
-      repairs = FleetPlanningRuns.repairs_for(organization_id, mission_id, ids)
+      repairs = repairs_for(organization_id, mission_id, ids)
       # #468: one name lookup for every plan's author.
       names = ActorRef.names(organization_id, Enum.map(plans, fn {p, v} -> author(p, v) end))
 
@@ -101,7 +104,7 @@ defmodule Cadence.Reads.ContactPlanOverview do
       superseded = PlanSupersession.check(organization_id, mission_id, plan, version)
 
       repair_of =
-        FleetPlanningRuns.repairs_for(organization_id, mission_id, [plan_id])[plan_id]
+        repairs_for(organization_id, mission_id, [plan_id])[plan_id]
 
       approval = PlanApproval.latest(organization_id, mission_id, plan_id, version.version)
 
@@ -295,4 +298,29 @@ defmodule Cadence.Reads.ContactPlanOverview do
 
   defp actor(%{} = document, names), do: ActorRef.document(document, names)
   defp actor(_other, _names), do: nil
+
+  # Repair runs that proposed the given plans: `%{candidate_plan_id => %{run_id, plan: %{id,
+  # version}}}`, where `plan` is the plan being repaired (console: a draft that is a repair
+  # proposal says so). Moved here from the run store (Z1-S5b): only this screen asks, and it
+  # reads the run rows, which Reads may do.
+  @spec repairs_for(binary(), binary(), [binary()]) :: %{binary() => map()}
+  def repairs_for(_organization_id, _mission_id, []), do: %{}
+
+  def repairs_for(organization_id, mission_id, plan_ids) do
+    FleetPlanningRunRow
+    |> where(
+      [run],
+      run.organization_id == ^organization_id and run.mission_id == ^mission_id and
+        run.candidate_contact_plan_id in ^plan_ids and not is_nil(run.source_contact_plan_id)
+    )
+    |> select(
+      [run],
+      {run.candidate_contact_plan_id, run.fleet_planning_run_id, run.source_contact_plan_id,
+       run.source_contact_plan_version}
+    )
+    |> Repo.all()
+    |> Map.new(fn {candidate, run_id, source, version} ->
+      {candidate, %{run_id: run_id, plan: %{id: source, version: version}}}
+    end)
+  end
 end

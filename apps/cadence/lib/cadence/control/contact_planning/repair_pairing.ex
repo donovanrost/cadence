@@ -12,7 +12,7 @@ defmodule Cadence.Control.ContactPlanning.RepairPairing do
   unpaired: a new pass for demand that was never lost replaces nothing.
   """
 
-  alias Cadence.Management.ContactPlanning.ContactPlans
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
 
   @doc """
   What a repair run's candidate version persists on the run: `"replaces"` (`%{new snapshot_id =>
@@ -30,7 +30,7 @@ defmodule Cadence.Control.ContactPlanning.RepairPairing do
 
     fresh =
       run.organization_id
-      |> ContactPlans.selected_snapshots(run.mission_id, version.contact_plan_id, version.version)
+      |> PlanRecords.selected_snapshots(run.mission_id, version.contact_plan_id, version.version)
       |> Enum.reject(&MapSet.member?(locked, &1.contact_opportunity_snapshot_id))
       |> Enum.map(
         &%{

@@ -14,7 +14,7 @@ defmodule Cadence.Reads.PlanHistory do
   At most #{200} versions and #{500} decisions (newest kept), `truncated` past either.
   """
 
-  alias Cadence.Control.ContactPlanning.PlanSubmissions
+  alias Cadence.Control.ContactPlanning
   alias Cadence.Management.ContactPlanning.{ContactPlanApprovals, ContactPlans}
   alias Cadence.Management.ContactPlanning.SkippedPasses
   alias Cadence.Platform.Accounts.Contracts.ActorRef
@@ -29,7 +29,7 @@ defmodule Cadence.Reads.PlanHistory do
       {:ok, _plan, latest} ->
         versions = ContactPlans.list_versions(org, mission, plan_id)
         approvals = ContactPlanApprovals.list(org, mission, plan_id)
-        rounds = PlanSubmissions.list(org, mission, plan_id)
+        rounds = ContactPlanning.plan_submissions(org, mission, plan_id)
         shown_versions = Enum.take(versions, @max_versions)
         names = actor_names(org, shown_versions, rounds, approvals)
 
