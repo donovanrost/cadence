@@ -112,7 +112,8 @@ defmodule Cadence.Reads.Commands do
     do: Commanding.list_command_release_attempts(organization_id, mission_id, request_filter(ids))
 
   defp default_records(:verifier_instances, organization_id, mission_id, ids),
-    do: Commanding.list_command_verifier_instances(organization_id, mission_id, request_filter(ids))
+    do:
+      Commanding.list_command_verifier_instances(organization_id, mission_id, request_filter(ids))
 
   defp request_filter(nil), do: []
   defp request_filter(ids), do: [command_request_ids: ids]

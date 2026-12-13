@@ -180,7 +180,8 @@ defmodule Cadence.Control.Commanding.Groups.Validation do
          member_request(org, mission, target, command, draft, requested_by, now)}
       end
 
-    context = ManagementCommanding.prepare_validation(
+    context =
+      ManagementCommanding.prepare_validation(
         Enum.map(pending, &elem(&1, 3)),
         snapshot,
         ActiveBasis.bases_for(snapshot)

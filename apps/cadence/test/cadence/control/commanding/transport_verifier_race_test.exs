@@ -10,6 +10,7 @@ defmodule Cadence.Control.Commanding.TransportVerifierRaceTest do
   alias Cadence.Control.Commanding.Release
 
   alias Cadence.Control.Commanding
+
   alias Cadence.Control.Commanding.{
     CommandQueueEntryRow,
     CommandReleaseAttempt,

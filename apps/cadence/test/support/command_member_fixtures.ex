@@ -240,7 +240,11 @@ defmodule Cadence.CommandMemberFixtures do
       Repo.transaction(fn ->
         with {:ok, snapshot} <- ActiveBasis.command_catalog_snapshot(org, mission),
              {:ok, enriched, _state} <-
-               ManagementCommanding.validate_request(request, snapshot, ActiveBasis.bases_for(snapshot)) do
+               ManagementCommanding.validate_request(
+                 request,
+                 snapshot,
+                 ActiveBasis.bases_for(snapshot)
+               ) do
           enriched
         else
           {:error, reason} -> Repo.rollback(reason)

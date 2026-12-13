@@ -188,7 +188,9 @@ defmodule Cadence.Control.Commanding do
     ReleaseStore.fetch(organization_id, mission_id, command_release_attempt_id)
   end
 
-  @spec list_command_release_attempts(binary(), binary(), keyword()) :: [CommandReleaseAttempt.t()]
+  @spec list_command_release_attempts(binary(), binary(), keyword()) :: [
+          CommandReleaseAttempt.t()
+        ]
   def list_command_release_attempts(organization_id, mission_id, opts \\ [])
       when is_binary(organization_id) and is_binary(mission_id) and is_list(opts) do
     ReleaseStore.list(organization_id, mission_id, opts)

@@ -4,6 +4,7 @@ defmodule Cadence.Control.Commanding.VerifierSchedulerIsolationPeerTest do
   alias Ecto.Adapters.SQL.Sandbox
 
   alias Cadence.Control.Commanding
+
   alias Cadence.Control.Commanding.{
     CommandReleaseAttempt,
     CommandReleaseAttemptRow,
