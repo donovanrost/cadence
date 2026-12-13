@@ -2,10 +2,10 @@ defmodule Cadence.Data.SourceHealth do
   @moduledoc """
   Data-plane source-health observation journal and live source-status store.
 
-  The historical Projections namespace is retained as the public API.
-
-  It records the concrete source identity used by readers and publishes
-  committed health facts without knowing which products consume them.
+  Data owns source health (DEC-ORCH-6.5): probes and ingestion record it here, and Reads only
+  projects it. It records the concrete source identity used by readers and publishes committed
+  health facts on `Cadence.Data.SourceState.Contracts.Facts` without knowing which products
+  consume them.
   """
 
   import Ecto.Query

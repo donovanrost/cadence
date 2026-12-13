@@ -2,8 +2,8 @@ defmodule Cadence.Data.SourceWatermarks do
   @moduledoc """
   Data-plane source-watermark observation journal and live source-status store.
 
-  The historical Projections namespace is retained as the public API. This owner
-  records observed ingestion progress and publishes facts consumed by read models.
+  This owner records observed ingestion progress and publishes facts consumed by read models on
+  `Cadence.Data.SourceState.Contracts.Facts`, the topic it shares with source health.
   """
 
   import Ecto.Query
