@@ -6,7 +6,7 @@ defmodule Cadence.Management.MissionModels.RuntimePlanRow do
   import Ecto.Changeset
 
   alias Cadence.Catalog.MissionModel.RuntimePlan
-  alias Cadence.Platform.Persistence.{JsonDocument, OrganizationScope}
+  alias Cadence.Platform.{JsonDocument, OrganizationScope}
 
   # A row is one revision's plan for one target (the key); the plan id names the plan's content
   # and repeats across revisions that leave it alone (#443).

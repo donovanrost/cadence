@@ -25,7 +25,7 @@ defmodule Cadence.Control.Contacts.UplinkLegs do
     TransportStore
   }
 
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 
   @not_booked "uplink not booked"

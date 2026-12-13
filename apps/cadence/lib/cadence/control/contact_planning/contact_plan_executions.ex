@@ -5,7 +5,8 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
 
   alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.ContactPlanning.AutomationGrants
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   alias Cadence.Control.ContactPlanning.{ContactPlanExecutionItem, Planner}
 

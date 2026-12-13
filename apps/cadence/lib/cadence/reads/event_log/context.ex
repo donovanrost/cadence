@@ -7,8 +7,8 @@ defmodule Cadence.Reads.EventLog.Context do
   alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.Dashboards
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Accounts.ActorRef
-  alias Cadence.Platform.Accounts.MemberNames
+  alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Reads.EventSentences
 
   # Names the sentences use: spacecraft always, people and dashboards only when the page has them.
@@ -17,7 +17,7 @@ defmodule Cadence.Reads.EventLog.Context do
     # #472 (#146 C1): a person is named only while an active member of this organization,
     # checked now; anyone else has no entry, and the sentence drops "by" (ux U25).
     users =
-      MemberNames.display_names(
+      Accounts.member_display_names(
         organization_id,
         entries |> Enum.map(&EventSentences.actor_id(&1.actor)) |> Enum.reject(&is_nil/1)
       )

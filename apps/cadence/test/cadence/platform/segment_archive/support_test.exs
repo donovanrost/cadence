@@ -1,7 +1,13 @@
 defmodule Cadence.Platform.SegmentArchive.SupportTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Platform.SegmentArchive.{FlushTimer, Identity, Metadata, Metrics, Timestamp}
+  alias Cadence.Platform.SegmentArchive.Contracts.{
+    FlushTimer,
+    Identity,
+    Metadata,
+    Metrics,
+    Timestamp
+  }
 
   test "identity scopes a backend by instance" do
     assert Identity.scoped_backend("filesystem", nil) == "filesystem"

@@ -16,7 +16,7 @@ defmodule Cadence.Management.ContactPlanning.PlanSupersession do
   state, the console shows it dimmed with why.
   """
 
-  alias Cadence.Platform.Accounts.MemberNames
+  alias Cadence.Platform.Accounts
 
   alias Cadence.Management.ContactPlanning.{
     ContactPlans,
@@ -72,7 +72,7 @@ defmodule Cadence.Management.ContactPlanning.PlanSupersession do
   # reads nil, as a service always did. One batched lookup for the whole read.
   defp named(summaries, organization_id) do
     ids = for {_plan, %{by: id}} <- summaries, is_binary(id), uniq: true, do: id
-    names = MemberNames.display_names(organization_id, ids)
+    names = Accounts.member_display_names(organization_id, ids)
 
     Map.new(summaries, fn
       {plan_id, %{by: id} = summary} -> {plan_id, %{summary | by: actor(id, names)}}

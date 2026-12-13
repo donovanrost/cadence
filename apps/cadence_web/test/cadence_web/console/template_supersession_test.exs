@@ -2,7 +2,7 @@ defmodule CadenceWeb.Console.TemplateSupersessionTest do
   @moduledoc "CP3 review (domain, 2026-11-09): supersession keeps planned work and runs after v2 materializes."
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
 
   alias Cadence.Management.ContactPlanning.{

@@ -13,7 +13,8 @@ defmodule Cadence.Reads.Dashboards.DashboardPage do
   alias Cadence.Management.Dashboards
   alias Cadence.Management.Dashboards.Contracts.DashboardSummary
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
   alias Cadence.Reads.Dashboards.Workspace
 
   @max_scope_options 1_000

@@ -6,18 +6,14 @@ defmodule Cadence.Platform.Auth do
   import Ecto.Query
 
   alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Accounts.Contracts.OrganizationInvitation
+  alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Accounts.EnvironmentAdminPolicy
-  alias Cadence.Platform.Accounts.OrganizationInvitation
   alias Cadence.Platform.Accounts.OrganizationMembership
-  alias Cadence.Platform.Accounts.User
 
-  alias Cadence.Platform.Auth.{
-    Policy,
-    Scope,
-    ServiceAccountability,
-    ServiceIdentity,
-    ServiceIdentityRow
-  }
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Auth.{ServiceAccountability, ServiceIdentity, ServiceIdentityRow}
+  alias Cadence.Platform.Policy
 
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
@@ -215,6 +211,11 @@ defmodule Cadence.Platform.Auth do
       {:error, reason} -> Repo.rollback(reason)
     end
   end
+
+  @doc "The people accountable for a service identity, transitively; unknown fails closed."
+  @spec accountable_people(binary(), binary()) :: {:ok, [binary()]} | {:error, :unknown}
+  def accountable_people(organization_id, service_identity_id),
+    do: ServiceAccountability.people(organization_id, service_identity_id)
 
   @spec fetch_service_identity(binary(), binary()) ::
           {:ok, ServiceIdentity.t()} | {:error, term()}

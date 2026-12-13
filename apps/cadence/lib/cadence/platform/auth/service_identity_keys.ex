@@ -7,7 +7,8 @@ defmodule Cadence.Platform.Auth.ServiceIdentityKeys do
 
   import Ecto.Query
 
-  alias Cadence.Platform.Auth.{Scope, ServiceAccountability, ServiceIdentityRow}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Auth.{ServiceAccountability, ServiceIdentityRow}
   alias Cadence.Platform.Repo
 
   @doc """

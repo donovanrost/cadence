@@ -24,7 +24,8 @@ defmodule Cadence.Control.Commanding do
   alias Cadence.Control.ProviderEvents.EvidenceStore
   alias Cadence.Data.Runtime.TransportRecords
   alias Cadence.Management.Commanding.Contracts.CommandRequest
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
   alias Cadence.Platform.{PreparedSendEvidence, ResolutionEvidence}
 
   @doc "Reviews the complete durable stream basis for a prepared physical send."

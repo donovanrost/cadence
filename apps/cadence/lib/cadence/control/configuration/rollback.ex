@@ -11,7 +11,7 @@ defmodule Cadence.Control.Configuration.Rollback do
   """
 
   alias Cadence.Management.Configuration.{Access, Preview, Rollback, Staging}
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ScopedReadUpdates
 
   @doc """

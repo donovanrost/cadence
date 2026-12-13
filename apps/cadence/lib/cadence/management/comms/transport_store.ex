@@ -23,12 +23,12 @@ defmodule Cadence.Management.Comms.TransportStore do
 
   alias Cadence.Management.Comms.TransportKinds.TCPSocket
   alias Cadence.Management.Contacts.ProfileStore
+  alias Cadence.Platform.BulkLookup
   alias Cadence.Platform.Missions
-  alias Cadence.Platform.Persistence.BulkLookup
   alias Cadence.Platform.RedactedJson
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Platform.Secrets.ProviderDeliveryListenerIdentity, as: ServerIdentity
+  alias Cadence.Platform.Secrets
 
   @max_batch_size 100
 
@@ -621,7 +621,9 @@ defmodule Cadence.Management.Comms.TransportStore do
          "egress" => %{"delivery_credential_ref" => "delivery_credential_" <> id}
        })
        when byte_size(id) in 1..255 do
-    if ServerIdentity.configured?(), do: :ok, else: {:error, :delivery_tls_identity_unavailable}
+    if Secrets.delivery_listener_configured?(),
+      do: :ok,
+      else: {:error, :delivery_tls_identity_unavailable}
   end
 
   defp require_delivery_auth(_provider, profile) do

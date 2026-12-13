@@ -30,7 +30,8 @@ defmodule Cadence.Reads.Attention do
   alias Cadence.Control.Contacts.BookingResolutions.Attention, as: PassResolutions
   alias Cadence.Control.Contacts.ListenerRefusalAttention, as: ListenerRefusal
   alias Cadence.Control.UplinkReadiness.Attention, as: UplinkBlocked
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
   alias Cadence.Platform.ReadMemo
   alias Cadence.Reads.ArchiveQuarantineAttention, as: ArchiveQuarantine
   alias Cadence.Reads.ContactSettlementAttention, as: ContactSettlement

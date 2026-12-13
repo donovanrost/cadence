@@ -11,8 +11,10 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttention do
 
   alias Cadence.Control.Contacts.{ProviderReservations, ScheduleOperation}
   alias Cadence.Management.Providers
-  alias Cadence.Platform.Auth.{Policy, Scope}
-  alias Cadence.Platform.Jobs.{Job, OutcomeResolutions}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Jobs.Contracts.Job
+  alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Reads.JobOutcomeWords
@@ -24,7 +26,7 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttention do
 
   @spec items(binary(), binary()) :: [map()]
   def items(org, mission) do
-    case OutcomeResolutions.open_jobs(mission) do
+    case Jobs.outcome_unknown_jobs(mission) do
       [] ->
         []
 
@@ -36,11 +38,11 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttention do
 
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: 0}
   def counts(_org, mission),
-    do: %{open: length(OutcomeResolutions.open_jobs(mission)), acknowledged: 0}
+    do: %{open: length(Jobs.outcome_unknown_jobs(mission)), acknowledged: 0}
 
   @spec resolved_since(binary(), binary(), DateTime.t()) :: [map()]
   def resolved_since(_org, mission, %DateTime{} = since) do
-    for row <- OutcomeResolutions.resolutions_since(mission, since) do
+    for row <- Jobs.outcome_resolutions_since(mission, since) do
       %{
         id: row.item_id,
         source: @source,
@@ -65,8 +67,8 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttention do
 
     with {:ok, actor} <- actor(scope, mission),
          :ok <- if(note == "", do: {:error, :reason_required}, else: :ok),
-         {:ok, job} <- OutcomeResolutions.fetch_open(mission, id),
-         {:ok, row} <- OutcomeResolutions.decide(job, :closed, actor, note) do
+         {:ok, job} <- Jobs.fetch_outcome_unknown_job(mission, id),
+         {:ok, row} <- Jobs.decide_outcome_unknown(job, :closed, actor, note) do
       decided(scope, mission, job, row)
     end
   end
@@ -82,8 +84,8 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttention do
 
     with {:ok, actor} <- actor(scope, mission),
          :ok <- if(confirmed == true, do: :ok, else: {:error, :confirmation_required}),
-         {:ok, job} <- OutcomeResolutions.fetch_open(mission, id),
-         {:ok, row} <- OutcomeResolutions.decide(job, :retried, actor, note) do
+         {:ok, job} <- Jobs.fetch_outcome_unknown_job(mission, id),
+         {:ok, row} <- Jobs.decide_outcome_unknown(job, :retried, actor, note) do
       decided(scope, mission, job, row)
     end
   end
@@ -111,7 +113,7 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttention do
     {context, reservation} = context(job, org, mission, providers)
 
     %{
-      id: OutcomeResolutions.item_id(job),
+      id: Jobs.outcome_unknown_item_id(job),
       source: @source,
       conflict: @conflict,
       state: "open",

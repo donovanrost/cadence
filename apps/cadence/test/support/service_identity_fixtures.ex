@@ -6,8 +6,9 @@ defmodule Cadence.ServiceIdentityFixtures do
 
   import Ecto.Query
 
-  alias Cadence.Platform.Accounts.User
-  alias Cadence.Platform.Auth.{Scope, ServiceAccountableRow}
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Auth.ServiceAccountableRow
   alias Cadence.Platform.Repo
 
   @spec issuer_scope(binary(), binary()) :: Scope.t()

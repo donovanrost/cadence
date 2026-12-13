@@ -28,7 +28,8 @@ defmodule Cadence.Reads.IngressBackpressureAttention do
   alias Cadence.Control.Contacts.{ContactStore, JournalReclaim, RealizedContact}
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Data.Runtime.Ingress, as: RuntimeIngress
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
 
   @source "ingress_backpressure"

@@ -7,10 +7,10 @@ defmodule Cadence.Management.Configuration.Access do
   `config.review` = approve activation (users only), `config.discard_any` = organization admin.
   """
 
-  alias Cadence.Platform.Auth.Policy
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
-  alias Cadence.Platform.Missions.Mission
+  alias Cadence.Platform.Missions.Contracts.Mission
+  alias Cadence.Platform.Policy
 
   @type action :: :read | :stage | :apply | :review | :rollback | :discard_any
 

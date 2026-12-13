@@ -10,7 +10,7 @@ defmodule CadenceWeb.Console.ActivationApproveRefusalsAPITest do
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Management.Activations
   alias Cadence.Management.Governance
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias CadenceWeb.TestFixtures
 
   setup do

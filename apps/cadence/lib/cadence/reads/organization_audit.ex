@@ -19,7 +19,7 @@ defmodule Cadence.Reads.OrganizationAudit do
   alias Cadence.Management.ContactPlanning.ContactPlanApprovals
   alias Cadence.Management.ContactPlanning.ContactPlans
   alias Cadence.Management.Dashboards
-  alias Cadence.Platform.Accounts.{MemberNames, MembershipAdministration}
+  alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Missions
   alias Cadence.Reads.Administration.PlatformAudit
@@ -188,14 +188,14 @@ defmodule Cadence.Reads.OrganizationAudit do
     do: value |> to_string() |> String.replace("_", " ") |> String.capitalize()
 
   # Who joined, was invited, accepted, had their role changed or was removed, and by whom
-  # (MembershipAdministration.access_history/1).
+  # (Accounts.access_history/1).
   defp access_events(organization_id) do
     %{invitations: invitations, memberships: memberships} =
-      MembershipAdministration.access_history(organization_id)
+      Accounts.access_history(organization_id)
 
     people =
       organization_id
-      |> MemberNames.ever_members(Enum.map(memberships, & &1.user_id))
+      |> Accounts.ever_member_names(Enum.map(memberships, & &1.user_id))
       |> Map.new(fn {id, {name, _state, _membership}} -> {id, name} end)
 
     accepted = for i <- invitations, i.accepted_by, into: MapSet.new(), do: i.accepted_by
@@ -323,7 +323,7 @@ defmodule Cadence.Reads.OrganizationAudit do
   def named(events, organization_id) do
     actors = Enum.map(events, & &1.actor)
     members = for %{target: %{kind: "member", id: id}} when is_binary(id) <- events, do: id
-    users = MemberNames.ever_members(organization_id, actor_ids(actors, "user") ++ members)
+    users = Accounts.ever_member_names(organization_id, actor_ids(actors, "user") ++ members)
     services = Auth.organization_service_identities(organization_id, actor_ids(actors, "service"))
 
     Enum.map(events, fn event ->

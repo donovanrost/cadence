@@ -6,7 +6,7 @@ defmodule Cadence.Management.MissionModels.RevisionRow do
   import Ecto.Changeset
 
   alias Cadence.Catalog.MissionModel.Revision
-  alias Cadence.Platform.Persistence.{JsonDocument, OrganizationScope}
+  alias Cadence.Platform.{JsonDocument, OrganizationScope}
 
   @primary_key {:revision_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

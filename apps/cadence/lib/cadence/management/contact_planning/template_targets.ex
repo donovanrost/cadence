@@ -20,7 +20,7 @@ defmodule Cadence.Management.ContactPlanning.TemplateTargets do
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @max_ids 10_000
 

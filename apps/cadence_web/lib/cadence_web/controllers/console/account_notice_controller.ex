@@ -12,7 +12,7 @@ defmodule CadenceWeb.Console.AccountNoticeController do
   use CadenceWeb, :controller
 
   alias Cadence.Platform.Notifications
-  alias Cadence.Platform.Notifications.Notification
+  alias Cadence.Platform.Notifications.Contracts.Notification
   alias CadenceWeb.Console.Problem
 
   def index(conn, params) do

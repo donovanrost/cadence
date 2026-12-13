@@ -13,7 +13,7 @@ defmodule Cadence.Management.ContactPlanning.TemplateSupersession do
 
   require Logger
 
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Management.ContactPlanning.{
     ContactPlans,

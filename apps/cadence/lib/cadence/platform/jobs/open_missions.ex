@@ -3,7 +3,8 @@ defmodule Cadence.Platform.Jobs.OpenMissions do
 
   import Ecto.Query
 
-  alias Cadence.Platform.Jobs.{BackgroundJobRow, Job}
+  alias Cadence.Platform.Jobs.BackgroundJobRow
+  alias Cadence.Platform.Jobs.Contracts.Job
   alias Cadence.Platform.Repo
 
   @doc "The missions with a job of this type queued or running (one query)."

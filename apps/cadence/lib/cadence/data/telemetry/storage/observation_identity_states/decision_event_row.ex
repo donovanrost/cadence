@@ -7,7 +7,7 @@ defmodule Cadence.Data.Telemetry.Storage.ObservationIdentityStates.DecisionEvent
 
   alias Cadence.Data.Telemetry.Storage.ObservationIdentityDecisionEvent
   alias Cadence.Data.Telemetry.Storage.WriteContext
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @primary_key {:decision_event_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

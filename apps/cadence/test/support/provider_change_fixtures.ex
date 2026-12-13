@@ -9,8 +9,9 @@ defmodule Cadence.ProviderChangeFixtures do
   alias Cadence.Management.Contacts.Contracts.PathTemplate
   alias Cadence.Management.Providers
   alias Cadence.Management.Providers.Contracts.MissionProvider
-  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.OrganizationMembership
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   @doc """
   A booked pass with a provider reservation. The pass starts a day from now by default (L14: a

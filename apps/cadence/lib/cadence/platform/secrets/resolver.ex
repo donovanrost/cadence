@@ -1,7 +1,8 @@
 defmodule Cadence.Platform.Secrets.Resolver do
   @moduledoc "Capability-gated dispatcher for configured secret backends."
 
-  alias Cadence.Platform.Secrets.{MaterialPolicy, ResolvedSecret}
+  alias Cadence.Platform.Secrets.Contracts.ResolvedSecret
+  alias Cadence.Platform.Secrets.MaterialPolicy
 
   @operations [:resolve, :create, :rotate, :revoke]
 

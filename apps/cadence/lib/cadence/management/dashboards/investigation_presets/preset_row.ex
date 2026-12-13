@@ -6,7 +6,7 @@ defmodule Cadence.Management.Dashboards.InvestigationPresets.PresetRow do
   import Ecto.Changeset
 
   alias Cadence.Management.Dashboards.InvestigationPreset
-  alias Cadence.Platform.Persistence.{JsonDocument, OrganizationScope}
+  alias Cadence.Platform.{JsonDocument, OrganizationScope}
 
   @primary_key {:dashboard_investigation_preset_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

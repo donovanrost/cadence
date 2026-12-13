@@ -19,7 +19,7 @@ defmodule Cadence.Management.Configuration.SwitchGenerationTest do
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.Spacecraft.ConfigKinds.Spacecraft, as: SpacecraftKind
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   setup do
     org = "org-switch-gen-#{System.unique_integer([:positive])}"

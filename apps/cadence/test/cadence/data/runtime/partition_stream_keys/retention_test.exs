@@ -3,8 +3,8 @@ defmodule Cadence.Data.Runtime.PartitionStreamKeys.RetentionTest do
 
   alias Cadence.Data.Runtime.PartitionStreamKeys
   alias Cadence.Data.Runtime.PartitionStreamKeys.Retention, as: Rule
-  alias Cadence.Platform.Persistence.Retention.Sweeper
   alias Cadence.Platform.Repo
+  alias Cadence.Platform.Retention.Sweeper
   alias Cadence.TestSupport.RetentionLock
 
   @now ~U[2026-11-26 12:00:00Z]

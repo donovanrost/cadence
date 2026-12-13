@@ -10,7 +10,7 @@ defmodule CadenceWeb.Console.SingleBookingController do
   use CadenceWeb, :controller
 
   alias Cadence.Control.Contacts.SingleBookings
-  alias Cadence.Platform.Accounts.MemberNames
+  alias Cadence.Platform.Accounts
   alias Cadence.Reads.{Passes, PassGeometry, PassListenerOverlap}
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
@@ -83,7 +83,7 @@ defmodule CadenceWeb.Console.SingleBookingController do
   # #146 (#468): the booker is named, and keeps their id, only as an active member of the
   # mission's organization (a platform admin acting in admin mode isn't); never by email.
   defp named(%{booked_by: %{id: id} = by} = off_plan, organization_id) when is_binary(id) do
-    case MemberNames.members(organization_id, [id]) do
+    case Accounts.member_names(organization_id, [id]) do
       %{^id => name} -> %{off_plan | booked_by: %{by | name: name}}
       _not_a_member -> %{off_plan | booked_by: %{by | id: nil, name: nil}}
     end

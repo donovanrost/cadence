@@ -16,7 +16,7 @@ defmodule Cadence.Control.Commanding.GroupDecision do
   alias Cadence.Control.Commanding.{Dispatcher, ProcessNamespace, RequestDigest}
   alias Cadence.Management.Commanding.Contracts.{AuthoringIdentity, CommandApproval}
 
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Control.Commanding.Groups.{Admission, CommandGroup, GroupStore}
   alias Cadence.Control.Commanding.WithdrawnAtGo

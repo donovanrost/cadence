@@ -1,9 +1,9 @@
 defmodule CadenceWeb.Console.SessionJSON do
   @moduledoc "Wire shape of the console bootstrap. Contract: docs/apogee/api/session.md."
 
-  alias Cadence.Platform.Auth.Scope
-  alias Cadence.Platform.Missions.Mission
-  alias Cadence.Platform.Organizations.Organization
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Missions.Contracts.Mission
+  alias Cadence.Platform.Organizations.Contracts.Organization
   alias CadenceWeb.Console.Capabilities
 
   @socket_path "/socket"

@@ -4,8 +4,9 @@ defmodule Cadence.Control.DataSourceWritesTest do
   alias Cadence.Control.DataSourceWrites
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
   alias Cadence.Management.DataSources
-  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.OrganizationMembership
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   @organization_id "org-ops-data-sources-actions"
   @mission_id "mission-ops-data-sources-actions"

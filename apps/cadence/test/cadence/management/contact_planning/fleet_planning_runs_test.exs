@@ -2,8 +2,9 @@ defmodule Cadence.Management.ContactPlanning.FleetPlanningRunsTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.OrganizationMembership
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
 
   alias Cadence.Management.ContactPlanning.{
@@ -17,7 +18,7 @@ defmodule Cadence.Management.ContactPlanning.FleetPlanningRunsTest do
   alias Cadence.Management.ContactPlanning.Store.FleetPlanningRunRow
   alias Cadence.Management.ContactPlanning.Store.FleetPlanningScoreDocumentRow
   alias Cadence.Management.Spacecraft
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.PolicyReviewer
 
   @organization_id "org-fleet-planning-runs"

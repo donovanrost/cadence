@@ -1,7 +1,8 @@
 defmodule Cadence.Reads.Dashboards.SharedViews do
   @moduledoc "Authorized mission shares and immutable definition snapshots."
   alias Cadence.Management.Dashboards
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   alias Cadence.Reads.Dashboards.{
     DashboardResolveRequest,

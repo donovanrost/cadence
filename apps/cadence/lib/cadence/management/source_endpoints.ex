@@ -4,6 +4,7 @@ defmodule Cadence.Management.SourceEndpoints do
   endpoints.
   """
 
+  alias Cadence.Platform.Listing.Contracts.Page
   alias Cadence.Platform.ScopedReadUpdates
 
   import Ecto.Query
@@ -15,9 +16,9 @@ defmodule Cadence.Management.SourceEndpoints do
   alias Cadence.Management.SourceEndpoints.{SourceEndpoint, SourceEndpointRow}
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Platform.{BulkInsert, BulkLookup, JsonDocument}
   alias Cadence.Platform.Listing
   alias Cadence.Platform.Missions
-  alias Cadence.Platform.Persistence.{BulkInsert, BulkLookup, JsonDocument}
   alias Cadence.Platform.Repo
 
   @natural_conflict_target {:unsafe_fragment,
@@ -386,7 +387,7 @@ defmodule Cadence.Management.SourceEndpoints do
   end
 
   @doc "Returns one bounded page of mission source endpoints."
-  @spec list_source_endpoints_page(binary(), binary(), keyword()) :: Listing.Page.t()
+  @spec list_source_endpoints_page(binary(), binary(), keyword()) :: Page.t()
   def list_source_endpoints_page(organization_id, mission_id, opts \\ [])
       when is_binary(organization_id) and is_binary(mission_id) and is_list(opts) do
     %{page: page, page_size: page_size, offset: offset} = Listing.page_opts(opts)
@@ -409,7 +410,7 @@ defmodule Cadence.Management.SourceEndpoints do
       |> Repo.all()
       |> Enum.map(&SourceEndpointRow.to_domain/1)
 
-    %Listing.Page{
+    %Page{
       items: items,
       total_count: Repo.aggregate(filtered, :count),
       page: page,

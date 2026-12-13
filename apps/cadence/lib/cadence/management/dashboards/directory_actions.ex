@@ -7,7 +7,8 @@ defmodule Cadence.Management.Dashboards.DirectoryActions do
   """
   alias Cadence.Management.Dashboards.Documents
   alias Cadence.Management.Dashboards.UserPreferences
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   @doc """
   Runs one directory command. `opts` carries `publish_readiness:` (see `CurrentVersions`):

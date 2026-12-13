@@ -6,8 +6,8 @@ defmodule Cadence.Management.Comms.RoutingRuleRow do
   import Ecto.Changeset
 
   alias Cadence.Management.Comms.RoutingRule
-  alias Cadence.Platform.Persistence.JsonDocument
-  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.JsonDocument
+  alias Cadence.Platform.OrganizationScope
 
   @primary_key false
   @timestamps_opts [type: :utc_datetime_usec]

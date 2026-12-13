@@ -5,7 +5,8 @@ defmodule Cadence.Platform.Auth.SettingsPolicyTest do
   """
   use Cadence.DataCase, async: true
 
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   @org "org-1159"
   @mission "mission-1159"

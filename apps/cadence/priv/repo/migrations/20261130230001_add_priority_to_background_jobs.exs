@@ -2,7 +2,7 @@ defmodule Cadence.Repo.Migrations.AddPriorityToBackgroundJobs do
   use Ecto.Migration
 
   # #1272: interactive work (0) is claimed ahead of bulk recompute (1). The value comes from
-  # `Cadence.Platform.Jobs.Job.priority/1`; this backfill mirrors it for the rows already queued.
+  # `Cadence.Platform.Jobs.Contracts.Job.priority/1`; this backfill mirrors it for the rows already queued.
   #
   # Idempotent: this first merged as 20261130230000, the same version as
   # index_operational_events_for_source_telemetry (#1268), so a database may already have the

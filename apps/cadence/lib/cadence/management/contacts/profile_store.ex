@@ -18,10 +18,10 @@ defmodule Cadence.Management.Contacts.ProfileStore do
   }
 
   alias Cadence.Management.Contacts.Contracts.{ProviderProfile, TransportProfile}
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Missions
-  alias Cadence.Platform.Persistence.JsonDocument
 
-  alias Cadence.Platform.Persistence.{BulkInsert, BulkLookup}
+  alias Cadence.Platform.{BulkInsert, BulkLookup}
   alias Cadence.Platform.Repo
 
   @spec persist_provider_profile(binary(), ProviderProfile.t(), keyword()) ::

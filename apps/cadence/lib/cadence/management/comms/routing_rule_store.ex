@@ -24,8 +24,8 @@ defmodule Cadence.Management.Comms.RoutingRuleStore do
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Platform.BulkLookup
   alias Cadence.Platform.Missions
-  alias Cadence.Platform.Persistence.BulkLookup
   alias Cadence.Platform.Repo
 
   @materialized_keys ["materialized_link_assignment_ids", "materialized_path_template_ids"]

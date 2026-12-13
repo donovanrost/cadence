@@ -14,7 +14,7 @@ defmodule Cadence.Data.Protocol.RecordArchive do
   alias Cadence.Data.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
   alias Cadence.Data.Replay.Scope
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.OrganizationScope
 
   @default_backend Cadence.Data.Protocol.RecordArchive.Postgres
 

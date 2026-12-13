@@ -4,8 +4,9 @@ defmodule Cadence.Management.Catalog.Upload do
   alias Cadence.Catalog.Registry
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.{Actor, Artifact}
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
+  alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
 
   @max_bytes 52_428_800

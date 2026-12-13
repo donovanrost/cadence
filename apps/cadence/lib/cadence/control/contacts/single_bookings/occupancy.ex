@@ -9,7 +9,7 @@ defmodule Cadence.Control.Contacts.SingleBookings.Occupancy do
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 
   @live ~w(requesting pending confirmed active unknown)

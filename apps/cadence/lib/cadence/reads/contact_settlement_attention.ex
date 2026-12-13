@@ -22,7 +22,8 @@ defmodule Cadence.Reads.ContactSettlementAttention do
   alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
   alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
 

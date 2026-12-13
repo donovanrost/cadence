@@ -3,7 +3,7 @@ defmodule Cadence.Management.ContactPlanning.Contracts.FleetAutomationAction do
 
   import Cadence.Platform.Params, only: [optional_string!: 2]
   alias Cadence.Boundary.Ids
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @actions [:plan, :repair, :submit, :approve, :execute]
   @states [:running, :succeeded, :failed, :skipped]

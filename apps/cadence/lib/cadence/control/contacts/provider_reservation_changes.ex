@@ -21,7 +21,7 @@ defmodule Cadence.Control.Contacts.ProviderReservationChanges do
   alias Cadence.Management.ProviderAudit.Contracts.ProviderAuditEntry
   alias Cadence.Management.Providers.Contracts.DeliveryPolicy
 
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.ScopedReadUpdates
 
   alias Cadence.Control.Contacts.Store.{

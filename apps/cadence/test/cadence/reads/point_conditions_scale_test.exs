@@ -16,7 +16,7 @@ defmodule Cadence.Reads.PointConditionsScaleTest do
   alias Cadence.Data.Telemetry.CurrentValueStore.ETS
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Reads.PointCatalog
   alias Cadence.Reads.{PointConditions, PointInfo}
 

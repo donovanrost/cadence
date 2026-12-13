@@ -3,7 +3,7 @@ defmodule Cadence.Management.ContactPlanning.Store.FleetPlanningScoreDocumentRow
 
   use Ecto.Schema
 
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @primary_key false
 

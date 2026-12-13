@@ -1,0 +1,35 @@
+# Z1-S1 Platform surface (design 3.5). One-module features, Contracts for value types.
+
+# Persistence helpers become one-module features (Repo / EventBus precedent).
+Cadence.Platform.Persistence.JsonDocument -> Cadence.Platform.JsonDocument
+Cadence.Platform.Persistence.OrganizationScope -> Cadence.Platform.OrganizationScope
+Cadence.Platform.Persistence.BulkInsert -> Cadence.Platform.BulkInsert
+Cadence.Platform.Persistence.BulkLookup -> Cadence.Platform.BulkLookup
+Cadence.Platform.Persistence.Retention.Rule -> Cadence.Platform.Retention.Contracts.Rule
+Cadence.Platform.Persistence.Retention.* -> Cadence.Platform.Retention.*
+
+# Tenancy
+Cadence.Platform.Auth.Scope -> Cadence.Platform.Auth.Contracts.Scope
+Cadence.Platform.Auth.Policy -> Cadence.Platform.Policy
+Cadence.Platform.Auth.SettingsAccess -> Cadence.Platform.SettingsAccess
+Cadence.Platform.Accounts.ActorRef -> Cadence.Platform.Accounts.Contracts.ActorRef
+Cadence.Platform.Accounts.User -> Cadence.Platform.Accounts.Contracts.User
+Cadence.Platform.Accounts.OrganizationInvitation -> Cadence.Platform.Accounts.Contracts.OrganizationInvitation
+Cadence.Platform.Accounts.InvitationDelivery -> Cadence.Platform.Accounts.Contracts.InvitationDelivery
+Cadence.Platform.Organizations.Organization -> Cadence.Platform.Organizations.Contracts.Organization
+Cadence.Platform.Missions.Mission -> Cadence.Platform.Missions.Contracts.Mission
+
+# Value types of the remaining features
+Cadence.Platform.Jobs.Job -> Cadence.Platform.Jobs.Contracts.Job
+Cadence.Platform.Listing.Page -> Cadence.Platform.Listing.Contracts.Page
+Cadence.Platform.Notifications.Notification -> Cadence.Platform.Notifications.Contracts.Notification
+Cadence.Platform.Observability.AsyncContext -> Cadence.Platform.Observability.Contracts.AsyncContext
+Cadence.Platform.Secrets.ResolvedSecret -> Cadence.Platform.Secrets.Contracts.ResolvedSecret
+
+# SegmentArchive: the segment store is the feature; the pure helpers are its contracts.
+Cadence.Platform.SegmentArchive.Segment -> Cadence.Platform.SegmentArchive
+Cadence.Platform.SegmentArchive.Timestamp -> Cadence.Platform.SegmentArchive.Contracts.Timestamp
+Cadence.Platform.SegmentArchive.Identity -> Cadence.Platform.SegmentArchive.Contracts.Identity
+Cadence.Platform.SegmentArchive.Metadata -> Cadence.Platform.SegmentArchive.Contracts.Metadata
+Cadence.Platform.SegmentArchive.Metrics -> Cadence.Platform.SegmentArchive.Contracts.Metrics
+Cadence.Platform.SegmentArchive.FlushTimer -> Cadence.Platform.SegmentArchive.Contracts.FlushTimer

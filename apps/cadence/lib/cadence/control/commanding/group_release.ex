@@ -20,8 +20,8 @@ defmodule Cadence.Control.Commanding.GroupRelease do
 
   alias Cadence.Control.Commanding.Release
   alias Cadence.Control.Contacts
-  alias Cadence.Platform.Accounts.User
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Control.Commanding.{Cancellation, ReleaseTargetGuard, ReleaseTargetSelection}
   alias Cadence.Management.Commanding.Contracts.CommandRequest

@@ -23,7 +23,7 @@ defmodule Cadence.Control.Contacts.ProviderBooking do
   alias Cadence.Management.Providers.Contracts.MissionProvider
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @provider_request_fields [
     "opportunity_ref",

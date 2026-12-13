@@ -4,7 +4,7 @@ defmodule CadenceWeb.DashboardAuthoringTest do
   alias Cadence.Management.Dashboards.{Authoring, DocumentCodec, Documents}
   alias Cadence.Management.Dashboards.Contracts.{AuthoringWidget, Document}
   alias Cadence.Management.DataSources
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias CadenceWeb.Console.DashboardReadiness
   alias CadenceWeb.TestFixtures
 

@@ -13,7 +13,7 @@ defmodule CadenceWeb.ControlPlaneMissionDataApiTest do
   alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
-  alias Cadence.Platform.Organizations.Organization
+  alias Cadence.Platform.Organizations.Contracts.Organization
   alias Cadence.Semantics.MissionModelPlanDecoder
   alias CadenceWeb.TestFixtures
 
@@ -177,10 +177,10 @@ defmodule CadenceWeb.ControlPlaneMissionDataApiTest do
           display_name: "Catalog import pipeline",
           capabilities: [:mission_admin]
         }),
-        %Cadence.Platform.Auth.Scope{
+        %Cadence.Platform.Auth.Contracts.Scope{
           actor_kind: :user,
           organization_id: organization_id,
-          user: %Cadence.Platform.Accounts.User{user_id: "user-service-issuer"}
+          user: %Cadence.Platform.Accounts.Contracts.User{user_id: "user-service-issuer"}
         }
       )
 

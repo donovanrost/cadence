@@ -30,8 +30,8 @@ defmodule Cadence.Management.DataSources do
 
   alias Cadence.Management.DataSources.Contracts.OperationalEvents, as: BindingEvents
   alias Cadence.Platform.EventBus
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OperationalEvents
-  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo
   alias Ecto.Changeset
 

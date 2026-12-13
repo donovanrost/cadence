@@ -11,7 +11,7 @@ defmodule Cadence.Data.Limits.FleetSummaryWriteScaleTest do
 
   alias Cadence.Data.Limits.{Event, Store}
   alias Cadence.Data.Limits.Store.{FleetSummary, LatestStateRow}
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @org "org-summary-write"
   @mission "mission-summary-write"

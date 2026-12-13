@@ -3,6 +3,7 @@ defmodule Cadence.Management.Spacecraft.SpacecraftStore do
   Persistence boundary for mission-owned spacecraft.
   """
 
+  alias Cadence.Platform.Listing.Contracts.Page
   alias Cadence.Platform.ScopedReadUpdates
 
   import Ecto.Query
@@ -12,10 +13,10 @@ defmodule Cadence.Management.Spacecraft.SpacecraftStore do
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Listing
   alias Cadence.Platform.Missions
   alias Cadence.Platform.PassPredictionJobs
-  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo
 
   def fetch_pinned_profile(_mission, %Spacecraft{spacecraft_type_id: nil}), do: {:ok, nil}
@@ -553,7 +554,7 @@ defmodule Cadence.Management.Spacecraft.SpacecraftStore do
   stay in the hundreds. Revisit (trigram index) only if a mission exceeds ~10k
   spacecraft.
   """
-  @spec list_spacecraft_page(binary(), binary(), [list_opt()]) :: Listing.Page.t()
+  @spec list_spacecraft_page(binary(), binary(), [list_opt()]) :: Page.t()
   def list_spacecraft_page(organization_id, mission_id, opts \\ [])
       when is_binary(organization_id) and is_binary(mission_id) do
     %{page: page, page_size: page_size, offset: offset} = Listing.page_opts(opts)
@@ -573,7 +574,7 @@ defmodule Cadence.Management.Spacecraft.SpacecraftStore do
       |> Repo.all()
       |> Enum.map(&SpacecraftRow.to_domain/1)
 
-    %Listing.Page{
+    %Page{
       items: items,
       total_count: Repo.aggregate(filtered, :count),
       page: page,

@@ -14,7 +14,8 @@ defmodule Cadence.Data.Protocol.RecordArchive.FileSystem do
 
   alias Cadence.Data.Protocol.{Origin, PacketRecord, TransferFrameRecord}
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Platform.SegmentArchive.{Identity, Metadata, Segment, Timestamp}
+  alias Cadence.Platform.SegmentArchive
+  alias Cadence.Platform.SegmentArchive.Contracts.{Identity, Metadata, Timestamp}
 
   alias Cadence.Data.Protocol.RecordArchive.FileSystem.{Index, SegmentRow, Writer}
   alias Cadence.Data.Replay.Scope
@@ -215,7 +216,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.FileSystem do
       when is_binary(segment_id) and is_list(entries) do
     first = List.first(entries)
 
-    Segment.store(
+    SegmentArchive.store(
       Keyword.fetch!(opts, :base_path),
       Map.fetch!(first, "mission_id"),
       first |> Map.fetch!("receipt_time") |> Timestamp.decode!(),
@@ -226,7 +227,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.FileSystem do
 
   @spec load_segment_object(binary(), keyword()) :: {:ok, [map()]} | {:error, term()}
   def load_segment_object(object_key, opts \\ []) when is_binary(object_key),
-    do: Segment.load(Keyword.fetch!(opts, :base_path), object_key)
+    do: SegmentArchive.load(Keyword.fetch!(opts, :base_path), object_key)
 
   @spec build_entries(RawEvidence.t(), [TransferFrameRecord.t()], [PacketRecord.t()]) :: [map()]
   def build_entries(%RawEvidence{} = raw_evidence, transfer_frame_records, packet_records)
@@ -294,7 +295,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.FileSystem do
   end
 
   @spec new_segment_id() :: binary()
-  def new_segment_id, do: Segment.new_id("protocol_segment")
+  def new_segment_id, do: SegmentArchive.new_id("protocol_segment")
 
   @doc false
   @spec archive_backend(keyword()) :: binary()

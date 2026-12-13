@@ -8,8 +8,9 @@ defmodule Cadence.Data.IngressArchive.FileSystem.Writer do
 
   alias Cadence.Data.IngressArchive.FileSystem
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Platform.Persistence.OrganizationScope
-  alias Cadence.Platform.SegmentArchive.{FlushTimer, Metrics, Segment}
+  alias Cadence.Platform.OrganizationScope
+  alias Cadence.Platform.SegmentArchive
+  alias Cadence.Platform.SegmentArchive.Contracts.{FlushTimer, Metrics}
 
   @default_flush_interval_ms 250
   @default_flush_count 100
@@ -309,8 +310,8 @@ defmodule Cadence.Data.IngressArchive.FileSystem.Writer do
   end
 
   defp remove_attempt(state, [first | _rest], segment_id) do
-    key = Segment.object_key(first.mission_id, first.receipt_time, segment_id)
-    _ = Segment.remove(state.base_path, key)
+    key = SegmentArchive.object_key(first.mission_id, first.receipt_time, segment_id)
+    _ = SegmentArchive.remove(state.base_path, key)
     :ok
   end
 

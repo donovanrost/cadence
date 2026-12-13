@@ -7,17 +7,17 @@ defmodule Cadence.Reads.Dashboards.Authors do
     * anyone else (who has left, or a platform admin from another organization) is
       `%{id: nil, name: nil}`: never their email, never their id (ca-security, as #474/#487).
   """
-  alias Cadence.Platform.Accounts.MemberNames
+  alias Cadence.Platform.Accounts
 
   @doc "`%{user_id => display_name | nil}` for the ids that are active members; others absent."
   @spec members(binary(), [binary() | nil]) :: %{binary() => binary() | nil}
   def members(organization_id, ids),
-    do: MemberNames.members(organization_id, Enum.filter(ids, &is_binary/1))
+    do: Accounts.member_names(organization_id, Enum.filter(ids, &is_binary/1))
 
   @doc "`%{user_id => display_name}` for the members that have a name (a name alone, no id)."
   @spec names(binary(), [binary() | nil]) :: %{binary() => binary()}
   def names(organization_id, ids),
-    do: MemberNames.display_names(organization_id, Enum.filter(ids, &is_binary/1))
+    do: Accounts.member_display_names(organization_id, Enum.filter(ids, &is_binary/1))
 
   @doc "The person object for `id` from `members/2`'s map; nil when there's no id."
   @spec person(%{binary() => binary() | nil}, binary() | nil) ::

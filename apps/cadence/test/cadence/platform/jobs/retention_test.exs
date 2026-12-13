@@ -3,7 +3,7 @@ defmodule Cadence.Platform.Jobs.RetentionTest do
 
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.{BackgroundJobRow, Retention}
-  alias Cadence.Platform.Persistence.Retention.Sweeper
+  alias Cadence.Platform.Retention.Sweeper
 
   @now ~U[2026-11-28 12:00:00Z]
 

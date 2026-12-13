@@ -16,9 +16,10 @@ defmodule Cadence.Management.ContactPlanning.PlanningGrants do
   alias Cadence.Management.ContactPlanning.FleetPlanningPolicies
   alias Cadence.Management.ContactPlanning.GrantSeparation
   alias Cadence.Management.Governance.ActivationPolicy
-  alias Cadence.Platform.Accounts.MemberNames
+  alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   @field_errors %{
     automation_grant_horizon_exceeds_policy:
@@ -321,7 +322,7 @@ defmodule Cadence.Management.ContactPlanning.PlanningGrants do
       |> Enum.reject(&is_nil/1)
       |> Enum.filter(&is_binary/1)
 
-    MemberNames.display_names(org, ids)
+    Accounts.member_display_names(org, ids)
   end
 
   defp suspension(nil, _users), do: nil

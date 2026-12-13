@@ -21,7 +21,7 @@ defmodule Cadence.Control.ModelPromotion do
   alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.Comparison
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   @targets [:telemetry, :algorithm, :monitoring, :command]
 

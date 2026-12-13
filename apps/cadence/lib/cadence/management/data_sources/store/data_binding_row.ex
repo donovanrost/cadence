@@ -7,7 +7,7 @@ defmodule Cadence.Management.DataSources.Store.DataBindingRow do
 
   alias Cadence.Flight.DataSources.DataBinding
   alias Cadence.Management.DataSources.ExecutionPolicy
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @primary_key {:binding_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

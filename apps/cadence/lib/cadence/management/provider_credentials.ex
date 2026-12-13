@@ -15,10 +15,11 @@ defmodule Cadence.Management.ProviderCredentials do
   alias Cadence.Management.ProviderAudit.Contracts.ProviderAuditEntry
   alias Cadence.Management.ProviderCredentials.Contracts.ProviderCredential
   alias Cadence.Management.ProviderCredentials.CredentialRow, as: ProviderCredentialRow
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
-  alias Cadence.Platform.Secrets.{EnvBackend, ExternalBackend, ResolvedSecret, Resolver}
-  alias Cadence.Platform.Secrets.ResolverConfiguration
+  alias Cadence.Platform.Secrets
+  alias Cadence.Platform.Secrets.Contracts.ResolvedSecret
 
   @resolve_quiet_s 300
 
@@ -196,7 +197,7 @@ defmodule Cadence.Management.ProviderCredentials do
 
   defp do_resolve(%ProviderCredential{} = credential, opts) do
     with :ok <- ensure_active(credential),
-         {:ok, resolved} <- Resolver.resolve(credential, secret_opts(credential, opts)) do
+         {:ok, resolved} <- Secrets.resolve(credential, secret_opts(credential, opts)) do
       touch_resolved(credential, now(opts))
       {:ok, resolved}
     else
@@ -250,7 +251,7 @@ defmodule Cadence.Management.ProviderCredentials do
 
   defp maybe_mutate_backend(operation, credential, opts) do
     if manage_backend?(credential, opts),
-      do: Resolver.mutate(operation, credential, secret_opts(credential, opts)),
+      do: Secrets.mutate(operation, credential, secret_opts(credential, opts)),
       else: {:ok, %{}}
   end
 
@@ -261,9 +262,9 @@ defmodule Cadence.Management.ProviderCredentials do
   defp secret_opts(credential, opts) do
     opts = maybe_allow_local_env_backend(credential, opts)
 
-    if Resolver.configured?(opts),
+    if Secrets.configured?(opts),
       do: opts,
-      else: Keyword.put(opts, :secret_backend, backend_module(credential.backend_type))
+      else: Keyword.put(opts, :secret_backend, Secrets.backend_module(credential.backend_type))
   end
 
   defp maybe_allow_local_env_backend(%ProviderCredential{backend_type: :env}, opts) do
@@ -276,12 +277,9 @@ defmodule Cadence.Management.ProviderCredentials do
 
   defp local_credentials_enabled?(opts) do
     opts
-    |> ResolverConfiguration.provider_options()
+    |> Secrets.provider_options()
     |> Keyword.get(:allow_local_provider_credentials?, false)
   end
-
-  defp backend_module(:env), do: EnvBackend
-  defp backend_module(:external), do: ExternalBackend
 
   defp ensure_active(%ProviderCredential{status: :active}), do: :ok
   defp ensure_active(%ProviderCredential{}), do: {:error, :provider_credential_revoked}
@@ -365,7 +363,7 @@ defmodule Cadence.Management.ProviderCredentials do
          backend_key: key,
          organization_id: organization_id
        }) do
-    if EnvBackend.allowed_name?(key, organization_id),
+    if Secrets.env_name_allowed?(key, organization_id),
       do: :ok,
       else: {:error, :env_credential_name_not_allowed}
   end

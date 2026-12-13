@@ -16,7 +16,7 @@ defmodule Cadence.Reads.Catalog.Requesters do
   Names come from two batched queries per table, whatever its length.
   """
 
-  alias Cadence.Platform.Accounts.MemberNames
+  alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth
 
   @type requester ::
@@ -28,7 +28,7 @@ defmodule Cadence.Reads.Catalog.Requesters do
     %{
       # People: a person who started a run, and a seed's runner (#513's run_by).
       users:
-        MemberNames.display_names(
+        Accounts.member_display_names(
           organization_id,
           ids(actors, "user_id") ++ ids(actors, "run_by")
         ),

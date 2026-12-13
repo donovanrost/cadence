@@ -16,7 +16,8 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
   alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
   alias Cadence.Management.ProviderAudit
   alias Cadence.Platform.Auth
-  alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.TestSupport.FakeProviderClient

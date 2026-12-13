@@ -3,7 +3,8 @@ defmodule Cadence.Control.ContactPlanning.Planner do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Management.Comms.StationAvailability
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   alias Cadence.Management.ContactPlanning.{
     ContactPlanningSearch,
@@ -21,7 +22,7 @@ defmodule Cadence.Control.ContactPlanning.Planner do
 
   alias Cadence.Control.Providers.ProviderError
   alias Cadence.Management.ContactPlanning.PlanningResults
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.RedactedJson
 
   @route_binding_fields [

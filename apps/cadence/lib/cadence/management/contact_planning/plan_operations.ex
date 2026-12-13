@@ -20,7 +20,7 @@ defmodule Cadence.Management.ContactPlanning.PlanOperations do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Management.ContactPlanning.Store.PlanOperationRow
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
 
   @type action :: :submit | :approve

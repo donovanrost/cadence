@@ -7,7 +7,7 @@ defmodule Cadence.Control.PassPrediction.Store do
   import Ecto.Query
 
   alias Cadence.Control.PassPrediction.{PredictedPassRow, PredictionStateRow}
-  alias Cadence.Platform.Persistence.BulkInsert
+  alias Cadence.Platform.BulkInsert
   alias Cadence.Platform.Repo
 
   @insert_batch 2_000

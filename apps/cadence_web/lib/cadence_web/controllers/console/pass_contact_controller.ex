@@ -11,7 +11,7 @@ defmodule CadenceWeb.Console.PassContactController do
 
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.PassContacts
-  alias Cadence.Platform.Auth.Policy
+  alias Cadence.Platform.Policy
   alias Cadence.Reads.{PassContactFields, Passes}
   alias CadenceWeb.Console.{PassController, Problem}
 

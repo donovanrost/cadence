@@ -8,15 +8,12 @@ defmodule Cadence.AutomationGrantFixtures do
 
   alias Cadence.Management.ContactPlanning.FleetPlanningPolicies
 
-  alias Cadence.Platform.Accounts.{
-    OrganizationMembership,
-    OrganizationMembershipRow,
-    User,
-    UserRow
-  }
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.{OrganizationMembership, OrganizationMembershipRow, UserRow}
 
   alias Cadence.Platform.Auth
-  alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.Platform.Repo
   alias Cadence.PolicyReviewer
 

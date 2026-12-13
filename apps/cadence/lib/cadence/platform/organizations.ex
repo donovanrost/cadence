@@ -7,7 +7,8 @@ defmodule Cadence.Platform.Organizations do
 
   alias Ecto.Changeset
 
-  alias Cadence.Platform.Organizations.{Organization, OrganizationRow}
+  alias Cadence.Platform.Organizations.Contracts.Organization
+  alias Cadence.Platform.Organizations.OrganizationRow
   alias Cadence.Platform.Repo
 
   @spec persist_organization(Organization.t()) :: {:ok, Organization.t()} | {:error, term()}

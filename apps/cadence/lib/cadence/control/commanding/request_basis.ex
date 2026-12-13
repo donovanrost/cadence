@@ -8,7 +8,7 @@ defmodule Cadence.Control.Commanding.RequestBasis do
 
   alias Cadence.Catalog.Command.Compiler.{OperationalBinding, RuntimeDefinition}
   alias Cadence.Control.Commanding.ActiveBasis
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Semantics.MissionModelPlanDecoder
 
   @spec resolve_basis(binary(), binary(), binary(), binary()) ::

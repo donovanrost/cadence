@@ -16,7 +16,7 @@ defmodule Cadence.Management.ContactPlanning.GrantOperations do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Management.ContactPlanning.Store.GrantOperationRow
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
 
   @type action :: :approve | :reject | :narrow | :resume

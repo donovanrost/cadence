@@ -19,7 +19,8 @@ defmodule Cadence.Management.Comms.StationAvailability do
   alias Cadence.Boundary.Ids
   alias Cadence.Management.Comms.GroundStationStore
   alias Cadence.Management.Comms.StationAvailability.WindowRow
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
 

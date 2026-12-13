@@ -7,7 +7,7 @@ defmodule Cadence.Management.Applications.SpacecraftConfiguration.DraftsMaySaveT
 
   alias Cadence.CommandReviewFixtures
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   test "a member who may operate the mission may save; another mission's scope or no person may not" do
     c = CommandReviewFixtures.scope!()

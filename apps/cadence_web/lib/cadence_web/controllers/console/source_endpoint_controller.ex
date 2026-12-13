@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.SourceEndpointController do
 
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Auth.Policy
+  alias Cadence.Platform.Policy
   alias CadenceWeb.Console.{Problem, SourceEndpointParams}
 
   @max_offset 9_223_372_036_854_775_807

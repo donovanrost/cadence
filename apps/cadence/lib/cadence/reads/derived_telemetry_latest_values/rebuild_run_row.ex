@@ -5,8 +5,8 @@ defmodule Cadence.Reads.DerivedTelemetryLatestValues.RebuildRunRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Platform.Persistence.JsonDocument
-  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.JsonDocument
+  alias Cadence.Platform.OrganizationScope
   alias Cadence.Reads.DerivedTelemetryLatestValues.Run
 
   @primary_key {:rebuild_run_id, :string, autogenerate: false}

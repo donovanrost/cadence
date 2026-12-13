@@ -7,7 +7,7 @@ defmodule CadenceWeb.DashboardPlaylistsTest do
   """
   use CadenceWeb.ConnCase, async: false
   alias Cadence.Management.Dashboards.Playlists
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Management.Dashboards.{DocumentCodec, Documents, PlaylistAuthoring}
 

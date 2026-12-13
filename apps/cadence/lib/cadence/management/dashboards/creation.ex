@@ -3,7 +3,8 @@ defmodule Cadence.Management.Dashboards.Creation do
   require Logger
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   alias Cadence.Management.Dashboards.Contracts.{AuthoringDefaults, Document}
   alias Cadence.Management.Dashboards.{CurrentVersions, DocumentCodec, DocumentDiff, Documents}

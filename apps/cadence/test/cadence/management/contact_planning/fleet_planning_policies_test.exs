@@ -1,15 +1,16 @@
 defmodule Cadence.Management.ContactPlanning.FleetPlanningPoliciesTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.OrganizationMembership
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
 
   alias Cadence.Management.ContactPlanning.{FleetPlanningPolicies, FleetPlanningPolicyDocument}
 
   alias Cadence.Management.ContactPlanning.Store.FleetPlanningPolicyApprovalRow
   alias Cadence.Management.Governance.ActivationPolicy
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.PolicyReviewer
 
   @organization_id "org-fleet-planning-policy"

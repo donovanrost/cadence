@@ -3,7 +3,7 @@ defmodule CadenceWeb.DashboardExecutionDiagnosticsTest do
 
   alias Cadence.TestSupport.TelemetryStub
 
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias CadenceWeb.Console.DashboardReadiness
 
   alias Cadence.Management.Dashboards.{DocumentCodec, Documents}

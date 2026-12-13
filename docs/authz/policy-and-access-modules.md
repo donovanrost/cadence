@@ -2,11 +2,11 @@
 
 Part of the authorization inventory (`docs/authz.md`, #722 criterion 1). Tree: `develop` at e7584c72d. Line numbers were read from that tree when this was written; re-grep before acting on one. The summary, the proposed action catalog and the findings are in `docs/authz.md`.
 
-Legend. Principals: U = user (human, actor_kind :user); SVC = service identity (actor_kind :service; org-scoped or mission-scoped via `service_identity.mission_id`); PA = platform admin, which only holds the `:platform_admin` capability while admin mode is on (`Scope.user_scope`, apps/cadence/lib/cadence/platform/auth/scope.ex:99-103, 122-126); OA = organization admin (membership role `:organization_admin` gives capability `:organization_admin`, organization_membership.ex:86). A user NEVER holds `:mission_admin` (Scope.user_scope sets mission_id nil and only unions platform_admin + organization_admin), so every "mission admin" rule is reachable only by a mission-scoped service (or OA/PA).
+Legend. Principals: U = user (human, actor_kind :user); SVC = service identity (actor_kind :service; org-scoped or mission-scoped via `service_identity.mission_id`); PA = platform admin, which only holds the `:platform_admin` capability while admin mode is on (`Scope.user_scope`, apps/cadence/lib/cadence/platform/auth/contracts/scope.ex:99-103, 122-126); OA = organization admin (membership role `:organization_admin` gives capability `:organization_admin`, organization_membership.ex:86). A user NEVER holds `:mission_admin` (Scope.user_scope sets mission_id nil and only unions platform_admin + organization_admin), so every "mission admin" rule is reachable only by a mission-scoped service (or OA/PA).
 Error atoms: `:forbidden`, `:scope_mismatch`, `:authenticated_user_required` (Policy); see Notes for the others.
-Files: P = apps/cadence/lib/cadence/platform/auth/policy.ex.
+Files: P = apps/cadence/lib/cadence/platform/policy.ex.
 
-## 1. Policy.authorize/3 and helpers (apps/cadence/lib/cadence/platform/auth/policy.ex)
+## 1. Policy.authorize/3 and helpers (apps/cadence/lib/cadence/platform/policy.ex)
 
 | action as named today | principal kinds | resource | rule | file:line | flags |
 |---|---|---|---|---|---|

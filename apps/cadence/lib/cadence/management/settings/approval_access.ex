@@ -20,7 +20,8 @@ defmodule Cadence.Management.Settings.ApprovalAccess do
   may clear the mission's own value.
   """
 
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   @requirements ["direct", "independent"]
 

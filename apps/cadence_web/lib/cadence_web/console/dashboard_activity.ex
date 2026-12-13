@@ -14,7 +14,7 @@ defmodule CadenceWeb.Console.DashboardActivity do
   source that has more, and the opaque cursor holds both sources' positions.
   """
 
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.Dashboards.{Activity, Authors}
 
   @page 25

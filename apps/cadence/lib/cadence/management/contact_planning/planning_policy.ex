@@ -10,8 +10,8 @@ defmodule Cadence.Management.ContactPlanning.PlanningPolicy do
   (`Cadence.Management.ContactPlanning.FleetPlanningPolicySchema.groups/0`).
   """
 
-  alias Cadence.Platform.Accounts.MemberNames
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Management.ContactPlanning.{
     ContactRequirements,
@@ -183,7 +183,7 @@ defmodule Cadence.Management.ContactPlanning.PlanningPolicy do
         requested_by:
           actor(
             current.created_by,
-            MemberNames.members(organization_id, [current.created_by])
+            Accounts.member_names(organization_id, [current.created_by])
           ),
         requested_at: current.created_at,
         document: document(current),

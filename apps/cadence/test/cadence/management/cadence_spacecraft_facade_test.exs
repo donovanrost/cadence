@@ -4,9 +4,9 @@ defmodule Cadence.Management.SpacecraftFacadeTest do
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Missions
-  alias Cadence.Platform.Missions.Mission
+  alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.Platform.Organizations
-  alias Cadence.Platform.Organizations.Organization
+  alias Cadence.Platform.Organizations.Contracts.Organization
 
   defp seed_org_and_mission do
     org =

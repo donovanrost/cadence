@@ -7,7 +7,8 @@ defmodule Cadence.Reads.StationImpact do
   """
 
   alias Cadence.Control.Contacts.PassWindows
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   @live ~w(requesting pending confirmed active unknown canceling)
   @lost ~w(canceled rejected failed)

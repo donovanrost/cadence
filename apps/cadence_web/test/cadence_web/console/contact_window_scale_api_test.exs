@@ -4,7 +4,7 @@ defmodule CadenceWeb.Console.ContactWindowScaleAPITest do
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Management.Comms.{GroundStation, GroundStationStore}
   alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures
   alias CadenceWeb.TestFixtures

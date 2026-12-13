@@ -1,14 +1,10 @@
 defmodule Cadence.ConfigurationFixtures do
   @moduledoc "Missions, member scopes and governance settings for change-set tests."
 
-  alias Cadence.Platform.Accounts.{
-    OrganizationMembership,
-    OrganizationMembershipRow,
-    User,
-    UserRow
-  }
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.{OrganizationMembership, OrganizationMembershipRow, UserRow}
 
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Repo
 

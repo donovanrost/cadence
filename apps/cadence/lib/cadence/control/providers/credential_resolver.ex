@@ -2,14 +2,13 @@ defmodule Cadence.Control.Providers.CredentialResolver do
   @moduledoc "Provider control-plane adapter for the shared credential registry."
 
   alias Cadence.Management.ProviderCredentials
-  alias Cadence.Platform.Secrets.{EnvBackend, Resolver}
-  alias Cadence.Platform.Secrets.ResolverConfiguration
+  alias Cadence.Platform.Secrets
 
   @type resolver :: (binary() -> {:ok, binary()} | {:error, term()})
 
   @spec resolver(keyword()) :: resolver()
   def resolver(opts \\ []) do
-    opts = ResolverConfiguration.provider_options(opts)
+    opts = Secrets.provider_options(opts)
 
     case Keyword.get(opts, :credential_resolver) do
       resolver when is_function(resolver, 1) ->
@@ -29,7 +28,7 @@ defmodule Cadence.Control.Providers.CredentialResolver do
 
   @spec resolve(binary(), keyword()) :: {:ok, binary()} | {:error, term()}
   def resolve(reference, opts \\ []) when is_binary(reference) and is_list(opts) do
-    do_resolve(reference, ResolverConfiguration.provider_options(opts))
+    do_resolve(reference, Secrets.provider_options(opts))
   end
 
   defp do_resolve(reference, opts) do
@@ -50,10 +49,10 @@ defmodule Cadence.Control.Providers.CredentialResolver do
 
       opts =
         opts
-        |> Keyword.put(:secret_backend, EnvBackend)
+        |> Keyword.put(:secret_backend, Secrets.backend_module(:env))
         |> Keyword.put(:allow_env_secret_backend?, true)
 
-      case Resolver.resolve(descriptor, opts) do
+      case Secrets.resolve(descriptor, opts) do
         {:ok, resolved} -> provider_material(resolved.material)
         {:error, _reason} -> {:error, {:credential_reference_not_found, reference}}
       end
@@ -68,7 +67,7 @@ defmodule Cadence.Control.Providers.CredentialResolver do
 
       backend = fn _descriptor, _backend_opts -> configured_material(credentials, name) end
 
-      case Resolver.resolve(%{reference: reference, registry_version: 1},
+      case Secrets.resolve(%{reference: reference, registry_version: 1},
              secret_backend: backend
            ) do
         {:ok, resolved} -> provider_material(resolved.material)

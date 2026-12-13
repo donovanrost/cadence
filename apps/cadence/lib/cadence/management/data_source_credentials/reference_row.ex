@@ -8,7 +8,7 @@ defmodule Cadence.Management.DataSourceCredentials.ReferenceRow do
   alias Cadence.Boundary.SecretMetadata
 
   alias Cadence.Flight.DataSources.SourceCredentialReference
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @primary_key {:credentials_ref, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

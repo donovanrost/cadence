@@ -16,7 +16,7 @@ defmodule Cadence.Control.Commanding.CommandTokenTest do
   alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.RequestBasis
   alias Cadence.Management.Catalog.FleetSnapshot
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Reads.CommandPreflight
 
   setup do

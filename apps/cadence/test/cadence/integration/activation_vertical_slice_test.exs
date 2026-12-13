@@ -17,9 +17,10 @@ defmodule Cadence.Integration.ActivationVerticalSliceTest do
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModelCatalogNaming
   alias Cadence.MissionModelFixtures
-  alias Cadence.Platform.Accounts.User
+  alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth
-  alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Auth.ServiceIdentity
 
   setup do
     previous_governance = Application.get_env(:cadence, :activation_governance, [])

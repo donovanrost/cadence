@@ -14,9 +14,11 @@ defmodule Cadence.Management.MissionModels.ServiceImporterSeparationTest do
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.{Comparison, RevisionRow}
   alias Cadence.MissionModelFixtures
-  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.OrganizationMembership
   alias Cadence.Platform.Auth
-  alias Cadence.Platform.Auth.{Scope, ServiceAccountableRow, ServiceIdentity}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Auth.{ServiceAccountableRow, ServiceIdentity}
   alias Cadence.Reads.MissionModelApprovals
 
   setup do

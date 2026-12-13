@@ -28,15 +28,3 @@ Management.MissionModels
 Management.SourceEndpoints
 Management.Spacecraft
 Management.SpacecraftTypes
-Platform.Accounts
-Platform.Administration
-Platform.Auth
-Platform.Jobs
-Platform.Listing
-Platform.Missions
-Platform.Notifications
-Platform.Observability
-Platform.Organizations
-Platform.Persistence
-Platform.Secrets
-Platform.SegmentArchive

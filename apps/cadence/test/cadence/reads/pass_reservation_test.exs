@@ -3,7 +3,7 @@ defmodule Cadence.Reads.PassReservationTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.ProviderChangeFixtures, as: Fixtures
   alias Cadence.Reads.PassReservation
 

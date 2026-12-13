@@ -2,7 +2,7 @@ defmodule Cadence.Management.ProviderAccounts.Contracts.ProviderAccountVersion d
   @moduledoc "Immutable effective configuration for one Provider Account version."
 
   alias Cadence.Management.Providers.Contracts.MissionProvider
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @ingestion_modes [:polling, :webhook, :hybrid, :disabled]
 

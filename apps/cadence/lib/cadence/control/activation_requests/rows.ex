@@ -11,7 +11,7 @@ defmodule Cadence.Control.ActivationRequests.Rows do
   alias Cadence.Control.ActivationRequests.ConfigurationChanges
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Accounts.ActorRef
+  alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Missions
 
   @states %{

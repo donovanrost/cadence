@@ -14,7 +14,7 @@ defmodule Cadence.Reads.ConsoleSample do
 
   import Ecto.Query
 
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
   alias Cadence.Reads.Dashboards.{Exploration, ExplorationSampleSnapshot}
   alias Cadence.Reads.{DataSourceDirectory, OperationalState, PointInfo, SampleOrigin}

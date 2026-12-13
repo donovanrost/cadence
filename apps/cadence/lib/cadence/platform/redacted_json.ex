@@ -1,7 +1,7 @@
 defmodule Cadence.Platform.RedactedJson do
   @moduledoc "Converts evidence to JSON-safe values while redacting credential material."
 
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @sensitive_key_fragments ~w(api_key authorization credential password private_key secret token)
 

@@ -10,7 +10,7 @@ defmodule Cadence.Management.Catalog.Reimport do
 
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.{Actor, Upload}
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   def execute(%Scope{} = scope, mission_id, artifact_id)
       when is_binary(mission_id) and is_binary(artifact_id) do

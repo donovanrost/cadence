@@ -14,7 +14,8 @@ defmodule Cadence.Platform.Jobs.OutcomeResolutions do
 
   import Ecto.Query
 
-  alias Cadence.Platform.Jobs.{Available, BackgroundJobRow, Job, OutcomeResolutionRow}
+  alias Cadence.Platform.Jobs.{Available, BackgroundJobRow, OutcomeResolutionRow}
+  alias Cadence.Platform.Jobs.Contracts.Job
   alias Cadence.Platform.Repo
 
   @prefix "job_outcome_unknown:"

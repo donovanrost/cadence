@@ -11,9 +11,9 @@ defmodule Cadence.Management.Spacecraft.SpacecraftStore.Bulk do
 
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Missions
   alias Cadence.Platform.PassPredictionJobs
-  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
   alias Ecto.Changeset

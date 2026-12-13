@@ -30,7 +30,7 @@ defmodule Cadence.Control.Commanding.Brief do
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Management.MissionModels
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   @prior_limit 5
   @default_targets 40

@@ -11,6 +11,7 @@ defmodule Cadence.Platform.EphemerisUploadJobs do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Jobs.Contracts.Job
   alias Cadence.Platform.Repo
 
   @job_type :ephemeris_upload
@@ -20,7 +21,7 @@ defmodule Cadence.Platform.EphemerisUploadJobs do
   reconcile sweeps), so a sweep's pair bound is the work it stages.
   """
   @spec stage_pairs(binary(), binary(), [{binary(), binary()}]) ::
-          {:ok, Jobs.Job.t() | nil} | {:error, term()}
+          {:ok, Job.t() | nil} | {:error, term()}
   def stage_pairs(_organization_id, _mission_id, []), do: {:ok, nil}
 
   def stage_pairs(organization_id, mission_id, pairs) do
@@ -34,7 +35,7 @@ defmodule Cadence.Platform.EphemerisUploadJobs do
   end
 
   @spec stage_spacecraft(binary(), binary(), [binary()]) ::
-          {:ok, Jobs.Job.t() | nil} | {:error, term()}
+          {:ok, Job.t() | nil} | {:error, term()}
   def stage_spacecraft(_organization_id, _mission_id, []), do: {:ok, nil}
 
   def stage_spacecraft(organization_id, mission_id, spacecraft_ids),

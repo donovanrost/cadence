@@ -6,7 +6,8 @@ defmodule Cadence.Management.ContactPlanning.ContactPlans do
   alias Cadence.Boundary.Ids
   alias Ecto.Changeset
 
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   alias Cadence.Management.ContactPlanning.PlanUpdates
 
@@ -34,7 +35,7 @@ defmodule Cadence.Management.ContactPlanning.ContactPlans do
   alias Cadence.Management.ContactPlanning.Store.ContactPlanVersionRow
   alias Cadence.Management.ContactPlanning.Store.ContactRequirementVersionRow
 
-  alias Cadence.Platform.Persistence.BulkInsert
+  alias Cadence.Platform.BulkInsert
   alias Cadence.Platform.Repo
 
   @insert_batch_size 3_000

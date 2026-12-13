@@ -18,7 +18,7 @@ defmodule Cadence.Management.Dashboards.LibraryLifecycle do
   alias Cadence.Management.Dashboards.{Authoring, ConfigAudit, DashboardLibraryItem}
   alias Cadence.Management.Dashboards.Contracts.AuthoringInput
   alias Cadence.Management.Dashboards.DocumentStore.DashboardRow
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
 
   @doc """

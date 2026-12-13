@@ -15,7 +15,7 @@ defmodule Cadence.Management.Comms.RoutingRuleStore.Batch do
   alias Cadence.Management.Comms.UplinkGateway
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Persistence.{BulkInsert, JsonDocument}
+  alias Cadence.Platform.{BulkInsert, JsonDocument}
   alias Cadence.Platform.Repo
 
   @updated_fields [

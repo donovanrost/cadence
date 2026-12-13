@@ -6,7 +6,7 @@ defmodule Cadence.Data.SourceHealth.EventRow do
   import Ecto.Changeset
 
   alias Cadence.Data.SourceHealth.Contracts.SourceHealthEvent
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @primary_key {:source_health_event_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

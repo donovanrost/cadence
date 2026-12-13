@@ -9,7 +9,7 @@ defmodule Cadence.Platform.Accounts.InvitationResponses do
   """
 
   alias Cadence.Platform.Accounts
-  alias Cadence.Platform.Accounts.OrganizationInvitation
+  alias Cadence.Platform.Accounts.Contracts.OrganizationInvitation
   alias Cadence.Platform.Accounts.OrganizationInvitationRow
   alias Cadence.Platform.Repo
 

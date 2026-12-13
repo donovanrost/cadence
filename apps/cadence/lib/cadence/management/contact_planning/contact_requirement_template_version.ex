@@ -11,7 +11,7 @@ defmodule Cadence.Management.ContactPlanning.ContactRequirementTemplateVersion d
   alias Cadence.Boundary.Ids
   alias Cadence.Management.ContactPlanning.Contracts.ContentHash
   alias Cadence.Management.ContactPlanning.{RequirementSchedule, TemplateTargets}
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @type t :: %__MODULE__{
           contact_requirement_template_version_id: binary(),

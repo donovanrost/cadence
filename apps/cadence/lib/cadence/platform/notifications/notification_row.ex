@@ -5,8 +5,8 @@ defmodule Cadence.Platform.Notifications.NotificationRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Platform.Notifications.Notification
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
+  alias Cadence.Platform.Notifications.Contracts.Notification
 
   @primary_key {:notification_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

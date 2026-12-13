@@ -17,7 +17,6 @@ defmodule Cadence.Management.Governance.Accountability do
   """
 
   alias Cadence.Platform.Auth
-  alias Cadence.Platform.Auth.ServiceAccountability
 
   @type actor :: map() | {:user, binary()} | {:service, binary()} | nil
 
@@ -163,7 +162,7 @@ defmodule Cadence.Management.Governance.Accountability do
   defp people(_organization_id, {:user, id}), do: {:ok, [id]}
 
   defp people(organization_id, {:service, id}),
-    do: ServiceAccountability.people(organization_id, id)
+    do: Auth.accountable_people(organization_id, id)
 
   defp people(_organization_id, :none), do: {:ok, []}
 

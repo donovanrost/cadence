@@ -11,7 +11,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
   alias Cadence.Control.Contacts.SingleBookings
   alias Cadence.Management.ContactPlanning.ApprovedPlans
   alias Cadence.Management.ContactPlanning.ContactPlanApprovals
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Control.ContactPlanning.{FleetAutomationActions, FleetPlanner, FleetRepairs}
   alias Cadence.Management.ContactPlanning.{AutomationGrants, ContactPlans, FleetPlanningRuns}

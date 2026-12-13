@@ -5,10 +5,10 @@ defmodule Cadence.Platform.OperationalEvents.EventRow do
 
   import Ecto.Changeset
 
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Platform.OperationalEvents.Registry
-  alias Cadence.Platform.Persistence.JsonDocument
-  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.OrganizationScope
 
   @primary_key {:event_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

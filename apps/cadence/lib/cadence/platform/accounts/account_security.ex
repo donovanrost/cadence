@@ -23,13 +23,8 @@ defmodule Cadence.Platform.Accounts.AccountSecurity do
 
   import Ecto.Query
 
-  alias Cadence.Platform.Accounts.{
-    AccountEvents,
-    Authentication,
-    Token,
-    User,
-    UserSessionTokenRow
-  }
+  alias Cadence.Platform.Accounts.{AccountEvents, Authentication, Token, UserSessionTokenRow}
+  alias Cadence.Platform.Accounts.Contracts.User
 
   alias Cadence.Platform.Repo
 

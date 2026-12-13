@@ -12,7 +12,7 @@ defmodule Cadence.Management.ContactPlanning.AutomationGrantDecisions do
   alias Cadence.Management.ContactPlanning.Contracts.AutomationGrant
   alias Cadence.Management.ContactPlanning.Store.AutomationGrantDecisionRow
   alias Cadence.Management.Governance.DecisionRecord
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
 
   @doc """

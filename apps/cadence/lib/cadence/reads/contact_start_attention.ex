@@ -25,7 +25,8 @@ defmodule Cadence.Reads.ContactStartAttention do
   alias Cadence.Control.Contacts.{ContactStartFailure, ContactStore, RealizedContact}
   alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
   alias Cadence.Management.Contacts, as: ManagementContacts
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Reads.ContactStartAttention.{Passes, Unrealized}

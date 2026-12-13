@@ -11,7 +11,7 @@ defmodule Cadence.Management.Comms do
   alias Cadence.Management.Comms.Contracts.ListenerTransport
   alias Cadence.Management.ProviderDeliveryCredentials
   alias Cadence.Management.ProviderDeliveryCredentials.Contracts.CredentialGeneration
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 
   @timeout 5_000

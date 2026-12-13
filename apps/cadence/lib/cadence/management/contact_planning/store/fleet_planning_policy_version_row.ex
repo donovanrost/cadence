@@ -6,7 +6,7 @@ defmodule Cadence.Management.ContactPlanning.Store.FleetPlanningPolicyVersionRow
   import Ecto.Changeset
 
   alias Cadence.Management.ContactPlanning.FleetPlanningPolicyVersion
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @primary_key {:fleet_planning_policy_version_id, :string, autogenerate: false}
 

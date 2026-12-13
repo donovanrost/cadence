@@ -29,7 +29,7 @@ defmodule Cadence.Management.CatalogTest do
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Platform.EventBus
-  alias Cadence.Platform.Missions.Mission
+  alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.TestSupport.CatalogTestActor
 
   setup do

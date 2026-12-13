@@ -6,8 +6,8 @@ defmodule Cadence.Management.Comms.RoutingRuleEventRow do
   import Ecto.Changeset
 
   alias Cadence.Management.Comms.RoutingRuleEvent
-  alias Cadence.Platform.Persistence.JsonDocument
-  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.JsonDocument
+  alias Cadence.Platform.OrganizationScope
 
   @primary_key false
 

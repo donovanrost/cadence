@@ -8,9 +8,11 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomationTest do
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
   alias Cadence.Management.Comms.Transport
-  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.OrganizationMembership
   alias Cadence.Platform.Auth
-  alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Auth.ServiceIdentity
 
   alias Cadence.Control.ContactPlanning.{FleetAutomation, FleetAutomationActions}
 

@@ -18,9 +18,9 @@ defmodule CadenceWeb.MissionReadModelFixtures do
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.Platform.Missions
-  alias Cadence.Platform.Missions.Mission
+  alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.Platform.Organizations
-  alias Cadence.Platform.Organizations.Organization
+  alias Cadence.Platform.Organizations.Contracts.Organization
   alias Cadence.Telemetry.PacketDefinition
   alias CadenceWeb.TestFixtures
   alias CCSDS.Core.SDUOctets
@@ -57,10 +57,10 @@ defmodule CadenceWeb.MissionReadModelFixtures do
     assert {:ok, %{api_token: api_token}} =
              Auth.issue_service_identity(
                service_identity,
-               %Cadence.Platform.Auth.Scope{
+               %Cadence.Platform.Auth.Contracts.Scope{
                  actor_kind: :user,
                  organization_id: organization.organization_id,
-                 user: %Cadence.Platform.Accounts.User{user_id: "user-service-issuer"}
+                 user: %Cadence.Platform.Accounts.Contracts.User{user_id: "user-service-issuer"}
                }
              )
 

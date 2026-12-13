@@ -29,7 +29,7 @@ defmodule Cadence.Management.DataSourceCredentials do
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
 
   alias Cadence.Platform.Repo
-  alias Cadence.Platform.Secrets.ResolverConfiguration
+  alias Cadence.Platform.Secrets
 
   @type write_result ::
           {:ok, SourceCredentialReference.t(), SourceCredentialEvent.t()} | {:error, term()}
@@ -134,7 +134,7 @@ defmodule Cadence.Management.DataSourceCredentials do
              | {:credential_material_resolution_failed, term()}}
   def resolve_material(credentials_ref, opts \\ [])
       when is_binary(credentials_ref) and is_list(opts) do
-    opts = ResolverConfiguration.data_source_options(opts)
+    opts = Secrets.data_source_options(opts)
 
     with {:ok, %ResolvedSourceCredential{} = credential} <- resolve(credentials_ref, opts) do
       result =

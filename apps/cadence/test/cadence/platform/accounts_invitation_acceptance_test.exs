@@ -15,14 +15,15 @@ defmodule Cadence.Platform.AccountsInvitationAcceptanceTest do
     OrganizationInvitationRow,
     Password,
     Token,
-    User,
     UserLocalCredentialRow,
     UserRow
   }
 
+  alias Cadence.Platform.Accounts.Contracts.User
+
   alias Cadence.Boundary.Ids
   alias Cadence.Platform.Organizations
-  alias Cadence.Platform.Organizations.Organization
+  alias Cadence.Platform.Organizations.Contracts.Organization
 
   @existing_password "existing-password-123"
   @new_password "a-brand-new-password"

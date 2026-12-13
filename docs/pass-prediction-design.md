@@ -166,7 +166,7 @@ Recompute is incremental:
 | Full mission (seed, admin) | Everything, batched |
 | Daily prune | Deletes passes that ended more than 7 days ago (what planning history reads) |
 
-Writes use `Cadence.Platform.Persistence.BulkInsert` (#872): typed arrays and one statement per
+Writes use `Cadence.Platform.BulkInsert` (#872): typed arrays and one statement per
 2,000 rows. A request path never queries per spacecraft. Reads are by mission and window, paged.
 
 ### Use (slices 4 and 5)

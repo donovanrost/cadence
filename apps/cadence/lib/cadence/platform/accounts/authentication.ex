@@ -11,11 +11,12 @@ defmodule Cadence.Platform.Accounts.Authentication do
     OrganizationMembershipRow,
     Password,
     Token,
-    User,
     UserLocalCredentialRow,
     UserRow,
     UserSessionTokenRow
   }
+
+  alias Cadence.Platform.Accounts.Contracts.User
 
   alias Cadence.Boundary.Ids
   alias Cadence.Platform.Repo

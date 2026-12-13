@@ -2,7 +2,7 @@ defmodule Cadence.Management.ContactPlanning.Contracts.ContactRequirementVersion
   @moduledoc "Immutable content version of one Contact Requirement."
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @directions [:downlink, :uplink, :bidirectional, :tracking]
   @success_measures [:any_contact, :minimum_duration, :minimum_data_volume, :contact_count]

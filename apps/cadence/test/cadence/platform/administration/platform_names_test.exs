@@ -8,12 +8,8 @@ defmodule Cadence.Platform.Administration.PlatformNamesTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Platform.Accounts.{
-    OrganizationMembership,
-    OrganizationMembershipRow,
-    User,
-    UserRow
-  }
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.{OrganizationMembership, OrganizationMembershipRow, UserRow}
 
   alias Cadence.Platform.Administration.{PlatformEvents, PlatformNames}
 
@@ -25,7 +21,7 @@ defmodule Cadence.Platform.Administration.PlatformNamesTest do
     PlatformAudit
   }
 
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   @org "org-470-platform"
 
@@ -132,6 +128,7 @@ defmodule Cadence.Platform.Administration.PlatformNamesTest do
 
     for file <- callers do
       assert String.starts_with?(file, [
+               "cadence/platform/administration.ex",
                "cadence/platform/administration/",
                "cadence/reads/administration/"
              ]),

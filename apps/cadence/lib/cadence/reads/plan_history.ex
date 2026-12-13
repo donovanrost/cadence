@@ -16,7 +16,7 @@ defmodule Cadence.Reads.PlanHistory do
 
   alias Cadence.Management.ContactPlanning.{ContactPlanApprovals, ContactPlans, PlanSubmissions}
   alias Cadence.Management.ContactPlanning.SkippedPasses
-  alias Cadence.Platform.Accounts.ActorRef
+  alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Reads.{PlanApproval, RequirementLabels}
 
   @max_versions 200

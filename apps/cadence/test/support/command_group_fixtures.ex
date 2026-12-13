@@ -24,17 +24,13 @@ defmodule Cadence.CommandGroupFixtures do
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.MissionModelApproval
 
-  alias Cadence.Platform.Accounts.{
-    OrganizationMembership,
-    OrganizationMembershipRow,
-    User,
-    UserRow
-  }
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.{OrganizationMembership, OrganizationMembershipRow, UserRow}
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Organizations
-  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures
   alias Cadence.Reads.CommandPreflight

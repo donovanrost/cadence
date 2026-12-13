@@ -13,17 +13,22 @@ defmodule Cadence.Platform.Accounts do
   alias Ecto.Changeset
 
   alias Cadence.Platform.Accounts.{
+    AccessEvents,
+    AccountEvents,
+    AccountSecurity,
     Authentication,
-    OrganizationInvitation,
+    MemberNames,
+    MembershipAdministration,
     OrganizationInvitationRow,
     OrganizationMembership,
     OrganizationMembershipRow,
     Token,
-    User,
     UserRow
   }
 
-  alias Cadence.Platform.Notifications.Notification
+  alias Cadence.Platform.Accounts.Contracts.{OrganizationInvitation, User}
+
+  alias Cadence.Platform.Notifications.Contracts.Notification
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Repo
 
@@ -78,6 +83,61 @@ defmodule Cadence.Platform.Accounts do
 
   @spec revoke_user_session(binary()) :: :ok
   defdelegate revoke_user_session(session_token), to: Authentication
+
+  @doc "`%{user_id => display_name | nil}` for every id with an active membership in the organization."
+  @spec member_names(binary(), [binary()]) :: %{binary() => binary() | nil}
+  def member_names(organization_id, user_ids), do: MemberNames.members(organization_id, user_ids)
+
+  @doc "`%{user_id => display_name}` for the ids with an active membership and a display name."
+  @spec member_display_names(binary(), [binary()]) :: %{binary() => binary()}
+  def member_display_names(organization_id, user_ids),
+    do: MemberNames.display_names(organization_id, user_ids)
+
+  @doc "Names of current and former members, with their state and membership id (the Audit's read)."
+  @spec ever_member_names(binary(), [binary()]) :: %{
+          binary() => {binary() | nil, :active | :former, binary()}
+        }
+  def ever_member_names(organization_id, user_ids),
+    do: MemberNames.ever_members(organization_id, user_ids)
+
+  @doc "The stored digest of a session token (what sessions are looked up and socket ids are keyed by)."
+  @spec token_digest(binary()) :: binary()
+  def token_digest(token), do: Token.digest(token)
+
+  @doc "Subscribes the caller to access changes for `user_id` (membership, role, account state)."
+  @spec subscribe_access_changes(binary()) :: :ok | {:error, term()}
+  def subscribe_access_changes(user_id), do: AccessEvents.subscribe(user_id)
+
+  @doc "Account events (sign-ins, password and session changes) of `user_ids`, newest first."
+  @spec list_account_events([binary()], pos_integer()) :: [map()]
+  def list_account_events(user_ids, limit), do: AccountEvents.list(user_ids, limit)
+
+  @doc "An organization's access history: its invitations and memberships with who changed them."
+  @spec access_history(binary()) :: %{invitations: [map()], memberships: [map()]}
+  def access_history(organization_id),
+    do: MembershipAdministration.access_history(organization_id)
+
+  @doc "Changes the user's password; the session of `current_token` stays signed in."
+  @spec change_password(User.t(), binary(), map(), keyword()) ::
+          {:ok, [binary()]} | {:error, term()}
+  def change_password(user, current_token, params, opts \\ []),
+    do: AccountSecurity.change_password(user, current_token, params, opts)
+
+  @doc "The user's active sessions, marking the one holding `current_token`."
+  @spec list_sessions(binary(), binary()) :: [map()]
+  def list_sessions(user_id, current_token),
+    do: AccountSecurity.list_sessions(user_id, current_token)
+
+  @doc "Revokes one of the user's sessions (not the current one)."
+  @spec revoke_session(binary(), binary(), binary()) ::
+          {:ok, %{current: boolean(), token_digest: binary()}} | {:error, :session_not_found}
+  def revoke_session(user_id, session_id, current_token),
+    do: AccountSecurity.revoke_session(user_id, session_id, current_token)
+
+  @doc "Revokes every session of the user except the one holding `current_token`."
+  @spec revoke_other_sessions(binary(), binary()) :: [binary()]
+  def revoke_other_sessions(user_id, current_token),
+    do: AccountSecurity.revoke_others(user_id, current_token)
 
   @spec fetch_user(binary()) :: {:ok, User.t()} | {:error, term()}
   def fetch_user(user_id) when is_binary(user_id) do

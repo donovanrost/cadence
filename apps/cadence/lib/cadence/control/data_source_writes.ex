@@ -16,11 +16,12 @@ defmodule Cadence.Control.DataSourceWrites do
   alias Cadence.Flight.DataSources.{AdapterRegistry, DataBinding, DataSource}
   alias Cadence.Management.DataSourceCredentials
   alias Cadence.Management.DataSources
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Jobs
-  alias Cadence.Platform.Jobs.Job
+  alias Cadence.Platform.Jobs.Contracts.Job
   alias Cadence.Platform.JSONBoundary
-  alias Cadence.Platform.Secrets.EnvBackend
+  alias Cadence.Platform.Policy
+  alias Cadence.Platform.Secrets
 
   # What a write's records name as their source (event payloads, source and credential metadata).
   @write_source "data_sources_write"
@@ -381,13 +382,13 @@ defmodule Cadence.Control.DataSourceWrites do
   defp env_scope(attrs, organization_id) do
     cond do
       is_binary(attrs.http_endpoint_env) and
-          not EnvBackend.allowed_name?(attrs.http_endpoint_env, organization_id) ->
+          not Secrets.env_name_allowed?(attrs.http_endpoint_env, organization_id) ->
         {:error, :env_credential_name_not_allowed}
 
-      not EnvBackend.profile_allowed?(attrs.material_env_profile, organization_id) ->
+      not Secrets.env_profile_allowed?(attrs.material_env_profile, organization_id) ->
         {:error, :env_material_profile_not_allowed}
 
-      not EnvBackend.profile_allowed?(attrs.credentials_ref, organization_id) ->
+      not Secrets.env_profile_allowed?(attrs.credentials_ref, organization_id) ->
         {:error, :env_material_profile_not_allowed}
 
       true ->

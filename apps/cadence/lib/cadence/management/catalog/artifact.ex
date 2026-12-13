@@ -4,7 +4,7 @@ defmodule Cadence.Management.Catalog.Artifact do
   """
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @type catalog_family :: :telemetry | :command | :combined
 

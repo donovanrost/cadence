@@ -11,9 +11,10 @@ defmodule Cadence.Management.MissionModels.RevisionDecisionsTest do
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.{Comparison, RevisionRow}
   alias Cadence.MissionModelFixtures
-  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
-  alias Cadence.Platform.Auth.Scope
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.OrganizationMembership
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.JsonDocument
 
   setup do
     org = "org-model-decisions-#{System.unique_integer([:positive])}"

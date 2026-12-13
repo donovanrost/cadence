@@ -14,8 +14,8 @@ defmodule Cadence.Control.Configuration.ScidSharing do
   alias Cadence.Management.{ProviderAccounts, Providers}
   alias Cadence.Management.Spacecraft.ConfigKinds.ScidHolds
   alias Cadence.Management.Spacecraft.SpacecraftStore.Bulk
-  alias Cadence.Platform.Auth.Scope
-  alias Cadence.Platform.Missions.Mission
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Missions.Contracts.Mission
 
   @type account :: %{id: binary(), name: binary() | nil}
   @type shared :: %{mission_id: binary(), provider_accounts: [account()]}

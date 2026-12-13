@@ -7,7 +7,7 @@ defmodule CadenceWeb.DashboardQ6Test do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.Management.Dashboards.{Library, Playlists, Sharing}
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias CadenceWeb.Console.DashboardReadiness
 
   alias Cadence.Management.Dashboards.{

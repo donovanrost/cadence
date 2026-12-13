@@ -2,8 +2,9 @@ defmodule Cadence.Management.ContactPlanning.ContactRequirementTemplatesTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.OrganizationMembership
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Management.ContactPlanning.{
     ContactRequirements,

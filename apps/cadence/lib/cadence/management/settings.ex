@@ -4,8 +4,8 @@ defmodule Cadence.Management.Settings do
   alias Cadence.Management.Applications.{ApplicationInstallations, Registry}
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.Settings.{ConsoleSettings, History, PassReviewSection}
-  alias Cadence.Platform.Auth.Scope
-  alias Cadence.Platform.Auth.SettingsAccess
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.SettingsAccess
 
   def load(scope, mission_id, section_id) do
     with :ok <- SettingsAccess.authorize(scope, :read_settings, mission_id),

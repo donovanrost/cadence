@@ -33,9 +33,9 @@ defmodule Cadence.Management.Applications.PacketBindings do
   alias Cadence.Management.MissionModels.TelemetryProjection
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ContentHash
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 
   @max_packets 512

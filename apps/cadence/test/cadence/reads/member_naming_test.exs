@@ -9,12 +9,8 @@ defmodule Cadence.Reads.MemberNamingTest do
   """
   use Cadence.DataCase, async: true
 
-  alias Cadence.Platform.Accounts.{
-    OrganizationMembership,
-    OrganizationMembershipRow,
-    User,
-    UserRow
-  }
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.{OrganizationMembership, OrganizationMembershipRow, UserRow}
 
   alias Cadence.Reads.AlarmEpisodes.People
   alias Cadence.Reads.Dashboards.Authors

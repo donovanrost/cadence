@@ -13,9 +13,10 @@ defmodule Cadence.Management.Providers do
   alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Management.Providers.Contracts.ProviderConfiguration
   alias Cadence.Management.Providers.ProviderRow, as: MissionProviderRow
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.{BulkLookup, JsonDocument}
   alias Cadence.Platform.Missions
-  alias Cadence.Platform.Persistence.{BulkLookup, JsonDocument}
+  alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
 
   @session_connection_keys ~w(hostname endpoints socket_dir socket port database username password parameters ssl socket_options types prepare connect_timeout timeout handshake_timeout ping_timeout after_connect)a

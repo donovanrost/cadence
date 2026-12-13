@@ -6,7 +6,7 @@ defmodule Cadence.Management.ProviderAccounts.AccountVersionRow do
 
   alias Cadence.Boundary.SecretMetadata
   alias Cadence.Management.ProviderAccounts.Contracts.ProviderAccountVersion
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @primary_key false
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

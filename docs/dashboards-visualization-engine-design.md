@@ -3410,7 +3410,7 @@ in):
 Storage shape **decided**: a dashboard is a **row with a JSON document**
 (settings + embedded placements), with reusable widgets and their usages as
 **separate rows** — mirroring Grafana's implementation and Cadence's existing
-`Cadence.Platform.Persistence.JsonDocument` pattern. The **reuse axis to prioritize is an
+`Cadence.Platform.JsonDocument` pattern. The **reuse axis to prioritize is an
 open question** (§16); the model below is the same either way, because the
 placement `content` union reserves the library seam.
 

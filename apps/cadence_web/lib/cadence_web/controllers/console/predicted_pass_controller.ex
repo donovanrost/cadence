@@ -18,7 +18,7 @@ defmodule CadenceWeb.Console.PredictedPassController do
   alias Cadence.Control.PassPrediction
   alias Cadence.Management.Comms.GroundStationStore
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Auth.Policy
+  alias Cadence.Platform.Policy
   alias CadenceWeb.Console.{PredictedPassJSON, Problem}
 
   def index(conn, params) do

@@ -6,8 +6,8 @@ defmodule Cadence.Management.ProviderAccountHistory do
   """
 
   alias Cadence.Management.ProviderAccounts
-  alias Cadence.Platform.Accounts.ActorRef
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Accounts.Contracts.ActorRef
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   @fields [
     {:base_url, "Endpoint"},

@@ -15,17 +15,18 @@ defmodule Cadence.Reads.OrganizationAuditNamesTest do
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.Platform.Accounts.Contracts.User
+
   alias Cadence.Platform.Accounts.{
     MembershipAdministration,
     OrganizationMembership,
     OrganizationMembershipRow,
-    User,
     UserRow
   }
 
-  alias Cadence.Platform.Accounts.ActorRef
+  alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Administration.PlatformEvents
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.ScopedSettings.RevisionRow
   alias Cadence.Reads.OrganizationAudit
 
@@ -61,11 +62,11 @@ defmodule Cadence.Reads.OrganizationAuditNamesTest do
       assert ActorRef.resolve(@org, "rae-470") == %{kind: "user", id: nil, name: nil}
     end
 
-    test "only Reads.OrganizationAudit calls MemberNames.ever_members/2" do
+    test "only Reads.OrganizationAudit calls Accounts.ever_member_names/2" do
       callers =
         for file <- Path.wildcard(Path.join(lib(), "**/*.ex")),
-            File.read!(file) =~ "ever_members(",
-            not String.ends_with?(file, "accounts/member_names.ex"),
+            File.read!(file) =~ "ever_member_names(",
+            not String.ends_with?(file, "platform/accounts.ex"),
             do: Path.relative_to(file, lib())
 
       assert callers == ["cadence/reads/organization_audit.ex"]

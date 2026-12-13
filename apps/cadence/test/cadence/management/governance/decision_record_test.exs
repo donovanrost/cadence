@@ -3,8 +3,8 @@ defmodule Cadence.Management.Governance.DecisionRecordTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Management.Governance.DecisionRecord
-  alias Cadence.Platform.Accounts.User
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   @subject %{kind: "change_set", id: "cs-1", version: 3, digest: "sha-abc"}
 

@@ -1,11 +1,12 @@
 defmodule Cadence.Platform.Administration.OrganizationInvitationsTest do
   use Cadence.DataCase, async: false
   alias Cadence.Platform.Accounts
-  alias Cadence.Platform.Accounts.{OrganizationInvitationRow, User, UserRow}
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.{OrganizationInvitationRow, UserRow}
   alias Cadence.Platform.Administration.OrganizationInvitations
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Organizations
-  alias Cadence.Platform.Organizations.Organization
+  alias Cadence.Platform.Organizations.Contracts.Organization
   alias Cadence.Reads.UserMemberships
   alias Cadence.Test.AdministrationInvitationDeliveryProbe
 

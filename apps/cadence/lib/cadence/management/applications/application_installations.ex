@@ -8,6 +8,7 @@ defmodule Cadence.Management.Applications.ApplicationInstallations do
   the installation itself.
   """
 
+  alias Cadence.Platform.Listing.Contracts.Page
   alias Cadence.Platform.ScopedReadUpdates
 
   import Ecto.Query
@@ -23,9 +24,10 @@ defmodule Cadence.Management.Applications.ApplicationInstallations do
 
   alias Cadence.Management.Applications.{ConsoleContext, Registry}
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Listing
   alias Cadence.Platform.Missions
+  alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
 
   @max_page 10_000
@@ -206,7 +208,7 @@ defmodule Cadence.Management.Applications.ApplicationInstallations do
 
   @doc "Returns one bounded page of installations for a console context."
   @spec list_page(Scope.t(), ConsoleContext.t(), keyword()) ::
-          {:ok, Listing.Page.t()} | {:error, term()}
+          {:ok, Page.t()} | {:error, term()}
   def list_page(%Scope{} = current_scope, %ConsoleContext{} = console_context, opts \\ [])
       when is_list(opts) do
     with {:ok, scope_attrs} <- scope_attrs(current_scope, console_context),
@@ -492,7 +494,7 @@ defmodule Cadence.Management.Applications.ApplicationInstallations do
           |> Enum.map(&InstallationRow.to_domain/1)
 
         {:ok,
-         %Listing.Page{
+         %Page{
            items: items,
            total_count: total_count,
            page: page,

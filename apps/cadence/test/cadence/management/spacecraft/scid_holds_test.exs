@@ -5,7 +5,8 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.ScidHoldsTest do
 
   alias Cadence.Control.Configuration
   alias Cadence.Control.Configuration.ScidSharing
-  alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Auth.ServiceIdentity
 
   alias Cadence.Management.{
     ProviderAccountGrants,

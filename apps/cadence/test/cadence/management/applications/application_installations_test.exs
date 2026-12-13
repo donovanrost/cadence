@@ -5,7 +5,7 @@ defmodule Cadence.Management.Applications.ApplicationInstallationsTest do
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
   alias Cadence.Management.Spacecraft
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   @organization_id "org-application-installations"
   @mission_id "mission-application-installations"

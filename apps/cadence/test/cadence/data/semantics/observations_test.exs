@@ -7,7 +7,7 @@ defmodule Cadence.Data.Semantics.ObservationsTest do
   alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Data.Semantics.Observations
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.ReplayId
 
   alias Cadence.Data.Semantics.Observations.{

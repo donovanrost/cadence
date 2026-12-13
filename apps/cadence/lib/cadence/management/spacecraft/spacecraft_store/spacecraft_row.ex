@@ -6,8 +6,8 @@ defmodule Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow do
   import Ecto.Changeset
 
   alias Cadence.Management.Spacecraft
-  alias Cadence.Platform.Persistence.JsonDocument
-  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.JsonDocument
+  alias Cadence.Platform.OrganizationScope
 
   @primary_key {:spacecraft_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

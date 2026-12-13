@@ -20,7 +20,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.FileSystem.PoisonIsolation do
   """
 
   alias Cadence.Data.Protocol.RecordArchive.FileSystem
-  alias Cadence.Platform.SegmentArchive.Segment
+  alias Cadence.Platform.SegmentArchive
 
   @max_rounds 8
   @max_probes 256
@@ -198,7 +198,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.FileSystem.PoisonIsolation do
 
   defp remove_object(object_key, opts) do
     case Keyword.fetch(opts, :base_path) do
-      {:ok, base_path} -> Segment.remove(base_path, object_key)
+      {:ok, base_path} -> SegmentArchive.remove(base_path, object_key)
       :error -> :ok
     end
   end

@@ -11,7 +11,8 @@ defmodule Cadence.Control.Contacts.ScheduleOperations do
   alias Cadence.Platform.{Jobs, Repo}
   alias Cadence.Platform.JSONBoundary
 
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   alias Cadence.Control.Contacts.{
     ProviderReservations,
@@ -22,7 +23,6 @@ defmodule Cadence.Control.Contacts.ScheduleOperations do
   }
 
   alias Cadence.Control.Contacts
-  alias Cadence.Platform.Jobs.Available
 
   def request(
         scope,
@@ -119,7 +119,7 @@ defmodule Cadence.Control.Contacts.ScheduleOperations do
              insert_intent(scope, mission, action, id, input, reservation)
            end) do
       # Dispatchers must see committed rows and must never join our transaction.
-      if job, do: Available.publish(job)
+      if job, do: Jobs.publish_available(job)
       {:ok, operation}
     end
   end

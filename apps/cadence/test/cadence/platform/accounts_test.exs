@@ -6,18 +6,19 @@ defmodule Cadence.Platform.AccountsTest do
   alias Cadence.Platform.Organizations
   alias Cadence.Reads.UserMemberships
 
+  alias Cadence.Platform.Accounts.Contracts.User
+
   alias Cadence.Platform.Accounts.{
     EnvironmentAdminPolicy,
     OrganizationMembership,
     OrganizationMembershipRow,
     Password,
-    User,
     UserLocalCredentialRow,
     UserRow
   }
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Platform.Organizations.Organization
+  alias Cadence.Platform.Organizations.Contracts.Organization
   alias Cadence.Platform.Repo
 
   @environment_admin_email "environment-admin@example.com"

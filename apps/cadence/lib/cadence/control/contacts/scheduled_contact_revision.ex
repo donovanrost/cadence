@@ -2,7 +2,7 @@ defmodule Cadence.Control.Contacts.ScheduledContactRevision do
   @moduledoc "Immutable execution snapshot for one Scheduled Contact revision."
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @type t :: %__MODULE__{}
 

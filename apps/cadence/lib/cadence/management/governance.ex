@@ -37,7 +37,7 @@ defmodule Cadence.Management.Governance do
   alias Cadence.Management.Comms.SourceEndpointReferences
   alias Cadence.Management.Governance.Persistence, as: GovernancePersistence
   alias Cadence.Platform.Missions
-  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.OrganizationScope
   alias Cadence.Platform.Repo
   alias Cadence.Telemetry.{FieldDefinition, PacketDefinition}
 

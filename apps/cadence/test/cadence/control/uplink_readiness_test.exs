@@ -14,7 +14,7 @@ defmodule Cadence.Control.UplinkReadinessTest do
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Management.ProviderAudit
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   defmodule FakeDriver do
     @moduledoc false

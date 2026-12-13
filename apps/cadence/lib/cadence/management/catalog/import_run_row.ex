@@ -7,8 +7,8 @@ defmodule Cadence.Management.Catalog.ImportRunRow do
 
   alias Cadence.Catalog.Diagnostic
   alias Cadence.Management.Catalog.ImportRun
-  alias Cadence.Platform.Persistence.JsonDocument
-  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.JsonDocument
+  alias Cadence.Platform.OrganizationScope
 
   @primary_key {:import_run_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

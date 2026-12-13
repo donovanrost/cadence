@@ -5,8 +5,8 @@ defmodule Cadence.Platform.Accounts.OrganizationInvitationRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Platform.Accounts.OrganizationInvitation
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Accounts.Contracts.OrganizationInvitation
+  alias Cadence.Platform.JsonDocument
 
   @primary_key {:organization_invitation_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

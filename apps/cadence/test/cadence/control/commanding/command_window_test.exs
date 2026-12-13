@@ -12,7 +12,7 @@ defmodule Cadence.Control.Commanding.CommandWindowTest do
   alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Control.Contacts.UplinkLegs
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures
   alias Cadence.Reads.ProviderChangeAttention

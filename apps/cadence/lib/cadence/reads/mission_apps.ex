@@ -27,7 +27,8 @@ defmodule Cadence.Reads.MissionApps do
   }
 
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
   alias Cadence.Reads.AppStatus
 
   @spec load(Scope.t(), binary()) :: {:ok, map()} | {:error, term()}

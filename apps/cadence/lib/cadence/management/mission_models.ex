@@ -9,7 +9,7 @@ defmodule Cadence.Management.MissionModels do
   alias Ecto.Multi
 
   alias Cadence.Catalog.MissionModel.{Compiler, CompilerResult, Layer, Revision, RuntimePlan}
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Management.MissionModels.{
     Comparison,
@@ -21,7 +21,7 @@ defmodule Cadence.Management.MissionModels do
     RuntimePlanRow
   }
 
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 
   @doc "Builds the exact revision and compiled-plan identity manifest for activation requests."

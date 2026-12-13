@@ -5,7 +5,8 @@ defmodule Cadence.Platform.Notifications do
 
   import Ecto.Query
 
-  alias Cadence.Platform.Notifications.{Notification, NotificationRow}
+  alias Cadence.Platform.Notifications.Contracts.Notification
+  alias Cadence.Platform.Notifications.NotificationRow
   alias Cadence.Platform.Repo
 
   @pubsub Cadence.PubSub

@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.Plugs.OrganizationScope do
 
   import Plug.Conn
 
-  alias Cadence.Platform.Auth.Policy
+  alias Cadence.Platform.Policy
   alias CadenceWeb.Console.{Access, Problem}
 
   def init(opts), do: opts

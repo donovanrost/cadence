@@ -16,9 +16,9 @@ defmodule Cadence.Data.Protocol.RecordArchive.FileSystem.Writer.Mission do
 
   alias Cadence.Data.Protocol.RecordArchive.{FileSystem, Quarantine}
   alias Cadence.Data.Protocol.RecordArchive.FileSystem.PoisonIsolation
-  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.OrganizationScope
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Platform.SegmentArchive.{FlushTimer, Metrics}
+  alias Cadence.Platform.SegmentArchive.Contracts.{FlushTimer, Metrics}
 
   @idle_check_ms 60_000
 

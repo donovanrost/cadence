@@ -18,7 +18,8 @@ defmodule Cadence.Control.MissionProviders do
   alias Cadence.Control.Providers.ProviderError
   alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts}
   alias Cadence.Management.Providers
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
   alias Cadence.Platform.ScopedReadUpdates
 
   @deadline_ms 25_000

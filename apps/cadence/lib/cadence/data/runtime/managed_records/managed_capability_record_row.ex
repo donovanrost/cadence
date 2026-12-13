@@ -6,8 +6,8 @@ defmodule Cadence.Data.Runtime.ManagedRecords.ManagedCapabilityRecordRow do
   import Ecto.Changeset
 
   alias Cadence.Data.Runtime.ManagedCapabilityRecord
-  alias Cadence.Platform.Persistence.JsonDocument
-  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.JsonDocument
+  alias Cadence.Platform.OrganizationScope
 
   @primary_key {:capability_record_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

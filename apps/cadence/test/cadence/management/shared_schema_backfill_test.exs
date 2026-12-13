@@ -5,9 +5,9 @@ defmodule Cadence.Management.SharedSchemaBackfillTest do
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Missions
-  alias Cadence.Platform.Missions.Mission
+  alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.Platform.Organizations
-  alias Cadence.Platform.Organizations.Organization
+  alias Cadence.Platform.Organizations.Contracts.Organization
 
   test "mission-owned inserts inherit organization scope from persisted missions" do
     %{organization: organization, mission: mission} = persist_org_and_mission()

@@ -4,7 +4,8 @@ defmodule Cadence.Management.ContactPlanning.FleetPlanningRuns do
   import Ecto.Query
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   alias Cadence.Management.ContactPlanning.PlanUpdates
 
@@ -28,7 +29,7 @@ defmodule Cadence.Management.ContactPlanning.FleetPlanningRuns do
     FleetPlanningScoreDocumentRow
   }
 
-  alias Cadence.Platform.Persistence.{BulkInsert, JsonDocument}
+  alias Cadence.Platform.{BulkInsert, JsonDocument}
   alias Cadence.Platform.Repo
 
   @algorithm_key "deterministic_bounded_greedy"

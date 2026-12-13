@@ -3,7 +3,7 @@ defmodule Cadence.Management.ContactPlanning.FleetPlanningRunRequirementRef do
 
   import Cadence.Platform.Params, only: [optional_string!: 2]
   alias Cadence.Boundary.Ids
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @input_states [:pending, :searching, :searched, :failed]
   @result_states [:pending, :satisfied, :partial, :unsatisfied, :failed]

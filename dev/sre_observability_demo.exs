@@ -34,9 +34,9 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Accounts.OrganizationMembership
   alias Cadence.Platform.Accounts.OrganizationMembershipRow
-  alias Cadence.Platform.Missions.Mission
+  alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.Platform.Observability
-  alias Cadence.Platform.Organizations.Organization
+  alias Cadence.Platform.Organizations.Contracts.Organization
   alias Cadence.Reads.MissionModels.ActiveBasis
   alias Cadence.Telemetry.PacketDefinition
 

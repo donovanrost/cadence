@@ -7,7 +7,8 @@ defmodule Cadence.Platform.Missions do
 
   alias Ecto.Changeset
 
-  alias Cadence.Platform.Missions.{Mission, MissionRow}
+  alias Cadence.Platform.Missions.Contracts.Mission
+  alias Cadence.Platform.Missions.MissionRow
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Repo
 

@@ -7,7 +7,7 @@ defmodule Cadence.Management.Dashboards.DocumentStore.VersionRow do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Management.Dashboards.Contracts.{Document, Version}
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @primary_key {:dashboard_version_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

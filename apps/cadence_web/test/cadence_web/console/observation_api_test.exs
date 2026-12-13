@@ -291,7 +291,7 @@ defmodule CadenceWeb.Console.ObservationAPITest do
   end
 
   describe "a boolean or text point over time (#696)" do
-    alias Cadence.Platform.Persistence.JsonDocument
+    alias Cadence.Platform.JsonDocument
     alias Cadence.Reads.PointHistory
     alias CadenceWeb.Console.PointJSON
 

@@ -5,7 +5,7 @@ defmodule CadenceWeb.Console.ElementSetJSON do
   """
 
   alias Cadence.Control.ElementSets.Contracts.ElementSet
-  alias Cadence.Platform.Accounts.ActorRef
+  alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias CadenceWeb.Console.Problem
 
   @doc "The actor names for `rows` of one organization, in one read."

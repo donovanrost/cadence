@@ -12,9 +12,10 @@ defmodule Cadence.Management.MissionModels.CompositionApprovalTest do
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.{Comparison, Compositions, RevisionRow}
   alias Cadence.MissionModelFixtures
-  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
-  alias Cadence.Platform.Auth.Scope
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.OrganizationMembership
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.JsonDocument
 
   @payload_yaml """
   packets:

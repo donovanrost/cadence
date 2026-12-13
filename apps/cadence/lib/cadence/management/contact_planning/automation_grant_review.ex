@@ -27,7 +27,7 @@ defmodule Cadence.Management.ContactPlanning.AutomationGrantReview do
   alias Cadence.Management.ContactPlanning.GrantSeparation
   alias Cadence.Management.ContactPlanning.Store.AutomationGrantRow
   alias Cadence.Management.Governance.ActivationPolicy
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
 
   defdelegate viewer_block(scope, grant, now), to: GrantSeparation

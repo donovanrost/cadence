@@ -8,7 +8,7 @@ defmodule Cadence.Control.ProviderCursors do
   alias Cadence.Control.ProviderCursors.Contracts.Cursor
   alias Cadence.Control.ProviderCursors.CursorRow, as: ProviderEventCursorRow
   alias Cadence.Management.ProviderAccounts.Contracts.ProviderAccountVersion
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.RedactedJson
   alias Cadence.Platform.Repo
 

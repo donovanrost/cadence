@@ -7,7 +7,7 @@ defmodule Cadence.Reads.ChangeSetViewer do
   """
 
   alias Cadence.Management.Configuration.{Access, Submission}
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   @doc "The change set map with `viewer` added; nil stays nil."
   @spec annotate(Scope.t(), binary(), map() | nil) :: map() | nil

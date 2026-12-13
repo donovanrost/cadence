@@ -6,7 +6,7 @@ defmodule Cadence.Management.Applications.ApplicationInstallations.LifecycleEven
   import Ecto.Changeset
 
   alias Cadence.Management.Applications.ApplicationInstallation.LifecycleEvent
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @primary_key {:application_installation_event_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

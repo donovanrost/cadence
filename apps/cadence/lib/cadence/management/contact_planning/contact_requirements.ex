@@ -6,7 +6,8 @@ defmodule Cadence.Management.ContactPlanning.ContactRequirements do
   alias Cadence.Boundary.Ids
   alias Ecto.{Changeset, Multi}
 
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   alias Cadence.Management.ContactPlanning.PlanUpdates
 
@@ -23,7 +24,7 @@ defmodule Cadence.Management.ContactPlanning.ContactRequirements do
   }
 
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Persistence.BulkLookup
+  alias Cadence.Platform.BulkLookup
   alias Cadence.Platform.Repo
 
   @content_fields [

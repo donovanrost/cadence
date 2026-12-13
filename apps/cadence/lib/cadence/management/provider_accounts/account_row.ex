@@ -6,7 +6,7 @@ defmodule Cadence.Management.ProviderAccounts.AccountRow do
 
   alias Cadence.Boundary.SecretMetadata
   alias Cadence.Management.ProviderAccounts.Contracts.ProviderAccount
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @primary_key {:provider_account_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

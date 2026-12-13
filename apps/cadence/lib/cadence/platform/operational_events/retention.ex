@@ -10,7 +10,7 @@ defmodule Cadence.Platform.OperationalEvents.Retention do
   `kept_kinds/1` names the kept ones. A kind can't be registered without that decision.
 
   A class is named by its settings key: `operational_event_<name>_days`
-  (`Cadence.Platform.Persistence.Retention.operational_event_days/3`). A class with `floor_window?`
+  (`Cadence.Platform.Retention.operational_event_days/3`). A class with `floor_window?`
   defaults to at least the longest capped read (`OperationalEvents.max_read_window_days/0`), so a capped
   read never meets a missing oldest day, which would read as "nothing happened". A class with
   `keep_newest_per_subject?` keeps the newest event of each subject with no age limit and ages out only
@@ -25,12 +25,12 @@ defmodule Cadence.Platform.OperationalEvents.Retention do
   end), skipping rows another transaction holds, and says `:more` until the last class is done.
   """
 
-  @behaviour Cadence.Platform.Persistence.Retention.Rule
+  @behaviour Cadence.Platform.Retention.Contracts.Rule
 
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Registry
-  alias Cadence.Platform.Persistence.Retention
   alias Cadence.Platform.Repo
+  alias Cadence.Platform.Retention
 
   @type class :: %{
           required(:name) => atom(),

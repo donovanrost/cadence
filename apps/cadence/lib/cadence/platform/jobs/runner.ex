@@ -8,7 +8,7 @@ defmodule Cadence.Platform.Jobs.Runner do
   """
 
   alias Cadence.Platform.Jobs
-  alias Cadence.Platform.Jobs.Job
+  alias Cadence.Platform.Jobs.Contracts.Job
 
   @default_handlers Application.compile_env(:cadence, :job_handlers, %{})
 

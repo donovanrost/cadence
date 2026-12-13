@@ -19,7 +19,7 @@ defmodule Cadence.Management.ContactPlanning.Contracts.AutomationGrant do
   import Cadence.Platform.Params, only: [optional_string!: 2]
   alias Cadence.Boundary.Ids
   alias Cadence.Management.ContactPlanning.Contracts.ContentHash
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @actions [:plan, :repair, :submit, :approve, :execute]
   @states [:proposed, :active, :suspended, :rejected, :revoked, :withdrawn]

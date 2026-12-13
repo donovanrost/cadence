@@ -1,6 +1,7 @@
 defmodule Cadence.Management.ContactPlanning.FleetPlanningStarts do
   @moduledoc "Reviewed manual fleet creation: exact input claim and batched atomic materialization."
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   alias Cadence.Management.ContactPlanning.{
     FleetPlanningRuns,

@@ -17,9 +17,9 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Missions
-  alias Cadence.Platform.Missions.Mission
+  alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.Platform.Organizations
-  alias Cadence.Platform.Organizations.Organization
+  alias Cadence.Platform.Organizations.Contracts.Organization
   alias Cadence.Platform.Repo
   alias CadenceSimulator.IngressBenchmark.{Manifest, Preflight}
 

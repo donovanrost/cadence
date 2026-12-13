@@ -21,7 +21,7 @@ defmodule Cadence.Control.DataSources.SourceOperations do
 
   alias Cadence.Boundary.Fingerprint
 
-  alias Cadence.Platform.Secrets.ResolverConfiguration
+  alias Cadence.Platform.Secrets
 
   @opaque prepared_probe :: %{
             source: DataSource.t(),
@@ -240,7 +240,7 @@ defmodule Cadence.Control.DataSources.SourceOperations do
   end
 
   defp credential_material_resolver_configured?(opts) do
-    ResolverConfiguration.data_source_configured?(opts)
+    Secrets.data_source_configured?(opts)
   end
 
   defp put_probe_connection_profile(opts, _data_source, nil), do: opts

@@ -20,7 +20,7 @@ defmodule Cadence.Control.Missions.RuntimeStatus do
   11-17 calibration incident showed nothing pushed it to an open Now (lead, U91).
   """
 
-  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.OrganizationScope
   alias Cadence.Platform.ScopedReadUpdates
 
   @debounce_s 60

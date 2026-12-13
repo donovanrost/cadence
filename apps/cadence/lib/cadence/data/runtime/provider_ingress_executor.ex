@@ -21,7 +21,7 @@ defmodule Cadence.Data.Runtime.ProviderIngressExecutor do
   alias Cadence.Data.Telemetry.Storage, as: TelemetryStorage
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.Observability
-  alias Cadence.Platform.Observability.AsyncContext
+  alias Cadence.Platform.Observability.Contracts.AsyncContext
 
   @max_drain_batch 512
   @projector_high_watermark 8_192

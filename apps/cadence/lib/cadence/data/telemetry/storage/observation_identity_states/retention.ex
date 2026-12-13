@@ -10,7 +10,7 @@ defmodule Cadence.Data.Telemetry.Storage.ObservationIdentityStates.Retention do
   decision.
 
   **The cutoff** is the later of two windows before `now`, so a state goes only when both have
-  passed: the observation retention (`Cadence.Platform.Persistence.Retention.observation_days/0`, the
+  passed: the observation retention (`Cadence.Platform.Retention.observation_days/0`, the
   window the observation store keeps the observation) and the re-delivery window (the journal's
   retention after settlement plus `identity_state_settlement_allowance_hours`, 24: a pass's
   observations settle within a day).
@@ -32,10 +32,10 @@ defmodule Cadence.Data.Telemetry.Storage.ObservationIdentityStates.Retention do
   where it stopped and starts over after the end.
   """
 
-  @behaviour Cadence.Platform.Persistence.Retention.Rule
+  @behaviour Cadence.Platform.Retention.Contracts.Rule
 
-  alias Cadence.Platform.Persistence.Retention
   alias Cadence.Platform.Repo
+  alias Cadence.Platform.Retention
 
   @table "telemetry_observation_identity_states"
 

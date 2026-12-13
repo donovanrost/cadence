@@ -6,8 +6,8 @@ defmodule Cadence.Data.Runtime.DownlinkRecords.DownlinkObservationRow do
   import Ecto.Changeset
 
   alias Cadence.Data.Contacts.Contracts.DownlinkObservation
-  alias Cadence.Platform.Persistence.JsonDocument
-  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.JsonDocument
+  alias Cadence.Platform.OrganizationScope
 
   @primary_key {:observation_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

@@ -3,7 +3,8 @@ defmodule Cadence.Management.ContactPlanning.ContactPlanApprovals do
 
   import Ecto.Query
 
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   alias Cadence.Management.ContactPlanning.PlanUpdates
   alias Cadence.Management.Governance.{Accountability, ActivationPolicy}

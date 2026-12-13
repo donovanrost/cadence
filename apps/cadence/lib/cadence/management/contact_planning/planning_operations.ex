@@ -7,7 +7,7 @@ defmodule Cadence.Management.ContactPlanning.PlanningOperations do
   """
 
   alias Cadence.Management.ContactPlanning.{ContactRequirements, ContactRequirementTemplates}
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   @type create :: (binary() | nil -> {:ok, term()} | {:error, term()})
 

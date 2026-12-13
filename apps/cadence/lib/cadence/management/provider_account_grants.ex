@@ -5,7 +5,8 @@ defmodule Cadence.Management.ProviderAccountGrants do
   import Ecto.Query
   alias Ecto.Multi
 
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   alias Cadence.Management.ProviderAccountGrants.Contracts.ProviderAccountGrant
   alias Cadence.Management.{ProviderAccounts, ProviderAudit}

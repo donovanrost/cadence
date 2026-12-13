@@ -12,7 +12,8 @@ defmodule Cadence.Control.Providers do
   alias Cadence.Control.Contacts.ProviderGrants
   alias Cadence.Management.Comms.StationAvailability.ProviderReports
   alias Cadence.Management.Comms.StationLocations
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
   alias Cadence.Platform.RedactedJson
   alias Cadence.Platform.ScopedReadUpdates
 

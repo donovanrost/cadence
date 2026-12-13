@@ -27,7 +27,8 @@ defmodule Cadence.Control.ContactPlanning.PlanApproval do
   the same transaction), described by `SkippedPasses`, never recomputed.
   """
 
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   alias Cadence.Management.ContactPlanning.{
     ContactPlanApprovals,

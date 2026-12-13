@@ -12,7 +12,7 @@ defmodule Cadence.Reads.AlarmEpisodes do
   alias Cadence.Data.Alarms.EpisodeCursor
   alias Cadence.Data.Limits
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.AlarmEpisodes.{People, Triggers}
   alias Cadence.Reads.PointInfo
 

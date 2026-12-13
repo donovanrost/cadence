@@ -20,7 +20,7 @@ defmodule Cadence.Control.Commanding.Groups.Timeline do
 
   alias Cadence.Control.Commanding.{CommandReleaseAttemptRow, CommandRequestRow}
   alias Cadence.Control.Commanding.Groups.{CommandGroupEventRow, CommandGroupRow, GroupStore}
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
 

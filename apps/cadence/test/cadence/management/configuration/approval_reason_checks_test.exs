@@ -9,8 +9,8 @@ defmodule Cadence.Management.Configuration.ApprovalReasonChecksTest do
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Management.Activations
   alias Cadence.Management.Governance
-  alias Cadence.Platform.Accounts.User
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   @now ~U[2026-11-20 08:00:00.000000Z]
 

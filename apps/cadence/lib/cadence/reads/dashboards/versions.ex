@@ -8,7 +8,8 @@ defmodule Cadence.Reads.Dashboards.Versions do
   alias Cadence.Management.Dashboards
   alias Cadence.Management.Dashboards.Contracts.{AuthoringInput, Document, Version, VersionDiff}
 
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
   alias Cadence.Reads.Dashboards.Authors
 
   @doc """

@@ -26,9 +26,10 @@ defmodule Cadence.Data.IngressArchive.FileSystem do
   alias Cadence.Data.IngressArchive.FileSystem.Writer
   alias Cadence.Data.Replay.Scope
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.OrganizationScope
   alias Cadence.Platform.Repo
-  alias Cadence.Platform.SegmentArchive.{Identity, Metadata, Segment, Timestamp}
+  alias Cadence.Platform.SegmentArchive
+  alias Cadence.Platform.SegmentArchive.Contracts.{Identity, Metadata, Timestamp}
 
   @behaviour Cadence.Data.IngressArchive
   @archive_backend "filesystem"
@@ -240,7 +241,7 @@ defmodule Cadence.Data.IngressArchive.FileSystem do
       when is_binary(segment_id) and is_list(raw_evidences) do
     first = List.first(raw_evidences)
 
-    Segment.store(
+    SegmentArchive.store(
       Keyword.fetch!(opts, :base_path),
       Map.fetch!(first, :mission_id),
       Map.fetch!(first, :receipt_time),
@@ -251,7 +252,7 @@ defmodule Cadence.Data.IngressArchive.FileSystem do
 
   @spec load_segment_object(binary(), keyword()) :: {:ok, [RawEvidence.t()]} | {:error, term()}
   def load_segment_object(object_key, opts \\ []) when is_binary(object_key) do
-    with {:ok, entries} <- Segment.load(Keyword.fetch!(opts, :base_path), object_key) do
+    with {:ok, entries} <- SegmentArchive.load(Keyword.fetch!(opts, :base_path), object_key) do
       {:ok, Enum.map(entries, &decode_raw_evidence/1)}
     end
   end
@@ -396,12 +397,12 @@ defmodule Cadence.Data.IngressArchive.FileSystem do
 
     MapSet.equal?(found_ids, MapSet.new(expected_ids)) and
       Enum.all?(found_rows, fn {_id, _hash, key} ->
-        Segment.present?(Keyword.get(backend_opts, :base_path), key)
+        SegmentArchive.present?(Keyword.get(backend_opts, :base_path), key)
       end)
   end
 
   @spec new_segment_id() :: binary()
-  def new_segment_id, do: Segment.new_id("ingress_segment")
+  def new_segment_id, do: SegmentArchive.new_id("ingress_segment")
 
   defp writer_name(backend_opts), do: Writer.process_name(backend_opts)
 

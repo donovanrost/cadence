@@ -11,7 +11,8 @@ defmodule Cadence.Reads.Applications do
 
   alias Cadence.Reads.AppStatus.Status
 
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
   alias Cadence.Reads.Applications.StatusProvider
   alias Cadence.Reads.Applications.TelemetryDecomStatus
 

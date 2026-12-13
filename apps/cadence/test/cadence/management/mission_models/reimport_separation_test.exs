@@ -18,8 +18,9 @@ defmodule Cadence.Management.MissionModels.ReimportSeparationTest do
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.Comparison
   alias Cadence.MissionModelFixtures
-  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Accounts.Contracts.User
+  alias Cadence.Platform.Accounts.OrganizationMembership
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.MissionModelApprovals
 
   setup do

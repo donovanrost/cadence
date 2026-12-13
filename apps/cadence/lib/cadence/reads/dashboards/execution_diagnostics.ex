@@ -6,7 +6,8 @@ defmodule Cadence.Reads.Dashboards.ExecutionDiagnostics do
   evidence. Runtime dependencies are server-owned, never browser-supplied options.
   """
   alias Cadence.Management.Dashboards
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.Policy
 
   alias Cadence.Reads.Dashboards.{
     DashboardResolveRequest,

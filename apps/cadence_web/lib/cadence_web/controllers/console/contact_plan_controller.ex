@@ -9,7 +9,7 @@ defmodule CadenceWeb.Console.ContactPlanController do
   alias Cadence.Control.ContactPlanning
   alias Cadence.Management.ContactPlanning.Contracts.ContactPlan
   alias Cadence.Management.ContactPlanning.PlanningTemplates
-  alias Cadence.Platform.Auth.Policy
+  alias Cadence.Platform.Policy
   alias Cadence.Reads.{ContactPlanOverview, PlanAlternatives, PlanningSetup}
   alias CadenceWeb.Console.{ConfigJSON, ContactPlanWrites, PlanDetail, Problem}
 

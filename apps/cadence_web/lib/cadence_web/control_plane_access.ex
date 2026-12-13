@@ -1,7 +1,7 @@
 defmodule CadenceWeb.ControlPlaneAccess do
   @moduledoc false
 
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   @spec actor_document(Scope.t()) :: map()
   def actor_document(%Scope{} = current_scope) do

@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.DataSourceBindingsController do
 
   alias Cadence.Control.PlatformBindings
   alias Cadence.Management.DataSources
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   @doc "The mission's own bindings first, then the platform ones it falls back to."

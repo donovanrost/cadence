@@ -23,7 +23,7 @@ defmodule Cadence.Management.Catalog.ModelImporters do
   import Ecto.Query
 
   alias Cadence.Management.Catalog.{ImportRunRow, RevisionRow}
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 
   @spec list(binary(), binary(), binary()) :: [binary()]

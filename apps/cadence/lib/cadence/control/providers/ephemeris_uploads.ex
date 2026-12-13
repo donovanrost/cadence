@@ -35,7 +35,6 @@ defmodule Cadence.Control.Providers.EphemerisUploads do
   alias Cadence.Control.Providers.EphemerisUploads.Outcomes
   alias Cadence.Platform.{EphemerisUploadJobs, ScopedReadUpdates}
   alias Cadence.Platform.Jobs
-  alias Cadence.Platform.Jobs.OpenMissions
 
   @job_type :ephemeris_upload
   @backoff_minutes [1, 5, 15, 60, 360]
@@ -145,7 +144,7 @@ defmodule Cadence.Control.Providers.EphemerisUploads do
   @spec reconcile(pos_integer()) :: non_neg_integer()
   def reconcile(limit \\ @reconcile_limit) do
     pending = Ephemeris.pending(limit)
-    open = if pending == [], do: MapSet.new(), else: OpenMissions.of_type(@job_type)
+    open = if pending == [], do: MapSet.new(), else: Jobs.open_mission_ids(@job_type)
 
     pending
     |> Enum.reject(fn {_org, mission, _sc, _provider} -> MapSet.member?(open, mission) end)

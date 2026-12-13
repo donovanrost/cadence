@@ -2,12 +2,12 @@ defmodule Cadence.Management.DataSourceCredentials.EnvSecretBackend do
   @moduledoc "Compatibility adapter for the shared local environment backend."
 
   alias Cadence.Flight.DataSources.ResolvedSourceCredential
-  alias Cadence.Platform.Secrets.EnvBackend
+  alias Cadence.Platform.Secrets
 
   def fetch_material(%ResolvedSourceCredential{} = credential, opts \\ []) do
     opts = Keyword.put(opts, :allow_env_secret_backend?, true)
 
-    case EnvBackend.resolve(credential, opts) do
+    case Secrets.env_resolve(credential, opts) do
       {:ok, %{material: material}} -> {:ok, material}
       {:error, reason} -> {:error, reason}
     end

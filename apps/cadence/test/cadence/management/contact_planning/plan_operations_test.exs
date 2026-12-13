@@ -8,7 +8,7 @@ defmodule Cadence.Management.ContactPlanning.PlanOperationsTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Management.ContactPlanning.PlanOperations
-  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.Contracts.Scope
 
   @request %{
     expected_version: 3,

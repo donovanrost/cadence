@@ -2,7 +2,7 @@ defmodule Cadence.Management.ProviderAccountGrants.Contracts.ProviderAccountGran
   @moduledoc "Versioned authorization for one mission to bind a Provider Account version."
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
 
   @states [:active, :revoked]
   @list_restrictions ~w(

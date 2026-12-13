@@ -14,7 +14,7 @@ defmodule Cadence.Data.Runtime.TransportRecords.Send do
   alias Cadence.Data.Runtime.{SessionReadiness, TransportActionRequest}
   alias Cadence.Data.Runtime.TransportRecords.TransportActionRequestRow
   alias Cadence.Platform.ContentHash
-  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 
   def prepare(state, actions, next_protocol_state) do
