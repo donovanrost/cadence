@@ -41,3 +41,22 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 
 ## DEC-ORCH-5.8: "Namespace disagrees with MAP" is informational until Z1 (orchestrator, 2026-12-12)
 - It is printed on the third summary line. A node must leave zero disagreements among its own MAP rows; Z1 makes the count a failure.
+
+## DEC-PF1-1: RootComposition is composition, `Cadence.RootComposition` (PF1)
+- Context: `Cadence.Platform.RootComposition` builds the immutable process addresses and policies for every plane's supervisors. That is assembling the application, so it cannot live in platform (22 wrong-way edges).
+- Options: fold into `Cadence.Application` (it is about 540 lines and tested on its own); a composition name in the fixed list.
+- Choice: renamed to `Cadence.RootComposition` and added to the composition list in `Cadence.Platform.Architecture.Layer`. The list is now `Cadence`, `Application`, `ExtensionCatalog`, `RootComposition`, `CadenceWeb`, `Smoke.*`, `Mix.Tasks.*`.
+- Consequence: it may name any layer, and only assembles (it reads config and builds child specs).
+
+## DEC-PF1-2: Metric catalog attaches to event names (PF1)
+- Context: `Observability.Metrics.Catalog` called `Profiler.ingress_result_event/0`, `TCPSocket.Instrumentation.receive_event/0` and `RuntimeInvalidation.telemetry_event/0`.
+- Choice: the catalog holds the three event names as literals (module attributes); `catalog_test.exs` pins each plane's accessor to the catalog's list, so a plane renaming its event fails its test. Planes emit, observability attaches to names.
+- Consequence: a plane that adds a metric adds its event name to the catalog; it does not import it from the plane.
+
+## DEC-PF1-3: The mission-health sampler is a read (PF1)
+- Context: `MissionHealthSampler` samples contacts, commanding, runtime, current telemetry values and mission runtime gauges, then reports metrics through the platform `Reporter`.
+- Choice: `Cadence.Reads.MissionHealthSampler` (Reads may read every layer and use platform). Its child spec moved out of `Platform.Observability` (platform cannot name a read) into `Cadence.RootComposition.configured_mission_health_children/0`, which only reads the `:otel_metrics` config and builds the spec.
+- Consequence: R1 may fold or rename it within Reads.
+
+## DEC-PF1-4: `Listing.Page` un-nested (PF1)
+- The move tool cannot rename a nested module apart from its parent, so `Cadence.Listing.Page` became its own file before the move.
