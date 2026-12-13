@@ -1,7 +1,7 @@
 defmodule Cadence.Platform.Architecture.LibraryPurityTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Platform.Architecture.LibraryPurity
+  alias Cadence.Platform.Architecture.{LibraryPurity, SourceSize}
 
   defp rules(source, path \\ "packages/x/lib/x.ex", forbidden \\ MapSet.new()) do
     source |> LibraryPurity.check_source(path, forbidden) |> Enum.map(& &1.rule) |> Enum.sort()
@@ -100,7 +100,7 @@ defmodule Cadence.Platform.Architecture.LibraryPurityTest do
   end
 
   test "the packages in the repository are pure" do
-    root = Cadence.Platform.Architecture.SourceSize.repo_root!()
+    root = SourceSize.repo_root!()
     assert LibraryPurity.scan(root) == []
   end
 end
