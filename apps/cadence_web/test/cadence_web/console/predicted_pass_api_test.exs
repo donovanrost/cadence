@@ -4,7 +4,7 @@ defmodule CadenceWeb.Console.PredictedPassAPITest do
 
   alias Cadence.Comms.{GroundStation, GroundStationStore}
   alias Cadence.GroundNetworks.{ElementSets, PredictedPasses}
-  alias Cadence.Organizations
+  alias Cadence.Platform.Organizations
   alias CadenceWeb.{MissionReadModelFixtures, TestFixtures}
 
   @now ~U[2026-11-27 00:00:00.000000Z]

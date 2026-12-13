@@ -7,11 +7,11 @@ defmodule Cadence.Contacts.ScheduleOperations do
   a browser timeout nor a worker restart authorizes repeating a provider effect.
   """
   import Ecto.Query
-  alias Cadence.Accounts
   alias Cadence.JSONBoundary
+  alias Cadence.Platform.Accounts
   alias Cadence.Platform.{Jobs, Repo}
 
-  alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.Contacts.{
     ProviderReservations,

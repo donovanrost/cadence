@@ -5,7 +5,7 @@ Not on the canvas; build as a reading-layout form"). Replaces the `New mission` 
 `/missions/new` (DECISIONS #64, d50ca428) with the console route `org.missions.new` (`/org/missions/new`).
 
 ## What exists (read, 2026-11-13)
-- `Cadence.Missions.Creation.create/2` (the LiveView's `MissionPage` save): `{"mission" => {display_name, slug}}`,
+- `Cadence.Platform.Missions.Creation.create/2` (the LiveView's `MissionPage` save): `{"mission" => {display_name, slug}}`,
   both trimmed, 1–255 bytes; slug `^[a-z0-9][a-z0-9-]*$` ("Use lowercase letters, numbers, and hyphens.").
   Authorizes `:operate_organization` against **`scope.organization_id`**, so it creates in the scope's org, not
   one named in a path. Returns `{mission: {id, display_name, slug, href}}`.

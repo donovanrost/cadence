@@ -16,8 +16,8 @@ defmodule Cadence.Contacts.PathTemplateStore do
   alias Cadence.Contacts.ProviderProfile
   alias Cadence.Contacts.TransportBinding
   alias Cadence.Contacts.TransportProfile
-  alias Cadence.Missions
   alias Cadence.Platform.Listing
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.Persistence.{BulkInsert, BulkLookup}
   alias Cadence.Platform.Repo
 

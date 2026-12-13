@@ -14,6 +14,7 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModels.{ComparisonReportRow, QualificationCaseRow, RevisionRow}
   alias Cadence.Platform.ContentHash
+  alias Cadence.Platform.Missions
   alias Cadence.Reads.Spacecraft.Configuration, as: ConfigurationRead
   alias Cadence.Runtime.MissionRuntimeSpec
   alias Cadence.Runtime.Missions, as: RuntimeMissions
@@ -35,7 +36,7 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
     org = "org-spacecraft-activation"
     mission_id = "mission-spacecraft-activation"
     {first, revision, endpoint} = Fixtures.setup_imported_mission!(org, mission_id)
-    {:ok, mission} = Cadence.Missions.fetch_mission(org, mission_id)
+    {:ok, mission} = Missions.fetch_mission(org, mission_id)
     second = Fixtures.persist_spacecraft!(org, mission_id, display_name: "Second")
 
     other_endpoint =

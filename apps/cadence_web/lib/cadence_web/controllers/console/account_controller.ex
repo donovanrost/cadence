@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.AccountController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Accounts.AccountSecurity
+  alias Cadence.Platform.Accounts.AccountSecurity
   alias CadenceWeb.Console.{ConfigJSON, Problem}
   alias CadenceWeb.ConsoleSocket
 

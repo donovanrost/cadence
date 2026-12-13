@@ -7,11 +7,11 @@ defmodule Cadence.Control.PlanningGrantDecisions do
   original answer, `replayed: true`), then the act (`AutomationGrantReview`), then the record.
   """
 
-  alias Cadence.Auth.Scope
   alias Cadence.ContactPlanning.{AutomationGrantReview, AutomationGrants, GrantOperations}
   alias Cadence.ContactPlanning.GrantSeparation
   alias Cadence.Control.PlanningGrants
   alias Cadence.Governance.ActivationPolicy
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
 
   @doc "Approves the proposal read at `sha256`: `{:ok, {:decided | :replayed, row}}`."

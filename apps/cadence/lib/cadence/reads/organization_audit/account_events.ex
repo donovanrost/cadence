@@ -7,8 +7,8 @@ defmodule Cadence.Reads.OrganizationAudit.AccountEvents do
   the action says only what changed.
   """
 
-  alias Cadence.Accounts.AccountEvents
-  alias Cadence.Accounts.MembershipAdministration
+  alias Cadence.Platform.Accounts.AccountEvents
+  alias Cadence.Platform.Accounts.MembershipAdministration
 
   @limit 500
 

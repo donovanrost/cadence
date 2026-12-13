@@ -5,10 +5,10 @@ defmodule Cadence.ContactPlanning.FleetAutomationTest do
 
   alias Cadence.Comms.TransportStore
 
-  alias Cadence.Accounts.{OrganizationMembership, User}
-  alias Cadence.Auth
-  alias Cadence.Auth.{Scope, ServiceIdentity}
   alias Cadence.Comms.Transport
+  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
 
   alias Cadence.ContactPlanning.{
     AutomationGrants,

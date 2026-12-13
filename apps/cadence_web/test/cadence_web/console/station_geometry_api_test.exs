@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.StationGeometryAPITest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.Comms.StationLocations
-  alias Cadence.Organizations
+  alias Cadence.Platform.Organizations
   alias CadenceWeb.{MissionReadModelFixtures, TestFixtures}
 
   setup %{conn: conn} do

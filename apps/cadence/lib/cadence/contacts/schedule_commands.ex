@@ -1,8 +1,8 @@
 defmodule Cadence.Contacts.ScheduleCommands do
   @moduledoc "Reviewed scheduling commands shared by durable operations and the console's scheduling endpoints."
-  alias Cadence.Auth.Policy
   alias Cadence.Comms.TransportStore
   alias Cadence.ContactPlanning.OpportunityCapability
+  alias Cadence.Platform.Auth.Policy
 
   alias Cadence.Contacts.{
     ProviderBooking,
@@ -15,7 +15,7 @@ defmodule Cadence.Contacts.ScheduleCommands do
   }
 
   alias Cadence.JSONBoundary
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
 
   @search_fields ~w(spacecraft_id route_key starts_at ends_at)
   @opportunity_max_age_seconds 900

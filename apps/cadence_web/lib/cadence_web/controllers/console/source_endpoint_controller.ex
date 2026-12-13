@@ -5,7 +5,7 @@ defmodule CadenceWeb.Console.SourceEndpointController do
 
   import CadenceWeb.API.ParamParser, only: [positive_integer: 3]
 
-  alias Cadence.Auth.Policy
+  alias Cadence.Platform.Auth.Policy
   alias Cadence.SourceEndpoints
   alias Cadence.SpacecraftStore
   alias CadenceWeb.Console.{Problem, SourceEndpointParams}

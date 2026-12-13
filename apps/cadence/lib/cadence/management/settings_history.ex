@@ -6,7 +6,7 @@ defmodule Cadence.Management.SettingsHistory do
   `display_name || email` in rows saved before #470, and never an id.
   """
 
-  alias Cadence.Accounts.MemberNames
+  alias Cadence.Platform.Accounts.MemberNames
   alias Cadence.Platform.ScopedSettings
 
   @spec list(binary(), binary() | nil, binary()) :: [map()]

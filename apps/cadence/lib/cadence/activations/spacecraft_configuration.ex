@@ -10,7 +10,7 @@ defmodule Cadence.Activations.SpacecraftConfiguration do
   alias Cadence.Catalog.SpacecraftConfigurationInput, as: ConfigurationInput
   alias Cadence.MissionModels
   alias Cadence.MissionModels.AuthoredHead
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
   alias Cadence.SourceEndpoints
   alias Cadence.SpacecraftStore
   alias Cadence.SpacecraftType

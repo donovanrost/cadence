@@ -1,8 +1,8 @@
 defmodule Cadence.FleetStartFixtures do
   @moduledoc false
-  alias Cadence.Accounts.{OrganizationMembership, User}
-  alias Cadence.Auth.Scope
   alias Cadence.ContactPlanning.{ContactRequirements, FleetPlanningPolicies}
+  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.PolicyReviewer
   alias Cadence.Spacecraft
   @organization_id "org-fleet-start"

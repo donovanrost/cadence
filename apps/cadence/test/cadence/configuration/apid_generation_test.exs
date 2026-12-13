@@ -10,6 +10,7 @@ defmodule Cadence.Configuration.ApidGenerationTest do
   alias Cadence.Control.Configuration
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
+  alias Cadence.Platform.Missions
 
   @two_apids """
   packets:
@@ -67,7 +68,7 @@ defmodule Cadence.Configuration.ApidGenerationTest do
     org = "org-apid-gen-#{System.unique_integer([:positive])}"
     mid = "mission-apid-gen-#{System.unique_integer([:positive])}"
     {craft, revision, _endpoint} = Fixtures.setup_imported_mission!(org, mid)
-    {:ok, mission} = Cadence.Missions.fetch_mission(org, mid)
+    {:ok, mission} = Missions.fetch_mission(org, mid)
     scope = Fixtures.user_scope(org, "operator")
     policy = ActivationPolicy.load(org, mid)
 

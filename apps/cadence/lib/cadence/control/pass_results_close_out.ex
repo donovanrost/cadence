@@ -11,7 +11,7 @@ defmodule Cadence.Control.PassResultsCloseOut do
 
   alias Cadence.Contacts.PassResults
   alias Cadence.IngressArchive
-  alias Cadence.Organizations
+  alias Cadence.Platform.Organizations
   alias Cadence.Protocol.RecordArchive
 
   @tick_ms 60_000

@@ -4,7 +4,7 @@ defmodule CadenceWeb.Console.AdminAPITest do
 
   @moduletag :capture_log
 
-  alias Cadence.Administration.PlatformEvents
+  alias Cadence.Platform.Administration.PlatformEvents
   alias CadenceWeb.TestFixtures
 
   setup do

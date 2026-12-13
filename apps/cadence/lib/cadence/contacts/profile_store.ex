@@ -18,7 +18,7 @@ defmodule Cadence.Contacts.ProfileStore do
   }
 
   alias Cadence.Contacts.{ProviderProfile, TransportProfile}
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.Persistence.JsonDocument
 
   alias Cadence.Platform.Persistence.{BulkInsert, BulkLookup}

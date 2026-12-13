@@ -13,7 +13,7 @@ defmodule CadenceWeb.Console.ProviderAccountGrantController do
   alias Cadence.GroundNetworks.ProviderAccounts
   alias Cadence.Management.ProviderAccountDirectory
   alias Cadence.Management.Providers.ProviderAccountDetail
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   @changed ~w(account_changed grant_changed credential_changed)a

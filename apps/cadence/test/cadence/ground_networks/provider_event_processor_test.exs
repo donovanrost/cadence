@@ -3,10 +3,10 @@ defmodule Cadence.GroundNetworks.ProviderEventProcessorTest do
 
   alias Cadence.Management.Transports
 
-  alias Cadence.Accounts.{OrganizationMembership, User}
-  alias Cadence.Auth.Scope
   alias Cadence.Comms.Transport
   alias Cadence.Contacts.{ProviderReservation, ProviderReservations}
+  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
+  alias Cadence.Platform.Auth.Scope
 
   alias Cadence.GroundNetworks.{
     MissionProvider,

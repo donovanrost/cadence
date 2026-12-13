@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.AdminController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Administration.{
+  alias Cadence.Platform.Administration.{
     ConsoleAdmin,
     ConsoleOrganizations,
     ConsoleServiceIdentities,

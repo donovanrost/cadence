@@ -29,7 +29,7 @@ defmodule Cadence.Reads.ActionQueue do
   because there's no automatic retry (DECISIONS #69).
   """
 
-  alias Cadence.Auth.Scope
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.ActionQueue.{AlarmItems, AttentionItems, ChangeSetItems, ContactItems, Item}
 
   alias Cadence.Reads.{

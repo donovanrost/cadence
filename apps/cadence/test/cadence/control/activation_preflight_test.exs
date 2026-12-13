@@ -9,9 +9,7 @@ defmodule Cadence.Control.ActivationPreflightTest do
 
   import Ecto.Query
 
-  alias Cadence.Accounts.User
   alias Cadence.ApplicationDispatch.BindingSet
-  alias Cadence.Auth.Scope
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.Control.ActivationRequests
   alias Cadence.Control.Activations, as: ControlActivations
@@ -23,6 +21,8 @@ defmodule Cadence.Control.ActivationPreflightTest do
   alias Cadence.MissionModelFixtures
   alias Cadence.MissionModels
   alias Cadence.MissionModels.RevisionRow
+  alias Cadence.Platform.Accounts.User
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Runtime
 

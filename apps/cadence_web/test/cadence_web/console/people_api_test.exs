@@ -1,6 +1,7 @@
 defmodule CadenceWeb.Console.PeopleAPITest do
   use CadenceWeb.ConnCase, async: false
 
+  alias Cadence.Platform.Accounts
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -43,7 +44,7 @@ defmodule CadenceWeb.Console.PeopleAPITest do
       |> json_response(201)
       |> Map.fetch!("data")
 
-    assert {:ok, _} = Cadence.Accounts.decline_invitation_as_user(invitee.user_id, invite["id"])
+    assert {:ok, _} = Accounts.decline_invitation_as_user(invitee.user_id, invite["id"])
 
     listed = c.admin |> call(:get, c.base <> "/people") |> json_response(200)
     assert [%{"status" => "declined", "decided_at" => decided}] = listed["data"]["invitations"]

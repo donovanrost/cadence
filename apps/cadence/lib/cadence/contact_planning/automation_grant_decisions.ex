@@ -9,10 +9,10 @@ defmodule Cadence.ContactPlanning.AutomationGrantDecisions do
 
   import Ecto.Query
 
-  alias Cadence.Auth.Scope
   alias Cadence.ContactPlanning.AutomationGrant
   alias Cadence.Governance.DecisionRecord
   alias Cadence.Management.Contacts.Store.AutomationGrantDecisionRow
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
 
   @doc """

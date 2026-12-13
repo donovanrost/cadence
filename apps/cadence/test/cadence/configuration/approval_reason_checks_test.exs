@@ -6,10 +6,10 @@ defmodule Cadence.Configuration.ApprovalReasonChecksTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Accounts.User
   alias Cadence.ApplicationDispatch.BindingSet
-  alias Cadence.Auth.Scope
   alias Cadence.Management.Activations
+  alias Cadence.Platform.Accounts.User
+  alias Cadence.Platform.Auth.Scope
 
   @now ~U[2026-11-20 08:00:00.000000Z]
 

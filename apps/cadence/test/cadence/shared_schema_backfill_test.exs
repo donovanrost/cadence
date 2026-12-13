@@ -1,8 +1,10 @@
 defmodule Cadence.SharedSchemaBackfillTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Missions.Mission
-  alias Cadence.Organizations.Organization
+  alias Cadence.Platform.Missions
+  alias Cadence.Platform.Missions.Mission
+  alias Cadence.Platform.Organizations
+  alias Cadence.Platform.Organizations.Organization
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
 
@@ -98,9 +100,9 @@ defmodule Cadence.SharedSchemaBackfillTest do
       })
 
     assert {:ok, persisted_organization} =
-             Cadence.Organizations.persist_organization(organization)
+             Organizations.persist_organization(organization)
 
-    assert {:ok, persisted_mission} = Cadence.Missions.persist_mission(mission)
+    assert {:ok, persisted_mission} = Missions.persist_mission(mission)
 
     %{organization: persisted_organization, mission: persisted_mission}
   end

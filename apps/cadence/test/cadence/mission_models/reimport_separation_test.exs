@@ -12,14 +12,14 @@ defmodule Cadence.MissionModels.ReimportSeparationTest do
 
   import Ecto.Query
 
-  alias Cadence.Accounts.{OrganizationMembership, User}
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Auth.Scope
   alias Cadence.Catalog
   alias Cadence.Catalog.{Actor, ImportRunRow, Reimport}
   alias Cadence.MissionModelFixtures
   alias Cadence.MissionModels
   alias Cadence.MissionModels.Comparison
+  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.MissionModelApprovals
 
   setup do

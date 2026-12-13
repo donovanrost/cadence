@@ -255,14 +255,14 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
 
   @context_paths [
     identity: [
-      "lib/cadence/accounts.ex",
+      "lib/cadence/platform/accounts.ex",
       "lib/cadence/accounts/",
       "lib/cadence/administration/",
-      "lib/cadence/auth.ex",
+      "lib/cadence/platform/auth.ex",
       "lib/cadence/auth/",
-      "lib/cadence/missions.ex",
+      "lib/cadence/platform/missions.ex",
       "lib/cadence/missions/",
-      "lib/cadence/organizations.ex",
+      "lib/cadence/platform/organizations.ex",
       "lib/cadence/organizations/",
       "lib/cadence/spacecraft.ex",
       "lib/cadence/spacecraft/",

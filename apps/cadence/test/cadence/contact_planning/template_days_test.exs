@@ -6,9 +6,9 @@ defmodule Cadence.ContactPlanning.TemplateDaysTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Accounts.{OrganizationMembership, User}
-  alias Cadence.Auth.Scope
   alias Cadence.ContactPlanning.{ContactRequirements, ContactRequirementTemplates, TemplateDays}
+  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Spacecraft
 
   @org "org-template-days"

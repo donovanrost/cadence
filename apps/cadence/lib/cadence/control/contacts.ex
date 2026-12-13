@@ -1,8 +1,8 @@
 defmodule Cadence.Control.Contacts do
   @moduledoc "Control-plane executor for exact realized Contact runtime handoffs."
 
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Comms.{ListenClaims, StationRefs}
+  alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.ContactPlanning.{
     ConfirmationWindow,

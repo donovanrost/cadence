@@ -12,7 +12,8 @@ defmodule Cadence.Reads.Readiness do
   alias Cadence.Applications.ApplicationInstallations
   alias Cadence.Applications.SpacecraftConfiguration.{CatalogAuthority, Drafts}
   alias Cadence.Applications.TelemetryDecom
-  alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Missions
 
   alias Cadence.Comms.{
     FramingDrift,
@@ -35,7 +36,7 @@ defmodule Cadence.Reads.Readiness do
              organization_id: organization_id,
              mission_id: mission_id
            }),
-         {:ok, _mission} <- Cadence.Missions.fetch_mission(organization_id, mission_id) do
+         {:ok, _mission} <- Missions.fetch_mission(organization_id, mission_id) do
       {:ok, evaluate(organization_id, mission_id)}
     end
   end

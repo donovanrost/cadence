@@ -6,7 +6,7 @@ defmodule Cadence.Reads.Dashboards.Workspace do
   browser parameters. The host must separately admit URL/interaction inputs.
   Published views never fall back to drafts; edit reads require author authority.
   """
-  alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
@@ -17,7 +17,7 @@ defmodule Cadence.Reads.Dashboards.Workspace do
     RuntimeComposition
   }
 
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
   alias Cadence.Reads.Dashboards.WorkspaceSnapshot
 
   def load(scope, mission, dashboard, mode \\ :view, opts \\ [])

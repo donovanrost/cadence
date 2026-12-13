@@ -1,13 +1,15 @@
 defmodule Cadence.Management.ActivationGovernanceTest do
   use ExUnit.Case, async: false
 
-  alias Cadence.Accounts.User
   alias Cadence.ApplicationDispatch.BindingSet
-  alias Cadence.Auth.Scope
-  alias Cadence.Auth.ServiceIdentity
   alias Cadence.Management.Activations
-  alias Cadence.Missions.Mission
-  alias Cadence.Organizations.Organization
+  alias Cadence.Platform.Accounts.User
+  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Auth.ServiceIdentity
+  alias Cadence.Platform.Missions
+  alias Cadence.Platform.Missions.Mission
+  alias Cadence.Platform.Organizations
+  alias Cadence.Platform.Organizations.Organization
   alias Ecto.Adapters.SQL.Sandbox
 
   setup do
@@ -88,8 +90,8 @@ defmodule Cadence.Management.ActivationGovernanceTest do
         display_name: mission_id
       })
 
-    assert {:ok, _organization} = Cadence.Organizations.persist_organization(organization)
-    assert {:ok, _mission} = Cadence.Missions.persist_mission(mission)
+    assert {:ok, _organization} = Organizations.persist_organization(organization)
+    assert {:ok, _mission} = Missions.persist_mission(mission)
 
     binding_set =
       BindingSet.new(%{

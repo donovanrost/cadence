@@ -17,7 +17,7 @@ defmodule Cadence.Control.ConfigurationSwitches do
   alias Cadence.Applications.ApplicationInstallations
   alias Cadence.Applications.SpacecraftConfiguration.Active
   alias Cadence.Commanding.RequestActivity
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
   alias Cadence.SourceEndpoints
   alias Cadence.SpacecraftStore
 

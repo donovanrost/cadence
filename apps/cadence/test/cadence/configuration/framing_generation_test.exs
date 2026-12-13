@@ -10,13 +10,14 @@ defmodule Cadence.Configuration.FramingGenerationTest do
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Platform.ConfigurationSettings
+  alias Cadence.Platform.Missions
   alias Cadence.Runtime.SourceRuntimeBases
 
   setup do
     org = "org-framing-#{System.unique_integer([:positive])}"
     mid = "mission-framing-#{System.unique_integer([:positive])}"
     {craft, revision, _endpoint} = Fixtures.setup_imported_mission!(org, mid)
-    {:ok, mission} = Cadence.Missions.fetch_mission(org, mid)
+    {:ok, mission} = Missions.fetch_mission(org, mid)
     scope = Fixtures.user_scope(org, "operator")
     policy = ActivationPolicy.load(org, mid)
 

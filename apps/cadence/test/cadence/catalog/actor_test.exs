@@ -3,10 +3,10 @@ defmodule Cadence.Catalog.ActorTest do
   # whichever path recorded it, and no path can store an empty importer again.
   use Cadence.DataCase, async: false
 
-  alias Cadence.Accounts.User
-  alias Cadence.Auth.Scope
   alias Cadence.Catalog
   alias Cadence.Catalog.{Actor, Artifact}
+  alias Cadence.Platform.Accounts.User
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.CatalogOverview
 
   setup do

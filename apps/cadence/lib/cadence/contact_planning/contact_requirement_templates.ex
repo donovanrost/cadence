@@ -6,7 +6,7 @@ defmodule Cadence.ContactPlanning.ContactRequirementTemplates do
   alias Cadence.Platform.Ids
   alias Ecto.{Changeset, Multi}
 
-  alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.ContactPlanning.PlanUpdates
 
@@ -22,7 +22,7 @@ defmodule Cadence.ContactPlanning.ContactRequirementTemplates do
     TemplateTargets
   }
 
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
 
   alias Cadence.Management.Contacts.Store.{
     ContactRequirementOccurrenceRow,

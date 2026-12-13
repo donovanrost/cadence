@@ -9,9 +9,9 @@ defmodule Cadence.Reads.AlarmEpisodes do
   """
 
   alias Cadence.Alarms.EpisodeCursor
-  alias Cadence.Auth.Scope
   alias Cadence.Control.Alarms
   alias Cadence.Limits
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.AlarmEpisodes.{People, Triggers}
   alias Cadence.Reads.PointInfo
   alias Cadence.SpacecraftStore

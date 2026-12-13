@@ -22,10 +22,10 @@ defmodule Cadence.Activations do
 
   alias Cadence.Governance
   alias Cadence.Governance.ActivationLocks
-  alias Cadence.Missions
   alias Cadence.OperationalEvents
   alias Cadence.OperationalEvents.Event, as: OperationalEvent
   alias Cadence.Platform.EventBus
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.Repo
 
   @doc """

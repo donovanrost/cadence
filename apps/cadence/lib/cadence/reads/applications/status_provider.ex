@@ -2,7 +2,7 @@ defmodule Cadence.Reads.Applications.StatusProvider do
   @moduledoc "Read-side contract for a registered application status projection."
 
   alias Cadence.Applications.{ConsoleContext, Status}
-  alias Cadence.Auth.Scope
+  alias Cadence.Platform.Auth.Scope
 
   @callback load(Scope.t(), ConsoleContext.t()) :: {:ok, Status.t()} | {:error, term()}
 

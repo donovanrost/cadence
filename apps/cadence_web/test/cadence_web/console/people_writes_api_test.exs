@@ -2,8 +2,8 @@ defmodule CadenceWeb.Console.PeopleWritesAPITest do
   @moduledoc "People administration: role change, remove, invitation resend/revoke (backlog)."
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Accounts
-  alias Cadence.Accounts.Authentication
+  alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Accounts.Authentication
   alias CadenceWeb.TestFixtures
 
   setup do

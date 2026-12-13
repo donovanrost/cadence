@@ -3,10 +3,10 @@ defmodule Cadence.MissionModels.Comparison do
 
   import Ecto.Query
 
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Catalog.MissionModel.{Declaration, Revision, RuntimePlan}
   alias Cadence.MissionModels
   alias Cadence.MissionModels.{ComparisonReportRow, QualificationCaseRow}
+  alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo

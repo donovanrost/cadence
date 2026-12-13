@@ -25,9 +25,9 @@ defmodule Cadence.Control.UplinkReadiness do
   `recover/3` re-runs qualification for one pass (operate_mission, audited).
   """
 
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Control.UplinkQualification
   alias Cadence.GroundNetworks.{ProviderAudit, ProviderAuditEntry}
+  alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.ScopedReadUpdates
 
   @table __MODULE__

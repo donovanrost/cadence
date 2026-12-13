@@ -2,6 +2,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.Missions
 
   alias Cadence.ApplicationDispatch.{
     BindingRule,
@@ -141,7 +142,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
     assert mission_event_count(mission_id) == 3
     assert {3, _rows} = delete_mission_events(mission_id)
 
-    assert {:ok, _mission} = Cadence.Missions.fetch_mission(organization_id, mission_id)
+    assert {:ok, _mission} = Missions.fetch_mission(organization_id, mission_id)
     assert {:ok, 3} = MissionEvents.rebuild(mission_id)
 
     rebuilt_events = MissionEventReads.list_for_mission(organization_id, mission_id, limit: 10)
@@ -223,7 +224,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
     assert mission_event_count(mission_id) == 1
     assert {1, _rows} = delete_mission_events(mission_id)
 
-    assert {:ok, _mission} = Cadence.Missions.fetch_mission(organization_id, mission_id)
+    assert {:ok, _mission} = Missions.fetch_mission(organization_id, mission_id)
     assert {:ok, rebuild_run} = MissionEvents.start_rebuild(mission_id)
     assert rebuild_run.status == :running
 

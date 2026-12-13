@@ -15,9 +15,9 @@ defmodule Cadence.Dashboards.LibraryLifecycle do
 
   import Ecto.Query
 
-  alias Cadence.Auth.Scope
   alias Cadence.Dashboards.{Authoring, AuthoringInput, ConfigAudit, DashboardLibraryItem}
   alias Cadence.Dashboards.DocumentStore.DashboardRow
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
 
   @doc """

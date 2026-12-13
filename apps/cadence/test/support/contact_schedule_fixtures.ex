@@ -1,12 +1,12 @@
 defmodule Cadence.ContactScheduleFixtures do
   @moduledoc false
-  alias Cadence.Accounts.{OrganizationMembership, User}
-  alias Cadence.Auth.Scope
   alias Cadence.Comms.{RoutingRule, RoutingRuleStore, Transport}
   alias Cadence.Contacts.ProviderScheduling
   alias Cadence.GroundNetworks
   alias Cadence.GroundNetworks.MissionProvider
   alias Cadence.Management.Transports
+  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
 

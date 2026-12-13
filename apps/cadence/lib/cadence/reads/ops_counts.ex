@@ -8,9 +8,9 @@ defmodule Cadence.Reads.OpsCounts do
   their worst condition, exactly as `GET /fleet` does (`FleetStatus.posture/3`).
   """
 
-  alias Cadence.Auth.Scope
   alias Cadence.Control.Alarms
   alias Cadence.Control.Contacts
+  alias Cadence.Platform.Auth.Scope
 
   alias Cadence.Reads.{
     Attention,

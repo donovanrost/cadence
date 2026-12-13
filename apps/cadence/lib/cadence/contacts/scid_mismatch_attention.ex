@@ -17,10 +17,10 @@ defmodule Cadence.Contacts.ScidMismatchAttention do
 
   import Ecto.Query
 
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Contacts.{ContactStore, RealizedContact, ScidMismatch}
   alias Cadence.Contacts.ContactStore.RealizedContactRow
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
 

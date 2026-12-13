@@ -7,7 +7,7 @@ defmodule Cadence.Reads.Dashboards.Authors do
     * anyone else (who has left, or a platform admin from another organization) is
       `%{id: nil, name: nil}`: never their email, never their id (ca-security, as #474/#487).
   """
-  alias Cadence.Accounts.MemberNames
+  alias Cadence.Platform.Accounts.MemberNames
 
   @doc "`%{user_id => display_name | nil}` for the ids that are active members; others absent."
   @spec members(binary(), [binary() | nil]) :: %{binary() => binary() | nil}

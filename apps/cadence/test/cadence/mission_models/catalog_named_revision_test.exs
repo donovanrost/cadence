@@ -9,10 +9,8 @@ defmodule Cadence.MissionModels.CatalogNamedRevisionTest do
 
   import Ecto.Query
 
-  alias Cadence.Accounts.{OrganizationMembership, User}
   alias Cadence.ApplicationDispatch.BindingSet
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Auth.Scope
   alias Cadence.Catalog
   alias Cadence.Catalog.{ModelRevisions, RevisionRow}
   alias Cadence.Control.Activations, as: ControlActivations
@@ -21,6 +19,8 @@ defmodule Cadence.MissionModels.CatalogNamedRevisionTest do
   alias Cadence.MissionModelFixtures
   alias Cadence.MissionModels
   alias Cadence.MissionModels.Comparison
+  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
+  alias Cadence.Platform.Auth.Scope
 
   setup do
     org = "org-model-named-#{System.unique_integer([:positive])}"

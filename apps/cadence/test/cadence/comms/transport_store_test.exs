@@ -3,9 +3,9 @@ defmodule Cadence.Comms.TransportStoreTest do
 
   import Cadence.ReadyProviderFixtures
 
-  alias Cadence.Accounts.{OrganizationMembership, User}
-  alias Cadence.Auth.Scope
   alias Cadence.Comms.TransportStore
+  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
+  alias Cadence.Platform.Auth.Scope
 
   alias Cadence.Comms.{Transport, TransportKind, TransportRow}
   alias Cadence.Comms.TransportKind.Definition

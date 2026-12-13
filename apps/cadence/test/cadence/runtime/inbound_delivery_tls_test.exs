@@ -3,8 +3,6 @@ defmodule Cadence.Runtime.InboundDeliveryTLSTest do
 
   import Cadence.ReadyProviderFixtures
 
-  alias Cadence.Accounts.{OrganizationMembership, User}
-  alias Cadence.Auth.Scope
   alias Cadence.Comms.{ProviderDeliveryListenerRead, Transport}
   alias Cadence.Contacts.ProfileStore
   alias Cadence.DeliveryCredentialFixtures
@@ -13,6 +11,8 @@ defmodule Cadence.Runtime.InboundDeliveryTLSTest do
   alias Cadence.GroundNetworks.ProviderDeliveryCredentials
   alias Cadence.IngressJournal.FileSystem, as: Journal
   alias Cadence.Management.Transports
+  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Ids
   alias Cadence.Platform.Secrets.DevelopmentDeliveryTLS
   alias Cadence.ProviderAdapters.InboundSocket.Authorization

@@ -3,13 +3,15 @@ defmodule Cadence.DataCase do
 
   use ExUnit.CaseTemplate
 
+  alias Cadence.Platform.Missions
+  alias Cadence.Platform.Organizations
   alias Cadence.Platform.Repo
   alias Ecto.Adapters.SQL
   alias Ecto.Adapters.SQL.Sandbox
 
-  alias Cadence.Missions.Mission
-  alias Cadence.Missions.MissionRow
-  alias Cadence.Organizations.Organization
+  alias Cadence.Platform.Missions.Mission
+  alias Cadence.Platform.Missions.MissionRow
+  alias Cadence.Platform.Organizations.Organization
 
   @repo_ready_attempts 200
   @repo_ready_sleep_ms 50
@@ -117,11 +119,11 @@ defmodule Cadence.DataCase do
         display_name: Keyword.get(opts, :mission_name, mission_id)
       })
 
-    {:ok, persisted_organization} = Cadence.Organizations.persist_organization(organization)
+    {:ok, persisted_organization} = Organizations.persist_organization(organization)
 
     wait_for_repo_ready!()
 
-    {:ok, persisted_mission} = Cadence.Missions.persist_mission(mission)
+    {:ok, persisted_mission} = Missions.persist_mission(mission)
 
     %{organization: persisted_organization, mission: persisted_mission}
   end

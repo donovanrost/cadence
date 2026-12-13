@@ -11,7 +11,7 @@ defmodule Cadence.Reads.MemberNamesReadsTest do
   import Cadence.ConfigurationFixtures
   import Ecto.Query
 
-  alias Cadence.Accounts.{MemberNames, OrganizationMembershipRow, UserRow}
+  alias Cadence.Platform.Accounts.{MemberNames, OrganizationMembershipRow, UserRow}
 
   alias Cadence.Contacts.{
     ContactAction,

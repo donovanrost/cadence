@@ -1,9 +1,9 @@
 defmodule CadenceWeb.DashboardAuthoringTest do
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Auth.Scope
   alias Cadence.Dashboards.{Authoring, AuthoringWidget, Document, DocumentCodec, Documents}
   alias Cadence.Management.DataSources
+  alias Cadence.Platform.Auth.Scope
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(

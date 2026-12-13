@@ -11,6 +11,7 @@ defmodule Cadence.Reads.CatalogRevisionSpacecraftTest do
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
+  alias Cadence.Platform.Missions
   alias Cadence.Reads.CatalogRevisionSpacecraft
 
   setup do
@@ -149,7 +150,7 @@ defmodule Cadence.Reads.CatalogRevisionSpacecraftTest do
 
   # An active generation for the fixture's craft on its catalog (as the withdrawal test does).
   defp configure!(c) do
-    {:ok, mission} = Cadence.Missions.fetch_mission(c.org, c.mid)
+    {:ok, mission} = Missions.fetch_mission(c.org, c.mid)
     current = Drafts.snapshot(mission, c.craft)
 
     document =

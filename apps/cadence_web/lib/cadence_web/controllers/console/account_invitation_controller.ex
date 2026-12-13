@@ -10,8 +10,8 @@ defmodule CadenceWeb.Console.AccountInvitationController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Accounts
-  alias Cadence.Organizations
+  alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Organizations
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def index(conn, _params) do

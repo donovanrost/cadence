@@ -7,7 +7,7 @@ defmodule Cadence.ContactPlanning.FleetRepairs do
   that the optimizer must plan around.
   """
 
-  alias Cadence.Auth.Scope
+  alias Cadence.Platform.Auth.Scope
 
   alias Cadence.ContactPlanning.{
     ContactPlans,

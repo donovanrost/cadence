@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.OrganizationMissionController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Administration.ConsoleMissions
+  alias Cadence.Platform.Administration.ConsoleMissions
   alias CadenceWeb.Console.Problem
 
   def slug(conn, %{"organization_id" => org} = params) do

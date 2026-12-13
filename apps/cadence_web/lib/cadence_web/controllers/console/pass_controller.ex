@@ -6,12 +6,12 @@ defmodule CadenceWeb.Console.PassController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Accounts.MemberNames
-  alias Cadence.Auth.Policy
   alias Cadence.ContactPlanning.RepairChain
   alias Cadence.Contacts.{ProviderChangeAttention, ScheduleCommands}
   alias Cadence.Control.{Contacts, UplinkReadiness}
   alias Cadence.GroundNetworks.MissionProviders
+  alias Cadence.Platform.Accounts.MemberNames
+  alias Cadence.Platform.Auth.Policy
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Reads.ActionQueue.AttentionItems
   alias Cadence.Reads.{Attention, PassContactFields, Passes, PassUplink}

@@ -1,6 +1,7 @@
 defmodule CadenceWeb.UserNotifierTest do
   use CadenceWeb.ConnCase, async: true
 
+  alias Cadence.Platform.Accounts
   alias CadenceWeb.TestFixtures
 
   test "an invitation email links to the console's invitation screen" do
@@ -8,7 +9,7 @@ defmodule CadenceWeb.UserNotifierTest do
     organization = TestFixtures.persist_org!(display_name: "Cadence Operations")
 
     assert {:ok, %{mode: :invited, invitation: invitation}} =
-             Cadence.Accounts.establish_organization_access(
+             Accounts.establish_organization_access(
                "invitee-#{System.unique_integer([:positive])}@example.com",
                organization.organization_id,
                invited_by_user_id: inviter.user_id,

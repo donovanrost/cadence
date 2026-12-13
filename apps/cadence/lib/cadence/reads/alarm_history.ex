@@ -7,8 +7,8 @@ defmodule Cadence.Reads.AlarmHistory do
   """
 
   alias Cadence.Alarms.History
-  alias Cadence.Auth.Scope
   alias Cadence.Control.Alarms
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.{AlarmEpisodes, PointInfo}
 
   @spec spacecraft(Scope.t(), String.t(), String.t(), map()) :: {:ok, map()} | {:error, term()}

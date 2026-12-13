@@ -9,11 +9,12 @@ defmodule CadenceWeb.Console.ActivationConfigurationChangesAPITest do
 
   alias Cadence.Applications.SpacecraftConfiguration.{Drafts, Review}
   alias Cadence.Applications.TelemetryDecomFixtures, as: CatalogFixtures
-  alias Cadence.Auth.Scope
   alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
+  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Missions
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -34,7 +35,7 @@ defmodule CadenceWeb.Console.ActivationConfigurationChangesAPITest do
         revision_label: "Rev 2"
       )
 
-    {:ok, mission} = Cadence.Missions.fetch_mission(o, m)
+    {:ok, mission} = Missions.fetch_mission(o, m)
 
     # Two craft run on rev A (one direct activation), then drafts move both to rev B: the same
     # change, one group. A third starts for the first time on rev B.

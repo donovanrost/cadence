@@ -1,10 +1,8 @@
 defmodule Cadence.MissionModelsTest do
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Accounts.User
   alias Cadence.Activations
   alias Cadence.ApplicationDispatch.BindingSet
-  alias Cadence.Auth.Scope
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.MissionModelPromotion
@@ -15,6 +13,8 @@ defmodule Cadence.MissionModelsTest do
   alias Cadence.MissionModelCatalogNaming
   alias Cadence.MissionModelFixtures
   alias Cadence.MissionModels
+  alias Cadence.Platform.Accounts.User
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Runtime
 
   @organization_id "org-mission-models"

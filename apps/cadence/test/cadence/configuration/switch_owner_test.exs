@@ -14,13 +14,14 @@ defmodule Cadence.Configuration.SwitchOwnerTest do
   alias Cadence.Control.Configuration
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
+  alias Cadence.Platform.Missions
   alias Cadence.SpacecraftStore
 
   setup do
     org = "org-switch-owner-#{System.unique_integer([:positive])}"
     mid = "mission-switch-owner-#{System.unique_integer([:positive])}"
     {craft, revision, _endpoint} = Fixtures.setup_imported_mission!(org, mid)
-    {:ok, mission} = Cadence.Missions.fetch_mission(org, mid)
+    {:ok, mission} = Missions.fetch_mission(org, mid)
     scope = Fixtures.user_scope(org, "operator")
     policy = ActivationPolicy.load(org, mid)
 

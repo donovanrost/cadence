@@ -5,10 +5,10 @@ defmodule Cadence.GroundNetworks.MissionProviders do
 
   alias Ecto.Changeset
 
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.GroundNetworks.{MissionProvider, ProviderAccountGrants, ProviderAccounts}
   alias Cadence.GroundNetworks.MissionProviders.ProviderRow, as: MissionProviderRow
-  alias Cadence.Missions
+  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.Persistence.{BulkLookup, JsonDocument}
   alias Cadence.Platform.Repo
 

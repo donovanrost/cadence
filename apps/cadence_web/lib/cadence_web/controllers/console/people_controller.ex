@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.PeopleController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Administration.OrganizationPeople
+  alias Cadence.Platform.Administration.OrganizationPeople
   alias CadenceWeb.Console.{Capabilities, ConfigJSON, Problem}
 
   def index(conn, %{"organization_id" => organization_id}) do

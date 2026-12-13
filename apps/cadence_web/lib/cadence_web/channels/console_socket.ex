@@ -12,7 +12,7 @@ defmodule CadenceWeb.ConsoleSocket do
 
   use Phoenix.Socket
 
-  alias Cadence.Accounts.Token
+  alias Cadence.Platform.Accounts.Token
   alias CadenceWeb.Console.Access
 
   channel("mission:*", CadenceWeb.Console.MissionChannel)
@@ -46,7 +46,7 @@ defmodule CadenceWeb.ConsoleSocket do
     do: id_for_token_digest(Token.digest(session_token))
 
   @doc """
-  Socket id for a session by its stored token digest (`Cadence.Accounts.Token.digest/1`), the one
+  Socket id for a session by its stored token digest (`Cadence.Platform.Accounts.Token.digest/1`), the one
   derivation every socket id goes through. A session revoked from Account in another browser is
   known only by its digest (#876).
   """

@@ -7,9 +7,9 @@ defmodule Cadence.AccountsInvitationAcceptanceTest do
 
   @moduletag :capture_log
 
-  alias Cadence.Accounts
+  alias Cadence.Platform.Accounts
 
-  alias Cadence.Accounts.{
+  alias Cadence.Platform.Accounts.{
     AttemptLimit,
     Authentication,
     OrganizationInvitationRow,
@@ -20,9 +20,9 @@ defmodule Cadence.AccountsInvitationAcceptanceTest do
     UserRow
   }
 
-  alias Cadence.Organizations
-  alias Cadence.Organizations.Organization
   alias Cadence.Platform.Ids
+  alias Cadence.Platform.Organizations
+  alias Cadence.Platform.Organizations.Organization
 
   @existing_password "existing-password-123"
   @new_password "a-brand-new-password"

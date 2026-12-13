@@ -4,7 +4,7 @@ defmodule CadenceWeb.Console.ChannelAccess do
   the channel stop streaming when the person's access ends:
 
   - `watch/1` (called by a channel when its join succeeds) subscribes it to the person's access
-    changes (`Cadence.Accounts.AccessEvents`: membership removed, role changed, account
+    changes (`Cadence.Platform.Accounts.AccessEvents`: membership removed, role changed, account
     deactivated) and, for a platform admin in admin mode, schedules a re-check for when admin mode
     lapses.
   - `handle_changed/2` answers those messages (and a `command_group` push): it re-authorizes the
@@ -13,7 +13,7 @@ defmodule CadenceWeb.Console.ChannelAccess do
     operate it. The client sees the channel close, and its rejoin goes through the join check.
   """
 
-  alias Cadence.Accounts.AccessEvents
+  alias Cadence.Platform.Accounts.AccessEvents
   alias CadenceWeb.Console.Access
 
   @spec watch(Phoenix.Socket.t()) :: Phoenix.Socket.t()

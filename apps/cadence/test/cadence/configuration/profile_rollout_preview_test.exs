@@ -17,7 +17,7 @@ defmodule Cadence.Configuration.ProfileRolloutPreviewTest do
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.MissionModels
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.Repo
   alias Cadence.SpacecraftStore
 
@@ -28,7 +28,7 @@ defmodule Cadence.Configuration.ProfileRolloutPreviewTest do
     mid = "mission-rollout-#{label}"
     {first, revision, _endpoint} = Fixtures.setup_imported_mission!(org, mid, revision_options)
 
-    {:ok, mission} = Cadence.Missions.fetch_mission(org, mid)
+    {:ok, mission} = Missions.fetch_mission(org, mid)
     scope = Fixtures.user_scope(org, "operator")
     policy = ActivationPolicy.load(org, mid)
 

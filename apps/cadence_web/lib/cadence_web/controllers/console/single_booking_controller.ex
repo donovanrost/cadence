@@ -9,8 +9,8 @@ defmodule CadenceWeb.Console.SingleBookingController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Accounts.MemberNames
   alias Cadence.Contacts.SingleBookings
+  alias Cadence.Platform.Accounts.MemberNames
   alias Cadence.Reads.{Passes, PassGeometry, PassListenerOverlap}
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 

@@ -1,18 +1,20 @@
 defmodule CadenceWeb.Console.ContactRuntimeAPITest do
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Auth.ServiceIdentity
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.ServiceIdentity
+  alias Cadence.Platform.Organizations
   alias Cadence.SourceEndpoints
   alias CadenceWeb.{MissionReadModelFixtures, TestFixtures}
 
   setup %{conn: conn} do
     fixture = MissionReadModelFixtures.bootstrap(conn)
-    {:ok, organization} = Cadence.Organizations.fetch_organization(fixture.organization_id)
+    {:ok, organization} = Organizations.fetch_organization(fixture.organization_id)
     admin = TestFixtures.persist_user!()
     TestFixtures.grant_membership!(admin, organization, role: :organization_admin)
 
     {:ok, %{api_token: service_token}} =
-      Cadence.Auth.issue_service_identity(
+      Auth.issue_service_identity(
         ServiceIdentity.new(%{
           service_identity_id: "runtime-simulator-service",
           organization_id: fixture.organization_id,

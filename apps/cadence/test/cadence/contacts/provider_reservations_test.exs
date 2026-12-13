@@ -3,12 +3,12 @@ defmodule Cadence.Contacts.ProviderReservationsTest do
 
   alias Cadence.Management.Transports
 
-  alias Cadence.Auth.{Scope, ServiceIdentity}
   alias Cadence.Comms.Transport
   alias Cadence.Contacts.{PathTemplate, ProviderReservations}
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.GroundNetworks
   alias Cadence.GroundNetworks.MissionProvider
+  alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
 
   setup do
     suffix = System.unique_integer([:positive])

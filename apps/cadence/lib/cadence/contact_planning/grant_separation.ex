@@ -12,10 +12,11 @@ defmodule Cadence.ContactPlanning.GrantSeparation do
 
   import Ecto.Query
 
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.ContactPlanning.AutomationGrant
   alias Cadence.Governance.{Accountability, ActivationPolicy}
   alias Cadence.Management.Contacts.Store.AutomationGrantRow
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Repo
 
   @doc "The deciding person's id, if they're an org admin (#283: person-only)."
@@ -185,7 +186,7 @@ defmodule Cadence.ContactPlanning.GrantSeparation do
   defp grantee(scope, grant) do
     name =
       scope.organization_id
-      |> Cadence.Auth.service_identity_names([grant.service_identity_id])
+      |> Auth.service_identity_names([grant.service_identity_id])
       |> Map.get(grant.service_identity_id)
 
     %{id: grant.service_identity_id, name: name}

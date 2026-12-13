@@ -3,7 +3,7 @@ defmodule Cadence.Runtime.PreparedSendReconciliationTest do
   alias Cadence.CommandReviewFixtures
   alias Cadence.Platform.Ids
 
-  alias Cadence.Auth.{Scope, ServiceIdentity}
+  alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
 
   alias Cadence.Commanding.{
     CommandQueueEntryRow,

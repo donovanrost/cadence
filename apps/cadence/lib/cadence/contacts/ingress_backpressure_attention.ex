@@ -25,9 +25,9 @@ defmodule Cadence.Contacts.IngressBackpressureAttention do
 
   import Ecto.Query
 
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Contacts.{ContactStore, JournalReclaim, RealizedContact}
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Repo
   alias Cadence.Runtime.Ingress, as: RuntimeIngress
 

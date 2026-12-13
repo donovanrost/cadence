@@ -1,8 +1,15 @@
 defmodule Cadence.ConfigurationFixtures do
   @moduledoc "Missions, member scopes and governance settings for change-set tests."
 
-  alias Cadence.Accounts.{OrganizationMembership, OrganizationMembershipRow, User, UserRow}
-  alias Cadence.Auth.Scope
+  alias Cadence.Platform.Accounts.{
+    OrganizationMembership,
+    OrganizationMembershipRow,
+    User,
+    UserRow
+  }
+
+  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Organizations
   alias Cadence.Platform.Repo
 
   @doc "Persists an organization + mission and returns their ids."
@@ -43,7 +50,7 @@ defmodule Cadence.ConfigurationFixtures do
   end
 
   defp persist_member(organization_id, user, membership) do
-    case Cadence.Organizations.fetch_organization(organization_id) do
+    case Organizations.fetch_organization(organization_id) do
       {:ok, _organization} ->
         Repo.insert!(UserRow.changeset(user))
         Repo.insert!(OrganizationMembershipRow.changeset(membership))

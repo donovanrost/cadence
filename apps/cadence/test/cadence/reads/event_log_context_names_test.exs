@@ -5,10 +5,17 @@ defmodule Cadence.Reads.EventLogContextNamesTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Accounts.{OrganizationMembership, OrganizationMembershipRow, User, UserRow}
-  alias Cadence.Auth
-  alias Cadence.Auth.{Scope, ServiceIdentity}
   alias Cadence.MissionEvents.Entry
+
+  alias Cadence.Platform.Accounts.{
+    OrganizationMembership,
+    OrganizationMembershipRow,
+    User,
+    UserRow
+  }
+
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
   alias Cadence.Reads.EventLog.Context
   alias Cadence.Reads.EventSentences
 

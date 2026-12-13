@@ -1,10 +1,10 @@
 defmodule Cadence.Governance.ScopedSettingsTest do
   use Cadence.DataCase, async: false
-  alias Cadence.Accounts.{OrganizationMembership, User}
   alias Cadence.ApplicationDispatch.BindingSet
-  alias Cadence.Auth.Scope
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.{Activations, PassReviewSettingsSection}
+  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.{PassReviewSettings, ScopedReadUpdates, ScopedSettings}
 
   setup do

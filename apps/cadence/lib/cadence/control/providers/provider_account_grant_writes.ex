@@ -8,8 +8,8 @@ defmodule Cadence.Control.Providers.ProviderAccountGrantWrites do
   Org admins only (`:manage_provider_accounts`, checked by the domain writes).
   """
 
-  alias Cadence.Auth.Scope
   alias Cadence.Control.Providers, as: ControlProviders
+  alias Cadence.Platform.Auth.Scope
 
   alias Cadence.GroundNetworks.{
     ProviderAccountGrant,

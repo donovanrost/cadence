@@ -17,12 +17,12 @@ defmodule Cadence.Control.Activations.Resume do
   `:activation_request_not_found`, `:forbidden`; otherwise `execute/2`'s own result.
   """
 
-  alias Cadence.Auth.Scope
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Activations.ExecutionLock
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.OperationalEvents
   alias Cadence.OperationalEvents.Event
+  alias Cadence.Platform.Auth.Scope
 
   @stalled_after_ms 10 * 60_000
 

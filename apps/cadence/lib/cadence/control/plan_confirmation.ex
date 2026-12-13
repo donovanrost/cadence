@@ -6,12 +6,12 @@ defmodule Cadence.Control.PlanConfirmation do
   say which passes wait on which provider instead of guessing from reservation states.
   """
 
-  alias Cadence.Accounts.ActorRef
   alias Cadence.ContactPlanning.ContactPlanExecutions
   alias Cadence.Contacts.ProviderReservations
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.GroundNetworks.MissionProviders
   alias Cadence.Management.Contacts, as: ManagementContacts
+  alias Cadence.Platform.Accounts.ActorRef
 
   # No resolvers looked up: everyone reads unnamed (ActorRef.names/2's shape).
   @no_names %{users: %{}, user_ids: MapSet.new(), services: %{}, service_ids: MapSet.new()}

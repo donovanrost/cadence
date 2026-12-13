@@ -3,8 +3,8 @@ defmodule Cadence.Applications.SpacecraftConfiguration.Drafts do
 
   alias Cadence.Applications.ConfigurationLock
 
-  alias Cadence.Auth.Policy
-  alias Cadence.Auth.Scope
+  alias Cadence.Platform.Auth.Policy
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.ScopedReadUpdates
 
@@ -17,7 +17,7 @@ defmodule Cadence.Applications.SpacecraftConfiguration.Drafts do
 
   alias Cadence.Catalog
   alias Cadence.Catalog.CompositionPins
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
   alias Cadence.SpacecraftStore
 
   @doc """

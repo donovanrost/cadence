@@ -10,9 +10,9 @@ defmodule Cadence.ContactPlanning.GrantSuspensionTest do
 
   import Ecto.Query
 
-  alias Cadence.Auth
-  alias Cadence.Auth.ServiceIdentity
   alias Cadence.AutomationGrantFixtures, as: F
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.ServiceIdentity
 
   alias Cadence.ContactPlanning.{
     AutomationGrantDecisions,

@@ -2,10 +2,11 @@ defmodule CadenceWeb.Console.ContactQueueAPITest do
   @moduledoc "BACKLOG §8 / U11 + U35: missed_pass and station rows in Now's action queue."
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.{Accounts, CommandGroupFixtures}
-  alias Cadence.Auth.Scope
+  alias Cadence.CommandGroupFixtures
   alias Cadence.Comms.{GroundStation, GroundStationStore, StationAvailability}
   alias Cadence.Contacts.PassResults.Row
+  alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 

@@ -28,7 +28,7 @@ defmodule Cadence.Contacts.ProviderReservationReconciler do
     ProviderError
   }
 
-  alias Cadence.Organizations
+  alias Cadence.Platform.Organizations
   alias Cadence.Platform.Persistence.JsonDocument
 
   @default_poll_interval_ms 5_000

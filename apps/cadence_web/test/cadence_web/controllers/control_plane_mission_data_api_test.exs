@@ -7,10 +7,11 @@ defmodule CadenceWeb.ControlPlaneMissionDataApiTest do
   import CadenceWeb.MissionReadModelFixtures
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet, CapabilityInstance}
-  alias Cadence.Auth.ServiceIdentity
-  alias Cadence.Organizations.Organization
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.Organizations.Organization
   alias Cadence.Runtime.MissionModelPlanDecoder
   alias CadenceWeb.TestFixtures
 
@@ -166,7 +167,7 @@ defmodule CadenceWeb.ControlPlaneMissionDataApiTest do
   defp import_catalog!(conn, tmp_dir, organization_id, mission_id, file_name, yaml) do
     # /api/v1 admits a mission-pinned service only; the bootstrap identity spans the organization.
     {:ok, %{api_token: api_token}} =
-      Cadence.Auth.issue_service_identity(
+      Auth.issue_service_identity(
         ServiceIdentity.new(%{
           service_identity_id: "svc-catalog-import-#{System.unique_integer([:positive])}",
           organization_id: organization_id,
@@ -174,10 +175,10 @@ defmodule CadenceWeb.ControlPlaneMissionDataApiTest do
           display_name: "Catalog import pipeline",
           capabilities: [:mission_admin]
         }),
-        %Cadence.Auth.Scope{
+        %Cadence.Platform.Auth.Scope{
           actor_kind: :user,
           organization_id: organization_id,
-          user: %Cadence.Accounts.User{user_id: "user-service-issuer"}
+          user: %Cadence.Platform.Accounts.User{user_id: "user-service-issuer"}
         }
       )
 

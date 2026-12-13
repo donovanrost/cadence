@@ -2,6 +2,7 @@ defmodule Cadence.Reads.MissionEventsTest do
   use Cadence.DataCase, async: true
 
   alias Cadence.Activations.BindingSetActivationRow
+  alias Cadence.Platform.Missions
 
   alias Cadence.ApplicationDispatch.{
     BindingRule,
@@ -105,7 +106,7 @@ defmodule Cadence.Reads.MissionEventsTest do
     assert {1, _rows} = delete_mission_events(mission_id)
     assert {1, _rows} = delete_binding_set_activations(mission_id)
 
-    assert {:ok, _mission} = Cadence.Missions.fetch_mission(organization_id, mission_id)
+    assert {:ok, _mission} = Missions.fetch_mission(organization_id, mission_id)
     assert {:ok, 1} = MissionEvents.rebuild(mission_id)
 
     [rebuilt_event] =

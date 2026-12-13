@@ -12,7 +12,7 @@ defmodule Cadence.Management.ConsoleSettings do
   Writes go through the section's own provider, which validates.
   """
 
-  alias Cadence.Auth.{Scope, SettingsAccess}
+  alias Cadence.Platform.Auth.{Scope, SettingsAccess}
 
   alias Cadence.Management.{
     ApprovalSettingAccess,

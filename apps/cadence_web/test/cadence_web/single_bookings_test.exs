@@ -2,10 +2,10 @@ defmodule CadenceWeb.SingleBookingsTest do
   @moduledoc "Book a pass outside a plan, through Contacts.SingleBookings (L15, DECISIONS #78)."
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Auth.Scope
   alias Cadence.ContactPlanning.OpportunityCapability
   alias Cadence.Contacts.{ProviderReservations, SingleBookings}
   alias Cadence.ContactScheduleFixtures, as: Fixtures
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.TestSupport.FakeProviderClient

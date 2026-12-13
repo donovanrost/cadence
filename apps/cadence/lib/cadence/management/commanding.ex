@@ -11,10 +11,12 @@ defmodule Cadence.Management.Commanding do
     RequestStore
   }
 
+  alias Cadence.Platform.Auth.Scope
+
   alias Cadence.Management.Commanding.ReviewAccess
 
   @doc "`command.request` / `command.approve` from the enforcing review policy (DECISIONS #38)."
-  @spec capabilities(Cadence.Auth.Scope.t()) :: [binary()]
+  @spec capabilities(Scope.t()) :: [binary()]
   defdelegate capabilities(scope), to: ReviewAccess
 
   @doc "The fresh scope and mission when the scope's user may author, request or review commands."

@@ -2,8 +2,8 @@ defmodule Cadence.ContactPlanning.TargetedTemplatesTest do
   @moduledoc "CP3: templates that target a profile, a plane or a list (DECISIONS #37)."
   use Cadence.DataCase, async: false
 
-  alias Cadence.Accounts.{OrganizationMembership, User}
-  alias Cadence.Auth.Scope
+  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
+  alias Cadence.Platform.Auth.Scope
 
   alias Cadence.ContactPlanning.{
     ContactRequirements,

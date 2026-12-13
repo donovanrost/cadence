@@ -1,6 +1,6 @@
 defmodule Cadence.Test.AdministrationInvitationDeliveryProbe do
   @moduledoc false
-  @behaviour Cadence.Accounts.InvitationDelivery
+  @behaviour Cadence.Platform.Accounts.InvitationDelivery
   def deliver(invitation, organization, token) do
     send(
       self(),

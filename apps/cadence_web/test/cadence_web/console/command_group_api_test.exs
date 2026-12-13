@@ -2,6 +2,7 @@ defmodule CadenceWeb.Console.CommandGroupAPITest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.{CommandAuthoringFixtures, ExactCommandAuthoringFixtures}
+  alias Cadence.Platform.Organizations
   alias Cadence.Reads.CommandGroups
   alias CadenceWeb.Console.CommandGroupJSON
   alias CadenceWeb.TestFixtures
@@ -273,7 +274,7 @@ defmodule CadenceWeb.Console.CommandGroupAPITest do
 
   test "a plain member submits a small group and it's queued; another member GOes a hazardous one (#62)",
        c do
-    org = Cadence.Organizations.fetch_organization(c.mission.organization_id) |> elem(1)
+    org = Organizations.fetch_organization(c.mission.organization_id) |> elem(1)
     member = TestFixtures.persist_user!(display_name: "Plain Member")
     second = TestFixtures.persist_user!(display_name: "Second Member")
     TestFixtures.grant_membership!(member, org, role: :member)

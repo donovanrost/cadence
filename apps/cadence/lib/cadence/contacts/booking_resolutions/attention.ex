@@ -7,9 +7,9 @@ defmodule Cadence.Contacts.BookingResolutions.Attention do
 
   import Ecto.Query
 
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Contacts.BookingResolutions
   alias Cadence.Contacts.BookingResolutions.Row
+  alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Repo
 
   @source "pass_resolution"

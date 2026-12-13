@@ -1,7 +1,7 @@
 defmodule Cadence.Contacts.ScheduleCancellations do
   @moduledoc "Cancellation bound to the exact reviewed reservation before the provider mutation."
-  alias Cadence.Auth.Scope
   alias Cadence.Contacts.ProviderBooking
+  alias Cadence.Platform.Auth.Scope
 
   @keys ~w(contract_version organization_id mission_id reservation_id provider_revision lifecycle_state provider_contact_ref)
   def execute(%Scope{} = scope, mission, params) do

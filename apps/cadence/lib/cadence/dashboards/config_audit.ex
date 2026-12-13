@@ -7,9 +7,9 @@ defmodule Cadence.Dashboards.ConfigAudit do
   ("Deleted playlist Ops wall", "Retired library widget Battery tile").
   """
 
-  alias Cadence.Auth.Scope
   alias Cadence.OperationalEvents
   alias Cadence.OperationalEvents.Event
+  alias Cadence.Platform.Auth.Scope
 
   @actions %{
     playlist_created: {"Created", "playlist"},

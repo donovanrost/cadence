@@ -13,12 +13,12 @@ defmodule Cadence.Reads.PassContactFields do
   and uplink-dropped contacts skipped) and `window_moves` (the provider's moves, newest first), and U50's `second_connections_refused`.
   """
 
-  alias Cadence.Accounts.MemberNames
   alias Cadence.Commanding
   alias Cadence.Comms.StationRefs
   alias Cadence.Contacts.{ContactAction, ListenerRefusalAttention, OpenContacts, PassContacts}
   alias Cadence.Contacts.UplinkPasses
   alias Cadence.Control.UplinkReadiness.Groups
+  alias Cadence.Platform.Accounts.MemberNames
   alias Cadence.Reads.{PassBooking, PassIncompleteAtEnd, PassScidMismatch, PassTelemetryStored}
 
   @terminal [:canceled, :completed, :expired]

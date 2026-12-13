@@ -1,8 +1,8 @@
 defmodule Cadence.GroundNetworks.ProviderAccountOperations do
   @moduledoc "Scoped provider-account effects and observed-version admission."
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Control.Providers, as: ControlProviders
   alias Cadence.GroundNetworks.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
+  alias Cadence.Platform.Auth.{Policy, Scope}
 
   @actions ~w(validate_provider_account rotate_provider_credential revoke_provider_credential grant_provider_account_mission revoke_provider_account_mission)
 

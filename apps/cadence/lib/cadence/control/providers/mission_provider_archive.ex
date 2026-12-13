@@ -1,8 +1,8 @@
 defmodule Cadence.Control.Providers.MissionProviderArchive do
   @moduledoc "Archives a mission provider and deals with its Cadence reservations atomically."
 
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Contacts.ProviderArchiveReservations
+  alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.GroundNetworks.{
     EphemerisStates,

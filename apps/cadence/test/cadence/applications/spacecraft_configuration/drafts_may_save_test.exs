@@ -6,8 +6,8 @@ defmodule Cadence.Applications.SpacecraftConfiguration.DraftsMaySaveTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Applications.SpacecraftConfiguration.Drafts
-  alias Cadence.Auth.Scope
   alias Cadence.CommandReviewFixtures
+  alias Cadence.Platform.Auth.Scope
 
   test "a member who may operate the mission may save; another mission's scope or no person may not" do
     c = CommandReviewFixtures.scope!()

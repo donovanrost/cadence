@@ -22,6 +22,7 @@ defmodule Cadence.Governance.BindingSetStorageMeasureTest do
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
+  alias Cadence.Platform.Missions
 
   @tables ~w(governed_binding_sets governed_capability_instances governed_binding_rules
              governed_binding_artifacts governed_binding_set_members)
@@ -43,7 +44,7 @@ defmodule Cadence.Governance.BindingSetStorageMeasureTest do
       {first, revision, _endpoint} =
         Fixtures.setup_imported_mission!(org, mid, yaml: Fixtures.dev_sized_yaml())
 
-      {:ok, mission} = Cadence.Missions.fetch_mission(org, mid)
+      {:ok, mission} = Missions.fetch_mission(org, mid)
       scope = Fixtures.user_scope(org, "operator")
       policy = ActivationPolicy.load(org, mid)
 

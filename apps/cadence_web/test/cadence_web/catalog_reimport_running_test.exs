@@ -5,8 +5,8 @@ defmodule CadenceWeb.CatalogReimportRunningTest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Auth.Scope
   alias Cadence.Catalog.Reimport
+  alias Cadence.Platform.Auth.Scope
   alias CadenceWeb.TestFixtures
 
   setup do

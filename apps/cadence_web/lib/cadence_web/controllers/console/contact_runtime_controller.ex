@@ -3,7 +3,7 @@ defmodule CadenceWeb.Console.ContactRuntimeController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Auth.Policy
+  alias Cadence.Platform.Auth.Policy
   alias Cadence.Runtime
   alias CadenceWeb.Console.{ContactRuntimeJSON, Problem}
 

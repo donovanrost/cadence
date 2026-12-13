@@ -7,10 +7,10 @@ defmodule Cadence.Management.ApprovalSettingAccessTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Accounts.{OrganizationMembership, User}
-  alias Cadence.Auth.Scope
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.ApprovalSettingAccess
+  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
+  alias Cadence.Platform.Auth.Scope
 
   @values ["direct", "independent"]
 

@@ -17,8 +17,8 @@ defmodule Cadence.Reads.CommsDirectory do
     TransportStore
   }
 
-  alias Cadence.Auth.Scope
   alias Cadence.Configuration.Kinds
+  alias Cadence.Platform.Auth.Scope
 
   alias Cadence.GroundNetworks.{
     EphemerisStates,
@@ -76,7 +76,7 @@ defmodule Cadence.Reads.CommsDirectory do
   (organization admins can). Status fields are the provider's own: lifecycle
   plus the last validation and sync times; nothing is inferred.
   """
-  @spec providers(Cadence.Auth.Scope.t(), binary()) :: [map()]
+  @spec providers(Scope.t(), binary()) :: [map()]
   def providers(scope, mission_id) do
     organization_id = scope.organization_id
 

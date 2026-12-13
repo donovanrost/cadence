@@ -16,12 +16,13 @@ defmodule Cadence.Configuration.CompositionPinsApplyTest do
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.MissionModels.Compositions
+  alias Cadence.Platform.Missions
 
   setup do
     org = "org-pins-apply-#{System.unique_integer([:positive])}"
     mid = "mission-pins-apply-#{System.unique_integer([:positive])}"
     {craft, revision, _endpoint} = Fixtures.setup_imported_mission!(org, mid)
-    {:ok, mission} = Cadence.Missions.fetch_mission(org, mid)
+    {:ok, mission} = Missions.fetch_mission(org, mid)
     author = Fixtures.user_scope(org, "author")
     reviewer = Fixtures.user_scope(org, "reviewer")
 

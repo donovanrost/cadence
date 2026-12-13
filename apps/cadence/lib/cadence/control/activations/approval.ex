@@ -9,14 +9,14 @@ defmodule Cadence.Control.Activations.Approval do
   """
   alias Cadence.Applications.ConfigurationLock
   alias Cadence.Applications.SpacecraftConfiguration.Authors
-  alias Cadence.Auth.Scope
   alias Cadence.Catalog.FleetSnapshot
   alias Cadence.Control.Activations.Preflight
   alias Cadence.Governance.Accountability
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.MissionModels
-  alias Cadence.Missions
+  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Missions
 
   @doc """
   Approves `request_id` only if its apply could run (`preflight/2`); otherwise nothing is recorded

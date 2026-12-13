@@ -2,9 +2,10 @@ defmodule CadenceWeb.Console.ServiceIdentityAPITest do
   @moduledoc "Service identity create / rotate / revoke (O6): the token is shown once."
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Accounts.PlatformDirectory
-  alias Cadence.Auth
-  alias Cadence.Auth.ServiceAccountability
+  alias Cadence.Platform.Accounts.PlatformDirectory
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.ServiceAccountability
+  alias Cadence.Platform.Organizations
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -103,7 +104,7 @@ defmodule CadenceWeb.Console.ServiceIdentityAPITest do
   test "create and rotate record who did them; an org admin records accountable people", c do
     org_id = c.mission.organization_id
     second_admin = TestFixtures.persist_user!(display_name: "Bo Admin")
-    {:ok, org} = Cadence.Organizations.fetch_organization(org_id)
+    {:ok, org} = Organizations.fetch_organization(org_id)
     TestFixtures.grant_membership!(second_admin, org, role: :organization_admin)
 
     body = %{
