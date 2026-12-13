@@ -11,10 +11,8 @@ defmodule Cadence.Reads.CatalogOverview do
 
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.{Artifact, ImportRun, Revision}
-  alias Cadence.Management.Catalog.CompositionPins
+  alias Cadence.Management.Catalog.Contracts.{Artifact, ImportRun, Revision}
   alias Cadence.Management.MissionModels
-  alias Cadence.Management.MissionModels.CompositionViews
   alias Cadence.Reads.Catalog.{Requesters, RevisionBase}
   alias Cadence.Reads.CatalogDiff
 
@@ -155,7 +153,7 @@ defmodule Cadence.Reads.CatalogOverview do
   defp with_model_status(revisions, organization_id, mission_id) do
     ids = revisions |> Enum.map(& &1.model_revision_id) |> Enum.reject(&is_nil/1) |> Enum.uniq()
     statuses = MissionModels.revision_statuses(organization_id, mission_id, ids)
-    compositions = CompositionViews.ids_for_revisions(organization_id, mission_id, ids)
+    compositions = MissionModels.composition_ids(organization_id, mission_id, ids)
 
     Enum.map(revisions, fn %{model_revision_id: id} = revision ->
       Map.merge(revision, %{
@@ -319,7 +317,7 @@ defmodule Cadence.Reads.CatalogOverview do
   end
 
   defp composition_id(organization_id, mission_id, %Revision{catalog_revision_id: id}) do
-    case CompositionPins.for_catalog_revision(organization_id, mission_id, id) do
+    case Catalog.composition_of_catalog_revision(organization_id, mission_id, id) do
       {:ok, composition_id} -> composition_id
       {:error, :none} -> nil
     end

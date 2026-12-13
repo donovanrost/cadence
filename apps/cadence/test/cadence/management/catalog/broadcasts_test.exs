@@ -6,7 +6,8 @@ defmodule Cadence.Management.Catalog.BroadcastsTest do
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.Catalog.Registry
-  alias Cadence.Management.Catalog.{Artifact, Events}
+  alias Cadence.Management.Catalog.Contracts.Artifact
+  alias Cadence.Management.Catalog.Events
   alias Cadence.TestSupport.CatalogTestActor
 
   @organization_id "org-broadcasts"

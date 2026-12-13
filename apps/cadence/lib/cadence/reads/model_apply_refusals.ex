@@ -8,12 +8,12 @@ defmodule Cadence.Reads.ModelApplyRefusals do
     * `mission_model_comparison_failed`: "Not applied: catalog rev 4's comparison didn't pass."
   """
 
-  alias Cadence.Management.Catalog.ModelRevisions
+  alias Cadence.Management.Catalog
 
   @spec numbers(binary() | nil, binary() | nil, [binary()]) :: %{binary() => integer() | nil}
   def numbers(organization_id, mission_id, revision_ids)
       when is_binary(organization_id) and is_binary(mission_id) do
-    found = ModelRevisions.for_models(organization_id, mission_id, revision_ids)
+    found = Catalog.catalogs_of_model_revisions(organization_id, mission_id, revision_ids)
     Map.new(revision_ids, &{&1, get_in(found, [&1, :number])})
   end
 

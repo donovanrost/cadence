@@ -93,7 +93,7 @@ config :cadence,
   # spacecraft kinds have no compile-time edge to the catalog context.
   catalog_revisions: Cadence.Management.Catalog,
   # A catalog revision's APIDs, for profile/override handled_apids (L22), configured likewise.
-  catalog_apids: Cadence.Management.MissionModels.CatalogApids,
+  catalog_apids: Cadence.Management.CatalogApids,
   # D3's composition pin rules (#544) for the profile and override kinds, configured likewise.
   composition_pins: Cadence.Management.MissionModels.CompositionPin,
   # The withdrawal behind a :withdrawn pin, named by C1 (E2, #546), configured likewise.

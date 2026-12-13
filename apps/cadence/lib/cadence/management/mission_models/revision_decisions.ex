@@ -24,7 +24,8 @@ defmodule Cadence.Management.MissionModels.RevisionDecisions do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Catalog.MissionModel.Revision
-  alias Cadence.Management.Governance.{Accountability, ActivationPolicy, DecisionRecord}
+  alias Cadence.Management.{Accountability, ActivationPolicy}
+  alias Cadence.Management.Governance.DecisionRecord
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 

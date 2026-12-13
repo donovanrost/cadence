@@ -14,7 +14,8 @@ defmodule Cadence.Management.MissionModels.ReimportSeparationTest do
 
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.{Actor, ImportRunRow, Reimport}
+  alias Cadence.Management.Catalog.{Actor, ImportRunRow}
+  alias Cadence.Management.CatalogReimport
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.Comparison
   alias Cadence.MissionModelFixtures
@@ -124,7 +125,7 @@ defmodule Cadence.Management.MissionModels.ReimportSeparationTest do
 
   defp reimport!(scope, c) do
     assert {:ok, %{"import_run_id" => run_id}} =
-             Reimport.execute(scope, c.mid, c.revision.artifact_id)
+             CatalogReimport.execute(scope, c.mid, c.revision.artifact_id)
 
     assert {:ok, %{status: :completed} = run} = Catalog.execute_enqueued_run(run_id)
     orphan = run.result_document["mission_model"]["revision_id"]

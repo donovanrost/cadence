@@ -5,7 +5,7 @@ defmodule Cadence.Control.ActivationGenerations.Receipts do
 
   alias Cadence.Control.ActivationGenerations.BindingSetActivationRow
   alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
-  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.FleetSnapshot
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
 

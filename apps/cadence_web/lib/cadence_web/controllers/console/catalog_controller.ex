@@ -7,7 +7,8 @@ defmodule CadenceWeb.Console.CatalogController do
   use CadenceWeb, :controller
 
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.{Artifact, Reimport, Upload}
+  alias Cadence.Management.Catalog.Contracts.Artifact
+  alias Cadence.Management.{CatalogReimport, CatalogUpload}
 
   alias Cadence.Reads.{
     CatalogApids,
@@ -111,7 +112,7 @@ defmodule CadenceWeb.Console.CatalogController do
   @doc "K2 (L18): import the stored file again; refused while a run on it is still going."
   def reimport(conn, %{"artifact_id" => artifact_id}) do
     # The running-import refusal lives in Reimport, so every path gets it (host-action sweep).
-    case Reimport.execute(conn.assigns.current_scope, mission_id(conn), artifact_id) do
+    case CatalogReimport.execute(conn.assigns.current_scope, mission_id(conn), artifact_id) do
       {:ok, %{"import_run_id" => run_id}} ->
         conn |> put_status(:accepted) |> json(%{data: %{import_run: %{id: run_id}}})
 
@@ -151,7 +152,8 @@ defmodule CadenceWeb.Console.CatalogController do
   # Importing is any mission operator: it yields a candidate revision that only an organization
   # admin can approve (`:approve_mission_model`), so the human decision sits at the approval
   # (#1160). `catalog.import` comes from the check the upload and reimport make (`Upload.authorize/2`).
-  defp permissions(conn), do: Upload.permissions(conn.assigns.current_scope, mission_id(conn))
+  defp permissions(conn),
+    do: CatalogUpload.permissions(conn.assigns.current_scope, mission_id(conn))
 
   defp org_id(conn), do: conn.assigns.current_scope.organization_id
   defp mission_id(conn), do: conn.assigns.current_mission.mission_id

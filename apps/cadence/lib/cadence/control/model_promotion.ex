@@ -15,12 +15,11 @@ defmodule Cadence.Control.ModelPromotion do
     WithdrawnPins
   }
 
-  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.FleetSnapshot
 
   alias Cadence.Catalog.MissionModel.{Revision, RuntimePlan}
   alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Management.MissionModels
-  alias Cadence.Management.MissionModels.Comparison
   alias Cadence.Platform.Auth.Contracts.Scope
 
   @targets [:telemetry, :algorithm, :monitoring, :command]
@@ -60,7 +59,8 @@ defmodule Cadence.Control.ModelPromotion do
 
         with comparison_id when is_binary(comparison_id) and comparison_id != "" <-
                value(comparison_ref, :comparison_report_id),
-             {:ok, comparison} <- Comparison.fetch(organization_id, mission_id, comparison_id),
+             {:ok, comparison} <-
+               MissionModels.fetch_comparison(organization_id, mission_id, comparison_id),
              :ok <- exact_value(comparison["status"], "passed", :comparison_status),
              :ok <-
                exact_value(

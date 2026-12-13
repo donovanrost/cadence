@@ -20,16 +20,10 @@ defmodule Cadence.Control.ModelPromotion.WithdrawnPins do
   """
 
   alias Cadence.Control.ActivationGenerations
-  alias Cadence.Management.Catalog.FleetSnapshot
-  alias Cadence.Management.Catalog.ModelRevisions
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.MissionModels
   alias Cadence.Platform.Accounts.Contracts.ActorRef
-
-  alias Cadence.Management.MissionModels.{
-    CompositionViews,
-    RevisionDecisions,
-    Selection
-  }
 
   @type pin :: %{
           composition_id: binary() | nil,
@@ -52,7 +46,7 @@ defmodule Cadence.Control.ModelPromotion.WithdrawnPins do
     bases = bases(organization_id, mission_id, running)
 
     withdrawn =
-      RevisionDecisions.withdrawals(
+      MissionModels.revision_withdrawals(
         organization_id,
         mission_id,
         bases |> Map.values() |> Enum.uniq()
@@ -62,7 +56,7 @@ defmodule Cadence.Control.ModelPromotion.WithdrawnPins do
       %{}
     else
       compositions =
-        CompositionViews.ids_for_revisions(organization_id, mission_id, Map.keys(withdrawn))
+        MissionModels.composition_ids(organization_id, mission_id, Map.keys(withdrawn))
 
       names = ActorRef.names(organization_id, withdrawn |> Map.values() |> Enum.map(& &1.actor))
 
@@ -112,7 +106,7 @@ defmodule Cadence.Control.ModelPromotion.WithdrawnPins do
       bases = bases(organization_id, mission_id, running)
 
       withdrawn =
-        RevisionDecisions.withdrawals(
+        MissionModels.revision_withdrawals(
           organization_id,
           mission_id,
           bases |> Map.values() |> Enum.uniq()
@@ -164,11 +158,14 @@ defmodule Cadence.Control.ModelPromotion.WithdrawnPins do
     earlier =
       for composition <- pins |> Map.values() |> Enum.map(& &1.composition_id) |> Enum.uniq(),
           is_binary(composition),
-          {:ok, revision} <- [Selection.select(organization_id, mission_id, composition)],
+          {:ok, revision} <- [
+            MissionModels.select_revision(organization_id, mission_id, composition)
+          ],
           into: %{},
           do: {composition, revision}
 
-    catalogs = ModelRevisions.for_models(organization_id, mission_id, Map.values(earlier))
+    catalogs =
+      Catalog.catalogs_of_model_revisions(organization_id, mission_id, Map.values(earlier))
 
     Map.new(pins, fn {id, pin} ->
       revision = Map.get(earlier, pin.composition_id)
@@ -197,7 +194,7 @@ defmodule Cadence.Control.ModelPromotion.WithdrawnPins do
   `{kind, id, name}` by #146's rule C1 (`Accounts.ActorRef`: a member by their current name, never
   a stored name or an email), with `names` from `ActorRef.names/2` over the records' actors.
   """
-  @spec decision(RevisionDecisions.withdrawal(), ActorRef.names()) :: map()
+  @spec decision(MissionModels.revision_withdrawal(), ActorRef.names()) :: map()
   def decision(%{} = record, names) do
     %{
       revision_id: record.revision_id,
@@ -216,10 +213,10 @@ defmodule Cadence.Control.ModelPromotion.WithdrawnPins do
   def composition_decision(organization_id, mission_id, composition_id) do
     with %{revision_id: revision_id} <-
            organization_id
-           |> Selection.ranked(mission_id, composition_id)
+           |> MissionModels.ranked_revisions(mission_id, composition_id)
            |> Enum.find(&(&1.status == "withdrawn")),
          %{} = record <-
-           RevisionDecisions.withdrawal(organization_id, mission_id, revision_id) do
+           MissionModels.revision_withdrawal(organization_id, mission_id, revision_id) do
       decision(record, ActorRef.names(organization_id, [record.actor]))
     else
       _none -> nil

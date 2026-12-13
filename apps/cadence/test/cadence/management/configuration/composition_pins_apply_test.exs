@@ -11,11 +11,11 @@ defmodule Cadence.Management.Configuration.CompositionPinsApplyTest do
   alias Cadence.Control.Configuration
   alias Cadence.Control.Configuration.Selections
   alias Cadence.Control.SpacecraftConfiguration.Review
+  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Configuration.ChangeSetStore
-  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.MissionModels.Compositions
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Platform.Missions

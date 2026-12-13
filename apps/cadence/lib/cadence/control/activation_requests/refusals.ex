@@ -8,7 +8,8 @@ defmodule Cadence.Control.ActivationRequests.Refusals do
   """
 
   alias Cadence.Control.ActivationExecution.Description
-  alias Cadence.Management.Catalog.{FleetSnapshot, ModelRevisions}
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.Spacecraft
 
   @plain ~w(approved_activation_content_mismatch change_set_activation_stale
@@ -61,7 +62,7 @@ defmodule Cadence.Control.ActivationRequests.Refusals do
       {:mission_model_comparison_failed,
        %{
          catalog_revision:
-           org |> ModelRevisions.for_models(mission, [revision]) |> catalog(revision),
+           org |> Catalog.catalogs_of_model_revisions(mission, [revision]) |> catalog(revision),
          # fe-ops: the report opens on the model revision's approval page.
          mission_model_revision_id: revision,
          comparison_report_id: report
@@ -84,7 +85,7 @@ defmodule Cadence.Control.ActivationRequests.Refusals do
   defp refusal(_reason, _org, _mission, _request), do: nil
 
   defp not_approved(org, mission, ids) do
-    catalogs = ModelRevisions.for_models(org, mission, ids)
+    catalogs = Catalog.catalogs_of_model_revisions(org, mission, ids)
 
     {:mission_model_revision_not_approved,
      %{

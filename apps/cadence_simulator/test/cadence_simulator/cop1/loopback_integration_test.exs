@@ -14,7 +14,7 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.Control.Contacts.RealizedContact
-  alias Cadence.Management.Catalog.Artifact
+  alias Cadence.Management.Catalog.Contracts.Artifact
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding, TransportBinding}
   alias Cadence.Management.SourceEndpoints.SourceEndpoint

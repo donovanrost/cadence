@@ -14,10 +14,10 @@ defmodule Cadence.Control.ActivationAuthorSeparationTest do
   alias Cadence.Platform.Missions
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
+  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Catalog.ConfigurationReviews
-  alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.ConfigurationReviews
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.Platform.Auth

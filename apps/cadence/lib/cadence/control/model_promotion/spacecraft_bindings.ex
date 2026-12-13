@@ -3,10 +3,8 @@ defmodule Cadence.Control.ModelPromotion.SpacecraftBindings do
 
   alias Cadence.Control.ModelPromotion
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.CompositionPins
-  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.MissionModels
-  alias Cadence.Management.MissionModels.Compositions
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft
 
@@ -111,13 +109,13 @@ defmodule Cadence.Control.ModelPromotion.SpacecraftBindings do
   defp catalog_model?(organization_id, mission_id, catalog, revision_id)
        when is_binary(revision_id) do
     with {:ok, composition} <-
-           CompositionPins.for_catalog_revision(
+           Catalog.composition_of_catalog_revision(
              organization_id,
              mission_id,
              catalog.catalog_revision_id
            ),
          {:ok, %{composition_id: ^composition}} <-
-           Compositions.for_revision(organization_id, mission_id, revision_id) do
+           MissionModels.composition_of_revision(organization_id, mission_id, revision_id) do
       true
     else
       _other -> false

@@ -11,11 +11,11 @@ defmodule CadenceWeb.Console.ActivationAuthorRefusalAPITest do
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Control.ActivationRequests.Refusals
   alias Cadence.Control.SpacecraftConfiguration.Review
+  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: CatalogFixtures
   alias Cadence.Management.Governance
-  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.Contracts.Scope

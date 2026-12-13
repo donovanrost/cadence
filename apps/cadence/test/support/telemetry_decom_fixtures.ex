@@ -3,7 +3,7 @@ defmodule Cadence.Management.Applications.TelemetryDecomFixtures do
 
   alias Cadence.ExtensionCatalog
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.Artifact
+  alias Cadence.Management.Catalog.Contracts.Artifact
   alias Cadence.Management.MissionModels
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.SourceEndpoints.SourceEndpoint

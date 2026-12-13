@@ -4,7 +4,7 @@ defmodule Cadence.Control.Configuration.Selections do
   submit and selected again at apply.
 
   - `for_catalogs/3` maps the generation's derived catalogs to their one-layer compositions and
-    `Selection.select/3`'s answer: `%{composition_id => revision_id | "not_approved" |
+    `MissionModels.select_revision/3`'s answer: `%{composition_id => revision_id | "not_approved" |
     "reapproval_needed"}`. A catalog revision with no composition adds nothing; the activation gate's per-revision check still applies to it.
   - `check/4` runs under the activation lock (api-ops): it holds the selected revision rows
     `FOR SHARE`, selects again, and compares with what the submit recorded. Any difference
@@ -13,10 +13,8 @@ defmodule Cadence.Control.Configuration.Selections do
   """
 
   alias Cadence.Control.ModelPromotion.WithdrawnPins
-  alias Cadence.Management.Catalog.CompositionPins
+  alias Cadence.Management.Catalog
   alias Cadence.Management.MissionModels
-  alias Cadence.Management.MissionModels.CompositionProvenance
-  alias Cadence.Management.MissionModels.Selection
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftTypes
 
@@ -40,7 +38,7 @@ defmodule Cadence.Control.Configuration.Selections do
       for catalog <- Enum.uniq(catalogs),
           is_binary(catalog),
           {:ok, composition} <- [
-            CompositionPins.for_catalog_revision(organization_id, mission_id, catalog)
+            Catalog.composition_of_catalog_revision(organization_id, mission_id, catalog)
           ],
           into: %{},
           do: {catalog, composition}
@@ -49,7 +47,9 @@ defmodule Cadence.Control.Configuration.Selections do
       pins
       |> Map.values()
       |> Enum.uniq()
-      |> Map.new(&{&1, answer(Selection.select(organization_id, mission_id, &1, opts))})
+      |> Map.new(
+        &{&1, answer(MissionModels.select_revision(organization_id, mission_id, &1, opts))}
+      )
 
     {selected, pins}
   end
@@ -66,7 +66,7 @@ defmodule Cadence.Control.Configuration.Selections do
 
   @doc """
   Under the activation lock: `{:ok, {selected, pins}}` when what's selected now equals `recorded`,
-  else `{:error, {:restage_needed, [entry()]}}`. `opts` passes `Selection.select/4`'s test-only `:runnable`.
+  else `{:error, {:restage_needed, [entry()]}}`. `opts` passes `MissionModels.select_revision/4`'s test-only `:runnable`.
   """
   @spec check(binary(), binary(), map() | nil, [binary() | nil], keyword()) ::
           {:ok, {map(), map()}} | {:error, {:restage_needed, [entry()]}}
@@ -91,7 +91,7 @@ defmodule Cadence.Control.Configuration.Selections do
         Map.get(recorded, composition) != Map.get(current, composition) do
       was = revision(Map.get(recorded, composition))
       now = revision(Map.get(current, composition))
-      ranked = Selection.ranked(organization_id, mission_id, composition, opts)
+      ranked = MissionModels.ranked_revisions(organization_id, mission_id, composition, opts)
 
       why = reason(was, now, ranked)
 
@@ -138,12 +138,13 @@ defmodule Cadence.Control.Configuration.Selections do
   # What the words name the pin by (U109): its catalog revision's number while it's one layer,
   # else the composition's display number. Display only.
   defp numbers(organization_id, mission_id, composition) do
-    catalog = CompositionPins.catalog_revision_for(organization_id, mission_id, composition)
+    catalog = Catalog.catalog_revision_of_composition(organization_id, mission_id, composition)
 
     %{
       catalog_revision_number:
-        CompositionPins.catalog_number(organization_id, mission_id, catalog),
-      composition_number: CompositionProvenance.number(organization_id, mission_id, composition)
+        Catalog.catalog_revision_number(organization_id, mission_id, catalog),
+      composition_number:
+        MissionModels.composition_number(organization_id, mission_id, composition)
     }
   end
 

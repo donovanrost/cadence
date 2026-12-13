@@ -2,7 +2,7 @@ defmodule Cadence.Management.Configuration.Submission do
   @moduledoc """
   Submit, review and apply of a change set (ADR-004 governance).
 
-  The approval requirement comes from `Cadence.Management.Governance.ActivationPolicy`. With direct
+  The approval requirement comes from `Cadence.Management.ActivationPolicy`. With direct
   approval, submitting applies at once. With independent approval, the set freezes `in_review`
   until a reviewer who is **none of its authors** (and not its submitter) approves it or sends it
   back. The policy evidence captured at submit is re-validated when the set is applied.
@@ -29,7 +29,7 @@ defmodule Cadence.Management.Configuration.Submission do
   }
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Management.Governance.{Accountability, ActivationLocks, ActivationPolicy}
+  alias Cadence.Management.{Accountability, ActivationLocks, ActivationPolicy}
   alias Cadence.Platform.Repo
 
   # Apply runs the pipeline and, for profile-framed sets, builds a fleet generation inside one

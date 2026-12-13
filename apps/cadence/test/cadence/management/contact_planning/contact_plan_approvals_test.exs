@@ -17,9 +17,9 @@ defmodule Cadence.Management.ContactPlanning.ContactPlanApprovalsTest do
     PlanSubmissions
   }
 
+  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.ContactPlanning.PlanResubmission
   alias Cadence.Management.ContactPlanning.Store.{ContactPlanApprovalRow, ContactPlanVersionRow}
-  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.JsonDocument
 

@@ -18,10 +18,7 @@ Data.Runtime
 Data.Semantics
 Data.Telemetry
 Management.Applications
-Management.Catalog
 Management.Configuration
 Management.ContactPlanning
 Management.Extensions
-Management.Governance
-Management.MissionModels
 Management.SourceEndpoints

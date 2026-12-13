@@ -13,12 +13,17 @@ defmodule Cadence.Management.MissionModels do
 
   alias Cadence.Management.MissionModels.{
     Comparison,
+    CompositionApproval,
+    CompositionProvenance,
+    Compositions,
+    CompositionViews,
     DiagnosticRow,
     LayerRow,
     RevisionDecisions,
     RevisionLayerRow,
     RevisionRow,
-    RuntimePlanRow
+    RuntimePlanRow,
+    Selection
   }
 
   alias Cadence.Platform.JsonDocument
@@ -324,6 +329,146 @@ defmodule Cadence.Management.MissionModels do
   defdelegate list_model_decisions(organization_id, mission_id),
     to: RevisionDecisions,
     as: :list_decisions
+
+  @typedoc "What the console shows of the composition behind a model revision."
+  @type composition_view :: CompositionViews.t()
+
+  @typedoc "A revision's withdrawal as a value: who withdrew it, when, and why."
+  @type withdrawal :: RevisionDecisions.withdrawal()
+
+  @doc "A composition's loaded view per revision id, in a fixed number of queries."
+  @spec composition_views(binary(), binary(), [binary() | nil]) :: %{
+          binary() => composition_view()
+        }
+  def composition_views(organization_id, mission_id, revision_ids),
+    do: CompositionViews.for_revisions(organization_id, mission_id, revision_ids)
+
+  @doc "The composition id behind each revision id (revisions with none are absent)."
+  @spec composition_ids(binary(), binary(), [binary() | nil]) :: %{binary() => binary()}
+  def composition_ids(organization_id, mission_id, revision_ids),
+    do: CompositionViews.ids_for_revisions(organization_id, mission_id, revision_ids)
+
+  @doc "The composition a revision was resolved from."
+  @spec composition_of_revision(binary(), binary(), binary()) ::
+          {:ok, Compositions.t()} | {:error, :not_found}
+  def composition_of_revision(organization_id, mission_id, revision_id),
+    do: Compositions.for_revision(organization_id, mission_id, revision_id)
+
+  @doc "The revision a composition resolves to under an authored head (see `Compositions`)."
+  @spec effective_composition_revision(binary(), binary(), binary(), binary() | nil, keyword()) ::
+          {:ok, binary()} | {:error, term()}
+  def effective_composition_revision(
+        organization_id,
+        mission_id,
+        composition_id,
+        authored_head,
+        opts \\ []
+      ),
+      do:
+        Compositions.effective_revision(
+          organization_id,
+          mission_id,
+          composition_id,
+          authored_head,
+          opts
+        )
+
+  @doc "Checks an authored layer against the composition it would mount on."
+  @spec check_composition_at(binary(), binary(), binary(), Layer.t()) ::
+          {:ok, [map()]} | {:error, term()}
+  def check_composition_at(organization_id, mission_id, composition_id, %Layer{} = authored),
+    do: Compositions.check_at(organization_id, mission_id, composition_id, authored)
+
+  @doc "The composition's per-mission short number, or nil."
+  @spec composition_number(binary(), binary(), binary()) :: pos_integer() | nil
+  def composition_number(organization_id, mission_id, composition_id),
+    do: CompositionProvenance.number(organization_id, mission_id, composition_id)
+
+  @doc "The imported layers of a composition with the people who imported each."
+  @spec layer_importers(binary(), binary(), Compositions.t() | map()) :: [{binary(), [map()]}]
+  def layer_importers(organization_id, mission_id, composition),
+    do: CompositionApproval.layer_importers(organization_id, mission_id, composition)
+
+  @doc """
+  The composition that names `revision_id`, when every imported layer comes from a catalog-named
+  import; otherwise the not-named refusal.
+  """
+  @spec require_named_composition(binary(), binary(), binary()) ::
+          {:ok, Compositions.t()} | {:error, :mission_model_revision_not_in_catalog}
+  def require_named_composition(organization_id, mission_id, revision_id),
+    do: CompositionApproval.require(organization_id, mission_id, revision_id)
+
+  @doc "The revision a composition's pin selects, or why none is selectable."
+  @spec select_revision(binary(), binary(), binary(), keyword()) ::
+          {:ok, binary()} | {:error, :not_approved | :reapproval_needed | :withdrawn}
+  def select_revision(organization_id, mission_id, composition_id, opts \\ []),
+    do: Selection.select(organization_id, mission_id, composition_id, opts)
+
+  @doc "A composition's linked revisions in selection order, with status and runnability."
+  @spec ranked_revisions(binary(), binary(), binary(), keyword()) :: [
+          %{
+            revision_id: binary(),
+            compiler_version: binary(),
+            linked_at: DateTime.t(),
+            status: binary(),
+            runnable: boolean()
+          }
+        ]
+  def ranked_revisions(organization_id, mission_id, composition_id, opts \\ []),
+    do: Selection.ranked(organization_id, mission_id, composition_id, opts)
+
+  @doc "Runs a comparison report of a candidate revision against its baseline."
+  @spec run_comparison(
+          binary(),
+          binary(),
+          binary(),
+          binary() | nil,
+          pos_integer() | nil,
+          keyword()
+        ) :: {:ok, map()} | {:error, term()}
+  def run_comparison(
+        organization_id,
+        mission_id,
+        candidate_revision_id,
+        binding_set_id,
+        binding_set_version,
+        opts
+      ),
+      do:
+        Comparison.run(
+          organization_id,
+          mission_id,
+          candidate_revision_id,
+          binding_set_id,
+          binding_set_version,
+          opts
+        )
+
+  @doc "A stored comparison report."
+  @spec fetch_comparison(binary(), binary(), binary()) :: {:ok, map()} | {:error, term()}
+  def fetch_comparison(organization_id, mission_id, comparison_report_id),
+    do: Comparison.fetch(organization_id, mission_id, comparison_report_id)
+
+  @doc "Withdraws a revision (see `RevisionDecisions.withdraw/5`)."
+  @spec withdraw_revision(Scope.t(), binary(), binary(), term(), keyword()) ::
+          {:ok, Revision.t() | {:replayed, Revision.t()}} | {:error, term()}
+  def withdraw_revision(%Scope{} = scope, mission_id, revision_id, reason, opts \\ []),
+    do: RevisionDecisions.withdraw(scope, mission_id, revision_id, reason, opts)
+
+  @doc "The withdrawal record of each of `revision_ids` that has one."
+  @spec revision_withdrawals(binary(), binary(), [binary()]) :: %{binary() => withdrawal()}
+  def revision_withdrawals(organization_id, mission_id, revision_ids),
+    do: RevisionDecisions.withdrawals(organization_id, mission_id, revision_ids)
+
+  @doc """
+  Separation of duties for `person_id` deciding `revision_id`: the policy in force and the
+  recorded importers, or the refusal (see `RevisionDecisions.separation/4`).
+  """
+  @spec revision_separation(binary(), binary(), binary(), binary() | nil) ::
+          {:ok, %{policy: map(), importers: [binary()], recorded: boolean()}}
+          | {:refused, RevisionDecisions.refusal()}
+  def revision_separation(organization_id, mission_id, revision_id, person_id),
+    do: RevisionDecisions.separation(organization_id, mission_id, revision_id, person_id)
 
   defp persist_compilation(layers, %CompilerResult{} = result) do
     multi =

@@ -21,8 +21,9 @@ defmodule Cadence.Management.ContactPlanning.GrantSuspensionTest do
     GrantSuspension
   }
 
+  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.ContactPlanning.Store.AutomationGrantRow
-  alias Cadence.Management.Governance.{ActivationPolicy, ApprovalTightening}
+  alias Cadence.Management.Governance.ApprovalTightening
   alias Cadence.Platform.ScopedSettings
   alias Ecto.Adapters.SQL.Sandbox
 

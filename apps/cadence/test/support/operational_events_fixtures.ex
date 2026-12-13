@@ -12,7 +12,7 @@ defmodule Cadence.OperationalEventsFixtures do
 
   alias Cadence.Data.Runtime.Contracts.ObservableOperationalEvents
   alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents
-  alias Cadence.Management.Catalog.Revision
+  alias Cadence.Management.Catalog.Contracts.Revision
   alias Cadence.Management.Dashboards.Contracts.OperationalEvents, as: DashboardEvents
 
   alias Cadence.Data.Runtime.{

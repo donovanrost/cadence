@@ -6,7 +6,7 @@ defmodule Cadence.Management.Catalog.ImportRunRow do
   import Ecto.Changeset
 
   alias Cadence.Catalog.Diagnostic
-  alias Cadence.Management.Catalog.ImportRun
+  alias Cadence.Management.Catalog.Contracts.ImportRun
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OrganizationScope
 

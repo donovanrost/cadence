@@ -11,11 +11,11 @@ defmodule Cadence.CommandGroupFixtures do
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Control.ModelPromotion.Withdrawal
   alias Cadence.ExactCommandAuthoringFixtures
-  alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Management.Comms.Contracts.Transport
   alias Cadence.Management.Comms.Transports
   alias Cadence.Management.Configuration.{ChangeSetStore, Ledger}
   alias Cadence.Management.Contacts
+  alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.Compositions
   alias Cadence.Management.SourceEndpoints

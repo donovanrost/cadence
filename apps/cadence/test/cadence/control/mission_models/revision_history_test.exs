@@ -6,7 +6,7 @@ defmodule Cadence.Control.MissionModels.RevisionHistoryTest do
   alias Cadence.Control.ActivationGenerations.BindingSetActivationRow
   alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Control.ActivationGenerations.Receipts
-  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
 
   @activated_at ~U[2026-11-28 12:00:00.000000Z]

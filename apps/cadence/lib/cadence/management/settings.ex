@@ -1,8 +1,8 @@
 defmodule Cadence.Management.Settings do
   @moduledoc "Settings composition; registered domain owners validate and save their values."
   require Logger
+  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Applications.{ApplicationInstallations, Registry}
-  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.Settings.{ConsoleSettings, History, PassReviewSection}
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.SettingsAccess

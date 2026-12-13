@@ -5,7 +5,7 @@ defmodule Cadence.Management.Catalog.ArtifactRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Management.Catalog.Artifact
+  alias Cadence.Management.Catalog.Contracts.Artifact
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OrganizationScope
 

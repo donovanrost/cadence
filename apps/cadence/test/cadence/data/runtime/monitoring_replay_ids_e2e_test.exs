@@ -23,10 +23,10 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
   alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow}
   alias Cadence.Data.Runtime
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Missions

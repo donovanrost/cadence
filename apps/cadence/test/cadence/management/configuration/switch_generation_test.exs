@@ -9,14 +9,14 @@ defmodule Cadence.Management.Configuration.SwitchGenerationTest do
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Platform.Missions
 
-  alias Cadence.Management.Catalog.{ChangeSetSpacecraft, FleetSnapshot, RequestSpacecraft}
+  alias Cadence.Management.{ChangeSetSpacecraft, FleetSnapshot, RequestSpacecraft}
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.Configuration
   alias Cadence.Control.Configuration.Switches
+  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
-  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.Spacecraft.ConfigKinds.Spacecraft, as: SpacecraftKind
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.JsonDocument

@@ -6,7 +6,7 @@ defmodule Cadence.Management.Catalog.CadenceYamlTelemetryImporterTest do
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
-  alias Cadence.Management.Catalog.Artifact
+  alias Cadence.Management.Catalog.Contracts.Artifact
   alias Cadence.Management.MissionModels
   alias Cadence.Semantics.MissionModelPlanDecoder
   alias Cadence.TestSupport.CatalogTestActor

@@ -11,7 +11,7 @@ defmodule Cadence.Reads.Catalog.RevisionBase do
   """
 
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.Revision
+  alias Cadence.Management.Catalog.Contracts.Revision
   alias Cadence.Reads.CatalogDiff
 
   @doc "The revision before `revision` in its database, or nil for the database's first."

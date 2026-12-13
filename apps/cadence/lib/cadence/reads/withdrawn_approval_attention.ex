@@ -14,7 +14,7 @@ defmodule Cadence.Reads.WithdrawnApprovalAttention do
   """
 
   alias Cadence.Control.ModelPromotion
-  alias Cadence.Management.Catalog.ModelRevisions
+  alias Cadence.Management.Catalog
   alias Cadence.Reads.MissionModelApprovals.CompositionKeys
 
   @source "model_approval_withdrawn"
@@ -33,7 +33,7 @@ defmodule Cadence.Reads.WithdrawnApprovalAttention do
       pins = ModelPromotion.withdrawn_pins(org, mission, craft)
       revisions = Map.keys(affected)
       compositions = CompositionKeys.for_list(org, mission, revisions)
-      catalogs = ModelRevisions.for_models(org, mission, revisions)
+      catalogs = Catalog.catalogs_of_model_revisions(org, mission, revisions)
 
       for {spacecraft_id, pin} <- Enum.sort(pins) do
         item(spacecraft_id, pin, compositions, catalogs)

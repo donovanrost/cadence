@@ -31,8 +31,9 @@ defmodule Cadence.Management.MissionModels.Compositions do
   alias Cadence.Catalog.MissionModel.{Canonical, Compiler, CompilerResult, Layer, Mount, Revision}
   alias Cadence.Management.MissionModels
 
+  alias Cadence.Management.AuthoredHead
+
   alias Cadence.Management.MissionModels.{
-    AuthoredHead,
     AuthoredScope,
     CompositionLayerRow,
     CompositionRow,

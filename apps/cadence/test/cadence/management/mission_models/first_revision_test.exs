@@ -13,11 +13,12 @@ defmodule Cadence.Management.MissionModels.FirstRevisionTest do
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.SpacecraftConfiguration.Review
+  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Catalog.{Actor, FleetSnapshot}
-  alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.Catalog.Actor
+  alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Platform.Missions
   alias Cadence.Reads.MissionModelApprovals

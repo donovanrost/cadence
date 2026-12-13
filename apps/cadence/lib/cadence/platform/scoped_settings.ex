@@ -30,7 +30,7 @@ defmodule Cadence.Platform.ScopedSettings do
   Runs `operation` in a transaction holding the section lock SHARED: readers that need the section
   to stay stable don't block each other, while a write (`with_lock/3`, `save`) waits for them and,
   once queued, holds back new readers. The activation policy's order against other locks is
-  `Cadence.Management.Governance.ActivationLocks`'.
+  `Cadence.Management.ActivationLocks`'.
   """
   def with_shared_lock(organization_id, section_id, operation) do
     case Repo.transaction(fn ->

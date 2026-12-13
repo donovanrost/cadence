@@ -15,7 +15,8 @@ defmodule Cadence.MissionModelCatalogNaming do
   """
 
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.{Artifact, ImportRun, ImportRunRow, Revision, RevisionRow}
+  alias Cadence.Management.Catalog.Contracts.{Artifact, ImportRun, Revision}
+  alias Cadence.Management.Catalog.{ImportRunRow, RevisionRow}
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.{Compositions, EffectiveRevisionRow}
   alias Cadence.Platform.Repo

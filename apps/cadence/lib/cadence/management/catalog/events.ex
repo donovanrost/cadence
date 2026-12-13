@@ -6,7 +6,7 @@ defmodule Cadence.Management.Catalog.Events do
   else should construct them by hand.
   """
 
-  alias Cadence.Management.Catalog.ImportRun
+  alias Cadence.Management.Catalog.Contracts.ImportRun
 
   @pubsub Cadence.PubSub
 

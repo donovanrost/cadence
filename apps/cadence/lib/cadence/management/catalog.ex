@@ -14,19 +14,19 @@ defmodule Cadence.Management.Catalog do
 
   alias Cadence.Management.Catalog.{
     Actor,
-    Artifact,
     ArtifactRow,
+    CompositionPins,
     Database,
     DatabaseRow,
     Events,
-    Facts,
     ImportExecution,
-    ImportRun,
     ImportRunRow,
     ModelImporters,
-    Revision,
+    ModelRevisions,
     RevisionRow
   }
+
+  alias Cadence.Management.Catalog.Contracts.{Artifact, Facts, ImportRun, Revision}
 
   alias Cadence.Management.Catalog.Contracts.OperationalEvents, as: CatalogEvents
   alias Cadence.Platform.EventBus
@@ -360,6 +360,37 @@ defmodule Cadence.Management.Catalog do
       |> Repo.one()
     end
   end
+
+  @doc """
+  The catalog revision that introduced each of `revision_ids` (`%{model_revision_id => catalog
+  revision}`; absent: none recorded), for the console's "catalog rev N" naming.
+  """
+  @spec catalogs_of_model_revisions(binary(), binary(), [binary()]) :: %{
+          binary() => ModelRevisions.catalog_revision()
+        }
+  def catalogs_of_model_revisions(organization_id, mission_id, revision_ids),
+    do: ModelRevisions.for_models(organization_id, mission_id, revision_ids)
+
+  @doc "The first catalog revision that recorded `mission_model_revision_id`, or nil."
+  @spec first_catalog_revision_of_model(binary(), binary(), binary()) :: Revision.t() | nil
+  def first_catalog_revision_of_model(organization_id, mission_id, mission_model_revision_id),
+    do: ModelRevisions.first_for_model(organization_id, mission_id, mission_model_revision_id)
+
+  @doc "The catalog revision's one-layer composition at '/', when it exists in the tenant."
+  @spec composition_of_catalog_revision(binary(), binary(), binary()) ::
+          {:ok, binary()} | {:error, :none}
+  def composition_of_catalog_revision(organization_id, mission_id, catalog_revision_id),
+    do: CompositionPins.for_catalog_revision(organization_id, mission_id, catalog_revision_id)
+
+  @doc "The catalog revision a one-layer composition was imported from, or nil."
+  @spec catalog_revision_of_composition(binary(), binary(), binary()) :: binary() | nil
+  def catalog_revision_of_composition(organization_id, mission_id, composition_id),
+    do: CompositionPins.catalog_revision_for(organization_id, mission_id, composition_id)
+
+  @doc "The per-mission number of a catalog revision, or nil."
+  @spec catalog_revision_number(binary(), binary(), binary() | nil) :: integer() | nil
+  def catalog_revision_number(organization_id, mission_id, catalog_revision_id),
+    do: CompositionPins.catalog_number(organization_id, mission_id, catalog_revision_id)
 
   @spec fetch_revision(binary(), binary(), binary()) :: {:ok, Revision.t()} | {:error, term()}
   def fetch_revision(organization_id, mission_id, catalog_revision_id)

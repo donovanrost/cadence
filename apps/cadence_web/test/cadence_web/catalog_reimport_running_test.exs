@@ -5,7 +5,7 @@ defmodule CadenceWeb.CatalogReimportRunningTest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Management.Catalog.Reimport
+  alias Cadence.Management.CatalogReimport
   alias Cadence.Platform.Auth.Contracts.Scope
   alias CadenceWeb.TestFixtures
 
@@ -35,7 +35,7 @@ defmodule CadenceWeb.CatalogReimportRunningTest do
     run_id = c.running.import_run_id
 
     assert {:error, {:import_running, ^run_id}} =
-             Reimport.execute(c.scope, c.mission.mission_id, c.running.artifact_id)
+             CatalogReimport.execute(c.scope, c.mission.mission_id, c.running.artifact_id)
   end
 
   test "the console refuses with import_running", c do

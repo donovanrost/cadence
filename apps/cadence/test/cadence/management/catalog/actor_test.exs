@@ -4,7 +4,8 @@ defmodule Cadence.Management.Catalog.ActorTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.{Actor, Artifact}
+  alias Cadence.Management.Catalog.Actor
+  alias Cadence.Management.Catalog.Contracts.Artifact
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.CatalogOverview

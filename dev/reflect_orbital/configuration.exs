@@ -4,10 +4,11 @@ defmodule Cadence.Dev.ReflectOrbital.Configuration do
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.{Actor, Artifact}
-  alias Cadence.Management.MissionModels.TelemetryProjection
+  alias Cadence.Management.Catalog.Actor
+  alias Cadence.Management.Catalog.Contracts.Artifact
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.TelemetryProjection
   alias Cadence.Platform.Missions
 
   def prepare(scope, opts \\ []) do

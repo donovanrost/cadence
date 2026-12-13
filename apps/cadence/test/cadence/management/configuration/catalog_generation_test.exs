@@ -24,13 +24,14 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
   alias Cadence.Control.Missions.MissionRuntime, as: ControlMissionRuntime
   alias Cadence.Control.ModelPromotion.ApprovalGate
   alias Cadence.Data.Runtime.{MissionCoordinator, MissionRuntimeSpec}
+  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Catalog.{CompositionPins, FleetSnapshot}
-  alias Cadence.Management.Governance.ActivationPolicy
-  alias Cadence.Management.MissionModels.TelemetryProjection
+  alias Cadence.Management.Catalog.CompositionPins
+  alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Management.TelemetryProjection
   alias Cadence.MissionModelApproval
   alias Cadence.Reads.Applications.TelemetryDecomConfigs
   alias Cadence.Reads.Readiness

@@ -12,9 +12,10 @@ defmodule Cadence.Management.MissionModels.HeadCommandPlanTest do
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.CommandReviewFixtures
   alias Cadence.ExactCommandAuthoringFixtures
+  alias Cadence.Management.AuthoredHead.VersionRow
   alias Cadence.Management.Configuration.{ChangeSetStore, Ledger}
   alias Cadence.Management.MissionModels
-  alias Cadence.Management.MissionModels.{AuthoredVersionRow, Compositions, RevisionRow}
+  alias Cadence.Management.MissionModels.{Compositions, RevisionRow}
 
   @actor %{"actor_kind" => "user", "user_id" => "composer", "name" => "Composer"}
 
@@ -98,7 +99,7 @@ defmodule Cadence.Management.MissionModels.HeadCommandPlanTest do
         )
       end)
 
-    Repo.insert!(%AuthoredVersionRow{
+    Repo.insert!(%VersionRow{
       organization_id: c.org,
       mission_id: c.mission,
       version: 1,

@@ -14,7 +14,7 @@ defmodule Cadence.Control.Configuration do
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.Commanding.Groups
   alias Cadence.Management.Applications.TelemetryDecom
-  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.FleetSnapshot
   alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Management.Configuration.{

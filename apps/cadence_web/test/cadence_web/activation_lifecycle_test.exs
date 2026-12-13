@@ -10,10 +10,10 @@ defmodule CadenceWeb.ActivationLifecycleTest do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Capability.Dispatch.BindingSet
+  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
-  alias Cadence.Management.Catalog.ConfigurationReviews
+  alias Cadence.Management.ConfigurationReviews
   alias Cadence.Management.Governance
-  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.OperationalEvents.EventRow
   alias Cadence.Platform.Repo

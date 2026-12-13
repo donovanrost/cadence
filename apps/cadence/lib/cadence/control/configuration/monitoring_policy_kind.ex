@@ -20,12 +20,8 @@ defmodule Cadence.Control.Configuration.MonitoringPolicyKind do
 
   alias Cadence.Control.Configuration.MonitoringGeneration
 
-  alias Cadence.Management.MissionModels.{
-    AuthoredLayer,
-    Compositions,
-    DeclarationProjection,
-    Selection
-  }
+  alias Cadence.Management.AuthoredLayer
+  alias Cadence.Management.MissionModels
 
   alias Cadence.Platform.ConfigFields, as: F
 
@@ -165,7 +161,7 @@ defmodule Cadence.Control.Configuration.MonitoringPolicyKind do
   end
 
   defp composition_holds(organization_id, mission_id, composition_id, layer) do
-    case Compositions.check_at(organization_id, mission_id, composition_id, layer) do
+    case MissionModels.check_composition_at(organization_id, mission_id, composition_id, layer) do
       {:ok, []} ->
         []
 
@@ -225,7 +221,9 @@ defmodule Cadence.Control.Configuration.MonitoringPolicyKind do
 
   defp bases(organization_id, mission_id) do
     for composition_id <- in_use(organization_id, mission_id),
-        {:ok, revision_id} <- [Selection.select(organization_id, mission_id, composition_id)],
+        {:ok, revision_id} <- [
+          MissionModels.select_revision(organization_id, mission_id, composition_id)
+        ],
         uniq: true,
         do: revision_id
   end
@@ -246,7 +244,7 @@ defmodule Cadence.Control.Configuration.MonitoringPolicyKind do
   defp catalog_documents_in(_organization_id, _mission_id, _revision_id, []), do: %{}
 
   defp catalog_documents_in(organization_id, mission_id, revision_id, ids) do
-    case DeclarationProjection.load(organization_id, mission_id, revision_id, ids) do
+    case MissionModels.declarations(organization_id, mission_id, revision_id, ids) do
       {:ok, found} ->
         for {id, %{"kind" => "monitoring_policy"} = declaration} <- found, into: %{} do
           {id, declaration |> document() |> Map.put("source", "catalog")}
@@ -261,7 +259,7 @@ defmodule Cadence.Control.Configuration.MonitoringPolicyKind do
     organization_id
     |> bases(mission_id)
     |> Enum.find_value(fn revision_id ->
-      case DeclarationProjection.load(organization_id, mission_id, revision_id, [id]) do
+      case MissionModels.declarations(organization_id, mission_id, revision_id, [id]) do
         {:ok, %{^id => %{"kind" => "parameter", "qualified_name" => path}}} -> path
         _other -> nil
       end

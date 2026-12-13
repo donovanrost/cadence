@@ -11,7 +11,7 @@ defmodule Cadence.Management.Catalog.Contracts.OperationalEvents do
 
   import Cadence.Platform.OperationalEvents.Contracts.Fields, only: [compact: 1]
 
-  alias Cadence.Management.Catalog.Revision
+  alias Cadence.Management.Catalog.Contracts.Revision
   alias Cadence.Platform.OperationalEvents.Contracts.Event
 
   @impl true

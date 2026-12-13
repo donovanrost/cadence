@@ -5,7 +5,7 @@ defmodule Cadence.Management.Catalog.RevisionRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Management.Catalog.Revision
+  alias Cadence.Management.Catalog.Contracts.Revision
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OrganizationScope
 
