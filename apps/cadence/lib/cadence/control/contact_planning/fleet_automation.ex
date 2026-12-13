@@ -7,9 +7,9 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
   that exact grant before changing Plan or provider state.
   """
 
-  alias Cadence.Management.ApprovedPlans
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Control.Contacts.SingleBookings
+  alias Cadence.Management.ApprovedPlans
   alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Management.PlanningPolicies
   alias Cadence.Platform.Auth.Contracts.Scope

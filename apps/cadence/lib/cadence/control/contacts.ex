@@ -7,8 +7,8 @@ defmodule Cadence.Control.Contacts do
   `Cadence.Control.Contacts.Runtime`.
   """
 
-  alias Cadence.Management.ApprovedPlans
   alias Cadence.Control.ContactPlanning.{ContactPlanExecutionItem, ContactPlanExecutions}
+  alias Cadence.Management.ApprovedPlans
 
   alias Cadence.Control.Contacts.{
     BookingResolutions,

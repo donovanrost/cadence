@@ -3,11 +3,11 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanningRuns do
 
   import Ecto.Query
 
-  alias Cadence.Management.PlanUpdates
   alias Cadence.Boundary.Ids
   alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Management.ContactPlanning.Contracts.PlanningBasis
   alias Cadence.Management.ContactRequirements
+  alias Cadence.Management.PlanUpdates
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
