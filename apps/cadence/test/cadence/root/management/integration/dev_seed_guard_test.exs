@@ -58,7 +58,7 @@ defmodule Cadence.Integration.DevSeedGuardTest do
   defp decision_names do
     tables = MapSet.new(DecisionRecord.tables())
     # The decision tables span the layers' apps: Management's and Control's schemas.
-    modules = Enum.flat_map(~w(cadence_management cadence)a, &Application.spec(&1, :modules))
+    modules = Enum.flat_map(~w(cadence_management cadence_control cadence)a, &Application.spec(&1, :modules))
 
     schemas =
       for module <- modules,

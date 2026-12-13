@@ -38,7 +38,7 @@ defmodule Cadence.Integration.RootCompositionTest do
     layers = [
       {:cadence_management, :job_handlers},
       {:cadence_data, :job_handlers},
-      {:cadence, :control_job_handlers},
+      {:cadence_control, :job_handlers},
       {:cadence, :reads_job_handlers}
     ]
 
