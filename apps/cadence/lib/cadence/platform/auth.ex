@@ -212,6 +212,11 @@ defmodule Cadence.Platform.Auth do
     end
   end
 
+  @doc "The people accountable for a service identity, transitively; unknown fails closed."
+  @spec accountable_people(binary(), binary()) :: {:ok, [binary()]} | {:error, :unknown}
+  def accountable_people(organization_id, service_identity_id),
+    do: ServiceAccountability.people(organization_id, service_identity_id)
+
   @spec fetch_service_identity(binary(), binary()) ::
           {:ok, ServiceIdentity.t()} | {:error, term()}
   def fetch_service_identity(organization_id, service_identity_id)

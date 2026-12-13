@@ -15,7 +15,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.AdapterOptions do
     SourceCredentialMaterial
   }
 
-  alias Cadence.Platform.Secrets.ResolverConfiguration
+  alias Cadence.Platform.Secrets
 
   @spec build(
           PlannedSourceRequest.t(),
@@ -134,7 +134,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.AdapterOptions do
   end
 
   defp credential_material_resolver_configured?(opts) do
-    ResolverConfiguration.data_source_configured?(opts)
+    Secrets.data_source_configured?(opts)
   end
 
   defp put_public_connection_opts(opts, %{http_endpoint: http_endpoint})

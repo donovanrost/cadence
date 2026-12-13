@@ -16,6 +16,15 @@ defmodule Cadence.Platform.Observability do
 
   @repo_event_prefix [:cadence, :repo]
 
+  @doc "The name the metrics reporter runs under (what `record_metric/4` addresses by default)."
+  @spec metrics_reporter() :: atom()
+  def metrics_reporter, do: Reporter
+
+  @doc "Reports one metric value to `reporter` (the metrics reporter's name or pid)."
+  @spec record_metric(GenServer.server(), binary(), number(), map()) :: :ok
+  def record_metric(reporter, name, value, attributes),
+    do: Reporter.record(reporter, name, value, attributes)
+
   @spec setup_repo_tracing() :: :ok
   def setup_repo_tracing do
     # Our handler, not OpentelemetryEcto's: the same spans, but its context lookup copied the

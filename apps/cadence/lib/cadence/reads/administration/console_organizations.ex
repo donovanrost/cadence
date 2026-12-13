@@ -8,12 +8,7 @@ defmodule Cadence.Reads.Administration.ConsoleOrganizations do
   (`PlatformNames`, #470).
   """
 
-  alias Cadence.Platform.Administration.{
-    Access,
-    OrganizationCreation,
-    PlatformEvents,
-    PlatformNames
-  }
+  alias Cadence.Platform.Administration
 
   alias Cadence.Reads.PlatformDirectory
 
@@ -22,7 +17,7 @@ defmodule Cadence.Reads.Administration.ConsoleOrganizations do
 
   @spec list(term(), map()) :: {:ok, map()} | {:error, term()}
   def list(scope, params) do
-    with {:ok, _admin} <- Access.authorize(scope) do
+    with {:ok, _admin} <- Administration.authorize_admin(scope) do
       {page, more} =
         params["q"]
         |> PlatformDirectory.organizations(params["after"], @page + 1)
@@ -31,8 +26,8 @@ defmodule Cadence.Reads.Administration.ConsoleOrganizations do
       ids = Enum.map(page, & &1.id)
       members = PlatformDirectory.member_counts(ids)
       missions = PlatformDirectory.mission_counts(ids)
-      creators = PlatformEvents.creators(ids)
-      {:ok, names} = PlatformNames.display_names(scope, Map.values(creators))
+      creators = Administration.platform_event_creators(ids)
+      {:ok, names} = Administration.platform_display_names(scope, Map.values(creators))
 
       {:ok,
        %{
@@ -53,7 +48,7 @@ defmodule Cadence.Reads.Administration.ConsoleOrganizations do
 
   @spec show(term(), binary()) :: {:ok, map()} | {:error, term()}
   def show(scope, organization_id) do
-    with {:ok, _admin} <- Access.authorize(scope),
+    with {:ok, _admin} <- Administration.authorize_admin(scope),
          %{} = org <- PlatformDirectory.organization(organization_id) do
       {:ok,
        %{
@@ -74,7 +69,7 @@ defmodule Cadence.Reads.Administration.ConsoleOrganizations do
   @doc "Whether a slug is free; when it isn't, a free variant to suggest."
   @spec slug(term(), binary()) :: {:ok, map()} | {:error, term()}
   def slug(scope, slug) do
-    with {:ok, _admin} <- Access.authorize(scope) do
+    with {:ok, _admin} <- Administration.authorize_admin(scope) do
       slug = String.trim(slug)
       available = not PlatformDirectory.slug_taken?(slug)
 
@@ -82,7 +77,8 @@ defmodule Cadence.Reads.Administration.ConsoleOrganizations do
        %{
          slug: slug,
          available: available,
-         suggestion: if(available, do: nil, else: OrganizationCreation.suggestion(slug))
+         suggestion:
+           if(available, do: nil, else: Administration.organization_slug_suggestion(slug))
        }}
     end
   end

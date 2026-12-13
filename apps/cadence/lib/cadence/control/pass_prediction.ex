@@ -22,7 +22,6 @@ defmodule Cadence.Control.PassPrediction do
 
   alias Cadence.Control.PassPrediction.{Match, Read, Recompute, Settings, Store}
   alias Cadence.Platform.Jobs
-  alias Cadence.Platform.Jobs.Available
   alias Cadence.Platform.Jobs.Contracts.Job
   alias Cadence.Platform.{PassPredictionJobs, ScopedReadUpdates}
   alias Cadence.Platform.Repo
@@ -77,7 +76,7 @@ defmodule Cadence.Control.PassPrediction do
   @doc "Wakes the dispatcher for a job staged in a transaction that has now committed."
   @spec publish_staged(Job.t()) :: :ok
   def publish_staged(job) do
-    Available.publish(job)
+    Jobs.publish_available(job)
     :ok
   end
 

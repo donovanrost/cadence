@@ -14,7 +14,7 @@ defmodule Cadence.Reads.MissionHealthSampler do
   alias Cadence.Control.Missions
   alias Cadence.Data.Runtime
   alias Cadence.Data.Telemetry.CurrentValueStore
-  alias Cadence.Platform.Observability.Metrics.Reporter
+  alias Cadence.Platform.Observability
 
   @default_freshness_grace_seconds 30
   @default_interval_ms 15_000
@@ -36,7 +36,7 @@ defmodule Cadence.Reads.MissionHealthSampler do
       latest_values_fun: Keyword.get(opts, :latest_values_fun, &latest_values/1),
       mission_ids_fun: Keyword.get(opts, :mission_ids_fun, &active_mission_ids/0),
       now_fun: Keyword.get(opts, :now_fun, &DateTime.utc_now/0),
-      reporter: Keyword.get(opts, :reporter, Reporter),
+      reporter: Keyword.get(opts, :reporter, Observability.metrics_reporter()),
       seen_command_deadlines: %{},
       seen_realized_contacts: %{}
     }
@@ -263,7 +263,7 @@ defmodule Cadence.Reads.MissionHealthSampler do
   defp boolean_number(false), do: 0
 
   defp record(state, name, value, attributes) do
-    Reporter.record(state.reporter, name, value, attributes)
+    Observability.record_metric(state.reporter, name, value, attributes)
   end
 
   defp prune_seen(state, now) do

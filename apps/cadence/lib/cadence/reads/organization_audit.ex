@@ -19,7 +19,7 @@ defmodule Cadence.Reads.OrganizationAudit do
   alias Cadence.Management.ContactPlanning.ContactPlanApprovals
   alias Cadence.Management.ContactPlanning.ContactPlans
   alias Cadence.Management.Dashboards
-  alias Cadence.Platform.Accounts.MembershipAdministration
+  alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth
   alias Cadence.Platform.MemberNames
   alias Cadence.Platform.Missions
@@ -189,10 +189,10 @@ defmodule Cadence.Reads.OrganizationAudit do
     do: value |> to_string() |> String.replace("_", " ") |> String.capitalize()
 
   # Who joined, was invited, accepted, had their role changed or was removed, and by whom
-  # (MembershipAdministration.access_history/1).
+  # (Accounts.access_history/1).
   defp access_events(organization_id) do
     %{invitations: invitations, memberships: memberships} =
-      MembershipAdministration.access_history(organization_id)
+      Accounts.access_history(organization_id)
 
     people =
       organization_id

@@ -12,7 +12,7 @@ defmodule Cadence.Management.ProviderAccountWrites do
 
   alias Cadence.Management.{ProviderAccounts, ProviderCredentials}
   alias Cadence.Management.Providers.Contracts.MissionProvider
-  alias Cadence.Platform.Secrets.{EnvBackend, ResolverConfiguration}
+  alias Cadence.Platform.Secrets
 
   @backends %{"external" => :external, "env" => :env}
   # ProviderAccountVersion's modes, as the API sends them.
@@ -215,7 +215,7 @@ defmodule Cadence.Management.ProviderAccountWrites do
   # Environment-variable references only work where local provider credentials are enabled
   # (development); the resolver would refuse them anyway, so say so on save (ux).
   defp backend_allowed(:env) do
-    if ResolverConfiguration.provider_options()[:allow_local_provider_credentials?],
+    if Secrets.provider_options()[:allow_local_provider_credentials?],
       do: :ok,
       else:
         {:error,
@@ -231,14 +231,14 @@ defmodule Cadence.Management.ProviderAccountWrites do
   # An environment variable is read only if this environment allows that name (EnvBackend), so a
   # credential can't name the platform's own secrets.
   defp key_allowed(:env, key, organization_id) do
-    if EnvBackend.allowed_name?(key, organization_id),
+    if Secrets.env_name_allowed?(key, organization_id),
       do: :ok,
       else:
         {:error,
          {:invalid_params,
           %{
             "credential.key" =>
-              "Use a variable starting with #{EnvBackend.tenant_prefix(organization_id)}, or ask a platform admin."
+              "Use a variable starting with #{Secrets.env_tenant_prefix(organization_id)}, or ask a platform admin."
           }}}
   end
 

@@ -7,19 +7,18 @@ defmodule Cadence.Reads.OrganizationAudit.AccountEvents do
   the action says only what changed.
   """
 
-  alias Cadence.Platform.Accounts.AccountEvents
-  alias Cadence.Platform.Accounts.MembershipAdministration
+  alias Cadence.Platform.Accounts
 
   @limit 500
 
   @spec list(binary()) :: [map()]
   def list(organization_id) do
-    %{memberships: memberships} = MembershipAdministration.access_history(organization_id)
+    %{memberships: memberships} = Accounts.access_history(organization_id)
 
     memberships
     |> Enum.map(& &1.user_id)
     |> Enum.uniq()
-    |> AccountEvents.list(@limit)
+    |> then(&Accounts.list_account_events(&1, @limit))
     |> Enum.map(&event/1)
   end
 

@@ -13,7 +13,11 @@ defmodule Cadence.Platform.Accounts do
   alias Ecto.Changeset
 
   alias Cadence.Platform.Accounts.{
+    AccessEvents,
+    AccountEvents,
+    AccountSecurity,
     Authentication,
+    MembershipAdministration,
     OrganizationInvitationRow,
     OrganizationMembership,
     OrganizationMembershipRow,
@@ -78,6 +82,45 @@ defmodule Cadence.Platform.Accounts do
 
   @spec revoke_user_session(binary()) :: :ok
   defdelegate revoke_user_session(session_token), to: Authentication
+
+  @doc "The stored digest of a session token (what sessions are looked up and socket ids are keyed by)."
+  @spec token_digest(binary()) :: binary()
+  def token_digest(token), do: Token.digest(token)
+
+  @doc "Subscribes the caller to access changes for `user_id` (membership, role, account state)."
+  @spec subscribe_access_changes(binary()) :: :ok | {:error, term()}
+  def subscribe_access_changes(user_id), do: AccessEvents.subscribe(user_id)
+
+  @doc "Account events (sign-ins, password and session changes) of `user_ids`, newest first."
+  @spec list_account_events([binary()], pos_integer()) :: [map()]
+  def list_account_events(user_ids, limit), do: AccountEvents.list(user_ids, limit)
+
+  @doc "An organization's access history: its invitations and memberships with who changed them."
+  @spec access_history(binary()) :: %{invitations: [map()], memberships: [map()]}
+  def access_history(organization_id),
+    do: MembershipAdministration.access_history(organization_id)
+
+  @doc "Changes the user's password; the session of `current_token` stays signed in."
+  @spec change_password(User.t(), binary(), map(), keyword()) ::
+          {:ok, [binary()]} | {:error, term()}
+  def change_password(user, current_token, params, opts \\ []),
+    do: AccountSecurity.change_password(user, current_token, params, opts)
+
+  @doc "The user's active sessions, marking the one holding `current_token`."
+  @spec list_sessions(binary(), binary()) :: [map()]
+  def list_sessions(user_id, current_token),
+    do: AccountSecurity.list_sessions(user_id, current_token)
+
+  @doc "Revokes one of the user's sessions (not the current one)."
+  @spec revoke_session(binary(), binary(), binary()) ::
+          {:ok, %{current: boolean(), token_digest: binary()}} | {:error, :session_not_found}
+  def revoke_session(user_id, session_id, current_token),
+    do: AccountSecurity.revoke_session(user_id, session_id, current_token)
+
+  @doc "Revokes every session of the user except the one holding `current_token`."
+  @spec revoke_other_sessions(binary(), binary()) :: [binary()]
+  def revoke_other_sessions(user_id, current_token),
+    do: AccountSecurity.revoke_others(user_id, current_token)
 
   @spec fetch_user(binary()) :: {:ok, User.t()} | {:error, term()}
   def fetch_user(user_id) when is_binary(user_id) do

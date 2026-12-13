@@ -7,7 +7,14 @@ defmodule Cadence.Platform.Jobs do
 
   alias Ecto.Changeset
 
-  alias Cadence.Platform.Jobs.{Available, BackgroundJobRow}
+  alias Cadence.Platform.Jobs.{
+    Available,
+    BackgroundJobRow,
+    OpenMissions,
+    OutcomeResolutionRow,
+    OutcomeResolutions
+  }
+
   alias Cadence.Platform.Jobs.Contracts.Job
   alias Cadence.Platform.Repo
 
@@ -47,6 +54,38 @@ defmodule Cadence.Platform.Jobs do
         {:error, reason}
     end
   end
+
+  @doc "Announces that a queued `job` is available, so consumers wake up and claim it."
+  @spec publish_available(Job.t()) :: :ok
+  def publish_available(%Job{} = job), do: Available.publish(job)
+
+  @doc "The missions with a job of this type queued or running, across all missions."
+  @spec open_mission_ids(Job.job_type()) :: MapSet.t(binary())
+  def open_mission_ids(job_type), do: OpenMissions.of_type(job_type)
+
+  @doc "A mission's runs whose outcome is unknown and that nobody has decided on yet."
+  @spec outcome_unknown_jobs(binary()) :: [Job.t()]
+  def outcome_unknown_jobs(mission_id), do: OutcomeResolutions.open_jobs(mission_id)
+
+  @doc "One open unknown-outcome item's job, or `:attention_item_not_found` / `:attention_item_not_open`."
+  @spec fetch_outcome_unknown_job(binary(), binary()) :: {:ok, Job.t()} | {:error, atom()}
+  def fetch_outcome_unknown_job(mission_id, item_id),
+    do: OutcomeResolutions.fetch_open(mission_id, item_id)
+
+  @doc "An operator's decision on an unknown-outcome run: retry it or close it."
+  @spec decide_outcome_unknown(Job.t(), :retried | :closed, map(), binary() | nil) ::
+          {:ok, OutcomeResolutionRow.t()} | {:error, term()}
+  def decide_outcome_unknown(%Job{} = job, action, actor, note),
+    do: OutcomeResolutions.decide(job, action, actor, note)
+
+  @doc "Decisions recorded on a mission's unknown-outcome runs since `since`, newest first."
+  @spec outcome_resolutions_since(binary(), DateTime.t()) :: [OutcomeResolutionRow.t()]
+  def outcome_resolutions_since(mission_id, %DateTime{} = since),
+    do: OutcomeResolutions.resolutions_since(mission_id, since)
+
+  @doc "The item id of an unknown-outcome run."
+  @spec outcome_unknown_item_id(Job.t()) :: binary()
+  def outcome_unknown_item_id(%Job{} = job), do: OutcomeResolutions.item_id(job)
 
   @doc "A mission's jobs of one type that are queued or running, oldest first."
   @spec list_open_jobs(Job.job_type(), binary()) :: [Job.t()]

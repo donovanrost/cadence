@@ -4,7 +4,7 @@ defmodule Cadence.Management.ProviderDeliveryCredentials.Issuer do
   require Record
   import Bitwise
 
-  alias Cadence.Platform.Secrets.Resolver
+  alias Cadence.Platform.Secrets
 
   for {name, type} <- [
         request: :CertificationRequest,
@@ -205,7 +205,7 @@ defmodule Cadence.Management.ProviderDeliveryCredentials.Issuer do
   defp issuer_material(opts) do
     with {:ok, reference} <- Keyword.fetch(opts, :issuer_reference),
          {:ok, %{material: material}} <-
-           Resolver.resolve(
+           Secrets.resolve(
              %{
                reference: reference,
                backend_key: reference,

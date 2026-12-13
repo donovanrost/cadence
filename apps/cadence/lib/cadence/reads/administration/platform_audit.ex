@@ -13,19 +13,22 @@ defmodule Cadence.Reads.Administration.PlatformAudit do
     ca-ux #523: "the team that runs Cadence").
   """
 
-  alias Cadence.Platform.Administration.{Access, PlatformEvents, PlatformNames}
+  alias Cadence.Platform.Administration
   alias Cadence.Reads.PlatformDirectory
 
   @page 100
 
   @spec list(term(), map()) :: {:ok, map()} | {:error, term()}
   def list(scope, params) do
-    with {:ok, _admin} <- Access.authorize(scope) do
-      rows = PlatformEvents.list(after: params["after"], limit: @page + 1)
+    with {:ok, _admin} <- Administration.authorize_admin(scope) do
+      rows = Administration.list_platform_events(after: params["after"], limit: @page + 1)
       {page, more} = Enum.split(rows, @page)
 
       {:ok, names} =
-        PlatformNames.display_names(scope, page |> Enum.map(& &1.actor_id) |> Enum.uniq())
+        Administration.platform_display_names(
+          scope,
+          page |> Enum.map(& &1.actor_id) |> Enum.uniq()
+        )
 
       {:ok,
        %{events: events(page, names), next: if(more != [], do: List.last(page).platform_event_id)}}
@@ -39,7 +42,7 @@ defmodule Cadence.Reads.Administration.PlatformAudit do
   @spec for_organization(binary(), pos_integer()) :: [map()]
   def for_organization(organization_id, limit \\ 200) do
     [organization_id: organization_id, limit: limit]
-    |> PlatformEvents.list()
+    |> Administration.list_platform_events()
     |> events()
   end
 

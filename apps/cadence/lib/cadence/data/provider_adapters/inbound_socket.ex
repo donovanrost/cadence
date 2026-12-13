@@ -4,7 +4,7 @@ defmodule Cadence.Data.ProviderAdapters.InboundSocket do
   certificate against server-supplied bindings before returning a socket to the frame reader.
   """
 
-  alias Cadence.Platform.Secrets.ProviderDeliveryListenerIdentity, as: ServerIdentity
+  alias Cadence.Platform.Secrets
 
   @handshake_timeout 2_000
   @options [:binary, packet: 0, active: false, reuseaddr: true, nodelay: true]
@@ -18,7 +18,7 @@ defmodule Cadence.Data.ProviderAdapters.InboundSocket do
     do: :gen_tcp.listen(port, ip_option(host) ++ @options ++ options)
 
   def listen(host, port, :mtls, options) do
-    with {:ok, identity} <- ServerIdentity.socket_options() do
+    with {:ok, identity} <- Secrets.delivery_listener_socket_options() do
       tls_listen(ip_option(host) ++ @options ++ options ++ identity, port)
     end
   end

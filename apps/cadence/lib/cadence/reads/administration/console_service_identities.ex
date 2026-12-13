@@ -6,7 +6,7 @@ defmodule Cadence.Reads.Administration.ConsoleServiceIdentities do
   `created_by` names the person by display name only, never the email (`PlatformNames`, #470).
   """
 
-  alias Cadence.Platform.Administration.{Access, PlatformNames}
+  alias Cadence.Platform.Administration
   alias Cadence.Reads.PlatformDirectory
 
   @cap 500
@@ -17,7 +17,7 @@ defmodule Cadence.Reads.Administration.ConsoleServiceIdentities do
 
   @spec list(term(), map()) :: {:ok, map()} | {:error, term()}
   def list(scope, params) do
-    with {:ok, _admin} <- Access.authorize(scope) do
+    with {:ok, _admin} <- Administration.authorize_admin(scope) do
       {:ok,
        %{
          service_identities:
@@ -35,7 +35,7 @@ defmodule Cadence.Reads.Administration.ConsoleServiceIdentities do
   """
   @spec row(term(), binary(), binary()) :: map() | nil | {:error, term()}
   def row(scope, organization_id, id) do
-    with {:ok, _admin} <- Access.authorize(scope) do
+    with {:ok, _admin} <- Administration.authorize_admin(scope) do
       case PlatformDirectory.service_identity(organization_id, id) do
         nil -> nil
         found -> hd(present([found], scope))
@@ -60,7 +60,7 @@ defmodule Cadence.Reads.Administration.ConsoleServiceIdentities do
 
   defp present(rows, scope) do
     {:ok, creators} =
-      PlatformNames.display_names(
+      Administration.platform_display_names(
         scope,
         rows |> Enum.map(& &1.created_by_id) |> Enum.reject(&is_nil/1)
       )
