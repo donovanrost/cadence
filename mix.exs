@@ -82,6 +82,7 @@ defmodule CadenceWorkspace.MixProject do
       "test.control": [&run_control_tests/1],
       "test.data": [&run_data_tests/1],
       "test.reads": [&run_reads_tests/1],
+      "test.root": [&run_root_tests/1],
       "test.planes": [&run_plane_tests/1],
       "test.integration": [
         workspace_test_command(
@@ -135,14 +136,21 @@ defmodule CadenceWorkspace.MixProject do
     workspace_command("test", with_test_env(opts))
   end
 
-  # One layer's suite (ADR-015 section 14): every test file under `test/cadence/<layer>/`, then the
-  # layer's boot-isolation and no-start tests under `plane_test/<layer>/`. Tests that span layers
-  # live in `test/cadence/integration/` and run with `mix test`.
+  # One app's suite: every test file under `test/cadence/<home>/`, then the layer's boot and
+  # no-start tests under `plane_test/<layer>/`. A test lives in the folder of the lowest app that
+  # can compile it (TS, S0 design 7.4); `test/cadence/root/` holds what needs composition modules.
+  # `planes/scripts/TS/check_homes.exs` verifies the folders.
   defp run_platform_tests(args), do: run_layer_tests(:platform, args)
   defp run_management_tests(args), do: run_layer_tests(:management, args)
   defp run_control_tests(args), do: run_layer_tests(:control, args)
   defp run_data_tests(args), do: run_layer_tests(:data, args)
   defp run_reads_tests(args), do: run_layer_tests(:reads, args)
+
+  defp run_root_tests(args) do
+    run_workspace_test(
+      with_test_env(projects: [:cadence], task_args: ["test/cadence/root" | args])
+    )
+  end
 
   defp run_layer_tests(layer, args) do
     run_workspace_test(
