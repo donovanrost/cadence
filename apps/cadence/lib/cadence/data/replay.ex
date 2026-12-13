@@ -1,6 +1,9 @@
 defmodule Cadence.Data.Replay do
   @moduledoc """
   Replay services over persisted evidence and governed binding sets.
+
+  Replay reads no configuration itself: a caller resolves the binding set and its recorded hash
+  into a `Contracts.ReplaySpec` (or the error that stopped it) and passes the resolution in.
   """
 
   alias Cadence.Data.IngressArchive
@@ -9,7 +12,6 @@ defmodule Cadence.Data.Replay do
 
   alias Cadence.Data.Dispatch.{DispatchDecision, WorkItem}
   alias Cadence.Data.Runtime.Contracts.ManagedOperationalEvents, as: ManagedEvents
-  alias Cadence.Management.Governance
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
@@ -25,6 +27,7 @@ defmodule Cadence.Data.Replay do
   }
 
   alias Cadence.Data.Protocol.PacketRecord
+  alias Cadence.Data.Replay.Contracts.ReplaySpec
   alias Cadence.Data.Replay.Run
   alias Cadence.Data.Replay.Scope
   alias Cadence.Platform.Repo
@@ -41,54 +44,21 @@ defmodule Cadence.Data.Replay do
 
   alias Cadence.Telemetry.Sample
 
-  @spec replay_telemetry_evidence(binary(), binary() | [binary()], binary(), pos_integer()) ::
-          {:ok, Run.t()} | {:error, term()}
-  def replay_telemetry_evidence(mission_id, evidence_id, binding_set_id, version)
-      when is_binary(mission_id) and is_binary(evidence_id) and is_binary(binding_set_id) and
-             is_integer(version) and version > 0 do
-    replay_telemetry_evidence(mission_id, [evidence_id], binding_set_id, version)
-  end
-
-  def replay_telemetry_evidence(mission_id, evidence_ids, binding_set_id, version)
-      when is_binary(mission_id) and is_list(evidence_ids) and is_binary(binding_set_id) and
-             is_integer(version) and version > 0 do
-    replay_telemetry_scope(
-      mission_id,
-      Scope.new(%{evidence_ids: evidence_ids}),
-      binding_set_id,
-      version
-    )
-  end
-
-  @spec replay_telemetry_scope(binary(), Scope.t(), binary(), pos_integer()) ::
-          {:ok, Run.t()} | {:error, term()}
-  def replay_telemetry_scope(mission_id, %Scope{} = scope, binding_set_id, version)
+  @spec replay_telemetry_scope(
+          binary(),
+          Scope.t(),
+          binary(),
+          pos_integer(),
+          ReplaySpec.resolution()
+        ) :: {:ok, Run.t()} | {:error, term()}
+  def replay_telemetry_scope(mission_id, %Scope{} = scope, binding_set_id, version, resolution)
       when is_binary(mission_id) and is_binary(binding_set_id) and is_integer(version) and
              version > 0 do
     run = build_run(mission_id, scope, binding_set_id, version)
 
     with {:ok, persisted_run} <- insert_run(run) do
-      execute_run(persisted_run, scope)
+      execute_run(persisted_run, scope, resolution)
     end
-  end
-
-  @spec start_replay_telemetry_evidence(binary(), binary() | [binary()], binary(), pos_integer()) ::
-          {:ok, Run.t()} | {:error, term()}
-  def start_replay_telemetry_evidence(mission_id, evidence_id, binding_set_id, version)
-      when is_binary(mission_id) and is_binary(evidence_id) and is_binary(binding_set_id) and
-             is_integer(version) and version > 0 do
-    start_replay_telemetry_evidence(mission_id, [evidence_id], binding_set_id, version)
-  end
-
-  def start_replay_telemetry_evidence(mission_id, evidence_ids, binding_set_id, version)
-      when is_binary(mission_id) and is_list(evidence_ids) and is_binary(binding_set_id) and
-             is_integer(version) and version > 0 do
-    start_replay_telemetry_scope(
-      mission_id,
-      Scope.new(%{evidence_ids: evidence_ids}),
-      binding_set_id,
-      version
-    )
   end
 
   @spec start_replay_telemetry_scope(binary(), Scope.t(), binary(), pos_integer()) ::
@@ -123,11 +93,12 @@ defmodule Cadence.Data.Replay do
     end
   end
 
-  @doc false
-  @spec execute_enqueued_run(binary()) :: {:ok, Run.t()} | {:error, term()}
-  def execute_enqueued_run(replay_run_id) when is_binary(replay_run_id) do
+  @doc "Executes a persisted run with the resolution its caller made of the run's binding set."
+  @spec execute_enqueued_run(binary(), ReplaySpec.resolution()) ::
+          {:ok, Run.t()} | {:error, term()}
+  def execute_enqueued_run(replay_run_id, resolution) when is_binary(replay_run_id) do
     with {:ok, %Run{} = run} <- fetch_persisted_run(replay_run_id) do
-      execute_run(run, scope_from_run(run))
+      execute_run(run, scope_from_run(run), resolution)
     end
   end
 
@@ -149,15 +120,10 @@ defmodule Cadence.Data.Replay do
     })
   end
 
-  defp execute_run(%Run{} = run, %Scope{} = scope) do
-    with {:ok, binding_set} <-
-           Governance.fetch_binding_set(
-             run.mission_id,
-             run.binding_set_id,
-             run.binding_set_version
-           ),
+  defp execute_run(%Run{} = run, %Scope{} = scope, resolution) do
+    with {:ok, %ReplaySpec{} = spec} <- resolution,
          {:ok, raw_evidences} <- fetch_raw_evidences(run.mission_id, scope),
-         {:ok, replay_result} <- process_raw_evidences(run, raw_evidences, binding_set) do
+         {:ok, replay_result} <- process_raw_evidences(run, raw_evidences, spec) do
       completed_run =
         %Run{
           run
@@ -217,8 +183,8 @@ defmodule Cadence.Data.Replay do
     IngressArchive.fetch_raw_evidences(mission_id, scope)
   end
 
-  defp process_raw_evidences(%Run{} = run, raw_evidences, binding_set) do
-    with {:ok, replay_runtime_spec} <- replay_runtime_spec(run, binding_set) do
+  defp process_raw_evidences(%Run{} = run, raw_evidences, %ReplaySpec{} = spec) do
+    with {:ok, replay_runtime_spec} <- replay_runtime_spec(run, spec) do
       ReplaySession.process(raw_evidences, replay_runtime_spec)
     end
   end
@@ -415,8 +381,8 @@ defmodule Cadence.Data.Replay do
 
   # The set is held to the hash recorded when that version was activated, not to the hash of the
   # set just read: a version that was never activated has none, and is not replayed (CB-9, #512).
-  defp replay_runtime_spec(%Run{} = run, binding_set) do
-    with {:ok, expected_hash} <- recorded_hash(run),
+  defp replay_runtime_spec(%Run{} = run, %ReplaySpec{binding_set: binding_set} = spec) do
+    with {:ok, expected_hash} <- recorded_hash(run, spec),
          {:ok, active_spec} <- RuntimeMissions.applied_spec(run.mission_id) do
       MissionRuntimeSpec.new(%{
         activation_id: run.replay_run_id <> ":replay",
@@ -435,19 +401,11 @@ defmodule Cadence.Data.Replay do
     end
   end
 
-  defp recorded_hash(%Run{} = run) do
-    case Cadence.Activations.recorded_content_sha256(
-           run.mission_id,
-           run.binding_set_id,
-           run.binding_set_version
-         ) do
-      nil ->
-        {:error, {:binding_set_hash_not_recorded, run.binding_set_id, run.binding_set_version}}
+  defp recorded_hash(%Run{}, %ReplaySpec{recorded_content_sha256: hash}) when is_binary(hash),
+    do: {:ok, hash}
 
-      hash ->
-        {:ok, hash}
-    end
-  end
+  defp recorded_hash(%Run{} = run, %ReplaySpec{}),
+    do: {:error, {:binding_set_hash_not_recorded, run.binding_set_id, run.binding_set_version}}
 
   defp processing_result_packet_records(%{packet_records: packet_records})
        when is_list(packet_records),

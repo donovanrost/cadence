@@ -4,6 +4,7 @@ defmodule Cadence.Data.ReplayTest do
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Platform.OperationalEvents
 
+  alias Cadence.Control.Replay, as: ControlReplay
   alias Cadence.Data.Replay
   alias Cadence.Data.Replay.Store, as: ReplayStore
   alias Cadence.Platform.Jobs
@@ -66,7 +67,7 @@ defmodule Cadence.Data.ReplayTest do
     live_latest_count = Repo.aggregate(TelemetryLatestValueRow, :count, :id)
 
     assert {:ok, replay_run} =
-             Replay.replay_telemetry_evidence(
+             ControlReplay.replay_telemetry_evidence(
                "mission-alpha",
                raw_evidence.evidence_id,
                binding_set.binding_set_id,
@@ -120,7 +121,7 @@ defmodule Cadence.Data.ReplayTest do
       )
 
       assert {:error, {:mission_runtime_spec_mismatch, :binding_set_content_sha256}} =
-               Replay.replay_telemetry_evidence(
+               ControlReplay.replay_telemetry_evidence(
                  "mission-alpha",
                  raw_evidence.evidence_id,
                  binding_set.binding_set_id,
@@ -149,7 +150,7 @@ defmodule Cadence.Data.ReplayTest do
       assert {:ok, _row} = Repo.insert(RawEvidenceRow.changeset(raw_evidence))
 
       assert {:error, {:binding_set_hash_not_recorded, "never-activated", 1}} =
-               Replay.replay_telemetry_evidence(
+               ControlReplay.replay_telemetry_evidence(
                  "mission-replay-unactivated",
                  raw_evidence.evidence_id,
                  "never-activated",
@@ -272,7 +273,7 @@ defmodule Cadence.Data.ReplayTest do
              )
 
     assert {:ok, replay_run} =
-             Replay.replay_telemetry_evidence(
+             ControlReplay.replay_telemetry_evidence(
                "mission-alpha",
                raw_evidence.evidence_id,
                binding_set.binding_set_id,
@@ -310,7 +311,7 @@ defmodule Cadence.Data.ReplayTest do
              Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(raw_evidence)
 
     assert {:ok, replay_run} =
-             Replay.replay_telemetry_evidence(
+             ControlReplay.replay_telemetry_evidence(
                "mission-alpha",
                raw_evidence.evidence_id,
                binding_set.binding_set_id,
@@ -395,7 +396,7 @@ defmodule Cadence.Data.ReplayTest do
       Repo.aggregate(ManagedTimerEventRow, :count, :timer_event_id)
 
     assert {:ok, replay_run} =
-             Replay.replay_telemetry_evidence(
+             ControlReplay.replay_telemetry_evidence(
                mission_id,
                raw_evidence.evidence_id,
                binding_set.binding_set_id,
