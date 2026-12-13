@@ -1,6 +1,9 @@
 defmodule CadenceWorkspace.MixProject do
   use Mix.Project
 
+  # ADR-025 section 2, in dependency order.
+  @layers [:platform, :management, :data, :control, :reads]
+
   @child_apps [
     :cadence,
     :cadence_boundary,
@@ -34,10 +37,11 @@ defmodule CadenceWorkspace.MixProject do
         "precommit.checks": :test,
         "test.fast": :test,
         "test.runtime": :test,
+        "test.platform": :test,
         "test.management": :test,
         "test.control": :test,
         "test.data": :test,
-        "test.projections": :test,
+        "test.reads": :test,
         "test.planes": :test,
         "test.integration": :test,
         "test.cluster": :test
@@ -73,10 +77,11 @@ defmodule CadenceWorkspace.MixProject do
       "test.runtime": [
         workspace_test_command(projects: [:cadence], task_args: ["--only", "runtime"])
       ],
-      "test.management": [plane_test_command(:management)],
-      "test.control": [plane_test_command(:control)],
-      "test.data": [plane_test_command(:data)],
-      "test.projections": [plane_test_command(:projections)],
+      "test.platform": [&run_platform_tests/1],
+      "test.management": [&run_management_tests/1],
+      "test.control": [&run_control_tests/1],
+      "test.data": [&run_data_tests/1],
+      "test.reads": [&run_reads_tests/1],
       "test.planes": [&run_plane_tests/1],
       "test.integration": [
         workspace_test_command(
@@ -130,22 +135,33 @@ defmodule CadenceWorkspace.MixProject do
     workspace_command("test", with_test_env(opts))
   end
 
-  defp plane_test_command(plane, opts \\ []) do
-    workspace_test_command(plane_test_options(plane, opts))
+  # One layer's suite (ADR-015 section 14): every test file under `test/cadence/<layer>/`, then the
+  # layer's boot-isolation and no-start tests under `plane_test/<layer>/`. Tests that span layers
+  # live in `test/cadence/integration/` and run with `mix test`.
+  defp run_platform_tests(args), do: run_layer_tests(:platform, args)
+  defp run_management_tests(args), do: run_layer_tests(:management, args)
+  defp run_control_tests(args), do: run_layer_tests(:control, args)
+  defp run_data_tests(args), do: run_layer_tests(:data, args)
+  defp run_reads_tests(args), do: run_layer_tests(:reads, args)
+
+  defp run_layer_tests(layer, args) do
+    run_workspace_test(
+      with_test_env(projects: [:cadence], task_args: ["test/cadence/#{layer}" | args])
+    )
+
+    run_plane_test(layer, args)
   end
 
-  defp run_plane_tests(args) do
-    Enum.each([:management, :control, :data, :projections], fn plane ->
-      Mix.Task.reenable("workspace.run")
+  # The boot-isolation suites of every layer, with the application not started.
+  defp run_plane_tests(args), do: Enum.each(@layers, &run_plane_test(&1, args))
 
-      Mix.Task.run(
-        "workspace.run",
-        workspace_command_args(
-          "test",
-          plane |> plane_test_options(task_args: args) |> with_test_env()
-        )
-      )
-    end)
+  defp run_plane_test(layer, args) do
+    run_workspace_test(plane_test_options(layer, task_args: args))
+  end
+
+  defp run_workspace_test(opts) do
+    Mix.Task.reenable("workspace.run")
+    Mix.Task.run("workspace.run", workspace_command_args("test", opts))
   end
 
   defp plane_test_options(plane, opts) do
@@ -156,6 +172,7 @@ defmodule CadenceWorkspace.MixProject do
     |> Keyword.put(:projects, [:cadence])
     |> Keyword.put(:env, env)
     |> Keyword.put(:task_args, task_args)
+    |> with_test_env()
   end
 
   defp with_test_env(opts) do
@@ -264,7 +281,8 @@ defmodule CadenceWorkspace.MixProject do
       "test/cadence/data/runtime/processed_ingress_batch_test.exs",
       "test/cadence/data/runtime/provider_ingress_executor_test.exs",
       "test/cadence/data/runtime/timer_service_test.exs",
-      "test/cadence/data/runtime/transport_runtime_test.exs"
+      "test/cadence/data/runtime/transport_runtime_test.exs",
+      "test/cadence/data/provider_adapters/inbound_delivery_tls_test.exs"
     ]
   end
 

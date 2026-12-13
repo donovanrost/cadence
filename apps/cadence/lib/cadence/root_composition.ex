@@ -226,7 +226,9 @@ defmodule Cadence.RootComposition do
       platform_children:
         Keyword.get(opts, :platform_children, [
           Cadence.Platform.Repo,
-          {Phoenix.PubSub, name: Cadence.PubSub}
+          {Phoenix.PubSub, name: Cadence.PubSub},
+          Cadence.Platform.Accounts.AttemptLimit,
+          Cadence.Platform.Auth.MissionOrganizationCache
         ]),
       event_bus: event_bus,
       event_bus_child_opts: event_bus_child_opts,
@@ -525,7 +527,9 @@ defmodule Cadence.RootComposition do
       Observability.metrics_reporter_child_spec(),
       Observability.metrics_sampler_child_spec(),
       Cadence.Platform.Repo,
-      {Phoenix.PubSub, name: Cadence.PubSub}
+      {Phoenix.PubSub, name: Cadence.PubSub},
+      Cadence.Platform.Accounts.AttemptLimit,
+      Cadence.Platform.Auth.MissionOrganizationCache
     ]
     |> Enum.reject(&is_nil/1)
   end

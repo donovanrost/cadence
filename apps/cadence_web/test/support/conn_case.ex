@@ -20,6 +20,8 @@ defmodule CadenceWeb.ConnCase do
       Cadence.RuntimeTestSupport.prepare_default_runtime()
     end
 
+    Cadence.Platform.Auth.MissionOrganizationCache.reset()
+
     owner =
       Sandbox.start_owner!(
         Cadence.Platform.Repo,

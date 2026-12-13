@@ -1,4 +1,4 @@
-defmodule Cadence.Projections.FactConsumersTest do
+defmodule Cadence.Reads.FactConsumersTest do
   use ExUnit.Case, async: false
 
   alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation

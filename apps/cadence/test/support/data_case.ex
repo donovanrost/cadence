@@ -42,6 +42,8 @@ defmodule Cadence.DataCase do
 
   def start_sandbox_owner!(tags, opts \\ []) do
     ensure_cadence_started!()
+    # Confirmed (organization, mission) pairs outlive a test's rolled-back rows (BUG-T1-1).
+    Cadence.Platform.Auth.MissionOrganizationCache.reset()
     shared? = Keyword.get(opts, :shared?, false)
     start_owner_with_retry!(sandbox_owner_options(tags, shared?))
   end
@@ -188,6 +190,15 @@ defmodule Cadence.DataCase do
   end
 
   def ensure_cadence_started! do
+    # Under the per-layer boot suites the application stays down; the test started its layers.
+    if Cadence.BootIsolation.plane_mode?() do
+      wait_for_repo_ready!()
+    else
+      start_cadence!()
+    end
+  end
+
+  defp start_cadence! do
     case Application.ensure_all_started(:cadence) do
       {:ok, _started_apps} ->
         wait_for_repo_ready!()
