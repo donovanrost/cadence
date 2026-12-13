@@ -41,3 +41,25 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 
 ## DEC-ORCH-5.8: "Namespace disagrees with MAP" is informational until Z1 (orchestrator, 2026-12-12)
 - It is printed on the third summary line. A node must leave zero disagreements among its own MAP rows; Z1 makes the count a failure.
+
+## DEC-ORCH-6.1: L1 split approved: 50 library files, 46 re-homed (orchestrator, 2026-12-12)
+- DEC-ORCH-1's intent is code that more than one plane needs; single-plane files go to their plane. L2a must re-verify every re-homed file's users against the compiled graph on the post-PF1 tree and correct MAP before any move.
+
+## DEC-ORCH-6.2: PF1 is untouched; L2a moves `Platform.Ids` (orchestrator, 2026-12-12)
+- L2a moves `Platform.Ids` and the other `Platform.*` helpers of the boundary list into `cadence_boundary`. `JSONBoundary` goes to Platform in L2a.
+
+## DEC-ORCH-6.3: ContentBasis and the duplicate Ids (orchestrator, 2026-12-12)
+- L2a renames `Platform.ContentBasis` to `Cadence.Boundary.ContentBasis` and deletes `Catalog.Ids`.
+
+## DEC-ORCH-6.4: Config reads live in ExtensionCatalog (orchestrator, 2026-12-12)
+- `ExtensionCatalog.adapter_policy/0` and `registered_algorithms/0` (composition). Where a caller can take the policy or registry as an argument, it is passed in.
+
+## DEC-ORCH-6.5: Source health and watermarks are data (orchestrator, 2026-12-12)
+- Reads projects them; it does not own them. DAG C7 text edited.
+
+## DEC-ORCH-6.6: One `persistent_term` exception (orchestrator, 2026-12-12)
+- The `Ids` boot nonce. `LibraryPurity` allow-lists exactly that call, with the reason in a comment.
+
+## DEC-ORCH-6.7: Package names (orchestrator, 2026-12-12)
+- `cadence_boundary`, `cadence_semantics`, `cadence_capabilities`, `cadence_flight_types`; the user may rename them later (the move tool makes that cheap).
+
