@@ -62,11 +62,11 @@ defmodule Cadence.Reads.OrganizationAuditNamesTest do
       assert ActorRef.resolve(@org, "rae-470") == %{kind: "user", id: nil, name: nil}
     end
 
-    test "only Reads.OrganizationAudit calls MemberNames.ever_members/2" do
+    test "only Reads.OrganizationAudit calls Accounts.ever_member_names/2" do
       callers =
         for file <- Path.wildcard(Path.join(lib(), "**/*.ex")),
-            File.read!(file) =~ "ever_members(",
-            not String.ends_with?(file, "accounts/member_names.ex"),
+            File.read!(file) =~ "ever_member_names(",
+            not String.ends_with?(file, "platform/accounts.ex"),
             do: Path.relative_to(file, lib())
 
       assert callers == ["cadence/reads/organization_audit.ex"]
