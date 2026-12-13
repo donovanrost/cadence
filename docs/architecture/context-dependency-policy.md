@@ -73,8 +73,9 @@ Another layer may reference only a feature's **top module** (for example
 `Cadence.Management.Commanding.Contracts.ApprovedCommand`). Everything else in a feature is
 internal. A top module carries only what outsiders call.
 
-A feature whose rule the checker enforces is **sealed**; the list is `planes/sealed_features.txt`
-and is being widened to every feature. Edges into unsealed features are reported as information.
+The rule holds for every plane and Platform feature; there is no list. Reads features are never
+sinks of it (nothing outside Reads references them). A port behaviour that another layer implements
+lives under the owning feature's `Contracts`.
 
 ## Schemas are private to their feature
 
@@ -83,8 +84,18 @@ reference it, in its own layer or another. Hand rows across a boundary as `Contr
 
 The exception is Reads, which may use any feature's schemas for queries and never for writes. A
 query that serves a screen and needs several features' tables is a Reads query: one statement, joining
-the tables, not several owners' results merged in Elixir (DEC-ORCH-8). Reads may also write a Platform
-audit event from the dashboard resolve path, which is not plane state.
+the tables, not several owners' results merged in Elixir (DEC-ORCH-8).
+
+The same ownership applies to table names in raw SQL strings and `x in "table"` sources. Cross-feature
+SQL that a plane needs for an operational decision stays one statement in Reads, and the plane reaches
+it through a port behaviour in its own layer, wired by a config key (DEC-ORCH-19, below).
+
+Reads writes nothing. It may not write another layer's schema, and it may not call a plane or Platform
+function whose name starts with a write verb, except four reviewed Platform entries:
+`OperationalEvents.persist_event`, `Jobs.enqueue` (its own rebuild), `Observability.record_metric` and
+`ScopedReadUpdates.publish` (DEC-ORCH-22, DEC-ORCH-23). The verb heuristic is a name check and does not
+see `apply/3`, captures or a module held in a variable, so review still matters. An action a screen
+triggers is the console's call to the owning plane; Reads builds the items.
 
 ## Sanctioned data-owned behaviour
 
@@ -93,6 +104,21 @@ the data call site names only the behaviour, never the implementing module; and 
 holds a module of another layer is documented in the behaviour's moduledoc. The one case is
 `Data.Runtime.SessionQualification` (`:uplink_session_policy`). Everything else flows as specs, pushes
 and leases built by control.
+
+The checker states this as the **config inversion** rule (DEC-SP-4): a `config :cadence, :key, Module`
+that a layer reads with `Application.get_env`, where that layer may not depend on the module, needs a
+behaviour with `@callback`s in the reader's layer or in Platform, whose `@moduledoc` has the line
+`Inversion (DEC-SP-4): config :cadence, :<key>`. A port that another layer implements lives under the
+owning feature's `Contracts` (DEC-ORCH-19). The plane-side ports for Reads SQL (for example
+`Configuration.Contracts.GenerationBuilder`) follow it.
+
+## Composition
+
+Composition modules (`Cadence.Application`, `Cadence.ExtensionCatalog`, `Smoke.*`, Mix tasks) wire the
+layers together. No plane, Reads or Platform module may reference one, except `Cadence.RootComposition`.
+A layer reaches an extension registry through a Platform port with a config key
+(`Platform.ExtensionPorts`). The check reads compiled references, so a module name in a `@moduledoc` or
+string does not count.
 
 ## Libraries
 
@@ -112,18 +138,17 @@ stale, incomplete or duplicated. It reports:
 1. **direction**: an edge the table above forbids;
 2. **schema internal**: a feature referencing another feature's schema (Reads excepted);
 3. **reads write**: Reads naming a foreign schema together with a `Repo` write, within one function
-   clause;
-4. **public surface**: a reference into a sealed feature that is neither its top module nor a
-   `Contracts.*` module;
+   clause, or calling a plane or Platform write-verb function not on the allow-list;
+4. **public surface**: a reference into any plane or Platform feature that is neither its top module
+   nor a `Contracts.*` module;
 5. **library purity**: a package using a Repo, process, ETS or schema, or naming `apps/`;
-6. **dashboard boundary**: dashboard source, registry and evidence code reaching management, control
-   or the Repo directly instead of Reads or a configured provider;
-7. **unclassified**: a module with no layer; and
-8. **source size** and the other structural checks.
+6. **unclassified**: a module with no layer;
+7. **raw SQL tables**: a table name in a SQL string or `x in "table"` source owned by another feature
+   (Reads excepted);
+8. **config inversion**: a config-held module without a documented port behaviour;
+9. **composition reference**: a layer module referencing a composition module other than
+   `Cadence.RootComposition`; and
+10. **source size** and the other structural checks.
 
 There is no tolerated-debt baseline: `planes/wrong_way_baseline.tsv` is empty and a finding fails the
 gate. Fix the dependency in the change that introduces it.
-
-Transitional pieces still in the tree and removed by node Z1: the `planes/MAP.tsv` fallback
-(`PlaneMap`), `LegacyContext` and `LegacyRowLedger` (the old path-keyed context matrix, applied only
-between files that have not moved), and `SealedFeatures`.

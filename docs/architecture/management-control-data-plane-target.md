@@ -305,13 +305,11 @@ executes and reconciles, data runs.
 ## How It Is Built
 
 - **Stage 1 (built):** every module in `apps/cadence/lib` is `Cadence.<Layer>.<Feature>...`; the
-  checker classifies by prefix, and the old path ledgers are gone. Delegate facades and compatibility
-  aliases were deleted; wrong-way dependencies were redesigned (the baseline is empty). Schemas are
+  checker classifies by prefix, and the old path ledgers are gone. The public-surface rule covers every
+  plane and Platform feature, and each layer's tests run alone (`mix test.<layer>`). Delegate facades
+  and compatibility aliases were deleted; wrong-way dependencies were redesigned (the baseline is empty). Schemas are
   private to their feature; Reads reads them. Pure code moved to packages. Table names and migrations
   did not change.
-- **Still open in stage 1:** the public-surface rule is enforced per sealed feature and is being
-  widened to every feature; the temporary map and legacy-context ledgers go with it (node Z1); the
-  per-layer test suites (node T1).
 - **Stage 2 (pending):** extract `cadence_platform`, `cadence_data`, `cadence_management`,
   `cadence_control` and `cadence_reads` as Mix applications, each only after its layer has zero
   violations, so Mix enforces the direction; one Postgres schema per layer; squashed migrations per
@@ -329,8 +327,8 @@ executes and reconciles, data runs.
 | Mission control and mission data-plane supervision are separate restart domains | built |
 | Cross-feature schema references are zero (Reads excepted) | built |
 | Architecture checks reject reverse dependencies | built; the baseline is empty |
-| The public-surface rule covers every feature | pending (Z1) |
-| Each plane's tests can run without unrelated runtime setup | pending (T1) |
+| The public-surface rule covers every feature | built |
+| Each plane's tests can run without unrelated runtime setup | built |
 | An application split follows the dependency graph | pending (stage 2) |
 
 ## Explicit Non-Goals

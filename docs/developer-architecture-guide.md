@@ -102,6 +102,18 @@ Another layer reaches a feature only through its **top module** (for example
 to it; only Reads reads another feature's tables, and never writes them.
 `mix cadence.architecture.check` enforces all of this (`planes/gate backend` runs it).
 
+### 1.1a Running a layer's tests
+
+From the repo root, `mix test.platform`, `mix test.management`, `mix test.control`, `mix test.data` and
+`mix test.reads` run one layer's tests (`apps/cadence/test/cadence/<layer>/` plus its
+`plane_test/<layer>/` suite). `mix test.planes` runs the five `plane_test` suites alone, and a plain
+`mix test` runs everything. Tests that drive several layers at once live in
+`apps/cadence/test/cadence/integration/` and are in none of the aliases. Each layer has a boot
+isolation test (`plane_test/<layer>/boot_isolation_test.exs`) that starts only the layers it may depend
+on and asserts the others' supervisors are down. A test case that needs a runtime declares the layers
+it boots with `RuntimeCase layers: [:platform, :data]`. A test file goes in the folder of the layer it
+tests, even when it sets up others.
+
 ### 1.2 Where a new thing goes
 
 - **A decision about what is allowed or wanted** (validation, approval, policy, authoring):

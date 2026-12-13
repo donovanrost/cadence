@@ -9,7 +9,11 @@ Read `docs/TEAM.md` first: it is the charter (ground rules, who owns what, how w
 - `mix credo --strict` — we are burning down violations. Leave the codebase better than you found it.
 - `mix format` on all touched Elixir files.
 - Tests: run the tests for the area you touched, per app (`cd apps/cadence && mix test <files>`).
-  Full suites run in CI.
+  Full suites run in CI. To run one layer, use `mix test.platform|management|control|data|reads` (or
+  `mix test.planes` for the plane suites) from the repo root. Tests that drive several layers are in
+  `apps/cadence/test/cadence/integration/`.
+- `mix cadence.architecture.check` (`MIX_ENV=test`, from `apps/cadence_web`) must report 0 on every
+  count.
 - Frontend: from `frontend/`, lint, format check, workspace typecheck, the structure checks and the
   tests of the projects you touched (commands in `frontend/AGENTS.md`).
 
