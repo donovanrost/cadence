@@ -570,3 +570,12 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 
 ## DEC-ORCH-17.7: Seal nodes wait for Z1a (orchestrator, 2026-12-13)
 - They use the inverted `planes/unsealed_features.txt`; each deletes its own lines. Z2b follows Z1z and T1 (touch-up list in `planes/nodes/Z2.md`); MS2 depends on Z1z, Z2b and T1.
+
+## DEC-ORCH-18: Z1-S5 ContactPlanning design approved (orchestrator, 2026-12-13)
+- 18.1: `Management.ContactPlanning` is three features: A `Management.ContactPlanning` (plans, approvals, handoff, results), B `Management.ContactRequirements`, C `Management.PlanningPolicies`. Supersedes the no-sub-feature line of DEC-C3-1. B and C are born sealed.
+- 18.2: A's top module at 35 is accepted. No `PlanningResults` carve: `ContactPlans.create` keeps its joins inside one feature.
+- 18.3: DEC-C5-2 is reversed for `PlanResubmission`, `PlanOperations` and `PlanSubmissions`: control is their only caller and writer, so they re-home to `Control.ContactPlanning`.
+- 18.4: S5 is three nodes in order: S5a (split + Contracts), S5b (re-home + `PlanningBasis`), S5c (Reads moves + seal), all after Z1a and S2. No S7/S8 edges unless a shared file appears.
+- 18.5: Names `ContactRequirements` and `PlanningPolicies` accepted.
+- 18.6: A function moves to Reads only if nothing outside Reads calls it, same-layer callers counted.
+- 18.7: The approval-time `FOR UPDATE` requirement lock moves into B verbatim, in the same transaction, with a test that two concurrent approvals serialize on it. The authorization and approval tests in design section 8 are a hard byte-identical gate for S5a-c.
