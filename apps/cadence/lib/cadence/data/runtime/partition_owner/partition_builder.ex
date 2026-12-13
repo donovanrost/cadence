@@ -7,13 +7,8 @@ defmodule Cadence.Data.Runtime.PartitionOwner.PartitionBuilder do
 
   alias Cadence.Data.ProcessNamespace
 
-  alias Cadence.Data.Runtime.{
-    ActionExecutor,
-    ActivationContext,
-    CapabilityRegistry,
-    PartitionKey,
-    TimerService
-  }
+  alias Cadence.Data.Runtime.{ActionExecutor, ActivationContext, CapabilityRegistry, TimerService}
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
 
   alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
 

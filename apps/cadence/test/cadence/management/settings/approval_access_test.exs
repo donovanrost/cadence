@@ -9,8 +9,8 @@ defmodule Cadence.Management.Settings.ApprovalAccessTest do
 
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Settings.ApprovalAccess
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
-  alias Cadence.Platform.Accounts.OrganizationMembership
   alias Cadence.Platform.Auth.Contracts.Scope
 
   @values ["direct", "independent"]

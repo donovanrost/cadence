@@ -51,7 +51,7 @@ Examples:
 
 Both filesystem archives keep their segment objects in the shared store,
 `Cadence.Platform.SegmentArchive` (`Segment` for object I/O and the
-`archive_segment_*` error tags, `Metrics` for writer stats, `FlushTimer`,
+`archive_segment_*` error tags, `Metrics` for writer stats, the flush timer (`schedule_flush/2`),
 `Identity`, `Timestamp`, `Metadata`). A new filesystem-style archive encodes its
 own entries and index rows and calls these; it does not copy them.
 

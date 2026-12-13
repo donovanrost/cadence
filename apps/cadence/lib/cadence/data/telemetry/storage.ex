@@ -13,9 +13,10 @@ defmodule Cadence.Data.Telemetry.Storage do
 
   alias Cadence.Data.Telemetry.Contracts.ObservationIdentityState
 
+  alias Cadence.Data.Telemetry.Contracts.ObservationIdentityDecisionEvent
+
   alias Cadence.Data.Telemetry.Storage.{
     ObservationEnvelope,
-    ObservationIdentityDecisionEvent,
     ObservationIdentityStates,
     WatermarkCoalescer,
     WriteContext

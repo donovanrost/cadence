@@ -12,7 +12,8 @@ defmodule Cadence.Data.Runtime.ReplaySession do
   alias Cadence.Flight.Ingress.RawEvidence
 
   alias Cadence.Data.Runtime.Contracts.{MissionRuntimeSpec, SourceRuntimeBases}
-  alias Cadence.Data.Runtime.{PacketDefinitionCache, PartitionKey, PartitionOwner, RelayHandoff}
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
+  alias Cadence.Data.Runtime.{PacketDefinitionCache, PartitionOwner, RelayHandoff}
 
   @type runtime_records :: %{
           capability_records: [term()],

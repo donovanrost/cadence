@@ -36,7 +36,8 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
 
   alias Cadence.Control.Contacts.ProviderClients.SimulatorHTTP
 
-  alias Cadence.Control.Providers.{ProviderContact, ProviderError}
+  alias Cadence.Control.Providers.Contracts.ProviderError
+  alias Cadence.Control.Providers.ProviderContact
   alias Cadence.Management.{ProviderAudit, ProviderCredentials}
 
   alias Cadence.Control.Providers

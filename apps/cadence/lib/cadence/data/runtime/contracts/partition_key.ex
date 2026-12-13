@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Runtime.PartitionKey do
+defmodule Cadence.Data.Runtime.Contracts.PartitionKey do
   @moduledoc """
   Runtime execution partition selector.
 

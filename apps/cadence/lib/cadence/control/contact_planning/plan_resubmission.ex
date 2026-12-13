@@ -23,6 +23,7 @@ defmodule Cadence.Control.ContactPlanning.PlanResubmission do
 
   alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Management.PlanUpdates
+  alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Auth.Contracts.Scope
 
@@ -136,7 +137,7 @@ defmodule Cadence.Control.ContactPlanning.PlanResubmission do
       |> case do
         # #146 (#468): named only as an active member, never by a stored name or email.
         %{actor_document: %{} = doc, submitted_at: at} ->
-          submitted_by(ActorRef.document(doc, ActorRef.names(organization_id, [doc])), at)
+          submitted_by(ActorRef.document(doc, Accounts.actor_names(organization_id, [doc])), at)
 
         _none ->
           %{submitted_by: nil, submitted_at: nil}

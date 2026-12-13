@@ -10,7 +10,7 @@ defmodule Cadence.Data.IngressArchive.FileSystem.Writer do
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.OrganizationScope
   alias Cadence.Platform.SegmentArchive
-  alias Cadence.Platform.SegmentArchive.Contracts.{FlushTimer, Metrics}
+  alias Cadence.Platform.SegmentArchive.Contracts.Metrics
 
   @default_flush_interval_ms 250
   @default_flush_count 100
@@ -160,7 +160,7 @@ defmodule Cadence.Data.IngressArchive.FileSystem.Writer do
     state = normalize_state(state)
     _ = File.rm_rf(state.base_path)
 
-    Enum.each(state.timer_refs, fn {_mission_id, timer} -> FlushTimer.cancel(timer) end)
+    Enum.each(state.timer_refs, fn {_mission_id, timer} -> SegmentArchive.cancel_flush(timer) end)
 
     {:reply, :ok,
      %{
@@ -192,7 +192,7 @@ defmodule Cadence.Data.IngressArchive.FileSystem.Writer do
     state = normalize_state(state)
 
     state =
-      if FlushTimer.current?(Map.get(state.timer_refs, mission_id), timer_ref) do
+      if SegmentArchive.current_flush?(Map.get(state.timer_refs, mission_id), timer_ref) do
         update_in(state.timer_refs, &Map.delete(&1, mission_id))
       else
         state
@@ -225,7 +225,7 @@ defmodule Cadence.Data.IngressArchive.FileSystem.Writer do
   end
 
   defp schedule_flush(state, mission_id, delay_ms) when is_integer(delay_ms) and delay_ms >= 0 do
-    timer = FlushTimer.schedule(delay_ms, &{:flush_mission, mission_id, &1})
+    timer = SegmentArchive.schedule_flush(delay_ms, &{:flush_mission, mission_id, &1})
     put_in(state.timer_refs[mission_id], timer)
   end
 
@@ -321,7 +321,7 @@ defmodule Cadence.Data.IngressArchive.FileSystem.Writer do
         state
 
       {timer, timer_refs} ->
-        FlushTimer.cancel(timer)
+        SegmentArchive.cancel_flush(timer)
         %{state | timer_refs: timer_refs}
     end
   end

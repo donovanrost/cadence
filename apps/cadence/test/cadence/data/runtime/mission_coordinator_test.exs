@@ -6,6 +6,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.Governance
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
@@ -221,7 +222,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
     assert beta_snapshot.rule_count == 2
 
     # A slow source must preserve its own ordering without blocking other sources.
-    key = %Runtime.PartitionKey{
+    key = %PartitionKey{
       affinity: :source_endpoint,
       value: source_endpoint_alpha.source_endpoint_id
     }
@@ -303,7 +304,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
 
       send(owner, :release_recovery)
       assert {:reply, {:ok, recovered}} = :gen_server.wait_response(snapshot, 1_000)
-      assert recovered.partition_key == Runtime.PartitionKey.identifier(beta)
+      assert recovered.partition_key == PartitionKey.identifier(beta)
       assert {:reply, {:ok, _}} = :gen_server.wait_response(binding, 1_000)
     after
       :telemetry.detach(handler)
@@ -645,7 +646,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
   end
 
   defp partition_key(endpoint) do
-    %Runtime.PartitionKey{affinity: :source_endpoint, value: endpoint.source_endpoint_id}
+    %PartitionKey{affinity: :source_endpoint, value: endpoint.source_endpoint_id}
   end
 
   defp gate_recovery(mission_id, key) do
@@ -656,7 +657,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
         handler,
         [:cadence, :runtime, :partition, :recovery, :start],
         &__MODULE__.block_recovery/4,
-        {self(), mission_id, Runtime.PartitionKey.identifier(key)}
+        {self(), mission_id, PartitionKey.identifier(key)}
       )
 
     on_exit(fn -> :telemetry.detach(handler) end)

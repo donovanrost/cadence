@@ -5,7 +5,8 @@ defmodule Cadence.Data.Runtime.MissionRuntime do
 
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.Cluster
-  alias Cadence.Data.Runtime.{MissionAdmission, MissionExecution, PartitionKey}
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
+  alias Cadence.Data.Runtime.{MissionAdmission, MissionExecution}
 
   def start_link(mission_id) when is_binary(mission_id) do
     start_link([], mission_id)

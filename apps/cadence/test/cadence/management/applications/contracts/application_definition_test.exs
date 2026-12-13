@@ -2,7 +2,8 @@ defmodule Cadence.Management.Applications.Contracts.ApplicationDefinitionTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Management.Applications.Contracts.ApplicationDefinition
-  alias Cadence.Management.Applications.{ResourceClaimDefinition, ResourceContract}
+  alias Cadence.Management.Applications.Contracts.ResourceClaimDefinition
+  alias Cadence.Management.Applications.Contracts.ResourceContract
 
   test "accepts a bounded application definition" do
     assert :ok = ApplicationDefinition.validate(valid_application())

@@ -11,12 +11,14 @@ defmodule Cadence.Reads.StationWindowActors do
   the naming lives here (projections), not in `StationAvailability` (ADR-015).
   """
 
+  alias Cadence.Platform.Accounts
+
   alias Cadence.Platform.Accounts.Contracts.ActorRef
 
   @doc "`views` (a status, a window, or a list of either) with their actors named."
   @spec named(map() | [map()], binary() | nil) :: map() | [map()]
   def named(views, organization_id) do
-    names = ActorRef.names(organization_id, documents(views))
+    names = Accounts.actor_names(organization_id, documents(views))
     name_actors(views, names)
   end
 

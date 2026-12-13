@@ -17,7 +17,7 @@ defmodule Cadence.Reads.ActorDocumentsTest do
   alias Cadence.Management.GroundStations.Contracts.GroundStation
   alias Cadence.Management.GroundStations.{GroundStationStore, StationAvailability}
   alias Cadence.Management.GroundStations.StationAvailability.WindowRow
-  alias Cadence.Platform.Accounts.Contracts.ActorRef
+  alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.{OrganizationMembershipRow, UserRow}
   alias Cadence.Reads.{PassEnders, PlanRounds, StationWindowActors}
 
@@ -183,7 +183,7 @@ defmodule Cadence.Reads.ActorDocumentsTest do
         }
       end
 
-    names = ActorRef.names(c.org, Enum.map(items, & &1.last_error_document["resolved_by"]))
+    names = Accounts.actor_names(c.org, Enum.map(items, & &1.last_error_document["resolved_by"]))
     bookings = PlanConfirmation.bookings(items, names)
     by = for n <- 0..3, do: bookings["s#{n}"].resolved.by
     assert_rule(by, c)

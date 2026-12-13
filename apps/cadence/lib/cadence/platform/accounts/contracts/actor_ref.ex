@@ -4,8 +4,7 @@ defmodule Cadence.Platform.Accounts.Contracts.ActorRef do
   actor kinds (`user | service | system`). The shared helper for #146's rule C1 (#472, #462, as
   settled on #487):
 
-  - A person holding an active membership in `organization_id` (checked at read time,
-    `Accounts.MemberNames.members/2`) keeps their id and is named by their display name, or
+  - A person holding an active membership in `organization_id` (checked at read time) keeps their id and is named by their display name, or
     `name: nil` if they have none. Anyone outside the organization (a platform admin from
     another organization, someone who left) reads `%{kind: "user", id: nil, name: nil}`; their
     id isn't sent either.
@@ -19,12 +18,10 @@ defmodule Cadence.Platform.Accounts.Contracts.ActorRef do
   authorized for, never a request parameter. A nil organization names nobody. There's no
   platform-wide variant here (api-ops).
 
-  For lists, `names/2` loads everything in four queries, and `ref/2` and `document/2` then
-  answer without a query.
+  For lists, `Cadence.Platform.Accounts.actor_names/2` loads everything in four queries, and
+  `ref/2` and `document/2` then answer without a query. This module is the value and its pure
+  reading; the queries are the `Accounts` feature's.
   """
-
-  alias Cadence.Platform.Accounts.MemberNames
-  alias Cadence.Platform.Auth
 
   @type t :: %{kind: binary(), id: binary() | nil, name: binary() | nil}
   @type names :: %{
@@ -34,30 +31,7 @@ defmodule Cadence.Platform.Accounts.Contracts.ActorRef do
           service_ids: MapSet.t(binary())
         }
 
-  @doc "One actor id. For many, use `names/2` and `ref/2`."
-  @spec resolve(binary() | nil, binary()) :: t()
-  def resolve(organization_id, id) when is_binary(id),
-    do: ref(id, names(organization_id, [id]))
-
-  @doc """
-  What `ref/2` and `document/2` need for `refs` (actor ids, stored actor documents, or both):
-  who among them is a person or a service at all, and the names this organization may see.
-  """
-  @spec names(binary() | nil, [binary() | map() | nil]) :: names()
-  def names(organization_id, refs) when is_list(refs) do
-    ids = refs |> Enum.flat_map(&ids/1) |> Enum.uniq()
-    user_ids = existing_users(ids)
-    {service_ids, services} = existing_services(organization_id, ids)
-
-    %{
-      users: member_names(organization_id, MapSet.to_list(user_ids)),
-      user_ids: user_ids,
-      services: services,
-      service_ids: service_ids
-    }
-  end
-
-  @doc "One actor id, given `names/2` over the same ids. The same answer as `resolve/2`."
+  @doc "One actor id, given `Accounts.actor_names/2` over the same ids. The same answer as `Accounts.resolve_actor/2`."
   @spec ref(binary(), names()) :: t()
   def ref(id, names) when is_binary(id) do
     cond do
@@ -68,7 +42,7 @@ defmodule Cadence.Platform.Accounts.Contracts.ActorRef do
   end
 
   @doc """
-  One stored actor document, given `names/2` over the same documents. Reads the forms Cadence
+  One stored actor document, given `Accounts.actor_names/2` over the same documents. Reads the forms Cadence
   has stored: `{kind, id}`, `{kind, user_id}`, the REST `{actor_kind, user_id |
   service_identity_id}` and the system `{actor_kind: "system", system_id, name}`. Anything else
   is `nil`.
@@ -118,30 +92,14 @@ defmodule Cadence.Platform.Accounts.Contracts.ActorRef do
   defp text(value) when is_binary(value) and value != "", do: value
   defp text(_none), do: nil
 
-  defp ids(id) when is_binary(id), do: [id]
+  @doc "The actor ids among `refs` that need a lookup (ids, and the documents naming a user or service)."
+  @spec ids(binary() | map() | nil) :: [binary()]
+  def ids(id) when is_binary(id), do: [id]
 
-  defp ids(document) do
+  def ids(document) do
     case form(document) do
       {kind, id} when kind in [:user, :service] -> [id]
       _no_lookup -> []
     end
   end
-
-  defp existing_users(ids), do: MemberNames.people(ids)
-
-  # Every service among the ids (any organization, so a foreign one still reads as a service),
-  # and the names of this organization's own.
-  defp existing_services(organization_id, ids) do
-    own =
-      if is_binary(organization_id),
-        do: Auth.organization_service_identities(organization_id, ids),
-        else: %{}
-
-    {Auth.service_identity_ids(ids), own}
-  end
-
-  defp member_names(organization_id, user_ids) when is_binary(organization_id),
-    do: MemberNames.members(organization_id, user_ids)
-
-  defp member_names(_no_organization, _user_ids), do: %{}
 end

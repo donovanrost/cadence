@@ -6,7 +6,8 @@ defmodule Cadence.Control.Contacts.ProviderClients.SimulatorHTTP.Request do
   """
 
   alias Cadence.Control.Contacts.ProviderClients.OutboundGuard
-  alias Cadence.Control.Providers.{ProviderContext, ProviderError}
+  alias Cadence.Control.Providers.Contracts.ProviderError
+  alias Cadence.Control.Providers.ProviderContext
   alias Cadence.Platform.RedactedJson
 
   @default_receive_timeout 5_000

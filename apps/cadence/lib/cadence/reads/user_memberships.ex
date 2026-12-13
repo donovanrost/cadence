@@ -7,7 +7,8 @@ defmodule Cadence.Reads.UserMemberships do
 
   import Ecto.Query
 
-  alias Cadence.Platform.Accounts.{OrganizationMembership, OrganizationMembershipRow}
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
+  alias Cadence.Platform.Accounts.OrganizationMembershipRow
   alias Cadence.Platform.Organizations.Contracts.Organization
   alias Cadence.Platform.Organizations.OrganizationRow
   alias Cadence.Platform.Repo

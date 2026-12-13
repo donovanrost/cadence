@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Applications.ResourceClaimDefinition do
+defmodule Cadence.Management.Applications.Contracts.ResourceClaimDefinition do
   @moduledoc """
   Compiled declaration of a resource family used by a product application.
 

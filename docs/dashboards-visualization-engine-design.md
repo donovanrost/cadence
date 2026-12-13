@@ -851,7 +851,7 @@ persistence path backed by the existing `ops_dashboards` table: new writes store
 documents directly for engine planning/resolution, and invalidate dashboard
 plans after successful document writes. Canonical document updates enforce expected document versions and return a
 dashboard-version conflict instead of silently overwriting newer shared edits. Layout and widget
-edits write through `Cadence.Management.Dashboards.PlacementEditor`. The storage and runtime path has one
+edits write through `Cadence.Management.Dashboards.Contracts.PlacementEditor`. The storage and runtime path has one
 dashboard representation:
 `Cadence.Management.Dashboards.Contracts.Document`. Immutable `dashboard_versions` snapshots are now
 written transactionally on create/update and can be listed/fetched for audit and

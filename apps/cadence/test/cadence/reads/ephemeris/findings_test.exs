@@ -16,7 +16,7 @@ defmodule Cadence.Reads.Ephemeris.FindingsTest do
 
   alias Cadence.Control.{ElementSets, Ephemeris}
   alias Cadence.Control.Ephemeris.StateRow
-  alias Cadence.Control.Providers.ProviderError
+  alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.Reads.Ephemeris.Findings
 
   alias Cadence.Management.Providers.ProviderRow, as: MissionProviderRow

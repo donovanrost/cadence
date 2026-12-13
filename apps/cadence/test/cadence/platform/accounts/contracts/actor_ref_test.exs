@@ -10,10 +10,13 @@ defmodule Cadence.Platform.Accounts.Contracts.ActorRefTest do
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.Platform.Accounts
+
   alias Cadence.Platform.Accounts.Contracts.ActorRef
 
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
-  alias Cadence.Platform.Accounts.{OrganizationMembership, OrganizationMembershipRow, UserRow}
+  alias Cadence.Platform.Accounts.{OrganizationMembershipRow, UserRow}
 
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -44,38 +47,46 @@ defmodule Cadence.Platform.Accounts.Contracts.ActorRefTest do
 
   describe "resolve/2 (one id)" do
     test "(a) a member with a display name is named, with their id", c do
-      assert ActorRef.resolve(@org, c.member) ==
+      assert Accounts.resolve_actor(@org, c.member) ==
                %{kind: "user", id: c.member, name: "Mira K."}
     end
 
     test "(b) a member without a display name keeps their id, with no name", c do
-      assert ActorRef.resolve(@org, c.nameless) == %{kind: "user", id: c.nameless, name: nil}
+      assert Accounts.resolve_actor(@org, c.nameless) == %{
+               kind: "user",
+               id: c.nameless,
+               name: nil
+             }
     end
 
     test "(c) a platform admin from another organization, or someone who left, reads nil", c do
-      assert ActorRef.resolve(@org, c.admin) == %{kind: "user", id: nil, name: nil}
-      assert ActorRef.resolve(@org, c.left) == %{kind: "user", id: nil, name: nil}
+      assert Accounts.resolve_actor(@org, c.admin) == %{kind: "user", id: nil, name: nil}
+      assert Accounts.resolve_actor(@org, c.left) == %{kind: "user", id: nil, name: nil}
     end
 
     test "a service of the organization is named from its live row", c do
-      assert ActorRef.resolve(@org, c.service) ==
+      assert Accounts.resolve_actor(@org, c.service) ==
                %{kind: "service", id: c.service, name: "Nightly planner"}
     end
 
     test "another organization's service gets no name and no id", c do
-      assert ActorRef.resolve(@org, c.foreign_service) == %{kind: "service", id: nil, name: nil}
+      assert Accounts.resolve_actor(@org, c.foreign_service) == %{
+               kind: "service",
+               id: nil,
+               name: nil
+             }
     end
 
     test "an id that is neither a person nor a service is Cadence's own, unnamed" do
-      assert ActorRef.resolve(@org, "cadence:planner") ==
+      assert Accounts.resolve_actor(@org, "cadence:planner") ==
                %{kind: "system", id: "cadence:planner", name: nil}
     end
 
     test "a nil organization names nobody", c do
-      assert ActorRef.resolve(nil, c.member) == %{kind: "user", id: nil, name: nil}
-      assert ActorRef.resolve(nil, c.service) == %{kind: "service", id: nil, name: nil}
+      assert Accounts.resolve_actor(nil, c.member) == %{kind: "user", id: nil, name: nil}
+      assert Accounts.resolve_actor(nil, c.service) == %{kind: "service", id: nil, name: nil}
       # Kept from the drift-sweep test this file replaces: an unknown id is system.
-      assert %{kind: "system"} = ActorRef.resolve(nil, "automation:nightly")
+      assert %{kind: "system"} = Accounts.resolve_actor(nil, "automation:nightly")
     end
   end
 
@@ -85,19 +96,19 @@ defmodule Cadence.Platform.Accounts.Contracts.ActorRefTest do
         set: [display_name: ""]
       )
 
-    assert ActorRef.resolve(@org, c.service) == %{kind: "service", id: c.service, name: nil}
+    assert Accounts.resolve_actor(@org, c.service) == %{kind: "service", id: c.service, name: nil}
   end
 
   describe "names/2 and ref/2 (batched)" do
     test "give the same answers as resolve/2", c do
       ids = [c.member, c.nameless, c.left, c.admin, c.service, c.foreign_service, "cadence:x"]
-      names = ActorRef.names(@org, ids)
+      names = Accounts.actor_names(@org, ids)
 
-      for id <- ids, do: assert(ActorRef.ref(id, names) == ActorRef.resolve(@org, id))
+      for id <- ids, do: assert(ActorRef.ref(id, names) == Accounts.resolve_actor(@org, id))
     end
 
     test "a nil organization names nobody", c do
-      names = ActorRef.names(nil, [c.member, c.service])
+      names = Accounts.actor_names(nil, [c.member, c.service])
       assert ActorRef.ref(c.member, names) == %{kind: "user", id: nil, name: nil}
       assert ActorRef.ref(c.service, names) == %{kind: "service", id: nil, name: nil}
     end
@@ -112,7 +123,7 @@ defmodule Cadence.Platform.Accounts.Contracts.ActorRefTest do
         %{kind: :user, id: c.member}
       ]
 
-      names = ActorRef.names(@org, documents)
+      names = Accounts.actor_names(@org, documents)
 
       for document <- documents do
         assert ActorRef.document(document, names) ==
@@ -132,7 +143,7 @@ defmodule Cadence.Platform.Accounts.Contracts.ActorRefTest do
       end
 
       documents = [old.(c.member), old.(c.admin), old.(c.left), old.(c.nameless)]
-      names = ActorRef.names(@org, documents)
+      names = Accounts.actor_names(@org, documents)
 
       # A member is named by their live name, not the stored one.
       assert ActorRef.document(old.(c.member), names) ==
@@ -153,7 +164,7 @@ defmodule Cadence.Platform.Accounts.Contracts.ActorRefTest do
         %{"kind" => "service", "id" => c.foreign_service}
       ]
 
-      names = ActorRef.names(@org, documents)
+      names = Accounts.actor_names(@org, documents)
       [mine, rest, foreign] = Enum.map(documents, &ActorRef.document(&1, names))
 
       assert mine == %{kind: "service", id: c.service, name: "Nightly planner"}
@@ -162,7 +173,7 @@ defmodule Cadence.Platform.Accounts.Contracts.ActorRefTest do
     end
 
     test "Cadence's own acts keep their stored system name" do
-      names = ActorRef.names(@org, [])
+      names = Accounts.actor_names(@org, [])
 
       assert ActorRef.document(
                %{"actor_kind" => "system", "system_id" => "cadence:seed", "name" => "Cadence"},
@@ -174,7 +185,7 @@ defmodule Cadence.Platform.Accounts.Contracts.ActorRefTest do
     end
 
     test "a form it can't read is nil, never Cadence acting" do
-      names = ActorRef.names(@org, [])
+      names = Accounts.actor_names(@org, [])
 
       for document <- [
             %{},
@@ -189,7 +200,7 @@ defmodule Cadence.Platform.Accounts.Contracts.ActorRefTest do
     end
 
     test "a nil organization names nobody", c do
-      names = ActorRef.names(nil, [%{"kind" => "user", "id" => c.member}])
+      names = Accounts.actor_names(nil, [%{"kind" => "user", "id" => c.member}])
 
       assert ActorRef.document(%{"kind" => "user", "id" => c.member}, names) ==
                %{kind: "user", id: nil, name: nil}

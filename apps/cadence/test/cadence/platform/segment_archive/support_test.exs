@@ -1,8 +1,9 @@
 defmodule Cadence.Platform.SegmentArchive.SupportTest do
   use ExUnit.Case, async: true
 
+  alias Cadence.Platform.SegmentArchive
+
   alias Cadence.Platform.SegmentArchive.Contracts.{
-    FlushTimer,
     Identity,
     Metadata,
     Metrics,
@@ -68,15 +69,15 @@ defmodule Cadence.Platform.SegmentArchive.SupportTest do
   end
 
   test "a flush timer tells its own ref from a stale one" do
-    timer = FlushTimer.schedule(0, &{:flush, &1})
+    timer = SegmentArchive.schedule_flush(0, &{:flush, &1})
     assert_receive {:flush, ref}, 500
-    assert FlushTimer.current?(timer, ref)
-    refute FlushTimer.current?(timer, make_ref())
-    refute FlushTimer.current?(nil, ref)
+    assert SegmentArchive.current_flush?(timer, ref)
+    refute SegmentArchive.current_flush?(timer, make_ref())
+    refute SegmentArchive.current_flush?(nil, ref)
 
-    pending = FlushTimer.schedule(50, &{:flush, &1})
-    assert FlushTimer.cancel(pending) == nil
+    pending = SegmentArchive.schedule_flush(50, &{:flush, &1})
+    assert SegmentArchive.cancel_flush(pending) == nil
     refute_receive {:flush, _}, 100
-    assert FlushTimer.cancel(nil) == nil
+    assert SegmentArchive.cancel_flush(nil) == nil
   end
 end

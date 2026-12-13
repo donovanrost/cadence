@@ -8,7 +8,6 @@ defmodule Cadence.Reads.EventLog.Context do
   alias Cadence.Management.GroundStations
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Accounts
-  alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Reads.EventSentences
 
   # Names the sentences use: spacecraft always, people and dashboards only when the page has them.
@@ -40,7 +39,7 @@ defmodule Cadence.Reads.EventLog.Context do
       spacecraft: spacecraft_names(organization_id, mission_id),
       users: users,
       # #488: every actor on the page (people, services, Cadence) through ActorRef, once.
-      actors: ActorRef.names(organization_id, Enum.map(entries, &actor_document(&1.actor))),
+      actors: Accounts.actor_names(organization_id, Enum.map(entries, &actor_document(&1.actor))),
       dashboards: dashboards,
       stations: stations
     }

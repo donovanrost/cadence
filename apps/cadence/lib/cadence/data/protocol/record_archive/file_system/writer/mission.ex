@@ -18,7 +18,8 @@ defmodule Cadence.Data.Protocol.RecordArchive.FileSystem.Writer.Mission do
   alias Cadence.Data.Protocol.RecordArchive.FileSystem.PoisonIsolation
   alias Cadence.Platform.OrganizationScope
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Platform.SegmentArchive.Contracts.{FlushTimer, Metrics}
+  alias Cadence.Platform.SegmentArchive
+  alias Cadence.Platform.SegmentArchive.Contracts.Metrics
 
   @idle_check_ms 60_000
 
@@ -186,9 +187,9 @@ defmodule Cadence.Data.Protocol.RecordArchive.FileSystem.Writer.Mission do
   defp reschedule(state, delay_ms), do: state |> cancel_timer() |> schedule(delay_ms)
 
   defp schedule(state, delay_ms),
-    do: %{state | timer: FlushTimer.schedule(delay_ms, &{:flush, &1})}
+    do: %{state | timer: SegmentArchive.schedule_flush(delay_ms, &{:flush, &1})}
 
-  defp cancel_timer(state), do: %{state | timer: FlushTimer.cancel(state.timer)}
+  defp cancel_timer(state), do: %{state | timer: SegmentArchive.cancel_flush(state.timer)}
 
   defp flush(%{size: 0} = state), do: {:ok, cancel_timer(state)}
 

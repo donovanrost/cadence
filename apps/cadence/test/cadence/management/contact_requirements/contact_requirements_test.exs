@@ -5,8 +5,8 @@ defmodule Cadence.Management.ContactRequirements.ContactRequirementsTest do
   alias Cadence.Management.ContactRequirements.Contracts.ContactRequirementVersion
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
-  alias Cadence.Platform.Accounts.OrganizationMembership
   alias Cadence.Platform.Auth.Contracts.Scope
 
   @organization_id "org-contact-requirements"

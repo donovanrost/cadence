@@ -1,7 +1,7 @@
 defmodule Cadence.Data.SemanticRuntimeSnapshotTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Data.Runtime.PartitionKey
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
   alias Cadence.Data.Semantics.{Snapshot, Store}
   alias Cadence.ExtensionCatalog
   alias Cadence.Semantics

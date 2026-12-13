@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Dashboards.PlacementEditor do
+defmodule Cadence.Management.Dashboards.Contracts.PlacementEditor do
   @moduledoc """
   Builds canonical dashboard placements from the current ops widget editor form.
 

@@ -7,7 +7,7 @@ defmodule Cadence.Management.Applications.Contracts.ApplicationDefinition do
   resources, status, settings and runtime contributions.
   """
 
-  alias Cadence.Management.Applications.{ResourceContract, SettingsSectionDefinition}
+  alias Cadence.Management.Applications.Contracts.{ResourceContract, SettingsSectionDefinition}
 
   @type availability :: :available | :roadmap
   @type trust :: :first_party

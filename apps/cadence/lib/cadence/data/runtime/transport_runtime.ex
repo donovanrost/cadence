@@ -28,13 +28,14 @@ defmodule Cadence.Data.Runtime.TransportRuntime do
     ActionExecutor,
     Clock,
     MissionRuntime,
-    PartitionKey,
     ProtocolCheckpoint,
     SessionReadiness,
     TimerService,
     TransportRecords,
     TransportSession
   }
+
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
 
   alias Cadence.Data.Runtime.Contracts.{
     TransportActionRequest,

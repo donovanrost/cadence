@@ -3,8 +3,8 @@ defmodule Cadence.Data.Runtime.Contracts.MissionRuntimeSpecTest do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
   alias Cadence.Data.Runtime.Contracts.SourceRuntimeBases
-  alias Cadence.Data.Runtime.PartitionKey
 
   test "fleet models stay compact across real process messages, including replies" do
     model = basis("model", Enum.map(1..100, &%{field: &1, offset: &1 * 8}))

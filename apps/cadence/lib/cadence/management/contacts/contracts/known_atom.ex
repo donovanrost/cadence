@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Contacts.KnownAtom do
+defmodule Cadence.Management.Contacts.Contracts.KnownAtom do
   @moduledoc """
   Closed vocabularies of the authored contact setup (directions, selection roles, target scopes,
   versioned-resource states, and the adapter and transport-family keys the deployment registers):

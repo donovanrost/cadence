@@ -1,7 +1,7 @@
-defmodule Cadence.Management.Applications.ResourceContract do
+defmodule Cadence.Management.Applications.Contracts.ResourceContract do
   @moduledoc "Typed resource declarations contributed by one product application."
 
-  alias Cadence.Management.Applications.ResourceClaimDefinition
+  alias Cadence.Management.Applications.Contracts.ResourceClaimDefinition
 
   @type t :: %__MODULE__{claims: [ResourceClaimDefinition.t()]}
 

@@ -6,6 +6,7 @@ defmodule Cadence.Management.ProviderAccountHistory do
   """
 
   alias Cadence.Management.ProviderAccounts
+  alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Auth.Contracts.Scope
 
@@ -31,7 +32,7 @@ defmodule Cadence.Management.ProviderAccountHistory do
           &version(scope.organization_id, provider_account_id, &1)
         )
 
-      people = ActorRef.names(scope.organization_id, Enum.map(versions, & &1.created_by))
+      people = Accounts.actor_names(scope.organization_id, Enum.map(versions, & &1.created_by))
 
       {:ok,
        %{

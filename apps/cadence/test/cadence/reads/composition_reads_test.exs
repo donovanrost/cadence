@@ -14,8 +14,9 @@ defmodule Cadence.Reads.CompositionReadsTest do
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.Actor
 
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
-  alias Cadence.Platform.Accounts.{OrganizationMembership, OrganizationMembershipRow, UserRow}
+  alias Cadence.Platform.Accounts.{OrganizationMembershipRow, UserRow}
 
   alias Cadence.Management.MissionModels.{CompositionNumberRow, CompositionRow, Compositions}
 

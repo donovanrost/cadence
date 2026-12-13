@@ -7,8 +7,8 @@ defmodule Cadence.Platform.OperationalEvents.VocabulariesTest do
   """
   use ExUnit.Case, async: true
 
+  alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Vocabulary
-  alias Cadence.Platform.OperationalEvents.Registry
 
   test "every vocabulary implementation is listed in the config" do
     implementations =
@@ -21,12 +21,12 @@ defmodule Cadence.Platform.OperationalEvents.VocabulariesTest do
       |> Enum.reject(&(&1 |> Atom.to_string() |> String.contains?("Test")))
       |> Enum.sort()
 
-    assert implementations -- Registry.vocabularies() == []
-    assert Registry.vocabularies() -- implementations == []
+    assert implementations -- OperationalEvents.vocabularies() == []
+    assert OperationalEvents.vocabularies() -- implementations == []
   end
 
   test "every kind is registered once and names a declared retention class or :kept" do
-    snapshot = Registry.snapshot()
+    snapshot = OperationalEvents.snapshot()
     classes = MapSet.new(snapshot.classes, & &1.name)
 
     assert length(snapshot.kind_names) == length(Enum.uniq(snapshot.kind_names))

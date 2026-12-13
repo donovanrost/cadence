@@ -17,9 +17,7 @@ defmodule Cadence.Control.Contacts.Contracts.ContactStartFailure do
   `transport_id` and `transport_name`, that transport's.
   """
 
-  alias Cadence.Control.Contacts.ContactStore
   alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
-  alias Cadence.Platform.ScopedReadUpdates
 
   @reasons ~w(listener_in_use listener_unavailable connect_failed ingress_pipeline_failed
               uplink_session_failed no_runtime_spec listen_endpoint_claimed transport_archived
@@ -110,34 +108,6 @@ defmodule Cadence.Control.Contacts.Contracts.ContactStartFailure do
 
   defp find_archived(term) when is_list(term), do: Enum.find_value(term, &find_archived/1)
   defp find_archived(_term), do: nil
-
-  @doc "Records a failed start attempt on the contact and tells the Now queue."
-  @spec record(RealizedContact.t(), term(), DateTime.t()) ::
-          {:ok, RealizedContact.t()} | {:error, term()}
-  def record(%RealizedContact{} = contact, error, %DateTime{} = at) do
-    with {:ok, %RealizedContact{} = updated} <-
-           ContactStore.update_realized_lifecycle(
-             contact,
-             contact.lifecycle_state,
-             failed(contact, error, at)
-           ) do
-      announce(updated)
-      {:ok, updated}
-    end
-  end
-
-  @doc "Tells the Now queue a contact that had failed to start has started."
-  @spec announce_started(RealizedContact.t()) :: :ok
-  def announce_started(%RealizedContact{} = contact) do
-    if open_failure(contact), do: announce(contact)
-    :ok
-  end
-
-  defp announce(%RealizedContact{organization_id: org, mission_id: mission})
-       when is_binary(org),
-       do: ScopedReadUpdates.publish(:attention_changed, org, mission)
-
-  defp announce(%RealizedContact{}), do: :ok
 
   @doc "The metadata patch for a contact that started after failing; `%{}` if it never failed."
   @spec started(RealizedContact.t(), DateTime.t()) :: map()

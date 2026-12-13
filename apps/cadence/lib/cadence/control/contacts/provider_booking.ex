@@ -14,7 +14,8 @@ defmodule Cadence.Control.Contacts.ProviderBooking do
 
   alias Cadence.Control.Providers, as: ProviderControl
 
-  alias Cadence.Control.Providers.{CredentialResolver, ProviderContact, ProviderError}
+  alias Cadence.Control.Providers.Contracts.ProviderError
+  alias Cadence.Control.Providers.{CredentialResolver, ProviderContact}
   alias Cadence.Management.Providers
   alias Cadence.Management.Providers.Contracts.MissionProvider
 

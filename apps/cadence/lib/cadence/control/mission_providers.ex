@@ -15,7 +15,7 @@ defmodule Cadence.Control.MissionProviders do
   alias Cadence.Control.MissionProviders.Archive
   alias Cadence.Control.MissionProviders.Registration
   alias Cadence.Control.Providers, as: ControlProviders
-  alias Cadence.Control.Providers.ProviderError
+  alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts}
   alias Cadence.Management.Providers
   alias Cadence.Platform.Auth.Contracts.Scope

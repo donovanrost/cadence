@@ -1,10 +1,10 @@
-defmodule Cadence.Platform.OperationalEvents.Registry do
+defmodule Cadence.Platform.OperationalEvents.Contracts.Registry do
   @moduledoc """
   The vocabularies planes registered with the event store, merged into one snapshot.
 
-  The list of vocabulary modules is composition: `config :cadence, :operational_event_vocabularies`.
-  A snapshot is a plain map; take one per call (a list decode, a retention sweep) and pass it down
-  instead of merging again per event.
+  The list of vocabulary modules is composition: `config :cadence, :operational_event_vocabularies`,
+  which `Cadence.Platform.OperationalEvents.snapshot/0` reads. A snapshot is a plain map; take one
+  per call (a list decode, a retention sweep) and pass it down instead of merging again per event.
   """
 
   @type snapshot :: %{
@@ -16,13 +16,9 @@ defmodule Cadence.Platform.OperationalEvents.Registry do
           classes: [map()]
         }
 
-  @doc "The configured vocabulary modules."
-  @spec vocabularies() :: [module()]
-  def vocabularies, do: Application.get_env(:cadence, :operational_event_vocabularies, [])
-
-  @doc "Merges `modules` (default: the configured vocabularies) into a snapshot. Raises on a duplicate kind."
+  @doc "Merges the vocabulary `modules` into a snapshot. Raises on a duplicate kind."
   @spec snapshot([module()]) :: snapshot()
-  def snapshot(modules \\ vocabularies()) do
+  def snapshot(modules) do
     specs = Enum.flat_map(modules, &kind_specs/1)
     names = Enum.map(specs, & &1.kind)
 

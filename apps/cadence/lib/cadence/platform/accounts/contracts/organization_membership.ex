@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.Accounts.OrganizationMembership do
+defmodule Cadence.Platform.Accounts.Contracts.OrganizationMembership do
   @moduledoc """
   Durable human membership inside an organization tenant.
   """

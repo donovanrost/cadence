@@ -11,6 +11,7 @@ defmodule Cadence.Control.ActivationRequests.Rows do
   alias Cadence.Control.ActivationRequests.ConfigurationChanges
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Spacecraft
+  alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Missions
 
@@ -42,7 +43,7 @@ defmodule Cadence.Control.ActivationRequests.Rows do
     # #470 (#146 C1): people and services named by ActorRef under this organization, never by a
     # name or email stored in the document.
     names =
-      ActorRef.names(
+      Accounts.actor_names(
         org,
         Enum.map(requests, & &1.requester_actor_document) ++
           Enum.map(Map.values(decisions), & &1.actor)

@@ -127,7 +127,7 @@ defmodule Cadence.Reads.MissionModelApprovals do
           {:mission_model_revision_already_approved, %{approved_by: by, approved_at: at}}},
          organization_id
        ) do
-    decided_by = by && ActorRef.document(by, ActorRef.names(organization_id, [by]))
+    decided_by = by && ActorRef.document(by, Accounts.actor_names(organization_id, [by]))
 
     details =
       if decided_by && at,
@@ -278,7 +278,7 @@ defmodule Cadence.Reads.MissionModelApprovals do
         view
 
       record ->
-        names = ActorRef.names(org, [record.actor])
+        names = Accounts.actor_names(org, [record.actor])
 
         view
         |> Map.put(:decision, %{

@@ -9,11 +9,12 @@ defmodule Cadence.UplinkSessionFixture do
   alias Cadence.Data.Runtime.{
     CapabilityRegistry,
     MissionRuntime,
-    PartitionKey,
     ProviderIngressExecutor,
     SessionReadiness,
     TransportRuntime
   }
+
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
 
   alias Cadence.SessionTestSupport
 

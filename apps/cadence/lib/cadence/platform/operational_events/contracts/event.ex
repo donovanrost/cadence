@@ -13,7 +13,8 @@ defmodule Cadence.Platform.OperationalEvents.Contracts.Event do
 
   import Cadence.Platform.OperationalEvents.Contracts.Fields
 
-  alias Cadence.Platform.OperationalEvents.Registry
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Registry
 
   @categories [
     :catalog,
@@ -138,11 +139,11 @@ defmodule Cadence.Platform.OperationalEvents.Contracts.Event do
   Builds an event from `attrs` (atom or string keys).
 
   `kind`, `subject.kind` and `causality.source_record_kind` must be declared by a registered
-  vocabulary; pass a `Registry.snapshot/0` when building or decoding many events.
+  vocabulary; pass an `OperationalEvents.snapshot/0` when building or decoding many events.
   """
   @spec new(map(), Registry.snapshot() | nil) :: t()
   def new(attrs, snapshot \\ nil) when is_map(attrs) do
-    snapshot = snapshot || Registry.snapshot()
+    snapshot = snapshot || OperationalEvents.snapshot()
     occurred_at = fetch_required(attrs, :occurred_at)
 
     %__MODULE__{

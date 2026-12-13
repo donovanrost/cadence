@@ -11,7 +11,8 @@ defmodule Cadence.Platform.OperationalEvents do
   """
 
   alias Cadence.Platform.OperationalEvents.Contracts.Event
-  alias Cadence.Platform.OperationalEvents.{EventQuery, Registry}
+  alias Cadence.Platform.OperationalEvents.Contracts.Registry
+  alias Cadence.Platform.OperationalEvents.EventQuery
   alias Cadence.Platform.OperationalEvents.EventRow, as: OperationalEventRow
   alias Cadence.Platform.Repo
   alias Ecto.Changeset
@@ -89,7 +90,15 @@ defmodule Cadence.Platform.OperationalEvents do
   def list_events(organization_id, mission_id, opts),
     do: EventQuery.list_events(organization_id, mission_id, opts)
 
+  @doc "The vocabulary modules registered with the event store (composition config)."
+  @spec vocabularies() :: [module()]
+  def vocabularies, do: Application.get_env(:cadence, :operational_event_vocabularies, [])
+
+  @doc "The registered vocabularies merged into one snapshot; take one per call and pass it down."
+  @spec snapshot() :: Registry.snapshot()
+  def snapshot, do: Registry.snapshot(vocabularies())
+
   @doc "Every event kind the registered vocabularies declare."
   @spec registered_kinds() :: [atom()]
-  def registered_kinds, do: Registry.snapshot().kind_names
+  def registered_kinds, do: snapshot().kind_names
 end

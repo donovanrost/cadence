@@ -24,8 +24,9 @@ defmodule Cadence.Data.Runtime.ManagedActionRequestReplayE2ETest do
   alias Cadence.Management.Governance
 
   alias Cadence.Data.Runtime
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
   alias Cadence.Data.Runtime.ManagedRecords.{ManagedActionRequestRow, ManagedCapabilityRecordRow}
-  alias Cadence.Data.Runtime.{PartitionKey, PartitionOwner}
+  alias Cadence.Data.Runtime.PartitionOwner
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft

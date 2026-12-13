@@ -6,8 +6,8 @@ defmodule Cadence.Management.Governance.ScopedSettingsTest do
   alias Cadence.Management.Activations
   alias Cadence.Management.Governance
   alias Cadence.Management.Settings.PassReviewSection
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
-  alias Cadence.Platform.Accounts.OrganizationMembership
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.{PassReviewSettings, ScopedReadUpdates, ScopedSettings}
 

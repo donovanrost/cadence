@@ -23,6 +23,7 @@ defmodule Cadence.Control.ModelPromotion.WithdrawnPins do
   alias Cadence.Management.Catalog
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.MissionModels
+  alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.ActorRef
 
   @type pin :: %{
@@ -58,7 +59,8 @@ defmodule Cadence.Control.ModelPromotion.WithdrawnPins do
       compositions =
         MissionModels.composition_ids(organization_id, mission_id, Map.keys(withdrawn))
 
-      names = ActorRef.names(organization_id, withdrawn |> Map.values() |> Enum.map(& &1.actor))
+      names =
+        Accounts.actor_names(organization_id, withdrawn |> Map.values() |> Enum.map(& &1.actor))
 
       pins =
         for {spacecraft_id, running_revision} <- running,
@@ -192,9 +194,9 @@ defmodule Cadence.Control.ModelPromotion.WithdrawnPins do
   @doc """
   A withdrawal record as the reads show it: `{revision_id, kind, by, at, reason}`. `by` is
   `{kind, id, name}` by #146's rule C1 (`Accounts.ActorRef`: a member by their current name, never
-  a stored name or an email), with `names` from `ActorRef.names/2` over the records' actors.
+  a stored name or an email), with `names` from `Accounts.actor_names/2` over the records' actors.
   """
-  @spec decision(MissionModels.revision_withdrawal(), ActorRef.names()) :: map()
+  @spec decision(MissionModels.revision_withdrawal(), Accounts.actor_names()) :: map()
   def decision(%{} = record, names) do
     %{
       revision_id: record.revision_id,
@@ -217,7 +219,7 @@ defmodule Cadence.Control.ModelPromotion.WithdrawnPins do
            |> Enum.find(&(&1.status == "withdrawn")),
          %{} = record <-
            MissionModels.revision_withdrawal(organization_id, mission_id, revision_id) do
-      decision(record, ActorRef.names(organization_id, [record.actor]))
+      decision(record, Accounts.actor_names(organization_id, [record.actor]))
     else
       _none -> nil
     end

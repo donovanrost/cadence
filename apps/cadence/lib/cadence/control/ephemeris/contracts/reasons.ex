@@ -12,7 +12,7 @@ defmodule Cadence.Control.Ephemeris.Contracts.Reasons do
       `spacecraft_not_found`, and `no_ready_route` when no refusal names this provider's rule.
   """
 
-  alias Cadence.Control.Providers.ProviderError
+  alias Cadence.Control.Providers.Contracts.ProviderError
 
   @failed %{
     "provider_invalid_request" => "The provider refused the orbit as invalid.",

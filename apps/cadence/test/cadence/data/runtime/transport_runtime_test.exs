@@ -1,7 +1,8 @@
 defmodule Cadence.Data.Runtime.TransportRuntimeTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Data.Runtime.{CapabilityRegistry, PartitionKey, TransportRuntime}
+  alias Cadence.Data.Runtime.{CapabilityRegistry, TransportRuntime}
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
 
   setup do
     if is_nil(Process.whereis(CapabilityRegistry)) do

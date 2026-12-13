@@ -5,7 +5,7 @@ defmodule Cadence.Platform.Accounts.OrganizationMembershipRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Platform.Accounts.OrganizationMembership
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.JsonDocument
 
   @primary_key {:organization_membership_id, :string, autogenerate: false}

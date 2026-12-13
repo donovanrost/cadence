@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Runtime.BindingSetIndex do
+defmodule Cadence.Data.Runtime.Contracts.BindingSetIndex do
   @moduledoc """
   Copy-safe representation of an admitted binding set.
 
@@ -9,7 +9,7 @@ defmodule Cadence.Data.Runtime.BindingSetIndex do
   """
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Capability.Dispatch.BindingSetMembership, as: Membership
-  alias Cadence.Data.Runtime.PartitionKey
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
 
   @enforce_keys [:template, :rules, :instances, :configurations]
   defstruct @enforce_keys

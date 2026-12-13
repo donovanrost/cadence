@@ -3,7 +3,7 @@ defmodule Cadence.Platform.Architecture.Finding do
   One architecture finding. Every kind fails the check on first appearance; nothing is
   baselined or tolerated.
 
-  Kinds: `:direction`, `:surface`, `:reads_write`, `:schema_internal`, `:unclassified_module`,
+  Kinds: `:direction`, `:surface`, `:reads_write`, `:schema_internal`, `:contracts_purity`, `:unclassified_module`,
   `:sql_table`, `:config_inversion`, `:composition_reference`.
   """
 

@@ -8,9 +8,10 @@ defmodule Cadence.Platform.AccountsTest do
 
   alias Cadence.Platform.Accounts.Contracts.User
 
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
+
   alias Cadence.Platform.Accounts.{
     EnvironmentAdminPolicy,
-    OrganizationMembership,
     OrganizationMembershipRow,
     Password,
     UserLocalCredentialRow,

@@ -46,7 +46,7 @@ defmodule Cadence.Dev.ReflectOrbital.LiveContacts do
 
       # Recover the decoder before the short path-snapshot call. A coordinator
       # replaying saved telemetry cannot answer that call within five seconds.
-      partition = %Cadence.Data.Runtime.PartitionKey{
+      partition = %Cadence.Data.Runtime.Contracts.PartitionKey{
         affinity: :source_endpoint,
         value: "spacecraft_runtime:#{craft.spacecraft_id}"
       }

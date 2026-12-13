@@ -7,9 +7,9 @@ defmodule Cadence.Platform.Auth do
 
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.OrganizationInvitation
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Accounts.EnvironmentAdminPolicy
-  alias Cadence.Platform.Accounts.OrganizationMembership
 
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Auth.{ServiceAccountability, ServiceIdentity, ServiceIdentityRow}

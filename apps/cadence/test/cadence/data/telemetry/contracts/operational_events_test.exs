@@ -3,7 +3,7 @@ defmodule Cadence.Data.Telemetry.Contracts.OperationalEventsTest do
 
   alias Cadence.Data.Telemetry.Contracts.OperationalEvents, as: TelemetryEvents
 
-  alias Cadence.Data.Telemetry.Storage.ObservationIdentityDecisionEvent
+  alias Cadence.Data.Telemetry.Contracts.ObservationIdentityDecisionEvent
 
   test "builds a canonical observation identity decision event envelope" do
     occurred_at = ~U[2026-06-22 12:10:00Z]

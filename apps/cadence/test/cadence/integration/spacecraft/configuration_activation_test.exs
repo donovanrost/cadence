@@ -9,8 +9,8 @@ defmodule Cadence.Integration.ActivationGenerations.SpacecraftAdmissionTest do
   alias Cadence.Control.SpacecraftConfiguration
   alias Cadence.Data.MissionGenerations, as: RuntimeMissions
   alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
   alias Cadence.Data.Runtime.Contracts.SourceRuntimeBases
-  alias Cadence.Data.Runtime.PartitionKey
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.FleetSnapshot

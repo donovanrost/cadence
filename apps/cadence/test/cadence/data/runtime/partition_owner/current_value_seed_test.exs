@@ -6,7 +6,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner.CurrentValueSeedTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Data.Runtime.PartitionKey
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
   alias Cadence.Data.Runtime.PartitionOwner.CurrentValueSeed
   alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Storage}

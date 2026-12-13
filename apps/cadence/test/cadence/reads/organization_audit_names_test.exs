@@ -17,14 +17,11 @@ defmodule Cadence.Reads.OrganizationAuditNamesTest do
 
   alias Cadence.Platform.Accounts.Contracts.User
 
-  alias Cadence.Platform.Accounts.{
-    MembershipAdministration,
-    OrganizationMembership,
-    OrganizationMembershipRow,
-    UserRow
-  }
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
+  alias Cadence.Platform.Accounts.{MembershipAdministration, OrganizationMembershipRow, UserRow}
 
-  alias Cadence.Platform.Accounts.Contracts.ActorRef
+  alias Cadence.Platform.Accounts
+
   alias Cadence.Platform.Administration.PlatformEvents
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.ScopedSettings.RevisionRow
@@ -59,7 +56,7 @@ defmodule Cadence.Reads.OrganizationAuditNamesTest do
     end
 
     test "every other read keeps C1: the former member is unnamed and has no id" do
-      assert ActorRef.resolve(@org, "rae-470") == %{kind: "user", id: nil, name: nil}
+      assert Accounts.resolve_actor(@org, "rae-470") == %{kind: "user", id: nil, name: nil}
     end
 
     test "only Reads.OrganizationAudit calls Accounts.ever_member_names/2" do

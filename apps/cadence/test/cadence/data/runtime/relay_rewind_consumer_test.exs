@@ -19,7 +19,8 @@ defmodule Cadence.Data.Runtime.RelayRewindConsumerTest do
 
   alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow}
   alias Cadence.Data.IngressJournal.FileSystem, as: IngressJournal
-  alias Cadence.Data.Runtime.{IngressJournalConsumer, PartitionKey, PartitionOwner, Persistence}
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
+  alias Cadence.Data.Runtime.{IngressJournalConsumer, PartitionOwner, Persistence}
   alias Cadence.Data.Runtime.{ProviderIngressExecutor, SemanticSnapshotNotifier}
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.RelayMissionFixture, as: Mission

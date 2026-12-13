@@ -22,7 +22,7 @@ defmodule Cadence.Management.ContactRequirements.PlanningRequirements do
   alias Cadence.Management.ContactRequirements.PlanningOperations
   alias Cadence.Management.ContactRequirements.PlanningRequirements.Schema
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Platform.Accounts.Contracts.ActorRef
+  alias Cadence.Platform.Accounts
 
   # Explicit string -> atom maps, never String.to_existing_atom: an atom may not exist yet when its
   # module hasn't loaded (qa #53, the 11-11 'criteria' class).
@@ -353,7 +353,7 @@ defmodule Cadence.Management.ContactRequirements.PlanningRequirements do
 
   # user, service or system (drift sweep: the console has no "actor" kind).
   defp actor(%{created_by: id} = version) when is_binary(id),
-    do: ActorRef.resolve(Map.get(version, :organization_id), id)
+    do: Accounts.resolve_actor(Map.get(version, :organization_id), id)
 
   defp actor(_version), do: nil
 

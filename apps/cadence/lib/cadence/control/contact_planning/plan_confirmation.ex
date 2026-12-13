@@ -11,9 +11,10 @@ defmodule Cadence.Control.ContactPlanning.PlanConfirmation do
   alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.Management.ApprovedPlans
   alias Cadence.Management.Providers
+  alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.ActorRef
 
-  # No resolvers looked up: everyone reads unnamed (ActorRef.names/2's shape).
+  # No resolvers looked up: everyone reads unnamed (Accounts.actor_names/2's shape).
   @no_names %{users: %{}, user_ids: MapSet.new(), services: %{}, service_ids: MapSet.new()}
 
   @type pass :: %{
@@ -129,11 +130,11 @@ defmodule Cadence.Control.ContactPlanning.PlanConfirmation do
   (ux ScheduleFlow f05d68e9). Execution skips have `state: "never_sent"`, `skipped: true` and
   `detail: nil`. `resolved` is `%{by, at}` for an operator's resolution (U29), from
   `resolved_by` / `resolved_at` on the error document, the resolver named through `ActorRef`
-  (`names`, from `ActorRef.names/2` over the plan's organization, #468): an active member by
+  (`names`, from `Accounts.actor_names/2` over the plan's organization, #468): an active member by
   their display name (or nil), the organization's own service by its name (api on #503), anyone
   else with id and name nil, never an email.
   """
-  @spec bookings([struct()], ActorRef.names()) :: %{binary() => map()}
+  @spec bookings([struct()], Accounts.actor_names()) :: %{binary() => map()}
   def bookings(items, names \\ @no_names),
     do: Map.new(items, &{&1.contact_opportunity_snapshot_id, booking(&1, names)})
 
@@ -181,7 +182,7 @@ defmodule Cadence.Control.ContactPlanning.PlanConfirmation do
           %{"resolved_by" => %{} = by} <- [item.last_error_document],
           do: by
 
-    ActorRef.names(organization_id, docs)
+    Accounts.actor_names(organization_id, docs)
   end
 
   defp text(value) when is_binary(value) and value != "", do: value

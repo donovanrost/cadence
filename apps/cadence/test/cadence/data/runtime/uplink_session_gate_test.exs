@@ -5,9 +5,10 @@ defmodule Cadence.Data.Runtime.UplinkSessionGateTest do
   alias Cadence.Data.ActionRequests.ProviderRequest
   alias Cadence.Data.ProviderAdapters.TCPSocket
 
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
+
   alias Cadence.Data.Runtime.{
     MissionRuntime,
-    PartitionKey,
     RecoveryExchange,
     SessionReadiness,
     TransportRuntime

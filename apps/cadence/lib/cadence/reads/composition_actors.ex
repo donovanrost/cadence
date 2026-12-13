@@ -15,6 +15,7 @@ defmodule Cadence.Reads.CompositionActors do
   """
 
   alias Cadence.Management.MissionModels
+  alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.JsonDocument
 
@@ -34,19 +35,19 @@ defmodule Cadence.Reads.CompositionActors do
   end
 
   @doc "A composition view with `created_by` named, given `names/2` over its documents."
-  @spec named(MissionModels.composition_view(), ActorRef.names()) :: map()
+  @spec named(MissionModels.composition_view(), Accounts.actor_names()) :: map()
   def named(view, names), do: Map.update!(view, :created_by, &actor(&1, names))
 
   @doc "What `actor/2` needs for `documents` (stored actor documents, wrapped or not)."
-  @spec names(binary() | nil, [term()]) :: ActorRef.names()
+  @spec names(binary() | nil, [term()]) :: Accounts.actor_names()
   def names(organization_id, documents) do
     documents = Enum.map(documents, &unwrap/1)
     runners = for %{"run_by" => id} <- documents, is_binary(id) and id != "", do: id
-    ActorRef.names(organization_id, documents ++ runners)
+    Accounts.actor_names(organization_id, documents ++ runners)
   end
 
   @doc "One stored actor document as the reads show it."
-  @spec actor(term(), ActorRef.names()) :: actor() | nil
+  @spec actor(term(), Accounts.actor_names()) :: actor() | nil
   def actor(document, names) do
     case unwrap(document) do
       %{} = doc ->
