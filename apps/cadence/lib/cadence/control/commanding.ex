@@ -14,14 +14,20 @@ defmodule Cadence.Control.Commanding do
   alias Cadence.Control.Commanding.Brief
   alias Cadence.Control.Commanding.CommandDrafts
   alias Cadence.Control.Commanding.CommandVerifierInstance
-  alias Cadence.Control.Commanding.Contracts.{CommandGroup, CommandQueueEntry, CommandReleaseAttempt}
+
+  alias Cadence.Control.Commanding.Contracts.{
+    CommandGroup,
+    CommandQueueEntry,
+    CommandReleaseAttempt
+  }
+
   alias Cadence.Control.Commanding.EncodingPreview
   alias Cadence.Control.Commanding.GroupAbort
   alias Cadence.Control.Commanding.GroupDecision
   alias Cadence.Control.Commanding.GroupNotes
   alias Cadence.Control.Commanding.GroupRelease
-  alias Cadence.Control.Commanding.GroupSubmission
   alias Cadence.Control.Commanding.Groups.{ExpiryAcknowledgement, GroupStore, Validation}
+  alias Cadence.Control.Commanding.GroupSubmission
   alias Cadence.Control.Commanding.ProcessNamespace
   alias Cadence.Control.Commanding.Release
   alias Cadence.Control.Commanding.ReleaseResolution

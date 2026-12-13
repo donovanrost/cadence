@@ -13,6 +13,7 @@ defmodule Cadence.Reads.CommandRequestHistory do
   alias Cadence.Platform.Auth
 
   alias Cadence.Control.Commanding
+
   alias Cadence.Control.Commanding.{
     CommandReleaseAttemptRow,
     CommandRequestRow,

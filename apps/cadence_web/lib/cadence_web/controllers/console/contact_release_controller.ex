@@ -140,7 +140,8 @@ defmodule CadenceWeb.Console.ContactReleaseController do
             ] and is_binary(id),
        do: reason(Atom.to_string(code), %{"realized_contact_id" => id})
 
-  defp encode(term, conn), do: Commanding.encode_group_release_reason(term, org_id(conn), mission_id(conn))
+  defp encode(term, conn),
+    do: Commanding.encode_group_release_reason(term, org_id(conn), mission_id(conn))
 
   defp reason(code, details), do: %{"code" => code, "details" => details}
 

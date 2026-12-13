@@ -8,8 +8,8 @@ defmodule Cadence.Reads.CommandCounts do
   `awaiting_viewer` counts those the viewer may decide (an operator cannot approve their own group).
   """
 
-  alias Cadence.Reads.CommandGroups.Rows
   alias Cadence.Reads.{CommandGroups, Commands}
+  alias Cadence.Reads.CommandGroups.Rows
 
   @spec load(binary(), binary(), binary() | nil) :: map()
   def load(organization_id, mission_id, viewer_user_id) do

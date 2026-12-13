@@ -255,7 +255,8 @@ defmodule CadenceWeb.Console.CommandGroupController do
 
   def abort(conn, %{"command_group_id" => id} = params) do
     with {:ok, reason} <- CommandGroupParams.note(params, "reason"),
-         {:ok, _group} <- Commanding.abort_command_group(conn.assigns.current_scope, mission(conn), id, reason) do
+         {:ok, _group} <-
+           Commanding.abort_command_group(conn.assigns.current_scope, mission(conn), id, reason) do
       show(conn, %{"command_group_id" => id})
     else
       error -> CommandGroupProblems.respond(conn, error)
@@ -264,7 +265,8 @@ defmodule CadenceWeb.Console.CommandGroupController do
 
   def add_note(conn, %{"command_group_id" => id} = params) do
     with {:ok, note} <- CommandGroupParams.note(params, "note"),
-         :ok <- Commanding.add_command_group_note(conn.assigns.current_scope, mission(conn), id, note) do
+         :ok <-
+           Commanding.add_command_group_note(conn.assigns.current_scope, mission(conn), id, note) do
       show(conn, %{"command_group_id" => id})
     else
       error -> CommandGroupProblems.respond(conn, error)
@@ -274,7 +276,12 @@ defmodule CadenceWeb.Console.CommandGroupController do
   def cancel_request(conn, %{"command_request_id" => id} = params) do
     with {:ok, reason} <- CommandGroupParams.note(params, "reason"),
          {:ok, result} <-
-           Commanding.cancel_command_request(conn.assigns.current_scope, mission(conn), id, reason) do
+           Commanding.cancel_command_request(
+             conn.assigns.current_scope,
+             mission(conn),
+             id,
+             reason
+           ) do
       json(conn, %{data: %{command_request_id: result.command_request_id, state: "canceled"}})
     else
       error -> CommandGroupProblems.respond(conn, error)
