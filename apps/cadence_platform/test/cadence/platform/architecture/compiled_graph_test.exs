@@ -9,9 +9,12 @@ defmodule Cadence.Platform.Architecture.CompiledGraphTest do
   } do
     platform = Path.join(root, "apps/cadence_platform")
     data = Path.join(root, "apps/cadence_data")
+    management = Path.join(root, "apps/cadence_management")
     domain = Path.join(root, "apps/cadence")
     web = Path.join(root, "apps/cadence_web")
-    for directory <- [platform, data, domain, web], do: File.mkdir_p!(Path.join(directory, "lib"))
+
+    for directory <- [platform, data, management, domain, web],
+        do: File.mkdir_p!(Path.join(directory, "lib"))
 
     File.write!(Path.join(platform, "mix.exs"), """
     defmodule PlatformFixture.MixProject do
@@ -33,6 +36,19 @@ defmodule Cadence.Platform.Architecture.CompiledGraphTest do
     end
     """)
 
+    File.write!(Path.join(management, "mix.exs"), """
+    defmodule ManagementFixture.MixProject do
+      use Mix.Project
+
+      def project,
+        do: [
+          app: :cadence_management,
+          version: "0.1.0",
+          deps: [{:cadence_platform, path: "../cadence_platform"}]
+        ]
+    end
+    """)
+
     File.write!(Path.join(domain, "mix.exs"), """
     defmodule DomainFixture.MixProject do
       use Mix.Project
@@ -41,7 +57,10 @@ defmodule Cadence.Platform.Architecture.CompiledGraphTest do
         do: [
           app: :cadence,
           version: "0.1.0",
-          deps: [{:cadence_data, path: "../cadence_data"}]
+          deps: [
+            {:cadence_data, path: "../cadence_data"},
+            {:cadence_management, path: "../cadence_management"}
+          ]
         ]
     end
     """)
@@ -63,11 +82,16 @@ defmodule Cadence.Platform.Architecture.CompiledGraphTest do
       "defmodule DataFixture do\n  def read, do: PlatformFixture.read()\nend\n"
     )
 
+    File.write!(
+      Path.join(management, "lib/management_fixture.ex"),
+      "defmodule ManagementFixture do\n  def read, do: PlatformFixture.read()\nend\n"
+    )
+
     domain_source = Path.join(domain, "lib/domain_fixture.ex")
 
     File.write!(
       domain_source,
-      "defmodule DomainFixture do\n  def read, do: DataFixture.read()\nend\n"
+      "defmodule DomainFixture do\n  def read, do: {DataFixture.read(), ManagementFixture.read()}\nend\n"
     )
 
     File.write!(
@@ -94,7 +118,11 @@ defmodule Cadence.Platform.Architecture.CompiledGraphTest do
     assert graph == %{
              "lib/platform_fixture.ex" => %{},
              "lib/data_fixture.ex" => %{"lib/platform_fixture.ex" => "runtime"},
-             "lib/domain_fixture.ex" => %{"lib/data_fixture.ex" => "runtime"},
+             "lib/management_fixture.ex" => %{"lib/platform_fixture.ex" => "runtime"},
+             "lib/domain_fixture.ex" => %{
+               "lib/data_fixture.ex" => "runtime",
+               "lib/management_fixture.ex" => "runtime"
+             },
              "lib/web_fixture.ex" => %{"lib/domain_fixture.ex" => "runtime"}
            }
 
@@ -104,6 +132,7 @@ defmodule Cadence.Platform.Architecture.CompiledGraphTest do
             %{
               "lib/platform_fixture.ex" => "PlatformFixture",
               "lib/data_fixture.ex" => "DataFixture",
+              "lib/management_fixture.ex" => "ManagementFixture",
               "lib/domain_fixture.ex" => "DomainFixture",
               "lib/web_fixture.ex" => "WebFixture"
             }} =
@@ -117,7 +146,7 @@ defmodule Cadence.Platform.Architecture.CompiledGraphTest do
 
     File.write!(
       domain_source,
-      "defmodule DomainFixture do\n  def read, do: DataFixture.read()\nend\n"
+      "defmodule DomainFixture do\n  def read, do: {DataFixture.read(), ManagementFixture.read()}\nend\n"
     )
 
     File.write!(Path.join(web, "lib/added.ex"), "defmodule Added do\nend\n")
