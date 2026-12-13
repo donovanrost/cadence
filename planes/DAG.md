@@ -61,7 +61,7 @@ flowchart TD
   end
   subgraph P1x[Foundations]
     PF1[[PF1 platform infra ■]]; PF2[[PF2 tenancy + identity ■]]; RN[[RN Runtime → Data ■]]
-    EV{{EV event store ◆}}; L1{{L1 library design ◆}}; L2[L2 library extraction]
+    EV{{EV event store ◆}}; L1{{L1 library design ◆}}; L2a[L2a boundary + wiring]; L2b[L2b semantics]; L2c[L2c capabilities]; L2d[L2d flight types]
     MS1([MS1 milestone])
   end
   subgraph P2x[Single-layer moves]
@@ -86,20 +86,20 @@ flowchart TD
     MS3([MS3 milestone]); X1[X1 remove planes/]
   end
   P1 --> PF1; P2 --> PF1; PF1 --> PF2; PF2 --> RN
-  PF1 --> EV; P1 --> L1; L1 --> L2; PF1 --> L2
-  RN --> MS1; EV --> MS1; L2 --> MS1
+  PF1 --> EV; P1 --> L1; L1 --> L2a; PF1 --> L2a; L2a --> L2b & L2c & L2d
+  RN --> MS1; EV --> MS1; L2b & L2c & L2d --> MS1
   MS1 --> D1 & D2 & M1 & M2 & R1
   D1 & D2 & M1 & M2 --> SP
   D1 & D2 & M1 & M2 & R1 --> C1 & C2 & C3 & C4 & C5 & C7
   SP --> C2
-  R1 --> B0; L2 --> B0; B0 --> B1 & B2; B1 & B2 --> B3
+  R1 --> B0; L2d --> B0; B0 --> B1 & B2; B1 & B2 --> B3
   C1 & C2 & C3 & C4 & C5 & C7 & B3 & SP --> Z1
   Z1 --> Z2 & T1; Z2 & T1 --> MS2
   MS2 --> S0 --> DB --> AP --> AD --> AM --> AC --> AR --> AZ --> MS3 --> X1
 ```
 
 The gate nodes are deliberately not on the critical path for unrelated work. L1 runs in parallel
-with the PF barriers. B0 can start as soon as R1 and L2 land, while the C nodes run.
+with the PF barriers. B0 can start as soon as R1 and L2d land, while the C nodes run.
 
 ## Nodes
 
@@ -177,20 +177,44 @@ have control build a spec. It never means a wrapper, alias or `defdelegate`.
   payload types; the store keeps them opaque.
 - Then move it to `Cadence.Platform.OperationalEvents` and implement the design.
 
-**L1 ◆ Library design** · M · deps: P1
-- Decide the packages for the 96 rows marked L2. The working proposal:
-  - `cadence_semantics`: semantic runtime evaluation plus capability definitions;
-  - `cadence_flight_types`: data-source, dispatch, ground-network and catalog value types.
-- Decide each file's package; list every reference from those files into `apps/` (ids, JSON
-  boundary, …) with its fix; and say how packages get their test suites. Package names are part
-  of the review.
+**L1 ◆ Library design** · M · deps: P1 · approved; see `planes/nodes/L1-design.md`
+- Four packages: `cadence_boundary`, `cadence_semantics`, `cadence_capabilities`,
+  `cadence_flight_types`. 50 of the 96 L2 rows are library files; 46 are re-homed to their plane
+  (design 4.5, DEC-ORCH-6.1).
 
-**L2 Library extraction** · L · deps: L1, PF1
-- Create the packages, move the files, cut their `apps/` references, and add them to every
-  dependent project's `deps`, `workspace.check`, CI's package list and the gate's package loop.
-- May be split into L2a, L2b, … at the L1 review.
+**L2a Boundary package and wiring** · M · deps: L1, PF1
+- Start by re-verifying every re-homed file's users against the compiled graph on the current
+  tree (PF1 has renamed things), and correct MAP (46 rows: `target_layer`, `node`) before any move.
+- Skeletons and wiring for all four packages (mix.exs, locks, app deps, root `@child_apps`, CI
+  `test-packages`, `.dockerignore`, ingress-benchmark Dockerfile), so L2b-d only add files.
+- `cadence_boundary`: move `Platform.Ids`, `ContractNormalization`, `Fingerprint`,
+  `SecretMetadata`, `Platform.ContentBasis` (from `cadence_catalog`) and delete `Catalog.Ids`;
+  `JSONBoundary` → `Cadence.Platform.JSONBoundary`. Tests move with them.
+- `Cadence.Architecture.LibraryPurity` in `mix cadence.architecture.check` (allow-lists exactly the
+  `Ids` boot-nonce `:persistent_term` call, reason in a comment).
+- Owned baseline entries (23): 16 `-> Ids`, `DataSource -> SecretMetadata`,
+  `SourceCapabilities` and `SourceWatermark -> ContractNormalization`, `SourceHealthEvent` and
+  `SourceWatermarkEvent -> Fingerprint`, `DeploymentStatus -> Jobs.Job`, `Facts -> EventBus`.
+- The move tool renames within a project only: run the manifest, commit, then a committed
+  `git mv` script moves renamed files and tests into the package, committed separately.
 
-**MS1 milestone** · deps: RN, EV, L2. The full local gate, then CI on the pushed integration
+**L2b Semantics package** · M · deps: L2a
+- 18 files → `cadence_semantics` (`Cadence.Semantics.*`), the `PlanSource` protocol split of
+  `PlanIndex` (library map form, data ETS form), registry as a required argument with the default
+  in `ExtensionCatalog.registered_algorithms/0` (callers pass it in where they can), the `Terms`
+  prefix/application fix, 7 test files and 1 support file.
+- Owned baseline entry (1): `SemanticRuntime -> PlanIndex`.
+
+**L2c Capabilities package** · S · deps: L2a
+- 19 files → `cadence_capabilities` (`Cadence.Capability.*`), 2 test files. No owned baseline entry.
+
+**L2d Flight types package** · M · deps: L2a
+- 13 files → `cadence_flight_types` (`Cadence.Flight.*`), `AdapterRegistry` policy as an argument
+  with the default in `ExtensionCatalog.adapter_policy/0`, delete `Validation.sanitize/1` and point
+  its 18 control callers at `RedactedJson`.
+- Owned baseline entry (1): `GroundNetworks.Validation -> Platform.RedactedJson`.
+
+**MS1 milestone** · deps: RN, EV, L2b, L2c, L2d. The full local gate, then CI on the pushed integration
 branch.
 
 ### Single-layer moves (up to 3 in parallel)
@@ -260,14 +284,14 @@ gets a top module plus `Contracts.*`. Existing facades for the feature in `manag
     MissionModelPromotion, Scheduling}`, `Management.ManagedResources`), and put the survivors in
     feature form.
 - **C7 Data sources** · M
-  - Definitions → management; health and watermarks → Reads; value types → library (if L2 didn't
-    already).
+  - Definitions → management; health and watermarks → data (Reads projects them, it does not own them); value types → library
+    (if L2 didn't already).
   - Delete `Management.DataSources` (39 delegates). The two "host adapter" files
     (`writes.ex`, `platform_bindings.ex`) get an owning layer.
 
 ### Dashboards
 
-**B0 ◆ Dashboards design** · M · deps: R1, L2
+**B0 ◆ Dashboards design** · M · deps: R1, L2d
 - Today `dashboards/` plus `reads/dashboards` is 218 files with about 360 cross-layer edges under
   the target mapping.
 - Design the three-way split:
