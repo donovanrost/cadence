@@ -102,6 +102,7 @@ defmodule Cadence.Data.Runtime.Supervisor do
       :error ->
         profiler_children(opts, policies, composition) ++
           runtime_health_children(composition) ++
+          telemetry_fact_consumer_children(composition) ++
           ingress_archive_children(policies) ++
           protocol_record_archive_children(policies) ++
           telemetry_backend_children(policies)
@@ -117,6 +118,10 @@ defmodule Cadence.Data.Runtime.Supervisor do
   # The in-memory health view of the runtime's schedulers and dispatchers: a data process.
   defp runtime_health_children(%RootComposition{} = composition),
     do: [{Cadence.Data.Telemetry.RuntimeHealth, composition.runtime_health_child_opts}]
+
+  # Keeps the latest-value projection in step with the observation identity selections (Z1r).
+  defp telemetry_fact_consumer_children(%RootComposition{} = composition),
+    do: [{Cadence.Data.Telemetry.FactConsumer, composition.telemetry_fact_consumer_opts}]
 
   defp telemetry_backend_children(policies) do
     [

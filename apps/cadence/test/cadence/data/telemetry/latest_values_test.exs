@@ -1,12 +1,12 @@
-defmodule Cadence.Reads.TelemetryLatestValuesTest do
+defmodule Cadence.Data.Telemetry.LatestValuesTest do
   alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.Telemetry.Storage
   alias Cadence.Management.Governance
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
+  alias Cadence.Data.Telemetry.LatestValues
   alias Cadence.Platform.Jobs
   alias Cadence.Reads.Telemetry, as: TelemetryReads
-  alias Cadence.Reads.TelemetryLatestValues
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
@@ -45,7 +45,7 @@ defmodule Cadence.Reads.TelemetryLatestValuesTest do
     Repo.delete_all(TelemetryLatestValueRow)
     assert TelemetryReads.latest_value("mission-alpha", "HK.counter") == nil
 
-    assert {:ok, 1} = TelemetryLatestValues.rebuild("mission-alpha")
+    assert {:ok, 1} = LatestValues.rebuild("mission-alpha")
     assert TelemetryReads.latest_value("mission-alpha", "HK.counter").raw_value == 20
   end
 
@@ -78,7 +78,7 @@ defmodule Cadence.Reads.TelemetryLatestValuesTest do
 
     Repo.delete_all(TelemetryLatestValueRow)
 
-    assert {:ok, 1} = TelemetryLatestValues.rebuild("mission-alpha")
+    assert {:ok, 1} = LatestValues.rebuild("mission-alpha")
     assert TelemetryReads.latest_value("mission-alpha", "HK.counter").raw_value == 20
   end
 
@@ -114,7 +114,7 @@ defmodule Cadence.Reads.TelemetryLatestValuesTest do
 
     Repo.delete_all(TelemetryLatestValueRow)
 
-    assert {:ok, 2} = TelemetryLatestValues.rebuild("mission-alpha")
+    assert {:ok, 2} = LatestValues.rebuild("mission-alpha")
 
     assert TelemetryReads.latest_value("mission-alpha", "HK.counter",
              realm: :flight,
@@ -158,7 +158,7 @@ defmodule Cadence.Reads.TelemetryLatestValuesTest do
     Repo.delete_all(TelemetryLatestValueRow)
     assert TelemetryReads.latest_value("mission-alpha", "HK.counter") == nil
 
-    assert {:ok, 1} = TelemetryLatestValues.rebuild("mission-alpha")
+    assert {:ok, 1} = LatestValues.rebuild("mission-alpha")
 
     latest_after_rebuild = TelemetryReads.latest_value("mission-alpha", "HK.counter")
     assert latest_after_rebuild.sample_id == "sample-rebuild-canonical"
@@ -319,7 +319,7 @@ defmodule Cadence.Reads.TelemetryLatestValuesTest do
 
     Repo.delete_all(TelemetryLatestValueRow)
 
-    assert {:ok, rebuild_run} = TelemetryLatestValues.start_rebuild("mission-alpha")
+    assert {:ok, rebuild_run} = LatestValues.start_rebuild("mission-alpha")
     assert rebuild_run.status == :running
 
     assert {:ok, queued_job} =
@@ -334,7 +334,7 @@ defmodule Cadence.Reads.TelemetryLatestValuesTest do
     assert {:ok, rebuild_job} = JobRunner.run_job(claimed_job.job_id)
     assert rebuild_job.status == :completed
 
-    assert {:ok, completed_run} = TelemetryLatestValues.fetch_run(rebuild_run.rebuild_run_id)
+    assert {:ok, completed_run} = LatestValues.fetch_run(rebuild_run.rebuild_run_id)
 
     assert completed_run.rebuilt_value_count == 1
     assert rebuild_job.job_type == :telemetry_latest_value_rebuild

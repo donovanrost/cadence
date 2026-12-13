@@ -23,9 +23,7 @@ defmodule Cadence.Reads.ContactSettlementAttention do
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Platform.Auth.Contracts.Scope
-  alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
-  alias Cadence.Platform.ScopedReadUpdates
 
   @source "contact_settlement"
   @epoch ~U[1970-01-01 00:00:00Z]
@@ -107,24 +105,13 @@ defmodule Cadence.Reads.ContactSettlementAttention do
 
   @doc """
   Closes a lost item (journal off: the backlog is gone) as seen by the operator. Anything else,
-  including a recoverable item, is `{:error, :attention_item_not_found}`.
+  including a recoverable item, is `{:error, :attention_item_not_found}`. The write is control's
+  (`Contacts.acknowledge_lost_settlement/3`); this builds the resolved item.
   """
   @spec acknowledge(Scope.t(), binary(), binary()) :: {:ok, map()} | {:error, term()}
   def acknowledge(%Scope{} = scope, mission, id) do
-    with {:ok, actor} <- actor(scope, mission),
-         {:ok, contact} <- fetch_lost(scope.organization_id, mission, id),
-         at = DateTime.utc_now(),
-         settlement =
-           Map.merge(contact.metadata["settlement"], %{
-             "acknowledged_at" => DateTime.to_iso8601(at),
-             "acknowledged_by" => actor
-           }),
-         {:ok, updated} <-
-           Contacts.update_realized_contact_lifecycle(contact, contact.lifecycle_state, %{
-             "settlement" => settlement
-           }) do
-      ScopedReadUpdates.publish(:attention_changed, scope.organization_id, mission)
-
+    with {:ok, %{contact: updated, actor: actor, at: at}} <-
+           Contacts.acknowledge_lost_settlement(scope, mission, id) do
       {:ok,
        updated
        |> item(nil)
@@ -145,75 +132,30 @@ defmodule Cadence.Reads.ContactSettlementAttention do
   @doc """
   Starts replay again for a contact whose replay stopped after 6 failed attempts (`retry`
   `manual`): attempts reset, due at the next reconcile. `{:error, {:retry_not_manual, item}}`
-  while Cadence is still retrying (a double click or a stale screen gets the item back).
+  while Cadence is still retrying (a double click or a stale screen gets the item back). The
+  write is control's (`Contacts.retry_contact_settlement/3`); this builds the item.
   """
   @spec retry(Scope.t(), binary(), binary()) :: {:ok, map()} | {:error, term()}
   def retry(%Scope{} = scope, mission, id) do
-    with {:ok, _actor} <- actor(scope, mission),
-         {:ok, contact} <- fetch_open(scope.organization_id, mission, id) do
-      reservation =
-        Map.get(
-          reservations(scope.organization_id, mission, [contact]),
-          contact.scheduled_contact_id
-        )
+    case Contacts.retry_contact_settlement(scope, mission, id) do
+      {:ok, updated} ->
+        {:ok, item(updated, reservation(scope.organization_id, mission, updated))}
 
-      case Contacts.retry_contact_settlement(contact) do
-        {:ok, updated} ->
-          ScopedReadUpdates.publish(:attention_changed, scope.organization_id, mission)
-          {:ok, item(updated, reservation)}
+      {:error, {:retry_not_manual, contact}} ->
+        {:error,
+         {:retry_not_manual, item(contact, reservation(scope.organization_id, mission, contact))}}
 
-        {:error, :retry_not_manual} ->
-          {:error, {:retry_not_manual, item(contact, reservation)}}
-
-        {:error, reason} ->
-          {:error, reason}
-      end
+      {:error, reason} ->
+        {:error, reason}
     end
   end
 
-  defp fetch_open(org, mission, id) do
-    case Contacts.fetch_realized_contact(org, mission, id) do
-      {:ok,
-       %RealizedContact{metadata: %{"settlement" => %{"state" => "unsettled"} = s}} = contact}
-      when not is_map_key(s, "acknowledged_at") ->
-        {:ok, contact}
-
-      _other ->
-        {:error, :attention_item_not_found}
-    end
-  end
+  defp reservation(org, mission, contact),
+    do: Map.get(reservations(org, mission, [contact]), contact.scheduled_contact_id)
 
   @doc "Not an operator action for this source."
   @spec resolve(Scope.t(), binary(), binary(), String.t()) :: {:error, :attention_item_not_found}
   def resolve(_scope, _mission, _id, _action), do: {:error, :attention_item_not_found}
-
-  # todo(authz): Cedar should decide who may mark lost telemetry as seen (any operator today).
-  defp actor(%Scope{user: %{user_id: id, display_name: name}} = scope, mission) do
-    with :ok <-
-           Policy.authorize(scope, :operate_mission, %{
-             organization_id: scope.organization_id,
-             mission_id: mission
-           }),
-         do: {:ok, %{"kind" => "user", "id" => id, "name" => name}}
-  end
-
-  defp actor(%Scope{}, _mission), do: {:error, :forbidden}
-
-  defp fetch_lost(org, mission, id) do
-    case Contacts.fetch_realized_contact(org, mission, id) do
-      {:ok,
-       %RealizedContact{
-         metadata: %{
-           "settlement" => %{"state" => "unsettled", "backlog" => %{"lost" => true}} = s
-         }
-       } = contact}
-      when not is_map_key(s, "acknowledged_at") ->
-        {:ok, contact}
-
-      _other ->
-        {:error, :attention_item_not_found}
-    end
-  end
 
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: 0}
   def counts(org, mission) do

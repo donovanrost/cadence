@@ -17,7 +17,8 @@ defmodule Cadence.Data.BootIsolationTest do
           Cadence.Data.Runtime.CapabilityRegistry,
           Cadence.Data.Runtime.Registry,
           Cadence.Data.Runtime.MissionSupervisor,
-          Cadence.Data.Telemetry.RuntimeHealth
+          Cadence.Data.Telemetry.RuntimeHealth,
+          Cadence.Data.Telemetry.FactConsumer
         ] do
       assert is_pid(Process.whereis(name)), "#{inspect(name)} is not running"
     end

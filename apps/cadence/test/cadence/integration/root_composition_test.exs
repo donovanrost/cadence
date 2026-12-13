@@ -208,7 +208,7 @@ defmodule Cadence.Integration.RootCompositionTest do
         name: addresses.projections_runtime_consumer,
         event_bus: addresses.wrong_event_bus
       ],
-      projections_telemetry_fact_consumer_opts: [
+      telemetry_fact_consumer_opts: [
         name: addresses.projections_telemetry_consumer
       ],
       projections_domain_fact_consumer_opts: [name: addresses.projections_domain_consumer],

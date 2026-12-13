@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.DerivedTelemetryLatestValues do
+defmodule Cadence.Data.DerivedTelemetry.LatestValues do
   @moduledoc """
   Rebuilds the latest derived telemetry value projection from canonical
   derived telemetry samples.
@@ -10,9 +10,9 @@ defmodule Cadence.Reads.DerivedTelemetryLatestValues do
   alias Cadence.Data.DerivedTelemetry.Contracts.Sample
   alias Cadence.Platform.Jobs
 
+  alias Cadence.Data.DerivedTelemetry.LatestValues.{RebuildRunRow, Run}
   alias Cadence.Data.Telemetry.Contracts.LatestProjectionOrder
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.DerivedTelemetryLatestValues.{RebuildRunRow, Run}
 
   @spec rebuild(binary(), keyword()) :: {:ok, non_neg_integer()} | {:error, term()}
   def rebuild(mission_id, opts \\ []) when is_binary(mission_id) and is_list(opts) do

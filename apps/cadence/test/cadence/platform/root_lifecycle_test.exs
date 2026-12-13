@@ -553,7 +553,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
             send(test_pid, {:root_projection_runtime, owner, records})
           end
         ],
-        projections_telemetry_fact_consumer_opts: [
+        telemetry_fact_consumer_opts: [
           name: addresses.projections_telemetry_consumer,
           refresh_point: fn _mission_id, _point_id, _opts -> {:ok, nil} end
         ],

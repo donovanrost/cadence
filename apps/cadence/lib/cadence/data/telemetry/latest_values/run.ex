@@ -1,6 +1,6 @@
-defmodule Cadence.Reads.DerivedTelemetryLatestValues.Run do
+defmodule Cadence.Data.Telemetry.LatestValues.Run do
   @moduledoc """
-  Summary of one latest derived-telemetry value projection rebuild run.
+  Summary of one latest-value projection rebuild run.
   """
 
   alias Cadence.Boundary.Ids
@@ -32,8 +32,7 @@ defmodule Cadence.Reads.DerivedTelemetryLatestValues.Run do
   @spec new(map()) :: t()
   def new(attrs) when is_map(attrs) do
     %__MODULE__{
-      rebuild_run_id:
-        Map.get(attrs, :rebuild_run_id, Ids.new("derived_latest_value_rebuild_run")),
+      rebuild_run_id: Map.get(attrs, :rebuild_run_id, Ids.new("rebuild_run")),
       mission_id: Map.fetch!(attrs, :mission_id),
       status: Map.get(attrs, :status, :running),
       rebuilt_value_count: Map.get(attrs, :rebuilt_value_count, 0),

@@ -45,7 +45,7 @@ defmodule Cadence.RootComposition do
     :control_contact_fact_consumer_opts,
     :control_runtime_fact_consumer_opts,
     :projections_runtime_fact_consumer_opts,
-    :projections_telemetry_fact_consumer_opts,
+    :telemetry_fact_consumer_opts,
     :projections_domain_fact_consumer_opts,
     :contact_scheduler_config,
     :contact_scheduler_global_safety_config,
@@ -285,11 +285,11 @@ defmodule Cadence.RootComposition do
           Cadence.Reads.FactConsumers.Runtime,
           event_bus
         ),
-      projections_telemetry_fact_consumer_opts:
+      telemetry_fact_consumer_opts:
         consumer_opts(
           opts,
-          :projections_telemetry_fact_consumer_opts,
-          Cadence.Reads.FactConsumers.Telemetry,
+          :telemetry_fact_consumer_opts,
+          Cadence.Data.Telemetry.FactConsumer,
           event_bus
         ),
       projections_domain_fact_consumer_opts:

@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.TelemetryLatestLimitStates.Run do
+defmodule Cadence.Data.Limits.LatestStates.Run do
   @moduledoc """
   Summary of one latest limit-state projection rebuild run.
   """

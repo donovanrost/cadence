@@ -41,13 +41,6 @@ defmodule Cadence.Reads.Supervisor do
            composition.projections_runtime_fact_consumer_opts,
            composition
          )},
-        {Cadence.Reads.FactConsumers.Telemetry,
-         fact_consumer_opts(
-           opts,
-           :telemetry_fact_consumer_opts,
-           composition.projections_telemetry_fact_consumer_opts,
-           composition
-         )},
         {Cadence.Reads.FactConsumers.Domain,
          fact_consumer_opts(
            opts,
@@ -83,11 +76,6 @@ defmodule Cadence.Reads.Supervisor do
             opts,
             :runtime_fact_consumer_opts,
             :projections_runtime_fact_consumer_opts
-          )
-          |> copy_option(
-            opts,
-            :telemetry_fact_consumer_opts,
-            :projections_telemetry_fact_consumer_opts
           )
           |> copy_option(
             opts,

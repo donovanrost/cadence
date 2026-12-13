@@ -1,12 +1,12 @@
-defmodule Cadence.Reads.TelemetryLatestLimitStatesTest do
+defmodule Cadence.Data.Limits.LatestStatesTest do
   alias Cadence.Data.Limits
   alias Cadence.Management.Governance
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.Control.DerivedTelemetry, as: DerivedTelemetryService
+  alias Cadence.Data.Limits.LatestStates
   alias Cadence.Data.Limits.Store
   alias Cadence.Platform.Jobs
-  alias Cadence.Reads.TelemetryLatestLimitStates
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
@@ -51,7 +51,7 @@ defmodule Cadence.Reads.TelemetryLatestLimitStatesTest do
     assert ground_state("HK.counter") == nil
 
     assert {:ok, rebuild_run} =
-             TelemetryLatestLimitStates.start_rebuild("mission-alpha")
+             LatestStates.start_rebuild("mission-alpha")
 
     assert rebuild_run.status == :running
 
@@ -73,7 +73,7 @@ defmodule Cadence.Reads.TelemetryLatestLimitStatesTest do
     assert completed_job.attempt_count == 1
 
     assert {:ok, completed_run} =
-             TelemetryLatestLimitStates.fetch_run(rebuild_run.rebuild_run_id)
+             LatestStates.fetch_run(rebuild_run.rebuild_run_id)
 
     assert completed_run.status == :completed
     assert completed_run.rebuilt_state_count == 1
@@ -138,7 +138,7 @@ defmodule Cadence.Reads.TelemetryLatestLimitStatesTest do
     Repo.delete_all(TelemetryLatestLimitStateRow)
 
     assert {:ok, refresh_run} =
-             TelemetryLatestLimitStates.start_refresh_from_latest_values("mission-alpha")
+             LatestStates.start_refresh_from_latest_values("mission-alpha")
 
     assert refresh_run.status == :running
 
@@ -160,7 +160,7 @@ defmodule Cadence.Reads.TelemetryLatestLimitStatesTest do
     assert completed_job.attempt_count == 1
 
     assert {:ok, completed_run} =
-             TelemetryLatestLimitStates.fetch_run(refresh_run.rebuild_run_id)
+             LatestStates.fetch_run(refresh_run.rebuild_run_id)
 
     assert completed_run.status == :completed
     assert completed_run.rebuilt_state_count == 2

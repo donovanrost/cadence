@@ -46,47 +46,19 @@ defmodule Cadence.Reads.ContactStartAttention.Unrealized do
     end
   end
 
-  @doc """
-  Marks a missed unrealized pass as seen. `{:error, :attention_item_not_found}` when `id` names
-  none open; `{:error, :contact_start_not_missed}` while its window is still open.
-  """
-  @spec acknowledge(binary(), binary(), binary(), map(), DateTime.t()) ::
-          {:ok, map()} | {:error, term()}
-  def acknowledge(org, mission, id, actor, %DateTime{} = now) do
-    with {:ok, %ScheduledContact{} = contact} <- fetch_open(org, mission, id),
-         reservation = Map.get(Passes.reservations(org, mission, [contact]), id),
-         "missed" <- conflict(contact, reservation, now),
-         failure =
-           Map.merge(contact.metadata["start_failure"], %{
-             "acknowledged_at" => DateTime.to_iso8601(now),
-             "acknowledged_by" => actor
-           }),
-         {:ok, updated} <-
-           Contacts.update_scheduled_contact_lifecycle(contact, contact.lifecycle_state, %{
-             "start_failure" => failure
-           }) do
-      {:ok,
-       updated
-       |> item(reservation, now)
-       |> Map.merge(%{
-         state: "resolved",
-         acknowledged_by: actor,
-         resolution: %{action: "acknowledged", actor: actor, at: now, note: nil}
-       })}
-    else
-      "not_started" -> {:error, :contact_start_not_missed}
-      {:error, reason} -> {:error, reason}
-    end
-  end
+  @doc "The resolved item of an unrealized pass an operator marked as seen (control wrote it)."
+  @spec resolved_item(ScheduledContact.t(), binary(), binary(), map(), DateTime.t()) :: map()
+  def resolved_item(%ScheduledContact{} = contact, org, mission, actor, %DateTime{} = now) do
+    reservation =
+      Map.get(Passes.reservations(org, mission, [contact]), contact.scheduled_contact_id)
 
-  defp fetch_open(org, mission, id) do
-    case Contacts.fetch_scheduled_contact(org, mission, id) do
-      {:ok, %ScheduledContact{} = contact} ->
-        if open?(contact), do: {:ok, contact}, else: {:error, :attention_item_not_found}
-
-      _other ->
-        {:error, :attention_item_not_found}
-    end
+    contact
+    |> item(reservation, now)
+    |> Map.merge(%{
+      state: "resolved",
+      acknowledged_by: actor,
+      resolution: %{action: "acknowledged", actor: actor, at: now, note: nil}
+    })
   end
 
   defp open(org, mission), do: org |> with_failure(mission) |> Enum.filter(&open?/1)
@@ -146,8 +118,6 @@ defmodule Cadence.Reads.ContactStartAttention.Unrealized do
   end
 
   # The window comes from the booking, else the scheduled contact's own ends_at.
-  defp conflict(%ScheduledContact{} = contact, reservation, now) do
-    ends_at = (reservation && reservation.ends_at) || contact.ends_at
-    if ends_at && DateTime.compare(ends_at, now) != :gt, do: "missed", else: "not_started"
-  end
+  defp conflict(%ScheduledContact{} = contact, reservation, now),
+    do: Contacts.contact_start_window_state(contact, reservation, now)
 end

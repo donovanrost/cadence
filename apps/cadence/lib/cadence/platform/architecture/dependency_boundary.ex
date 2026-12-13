@@ -8,7 +8,8 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
     * `:surface`: a cross-layer edge into a plane or Platform feature's module that is neither its
       top module nor under `Contracts`, unless the feature is on `planes/unsealed_features.txt`
       (Reads features are never sinks, DEC-ORCH-17.2);
-    * `:reads_write`: Reads writing another layer's schema (`Cadence.Platform.Architecture.ReadsWrites`);
+    * `:reads_write`: Reads writing another layer's schema, or calling a write function of a plane
+      or Platform module (`Cadence.Platform.Architecture.ReadsWrites`);
     * `:schema_internal`: a schema module (`use Ecto.Schema`) referenced from another feature;
       Reads reading any schema is the one exception;
     * `:unclassified_module`: a module with no layer;
@@ -161,6 +162,47 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
   end
 
   defp reads_write_findings(edges, info, read_source) do
+    schema_write_findings(edges, info, read_source) ++
+      call_write_findings(edges, info, read_source)
+  end
+
+  # A Reads file calling a write function (by verb) of a plane or Platform module it depends on.
+  defp call_write_findings(edges, info, read_source) do
+    edges
+    |> Enum.filter(fn {s, t, _label} ->
+      info[s].layer == :reads and not info[t].schema? and info[t].module != nil and
+        info[t].layer in [:management, :control, :data, :platform] and writable?(info[t].module)
+    end)
+    |> Enum.group_by(fn {s, _t, _label} -> s end)
+    |> Enum.flat_map(fn {source, group} ->
+      targets = Map.new(group, fn {_s, t, _label} -> {info[t].module, info[t]} end)
+
+      calls =
+        ReadsWrites.written_calls(
+          info[source].module,
+          read_source.(source) || "",
+          MapSet.new(Map.keys(targets))
+        )
+
+      for {module, function} <- calls do
+        Finding.build(
+          :reads_write,
+          source,
+          targets[module].path,
+          info[source].module,
+          module,
+          "#{module}.#{function}; reads calls a write function"
+        )
+      end
+    end)
+  end
+
+  # Contracts are pure value modules; `Platform.Repo` writes are the schema rule's.
+  defp writable?(module) do
+    module != "Cadence.Platform.Repo" and not String.contains?(module, ".Contracts")
+  end
+
+  defp schema_write_findings(edges, info, read_source) do
     edges
     |> Enum.filter(fn {s, t, _label} ->
       info[s].layer == :reads and info[t].schema? and
