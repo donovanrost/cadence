@@ -16,6 +16,7 @@ defmodule Cadence.Reads.BootIsolationTest do
 
     for plane_process <- [
           Cadence.Data.Telemetry.RuntimeHealth,
+          Cadence.Data.Telemetry.FactConsumer,
           Cadence.Reads.Dashboards.RuntimeCache,
           Cadence.Reads.Dashboards.SourceCircuitBreaker
         ] do

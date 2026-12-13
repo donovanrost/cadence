@@ -1,5 +1,9 @@
 defmodule Cadence.Data.Telemetry.FactConsumer do
-  @moduledoc "Projection consumer for committed data-plane telemetry facts."
+  @moduledoc """
+  Data's consumer of committed telemetry facts: when an observation identity selection changes it
+  refreshes that point's current value (`Cadence.Data.Telemetry.LatestValues`). Started by the data
+  supervisor.
+  """
 
   use GenServer
 
