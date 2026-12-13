@@ -25,6 +25,7 @@ defmodule Cadence.Reads.ContactPlanOverview do
   alias Cadence.Control.ContactPlanning.Store.FleetPlanningRunRow
   alias Cadence.Management.{PlanSupersession, StationConflicts}
   alias Cadence.Management.Providers
+  alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Repo
   alias Cadence.Reads.ContactPlanOverview.Demand
@@ -42,7 +43,8 @@ defmodule Cadence.Reads.ContactPlanOverview do
       superseded = PlanSupersession.check_many(organization_id, mission_id, plans)
       repairs = repairs_for(organization_id, mission_id, ids)
       # #468: one name lookup for every plan's author.
-      names = ActorRef.names(organization_id, Enum.map(plans, fn {p, v} -> author(p, v) end))
+      names =
+        Accounts.actor_names(organization_id, Enum.map(plans, fn {p, v} -> author(p, v) end))
 
       Enum.map(plans, fn {plan, _version} = pair ->
         {pair, Map.get(superseded, plan.contact_plan_id), Map.get(repairs, plan.contact_plan_id),
@@ -108,7 +110,7 @@ defmodule Cadence.Reads.ContactPlanOverview do
 
       approval = PlanApproval.latest(organization_id, mission_id, plan_id, version.version)
 
-      names = ActorRef.names(organization_id, [author(plan, version)])
+      names = Accounts.actor_names(organization_id, [author(plan, version)])
 
       summary =
         plan |> summary(version, passes, superseded, names) |> Map.put(:repair_of, repair_of)

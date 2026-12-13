@@ -17,6 +17,7 @@ defmodule Cadence.Reads.PlanHistory do
   alias Cadence.Control.ContactPlanning
   alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Management.SkippedPasses
+  alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Reads.{PlanApproval, RequirementLabels}
 
@@ -108,7 +109,7 @@ defmodule Cadence.Reads.PlanHistory do
 
   defp actor_names(org, versions, rounds, approvals),
     do:
-      ActorRef.names(
+      Accounts.actor_names(
         org,
         Enum.map(versions, & &1.created_by) ++
           Enum.map(rounds, & &1.actor_document) ++ Enum.map(approvals, &approval_document/1)

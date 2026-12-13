@@ -6,6 +6,7 @@ defmodule Cadence.Platform.OperationalEvents.EventRow do
   import Ecto.Changeset
 
   alias Cadence.Platform.JsonDocument
+  alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Platform.OperationalEvents.Contracts.Registry
   alias Cadence.Platform.OrganizationScope
@@ -86,7 +87,7 @@ defmodule Cadence.Platform.OperationalEvents.EventRow do
   def to_domain_all([]), do: []
 
   def to_domain_all(rows) when is_list(rows) do
-    snapshot = Registry.snapshot()
+    snapshot = OperationalEvents.snapshot()
     Enum.map(rows, &to_domain(&1, snapshot))
   end
 

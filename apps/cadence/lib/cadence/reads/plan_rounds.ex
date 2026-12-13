@@ -10,6 +10,7 @@ defmodule Cadence.Reads.PlanRounds do
   """
 
   alias Cadence.Control.ContactPlanning
+  alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Reads.PlanApproval
 
@@ -59,7 +60,7 @@ defmodule Cadence.Reads.PlanRounds do
   # but unidentified.
   defp actor(%{} = doc, organization_id),
     do:
-      ActorRef.document(doc, ActorRef.names(organization_id, [doc])) ||
+      ActorRef.document(doc, Accounts.actor_names(organization_id, [doc])) ||
         %{kind: nil, id: nil, name: nil}
 
   defp actor(_none, _organization_id), do: nil

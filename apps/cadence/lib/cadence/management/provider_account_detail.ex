@@ -7,6 +7,7 @@ defmodule Cadence.Management.ProviderAccountDetail do
   """
 
   alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
+  alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
@@ -48,10 +49,10 @@ defmodule Cadence.Management.ProviderAccountDetail do
   @doc """
   The scoped actor lookup for everyone who granted or revoked the listed grants.
   """
-  @spec people(binary(), [struct()]) :: ActorRef.names()
+  @spec people(binary(), [struct()]) :: Accounts.actor_names()
   def people(organization_id, grants),
     do:
-      ActorRef.names(
+      Accounts.actor_names(
         organization_id,
         Enum.flat_map(grants, &[&1.granted_by, &1.revoked_by])
       )

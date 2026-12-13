@@ -13,6 +13,7 @@ defmodule Cadence.Reads.PassEnders do
   import Ecto.Query
 
   alias Cadence.Control.Contacts.ScheduleOperation
+  alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Repo
 
@@ -51,7 +52,7 @@ defmodule Cadence.Reads.PassEnders do
   # nil, never by a stored name or an email an older resolution still holds.
   defp named(organization_id, cancels, resolutions) do
     names =
-      ActorRef.names(
+      Accounts.actor_names(
         organization_id,
         Enum.map(cancels, &elem(&1, 1)) ++ Enum.map(resolutions, &elem(&1, 1))
       )

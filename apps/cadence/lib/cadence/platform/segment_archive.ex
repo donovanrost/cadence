@@ -6,6 +6,9 @@ defmodule Cadence.Platform.SegmentArchive do
   The store never looks inside an entry; each archive encodes and decodes its own payload.
   Publication is `Cadence.Platform.DurableFile.write_new/2`, so storing the same bytes under the
   same key again is idempotent (and syncs the directory), and different bytes are a collision.
+
+  The archive writers' flush timer lives here too (`schedule_flush/2`), because it touches the
+  process and so is not a value for `Contracts`.
   """
 
   alias Cadence.Boundary.Ids
@@ -108,4 +111,31 @@ defmodule Cadence.Platform.SegmentArchive do
 
     :ok
   end
+
+  @typedoc "A scheduled flush: the timer and the ref its message carries, or nil when none is set."
+  @type flush_timer :: {reference(), reference()} | nil
+
+  @doc """
+  Starts a flush timer tagged with a fresh ref, so a message from a timer that was cancelled or
+  replaced can be told from the current one. `message` builds the message to send from the ref.
+  """
+  @spec schedule_flush(non_neg_integer(), (reference() -> term())) :: flush_timer()
+  def schedule_flush(delay_ms, message) when is_integer(delay_ms) and delay_ms >= 0 do
+    flush_ref = make_ref()
+    {Process.send_after(self(), message.(flush_ref), delay_ms), flush_ref}
+  end
+
+  @doc "Cancels a flush timer (no-op for nil)."
+  @spec cancel_flush(flush_timer()) :: nil
+  def cancel_flush(nil), do: nil
+
+  def cancel_flush({timer_ref, _flush_ref}) do
+    _ = Process.cancel_timer(timer_ref)
+    nil
+  end
+
+  @doc "Whether `flush_ref` is the ref of this flush timer."
+  @spec current_flush?(flush_timer(), reference()) :: boolean()
+  def current_flush?({_timer_ref, flush_ref}, flush_ref), do: true
+  def current_flush?(_timer, _flush_ref), do: false
 end

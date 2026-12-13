@@ -15,6 +15,7 @@ defmodule Cadence.Reads.PassContactRecord do
   """
 
   alias Cadence.Control.Contacts
+  alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Reads.Contacts.ScheduledContactRevisions
 
@@ -100,7 +101,7 @@ defmodule Cadence.Reads.PassContactRecord do
            cursor
          ) do
       {:ok, page} ->
-        people = ActorRef.names(org, Enum.map(page.entries, & &1.created_by))
+        people = Accounts.actor_names(org, Enum.map(page.entries, & &1.created_by))
 
         {:ok,
          %{

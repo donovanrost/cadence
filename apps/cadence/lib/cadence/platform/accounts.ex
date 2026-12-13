@@ -16,6 +16,7 @@ defmodule Cadence.Platform.Accounts do
     AccessEvents,
     AccountEvents,
     AccountSecurity,
+    ActorNames,
     Authentication,
     MemberNames,
     MembershipAdministration,
@@ -84,6 +85,16 @@ defmodule Cadence.Platform.Accounts do
 
   @spec revoke_user_session(binary()) :: :ok
   defdelegate revoke_user_session(session_token), to: Authentication
+
+  @doc "The names this organization may see for `refs` (actor ids or stored actor documents); read them with `ActorRef.ref/2` and `ActorRef.document/2`."
+  @spec actor_names(binary() | nil, [binary() | map() | nil]) ::
+          Cadence.Platform.Accounts.Contracts.ActorRef.names()
+  defdelegate actor_names(organization_id, refs), to: ActorNames, as: :names
+
+  @doc "One actor id as the console's actor for `organization_id` (see `ActorRef`)."
+  @spec resolve_actor(binary() | nil, binary()) ::
+          Cadence.Platform.Accounts.Contracts.ActorRef.t()
+  defdelegate resolve_actor(organization_id, id), to: ActorNames, as: :resolve
 
   @doc "`%{user_id => display_name | nil}` for every id with an active membership in the organization."
   @spec member_names(binary(), [binary()]) :: %{binary() => binary() | nil}

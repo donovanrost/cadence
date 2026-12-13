@@ -42,7 +42,7 @@ defmodule Cadence.Platform.OperationalEvents.Retention do
   @doc "The classes of kinds that age out, with their days under `settings`."
   @spec classes(keyword(), Registry.snapshot() | nil) :: [class()]
   def classes(settings \\ Retention.settings(), snapshot \\ nil) do
-    snapshot = snapshot || Registry.snapshot()
+    snapshot = snapshot || OperationalEvents.snapshot()
     floor = OperationalEvents.max_read_window_days()
 
     snapshot.classes
@@ -73,7 +73,7 @@ defmodule Cadence.Platform.OperationalEvents.Retention do
   @doc "The kinds kept until their owner decides (registered with retention `:kept`)."
   @spec kept_kinds(Registry.snapshot() | nil) :: [binary()]
   def kept_kinds(snapshot \\ nil) do
-    snapshot = snapshot || Registry.snapshot()
+    snapshot = snapshot || OperationalEvents.snapshot()
     for {kind, :kept} <- snapshot.retention, do: Atom.to_string(kind)
   end
 

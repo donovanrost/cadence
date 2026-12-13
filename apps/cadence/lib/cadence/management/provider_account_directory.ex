@@ -9,6 +9,8 @@ defmodule Cadence.Management.ProviderAccountDirectory do
   always `nil` (credentials carry no expiry yet), so there's no `expiring`.
   """
 
+  alias Cadence.Platform.Accounts
+
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
@@ -133,7 +135,7 @@ defmodule Cadence.Management.ProviderAccountDirectory do
     end
   end
 
-  defp people(organization_id, ids), do: ActorRef.names(organization_id, ids)
+  defp people(organization_id, ids), do: Accounts.actor_names(organization_id, ids)
 
   defp added_by(id, people) when is_binary(id) do
     case ActorRef.ref(id, people) do
