@@ -864,7 +864,7 @@ never count them toward a requirement.
 ## S10: `contacts` invalidation
 
 `invalidate` with `contacts` fires when a scheduled or realized contact or a contact action is
-committed (relayed from `Cadence.Contacts.Facts` by `CadenceWeb.Console.ContactChanges`), and on
+committed (relayed from `Cadence.Control.Contacts.Contracts.Facts` by `CadenceWeb.Console.ContactChanges`), and on
 the `:contacts_changed` read update, which every `ProviderReservations` writer publishes after
 commit (domain `db8c9953`), so reservation-only transitions (for example `requesting → rejected`)
 invalidate too.

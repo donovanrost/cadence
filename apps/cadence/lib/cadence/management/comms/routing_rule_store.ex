@@ -18,7 +18,7 @@ defmodule Cadence.Management.Comms.RoutingRuleStore do
   alias Cadence.Management.Comms.RoutingRuleStore.Batch
   alias Cadence.Management.Comms.{TransportStore, UplinkGateway}
 
-  alias Cadence.Contacts.{
+  alias Cadence.Management.Contacts.{
     LinkAssignment,
     LinkAssignmentStore,
     PathTemplate,

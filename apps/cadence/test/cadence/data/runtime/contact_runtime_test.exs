@@ -5,14 +5,9 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
 
   import Ecto.Query
 
-  alias Cadence.Contacts.{
-    CombinedDownlinkRecord,
-    DownlinkDiagnostic,
-    DownlinkObservation,
-    Path,
-    RealizedContact,
-    TransportBinding
-  }
+  alias Cadence.Control.Contacts.RealizedContact
+  alias Cadence.Data.Contacts.{CombinedDownlinkRecord, DownlinkDiagnostic, DownlinkObservation}
+  alias Cadence.Management.Contacts.{Path, TransportBinding}
 
   alias Cadence.Platform.OperationalEvents
 

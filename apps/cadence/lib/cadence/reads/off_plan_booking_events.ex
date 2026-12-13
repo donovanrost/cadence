@@ -6,7 +6,7 @@ defmodule Cadence.Reads.OffPlanBookingEvents do
   `Cadence.Reads.MissionTimeline` merges these in when asked (`off_plan_bookings: true`).
   """
 
-  alias Cadence.Contacts.ReservationActivity
+  alias Cadence.Control.Contacts.ReservationActivity
   alias Cadence.Reads.MissionEvents.Entry
   alias Cadence.Reads.Passes
 

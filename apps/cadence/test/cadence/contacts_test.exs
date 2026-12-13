@@ -3,12 +3,12 @@ defmodule Cadence.ContactsTest do
 
   @moduletag :ingest_journal_matrix
 
-  alias Cadence.Contacts.{
+  alias Cadence.Control.Contacts.{RealizedContact, ScheduledContact}
+
+  alias Cadence.Management.Contacts.{
     Path,
     PathTemplate,
     ProviderProfile,
-    RealizedContact,
-    ScheduledContact,
     TransportBinding,
     TransportProfile
   }

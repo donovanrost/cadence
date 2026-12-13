@@ -14,10 +14,11 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
     CapabilityInstance
   }
 
-  alias Cadence.Contacts.{Path, ScheduledContact}
+  alias Cadence.Control.Contacts.ScheduledContact
   alias Cadence.Data.Limits.Definition, as: LimitDefinition
   alias Cadence.Data.Runtime
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.Management.Contacts.Path
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Jobs

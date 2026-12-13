@@ -6,9 +6,9 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
   import CadenceSimulator.ContactSchedulingFixtures
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Contacts.ProviderBooking
-  alias Cadence.Contacts.ProviderClients.SimulatorHTTP
-  alias Cadence.Contacts.ProviderScheduling
+  alias Cadence.Control.Contacts.ProviderBooking
+  alias Cadence.Control.Contacts.ProviderClients.SimulatorHTTP
+  alias Cadence.Control.Contacts.ProviderScheduling
   alias Cadence.Control.Providers
   alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.Data.IngressJournal.FileSystem, as: Journal

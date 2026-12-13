@@ -1,10 +1,11 @@
 defmodule Cadence.Dev.ReflectOrbital.LiveContacts do
   @moduledoc "Continuous local downlinks for Earendil demos and scale runs."
-  alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact, ScheduledContact}
+  alias Cadence.Control.Contacts.{RealizedContact, ScheduledContact}
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.MissionRuntime
   alias Cadence.Data.Semantics.Terms
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
+  alias Cadence.Management.Contacts.{Path, ProviderBinding}
 
   def run(duration_seconds, scids \\ Enum.to_list(1..10), opts \\ [])
       when duration_seconds in 60..28_800 do

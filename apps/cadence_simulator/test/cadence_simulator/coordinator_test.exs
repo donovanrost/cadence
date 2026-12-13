@@ -4,9 +4,10 @@ defmodule CadenceSimulator.CoordinatorTest do
   import Ecto.Query
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact}
+  alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Data.Runtime
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
+  alias Cadence.Management.Contacts.{Path, ProviderBinding}
   alias Cadence.Management.Governance
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Management.Spacecraft

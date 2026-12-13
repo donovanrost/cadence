@@ -28,8 +28,8 @@ defmodule Cadence.Control.Configuration do
     Submission
   }
 
-  alias Cadence.Contacts.Scheduler
   alias Cadence.Control.AuthoredVersions
+  alias Cadence.Control.Contacts.Scheduler
   alias Cadence.Control.MissionRuntimeReconciler
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Control.ScidSharing

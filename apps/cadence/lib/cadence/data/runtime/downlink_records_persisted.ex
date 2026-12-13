@@ -1,7 +1,7 @@
 defmodule Cadence.Data.Runtime.DownlinkRecordsPersisted do
   @moduledoc "Data-plane fact emitted after downlink combiner records commit."
 
-  alias Cadence.Contacts.{CombinedDownlinkRecord, DownlinkDiagnostic, DownlinkObservation}
+  alias Cadence.Data.Contacts.{CombinedDownlinkRecord, DownlinkDiagnostic, DownlinkObservation}
 
   @type t :: %__MODULE__{
           observations: [DownlinkObservation.t()],

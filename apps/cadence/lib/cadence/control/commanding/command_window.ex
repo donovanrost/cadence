@@ -20,8 +20,8 @@ defmodule Cadence.Control.Commanding.CommandWindow do
   """
 
   alias Cadence.Contacts
-  alias Cadence.Contacts.{ProviderReservation, RealizedContact}
   alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Control.Contacts.{ProviderReservation, RealizedContact}
 
   @type reason :: {:command_window_closed, binary(), :outside_pass | :uplink_leg_dropped}
 

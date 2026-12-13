@@ -4,8 +4,8 @@ defmodule Cadence.Management.Comms.RoutingRuleStoreTest do
   alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
-  alias Cadence.Contacts.LinkAssignmentStore
   alias Cadence.Management.Comms.{RoutingRule, Transport}
+  alias Cadence.Management.Contacts.LinkAssignmentStore
   alias Cadence.Management.Spacecraft
 
   setup do

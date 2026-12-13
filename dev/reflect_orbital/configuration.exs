@@ -1,6 +1,6 @@
 defmodule Cadence.Dev.ReflectOrbital.Configuration do
   @moduledoc "Imports and assigns the demo command and telemetry database to the Earendil fleet."
-  alias Cadence.Contacts.ProviderScheduling
+  alias Cadence.Control.Contacts.ProviderScheduling
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Catalog

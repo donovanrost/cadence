@@ -41,8 +41,9 @@ defmodule Cadence.Control.Commanding.Release do
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 
   alias Cadence.Contacts
-  alias Cadence.Contacts.{Path, RealizedContact, TransportBinding}
+  alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Control.WithdrawnPins
+  alias Cadence.Management.Contacts.{Path, TransportBinding}
   alias Cadence.Management.MissionModels
   alias Cadence.Platform.Persistence.JsonDocument
 

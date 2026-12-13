@@ -5,8 +5,8 @@ defmodule CadenceWeb.Console.UplinkReadinessAPITest do
   import Ecto.Query
 
   alias Cadence.{CommandAuthoringFixtures, CommandGroupFixtures, ExactCommandAuthoringFixtures}
-  alias Cadence.Contacts.ContactStore.ScheduledContactRow
-  alias Cadence.Contacts.ScheduledContact
+  alias Cadence.Control.Contacts.ContactStore.ScheduledContactRow
+  alias Cadence.Control.Contacts.ScheduledContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Control.{UplinkQualification, UplinkReadiness}
   alias Cadence.Platform.Persistence.JsonDocument

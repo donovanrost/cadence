@@ -10,14 +10,8 @@ defmodule Cadence.Management.Comms.ListenClaimsTest do
 
   alias Cadence.Management.Comms.{ListenClaims, Transport, TransportStore}
 
-  alias Cadence.Contacts.{
-    ContactStartFailure,
-    Path,
-    ProfileStore,
-    ProviderBinding,
-    ProviderProfile,
-    RealizedContact
-  }
+  alias Cadence.Control.Contacts.{ContactStartFailure, RealizedContact}
+  alias Cadence.Management.Contacts.{Path, ProfileStore, ProviderBinding, ProviderProfile}
 
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Management.ConfigKinds.Transport, as: TransportKind

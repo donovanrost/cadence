@@ -1,14 +1,13 @@
 defmodule Cadence.ContactsKnownAtomTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Contacts.{
-    ContactAction,
+  alias Cadence.Control.Contacts.{ContactAction, RealizedContact, ScheduledContact}
+
+  alias Cadence.Management.Contacts.{
     Path,
     PathTemplate,
     ProviderBinding,
     ProviderProfile,
-    RealizedContact,
-    ScheduledContact,
     TransportBinding,
     TransportProfile
   }

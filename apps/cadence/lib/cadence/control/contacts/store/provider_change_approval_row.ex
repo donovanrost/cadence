@@ -5,7 +5,7 @@ defmodule Cadence.Control.Contacts.Store.ProviderChangeApprovalRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Contacts.ProviderChangeApproval
+  alias Cadence.Control.Contacts.ProviderChangeApproval
   alias Cadence.Platform.Persistence.{JsonDocument, OrganizationScope}
 
   @primary_key {:provider_change_approval_id, :string, autogenerate: false}

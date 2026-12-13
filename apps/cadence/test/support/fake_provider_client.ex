@@ -1,7 +1,7 @@
 defmodule Cadence.TestSupport.FakeProviderClient do
   @moduledoc false
 
-  @behaviour Cadence.Contacts.ProviderClient
+  @behaviour Cadence.Control.Contacts.ProviderClient
 
   alias Cadence.Control.Providers.{
     DeliveryDescriptor,

@@ -7,8 +7,8 @@ defmodule Cadence.ExtensionCatalog do
   alias Cadence.Capability.{DefinitionRegistry, Descriptor}
   alias Cadence.Catalog.ImporterDescriptor
   alias Cadence.Catalog.Registry, as: CatalogImporterRegistry
-  alias Cadence.Contacts.ProviderClients.Definition, as: ProviderConnectorDefinition
-  alias Cadence.Contacts.ProviderClients.Registry, as: ProviderConnectorRegistry
+  alias Cadence.Control.Contacts.ProviderClients.Definition, as: ProviderConnectorDefinition
+  alias Cadence.Control.Contacts.ProviderClients.Registry, as: ProviderConnectorRegistry
   alias Cadence.Management.Applications.ApplicationDefinition
   alias Cadence.Management.Applications.Registry, as: ApplicationRegistry
   alias Cadence.Management.Comms.TransportKind

@@ -6,7 +6,7 @@ defmodule Cadence.Reads.Dashboards.Sources.EventsNeverStartedTest do
   """
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Contacts.{RealizedContact, ScheduledContact}
+  alias Cadence.Control.Contacts.{RealizedContact, ScheduledContact}
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
   alias Cadence.Reads.Dashboards.{PlannedSourceRequest, ResolvedSourceBinding, SourceResult}
   alias Cadence.Reads.Dashboards.Sources.Events

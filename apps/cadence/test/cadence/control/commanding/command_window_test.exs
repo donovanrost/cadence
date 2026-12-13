@@ -7,14 +7,14 @@ defmodule Cadence.Control.Commanding.CommandWindowTest do
 
   import Ecto.Query
 
-  alias Cadence.Contacts.ProviderChangeAttention
-  alias Cadence.Contacts.RealizedContact
   alias Cadence.Control.Commanding.CommandWindow
   alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures
+  alias Cadence.Reads.ProviderChangeAttention
 
   describe "the pass's window" do
     test "a contact releases between its pass's start and end, not before or after" do

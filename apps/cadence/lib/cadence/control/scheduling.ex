@@ -15,8 +15,8 @@ defmodule Cadence.Control.Scheduling do
   Authorization is the domain's own (`operate_mission`).
   """
 
-  alias Cadence.Contacts.SingleBookings
   alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Control.Contacts.SingleBookings
   alias Cadence.Control.{PlanApproval, PlanResubmission}
   alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Platform.Auth.{Policy, Scope}

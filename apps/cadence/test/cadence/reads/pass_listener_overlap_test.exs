@@ -9,18 +9,17 @@ defmodule Cadence.Reads.PassListenerOverlapTest do
   alias Cadence.{CommandGroupFixtures, Contacts}
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
-  alias Cadence.Contacts.{
-    ContactRuntimeConfig,
+  alias Cadence.Control.Contacts.{ContactRuntimeConfig, ListenerOverlap, ScheduledContact}
+
+  alias Cadence.Management.Contacts.{
     LinkAssignment,
     LinkAssignmentStore,
-    ListenerOverlap,
     Path,
     PathTemplate,
     PathTemplateStore,
     ProfileStore,
     ProviderBinding,
     ProviderProfile,
-    ScheduledContact,
     TransportProfile
   }
 

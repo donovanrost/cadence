@@ -3,20 +3,23 @@ defmodule Cadence.Contacts do
   Persistence and lifecycle boundary for scheduled and realized contacts.
   """
 
-  alias Cadence.Contacts.{
+  alias Cadence.Control.Contacts.{
     ContactAction,
     ContactLifecycle,
     ContactRuntimeConfig,
     ContactStore,
+    RealizedContact,
+    ScheduledContact,
+    SchedulerReadModel
+  }
+
+  alias Cadence.Management.Contacts.{
     LinkAssignment,
     LinkAssignmentStore,
     PathTemplate,
     PathTemplateStore,
     ProfileStore,
     ProviderProfile,
-    RealizedContact,
-    ScheduledContact,
-    SchedulerReadModel,
     TransportProfile
   }
 

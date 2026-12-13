@@ -18,7 +18,7 @@ A provider integration can touch three independent layers:
 
 | Layer | Responsibility | Main behavior |
 | --- | --- | --- |
-| Provider Client | Vendor control plane: capabilities, inventory, profiles, opportunities, Contacts, and recovery | `Cadence.Contacts.ProviderClient` |
+| Provider Client | Vendor control plane: capabilities, inventory, profiles, opportunities, Contacts, and recovery | `Cadence.Control.Contacts.ProviderClient` |
 | Transport Kind | Durable mission setup and derivation of approved byte-moving configuration | `Cadence.Management.Comms.TransportKind` |
 | Runtime adapter | Path-local data-plane I/O after a Contact is realized | `Cadence.Data.ProviderAdapters.Adapter` |
 
@@ -40,7 +40,7 @@ the same wire behavior.
 ## 2. Implement the Provider Client
 
 Implement
-[`Cadence.Contacts.ProviderClient`](../../apps/cadence/lib/cadence/contacts/provider_client.ex)
+[`Cadence.Control.Contacts.ProviderClient`](../../apps/cadence/lib/cadence/contacts/provider_client.ex)
 under `apps/cadence/lib/cadence/contacts/provider_clients/`.
 
 The current canonical operations are:
@@ -56,7 +56,7 @@ The current canonical operations are:
 - optional provider event polling.
 
 The simulator reference implementation is
-[`Cadence.Contacts.ProviderClients.SimulatorHTTP`](../../apps/cadence/lib/cadence/contacts/provider_clients/simulator_http.ex).
+[`Cadence.Control.Contacts.ProviderClients.SimulatorHTTP`](../../apps/cadence/lib/cadence/contacts/provider_clients/simulator_http.ex).
 It uses `Req`; new HTTP clients must also use the existing `Req` dependency.
 
 Provider Clients receive a `Cadence.Control.Providers.ProviderContext`. They do not
@@ -121,7 +121,7 @@ acknowledgment-required, or a non-approvable configuration failure.
 ## 5. Register the provider type explicitly
 
 Add the client to
-[`Cadence.Contacts.ProviderClients.Registry`](../../apps/cadence/lib/cadence/contacts/provider_clients/registry.ex).
+[`Cadence.Control.Contacts.ProviderClients.Registry`](../../apps/cadence/lib/cadence/contacts/provider_clients/registry.ex).
 Then extend the allow-listed provider types and `client_for/1` mapping used by
 the Provider Account and Mission Provider boundaries.
 
@@ -194,7 +194,7 @@ Update the explicit registry and type allow lists in `Cadence.Management.Comms.T
 and `Cadence.Management.Comms.TransportKind`. Provider-managed fields must render read-only;
 direct-origin fields may render as inputs when operators genuinely own them.
 
-The internal `Cadence.Contacts.ProviderProfile` is execution evidence only. Do
+The internal `Cadence.Management.Contacts.ProviderProfile` is execution evidence only. Do
 not add it to the Provider product form or use it as scheduling control-plane
 identity.
 

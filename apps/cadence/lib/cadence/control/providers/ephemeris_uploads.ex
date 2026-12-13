@@ -27,7 +27,7 @@ defmodule Cadence.Control.Providers.EphemerisUploads do
 
   require Logger
 
-  alias Cadence.Contacts.ProviderScheduling
+  alias Cadence.Control.Contacts.ProviderScheduling
   alias Cadence.Control.{ElementSets, Ephemeris}
   alias Cadence.Control.ElementSets.OmmDocument
   alias Cadence.Control.Ephemeris.Contracts.Reasons

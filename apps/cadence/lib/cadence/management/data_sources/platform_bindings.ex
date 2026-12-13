@@ -8,7 +8,7 @@ defmodule Cadence.Management.DataSources.PlatformBindings do
 
   import Ecto.Query
 
-  alias Cadence.Contacts.ProviderReservations
+  alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
   alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.DataSources

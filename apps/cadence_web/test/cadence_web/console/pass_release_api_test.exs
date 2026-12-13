@@ -3,7 +3,7 @@ defmodule CadenceWeb.Console.PassReleaseAPITest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.CommandGroupFixtures
-  alias Cadence.Contacts.RealizedContact
+  alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Data.Ingress.ReceiveBackpressure
   alias Cadence.Data.Runtime.IngressBackpressureMonitor, as: BackpressureMonitor
   alias CadenceWeb.TestFixtures

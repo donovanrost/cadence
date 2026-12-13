@@ -5,7 +5,7 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
   import ExUnit.CaptureLog
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact}
+  alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.Data.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
   alias Cadence.Data.Protocol.RecordArchive.Postgres.TransferFrameRecordRow
@@ -15,6 +15,7 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
   alias Cadence.Data.Runtime.MissionRuntime
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Management.Comms.{GroundStation, GroundStationStore}
+  alias Cadence.Management.Contacts.{Path, ProviderBinding}
   alias Cadence.Management.Governance
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Management.Spacecraft

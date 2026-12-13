@@ -3,7 +3,7 @@ defmodule Cadence.Management.ProviderAccountGrantsTest do
 
   alias Cadence.Management.Comms.TransportStore
 
-  alias Cadence.Contacts.ProviderReservations
+  alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.Control.Providers, as: ControlProviders
   alias Cadence.Management.Comms.Transport
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}

@@ -8,7 +8,7 @@ defmodule Cadence.Control.Contacts do
   alias Cadence.Control.ContactPlanning.{ContactPlanExecutionItem, ContactPlanExecutions}
   alias Cadence.Management.ContactPlanning.{ConfirmationWindow, FleetRunLock}
 
-  alias Cadence.Contacts.{
+  alias Cadence.Control.Contacts.{
     ContactStore,
     ListenerRefusalAttention,
     ProviderReservation,
@@ -203,11 +203,13 @@ defmodule Cadence.Control.Contacts do
     as: :list_in_window
 
   @doc "Whether the booking's uplink leg was dropped by an accepted change (no command window)."
-  defdelegate uplink_leg_dropped?(reservation), to: Cadence.Contacts.UplinkLegs, as: :dropped?
+  defdelegate uplink_leg_dropped?(reservation),
+    to: Cadence.Control.Contacts.UplinkLegs,
+    as: :dropped?
 
   @doc "Dropped uplink legs among the reservations, with when and why (api U46 reads)."
   defdelegate uplink_drops(org, mission, reservation_ids),
-    to: Cadence.Contacts.UplinkLegs,
+    to: Cadence.Control.Contacts.UplinkLegs,
     as: :drops
 
   @spec fetch_provider_reservation(binary(), binary(), binary()) ::
@@ -216,15 +218,15 @@ defmodule Cadence.Control.Contacts do
     do: ProviderReservations.fetch(organization_id, mission_id, reservation_id)
 
   defdelegate approve_provider_change(scope, change_id, hash, reason),
-    to: Cadence.Contacts.ProviderChangeApprovals,
+    to: Cadence.Control.Contacts.ProviderChangeApprovals,
     as: :approve
 
   defdelegate reject_provider_change(scope, change_id, hash, reason),
-    to: Cadence.Contacts.ProviderChangeApprovals,
+    to: Cadence.Control.Contacts.ProviderChangeApprovals,
     as: :reject
 
   defdelegate acknowledge_provider_change(scope, change_id, hash, reason),
-    to: Cadence.Contacts.ProviderChangeApprovals,
+    to: Cadence.Control.Contacts.ProviderChangeApprovals,
     as: :acknowledge
 
   @spec fetch_scheduled_contact(binary(), binary(), binary()) ::
@@ -235,7 +237,7 @@ defmodule Cadence.Control.Contacts do
   defdelegate fetch_realized_contact(org, mission, contact), to: ContactStore, as: :fetch_realized
 
   defdelegate fetch_scheduled_contact_revision(org, mission, contact, revision),
-    to: Cadence.Contacts.ScheduledContactRevisions,
+    to: Cadence.Control.Contacts.ScheduledContactRevisions,
     as: :fetch_scoped
 
   defdelegate list_scheduled_contact_revisions_page(
@@ -244,7 +246,7 @@ defmodule Cadence.Control.Contacts do
                 contact,
                 revision,
                 before_revision
-              ), to: Cadence.Contacts.ScheduledContactRevisions, as: :list_page
+              ), to: Cadence.Control.Contacts.ScheduledContactRevisions, as: :list_page
 
   @spec start_realized_contact(RealizedContact.t()) :: {:ok, pid()} | {:error, term()}
   def start_realized_contact(%RealizedContact{} = realized_contact) do

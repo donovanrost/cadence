@@ -3,7 +3,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverRecoveryTest do
 
   import Cadence.Reads.Dashboards.DataLinkResolverFixtures
 
-  alias Cadence.Contacts.ScheduledContact
+  alias Cadence.Control.Contacts.ScheduledContact
   alias Cadence.Reads.Dashboards.{DataLink, DataLinkInspector, DataLinkResolver}
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
 

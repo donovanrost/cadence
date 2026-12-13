@@ -6,9 +6,9 @@ defmodule CadenceWeb.Console.PassHandStartedAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Contacts.ContactStore
-  alias Cadence.Contacts.ContactStore.RealizedContactRow
-  alias Cadence.Contacts.RealizedContact
+  alias Cadence.Control.Contacts.ContactStore
+  alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
+  alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures
   alias Cadence.Reads.Passes

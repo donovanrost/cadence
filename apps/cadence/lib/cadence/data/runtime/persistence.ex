@@ -6,7 +6,7 @@ defmodule Cadence.Data.Runtime.Persistence do
   alias Ecto.Changeset
   alias Ecto.Multi
 
-  alias Cadence.Contacts.{CombinedDownlinkRecord, DownlinkDiagnostic, DownlinkObservation}
+  alias Cadence.Data.Contacts.{CombinedDownlinkRecord, DownlinkDiagnostic, DownlinkObservation}
   alias Cadence.Data.IngressArchive
   alias Cadence.Data.Protocol.RecordArchive
   alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents

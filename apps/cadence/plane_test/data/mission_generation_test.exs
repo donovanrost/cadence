@@ -42,7 +42,7 @@ defmodule Cadence.Data.Runtime.MissionGenerationTest do
     assert {:ok, mission_runtime} = Runtime.ensure_mission_started(mission_id)
 
     refute Enum.any?(Supervisor.which_children(mission_runtime), fn
-             {_id, _pid, _type, modules} -> Cadence.Contacts.Scheduler in modules
+             {_id, _pid, _type, modules} -> Cadence.Control.Contacts.Scheduler in modules
            end)
 
     assert Process.whereis(Cadence.Management.Supervisor) == nil

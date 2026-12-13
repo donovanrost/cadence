@@ -13,7 +13,7 @@ defmodule Cadence.Reads.MemberNamesReadsTest do
 
   alias Cadence.Platform.Accounts.{MemberNames, OrganizationMembershipRow, UserRow}
 
-  alias Cadence.Contacts.{
+  alias Cadence.Control.Contacts.{
     ContactAction,
     ContactStore,
     RealizedContact,
@@ -22,7 +22,7 @@ defmodule Cadence.Reads.MemberNamesReadsTest do
     ScheduleOperation
   }
 
-  alias Cadence.Contacts.ContactStore.ScheduledContactRow
+  alias Cadence.Control.Contacts.ContactStore.ScheduledContactRow
   alias Cadence.Control.Contacts.Store.ScheduledContactRevisionRow
   alias Cadence.Management.ProviderAccountDetail
   alias Cadence.Management.{ProviderAccountDirectory, ProviderAccountHistory}

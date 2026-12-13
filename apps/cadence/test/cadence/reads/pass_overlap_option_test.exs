@@ -10,8 +10,9 @@ defmodule Cadence.Reads.PassOverlapOptionTest do
   import Cadence.CommandGroupFixtures
 
   alias Cadence.Contacts
-  alias Cadence.Contacts.{Path, PathTemplate, ProviderBinding, ProviderProfile, ScheduledContact}
   alias Cadence.Control.Commanding.GroupSubmission
+  alias Cadence.Control.Contacts.ScheduledContact
+  alias Cadence.Management.Contacts.{Path, PathTemplate, ProviderBinding, ProviderProfile}
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Reads.{CommandPreflight, Passes, PassUplink}
 

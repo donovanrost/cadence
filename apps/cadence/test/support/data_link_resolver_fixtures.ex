@@ -16,10 +16,11 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverFixtures do
     CapabilityInstance
   }
 
-  alias Cadence.Contacts.{Path, RealizedContact}
+  alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.Catalog.Revision
   alias Cadence.Management.Comms.Transport
+  alias Cadence.Management.Contacts.Path
 
   alias Cadence.Data.Runtime.{TransportActionRequest, TransportCapabilityRecord}
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow

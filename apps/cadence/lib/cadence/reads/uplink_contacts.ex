@@ -13,8 +13,8 @@ defmodule Cadence.Reads.UplinkContacts do
   oldest GO first: what a named release sends, in that order.
   """
 
-  alias Cadence.Contacts.{OpenContacts, RealizedContact}
   alias Cadence.Control.Commanding.Groups.Waiting
+  alias Cadence.Control.Contacts.{OpenContacts, RealizedContact}
   alias Cadence.Control.UplinkReadiness.Groups
   alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.Spacecraft.SpacecraftStore

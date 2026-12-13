@@ -33,13 +33,8 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
 
   alias Cadence.Control.Commanding.Groups.{CommandGroup, GroupStore}
 
-  alias Cadence.Contacts.{
-    Path,
-    ProviderBinding,
-    RealizedContact,
-    ScheduledContact,
-    TransportBinding
-  }
+  alias Cadence.Control.Contacts.{RealizedContact, ScheduledContact}
+  alias Cadence.Management.Contacts.{Path, ProviderBinding, TransportBinding}
 
   alias Cadence.Data.Runtime.TransportRecords
   alias Cadence.Data.Runtime.TransportRecords.TransportActionRequestRow

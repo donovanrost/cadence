@@ -6,7 +6,7 @@ defmodule Cadence.ArchitectureRuntimeGuardTest do
   @runtime_owners [
     %{
       name: "contact scheduler",
-      path: "lib/cadence/contacts/scheduler.ex",
+      path: "lib/cadence/control/contacts/scheduler.ex",
       required_markers: [
         "@default_safety_poll_interval_ms",
         "await_settled",

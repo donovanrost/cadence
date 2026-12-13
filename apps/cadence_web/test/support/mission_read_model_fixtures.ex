@@ -5,10 +5,11 @@ defmodule CadenceWeb.MissionReadModelFixtures do
   import Plug.Conn
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Contacts.{Path, RealizedContact, ScheduledContact, TransportBinding}
+  alias Cadence.Control.Contacts.{RealizedContact, ScheduledContact}
   alias Cadence.Data.Limits
   alias Cadence.Data.Limits.Definition, as: LimitDefinition
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.Management.Contacts.{Path, TransportBinding}
   alias Cadence.Management.Governance
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Management.Spacecraft

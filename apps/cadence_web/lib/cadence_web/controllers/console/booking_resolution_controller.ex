@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.BookingResolutionController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Contacts.BookingResolutions
+  alias Cadence.Control.Contacts.BookingResolutions
   alias Cadence.Control.PlanConfirmation
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 

@@ -25,7 +25,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Management.Contacts, as: ManagementContacts
 
-  alias Cadence.Contacts.{
+  alias Cadence.Control.Contacts.{
     ProviderBooking,
     ProviderChangeApprovals,
     ProviderReservationReconciler,
@@ -34,7 +34,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     ScheduledContactRevisions
   }
 
-  alias Cadence.Contacts.ProviderClients.SimulatorHTTP
+  alias Cadence.Control.Contacts.ProviderClients.SimulatorHTTP
 
   alias Cadence.Control.Providers.{ProviderContact, ProviderError}
   alias Cadence.Management.{ProviderAudit, ProviderCredentials}

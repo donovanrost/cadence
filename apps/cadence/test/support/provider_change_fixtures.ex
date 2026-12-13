@@ -3,8 +3,9 @@ defmodule Cadence.ProviderChangeFixtures do
 
   alias Cadence.Management.Transports
 
-  alias Cadence.Contacts.{PathTemplate, ProviderReservations}
+  alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.Management.Comms.Transport
+  alias Cadence.Management.Contacts.PathTemplate
   alias Cadence.Management.Providers
   alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}

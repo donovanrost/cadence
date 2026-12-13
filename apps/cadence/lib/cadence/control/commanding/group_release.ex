@@ -26,8 +26,8 @@ defmodule Cadence.Control.Commanding.GroupRelease do
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 
   alias Cadence.Contacts
-  alias Cadence.Contacts.RealizedContact
   alias Cadence.Control.Commanding.Groups.{CommandGroup, GroupStore}
+  alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Platform.ScopedReadUpdates
 
