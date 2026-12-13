@@ -16,7 +16,7 @@ defmodule Cadence.Data.Runtime.IngressJournalTimeTagsTest do
   # Production's batching, read from config/config.exs as prod evaluates it, so this test always
   # merges like production does. config/test.exs takes one record per batch, which is how the
   # 11-14 merge bug hid from every other test.
-  @prod_config Path.expand("../../../config/config.exs", __DIR__)
+  @prod_config Path.expand("../../../../config/config.exs", __DIR__)
 
   setup_all do
     batch =
