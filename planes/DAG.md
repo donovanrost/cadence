@@ -74,7 +74,7 @@ flowchart TD
     C5[C5 activations + plane facades]; C7[C7 data sources]
   end
   subgraph P4x[Dashboards]
-    B0{{B0 dashboards design ◆}}; B1[B1 definitions → mgmt]; B2[B2 engine → data]; B3[B3 frames → reads]
+    B0{{B0 dashboards design ◆}}; B1[B1 definitions → mgmt]; B2[B2 telemetry query → data]; B3[B3 frames → reads]
   end
   subgraph P5x[Finish]
     Z1[[Z1 strict checker ■]]; Z2[Z2 docs]; T1[T1 per-layer suites + boot isolation]; MS2([MS2 milestone])
@@ -92,7 +92,7 @@ flowchart TD
   D1 & D2 & M1 & M2 --> SP
   D1 & D2 & M1 & M2 & R1 --> C1 & C2 & C3 & C4 & C5 & C7
   SP --> C2
-  R1 --> B0; L2d --> B0; B0 --> B1 & B2; B1 & B2 --> B3
+  R1 --> B0; L2d --> B0; B0 --> B1 & B2; D1 --> B2; B1 & B2 --> B3
   C1 & C2 & C3 & C4 & C5 & C7 & B3 & SP --> Z1
   Z1 --> Z2 & T1; Z2 & T1 --> MS2
   MS2 --> S0 --> DB --> AP --> AD --> AM --> AC --> AR --> AZ --> MS3 --> X1
@@ -291,20 +291,41 @@ gets a top module plus `Contracts.*`. Existing facades for the feature in `manag
 
 ### Dashboards
 
-**B0 ◆ Dashboards design** · M · deps: R1, L2d
-- Today `dashboards/` plus `reads/dashboards` is 218 files with about 360 cross-layer edges under
-  the target mapping.
-- Design the three-way split:
-  - definitions, documents, library, playlists, presets, preferences, sharing and lifecycle →
-    `Management.Dashboards`;
-  - the telemetry query engine (`sources/`, source registry, engine, frame materializer) →
-    `Data.Dashboards` or a better name;
-  - frame assembly, the resolver and the runtime cache → `Reads.Dashboards`.
-- Name the contracts between them. The MAP rows marked `dashboards:*` are only a filename guess.
+**B0 ◆ Dashboards design** · M · deps: R1, L2d · done; see `planes/nodes/B0-design.md`
+- Result: definitions → `Management.Dashboards` (70 files, 29 of them `Contracts`); the engine,
+  registry, sources, resolver, data links, readiness, cache, breaker and screens → `Reads.Dashboards`
+  (149 files); Data gets only `Data.TelemetryQuery`, a sealed backend-agnostic series query
+  (DEC-ORCH-12). The MAP `dashboards:*` guesses are replaced by the design's per-file table.
 
-**B1 Definitions → management** · M · deps: B0
-**B2 Engine → data** · L · deps: B0
-**B3 Frames → reads** · M · deps: B1, B2
+**B1 Definitions → management** · M-L · deps: B0
+- Moves 67 files by `planes/scripts/B1/moves.txt` (manifest in the design), splits
+  `Dashboards.Management` into sharing, library and playlist modules, deletes the `Contracts`,
+  `Lifecycle` and `Personalization` facades, adds the `Management.Dashboards` top module (keyed
+  reads and use-case commands) and `Contracts.Facts`. Edits about 18 web files.
+- Publishing use cases take `publish_readiness:` (a function the web layer supplies).
+- Commit order: first fix the 8 management→Reads edges (the 5 baselined, plus the 3 new ones
+  `Lifecycle → PublishReadinessPayload`, `StatelessAuthoring → PublishReadinessPresentation`,
+  `WidgetRegistry → RuntimeCacheKey`) while MAP still says management; then move; then re-home all
+  219 MAP rows (Management 70 → B1, Reads → B3, new Data rows → B2) and `--prune-baseline`; then web.
+- Owns every remaining B0 baseline entry (re-tag them to B1). Seals `Management.Dashboards`.
+
+**B2 `Data.TelemetryQuery`** · M-L · deps: B0, D1 (C7 soft)
+- Carves the fetch half of `Sources.Telemetry`, `QueryOptions`, `PhysicalSampleRequest`,
+  `RevisionState` and `SampleInspection` into `Data.TelemetryQuery` with `Contracts.{Query, Target,
+  Result, SampleQuery}`; Reads keeps the warning-bearing planning and calls it. Tests move from
+  injected funs to a stub `HistoryStore` backend. Runs in parallel with B1; no baseline entries;
+  seals `Data.TelemetryQuery`. Fallback if the seam is too entangled: "Data owns nothing", logged.
+
+**B3 Engine, sources and runtime → reads** · L · deps: B1, B2
+- One manifest: `Cadence.Dashboards.* -> Cadence.Reads.Dashboards.*` plus
+  `EffectiveInterval -> Cadence.Reads.OperationalIntervals.EffectiveInterval`. Needs B1 first,
+  because the prefix rule would capture management modules.
+- Builds `Reads.Dashboards.Supervisor` (cache, breaker, fact consumer) as an Application sibling and
+  removes those children from `Reads.Supervisor`; the fact consumer subscribes to the dashboard fact
+  and starts whenever invalidation is enabled. Owns no baseline entries; `Reads.Dashboards` stays
+  unsealed.
+- Option: cut at the engine into B3a (engine, planner, registry, cache, supervisor, readiness) then
+  B3b (`Sources.*`, resolver, data links) if one session is too small.
 
 ### Finish
 
@@ -331,6 +352,8 @@ gets a top module plus `Contracts.*`. Existing facades for the feature in `manag
   ADR-025, or mark it superseded), the CLAUDE.md architecture reference, how-tos naming moved
   modules.
 - ADR-025 → Accepted for stage 1.
+- ADR-025 §1: reword "the dashboard telemetry query engine" (Data) to the telemetry series query
+  (`Data.TelemetryQuery`); the dashboard engine and sources are Reads (DEC-ORCH-12).
 
 **MS2 milestone** · deps: Z2, T1. The full local gate, CI on the pushed integration branch, and
 the browser e2e. Stage 1 is complete here; the user may choose to land it before stage 2 starts.
