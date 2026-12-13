@@ -6,14 +6,15 @@ defmodule Cadence.Management.Contacts do
   Control reads what is authored here when it books and runs a contact; it never edits it.
   """
 
-  alias Cadence.Management.Contacts.Contracts.{
-    LinkAssignment,
-    PathTemplate,
-    ProviderProfile,
-    TransportProfile
-  }
-
-  alias Cadence.Management.Contacts.{LinkAssignmentStore, PathTemplateStore, ProfileStore}
+  alias Cadence.Management.Contacts.Contracts.LinkAssignment
+  alias Cadence.Management.Contacts.Contracts.Path
+  alias Cadence.Management.Contacts.Contracts.PathTemplate
+  alias Cadence.Management.Contacts.Contracts.ProviderProfile
+  alias Cadence.Management.Contacts.Contracts.TransportProfile
+  alias Cadence.Management.Contacts.LinkAssignmentStore
+  alias Cadence.Management.Contacts.PathTemplateStore
+  alias Cadence.Management.Contacts.PathTemplateStore.VersionedReferences
+  alias Cadence.Management.Contacts.ProfileStore
 
   @spec persist_provider_profile(binary(), ProviderProfile.t()) ::
           {:ok, ProviderProfile.t()} | {:error, term()}
@@ -171,4 +172,60 @@ defmodule Cadence.Management.Contacts do
              is_binary(path_template_id) and is_map(attrs) do
     PathTemplateStore.version(organization_id, mission_id, path_template_id, attrs)
   end
+
+  @doc "Active mission link assignments keyed by id, in one read."
+  @spec fetch_link_assignments(binary(), binary(), [binary()]) :: %{
+          binary() => LinkAssignment.t()
+        }
+  def fetch_link_assignments(organization_id, mission_id, ids),
+    do: LinkAssignmentStore.fetch_many(organization_id, mission_id, ids)
+
+  @doc "Recorded link-assignment pins, including assignments a transport revision superseded."
+  @spec fetch_pinned_link_assignments(binary() | nil, binary(), [binary()]) :: %{
+          binary() => LinkAssignment.t()
+        }
+  def fetch_pinned_link_assignments(organization_id, mission_id, ids),
+    do: LinkAssignmentStore.fetch_pinned_many(organization_id, mission_id, ids)
+
+  @doc "Exact path template versions keyed by `{id, version}`."
+  @spec fetch_path_template_versions(binary(), binary(), [{binary(), pos_integer()}]) :: map()
+  def fetch_path_template_versions(organization_id, mission_id, keys),
+    do: PathTemplateStore.fetch_versions(organization_id, mission_id, keys)
+
+  @doc "The path template a versioned reference pins."
+  @spec fetch_path_template_ref(binary() | nil, binary(), map()) ::
+          {:ok, PathTemplate.t()} | {:error, term()}
+  def fetch_path_template_ref(organization_id, mission_id, ref),
+    do: PathTemplateStore.fetch_ref(organization_id, mission_id, ref)
+
+  @doc "Loads the templates behind `refs` in one read; look each up with `fetch_loaded_path_template_ref/2`."
+  @spec load_path_template_refs(binary() | nil, binary(), [map()]) :: map()
+  def load_path_template_refs(organization_id, mission_id, refs),
+    do: PathTemplateStore.load_refs(organization_id, mission_id, refs)
+
+  @doc "One template out of a `load_path_template_refs/3` result."
+  @spec fetch_loaded_path_template_ref(map(), map()) ::
+          {:ok, PathTemplate.t()} | {:error, term()}
+  def fetch_loaded_path_template_ref(templates, ref),
+    do: PathTemplateStore.fetch_loaded_ref(templates, ref)
+
+  @doc "The path a template defines, with the profiles it pins resolved."
+  @spec resolve_path_template(PathTemplate.t()) :: {:ok, Path.t()} | {:error, term()}
+  def resolve_path_template(%PathTemplate{} = path_template),
+    do: PathTemplateStore.resolve(path_template)
+
+  @doc "`resolve_path_template/1` for many templates in one batch."
+  @spec resolve_path_templates([PathTemplate.t()]) :: term()
+  def resolve_path_templates(templates), do: PathTemplateStore.resolve_many(templates)
+
+  @doc "The versioned references a list of ids stands for (`id_key` names the id field)."
+  @spec path_template_refs([binary()], [map()], binary()) :: [map()]
+  def path_template_refs(ids, refs, id_key), do: VersionedReferences.refs(ids, refs, id_key)
+
+  @doc "Mission provider profiles keyed by id, in one read."
+  @spec fetch_provider_profiles(binary(), binary(), [binary()]) :: %{
+          binary() => ProviderProfile.t()
+        }
+  def fetch_provider_profiles(organization_id, mission_id, ids),
+    do: ProfileStore.fetch_provider_profiles(organization_id, mission_id, ids)
 end

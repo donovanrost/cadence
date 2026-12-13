@@ -26,7 +26,7 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttention do
   alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
   alias Cadence.Control.Contacts.Runtime
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.Management.Contacts.ProfileStore
+  alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Platform.Repo
 
   @source "listener_refusal"
@@ -251,7 +251,7 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttention do
   # configured in Cadence (its allowed source addresses, editable there). nil when unknown.
   defp profile_fields(context, profile_id) do
     metadata =
-      case ProfileStore.fetch_provider_profile(context.org, context.mission, profile_id) do
+      case ManagementContacts.fetch_provider_profile(context.org, context.mission, profile_id) do
         {:ok, profile} -> profile.metadata || %{}
         _missing -> %{}
       end

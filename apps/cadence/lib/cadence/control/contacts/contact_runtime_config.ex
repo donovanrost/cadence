@@ -5,12 +5,10 @@ defmodule Cadence.Control.Contacts.ContactRuntimeConfig do
 
   alias Cadence.Control.Contacts.ScheduledContact
   alias Cadence.Control.Contacts.Validation
+  alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Management.Contacts.Contracts.LinkAssignment
   alias Cadence.Management.Contacts.Contracts.Path
   alias Cadence.Management.Contacts.Contracts.PathTemplate
-  alias Cadence.Management.Contacts.LinkAssignmentStore
-  alias Cadence.Management.Contacts.PathTemplateStore
-  alias Cadence.Management.Contacts.PathTemplateStore.VersionedReferences
 
   @spec prepare(ScheduledContact.t()) :: {:ok, ScheduledContact.t()} | {:error, term()}
   def prepare(%ScheduledContact{} = scheduled_contact) do
@@ -31,7 +29,7 @@ defmodule Cadence.Control.Contacts.ContactRuntimeConfig do
              scheduled_contact.path_template_refs,
              "path_template_id",
              fn ref ->
-               PathTemplateStore.fetch_ref(
+               ManagementContacts.fetch_path_template_ref(
                  scheduled_contact.organization_id,
                  scheduled_contact.mission_id,
                  ref
@@ -93,13 +91,13 @@ defmodule Cadence.Control.Contacts.ContactRuntimeConfig do
           uniq: true,
           do: id
 
-    assignments = LinkAssignmentStore.fetch_pinned_many(org, mission, assignment_ids)
+    assignments = ManagementContacts.fetch_pinned_link_assignments(org, mission, assignment_ids)
 
     template_refs =
       Enum.flat_map(contacts, &template_refs/1) ++
         Enum.map(Map.values(assignments), &assignment_template_ref/1)
 
-    templates = PathTemplateStore.load_refs(org, mission, template_refs)
+    templates = ManagementContacts.load_path_template_refs(org, mission, template_refs)
 
     by_contact =
       Enum.map(contacts, fn contact ->
@@ -107,7 +105,10 @@ defmodule Cadence.Control.Contacts.ContactRuntimeConfig do
           Enum.map(contact.link_assignment_refs, &assignment_template(&1, assignments, templates))
 
         direct =
-          Enum.map(template_refs(contact), &PathTemplateStore.fetch_loaded_ref(templates, &1))
+          Enum.map(
+            template_refs(contact),
+            &ManagementContacts.fetch_loaded_path_template_ref(templates, &1)
+          )
 
         {contact, assigned, direct}
       end)
@@ -119,7 +120,7 @@ defmodule Cadence.Control.Contacts.ContactRuntimeConfig do
           {:ok, template} <- assigned ++ direct,
           do: template
 
-    resolved = PathTemplateStore.resolve_many(resolvable)
+    resolved = ManagementContacts.resolve_path_templates(resolvable)
 
     Enum.map(by_contact, fn {contact, assigned, direct} ->
       {contact, assemble_paths(contact, assigned, direct, resolved)}
@@ -127,7 +128,7 @@ defmodule Cadence.Control.Contacts.ContactRuntimeConfig do
   end
 
   defp template_refs(contact) do
-    VersionedReferences.refs(
+    ManagementContacts.path_template_refs(
       contact.path_template_ids,
       contact.path_template_refs,
       "path_template_id"
@@ -144,7 +145,10 @@ defmodule Cadence.Control.Contacts.ContactRuntimeConfig do
   defp assignment_template(ref, assignments, templates) do
     with {:ok, assignment} <- fetch_link_assignment_ref(ref, &Map.fetch(assignments, &1)),
          {:ok, template} <-
-           PathTemplateStore.fetch_loaded_ref(templates, assignment_template_ref(assignment)) do
+           ManagementContacts.fetch_loaded_path_template_ref(
+             templates,
+             assignment_template_ref(assignment)
+           ) do
       {:ok, assignment_path_template(assignment, template)}
     else
       :error -> {:error, :contact_link_assignment_not_found}
@@ -263,11 +267,11 @@ defmodule Cadence.Control.Contacts.ContactRuntimeConfig do
 
   defp fetch_link_assignment(organization_id, mission_id, link_assignment_id)
        when is_binary(organization_id) and organization_id != "" do
-    LinkAssignmentStore.fetch(organization_id, mission_id, link_assignment_id)
+    ManagementContacts.fetch_link_assignment(organization_id, mission_id, link_assignment_id)
   end
 
   defp fetch_link_assignment(_organization_id, mission_id, link_assignment_id) do
-    LinkAssignmentStore.fetch(mission_id, link_assignment_id)
+    ManagementContacts.fetch_link_assignment(mission_id, link_assignment_id)
   end
 
   defp link_assignment_ref(%LinkAssignment{} = assignment) do

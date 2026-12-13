@@ -12,22 +12,22 @@ defmodule Cadence.Control.Contacts.ProviderScheduling.RoutePins do
   """
 
   alias Cadence.Management.Comms.TransportStore
-  alias Cadence.Management.Contacts.{LinkAssignmentStore, PathTemplateStore, ProfileStore}
   alias Cadence.Management.{ProviderAccountGrants, Providers}
+  alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Management.Providers.Contracts.MissionProvider
 
   @doc "Loads the pins for `rules` (one batch per store, one archived-provider query)."
   @spec load(binary(), binary(), [struct()]) :: map()
   def load(organization_id, mission_id, rules) do
     assignments =
-      LinkAssignmentStore.fetch_many(
+      ManagementContacts.fetch_link_assignments(
         organization_id,
         mission_id,
         Enum.flat_map(rules, &materialized_assignment_ids/1)
       )
 
     templates =
-      PathTemplateStore.fetch_versions(
+      ManagementContacts.fetch_path_template_versions(
         organization_id,
         mission_id,
         Enum.map(assignments, fn {_id, row} ->
@@ -48,7 +48,7 @@ defmodule Cadence.Control.Contacts.ProviderScheduling.RoutePins do
     archived = Providers.archived_since(organization_id, mission_id, keys)
 
     profiles =
-      ProfileStore.fetch_provider_profiles(
+      ManagementContacts.fetch_provider_profiles(
         organization_id,
         mission_id,
         managed |> Enum.map(& &1.materialized_provider_profile_id) |> Enum.reject(&is_nil/1)

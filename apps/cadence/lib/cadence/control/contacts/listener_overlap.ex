@@ -6,7 +6,7 @@ defmodule Cadence.Control.Contacts.ListenerOverlap do
 
   It uses the runtime's own rule, not a copy (domain):
   - **Which listeners.** A path's listen bindings (`Comms.ListenClaims.endpoint/1`: listen mode,
-    a fixed port) that bind their own socket (`ProviderAdapters.TCPSocket.own_listener?/2`). A
+    a fixed port) that bind their own socket (`ProviderAdapters.own_listener?/3`). A
     shared-listener downlink (#87) registers with the profile's acceptor and never contends.
   - **When two collide.** `ListenClaims.overlaps?/2`: the same port, and the same host or a
     wildcard.
@@ -29,9 +29,9 @@ defmodule Cadence.Control.Contacts.ListenerOverlap do
   """
 
   alias Cadence.Control.Contacts.{ContactRuntimeConfig, ScheduledContact}
-  alias Cadence.Data.ProviderAdapters.TCPSocket
+  alias Cadence.Data.ProviderAdapters
   alias Cadence.Management.Comms.ListenClaims
-  alias Cadence.Management.Contacts.PathTemplateStore
+  alias Cadence.Management.Contacts, as: ManagementContacts
 
   @type listener :: %{host: binary(), port: pos_integer(), direction: :uplink | :downlink}
   @type pass :: %{
@@ -51,7 +51,7 @@ defmodule Cadence.Control.Contacts.ListenerOverlap do
         endpoint = ListenClaims.endpoint(configuration),
         endpoint != nil,
         direction = Map.get(path, :direction),
-        TCPSocket.own_listener?(configuration, direction),
+        ProviderAdapters.own_listener?(binding.adapter_key, configuration, direction),
         uniq: true,
         do: Map.put(endpoint, :direction, direction)
   end
@@ -137,8 +137,9 @@ defmodule Cadence.Control.Contacts.ListenerOverlap do
       when is_binary(template_id) and is_integer(version) do
     ref = %{"path_template_id" => template_id, "version" => version}
 
-    with {:ok, template} <- PathTemplateStore.fetch_ref(organization_id, mission_id, ref),
-         {:ok, path} <- PathTemplateStore.resolve(template) do
+    with {:ok, template} <-
+           ManagementContacts.fetch_path_template_ref(organization_id, mission_id, ref),
+         {:ok, path} <- ManagementContacts.resolve_path_template(template) do
       listeners([path])
     else
       _unresolvable -> []

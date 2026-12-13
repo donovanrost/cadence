@@ -14,8 +14,8 @@ defmodule Cadence.Control.Contacts.UplinkLegs do
 
   alias Cadence.Control.Contacts.ProviderReservation
   alias Cadence.Control.Contacts.Store.{ProviderReservationChangeRow, ProviderReservationRow}
+  alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Management.Contacts.Contracts.LinkAssignment
-  alias Cadence.Management.Contacts.LinkAssignmentStore
 
   alias Cadence.Management.Comms.{
     RoutingRule,
@@ -126,7 +126,11 @@ defmodule Cadence.Control.Contacts.UplinkLegs do
       )
 
     assignments =
-      LinkAssignmentStore.fetch_many(org, mission, Enum.flat_map(rules, &assignment_ids/1))
+      ManagementContacts.fetch_link_assignments(
+        org,
+        mission,
+        Enum.flat_map(rules, &assignment_ids/1)
+      )
 
     for rule <- rules,
         %Transport{origin: :provider_managed} = transport <- [
@@ -315,7 +319,7 @@ defmodule Cadence.Control.Contacts.UplinkLegs do
     rule
     |> assignment_ids()
     |> Enum.find_value({:error, :no_uplink_assignment}, fn id ->
-      case LinkAssignmentStore.fetch(rule.organization_id, rule.mission_id, id) do
+      case ManagementContacts.fetch_link_assignment(rule.organization_id, rule.mission_id, id) do
         {:ok, %LinkAssignment{direction: :uplink} = assignment} -> {:ok, assignment}
         _other -> nil
       end

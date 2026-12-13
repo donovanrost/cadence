@@ -24,7 +24,7 @@ defmodule Cadence.Reads.ContactStartAttention do
 
   alias Cadence.Control.Contacts.{ContactStartFailure, ContactStore, RealizedContact}
   alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
-  alias Cadence.Management.Contacts.ProfileStore
+  alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
@@ -315,7 +315,7 @@ defmodule Cadence.Reads.ContactStartAttention do
 
   defp profile_name(%RealizedContact{organization_id: org, mission_id: mission} = contact) do
     with id when is_binary(id) <- contact.metadata["provider_profile_id"],
-         {:ok, profile} <- ProfileStore.fetch_provider_profile(org, mission, id) do
+         {:ok, profile} <- ManagementContacts.fetch_provider_profile(org, mission, id) do
       (profile.metadata || %{})["display_name"]
     else
       _missing -> nil
