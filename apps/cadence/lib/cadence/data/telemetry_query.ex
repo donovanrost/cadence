@@ -21,7 +21,6 @@ defmodule Cadence.Data.TelemetryQuery do
   and `Result` do not change.
   """
 
-  alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.Telemetry.Contracts.PhysicalSampleQuery
   alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, PointLatest, SampleRecords}

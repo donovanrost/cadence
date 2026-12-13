@@ -6,8 +6,8 @@ defmodule Cadence.Reads.DerivedTelemetryLatestValues do
 
   alias Ecto.Changeset
 
-  alias Cadence.Data.DerivedTelemetry.Contracts.Sample
   alias Cadence.Data.DerivedTelemetry
+  alias Cadence.Data.DerivedTelemetry.Contracts.Sample
   alias Cadence.Platform.Jobs
 
   alias Cadence.Data.Telemetry.Contracts.LatestProjectionOrder
