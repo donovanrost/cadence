@@ -41,7 +41,7 @@ defmodule Cadence.Reads.Supervisor do
            composition.projections_runtime_fact_consumer_opts,
            composition
          )},
-        {Cadence.Reads.FactConsumers.Telemetry,
+        {Cadence.Data.Telemetry.FactConsumer,
          fact_consumer_opts(
            opts,
            :telemetry_fact_consumer_opts,

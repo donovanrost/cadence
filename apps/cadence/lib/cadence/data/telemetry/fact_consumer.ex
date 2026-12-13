@@ -1,4 +1,4 @@
-defmodule Cadence.Reads.FactConsumers.Telemetry do
+defmodule Cadence.Data.Telemetry.FactConsumer do
   @moduledoc "Projection consumer for committed data-plane telemetry facts."
 
   use GenServer
@@ -6,8 +6,8 @@ defmodule Cadence.Reads.FactConsumers.Telemetry do
   require Logger
 
   alias Cadence.Data.Telemetry.Contracts.{Facts, ObservationIdentitySelectionChanged}
+  alias Cadence.Data.Telemetry.LatestValues
   alias Cadence.Platform.EventBus
-  alias Cadence.Reads.TelemetryLatestValues
 
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do
@@ -19,8 +19,7 @@ defmodule Cadence.Reads.FactConsumers.Telemetry do
     event_bus = Keyword.get(opts, :event_bus, EventBus)
     :ok = Facts.subscribe(event_bus, self())
 
-    {:ok,
-     %{refresh_point: Keyword.get(opts, :refresh_point, &TelemetryLatestValues.refresh_point/3)}}
+    {:ok, %{refresh_point: Keyword.get(opts, :refresh_point, &LatestValues.refresh_point/3)}}
   end
 
   @impl true

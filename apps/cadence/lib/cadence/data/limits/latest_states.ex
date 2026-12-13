@@ -1,5 +1,5 @@
 # credo:disable-for-this-file Credo.Check.Refactor.Nesting
-defmodule Cadence.Reads.TelemetryLatestLimitStates do
+defmodule Cadence.Data.Limits.LatestStates do
   @moduledoc """
   Rebuilds the latest telemetry limit-state projection from canonical limit
   events.
@@ -14,10 +14,10 @@ defmodule Cadence.Reads.TelemetryLatestLimitStates do
 
   alias Cadence.Data.DerivedTelemetry
 
+  alias Cadence.Data.Limits.LatestStates.{RebuildRunRow, Run}
   alias Cadence.Data.Telemetry.Contracts.LatestProjectionOrder
   alias Cadence.Data.TelemetryQuery
   alias Cadence.Platform.Repo
-  alias Cadence.Reads.TelemetryLatestLimitStates.{RebuildRunRow, Run}
 
   @spec rebuild(binary(), keyword()) :: {:ok, non_neg_integer()} | {:error, term()}
   def rebuild(mission_id, opts \\ []) when is_binary(mission_id) and is_list(opts) do

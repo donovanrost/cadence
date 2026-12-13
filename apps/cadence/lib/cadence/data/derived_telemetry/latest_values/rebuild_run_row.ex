@@ -1,18 +1,18 @@
-defmodule Cadence.Reads.TelemetryLatestValues.RebuildRunRow do
+defmodule Cadence.Data.DerivedTelemetry.LatestValues.RebuildRunRow do
   @moduledoc false
 
   use Ecto.Schema
 
   import Ecto.Changeset
 
+  alias Cadence.Data.DerivedTelemetry.LatestValues.Run
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OrganizationScope
-  alias Cadence.Reads.TelemetryLatestValues.Run
 
   @primary_key {:rebuild_run_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
-  schema "telemetry_latest_value_rebuild_runs" do
+  schema "derived_telemetry_latest_value_rebuild_runs" do
     field(:mission_id, :string)
     field(:organization_id, :string)
     field(:status, :string)
@@ -28,9 +28,7 @@ defmodule Cadence.Reads.TelemetryLatestValues.RebuildRunRow do
   @required_fields [:rebuild_run_id, :mission_id, :status, :rebuilt_value_count, :started_at]
 
   @spec changeset(Run.t()) :: Ecto.Changeset.t()
-  def changeset(%Run{} = run) do
-    changeset(%__MODULE__{}, run)
-  end
+  def changeset(%Run{} = run), do: changeset(%__MODULE__{}, run)
 
   @spec changeset(struct(), Run.t()) :: Ecto.Changeset.t()
   def changeset(%__MODULE__{} = rebuild_run_row, %Run{} = run) do

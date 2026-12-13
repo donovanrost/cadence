@@ -1,0 +1,8 @@
+# Z1r: the current-value projections replace data's stores, so they are data's
+Cadence.Reads.TelemetryLatestValues.* -> Cadence.Data.Telemetry.LatestValues.*
+Cadence.Reads.TelemetryLatestValues -> Cadence.Data.Telemetry.LatestValues
+Cadence.Reads.DerivedTelemetryLatestValues.* -> Cadence.Data.DerivedTelemetry.LatestValues.*
+Cadence.Reads.DerivedTelemetryLatestValues -> Cadence.Data.DerivedTelemetry.LatestValues
+Cadence.Reads.TelemetryLatestLimitStates.* -> Cadence.Data.Limits.LatestStates.*
+Cadence.Reads.TelemetryLatestLimitStates -> Cadence.Data.Limits.LatestStates
+Cadence.Reads.FactConsumers.Telemetry -> Cadence.Data.Telemetry.FactConsumer

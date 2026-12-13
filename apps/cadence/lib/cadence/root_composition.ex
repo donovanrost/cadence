@@ -289,7 +289,7 @@ defmodule Cadence.RootComposition do
         consumer_opts(
           opts,
           :projections_telemetry_fact_consumer_opts,
-          Cadence.Reads.FactConsumers.Telemetry,
+          Cadence.Data.Telemetry.FactConsumer,
           event_bus
         ),
       projections_domain_fact_consumer_opts:

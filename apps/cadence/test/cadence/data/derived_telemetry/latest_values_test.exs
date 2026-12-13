@@ -1,11 +1,11 @@
-defmodule Cadence.Reads.DerivedTelemetryLatestValuesTest do
+defmodule Cadence.Data.DerivedTelemetry.LatestValuesTest do
   alias Cadence.Management.Governance
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.Control.DerivedTelemetry, as: DerivedTelemetryService
+  alias Cadence.Data.DerivedTelemetry.LatestValues
   alias Cadence.Data.DerivedTelemetry.Store, as: DerivedTelemetryStore
   alias Cadence.Platform.Jobs
-  alias Cadence.Reads.DerivedTelemetryLatestValues
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
@@ -52,7 +52,7 @@ defmodule Cadence.Reads.DerivedTelemetryLatestValuesTest do
     assert DerivedTelemetryStore.list_latest_values("mission-alpha") == []
 
     assert {:ok, rebuild_run} =
-             DerivedTelemetryLatestValues.start_rebuild("mission-alpha")
+             LatestValues.start_rebuild("mission-alpha")
 
     assert rebuild_run.status == :running
 
@@ -74,7 +74,7 @@ defmodule Cadence.Reads.DerivedTelemetryLatestValuesTest do
     assert completed_job.attempt_count == 1
 
     assert {:ok, completed_run} =
-             DerivedTelemetryLatestValues.fetch_run(rebuild_run.rebuild_run_id)
+             LatestValues.fetch_run(rebuild_run.rebuild_run_id)
 
     assert completed_run.status == :completed
     assert completed_run.rebuilt_value_count == 1

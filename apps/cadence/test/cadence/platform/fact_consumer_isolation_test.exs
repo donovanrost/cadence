@@ -10,10 +10,10 @@ defmodule Cadence.Platform.FactConsumerIsolationTest do
   alias Cadence.Data.Runtime.ManagedRecordsPersisted
   alias Cadence.Data.Runtime.ProcessingResultsPersisted
   alias Cadence.Data.Telemetry.Contracts.ObservationIdentitySelectionChanged
+  alias Cadence.Data.Telemetry.FactConsumer
   alias Cadence.Platform.EventBus
   alias Cadence.Reads.FactConsumers.Domain
   alias Cadence.Reads.FactConsumers.Runtime, as: ProjectionsRuntimeFactConsumer
-  alias Cadence.Reads.FactConsumers.Telemetry
 
   @bus_names %{
     a: __MODULE__.BusA,
@@ -148,7 +148,7 @@ defmodule Cadence.Platform.FactConsumerIsolationTest do
         start_consumer(
           set,
           :telemetry,
-          Telemetry,
+          FactConsumer,
           event_bus,
           refresh_point: fn mission_id, point_id, opts ->
             send(owner, {:consumed, set, :telemetry, {mission_id, point_id, opts}})

@@ -3,8 +3,9 @@ defmodule Cadence.Reads.FactConsumersTest do
 
   alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Data.Runtime.Facts
+  alias Cadence.Data.Telemetry.FactConsumer
   alias Cadence.Platform.EventBus
-  alias Cadence.Reads.FactConsumers.{Domain, Runtime, Telemetry}
+  alias Cadence.Reads.FactConsumers.{Domain, Runtime}
 
   alias Cadence.Data.Runtime.{DownlinkRecordsPersisted, ManagedRecordsPersisted}
   alias Cadence.Data.Telemetry.Contracts.ObservationIdentitySelectionChanged
@@ -23,7 +24,7 @@ defmodule Cadence.Reads.FactConsumersTest do
     start_supervised!({Domain, project_fact: &send(test_pid, {:domain_fact, &1})})
 
     start_supervised!(
-      {Telemetry,
+      {FactConsumer,
        refresh_point: fn mission_id, point_id, opts ->
          send(test_pid, {:refresh_point, mission_id, point_id, opts})
          {:ok, nil}
