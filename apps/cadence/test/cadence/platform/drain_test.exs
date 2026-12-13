@@ -6,7 +6,7 @@ defmodule Cadence.Platform.DrainTest do
   alias Cadence.Control.Missions
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime
-  alias Cadence.Data.Runtime.RealizedContactRuntimeSpec
+  alias Cadence.Data.Runtime.Contracts.RealizedContactRuntimeSpec
   alias Cadence.Platform.Drain
 
   setup do

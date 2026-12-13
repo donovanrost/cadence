@@ -5,7 +5,7 @@ defmodule Cadence.Data.Runtime.ManagedRecords.ManagedCapabilityRecordRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Data.Runtime.ManagedCapabilityRecord
+  alias Cadence.Data.Runtime.Contracts.ManagedCapabilityRecord
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OrganizationScope
 

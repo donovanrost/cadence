@@ -6,7 +6,8 @@ defmodule Cadence.Integration.ActivationGenerations.FleetConfigurationTest do
   alias Cadence.Control.ActivationRequests
   alias Cadence.Control.ModelPromotion.SpacecraftBindings
   alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
-  alias Cadence.Data.Runtime.SourceRuntimeBases
+  alias Cadence.Data.MissionGenerations
+  alias Cadence.Data.Runtime.Contracts.SourceRuntimeBases
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
@@ -97,7 +98,7 @@ defmodule Cadence.Integration.ActivationGenerations.FleetConfigurationTest do
              )
 
     assert basis.mission_model_revision_id == c.revision.mission_model_revision_id
-    assert {:ok, spec} = Cadence.Data.Runtime.Missions.applied_spec(c.mission.mission_id)
+    assert {:ok, spec} = MissionGenerations.applied_spec(c.mission.mission_id)
     assert SourceRuntimeBases.count(spec.source_runtime_bases) >= 500
 
     assert {:ok, %{review: %{state: "active"}}} =

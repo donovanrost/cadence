@@ -6,9 +6,9 @@ defmodule Cadence.Data.Telemetry.Handlers.DefinitionBoundTelemetryHandlerTest do
   """
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Data.Dispatch.WorkItem
+  alias Cadence.Data.Dispatch.Contracts.WorkItem
   alias Cadence.Data.IngressJournal.Identity
-  alias Cadence.Data.Protocol.PacketRecord
+  alias Cadence.Data.Protocol.Contracts.PacketRecord
   alias Cadence.Data.Telemetry.Handlers.DefinitionBoundTelemetryHandler, as: Handler
   alias Cadence.Telemetry.{FieldDefinition, PacketDefinition}
 

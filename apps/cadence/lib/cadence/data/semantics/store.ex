@@ -23,7 +23,8 @@ defmodule Cadence.Data.Semantics.Store do
 
   require Logger
 
-  alias Cadence.Data.Runtime.{MissionRuntimeSpec, PartitionKey}
+  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
+  alias Cadence.Data.Runtime.PartitionKey
   alias Cadence.Data.Semantics.{HeadRow, Snapshot, Writer}
   alias Cadence.Platform.Repo
   alias Cadence.Semantics.State

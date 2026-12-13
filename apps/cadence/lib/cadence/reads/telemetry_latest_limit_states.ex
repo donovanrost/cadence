@@ -8,7 +8,7 @@ defmodule Cadence.Reads.TelemetryLatestLimitStates do
   alias Ecto.Changeset
 
   alias Cadence.Data.Limits
-  alias Cadence.Data.Limits.Event
+  alias Cadence.Data.Limits.Contracts.Event
   alias Cadence.Data.Limits.Store
   alias Cadence.Platform.Jobs
 

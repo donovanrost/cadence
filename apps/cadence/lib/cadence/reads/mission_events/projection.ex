@@ -13,15 +13,15 @@ defmodule Cadence.Reads.MissionEvents.Projection do
   alias Cadence.Control.ActivationGenerations.Contracts.OperationalEvents, as: ActivationEvents
   alias Cadence.Control.Contacts.Contracts.ContactAction
   alias Cadence.Data.Contacts.Contracts.{CombinedDownlinkRecord, DownlinkDiagnostic}
-  alias Cadence.Data.Limits.Event, as: LimitEvent
+  alias Cadence.Data.Limits.Contracts.Event, as: LimitEvent
   alias Cadence.Data.Limits.Store, as: LimitStore
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
   alias Cadence.Reads.MissionEvents.Entry
 
+  alias Cadence.Data.Runtime.Contracts.ManagedActionRequest
   alias Cadence.Data.Runtime.DownlinkRecords
-  alias Cadence.Data.Runtime.ManagedActionRequest
   alias Cadence.Data.Runtime.ManagedRecords
   alias Cadence.Platform.Repo
   alias Cadence.Reads.MissionEvents.MissionEventRow

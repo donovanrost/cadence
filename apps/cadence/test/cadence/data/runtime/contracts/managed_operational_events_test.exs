@@ -3,7 +3,11 @@ defmodule Cadence.Data.Runtime.Contracts.ManagedOperationalEventsTest do
 
   alias Cadence.Data.Runtime.Contracts.ManagedOperationalEvents, as: ManagedEvents
 
-  alias Cadence.Data.Runtime.{ManagedActionRequest, ManagedCapabilityRecord, ManagedTimerEvent}
+  alias Cadence.Data.Runtime.Contracts.{
+    ManagedActionRequest,
+    ManagedCapabilityRecord,
+    ManagedTimerEvent
+  }
 
   test "builds replay-scoped managed runtime event envelopes" do
     occurred_at = ~U[2026-06-30 12:10:01Z]

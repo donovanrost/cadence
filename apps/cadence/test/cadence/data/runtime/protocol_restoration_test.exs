@@ -1,7 +1,8 @@
 defmodule Cadence.Data.Runtime.ProtocolRestorationTest do
   use Cadence.ProcessDataCase, async: false
   alias Cadence.Control.Commanding.VerifierTransportSignals
-  alias Cadence.Data.ActionRequests.{ProviderRequest, UplinkRequest}
+  alias Cadence.Data.ActionRequests.Contracts.UplinkRequest
+  alias Cadence.Data.ActionRequests.ProviderRequest
   alias Cadence.Platform.{ContentHash, PreparedSendEvidence}
 
   alias Cadence.Data.Runtime.{ProtocolCheckpoint, TransportRecords, TransportRuntime}

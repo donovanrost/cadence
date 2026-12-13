@@ -9,7 +9,8 @@ defmodule Cadence.Data.Runtime.PartitionOwner.EffectIds do
   partition start, not one per batch.
   """
 
-  alias Cadence.Data.Runtime.{ManagedActionRequest, PartitionKey, PartitionStreamKeys}
+  alias Cadence.Data.Runtime.Contracts.ManagedActionRequest
+  alias Cadence.Data.Runtime.{PartitionKey, PartitionStreamKeys}
   alias Cadence.Platform.ReplayId
 
   @cache {__MODULE__, :ordinals}

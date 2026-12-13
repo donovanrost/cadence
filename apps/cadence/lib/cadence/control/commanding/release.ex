@@ -51,7 +51,8 @@ defmodule Cadence.Control.Commanding.Release do
 
   alias Cadence.Data.Commanding, as: DataCommanding
   alias Cadence.Data.Commanding.Contracts.TransmitCommand
-  alias Cadence.Data.Runtime.{TransportActionRequest, TransportCapabilityRecord, TransportRecords}
+  alias Cadence.Data.Runtime.Contracts.{TransportActionRequest, TransportCapabilityRecord}
+  alias Cadence.Data.Runtime.TransportRecords
   alias Cadence.Semantics.MissionModelPlanDecoder
 
   alias Cadence.Data.Telemetry.Contracts.Sample

@@ -2,8 +2,10 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
+  alias Cadence.Data.MissionGenerations
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime
+  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.Governance
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
@@ -45,15 +47,15 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
                binding_set.version
              )
 
-    assert {:ok, spec} = Runtime.Missions.applied_spec(mission_id)
-    assert {:ok, observation} = Runtime.Missions.apply(spec)
-    assert {:ok, ^observation} = Runtime.Missions.apply(spec)
+    assert {:ok, spec} = MissionGenerations.applied_spec(mission_id)
+    assert {:ok, observation} = MissionGenerations.apply(spec)
+    assert {:ok, ^observation} = MissionGenerations.apply(spec)
 
     assert {:error, {:generation_conflict, 1}} =
-             Runtime.Missions.apply(%{spec | runtime_basis_sha256: "different-basis"})
+             MissionGenerations.apply(%{spec | runtime_basis_sha256: "different-basis"})
 
     assert :ok = Runtime.stop_mission(mission_id)
-    assert {:ok, recovered} = Runtime.Missions.apply(spec)
+    assert {:ok, recovered} = MissionGenerations.apply(spec)
     assert recovered.activation_id == observation.activation_id
     assert recovered.generation == observation.generation
   end
@@ -291,7 +293,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
     try do
       binding = :gen_server.send_request(coordinator, {:binding_set_for_partition, beta})
       assert {:ok, spec} = GenServer.call(coordinator, :active_spec, 1_000)
-      identity = Runtime.MissionRuntimeSpec.identity(spec)
+      identity = MissionRuntimeSpec.identity(spec)
       assert {:ok, _} = GenServer.call(coordinator, {:applied_identity, identity}, 1_000)
       assert {:ok, result} = Cadence.IngressTestSupport.process_telemetry_ingress(alpha_evidence)
       assert Enum.map(result.outputs, & &1.point_name) == ["HK.counter"]
@@ -349,7 +351,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
   test "generation application waits for recovering owners while the coordinator stays responsive",
        %{mission_id: mission_id} do
     %{coordinator: coordinator, beta: beta} = recovery_fixture(mission_id)
-    assert {:ok, original} = Runtime.Missions.applied_spec(mission_id)
+    assert {:ok, original} = MissionGenerations.applied_spec(mission_id)
     next = %{original | generation: original.generation + 1, activation_id: "next-activation"}
     handler = gate_recovery(mission_id, beta)
     snapshot = :gen_server.send_request(coordinator, {:partition_snapshot, beta})
@@ -362,7 +364,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
       duplicate =
         :gen_server.send_request(
           coordinator,
-          {:applied_identity, Runtime.MissionRuntimeSpec.identity(next)}
+          {:applied_identity, MissionRuntimeSpec.identity(next)}
         )
 
       assert {:error, {:generation_applying, 2}} =
@@ -372,10 +374,10 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
       assert :timeout = :gen_server.wait_response(duplicate, 0)
 
       assert {:error, {:generation_applying, 2}} =
-               Runtime.Missions.confirm_applied(
+               MissionGenerations.confirm_applied(
                  ProcessNamespace.default(),
                  mission_id,
-                 Runtime.MissionRuntimeSpec.identity(original)
+                 MissionRuntimeSpec.identity(original)
                )
 
       send(owner, :release_recovery)
@@ -383,7 +385,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
       assert {:reply, {:ok, observation}} = :gen_server.wait_response(application, 1_000)
       assert observation.generation == 2
       assert {:reply, {:ok, ^observation}} = :gen_server.wait_response(duplicate, 1_000)
-      assert {:ok, ^next} = Runtime.Missions.applied_spec(mission_id)
+      assert {:ok, ^next} = MissionGenerations.applied_spec(mission_id)
 
       assert {:ok, %{generation: 2}} =
                Runtime.MissionCoordinator.partition_snapshot(mission_id, beta)
@@ -396,18 +398,18 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
   test "supervisor restart arguments remain small while mission inspection stays exact",
        %{mission_id: mission_id} do
     %{coordinator: coordinator, beta: key} = recovery_fixture(mission_id)
-    assert {:ok, original} = Runtime.Missions.applied_spec(mission_id)
+    assert {:ok, original} = MissionGenerations.applied_spec(mission_id)
     metadata = %{payload: Enum.map(1..10_000, &%{field: &1, value: &1 * 10})}
     next = %{original | generation: 2, activation_id: "compact-restart", metadata: metadata}
-    assert {:ok, _} = Runtime.Missions.apply(next)
+    assert {:ok, _} = MissionGenerations.apply(next)
     assert {:ok, _} = GenServer.call(coordinator, {:partition_snapshot, key})
     supervisor = Runtime.MissionRuntime.partition_supervisor_name(mission_id)
     children = :sys.get_state(supervisor).children
     assert map_size(children) == 2
     assert :erts_debug.flat_size(children) * :erlang.system_info(:wordsize) < 8_192
-    assert {:ok, ^next} = Runtime.Missions.applied_spec(mission_id)
-    assert {:ok, summary} = Runtime.Missions.applied_summary(mission_id)
-    assert summary == Runtime.MissionRuntimeSpec.summary(next)
+    assert {:ok, ^next} = MissionGenerations.applied_spec(mission_id)
+    assert {:ok, summary} = MissionGenerations.applied_summary(mission_id)
+    assert summary == MissionRuntimeSpec.summary(next)
     refute Map.has_key?(summary, :metadata)
     refute Map.has_key?(summary, :binding_set)
   end
@@ -417,7 +419,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
     %{coordinator: coordinator, beta: beta, alpha_evidence: evidence} =
       recovery_fixture(mission_id)
 
-    assert {:ok, original} = Runtime.Missions.applied_spec(mission_id)
+    assert {:ok, original} = MissionGenerations.applied_spec(mission_id)
     next = %{original | generation: original.generation + 1, activation_id: "next-activation"}
     handler = gate_recovery(mission_id, beta)
     _snapshot = :gen_server.send_request(coordinator, {:partition_snapshot, beta})
@@ -444,7 +446,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
                Runtime.MissionCoordinator.partition_snapshot(mission_id, beta)
 
       :telemetry.detach(handler)
-      assert {:ok, %{generation: 2}} = Runtime.Missions.apply(next)
+      assert {:ok, %{generation: 2}} = MissionGenerations.apply(next)
     after
       :telemetry.detach(handler)
       send(owner, :release_recovery)

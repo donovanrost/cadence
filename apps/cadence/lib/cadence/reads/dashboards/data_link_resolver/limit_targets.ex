@@ -6,7 +6,8 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.LimitTargets do
   import Cadence.Reads.Dashboards.DataLinkResolver.Support
 
   alias Cadence.Data.Limits
-  alias Cadence.Data.Limits.{DefinitionInterval, DefinitionLifecycle}
+  alias Cadence.Data.Limits.Contracts.DefinitionInterval
+  alias Cadence.Data.Limits.DefinitionLifecycle
   alias Cadence.Reads.AlarmEvents
   alias Cadence.Reads.Dashboards.{DataLink, DataLinkInspector}
 

@@ -2,10 +2,10 @@ defmodule Cadence.Data.Runtime.MissionGenerationTest do
   use ExUnit.Case, async: false
 
   alias Cadence.Capability.Dispatch.BindingSet
+  alias Cadence.Data.MissionGenerations
   alias Cadence.Data.Runtime
-  alias Cadence.Data.Runtime.GenerationApplied
-  alias Cadence.Data.Runtime.MissionRuntimeSpec
-  alias Cadence.Data.Runtime.Missions
+  alias Cadence.Data.Runtime.Contracts.GenerationApplied
+  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
   alias Cadence.MissionModelFixtures
 
   test "applies exact generations idempotently without management, control, or Repo" do
@@ -26,18 +26,18 @@ defmodule Cadence.Data.Runtime.MissionGenerationTest do
     spec_v1 = runtime_spec(mission_id, "basis", 1, 1, "activation-1")
 
     assert {:ok, %GenerationApplied{generation: 1} = first_observation} =
-             Missions.apply(spec_v1)
+             MissionGenerations.apply(spec_v1)
 
-    assert {:ok, ^first_observation} = Missions.apply(spec_v1)
-    assert {:ok, ^spec_v1} = Missions.applied_spec(mission_id)
+    assert {:ok, ^first_observation} = MissionGenerations.apply(spec_v1)
+    assert {:ok, ^spec_v1} = MissionGenerations.applied_spec(mission_id)
 
     conflicting_spec = runtime_spec(mission_id, "other-basis", 1, 1, "activation-conflict")
-    assert {:error, {:generation_conflict, 1}} = Missions.apply(conflicting_spec)
+    assert {:error, {:generation_conflict, 1}} = MissionGenerations.apply(conflicting_spec)
 
     spec_v2 = runtime_spec(mission_id, "basis", 2, 2, "activation-2")
-    assert {:ok, %GenerationApplied{generation: 2}} = Missions.apply(spec_v2)
-    assert {:error, {:stale_generation, 2}} = Missions.apply(spec_v1)
-    assert {:ok, ^spec_v2} = Missions.applied_spec(mission_id)
+    assert {:ok, %GenerationApplied{generation: 2}} = MissionGenerations.apply(spec_v2)
+    assert {:error, {:stale_generation, 2}} = MissionGenerations.apply(spec_v1)
+    assert {:ok, ^spec_v2} = MissionGenerations.applied_spec(mission_id)
 
     assert {:ok, mission_runtime} = Runtime.ensure_mission_started(mission_id)
 

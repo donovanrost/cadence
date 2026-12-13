@@ -9,7 +9,7 @@ defmodule Cadence.Data.IngressArchive.FileSystemTest do
   alias Cadence.Data.IngressArchive.FileSystem.EvidenceEntryRow,
     as: IngressArchiveEvidenceEntryRow
 
-  alias Cadence.Data.Replay.Scope
+  alias Cadence.Data.Replay.Contracts.Scope
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.Repo
 

@@ -5,10 +5,10 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverOperationalEventsTest do
 
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.Contracts.ScheduledContact
+  alias Cadence.Data.Runtime.Contracts.{ManagedActionRequest, ManagedCapabilityRecord}
   alias Cadence.Data.Runtime.Contracts.ManagedOperationalEvents, as: ManagedEvents
   alias Cadence.Data.Runtime.Contracts.ObservableOperationalEvents
   alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents
-  alias Cadence.Data.Runtime.{ManagedActionRequest, ManagedCapabilityRecord}
   alias Cadence.Data.SourceHealth, as: SourceHealth
   alias Cadence.Data.SourceState.Contracts.SourceStateEvents
   alias Cadence.Management.Dashboards.Contracts.OperationalEvents, as: DashboardEvents

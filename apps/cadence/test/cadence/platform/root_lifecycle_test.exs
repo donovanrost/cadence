@@ -14,28 +14,22 @@ defmodule Cadence.Platform.RootLifecycleTest do
   alias Cadence.Control.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.Data.Runtime
-  alias Cadence.Data.Runtime.Facts
+  alias Cadence.Data.Runtime.Contracts.Facts
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.Contacts.Contracts.Path, as: ContactPath
   alias Cadence.Reads.Dashboards.{DashboardResolveResult, RuntimeCache, RuntimeCacheKey}
   alias Cadence.Reads.Dashboards.{RuntimeComposition, SourceCircuitBreaker}
 
-  alias Cadence.Data.Runtime.{
-    IngressArchiveConsumer,
-    ManagedRecordsPersisted,
-    TransportActionRequest
-  }
+  alias Cadence.Data.Runtime.Contracts.{ManagedRecordsPersisted, TransportActionRequest}
+  alias Cadence.Data.Runtime.IngressArchiveConsumer
 
-  alias Cadence.Data.Runtime.{
-    MissionRuntime,
-    ProcessingResultsPersisted,
-    RealizedContactRuntimeSpec
-  }
+  alias Cadence.Data.Runtime.Contracts.{ProcessingResultsPersisted, RealizedContactRuntimeSpec}
+  alias Cadence.Data.Runtime.MissionRuntime
 
   alias Cadence.Data.IngressArchive
   alias Cadence.Data.IngressJournal.{FileSystem, Identity}
   alias Cadence.Data.Protocol.RecordArchive
-  alias Cadence.Data.Runtime.TransportRecordsPersisted
+  alias Cadence.Data.Runtime.Contracts.TransportRecordsPersisted
   alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.Telemetry.CurrentValueStore
   alias Cadence.Data.Telemetry.HistoryStore

@@ -14,14 +14,10 @@ defmodule Cadence.Data.Protocol.TMFrameIngress do
   alias Cadence.Data.Protocol.Contracts.ScidRoutes
   alias Cadence.Flight.Ingress.RawEvidence
 
-  alias Cadence.Data.Protocol.{
-    ProtocolAnomaly,
-    SpacePacketDecoder,
-    TMFramePipeline,
-    TransferFrameRecord
-  }
+  alias Cadence.Data.Protocol.Contracts.{ProtocolAnomaly, TransferFrameRecord}
+  alias Cadence.Data.Protocol.{SpacePacketDecoder, TMFramePipeline}
 
-  alias Cadence.Data.Protocol.PacketRecord
+  alias Cadence.Data.Protocol.Contracts.PacketRecord
 
   @type continuity_state :: map()
 

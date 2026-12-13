@@ -4,7 +4,8 @@ defmodule Cadence.Data.Telemetry.InstancesTest do
 
   alias Cadence.Data.IngressArchive
   alias Cadence.Data.IngressArchive.FileSystem, as: IngressFileSystem
-  alias Cadence.Data.Protocol.{PacketRecord, RecordArchive}
+  alias Cadence.Data.Protocol.Contracts.PacketRecord
+  alias Cadence.Data.Protocol.RecordArchive
   alias Cadence.Data.Protocol.RecordArchive.FileSystem, as: RecordFileSystem
   alias Cadence.Data.Telemetry.{Profiler, RuntimeHealth}
   alias Cadence.Flight.Ingress.RawEvidence

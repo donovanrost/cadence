@@ -13,12 +13,8 @@ defmodule Cadence.Data.Runtime.ReplaySessionRelayTest do
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.RelayMissionFixture, as: Mission
 
-  alias Cadence.Data.Runtime.{
-    MissionCoordinator,
-    MissionRuntimeSpec,
-    ReplaySession,
-    SourceRuntimeBases
-  }
+  alias Cadence.Data.Runtime.Contracts.{MissionRuntimeSpec, SourceRuntimeBases}
+  alias Cadence.Data.Runtime.{MissionCoordinator, ReplaySession}
 
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation

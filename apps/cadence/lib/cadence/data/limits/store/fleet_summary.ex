@@ -21,7 +21,7 @@ defmodule Cadence.Data.Limits.Store.FleetSummary do
 
   import Ecto.Query
 
-  alias Cadence.Data.Limits.Event
+  alias Cadence.Data.Limits.Contracts.Event
   alias Cadence.Data.Limits.Store.{FleetSummaryRow, LatestStateRow}
   alias Cadence.Platform.Repo
 

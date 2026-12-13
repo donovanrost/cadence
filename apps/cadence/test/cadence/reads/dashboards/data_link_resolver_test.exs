@@ -24,7 +24,8 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverTest do
   alias Cadence.Reads.Dashboards.{DashboardAction, DataLink, DataLinkInspector, DataLinkResolver}
 
   alias Cadence.Data.Limits
-  alias Cadence.Data.Limits.{Definition, DefinitionLifecycle, Store}
+  alias Cadence.Data.Limits.Contracts.Definition
+  alias Cadence.Data.Limits.{DefinitionLifecycle, Store}
 
   alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft

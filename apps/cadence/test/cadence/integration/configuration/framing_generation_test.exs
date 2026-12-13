@@ -6,7 +6,8 @@ defmodule Cadence.Integration.Configuration.FramingGenerationTest do
   alias Cadence.Control.Configuration
   alias Cadence.Control.Configuration.Rollback
   alias Cadence.Control.SpacecraftConfiguration.Review
-  alias Cadence.Data.Runtime.SourceRuntimeBases
+  alias Cadence.Data.MissionGenerations
+  alias Cadence.Data.Runtime.Contracts.SourceRuntimeBases
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
@@ -59,7 +60,7 @@ defmodule Cadence.Integration.Configuration.FramingGenerationTest do
     assert [_] =
              RequestSpacecraft.ids(c.org, c.mission.mission_id, active.metadata)
 
-    assert {:ok, spec} = Cadence.Data.Runtime.Missions.applied_spec(c.mission.mission_id)
+    assert {:ok, spec} = MissionGenerations.applied_spec(c.mission.mission_id)
     [source | _] = entry["source_endpoint_ids"]
 
     assert {:ok, %{framing: %{"frame_size" => 1279}}} =

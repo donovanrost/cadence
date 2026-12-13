@@ -13,8 +13,8 @@ defmodule Cadence.Data.Protocol.RecordArchive.Postgres do
 
   alias Cadence.Data.Protocol.RecordArchive.Postgres.{PacketRecordRow, TransferFrameRecordRow}
 
-  alias Cadence.Data.Protocol.{Origin, PacketRecord, TransferFrameRecord}
-  alias Cadence.Data.Replay.Scope
+  alias Cadence.Data.Protocol.Contracts.{Origin, PacketRecord, TransferFrameRecord}
+  alias Cadence.Data.Replay.Contracts.Scope
   alias Cadence.Platform.Repo
 
   @behaviour Cadence.Data.Protocol.RecordArchive

@@ -10,7 +10,7 @@ defmodule Cadence.Reads.TelemetryLatestLimitStatesTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Data.Limits.Definition
+  alias Cadence.Data.Limits.Contracts.Definition
   alias Cadence.Data.Limits.Store
   alias Cadence.Data.Limits.Store.LatestStateRow, as: TelemetryLatestLimitStateRow
   alias Cadence.Data.Limits.Store.LimitEventRow, as: TelemetryLimitEventRow

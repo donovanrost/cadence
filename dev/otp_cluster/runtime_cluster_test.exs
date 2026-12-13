@@ -6,14 +6,9 @@ defmodule Cadence.RuntimeClusterTest do
 
   alias Cadence.Data.ProcessNamespace
 
-  alias Cadence.Data.Runtime.{
-    MissionAdmission,
-    MissionRuntime,
-    MissionRuntimeSpec,
-    Missions,
-    PartitionKey,
-    PartitionOwner
-  }
+  alias Cadence.Data.MissionGenerations
+  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
+  alias Cadence.Data.Runtime.{MissionAdmission, MissionRuntime, PartitionKey, PartitionOwner}
 
   @moduletag timeout: 60_000
 
@@ -38,7 +33,7 @@ defmodule Cadence.RuntimeClusterTest do
 
     spec = Fixture.spec()
     [a | _] = peers
-    assert {:ok, _} = Cluster.call(a, Missions, :apply, [namespace, spec])
+    assert {:ok, _} = Cluster.call(a, MissionGenerations, :apply, [namespace, spec])
     %{peers: peers, namespace: namespace, spec: spec}
   end
 
@@ -54,7 +49,7 @@ defmodule Cadence.RuntimeClusterTest do
     assert {:ok, ^owner} = Cluster.call(c, PartitionOwner, :lookup, [ns, spec.mission_id, key])
 
     next = %{spec | generation: 2, activation_id: "next"}
-    assert {:ok, %{generation: 2}} = Cluster.call(c, Missions, :apply, [ns, next])
+    assert {:ok, %{generation: 2}} = Cluster.call(c, MissionGenerations, :apply, [ns, next])
 
     assert {:ok, %{generation: 2}} =
              Cluster.call(a, Cadence.Data.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
@@ -244,7 +239,7 @@ defmodule Cadence.RuntimeClusterTest do
       is_pid(pid) and pid != old_admission
     end)
 
-    assert {:ok, _} = Cluster.call(c, Missions, :apply, [ns, spec])
+    assert {:ok, _} = Cluster.call(c, MissionGenerations, :apply, [ns, spec])
 
     assert {:ok, %{generation: 1}} =
              Cluster.call(c, Cadence.Data.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
@@ -288,7 +283,7 @@ defmodule Cadence.RuntimeClusterTest do
              Cluster.call(a, PartitionOwner, :lookup, [ns, spec.mission_id, key])
 
     next = %{spec | generation: 2, activation_id: "readmitted"}
-    assert {:ok, %{generation: 2}} = Cluster.call(c, Missions, :apply, [ns, next])
+    assert {:ok, %{generation: 2}} = Cluster.call(c, MissionGenerations, :apply, [ns, next])
 
     assert {:ok, %{generation: 2}} =
              Cluster.call(a, Cadence.Data.Runtime, :partition_snapshot, [ns, spec.mission_id, key])
@@ -306,7 +301,7 @@ defmodule Cadence.RuntimeClusterTest do
       Task.async_stream(
         peers,
         fn peer ->
-          Cluster.call(peer, Missions, :apply, [ns, spec])
+          Cluster.call(peer, MissionGenerations, :apply, [ns, spec])
         end,
         timeout: 15_000
       )

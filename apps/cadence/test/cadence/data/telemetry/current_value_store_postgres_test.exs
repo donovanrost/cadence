@@ -2,7 +2,7 @@ defmodule Cadence.Data.Telemetry.CurrentValueStorePostgresTest do
   use Cadence.DataCase, async: true
 
   alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.Data.Protocol.PacketRecord
+  alias Cadence.Data.Protocol.Contracts.PacketRecord
   alias Cadence.Data.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.Telemetry.CurrentValueStore.Postgres

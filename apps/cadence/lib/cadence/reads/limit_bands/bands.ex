@@ -14,7 +14,7 @@ defmodule Cadence.Reads.LimitBands.Bands do
   `unrepresented`, never dropped without trace.
   """
 
-  alias Cadence.Data.Semantics.AlarmLevel
+  alias Cadence.Data.Semantics.Contracts.AlarmLevel
 
   @type t :: %{
           thresholds: %{optional(binary()) => number()},

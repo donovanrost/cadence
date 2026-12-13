@@ -2,7 +2,8 @@ defmodule Cadence.Data.Runtime.AdmittedFramingTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Data.Protocol.TMFrameIngress
-  alias Cadence.Data.Runtime.{AdmittedFraming, SourceRuntimeBases}
+  alias Cadence.Data.Runtime.AdmittedFraming
+  alias Cadence.Data.Runtime.Contracts.SourceRuntimeBases
   alias Cadence.Flight.Ingress.RawEvidence
 
   defp evidence(metadata), do: struct(RawEvidence, metadata: metadata, raw: <<>>)

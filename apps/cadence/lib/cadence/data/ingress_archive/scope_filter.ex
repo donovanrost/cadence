@@ -10,7 +10,7 @@ defmodule Cadence.Data.IngressArchive.ScopeFilter do
 
   import Ecto.Query
 
-  alias Cadence.Data.Replay.Scope
+  alias Cadence.Data.Replay.Contracts.Scope
   alias Cadence.Flight.Ingress.RawEvidence
 
   @spec window_and_source(Ecto.Queryable.t(), Scope.t()) :: Ecto.Query.t()

@@ -6,6 +6,7 @@ defmodule Cadence.Data.Runtime.MissionsScidRoutesTest do
   """
   use ExUnit.Case, async: false
 
+  alias Cadence.Data.MissionGenerations
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Protocol.Contracts.ScidRoutes
   alias Cadence.Data.Protocol.Contracts.ScidRoutesBasis
@@ -13,7 +14,6 @@ defmodule Cadence.Data.Runtime.MissionsScidRoutesTest do
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.MissionAdmission
   alias Cadence.Data.Runtime.MissionRuntime
-  alias Cadence.Data.Runtime.Missions
 
   setup do
     mission = "mission-scid-push-#{System.unique_integer([:positive])}"
@@ -37,34 +37,49 @@ defmodule Cadence.Data.Runtime.MissionsScidRoutesTest do
   test "the mission keeps the newest basis; an equal or older one changes nothing", c do
     now = DateTime.utc_now()
 
-    assert {:ok, :newer} = Missions.update_scid_routes(c.namespace, update(c.mission, 7, now))
+    assert {:ok, :newer} =
+             MissionGenerations.update_scid_routes(c.namespace, update(c.mission, 7, now))
+
     assert held(c).own_scid == 7
 
     assert {:ok, :unchanged} =
-             Missions.update_scid_routes(c.namespace, update(c.mission, 7, DateTime.add(now, 9)))
+             MissionGenerations.update_scid_routes(
+               c.namespace,
+               update(c.mission, 7, DateTime.add(now, 9))
+             )
 
     assert {:ok, :older} =
-             Missions.update_scid_routes(c.namespace, update(c.mission, 9, DateTime.add(now, -9)))
+             MissionGenerations.update_scid_routes(
+               c.namespace,
+               update(c.mission, 9, DateTime.add(now, -9))
+             )
 
     assert held(c).own_scid == 7
 
     assert {:ok, :newer} =
-             Missions.update_scid_routes(c.namespace, update(c.mission, 11, DateTime.add(now, 9)))
+             MissionGenerations.update_scid_routes(
+               c.namespace,
+               update(c.mission, 11, DateTime.add(now, 9))
+             )
 
     assert held(c).own_scid == 11
   end
 
   test "a basis for another mission or organization is refused", c do
     other = %{update(c.mission, 7, DateTime.utc_now()) | mission_id: "another-mission"}
-    assert {:error, :scid_routes_scope_mismatch} = Missions.update_scid_routes(c.namespace, other)
+
+    assert {:error, :scid_routes_scope_mismatch} =
+             MissionGenerations.update_scid_routes(c.namespace, other)
 
     other = %{update(c.mission, 7, DateTime.utc_now()) | organization_id: "another-org"}
-    assert {:error, :scid_routes_scope_mismatch} = Missions.update_scid_routes(c.namespace, other)
+
+    assert {:error, :scid_routes_scope_mismatch} =
+             MissionGenerations.update_scid_routes(c.namespace, other)
   end
 
   test "an endpoint the basis does not name checks nothing", c do
     {:ok, :newer} =
-      Missions.update_scid_routes(c.namespace, update(c.mission, 7, DateTime.utc_now()))
+      MissionGenerations.update_scid_routes(c.namespace, update(c.mission, 7, DateTime.utc_now()))
 
     refute c.namespace
            |> MissionRuntime.admission_name(c.mission)

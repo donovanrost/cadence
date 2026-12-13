@@ -18,12 +18,8 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
   alias Cadence.Platform.Organizations
   alias Cadence.Reads.Applications.TelemetryDecomConfigs
 
-  alias Cadence.Data.Runtime.{
-    MissionRuntime,
-    MissionRuntimeSpec,
-    PartitionKey,
-    SourceRuntimeBases
-  }
+  alias Cadence.Data.Runtime.Contracts.{MissionRuntimeSpec, SourceRuntimeBases}
+  alias Cadence.Data.Runtime.{MissionRuntime, PartitionKey}
 
   alias Cadence.Semantics.MissionModelPlanDecoder
 

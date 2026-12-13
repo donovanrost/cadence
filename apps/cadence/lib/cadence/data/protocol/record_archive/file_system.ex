@@ -12,13 +12,13 @@ defmodule Cadence.Data.Protocol.RecordArchive.FileSystem do
 
   alias Ecto.Multi
 
-  alias Cadence.Data.Protocol.{Origin, PacketRecord, TransferFrameRecord}
+  alias Cadence.Data.Protocol.Contracts.{Origin, PacketRecord, TransferFrameRecord}
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.SegmentArchive
   alias Cadence.Platform.SegmentArchive.Contracts.{Identity, Metadata, Timestamp}
 
   alias Cadence.Data.Protocol.RecordArchive.FileSystem.{Index, SegmentRow, Writer}
-  alias Cadence.Data.Replay.Scope
+  alias Cadence.Data.Replay.Contracts.Scope
   alias Cadence.Platform.Repo
 
   @behaviour Cadence.Data.Protocol.RecordArchive

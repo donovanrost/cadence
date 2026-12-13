@@ -12,23 +12,22 @@ defmodule Cadence.Data.Limits do
 
   alias Cadence.Platform.Jobs
 
+  alias Cadence.Data.Limits.Contracts.{Definition, DefinitionLifecycleEvent, Event}
+
   alias Cadence.Data.Limits.{
-    Definition,
     DefinitionLifecycle,
-    DefinitionLifecycleEvent,
     Definitions,
-    Event,
     GovernedLimitDefinitionRow,
     LimitDefinitionLifecycleEventRow,
     Run,
     TelemetryLimitEvaluationRunRow
   }
 
-  alias Cadence.Data.Limits.Facts
+  alias Cadence.Data.Limits.Contracts.Facts
 
   alias Cadence.Data.DerivedTelemetry.Store, as: DerivedTelemetryStore
   alias Cadence.Data.Limits.Store
-  alias Cadence.Data.Semantics.ThresholdLimits
+  alias Cadence.Data.Semantics.Contracts.ThresholdLimits
   alias Cadence.Platform.EventBus
 
   alias Cadence.Data.Telemetry.SampleRecords

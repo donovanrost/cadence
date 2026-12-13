@@ -5,7 +5,7 @@ defmodule Cadence.Integration.AlarmsTest do
 
   alias Cadence.Control.Alarms
   alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow, Episodes, Ground, Notify}
-  alias Cadence.Data.Limits.Event
+  alias Cadence.Data.Limits.Contracts.Event
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.AlarmEpisodes

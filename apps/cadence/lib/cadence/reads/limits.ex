@@ -9,7 +9,7 @@ defmodule Cadence.Reads.Limits do
   remain, and go with them.
   """
 
-  alias Cadence.Data.Limits.{DefinitionInterval, Event}
+  alias Cadence.Data.Limits.Contracts.{DefinitionInterval, Event}
   alias Cadence.Data.Limits.Store
   alias Cadence.Data.Telemetry.Contracts.SourceFilters
   alias Cadence.Reads.AlarmEvents

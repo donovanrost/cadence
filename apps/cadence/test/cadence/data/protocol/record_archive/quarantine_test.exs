@@ -6,7 +6,8 @@ defmodule Cadence.Data.Protocol.RecordArchive.QuarantineTest do
   use Cadence.ProcessDataCase, async: false
   @moduletag :tmp_dir
 
-  alias Cadence.Data.Protocol.{PacketRecord, RecordArchive, TransferFrameRecord}
+  alias Cadence.Data.Protocol.Contracts.{PacketRecord, TransferFrameRecord}
+  alias Cadence.Data.Protocol.RecordArchive
   alias Cadence.Data.Protocol.RecordArchive.{FileSystem, Quarantine}
   alias Cadence.Data.Protocol.RecordArchive.FileSystem.PoisonIsolation
   alias Cadence.Flight.Ingress.RawEvidence

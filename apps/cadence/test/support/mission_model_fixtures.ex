@@ -6,7 +6,7 @@ defmodule Cadence.MissionModelFixtures do
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Control.Missions.Reconciler
-  alias Cadence.Data.Runtime.MissionRuntimeSpec
+  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Governance
   alias Cadence.Management.MissionModels

@@ -34,7 +34,7 @@ defmodule Cadence.Data.Runtime.RelayHandoff do
   require Logger
 
   alias Cadence.Data.ProcessNamespace
-  alias Cadence.Data.Protocol.ProtocolAnomaly
+  alias Cadence.Data.Protocol.Contracts.ProtocolAnomaly
   alias Cadence.Data.Runtime.MissionCoordinator
   alias Cadence.Data.Runtime.RelayHandoff.Breaker
   alias Cadence.Flight.Ingress.RawEvidence

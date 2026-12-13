@@ -2,10 +2,10 @@ defmodule Cadence.Data.Limits.DefinitionLifecycleTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Data.Limits
-  alias Cadence.Data.Limits.Definition, as: LimitDefinition
+  alias Cadence.Data.Limits.Contracts.Definition, as: LimitDefinition
+  alias Cadence.Data.Limits.Contracts.DefinitionLifecycleEvent
+  alias Cadence.Data.Limits.Contracts.Facts, as: LimitFacts
   alias Cadence.Data.Limits.DefinitionLifecycle
-  alias Cadence.Data.Limits.DefinitionLifecycleEvent
-  alias Cadence.Data.Limits.Facts, as: LimitFacts
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.OperationalEvents
 

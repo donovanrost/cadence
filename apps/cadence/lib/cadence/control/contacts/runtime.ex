@@ -9,8 +9,8 @@ defmodule Cadence.Control.Contacts.Runtime do
   alias Cadence.Control.Contacts.{ListenerRefusals, ProviderReservations}
 
   alias Cadence.Control.DeliveryListeners
-  alias Cadence.Data.Runtime.Contacts, as: RuntimeContacts
-  alias Cadence.Data.Runtime.RealizedContactRuntimeSpec
+  alias Cadence.Data.Contacts, as: RuntimeContacts
+  alias Cadence.Data.Runtime.Contracts.RealizedContactRuntimeSpec
   alias Cadence.Management.Comms
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs

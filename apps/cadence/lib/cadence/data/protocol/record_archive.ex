@@ -10,9 +10,9 @@ defmodule Cadence.Data.Protocol.RecordArchive do
 
   alias Ecto.Multi
 
-  alias Cadence.Data.Protocol.{PacketRecord, ProtocolAnomaly, TransferFrameRecord}
+  alias Cadence.Data.Protocol.Contracts.{PacketRecord, ProtocolAnomaly, TransferFrameRecord}
   alias Cadence.Data.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
-  alias Cadence.Data.Replay.Scope
+  alias Cadence.Data.Replay.Contracts.Scope
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.OrganizationScope
 
@@ -305,7 +305,7 @@ defmodule Cadence.Data.Protocol.RecordArchive do
       do: call_backend(policy, :fetch_packet_records, [mission_id, scope])
 
   @doc """
-  The origin (`Cadence.Data.Protocol.Origin`, rebuilt whole from the archived packet's stored origin and
+  The origin (`Cadence.Data.Protocol.Contracts.Origin`, rebuilt whole from the archived packet's stored origin and
   its own fields) of each archived packet named in `packet_ids`, in one lookup: `%{packet_id => origin | nil}`. A packet that is not in the archive (retention dropped it,
   or it never was) has no key; one archived before origins were recorded maps to `nil`. Scoped to
   the mission.

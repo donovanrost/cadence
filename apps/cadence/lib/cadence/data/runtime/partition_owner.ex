@@ -17,14 +17,16 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
   alias Cadence.Platform.ExtensionPorts
 
   alias Cadence.Capability.Dispatch.{BindingSet, CapabilityInstance}
-  alias Cadence.Data.Dispatch.{DispatchDecision, Dispatcher, WorkItem}
+  alias Cadence.Data.Dispatch.Contracts.{DispatchDecision, WorkItem}
+  alias Cadence.Data.Dispatch.Dispatcher
 
   alias Cadence.Capability.Descriptor
   alias Cadence.Data.Capabilities.ExecutionResult
   alias Cadence.Flight.Ingress.RawEvidence
 
+  alias Cadence.Data.Protocol.Contracts.PacketRecord
   alias Cadence.Data.Protocol.Contracts.{ScidRefused, ScidRoutes, ScidRoutesBasis}
-  alias Cadence.Data.Protocol.{PacketRecord, SpacePacketDecoder, TMFrameIngress, TMFramePipeline}
+  alias Cadence.Data.Protocol.{SpacePacketDecoder, TMFrameIngress, TMFramePipeline}
 
   alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.Telemetry.Profiler, as: TelemetryProfiler
@@ -35,16 +37,16 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
     ActionExecutor,
     CapabilityRegistry,
     Clock,
-    Facts,
     MissionAdmission,
     MissionRuntime,
-    MissionRuntimeSpec,
     MonitoringPlanCache,
     PacketDefinitionCache,
     PartitionKey,
     Persistence,
     TimerService
   }
+
+  alias Cadence.Data.Runtime.Contracts.{Facts, MissionRuntimeSpec}
 
   alias Cadence.Semantics
 

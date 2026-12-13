@@ -6,7 +6,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables.ConstellationH
   presentation. The source adapter supplies tenant context and source identity.
   """
 
-  alias Cadence.Data.Limits.Event
+  alias Cadence.Data.Limits.Contracts.Event
   alias Cadence.Data.Semantics.Observations.FleetAlarms
   alias Cadence.Management.Spacecraft
   alias Cadence.Reads.Dashboards.{Field, Frame, PlannedSourceRequest}

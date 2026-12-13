@@ -2,7 +2,8 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
   use Cadence.DataCase, async: true
   use GenServer
 
-  alias Cadence.Data.Runtime.{ManagedRecordsPersisted, Persistence}
+  alias Cadence.Data.Runtime.Contracts.ManagedRecordsPersisted
+  alias Cadence.Data.Runtime.Persistence
   alias Cadence.Data.SourceHealth, as: SourceHealth
   alias Cadence.Data.SourceHealth.Contracts.SourceHealthEvent
   alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermarkEvent
@@ -110,7 +111,7 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
       Cadence.Data.Telemetry.Contracts.Facts,
       Cadence.Management.DataSources.Contracts.Facts,
       Cadence.Data.SourceState.Contracts.Facts,
-      Cadence.Data.Runtime.Facts
+      Cadence.Data.Runtime.Contracts.Facts
     ]
 
     start_fact_forwarder(:bus_a, bus_a, fact_facades)

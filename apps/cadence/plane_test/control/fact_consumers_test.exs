@@ -4,10 +4,10 @@ defmodule Cadence.Control.FactConsumersTest do
   alias Cadence.Control.Commanding.ContactFactConsumer
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.RuntimeFactConsumer
-  alias Cadence.Data.Runtime.Facts
+  alias Cadence.Data.Runtime.Contracts.Facts
   alias Cadence.Platform.EventBus
 
-  alias Cadence.Data.Runtime.{ProcessingResultsPersisted, TransportRecordsPersisted}
+  alias Cadence.Data.Runtime.Contracts.{ProcessingResultsPersisted, TransportRecordsPersisted}
 
   test "reacts to committed runtime and contact facts without starting other planes" do
     assert Process.whereis(Cadence.Management.Supervisor) == nil

@@ -5,11 +5,11 @@ defmodule Cadence.Data.Dispatch.Dispatcher do
   """
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
-  alias Cadence.Data.Dispatch.{DispatchDecision, WorkItem}
+  alias Cadence.Data.Dispatch.Contracts.{DispatchDecision, WorkItem}
 
   alias Cadence.Boundary.Ids
   alias Cadence.Data.Capabilities.Registry
-  alias Cadence.Data.Protocol.PacketRecord
+  alias Cadence.Data.Protocol.Contracts.PacketRecord
 
   @spec dispatch(PacketRecord.t(), BindingSet.t(), Registry.t()) ::
           {:ok, DispatchDecision.t()} | {:error, term()}

@@ -23,13 +23,9 @@ defmodule Cadence.Data.Runtime.PartitionTripSupervisionTest do
 
   alias Cadence.Data.ProcessNamespace
 
-  alias Cadence.Data.Runtime.{
-    MissionRuntime,
-    MissionRuntimeSpec,
-    Missions,
-    PartitionKey,
-    PartitionOwner
-  }
+  alias Cadence.Data.MissionGenerations
+  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
+  alias Cadence.Data.Runtime.{MissionRuntime, PartitionKey, PartitionOwner}
 
   alias Cadence.Test.TrippingRuntimeWriter
 
@@ -64,7 +60,7 @@ defmodule Cadence.Data.Runtime.PartitionTripSupervisionTest do
     )
 
     spec = runtime_spec(tags[:periodic_ms])
-    assert {:ok, _} = Missions.apply(@namespace, spec)
+    assert {:ok, _} = MissionGenerations.apply(@namespace, spec)
     beta = key("beta")
     assert {:ok, _} = Runtime.partition_snapshot(@namespace, @mission, beta)
     assert {:ok, beta_owner} = PartitionOwner.lookup(@namespace, @mission, beta)
@@ -182,7 +178,9 @@ defmodule Cadence.Data.Runtime.PartitionTripSupervisionTest do
     next = %{ctx.spec | generation: 2, activation_id: "trip-next"}
 
     capture_log(fn ->
-      assert {:error, {:generation_incomplete, 2, failed}} = Missions.apply(@namespace, next)
+      assert {:error, {:generation_incomplete, 2, failed}} =
+               MissionGenerations.apply(@namespace, next)
+
       assert MapSet.new(Map.keys(failed)) == MapSet.new([ctx.beta | keys])
 
       for {owner, ref} <- owners do

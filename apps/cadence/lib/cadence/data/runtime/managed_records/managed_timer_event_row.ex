@@ -5,7 +5,7 @@ defmodule Cadence.Data.Runtime.ManagedRecords.ManagedTimerEventRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Data.Runtime.ManagedTimerEvent
+  alias Cadence.Data.Runtime.Contracts.ManagedTimerEvent
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OrganizationScope
 

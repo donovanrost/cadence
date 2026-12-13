@@ -8,7 +8,7 @@ defmodule Cadence.Data.Commanding do
   session admission it obtained from `admit/4`; data reads no management or control state.
   """
 
-  alias Cadence.Data.ActionRequests.UplinkRequest
+  alias Cadence.Data.ActionRequests.Contracts.UplinkRequest
   alias Cadence.Data.Commanding.Encoder
 
   alias Cadence.Data.ProcessNamespace

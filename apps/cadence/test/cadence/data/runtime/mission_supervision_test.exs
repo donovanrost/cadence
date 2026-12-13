@@ -7,13 +7,9 @@ defmodule Cadence.Data.Runtime.MissionSupervisionTest do
 
   alias Cadence.Data.ProcessNamespace
 
-  alias Cadence.Data.Runtime.{
-    MissionRuntime,
-    MissionRuntimeSpec,
-    Missions,
-    PartitionKey,
-    PartitionOwner
-  }
+  alias Cadence.Data.MissionGenerations
+  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
+  alias Cadence.Data.Runtime.{MissionRuntime, PartitionKey, PartitionOwner}
 
   @mission "supervision-mission"
   @namespace %ProcessNamespace{
@@ -33,7 +29,7 @@ defmodule Cadence.Data.Runtime.MissionSupervisionTest do
     )
 
     spec = runtime_spec()
-    assert {:ok, _} = Missions.apply(@namespace, spec)
+    assert {:ok, _} = MissionGenerations.apply(@namespace, spec)
     alpha = PartitionKey.new(%{affinity: :source_endpoint, value: "alpha"})
     beta = PartitionKey.new(%{affinity: :source_endpoint, value: "beta"})
     assert {:ok, _} = Runtime.partition_snapshot(@namespace, @mission, alpha)
@@ -70,9 +66,13 @@ defmodule Cadence.Data.Runtime.MissionSupervisionTest do
     end)
 
     assert {:ok, _} =
-             Missions.confirm_applied(@namespace, @mission, MissionRuntimeSpec.identity(ctx.spec))
+             MissionGenerations.confirm_applied(
+               @namespace,
+               @mission,
+               MissionRuntimeSpec.identity(ctx.spec)
+             )
 
-    assert {:ok, spec} = Missions.applied_spec(@namespace, @mission)
+    assert {:ok, spec} = MissionGenerations.applied_spec(@namespace, @mission)
     assert spec == ctx.spec
     assert Process.alive?(ctx.alpha_owner)
     assert Process.alive?(ctx.beta_owner)
@@ -95,7 +95,7 @@ defmodule Cadence.Data.Runtime.MissionSupervisionTest do
     admission = GenServer.whereis(MissionRuntime.admission_name(@namespace, @mission))
     Process.exit(admission, :kill)
     await(fn -> not Process.alive?(ctx.alpha_owner) and not Process.alive?(ctx.beta_owner) end)
-    assert {:ok, %{generation: 1}} = Missions.apply(@namespace, ctx.spec)
+    assert {:ok, %{generation: 1}} = MissionGenerations.apply(@namespace, ctx.spec)
     assert {:ok, %{generation: 1}} = Runtime.partition_snapshot(@namespace, @mission, ctx.alpha)
     assert {:ok, replacement} = PartitionOwner.lookup(@namespace, @mission, ctx.alpha)
     assert replacement != ctx.alpha_owner
@@ -109,7 +109,7 @@ defmodule Cadence.Data.Runtime.MissionSupervisionTest do
       request = :gen_server.send_request(ctx.coordinator, {:apply_spec, next})
 
       await(fn ->
-        MapSet.member?(Missions.rollout_status(@namespace, @mission).ready, ctx.alpha)
+        MapSet.member?(MissionGenerations.rollout_status(@namespace, @mission).ready, ctx.alpha)
       end)
 
       assert {:ok, %{generation: 2}} = Runtime.partition_snapshot(@namespace, @mission, ctx.alpha)
@@ -123,7 +123,7 @@ defmodule Cadence.Data.Runtime.MissionSupervisionTest do
       end)
 
       await(fn ->
-        MapSet.member?(Missions.rollout_status(@namespace, @mission).ready, ctx.alpha)
+        MapSet.member?(MissionGenerations.rollout_status(@namespace, @mission).ready, ctx.alpha)
       end)
 
       assert :sys.get_state(ctx.alpha_owner) == before
@@ -132,10 +132,14 @@ defmodule Cadence.Data.Runtime.MissionSupervisionTest do
       :sys.resume(ctx.beta_owner)
     end
 
-    await(fn -> Missions.rollout_status(@namespace, @mission).status == :applied end)
+    await(fn -> MissionGenerations.rollout_status(@namespace, @mission).status == :applied end)
 
     assert {:ok, %{generation: 2}} =
-             Missions.confirm_applied(@namespace, @mission, MissionRuntimeSpec.identity(next))
+             MissionGenerations.confirm_applied(
+               @namespace,
+               @mission,
+               MissionRuntimeSpec.identity(next)
+             )
   end
 
   test "a failed partition neither acknowledges the rollout nor stops its healthy peer", ctx do
@@ -144,7 +148,7 @@ defmodule Cadence.Data.Runtime.MissionSupervisionTest do
     request = :gen_server.send_request(ctx.coordinator, {:apply_spec, next})
 
     await(fn ->
-      MapSet.member?(Missions.rollout_status(@namespace, @mission).ready, ctx.alpha)
+      MapSet.member?(MissionGenerations.rollout_status(@namespace, @mission).ready, ctx.alpha)
     end)
 
     Process.exit(ctx.beta_owner, {:shutdown, :failed_partition})
@@ -155,7 +159,11 @@ defmodule Cadence.Data.Runtime.MissionSupervisionTest do
     assert Map.has_key?(failed, ctx.beta)
 
     assert {:error, {:generation_incomplete, 2, _}} =
-             Missions.confirm_applied(@namespace, @mission, MissionRuntimeSpec.identity(next))
+             MissionGenerations.confirm_applied(
+               @namespace,
+               @mission,
+               MissionRuntimeSpec.identity(next)
+             )
 
     assert {:ok, %{generation: 2}} = Runtime.partition_snapshot(@namespace, @mission, ctx.alpha)
 
@@ -164,7 +172,7 @@ defmodule Cadence.Data.Runtime.MissionSupervisionTest do
     end)
 
     before = :sys.get_state(ctx.alpha_owner)
-    assert {:ok, %{generation: 2}} = Missions.apply(@namespace, next)
+    assert {:ok, %{generation: 2}} = MissionGenerations.apply(@namespace, next)
     assert :sys.get_state(ctx.alpha_owner) == before
     assert {:ok, %{generation: 2}} = Runtime.partition_snapshot(@namespace, @mission, ctx.beta)
   end
@@ -175,7 +183,7 @@ defmodule Cadence.Data.Runtime.MissionSupervisionTest do
     request = :gen_server.send_request(ctx.coordinator, {:apply_spec, next})
 
     await(fn ->
-      MapSet.member?(Missions.rollout_status(@namespace, @mission).ready, ctx.alpha)
+      MapSet.member?(MissionGenerations.rollout_status(@namespace, @mission).ready, ctx.alpha)
     end)
 
     Process.exit(ctx.beta_owner, {:shutdown, :failed_partition})
@@ -187,13 +195,16 @@ defmodule Cadence.Data.Runtime.MissionSupervisionTest do
       PartitionOwner.lookup(@namespace, @mission, ctx.beta) == {:error, :partition_not_running}
     end)
 
-    assert {:error, {:stale_generation, 2}} = Missions.apply(@namespace, ctx.spec)
+    assert {:error, {:stale_generation, 2}} = MissionGenerations.apply(@namespace, ctx.spec)
 
     assert {:error, {:generation_conflict, 2}} =
-             Missions.apply(@namespace, %{next | runtime_basis_sha256: "conflicting-basis"})
+             MissionGenerations.apply(@namespace, %{
+               next
+               | runtime_basis_sha256: "conflicting-basis"
+             })
 
     newer = %{next | generation: 3, activation_id: "newer"}
-    assert {:ok, %{generation: 3}} = Missions.apply(@namespace, newer)
+    assert {:ok, %{generation: 3}} = MissionGenerations.apply(@namespace, newer)
     assert {:ok, %{generation: 3}} = Runtime.partition_snapshot(@namespace, @mission, ctx.alpha)
     assert {:ok, %{generation: 3}} = Runtime.partition_snapshot(@namespace, @mission, ctx.beta)
   end

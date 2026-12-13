@@ -4,8 +4,8 @@ defmodule Cadence.Data.Runtime.RealizedContactRuntime do
   use Supervisor
 
   alias Cadence.Data.ProcessNamespace
+  alias Cadence.Data.Runtime.Contracts.RealizedContactRuntimeSpec
   alias Cadence.Data.Runtime.MissionRuntime
-  alias Cadence.Data.Runtime.RealizedContactRuntimeSpec
 
   def start_link(%RealizedContactRuntimeSpec{} = realized_contact) do
     start_link([], realized_contact)

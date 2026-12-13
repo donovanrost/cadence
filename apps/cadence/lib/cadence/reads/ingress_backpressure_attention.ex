@@ -2,7 +2,7 @@ defmodule Cadence.Reads.IngressBackpressureAttention do
   @moduledoc """
   The `ingress_backpressure` source of the mission attention read (DECISIONS #83, ux U47), one
   item per downlink transport of a running contact, from `Cadence.Data.Runtime.IngressBackpressureMonitor`
-  (read through `Cadence.Data.Runtime.Ingress`):
+  (read through `Cadence.Data.Ingress`):
 
   - `journal_near_full`: the contact's ingest buffer (its journal) is at least 80% full. P1 at
     95% or while it is still rising during the pass; otherwise P2. It clears itself (resolved
@@ -28,7 +28,7 @@ defmodule Cadence.Reads.IngressBackpressureAttention do
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.Data.Runtime.Ingress, as: RuntimeIngress
+  alias Cadence.Data.Ingress, as: RuntimeIngress
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo

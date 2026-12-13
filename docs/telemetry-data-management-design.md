@@ -1142,9 +1142,9 @@ to the intended TSDB contract.
 
 ## 19. Cadence Modules Referenced
 
-`Cadence.Flight.Ingress.RawEvidence` · `Cadence.Data.Protocol.PacketRecord` ·
+`Cadence.Flight.Ingress.RawEvidence` · `Cadence.Data.Protocol.Contracts.PacketRecord` ·
 `Cadence.Data.Telemetry.Contracts.Sample` · `Cadence.Data.Telemetry.{CurrentValueStore,HistoryStore}` ·
 `Cadence.Platform.Persistence.Schemas.TelemetrySampleRow` ·
 `Cadence.Reads.TelemetryLatestValues` ·
-`Cadence.Data.Limits.Event` · `Cadence.Data.DerivedTelemetry.Contracts.Sample` ·
+`Cadence.Data.Limits.Contracts.Event` · `Cadence.Data.DerivedTelemetry.Contracts.Sample` ·
 `Cadence.Data.Replay`.

@@ -8,8 +8,8 @@ defmodule Cadence.Integration.ActivationVerticalSliceTest do
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.Missions.Reconciler
+  alias Cadence.Data.MissionGenerations, as: RuntimeMissions
   alias Cadence.Data.Runtime
-  alias Cadence.Data.Runtime.Missions, as: RuntimeMissions
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Governance

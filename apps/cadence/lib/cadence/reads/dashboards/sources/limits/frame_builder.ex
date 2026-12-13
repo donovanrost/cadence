@@ -6,7 +6,7 @@ defmodule Cadence.Reads.Dashboards.Sources.Limits.FrameBuilder do
   frame identity, axes, and field columns presented to dashboard consumers.
   """
 
-  alias Cadence.Data.Limits.{DefinitionInterval, Event}
+  alias Cadence.Data.Limits.Contracts.{DefinitionInterval, Event}
   alias Cadence.Reads.Dashboards.{Field, Frame, PlannedSourceRequest}
 
   @spec latest(PlannedSourceRequest.t(), binary(), Event.t() | nil, map()) :: Frame.t()

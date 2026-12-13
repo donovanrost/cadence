@@ -9,7 +9,8 @@ defmodule Cadence.Data.Runtime.Supervisor do
   alias Cadence.RootComposition
 
   alias Cadence.Data.ProcessNamespace
-  alias Cadence.Data.Runtime.{ProfileAcceptor, SessionQualification, SessionReadiness}
+  alias Cadence.Data.Runtime.Contracts.SessionQualification
+  alias Cadence.Data.Runtime.{ProfileAcceptor, SessionReadiness}
 
   alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Storage}
 

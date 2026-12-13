@@ -25,7 +25,8 @@ defmodule Cadence.Control.Commanding.TransportVerifierRaceTest do
 
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 
-  alias Cadence.Data.Runtime.{TransportCapabilityRecord, TransportRecords}
+  alias Cadence.Data.Runtime.Contracts.TransportCapabilityRecord
+  alias Cadence.Data.Runtime.TransportRecords
   alias Cadence.Data.Runtime.TransportRecords.TransportCapabilityRecordRow
   alias Cadence.Platform.Repo
   alias Ecto.Adapters.SQL.Sandbox

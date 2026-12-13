@@ -23,8 +23,8 @@ defmodule Cadence.Data.LimitsTest do
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Data.Limits
-  alias Cadence.Data.Limits.Definition, as: LimitDefinition
-  alias Cadence.Data.Limits.Facts, as: LimitFacts
+  alias Cadence.Data.Limits.Contracts.Definition, as: LimitDefinition
+  alias Cadence.Data.Limits.Contracts.Facts, as: LimitFacts
   alias Cadence.Data.Limits.Store
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.EventBus
@@ -171,7 +171,7 @@ defmodule Cadence.Data.LimitsTest do
       for _index <- 1..2 do
         assert_receive {:"$gen_cast",
                         {:cadence_fact, {:cadence, :limits, :facts},
-                         %Cadence.Data.Limits.Event{} = event}}
+                         %Cadence.Data.Limits.Contracts.Event{} = event}}
 
         event
       end

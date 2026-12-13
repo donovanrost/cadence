@@ -6,7 +6,7 @@ defmodule Cadence.Data.Protocol.RecordArchiveTest do
   alias Cadence.Data.Protocol.RecordArchive
   alias Cadence.Data.Protocol.RecordArchive.{FileSystem, Postgres}
   alias Cadence.Data.Protocol.RecordArchive.FileSystem.Writer
-  alias Cadence.Data.Replay.Scope
+  alias Cadence.Data.Replay.Contracts.Scope
   alias Cadence.Flight.Ingress.RawEvidence
 
   @instance_name Cadence.Data.Protocol.RecordArchiveTest.Writer

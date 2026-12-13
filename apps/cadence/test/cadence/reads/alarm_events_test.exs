@@ -11,7 +11,7 @@ defmodule Cadence.Reads.AlarmEventsTest do
 
   import Cadence.TestSupport.SemanticTransitionFixtures
 
-  alias Cadence.Data.Limits.Event
+  alias Cadence.Data.Limits.Contracts.Event
   alias Cadence.Data.Semantics.Observations
   alias Cadence.Reads.AlarmEvents
   alias Cadence.Reads.Limits, as: LimitReads

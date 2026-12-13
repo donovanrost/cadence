@@ -34,7 +34,7 @@ roots or nodes, the provider policy must enforce external exclusivity.
 
 `RootComposition.new!/1` and `from_application/1` accept an explicit
 `uplink_session_policy` module dependency, captured at root startup. The default
-`Cadence.Data.Runtime.SessionQualification` supports no provider. This dependency is
+`Cadence.Data.Runtime.Contracts.SessionQualification` supports no provider. This dependency is
 trusted runtime code, not a request parameter or an operator risk-acceptance
 switch. There is no HTTP route or generic ready flag.
 

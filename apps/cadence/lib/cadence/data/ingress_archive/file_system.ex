@@ -24,7 +24,7 @@ defmodule Cadence.Data.IngressArchive.FileSystem do
     as: IngressArchiveEvidenceEntryRow
 
   alias Cadence.Data.IngressArchive.FileSystem.Writer
-  alias Cadence.Data.Replay.Scope
+  alias Cadence.Data.Replay.Contracts.Scope
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.OrganizationScope
   alias Cadence.Platform.Repo

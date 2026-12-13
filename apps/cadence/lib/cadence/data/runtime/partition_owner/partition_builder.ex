@@ -11,10 +11,11 @@ defmodule Cadence.Data.Runtime.PartitionOwner.PartitionBuilder do
     ActionExecutor,
     ActivationContext,
     CapabilityRegistry,
-    MissionRuntimeSpec,
     PartitionKey,
     TimerService
   }
+
+  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
 
   alias Cadence.Data.Runtime.PartitionOwner.RuntimeRecords
 

@@ -13,7 +13,8 @@ defmodule Cadence.Data.Capabilities.TransportExtensions.UplinkGateway do
 
   alias Cadence.Capability.Definitions.UplinkGateway, as: Definition
   alias Cadence.Capability.TransportExtensions.UplinkGateway.Configuration
-  alias Cadence.Data.ActionRequests.{CancelTimer, ProviderRequest, ScheduleTimer, UplinkRequest}
+  alias Cadence.Data.ActionRequests.{CancelTimer, ProviderRequest, ScheduleTimer}
+  alias Cadence.Data.ActionRequests.Contracts.UplinkRequest
   alias Cadence.Data.Capabilities.TransportExtensions.UplinkGateway.Checkpoint
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SpacePacket

@@ -13,10 +13,11 @@ defmodule Cadence.Reads.AlarmListScaleTest do
   @moduletag :scale
   @moduletag timeout: 900_000
 
-  alias Cadence.Data.Semantics.AlarmLevel
-  alias Cadence.Data.Semantics.Observations.{AlarmPage, LatestAlarmStateRow}
+  alias Cadence.Data.Semantics.Contracts.AlarmLevel
+  alias Cadence.Data.Semantics.Observations.LatestAlarmStateRow
   alias Cadence.Platform.JsonDocument
   alias Cadence.Reads.AlarmList
+  alias Cadence.Reads.AlarmList.StatePage
 
   @org "org-alarm-scale"
   @mission "mission-alarm-scale"
@@ -115,7 +116,7 @@ defmodule Cadence.Reads.AlarmListScaleTest do
       )
       |> Repo.one()
 
-    row |> AlarmPage.key() |> :erlang.term_to_binary() |> Base.url_encode64(padding: false)
+    row |> StatePage.key() |> :erlang.term_to_binary() |> Base.url_encode64(padding: false)
   end
 
   defp state_clause("active") do
@@ -139,9 +140,9 @@ defmodule Cadence.Reads.AlarmListScaleTest do
   # Where a first page's time goes: the page's rows, the count over the same WHERE, the summary.
   defp breakdown(label, filters) do
     parts = [
-      rows: fn -> AlarmPage.rows(@org, @mission, filters, nil, 100) end,
-      count: fn -> AlarmPage.count(@org, @mission, filters) end,
-      summary: fn -> AlarmPage.summary(@org, @mission) end
+      rows: fn -> StatePage.rows(@org, @mission, filters, nil, 100) end,
+      count: fn -> StatePage.count(@org, @mission, filters) end,
+      summary: fn -> StatePage.summary(@org, @mission) end
     ]
 
     timings =

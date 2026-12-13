@@ -1,6 +1,6 @@
 defmodule Cadence.Data.Protocol.Contracts.UpdateScidRoutes do
   @moduledoc """
-  The command control sends data (`Cadence.Data.Runtime.Missions.update_scid_routes/2`) to hand a
+  The command control sends data (`Cadence.Data.MissionGenerations.update_scid_routes/2`) to hand a
   mission a newer `ScidRoutesBasis`. Idempotent: the same basis again, or an older one, changes
   nothing.
   """

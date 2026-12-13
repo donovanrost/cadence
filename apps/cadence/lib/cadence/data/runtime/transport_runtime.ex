@@ -8,7 +8,8 @@ defmodule Cadence.Data.Runtime.TransportRuntime do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Capability.Descriptor
-  alias Cadence.Data.ActionRequests.{CancelTimer, ProviderRequest, ScheduleTimer, UplinkRequest}
+  alias Cadence.Data.ActionRequests.{CancelTimer, ProviderRequest, ScheduleTimer}
+  alias Cadence.Data.ActionRequests.Contracts.UplinkRequest
   alias Cadence.Data.Capabilities.{ExecutionContext, ExecutionResult}
 
   alias Cadence.Data.Contacts.Contracts.{
@@ -31,10 +32,13 @@ defmodule Cadence.Data.Runtime.TransportRuntime do
     ProtocolCheckpoint,
     SessionReadiness,
     TimerService,
+    TransportRecords,
+    TransportSession
+  }
+
+  alias Cadence.Data.Runtime.Contracts.{
     TransportActionRequest,
     TransportCapabilityRecord,
-    TransportRecords,
-    TransportSession,
     TransportTimerEvent
   }
 

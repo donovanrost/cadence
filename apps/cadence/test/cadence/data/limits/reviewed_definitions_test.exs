@@ -2,7 +2,8 @@ defmodule Cadence.Data.Limits.ReviewedDefinitionsTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Data.Limits
-  alias Cadence.Data.Limits.{Definition, DefinitionLifecycle, Facts}
+  alias Cadence.Data.Limits.Contracts.{Definition, Facts}
+  alias Cadence.Data.Limits.DefinitionLifecycle
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.OperationalEvents
   alias Ecto.Adapters.SQL

@@ -11,7 +11,8 @@ defmodule Cadence.Data.Runtime.TransportRecords.Send do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Data.ActionRequests.ProviderRequest
-  alias Cadence.Data.Runtime.{SessionReadiness, TransportActionRequest}
+  alias Cadence.Data.Runtime.Contracts.TransportActionRequest
+  alias Cadence.Data.Runtime.SessionReadiness
   alias Cadence.Data.Runtime.TransportRecords.TransportActionRequestRow
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.JsonDocument

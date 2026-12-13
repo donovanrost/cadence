@@ -5,7 +5,7 @@ defmodule Cadence.Data.Limits.LimitDefinitionLifecycleEventRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Data.Limits.DefinitionLifecycleEvent
+  alias Cadence.Data.Limits.Contracts.DefinitionLifecycleEvent
   alias Cadence.Platform.JsonDocument
 
   @primary_key {:limit_definition_lifecycle_event_id, :string, autogenerate: false}

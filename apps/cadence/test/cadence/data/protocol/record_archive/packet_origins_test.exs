@@ -9,7 +9,8 @@ defmodule Cadence.Data.Protocol.RecordArchive.PacketOriginsTest do
   @moduletag :tmp_dir
 
   alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.Data.Protocol.{Origin, PacketRecord, RecordArchive}
+  alias Cadence.Data.Protocol.Contracts.{Origin, PacketRecord}
+  alias Cadence.Data.Protocol.RecordArchive
   alias Cadence.Data.Protocol.RecordArchive.FileSystem
   alias Cadence.Data.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Flight.Ingress.RawEvidence

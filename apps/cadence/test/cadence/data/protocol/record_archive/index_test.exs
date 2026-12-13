@@ -4,10 +4,11 @@ defmodule Cadence.Data.Protocol.RecordArchive.IndexTest do
 
   import Ecto.Query
 
-  alias Cadence.Data.Protocol.{PacketRecord, RecordArchive, TransferFrameRecord}
+  alias Cadence.Data.Protocol.Contracts.{PacketRecord, TransferFrameRecord}
+  alias Cadence.Data.Protocol.RecordArchive
   alias Cadence.Data.Protocol.RecordArchive.FileSystem
   alias Cadence.Data.Protocol.RecordArchive.FileSystem.{IdentityRow, Index, SegmentRow}
-  alias Cadence.Data.Replay.Scope
+  alias Cadence.Data.Replay.Contracts.Scope
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.Repo
 

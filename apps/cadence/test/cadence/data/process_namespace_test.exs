@@ -11,9 +11,9 @@ defmodule Cadence.Data.ProcessNamespaceTest do
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.CapabilityRegistry
+  alias Cadence.Data.Runtime.Contracts.RealizedContactRuntimeSpec
   alias Cadence.Data.Runtime.MissionCoordinator
   alias Cadence.Data.Runtime.MissionRuntime
-  alias Cadence.Data.Runtime.RealizedContactRuntimeSpec
   alias Cadence.Data.Runtime.Supervisor, as: RuntimeSupervisor
 
   @mission_id "shared-mission"

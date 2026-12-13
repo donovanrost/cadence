@@ -18,10 +18,10 @@ defmodule Cadence.Control.Missions.Reconciler do
   alias Cadence.Control.ModelPromotion
   alias Cadence.Control.ProcessNamespace
   alias Cadence.Control.ScidRoutes.Reconciler, as: ScidRoutesReconciler
+  alias Cadence.Data.MissionGenerations, as: RuntimeMissions
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
-  alias Cadence.Data.Runtime.GenerationApplied
-  alias Cadence.Data.Runtime.MissionRuntimeSpec
-  alias Cadence.Data.Runtime.Missions, as: RuntimeMissions
+  alias Cadence.Data.Runtime.Contracts.GenerationApplied
+  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
   alias Cadence.Data.Semantics.Observations
   alias Cadence.Management.Governance
   alias Cadence.Management.MissionModels

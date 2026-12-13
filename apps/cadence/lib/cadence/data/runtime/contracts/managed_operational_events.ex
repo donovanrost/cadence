@@ -10,7 +10,12 @@ defmodule Cadence.Data.Runtime.Contracts.ManagedOperationalEvents do
 
   import Cadence.Platform.OperationalEvents.Contracts.Fields
 
-  alias Cadence.Data.Runtime.{ManagedActionRequest, ManagedCapabilityRecord, ManagedTimerEvent}
+  alias Cadence.Data.Runtime.Contracts.{
+    ManagedActionRequest,
+    ManagedCapabilityRecord,
+    ManagedTimerEvent
+  }
+
   alias Cadence.Platform.OperationalEvents.Contracts.Event
 
   @impl true

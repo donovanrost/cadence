@@ -12,7 +12,7 @@ defmodule Cadence.Reads.Dashboards.EngineFrameResolutionTest do
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  alias Cadence.Data.Limits.Event
+  alias Cadence.Data.Limits.Contracts.Event
   alias Cadence.Data.Telemetry.Contracts.Sample
 
   test "resolves latest telemetry value tiles into placement frames" do

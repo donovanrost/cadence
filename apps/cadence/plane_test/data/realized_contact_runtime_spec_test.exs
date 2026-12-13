@@ -1,8 +1,8 @@
-defmodule Cadence.Data.Runtime.RealizedContactRuntimeSpecTest do
+defmodule Cadence.Data.Runtime.Contracts.RealizedContactRuntimeSpecTest do
   use ExUnit.Case, async: false
 
-  alias Cadence.Data.Runtime.Contacts, as: RuntimeContacts
-  alias Cadence.Data.Runtime.RealizedContactRuntimeSpec
+  alias Cadence.Data.Contacts, as: RuntimeContacts
+  alias Cadence.Data.Runtime.Contracts.RealizedContactRuntimeSpec
 
   test "starts an exact realized Contact spec without Control or Repo" do
     assert Process.whereis(Cadence.Control.Supervisor) == nil

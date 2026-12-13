@@ -9,8 +9,9 @@ defmodule Cadence.Control.Missions.ReconcilerTest do
   alias Cadence.Control.ActivationGenerations.ActiveBindingSetRow
   alias Cadence.Control.Missions.{Reconciler, RuntimeStatus}
   alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow}
+  alias Cadence.Data.MissionGenerations
   alias Cadence.Data.Runtime
-  alias Cadence.Data.Runtime.{MissionRuntimeSpec, Missions}
+  alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
   alias Cadence.Data.Semantics.Observations
   alias Cadence.Data.Semantics.Observations.LatestAlarmStateRow
   alias Cadence.ExtensionCatalog
@@ -60,7 +61,7 @@ defmodule Cadence.Control.Missions.ReconcilerTest do
              )
 
     assert {:ok, %{generation: 1}} = Reconciler.reconcile(mission)
-    assert {:ok, spec} = Missions.applied_spec(mission)
+    assert {:ok, spec} = MissionGenerations.applied_spec(mission)
     assert spec.binding_set_content_sha256 == MissionRuntimeSpec.content_sha256(bindings)
 
     # The old expansion of the set as it was written, not of the stored read-back.
@@ -103,7 +104,7 @@ defmodule Cadence.Control.Missions.ReconcilerTest do
     assert %{last_error: :binding_set_members_mismatch} =
              Reconciler.snapshot(mission)
 
-    refute match?({:ok, _}, Missions.applied_spec(mission))
+    refute match?({:ok, _}, MissionGenerations.applied_spec(mission))
     assert bindings.mission_id == mission
   end
 
@@ -118,7 +119,7 @@ defmodule Cadence.Control.Missions.ReconcilerTest do
     assert_receive {:query, "mission_active_binding_sets", _}
     assert_receive {:query, "mission_active_binding_sets", full_sql}
     assert full_sql =~ "metadata"
-    assert {:ok, %{generation: 1}} = Missions.applied_spec(mission)
+    assert {:ok, %{generation: 1}} = MissionGenerations.applied_spec(mission)
   end
 
   test "a new durable generation materializes and applies before it can be reused" do
@@ -170,9 +171,9 @@ defmodule Cadence.Control.Missions.ReconcilerTest do
   test "a different live runtime basis cannot be acknowledged from the cached observation" do
     %{mission: mission} = fixture()
     assert {:ok, _} = Reconciler.reconcile(mission)
-    assert {:ok, spec} = Missions.applied_spec(mission)
+    assert {:ok, spec} = MissionGenerations.applied_spec(mission)
     assert :ok = Runtime.stop_mission(mission)
-    assert {:ok, _} = Missions.apply(%{spec | runtime_basis_sha256: "different"})
+    assert {:ok, _} = MissionGenerations.apply(%{spec | runtime_basis_sha256: "different"})
     assert {:error, {:generation_conflict, 1}} = Reconciler.reconcile(mission)
   end
 
@@ -228,7 +229,7 @@ defmodule Cadence.Control.Missions.ReconcilerTest do
   test "the fleet guard covers every distinct source model without changing runtime hashes" do
     %{mission: mission} = fixture(registered?: true)
     assert {:ok, _} = Reconciler.reconcile(mission)
-    assert {:ok, spec} = Missions.applied_spec(mission)
+    assert {:ok, spec} = MissionGenerations.applied_spec(mission)
 
     first = %{
       mission_model_revision_id: spec.mission_model_revision_id,
