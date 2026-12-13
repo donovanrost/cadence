@@ -4,10 +4,13 @@ defmodule Cadence.Platform.Architecture.ConfigInversion do
   value that a lower layer reads with `Application.get_env(:cadence, :key)` hides a dependency
   from the compiler. It is allowed only as a documented inversion:
 
-    * the reader's layer owns a behaviour (a module with `@callback`s) whose `@moduledoc` carries
-      the exact line `Inversion (DEC-SP-4): config :cadence, :<key>`;
-    * the configured module implements that behaviour (`@behaviour`);
-    * one layer reads the key: a key read by two layers needing the inversion is a finding.
+    * the reader's layer, or Platform (which every layer may use, so a key two layers read has one
+      shared port), owns a behaviour (a module with `@callback`s) whose `@moduledoc` carries the
+      exact line `Inversion (DEC-SP-4): config :cadence, :<key>`.
+
+  A key read by two layers needs a Platform behaviour; each layer's own behaviour covers only its
+  own readers. The behaviour is a documented port: the check does not require every configured
+  module to declare `@behaviour` (dispatch is by function name, and a module may serve several keys).
 
   The reader names only the behaviour (the direction and surface rules already fail a file that
   references the implementation). The check applies to a key only when the configured module's
@@ -22,7 +25,7 @@ defmodule Cadence.Platform.Architecture.ConfigInversion do
 
   @readers ~w(get_env fetch_env fetch_env! compile_env compile_env!)a
 
-  @type described :: %{doc: String.t() | nil, callbacks?: boolean(), behaviours: [String.t()]}
+  @type described :: %{doc: String.t() | nil, callbacks?: boolean()}
 
   @doc "`key => [module names]` from the `config :cadence` calls of config source files."
   @spec config_values([String.t()]) :: %{atom() => [String.t()]}
@@ -94,43 +97,24 @@ defmodule Cadence.Platform.Architecture.ConfigInversion do
           not Layer.allowed?(file.layer, impl.layer),
           do: {file, key, impl}
 
-    layers_by_key =
-      violations |> Enum.group_by(&elem(&1, 1), fn {file, _, _} -> file.layer end)
-
     Enum.flat_map(violations, fn {file, key, impl} ->
-      problem(file, key, impl, files, describe, Enum.uniq(layers_by_key[key]))
+      problem(file, key, impl, files, describe)
     end)
   end
 
-  defp problem(file, key, impl, files, describe, layers) do
-    cond do
-      length(layers) > 1 ->
-        [
-          finding(
-            file,
-            impl,
-            key,
-            "read by #{length(layers)} layers; one layer owns the behaviour"
-          )
-        ]
-
-      behaviour = find_behaviour(file.layer, key, files, describe) ->
-        if behaviour.module in (describe.(impl.module) || %{behaviours: []}).behaviours,
-          do: [],
-          else: [
-            finding(file, impl, key, "#{impl.module} does not implement #{behaviour.module}")
-          ]
-
-      true ->
-        [
-          finding(
-            file,
-            impl,
-            key,
-            "#{file.layer} reads a #{impl.layer} module through config; add a #{file.layer} " <>
-              "behaviour whose moduledoc has `#{marker(key)}`"
-          )
-        ]
+  defp problem(file, key, impl, files, describe) do
+    if find_behaviour(file.layer, key, files, describe) do
+      []
+    else
+      [
+        finding(
+          file,
+          impl,
+          key,
+          "#{file.layer} reads a #{impl.layer} module through config; add a #{file.layer} or " <>
+            "platform behaviour whose moduledoc has `#{marker(key)}`"
+        )
+      ]
     end
   end
 
@@ -138,7 +122,7 @@ defmodule Cadence.Platform.Architecture.ConfigInversion do
     marker = Regex.compile!("^\\s*" <> Regex.escape(marker(key)) <> "\\b", "m")
 
     Enum.find(files, fn candidate ->
-      candidate.layer == layer and candidate.module != nil and
+      candidate.layer in [layer, :platform] and candidate.module != nil and
         match?(%{doc: doc, callbacks?: true} when is_binary(doc), describe.(candidate.module)) and
         Regex.match?(marker, describe.(candidate.module).doc)
     end)
@@ -173,7 +157,7 @@ defmodule Cadence.Platform.Architecture.ConfigInversion do
     end
   end
 
-  @doc "Describes a compiled module: its moduledoc, whether it declares callbacks, its behaviours."
+  @doc "Describes a compiled module: its moduledoc, and whether it declares callbacks."
   @spec describe(String.t()) :: described() | nil
   def describe(name) do
     module = Module.concat([name])
@@ -183,13 +167,7 @@ defmodule Cadence.Platform.Architecture.ConfigInversion do
         doc: moduledoc(module),
         callbacks?:
           function_exported?(module, :behaviour_info, 1) and
-            module.behaviour_info(:callbacks) != [],
-        behaviours:
-          :attributes
-          |> module.module_info()
-          |> Keyword.get_values(:behaviour)
-          |> List.flatten()
-          |> Enum.map(&inspect/1)
+            module.behaviour_info(:callbacks) != []
       }
     end
   end

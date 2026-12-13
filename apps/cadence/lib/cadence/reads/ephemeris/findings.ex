@@ -19,7 +19,7 @@ defmodule Cadence.Reads.Ephemeris.Findings do
   """
 
   import Cadence.Platform.Params, only: [empty_string_to_nil: 1]
-  alias Cadence.Control.Ephemeris
+  alias Cadence.Reads.Ephemeris.Pairs
   alias Cadence.Platform.Repo
 
   @causes ~w(norad_id_missing failed not_ready)
@@ -50,7 +50,7 @@ defmodule Cadence.Reads.Ephemeris.Findings do
   @spec groups(binary(), binary()) :: [group()]
   def groups(organization_id, mission_id) do
     sql =
-      Ephemeris.pairs_sql(:mission) <>
+      Pairs.pairs_sql(:mission) <>
         """
         SELECT provider_id, bucket, #{reason_sql()} AS reason, count(*),
           (array_agg(spacecraft_id ORDER BY spacecraft_id))[1:#{@sample}],
@@ -97,7 +97,7 @@ defmodule Cadence.Reads.Ephemeris.Findings do
     limit = opts |> Keyword.get(:limit, 50) |> max(1) |> min(@max_limit)
 
     sql =
-      Ephemeris.pairs_sql(:mission) <>
+      Pairs.pairs_sql(:mission) <>
         """
         SELECT spacecraft_id, #{reason_sql()}, state_attempts, state_next_retry_at,
           state_outcome_since

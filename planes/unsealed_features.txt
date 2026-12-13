@@ -1,1 +1,42 @@
-# placeholder
+# Plane and Platform features not yet held to ADR-025 section 4 (top module plus Contracts.*).
+# One Layer.Feature per line. A seal node (Z1-S*) deletes its features' lines; a listed feature
+# with no surface edge left fails the architecture check, so a line never outlives its work.
+# Reads features are never subject to the surface rule. Z1z deletes this file.
+Control.ActivationExecution
+Control.Commanding
+Control.Contacts
+Control.UplinkReadiness
+Data.ActionRequests
+Data.Alarms
+Data.DerivedTelemetry
+Data.Dispatch
+Data.IngressJournal
+Data.Limits
+Data.Protocol
+Data.Replay
+Data.Runtime
+Data.Semantics
+Data.Telemetry
+Management.Applications
+Management.Catalog
+Management.Comms
+Management.Configuration
+Management.ContactPlanning
+Management.Extensions
+Management.Governance
+Management.MissionModels
+Management.SourceEndpoints
+Management.Spacecraft
+Management.SpacecraftTypes
+Platform.Accounts
+Platform.Administration
+Platform.Auth
+Platform.Jobs
+Platform.Listing
+Platform.Missions
+Platform.Notifications
+Platform.Observability
+Platform.Organizations
+Platform.Persistence
+Platform.Secrets
+Platform.SegmentArchive

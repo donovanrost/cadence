@@ -18,6 +18,8 @@ defmodule Cadence.Platform.OperationalEvents.Contracts.Vocabulary do
       `keep_newest_per_subject?` keeps the newest event of each subject with no age limit.
 
   Only `kinds/0` is required.
+
+  Inversion (DEC-SP-4): config :cadence, :operational_event_vocabularies
   """
 
   @type kind_spec :: %{kind: atom(), retention: atom()}

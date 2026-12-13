@@ -1,5 +1,10 @@
 defmodule Cadence.Platform.Secrets.Backend do
-  @moduledoc "Capability-based contract for ephemeral secret backends."
+  @moduledoc """
+  Capability-based contract for ephemeral secret backends. Platform reads the backend and the
+  material resolver the composition configures for data source credentials; it names neither.
+
+  Inversion (DEC-SP-4): config :cadence, :data_source_credentials
+  """
 
   @type capability :: :resolve | :create | :rotate | :revoke
   @type descriptor :: struct() | map()
