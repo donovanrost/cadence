@@ -45,7 +45,7 @@ worktrees, merges, reviews the ◆ gates and triages milestones.
 - **Milestones.**
   - **MS1** follows the foundations. The full local gate runs, then CI is dispatched on the pushed
     integration branch, with the user's OK before the first push.
-  - **MS2** ends stage 1 (after Z2 and T1), with the same steps plus the browser e2e.
+  - **MS2** ends stage 1 (after Z1z, Z2b and T1), with the same steps plus the browser e2e.
   - **MS3** ends stage 2, with the same steps as MS2.
   - Failures go to BUGS.md; a BF-n node is scheduled when a fix is worthwhile.
 - **Done.** After MS3, X1 deletes `planes/`. The landing decision is the user's.
@@ -77,7 +77,7 @@ flowchart TD
     B0{{B0 dashboards design ◆}}; B1[B1 definitions → mgmt]; B2[B2 telemetry query → data]; B3[B3 frames → reads]
   end
   subgraph P5x[Finish]
-    Z1[[Z1 strict checker ■]]; Z2[Z2 docs]; T1[T1 per-layer suites + boot isolation]; MS2([MS2 milestone])
+    Z1a[Z1a strict checker]; ZS[Z1-S1..S9 seal nodes]; Z1c[Z1c composition ports]; Z1z[[Z1z close ■]]; Z2[Z2 docs]; Z2b[Z2b docs touch-up]; T1[T1 per-layer suites + boot isolation]; MS2([MS2 milestone])
   end
   subgraph S2x[Stage 2 · apps and database]
     S0{{S0 stage 2 design ◆}}; DB[[DB per-layer schemas + squashed migrations ■]]
@@ -94,8 +94,9 @@ flowchart TD
   D1 & D2 & M1 & M2 & R1 --> C1 & C2 & C3 & C4 & C5 & C7
   SP1 --> C2
   R1 --> B0; L2d --> B0; B0 --> B1 & B2; D1 --> B2; B1 & B2 --> B3
-  C1 & C2 & C3 & C4 & C5 & C7 & B3 & SP1 & SP2 --> Z1
-  Z1 --> Z2 & T1; Z2 & T1 --> MS2
+  C1 & C2 & C3 & C4 & C5 & C7 & B3 & SP1 & SP2 --> Z1a & Z2 & T1
+  Z1a --> ZS & Z1c; ZS & Z1c --> Z1z
+  Z1z & Z2 & T1 --> Z2b; Z1z & Z2b & T1 --> MS2
   MS2 --> S0 --> DB --> AP --> AD --> AM --> AC --> AR --> AZ --> MS3 --> X1
 ```
 
@@ -349,28 +350,68 @@ gets a top module plus `Contracts.*`. Existing facades for the feature in `manag
 
 ### Finish
 
-**Z1 ◆ Strict checker and sealing plan** · M (design) · deps: all C, B3, SP1, SP2, BF-1
-- Redefined 2026-12-13 (DEC-ORCH-16). With every C node merged and the wrong-way baseline empty, 776
-  cross-layer references still reach feature internals. The design measures them per feature and
-  splits the remaining work into nodes: Z1a (the strict checker items below) and one or more seal
-  nodes (Z1-S*), each owning a set of features.
-- Inputs the nodes deferred here:
-  - sealing `Control.Commanding`, `Control.Contacts` and `Management.ContactPlanning` (DEC-C1-5,
-    DEC-C2-*, DEC-C3-4, DEC-C5-3);
-  - a shared attention-source behaviour, so `ActivationExecution` and `UplinkReadiness` can seal
-    (DEC-C5);
-  - tenancy `Contracts` (DEC-PF2);
-  - the config-key inversions (`:configuration_generation`, DEC-C5-4; DEC-SP-4 rules);
-  - composition references from planes (DEC-ORCH-9);
-  - `Reads.DataSources` and `Management.Dashboards.Documents` delegate leftovers;
-  - the `Reads.Supervisor` compatibility options.
-- The strict-checker items (Z1a):
-- Delete the MAP fallback, the old context ledger and the empty baseline.
-- Assert zero unclassified modules and zero wrong-way edges.
-- Delete any `plane_boundary.ex` lists left over.
-- Add a check for raw-SQL string-table joins across layers (DEC-ORCH-13.5).
-- Enforce the inversion rules of DEC-SP-4: a data-owned behaviour, the data call site names only the
-  behaviour, a config key may hold a module only if the behaviour documents it (DEC-ORCH-13.4).
+**Z1 ◆ Strict checker and sealing plan** · M (design, DONE) · deps: all C, B3, SP1, SP2, BF-1
+- Design: `planes/nodes/Z1-design.md` (DEC-ORCH-17). Replaced by the nodes below. The measuring script
+  is `planes/scripts/Z1/unsealed.exs` (776 plane edges, 716 Platform edges). Every seal node runs it
+  before and after and pastes both totals into its report.
+- Common rules for the seal nodes (S1-S9): triage table first (`planes/nodes/<node>-triage.tsv`, one
+  row per outside-referenced sink module with its shape: Contracts, top module, Reads, re-home); moves
+  through the move tool; tests move with their modules; no function-body edits except forwards and
+  moves; remove the node's features from `planes/unsealed_features.txt`; gate green. No `Queries.*`
+  surface without the orchestrator's approval (DEC-ORCH-17.1).
+- Waves (3 at once): 1 Z1a, S1, S5 design; 2 S2, S3, S6; 3 S4, S7, S8; 4 S5, S9, Z1c; 5 Z1z alone.
+
+**Z1a Strict checker** · M · deps: none (design section 4)
+- Delete `PlaneMap` and `planes/MAP.tsv`, `LegacyContext`, `LegacyRowLedger`, `Baseline` and its file,
+  `DashboardBoundary`, the "disagrees" count; replace `sealed_features.txt` with the shrinking
+  `planes/unsealed_features.txt`, seeded with every plane and Platform feature that has a surface edge;
+  a listed feature with no surface edge fails.
+- Add the raw-SQL string-table check, the config-inversion check (DEC-SP-4; adds the management-owned
+  `GenerationBuilder` behaviour for `:configuration_generation`) and fix its two real findings
+  (`Control.Ephemeris` SQL, `ProviderDeliveryCredentials` reading `mission_providers`). Keep the gate
+  summary line shape. Update AGENT_GUIDE rule 3 and this file's baseline text.
+
+**Z1-S1 Platform surface** · M (mechanical) · deps: Z1a (716 edges)
+- Persistence helpers to one-module features, `Auth.Scope` to `Auth.Contracts.Scope`, `Platform.Policy`,
+  `ActorRef` to `Accounts.Contracts`, Accounts, Secrets, SegmentArchive, Administration, Jobs, Listing,
+  Missions, Observability, Organizations, Notifications (design 3.5).
+
+**Z1-S2 Fleet configuration** · L · deps: Z1a, S1 (217 edges)
+- `Management.{Comms, Spacecraft, SpacecraftTypes}`; `StationRefs` to Reads; the Ephemeris routing read.
+
+**Z1-S3 Catalog and models** · M · deps: Z1a, S1 (93)
+- `Management.{Catalog, MissionModels, Governance}`.
+
+**Z1-S4 Applications and configuration** · M · deps: Z1a, S1, S3 (91)
+- `Management.{Applications, Configuration, Extensions, SourceEndpoints}`; `ConsoleContext` to Reads.
+
+**Z1-S5 ◆ ContactPlanning** · L (design M) · deps: Z1a, S2 (101)
+- First deliverable `planes/nodes/Z1-S5-design.md`, then stop for review (the re-home list, the
+  `PlanningBasis` fields, the top module). Direction approved as a hypothesis: run lifecycle to
+  `Control.ContactPlanning`, one `PlanningBasis`. Approval and grant authorization must not change.
+
+**Z1-S6 Contacts and attention** · L · deps: Z1a, S1 (84)
+- `Control.{Contacts, UplinkReadiness}` and the `ActivationExecution` attention source; attention
+  sources move to Reads, two are split (design 3.4, 3.5).
+
+**Z1-S7 Commanding** · M · deps: Z1a, S6 (34)
+- Group workflows to the top module, group screen reads to Reads, `ExpiredGroupAttention`.
+
+**Z1-S8 Telemetry** · M · deps: Z1a, S1 (64)
+- `Data.{Telemetry, DerivedTelemetry}`: point reads into `Data.TelemetryQuery`, Contracts for samples and facts.
+
+**Z1-S9 Rest of Data** · M · deps: Z1a, S8 (92)
+- `Data.{Runtime, Limits, Semantics, Alarms, Protocol, Replay, Dispatch, ActionRequests, IngressJournal}`;
+  runtime spec types to `Data.Runtime.Contracts`.
+
+**Z1c Composition ports** · S · deps: Z1a, S1 (23 references)
+- `Platform.ExtensionPorts` behaviour, config key `:extension_ports` implemented by `ExtensionCatalog`
+  (documented inversion line); replace the layers' `ExtensionCatalog` references (DEC-ORCH-17.6).
+
+**Z1z Close** · S ■ · deps: S1-S9, Z1c
+- Delete `unsealed_features.txt` and its loader; turn on `composition_reference` (only
+  `RootComposition` allowed); the surface rule now applies to every plane and Platform feature (Reads
+  never a sink); final full local gate.
 
 **T1 Per-layer suites and boot isolation** · M · deps: all C, BF-1 (DEC-ORCH-16)
 - ADR-015 §14 for the new layers.
@@ -394,7 +435,15 @@ gets a top module plus `Contracts.*`. Existing facades for the feature in `manag
 - ADR-025 §1: reword "the dashboard telemetry query engine" (Data) to the telemetry series query
   (`Data.TelemetryQuery`); the dashboard engine and sources are Reads (DEC-ORCH-12).
 
-**MS2 milestone** · deps: Z2, T1. The full local gate, CI on the pushed integration branch, and
+**Z2b Docs touch-up** · S · deps: Z1z, T1
+- The "Post-Z1 touch-up" list in `planes/nodes/Z2.md`: context policy and ADR-025 section 4 (surface
+  rule covers every feature; drop the 776 figure and sealed-list wording; add the Reads-is-not-a-sink
+  sentence, DEC-ORCH-17.2, and the string-table rule), delete the "transitional pieces" paragraph and
+  the ADR Follow-ups bullet for Z1, flip "public-surface rule covers every feature" and "each plane's
+  tests run alone" in the target doc, a "Running a layer's tests" paragraph in the developer guide,
+  CLAUDE.md code-quality commands. The stale historical names stay.
+
+**MS2 milestone** · deps: Z1z, Z2b, T1. The full local gate, CI on the pushed integration branch, and
 the browser e2e. Stage 1 is complete here; the user may choose to land it before stage 2 starts.
 
 ### Stage 2: apps and database
