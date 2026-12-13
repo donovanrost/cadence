@@ -17,7 +17,6 @@ defmodule Cadence.Contacts.ProviderBooking do
   }
 
   alias Cadence.Control.Providers, as: ProviderControl
-  alias Cadence.GroundNetworks
 
   alias Cadence.GroundNetworks.{
     CredentialResolver,
@@ -96,7 +95,7 @@ defmodule Cadence.Contacts.ProviderBooking do
              Keyword.take(opts, [:expected_cancel_evidence])
            ),
          {:ok, provider} <-
-           GroundNetworks.fetch_provider_version(
+           Cadence.GroundNetworks.MissionProviders.fetch_provider_version(
              organization_id,
              mission_id,
              reservation.provider_id,
@@ -450,7 +449,7 @@ defmodule Cadence.Contacts.ProviderBooking do
 
   defp fetch_provider(organization_id, mission_id, provider_id, version)
        when is_integer(version) and version > 0 do
-    GroundNetworks.fetch_provider_version(
+    Cadence.GroundNetworks.MissionProviders.fetch_provider_version(
       organization_id,
       mission_id,
       provider_id,
@@ -469,7 +468,7 @@ defmodule Cadence.Contacts.ProviderBooking do
   end
 
   defp provider_context(%MissionProvider{} = provider, opts) do
-    with {:ok, context} <- GroundNetworks.context_from_provider(provider) do
+    with {:ok, context} <- Cadence.Control.Providers.context_from_provider(provider) do
       call_opts =
         opts
         |> Keyword.drop([:client, :provider_version])

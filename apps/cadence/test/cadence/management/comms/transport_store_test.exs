@@ -6,8 +6,6 @@ defmodule Cadence.Management.Comms.TransportStoreTest do
   alias Cadence.Management.Comms.TransportStore
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
-
-  alias Cadence.GroundNetworks
   alias Cadence.GroundNetworks.{MissionProvider, ProviderAudit}
   alias Cadence.Management.Comms.{Transport, TransportKind, TransportRow}
   alias Cadence.Management.Comms.TransportKind.Definition
@@ -395,7 +393,8 @@ defmodule Cadence.Management.Comms.TransportStoreTest do
           environment_ref: "local"
         })
 
-      assert {:ok, provider} = GroundNetworks.persist_provider(organization_id, provider)
+      assert {:ok, provider} =
+               Cadence.GroundNetworks.MissionProviders.persist_provider(organization_id, provider)
 
       transport =
         Transport.new(%{

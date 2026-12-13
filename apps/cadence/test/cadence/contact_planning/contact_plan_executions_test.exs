@@ -29,7 +29,6 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutionsTest do
   alias Cadence.Reads.{Passes, PlanCoverageAttention}
 
   alias Cadence.Contacts.{PathTemplate, ProviderBooking, ProviderReservations}
-  alias Cadence.GroundNetworks
   alias Cadence.GroundNetworks.{MissionProvider, ProviderError}
   alias Cadence.Management.Spacecraft
   alias Cadence.TestSupport.FakeProviderClient
@@ -1358,7 +1357,9 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutionsTest do
         inventory_sync_document: provider_inventory()
       })
 
-    {:ok, provider} = GroundNetworks.persist_provider(organization_id, provider)
+    {:ok, provider} =
+      Cadence.GroundNetworks.MissionProviders.persist_provider(organization_id, provider)
+
     provider
   end
 

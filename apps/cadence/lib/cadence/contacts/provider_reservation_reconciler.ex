@@ -18,8 +18,6 @@ defmodule Cadence.Contacts.ProviderReservationReconciler do
     ReservationContactRepair
   }
 
-  alias Cadence.GroundNetworks
-
   alias Cadence.GroundNetworks.{
     CredentialResolver,
     MissionProvider,
@@ -177,7 +175,7 @@ defmodule Cadence.Contacts.ProviderReservationReconciler do
 
   defp read_and_apply(reservation, opts) do
     with {:ok, provider} <-
-           GroundNetworks.fetch_provider_version(
+           Cadence.GroundNetworks.MissionProviders.fetch_provider_version(
              reservation.organization_id,
              reservation.mission_id,
              reservation.provider_id,
@@ -268,7 +266,7 @@ defmodule Cadence.Contacts.ProviderReservationReconciler do
 
   defp provider_context(%MissionProvider{} = provider, opts) do
     with {:ok, context} <-
-           GroundNetworks.context_from_provider(provider, require_active_grant?: false) do
+           Cadence.Control.Providers.context_from_provider(provider, require_active_grant?: false) do
       {:ok, context,
        Keyword.put_new(opts, :credential_resolver, CredentialResolver.resolver(opts))}
     end

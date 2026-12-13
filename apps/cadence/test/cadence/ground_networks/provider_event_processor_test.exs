@@ -553,7 +553,7 @@ defmodule Cadence.GroundNetworks.ProviderEventProcessorTest do
       })
 
     assert {:ok, provider} =
-             Cadence.GroundNetworks.persist_provider(organization_id, provider)
+             Cadence.GroundNetworks.MissionProviders.persist_provider(organization_id, provider)
 
     assert {:ok, transport} =
              Transports.persist_transport(

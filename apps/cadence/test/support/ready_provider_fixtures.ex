@@ -4,8 +4,6 @@ defmodule Cadence.ReadyProviderFixtures do
   profile (`service-downlink` v3) and one ready delivery profile (`delivery-cadence` v7) that
   supports it: enough to derive a provider-managed TCP transport.
   """
-
-  alias Cadence.GroundNetworks
   alias Cadence.GroundNetworks.MissionProvider
 
   def persist_ready_provider!(organization_id, mission_id, attrs \\ %{}) do
@@ -70,7 +68,9 @@ defmodule Cadence.ReadyProviderFixtures do
       |> Map.merge(attrs)
       |> MissionProvider.new()
 
-    {:ok, provider} = GroundNetworks.persist_provider(organization_id, provider)
+    {:ok, provider} =
+      Cadence.GroundNetworks.MissionProviders.persist_provider(organization_id, provider)
+
     provider
   end
 end

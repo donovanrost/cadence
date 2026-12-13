@@ -22,7 +22,6 @@ defmodule Cadence.Reads.TransportProviderOptions do
   """
 
   alias Cadence.ExtensionCatalog
-  alias Cadence.Management.Providers
 
   @kind "tcp_socket"
 
@@ -33,7 +32,7 @@ defmodule Cadence.Reads.TransportProviderOptions do
 
   @spec load(binary(), binary(), map(), derive()) :: map()
   def load(org, mission, selection, derive) when is_function(derive, 3) do
-    providers = Providers.list_providers(org, mission)
+    providers = Cadence.GroundNetworks.MissionProviders.list_providers(org, mission)
     provider = Enum.find(providers, &(&1.provider_id == selection[:provider_id]))
     services = if provider, do: services(provider), else: []
     service = Enum.find(services, &(&1["id"] == selection[:service_profile_id]))

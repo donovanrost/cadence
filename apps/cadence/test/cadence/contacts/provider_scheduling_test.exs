@@ -21,7 +21,6 @@ defmodule Cadence.Contacts.ProviderSchedulingTest do
 
   alias Cadence.Control.Configuration
   alias Cadence.Control.Providers.FleetOpportunitySearch
-  alias Cadence.GroundNetworks
   alias Cadence.GroundNetworks.MissionProvider
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Management.Spacecraft
@@ -100,7 +99,7 @@ defmodule Cadence.Contacts.ProviderSchedulingTest do
 
   test "a newer Provider version does not rewrite the route's exact binding", context do
     assert {:ok, newer_provider} =
-             GroundNetworks.version_provider(
+             Cadence.GroundNetworks.MissionProviders.version_provider(
                context.organization_id,
                context.mission_id,
                context.provider.provider_id,
@@ -735,7 +734,9 @@ defmodule Cadence.Contacts.ProviderSchedulingTest do
         inventory_sync_document: provider_inventory()
       })
 
-    {:ok, provider} = GroundNetworks.persist_provider(organization_id, provider)
+    {:ok, provider} =
+      Cadence.GroundNetworks.MissionProviders.persist_provider(organization_id, provider)
+
     provider
   end
 

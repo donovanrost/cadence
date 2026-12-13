@@ -5,7 +5,6 @@ defmodule Cadence.Contacts.ProviderBookingTest do
 
   alias Cadence.Contacts.PassReleaseAttention
   alias Cadence.Contacts.{PathTemplate, ProviderBooking, ProviderReservations}
-  alias Cadence.GroundNetworks
   alias Cadence.GroundNetworks.{MissionProvider, ProviderError}
   alias Cadence.Management.Comms.Transport
   alias Cadence.TestSupport.FakeProviderClient
@@ -440,7 +439,9 @@ defmodule Cadence.Contacts.ProviderBookingTest do
         inventory_sync_document: provider_inventory()
       })
 
-    {:ok, provider} = GroundNetworks.persist_provider(organization_id, provider)
+    {:ok, provider} =
+      Cadence.GroundNetworks.MissionProviders.persist_provider(organization_id, provider)
+
     provider
   end
 

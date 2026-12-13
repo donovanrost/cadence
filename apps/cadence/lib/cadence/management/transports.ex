@@ -22,7 +22,6 @@ defmodule Cadence.Management.Transports do
   }
 
   alias Cadence.GroundNetworks.{MissionProviders, ProviderAudit, ProviderAuditEntry}
-  alias Cadence.Management.Providers
   alias Cadence.Platform.ScopedReadUpdates
 
   @type field_error :: %{path: String.t(), message: String.t()}
@@ -241,7 +240,11 @@ defmodule Cadence.Management.Transports do
 
   defp basis(organization_id, mission_id, provider_id) do
     with {:ok, configuration} <-
-           Providers.operational_configuration(organization_id, mission_id, provider_id) do
+           Cadence.GroundNetworks.MissionProviders.operational_configuration(
+             organization_id,
+             mission_id,
+             provider_id
+           ) do
       {:ok, provider_transport_basis(configuration)}
     end
   end

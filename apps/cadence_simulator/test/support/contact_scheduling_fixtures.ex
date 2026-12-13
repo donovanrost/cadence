@@ -26,7 +26,6 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
 
   alias Cadence.Contacts.ProviderClients.SimulatorHTTP
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.GroundNetworks
   alias Cadence.Management.Transports
 
   alias Cadence.GroundNetworks.{
@@ -183,10 +182,11 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
         delivery_policy_document: Keyword.get(opts, :policy, %{})
       })
 
-    assert {:ok, provider} = GroundNetworks.persist_provider(organization_id, provider)
+    assert {:ok, provider} =
+             Cadence.GroundNetworks.MissionProviders.persist_provider(organization_id, provider)
 
     assert {:ok, validated_provider} =
-             GroundNetworks.validate_provider(
+             Cadence.Control.Providers.validate_provider(
                organization_id,
                mission_id,
                provider.provider_id,
@@ -197,7 +197,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
     assert validated_provider.capabilities_document["operations"]["contact_reservation"]
 
     assert {:ok, synced_provider} =
-             GroundNetworks.sync_provider(
+             Cadence.Control.Providers.sync_provider(
                organization_id,
                mission_id,
                provider.provider_id,
@@ -210,7 +210,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
              get_in(synced_provider.inventory_sync_document, ["service_profiles", "items"])
 
     assert {:ok, provider_context} =
-             GroundNetworks.provider_context(
+             Cadence.Control.Providers.provider_context(
                organization_id,
                mission_id,
                provider.provider_id
@@ -240,7 +240,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
              )
 
     assert {:ok, synced_provider} =
-             GroundNetworks.sync_provider(
+             Cadence.Control.Providers.sync_provider(
                setup.organization_id,
                setup.mission_id,
                setup.provider.provider_id,
@@ -279,7 +279,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
     assert transport.configuration["port"] == telemetry_port
 
     assert {:ok, provider_context} =
-             GroundNetworks.provider_context(
+             Cadence.Control.Providers.provider_context(
                setup.organization_id,
                setup.mission_id,
                synced_provider.provider_id

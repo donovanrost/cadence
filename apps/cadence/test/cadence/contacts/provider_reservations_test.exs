@@ -5,7 +5,6 @@ defmodule Cadence.Contacts.ProviderReservationsTest do
 
   alias Cadence.Contacts.{PathTemplate, ProviderReservations}
   alias Cadence.Control.Contacts, as: ControlContacts
-  alias Cadence.GroundNetworks
   alias Cadence.GroundNetworks.MissionProvider
   alias Cadence.Management.Comms.Transport
   alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
@@ -675,7 +674,9 @@ defmodule Cadence.Contacts.ProviderReservationsTest do
         }
       })
 
-    {:ok, provider} = GroundNetworks.persist_provider(organization_id, provider)
+    {:ok, provider} =
+      Cadence.GroundNetworks.MissionProviders.persist_provider(organization_id, provider)
+
     provider
   end
 end

@@ -91,7 +91,7 @@ defmodule Cadence.Reads.CommsDirectory do
     ephemeris = EphemerisStates.buckets(organization_id, mission_id)
 
     organization_id
-    |> Cadence.GroundNetworks.list_providers(mission_id)
+    |> Cadence.GroundNetworks.MissionProviders.list_providers(mission_id)
     |> Enum.map(&provider_row(scope, &1, station_counts, grants, ephemeris))
   end
 

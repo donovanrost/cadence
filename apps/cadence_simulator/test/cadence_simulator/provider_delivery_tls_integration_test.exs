@@ -16,7 +16,6 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
   alias Cadence.Data.Runtime.MissionRuntime
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Dev.Seed.DeliveryTLS, as: SeedEnrollment
-  alias Cadence.GroundNetworks
   alias Cadence.Management.Transports
   alias Cadence.Platform.Secrets.DevelopmentDeliveryTLS
   alias CadenceSimulator.Provider
@@ -176,7 +175,7 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
       )
 
     {:ok, provider} =
-      GroundNetworks.sync_provider(
+      Cadence.Control.Providers.sync_provider(
         setup.organization_id,
         setup.mission_id,
         setup.provider.provider_id,

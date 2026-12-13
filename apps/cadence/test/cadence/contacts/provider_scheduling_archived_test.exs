@@ -9,7 +9,6 @@ defmodule Cadence.Contacts.ProviderSchedulingArchivedTest do
   alias Cadence.Contacts.ProviderScheduling
   alias Cadence.Contacts.SingleBookings.Search
   alias Cadence.ContactScheduleFixtures
-  alias Cadence.GroundNetworks
   alias Cadence.GroundNetworks.MissionProviders.Archived
   alias Cadence.TestSupport.FakeProviderClient
 
@@ -17,7 +16,11 @@ defmodule Cadence.Contacts.ProviderSchedulingArchivedTest do
     fx = ContactScheduleFixtures.setup_schedule()
 
     {:ok, archived} =
-      GroundNetworks.archive_provider(fx.organization_id, fx.mission_id, fx.provider.provider_id)
+      Cadence.GroundNetworks.MissionProviders.archive_provider(
+        fx.organization_id,
+        fx.mission_id,
+        fx.provider.provider_id
+      )
 
     # The transport still pins the older, active version.
     assert archived.version > fx.provider.version

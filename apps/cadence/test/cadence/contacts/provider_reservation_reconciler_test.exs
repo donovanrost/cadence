@@ -13,8 +13,6 @@ defmodule Cadence.Contacts.ProviderReservationReconcilerTest do
     ProviderReservations
   }
 
-  alias Cadence.GroundNetworks
-
   alias Cadence.GroundNetworks.{
     MissionProvider,
     ProviderAccountGrants,
@@ -548,7 +546,9 @@ defmodule Cadence.Contacts.ProviderReservationReconcilerTest do
         inventory_sync_document: provider_inventory()
       })
 
-    {:ok, provider} = GroundNetworks.persist_provider(organization_id, provider)
+    {:ok, provider} =
+      Cadence.GroundNetworks.MissionProviders.persist_provider(organization_id, provider)
+
     provider
   end
 

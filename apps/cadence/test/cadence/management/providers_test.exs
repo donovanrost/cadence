@@ -2,7 +2,6 @@ defmodule Cadence.Management.ProvidersTest do
   use Cadence.ConfigCase, async: false
 
   alias Cadence.GroundNetworks.MissionProvider
-  alias Cadence.Management.Providers
   alias Cadence.Management.Providers.ProviderConfiguration
 
   setup do
@@ -25,10 +24,13 @@ defmodule Cadence.Management.ProvidersTest do
       })
 
     assert {:ok, persisted} =
-             Providers.persist_provider(organization.organization_id, provider)
+             Cadence.GroundNetworks.MissionProviders.persist_provider(
+               organization.organization_id,
+               provider
+             )
 
     assert {:ok, %ProviderConfiguration{} = configuration} =
-             Providers.operational_configuration(
+             Cadence.GroundNetworks.MissionProviders.operational_configuration(
                organization.organization_id,
                mission.mission_id,
                persisted.provider_id

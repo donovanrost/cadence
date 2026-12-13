@@ -104,7 +104,7 @@ adapters (`ground_networks` → `comms`, allowed).
   `Cadence.Reads.StationImpact.impact(scope, mission_id, station_id, from, to)` returns
   `%{passes_hit, reservation_ids, spacecraft_ids, truncated}` for live reservations whose
   provider snapshot (confirmed, else requested) or metadata names the station.
-- **Provider ingestion** runs on provider inventory sync (`GroundNetworks.sync_provider`):
+- **Provider ingestion** runs on provider inventory sync (`Cadence.Control.Providers.sync_provider`):
   `StationAvailability.ProviderReports.sync/4` takes the provider's full report from each
   station's `availability_windows`. It upserts each window by `"<provider_id>:<window id>"`,
   clears this provider's windows no longer listed, and reactivates a re-reported window even

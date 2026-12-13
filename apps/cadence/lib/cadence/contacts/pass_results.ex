@@ -19,7 +19,6 @@ defmodule Cadence.Contacts.PassResults do
   alias Cadence.Contacts.ProviderClients.Registry
   alias Cadence.Contacts.ProviderReservation
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.GroundNetworks
   alias Cadence.GroundNetworks.{CredentialResolver, MissionProviders}
   alias Cadence.Management.Comms.StationAvailability
   alias Cadence.Platform.{PassReviewSettings, ScopedReadUpdates}
@@ -144,14 +143,14 @@ defmodule Cadence.Contacts.PassResults do
              reservation.provider_id
            ),
          {:ok, provider} <-
-           GroundNetworks.fetch_provider_version(
+           Cadence.GroundNetworks.MissionProviders.fetch_provider_version(
              reservation.organization_id,
              reservation.mission_id,
              reservation.provider_id,
              reservation.provider_version
            ),
          {:ok, context} <-
-           GroundNetworks.context_from_provider(provider, require_active_grant?: false),
+           Cadence.Control.Providers.context_from_provider(provider, require_active_grant?: false),
          {:ok, client} <- client(context, opts),
          true <-
            Code.ensure_loaded?(client) and function_exported?(client, :fetch_contact_result, 3),

@@ -21,7 +21,6 @@ defmodule Cadence.ContactPlanning.FleetAutomationTest do
   }
 
   alias Cadence.Contacts.{ProviderReservation, ProviderReservations}
-  alias Cadence.GroundNetworks
   alias Cadence.GroundNetworks.MissionProvider
   alias Cadence.Management.Contacts.Store.ContactPlanApprovalRow
   alias Cadence.Management.Governance.ActivationPolicy
@@ -49,7 +48,7 @@ defmodule Cadence.ContactPlanning.FleetAutomationTest do
              )
 
     assert {:ok, _provider} =
-             GroundNetworks.persist_provider(
+             Cadence.GroundNetworks.MissionProviders.persist_provider(
                @organization_id,
                MissionProvider.new(%{
                  provider_id: "provider-fleet-automation",

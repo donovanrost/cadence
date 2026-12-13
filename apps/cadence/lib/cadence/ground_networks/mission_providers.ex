@@ -7,6 +7,7 @@ defmodule Cadence.GroundNetworks.MissionProviders do
 
   alias Cadence.GroundNetworks.{MissionProvider, ProviderAccountGrants, ProviderAccounts}
   alias Cadence.GroundNetworks.MissionProviders.ProviderRow, as: MissionProviderRow
+  alias Cadence.Management.Providers.ProviderConfiguration
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Persistence.{BulkLookup, JsonDocument}
@@ -53,6 +54,15 @@ defmodule Cadence.GroundNetworks.MissionProviders do
       nil -> {:error, :mission_provider_not_found}
       %MissionProviderRow{lifecycle_state: "archived"} -> {:error, :mission_provider_not_found}
       %MissionProviderRow{} = row -> {:ok, MissionProviderRow.to_domain(row)}
+    end
+  end
+
+  @doc "The provider's operational configuration: its latest active version, ready to call."
+  @spec operational_configuration(binary(), binary(), binary()) ::
+          {:ok, ProviderConfiguration.t()} | {:error, term()}
+  def operational_configuration(organization_id, mission_id, provider_id) do
+    with {:ok, provider} <- fetch_provider(organization_id, mission_id, provider_id) do
+      {:ok, ProviderConfiguration.new(provider)}
     end
   end
 

@@ -76,7 +76,7 @@ defmodule CadenceWeb.Console.TransportProviderOptionsAPITest do
       )
 
     {:ok, provider} =
-      Cadence.GroundNetworks.persist_provider(
+      Cadence.GroundNetworks.MissionProviders.persist_provider(
         c.provider.organization_id,
         %{c.provider | version: c.provider.version + 1, inventory_sync_document: mtls}
       )
@@ -100,7 +100,7 @@ defmodule CadenceWeb.Console.TransportProviderOptionsAPITest do
       )
 
     {:ok, provider} =
-      Cadence.GroundNetworks.persist_provider(
+      Cadence.GroundNetworks.MissionProviders.persist_provider(
         c.provider.organization_id,
         %{c.provider | version: c.provider.version + 1, inventory_sync_document: too_broad}
       )

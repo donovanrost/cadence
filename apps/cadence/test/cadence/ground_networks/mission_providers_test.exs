@@ -1,7 +1,5 @@
 defmodule Cadence.GroundNetworks.MissionProvidersTest do
   use Cadence.ConfigCase, async: false
-
-  alias Cadence.GroundNetworks
   alias Cadence.GroundNetworks.{CredentialResolver, MissionProvider, ProviderError}
   alias Cadence.Management.Comms.{GroundStation, GroundStationStore}
   alias Cadence.Management.Spacecraft.SpacecraftStore
@@ -22,7 +20,10 @@ defmodule Cadence.GroundNetworks.MissionProvidersTest do
       provider = provider_fixture(mission.mission_id)
 
       assert {:ok, persisted} =
-               GroundNetworks.persist_provider(organization.organization_id, provider)
+               Cadence.GroundNetworks.MissionProviders.persist_provider(
+                 organization.organization_id,
+                 provider
+               )
 
       assert persisted.organization_id == organization.organization_id
       assert persisted.version == 1
@@ -30,7 +31,7 @@ defmodule Cadence.GroundNetworks.MissionProvidersTest do
       refute inspect(persisted) =~ "super-secret-token"
 
       assert [listed] =
-               GroundNetworks.list_providers(
+               Cadence.GroundNetworks.MissionProviders.list_providers(
                  organization.organization_id,
                  mission.mission_id
                )
@@ -38,14 +39,14 @@ defmodule Cadence.GroundNetworks.MissionProvidersTest do
       assert listed.provider_id == provider.provider_id
 
       assert {:error, :mission_provider_not_found} =
-               GroundNetworks.fetch_provider(
+               Cadence.GroundNetworks.MissionProviders.fetch_provider(
                  "another-org",
                  mission.mission_id,
                  provider.provider_id
                )
 
       assert {:ok, version_two} =
-               GroundNetworks.version_provider(
+               Cadence.GroundNetworks.MissionProviders.version_provider(
                  organization.organization_id,
                  mission.mission_id,
                  provider.provider_id,
@@ -61,7 +62,7 @@ defmodule Cadence.GroundNetworks.MissionProvidersTest do
       assert version_two.inventory_sync_document == %{}
 
       assert {:ok, version_one} =
-               GroundNetworks.fetch_provider_version(
+               Cadence.GroundNetworks.MissionProviders.fetch_provider_version(
                  organization.organization_id,
                  mission.mission_id,
                  provider.provider_id,
@@ -71,13 +72,13 @@ defmodule Cadence.GroundNetworks.MissionProvidersTest do
       assert version_one.display_name == "Ground Network Simulator"
 
       assert [^version_two] =
-               GroundNetworks.list_providers(
+               Cadence.GroundNetworks.MissionProviders.list_providers(
                  organization.organization_id,
                  mission.mission_id
                )
 
       assert {:ok, archived} =
-               GroundNetworks.archive_provider(
+               Cadence.GroundNetworks.MissionProviders.archive_provider(
                  organization.organization_id,
                  mission.mission_id,
                  provider.provider_id
@@ -86,13 +87,13 @@ defmodule Cadence.GroundNetworks.MissionProvidersTest do
       assert archived.version == 3
       assert archived.lifecycle_state == :archived
 
-      assert GroundNetworks.list_providers(
+      assert Cadence.GroundNetworks.MissionProviders.list_providers(
                organization.organization_id,
                mission.mission_id
              ) == []
 
       assert {:error, :mission_provider_not_found} =
-               GroundNetworks.fetch_provider(
+               Cadence.GroundNetworks.MissionProviders.fetch_provider(
                  organization.organization_id,
                  mission.mission_id,
                  provider.provider_id
@@ -106,15 +107,21 @@ defmodule Cadence.GroundNetworks.MissionProvidersTest do
       invalid_url = provider_fixture(mission.mission_id, base_url: "tcp://127.0.0.1:4101")
 
       assert {:error, :invalid_provider_base_url} =
-               GroundNetworks.persist_provider(organization.organization_id, invalid_url)
+               Cadence.GroundNetworks.MissionProviders.persist_provider(
+                 organization.organization_id,
+                 invalid_url
+               )
 
       provider = provider_fixture(mission.mission_id)
 
       assert {:ok, persisted} =
-               GroundNetworks.persist_provider(organization.organization_id, provider)
+               Cadence.GroundNetworks.MissionProviders.persist_provider(
+                 organization.organization_id,
+                 provider
+               )
 
       assert {:error, {:invalid_mission_provider, message}} =
-               GroundNetworks.version_provider(
+               Cadence.GroundNetworks.MissionProviders.version_provider(
                  organization.organization_id,
                  mission.mission_id,
                  persisted.provider_id,
@@ -143,7 +150,7 @@ defmodule Cadence.GroundNetworks.MissionProvidersTest do
       location = %{"latitude_deg" => 64.8, "longitude_deg" => -147.7, "height_m" => 200}
 
       assert {:ok, _synced} =
-               GroundNetworks.sync_provider(
+               Cadence.Control.Providers.sync_provider(
                  organization.organization_id,
                  mission.mission_id,
                  provider.provider_id,
@@ -176,7 +183,7 @@ defmodule Cadence.GroundNetworks.MissionProvidersTest do
       checked_at = ~U[2026-07-14 12:00:00.000000Z]
 
       assert {:ok, validated} =
-               GroundNetworks.validate_provider(
+               Cadence.Control.Providers.validate_provider(
                  organization.organization_id,
                  mission.mission_id,
                  provider.provider_id,
@@ -201,7 +208,7 @@ defmodule Cadence.GroundNetworks.MissionProvidersTest do
              ) == []
 
       assert {:ok, synced} =
-               GroundNetworks.sync_provider(
+               Cadence.Control.Providers.sync_provider(
                  organization.organization_id,
                  mission.mission_id,
                  provider.provider_id,
@@ -228,14 +235,14 @@ defmodule Cadence.GroundNetworks.MissionProvidersTest do
              ) == []
 
       assert [_single_version] =
-               GroundNetworks.list_provider_versions(
+               Cadence.GroundNetworks.MissionProviders.list_provider_versions(
                  organization.organization_id,
                  mission.mission_id,
                  provider.provider_id
                )
 
       assert {:ok, context} =
-               GroundNetworks.provider_context(
+               Cadence.Control.Providers.provider_context(
                  organization.organization_id,
                  mission.mission_id,
                  provider.provider_id
@@ -258,7 +265,7 @@ defmodule Cadence.GroundNetworks.MissionProvidersTest do
         })
 
       assert {:error, ^error} =
-               GroundNetworks.validate_provider(
+               Cadence.Control.Providers.validate_provider(
                  organization.organization_id,
                  mission.mission_id,
                  provider.provider_id,
@@ -268,7 +275,7 @@ defmodule Cadence.GroundNetworks.MissionProvidersTest do
                )
 
       assert {:ok, failed} =
-               GroundNetworks.fetch_provider(
+               Cadence.GroundNetworks.MissionProviders.fetch_provider(
                  organization.organization_id,
                  mission.mission_id,
                  provider.provider_id
@@ -302,7 +309,10 @@ defmodule Cadence.GroundNetworks.MissionProvidersTest do
 
   defp persist_provider!(organization_id, mission_id) do
     provider = provider_fixture(mission_id)
-    {:ok, persisted} = GroundNetworks.persist_provider(organization_id, provider)
+
+    {:ok, persisted} =
+      Cadence.GroundNetworks.MissionProviders.persist_provider(organization_id, provider)
+
     persisted
   end
 
