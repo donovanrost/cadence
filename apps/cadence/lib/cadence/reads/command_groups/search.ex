@@ -21,7 +21,7 @@ defmodule Cadence.Reads.CommandGroups.Search do
   import Ecto.Query
 
   alias Cadence.Control.Commanding.Groups.CommandGroupRow
-  alias Cadence.Control.ModelPromotion.WithdrawnPins
+  alias Cadence.Control.ModelPromotion
   alias Cadence.Platform.Repo
   alias Cadence.Reads.CommandGroups
 
@@ -122,7 +122,7 @@ defmodule Cadence.Reads.CommandGroups.Search do
   defp withdrawn_craft(org, mission, opts) do
     case opts[:withdrawn_revision] do
       nil -> nil
-      revision_id -> org |> WithdrawnPins.affected(mission) |> Map.get(revision_id, [])
+      revision_id -> org |> ModelPromotion.withdrawn_affected(mission) |> Map.get(revision_id, [])
     end
   end
 

@@ -8,13 +8,19 @@ defmodule Cadence.Control.ModelPromotion do
   drift before handing a complete specification to the data plane.
   """
 
-  alias Cadence.Control.ModelPromotion.{ApprovalGate, SpacecraftBindings}
+  alias Cadence.Control.ModelPromotion.{
+    ApprovalGate,
+    SpacecraftBindings,
+    Withdrawal,
+    WithdrawnPins
+  }
   alias Cadence.Management.Catalog.FleetSnapshot
 
   alias Cadence.Catalog.MissionModel.{Revision, RuntimePlan}
   alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.Comparison
+  alias Cadence.Platform.Auth.Scope
 
   @targets [:telemetry, :algorithm, :monitoring, :command]
 
@@ -235,4 +241,36 @@ defmodule Cadence.Control.ModelPromotion do
 
   defp value(map, key, default \\ nil),
     do: Map.get(map, key, Map.get(map, Atom.to_string(key), default))
+
+  @doc "`%{spacecraft_id => pin}` for the affected craft among `spacecraft_ids` (`WithdrawnPins.for_spacecraft/4`)."
+  @spec withdrawn_pins(binary(), binary(), [binary()], map() | nil) :: %{
+          binary() => WithdrawnPins.pin()
+        }
+  def withdrawn_pins(organization_id, mission_id, spacecraft_ids, activation \\ nil),
+    do: WithdrawnPins.for_spacecraft(organization_id, mission_id, spacecraft_ids, activation)
+
+  @doc "The digest an acknowledgement of these pins covers (`WithdrawnPins.basis/1`)."
+  @spec withdrawn_basis(%{binary() => WithdrawnPins.pin()}) :: binary()
+  def withdrawn_basis(pins), do: WithdrawnPins.basis(pins)
+
+  @doc "Which spacecraft of the mission are on a revision whose approval was withdrawn, by revision."
+  @spec withdrawn_affected(binary(), binary()) :: %{binary() => [binary()]}
+  def withdrawn_affected(organization_id, mission_id),
+    do: WithdrawnPins.affected(organization_id, mission_id)
+
+  @doc "Whether the revision is in the mission's running fleet (`ApprovalGate.running?/3`)."
+  @spec revision_running?(binary(), binary(), binary()) :: boolean()
+  def revision_running?(organization_id, mission_id, revision_id),
+    do: ApprovalGate.running?(organization_id, mission_id, revision_id)
+
+  @doc "The revision a new approval is compared against by default (`ApprovalGate.default_baseline/3`)."
+  @spec default_baseline(binary(), binary(), binary()) :: binary() | nil
+  def default_baseline(organization_id, mission_id, revision_id),
+    do: ApprovalGate.default_baseline(organization_id, mission_id, revision_id)
+
+  @doc "Withdraws a revision's approval (`Withdrawal.withdraw/5`)."
+  @spec withdraw_approval(Scope.t(), binary(), binary(), term(), keyword()) ::
+          {:ok, term()} | {:error, term()}
+  def withdraw_approval(%Scope{} = scope, mission_id, revision_id, reason, opts \\ []),
+    do: Withdrawal.withdraw(scope, mission_id, revision_id, reason, opts)
 end

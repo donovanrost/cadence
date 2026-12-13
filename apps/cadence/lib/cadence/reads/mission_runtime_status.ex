@@ -10,16 +10,16 @@ defmodule Cadence.Reads.MissionRuntimeStatus do
   `Cadence.Control.Missions.RuntimeStatus.reasons/0` or nil.
   """
 
-  alias Cadence.Control.Missions.RuntimeStatus
+  alias Cadence.Control.Missions
 
   @spec status(binary(), binary()) :: map() | nil
   def status(organization_id, mission_id)
       when is_binary(organization_id) and is_binary(mission_id),
-      do: RuntimeStatus.status(mission_id)
+      do: Missions.runtime_status(mission_id)
 
   @doc "What a spec mismatch failed to verify (the `mission_runtime` item's `reason_detail`)."
   @spec reason_detail(binary(), binary()) :: String.t() | nil
   def reason_detail(organization_id, mission_id)
       when is_binary(organization_id) and is_binary(mission_id),
-      do: RuntimeStatus.reason_detail(mission_id)
+      do: Missions.runtime_status_reason(mission_id)
 end

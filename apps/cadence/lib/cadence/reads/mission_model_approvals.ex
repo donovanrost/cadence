@@ -10,7 +10,7 @@ defmodule Cadence.Reads.MissionModelApprovals do
   """
 
   alias Cadence.Control.ActivationExecution
-  alias Cadence.Control.ModelPromotion.ApprovalGate
+  alias Cadence.Control.ModelPromotion
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.ModelRevisions
   alias Cadence.Management.MissionModels
@@ -126,7 +126,7 @@ defmodule Cadence.Reads.MissionModelApprovals do
   @spec approve(Scope.t(), binary(), binary(), binary(), binary() | nil) ::
           {:ok, term()} | {:error, term()}
   def approve(%Scope{} = scope, mission_id, revision_id, report_id, operation_id \\ nil) do
-    retroactive = ApprovalGate.running?(scope.organization_id, mission_id, revision_id)
+    retroactive = ModelPromotion.revision_running?(scope.organization_id, mission_id, revision_id)
 
     scope
     |> MissionModels.approve_revision(mission_id, revision_id, report_id,
@@ -467,5 +467,5 @@ defmodule Cadence.Reads.MissionModelApprovals do
   # domain 11-15: the previous import of the same catalog database, else the revision most craft
   # run, else none (everything counts as added).
   defp baseline(org, mission_id, revision_id),
-    do: ApprovalGate.default_baseline(org, mission_id, revision_id)
+    do: ModelPromotion.default_baseline(org, mission_id, revision_id)
 end

@@ -5,6 +5,7 @@ defmodule Cadence.Control.ActivationGenerations do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Control.ActivationGenerations.ApprovalAdmission
+  alias Cadence.Control.ActivationGenerations.Receipts
   alias Cadence.Control.ActivationGenerations.SpacecraftAdmission, as: ConfigurationActivation
   alias Cadence.Platform.ScopedReadUpdates
 
@@ -391,4 +392,27 @@ defmodule Cadence.Control.ActivationGenerations do
       generation -> generation + 1
     end
   end
+
+  @doc """
+  The newest generation the runtime has applied, with when: the basis a read runs against
+  (`Receipts.latest/2`).
+  """
+  @spec latest_receipt(binary(), binary()) :: {BindingSetActivation.t(), DateTime.t()} | nil
+  def latest_receipt(organization_id, mission_id), do: Receipts.latest(organization_id, mission_id)
+
+  @doc "The generations in force over a window, split at its start (`Receipts.timeline/5`)."
+  @spec receipt_timeline(binary(), binary(), DateTime.t(), DateTime.t(), pos_integer()) ::
+          {[{DateTime.t(), binary() | nil}], boolean()}
+  def receipt_timeline(organization_id, mission_id, from, to, limit),
+    do: Receipts.timeline(organization_id, mission_id, from, to, limit)
+
+  @doc "The model revision a spacecraft ran at an instant (`Receipts.revision_at/4`)."
+  @spec revision_at(binary(), binary(), binary(), DateTime.t()) :: binary() | nil
+  def revision_at(organization_id, mission_id, spacecraft_id, at),
+    do: Receipts.revision_at(organization_id, mission_id, spacecraft_id, at)
+
+  @doc "The spacecraft on each model revision at an instant (`Receipts.revisions_at/3`)."
+  @spec revisions_at(binary(), binary(), DateTime.t()) :: %{binary() => [binary()]}
+  def revisions_at(organization_id, mission_id, at),
+    do: Receipts.revisions_at(organization_id, mission_id, at)
 end

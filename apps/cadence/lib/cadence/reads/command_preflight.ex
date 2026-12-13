@@ -12,7 +12,7 @@ defmodule Cadence.Reads.CommandPreflight do
 
   alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.Groups.{CommandGroup, GroupStore, Validation}
-  alias Cadence.Control.ModelPromotion.WithdrawnPins
+  alias Cadence.Control.ModelPromotion
   alias Cadence.Management.Comms.UplinkResolution
   alias Cadence.Reads.{CommandGroups, CompositionActors, Passes}
   alias Cadence.Reads.CommandPreflight.{ResolvedArguments, VerifierGroups}
@@ -271,7 +271,7 @@ defmodule Cadence.Reads.CommandPreflight do
   # basis covers exactly those craft on exactly those decisions, so a later withdrawal, or one more
   # craft on the same revision, needs its own acknowledgement.
   defp model_approval_check(org, mission, targets) do
-    pins = WithdrawnPins.for_spacecraft(org, mission, Enum.map(targets, & &1.spacecraft_id))
+    pins = ModelPromotion.withdrawn_pins(org, mission, Enum.map(targets, & &1.spacecraft_id))
 
     compositions =
       CompositionActors.for_revisions(
@@ -295,7 +295,7 @@ defmodule Cadence.Reads.CommandPreflight do
       composed: Enum.any?(held, &composed?(&1.composition))
     }
 
-    basis = WithdrawnPins.basis(Map.take(pins, Enum.map(held, & &1.spacecraft_id)))
+    basis = ModelPromotion.withdrawn_basis(Map.take(pins, Enum.map(held, & &1.spacecraft_id)))
 
     check(
       :model_approval_withdrawn,

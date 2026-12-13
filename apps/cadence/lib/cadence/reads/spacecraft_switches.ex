@@ -5,7 +5,7 @@ defmodule Cadence.Reads.SpacecraftSwitches do
   when the mission has no active configuration for it.
   """
 
-  alias Cadence.Control.SpacecraftConfiguration.Active, as: ConfigurationActive
+  alias Cadence.Control.SpacecraftConfiguration
 
   @spec running(map(), binary()) :: %{
           commanding_enabled: boolean() | nil,
@@ -13,7 +13,7 @@ defmodule Cadence.Reads.SpacecraftSwitches do
         }
   def running(mission, spacecraft_id) do
     entry =
-      case ConfigurationActive.load(mission) do
+      case SpacecraftConfiguration.active_configuration(mission) do
         {:ok, %{entries: entries}} -> Map.get(entries, spacecraft_id)
         _unavailable -> nil
       end

@@ -13,7 +13,7 @@ defmodule Cadence.Reads.WithdrawnApprovalAttention do
   is what the next staging would select (the way out), or nil when nothing approved is left.
   """
 
-  alias Cadence.Control.ModelPromotion.WithdrawnPins
+  alias Cadence.Control.ModelPromotion
   alias Cadence.Management.Catalog.ModelRevisions
   alias Cadence.Reads.MissionModelApprovals.CompositionKeys
 
@@ -24,13 +24,13 @@ defmodule Cadence.Reads.WithdrawnApprovalAttention do
   @doc "Open items, one per affected craft."
   @spec items(binary(), binary()) :: [map()]
   def items(org, mission) do
-    affected = WithdrawnPins.affected(org, mission)
+    affected = ModelPromotion.withdrawn_affected(org, mission)
     craft = affected |> Map.values() |> List.flatten()
 
     if craft == [] do
       []
     else
-      pins = WithdrawnPins.for_spacecraft(org, mission, craft)
+      pins = ModelPromotion.withdrawn_pins(org, mission, craft)
       revisions = Map.keys(affected)
       compositions = CompositionKeys.for_list(org, mission, revisions)
       catalogs = ModelRevisions.for_models(org, mission, revisions)

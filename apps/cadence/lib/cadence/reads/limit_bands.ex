@@ -21,7 +21,7 @@ defmodule Cadence.Reads.LimitBands do
   a generation that isn't a fleet has no per-craft revision, so no band (`reasons`).
   """
 
-  alias Cadence.Control.ActivationGenerations.Receipts
+  alias Cadence.Control.ActivationGenerations
   alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Reads.LimitBands.Bands
   alias Cadence.Reads.PointCatalog
@@ -60,7 +60,7 @@ defmodule Cadence.Reads.LimitBands do
     craft = Keyword.get(opts, :spacecraft_id)
 
     {timeline, truncated?} =
-      Receipts.timeline(organization_id, mission_id, from, to, @max_generations)
+      ActivationGenerations.receipt_timeline(organization_id, mission_id, from, to, @max_generations)
 
     shas = for {_at, sha} <- timeline, is_binary(sha), uniq: true, do: sha
     revisions = revisions(organization_id, mission_id, shas, craft)

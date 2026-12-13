@@ -16,7 +16,7 @@ defmodule Cadence.Reads.MissionModelApprovals.CompositionKeys do
     A viewer who is also an importer stays `self_approval` (E1's precedence).
   """
 
-  alias Cadence.Control.ModelPromotion.ApprovalGate
+  alias Cadence.Control.ModelPromotion
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.ModelRevisions
   alias Cadence.Management.Governance.Accountability
@@ -98,7 +98,7 @@ defmodule Cadence.Reads.MissionModelApprovals.CompositionKeys do
     do: %{importers: Enum.take(actors, @importers_shown), importers_count: length(actors)}
 
   defp breaking_base(organization_id, mission_id, revision_id) do
-    case ApprovalGate.default_baseline(organization_id, mission_id, revision_id) do
+    case ModelPromotion.default_baseline(organization_id, mission_id, revision_id) do
       nil ->
         nil
 

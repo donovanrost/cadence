@@ -15,7 +15,7 @@ defmodule Cadence.Reads.CommandGroups.GoUnreleased do
 
   alias Cadence.Control.Commanding.{CommandQueueEntryRow, CommandRequestRow}
   alias Cadence.Control.Commanding.Groups.CommandGroupRow
-  alias Cadence.Control.ModelPromotion.WithdrawnPins
+  alias Cadence.Control.ModelPromotion
   alias Cadence.Platform.Repo
 
   @default_limit 50
@@ -33,7 +33,7 @@ defmodule Cadence.Reads.CommandGroups.GoUnreleased do
   def read(organization_id, mission_id, revision_id, opts \\ []) do
     limit = opts |> Keyword.get(:limit, @default_limit) |> clamp()
 
-    case organization_id |> WithdrawnPins.affected(mission_id) |> Map.get(revision_id, []) do
+    case organization_id |> ModelPromotion.withdrawn_affected(mission_id) |> Map.get(revision_id, []) do
       [] -> %{groups: [], total: 0}
       craft -> page(organization_id, mission_id, craft, limit)
     end

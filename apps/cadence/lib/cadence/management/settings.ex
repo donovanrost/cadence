@@ -4,6 +4,8 @@ defmodule Cadence.Management.Settings do
   alias Cadence.Management.Applications.{ApplicationInstallations, Registry}
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.Settings.{History, PassReviewSection}
+  alias Cadence.Management.Settings.ConsoleSettings
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Auth.SettingsAccess
 
   def load(scope, mission_id, section_id) do
@@ -119,4 +121,21 @@ defmodule Cadence.Management.Settings do
 
     [governance, pass_review | admitted]
   end
+
+  @doc "Every section a console member may see for a mission or the organization, with its values."
+  @spec console_view(Scope.t(), binary() | nil) ::
+          {:ok, map()} | {:error, term()}
+  def console_view(scope, mission_id), do: ConsoleSettings.load(scope, mission_id)
+
+  @doc "Saves one section from the console (`ConsoleSettings.save/6`)."
+  @spec save_console_section(
+          Scope.t(),
+          binary() | nil,
+          binary(),
+          map(),
+          integer() | nil,
+          keyword()
+        ) :: {:ok, map()} | {:error, term()}
+  def save_console_section(scope, mission_id, section_id, values, expected_version, opts \\ []),
+    do: ConsoleSettings.save(scope, mission_id, section_id, values, expected_version, opts)
 end

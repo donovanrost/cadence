@@ -8,7 +8,7 @@ defmodule Cadence.Reads.SpacecraftDirectory do
   metadata until they become first-class fields. Callers authorize first.
   """
 
-  alias Cadence.Control.ModelPromotion.WithdrawnPins
+  alias Cadence.Control.ModelPromotion
   alias Cadence.Management.Comms.RoutingRuleStore
   alias Cadence.Management.Configuration.ChangeSetStore
   alias Cadence.Management.Spacecraft
@@ -69,7 +69,7 @@ defmodule Cadence.Reads.SpacecraftDirectory do
              last_received: last_received,
              # E2 (#546; U109's row badge): one batched read for the page's craft.
              withdrawn:
-               WithdrawnPins.for_spacecraft(
+               ModelPromotion.withdrawn_pins(
                  organization_id,
                  mission_id,
                  Enum.map(craft, & &1.spacecraft_id)

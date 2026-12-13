@@ -30,6 +30,7 @@ defmodule Cadence.Control.Configuration do
 
   alias Cadence.Contacts.Scheduler
   alias Cadence.Control.Configuration.AuthoredVersions
+  alias Cadence.Control.Configuration.{Rollback, SpacecraftOps}
   alias Cadence.Control.Configuration.ScidSharing
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Control.Missions.Reconciler
@@ -467,4 +468,19 @@ defmodule Cadence.Control.Configuration do
        Map.take(result, [:revision, :activation_id, :generation, :runtime, :degraded_partitions])}
     )
   end
+
+  @doc "What rolling back to revision `target` would change (`Rollback.preview/3`)."
+  @spec rollback_preview(Scope.t(), String.t(), integer()) :: {:ok, map()} | {:error, term()}
+  def rollback_preview(%Scope{} = scope, mission_id, target),
+    do: Rollback.preview(scope, mission_id, target)
+
+  @doc "Stages the changes that roll the mission back to revision `target` (`Rollback.stage/3`)."
+  @spec rollback_stage(Scope.t(), String.t(), integer()) :: {:ok, map()} | {:error, term()}
+  def rollback_stage(%Scope{} = scope, mission_id, target),
+    do: Rollback.stage(scope, mission_id, target)
+
+  @doc "Applies the console rules for staged `spacecraft` ops before staging (`SpacecraftOps.prepare/3`)."
+  @spec prepare_spacecraft_ops(binary(), binary(), [map()]) :: {:ok, [map()]} | {:error, map()}
+  def prepare_spacecraft_ops(organization_id, mission_id, ops),
+    do: SpacecraftOps.prepare(organization_id, mission_id, ops)
 end
