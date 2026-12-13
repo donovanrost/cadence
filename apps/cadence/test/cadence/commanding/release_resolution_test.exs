@@ -13,7 +13,7 @@ defmodule Cadence.Commanding.ReleaseResolutionTest do
   }
 
   alias Cadence.Control.Commanding
-  alias Cadence.MissionModels.RuntimePlanRow
+  alias Cadence.Management.MissionModels.RuntimePlanRow
 
   setup do
     c = CommandReviewFixtures.scope!()

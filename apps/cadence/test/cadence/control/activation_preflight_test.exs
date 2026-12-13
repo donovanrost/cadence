@@ -17,11 +17,12 @@ defmodule Cadence.Control.ActivationPreflightTest do
   alias Cadence.Data.Runtime
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Activations.{ActivationDecisionRow, ActivationRequestRow}
+  alias Cadence.Management.Governance
+  alias Cadence.Management.MissionModels
+  alias Cadence.Management.MissionModels.RevisionRow
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModelCatalogNaming
   alias Cadence.MissionModelFixtures
-  alias Cadence.MissionModels
-  alias Cadence.MissionModels.RevisionRow
   alias Cadence.Platform.Accounts.User
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Persistence.JsonDocument
@@ -236,7 +237,7 @@ defmodule Cadence.Control.ActivationPreflightTest do
 
   defp persist_binding_set(mission_id) do
     {:ok, persisted} =
-      Cadence.Governance.persist_binding_set(
+      Governance.persist_binding_set(
         BindingSet.new(%{
           organization_id: @organization_id,
           mission_id: mission_id,

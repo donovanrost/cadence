@@ -15,8 +15,8 @@ defmodule Cadence.Configuration.CatalogGenerationMonitoringTest do
   alias Cadence.Control.MissionRuntime, as: ControlMissionRuntime
   alias Cadence.Data.Runtime.MissionCoordinator
   alias Cadence.ExtensionCatalog
-  alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
+  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Missions
   alias Cadence.Semantics
   alias Cadence.Semantics.MissionModelPlanDecoder

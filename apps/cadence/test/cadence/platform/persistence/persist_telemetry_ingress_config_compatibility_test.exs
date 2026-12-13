@@ -3,7 +3,8 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressConfigCompatibilit
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Governance.BindingSetRow
+  alias Cadence.Management.Governance
+  alias Cadence.Management.Governance.BindingSetRow
   alias Cadence.Telemetry.PacketDefinition
   alias Cadence.Telemetry.SampleRecords.TelemetrySampleRow
 
@@ -31,7 +32,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressConfigCompatibilit
         ]
       })
 
-    assert {:ok, _binding_set} = Cadence.Governance.persist_binding_set(binding_set)
+    assert {:ok, _binding_set} = Governance.persist_binding_set(binding_set)
     assert count_for_mission(BindingSetRow, :id, "mission-alpha") == 1
 
     assert {:ok, _activation} =

@@ -3,7 +3,8 @@ defmodule Cadence.CommandAuthoringFixtures do
   alias Cadence.Boundary.Ids
   alias Cadence.Catalog.Importers.CadenceYamlDatabase
   alias Cadence.Catalog.Source
-  alias Cadence.{CommandReviewFixtures, MissionModelFixtures, MissionModels}
+  alias Cadence.{CommandReviewFixtures, MissionModelFixtures}
+  alias Cadence.Management.MissionModels
   alias Cadence.SourceEndpoints.SourceEndpoint
 
   def fixture! do

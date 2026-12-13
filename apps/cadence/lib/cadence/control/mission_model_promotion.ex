@@ -8,13 +8,13 @@ defmodule Cadence.Control.MissionModelPromotion do
   drift before handing a complete specification to the data plane.
   """
 
-  alias Cadence.Catalog.FleetSnapshot
   alias Cadence.Control.{ModelApprovalGate, SpacecraftModelBindings}
+  alias Cadence.Management.Catalog.FleetSnapshot
 
   alias Cadence.Activations.BindingSetActivation
   alias Cadence.Catalog.MissionModel.{Revision, RuntimePlan}
-  alias Cadence.MissionModels
-  alias Cadence.MissionModels.Comparison
+  alias Cadence.Management.MissionModels
+  alias Cadence.Management.MissionModels.Comparison
 
   @targets [:telemetry, :algorithm, :monitoring, :command]
 

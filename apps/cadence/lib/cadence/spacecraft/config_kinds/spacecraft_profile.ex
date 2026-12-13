@@ -507,7 +507,7 @@ defmodule Cadence.Spacecraft.ConfigKinds.SpacecraftProfile do
     end
   end
 
-  # D3's pin rules (#544) live with the mission model (Cadence.MissionModels.CompositionPin),
+  # D3's pin rules (#544) live with the mission model (Cadence.Management.MissionModels.CompositionPin),
   # configured so this kind has no compile-time edge to the catalog context.
   defp pins, do: Application.fetch_env!(:cadence, :composition_pins)
 end

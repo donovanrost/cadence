@@ -204,3 +204,17 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 - R1 found `Reads.Supervisor` starting telemetry `RuntimeHealth` and the dashboards runtime cache and circuit breaker. A plane's processes belong in that plane's supervisor and restart domain (ADR-015 target, T1).
 - D1 moves `RuntimeHealth`'s child spec under the data supervisor. B0 designs where the dashboards cache and breaker live, and B2/B3 implement it. `Reads.Supervisor` keeps only Reads' own consumers and projections.
 - BUG-T1-1 (the cleanup's DomainFactConsumer mission-to-org cache) was not found in `Reads.FactConsumers.Domain`. The only such cache is `Platform.Auth.MissionOrganizationCache`. T1 looks at it when it re-cuts the per-layer test suites.
+## DEC-M1-1: Feature names under Management (M1)
+- Choice: `Management.Catalog`, `.MissionModels`, `.Governance`, `.Configuration` (change sets, ledger, reviews). `Configuration` keeps its context name because the console, docs and tests all say "configuration"; it cannot collide with the C5 facades (`Management.ConfigKinds`, `ConfigurationSettingsSection`). The library package `cadence_catalog` keeps `Cadence.Catalog.*`; the app's `Cadence.Catalog.*` modules are gone, so the two namespaces no longer share a prefix (exact rules in the manifest, no prefix rule, so library modules were not touched). `Catalog.SpacecraftConfigurationInput` is M2's and still reads `Cadence.Catalog`.
+
+## DEC-M1-2: Catalog setup choices are a Reads query (M1)
+- `Catalog.ConfigurationChoices` joined catalog revisions, databases and mission-model revisions for the spacecraft setup form (a screen). Per DEC-ORCH-8 it is now `Reads.Spacecraft.ConfigurationCatalogs.list/2` (same statement, the delegate is gone); the MAP row is removed.
+
+## DEC-M1-3: Catalog and mission models meet through ids (M1)
+- `Catalog.CompositionPins` joined catalog revision rows with mission-model layer rows. The mission-model half is `MissionModels.CompositionProvenance` (`one_layer_composition/3`, `carriers/3`, `number/3`); the catalog half stays. `for_catalog_revision/3` now costs 3 small keyed queries instead of 2 (catalog row, imported layers, stored check); `catalog_revision_for/3` stays at 2. This is the one place a join became two statements; it is not a screen read, so DEC-ORCH-8 does not send it to Reads, and no Reads caller can serve control and management.
+
+## DEC-M1-4: `revision_at/4` and `revisions_at/3` live with the generation receipts (M1)
+- Management delegated them to `Reads.MissionModels.ActiveBasis` (the baselined M1 edge). They answer from generation receipts and fleet snapshots, so they are now `Activations.GenerationReceipts.revision_at/4` / `revisions_at/3` (control, C5 renames), calling the management `FleetSnapshot.revision_assignments_query/3`. Callers: `Reads.RevisionsInUse` and `Control.MissionRuntimeReconciler`. The delegates are deleted.
+
+## DEC-M1-5: Control reads management rows through values (M1)
+- `Control.WithdrawnPins` no longer queries `DecisionRow`/`RevisionRow`: `RevisionDecisions.withdrawals/3` and `withdrawal/3` return plain maps (`revision_id, actor, decided_at, reason, operation_id`). `Control.AuthoredVersions` no longer holds `ChangeSetRow`/`ReviewRow`: `Configuration.ChangeSetStore.lock_monitoring_approval/4` settles the apply's approval and `record/5` takes any map with `change_set_id` and `policy_document`. `Governance.Accountability` asks `Platform.Auth.fetch_service_identity/2` and the new `Auth.service_identity_ids/2` instead of querying `ServiceIdentityRow`.

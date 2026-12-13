@@ -4,6 +4,7 @@ defmodule Cadence.Reads.OperationalIntervals.BindingSetsTest do
   import Cadence.OperationalEventsFixtures
 
   alias Cadence.Data.Runtime.MissionRuntimeSpec
+  alias Cadence.Management.Governance
   alias Cadence.Reads.OperationalIntervals.BindingSets
 
   @event_bus __MODULE__.EventBus
@@ -31,10 +32,10 @@ defmodule Cadence.Reads.OperationalIntervals.BindingSetsTest do
     second_binding_set = telemetry_binding_set(mission_id, "runtime-basis-b", 43)
 
     assert {:ok, _binding_set} =
-             Cadence.Governance.persist_binding_set(organization_id, first_binding_set)
+             Governance.persist_binding_set(organization_id, first_binding_set)
 
     assert {:ok, _binding_set} =
-             Cadence.Governance.persist_binding_set(organization_id, second_binding_set)
+             Governance.persist_binding_set(organization_id, second_binding_set)
 
     assert {:ok, _activation} =
              record_binding_set_activation(
@@ -120,10 +121,10 @@ defmodule Cadence.Reads.OperationalIntervals.BindingSetsTest do
       )
 
     assert {:ok, _binding_set} =
-             Cadence.Governance.persist_binding_set(organization_id, first_binding_set)
+             Governance.persist_binding_set(organization_id, first_binding_set)
 
     assert {:ok, _binding_set} =
-             Cadence.Governance.persist_binding_set(organization_id, second_binding_set)
+             Governance.persist_binding_set(organization_id, second_binding_set)
 
     assert {:ok, _activation} =
              record_binding_set_activation(
@@ -202,7 +203,7 @@ defmodule Cadence.Reads.OperationalIntervals.BindingSetsTest do
          opts
        ) do
     with {:ok, binding_set} <-
-           Cadence.Governance.fetch_binding_set(
+           Governance.fetch_binding_set(
              organization_id,
              mission_id,
              binding_set_id,

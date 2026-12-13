@@ -9,7 +9,7 @@ defmodule Cadence.Platform.EventBusTest do
 
   @fact_facades [
     {Cadence.Activations.Facts, {:cadence, :activations, :facts}},
-    {Cadence.Catalog.Facts, {:cadence, :catalog, :facts}},
+    {Cadence.Management.Catalog.Facts, {:cadence, :catalog, :facts}},
     {Cadence.Contacts.Facts, {:cadence, :contacts, :facts}},
     {Cadence.DataSources.Facts, {:cadence, :data_sources, :facts}},
     {Cadence.Limits.Facts, {:cadence, :limits, :facts}},

@@ -26,7 +26,7 @@ defmodule Cadence.Control.CommandBrief do
   alias Cadence.Commanding.{ReleaseTargetGuard, RequestValidation}
   alias Cadence.Contacts
   alias Cadence.Management.Commanding, as: ManagementCommanding
-  alias Cadence.MissionModels
+  alias Cadence.Management.MissionModels
   alias Cadence.Platform.Auth.Scope
   alias Cadence.SourceEndpoints
   alias Cadence.Telemetry.{CurrentValueStore, LatestProjectionOrder}

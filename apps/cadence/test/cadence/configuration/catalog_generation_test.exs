@@ -4,6 +4,8 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
 
   alias Cadence.Activations.GenerationReceipts
   alias Cadence.Applications.{ApplicationInstallations, ConsoleContext, PacketBindings}
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Governance
   alias Cadence.Platform.Missions
 
   alias Cadence.Applications.SpacecraftConfiguration.{
@@ -15,15 +17,16 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
 
   alias Cadence.Applications.TelemetryDecom
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Catalog.{CompositionPins, FleetSnapshot, SpacecraftConfigurationInput}
+  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.{Configuration, ConfigurationRollback, ModelApprovalGate}
   alias Cadence.Control.MissionRuntime, as: ControlMissionRuntime
   alias Cadence.Data.Runtime.{MissionCoordinator, MissionRuntimeSpec}
-  alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
+  alias Cadence.Management.Catalog.{CompositionPins, FleetSnapshot}
+  alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.MissionModels.TelemetryProjection
   alias Cadence.MissionModelApproval
-  alias Cadence.MissionModels.TelemetryProjection
   alias Cadence.Reads.Readiness
   alias Cadence.Semantics.MissionModelPlanDecoder
   alias Cadence.SourceEndpoints
@@ -90,7 +93,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
     # 2026-11-12: the generation's hash is the persisted binding set's, so a restart can
     # re-admit it (the in-memory build carries field ids the store doesn't keep).
     assert {:ok, persisted} =
-             Cadence.Governance.fetch_binding_set(
+             Governance.fetch_binding_set(
                c.org,
                c.mission.mission_id,
                active.binding_set_id,
@@ -291,7 +294,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
   end
 
   defp packet_ids(c, catalog_id, apids) do
-    {:ok, revision} = Cadence.Catalog.fetch_revision(c.org, c.mission.mission_id, catalog_id)
+    {:ok, revision} = Catalog.fetch_revision(c.org, c.mission.mission_id, catalog_id)
     {:ok, telemetry} = TelemetryProjection.load(c.org, c.mission.mission_id, revision)
     for p <- telemetry.packet_definitions, p.apid in apids, do: p.packet_definition_id
   end
@@ -370,7 +373,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
 
   test "an approval's default baseline is the database's previous model, skipping imports without one",
        c do
-    {:ok, rev1} = Cadence.Catalog.fetch_revision(c.org, c.mission.mission_id, c.rev1)
+    {:ok, rev1} = Catalog.fetch_revision(c.org, c.mission.mission_id, c.rev1)
     db = rev1.catalog_database_id
 
     middle =
@@ -403,7 +406,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
     )
 
     # (The catalog's own answer: the fleet fallback would also give rev 1's model here.)
-    assert Cadence.Catalog.previous_model_revision(
+    assert Catalog.previous_model_revision(
              c.org,
              c.mission.mission_id,
              latest.mission_model_revision_id

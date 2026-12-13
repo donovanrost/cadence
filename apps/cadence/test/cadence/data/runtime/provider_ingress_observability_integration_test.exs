@@ -6,6 +6,7 @@ defmodule Cadence.Data.Runtime.ProviderIngressObservabilityIntegrationTest do
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Data.Runtime
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.Management.Governance
 
   alias Cadence.Data.Runtime.{IngressPersistenceProjector, ProviderIngressExecutor}
 
@@ -134,7 +135,7 @@ defmodule Cadence.Data.Runtime.ProviderIngressObservabilityIntegrationTest do
         ]
       })
 
-    assert {:ok, persisted_binding_set} = Cadence.Governance.persist_binding_set(binding_set)
+    assert {:ok, persisted_binding_set} = Governance.persist_binding_set(binding_set)
     persisted_binding_set
   end
 

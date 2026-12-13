@@ -5,16 +5,16 @@ defmodule Cadence.Control.Activations.Approval do
   (through `Cadence.Control.Activations.approve/4`). An approval is recorded only for a request
   whose apply could run (`Cadence.Control.Activations.Preflight`), and nothing the preflight checked
   can change before the record: decidable, the preflight and the record run in one transaction
-  under the locks in `Cadence.Governance.ActivationLocks`' order.
+  under the locks in `Cadence.Management.Governance.ActivationLocks`' order.
   """
   alias Cadence.Applications.ConfigurationLock
   alias Cadence.Applications.SpacecraftConfiguration.Authors
-  alias Cadence.Catalog.FleetSnapshot
   alias Cadence.Control.Activations.Preflight
-  alias Cadence.Governance.Accountability
-  alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.MissionModels
+  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.Governance.Accountability
+  alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.MissionModels
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Missions
 

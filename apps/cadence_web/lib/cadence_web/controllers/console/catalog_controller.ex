@@ -6,8 +6,8 @@ defmodule CadenceWeb.Console.CatalogController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Catalog
-  alias Cadence.Catalog.{Artifact, Reimport, Upload}
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Catalog.{Artifact, Reimport, Upload}
 
   alias Cadence.Reads.{
     CatalogApids,

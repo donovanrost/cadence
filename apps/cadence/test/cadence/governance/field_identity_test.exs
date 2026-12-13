@@ -9,8 +9,8 @@ defmodule Cadence.Governance.FieldIdentityTest do
   import Ecto.Query
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
-  alias Cadence.Governance
-  alias Cadence.Governance.PacketDefinitionFieldRow
+  alias Cadence.Management.Governance
+  alias Cadence.Management.Governance.PacketDefinitionFieldRow
   alias Cadence.Reads.PointCatalog
   alias Cadence.Telemetry.PacketDefinition
 

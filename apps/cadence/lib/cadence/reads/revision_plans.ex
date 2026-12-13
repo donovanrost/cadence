@@ -21,7 +21,7 @@ defmodule Cadence.Reads.RevisionPlans do
   use GenServer
 
   alias Cadence.ExtensionCatalog
-  alias Cadence.MissionModels
+  alias Cadence.Management.MissionModels
   alias Cadence.Semantics.PlanDecoder
 
   @table __MODULE__

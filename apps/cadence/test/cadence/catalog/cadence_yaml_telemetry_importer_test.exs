@@ -2,11 +2,12 @@ defmodule Cadence.Catalog.CadenceYamlTelemetryImporterTest do
   use Cadence.ConfigCase, async: false
 
   alias Cadence.ExtensionCatalog
+  alias Cadence.Management.Catalog
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
-  alias Cadence.Catalog.Artifact
-  alias Cadence.MissionModels
+  alias Cadence.Management.Catalog.Artifact
+  alias Cadence.Management.MissionModels
   alias Cadence.Semantics.MissionModelPlanDecoder
   alias Cadence.TestSupport.CatalogTestActor
 
@@ -66,10 +67,10 @@ defmodule Cadence.Catalog.CadenceYamlTelemetryImporterTest do
       })
 
     assert {:ok, persisted_artifact} =
-             Cadence.Catalog.persist_artifact(@organization_id, artifact)
+             Catalog.persist_artifact(@organization_id, artifact)
 
     assert {:ok, queued_run} =
-             Cadence.Catalog.start_import_run(
+             Catalog.start_import_run(
                @organization_id,
                @mission_id,
                persisted_artifact.artifact_id,
@@ -86,7 +87,7 @@ defmodule Cadence.Catalog.CadenceYamlTelemetryImporterTest do
     assert completed_job.status == :completed
 
     assert {:ok, completed_run} =
-             Cadence.Catalog.fetch_import_run(
+             Catalog.fetch_import_run(
                @organization_id,
                @mission_id,
                queued_run.import_run_id
@@ -152,10 +153,10 @@ defmodule Cadence.Catalog.CadenceYamlTelemetryImporterTest do
       })
 
     assert {:ok, persisted_artifact} =
-             Cadence.Catalog.persist_artifact(@organization_id, artifact)
+             Catalog.persist_artifact(@organization_id, artifact)
 
     assert {:ok, queued_run} =
-             Cadence.Catalog.start_import_run(
+             Catalog.start_import_run(
                @organization_id,
                @mission_id,
                persisted_artifact.artifact_id,
@@ -172,7 +173,7 @@ defmodule Cadence.Catalog.CadenceYamlTelemetryImporterTest do
     assert completed_job.status == :completed
 
     assert {:ok, completed_run} =
-             Cadence.Catalog.fetch_import_run(
+             Catalog.fetch_import_run(
                @organization_id,
                @mission_id,
                queued_run.import_run_id
@@ -215,10 +216,10 @@ defmodule Cadence.Catalog.CadenceYamlTelemetryImporterTest do
       })
 
     assert {:ok, persisted_artifact} =
-             Cadence.Catalog.persist_artifact(@organization_id, artifact)
+             Catalog.persist_artifact(@organization_id, artifact)
 
     assert {:ok, queued_run} =
-             Cadence.Catalog.start_import_run(
+             Catalog.start_import_run(
                @organization_id,
                @mission_id,
                persisted_artifact.artifact_id,
@@ -235,7 +236,7 @@ defmodule Cadence.Catalog.CadenceYamlTelemetryImporterTest do
     assert completed_job.status == :completed
 
     assert {:ok, completed_run} =
-             Cadence.Catalog.fetch_import_run(
+             Catalog.fetch_import_run(
                @organization_id,
                @mission_id,
                queued_run.import_run_id

@@ -6,10 +6,11 @@ defmodule Cadence.CommandingTest do
   import Ecto.Query
 
   alias Cadence.Data.Runtime
+  alias Cadence.Management.Catalog
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
-  alias Cadence.Catalog.Artifact
+  alias Cadence.Management.Catalog.Artifact
   alias CCSDS.SpacePacket.Codec, as: SpacePacketCodec
   alias CCSDS.TC.TransferFrame
   alias CCSDS.Transport.COP1.CLCW
@@ -1659,10 +1660,10 @@ defmodule Cadence.CommandingTest do
       })
 
     assert {:ok, persisted_artifact} =
-             Cadence.Catalog.persist_artifact(@organization_id, artifact)
+             Catalog.persist_artifact(@organization_id, artifact)
 
     assert {:ok, queued_run} =
-             Cadence.Catalog.start_import_run(
+             Catalog.start_import_run(
                @organization_id,
                @mission_id,
                persisted_artifact.artifact_id,
@@ -1679,7 +1680,7 @@ defmodule Cadence.CommandingTest do
     assert completed_job.status == :completed
 
     assert {:ok, completed_run} =
-             Cadence.Catalog.fetch_import_run(
+             Catalog.fetch_import_run(
                @organization_id,
                @mission_id,
                queued_run.import_run_id

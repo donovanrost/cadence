@@ -4,6 +4,7 @@ defmodule Cadence.Telemetry.ProfilerTest do
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Control.Ingress, as: ControlIngress
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.Management.Governance
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
@@ -72,7 +73,7 @@ defmodule Cadence.Telemetry.ProfilerTest do
         ]
       })
 
-    assert {:ok, persisted_binding_set} = Cadence.Governance.persist_binding_set(binding_set)
+    assert {:ok, persisted_binding_set} = Governance.persist_binding_set(binding_set)
 
     assert {:ok, _activation} =
              Cadence.ActivationFixtures.activate_binding_set(

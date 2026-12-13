@@ -9,7 +9,7 @@ defmodule Cadence.Applications.SpacecraftConfiguration.Authors do
   import Ecto.Query
 
   alias Cadence.Applications.SpacecraftConfiguration.{Active, AssignmentRow}
-  alias Cadence.Catalog.ConfigurationReviews
+  alias Cadence.Management.Catalog.ConfigurationReviews
   alias Cadence.Platform.Repo
 
   @doc """

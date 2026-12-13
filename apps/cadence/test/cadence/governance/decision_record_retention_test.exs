@@ -9,7 +9,7 @@ defmodule Cadence.Governance.DecisionRecordRetentionTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Governance.DecisionRecord
+  alias Cadence.Management.Governance.DecisionRecord
   alias Cadence.TestSupport.DecisionRecordPurge
 
   @root Path.expand("../../../../..", __DIR__)

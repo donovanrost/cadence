@@ -6,8 +6,9 @@ defmodule Cadence.ActivationFixtures do
   alias Cadence.Control.MissionModelPromotion
   alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Data.Runtime.Missions, as: RuntimeMissions
+  alias Cadence.Management.Governance
+  alias Cadence.Management.MissionModels
   alias Cadence.MissionModelApproval
-  alias Cadence.MissionModels
   alias Cadence.Platform.Missions
   alias Cadence.Telemetry.PacketDefinition
 
@@ -33,7 +34,7 @@ defmodule Cadence.ActivationFixtures do
       when is_binary(organization_id) and is_binary(mission_id) and is_binary(binding_set_id) and
              is_integer(version) and version > 0 and is_list(opts) do
     with {:ok, %BindingSet{} = binding_set} <-
-           Cadence.Governance.fetch_binding_set(
+           Governance.fetch_binding_set(
              organization_id,
              mission_id,
              binding_set_id,
@@ -47,7 +48,7 @@ defmodule Cadence.ActivationFixtures do
       when is_binary(mission_id) and is_binary(binding_set_id) and is_integer(version) and
              version > 0 and is_list(opts) do
     with {:ok, %BindingSet{} = binding_set} <-
-           Cadence.Governance.fetch_binding_set(mission_id, binding_set_id, version) do
+           Governance.fetch_binding_set(mission_id, binding_set_id, version) do
       activate(binding_set, opts)
     end
   end

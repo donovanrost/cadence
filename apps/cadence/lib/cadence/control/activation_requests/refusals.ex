@@ -7,8 +7,8 @@ defmodule Cadence.Control.ActivationRequests.Refusals do
   failed comparison, the spacecraft of a stale review.
   """
 
-  alias Cadence.Catalog.{FleetSnapshot, ModelRevisions}
   alias Cadence.Control.Activations.Description
+  alias Cadence.Management.Catalog.{FleetSnapshot, ModelRevisions}
   alias Cadence.SpacecraftStore
 
   @plain ~w(approved_activation_content_mismatch change_set_activation_stale

@@ -9,13 +9,13 @@ defmodule Cadence.Applications.SpacecraftConfiguration.Review do
   alias Cadence.Applications.TelemetryDecom
   alias Cadence.Applications.TelemetryDecom.Config
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Catalog
-  alias Cadence.Catalog.ConfigurationReviews
-  alias Cadence.Catalog.FleetSnapshot
-  alias Cadence.Governance
   alias Cadence.Management.Activations
-  alias Cadence.MissionModels
-  alias Cadence.MissionModels.TelemetryProjection
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Catalog.ConfigurationReviews
+  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.Governance
+  alias Cadence.Management.MissionModels
+  alias Cadence.Management.MissionModels.TelemetryProjection
   alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.SourceEndpoints
   alias Cadence.SpacecraftStore

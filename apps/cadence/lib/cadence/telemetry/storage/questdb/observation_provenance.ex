@@ -133,7 +133,7 @@ defmodule Cadence.Telemetry.Storage.QuestDB.ObservationProvenance do
 
   # Stored only when it differs from the model's id for this row: a decom config that names another
   # source endpoint, or a rule built under a revision other than the activation's that the row
-  # records. Nothing is ever lost. The id comes from `Cadence.Catalog.binding_rule_id/3`'s pure
+  # records. Nothing is ever lost. The id comes from `Cadence.Management.Catalog.binding_rule_id/3`'s pure
   # module (the data plane may not call the management facade); its arguments must be binaries,
   # which the patterns and guards here ensure.
   defp take_binding_rule(

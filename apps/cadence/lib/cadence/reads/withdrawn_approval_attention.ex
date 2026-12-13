@@ -13,8 +13,8 @@ defmodule Cadence.Reads.WithdrawnApprovalAttention do
   is what the next staging would select (the way out), or nil when nothing approved is left.
   """
 
-  alias Cadence.Catalog.ModelRevisions
   alias Cadence.Control.WithdrawnPins
+  alias Cadence.Management.Catalog.ModelRevisions
   alias Cadence.Reads.MissionModelApprovals.CompositionKeys
 
   @source "model_approval_withdrawn"

@@ -12,7 +12,8 @@ defmodule Cadence.Control.MissionRuntimeReconcilerTest do
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.{MissionRuntimeSpec, Missions}
   alias Cadence.ExtensionCatalog
-  alias Cadence.MissionModels
+  alias Cadence.Management.Governance
+  alias Cadence.Management.MissionModels
   alias Cadence.Platform.{ContentHash, ScopedReadUpdates}
   alias Cadence.SemanticObservations
   alias Cadence.SemanticObservations.LatestAlarmStateRow
@@ -64,7 +65,7 @@ defmodule Cadence.Control.MissionRuntimeReconcilerTest do
 
     # The old expansion of the set as it was written, not of the stored read-back.
     written = BindingFleet.build(bindings.organization_id, mission, "basis", 1, 3)
-    {:ok, reference} = Cadence.Governance.rows_expansion(written)
+    {:ok, reference} = Governance.rows_expansion(written)
     applied = MissionRuntimeSpec.expand(spec).binding_set
     assert applied == reference
     assert length(applied.capability_instances) == 9
@@ -370,11 +371,11 @@ defmodule Cadence.Control.MissionRuntimeReconcilerTest do
           BindingFleet.build(org, mission, "basis", 1, craft)
       end
 
-    assert {:ok, ^bindings} = Cadence.Governance.persist_binding_set(org, bindings)
+    assert {:ok, ^bindings} = Governance.persist_binding_set(org, bindings)
 
     # The activation records the hash of the stored set (what admission hashes), not of the
     # builder's struct, whose lists are not in the stored order.
-    {:ok, bindings} = Cadence.Governance.fetch_binding_set(org, mission, "basis", 1)
+    {:ok, bindings} = Governance.fetch_binding_set(org, mission, "basis", 1)
 
     declarations = [%{kind: :space_system, qualified_name: "/"}]
 

@@ -4,7 +4,7 @@ defmodule Cadence.MissionModelApproval do
   tests go through `MissionModels.approve_revision/5` (Scope, comparison, importer separation).
   """
 
-  alias Cadence.MissionModels.RevisionRow
+  alias Cadence.Management.MissionModels.RevisionRow
   alias Cadence.Platform.Repo
 
   @doc "The revision, approved."

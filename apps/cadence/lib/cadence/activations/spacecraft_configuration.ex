@@ -4,12 +4,12 @@ defmodule Cadence.Activations.SpacecraftConfiguration do
   alias Cadence.Applications.ConfigurationLock
   alias Cadence.Applications.SpacecraftConfiguration.Active, as: ConfigurationActive
   alias Cadence.Applications.SpacecraftConfiguration.Drafts, as: ConfigurationDrafts
-  alias Cadence.Catalog.ChangeSetSpacecraft
-  alias Cadence.Catalog.ConfigurationReviews
-  alias Cadence.Catalog.FleetSnapshot
   alias Cadence.Catalog.SpacecraftConfigurationInput, as: ConfigurationInput
-  alias Cadence.MissionModels
-  alias Cadence.MissionModels.AuthoredHead
+  alias Cadence.Management.Catalog.ChangeSetSpacecraft
+  alias Cadence.Management.Catalog.ConfigurationReviews
+  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.MissionModels
+  alias Cadence.Management.MissionModels.AuthoredHead
   alias Cadence.Platform.Missions
   alias Cadence.SourceEndpoints
   alias Cadence.SpacecraftStore

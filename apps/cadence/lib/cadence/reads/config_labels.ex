@@ -15,7 +15,7 @@ defmodule Cadence.Reads.ConfigLabels do
   """
 
   alias Cadence.Comms.ListenerChoice
-  alias Cadence.Configuration.Kinds
+  alias Cadence.Management.Configuration.Kinds
   alias Cadence.Reads.ConfigKindSchema
   alias Cadence.SpacecraftStore
   alias Cadence.SpacecraftType.Schema

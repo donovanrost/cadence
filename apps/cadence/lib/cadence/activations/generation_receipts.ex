@@ -5,6 +5,7 @@ defmodule Cadence.Activations.GenerationReceipts do
 
   alias Cadence.Activations.BindingSetActivation
   alias Cadence.Activations.BindingSetActivationRow
+  alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
 
@@ -145,6 +146,46 @@ defmodule Cadence.Activations.GenerationReceipts do
       |> Enum.map(&{&1.applied_at, &1.fleet_sha})
 
     {timeline, truncated?}
+  end
+
+  @doc "The mission-model revision `spacecraft_id` runs at `at`, or nil."
+  @spec revision_at(binary(), binary(), binary(), DateTime.t()) :: binary() | nil
+  def revision_at(org, mission, spacecraft_id, %DateTime{} = at) do
+    org
+    |> revision_assignments_at(mission, at)
+    |> where([assignment], assignment.spacecraft_id == ^spacecraft_id)
+    |> select([assignment], assignment.revision_id)
+    |> Repo.one()
+  end
+
+  @doc """
+  Groups a mission's spacecraft by the effective model revision at `at`. A generation is effective
+  from its runtime receipt's completion time, inclusive.
+  """
+  @spec revisions_at(binary(), binary(), DateTime.t()) :: %{binary() => [binary()]}
+  def revisions_at(org, mission, %DateTime{} = at) do
+    org
+    |> revision_assignments_at(mission, at)
+    |> where([assignment], not is_nil(assignment.revision_id))
+    |> group_by([assignment], assignment.revision_id)
+    |> select([assignment], {
+      assignment.revision_id,
+      fragment(
+        "array_agg(? ORDER BY ? COLLATE \"C\")",
+        assignment.spacecraft_id,
+        assignment.spacecraft_id
+      )
+    })
+    |> Repo.all()
+    |> Map.new()
+  end
+
+  defp revision_assignments_at(org, mission, at) do
+    fleet_sha = fleet_sha_at_query(org, mission, at)
+
+    org
+    |> FleetSnapshot.revision_assignments_query(mission, fleet_sha)
+    |> subquery()
   end
 
   @doc false

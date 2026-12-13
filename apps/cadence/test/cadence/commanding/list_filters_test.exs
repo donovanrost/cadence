@@ -10,7 +10,7 @@ defmodule Cadence.Commanding.ListFiltersTest do
   alias Cadence.Commanding
   alias Cadence.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.GroupSubmission
-  alias Cadence.MissionModels
+  alias Cadence.Management.MissionModels
   alias Cadence.Reads.CommandPreflight
 
   setup do

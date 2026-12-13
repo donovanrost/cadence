@@ -16,8 +16,8 @@ defmodule Cadence.RelayMissionFixture do
   alias Cadence.Control.MissionRuntime, as: ControlMissionRuntime
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.MissionCoordinator
-  alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
+  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Missions
   alias Cadence.SourceEndpoints
   alias Cadence.SpacecraftStore

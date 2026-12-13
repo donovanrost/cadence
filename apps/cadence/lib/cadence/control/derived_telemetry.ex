@@ -8,7 +8,7 @@ defmodule Cadence.Control.DerivedTelemetry do
 
   alias Cadence.DerivedTelemetry, as: DataDerivedTelemetry
   alias Cadence.DerivedTelemetry.Run
-  alias Cadence.Governance
+  alias Cadence.Management.Governance
 
   @spec evaluate(binary(), keyword()) :: {:ok, Run.t()} | {:error, term()}
   def evaluate(mission_id, opts \\ []) when is_binary(mission_id) and is_list(opts) do

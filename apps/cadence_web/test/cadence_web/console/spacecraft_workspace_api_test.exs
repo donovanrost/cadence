@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceAPITest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.Applications.TelemetryDecomFixtures, as: CatalogFixtures
-  alias Cadence.Governance.ActivationPolicy
+  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.SpacecraftStore
   alias CadenceWeb.TestFixtures
 

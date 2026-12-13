@@ -17,7 +17,7 @@ defmodule Cadence.Reads.CommsDirectory do
     TransportStore
   }
 
-  alias Cadence.Configuration.Kinds
+  alias Cadence.Management.Configuration.Kinds
   alias Cadence.Platform.Auth.Scope
 
   alias Cadence.GroundNetworks.{

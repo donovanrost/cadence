@@ -3,6 +3,7 @@ defmodule Cadence.Management.ActivationGovernanceTest do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Management.Activations
+  alias Cadence.Management.Governance
   alias Cadence.Platform.Accounts.User
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Auth.ServiceIdentity
@@ -102,7 +103,7 @@ defmodule Cadence.Management.ActivationGovernanceTest do
       })
 
     assert {:ok, ^binding_set} =
-             Cadence.Governance.persist_binding_set(organization_id, binding_set)
+             Governance.persist_binding_set(organization_id, binding_set)
   end
 
   defp user_scope(organization_id, user_id) do

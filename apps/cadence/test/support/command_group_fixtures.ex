@@ -2,21 +2,22 @@ defmodule Cadence.CommandGroupFixtures do
   @moduledoc false
 
   alias Cadence.Activations.ActiveBindingSetRow
-  alias Cadence.Catalog.{FleetSnapshot, SpacecraftConfigurationInput}
   alias Cadence.Catalog.MissionModel.Layer
+  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.CommandAuthoringFixtures
   alias Cadence.Commanding.Groups.Validation
   alias Cadence.CommandReviewFixtures
   alias Cadence.Comms.Transport
-  alias Cadence.Configuration.{ChangeSetStore, Ledger}
   alias Cadence.Contacts.ProviderReservation
   alias Cadence.Control.{AuthoredVersions, ModelWithdrawal}
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.ExactCommandAuthoringFixtures
+  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.Configuration.{ChangeSetStore, Ledger}
+  alias Cadence.Management.MissionModels
+  alias Cadence.Management.MissionModels.Compositions
   alias Cadence.Management.Transports
   alias Cadence.MissionModelApproval
-  alias Cadence.MissionModels
-  alias Cadence.MissionModels.Compositions
 
   alias Cadence.Platform.Accounts.{
     OrganizationMembership,

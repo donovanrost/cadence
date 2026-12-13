@@ -10,6 +10,8 @@ defmodule Cadence.Data.Runtime.ManagedApplicationRuntimeTest do
     CapabilityInstance
   }
 
+  alias Cadence.Management.Governance
+
   alias Cadence.Flight.Ingress.RawEvidence
 
   alias Cadence.Data.Runtime.ManagedRecords.{
@@ -44,7 +46,7 @@ defmodule Cadence.Data.Runtime.ManagedApplicationRuntimeTest do
         flush_interval_ms: 250
       )
 
-    assert {:ok, ^binding_set} = Cadence.Governance.persist_binding_set(binding_set)
+    assert {:ok, ^binding_set} = Governance.persist_binding_set(binding_set)
 
     assert {:ok, _activation} =
              Cadence.ActivationFixtures.activate_binding_set(
@@ -137,10 +139,10 @@ defmodule Cadence.Data.Runtime.ManagedApplicationRuntimeTest do
     telemetry_binding_set = telemetry_binding_set(mission_id, 2)
 
     assert {:ok, ^packet_counter_binding_set} =
-             Cadence.Governance.persist_binding_set(packet_counter_binding_set)
+             Governance.persist_binding_set(packet_counter_binding_set)
 
     assert {:ok, ^telemetry_binding_set} =
-             Cadence.Governance.persist_binding_set(telemetry_binding_set)
+             Governance.persist_binding_set(telemetry_binding_set)
 
     assert {:ok, _activation} =
              Cadence.ActivationFixtures.activate_binding_set(

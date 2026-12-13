@@ -6,8 +6,9 @@ defmodule CadenceWeb.Console.SpacecraftAppAPITest do
 
   alias Cadence.Applications.TelemetryDecom
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Catalog.ConfigurationReviews
   alias Cadence.Management.Activations
+  alias Cadence.Management.Catalog.ConfigurationReviews
+  alias Cadence.Management.Governance
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
@@ -79,7 +80,7 @@ defmodule CadenceWeb.Console.SpacecraftAppAPITest do
         version: 1
       })
 
-    {:ok, binding} = Cadence.Governance.persist_binding_set(c.org.organization_id, binding)
+    {:ok, binding} = Governance.persist_binding_set(c.org.organization_id, binding)
 
     scope = %Scope{
       actor_kind: :user,
@@ -141,7 +142,7 @@ defmodule CadenceWeb.Console.SpacecraftAppAPITest do
         version: 1
       })
 
-    {:ok, binding} = Cadence.Governance.persist_binding_set(c.org.organization_id, binding)
+    {:ok, binding} = Governance.persist_binding_set(c.org.organization_id, binding)
 
     leaver = TestFixtures.persist_user!(display_name: "Former Member")
     membership = TestFixtures.grant_membership!(leaver, c.org, role: :organization_admin)

@@ -10,8 +10,8 @@ defmodule Cadence.Reads.CatalogCompositions do
   it shows first, then looks each up in the map these functions return.
   """
 
-  alias Cadence.Catalog
-  alias Cadence.Catalog.Revision
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Catalog.Revision
   alias Cadence.Reads.CompositionActors
 
   @catalog_path "catalog_revision_id"

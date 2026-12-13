@@ -8,6 +8,7 @@ defmodule Cadence.Reads.PointLimitStateTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Capability.Dispatch.BindingSet
+  alias Cadence.Management.Governance
   alias Cadence.MonitoringPlanFixtures, as: Fixtures
   alias Cadence.Reads.PointLimitState
   alias Cadence.SemanticObservations
@@ -56,7 +57,7 @@ defmodule Cadence.Reads.PointLimitStateTest do
         version: 1
       })
 
-    assert {:ok, _stored} = Cadence.Governance.persist_binding_set(@org, bindings)
+    assert {:ok, _stored} = Governance.persist_binding_set(@org, bindings)
 
     Fixtures.activate!(@org, c.mission, {"basis", 1}, [
       {"temp", "/parameters/temp", above: 10, parameter_id: "p-temp"},

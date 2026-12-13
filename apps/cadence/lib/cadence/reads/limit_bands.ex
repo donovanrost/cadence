@@ -22,7 +22,7 @@ defmodule Cadence.Reads.LimitBands do
   """
 
   alias Cadence.Activations.GenerationReceipts
-  alias Cadence.Catalog.FleetSnapshot
+  alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Reads.LimitBands.Bands
   alias Cadence.Reads.PointCatalog
   alias Cadence.Reads.RevisionPlans

@@ -14,10 +14,10 @@ defmodule Cadence.MissionModelCatalogNaming do
   it as an import's own.
   """
 
-  alias Cadence.Catalog
-  alias Cadence.Catalog.{Artifact, ImportRun, ImportRunRow, Revision, RevisionRow}
-  alias Cadence.MissionModels
-  alias Cadence.MissionModels.{Compositions, EffectiveRevisionRow}
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Catalog.{Artifact, ImportRun, ImportRunRow, Revision, RevisionRow}
+  alias Cadence.Management.MissionModels
+  alias Cadence.Management.MissionModels.{Compositions, EffectiveRevisionRow}
   alias Cadence.Platform.Repo
 
   @system %{"actor_kind" => "system", "system_id" => "cadence-test", "name" => "Cadence test"}

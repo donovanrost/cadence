@@ -6,6 +6,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
   import ExUnit.Callbacks, only: [start_supervised!: 1, stop_supervised: 1]
 
   alias Cadence.Comms.RoutingRuleStore
+  alias Cadence.Management.Governance
   alias Cadence.Platform.Repo
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
@@ -397,7 +398,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
       })
 
     assert {:ok, binding_set} =
-             Cadence.Governance.persist_binding_set(organization_id, binding_set)
+             Governance.persist_binding_set(organization_id, binding_set)
 
     assert {:ok, _activation} =
              Cadence.ActivationFixtures.activate_binding_set(

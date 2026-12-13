@@ -1,4 +1,5 @@
 defmodule Cadence.DerivedTelemetryTest do
+  alias Cadence.Management.Governance
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.Control.DerivedTelemetry, as: DerivedTelemetryService
@@ -33,13 +34,13 @@ defmodule Cadence.DerivedTelemetryTest do
       })
 
     assert {:ok, ^base_definition} =
-             Cadence.Governance.persist_derived_definition(base_definition)
+             Governance.persist_derived_definition(base_definition)
 
     assert {:ok, ^chained_definition} =
-             Cadence.Governance.persist_derived_definition(chained_definition)
+             Governance.persist_derived_definition(chained_definition)
 
     assert ["DERIVED.counter_double + 1", "HK.counter * 2"] =
-             Cadence.Governance.list_derived_definitions("mission-alpha")
+             Governance.list_derived_definitions("mission-alpha")
              |> Enum.map(& &1.expression)
              |> Enum.sort()
 
@@ -64,7 +65,7 @@ defmodule Cadence.DerivedTelemetryTest do
     }
 
     assert {:ok, ^revised_base_definition} =
-             Cadence.Governance.persist_derived_definition(revised_base_definition)
+             Governance.persist_derived_definition(revised_base_definition)
 
     assert {:ok, queued_job} =
              Jobs.fetch_job_for_run(:derived_telemetry_evaluation, run.derived_run_id)
@@ -145,7 +146,7 @@ defmodule Cadence.DerivedTelemetryTest do
         ]
       })
 
-    assert {:ok, ^binding_set} = Cadence.Governance.persist_binding_set(binding_set)
+    assert {:ok, ^binding_set} = Governance.persist_binding_set(binding_set)
 
     assert {:ok, _activation} =
              Cadence.ActivationFixtures.activate_binding_set(

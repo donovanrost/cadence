@@ -2,7 +2,7 @@ defmodule Cadence.Reads.ConfigRevisionEventsTest do
   @moduledoc "BACKLOG 8d: applied configuration revisions are Timeline `config` events."
   use Cadence.DataCase, async: false
 
-  alias Cadence.Configuration.{Ledger, RevisionRow}
+  alias Cadence.Management.Configuration.{Ledger, RevisionRow}
   alias Cadence.Platform.Repo
   alias Cadence.Reads.{EventLog, MissionTimeline}
 

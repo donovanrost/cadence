@@ -388,7 +388,6 @@ D1	direction	Cadence.Telemetry.RuntimeHealth	Cadence.Dashboards.RuntimeInvalidat
 D1	direction	Cadence.Telemetry.Storage	Cadence.Projections.DataSources.Watermarks
 D1	direction	Cadence.Telemetry.Storage.WatermarkCoalescer	Cadence.Projections.DataSources.Watermarks
 D2	direction	Cadence.ProviderAdapters.InboundSocket.Authorization	Cadence.Comms.ProviderDeliveryListenerRead
-M1	direction	Cadence.MissionModels	Cadence.Reads.MissionModels.ActiveBasis
 M2	direction	Cadence.Applications.SpacecraftConfiguration.Active	Cadence.Reads.MissionModels.ActiveBasis
 M2	direction	Cadence.Applications.SpacecraftConfiguration.TelemetryDecomProjection	Cadence.Reads.MissionModels.ActiveBasis
 M2	direction	Cadence.Applications.TelemetryDecom	Cadence.Reads.MissionModels.ActiveBasis

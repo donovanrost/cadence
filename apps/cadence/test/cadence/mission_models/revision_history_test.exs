@@ -4,8 +4,9 @@ defmodule Cadence.MissionModels.RevisionHistoryTest do
   import Cadence.ConfigurationFixtures, only: [configuration_mission: 1]
 
   alias Cadence.Activations.{BindingSetActivation, BindingSetActivationRow}
-  alias Cadence.Catalog.{FleetSnapshot, SpacecraftConfigurationInput}
-  alias Cadence.MissionModels
+  alias Cadence.Activations.GenerationReceipts
+  alias Cadence.Catalog.SpacecraftConfigurationInput
+  alias Cadence.Management.Catalog.FleetSnapshot
 
   @activated_at ~U[2026-11-28 12:00:00.000000Z]
   @first_receipt ~U[2026-11-28 12:00:00.000001Z]
@@ -17,8 +18,8 @@ defmodule Cadence.MissionModels.RevisionHistoryTest do
     mission = scope.mission_id
 
     first = activate(scope, 1, %{"craft-a" => "model-1", "craft-b" => "model-2"})
-    assert MissionModels.revision_at(org, mission, "craft-a", @activated_at) == nil
-    assert MissionModels.revisions_at(org, mission, @activated_at) == %{}
+    assert GenerationReceipts.revision_at(org, mission, "craft-a", @activated_at) == nil
+    assert GenerationReceipts.revisions_at(org, mission, @activated_at) == %{}
 
     receive_generation(first, @first_receipt)
     second = activate(scope, 2, %{"craft-a" => "model-3", "craft-c" => "model-2"})
@@ -29,19 +30,19 @@ defmodule Cadence.MissionModels.RevisionHistoryTest do
     later = DateTime.add(@second_receipt, 1, :day)
 
     for at <- [@first_receipt, before_switch] do
-      assert MissionModels.revision_at(org, mission, "craft-a", at) == "model-1"
+      assert GenerationReceipts.revision_at(org, mission, "craft-a", at) == "model-1"
 
-      assert MissionModels.revisions_at(org, mission, at) == %{
+      assert GenerationReceipts.revisions_at(org, mission, at) == %{
                "model-1" => ["craft-a"],
                "model-2" => ["craft-b"]
              }
     end
 
     for at <- [@second_receipt, later] do
-      assert MissionModels.revision_at(org, mission, "craft-a", at) == "model-3"
-      assert MissionModels.revision_at(org, mission, "craft-b", at) == nil
+      assert GenerationReceipts.revision_at(org, mission, "craft-a", at) == "model-3"
+      assert GenerationReceipts.revision_at(org, mission, "craft-b", at) == nil
 
-      assert MissionModels.revisions_at(org, mission, at) == %{
+      assert GenerationReceipts.revisions_at(org, mission, at) == %{
                "model-2" => ["craft-c"],
                "model-3" => ["craft-a"]
              }
@@ -58,13 +59,18 @@ defmodule Cadence.MissionModels.RevisionHistoryTest do
     scope |> activate(2, %{"craft" => "new"}) |> receive_generation(@first_receipt)
     outside |> activate(1, %{"craft" => "foreign"}) |> receive_generation(@first_receipt)
 
-    assert MissionModels.revision_at(org, mission, "craft", @first_receipt) == "new"
-    assert MissionModels.revisions_at(org, mission, @first_receipt) == %{"new" => ["craft"]}
+    assert GenerationReceipts.revision_at(org, mission, "craft", @first_receipt) == "new"
+    assert GenerationReceipts.revisions_at(org, mission, @first_receipt) == %{"new" => ["craft"]}
 
-    assert MissionModels.revision_at(outside.organization_id, mission, "craft", @first_receipt) ==
+    assert GenerationReceipts.revision_at(
+             outside.organization_id,
+             mission,
+             "craft",
+             @first_receipt
+           ) ==
              nil
 
-    assert MissionModels.revisions_at(org, outside.mission_id, @first_receipt) == %{}
+    assert GenerationReceipts.revisions_at(org, outside.mission_id, @first_receipt) == %{}
   end
 
   test "both reads use one bounded statement under a generic plan at 100 and 1,000 craft" do
@@ -94,11 +100,13 @@ defmodule Cadence.MissionModels.RevisionHistoryTest do
 
       assert {"left", single_query} =
                with_one_query(fn ->
-                 MissionModels.revision_at(org, mission, "craft-1", @first_receipt)
+                 GenerationReceipts.revision_at(org, mission, "craft-1", @first_receipt)
                end)
 
       assert {%{"left" => left, "right" => right}, fleet_query} =
-               with_one_query(fn -> MissionModels.revisions_at(org, mission, @first_receipt) end)
+               with_one_query(fn ->
+                 GenerationReceipts.revisions_at(org, mission, @first_receipt)
+               end)
 
       assert_bounded_plan(:revisions_at, fleet_query, size)
       assert_bounded_plan(:revision_at, single_query, size)

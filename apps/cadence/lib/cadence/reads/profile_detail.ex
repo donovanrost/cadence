@@ -10,7 +10,7 @@ defmodule Cadence.Reads.ProfileDetail do
   rules not yet lifted onto the profile).
   """
 
-  alias Cadence.Catalog
+  alias Cadence.Management.Catalog
   alias Cadence.Reads.{CatalogCompositions, CatalogRollout, ProfileRouting}
   alias Cadence.SpacecraftType
   alias Cadence.SpacecraftType.Schema

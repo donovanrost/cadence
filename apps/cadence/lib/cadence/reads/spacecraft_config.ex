@@ -17,7 +17,8 @@ defmodule Cadence.Reads.SpacecraftConfig do
 
   alias Cadence.Applications.SpacecraftConfiguration.{CatalogAuthority, Drafts}
   alias Cadence.Comms.{StationRefs, TransportStore}
-  alias Cadence.Configuration.{ChangeSetStore, Status}
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Configuration.{ChangeSetStore, Status}
   alias Cadence.Reads.{CatalogCompositions, ConfigLabels, ProfileRouting, SpacecraftDetail}
   alias Cadence.SpacecraftStore
   alias Cadence.SpacecraftType.Schema
@@ -94,7 +95,7 @@ defmodule Cadence.Reads.SpacecraftConfig do
   # Catalog revision numbers, and (D2, #543) the compositions behind every catalog revision this
   # read shows (running, profile and each catalog override's), in one lookup.
   defp catalog_lookups(scope, ids) do
-    revisions = Cadence.Catalog.list_revisions(scope.organization_id, scope.mission_id)
+    revisions = Catalog.list_revisions(scope.organization_id, scope.mission_id)
 
     %{
       numbers: Map.new(revisions, &{&1.catalog_revision_id, &1.revision_number}),

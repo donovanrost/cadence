@@ -55,7 +55,7 @@ config :cadence,
     Cadence.Spacecraft.ConfigKinds.SpacecraftProfile,
     Cadence.Spacecraft.ConfigKinds.SpacecraftOverride,
     # App configuration through change sets (DECISIONS #77): derived telemetry points.
-    Cadence.Governance.DerivedTelemetryKind,
+    Cadence.Management.Governance.DerivedTelemetryKind,
     # ... and limit definitions (DECISIONS #77, stage 2).
     Cadence.Control.LimitDefinitionKind,
     # The monitoring lane (ADR-020 P3, #451): a mission's limits and alarm rules.
@@ -85,11 +85,11 @@ config :cadence,
   derived_point_catalog: Cadence.Reads.PointCatalog,
   # Catalog revision lookup for profile/override catalog changes (#36/#65), configured so the
   # spacecraft kinds have no compile-time edge to the catalog context.
-  catalog_revisions: Cadence.Catalog,
+  catalog_revisions: Cadence.Management.Catalog,
   # A catalog revision's APIDs, for profile/override handled_apids (L22), configured likewise.
-  catalog_apids: Cadence.MissionModels.CatalogApids,
+  catalog_apids: Cadence.Management.MissionModels.CatalogApids,
   # D3's composition pin rules (#544) for the profile and override kinds, configured likewise.
-  composition_pins: Cadence.MissionModels.CompositionPin,
+  composition_pins: Cadence.Management.MissionModels.CompositionPin,
   # The withdrawal behind a :withdrawn pin, named by C1 (E2, #546), configured likewise.
   withdrawn_decisions: Cadence.Control.WithdrawnPins,
   # Builds runtime activations for profile-framed change-set applies (DECISIONS #36).
@@ -145,7 +145,7 @@ config :cadence,
     Cadence.Dashboards.Contracts.OperationalEvents,
     Cadence.Data.Runtime.Contracts.ObservableOperationalEvents,
     Cadence.Activations.Contracts.OperationalEvents,
-    Cadence.Catalog.Contracts.OperationalEvents,
+    Cadence.Management.Catalog.Contracts.OperationalEvents,
     Cadence.Contacts.Contracts.OperationalEvents,
     Cadence.DataSources.Contracts.OperationalEvents,
     Cadence.GroundNetworks.Contracts.OperationalEvents,

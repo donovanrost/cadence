@@ -9,8 +9,8 @@ defmodule Cadence.Activations.FleetConfigurationTest do
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.SpacecraftModelBindings
   alias Cadence.Data.Runtime.SourceRuntimeBases
-  alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
+  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Missions
   alias Cadence.Reads.Spacecraft.Configuration, as: ConfigurationRead
 

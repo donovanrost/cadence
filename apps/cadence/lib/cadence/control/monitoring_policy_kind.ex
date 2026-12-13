@@ -19,7 +19,14 @@ defmodule Cadence.Control.MonitoringPolicyKind do
   @behaviour Cadence.Platform.ConfigKind
 
   alias Cadence.Control.MonitoringGeneration
-  alias Cadence.MissionModels.{AuthoredLayer, Compositions, DeclarationProjection, Selection}
+
+  alias Cadence.Management.MissionModels.{
+    AuthoredLayer,
+    Compositions,
+    DeclarationProjection,
+    Selection
+  }
+
   alias Cadence.Platform.ConfigFields, as: F
 
   @fields ~w(name parameter parameter_id policy_kind default_rules contexts minimum_violations

@@ -26,8 +26,8 @@ defmodule Cadence.Reads.ConfigKindSchema do
   """
 
   import Cadence.Platform.Params, only: [empty_string_to_nil: 1]
-  alias Cadence.Catalog
   alias Cadence.Comms.{GroundStationStore, ListenerChoice, TransportKind, TransportStore}
+  alias Cadence.Management.Catalog
   alias Cadence.Reads.ProfileDetail
   alias Cadence.SpacecraftStore
   alias Cadence.SpacecraftType.Schema, as: ProfileSchema

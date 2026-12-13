@@ -11,7 +11,8 @@ defmodule Cadence.DerivedPointFixtures do
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Catalog.MissionModel.{Declaration, Expression, Layer, Reference}
   alias Cadence.Data.Runtime.MissionRuntimeSpec
-  alias Cadence.MissionModels
+  alias Cadence.Management.Governance
+  alias Cadence.Management.MissionModels
   alias Cadence.Telemetry.PacketDefinition
 
   @raw "/vehicle/parameters/raw_counter"
@@ -133,7 +134,7 @@ defmodule Cadence.DerivedPointFixtures do
         ]
       })
 
-    {:ok, persisted} = Cadence.Governance.persist_binding_set(organization_id, binding_set)
+    {:ok, persisted} = Governance.persist_binding_set(organization_id, binding_set)
 
     {:ok, _activation} =
       Cadence.Activations.record_binding_set_activation(

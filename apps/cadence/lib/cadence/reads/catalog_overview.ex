@@ -10,11 +10,11 @@ defmodule Cadence.Reads.CatalogOverview do
   """
 
   alias Cadence.Applications.SpacecraftConfiguration.Drafts
-  alias Cadence.Catalog
-  alias Cadence.Catalog.{Artifact, ImportRun, Revision}
-  alias Cadence.Catalog.CompositionPins
-  alias Cadence.MissionModels
-  alias Cadence.MissionModels.CompositionViews
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Catalog.{Artifact, ImportRun, Revision}
+  alias Cadence.Management.Catalog.CompositionPins
+  alias Cadence.Management.MissionModels
+  alias Cadence.Management.MissionModels.CompositionViews
   alias Cadence.Reads.Catalog.{Requesters, RevisionBase}
   alias Cadence.Reads.CatalogDiff
 

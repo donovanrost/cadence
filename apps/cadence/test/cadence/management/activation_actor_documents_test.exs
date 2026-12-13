@@ -8,6 +8,7 @@ defmodule Cadence.Management.ActivationActorDocumentsTest do
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Management.Activations
   alias Cadence.Management.Activations.{ActivationDecisionRow, ActivationRequestRow}
+  alias Cadence.Management.Governance
   alias Cadence.Platform.Accounts.User
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Persistence.JsonDocument
@@ -25,7 +26,7 @@ defmodule Cadence.Management.ActivationActorDocumentsTest do
         version: 1
       })
 
-    {:ok, _} = Cadence.Governance.persist_binding_set(organization_id, binding_set)
+    {:ok, _} = Governance.persist_binding_set(organization_id, binding_set)
 
     %{organization_id: organization_id, mission_id: mission_id}
   end

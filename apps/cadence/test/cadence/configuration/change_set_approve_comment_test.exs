@@ -13,13 +13,13 @@ defmodule Cadence.Configuration.ChangeSetApproveCommentTest do
   alias Cadence.Applications.SpacecraftConfiguration.{Drafts, Review}
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Catalog.SpacecraftConfigurationInput
-  alias Cadence.Configuration.{ReviewRow, Status}
   alias Cadence.Control.ActivationRequests.Rows
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Configuration
-  alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Management.Activations.ActivationDecisionRow
+  alias Cadence.Management.Configuration.{ReviewRow, Status}
+  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Missions
 
   setup do

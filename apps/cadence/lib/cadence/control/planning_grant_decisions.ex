@@ -10,7 +10,7 @@ defmodule Cadence.Control.PlanningGrantDecisions do
   alias Cadence.ContactPlanning.{AutomationGrantReview, AutomationGrants, GrantOperations}
   alias Cadence.ContactPlanning.GrantSeparation
   alias Cadence.Control.PlanningGrants
-  alias Cadence.Governance.ActivationPolicy
+  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
 

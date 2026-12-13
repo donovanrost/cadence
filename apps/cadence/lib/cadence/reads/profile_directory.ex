@@ -6,6 +6,7 @@ defmodule Cadence.Reads.ProfileDirectory do
   `last_change` (as the detail's). Callers authorize first.
   """
 
+  alias Cadence.Management.Catalog
   alias Cadence.Reads.{CatalogCompositions, CatalogRollout}
   alias Cadence.SpacecraftStore
   alias Cadence.SpacecraftStore.Overrides
@@ -34,7 +35,7 @@ defmodule Cadence.Reads.ProfileDirectory do
   @spec load(binary(), binary()) :: [map()]
   def load(organization_id, mission_id) do
     profiles = SpacecraftTypeStore.list_spacecraft_types(organization_id, mission_id)
-    revisions = Cadence.Catalog.list_revisions(organization_id, mission_id)
+    revisions = Catalog.list_revisions(organization_id, mission_id)
 
     build(
       profiles,

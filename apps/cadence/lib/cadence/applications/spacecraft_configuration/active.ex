@@ -1,10 +1,10 @@
 defmodule Cadence.Applications.SpacecraftConfiguration.Active do
   @moduledoc "Reads immutable active spacecraft configurations, including the previous mission-wide basis."
 
-  alias Cadence.Catalog
-  alias Cadence.Catalog.FleetSnapshot
   alias Cadence.Catalog.SpacecraftConfigurationInput, as: ConfigurationInput
-  alias Cadence.Governance
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.Governance
   alias Cadence.Reads.MissionModels.ActiveBasis
   alias Cadence.SourceEndpoints
   alias Cadence.SpacecraftStore

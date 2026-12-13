@@ -9,6 +9,7 @@ defmodule CadenceWeb.Console.MissionModelServiceAPITest do
   use CadenceWeb.ConnCase, async: false
   @moduletag :tmp_dir
 
+  alias Cadence.Management.Catalog
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity
   alias CadenceWeb.TestFixtures
@@ -86,7 +87,7 @@ defmodule CadenceWeb.Console.MissionModelServiceAPITest do
              c |> service() |> upload(c) |> json_response(202) |> Map.fetch!("data")
 
     {:ok, run} =
-      Cadence.Catalog.fetch_import_run(c.mission.organization_id, c.mission.mission_id, run_id)
+      Catalog.fetch_import_run(c.mission.organization_id, c.mission.mission_id, run_id)
 
     TestFixtures.complete_catalog_import_run!(run)
   end

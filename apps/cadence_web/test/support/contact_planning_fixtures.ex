@@ -4,7 +4,7 @@ defmodule CadenceWeb.ContactPlanningFixtures do
   import ExUnit.Assertions
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Governance.ActivationPolicy
+  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Auth.Scope
 
   alias Cadence.ContactPlanning.{

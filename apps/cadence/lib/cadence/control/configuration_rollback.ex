@@ -1,7 +1,7 @@
 defmodule Cadence.Control.ConfigurationRollback do
   @moduledoc """
   Rolling a mission's configuration back to an earlier revision
-  (docs/apogee/domain/change-sets.md §8; planning in `Cadence.Configuration.Rollback`).
+  (docs/apogee/domain/change-sets.md §8; planning in `Cadence.Management.Configuration.Rollback`).
 
   `preview/3` shows what it would do, checked like any change. `stage/3` stages it as one change
   in a new change set, which then goes through checks, review and apply like any set and applies
@@ -10,7 +10,7 @@ defmodule Cadence.Control.ConfigurationRollback do
   target become a HOLD to acknowledge.
   """
 
-  alias Cadence.Configuration.{Access, Preview, Rollback, Staging}
+  alias Cadence.Management.Configuration.{Access, Preview, Rollback, Staging}
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.ScopedReadUpdates
 
