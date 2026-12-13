@@ -10,9 +10,6 @@ wrong-way dependencies, and each layer has its own test suite and boot-isolation
 database has one Postgres schema per layer with squashed migrations.
 
 Inputs:
-- [MAP.tsv](MAP.tsv): every core file with today's class, its draft target layer and its owning
-  node. The draft comes from a heuristic. A node may move a file to a different layer than its row
-  says, but must log the change in `DECISIONS.md`.
 - [AGENT_GUIDE.md](AGENT_GUIDE.md): how a node agent works.
 
 Each node is run by one Sonnet agent. The orchestrator (an Opus session) schedules nodes, sets up
@@ -34,11 +31,9 @@ worktrees, merges, reviews the ◆ gates and triages milestones.
   integration branch.
   - Rename conflicts get the node's move script replayed on the new base. Every move goes through
     the P2 tool, so a move can always be replayed.
-- **Wrong-way baseline.** After P1, `cadence.architecture.check` fails on any wrong-way edge that
-  isn't in the baseline file. Each baseline entry names its owning node.
-  - A node must delete every entry it owns, and may not add one.
-  - Stale entries (edges that no longer exist) also fail the check, so the baseline only shrinks.
-  - Z1 deletes the baseline when it is empty.
+- **Strict checker.** `cadence.architecture.check` classifies by module prefix alone and fails on
+  every finding: there is no MAP and no baseline (Z1a deleted both). Features not yet sealed are
+  listed in `planes/unsealed_features.txt`; a seal node deletes its lines, and Z1z deletes the file.
 - **◆ Review gate (P1, L1, EV, SP, B0, S0).** The node writes its design as
   `planes/nodes/<ID>-design.md` and stops. The orchestrator approves it, or sends it back, before
   the node implements it or any dependent starts.
@@ -362,7 +357,7 @@ gets a top module plus `Contracts.*`. Existing facades for the feature in `manag
   surface without the orchestrator's approval (DEC-ORCH-17.1).
 - Waves (3 at once): 1 Z1a, S1, S5 design (done); 2 S2, S3, S6; 3 S4, S7, S8; 4 S5a-c in order, S9, Z1c; 5 Z1z alone.
 
-**Z1a Strict checker** · M · deps: none (design section 4)
+**Z1a Strict checker** · M · DONE · deps: none (design section 4; `planes/nodes/Z1a.md`)
 - Delete `PlaneMap` and `planes/MAP.tsv`, `LegacyContext`, `LegacyRowLedger`, `Baseline` and its file,
   `DashboardBoundary`, the "disagrees" count; replace `sealed_features.txt` with the shrinking
   `planes/unsealed_features.txt`, seeded with every plane and Platform feature that has a surface edge;

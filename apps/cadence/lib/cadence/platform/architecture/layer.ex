@@ -4,8 +4,9 @@ defmodule Cadence.Platform.Architecture.Layer do
   table and the public-surface test.
 
   A module's layer comes from, in order: the fixed composition list, the web
-  namespace, a `planes/MAP.tsv` row (temporary, see `Cadence.Platform.Architecture.PlaneMap`),
-  and the `Cadence.<Layer>.` prefix. The feature is the segment after the layer.
+  namespace, and the `Cadence.<Layer>.` prefix. Nothing else classifies a module: a module
+  with none of them is unclassified, which the checker fails on. The feature is the segment
+  after the layer.
   """
 
   @prefixes %{
@@ -17,6 +18,7 @@ defmodule Cadence.Platform.Architecture.Layer do
   }
 
   @planes [:management, :control, :data]
+  @surface_sinks [:management, :control, :data, :platform]
 
   @allowed %{
     web: [:web, :reads, :management, :control, :data, :platform, :library],
@@ -39,12 +41,11 @@ defmodule Cadence.Platform.Architecture.Layer do
           | :composition
 
   @doc "The layer of `module`, or nil when it is unclassified."
-  @spec classify(String.t(), %{optional(String.t()) => %{layer: layer()}}) :: layer() | nil
-  def classify(module, plane_map) do
+  @spec classify(String.t()) :: layer() | nil
+  def classify(module) do
     cond do
       composition?(module) -> :composition
       web?(module) -> :web
-      row = Map.get(plane_map, module) -> row.layer
       true -> prefix_layer(module)
     end
   end
@@ -73,20 +74,7 @@ defmodule Cadence.Platform.Architecture.Layer do
   @spec prefix_feature(String.t()) :: String.t() | nil
   def prefix_feature(module), do: module |> split() |> elem(1)
 
-  @doc """
-  True when the module's name already carries its final layer: it has a layer prefix and no
-  MAP row says a different layer (an unmoved file keeps its draft layer from the MAP).
-  """
-  @spec namespaced?(String.t(), map()) :: boolean()
-  def namespaced?(module, plane_map) do
-    case {prefix_layer(module), Map.get(plane_map, module)} do
-      {nil, _} -> false
-      {_layer, nil} -> true
-      {layer, row} -> row.layer == layer
-    end
-  end
-
-  @doc "`Layer.Feature` of a namespaced module, the key of `planes/sealed_features.txt`."
+  @doc "`Layer.Feature` of a namespaced module, the key of `planes/unsealed_features.txt`."
   @spec feature_key(String.t()) :: String.t() | nil
   def feature_key(module) do
     case String.split(module, ".") do
@@ -100,6 +88,14 @@ defmodule Cadence.Platform.Architecture.Layer do
 
   @spec plane?(layer() | nil) :: boolean()
   def plane?(layer), do: layer in @planes
+
+  @doc """
+  The layers whose features have a public surface (ADR-025 section 4): the three planes and
+  Platform. Reads is not a sink of the surface rule: its modules are the screen queries the
+  console calls (DEC-ORCH-17.2).
+  """
+  @spec surface_sink?(layer() | nil) :: boolean()
+  def surface_sink?(layer), do: layer in @surface_sinks
 
   @doc "ADR-025 section 4: a feature's top module, or anything under its `Contracts`."
   @spec public_surface?(String.t()) :: boolean()

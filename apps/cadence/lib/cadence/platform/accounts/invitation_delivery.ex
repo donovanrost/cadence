@@ -1,5 +1,10 @@
 defmodule Cadence.Platform.Accounts.InvitationDelivery do
-  @moduledoc "Delivery port for organization invitations; the adapter supplies public URLs and mail transport."
+  @moduledoc """
+  Delivery port for organization invitations; the adapter supplies public URLs and mail transport.
+
+  Inversion (DEC-SP-4): config :cadence, :organization_invitation_delivery
+  """
+
   @callback deliver(struct(), struct(), binary()) :: {:ok, term()} | {:error, term()}
 
   def deliver(invitation, organization, token) do

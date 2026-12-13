@@ -594,3 +594,20 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 - 18.5: Names `ContactRequirements` and `PlanningPolicies` accepted.
 - 18.6: A function moves to Reads only if nothing outside Reads calls it, same-layer callers counted.
 - 18.7: The approval-time `FOR UPDATE` requirement lock moves into B verbatim, in the same transaction, with a test that two concurrent approvals serialize on it. The authorization and approval tests in design section 8 are a hard byte-identical gate for S5a-c.
+## DEC-Z1a-1: A cross-feature SQL statement lives in Reads and planes reach it through a config port (Z1a)
+- Context: `Control.Ephemeris` (pairs: routing rules, transports, providers, source endpoints, element sets, stored outcomes) and `Management.ProviderDeliveryCredentials.generations/5` (credential, provider, grant, account, generations) were each one statement over tables of 4 to 5 features. Splitting them is the Elixir-side merge DEC-ORCH-8 forbids (the ephemeris `pending/1` sweep has no mission scope, so the merge would load every bound pair before the `LIMIT`). The design's "Management.Comms top function" cannot hold the statement either, because the rule applies between Management features too.
+- Choice: the statements moved unchanged to `Cadence.Reads.Ephemeris.Pairs` and `Cadence.Reads.ProviderDeliveryGenerations` (Reads may read any table). Control and Management reach them through documented DEC-SP-4 ports: `Control.Ephemeris.Contracts.Pairs` (`:ephemeris_pairs`) and `Management.ProviderDeliveryCredentials.Contracts.Generations` (`:provider_delivery_generations`). `Control.Ephemeris.{buckets,pending,bound_pairs}` and `ProviderDeliveryCredentials.generations/5` keep their signatures and dispatch through config.
+- Consequence: one statement and one round trip as before. A statement that joins several features' tables never goes to a plane module again; it goes to Reads, and a plane that needs it uses a port.
+
+## DEC-Z1a-2: Config-inversion behaviour may live in the reader's layer or in Platform; no "implements" check (Z1a)
+- Context: DEC-SP-4 / design 4.4 listed three keys, but the check found 45 readings across 13 keys (management kinds reading Control adapters, Platform reading handler, vocabulary, secret-backend and delivery modules, a key read by Management and Control). A per-layer behaviour cannot serve a key two layers read.
+- Choice: a documented behaviour is a module with `@callback`s whose moduledoc carries `Inversion (DEC-SP-4): config :cadence, :<key>`, in the reader's layer or in Platform (every layer may use it). The check does not require the configured module to declare `@behaviour` (dispatch is by function name; `:job_handlers` maps job types to `{module, function}`; `:data_source_credentials` names two roles). The two-layer rule of design 4.4(a) is dropped for the same reason: a key two layers read gets a Platform port.
+- New ports: `Management.Configuration.GenerationBuilder` (DEC-C5-4), `Management.Comms.ConfigUsage`, `Management.Spacecraft.{SpacecraftTraffic, ScidSharing}`, `Management.MissionModels.WithdrawnDecisions`, `Platform.PointCatalog`, `Platform.Jobs.Handler`; marker lines added to `Platform.ConfigKind`, `Platform.OperationalEvents.Contracts.Vocabulary`, `Platform.Secrets.Backend`, `Platform.Accounts.InvitationDelivery`.
+- Consequence: nodes that seal Management features should consider moving the new management ports under `Contracts` (they are non-top modules; nothing references them today, so they add no surface edge).
+
+## DEC-Z1a-3: Reads write check stays clause-level (Z1a)
+- Context: design 4.2 offered module-level hardening if it flagged only a handful of modules. Five Reads modules write at all (latest-value and limit-state projections, mission events projection, dashboard settings), and each writes its own tables while reading foreign schemas, which is allowed. A module-level rule would flag exactly those.
+- Choice: keep the clause-level proxy; the SQL string check covers string writes.
+
+## DEC-Z1a-4: `DashboardBoundary` dropped, not folded (Z1a)
+- As design 4.1: the surface rule and the Reads-as-source direction table cover its intent.

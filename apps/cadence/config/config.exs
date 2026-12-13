@@ -6,6 +6,12 @@ config :opentelemetry, traces_exporter: :none
 # provider evidence a session stays blocked (fencing_unproven).
 config :cadence, :uplink_session_policy, Cadence.Control.UplinkQualification.Session
 # #499: a tightening of a mission's approval setting suspends grants approved by one person.
+# Provider ephemeris pairs: one statement over several features' tables, so Reads owns it
+# (DEC-SP-4; Cadence.Control.Ephemeris.Contracts.Pairs).
+config :cadence, :ephemeris_pairs, Cadence.Reads.Ephemeris.Pairs
+# The delivery listener's generations check: one statement over four management features' tables,
+# owned by Reads (DEC-SP-4; ProviderDeliveryCredentials.Contracts.Generations).
+config :cadence, :provider_delivery_generations, Cadence.Reads.ProviderDeliveryGenerations
 config :cadence, :approval_tightening, Cadence.Management.ContactPlanning.GrantSuspension
 
 config :logger, :default_formatter,

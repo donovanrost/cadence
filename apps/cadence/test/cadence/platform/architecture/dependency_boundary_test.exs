@@ -1,7 +1,7 @@
 defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Platform.Architecture.{Baseline, DependencyBoundary, PlaneMap, Report}
+  alias Cadence.Platform.Architecture.{DependencyBoundary, Report}
 
   defp analyze(graph, modules, opts \\ []) do
     DependencyBoundary.analyze(graph, modules, opts)
@@ -10,6 +10,16 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
   defp kinds(analysis), do: analysis.findings |> Enum.map(& &1.kind) |> Enum.sort()
 
   defp sources(files), do: fn path -> Map.get(files, path) end
+
+  @surface_graph %{
+    "lib/w.ex" => %{"lib/q.ex" => "runtime", "lib/top.ex" => "runtime", "lib/c.ex" => "export"}
+  }
+  @surface_modules %{
+    "lib/w.ex" => "CadenceWeb.Thing",
+    "lib/q.ex" => "Cadence.Control.Commanding.Queue",
+    "lib/top.ex" => "Cadence.Control.Commanding",
+    "lib/c.ex" => "Cadence.Control.Commanding.Contracts.Order"
+  }
 
   test "direction follows the ADR-025 table" do
     graph = %{
@@ -46,25 +56,46 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
     assert kinds(analyze(graph, modules)) == [:unclassified_module]
   end
 
-  test "the surface rule applies to sealed features only" do
-    graph = %{
-      "lib/w.ex" => %{"lib/q.ex" => "runtime", "lib/top.ex" => "runtime", "lib/c.ex" => "export"}
+  test "every feature is sealed unless listed: an internal sink is a surface edge" do
+    sealed = analyze(@surface_graph, @surface_modules)
+    assert [%{kind: :surface, sink_module: "Cadence.Control.Commanding.Queue"}] = sealed.findings
+    assert sealed.unsealed_edges == 0
+
+    listed =
+      analyze(@surface_graph, @surface_modules, unsealed: MapSet.new(["Control.Commanding"]))
+
+    assert listed.findings == []
+    assert listed.unsealed_edges == 1
+    assert listed.unsealed_features == 1
+  end
+
+  test "Platform features are sealed too" do
+    graph = %{"lib/a.ex" => %{"lib/p.ex" => "runtime"}, "lib/p.ex" => %{}}
+
+    modules = %{
+      "lib/a.ex" => "Cadence.Control.Thing",
+      "lib/p.ex" => "Cadence.Platform.Persistence.JsonDocument"
     }
+
+    assert [%{kind: :surface}] = analyze(graph, modules).findings
+  end
+
+  test "a Reads feature is never a sink of the surface rule" do
+    graph = %{"lib/w.ex" => %{"lib/r.ex" => "runtime"}, "lib/r.ex" => %{}}
 
     modules = %{
       "lib/w.ex" => "CadenceWeb.Thing",
-      "lib/q.ex" => "Cadence.Control.Commanding.Queue",
-      "lib/top.ex" => "Cadence.Control.Commanding",
-      "lib/c.ex" => "Cadence.Control.Commanding.Contracts.Order"
+      "lib/r.ex" => "Cadence.Reads.Dashboards.Sources.Telemetry"
     }
 
-    open = analyze(graph, modules)
-    assert open.findings == []
-    assert open.unsealed_surface == 1
+    assert analyze(graph, modules).findings == []
+  end
 
-    sealed = analyze(graph, modules, sealed: MapSet.new(["Control.Commanding"]))
-    assert [%{kind: :surface, sink_module: "Cadence.Control.Commanding.Queue"}] = sealed.findings
-    assert sealed.unsealed_surface == 0
+  test "a listed feature with no surface edge is stale and fails" do
+    result = analyze(@surface_graph, @surface_modules, unsealed: MapSet.new(["Control.Gone"]))
+
+    assert [%{kind: :unsealed_stale}, %{kind: :surface}] =
+             Enum.sort_by(result.findings, & &1.kind, :desc)
   end
 
   test "a schema is internal to its feature, except for Reads" do
@@ -85,8 +116,13 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
     files = %{"lib/row.ex" => "defmodule X do\n  use Ecto.Schema\nend\n"}
     result = analyze(graph, modules, read_source: sources(files))
 
-    assert [%{kind: :schema_internal, source_module: "Cadence.Control.Providers.Sync"}] =
-             result.findings
+    assert Enum.any?(
+             result.findings,
+             &(&1.kind == :schema_internal and
+                 &1.source_module == "Cadence.Control.Providers.Sync")
+           )
+
+    refute Enum.any?(result.findings, &(&1.source_module == "Cadence.Reads.Screens.Contacts"))
   end
 
   test "Reads writing a foreign schema is flagged, reading is not" do
@@ -122,115 +158,66 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
              analyze(graph, modules, read_source: sources(files)).findings
   end
 
-  test "legacy context checks still apply between unmoved files" do
-    graph = %{
-      "lib/cadence/telemetry/a.ex" => %{
-        "lib/cadence/contacts/contact_store/contact_row.ex" => "runtime"
-      },
-      "lib/cadence/contacts/contact_store/contact_row.ex" => %{}
-    }
+  test "the SQL table check runs through analyze" do
+    graph = %{"lib/c.ex" => %{}, "lib/m.ex" => %{}, "lib/row.ex" => %{}}
 
     modules = %{
-      "lib/cadence/telemetry/a.ex" => "Cadence.Telemetry.A",
-      "lib/cadence/contacts/contact_store/contact_row.ex" =>
-        "Cadence.Contacts.ContactStore.ContactRow"
+      "lib/c.ex" => "Cadence.Control.Ephemeris",
+      "lib/m.ex" => "Cadence.Management.Providers",
+      "lib/row.ex" => "Cadence.Management.Providers.ProviderRow"
     }
 
-    map =
-      PlaneMap.parse("""
-      x\tCadence.Telemetry.A\tdata\tdata\tD1
-      y\tCadence.Contacts.ContactStore.ContactRow\tcontrol\tcontrol\tC2
-      """)
-
-    assert :context_schema in kinds(analyze(graph, modules, plane_map: map))
-  end
-
-  test "legacy context checks skip an edge once either end is namespaced" do
-    graph = %{
-      "lib/cadence/platform/observability/sampler.ex" => %{"lib/cadence/contacts.ex" => "runtime"},
-      "lib/cadence/contacts.ex" => %{}
+    files = %{
+      "lib/c.ex" => ~S|defmodule X do
+        def q, do: Repo.query!("SELECT 1 FROM mission_providers p")
+      end|
     }
 
-    modules = %{
-      "lib/cadence/platform/observability/sampler.ex" => "Cadence.Platform.Observability.Sampler",
-      "lib/cadence/contacts.ex" => "Cadence.Contacts"
-    }
+    result =
+      analyze(graph, modules,
+        read_source: sources(files),
+        table_owners: {%{"mission_providers" => "Cadence.Management.Providers.ProviderRow"}, []}
+      )
 
-    map =
-      PlaneMap.parse("""
-      x\tCadence.Platform.Observability.Sampler\tplatform\tplatform\tPF1
-      y\tCadence.Contacts\tcontrol\tcontrol\tC2
-      """)
-
-    kinds = kinds(analyze(graph, modules, plane_map: map))
-    assert :direction in kinds
-    refute :context_direction in kinds
+    assert [%{kind: :sql_table, source_module: "Cadence.Control.Ephemeris"}] = result.findings
   end
 
   describe "report" do
-    @graph %{"lib/a.ex" => %{"lib/b.ex" => "runtime"}, "lib/b.ex" => %{}}
-    @modules %{
-      "lib/a.ex" => "Cadence.Management.Settings.Thing",
-      "lib/b.ex" => "Cadence.Data.Telemetry"
-    }
+    defp report(opts \\ []) do
+      graph = %{"lib/a.ex" => %{"lib/b.ex" => "runtime"}, "lib/b.ex" => %{}}
 
-    defp report(entries) do
-      Report.build(analyze(@graph, @modules), entries, %{})
-    end
-
-    test "a baselined edge is silent and the gate line shows zeros" do
-      entry = %{
-        node: "M2",
-        kind: :direction,
-        source: "Cadence.Management.Settings.Thing",
-        sink: "Cadence.Data.Telemetry"
+      modules = %{
+        "lib/a.ex" => "Cadence.Management.Settings.Thing",
+        "lib/b.ex" => "Cadence.Data.Telemetry"
       }
 
-      %{failures: [], lines: [summary, tolerated | _]} = report([entry])
+      Report.build(analyze(graph, modules, opts))
+    end
 
-      assert summary =~ "dependency boundaries: 0 new wrong-way edges, 0 stale baseline entries"
+    test "a clean tree shows zeros on the line the gate parses" do
+      graph = %{"lib/a.ex" => %{}}
+      analysis = analyze(graph, %{"lib/a.ex" => "Cadence.Control.A"})
+      %{failures: [], lines: [summary, info]} = Report.build(analysis)
+
+      assert summary =~ "dependency boundaries: 0 wrong-way edges, 0 surface edges"
+
+      assert summary =~
+               "0 raw sql table edges, 0 config inversion edges, 0 stale unsealed entries."
 
       refute Regex.match?(
                ~r/(^|[ ,])[1-9][0-9]* /,
                String.replace(summary, ~r/^.*boundaries:/, "")
              )
 
-      assert tolerated =~ "1 tolerated edges (M2 1)"
+      assert info =~ "0 surface edges into 0 features on planes/unsealed_features.txt"
     end
 
-    test "a new edge and a stale entry both fail" do
-      stale = %{
-        node: "M2",
-        kind: :direction,
-        source: "Cadence.Management.Gone",
-        sink: "Cadence.Data.Telemetry"
-      }
+    test "a finding fails and shows in the summary count" do
+      %{failures: failures, lines: [summary | _]} = report()
 
-      %{failures: failures, lines: [summary | _]} = report([stale])
-
-      assert summary =~ "1 new wrong-way edges, 1 stale baseline entries"
-      assert Enum.any?(failures, &String.starts_with?(&1, "new: direction"))
-      assert Enum.any?(failures, &String.starts_with?(&1, "stale baseline entry"))
+      assert summary =~ "1 wrong-way edges, 0 surface edges"
+      assert [failure] = failures
+      assert failure =~ "direction: Cadence.Management.Settings.Thing -> Cadence.Data.Telemetry"
     end
-
-    test "an owner that disagrees with MAP is stale" do
-      entry = %{
-        node: "ZZ",
-        kind: :direction,
-        source: "Cadence.Management.Settings.Thing",
-        sink: "Cadence.Data.Telemetry"
-      }
-
-      map = %{"Cadence.Management.Settings.Thing" => %{layer: :management, node: "M2"}}
-
-      %{failures: failures} =
-        Report.build(analyze(@graph, @modules, plane_map: map), [entry], map)
-
-      assert Enum.any?(failures, &(&1 =~ "owner is M2"))
-    end
-  end
-
-  test "the baseline module is the only baselinable surface" do
-    assert Baseline.kinds() == [:direction, :surface, :reads_write]
   end
 end

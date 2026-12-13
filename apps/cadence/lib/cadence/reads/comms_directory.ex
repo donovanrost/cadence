@@ -24,10 +24,10 @@ defmodule Cadence.Reads.CommsDirectory do
   alias Cadence.Management.Configuration.Kinds
   alias Cadence.Platform.Auth.Scope
 
-  alias Cadence.Control.Ephemeris
   alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts}
 
   alias Cadence.Reads.Comms.ProviderHealth
+  alias Cadence.Reads.Ephemeris.Pairs
   alias Cadence.Reads.OperationalState
 
   @default_limit 100
@@ -87,7 +87,7 @@ defmodule Cadence.Reads.CommsDirectory do
       |> Enum.frequencies_by(& &1.provider)
 
     grants = grant_states(organization_id, mission_id)
-    ephemeris = Ephemeris.buckets(organization_id, mission_id)
+    ephemeris = Pairs.buckets(organization_id, mission_id)
 
     organization_id
     |> Providers.list_providers(mission_id)
@@ -107,7 +107,7 @@ defmodule Cadence.Reads.CommsDirectory do
       provider,
       station_counts,
       grant_states(scope.organization_id, provider.mission_id),
-      Ephemeris.buckets(scope.organization_id, provider.mission_id)
+      Pairs.buckets(scope.organization_id, provider.mission_id)
     )
   end
 

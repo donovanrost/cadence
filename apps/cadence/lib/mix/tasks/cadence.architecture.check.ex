@@ -15,25 +15,24 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
     * `--skip-dependencies` - run only the advisory source-size diagnostic
     * `--summary` - print counts without listing every finding
     * `--strict` - fail when any source-size finding is present
-    * `--generate-baseline` - one-off: write `planes/wrong_way_baseline.tsv` from the current
-      findings; refuses to run when the file exists (a node never adds an entry)
-    * `--prune-baseline` - drop baseline entries that are no longer findings
 
-  The dependency check also runs `Cadence.Platform.Architecture.LibraryPurity` over
-  `packages/*/lib`; it has no baseline.
+  Every dependency finding fails; there is no baseline. Features still on
+  `planes/unsealed_features.txt` are exempt from the surface rule until their seal node deletes
+  their line. The dependency check also runs `Cadence.Platform.Architecture.LibraryPurity` over
+  `packages/*/lib`.
   """
 
   use Mix.Task
 
   alias Cadence.Platform.Architecture.{
-    Baseline,
     CompiledGraph,
+    ConfigInversion,
     DependencyBoundary,
     LibraryPurity,
-    PlaneMap,
     Report,
-    SealedFeatures,
-    SourceSize
+    SourceSize,
+    SqlTables,
+    UnsealedFeatures
   }
 
   @shortdoc "Check architecture size and dependency boundaries"
@@ -45,9 +44,7 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
     xref_json: :string,
     skip_dependencies: :boolean,
     summary: :boolean,
-    strict: :boolean,
-    generate_baseline: :boolean,
-    prune_baseline: :boolean
+    strict: :boolean
   ]
 
   @impl true
@@ -113,17 +110,16 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
 
   defp check_dependencies(repo_root, opts) do
     {graph, modules} = load_xref_graph!(repo_root, opts)
-    plane_map = PlaneMap.load(repo_root)
 
     analysis =
       DependencyBoundary.analyze(graph, modules,
-        plane_map: plane_map,
-        sealed: SealedFeatures.load(repo_root),
-        read_source: DependencyBoundary.source_reader(repo_root)
+        unsealed: UnsealedFeatures.load(repo_root),
+        read_source: DependencyBoundary.source_reader(repo_root),
+        table_owners: SqlTables.owners(Map.values(modules)),
+        config_values: ConfigInversion.config_values(config_sources(repo_root))
       )
 
-    maintain_baseline!(repo_root, analysis, plane_map, opts)
-    report = Report.build(analysis, Baseline.read(repo_root), plane_map)
+    report = Report.build(analysis)
 
     unless Keyword.get(opts, :summary, false) do
       Enum.each(report.failures, &Mix.shell().info("error: " <> &1))
@@ -147,33 +143,10 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
     Enum.map(violations, &LibraryPurity.format_finding/1)
   end
 
-  defp maintain_baseline!(repo_root, analysis, plane_map, opts) do
-    baselinable = Enum.filter(analysis.findings, &DependencyBoundary.baselinable?/1)
-
-    if opts[:generate_baseline] do
-      if File.exists?(Baseline.path(repo_root)),
-        do: Mix.raise("the baseline exists; it only shrinks (use --prune-baseline)")
-
-      Baseline.write(repo_root, Enum.map(baselinable, &baseline_entry(&1, plane_map)))
-    end
-
-    if opts[:prune_baseline] do
-      entries = Baseline.read(repo_root)
-      {_new, stale} = Baseline.diff(baselinable, entries)
-      Baseline.write(repo_root, entries -- stale)
-      Mix.shell().info("Pruned #{length(stale)} stale baseline entries.")
-    end
-  end
-
-  defp baseline_entry(finding, plane_map) do
-    row = Map.get(plane_map, finding.source_module, %{node: "-"})
-
-    %{
-      node: row.node,
-      kind: finding.kind,
-      source: finding.source_module,
-      sink: finding.sink_module
-    }
+  defp config_sources(repo_root) do
+    ["config/**/*.exs", "apps/*/config/**/*.exs", "packages/*/config/**/*.exs"]
+    |> Enum.flat_map(&Path.wildcard(Path.join(repo_root, &1)))
+    |> Enum.map(&File.read!/1)
   end
 
   defp load_xref_graph!(repo_root, opts) do

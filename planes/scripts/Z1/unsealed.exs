@@ -4,15 +4,14 @@
 #   cd apps/cadence_web && MIX_ENV=test mise exec -- mix run --no-start --no-compile \
 #     ../../planes/scripts/Z1/unsealed.exs [--all] [--detail Layer.Feature]
 #
-# Default counts only edges into features NOT in planes/sealed_features.txt (the 776 the gate
-# prints). --all counts every surface candidate, sealed or not (sealed ones should be 0 by gate).
+# Default counts only edges into features on planes/unsealed_features.txt (the number the checker
+# prints as "not yet enforced"). --all counts every surface candidate, listed or not.
 # --detail prints, for one feature, the internal sink modules with their source layer counts.
 alias Cadence.Platform.Architecture.{
   CompiledGraph,
   DependencyBoundary,
   Layer,
-  PlaneMap,
-  SealedFeatures
+  UnsealedFeatures
 }
 
 {opts, _, _} =
@@ -29,8 +28,7 @@ alias Cadence.Platform.Architecture.{
 
 root = Path.expand("../..", File.cwd!())
 {graph, modules} = CompiledGraph.load_with_modules!(root, Mix.Project.build_path())
-plane_map = PlaneMap.load(root)
-sealed = SealedFeatures.load(root)
+unsealed = UnsealedFeatures.load(root)
 read = DependencyBoundary.source_reader(root)
 
 info =
@@ -44,19 +42,19 @@ info =
     {path,
      %{
        module: m,
-       layer: m && Layer.classify(m, plane_map),
+       layer: m && Layer.classify(m),
        feature: m && Layer.feature_key(m),
        schema?: schema?,
-       namespaced?: m != nil and Layer.namespaced?(m, plane_map)
+       namespaced?: m != nil
      }}
   end)
 
-# --sinks all also counts edges into Platform and Reads features (default: the planes only,
-# which is what the gate's 'unsealed' number counts).
+# --sinks all also counts edges into Reads features (default: the surface-rule sinks, the planes
+# and Platform, which is what the checker's 'not yet enforced' number counts).
 sink_layer? =
   if opts[:sinks] == "all",
     do: &(&1 in [:management, :control, :data, :platform, :reads]),
-    else: &Layer.plane?/1
+    else: &Layer.surface_sink?/1
 
 edges =
   for {s, sinks} <- graph,
@@ -71,12 +69,12 @@ edges =
       b.namespaced?,
       not Layer.public_surface?(b.module),
       not (a.layer == :reads and b.schema?),
-      opts[:all] || not MapSet.member?(sealed, b.feature) do
+      opts[:all] || MapSet.member?(unsealed, b.feature) do
     %{src: s, sink: t, a: a, b: b}
   end
 
 IO.puts(
-  "edges: #{length(edges)}  (sealed features excluded: #{!opts[:all]}; columns web..platform are SOURCE layers)"
+  "edges: #{length(edges)}  (only unsealed-listed features: #{!opts[:all]}; columns web..platform are SOURCE layers)"
 )
 
 pad = fn v, n -> v |> to_string() |> String.pad_trailing(n) end
@@ -214,7 +212,7 @@ else
 
         IO.puts("\nby source layer: " <> inspect(Enum.frequencies_by(edges, & &1.a.layer)))
         IO.puts("by sink layer:   " <> inspect(Enum.frequencies_by(edges, & &1.b.layer)))
-        IO.puts("sealed-feature count in file: #{MapSet.size(sealed)}")
+        IO.puts("unsealed-feature count in file: #{MapSet.size(unsealed)}")
       end
     end
   end
