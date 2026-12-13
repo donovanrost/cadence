@@ -3,7 +3,8 @@ defmodule Cadence.Reads.Telemetry do
   Read-side queries over live current values and optional telemetry history.
   """
 
-  alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, PhysicalSampleQuery, Sample}
+  alias Cadence.Data.Telemetry.Contracts.{PhysicalSampleQuery, Sample}
+  alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore}
   alias Cadence.Data.Telemetry.Storage, as: TelemetryStorage
 
   @doc "Reads the exact physical sample, never a canonical replacement or latest value."

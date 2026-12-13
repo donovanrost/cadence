@@ -3,7 +3,7 @@ defmodule Cadence.Data.Telemetry.Storage.QuestDB.PhysicalSampleReader do
   Exact, tenant/source-scoped QuestDB observation lookup without effective selection.
   """
 
-  alias Cadence.Data.Telemetry.PhysicalSampleQuery
+  alias Cadence.Data.Telemetry.Contracts.PhysicalSampleQuery
   alias Cadence.Data.Telemetry.Storage.QuestDB.{ObservationReader, RestClient, SQL}
 
   @fields [

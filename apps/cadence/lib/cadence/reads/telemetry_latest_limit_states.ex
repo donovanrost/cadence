@@ -14,8 +14,8 @@ defmodule Cadence.Reads.TelemetryLatestLimitStates do
 
   alias Cadence.Data.DerivedTelemetry.Store, as: DerivedTelemetryStore
 
+  alias Cadence.Data.Telemetry.Contracts.LatestProjectionOrder
   alias Cadence.Data.Telemetry.CurrentValueStore
-  alias Cadence.Data.Telemetry.LatestProjectionOrder
   alias Cadence.Platform.Repo
   alias Cadence.Reads.TelemetryLatestLimitStates.{RebuildRunRow, Run}
 

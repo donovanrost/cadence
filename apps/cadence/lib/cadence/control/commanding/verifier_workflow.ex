@@ -10,7 +10,7 @@ defmodule Cadence.Control.Commanding.VerifierWorkflow do
   }
 
   alias Cadence.Data.Runtime.{TransportActionRequest, TransportCapabilityRecord}
-  alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Platform.OrganizationScope
 
   @type pending_entry :: {term(), CommandVerifierInstance.t()}

@@ -13,7 +13,8 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
 
   alias Cadence.Data.Telemetry.Storage.WatermarkCoalescer
 
-  alias Cadence.Data.Telemetry.{CurrentValueStore, ObservationsCommitted, Sample, Storage}
+  alias Cadence.Data.Telemetry.Contracts.{ObservationsCommitted, Sample}
+  alias Cadence.Data.Telemetry.{CurrentValueStore, Storage}
 
   test "committed transitions for one source identity publish only to their selected bus" do
     suffix = System.unique_integer([:positive])
@@ -106,7 +107,7 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
     bus_b = start_bus()
 
     fact_facades = [
-      Cadence.Data.Telemetry.Facts,
+      Cadence.Data.Telemetry.Contracts.Facts,
       Cadence.Management.DataSources.Contracts.Facts,
       Cadence.Data.SourceState.Contracts.Facts,
       Cadence.Data.Runtime.Facts

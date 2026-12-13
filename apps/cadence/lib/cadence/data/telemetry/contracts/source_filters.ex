@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Telemetry.SourceFilters do
+defmodule Cadence.Data.Telemetry.Contracts.SourceFilters do
   @moduledoc """
   Normalizes telemetry source filters shared by read-side stores.
 
@@ -6,7 +6,7 @@ defmodule Cadence.Data.Telemetry.SourceFilters do
   storage layers persist the same identity as `:binding_id`.
   """
 
-  alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Contracts.Sample
 
   @type t :: %{
           optional(:realm) => binary(),

@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Telemetry.PhysicalSampleQuery do
+defmodule Cadence.Data.Telemetry.Contracts.PhysicalSampleQuery do
   @moduledoc """
   Exact physical sample identity and the already-authorized read constraints.
 
@@ -8,7 +8,7 @@ defmodule Cadence.Data.Telemetry.PhysicalSampleQuery do
   this lookup into a latest/canonical/history read.
   """
 
-  alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Contracts.Sample
 
   @identities [
     :organization_id,

@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Telemetry.LatestProjectionOrder do
+defmodule Cadence.Data.Telemetry.Contracts.LatestProjectionOrder do
   @moduledoc """
   Shared ordering policy for latest/current telemetry projections.
 

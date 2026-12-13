@@ -7,7 +7,7 @@ defmodule Cadence.Data.Telemetry.Storage.ObservationEnvelope do
   projection metadata before a database-specific writer serializes anything.
   """
 
-  alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.Telemetry.Storage.WriteContext
 
   @type validity_state :: :canonical | :duplicate | :conflict | :superseded | :advisory

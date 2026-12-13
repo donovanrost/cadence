@@ -3,7 +3,8 @@ defmodule Cadence.Data.Telemetry.HistoryStore do
   Pluggable backend for telemetry sample history.
   """
 
-  alias Cadence.Data.Telemetry.{PhysicalSampleQuery, Sample, Storage}
+  alias Cadence.Data.Telemetry.Contracts.{PhysicalSampleQuery, Sample}
+  alias Cadence.Data.Telemetry.Storage
 
   @default_backend Cadence.Data.Telemetry.HistoryStore.Noop
 

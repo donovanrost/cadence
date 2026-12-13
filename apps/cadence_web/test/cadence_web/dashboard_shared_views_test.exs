@@ -14,7 +14,7 @@ defmodule CadenceWeb.DashboardSharedViewsTest do
   alias Cadence.Management.Dashboards.{DocumentCodec, Documents}
   alias Cadence.Reads.Dashboards.ResolutionContext
 
-  alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Reads.Dashboards.SharedViews
   alias CadenceWeb.TestFixtures
 

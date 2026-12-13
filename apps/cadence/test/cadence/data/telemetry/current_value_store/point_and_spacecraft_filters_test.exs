@@ -5,8 +5,8 @@ defmodule Cadence.Data.Telemetry.CurrentValueStore.PointAndSpacecraftFiltersTest
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.Telemetry.CurrentValueStore.{ETS, Postgres}
-  alias Cadence.Data.Telemetry.Sample
 
   @mission "mission-latest-filters"
 

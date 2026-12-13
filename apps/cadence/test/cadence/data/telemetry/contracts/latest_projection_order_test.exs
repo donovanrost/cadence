@@ -1,7 +1,7 @@
-defmodule Cadence.Data.Telemetry.LatestProjectionOrderTest do
+defmodule Cadence.Data.Telemetry.Contracts.LatestProjectionOrderTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Data.Telemetry.LatestProjectionOrder
+  alias Cadence.Data.Telemetry.Contracts.LatestProjectionOrder
 
   test "orders latest projections by generation time before receipt time" do
     current = sample("current", ~U[2026-06-21 12:10:00Z], ~U[2026-06-21 12:10:05Z])

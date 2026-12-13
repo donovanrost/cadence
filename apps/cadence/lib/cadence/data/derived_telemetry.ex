@@ -7,13 +7,14 @@ defmodule Cadence.Data.DerivedTelemetry do
   alias Ecto.Changeset
   alias Ecto.Multi
 
+  alias Cadence.Data.DerivedTelemetry.Contracts.Sample
   alias Cadence.Data.DerivedTelemetry.EvaluationRunRow, as: DerivedTelemetryEvaluationRunRow
-  alias Cadence.Data.DerivedTelemetry.{Run, Sample}
+  alias Cadence.Data.DerivedTelemetry.Run
   alias Cadence.Platform.Jobs
   alias Cadence.Semantics.Derived.{Definition, ExpressionEvaluator}
 
   alias Cadence.Data.DerivedTelemetry.Store
-  alias Cadence.Data.Telemetry.Sample, as: TelemetrySample
+  alias Cadence.Data.Telemetry.Contracts.Sample, as: TelemetrySample
   alias Cadence.Data.Telemetry.SampleRecords
   alias Cadence.Platform.Repo
 

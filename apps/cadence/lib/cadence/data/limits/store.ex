@@ -6,7 +6,7 @@ defmodule Cadence.Data.Limits.Store do
   alias Cadence.Data.Alarms.Ground, as: AlarmGround
   alias Cadence.Data.Limits.Event
   alias Cadence.Data.Limits.Store.{FleetSummary, LatestStateRow, LimitEventRow}
-  alias Cadence.Data.Telemetry.LatestProjectionOrder
+  alias Cadence.Data.Telemetry.Contracts.LatestProjectionOrder
   alias Cadence.Platform.Repo
   alias Ecto.Multi
 

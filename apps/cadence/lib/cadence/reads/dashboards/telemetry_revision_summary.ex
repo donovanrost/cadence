@@ -7,8 +7,8 @@ defmodule Cadence.Reads.Dashboards.TelemetryRevisionSummary do
   making widgets interpret projection rows.
   """
 
-  alias Cadence.Data.Telemetry.ObservationIdentityDependency
-  alias Cadence.Data.Telemetry.Storage.ObservationIdentityState
+  alias Cadence.Data.Telemetry.Contracts.ObservationIdentityDependency
+  alias Cadence.Data.Telemetry.Contracts.ObservationIdentityState
   alias Cadence.Reads.Dashboards.DataLinks
   alias Cadence.Reads.Dashboards.EvidenceRef
 

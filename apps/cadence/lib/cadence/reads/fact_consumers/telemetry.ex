@@ -5,7 +5,7 @@ defmodule Cadence.Reads.FactConsumers.Telemetry do
 
   require Logger
 
-  alias Cadence.Data.Telemetry.{Facts, ObservationIdentitySelectionChanged}
+  alias Cadence.Data.Telemetry.Contracts.{Facts, ObservationIdentitySelectionChanged}
   alias Cadence.Platform.EventBus
   alias Cadence.Reads.TelemetryLatestValues
 

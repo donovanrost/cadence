@@ -16,6 +16,7 @@ defmodule Cadence.Data.TelemetryQuery do
   and `Result` do not change.
   """
 
+  alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.TelemetryQuery.Contracts.{Query, Result, SampleQuery, Target}
   alias Cadence.Data.TelemetryQuery.Execution
 
@@ -25,7 +26,7 @@ defmodule Cadence.Data.TelemetryQuery do
 
   @doc "Looks one exact physical sample up through the target's captured history policy."
   @spec inspect_sample(SampleQuery.t(), Target.t()) ::
-          {:ok, %{organization_id: binary(), sample: Cadence.Data.Telemetry.Sample.t()}}
+          {:ok, %{organization_id: binary(), sample: Sample.t()}}
           | {:error, term()}
   def inspect_sample(%SampleQuery{} = query, %Target{} = target),
     do: Execution.inspect_sample(query, target)

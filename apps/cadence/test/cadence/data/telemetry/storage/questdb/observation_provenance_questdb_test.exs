@@ -11,7 +11,7 @@ defmodule Cadence.Data.Telemetry.Storage.QuestDB.ObservationProvenanceQuestDBTes
   import Cadence.TestSupport.TCPContactFixture
 
   alias Cadence.Capability.Dispatch.TelemetryBinding
-  alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.Telemetry.Storage.{ObservationEnvelope, WriteContext}
   alias Cadence.Platform.JsonDocument
 

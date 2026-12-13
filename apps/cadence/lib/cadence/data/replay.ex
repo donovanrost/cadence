@@ -42,7 +42,7 @@ defmodule Cadence.Data.Replay do
 
   alias Cadence.Data.Runtime.Missions, as: RuntimeMissions
 
-  alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Contracts.Sample
 
   @spec replay_telemetry_scope(
           binary(),

@@ -8,12 +8,12 @@ defmodule Cadence.Reads.TelemetryLatestValues do
 
   alias Cadence.Platform.Jobs
 
+  alias Cadence.Data.Telemetry.Contracts.EffectiveSelection
+  alias Cadence.Data.Telemetry.Contracts.LatestProjectionOrder
+  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Telemetry.Contracts.SourceFilters
   alias Cadence.Data.Telemetry.CurrentValueStore
-  alias Cadence.Data.Telemetry.EffectiveSelection
-  alias Cadence.Data.Telemetry.LatestProjectionOrder
-  alias Cadence.Data.Telemetry.Sample
   alias Cadence.Data.Telemetry.SampleRecords
-  alias Cadence.Data.Telemetry.SourceFilters
   alias Cadence.Data.Telemetry.Storage.ObservationIdentityStates
   alias Cadence.Platform.Repo
   alias Cadence.Reads.TelemetryLatestValues.{RebuildRunRow, Run}

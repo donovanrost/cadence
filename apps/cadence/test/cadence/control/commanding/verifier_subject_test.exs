@@ -20,7 +20,7 @@ defmodule Cadence.Control.Commanding.VerifierSubjectTest do
 
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 
-  alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Contracts.Sample
 
   @organization_id "org-verifier-subject"
   @mission_id "mission-verifier-subject"

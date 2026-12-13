@@ -1,9 +1,9 @@
-defmodule Cadence.Data.DerivedTelemetry.Sample do
+defmodule Cadence.Data.DerivedTelemetry.Contracts.Sample do
   @moduledoc """
   Canonical derived telemetry sample emitted from the canonical telemetry log.
   """
 
-  alias Cadence.Data.Telemetry.Sample, as: TelemetrySample
+  alias Cadence.Data.Telemetry.Contracts.Sample, as: TelemetrySample
 
   @type quality_state :: TelemetrySample.quality_state()
 

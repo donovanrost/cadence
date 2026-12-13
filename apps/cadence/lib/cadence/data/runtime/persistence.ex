@@ -39,7 +39,8 @@ defmodule Cadence.Data.Runtime.Persistence do
     TransportRecordsPersisted
   }
 
-  alias Cadence.Data.Telemetry.{Sample, Storage}
+  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Telemetry.Storage
 
   @type policy :: %{
           required(:ingress_archive) => IngressArchive.policy(),

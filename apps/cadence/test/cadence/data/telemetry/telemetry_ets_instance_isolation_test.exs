@@ -1,11 +1,11 @@
 defmodule Cadence.Data.Telemetry.ETSInstanceIsolationTest do
   use Cadence.UnitCase, async: false
 
+  alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.Telemetry.CurrentValueStore
   alias Cadence.Data.Telemetry.CurrentValueStore.ETS, as: CurrentValueETS
   alias Cadence.Data.Telemetry.HistoryStore
   alias Cadence.Data.Telemetry.HistoryStore.ETS, as: HistoryETS
-  alias Cadence.Data.Telemetry.Sample
 
   @current_a_name __MODULE__.CurrentA
   @current_b_name __MODULE__.CurrentB

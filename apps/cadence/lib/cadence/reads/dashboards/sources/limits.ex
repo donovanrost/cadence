@@ -12,7 +12,7 @@ defmodule Cadence.Reads.Dashboards.Sources.Limits do
   alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 
   alias Cadence.Data.Limits.{DefinitionInterval, Event}
-  alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Reads.Dashboards.Sources.Limits.FrameBuilder
   alias Cadence.Reads.Dashboards.Sources.Limits.FrameMetadata
   alias Cadence.Reads.Dashboards.Sources.Limits.QueryContext

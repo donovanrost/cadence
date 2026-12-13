@@ -26,7 +26,8 @@ defmodule Cadence.Reads.FleetStatus do
   alias Cadence.Data.Limits.Event
   alias Cadence.Data.Semantics.AlarmLevel
   alias Cadence.Data.Semantics.Observations.FleetAlarms
-  alias Cadence.Data.Telemetry.{Sample, SpacecraftReceipts}
+  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Telemetry.SpacecraftReceipts
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftTypes
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType

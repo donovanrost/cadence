@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Telemetry.SelectionPolicy do
+defmodule Cadence.Data.Telemetry.Contracts.SelectionPolicy do
   @moduledoc """
   Normalizes telemetry read selection policy across latest and history reads.
 
@@ -7,7 +7,7 @@ defmodule Cadence.Data.Telemetry.SelectionPolicy do
   revisions, but callers must opt into that behavior explicitly.
   """
 
-  alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Contracts.Sample
 
   @type view :: :canonical | :as_recorded | :all_revisions | :recomputed
   @type validity_state :: :canonical | :duplicate | :conflict | :superseded | :advisory

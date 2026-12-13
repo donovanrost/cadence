@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Telemetry.Sample do
+defmodule Cadence.Data.Telemetry.Contracts.Sample do
   @moduledoc """
   Canonical telemetry sample emitted by a telemetry application handler.
   """

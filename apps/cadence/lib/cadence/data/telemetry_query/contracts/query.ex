@@ -19,7 +19,7 @@ defmodule Cadence.Data.TelemetryQuery.Contracts.Query do
   `from` and `to` are the bounds on `time_axis` (`:receipt_time` or
   `:generation_time`); `:latest` and `:watermark` read receipt time only.
   `selection_view` and `validity_state` are the selection policy inputs
-  (`Cadence.Data.Telemetry.SelectionPolicy`).
+  (`Cadence.Data.Telemetry.Contracts.SelectionPolicy`).
   """
 
   @kinds [:latest, :history, :decimated, :watermark]

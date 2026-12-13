@@ -3,7 +3,7 @@ defmodule Cadence.Reads.MissionHealthSamplerTest do
 
   alias Cadence.Control.Commanding.CommandQueueEntry
   alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
-  alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Reads.MissionHealthSampler
 
   test "classifies recent telemetry as available during an expected live downlink" do

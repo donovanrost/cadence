@@ -1,7 +1,7 @@
 defmodule Cadence.Data.Telemetry.Storage.QuestDB.ObservationRowTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.Telemetry.Storage.{ObservationEnvelope, WriteContext}
 
   alias Cadence.Data.Telemetry.Storage.QuestDB.{

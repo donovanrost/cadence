@@ -1,8 +1,8 @@
-defmodule Cadence.Data.Telemetry.ObservationIdentityDependency do
+defmodule Cadence.Data.Telemetry.Contracts.ObservationIdentityDependency do
   @moduledoc "Stable dependency token for canonical telemetry observation state."
 
   alias Cadence.Boundary.Fingerprint
-  alias Cadence.Data.Telemetry.Storage.ObservationIdentityState
+  alias Cadence.Data.Telemetry.Contracts.ObservationIdentityState
 
   @spec from_states([ObservationIdentityState.t()]) :: map()
   def from_states(states) when is_list(states), do: from_states(states, [])

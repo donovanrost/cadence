@@ -1,7 +1,7 @@
-defmodule Cadence.Data.Telemetry.PhysicalSampleQueryTest do
+defmodule Cadence.Data.Telemetry.Contracts.PhysicalSampleQueryTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Data.Telemetry.PhysicalSampleQuery
+  alias Cadence.Data.Telemetry.Contracts.PhysicalSampleQuery
   alias Cadence.TestSupport.PhysicalSampleFixtures, as: Fixtures
 
   test "requires exact tenant, mission, point, physical id and source identity" do

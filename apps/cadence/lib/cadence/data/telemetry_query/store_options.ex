@@ -3,7 +3,7 @@ defmodule Cadence.Data.TelemetryQuery.StoreOptions do
   # Turns a `Query` and its `Target` into the keyword options the telemetry stores take.
   # Keys with a nil or empty value are left out, as the stores treat absence as "no constraint".
 
-  alias Cadence.Data.Telemetry.SelectionPolicy
+  alias Cadence.Data.Telemetry.Contracts.SelectionPolicy
   alias Cadence.Data.TelemetryQuery.Contracts.{Query, Target}
 
   @spec history(Query.t(), Target.t()) :: keyword()

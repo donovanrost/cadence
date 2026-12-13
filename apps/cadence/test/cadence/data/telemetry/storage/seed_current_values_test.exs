@@ -6,7 +6,8 @@ defmodule Cadence.Data.Telemetry.Storage.SeedCurrentValuesTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Data.Telemetry.{CurrentValueStore, Sample, Storage}
+  alias Cadence.Data.Telemetry.Contracts.Sample
+  alias Cadence.Data.Telemetry.{CurrentValueStore, Storage}
   alias Cadence.Data.Telemetry.CurrentValueStore.ETS
 
   @mission "mission-seed-current-values"

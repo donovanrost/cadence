@@ -5,7 +5,7 @@ defmodule Cadence.Data.Telemetry.Storage.ObservationIdentityStates.TelemetryObse
 
   import Ecto.Changeset
 
-  alias Cadence.Data.Telemetry.Storage.ObservationIdentityState
+  alias Cadence.Data.Telemetry.Contracts.ObservationIdentityState
   alias Cadence.Data.Telemetry.Storage.WriteContext
 
   @primary_key {:observation_identity_id, :string, autogenerate: false}

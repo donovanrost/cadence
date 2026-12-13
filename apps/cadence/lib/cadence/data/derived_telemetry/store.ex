@@ -3,9 +3,9 @@ defmodule Cadence.Data.DerivedTelemetry.Store do
 
   import Ecto.Query
 
-  alias Cadence.Data.DerivedTelemetry.Sample
+  alias Cadence.Data.DerivedTelemetry.Contracts.Sample
   alias Cadence.Data.DerivedTelemetry.Store.{LatestValueRow, SampleRow}
-  alias Cadence.Data.Telemetry.LatestProjectionOrder
+  alias Cadence.Data.Telemetry.Contracts.LatestProjectionOrder
   alias Cadence.Platform.Repo
   alias Ecto.Multi
 

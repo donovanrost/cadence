@@ -5,7 +5,7 @@ defmodule Cadence.Data.Telemetry.HistoryStore.Postgres do
 
   @behaviour Cadence.Data.Telemetry.HistoryStore
 
-  alias Cadence.Data.Telemetry.{EffectiveSelection, SourceFilters}
+  alias Cadence.Data.Telemetry.Contracts.{EffectiveSelection, SourceFilters}
   alias Cadence.Data.Telemetry.SampleRecords
   alias Cadence.Data.Telemetry.Storage.ObservationIdentityStates
 

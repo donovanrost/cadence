@@ -4,9 +4,9 @@ defmodule Cadence.Data.Telemetry.HistoryStorePostgresTest do
   alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.Data.Protocol.PacketRecord
   alias Cadence.Data.Protocol.RecordArchive.Postgres.PacketRecordRow
+  alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.Telemetry.HistoryStore
   alias Cadence.Data.Telemetry.HistoryStore.Postgres
-  alias Cadence.Data.Telemetry.Sample
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.TestSupport.PhysicalSampleFixtures, as: PhysicalFixtures
 
