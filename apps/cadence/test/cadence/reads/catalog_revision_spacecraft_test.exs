@@ -3,7 +3,7 @@ defmodule Cadence.Reads.CatalogRevisionSpacecraftTest do
   #678: the spacecraft that use a catalog revision, whose latest saved configuration names it,
   whose active generation runs it, or both, paged by name then id in a fixed number of queries.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.SpacecraftConfiguration.Review

@@ -1,5 +1,5 @@
 defmodule Cadence.Control.MixTasks.DataSources.ManagedQuestdbProvisionTest do
-  use Cadence.ConfigCase, async: false
+  use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Flight.DataSources.DataSource
   alias Mix.Tasks.Cadence.DataSources.ManagedQuestdbProvision

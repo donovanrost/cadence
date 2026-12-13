@@ -1,6 +1,6 @@
 defmodule Cadence.Reads.ArchiveQuarantineAttentionTest do
   @moduledoc "DECISIONS #88 / ux U49: the archive_quarantine Now item, retry and discard."
-  use Cadence.ProcessDataCase, async: false
+  use Cadence.ProcessDataCase, async: false, support: Cadence.ControlRuntimeTestSupport
   @moduletag :tmp_dir
 
   import Ecto.Query

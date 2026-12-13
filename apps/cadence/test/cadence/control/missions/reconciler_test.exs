@@ -1,5 +1,5 @@
 defmodule Cadence.Control.Missions.ReconcilerTest do
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Cadence.TestSupport.SemanticTransitionFixtures
 
@@ -14,10 +14,10 @@ defmodule Cadence.Control.Missions.ReconcilerTest do
   alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
   alias Cadence.Data.Semantics.Observations
   alias Cadence.Data.Semantics.Observations.LatestAlarmStateRow
-  alias Cadence.ExtensionCatalog
   alias Cadence.Management.Governance
   alias Cadence.Management.MissionModels
   alias Cadence.Platform.{ContentHash, ScopedReadUpdates}
+  alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics.RegisteredRegistry
   alias Cadence.TestSupport.BindingFleet
 
@@ -411,7 +411,7 @@ defmodule Cadence.Control.Missions.ReconcilerTest do
     implementation =
       RegisteredRegistry.bind(
         %{kind: :registered, key: "test.triple", version: "1"},
-        ExtensionCatalog.registered_algorithms()
+        ExtensionPorts.registered_algorithms()
       )
 
     %{

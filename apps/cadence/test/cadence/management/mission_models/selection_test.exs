@@ -6,10 +6,10 @@ defmodule Cadence.Management.MissionModels.SelectionTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.CompositionFixtures
-  alias Cadence.ExtensionCatalog
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.{Compositions, RevisionRow, Selection}
+  alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics.MissionModelPlanDecoder
 
   setup do
@@ -151,7 +151,7 @@ defmodule Cadence.Management.MissionModels.SelectionTest do
       assert {:ok, plans} = MissionModels.fetch_runtime_plans(c.org, c.mid, id)
 
       assert :ok =
-               MissionModelPlanDecoder.validate(plans, ExtensionCatalog.registered_algorithms())
+               MissionModelPlanDecoder.validate(plans, ExtensionPorts.registered_algorithms())
     end
   end
 end

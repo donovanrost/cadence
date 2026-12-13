@@ -1,5 +1,5 @@
 defmodule Cadence.Control.ProviderEvents.PollerTest do
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Control.ProviderCursors
   alias Cadence.Control.ProviderEvents

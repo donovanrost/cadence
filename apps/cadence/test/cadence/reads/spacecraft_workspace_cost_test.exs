@@ -4,7 +4,7 @@ defmodule Cadence.Reads.SpacecraftWorkspaceCostTest do
   per-request rule, #1049), including its P5 `systems`: they come from the catalog's telemetry
   plan, one row, read once even when the saved and active documents name the same catalog.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput

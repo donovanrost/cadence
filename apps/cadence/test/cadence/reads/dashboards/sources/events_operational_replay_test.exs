@@ -1,5 +1,5 @@
 defmodule Cadence.Reads.Dashboards.Sources.EventsOperationalReplayTest do
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Reads.Dashboards.{
     Field,

@@ -9,8 +9,8 @@ defmodule Cadence.Management.MissionModels.MonitoringPlanTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Catalog.MissionModel.{Declaration, Layer}
-  alias Cadence.ExtensionCatalog
   alias Cadence.Management.MissionModels
+  alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics.{MonitoringPlan, PlanDecoder}
 
   @org "org-monitoring-plan"
@@ -67,7 +67,7 @@ defmodule Cadence.Management.MissionModels.MonitoringPlanTest do
     assert stored.status == :ready
 
     %{monitoring: plans} =
-      PlanDecoder.decode(%{monitoring: stored}, ExtensionCatalog.registered_algorithms())
+      PlanDecoder.decode(%{monitoring: stored}, ExtensionPorts.registered_algorithms())
 
     [mission_plan] = Enum.filter(plans, &(&1.scope == :mission))
     [craft_plan] = Enum.filter(plans, &(&1.scope == :spacecraft))
@@ -91,7 +91,7 @@ defmodule Cadence.Management.MissionModels.MonitoringPlanTest do
       MissionModels.fetch_runtime_plans(@org, mission, result.revision.revision_id)
 
     %{monitoring: [plan]} =
-      PlanDecoder.decode(%{monitoring: stored}, ExtensionCatalog.registered_algorithms())
+      PlanDecoder.decode(%{monitoring: stored}, ExtensionPorts.registered_algorithms())
 
     assert %MonitoringPlan{origin: :catalog, scope: :mission, spacecraft_id: nil} = plan
   end

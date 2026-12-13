@@ -1,5 +1,5 @@
 defmodule Cadence.Reads.Dashboards.DataSourcesCachePolicyRuntimeTest do
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Cadence.DataSourcesFixtures
 

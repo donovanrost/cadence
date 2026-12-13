@@ -1,5 +1,5 @@
 defmodule Cadence.Control.Contacts.SchedulerTest do
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}

@@ -10,7 +10,7 @@ defmodule Cadence.Data.Runtime.MonitoringPlanCacheTest do
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.MonitoringPlanCache
   alias Cadence.Data.Semantics.CachedPlan
-  alias Cadence.ExtensionCatalog
+  alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics
   alias Cadence.Semantics.{PlanDecoder, PlanIndex, PlanSource, State, Update}
 
@@ -235,7 +235,7 @@ defmodule Cadence.Data.Runtime.MonitoringPlanCacheTest do
 
     listed =
       plans
-      |> PlanDecoder.decode(ExtensionCatalog.registered_algorithms())
+      |> PlanDecoder.decode(ExtensionPorts.registered_algorithms())
       |> PlanIndex.from_plan()
 
     for parameter <- ["p0", "p3", "q0", "q5", "missing"] do
@@ -261,7 +261,7 @@ defmodule Cadence.Data.Runtime.MonitoringPlanCacheTest do
        %{server: server} do
     plans = plans("e", 6)
     {:ok, cached} = MonitoringPlanCache.acquire(server, plans)
-    decoded = PlanDecoder.decode(plans, ExtensionCatalog.registered_algorithms())
+    decoded = PlanDecoder.decode(plans, ExtensionPorts.registered_algorithms())
     at = ~U[2026-11-28 12:00:00.000000Z]
 
     updates = [

@@ -11,10 +11,10 @@ defmodule Cadence.Reads.PointConditionsTest do
   alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.Telemetry.{CurrentValueStore, SampleRecords}
   alias Cadence.Data.Telemetry.CurrentValueStore.ETS
-  alias Cadence.ExtensionCatalog
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.MonitoringPlanFixtures
+  alias Cadence.Platform.ExtensionPorts
   alias Cadence.Reads.PointConditions
   alias Cadence.Semantics.PlanDecoder
 
@@ -256,7 +256,7 @@ defmodule Cadence.Reads.PointConditionsTest do
           ]
         )
 
-      entries = PlanDecoder.decode(plans, ExtensionCatalog.registered_algorithms()).monitoring
+      entries = PlanDecoder.decode(plans, ExtensionPorts.registered_algorithms()).monitoring
 
       id_of = fn threshold ->
         Enum.find_value(entries, fn

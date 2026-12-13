@@ -1,5 +1,5 @@
 defmodule Cadence.Control.Contacts.ProviderReservationReconcilerTest do
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Management.Comms.Transports

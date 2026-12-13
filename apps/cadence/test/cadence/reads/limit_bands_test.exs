@@ -6,7 +6,7 @@ defmodule Cadence.Reads.LimitBandsTest do
   leaves the bands alone doesn't split them, and the number of statements doesn't grow with the
   generations.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Ecto.Query
 

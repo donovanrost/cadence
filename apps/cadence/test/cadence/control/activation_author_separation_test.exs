@@ -6,7 +6,7 @@ defmodule Cadence.Control.ActivationAuthorSeparationTest do
   the approval policy requires an independent approver. Before, only the requester was excluded,
   so A could write a draft, B submit it, and A approve their own content.
   """
-  use Cadence.RuntimeCase, async: false
+  use Cadence.RuntimeCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   alias Cadence.Control.SpacecraftConfiguration.{Active, Authors, Review}
   alias Cadence.Management.{SpacecraftAssignments, SpacecraftDrafts}

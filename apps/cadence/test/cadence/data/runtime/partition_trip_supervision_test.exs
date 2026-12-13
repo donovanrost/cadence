@@ -19,7 +19,7 @@ defmodule Cadence.Data.Runtime.PartitionTripSupervisionTest do
   alias Cadence.Catalog.MissionModel.Expression
   alias Cadence.Data.Runtime
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.MissionModelFixtures
+  alias Cadence.TestSupport.MissionModelBuilders
 
   alias Cadence.Data.ProcessNamespace
 
@@ -485,7 +485,7 @@ defmodule Cadence.Data.Runtime.PartitionTripSupervisionTest do
         ]
       })
 
-    {:ok, compilation} = MissionModelFixtures.compile_empty_model(@mission)
+    {:ok, compilation} = MissionModelBuilders.compile_empty_model(@mission)
 
     {:ok, spec} =
       MissionRuntimeSpec.new(%{

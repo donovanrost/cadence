@@ -1,6 +1,6 @@
 defmodule Cadence.Reads.CommandRequestHistoryTest do
   @moduledoc "U68 R3/R4: a member's release attempts and verifiers with their matched evidence."
-  use Cadence.ConfigCase, async: false
+  use Cadence.ConfigCase, async: false, support: Cadence.ControlRuntimeTestSupport
 
   import Cadence.GroupReleaseFixtures
 

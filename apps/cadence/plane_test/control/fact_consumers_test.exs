@@ -6,13 +6,13 @@ defmodule Cadence.Control.FactConsumersTest do
   alias Cadence.Control.RuntimeFactConsumer
   alias Cadence.Data.Runtime.Contracts.Facts
   alias Cadence.Platform.EventBus
+  alias Cadence.TestSupport.NotRunning
 
   alias Cadence.Data.Runtime.Contracts.{ProcessingResultsPersisted, TransportRecordsPersisted}
 
   test "reacts to committed runtime and contact facts without starting other planes" do
     assert Process.whereis(Cadence.Data.Runtime.Supervisor) == nil
-    assert Process.whereis(Cadence.Reads.Supervisor) == nil
-    assert Process.whereis(Cadence.Platform.Repo) == nil
+    NotRunning.assert_not_running(["Cadence.Reads.Supervisor", "Cadence.Platform.Repo"])
 
     start_supervised!(EventBus)
     test_pid = self()
@@ -62,7 +62,6 @@ defmodule Cadence.Control.FactConsumersTest do
     assert_receive {:contact, ^contact}
 
     assert Process.whereis(Cadence.Data.Runtime.Supervisor) == nil
-    assert Process.whereis(Cadence.Reads.Supervisor) == nil
-    assert Process.whereis(Cadence.Platform.Repo) == nil
+    NotRunning.assert_not_running(["Cadence.Reads.Supervisor", "Cadence.Platform.Repo"])
   end
 end

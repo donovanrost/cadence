@@ -6,7 +6,8 @@ defmodule Cadence.Data.Runtime.MissionGenerationTest do
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.Contracts.GenerationApplied
   alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
-  alias Cadence.MissionModelFixtures
+  alias Cadence.TestSupport.MissionModelBuilders
+  alias Cadence.TestSupport.NotRunning
 
   test "applies exact generations idempotently without management, control, or Repo" do
     previous_scheduler_config = Application.get_env(:cadence, :contact_scheduler)
@@ -16,8 +17,7 @@ defmodule Cadence.Data.Runtime.MissionGenerationTest do
       Application.put_env(:cadence, :contact_scheduler, previous_scheduler_config)
     end)
 
-    assert Process.whereis(Cadence.Control.Supervisor) == nil
-    assert Process.whereis(Cadence.Platform.Repo) == nil
+    NotRunning.assert_not_running(["Cadence.Control.Supervisor", "Cadence.Platform.Repo"])
 
     start_supervised!(Cadence.Data.Runtime.Supervisor)
 
@@ -41,12 +41,10 @@ defmodule Cadence.Data.Runtime.MissionGenerationTest do
     assert {:ok, mission_runtime} = Runtime.ensure_mission_started(mission_id)
 
     refute Enum.any?(Supervisor.which_children(mission_runtime), fn
-             {_id, _pid, _type, modules} -> Cadence.Control.Contacts.Scheduler in modules
+             {_id, _pid, _type, modules} -> Module.concat(["Cadence.Control.Contacts.Scheduler"]) in modules
            end)
 
-    assert Process.whereis(Cadence.Control.Supervisor) == nil
-    assert Process.whereis(Cadence.Control.Registry) == nil
-    assert Process.whereis(Cadence.Platform.Repo) == nil
+    NotRunning.assert_not_running(["Cadence.Control.Supervisor", "Cadence.Control.Registry", "Cadence.Platform.Repo"])
   end
 
   defp runtime_spec(mission_id, binding_set_id, version, generation, activation_id) do
@@ -57,7 +55,7 @@ defmodule Cadence.Data.Runtime.MissionGenerationTest do
         version: version
       })
 
-    {:ok, compilation} = MissionModelFixtures.compile_empty_model(mission_id)
+    {:ok, compilation} = MissionModelBuilders.compile_empty_model(mission_id)
 
     {:ok, spec} =
       MissionRuntimeSpec.new(%{
