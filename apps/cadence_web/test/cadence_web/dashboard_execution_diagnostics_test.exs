@@ -1,6 +1,8 @@
 defmodule CadenceWeb.DashboardExecutionDiagnosticsTest do
   use CadenceWeb.ConnCase, async: false
 
+  alias Cadence.TestSupport.TelemetryStub
+
   alias Cadence.Platform.Auth.Scope
   alias CadenceWeb.Console.DashboardReadiness
 
@@ -66,30 +68,31 @@ defmodule CadenceWeb.DashboardExecutionDiagnosticsTest do
           source_watermark_events?: false,
           freshness_now: ~U[2026-09-07 00:00:02Z],
           source_opts: %{
-            telemetry: [
-              latest_fun: fn org, mission, point, _opts ->
-                send(parent, {:diagnostic_source, org, mission, point})
+            telemetry:
+              TelemetryStub.source_opts(
+                latest_fun: fn org, mission, point, _opts ->
+                  send(parent, {:diagnostic_source, org, mission, point})
 
-                %Sample{
-                  sample_id: "sample-secret",
-                  mission_id: mission,
-                  spacecraft_id: "sc_001",
-                  point_id: point,
-                  point_name: point,
-                  packet_definition_id: "packet-1",
-                  packet_definition_version: 1,
-                  packet_id: "packet-1",
-                  evidence_id: "evidence-secret",
-                  raw_value: 28.4,
-                  engineering_value: 28.4,
-                  quality_state: :good,
-                  generation_time: ~U[2026-09-07 00:00:00Z],
-                  receipt_time: ~U[2026-09-07 00:00:01Z],
-                  provenance: %{authorization: "source-credential-secret"}
-                }
-              end,
-              watermark_fun: fn _, _, _, _ -> nil end
-            ]
+                  %Sample{
+                    sample_id: "sample-secret",
+                    mission_id: mission,
+                    spacecraft_id: "sc_001",
+                    point_id: point,
+                    point_name: point,
+                    packet_definition_id: "packet-1",
+                    packet_definition_version: 1,
+                    packet_id: "packet-1",
+                    evidence_id: "evidence-secret",
+                    raw_value: 28.4,
+                    engineering_value: 28.4,
+                    quality_state: :good,
+                    generation_time: ~U[2026-09-07 00:00:00Z],
+                    receipt_time: ~U[2026-09-07 00:00:01Z],
+                    provenance: %{authorization: "source-credential-secret"}
+                  }
+                end,
+                watermark_fun: fn _, _, _, _ -> nil end
+              )
           }
         ]
       )

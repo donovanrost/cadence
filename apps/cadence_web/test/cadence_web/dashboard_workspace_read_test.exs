@@ -2,6 +2,7 @@ defmodule CadenceWeb.DashboardWorkspaceReadTest do
   use CadenceWeb.ConnCase, async: false
   alias Cadence.Management.Dashboards.Library
   alias Cadence.Platform.Auth.Scope
+  alias Cadence.TestSupport.TelemetryStub
   alias CadenceWeb.Console.DashboardReadiness
 
   alias Cadence.Dashboards.ResolutionContext
@@ -60,30 +61,31 @@ defmodule CadenceWeb.DashboardWorkspaceReadTest do
           record_source_health_events?: false,
           source_watermark_events?: false,
           source_opts: %{
-            telemetry: [
-              latest_fun: fn org_id, mission_id, point_id, _opts ->
-                send(parent, {:resolved_workspace, org_id, mission_id, point_id})
+            telemetry:
+              TelemetryStub.source_opts(
+                latest_fun: fn org_id, mission_id, point_id, _opts ->
+                  send(parent, {:resolved_workspace, org_id, mission_id, point_id})
 
-                %Sample{
-                  sample_id: "sample-1",
-                  mission_id: mission_id,
-                  spacecraft_id: "sc_001",
-                  point_id: point_id,
-                  point_name: point_id,
-                  packet_definition_id: "packet-1",
-                  packet_definition_version: 1,
-                  packet_id: "packet-1",
-                  evidence_id: "evidence-1",
-                  raw_value: 28.4,
-                  engineering_value: 28.4,
-                  quality_state: :good,
-                  generation_time: ~U[2026-09-07 00:00:00Z],
-                  receipt_time: ~U[2026-09-07 00:00:01Z],
-                  provenance: %{secret: "must-not-leak"}
-                }
-              end,
-              watermark_fun: fn _, _, _, _ -> nil end
-            ]
+                  %Sample{
+                    sample_id: "sample-1",
+                    mission_id: mission_id,
+                    spacecraft_id: "sc_001",
+                    point_id: point_id,
+                    point_name: point_id,
+                    packet_definition_id: "packet-1",
+                    packet_definition_version: 1,
+                    packet_id: "packet-1",
+                    evidence_id: "evidence-1",
+                    raw_value: 28.4,
+                    engineering_value: 28.4,
+                    quality_state: :good,
+                    generation_time: ~U[2026-09-07 00:00:00Z],
+                    receipt_time: ~U[2026-09-07 00:00:01Z],
+                    provenance: %{secret: "must-not-leak"}
+                  }
+                end,
+                watermark_fun: fn _, _, _, _ -> nil end
+              )
           }
         ]
       )

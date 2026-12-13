@@ -3,6 +3,8 @@ defmodule Cadence.Dashboards.DataSourcesCachePolicyRuntimeTest do
 
   import Cadence.DataSourcesFixtures
 
+  alias Cadence.TestSupport.TelemetryStub
+
   alias Cadence.Dashboards.{EvidenceRef, Frame, SourceRegistry}
   alias Cadence.Management.DataSources
   alias Cadence.Management.Governance
@@ -75,7 +77,7 @@ defmodule Cadence.Dashboards.DataSourcesCachePolicyRuntimeTest do
         ),
         persisted?: true,
         source_binding_at: ~U[2026-06-21 20:30:00Z],
-        source_opts: %{telemetry: [latest_fun: latest_fun]}
+        source_opts: %{telemetry: TelemetryStub.source_opts(latest_fun: latest_fun)}
       )
 
     assert [%Frame{} = frame] = result.frames

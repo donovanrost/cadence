@@ -32,14 +32,18 @@ defmodule Cadence.Reads.Dashboards.ExplorationRequestTest do
     assert planned.logical_source == :telemetry
     assert planned.observables == ["tlm.hk.voltage"]
     assert planned.sampling.mode == :raw_series
-    {opts, []} = QueryOptions.history(planned, nil, [])
-    assert opts[:limit] == 12
-    assert opts[:order] == :desc
-    assert opts[:spacecraft_id] == "spacecraft-a"
-    assert opts[:from_receipt_time] == ~U[2026-09-07 11:00:00.123456Z]
-    assert opts[:to_receipt_time] == ~U[2026-09-07 12:00:00.654321Z]
-    assert opts[:selection_view] == "all_revisions"
-    assert opts[:validity_state] == :conflict
+
+    {query, []} =
+      QueryOptions.history(planned, nil, planned.organization_id, planned.mission_id, [])
+
+    assert query.limit == 12
+    assert query.order == :desc
+    assert query.spacecraft_id == "spacecraft-a"
+    assert query.time_axis == :receipt_time
+    assert query.from == ~U[2026-09-07 11:00:00.123456Z]
+    assert query.to == ~U[2026-09-07 12:00:00.654321Z]
+    assert query.selection_view == "all_revisions"
+    assert query.validity_state == "conflict"
   end
 
   test "latest is a scalar read, not an unbounded history request" do

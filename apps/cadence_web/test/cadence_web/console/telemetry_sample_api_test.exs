@@ -6,6 +6,8 @@ defmodule CadenceWeb.Console.TelemetrySampleAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
+  alias Cadence.TestSupport.TelemetryStub
+
   alias Cadence.Dashboards.ResolutionContext
   alias Cadence.Dashboards.Sources.Telemetry
   alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
@@ -270,12 +272,13 @@ defmodule CadenceWeb.Console.TelemetrySampleAPITest do
           source_watermark_events?: false,
           source_health_events?: false,
           source_opts: %{
-            telemetry: [
-              history_store_policy: policy,
-              latest_fun: fn _, _, _, _ -> c.sample end,
-              history_fun: fn _, _, _, _ -> {:ok, [c.sample]} end,
-              watermark_fun: fn _, _, _, _ -> nil end
-            ]
+            telemetry:
+              TelemetryStub.source_opts(
+                history_store_policy: policy,
+                latest_fun: fn _, _, _, _ -> c.sample end,
+                history_fun: fn _, _, _, _ -> {:ok, [c.sample]} end,
+                watermark_fun: fn _, _, _, _ -> nil end
+              )
           }
         ]
       )

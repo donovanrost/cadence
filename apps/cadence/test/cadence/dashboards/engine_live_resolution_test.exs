@@ -3,6 +3,8 @@ defmodule Cadence.Dashboards.EngineLiveResolutionTest do
 
   import Cadence.Dashboards.EngineFixtures
 
+  alias Cadence.TestSupport.TelemetryStub
+
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
     Engine,
@@ -109,11 +111,12 @@ defmodule Cadence.Dashboards.EngineLiveResolutionTest do
           scope_context: %{primary: %{kind: "spacecraft", mode: "one", ids: ["sc_001"]}}
         },
         source_opts: %{
-          telemetry: [
-            latest_fun: telemetry_latest_fun,
-            history_fun: telemetry_history_fun,
-            watermark_fun: telemetry_watermark_fun
-          ],
+          telemetry:
+            TelemetryStub.source_opts(
+              latest_fun: telemetry_latest_fun,
+              history_fun: telemetry_history_fun,
+              watermark_fun: telemetry_watermark_fun
+            ),
           limits: [
             latest_fun: limits_latest_fun,
             history_fun: limits_history_fun,
@@ -171,11 +174,12 @@ defmodule Cadence.Dashboards.EngineLiveResolutionTest do
           scope_context: %{primary: %{kind: "spacecraft", mode: "one", ids: ["sc_001"]}}
         },
         source_opts: %{
-          telemetry: [
-            latest_fun: fail_on_source_read,
-            history_fun: fail_on_source_read,
-            watermark_fun: fail_on_source_read
-          ],
+          telemetry:
+            TelemetryStub.source_opts(
+              latest_fun: fail_on_source_read,
+              history_fun: fail_on_source_read,
+              watermark_fun: fail_on_source_read
+            ),
           limits: [
             latest_fun: fail_on_source_read,
             history_fun: fail_on_source_read,
@@ -293,7 +297,10 @@ defmodule Cadence.Dashboards.EngineLiveResolutionTest do
           time_context: %{axis: :receipt_time},
           scope_context: %{primary: %{kind: "spacecraft", mode: "one", ids: ["sc_001"]}}
         },
-        source_opts: %{telemetry: [history_fun: history_fun, watermark_fun: watermark_fun]}
+        source_opts: %{
+          telemetry:
+            TelemetryStub.source_opts(history_fun: history_fun, watermark_fun: watermark_fun)
+        }
       )
 
     assert result.plan_metadata.executed_source_request_count == 1
@@ -383,7 +390,10 @@ defmodule Cadence.Dashboards.EngineLiveResolutionTest do
           scope_context: %{primary: %{kind: "spacecraft", mode: "one", ids: ["sc_001"]}}
         },
         freshness_now: ~U[2026-06-17 12:00:06Z],
-        source_opts: %{telemetry: [latest_fun: latest_fun, watermark_fun: watermark_fun]}
+        source_opts: %{
+          telemetry:
+            TelemetryStub.source_opts(latest_fun: latest_fun, watermark_fun: watermark_fun)
+        }
       )
 
     assert [
@@ -500,7 +510,10 @@ defmodule Cadence.Dashboards.EngineLiveResolutionTest do
           scope_context: %{primary: %{kind: "spacecraft", mode: "one", ids: ["sc_001"]}}
         },
         freshness_now: ~U[2026-06-17 12:00:01Z],
-        source_opts: %{telemetry: [history_fun: history_fun, watermark_fun: watermark_fun]}
+        source_opts: %{
+          telemetry:
+            TelemetryStub.source_opts(history_fun: history_fun, watermark_fun: watermark_fun)
+        }
       )
 
     assert [
@@ -573,7 +586,9 @@ defmodule Cadence.Dashboards.EngineLiveResolutionTest do
         data_bindings: [
           telemetry_binding("native-decimating-questdb")
         ],
-        source_opts: %{telemetry: [decimated_history_fun: decimated_history_fun]}
+        source_opts: %{
+          telemetry: TelemetryStub.source_opts(decimated_history_fun: decimated_history_fun)
+        }
       )
 
     assert result.plan_metadata.executed_source_request_count == 1
@@ -663,7 +678,7 @@ defmodule Cadence.Dashboards.EngineLiveResolutionTest do
         data_bindings: [
           telemetry_binding("rehearsal-questdb", :rehearsal)
         ],
-        source_opts: %{telemetry: [latest_fun: latest_fun]}
+        source_opts: %{telemetry: TelemetryStub.source_opts(latest_fun: latest_fun)}
       )
 
     assert [{_source_request_id, %RuntimeCacheKey{layer: :source_result} = source_key}] =
@@ -701,7 +716,7 @@ defmodule Cadence.Dashboards.EngineLiveResolutionTest do
 
     flight =
       Engine.resolve(base_request,
-        source_opts: %{telemetry: [latest_fun: latest_fun]}
+        source_opts: %{telemetry: TelemetryStub.source_opts(latest_fun: latest_fun)}
       )
 
     rehearsal =
@@ -713,7 +728,7 @@ defmodule Cadence.Dashboards.EngineLiveResolutionTest do
         data_bindings: [
           telemetry_binding("rehearsal-questdb", :rehearsal)
         ],
-        source_opts: %{telemetry: [latest_fun: latest_fun]}
+        source_opts: %{telemetry: TelemetryStub.source_opts(latest_fun: latest_fun)}
       )
 
     assert telemetry_latest_values(flight) == [12.25]

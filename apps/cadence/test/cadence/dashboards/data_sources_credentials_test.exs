@@ -3,6 +3,8 @@ defmodule Cadence.Dashboards.DataSourcesCredentialsTest do
 
   import Cadence.DataSourcesFixtures
 
+  alias Cadence.TestSupport.TelemetryStub
+
   alias Cadence.Control.DataSources, as: DataSourceControl
   alias Cadence.Control.DataSources.Probes.QuestDB
 
@@ -416,7 +418,7 @@ defmodule Cadence.Dashboards.DataSourcesCredentialsTest do
           :ok
         end,
         credential_secret_backend: backend,
-        source_opts: %{telemetry: [latest_fun: latest_fun]}
+        source_opts: %{telemetry: TelemetryStub.source_opts(latest_fun: latest_fun)}
       )
 
     assert %SourceResult{frames: [_frame], warnings: warnings} = result

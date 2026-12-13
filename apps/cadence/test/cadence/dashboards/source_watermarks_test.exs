@@ -1,6 +1,8 @@
 defmodule Cadence.Dashboards.SourceWatermarksTest do
   use Cadence.RuntimeCase, async: false
 
+  alias Cadence.TestSupport.TelemetryStub
+
   alias Cadence.Dashboards.{PlannedSourceRequest, SourceFacts, SourceRegistry, SourceResult}
   alias Cadence.Platform.OperationalEvents
 
@@ -224,10 +226,11 @@ defmodule Cadence.Dashboards.SourceWatermarksTest do
                data_sources: [data_source()],
                data_bindings: [data_binding()],
                source_opts: %{
-                 telemetry: [
-                   latest_fun: &telemetry_sample/4,
-                   watermark_fun: &adapter_watermark/4
-                 ]
+                 telemetry:
+                   TelemetryStub.source_opts(
+                     latest_fun: &telemetry_sample/4,
+                     watermark_fun: &adapter_watermark/4
+                   )
                }
              )
 
@@ -284,10 +287,11 @@ defmodule Cadence.Dashboards.SourceWatermarksTest do
                data_sources: [data_source()],
                data_bindings: [data_binding(realm: :replay, dataset: "flight")],
                source_opts: %{
-                 telemetry: [
-                   latest_fun: &telemetry_sample/4,
-                   watermark_fun: &adapter_watermark/4
-                 ]
+                 telemetry:
+                   TelemetryStub.source_opts(
+                     latest_fun: &telemetry_sample/4,
+                     watermark_fun: &adapter_watermark/4
+                   )
                }
              )
 
@@ -336,10 +340,11 @@ defmodule Cadence.Dashboards.SourceWatermarksTest do
                data_sources: [data_source()],
                data_bindings: [data_binding(realm: :replay, dataset: "flight")],
                source_opts: %{
-                 telemetry: [
-                   latest_fun: &telemetry_sample/4,
-                   watermark_fun: &adapter_watermark/4
-                 ]
+                 telemetry:
+                   TelemetryStub.source_opts(
+                     latest_fun: &telemetry_sample/4,
+                     watermark_fun: &adapter_watermark/4
+                   )
                }
              )
 
@@ -542,10 +547,11 @@ defmodule Cadence.Dashboards.SourceWatermarksTest do
       data_sources: [data_source()],
       data_bindings: [binding],
       source_opts: %{
-        telemetry: [
-          latest_fun: &telemetry_sample/4,
-          watermark_fun: Keyword.get(opts, :watermark_fun, &adapter_watermark/4)
-        ]
+        telemetry:
+          TelemetryStub.source_opts(
+            latest_fun: &telemetry_sample/4,
+            watermark_fun: Keyword.get(opts, :watermark_fun, &adapter_watermark/4)
+          )
       }
     ]
   end

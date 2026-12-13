@@ -3,6 +3,8 @@ defmodule Cadence.Dashboards.EngineFrameResolutionTest do
 
   import Cadence.Dashboards.EngineFixtures
 
+  alias Cadence.TestSupport.TelemetryStub
+
   alias Cadence.Dashboards.{DashboardResolveRequest, Engine, Frame}
   alias Cadence.Management.Dashboards.Contracts.Document
 
@@ -90,7 +92,11 @@ defmodule Cadence.Dashboards.EngineFrameResolutionTest do
           scope_context: %{primary: %{kind: "spacecraft", mode: "one", ids: ["sc_001"]}}
         },
         source_opts: %{
-          telemetry: [latest_fun: telemetry_latest_fun, watermark_fun: telemetry_watermark_fun],
+          telemetry:
+            TelemetryStub.source_opts(
+              latest_fun: telemetry_latest_fun,
+              watermark_fun: telemetry_watermark_fun
+            ),
           limits: [latest_fun: limits_latest_fun, watermark_fun: limits_watermark_fun]
         }
       )
@@ -205,7 +211,7 @@ defmodule Cadence.Dashboards.EngineFrameResolutionTest do
         data_sources: [selected_telemetry_source, DataSources.default_limits_data_source()],
         data_bindings: [selected_telemetry_binding, DataSources.default_flight_limits_binding()],
         source_opts: %{
-          telemetry: [latest_fun: telemetry_latest_fun],
+          telemetry: TelemetryStub.source_opts(latest_fun: telemetry_latest_fun),
           limits: [latest_fun: limits_latest_fun, watermark_fun: limits_watermark_fun]
         }
       )
@@ -319,7 +325,11 @@ defmodule Cadence.Dashboards.EngineFrameResolutionTest do
           scope_context: %{primary: %{kind: "spacecraft", mode: "one", ids: ["sc_001"]}}
         },
         source_opts: %{
-          telemetry: [history_fun: telemetry_history_fun, watermark_fun: watermark_fun],
+          telemetry:
+            TelemetryStub.source_opts(
+              history_fun: telemetry_history_fun,
+              watermark_fun: watermark_fun
+            ),
           limits: [
             history_fun: limits_history_fun,
             interval_fun: limits_interval_fun,

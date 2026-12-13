@@ -13,6 +13,8 @@ defmodule Cadence.Dashboards.DataSourcesCachePolicyTest do
       source_cache_statuses: 1
     ]
 
+  alias Cadence.TestSupport.TelemetryStub
+
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
     DataSourceRegistry,
@@ -125,7 +127,9 @@ defmodule Cadence.Dashboards.DataSourcesCachePolicyTest do
       scope_context: %{primary: %{kind: "spacecraft", mode: "one", ids: ["sc_001"]}}
     }
 
-    source_opts = %{telemetry: [history_fun: history_fun, watermark_fun: watermark_fun]}
+    source_opts = %{
+      telemetry: TelemetryStub.source_opts(history_fun: history_fun, watermark_fun: watermark_fun)
+    }
 
     first =
       Engine.resolve(request,
@@ -225,7 +229,7 @@ defmodule Cadence.Dashboards.DataSourcesCachePolicyTest do
         source_request(sampling: %{mode: :latest}),
         persisted?: true,
         source_binding_at: ~U[2026-06-21 20:30:00Z],
-        source_opts: %{telemetry: [latest_fun: latest_fun]}
+        source_opts: %{telemetry: TelemetryStub.source_opts(latest_fun: latest_fun)}
       )
 
     refute Enum.any?(result.warnings, &(&1.severity == :error))

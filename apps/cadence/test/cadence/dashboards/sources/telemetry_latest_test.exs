@@ -3,6 +3,8 @@ defmodule Cadence.Dashboards.Sources.TelemetryLatestTest do
 
   import Cadence.Dashboards.Sources.TelemetryFixtures
 
+  alias Cadence.TestSupport.TelemetryStub
+
   alias Cadence.Dashboards.{
     DataLink,
     EvidenceRef,
@@ -28,7 +30,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryLatestTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(
           time_context: %{axis: :generation_time},
           sampling: %{mode: :latest}
@@ -84,7 +86,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryLatestTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(
           time_context: %{
             mode: :replay_run,
@@ -126,7 +128,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryLatestTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(
           time_context: %{
             mode: :archive,
@@ -161,7 +163,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryLatestTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(
           time_context: %{
             mode: :archive,
@@ -208,7 +210,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryLatestTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(
           time_context: %{
             mode: :archive,
@@ -253,7 +255,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryLatestTest do
     end
 
     result =
-      Telemetry.resolve(
+      resolve_with_stubs(
         source_request(sampling: %{mode: :latest}),
         latest_fun: latest_fun
       )
@@ -265,4 +267,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryLatestTest do
     assert value_field.kind == :enum
     assert value_field.values == [:locked]
   end
+
+  defp resolve_with_stubs(request, opts),
+    do: Telemetry.resolve(request, TelemetryStub.source_opts(opts))
 end

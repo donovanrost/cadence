@@ -17,7 +17,6 @@ defmodule Cadence.Dashboards.RuntimeCacheTest do
   alias Cadence.Management.Dashboards.Contracts.Document
 
   alias Cadence.Dashboards.Sources.Telemetry.RevisionState
-  alias Cadence.Data.Telemetry.Sample
   alias Cadence.DataSources.SourceWatermark
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
@@ -355,19 +354,11 @@ defmodule Cadence.Dashboards.RuntimeCacheTest do
     cache = start_supervised!({RuntimeCache, name: nil})
     identity_id = "identity-first-seen"
 
-    sample = %Sample{
-      sample_id: "sample-first-seen",
-      mission_id: "mission_dashboards",
-      point_id: "battery_voltage",
-      provenance: %{"storage" => %{"observation_identity_id" => identity_id}}
-    }
-
     {[frame], []} =
       RevisionState.resolve(
-        [{%Frame{frame_id: "frame_first_seen"}, [sample]}],
-        source_request(:telemetry, []),
-        [],
-        identity_states_fun: fn [^identity_id], _lookup_opts -> [] end
+        [{%Frame{frame_id: "frame_first_seen"}, [identity_id]}],
+        %{},
+        source_request(:telemetry, [])
       )
 
     # No row: no revision summary, but the identity is still in the dependency.
