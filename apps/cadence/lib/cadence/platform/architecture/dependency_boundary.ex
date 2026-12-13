@@ -15,6 +15,8 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
       or Platform module (`Cadence.Platform.Architecture.ReadsWrites`);
     * `:schema_internal`: a schema module (`use Ecto.Schema`) referenced from another feature;
       Reads reading any schema is the one exception;
+    * `:contracts_purity`: a `Contracts` module referencing anything but other `Contracts`
+      modules, libraries and Platform top modules (DEC-ORCH-20);
     * `:unclassified_module`: a module with no layer;
     * `:sql_table`: a SQL string naming another feature's table (`SqlTables`);
     * `:config_inversion`: a config-hidden dependency without its documented behaviour
@@ -59,6 +61,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
     findings =
       edge_findings ++
         reads_write_findings(edges, info, read_source) ++
+        contracts_purity_findings(edges, info) ++
         classification_findings(info) ++
         sql_findings(files, Keyword.get(opts, :table_owners), read_source) ++
         inversion_findings(files, opts, read_source)
@@ -129,6 +132,22 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
          Finding.between(:schema_internal, source, sink, "#{label}; schema of #{sink.feature}")
        ],
        else: []
+  end
+
+  # A `Contracts` module is a value the layers exchange: it may reference only other Contracts
+  # modules, libraries and Platform top modules.
+  defp contracts_purity_findings(edges, info) do
+    for {s, t, label} <- edges,
+        info[s].module != nil and info[t].module != nil,
+        Layer.contracts?(info[s].module),
+        not Layer.contracts_dependency?(info[t].module, info[t].layer) do
+      Finding.between(
+        :contracts_purity,
+        info[s],
+        info[t],
+        "#{label}; a Contracts module references #{info[t].module}"
+      )
+    end
   end
 
   defp reads_write_findings(edges, info, read_source) do

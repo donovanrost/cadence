@@ -195,6 +195,50 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
     assert [%{kind: :sql_table, source_module: "Cadence.Control.Ephemeris"}] = result.findings
   end
 
+  describe "contracts purity" do
+    defp contracts_findings(sink_module) do
+      graph = %{"lib/c.ex" => %{"lib/t.ex" => "runtime"}, "lib/t.ex" => %{}}
+
+      modules = %{
+        "lib/c.ex" => "Cadence.Control.Contacts.Contracts.Window",
+        "lib/t.ex" => sink_module
+      }
+
+      analyze(graph, modules).findings
+    end
+
+    test "a Contracts module may reference Contracts, Platform top modules and libraries" do
+      assert contracts_findings("Cadence.Control.Commanding.Contracts.Order") == []
+      assert contracts_findings("Cadence.Platform.Accounts") == []
+      assert contracts_findings("Cadence.Platform.Accounts.Contracts.ActorRef") == []
+    end
+
+    test "a Contracts module referencing a feature internal fails" do
+      assert [%{kind: :contracts_purity, sink_module: "Cadence.Control.Contacts.KnownAtom"}] =
+               contracts_findings("Cadence.Control.Contacts.KnownAtom")
+    end
+
+    test "a Contracts module referencing a same-layer top module or a Platform internal fails" do
+      assert [%{kind: :contracts_purity}] = contracts_findings("Cadence.Control.Commanding")
+
+      assert Enum.any?(
+               contracts_findings("Cadence.Platform.Accounts.Membership"),
+               &(&1.kind == :contracts_purity)
+             )
+    end
+
+    test "a non-Contracts module is not held to the rule" do
+      graph = %{"lib/c.ex" => %{"lib/t.ex" => "runtime"}, "lib/t.ex" => %{}}
+
+      modules = %{
+        "lib/c.ex" => "Cadence.Control.Contacts.Planner",
+        "lib/t.ex" => "Cadence.Control.Contacts.KnownAtom"
+      }
+
+      assert analyze(graph, modules).findings == []
+    end
+  end
+
   describe "report" do
     defp report(opts \\ []) do
       graph = %{"lib/a.ex" => %{"lib/b.ex" => "runtime"}, "lib/b.ex" => %{}}
@@ -213,6 +257,8 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
       %{failures: [], lines: [summary]} = Report.build(analysis)
 
       assert summary =~ "dependency boundaries: 0 wrong-way edges, 0 surface edges"
+
+      assert summary =~ "0 contracts purity edges"
 
       assert summary =~
                "0 raw sql table edges, 0 config inversion edges, 0 composition references."

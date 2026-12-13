@@ -107,6 +107,25 @@ defmodule Cadence.Platform.Architecture.Layer do
     end
   end
 
+  @doc "A module under a feature's `Contracts` namespace (`Cadence.<Layer>.<Feature>.Contracts...`)."
+  @spec contracts?(String.t()) :: boolean()
+  def contracts?(module) do
+    case String.split(module, ".") do
+      ["Cadence", layer, _feature, "Contracts" | _] when is_map_key(@prefixes, layer) -> true
+      _ -> false
+    end
+  end
+
+  @doc """
+  What a `Contracts` module may reference: libraries, other Contracts modules and Platform top
+  modules (DEC-ORCH-20). Modules without a layer are other findings' business.
+  """
+  @spec contracts_dependency?(String.t(), layer() | nil) :: boolean()
+  def contracts_dependency?(_module, nil), do: true
+  def contracts_dependency?(_module, :library), do: true
+  def contracts_dependency?(module, :platform), do: public_surface?(module)
+  def contracts_dependency?(module, _layer), do: contracts?(module)
+
   defp split(module) do
     case String.split(module, ".") do
       ["Cadence", layer] when is_map_key(@prefixes, layer) ->
