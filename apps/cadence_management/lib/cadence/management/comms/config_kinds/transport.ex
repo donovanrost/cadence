@@ -341,7 +341,7 @@ defmodule Cadence.Management.Comms.ConfigKinds.Transport do
   # Through the :config_users adapter (Cadence.Control.Configuration.ConfigUsers), so this kind has no
   # compile-time edge to Control. Without one configured there's nothing to check.
   defp uses(organization_id, mission_id, transport_id, opts) do
-    case Application.get_env(:cadence, :config_users) do
+    case Application.get_env(:cadence_management, :config_users) do
       nil -> %{}
       users -> users.transport_uses(organization_id, mission_id, transport_id, opts)
     end

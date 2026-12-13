@@ -101,9 +101,9 @@ defmodule Cadence.Management.Configuration.RollbackTest do
         %{kind: "spacecraft", action: :create, document: spacecraft_doc("ROLLBACK-1", 911)}
       ])
 
-    previous = Application.get_env(:cadence, :spacecraft_traffic)
-    Application.put_env(:cadence, :spacecraft_traffic, BusyTraffic)
-    on_exit(fn -> Application.put_env(:cadence, :spacecraft_traffic, previous) end)
+    previous = Application.get_env(:cadence_management, :spacecraft_traffic)
+    Application.put_env(:cadence_management, :spacecraft_traffic, BusyTraffic)
+    on_exit(fn -> Application.put_env(:cadence_management, :spacecraft_traffic, previous) end)
 
     assert {:ok,
             %{ops: [%{kind: "spacecraft", action: "delete", entity_id: ^id}], preview: preview}} =

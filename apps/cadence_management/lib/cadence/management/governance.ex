@@ -709,7 +709,7 @@ defmodule Cadence.Management.Governance do
   # configured verifier reads the version back and compares it with its rows-form expansion, so
   # every path that writes a binding set is checked against the old expansion, not a sample.
   defp verify_stored(%BindingSet{} = binding_set) do
-    case Application.get_env(:cadence, :binding_set_storage_verifier) do
+    case Application.get_env(:cadence_management, :binding_set_storage_verifier) do
       nil -> :ok
       verifier -> verifier.verify(binding_set)
     end
@@ -752,7 +752,7 @@ defmodule Cadence.Management.Governance do
       metadata
     )
 
-    if Application.get_env(:cadence, :binding_set_storage_raise_on_fallback, false),
+    if Application.get_env(:cadence_management, :binding_set_storage_raise_on_fallback, false),
       do: raise("binding set stored as rows, not membership (#447): #{inspect(metadata)}")
 
     :rows

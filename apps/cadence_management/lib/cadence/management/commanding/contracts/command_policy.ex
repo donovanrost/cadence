@@ -57,12 +57,12 @@ defmodule Cadence.Management.Commanding.Contracts.CommandPolicy do
     %{second_go_required: reasons != [], reasons: reasons, policy_version: @policy_version}
   end
 
-  @doc "Configured fleet-reach threshold (`config :cadence, :command_group_fleet_reach_threshold`)."
+  @doc "Configured fleet-reach threshold (`config :cadence_management, :command_group_fleet_reach_threshold`)."
   @spec fleet_reach_threshold() :: pos_integer()
   def fleet_reach_threshold,
     do:
       Application.get_env(
-        :cadence,
+        :cadence_management,
         :command_group_fleet_reach_threshold,
         @default_fleet_reach_threshold
       )

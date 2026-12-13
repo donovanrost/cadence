@@ -9,7 +9,7 @@ defmodule Cadence.Integration.Dashboards.EngineQuestDBDecimationTest do
   alias Cadence.Data.Telemetry.HistoryStore.QuestDB
   alias Cadence.Data.Telemetry.Storage.QuestDB.ObservationReader
 
-  @fixture_dir Path.expand("../../../../fixtures/dashboards", __DIR__)
+  @fixture_dir Path.expand("../../../../../../cadence_management/test/fixtures/dashboards", __DIR__)
 
   setup do
     previous_config = Application.get_env(:cadence_data, :telemetry_history_store, [])

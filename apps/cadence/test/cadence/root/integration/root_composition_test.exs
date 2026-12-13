@@ -36,7 +36,7 @@ defmodule Cadence.Integration.RootCompositionTest do
 
   test "each layer declares its job handlers under its own key and the root merges them" do
     layers = [
-      {:cadence, :management_job_handlers},
+      {:cadence_management, :job_handlers},
       {:cadence_data, :job_handlers},
       {:cadence, :control_job_handlers},
       {:cadence, :reads_job_handlers}

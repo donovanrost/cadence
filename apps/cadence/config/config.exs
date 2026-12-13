@@ -1,10 +1,13 @@
 import Config
 
 # The layers' own configuration (ADR-021 section 5: a dependency's config is not loaded, so every
-# project that runs a layer imports it through this chain). A file can be imported once per load,
-# so each layer's config imports the layer below and this file imports the highest one it has:
-# Data's config brings Platform's.
-import_config "../../cadence_data/config/config.exs"
+# project that runs a layer imports it through this chain). A file can be imported once per load
+# (DEC-AM-2): Platform's config comes first, then each layer's own `layer.exs`, which never imports
+# the layer below. Management and Data are siblings, so this file imports both. A layer's own
+# `config.exs` is Platform's config plus its `layer.exs`.
+import_config "../../cadence_platform/config/config.exs"
+import_config "../../cadence_data/config/layer.exs"
+import_config "../../cadence_management/config/layer.exs"
 
 # Composition (the root's config): the values a lower layer reads through a documented port
 # (DEC-SP-4, `Inversion (DEC-SP-4): config <app>, :<key>` in the port's moduledoc) but whose
@@ -19,18 +22,16 @@ config :cadence_data, :uplink_session_policy, Cadence.Control.UplinkQualificatio
 config :cadence, :ephemeris_pairs, Cadence.Reads.Ephemeris.Pairs
 # The delivery listener's generations check: one statement over four management features' tables,
 # owned by Reads (ProviderDeliveryCredentials.Contracts.Generations).
-config :cadence, :provider_delivery_generations, Cadence.Reads.ProviderDeliveryGenerations
-# #499: a tightening of a mission's approval setting suspends grants approved by one person.
-config :cadence, :approval_tightening, Cadence.Management.PlanningPolicies.GrantSuspension
+config :cadence_management, :provider_delivery_generations, Cadence.Reads.ProviderDeliveryGenerations
 # Which spacecraft have had traffic, for the archive HOLD (#49/#50).
-config :cadence, :spacecraft_traffic, Cadence.Control.Configuration.SpacecraftTraffic
+config :cadence_management, :spacecraft_traffic, Cadence.Control.Configuration.SpacecraftTraffic
 # Which other missions of the organization fly a SCID through a shared provider account, for
 # the same-SCID HOLD (ux U81 §1).
-config :cadence, :scid_sharing, Cadence.Control.Configuration.ScidSharing
+config :cadence_management, :scid_sharing, Cadence.Control.Configuration.ScidSharing
 # What still uses a transport or ground station, for the archive refusal (ux U82).
-config :cadence, :config_users, Cadence.Control.Configuration.ConfigUsers
+config :cadence_management, :config_users, Cadence.Control.Configuration.ConfigUsers
 # The withdrawal behind a :withdrawn pin, named by C1 (E2, #546).
-config :cadence, :withdrawn_decisions, Cadence.Control.ModelPromotion.WithdrawnPins
+config :cadence_management, :withdrawn_decisions, Cadence.Control.ModelPromotion.WithdrawnPins
 # The mission's catalog points for the derived_telemetry kind's checks (#77), so governance has no
 # compile-time edge to projections.
 config :cadence_platform, :derived_point_catalog, Cadence.Reads.PointCatalog
@@ -58,31 +59,10 @@ config :cadence_platform,
     Cadence.Data.Telemetry.Contracts.OperationalEvents
   ]
 
-# The durable job handlers, by job type (Cadence.Platform.Jobs.Handler). Each layer declares its
-# own; the root merges them in dependency order (Cadence.RootComposition.job_handlers/0).
-config :cadence, :management_job_handlers, %{
-  catalog_import_run: {Cadence.Management.Catalog, :execute_enqueued_run}
-}
-
-config :cadence, :control_job_handlers, %{
-  contact_schedule_operation:
-    {Cadence.Control.Contacts.ScheduleOperations, :execute_enqueued_run},
-  replay_telemetry_scope: {Cadence.Control.Replay, :execute_enqueued_run},
-  managed_questdb_provisioning:
-    {Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs, :execute_enqueued_run},
-  tsdb_backend_lifecycle:
-    {Cadence.Control.DataSources.TSDBBackendLifecycleJobs, :execute_enqueued_run},
-  pass_prediction: {Cadence.Control.PassPrediction, :execute_enqueued_run},
-  ephemeris_upload: {Cadence.Control.Providers.EphemerisUploads, :execute_enqueued_run}
-}
-
-config :cadence, :reads_job_handlers, %{
-  mission_event_rebuild: {Cadence.Reads.MissionEvents.Projection, :execute_enqueued_run}
-}
-
-config :cadence,
-  activation_governance: [approval_required: true],
-  # Mission change-set kinds (Cadence.Platform.ConfigKind), see docs/apogee/domain/change-sets.md.
+# The full list of mission change-set kinds in application order (Cadence.Platform.ConfigKind):
+# Management's own kinds with Control's two (limit definitions, monitoring policy) among them. A
+# list is replaced, not merged, so this one wins over Management's own default.
+config :cadence_management,
   configuration_kinds: [
     Cadence.Management.GroundStations.ConfigKinds.GroundStation,
     # Composition: provider-managed transports cross Ground Networks and Comms (comms parity 2).
@@ -110,15 +90,28 @@ config :cadence,
     # Derived: handled APIDs HOLDs (L22).
     Cadence.Management.Spacecraft.ConfigKinds.ApidCompatibility
   ],
-  # Catalog revision lookup for profile/override catalog changes (#36/#65), configured so the
-  # spacecraft kinds have no compile-time edge to the catalog context.
-  catalog_revisions: Cadence.Management.Catalog,
-  # A catalog revision's APIDs, for profile/override handled_apids (L22), configured likewise.
-  catalog_apids: Cadence.Management.CatalogApids,
-  # D3's composition pin rules (#544) for the profile and override kinds, configured likewise.
-  composition_pins: Cadence.Management.MissionModels.CompositionPin,
   # Builds runtime activations for profile-framed change-set applies (DECISIONS #36).
-  configuration_generation: Cadence.Control.Configuration.Generation,
+  configuration_generation: Cadence.Control.Configuration.Generation
+
+# The durable job handlers, by job type (Cadence.Platform.Jobs.Handler). Each layer declares its
+# own; the root merges them in dependency order (Cadence.RootComposition.job_handlers/0).
+config :cadence, :control_job_handlers, %{
+  contact_schedule_operation:
+    {Cadence.Control.Contacts.ScheduleOperations, :execute_enqueued_run},
+  replay_telemetry_scope: {Cadence.Control.Replay, :execute_enqueued_run},
+  managed_questdb_provisioning:
+    {Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs, :execute_enqueued_run},
+  tsdb_backend_lifecycle:
+    {Cadence.Control.DataSources.TSDBBackendLifecycleJobs, :execute_enqueued_run},
+  pass_prediction: {Cadence.Control.PassPrediction, :execute_enqueued_run},
+  ephemeris_upload: {Cadence.Control.Providers.EphemerisUploads, :execute_enqueued_run}
+}
+
+config :cadence, :reads_job_handlers, %{
+  mission_event_rebuild: {Cadence.Reads.MissionEvents.Projection, :execute_enqueued_run}
+}
+
+config :cadence,
   data_sources: [
     persisted?: true,
     bootstrap_defaults?: true

@@ -16,7 +16,7 @@ defmodule Cadence.Reads.Dashboards.RuntimeCacheKeyTest do
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  @fixture_dir Path.expand("../../../fixtures/dashboards", __DIR__)
+  @fixture_dir Path.expand("../../../../../cadence_management/test/fixtures/dashboards", __DIR__)
 
   test "plan key changes when dashboard document identity changes" do
     %Document{} = document = load_fixture!("value_tile_latest.v1.json")

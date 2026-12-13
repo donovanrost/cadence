@@ -43,6 +43,7 @@ defmodule CadenceSimulator.MixProject do
       {:sgp4, path: "../../packages/sgp4"},
       {:cadence, path: "../cadence", env: Mix.env(), only: :test},
       {:cadence_data, path: "../cadence_data", env: Mix.env(), only: :test},
+      {:cadence_management, path: "../cadence_management", env: Mix.env(), only: :test},
       {:cadence_platform, path: "../cadence_platform", env: Mix.env(), only: :test},
       {:jason, "~> 1.4"},
       {:plug, "~> 1.18"},

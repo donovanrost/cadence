@@ -228,7 +228,7 @@ defmodule Cadence.Management.GroundStations.ConfigKinds.GroundStation do
 
   # nil when nothing uses it (or no adapter is configured).
   defp uses(organization_id, mission_id, station_id, deleting \\ MapSet.new()) do
-    with users when users != nil <- Application.get_env(:cadence, :config_users),
+    with users when users != nil <- Application.get_env(:cadence_management, :config_users),
          uses = users.station_uses(organization_id, mission_id, station_id, except: deleting),
          true <- users.in_use?(uses) do
       uses

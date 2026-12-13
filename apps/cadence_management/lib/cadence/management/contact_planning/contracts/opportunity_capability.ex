@@ -84,7 +84,7 @@ defmodule Cadence.Management.ContactPlanning.Contracts.OpportunityCapability do
   defp canonical_json!(_value), do: raise(ArgumentError, "invalid opportunity capability payload")
 
   defp secret! do
-    case Application.get_env(:cadence, :opportunity_capability_secret) do
+    case Application.get_env(:cadence_management, :opportunity_capability_secret) do
       secret when is_binary(secret) and byte_size(secret) >= @minimum_secret_bytes -> secret
       _missing_or_short -> raise "Cadence opportunity capability secret is not configured"
     end

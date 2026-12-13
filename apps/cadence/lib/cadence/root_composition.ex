@@ -23,7 +23,7 @@ defmodule Cadence.RootComposition do
 
   # Each layer's own key, in dependency order: an extracted layer's under its own application.
   @layer_job_handler_keys [
-    {:cadence, :management_job_handlers},
+    {:cadence_management, :job_handlers},
     {:cadence_data, :job_handlers},
     {:cadence, :control_job_handlers},
     {:cadence, :reads_job_handlers}
@@ -54,7 +54,7 @@ defmodule Cadence.RootComposition do
 
   @doc """
   The durable job handlers of the node, by job type. Each layer declares its own under its own key
-  (`:management_job_handlers`, `config :cadence_data, :job_handlers`, `:control_job_handlers`,
+  (`config :cadence_management, :job_handlers`, `config :cadence_data, :job_handlers`, `:control_job_handlers`,
   `:reads_job_handlers`); they are merged in dependency order. `Cadence.Platform.Jobs.Runner`
   routes by this map.
   """

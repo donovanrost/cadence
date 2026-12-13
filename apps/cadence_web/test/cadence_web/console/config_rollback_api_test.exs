@@ -9,9 +9,9 @@ defmodule CadenceWeb.Console.ConfigRollbackAPITest do
     alice = TestFixtures.persist_user!(display_name: "Alice")
     TestFixtures.grant_membership!(alice, org)
     mission = TestFixtures.persist_mission!(org)
-    previous = Application.get_env(:cadence, :activation_governance, [])
-    Application.put_env(:cadence, :activation_governance, approval_required: false)
-    on_exit(fn -> Application.put_env(:cadence, :activation_governance, previous) end)
+    previous = Application.get_env(:cadence_management, :activation_governance, [])
+    Application.put_env(:cadence_management, :activation_governance, approval_required: false)
+    on_exit(fn -> Application.put_env(:cadence_management, :activation_governance, previous) end)
     %{alice: alice, base: "/api/v1/missions/#{mission.mission_id}/config"}
   end
 

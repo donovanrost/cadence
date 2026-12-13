@@ -27,9 +27,9 @@ defmodule Cadence.Integration.Spacecraft.ConfigKinds.ArchiveHoldsTest do
   end
 
   setup do
-    previous = Application.get_env(:cadence, :spacecraft_traffic)
-    Application.put_env(:cadence, :spacecraft_traffic, AheadTraffic)
-    on_exit(fn -> Application.put_env(:cadence, :spacecraft_traffic, previous) end)
+    previous = Application.get_env(:cadence_management, :spacecraft_traffic)
+    Application.put_env(:cadence_management, :spacecraft_traffic, AheadTraffic)
+    on_exit(fn -> Application.put_env(:cadence_management, :spacecraft_traffic, previous) end)
   end
 
   defp archive(id, name),

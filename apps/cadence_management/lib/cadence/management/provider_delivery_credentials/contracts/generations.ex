@@ -4,7 +4,7 @@ defmodule Cadence.Management.ProviderDeliveryCredentials.Contracts.Generations d
   statement joins the tables of several management features, so Reads implements it and
   Management calls it through config.
 
-  Inversion (DEC-SP-4): config :cadence, :provider_delivery_generations
+  Inversion (DEC-SP-4): config :cadence_management, :provider_delivery_generations
   """
 
   alias Cadence.Management.ProviderDeliveryCredentials.Contracts.CredentialGeneration

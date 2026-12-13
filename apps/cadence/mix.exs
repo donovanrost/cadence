@@ -49,6 +49,7 @@ defmodule Cadence.MixProject do
       {:cadence_catalog, path: "../../packages/cadence_catalog", env: Mix.env(), override: true},
       {:cadence_flight_types, path: "../../packages/cadence_flight_types"},
       {:cadence_data, path: "../cadence_data", env: Mix.env()},
+      {:cadence_management, path: "../cadence_management", env: Mix.env()},
       {:cadence_platform, path: "../cadence_platform", env: Mix.env()},
       {:cadence_semantics, path: "../../packages/cadence_semantics"},
       {:ccsds, path: "../../packages/ccsds"},

@@ -480,7 +480,7 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.SpacecraftProfile do
   def apids_in_catalog(organization_id, mission_id, catalog, apids, path) do
     # Configured, so this kind has no compile-time edge to the mission-model context; until the
     # key is configured, the apply's blocking HOLD still refuses strays.
-    with reader when reader != nil <- Application.get_env(:cadence, :catalog_apids),
+    with reader when reader != nil <- Application.get_env(:cadence_management, :catalog_apids),
          {:ok, defined} <- reader.apids(organization_id, mission_id, catalog),
          stray when stray != [] <- reader.stray(apids, defined) do
       {:error,
@@ -499,7 +499,7 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.SpacecraftProfile do
 
   @doc false
   def catalog_exists(organization_id, mission_id, catalog, path) do
-    catalogs = Application.fetch_env!(:cadence, :catalog_revisions)
+    catalogs = Application.fetch_env!(:cadence_management, :catalog_revisions)
 
     case catalogs.fetch_revision(organization_id, mission_id, catalog) do
       {:ok, _revision} -> :ok
@@ -509,5 +509,5 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.SpacecraftProfile do
 
   # D3's pin rules (#544) live with the mission model (Cadence.Management.MissionModels.CompositionPin),
   # configured so this kind has no compile-time edge to the catalog context.
-  defp pins, do: Application.fetch_env!(:cadence, :composition_pins)
+  defp pins, do: Application.fetch_env!(:cadence_management, :composition_pins)
 end

@@ -28,5 +28,5 @@ defmodule Cadence.Management.Governance.ApprovalTightening do
   (`:approval_tightening_unavailable`, fail closed); config registers `GrantSuspension`.
   """
   @spec implementation() :: module() | nil
-  def implementation, do: Application.get_env(:cadence, :approval_tightening)
+  def implementation, do: Application.get_env(:cadence_management, :approval_tightening)
 end

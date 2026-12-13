@@ -14,7 +14,7 @@ defmodule Cadence.Control.BootTest do
   setup_all do
     for app <-
           Application.spec(:cadence, :applications) --
-            [:cadence, :cadence_platform, :cadence_data] do
+            [:cadence, :cadence_platform, :cadence_data, :cadence_management] do
       {:ok, _started} = Application.ensure_all_started(app)
     end
 

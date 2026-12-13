@@ -4,7 +4,7 @@ defmodule Cadence.Management.Comms.Contracts.ConfigUsage do
   so archiving one is refused while anything does. Control knows the uses (routes, booked passes,
   open contacts) and implements this behaviour.
 
-  Inversion (DEC-SP-4): config :cadence, :config_users
+  Inversion (DEC-SP-4): config :cadence_management, :config_users
   """
 
   @callback transport_uses(String.t(), String.t(), String.t(), keyword()) :: map()

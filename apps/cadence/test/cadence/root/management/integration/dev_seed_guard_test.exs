@@ -1,3 +1,4 @@
+# planes:home root
 defmodule Cadence.Integration.DevSeedGuardTest do
   @moduledoc """
   #250 (the user's ruling, 2026-11-26): dev seeds may approve, execute and activate, but only
@@ -17,7 +18,7 @@ defmodule Cadence.Integration.DevSeedGuardTest do
 
   alias Cadence.Management.Governance.DecisionRecord
 
-  @dev Path.expand("../../../../../../dev", __DIR__)
+  @dev Path.expand("../../../../../../../dev", __DIR__)
 
   test "no dev seed writes a decision or approval row directly" do
     names = decision_names()
@@ -56,7 +57,8 @@ defmodule Cadence.Integration.DevSeedGuardTest do
 
   defp decision_names do
     tables = MapSet.new(DecisionRecord.tables())
-    {:ok, modules} = :application.get_key(:cadence, :modules)
+    # The decision tables span the layers' apps: Management's and Control's schemas.
+    modules = Enum.flat_map(~w(cadence_management cadence)a, &Application.spec(&1, :modules))
 
     schemas =
       for module <- modules,

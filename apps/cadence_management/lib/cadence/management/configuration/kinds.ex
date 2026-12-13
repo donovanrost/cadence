@@ -1,7 +1,7 @@
 defmodule Cadence.Management.Configuration.Kinds do
   @moduledoc """
   Registry of `Cadence.Platform.ConfigKind` implementations, configured with
-  `config :cadence, :configuration_kinds, [Module, ...]`.
+  `config :cadence_management, :configuration_kinds, [Module, ...]`.
 
   Kinds live in the context that owns the entity. The change-set core reaches them only through
   this configured list, so it has no compile-time dependency on those contexts.
@@ -11,7 +11,7 @@ defmodule Cadence.Management.Configuration.Kinds do
   # isn't loaded yet, so every kind is loaded here.
   @spec all() :: [module()]
   def all do
-    kinds = Application.get_env(:cadence, :configuration_kinds, [])
+    kinds = Application.get_env(:cadence_management, :configuration_kinds, [])
     Enum.each(kinds, &Code.ensure_loaded!/1)
     kinds
   end

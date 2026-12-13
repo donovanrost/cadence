@@ -21,7 +21,7 @@ defmodule Cadence.Reads.Dashboards.RuntimeInvalidationTest do
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  @fixture_dir Path.expand("../../../fixtures/dashboards", __DIR__)
+  @fixture_dir Path.expand("../../../../../cadence_management/test/fixtures/dashboards", __DIR__)
 
   test "coverage matrix documents every runtime invalidation boundary" do
     expected = %{

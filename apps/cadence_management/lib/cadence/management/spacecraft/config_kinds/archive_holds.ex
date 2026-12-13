@@ -19,7 +19,7 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.ArchiveHolds do
           into: %{},
           do: {id, (Map.get(entry, :previous) || %{})["display_name"] || id}
 
-    case {Map.keys(names), Application.get_env(:cadence, :spacecraft_traffic)} do
+    case {Map.keys(names), Application.get_env(:cadence_management, :spacecraft_traffic)} do
       {[], _traffic} ->
         []
 

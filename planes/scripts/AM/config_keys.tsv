@@ -1,0 +1,26 @@
+# AM key table (DEC-ORCH-25.2): the application-env keys the Management layer owns. Each moves from
+# `config :cadence` to `config :cadence_management`. The owner is the lowest layer that reads the key
+# (S0 design 2.4). `management_job_handlers` becomes `config :cadence_management, :job_handlers` by hand.
+# Keys whose value names a higher layer's module (the inversion keys) are still set in the root's
+# composition block, now under `:cadence_management` (Management reads them, a higher layer owns the module).
+# key	why
+activation_governance	Management.Activations, Governance
+approval_tightening	Management.PlanningPolicies (value: Management.PlanningPolicies.GrantSuspension)
+binding_set_storage_raise_on_fallback	Management binding-set storage
+binding_set_storage_verifier	Management binding-set storage
+catalog_apids	Management spacecraft kinds
+catalog_revisions	Management spacecraft kinds
+command_group_fleet_reach_threshold	Management.Commanding
+composition_pins	Management spacecraft kinds
+config_users	Management.Comms.Contracts.ConfigUsage (value set in composition: Control owns the module)
+configuration_generation	Management.Configuration.Contracts.GenerationBuilder (value: Control)
+configuration_kinds	Management.Configuration (the full kind list is set in composition: Control owns two kinds)
+fleet_planning_requirement_limit	Management.ContactPlanning
+opportunity_capability_secret	Management.ContactPlanning
+provider_confirmation_window_ms	Management (Control reads it from below)
+provider_delivery_generations	Management.ProviderDeliveryCredentials.Contracts.Generations (value: Reads)
+provider_delivery_issuer	Management.ProviderDeliveryCredentials
+scid_sharing	Management.Spacecraft.Contracts.ScidSharing (value: Control)
+spacecraft_traffic	Management.Spacecraft.Contracts.SpacecraftTraffic (value: Control)
+template_fan_out_limit	Management
+withdrawn_decisions	Management.MissionModels.Contracts.WithdrawnDecisions (value: Control)

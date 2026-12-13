@@ -25,7 +25,7 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.ScidHolds do
 
   @spec holds(binary(), binary(), [map()]) :: [map()]
   def holds(organization_id, mission_id, entries) do
-    case Application.get_env(:cadence, :scid_sharing) do
+    case Application.get_env(:cadence_management, :scid_sharing) do
       nil ->
         []
 

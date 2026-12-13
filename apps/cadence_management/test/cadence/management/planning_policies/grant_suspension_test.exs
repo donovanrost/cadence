@@ -153,9 +153,9 @@ defmodule Cadence.Management.PlanningPolicies.GrantSuspensionTest do
       grant = issue!(c)
       {:error, {_code, %{digest: digest}}} = pin(c, c.approver, "independent")
 
-      previous = Application.get_env(:cadence, :approval_tightening)
-      Application.put_env(:cadence, :approval_tightening, __MODULE__.FailingTightening)
-      on_exit(fn -> Application.put_env(:cadence, :approval_tightening, previous) end)
+      previous = Application.get_env(:cadence_management, :approval_tightening)
+      Application.put_env(:cadence_management, :approval_tightening, __MODULE__.FailingTightening)
+      on_exit(fn -> Application.put_env(:cadence_management, :approval_tightening, previous) end)
 
       assert {:error, :injected_after_suspending} =
                pin(c, c.approver, "independent", acknowledged: digest)
@@ -180,9 +180,9 @@ defmodule Cadence.Management.PlanningPolicies.GrantSuspensionTest do
   # ca-security: with nothing registered, a tightening is refused (fail closed), not let through.
   test "a tightening save with no hook registered is refused, writing nothing", c do
     grant = issue!(c)
-    previous = Application.get_env(:cadence, :approval_tightening)
-    Application.delete_env(:cadence, :approval_tightening)
-    on_exit(fn -> Application.put_env(:cadence, :approval_tightening, previous) end)
+    previous = Application.get_env(:cadence_management, :approval_tightening)
+    Application.delete_env(:cadence_management, :approval_tightening)
+    on_exit(fn -> Application.put_env(:cadence_management, :approval_tightening, previous) end)
 
     assert {:error, :approval_tightening_unavailable} = pin(c, c.approver, "independent")
     assert requirement(c) == "direct"

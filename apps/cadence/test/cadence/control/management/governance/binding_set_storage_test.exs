@@ -162,8 +162,8 @@ defmodule Cadence.Management.Governance.BindingSetStorageTest do
 
   describe "the equivalence verifier (#447)" do
     test "is on for every test, and every persist is read back and compared with its rows" do
-      assert Application.get_env(:cadence, :binding_set_storage_verifier) == BindingSetEquivalence
-      assert Application.get_env(:cadence, :binding_set_storage_raise_on_fallback) == true
+      assert Application.get_env(:cadence_management, :binding_set_storage_verifier) == BindingSetEquivalence
+      assert Application.get_env(:cadence_management, :binding_set_storage_raise_on_fallback) == true
 
       set = fleet("fleet", 1, 6)
       assert {:ok, _} = Governance.persist_binding_set(@org, set)
@@ -524,10 +524,10 @@ defmodule Cadence.Management.Governance.BindingSetStorageTest do
 
     test "a version whose endpoint appears outside the four known fields is stored as rows, and raises under test unless asked not to" do
       # The suite raises on a fallback (config/test.exs); this test is about the fallback itself.
-      Application.put_env(:cadence, :binding_set_storage_raise_on_fallback, false)
+      Application.put_env(:cadence_management, :binding_set_storage_raise_on_fallback, false)
 
       on_exit(fn ->
-        Application.put_env(:cadence, :binding_set_storage_raise_on_fallback, true)
+        Application.put_env(:cadence_management, :binding_set_storage_raise_on_fallback, true)
       end)
 
       ref = make_ref()
