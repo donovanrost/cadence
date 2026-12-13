@@ -23,11 +23,11 @@ defmodule Cadence.Integration.ActivationVerticalSliceTest do
   alias Cadence.Platform.Auth.ServiceIdentity
 
   setup do
-    previous_governance = Application.get_env(:cadence, :activation_governance, [])
-    Application.put_env(:cadence, :activation_governance, approval_required: true)
+    previous_governance = Application.get_env(:cadence_management, :activation_governance, [])
+    Application.put_env(:cadence_management, :activation_governance, approval_required: true)
 
     on_exit(fn ->
-      Application.put_env(:cadence, :activation_governance, previous_governance)
+      Application.put_env(:cadence_management, :activation_governance, previous_governance)
     end)
 
     :ok
@@ -107,7 +107,7 @@ defmodule Cadence.Integration.ActivationVerticalSliceTest do
   end
 
   test "policy-approved intent executes without a human decision when approval is disabled" do
-    Application.put_env(:cadence, :activation_governance, approval_required: false)
+    Application.put_env(:cadence_management, :activation_governance, approval_required: false)
 
     organization_id = unique("org-policy-activation")
     mission_id = unique("mission-policy-activation")

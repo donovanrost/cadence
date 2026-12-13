@@ -15,6 +15,7 @@ defmodule Cadence.Platform.Architecture.CompiledGraph do
   @projects [
     {:cadence_platform, "apps/cadence_platform"},
     {:cadence_data, "apps/cadence_data"},
+    {:cadence_management, "apps/cadence_management"},
     {:cadence, "apps/cadence"},
     {:cadence_web, "apps/cadence_web"}
   ]

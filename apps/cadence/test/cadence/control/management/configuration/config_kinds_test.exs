@@ -177,9 +177,9 @@ defmodule Cadence.Management.Configuration.ConfigKindsTest do
 
     test "archiving a spacecraft with traffic holds", ctx do
       [id] = apply_ops(ctx, "Add", [create("spacecraft", spacecraft_doc("ARCHIVE-2", 902))])
-      previous = Application.get_env(:cadence, :spacecraft_traffic)
-      Application.put_env(:cadence, :spacecraft_traffic, BusyTraffic)
-      on_exit(fn -> Application.put_env(:cadence, :spacecraft_traffic, previous) end)
+      previous = Application.get_env(:cadence_management, :spacecraft_traffic)
+      Application.put_env(:cadence_management, :spacecraft_traffic, BusyTraffic)
+      on_exit(fn -> Application.put_env(:cadence_management, :spacecraft_traffic, previous) end)
 
       assert {:ok, %{verdict: :hold, checks: checks}} =
                Configuration.preview(

@@ -117,9 +117,9 @@ jobs:
               - "scripts/ci/{source_index,tune_postgres}.sh"
               - "mise.toml"
               - "mix.{exs,lock}"
-              - "apps/{cadence_platform,cadence_data,cadence,cadence_web,cadence_simulator}/mix.{exs,lock}"
+              - "apps/{cadence_platform,cadence_data,cadence_management,cadence,cadence_web,cadence_simulator}/mix.{exs,lock}"
               - "config/{config,dev,runtime,test_partition}.exs"
-              - "apps/{cadence_platform,cadence_data,cadence,cadence_web,cadence_simulator}/config/{config,dev,runtime}.exs"
+              - "apps/{cadence_platform,cadence_data,cadence_management,cadence,cadence_web,cadence_simulator}/config/{config,dev,runtime}.exs"
               - "dev/reflect_orbital_simulator.exs"
               - "dev/reflect_orbital/{fixture,configuration,activation,live_contacts}.exs"
               - "dev/seed/**"
@@ -333,7 +333,7 @@ jobs:
         with:
           node: "false"
       # The Platform app's own suite, on its own database (cadence_test_platform_<partition>): no
-      # higher layer's schema exists there. Data follows, then the layers still in apps/cadence.
+      # higher layer's schema exists there. Data and Management follow, then the layers still in apps/cadence.
       - name: Platform app, mix test --partitions 2
         working-directory: apps/cadence_platform
         run: mix test --partitions 2 --slowest-modules 10
@@ -341,6 +341,11 @@ jobs:
       # Its few no-start tests run in the "Plane tests" step (mix test.planes).
       - name: Data app, mix test --partitions 2
         working-directory: apps/cadence_data
+        run: mix test --partitions 2 --slowest-modules 10
+      # The Management app's own suite, on cadence_test_management_<partition> (Platform and
+      # Management schemas only). Its three no-start tests run in "Plane tests" (mix test.planes).
+      - name: Management app, mix test --partitions 2
+        working-directory: apps/cadence_management
         run: mix test --partitions 2 --slowest-modules 10
       - name: mix test --partitions 2
         working-directory: apps/cadence

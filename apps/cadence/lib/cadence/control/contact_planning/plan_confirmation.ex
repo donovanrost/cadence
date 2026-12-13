@@ -27,7 +27,12 @@ defmodule Cadence.Control.ContactPlanning.PlanConfirmation do
   @doc "The confirmation window in milliseconds (default 10 minutes)."
   @spec window_ms() :: pos_integer()
   def window_ms,
-    do: Application.get_env(:cadence, :provider_confirmation_window_ms, :timer.minutes(10))
+    do:
+      Application.get_env(
+        :cadence_management,
+        :provider_confirmation_window_ms,
+        :timer.minutes(10)
+      )
 
   @doc """
   Plan detail's execution fields from one read of the approved version's items:

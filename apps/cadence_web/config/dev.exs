@@ -67,6 +67,7 @@ config :cadence_web, CadenceWeb.Endpoint,
   reloadable_apps: [
     :cadence_platform,
     :cadence_data,
+    :cadence_management,
     :cadence,
     :cadence_boundary,
     :cadence_semantics,

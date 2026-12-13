@@ -11,9 +11,9 @@
 # The [trigger: ...] suffix is credo's trigger (e.g. the module to alias).
 
 ## Credo.Check.Design.AliasUsage (10)
-Credo.Check.Design.AliasUsage | apps/cadence/plane_test/management/activation_governance_test.exs:15 | Nested modules could be aliased at the top of the invoking module. [trigger: Ecto.Adapters.SQL.Sandbox]
-Credo.Check.Design.AliasUsage | apps/cadence/plane_test/management/activation_governance_test.exs:16 | Nested modules could be aliased at the top of the invoking module. [trigger: Ecto.Adapters.SQL.Sandbox]
-Credo.Check.Design.AliasUsage | apps/cadence/plane_test/management/activation_governance_test.exs:17 | Nested modules could be aliased at the top of the invoking module. [trigger: Ecto.Adapters.SQL.Sandbox]
+Credo.Check.Design.AliasUsage | apps/cadence_management/plane_test/management/activation_governance_test.exs:15 | Nested modules could be aliased at the top of the invoking module. [trigger: Ecto.Adapters.SQL.Sandbox]
+Credo.Check.Design.AliasUsage | apps/cadence_management/plane_test/management/activation_governance_test.exs:16 | Nested modules could be aliased at the top of the invoking module. [trigger: Ecto.Adapters.SQL.Sandbox]
+Credo.Check.Design.AliasUsage | apps/cadence_management/plane_test/management/activation_governance_test.exs:17 | Nested modules could be aliased at the top of the invoking module. [trigger: Ecto.Adapters.SQL.Sandbox]
 Credo.Check.Design.AliasUsage | dev/reflect_orbital/activation.exs:100 | Nested modules could be aliased at the top of the invoking module. [trigger: Cadence.Data.Runtime.MissionRuntime]
 Credo.Check.Design.AliasUsage | dev/reflect_orbital/activation.exs:155 | Nested modules could be aliased at the top of the invoking module. [trigger: Cadence.Data.Runtime.Contracts.SourceRuntimeBases]
 Credo.Check.Design.AliasUsage | dev/reflect_orbital/activation.exs:166 | Nested modules could be aliased at the top of the invoking module. [trigger: Cadence.Control.Contacts.ProviderScheduling]

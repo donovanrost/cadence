@@ -13,7 +13,7 @@ defmodule Cadence.Platform.ConfigKind do
   broadcast, call processes, spawn tasks or emit telemetry. Everything observable outside the
   database happens in the change set's after-commit tail, driven by `runtime_impact/3`.
 
-  Inversion (DEC-SP-4): config :cadence, :configuration_kinds
+  Inversion (DEC-SP-4): config :cadence_management, :configuration_kinds
   """
 
   @type document :: %{optional(String.t()) => term()}

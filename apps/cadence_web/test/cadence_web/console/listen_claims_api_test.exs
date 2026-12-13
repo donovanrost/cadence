@@ -14,9 +14,9 @@ defmodule CadenceWeb.Console.ListenClaimsAPITest do
   @message "Another mission already listens on this host and port. Choose a different port."
 
   setup do
-    previous = Application.get_env(:cadence, :activation_governance, [])
-    Application.put_env(:cadence, :activation_governance, approval_required: false)
-    on_exit(fn -> Application.put_env(:cadence, :activation_governance, previous) end)
+    previous = Application.get_env(:cadence_management, :activation_governance, [])
+    Application.put_env(:cadence_management, :activation_governance, approval_required: false)
+    on_exit(fn -> Application.put_env(:cadence_management, :activation_governance, previous) end)
 
     port = 40_000 + rem(System.unique_integer([:positive]), 20_000)
 

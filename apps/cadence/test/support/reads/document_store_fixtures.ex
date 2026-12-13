@@ -26,7 +26,7 @@ defmodule Cadence.Reads.Dashboards.DocumentStoreFixtures do
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 
-  @fixture_dir Path.expand("../../fixtures/dashboards", __DIR__)
+  @fixture_dir Path.expand("../../../../cadence_management/test/fixtures/dashboards", __DIR__)
 
   def load_fixture!(name) do
     @fixture_dir

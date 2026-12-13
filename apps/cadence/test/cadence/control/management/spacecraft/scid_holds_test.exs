@@ -36,9 +36,9 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.ScidHoldsTest do
 
   describe "holds/3 (the kind's folded item)" do
     setup do
-      previous = Application.get_env(:cadence, :scid_sharing)
-      Application.put_env(:cadence, :scid_sharing, Sharing)
-      on_exit(fn -> Application.put_env(:cadence, :scid_sharing, previous) end)
+      previous = Application.get_env(:cadence_management, :scid_sharing)
+      Application.put_env(:cadence_management, :scid_sharing, Sharing)
+      on_exit(fn -> Application.put_env(:cadence_management, :scid_sharing, previous) end)
     end
 
     test "a create whose SCID another mission flies through a shared account" do

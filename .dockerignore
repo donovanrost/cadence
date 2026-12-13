@@ -16,6 +16,8 @@
 !apps/cadence_platform/**
 !apps/cadence_data/
 !apps/cadence_data/**
+!apps/cadence_management/
+!apps/cadence_management/**
 !apps/cadence/
 !apps/cadence/**
 !apps/cadence_web/

@@ -11,7 +11,7 @@ defmodule Cadence.Reads.Dashboards.EngineFixtures do
   alias Cadence.Data.Limits.Contracts.{DefinitionInterval, Event}
   alias Cadence.Data.Telemetry.Contracts.Sample
 
-  @fixture_dir Path.expand("../../fixtures/dashboards", __DIR__)
+  @fixture_dir Path.expand("../../../../cadence_management/test/fixtures/dashboards", __DIR__)
 
   def resolve_request(%Document{} = document, overrides \\ []) do
     attrs =

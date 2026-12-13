@@ -29,9 +29,9 @@ defmodule CadenceWeb.Console.ChangeSetApproveRefusalsTest do
     TestFixtures.grant_membership!(bob, org)
     mission = TestFixtures.persist_mission!(org)
 
-    previous = Application.get_env(:cadence, :activation_governance, [])
-    Application.put_env(:cadence, :activation_governance, approval_required: true)
-    on_exit(fn -> Application.put_env(:cadence, :activation_governance, previous) end)
+    previous = Application.get_env(:cadence_management, :activation_governance, [])
+    Application.put_env(:cadence_management, :activation_governance, approval_required: true)
+    on_exit(fn -> Application.put_env(:cadence_management, :activation_governance, previous) end)
 
     %{alice: alice, bob: bob, base: "/api/v1/missions/#{mission.mission_id}/config"}
   end

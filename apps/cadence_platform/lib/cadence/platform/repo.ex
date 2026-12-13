@@ -19,7 +19,7 @@ defmodule Cadence.Platform.Repo do
   # extracted still sit in the root app, `:cadence`; each extraction node names its own app here.
   @layer_apps [
     platform: :cadence_platform,
-    management: :cadence,
+    management: :cadence_management,
     data: :cadence_data,
     control: :cadence,
     reads: :cadence

@@ -4582,7 +4582,7 @@ Those pages, `RenderItem` and the legacy-document migration path are deleted; th
 REST API and the dashboard channel. The log was removed because it described code that no
 longer exists. It is in git history of this file before 2026-12-09.
 
-What the backend provides today (see `apps/cadence/lib/cadence/management/dashboards/` and `apps/cadence/lib/cadence/reads/dashboards/`):
+What the backend provides today (see `apps/cadence_management/lib/cadence/management/dashboards/` and `apps/cadence/lib/cadence/reads/dashboards/`):
 
 - `Document` is the canonical dashboard representation; `DocumentStore` persists it with
   immutable versions and enforces expected document versions on write.

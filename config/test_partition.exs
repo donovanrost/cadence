@@ -7,7 +7,7 @@ import Config
 #
 # One database per app stack (S0 design 7.1): a lower app's tests run on a database that has none
 # of the schemas above it. `platform` is the Platform app's own, `data` the Data app's (Platform and
-# Data schemas); `full` is every project that runs the layers still in the root app. Each
+# Data schemas), `management` the Management app's (Platform and Management schemas); `full` is every project that runs the layers still in the root app. Each
 # extraction node adds its layer's stack here.
 partition = System.get_env("MIX_TEST_PARTITION", "")
 app = Mix.Project.config()[:app]
@@ -16,6 +16,7 @@ stack =
   case app do
     :cadence_platform -> "platform"
     :cadence_data -> "data"
+    :cadence_management -> "management"
     _other -> "full"
   end
 
@@ -24,7 +25,7 @@ suffix = if partition == "", do: "", else: "_#{partition}"
 config :cadence_platform, Cadence.Platform.Repo, database: "cadence_test_#{stack}#{suffix}"
 
 # The ingress journal is Data's: only the projects that run Data get a path.
-if app != :cadence_platform do
+if app not in [:cadence_platform, :cadence_management] do
   config :cadence_data, :ingress_journal,
     base_path:
       Path.join(
