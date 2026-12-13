@@ -12,3 +12,9 @@ Format in AGENT_GUIDE.md.
 - Node: integration (SP1 merge, 2026-12-13) | Area: unknown
 - An accidental full apps/cadence run (4774 tests) had 2 failures; `mix test --failed` passed both. The names weren't captured. A protocol archive flush logged a "temporary database query failure" during the run. Suspected flakes; the final full-suite run will show them again if they are real.
 - Status: open
+
+## BUG-T1-1: Confirmed (organization, mission) pairs survived the test that created them
+- Node: T1 | Area: `Platform.Auth.MissionOrganizationCache` (ETS, named, owned by a supervisor that lives for the whole run)
+- Symptom (latent, no failing test found): `Policy` confirms a pair after a database check and never forgets it; a sandboxed test rolls its rows back, so a later test that reuses a mission id under another organization would read as confirmed and skip the denial.
+- Fix: `MissionOrganizationCache.reset/0`, called when `DataCase` and `ConnCase` start a sandbox owner.
+- Status: fixed
