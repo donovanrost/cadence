@@ -8,7 +8,7 @@ defmodule Cadence.Platform.Architecture.LayerTest do
     assert Layer.classify("Cadence.Reads.Dashboards", %{}) == :reads
     assert Layer.prefix_feature("Cadence.Management.Contacts.Profile") == "Contacts"
     assert Layer.feature_key("Cadence.Data.Telemetry.Samples") == "Data.Telemetry"
-    assert Layer.classify("Cadence.Control.Commanding.Queue", %{}) == nil
+    assert Layer.classify("Cadence.Commanding.Queue", %{}) == nil
   end
 
   test "composition and web are fixed lists" do
@@ -18,7 +18,7 @@ defmodule Cadence.Platform.Architecture.LayerTest do
     end
 
     assert Layer.classify("CadenceWeb.ConsoleController", %{}) == :web
-    assert Layer.classify("Cadence.Control.Commanding.Runner", %{}) == nil
+    assert Layer.classify("Cadence.Commanding.Runner", %{}) == nil
   end
 
   test "a MAP row wins over the prefix until the module moves" do
