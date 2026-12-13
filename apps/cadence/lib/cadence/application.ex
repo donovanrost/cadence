@@ -27,11 +27,6 @@ defmodule Cadence.Application do
       |> Application.get_env(:environment_admin, [])
       |> EnvironmentAdminPolicy.from_config()
 
-    control_supervisor_opts =
-      :cadence_control
-      |> Application.get_env(:control_supervisor, [])
-      |> Keyword.put(:composition, composition.control)
-
     children =
       [
         # The reads' cache of the history store's receipts (Fleet, a spacecraft's points).

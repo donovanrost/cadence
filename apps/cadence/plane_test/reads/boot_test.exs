@@ -12,7 +12,7 @@ defmodule Cadence.Reads.BootTest do
   setup_all do
     for app <-
           Application.spec(:cadence, :applications) --
-            [:cadence, :cadence_platform, :cadence_data, :cadence_management] do
+            [:cadence, :cadence_platform, :cadence_data, :cadence_management, :cadence_control] do
       {:ok, _started} = Application.ensure_all_started(app)
     end
 
@@ -28,7 +28,9 @@ defmodule Cadence.Reads.BootTest do
     {:ok, _started} = Application.ensure_all_started(:cadence_data)
     on_exit(fn -> Application.stop(:cadence_data) end)
     assert is_pid(Process.whereis(Cadence.Data.Runtime.Supervisor))
-    start_supervised!(Cadence.Control.Supervisor)
+    # Control is its own application (AC): started here, stopped with the test, before Data.
+    {:ok, _started} = Application.ensure_all_started(:cadence_control)
+    on_exit(fn -> Application.stop(:cadence_control) end)
     assert is_pid(Process.whereis(Cadence.Control.Supervisor))
     start_supervised!(Cadence.Reads.Supervisor)
     assert is_pid(Process.whereis(Cadence.Reads.Supervisor))

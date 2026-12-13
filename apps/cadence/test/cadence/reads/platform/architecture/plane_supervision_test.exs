@@ -1,11 +1,11 @@
 defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
   use Cadence.UnitCase, async: false
 
-  # The Platform and Data layers are their own applications (Cadence.Platform.Application,
-  # Cadence.Data.Application), so their supervisors are not children of the root supervisor; the
-  # layers still in this app are. Data's runtime root is a child of Data's own supervisor.
+  # The Platform, Data and Control layers are their own applications (Cadence.Platform.Application,
+  # Cadence.Data.Application, Cadence.Control.Application), so their supervisors are not children
+  # of the root supervisor; the layers still in this app are. Data's runtime root is a child of
+  # Data's own supervisor, Control's root of the Control application's.
   @root_supervisors [
-    Cadence.Control.Supervisor,
     Cadence.Reads.Supervisor,
     Cadence.Reads.Dashboards.Supervisor
   ]
@@ -13,6 +13,7 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
   setup do
     on_exit(fn ->
       Enum.each(@root_supervisors, &ensure_child_started!(Cadence.Supervisor, &1))
+      ensure_child_started!(Cadence.Control.ApplicationSupervisor, Cadence.Control.Supervisor)
       ensure_child_started!(Cadence.Data.Supervisor, Cadence.Data.Runtime.Supervisor)
     end)
 
@@ -30,8 +31,15 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
       |> Supervisor.which_children()
       |> Enum.map(fn {id, _pid, _type, _modules} -> id end)
 
+    control_child_ids =
+      Cadence.Control.ApplicationSupervisor
+      |> Supervisor.which_children()
+      |> Enum.map(fn {id, _pid, _type, _modules} -> id end)
+
     assert Enum.all?(@root_supervisors, &(&1 in child_ids))
     assert Cadence.Data.Runtime.Supervisor in data_child_ids
+    assert Cadence.Control.Supervisor in control_child_ids
+    refute Cadence.Control.Supervisor in child_ids
     refute Cadence.Platform.Supervisor in child_ids
     refute Cadence.Data.Supervisor in child_ids
     refute Cadence.Data.Runtime.Supervisor in child_ids
@@ -48,13 +56,20 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
     assert is_pid(runtime_pid)
     assert is_pid(control_pid)
 
-    assert :ok = Supervisor.terminate_child(Cadence.Supervisor, Cadence.Control.Supervisor)
+    assert :ok =
+             Supervisor.terminate_child(
+               Cadence.Control.ApplicationSupervisor,
+               Cadence.Control.Supervisor
+             )
+
     assert Process.whereis(Cadence.Control.Supervisor) == nil
     assert Process.whereis(Cadence.Data.Runtime.Supervisor) == runtime_pid
     assert Process.whereis(Cadence.Platform.Supervisor) == platform_pid
     assert Process.whereis(Cadence.Reads.Supervisor) == projections_pid
 
-    restarted_control_pid = restart_child!(Cadence.Supervisor, Cadence.Control.Supervisor)
+    restarted_control_pid =
+      restart_child!(Cadence.Control.ApplicationSupervisor, Cadence.Control.Supervisor)
+
     assert restarted_control_pid != control_pid
 
     assert :ok =
