@@ -27,3 +27,22 @@ Control.PlatformBindings
 Data.SourceHealth
 Data.SourceWatermarks
 Data.SourceState
+# C5 Activations and the existing plane folders
+Control.Providers
+Control.MissionProviders
+Control.ProviderGrants
+Control.ActivationGenerations
+Control.ActivationRequests
+Control.Configuration
+Control.Missions
+Control.ModelPromotion
+Control.SpacecraftConfiguration
+Control.UplinkQualification
+Control.DerivedTelemetry
+Control.ManagedResources
+Control.Alarms
+Control.Ingress
+Control.ScidRoutes
+Management.Activations
+Management.Settings
+Management.ManagedResources

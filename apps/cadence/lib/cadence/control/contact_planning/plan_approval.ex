@@ -24,7 +24,7 @@ defmodule Cadence.Control.ContactPlanning.PlanApproval do
   goes to the domain, which leaves the closed passes out as skipped, or refuses with
   `contact_plan_all_opportunities_expired` or `contact_plan_expired_passes_changed`, recording
   nothing. The answer's `expired` is what the decision RECORDED (`approval.skipped`, read back in
-  the same transaction), described by `PlanSkippedPasses`, never recomputed.
+  the same transaction), described by `SkippedPasses`, never recomputed.
   """
 
   alias Cadence.Platform.Auth.{Policy, Scope}
