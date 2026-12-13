@@ -77,7 +77,7 @@ flowchart TD
     B0{{B0 dashboards design ◆}}; B1[B1 definitions → mgmt]; B2[B2 telemetry query → data]; B3[B3 frames → reads]
   end
   subgraph P5x[Finish]
-    Z1a[Z1a strict checker]; ZS[Z1-S1..S9 seal nodes]; Z1c[Z1c composition ports]; Z1z[[Z1z close ■]]; Z2[Z2 docs]; Z2b[Z2b docs touch-up]; T1[T1 per-layer suites + boot isolation]; MS2([MS2 milestone])
+    Z1a[Z1a strict checker]; ZS[Z1-S1..S9 seal nodes]; S5a[Z1-S5a split]; S5b[Z1-S5b re-home + basis]; S5c[Z1-S5c Reads + seal]; Z1c[Z1c composition ports]; Z1z[[Z1z close ■]]; Z2[Z2 docs]; Z2b[Z2b docs touch-up]; T1[T1 per-layer suites + boot isolation]; MS2([MS2 milestone])
   end
   subgraph S2x[Stage 2 · apps and database]
     S0{{S0 stage 2 design ◆}}; DB[[DB per-layer schemas + squashed migrations ■]]
@@ -96,6 +96,7 @@ flowchart TD
   R1 --> B0; L2d --> B0; B0 --> B1 & B2; D1 --> B2; B1 & B2 --> B3
   C1 & C2 & C3 & C4 & C5 & C7 & B3 & SP1 & SP2 --> Z1a & Z2 & T1
   Z1a --> ZS & Z1c; ZS & Z1c --> Z1z
+  Z1a --> S5a --> S5b --> S5c --> Z1z
   Z1z & Z2 & T1 --> Z2b; Z1z & Z2b & T1 --> MS2
   MS2 --> S0 --> DB --> AP --> AD --> AM --> AC --> AR --> AZ --> MS3 --> X1
 ```
@@ -359,7 +360,7 @@ gets a top module plus `Contracts.*`. Existing facades for the feature in `manag
   through the move tool; tests move with their modules; no function-body edits except forwards and
   moves; remove the node's features from `planes/unsealed_features.txt`; gate green. No `Queries.*`
   surface without the orchestrator's approval (DEC-ORCH-17.1).
-- Waves (3 at once): 1 Z1a, S1, S5 design; 2 S2, S3, S6; 3 S4, S7, S8; 4 S5, S9, Z1c; 5 Z1z alone.
+- Waves (3 at once): 1 Z1a, S1, S5 design (done); 2 S2, S3, S6; 3 S4, S7, S8; 4 S5a-c in order, S9, Z1c; 5 Z1z alone.
 
 **Z1a Strict checker** · M · deps: none (design section 4)
 - Delete `PlaneMap` and `planes/MAP.tsv`, `LegacyContext`, `LegacyRowLedger`, `Baseline` and its file,
@@ -385,10 +386,26 @@ gets a top module plus `Contracts.*`. Existing facades for the feature in `manag
 **Z1-S4 Applications and configuration** · M · deps: Z1a, S1, S3 (91)
 - `Management.{Applications, Configuration, Extensions, SourceEndpoints}`; `ConsoleContext` to Reads.
 
-**Z1-S5 ◆ ContactPlanning** · L (design M) · deps: Z1a, S2 (101)
-- First deliverable `planes/nodes/Z1-S5-design.md`, then stop for review (the re-home list, the
-  `PlanningBasis` fields, the top module). Direction approved as a hypothesis: run lifecycle to
-  `Control.ContactPlanning`, one `PlanningBasis`. Approval and grant authorization must not change.
+**Z1-S5 ContactPlanning** · XL in three nodes · deps: Z1a, S2 (`station_ref_index/2`) (101 edges)
+- Design DONE and approved: `planes/nodes/Z1-S5-design.md` (DEC-ORCH-18), triage
+  `planes/nodes/Z1-S5-triage.tsv`. `Management.ContactPlanning` becomes three features (A plans and
+  results, B `ContactRequirements`, C `PlanningPolicies`); the run lifecycle re-homes to
+  `Control.ContactPlanning`; control reads authored inputs through one `PlanningBasis`.
+- **Gate for S5a-c (hard):** the authorization and approval tests listed in design section 8 stay
+  byte-identical (only aliases, module names and paths differ; the `git diff -M ... | grep` check in the
+  design returns nothing). S5a adds a test that two concurrent approvals still serialize on the moved
+  `FOR UPDATE` requirement lock (same transaction, statement verbatim).
+- **S5a Split and Contracts** · L, mechanical · deps: Z1a, S2. Design sections 3, 6 (Contracts), 8
+  commits 1-3: Contracts moves, split C then B then the A residue, B and C top modules, the web callers.
+  Includes the approval-time requirement lock move into B and the new concurrency test.
+- **S5b Re-home and PlanningBasis** · L · deps: S5a. Design sections 2, 4, 7, 8 commits 4-7: the seven
+  fleet-start functions on B, the run lifecycle, start, optimizer, lock, reviews, repair links and
+  `PlanResubmission`/`PlanOperations`/`PlanSubmissions` to control, `PlanningBasis` and its tests, A's
+  results and updates groups, control switched.
+- **S5c Reads moves and seal** · M · deps: S5b. Design section 6 (Reads) and commits 8-9; deletes
+  `Management.ContactPlanning` from `planes/unsealed_features.txt`; pastes the 101 to 0 totals.
+- S7 and S8 do not touch the planning folders or Reads planning modules, so no edge is kept; they stay in
+  the same wave as before. If a rebase shows a shared file, name it here.
 
 **Z1-S6 Contacts and attention** · L · deps: Z1a, S1 (84)
 - `Control.{Contacts, UplinkReadiness}` and the `ActivationExecution` attention source; attention
