@@ -13,11 +13,11 @@ defmodule Cadence.Reads.UplinkContacts do
   oldest GO first: what a named release sends, in that order.
   """
 
-  alias Cadence.Control.Commanding.Groups.Waiting
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Spacecraft
+  alias Cadence.Reads.CommandGroups.Waiting
   alias Cadence.Reads.Contacts.GroupPasses
   alias Cadence.Reads.ContactStart
 

@@ -19,10 +19,12 @@ defmodule Cadence.Reads.CommandGroups do
   """
 
   alias Cadence.Control.Commanding
-  alias Cadence.Control.Commanding.Groups.{CommandGroup, GroupStore, MemberCheck}
+  alias Cadence.Control.Commanding.Contracts.CommandGroup
+  alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.RequestBasis
   alias Cadence.Reads.{CommandCatalog, Commands}
   alias Cadence.Reads.CommandGroups.{Expiry, ReleaseRefusals, VerifyTimes, WithdrawnAfterGo}
+  alias Cadence.Reads.CommandGroups.MemberCheck
   alias Cadence.Reads.CommandPreflight.{ResolvedArguments, VerifierGroups}
 
   # Final member stages. `indeterminate` (an uncertain release) isn't: an operator must resolve

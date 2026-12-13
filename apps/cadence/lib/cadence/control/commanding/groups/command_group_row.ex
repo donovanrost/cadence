@@ -5,7 +5,7 @@ defmodule Cadence.Control.Commanding.Groups.CommandGroupRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Control.Commanding.Groups.CommandGroup
+  alias Cadence.Control.Commanding.Contracts.CommandGroup
   alias Cadence.Platform.JsonDocument
 
   @primary_key {:command_group_id, :string, autogenerate: false}

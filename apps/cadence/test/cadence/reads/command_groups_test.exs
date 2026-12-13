@@ -3,12 +3,8 @@ defmodule Cadence.Reads.CommandGroupsTest do
 
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Control.Commanding.{
-    Cancellation,
-    CommandQueueEntryRow,
-    CommandReleaseAttempt,
-    CommandReleaseAttemptRow
-  }
+  alias Cadence.Control.Commanding.{Cancellation, CommandQueueEntryRow, CommandReleaseAttemptRow}
+  alias Cadence.Control.Commanding.Contracts.CommandReleaseAttempt
 
   alias Cadence.Control.Commanding.{GroupAbort, GroupDecision, GroupSubmission}
   alias Cadence.Control.Commanding.Groups.GroupStore

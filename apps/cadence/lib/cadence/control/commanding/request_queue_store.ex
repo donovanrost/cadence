@@ -6,12 +6,13 @@ defmodule Cadence.Control.Commanding.RequestQueueStore do
   import Ecto.Query
 
   alias Cadence.Control.Commanding.{
-    CommandQueueEntry,
     CommandQueueEntryRow,
     CommandRequestRow,
     LifecyclePolicy,
     QueueLaneLock
   }
+
+  alias Cadence.Control.Commanding.Contracts.CommandQueueEntry
 
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates, as: ReadUpdates

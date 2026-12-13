@@ -10,7 +10,8 @@ defmodule CadenceWeb.Console.ContactReleaseAPITest do
   import Ecto.Query
 
   alias Cadence.Control.Commanding.CommandQueueEntryRow
-  alias Cadence.Control.Commanding.Groups.{CommandGroup, GroupStore}
+  alias Cadence.Control.Commanding.Contracts.CommandGroup
+  alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures

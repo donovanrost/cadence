@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.Groups.Waiting do
+defmodule Cadence.Reads.CommandGroups.Waiting do
   @moduledoc """
   Command groups waiting on an uplink (#58): which source endpoints a group targets, and which
   groups still have queued members on given endpoints. The console uses these to say which

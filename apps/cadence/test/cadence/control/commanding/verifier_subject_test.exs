@@ -10,13 +10,13 @@ defmodule Cadence.Control.Commanding.VerifierSubjectTest do
   alias Cadence.Catalog.Command.MatchCriteria
 
   alias Cadence.Control.Commanding.{
-    CommandQueueEntry,
-    CommandReleaseAttempt,
     CommandVerifierInstance,
     ReleaseArtifacts,
     VerifierEvaluation,
     VerifierWorkflow
   }
+
+  alias Cadence.Control.Commanding.Contracts.{CommandQueueEntry, CommandReleaseAttempt}
 
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 

@@ -1,0 +1,14 @@
+# Z1-S7 Commanding (design 3.5).
+
+# Value types the group screens show: Contracts.
+Cadence.Control.Commanding.Groups.CommandGroup -> Cadence.Control.Commanding.Contracts.CommandGroup
+Cadence.Control.Commanding.CommandQueueEntry -> Cadence.Control.Commanding.Contracts.CommandQueueEntry
+Cadence.Control.Commanding.CommandReleaseAttempt -> Cadence.Control.Commanding.Contracts.CommandReleaseAttempt
+
+# Read models only Reads calls: whole modules to Reads.
+Cadence.Control.Commanding.Groups.Waiting -> Cadence.Reads.CommandGroups.Waiting
+Cadence.Control.Commanding.Groups.AuditRecords -> Cadence.Reads.CommandGroups.AuditRecords
+Cadence.Control.Commanding.Groups.MemberCheck -> Cadence.Reads.CommandGroups.MemberCheck
+
+# The expired-group attention source: read half moves whole; the acknowledge write is split out by hand.
+Cadence.Control.Commanding.Groups.ExpiredGroupAttention -> Cadence.Reads.ExpiredGroupAttention

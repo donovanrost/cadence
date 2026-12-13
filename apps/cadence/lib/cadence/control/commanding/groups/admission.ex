@@ -7,7 +7,7 @@ defmodule Cadence.Control.Commanding.Groups.Admission do
   """
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Control.Commanding.CommandQueueEntry
+  alias Cadence.Control.Commanding.Contracts.CommandQueueEntry
   alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 

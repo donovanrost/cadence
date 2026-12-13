@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.Groups.AuditRecords do
+defmodule Cadence.Reads.CommandGroups.AuditRecords do
   @moduledoc """
   The commanding records the organization audit reads (director 11-15, ux U59). Nothing is
   written here: every entry comes from a record commanding already keeps.

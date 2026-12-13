@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.Groups.CommandGroup do
+defmodule Cadence.Control.Commanding.Contracts.CommandGroup do
   @moduledoc """
   One operator intent: N targets x K commands, reviewed, approved and aborted
   as a unit (docs/apogee/domain/group-requests.md). Members are ordinary

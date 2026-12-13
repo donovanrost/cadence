@@ -10,8 +10,9 @@ defmodule Cadence.Control.Commanding.GroupReleaseTest do
   alias Cadence.CommandGroupFixtures
   alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.CommandQueueEntryRow
+  alias Cadence.Control.Commanding.Contracts.CommandGroup
   alias Cadence.Control.Commanding.GroupRelease
-  alias Cadence.Control.Commanding.Groups.{CommandGroup, GroupStore}
+  alias Cadence.Control.Commanding.Groups.GroupStore
 
   @org "org-group-release"
   @mission "mission-group-release"

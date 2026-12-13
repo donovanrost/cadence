@@ -5,7 +5,7 @@ defmodule Cadence.Control.Commanding.CommandReleaseAttemptRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Control.Commanding.CommandReleaseAttempt
+  alias Cadence.Control.Commanding.Contracts.CommandReleaseAttempt
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OrganizationScope
 

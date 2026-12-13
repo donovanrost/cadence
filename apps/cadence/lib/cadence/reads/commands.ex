@@ -5,7 +5,7 @@ defmodule Cadence.Reads.Commands do
   """
 
   alias Cadence.Control.Commanding
-  alias Cadence.Control.Commanding.{CommandQueueEntry, CommandReleaseAttempt}
+  alias Cadence.Control.Commanding.Contracts.{CommandQueueEntry, CommandReleaseAttempt}
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.SourceEndpoints
 

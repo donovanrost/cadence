@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.Groups.MemberCheck do
+defmodule Cadence.Reads.CommandGroups.MemberCheck do
   @moduledoc """
   Whether a command group's member rows still match what submission recorded (four-eyes audit
   11-17, P0, defence in depth). The review token covers the group row's `member_count`, not the
@@ -10,7 +10,7 @@ defmodule Cadence.Control.Commanding.Groups.MemberCheck do
   then Cadence.Reads.CommandGroupMembersChangedTest pins the two together.
   """
 
-  alias Cadence.Control.Commanding.Groups.CommandGroup
+  alias Cadence.Control.Commanding.Contracts.CommandGroup
 
   @spec as_submitted(CommandGroup.t(), non_neg_integer()) ::
           :ok | {:error, {:command_group_members_changed, non_neg_integer(), non_neg_integer()}}

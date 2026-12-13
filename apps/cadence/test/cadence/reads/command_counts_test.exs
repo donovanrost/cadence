@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.CommandCountsTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Control.Commanding.Groups.CommandGroup
+  alias Cadence.Control.Commanding.Contracts.CommandGroup
   alias Cadence.Reads.CommandCounts
 
   @summary %{

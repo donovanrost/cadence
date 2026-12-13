@@ -5,12 +5,8 @@ defmodule Cadence.Control.Commanding.VerifierArgumentsTest do
   alias Cadence.Catalog.Command.Compiler.VerifierPlan
   alias Cadence.Catalog.Command.MatchCriteria
 
-  alias Cadence.Control.Commanding.{
-    CommandQueueEntry,
-    CommandReleaseAttempt,
-    ReleaseArtifacts,
-    VerifierArguments
-  }
+  alias Cadence.Control.Commanding.Contracts.{CommandQueueEntry, CommandReleaseAttempt}
+  alias Cadence.Control.Commanding.{ReleaseArtifacts, VerifierArguments}
 
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 

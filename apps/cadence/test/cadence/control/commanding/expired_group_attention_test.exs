@@ -6,9 +6,10 @@ defmodule Cadence.Control.Commanding.ExpiredGroupAttentionTest do
   import Cadence.CommandGroupFixtures
 
   alias Cadence.Control.Commanding.{Cancellation, CommandQueueEntryRow, CommandRequestRow}
-  alias Cadence.Control.Commanding.Groups.{ExpiredGroupAttention, GroupStore}
+  alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.GroupSubmission
   alias Cadence.Reads.Attention
+  alias Cadence.Reads.ExpiredGroupAttention
 
   setup do
     c = setup!(3)

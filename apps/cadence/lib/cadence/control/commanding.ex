@@ -10,8 +10,8 @@ defmodule Cadence.Control.Commanding do
   reads of the commanding records.
   """
 
-  alias Cadence.Control.Commanding.{CommandQueueEntry, CommandReleaseAttempt}
   alias Cadence.Control.Commanding.CommandVerifierInstance
+  alias Cadence.Control.Commanding.Contracts.{CommandQueueEntry, CommandReleaseAttempt}
   alias Cadence.Control.Commanding.GroupRelease
   alias Cadence.Control.Commanding.ProcessNamespace
   alias Cadence.Control.Commanding.Release

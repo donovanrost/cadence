@@ -13,7 +13,6 @@ defmodule Cadence.Control.Commanding.TransportVerifierRaceTest do
 
   alias Cadence.Control.Commanding.{
     CommandQueueEntryRow,
-    CommandReleaseAttempt,
     CommandReleaseAttemptRow,
     CommandRequestRow,
     CommandVerifierInstance,
@@ -21,6 +20,8 @@ defmodule Cadence.Control.Commanding.TransportVerifierRaceTest do
     ReleaseAttemptLock,
     VerifierStore
   }
+
+  alias Cadence.Control.Commanding.Contracts.CommandReleaseAttempt
 
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 

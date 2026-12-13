@@ -3,8 +3,9 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
   @moduletag :ingest_journal_matrix
 
-  alias Cadence.Control.Commanding.{CommandQueueEntry, CommandQueueEntryRow}
+  alias Cadence.Control.Commanding.CommandQueueEntryRow
   alias Cadence.Control.Commanding.{CommandRequestRow, Dispatcher, DispatchSupervisor}
+  alias Cadence.Control.Commanding.Contracts.CommandQueueEntry
   alias Cadence.Control.Commanding.{ProcessNamespace, VerifierScheduler}
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Missions, as: ControlMissions

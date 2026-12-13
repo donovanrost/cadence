@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.Groups.ExpiredGroupAttention do
+defmodule Cadence.Reads.ExpiredGroupAttention do
   @moduledoc """
   The `expired_group` source of the mission attention read (ux U75, DECISIONS #97): a command group
   whose deadline passed before all its members went out. One item per group (`id` = the group

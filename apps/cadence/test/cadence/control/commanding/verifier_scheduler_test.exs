@@ -6,13 +6,14 @@ defmodule Cadence.Control.Commanding.VerifierSchedulerTest do
   alias Cadence.Control.Commanding
 
   alias Cadence.Control.Commanding.{
-    CommandReleaseAttempt,
     CommandReleaseAttemptRow,
     CommandRequestRow,
     CommandVerifierInstance,
     CommandVerifierInstanceRow,
     VerifierScheduler
   }
+
+  alias Cadence.Control.Commanding.Contracts.CommandReleaseAttempt
 
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 

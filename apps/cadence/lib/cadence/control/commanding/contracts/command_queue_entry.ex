@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.CommandQueueEntry do
+defmodule Cadence.Control.Commanding.Contracts.CommandQueueEntry do
   @moduledoc """
   Durable queued command entry ordered within a dispatch lane.
   """

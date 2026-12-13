@@ -12,9 +12,7 @@ defmodule Cadence.Control.Commanding.Release do
 
   alias Cadence.Control.Commanding.{
     Cancellation,
-    CommandQueueEntry,
     CommandQueueEntryRow,
-    CommandReleaseAttempt,
     CommandReleaseAttemptRow,
     CommandRequestRow,
     CommandVerifierInstance,
@@ -37,6 +35,8 @@ defmodule Cadence.Control.Commanding.Release do
     VerifierTransportSignals,
     VerifierWorkflow
   }
+
+  alias Cadence.Control.Commanding.Contracts.{CommandQueueEntry, CommandReleaseAttempt}
 
   alias Cadence.Control.Commanding.RequestBasis
   alias Cadence.Management.Commanding.Contracts.CommandRequest

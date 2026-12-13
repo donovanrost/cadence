@@ -11,15 +11,17 @@ defmodule Cadence.Control.Commanding.Groups.GroupStore do
 
   alias Cadence.Control.Commanding.{
     CommandApprovalRow,
-    CommandQueueEntry,
     CommandQueueEntryRow,
     CommandRequestRow,
     QueueLaneLock
   }
 
+  alias Cadence.Control.Commanding.Contracts.CommandQueueEntry
+
   alias Cadence.Management.Commanding.Contracts.{CommandApproval, CommandRequest}
 
-  alias Cadence.Control.Commanding.Groups.{CommandGroup, CommandGroupEventRow, CommandGroupRow}
+  alias Cadence.Control.Commanding.Contracts.CommandGroup
+  alias Cadence.Control.Commanding.Groups.{CommandGroupEventRow, CommandGroupRow}
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 

@@ -14,11 +14,11 @@ defmodule Cadence.Reads.OrganizationAudit.CommandEvents do
   """
 
   alias Cadence.Control.Commanding
-  alias Cadence.Control.Commanding.Groups.AuditRecords
   alias Cadence.Control.Contacts
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Spacecraft
+  alias Cadence.Reads.CommandGroups.AuditRecords
   alias Cadence.Reads.Contacts.GroupPasses
   alias Cadence.Reads.OrganizationAudit.CommandLines, as: Lines
 

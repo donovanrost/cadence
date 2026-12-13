@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.CommandReleaseAttempt do
+defmodule Cadence.Control.Commanding.Contracts.CommandReleaseAttempt do
   @moduledoc """
   Durable operational command release attempt bound to one queued request and a
   concrete realized contact/path/transport target.

@@ -6,10 +6,11 @@ defmodule Cadence.Control.Commanding.Groups.TimelineTest do
   alias Cadence.Control.Commanding.{
     Cancellation,
     CommandQueueEntryRow,
-    CommandReleaseAttempt,
     CommandReleaseAttemptRow,
     CommandRequestRow
   }
+
+  alias Cadence.Control.Commanding.Contracts.CommandReleaseAttempt
 
   alias Cadence.Control.Commanding.{GroupAbort, GroupSubmission}
   alias Cadence.Control.Commanding.Groups.{GroupStore, Timeline}

@@ -1,11 +1,8 @@
 defmodule Cadence.Reads.CommandsTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Control.Commanding.{
-    CommandQueueEntry,
-    CommandReleaseAttempt,
-    CommandVerifierInstance
-  }
+  alias Cadence.Control.Commanding.CommandVerifierInstance
+  alias Cadence.Control.Commanding.Contracts.{CommandQueueEntry, CommandReleaseAttempt}
 
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 

@@ -12,12 +12,12 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverTest do
   alias Cadence.Management.GroundStations.Contracts.GroundStation
 
   alias Cadence.Control.Commanding.{
-    CommandQueueEntry,
     CommandQueueEntryRow,
-    CommandReleaseAttempt,
     CommandReleaseAttemptRow,
     CommandRequestRow
   }
+
+  alias Cadence.Control.Commanding.Contracts.{CommandQueueEntry, CommandReleaseAttempt}
 
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 

@@ -4,11 +4,12 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverOperationalIntervalsTest do
   import Cadence.Reads.Dashboards.DataLinkResolverFixtures
 
   alias Cadence.Control.Commanding.{
-    CommandReleaseAttempt,
     CommandReleaseAttemptRow,
     CommandVerifierInstance,
     CommandVerifierInstanceRow
   }
+
+  alias Cadence.Control.Commanding.Contracts.CommandReleaseAttempt
 
   alias Cadence.Management.Governance
 

@@ -6,12 +6,8 @@ defmodule Cadence.Control.Commanding.ReleaseArtifacts do
   alias Cadence.Catalog.Command.Compiler.{RuntimeDefinition, VerifierPlan}
   alias Cadence.Data.ActionRequests.UplinkRequest
 
-  alias Cadence.Control.Commanding.{
-    CommandQueueEntry,
-    CommandReleaseAttempt,
-    CommandVerifierInstance,
-    VerifierArguments
-  }
+  alias Cadence.Control.Commanding.{CommandVerifierInstance, VerifierArguments}
+  alias Cadence.Control.Commanding.Contracts.{CommandQueueEntry, CommandReleaseAttempt}
 
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 
