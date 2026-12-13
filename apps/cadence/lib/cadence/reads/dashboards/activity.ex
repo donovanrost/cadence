@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.Dashboards.Activity do
   @moduledoc "Authorized, bounded dashboard version and lifecycle history without presentation or raw audit payloads."
+  alias Cadence.Management.Dashboards
   alias Cadence.Management.Dashboards.Contracts.AuthoringInput
-  alias Cadence.Management.Dashboards.Documents
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Missions
   @max_version 9_007_199_254_740_990
@@ -9,8 +9,8 @@ defmodule Cadence.Reads.Dashboards.Activity do
   def load(scope, mission, dashboard, params \\ %{}) do
     with {:ok, author} <- authorize(scope, mission, dashboard),
          {:ok, query} <- admit(params),
-         {:ok, _} <- Documents.fetch(scope.organization_id, mission, dashboard),
-         {:ok, history} <- Documents.history(scope.organization_id, mission, dashboard, query) do
+         {:ok, _} <- Dashboards.fetch_document(scope.organization_id, mission, dashboard),
+         {:ok, history} <- Dashboards.history(scope.organization_id, mission, dashboard, query) do
       {:ok, project(scope.organization_id, mission, dashboard, history, query, author)}
     else
       _ -> {:error, :unavailable}

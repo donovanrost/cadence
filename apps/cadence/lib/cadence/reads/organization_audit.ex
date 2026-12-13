@@ -17,7 +17,7 @@ defmodule Cadence.Reads.OrganizationAudit do
   alias Cadence.Data.Alarms.Queries, as: Alarms
   alias Cadence.Management.Configuration.Status
   alias Cadence.Management.{Contacts, DataSources}
-  alias Cadence.Management.Dashboards.ConfigAudit
+  alias Cadence.Management.Dashboards
   alias Cadence.Platform.Accounts.{MemberNames, MembershipAdministration}
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Missions
@@ -92,7 +92,7 @@ defmodule Cadence.Reads.OrganizationAudit do
        ModelEvents.list(organization_id, id) ++
        data_events(organization_id, id) ++
        DashboardEvents.list(organization_id, id) ++
-       ConfigAudit.list(organization_id, id))
+       Dashboards.list_config_audit(organization_id, id))
     |> Enum.map(fn event -> %{event | mission: event.mission || ref} end)
   end
 

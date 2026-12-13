@@ -1,11 +1,11 @@
 defmodule CadenceWeb.DashboardSettingsTest do
   use CadenceWeb.ConnCase, async: false
   alias Cadence.Management.Dashboards.Sharing
-  alias CadenceWeb.Console.DashboardReadiness
   alias Cadence.Platform.Auth.Scope
+  alias CadenceWeb.Console.DashboardReadiness
 
   alias Cadence.Management.Dashboards.Contracts.{Document, SettingsInput}
-  alias Cadence.Management.Dashboards.{DocumentCodec, Documents, SettingsAuthoring, SettingsStore}
+  alias Cadence.Management.Dashboards.{DocumentCodec, Documents, SettingsAuthoring}
 
   alias Cadence.Management.Dashboards.DocumentStore.DashboardRow
   alias Cadence.Platform.Repo
@@ -45,7 +45,7 @@ defmodule CadenceWeb.DashboardSettingsTest do
   test "settings read projections receive domain values inside the storage-owned read transaction",
        c do
     assert {:ok, snapshot} =
-             SettingsStore.with_settings_snapshot(
+             Settings.with_settings_snapshot(
                c.org.organization_id,
                c.mission.mission_id,
                c.document.dashboard_id,
@@ -66,7 +66,7 @@ defmodule CadenceWeb.DashboardSettingsTest do
     assert model.lifecycle == snapshot.lifecycle_state
 
     assert {:error, :unavailable} =
-             SettingsStore.with_settings_snapshot(
+             Settings.with_settings_snapshot(
                c.org.organization_id,
                "foreign",
                c.document.dashboard_id,

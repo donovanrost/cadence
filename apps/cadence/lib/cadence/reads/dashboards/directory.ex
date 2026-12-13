@@ -6,9 +6,8 @@ defmodule Cadence.Reads.Dashboards.Directory do
   Every save is the current version, so a dashboard was last updated when its
   current version was saved, by whoever saved it.
   """
+  alias Cadence.Management.Dashboards
   alias Cadence.Management.Dashboards.Contracts.DashboardSummary
-  alias Cadence.Management.Dashboards.Documents
-  alias Cadence.Management.Dashboards.UserPreferences
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Missions
   alias Cadence.Reads.Dashboards.Authors
@@ -42,16 +41,16 @@ defmodule Cadence.Reads.Dashboards.Directory do
   def load(_scope, _mission, _params), do: {:error, :unavailable}
 
   defp model(%Scope{organization_id: org, user: %{user_id: user}} = scope, mission, filters) do
-    active = Documents.list_summaries(org, mission)
+    active = Dashboards.list_summaries(org, mission)
 
     listed =
       if filters["archived"],
-        do: active ++ Documents.list_archived_summaries(org, mission),
+        do: active ++ Dashboards.list_archived_summaries(org, mission),
         else: active
 
     preferences =
       Map.new(
-        UserPreferences.list(org, mission, user),
+        Dashboards.list_preferences(org, mission, user),
         &{&1.dashboard_id, &1}
       )
 

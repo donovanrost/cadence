@@ -3,7 +3,6 @@ defmodule Cadence.Management.Dashboards.DocumentStoreTest do
 
   import Cadence.Dashboards.DocumentStoreFixtures
 
-  alias Cadence.Dashboards
   alias Cadence.Dashboards.PublishReadiness
   alias Cadence.Dashboards.ReadinessFixtures
   alias Cadence.Management.Dashboards.Documents

@@ -4,7 +4,8 @@ defmodule Cadence.Reads.Dashboards.Versions do
   exposed as pretty JSON for diffing, without authoring metadata. (The legacy page's list and
   staged views went with L8a.)
   """
-  alias Cadence.Management.Dashboards.{Authoring, Documents, DocumentStore}
+
+  alias Cadence.Management.Dashboards
   alias Cadence.Management.Dashboards.Contracts.{AuthoringInput, Document, Version, VersionDiff}
 
   alias Cadence.Platform.Auth.{Policy, Scope}
@@ -19,7 +20,7 @@ defmodule Cadence.Reads.Dashboards.Versions do
           {:ok, [map()]} | {:error, :forbidden | :invalid_input | :not_found | :unknown}
   def list(%Scope{} = scope, mission, dashboard) do
     with {:ok, current} <- open(scope, mission, dashboard) do
-      rows = Documents.list_versions(scope.organization_id, mission, dashboard)
+      rows = Dashboards.list_versions(scope.organization_id, mission, dashboard)
       first = rows |> Enum.map(& &1.version) |> Enum.min(fn -> nil end)
       names = Authors.members(scope.organization_id, Enum.map(rows, & &1.created_by))
       reverted = reverted(scope.organization_id, mission, dashboard)
@@ -40,9 +41,9 @@ defmodule Cadence.Reads.Dashboards.Versions do
       when is_integer(from) and is_integer(to) and from > 0 and to > 0 and from != to do
     with :ok <- authorize(scope, mission),
          {:ok, %Version{document: older}} <-
-           Documents.fetch_version(scope.organization_id, mission, dashboard, min(from, to)),
+           Dashboards.fetch_version(scope.organization_id, mission, dashboard, min(from, to)),
          {:ok, %Version{document: newer}} <-
-           Documents.fetch_version(scope.organization_id, mission, dashboard, max(from, to)) do
+           Dashboards.fetch_version(scope.organization_id, mission, dashboard, max(from, to)) do
       {:ok, comparison(older, newer, %{from: min(from, to), to: max(from, to)})}
     else
       _ -> {:error, :unavailable}
@@ -77,10 +78,10 @@ defmodule Cadence.Reads.Dashboards.Versions do
   end
 
   defp open(scope, mission, dashboard) do
-    with :ok <- Authoring.authorize(scope, mission),
+    with :ok <- Dashboards.authorize_authoring(scope, mission),
          true <- AuthoringInput.id?(dashboard) || {:error, :invalid_input},
          {:ok, document} <-
-           Documents.fetch_for_mode(scope.organization_id, mission, dashboard, :edit),
+           Dashboards.fetch_document_for_mode(scope.organization_id, mission, dashboard, :edit),
          true <-
            (document.organization_id == scope.organization_id and document.mission_id == mission and
               document.dashboard_id == dashboard) || {:error, :not_found} do
@@ -122,7 +123,7 @@ defmodule Cadence.Reads.Dashboards.Versions do
       )
 
   defp reverted(organization_id, mission, dashboard) do
-    for event <- DocumentStore.list_lifecycle_events(organization_id, mission, dashboard),
+    for event <- Dashboards.list_lifecycle_events(organization_id, mission, dashboard),
         to_string(event.event_type) == "reverted",
         version = (event.payload || %{})["reverted_version"],
         is_integer(version),

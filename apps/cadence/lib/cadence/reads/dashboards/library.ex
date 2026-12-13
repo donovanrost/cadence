@@ -1,13 +1,14 @@
 defmodule Cadence.Reads.Dashboards.Library do
   @moduledoc "Authorized library metadata, selected immutable definitions and current-draft consumers."
-  alias Cadence.Management.Dashboards.{Authoring, Documents, LibraryStore}
+
+  alias Cadence.Management.Dashboards
   alias Cadence.Management.Dashboards.Contracts.{Document, LibraryInput}
 
   def load(scope, mission, params \\ %{}) do
-    with :ok <- Authoring.authorize(scope, mission),
+    with :ok <- Dashboards.authorize_authoring(scope, mission),
          {:ok, query} <- LibraryInput.query(params),
          {:ok, target} <- target(scope, mission, query.target_id),
-         {:ok, data} <- LibraryStore.load(scope.organization_id, mission, query),
+         {:ok, data} <- Dashboards.load_library(scope.organization_id, mission, query),
          {:ok, selected} <- selected(data.selected, data.consumers) do
       {:ok,
        %{
@@ -34,7 +35,8 @@ defmodule Cadence.Reads.Dashboards.Library do
   defp target(_, _, nil), do: {:ok, nil}
 
   defp target(scope, mission, id) do
-    with {:ok, document} <- Documents.fetch_for_mode(scope.organization_id, mission, id, :edit),
+    with {:ok, document} <-
+           Dashboards.fetch_document_for_mode(scope.organization_id, mission, id, :edit),
          do:
            {:ok,
             %{id: document.dashboard_id, name: document.name, version: Document.version(document)}}

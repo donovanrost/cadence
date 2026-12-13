@@ -5,7 +5,7 @@ defmodule Cadence.Reads.EventLog.Context do
   """
 
   alias Cadence.Comms.StationRefs
-  alias Cadence.Management.Dashboards.DocumentStore
+  alias Cadence.Management.Dashboards
   alias Cadence.Platform.Accounts.ActorRef
   alias Cadence.Platform.Accounts.MemberNames
   alias Cadence.Reads.EventSentences
@@ -25,7 +25,7 @@ defmodule Cadence.Reads.EventLog.Context do
       if Enum.any?(entries, &String.starts_with?(to_string(&1.kind), "dashboard_")),
         do:
           organization_id
-          |> DocumentStore.list_dashboard_summaries(mission_id)
+          |> Dashboards.list_summaries(mission_id)
           |> Map.new(&{&1.dashboard_id, &1.name}),
         else: %{}
 

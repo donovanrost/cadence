@@ -10,13 +10,9 @@ defmodule CadenceWeb.Console.DashboardDirectoryController do
   use CadenceWeb, :controller
 
   require Logger
-
-  alias Cadence.Management.Dashboards.UserPreferences
-
   alias Cadence.Dashboards.PublishReadinessPresentation
+  alias Cadence.Management.Dashboards
   alias Cadence.Management.Dashboards.Contracts.ValidationResult
-  alias Cadence.Management.Dashboards.{Creation, DirectoryActions, Documents, PlaylistStore}
-
   alias Cadence.Reads.Dashboards.{Authors, BindingSummary, Directory}
   alias CadenceWeb.Console.{DashboardReadiness, Problem}
 
@@ -41,7 +37,7 @@ defmodule CadenceWeb.Console.DashboardDirectoryController do
   def view(conn, %{"dashboard_id" => id}) do
     with {:ok, _summary} <- active(conn, id),
          {:ok, _preference} <-
-           UserPreferences.record_view(
+           Dashboards.record_view(
              scope(conn).organization_id,
              mission(conn),
              scope(conn).user.user_id,
@@ -57,7 +53,7 @@ defmodule CadenceWeb.Console.DashboardDirectoryController do
 
   # Archiving a dashboard a playlist shows needs `confirm: true` (director Q10).
   def archive(conn, %{"dashboard_id" => id} = params) do
-    used_by = PlaylistStore.using_dashboard(scope(conn).organization_id, mission(conn), id)
+    used_by = Dashboards.playlists_using_dashboard(scope(conn).organization_id, mission(conn), id)
 
     with {:ok, _summary} <- active(conn, id),
          :ok <- confirmed(used_by, params["confirm"]) do
@@ -192,7 +188,7 @@ defmodule CadenceWeb.Console.DashboardDirectoryController do
     case execute(conn, "duplicate", input) do
       {:ok, %{dashboard_id: new_id}} ->
         {:ok, summary} =
-          Documents.fetch_summary(scope(conn).organization_id, mission(conn), new_id)
+          Dashboards.fetch_summary(scope(conn).organization_id, mission(conn), new_id)
 
         conn
         |> put_status(:created)
@@ -222,7 +218,7 @@ defmodule CadenceWeb.Console.DashboardDirectoryController do
   end
 
   defp create(conn, model, input) do
-    Creation.create(
+    Dashboards.create_dashboard(
       scope(conn),
       mission(conn),
       model,
@@ -232,7 +228,8 @@ defmodule CadenceWeb.Console.DashboardDirectoryController do
   end
 
   defp execute(conn, event, input),
-    do: DirectoryActions.execute(scope(conn), mission(conn), event, input, readiness(conn))
+    do:
+      Dashboards.run_directory_command(scope(conn), mission(conn), event, input, readiness(conn))
 
   defp readiness(conn), do: DashboardReadiness.opts(scope(conn).organization_id, mission(conn))
 
@@ -271,7 +268,7 @@ defmodule CadenceWeb.Console.DashboardDirectoryController do
   defp confirmed(_used_by, _confirm), do: {:error, :in_use}
 
   defp active(conn, id) do
-    case Documents.fetch_summary(scope(conn).organization_id, mission(conn), id) do
+    case Dashboards.fetch_summary(scope(conn).organization_id, mission(conn), id) do
       {:ok, %{lifecycle_state: "active"} = summary} -> {:ok, summary}
       _missing_or_archived -> {:error, :not_found}
     end
@@ -285,8 +282,8 @@ defmodule CadenceWeb.Console.DashboardDirectoryController do
     ids = Enum.map(rows, & &1.id)
 
     summaries =
-      (Documents.list_summaries(org, mission(conn)) ++
-         Documents.list_archived_summaries(org, mission(conn)))
+      (Dashboards.list_summaries(org, mission(conn)) ++
+         Dashboards.list_archived_summaries(org, mission(conn)))
       |> Map.new(&{&1.dashboard_id, &1})
 
     authors =

@@ -1,8 +1,8 @@
 defmodule CadenceWeb.DashboardExecutionDiagnosticsTest do
   use CadenceWeb.ConnCase, async: false
 
-  alias CadenceWeb.Console.DashboardReadiness
   alias Cadence.Platform.Auth.Scope
+  alias CadenceWeb.Console.DashboardReadiness
 
   alias Cadence.Dashboards.{ResolutionContext, RuntimeCache}
   alias Cadence.Management.Dashboards.{DocumentCodec, Documents}

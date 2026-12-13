@@ -1,8 +1,8 @@
 defmodule CadenceWeb.DashboardLibraryTest do
   use CadenceWeb.ConnCase, async: false
-  alias Cadence.Management.Dashboards.Library
-  alias CadenceWeb.Console.DashboardReadiness
+  alias Cadence.Management.Dashboards.Library, as: LibraryItems
   alias Cadence.Platform.Auth.Scope
+  alias CadenceWeb.Console.DashboardReadiness
 
   alias Cadence.Management.Dashboards.Contracts.{Document, LibraryInput, WidgetDef}
   alias Cadence.Management.Dashboards.{DocumentCodec, Documents, LibraryAuthoring}
@@ -299,8 +299,10 @@ defmodule CadenceWeb.DashboardLibraryTest do
                "expected_version" => 1
              })
 
-    assert length(Library.list_library_items(c.org.organization_id, c.mission.mission_id)) == 1
-    assert length(Library.list_library_versions(item.item_id)) == 1
+    assert length(LibraryItems.list_library_items(c.org.organization_id, c.mission.mission_id)) ==
+             1
+
+    assert length(LibraryItems.list_library_versions(item.item_id)) == 1
   end
 
   test "JSON limits contain excessive nesting and field counts before domain normalization", c do

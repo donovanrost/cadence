@@ -7,7 +7,7 @@ defmodule Cadence.Reads.Dashboards.PlaylistRows do
 
   import Ecto.Query
 
-  alias Cadence.Management.Dashboards.{Authoring, Documents}
+  alias Cadence.Management.Dashboards
   alias Cadence.Management.Dashboards.Contracts.DashboardPlaylist
   alias Cadence.Platform.Auth.Policy
   alias Cadence.Platform.Repo
@@ -81,13 +81,13 @@ defmodule Cadence.Reads.Dashboards.PlaylistRows do
     mission = playlist.mission_id
 
     archived =
-      for summary <- Documents.list_archived_summaries(org, mission),
+      for summary <- Dashboards.list_archived_summaries(org, mission),
           into: %{},
           do:
             {summary.dashboard_id,
              %{id: summary.dashboard_id, name: summary.name, archived: true}}
 
-    for summary <- Documents.list_summaries(org, mission),
+    for summary <- Dashboards.list_summaries(org, mission),
         into: archived,
         do:
           {summary.dashboard_id, %{id: summary.dashboard_id, name: summary.name, archived: false}}
@@ -119,5 +119,5 @@ defmodule Cadence.Reads.Dashboards.PlaylistRows do
     end
   end
 
-  defp can_edit?(scope, mission), do: Authoring.authorize(scope, mission) == :ok
+  defp can_edit?(scope, mission), do: Dashboards.authorize_authoring(scope, mission) == :ok
 end

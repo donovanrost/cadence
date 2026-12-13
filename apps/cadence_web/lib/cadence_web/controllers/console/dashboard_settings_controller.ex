@@ -7,9 +7,8 @@ defmodule CadenceWeb.Console.DashboardSettingsController do
 
   use CadenceWeb, :controller
 
+  alias Cadence.Management.Dashboards
   alias Cadence.Management.Dashboards.Contracts.Document
-  alias Cadence.Management.Dashboards.{DocumentCodec, Documents}
-  alias Cadence.Management.Dashboards.Sharing
   alias Cadence.Reads.Dashboards.{Editor, ExecutionDiagnostics}
   alias CadenceWeb.Console.{ConfigJSON, DashboardActivity, DashboardDiagnostics, Problem}
 
@@ -34,7 +33,7 @@ defmodule CadenceWeb.Console.DashboardSettingsController do
 
     with {:ok, model} <- ExecutionDiagnostics.load(scope, mission, id),
          {:ok, %Document{} = document} <-
-           Documents.fetch_for_mode(scope.organization_id, mission, id, :view) do
+           Dashboards.fetch_document_for_mode(scope.organization_id, mission, id, :view) do
       json(conn, %{
         data: ConfigJSON.encode(DashboardDiagnostics.build(model, Editor.outline(document)))
       })
@@ -52,10 +51,10 @@ defmodule CadenceWeb.Console.DashboardSettingsController do
     with true <-
            CadenceWeb.DashboardAuthorAuth.authorized?(scope, mission) || {:error, :forbidden},
          {:ok, %Document{} = document} <-
-           Documents.fetch_for_mode(scope.organization_id, mission, id, :edit),
-         {:ok, artifact} <- DocumentCodec.encode_bundle(document, exported_by: user_id),
+           Dashboards.fetch_document_for_mode(scope.organization_id, mission, id, :edit),
+         {:ok, artifact} <- Dashboards.encode_bundle(document, exported_by: user_id),
          {:ok, _deployment} <-
-           Sharing.record_deployment(
+           Dashboards.record_deployment(
              scope.organization_id,
              mission,
              document,

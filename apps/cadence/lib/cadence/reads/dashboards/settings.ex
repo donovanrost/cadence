@@ -1,24 +1,30 @@
 defmodule Cadence.Reads.Dashboards.Settings do
   @moduledoc "Authorized persisted settings and bounded sharing metadata, independent of frontend delivery."
 
-  alias Cadence.Management.Dashboards.{Authoring, Documents, SettingsStore}
+  import Ecto.Query
+
+  alias Cadence.Management.Dashboards
 
   alias Cadence.Management.Dashboards.Contracts.{
     AuthoringDefaults,
     AuthoringInput,
+    DashboardShare,
+    DashboardSnapshot,
     Document,
     SettingsInput
   }
 
+  alias Cadence.Management.Dashboards.DashboardDeployment
+  alias Cadence.Management.Dashboards.DocumentStore.DashboardRow
   alias Cadence.Platform.Repo
   alias Cadence.Reads.Dashboards.Authors
 
   def load(scope, mission, dashboard, params \\ %{}) do
-    with :ok <- Authoring.authorize(scope, mission),
+    with :ok <- Dashboards.authorize_authoring(scope, mission),
          true <- AuthoringInput.id?(dashboard),
          {:ok, query} <- SettingsInput.query(params),
-         {:ok, _} <- Documents.fetch(scope.organization_id, mission, dashboard) do
-      SettingsStore.with_settings_snapshot(
+         {:ok, _} <- Dashboards.fetch_document(scope.organization_id, mission, dashboard) do
+      with_settings_snapshot(
         scope.organization_id,
         mission,
         dashboard,
@@ -85,17 +91,17 @@ defmodule Cadence.Reads.Dashboards.Settings do
       query: query,
       shares:
         org
-        |> SettingsStore.shares(mission, dashboard, query["after_share"])
+        |> shares(mission, dashboard, query["after_share"])
         |> project_page(&share(&1, now))
         |> with_creators(org),
       snapshots:
         org
-        |> SettingsStore.snapshots(mission, dashboard, query["after_snapshot"])
+        |> snapshots(mission, dashboard, query["after_snapshot"])
         |> project_page(&snapshot/1)
         |> with_creators(org),
       deployments:
         org
-        |> SettingsStore.deployments(mission, dashboard, query["after_deployment"])
+        |> deployments(mission, dashboard, query["after_deployment"])
         |> project_page(&deployment/1)
     }
   end
@@ -168,4 +174,94 @@ defmodule Cadence.Reads.Dashboards.Settings do
   defp project_page(page, project), do: %{page | rows: Enum.map(page.rows, project)}
   defp timestamp(nil), do: nil
   defp timestamp(value), do: DateTime.to_iso8601(value)
+
+  @doc """
+  Runs a read projection against plain settings values (never a schema struct) while holding the
+  dashboard's read lock, inside one transaction.
+  """
+  def with_settings_snapshot(org, mission, dashboard, callback) when is_function(callback, 1) do
+    Repo.transaction(fn ->
+      row =
+        DashboardRow
+        |> scoped(org, mission, dashboard)
+        |> lock("FOR SHARE")
+        |> Repo.one()
+
+      case row do
+        nil ->
+          Repo.rollback(:unavailable)
+
+        %DashboardRow{} = row ->
+          row
+          |> Map.take([
+            :organization_id,
+            :mission_id,
+            :dashboard_id,
+            :latest_version,
+            :lock_version,
+            :published_version,
+            :lifecycle_state
+          ])
+          |> Map.put(:document, DashboardRow.to_document(row))
+          |> callback.()
+      end
+    end)
+  end
+
+  defp shares(org, mission, dashboard, cursor) do
+    scoped(DashboardShare, org, mission, dashboard)
+    |> select([s], %{
+      id: s.dashboard_share_id,
+      data_visibility: s.data_visibility,
+      expires_at: s.expires_at,
+      revoked_at: s.revoked_at,
+      revoked_by: s.revoked_by,
+      created_at: s.inserted_at,
+      created_by: s.created_by
+    })
+    |> page(:dashboard_share_id, cursor)
+  end
+
+  defp snapshots(org, mission, dashboard, cursor) do
+    scoped(DashboardSnapshot, org, mission, dashboard)
+    |> where([s], is_nil(s.deleted_at))
+    |> select([s], %{
+      id: s.dashboard_snapshot_id,
+      document_version: s.dashboard_version,
+      data_visibility: s.data_visibility,
+      data_semantics: s.data_semantics,
+      created_at: s.inserted_at,
+      created_by: s.created_by,
+      runtime_context: s.runtime_context
+    })
+    |> page(:dashboard_snapshot_id, cursor)
+  end
+
+  defp deployments(org, mission, dashboard, cursor) do
+    scoped(DashboardDeployment, org, mission, dashboard)
+    |> select([d], %{
+      id: d.dashboard_deployment_id,
+      document_version: d.dashboard_version,
+      environment: fragment("left(?, 121)", d.environment),
+      digest: d.artifact_digest,
+      status: d.status,
+      created_at: d.inserted_at
+    })
+    |> page(:dashboard_deployment_id, cursor)
+  end
+
+  defp scoped(schema, org, mission, dashboard),
+    do:
+      where(
+        schema,
+        [r],
+        r.organization_id == ^org and r.mission_id == ^mission and r.dashboard_id == ^dashboard
+      )
+
+  defp page(query, key, cursor) do
+    query = if cursor, do: where(query, [r], field(r, ^key) > ^cursor), else: query
+    rows = query |> order_by([r], asc: field(r, ^key)) |> limit(26) |> Repo.all()
+    visible = Enum.take(rows, 25)
+    %{rows: visible, next: if(length(rows) > 25, do: List.last(visible).id, else: nil)}
+  end
 end

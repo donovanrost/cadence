@@ -4,8 +4,7 @@ defmodule CadenceWeb.Console.DashboardPlaylists do
   `Reads.Dashboards.PlaylistRows`, writes over `PlaylistAuthoring` (Q6). A PATCH carries the row's
   `updated_at` as `expected_updated_at`; a stale one answers the current row.
   """
-
-  alias Cadence.Management.Dashboards.PlaylistAuthoring
+  alias Cadence.Management.Dashboards
   alias Cadence.Reads.Dashboards.PlaylistRows
 
   @fields ~w(name description dashboard_ids dwell_seconds wallboard_mode)
@@ -16,7 +15,7 @@ defmodule CadenceWeb.Console.DashboardPlaylists do
   def create(scope, mission, body) do
     input = body |> Map.take(@fields) |> Map.put_new("description", "")
 
-    case PlaylistAuthoring.create(scope, mission, input) do
+    case Dashboards.create_playlist(scope, mission, input) do
       {:ok, created} -> {:ok, %{id: created.id}}
       error -> error(error)
     end
@@ -24,7 +23,7 @@ defmodule CadenceWeb.Console.DashboardPlaylists do
 
   def update(scope, mission, id, body) do
     with {:ok, expected} <- expected(body["expected_updated_at"]) do
-      case PlaylistAuthoring.update(scope, mission, id, Map.take(body, @fields), expected) do
+      case Dashboards.update_playlist(scope, mission, id, Map.take(body, @fields), expected) do
         {:ok, playlist} -> {:ok, %{id: playlist.dashboard_playlist_id}}
         error -> error(error)
       end
@@ -32,7 +31,7 @@ defmodule CadenceWeb.Console.DashboardPlaylists do
   end
 
   def delete(scope, mission, id) do
-    case PlaylistAuthoring.delete(scope, mission, id) do
+    case Dashboards.delete_playlist(scope, mission, id) do
       {:error, _reason} = error -> error(error)
       _audited -> :ok
     end

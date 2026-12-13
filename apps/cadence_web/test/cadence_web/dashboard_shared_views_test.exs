@@ -5,9 +5,9 @@ defmodule CadenceWeb.DashboardSharedViewsTest do
   """
   use CadenceWeb.ConnCase, async: false
   alias Cadence.Management.Dashboards.{Library, Sharing}
-  alias CadenceWeb.Console.DashboardReadiness
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
+  alias CadenceWeb.Console.DashboardReadiness
 
   alias Cadence.Dashboards.ResolutionContext
   alias Cadence.Management.Dashboards.Contracts.{Document, SharedViewContext, WidgetDef}

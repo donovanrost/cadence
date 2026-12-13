@@ -160,10 +160,13 @@ defmodule CadenceWeb.DashboardDirectoryReadTest do
   defp star(c, dashboard),
     do:
       {:ok, _} =
-        DirectoryActions.execute(c.scope, mission(c), "star", %{
-          "dashboard_id" => dashboard.dashboard_id,
-          "starred" => true
-        })
+        DirectoryActions.execute(
+          c.scope,
+          mission(c),
+          "star",
+          %{"dashboard_id" => dashboard.dashboard_id, "starred" => true},
+          []
+        )
 
   defp names(c, params) do
     {:ok, model} = Directory.load(c.scope, mission(c), params)

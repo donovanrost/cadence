@@ -4,7 +4,7 @@ defmodule Cadence.Management.Dashboards.Contracts.AuthoringWidgetTest do
   alias Cadence.Management.Dashboards.Contracts.AuthoringWidget
   alias Cadence.Management.Dashboards.DocumentCodec
 
-  @fixture Path.expand("../../fixtures/dashboards/value_tile_latest.v1.json", __DIR__)
+  @fixture Path.expand("../../../../fixtures/dashboards/value_tile_latest.v1.json", __DIR__)
 
   setup do
     document = DocumentCodec.load!(@fixture)

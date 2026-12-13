@@ -12,8 +12,8 @@ defmodule Cadence.Dashboards.RuntimeFactConsumer do
 
   alias Cadence.Contacts.{RealizedContact, ScheduledContact}
   alias Cadence.Management.Catalog.Facts
-  alias Cadence.Management.Dashboards.Contracts.Facts, as: DashboardFacts
   alias Cadence.Management.Catalog.Revision
+  alias Cadence.Management.Dashboards.Contracts.Facts, as: DashboardFacts
 
   alias Cadence.DataSources.{DataSourceEvent, SourceHealthEvent, SourceWatermarkEvent}
   alias Cadence.Flight.DataSources.DataBindingEvent

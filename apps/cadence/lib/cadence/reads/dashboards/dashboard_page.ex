@@ -10,8 +10,8 @@ defmodule Cadence.Reads.Dashboards.DashboardPage do
   The runtime spacecraft scope comes from the browser, so it is admitted only
   when it names a spacecraft of this mission.
   """
+  alias Cadence.Management.Dashboards
   alias Cadence.Management.Dashboards.Contracts.DashboardSummary
-  alias Cadence.Management.Dashboards.Documents
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Reads.Dashboards.Workspace
   alias Cadence.SpacecraftStore
@@ -30,7 +30,7 @@ defmodule Cadence.Reads.Dashboards.DashboardPage do
   def load(%Scope{} = scope, mission, dashboard, runtime) when is_map(runtime) do
     with {:ok, options} <- scope_options(scope, mission, runtime),
          {:ok, author, snapshot} <- snapshot(scope, mission, dashboard, runtime),
-         {:ok, summary} <- Documents.fetch_summary(scope.organization_id, mission, dashboard) do
+         {:ok, summary} <- Dashboards.fetch_summary(scope.organization_id, mission, dashboard) do
       {:ok,
        %{
          version: 2,

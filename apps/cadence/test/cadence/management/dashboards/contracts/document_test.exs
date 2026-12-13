@@ -4,7 +4,7 @@ defmodule Cadence.Management.Dashboards.Contracts.DocumentTest do
   alias Cadence.Management.Dashboards.Contracts.{Document, WidgetDef, WidgetRegistry}
   alias Cadence.Management.Dashboards.DocumentCodec
 
-  @fixture_dir Path.expand("../../fixtures/dashboards", __DIR__)
+  @fixture_dir Path.expand("../../../../fixtures/dashboards", __DIR__)
 
   describe "golden dashboard documents" do
     test "published layout constraints match persistence clamping" do
