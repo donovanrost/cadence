@@ -10,11 +10,12 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
 
   alias Cadence.Management.ContactPlanning.{
     ContactPlans,
-    ContentHash,
     ExpiredPasses,
     FleetRunLock,
     PlanUpdates
   }
+
+  alias Cadence.Management.ContactPlanning.Contracts.ContentHash
 
   alias Cadence.Management.ContactPlanning.Contracts.ApprovedContactPlan
   alias Cadence.Management.Contacts, as: ManagementContacts

@@ -43,15 +43,15 @@ defmodule Cadence.Control.ContactPlanning do
   }
 
   alias Cadence.Management.ContactPlanning.{
-    ContactPlan,
     ContactPlanApprovals,
-    FleetPlanningRun,
     FleetPlanningRuns,
     FleetPlanningStarts,
     FleetRunLock,
     FleetRunReviews,
     StationConflicts
   }
+
+  alias Cadence.Management.ContactPlanning.Contracts.{ContactPlan, FleetPlanningRun}
 
   # A queued run gets this long for its task to take the execution lock.
   @queued_grace_s 60

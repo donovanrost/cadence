@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.ContactRequirementTemplate do
+defmodule Cadence.Management.ContactPlanning.Contracts.ContactRequirementTemplate do
   @moduledoc "Stable mission-owned identity and lifecycle for one recurring Requirement Template."
 
   alias Cadence.Boundary.Ids

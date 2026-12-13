@@ -1,10 +1,13 @@
 defmodule Cadence.Management.ContactPlanning.FleetOptimizer.Scoring do
   @moduledoc false
 
-  alias Cadence.Management.ContactPlanning.{
+  alias Cadence.Management.ContactPlanning.Contracts.{
     ContactOpportunitySnapshot,
     ContactRequirementVersion,
-    ContentHash,
+    ContentHash
+  }
+
+  alias Cadence.Management.ContactPlanning.{
     FleetOptimizer.Constraints,
     FleetPlanningPolicyVersion
   }

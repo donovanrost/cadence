@@ -18,11 +18,8 @@ defmodule Cadence.Management.ContactPlanning.GrantSuspension do
 
   import Ecto.Query
 
-  alias Cadence.Management.ContactPlanning.{
-    AutomationGrant,
-    AutomationGrantDecisions,
-    ContentHash
-  }
+  alias Cadence.Management.ContactPlanning.AutomationGrantDecisions
+  alias Cadence.Management.ContactPlanning.Contracts.{AutomationGrant, ContentHash}
 
   alias Cadence.Management.ContactPlanning.Store.AutomationGrantRow
   alias Cadence.Management.Governance.ActivationPolicy

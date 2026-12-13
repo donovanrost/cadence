@@ -10,7 +10,10 @@ defmodule Cadence.Management.ContactPlanning.ContactRequirements do
 
   alias Cadence.Management.ContactPlanning.PlanUpdates
 
-  alias Cadence.Management.ContactPlanning.{ContactRequirement, ContactRequirementVersion}
+  alias Cadence.Management.ContactPlanning.Contracts.{
+    ContactRequirement,
+    ContactRequirementVersion
+  }
 
   alias Cadence.Platform.Missions
 

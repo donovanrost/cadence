@@ -6,7 +6,8 @@ defmodule Cadence.Control.Contacts do
   alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.Control.ContactPlanning.{ContactPlanExecutionItem, ContactPlanExecutions}
-  alias Cadence.Management.ContactPlanning.{ConfirmationWindow, FleetRunLock}
+  alias Cadence.Management.ContactPlanning.Contracts.ConfirmationWindow
+  alias Cadence.Management.ContactPlanning.FleetRunLock
 
   alias Cadence.Contacts.{
     ContactStore,

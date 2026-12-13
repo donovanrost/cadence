@@ -10,11 +10,8 @@ defmodule Cadence.Management.ContactPlanning.TemplateDayReviewTest do
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
 
-  alias Cadence.Management.ContactPlanning.{
-    ContactPlanVersion,
-    ContactRequirements,
-    ContactRequirementTemplates
-  }
+  alias Cadence.Management.ContactPlanning.{ContactRequirements, ContactRequirementTemplates}
+  alias Cadence.Management.ContactPlanning.Contracts.ContactPlanVersion
 
   alias Cadence.Management.ContactPlanning.{RequirementListing, TemplateDayReview}
   alias Cadence.Management.Spacecraft

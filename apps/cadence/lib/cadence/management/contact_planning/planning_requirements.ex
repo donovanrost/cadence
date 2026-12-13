@@ -13,10 +13,11 @@ defmodule Cadence.Management.ContactPlanning.PlanningRequirements do
   alias Cadence.Management.ContactPlanning.{
     ContactRequirements,
     ContactRequirementTemplates,
-    ContactRequirementVersion,
     RequirementListing,
     TemplateDescriptions
   }
+
+  alias Cadence.Management.ContactPlanning.Contracts.ContactRequirementVersion
 
   alias Cadence.Management.ContactPlanning.PlanningOperations
   alias Cadence.Management.ContactPlanning.PlanningRequirements.Schema

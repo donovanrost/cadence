@@ -14,9 +14,10 @@ defmodule Cadence.Control.ContactPlanning.FleetRepairs do
   alias Cadence.Management.ContactPlanning.{
     ContactPlans,
     FleetPlanningPolicies,
-    FleetPlanningRun,
     FleetPlanningRuns
   }
+
+  alias Cadence.Management.ContactPlanning.Contracts.FleetPlanningRun
 
   alias Cadence.Contacts.SingleBookings
 

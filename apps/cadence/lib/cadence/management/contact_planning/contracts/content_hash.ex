@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.ContentHash do
+defmodule Cadence.Management.ContactPlanning.Contracts.ContentHash do
   @moduledoc false
 
   alias Cadence.Platform.Persistence.JsonDocument

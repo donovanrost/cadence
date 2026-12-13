@@ -12,12 +12,12 @@ defmodule Cadence.Management.ContactPlanning.ContactPlans do
 
   alias Cadence.Management.ContactPlanning.{
     AutomationGrants,
-    ContactPlan,
-    ContactPlanVersion,
     PlanSupersession,
     PolicyNarrowing,
     RequirementEvaluator
   }
+
+  alias Cadence.Management.ContactPlanning.Contracts.{ContactPlan, ContactPlanVersion}
 
   alias Cadence.Management.ContactPlanning.FleetSnapshotReader
 

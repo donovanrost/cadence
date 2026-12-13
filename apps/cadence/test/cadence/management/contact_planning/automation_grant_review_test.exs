@@ -12,11 +12,12 @@ defmodule Cadence.Management.ContactPlanning.AutomationGrantReviewTest do
   alias Cadence.Platform.Auth.Scope
 
   alias Cadence.Management.ContactPlanning.{
-    AutomationGrant,
     AutomationGrantDecisions,
     AutomationGrantReview,
     AutomationGrants
   }
+
+  alias Cadence.Management.ContactPlanning.Contracts.AutomationGrant
 
   alias Cadence.Management.ContactPlanning.Store.AutomationGrantRow
   alias Cadence.Management.Governance.ActivationPolicy

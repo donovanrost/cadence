@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.OpportunityCapability do
+defmodule Cadence.Management.ContactPlanning.Contracts.OpportunityCapability do
   @moduledoc "Core-owned, expiring capability for a provider opportunity reservation."
 
   @salt "cadence-contact-opportunity-v1"

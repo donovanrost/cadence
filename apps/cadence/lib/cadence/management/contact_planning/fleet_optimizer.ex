@@ -8,15 +8,18 @@ defmodule Cadence.Management.ContactPlanning.FleetOptimizer do
 
   alias Cadence.Management.ContactPlanning.{
     ContactGaps,
-    ContactOpportunitySnapshot,
-    ContactRequirementVersion,
-    ContentHash,
     FleetOptimizationResult,
     FleetOptimizer.Constraints,
     FleetOptimizer.Scoring,
     FleetOptimizer.SelectionIndex,
     FleetPlanningPolicyVersion,
     RequirementEvaluator
+  }
+
+  alias Cadence.Management.ContactPlanning.Contracts.{
+    ContactOpportunitySnapshot,
+    ContactRequirementVersion,
+    ContentHash
   }
 
   @algorithm_key "deterministic_bounded_greedy"

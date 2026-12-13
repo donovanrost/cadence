@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.FleetAutomationAction do
+defmodule Cadence.Management.ContactPlanning.Contracts.FleetAutomationAction do
   @moduledoc "Durable exact-grant checkpoint for one unattended fleet workflow action."
 
   import Cadence.Platform.Params, only: [optional_string!: 2]

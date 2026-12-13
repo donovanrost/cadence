@@ -5,13 +5,14 @@ defmodule Cadence.Management.ContactPlanning.FleetStartInputs do
   alias Cadence.Management.ContactPlanning.{
     ContactPlans,
     ContactRequirementTemplates,
-    ContentHash,
     FleetPlanningPolicies,
     FleetPlanningRuns,
     TemplateDays,
     TemplateSupersession,
     TemplateTargets
   }
+
+  alias Cadence.Management.ContactPlanning.Contracts.ContentHash
 
   alias Cadence.Management.ContactPlanning.Store.{
     ContactRequirementOccurrenceRow,

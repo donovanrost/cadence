@@ -1,7 +1,7 @@
-defmodule Cadence.Management.ContactPlanning.OpportunityCapabilityTest do
+defmodule Cadence.Management.ContactPlanning.Contracts.OpportunityCapabilityTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Management.ContactPlanning.OpportunityCapability
+  alias Cadence.Management.ContactPlanning.Contracts.OpportunityCapability
 
   @payload %{
     "organization_id" => "org-capability-test",

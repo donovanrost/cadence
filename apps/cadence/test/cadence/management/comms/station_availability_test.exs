@@ -5,7 +5,8 @@ defmodule Cadence.Management.Comms.StationAvailabilityTest do
 
   alias Cadence.Management.Comms.{GroundStation, GroundStationStore, StationAvailability}
   alias Cadence.Management.Comms.StationAvailability.ProviderReports
-  alias Cadence.Management.ContactPlanning.{ContactRequirementVersion, RequirementEvaluator}
+  alias Cadence.Management.ContactPlanning.Contracts.ContactRequirementVersion
+  alias Cadence.Management.ContactPlanning.RequirementEvaluator
 
   setup do
     %{organization_id: org, mission_id: mission} = configuration_mission("avail")

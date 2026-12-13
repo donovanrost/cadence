@@ -12,7 +12,7 @@ defmodule Cadence.Management.ContactPlanning.TemplateSchema do
   version's catch-up normalization; the domain still validates on save.
   """
 
-  alias Cadence.Management.ContactPlanning.ContactRequirementVersion
+  alias Cadence.Management.ContactPlanning.Contracts.ContactRequirementVersion
 
   @minute 60
   @hour 3_600

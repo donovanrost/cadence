@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.ContactPlanApproval do
+defmodule Cadence.Management.ContactPlanning.Contracts.ContactPlanApproval do
   @moduledoc "Append-only named actor decision on one exact Contact Plan version."
 
   import Cadence.Platform.Params, only: [optional_string!: 2]

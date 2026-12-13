@@ -13,13 +13,16 @@ defmodule Cadence.Management.ContactPlanning.ContactRequirementTemplates do
   alias Cadence.Management.ContactPlanning.{
     ContactRequirementOccurrence,
     ContactRequirements,
-    ContactRequirementTemplate,
     ContactRequirementTemplateVersion,
-    ContactRequirementVersion,
     RequirementSchedule,
     TemplateDays,
     TemplateSupersession,
     TemplateTargets
+  }
+
+  alias Cadence.Management.ContactPlanning.Contracts.{
+    ContactRequirementTemplate,
+    ContactRequirementVersion
   }
 
   alias Cadence.Platform.Missions

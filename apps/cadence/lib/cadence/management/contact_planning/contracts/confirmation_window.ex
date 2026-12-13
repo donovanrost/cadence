@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.ConfirmationWindow do
+defmodule Cadence.Management.ContactPlanning.Contracts.ConfirmationWindow do
   @moduledoc """
   How long a placed booking may wait for its provider's answer (DECISIONS #52). Counted from
   placement (`started_at`, set when the item is claimed just before the provider call), so

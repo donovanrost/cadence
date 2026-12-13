@@ -5,7 +5,7 @@ defmodule Cadence.Management.ContactPlanning.Store.ContactRequirementTemplateRow
 
   import Ecto.Changeset
 
-  alias Cadence.Management.ContactPlanning.ContactRequirementTemplate
+  alias Cadence.Management.ContactPlanning.Contracts.ContactRequirementTemplate
 
   @primary_key {:contact_requirement_template_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

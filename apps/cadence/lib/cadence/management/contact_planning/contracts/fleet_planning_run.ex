@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.FleetPlanningRun do
+defmodule Cadence.Management.ContactPlanning.Contracts.FleetPlanningRun do
   @moduledoc "Durable mission-scale planning orchestration and checkpoint state."
 
   import Cadence.Platform.Params, only: [optional_string!: 2]

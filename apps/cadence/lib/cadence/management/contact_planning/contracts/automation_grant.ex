@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.AutomationGrant do
+defmodule Cadence.Management.ContactPlanning.Contracts.AutomationGrant do
   @moduledoc """
   The authorization envelope a service identity's automation runs under. #283 (ux U105): under
   'independent' a grant is `proposed` and authorizes nothing until a second org admin approves it;
@@ -18,7 +18,7 @@ defmodule Cadence.Management.ContactPlanning.AutomationGrant do
 
   import Cadence.Platform.Params, only: [optional_string!: 2]
   alias Cadence.Boundary.Ids
-  alias Cadence.Management.ContactPlanning.ContentHash
+  alias Cadence.Management.ContactPlanning.Contracts.ContentHash
   alias Cadence.Platform.Persistence.JsonDocument
 
   @actions [:plan, :repair, :submit, :approve, :execute]

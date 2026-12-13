@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.ContactPlan do
+defmodule Cadence.Management.ContactPlanning.Contracts.ContactPlan do
   @moduledoc "Stable mission-owned Contact Plan identity and current execution projection."
 
   import Cadence.Platform.Params, only: [optional_string!: 2]

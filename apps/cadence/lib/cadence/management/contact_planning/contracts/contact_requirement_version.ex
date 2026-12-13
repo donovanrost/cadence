@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.ContactRequirementVersion do
+defmodule Cadence.Management.ContactPlanning.Contracts.ContactRequirementVersion do
   @moduledoc "Immutable content version of one Contact Requirement."
 
   alias Cadence.Boundary.Ids

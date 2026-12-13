@@ -4,12 +4,13 @@ defmodule Cadence.Control.ContactPlanning.FleetRunRepairs do
 
   alias Cadence.Management.ContactPlanning.{
     ContactPlans,
-    ContentHash,
     FleetPlanningPolicies,
     FleetPlanningRuns,
     FleetRunReviews,
     FleetStartProjection
   }
+
+  alias Cadence.Management.ContactPlanning.Contracts.ContentHash
 
   alias Cadence.Platform.Repo
 

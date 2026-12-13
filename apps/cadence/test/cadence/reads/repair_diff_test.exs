@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.RepairDiffTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Management.ContactPlanning.ContactOpportunitySnapshot
+  alias Cadence.Management.ContactPlanning.Contracts.ContactOpportunitySnapshot
   alias Cadence.Reads.RepairDiff
 
   defp pass(id, spacecraft, ref, minute) do

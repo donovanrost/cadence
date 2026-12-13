@@ -15,7 +15,7 @@ defmodule Cadence.Management.ContactPlanning.GrantNarrowing do
   narrowing (`automation_grant_narrow_unchanged`).
   """
 
-  alias Cadence.Management.ContactPlanning.AutomationGrant
+  alias Cadence.Management.ContactPlanning.Contracts.AutomationGrant
 
   @limits ~w(maximum_horizon_seconds maximum_contacts maximum_execution_concurrency validity_seconds)a
   @fields [:allowed_actions, :maximum_estimated_cost_micros, :currency | @limits]

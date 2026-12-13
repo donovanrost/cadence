@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.ContactPlanningRun do
+defmodule Cadence.Management.ContactPlanning.Contracts.ContactPlanningRun do
   @moduledoc "Durable record of one multi-provider search for an exact Requirement version."
 
   alias Cadence.Boundary.Ids

@@ -5,7 +5,7 @@ defmodule Cadence.Management.ContactPlanning.Store.ContactPlanRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Management.ContactPlanning.ContactPlan
+  alias Cadence.Management.ContactPlanning.Contracts.ContactPlan
 
   @primary_key {:contact_plan_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

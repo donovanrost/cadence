@@ -20,7 +20,7 @@ defmodule Cadence.Reads.RepairDiff do
   """
 
   alias Cadence.Management.Comms.StationRefs
-  alias Cadence.Management.ContactPlanning.ContactOpportunitySnapshot
+  alias Cadence.Management.ContactPlanning.Contracts.ContactOpportunitySnapshot
 
   @spec diff(
           [ContactOpportunitySnapshot.t()],

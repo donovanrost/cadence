@@ -10,11 +10,8 @@ defmodule Cadence.Management.ContactPlanning.PlanningGrants do
   from the active policy.
   """
 
-  alias Cadence.Management.ContactPlanning.{
-    AutomationGrant,
-    AutomationGrantReview,
-    AutomationGrants
-  }
+  alias Cadence.Management.ContactPlanning.{AutomationGrantReview, AutomationGrants}
+  alias Cadence.Management.ContactPlanning.Contracts.AutomationGrant
 
   alias Cadence.Management.ContactPlanning.FleetPlanningPolicies
   alias Cadence.Management.ContactPlanning.GrantSeparation

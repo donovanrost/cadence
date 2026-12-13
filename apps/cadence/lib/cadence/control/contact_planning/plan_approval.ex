@@ -30,12 +30,13 @@ defmodule Cadence.Control.ContactPlanning.PlanApproval do
   alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.Management.ContactPlanning.{
-    ContactPlan,
     ContactPlanApprovals,
     ContactPlans,
     PlanOperations,
     PlanUpdates
   }
+
+  alias Cadence.Management.ContactPlanning.Contracts.ContactPlan
 
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Management.ContactPlanning.SkippedPasses

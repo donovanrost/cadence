@@ -8,7 +8,10 @@ defmodule Cadence.Management.ContactPlanning.RequirementListing do
 
   import Ecto.Query
 
-  alias Cadence.Management.ContactPlanning.{ContactRequirement, ContactRequirementVersion}
+  alias Cadence.Management.ContactPlanning.Contracts.{
+    ContactRequirement,
+    ContactRequirementVersion
+  }
 
   alias Cadence.Management.ContactPlanning.Store.{
     ContactRequirementRow,

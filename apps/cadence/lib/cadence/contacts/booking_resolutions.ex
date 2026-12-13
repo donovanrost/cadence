@@ -24,7 +24,7 @@ defmodule Cadence.Contacts.BookingResolutions do
 
   alias Cadence.Contacts.BookingResolutions.Row
   alias Cadence.Control.ContactPlanning.ContactPlanExecutions
-  alias Cadence.Management.ContactPlanning.ConfirmationWindow
+  alias Cadence.Management.ContactPlanning.Contracts.ConfirmationWindow
   alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.Contacts.{

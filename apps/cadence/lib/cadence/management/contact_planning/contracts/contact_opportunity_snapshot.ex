@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.ContactOpportunitySnapshot do
+defmodule Cadence.Management.ContactPlanning.Contracts.ContactOpportunitySnapshot do
   @moduledoc "Immutable normalized provider Opportunity captured for mission planning."
 
   alias Cadence.Boundary.Ids

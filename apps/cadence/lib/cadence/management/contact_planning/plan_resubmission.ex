@@ -25,13 +25,14 @@ defmodule Cadence.Management.ContactPlanning.PlanResubmission do
   alias Cadence.Platform.Auth.Scope
 
   alias Cadence.Management.ContactPlanning.{
-    ContactPlan,
     ContactPlanApprovals,
     ContactPlans,
     PlanOperations,
     PlanSubmissions,
     PlanUpdates
   }
+
+  alias Cadence.Management.ContactPlanning.Contracts.ContactPlan
 
   alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Platform.Repo

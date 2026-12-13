@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.ContactRequirement do
+defmodule Cadence.Management.ContactPlanning.Contracts.ContactRequirement do
   @moduledoc "Stable mission-owned Contact Requirement identity and current projection."
 
   alias Cadence.Boundary.Ids

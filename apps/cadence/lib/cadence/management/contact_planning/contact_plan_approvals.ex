@@ -8,13 +8,12 @@ defmodule Cadence.Management.ContactPlanning.ContactPlanApprovals do
   alias Cadence.Management.ContactPlanning.PlanUpdates
   alias Cadence.Management.Governance.{Accountability, ActivationPolicy}
 
-  alias Cadence.Management.ContactPlanning.{
-    AutomationGrants,
+  alias Cadence.Management.ContactPlanning.{AutomationGrants, ContactPlans, ExpiredPasses}
+
+  alias Cadence.Management.ContactPlanning.Contracts.{
     ContactPlan,
     ContactPlanApproval,
-    ContactPlans,
-    ContactPlanVersion,
-    ExpiredPasses
+    ContactPlanVersion
   }
 
   alias Cadence.Management.ContactPlanning.Store.{
