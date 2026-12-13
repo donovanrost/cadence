@@ -5,6 +5,7 @@ defmodule CadenceWeb.Console.ServiceIdentityAPITest do
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceAccountability
   alias Cadence.Platform.Organizations
+  alias Cadence.Reads.PlatformDirectory
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -117,9 +118,9 @@ defmodule CadenceWeb.Console.ServiceIdentityAPITest do
 
     assert {:ok, [admin_id]} = ServiceAccountability.people(org_id, id)
     assert admin_id == c.admin.user_id
-    # The admin view's creator is the recorded issuer, never identity metadata.
+    # The platform directory's creator is the recorded issuer, never identity metadata.
     assert %{created_by_id: ^admin_id} =
-             Auth.fetch_service_identity_view(org_id, id)
+             PlatformDirectory.service_identity(org_id, id)
 
     second_admin |> conn() |> post(c.base <> "/#{id}/rotate", %{}) |> json_response(200)
     assert {:ok, people} = ServiceAccountability.people(org_id, id)
