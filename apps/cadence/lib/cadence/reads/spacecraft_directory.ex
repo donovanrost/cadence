@@ -10,7 +10,7 @@ defmodule Cadence.Reads.SpacecraftDirectory do
 
   alias Cadence.Control.ModelPromotion
   alias Cadence.Management.Comms
-  alias Cadence.Management.Configuration.ChangeSetStore
+  alias Cadence.Management.Configuration
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftTypes
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
@@ -144,9 +144,9 @@ defmodule Cadence.Reads.SpacecraftDirectory do
   # The mission's open change set's staged ops, by any author (the read composes configuration;
   # StagedScids stays in the identity context).
   defp active_staged_ops(mission_id) do
-    case ChangeSetStore.active(mission_id) do
+    case Configuration.active_change_set(mission_id) do
       nil -> []
-      set -> ChangeSetStore.staged_ops(set.change_set_id)
+      set -> Configuration.staged_ops(set.change_set_id)
     end
   end
 

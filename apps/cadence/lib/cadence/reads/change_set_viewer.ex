@@ -6,7 +6,7 @@ defmodule Cadence.Reads.ChangeSetViewer do
   needs approval).
   """
 
-  alias Cadence.Management.Configuration.Submission
+  alias Cadence.Management.Configuration
   alias Cadence.Management.ConfigurationAccess
   alias Cadence.Platform.Auth.Contracts.Scope
 
@@ -16,7 +16,7 @@ defmodule Cadence.Reads.ChangeSetViewer do
 
   def annotate(%Scope{} = scope, mission_id, %{id: change_set_id} = change_set) do
     reason =
-      Submission.review_blocked_reason(
+      Configuration.review_blocked_reason(
         scope.organization_id,
         mission_id,
         change_set_id,

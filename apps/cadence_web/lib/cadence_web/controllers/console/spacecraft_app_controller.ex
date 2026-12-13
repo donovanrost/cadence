@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.SpacecraftAppController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Management.Applications.ApplicationInstallations
+  alias Cadence.Management.Applications
   alias Cadence.Management.Applications.Contracts.ConsoleContext
   alias Cadence.Management.Spacecraft
   alias Cadence.Reads.MissionApps
@@ -23,9 +23,9 @@ defmodule CadenceWeb.Console.SpacecraftAppController do
     end
   end
 
-  def install(conn, params), do: act(conn, params, &ApplicationInstallations.install/3)
-  def disable(conn, params), do: act(conn, params, &ApplicationInstallations.disable/3)
-  def uninstall(conn, params), do: act(conn, params, &ApplicationInstallations.uninstall/3)
+  def install(conn, params), do: act(conn, params, &Applications.install/3)
+  def disable(conn, params), do: act(conn, params, &Applications.disable/3)
+  def uninstall(conn, params), do: act(conn, params, &Applications.uninstall/3)
 
   defp act(conn, %{"spacecraft_id" => spacecraft_id, "key" => key}, action) do
     with {:ok, context} <- context(conn, spacecraft_id),

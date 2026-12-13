@@ -15,7 +15,7 @@ defmodule Cadence.Reads.OrganizationAudit do
   """
 
   alias Cadence.Data.Alarms.Queries, as: Alarms
-  alias Cadence.Management.Configuration.Status
+  alias Cadence.Management.Configuration
   alias Cadence.Management.ContactPlanning.ContactPlanApprovals
   alias Cadence.Management.ContactPlanning.ContactPlans
   alias Cadence.Management.Dashboards
@@ -100,7 +100,7 @@ defmodule Cadence.Reads.OrganizationAudit do
 
   defp revision_events(organization_id, mission_id) do
     organization_id
-    |> Status.list_revisions(mission_id, limit: 200)
+    |> Configuration.list_revisions(mission_id, limit: 200)
     |> Enum.filter(& &1.applied_at)
     |> Enum.map(fn revision ->
       action =

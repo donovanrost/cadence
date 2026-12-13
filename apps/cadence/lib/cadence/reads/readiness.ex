@@ -9,7 +9,7 @@ defmodule Cadence.Reads.Readiness do
   authorizes first.
   """
 
-  alias Cadence.Management.Applications.ApplicationInstallations
+  alias Cadence.Management.Applications
   alias Cadence.Management.Catalog
   alias Cadence.Management.{CatalogAuthority, SpacecraftDrafts}
   alias Cadence.Management.Comms
@@ -160,7 +160,7 @@ defmodule Cadence.Reads.Readiness do
   defp apps(organization_id, mission_id) do
     installed =
       organization_id
-      |> ApplicationInstallations.settings_application_keys(mission_id)
+      |> Applications.settings_application_keys(mission_id)
       |> MapSet.new()
 
     available = Cadence.ExtensionCatalog.available_applications_for_scope(:mission)

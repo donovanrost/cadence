@@ -27,7 +27,7 @@ defmodule Cadence.Control.Configuration.AuthoredVersions do
   """
 
   alias Cadence.Management.AuthoredHead
-  alias Cadence.Management.Configuration.{ChangeSetStore, Ledger}
+  alias Cadence.Management.Configuration, as: ManagedConfiguration
 
   @commit_constraints %{
     "mission_model_authored_versions_applied" => :authored_version_not_applied,
@@ -70,11 +70,11 @@ defmodule Cadence.Control.Configuration.AuthoredVersions do
   def refusal(_error), do: nil
 
   defp applying_set(organization_id, mission_id, applying, revision_number) do
-    head = Ledger.lock_head(organization_id, mission_id)
+    head = ManagedConfiguration.lock_head(organization_id, mission_id)
 
     with true <- revision_number == head.revision_number + 1,
          {:ok, approval} <-
-           ChangeSetStore.lock_monitoring_approval(
+           ManagedConfiguration.lock_monitoring_approval(
              organization_id,
              mission_id,
              applying.change_set_id,

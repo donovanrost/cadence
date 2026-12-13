@@ -6,7 +6,7 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
   alias Cadence.Management.Activations
   alias Cadence.Management.ApplicationInputs
   alias Cadence.Management.Applications.Contracts.TelemetryDecomConfig
-  alias Cadence.Management.Applications.TelemetryDecom
+  alias Cadence.Management.Applications
   alias Cadence.Management.Catalog
   alias Cadence.Management.CatalogAuthority
   alias Cadence.Management.ConfigurationLock
@@ -239,7 +239,7 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
         []
       end
 
-    TelemetryDecom.compile_mission_contribution(
+    Applications.compile_decom_contribution(
       mission.organization_id,
       mission.mission_id,
       configs,
@@ -259,7 +259,7 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
       if active.binding_set, do: active.binding_set.capability_instances, else: []
 
     existing_rules = if active.binding_set, do: active.binding_set.rules, else: []
-    id = TelemetryDecom.binding_set_id(mission.mission_id)
+    id = Applications.decom_binding_set_id(mission.mission_id)
 
     version =
       case Governance.fetch_latest_binding_set(mission.organization_id, mission.mission_id, id) do

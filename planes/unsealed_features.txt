@@ -14,8 +14,6 @@ Data.Replay
 Data.Runtime
 Data.Semantics
 Data.Telemetry
-Management.Applications
-Management.Configuration
 Management.ContactPlanning
 Management.ContactRequirements
 Management.PlanningPolicies

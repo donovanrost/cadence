@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.ConfigController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Management.Configuration.Kinds
+  alias Cadence.Management.Configuration, as: ManagedConfiguration
   alias Cadence.Management.ConfigurationAccess
 
   alias Cadence.Control.{ActivationExecution, Configuration}
@@ -155,7 +155,7 @@ defmodule CadenceWeb.Console.ConfigController do
   end
 
   defp known_kind(kind) do
-    case Kinds.fetch(kind) do
+    case ManagedConfiguration.fetch_kind(kind) do
       {:ok, module} -> {:ok, module}
       {:error, _unknown} -> {:error, %{entity_kind: "is not a configuration kind"}}
     end
