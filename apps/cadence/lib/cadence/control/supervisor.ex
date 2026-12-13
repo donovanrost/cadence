@@ -92,8 +92,19 @@ defmodule Cadence.Control.Supervisor do
         contact_scheduler_global_safety_children(composition) ++
         provider_reservation_reconciler_children(composition) ++
         provider_event_ingestion_children(composition) ++
+        data_source_probe_scheduler_children(composition) ++
         uplink_qualification_children(composition) ++
         pass_results_close_out_children(composition.control_process_namespace)
+    else
+      []
+    end
+  end
+
+  defp data_source_probe_scheduler_children(%RootComposition{} = composition) do
+    config = composition.data_source_probe_scheduler_config
+
+    if Keyword.get(config, :enabled?, false) do
+      [{Cadence.Control.DataSources.ProbeScheduler, config}]
     else
       []
     end

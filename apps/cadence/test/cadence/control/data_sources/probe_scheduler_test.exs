@@ -9,6 +9,7 @@ defmodule Cadence.Control.DataSources.ProbeSchedulerTest do
   alias Cadence.Control.DataSources, as: DataSourceControl
   alias Cadence.Control.DataSources.ProbeScheduler
   alias Cadence.Data.SourceHealth.Contracts.SourceHealthEvent
+  alias Cadence.Data.SourceState.Contracts.Facts, as: StateFacts
   alias Cadence.Management.DataSources.Contracts.Facts
   alias Cadence.Platform.EventBus
 
@@ -481,6 +482,7 @@ defmodule Cadence.Control.DataSources.ProbeSchedulerTest do
     owner = Keyword.fetch!(opts, :owner)
     event_bus = Keyword.fetch!(opts, :event_bus)
     :ok = Facts.subscribe(event_bus, self())
+    :ok = StateFacts.subscribe(event_bus, self())
     send(owner, {:scheduled_probe_fact_forwarder_ready, self()})
     {:ok, owner}
   end

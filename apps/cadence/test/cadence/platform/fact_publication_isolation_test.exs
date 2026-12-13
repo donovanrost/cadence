@@ -77,7 +77,7 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
              })
              |> SourceHealth.record_source_health(event_bus: bus_a)
 
-    assert_fact(:bus_a, {:cadence, :data_sources, :facts}, unavailable)
+    assert_fact(:bus_a, {:cadence, :source_state, :facts}, unavailable)
     refute_any_fact()
 
     assert {:ok, %SourceHealthEvent{} = recovered, _status} =
@@ -89,7 +89,7 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
              })
              |> SourceHealth.record_source_health(event_bus: bus_b)
 
-    assert_fact(:bus_b, {:cadence, :data_sources, :facts}, recovered)
+    assert_fact(:bus_b, {:cadence, :source_state, :facts}, recovered)
     refute_any_fact()
 
     assert [^recovered, ^unavailable] =
@@ -137,7 +137,7 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
 
     # The watermark is coalesced (#690): its fact goes out, on the batch's own bus, at the flush.
     assert :ok = WatermarkCoalescer.flush()
-    assert_fact(:bus_a, {:cadence, :source_watermarks, :facts}, SourceWatermarkEvent)
+    assert_fact(:bus_a, {:cadence, :source_state, :facts}, SourceWatermarkEvent)
     refute_any_fact()
 
     # The write landed: storage received this sample with its own identity.
@@ -161,7 +161,7 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
 
     # The watermark is coalesced (#690): its fact goes out, on the batch's own bus, at the flush.
     assert :ok = WatermarkCoalescer.flush()
-    assert_fact(:bus_b, {:cadence, :source_watermarks, :facts}, SourceWatermarkEvent)
+    assert_fact(:bus_b, {:cadence, :source_state, :facts}, SourceWatermarkEvent)
     refute_any_fact()
 
     assert_received {:telemetry_storage_envelopes,

@@ -750,7 +750,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   end
 
   defp persist_source_health_context(ids, observed_at) do
-    Cadence.Control.DataSources.record_health_observation(%{
+    Cadence.Data.SourceHealth.record_source_health(%{
       organization_id: ids.organization_id,
       mission_id: ids.mission_id,
       logical_source: :telemetry,

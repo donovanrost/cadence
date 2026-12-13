@@ -10,14 +10,12 @@ defmodule Cadence.Control.DataSources.ProbeScheduler do
 
   use GenServer
 
+  alias Cadence.Control.DataSources, as: DataSourceControl
+  alias Cadence.Data.SourceHealth
+  alias Cadence.Flight.DataSources.DataSource
+  alias Cadence.Management.DataSources
   alias Cadence.Management.DataSources.Contracts.ProbePolicy
   alias Cadence.Management.DataSources.Contracts.SourceProbe
-
-  alias Cadence.Data.SourceHealth, as: SourceHealth
-
-  alias Cadence.Control.DataSources, as: DataSourceControl
-  alias Cadence.Flight.DataSources.DataSource
-  alias Cadence.Reads.DataSources
 
   @default_interval_ms 60_000
   @default_max_concurrency 4

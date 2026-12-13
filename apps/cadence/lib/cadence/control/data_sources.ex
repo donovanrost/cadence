@@ -8,7 +8,6 @@ defmodule Cadence.Control.DataSources do
   """
 
   alias Cadence.Control.DataSources.SourceOperations
-  alias Cadence.Data.SourceHealth
   alias Cadence.Management.DataSources
   alias Cadence.Management.DataSources.Contracts.SourceProbe
 
@@ -49,10 +48,5 @@ defmodule Cadence.Control.DataSources do
       probe,
       &DataSources.persist_data_source/2
     )
-  end
-
-  @spec record_health_observation(map(), keyword()) :: term()
-  def record_health_observation(attrs, opts \\ []) when is_map(attrs) and is_list(opts) do
-    SourceHealth.record_source_health(attrs, opts)
   end
 end

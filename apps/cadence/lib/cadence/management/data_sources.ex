@@ -486,6 +486,26 @@ defmodule Cadence.Management.DataSources do
     |> Enum.map(&DataBindingRow.to_domain/1)
   end
 
+  @doc """
+  The ids of the missions that have an active binding of their own for `logical_source` (and, when
+  given, `realm`): the missions a switch of the platform binding would not move.
+  """
+  @spec mission_ids_with_active_binding(binary(), binary() | nil) :: [binary()]
+  def mission_ids_with_active_binding(logical_source, realm)
+      when is_binary(logical_source) and (is_binary(realm) or is_nil(realm)) do
+    query =
+      from(row in DataBindingRow,
+        where:
+          not is_nil(row.mission_id) and row.logical_source == ^logical_source and
+            row.status == "active",
+        select: row.mission_id
+      )
+
+    query
+    |> then(fn query -> if realm, do: where(query, [row], row.realm == ^realm), else: query end)
+    |> Repo.all()
+  end
+
   @spec list_data_realms(binary() | nil, binary() | nil, keyword()) :: [binary()]
   def list_data_realms(organization_id \\ nil, mission_id \\ nil, opts \\ []) do
     logical_source = Keyword.get(opts, :logical_source, :telemetry)

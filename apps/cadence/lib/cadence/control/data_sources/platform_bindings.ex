@@ -6,19 +6,15 @@ defmodule Cadence.Control.DataSources.PlatformBindings do
   reason, and refuses when the radius changed while the operator was confirming.
   """
 
-  import Ecto.Query
-
   alias Cadence.Contacts.ProviderReservations
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
   alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.DataSources
-  alias Cadence.Management.DataSources.Store.DataBindingRow
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.MemberNames
   alias Cadence.Platform.Administration.PlatformEvents
   alias Cadence.Platform.Missions
-  alias Cadence.Platform.Repo
 
   @first_passes 3
   @max_reason 500
@@ -272,21 +268,9 @@ defmodule Cadence.Control.DataSources.PlatformBindings do
     logical_source = to_string(binding.logical_source)
     realm = binding.realm && to_string(binding.realm)
 
-    own =
-      from(row in DataBindingRow,
-        where:
-          not is_nil(row.mission_id) and row.logical_source == ^logical_source and
-            row.status == "active",
-        select: row.mission_id
-      )
-      |> maybe_realm(realm)
-
-    own = own |> Repo.all() |> MapSet.new()
+    own = logical_source |> DataSources.mission_ids_with_active_binding(realm) |> MapSet.new()
     Enum.reject(Missions.list_all_mission_keys(), fn {_org, id} -> MapSet.member?(own, id) end)
   end
-
-  defp maybe_realm(query, nil), do: query
-  defp maybe_realm(query, realm), do: where(query, [row], row.realm == ^realm)
 
   defp live_passes([], _now), do: []
 

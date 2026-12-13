@@ -18,3 +18,9 @@ Management.Commanding
 Data.Commanding
 Control.DeliveryListeners
 Control.ContactPlanning
+# C7 Data sources
+Management.DataSources
+Control.DataSources
+Data.SourceHealth
+Data.SourceWatermarks
+Data.SourceState

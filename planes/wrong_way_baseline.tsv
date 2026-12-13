@@ -6,11 +6,3 @@ C2	direction	Cadence.Contacts.ProviderBinding	Cadence.Contacts.KnownAtom
 C2	direction	Cadence.Contacts.ProviderProfile	Cadence.Contacts.KnownAtom
 C2	direction	Cadence.Contacts.TransportBinding	Cadence.Contacts.KnownAtom
 C2	direction	Cadence.Contacts.TransportProfile	Cadence.Contacts.KnownAtom
-C5	direction	Cadence.Control.DataSources	Cadence.Data.SourceHealth
-C7	direction	Cadence.Control.DataSources.SourceOperations	Cadence.Data.SourceHealth
-C7	direction	Cadence.Control.DataSources.ProbeScheduler	Cadence.Control.DataSources
-C7	direction	Cadence.Control.DataSources.ProbeScheduler	Cadence.Data.SourceHealth
-C7	direction	Cadence.Control.DataSources.ProbeScheduler	Cadence.Reads.DataSources
-C7	direction	Cadence.Control.DataSources.PlatformBindings	Cadence.Contacts.ProviderReservations
-C7	direction	Cadence.Control.DataSources.Writes	Cadence.Control.DataSources
-C7	direction	Cadence.Control.DataSources.Writes	Cadence.Control.ManagedResources

@@ -14,7 +14,7 @@ defmodule Cadence.Platform.EventBusTest do
     {Cadence.Management.DataSources.Contracts.Facts, {:cadence, :data_sources, :facts}},
     {Cadence.Data.Limits.Facts, {:cadence, :limits, :facts}},
     {Cadence.Data.Runtime.Facts, {:cadence, :runtime, :facts}},
-    {Cadence.Data.SourceState.Contracts.Facts, {:cadence, :source_watermarks, :facts}},
+    {Cadence.Data.SourceState.Contracts.Facts, {:cadence, :source_state, :facts}},
     {Cadence.Data.Telemetry.Facts, {:cadence, :telemetry, :facts}}
   ]
 

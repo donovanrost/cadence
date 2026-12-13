@@ -1,14 +1,16 @@
 defmodule Cadence.Data.SourceState.Contracts.Facts do
   @moduledoc """
-  Public fact publisher for committed source-watermark transitions.
+  Public fact publisher for committed source-state transitions: source health changes
+  (`Cadence.Data.SourceHealth`) and source watermark advances (`Cadence.Data.SourceWatermarks`).
 
-  Data owns the watermark journal, so it publishes its facts on its own topic; the dashboards'
-  runtime-fact consumer subscribes to it beside `Cadence.Management.DataSources.Contracts.Facts`.
+  Data owns both journals, so it publishes their facts on one topic of its own; the dashboards'
+  runtime-fact consumer subscribes to it beside `Cadence.Management.DataSources.Contracts.Facts`,
+  which carries definition and binding changes.
   """
 
   alias Cadence.Platform.EventBus
 
-  @topic {:cadence, :source_watermarks, :facts}
+  @topic {:cadence, :source_state, :facts}
 
   @spec subscribe(GenServer.server()) :: :ok
   def subscribe(subscriber \\ self()), do: subscribe(EventBus, subscriber)

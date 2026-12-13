@@ -13,7 +13,7 @@ defmodule Cadence.Data.SourceHealth do
   alias Ecto.Changeset
 
   alias Cadence.Data.SourceHealth.Contracts.{SourceHealthEvent, SourceHealthStatus}
-  alias Cadence.Management.DataSources.Contracts.Facts
+  alias Cadence.Data.SourceState.Contracts.Facts
 
   alias Cadence.Flight.DataSources.DataSource
 
