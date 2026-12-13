@@ -14,14 +14,17 @@ defmodule Cadence.Reads.SpacecraftDetail do
   Statuses: `ready | blocker | caution | not_set_up`.
   """
 
-  alias Cadence.Comms.{GroundStationStore, RoutingRule}
+  alias Cadence.Management.Comms.{GroundStationStore, RoutingRule}
+  alias Cadence.Management.{SourceEndpoints, Spacecraft}
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.SpacecraftTypes.SpacecraftType
+  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Reads.{FleetStatus, OperationalState, SpacecraftMetadata}
-  alias Cadence.{SourceEndpoints, Spacecraft, SpacecraftType}
 
   @spec load(binary(), binary(), binary()) :: {:ok, map()} | {:error, :spacecraft_not_found}
   def load(organization_id, mission_id, spacecraft_id) do
     with {:ok, %Spacecraft{} = craft} <-
-           Cadence.SpacecraftStore.fetch_spacecraft(organization_id, mission_id, spacecraft_id) do
+           SpacecraftStore.fetch_spacecraft(organization_id, mission_id, spacecraft_id) do
       rules =
         organization_id
         |> OperationalState.list_routing_rules(mission_id)
@@ -33,7 +36,7 @@ defmodule Cadence.Reads.SpacecraftDetail do
       {:ok,
        %{
          spacecraft: craft,
-         profiles: Cadence.SpacecraftTypeStore.list_spacecraft_types(organization_id, mission_id),
+         profiles: SpacecraftTypeStore.list_spacecraft_types(organization_id, mission_id),
          routing_rules: rules,
          transports: OperationalState.list_transports(organization_id, mission_id),
          stations: GroundStationStore.list_ground_stations(organization_id, mission_id),

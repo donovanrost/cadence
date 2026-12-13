@@ -7,11 +7,11 @@ defmodule Cadence.Reads.ProfileDirectory do
   """
 
   alias Cadence.Management.Catalog
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft.SpacecraftStore.Overrides
+  alias Cadence.Management.SpacecraftTypes.SpacecraftType
+  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Reads.{CatalogCompositions, CatalogRollout}
-  alias Cadence.SpacecraftStore
-  alias Cadence.SpacecraftStore.Overrides
-  alias Cadence.SpacecraftType
-  alias Cadence.SpacecraftTypeStore
 
   @protocol_labels %{
     tm: "CCSDS TM",

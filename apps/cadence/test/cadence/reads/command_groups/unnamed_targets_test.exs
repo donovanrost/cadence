@@ -10,10 +10,11 @@ defmodule Cadence.Reads.CommandGroups.UnnamedTargetsTest do
   import Ecto.Query
 
   alias Cadence.Control.Commanding.GroupSubmission
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.SourceEndpoints.SourceEndpointRow
   alias Cadence.Platform.Repo
   alias Cadence.Reads.CommandGroups
   alias Cadence.Reads.CommandGroups.Page
-  alias Cadence.SourceEndpoints.SourceEndpointRow
 
   @crafts 120
 
@@ -22,7 +23,7 @@ defmodule Cadence.Reads.CommandGroups.UnnamedTargetsTest do
   end
 
   defp unname!(craft, name) do
-    id = Cadence.SourceEndpoints.managed_source_endpoint_id(craft)
+    id = SourceEndpoints.managed_source_endpoint_id(craft)
 
     Repo.update_all(from(e in SourceEndpointRow, where: e.source_endpoint_id == ^id),
       set: [display_name: name]

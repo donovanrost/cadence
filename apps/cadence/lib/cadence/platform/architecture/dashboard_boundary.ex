@@ -31,8 +31,8 @@ defmodule Cadence.Platform.Architecture.DashboardBoundary do
     "lib/cadence/contacts.ex",
     "lib/cadence/platform/operational_events.ex",
     "lib/cadence/platform/repo.ex",
-    "lib/cadence/source_endpoints.ex",
-    "lib/cadence/spacecraft_store.ex",
+    "lib/cadence/management/source_endpoints.ex",
+    "lib/cadence/management/spacecraft/spacecraft_store.ex",
     "lib/cadence/data/telemetry/storage.ex",
     "lib/cadence/data/telemetry/storage/observation_identity_states.ex"
   ]

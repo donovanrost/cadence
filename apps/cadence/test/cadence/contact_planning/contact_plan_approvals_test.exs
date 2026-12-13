@@ -1,6 +1,7 @@
 defmodule Cadence.ContactPlanning.ContactPlanApprovalsTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
 
@@ -17,8 +18,8 @@ defmodule Cadence.ContactPlanning.ContactPlanApprovalsTest do
   alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Management.Contacts.Store.{ContactPlanApprovalRow, ContactPlanVersionRow}
   alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Persistence.JsonDocument
-  alias Cadence.Spacecraft
 
   @organization_id "org-contact-plan-approvals"
   @mission_id "mission-contact-plan-approvals"
@@ -30,7 +31,7 @@ defmodule Cadence.ContactPlanning.ContactPlanApprovalsTest do
       persist_mission_scope(@organization_id, @mission_id)
 
     assert {:ok, _spacecraft} =
-             Cadence.SpacecraftStore.persist_spacecraft(
+             SpacecraftStore.persist_spacecraft(
                @organization_id,
                Spacecraft.new(%{
                  spacecraft_id: @spacecraft_id,

@@ -2,8 +2,8 @@ defmodule Cadence.Data.Runtime.PartitionOwner.RuntimeRecords do
   @moduledoc false
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Capabilities.{ExecutionContext, ExecutionResult}
   alias Cadence.Capability.Dispatch.CapabilityInstance
+  alias Cadence.Data.Capabilities.{ExecutionContext, ExecutionResult}
   alias Cadence.Data.Runtime.{ManagedActionRequest, ManagedCapabilityRecord, ManagedTimerEvent}
   alias Cadence.Protocol.PacketRecord
 

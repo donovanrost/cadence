@@ -4,6 +4,7 @@ defmodule Cadence.CommandingDispatcherTest do
   import Ecto.Query
 
   alias Cadence.Management.Catalog
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
@@ -12,10 +13,10 @@ defmodule Cadence.CommandingDispatcherTest do
   alias Cadence.Control.ContactFactConsumer
   alias Cadence.Data.Runtime.TransportRecords.TransportActionRequestRow
   alias Cadence.Management.Catalog.Artifact
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.Repo
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
 
   @organization_id "org-dispatcher"
   @mission_id "mission-dispatcher"
@@ -318,7 +319,7 @@ defmodule Cadence.CommandingDispatcherTest do
       })
 
     assert {:ok, _spacecraft} =
-             Cadence.SpacecraftStore.persist_spacecraft(
+             SpacecraftStore.persist_spacecraft(
                dispatcher_scope.organization_id,
                spacecraft
              )

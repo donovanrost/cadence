@@ -7,9 +7,10 @@ defmodule Cadence.ContactPlanExecutionFixtures do
   import ExUnit.Assertions
   import Cadence.DataCase, only: [persist_mission_scope: 2]
 
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.Transports
 
-  alias Cadence.Comms.Transport
+  alias Cadence.Management.Comms.Transport
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
 
@@ -26,7 +27,7 @@ defmodule Cadence.ContactPlanExecutionFixtures do
   alias Cadence.Contacts.{PathTemplate, ProviderBooking}
   alias Cadence.GroundNetworks
   alias Cadence.GroundNetworks.MissionProvider
-  alias Cadence.Spacecraft
+  alias Cadence.Management.Spacecraft
   alias Cadence.TestSupport.FakeProviderClient
 
   @now ~U[2026-07-16 20:00:00.000000Z]
@@ -42,7 +43,7 @@ defmodule Cadence.ContactPlanExecutionFixtures do
     %{organization: organization} = persist_mission_scope(organization_id, mission_id)
 
     assert {:ok, _spacecraft} =
-             Cadence.SpacecraftStore.persist_spacecraft(
+             SpacecraftStore.persist_spacecraft(
                organization_id,
                Spacecraft.new(%{
                  spacecraft_id: spacecraft_id,

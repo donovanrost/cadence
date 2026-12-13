@@ -4,8 +4,9 @@ defmodule Cadence.ProcessTelemetryIngressTest do
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Data.Runtime
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Telemetry.PacketDefinition
 
   setup do
@@ -18,7 +19,7 @@ defmodule Cadence.ProcessTelemetryIngressTest do
         display_name: "SC Alpha"
       })
 
-    assert {:ok, _persisted_spacecraft} = Cadence.SpacecraftStore.persist_spacecraft(spacecraft)
+    assert {:ok, _persisted_spacecraft} = SpacecraftStore.persist_spacecraft(spacecraft)
 
     source_endpoint =
       SourceEndpoint.new(%{

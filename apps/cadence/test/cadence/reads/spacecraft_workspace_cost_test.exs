@@ -6,9 +6,9 @@ defmodule Cadence.Reads.SpacecraftWorkspaceCostTest do
   """
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Applications.SpacecraftConfiguration.Drafts
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Catalog.SpacecraftConfigurationInput
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Management.Spacecraft.ConfigurationInput
   alias Cadence.Platform.Missions
   alias Cadence.Reads.CatalogSystems
   alias Cadence.Reads.Spacecraft.Configuration
@@ -67,7 +67,7 @@ defmodule Cadence.Reads.SpacecraftWorkspaceCostTest do
     current = Drafts.snapshot(mission, craft)
 
     document =
-      Map.merge(SpacecraftConfigurationInput.empty(), %{
+      Map.merge(ConfigurationInput.empty(), %{
         "catalog_revision_id" => revision.catalog_revision_id,
         "handled_apids" => apids
       })

@@ -9,6 +9,7 @@ defmodule Cadence.Control.Commanding.GroupDecisionTest do
   alias Cadence.Commanding.RequestDigest
   alias Cadence.Control.Commanding.{GroupDecision, GroupSubmission}
   alias Cadence.Management.Commanding.ApprovedCommand
+  alias Cadence.Management.SourceEndpoints
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity
 
@@ -32,10 +33,7 @@ defmodule Cadence.Control.Commanding.GroupDecisionTest do
   defp members(c), do: GroupStore.members(c.org, c.mission, c.group.command_group_id)
 
   defp excluded_endpoints(_c),
-    do:
-      Enum.sort(
-        for i <- [1, 3], do: Cadence.SourceEndpoints.managed_source_endpoint_id("sc-#{i}")
-      )
+    do: Enum.sort(for i <- [1, 3], do: SourceEndpoints.managed_source_endpoint_id("sc-#{i}"))
 
   defp queue_count(c),
     do: Repo.aggregate(from(q in CommandQueueEntryRow, where: q.mission_id == ^c.mission), :count)

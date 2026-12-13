@@ -6,7 +6,7 @@ defmodule Cadence.Control.ConfigurationApids do
   APIDs". It governs only spacecraft whose profile sets their catalog (#65). At apply, the
   spacecraft's configuration follows the effective list, nil expanded to the effective catalog's
   APIDs (`CatalogApids.effective/2`). Nothing changes unseen: the spacecraft kinds' HOLDs
-  (`Cadence.Spacecraft.ConfigKinds.ApidCompatibility`) show every change and refuse strays.
+  (`Cadence.Management.Spacecraft.ConfigKinds.ApidCompatibility`) show every change and refuse strays.
 
   Pure: the generation builder supplies effective profile values, running entries and catalog
   APIDs.

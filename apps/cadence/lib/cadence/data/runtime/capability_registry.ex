@@ -6,9 +6,9 @@ defmodule Cadence.Data.Runtime.CapabilityRegistry do
 
   use GenServer
 
-  alias Cadence.Capabilities.{ExecutionContext, ExecutionResult}
-  alias Cadence.Capabilities.Registry, as: StaticRegistry
   alias Cadence.Capability.Descriptor
+  alias Cadence.Data.Capabilities.{ExecutionContext, ExecutionResult}
+  alias Cadence.Data.Capabilities.Registry, as: StaticRegistry
   alias Cadence.Data.Runtime.ActivationContext
 
   @type state :: %{

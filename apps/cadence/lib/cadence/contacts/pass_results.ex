@@ -14,7 +14,6 @@ defmodule Cadence.Contacts.PassResults do
 
   require Logger
 
-  alias Cadence.Comms.StationAvailability
   alias Cadence.Contacts
   alias Cadence.Contacts.PassResults.{Outcome, Row}
   alias Cadence.Contacts.ProviderClients.Registry
@@ -22,6 +21,7 @@ defmodule Cadence.Contacts.PassResults do
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.GroundNetworks
   alias Cadence.GroundNetworks.{CredentialResolver, MissionProviders}
+  alias Cadence.Management.Comms.StationAvailability
   alias Cadence.Platform.{PassReviewSettings, ScopedReadUpdates}
   alias Cadence.Platform.Repo
 

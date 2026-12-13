@@ -17,8 +17,8 @@ defmodule CadenceWeb.Console.ElementSetController do
   use CadenceWeb, :controller
 
   alias Cadence.GroundNetworks.ElementSets
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Auth.Policy
-  alias Cadence.SpacecraftStore
   alias CadenceWeb.Console.{ElementSetJSON, Problem}
   alias CadenceWeb.ControlPlaneAccess
 

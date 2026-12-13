@@ -5,10 +5,10 @@ defmodule Cadence.Contacts.JournalDiskAttentionTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Comms.StationRefs
   alias Cadence.Contacts.{ContactStore, IngressBackpressureAttention, RealizedContact}
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.IngressBackpressureMonitor, as: Monitor
+  alias Cadence.Management.Comms.StationRefs
   alias Cadence.Reads.ActionQueue.{AttentionItems, Item}
 
   defmodule FakeJournal do

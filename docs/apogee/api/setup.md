@@ -635,7 +635,7 @@ Rules (v1), by area:
 
 ## `GET /api/v1/missions/:mission_id/profiles/:profile_id`
 
-Profile detail with **schema-driven sections** (`Cadence.SpacecraftType.Schema`, profile-routing
+Profile detail with **schema-driven sections** (`Cadence.Management.SpacecraftTypes.SpacecraftType.Schema`, profile-routing
 §3), so the form is generated from the server. Refetch on `invalidate` with `spacecraft` or
 `configuration`.
 
@@ -1385,7 +1385,7 @@ Responses carry `cache-control: no-store`.
 ## Comms reads (G1, T1, T2)
 
 Stations (G1) also carry `suggested_code` (U25): a stem of the name, de-duplicated against the
-mission's set codes (`Cadence.Comms.StationCode.suggest/2`). It's present only when `code` is
+mission's set codes (`Cadence.Management.Comms.StationCode.suggest/2`). It's present only when `code` is
 `null`, and the server never stores it; show it as a suggestion the operator confirms.
 
 ### `GET /missions/:mission_id/data-sources` (D1)

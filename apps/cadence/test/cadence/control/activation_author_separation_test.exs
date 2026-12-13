@@ -8,26 +8,21 @@ defmodule Cadence.Control.ActivationAuthorSeparationTest do
   """
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Applications.SpacecraftConfiguration.{
-    Active,
-    Assignments,
-    Authors,
-    Drafts,
-    Review
-  }
+  alias Cadence.Control.SpacecraftConfiguration.{Active, Authors, Review}
+  alias Cadence.Management.Applications.SpacecraftConfiguration.{Assignments, Drafts}
 
   alias Cadence.Platform.Missions
 
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Management.Activations
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Catalog.ConfigurationReviews
   alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.Platform.Repo
-  alias Cadence.SpacecraftStore.SpacecraftRow
 
   setup do
     org = "org-author-sep-#{System.unique_integer([:positive])}"
@@ -162,7 +157,7 @@ defmodule Cadence.Control.ActivationAuthorSeparationTest do
       ids
       |> Enum.map(fn id ->
         row =
-          Assignments.new(c.mission, id, version, SpacecraftConfigurationInput.empty(), by, %{})
+          Assignments.new(c.mission, id, version, ConfigurationInput.empty(), by, %{})
 
         %{row | configuration_revision_id: "#{id}-v#{version}", application_basis: "x"}
       end)
@@ -355,7 +350,7 @@ defmodule Cadence.Control.ActivationAuthorSeparationTest do
     current = Drafts.snapshot(c.mission, craft)
 
     document =
-      SpacecraftConfigurationInput.empty()
+      ConfigurationInput.empty()
       |> Map.merge(%{
         "catalog_revision_id" => c.catalog,
         "telemetry_enabled" => true,

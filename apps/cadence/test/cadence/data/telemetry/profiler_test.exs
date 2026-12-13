@@ -6,8 +6,9 @@ defmodule Cadence.Data.Telemetry.ProfilerTest do
   alias Cadence.Data.Telemetry.Profiler
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.Governance
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Telemetry.PacketDefinition
 
   test "captures resolve, runtime, persistence, and query stats for active ingress" do
@@ -35,7 +36,7 @@ defmodule Cadence.Data.Telemetry.ProfilerTest do
         display_name: "SC Profile"
       })
 
-    assert {:ok, _spacecraft} = Cadence.SpacecraftStore.persist_spacecraft(spacecraft)
+    assert {:ok, _spacecraft} = SpacecraftStore.persist_spacecraft(spacecraft)
 
     source_endpoint =
       SourceEndpoint.new(%{

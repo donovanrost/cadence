@@ -1,12 +1,13 @@
 defmodule Cadence.Dev.ReflectOrbital.Configuration do
   @moduledoc "Imports and assigns the demo command and telemetry database to the Earendil fleet."
-  alias Cadence.Applications.SpacecraftConfiguration.Drafts
-  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Contacts.ProviderScheduling
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.{Actor, Artifact}
   alias Cadence.Management.MissionModels.TelemetryProjection
+  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Missions
 
   def prepare(scope, opts \\ []) do
@@ -16,7 +17,7 @@ defmodule Cadence.Dev.ReflectOrbital.Configuration do
     {:ok, telemetry} = TelemetryProjection.load(F.organization_id(), F.mission_id(), revision)
     apids = telemetry.packet_definitions |> Enum.map(& &1.apid) |> Enum.uniq() |> Enum.sort()
     10 = length(apids)
-    fleet = Cadence.SpacecraftStore.list_spacecraft(F.organization_id(), F.mission_id())
+    fleet = SpacecraftStore.list_spacecraft(F.organization_id(), F.mission_id())
     n = F.fleet_size()
     ^n = length(fleet)
 
@@ -32,7 +33,7 @@ defmodule Cadence.Dev.ReflectOrbital.Configuration do
 
       2 = length(routes)
       [_source_endpoint_id] = routes |> Enum.map(& &1.source_endpoint_id) |> Enum.uniq()
-      {:ok, profile} = Cadence.SpacecraftStore.fetch_pinned_profile(mission, craft)
+      {:ok, profile} = SpacecraftStore.fetch_pinned_profile(mission, craft)
       current = Drafts.snapshot(mission, craft)
 
       document = %{
@@ -40,7 +41,7 @@ defmodule Cadence.Dev.ReflectOrbital.Configuration do
         "telemetry_enabled" => true,
         "commanding_enabled" => true,
         "handled_apids" => apids,
-        "protocol" => SpacecraftConfigurationInput.from_profile(profile)
+        "protocol" => ConfigurationInput.from_profile(profile)
       }
 
       unless current.saved == document and not current.external_changes do

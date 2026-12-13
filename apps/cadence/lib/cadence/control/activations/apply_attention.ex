@@ -15,9 +15,9 @@ defmodule Cadence.Control.Activations.ApplyAttention do
   alias Cadence.Control.Activations.{ActivationExecutionRow, Description, ExecutionLock, Resume}
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Activations.Directory
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo
-  alias Cadence.SpacecraftStore
 
   @source "activation_apply"
   @resolved_window_s 60

@@ -21,7 +21,7 @@ defmodule Cadence.Management.ConfigKinds.Transport do
 
   @behaviour Cadence.Platform.ConfigKind
 
-  alias Cadence.Comms.{
+  alias Cadence.Management.Comms.{
     GroundStationStore,
     ListenClaims,
     ListenerChoice,

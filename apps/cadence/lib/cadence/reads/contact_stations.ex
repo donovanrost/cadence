@@ -6,7 +6,7 @@ defmodule Cadence.Reads.ContactStations do
   frame. `nil` when the contact names no transport or its station has no code.
   """
 
-  alias Cadence.Comms.{StationRefs, TransportStore}
+  alias Cadence.Management.Comms.{StationRefs, TransportStore}
 
   @doc "The station column for `intervals`, in their order."
   @spec column(binary(), binary(), [map()]) :: [binary() | nil]

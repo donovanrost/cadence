@@ -15,7 +15,7 @@ defmodule Cadence.Reads.Dashboards.BindingSummary do
   """
 
   alias Cadence.Dashboards.{Document, Documents, Placement, WidgetDef}
-  alias Cadence.SpacecraftStore
+  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   @fleet_widgets ~w(cadence.constellation_health constellation_health)
 

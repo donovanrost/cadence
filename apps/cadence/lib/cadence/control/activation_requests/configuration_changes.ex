@@ -17,10 +17,11 @@ defmodule Cadence.Control.ActivationRequests.ConfigurationChanges do
   carries it; once decided it's nil (after an apply, what runs IS the reviewed content). The switches are never rows
   (change sets own them, DECISIONS #109); `telemetry_enabled` is the value it will run with.
   """
-  alias Cadence.Applications.SpacecraftConfiguration.{Active, Drafts}
+  alias Cadence.Control.SpacecraftConfiguration.Active
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.ConfigurationReviews
-  alias Cadence.SpacecraftStore
+  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   @page 100
   @protocol ~w(downlink uplink frame_size secondary_header_length insert_zone_length ocf_length truncated_primary_header)

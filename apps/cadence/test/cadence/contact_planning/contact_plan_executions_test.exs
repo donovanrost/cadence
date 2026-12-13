@@ -3,10 +3,11 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutionsTest do
 
   import Ecto.Query
 
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.Transports
 
-  alias Cadence.Comms.Transport
   alias Cadence.ConfigurationFixtures
+  alias Cadence.Management.Comms.Transport
   alias Cadence.Platform.Accounts.{OrganizationMembership, User, UserRow}
   alias Cadence.Platform.Auth.Scope
 
@@ -30,7 +31,7 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutionsTest do
   alias Cadence.Contacts.{PathTemplate, ProviderBooking, ProviderReservations}
   alias Cadence.GroundNetworks
   alias Cadence.GroundNetworks.{MissionProvider, ProviderError}
-  alias Cadence.Spacecraft
+  alias Cadence.Management.Spacecraft
   alias Cadence.TestSupport.FakeProviderClient
 
   @now ~U[2026-07-16 20:00:00.000000Z]
@@ -44,7 +45,7 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutionsTest do
     %{organization: organization} = persist_mission_scope(organization_id, mission_id)
 
     assert {:ok, _spacecraft} =
-             Cadence.SpacecraftStore.persist_spacecraft(
+             SpacecraftStore.persist_spacecraft(
                organization_id,
                Spacecraft.new(%{
                  spacecraft_id: spacecraft_id,

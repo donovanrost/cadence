@@ -2,15 +2,16 @@ defmodule Cadence.Configuration.ApidGenerationTest do
   @moduledoc "Handled APIDs as a profile/override field (L22): nil = all of the catalog's APIDs."
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Applications.SpacecraftConfiguration.{Drafts, Review}
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.CompositionFixtures
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Configuration
+  alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.Activations
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.Spacecraft.ConfigurationInput
   alias Cadence.Platform.Missions
 
   @two_apids """
@@ -53,7 +54,7 @@ defmodule Cadence.Configuration.ApidGenerationTest do
     Application.put_env(
       :cadence,
       :configuration_kinds,
-      Enum.uniq(kinds ++ [Cadence.Spacecraft.ConfigKinds.ApidCompatibility])
+      Enum.uniq(kinds ++ [Cadence.Management.Spacecraft.ConfigKinds.ApidCompatibility])
     )
 
     Application.put_env(:cadence, :catalog_apids, Cadence.Management.MissionModels.CatalogApids)
@@ -209,7 +210,7 @@ defmodule Cadence.Configuration.ApidGenerationTest do
     current = Drafts.snapshot(mission, craft)
 
     document =
-      Map.merge(SpacecraftConfigurationInput.empty(), %{
+      Map.merge(ConfigurationInput.empty(), %{
         "catalog_revision_id" => catalog,
         "telemetry_enabled" => true,
         "commanding_enabled" => true,

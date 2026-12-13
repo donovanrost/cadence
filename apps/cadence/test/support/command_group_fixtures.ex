@@ -3,19 +3,22 @@ defmodule Cadence.CommandGroupFixtures do
 
   alias Cadence.Activations.ActiveBindingSetRow
   alias Cadence.Catalog.MissionModel.Layer
-  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.CommandAuthoringFixtures
   alias Cadence.Commanding.Groups.Validation
   alias Cadence.CommandReviewFixtures
-  alias Cadence.Comms.Transport
   alias Cadence.Contacts.ProviderReservation
   alias Cadence.Control.{AuthoredVersions, ModelWithdrawal}
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.ExactCommandAuthoringFixtures
   alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.Comms.Transport
   alias Cadence.Management.Configuration.{ChangeSetStore, Ledger}
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.Compositions
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.Transports
   alias Cadence.MissionModelApproval
 
@@ -47,9 +50,9 @@ defmodule Cadence.CommandGroupFixtures do
         id = "#{prefix}-#{i}"
 
         {:ok, _} =
-          Cadence.SpacecraftStore.persist_spacecraft(
+          SpacecraftStore.persist_spacecraft(
             c.org,
-            Cadence.Spacecraft.new(%{
+            Spacecraft.new(%{
               spacecraft_id: id,
               organization_id: c.org,
               mission_id: c.mission,
@@ -58,7 +61,7 @@ defmodule Cadence.CommandGroupFixtures do
           )
 
         CommandAuthoringFixtures.target!(c.org, c.mission, %{
-          source_endpoint_id: Cadence.SourceEndpoints.managed_source_endpoint_id(id),
+          source_endpoint_id: SourceEndpoints.managed_source_endpoint_id(id),
           spacecraft_id: id,
           display_name: "SC-#{i}"
         })
@@ -91,12 +94,12 @@ defmodule Cadence.CommandGroupFixtures do
            "catalog_revision_id" => "cat-1",
            "commanding_enabled" => true,
            "document" =>
-             Map.merge(SpacecraftConfigurationInput.empty(), %{
+             Map.merge(ConfigurationInput.empty(), %{
                "catalog_revision_id" => "cat-1",
                "commanding_enabled" => true
              }),
            "mission_model" => Map.get(manifests, id, metadata["mission_model"]),
-           "source_endpoint_ids" => [Cadence.SourceEndpoints.managed_source_endpoint_id(id)],
+           "source_endpoint_ids" => [SourceEndpoints.managed_source_endpoint_id(id)],
            "telemetry_capability_ids" => []
          }}
       end)
@@ -352,13 +355,13 @@ defmodule Cadence.CommandGroupFixtures do
       %{
         title: "Load shed",
         # The operator's explicit endpoint (an audited override); route-based resolution is
-        # covered by Cadence.Comms.UplinkResolutionTest.
+        # covered by Cadence.Management.Comms.UplinkResolutionTest.
         targets:
           Enum.map(
             spacecraft_ids,
             &%{
               spacecraft_id: &1,
-              source_endpoint_id: Cadence.SourceEndpoints.managed_source_endpoint_id(&1)
+              source_endpoint_id: SourceEndpoints.managed_source_endpoint_id(&1)
             }
           ),
         commands: commands,

@@ -12,6 +12,7 @@ defmodule Cadence.Reads.PassOverlapOptionTest do
   alias Cadence.Contacts
   alias Cadence.Contacts.{Path, PathTemplate, ProviderBinding, ProviderProfile, ScheduledContact}
   alias Cadence.Control.Commanding.GroupSubmission
+  alias Cadence.Management.SourceEndpoints
   alias Cadence.Reads.{CommandPreflight, Passes, PassUplink}
 
   @tables ~r/contact_(provider_profiles|path_templates|transport_profiles)/
@@ -61,7 +62,7 @@ defmodule Cadence.Reads.PassOverlapOptionTest do
           path_id: "path-" <> suffix,
           direction: :downlink,
           selection_role: :selected,
-          source_endpoint_ref: Cadence.SourceEndpoints.managed_source_endpoint_id(craft),
+          source_endpoint_ref: SourceEndpoints.managed_source_endpoint_id(craft),
           provider_profile_refs: [
             %{"provider_profile_id" => profile.provider_profile_id, "version" => profile.version}
           ]

@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.ListenClaimsAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Comms.{Transport, TransportStore}
+  alias Cadence.Management.Comms.{Transport, TransportStore}
   alias CadenceWeb.TestFixtures
 
   @message "Another mission already listens on this host and port. Choose a different port."

@@ -11,7 +11,7 @@ defmodule Cadence.Control.SpacecraftOps do
     the current pin, leave both out.
   """
 
-  alias Cadence.SpacecraftTypeStore
+  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
 
   @switches ~w(commanding_enabled telemetry_enabled)
   @null "can't be null; leave it out to keep it unchanged"

@@ -6,7 +6,9 @@ defmodule Cadence.TestSupport.BindingFleet do
   """
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
-  alias Cadence.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Telemetry.PacketDefinition
 
   @apids [42, 43, 44]
@@ -18,9 +20,9 @@ defmodule Cadence.TestSupport.BindingFleet do
   def persist_endpoints!(org, mission, craft) do
     for n <- if(is_integer(craft), do: 1..craft, else: craft) do
       {:ok, _} =
-        Cadence.SpacecraftStore.persist_spacecraft(
+        SpacecraftStore.persist_spacecraft(
           org,
-          Cadence.Spacecraft.new(%{
+          Spacecraft.new(%{
             spacecraft_id: "sc-#{n}",
             organization_id: org,
             mission_id: mission,

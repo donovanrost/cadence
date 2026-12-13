@@ -2,6 +2,7 @@ defmodule Cadence.ContactPlanning.TargetedTemplatesTest do
   @moduledoc "CP3: templates that target a profile, a plane or a list (DECISIONS #37)."
   use Cadence.DataCase, async: false
 
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
 
@@ -12,7 +13,7 @@ defmodule Cadence.ContactPlanning.TargetedTemplatesTest do
     TemplateTargets
   }
 
-  alias Cadence.Spacecraft
+  alias Cadence.Management.Spacecraft
 
   @organization_id "org-targeted-templates"
   @mission_id "mission-targeted-templates"
@@ -30,7 +31,7 @@ defmodule Cadence.ContactPlanning.TargetedTemplatesTest do
           metadata: %{"plane" => plane}
         })
 
-      {:ok, _} = Cadence.SpacecraftStore.persist_spacecraft(@organization_id, craft)
+      {:ok, _} = SpacecraftStore.persist_spacecraft(@organization_id, craft)
     end
 
     %{scope: scope(organization)}
@@ -160,7 +161,7 @@ defmodule Cadence.ContactPlanning.TargetedTemplatesTest do
       for n <- 1..11 do
         id = "sc-fan-#{n}"
         craft = Spacecraft.new(%{spacecraft_id: id, mission_id: @mission_id, display_name: id})
-        {:ok, _} = Cadence.SpacecraftStore.persist_spacecraft(@organization_id, craft)
+        {:ok, _} = SpacecraftStore.persist_spacecraft(@organization_id, craft)
         id
       end
 
@@ -237,10 +238,10 @@ defmodule Cadence.ContactPlanning.TargetedTemplatesTest do
     {:ok, _} = materialize(c, template, @now)
 
     # sc-b moves to plane 2: the same version re-materializes and sc-b's future requirements go.
-    {:ok, craft} = Cadence.SpacecraftStore.fetch_spacecraft(@organization_id, @mission_id, "sc-b")
+    {:ok, craft} = SpacecraftStore.fetch_spacecraft(@organization_id, @mission_id, "sc-b")
 
     {:ok, _} =
-      Cadence.SpacecraftStore.update_spacecraft(@organization_id, %{
+      SpacecraftStore.update_spacecraft(@organization_id, %{
         craft
         | metadata: %{"plane" => 2}
       })

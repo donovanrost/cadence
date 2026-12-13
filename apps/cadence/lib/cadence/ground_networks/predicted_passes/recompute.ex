@@ -23,11 +23,11 @@ defmodule Cadence.GroundNetworks.PredictedPasses.Recompute do
   has already passed, runs `:full` instead.
   """
 
-  alias Cadence.Comms.GroundStationStore
   alias Cadence.GroundNetworks.ElementSets
   alias Cadence.GroundNetworks.PredictedPasses.{Basis, Compute, Settings, Store}
+  alias Cadence.Management.Comms.GroundStationStore
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Repo
-  alias Cadence.SpacecraftStore
 
   @prune_after_days 7
 

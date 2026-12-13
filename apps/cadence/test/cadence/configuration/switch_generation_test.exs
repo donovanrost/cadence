@@ -2,21 +2,22 @@ defmodule Cadence.Configuration.SwitchGenerationTest do
   @moduledoc "Commanding and telemetry switches as change-set fields (L22)."
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Applications.{ApplicationInstallations, ConsoleContext}
-  alias Cadence.Applications.SpacecraftConfiguration.{CatalogAuthority, Drafts, Review}
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Control.SpacecraftConfiguration.Review
+  alias Cadence.Management.Applications.{ApplicationInstallations, ConsoleContext}
+  alias Cadence.Management.Applications.SpacecraftConfiguration.{CatalogAuthority, Drafts}
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Platform.Missions
 
-  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Management.Catalog.{ChangeSetSpacecraft, FleetSnapshot, RequestSpacecraft}
+  alias Cadence.Management.Spacecraft.ConfigurationInput
 
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.{Configuration, ConfigurationSwitches}
   alias Cadence.Management.Activations
   alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.Spacecraft.ConfigKinds.Spacecraft, as: SpacecraftKind
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Persistence.JsonDocument
-  alias Cadence.Spacecraft.ConfigKinds.Spacecraft, as: SpacecraftKind
-  alias Cadence.SpacecraftStore
 
   setup do
     org = "org-switch-gen-#{System.unique_integer([:positive])}"
@@ -237,7 +238,7 @@ defmodule Cadence.Configuration.SwitchGenerationTest do
   end
 
   test "an edit that doesn't move a switch doesn't take it over" do
-    sc = %Cadence.Spacecraft{
+    sc = %Cadence.Management.Spacecraft{
       spacecraft_id: "s",
       mission_id: "m",
       display_name: "S",
@@ -303,7 +304,7 @@ defmodule Cadence.Configuration.SwitchGenerationTest do
     current = Drafts.snapshot(mission, craft)
 
     document =
-      Map.merge(SpacecraftConfigurationInput.empty(), %{
+      Map.merge(ConfigurationInput.empty(), %{
         "catalog_revision_id" => catalog,
         "telemetry_enabled" => true,
         "commanding_enabled" => true,

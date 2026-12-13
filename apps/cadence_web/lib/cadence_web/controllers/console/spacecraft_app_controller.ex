@@ -8,9 +8,9 @@ defmodule CadenceWeb.Console.SpacecraftAppController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Applications.{ApplicationInstallations, ConsoleContext}
+  alias Cadence.Management.Applications.{ApplicationInstallations, ConsoleContext}
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.MissionApps
-  alias Cadence.SpacecraftStore
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def index(conn, %{"spacecraft_id" => spacecraft_id}) do

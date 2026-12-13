@@ -4,20 +4,20 @@ defmodule Cadence.Reads.Spacecraft.Configuration do
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Auth.Policy
 
-  alias Cadence.Applications.ConfigurationLock
-  alias Cadence.Applications.SpacecraftConfiguration.Active, as: ConfigurationActive
-  alias Cadence.Applications.SpacecraftConfiguration.CatalogAuthority
-  alias Cadence.Applications.SpacecraftConfiguration.Drafts, as: ConfigurationDrafts
-  alias Cadence.Catalog.SpacecraftConfigurationInput, as: ConfigurationInput
   alias Cadence.Control.Activations, as: ControlActivations
+  alias Cadence.Control.SpacecraftConfiguration.Active, as: ConfigurationActive
   alias Cadence.Control.WithdrawnPins
+  alias Cadence.Management.Applications.ConfigurationLock
+  alias Cadence.Management.Applications.SpacecraftConfiguration.CatalogAuthority
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts, as: ConfigurationDrafts
   alias Cadence.Management.Catalog.ConfigurationReviews
   alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.Spacecraft.ConfigurationInput, as: ConfigurationInput
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Reads.CatalogCompositions
   alias Cadence.Reads.CatalogSystems
   alias Cadence.Reads.Spacecraft.ConfigurationCatalogs
-  alias Cadence.SpacecraftStore
-  alias Cadence.SpacecraftTypeStore
 
   def load(scope, mission, id, section)
       when section in ["overview", "catalog", "communications", "changes"] do

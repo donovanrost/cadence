@@ -2,6 +2,8 @@ defmodule CadenceWeb.Console.TelemetryLatestAPITest do
   @moduledoc "Compose B2's Now column: latest values for a few points across many spacecraft."
   use CadenceWeb.ConnCase, async: false
 
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias CadenceWeb.{MissionReadModelFixtures, TestFixtures}
 
   setup do
@@ -62,9 +64,9 @@ defmodule CadenceWeb.Console.TelemetryLatestAPITest do
         id = "fleet-#{String.pad_leading(Integer.to_string(n), 4, "0")}"
 
         {:ok, _} =
-          Cadence.SpacecraftStore.persist_spacecraft(
+          SpacecraftStore.persist_spacecraft(
             org,
-            Cadence.Spacecraft.new(%{
+            Spacecraft.new(%{
               spacecraft_id: id,
               organization_id: org,
               mission_id: c.mission_id,

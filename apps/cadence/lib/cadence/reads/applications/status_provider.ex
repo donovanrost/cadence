@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.Applications.StatusProvider do
   @moduledoc "Read-side contract for a registered application status projection."
 
-  alias Cadence.Applications.ConsoleContext
+  alias Cadence.Management.Applications.ConsoleContext
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.AppStatus.Status
 

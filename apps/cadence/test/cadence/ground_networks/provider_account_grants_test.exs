@@ -1,11 +1,11 @@
 defmodule Cadence.GroundNetworks.ProviderAccountGrantsTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Comms.TransportStore
+  alias Cadence.Management.Comms.TransportStore
 
-  alias Cadence.Comms.Transport
   alias Cadence.Contacts.ProviderReservations
   alias Cadence.Control.Providers, as: ControlProviders
+  alias Cadence.Management.Comms.Transport
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
 

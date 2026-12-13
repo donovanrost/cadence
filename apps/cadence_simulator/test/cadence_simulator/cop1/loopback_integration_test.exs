@@ -5,15 +5,16 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
 
   alias Cadence.Data.Runtime
   alias Cadence.Management.Catalog
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.Commanding.CommandRequest
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact, TransportBinding}
   alias Cadence.Management.Catalog.Artifact
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
   alias Cadence.SessionTestSupport
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
   alias CadenceSimulator.COP1.LoopbackPeer
 
   @organization_id "org-sim-cop1"
@@ -198,7 +199,7 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
       })
 
     assert {:ok, _spacecraft} =
-             Cadence.SpacecraftStore.persist_spacecraft(@organization_id, spacecraft)
+             SpacecraftStore.persist_spacecraft(@organization_id, spacecraft)
 
     source_endpoint =
       SourceEndpoint.new(%{

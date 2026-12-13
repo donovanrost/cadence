@@ -8,8 +8,8 @@ defmodule Cadence.Configuration.ConfigInUseTest do
   import Cadence.ConfigurationFixtures
   import ExUnit.CaptureLog
 
-  alias Cadence.Comms.{ListenClaims, RoutingRule, RoutingRuleStore, TransportStore}
   alias Cadence.Contacts
+  alias Cadence.Management.Comms.{ListenClaims, RoutingRule, RoutingRuleStore, TransportStore}
 
   alias Cadence.Contacts.{
     ContactStartAttention,

@@ -10,16 +10,17 @@ defmodule Cadence.Contacts.ContactStartTest do
 
   @moduletag :ingest_journal_matrix
 
-  alias Cadence.Applications.TelemetryDecomFixtures
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Contacts
   alias Cadence.Contacts.{ContactStartAttention, ContactStore, ListenerOverlap, Scheduler}
   alias Cadence.Contacts.{Path, ProviderBinding, ScheduledContact}
   alias Cadence.Data.Runtime
+  alias Cadence.Management.Applications.TelemetryDecomFixtures
   alias Cadence.Management.Governance
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.PassListenerOverlap
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
 
   @frame_size 10
@@ -236,7 +237,7 @@ defmodule Cadence.Contacts.ContactStartTest do
         display_name: "SC start"
       })
 
-    {:ok, _} = Cadence.SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
+    {:ok, _} = SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
 
     {:ok, endpoint} =
       Cadence.SourceEndpointFixtures.persist(

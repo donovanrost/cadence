@@ -29,9 +29,9 @@ defmodule Cadence.Reads.PointConditions do
   alias Cadence.Data.Semantics.AlarmLevel
   alias Cadence.Data.Semantics.Observations
   alias Cadence.Data.Telemetry.{CurrentValueStore, SpacecraftReceipts}
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.{DurableReceiptCache, FleetStatus, MonitoredParameters, PointInfo}
   alias Cadence.Reads.PointCatalog
-  alias Cadence.SpacecraftStore
 
   @default_limit 100
   @max_limit 200

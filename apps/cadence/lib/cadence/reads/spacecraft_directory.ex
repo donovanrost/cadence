@@ -8,17 +8,17 @@ defmodule Cadence.Reads.SpacecraftDirectory do
   metadata until they become first-class fields. Callers authorize first.
   """
 
-  alias Cadence.Comms.RoutingRuleStore
   alias Cadence.Control.WithdrawnPins
+  alias Cadence.Management.Comms.RoutingRuleStore
   alias Cadence.Management.Configuration.ChangeSetStore
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore.Directory
+  alias Cadence.Management.Spacecraft.StagedScids
+  alias Cadence.Management.SpacecraftTypes.SpacecraftType
+  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Reads.FleetStatus
   alias Cadence.Reads.SpacecraftCursor
   alias Cadence.Reads.SpacecraftMetadata
-  alias Cadence.Spacecraft
-  alias Cadence.Spacecraft.StagedScids
-  alias Cadence.SpacecraftStore.Directory
-  alias Cadence.SpacecraftType
-  alias Cadence.SpacecraftTypeStore
 
   @default_limit 200
   @max_limit 500

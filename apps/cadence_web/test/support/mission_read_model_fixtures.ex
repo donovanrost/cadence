@@ -10,14 +10,15 @@ defmodule CadenceWeb.MissionReadModelFixtures do
   alias Cadence.Data.Limits.Definition, as: LimitDefinition
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.Governance
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Missions.Mission
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Organizations.Organization
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
   alias CadenceWeb.TestFixtures
   alias CCSDS.Core.SDUOctets
@@ -95,7 +96,7 @@ defmodule CadenceWeb.MissionReadModelFixtures do
       )
 
     assert {:ok, persisted} =
-             Cadence.SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
+             SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
 
     persisted
   end
@@ -210,7 +211,7 @@ defmodule CadenceWeb.MissionReadModelFixtures do
       })
 
     assert {:ok, _spacecraft} =
-             Cadence.SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
+             SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
 
     assert {:ok, _source_endpoint} =
              Cadence.SourceEndpointFixtures.persist(organization_id, source_endpoint)

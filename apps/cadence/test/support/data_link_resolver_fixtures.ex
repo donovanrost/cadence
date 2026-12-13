@@ -1,12 +1,13 @@
 defmodule Cadence.Dashboards.DataLinkResolverFixtures do
   alias Cadence.Management.Governance
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.Telemetry, as: TelemetryReads
   @moduledoc false
 
   import Cadence.DataCase, only: [persist_mission_scope: 2]
   import ExUnit.Assertions
 
-  alias Cadence.Comms.TransportStore
+  alias Cadence.Management.Comms.TransportStore
 
   alias Cadence.Capability.Dispatch.{
     BindingRule,
@@ -15,16 +16,16 @@ defmodule Cadence.Dashboards.DataLinkResolverFixtures do
     CapabilityInstance
   }
 
-  alias Cadence.Comms.Transport
   alias Cadence.Contacts.{Path, RealizedContact}
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.Catalog.Revision
+  alias Cadence.Management.Comms.Transport
 
   alias Cadence.Data.Runtime.{TransportActionRequest, TransportCapabilityRecord}
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Repo
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
 
   def persist_sample_scope!(suffix, value) do
@@ -280,7 +281,7 @@ defmodule Cadence.Dashboards.DataLinkResolverFixtures do
       })
 
     assert {:ok, _spacecraft} =
-             Cadence.SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
+             SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
 
     source_endpoint =
       SourceEndpoint.new(%{

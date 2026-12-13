@@ -4,7 +4,7 @@ defmodule Cadence.Contacts.ProviderReservationReconcilerTest do
   alias Cadence.Management.Transports
   alias Cadence.Platform.Repo
 
-  alias Cadence.Comms.Transport
+  alias Cadence.Management.Comms.Transport
 
   alias Cadence.Contacts.{
     PathTemplate,

@@ -1,10 +1,10 @@
 defmodule Cadence.ContactPlanning.FleetSearch do
   @moduledoc false
 
-  alias Cadence.Comms.StationAvailability
   alias Cadence.ContactPlanning.{FleetPlanningRuns, Planner}
   alias Cadence.Contacts.ProviderScheduling
   alias Cadence.Control.Providers.FleetOpportunitySearch
+  alias Cadence.Management.Comms.StationAvailability
   alias Cadence.Management.Contacts.PlanningResults
 
   @batch_size 250

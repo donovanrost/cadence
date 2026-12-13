@@ -14,12 +14,12 @@ defmodule Cadence.Control.ConfigurationSwitches do
   and the spacecraft records.
   """
 
-  alias Cadence.Applications.ApplicationInstallations
-  alias Cadence.Applications.SpacecraftConfiguration.Active
   alias Cadence.Commanding.RequestActivity
+  alias Cadence.Control.SpacecraftConfiguration.Active
+  alias Cadence.Management.Applications.ApplicationInstallations
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Missions
-  alias Cadence.SourceEndpoints
-  alias Cadence.SpacecraftStore
 
   @keys ~w(commanding_enabled telemetry_enabled)
 

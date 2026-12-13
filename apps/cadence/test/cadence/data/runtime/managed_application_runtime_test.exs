@@ -10,6 +10,8 @@ defmodule Cadence.Data.Runtime.ManagedApplicationRuntimeTest do
     CapabilityInstance
   }
 
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+
   alias Cadence.Management.Governance
 
   alias Cadence.Flight.Ingress.RawEvidence
@@ -21,8 +23,8 @@ defmodule Cadence.Data.Runtime.ManagedApplicationRuntimeTest do
   }
 
   alias Cadence.Data.Runtime
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
 
   setup do
@@ -273,7 +275,7 @@ defmodule Cadence.Data.Runtime.ManagedApplicationRuntimeTest do
         display_name: "SC Alpha"
       })
 
-    assert {:ok, _persisted_spacecraft} = Cadence.SpacecraftStore.persist_spacecraft(spacecraft)
+    assert {:ok, _persisted_spacecraft} = SpacecraftStore.persist_spacecraft(spacecraft)
 
     source_endpoint =
       SourceEndpoint.new(%{

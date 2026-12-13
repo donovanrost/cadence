@@ -12,8 +12,8 @@ defmodule Cadence.Reads.CommandPreflight do
 
   alias Cadence.Commanding
   alias Cadence.Commanding.Groups.{CommandGroup, GroupStore, Validation}
-  alias Cadence.Comms.UplinkResolution
   alias Cadence.Control.WithdrawnPins
+  alias Cadence.Management.Comms.UplinkResolution
   alias Cadence.Reads.{CommandGroups, CompositionActors, Passes}
   alias Cadence.Reads.CommandPreflight.{ResolvedArguments, VerifierGroups}
 

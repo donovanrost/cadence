@@ -24,10 +24,10 @@ defmodule Cadence.Control.Commanding.GroupSubmission do
   alias Cadence.Platform.Auth.Scope
 
   alias Cadence.Commanding.Groups.{Admission, CommandGroup, GroupStore, Validation}
-  alias Cadence.Comms.UplinkResolution
   alias Cadence.Control.Commanding.WithdrawnAtGo
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Management.Commanding.ApprovedCommand
+  alias Cadence.Management.Comms.UplinkResolution
   alias Cadence.Platform.ScopedReadUpdates
 
   @spec submit(Scope.t(), binary(), map(), keyword()) ::

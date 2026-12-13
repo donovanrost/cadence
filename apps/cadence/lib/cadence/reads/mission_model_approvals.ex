@@ -21,13 +21,13 @@ defmodule Cadence.Reads.MissionModelApprovals do
     RevisionDecisions
   }
 
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.ActorRef
   alias Cadence.Platform.Accounts.MemberNames
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Reads.Catalog.RevisionBase
   alias Cadence.Reads.CommandGroups
   alias Cadence.Reads.MissionModelApprovals.CompositionKeys
-  alias Cadence.SpacecraftStore
 
   @spec list(Scope.t(), binary(), binary()) :: [map()]
   def list(%Scope{} = scope, mission_id, status) do

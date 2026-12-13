@@ -8,17 +8,17 @@ defmodule Cadence.Management.DataSources.PlatformBindings do
 
   import Ecto.Query
 
-  alias Cadence.Comms.StationRefs
   alias Cadence.Contacts.ProviderReservations
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
+  alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.DataSources
   alias Cadence.Management.DataSources.Store.DataBindingRow
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.MemberNames
   alias Cadence.Platform.Administration.PlatformEvents
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Repo
-  alias Cadence.SpacecraftStore
 
   @first_passes 3
   @max_reason 500

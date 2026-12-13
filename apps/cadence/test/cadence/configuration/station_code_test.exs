@@ -7,8 +7,8 @@ defmodule Cadence.Configuration.StationCodeTest do
 
   import Cadence.ConfigurationFixtures
 
-  alias Cadence.Comms.GroundStationStore
   alias Cadence.Control.Configuration
+  alias Cadence.Management.Comms.GroundStationStore
   alias Cadence.Reads.ConfigKindSchema
 
   setup do

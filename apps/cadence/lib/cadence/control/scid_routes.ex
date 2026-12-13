@@ -14,10 +14,10 @@ defmodule Cadence.Control.ScidRoutes do
   """
 
   alias Cadence.Boundary.Ids
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Protocol.ScidRoutes
-  alias Cadence.SourceEndpoints
-  alias Cadence.Spacecraft
-  alias Cadence.SpacecraftStore
 
   @spec build(binary(), binary(), binary()) :: ScidRoutes.t()
   def build(organization_id, mission_id, source_endpoint_id)

@@ -9,13 +9,15 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
   alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Data.Telemetry.Profiler
   alias Cadence.IngressBenchmark.{EphemeralIngressArchive, EphemeralProtocolRecordArchive}
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Missions.Mission
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Organizations.Organization
   alias Cadence.Platform.Repo
   alias Cadence.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
-  alias Cadence.Spacecraft
   alias CadenceSimulator.IngressBenchmark.{Manifest, Preflight}
 
   @manifest_path "/benchmark/config/run-manifest.yaml"
@@ -333,10 +335,10 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
       })
 
     {:ok, _spacecraft} =
-      Cadence.SpacecraftStore.persist_spacecraft(ids.organization_id, spacecraft)
+      SpacecraftStore.persist_spacecraft(ids.organization_id, spacecraft)
 
     {:ok, source_endpoint} =
-      Cadence.SourceEndpoints.create_source_endpoint(ids.organization_id, ids.mission_id, %{
+      SourceEndpoints.create_source_endpoint(ids.organization_id, ids.mission_id, %{
         spacecraft_id: ids.spacecraft_id,
         source_ref: "benchmark/tcp/downlink",
         display_name: "Ingress benchmark source"

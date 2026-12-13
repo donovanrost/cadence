@@ -3,11 +3,11 @@ defmodule Cadence.Contacts.ProviderBookingTest do
 
   alias Cadence.Management.Transports
 
-  alias Cadence.Comms.Transport
   alias Cadence.Contacts.PassReleaseAttention
   alias Cadence.Contacts.{PathTemplate, ProviderBooking, ProviderReservations}
   alias Cadence.GroundNetworks
   alias Cadence.GroundNetworks.{MissionProvider, ProviderError}
+  alias Cadence.Management.Comms.Transport
   alias Cadence.TestSupport.FakeProviderClient
 
   setup do

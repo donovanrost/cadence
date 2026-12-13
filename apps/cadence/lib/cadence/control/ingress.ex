@@ -7,7 +7,7 @@ defmodule Cadence.Control.Ingress do
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.Ingress, as: RuntimeIngress
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.SourceEndpoints
+  alias Cadence.Management.SourceEndpoints
 
   @spec process_and_persist(RawEvidence.t()) ::
           {:ok, Runtime.processing_result()} | {:error, term()}

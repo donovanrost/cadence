@@ -17,9 +17,9 @@ defmodule Cadence.GroundNetworks.PredictedPasses.Match do
   (the prediction state, the current element sets, the stations), never one per row.
   """
 
-  alias Cadence.Comms.GroundStationStore
   alias Cadence.GroundNetworks.ElementSets
   alias Cadence.GroundNetworks.PredictedPasses.{Basis, Store}
+  alias Cadence.Management.Comms.GroundStationStore
   alias Cadence.Platform.Repo
 
   @type window :: %{

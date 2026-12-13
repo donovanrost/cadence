@@ -6,6 +6,7 @@ defmodule Cadence.ContactPlanning.TemplateDayReviewTest do
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
 
@@ -16,10 +17,10 @@ defmodule Cadence.ContactPlanning.TemplateDayReviewTest do
   }
 
   alias Cadence.ContactPlanning.{RequirementListing, TemplateDayReview}
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.Platform.Repo
   alias Cadence.Reads.ContactPlanOverview.Demand
-  alias Cadence.Spacecraft
-  alias Cadence.SpacecraftStore.SpacecraftRow
 
   @org "org-template-day-review"
   @mission "mission-template-day-review"
@@ -30,7 +31,7 @@ defmodule Cadence.ContactPlanning.TemplateDayReviewTest do
     %{organization: organization} = persist_mission_scope(@org, @mission)
 
     {:ok, _} =
-      Cadence.SpacecraftStore.persist_spacecraft(
+      SpacecraftStore.persist_spacecraft(
         @org,
         Spacecraft.new(%{spacecraft_id: @spacecraft, mission_id: @mission, display_name: "Days"})
       )

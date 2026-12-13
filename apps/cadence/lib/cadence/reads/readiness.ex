@@ -9,14 +9,16 @@ defmodule Cadence.Reads.Readiness do
   authorizes first.
   """
 
-  alias Cadence.Applications.ApplicationInstallations
-  alias Cadence.Applications.SpacecraftConfiguration.{CatalogAuthority, Drafts}
-  alias Cadence.Applications.TelemetryDecom
+  alias Cadence.Management.Applications.ApplicationInstallations
+  alias Cadence.Management.Applications.SpacecraftConfiguration.{CatalogAuthority, Drafts}
+  alias Cadence.Management.Applications.TelemetryDecom
   alias Cadence.Management.Catalog
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Missions
 
-  alias Cadence.Comms.{
+  alias Cadence.Management.Comms.{
     FramingDrift,
     GroundStationStore,
     RoutingRuleStore,
@@ -24,10 +26,10 @@ defmodule Cadence.Reads.Readiness do
   }
 
   alias Cadence.DataSources.SourceHealthStatus
+  alias Cadence.Management.SourceEndpoints
   alias Cadence.Projections.DataSources.Health
   alias Cadence.Reads.PlanningSetup
   alias Cadence.Reads.Readiness.Rules
-  alias Cadence.SourceEndpoints
 
   @spec mission(Scope.t(), binary()) :: {:ok, map()} | {:error, term()}
   def mission(%Scope{organization_id: organization_id} = scope, mission_id)
@@ -77,8 +79,8 @@ defmodule Cadence.Reads.Readiness do
   end
 
   defp fleet(organization_id, mission_id, without_routing) do
-    summary = Cadence.SpacecraftStore.fleet_summary(organization_id, mission_id)
-    profiles = Cadence.SpacecraftTypeStore.list_spacecraft_types(organization_id, mission_id)
+    summary = SpacecraftStore.fleet_summary(organization_id, mission_id)
+    profiles = SpacecraftTypeStore.list_spacecraft_types(organization_id, mission_id)
     latest = Map.new(profiles, &{&1.spacecraft_type_id, &1.version})
 
     drifted =

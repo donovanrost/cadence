@@ -4,15 +4,15 @@ defmodule Cadence.Configuration.ConfigKindsTest do
   import Cadence.ConfigurationFixtures
   import Cadence.ReadyProviderFixtures
 
-  alias Cadence.Comms.{ListenClaims, TransportStore}
   alias Cadence.Control.Configuration
+  alias Cadence.Management.Comms.{ListenClaims, TransportStore}
   alias Cadence.Management.ConfigKinds.Transport, as: TransportConfigKind
+  alias Cadence.Management.Spacecraft.ConfigKinds.Spacecraft, as: SpacecraftKind
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft.SpacecraftStore.{Bulk, Overrides}
+  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Management.Transports
   alias Cadence.Platform.ConfigurationSettings
-  alias Cadence.Spacecraft.ConfigKinds.Spacecraft, as: SpacecraftKind
-  alias Cadence.SpacecraftStore
-  alias Cadence.SpacecraftStore.{Bulk, Overrides}
-  alias Cadence.SpacecraftTypeStore
 
   setup do
     on_exit(with_approval_required(false))

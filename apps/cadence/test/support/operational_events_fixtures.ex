@@ -10,6 +10,8 @@ defmodule Cadence.OperationalEventsFixtures do
     CapabilityInstance
   }
 
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+
   alias Cadence.Dashboards.Contracts.OperationalEvents, as: DashboardEvents
   alias Cadence.Data.Runtime.Contracts.ObservableOperationalEvents
   alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents
@@ -23,8 +25,8 @@ defmodule Cadence.OperationalEventsFixtures do
 
   alias Cadence.DataSources.Contracts.SourceStateEvents
   alias Cadence.DataSources.{SourceHealthEvent, SourceWatermarkEvent}
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
 
   def transport_capability_record(
@@ -399,7 +401,7 @@ defmodule Cadence.OperationalEventsFixtures do
       })
 
     assert {:ok, _spacecraft} =
-             Cadence.SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
+             SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
 
     source_endpoint =
       SourceEndpoint.new(%{

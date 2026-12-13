@@ -8,10 +8,12 @@ defmodule Cadence.Management.GovernanceTest do
     CapabilityInstance
   }
 
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+
   alias Cadence.Management.Governance
 
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
 
   @organization_id "org-alpha"
@@ -28,7 +30,7 @@ defmodule Cadence.Management.GovernanceTest do
       })
 
     assert {:ok, _persisted_spacecraft} =
-             Cadence.SpacecraftStore.persist_spacecraft(@organization_id, spacecraft)
+             SpacecraftStore.persist_spacecraft(@organization_id, spacecraft)
 
     source_endpoint =
       SourceEndpoint.new(%{

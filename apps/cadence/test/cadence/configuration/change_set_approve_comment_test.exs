@@ -10,16 +10,17 @@ defmodule Cadence.Configuration.ChangeSetApproveCommentTest do
 
   import Ecto.Query
 
-  alias Cadence.Applications.SpacecraftConfiguration.{Drafts, Review}
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Control.ActivationRequests.Rows
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Configuration
+  alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.Activations
   alias Cadence.Management.Activations.ActivationDecisionRow
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Configuration.{ReviewRow, Status}
   alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.Spacecraft.ConfigurationInput
   alias Cadence.Platform.Missions
 
   setup do
@@ -152,7 +153,7 @@ defmodule Cadence.Configuration.ChangeSetApproveCommentTest do
     current = Drafts.snapshot(mission, craft)
 
     document =
-      Map.merge(SpacecraftConfigurationInput.empty(), %{
+      Map.merge(ConfigurationInput.empty(), %{
         "catalog_revision_id" => catalog,
         "telemetry_enabled" => true,
         "commanding_enabled" => true,

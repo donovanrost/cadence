@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.AppController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Applications.{ApplicationInstallations, ConsoleContext}
+  alias Cadence.Management.Applications.{ApplicationInstallations, ConsoleContext}
   alias Cadence.Reads.MissionApps
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 

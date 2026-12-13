@@ -5,6 +5,8 @@ defmodule CadenceWeb.ContactPlanningFixtures do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Auth.Scope
 
   alias Cadence.ContactPlanning.{
@@ -57,13 +59,13 @@ defmodule CadenceWeb.ContactPlanningFixtures do
       })
 
     craft =
-      Cadence.Spacecraft.new(%{
+      Spacecraft.new(%{
         spacecraft_id: Keyword.get_lazy(opts, :spacecraft_id, fn -> Ids.new("spacecraft") end),
         mission_id: mission.mission_id,
         display_name: Keyword.get(opts, :display_name, "Plan craft")
       })
 
-    {:ok, _} = Cadence.SpacecraftStore.persist_spacecraft(org.organization_id, craft)
+    {:ok, _} = SpacecraftStore.persist_spacecraft(org.organization_id, craft)
 
     {:ok, requirement, version} =
       ContactRequirements.create(scope, mission.mission_id, %{

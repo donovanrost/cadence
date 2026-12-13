@@ -14,12 +14,12 @@ defmodule Cadence.Reads.CatalogRevisionSpacecraft do
     none.
   """
 
-  alias Cadence.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Control.Activations, as: ControlActivations
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.SpacecraftCursor
-  alias Cadence.SpacecraftStore
 
   @default_limit 200
   @max_limit 500

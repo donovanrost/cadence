@@ -1,9 +1,9 @@
 defmodule CadenceWeb.Console.SourceEndpointAPITest do
   use CadenceWeb.ConnCase, async: true
 
+  alias Cadence.Management.SourceEndpoints
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Organizations.Organization
-  alias Cadence.SourceEndpoints
   alias CadenceWeb.{MissionReadModelFixtures, TestFixtures}
 
   setup %{conn: conn} do

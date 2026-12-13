@@ -1,8 +1,8 @@
 defmodule Cadence.Reads.PassesTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Comms.GroundStation
   alias Cadence.Contacts.{ProviderReservation, ProviderReservations}
+  alias Cadence.Management.Comms.GroundStation
   alias Cadence.ProviderChangeFixtures
   alias Cadence.Reads.Passes
 
@@ -36,7 +36,7 @@ defmodule Cadence.Reads.PassesTest do
       reservations: reservations,
       stations: [station("gs-svalbard", "SVL", "Svalbard")],
       spacecraft: [
-        %Cadence.Spacecraft{
+        %Cadence.Management.Spacecraft{
           spacecraft_id: "sc1",
           mission_id: "m1",
           display_name: "SC-1",

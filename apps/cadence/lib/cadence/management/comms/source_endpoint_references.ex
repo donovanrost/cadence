@@ -4,7 +4,7 @@ defmodule Cadence.Management.Comms.SourceEndpointReferences do
   references used by other bounded contexts.
   """
 
-  alias Cadence.SourceEndpoints
+  alias Cadence.Management.SourceEndpoints
 
   @doc "Which of `refs` exist as the mission's source endpoints, in one read."
   @spec existing(binary(), [binary()]) :: MapSet.t(binary())

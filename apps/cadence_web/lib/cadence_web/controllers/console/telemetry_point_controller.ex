@@ -6,6 +6,7 @@ defmodule CadenceWeb.Console.TelemetryPointController do
 
   use CadenceWeb, :controller
 
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.PointSearch
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
@@ -38,7 +39,7 @@ defmodule CadenceWeb.Console.TelemetryPointController do
   defp spacecraft(_conn, ""), do: {:ok, nil}
 
   defp spacecraft(conn, id) when is_binary(id) do
-    case Cadence.SpacecraftStore.fetch_spacecraft(
+    case SpacecraftStore.fetch_spacecraft(
            conn.assigns.current_scope.organization_id,
            mission_id(conn),
            id

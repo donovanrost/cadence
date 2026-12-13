@@ -5,8 +5,8 @@ defmodule CadenceWeb.Console.CatalogRevisionSpacecraftAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Applications.SpacecraftConfiguration.Assignments
-  alias Cadence.Catalog.SpacecraftConfigurationInput
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Assignments
+  alias Cadence.Management.Spacecraft.ConfigurationInput
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -26,7 +26,7 @@ defmodule CadenceWeb.Console.CatalogRevisionSpacecraftAPITest do
 
     document =
       Map.put(
-        SpacecraftConfigurationInput.empty(),
+        ConfigurationInput.empty(),
         "catalog_revision_id",
         revision.catalog_revision_id
       )

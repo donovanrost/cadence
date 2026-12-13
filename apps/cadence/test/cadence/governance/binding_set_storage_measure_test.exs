@@ -16,12 +16,13 @@ defmodule Cadence.Governance.BindingSetStorageMeasureTest do
   @moduletag :scale
   @moduletag timeout: 1_800_000
 
-  alias Cadence.Applications.SpacecraftConfiguration.{Drafts, Review}
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Control.Activations, as: ControlActivations
+  alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.Activations
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.Spacecraft.ConfigurationInput
   alias Cadence.Platform.Missions
 
   @tables ~w(governed_binding_sets governed_capability_instances governed_binding_rules
@@ -152,7 +153,7 @@ defmodule Cadence.Governance.BindingSetStorageMeasureTest do
     current = Drafts.snapshot(mission, craft)
 
     document =
-      Map.merge(SpacecraftConfigurationInput.empty(), %{
+      Map.merge(ConfigurationInput.empty(), %{
         "catalog_revision_id" => revision.catalog_revision_id,
         "telemetry_enabled" => true,
         "commanding_enabled" => commanding,

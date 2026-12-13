@@ -13,18 +13,20 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
   import Ecto.Query
   import ExUnit.CaptureLog
 
-  alias Cadence.Applications.SpacecraftConfiguration.{Drafts, Review}
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.CompositionFixtures
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Configuration
   alias Cadence.Control.MissionRuntime, as: ControlMissionRuntime
+  alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow}
   alias Cadence.Data.Runtime
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.Activations
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Missions
   alias Cadence.Platform.ReplayId
 
@@ -143,7 +145,7 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
   # #1078 E1b-1: the partition checks each frame's SCID against its endpoint's craft's, with no pass
   # metadata naming it, and counts what it refuses.
   test "a frame whose SCID is not its endpoint's craft's is refused and counted", c do
-    {:ok, _} = Cadence.SpacecraftStore.update_spacecraft(c.org, %{c.craft | scid: 11})
+    {:ok, _} = SpacecraftStore.update_spacecraft(c.org, %{c.craft | scid: 11})
     handler = {__MODULE__, make_ref()}
     parent = self()
 
@@ -190,14 +192,14 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
     on_exit(fn -> Application.put_env(:cadence, :scid_routes, previous) end)
 
     # The craft is registered with the wrong SCID: its (correct) frames are refused.
-    {:ok, wrong} = Cadence.SpacecraftStore.update_spacecraft(c.org, %{c.craft | scid: 7})
+    {:ok, wrong} = SpacecraftStore.update_spacecraft(c.org, %{c.craft | scid: 7})
     first = frames(mode: 50, aux: 0, sequence: 1)
     refused = ingest!(evidence(c, first, 0))
     refute transition?(refused, :critical)
     assert [] = refused.packet_records
 
     # The SCID is corrected: no activation, no restart.
-    {:ok, _fixed} = Cadence.SpacecraftStore.update_spacecraft(c.org, %{wrong | scid: 11})
+    {:ok, _fixed} = SpacecraftStore.update_spacecraft(c.org, %{wrong | scid: 11})
     second = frames(mode: 50, aux: 0, sequence: 2)
 
     assert transition?(ingest!(evidence(c, second, byte_size(first))), :critical)
@@ -793,7 +795,7 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
     current = Drafts.snapshot(c.mission, c.craft)
 
     document =
-      Map.merge(SpacecraftConfigurationInput.empty(), %{
+      Map.merge(ConfigurationInput.empty(), %{
         "catalog_revision_id" => catalog,
         "handled_apids" => [42]
       })

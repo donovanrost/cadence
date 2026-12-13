@@ -5,7 +5,7 @@ defmodule Cadence.Reads.SpacecraftSwitches do
   when the mission has no active configuration for it.
   """
 
-  alias Cadence.Applications.SpacecraftConfiguration.Active, as: ConfigurationActive
+  alias Cadence.Control.SpacecraftConfiguration.Active, as: ConfigurationActive
 
   @spec running(map(), binary()) :: %{
           commanding_enabled: boolean() | nil,

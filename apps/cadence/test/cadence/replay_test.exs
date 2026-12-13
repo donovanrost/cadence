@@ -1,6 +1,7 @@
 defmodule Cadence.ReplayTest do
   alias Cadence.Data.Runtime
   alias Cadence.Management.Governance
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Platform.OperationalEvents
 
@@ -40,8 +41,8 @@ defmodule Cadence.ReplayTest do
     ReplayTelemetrySampleRow
   }
 
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
 
   setup do
@@ -619,7 +620,7 @@ defmodule Cadence.ReplayTest do
         display_name: "SC " <> mission_id
       })
 
-    assert {:ok, _persisted_spacecraft} = Cadence.SpacecraftStore.persist_spacecraft(spacecraft)
+    assert {:ok, _persisted_spacecraft} = SpacecraftStore.persist_spacecraft(spacecraft)
 
     source_endpoint =
       SourceEndpoint.new(%{

@@ -7,9 +7,9 @@ defmodule Cadence.Contacts.SingleBookings.Search do
   (DECISIONS #78), so the console disables it with the reason.
   """
 
-  alias Cadence.Comms.StationRefs
   alias Cadence.Contacts.{ProviderScheduling, ScheduleCommands, SingleBookings, UplinkLegs}
-  alias Cadence.SpacecraftStore
+  alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   @max_window_s 7 * 86_400
   # A16b (user ruling): how far ahead a search may reach, server-set.

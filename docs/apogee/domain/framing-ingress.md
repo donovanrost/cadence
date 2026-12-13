@@ -82,7 +82,7 @@ wait behind a flag until fe-setup's review page shows the HOLD?
   `"framing_authority" => "profile"` and an explicit `"framing"` map. Only change-set generations
   write those. Legacy entries carry neither, so their decode is unchanged. Source runtime bases
   now allow 8,000 sources; the old cap was 1,000 and would have broken fleets past it.
-- **(2) built** (`8f798dde`): `Cadence.Comms.FramingDrift.audit/2`,
+- **(2) built** (`8f798dde`): `Cadence.Management.Comms.FramingDrift.audit/2`,
   `mix cadence.config.framing_drift`, and readiness finding `framing_drift` (caution, fix
   `{profile, id}`).
 - **(3) build plan, behind the per-mission flag `cadence.configuration` →

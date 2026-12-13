@@ -6,7 +6,7 @@ defmodule Cadence.Reads.CatalogCompositionsTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Reads.CatalogCompositions
 
   setup do

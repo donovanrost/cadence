@@ -21,12 +21,13 @@ defmodule Cadence.Control.MonitoringGeneration do
   composition's current head.
   """
 
-  alias Cadence.Applications.SpacecraftConfiguration.{Active, Assignments, Review}
   alias Cadence.Control.{AuthoredVersions, ConfigurationGeneration}
+  alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Assignments
   alias Cadence.Management.Catalog.CompositionPins
   alias Cadence.Management.MissionModels.{AuthoredHead, AuthoredLayer, Compositions}
+  alias Cadence.Management.SourceEndpoints
   alias Cadence.Platform.Missions
-  alias Cadence.SourceEndpoints
 
   @spec build(map()) :: {:ok, nil | map()} | {:error, term()}
   def build(%{set: set} = input) do

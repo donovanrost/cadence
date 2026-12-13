@@ -7,20 +7,21 @@ defmodule Cadence.RelayMissionFixture do
   """
   import ExUnit.Assertions
 
-  alias Cadence.Applications.SpacecraftConfiguration.{Drafts, Review}
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.CompositionFixtures
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Configuration
   alias Cadence.Control.MissionRuntime, as: ControlMissionRuntime
+  alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.MissionCoordinator
   alias Cadence.Management.Activations
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Missions
-  alias Cadence.SourceEndpoints
-  alias Cadence.SpacecraftStore
 
   @limited_yaml """
   packets:
@@ -271,7 +272,7 @@ defmodule Cadence.RelayMissionFixture do
     end
 
     document =
-      Map.merge(SpacecraftConfigurationInput.empty(), %{
+      Map.merge(ConfigurationInput.empty(), %{
         "catalog_revision_id" => catalog,
         "handled_apids" => [42]
       })

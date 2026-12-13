@@ -51,7 +51,7 @@ Use the current examples as references:
 
 Every capability family implements:
 
-- [`Cadence.Capabilities.Family`](../../apps/cadence/lib/cadence/capabilities/family.ex)
+- [`Cadence.Data.Capabilities.Family`](../../apps/cadence/lib/cadence/capabilities/family.ex)
 
 That means providing:
 
@@ -106,7 +106,7 @@ your capability kind.
 
 Implement:
 
-- [`Cadence.Capabilities.ManagedApplication`](../../apps/cadence/lib/cadence/capabilities/managed_application.ex)
+- [`Cadence.Data.Capabilities.ManagedApplication`](../../apps/cadence/lib/cadence/capabilities/managed_application.ex)
 
 Callbacks:
 
@@ -121,7 +121,7 @@ These callbacks run inside partition-owned ordered execution.
 
 Implement:
 
-- [`Cadence.Capabilities.TransportExtension`](../../apps/cadence/lib/cadence/capabilities/transport_extension.ex)
+- [`Cadence.Data.Capabilities.TransportExtension`](../../apps/cadence/lib/cadence/capabilities/transport_extension.ex)
 
 Callbacks:
 
@@ -137,7 +137,7 @@ These callbacks run inside a transport runtime.
 
 Runtime callbacks receive:
 
-- [`Cadence.Capabilities.ExecutionContext`](../../apps/cadence/lib/cadence/capabilities/execution_context.ex)
+- [`Cadence.Data.Capabilities.ExecutionContext`](../../apps/cadence/lib/cadence/capabilities/execution_context.ex)
 
 That context carries:
 
@@ -163,7 +163,7 @@ That is important for:
 
 Capability callbacks should return:
 
-- [`Cadence.Capabilities.ExecutionResult`](../../apps/cadence/lib/cadence/capabilities/execution_result.ex)
+- [`Cadence.Data.Capabilities.ExecutionResult`](../../apps/cadence/lib/cadence/capabilities/execution_result.ex)
 
 That result contains:
 
@@ -191,7 +191,7 @@ Instead:
 
 Add the new family to:
 
-- [`Cadence.Capabilities.Registry`](../../apps/cadence/lib/cadence/capabilities/registry.ex)
+- [`Cadence.Data.Capabilities.Registry`](../../apps/cadence/lib/cadence/capabilities/registry.ex)
 
 If you skip this step, governance validation and runtime lookup will both fail
 with an unknown capability family error.
@@ -252,10 +252,10 @@ If it is a transport extension, inspect path and transport runtime snapshots.
 ## Checklist
 
 - correct kind chosen
-- `Cadence.Capabilities.Family` implemented
+- `Cadence.Data.Capabilities.Family` implemented
 - managed application or transport extension callbacks implemented
 - descriptor fields are honest
 - configuration validation is explicit
 - callback results use `ExecutionResult`
-- family added to `Cadence.Capabilities.Registry`
+- family added to `Cadence.Data.Capabilities.Registry`
 - tests cover config, callbacks, and snapshots

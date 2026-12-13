@@ -29,6 +29,7 @@ defmodule Cadence.Reads.ActionQueue do
   because there's no automatic retry (DECISIONS #69).
   """
 
+  alias Cadence.Management.SourceEndpoints
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.ActionQueue.{AlarmItems, AttentionItems, ChangeSetItems, ContactItems, Item}
 
@@ -86,7 +87,7 @@ defmodule Cadence.Reads.ActionQueue do
       alarms_truncated: truncated?,
       command_rows: commands.rows,
       target_spacecraft:
-        Cadence.SourceEndpoints.spacecraft_for_source_endpoints(
+        SourceEndpoints.spacecraft_for_source_endpoints(
           organization_id,
           mission_id,
           Enum.map(commands.rows, & &1.target)

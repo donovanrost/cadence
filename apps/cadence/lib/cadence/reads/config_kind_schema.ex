@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.ConfigKindSchema do
   @moduledoc """
   Editable-field schemas for change-set kinds, in the same field shape as
-  `Cadence.SpacecraftType.Schema` (`path, label, type, unit, enum, range,
+  `Cadence.Management.SpacecraftTypes.SpacecraftType.Schema` (`path, label, type, unit, enum, range,
   default, required, help, visible_when`), so console edit forms are generated.
 
   `ground_station` mirrors the kind's validation (name, code, provider,
@@ -11,7 +11,7 @@ defmodule Cadence.Reads.ConfigKindSchema do
   `tcp_socket`) under `configuration.*`, addressing the stored, normalized
   configuration document (e.g. `configuration.framing.mode`).
   `spacecraft_profile` (fe-setup, New profile) is the name plus the profile sections of
-  `Cadence.SpacecraftType.Schema` (framing, catalog), each field carrying its `section`; routing
+  `Cadence.Management.SpacecraftTypes.SpacecraftType.Schema` (framing, catalog), each field carrying its `section`; routing
   rules, applications and metadata have their own editors.
   `limit_definition` (#77 stage 2): `point_id` and `limit_set_name` (`create_only`), then
   `thresholds.{red_low, yellow_low, yellow_high, red_high}` (`type: :number`, each optional).
@@ -26,12 +26,19 @@ defmodule Cadence.Reads.ConfigKindSchema do
   """
 
   import Cadence.Platform.Params, only: [empty_string_to_nil: 1]
-  alias Cadence.Comms.{GroundStationStore, ListenerChoice, TransportKind, TransportStore}
   alias Cadence.Management.Catalog
+
+  alias Cadence.Management.Comms.{
+    GroundStationStore,
+    ListenerChoice,
+    TransportKind,
+    TransportStore
+  }
+
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.SpacecraftTypes.SpacecraftType.Schema, as: ProfileSchema
+  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Reads.ProfileDetail
-  alias Cadence.SpacecraftStore
-  alias Cadence.SpacecraftType.Schema, as: ProfileSchema
-  alias Cadence.SpacecraftTypeStore
 
   @synthetic_profile "spacecraft_configuration_profile_"
 

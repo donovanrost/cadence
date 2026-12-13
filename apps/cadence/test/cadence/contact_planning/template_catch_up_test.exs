@@ -8,9 +8,10 @@ defmodule Cadence.ContactPlanning.TemplateCatchUpTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.ContactPlanning.{ContactRequirements, ContactRequirementTemplates}
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
-  alias Cadence.Spacecraft
 
   @organization_id "org-template-catch-up"
   @mission_id "mission-template-catch-up"
@@ -24,7 +25,7 @@ defmodule Cadence.ContactPlanning.TemplateCatchUpTest do
     %{organization: organization} = persist_mission_scope(@organization_id, @mission_id)
 
     {:ok, _} =
-      Cadence.SpacecraftStore.persist_spacecraft(
+      SpacecraftStore.persist_spacecraft(
         @organization_id,
         Spacecraft.new(%{
           spacecraft_id: @spacecraft_id,

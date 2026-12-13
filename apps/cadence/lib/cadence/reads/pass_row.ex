@@ -7,9 +7,9 @@ defmodule Cadence.Reads.PassRow do
   (L15). Fields the controller or `Cadence.Reads.PassGeometry` fill start as `nil`.
   """
 
-  alias Cadence.Comms.StationRefs
   alias Cadence.Contacts.ProviderReservation
   alias Cadence.Control.Contacts
+  alias Cadence.Management.Comms.StationRefs
 
   @provider_booked [:confirmed, :active, :completed]
   @attestable [:pending, :unknown]

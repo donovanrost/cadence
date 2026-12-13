@@ -12,7 +12,7 @@ defmodule Cadence.Management.Configuration.Pipeline do
   """
 
   alias Cadence.Management.Configuration.{ActorNames, Document, Kinds, Ledger}
-  alias Cadence.SpacecraftTypeStore
+  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
 
   @type op :: %{
           required(:op_id) => String.t(),

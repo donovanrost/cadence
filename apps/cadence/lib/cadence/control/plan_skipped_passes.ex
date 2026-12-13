@@ -14,11 +14,11 @@ defmodule Cadence.Control.PlanSkippedPasses do
   times ISO-8601, so a stored (replayed) answer reads the same as a fresh one.
   """
 
-  alias Cadence.Comms.StationRefs
   alias Cadence.ContactPlanning.ContactPlanApprovals
   alias Cadence.ContactPlanning.ExpiredPasses
+  alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.Contacts, as: ManagementContacts
-  alias Cadence.SpacecraftStore
+  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   @max_items 5_000
 

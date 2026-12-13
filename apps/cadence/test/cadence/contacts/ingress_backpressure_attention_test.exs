@@ -2,12 +2,12 @@ defmodule Cadence.Contacts.IngressBackpressureAttentionTest do
   @moduledoc "The ingress_backpressure attention source (DECISIONS #83, ux U47)."
   use Cadence.DataCase, async: false
 
-  alias Cadence.Applications.TelemetryDecomFixtures
   alias Cadence.Contacts.IngressBackpressureAttention, as: BackpressureAttention
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.IngressBackpressureMonitor, as: BackpressureMonitor
   alias Cadence.Ingress.ReceiveBackpressure
   alias Cadence.IngressJournal.FileSystem, as: IngressJournal
+  alias Cadence.Management.Applications.TelemetryDecomFixtures
   alias Cadence.Reads.ActionQueue.AttentionItems
 
   setup do

@@ -1,20 +1,20 @@
 defmodule Cadence.Activations.SpacecraftConfiguration do
   @moduledoc "Atomically admits an exact reviewed spacecraft revision before recording its activation."
 
-  alias Cadence.Applications.ConfigurationLock
-  alias Cadence.Applications.SpacecraftConfiguration.Active, as: ConfigurationActive
-  alias Cadence.Applications.SpacecraftConfiguration.Drafts, as: ConfigurationDrafts
-  alias Cadence.Catalog.SpacecraftConfigurationInput, as: ConfigurationInput
+  alias Cadence.Control.SpacecraftConfiguration.Active, as: ConfigurationActive
+  alias Cadence.Management.Applications.ConfigurationLock
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts, as: ConfigurationDrafts
   alias Cadence.Management.Catalog.ChangeSetSpacecraft
   alias Cadence.Management.Catalog.ConfigurationReviews
   alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.AuthoredHead
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft.ConfigurationInput, as: ConfigurationInput
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.SpacecraftTypes.SpacecraftType
+  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Platform.Missions
-  alias Cadence.SourceEndpoints
-  alias Cadence.SpacecraftStore
-  alias Cadence.SpacecraftType
-  alias Cadence.SpacecraftTypeStore
 
   # A monitoring generation (ADR-020 P3 M2, #451): the set changed no craft's configuration. Every
   # craft it didn't move keeps exactly its active entry, and every one it moved differs only in

@@ -7,6 +7,7 @@ defmodule Cadence.CommandingTest do
 
   alias Cadence.Data.Runtime
   alias Cadence.Management.Catalog
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
@@ -40,11 +41,11 @@ defmodule Cadence.CommandingTest do
   alias Cadence.Data.Runtime.TransportRecords.TransportActionRequestRow
   alias Cadence.Data.Telemetry.Sample
   alias Cadence.Management.Commanding, as: ManagementCommanding
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.Repo
   alias Cadence.SessionTestSupport
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
 
   @organization_id "org-alpha"
   @mission_id "mission-alpha"
@@ -1090,7 +1091,7 @@ defmodule Cadence.CommandingTest do
   describe "#38 a command releases only over its target spacecraft's uplink" do
     setup %{source_endpoint: source_endpoint, command_model: command_model} do
       {:ok, _} =
-        Cadence.SpacecraftStore.persist_spacecraft(
+        SpacecraftStore.persist_spacecraft(
           @organization_id,
           Spacecraft.new(%{
             spacecraft_id: "spacecraft-bravo",
@@ -1567,7 +1568,7 @@ defmodule Cadence.CommandingTest do
       })
 
     assert {:ok, _spacecraft} =
-             Cadence.SpacecraftStore.persist_spacecraft(@organization_id, spacecraft)
+             SpacecraftStore.persist_spacecraft(@organization_id, spacecraft)
 
     source_endpoint =
       SourceEndpoint.new(%{

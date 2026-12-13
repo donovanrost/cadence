@@ -5,9 +5,9 @@ defmodule Cadence.Contacts.ProfileStore.ListenAllowlist do
   configured server material, and a valid allowlist when one is supplied.
   """
 
-  alias Cadence.Comms.ProviderDeliveryListenerRead
   alias Cadence.Contacts.ProviderProfile
   alias Cadence.Flight.Comms.PeerAddresses
+  alias Cadence.Management.Comms.ProviderDeliveryListenerRead
   alias Cadence.Platform.Secrets.ProviderDeliveryListenerIdentity, as: ServerIdentity
 
   @doc """

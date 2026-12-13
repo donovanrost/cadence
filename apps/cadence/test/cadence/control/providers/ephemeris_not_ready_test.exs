@@ -10,10 +10,10 @@ defmodule Cadence.Control.Providers.EphemerisNotReadyTest do
   import Cadence.EphemerisUploadFixtures
   import Ecto.Query
 
-  alias Cadence.Comms.{RoutingRule, RoutingRuleStore, Transport}
   alias Cadence.Control.Providers.EphemerisUploads
   alias Cadence.GroundNetworks.EphemerisStates
   alias Cadence.GroundNetworks.MissionProviders.ProviderRow, as: MissionProviderRow
+  alias Cadence.Management.Comms.{RoutingRule, RoutingRuleStore, Transport}
   alias Cadence.Management.Transports
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Repo

@@ -3,9 +3,9 @@ defmodule CadenceWeb.DashboardExplorationReadTest do
   alias Cadence.Contacts.ScheduledContact
   alias Cadence.Dashboards.{DocumentCodec, Documents, ResolutionContext}
   alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.Dashboards.{Exploration, ExplorationSampleSnapshot, Workspace}
-  alias Cadence.SourceEndpoints.SourceEndpoint
   alias CadenceWeb.TestFixtures
 
   setup do

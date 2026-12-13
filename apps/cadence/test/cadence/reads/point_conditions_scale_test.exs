@@ -14,11 +14,11 @@ defmodule Cadence.Reads.PointConditionsScaleTest do
   alias Cadence.Data.Semantics.Observations.LatestAlarmStateRow
   alias Cadence.Data.Telemetry.{CurrentValueStore, Sample}
   alias Cadence.Data.Telemetry.CurrentValueStore.ETS
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Reads.PointCatalog
   alias Cadence.Reads.{PointConditions, PointInfo}
-  alias Cadence.Spacecraft
-  alias Cadence.SpacecraftStore
 
   @org "org-pc-scale"
   @mission "mission-pc-scale"

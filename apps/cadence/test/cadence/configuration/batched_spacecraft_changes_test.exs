@@ -10,9 +10,9 @@ defmodule Cadence.Configuration.BatchedSpacecraftChangesTest do
   import Cadence.ConfigurationFixtures
 
   alias Cadence.Control.{Configuration, ConfigurationRollback}
-  alias Cadence.Spacecraft
-  alias Cadence.SpacecraftStore
-  alias Cadence.SpacecraftStore.Bulk
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft.SpacecraftStore.Bulk
 
   setup do
     on_exit(with_approval_required(false))

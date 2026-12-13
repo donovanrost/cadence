@@ -1,7 +1,7 @@
 defmodule Cadence.Control.Contacts do
   @moduledoc "Control-plane executor for exact realized Contact runtime handoffs."
 
-  alias Cadence.Comms.{ListenClaims, StationRefs}
+  alias Cadence.Management.Comms.{ListenClaims, StationRefs}
   alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.ContactPlanning.{
@@ -25,9 +25,9 @@ defmodule Cadence.Control.Contacts do
   alias Cadence.Data.Runtime.RealizedContactRuntimeSpec
   alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Management.Contacts.ApprovedContactPlan
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.ResolutionEvidence
-  alias Cadence.SourceEndpoints
-  alias Cadence.SpacecraftStore
 
   @doc "Reviews a scoped provider reservation before resolving its uncertain outcome."
   def review_provider_reservation_resolution(%Scope{} = scope, mission, id) do

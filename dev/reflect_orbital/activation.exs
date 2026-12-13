@@ -1,12 +1,15 @@
 defmodule Cadence.Dev.ReflectOrbital.Activation do
   @moduledoc "Activates and verifies the complete Earendil configuration through the governed APIs."
-  alias Cadence.Applications.SpacecraftConfiguration.{Active, Drafts, Review}
-  alias Cadence.Applications.TelemetryDecom
   alias Cadence.Contacts.ProviderScheduling
+  alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
   alias Cadence.Control.SpacecraftModelBindings
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
+  alias Cadence.Management.Applications.TelemetryDecom
   alias Cadence.Management.Catalog
   alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Missions
@@ -38,7 +41,7 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
         "catalog-earendil-command-telemetry"
       )
 
-    fleet = Cadence.SpacecraftStore.list_spacecraft(F.organization_id(), F.mission_id())
+    fleet = SpacecraftStore.list_spacecraft(F.organization_id(), F.mission_id())
 
     if length(fleet) != expected do
       raise "Earendil has #{length(fleet)} seeded spacecraft, expected #{expected}. " <>
@@ -171,7 +174,7 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
         F.mission_id(),
         fn activation ->
           Enum.each(fleet, fn craft ->
-            source = Cadence.SourceEndpoints.managed_source_endpoint_id(craft.spacecraft_id)
+            source = SourceEndpoints.managed_source_endpoint_id(craft.spacecraft_id)
 
             {:ok, config} =
               TelemetryDecom.fetch_config(
@@ -218,7 +221,7 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
     fleet
     |> Enum.with_index(1)
     |> Enum.each(fn {craft, index} ->
-      source = Cadence.SourceEndpoints.managed_source_endpoint_id(craft.spacecraft_id)
+      source = SourceEndpoints.managed_source_endpoint_id(craft.spacecraft_id)
 
       {:ok, %{routes: routes, findings: []}} =
         ProviderScheduling.list_ready_downlink_routes(

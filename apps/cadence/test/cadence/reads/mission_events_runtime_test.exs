@@ -3,6 +3,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
 
   alias Cadence.Data.Limits
   alias Cadence.Management.Governance
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Platform.Missions
 
@@ -17,13 +18,13 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
   alias Cadence.Data.Limits.Definition, as: LimitDefinition
   alias Cadence.Data.Runtime
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Repo
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
   alias Cadence.Reads.MissionEvents.MissionEventRow
   alias Cadence.Reads.MissionEvents.Projection
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
 
   setup do
@@ -354,7 +355,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
       })
 
     assert {:ok, _persisted_spacecraft} =
-             Cadence.SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
+             SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
 
     source_endpoint =
       SourceEndpoint.new(%{

@@ -13,7 +13,7 @@ defmodule Cadence.Management.Transports do
 
   alias Cadence.Platform.Auth.{Policy, Scope}
 
-  alias Cadence.Comms.{
+  alias Cadence.Management.Comms.{
     ListenerChoice,
     ProviderTransportBasis,
     Transport,

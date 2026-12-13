@@ -7,13 +7,14 @@ defmodule Cadence.Control.ActivationResumeTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Activations.GenerationReceipts
-  alias Cadence.Applications.SpacecraftConfiguration.{Drafts, Review}
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Activations.{ActivationExecutionRow, ApplyAttention, ExecutionLock}
+  alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.Activations
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.Spacecraft.ConfigurationInput
   alias Cadence.Platform.Missions
   alias Cadence.Platform.OperationalEvents.EventRow
 
@@ -226,7 +227,7 @@ defmodule Cadence.Control.ActivationResumeTest do
     current = Drafts.snapshot(c.mission, craft)
 
     document =
-      Map.merge(SpacecraftConfigurationInput.empty(), %{
+      Map.merge(ConfigurationInput.empty(), %{
         "catalog_revision_id" => c.revision.catalog_revision_id,
         "telemetry_enabled" => true,
         "commanding_enabled" => true,

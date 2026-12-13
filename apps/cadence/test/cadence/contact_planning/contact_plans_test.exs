@@ -4,10 +4,11 @@ defmodule Cadence.ContactPlanning.ContactPlansTest do
   alias Cadence.ContactPlanning.{ContactPlans, ContactRequirements, Planner}
   alias Cadence.Management.Contacts.Store.ContactPlanOpportunityRefRow
   alias Cadence.Management.Contacts.Store.ContactPlanRow
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
-  alias Cadence.Spacecraft
 
   @organization_id "org-contact-plans"
   @mission_id "mission-contact-plans"
@@ -19,7 +20,7 @@ defmodule Cadence.ContactPlanning.ContactPlansTest do
       persist_mission_scope(@organization_id, @mission_id)
 
     assert {:ok, _spacecraft} =
-             Cadence.SpacecraftStore.persist_spacecraft(
+             SpacecraftStore.persist_spacecraft(
                @organization_id,
                Spacecraft.new(%{
                  spacecraft_id: @spacecraft_id,
@@ -239,7 +240,7 @@ defmodule Cadence.ContactPlanning.ContactPlansTest do
       persist_mission_scope("org-contact-plans-foreign", "mission-contact-plans-foreign")
 
     assert {:ok, _spacecraft} =
-             Cadence.SpacecraftStore.persist_spacecraft(
+             SpacecraftStore.persist_spacecraft(
                foreign_organization.organization_id,
                Spacecraft.new(%{
                  spacecraft_id: "spacecraft-contact-plans-foreign",

@@ -15,9 +15,9 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
                       ])
 
   @public_composition_values MapSet.new([
-                               "lib/cadence/applications/settings_provider.ex",
-                               "lib/cadence/applications/settings_section_definition.ex",
-                               "lib/cadence/applications/registry.ex",
+                               "lib/cadence/management/applications/settings_provider.ex",
+                               "lib/cadence/management/applications/settings_section_definition.ex",
+                               "lib/cadence/management/applications/registry.ex",
                                "lib/cadence/extension_catalog.ex",
                                "lib/cadence/control/process_namespace.ex",
                                "lib/cadence/data/process_namespace.ex"
@@ -127,8 +127,8 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
     "lib/cadence/data/semantics/snapshot.ex" => :runtime,
     "lib/cadence/control/mission_model_promotion.ex" => :catalog,
     "lib/cadence/control/model_approval_gate.ex" => :catalog,
-    "lib/cadence/extensions/registry.ex" => :composition,
-    "lib/cadence/applications/registry.ex" => :composition,
+    "lib/cadence/management/extensions/registry.ex" => :composition,
+    "lib/cadence/management/applications/registry.ex" => :composition,
     "lib/cadence/data/process_namespace.ex" => :composition,
     "lib/cadence/data/runtime/supervisor.ex" => :composition,
     "lib/cadence/root_composition.ex" => :composition,
@@ -160,7 +160,7 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
     "lib/cadence/capability/dispatch/selector_scope.ex" => :catalog,
     "lib/cadence/capability/definition_registry.ex" => :catalog,
     "lib/cadence/capability/descriptor.ex" => :catalog,
-    "lib/cadence/capabilities/family.ex" => :catalog,
+    "lib/cadence/data/capabilities/family.ex" => :catalog,
     "lib/cadence/capability/transport_extensions/uplink_gateway/configuration.ex" => :catalog,
     "lib/cadence/capability/validation_context.ex" => :catalog,
     "lib/cadence/commanding/encoder.ex" => :runtime,
@@ -264,13 +264,13 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
       "lib/cadence/missions/",
       "lib/cadence/platform/organizations.ex",
       "lib/cadence/organizations/",
-      "lib/cadence/spacecraft.ex",
+      "lib/cadence/management/spacecraft.ex",
       "lib/cadence/spacecraft/",
-      "lib/cadence/spacecraft_store.ex",
+      "lib/cadence/management/spacecraft/spacecraft_store.ex",
       "lib/cadence/spacecraft_store/",
-      "lib/cadence/spacecraft_type.ex",
+      "lib/cadence/management/spacecraft_types/spacecraft_type.ex",
       "lib/cadence/spacecraft_type/",
-      "lib/cadence/spacecraft_type_store.ex",
+      "lib/cadence/management/spacecraft_types/spacecraft_type_store.ex",
       "lib/cadence/spacecraft_type_store/"
     ],
     catalog: [
@@ -289,7 +289,7 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
     ],
     comms: [
       "lib/cadence/comms/",
-      "lib/cadence/source_endpoints.ex",
+      "lib/cadence/management/source_endpoints.ex",
       "lib/cadence/source_endpoints/"
     ],
     ground_networks: [

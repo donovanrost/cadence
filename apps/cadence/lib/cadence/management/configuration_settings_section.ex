@@ -7,7 +7,7 @@ defmodule Cadence.Management.ConfigurationSettingsSection do
   depend on identity).
   """
 
-  @behaviour Cadence.Applications.SettingsProvider
+  @behaviour Cadence.Management.Applications.SettingsProvider
 
   alias Cadence.Platform.Auth.SettingsAccess
   alias Cadence.Platform.{ConfigurationSettings, ScopedSettings}

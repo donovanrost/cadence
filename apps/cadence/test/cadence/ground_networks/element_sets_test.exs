@@ -2,8 +2,8 @@ defmodule Cadence.GroundNetworks.ElementSetsTest do
   use Cadence.DataCase, async: true
 
   alias Cadence.GroundNetworks.{ElementSet, ElementSets}
+  alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.Platform.Repo
-  alias Cadence.SpacecraftStore.SpacecraftRow
 
   @actor %{"actor_kind" => "user", "user_id" => "user-element-sets"}
   @opts [actor: @actor, source: "manual"]

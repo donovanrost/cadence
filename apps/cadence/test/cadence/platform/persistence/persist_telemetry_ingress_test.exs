@@ -2,16 +2,17 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Data.Runtime.Persistence, as: RuntimePersistence
+  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Data.Telemetry.CurrentValueStore.Postgres.TelemetryLatestValueRow
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.EventBus
   alias Cadence.Protocol.RecordArchive.Postgres.PacketRecordRow
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
   alias Cadence.TestSupport.TelemetryPersistencePolicies
 
@@ -41,7 +42,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressTest do
         display_name: "SC Alpha"
       })
 
-    assert {:ok, _persisted_spacecraft} = Cadence.SpacecraftStore.persist_spacecraft(spacecraft)
+    assert {:ok, _persisted_spacecraft} = SpacecraftStore.persist_spacecraft(spacecraft)
 
     source_endpoint =
       SourceEndpoint.new(%{
@@ -243,7 +244,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressTest do
         display_name: "SC Batch"
       })
 
-    assert {:ok, _persisted_spacecraft} = Cadence.SpacecraftStore.persist_spacecraft(spacecraft)
+    assert {:ok, _persisted_spacecraft} = SpacecraftStore.persist_spacecraft(spacecraft)
 
     source_endpoint =
       SourceEndpoint.new(%{

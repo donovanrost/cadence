@@ -11,6 +11,7 @@ defmodule Cadence.Reads.CommandGroups.GoUnreleasedTest do
   alias Cadence.Commanding.CommandQueueEntryRow
   alias Cadence.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.GroupSubmission
+  alias Cadence.Management.SourceEndpoints
   alias Cadence.Reads.CommandGroups
 
   @craft 4
@@ -159,7 +160,7 @@ defmodule Cadence.Reads.CommandGroups.GoUnreleasedTest do
       c.org
       |> GroupStore.members(c.mission, group.command_group_id)
       |> Enum.filter(
-        &(&1.source_endpoint_ref == Cadence.SourceEndpoints.managed_source_endpoint_id(craft))
+        &(&1.source_endpoint_ref == SourceEndpoints.managed_source_endpoint_id(craft))
       )
       |> Enum.map(& &1.command_request_id)
 

@@ -13,6 +13,7 @@ defmodule Cadence.Control.UplinkReadinessTest do
   alias Cadence.Control.UplinkReadiness.{Attention, Groups}
   alias Cadence.Data.ProcessNamespace
   alias Cadence.GroundNetworks.ProviderAudit
+  alias Cadence.Management.SourceEndpoints
   alias Cadence.Platform.Persistence.JsonDocument
 
   defmodule FakeDriver do
@@ -410,7 +411,7 @@ defmodule Cadence.Control.UplinkReadinessTest do
       organization_id: c.org,
       mission_id: c.mission,
       scheduled_contact_id: reservation.scheduled_contact_id,
-      source_endpoint_refs: [Cadence.SourceEndpoints.managed_source_endpoint_id(c.sc)],
+      source_endpoint_refs: [SourceEndpoints.managed_source_endpoint_id(c.sc)],
       contact_intents: Enum.map(intents, &String.to_existing_atom/1),
       starts_at: reservation.starts_at,
       ends_at: reservation.ends_at,

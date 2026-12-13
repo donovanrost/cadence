@@ -3,9 +3,9 @@ defmodule Cadence.Management.Catalog.FleetSnapshotTest do
 
   import Cadence.ConfigurationFixtures
 
-  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Management.Catalog.FleetSnapshot.{EntryRow, MemberRow}
+  alias Cadence.Management.Spacecraft.ConfigurationInput
 
   setup do
     %{mission_id: mission} = configuration_mission("fleet")
@@ -91,7 +91,7 @@ defmodule Cadence.Management.Catalog.FleetSnapshotTest do
       commanding = rem(n, 2) == 1
 
       document =
-        Map.merge(SpacecraftConfigurationInput.empty(), %{
+        Map.merge(ConfigurationInput.empty(), %{
           "catalog_revision_id" => catalog,
           "commanding_enabled" => commanding
         })

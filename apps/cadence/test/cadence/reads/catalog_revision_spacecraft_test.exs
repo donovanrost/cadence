@@ -5,12 +5,13 @@ defmodule Cadence.Reads.CatalogRevisionSpacecraftTest do
   """
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Applications.SpacecraftConfiguration.{Assignments, Drafts, Review}
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Control.Activations, as: ControlActivations
+  alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.Activations
+  alias Cadence.Management.Applications.SpacecraftConfiguration.{Assignments, Drafts}
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.Spacecraft.ConfigurationInput
   alias Cadence.Platform.Missions
   alias Cadence.Reads.CatalogRevisionSpacecraft
 
@@ -143,7 +144,7 @@ defmodule Cadence.Reads.CatalogRevisionSpacecraftTest do
 
   defp assignment(c, spacecraft_id, catalog, version) do
     mission = %{organization_id: c.org, mission_id: c.mid}
-    document = Map.put(SpacecraftConfigurationInput.empty(), "catalog_revision_id", catalog)
+    document = Map.put(ConfigurationInput.empty(), "catalog_revision_id", catalog)
     row = Assignments.new(mission, spacecraft_id, version, document, "test", %{})
     %{row | application_basis: "basis"}
   end
@@ -154,7 +155,7 @@ defmodule Cadence.Reads.CatalogRevisionSpacecraftTest do
     current = Drafts.snapshot(mission, c.craft)
 
     document =
-      Map.merge(SpacecraftConfigurationInput.empty(), %{
+      Map.merge(ConfigurationInput.empty(), %{
         "catalog_revision_id" => c.catalog,
         "telemetry_enabled" => true,
         "commanding_enabled" => true,

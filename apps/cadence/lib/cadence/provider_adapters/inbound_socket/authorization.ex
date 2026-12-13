@@ -5,7 +5,7 @@ defmodule Cadence.ProviderAdapters.InboundSocket.Authorization do
   access from a handshake.
   """
 
-  alias Cadence.Comms.ProviderDeliveryListenerRead
+  alias Cadence.Management.Comms.ProviderDeliveryListenerRead
   alias Cadence.Platform.ScopedReadUpdates
 
   @events [:provider_delivery_credentials_changed, :configuration_changed, :providers_changed]

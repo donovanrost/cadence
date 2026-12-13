@@ -7,10 +7,10 @@ defmodule Cadence.Control.Activations.Approval do
   can change before the record: decidable, the preflight and the record run in one transaction
   under the locks in `Cadence.Management.Governance.ActivationLocks`' order.
   """
-  alias Cadence.Applications.ConfigurationLock
-  alias Cadence.Applications.SpacecraftConfiguration.Authors
   alias Cadence.Control.Activations.Preflight
+  alias Cadence.Control.SpacecraftConfiguration.Authors
   alias Cadence.Management.Activations, as: ManagementActivations
+  alias Cadence.Management.Applications.ConfigurationLock
   alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Management.Governance.Accountability
   alias Cadence.Management.Governance.ActivationPolicy

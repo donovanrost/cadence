@@ -19,7 +19,7 @@ A provider integration can touch three independent layers:
 | Layer | Responsibility | Main behavior |
 | --- | --- | --- |
 | Provider Client | Vendor control plane: capabilities, inventory, profiles, opportunities, Contacts, and recovery | `Cadence.Contacts.ProviderClient` |
-| Transport Kind | Durable mission setup and derivation of approved byte-moving configuration | `Cadence.Comms.TransportKind` |
+| Transport Kind | Durable mission setup and derivation of approved byte-moving configuration | `Cadence.Management.Comms.TransportKind` |
 | Runtime adapter | Path-local data-plane I/O after a Contact is realized | `Cadence.ProviderAdapters.Adapter` |
 
 Do not collapse these layers. A REST reservation API does not imply that
@@ -175,7 +175,7 @@ opportunity search.
 ## 7. Add a Transport Kind when the wire contract is new
 
 Transport Kind modules implement
-[`Cadence.Comms.TransportKind`](../../apps/cadence/lib/cadence/comms/transport_kind.ex)
+[`Cadence.Management.Comms.TransportKind`](../../apps/cadence/lib/cadence/comms/transport_kind.ex)
 and live under `apps/cadence/lib/cadence/comms/transport_kinds/`.
 
 They own:
@@ -187,11 +187,11 @@ They own:
   engine.
 
 Provider-managed derivation also needs an explicit, validated conversion from a
-synchronized Delivery Profile and dispatch from `Cadence.Comms.TransportStore`.
-The TCP reference is `Cadence.Comms.TransportKinds.TCPSocket.from_delivery_profile/1`.
+synchronized Delivery Profile and dispatch from `Cadence.Management.Comms.TransportStore`.
+The TCP reference is `Cadence.Management.Comms.TransportKinds.TCPSocket.from_delivery_profile/1`.
 
-Update the explicit registry and type allow lists in `Cadence.Comms.Transport`
-and `Cadence.Comms.TransportKind`. Provider-managed fields must render read-only;
+Update the explicit registry and type allow lists in `Cadence.Management.Comms.Transport`
+and `Cadence.Management.Comms.TransportKind`. Provider-managed fields must render read-only;
 direct-origin fields may render as inputs when operators genuinely own them.
 
 The internal `Cadence.Contacts.ProviderProfile` is execution evidence only. Do

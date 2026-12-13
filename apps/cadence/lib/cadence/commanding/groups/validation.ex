@@ -16,9 +16,9 @@ defmodule Cadence.Commanding.Groups.Validation do
   """
 
   alias Cadence.Commanding.{AuthoringIdentity, CommandPolicy, CommandRequest, RequestValidation}
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Platform.Repo
-  alias Cadence.SourceEndpoints
-  alias Cadence.SourceEndpoints.SourceEndpoint
 
   # A guard for one request and one transaction, not a product limit (#795). Preflight and submit
   # validate every member in one transaction, at about 0.2 ms (preflight) and 0.3 ms (submit) a

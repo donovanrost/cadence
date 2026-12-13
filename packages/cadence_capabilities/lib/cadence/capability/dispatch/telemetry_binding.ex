@@ -1,7 +1,7 @@
 defmodule Cadence.Capability.Dispatch.TelemetryBinding do
   @moduledoc """
   The ids telemetry decom gives a mission model revision's packet bindings. One owner for the
-  format: `Cadence.Applications.TelemetryDecom` builds its capability instances and binding rules
+  format: `Cadence.Management.Applications.TelemetryDecom` builds its capability instances and binding rules
   with it, and telemetry storage rebuilds a stored observation's `binding_rule_id` with it instead
   of storing it (DECISIONS #103), so the two can't drift apart.
 

@@ -8,14 +8,16 @@ defmodule Cadence.Data.Runtime.CFDPManagedApplicationRuntimeTest do
     CapabilityInstance
   }
 
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+
   alias Cadence.Management.Governance
 
   alias Cadence.CFDP.TransactionEvent
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.ManagedRecords.ManagedCapabilityRecordRow
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
   alias CCSDS.CFDP.Class1.Sender
   alias CCSDS.CFDP.Codec
 
@@ -172,7 +174,7 @@ defmodule Cadence.Data.Runtime.CFDPManagedApplicationRuntimeTest do
         display_name: "CFDP Spacecraft"
       })
 
-    assert {:ok, _spacecraft} = Cadence.SpacecraftStore.persist_spacecraft(spacecraft)
+    assert {:ok, _spacecraft} = SpacecraftStore.persist_spacecraft(spacecraft)
 
     source_endpoint =
       SourceEndpoint.new(%{

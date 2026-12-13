@@ -1,12 +1,12 @@
-defmodule Cadence.Spacecraft.ConfigKinds.ArchiveHoldsTest do
+defmodule Cadence.Management.Spacecraft.ConfigKinds.ArchiveHoldsTest do
   use Cadence.DataCase, async: false
 
   import Cadence.ConfigurationFixtures
 
   alias Cadence.Commanding.ReleaseTargetGuard
   alias Cadence.Control.{Configuration, SpacecraftTraffic}
-  alias Cadence.Spacecraft.ConfigKinds.ArchiveHolds
-  alias Cadence.SpacecraftStore
+  alias Cadence.Management.Spacecraft.ConfigKinds.ArchiveHolds
+  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   defmodule AheadTraffic do
     @moduledoc false

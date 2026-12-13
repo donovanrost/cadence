@@ -6,12 +6,12 @@ defmodule Cadence.Capability.Dispatch.TelemetryBindingTest do
   """
   use Cadence.DataCase, async: true
 
-  alias Cadence.Applications.TelemetryDecom
-  alias Cadence.Applications.TelemetryDecom.Config
-  alias Cadence.Applications.TelemetryDecomFixtures
   alias Cadence.Capability.Dispatch.TelemetryBinding
+  alias Cadence.Management.Applications.TelemetryDecom
+  alias Cadence.Management.Applications.TelemetryDecom.Config
+  alias Cadence.Management.Applications.TelemetryDecomFixtures
   alias Cadence.Management.Catalog
-  alias Cadence.SourceEndpoints
+  alias Cadence.Management.SourceEndpoints
 
   @organization_id "org-binding-id"
   @mission_id "mission-binding-id"

@@ -12,9 +12,9 @@ defmodule Cadence.Dashboards.Sources.ConstellationHealthAlarmsTest do
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Dashboards.Sources.OperationalObservables.ConstellationHealth
   alias Cadence.Management.Governance
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.MonitoringPlanFixtures
-  alias Cadence.Spacecraft
-  alias Cadence.SpacecraftStore
 
   @org "org-constellation-alarms"
 

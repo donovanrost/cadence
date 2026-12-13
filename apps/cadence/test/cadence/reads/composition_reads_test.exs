@@ -9,8 +9,8 @@ defmodule Cadence.Reads.CompositionReadsTest do
 
   import Ecto.Query
 
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Control.ModelApprovalGate
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.Actor
 

@@ -14,10 +14,10 @@ defmodule Cadence.Reads.PassContactFields do
   """
 
   alias Cadence.Commanding
-  alias Cadence.Comms.StationRefs
   alias Cadence.Contacts.{ContactAction, ListenerRefusalAttention, OpenContacts, PassContacts}
   alias Cadence.Contacts.UplinkPasses
   alias Cadence.Control.UplinkReadiness.Groups
+  alias Cadence.Management.Comms.StationRefs
   alias Cadence.Platform.Accounts.MemberNames
   alias Cadence.Reads.{PassBooking, PassIncompleteAtEnd, PassScidMismatch, PassTelemetryStored}
 

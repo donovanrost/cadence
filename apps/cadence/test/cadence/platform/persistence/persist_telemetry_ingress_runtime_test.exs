@@ -3,6 +3,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
 
   alias Cadence.Data.Runtime.Persistence, as: RuntimePersistence
   alias Cadence.Management.Governance
+  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Data.Telemetry.{CurrentValueStore, Storage}
@@ -11,14 +12,14 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
   alias Cadence.IngressArchive
   alias Cadence.IngressArchive.FileSystem, as: IngressArchiveFileSystem
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Protocol.RecordArchive
   alias Cadence.Protocol.RecordArchive.FileSystem, as: ProtocolRecordArchiveFileSystem
   alias Cadence.Protocol.RecordArchive.Postgres.{PacketRecordRow, TransferFrameRecordRow}
   alias Cadence.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation
@@ -44,7 +45,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
         display_name: "SC Archived Gap"
       })
 
-    assert {:ok, _persisted_spacecraft} = Cadence.SpacecraftStore.persist_spacecraft(spacecraft)
+    assert {:ok, _persisted_spacecraft} = SpacecraftStore.persist_spacecraft(spacecraft)
 
     source_endpoint =
       SourceEndpoint.new(%{
@@ -191,7 +192,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
       })
 
     assert {:ok, _persisted_spacecraft} =
-             Cadence.SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
+             SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
 
     source_endpoint =
       SourceEndpoint.new(%{
@@ -294,7 +295,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
         display_name: "SC TM"
       })
 
-    assert {:ok, _persisted_spacecraft} = Cadence.SpacecraftStore.persist_spacecraft(spacecraft)
+    assert {:ok, _persisted_spacecraft} = SpacecraftStore.persist_spacecraft(spacecraft)
 
     source_endpoint =
       SourceEndpoint.new(%{
@@ -403,7 +404,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
         display_name: "SC GAP"
       })
 
-    assert {:ok, _persisted_spacecraft} = Cadence.SpacecraftStore.persist_spacecraft(spacecraft)
+    assert {:ok, _persisted_spacecraft} = SpacecraftStore.persist_spacecraft(spacecraft)
 
     source_endpoint =
       SourceEndpoint.new(%{

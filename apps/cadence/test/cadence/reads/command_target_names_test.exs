@@ -2,9 +2,9 @@ defmodule Cadence.Reads.CommandTargetNamesTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.CommandReviewFixtures, as: Fixtures
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Reads.Commands
-  alias Cadence.SourceEndpoints
-  alias Cadence.SourceEndpoints.SourceEndpoint
 
   test "the command summary resolves scoped display names while retaining the exact target identity" do
     c = Fixtures.scope!()

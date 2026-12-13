@@ -7,11 +7,12 @@ defmodule Cadence.Data.Runtime.ProviderIngressObservabilityIntegrationTest do
   alias Cadence.Data.Runtime
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.Governance
+  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   alias Cadence.Data.Runtime.{IngressPersistenceProjector, ProviderIngressExecutor}
 
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
   alias Cadence.TestSupport.TelemetryPersistencePolicies
 
@@ -29,7 +30,7 @@ defmodule Cadence.Data.Runtime.ProviderIngressObservabilityIntegrationTest do
         display_name: "Provider ingress trace spacecraft"
       })
 
-    assert {:ok, _spacecraft} = Cadence.SpacecraftStore.persist_spacecraft(spacecraft)
+    assert {:ok, _spacecraft} = SpacecraftStore.persist_spacecraft(spacecraft)
 
     source_endpoint =
       SourceEndpoint.new(%{

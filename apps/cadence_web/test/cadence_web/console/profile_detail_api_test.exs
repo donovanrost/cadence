@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.ProfileDetailAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Applications.TelemetryDecomFixtures, as: CatalogFixtures
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: CatalogFixtures
   alias CadenceWeb.TestFixtures
 
   test "a profile with a catalog revision reads it with its number and label; without one, null" do

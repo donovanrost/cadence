@@ -1,10 +1,14 @@
-defmodule Cadence.Applications.TelemetryDecomFixtures do
+defmodule Cadence.Management.Applications.TelemetryDecomFixtures do
   @moduledoc false
 
   alias Cadence.ExtensionCatalog
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.Artifact
   alias Cadence.Management.MissionModels
+  alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.MissionModelApproval
   alias Cadence.Platform.Accounts.User
   alias Cadence.Platform.Auth.Scope
@@ -12,8 +16,6 @@ defmodule Cadence.Applications.TelemetryDecomFixtures do
   alias Cadence.Semantics
   alias Cadence.Semantics.MissionModelPlanDecoder
   alias Cadence.Semantics.{PlanDecoder, State, Update}
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
   alias Cadence.TestSupport.CatalogTestActor
 
   def setup_spacecraft!(organization_id, mission_id) do
@@ -70,7 +72,7 @@ defmodule Cadence.Applications.TelemetryDecomFixtures do
 
     # The craft's managed endpoint: where routed downlink lands, so what its telemetry binds (#1191).
     {:ok, endpoint} =
-      Cadence.SourceEndpoints.ensure_managed_source_endpoint(organization_id, spacecraft)
+      SourceEndpoints.ensure_managed_source_endpoint(organization_id, spacecraft)
 
     revision = persist_imported_revision!(organization_id, mission_id, opts)
     {spacecraft, revision, endpoint}
@@ -81,7 +83,7 @@ defmodule Cadence.Applications.TelemetryDecomFixtures do
 
     # The craft's managed endpoint: where routed downlink lands, so what its telemetry binds (#1191).
     {:ok, endpoint} =
-      Cadence.SourceEndpoints.ensure_managed_source_endpoint(organization_id, spacecraft)
+      SourceEndpoints.ensure_managed_source_endpoint(organization_id, spacecraft)
 
     revision = persist_qualified_revision!(organization_id, mission_id)
     {spacecraft, revision, endpoint}
@@ -94,7 +96,7 @@ defmodule Cadence.Applications.TelemetryDecomFixtures do
   """
   def change_set_switches!(organization_id, mission_id, spacecraft_id, document) do
     {:ok, _spacecraft} =
-      Cadence.SpacecraftStore.put_switches(organization_id, mission_id, spacecraft_id, %{
+      SpacecraftStore.put_switches(organization_id, mission_id, spacecraft_id, %{
         telemetry_enabled: document["telemetry_enabled"] == true,
         commanding_enabled: document["commanding_enabled"] == true
       })
@@ -109,7 +111,7 @@ defmodule Cadence.Applications.TelemetryDecomFixtures do
         display_name: Keyword.fetch!(opts, :display_name)
       })
 
-    {:ok, persisted} = Cadence.SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
+    {:ok, persisted} = SpacecraftStore.persist_spacecraft(organization_id, spacecraft)
     persisted
   end
 

@@ -9,13 +9,13 @@ defmodule Cadence.Configuration.CompositionPinsTest do
 
   import Ecto.Query
 
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.CompositionFixtures
   alias Cadence.Control.Configuration
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Configuration.OpRow
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.MissionModels.Compositions
-  alias Cadence.SpacecraftTypeStore
+  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
 
   setup do
     org = "org-pins-#{System.unique_integer([:positive])}"

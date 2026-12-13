@@ -6,6 +6,7 @@ defmodule Cadence.GroupReleaseFixtures do
 
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.Artifact
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Jobs
 
   alias Cadence.Boundary.Ids
@@ -13,9 +14,9 @@ defmodule Cadence.GroupReleaseFixtures do
   alias Cadence.Commanding.Groups.{CommandGroup, GroupStore}
   alias Cadence.CommandMemberFixtures
   alias Cadence.Contacts.{Path, RealizedContact, ScheduledContact, TransportBinding}
+  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
-  alias Cadence.SourceEndpoints.SourceEndpoint
-  alias Cadence.Spacecraft
 
   @org "org-group-release"
   @mission "mission-group-release"
@@ -79,7 +80,7 @@ defmodule Cadence.GroupReleaseFixtures do
     spacecraft_id = "spacecraft-" <> name
 
     {:ok, _} =
-      Cadence.SpacecraftStore.persist_spacecraft(
+      SpacecraftStore.persist_spacecraft(
         @org,
         Spacecraft.new(%{
           spacecraft_id: spacecraft_id,

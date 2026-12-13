@@ -10,6 +10,7 @@ defmodule Cadence.Reads.OpsCounts do
 
   alias Cadence.Control.Alarms
   alias Cadence.Control.Contacts
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Auth.Scope
 
   alias Cadence.Reads.{
@@ -35,7 +36,7 @@ defmodule Cadence.Reads.OpsCounts do
         commands(
           CommandCounts.load(organization_id, mission_id, scope.user && scope.user.user_id)
         ),
-      fleet: %{total: Cadence.SpacecraftStore.fleet_summary(organization_id, mission_id).total},
+      fleet: %{total: SpacecraftStore.fleet_summary(organization_id, mission_id).total},
       contacts:
         contacts(
           Contacts.contact_summary(

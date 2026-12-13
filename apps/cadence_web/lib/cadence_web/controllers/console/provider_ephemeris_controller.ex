@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.ProviderEphemerisController do
   use CadenceWeb, :controller
 
   alias Cadence.GroundNetworks.{EphemerisFindings, EphemerisReasons, MissionProviders}
-  alias Cadence.SpacecraftStore
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias CadenceWeb.Console.Problem
 
   # todo(authz): reads are open to the mission's console members, like the providers read.

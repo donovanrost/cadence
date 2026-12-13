@@ -11,10 +11,10 @@ defmodule Cadence.Contacts.ProviderScheduling.RoutePins do
   rule as `Cadence.GroundNetworks.EphemerisStates`' bound pairs.
   """
 
-  alias Cadence.Comms.TransportStore
   alias Cadence.Contacts.{LinkAssignmentStore, PathTemplateStore, ProfileStore}
   alias Cadence.GroundNetworks.{MissionProvider, MissionProviders, ProviderAccountGrants}
   alias Cadence.GroundNetworks.MissionProviders.Archived
+  alias Cadence.Management.Comms.TransportStore
 
   @doc "Loads the pins for `rules` (one batch per store, one archived-provider query)."
   @spec load(binary(), binary(), [struct()]) :: map()

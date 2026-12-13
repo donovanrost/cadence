@@ -7,16 +7,17 @@ defmodule Cadence.Control.MonitoringApplyTest do
   """
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Applications.SpacecraftConfiguration.{Active, Drafts, Review}
-  alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Configuration
+  alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
   alias Cadence.Management.Activations
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
+  alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Configuration.Status
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.{AuthoredHead, AuthoredLayer}
+  alias Cadence.Management.Spacecraft.ConfigurationInput
   alias Cadence.Platform.Missions
 
   setup do
@@ -249,7 +250,7 @@ defmodule Cadence.Control.MonitoringApplyTest do
     current = Drafts.snapshot(mission, c.craft)
 
     document =
-      Map.merge(SpacecraftConfigurationInput.empty(), %{
+      Map.merge(ConfigurationInput.empty(), %{
         "catalog_revision_id" => c.catalog,
         "telemetry_enabled" => true,
         "commanding_enabled" => true,

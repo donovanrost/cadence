@@ -3,9 +3,10 @@ defmodule Cadence.ContactPlanning.PlannerTest do
 
   alias Cadence.ContactPlanning.{ContactRequirements, Planner}
   alias Cadence.GroundNetworks.ProviderError
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
-  alias Cadence.Spacecraft
 
   @organization_id "org-contact-planner"
   @mission_id "mission-contact-planner"
@@ -17,7 +18,7 @@ defmodule Cadence.ContactPlanning.PlannerTest do
       persist_mission_scope(@organization_id, @mission_id)
 
     assert {:ok, _spacecraft} =
-             Cadence.SpacecraftStore.persist_spacecraft(
+             SpacecraftStore.persist_spacecraft(
                @organization_id,
                Spacecraft.new(%{
                  spacecraft_id: @spacecraft_id,

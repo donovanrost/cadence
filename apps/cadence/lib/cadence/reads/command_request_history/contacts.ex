@@ -5,10 +5,10 @@ defmodule Cadence.Reads.CommandRequestHistory.Contacts do
   contact" for a hand-started one. The station is its code when known.
   """
 
-  alias Cadence.Comms.StationRefs
   alias Cadence.Contacts
+  alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.WindowMoveEvents
-  alias Cadence.SpacecraftStore
 
   @spec load(binary(), binary(), [binary() | nil], binary() | nil) :: map()
   def load(org, mission, contact_ids, spacecraft_id) do

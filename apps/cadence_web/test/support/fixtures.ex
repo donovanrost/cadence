@@ -4,6 +4,8 @@ defmodule CadenceWeb.TestFixtures do
   import ExUnit.Assertions
 
   alias Cadence.Dashboards.Documents
+  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
@@ -19,9 +21,10 @@ defmodule CadenceWeb.TestFixtures do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Dashboards.{Document, Placement, PlacementEditor}
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.SpacecraftTypes.SpacecraftType
   alias Cadence.Platform.Missions.Mission
   alias Cadence.Platform.Organizations.Organization
-  alias Cadence.{Spacecraft, SpacecraftType}
 
   alias Cadence.Platform.Repo
   alias Cadence.TestSupport.CatalogTestActor
@@ -161,7 +164,7 @@ defmodule CadenceWeb.TestFixtures do
       })
 
     assert {:ok, persisted} =
-             Cadence.SpacecraftStore.persist_spacecraft(mission.organization_id, spacecraft)
+             SpacecraftStore.persist_spacecraft(mission.organization_id, spacecraft)
 
     persisted
   end
@@ -208,7 +211,7 @@ defmodule CadenceWeb.TestFixtures do
       })
 
     assert {:ok, persisted} =
-             Cadence.SpacecraftTypeStore.persist_spacecraft_type(mission.organization_id, profile)
+             SpacecraftTypeStore.persist_spacecraft_type(mission.organization_id, profile)
 
     persisted
   end
