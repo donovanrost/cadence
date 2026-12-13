@@ -14,8 +14,8 @@ defmodule Cadence.Reads.PlanHistory do
   At most #{200} versions and #{500} decisions (newest kept), `truncated` past either.
   """
 
-  alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Control.ContactPlanning
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Management.SkippedPasses
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Reads.{PlanApproval, RequirementLabels}
