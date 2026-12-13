@@ -1,4 +1,4 @@
-defmodule Cadence.Data.Telemetry.Storage.ObservationIdentityDecisionEvent do
+defmodule Cadence.Data.Telemetry.Contracts.ObservationIdentityDecisionEvent do
   @moduledoc """
   Append-only audit event for operator/system decisions on an observation identity.
 

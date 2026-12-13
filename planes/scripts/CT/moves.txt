@@ -11,3 +11,4 @@ Cadence.Control.Providers.ProviderError -> Cadence.Control.Providers.Contracts.P
 Cadence.Platform.OperationalEvents.Registry -> Cadence.Platform.OperationalEvents.Contracts.Registry
 Cadence.Platform.Accounts.OrganizationMembership -> Cadence.Platform.Accounts.Contracts.OrganizationMembership
 Cadence.Management.Applications.ResourceClaimDefinition -> Cadence.Management.Applications.Contracts.ResourceClaimDefinition
+Cadence.Data.Telemetry.Storage.ObservationIdentityDecisionEvent -> Cadence.Data.Telemetry.Contracts.ObservationIdentityDecisionEvent

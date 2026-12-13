@@ -21,7 +21,7 @@ defmodule Cadence.Reads.Dashboards.Sources.EventsTest do
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  alias Cadence.Data.Telemetry.Storage.ObservationIdentityDecisionEvent
+  alias Cadence.Data.Telemetry.Contracts.ObservationIdentityDecisionEvent
   alias Cadence.Management.Dashboards.Contracts.OperationalEvents, as: DashboardEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Reads.Dashboards.Sources.Events

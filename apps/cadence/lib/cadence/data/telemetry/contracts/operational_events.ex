@@ -9,7 +9,7 @@ defmodule Cadence.Data.Telemetry.Contracts.OperationalEvents do
 
   import Cadence.Platform.OperationalEvents.Contracts.Fields, only: [compact: 1]
 
-  alias Cadence.Data.Telemetry.Storage.ObservationIdentityDecisionEvent
+  alias Cadence.Data.Telemetry.Contracts.ObservationIdentityDecisionEvent
   alias Cadence.Platform.OperationalEvents.Contracts.Event
 
   @impl true

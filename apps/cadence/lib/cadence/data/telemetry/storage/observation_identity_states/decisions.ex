@@ -12,9 +12,9 @@ defmodule Cadence.Data.Telemetry.Storage.ObservationIdentityStates.Decisions do
   import Ecto.Query
 
   alias Cadence.Boundary.Ids
+  alias Cadence.Data.Telemetry.Contracts.ObservationIdentityDecisionEvent
   alias Cadence.Data.Telemetry.Contracts.ObservationIdentityState
   alias Cadence.Data.Telemetry.Contracts.OperationalEvents, as: TelemetryEvents
-  alias Cadence.Data.Telemetry.Storage.ObservationIdentityDecisionEvent
   alias Cadence.Data.Telemetry.Storage.ObservationIdentityStates.DecisionEventRow
   alias Cadence.Data.Telemetry.Storage.ObservationIdentityStates.DecisionSeed
   alias Cadence.Platform.OperationalEvents
