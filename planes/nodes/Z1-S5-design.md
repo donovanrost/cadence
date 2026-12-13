@@ -101,7 +101,7 @@ and breaking it would mean moving plan-uptake queries into B (a schema violation
 it as a risk.
 
 Rejected:
-- **One feature, one top module (73 functions).** Facade. Rejected by ADR-025 section 4 and Z1 summary 2.
+- **One feature, one top module (75 functions).** Facade. Rejected by ADR-025 section 4 and Z1 summary 2.
 - **A `Management.ContactPlanning.Authoring.*` second surface for the web workflows.** Needs an ADR
   amendment (DEC-ORCH-17.1 allows `Queries.*` only for Reads), and it would hide the same 29 functions.
 - **Carving `Management.PlanningResults` as a fourth feature** to bring A under 30. `ContactPlans.create`
