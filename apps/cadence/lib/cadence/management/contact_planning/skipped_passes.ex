@@ -16,7 +16,7 @@ defmodule Cadence.Management.ContactPlanning.SkippedPasses do
 
   alias Cadence.Management.ContactPlanning.ContactPlanApprovals
   alias Cadence.Management.ContactPlanning.ContactPlans
-  alias Cadence.Management.ContactPlanning.ExpiredPasses
+  alias Cadence.Management.ContactPlanning.Contracts.ExpiredPasses
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Spacecraft

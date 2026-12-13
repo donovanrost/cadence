@@ -7,8 +7,8 @@ defmodule CadenceWeb.Console.ContactPlanningController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Management.ContactPlanning.FleetPlanningPolicySchema
-  alias Cadence.Management.ContactPlanning.PlanningPolicy
+  alias Cadence.Management.PlanningPolicies.Contracts.FleetPlanningPolicySchema
+  alias Cadence.Management.PlanningPolicies.PlanningPolicy
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def policy(conn, _params) do

@@ -2,13 +2,13 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanningScaleTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Management.ContactPlanning.{
-    ContactRequirements,
-    ContactRequirementTemplates,
     FleetOptimizer,
-    FleetPlanningPolicies,
     FleetPlanningRuns,
     FleetPlanningStarts
   }
+
+  alias Cadence.Management.ContactRequirements.{ContactRequirements, ContactRequirementTemplates}
+  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
 
   alias Cadence.FleetStartFixtures, as: Fixtures
   alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow

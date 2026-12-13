@@ -5,11 +5,8 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomationActions do
 
   alias Cadence.Platform.Auth.Contracts.Scope
 
-  alias Cadence.Management.ContactPlanning.Contracts.{
-    AutomationGrant,
-    ContentHash,
-    FleetAutomationAction
-  }
+  alias Cadence.Management.ContactPlanning.Contracts.{ContentHash, FleetAutomationAction}
+  alias Cadence.Management.PlanningPolicies.Contracts.AutomationGrant
 
   alias Cadence.Control.ContactPlanning.Store.FleetAutomationActionRow
   alias Cadence.Platform.Repo

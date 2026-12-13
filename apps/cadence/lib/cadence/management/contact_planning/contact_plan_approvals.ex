@@ -9,7 +9,9 @@ defmodule Cadence.Management.ContactPlanning.ContactPlanApprovals do
   alias Cadence.Management.ContactPlanning.PlanUpdates
   alias Cadence.Management.Governance.{Accountability, ActivationPolicy}
 
-  alias Cadence.Management.ContactPlanning.{AutomationGrants, ContactPlans, ExpiredPasses}
+  alias Cadence.Management.ContactPlanning.ContactPlans
+  alias Cadence.Management.ContactPlanning.Contracts.ExpiredPasses
+  alias Cadence.Management.PlanningPolicies.AutomationGrants
 
   alias Cadence.Management.ContactPlanning.Contracts.{
     ContactPlan,
@@ -20,7 +22,10 @@ defmodule Cadence.Management.ContactPlanning.ContactPlanApprovals do
   alias Cadence.Management.ContactPlanning.Store.{
     ContactPlanApprovalRow,
     ContactPlanRow,
-    ContactPlanVersionRow,
+    ContactPlanVersionRow
+  }
+
+  alias Cadence.Management.ContactRequirements.Store.{
     ContactRequirementRow,
     ContactRequirementVersionRow
   }

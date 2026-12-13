@@ -3,7 +3,7 @@ defmodule CadenceWeb.Console.ContactGrantAPITest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.FleetStartFixtures
-  alias Cadence.Management.ContactPlanning.FleetPlanningPolicies
+  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.PolicyReviewer

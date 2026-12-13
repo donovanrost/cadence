@@ -11,11 +11,9 @@ defmodule CadenceWeb.ContactPlanningFixtures do
 
   alias Cadence.Control.ContactPlanning.Planner
 
-  alias Cadence.Management.ContactPlanning.{
-    ContactPlans,
-    ContactRequirements,
-    FleetPlanningPolicies
-  }
+  alias Cadence.Management.ContactPlanning.ContactPlans
+  alias Cadence.Management.ContactRequirements.ContactRequirements
+  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
 
   alias Cadence.PolicyReviewer
 

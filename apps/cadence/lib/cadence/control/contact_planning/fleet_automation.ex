@@ -14,7 +14,8 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
   alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Control.ContactPlanning.{FleetAutomationActions, FleetPlanner, FleetRepairs}
-  alias Cadence.Management.ContactPlanning.{AutomationGrants, ContactPlans, FleetPlanningRuns}
+  alias Cadence.Management.ContactPlanning.{ContactPlans, FleetPlanningRuns}
+  alias Cadence.Management.PlanningPolicies.AutomationGrants
 
   @spec plan(Scope.t(), binary(), map(), binary(), keyword()) ::
           {:ok, map()} | {:error, term()}

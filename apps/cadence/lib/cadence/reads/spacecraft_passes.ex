@@ -15,7 +15,7 @@ defmodule Cadence.Reads.SpacecraftPasses do
   """
 
   alias Cadence.Control.UplinkReadiness.Groups
-  alias Cadence.Management.ContactPlanning.ContactRequirements
+  alias Cadence.Management.ContactRequirements.ContactRequirements
   alias Cadence.Management.Spacecraft
   alias Cadence.Reads.{CommandGroups, Passes}
 

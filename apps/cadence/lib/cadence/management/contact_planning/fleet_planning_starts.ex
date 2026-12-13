@@ -3,8 +3,9 @@ defmodule Cadence.Management.ContactPlanning.FleetPlanningStarts do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
-  alias Cadence.Management.ContactPlanning.{
-    FleetPlanningRuns,
+  alias Cadence.Management.ContactPlanning.FleetPlanningRuns
+
+  alias Cadence.Management.ContactRequirements.{
     FleetStartInputs,
     FleetStartMaterialization,
     FleetStartProjection,

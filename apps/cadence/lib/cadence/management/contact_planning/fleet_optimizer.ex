@@ -6,21 +6,22 @@ defmodule Cadence.Management.ContactPlanning.FleetOptimizer do
   alternatives and are retained with each explainable decision.
   """
 
-  alias Cadence.Management.ContactPlanning.{
+  alias Cadence.Management.ContactPlanning.Contracts.{
     ContactGaps,
     FleetOptimizationResult,
-    FleetOptimizer.Constraints,
-    FleetOptimizer.Scoring,
-    FleetOptimizer.SelectionIndex,
-    FleetPlanningPolicyVersion,
     RequirementEvaluator
   }
 
-  alias Cadence.Management.ContactPlanning.Contracts.{
-    ContactOpportunitySnapshot,
-    ContactRequirementVersion,
-    ContentHash
+  alias Cadence.Management.ContactPlanning.{
+    FleetOptimizer.Constraints,
+    FleetOptimizer.Scoring,
+    FleetOptimizer.SelectionIndex
   }
+
+  alias Cadence.Management.PlanningPolicies.Contracts.FleetPlanningPolicyVersion
+
+  alias Cadence.Management.ContactPlanning.Contracts.{ContactOpportunitySnapshot, ContentHash}
+  alias Cadence.Management.ContactRequirements.Contracts.ContactRequirementVersion
 
   @algorithm_key "deterministic_bounded_greedy"
   @algorithm_version 1

@@ -9,13 +9,9 @@ defmodule Cadence.Management.ContactPlanning.ContactPlanApprovalsTest do
 
   alias Cadence.Control.ContactPlanning.Planner
 
-  alias Cadence.Management.ContactPlanning.{
-    ContactPlanApprovals,
-    ContactPlans,
-    ContactRequirements,
-    ExpiredPasses,
-    PlanSubmissions
-  }
+  alias Cadence.Management.ContactPlanning.{ContactPlanApprovals, ContactPlans, PlanSubmissions}
+  alias Cadence.Management.ContactPlanning.Contracts.ExpiredPasses
+  alias Cadence.Management.ContactRequirements.ContactRequirements
 
   alias Cadence.Management.ContactPlanning.PlanResubmission
   alias Cadence.Management.ContactPlanning.Store.{ContactPlanApprovalRow, ContactPlanVersionRow}

@@ -2,13 +2,9 @@ defmodule Cadence.Control.ContactPlanning.FleetRunRepairs do
   @moduledoc "Reviewed repair source and atomic creation of a successor fleet run."
   alias Cadence.Control.ContactPlanning.{ContactPlanExecutions, FleetRepairs}
 
-  alias Cadence.Management.ContactPlanning.{
-    ContactPlans,
-    FleetPlanningPolicies,
-    FleetPlanningRuns,
-    FleetRunReviews,
-    FleetStartProjection
-  }
+  alias Cadence.Management.ContactPlanning.{ContactPlans, FleetPlanningRuns, FleetRunReviews}
+  alias Cadence.Management.ContactRequirements.FleetStartProjection
+  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
 
   alias Cadence.Management.ContactPlanning.Contracts.ContentHash
 

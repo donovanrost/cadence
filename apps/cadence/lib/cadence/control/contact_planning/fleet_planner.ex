@@ -10,13 +10,13 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanner do
 
   alias Cadence.Management.ContactPlanning.{
     ContactPlans,
-    ContactRequirements,
-    ContactRequirementTemplates,
     FleetOptimizer,
-    FleetPlanningPolicies,
     FleetPlanningRuns,
     FleetRunLock
   }
+
+  alias Cadence.Management.ContactRequirements.{ContactRequirements, ContactRequirementTemplates}
+  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
 
   alias Cadence.Management.ContactPlanning.Contracts.ContentHash
 

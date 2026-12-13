@@ -11,7 +11,7 @@ defmodule Cadence.Reads.PlanRepairHeader do
   """
 
   alias Cadence.Control.ContactPlanning
-  alias Cadence.Management.ContactPlanning.FleetPlanningPolicies
+  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
 
   @spec for_plan(binary(), binary(), binary(), DateTime.t()) :: map() | nil
   def for_plan(organization_id, mission_id, plan_id, %DateTime{} = now) do

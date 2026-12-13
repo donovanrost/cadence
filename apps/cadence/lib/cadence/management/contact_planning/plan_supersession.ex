@@ -18,8 +18,9 @@ defmodule Cadence.Management.ContactPlanning.PlanSupersession do
 
   alias Cadence.Platform.Accounts
 
-  alias Cadence.Management.ContactPlanning.{
-    ContactPlans,
+  alias Cadence.Management.ContactPlanning.ContactPlans
+
+  alias Cadence.Management.ContactRequirements.{
     ContactRequirements,
     ContactRequirementTemplates,
     TemplateSupersession,

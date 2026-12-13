@@ -8,7 +8,8 @@ defmodule Cadence.Management.ContactPlanning.PlanningResultPagesTest do
 
   alias Cadence.Control.ContactPlanning.Planner
 
-  alias Cadence.Management.ContactPlanning.{ContactPlanningSearch, ContactRequirements}
+  alias Cadence.Management.ContactPlanning.Contracts.ContactPlanningSearch
+  alias Cadence.Management.ContactRequirements.ContactRequirements
 
   alias Cadence.Management.ContactPlanning.Contracts.{
     ContactOpportunitySnapshot,

@@ -3,19 +3,15 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
 
   import Ecto.Query
 
-  alias Cadence.Management.ContactPlanning.AutomationGrants
   alias Cadence.Management.GroundStations
+  alias Cadence.Management.PlanningPolicies.AutomationGrants
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
   alias Cadence.Control.ContactPlanning.{ContactPlanExecutionItem, Planner}
 
-  alias Cadence.Management.ContactPlanning.{
-    ContactPlans,
-    ExpiredPasses,
-    FleetRunLock,
-    PlanUpdates
-  }
+  alias Cadence.Management.ContactPlanning.{ContactPlans, FleetRunLock, PlanUpdates}
+  alias Cadence.Management.ContactPlanning.Contracts.ExpiredPasses
 
   alias Cadence.Management.ContactPlanning.Contracts.ContentHash
 

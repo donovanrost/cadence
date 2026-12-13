@@ -3,7 +3,7 @@ defmodule Cadence.Management.ContactPlanning.Store.PlanDemandCounts do
 
   import Ecto.Query
 
-  alias Cadence.Management.ContactPlanning.Store.ContactRequirementVersionRow
+  alias Cadence.Management.ContactRequirements.Store.ContactRequirementVersionRow
   alias Cadence.Platform.Repo
 
   def load(org, mission, evaluations, unmet) do

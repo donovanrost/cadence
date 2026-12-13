@@ -3,8 +3,8 @@ defmodule Cadence.Management.GroundStations.StationAvailabilityTest do
 
   import Cadence.ConfigurationFixtures
 
-  alias Cadence.Management.ContactPlanning.Contracts.ContactRequirementVersion
-  alias Cadence.Management.ContactPlanning.RequirementEvaluator
+  alias Cadence.Management.ContactPlanning.Contracts.RequirementEvaluator
+  alias Cadence.Management.ContactRequirements.Contracts.ContactRequirementVersion
   alias Cadence.Management.GroundStations.Contracts.GroundStation
   alias Cadence.Management.GroundStations.{GroundStationStore, StationAvailability}
   alias Cadence.Management.GroundStations.StationAvailability.ProviderReports

@@ -20,10 +20,11 @@ defmodule Cadence.Reads.PlanAlternatives do
   alias Cadence.Management.GroundStations.Contracts.StationRefs
 
   alias Cadence.Management.ContactPlanning.Contracts.ContactOpportunitySnapshot
-  alias Cadence.Management.ContactPlanning.{PlanningResults, RequirementEvaluator}
+  alias Cadence.Management.ContactPlanning.Contracts.RequirementEvaluator
+  alias Cadence.Management.ContactPlanning.PlanningResults
 
   alias Cadence.Management.ContactPlanning.ContactPlans
-  alias Cadence.Management.ContactPlanning.ContactRequirements
+  alias Cadence.Management.ContactRequirements.ContactRequirements
   alias Cadence.Management.GroundStations
   alias Cadence.Reads.{PassGeometry, PlanMeasures}
 

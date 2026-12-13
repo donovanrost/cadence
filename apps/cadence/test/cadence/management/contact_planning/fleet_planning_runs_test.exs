@@ -7,11 +7,9 @@ defmodule Cadence.Management.ContactPlanning.FleetPlanningRunsTest do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
 
-  alias Cadence.Management.ContactPlanning.{
-    ContactRequirements,
-    FleetPlanningPolicies,
-    FleetPlanningRuns
-  }
+  alias Cadence.Management.ContactPlanning.FleetPlanningRuns
+  alias Cadence.Management.ContactRequirements.ContactRequirements
+  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
 
   alias Cadence.Management.ContactPlanning.Contracts.ContentHash
 

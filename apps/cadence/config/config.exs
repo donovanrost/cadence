@@ -12,7 +12,7 @@ config :cadence, :ephemeris_pairs, Cadence.Reads.Ephemeris.Pairs
 # The delivery listener's generations check: one statement over four management features' tables,
 # owned by Reads (DEC-SP-4; ProviderDeliveryCredentials.Contracts.Generations).
 config :cadence, :provider_delivery_generations, Cadence.Reads.ProviderDeliveryGenerations
-config :cadence, :approval_tightening, Cadence.Management.ContactPlanning.GrantSuspension
+config :cadence, :approval_tightening, Cadence.Management.PlanningPolicies.GrantSuspension
 
 config :logger, :default_formatter,
   metadata: [

@@ -9,24 +9,24 @@ defmodule Cadence.Management.ContactPlanning.FleetPlanningRuns do
 
   alias Cadence.Management.ContactPlanning.PlanUpdates
 
-  alias Cadence.Management.ContactPlanning.{
-    ContactRequirements,
-    FleetPlanningDecision,
-    FleetPlanningPolicies,
-    FleetPlanningRunRequirementRef
-  }
+  alias Cadence.Management.ContactPlanning.{FleetPlanningDecision, FleetPlanningRunRequirementRef}
+  alias Cadence.Management.ContactRequirements.ContactRequirements
+  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
 
   alias Cadence.Management.ContactPlanning.Contracts.{ContentHash, FleetPlanningRun}
 
   alias Cadence.Management.ContactPlanning.PlanningResults
 
   alias Cadence.Management.ContactPlanning.Store.{
-    ContactRequirementRow,
-    ContactRequirementVersionRow,
     FleetPlanningDecisionRow,
     FleetPlanningRunRequirementRefRow,
     FleetPlanningRunRow,
     FleetPlanningScoreDocumentRow
+  }
+
+  alias Cadence.Management.ContactRequirements.Store.{
+    ContactRequirementRow,
+    ContactRequirementVersionRow
   }
 
   alias Cadence.Platform.{BulkInsert, JsonDocument}

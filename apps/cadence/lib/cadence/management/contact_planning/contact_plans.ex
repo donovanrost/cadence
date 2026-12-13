@@ -11,12 +11,9 @@ defmodule Cadence.Management.ContactPlanning.ContactPlans do
 
   alias Cadence.Management.ContactPlanning.PlanUpdates
 
-  alias Cadence.Management.ContactPlanning.{
-    AutomationGrants,
-    PlanSupersession,
-    PolicyNarrowing,
-    RequirementEvaluator
-  }
+  alias Cadence.Management.ContactPlanning.Contracts.RequirementEvaluator
+  alias Cadence.Management.ContactPlanning.PlanSupersession
+  alias Cadence.Management.PlanningPolicies.{AutomationGrants, PolicyNarrowing}
 
   alias Cadence.Management.ContactPlanning.Contracts.{ContactPlan, ContactPlanVersion}
 
@@ -33,7 +30,7 @@ defmodule Cadence.Management.ContactPlanning.ContactPlans do
   alias Cadence.Management.ContactPlanning.Store.ContactPlanRow
   alias Cadence.Management.ContactPlanning.Store.ContactPlanRunRefRow
   alias Cadence.Management.ContactPlanning.Store.ContactPlanVersionRow
-  alias Cadence.Management.ContactPlanning.Store.ContactRequirementVersionRow
+  alias Cadence.Management.ContactRequirements.Store.ContactRequirementVersionRow
 
   alias Cadence.Platform.BulkInsert
   alias Cadence.Platform.Repo
