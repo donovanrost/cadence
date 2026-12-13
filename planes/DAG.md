@@ -420,7 +420,19 @@ gets a top module plus `Contracts.*`. Existing facades for the feature in `manag
 - `Platform.ExtensionPorts` behaviour, config key `:extension_ports` implemented by `ExtensionCatalog`
   (documented inversion line); replace the layers' `ExtensionCatalog` references (DEC-ORCH-17.6).
 
-**Z1z Close** · S ■ · deps: S1-S9, Z1c
+**Z1r Reads writes nothing** · M · deps: S6, S8 (DEC-ORCH-22)
+- Reads must not write plane state (ADR-025 §1). Moves the writers out of Reads:
+  - `Reads.{TelemetryLatestValues, TelemetryLatestLimitStates, DerivedTelemetryLatestValues}` replace data's
+    current-value stores, so they become data projections;
+  - the acknowledge/resolve actions of `Reads.{ContactStartAttention, ContactSettlementAttention,
+    ScidMismatchAttention}` write contact lifecycle rows, so they move to control, with the Reads halves only
+    reading (the S6/S7 split shape).
+- Sweeps every Reads module for calls to plane functions that write, and lists or fixes each one. Platform
+  audit writes are the documented exception (DEC-ORCH-12.4).
+- Adds a checker rule if one is feasible: a Reads module may not call a plane top function whose name or
+  `@doc` marks it as a write. At least, the rule is documented and listed for Z2b.
+
+**Z1z Close** · S ■ · deps: S1-S9, Z1c, Z1r
 - Delete `unsealed_features.txt` and its loader; turn on `composition_reference` (only
   `RootComposition` allowed); the surface rule now applies to every plane and Platform feature (Reads
   never a sink); final full local gate.

@@ -684,3 +684,6 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 - Context: 21 layer references (data 9, reads 8 in 9 files, management 4, control 3) named the composition module `Cadence.ExtensionCatalog`.
 - Choice: `Cadence.Platform.ExtensionPorts` is both the behaviour (seven callbacks the layers use) and a thin accessor that resolves `config :cadence, :extension_ports` (set to `Cadence.ExtensionCatalog` in `apps/cadence/config/config.exs`). Callers kept their call shapes; no argument passing, because every caller already pulled the value from the catalog at the point of use. Types owned by other layers (application, transport kind and adapter definitions) are `struct()` in the port.
 - Consequence: no plane, Reads or Platform module references `ExtensionCatalog` (the composition list in `Layer` still names it, as composition). Z1z can enable `composition_reference`.
+
+## DEC-ORCH-22: Z1r: Reads writes nothing (orchestrator, 2026-12-13)
+- S6 (DEC-Z1-S6-3) and S8 found Reads modules writing plane state through plane top functions. Three telemetry projections replace data's current-value stores, and three attention sources write contact lifecycle rows. The checker's Reads-write rule only sees direct Repo writes. This breaks ADR-025 §1, so Z1r moves the writers to the owning plane before Z1z.
