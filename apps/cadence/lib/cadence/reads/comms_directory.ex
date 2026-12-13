@@ -9,19 +9,18 @@ defmodule Cadence.Reads.CommsDirectory do
   """
 
   alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
-  alias Cadence.Management.Comms.TransportStore
+  alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.GroundStation
-  alias Cadence.Management.GroundStations.{GroundStationStore, StationCode}
 
   alias Cadence.Management.Providers
 
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-
   alias Cadence.Management.Configuration.Kinds
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts}
 
+  alias Cadence.Management.Comms
   alias Cadence.Reads.Comms.ProviderHealth
   alias Cadence.Reads.Ephemeris.Pairs
   alias Cadence.Reads.OperationalState
@@ -33,7 +32,7 @@ defmodule Cadence.Reads.CommsDirectory do
   def stations(organization_id, mission_id, opts \\ []) do
     stations =
       organization_id
-      |> GroundStationStore.list_ground_stations(mission_id, opts)
+      |> GroundStations.list_ground_stations(mission_id, opts)
       |> archived_last()
 
     taken = stations |> Enum.map(& &1.code) |> Enum.reject(&is_nil/1)
@@ -46,7 +45,9 @@ defmodule Cadence.Reads.CommsDirectory do
         code: station.code,
         # U25: never invent a code; offer one only where none is set.
         suggested_code:
-          if(is_nil(station.code), do: StationCode.suggest(station.display_name, taken)),
+          if(is_nil(station.code),
+            do: GroundStations.suggest_station_code(station.display_name, taken)
+          ),
         provider: station.provider,
         region: station.region,
         lifecycle_state: station.lifecycle_state,
@@ -79,7 +80,7 @@ defmodule Cadence.Reads.CommsDirectory do
 
     station_counts =
       organization_id
-      |> GroundStationStore.list_ground_stations(mission_id)
+      |> GroundStations.list_ground_stations(mission_id)
       |> Enum.frequencies_by(& &1.provider)
 
     grants = grant_states(organization_id, mission_id)
@@ -95,7 +96,7 @@ defmodule Cadence.Reads.CommsDirectory do
   def provider(scope, provider) do
     station_counts =
       scope.organization_id
-      |> GroundStationStore.list_ground_stations(provider.mission_id)
+      |> GroundStations.list_ground_stations(provider.mission_id)
       |> Enum.frequencies_by(& &1.provider)
 
     provider_row(
@@ -182,7 +183,7 @@ defmodule Cadence.Reads.CommsDirectory do
       |> Enum.frequencies_by(& &1.transport_id)
 
     organization_id
-    |> TransportStore.list_transports(mission_id, opts)
+    |> Comms.list_transports(mission_id, opts)
     |> archived_last()
     |> Enum.map(fn %Transport{} = transport ->
       %{
@@ -207,7 +208,7 @@ defmodule Cadence.Reads.CommsDirectory do
   @spec transport(binary(), binary(), binary()) :: {:ok, map()} | {:error, :transport_not_found}
   def transport(organization_id, mission_id, transport_id) do
     with {:ok, %Transport{} = transport} <-
-           TransportStore.fetch_transport(organization_id, mission_id, transport_id),
+           Comms.fetch_transport(organization_id, mission_id, transport_id),
          %{} = document <-
            "transport"
            |> Kinds.fetch!()
@@ -245,12 +246,12 @@ defmodule Cadence.Reads.CommsDirectory do
          {:ok, offset} <- offset(params["cursor"]) do
       names =
         organization_id
-        |> SpacecraftStore.list_spacecraft(mission_id)
+        |> Spacecraft.list_spacecraft(mission_id)
         |> Map.new(&{&1.spacecraft_id, &1.display_name})
 
       transports =
         organization_id
-        |> TransportStore.list_transports(mission_id)
+        |> Comms.list_transports(mission_id)
         |> Map.new(&{&1.transport_id, &1.display_name})
 
       rules =
@@ -282,7 +283,7 @@ defmodule Cadence.Reads.CommsDirectory do
   def routing_rule_groups(organization_id, mission_id) do
     transports =
       organization_id
-      |> TransportStore.list_transports(mission_id)
+      |> Comms.list_transports(mission_id)
       |> Map.new(&{&1.transport_id, &1.display_name})
 
     organization_id

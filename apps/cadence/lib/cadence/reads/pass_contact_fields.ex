@@ -24,6 +24,7 @@ defmodule Cadence.Reads.PassContactFields do
 
   alias Cadence.Control.Contacts.UplinkPasses
   alias Cadence.Control.UplinkReadiness.Groups
+  alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Platform.Accounts
   alias Cadence.Reads.{PassBooking, PassIncompleteAtEnd, PassScidMismatch, PassTelemetryStored}
@@ -231,7 +232,11 @@ defmodule Cadence.Reads.PassContactFields do
 
   defp next_contact(org, mission, next) do
     %{
-      station: StationRefs.resolve(next.ground_station_ref, StationRefs.index(org, mission)),
+      station:
+        StationRefs.resolve(
+          next.ground_station_ref,
+          GroundStations.station_ref_index(org, mission)
+        ),
       starts_at: next.starts_at
     }
   end

@@ -19,7 +19,7 @@ defmodule Cadence.Control.PassPrediction.Match do
 
   alias Cadence.Control.ElementSets
   alias Cadence.Control.PassPrediction.{Basis, Store}
-  alias Cadence.Management.GroundStations.GroundStationStore
+  alias Cadence.Management.GroundStations
   alias Cadence.Platform.Repo
 
   @type window :: %{
@@ -113,7 +113,7 @@ defmodule Cadence.Control.PassPrediction.Match do
   end
 
   defp fingerprints(organization_id, mission_id) do
-    for station <- GroundStationStore.list_ground_stations(organization_id, mission_id),
+    for station <- GroundStations.list_ground_stations(organization_id, mission_id),
         station.lifecycle_state == :active,
         into: %{},
         do: {station.ground_station_id, Basis.fingerprint(station)}

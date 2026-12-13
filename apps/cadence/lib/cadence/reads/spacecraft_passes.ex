@@ -16,7 +16,7 @@ defmodule Cadence.Reads.SpacecraftPasses do
 
   alias Cadence.Control.UplinkReadiness.Groups
   alias Cadence.Management.ContactPlanning.ContactRequirements
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.{CommandGroups, Passes}
 
   @day_s 86_400
@@ -29,7 +29,7 @@ defmodule Cadence.Reads.SpacecraftPasses do
   @spec load(binary(), binary(), binary(), DateTime.t()) ::
           {:ok, map()} | {:error, :spacecraft_not_found}
   def load(org, mission, spacecraft_id, now \\ DateTime.utc_now()) do
-    with {:ok, _craft} <- SpacecraftStore.fetch_spacecraft(org, mission, spacecraft_id) do
+    with {:ok, _craft} <- Spacecraft.fetch_spacecraft(org, mission, spacecraft_id) do
       rules = rules(org, mission, spacecraft_id, now)
       {from, to} = span(rules, now)
 

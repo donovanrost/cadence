@@ -9,13 +9,11 @@ defmodule Cadence.Reads.SpacecraftDirectory do
   """
 
   alias Cadence.Control.ModelPromotion
-  alias Cadence.Management.Comms.RoutingRuleStore
+  alias Cadence.Management.Comms
   alias Cadence.Management.Configuration.ChangeSetStore
   alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore.Directory
-  alias Cadence.Management.Spacecraft.StagedScids
+  alias Cadence.Management.SpacecraftTypes
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
-  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Reads.FleetStatus
   alias Cadence.Reads.SpacecraftCursor
   alias Cadence.Reads.SpacecraftMetadata
@@ -40,20 +38,20 @@ defmodule Cadence.Reads.SpacecraftDirectory do
     size = page_size(Keyword.get(opts, :limit))
 
     with {:ok, after_key} <- SpacecraftCursor.decode(Keyword.get(opts, :cursor)) do
-      profiles = SpacecraftTypeStore.list_spacecraft_types(organization_id, mission_id)
+      profiles = SpacecraftTypes.list_spacecraft_types(organization_id, mission_id)
       filter = filter(Keyword.get(opts, :q), profiles)
 
       # One row more than the page says whether another page follows.
       {craft, more} =
         organization_id
-        |> Directory.page(mission_id, after_key, size + 1, filter)
+        |> Spacecraft.directory_page(mission_id, after_key, size + 1, filter)
         |> Enum.split(size)
 
       {last_received, telemetry} =
         FleetStatus.last_received_with_status(organization_id, mission_id)
 
       rules =
-        RoutingRuleStore.usable_rule_counts(
+        Comms.usable_rule_counts(
           organization_id,
           mission_id,
           Enum.map(craft, & &1.spacecraft_id)
@@ -120,10 +118,10 @@ defmodule Cadence.Reads.SpacecraftDirectory do
   # The mission's counts for the subtitle, whatever page or filter is shown. "Awaiting first AOS"
   # is the active craft not among those with a telemetry receipt (the cached last-received map).
   defp summary(organization_id, mission_id, last_received) do
-    routed = RoutingRuleStore.spacecraft_ids_with_usable_rule(organization_id, mission_id)
+    routed = Comms.spacecraft_ids_with_usable_rule(organization_id, mission_id)
 
     counts =
-      Directory.counts(organization_id, mission_id, Map.keys(last_received), routed)
+      Spacecraft.directory_counts(organization_id, mission_id, Map.keys(last_received), routed)
 
     %{
       total: counts.total,
@@ -137,8 +135,10 @@ defmodule Cadence.Reads.SpacecraftDirectory do
 
   # S9 (#313, U20): the SCIDs a new spacecraft can't take, and the one to suggest.
   defp scids(organization_id, mission_id) do
-    in_use = StagedScids.in_use(organization_id, mission_id, active_staged_ops(mission_id))
-    %{scids_in_use: in_use, next_free_scid: StagedScids.next_free(in_use)}
+    in_use =
+      Spacecraft.staged_scids_in_use(organization_id, mission_id, active_staged_ops(mission_id))
+
+    %{scids_in_use: in_use, next_free_scid: Spacecraft.next_free_scid(in_use)}
   end
 
   # The mission's open change set's staged ops, by any author (the read composes configuration;

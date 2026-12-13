@@ -10,10 +10,10 @@ defmodule Cadence.Control.ActivationGenerations.SpacecraftAdmission do
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.AuthoredHead
   alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput, as: ConfigurationInput
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.SpacecraftTypes
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
-  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Platform.Missions
 
   # A monitoring generation (ADR-020 P3 M2, #451): the set changed no craft's configuration. Every
@@ -142,7 +142,7 @@ defmodule Cadence.Control.ActivationGenerations.SpacecraftAdmission do
   defp admit_spacecraft(mission, ids, evidence, entries, active) do
     %{organization_id: org, mission_id: mission_id} = mission
 
-    with {:ok, locked} <- SpacecraftStore.lock_spacecraft(org, mission_id, ids) do
+    with {:ok, locked} <- Spacecraft.lock_spacecraft(org, mission_id, ids) do
       latest = ConfigurationDrafts.latest_many(org, mission_id, ids)
       tokens = ConfigurationDrafts.tokens(mission, Enum.map(ids, &{locked[&1], latest[&1]}))
       sources = SourceEndpoints.list_source_endpoints_for_spacecrafts(org, mission_id, ids)
@@ -159,7 +159,7 @@ defmodule Cadence.Control.ActivationGenerations.SpacecraftAdmission do
 
       with :ok <- check_all(ids, context),
            {:ok, pins} <- plan_pins(mission, ids, context) do
-        SpacecraftStore.put_pins(org, mission_id, pins)
+        Spacecraft.put_pins(org, mission_id, pins)
         {:ok, :admitted}
       end
     end
@@ -217,12 +217,12 @@ defmodule Cadence.Control.ActivationGenerations.SpacecraftAdmission do
   # What admitting does to each spacecraft's pin, decided in memory; the per-spacecraft profiles a
   # protocol needs are written first (one insert), then the pins (one update).
   defp plan_pins(mission, ids, context) do
-    SpacecraftTypeStore.with_version_memo(fn ->
+    SpacecraftTypes.with_version_memo(fn ->
       plans = Enum.map(ids, &pin_plan(mission, context.locked[&1], context.latest[&1]))
       new_profiles = for {:new_profile, type, _spacecraft} <- plans, do: type
 
       with {:ok, stored} <-
-             SpacecraftTypeStore.persist_spacecraft_types(mission.organization_id, new_profiles) do
+             SpacecraftTypes.persist_spacecraft_types(mission.organization_id, new_profiles) do
         {:ok, Enum.map(plans, &resolve_pin(&1, stored))}
       end
     end)
@@ -250,7 +250,7 @@ defmodule Cadence.Control.ActivationGenerations.SpacecraftAdmission do
   end
 
   defp pin_plan(mission, spacecraft, row) do
-    {:ok, pinned} = SpacecraftStore.fetch_pinned_profile(mission, spacecraft)
+    {:ok, pinned} = Spacecraft.fetch_pinned_profile(mission, spacecraft)
     protocol = row.document["protocol"]
 
     spacecraft = %{

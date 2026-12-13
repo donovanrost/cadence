@@ -7,10 +7,9 @@ defmodule Cadence.Reads.ProfileDirectory do
   """
 
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.Spacecraft.SpacecraftStore.Overrides
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.SpacecraftTypes
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
-  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Reads.{CatalogCompositions, CatalogRollout}
 
   @protocol_labels %{
@@ -34,12 +33,12 @@ defmodule Cadence.Reads.ProfileDirectory do
 
   @spec load(binary(), binary()) :: [map()]
   def load(organization_id, mission_id) do
-    profiles = SpacecraftTypeStore.list_spacecraft_types(organization_id, mission_id)
+    profiles = SpacecraftTypes.list_spacecraft_types(organization_id, mission_id)
     revisions = Catalog.list_revisions(organization_id, mission_id)
 
     build(
       profiles,
-      SpacecraftStore.fleet_summary(organization_id, mission_id).profile_version_counts,
+      Spacecraft.fleet_summary(organization_id, mission_id).profile_version_counts,
       Map.new(revisions, &{&1.catalog_revision_id, &1.revision_number}),
       %{
         override_counts: override_counts(organization_id, mission_id),
@@ -107,14 +106,14 @@ defmodule Cadence.Reads.ProfileDirectory do
   defp override_counts(organization_id, mission_id) do
     profile_of =
       organization_id
-      |> SpacecraftStore.list_spacecraft(mission_id)
+      |> Spacecraft.list_spacecraft(mission_id)
       |> Enum.reject(&is_nil(&1.spacecraft_type_id))
       |> Map.new(&{&1.spacecraft_id, &1.spacecraft_type_id})
 
     profile_of
     |> Map.keys()
-    |> Enum.chunk_every(SpacecraftStore.max_batch_size())
-    |> Enum.flat_map(&Overrides.list(organization_id, mission_id, &1))
+    |> Enum.chunk_every(Spacecraft.max_batch_size())
+    |> Enum.flat_map(&Spacecraft.list_overrides(organization_id, mission_id, &1))
     |> Enum.reduce(%{}, fn {spacecraft_id, paths}, acc ->
       Map.update(acc, profile_of[spacecraft_id], map_size(paths), &(&1 + map_size(paths)))
     end)
@@ -123,7 +122,7 @@ defmodule Cadence.Reads.ProfileDirectory do
   defp version_times(organization_id, mission_id, profiles) do
     for profile <- profiles,
         row <-
-          SpacecraftTypeStore.list_spacecraft_type_version_history(
+          SpacecraftTypes.list_spacecraft_type_version_history(
             organization_id,
             mission_id,
             profile.spacecraft_type_id

@@ -18,7 +18,7 @@ defmodule Cadence.Reads.CatalogRevisionSpacecraft do
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.FleetSnapshot
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.SpacecraftCursor
 
   @default_limit 200
@@ -39,7 +39,7 @@ defmodule Cadence.Reads.CatalogRevisionSpacecraft do
       ids = saved |> MapSet.union(active) |> MapSet.to_list()
 
       {rows, total} =
-        SpacecraftStore.names_page_of(organization_id, mission_id, ids, after_key, size + 1)
+        Spacecraft.names_page_of(organization_id, mission_id, ids, after_key, size + 1)
 
       {page, more} = Enum.split(rows, size)
       versions = Drafts.latest_versions(organization_id, mission_id, Enum.map(page, & &1["id"]))

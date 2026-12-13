@@ -13,7 +13,7 @@ defmodule Cadence.Reads.RequirementLabels do
   import Ecto.Query
 
   alias Cadence.Management.ContactPlanning.{ContactRequirements, ContactRequirementTemplates}
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Repo
   alias Cadence.Reads.ContactPlanOverview.Demand
 
@@ -103,7 +103,7 @@ defmodule Cadence.Reads.RequirementLabels do
         %{}
 
       ids ->
-        case SpacecraftStore.display_names(org, mission, ids) do
+        case Spacecraft.display_names(org, mission, ids) do
           {:ok, rows} -> Map.new(rows, &{&1["id"], &1["name"] || &1["id"]})
           _error -> %{}
         end

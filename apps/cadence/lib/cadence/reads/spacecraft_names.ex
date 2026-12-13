@@ -12,7 +12,7 @@ defmodule Cadence.Reads.SpacecraftNames do
   Rows are `%{"id", "name", "scid"}` from `SpacecraftStore` (no metadata loaded).
   """
 
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.SpacecraftCursor
 
   @max_ids 100
@@ -26,7 +26,7 @@ defmodule Cadence.Reads.SpacecraftNames do
     do: {:error, {:invalid_params, %{"ids" => "at most #{@max_ids}"}}}
 
   def by_ids(org, mission, ids) do
-    case SpacecraftStore.display_names(org, mission, Enum.uniq(ids), scid: true) do
+    case Spacecraft.display_names(org, mission, Enum.uniq(ids), scid: true) do
       {:ok, rows} -> {:ok, rows}
       {:error, _bounds} -> {:error, {:invalid_params, %{"ids" => "must be spacecraft ids"}}}
     end
@@ -43,7 +43,7 @@ defmodule Cadence.Reads.SpacecraftNames do
 
     with {:ok, after_key} <- SpacecraftCursor.decode(cursor) do
       # One row more than the page says whether another page follows.
-      rows = SpacecraftStore.display_names_page(org, mission, after_key, size + 1)
+      rows = Spacecraft.display_names_page(org, mission, after_key, size + 1)
       {names, more} = Enum.split(rows, size)
 
       {:ok,

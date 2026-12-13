@@ -15,7 +15,7 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceController do
   alias Cadence.Control.SpacecraftConfiguration, as: Control
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.ModelApplyRefusals
   alias Cadence.Reads.Spacecraft.Configuration
   alias Cadence.Reads.Spacecraft.ConfigurationCatalogs
@@ -216,7 +216,7 @@ defmodule CadenceWeb.Console.SpacecraftWorkspaceController do
     name =
       with true <- is_binary(id),
            {:ok, craft} <-
-             SpacecraftStore.fetch_spacecraft(scope(conn).organization_id, mission_id(conn), id) do
+             Spacecraft.fetch_spacecraft(scope(conn).organization_id, mission_id(conn), id) do
         craft.display_name
       else
         _ -> nil

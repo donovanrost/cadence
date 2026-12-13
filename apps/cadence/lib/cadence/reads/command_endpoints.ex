@@ -5,7 +5,7 @@ defmodule Cadence.Reads.CommandEndpoints do
   operator could choose instead (an explicit choice is an audited override).
   """
 
-  alias Cadence.Management.Comms.UplinkResolution
+  alias Cadence.Management.Comms
   alias Cadence.Management.SourceEndpoints
 
   @spec for_spacecraft(binary(), binary(), [binary()]) :: [map()]
@@ -16,7 +16,7 @@ defmodule Cadence.Reads.CommandEndpoints do
       |> Enum.group_by(& &1.spacecraft_id)
 
     organization_id
-    |> UplinkResolution.annotate(
+    |> Comms.annotate_uplink(
       mission_id,
       Enum.map(spacecraft_ids, &%{spacecraft_id: &1, source_endpoint_id: nil})
     )

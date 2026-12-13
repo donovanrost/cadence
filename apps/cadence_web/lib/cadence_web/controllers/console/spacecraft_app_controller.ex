@@ -9,7 +9,7 @@ defmodule CadenceWeb.Console.SpacecraftAppController do
   use CadenceWeb, :controller
 
   alias Cadence.Management.Applications.{ApplicationInstallations, ConsoleContext}
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.MissionApps
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
@@ -37,7 +37,7 @@ defmodule CadenceWeb.Console.SpacecraftAppController do
   end
 
   defp context(conn, spacecraft_id) do
-    case SpacecraftStore.fetch_spacecraft(
+    case Spacecraft.fetch_spacecraft(
            scope(conn).organization_id,
            mission_id(conn),
            spacecraft_id

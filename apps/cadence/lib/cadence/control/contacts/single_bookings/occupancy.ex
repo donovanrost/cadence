@@ -7,8 +7,9 @@ defmodule Cadence.Control.Contacts.SingleBookings.Occupancy do
   import Ecto.Query
 
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 
@@ -43,7 +44,9 @@ defmodule Cadence.Control.Contacts.SingleBookings.Occupancy do
       |> Repo.all()
 
     names = names(organization_id, mission_id, rows)
-    stations = if rows == [], do: %{}, else: StationRefs.index(organization_id, mission_id)
+
+    stations =
+      if rows == [], do: %{}, else: GroundStations.station_ref_index(organization_id, mission_id)
 
     Enum.map(rows, fn r ->
       metadata = JsonDocument.unwrap_value(r.metadata) || %{}
@@ -140,7 +143,7 @@ defmodule Cadence.Control.Contacts.SingleBookings.Occupancy do
 
   defp names(organization_id, mission_id, rows) do
     ids = rows |> Enum.map(& &1.spacecraft_id) |> Enum.uniq()
-    {:ok, found} = SpacecraftStore.fetch_spacecrafts_in_batches(organization_id, mission_id, ids)
+    {:ok, found} = Spacecraft.fetch_spacecrafts_in_batches(organization_id, mission_id, ids)
     Map.new(found, fn {id, sc} -> {id, sc.display_name} end)
   end
 

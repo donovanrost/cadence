@@ -29,9 +29,8 @@ defmodule Cadence.Reads.FleetStatus do
   alias Cadence.Data.Semantics.Observations.FleetAlarms
   alias Cadence.Data.Telemetry.{Sample, SpacecraftReceipts}
   alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.SpacecraftTypes
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
-  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Reads.DurableReceiptCache
   alias Cadence.Reads.SpacecraftMetadata
   alias Cadence.Reads.Telemetry, as: TelemetryReads
@@ -71,8 +70,8 @@ defmodule Cadence.Reads.FleetStatus do
 
     assemble(%{
       contacts: ProviderReservations.contact_summary(organization_id, mission_id, now),
-      spacecraft: SpacecraftStore.list_spacecraft(organization_id, mission_id),
-      profiles: SpacecraftTypeStore.list_spacecraft_types(organization_id, mission_id),
+      spacecraft: Spacecraft.list_spacecraft(organization_id, mission_id),
+      profiles: SpacecraftTypes.list_spacecraft_types(organization_id, mission_id),
       limits: limits,
       received: received,
       telemetry: telemetry,
@@ -133,7 +132,7 @@ defmodule Cadence.Reads.FleetStatus do
     {limits, received, telemetry} = live_inputs(organization_id, mission_id)
 
     posture_from(%{
-      spacecraft: SpacecraftStore.list_spacecraft(organization_id, mission_id),
+      spacecraft: Spacecraft.list_spacecraft(organization_id, mission_id),
       limits: limits,
       received: received,
       telemetry: telemetry,

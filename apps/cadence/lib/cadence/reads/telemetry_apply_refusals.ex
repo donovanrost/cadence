@@ -10,7 +10,7 @@ defmodule Cadence.Reads.TelemetryApplyRefusals do
       EARENDIL-312 until its packet inputs are set up."
   """
 
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
 
   @typedoc """
   A refusal as data (api-ops, ca-ux on #556): `why` is the reason clause (no opener, no period),
@@ -58,7 +58,7 @@ defmodule Cadence.Reads.TelemetryApplyRefusals do
        when is_binary(organization_id) and is_binary(mission_id) and length(ids) <= 3 do
     known =
       organization_id
-      |> SpacecraftStore.list_spacecraft(mission_id)
+      |> Spacecraft.list_spacecraft(mission_id)
       |> Map.new(&{&1.spacecraft_id, &1.display_name})
 
     Enum.map(ids, &(Map.get(known, &1) || &1))

@@ -2,7 +2,7 @@ defmodule CadenceWeb.Console.ProviderDeliveryCredentialController do
   @moduledoc false
   use CadenceWeb, :controller
 
-  alias Cadence.Management.Comms.Transports
+  alias Cadence.Management.Comms
   alias Cadence.Management.ProviderDeliveryCredentials
   alias CadenceWeb.Console.Problem
 
@@ -57,7 +57,7 @@ defmodule CadenceWeb.Console.ProviderDeliveryCredentialController do
   end
 
   def downgrade(conn, %{"provider_id" => provider, "binding_id" => binding} = params) do
-    case Transports.downgrade_delivery_auth(scope(conn), mission(conn), provider, binding, params) do
+    case Comms.downgrade_delivery_auth(scope(conn), mission(conn), provider, binding, params) do
       {:ok, transport} ->
         reply(conn, {:ok, %{version: transport.version, delivery_auth: "plaintext"}})
 

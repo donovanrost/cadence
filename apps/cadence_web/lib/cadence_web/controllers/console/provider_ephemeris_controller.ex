@@ -9,7 +9,7 @@ defmodule CadenceWeb.Console.ProviderEphemerisController do
 
   alias Cadence.Control.Ephemeris.Contracts.Reasons
   alias Cadence.Management.Providers
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.Ephemeris.Findings
   alias CadenceWeb.Console.Problem
 
@@ -26,7 +26,7 @@ defmodule CadenceWeb.Console.ProviderEphemerisController do
              limit: limit
            ),
          {:ok, craft} <-
-           SpacecraftStore.fetch_spacecrafts_in_batches(
+           Spacecraft.fetch_spacecrafts_in_batches(
              org(conn),
              mission(conn),
              Enum.map(page.members, & &1.spacecraft_id)

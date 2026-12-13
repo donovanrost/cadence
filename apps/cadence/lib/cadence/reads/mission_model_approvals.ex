@@ -22,7 +22,7 @@ defmodule Cadence.Reads.MissionModelApprovals do
     RevisionDecisions
   }
 
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -324,7 +324,7 @@ defmodule Cadence.Reads.MissionModelApprovals do
     ids = groups |> Enum.flat_map(& &1.spacecraft_ids) |> Enum.uniq()
 
     {named, _count} =
-      SpacecraftStore.names_page_of(org, mission_id, ids, nil, max(length(ids), 1))
+      Spacecraft.names_page_of(org, mission_id, ids, nil, max(length(ids), 1))
 
     order = named |> Enum.with_index() |> Map.new(fn {row, i} -> {row["id"], i} end)
     by_id = Map.new(named, &{&1["id"], &1})

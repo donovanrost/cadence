@@ -4,7 +4,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
   import Ecto.Query
 
   alias Cadence.Management.ContactPlanning.AutomationGrants
-  alias Cadence.Management.GroundStations.Contracts.StationRefs
+  alias Cadence.Management.GroundStations
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
@@ -94,7 +94,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
            Keyword.put(
              opts,
              :station_index,
-             StationRefs.index(current_scope.organization_id, mission_id)
+             GroundStations.station_ref_index(current_scope.organization_id, mission_id)
            ),
          _processed <- process_items(items, booking_opts),
          # A booking confirmed while its item was being written settles here; one confirmed

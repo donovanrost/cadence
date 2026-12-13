@@ -9,19 +9,19 @@ defmodule Cadence.Control.Contacts.ProviderScheduling do
   """
 
   alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
-  alias Cadence.Management.Comms.RoutingRuleStore
 
   alias Cadence.Control.Contacts.{ProviderClients.Registry, ProviderScheduling.RoutePins}
+  alias Cadence.Management.Comms
   alias Cadence.Management.Contacts.Contracts.LinkAssignment
 
   alias Cadence.Control.Providers, as: ProviderControl
 
   alias Cadence.Control.Providers.{Opportunity, ProviderContext}
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.RedactedJson
 
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
-  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   @default_result_limit 100
   @maximum_horizon_seconds 7 * 24 * 60 * 60
@@ -73,7 +73,7 @@ defmodule Cadence.Control.Contacts.ProviderScheduling do
   @doc false
   def list_ready_downlink_routes_for_fleet(organization_id, mission_id, spacecraft_ids) do
     with {:ok, spacecraft} <-
-           SpacecraftStore.fetch_spacecrafts_in_batches(
+           Spacecraft.fetch_spacecrafts_in_batches(
              organization_id,
              mission_id,
              spacecraft_ids
@@ -89,7 +89,7 @@ defmodule Cadence.Control.Contacts.ProviderScheduling do
         spacecraft_ids
         |> Enum.chunk_every(500)
         |> Enum.flat_map(fn ids ->
-          RoutingRuleStore.list_routing_rules_for_spacecrafts(organization_id, mission_id, ids)
+          Comms.list_routing_rules_for_spacecrafts(organization_id, mission_id, ids)
         end)
         |> Map.new(fn {id, rules} -> {id, Enum.filter(rules, &downlink_rule?/1)} end)
 

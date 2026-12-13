@@ -17,7 +17,7 @@ defmodule Cadence.Reads.UplinkContacts do
   alias Cadence.Control.Contacts.{OpenContacts, RealizedContact}
   alias Cadence.Control.UplinkReadiness.Groups
   alias Cadence.Management.GroundStations.Contracts.StationRefs
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.ContactStart
 
   @spec load(binary(), binary(), [binary()]) :: map()
@@ -125,7 +125,7 @@ defmodule Cadence.Reads.UplinkContacts do
   defp names(_org, _mission, []), do: %{}
 
   defp names(org, mission, ids) do
-    case SpacecraftStore.display_names(org, mission, Enum.uniq(ids)) do
+    case Spacecraft.display_names(org, mission, Enum.uniq(ids)) do
       {:ok, rows} -> Map.new(rows, &{&1["id"], &1["name"] || &1["id"]})
       _error -> %{}
     end

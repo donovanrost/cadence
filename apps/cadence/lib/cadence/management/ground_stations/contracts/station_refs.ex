@@ -5,10 +5,11 @@ defmodule Cadence.Management.GroundStations.Contracts.StationRefs do
   matches by its id, its `code` (the model field; legacy `metadata.code`) or
   `metadata.provider_station_ref`; `id`, `code` and `name` are nil when
   nothing matches. `code` is the same one Setup › Ground stations shows.
+
+  Pure: the index is built by `Cadence.Management.GroundStations.station_ref_index/2`.
   """
 
   alias Cadence.Management.GroundStations.Contracts.GroundStation
-  alias Cadence.Management.GroundStations.GroundStationStore
 
   @type station :: %{
           ref: binary() | nil,
@@ -17,10 +18,6 @@ defmodule Cadence.Management.GroundStations.Contracts.StationRefs do
           name: binary() | nil
         }
   @type index :: %{optional(binary()) => map()}
-
-  @spec index(binary(), binary()) :: index()
-  def index(organization_id, mission_id),
-    do: organization_id |> GroundStationStore.list_ground_stations(mission_id) |> build()
 
   @doc "Pure: the lookup over a station list."
   @spec build([GroundStation.t()]) :: index()

@@ -30,7 +30,7 @@ defmodule Cadence.Reads.EventLog do
     SpacecraftMetadata
   }
 
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
 
   @kinds ~w(limit flight_event contact command config operator data)
   @no_names %{spacecraft: %{}, users: %{}, dashboards: %{}, contacts: %{}, stations: %{}}
@@ -299,7 +299,7 @@ defmodule Cadence.Reads.EventLog do
   defp spacecraft_filter(organization_id, mission_id, %{plane: plane} = opts)
        when is_integer(plane) do
     in_plane =
-      for craft <- SpacecraftStore.list_spacecraft(organization_id, mission_id),
+      for craft <- Spacecraft.list_spacecraft(organization_id, mission_id),
           SpacecraftMetadata.integer(craft.metadata || %{}, "plane") == plane,
           do: craft.spacecraft_id
 

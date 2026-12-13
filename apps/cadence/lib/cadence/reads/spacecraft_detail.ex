@@ -15,17 +15,16 @@ defmodule Cadence.Reads.SpacecraftDetail do
   """
 
   alias Cadence.Management.Comms.Contracts.RoutingRule
-  alias Cadence.Management.GroundStations.GroundStationStore
+  alias Cadence.Management.GroundStations
   alias Cadence.Management.{SourceEndpoints, Spacecraft}
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.SpacecraftTypes
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
-  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Reads.{FleetStatus, OperationalState, SpacecraftMetadata}
 
   @spec load(binary(), binary(), binary()) :: {:ok, map()} | {:error, :spacecraft_not_found}
   def load(organization_id, mission_id, spacecraft_id) do
     with {:ok, %Spacecraft{} = craft} <-
-           SpacecraftStore.fetch_spacecraft(organization_id, mission_id, spacecraft_id) do
+           Spacecraft.fetch_spacecraft(organization_id, mission_id, spacecraft_id) do
       rules =
         organization_id
         |> OperationalState.list_routing_rules(mission_id)
@@ -37,10 +36,10 @@ defmodule Cadence.Reads.SpacecraftDetail do
       {:ok,
        %{
          spacecraft: craft,
-         profiles: SpacecraftTypeStore.list_spacecraft_types(organization_id, mission_id),
+         profiles: SpacecraftTypes.list_spacecraft_types(organization_id, mission_id),
          routing_rules: rules,
          transports: OperationalState.list_transports(organization_id, mission_id),
-         stations: GroundStationStore.list_ground_stations(organization_id, mission_id),
+         stations: GroundStations.list_ground_stations(organization_id, mission_id),
          managed_endpoint: managed_endpoint(organization_id, mission_id, spacecraft_id),
          last_received_at: Map.get(last_received, spacecraft_id)
        }

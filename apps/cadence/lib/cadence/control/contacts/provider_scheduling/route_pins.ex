@@ -11,7 +11,7 @@ defmodule Cadence.Control.Contacts.ProviderScheduling.RoutePins do
   rule as `Cadence.Control.Ephemeris`' bound pairs.
   """
 
-  alias Cadence.Management.Comms.TransportStore
+  alias Cadence.Management.Comms
   alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Management.{ProviderAccountGrants, Providers}
   alias Cadence.Management.Providers.Contracts.MissionProvider
@@ -36,7 +36,7 @@ defmodule Cadence.Control.Contacts.ProviderScheduling.RoutePins do
       )
 
     transports =
-      TransportStore.fetch_transport_versions(
+      Comms.fetch_transport_versions(
         organization_id,
         mission_id,
         Enum.map(rules, &{&1.transport_id, &1.transport_version})
@@ -59,7 +59,7 @@ defmodule Cadence.Control.Contacts.ProviderScheduling.RoutePins do
       templates: templates,
       transports: transports,
       current_transports:
-        TransportStore.current_route_pins(
+        Comms.current_route_pins(
           organization_id,
           mission_id,
           Enum.map(rules, & &1.transport_id)

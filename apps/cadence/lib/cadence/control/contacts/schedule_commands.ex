@@ -1,6 +1,5 @@
 defmodule Cadence.Control.Contacts.ScheduleCommands do
   @moduledoc "Reviewed scheduling commands shared by durable operations and the console's scheduling endpoints."
-  alias Cadence.Management.Comms.TransportStore
   alias Cadence.Management.ContactPlanning.Contracts.OpportunityCapability
   alias Cadence.Platform.Policy
 
@@ -14,6 +13,7 @@ defmodule Cadence.Control.Contacts.ScheduleCommands do
     UplinkLegs
   }
 
+  alias Cadence.Management.Comms
   alias Cadence.Platform.JSONBoundary
   alias Cadence.Platform.Missions
 
@@ -193,7 +193,7 @@ defmodule Cadence.Control.Contacts.ScheduleCommands do
 
   # The signed route still identifies its transport if the route was archived with it.
   defp unavailable_token_route(%{"transport_id" => id}, org, mission) when is_binary(id) do
-    case TransportStore.current_route_pins(org, mission, [id]) do
+    case Comms.current_route_pins(org, mission, [id]) do
       %{^id => {_version, state}} when state != "active" -> {:error, :transport_archived}
       _other -> {:error, :provider_scheduling_route_not_ready}
     end

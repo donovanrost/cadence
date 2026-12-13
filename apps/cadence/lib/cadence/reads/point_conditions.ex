@@ -29,7 +29,7 @@ defmodule Cadence.Reads.PointConditions do
   alias Cadence.Data.Semantics.AlarmLevel
   alias Cadence.Data.Semantics.Observations
   alias Cadence.Data.Telemetry.{CurrentValueStore, SpacecraftReceipts}
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.{DurableReceiptCache, FleetStatus, MonitoredParameters, PointInfo}
   alias Cadence.Reads.PointCatalog
 
@@ -72,7 +72,7 @@ defmodule Cadence.Reads.PointConditions do
   end
 
   defp spacecraft(organization_id, mission_id, spacecraft_id) do
-    case SpacecraftStore.fetch_spacecraft(organization_id, mission_id, spacecraft_id) do
+    case Spacecraft.fetch_spacecraft(organization_id, mission_id, spacecraft_id) do
       {:ok, spacecraft} -> {:ok, spacecraft}
       {:error, _not_found} -> {:error, :spacecraft_not_found}
     end

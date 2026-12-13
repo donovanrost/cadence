@@ -11,12 +11,12 @@ defmodule Cadence.Control.Contacts.ProviderReservations do
   require Logger
 
   alias Cadence.Control.Contacts
+  alias Cadence.Management.Comms
   alias Ecto.Changeset
   alias Ecto.Multi
 
   alias Cadence.Control.ContactPlanning.BookingOutcomes
   alias Cadence.Management.Comms.Contracts.Transport
-  alias Cadence.Management.Comms.TransportStore
 
   alias Cadence.Control.Contacts.{
     BookingResolutions,
@@ -343,7 +343,7 @@ defmodule Cadence.Control.Contacts.ProviderReservations do
   end
 
   defp insert_attempt_with_current_pin(organization_id, reservation) do
-    case TransportStore.lock_booking_pin(
+    case Comms.lock_booking_pin(
            organization_id,
            reservation.mission_id,
            reservation.transport_id,
@@ -1654,7 +1654,7 @@ defmodule Cadence.Control.Contacts.ProviderReservations do
     descriptor = RedactedJson.sanitize(descriptor)
 
     with {:ok, %Transport{} = transport} <-
-           TransportStore.fetch_transport_version(
+           Comms.fetch_transport_version(
              reservation.organization_id,
              reservation.mission_id,
              reservation.transport_id,

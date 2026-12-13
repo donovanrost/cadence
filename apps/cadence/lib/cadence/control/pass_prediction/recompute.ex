@@ -25,8 +25,8 @@ defmodule Cadence.Control.PassPrediction.Recompute do
 
   alias Cadence.Control.ElementSets
   alias Cadence.Control.PassPrediction.{Basis, Compute, Settings, Store}
-  alias Cadence.Management.GroundStations.GroundStationStore
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.GroundStations
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Repo
 
   @prune_after_days 7
@@ -80,7 +80,7 @@ defmodule Cadence.Control.PassPrediction.Recompute do
 
   defp full({org, mission}, state, now) do
     to = horizon_end(org, mission, now)
-    all = GroundStationStore.list_ground_stations(org, mission)
+    all = GroundStations.list_ground_stations(org, mission)
     sets = active_sets(org, mission)
     result = Compute.run(sets, Compute.stations(all), now, to)
     deleted = Store.delete_after!(org, mission, now, :mission)
@@ -100,7 +100,7 @@ defmodule Cadence.Control.PassPrediction.Recompute do
   end
 
   defp incremental({:spacecraft, ids}, {org, mission}, state, now) do
-    stations = Compute.stations(GroundStationStore.list_ground_stations(org, mission))
+    stations = Compute.stations(GroundStations.list_ground_stations(org, mission))
     sets = active_sets(org, mission, ids)
     result = Compute.run(sets, stations, now, state.horizon_end)
     deleted = Store.delete_after!(org, mission, now, {:spacecraft, ids})
@@ -124,7 +124,7 @@ defmodule Cadence.Control.PassPrediction.Recompute do
   defp incremental({:stations, ids}, {org, mission}, state, now) do
     chosen =
       org
-      |> GroundStationStore.list_ground_stations(mission)
+      |> GroundStations.list_ground_stations(mission)
       |> Enum.filter(&(&1.ground_station_id in ids))
 
     sets = active_sets(org, mission)
@@ -149,7 +149,7 @@ defmodule Cadence.Control.PassPrediction.Recompute do
     new_end = horizon_end(org, mission, now)
 
     if DateTime.compare(new_end, old_end) == :gt do
-      all = GroundStationStore.list_ground_stations(org, mission)
+      all = GroundStations.list_ground_stations(org, mission)
       sets = active_sets(org, mission)
       result = Compute.run(sets, Compute.stations(all), old_end, new_end)
       deleted = Store.delete_after!(org, mission, old_end, :mission)
@@ -184,7 +184,7 @@ defmodule Cadence.Control.PassPrediction.Recompute do
   # Only active spacecraft are predicted: an archived one keeps its element sets (history) but
   # gets no passes, and its run only deletes them.
   defp active_sets(org, mission, ids \\ nil) do
-    active = org |> SpacecraftStore.active_identities(mission) |> MapSet.new(& &1.id)
+    active = org |> Spacecraft.active_identities(mission) |> MapSet.new(& &1.id)
 
     sets =
       if ids,

@@ -10,7 +10,7 @@ defmodule Cadence.Control.ActivationRequests.Rows do
   alias Cadence.Control.ActivationExecution.{ApplyAttention, Description}
   alias Cadence.Control.ActivationRequests.ConfigurationChanges
   alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Missions
 
@@ -159,7 +159,7 @@ defmodule Cadence.Control.ActivationRequests.Rows do
 
   defp spacecraft(org, mission_id, ids) do
     {:ok, found} =
-      SpacecraftStore.fetch_spacecrafts(org, mission_id, Enum.take(ids, @shown_spacecraft))
+      Spacecraft.fetch_spacecrafts(org, mission_id, Enum.take(ids, @shown_spacecraft))
 
     shown =
       Enum.map(Enum.take(ids, @shown_spacecraft), &((found[&1] && found[&1].display_name) || &1))

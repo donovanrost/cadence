@@ -19,13 +19,13 @@ defmodule Cadence.Control.Configuration.ConfigUsers do
 
   alias Cadence.Control.Contacts.{OpenContacts, ReservationActivity}
 
-  alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}
   alias Cadence.Management.GroundStations.Contracts.StationRefs
-  alias Cadence.Management.GroundStations.GroundStationStore
 
+  alias Cadence.Management.Comms
+  alias Cadence.Management.GroundStations
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.SpacecraftTypes
 
   @listed 3
 
@@ -74,19 +74,18 @@ defmodule Cadence.Control.Configuration.ConfigUsers do
   def in_use?(uses), do: Enum.any?(uses, fn {_kind, %{count: count}} -> count > 0 end)
 
   defp context(org, mission, except) do
-    transports = Map.new(TransportStore.list_transports(org, mission), &{&1.transport_id, &1})
-    stations = GroundStationStore.list_ground_stations(org, mission)
+    transports = Map.new(Comms.list_transports(org, mission), &{&1.transport_id, &1})
+    stations = GroundStations.list_ground_stations(org, mission)
 
     %{
       transports: transports,
       stations: Map.new(stations, &{&1.ground_station_id, &1}),
-      station_index: StationRefs.index(org, mission),
-      spacecraft: Map.new(SpacecraftStore.list_spacecraft(org, mission), &{&1.spacecraft_id, &1}),
-      rules:
-        org |> RoutingRuleStore.list_routing_rules(mission) |> Enum.reject(&going?(&1, except)),
+      station_index: GroundStations.station_ref_index(org, mission),
+      spacecraft: Map.new(Spacecraft.list_spacecraft(org, mission), &{&1.spacecraft_id, &1}),
+      rules: org |> Comms.list_routing_rules(mission) |> Enum.reject(&going?(&1, except)),
       profiles:
         org
-        |> SpacecraftTypeStore.list_spacecraft_types(mission)
+        |> SpacecraftTypes.list_spacecraft_types(mission)
         |> Enum.reject(&MapSet.member?(except, {"spacecraft_profile", &1.spacecraft_type_id})),
       except: except
     }

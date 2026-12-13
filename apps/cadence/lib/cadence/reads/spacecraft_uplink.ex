@@ -15,9 +15,9 @@ defmodule Cadence.Reads.SpacecraftUplink do
   alias Cadence.Control.Contacts.UplinkPasses
   alias Cadence.Control.UplinkReadiness
   alias Cadence.Control.UplinkReadiness.Attention, as: UplinkBlocked
-  alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}
+  alias Cadence.Management.Comms
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.{CommandGroups, Commands, PassUplink}
 
   @horizon_s 24 * 3_600
@@ -48,7 +48,7 @@ defmodule Cadence.Reads.SpacecraftUplink do
   end
 
   defp spacecraft(org, mission, spacecraft_id) do
-    case SpacecraftStore.fetch_spacecraft(org, mission, spacecraft_id) do
+    case Spacecraft.fetch_spacecraft(org, mission, spacecraft_id) do
       {:ok, craft} -> {:ok, craft}
       _missing -> {:error, :spacecraft_not_found}
     end
@@ -253,7 +253,7 @@ defmodule Cadence.Reads.SpacecraftUplink do
 
   defp route(org, mission, craft) do
     org
-    |> RoutingRuleStore.list_routing_rules_for_spacecraft(mission, craft.spacecraft_id)
+    |> Comms.list_routing_rules_for_spacecraft(mission, craft.spacecraft_id)
     |> Enum.find(
       &(&1.lifecycle_state == :active and &1.enabled? and &1.role == :primary and
           &1.direction in [:outbound, :bidirectional])
@@ -274,7 +274,7 @@ defmodule Cadence.Reads.SpacecraftUplink do
   end
 
   defp transport_name(org, mission, transport_id) do
-    case TransportStore.fetch_transport(org, mission, transport_id) do
+    case Comms.fetch_transport(org, mission, transport_id) do
       {:ok, transport} -> transport.display_name
       _missing -> nil
     end

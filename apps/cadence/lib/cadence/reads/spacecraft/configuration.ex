@@ -2,6 +2,8 @@ defmodule Cadence.Reads.Spacecraft.Configuration do
   @moduledoc "Spacecraft workspace read model with explicit saved and active configuration evidence."
   alias Cadence.Management.Activations
   alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.SpacecraftTypes
   alias Cadence.Platform.Policy
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
@@ -13,8 +15,6 @@ defmodule Cadence.Reads.Spacecraft.Configuration do
   alias Cadence.Management.Catalog.ConfigurationReviews
   alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput, as: ConfigurationInput
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Reads.CatalogCompositions
   alias Cadence.Reads.CatalogSystems
   alias Cadence.Reads.Spacecraft.ConfigurationCatalogs
@@ -52,7 +52,7 @@ defmodule Cadence.Reads.Spacecraft.Configuration do
       plans = telemetry_plans(mission, [saved_catalog, active_catalog])
 
       fleet =
-        SpacecraftStore.list_spacecraft_page(mission.organization_id, mission.mission_id,
+        Spacecraft.list_spacecraft_page(mission.organization_id, mission.mission_id,
           page_size: 100
         )
 
@@ -170,7 +170,7 @@ defmodule Cadence.Reads.Spacecraft.Configuration do
   # `revision` (the change-set revision that last set it) isn't stored yet: null. A craft removed
   # between authorize and this locked read is spacecraft_not_found (404), never a crash (#272).
   defp switches(mission, id) do
-    case SpacecraftStore.fetch_spacecraft(mission.organization_id, mission.mission_id, id) do
+    case Spacecraft.fetch_spacecraft(mission.organization_id, mission.mission_id, id) do
       {:ok, craft} ->
         {:ok,
          %{
@@ -188,7 +188,7 @@ defmodule Cadence.Reads.Spacecraft.Configuration do
   defp profile(_mission, %{spacecraft_type_id: nil}), do: nil
 
   defp profile(mission, %{spacecraft_type_id: id}) when is_binary(id) do
-    case SpacecraftTypeStore.fetch_spacecraft_type(
+    case SpacecraftTypes.fetch_spacecraft_type(
            mission.organization_id,
            mission.mission_id,
            id
@@ -201,7 +201,7 @@ defmodule Cadence.Reads.Spacecraft.Configuration do
   defp profile(_mission, _craft), do: nil
 
   defp presets(mission) do
-    SpacecraftTypeStore.list_spacecraft_types(mission.organization_id, mission.mission_id)
+    SpacecraftTypes.list_spacecraft_types(mission.organization_id, mission.mission_id)
     |> Enum.reject(&Map.has_key?(&1.metadata, "spacecraft_configuration_revision_id"))
     |> Enum.take(100)
     |> Enum.map(

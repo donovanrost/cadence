@@ -16,7 +16,7 @@ defmodule Cadence.Reads.Dashboards.BindingSummary do
 
   alias Cadence.Management.Dashboards
   alias Cadence.Management.Dashboards.Contracts.{Document, Placement, WidgetDef}
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
 
   @fleet_widgets ~w(cadence.constellation_health constellation_health)
 
@@ -30,7 +30,7 @@ defmodule Cadence.Reads.Dashboards.BindingSummary do
         do: %{},
         else:
           Map.new(
-            SpacecraftStore.list_spacecraft(org, mission),
+            Spacecraft.list_spacecraft(org, mission),
             &{&1.spacecraft_id, &1.display_name || &1.spacecraft_id}
           )
 

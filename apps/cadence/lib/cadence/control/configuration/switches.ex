@@ -18,7 +18,7 @@ defmodule Cadence.Control.Configuration.Switches do
   alias Cadence.Control.SpacecraftConfiguration.Active
   alias Cadence.Management.Applications.ApplicationInstallations
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Missions
 
   @keys ~w(commanding_enabled telemetry_enabled)
@@ -33,7 +33,7 @@ defmodule Cadence.Control.Configuration.Switches do
     entries = active_entries(organization_id, mission_id)
 
     {:ok, spacecraft} =
-      SpacecraftStore.fetch_spacecrafts_in_batches(organization_id, mission_id, ids)
+      Spacecraft.fetch_spacecrafts_in_batches(organization_id, mission_id, ids)
 
     targets = targets(spacecraft, entries)
     name = fn id -> spacecraft[id].display_name end

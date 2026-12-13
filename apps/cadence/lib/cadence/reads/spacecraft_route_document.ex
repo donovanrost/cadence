@@ -7,12 +7,12 @@ defmodule Cadence.Reads.SpacecraftRouteDocument do
   Callers authorize first.
   """
 
-  alias Cadence.Management.Comms.ConfigKinds.SpacecraftRoute
+  alias Cadence.Management.Comms
 
   @spec load(binary(), binary(), binary(), binary()) ::
           {:ok, %{id: binary(), document: map()}} | {:error, :spacecraft_route_not_found}
   def load(organization_id, mission_id, spacecraft_id, route_id) do
-    case SpacecraftRoute.load(organization_id, mission_id, [route_id]) do
+    case Comms.load_spacecraft_routes(organization_id, mission_id, [route_id]) do
       %{^route_id => %{"spacecraft_id" => ^spacecraft_id} = document} ->
         {:ok, %{id: route_id, document: document}}
 

@@ -11,7 +11,7 @@ defmodule Cadence.Control.Configuration.SpacecraftOps do
     the current pin, leave both out.
   """
 
-  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
+  alias Cadence.Management.SpacecraftTypes
 
   @switches ~w(commanding_enabled telemetry_enabled)
   @null "can't be null; leave it out to keep it unchanged"
@@ -80,7 +80,7 @@ defmodule Cadence.Control.Configuration.SpacecraftOps do
   defp latest_version(_org, _mission, op), do: op
 
   defp missing_version(org, mission, id, nil) when is_binary(id) do
-    case SpacecraftTypeStore.fetch_spacecraft_type(org, mission, id) do
+    case SpacecraftTypes.fetch_spacecraft_type(org, mission, id) do
       {:ok, profile} -> profile.version
       {:error, _unknown} -> nil
     end

@@ -2,7 +2,7 @@ defmodule Cadence.Control.ContactPlanning.Planner do
   @moduledoc "Durable bounded multi-provider planning for one exact Contact Requirement version."
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Management.GroundStations.StationAvailability
+  alias Cadence.Management.GroundStations
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
@@ -373,7 +373,7 @@ defmodule Cadence.Control.ContactPlanning.Planner do
 
   defp persist_results(run, requirement, findings, results, completed_at) do
     windows =
-      StationAvailability.blocking_windows(
+      GroundStations.blocking_windows(
         run.organization_id,
         run.mission_id,
         requirement.earliest_start,

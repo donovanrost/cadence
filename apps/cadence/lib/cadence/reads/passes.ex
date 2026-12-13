@@ -18,9 +18,9 @@ defmodule Cadence.Reads.Passes do
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.{PassWindows, ProviderReservation, RealizedContact}
   alias Cadence.Control.Contacts.ProviderReservations
+  alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
-  alias Cadence.Management.GroundStations.GroundStationStore
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.{HandStartedPasses, PassEnders, PassListenerOverlap, WindowCursor}
   alias Cadence.Reads.{PassGeometry, PassRow}
 
@@ -195,7 +195,7 @@ defmodule Cadence.Reads.Passes do
   defp station_refs(_org, _mission, %{station: nil}), do: nil
 
   defp station_refs(org, mission, %{station: station}),
-    do: StationRefs.matching_refs(StationRefs.index(org, mission), station)
+    do: StationRefs.matching_refs(GroundStations.station_ref_index(org, mission), station)
 
   defp station_refs(_org, _mission, _filters), do: nil
 
@@ -304,14 +304,14 @@ defmodule Cadence.Reads.Passes do
     ids = for r <- reservations, is_binary(r.spacecraft_id), do: r.spacecraft_id
 
     {:ok, spacecraft} =
-      SpacecraftStore.fetch_spacecrafts_in_batches(organization_id, mission_id, ids)
+      Spacecraft.fetch_spacecrafts_in_batches(organization_id, mission_id, ids)
 
     window
     |> Map.merge(%{
       filters: %{},
       reservations: reservations,
       enders: PassEnders.load(organization_id, mission_id, reservations),
-      stations: GroundStationStore.list_ground_stations(organization_id, mission_id),
+      stations: GroundStations.list_ground_stations(organization_id, mission_id),
       spacecraft: Map.values(spacecraft),
       # U58 (b), #361: a booked pass that loses its start to a one-connection listener. Reading it
       # resolves the paths of every booked contact around the window, so a caller that only needs

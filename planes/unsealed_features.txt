@@ -19,12 +19,9 @@ Data.Semantics
 Data.Telemetry
 Management.Applications
 Management.Catalog
-Management.Comms
 Management.Configuration
 Management.ContactPlanning
 Management.Extensions
 Management.Governance
 Management.MissionModels
 Management.SourceEndpoints
-Management.Spacecraft
-Management.SpacecraftTypes

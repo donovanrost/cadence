@@ -14,7 +14,7 @@ defmodule Cadence.Control.ActivationExecution.ApplyAttention do
 
   alias Cadence.Control.ActivationExecution.{Description, ExecutionLock, ExecutionRow, Resume}
   alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 
@@ -199,7 +199,7 @@ defmodule Cadence.Control.ActivationExecution.ApplyAttention do
   defp error_sentence(:failed, _code, _row, _ids), do: "Applying failed."
 
   defp whose_configuration(row, [id]) do
-    case SpacecraftStore.fetch_spacecraft(row.organization_id, row.mission_id, id) do
+    case Spacecraft.fetch_spacecraft(row.organization_id, row.mission_id, id) do
       {:ok, %{display_name: name}} when is_binary(name) -> "#{name}'s configuration"
       _unknown -> "A spacecraft's configuration"
     end

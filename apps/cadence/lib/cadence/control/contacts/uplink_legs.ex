@@ -14,11 +14,12 @@ defmodule Cadence.Control.Contacts.UplinkLegs do
 
   alias Cadence.Control.Contacts.ProviderReservation
   alias Cadence.Control.Contacts.Store.{ProviderReservationChangeRow, ProviderReservationRow}
+  alias Cadence.Management.Comms
   alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Management.Contacts.Contracts.LinkAssignment
 
   alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
-  alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}
+  alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
 
   alias Cadence.Platform.JsonDocument
@@ -35,10 +36,10 @@ defmodule Cadence.Control.Contacts.UplinkLegs do
   @spec uplink_stations(binary(), binary(), binary()) :: %{binary() => [binary()]}
   def uplink_stations(organization_id, mission_id, spacecraft_id) do
     organization_id
-    |> RoutingRuleStore.list_routing_rules_for_spacecraft(mission_id, spacecraft_id)
+    |> Comms.list_routing_rules_for_spacecraft(mission_id, spacecraft_id)
     |> Enum.filter(&primary_uplink?/1)
     |> Enum.flat_map(fn rule ->
-      case TransportStore.fetch_transport_version(
+      case Comms.fetch_transport_version(
              rule.organization_id,
              rule.mission_id,
              rule.transport_id,
@@ -58,7 +59,7 @@ defmodule Cadence.Control.Contacts.UplinkLegs do
   @doc "The uplink leg to request with a booking at `ground_station_ref`, or nil."
   @spec for_booking(binary(), binary(), binary(), binary() | nil, binary()) :: map() | nil
   def for_booking(organization_id, mission_id, spacecraft_id, ground_station_ref, provider_id) do
-    stations = StationRefs.index(organization_id, mission_id)
+    stations = GroundStations.station_ref_index(organization_id, mission_id)
 
     for_booking(
       organization_id,
@@ -84,7 +85,7 @@ defmodule Cadence.Control.Contacts.UplinkLegs do
     station_id = offer_station_id(ground_station_ref, stations)
 
     organization_id
-    |> RoutingRuleStore.list_routing_rules_for_spacecraft(mission_id, spacecraft_id)
+    |> Comms.list_routing_rules_for_spacecraft(mission_id, spacecraft_id)
     |> Enum.filter(&primary_uplink?/1)
     |> Enum.find_value(&leg(&1, station_id, provider_id))
   end
@@ -98,7 +99,7 @@ defmodule Cadence.Control.Contacts.UplinkLegs do
   def booking_keys(org, mission, offer_keys) do
     ids = for {id, _ref, _provider} <- offer_keys, is_binary(id), uniq: true, do: id
     pins = booking_pins(org, mission, ids)
-    stations = StationRefs.index(org, mission)
+    stations = GroundStations.station_ref_index(org, mission)
 
     for {id, ref, provider} = key <- offer_keys,
         MapSet.member?(pins, {id, offer_station_id(ref, stations), provider}),
@@ -109,13 +110,13 @@ defmodule Cadence.Control.Contacts.UplinkLegs do
   defp booking_pins(org, mission, ids) do
     rules =
       org
-      |> RoutingRuleStore.list_routing_rules_for_spacecrafts(mission, ids)
+      |> Comms.list_routing_rules_for_spacecrafts(mission, ids)
       |> Map.values()
       |> List.flatten()
       |> Enum.filter(&primary_uplink?/1)
 
     transports =
-      TransportStore.fetch_transport_versions(
+      Comms.fetch_transport_versions(
         org,
         mission,
         Enum.map(rules, &{&1.transport_id, &1.transport_version})
@@ -288,7 +289,7 @@ defmodule Cadence.Control.Contacts.UplinkLegs do
 
   defp leg(rule, station_id, provider_id) do
     with {:ok, %Transport{origin: :provider_managed} = transport} <-
-           TransportStore.fetch_transport_version(
+           Comms.fetch_transport_version(
              rule.organization_id,
              rule.mission_id,
              rule.transport_id,

@@ -11,7 +11,7 @@ defmodule CadenceWeb.Console.TransportProviderOptionsController do
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
 
-  alias Cadence.Management.Comms.Transports
+  alias Cadence.Management.Comms
   alias Cadence.Management.Configuration.Access
   alias Cadence.Reads.TransportProviderOptions
   alias CadenceWeb.Console.Problem
@@ -35,7 +35,7 @@ defmodule CadenceWeb.Console.TransportProviderOptionsController do
             scope.organization_id,
             mission_id,
             selection,
-            &Transports.derive/3
+            &Comms.derive_transports/3
           )
       })
     else

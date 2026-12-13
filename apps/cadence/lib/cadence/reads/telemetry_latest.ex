@@ -10,7 +10,7 @@ defmodule Cadence.Reads.TelemetryLatest do
   point's own stale timeout, else the fleet's (`FleetStatus.stale_after_s/0`).
   """
 
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.{FleetStatus, Telemetry}
   alias Cadence.Reads.PointCatalog
 
@@ -99,7 +99,7 @@ defmodule Cadence.Reads.TelemetryLatest do
   end
 
   defp mission_spacecraft(org, mission, crafts) do
-    {:ok, found} = SpacecraftStore.fetch_spacecrafts_in_batches(org, mission, crafts)
+    {:ok, found} = Spacecraft.fetch_spacecrafts_in_batches(org, mission, crafts)
 
     case Enum.reject(crafts, &Map.has_key?(found, &1)) do
       [] ->

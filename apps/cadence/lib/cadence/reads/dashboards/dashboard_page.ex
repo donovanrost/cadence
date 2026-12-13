@@ -12,7 +12,7 @@ defmodule Cadence.Reads.Dashboards.DashboardPage do
   """
   alias Cadence.Management.Dashboards
   alias Cadence.Management.Dashboards.Contracts.DashboardSummary
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
   alias Cadence.Reads.Dashboards.Workspace
@@ -88,7 +88,7 @@ defmodule Cadence.Reads.Dashboards.DashboardPage do
     with :ok <- Policy.authorize(scope, :operate_mission, resource) do
       spacecraft =
         scope.organization_id
-        |> SpacecraftStore.list_spacecraft(mission)
+        |> Spacecraft.list_spacecraft(mission)
         |> Enum.take(@max_scope_options)
         |> Enum.map(&%{id: &1.spacecraft_id, name: &1.display_name || &1.spacecraft_id})
 

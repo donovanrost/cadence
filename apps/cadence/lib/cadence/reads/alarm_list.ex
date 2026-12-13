@@ -13,7 +13,7 @@ defmodule Cadence.Reads.AlarmList do
 
   alias Cadence.Data.Semantics.AlarmLevel
   alias Cadence.Data.Semantics.Observations.AlarmPage
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.PointCatalog
   alias Cadence.Reads.{PointInfo, SpacecraftMetadata}
 
@@ -163,7 +163,7 @@ defmodule Cadence.Reads.AlarmList do
   defp plane_spacecraft(_organization_id, _mission_id, nil), do: nil
 
   defp plane_spacecraft(organization_id, mission_id, plane) when is_integer(plane) do
-    for craft <- SpacecraftStore.list_spacecraft(organization_id, mission_id),
+    for craft <- Spacecraft.list_spacecraft(organization_id, mission_id),
         SpacecraftMetadata.integer(craft.metadata || %{}, "plane") == plane,
         do: craft.spacecraft_id
   end

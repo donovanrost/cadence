@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.StationAvailabilityController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Management.GroundStations.StationAvailability
+  alias Cadence.Management.GroundStations
   alias Cadence.Reads.{StationImpact, StationWindowActors}
   alias CadenceWeb.Console.{Problem, StationAvailabilityJSON, WindowParams}
 
@@ -16,7 +16,7 @@ defmodule CadenceWeb.Console.StationAvailabilityController do
 
   def index(conn, params) do
     with {:ok, at} <- time(params, "at", DateTime.utc_now()),
-         {:ok, statuses} <- StationAvailability.status(scope(conn), mission(conn), :all, at) do
+         {:ok, statuses} <- GroundStations.station_status(scope(conn), mission(conn), :all, at) do
       statuses = named(conn, statuses)
 
       json(conn, %{
@@ -29,9 +29,9 @@ defmodule CadenceWeb.Console.StationAvailabilityController do
 
   def show(conn, %{"station_id" => station_id} = params) do
     with {:ok, window} <- window(params),
-         {:ok, status} <- StationAvailability.status(scope(conn), mission(conn), station_id),
+         {:ok, status} <- GroundStations.station_status(scope(conn), mission(conn), station_id),
          {:ok, windows} <-
-           StationAvailability.windows(
+           GroundStations.station_windows(
              scope(conn),
              mission(conn),
              station_id,
@@ -57,7 +57,7 @@ defmodule CadenceWeb.Console.StationAvailabilityController do
   def create_window(conn, %{"station_id" => station_id} = params) do
     with {:ok, attrs} <- window_attrs(params),
          {:ok, window} <-
-           StationAvailability.schedule(scope(conn), mission(conn), station_id, attrs) do
+           GroundStations.schedule_station_window(scope(conn), mission(conn), station_id, attrs) do
       conn
       |> put_status(:created)
       |> json(%{data: StationAvailabilityJSON.window(named(conn, window))})
@@ -69,7 +69,7 @@ defmodule CadenceWeb.Console.StationAvailabilityController do
   def clear_window(conn, %{"window_id" => window_id} = params) do
     reason = if is_binary(params["reason"]), do: params["reason"]
 
-    case StationAvailability.clear(scope(conn), mission(conn), window_id, reason) do
+    case GroundStations.clear_station_window(scope(conn), mission(conn), window_id, reason) do
       {:ok, window} -> json(conn, %{data: StationAvailabilityJSON.window(named(conn, window))})
       error -> problem(conn, error)
     end

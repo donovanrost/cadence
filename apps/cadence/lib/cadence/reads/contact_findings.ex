@@ -16,9 +16,9 @@ defmodule Cadence.Reads.ContactFindings do
   """
 
   alias Cadence.Control.Contacts.FindingWindows
+  alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
-  alias Cadence.Management.GroundStations.StationAvailability
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.WindowCursor
 
   @default_max_gap_s 4 * 3600
@@ -35,10 +35,10 @@ defmodule Cadence.Reads.ContactFindings do
        DateTime.to_unix(to, :microsecond), max_gap_s}
 
     with {:ok, after_key} <- WindowCursor.decode(Keyword.get(opts, :cursor), basis, [0]) do
-      stations = StationRefs.index(organization_id, mission_id)
+      stations = GroundStations.station_ref_index(organization_id, mission_id)
 
       craft =
-        Map.new(SpacecraftStore.active_identities(organization_id, mission_id), &{&1.id, &1})
+        Map.new(Spacecraft.active_identities(organization_id, mission_id), &{&1.id, &1})
 
       {counts, rows} =
         FindingWindows.page(organization_id, mission_id, from, to,
@@ -47,7 +47,7 @@ defmodule Cadence.Reads.ContactFindings do
           after: after_key,
           station_ids_by_ref: Map.new(stations, fn {ref, station} -> {ref, station.id} end),
           spacecraft_ids: Map.keys(craft),
-          outages: StationAvailability.blocking_windows(organization_id, mission_id, from, to)
+          outages: GroundStations.blocking_windows(organization_id, mission_id, from, to)
         )
 
       truncated = length(rows) > limit

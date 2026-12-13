@@ -14,8 +14,9 @@ defmodule Cadence.Control.Contacts.SingleBookings.Search do
     UplinkLegs
   }
 
+  alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
 
   @max_window_s 7 * 86_400
   # A16b (user ruling): how far ahead a search may reach, server-set.
@@ -150,7 +151,7 @@ defmodule Cadence.Control.Contacts.SingleBookings.Search do
   end
 
   defp spacecraft(org, mission, id) when is_binary(id) do
-    case SpacecraftStore.fetch_spacecraft(org, mission, id) do
+    case Spacecraft.fetch_spacecraft(org, mission, id) do
       {:ok, sc} -> {:ok, sc}
       _missing -> {:error, :not_found}
     end
@@ -220,7 +221,7 @@ defmodule Cadence.Control.Contacts.SingleBookings.Search do
   end
 
   defp enrich(org, mission, sc, found, listener_overlap) do
-    stations = StationRefs.index(org, mission)
+    stations = GroundStations.station_ref_index(org, mission)
     occupancy = occupancy(org, mission, found)
     # U58 (b), #361: an offer that would lose its start to a one-connection listener. The read
     # side names the other pass, so the caller passes it in (Contacts doesn't call Reads).

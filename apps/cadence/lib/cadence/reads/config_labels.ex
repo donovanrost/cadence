@@ -16,7 +16,7 @@ defmodule Cadence.Reads.ConfigLabels do
 
   alias Cadence.Management.Comms.Contracts.ListenerChoice
   alias Cadence.Management.Configuration.Kinds
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema
   alias Cadence.Reads.ConfigKindSchema
 
@@ -81,7 +81,7 @@ defmodule Cadence.Reads.ConfigLabels do
     |> Map.put(
       :spacecraft_sample,
       organization_id
-      |> SpacecraftStore.name_sample(mission_id, ids, @sample)
+      |> Spacecraft.name_sample(mission_id, ids, @sample)
       |> Enum.map(&sample_entry/1)
     )
   end
@@ -139,7 +139,7 @@ defmodule Cadence.Reads.ConfigLabels do
           id <- (before || []) ++ (after_value || []),
           do: id
 
-    case SpacecraftStore.fetch_spacecrafts_in_batches(organization_id, mission_id, ids) do
+    case Spacecraft.fetch_spacecrafts_in_batches(organization_id, mission_id, ids) do
       {:ok, spacecraft} ->
         Map.new(spacecraft, fn {id, craft} ->
           {id, with_scid(craft.display_name, craft.scid)}

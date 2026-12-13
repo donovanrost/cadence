@@ -10,7 +10,7 @@ defmodule CadenceWeb.Console.ContactDraftController do
 
   alias Cadence.Control.ContactPlanning
   alias Cadence.Management.ContactPlanning.FleetPlanningRuns
-  alias Cadence.Management.GroundStations.Contracts.StationRefs
+  alias Cadence.Management.GroundStations
   alias Cadence.Reads.{ContactPlanOverview, PlanRepairHeader, RepairDiff}
   alias CadenceWeb.Console.{ConfigJSON, Problem, SchedulingRunner}
 
@@ -135,7 +135,7 @@ defmodule CadenceWeb.Console.ContactDraftController do
         RepairDiff.diff(
           before,
           after_passes,
-          StationRefs.index(org_id(conn), mission_id(conn)),
+          GroundStations.station_ref_index(org_id(conn), mission_id(conn)),
           locked,
           Map.get(review, :covered, %{})
         )
