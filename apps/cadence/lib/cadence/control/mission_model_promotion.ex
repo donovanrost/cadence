@@ -200,8 +200,6 @@ defmodule Cadence.Control.MissionModelPromotion do
   end
 
   @doc false
-  defdelegate manifest(revision, plans), to: MissionModels
-
   defp exact_plan_manifest(plans, expected) do
     if Enum.all?(@targets, &exact_plan?(&1, plans, expected)) do
       :ok

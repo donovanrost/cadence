@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.ConfigController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Management.Configuration.Kinds
+  alias Cadence.Management.Configuration.{Access, Kinds}
 
   alias Cadence.Control.{
     Activations,
@@ -24,7 +24,7 @@ defmodule CadenceWeb.Console.ConfigController do
   def show(conn, params) do
     with {:ok, lane} <- lane(params),
          {:ok, current} <- Configuration.current(scope(conn), mission_id(conn), lane),
-         {:ok, permissions} <- Configuration.permissions(scope(conn), mission_id(conn)) do
+         {:ok, permissions} <- Access.permissions(scope(conn), mission_id(conn)) do
       current = Map.update!(current, :change_set, &annotate(conn, &1))
 
       ok(conn, Map.put(current, :permissions, permissions))

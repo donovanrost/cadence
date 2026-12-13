@@ -7,7 +7,7 @@ config :cadence, :job_handlers, %{
   contact_schedule_operation: {Cadence.Contacts.ScheduleOperations, :execute_enqueued_run},
   replay_telemetry_scope: {Cadence.Control.Replay, :execute_enqueued_run},
   telemetry_latest_value_rebuild: {Cadence.Reads.TelemetryLatestValues, :execute_enqueued_run},
-  derived_telemetry_evaluation: {Cadence.Control.DerivedTelemetry, :execute_enqueued_run},
+  derived_telemetry_evaluation: {Cadence.Data.DerivedTelemetry, :execute_enqueued_run},
   derived_telemetry_latest_value_rebuild:
     {Cadence.Reads.DerivedTelemetryLatestValues, :execute_enqueued_run},
   telemetry_limit_evaluation: {Cadence.Data.Limits, :execute_enqueued_run},

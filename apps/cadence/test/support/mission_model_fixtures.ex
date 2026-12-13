@@ -3,7 +3,6 @@ defmodule Cadence.MissionModelFixtures do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.{Compiler, Layer}
-  alias Cadence.Control.MissionModelPromotion
   alias Cadence.Control.MissionRuntimeReconciler
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Data.Runtime.MissionRuntimeSpec
@@ -65,7 +64,7 @@ defmodule Cadence.MissionModelFixtures do
         binding_set.binding_set_id,
         binding_set.version,
         binding_set_content_sha256: MissionRuntimeSpec.content_sha256(binding_set),
-        metadata: %{"mission_model" => MissionModelPromotion.manifest(revision, plans)}
+        metadata: %{"mission_model" => MissionModels.manifest(revision, plans)}
       )
 
     if Keyword.get(opts, :reconcile?, false) do

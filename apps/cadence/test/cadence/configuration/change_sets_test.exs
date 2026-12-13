@@ -512,12 +512,12 @@ defmodule Cadence.Configuration.ChangeSetsTest do
     end
 
     test "permissions list the config capabilities", %{alice: alice, org: org, mission: mission} do
-      assert {:ok, permissions} = Configuration.permissions(alice, mission)
+      assert {:ok, permissions} = Access.permissions(alice, mission)
       assert "config.stage" in permissions
       refute "config.discard_any" in permissions
 
       admin = member_scope(org, :organization_admin)
-      assert {:ok, admin_permissions} = Configuration.permissions(admin, mission)
+      assert {:ok, admin_permissions} = Access.permissions(admin, mission)
       assert "config.discard_any" in admin_permissions
     end
   end

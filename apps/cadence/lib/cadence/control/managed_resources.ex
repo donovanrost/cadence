@@ -1,8 +1,6 @@
 defmodule Cadence.Control.ManagedResources do
   @moduledoc "Control-plane executor and recovery boundary for managed resources."
 
-  alias Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs
-
   alias Cadence.Control.DataSources.ManagedQuestDBProvisioningRuns
 
   alias Cadence.Control.DataSources.TSDBBackendLifecycleJobs
@@ -41,14 +39,6 @@ defmodule Cadence.Control.ManagedResources do
     ManagedResources.reconcile_tsdb_backend(data_source_id, attrs, opts)
   end
 
-  defdelegate list_managed_questdb_runs(mission_id, opts \\ []),
-    to: ManagedQuestDBProvisioningRuns,
-    as: :list_for_mission
-
-  defdelegate list_tsdb_backend_runs(mission_id, opts \\ []),
-    to: TSDBBackendLifecycleJobs,
-    as: :list_for_mission
-
   def retry_deployment_run(job_id) do
     case ManagedQuestDBProvisioningRuns.retry_failed(job_id) do
       {:error, {:unsupported_managed_questdb_provisioning_job, _job_type}} ->
@@ -80,8 +70,4 @@ defmodule Cadence.Control.ManagedResources do
         result
     end
   end
-
-  defdelegate enqueue_managed_questdb(attrs, opts \\ []),
-    to: ManagedQuestDBProvisioningJobs,
-    as: :enqueue
 end

@@ -7,7 +7,7 @@ defmodule Cadence.Control.MissionRuntimeReconcilerTest do
   alias Cadence.Activations.ActiveBindingSetRow
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.Layer
-  alias Cadence.Control.{MissionModelPromotion, MissionRuntimeReconciler, MissionRuntimeStatus}
+  alias Cadence.Control.{MissionRuntimeReconciler, MissionRuntimeStatus}
   alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow}
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.{MissionRuntimeSpec, Missions}
@@ -393,7 +393,7 @@ defmodule Cadence.Control.MissionRuntimeReconcilerTest do
     assert {:ok, compilation} = MissionModels.compile_layers([layer])
 
     metadata = %{
-      "mission_model" => MissionModelPromotion.manifest(compilation.revision, compilation.plans)
+      "mission_model" => MissionModels.manifest(compilation.revision, compilation.plans)
     }
 
     activation = record_activation(bindings, metadata)

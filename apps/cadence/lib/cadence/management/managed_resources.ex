@@ -43,9 +43,6 @@ defmodule Cadence.Management.ManagedResources do
     end
   end
 
-  defdelegate fetch_data_source(data_source_id), to: DataSources
-  defdelegate list_data_sources(organization_id \\ nil, mission_id \\ nil), to: DataSources
-
   defp requested_at(source, operation, opts) do
     lifecycle = Map.get(source.metadata, "tsdb_backend_lifecycle", %{})
 

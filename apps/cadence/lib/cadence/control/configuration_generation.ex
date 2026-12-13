@@ -313,10 +313,13 @@ defmodule Cadence.Control.ConfigurationGeneration do
     end
   end
 
-  @doc "What an apply would do to these spacecraft's switches (L22 HOLDs)."
-  defdelegate switch_impact(organization_id, mission_id, ids),
-    to: ConfigurationSwitches,
-    as: :impact
+  @doc """
+  What an apply would do to these spacecraft's switches (L22 HOLDs). Management's switch
+  compatibility check calls it through the `:configuration_generation` builder, like the other
+  `*_impact` reads here.
+  """
+  def switch_impact(organization_id, mission_id, ids),
+    do: ConfigurationSwitches.impact(organization_id, mission_id, ids)
 
   ## Catalog-path generations (DECISIONS #36/#65)
 
