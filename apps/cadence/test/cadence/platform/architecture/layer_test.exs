@@ -1,41 +1,34 @@
 defmodule Cadence.Platform.Architecture.LayerTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Platform.Architecture.{Layer, PlaneMap}
+  alias Cadence.Platform.Architecture.Layer
 
   test "the prefix gives the layer and the feature segment" do
-    assert Layer.classify("Cadence.Control.Commanding.Queue", %{}) == :control
-    assert Layer.classify("Cadence.Reads.Dashboards", %{}) == :reads
+    assert Layer.classify("Cadence.Control.Commanding.Queue") == :control
+    assert Layer.classify("Cadence.Reads.Dashboards") == :reads
     assert Layer.prefix_feature("Cadence.Management.Contacts.Profile") == "Contacts"
     assert Layer.feature_key("Cadence.Data.Telemetry.Samples") == "Data.Telemetry"
-    assert Layer.classify("Cadence.Commanding.Queue", %{}) == nil
+    assert Layer.classify("Cadence.Commanding.Queue") == nil
   end
 
   test "composition and web are fixed lists" do
     for module <-
           ~w(Cadence.Application Cadence.ExtensionCatalog Cadence.Smoke.DataSources.X Mix.Tasks.Cadence.Profile) do
-      assert Layer.classify(module, %{}) == :composition
+      assert Layer.classify(module) == :composition
     end
 
-    assert Layer.classify("CadenceWeb.ConsoleController", %{}) == :web
-    assert Layer.classify("Cadence.Commanding.Runner", %{}) == nil
+    assert Layer.classify("CadenceWeb.ConsoleController") == :web
+    assert Layer.classify("Cadence.Commanding.Runner") == nil
   end
 
-  test "a MAP row wins over the prefix until the module moves" do
-    map =
-      PlaneMap.parse("""
-      # path\tmodule\tclass_today\ttarget_layer\tnode
-      a.ex\tCadence.Management.Settings\tmanagement\tcontrol\tC5
-      b.ex\tCadence.Dashboards.Share\tprojections\tdashboards:management\tB0
-      c.ex\tCadence.Pure.Thing\tshared\tlibrary\tL2
-      """)
+  test "a module with no layer prefix is unclassified" do
+    assert Layer.classify("Cadence.Dashboards.Share") == nil
+    assert Layer.classify("Cadence.Pure.Thing") == nil
+  end
 
-    assert Layer.classify("Cadence.Management.Settings", map) == :control
-    refute Layer.namespaced?("Cadence.Management.Settings", map)
-    # planes:keep-name (synthetic MAP row above names a module that does not exist)
-    assert Layer.classify("Cadence.Dashboards.Share", map) == :management
-    assert Layer.classify("Cadence.Pure.Thing", map) == :library
-    assert Layer.namespaced?("Cadence.Management.NewFeature.Thing", map)
+  test "surface sinks are the planes and Platform, never Reads" do
+    for layer <- [:management, :control, :data, :platform], do: assert(Layer.surface_sink?(layer))
+    for layer <- [:reads, :web, :composition, nil], do: refute(Layer.surface_sink?(layer))
   end
 
   test "direction table follows ADR-025 section 2" do

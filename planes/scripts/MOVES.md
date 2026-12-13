@@ -68,7 +68,7 @@ In every tracked or untracked-not-ignored text file under `apps packages config 
 planes .github` and the repo root, plus `*.md` under `frontend` (extensions: ex exs md tsv txt yml
 yaml json sh toml heex eex sql py pkl). Not rewritten (history or the tool itself):
 `planes/scripts/`, `planes/nodes/`, `planes/{DAG,DECISIONS,BUGS,BASELINE,AGENT_GUIDE}.md`,
-`docs/decisions/025-*`. `planes/MAP.tsv` is rewritten (module and path columns).
+`docs/decisions/025-*`.
 
 | Form | Handling |
 |---|---|

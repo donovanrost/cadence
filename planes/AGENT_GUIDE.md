@@ -5,7 +5,6 @@ You are executing one node of [DAG.md](DAG.md) toward the stage 1 end state of
 read:
 - ADR-025, DAG.md (the protocol and your node's section), and the reports of your node's
   dependencies in `planes/nodes/`;
-- your node's rows in [MAP.tsv](MAP.tsv): `awk -F'\t' '$5=="<ID>"' planes/MAP.tsv`;
 - `planes/DECISIONS.md`, because earlier nodes may have re-homed files you touch;
 - the repo's `CLAUDE.md` and the ground rules in `docs/TEAM.md`;
 - if your node touches `frontend/`: `frontend/AGENTS.md` and
@@ -28,9 +27,9 @@ orchestrator's checkout.
 
 ## Ground rules
 
-1. **Stay in scope.** Your scope is your node's section plus its MAP rows.
-   - A row's target layer is a draft. If a file belongs in a different layer, move it there and log
-     a `DECISIONS.md` entry.
+1. **Stay in scope.** Your scope is your node's section.
+   - If a file belongs in a different layer than the DAG says, move it there and log a
+     `DECISIONS.md` entry.
    - If something outside scope must change to keep the gate green, make the smallest change and
      list it under "Out-of-scope edits".
    - Record adjacent problems under "Follow-ups"; don't fix them.
@@ -46,34 +45,38 @@ orchestrator's checkout.
      by hand.
    - New names follow ADR-025 §3: `Cadence.<Layer>.<Feature>...`. Pick a feature segment that
      reads as flight, not infrastructure.
-3. **Fix wrong-way dependencies properly.** You own the baseline entries tagged with your node ID,
-   and you must remove all of them. A fix redesigns the dependency:
+3. **Fix every finding properly.** The checker has no baseline and no MAP: classification is by
+   module prefix alone, and every finding fails on first appearance. A fix redesigns the dependency:
    - move the decision to the layer that owns it;
    - expose a `Contracts.*` type or a top-module function;
    - have control pass the value down in a spec;
    - or, for pure code, use the library.
 
-   Never add a wrapper, `defdelegate`, compatibility alias or new baseline entry. If a fix needs a
-   design choice the brief doesn't settle, log it in `DECISIONS.md`. If it would change another
-   node's scope, stop with a PARTIAL report.
+   Never add a wrapper, `defdelegate` or compatibility alias. If a fix needs a design choice the
+   brief doesn't settle, log it in `DECISIONS.md`. If it would change another node's scope, stop with
+   a PARTIAL report.
 
-   Two more duties that the checker (`mix cadence.architecture.check`) enforces or reports:
-   - **Seal what you finish.** When your node leaves a feature in its final shape (top module plus
-     `Contracts.*`, no outside reference to its internals), add `Layer.Feature` (for example
-     `Control.Commanding`) to `planes/sealed_features.txt`. Sealed features are held to ADR-025 §4;
-     Z1 widens the rule to every feature.
-   - **Leave no MAP disagreement.** The summary's "namespace disagrees with MAP" count must be zero
-     for your node's rows when you finish. If you re-home a file, edit its `target_layer` in
-     `planes/MAP.tsv` as well as logging the decision.
-   - A schema module (`use Ecto.Schema`) is internal to its feature: another feature may not
-     reference it (Reads reading is the one exception). This has no baseline; fix it when it shows.
-   - **Never trade a SQL join for Elixir-side merging to satisfy a rule.** If a query that serves a
-     screen needs several features' tables, it belongs in `Cadence.Reads`, which may join any
-     schema. Keep it to one statement where the old code had one (DEC-ORCH-8; the user cares about
-     cost per request).
-   - Fixing a baselined edge: delete its line from `planes/wrong_way_baseline.tsv`, or run
-     `mix workspace.run -t cadence.architecture.check -p cadence --env-var MIX_ENV=test -- --prune-baseline`.
-     Never add a line.
+   What `mix cadence.architecture.check` enforces (summary line: `dependency boundaries:` followed by
+   counts that must all be 0):
+   - **Direction** (ADR-025 section 2) and **unclassified modules** (no `Cadence.<Layer>.` prefix).
+   - **Surface** (ADR-025 section 4): another layer may reference only a plane or Platform feature's
+     top module and `Contracts.*`. Every feature is sealed unless `planes/unsealed_features.txt` lists
+     it. A seal node deletes its features' lines; a listed feature with no surface edge fails ("delete
+     its line"). Reads features are never sinks of this rule (DEC-ORCH-17.2).
+   - **Schema internal**: a schema module (`use Ecto.Schema`) is internal to its feature; Reads
+     reading is the one exception.
+   - **Reads write**: Reads may read any schema but not write another layer's.
+   - **Raw SQL tables**: the same ownership applies to table names in SQL strings and `x in "table"`
+     sources (owners from `__schema__(:source)`). A statement joining several features' tables
+     belongs in `Cadence.Reads` (Reads may read any table); a plane that needs it reaches it through a
+     documented config port (below), never by splitting it into several queries.
+   - **Config inversion** (DEC-SP-4): a `config :cadence, :key, Module` that a layer reads with
+     `Application.get_env` and whose module that layer may not depend on needs a behaviour (with
+     `@callback`s) in the reader's layer or in Platform whose `@moduledoc` has the line
+     `Inversion (DEC-SP-4): config :cadence, :<key>`.
+   - **Never trade a SQL join for Elixir-side merging to satisfy a rule.** Keep it to one statement
+     where the old code had one (DEC-ORCH-8; the user cares about cost per request).
+
 4. **Breaking changes are allowed** (greenfield, ADR-025).
    - Function shapes, API responses and console code may change when a fix needs it. Change the
      console in the same node, and run `planes/gate all`.
@@ -109,8 +112,7 @@ Implement only after approval.
 
 ## Code standards
 
-- Credo `--strict` stays at zero. `mix cadence.architecture.check` reports 0 new edges, and your
-  baseline entries are gone.
+- Credo `--strict` stays at zero. `mix cadence.architecture.check` reports 0 on every count.
 - Every public module keeps a `@moduledoc`, rewritten if the move changed what it is. No new
   `credo:disable`.
 - Console changes follow the UI rules in `CLAUDE.md` in full.
@@ -147,10 +149,10 @@ Write `planes/nodes/<NODE-ID>.md` and make it your last commit:
 Status: DONE | PARTIAL | BLOCKED
 ## What changed
 (bullets; files moved; `git diff --shortstat planes/integration...HEAD`)
-## Wrong-way edges fixed
-(count removed from the baseline; one line per redesigned dependency)
-## Re-homed rows
-(files moved to a different layer than MAP.tsv said, with the DECISIONS entry)
+## Findings fixed
+(one line per redesigned dependency; unsealed lines deleted)
+## Re-homed files
+(files moved to a different layer than the DAG said, with the DECISIONS entry)
 ## Gate
 ## Targeted tests
 ## Out-of-scope edits
