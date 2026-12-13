@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.Dashboards.SourceRegistry.HealthMergeTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.DataSources.SourceWatermark
+  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
   alias Cadence.Reads.Dashboards.SourceFacts
   alias Cadence.Reads.Dashboards.SourceRegistry.HealthMerge
   alias Cadence.Reads.OperationalIntervals.EffectiveInterval

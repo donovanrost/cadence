@@ -6,11 +6,12 @@ defmodule Cadence.Reads.Dashboards.DataSourcesProbeTest do
 
   alias Cadence.Control.DataSources, as: DataSourceControl
   alias Cadence.Control.DataSources.Probes.QuestDB
-  alias Cadence.DataSources.{DataSourceEvent, Facts, SourceHealthEvent}
+  alias Cadence.Data.SourceHealth, as: SourceHealth
+  alias Cadence.Data.SourceHealth.Contracts.SourceHealthEvent
   alias Cadence.Flight.DataSources.DataSource
   alias Cadence.Management.DataSources
+  alias Cadence.Management.DataSources.Contracts.{DataSourceEvent, Facts}
   alias Cadence.Platform.EventBus
-  alias Cadence.Projections.DataSources.Health, as: SourceHealth
 
   @organization_id "org-dash-source-probe"
   @mission_id "mission-dash-source-probe"

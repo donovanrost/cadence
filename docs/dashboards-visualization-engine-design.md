@@ -897,7 +897,7 @@ Current v0 runtime invalidation coverage:
 | data source or binding changed | typed `Cadence.DataSources` facts | plan, source result, frame | n/a | wired from `Cadence.Management.DataSources`; binding writes record `data_source_binding_events` |
 | source watermark advanced/regressed | `source_watermark_changed/2` | source result, frame | live | wired from `Cadence.Data.Telemetry.Storage` |
 | data correction/backfill accepted | `historical_data_changed/2` | source result, frame | snapshot | wired from `Cadence.Data.Telemetry.Storage` |
-| source health degraded/recovered | typed `Cadence.DataSources` facts | source result, frame | live | wired from `Cadence.Projections.DataSources.Health` |
+| source health degraded/recovered | typed `Cadence.DataSources` facts | source result, frame | live | wired from `Cadence.Data.SourceHealth` |
 
 Runtime invalidation event contract:
 
@@ -1139,7 +1139,7 @@ actor, and payload. Binding writes invalidate affected runtime plan,
 source-result, and frame caches after the transaction commits.
 
 Dashboard source health is now durable as subsystem state:
-`Cadence.Projections.DataSources.Health` records append-only
+`Cadence.Data.SourceHealth` records append-only
 `data_source_health_events`, maintains latest
 `data_source_health_statuses`, and publishes typed Data Sources facts
 invalidation on actual health transitions. `SourceRegistry.facts/2` overlays

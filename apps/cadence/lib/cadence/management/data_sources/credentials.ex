@@ -11,7 +11,7 @@ defmodule Cadence.Management.DataSources.Credentials do
 
   alias Ecto.Changeset
 
-  alias Cadence.DataSources.SourceCredentialEvent
+  alias Cadence.Management.DataSources.Credentials.SourceCredentialEvent
 
   alias Cadence.Flight.DataSources.{
     ResolvedSourceCredential,

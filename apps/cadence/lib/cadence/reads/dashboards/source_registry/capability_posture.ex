@@ -5,7 +5,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.CapabilityPosture do
 
   alias Cadence.Reads.Dashboards.PlannedSourceRequest
 
-  alias Cadence.DataSources.SourceCapabilities
+  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 
   @spec build(PlannedSourceRequest.t(), SourceCapabilities.t()) :: map()
   def build(%PlannedSourceRequest{} = request, %SourceCapabilities{} = capabilities) do

@@ -12,9 +12,9 @@ defmodule Cadence.Reads.Dashboards.DashboardRegistryCostTest do
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.Data.SourceHealth
   alias Cadence.Data.SourceWatermarks
   alias Cadence.Management.DataSources
-  alias Cadence.Projections.DataSources.Health
   alias Cadence.Reads.Dashboards.{DataSourceRegistry, PlannedSourceRequest}
 
   @org "org-registry-cost"
@@ -122,23 +122,26 @@ defmodule Cadence.Reads.Dashboards.DashboardRegistryCostTest do
 
   describe "source health on a read" do
     test "an unchanged, recently recorded health is not written again, and is a read-free no-op with the snapshot" do
-      assert {:ok, _event, _status} = Health.record_source_health(health())
+      assert {:ok, _event, _status} = SourceHealth.record_source_health(health())
 
-      [status] = Health.list_source_health_statuses(@org, @mission)
+      [status] = SourceHealth.list_source_health_statuses(@org, @mission)
       assert status.last_seen_at == @t0
 
       # A second later: nothing is written (the status was last seen at @t0).
       later = DateTime.add(@t0, 1, :second)
-      assert {:ok, :unchanged, _} = Health.record_source_health(health(%{observed_at: later}))
+
+      assert {:ok, :unchanged, _} =
+               SourceHealth.record_source_health(health(%{observed_at: later}))
+
       t0 = @t0
-      assert [%{last_seen_at: ^t0}] = Health.list_source_health_statuses(@org, @mission)
+      assert [%{last_seen_at: ^t0}] = SourceHealth.list_source_health_statuses(@org, @mission)
 
       # With the snapshot already holding the fresh status: no statement at all.
-      snapshot = %{health_statuses: Health.list_source_health_statuses(@org, @mission)}
+      snapshot = %{health_statuses: SourceHealth.list_source_health_statuses(@org, @mission)}
 
       {result, statements} =
         queries(fn ->
-          Health.maybe_record_source_health(health(%{observed_at: later}),
+          SourceHealth.maybe_record_source_health(health(%{observed_at: later}),
             registry_snapshot: snapshot
           )
         end)
@@ -148,10 +151,10 @@ defmodule Cadence.Reads.Dashboards.DashboardRegistryCostTest do
     end
 
     test "a changed health is recorded as a transition, and an unchanged one is touched after the interval" do
-      assert {:ok, _, _} = Health.record_source_health(health())
+      assert {:ok, _, _} = SourceHealth.record_source_health(health())
 
       assert {:ok, %{source_health: :unavailable}, _} =
-               Health.record_source_health(
+               SourceHealth.record_source_health(
                  health(%{
                    source_health: :unavailable,
                    reason: :source_unavailable,
@@ -162,7 +165,7 @@ defmodule Cadence.Reads.Dashboards.DashboardRegistryCostTest do
       touched = DateTime.add(@t0, 60, :second)
 
       assert {:ok, :unchanged, _} =
-               Health.record_source_health(
+               SourceHealth.record_source_health(
                  health(%{
                    source_health: :unavailable,
                    reason: :source_unavailable,
@@ -170,7 +173,8 @@ defmodule Cadence.Reads.Dashboards.DashboardRegistryCostTest do
                  })
                )
 
-      assert [%{last_seen_at: ^touched}] = Health.list_source_health_statuses(@org, @mission)
+      assert [%{last_seen_at: ^touched}] =
+               SourceHealth.list_source_health_statuses(@org, @mission)
     end
 
     test "the exact status key wins over the fallback, in one statement" do
@@ -185,17 +189,19 @@ defmodule Cadence.Reads.Dashboards.DashboardRegistryCostTest do
           reason: :source_degraded
         })
 
-      assert {:ok, _, _} = Health.record_source_health(fallback)
-      assert {:ok, %{source_health: :degraded}} = Health.fetch_status_for_identity(identity)
+      assert {:ok, _, _} = SourceHealth.record_source_health(fallback)
+      assert {:ok, %{source_health: :degraded}} = SourceHealth.fetch_status_for_identity(identity)
 
-      assert {:ok, _, _} = Health.record_source_health(identity)
+      assert {:ok, _, _} = SourceHealth.record_source_health(identity)
 
-      {{:ok, status}, statements} = queries(fn -> Health.fetch_status_for_identity(identity) end)
+      {{:ok, status}, statements} =
+        queries(fn -> SourceHealth.fetch_status_for_identity(identity) end)
+
       assert status.source_health == :healthy
       assert length(statements) == 1
 
       assert {:error, :source_health_status_not_found} =
-               Health.fetch_status_for_identity(%{identity | data_source_id: "nope"})
+               SourceHealth.fetch_status_for_identity(%{identity | data_source_id: "nope"})
     end
   end
 

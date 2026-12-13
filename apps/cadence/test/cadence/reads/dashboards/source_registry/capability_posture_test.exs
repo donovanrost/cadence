@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.Dashboards.SourceRegistry.CapabilityPostureTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.DataSources.SourceCapabilities
+  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
   alias Cadence.Reads.Dashboards.PlannedSourceRequest
   alias Cadence.Reads.Dashboards.SourceRegistry.CapabilityPosture
 

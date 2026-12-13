@@ -3,11 +3,13 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
   use GenServer
 
   alias Cadence.Data.Runtime.{ManagedRecordsPersisted, Persistence}
-  alias Cadence.DataSources.{DataSourceEvent, SourceHealthEvent, SourceWatermarkEvent}
+  alias Cadence.Data.SourceHealth, as: SourceHealth
+  alias Cadence.Data.SourceHealth.Contracts.SourceHealthEvent
+  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermarkEvent
   alias Cadence.Flight.DataSources.DataSource
-  alias Cadence.Management.DataSources.Store, as: DataSourceStore
+  alias Cadence.Management.DataSources, as: DataSourceStore
+  alias Cadence.Management.DataSources.Contracts.DataSourceEvent
   alias Cadence.Platform.EventBus
-  alias Cadence.Projections.DataSources.Health, as: SourceHealth
 
   alias Cadence.Data.Telemetry.Storage.WatermarkCoalescer
 
@@ -23,13 +25,13 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
     bus_b = start_bus()
 
     start_fact_forwarder(:bus_a, bus_a, [
-      Cadence.DataSources.Facts,
-      Cadence.Data.SourceWatermarks.Facts
+      Cadence.Management.DataSources.Contracts.Facts,
+      Cadence.Data.SourceState.Contracts.Facts
     ])
 
     start_fact_forwarder(:bus_b, bus_b, [
-      Cadence.DataSources.Facts,
-      Cadence.Data.SourceWatermarks.Facts
+      Cadence.Management.DataSources.Contracts.Facts,
+      Cadence.Data.SourceState.Contracts.Facts
     ])
 
     data_source = %DataSource{
@@ -105,8 +107,8 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
 
     fact_facades = [
       Cadence.Data.Telemetry.Facts,
-      Cadence.DataSources.Facts,
-      Cadence.Data.SourceWatermarks.Facts,
+      Cadence.Management.DataSources.Contracts.Facts,
+      Cadence.Data.SourceState.Contracts.Facts,
       Cadence.Data.Runtime.Facts
     ]
 

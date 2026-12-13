@@ -10,7 +10,7 @@ defmodule Cadence.Reads.Dashboards.Sources.Telemetry.Warnings do
     TelemetryActions
   }
 
-  alias Cadence.DataSources.SourceWatermark
+  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 
   alias Cadence.Reads.Dashboards.Sources.Telemetry.FrameContext
 

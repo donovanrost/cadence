@@ -66,7 +66,7 @@ defmodule Cadence.Reads.Supervisor do
     config = composition.data_source_probe_scheduler_config
 
     if Keyword.get(config, :enabled?, false) do
-      [{Cadence.DataSources.ProbeScheduler, config}]
+      [{Cadence.Control.DataSources.ProbeScheduler, config}]
     else
       []
     end

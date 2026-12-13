@@ -15,8 +15,10 @@ defmodule Cadence.Reads.Dashboards.RuntimeFactConsumer do
   alias Cadence.Management.Catalog.Revision
   alias Cadence.Management.Dashboards.Contracts.Facts, as: DashboardFacts
 
-  alias Cadence.DataSources.{DataSourceEvent, SourceHealthEvent, SourceWatermarkEvent}
+  alias Cadence.Data.SourceHealth.Contracts.SourceHealthEvent
+  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermarkEvent
   alias Cadence.Flight.DataSources.DataBindingEvent
+  alias Cadence.Management.DataSources.Contracts.DataSourceEvent
 
   alias Cadence.Data.Limits.DefinitionLifecycleEvent
   alias Cadence.Platform.EventBus
@@ -40,8 +42,8 @@ defmodule Cadence.Reads.Dashboards.RuntimeFactConsumer do
 
     :ok = Facts.subscribe(event_bus, self())
     :ok = Cadence.Contacts.Facts.subscribe(event_bus, self())
-    :ok = Cadence.DataSources.Facts.subscribe(event_bus, self())
-    :ok = Cadence.Data.SourceWatermarks.Facts.subscribe(event_bus, self())
+    :ok = Cadence.Management.DataSources.Contracts.Facts.subscribe(event_bus, self())
+    :ok = Cadence.Data.SourceState.Contracts.Facts.subscribe(event_bus, self())
     :ok = Cadence.Data.Limits.Facts.subscribe(event_bus, self())
     :ok = Cadence.Data.Telemetry.Facts.subscribe(event_bus, self())
     :ok = DashboardFacts.subscribe(event_bus, self())

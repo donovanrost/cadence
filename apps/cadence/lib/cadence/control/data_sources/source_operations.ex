@@ -4,11 +4,12 @@ defmodule Cadence.Control.DataSources.SourceOperations do
   alias Cadence.ExtensionCatalog
   alias Cadence.Flight.DataSources.AdapterRegistry
 
-  alias Cadence.DataSources.SourceCapabilities
+  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 
-  alias Cadence.Projections.DataSources.Health, as: SourceHealth
+  alias Cadence.Data.SourceHealth, as: SourceHealth
 
-  alias Cadence.DataSources.{SourceHealthEvent, SourceProbe}
+  alias Cadence.Data.SourceHealth.Contracts.SourceHealthEvent
+  alias Cadence.Management.DataSources.Contracts.SourceProbe
 
   alias Cadence.Management.DataSources.Credentials
 

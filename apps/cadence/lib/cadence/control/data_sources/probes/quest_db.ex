@@ -1,7 +1,7 @@
 defmodule Cadence.Control.DataSources.Probes.QuestDB do
   @moduledoc false
 
-  alias Cadence.DataSources.SourceProbe
+  alias Cadence.Management.DataSources.Contracts.SourceProbe
 
   alias Cadence.Data.Telemetry.Storage.QuestDB.{RestClient, SchemaMigrator}
   alias Cadence.Flight.DataSources.DataSource

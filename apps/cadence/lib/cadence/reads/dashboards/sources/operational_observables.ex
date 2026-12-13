@@ -16,7 +16,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservables do
 
   alias Cadence.Management.Dashboards.Contracts.{DataContext, OperationalObservable}
 
-  alias Cadence.DataSources.SourceCapabilities
+  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 
   alias Cadence.Reads.Dashboards.Sources.OperationalObservables.{
     AggregateProducts,

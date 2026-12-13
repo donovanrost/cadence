@@ -8,12 +8,12 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverOperationalEventsTest do
   alias Cadence.Data.Runtime.Contracts.ObservableOperationalEvents
   alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents
   alias Cadence.Data.Runtime.{ManagedActionRequest, ManagedCapabilityRecord}
-  alias Cadence.DataSources.Contracts.SourceStateEvents
+  alias Cadence.Data.SourceHealth, as: SourceHealth
+  alias Cadence.Data.SourceState.Contracts.SourceStateEvents
   alias Cadence.Management.Dashboards.Contracts.OperationalEvents, as: DashboardEvents
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Platform.Repo
-  alias Cadence.Projections.DataSources.Health, as: SourceHealth
   alias Cadence.Reads.Dashboards.{DataLink, DataLinkResolver}
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
   alias Cadence.Reads.MissionEvents.Projection

@@ -29,7 +29,7 @@ collected in [the ask list](#missing-data-ask-list-for-api) at the end.
 - **Existing Vue features run through LiveView or the application-host query bridge**, not the
   REST API. Commanding, catalog and contact-workspace reads are mostly not on plain JSON.
 - **Staleness and in-contact are not per spacecraft today.** Freshness exists per data source
-  (`apps/cadence/lib/cadence/projections/data_sources/health.ex`) and as an OTel metric.
+  (`apps/cadence/lib/cadence/data/source_health.ex`) and as an OTel metric.
 
 ## Shared ops building blocks (domain components in my feature dirs)
 

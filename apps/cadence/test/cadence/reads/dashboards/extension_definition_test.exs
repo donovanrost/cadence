@@ -8,7 +8,7 @@ defmodule Cadence.Reads.Dashboards.ExtensionDefinitionTest do
 
   alias Cadence.Flight.DataSources.AdapterDefinition
 
-  alias Cadence.DataSources.SourceCapabilities
+  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 
   test "validates every compiled widget type and its authoring presentation identity" do
     for widget_type <- WidgetRegistry.list_types() do

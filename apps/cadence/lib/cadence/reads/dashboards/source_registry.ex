@@ -20,9 +20,9 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry do
     SourceResult
   }
 
-  alias Cadence.DataSources.SourceCapabilities
+  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 
-  alias Cadence.Projections.DataSources.Health, as: SourceHealth
+  alias Cadence.Data.SourceHealth, as: SourceHealth
 
   alias Cadence.Data.SourceWatermarks, as: SourceWatermarks
 

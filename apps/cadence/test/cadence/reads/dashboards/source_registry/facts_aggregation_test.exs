@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.Dashboards.SourceRegistry.FactsAggregationTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.DataSources.SourceWatermark
+  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
   alias Cadence.Reads.Dashboards.{PlannedSourceRequest, SourceFacts}
   alias Cadence.Reads.Dashboards.SourceRegistry.FactsAggregation
 

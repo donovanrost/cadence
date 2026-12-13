@@ -3,7 +3,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistryFixtures do
 
   alias Cadence.Reads.Dashboards.{EvidenceRef, PlannedSourceRequest}
 
-  alias Cadence.DataSources.{SourceHealthEvent, SourceHealthStatus}
+  alias Cadence.Data.SourceHealth.Contracts.{SourceHealthEvent, SourceHealthStatus}
 
   alias Cadence.Management.DataSources
 

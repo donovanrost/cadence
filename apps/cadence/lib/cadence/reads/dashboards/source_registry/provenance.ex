@@ -18,7 +18,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.Provenance do
     SourceResult
   }
 
-  alias Cadence.DataSources.SourceWatermark
+  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 
   alias Cadence.Flight.DataSources.DataBindingInterval
 

@@ -7,7 +7,7 @@ defmodule Cadence.Management.DataSources.Credentials.EventRow do
 
   alias Cadence.Boundary.SecretMetadata
 
-  alias Cadence.DataSources.SourceCredentialEvent
+  alias Cadence.Management.DataSources.Credentials.SourceCredentialEvent
   alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:source_credential_event_id, :string, autogenerate: false}

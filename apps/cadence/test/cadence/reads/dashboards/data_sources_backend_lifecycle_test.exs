@@ -9,7 +9,8 @@ defmodule Cadence.Reads.Dashboards.DataSourcesBackendLifecycleTest do
   alias Cadence.Control.DataSources.TSDBBackendLifecycleJobs
   alias Cadence.Control.ManagedResources
 
-  alias Cadence.DataSources.{DataSourceEvent, DeploymentStatus, Facts}
+  alias Cadence.Control.DataSources.DeploymentStatus
+  alias Cadence.Management.DataSources.Contracts.{DataSourceEvent, Facts}
 
   alias Cadence.Management.DataSources
 

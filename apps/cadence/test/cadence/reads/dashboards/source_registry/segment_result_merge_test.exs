@@ -11,7 +11,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.SegmentResultMergeTest do
     SourceResult
   }
 
-  alias Cadence.DataSources.SourceWatermark
+  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 
   alias Cadence.Reads.Dashboards.SourceRegistry.SegmentResultMerge
 

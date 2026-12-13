@@ -8,7 +8,8 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioningJobsTest do
   alias Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs
   alias Cadence.Control.ManagedResources
 
-  alias Cadence.DataSources.{DataSourceEvent, DeploymentStatus, Facts}
+  alias Cadence.Control.DataSources.DeploymentStatus
+  alias Cadence.Management.DataSources.Contracts.{DataSourceEvent, Facts}
 
   alias Cadence.Management.DataSources
   alias Cadence.Platform.EventBus

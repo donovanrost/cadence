@@ -5,7 +5,7 @@ defmodule Cadence.Data.SourceWatermarks.StatusRow do
 
   import Ecto.Changeset
 
-  alias Cadence.DataSources.SourceWatermarkStatus
+  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermarkStatus
   alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:source_watermark_key, :string, autogenerate: false}
