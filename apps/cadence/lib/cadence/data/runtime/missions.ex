@@ -5,8 +5,8 @@ defmodule Cadence.Data.Runtime.Missions do
 
   import Kernel, except: [apply: 2]
 
-  alias Cadence.Data.Protocol.Contracts.UpdateScidRoutes
   alias Cadence.Data.ProcessNamespace
+  alias Cadence.Data.Protocol.Contracts.UpdateScidRoutes
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.GenerationApplied
   alias Cadence.Data.Runtime.MissionAdmission
@@ -69,19 +69,21 @@ defmodule Cadence.Data.Runtime.Missions do
         {:error, :data_plane_not_running}
 
       true ->
-        with {:ok, _mission_runtime} <-
-               Runtime.ensure_mission_started(process_namespace, update.mission_id) do
-          verdict =
-            MissionAdmission.put_scid_routes(
-              MissionRuntime.admission_name(process_namespace, update.mission_id),
-              basis
-            )
+        hold_scid_routes(process_namespace, update)
+    end
+  end
 
-          if verdict == :newer,
-            do: push_to_partitions(process_namespace, update.mission_id, basis)
+  defp hold_scid_routes(process_namespace, %UpdateScidRoutes{basis: basis} = update) do
+    with {:ok, _mission_runtime} <-
+           Runtime.ensure_mission_started(process_namespace, update.mission_id) do
+      verdict =
+        MissionAdmission.put_scid_routes(
+          MissionRuntime.admission_name(process_namespace, update.mission_id),
+          basis
+        )
 
-          {:ok, verdict}
-        end
+      if verdict == :newer, do: push_to_partitions(process_namespace, update.mission_id, basis)
+      {:ok, verdict}
     end
   end
 

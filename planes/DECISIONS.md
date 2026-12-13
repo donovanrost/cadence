@@ -385,3 +385,25 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 - Confirmed: the C5 entry `CommandDrafts -> ActiveBasis` was fixed by the same redesign as C1's own, and stays removed.
 - `Control.Commanding` stays unsealed. Z1 seals it by moving the group screen reads that reach `GroupStore` into Reads and giving the console workflows a top-module surface.
 - The `Control.Providers` writes the console calls (C4's note) are C5's to surface; Z1 seals `Control.Providers` if C5 does not.
+
+## DEC-SP2-1: The SCID routes basis lives in `MissionAdmission`, not the coordinator (SP2)
+- Context: SP-design 4.2 has the coordinator hold the basis beside `runtime_spec`. But a partition owner is started by the coordinator (inside its `ensure_partition_owner`), and reads what it needs at init from `MissionAdmission` (`{:partition_spec, key}`), because a call back into the coordinator would deadlock. The admission also outlives a coordinator restart, and losing it retires the execution tree (so a lost basis always comes with a re-apply, which pushes again).
+- Choice: `MissionAdmission` holds the newest `ScidRoutesBasis` (`put_scid_routes/2`, newest `issued_at` wins, equal `content_sha256` is a no-op); `Missions.update_scid_routes/2` stores it and casts it to the running source-endpoint partitions; a partition reads `MissionAdmission.scid_routes/2` at init and at each activation. The cache no longer calls `{:active_sources, ...}` (deleted): control restricts the origins to the generation's sources when it builds.
+- Consequence: no data-plane pull of any kind remains; `ScidRoutesCache` has no clock.
+
+## DEC-SP2-2: Routes are pushed before the generation is applied (SP2)
+- Context: the first partition used to get real routes at init. Partitions start lazily on the first batch, so a push after `GenerationApplied` leaves a window with routes that check nothing.
+- Choice: `MissionRuntimeReconciler.apply_state` calls `Control.ScidRoutes.Reconciler.push/3` with the new `MissionRuntimeSpec` before `Missions.apply`. A push that fails does not fail the apply (a doubt refuses no frame); the clock retries. Test: `monitoring_replay_ids_e2e_test` "the first partition of a generation starts with its routes" (fails if the push is moved after the apply).
+- Consequence: `Control.ScidRoutes.Reconciler` is a child of `Control.MissionRuntime`, before the mission reconciler.
+
+## DEC-SP2-3: Refusals travel on a topic of their own (SP2)
+- Context: `Data.Runtime.Facts` is one global topic carrying every persisted-record fact; a per-mission control owner subscribing to it would receive the whole runtime's traffic to find a rare event.
+- Choice: `Facts.publish_scid_refused/1` and `subscribe_scid_refused/1` use the topic `{:cadence, :runtime, :scid_refused, mission_id}`. The partition publishes at most one `ScidRefused` per `retry_ms` (5 s) while frames keep being refused; the reconciler coalesces (1 s) and reads again only the refused endpoints.
+
+## DEC-SP2-4: A craft's SCID edit triggers a push (SP2)
+- Context: SP-design asked to verify whether the spacecraft write announces itself. It does: `:spacecraft_configuration_changed` through `ScopedReadUpdates`.
+- Choice: the reconciler subscribes (once it knows the organization) and pushes every source endpoint again after a 1 s coalescing delay; the 60 s clock still covers relay-set edits (`write_relay` announces nothing).
+
+## DEC-SP2-5: A replay is handed its routes in `ReplaySpec` (SP2)
+- Context: `ReplaySession` hosts partition owners with no admission, which used to pull routes through the config key. Dropping the pull would have silently stopped relay routing in replays.
+- Choice: `ReplaySpec.scid_routes` (a `ScidRoutesBasis` or nil), built by `Control.Replay` from the applied generation's sources as for the live runtime; `ReplaySession.process/3` takes `scid_routes:` and passes `scid_routes_basis:` to the owners it starts.
