@@ -1,0 +1,34 @@
+# Z1-S3 Catalog, models and governance surface (design: planes/nodes/Z1-S3-triage.tsv).
+
+# Catalog: value types and the fact topic go to Contracts.
+Cadence.Management.Catalog.Revision -> Cadence.Management.Catalog.Contracts.Revision
+Cadence.Management.Catalog.Artifact -> Cadence.Management.Catalog.Contracts.Artifact
+Cadence.Management.Catalog.ImportRun -> Cadence.Management.Catalog.Contracts.ImportRun
+Cadence.Management.Catalog.Facts -> Cadence.Management.Catalog.Contracts.Facts
+
+# Catalog: activation evidence stores are their own one-module features (no Catalog schema use).
+Cadence.Management.Catalog.FleetSnapshot.* -> Cadence.Management.FleetSnapshot.*
+Cadence.Management.Catalog.ConfigurationReviews.* -> Cadence.Management.ConfigurationReviews.*
+Cadence.Management.Catalog.ChangeSetSpacecraft.* -> Cadence.Management.ChangeSetSpacecraft.*
+Cadence.Management.Catalog.RequestSpacecraft -> Cadence.Management.RequestSpacecraft
+
+# Catalog: the console upload and reimport workflows.
+Cadence.Management.Catalog.Upload -> Cadence.Management.CatalogUpload
+Cadence.Management.Catalog.Reimport -> Cadence.Management.CatalogReimport
+
+# MissionModels: the withdrawn-decisions port (DEC-ORCH-19) and a pure projection go to Contracts.
+Cadence.Management.MissionModels.WithdrawnDecisions -> Cadence.Management.MissionModels.Contracts.WithdrawnDecisions
+Cadence.Management.MissionModels.SystemSelection -> Cadence.Management.MissionModels.Contracts.SystemSelection
+
+# MissionModels: screen queries go to Reads; row-free or own-row modules become one-module features.
+Cadence.Management.MissionModels.ApprovalReads -> Cadence.Reads.MissionModelApprovals.RevisionRows
+Cadence.Management.MissionModels.TelemetryProjection -> Cadence.Management.TelemetryProjection
+Cadence.Management.MissionModels.CatalogApids -> Cadence.Management.CatalogApids
+Cadence.Management.MissionModels.AuthoredHead -> Cadence.Management.AuthoredHead
+Cadence.Management.MissionModels.AuthoredVersionRow -> Cadence.Management.AuthoredHead.VersionRow
+Cadence.Management.MissionModels.AuthoredLayer -> Cadence.Management.AuthoredLayer
+
+# Governance: the activation policy, locks and accountability have no governed-definition schema.
+Cadence.Management.Governance.ActivationPolicy -> Cadence.Management.ActivationPolicy
+Cadence.Management.Governance.Accountability -> Cadence.Management.Accountability
+Cadence.Management.Governance.ActivationLocks -> Cadence.Management.ActivationLocks

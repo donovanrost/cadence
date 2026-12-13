@@ -1,0 +1,31 @@
+feature	sink_module	outside_edges	shape	result
+Management.Catalog	Catalog.FleetSnapshot	18	one-module feature (own rows only; 14 functions would crowd the Catalog top)	Management.FleetSnapshot
+Management.Catalog	Catalog.ModelRevisions	8	top-module forwards (reads Catalog rows)	Catalog.for_model_revisions/3, Catalog.first_model_revision/3
+Management.Catalog	Catalog.ConfigurationReviews	5	one-module feature (own rows only)	Management.ConfigurationReviews
+Management.Catalog	Catalog.CompositionPins	4	top-module forwards (reads Catalog rows)	Catalog.pinned_composition/3, Catalog.pin_catalog_revision/3, Catalog.pin_catalog_number/3
+Management.Catalog	Catalog.Revision	4	Contracts	Catalog.Contracts.Revision
+Management.Catalog	Catalog.Upload	3	one-module feature (console upload workflow)	Management.CatalogUpload
+Management.Catalog	Catalog.Artifact	2	Contracts	Catalog.Contracts.Artifact
+Management.Catalog	Catalog.ChangeSetSpacecraft	2	one-module feature (own row only)	Management.ChangeSetSpacecraft
+Management.Catalog	Catalog.ImportRun	2	Contracts	Catalog.Contracts.ImportRun
+Management.Catalog	Catalog.RequestSpacecraft	2	one-module feature (over the two evidence stores)	Management.RequestSpacecraft
+Management.Catalog	Catalog.Facts	1	Contracts (fact topic Reads subscribes to)	Catalog.Contracts.Facts
+Management.Catalog	Catalog.Reimport	1	one-module feature (console reimport workflow)	Management.CatalogReimport
+Management.MissionModels	MissionModels.CompositionViews	4	top-module forwards (reads six model rows)	MissionModels.composition_views/3, composition_ids/3
+Management.MissionModels	MissionModels.AuthoredHead	3	one-module feature with its own row	Management.AuthoredHead (+ .VersionRow)
+Management.MissionModels	MissionModels.CatalogApids	3	one-module feature (no rows)	Management.CatalogApids
+Management.MissionModels	MissionModels.Comparison	3	top-module forwards (comparison and case rows)	MissionModels.fetch_comparison/3, run_comparison/3
+Management.MissionModels	MissionModels.Compositions	3	top-module forwards (composition rows)	MissionModels.check_composition_at/4, effective_composition_revision/5, composition_for_revision/3
+Management.MissionModels	MissionModels.RevisionDecisions	3	top-module forwards (decision and revision rows); withdrawal/3 already forwarded	MissionModels.withdraw_revision/5, revision_withdrawals/4, revision_separation/4
+Management.MissionModels	MissionModels.Selection	3	top-module forwards (revision rows)	MissionModels.select_revision/4, ranked_revisions/4
+Management.MissionModels	MissionModels.ApprovalReads	2	screen query to Reads (only Reads calls it)	Reads.MissionModelApprovals.RevisionRows
+Management.MissionModels	MissionModels.AuthoredLayer	2	one-module feature (no rows)	Management.AuthoredLayer
+Management.MissionModels	MissionModels.CompositionApproval	2	top-module forwards (revision-layer rows; RevisionDecisions also uses it)	MissionModels.layer_importers/3, require_named_composition/3
+Management.MissionModels	MissionModels.CompositionProvenance	1	top-module forward	MissionModels.composition_number/3
+Management.MissionModels	MissionModels.DeclarationProjection	1	top-module forward (raw SQL on the revisions table)	MissionModels.declarations/4 exists
+Management.MissionModels	MissionModels.SystemSelection	1	Contracts (pure over revision and plans)	MissionModels.Contracts.SystemSelection
+Management.MissionModels	MissionModels.TelemetryProjection	1	one-module feature (no rows)	Management.TelemetryProjection
+Management.MissionModels	MissionModels.WithdrawnDecisions	0	Contracts (Z1a port, DEC-ORCH-19)	MissionModels.Contracts.WithdrawnDecisions
+Management.Governance	Governance.ActivationPolicy	4	one-module feature (no governed-definition schema)	Management.ActivationPolicy
+Management.Governance	Governance.Accountability	3	one-module feature	Management.Accountability
+Management.Governance	Governance.ActivationLocks	2	one-module feature	Management.ActivationLocks
