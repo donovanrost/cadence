@@ -189,8 +189,8 @@ Cadence.Control.DeliveryListeners.Eligibility      pure: evaluate(binding, trans
 Cadence.Control.DeliveryListeners.Reconciler       per-mission GenServer (the process)
 ```
 
-- **`Eligibility.evaluate/4`** is the body of today's `load_transport/2` and `load_transport/2`
-  clauses, moved: mode mismatch, `origin == "provider_managed"`, same provider, `delivery_auth == "mtls"`,
+- **`Eligibility.evaluate/4`** is the body of today's `load/1` and every `load_transport` clause,
+  moved: mode mismatch, `origin == "provider_managed"`, same provider, `delivery_auth == "mtls"`,
   same `delivery_credential_ref`, same host and port; otherwise `:wrong_binding`. It reads nothing and
   gets `now` as an argument, so it is a pure unit test.
 - **`DeliveryListeners.resolve(binding)`** performs the two management reads the data plane does
