@@ -14,7 +14,6 @@ defmodule Cadence.Platform.OperationalEventsTest do
   alias Cadence.Reads.OperationalEvidence
   alias Cadence.Runtime.Contracts.OperationalEvents, as: TransportEvents
 
-  @event_bus __MODULE__.EventBus
 
   setup do
     organization_id =

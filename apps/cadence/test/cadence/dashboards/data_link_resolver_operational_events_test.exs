@@ -13,7 +13,7 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalEventsTest do
   alias Cadence.Projections.DataSources.Health, as: SourceHealth
   alias Cadence.Projections.MissionEvents
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
-  alias Cadence.Reads.OperationalIntervals.SourceHealth
+  alias Cadence.Reads.OperationalIntervals.SourceHealth, as: SourceHealthIntervals
   alias Cadence.Runtime.{ManagedActionRequest, ManagedCapabilityRecord}
   alias Cadence.Runtime.Contracts.ManagedOperationalEvents, as: ManagedEvents
   alias Cadence.Runtime.Contracts.ObservableOperationalEvents
@@ -902,7 +902,7 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalEventsTest do
     end
 
     [interval | _rest] =
-      SourceHealth.source_health_intervals(organization_id, mission_id,
+      SourceHealthIntervals.source_health_intervals(organization_id, mission_id,
         replay_run_id: replay_run_id,
         order: :asc
       )

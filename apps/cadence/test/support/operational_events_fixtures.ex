@@ -14,7 +14,6 @@ defmodule Cadence.OperationalEventsFixtures do
   alias Cadence.Dashboards.Contracts.OperationalEvents, as: DashboardEvents
   alias Cadence.DataSources.{SourceHealthEvent, SourceWatermarkEvent}
   alias Cadence.DataSources.Contracts.SourceStateEvents
-  alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Runtime.{TransportActionRequest, TransportCapabilityRecord, TransportTimerEvent}
   alias Cadence.Runtime.Contracts.ObservableOperationalEvents
   alias Cadence.Runtime.Contracts.OperationalEvents, as: TransportEvents

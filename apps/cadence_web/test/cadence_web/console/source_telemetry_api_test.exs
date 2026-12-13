@@ -8,7 +8,6 @@ defmodule CadenceWeb.Console.SourceTelemetryAPITest do
 
   alias Cadence.Comms.{Transport, TransportStore}
   alias Cadence.Platform.OperationalEvents
-  alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Platform.Repo
   alias Cadence.Runtime.Contracts.ObservableOperationalEvents
   alias CadenceWeb.TestFixtures

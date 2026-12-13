@@ -1,7 +1,6 @@
 defmodule Cadence.Reads.OperationalIntervals.SourceBindingsTest do
   use Cadence.DataCase, async: true
 
-  import Cadence.OperationalEventsFixtures
 
   alias Cadence.Management.DataSources
 
