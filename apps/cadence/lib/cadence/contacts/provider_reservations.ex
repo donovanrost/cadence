@@ -30,11 +30,11 @@ defmodule Cadence.Contacts.ProviderReservations do
   }
 
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.Platform.RedactedJson
   alias Cadence.GroundNetworks.MissionProviders
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Persistence.BulkLookup
   alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.RedactedJson
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
 

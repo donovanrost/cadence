@@ -2,9 +2,9 @@ defmodule Cadence.GroundNetworks.ProviderAuditEntry do
   @moduledoc "Append-only record of a provider interaction or Cadence decision."
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Platform.RedactedJson
   alias Cadence.GroundNetworks.ProviderAuditReferences
   alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.RedactedJson
 
   @type t :: %__MODULE__{
           provider_audit_entry_id: binary(),

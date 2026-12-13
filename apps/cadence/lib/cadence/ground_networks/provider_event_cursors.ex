@@ -5,10 +5,10 @@ defmodule Cadence.GroundNetworks.ProviderEventCursors do
 
   alias Ecto.Multi
 
-  alias Cadence.Platform.RedactedJson
   alias Cadence.GroundNetworks.{ProviderAccountVersion, ProviderEventCursor}
   alias Cadence.GroundNetworks.ProviderEventCursors.CursorRow, as: ProviderEventCursorRow
   alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.RedactedJson
   alias Cadence.Platform.Repo
 
   @default_lease_ms 30_000

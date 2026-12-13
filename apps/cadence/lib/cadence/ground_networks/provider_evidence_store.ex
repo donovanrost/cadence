@@ -4,9 +4,9 @@ defmodule Cadence.GroundNetworks.ProviderEvidenceStore do
   import Ecto.Query
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Platform.RedactedJson
   alias Cadence.GroundNetworks.ProviderEvidence
   alias Cadence.GroundNetworks.ProviderEvidenceStore.EvidenceRow, as: ProviderEvidenceRow
+  alias Cadence.Platform.RedactedJson
   alias Cadence.Platform.Repo
 
   @inline_byte_limit 262_144

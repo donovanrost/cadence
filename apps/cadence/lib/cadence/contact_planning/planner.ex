@@ -15,10 +15,10 @@ defmodule Cadence.ContactPlanning.Planner do
   }
 
   alias Cadence.Contacts.ProviderScheduling
-  alias Cadence.Platform.RedactedJson
   alias Cadence.GroundNetworks.ProviderError
   alias Cadence.Management.Contacts.PlanningResults
   alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.RedactedJson
 
   @route_binding_fields [
     :route_key,
