@@ -224,7 +224,6 @@ apps/cadence/lib/cadence/management/comms/ground_station_row.ex	Cadence.Manageme
 apps/cadence/lib/cadence/management/comms/ground_station_store.ex	Cadence.Management.Comms.GroundStationStore	management	management	M2
 apps/cadence/lib/cadence/management/comms/listen_claims.ex	Cadence.Management.Comms.ListenClaims	management	management	M2
 apps/cadence/lib/cadence/management/comms/listener_choice.ex	Cadence.Management.Comms.ListenerChoice	management	management	M2
-apps/cadence/lib/cadence/management/comms/provider_delivery_listener_read.ex	Cadence.Management.Comms.ProviderDeliveryListenerRead	shared	management	M2
 apps/cadence/lib/cadence/management/comms/provider_transport_basis.ex	Cadence.Management.Comms.ProviderTransportBasis	management	management	M2
 apps/cadence/lib/cadence/management/comms/route_materializer.ex	Cadence.Management.Comms.RouteMaterializer	management	management	M2
 apps/cadence/lib/cadence/management/comms/route_plan.ex	Cadence.Management.Comms.RoutePlan	management	management	M2
@@ -1658,3 +1657,16 @@ apps/cadence/lib/cadence/data/telemetry_query/contracts/query.ex	Cadence.Data.Te
 apps/cadence/lib/cadence/data/telemetry_query/contracts/target.ex	Cadence.Data.TelemetryQuery.Contracts.Target	projections	data	B2
 apps/cadence/lib/cadence/data/telemetry_query/contracts/result.ex	Cadence.Data.TelemetryQuery.Contracts.Result	projections	data	B2
 apps/cadence/lib/cadence/data/telemetry_query/contracts/sample_query.ex	Cadence.Data.TelemetryQuery.Contracts.SampleQuery	projections	data	B2
+apps/cadence/lib/cadence/data/provider_adapters/contracts/listener_binding.ex	Cadence.Data.ProviderAdapters.Contracts.ListenerBinding	new	data	SP1
+apps/cadence/lib/cadence/data/provider_adapters/contracts/listener_leaf.ex	Cadence.Data.ProviderAdapters.Contracts.ListenerLeaf	new	data	SP1
+apps/cadence/lib/cadence/data/provider_adapters/contracts/listener_authorization.ex	Cadence.Data.ProviderAdapters.Contracts.ListenerAuthorization	new	data	SP1
+apps/cadence/lib/cadence/data/provider_adapters/contracts/update_listener_authorization.ex	Cadence.Data.ProviderAdapters.Contracts.UpdateListenerAuthorization	new	data	SP1
+apps/cadence/lib/cadence/data/provider_adapters/contracts/listener_authorization_applied.ex	Cadence.Data.ProviderAdapters.Contracts.ListenerAuthorizationApplied	new	data	SP1
+apps/cadence/lib/cadence/data/provider_adapters/contracts/listener_authorization_status.ex	Cadence.Data.ProviderAdapters.Contracts.ListenerAuthorizationStatus	new	data	SP1
+apps/cadence/lib/cadence/control/delivery_listeners.ex	Cadence.Control.DeliveryListeners	new	control	SP1
+apps/cadence/lib/cadence/control/delivery_listeners/eligibility.ex	Cadence.Control.DeliveryListeners.Eligibility	new	control	SP1
+apps/cadence/lib/cadence/control/delivery_listeners/reconciler.ex	Cadence.Control.DeliveryListeners.Reconciler	new	control	SP1
+apps/cadence/lib/cadence/management/comms.ex	Cadence.Management.Comms	new	management	SP1
+apps/cadence/lib/cadence/management/comms/contracts/listener_transport.ex	Cadence.Management.Comms.Contracts.ListenerTransport	new	management	SP1
+apps/cadence/lib/cadence/management/provider_delivery_credentials/contracts/credential_generation.ex	Cadence.Management.ProviderDeliveryCredentials.Contracts.CredentialGeneration	new	management	SP1
+apps/cadence/lib/cadence/management/provider_delivery_credentials/contracts/facts.ex	Cadence.Management.ProviderDeliveryCredentials.Contracts.Facts	new	management	SP1
