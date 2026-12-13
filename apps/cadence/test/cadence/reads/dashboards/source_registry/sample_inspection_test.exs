@@ -16,7 +16,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.SampleInspectionTest do
 
   alias Cadence.Data.Telemetry.{HistoryStore, PhysicalSampleQuery, Sample}
   alias Cadence.Data.Telemetry.HistoryStore.Noop
-  alias Cadence.Management.DataSources.Credentials
+  alias Cadence.Management.DataSourceCredentials
   alias Cadence.Reads.Dashboards.Sources.Telemetry
   alias Cadence.TestSupport.PhysicalSampleFixtures
 
@@ -250,7 +250,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.SampleInspectionTest do
     ref = "secret://org-1/dashboard/source-1"
 
     assert {:ok, _, _} =
-             Credentials.register_reference(%{
+             DataSourceCredentials.register_reference(%{
                credentials_ref: ref,
                organization_id: "org-1",
                mission_id: "mission-1",

@@ -1,4 +1,4 @@
-defmodule Cadence.Management.DataSources.Credentials.ReferenceRow do
+defmodule Cadence.Management.DataSourceCredentials.ReferenceRow do
   @moduledoc false
 
   use Ecto.Schema

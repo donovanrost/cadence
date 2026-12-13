@@ -11,7 +11,7 @@ defmodule Cadence.Control.DataSources.SourceOperations do
   alias Cadence.Data.SourceHealth.Contracts.SourceHealthEvent
   alias Cadence.Management.DataSources.Contracts.SourceProbe
 
-  alias Cadence.Management.DataSources.Credentials
+  alias Cadence.Management.DataSourceCredentials
 
   alias Cadence.Flight.DataSources.{
     DataSource,
@@ -210,9 +210,9 @@ defmodule Cadence.Control.DataSources.SourceOperations do
 
     resolver_result =
       if credential_material_resolver_configured?(opts) do
-        Credentials.resolve_material(data_source.credentials_ref, resolver_opts)
+        DataSourceCredentials.resolve_material(data_source.credentials_ref, resolver_opts)
       else
-        Credentials.resolve(data_source.credentials_ref, resolver_opts)
+        DataSourceCredentials.resolve(data_source.credentials_ref, resolver_opts)
       end
 
     case resolver_result do

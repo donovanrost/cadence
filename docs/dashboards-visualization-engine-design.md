@@ -1080,7 +1080,7 @@ data-source configuration validation before dispatching an in-memory or
 persisted source to an adapter, so tests and future admin tools cannot bypass
 the persisted changeset by constructing ad hoc source records.
 
-`Cadence.Management.DataSources.Credentials` owns the credential registry.
+`Cadence.Management.DataSourceCredentials` owns the credential registry.
 It stores no secret material. It records a current non-secret reference row with
 scope, owner, provider, status, version, and metadata, plus append-only
 `data_source_credential_events` for registration, rotation, enable, and
@@ -1109,14 +1109,14 @@ The default path currently allows and is marked `todo(authz)` for the future
 RBAC-backed policy engine.
 
 The production-shaped resolver boundary is now
-`Cadence.Management.DataSources.Credentials.SecretMaterialResolver`. It delegates to a
+`Cadence.Management.DataSourceCredentials.SecretMaterialResolver`. It delegates to a
 configured secret backend (a `{module, :fetch_material}` tuple or a function
 taking the resolved credential and options), then applies shared
 material policy before any adapter receives the values. That policy normalizes
 allowed material fields, rejects unsafe HTTP endpoints with userinfo, rejects
 ambiguous bearer/basic auth material, fails closed on empty material, and keeps
 unknown backend fields out of the adapter handoff. The first concrete backend is
-`Cadence.Management.DataSources.Credentials.EnvSecretBackend`, with
+`Cadence.Management.DataSourceCredentials.EnvSecretBackend`, with
 `EnvMaterialResolver` retained only as a compatibility entry point for older
 configuration and local tests. Credential metadata may carry a non-secret
 `material_env_profile` pointer; runtime configuration maps that profile to

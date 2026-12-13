@@ -1,4 +1,4 @@
-defmodule Cadence.Management.DataSources.Credentials.EventRow do
+defmodule Cadence.Management.DataSourceCredentials.EventRow do
   @moduledoc false
 
   use Ecto.Schema
@@ -7,7 +7,7 @@ defmodule Cadence.Management.DataSources.Credentials.EventRow do
 
   alias Cadence.Boundary.SecretMetadata
 
-  alias Cadence.Management.DataSources.Credentials.SourceCredentialEvent
+  alias Cadence.Management.DataSourceCredentials.SourceCredentialEvent
   alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:source_credential_event_id, :string, autogenerate: false}

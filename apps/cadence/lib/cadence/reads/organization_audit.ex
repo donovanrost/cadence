@@ -17,12 +17,12 @@ defmodule Cadence.Reads.OrganizationAudit do
   alias Cadence.Data.Alarms.Queries, as: Alarms
   alias Cadence.Management.Configuration.Status
   alias Cadence.Management.Contacts
-  alias Cadence.Management.DataSources.Inventory
   alias Cadence.Management.Dashboards
   alias Cadence.Platform.Accounts.{MemberNames, MembershipAdministration}
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Missions
   alias Cadence.Reads.Administration.PlatformAudit
+  alias Cadence.Reads.DataSources.Inventory
 
   alias Cadence.Reads.OrganizationAudit.{
     AccountEvents,

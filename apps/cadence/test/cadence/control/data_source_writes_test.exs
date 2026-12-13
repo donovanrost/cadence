@@ -1,7 +1,7 @@
-defmodule Cadence.Control.DataSources.WritesTest do
+defmodule Cadence.Control.DataSourceWritesTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Control.DataSources.Writes
+  alias Cadence.Control.DataSourceWrites
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
   alias Cadence.Management.DataSources
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
@@ -394,7 +394,7 @@ defmodule Cadence.Control.DataSources.WritesTest do
   defp execute(request), do: write(scope(), request)
 
   defp write(scope, {action_id, params}),
-    do: Writes.execute(scope, @mission_id, action_id, params)
+    do: DataSourceWrites.execute(scope, @mission_id, action_id, params)
 
   defp persist_source!(id, organization_id, mission_id, isolation) do
     {:ok, source} =

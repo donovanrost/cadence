@@ -10,8 +10,9 @@ defmodule Cadence.Reads.DataSources do
   alias Cadence.Data.SourceWatermarks
   alias Cadence.Data.Telemetry.Storage, as: TelemetryStorage
 
+  alias Cadence.Management.DataSourceCredentials
   alias Cadence.Management.DataSources, as: Definitions
-  alias Cadence.Management.DataSources.{Credentials, Inventory}
+  alias Cadence.Reads.DataSources.Inventory
 
   defdelegate source_inventory_page(organization_id, mission_id, page, source_id \\ nil),
     to: Inventory,
@@ -40,11 +41,15 @@ defmodule Cadence.Reads.DataSources do
 
   defdelegate fetch_data_source(data_source_id), to: Definitions
   defdelegate fetch_data_binding(binding_id), to: Definitions
-  defdelegate fetch_credential_reference(credentials_ref), to: Credentials, as: :fetch_reference
-  defdelegate resolve_credential(credentials_ref, opts), to: Credentials, as: :resolve
+
+  defdelegate fetch_credential_reference(credentials_ref),
+    to: DataSourceCredentials,
+    as: :fetch_reference
+
+  defdelegate resolve_credential(credentials_ref, opts), to: DataSourceCredentials, as: :resolve
 
   defdelegate resolve_credential_material(credentials_ref, opts),
-    to: Credentials,
+    to: DataSourceCredentials,
     as: :resolve_material
 
   defdelegate list_data_sources(organization_id \\ nil, mission_id \\ nil), to: Definitions

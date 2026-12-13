@@ -1,4 +1,4 @@
-defmodule Cadence.Management.DataSources.Credentials.EnvSecretBackend do
+defmodule Cadence.Management.DataSourceCredentials.EnvSecretBackend do
   @moduledoc "Compatibility adapter for the shared local environment backend."
 
   alias Cadence.Flight.DataSources.ResolvedSourceCredential

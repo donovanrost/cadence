@@ -3,7 +3,7 @@ defmodule CadenceWeb.Console.DataSourceWritesController do
   L11 data-source writes and the reads their screens need (owner: api-ops), under
   `/api/v1/missions/:mission_id`. Contract: docs/apogee/api/setup.md §Data sources (L11).
 
-  Writes go through `Cadence.Control.DataSources.Writes`: its validation and authorization
+  Writes go through `Cadence.Control.DataSourceWrites`: its validation and authorization
   (`operate_mission` and `read_organization`), and only the organization's own sources and
   bindings (platform-shared ones need a platform admin in admin mode: `403 platform_source`).
   Each write answers with the source's D1 row.
@@ -13,7 +13,7 @@ defmodule CadenceWeb.Console.DataSourceWritesController do
 
   require Logger
 
-  alias Cadence.Control.DataSources.Writes
+  alias Cadence.Control.DataSourceWrites
   alias Cadence.Management.DataSources
   alias Cadence.Platform.Jobs
   alias Cadence.Reads.DataSourceDirectory
@@ -228,7 +228,7 @@ defmodule CadenceWeb.Console.DataSourceWritesController do
   """
   def permissions(scope, mission_id) do
     # todo(authz): Cedar should decide who may manage data sources.
-    if Writes.may_manage?(scope, scope.organization_id, mission_id),
+    if DataSourceWrites.may_manage?(scope, scope.organization_id, mission_id),
       do: ["data_sources.manage"],
       else: []
   end
@@ -242,7 +242,7 @@ defmodule CadenceWeb.Console.DataSourceWritesController do
   end
 
   defp act(conn, action_id, params),
-    do: Writes.execute(conn.assigns.current_scope, mission(conn), action_id, params)
+    do: DataSourceWrites.execute(conn.assigns.current_scope, mission(conn), action_id, params)
 
   defp respond({:ok, _result}, conn, status, id) do
     conn

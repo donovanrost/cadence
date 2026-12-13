@@ -10,8 +10,8 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
 
   # The ledgers below name two paths that the namespace classifier no longer knows.
   @host_adapter_paths MapSet.new([
-                        "lib/cadence/control/data_sources/writes.ex",
-                        "lib/cadence/control/data_sources/platform_bindings.ex"
+                        "lib/cadence/control/data_source_writes.ex",
+                        "lib/cadence/control/platform_bindings.ex"
                       ])
 
   @public_composition_values MapSet.new([

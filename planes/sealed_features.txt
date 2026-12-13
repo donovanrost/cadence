@@ -20,7 +20,10 @@ Control.DeliveryListeners
 Control.ContactPlanning
 # C7 Data sources
 Management.DataSources
+Management.DataSourceCredentials
 Control.DataSources
+Control.DataSourceWrites
+Control.PlatformBindings
 Data.SourceHealth
 Data.SourceWatermarks
 Data.SourceState

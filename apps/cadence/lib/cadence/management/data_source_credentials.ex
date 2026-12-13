@@ -1,4 +1,4 @@
-defmodule Cadence.Management.DataSources.Credentials do
+defmodule Cadence.Management.DataSourceCredentials do
   @moduledoc """
   Durable registry for data-source credential references.
 
@@ -11,7 +11,7 @@ defmodule Cadence.Management.DataSources.Credentials do
 
   alias Ecto.Changeset
 
-  alias Cadence.Management.DataSources.Credentials.SourceCredentialEvent
+  alias Cadence.Management.DataSourceCredentials.SourceCredentialEvent
 
   alias Cadence.Flight.DataSources.{
     ResolvedSourceCredential,
@@ -19,12 +19,12 @@ defmodule Cadence.Management.DataSources.Credentials do
     SourceCredentialReference
   }
 
-  alias Cadence.Management.DataSources.Credentials.EventRow, as: DashboardSourceCredentialEventRow
+  alias Cadence.Management.DataSourceCredentials.EventRow, as: DashboardSourceCredentialEventRow
 
-  alias Cadence.Management.DataSources.Credentials.ReferenceRow,
+  alias Cadence.Management.DataSourceCredentials.ReferenceRow,
     as: DashboardSourceCredentialReferenceRow
 
-  alias Cadence.Management.DataSources.Credentials.SecretMaterialResolver
+  alias Cadence.Management.DataSourceCredentials.SecretMaterialResolver
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
 

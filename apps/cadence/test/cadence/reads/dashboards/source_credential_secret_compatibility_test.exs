@@ -3,10 +3,7 @@ defmodule Cadence.Reads.Dashboards.SourceCredentialSecretCompatibilityTest do
 
   alias Cadence.Flight.DataSources.ResolvedSourceCredential
 
-  alias Cadence.Management.DataSources.Credentials.{
-    EnvMaterialResolver,
-    SecretMaterialResolver
-  }
+  alias Cadence.Management.DataSourceCredentials.{EnvMaterialResolver, SecretMaterialResolver}
 
   alias Cadence.Platform.Secrets.MaterialPolicy
 

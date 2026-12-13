@@ -1,4 +1,4 @@
-defmodule Cadence.Management.DataSources.Credentials.SourceCredentialEvent do
+defmodule Cadence.Management.DataSourceCredentials.SourceCredentialEvent do
   @moduledoc """
   Append-only lifecycle event for a source credential reference.
   """

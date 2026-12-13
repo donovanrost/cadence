@@ -1,4 +1,4 @@
-defmodule Cadence.Control.DataSources.Writes do
+defmodule Cadence.Control.DataSourceWrites do
   @moduledoc """
   The data-source writes the console's Data Sources screens make
   (`CadenceWeb.Console.DataSourceWritesController`).
@@ -10,12 +10,12 @@ defmodule Cadence.Control.DataSources.Writes do
   """
 
   alias Cadence.Control.DataSources, as: DataSourceControl
-  alias Cadence.Control.DataSources.PlatformBindings
   alias Cadence.Control.ManagedResources
+  alias Cadence.Control.PlatformBindings
   alias Cadence.ExtensionCatalog
   alias Cadence.Flight.DataSources.{AdapterRegistry, DataBinding, DataSource}
+  alias Cadence.Management.DataSourceCredentials
   alias Cadence.Management.DataSources
-  alias Cadence.Management.DataSources.Credentials
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Job
@@ -405,7 +405,7 @@ defmodule Cadence.Control.DataSources.Writes do
        do: :ok
 
   defp maybe_register_credentials(attrs, organization_id, mission_id, payload, scope) do
-    case Credentials.fetch_reference(attrs.credentials_ref) do
+    case DataSourceCredentials.fetch_reference(attrs.credentials_ref) do
       {:ok, _reference} ->
         :ok
 
@@ -429,7 +429,7 @@ defmodule Cadence.Control.DataSources.Writes do
           payload: payload
         }
 
-        case Credentials.register_reference(credential_attrs,
+        case DataSourceCredentials.register_reference(credential_attrs,
                actor_id: actor_id(scope)
              ) do
           {:ok, _reference, _event} -> :ok
@@ -614,7 +614,7 @@ defmodule Cadence.Control.DataSources.Writes do
   # The same reference: its material was rotated behind it, so it gets a new version.
   defp rotate_current_reference(scope, mission_id, action_id, source) do
     with {:ok, reference, event} <-
-           Credentials.rotate_reference(
+           DataSourceCredentials.rotate_reference(
              source.credentials_ref,
              %{
                data_source_id: source.data_source_id,
@@ -637,7 +637,7 @@ defmodule Cadence.Control.DataSources.Writes do
 
     with :ok <-
            maybe_register_credentials(attrs, scope.organization_id, mission_id, payload, scope),
-         {:ok, reference} <- Credentials.fetch_reference(credentials_ref),
+         {:ok, reference} <- DataSourceCredentials.fetch_reference(credentials_ref),
          :ok <- reference_scope(reference, scope.organization_id, mission_id, source),
          {:ok, persisted} <-
            DataSources.persist_data_source(%DataSource{source | credentials_ref: credentials_ref},
@@ -651,7 +651,7 @@ defmodule Cadence.Control.DataSources.Writes do
   defp rotation_attrs(%DataSource{} = source, credentials_ref) do
     current =
       case source.credentials_ref &&
-             Credentials.fetch_reference(source.credentials_ref) do
+             DataSourceCredentials.fetch_reference(source.credentials_ref) do
         {:ok, reference} -> reference
         _none -> nil
       end

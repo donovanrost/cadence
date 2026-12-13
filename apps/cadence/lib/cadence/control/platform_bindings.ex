@@ -1,4 +1,4 @@
-defmodule Cadence.Control.DataSources.PlatformBindings do
+defmodule Cadence.Control.PlatformBindings do
   @moduledoc """
   Platform-wide data-source bindings (DECISIONS #90, ux U53): a binding with no organization is
   the default every mission reads for its logical source and realm unless it has its own. A switch

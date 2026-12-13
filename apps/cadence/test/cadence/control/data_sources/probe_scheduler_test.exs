@@ -19,7 +19,7 @@ defmodule Cadence.Control.DataSources.ProbeSchedulerTest do
 
   alias Cadence.Management.DataSources
 
-  alias Cadence.Management.DataSources.Credentials, as: SourceCredentials
+  alias Cadence.Management.DataSourceCredentials, as: SourceCredentials
 
   alias Cadence.Flight.DataSources.DataSource
 

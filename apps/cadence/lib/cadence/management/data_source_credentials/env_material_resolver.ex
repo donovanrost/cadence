@@ -1,4 +1,4 @@
-defmodule Cadence.Management.DataSources.Credentials.EnvMaterialResolver do
+defmodule Cadence.Management.DataSourceCredentials.EnvMaterialResolver do
   @moduledoc """
   Compatibility resolver for env-backed data-source credential material.
 
@@ -8,7 +8,7 @@ defmodule Cadence.Management.DataSources.Credentials.EnvMaterialResolver do
   """
 
   alias Cadence.Flight.DataSources.ResolvedSourceCredential
-  alias Cadence.Management.DataSources.Credentials.{EnvSecretBackend, SecretMaterialResolver}
+  alias Cadence.Management.DataSourceCredentials.{EnvSecretBackend, SecretMaterialResolver}
 
   @spec resolve(ResolvedSourceCredential.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def resolve(%ResolvedSourceCredential{} = credential, opts \\ []) when is_list(opts) do

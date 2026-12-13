@@ -1,4 +1,4 @@
-defmodule Cadence.Management.DataSources.Inventory do
+defmodule Cadence.Reads.DataSources.Inventory do
   @moduledoc "Bounded, scoped pages of source configuration and immutable lifecycle evidence."
   import Ecto.Query
 

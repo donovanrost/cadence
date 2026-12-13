@@ -11,7 +11,7 @@ defmodule Cadence.Reads.Dashboards.SourceExecutionPersistenceTest do
 
   alias Cadence.Management.Dashboards.Contracts.Document
 
-  alias Cadence.Management.DataSources.Credentials, as: SourceCredentials
+  alias Cadence.Management.DataSourceCredentials, as: SourceCredentials
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

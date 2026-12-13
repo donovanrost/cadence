@@ -18,7 +18,7 @@ defmodule Cadence.Management.DataSources do
     DataSource
   }
 
-  alias Cadence.Management.DataSources.Credentials
+  alias Cadence.Management.DataSourceCredentials
   alias Cadence.Management.DataSources.Lifecycle
 
   alias Cadence.Management.DataSources.Store.{
@@ -528,7 +528,7 @@ defmodule Cadence.Management.DataSources do
   defp validate_data_source_credentials(%DataSource{credentials_ref: nil}), do: :ok
 
   defp validate_data_source_credentials(%DataSource{} = data_source) do
-    case Credentials.resolve(data_source.credentials_ref,
+    case DataSourceCredentials.resolve(data_source.credentials_ref,
            organization_id: data_source.organization_id,
            mission_id: data_source.mission_id,
            data_source_id: data_source.data_source_id

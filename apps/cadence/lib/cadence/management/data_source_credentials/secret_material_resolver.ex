@@ -1,4 +1,4 @@
-defmodule Cadence.Management.DataSources.Credentials.SecretMaterialResolver do
+defmodule Cadence.Management.DataSourceCredentials.SecretMaterialResolver do
   @moduledoc "Compatibility resolver backed by the shared secret subsystem."
 
   alias Cadence.Flight.DataSources.ResolvedSourceCredential
