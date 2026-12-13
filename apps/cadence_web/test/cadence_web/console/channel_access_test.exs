@@ -11,8 +11,8 @@ defmodule CadenceWeb.Console.ChannelAccessTest do
   require Phoenix.ChannelTest
 
   alias Cadence.CommandAuthoringFixtures
-  alias Cadence.Control.Commanding.Groups.Validation
-  alias Cadence.Control.Commanding.GroupSubmission
+  alias Cadence.Control.CommandGroups.GroupSubmission
+  alias Cadence.Control.CommandGroups.Validation
   alias Cadence.ExactCommandAuthoringFixtures
   alias Cadence.Platform.Accounts.MembershipAdministration
   alias Cadence.Platform.Administration.OrganizationPeople

@@ -8,9 +8,9 @@ defmodule Cadence.Reads.Contacts.GroupPasses do
   `readiness`. Groups are keyed by their first target; `targets` lists every target.
   """
 
-  alias Cadence.Control.Commanding.Groups.Waiting
   alias Cadence.Control.UplinkReadiness
   alias Cadence.Management.SourceEndpoints
+  alias Cadence.Reads.CommandGroups.Waiting
   alias Cadence.Reads.Contacts.UplinkPasses
 
   @spec for_command_groups(binary(), binary(), [binary()], keyword()) :: map()

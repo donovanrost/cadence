@@ -9,12 +9,13 @@ defmodule Cadence.Control.Commanding.ReleaseStore do
 
   alias Cadence.Control.Commanding.{
     CommandQueueEntryRow,
-    CommandReleaseAttempt,
     CommandReleaseAttemptRow,
     CommandRequestRow,
     QueueLaneLock,
     RequestQueueStore
   }
+
+  alias Cadence.Control.Commanding.Contracts.CommandReleaseAttempt
 
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates, as: ReadUpdates

@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.GroupRelease do
+defmodule Cadence.Control.CommandGroups.GroupRelease do
   @moduledoc """
   Release an armed command group onto a contact an operator names (U46, api). The lane releases a
   group by itself only into a scheduled pass (director, 11-14); this is how an operator sends one
@@ -26,7 +26,8 @@ defmodule Cadence.Control.Commanding.GroupRelease do
   alias Cadence.Control.Commanding.{Cancellation, ReleaseTargetGuard, ReleaseTargetSelection}
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 
-  alias Cadence.Control.Commanding.Groups.{CommandGroup, GroupStore}
+  alias Cadence.Control.CommandGroups.Contracts.CommandGroup
+  alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Platform.ScopedReadUpdates

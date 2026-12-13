@@ -8,9 +8,9 @@ defmodule Cadence.Reads.CommandGroups.GoUnreleasedTest do
   import Cadence.CommandGroupFixtures
   import Ecto.Query
 
+  alias Cadence.Control.CommandGroups.GroupSubmission
   alias Cadence.Control.Commanding.CommandQueueEntryRow
   alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Control.Commanding.GroupSubmission
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Reads.CommandGroups
 

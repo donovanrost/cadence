@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.Groups.Validation do
+defmodule Cadence.Control.CommandGroups.Validation do
   @moduledoc """
   Validates a command-group draft without the activation lock
   (docs/apogee/domain/group-requests-q5.md): resolve each target, run the exact

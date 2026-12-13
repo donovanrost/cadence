@@ -5,7 +5,7 @@ defmodule Cadence.Control.Commanding.CommandQueueEntryRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Control.Commanding.CommandQueueEntry
+  alias Cadence.Control.Commanding.Contracts.CommandQueueEntry
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OrganizationScope
 

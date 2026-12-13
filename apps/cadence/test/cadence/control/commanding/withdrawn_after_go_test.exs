@@ -11,8 +11,8 @@ defmodule Cadence.Control.Commanding.WithdrawnAfterGoTest do
   import Ecto.Query
   import Cadence.CommandGroupFixtures
 
+  alias Cadence.Control.CommandGroups.{GroupDecision, GroupSubmission}
   alias Cadence.Control.Commanding.{CommandApprovalRow, CommandQueueEntryRow, CommandRequestRow}
-  alias Cadence.Control.Commanding.{GroupDecision, GroupSubmission}
   alias Cadence.Control.Commanding.Groups.CommandGroupRow
   alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.Release

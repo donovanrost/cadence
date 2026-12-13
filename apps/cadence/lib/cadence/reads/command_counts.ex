@@ -8,13 +8,13 @@ defmodule Cadence.Reads.CommandCounts do
   `awaiting_viewer` counts those the viewer may decide (an operator cannot approve their own group).
   """
 
-  alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Reads.{CommandGroups, Commands}
+  alias Cadence.Reads.CommandGroups.Rows
 
   @spec load(binary(), binary(), binary() | nil) :: map()
   def load(organization_id, mission_id, viewer_user_id) do
     summary = Commands.summary(organization_id, mission_id)
-    groups = GroupStore.list(organization_id, mission_id, states: [:approval_pending])
+    groups = Rows.list(organization_id, mission_id, states: [:approval_pending])
 
     build(summary, viewer_user_id, groups)
   end

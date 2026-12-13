@@ -12,7 +12,7 @@ defmodule Cadence.Control.Configuration do
   require Logger
 
   alias Cadence.Control.ActivationGenerations
-  alias Cadence.Control.Commanding.Groups
+  alias Cadence.Control.Commanding.Groups.Timeline
   alias Cadence.Management.Applications
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -397,7 +397,7 @@ defmodule Cadence.Control.Configuration do
   # #65: commands a catalog change canceled with the apply (committed with it).
   defp announce_canceled(mission, %{activation_payload: %{canceled_request_ids: [_ | _] = ids}}) do
     ScopedReadUpdates.publish(:commanding_changed, mission.organization_id, mission.mission_id)
-    Groups.Timeline.settle_requests(mission.organization_id, mission.mission_id, ids)
+    Timeline.settle_requests(mission.organization_id, mission.mission_id, ids)
   end
 
   defp announce_canceled(_mission, _result), do: :ok

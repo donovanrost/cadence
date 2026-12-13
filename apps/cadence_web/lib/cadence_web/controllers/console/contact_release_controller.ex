@@ -13,8 +13,8 @@ defmodule CadenceWeb.Console.ContactReleaseController do
 
   use CadenceWeb, :controller
 
+  alias Cadence.Control.CommandGroups
   alias Cadence.Control.Commanding
-  alias Cadence.Control.Commanding.GroupRelease
   alias Cadence.Control.Contacts
   alias CadenceWeb.Console.Problem
 
@@ -141,7 +141,8 @@ defmodule CadenceWeb.Console.ContactReleaseController do
             ] and is_binary(id),
        do: reason(Atom.to_string(code), %{"realized_contact_id" => id})
 
-  defp encode(term, conn), do: GroupRelease.encode_reason(term, org_id(conn), mission_id(conn))
+  defp encode(term, conn),
+    do: CommandGroups.encode_release_reason(term, org_id(conn), mission_id(conn))
 
   defp reason(code, details), do: %{"code" => code, "details" => details}
 

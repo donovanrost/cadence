@@ -4,9 +4,9 @@ defmodule Cadence.Control.Commanding.Groups.HaltTest do
   import Ecto.Query
   import Cadence.CommandGroupFixtures
 
+  alias Cadence.Control.CommandGroups.GroupSubmission
   alias Cadence.Control.Commanding.{Cancellation, CommandRequestRow}
   alias Cadence.Control.Commanding.Groups.{GroupStore, Halt}
-  alias Cadence.Control.Commanding.GroupSubmission
   alias Cadence.Reads.CommandGroups
 
   setup do

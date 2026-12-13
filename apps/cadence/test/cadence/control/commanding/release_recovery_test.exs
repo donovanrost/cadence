@@ -5,13 +5,14 @@ defmodule Cadence.Control.Commanding.ReleaseRecoveryTest do
 
   alias Cadence.Control.Commanding.{
     CommandQueueEntryRow,
-    CommandReleaseAttempt,
     CommandReleaseAttemptRow,
     CommandRequestRow,
     Dispatcher,
     ReleaseStore,
     RequestQueueStore
   }
+
+  alias Cadence.Control.Commanding.Contracts.CommandReleaseAttempt
 
   setup do
     c = CommandReviewFixtures.scope!()

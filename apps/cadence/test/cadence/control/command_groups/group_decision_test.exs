@@ -1,17 +1,18 @@
-defmodule Cadence.Control.Commanding.GroupDecisionTest do
+defmodule Cadence.Control.CommandGroups.GroupDecisionTest do
   use Cadence.DataCase, async: false
 
   import Ecto.Query
   import Cadence.CommandGroupFixtures
 
+  alias Cadence.Control.CommandGroups.{GroupDecision, GroupSubmission}
   alias Cadence.Control.Commanding.{CommandApprovalRow, CommandQueueEntryRow}
-  alias Cadence.Control.Commanding.{GroupDecision, GroupSubmission}
   alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.RequestDigest
   alias Cadence.Management.Commanding.Contracts.ApprovedCommand
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity
+  alias Cadence.Reads.CommandGroups.Rows
 
   setup do
     c = setup!(3)
@@ -56,7 +57,7 @@ defmodule Cadence.Control.Commanding.GroupDecisionTest do
     assert Enum.all?(approvals, &(&1.decision == "approved"))
 
     assert Enum.any?(
-             GroupStore.events(c.mission, group.command_group_id),
+             Rows.events(c.mission, group.command_group_id),
              &(&1.kind == :approved)
            )
   end

@@ -9,9 +9,9 @@ defmodule Cadence.Control.Commanding.WithdrawnHeadTest do
 
   import Cadence.CommandGroupFixtures
 
+  alias Cadence.Control.CommandGroups.GroupSubmission
   alias Cadence.Control.Commanding.CommandQueueEntryRow
   alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Control.Commanding.GroupSubmission
   alias Cadence.Control.Commanding.Release
   alias Cadence.Control.ModelPromotion.WithdrawnPins
   alias Cadence.Reads.{CommandGroups, CommandPreflight}

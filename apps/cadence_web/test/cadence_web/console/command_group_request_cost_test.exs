@@ -3,7 +3,7 @@ defmodule CadenceWeb.Console.CommandGroupRequestCostTest do
   #1051: what one request of the command group flow costs, counted as the queries of the request
   (the Repo's telemetry in the test's own process), for a 15-target group on a 50-craft fleet
   activation. The ceilings are a few over today's counts; the counts don't move with the number of
-  members or craft (`Cadence.Control.Commanding.Groups.FlatQueriesTest` guards that), so what a ceiling
+  members or craft (`Cadence.Control.CommandGroups.FlatQueriesTest` guards that), so what a ceiling
   catches is a stage that starts reading again what an earlier one read. GO answers with the
   decision summary, not the full show.
   """

@@ -4,13 +4,14 @@ defmodule Cadence.Control.Commanding.ReleaseResolutionTest do
 
   alias Cadence.Control.Commanding.{
     CommandQueueEntryRow,
-    CommandReleaseAttempt,
     CommandReleaseAttemptRow,
     CommandRequestRow,
     CommandVerifierInstanceRow,
     ReleaseStore,
     RequestQueueStore
   }
+
+  alias Cadence.Control.Commanding.Contracts.CommandReleaseAttempt
 
   alias Cadence.Control.Commanding
   alias Cadence.Management.MissionModels.RuntimePlanRow

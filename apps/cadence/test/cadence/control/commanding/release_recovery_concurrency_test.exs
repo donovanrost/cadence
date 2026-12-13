@@ -5,12 +5,13 @@ defmodule Cadence.Control.Commanding.ReleaseRecoveryConcurrencyTest do
   alias Cadence.Control.Commanding.{
     CommandApprovalRow,
     CommandQueueEntryRow,
-    CommandReleaseAttempt,
     CommandReleaseAttemptRow,
     CommandRequestRow,
     ReleaseStore,
     RequestQueueStore
   }
+
+  alias Cadence.Control.Commanding.Contracts.CommandReleaseAttempt
 
   alias Cadence.Control.Commanding.Groups.CommandGroupRow
 

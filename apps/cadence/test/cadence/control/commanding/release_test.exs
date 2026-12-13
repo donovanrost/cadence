@@ -22,7 +22,6 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
 
   alias Cadence.Control.Commanding.{
     CommandQueueEntryRow,
-    CommandReleaseAttempt,
     CommandVerifierInstance,
     ReleaseStore,
     ReleaseTargetGuard,
@@ -30,9 +29,12 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
     RequestQueueStore
   }
 
+  alias Cadence.Control.Commanding.Contracts.CommandReleaseAttempt
+
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 
-  alias Cadence.Control.Commanding.Groups.{CommandGroup, GroupStore}
+  alias Cadence.Control.CommandGroups.Contracts.CommandGroup
+  alias Cadence.Control.Commanding.Groups.GroupStore
 
   alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding, TransportBinding}

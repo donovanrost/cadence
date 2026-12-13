@@ -1,14 +1,16 @@
-defmodule Cadence.Control.Commanding.ExpiredGroupAttentionTest do
+defmodule Cadence.Reads.ExpiredGroupAttentionTest do
   @moduledoc "U75: an expired command group is a Now item until an operator marks it as seen."
   use Cadence.DataCase, async: false
 
   import Ecto.Query
   import Cadence.CommandGroupFixtures
 
+  alias Cadence.Control.CommandGroups.GroupSubmission
   alias Cadence.Control.Commanding.{Cancellation, CommandQueueEntryRow, CommandRequestRow}
-  alias Cadence.Control.Commanding.Groups.{ExpiredGroupAttention, GroupStore}
-  alias Cadence.Control.Commanding.GroupSubmission
+  alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Reads.Attention
+  alias Cadence.Reads.CommandGroups.Rows
+  alias Cadence.Reads.ExpiredGroupAttention
 
   setup do
     c = setup!(3)
@@ -77,6 +79,6 @@ defmodule Cadence.Control.Commanding.ExpiredGroupAttentionTest do
 
     # Seen is on the expired event's payload: the group's log has still just the one line.
     assert [%{kind: :expired}] =
-             c.mission |> GroupStore.events(id) |> Enum.filter(&(&1.kind == :expired))
+             c.mission |> Rows.events(id) |> Enum.filter(&(&1.kind == :expired))
   end
 end

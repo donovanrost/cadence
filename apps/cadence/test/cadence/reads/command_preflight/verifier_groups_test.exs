@@ -7,7 +7,7 @@ defmodule Cadence.Reads.CommandPreflight.VerifierGroupsTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Catalog.Command.Compiler.VerifierPlan
-  alias Cadence.Control.Commanding.Groups.Validation
+  alias Cadence.Control.CommandGroups.Validation
   alias Cadence.Reads.CommandPreflight.VerifierGroups
 
   defp plan(id, name, timeout_ms) do

@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.GroupNotes do
+defmodule Cadence.Control.CommandGroups.GroupNotes do
   @moduledoc """
   Request log notes on a command group (M19): an append-only `note` event by
   the session operator, allowed in any group state (including finished ones,

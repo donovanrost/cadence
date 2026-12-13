@@ -6,7 +6,7 @@ defmodule Cadence.Reads.CommandPreflight.ResolvedArgumentsTest do
 
   alias Cadence.Catalog.Command.Compiler.ArgumentSpec
   alias Cadence.Catalog.Command.TypeEncoding
-  alias Cadence.Control.Commanding.GroupSubmission
+  alias Cadence.Control.CommandGroups.GroupSubmission
   alias Cadence.Reads.{CommandGroups, CommandPreflight}
   alias Cadence.Reads.CommandPreflight.ResolvedArguments
 

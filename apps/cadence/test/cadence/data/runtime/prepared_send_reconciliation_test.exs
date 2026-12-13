@@ -8,12 +8,13 @@ defmodule Cadence.Data.Runtime.PreparedSendReconciliationTest do
 
   alias Cadence.Control.Commanding.{
     CommandQueueEntryRow,
-    CommandReleaseAttempt,
     CommandRequestRow,
     ReleaseStore,
     RequestQueueStore,
     VerifierTransportSignals
   }
+
+  alias Cadence.Control.Commanding.Contracts.CommandReleaseAttempt
 
   alias Cadence.Control.Commanding
   alias Cadence.Control.ProviderEvents.EvidenceStore

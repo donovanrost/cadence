@@ -1,0 +1,13 @@
+# Z1-S7 part 2: the group workflows become Control.CommandGroups (coordinator ruling after S7).
+# The row-touching modules (GroupStore, Halt, Timeline, ExpiryEvent, ExpiryAcknowledgement and the
+# two group row schemas) stay in Control.Commanding.Groups: they read and write request, approval,
+# queue and attempt rows, and a schema is internal to its feature (schema_internal).
+# Apply after moves.txt; replaying it on the pre-S7 base must run the S7 part 1 manifest first.
+Cadence.Control.Commanding.Groups.Admission -> Cadence.Control.CommandGroups.Admission
+Cadence.Control.Commanding.Groups.Validation -> Cadence.Control.CommandGroups.Validation
+Cadence.Control.Commanding.Contracts.CommandGroup -> Cadence.Control.CommandGroups.Contracts.CommandGroup
+Cadence.Control.Commanding.GroupSubmission -> Cadence.Control.CommandGroups.GroupSubmission
+Cadence.Control.Commanding.GroupDecision -> Cadence.Control.CommandGroups.GroupDecision
+Cadence.Control.Commanding.GroupNotes -> Cadence.Control.CommandGroups.GroupNotes
+Cadence.Control.Commanding.GroupAbort -> Cadence.Control.CommandGroups.GroupAbort
+Cadence.Control.Commanding.GroupRelease -> Cadence.Control.CommandGroups.GroupRelease

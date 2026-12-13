@@ -7,21 +7,21 @@ defmodule Cadence.Control.Commanding.Release do
 
   require Logger
 
+  alias Cadence.Control.Commanding.Groups.GroupStore
+  alias Cadence.Control.Commanding.Groups.Halt
+  alias Cadence.Control.Commanding.Groups.Timeline
   alias Cadence.Control.Contacts
   alias Ecto.Multi
 
   alias Cadence.Control.Commanding.{
     Cancellation,
-    CommandQueueEntry,
     CommandQueueEntryRow,
-    CommandReleaseAttempt,
     CommandReleaseAttemptRow,
     CommandRequestRow,
     CommandVerifierInstance,
     ConstraintEvaluation,
     Dispatcher,
     DispatchSupervisor,
-    Groups,
     LifecyclePolicy,
     ProcessNamespace,
     ReleaseArtifacts,
@@ -37,6 +37,8 @@ defmodule Cadence.Control.Commanding.Release do
     VerifierTransportSignals,
     VerifierWorkflow
   }
+
+  alias Cadence.Control.Commanding.Contracts.{CommandQueueEntry, CommandReleaseAttempt}
 
   alias Cadence.Control.Commanding.RequestBasis
   alias Cadence.Management.Commanding.Contracts.CommandRequest
@@ -63,7 +65,7 @@ defmodule Cadence.Control.Commanding.Release do
     |> Enum.each(fn {{org, mission}, request_ids} ->
       ReadUpdates.publish_result(result, :commanding_changed, org, mission)
       # A verification outcome can fail a group member or finish its group (DECISIONS #51).
-      Groups.Timeline.settle_requests(org, mission, Enum.uniq(request_ids))
+      Timeline.settle_requests(org, mission, Enum.uniq(request_ids))
     end)
 
     result
@@ -590,7 +592,7 @@ defmodule Cadence.Control.Commanding.Release do
       }
       |> execute_release_attempt()
       |> tap(fn _result ->
-        Groups.Timeline.settle_requests(organization_id, mission_id, [
+        Timeline.settle_requests(organization_id, mission_id, [
           request_row.command_request_id
         ])
       end)
@@ -617,7 +619,7 @@ defmodule Cadence.Control.Commanding.Release do
     end)
 
     # Also on the reconcile: the group timeline's safety net for outcomes no hook saw (#51).
-    _written = Groups.Timeline.settle_open()
+    _written = Timeline.settle_open()
     :ok
   end
 
@@ -654,7 +656,7 @@ defmodule Cadence.Control.Commanding.Release do
     do: :ok
 
   defp group_armed(organization_id, mission_id, %CommandRequestRow{command_group_id: group_id}) do
-    case Groups.GroupStore.fetch(organization_id, mission_id, group_id) do
+    case GroupStore.fetch(organization_id, mission_id, group_id) do
       {:ok, %{state: :queued}} ->
         :ok
 
@@ -681,7 +683,7 @@ defmodule Cadence.Control.Commanding.Release do
   # Stop on failure per target (DECISIONS #31): a group member doesn't release after an
   # earlier member of its target failed.
   defp group_still_going(organization_id, mission_id, request_row) do
-    case Groups.Halt.earlier_failure(request_row) do
+    case Halt.earlier_failure(request_row) do
       nil ->
         :ok
 
@@ -715,7 +717,7 @@ defmodule Cadence.Control.Commanding.Release do
          %{^spacecraft_id => pin} <-
            WithdrawnPins.for_spacecraft(organization_id, mission_id, [spacecraft_id]) do
       seen =
-        Groups.GroupStore.withdrawn_seen(
+        GroupStore.withdrawn_seen(
           organization_id,
           mission_id,
           request_row.command_request_id
@@ -774,7 +776,10 @@ defmodule Cadence.Control.Commanding.Release do
       end)
 
     ReadUpdates.publish(:commanding_changed, organization_id, mission_id)
-    Groups.Timeline.settle_requests(organization_id, mission_id, [request_row.command_request_id])
+
+    Timeline.settle_requests(organization_id, mission_id, [
+      request_row.command_request_id
+    ])
   end
 
   defp execute_release_attempt(release_context) when is_map(release_context) do
@@ -872,9 +877,13 @@ defmodule Cadence.Control.Commanding.Release do
           request_row.mission_id
         )
 
-        Groups.Timeline.settle_requests(request_row.organization_id, request_row.mission_id, [
-          request_row.command_request_id
-        ])
+        Timeline.settle_requests(
+          request_row.organization_id,
+          request_row.mission_id,
+          [
+            request_row.command_request_id
+          ]
+        )
 
         {:error, {:command_release_refused, attempt.command_release_attempt_id, reason}}
 

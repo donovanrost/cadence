@@ -10,13 +10,21 @@ defmodule Cadence.Control.Commanding do
   reads of the commanding records.
   """
 
-  alias Cadence.Control.Commanding.{CommandQueueEntry, CommandReleaseAttempt}
+  alias Cadence.Control.Commanding.ActiveBasis
+  alias Cadence.Control.Commanding.Brief
+  alias Cadence.Control.Commanding.CommandDrafts
   alias Cadence.Control.Commanding.CommandVerifierInstance
-  alias Cadence.Control.Commanding.GroupRelease
+
+  alias Cadence.Control.Commanding.Contracts.{CommandQueueEntry, CommandReleaseAttempt}
+
+  alias Cadence.Control.CommandGroups.GroupRelease
+  alias Cadence.Control.Commanding.EncodingPreview
   alias Cadence.Control.Commanding.ProcessNamespace
   alias Cadence.Control.Commanding.Release
   alias Cadence.Control.Commanding.ReleaseResolution
   alias Cadence.Control.Commanding.ReleaseStore
+  alias Cadence.Control.Commanding.ReleaseTargetGuard
+  alias Cadence.Control.Commanding.RequestBasis
   alias Cadence.Control.Commanding.RequestQueueStore
   alias Cadence.Control.Commanding.RequestStore
   alias Cadence.Control.Commanding.VerifierStore
@@ -212,4 +220,43 @@ defmodule Cadence.Control.Commanding do
       when is_binary(organization_id) and is_binary(mission_id) and is_list(opts) do
     VerifierStore.list(organization_id, mission_id, opts)
   end
+
+  # Drafts, briefs and the basis a stored request runs against. The group workflows are
+  # `Cadence.Control.CommandGroups`.
+
+  @doc "The caller's saved command draft; see `CommandDrafts.fetch/2`."
+  def fetch_command_draft(scope, mission_id), do: CommandDrafts.fetch(scope, mission_id)
+
+  @doc "Saves the caller's command draft; see `CommandDrafts.put/4`."
+  def put_command_draft(scope, mission_id, document, expected_revision),
+    do: CommandDrafts.put(scope, mission_id, document, expected_revision)
+
+  @doc "Deletes the caller's command draft; see `CommandDrafts.delete/2`."
+  def delete_command_draft(scope, mission_id), do: CommandDrafts.delete(scope, mission_id)
+
+  @doc "The release brief of a group; see `Brief.for_group/4`."
+  def command_group_brief(scope, mission_id, group_id, opts \\ []),
+    do: Brief.for_group(scope, mission_id, group_id, opts)
+
+  @doc "The encoding preview of a group; see `EncodingPreview.for_group/3`."
+  def preview_group_encoding(scope, mission_id, group_id),
+    do: EncodingPreview.for_group(scope, mission_id, group_id)
+
+  # The basis a stored request runs against, and the command catalog on the active generation.
+
+  @doc "What stored requests run against, keyed by pair; see `RequestBasis.resolve_keyed/3`."
+  def resolve_request_bases(organization_id, mission_id, requests),
+    do: RequestBasis.resolve_keyed(organization_id, mission_id, requests)
+
+  @doc "What one stored request runs against; see `RequestBasis.resolve_basis_of/3`."
+  def resolve_request_basis(organization_id, mission_id, request),
+    do: RequestBasis.resolve_basis_of(organization_id, mission_id, request)
+
+  @doc "Runs `operation` on the active command catalog; see `ActiveBasis.with_command_catalog/3`."
+  def with_command_catalog(organization_id, mission_id, operation),
+    do: ActiveBasis.with_command_catalog(organization_id, mission_id, operation)
+
+  @doc "The live release target of a source endpoint; see `ReleaseTargetGuard.target/3`."
+  def release_target(organization_id, mission_id, source_endpoint_ref),
+    do: ReleaseTargetGuard.target(organization_id, mission_id, source_endpoint_ref)
 end

@@ -12,9 +12,8 @@ defmodule Cadence.Reads.VerifierSeries do
       and samples are empty.
   """
 
+  alias Cadence.Control.CommandGroups, as: ControlCommandGroups
   alias Cadence.Control.Commanding
-  alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Control.Commanding.RequestBasis
   alias Cadence.Platform.JsonDocument
   alias Cadence.Reads.PointCatalog
   alias Cadence.Reads.{SpacecraftLive, Telemetry}
@@ -26,8 +25,8 @@ defmodule Cadence.Reads.VerifierSeries do
 
   @spec load(binary(), binary(), binary(), keyword()) :: {:ok, map()} | {:error, term()}
   def load(org, mission, group_id, opts \\ []) do
-    with {:ok, group} <- GroupStore.fetch(org, mission, group_id) do
-      members = GroupStore.members(org, mission, group_id)
+    with {:ok, group} <- ControlCommandGroups.fetch(org, mission, group_id) do
+      members = ControlCommandGroups.members(org, mission, group_id)
       member_ids = MapSet.new(members, & &1.command_request_id)
 
       verifiers =
@@ -143,7 +142,7 @@ defmodule Cadence.Reads.VerifierSeries do
   end
 
   defp catalog_plans(org, mission, member) do
-    case RequestBasis.resolve_basis_of(org, mission, member) do
+    case Commanding.resolve_request_basis(org, mission, member) do
       {:ok, %{verifier_plans: plans}} when is_list(plans) -> plans
       _not_active -> []
     end

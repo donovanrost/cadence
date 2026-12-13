@@ -25,7 +25,6 @@ defmodule Cadence.Reads.Attention do
   `:attention_changed` on the mission's read-updates topic.
   """
 
-  alias Cadence.Control.Commanding.Groups.ExpiredGroupAttention, as: ExpiredGroup
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
   alias Cadence.Platform.ReadMemo
@@ -33,6 +32,7 @@ defmodule Cadence.Reads.Attention do
   alias Cadence.Reads.ArchiveQuarantineAttention, as: ArchiveQuarantine
   alias Cadence.Reads.ContactSettlementAttention, as: ContactSettlement
   alias Cadence.Reads.ContactStartAttention, as: ContactStart
+  alias Cadence.Reads.ExpiredGroupAttention, as: ExpiredGroup
   alias Cadence.Reads.IngressBackpressureAttention, as: IngressBackpressure
   alias Cadence.Reads.JobOutcomeUnknownAttention, as: JobOutcomeUnknown
   alias Cadence.Reads.ListenerRefusalAttention, as: ListenerRefusal

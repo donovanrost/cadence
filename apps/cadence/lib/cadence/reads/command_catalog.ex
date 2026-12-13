@@ -14,7 +14,7 @@ defmodule Cadence.Reads.CommandCatalog do
   """
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
-  alias Cadence.Control.Commanding.ActiveBasis
+  alias Cadence.Control.Commanding
   alias Cadence.Management.Catalog
   alias Cadence.Management.Commanding.Contracts.CommandPolicy
   alias Cadence.Management.MissionModels
@@ -77,7 +77,7 @@ defmodule Cadence.Reads.CommandCatalog do
   end
 
   defp with_catalog(organization_id, mission_id, operation) do
-    case ActiveBasis.with_command_catalog(organization_id, mission_id, operation) do
+    case Commanding.with_command_catalog(organization_id, mission_id, operation) do
       {:error, :command_authoring_basis_unavailable} -> {:ok, :not_active}
       {:error, {:mission_model_runtime_plan_required, :command}} -> {:ok, :not_active}
       other -> other

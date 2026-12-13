@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.Groups.Admission do
+defmodule Cadence.Control.CommandGroups.Admission do
   @moduledoc """
   Builds and admits group members in bulk inside the caller's locked
   transaction: member requests from validated payloads, and queue entries in
@@ -7,7 +7,7 @@ defmodule Cadence.Control.Commanding.Groups.Admission do
   """
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Control.Commanding.CommandQueueEntry
+  alias Cadence.Control.Commanding.Contracts.CommandQueueEntry
   alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 

@@ -4,10 +4,11 @@ defmodule Cadence.Control.Commanding.ExpirySweepTest do
   import Ecto.Query
   import Cadence.CommandGroupFixtures
 
+  alias Cadence.Control.CommandGroups.GroupSubmission
   alias Cadence.Control.Commanding.{Cancellation, CommandQueueEntryRow, CommandRequestRow}
   alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Control.Commanding.GroupSubmission
   alias Cadence.Reads.CommandGroups
+  alias Cadence.Reads.CommandGroups.Rows
 
   setup do
     c = setup!(3)
@@ -79,7 +80,7 @@ defmodule Cadence.Control.Commanding.ExpirySweepTest do
 
     assert [%{kind: :expired, payload: %{"sent" => 0, "not_sent" => 3}}] =
              c.mission
-             |> GroupStore.events(c.group.command_group_id)
+             |> Rows.events(c.group.command_group_id)
              |> Enum.filter(&(&1.kind == :expired))
   end
 
