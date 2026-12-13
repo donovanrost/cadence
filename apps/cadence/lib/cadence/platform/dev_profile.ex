@@ -8,7 +8,7 @@ defmodule Cadence.Platform.DevProfile do
   standalone simulator runtime.
   """
 
-  @default_profiles_dir Path.expand("../../../../dev/profiles", __DIR__)
+  @default_profiles_dir Path.expand("../../../../../dev/profiles", __DIR__)
 
   defstruct [:name, :path, root: %{}]
 

@@ -60,3 +60,6 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 
 ## DEC-PF1-4: `Listing.Page` un-nested (PF1)
 - The move tool cannot rename a nested module apart from its parent, so `Cadence.Listing.Page` became its own file before the move.
+
+## DEC-PF1-5: The repo keeps its telemetry prefix `[:cadence, :repo]` (PF1)
+- Ecto derives the prefix from the module name, so `Cadence.Platform.Repo` would have emitted `[:cadence, :platform, :repo, :query]` and silently broken repo tracing, request-cost and the metric catalog. `config/config.exs` now sets `telemetry_prefix: [:cadence, :repo]` explicitly (a `use` option is ignored by Ecto).

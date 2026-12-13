@@ -1,7 +1,7 @@
 defmodule Cadence.Platform.Observability.GrafanaIngressLoadTestDashboardTest do
   use Cadence.UnitCase, async: true
 
-  @root Path.expand("../../../../..", __DIR__)
+  @root Path.expand("../../../../../..", __DIR__)
   @dashboard_path Path.join(
                     @root,
                     "dev/grafana/provisioning/dashboards/json/cadence-ingress-load-test.json"

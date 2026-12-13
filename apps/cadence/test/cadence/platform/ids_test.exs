@@ -13,7 +13,7 @@ defmodule Cadence.Platform.IdsTest do
   end
 
   test "only Cadence.Platform.Ids defines the managed source endpoint prefix" do
-    root = Path.expand("../../../..", __DIR__)
+    root = Path.expand("../../../../..", __DIR__)
     ids_path = Path.join(root, "apps/cadence/lib/cadence/platform/ids.ex")
 
     paths = Path.wildcard(Path.join(root, "{apps,packages}/*/lib/**/*.{ex,exs}"))

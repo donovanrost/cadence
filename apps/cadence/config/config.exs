@@ -41,6 +41,8 @@ config :os_mon,
   disk_space_check_interval: 60,
   disk_almost_full_threshold: 1.0
 
+config :cadence, Cadence.Platform.Repo, telemetry_prefix: [:cadence, :repo]
+
 config :cadence,
   activation_governance: [approval_required: true],
   # Mission change-set kinds (Cadence.Platform.ConfigKind), see docs/apogee/domain/change-sets.md.
