@@ -9,7 +9,7 @@ defmodule CadenceWeb.Console.ContactPlanReviewController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Control.ContactPlanning.Scheduling
+  alias Cadence.Control.ContactPlanning
   alias Cadence.Management.ContactPlanning.ContactPlans
   alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Reads.ContactPlanOverview
@@ -24,7 +24,7 @@ defmodule CadenceWeb.Console.ContactPlanReviewController do
     mission_id = conn.assigns.current_mission.mission_id
 
     with {:ok, approve} <- ContactPlanWrites.approve_params(params),
-         {:ok, result} <- Scheduling.approve_plan(scope, mission_id, plan_id, approve) do
+         {:ok, result} <- ContactPlanning.approve_plan(scope, mission_id, plan_id, approve) do
       case result do
         {:approved, answer, version, sha} ->
           ContactPlanWrites.start_execution(conn, plan_id, version, sha)

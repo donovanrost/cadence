@@ -1,6 +1,6 @@
 defmodule Cadence.Management.ContactPlanning.FleetPlanningStartsTest do
   use Cadence.DataCase, async: false
-  alias Cadence.Control.ContactPlanning.Scheduling
+  alias Cadence.Control.ContactPlanning
   alias Cadence.FleetStartFixtures, as: Fixtures
 
   alias Cadence.Management.ContactPlanning.Store.{
@@ -514,7 +514,7 @@ defmodule Cadence.Management.ContactPlanning.FleetPlanningStartsTest do
       day_last = DateTime.add(start, 9 * 3_600)
 
       assert {:ok, %{count: 10, capped: [%{template_id: ^template_id, last_at: ^day_last}]}} =
-               Scheduling.draft_template_estimate(
+               ContactPlanning.draft_template_estimate(
                  c.scope,
                  c.mission_id,
                  DateTime.to_date(start)

@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.ContactPlanDaysController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Control.ContactPlanning.{PlanConfirmation, Scheduling}
+  alias Cadence.Control.ContactPlanning
   alias Cadence.Reads.ContactPlanDays
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
@@ -35,13 +35,13 @@ defmodule CadenceWeb.Console.ContactPlanDaysController do
       })
 
   defp day(%{plan: plan} = day, org, mission) do
-    execution = PlanConfirmation.detail(org, mission, plan.id).execution || %{}
+    execution = ContactPlanning.confirmation_detail(org, mission, plan.id).execution || %{}
 
     Map.merge(day, %{
       plan: %{
         id: plan.id,
         version: plan.version,
-        state: Scheduling.plan_state(org, mission, plan.id, plan.state)
+        state: ContactPlanning.plan_state(org, mission, plan.id, plan.state)
       },
       # Plan detail's execution counts (passes): confirmed, uncertain (unconfirmed), requested.
       booked_count: execution[:confirmed],

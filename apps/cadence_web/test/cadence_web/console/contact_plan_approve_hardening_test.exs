@@ -10,7 +10,7 @@ defmodule CadenceWeb.Console.ContactPlanApproveHardeningTest do
 
   import Ecto.Query
 
-  alias Cadence.Control.ContactPlanning.Scheduling
+  alias Cadence.Control.ContactPlanning
   alias Cadence.Management.ContactPlanning.{ContactPlanApprovals, ContactPlans}
   alias Cadence.Management.ContactPlanning.Store.PlanOperationRow
   alias Cadence.Platform.Accounts.OrganizationMembershipRow
@@ -90,7 +90,12 @@ defmodule CadenceWeb.Console.ContactPlanApproveHardeningTest do
       params = %{operation_id: "op-approve", expected_version: 1}
 
       assert {:ok, {:approved, _answer, 1, _sha}} =
-               Scheduling.approve_plan(admin_scope(c), c.mission.mission_id, c.plan_id, params)
+               ContactPlanning.approve_plan(
+                 admin_scope(c),
+                 c.mission.mission_id,
+                 c.plan_id,
+                 params
+               )
 
       # From inside the approve's transaction the publish was only scheduled (1 s later); after the
       # commit it goes straight out.
@@ -98,7 +103,12 @@ defmodule CadenceWeb.Console.ContactPlanApproveHardeningTest do
       settle()
 
       assert {:ok, {:replayed, _answer}} =
-               Scheduling.approve_plan(admin_scope(c), c.mission.mission_id, c.plan_id, params)
+               ContactPlanning.approve_plan(
+                 admin_scope(c),
+                 c.mission.mission_id,
+                 c.plan_id,
+                 params
+               )
 
       refute_receive {:contact_plans_changed, _, _}, 1_500
     end

@@ -73,7 +73,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
     end)
   end
 
-  @doc "The advisory lock key a plan's execution holds (`Control.Scheduling` reads it too)."
+  @doc "The advisory lock key a plan's execution holds (`ContactPlanning.execute_plan/5` reads it too)."
   @spec execution_key(binary(), binary(), binary()) :: [binary()]
   def execution_key(organization_id, mission_id, plan_id),
     do: ["cadence.contact_plan.execute", organization_id, mission_id, plan_id]

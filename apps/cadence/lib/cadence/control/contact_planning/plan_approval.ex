@@ -6,7 +6,7 @@ defmodule Cadence.Control.ContactPlanning.PlanApproval do
 
   #278 (F2): the approver is authorized before anything else, so a replay, a reused operation id
   or an unknown plan from someone who may not approve now answers `:forbidden`, never their
-  earlier answer. This path is the console's (`Scheduling.approve_plan`, a person's session); a
+  earlier answer. This path is the console's (`ContactPlanning.approve_plan`, a person's session); a
   service approves under its automation grant through `ControlContacts.approve_and_accept_plan`
   (FleetAutomation), never here, so any non-person scope is refused. The person check is the same
   decision `ContactPlanApprovals` makes for a person (`:approve_contact_plans`), which stays.
