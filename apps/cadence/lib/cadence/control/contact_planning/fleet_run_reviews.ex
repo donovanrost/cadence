@@ -1,21 +1,19 @@
-defmodule Cadence.Management.ContactPlanning.FleetRunReviews do
+defmodule Cadence.Control.ContactPlanning.FleetRunReviews do
   @moduledoc "Exact scoped run evidence shared by semantic reads and reviewed operator decisions."
+  alias Cadence.Control.ContactPlanning.FleetPlanningRuns
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Management.ContactPlanning.Contracts.ContentHash
-  alias Cadence.Management.ContactPlanning.FleetPlanningRuns
-  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
+  alias Cadence.Management.ContactPlanning.Contracts.PlanningBasis
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
   def load(%Scope{} = scope, mission_id, run_id) do
     with :ok <- authorize(scope, mission_id),
          {:ok, run} <- FleetPlanningRuns.fetch(scope.organization_id, mission_id, run_id),
-         {:ok, policy} <-
-           FleetPlanningPolicies.fetch_version(
-             scope.organization_id,
-             mission_id,
-             run.fleet_planning_policy_id,
-             run.fleet_planning_policy_version
-           ),
+         {:ok, %{policy: policy}} <-
+           PlanRecords.planning_basis(scope.organization_id, mission_id, %PlanningBasis.Query{
+             policy: {:exact, run.fleet_planning_policy_id, run.fleet_planning_policy_version}
+           }),
          refs <-
            FleetPlanningRuns.list_requirement_refs(scope.organization_id, mission_id, run_id),
          :ok <- exact_inputs(run, policy, refs) do

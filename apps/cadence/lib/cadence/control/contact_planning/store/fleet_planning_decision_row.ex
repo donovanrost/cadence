@@ -1,13 +1,13 @@
-defmodule Cadence.Management.ContactPlanning.Store.FleetPlanningDecisionRow do
+defmodule Cadence.Control.ContactPlanning.Store.FleetPlanningDecisionRow do
   @moduledoc false
 
   use Ecto.Schema
 
   import Ecto.Changeset
 
+  alias Cadence.Control.ContactPlanning.FleetPlanningDecision
+  alias Cadence.Control.ContactPlanning.Store.FleetPlanningScoreDocumentRow
   alias Cadence.Management.ContactPlanning.Contracts.ContentHash
-  alias Cadence.Management.ContactPlanning.FleetPlanningDecision
-  alias Cadence.Management.ContactPlanning.Store.FleetPlanningScoreDocumentRow
   alias Cadence.Platform.JsonDocument
 
   @primary_key {:fleet_planning_decision_id, :string, autogenerate: false}

@@ -27,11 +27,11 @@ defmodule Cadence.Control.ContactPlanning do
 
   alias Cadence.Control.ContactPlanning.PlanApproval
   alias Cadence.Control.ContactPlanning.PlanConfirmation
+  alias Cadence.Control.ContactPlanning.PlanResubmission
+  alias Cadence.Control.ContactPlanning.PlanSubmissions
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Control.Contacts.SingleBookings
-  alias Cadence.Management.ContactPlanning.ApprovedPlans
-  alias Cadence.Management.ContactPlanning.ContactPlans
-  alias Cadence.Management.ContactPlanning.PlanResubmission
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
@@ -44,13 +44,11 @@ defmodule Cadence.Control.ContactPlanning do
     RepairChain
   }
 
-  alias Cadence.Management.ContactPlanning.{
-    ContactPlanApprovals,
+  alias Cadence.Control.ContactPlanning.{
     FleetPlanningRuns,
     FleetPlanningStarts,
     FleetRunLock,
-    FleetRunReviews,
-    StationConflicts
+    FleetRunReviews
   }
 
   alias Cadence.Management.ContactPlanning.Contracts.{ContactPlan, FleetPlanningRun}
@@ -150,7 +148,7 @@ defmodule Cadence.Control.ContactPlanning do
   """
   @spec approval_setting(binary(), binary()) :: binary()
   def approval_setting(organization_id, mission_id) do
-    if ContactPlanApprovals.separation_required?(%{
+    if PlanRecords.plan_separation_required?(%{
          organization_id: organization_id,
          mission_id: mission_id
        }),
@@ -162,16 +160,16 @@ defmodule Cadence.Control.ContactPlanning do
   @spec latest_decision(binary(), binary(), binary()) :: map() | nil
   def latest_decision(organization_id, mission_id, plan_id) do
     organization_id
-    |> ContactPlanApprovals.list(mission_id, plan_id)
+    |> PlanRecords.list_plan_approvals(mission_id, plan_id)
     |> Enum.max_by(&DateTime.to_unix(&1.decided_at, :microsecond), fn -> nil end)
   end
 
   # U26: a selected pass at a station that is down or in maintenance blocks submit (degraded
   # only warns). The console reads the conflicts from the plan detail.
   defp stations_available(org, mission_id, plan_id, version) do
-    passes = ContactPlans.selected_snapshots(org, mission_id, plan_id, version.version)
+    passes = PlanRecords.selected_snapshots(org, mission_id, plan_id, version.version)
 
-    case StationConflicts.check(org, mission_id, passes) do
+    case PlanRecords.station_conflicts(org, mission_id, passes) do
       %{conflicts: []} -> :ok
       _blocked -> {:error, :contact_plan_not_satisfied}
     end
@@ -186,14 +184,14 @@ defmodule Cadence.Control.ContactPlanning do
           {:ok, ContactPlan.t(), map()} | {:error, term()}
   def edit_plan(%Scope{} = scope, mission_id, plan_id, expected_version, add, remove) do
     with {:ok, _plan, version} <-
-           ContactPlans.fetch(scope.organization_id, mission_id, plan_id),
+           PlanRecords.fetch_plan(scope.organization_id, mission_id, plan_id),
          :ok <- expected(version.version, expected_version) do
       selected =
         ((version.selected_snapshot_ids || []) ++ add)
         |> Enum.uniq()
         |> Enum.reject(&(&1 in remove))
 
-      ContactPlans.version(scope, mission_id, plan_id, expected_version, %{
+      PlanRecords.new_plan_version(scope, mission_id, plan_id, expected_version, %{
         selected_snapshot_ids: selected,
         locked_snapshot_ids: Enum.reject(version.locked_snapshot_ids || [], &(&1 in remove)),
         rationale: "Edited in the console contact plan"
@@ -271,7 +269,7 @@ defmodule Cadence.Control.ContactPlanning do
           {:ok, pos_integer(), binary()} | {:error, term()}
   def approved_version(organization_id, mission_id, plan_id) do
     with {:ok, approved} <-
-           ApprovedPlans.fetch(organization_id, mission_id, plan_id) do
+           PlanRecords.fetch_approved_plan(organization_id, mission_id, plan_id) do
       {:ok, approved.contact_plan_version, approved.content_sha256}
     end
   end
@@ -335,6 +333,21 @@ defmodule Cadence.Control.ContactPlanning do
     do: DateTime.diff(DateTime.utc_now(), at) < @queued_grace_s
 
   defp recent?(_run), do: false
+
+  @doc "A contact plan's review rounds, newest first (`PlanSubmissions.list/3`)."
+  @spec plan_submissions(binary(), binary(), binary()) :: [struct()]
+  def plan_submissions(organization_id, mission_id, plan_id),
+    do: PlanSubmissions.list(organization_id, mission_id, plan_id)
+
+  @doc "One fleet planning run, scoped to its mission."
+  @spec fetch_fleet_run(binary(), binary(), binary()) ::
+          {:ok, FleetPlanningRun.t()} | {:error, term()}
+  def fetch_fleet_run(organization_id, mission_id, run_id),
+    do: FleetPlanningRuns.fetch(organization_id, mission_id, run_id)
+
+  @doc "The most requirements one fleet run may pin."
+  @spec maximum_fleet_run_requirements() :: pos_integer()
+  def maximum_fleet_run_requirements, do: FleetPlanningRuns.maximum_requirements()
 
   @doc "The repair chain of `plan_id`: the plan, the repairs applied to it and the bookings they hold."
   @spec load_repair_chain(binary(), binary(), binary()) ::

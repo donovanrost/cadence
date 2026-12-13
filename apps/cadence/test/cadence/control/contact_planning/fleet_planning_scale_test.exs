@@ -1,11 +1,7 @@
 defmodule Cadence.Control.ContactPlanning.FleetPlanningScaleTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Management.ContactPlanning.{
-    FleetOptimizer,
-    FleetPlanningRuns,
-    FleetPlanningStarts
-  }
+  alias Cadence.Control.ContactPlanning.{FleetOptimizer, FleetPlanningRuns, FleetPlanningStarts}
 
   alias Cadence.Management.ContactRequirements.{ContactRequirements, ContactRequirementTemplates}
   alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies

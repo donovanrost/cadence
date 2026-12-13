@@ -1,7 +1,7 @@
-defmodule Cadence.Management.ContactPlanning.FleetOptimizer.SelectionIndex do
+defmodule Cadence.Control.ContactPlanning.FleetOptimizer.SelectionIndex do
   @moduledoc false
 
-  alias Cadence.Management.ContactPlanning.FleetOptimizer.Constraints
+  alias Cadence.Control.ContactPlanning.FleetOptimizer.Constraints
 
   @bucket_seconds 3_600
   @max_indexed_buckets 48

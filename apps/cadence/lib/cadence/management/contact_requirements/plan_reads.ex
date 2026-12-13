@@ -1,7 +1,7 @@
 defmodule Cadence.Management.ContactRequirements.PlanReads do
   @moduledoc """
   The requirement reads the plan side needs: the approval-time lock, a plan version's exact
-  requirement versions, and the run store's pinned and windowed requirement queries. They are
+  requirement versions, and the windowed requirement query behind `PlanningBasis`. They are
   statements moved verbatim out of `ContactPlanApprovals`, `ContactPlans` and `FleetPlanningRuns`
   when requirement rows became a feature of their own (Z1-S5a); the callers keep the logic around them.
   """
@@ -84,28 +84,6 @@ defmodule Cadence.Management.ContactRequirements.PlanReads do
       do: {:ok, requirements},
       else: {:error, :contact_plan_requirement_version_not_found}
   end
-
-  @doc """
-  Joins a query of run requirement refs (binding `ref`, with `contact_requirement_id` and
-  `contact_requirement_version`) to the requirement and the pinned version rows, in that binding
-  order. The scoped ref names an exact version through its FK, and that version has a scoped FK to
-  the requirement. Join through those keys before testing for drift so PostgreSQL can use the
-  requirement's primary key even on a freshly populated mission. Moved verbatim from the run store.
-  """
-  def join_pinned(refs_query) do
-    refs_query
-    |> join(:inner, [ref], requirement in ContactRequirementRow,
-      on: requirement.contact_requirement_id == ref.contact_requirement_id
-    )
-    |> join(:inner, [ref], version in ContactRequirementVersionRow,
-      on:
-        version.contact_requirement_id == ref.contact_requirement_id and
-          version.version == ref.contact_requirement_version
-    )
-  end
-
-  @doc "The domain value of a requirement version row returned by `join_pinned/1`."
-  def version_from_row(row), do: ContactRequirementVersionRow.to_domain(row)
 
   @doc """
   Active requirements overlapping the horizon, ordered by `latest_end` then id, at most `limit`

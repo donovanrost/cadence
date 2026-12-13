@@ -1,10 +1,11 @@
 defmodule Cadence.Control.ContactPlanning.FleetRunRepairs do
   @moduledoc "Reviewed repair source and atomic creation of a successor fleet run."
   alias Cadence.Control.ContactPlanning.{ContactPlanExecutions, FleetRepairs}
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
+  alias Cadence.Management.ContactPlanning.Contracts.PlanningBasis
+  alias Cadence.Management.ContactRequirements
 
-  alias Cadence.Management.ContactPlanning.{ContactPlans, FleetPlanningRuns, FleetRunReviews}
-  alias Cadence.Management.ContactRequirements.FleetStartProjection
-  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
+  alias Cadence.Control.ContactPlanning.{FleetPlanningRuns, FleetRunReviews}
 
   alias Cadence.Management.ContactPlanning.Contracts.ContentHash
 
@@ -22,8 +23,10 @@ defmodule Cadence.Control.ContactPlanning.FleetRunRepairs do
              run.candidate_contact_plan_id,
              run.candidate_contact_plan_version
            ),
-         {:ok, _, policy} <-
-           FleetPlanningPolicies.fetch_active(run.organization_id, run.mission_id),
+         {:ok, %{policy: policy}} <-
+           PlanRecords.planning_basis(run.organization_id, run.mission_id, %PlanningBasis.Query{
+             policy: :active
+           }),
          # The whole repair chain's items (qa #30), so a change anywhere in it re-reviews.
          items = source.chain.items,
          true <- length(items) <= 10_000 and length(source.locked_commitments) <= 10_000 do
@@ -44,7 +47,7 @@ defmodule Cadence.Control.ContactPlanning.FleetRunRepairs do
 
   def policy_projection(review) do
     review.policy
-    |> FleetStartProjection.policy()
+    |> ContactRequirements.fleet_start_policy()
     |> Map.merge(%{
       max_repair_horizon_seconds:
         min(
@@ -87,7 +90,7 @@ defmodule Cadence.Control.ContactPlanning.FleetRunRepairs do
     with {:ok, run} <- FleetPlanningRuns.fetch_locked(scope.organization_id, mission, run_id),
          true <- run.candidate_contact_plan_id == expected["plan_id"],
          {:ok, _, _} <-
-           ContactPlans.fetch_locked(scope.organization_id, mission, expected["plan_id"]),
+           PlanRecords.fetch_plan_locked(scope.organization_id, mission, expected["plan_id"]),
          {:ok, _} <-
            ContactPlanExecutions.list_locked(
              scope.organization_id,
@@ -95,7 +98,11 @@ defmodule Cadence.Control.ContactPlanning.FleetRunRepairs do
              expected["plan_id"],
              expected["plan_version"]
            ),
-         {:ok, _, _} <- FleetPlanningPolicies.fetch_active_locked(scope.organization_id, mission),
+         {:ok, _basis} <-
+           PlanRecords.planning_basis(scope.organization_id, mission, %PlanningBasis.Query{
+             policy: :active,
+             lock: true
+           }),
          {:ok, snapshot} <- FleetRunReviews.load(scope, mission, run_id),
          {:ok, reviewed} <- review(scope, snapshot),
          true <- reviewed.allowed and reviewed.evidence === expected,

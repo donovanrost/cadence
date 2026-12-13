@@ -13,10 +13,11 @@ defmodule CadenceWeb.Console.ContactPlanApproveTest do
 
   alias Cadence.Management.ContactPlanning.ContactPlanApprovals
 
+  alias Cadence.Control.ContactPlanning.Store.PlanOperationRow
+
   alias Cadence.Management.ContactPlanning.Store.{
     ContactOpportunitySnapshotRow,
-    ContactPlanApprovalRow,
-    PlanOperationRow
+    ContactPlanApprovalRow
   }
 
   alias Cadence.Platform.Repo

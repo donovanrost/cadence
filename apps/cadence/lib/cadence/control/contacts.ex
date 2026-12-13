@@ -8,6 +8,7 @@ defmodule Cadence.Control.Contacts do
   """
 
   alias Cadence.Control.ContactPlanning.{ContactPlanExecutionItem, ContactPlanExecutions}
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
 
   alias Cadence.Control.Contacts.{
     BookingResolutions,
@@ -39,7 +40,7 @@ defmodule Cadence.Control.Contacts do
     ScheduledContact
   }
 
-  alias Cadence.Management.ContactPlanning.{ApprovedPlans, FleetRunLock}
+  alias Cadence.Control.ContactPlanning.FleetRunLock
   alias Cadence.Management.ContactPlanning.Contracts.ApprovedContactPlan
   alias Cadence.Management.ContactPlanning.Contracts.ConfirmationWindow
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -102,7 +103,7 @@ defmodule Cadence.Control.Contacts do
         opts \\ []
       ) do
     with {:ok, approved_plan} <-
-           ApprovedPlans.approve(
+           PlanRecords.approve_plan(
              current_scope,
              mission_id,
              plan_id,
@@ -120,7 +121,7 @@ defmodule Cadence.Control.Contacts do
           {:ok, %{plan: struct(), items: [ContactPlanExecutionItem.t()]}} | {:error, term()}
   def execute_approved_plan(%Scope{} = current_scope, mission_id, plan_id, opts \\ []) do
     with {:ok, approved_plan} <-
-           ApprovedPlans.fetch(
+           PlanRecords.fetch_approved_plan(
              current_scope.organization_id,
              mission_id,
              plan_id
@@ -204,7 +205,7 @@ defmodule Cadence.Control.Contacts do
   end
 
   defp plan_items(organization_id, mission_id, plan_id) do
-    case ApprovedPlans.fetch(organization_id, mission_id, plan_id) do
+    case PlanRecords.fetch_approved_plan(organization_id, mission_id, plan_id) do
       {:ok, approved} ->
         list_plan_execution(organization_id, mission_id, plan_id, approved.contact_plan_version)
 

@@ -3,14 +3,15 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
 
   import Ecto.Query
 
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Management.GroundStations
-  alias Cadence.Management.PlanningPolicies.AutomationGrants
+  alias Cadence.Management.PlanningPolicies
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
   alias Cadence.Control.ContactPlanning.{ContactPlanExecutionItem, Planner}
 
-  alias Cadence.Management.ContactPlanning.{ContactPlans, FleetRunLock, PlanUpdates}
+  alias Cadence.Control.ContactPlanning.FleetRunLock
   alias Cadence.Management.ContactPlanning.Contracts.ExpiredPasses
 
   alias Cadence.Management.ContactPlanning.Contracts.ContentHash
@@ -204,7 +205,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
   defp begin_execution(%Scope{} = scope, mission_id, plan_id, opts) do
     %{"id" => started_by} = Scope.audit_actor(scope)
 
-    ContactPlans.start_execution_projection(
+    PlanRecords.start_execution_projection(
       scope.organization_id,
       mission_id,
       plan_id,
@@ -326,7 +327,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
   end
 
   defp fetch_snapshot(item) do
-    case ContactPlans.fetch_opportunity_snapshot(
+    case PlanRecords.fetch_opportunity_snapshot(
            item.organization_id,
            item.mission_id,
            item.contact_opportunity_snapshot_id
@@ -526,7 +527,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
   # S10: a plan can turn unconfirmed by time alone; tell the console when it does.
   defp announce_uncertain(%{lifecycle_state: before}, %{lifecycle_state: :uncertain} = item)
        when before != "uncertain" and not is_nil(item.started_at) do
-    PlanUpdates.when_unconfirmed(item.organization_id, item.mission_id, item.started_at)
+    PlanRecords.plan_unconfirmed_at(item.organization_id, item.mission_id, item.started_at)
     item
   end
 
@@ -541,10 +542,10 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
   def project_plan(organization_id, mission_id, plan_id, plan_version, opts) do
     Repo.transaction(fn ->
       with {:ok, _plan, _version} <-
-             ContactPlans.fetch_locked(organization_id, mission_id, plan_id),
+             PlanRecords.fetch_plan_locked(organization_id, mission_id, plan_id),
            items = list(organization_id, mission_id, plan_id, plan_version),
            {:ok, plan} <-
-             ContactPlans.update_execution_projection(
+             PlanRecords.update_execution_projection(
                organization_id,
                mission_id,
                plan_id,
@@ -602,7 +603,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
     grant_id = Keyword.get(opts, :automation_grant_id)
     evidence = Keyword.get(opts, :automation_evidence, %{})
 
-    case AutomationGrants.authorize(
+    case PlanningPolicies.authorize_automation(
            scope,
            mission_id,
            grant_id,

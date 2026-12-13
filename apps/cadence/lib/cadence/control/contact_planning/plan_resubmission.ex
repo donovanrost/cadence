@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.PlanResubmission do
+defmodule Cadence.Control.ContactPlanning.PlanResubmission do
   @moduledoc """
   U36 (qa #40): submitting a contact plan, including a draft whose current version an approver
   sent back. Decisions bind to a version, so a sent-back (rejected) version can't be submitted
@@ -21,16 +21,11 @@ defmodule Cadence.Management.ContactPlanning.PlanResubmission do
   `{:replayed, answer}`.
   """
 
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Auth.Contracts.Scope
 
-  alias Cadence.Management.ContactPlanning.{
-    ContactPlanApprovals,
-    ContactPlans,
-    PlanOperations,
-    PlanSubmissions,
-    PlanUpdates
-  }
+  alias Cadence.Control.ContactPlanning.{PlanOperations, PlanSubmissions}
 
   alias Cadence.Management.ContactPlanning.Contracts.ContactPlan
   alias Cadence.Platform.Repo
@@ -51,7 +46,7 @@ defmodule Cadence.Management.ContactPlanning.PlanResubmission do
   def submit(%Scope{} = scope, mission_id, plan_id, params, check) do
     Repo.transaction(fn ->
       with {:ok, plan, version} <-
-             ContactPlans.fetch_locked(scope.organization_id, mission_id, plan_id),
+             PlanRecords.fetch_plan_locked(scope.organization_id, mission_id, plan_id),
            :new <- operation(scope, mission_id, plan_id, params),
            :ok <- not_pending(scope.organization_id, mission_id, plan, version),
            :ok <- expected(version.version, params[:expected_version]),
@@ -72,7 +67,7 @@ defmodule Cadence.Management.ContactPlanning.PlanResubmission do
       {:ok, {:submitted, _answer} = result} ->
         # After the commit (domain review): publishes from inside the transaction are delayed,
         # but a slow commit could outlast that, and a rolled-back submit shouldn't be announced.
-        PlanUpdates.changed(scope.organization_id, mission_id)
+        PlanRecords.plan_changed(scope.organization_id, mission_id)
         {:ok, result}
 
       {:ok, {:replayed, _answer} = result} ->
@@ -153,7 +148,7 @@ defmodule Cadence.Management.ContactPlanning.PlanResubmission do
 
   defp cut_if_sent_back(scope, mission_id, %ContactPlan{lifecycle_state: :draft} = plan, version) do
     if sent_back?(scope.organization_id, mission_id, plan.contact_plan_id, version.version) do
-      ContactPlans.version(scope, mission_id, plan.contact_plan_id, version.version, %{
+      PlanRecords.new_plan_version(scope, mission_id, plan.contact_plan_id, version.version, %{
         selected_snapshot_ids: version.selected_snapshot_ids || [],
         locked_snapshot_ids: version.locked_snapshot_ids || [],
         rationale: @rationale
@@ -173,7 +168,7 @@ defmodule Cadence.Management.ContactPlanning.PlanResubmission do
          params
        ),
        do:
-         ContactPlans.submit(
+         PlanRecords.submit_plan(
            scope,
            mission_id,
            plan.contact_plan_id,
@@ -204,7 +199,7 @@ defmodule Cadence.Management.ContactPlanning.PlanResubmission do
   defp unchanged?(_organization_id, _mission_id, _plan_id, %{version: 1}), do: false
 
   defp unchanged?(organization_id, mission_id, plan_id, version) do
-    case ContactPlans.fetch_version(organization_id, mission_id, plan_id, version.version - 1) do
+    case PlanRecords.fetch_plan_version(organization_id, mission_id, plan_id, version.version - 1) do
       {:ok, previous} -> ids(previous) == ids(version)
       _missing -> false
     end
@@ -218,7 +213,7 @@ defmodule Cadence.Management.ContactPlanning.PlanResubmission do
   # Only a rejected (sent back) decision on the current version cuts a new one.
   defp sent_back?(organization_id, mission_id, plan_id, version) do
     organization_id
-    |> ContactPlanApprovals.list(mission_id, plan_id)
+    |> PlanRecords.list_plan_approvals(mission_id, plan_id)
     |> Enum.filter(&(&1.contact_plan_version == version))
     |> Enum.max_by(&DateTime.to_unix(&1.decided_at, :microsecond), fn -> nil end)
     |> case do

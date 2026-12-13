@@ -1,10 +1,10 @@
-defmodule Cadence.Management.ContactPlanning.FleetOptimizerTest do
+defmodule Cadence.Control.ContactPlanning.FleetOptimizerTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Management.ContactPlanning.Contracts.ContactOpportunitySnapshot
   alias Cadence.Management.ContactRequirements.Contracts.ContactRequirementVersion
 
-  alias Cadence.Management.ContactPlanning.FleetOptimizer
+  alias Cadence.Control.ContactPlanning.FleetOptimizer
   alias Cadence.Management.PlanningPolicies.Contracts.FleetPlanningPolicyVersion
 
   @organization_id "org-fleet-optimizer"

@@ -1,16 +1,11 @@
-defmodule Cadence.Management.ContactPlanning.FleetPlanningStarts do
+defmodule Cadence.Control.ContactPlanning.FleetPlanningStarts do
   @moduledoc "Reviewed manual fleet creation: exact input claim and batched atomic materialization."
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
-  alias Cadence.Management.ContactPlanning.FleetPlanningRuns
+  alias Cadence.Control.ContactPlanning.FleetPlanningRuns
 
-  alias Cadence.Management.ContactRequirements.{
-    FleetStartInputs,
-    FleetStartMaterialization,
-    FleetStartProjection,
-    TemplateSupersession
-  }
+  alias Cadence.Management.ContactRequirements
 
   alias Cadence.Platform.Repo
 
@@ -21,15 +16,16 @@ defmodule Cadence.Management.ContactPlanning.FleetPlanningStarts do
   """
   def estimate(%Scope{} = scope, mission_id, window) do
     with :ok <- authorize(scope, mission_id),
-         do: FleetStartInputs.estimate(scope.organization_id, mission_id, window)
+         do: ContactRequirements.fleet_start_estimate(scope.organization_id, mission_id, window)
   end
 
   def preview(%Scope{} = scope, mission_id, params) do
     with :ok <- authorize(scope, mission_id),
          {:ok, window, pages, _} <- admit(params, :preview),
          {:ok, as_of} <- preview_as_of(params["as_of"]),
-         {:ok, inputs} <- FleetStartInputs.load(scope, mission_id, window, false, as_of) do
-      {:ok, FleetStartProjection.review(inputs, pages)}
+         {:ok, inputs} <-
+           ContactRequirements.fleet_start_inputs(scope, mission_id, window, false, as_of) do
+      {:ok, ContactRequirements.fleet_start_review(inputs, pages)}
     end
   end
 
@@ -65,12 +61,19 @@ defmodule Cadence.Management.ContactPlanning.FleetPlanningStarts do
 
   defp claim(scope, mission_id, window, evidence, operation_id, occupied) do
     with {:ok, as_of} <- review_as_of(evidence),
-         {:ok, inputs} <- FleetStartInputs.load(scope, mission_id, window, true, as_of),
+         {:ok, inputs} <-
+           ContactRequirements.fleet_start_inputs(scope, mission_id, window, true, as_of),
          true <- inputs.evidence === evidence,
          candidates <- supersession_candidates(scope, mission_id, inputs),
          :ok <- prefer_index_scans_for_materialization(),
          {:ok, generated, materialization} <- materialize(scope, mission_id, inputs),
-         :ok <- TemplateSupersession.cancel_prepared(scope, mission_id, candidates, as_of),
+         :ok <-
+           ContactRequirements.cancel_prepared_template_supersession(
+             scope,
+             mission_id,
+             candidates,
+             as_of
+           ),
          requirements <- requirement_pairs(inputs, generated),
          {:ok, run, refs} <-
            FleetPlanningRuns.create_reviewed(
@@ -207,7 +210,7 @@ defmodule Cadence.Management.ContactPlanning.FleetPlanningStarts do
   defp materialize(scope, mission, inputs) do
     inputs.templates
     |> Enum.reduce_while({:ok, [], 0}, fn t, {:ok, batches, count} ->
-      case FleetStartMaterialization.materialize(scope, mission, t) do
+      case ContactRequirements.materialize_template(scope, mission, t) do
         {:ok, pairs, occurrence_count} ->
           {:cont, {:ok, [pairs | batches], count + occurrence_count}}
 
@@ -242,7 +245,12 @@ defmodule Cadence.Management.ContactPlanning.FleetPlanningStarts do
         t.version.version > 1 or t.version.target_document["kind"] != "spacecraft_ids"
       end)
 
-    TemplateSupersession.prepare(scope.organization_id, mission_id, templates, inputs.as_of)
+    ContactRequirements.prepare_template_supersession(
+      scope.organization_id,
+      mission_id,
+      templates,
+      inputs.as_of
+    )
   end
 
   defp requirement_pairs(inputs, generated) do

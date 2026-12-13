@@ -1,13 +1,13 @@
-defmodule Cadence.Management.ContactPlanning.FleetOptimizer.Scoring do
+defmodule Cadence.Control.ContactPlanning.FleetOptimizer.Scoring do
   @moduledoc false
 
   alias Cadence.Management.ContactPlanning.Contracts.{ContactOpportunitySnapshot, ContentHash}
   alias Cadence.Management.ContactRequirements.Contracts.ContactRequirementVersion
 
-  alias Cadence.Management.ContactPlanning.FleetOptimizer.Constraints
+  alias Cadence.Control.ContactPlanning.FleetOptimizer.Constraints
   alias Cadence.Management.PlanningPolicies.Contracts.FleetPlanningPolicyVersion
 
-  alias Cadence.Management.ContactPlanning.FleetOptimizer.SelectionIndex
+  alias Cadence.Control.ContactPlanning.FleetOptimizer.SelectionIndex
 
   @scale 1_000
   @expiry_risk_window_seconds 24 * 60 * 60

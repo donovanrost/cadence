@@ -2,7 +2,7 @@ defmodule Cadence.Management.ContactRequirements.FleetStartInputs do
   @moduledoc "Bounded, exact input snapshots for reviewed manual fleet starts."
   import Ecto.Query
 
-  alias Cadence.Management.ContactPlanning.{ContactPlans, FleetPlanningRuns}
+  alias Cadence.Management.ContactPlanning.ContactPlans
 
   alias Cadence.Management.ContactRequirements.{
     ContactRequirementTemplates,
@@ -24,6 +24,17 @@ defmodule Cadence.Management.ContactRequirements.FleetStartInputs do
   }
 
   alias Cadence.Platform.Repo
+
+  # Safety bound, not a planning batch size. A 1,000 spacecraft, 4/day weekly run is 28,000.
+  @maximum_requirements 100_000
+
+  @doc """
+  The most requirements one fleet run may pin. The run store and the console read it here, so the
+  review and the claim cap at the same number.
+  """
+  @spec maximum_requirements() :: pos_integer()
+  def maximum_requirements,
+    do: Application.get_env(:cadence, :fleet_planning_requirement_limit, @maximum_requirements)
 
   @doc """
   The reviewed inputs. `as_of` is the instant that decides which requirements are still in the
@@ -148,7 +159,7 @@ defmodule Cadence.Management.ContactRequirements.FleetStartInputs do
                 v.latest_end > ^window.horizon_start))
       )
       |> order_by([r, v], asc: v.latest_end, asc: r.contact_requirement_id)
-      |> limit(^(FleetPlanningRuns.maximum_requirements() + 1))
+      |> limit(^(maximum_requirements() + 1))
       |> select([r, v], {r, v})
 
     query |> maybe_lock(locked) |> Repo.all() |> requirement_versions()
@@ -159,7 +170,7 @@ defmodule Cadence.Management.ContactRequirements.FleetStartInputs do
       Enum.any?(rows, fn {_, version} -> is_nil(version) end) ->
         {:error, :fleet_planning_requirement_version_unavailable}
 
-      length(rows) > FleetPlanningRuns.maximum_requirements() ->
+      length(rows) > maximum_requirements() ->
         {:error, :fleet_planning_run_requirement_limit_exceeded}
 
       true ->

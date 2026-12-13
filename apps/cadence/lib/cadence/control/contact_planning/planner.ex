@@ -2,12 +2,13 @@ defmodule Cadence.Control.ContactPlanning.Planner do
   @moduledoc "Durable bounded multi-provider planning for one exact Contact Requirement version."
 
   alias Cadence.Boundary.Ids
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
+  alias Cadence.Management.ContactPlanning.Contracts.PlanningBasis
   alias Cadence.Management.GroundStations
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
   alias Cadence.Management.ContactPlanning.Contracts.{ContactPlanningSearch, RequirementEvaluator}
-  alias Cadence.Management.ContactRequirements.ContactRequirements
 
   alias Cadence.Control.Contacts.ProviderScheduling
 
@@ -18,7 +19,6 @@ defmodule Cadence.Control.ContactPlanning.Planner do
   }
 
   alias Cadence.Control.Providers.ProviderError
-  alias Cadence.Management.ContactPlanning.PlanningResults
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.RedactedJson
 
@@ -65,11 +65,7 @@ defmodule Cadence.Control.ContactPlanning.Planner do
 
     with :ok <- authorize_member(current_scope, mission_id),
          {:ok, requirement, current_version} <-
-           ContactRequirements.fetch(
-             current_scope.organization_id,
-             mission_id,
-             requirement_id
-           ),
+           fetch_requirement(current_scope.organization_id, mission_id, requirement_id),
          :ok <- active_requirement(requirement.lifecycle_state),
          :ok <- current_requirement_version(requirement.current_version, requirement_version),
          :ok <- executable_direction(current_version.service_direction),
@@ -85,7 +81,7 @@ defmodule Cadence.Control.ContactPlanning.Planner do
              started_at: started_at,
              summary_document: %{}
            }),
-         {:ok, _persisted_run} <- PlanningResults.start_run(run) do
+         {:ok, _persisted_run} <- PlanRecords.start_planning_run(run) do
       execute_run(run, current_version, opts)
     end
   end
@@ -186,32 +182,45 @@ defmodule Cadence.Control.ContactPlanning.Planner do
   @spec fetch_run(binary(), binary(), binary()) ::
           {:ok, ContactPlanningRun.t()} | {:error, :contact_planning_run_not_found}
   def fetch_run(organization_id, mission_id, run_id) do
-    PlanningResults.fetch_run(organization_id, mission_id, run_id)
+    PlanRecords.fetch_planning_run(organization_id, mission_id, run_id)
   end
 
   @spec list_runs(binary(), binary(), binary()) :: [ContactPlanningRun.t()]
   def list_runs(organization_id, mission_id, requirement_id) do
-    PlanningResults.list_runs(organization_id, mission_id, requirement_id)
+    PlanRecords.list_planning_runs(organization_id, mission_id, requirement_id)
   end
 
   @spec list_searches(binary(), binary(), binary()) :: [ContactPlanningSearch.t()]
   def list_searches(organization_id, mission_id, run_id) do
-    PlanningResults.list_searches(organization_id, mission_id, run_id)
+    PlanRecords.list_planning_searches(organization_id, mission_id, run_id)
   end
 
   @spec list_snapshots(binary(), binary(), binary()) :: [ContactOpportunitySnapshot.t()]
   def list_snapshots(organization_id, mission_id, run_id) do
-    PlanningResults.list_snapshots(organization_id, mission_id, run_id)
+    PlanRecords.list_planning_snapshots(organization_id, mission_id, run_id)
   end
 
   defdelegate list_runs_page(organization_id, mission_id, requirement_id, page),
-    to: PlanningResults
+    to: PlanRecords,
+    as: :list_planning_runs_page
 
   defdelegate list_searches_page(organization_id, mission_id, run_id, page),
-    to: PlanningResults
+    to: PlanRecords,
+    as: :list_planning_searches_page
 
   defdelegate list_snapshots_page(organization_id, mission_id, run_id, page),
-    to: PlanningResults
+    to: PlanRecords,
+    as: :list_planning_snapshots_page
+
+  defp fetch_requirement(organization_id, mission_id, requirement_id) do
+    case PlanRecords.planning_basis(organization_id, mission_id, %PlanningBasis.Query{
+           requirements: {:ids, [requirement_id]}
+         }) do
+      {:ok, %{requirements: [{requirement, version}]}} -> {:ok, requirement, version}
+      {:ok, _basis} -> {:error, :contact_requirement_not_found}
+      {:error, reason} -> {:error, reason}
+    end
+  end
 
   defp list_routes(requirement, opts) do
     routes_fun =
@@ -379,7 +388,7 @@ defmodule Cadence.Control.ContactPlanning.Planner do
 
     entry = build_results(run, requirement, findings, results, completed_at, windows)
 
-    PlanningResults.complete_run(
+    PlanRecords.complete_planning_run(
       run,
       entry.searches,
       entry.snapshots,
@@ -416,7 +425,7 @@ defmodule Cadence.Control.ContactPlanning.Planner do
   end
 
   defp fail_run(run, reason, completed_at) do
-    PlanningResults.fail_run(run, completed_at, failure_summary(reason))
+    PlanRecords.fail_planning_run(run, completed_at, failure_summary(reason))
   end
 
   defp failure_summary(reason) do

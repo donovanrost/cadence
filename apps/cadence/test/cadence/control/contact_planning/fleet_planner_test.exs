@@ -15,7 +15,8 @@ defmodule Cadence.Control.ContactPlanning.FleetPlannerTest do
     RepairChain
   }
 
-  alias Cadence.Management.ContactPlanning.{ContactPlans, FleetPlanningRuns, RepairLinks}
+  alias Cadence.Control.ContactPlanning.{FleetPlanningRuns, RepairLinks}
+  alias Cadence.Management.ContactPlanning.ContactPlans
   alias Cadence.Management.ContactRequirements.{ContactRequirements, ContactRequirementTemplates}
   alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
 

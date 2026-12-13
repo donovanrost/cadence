@@ -9,13 +9,12 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
 
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Control.Contacts.SingleBookings
-  alias Cadence.Management.ContactPlanning.ApprovedPlans
-  alias Cadence.Management.ContactPlanning.ContactPlanApprovals
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
+  alias Cadence.Management.PlanningPolicies
   alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Control.ContactPlanning.{FleetAutomationActions, FleetPlanner, FleetRepairs}
-  alias Cadence.Management.ContactPlanning.{ContactPlans, FleetPlanningRuns}
-  alias Cadence.Management.PlanningPolicies.AutomationGrants
+  alias Cadence.Control.ContactPlanning.FleetPlanningRuns
 
   @spec plan(Scope.t(), binary(), map(), binary(), keyword()) ::
           {:ok, map()} | {:error, term()}
@@ -23,7 +22,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
       when is_binary(mission_id) and is_map(attrs) and is_binary(grant_id) and is_list(opts) do
     with {:ok, horizon_seconds} <- horizon_seconds(attrs),
          {:ok, _grant} <-
-           AutomationGrants.authorize(
+           PlanningPolicies.authorize_automation(
              scope,
              mission_id,
              grant_id,
@@ -68,7 +67,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
              is_list(opts) do
     with {:ok, horizon_seconds} <- horizon_seconds(attrs),
          {:ok, _grant} <-
-           AutomationGrants.authorize(
+           PlanningPolicies.authorize_automation(
              scope,
              mission_id,
              grant_id,
@@ -98,7 +97,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
     with {:ok, run} <- FleetPlanningRuns.fetch(scope.organization_id, mission_id, run_id),
          horizon = DateTime.diff(run.horizon_end, run.horizon_start, :second),
          {:ok, grant} <-
-           AutomationGrants.authorize(
+           PlanningPolicies.authorize_automation(
              scope,
              mission_id,
              grant_id,
@@ -209,7 +208,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
     evidence = plan_evidence(planning, grant)
 
     with {:ok, _grant} <-
-           AutomationGrants.authorize(
+           PlanningPolicies.authorize_automation(
              scope,
              plan.mission_id,
              grant.automation_grant_id,
@@ -245,7 +244,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
   end
 
   defp ensure_submitted(scope, %{lifecycle_state: :draft} = plan, version, grant, evidence, opts) do
-    ContactPlans.submit(
+    PlanRecords.submit_plan(
       scope,
       plan.mission_id,
       plan.contact_plan_id,
@@ -288,7 +287,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
     evidence = plan_evidence(planning, grant)
 
     with {:ok, _grant} <-
-           AutomationGrants.authorize(
+           PlanningPolicies.authorize_automation(
              scope,
              plan.mission_id,
              grant.automation_grant_id,
@@ -344,7 +343,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
              automation_opts(opts, grant, evidence)
            ),
          {:ok, approved, _version} <-
-           ContactPlans.fetch(
+           PlanRecords.fetch_plan(
              plan.organization_id,
              plan.mission_id,
              plan.contact_plan_id
@@ -363,7 +362,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
               :windows_closed
             ] do
     with {:ok, handoff} <-
-           ApprovedPlans.fetch(
+           PlanRecords.fetch_approved_plan(
              plan.organization_id,
              plan.mission_id,
              plan.contact_plan_id
@@ -410,7 +409,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
       |> Map.put(:contact_count, length(version.selected_snapshot_ids))
 
     with {:ok, _grant} <-
-           AutomationGrants.authorize(
+           PlanningPolicies.authorize_automation(
              scope,
              plan.mission_id,
              grant.automation_grant_id,
@@ -454,7 +453,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
   end
 
   defp fetch_approval(plan) do
-    case ContactPlanApprovals.list(
+    case PlanRecords.list_plan_approvals(
            plan.organization_id,
            plan.mission_id,
            plan.contact_plan_id

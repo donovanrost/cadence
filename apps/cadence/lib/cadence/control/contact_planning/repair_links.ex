@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.RepairLinks do
+defmodule Cadence.Control.ContactPlanning.RepairLinks do
   @moduledoc """
   Repair runs as links between plans (`RepairChain`): each run that proposed a candidate plan
   from a source plan, with the pairing it persisted (`result_summary_document["replaces"]`,
@@ -8,7 +8,7 @@ defmodule Cadence.Management.ContactPlanning.RepairLinks do
 
   import Ecto.Query
 
-  alias Cadence.Management.ContactPlanning.Store.FleetPlanningRunRow
+  alias Cadence.Control.ContactPlanning.Store.FleetPlanningRunRow
   alias Cadence.Platform.Repo
 
   @spec list(binary(), binary()) :: [

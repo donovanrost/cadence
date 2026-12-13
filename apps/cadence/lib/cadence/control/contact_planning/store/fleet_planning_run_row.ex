@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.Store.FleetPlanningRunRow do
+defmodule Cadence.Control.ContactPlanning.Store.FleetPlanningRunRow do
   @moduledoc false
 
   use Ecto.Schema

@@ -4,23 +4,16 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanner do
   deterministic fleet optimization, and ordinary Contact Plan materialization.
   """
 
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
+  alias Cadence.Management.ContactRequirements
   alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Control.ContactPlanning.{FleetRepairInputs, FleetSearch, Planner, RepairPairing}
 
-  alias Cadence.Management.ContactPlanning.{
-    ContactPlans,
-    FleetOptimizer,
-    FleetPlanningRuns,
-    FleetRunLock
-  }
-
-  alias Cadence.Management.ContactRequirements.{ContactRequirements, ContactRequirementTemplates}
-  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
+  alias Cadence.Control.ContactPlanning.{FleetOptimizer, FleetPlanningRuns, FleetRunLock}
 
   alias Cadence.Management.ContactPlanning.Contracts.ContentHash
-
-  alias Cadence.Management.ContactPlanning.PlanningResults
+  alias Cadence.Management.ContactPlanning.Contracts.PlanningBasis
 
   @type result :: %{
           required(:run) => struct(),
@@ -234,7 +227,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanner do
         |> Keyword.take([:now, :template_concurrency])
         |> Keyword.merge(Keyword.get(opts, :template_opts, []))
 
-      ContactRequirementTemplates.materialize_active(
+      ContactRequirements.materialize_active_templates(
         scope,
         mission_id,
         from,
@@ -428,7 +421,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanner do
 
   defp planning_snapshots(run) do
     run_ids = run |> FleetPlanningRuns.planning_run_ids() |> Enum.sort()
-    PlanningResults.stream_fleet_snapshots(run.organization_id, run.mission_id, run_ids)
+    PlanRecords.stream_fleet_snapshots(run.organization_id, run.mission_id, run_ids)
   end
 
   defp checkpoint_coverage(scope, run, coverage) do
@@ -466,7 +459,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanner do
   end
 
   defp selected_planning_run_ids(run, selected_ids) do
-    PlanningResults.planning_run_ids_for_fleet_snapshots(
+    PlanRecords.planning_run_ids_for_fleet_snapshots(
       run.organization_id,
       run.mission_id,
       selected_ids
@@ -483,14 +476,14 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanner do
        ) do
     plan_id = candidate_plan_id(run)
 
-    case ContactPlans.fetch(run.organization_id, run.mission_id, plan_id) do
+    case PlanRecords.fetch_plan(run.organization_id, run.mission_id, plan_id) do
       {:ok, plan, version} ->
         if candidate_matches?(version, planning_run_ids, selected_ids, locked_ids),
           do: {:ok, plan, version},
           else: {:error, :fleet_candidate_plan_identity_collision}
 
       {:error, :contact_plan_not_found} ->
-        ContactPlans.create(
+        PlanRecords.create_plan(
           scope,
           run.mission_id,
           %{
@@ -531,8 +524,10 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanner do
   end
 
   defp ensure_active_policy(run, policy) do
-    with {:ok, _active_policy, active_version} <-
-           FleetPlanningPolicies.fetch_active(run.organization_id, run.mission_id),
+    with {:ok, %{policy: active_version}} <-
+           PlanRecords.planning_basis(run.organization_id, run.mission_id, %PlanningBasis.Query{
+             policy: :active
+           }),
          true <-
            active_version.fleet_planning_policy_id == policy.fleet_planning_policy_id and
              active_version.version == policy.version and
@@ -545,12 +540,11 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanner do
   end
 
   defp exact_policy(run) do
-    FleetPlanningPolicies.fetch_version(
-      run.organization_id,
-      run.mission_id,
-      run.fleet_planning_policy_id,
-      run.fleet_planning_policy_version
-    )
+    with {:ok, %{policy: policy}} <-
+           PlanRecords.planning_basis(run.organization_id, run.mission_id, %PlanningBasis.Query{
+             policy: {:exact, run.fleet_planning_policy_id, run.fleet_planning_policy_version}
+           }),
+         do: {:ok, policy}
   end
 
   defp requirement_refs(run) do
@@ -562,33 +556,14 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanner do
   end
 
   defp exact_requirements(run, refs) do
-    refs
-    |> Stream.chunk_every(500)
-    |> Enum.reduce_while({:ok, []}, &fetch_requirement_batch(&1, &2, run))
-    |> case do
-      {:ok, batches} -> {:ok, batches |> Enum.reverse() |> List.flatten()}
-      error -> error
-    end
-  end
-
-  defp fetch_requirement_batch(refs, {:ok, batches}, run) do
-    ids = Enum.map(refs, & &1.contact_requirement_id)
-    found = ContactRequirements.fetch_many(run.organization_id, run.mission_id, ids)
-    versions = Enum.map(refs, &current_version_for_ref(&1, found))
-
-    if Enum.any?(versions, &is_nil/1),
-      do: {:halt, {:error, :fleet_planning_input_drift}},
-      else: {:cont, {:ok, [versions | batches]}}
-  end
-
-  defp current_version_for_ref(ref, found) do
-    case Map.get(found, ref.contact_requirement_id) do
-      {%{lifecycle_state: :active, current_version: version}, current}
-      when version == ref.contact_requirement_version ->
-        if current.content_sha256 == ref.input_content_sha256, do: current
-
-      _ ->
-        nil
+    with {:ok, basis} <-
+           PlanRecords.planning_basis(run.organization_id, run.mission_id, %PlanningBasis.Query{
+             requirements: {:pinned, refs}
+           }) do
+      case basis.drift do
+        [] -> {:ok, Enum.map(basis.requirements, fn {_requirement, version} -> version end)}
+        _drift -> {:error, :fleet_planning_input_drift}
+      end
     end
   end
 
@@ -667,7 +642,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlanner do
     do: {:error, :fleet_planning_candidate_plan_not_linked}
 
   defp candidate_plan(run) do
-    case ContactPlans.fetch(
+    case PlanRecords.fetch_plan(
            run.organization_id,
            run.mission_id,
            run.candidate_contact_plan_id

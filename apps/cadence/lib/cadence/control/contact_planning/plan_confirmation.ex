@@ -9,7 +9,7 @@ defmodule Cadence.Control.ContactPlanning.PlanConfirmation do
   alias Cadence.Control.ContactPlanning.ContactPlanExecutions
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Control.Contacts.ProviderReservations
-  alias Cadence.Management.ContactPlanning.ApprovedPlans
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Management.Providers
   alias Cadence.Platform.Accounts.Contracts.ActorRef
 
@@ -39,7 +39,7 @@ defmodule Cadence.Control.ContactPlanning.PlanConfirmation do
           bookings: %{binary() => map()}
         }
   def detail(organization_id, mission_id, plan_id, opts \\ []) do
-    case ApprovedPlans.fetch(organization_id, mission_id, plan_id) do
+    case PlanRecords.fetch_approved_plan(organization_id, mission_id, plan_id) do
       {:ok, approved} ->
         {items, counts} =
           ContactPlanExecutions.list_with_counts(
@@ -243,7 +243,7 @@ defmodule Cadence.Control.ContactPlanning.PlanConfirmation do
           {:ok, struct()} | {:error, :booking_not_found}
   def item(organization_id, mission_id, plan_id, snapshot_id) do
     with {:ok, approved} <-
-           ApprovedPlans.fetch(organization_id, mission_id, plan_id),
+           PlanRecords.fetch_approved_plan(organization_id, mission_id, plan_id),
          %{} = item <-
            organization_id
            |> ControlContacts.list_plan_execution(

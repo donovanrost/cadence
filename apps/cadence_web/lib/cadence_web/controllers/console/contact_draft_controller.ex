@@ -9,7 +9,6 @@ defmodule CadenceWeb.Console.ContactDraftController do
   use CadenceWeb, :controller
 
   alias Cadence.Control.ContactPlanning
-  alias Cadence.Management.ContactPlanning.FleetPlanningRuns
   alias Cadence.Management.GroundStations
   alias Cadence.Reads.{ContactPlanOverview, PlanRepairHeader, RepairDiff}
   alias CadenceWeb.Console.{ConfigJSON, Problem, SchedulingRunner}
@@ -33,7 +32,7 @@ defmodule CadenceWeb.Console.ContactDraftController do
   end
 
   def show(conn, %{"run_id" => run_id}) do
-    case FleetPlanningRuns.fetch(org_id(conn), mission_id(conn), run_id) do
+    case ContactPlanning.fetch_fleet_run(org_id(conn), mission_id(conn), run_id) do
       {:ok, run} -> json(conn, %{data: ConfigJSON.encode(draft(conn, run))})
       {:error, _not_found} -> Problem.respond(conn, :draft_not_found)
     end
@@ -41,7 +40,7 @@ defmodule CadenceWeb.Console.ContactDraftController do
 
   def continue(conn, %{"run_id" => run_id}) do
     with {:ok, run} <-
-           FleetPlanningRuns.fetch(org_id(conn), mission_id(conn), run_id) |> not_found(),
+           ContactPlanning.fetch_fleet_run(org_id(conn), mission_id(conn), run_id) |> not_found(),
          :interrupted <- state(conn, run) do
       start(conn, run_id, &ContactPlanning.continue_draft/3)
       conn |> put_status(:accepted) |> json(%{data: %{run_id: run_id, state: :running}})
@@ -107,7 +106,7 @@ defmodule CadenceWeb.Console.ContactDraftController do
 
   @doc "S8: the repair run, its new candidate plan and the diff against the source plan."
   def show_repair(conn, %{"run_id" => run_id}) do
-    case FleetPlanningRuns.fetch(org_id(conn), mission_id(conn), run_id) do
+    case ContactPlanning.fetch_fleet_run(org_id(conn), mission_id(conn), run_id) do
       {:ok, %{source_contact_plan_id: source_id} = run} when is_binary(source_id) ->
         data =
           conn
@@ -247,7 +246,7 @@ defmodule CadenceWeb.Console.ContactDraftController do
   defp error(conn, {:error, :fleet_planning_run_requirement_limit_exceeded}),
     do:
       Problem.respond(conn, :fleet_planning_run_requirement_limit_exceeded, %{
-        limit: FleetPlanningRuns.maximum_requirements()
+        limit: ContactPlanning.maximum_fleet_run_requirements()
       })
 
   defp error(conn, {:error, :fleet_planning_review_changed}),

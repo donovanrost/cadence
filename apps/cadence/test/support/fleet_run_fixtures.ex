@@ -1,9 +1,9 @@
 defmodule Cadence.FleetRunFixtures do
   @moduledoc false
   alias Cadence.Control.ContactPlanning.{ContactPlanExecutionItem, FleetPlanner}
+  alias Cadence.Control.ContactPlanning.FleetPlanningRuns
   alias Cadence.Control.ContactPlanning.Store.ContactPlanExecutionItemRow
   alias Cadence.FleetStartFixtures
-  alias Cadence.Management.ContactPlanning.FleetPlanningRuns
   alias Cadence.Management.ContactPlanning.Store.ContactPlanRow
   alias Cadence.Platform.Repo
   @now ~U[2030-07-17 04:00:00.000000Z]

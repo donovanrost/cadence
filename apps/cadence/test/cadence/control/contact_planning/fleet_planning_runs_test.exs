@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.FleetPlanningRunsTest do
+defmodule Cadence.Control.ContactPlanning.FleetPlanningRunsTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Management.Spacecraft.SpacecraftStore
@@ -7,14 +7,14 @@ defmodule Cadence.Management.ContactPlanning.FleetPlanningRunsTest do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
 
-  alias Cadence.Management.ContactPlanning.FleetPlanningRuns
+  alias Cadence.Control.ContactPlanning.FleetPlanningRuns
   alias Cadence.Management.ContactRequirements.ContactRequirements
   alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
 
   alias Cadence.Management.ContactPlanning.Contracts.ContentHash
 
-  alias Cadence.Management.ContactPlanning.Store.FleetPlanningRunRow
-  alias Cadence.Management.ContactPlanning.Store.FleetPlanningScoreDocumentRow
+  alias Cadence.Control.ContactPlanning.Store.FleetPlanningRunRow
+  alias Cadence.Control.ContactPlanning.Store.FleetPlanningScoreDocumentRow
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.JsonDocument
   alias Cadence.PolicyReviewer

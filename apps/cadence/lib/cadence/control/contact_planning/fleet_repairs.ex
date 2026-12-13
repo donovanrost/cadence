@@ -7,12 +7,13 @@ defmodule Cadence.Control.ContactPlanning.FleetRepairs do
   that the optimizer must plan around.
   """
 
+  alias Cadence.Management.ContactPlanning.Contracts.PlanningBasis
   alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Control.ContactPlanning.{FleetPlanner, RepairChain, RepairPairing}
 
-  alias Cadence.Management.ContactPlanning.{ContactPlans, FleetPlanningRuns}
-  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
+  alias Cadence.Control.ContactPlanning.FleetPlanningRuns
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
 
   alias Cadence.Control.Contacts.SingleBookings
   alias Cadence.Management.ContactPlanning.Contracts.FleetPlanningRun
@@ -58,8 +59,10 @@ defmodule Cadence.Control.ContactPlanning.FleetRepairs do
              source_plan_id,
              source_plan_version
            ),
-         {:ok, _policy, policy} <-
-           FleetPlanningPolicies.fetch_active(scope.organization_id, mission_id),
+         {:ok, %{policy: policy}} <-
+           PlanRecords.planning_basis(scope.organization_id, mission_id, %PlanningBasis.Query{
+             policy: :active
+           }),
          :ok <- repair_attempt_allowed(source.repair_attempt, policy),
          :ok <- repair_horizon_allowed(attrs, policy),
          run_attrs <-
@@ -120,7 +123,8 @@ defmodule Cadence.Control.ContactPlanning.FleetRepairs do
           {:ok, source()} | {:error, term()}
   def source(organization_id, mission_id, run_id, plan_id, plan_version) do
     with {:ok, run} <- FleetPlanningRuns.fetch(organization_id, mission_id, run_id),
-         {:ok, plan, current_version} <- ContactPlans.fetch(organization_id, mission_id, plan_id),
+         {:ok, plan, current_version} <-
+           PlanRecords.fetch_plan(organization_id, mission_id, plan_id),
          :ok <- exact_source(run, plan, current_version, plan_version),
          {:ok, chain} <- RepairChain.load(organization_id, mission_id, plan_id),
          :ok <- repairable(plan, chain),
@@ -152,7 +156,7 @@ defmodule Cadence.Control.ContactPlanning.FleetRepairs do
   defp source_locked_commitments(plan, chain, covered) do
     selected =
       plan.organization_id
-      |> ContactPlans.selected_snapshots(
+      |> PlanRecords.selected_snapshots(
         plan.mission_id,
         plan.contact_plan_id,
         chain.versions[plan.contact_plan_id]
@@ -180,7 +184,7 @@ defmodule Cadence.Control.ContactPlanning.FleetRepairs do
       held = held_locks(plan, plan_id, version, booked)
 
       plan.organization_id
-      |> ContactPlans.selected_snapshots(plan.mission_id, plan_id, version)
+      |> PlanRecords.selected_snapshots(plan.mission_id, plan_id, version)
       |> Enum.filter(fn snapshot ->
         id = snapshot.contact_opportunity_snapshot_id
         MapSet.member?(live, {plan_id, id}) or MapSet.member?(held, id)
@@ -203,7 +207,7 @@ defmodule Cadence.Control.ContactPlanning.FleetRepairs do
   end
 
   defp held_locks(plan, plan_id, version, booked) do
-    case ContactPlans.fetch_version(plan.organization_id, plan.mission_id, plan_id, version) do
+    case PlanRecords.fetch_plan_version(plan.organization_id, plan.mission_id, plan_id, version) do
       {:ok, %{locked_snapshot_ids: ids}} -> ids |> MapSet.new() |> MapSet.difference(booked)
       _missing -> MapSet.new()
     end

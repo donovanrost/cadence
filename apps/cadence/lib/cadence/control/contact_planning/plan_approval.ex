@@ -27,20 +27,15 @@ defmodule Cadence.Control.ContactPlanning.PlanApproval do
   the same transaction), described by `SkippedPasses`, never recomputed.
   """
 
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
-  alias Cadence.Management.ContactPlanning.{
-    ContactPlanApprovals,
-    ContactPlans,
-    PlanOperations,
-    PlanUpdates
-  }
+  alias Cadence.Control.ContactPlanning.PlanOperations
 
   alias Cadence.Management.ContactPlanning.Contracts.ContactPlan
 
   alias Cadence.Control.Contacts, as: ControlContacts
-  alias Cadence.Management.ContactPlanning.SkippedPasses
   alias Cadence.Platform.Repo
 
   @typedoc "`params`: operation_id, expected_version, note (the decision note), acknowledgements."
@@ -79,7 +74,7 @@ defmodule Cadence.Control.ContactPlanning.PlanApproval do
 
   # #278 (F3): once, after the commit, and only for a new approval (not a replay or a refusal).
   defp published({:ok, {:approved, _answer, _version, _sha}} = result, organization_id, mission) do
-    PlanUpdates.changed(organization_id, mission)
+    PlanRecords.plan_changed(organization_id, mission)
     result
   end
 
@@ -88,7 +83,7 @@ defmodule Cadence.Control.ContactPlanning.PlanApproval do
   defp approve_transaction(scope, mission_id, plan_id, params) do
     Repo.transaction(fn ->
       with {:ok, plan, version} <-
-             ContactPlans.fetch_locked(scope.organization_id, mission_id, plan_id),
+             PlanRecords.fetch_plan_locked(scope.organization_id, mission_id, plan_id),
            :new <- operation(scope, mission_id, plan_id, params),
            :ok <- expected(version.version, params.expected_version),
            {:ok, _approved} <- decide(scope, mission_id, plan, version, params),
@@ -192,14 +187,14 @@ defmodule Cadence.Control.ContactPlanning.PlanApproval do
   defp recorded_skipped(organization_id, mission_id, plan_id, version) do
     skipped =
       organization_id
-      |> ContactPlanApprovals.list(mission_id, plan_id)
+      |> PlanRecords.list_plan_approvals(mission_id, plan_id)
       |> Enum.find(&(&1.contact_plan_version == version and &1.decision == :approved))
       |> case do
         %{skipped: skipped} -> skipped
         nil -> nil
       end
 
-    SkippedPasses.describe(organization_id, mission_id, plan_id, version, skipped)
+    PlanRecords.describe_skipped_passes(organization_id, mission_id, plan_id, version, skipped)
   end
 
   # #273: a refusal carries the CURRENT set (the domain's, at the decision's now) and its digest.
@@ -207,7 +202,7 @@ defmodule Cadence.Control.ContactPlanning.PlanApproval do
   defp refusal_details(organization_id, mission_id, plan_id, params, set),
     do: %{
       expired:
-        SkippedPasses.describe(
+        PlanRecords.describe_skipped_passes(
           organization_id,
           mission_id,
           plan_id,
