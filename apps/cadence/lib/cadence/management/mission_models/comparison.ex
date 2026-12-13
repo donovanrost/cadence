@@ -4,11 +4,11 @@ defmodule Cadence.Management.MissionModels.Comparison do
   import Ecto.Query
 
   alias Cadence.Catalog.MissionModel.{Declaration, Revision, RuntimePlan}
-  alias Cadence.ExtensionCatalog
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.{ComparisonReportRow, QualificationCaseRow}
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ContentHash
+  alias Cadence.Platform.ExtensionPorts
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
@@ -313,12 +313,12 @@ defmodule Cadence.Management.MissionModels.Comparison do
   defp expected_hash(_row, baseline_plans, updates), do: execute(baseline_plans, updates)
 
   defp execute(plans, updates) do
-    with :ok <- PlanDecoder.validate(plans, ExtensionCatalog.registered_algorithms()),
+    with :ok <- PlanDecoder.validate(plans, ExtensionPorts.registered_algorithms()),
          {:ok, %Result{} = result, _state} <-
            Semantics.process(
              %State{},
              updates,
-             PlanDecoder.decode(plans, ExtensionCatalog.registered_algorithms())
+             PlanDecoder.decode(plans, ExtensionPorts.registered_algorithms())
            ) do
       {:ok, semantic_result_sha256(result)}
     end

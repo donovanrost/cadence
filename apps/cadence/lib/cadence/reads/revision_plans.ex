@@ -20,8 +20,8 @@ defmodule Cadence.Reads.RevisionPlans do
 
   use GenServer
 
-  alias Cadence.ExtensionCatalog
   alias Cadence.Management.MissionModels
+  alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics.PlanDecoder
 
   @table __MODULE__
@@ -86,7 +86,7 @@ defmodule Cadence.Reads.RevisionPlans do
   defp decode(plan) do
     entries =
       %{monitoring: plan}
-      |> PlanDecoder.decode(ExtensionCatalog.registered_algorithms())
+      |> PlanDecoder.decode(ExtensionPorts.registered_algorithms())
       |> Map.fetch!(:monitoring)
 
     %{entries: entries, by_parameter: Enum.group_by(entries, & &1.parameter_id)}

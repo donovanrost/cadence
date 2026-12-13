@@ -8,8 +8,8 @@ defmodule Cadence.Reads.DataSourceDirectory do
   """
 
   alias Cadence.Data.SourceHealth
-  alias Cadence.ExtensionCatalog
   alias Cadence.Flight.DataSources.{AdapterRegistry, DataSource, SourceCredentialReference}
+  alias Cadence.Platform.ExtensionPorts
   alias Cadence.Reads.DataSources
 
   @doc "One source as `list/3` shows it, or `nil` when the mission can't see it."
@@ -114,7 +114,7 @@ defmodule Cadence.Reads.DataSourceDirectory do
   defp logical_source(source, metadata) do
     key =
       metadata["logical_source"] ||
-        case AdapterRegistry.logical_source(source.adapter, ExtensionCatalog.adapter_policy()) do
+        case AdapterRegistry.logical_source(source.adapter, ExtensionPorts.adapter_policy()) do
           nil -> nil
           logical -> to_string(logical)
         end
@@ -124,7 +124,7 @@ defmodule Cadence.Reads.DataSourceDirectory do
 
   @doc "Registrable logical sources: `%{key => label}`."
   def adapter_labels do
-    Map.new(ExtensionCatalog.source_adapters(), &{to_string(&1.logical_source), &1.label})
+    Map.new(ExtensionPorts.source_adapters(), &{to_string(&1.logical_source), &1.label})
   end
 
   # The reference only, with its middle elided (never material).

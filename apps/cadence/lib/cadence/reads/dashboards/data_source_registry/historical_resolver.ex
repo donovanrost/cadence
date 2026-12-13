@@ -12,8 +12,8 @@ defmodule Cadence.Reads.Dashboards.DataSourceRegistry.HistoricalResolver do
 
   alias Cadence.Management.Dashboards.Contracts.DataContext
 
-  alias Cadence.ExtensionCatalog
   alias Cadence.Flight.DataSources.AdapterRegistry
+  alias Cadence.Platform.ExtensionPorts
 
   alias Cadence.Flight.DataSources.{DataBinding, DataBindingInterval, DataSource}
 
@@ -336,7 +336,7 @@ defmodule Cadence.Reads.Dashboards.DataSourceRegistry.HistoricalResolver do
        AdapterRegistry.materialize(
          data_source,
          binding.logical_source,
-         ExtensionCatalog.adapter_policy()
+         ExtensionPorts.adapter_policy()
        )}
     end
   end

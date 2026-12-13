@@ -1,8 +1,11 @@
 defmodule Cadence.ExtensionCatalog do
   @moduledoc """
   Composition boundary that resolves structurally valid extension packages
-  through each contribution's owning domain registry.
+  through each contribution's owning domain registry. It is the configured implementation of
+  `Cadence.Platform.ExtensionPorts`, the only way a plane or Reads reaches it.
   """
+
+  @behaviour Cadence.Platform.ExtensionPorts
 
   alias Cadence.Capability.{DefinitionRegistry, Descriptor}
   alias Cadence.Catalog.ImporterDescriptor

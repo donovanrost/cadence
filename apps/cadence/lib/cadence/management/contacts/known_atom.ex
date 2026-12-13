@@ -4,11 +4,11 @@ defmodule Cadence.Management.Contacts.KnownAtom do
   versioned-resource states, and the adapter and transport-family keys the deployment registers):
   a persisted string becomes its atom, anything else raises.
 
-  The adapter and family keys come from `Cadence.ExtensionCatalog`, so management never reads the
+  The adapter and family keys come from `Cadence.Platform.ExtensionPorts`, so management never reads the
   data plane's registries.
   """
 
-  alias Cadence.ExtensionCatalog
+  alias Cadence.Platform.ExtensionPorts
 
   @directions %{
     "uplink" => :uplink,
@@ -47,12 +47,12 @@ defmodule Cadence.Management.Contacts.KnownAtom do
 
   @spec provider_adapter_key!(atom() | binary()) :: atom()
   def provider_adapter_key!(value) do
-    normalize_known_atom!(value, keys(ExtensionCatalog.provider_adapter_keys()), :adapter_key)
+    normalize_known_atom!(value, keys(ExtensionPorts.provider_adapter_keys()), :adapter_key)
   end
 
   @spec transport_family_key!(atom() | binary()) :: atom()
   def transport_family_key!(value) do
-    normalize_known_atom!(value, keys(ExtensionCatalog.transport_family_keys()), :family_key)
+    normalize_known_atom!(value, keys(ExtensionPorts.transport_family_keys()), :family_key)
   end
 
   defp keys(atoms), do: Map.new(atoms, &{Atom.to_string(&1), &1})

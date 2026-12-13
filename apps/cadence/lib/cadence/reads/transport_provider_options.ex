@@ -21,8 +21,8 @@ defmodule Cadence.Reads.TransportProviderOptions do
   configuration can't disagree.
   """
 
-  alias Cadence.ExtensionCatalog
   alias Cadence.Management.Providers
+  alias Cadence.Platform.ExtensionPorts
 
   @kind "tcp_socket"
 
@@ -156,7 +156,7 @@ defmodule Cadence.Reads.TransportProviderOptions do
   end
 
   defp deliveries(provider, service) do
-    case ExtensionCatalog.fetch_transport_kind(@kind) do
+    case ExtensionPorts.fetch_transport_kind(@kind) do
       {:ok, entry} ->
         provider
         |> profile_items("delivery_profiles")

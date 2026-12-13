@@ -14,7 +14,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
   alias Cadence.Data.Runtime.Cluster
   alias Cadence.Data.Runtime.PartitionOwner.SemanticSnapshots
   alias Cadence.Data.Semantics.Writer
-  alias Cadence.ExtensionCatalog
+  alias Cadence.Platform.ExtensionPorts
 
   alias Cadence.Capability.Dispatch.{BindingSet, CapabilityInstance}
   alias Cadence.Data.Dispatch.{DispatchDecision, Dispatcher, WorkItem}
@@ -881,7 +881,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
     do: {:ok, no_semantic_state()}
 
   defp recover_semantic_runtime(true, activation, partition_key) do
-    plan = PlanDecoder.decode(activation.runtime_plans, ExtensionCatalog.registered_algorithms())
+    plan = PlanDecoder.decode(activation.runtime_plans, ExtensionPorts.registered_algorithms())
 
     if plan.algorithms == [] and plan.monitoring == [] do
       {:ok, no_semantic_state()}
@@ -1923,7 +1923,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
 
   defp build_semantic_timers(activation, timer_service, cursors) do
     activation.runtime_plans
-    |> PlanDecoder.decode(ExtensionCatalog.registered_algorithms())
+    |> PlanDecoder.decode(ExtensionPorts.registered_algorithms())
     |> Map.fetch!(:algorithms)
     |> Enum.flat_map(fn algorithm ->
       algorithm.triggers

@@ -15,7 +15,7 @@ defmodule Cadence.Data.Semantics.AlarmRules do
   """
 
   alias Cadence.Data.Semantics.AlarmLevel
-  alias Cadence.ExtensionCatalog
+  alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics.{MonitoringEvaluator, PlanDecoder, PlanIndex, PlanSource, Result, Scope}
 
   @spec for_result(map() | PlanSource.t(), Result.t() | nil) :: %{
@@ -37,7 +37,7 @@ defmodule Cadence.Data.Semantics.AlarmRules do
   defp index(runtime_plans),
     do:
       %{monitoring: Map.get(runtime_plans, :monitoring)}
-      |> PlanDecoder.decode(ExtensionCatalog.registered_algorithms())
+      |> PlanDecoder.decode(ExtensionPorts.registered_algorithms())
       |> PlanIndex.from_plan()
 
   # The policy as the update's spacecraft ran it (`MonitoringPlan.resolve/2`), by its policy id.

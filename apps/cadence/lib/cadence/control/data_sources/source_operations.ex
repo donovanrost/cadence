@@ -1,8 +1,8 @@
 defmodule Cadence.Control.DataSources.SourceOperations do
   @moduledoc false
 
-  alias Cadence.ExtensionCatalog
   alias Cadence.Flight.DataSources.AdapterRegistry
+  alias Cadence.Platform.ExtensionPorts
 
   alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 
@@ -606,7 +606,7 @@ defmodule Cadence.Control.DataSources.SourceOperations do
   end
 
   defp adapter_policy(opts) do
-    Keyword.get_lazy(opts, :data_source_adapter_policy, &ExtensionCatalog.adapter_policy/0)
+    Keyword.get_lazy(opts, :data_source_adapter_policy, &ExtensionPorts.adapter_policy/0)
   end
 
   defp annotate_capability_probe_drift(attrs) when is_map(attrs) do

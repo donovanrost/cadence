@@ -8,8 +8,8 @@ defmodule Cadence.Data.SourceState.Contracts.SourceCapabilities do
   """
 
   alias Cadence.Boundary.ContractNormalization
-  alias Cadence.ExtensionCatalog
   alias Cadence.Flight.DataSources.AdapterRegistry
+  alias Cadence.Platform.ExtensionPorts
   @frame_shapes [:scalar, :wide, :long, :events, :intervals, :matrix]
   @time_axes [:generation_time, :receipt_time, :occurred_at]
 
@@ -156,7 +156,7 @@ defmodule Cadence.Data.SourceState.Contracts.SourceCapabilities do
 
   defp adapter_logical_sources(opts) do
     policy =
-      Keyword.get_lazy(opts, :data_source_adapter_policy, &ExtensionCatalog.adapter_policy/0)
+      Keyword.get_lazy(opts, :data_source_adapter_policy, &ExtensionPorts.adapter_policy/0)
 
     AdapterRegistry.logical_sources(policy)
   end

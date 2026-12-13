@@ -7,8 +7,8 @@ defmodule Cadence.Management.Dashboards.Contracts.WidgetDef do
   """
 
   alias Cadence.Boundary.ContractNormalization
-  alias Cadence.ExtensionCatalog
   alias Cadence.Flight.DataSources.AdapterRegistry
+  alias Cadence.Platform.ExtensionPorts
 
   @type t :: %__MODULE__{
           widget_type_id: binary(),
@@ -112,7 +112,7 @@ defmodule Cadence.Management.Dashboards.Contracts.WidgetDef do
 
   defp normalize_source(source, opts) do
     policy =
-      Keyword.get_lazy(opts, :data_source_adapter_policy, &ExtensionCatalog.adapter_policy/0)
+      Keyword.get_lazy(opts, :data_source_adapter_policy, &ExtensionPorts.adapter_policy/0)
 
     ContractNormalization.known_atom(source, AdapterRegistry.logical_sources(policy))
   end

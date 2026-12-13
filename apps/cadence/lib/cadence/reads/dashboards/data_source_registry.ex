@@ -20,8 +20,8 @@ defmodule Cadence.Reads.Dashboards.DataSourceRegistry do
 
   alias Cadence.Management.Dashboards.Contracts.DataContext
 
-  alias Cadence.ExtensionCatalog
   alias Cadence.Flight.DataSources.AdapterRegistry
+  alias Cadence.Platform.ExtensionPorts
 
   alias Cadence.Data.SourceHealth, as: SourceHealth
 
@@ -463,7 +463,7 @@ defmodule Cadence.Reads.Dashboards.DataSourceRegistry do
        AdapterRegistry.materialize(
          data_source,
          binding.logical_source,
-         ExtensionCatalog.adapter_policy()
+         ExtensionPorts.adapter_policy()
        )}
     end
   end
