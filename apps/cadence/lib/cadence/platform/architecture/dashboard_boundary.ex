@@ -5,15 +5,15 @@ defmodule Cadence.Platform.Architecture.DashboardBoundary do
   """
 
   @adapter_prefixes [
-    "lib/cadence/dashboards/sources/",
-    "lib/cadence/dashboards/source_registry/",
-    "lib/cadence/dashboards/data_link_resolver/"
+    "lib/cadence/reads/dashboards/sources/",
+    "lib/cadence/reads/dashboards/source_registry/",
+    "lib/cadence/reads/dashboards/data_link_resolver/"
   ]
 
   @adapter_files [
-    "lib/cadence/dashboards/source_registry.ex",
-    "lib/cadence/dashboards/data_link_resolver.ex",
-    "lib/cadence/dashboards/runtime_fact_consumer.ex"
+    "lib/cadence/reads/dashboards/source_registry.ex",
+    "lib/cadence/reads/dashboards/data_link_resolver.ex",
+    "lib/cadence/reads/dashboards/runtime_fact_consumer.ex"
   ]
 
   @forbidden_prefixes [
