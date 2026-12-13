@@ -256,3 +256,26 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 
 ## DEC-ORCH-12.7: D1 owns its RuntimeHealth edges; B1 owns the rest of B0's baseline (orchestrator, 2026-12-13)
 - D1 removed `RuntimeHealth -> RuntimeInvalidation`; `RuntimeHealth` holds the event name as a literal and the consumer builds the `Event`. B0 owns 366 entries after D1's prune; re-tag every remaining B0 entry to B1.
+
+## DEC-B1-1: `Dashboards.Management` splits into `Sharing`, `Library` and `Playlists` (B1)
+- Context: the 553-line module held three unrelated stores (shares, snapshots and export deployments; library items and versions; playlists) behind one name that B0 forbade carrying over.
+- Choice: `Cadence.Management.Dashboards.{Sharing, Library, Playlists}`, split by function with the function names unchanged, so the callers changed their module and nothing else. The split landed before the move, as non-move commits.
+- Consequence: B3's `Cadence.Dashboards.*` rule never meets a management name. `Reads.Dashboards.Library` and `Management.Dashboards.Library` are different modules; a file that needs both aliases one with `as:`.
+
+## DEC-B1-2: The top module `Cadence.Management.Dashboards` forwards; four screen reads moved to Reads (B1)
+- Context: sealing needs Reads and the console to stop naming stores. About 45 calls crossed the seal.
+- Choice: `Management.Dashboards` is one-line forwarding functions (no `defdelegate`, the EV precedent) for the keyed reads and the use-case commands. Reads that only a screen uses went to Reads instead of the top module: the settings screen's snapshot, share, snapshot and deployment pages (`SettingsStore` to `Reads.Dashboards.Settings`, which keeps `with_settings_snapshot/4` public because a test pins its transaction), the editor's placed-library-items lookup (`Reads.Dashboards.Editor`), and the library listing's live-items query (`Reads.Dashboards.LibraryRows`). Same statements, same cost.
+- Consequence: `Documents` (15 `defdelegate`s over `DocumentStore`) stays as an internal module; the top module forwards to it. Z1 can fold it into `DocumentStore`.
+
+## DEC-B1-3: Version changes are a fact; the consumer starts whenever invalidation is on (B1)
+- Context: `DocumentStore` and `CurrentVersions` called `RuntimeInvalidation` directly (two baseline edges).
+- Choice: `Contracts.Facts.publish_version_changed/1` publishes `{:dashboard_version_changed, filters}` on topic `{:cadence, :dashboards, :facts}` at the two places that called it. `Dashboards.RuntimeFactConsumer` subscribes and calls `RuntimeInvalidation.dashboard_version_changed/2` with its own cache. Because the console's refresh broadcast now depends on the consumer, `Reads.Supervisor` starts it when `runtime_invalidation?` is on, not only when the cache is (a three-line edit in B3's area, which B3 keeps).
+- Consequence: invalidation is asynchronous in production (the bus is `:sync` in tests). B3 checks that `RuntimeCacheKey.plan` embeds the document version, so a late fact only cleans.
+
+## DEC-B1-4: Publish readiness is passed as `publish_readiness:`; the console builds it in one place (B1, DEC-ORCH-12.6)
+- Choice: `DocumentStore.publish_document/5`, `CurrentVersions.{create,save,restore}`, `Documents.{clone,import}`, `Creation.create/5`, `DirectoryActions.execute/5`, `Authoring.execute/6`, `LibraryAuthoring.execute/5`, `SettingsAuthoring.execute/6` and `StatelessAuthoring.{save,copy,restore}` take it in their opts, with `Keyword.fetch!` and no default (`Creation.create/5` fetches it outside its `rescue`, so a missing check raises instead of becoming `{:error, :unknown}`). `CadenceWeb.Console.DashboardReadiness.opts/2` builds it from `PublishReadiness.validate/3`; every console module and controller that publishes calls it.
+- `StatelessAuthoring` returns `{:error, {:invalid_dashboard_document, %ValidationResult{}}}` and the authoring controller presents it (`{:not_ready, ...}` is gone from Management). Responses are unchanged.
+- Consequence: B3 renames `PublishReadiness` to `Cadence.Reads.Dashboards.PublishReadiness`; the helper is the only web reference.
+
+## DEC-B1-5: Baseline accounting (B1)
+- B0 owned 366 entries after D1. 7 were fixed by commit 1 (`AsCode`/`DocumentStore`/`Engine -> Contracts`, `DocumentStore`/`CurrentVersions -> RuntimeInvalidation`, `Lifecycle`, `StatelessAuthoring -> Authors`) and pruned; the other 359 went stale when the rows re-homed (Management to B1, Reads and former `dashboards:data` to B3) and were pruned. None survived, so none needed re-tagging to B1 and none are left for B2 or B3. B3 and B2 own no baseline entry.
