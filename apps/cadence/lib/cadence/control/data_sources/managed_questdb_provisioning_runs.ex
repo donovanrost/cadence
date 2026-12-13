@@ -7,7 +7,7 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioningRuns do
   exists.
   """
 
-  alias Cadence.DataSources.DeploymentStatus
+  alias Cadence.Control.DataSources.DeploymentStatus
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Job
 

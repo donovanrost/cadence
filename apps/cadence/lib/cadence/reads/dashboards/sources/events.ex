@@ -18,7 +18,7 @@ defmodule Cadence.Reads.Dashboards.Sources.Events do
     SourceResult
   }
 
-  alias Cadence.DataSources.SourceCapabilities
+  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 
   import Cadence.Reads.Dashboards.Sources.Events.RequestPlanning, except: [capabilities: 0]
   import Cadence.Reads.Dashboards.Sources.Events.Reads

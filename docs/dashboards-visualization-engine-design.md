@@ -897,7 +897,7 @@ Current v0 runtime invalidation coverage:
 | data source or binding changed | typed `Cadence.DataSources` facts | plan, source result, frame | n/a | wired from `Cadence.Management.DataSources`; binding writes record `data_source_binding_events` |
 | source watermark advanced/regressed | `source_watermark_changed/2` | source result, frame | live | wired from `Cadence.Data.Telemetry.Storage` |
 | data correction/backfill accepted | `historical_data_changed/2` | source result, frame | snapshot | wired from `Cadence.Data.Telemetry.Storage` |
-| source health degraded/recovered | typed `Cadence.DataSources` facts | source result, frame | live | wired from `Cadence.Projections.DataSources.Health` |
+| source health degraded/recovered | typed `Cadence.DataSources` facts | source result, frame | live | wired from `Cadence.Data.SourceHealth` |
 
 Runtime invalidation event contract:
 
@@ -1080,7 +1080,7 @@ data-source configuration validation before dispatching an in-memory or
 persisted source to an adapter, so tests and future admin tools cannot bypass
 the persisted changeset by constructing ad hoc source records.
 
-`Cadence.Management.DataSources.Credentials` owns the credential registry.
+`Cadence.Management.DataSourceCredentials` owns the credential registry.
 It stores no secret material. It records a current non-secret reference row with
 scope, owner, provider, status, version, and metadata, plus append-only
 `data_source_credential_events` for registration, rotation, enable, and
@@ -1109,14 +1109,14 @@ The default path currently allows and is marked `todo(authz)` for the future
 RBAC-backed policy engine.
 
 The production-shaped resolver boundary is now
-`Cadence.Management.DataSources.Credentials.SecretMaterialResolver`. It delegates to a
+`Cadence.Management.DataSourceCredentials.SecretMaterialResolver`. It delegates to a
 configured secret backend (a `{module, :fetch_material}` tuple or a function
 taking the resolved credential and options), then applies shared
 material policy before any adapter receives the values. That policy normalizes
 allowed material fields, rejects unsafe HTTP endpoints with userinfo, rejects
 ambiguous bearer/basic auth material, fails closed on empty material, and keeps
 unknown backend fields out of the adapter handoff. The first concrete backend is
-`Cadence.Management.DataSources.Credentials.EnvSecretBackend`, with
+`Cadence.Management.DataSourceCredentials.EnvSecretBackend`, with
 `EnvMaterialResolver` retained only as a compatibility entry point for older
 configuration and local tests. Credential metadata may carry a non-secret
 `material_env_profile` pointer; runtime configuration maps that profile to
@@ -1139,7 +1139,7 @@ actor, and payload. Binding writes invalidate affected runtime plan,
 source-result, and frame caches after the transaction commits.
 
 Dashboard source health is now durable as subsystem state:
-`Cadence.Projections.DataSources.Health` records append-only
+`Cadence.Data.SourceHealth` records append-only
 `data_source_health_events`, maintains latest
 `data_source_health_statuses`, and publishes typed Data Sources facts
 invalidation on actual health transitions. `SourceRegistry.facts/2` overlays

@@ -8,7 +8,7 @@ defmodule Cadence.Reads.Dashboards.SourceResultPreflightTest do
     SourceResultPreflight
   }
 
-  alias Cadence.DataSources.SourceWatermark
+  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

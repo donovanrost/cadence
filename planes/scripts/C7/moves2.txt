@@ -1,0 +1,6 @@
+# C7 surface split: the credential store, the console write use cases, the platform-binding
+# switch and the paged inventory are each their own feature, so no top module has to forward.
+Cadence.Management.DataSources.Credentials.* -> Cadence.Management.DataSourceCredentials.*
+Cadence.Control.DataSources.Writes -> Cadence.Control.DataSourceWrites
+Cadence.Control.DataSources.PlatformBindings -> Cadence.Control.PlatformBindings
+Cadence.Management.DataSources.Inventory -> Cadence.Reads.DataSources.Inventory

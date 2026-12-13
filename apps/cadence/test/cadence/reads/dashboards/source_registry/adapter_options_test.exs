@@ -5,7 +5,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.AdapterOptionsTest do
 
   alias Cadence.Reads.Dashboards.ResolvedSourceBinding
 
-  alias Cadence.DataSources.SourceCapabilities
+  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 
   alias Cadence.Flight.DataSources.{
     DataSource,

@@ -9,7 +9,7 @@ defmodule Cadence.Reads.Dashboards.SourceFreshness do
 
   alias Cadence.Reads.Dashboards.{PlannedSourceRequest, ResolveWarning, SourceActions}
 
-  alias Cadence.DataSources.SourceWatermark
+  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 
   @type state :: :fresh | :stale | :unknown | :retention_gap
 

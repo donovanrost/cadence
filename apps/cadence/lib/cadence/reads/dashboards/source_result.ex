@@ -10,7 +10,7 @@ defmodule Cadence.Reads.Dashboards.SourceResult do
   alias Cadence.Boundary.ContractNormalization
   alias Cadence.Reads.Dashboards.{Annotation, Frame, ResolvedSourceBinding, ResolveWarning}
 
-  alias Cadence.DataSources.SourceWatermark
+  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 
   @type t :: %__MODULE__{
           request_id: binary() | nil,

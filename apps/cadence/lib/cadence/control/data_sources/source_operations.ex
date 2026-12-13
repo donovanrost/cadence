@@ -4,13 +4,14 @@ defmodule Cadence.Control.DataSources.SourceOperations do
   alias Cadence.ExtensionCatalog
   alias Cadence.Flight.DataSources.AdapterRegistry
 
-  alias Cadence.DataSources.SourceCapabilities
+  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 
-  alias Cadence.Projections.DataSources.Health, as: SourceHealth
+  alias Cadence.Data.SourceHealth, as: SourceHealth
 
-  alias Cadence.DataSources.{SourceHealthEvent, SourceProbe}
+  alias Cadence.Data.SourceHealth.Contracts.SourceHealthEvent
+  alias Cadence.Management.DataSources.Contracts.SourceProbe
 
-  alias Cadence.Management.DataSources, as: SourceDefinitions
+  alias Cadence.Management.DataSourceCredentials
 
   alias Cadence.Flight.DataSources.{
     DataSource,
@@ -209,9 +210,9 @@ defmodule Cadence.Control.DataSources.SourceOperations do
 
     resolver_result =
       if credential_material_resolver_configured?(opts) do
-        SourceDefinitions.resolve_credential_material(data_source.credentials_ref, resolver_opts)
+        DataSourceCredentials.resolve_material(data_source.credentials_ref, resolver_opts)
       else
-        SourceDefinitions.resolve_credential(data_source.credentials_ref, resolver_opts)
+        DataSourceCredentials.resolve(data_source.credentials_ref, resolver_opts)
       end
 
     case resolver_result do

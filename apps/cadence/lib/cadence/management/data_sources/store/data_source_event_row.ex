@@ -7,7 +7,7 @@ defmodule Cadence.Management.DataSources.Store.DataSourceEventRow do
 
   alias Cadence.Boundary.SecretMetadata
 
-  alias Cadence.DataSources.DataSourceEvent
+  alias Cadence.Management.DataSources.Contracts.DataSourceEvent
   alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:data_source_event_id, :string, autogenerate: false}

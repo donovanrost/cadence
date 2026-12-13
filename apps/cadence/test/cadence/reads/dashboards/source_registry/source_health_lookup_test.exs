@@ -5,7 +5,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.SourceHealthLookupTest do
 
   alias Cadence.Reads.Dashboards.ResolvedSourceBinding
 
-  alias Cadence.DataSources.{SourceHealthEvent, SourceHealthStatus}
+  alias Cadence.Data.SourceHealth.Contracts.{SourceHealthEvent, SourceHealthStatus}
 
   alias Cadence.Reads.Dashboards.SourceRegistry.SourceHealthLookup
   alias Cadence.Reads.OperationalIntervals.EffectiveInterval

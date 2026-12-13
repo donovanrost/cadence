@@ -16,7 +16,7 @@ defmodule Cadence.Reads.Dashboards.RuntimeCacheTest do
 
   alias Cadence.Management.Dashboards.Contracts.Document
 
-  alias Cadence.DataSources.SourceWatermark
+  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
   alias Cadence.Reads.Dashboards.Sources.Telemetry.RevisionState
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}

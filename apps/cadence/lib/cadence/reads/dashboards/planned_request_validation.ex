@@ -10,7 +10,7 @@ defmodule Cadence.Reads.Dashboards.PlannedRequestValidation do
   alias Cadence.Management.Dashboards.Contracts.{Placement, ScopeContext, WidgetFrameContract}
   alias Cadence.Reads.Dashboards.{DataLinks, PlannedSourceRequest, ResolveWarning, SourceRegistry}
 
-  alias Cadence.DataSources.SourceCapabilities
+  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 
   @known_scope_kinds [
     :mission,

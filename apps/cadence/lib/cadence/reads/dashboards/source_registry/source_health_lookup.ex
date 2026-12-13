@@ -5,7 +5,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.SourceHealthLookup do
 
   alias Cadence.Reads.Dashboards.{PlannedSourceRequest, ResolvedSourceBinding}
 
-  alias Cadence.DataSources.{SourceHealthEvent, SourceHealthStatus}
+  alias Cadence.Data.SourceHealth.Contracts.{SourceHealthEvent, SourceHealthStatus}
 
   alias Cadence.Reads.Dashboards.SourceRegistry.{OperationalIntervalProvenance, SourceIdentity}
   alias Cadence.Reads.DataSources

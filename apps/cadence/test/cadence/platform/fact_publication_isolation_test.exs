@@ -3,11 +3,13 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
   use GenServer
 
   alias Cadence.Data.Runtime.{ManagedRecordsPersisted, Persistence}
-  alias Cadence.DataSources.{DataSourceEvent, SourceHealthEvent, SourceWatermarkEvent}
+  alias Cadence.Data.SourceHealth, as: SourceHealth
+  alias Cadence.Data.SourceHealth.Contracts.SourceHealthEvent
+  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermarkEvent
   alias Cadence.Flight.DataSources.DataSource
-  alias Cadence.Management.DataSources.Store, as: DataSourceStore
+  alias Cadence.Management.DataSources, as: DataSourceStore
+  alias Cadence.Management.DataSources.Contracts.DataSourceEvent
   alias Cadence.Platform.EventBus
-  alias Cadence.Projections.DataSources.Health, as: SourceHealth
 
   alias Cadence.Data.Telemetry.Storage.WatermarkCoalescer
 
@@ -23,13 +25,13 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
     bus_b = start_bus()
 
     start_fact_forwarder(:bus_a, bus_a, [
-      Cadence.DataSources.Facts,
-      Cadence.Data.SourceWatermarks.Facts
+      Cadence.Management.DataSources.Contracts.Facts,
+      Cadence.Data.SourceState.Contracts.Facts
     ])
 
     start_fact_forwarder(:bus_b, bus_b, [
-      Cadence.DataSources.Facts,
-      Cadence.Data.SourceWatermarks.Facts
+      Cadence.Management.DataSources.Contracts.Facts,
+      Cadence.Data.SourceState.Contracts.Facts
     ])
 
     data_source = %DataSource{
@@ -75,7 +77,7 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
              })
              |> SourceHealth.record_source_health(event_bus: bus_a)
 
-    assert_fact(:bus_a, {:cadence, :data_sources, :facts}, unavailable)
+    assert_fact(:bus_a, {:cadence, :source_state, :facts}, unavailable)
     refute_any_fact()
 
     assert {:ok, %SourceHealthEvent{} = recovered, _status} =
@@ -87,7 +89,7 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
              })
              |> SourceHealth.record_source_health(event_bus: bus_b)
 
-    assert_fact(:bus_b, {:cadence, :data_sources, :facts}, recovered)
+    assert_fact(:bus_b, {:cadence, :source_state, :facts}, recovered)
     refute_any_fact()
 
     assert [^recovered, ^unavailable] =
@@ -105,8 +107,8 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
 
     fact_facades = [
       Cadence.Data.Telemetry.Facts,
-      Cadence.DataSources.Facts,
-      Cadence.Data.SourceWatermarks.Facts,
+      Cadence.Management.DataSources.Contracts.Facts,
+      Cadence.Data.SourceState.Contracts.Facts,
       Cadence.Data.Runtime.Facts
     ]
 
@@ -135,7 +137,7 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
 
     # The watermark is coalesced (#690): its fact goes out, on the batch's own bus, at the flush.
     assert :ok = WatermarkCoalescer.flush()
-    assert_fact(:bus_a, {:cadence, :source_watermarks, :facts}, SourceWatermarkEvent)
+    assert_fact(:bus_a, {:cadence, :source_state, :facts}, SourceWatermarkEvent)
     refute_any_fact()
 
     # The write landed: storage received this sample with its own identity.
@@ -159,7 +161,7 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
 
     # The watermark is coalesced (#690): its fact goes out, on the batch's own bus, at the flush.
     assert :ok = WatermarkCoalescer.flush()
-    assert_fact(:bus_b, {:cadence, :source_watermarks, :facts}, SourceWatermarkEvent)
+    assert_fact(:bus_b, {:cadence, :source_state, :facts}, SourceWatermarkEvent)
     refute_any_fact()
 
     assert_received {:telemetry_storage_envelopes,

@@ -9,7 +9,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.WatermarkMergeTest do
     SourceResult
   }
 
-  alias Cadence.DataSources.SourceWatermarkStatus
+  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermarkStatus
 
   alias Cadence.Reads.Dashboards.SourceRegistry.WatermarkMerge
 

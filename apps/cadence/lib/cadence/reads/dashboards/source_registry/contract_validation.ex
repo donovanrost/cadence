@@ -10,7 +10,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.ContractValidation do
     SourceResult
   }
 
-  alias Cadence.DataSources.SourceCapabilities
+  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 
   @spec planned_request!(PlannedSourceRequest.t(), keyword()) :: PlannedSourceRequest.t()
   def planned_request!(%PlannedSourceRequest{} = request, opts) when is_list(opts) do

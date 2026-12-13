@@ -1,8 +1,8 @@
 defmodule Cadence.Data.Telemetry.Storage.WatermarkCoalescerTest do
   use ExUnit.Case, async: true
 
+  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermarkEvent
   alias Cadence.Data.Telemetry.Storage.WatermarkCoalescer, as: Coalescer
-  alias Cadence.DataSources.SourceWatermarkEvent
   alias Ecto.Adapters.SQL.Sandbox
 
   defp attrs(mission_id, seconds, sample_id, count \\ 1) do

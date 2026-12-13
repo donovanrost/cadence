@@ -10,7 +10,7 @@ defmodule Cadence.Reads.Dashboards.SourceFacts do
   alias Cadence.Boundary.ContractNormalization
   alias Cadence.Reads.Dashboards.{PlannedSourceRequest, RuntimeCacheKey}
 
-  alias Cadence.DataSources.SourceWatermark
+  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

@@ -3,7 +3,7 @@ defmodule Cadence.Support.DashboardInvalidCapabilitiesAdapter do
 
   alias Cadence.Reads.Dashboards.{PlannedSourceRequest, SourceResult}
 
-  alias Cadence.DataSources.SourceCapabilities
+  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 
   def capabilities do
     %SourceCapabilities{

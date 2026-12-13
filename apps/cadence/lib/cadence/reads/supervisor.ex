@@ -56,20 +56,9 @@ defmodule Cadence.Reads.Supervisor do
            composition
          )}
       ] ++
-        data_source_probe_scheduler_children(composition) ++
         composition.mission_health_observability_children
 
     Supervisor.init(children, strategy: :one_for_one)
-  end
-
-  defp data_source_probe_scheduler_children(%RootComposition{} = composition) do
-    config = composition.data_source_probe_scheduler_config
-
-    if Keyword.get(config, :enabled?, false) do
-      [{Cadence.DataSources.ProbeScheduler, config}]
-    else
-      []
-    end
   end
 
   defp fact_consumer_opts(_opts, _key, configured_opts, %RootComposition{} = composition) do

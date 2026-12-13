@@ -16,12 +16,13 @@ defmodule Cadence.Reads.OrganizationAudit do
 
   alias Cadence.Data.Alarms.Queries, as: Alarms
   alias Cadence.Management.Configuration.Status
-  alias Cadence.Management.{Contacts, DataSources}
+  alias Cadence.Management.Contacts
   alias Cadence.Management.Dashboards
   alias Cadence.Platform.Accounts.{MemberNames, MembershipAdministration}
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Missions
   alias Cadence.Reads.Administration.PlatformAudit
+  alias Cadence.Reads.DataSources.Inventory
 
   alias Cadence.Reads.OrganizationAudit.{
     AccountEvents,
@@ -158,7 +159,7 @@ defmodule Cadence.Reads.OrganizationAudit do
 
   defp data_events(organization_id, mission_id) do
     organization_id
-    |> DataSources.source_event_page(mission_id, 1, nil)
+    |> Inventory.source_events(mission_id, 1, nil)
     |> Map.get(:entries, [])
     |> Enum.filter(&(&1.mission_id == mission_id and is_binary(&1.actor_id)))
     |> Enum.map(fn source_event ->

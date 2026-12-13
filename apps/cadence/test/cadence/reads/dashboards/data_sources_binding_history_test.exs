@@ -13,7 +13,7 @@ defmodule Cadence.Reads.Dashboards.DataSourcesBindingHistoryTest do
     SourceRegistry
   }
 
-  alias Cadence.Projections.DataSources.Health, as: SourceHealth
+  alias Cadence.Data.SourceHealth, as: SourceHealth
 
   alias Cadence.Management.DataSources
 

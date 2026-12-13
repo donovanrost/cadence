@@ -6,7 +6,7 @@ defmodule Cadence.Control.DataSources.TSDBBackendLifecycleJobs do
   adapters are runtime configuration, not durable data.
   """
 
-  alias Cadence.DataSources.DeploymentStatus
+  alias Cadence.Control.DataSources.DeploymentStatus
 
   alias Cadence.Boundary.Ids
   alias Cadence.Flight.DataSources.DataSource

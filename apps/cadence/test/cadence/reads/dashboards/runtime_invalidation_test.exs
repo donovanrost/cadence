@@ -17,7 +17,7 @@ defmodule Cadence.Reads.Dashboards.RuntimeInvalidationTest do
 
   alias Cadence.Management.Dashboards.Contracts.Document
 
-  alias Cadence.DataSources.SourceWatermark
+  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

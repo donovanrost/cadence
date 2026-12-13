@@ -11,7 +11,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.ExecutionMonitoring do
     SourceResult
   }
 
-  alias Cadence.Projections.DataSources.Health, as: SourceHealth
+  alias Cadence.Data.SourceHealth, as: SourceHealth
 
   # Sources whose storage is Cadence's own Postgres: a database failure there is the source.
   @postgres_backed_kinds ["postgres", "projection"]

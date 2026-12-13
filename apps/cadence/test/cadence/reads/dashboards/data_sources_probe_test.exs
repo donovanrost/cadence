@@ -6,16 +6,19 @@ defmodule Cadence.Reads.Dashboards.DataSourcesProbeTest do
 
   alias Cadence.Control.DataSources, as: DataSourceControl
   alias Cadence.Control.DataSources.Probes.QuestDB
-  alias Cadence.DataSources.{DataSourceEvent, Facts, SourceHealthEvent}
+  alias Cadence.Data.SourceHealth, as: SourceHealth
+  alias Cadence.Data.SourceHealth.Contracts.SourceHealthEvent
+  alias Cadence.Data.SourceState.Contracts.Facts, as: StateFacts
   alias Cadence.Flight.DataSources.DataSource
   alias Cadence.Management.DataSources
+  alias Cadence.Management.DataSources.Contracts.{DataSourceEvent, Facts}
   alias Cadence.Platform.EventBus
-  alias Cadence.Projections.DataSources.Health, as: SourceHealth
 
   @organization_id "org-dash-source-probe"
   @mission_id "mission-dash-source-probe"
   @event_bus __MODULE__.UnusedEventBus
   @fact_topic {:cadence, :data_sources, :facts}
+  @state_fact_topic {:cadence, :source_state, :facts}
 
   setup do
     persist_mission_scope(@organization_id, @mission_id)
@@ -410,7 +413,7 @@ defmodule Cadence.Reads.Dashboards.DataSourcesProbeTest do
 
     assert_receive {:dashboard_source_test_adapter_probe, "adapter-reported-capability-source"}
 
-    assert_receive {:fact_delivery, :selected, @fact_topic,
+    assert_receive {:fact_delivery, :selected, @state_fact_topic,
                     %SourceHealthEvent{} = published_health_event}
 
     assert published_health_event == healthy_event
@@ -512,6 +515,7 @@ defmodule Cadence.Reads.Dashboards.DataSourcesProbeTest do
     event_bus = Keyword.fetch!(opts, :event_bus)
 
     :ok = Facts.subscribe(event_bus, self())
+    :ok = StateFacts.subscribe(event_bus, self())
     send(owner, {:fact_forwarder_ready, bus_tag, self()})
 
     {:ok, %{owner: owner, bus_tag: bus_tag}}

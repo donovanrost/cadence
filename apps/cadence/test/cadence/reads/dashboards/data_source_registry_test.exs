@@ -8,7 +8,7 @@ defmodule Cadence.Reads.Dashboards.DataSourceRegistryTest do
     ResolvedSourceBinding
   }
 
-  alias Cadence.DataSources.{SourceHealthEvent, SourceHealthStatus}
+  alias Cadence.Data.SourceHealth.Contracts.{SourceHealthEvent, SourceHealthStatus}
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 

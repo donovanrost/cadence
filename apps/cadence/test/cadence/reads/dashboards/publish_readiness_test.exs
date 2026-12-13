@@ -6,7 +6,7 @@ defmodule Cadence.Reads.Dashboards.PublishReadinessTest do
   alias Cadence.Management.Dashboards.Contracts.{Document, Placement, WidgetDef}
   alias Cadence.Reads.Dashboards.PublishReadiness
 
-  alias Cadence.DataSources.{SourceHealthEvent, SourceHealthStatus}
+  alias Cadence.Data.SourceHealth.Contracts.{SourceHealthEvent, SourceHealthStatus}
 
   alias Cadence.Management.DataSources
 

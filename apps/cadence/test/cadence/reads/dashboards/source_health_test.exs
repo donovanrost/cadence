@@ -18,9 +18,9 @@ defmodule Cadence.Reads.Dashboards.SourceHealthTest do
 
   alias Cadence.Platform.OperationalEvents
 
-  alias Cadence.Projections.DataSources.Health, as: SourceHealth
+  alias Cadence.Data.SourceHealth, as: SourceHealth
 
-  alias Cadence.DataSources.SourceHealthEvent
+  alias Cadence.Data.SourceHealth.Contracts.SourceHealthEvent
 
   alias Cadence.Management.DataSources
 

@@ -13,7 +13,7 @@ defmodule Cadence.Reads.Dashboards.DashboardResolveResult do
 
   alias Cadence.Boundary.ContractNormalization
 
-  alias Cadence.DataSources.SourceWatermark
+  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 
   @resolve_modes DashboardResolveRequest.resolve_modes()
 

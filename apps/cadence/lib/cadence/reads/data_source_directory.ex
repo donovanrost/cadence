@@ -7,9 +7,9 @@ defmodule Cadence.Reads.DataSourceDirectory do
   to judge it by (`metadata.expected_interval_seconds`).
   """
 
+  alias Cadence.Data.SourceHealth
   alias Cadence.ExtensionCatalog
   alias Cadence.Flight.DataSources.{AdapterRegistry, DataSource, SourceCredentialReference}
-  alias Cadence.Projections.DataSources.Health
   alias Cadence.Reads.DataSources
 
   @doc "One source as `list/3` shows it, or `nil` when the mission can't see it."
@@ -21,7 +21,7 @@ defmodule Cadence.Reads.DataSourceDirectory do
   def list(organization_id, mission_id, now \\ DateTime.utc_now()) do
     health =
       organization_id
-      |> Health.list_source_health_statuses(mission_id)
+      |> SourceHealth.list_source_health_statuses(mission_id)
       |> Enum.group_by(& &1.data_source_id)
 
     received =
@@ -83,7 +83,7 @@ defmodule Cadence.Reads.DataSourceDirectory do
   defp health([], _source, _now), do: nil
 
   defp health(statuses, source, now) do
-    classified = Enum.map(statuses, &Health.classify_status(&1, source, now: now))
+    classified = Enum.map(statuses, &SourceHealth.classify_status(&1, source, now: now))
 
     status =
       cond do

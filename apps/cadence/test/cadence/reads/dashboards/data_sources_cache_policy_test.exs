@@ -30,7 +30,7 @@ defmodule Cadence.Reads.Dashboards.DataSourcesCachePolicyTest do
 
   alias Cadence.Management.Dashboards.Contracts.Document
 
-  alias Cadence.DataSources.SourceWatermark
+  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
   alias Cadence.Management.DataSources
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}

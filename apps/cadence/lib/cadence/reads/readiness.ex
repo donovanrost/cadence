@@ -24,9 +24,9 @@ defmodule Cadence.Reads.Readiness do
     TransportStore
   }
 
-  alias Cadence.DataSources.SourceHealthStatus
+  alias Cadence.Data.SourceHealth
+  alias Cadence.Data.SourceHealth.Contracts.SourceHealthStatus
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Projections.DataSources.Health
   alias Cadence.Reads.Applications.TelemetryDecomConfigs
   alias Cadence.Reads.PlanningSetup
   alias Cadence.Reads.Readiness.Rules
@@ -149,12 +149,15 @@ defmodule Cadence.Reads.Readiness do
 
   defp data_source_statuses(organization_id, mission_id) do
     organization_id
-    |> Health.list_source_health_statuses(mission_id)
+    |> SourceHealth.list_source_health_statuses(mission_id)
     |> Enum.filter(fn %SourceHealthStatus{replay_run_id: replay} -> is_nil(replay) end)
     # Health as classified now: a read-derived status older than its short window reads unknown,
     # so one slow read doesn't leave a blocker on Now for a day (qa/api-ops 11-14).
     |> Enum.map(
-      &%{data_source_id: &1.data_source_id, health: Health.classify_status(&1).source_health}
+      &%{
+        data_source_id: &1.data_source_id,
+        health: SourceHealth.classify_status(&1).source_health
+      }
     )
   end
 

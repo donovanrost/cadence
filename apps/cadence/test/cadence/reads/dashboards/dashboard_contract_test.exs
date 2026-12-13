@@ -33,9 +33,9 @@ defmodule Cadence.Reads.Dashboards.DashboardContractTest do
     TimeContext
   }
 
-  alias Cadence.DataSources.SourceCapabilities
+  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 
-  alias Cadence.DataSources.SourceWatermark
+  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 
   alias Cadence.Data.Limits.Event
   alias Cadence.Data.Telemetry.Sample

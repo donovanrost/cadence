@@ -18,7 +18,7 @@ defmodule Cadence.Reads.Dashboards.FrameMaterializer do
 
   alias Cadence.Management.Dashboards.Contracts.{DataContext, ScopeContext}
 
-  alias Cadence.DataSources.SourceWatermark
+  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 
   @type materialized :: %{
           placement_id: binary(),

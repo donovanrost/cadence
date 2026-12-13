@@ -16,8 +16,8 @@ defmodule Cadence.Reads.Dashboards.DataSourcesCredentialsTest do
   }
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
+  alias Cadence.Management.DataSourceCredentials, as: SourceCredentials
   alias Cadence.Management.DataSources
-  alias Cadence.Management.DataSources.Credentials, as: SourceCredentials
 
   @organization_id "org-dash-source-credentials"
   @mission_id "mission-dash-source-credentials"

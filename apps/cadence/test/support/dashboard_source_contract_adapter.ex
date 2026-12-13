@@ -9,9 +9,10 @@ defmodule Cadence.Support.DashboardSourceContractAdapter do
     SourceResult
   }
 
-  alias Cadence.DataSources.SourceCapabilities
+  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 
-  alias Cadence.DataSources.{SourceProbe, SourceWatermark}
+  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
+  alias Cadence.Management.DataSources.Contracts.SourceProbe
 
   def capabilities do
     SourceCapabilities.new(%{

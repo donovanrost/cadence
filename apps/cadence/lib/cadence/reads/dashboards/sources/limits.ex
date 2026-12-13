@@ -9,7 +9,7 @@ defmodule Cadence.Reads.Dashboards.Sources.Limits do
   alias Cadence.Management.Dashboards.Contracts.DataContext
   alias Cadence.Reads.Dashboards.{PlannedSourceRequest, ResolveWarning, SourceFacts, SourceResult}
 
-  alias Cadence.DataSources.SourceCapabilities
+  alias Cadence.Data.SourceState.Contracts.SourceCapabilities
 
   alias Cadence.Data.Limits.{DefinitionInterval, Event}
   alias Cadence.Data.Telemetry.Sample

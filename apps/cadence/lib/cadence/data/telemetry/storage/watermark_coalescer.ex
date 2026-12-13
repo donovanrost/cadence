@@ -31,7 +31,7 @@ defmodule Cadence.Data.Telemetry.Storage.WatermarkCoalescer do
   require Logger
 
   alias Cadence.Data.SourceWatermarks
-  alias Cadence.DataSources.SourceWatermarkEvent
+  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermarkEvent
   alias Cadence.Platform.Repo
 
   @table __MODULE__

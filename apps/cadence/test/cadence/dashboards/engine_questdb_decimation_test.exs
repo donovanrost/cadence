@@ -106,7 +106,7 @@ defmodule Cadence.Reads.Dashboards.EngineQuestDBDecimationTest do
     assert [%{code: :physical_aggregate_semantics, severity: :info}] = result.dashboard_warnings
 
     assert [
-             %Cadence.DataSources.SourceWatermark{
+             %Cadence.Data.SourceWatermarks.Contracts.SourceWatermark{
                confidence: :best_effort,
                complete_through: ~U[2026-06-17 12:05:00Z],
                latest_receipt_time: ~U[2026-06-17 12:05:00Z],

@@ -16,7 +16,7 @@ defmodule Cadence.Reads.Dashboards.Sources.TelemetryTest do
     SourceResult
   }
 
-  alias Cadence.DataSources.SourceWatermark
+  alias Cadence.Data.SourceWatermarks.Contracts.SourceWatermark
 
   alias Cadence.Reads.Dashboards.Sources.Telemetry
 

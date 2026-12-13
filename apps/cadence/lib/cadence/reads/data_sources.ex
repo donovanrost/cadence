@@ -6,20 +6,29 @@ defmodule Cadence.Reads.DataSources do
   know which plane owns the authoritative write or projection.
   """
 
+  alias Cadence.Data.SourceHealth
   alias Cadence.Data.SourceWatermarks
   alias Cadence.Data.Telemetry.Storage, as: TelemetryStorage
-  alias Cadence.Projections.DataSources.Health
 
+  alias Cadence.Management.DataSourceCredentials
   alias Cadence.Management.DataSources, as: Definitions
+  alias Cadence.Reads.DataSources.Inventory
 
   defdelegate source_inventory_page(organization_id, mission_id, page, source_id \\ nil),
-    to: Definitions
+    to: Inventory,
+    as: :sources
 
   defdelegate binding_inventory_page(organization_id, mission_id, page, source_id \\ nil),
-    to: Definitions
+    to: Inventory,
+    as: :bindings
 
-  defdelegate source_event_page(organization_id, mission_id, page, source_id), to: Definitions
-  defdelegate binding_event_page(organization_id, mission_id, page, binding_id), to: Definitions
+  defdelegate source_event_page(organization_id, mission_id, page, source_id),
+    to: Inventory,
+    as: :source_events
+
+  defdelegate binding_event_page(organization_id, mission_id, page, binding_id),
+    to: Inventory,
+    as: :binding_events
 
   defdelegate default_managed_data_source(), to: Definitions
   defdelegate default_limits_data_source(), to: Definitions
@@ -32,11 +41,16 @@ defmodule Cadence.Reads.DataSources do
 
   defdelegate fetch_data_source(data_source_id), to: Definitions
   defdelegate fetch_data_binding(binding_id), to: Definitions
-  defdelegate fetch_credential_reference(credentials_ref), to: Definitions
-  defdelegate resolve_credential(credentials_ref, opts), to: Definitions
+
+  defdelegate fetch_credential_reference(credentials_ref),
+    to: DataSourceCredentials,
+    as: :fetch_reference
+
+  defdelegate resolve_credential(credentials_ref, opts), to: DataSourceCredentials, as: :resolve
 
   defdelegate resolve_credential_material(credentials_ref, opts),
-    to: Definitions
+    to: DataSourceCredentials,
+    as: :resolve_material
 
   defdelegate list_data_sources(organization_id \\ nil, mission_id \\ nil), to: Definitions
   defdelegate list_data_bindings(organization_id \\ nil, mission_id \\ nil), to: Definitions
@@ -53,17 +67,17 @@ defmodule Cadence.Reads.DataSources do
   defdelegate list_data_realms(organization_id \\ nil, mission_id \\ nil, opts \\ []),
     to: Definitions
 
-  defdelegate fetch_source_health_status(source_health_key), to: Health
+  defdelegate fetch_source_health_status(source_health_key), to: SourceHealth
 
   defdelegate fetch_source_health_for_identity(identity),
-    to: Health,
+    to: SourceHealth,
     as: :fetch_status_for_identity
 
   defdelegate list_source_health_events(organization_id, mission_id, opts \\ []),
-    to: Health
+    to: SourceHealth
 
   defdelegate list_source_health_statuses(organization_id, mission_id, opts \\ []),
-    to: Health
+    to: SourceHealth
 
   # Watermarks are coalesced in memory and written in bulk (#690): each read first writes the
   # mission's pending window, so a read on this node sees what the node has observed. The data
@@ -89,7 +103,7 @@ defmodule Cadence.Reads.DataSources do
   end
 
   defdelegate fetch_data_binding_event(organization_id, mission_id, event_id), to: Definitions
-  defdelegate fetch_source_health_event(organization_id, mission_id, event_id), to: Health
+  defdelegate fetch_source_health_event(organization_id, mission_id, event_id), to: SourceHealth
 
   def fetch_source_watermark_event(organization_id, mission_id, event_id) do
     TelemetryStorage.flush_source_watermarks(mission_id)
