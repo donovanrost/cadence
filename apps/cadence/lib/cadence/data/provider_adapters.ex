@@ -5,7 +5,18 @@ defmodule Cadence.Data.ProviderAdapters do
 
   alias Cadence.Data.ActionRequests.ProviderRequest
   alias Cadence.Data.ProcessNamespace
+
+  alias Cadence.Data.ProviderAdapters.Contracts.{
+    ListenerAuthorizationApplied,
+    ListenerAuthorizationStatus,
+    ListenerBinding,
+    UpdateListenerAuthorization
+  }
+
+  alias Cadence.Data.ProviderAdapters.InboundSocket.Authorization
   alias Cadence.Data.ProviderAdapters.Registry, as: ProviderRegistry
+  alias Cadence.Data.ProviderAdapters.TCPSocket
+  alias Cadence.Data.Runtime.Cluster
 
   @spec deliver_uplink(binary(), binary(), binary(), ProviderRequest.t()) ::
           {:ok, map()} | {:error, term()}
@@ -162,6 +173,122 @@ defmodule Cadence.Data.ProviderAdapters do
       adapter_module.quiesce(provider_runtime)
     end
   end
+
+  @doc """
+  Applies a control-issued listener authorization to the running adapter the request addresses
+  (same addressing as `snapshot/5` and `quiesce/5`).
+  """
+  @spec update_listener_authorization(
+          binary(),
+          binary(),
+          binary(),
+          binary(),
+          atom(),
+          UpdateListenerAuthorization.t()
+        ) :: {:ok, ListenerAuthorizationApplied.t()} | {:error, term()}
+  def update_listener_authorization(
+        mission_id,
+        realized_contact_id,
+        path_id,
+        provider_binding_id,
+        adapter_key,
+        %UpdateListenerAuthorization{} = request
+      ),
+      do:
+        update_listener_authorization(
+          ProcessNamespace.default(),
+          mission_id,
+          realized_contact_id,
+          path_id,
+          provider_binding_id,
+          adapter_key,
+          request
+        )
+
+  @spec update_listener_authorization(
+          ProcessNamespace.t(),
+          binary(),
+          binary(),
+          binary(),
+          binary(),
+          atom(),
+          UpdateListenerAuthorization.t()
+        ) :: {:ok, ListenerAuthorizationApplied.t()} | {:error, term()}
+  def update_listener_authorization(
+        %ProcessNamespace{} = process_namespace,
+        mission_id,
+        realized_contact_id,
+        path_id,
+        provider_binding_id,
+        adapter_key,
+        %UpdateListenerAuthorization{} = request
+      ) do
+    with {:ok, adapter_module} <- ProviderRegistry.fetch_module(adapter_key),
+         true <-
+           function_exported?(adapter_module, :update_listener_authorization, 2) ||
+             {:error, :unsupported_by_adapter},
+         {:ok, provider_runtime} <-
+           provider_runtime(
+             process_namespace,
+             mission_id,
+             realized_contact_id,
+             path_id,
+             provider_binding_id
+           ) do
+      adapter_module.update_listener_authorization(provider_runtime, request)
+    end
+  catch
+    :exit, _gone -> {:error, :adapter_not_running}
+  end
+
+  @doc """
+  The authorization every running listener adapter of the mission holds: the "applied" half of
+  control's reconcile. Starts nothing; an adapter that has gone is left out.
+  """
+  @spec listener_authorizations(binary()) :: [ListenerAuthorizationStatus.t()]
+  def listener_authorizations(mission_id) when is_binary(mission_id),
+    do: listener_authorizations(ProcessNamespace.default(), mission_id)
+
+  @spec listener_authorizations(ProcessNamespace.t(), binary()) ::
+          [ListenerAuthorizationStatus.t()]
+  def listener_authorizations(%ProcessNamespace{} = process_namespace, mission_id)
+      when is_binary(mission_id) do
+    process_namespace
+    |> Cluster.select([{{{:provider_runtime, mission_id, :_, :_, :_}, :"$1", :_}, [], [:"$1"]}])
+    |> Enum.flat_map(&listener_status/1)
+  end
+
+  defp listener_status(adapter) do
+    case TCPSocket.listener_authorization_status(adapter) do
+      {:ok, %ListenerAuthorizationStatus{} = status} -> [status]
+      :none -> []
+    end
+  catch
+    :exit, _gone -> []
+  end
+
+  @doc """
+  The listener binding a provider binding's spec describes, or `:none` when the binding is not a
+  provider-managed listener. Control reads it from a contact's spec to ask management the right
+  question; the adapter and the answer use the same identity.
+  """
+  @spec listener_binding(atom(), binary() | nil, binary(), map(), map()) ::
+          {:ok, ListenerBinding.t()} | :none
+  def listener_binding(:tcp_socket, organization_id, mission_id, configuration, metadata) do
+    case TCPSocket.Configuration.normalize(configuration) do
+      %{mode: :listen, delivery_auth: mode} = config when mode in [:plaintext, :mtls] ->
+        Authorization.binding(mode, organization_id, mission_id, metadata, config)
+
+      _not_a_listener ->
+        :none
+    end
+  rescue
+    # A configuration the adapter cannot normalize fails at the adapter's own start.
+    _invalid -> :none
+  end
+
+  def listener_binding(_adapter_key, _organization_id, _mission_id, _configuration, _metadata),
+    do: :none
 
   defp provider_runtime(
          process_namespace,

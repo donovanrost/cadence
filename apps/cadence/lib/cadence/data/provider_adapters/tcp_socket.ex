@@ -22,6 +22,12 @@ defmodule Cadence.Data.ProviderAdapters.TCPSocket do
   alias Cadence.Data.ActionRequests.ProviderRequest
   alias Cadence.Data.Ingress.ReceiveBackpressure
   alias Cadence.Data.IngressJournal.FileSystem, as: IngressJournal
+
+  alias Cadence.Data.ProviderAdapters.Contracts.{
+    ListenerAuthorizationStatus,
+    UpdateListenerAuthorization
+  }
+
   alias Cadence.Data.ProviderAdapters.InboundSocket
   alias Cadence.Data.ProviderAdapters.InboundSocket.Authorization
   alias Cadence.Flight.Comms.PeerAddresses
@@ -98,6 +104,19 @@ defmodule Cadence.Data.ProviderAdapters.TCPSocket do
 
   @doc "Whether a listen-mode binding on a path of `direction` binds its OWN socket (#361)."
   defdelegate own_listener?(configuration, direction), to: Configuration
+
+  @impl true
+  def update_listener_authorization(provider_runtime, %UpdateListenerAuthorization{} = request),
+    do: GenServer.call(provider_runtime, {:update_listener_authorization, request})
+
+  @doc """
+  The authorization a listener adapter holds (`ListenerAuthorizationStatus`), `:none` for an
+  adapter with no authorization policy.
+  """
+  @spec listener_authorization_status(GenServer.server()) ::
+          {:ok, ListenerAuthorizationStatus.t()} | :none
+  def listener_authorization_status(provider_runtime),
+    do: GenServer.call(provider_runtime, :listener_authorization_status)
 
   @impl true
   def drop_unverified_peer(provider_runtime, peer, reason),
@@ -221,7 +240,8 @@ defmodule Cadence.Data.ProviderAdapters.TCPSocket do
       Keyword.get(opts, :organization_id),
       Keyword.fetch!(opts, :mission_id),
       Keyword.get(opts, :provider_binding_metadata, %{}),
-      config
+      config,
+      Keyword.get(opts, :listener_authorization)
     )
   end
 
@@ -408,6 +428,36 @@ defmodule Cadence.Data.ProviderAdapters.TCPSocket do
     end
   end
 
+  def handle_call(
+        {:update_listener_authorization, %UpdateListenerAuthorization{} = request},
+        _from,
+        %{delivery_authorization: %Authorization{} = policy} = state
+      ) do
+    {:ok, applied} = Authorization.install(policy, request)
+    state = delivery_authorization_changed(state)
+
+    listener =
+      case Authorization.listener_ready(policy) do
+        {:error, :mode_mismatch} -> :closed_replaced
+        _result -> :open
+      end
+
+    {:reply, {:ok, %{applied | listener: listener}}, state}
+  end
+
+  def handle_call({:update_listener_authorization, _request}, _from, state),
+    do: {:reply, {:error, :not_a_managed_listener}, state}
+
+  def handle_call(:listener_authorization_status, _from, state) do
+    case state.delivery_authorization do
+      %Authorization{} = policy ->
+        {:reply, {:ok, Authorization.status(policy, state)}, state}
+
+      nil ->
+        {:reply, :none, state}
+    end
+  end
+
   def handle_call(:refusals, _from, state) do
     {:reply,
      {:ok,
@@ -590,23 +640,6 @@ defmodule Cadence.Data.ProviderAdapters.TCPSocket do
         close_socket(socket)
         {:noreply, count_refusal(state, peer, reason)}
     end
-  end
-
-  def handle_info(:refresh_delivery_authorization, state) do
-    Authorization.schedule_refresh()
-    {:noreply, refresh_delivery_authorization(state)}
-  end
-
-  def handle_info({event, org, mission} = message, state)
-      when event in [
-             :provider_delivery_credentials_changed,
-             :configuration_changed,
-             :providers_changed
-           ] and
-             is_binary(org) and is_binary(mission) do
-    if Authorization.invalidation?(state.delivery_authorization, message),
-      do: {:noreply, refresh_delivery_authorization(state)},
-      else: {:noreply, state}
   end
 
   def handle_info({:tls_transport_accepted, ref}, %{accept_ref: ref} = state) do
@@ -951,9 +984,10 @@ defmodule Cadence.Data.ProviderAdapters.TCPSocket do
   defp current_socket(%{socket: socket}) when not is_nil(socket), do: {:ok, socket}
   defp current_socket(_state), do: {:error, :tcp_provider_not_connected}
 
-  defp refresh_delivery_authorization(state) do
+  # Runs after an authorization was installed (or renewed): a replaced mode closes the listener,
+  # otherwise a connected peer that is no longer authorized is dropped.
+  defp delivery_authorization_changed(state) do
     policy = state.delivery_authorization
-    Authorization.refresh(policy)
 
     case Authorization.listener_ready(policy) do
       {:error, :mode_mismatch} -> close_replaced_listener(state)

@@ -14,4 +14,3 @@ C7	direction	Cadence.DataSources.ProbeScheduler	Cadence.Reads.DataSources
 C7	direction	Cadence.Management.DataSources.PlatformBindings	Cadence.Contacts.ProviderReservations
 C7	direction	Cadence.Management.DataSources.Writes	Cadence.Control.DataSources
 C7	direction	Cadence.Management.DataSources.Writes	Cadence.Control.ManagedResources
-D2	direction	Cadence.Data.ProviderAdapters.InboundSocket.Authorization	Cadence.Management.Comms.ProviderDeliveryListenerRead

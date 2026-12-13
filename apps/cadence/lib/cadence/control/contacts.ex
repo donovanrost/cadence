@@ -1,6 +1,7 @@
 defmodule Cadence.Control.Contacts do
   @moduledoc "Control-plane executor for exact realized Contact runtime handoffs."
 
+  alias Cadence.Control.DeliveryListeners
   alias Cadence.Management.Comms.{ListenClaims, StationRefs}
   alias Cadence.Platform.Auth.{Policy, Scope}
 
@@ -370,8 +371,16 @@ defmodule Cadence.Control.Contacts do
       paths: Enum.map(realized_contact.paths, &runtime_path(realized_contact, &1)),
       clock_mode: realized_contact.clock_mode,
       initial_time: realized_contact.initial_time,
-      metadata: runtime_metadata(realized_contact, opts)
+      metadata: runtime_metadata(realized_contact, opts),
+      listener_authorizations: listener_authorizations(realized_contact, opts)
     })
+  end
+
+  # A replay runtime starts no adapter, so it needs no authorization.
+  defp listener_authorizations(realized_contact, opts) do
+    if Keyword.get(opts, :intake?, true),
+      do: DeliveryListeners.authorizations_for_contact(realized_contact),
+      else: %{}
   end
 
   defp runtime_metadata(

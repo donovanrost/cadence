@@ -416,3 +416,34 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 ## DEC-SP2-5: A replay is handed its routes in `ReplaySpec` (SP2)
 - Context: `ReplaySession` hosts partition owners with no admission, which used to pull routes through the config key. Dropping the pull would have silently stopped relay routing in replays.
 - Choice: `ReplaySpec.scid_routes` (a `ScidRoutesBasis` or nil), built by `Control.Replay` from the applied generation's sources as for the live runtime; `ReplaySession.process/3` takes `scid_routes:` and passes `scid_routes_basis:` to the owners it starts.
+
+## DEC-SP-1: Listener authorization is a leased push, not a spec-only value (SP1)
+- Context: ADR-025 section 6 says control builds a runtime spec with an exact basis. A listener's credential index must follow a revocation within seconds and a contact cannot restart to revoke a certificate, so a run-start spec alone is too static.
+- Choice: control derives a `Data.ProviderAdapters.Contracts.ListenerAuthorization` (binding keys, verdict, leaves, `issued_at`, `lease_ms`, `content_sha256`), puts it in the spec at start and pushes it with `UpdateListenerAuthorization` while the contact runs. Data answers with `ListenerAuthorizationApplied` and reports what it holds with `ListenerAuthorizationStatus` (`listener_authorizations/1`). Control reconciles desired against applied: a tick every 30 s against a 60 s lease, the credential fact for the binding it names, and the mission's `:configuration_changed` and `:providers_changed` read updates. Data never reads management.
+- Fail closed (DEC-ORCH-13.2): the lease is measured from receipt on the monotonic clock; a lapsed lease answers `:stale_index` to handshakes and drops a connected peer. A control outage over 60 s drops live listener peers, as a database outage did. The `ListenerAuthorization` moduledoc says so.
+- Consequence: the adapter's periodic refresh timer, its PubSub subscriptions and `refresh/1` are gone. Cost per tick is one resolve (two statements) per distinct binding instead of two statements per adapter.
+
+## DEC-SP-2: The authorization is outside the spec's content hash (SP1)
+- Context: `RealizedContactRuntimeSpec.content_sha256` is the identity of the exact static content.
+- Choice: `listener_authorizations` (provider binding id to authorization) is dropped from the hash in `new/1`. A lease renewal or a revocation is a new authorization, not a new spec, so it never changes the spec's identity or restarts a contact.
+- Consequence: two specs with equal hashes may carry different authorizations. Data trusts an authorization by its own identity (`content_sha256`, `issued_at`) and its binding keys, never by the spec's.
+
+## DEC-SP-3: Revocation is sticky and ordered by `issued_at` (SP1)
+- Context: pushes can be duplicated (several nodes run a reconciler), delayed or reordered. Management never un-revokes a generation; a reissue is a new fingerprint.
+- Choice: the adapter ignores a push older than the one it holds (`:ignored_older`), renews on equal content, and records every fingerprint revoked in any push it sees, even an older one. A recorded fingerprint is refused (`:revoked`) for the life of the adapter, whatever a later push says. An authorization for another organization, mission, binding or credential is `:rejected_mismatch` and changes nothing. An initial authorization whose lease already lapsed on the wall clock (an adapter restart re-runs its start options) is not installed: the listener refuses until control's next push.
+- Consequence: behaviour is the same or stricter than the database read: a revoked fingerprint is never re-granted, and an adapter restart can wait up to one tick (30 s) for its authorization instead of reading it at once. Follow-up: `PathCoordinator` could hand a restarted adapter the latest authorization it was pushed.
+
+## DEC-SP-4: Rules for the sanctioned data-owned behaviour (SP1, from the SP design)
+- Context: `Data.Runtime.SessionQualification` (`config :cadence, :uplink_session_policy`) lets data ask control to verify provider evidence synchronously. DEC-ORCH-13.4 keeps it.
+- Choice, enforced by Z1: (a) the behaviour module lives in data; (b) the data call site names only the behaviour, never a control module; (c) a config key may hold a module of another layer only if the behaviour's moduledoc documents it. `:scid_routes` fails (a) and (c) and is replaced by SP2's push.
+- Consequence: no code change in SP1.
+
+## DEC-SP-5: SCID routes are pushed (SP1 records, SP2 implements)
+- Context and choice as DEC-ORCH-13.3: control pushes `ScidRoutesBasis`; the partition owners read it locally; `config :cadence, :scid_routes` is deleted.
+- Consequence: SP1 touches none of it.
+
+## DEC-SP-6: The credential generations read lives with the credential owner, and its liveness rule is one contract function (SP1)
+- Context: the six-table SQL (credential, mission provider, grant, account, generations) was `Management.Comms.ProviderDeliveryListenerRead.generations/5`. It reads tables of three management features by string and must stay one statement (DEC-ORCH-8).
+- Choice: `Management.ProviderDeliveryCredentials.generations/5`, a function on the sealed top module, returns `Contracts.CredentialGeneration` rows from the same single statement, because the question it answers ("which certificates may this binding's listener accept") is the credential's. `CredentialGeneration.valid_until/1` and `live?/2` are the one rule for a generation's end (current: expiry; previous: the earlier of expiry and overlap end; unknown bound: never live). `Management.Comms.check_binding/5` and control's `Eligibility` both use it, instead of one copy per layer. A previous generation with no overlap end is now refused (it crashed before), which is stricter.
+- `Management.Comms` (new top module) owns `transport/3` (the active transport version for a binding, `Contracts.ListenerTransport`) and `check_binding/5`. `ProviderDeliveryListenerRead` is deleted. The fact is `Management.ProviderDeliveryCredentials.Contracts.Facts` (`{:delivery_credentials_changed, filters}` on the EventBus), published after issue, rotate and revoke beside the existing `:provider_delivery_credentials_changed` read update, which stays for Reads.
+- Consequence: the SQL still reads provider, grant and account tables by string. Z1's string-table check should flag it; a Reads or owner-side view could replace it later without changing callers.

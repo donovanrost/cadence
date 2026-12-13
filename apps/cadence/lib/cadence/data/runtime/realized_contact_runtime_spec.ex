@@ -1,8 +1,14 @@
 defmodule Cadence.Data.Runtime.RealizedContactRuntimeSpec do
   @moduledoc """
   Exact, immutable start input for one realized Contact data-plane runtime.
+
+  `listener_authorizations` is the one field outside `content_sha256`: the leased authorization of
+  each listening delivery binding (provider binding id to `ListenerAuthorization`). The spec's
+  identity is its static, exact content; an authorization is leased state with an identity of its
+  own, and control renews it while the contact runs.
   """
 
+  alias Cadence.Data.ProviderAdapters.Contracts.ListenerAuthorization
   alias Cadence.Data.Runtime.ContactPathSpec
   alias Cadence.Platform.ContentHash
 
@@ -19,7 +25,8 @@ defmodule Cadence.Data.Runtime.RealizedContactRuntimeSpec do
           paths: [ContactPathSpec.t()],
           clock_mode: :live | :replay,
           initial_time: DateTime.t() | nil,
-          metadata: map()
+          metadata: map(),
+          listener_authorizations: %{optional(binary()) => ListenerAuthorization.t()}
         }
 
   @enforce_keys [
@@ -37,7 +44,13 @@ defmodule Cadence.Data.Runtime.RealizedContactRuntimeSpec do
   # intake?: false is a replay runtime (DECISIONS #71): journals and their drain, no provider
   # adapter or transport, so it takes nothing new and stores what an ended contact left on disk.
   defstruct @enforce_keys ++
-              [organization_id: nil, scheduled_contact_id: nil, initial_time: nil, intake?: true]
+              [
+                organization_id: nil,
+                scheduled_contact_id: nil,
+                initial_time: nil,
+                intake?: true,
+                listener_authorizations: %{}
+              ]
 
   @spec new(map()) :: {:ok, t()} | {:error, term()}
   def new(attrs) when is_map(attrs) do
@@ -52,7 +65,7 @@ defmodule Cadence.Data.Runtime.RealizedContactRuntimeSpec do
          payload =
            attrs
            |> Map.put(:paths, paths)
-           |> Map.drop([:content_sha256, :runtime_spec_id]),
+           |> Map.drop([:content_sha256, :runtime_spec_id, :listener_authorizations]),
          content_sha256 = ContentHash.term_sha256(payload),
          :ok <- non_empty_binary(runtime_spec_id, :runtime_spec_id),
          :ok <- positive_integer(generation, :generation),
@@ -63,6 +76,7 @@ defmodule Cadence.Data.Runtime.RealizedContactRuntimeSpec do
          :ok <- clock_mode(Map.get(attrs, :clock_mode, :live)),
          :ok <- metadata(Map.get(attrs, :metadata, %{})),
          :ok <- boolean(Map.get(attrs, :intake?, true), :intake?),
+         :ok <- listener_authorizations(Map.get(attrs, :listener_authorizations, %{})),
          :ok <- exact_hash(Map.get(attrs, :content_sha256, content_sha256), content_sha256) do
       {:ok,
        %__MODULE__{
@@ -79,7 +93,8 @@ defmodule Cadence.Data.Runtime.RealizedContactRuntimeSpec do
          clock_mode: Map.get(attrs, :clock_mode, :live),
          initial_time: Map.get(attrs, :initial_time),
          metadata: Map.get(attrs, :metadata, %{}),
-         intake?: Map.get(attrs, :intake?, true)
+         intake?: Map.get(attrs, :intake?, true),
+         listener_authorizations: Map.get(attrs, :listener_authorizations, %{})
        }}
     end
   end
@@ -131,6 +146,18 @@ defmodule Cadence.Data.Runtime.RealizedContactRuntimeSpec do
 
   defp boolean(value, _field) when is_boolean(value), do: :ok
   defp boolean(_value, field), do: {:error, {:invalid_realized_contact_runtime_spec, field}}
+
+  defp listener_authorizations(authorizations) when is_map(authorizations) do
+    if Enum.all?(authorizations, fn {binding_id, authorization} ->
+         is_binary(binding_id) and match?(%ListenerAuthorization{}, authorization)
+       end),
+       do: :ok,
+       else: {:error, {:invalid_realized_contact_runtime_spec, :listener_authorizations}}
+  end
+
+  defp listener_authorizations(_authorizations),
+    do: {:error, {:invalid_realized_contact_runtime_spec, :listener_authorizations}}
+
   defp exact_hash(hash, hash), do: :ok
   defp exact_hash(_claimed, _actual), do: {:error, :realized_contact_runtime_spec_hash_mismatch}
 end

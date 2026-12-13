@@ -7,10 +7,11 @@ defmodule Cadence.Management.Comms.TransportStore do
 
   alias Ecto.Changeset
 
+  alias Cadence.Management.Comms
+
   alias Cadence.Management.Comms.{
     ListenClaims,
     ListenerChoice,
-    ProviderDeliveryListenerRead,
     ProviderTransportBasis,
     RoutingRuleStore,
     Transport,
@@ -211,7 +212,7 @@ defmodule Cadence.Management.Comms.TransportStore do
            configuration: %{"delivery_auth" => "mtls"} = config
          } = transport
        ) do
-    ProviderDeliveryListenerRead.check_binding(
+    Comms.check_binding(
       transport.organization_id,
       transport.mission_id,
       transport.mission_provider_id,

@@ -394,7 +394,8 @@ defmodule Cadence.Data.Runtime.ContactCoordinator do
            path: path,
            clock_mode: realized_contact.clock_mode,
            initial_time: realized_contact.initial_time || DateTime.utc_now(),
-           intake?: realized_contact.intake?},
+           intake?: realized_contact.intake?,
+           listener_authorizations: realized_contact.listener_authorizations},
           id: {:path_runtime, realized_contact.realized_contact_id, path.path_id}
         )
 

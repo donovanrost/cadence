@@ -7,7 +7,7 @@ defmodule Cadence.Contacts.ProfileStore.ListenAllowlist do
 
   alias Cadence.Contacts.ProviderProfile
   alias Cadence.Flight.Comms.PeerAddresses
-  alias Cadence.Management.Comms.ProviderDeliveryListenerRead
+  alias Cadence.Management.Comms
   alias Cadence.Platform.Secrets.ProviderDeliveryListenerIdentity, as: ServerIdentity
 
   @doc """
@@ -56,7 +56,7 @@ defmodule Cadence.Contacts.ProfileStore.ListenAllowlist do
     with :ok <- check_optional_allowlist(peers),
          true <- metadata["transport_origin"] == "provider_managed",
          true <- ServerIdentity.configured?() do
-      ProviderDeliveryListenerRead.check_binding(
+      Comms.check_binding(
         org,
         profile.mission_id,
         metadata["mission_provider_id"],

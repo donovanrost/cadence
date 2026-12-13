@@ -7,3 +7,8 @@ Format in AGENT_GUIDE.md.
 - Symptom: the first run after the move reported `Result: 0/1 passed, Failed: 1 test` (output was cut to the tail, the failure text was not kept); three immediate reruns, and a rerun right after, passed 1/1. No code changed between the runs.
 - Suspected cause: timing or port reuse on the first run after a compile; not reproduced.
 - Status: open
+
+## BUG-ORCH-1: Two apps/cadence tests failed once in a full run, passed on rerun
+- Node: integration (SP1 merge, 2026-12-13) | Area: unknown
+- An accidental full apps/cadence run (4774 tests) had 2 failures; `mix test --failed` passed both. The names weren't captured. A protocol archive flush logged a "temporary database query failure" during the run. Suspected flakes; the final full-suite run will show them again if they are real.
+- Status: open

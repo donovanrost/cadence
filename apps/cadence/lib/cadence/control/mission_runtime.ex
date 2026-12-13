@@ -42,6 +42,14 @@ defmodule Cadence.Control.MissionRuntime do
            process_namespace: process_namespace,
            runtime_process_namespace: runtime_process_namespace
          )},
+        {Cadence.Control.DeliveryListeners,
+         runtime_opts
+         |> Keyword.get(:delivery_listener_opts, [])
+         |> Keyword.merge(
+           mission_id: mission_id,
+           process_namespace: process_namespace,
+           runtime_process_namespace: runtime_process_namespace
+         )},
         contact_scheduler_child(runtime_opts, process_namespace, mission_id)
       ]
       |> Enum.reject(&is_nil/1)
