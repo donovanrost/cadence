@@ -1,11 +1,16 @@
 defmodule Cadence.Semantics.PlanDecoder do
-  @moduledoc "Decodes immutable Mission Model algorithm and monitoring plans for execution."
+  @moduledoc """
+  Decodes immutable Mission Model algorithm and monitoring plans for execution.
+
+  Registered algorithms are bound against the registry the caller passes (see
+  `Cadence.Semantics.RegisteredRegistry`); the decoder never reads configuration.
+  """
 
   alias Cadence.Catalog.MissionModel.RuntimePlan
   alias Cadence.Semantics.{AlgorithmPlan, MonitoringPlan, RegisteredRegistry}
 
   @spec decode(%{optional(atom()) => RuntimePlan.t()}, map()) :: map()
-  def decode(plans, registry \\ RegisteredRegistry.configured()) when is_map(plans) do
+  def decode(plans, registry) when is_map(plans) do
     %{
       algorithms:
         plans
@@ -21,7 +26,7 @@ defmodule Cadence.Semantics.PlanDecoder do
     do: plan |> plan_items("policies", :policies) |> Enum.map(&MonitoringPlan.new/1)
 
   @spec validate(%{optional(atom()) => RuntimePlan.t()}, map()) :: :ok | {:error, term()}
-  def validate(plans, registry \\ RegisteredRegistry.configured()) do
+  def validate(plans, registry) do
     invalid =
       plans
       |> decode(registry)
@@ -38,7 +43,7 @@ defmodule Cadence.Semantics.PlanDecoder do
   end
 
   @spec registered_execution_basis(%{optional(atom()) => RuntimePlan.t()}, map()) :: [map()]
-  def registered_execution_basis(plans, registry \\ RegisteredRegistry.configured()) do
+  def registered_execution_basis(plans, registry) do
     plans
     |> decode(registry)
     |> Map.fetch!(:algorithms)
@@ -63,9 +68,8 @@ defmodule Cadence.Semantics.PlanDecoder do
   end
 
   @doc "Rechecks admitted executable identities without decoding the model plans."
-  def registered_execution_basis_current?(basis) when is_list(basis) do
-    registry = RegisteredRegistry.configured()
-
+  @spec registered_execution_basis_current?([map()], map()) :: boolean()
+  def registered_execution_basis_current?(basis, registry) when is_list(basis) do
     basis
     |> Enum.uniq_by(&{&1.key, &1.version, &1.artifact_sha256, &1.authorization_error})
     |> Enum.all?(fn expected ->

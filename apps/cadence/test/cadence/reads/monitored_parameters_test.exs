@@ -8,6 +8,7 @@ defmodule Cadence.Reads.MonitoredParametersTest do
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.ExtensionCatalog
   alias Cadence.MonitoringPlanFixtures, as: Fixtures
   alias Cadence.Reads.MonitoredParameters
   alias Cadence.Reads.RevisionPlans
@@ -28,7 +29,9 @@ defmodule Cadence.Reads.MonitoredParametersTest do
   # entry carries (each test gives its parameters different ones).
   defp compile(mission, catalog, authored \\ []) do
     plan = Fixtures.compile!(@org, mission, catalog, authored).monitoring
-    entries = PlanDecoder.decode(%{monitoring: plan}).monitoring
+
+    entries =
+      PlanDecoder.decode(%{monitoring: plan}, ExtensionCatalog.registered_algorithms()).monitoring
 
     ids =
       for %MonitoringPlan{scope: :mission, default_rules: [rule | _]} = entry <- entries,

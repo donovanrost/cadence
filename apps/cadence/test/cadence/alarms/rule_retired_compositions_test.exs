@@ -14,6 +14,7 @@ defmodule Cadence.Alarms.RuleRetiredCompositionsTest do
 
   alias Cadence.Alarms.EpisodeRow
   alias Cadence.Control.MissionRuntimeReconciler
+  alias Cadence.ExtensionCatalog
   alias Cadence.FleetRevisionFixtures
   alias Cadence.MonitoringPlanFixtures, as: Plans
   alias Cadence.SemanticObservations
@@ -196,7 +197,7 @@ defmodule Cadence.Alarms.RuleRetiredCompositionsTest do
 
     policies =
       %{monitoring: plan}
-      |> PlanDecoder.decode()
+      |> PlanDecoder.decode(ExtensionCatalog.registered_algorithms())
       |> Map.fetch!(:monitoring)
       |> Enum.map(& &1.policy_id)
 

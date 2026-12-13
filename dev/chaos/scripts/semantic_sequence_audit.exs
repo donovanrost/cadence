@@ -6,10 +6,7 @@ unless System.get_env("CADENCE_CHAOS_LAB") == "true" and
          System.get_env("POD_NAMESPACE") == "cadence-chaos",
        do: raise("Not the lab")
 
-:cadence
-|> Application.spec(:modules)
-|> Enum.filter(&String.starts_with?(Atom.to_string(&1), "Elixir.Cadence.Semantics"))
-|> Code.ensure_all_loaded()
+:ok = Cadence.SemanticRuntime.Terms.load_semantic_modules()
 
 query =
   Cadence.SemanticRuntime.CommitRow

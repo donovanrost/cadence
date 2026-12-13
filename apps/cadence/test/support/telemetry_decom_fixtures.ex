@@ -3,6 +3,7 @@ defmodule Cadence.Applications.TelemetryDecomFixtures do
 
   alias Cadence.Catalog
   alias Cadence.Catalog.Artifact
+  alias Cadence.ExtensionCatalog
   alias Cadence.MissionModelApproval
   alias Cadence.Platform.Accounts.User
   alias Cadence.Platform.Auth.Scope
@@ -243,7 +244,11 @@ defmodule Cadence.Applications.TelemetryDecomFixtures do
       })
 
     {:ok, result, %State{}} =
-      Semantics.process(%State{}, [update], PlanDecoder.decode(plans))
+      Semantics.process(
+        %State{},
+        [update],
+        PlanDecoder.decode(plans, ExtensionCatalog.registered_algorithms())
+      )
 
     expected_result_sha256 =
       ContentHash.term_sha256(%{

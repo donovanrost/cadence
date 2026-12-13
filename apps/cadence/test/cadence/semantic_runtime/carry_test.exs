@@ -6,6 +6,7 @@ defmodule Cadence.SemanticRuntime.CarryTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Catalog.MissionModel.{Compiler, Declaration, Layer}
+  alias Cadence.ExtensionCatalog
   alias Cadence.SemanticRuntime.Carry
   alias Cadence.Semantics.{AlgorithmPlan, MonitoringPlan, PlanDecoder, State}
 
@@ -255,7 +256,11 @@ defmodule Cadence.SemanticRuntime.CarryTest do
   end
 
   defp fingerprints(compilation),
-    do: Carry.fingerprints(compilation.plans, PlanDecoder.decode(compilation.plans))
+    do:
+      Carry.fingerprints(
+        compilation.plans,
+        PlanDecoder.decode(compilation.plans, ExtensionCatalog.registered_algorithms())
+      )
 
   defp monitored(compilation, streak) do
     for name <- ["/policies/edited", "/policies/steady"],

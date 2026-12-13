@@ -1,6 +1,7 @@
 defmodule Cadence.Catalog.CadenceYamlTelemetryImporterTest do
   use Cadence.ConfigCase, async: false
 
+  alias Cadence.ExtensionCatalog
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
@@ -109,7 +110,7 @@ defmodule Cadence.Catalog.CadenceYamlTelemetryImporterTest do
 
     assert Enum.all?(plans, fn {_target, plan} -> plan.status == :ready end)
     assert "MM_CALIBRATOR_RUNTIME_UNSUPPORTED" in Enum.map(plans.telemetry.diagnostics, & &1.code)
-    assert :ok = MissionModelPlanDecoder.validate(plans)
+    assert :ok = MissionModelPlanDecoder.validate(plans, ExtensionCatalog.registered_algorithms())
 
     assert {:ok, [packet_definition]} =
              MissionModelPlanDecoder.telemetry_packet_definitions(plans)

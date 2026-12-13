@@ -9,6 +9,7 @@ defmodule Cadence.MissionModels.MonitoringPlanTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Catalog.MissionModel.{Declaration, Layer}
+  alias Cadence.ExtensionCatalog
   alias Cadence.MissionModels
   alias Cadence.Semantics.{MonitoringPlan, PlanDecoder}
 
@@ -65,7 +66,9 @@ defmodule Cadence.MissionModels.MonitoringPlanTest do
     assert stored.target_contract_version == "2"
     assert stored.status == :ready
 
-    %{monitoring: plans} = PlanDecoder.decode(%{monitoring: stored})
+    %{monitoring: plans} =
+      PlanDecoder.decode(%{monitoring: stored}, ExtensionCatalog.registered_algorithms())
+
     [mission_plan] = Enum.filter(plans, &(&1.scope == :mission))
     [craft_plan] = Enum.filter(plans, &(&1.scope == :spacecraft))
 
@@ -87,7 +90,9 @@ defmodule Cadence.MissionModels.MonitoringPlanTest do
     {:ok, %{monitoring: stored}} =
       MissionModels.fetch_runtime_plans(@org, mission, result.revision.revision_id)
 
-    %{monitoring: [plan]} = PlanDecoder.decode(%{monitoring: stored})
+    %{monitoring: [plan]} =
+      PlanDecoder.decode(%{monitoring: stored}, ExtensionCatalog.registered_algorithms())
+
     assert %MonitoringPlan{origin: :catalog, scope: :mission, spacecraft_id: nil} = plan
   end
 

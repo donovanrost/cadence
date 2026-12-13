@@ -13,6 +13,7 @@ defmodule Cadence.Semantics do
     MonitoringEvaluator,
     MonitoringPlan,
     PlanIndex,
+    PlanSource,
     Result,
     Scope,
     State,
@@ -21,15 +22,15 @@ defmodule Cadence.Semantics do
 
   @quality_rank %{good: 0, suspect: 1, bad: 2, unknown: 3}
 
-  # The plan to run: the decoded lists (every existing caller), or an index of the node's plan cache
-  # (a partition, #451 T1).
+  # The plan to run: the decoded lists (every existing caller), or any `PlanSource` (a partition
+  # holds its node cache, #451 T1).
   @type plan ::
           %{
             algorithms: [AlgorithmPlan.t()],
             monitoring: [MonitoringPlan.t()],
             registered_implementations: map()
           }
-          | PlanIndex.t()
+          | PlanSource.t()
 
   @spec new() :: State.t()
   def new, do: %State{}
@@ -79,7 +80,7 @@ defmodule Cadence.Semantics do
     index = PlanIndex.wrap(plan)
 
     evaluate_algorithms(
-      PlanIndex.algorithms_with_id(index, algorithm_id),
+      PlanSource.algorithms_with_id(index, algorithm_id),
       index,
       %{
         trigger_id: "timer:" <> algorithm_id <> ":" <> DateTime.to_iso8601(at),
@@ -99,7 +100,7 @@ defmodule Cadence.Semantics do
 
     impacted =
       index
-      |> PlanIndex.algorithms_for_input(update.parameter_id)
+      |> PlanSource.algorithms_for_input(update.parameter_id)
       |> Enum.filter(&input_trigger?(&1, update))
 
     evaluate_algorithms(
@@ -350,7 +351,7 @@ defmodule Cadence.Semantics do
     scoped_latest = scoped_latest(state.latest, scope)
 
     index
-    |> PlanIndex.monitoring_for(update.parameter_id, Scope.spacecraft_id(scope))
+    |> PlanSource.monitoring_for(update.parameter_id, Scope.spacecraft_id(scope))
     |> Enum.reduce({result, state}, fn plan, {%Result{} = acc_result, %State{} = acc_state} ->
       state_key = Scope.state_key(scope, plan.policy_id)
       prior = Map.get(acc_state.monitoring_state, state_key, %{})

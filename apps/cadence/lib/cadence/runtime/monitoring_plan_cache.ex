@@ -9,7 +9,7 @@ defmodule Cadence.Runtime.MonitoringPlanCache do
   `MonitoringPlan.new/1` over each policy) and the runtime then scanned every monitoring plan and
   every algorithm for each update: O(catalog) per batch and per update, in every partition. A
   catalog of 5,000 parameters is 0.5 to 1 MB of plans. Now a plan is decoded once per node, and a
-  partition holds only an index over the table (`SemanticRuntime.PlanIndex`): a per-update lookup
+  partition holds only an index over the table (`Cadence.Data.Semantics.CachedPlan`): a per-update lookup
   is one ETS read that copies the plans of that parameter.
 
   **Same protocol as `PacketDefinitionCache`.** A partition `acquire/2`s its activation's plans when
@@ -29,8 +29,10 @@ defmodule Cadence.Runtime.MonitoringPlanCache do
 
   use GenServer
 
+  alias Cadence.Data.Semantics.CachedPlan
+  alias Cadence.ExtensionCatalog
   alias Cadence.Runtime.ProcessNamespace
-  alias Cadence.Semantics.{PlanDecoder, PlanIndex, RegisteredRegistry}
+  alias Cadence.Semantics.{PlanDecoder, PlanIndex, PlanSource}
 
   @spec child_spec(keyword()) :: Supervisor.child_spec()
   def child_spec(opts) do
@@ -58,9 +60,9 @@ defmodule Cadence.Runtime.MonitoringPlanCache do
   returns the index to run them with. Plans with no monitoring and no algorithms are an empty
   index; plans that cannot be keyed are decoded into an index of their own.
   """
-  @spec acquire(GenServer.server(), map()) :: {:ok, PlanIndex.t()}
+  @spec acquire(GenServer.server(), map()) :: {:ok, PlanSource.t()}
   def acquire(server, runtime_plans) when is_map(runtime_plans) do
-    registry = RegisteredRegistry.configured()
+    registry = ExtensionCatalog.registered_algorithms()
 
     case running?(server) && plan_key(runtime_plans, registry) do
       # No cache process (a host that does not start one): an index over its own decode.
@@ -82,7 +84,7 @@ defmodule Cadence.Runtime.MonitoringPlanCache do
             :miss -> load(server, key, runtime_plans, registry)
           end
 
-        {:ok, PlanIndex.from_cache(table, key, empty?)}
+        {:ok, CachedPlan.from_cache(table, key, empty?)}
     end
   end
 
@@ -139,7 +141,7 @@ defmodule Cadence.Runtime.MonitoringPlanCache do
         # partition's failure, never the owner's: raising here would drop every plan the node holds.
         case decode(runtime_plans, registry) do
           {:ok, decoded} ->
-            entries = PlanIndex.entries(key, decoded.algorithms, decoded.monitoring)
+            entries = CachedPlan.entries(key, decoded.algorithms, decoded.monitoring)
             Enum.each(entries, &:ets.insert(state.table, &1))
             empty? = decoded.algorithms == [] and decoded.monitoring == []
             keys = Enum.map(entries, &elem(&1, 0))

@@ -1,10 +1,16 @@
 defmodule Cadence.Semantics.RegisteredRegistry do
-  @moduledoc "Runtime-only allowlist for registered semantic algorithms."
+  @moduledoc """
+  Runtime-only allowlist for registered semantic algorithms.
+
+  The registry is a value the caller passes in: a map of `{key, version}` (or key) to the module
+  that implements it. The library never reads configuration; the application supplies the
+  configured registry (`Cadence.ExtensionCatalog.registered_algorithms/0`).
+  """
 
   alias Cadence.Semantics.RegisteredImplementation
 
   @spec bind(map(), map()) :: map()
-  def bind(implementation, registry \\ configured()) when is_map(implementation) do
+  def bind(implementation, registry) when is_map(implementation) do
     case kind(implementation) do
       :expression ->
         %{kind: :expression}
@@ -31,11 +37,6 @@ defmodule Cadence.Semantics.RegisteredRegistry do
       other ->
         %{kind: other, authorization_error: :unsupported_implementation_kind}
     end
-  end
-
-  @spec configured() :: map()
-  def configured do
-    Application.get_env(:cadence, :semantic_algorithm_implementations, %{})
   end
 
   defp fetch(_registry, key, version)

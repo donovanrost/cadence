@@ -26,9 +26,9 @@ defmodule Cadence.Semantics.MissionModelPlanDecoder do
   @telemetry_contract "2"
   @command_contract "2"
 
-  @spec validate(%{optional(atom()) => RuntimePlan.t()}) :: :ok | {:error, term()}
-  def validate(plans) when is_map(plans) do
-    with :ok <- SemanticPlanDecoder.validate(plans),
+  @spec validate(%{optional(atom()) => RuntimePlan.t()}, map()) :: :ok | {:error, term()}
+  def validate(plans, registry) when is_map(plans) do
+    with :ok <- SemanticPlanDecoder.validate(plans, registry),
          {:ok, _packet_definitions} <- telemetry_packet_definitions(plans),
          {:ok, _command_catalog} <- command_catalog(plans) do
       :ok

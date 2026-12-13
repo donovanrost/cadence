@@ -10,6 +10,7 @@ defmodule Cadence.Runtime.MonitoringPlanCacheScaleTest do
   @moduletag :scale
 
   alias Cadence.Catalog.MissionModel.{Expression, RuntimePlan}
+  alias Cadence.ExtensionCatalog
   alias Cadence.MonitoringPlanFixtures
   alias Cadence.Runtime.MonitoringPlanCache
   alias Cadence.Semantics
@@ -106,7 +107,7 @@ defmodule Cadence.Runtime.MonitoringPlanCacheScaleTest do
     {:ok, index} = MonitoringPlanCache.acquire(cache, plans)
 
     old = fn n ->
-      decoded = PlanDecoder.decode(plans)
+      decoded = PlanDecoder.decode(plans, ExtensionCatalog.registered_algorithms())
       Semantics.process(%State{}, batch(n), decoded)
     end
 
@@ -174,7 +175,7 @@ defmodule Cadence.Runtime.MonitoringPlanCacheScaleTest do
 
     parameter_ids =
       plans
-      |> PlanDecoder.decode()
+      |> PlanDecoder.decode(ExtensionCatalog.registered_algorithms())
       |> Map.fetch!(:monitoring)
       |> Enum.map(& &1.parameter_id)
       |> Enum.uniq()
@@ -182,7 +183,7 @@ defmodule Cadence.Runtime.MonitoringPlanCacheScaleTest do
 
     {:ok, cache} = MonitoringPlanCache.start_link()
     {:ok, index} = MonitoringPlanCache.acquire(cache, plans)
-    listed = plans |> PlanDecoder.decode()
+    listed = plans |> PlanDecoder.decode(ExtensionCatalog.registered_algorithms())
 
     # The batches are built outside the timing.
     batches = for n <- 0..(@batches - 1), do: craft_batch(n, parameter_ids)

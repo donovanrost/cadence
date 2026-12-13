@@ -3,6 +3,7 @@ defmodule Cadence.MissionModels.ComparisonTest do
 
   alias Cadence.ApplicationDispatch.BindingSet
   alias Cadence.Catalog.MissionModel.{Declaration, Expression, Layer, Reference}
+  alias Cadence.ExtensionCatalog
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModelCatalogNaming
   alias Cadence.MissionModelFixtures
@@ -166,7 +167,11 @@ defmodule Cadence.MissionModels.ComparisonTest do
 
   defp semantic_result_hash(plans, updates) do
     assert {:ok, result, %State{}} =
-             Semantics.process(%State{}, updates, PlanDecoder.decode(plans))
+             Semantics.process(
+               %State{},
+               updates,
+               PlanDecoder.decode(plans, ExtensionCatalog.registered_algorithms())
+             )
 
     ContentHash.term_sha256(%{
       updates:

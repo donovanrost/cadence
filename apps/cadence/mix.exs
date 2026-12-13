@@ -59,7 +59,6 @@ defmodule Cadence.MixProject do
       {:gproc, "~> 1.3", override: true},
       {:libcluster, "~> 3.5"},
       {:jason, "~> 1.4"},
-      {:nimble_parsec, "~> 1.4"},
       {:opentelemetry, "~> 1.7"},
       {:opentelemetry_api, "~> 1.5"},
       {:opentelemetry_ecto, "~> 1.2"},

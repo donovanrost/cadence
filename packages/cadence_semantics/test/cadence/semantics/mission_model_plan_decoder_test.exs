@@ -51,7 +51,7 @@ defmodule Cadence.Semantics.MissionModelPlanDecoderTest do
         {target, %RuntimePlan{plan | plan: persisted_document}}
       end)
 
-    assert :ok = MissionModelPlanDecoder.validate(persisted_plans)
+    assert :ok = MissionModelPlanDecoder.validate(persisted_plans, %{})
 
     [packet_document] = persisted_plans.telemetry.plan["packet_definitions"]
 

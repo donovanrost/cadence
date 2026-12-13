@@ -5,6 +5,7 @@ defmodule Cadence.SemanticRuntimeStoreTest do
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.ExtensionCatalog
   alias Cadence.Runtime.PartitionKey
   alias Cadence.SemanticRuntime.{Snapshot, Store}
   alias Cadence.Semantics
@@ -20,7 +21,12 @@ defmodule Cadence.SemanticRuntimeStoreTest do
         value: "store-#{System.unique_integer([:positive])}"
       })
 
-    %{spec: spec, input_id: input_id, key: key, plan: PlanDecoder.decode(spec.runtime_plans)}
+    %{
+      spec: spec,
+      input_id: input_id,
+      key: key,
+      plan: PlanDecoder.decode(spec.runtime_plans, ExtensionCatalog.registered_algorithms())
+    }
   end
 
   defp state_after(plan, input_id, count) do

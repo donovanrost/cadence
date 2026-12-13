@@ -7,6 +7,7 @@ defmodule Cadence.Reads.PointConditionsTest do
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.ExtensionCatalog
   alias Cadence.MonitoringPlanFixtures
   alias Cadence.Reads.PointConditions
   alias Cadence.SemanticObservations.LatestAlarmStateRow
@@ -254,7 +255,7 @@ defmodule Cadence.Reads.PointConditionsTest do
           ]
         )
 
-      entries = PlanDecoder.decode(plans).monitoring
+      entries = PlanDecoder.decode(plans, ExtensionCatalog.registered_algorithms()).monitoring
 
       id_of = fn threshold ->
         Enum.find_value(entries, fn

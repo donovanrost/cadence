@@ -1,6 +1,7 @@
 defmodule Cadence.Runtime.PartitionOwner.SemanticSnapshotsTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.ExtensionCatalog
   alias Cadence.Runtime.PartitionKey
   alias Cadence.Runtime.PartitionOwner.SemanticSnapshots
   alias Cadence.Runtime.SemanticSnapshotNotifier
@@ -14,7 +15,7 @@ defmodule Cadence.Runtime.PartitionOwner.SemanticSnapshotsTest do
   setup do
     {spec, input_id} = Fixture.runtime_spec()
     key = PartitionKey.new(%{affinity: :source_endpoint, value: "cadence-snapshots"})
-    plan = PlanDecoder.decode(spec.runtime_plans)
+    plan = PlanDecoder.decode(spec.runtime_plans, ExtensionCatalog.registered_algorithms())
     {:ok, empty, writer, _resume} = Store.recover(spec, key)
 
     state = %{

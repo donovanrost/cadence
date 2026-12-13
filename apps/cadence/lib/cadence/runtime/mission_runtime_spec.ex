@@ -10,12 +10,12 @@ defmodule Cadence.Runtime.MissionRuntimeSpec do
   alias Cadence.ApplicationDispatch.BindingSet
   alias Cadence.ApplicationDispatch.BindingSetMembership, as: Membership
   alias Cadence.Catalog.MissionModel.RuntimePlan
+  alias Cadence.ExtensionCatalog
   alias Cadence.Platform.ContentHash
   alias Cadence.Runtime.BindingSetIndex
   alias Cadence.Runtime.SourceRuntimeBases
   alias Cadence.Semantics.MissionModelPlanDecoder
   alias Cadence.Semantics.PlanDecoder
-  alias Cadence.Semantics.RegisteredRegistry
 
   @type t :: %__MODULE__{
           activation_id: binary(),
@@ -89,7 +89,7 @@ defmodule Cadence.Runtime.MissionRuntimeSpec do
              content_sha256,
              mission_model,
              source_bases,
-             RegisteredRegistry.configured()
+             ExtensionCatalog.registered_algorithms()
            ),
          :ok <- validate_runtime_basis_hash(attrs, runtime_basis_sha256) do
       {:ok,
@@ -139,7 +139,11 @@ defmodule Cadence.Runtime.MissionRuntimeSpec do
 
   @doc "Checks for registered code or authorization changes without rebuilding configuration."
   def reconciliation_guard_current?(%{execution_basis: basis}),
-    do: PlanDecoder.registered_execution_basis_current?(basis)
+    do:
+      PlanDecoder.registered_execution_basis_current?(
+        basis,
+        ExtensionCatalog.registered_algorithms()
+      )
 
   def reconciliation_guard_current?(nil), do: false
 
@@ -289,7 +293,10 @@ defmodule Cadence.Runtime.MissionRuntimeSpec do
     runtime_basis_hash(
       binding_set_content_sha256,
       mission_model,
-      PlanDecoder.registered_execution_basis(mission_model.plans)
+      PlanDecoder.registered_execution_basis(
+        mission_model.plans,
+        ExtensionCatalog.registered_algorithms()
+      )
     )
   end
 
@@ -418,7 +425,7 @@ defmodule Cadence.Runtime.MissionRuntimeSpec do
         end)
 
     if valid? do
-      case MissionModelPlanDecoder.validate(plans) do
+      case MissionModelPlanDecoder.validate(plans, ExtensionCatalog.registered_algorithms()) do
         :ok -> {:ok, %{revision_id: revision_id, content_sha256: content_sha256, plans: plans}}
         {:error, reason} -> {:error, {:invalid_mission_runtime_spec, {:runtime_plans, reason}}}
       end
