@@ -14,3 +14,8 @@ The landing decision is the user's. This file lists what must be true when `plan
 4. **Open branches.** Every in-flight branch touching `apps/cadence` needs rebasing; module names did not
    change in stage 2 but paths did (`planes/scripts/<NODE>/paths.txt` lists each directory move).
 5. **CI.** Full suites, CI and browser e2e run once at MS3 (DEC-ORCH-10, -24).
+
+## After DB (2026-12-13)
+- `dev/stack reset` (with Docker/QuestDB) and the REST seeds were not run end to end, because Docker was down during DB. Run them once before landing.
+- Every existing dev and test database on a machine holds the old single-schema layout, and the new platform baseline refuses it. Drop or reset each slot's databases (`dev/stack reset`, or `dropdb cadence_test<N>`).
+- `Reads.SourceTelemetry.PlanTest` (planner index choice on a fresh database) is in BUG-ORCH-1.
