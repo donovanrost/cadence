@@ -9,14 +9,8 @@ defmodule Cadence.Dashboards.Sources.OperationalObservables.CommandQueueDepth do
 
   alias Cadence.Dashboards.Sources.OperationalObservables.LatestFreshness
 
-  alias Cadence.Dashboards.{
-    DataLinks,
-    Field,
-    Frame,
-    PlannedSourceRequest,
-    RuntimeCacheKey,
-    ScopeContext
-  }
+  alias Cadence.Dashboards.{DataLinks, Field, Frame, PlannedSourceRequest, RuntimeCacheKey}
+  alias Cadence.Management.Dashboards.Contracts.ScopeContext
 
   alias Cadence.Reads.OperationalState
 

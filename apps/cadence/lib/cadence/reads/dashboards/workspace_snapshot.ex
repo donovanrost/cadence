@@ -9,12 +9,15 @@ defmodule Cadence.Reads.Dashboards.WorkspaceSnapshot do
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
     DashboardResolveResult,
+    PlacementExpansion,
+    PlacementFrames,
+    RenderWidget
+  }
+
+  alias Cadence.Management.Dashboards.Contracts.{
     DataContext,
     Document,
     LimitContext,
-    PlacementExpansion,
-    PlacementFrames,
-    RenderWidget,
     ScopeContext,
     TimeContext,
     WidgetRegistry

@@ -6,7 +6,8 @@ defmodule Cadence.Dashboards.SourceActions do
   route-free actions into mission-specific navigation.
   """
 
-  alias Cadence.Dashboards.{DashboardAction, DataContext, PlannedSourceRequest, ScopeContext}
+  alias Cadence.Dashboards.{DashboardAction, PlannedSourceRequest}
+  alias Cadence.Management.Dashboards.Contracts.{DataContext, ScopeContext}
 
   @source_query_keys [
     :placement_id,

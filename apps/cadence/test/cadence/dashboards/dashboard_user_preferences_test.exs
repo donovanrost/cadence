@@ -2,9 +2,9 @@ defmodule Cadence.Dashboards.DashboardUserPreferencesTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Dashboards.Document
-  alias Cadence.Dashboards.Documents
-  alias Cadence.Dashboards.Personalization
+  alias Cadence.Management.Dashboards.Contracts.Document
+  alias Cadence.Management.Dashboards.Documents
+  alias Cadence.Management.Dashboards.UserPreferences
   alias Cadence.Platform.Accounts.{User, UserRow}
 
   setup do
@@ -30,7 +30,7 @@ defmodule Cadence.Dashboards.DashboardUserPreferencesTest do
     observed_at = ~U[2026-08-01 12:00:00Z]
 
     assert {:ok, starred} =
-             Personalization.set_starred(
+             UserPreferences.set_starred(
                context.organization_id,
                context.mission.mission_id,
                context.user.user_id,
@@ -42,7 +42,7 @@ defmodule Cadence.Dashboards.DashboardUserPreferencesTest do
     assert starred.starred
 
     assert {:ok, recent} =
-             Personalization.record_view(
+             UserPreferences.record_view(
                context.organization_id,
                context.mission.mission_id,
                context.user.user_id,
@@ -53,7 +53,7 @@ defmodule Cadence.Dashboards.DashboardUserPreferencesTest do
     assert DateTime.compare(recent.last_viewed_at, DateTime.add(observed_at, 60, :second)) == :eq
 
     preferences =
-      Personalization.list_preferences(
+      UserPreferences.list(
         context.organization_id,
         context.mission.mission_id,
         context.user.user_id
@@ -70,7 +70,7 @@ defmodule Cadence.Dashboards.DashboardUserPreferencesTest do
     other_user = persist_user!()
 
     assert [] =
-             Personalization.list_preferences(
+             UserPreferences.list(
                context.organization_id,
                context.mission.mission_id,
                other_user.user_id
@@ -79,7 +79,7 @@ defmodule Cadence.Dashboards.DashboardUserPreferencesTest do
 
   test "rejects a dashboard outside the supplied scope", context do
     assert {:error, :dashboard_not_found} =
-             Personalization.set_starred(
+             UserPreferences.set_starred(
                context.organization_id,
                context.mission.mission_id,
                context.user.user_id,

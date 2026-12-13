@@ -13,7 +13,7 @@ defmodule Cadence.Reads.SourceTelemetry.History do
 
   import Ecto.Query
 
-  alias Cadence.Dashboards.OperationalObservable
+  alias Cadence.Management.Dashboards.Contracts.OperationalObservable
   alias Cadence.Platform.Repo
   alias Cadence.Reads.SourceTelemetry
   alias Cadence.Reads.SourceTelemetry.{Scope, Value}

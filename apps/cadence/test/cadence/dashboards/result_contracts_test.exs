@@ -4,18 +4,21 @@ defmodule Cadence.Dashboards.ResultContractsTest do
   alias Cadence.Dashboards.{
     Annotation,
     AnnotationSpan,
-    DataContext,
     DataLink,
     EvidenceRef,
     Field,
     Frame,
-    LimitContext,
     PlacementFrames,
     PlannedSourceRequest,
     ResolveWarning,
-    ScopeContext,
     SourceFacts,
-    SourceResult,
+    SourceResult
+  }
+
+  alias Cadence.Management.Dashboards.Contracts.{
+    DataContext,
+    LimitContext,
+    ScopeContext,
     TimeContext
   }
 

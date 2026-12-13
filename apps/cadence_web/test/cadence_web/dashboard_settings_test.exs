@@ -1,18 +1,13 @@
 defmodule CadenceWeb.DashboardSettingsTest do
   use CadenceWeb.ConnCase, async: false
+  alias Cadence.Management.Dashboards.Sharing
   alias Cadence.Platform.Auth.Scope
+  alias CadenceWeb.Console.DashboardReadiness
 
-  alias Cadence.Dashboards.{
-    Document,
-    DocumentCodec,
-    Documents,
-    Management,
-    SettingsAuthoring,
-    SettingsInput,
-    SettingsStore
-  }
+  alias Cadence.Management.Dashboards.Contracts.{Document, SettingsInput}
+  alias Cadence.Management.Dashboards.{DocumentCodec, Documents, SettingsAuthoring}
 
-  alias Cadence.Dashboards.DocumentStore.DashboardRow
+  alias Cadence.Management.Dashboards.DocumentStore.DashboardRow
   alias Cadence.Platform.Repo
   alias Cadence.Reads.Dashboards.Settings
   alias CadenceWeb.TestFixtures
@@ -50,7 +45,7 @@ defmodule CadenceWeb.DashboardSettingsTest do
   test "settings read projections receive domain values inside the storage-owned read transaction",
        c do
     assert {:ok, snapshot} =
-             SettingsStore.with_settings_snapshot(
+             Settings.with_settings_snapshot(
                c.org.organization_id,
                c.mission.mission_id,
                c.document.dashboard_id,
@@ -71,7 +66,7 @@ defmodule CadenceWeb.DashboardSettingsTest do
     assert model.lifecycle == snapshot.lifecycle_state
 
     assert {:error, :unavailable} =
-             SettingsStore.with_settings_snapshot(
+             Settings.with_settings_snapshot(
                c.org.organization_id,
                "foreign",
                c.document.dashboard_id,
@@ -87,7 +82,7 @@ defmodule CadenceWeb.DashboardSettingsTest do
         c.mission.mission_id,
         c.document.dashboard_id,
         1,
-        []
+        publish_readiness: DashboardReadiness.check(c.org.organization_id, c.mission.mission_id)
       )
 
     before = read(c)
@@ -167,7 +162,7 @@ defmodule CadenceWeb.DashboardSettingsTest do
     assert {:ok, expiring} = execute(c, "create_share", share_fields(24))
 
     {:ok, share} =
-      Management.fetch_active_share(
+      Sharing.fetch_active_share(
         c.org.organization_id,
         c.mission.mission_id,
         first.resource_id
@@ -179,7 +174,7 @@ defmodule CadenceWeb.DashboardSettingsTest do
     assert share.runtime_context == %{}
 
     {:ok, timed} =
-      Management.fetch_active_share(
+      Sharing.fetch_active_share(
         c.org.organization_id,
         c.mission.mission_id,
         expiring.resource_id
@@ -207,7 +202,7 @@ defmodule CadenceWeb.DashboardSettingsTest do
     assert {:ok, _} = execute(c, "save_settings", save_fields())
 
     {:ok, snapshot} =
-      Management.fetch_snapshot(c.org.organization_id, c.mission.mission_id, receipt.resource_id)
+      Sharing.fetch_snapshot(c.org.organization_id, c.mission.mission_id, receipt.resource_id)
 
     assert snapshot.dashboard_version == 1
     assert snapshot.created_by == c.user.user_id
@@ -231,7 +226,7 @@ defmodule CadenceWeb.DashboardSettingsTest do
         c.mission.mission_id,
         c.document.dashboard_id,
         1,
-        []
+        publish_readiness: DashboardReadiness.check(c.org.organization_id, c.mission.mission_id)
       )
 
     assert read(c).document_version == observed.document_version
@@ -254,7 +249,9 @@ defmodule CadenceWeb.DashboardSettingsTest do
                  c.mission.mission_id,
                  c.document.dashboard_id,
                  event,
-                 command
+                 command,
+                 publish_readiness:
+                   DashboardReadiness.check(c.scope.organization_id, c.mission.mission_id)
                )
     end
 
@@ -303,7 +300,9 @@ defmodule CadenceWeb.DashboardSettingsTest do
                c.mission.mission_id,
                c.document.dashboard_id,
                "archive_dashboard",
-               %{}
+               %{},
+               publish_readiness:
+                 DashboardReadiness.check(scope.organization_id, c.mission.mission_id)
              )
 
     assert {:error, :unavailable} =
@@ -330,7 +329,7 @@ defmodule CadenceWeb.DashboardSettingsTest do
       Documents.persist(c.org.organization_id, %{c.document | dashboard_id: "other-dashboard"})
 
     {:ok, foreign_share} =
-      Management.create_share(
+      Sharing.create_share(
         c.org.organization_id,
         c.mission.mission_id,
         other.dashboard_id,
@@ -361,7 +360,8 @@ defmodule CadenceWeb.DashboardSettingsTest do
     refute foreign_share.dashboard_share_id in ids
     refute Enum.any?(first.shares.rows, &Map.has_key?(&1, :runtime_context))
 
-    expired = Repo.get!(Cadence.Dashboards.DashboardShare, hd(first.shares.rows).id)
+    expired =
+      Repo.get!(Cadence.Management.Dashboards.Contracts.DashboardShare, hd(first.shares.rows).id)
 
     expired
     |> Ecto.Changeset.change(expires_at: DateTime.add(DateTime.utc_now(), -1, :second))
@@ -378,7 +378,7 @@ defmodule CadenceWeb.DashboardSettingsTest do
 
   test "oversized deployment metadata is unavailable rather than an unbounded payload", c do
     {:ok, _} =
-      Management.record_deployment(
+      Sharing.record_deployment(
         c.org.organization_id,
         c.mission.mission_id,
         c.document,
@@ -393,7 +393,7 @@ defmodule CadenceWeb.DashboardSettingsTest do
   defp populate_metadata(c) do
     for i <- 1..26 do
       {:ok, _} =
-        Management.create_share(
+        Sharing.create_share(
           c.org.organization_id,
           c.mission.mission_id,
           c.document.dashboard_id,
@@ -401,7 +401,7 @@ defmodule CadenceWeb.DashboardSettingsTest do
         )
 
       {:ok, _} =
-        Management.create_snapshot(
+        Sharing.create_snapshot(
           c.org.organization_id,
           c.mission.mission_id,
           c.document,
@@ -410,7 +410,7 @@ defmodule CadenceWeb.DashboardSettingsTest do
         )
 
       {:ok, _} =
-        Management.record_deployment(
+        Sharing.record_deployment(
           c.org.organization_id,
           c.mission.mission_id,
           c.document,
@@ -439,7 +439,8 @@ defmodule CadenceWeb.DashboardSettingsTest do
       c.mission.mission_id,
       c.document.dashboard_id,
       event,
-      input
+      input,
+      publish_readiness: DashboardReadiness.check(c.scope.organization_id, c.mission.mission_id)
     )
   end
 

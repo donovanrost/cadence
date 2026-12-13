@@ -4,7 +4,8 @@ defmodule Cadence.Dashboards.Sources.OperationalObservables.IngressProcessingLat
   historical dashboard rows.
   """
 
-  alias Cadence.Dashboards.{DataContext, PlannedSourceRequest, ScopeContext}
+  alias Cadence.Dashboards.PlannedSourceRequest
+  alias Cadence.Management.Dashboards.Contracts.{DataContext, ScopeContext}
 
   @observable_id "ingress.processing_latency_ms"
 

@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.DashboardSharingController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Dashboards.StatelessAuthoring
+  alias Cadence.Reads.Dashboards.Versions
   alias CadenceWeb.Console.{ConfigJSON, DashboardSettings, Problem}
 
   def show(conn, %{"dashboard_id" => id} = params),
@@ -63,7 +63,7 @@ defmodule CadenceWeb.Console.DashboardSharingController do
 
   # The same details as D9's conflict: who saved the version now current, and when.
   defp conflict(conn, id) do
-    case StatelessAuthoring.versions(scope(conn), mission(conn), id) do
+    case Versions.list(scope(conn), mission(conn), id) do
       {:ok, [newest | _]} ->
         %{
           current_version: newest.version,

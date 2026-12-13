@@ -3,12 +3,14 @@ defmodule Cadence.Reads.Dashboards.LibraryRows do
   Console library reads (D21, fe-ops' docs/apogee/plans/dashboards-library.md): live (unretired)
   items a page at a time with their kind, use count and last change, and one item at a version
   with its history and the dashboards using it. Mission operators read; `can_edit` is the author
-  check. Use counts follow the retire rule (`LibraryLifecycle.used_by/3`).
+  check. Use counts follow the retire rule (`Dashboards.library_item_dashboards/3`).
   """
 
   import Ecto.Query
 
-  alias Cadence.Dashboards.{Authoring, DashboardLibraryVersion, LibraryLifecycle}
+  alias Cadence.Management.Dashboards
+  alias Cadence.Management.Dashboards.Contracts.DashboardLibraryVersion
+  alias Cadence.Management.Dashboards.DashboardLibraryItem
   alias Cadence.Platform.Auth.Policy
   alias Cadence.Platform.Repo
   alias Cadence.Reads.Dashboards.Authors
@@ -22,7 +24,7 @@ defmodule Cadence.Reads.Dashboards.LibraryRows do
 
     with :ok <- authorize(scope, mission),
          {:ok, page} <- page(params["page"]) do
-      query = org |> LibraryLifecycle.live_query(mission) |> search(params["q"])
+      query = live_items(org, mission) |> search(params["q"])
       total = Repo.aggregate(query, :count)
 
       items =
@@ -43,7 +45,9 @@ defmodule Cadence.Reads.Dashboards.LibraryRows do
              |> summary(latest, names)
              |> Map.put(
                :used_by_count,
-               length(LibraryLifecycle.used_by(org, mission, item.dashboard_library_item_id))
+               length(
+                 Dashboards.library_item_dashboards(org, mission, item.dashboard_library_item_id)
+               )
              )
            end),
          total: total,
@@ -79,7 +83,7 @@ defmodule Cadence.Reads.Dashboards.LibraryRows do
            version_row(selected, names)
            |> Map.put(:definition_json, Jason.encode!(selected.widget_definition)),
          versions: Enum.map(versions, &version_row(&1, names)),
-         used_by: %{dashboards: LibraryLifecycle.used_by(org, mission, item_id)},
+         used_by: %{dashboards: Dashboards.library_item_dashboards(org, mission, item_id)},
          can_edit: can_edit?(scope, mission)
        }}
     else
@@ -136,9 +140,15 @@ defmodule Cadence.Reads.Dashboards.LibraryRows do
     |> Repo.all()
   end
 
+  # Items that haven't been retired.
+  defp live_items(org, mission) do
+    from(i in DashboardLibraryItem,
+      where: i.organization_id == ^org and i.mission_id == ^mission and is_nil(i.retired_at)
+    )
+  end
+
   defp live_item(org, mission, item_id) do
-    org
-    |> LibraryLifecycle.live_query(mission)
+    live_items(org, mission)
     |> where([i], i.dashboard_library_item_id == ^item_id)
     |> Repo.one()
   end
@@ -190,5 +200,5 @@ defmodule Cadence.Reads.Dashboards.LibraryRows do
     end
   end
 
-  defp can_edit?(scope, mission), do: Authoring.authorize(scope, mission) == :ok
+  defp can_edit?(scope, mission), do: Dashboards.authorize_authoring(scope, mission) == :ok
 end

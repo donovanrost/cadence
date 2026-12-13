@@ -6,17 +6,17 @@ defmodule Cadence.Reads.Dashboards.Workspace do
   browser parameters. The host must separately admit URL/interaction inputs.
   Published views never fall back to drafts; edit reads require author authority.
   """
+  alias Cadence.Management.Dashboards
   alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
-    Document,
-    Documents,
     Resolution,
     ResolutionContext,
     RuntimeComposition
   }
 
+  alias Cadence.Management.Dashboards.Contracts.Document
   alias Cadence.Platform.Missions
   alias Cadence.Reads.Dashboards.WorkspaceSnapshot
 
@@ -34,7 +34,7 @@ defmodule Cadence.Reads.Dashboards.Workspace do
          {:ok,
           %Document{organization_id: ^org, mission_id: ^mission, dashboard_id: ^dashboard} =
             document} <-
-           Documents.fetch_for_mode(org, mission, dashboard, mode) do
+           Dashboards.fetch_document_for_mode(org, mission, dashboard, mode) do
       resolve(document, mode, author, opts)
     else
       _ -> {:error, :unavailable}
@@ -103,7 +103,7 @@ defmodule Cadence.Reads.Dashboards.Workspace do
             mission_id: ^mission,
             dashboard_id: ^dashboard,
             name: name
-          }} <- Documents.fetch_for_mode(org, mission, dashboard, :view),
+          }} <- Dashboards.fetch_document_for_mode(org, mission, dashboard, :view),
          true <- is_binary(name) and byte_size(name) in 1..512 and String.valid?(name) do
       {:ok, %{id: dashboard, name: name}}
     else
@@ -121,7 +121,7 @@ defmodule Cadence.Reads.Dashboards.Workspace do
   def publication_requirement(%Scope{organization_id: org} = scope, mission, dashboard) do
     with {:ok, author} <- authorize(scope, mission, dashboard, :view),
          {:error, :dashboard_not_published} <-
-           Documents.fetch_for_mode(org, mission, dashboard, :view) do
+           Dashboards.fetch_document_for_mode(org, mission, dashboard, :view) do
       {:ok,
        %{
          state: "publication_required",

@@ -9,7 +9,6 @@ defmodule Cadence.Dashboards.DataSourceRegistry do
   """
 
   alias Cadence.Dashboards.{
-    DataContext,
     DataLinks,
     PlannedSourceRequest,
     ResolvedSourceBinding,
@@ -18,6 +17,8 @@ defmodule Cadence.Dashboards.DataSourceRegistry do
     SourceReadiness,
     TelemetryActions
   }
+
+  alias Cadence.Management.Dashboards.Contracts.DataContext
 
   alias Cadence.ExtensionCatalog
   alias Cadence.Flight.DataSources.AdapterRegistry

@@ -1,7 +1,8 @@
 defmodule Cadence.Dashboards.PublishReadinessPresentationTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Dashboards.{PublishReadinessPresentation, ValidationResult}
+  alias Cadence.Dashboards.PublishReadinessPresentation
+  alias Cadence.Management.Dashboards.Contracts.ValidationResult
 
   test "builds publish readiness issues with typed source remediation actions" do
     validation = %ValidationResult{

@@ -4,7 +4,8 @@ defmodule CadenceWeb.Console.DashboardDirectoryAPITest do
 
   import CadenceWeb.OpsDashboardPageTestSupport
 
-  alias Cadence.Dashboards.{Document, Documents, Placement, PlaylistStore, WidgetDef}
+  alias Cadence.Management.Dashboards.Contracts.{Document, Placement, WidgetDef}
+  alias Cadence.Management.Dashboards.{Documents, PlaylistStore}
   alias Cadence.Platform.Auth
   alias Cadence.Reads.Dashboards.BindingSummary
   alias CadenceWeb.TestFixtures

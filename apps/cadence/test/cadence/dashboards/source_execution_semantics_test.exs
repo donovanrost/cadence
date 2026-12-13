@@ -1,12 +1,11 @@
 defmodule Cadence.Dashboards.SourceExecutionSemanticsTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Dashboards.DocumentCodec
+  alias Cadence.Management.Dashboards.DocumentCodec
 
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
     DashboardResolveResult,
-    Document,
     Engine,
     HydratedResolveRequest,
     PlannedSourceRequest,
@@ -14,6 +13,8 @@ defmodule Cadence.Dashboards.SourceExecutionSemanticsTest do
     SourceCircuitBreaker,
     SourceExecutionSemantics
   }
+
+  alias Cadence.Management.Dashboards.Contracts.Document
 
   alias Cadence.Management.DataSources
 

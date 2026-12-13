@@ -9,14 +9,14 @@ defmodule Cadence.Dashboards.FrameMaterializer do
 
   alias Cadence.Dashboards.{
     Annotation,
-    DataContext,
     Frame,
     PlannedSourceRequest,
     ResolveWarning,
     RuntimeCacheKey,
-    ScopeContext,
     SourceResult
   }
+
+  alias Cadence.Management.Dashboards.Contracts.{DataContext, ScopeContext}
 
   alias Cadence.DataSources.SourceWatermark
 

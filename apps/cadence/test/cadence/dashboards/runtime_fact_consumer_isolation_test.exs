@@ -8,7 +8,6 @@ defmodule Cadence.Dashboards.RuntimeFactConsumerIsolationTest do
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
     DashboardResolveResult,
-    Document,
     Frame,
     PlannedSourceRequest,
     RuntimeCache,
@@ -16,6 +15,8 @@ defmodule Cadence.Dashboards.RuntimeFactConsumerIsolationTest do
     RuntimeFactConsumer,
     SourceResult
   }
+
+  alias Cadence.Management.Dashboards.Contracts.Document
 
   alias Cadence.Platform.EventBus
 

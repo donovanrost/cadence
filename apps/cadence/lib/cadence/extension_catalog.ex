@@ -14,7 +14,7 @@ defmodule Cadence.ExtensionCatalog do
   alias Cadence.Management.Comms.TransportKind
   alias Cadence.Management.Comms.TransportKind.Definition, as: TransportKindDefinition
 
-  alias Cadence.Dashboards.{WidgetRegistry, WidgetType}
+  alias Cadence.Management.Dashboards.Contracts.{WidgetRegistry, WidgetType}
 
   alias Cadence.Flight.DataSources.AdapterRegistry
 

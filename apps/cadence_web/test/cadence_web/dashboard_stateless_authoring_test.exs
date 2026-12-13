@@ -2,7 +2,10 @@ defmodule CadenceWeb.DashboardStatelessAuthoringTest do
   # DECISIONS #76: authoring with no server-held draft; the client sends its commands.
   use CadenceWeb.ConnCase, async: false
   import CadenceWeb.DashboardAuthoringDraftTestSupport
-  alias Cadence.Dashboards.{Document, StatelessAuthoring}
+  alias Cadence.Management.Dashboards.Contracts.Document
+  alias Cadence.Management.Dashboards.StatelessAuthoring
+  alias Cadence.Reads.Dashboards.Versions
+  alias CadenceWeb.Console.DashboardReadiness
 
   setup do: authoring_draft_setup()
 
@@ -32,22 +35,30 @@ defmodule CadenceWeb.DashboardStatelessAuthoringTest do
     {scope, mission, id} = ids(c)
 
     assert {:ok, %{version: 2, changed: true}} =
-             StatelessAuthoring.save(scope, mission, id, 1, [rename("Saved")], nil)
+             StatelessAuthoring.save(scope, mission, id, 1, [rename("Saved")], nil,
+               publish_readiness: DashboardReadiness.check(scope.organization_id, mission)
+             )
 
     assert fetch(c).name == "Saved"
 
     assert {:error, {:conflict, 2}} =
-             StatelessAuthoring.save(scope, mission, id, 1, [rename("Late")], nil)
+             StatelessAuthoring.save(scope, mission, id, 1, [rename("Late")], nil,
+               publish_readiness: DashboardReadiness.check(scope.organization_id, mission)
+             )
 
     assert {:ok, %{version: 2, changed: false}} =
-             StatelessAuthoring.save(scope, mission, id, 2, [], "nothing")
+             StatelessAuthoring.save(scope, mission, id, 2, [], "nothing",
+               publish_readiness: DashboardReadiness.check(scope.organization_id, mission)
+             )
   end
 
   test "rebase replays onto the latest version and says why a command no longer applies", c do
     {scope, mission, id} = ids(c)
 
     assert {:ok, _} =
-             StatelessAuthoring.save(scope, mission, id, 1, [remove_widget(@placement)], nil)
+             StatelessAuthoring.save(scope, mission, id, 1, [remove_widget(@placement)], nil,
+               publish_readiness: DashboardReadiness.check(scope.organization_id, mission)
+             )
 
     assert {:ok, rebased} =
              StatelessAuthoring.rebase(scope, mission, id, [
@@ -73,7 +84,9 @@ defmodule CadenceWeb.DashboardStatelessAuthoringTest do
              StatelessAuthoring.preview(scope, mission, id, 1, [%{"event" => "explode"}])
 
     assert {:error, :too_many_commands} =
-             StatelessAuthoring.save(scope, mission, id, 1, List.duplicate(rename("x"), 257), nil)
+             StatelessAuthoring.save(scope, mission, id, 1, List.duplicate(rename("x"), 257), nil,
+               publish_readiness: DashboardReadiness.check(scope.organization_id, mission)
+             )
   end
 
   defp section(event, extra),
@@ -95,7 +108,9 @@ defmodule CadenceWeb.DashboardStatelessAuthoringTest do
     assert [%{section_id: "dash_section_a1", title: "Bus"}] = preview.document.sections
 
     assert {:ok, %{version: 2}} =
-             StatelessAuthoring.save(scope, mission, id, 1, [added, renamed], nil)
+             StatelessAuthoring.save(scope, mission, id, 1, [added, renamed], nil,
+               publish_readiness: DashboardReadiness.check(scope.organization_id, mission)
+             )
 
     assert [%{section_id: "dash_section_a1"}] = fetch(c).sections
 
@@ -116,9 +131,17 @@ defmodule CadenceWeb.DashboardStatelessAuthoringTest do
     {scope, mission, id} = ids(c)
 
     assert {:ok, copy} =
-             StatelessAuthoring.copy(scope, mission, id, 1, [remove_widget(@placement)], %{
-               "name" => "Copy with edits"
-             })
+             StatelessAuthoring.copy(
+               scope,
+               mission,
+               id,
+               1,
+               [remove_widget(@placement)],
+               %{
+                 "name" => "Copy with edits"
+               },
+               publish_readiness: DashboardReadiness.check(scope.organization_id, mission)
+             )
 
     assert copy.dashboard_id != id
     assert copy.name == "Copy with edits"
@@ -127,14 +150,21 @@ defmodule CadenceWeb.DashboardStatelessAuthoringTest do
 
     # The copy's first version names who made it (qa smoke: it read "Someone").
     assert {:ok, [%{version: 1, kind: "create", created_by: copied_by}]} =
-             StatelessAuthoring.versions(scope, mission, copy.dashboard_id)
+             Versions.list(scope, mission, copy.dashboard_id)
 
     assert copied_by == %{id: c.user.user_id, name: c.user.display_name || c.user.email}
 
-    assert {:ok, _} = StatelessAuthoring.save(scope, mission, id, 1, [rename("Two")], nil)
-    assert {:ok, _restored} = StatelessAuthoring.restore(scope, mission, id, 1, 2)
+    assert {:ok, _} =
+             StatelessAuthoring.save(scope, mission, id, 1, [rename("Two")], nil,
+               publish_readiness: DashboardReadiness.check(scope.organization_id, mission)
+             )
 
-    assert {:ok, [restored, saved, created]} = StatelessAuthoring.versions(scope, mission, id)
+    assert {:ok, _restored} =
+             StatelessAuthoring.restore(scope, mission, id, 1, 2,
+               publish_readiness: DashboardReadiness.check(scope.organization_id, mission)
+             )
+
+    assert {:ok, [restored, saved, created]} = Versions.list(scope, mission, id)
     assert %{version: 3, kind: "revert", based_on_version: 1, current: true} = restored
     assert %{version: 2, kind: "save", current: false} = saved
     assert %{version: 1, kind: "create"} = created

@@ -9,11 +9,12 @@ defmodule Cadence.Dashboards.SourceResultAnnotation do
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
     DashboardResolveResult,
-    Placement,
     PlannedSourceRequest,
     SourceFacts,
     SourceFreshness
   }
+
+  alias Cadence.Management.Dashboards.Contracts.Placement
 
   @spec annotate_facts(
           SourceFacts.t(),

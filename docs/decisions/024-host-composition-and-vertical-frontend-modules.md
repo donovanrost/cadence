@@ -778,7 +778,7 @@ verification record; they are not a current list of missing workflows.
   remain a separate verification gate.
 
 - Dashboard authoring now has a frontend-delivery-independent domain command
-  boundary (`Cadence.Dashboards.Authoring`). Rename, section, widget, layout and
+  boundary (`Cadence.Management.Dashboards.Authoring`). Rename, section, widget, layout and
   current-draft publication commands require the document version the operator
   observed; a fresh server read cannot silently replace that precondition.
   Commands recheck scoped author permission, retain persistence's optimistic
@@ -877,7 +877,7 @@ verification record; they are not a current list of missing workflows.
   contracts, validation, contribution and tests. The existing creation URL uses
   `ops.page` and admits `mode` and `source_dashboard_id` as URL state.
   `Cadence.Reads.Dashboards.Creation` supplies authorized semantic context;
-  `Cadence.Dashboards.Creation` independently authorizes and persists a new
+  `Cadence.Management.Dashboards.Creation` independently authorizes and persists a new
   target-scoped document. Clone copies the fetched document only if its version
   matches the displayed source; import uses the existing document/export codec.
   Phoenix binds submission to its page token, route, source version and sequence.
@@ -903,7 +903,7 @@ verification record; they are not a current list of missing workflows.
   `Cadence.Reads.Dashboards.Directory` authorizes a semantic, versioned DTO with
   personal stars, active/archived filtering, description/tag search, actual
   widget-count/update-time sorting, and 50-row pagination. Filters are URL state.
-  Scoped commands live in `Cadence.Dashboards.DirectoryActions`; Phoenix binds
+  Scoped commands live in `Cadence.Management.Dashboards.DirectoryActions`; Phoenix binds
   effects to the authenticated page token, displayed row/version and sequence.
   Uncertain outcomes remain locked through read refresh. These are page-instance
   admission guards, not cross-session exactly-once or atomic lifecycle guarantees.

@@ -5,17 +5,17 @@ defmodule Cadence.Reads.Dashboards.ExecutionDiagnostics do
   Inspection runs the ordinary resolver at read time; it is not historical viewer
   evidence. Runtime dependencies are server-owned, never browser-supplied options.
   """
+  alias Cadence.Management.Dashboards
   alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
-    Document,
-    Documents,
     Resolution,
     ResolutionContext,
     RuntimeComposition
   }
 
+  alias Cadence.Management.Dashboards.Contracts.Document
   alias Cadence.Platform.Missions
   alias Cadence.Reads.Dashboards.ExecutionEvidence
 
@@ -57,7 +57,7 @@ defmodule Cadence.Reads.Dashboards.ExecutionDiagnostics do
     with :ok <- authorize(scope, mission, dashboard),
          {:ok,
           %Document{organization_id: ^org, mission_id: ^mission, dashboard_id: ^dashboard} =
-            document} <- Documents.fetch_for_mode(org, mission, dashboard, :view),
+            document} <- Dashboards.fetch_document_for_mode(org, mission, dashboard, :view),
          true <- length(document.placements) <= 1024 and length(document.sections) <= 64 do
       {:ok, document}
     else

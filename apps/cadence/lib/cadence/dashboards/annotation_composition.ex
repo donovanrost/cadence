@@ -8,7 +8,8 @@ defmodule Cadence.Dashboards.AnnotationComposition do
   across placements with different layer selections.
   """
 
-  alias Cadence.Dashboards.{Annotation, WidgetDef}
+  alias Cadence.Dashboards.Annotation
+  alias Cadence.Management.Dashboards.Contracts.WidgetDef
 
   @spec layer_ids(WidgetDef.t() | map() | nil) :: [binary()]
   def layer_ids(%WidgetDef{options: options}), do: layer_ids_from_options(options)

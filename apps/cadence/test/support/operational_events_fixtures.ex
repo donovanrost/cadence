@@ -10,12 +10,10 @@ defmodule Cadence.OperationalEventsFixtures do
     CapabilityInstance
   }
 
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-
-  alias Cadence.Dashboards.Contracts.OperationalEvents, as: DashboardEvents
   alias Cadence.Data.Runtime.Contracts.ObservableOperationalEvents
   alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents
   alias Cadence.Management.Catalog.Revision
+  alias Cadence.Management.Dashboards.Contracts.OperationalEvents, as: DashboardEvents
 
   alias Cadence.Data.Runtime.{
     TransportActionRequest,
@@ -27,6 +25,7 @@ defmodule Cadence.OperationalEventsFixtures do
   alias Cadence.DataSources.{SourceHealthEvent, SourceWatermarkEvent}
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Telemetry.PacketDefinition
 
   def transport_capability_record(

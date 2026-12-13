@@ -3,7 +3,7 @@ defmodule Cadence.Dashboards.PlannedSourceRequest do
   Logical source request planned by the dashboard engine.
   """
 
-  alias Cadence.Dashboards.{
+  alias Cadence.Management.Dashboards.Contracts.{
     DataContext,
     LimitContext,
     ScopeContext,

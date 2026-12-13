@@ -3,14 +3,8 @@ defmodule Cadence.Dashboards.Sources.Telemetry.PhysicalSampleRequestTest do
 
   import Cadence.Dashboards.SourceRegistryFixtures
 
-  alias Cadence.Dashboards.{
-    DataContext,
-    Engine,
-    PlannedSourceRequest,
-    ResolvedSourceBinding,
-    ScopeContext,
-    TimeContext
-  }
+  alias Cadence.Dashboards.{Engine, PlannedSourceRequest, ResolvedSourceBinding}
+  alias Cadence.Management.Dashboards.Contracts.{DataContext, ScopeContext, TimeContext}
 
   alias Cadence.Dashboards.Sources.Telemetry.PhysicalSampleRequest
   alias Cadence.Reads.Dashboards.{ExplorationQuery, ExplorationRequest}

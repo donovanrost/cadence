@@ -6,12 +6,15 @@ defmodule Cadence.Dashboards.WorkspaceSnapshotTest do
     AnnotationSpan,
     DashboardResolveRequest,
     DashboardResolveResult,
-    Document,
     Field,
     Frame,
-    Placement,
     PlacementFrames,
-    ResolveWarning,
+    ResolveWarning
+  }
+
+  alias Cadence.Management.Dashboards.Contracts.{
+    Document,
+    Placement,
     Section,
     WidgetDef,
     WidgetRegistry

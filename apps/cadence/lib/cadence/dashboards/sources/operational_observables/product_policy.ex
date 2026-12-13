@@ -7,7 +7,8 @@ defmodule Cadence.Dashboards.Sources.OperationalObservables.ProductPolicy do
   capability planning.
   """
 
-  alias Cadence.Dashboards.{OperationalObservable, PlannedSourceRequest, ResolveWarning}
+  alias Cadence.Dashboards.{PlannedSourceRequest, ResolveWarning}
+  alias Cadence.Management.Dashboards.Contracts.OperationalObservable
 
   @connection_observable_ids [
     "comms.transport.connection_state",

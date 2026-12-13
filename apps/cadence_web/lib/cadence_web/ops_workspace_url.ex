@@ -8,10 +8,10 @@ defmodule CadenceWeb.OpsWorkspaceURL do
   selection and drilldown require separate resource admission; until then they
   are rejected, never silently discarded.
 
-  Time bounds follow `Cadence.Dashboards.TimeRange`: `from=now-6h&to=now` is a
+  Time bounds follow `Cadence.Management.Dashboards.Contracts.TimeRange`: `from=now-6h&to=now` is a
   live sliding window, absolute ISO-8601 bounds are a frozen range.
   """
-  alias Cadence.Dashboards.TimeRange
+  alias Cadence.Management.Dashboards.Contracts.TimeRange
 
   @enums %{
     "time_mode" => ~w(live range archive),

@@ -1,11 +1,13 @@
 defmodule CadenceWeb.DashboardExplorationReadTest do
   use CadenceWeb.ConnCase, async: false
   alias Cadence.Contacts.ScheduledContact
-  alias Cadence.Dashboards.{DocumentCodec, Documents, ResolutionContext}
+  alias Cadence.Dashboards.ResolutionContext
   alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Management.Dashboards.{DocumentCodec, Documents}
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.Dashboards.{Exploration, ExplorationSampleSnapshot, Workspace}
+  alias CadenceWeb.Console.DashboardReadiness
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -187,7 +189,10 @@ defmodule CadenceWeb.DashboardExplorationReadTest do
     dashboard = dashboard(c)
 
     assert {:ok, _} =
-             Documents.publish(c.org, c.mission, dashboard.dashboard_id, 1, expected_version: 1)
+             Documents.publish(c.org, c.mission, dashboard.dashboard_id, 1,
+               expected_version: 1,
+               publish_readiness: DashboardReadiness.check(c.org, c.mission)
+             )
 
     for params <- [
           %{},
@@ -230,7 +235,10 @@ defmodule CadenceWeb.DashboardExplorationReadTest do
     assert {:error, :point_required} = Exploration.load(c.scope, c.mission, params, c.opts)
 
     assert {:ok, _} =
-             Documents.publish(c.org, c.mission, dashboard.dashboard_id, 1, expected_version: 1)
+             Documents.publish(c.org, c.mission, dashboard.dashboard_id, 1,
+               expected_version: 1,
+               publish_readiness: DashboardReadiness.check(c.org, c.mission)
+             )
 
     reference = %{id: dashboard.dashboard_id, name: dashboard.name}
     assert {:ok, ^reference} = Workspace.reference(c.scope, c.mission, dashboard.dashboard_id)
@@ -255,7 +263,10 @@ defmodule CadenceWeb.DashboardExplorationReadTest do
     dashboard = dashboard(c)
 
     assert {:ok, _} =
-             Documents.publish(c.org, c.mission, dashboard.dashboard_id, 1, expected_version: 1)
+             Documents.publish(c.org, c.mission, dashboard.dashboard_id, 1,
+               expected_version: 1,
+               publish_readiness: DashboardReadiness.check(c.org, c.mission)
+             )
 
     assert :ok = Documents.archive(c.org, c.mission, dashboard.dashboard_id, [])
     foreign_org = TestFixtures.persist_org!()
@@ -271,7 +282,9 @@ defmodule CadenceWeb.DashboardExplorationReadTest do
                  document.mission_id,
                  document.dashboard_id,
                  1,
-                 expected_version: 1
+                 expected_version: 1,
+                 publish_readiness:
+                   DashboardReadiness.check(document.organization_id, document.mission_id)
                )
     end
 
@@ -301,7 +314,10 @@ defmodule CadenceWeb.DashboardExplorationReadTest do
     dashboard = dashboard(c)
 
     assert {:ok, _} =
-             Documents.publish(c.org, c.mission, dashboard.dashboard_id, 1, expected_version: 1)
+             Documents.publish(c.org, c.mission, dashboard.dashboard_id, 1,
+               expected_version: 1,
+               publish_readiness: DashboardReadiness.check(c.org, c.mission)
+             )
 
     assert {:ok, _} = Workspace.reference(c.scope, c.mission, dashboard.dashboard_id)
 

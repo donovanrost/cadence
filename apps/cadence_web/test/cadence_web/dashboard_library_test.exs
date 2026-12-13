@@ -1,16 +1,11 @@
 defmodule CadenceWeb.DashboardLibraryTest do
   use CadenceWeb.ConnCase, async: false
+  alias Cadence.Management.Dashboards.Library, as: LibraryItems
   alias Cadence.Platform.Auth.Scope
+  alias CadenceWeb.Console.DashboardReadiness
 
-  alias Cadence.Dashboards.{
-    Document,
-    DocumentCodec,
-    Documents,
-    LibraryAuthoring,
-    LibraryInput,
-    Management,
-    WidgetDef
-  }
+  alias Cadence.Management.Dashboards.Contracts.{Document, LibraryInput, WidgetDef}
+  alias Cadence.Management.Dashboards.{DocumentCodec, Documents, LibraryAuthoring}
 
   alias Cadence.Reads.Dashboards.Library
   alias CadenceWeb.TestFixtures
@@ -82,7 +77,7 @@ defmodule CadenceWeb.DashboardLibraryTest do
   test "consumer and target pages are bounded and exclude foreign and archived documents", c do
     {:ok, item} = execute(c, "create_item", creation(c))
 
-    pin = %Cadence.Dashboards.Placement{
+    pin = %Cadence.Management.Dashboards.Contracts.Placement{
       placement_id: "pin",
       content_kind: :library,
       library_widget_id: item.item_id,
@@ -165,7 +160,7 @@ defmodule CadenceWeb.DashboardLibraryTest do
         c.mission.mission_id,
         c.document.dashboard_id,
         1,
-        []
+        publish_readiness: DashboardReadiness.check(c.org.organization_id, c.mission.mission_id)
       )
 
     input = %{
@@ -287,7 +282,10 @@ defmodule CadenceWeb.DashboardLibraryTest do
       assert {:error, _} = Library.load(scope, c.mission.mission_id)
 
       assert {:error, _} =
-               LibraryAuthoring.execute(scope, c.mission.mission_id, "create_item", creation(c))
+               LibraryAuthoring.execute(scope, c.mission.mission_id, "create_item", creation(c),
+                 publish_readiness:
+                   DashboardReadiness.check(scope.organization_id, c.mission.mission_id)
+               )
     end
 
     :ok =
@@ -301,8 +299,10 @@ defmodule CadenceWeb.DashboardLibraryTest do
                "expected_version" => 1
              })
 
-    assert length(Management.list_library_items(c.org.organization_id, c.mission.mission_id)) == 1
-    assert length(Management.list_library_versions(item.item_id)) == 1
+    assert length(LibraryItems.list_library_items(c.org.organization_id, c.mission.mission_id)) ==
+             1
+
+    assert length(LibraryItems.list_library_versions(item.item_id)) == 1
   end
 
   test "JSON limits contain excessive nesting and field counts before domain normalization", c do
@@ -350,5 +350,8 @@ defmodule CadenceWeb.DashboardLibraryTest do
     }
 
   defp execute(c, event, input),
-    do: LibraryAuthoring.execute(c.scope, c.mission.mission_id, event, input)
+    do:
+      LibraryAuthoring.execute(c.scope, c.mission.mission_id, event, input,
+        publish_readiness: DashboardReadiness.check(c.scope.organization_id, c.mission.mission_id)
+      )
 end

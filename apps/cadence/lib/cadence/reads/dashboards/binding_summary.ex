@@ -14,7 +14,8 @@ defmodule Cadence.Reads.Dashboards.BindingSummary do
   placements count as bound by scope like any other widget.
   """
 
-  alias Cadence.Dashboards.{Document, Documents, Placement, WidgetDef}
+  alias Cadence.Management.Dashboards
+  alias Cadence.Management.Dashboards.Contracts.{Document, Placement, WidgetDef}
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
   @fleet_widgets ~w(cadence.constellation_health constellation_health)
@@ -59,12 +60,12 @@ defmodule Cadence.Reads.Dashboards.BindingSummary do
 
   # The current version; an archived dashboard's latest.
   defp document(org, mission, id) do
-    case Documents.fetch_published(org, mission, id) do
+    case Dashboards.fetch_published_document(org, mission, id) do
       {:ok, %Document{} = document} ->
         document
 
       _not_current ->
-        case Documents.fetch(org, mission, id) do
+        case Dashboards.fetch_document(org, mission, id) do
           {:ok, %Document{} = document} -> document
           _missing -> nil
         end

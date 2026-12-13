@@ -10,7 +10,7 @@ defmodule CadenceWeb.Console.DashboardShowRequestCostTest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Dashboards.{DocumentCodec, Documents}
+  alias Cadence.Management.Dashboards.{DocumentCodec, Documents}
   alias Cadence.Management.DataSources
   alias CadenceWeb.TestFixtures
 

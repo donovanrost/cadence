@@ -1,6 +1,7 @@
 defmodule Cadence.Dashboards.RuntimeFactConsumer do
   @moduledoc """
-  Dashboard-owned consumer for committed domain facts that affect runtime data.
+  Dashboard-owned consumer for committed domain facts that affect runtime data, among them the
+  version-changed fact Management publishes when a dashboard's current version moves.
 
   Producers publish facts through their own public boundary. This consumer is
   solely responsible for translating those facts into dashboard cache and
@@ -12,6 +13,7 @@ defmodule Cadence.Dashboards.RuntimeFactConsumer do
   alias Cadence.Contacts.{RealizedContact, ScheduledContact}
   alias Cadence.Management.Catalog.Facts
   alias Cadence.Management.Catalog.Revision
+  alias Cadence.Management.Dashboards.Contracts.Facts, as: DashboardFacts
 
   alias Cadence.DataSources.{DataSourceEvent, SourceHealthEvent, SourceWatermarkEvent}
   alias Cadence.Flight.DataSources.DataBindingEvent
@@ -42,6 +44,7 @@ defmodule Cadence.Dashboards.RuntimeFactConsumer do
     :ok = Cadence.Data.SourceWatermarks.Facts.subscribe(event_bus, self())
     :ok = Cadence.Data.Limits.Facts.subscribe(event_bus, self())
     :ok = Cadence.Data.Telemetry.Facts.subscribe(event_bus, self())
+    :ok = DashboardFacts.subscribe(event_bus, self())
 
     {:ok,
      %{
@@ -65,6 +68,10 @@ defmodule Cadence.Dashboards.RuntimeFactConsumer do
   defp maybe_consume(fact, state) do
     if enabled?(state), do: consume(fact, state)
     :ok
+  end
+
+  defp consume({:dashboard_version_changed, filters}, state) when is_map(filters) do
+    RuntimeInvalidation.dashboard_version_changed(filters, invalidation_opts(state))
   end
 
   defp consume(%Revision{} = revision, state) do

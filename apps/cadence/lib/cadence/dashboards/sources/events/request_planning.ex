@@ -1,13 +1,8 @@
 defmodule Cadence.Dashboards.Sources.Events.RequestPlanning do
   @moduledoc false
 
-  alias Cadence.Dashboards.{
-    DataContext,
-    DataLinks,
-    PlannedSourceRequest,
-    ResolveWarning,
-    ScopeContext
-  }
+  alias Cadence.Dashboards.{DataLinks, PlannedSourceRequest, ResolveWarning}
+  alias Cadence.Management.Dashboards.Contracts.{DataContext, ScopeContext}
 
   alias Cadence.DataSources.SourceCapabilities
 

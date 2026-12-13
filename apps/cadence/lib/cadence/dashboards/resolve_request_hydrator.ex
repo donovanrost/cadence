@@ -6,13 +6,9 @@ defmodule Cadence.Dashboards.ResolveRequestHydrator do
   Planning consumes the resulting `HydratedResolveRequest` and does not perform
   this persistence step itself.
   """
-
-  alias Cadence.Dashboards.{
-    DashboardResolveRequest,
-    Document,
-    HydratedResolveRequest,
-    Management
-  }
+  alias Cadence.Dashboards.{DashboardResolveRequest, HydratedResolveRequest}
+  alias Cadence.Management.Dashboards
+  alias Cadence.Management.Dashboards.Contracts.Document
 
   @spec hydrate(DashboardResolveRequest.t()) :: HydratedResolveRequest.t()
   def hydrate(%DashboardResolveRequest{} = request) do
@@ -24,7 +20,7 @@ defmodule Cadence.Dashboards.ResolveRequestHydrator do
   end
 
   defp hydrate_document(%DashboardResolveRequest{document: %Document{} = document} = request) do
-    %DashboardResolveRequest{request | document: Management.resolve_document(document)}
+    %DashboardResolveRequest{request | document: Dashboards.resolve_library_placements(document)}
   end
 
   defp hydrate_document(%DashboardResolveRequest{} = request), do: request

@@ -1,7 +1,9 @@
 defmodule Cadence.Dev.SreObservabilityDemo do
-  alias Cadence.Dashboards.DocumentCodec
-  alias Cadence.Dashboards.Documents
+  alias Cadence.Dashboards.PublishReadiness
   alias Cadence.Data.Runtime
+  alias Cadence.Management.Dashboards.DocumentCodec
+  alias Cadence.Management.Dashboards.Documents
+  alias Cadence.Management.Dashboards.{Library, Playlists, Sharing}
   alias Cadence.Management.Governance
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.SpacecraftStore
@@ -18,11 +20,11 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact, ScheduledContact}
   alias Cadence.Control.MissionRuntimeReconciler
   alias Cadence.Control.Missions, as: ControlMissions
-  alias Cadence.Dashboards.{Document, Management, Placement, Section, WidgetDef}
   alias Cadence.Data.Limits.Event, as: LimitEvent
   alias Cadence.Data.Limits.Store, as: LimitStore
   alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Data.Telemetry.Profiler
+  alias Cadence.Management.Dashboards.Contracts.{Document, Placement, Section, WidgetDef}
   alias Cadence.Management.DataSources
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Accounts.OrganizationMembership
@@ -614,7 +616,9 @@ defmodule Cadence.Dev.SreObservabilityDemo do
              ids.mission_id,
              document.dashboard_id,
              Document.version(document),
-             published_by: demo_actor()
+             published_by: demo_actor(),
+             publish_readiness:
+               &PublishReadiness.validate(ids.organization_id, ids.mission_id, &1)
            ) do
         {:ok, _version} -> {:cont, :ok}
         {:error, reason} -> {:halt, {:error, {:dashboard_publish_failed, reason}}}
@@ -796,7 +800,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
       |> WidgetDef.to_map()
 
     with {:ok, share} <-
-           Management.create_share(
+           Sharing.create_share(
              ids.organization_id,
              ids.mission_id,
              dashboards.overview.dashboard_id,
@@ -805,7 +809,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
              expires_in_hours: 24
            ),
          {:ok, snapshot} <-
-           Management.create_snapshot(
+           Sharing.create_snapshot(
              ids.organization_id,
              ids.mission_id,
              dashboards.investigation,
@@ -813,7 +817,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
              created_by: demo_actor()
            ),
          {:ok, library_item} <-
-           Management.create_library_item(
+           Library.create_library_item(
              ids.organization_id,
              ids.mission_id,
              %{
@@ -825,7 +829,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
              created_by: demo_actor()
            ),
          {:ok, playlist} <-
-           Management.create_playlist(
+           Playlists.create_playlist(
              ids.organization_id,
              ids.mission_id,
              %{
@@ -842,7 +846,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
            ),
          {:ok, artifact} <- DocumentCodec.encode_bundle(dashboards.overview),
          {:ok, deployment} <-
-           Management.record_deployment(
+           Sharing.record_deployment(
              ids.organization_id,
              ids.mission_id,
              dashboards.overview,

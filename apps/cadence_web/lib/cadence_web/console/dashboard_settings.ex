@@ -8,10 +8,11 @@ defmodule CadenceWeb.Console.DashboardSettings do
   hours, and `expected_version` alone (the lock revision stays server-side).
   """
 
-  alias Cadence.Dashboards.{SettingsAuthoring, Snapshots}
+  alias Cadence.Management.Dashboards
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
   alias Cadence.Reads.Dashboards.Settings
+  alias CadenceWeb.Console.DashboardReadiness
   alias CadenceWeb.Console.DashboardSettingsDefaults, as: Defaults
 
   @limits %{name: 120, description: 500, tags: 32, tag: 64}
@@ -63,7 +64,14 @@ defmodule CadenceWeb.Console.DashboardSettings do
           "expected_revision" => settings.revision
         })
 
-      case SettingsAuthoring.execute(scope, mission, dashboard, "save_settings", input) do
+      case Dashboards.run_settings_command(
+             scope,
+             mission,
+             dashboard,
+             "save_settings",
+             input,
+             readiness(scope, mission)
+           ) do
         {:ok, receipt} -> {:ok, %{version: receipt.document_version}}
         error -> error
       end
@@ -76,12 +84,19 @@ defmodule CadenceWeb.Console.DashboardSettings do
          {:ok, hours} <- hours(body["expires_at"]),
          {:ok, revision} <- revision(scope, mission, dashboard),
          {:ok, receipt} <-
-           SettingsAuthoring.execute(scope, mission, dashboard, "create_share", %{
-             "data_visibility" => visibility,
-             "expires_in_hours" => hours,
-             "expected_version" => revision.version,
-             "expected_revision" => revision.revision
-           }) do
+           Dashboards.run_settings_command(
+             scope,
+             mission,
+             dashboard,
+             "create_share",
+             %{
+               "data_visibility" => visibility,
+               "expires_in_hours" => hours,
+               "expected_version" => revision.version,
+               "expected_revision" => revision.revision
+             },
+             readiness(scope, mission)
+           ) do
       row(scope, mission, dashboard, :shares, receipt.resource_id)
     end
   end
@@ -89,11 +104,18 @@ defmodule CadenceWeb.Console.DashboardSettings do
   def revoke_share(scope, mission, dashboard, share_id) do
     with {:ok, revision} <- revision(scope, mission, dashboard),
          {:ok, _receipt} <-
-           SettingsAuthoring.execute(scope, mission, dashboard, "revoke_share", %{
-             "share_id" => share_id,
-             "expected_version" => revision.version,
-             "expected_revision" => revision.revision
-           }) do
+           Dashboards.run_settings_command(
+             scope,
+             mission,
+             dashboard,
+             "revoke_share",
+             %{
+               "share_id" => share_id,
+               "expected_version" => revision.version,
+               "expected_revision" => revision.revision
+             },
+             readiness(scope, mission)
+           ) do
       row(scope, mission, dashboard, :shares, share_id)
     end
   end
@@ -102,7 +124,7 @@ defmodule CadenceWeb.Console.DashboardSettings do
   def create_snapshot(scope, mission, dashboard, body) do
     with {:ok, visibility} <- visibility(body["data_visibility"]),
          {:ok, snapshot} <-
-           Snapshots.create(scope, mission, dashboard, %{
+           Dashboards.create_snapshot(scope, mission, dashboard, %{
              "data_visibility" => visibility,
              "runtime" => body["runtime"]
            }) do
@@ -111,7 +133,7 @@ defmodule CadenceWeb.Console.DashboardSettings do
   end
 
   def delete_snapshot(scope, mission, snapshot_id),
-    do: Snapshots.delete(scope, mission, snapshot_id)
+    do: Dashboards.delete_snapshot(scope, mission, snapshot_id)
 
   defp read(scope, mission, dashboard, query) do
     case Settings.load(scope, mission, dashboard, query) do
@@ -259,4 +281,6 @@ defmodule CadenceWeb.Console.DashboardSettings do
     seconds = DateTime.diff(at, DateTime.utc_now())
     if seconds <= 0, do: 0, else: div(seconds + 3599, 3600)
   end
+
+  defp readiness(scope, mission), do: DashboardReadiness.opts(scope.organization_id, mission)
 end

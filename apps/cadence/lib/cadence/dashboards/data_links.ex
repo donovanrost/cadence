@@ -8,8 +8,9 @@ defmodule Cadence.Dashboards.DataLinks do
   """
 
   import Cadence.Platform.Params, only: [maybe_put: 3]
-  alias Cadence.Dashboards.{DataContext, DataLink, EvidenceRef, PlannedSourceRequest}
+  alias Cadence.Dashboards.{DataLink, EvidenceRef, PlannedSourceRequest}
   alias Cadence.Dashboards.DataLinks.EvidenceRefs
+  alias Cadence.Management.Dashboards.Contracts.DataContext
 
   @spec request_context(PlannedSourceRequest.t(), binary() | nil, keyword()) :: map()
   def request_context(%PlannedSourceRequest{} = request, observable_id \\ nil, opts \\ []) do

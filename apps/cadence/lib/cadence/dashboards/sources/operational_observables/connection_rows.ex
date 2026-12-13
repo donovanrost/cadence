@@ -7,7 +7,8 @@ defmodule Cadence.Dashboards.Sources.OperationalObservables.ConnectionRows do
   contract consumed by connection frames.
   """
 
-  alias Cadence.Dashboards.{PlannedSourceRequest, ScopeContext}
+  alias Cadence.Dashboards.PlannedSourceRequest
+  alias Cadence.Management.Dashboards.Contracts.ScopeContext
 
   @connection_states [:connected, :connecting, :degraded, :disconnected, :unknown]
 

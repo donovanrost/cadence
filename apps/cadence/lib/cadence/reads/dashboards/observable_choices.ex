@@ -1,11 +1,12 @@
 defmodule Cadence.Reads.Dashboards.ObservableChoices do
   @moduledoc "Authorized, bounded observable choices for the displayed dashboard draft."
-  alias Cadence.Dashboards.{
-    Authoring,
+
+  alias Cadence.Management.Dashboards
+
+  alias Cadence.Management.Dashboards.Contracts.{
     AuthoringInput,
     AuthoringWidget,
     Document,
-    Documents,
     OperationalObservable
   }
 
@@ -14,11 +15,11 @@ defmodule Cadence.Reads.Dashboards.ObservableChoices do
   @limit 50
 
   def search(scope, mission, dashboard, input) do
-    with :ok <- Authoring.authorize(scope, mission),
+    with :ok <- Dashboards.authorize_authoring(scope, mission),
          true <- AuthoringInput.id?(dashboard),
          {:ok, query, fields, version} <- admit(input),
          {:ok, document} <-
-           Documents.fetch_for_mode(scope.organization_id, mission, dashboard, :edit),
+           Dashboards.fetch_document_for_mode(scope.organization_id, mission, dashboard, :edit),
          true <-
            document.organization_id == scope.organization_id and
              document.mission_id == mission and document.dashboard_id == dashboard,

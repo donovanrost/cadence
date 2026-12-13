@@ -4,8 +4,8 @@ defmodule Cadence.Reads.EventLog.Context do
   people, dashboards and stations only when the page's entries mention them.
   """
 
-  alias Cadence.Dashboards.DocumentStore
   alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.Dashboards
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.ActorRef
   alias Cadence.Platform.Accounts.MemberNames
@@ -26,7 +26,7 @@ defmodule Cadence.Reads.EventLog.Context do
       if Enum.any?(entries, &String.starts_with?(to_string(&1.kind), "dashboard_")),
         do:
           organization_id
-          |> DocumentStore.list_dashboard_summaries(mission_id)
+          |> Dashboards.list_summaries(mission_id)
           |> Map.new(&{&1.dashboard_id, &1.name}),
         else: %{}
 

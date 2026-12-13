@@ -1,15 +1,12 @@
 defmodule CadenceWeb.DashboardWorkspaceReadTest do
   use CadenceWeb.ConnCase, async: false
+  alias Cadence.Management.Dashboards.Library
   alias Cadence.Platform.Auth.Scope
+  alias CadenceWeb.Console.DashboardReadiness
 
-  alias Cadence.Dashboards.{
-    DocumentCodec,
-    Documents,
-    Management,
-    Placement,
-    ResolutionContext,
-    WidgetDef
-  }
+  alias Cadence.Dashboards.ResolutionContext
+  alias Cadence.Management.Dashboards.Contracts.{Placement, WidgetDef}
+  alias Cadence.Management.Dashboards.{DocumentCodec, Documents}
 
   alias Cadence.Data.Telemetry.Sample
   alias Cadence.Reads.Dashboards.Workspace
@@ -111,7 +108,10 @@ defmodule CadenceWeb.DashboardWorkspaceReadTest do
     assert mission == c.mission.mission_id
 
     assert {:ok, _} =
-             Documents.publish(org, mission, c.document.dashboard_id, 1, expected_version: 1)
+             Documents.publish(org, mission, c.document.dashboard_id, 1,
+               expected_version: 1,
+               publish_readiness: DashboardReadiness.check(org, mission)
+             )
 
     assert {:ok, view} = load(c, :view)
     assert view.document_mode == "published"
@@ -131,7 +131,12 @@ defmodule CadenceWeb.DashboardWorkspaceReadTest do
     org = c.org.organization_id
     mission = c.mission.mission_id
     id = c.document.dashboard_id
-    assert {:ok, _} = Documents.publish(org, mission, id, 1, expected_version: 1)
+
+    assert {:ok, _} =
+             Documents.publish(org, mission, id, 1,
+               expected_version: 1,
+               publish_readiness: DashboardReadiness.check(org, mission)
+             )
 
     assert {:ok, _} =
              Documents.update(org, mission, id, %{c.document | name: "Draft only"},
@@ -191,7 +196,7 @@ defmodule CadenceWeb.DashboardWorkspaceReadTest do
     [source] = c.document.placements
 
     assert {:ok, item} =
-             Management.create_library_item(c.org.organization_id, c.mission.mission_id, %{
+             Library.create_library_item(c.org.organization_id, c.mission.mission_id, %{
                name: "Library voltage",
                widget_definition: WidgetDef.to_map(source.widget_def)
              })

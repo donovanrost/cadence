@@ -5,16 +5,19 @@ defmodule Cadence.Dashboards.EngineTest do
 
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
-    DataContext,
-    Document,
     Engine,
     Frame,
     HydratedResolveRequest,
-    LimitContext,
-    Placement,
     ResolveWarning,
     RuntimeCache,
-    RuntimeCacheKey,
+    RuntimeCacheKey
+  }
+
+  alias Cadence.Management.Dashboards.Contracts.{
+    DataContext,
+    Document,
+    LimitContext,
+    Placement,
     WidgetDef
   }
 
@@ -146,12 +149,15 @@ defmodule Cadence.Dashboards.EngineTest do
 
     request = request_by_source(result.planned_source_requests, :telemetry)
 
-    assert %Cadence.Dashboards.TimeContext{mode: "live", axis: "generation_time"} =
+    assert %Cadence.Management.Dashboards.Contracts.TimeContext{
+             mode: "live",
+             axis: "generation_time"
+           } =
              request.time_context
 
     assert request.time_context.range == %{kind: "relative", duration_ms: 1_800_000}
 
-    assert %Cadence.Dashboards.ScopeContext{
+    assert %Cadence.Management.Dashboards.Contracts.ScopeContext{
              primary: %{kind: "spacecraft", mode: "context", ids: []}
            } = request.scope_context
 

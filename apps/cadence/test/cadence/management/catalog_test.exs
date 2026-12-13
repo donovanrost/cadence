@@ -14,7 +14,6 @@ defmodule Cadence.Management.CatalogTest do
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
     DashboardResolveResult,
-    Document,
     Frame,
     PlannedSourceRequest,
     RuntimeCache,
@@ -22,6 +21,8 @@ defmodule Cadence.Management.CatalogTest do
     RuntimeFactConsumer,
     SourceResult
   }
+
+  alias Cadence.Management.Dashboards.Contracts.Document
 
   alias Cadence.DataSources.SourceWatermark
 

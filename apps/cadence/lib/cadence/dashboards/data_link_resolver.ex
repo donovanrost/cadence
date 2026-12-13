@@ -8,13 +8,7 @@ defmodule Cadence.Dashboards.DataLinkResolver do
 
   import Cadence.Dashboards.DataLinkResolver.Support
 
-  alias Cadence.Dashboards.{
-    DataLink,
-    DataLinkInspector,
-    Lifecycle,
-    LifecycleEvent
-  }
-
+  alias Cadence.Dashboards.{DataLink, DataLinkInspector}
   alias Cadence.Dashboards.DataLinkResolver.CommandTargets
   alias Cadence.Dashboards.DataLinkResolver.EventTargets
   alias Cadence.Dashboards.DataLinkResolver.LimitTargets
@@ -23,6 +17,8 @@ defmodule Cadence.Dashboards.DataLinkResolver do
   alias Cadence.Dashboards.DataLinkResolver.TransportRuntimeTargets
   alias Cadence.Data.IngressArchive
   alias Cadence.Data.Limits
+  alias Cadence.Management.Dashboards
+  alias Cadence.Management.Dashboards.Contracts.LifecycleEvent
   alias Cadence.Reads.PointCatalog
   alias Cadence.Reads.Telemetry, as: TelemetryReads
 
@@ -344,7 +340,7 @@ defmodule Cadence.Dashboards.DataLinkResolver do
   end
 
   defp resolve_dashboard_lifecycle_event(%DataLink{} = link, organization_id, mission_id) do
-    case Lifecycle.fetch_event(organization_id, mission_id, link.target_id) do
+    case Dashboards.fetch_lifecycle_event(organization_id, mission_id, link.target_id) do
       {:ok, %LifecycleEvent{} = event} ->
         {:ok,
          inspector(

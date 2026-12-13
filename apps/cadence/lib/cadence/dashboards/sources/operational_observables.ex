@@ -7,14 +7,14 @@ defmodule Cadence.Dashboards.Sources.OperationalObservables do
   """
 
   alias Cadence.Dashboards.{
-    DataContext,
     Frame,
-    OperationalObservable,
     PlannedSourceRequest,
     ResolveWarning,
     SourceFacts,
     SourceResult
   }
+
+  alias Cadence.Management.Dashboards.Contracts.{DataContext, OperationalObservable}
 
   alias Cadence.DataSources.SourceCapabilities
 

@@ -6,14 +6,10 @@ defmodule CadenceWeb.DashboardPlaylistsTest do
   `PlaylistAuthoring` and its own reads.
   """
   use CadenceWeb.ConnCase, async: false
+  alias Cadence.Management.Dashboards.Playlists
   alias Cadence.Platform.Auth.Scope
 
-  alias Cadence.Dashboards.{
-    DocumentCodec,
-    Documents,
-    Management,
-    PlaylistAuthoring
-  }
+  alias Cadence.Management.Dashboards.{DocumentCodec, Documents, PlaylistAuthoring}
 
   alias CadenceWeb.TestFixtures
 
@@ -61,7 +57,7 @@ defmodule CadenceWeb.DashboardPlaylistsTest do
     assert receipt.count == 3
 
     assert {:ok, playlist} =
-             Management.fetch_playlist(c.org.organization_id, c.mission.mission_id, receipt.id)
+             Playlists.fetch_playlist(c.org.organization_id, c.mission.mission_id, receipt.id)
 
     assert playlist.dashboard_ids == ids
     assert playlist.created_by == c.user.user_id
@@ -93,7 +89,7 @@ defmodule CadenceWeb.DashboardPlaylistsTest do
     assert {:error, :invalid_dashboard} = create(c, %{"dashboard_ids" => [foreign.dashboard_id]})
     :ok = Documents.archive(c.org.organization_id, c.mission.mission_id, c.first.dashboard_id, [])
     assert {:error, :invalid_dashboard} = create(c)
-    assert Management.list_playlists(c.org.organization_id, c.mission.mission_id) == []
+    assert Playlists.list_playlists(c.org.organization_id, c.mission.mission_id) == []
 
     assert {:error, :forbidden} =
              PlaylistAuthoring.create(

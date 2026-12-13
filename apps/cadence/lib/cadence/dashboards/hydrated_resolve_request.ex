@@ -8,7 +8,8 @@ defmodule Cadence.Dashboards.HydratedResolveRequest do
   `Cadence.Dashboards.ResolveRequestHydrator`.
   """
 
-  alias Cadence.Dashboards.{DashboardResolveRequest, Document, Placement, WidgetDef}
+  alias Cadence.Dashboards.DashboardResolveRequest
+  alias Cadence.Management.Dashboards.Contracts.{Document, Placement, WidgetDef}
 
   @enforce_keys [:request]
   defstruct [:request]

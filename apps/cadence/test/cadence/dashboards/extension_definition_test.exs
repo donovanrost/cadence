@@ -1,8 +1,8 @@
 defmodule Cadence.Dashboards.ExtensionDefinitionTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Dashboards.{WidgetRegistry, WidgetType}
   alias Cadence.ExtensionCatalog
+  alias Cadence.Management.Dashboards.Contracts.{WidgetRegistry, WidgetType}
 
   alias Cadence.Flight.DataSources.AdapterRegistry
 

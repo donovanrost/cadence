@@ -1,7 +1,8 @@
 defmodule Cadence.Dashboards.SourceSelectionPlanningTest do
   use Cadence.UnitCase, async: true
   import Cadence.Dashboards.EngineFixtures
-  alias Cadence.Dashboards.{DashboardResolveRequest, DataContext, Engine}
+  alias Cadence.Dashboards.{DashboardResolveRequest, Engine}
+  alias Cadence.Management.Dashboards.Contracts.DataContext
   alias Cadence.Reads.DataSources
 
   test "primary requests retain explicit source identity without imposing it on overlays" do

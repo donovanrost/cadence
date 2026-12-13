@@ -3,7 +3,8 @@ defmodule Cadence.Dashboards.Sources.Events.Reads do
 
   import Cadence.Dashboards.Sources.Events.RequestPlanning
 
-  alias Cadence.Dashboards.{PlannedSourceRequest, ScopeContext}
+  alias Cadence.Dashboards.PlannedSourceRequest
+  alias Cadence.Management.Dashboards.Contracts.ScopeContext
   alias Cadence.Reads.OperationalEvidence
 
   @type scheduled_contacts_fun :: (binary() | nil, binary(), keyword() -> [struct()])

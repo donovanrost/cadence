@@ -5,9 +5,10 @@ defmodule CadenceWeb.Console.DashboardSharingAPITest do
 
   import Ecto.Query
 
-  alias Cadence.Dashboards.StatelessAuthoring
+  alias Cadence.Management.Dashboards.StatelessAuthoring
   alias Cadence.Platform.Accounts.OrganizationMembershipRow
   alias Cadence.Platform.Repo
+  alias CadenceWeb.Console.DashboardReadiness
   alias CadenceWeb.TestFixtures
 
   setup do: authoring_draft_setup()
@@ -134,7 +135,9 @@ defmodule CadenceWeb.Console.DashboardSharingAPITest do
                c.document.dashboard_id,
                1,
                [rename],
-               nil
+               nil,
+               publish_readiness:
+                 DashboardReadiness.check(c.scope.organization_id, c.mission.mission_id)
              )
 
     share =
@@ -191,7 +194,9 @@ defmodule CadenceWeb.Console.DashboardSharingAPITest do
                c.document.dashboard_id,
                1,
                [rename],
-               nil
+               nil,
+               publish_readiness:
+                 DashboardReadiness.check(c.scope.organization_id, c.mission.mission_id)
              )
 
     share =

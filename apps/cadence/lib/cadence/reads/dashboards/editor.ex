@@ -1,12 +1,16 @@
 defmodule Cadence.Reads.Dashboards.Editor do
   @moduledoc "The editable outline of a dashboard document, without frontend presentation."
-  alias Cadence.Dashboards.{
+  import Ecto.Query
+
+  alias Cadence.Management.Dashboards.Contracts.{
     AuthoringDefaults,
     AuthoringInput,
     AuthoringWidget,
-    Document,
-    LibraryLifecycle
+    Document
   }
+
+  alias Cadence.Management.Dashboards.DashboardLibraryItem
+  alias Cadence.Platform.Repo
 
   @doc "Editable outline of a server-held document, without resolving a preview."
   def outline(%Document{} = document), do: document |> project(nil) |> Map.delete(:preview)
@@ -49,7 +53,25 @@ defmodule Cadence.Reads.Dashboards.Editor do
           uniq: true,
           do: id
 
-    LibraryLifecycle.placed_items(document.organization_id, document.mission_id, ids)
+    placed_items(document.organization_id, document.mission_id, ids)
+  end
+
+  # The items a document places, in one query: `%{item_id => %{name, retired}}`. `retired` is true
+  # exactly when a save would be refused: the item is retired or gone (a gone id has no name).
+  defp placed_items(_organization_id, _mission_id, []), do: %{}
+
+  defp placed_items(organization_id, mission_id, ids) do
+    found =
+      from(i in DashboardLibraryItem,
+        where:
+          i.organization_id == ^organization_id and i.mission_id == ^mission_id and
+            i.dashboard_library_item_id in ^ids,
+        select: {i.dashboard_library_item_id, %{name: i.name, retired: not is_nil(i.retired_at)}}
+      )
+      |> Repo.all()
+      |> Map.new()
+
+    Map.new(ids, &{&1, Map.get(found, &1, %{name: nil, retired: true})})
   end
 
   defp placement(document, placement, library) do

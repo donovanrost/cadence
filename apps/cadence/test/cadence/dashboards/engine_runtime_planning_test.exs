@@ -3,15 +3,8 @@ defmodule Cadence.Dashboards.EngineRuntimePlanningTest do
 
   import Cadence.Dashboards.EngineFixtures
 
-  alias Cadence.Dashboards.{
-    DashboardResolveRequest,
-    DataContext,
-    Document,
-    Engine,
-    LimitContext,
-    Placement,
-    ResolveWarning
-  }
+  alias Cadence.Dashboards.{DashboardResolveRequest, Engine, ResolveWarning}
+  alias Cadence.Management.Dashboards.Contracts.{DataContext, Document, LimitContext, Placement}
 
   alias Cadence.Management.DataSources
 

@@ -3,16 +3,15 @@ defmodule Cadence.Dashboards.LimitSelectedClockAuditTest do
 
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
-    DataContext,
-    Document,
     Field,
     Frame,
     LimitSelectedClockAudit,
     PlannedSourceRequest,
     ResolveWarning,
-    SourceResult,
-    TimeContext
+    SourceResult
   }
+
+  alias Cadence.Management.Dashboards.Contracts.{DataContext, Document, TimeContext}
 
   alias Cadence.Platform.OperationalEvents
 

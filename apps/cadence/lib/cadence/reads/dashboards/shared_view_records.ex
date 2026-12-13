@@ -5,7 +5,7 @@ defmodule Cadence.Reads.Dashboards.SharedViewRecords do
   link that stopped working can say what happened instead of a bare not-found.
   """
 
-  alias Cadence.Dashboards.{DashboardShare, DashboardSnapshot}
+  alias Cadence.Management.Dashboards.Contracts.{DashboardShare, DashboardSnapshot}
   alias Cadence.Platform.Repo
   alias Cadence.Reads.Dashboards.Authors
 

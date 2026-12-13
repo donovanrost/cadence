@@ -2,7 +2,7 @@ defmodule Cadence.Reads.Dashboards.DashboardPage do
   @moduledoc """
   Authorized read model for the Ops dashboard page.
 
-  Every save makes a new current version (`Cadence.Dashboards.CurrentVersions`),
+  Every save makes a new current version (`Cadence.Management.Dashboards.CurrentVersions`),
   so everyone sees the same dashboard. A legacy dashboard that was never made
   current is shown to authors from its latest version and reported unavailable
   to everyone else.
@@ -10,7 +10,8 @@ defmodule Cadence.Reads.Dashboards.DashboardPage do
   The runtime spacecraft scope comes from the browser, so it is admitted only
   when it names a spacecraft of this mission.
   """
-  alias Cadence.Dashboards.{DashboardSummary, Documents}
+  alias Cadence.Management.Dashboards
+  alias Cadence.Management.Dashboards.Contracts.DashboardSummary
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Reads.Dashboards.Workspace
@@ -29,7 +30,7 @@ defmodule Cadence.Reads.Dashboards.DashboardPage do
   def load(%Scope{} = scope, mission, dashboard, runtime) when is_map(runtime) do
     with {:ok, options} <- scope_options(scope, mission, runtime),
          {:ok, author, snapshot} <- snapshot(scope, mission, dashboard, runtime),
-         {:ok, summary} <- Documents.fetch_summary(scope.organization_id, mission, dashboard) do
+         {:ok, summary} <- Dashboards.fetch_summary(scope.organization_id, mission, dashboard) do
       {:ok,
        %{
          version: 2,

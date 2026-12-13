@@ -11,11 +11,11 @@ defmodule Cadence.Dashboards.PublishReadiness do
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
     DashboardResolveResult,
-    Document,
     Engine,
-    ResolveWarning,
-    ValidationResult
+    ResolveWarning
   }
+
+  alias Cadence.Management.Dashboards.Contracts.{Document, ValidationResult}
 
   alias Cadence.Reads.DataSources
 

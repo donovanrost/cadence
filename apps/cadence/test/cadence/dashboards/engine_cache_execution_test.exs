@@ -5,7 +5,8 @@ defmodule Cadence.Dashboards.EngineCacheExecutionTest do
 
   import Cadence.Dashboards.EngineFixtures
 
-  alias Cadence.Dashboards.{Document, Engine, Frame, RuntimeCache, SourceCircuitBreaker}
+  alias Cadence.Dashboards.{Engine, Frame, RuntimeCache, SourceCircuitBreaker}
+  alias Cadence.Management.Dashboards.Contracts.Document
 
   alias Cadence.Management.DataSources
 

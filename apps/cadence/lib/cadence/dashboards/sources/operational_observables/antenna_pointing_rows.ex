@@ -3,7 +3,8 @@ defmodule Cadence.Dashboards.Sources.OperationalObservables.AntennaPointingRows 
   Materializes latest and historical ground-station antenna-pointing rows.
   """
 
-  alias Cadence.Dashboards.{PlannedSourceRequest, ScopeContext}
+  alias Cadence.Dashboards.PlannedSourceRequest
+  alias Cadence.Management.Dashboards.Contracts.ScopeContext
 
   @antenna_pointing_states [:idle, :slewing, :acquiring, :tracking, :stowed, :degraded, :unknown]
 

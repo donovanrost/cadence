@@ -4,22 +4,25 @@ defmodule Cadence.Dashboards.DocumentStoreFixtures do
   import ExUnit.Assertions
   import ExUnit.Callbacks, only: [on_exit: 1]
 
-  alias Cadence.Dashboards.DocumentCodec
+  alias Cadence.Management.Dashboards.DocumentCodec
 
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
-    Document,
     Engine,
+    PublishReadinessPayload,
     RuntimeCache,
     RuntimeInvalidation
   }
+
+  alias Cadence.Management.Dashboards.Contracts.{Document, ValidationResult}
+  alias Cadence.Management.Dashboards.DocumentStore
 
   alias Cadence.Management.DataSources
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  alias Cadence.Dashboards.DocumentStore.DashboardRow, as: OpsDashboardRow
-  alias Cadence.Dashboards.DocumentStore.VersionRow, as: DashboardVersionRow
+  alias Cadence.Management.Dashboards.DocumentStore.DashboardRow, as: OpsDashboardRow
+  alias Cadence.Management.Dashboards.DocumentStore.VersionRow, as: DashboardVersionRow
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo
 
@@ -133,6 +136,35 @@ defmodule Cadence.Dashboards.DocumentStoreFixtures do
     |> Engine.plan(runtime_cache: RuntimeCache)
     |> get_in([Access.key!(:plan_metadata), Access.key!(:cache), Access.key!(:plan_cache)])
     |> Map.fetch!(:status)
+  end
+
+  @doc """
+  Records a publish-readiness check for `document` on `dashboard_id`: the audit payload is built
+  from the validation, and a document that is not that dashboard's is refused.
+  """
+  def record_publish_readiness_check(
+        organization_id,
+        mission_id,
+        dashboard_id,
+        %Document{} = document,
+        %ValidationResult{} = validation,
+        summary,
+        opts
+      ) do
+    if document.dashboard_id == dashboard_id do
+      payload =
+        PublishReadinessPayload.publish_readiness_payload_for(document, validation, summary)
+
+      DocumentStore.record_publish_readiness_check(
+        organization_id,
+        mission_id,
+        dashboard_id,
+        payload,
+        opts
+      )
+    else
+      {:error, :dashboard_document_mismatch}
+    end
   end
 
   def attach_runtime_invalidation_telemetry(test_pid) do

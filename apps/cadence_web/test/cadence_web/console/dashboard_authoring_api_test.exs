@@ -3,7 +3,9 @@ defmodule CadenceWeb.Console.DashboardAuthoringAPITest do
   use CadenceWeb.ConnCase, async: false
   import CadenceWeb.DashboardAuthoringDraftTestSupport
 
-  alias Cadence.Dashboards.{AuthoringWidget, Documents, StatelessAuthoring}
+  alias Cadence.Management.Dashboards.Contracts.AuthoringWidget
+  alias Cadence.Management.Dashboards.{Documents, StatelessAuthoring}
+  alias CadenceWeb.Console.DashboardReadiness
   alias CadenceWeb.TestFixtures
 
   setup do: authoring_draft_setup()
@@ -140,7 +142,9 @@ defmodule CadenceWeb.Console.DashboardAuthoringAPITest do
                c.document.dashboard_id,
                1,
                [rename("Two")],
-               nil
+               nil,
+               publish_readiness:
+                 DashboardReadiness.check(c.scope.organization_id, c.mission.mission_id)
              )
 
     assert %{"from" => 1, "to" => 2, "changes" => [_ | _], "from_json" => _, "to_json" => _} =
@@ -236,5 +240,64 @@ defmodule CadenceWeb.Console.DashboardAuthoringAPITest do
                }),
                422
              )["error"]
+  end
+
+  describe "publishing actions run the readiness check the console passes" do
+    # A placement scoped to a kind no resolver knows: the readiness plan can't build its request.
+    setup c do
+      [placement | rest] = c.document.placements
+
+      scoped = %{
+        placement
+        | scope_override: %{
+            "primary" => %{"kind" => "not_a_scope", "mode" => "one", "ids" => ["x"]}
+          }
+      }
+
+      unready = %{
+        c.document
+        | dashboard_id: "dashboard-unready-#{System.unique_integer([:positive])}",
+          placements: [scoped | rest]
+      }
+
+      {:ok, unready} = Documents.persist(c.org.organization_id, unready)
+      %{unready: unready}
+    end
+
+    defp unready_path(c, suffix),
+      do:
+        "/api/v1/missions/#{c.mission.mission_id}/dashboards/#{c.unready.dashboard_id}" <> suffix
+
+    defp post_unready(c, suffix, body),
+      do: c.user |> TestFixtures.member_conn() |> post(unready_path(c, suffix), body)
+
+    defp assert_not_ready(conn) do
+      assert %{
+               "error" => %{
+                 "code" => "dashboard_not_ready",
+                 "details" => %{"placements" => [_ | _]}
+               }
+             } =
+               json_response(conn, 422)
+    end
+
+    test "D9 save names the placements that are not ready, and saves nothing", c do
+      assert_not_ready(
+        post_unready(c, "/save", %{"base_version" => 1, "commands" => [rename("Renamed")]})
+      )
+
+      assert [%{version: 1}] =
+               Documents.list_versions(
+                 c.org.organization_id,
+                 c.mission.mission_id,
+                 c.unready.dashboard_id
+               )
+    end
+
+    test "D11 copy and D13 restore are refused the same way", c do
+      assert_not_ready(post_unready(c, "/copy", %{"name" => "Copy", "base_version" => 1}))
+
+      assert_not_ready(post_unready(c, "/versions/1/restore", %{"expected_version" => 1}))
+    end
   end
 end

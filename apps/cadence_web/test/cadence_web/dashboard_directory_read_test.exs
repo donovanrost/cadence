@@ -5,15 +5,17 @@ defmodule CadenceWeb.DashboardDirectoryReadTest do
   and revoked-session checks are in `Console.DashboardDirectoryAPITest`.
   """
   use CadenceWeb.ConnCase, async: false
+  alias Cadence.Management.Dashboards.UserPreferences
   alias Cadence.Platform.Auth.Scope
+  alias CadenceWeb.Console.DashboardReadiness
 
-  alias Cadence.Dashboards.{
+  alias Cadence.Management.Dashboards.Contracts.Document
+
+  alias Cadence.Management.Dashboards.{
     CurrentVersions,
     DirectoryActions,
-    Document,
     DocumentCodec,
-    Documents,
-    Personalization
+    Documents
   }
 
   alias Cadence.Reads.Dashboards.Directory
@@ -60,7 +62,7 @@ defmodule CadenceWeb.DashboardDirectoryReadTest do
     star(c, c.flight)
 
     {:ok, _} =
-      Personalization.record_view(org(c), mission(c), c.user.user_id, c.power.dashboard_id, [])
+      UserPreferences.record_view(org(c), mission(c), c.user.user_id, c.power.dashboard_id, [])
 
     assert {:ok, model} = Directory.load(c.scope, mission(c))
     assert model.version == 2
@@ -146,17 +148,25 @@ defmodule CadenceWeb.DashboardDirectoryReadTest do
         metadata: Map.put(base.metadata, :tags, tags)
     }
 
-    {:ok, created} = CurrentVersions.create(org(c), document, created_by: c.user.user_id)
+    {:ok, created} =
+      CurrentVersions.create(org(c), document,
+        created_by: c.user.user_id,
+        publish_readiness: DashboardReadiness.check(org(c), document.mission_id)
+      )
+
     created
   end
 
   defp star(c, dashboard),
     do:
       {:ok, _} =
-        DirectoryActions.execute(c.scope, mission(c), "star", %{
-          "dashboard_id" => dashboard.dashboard_id,
-          "starred" => true
-        })
+        DirectoryActions.execute(
+          c.scope,
+          mission(c),
+          "star",
+          %{"dashboard_id" => dashboard.dashboard_id, "starred" => true},
+          []
+        )
 
   defp names(c, params) do
     {:ok, model} = Directory.load(c.scope, mission(c), params)

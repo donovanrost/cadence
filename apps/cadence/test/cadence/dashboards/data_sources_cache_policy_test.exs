@@ -16,7 +16,6 @@ defmodule Cadence.Dashboards.DataSourcesCachePolicyTest do
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
     DataSourceRegistry,
-    Document,
     Engine,
     EvidenceRef,
     Frame,
@@ -26,6 +25,8 @@ defmodule Cadence.Dashboards.DataSourcesCachePolicyTest do
     RuntimeFactConsumer,
     SourceRegistry
   }
+
+  alias Cadence.Management.Dashboards.Contracts.Document
 
   alias Cadence.DataSources.SourceWatermark
   alias Cadence.Management.DataSources

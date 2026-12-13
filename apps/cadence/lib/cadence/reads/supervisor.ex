@@ -77,7 +77,9 @@ defmodule Cadence.Reads.Supervisor do
          _opts,
          %RootComposition{} = composition
        ) do
-    if dashboard_runtime.runtime_cache_enabled? do
+    # The consumer turns facts into invalidations (and the console's refresh broadcast), which
+    # happen with the cache off too: it starts whenever invalidation is on.
+    if dashboard_runtime.runtime_invalidation? do
       [
         {Cadence.Dashboards.RuntimeFactConsumer,
          composition.dashboard_runtime_fact_consumer_opts
