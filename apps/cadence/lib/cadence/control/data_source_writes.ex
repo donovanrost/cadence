@@ -12,11 +12,11 @@ defmodule Cadence.Control.DataSourceWrites do
   alias Cadence.Control.DataSources, as: DataSourceControl
   alias Cadence.Control.ManagedResources
   alias Cadence.Control.PlatformBindings
-  alias Cadence.ExtensionCatalog
   alias Cadence.Flight.DataSources.{AdapterRegistry, DataBinding, DataSource}
   alias Cadence.Management.DataSourceCredentials
   alias Cadence.Management.DataSources
   alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.ExtensionPorts
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Contracts.Job
   alias Cadence.Platform.JSONBoundary
@@ -273,7 +273,7 @@ defmodule Cadence.Control.DataSourceWrites do
     case Map.get(params, "logical_source") do
       value when is_binary(value) ->
         case Enum.find(
-               ExtensionCatalog.source_adapters(),
+               ExtensionPorts.source_adapters(),
                &(Atom.to_string(&1.logical_source) == value)
              ) do
           nil -> {:error, :malformed_action_input}
@@ -789,7 +789,7 @@ defmodule Cadence.Control.DataSourceWrites do
 
   defp compatible_source?(%DataSource{} = source, %DataBinding{} = binding) do
     if DataSource.active?(source) and
-         AdapterRegistry.logical_source(source.adapter, ExtensionCatalog.adapter_policy()) ==
+         AdapterRegistry.logical_source(source.adapter, ExtensionPorts.adapter_policy()) ==
            binding.logical_source do
       :ok
     else

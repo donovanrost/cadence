@@ -17,6 +17,7 @@ defmodule Cadence.Reads.Readiness do
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftTypes
   alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.ExtensionPorts
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Policy
 
@@ -163,7 +164,7 @@ defmodule Cadence.Reads.Readiness do
       |> Applications.settings_application_keys(mission_id)
       |> MapSet.new()
 
-    available = Cadence.ExtensionCatalog.available_applications_for_scope(:mission)
+    available = ExtensionPorts.available_applications_for_scope(:mission)
 
     %{
       installed_count: Enum.count(available, &MapSet.member?(installed, &1.application_key)),

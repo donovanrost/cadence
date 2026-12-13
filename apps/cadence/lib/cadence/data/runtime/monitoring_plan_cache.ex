@@ -31,7 +31,7 @@ defmodule Cadence.Data.Runtime.MonitoringPlanCache do
 
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Semantics.CachedPlan
-  alias Cadence.ExtensionCatalog
+  alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics.{PlanDecoder, PlanIndex, PlanSource}
 
   @spec child_spec(keyword()) :: Supervisor.child_spec()
@@ -62,7 +62,7 @@ defmodule Cadence.Data.Runtime.MonitoringPlanCache do
   """
   @spec acquire(GenServer.server(), map()) :: {:ok, PlanSource.t()}
   def acquire(server, runtime_plans) when is_map(runtime_plans) do
-    registry = ExtensionCatalog.registered_algorithms()
+    registry = ExtensionPorts.registered_algorithms()
 
     case running?(server) && plan_key(runtime_plans, registry) do
       # No cache process (a host that does not start one): an index over its own decode.

@@ -23,9 +23,9 @@ defmodule Cadence.Control.Missions.Reconciler do
   alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Data.Runtime.Missions, as: RuntimeMissions
   alias Cadence.Data.Semantics.Observations
-  alias Cadence.ExtensionCatalog
   alias Cadence.Management.Governance
   alias Cadence.Management.MissionModels
+  alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics.PlanDecoder
 
   @default_safety_poll_interval_ms 30_000
@@ -420,7 +420,7 @@ defmodule Cadence.Control.Missions.Reconciler do
   defp plan_group(%{monitoring: %{status: :ready}} = plans, spacecraft) do
     policies =
       plans
-      |> PlanDecoder.decode(ExtensionCatalog.registered_algorithms())
+      |> PlanDecoder.decode(ExtensionPorts.registered_algorithms())
       |> Map.fetch!(:monitoring)
       |> Enum.map(& &1.policy_id)
 

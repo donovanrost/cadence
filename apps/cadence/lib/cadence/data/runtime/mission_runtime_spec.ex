@@ -12,8 +12,8 @@ defmodule Cadence.Data.Runtime.MissionRuntimeSpec do
   alias Cadence.Catalog.MissionModel.RuntimePlan
   alias Cadence.Data.Runtime.BindingSetIndex
   alias Cadence.Data.Runtime.SourceRuntimeBases
-  alias Cadence.ExtensionCatalog
   alias Cadence.Platform.ContentHash
+  alias Cadence.Platform.ExtensionPorts
   alias Cadence.Semantics.MissionModelPlanDecoder
   alias Cadence.Semantics.PlanDecoder
 
@@ -89,7 +89,7 @@ defmodule Cadence.Data.Runtime.MissionRuntimeSpec do
              content_sha256,
              mission_model,
              source_bases,
-             ExtensionCatalog.registered_algorithms()
+             ExtensionPorts.registered_algorithms()
            ),
          :ok <- validate_runtime_basis_hash(attrs, runtime_basis_sha256) do
       {:ok,
@@ -142,7 +142,7 @@ defmodule Cadence.Data.Runtime.MissionRuntimeSpec do
     do:
       PlanDecoder.registered_execution_basis_current?(
         basis,
-        ExtensionCatalog.registered_algorithms()
+        ExtensionPorts.registered_algorithms()
       )
 
   def reconciliation_guard_current?(nil), do: false
@@ -295,7 +295,7 @@ defmodule Cadence.Data.Runtime.MissionRuntimeSpec do
       mission_model,
       PlanDecoder.registered_execution_basis(
         mission_model.plans,
-        ExtensionCatalog.registered_algorithms()
+        ExtensionPorts.registered_algorithms()
       )
     )
   end
@@ -425,7 +425,7 @@ defmodule Cadence.Data.Runtime.MissionRuntimeSpec do
         end)
 
     if valid? do
-      case MissionModelPlanDecoder.validate(plans, ExtensionCatalog.registered_algorithms()) do
+      case MissionModelPlanDecoder.validate(plans, ExtensionPorts.registered_algorithms()) do
         :ok -> {:ok, %{revision_id: revision_id, content_sha256: content_sha256, plans: plans}}
         {:error, reason} -> {:error, {:invalid_mission_runtime_spec, {:runtime_plans, reason}}}
       end
