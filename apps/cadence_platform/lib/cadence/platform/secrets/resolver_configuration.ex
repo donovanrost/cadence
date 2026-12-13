@@ -13,8 +13,8 @@ defmodule Cadence.Platform.Secrets.ResolverConfiguration do
     configured =
       Keyword.get_lazy(opts, :provider_credential_configuration, fn ->
         %{
-          local: Application.get_env(:cadence, :provider_local_credentials, []),
-          credentials: Application.get_env(:cadence, :ground_network_credentials, %{})
+          local: Application.get_env(:cadence_platform, :provider_local_credentials, []),
+          credentials: Application.get_env(:cadence_platform, :ground_network_credentials, %{})
         }
       end)
 
@@ -31,7 +31,7 @@ defmodule Cadence.Platform.Secrets.ResolverConfiguration do
   def data_source_options(opts \\ []) when is_list(opts) do
     configured =
       Keyword.get_lazy(opts, :credential_configuration, fn ->
-        Application.get_env(:cadence, :data_source_credentials, [])
+        Application.get_env(:cadence_platform, :data_source_credentials, [])
       end)
 
     defaults =

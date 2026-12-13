@@ -1,3 +1,4 @@
+# planes:home root
 defmodule Cadence.Integration.ArchitectureRuntimeGuardTest do
   use Cadence.UnitCase, async: true
 
@@ -130,7 +131,7 @@ defmodule Cadence.Integration.ArchitectureRuntimeGuardTest do
 
   defp read_app_file!(relative_path) do
     __DIR__
-    |> Path.join("../../../../#{relative_path}")
+    |> Path.join("../../../../../#{relative_path}")
     |> Path.expand()
     |> File.read!()
   end

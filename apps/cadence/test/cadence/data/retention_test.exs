@@ -3,16 +3,22 @@ defmodule Cadence.Data.RetentionTest do
 
   alias Cadence.Data.Retention
 
+  @keys [
+    {:cadence_platform, :retention},
+    {:cadence, :telemetry_observation_retention},
+    {:cadence, :ingress_journal}
+  ]
+
   setup do
     saved =
-      for key <- [:retention, :telemetry_observation_retention, :ingress_journal],
-          do: {key, Application.get_env(:cadence, key)}
+      for {app, key} <- @keys,
+          do: {{app, key}, Application.get_env(app, key)}
 
     on_exit(fn ->
-      for {key, value} <- saved do
+      for {{app, key}, value} <- saved do
         if value == nil,
-          do: Application.delete_env(:cadence, key),
-          else: Application.put_env(:cadence, key, value)
+          do: Application.delete_env(app, key),
+          else: Application.put_env(app, key, value)
       end
     end)
 
@@ -21,13 +27,13 @@ defmodule Cadence.Data.RetentionTest do
 
   test "the archives follow the observation retention unless set" do
     Application.put_env(:cadence, :telemetry_observation_retention, retention_days: 45)
-    Application.delete_env(:cadence, :retention)
+    Application.delete_env(:cadence_platform, :retention)
 
     assert Retention.observation_days() == 45
     assert Retention.ingress_archive_days() == 45
     assert Retention.protocol_archive_days() == 45
 
-    Application.put_env(:cadence, :retention, ingress_archive_days: 10)
+    Application.put_env(:cadence_platform, :retention, ingress_archive_days: 10)
     assert Retention.ingress_archive_days() == 10
     assert Retention.protocol_archive_days() == 45
   end
@@ -35,15 +41,19 @@ defmodule Cadence.Data.RetentionTest do
   test "the replay horizon is the longest window a stream can be replayed from, plus the margin" do
     Application.put_env(:cadence, :telemetry_observation_retention, retention_days: 30)
     Application.put_env(:cadence, :ingress_journal, completed_stream_retention_ms: 72 * 3_600_000)
-    Application.put_env(:cadence, :retention, stream_key_margin_days: 7)
+    Application.put_env(:cadence_platform, :retention, stream_key_margin_days: 7)
 
     # 30 (archives) vs 3 (journal): the archives, + 7.
     assert Retention.replay_horizon_days() == 37
 
-    Application.put_env(:cadence, :retention, ingress_archive_days: 60, stream_key_margin_days: 7)
+    Application.put_env(:cadence_platform, :retention,
+      ingress_archive_days: 60,
+      stream_key_margin_days: 7
+    )
+
     assert Retention.replay_horizon_days() == 67
 
-    Application.put_env(:cadence, :retention,
+    Application.put_env(:cadence_platform, :retention,
       protocol_archive_days: 90,
       stream_key_margin_days: 2
     )
@@ -51,7 +61,7 @@ defmodule Cadence.Data.RetentionTest do
     assert Retention.replay_horizon_days() == 92
 
     # The journal can be the longest.
-    Application.put_env(:cadence, :retention,
+    Application.put_env(:cadence_platform, :retention,
       ingress_archive_days: 1,
       protocol_archive_days: 1,
       stream_key_margin_days: 7

@@ -32,7 +32,7 @@ defmodule Cadence.Platform.Secrets.Resolver do
     Keyword.get(opts, :secret_backend) ||
       Keyword.get(opts, :credential_secret_backend) ||
       Keyword.get(opts, :provider_secret_backend) ||
-      :cadence
+      :cadence_platform
       |> Application.get_env(:secrets, [])
       |> Keyword.get(:backend)
   end

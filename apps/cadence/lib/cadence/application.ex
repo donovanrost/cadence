@@ -15,7 +15,6 @@ defmodule Cadence.Application do
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Drain
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
-  alias Cadence.Platform.Observability
   alias Cadence.Platform.Retention
   alias Cadence.RootComposition
 
@@ -24,11 +23,10 @@ defmodule Cadence.Application do
     Drain.reset()
     # A malformed or too-wide provider outbound allowlist stops the node here, not on each call.
     OutboundGuard.validate_config!()
-    Observability.setup_repo_tracing()
     composition = RootComposition.from_application()
 
     environment_admin_policy =
-      :cadence
+      :cadence_platform
       |> Application.get_env(:environment_admin, [])
       |> EnvironmentAdminPolicy.from_config()
 
@@ -39,7 +37,6 @@ defmodule Cadence.Application do
 
     children =
       [
-        {Cadence.Platform.Supervisor, composition: composition.platform},
         # Node-wide, and after the repo: it writes pending watermarks when it stops (#690).
         Cadence.Data.Telemetry.Storage.WatermarkCoalescer,
         # The reads' cache of the history store's receipts (Fleet, a spacecraft's points).
@@ -172,14 +169,14 @@ defmodule Cadence.Application do
   end
 
   defp background_job_children do
-    if Application.get_env(:cadence, :start_background_jobs, true) do
+    if Application.get_env(:cadence_platform, :start_background_jobs, true) do
       job_runner =
         RootComposition.job_handlers()
         |> capture_data_source_job_policies()
         |> JobRunner.new()
 
       background_job_opts =
-        :cadence
+        :cadence_platform
         |> Application.get_env(:background_jobs, [])
         |> Keyword.put_new(:runner, job_runner)
 

@@ -305,7 +305,7 @@ defmodule Cadence.Platform.Observability.ScaleSampler do
       otp: System.otp_release(),
       elixir: System.version(),
       schedulers: System.schedulers_online(),
-      pool_size: Application.get_env(:cadence, Cadence.Platform.Repo, [])[:pool_size],
+      pool_size: Application.get_env(:cadence_platform, Cadence.Platform.Repo, [])[:pool_size],
       journal_enabled: Keyword.get(journal, :enabled?),
       journal_durability: Keyword.get(journal, :durability),
       questdb: state.questdb_status,

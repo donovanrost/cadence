@@ -33,9 +33,9 @@ defmodule Cadence.Platform.ExtensionPortsTest do
   end
 
   test "a test implementation can be configured" do
-    previous = Application.fetch_env!(:cadence, :extension_ports)
-    Application.put_env(:cadence, :extension_ports, Stub)
-    on_exit(fn -> Application.put_env(:cadence, :extension_ports, previous) end)
+    previous = Application.fetch_env!(:cadence_platform, :extension_ports)
+    Application.put_env(:cadence_platform, :extension_ports, Stub)
+    on_exit(fn -> Application.put_env(:cadence_platform, :extension_ports, previous) end)
 
     assert ExtensionPorts.registered_algorithms() == %{stub: true}
     assert ExtensionPorts.adapter_policy() == :stub_policy

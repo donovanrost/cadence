@@ -32,6 +32,9 @@ defmodule Cadence.Platform.Architecture.ConfigInversionTest do
     ConfigInversion.findings(files(), values(config), &read_source/1, &Map.get(described, &1))
   end
 
+  defp documented(layer_module, key) when is_atom(key),
+    do: documented(layer_module, {:cadence, key})
+
   defp documented(layer_module, key),
     do: %{
       layer_module => %{
@@ -50,8 +53,8 @@ defmodule Cadence.Platform.Architecture.ConfigInversionTest do
       config :cadence, b: [mod: P.Q, other: [R.S]]
       """)
 
-    assert result.a == ["X.Y"]
-    assert Enum.sort(result.b) == ["P.Q", "R.S"]
+    assert result[{:cadence, :a}] == ["X.Y"]
+    assert Enum.sort(result[{:cadence, :b}]) == ["P.Q", "R.S"]
   end
 
   test "a lower layer naming a higher layer's module without a documented behaviour fails" do
@@ -73,7 +76,7 @@ defmodule Cadence.Platform.Architecture.ConfigInversionTest do
 
     described = %{
       @behaviour_module => %{
-        doc: ConfigInversion.marker(:configuration_generation),
+        doc: ConfigInversion.marker({:cadence, :configuration_generation}),
         callbacks?: false
       }
     }

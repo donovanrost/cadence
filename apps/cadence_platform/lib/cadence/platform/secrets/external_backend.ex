@@ -241,8 +241,8 @@ defmodule Cadence.Platform.Secrets.ExternalBackend do
   defp method(:revoke), do: :post
 
   defp secret_config_value(key) do
-    shared = Application.get_env(:cadence, :secrets, [])
-    dashboard = Application.get_env(:cadence, :data_source_credentials, [])
+    shared = Application.get_env(:cadence_platform, :secrets, [])
+    dashboard = Application.get_env(:cadence_platform, :data_source_credentials, [])
     Keyword.get(shared, key) || Keyword.get(dashboard, key)
   end
 

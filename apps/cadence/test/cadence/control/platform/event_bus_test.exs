@@ -76,8 +76,8 @@ defmodule Cadence.Platform.EventBusTest do
   end
 
   test "complete explicit options do not rediscover mutable application config" do
-    previous_config = Application.fetch_env(:cadence, :event_bus)
-    Application.put_env(:cadence, :event_bus, nil)
+    previous_config = Application.fetch_env(:cadence_platform, :event_bus)
+    Application.put_env(:cadence_platform, :event_bus, nil)
 
     on_exit(fn -> restore_application_env(:event_bus, previous_config) end)
 
@@ -87,9 +87,13 @@ defmodule Cadence.Platform.EventBusTest do
   end
 
   test "incomplete legacy options retain the application config fallback" do
-    previous_config = Application.fetch_env(:cadence, :event_bus)
+    previous_config = Application.fetch_env(:cadence_platform, :event_bus)
     before_notify = {__MODULE__, :before_notify, [self(), :legacy]}
-    Application.put_env(:cadence, :event_bus, delivery: :sync, before_notify: before_notify)
+
+    Application.put_env(:cadence_platform, :event_bus,
+      delivery: :sync,
+      before_notify: before_notify
+    )
 
     on_exit(fn -> restore_application_env(:event_bus, previous_config) end)
 
@@ -191,9 +195,9 @@ defmodule Cadence.Platform.EventBusTest do
   end
 
   defp restore_application_env(key, {:ok, value}),
-    do: Application.put_env(:cadence, key, value)
+    do: Application.put_env(:cadence_platform, key, value)
 
-  defp restore_application_env(key, :error), do: Application.delete_env(:cadence, key)
+  defp restore_application_env(key, :error), do: Application.delete_env(:cadence_platform, key)
 
   defp eventually(fun, attempts \\ 100)
   defp eventually(fun, 0), do: fun.()

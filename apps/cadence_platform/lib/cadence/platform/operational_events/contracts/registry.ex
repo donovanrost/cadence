@@ -2,7 +2,7 @@ defmodule Cadence.Platform.OperationalEvents.Contracts.Registry do
   @moduledoc """
   The vocabularies planes registered with the event store, merged into one snapshot.
 
-  The list of vocabulary modules is composition: `config :cadence, :operational_event_vocabularies`,
+  The list of vocabulary modules is composition: `config :cadence_platform, :operational_event_vocabularies`,
   which `Cadence.Platform.OperationalEvents.snapshot/0` reads. A snapshot is a plain map; take one
   per call (a list decode, a retention sweep) and pass it down instead of merging again per event.
   """

@@ -1,3 +1,4 @@
+# planes:home root
 defmodule Cadence.Platform.OperationalEvents.Contracts.RegistryTest do
   use ExUnit.Case, async: true
 

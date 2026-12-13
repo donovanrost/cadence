@@ -8,7 +8,7 @@ defmodule Cadence.Platform.Retention do
   is its own short transaction, so no lock outlives it, and a rule never waits for a quiet moment
   (at 500 spacecraft some pass is always near).
 
-  Settings (`config :cadence, :retention`), with the platform defaults:
+  Settings (`config :cadence_platform, :retention`), with the platform defaults:
 
     * `enabled?` (true): off for tests;
     * `chunk_rows` (2,000) and `chunk_segments` (40): the size of one chunk of a row table or of
@@ -62,7 +62,8 @@ defmodule Cadence.Platform.Retention do
 
   @doc "The settings, with the platform defaults."
   @spec settings() :: keyword()
-  def settings, do: Keyword.merge(@defaults, Application.get_env(:cadence, :retention, []))
+  def settings,
+    do: Keyword.merge(@defaults, Application.get_env(:cadence_platform, :retention, []))
 
   @doc "How long the record of a resolved quarantine item is kept."
   @spec quarantine_resolution_days(keyword()) :: pos_integer()

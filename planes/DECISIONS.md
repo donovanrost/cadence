@@ -811,3 +811,33 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 
 ## DEC-DB-6: Two renames, two drops (DB)
 - Choice: `ops_dashboards` is `management.dashboards` and `comms_ground_stations` is `management.ground_stations`, with their constraints, indexes and sequences renamed by prefix (`dashboards_pkey`, `dashboards_scope_idx`, `ground_stations_scope_idx`, `ground_stations_location_range`, ...; the three changesets that name them follow). `ops_fleet_policy_recoveries` and `dashboard_runtime_invalidation_decision_events` are not in the baselines. Re-confirmed before the drop: no module, query, test, trigger, view or function in `apps`, `packages`, `dev`, `scripts`, `config`, `frontend` names either (only `docs/` prose about the two renamed tables, updated).
+
+## DEC-AP-1: The platform app owns `cadence.db.migrate` and `cadence.architecture.check`; the repo finds each layer's migrations by app (AP)
+- Context: S0 2.3 put `cadence.db.migrate` in the root, but the platform app's own `mix test` needs the `db.setup.test` alias, and a Mix task is found on the code path of the project that depends on its app. S0 2.3's rule is "the lowest app that has what the task calls".
+- Choice: both tasks live in `apps/cadence_platform/lib/mix/tasks` (the checker only calls `Cadence.Platform.Architecture.*`; the migrate task only the Repo). `Repo.migration_paths/0` maps each layer to its app (`:cadence_platform` for platform; the layers not yet extracted still `:cadence`) and keeps the directories that exist in the running build, so the platform app migrates only its own schema and a higher app migrates every layer it holds. Each extraction node edits one line of that map.
+- Consequence: `-p cadence` still runs the checker (found through the dependency); AD..AR change one entry of `@layer_apps` in `Cadence.Platform.Repo`.
+
+## DEC-AP-2: `Cadence.Platform.Application` starts the supervisor only; the drain, retention and the admin reconcile stay in the root (AP)
+- Context: S0 2.2 lists Platform's retention rules, `Drain.reset` and the environment-admin reconcile among the platform app's start steps.
+- Choice: the app starts repo tracing and `Cadence.Platform.Supervisor` from `Platform.Composition.from_application/0`. The retention rules stay in `Cadence.Application` because Platform's rules are started in one `Retention.children/3` call with Data's windows (`Data.Retention.platform_settings/0`, DEC-CP-3), which Platform cannot read. The reconcile stays because it publishes events through the bus that the layers above subscribe to: run right after Platform started it would publish before their consumers exist. The `Drain` process and its callback span layers.
+- Consequence: AD splits the retention call when Data has its own app; AZ moves the reconcile only with the layers' start order in view.
+
+## DEC-AP-3: One test database per stack; runtime.exs reads the shared partition file (AP)
+- Choice: the Platform app's tests run on `cadence_test_platform[_<partition>]`, every project that still runs the other layers on `cadence_test_full[_<partition>]` (S0 7.1; each extraction adds its stack). `config/test_partition.exs` holds the rule once; each project's `runtime.exs` applies it with `Config.Reader.read!/2`, because `import_config` is not allowed in `runtime.exs` (S0 2.4's open question, answered). The stack comes from `Mix.Project.config()[:app]`.
+- Consequence: `dropdb cadence_test<N>` once per slot; the old names are never used again.
+
+## DEC-AP-4: Platform tests may use library packages, as test-only dependencies (AP)
+- Context: ADR-025 section 2 gives Platform no dependency but `cadence_boundary`; its test support builds fixtures with `Cadence.Semantics`, `Cadence.Catalog` and `Cadence.Flight` values.
+- Choice: `cadence_catalog` (with the `override: true` and `env:` the other apps repeat), `cadence_flight_types` and `cadence_semantics` are `only: :test` in `cadence_platform`. Production code compiles in `MIX_ENV=dev` without them (checked), so the layer's runtime dependency set stays `cadence_boundary`.
+
+## DEC-AP-5: Tests and support that need the composition move up; a layer's test support reads only its own layer's keys (AP)
+- Context: TS homed files by compile references, which cannot see runtime needs (the vocabularies list, other layers' tables and source files, other layers' config keys). Run on the Platform app's own database and config they fail.
+- Choice: six files move to the root (`test/cadence/root/platform/`, pinned `# planes:home root`): `operational_event_vocabularies_test` (needs the composition's vocabulary list), `operational_events/contracts/{event,registry}_test` (real event kinds), `architecture/sql_tables_test` (schema modules of other layers), `persistence/identity_text_collation_test` (every schema), `data/.../observation_envelope_observable_tripwire_test` and `integration/architecture_runtime_guard_test` (read Data and Control source and config). Three Platform support functions that read another layer's key leave Platform: `with_approval_required/1` becomes `Cadence.ActivationGovernanceFixtures` (Management, pinned; 20 test files import it), `telemetry_current_value_store_module/0` moves into Data's `RuntimeTestSupport`, `LayerJobRunner` moves to the root support (pinned `root`; each layer app gets its own when it is extracted).
+- Consequence: no `(:cadence,` is left under `apps/cadence_platform`.
+
+## DEC-AP-6: The config-inversion check knows the application namespaces; workspace tags the platform layer (AP)
+- Choice: `ConfigInversion` reads `config :<app>` and `Application.*(<app>, key)` for the root and every layer app, keyed `{app, key}`; the moduledoc marker line is `Inversion (DEC-SP-4): config :<app>, :<key>` (the four platform ports now say `:cadence_platform`). `CompiledGraph.@projects` and `DependencyBoundary.source_reader` cover `apps/cadence_platform`. `.workspace.exs` has a `platform` layer tag (depends on foundation only); `domain` (the layers still in `cadence`) and `application` may depend on it.
+- Consequence: each extraction adds its app to `CompiledGraph.@projects`, its tag to `.workspace.exs`, and its markers flip with its keys.
+
+## DEC-AP-7: The platform boot check is an ordinary test (AP)
+- Choice: `Cadence.Platform.BootTest` lives in `test/cadence/platform/boot_test.exs` and checks the live app (`Application.started_applications/0` holds `:cadence_platform` and none above it; the layers' supervisors are not running). `mix test` in the app starts only what `mod:` starts, so the old no-start plane suite is not needed; `mix test.planes` runs it by path (`run_app_tests/2`).

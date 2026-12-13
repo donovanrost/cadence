@@ -14,7 +14,7 @@ defmodule Cadence.Platform.Observability.OtlpMetrics do
             %{
               scope: %{
                 name: @scope_name,
-                version: Application.spec(:cadence, :vsn) |> to_string()
+                version: Application.spec(:cadence_platform, :vsn) |> to_string()
               },
               metrics: Enum.map(metrics, &metric/1)
             }

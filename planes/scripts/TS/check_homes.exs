@@ -1,7 +1,12 @@
 # Verifies the test homes of ADR-025 (S0 design 7.4): every test file and every test support module
 # lives in the folder of the lowest app that can compile it, from the compiled graph.
 #
-#   cd apps/cadence && MIX_ENV=test mise exec -- mix run --no-start ../../planes/scripts/TS/check_homes.exs [--tsv out.tsv] [--quiet]
+#   cd apps/<app> && MIX_ENV=test mise exec -- mix run --no-start ../../planes/scripts/TS/check_homes.exs [--tsv out.tsv] [--quiet]
+#
+# Run it in every app that holds tests: `apps/cadence_platform` (home platform; its folders are
+# `test/cadence/platform` and `test/support/platform`) and `apps/cadence` (the layers still in it,
+# `root`). A test file or support module sits in the folder of the lowest app that can compile it,
+# and that app's own `test/` holds it, so each app is checked against the folders it contains.
 #
 # Homes, lowest first: platform < management, data < control < reads < root. An app may use the apps
 # below it, and Management and Data do not see each other (a file needing both is control's).
@@ -41,6 +46,7 @@ defmodule TS.Homes do
   # the root's lib; their tests follow the app they will move to.
   @task_homes %{
     "Mix.Tasks.Cadence.Architecture.Check" => :platform,
+    "Mix.Tasks.Cadence.Db.Migrate" => :platform,
     "Mix.Tasks.Cadence.Config.FramingDrift" => :management,
     "Mix.Tasks.Cadence.Dashboards.Validate" => :management,
     "Mix.Tasks.Cadence.Profile" => :data,
@@ -125,8 +131,8 @@ end
 {opts, _, _} = OptionParser.parse(System.argv(), strict: [tsv: :string, quiet: :boolean, why: :string, explain: :string])
 quiet? = Keyword.get(opts, :quiet, false)
 root = Path.expand("../../..", __DIR__)
-app = Path.join(root, "apps/cadence")
-File.cd!(app)
+# The app is the project under the current directory (apps/cadence_platform, apps/cadence, ...).
+app = File.cwd!()
 
 # --- support modules, from the compile manifest ----------------------------------------------
 import Mix.Compilers.Elixir, only: [read_manifest: 1, source: 2]
@@ -172,7 +178,7 @@ test_files =
 
 TS.Tracer.start()
 Mix.Task.run("loadpaths", [])
-Application.load(:cadence)
+Application.load(Mix.Project.config()[:app])
 for a <- [:ex_unit, :ecto_sql, :telemetry], do: Application.ensure_all_started(a)
 ExUnit.start(autorun: false)
 Code.put_compiler_option(:tracers, [TS.Tracer])

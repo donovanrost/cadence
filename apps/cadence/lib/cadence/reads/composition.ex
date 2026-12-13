@@ -245,7 +245,7 @@ defmodule Cadence.Reads.Composition do
   end
 
   defp configured_mission_health_children do
-    metrics_config = Application.get_env(:cadence, :otel_metrics, [])
+    metrics_config = Application.get_env(:cadence_platform, :otel_metrics, [])
 
     if Keyword.get(metrics_config, :enabled, false) do
       [

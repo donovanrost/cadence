@@ -110,7 +110,12 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
     backend = {DevelopmentDeliveryTLS, :resolve}
     common = [secret_backend: backend, development_directory: directory]
 
-    configure(:cadence, :provider_delivery_listener, [secret_reference: "listener"] ++ common)
+    configure(
+      :cadence_platform,
+      :provider_delivery_listener,
+      [secret_reference: "listener"] ++ common
+    )
+
     configure(:cadence, :provider_delivery_issuer, [issuer_reference: "issuer"] ++ common)
 
     configure(

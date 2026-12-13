@@ -1,9 +1,11 @@
 import Config
 
-config :opentelemetry, traces_exporter: :none
+# The Platform layer's own configuration (ADR-021 section 5: a dependency's config is not loaded, so
+# every project that runs it imports it through this chain).
+import_config "../../cadence_platform/config/config.exs"
 
 # Composition (the root's config): the values a lower layer reads through a documented port
-# (DEC-SP-4, `Inversion (DEC-SP-4): config :cadence, :<key>` in the port's moduledoc) but whose
+# (DEC-SP-4, `Inversion (DEC-SP-4): config <app>, :<key>` in the port's moduledoc) but whose
 # implementation lives in a higher layer. Only this file names those modules; a lower layer's own
 # test config names a test double instead.
 #
@@ -29,10 +31,30 @@ config :cadence, :config_users, Cadence.Control.Configuration.ConfigUsers
 config :cadence, :withdrawn_decisions, Cadence.Control.ModelPromotion.WithdrawnPins
 # The mission's catalog points for the derived_telemetry kind's checks (#77), so governance has no
 # compile-time edge to projections.
-config :cadence, :derived_point_catalog, Cadence.Reads.PointCatalog
+config :cadence_platform, :derived_point_catalog, Cadence.Reads.PointCatalog
 # The extension catalog (the root) the planes and Reads ask for algorithms, adapter policy and
 # installed applications, through Cadence.Platform.ExtensionPorts.
-config :cadence, :extension_ports, Cadence.ExtensionCatalog
+config :cadence_platform, :extension_ports, Cadence.ExtensionCatalog
+
+# The planes' operational event vocabularies (Cadence.Platform.OperationalEvents.Contracts.Vocabulary):
+# every module that registers event kinds with the store. The store names none of them; this list
+# is the composition, set only here. A root test fails when a vocabulary module is missing.
+# The order is the order the retention sweeper walks the classes.
+config :cadence_platform,
+  operational_event_vocabularies: [
+    Cadence.Data.Runtime.Contracts.OperationalEvents,
+    Cadence.Data.Runtime.Contracts.ManagedOperationalEvents,
+    Cadence.Data.SourceState.Contracts.SourceStateEvents,
+    Cadence.Management.Dashboards.Contracts.OperationalEvents,
+    Cadence.Data.Runtime.Contracts.ObservableOperationalEvents,
+    Cadence.Control.ActivationGenerations.Contracts.OperationalEvents,
+    Cadence.Management.Catalog.Contracts.OperationalEvents,
+    Cadence.Control.Contacts.Contracts.OperationalEvents,
+    Cadence.Management.DataSources.Contracts.OperationalEvents,
+    Cadence.Management.ProviderAudit.Contracts.OperationalEvents,
+    Cadence.Data.Limits.Contracts.OperationalEvents,
+    Cadence.Data.Telemetry.Contracts.OperationalEvents
+  ]
 
 # The durable job handlers, by job type (Cadence.Platform.Jobs.Handler). Each layer declares its
 # own; the root merges them in dependency order (Cadence.RootComposition.job_handlers/0).
@@ -67,28 +89,6 @@ config :cadence, :reads_job_handlers, %{
   mission_event_rebuild: {Cadence.Reads.MissionEvents.Projection, :execute_enqueued_run}
 }
 
-config :logger, :default_formatter,
-  metadata: [
-    :request_id,
-    :otel_trace_id,
-    :otel_span_id,
-    :cadence_event,
-    :mission_id,
-    :partition_id,
-    :generation,
-    :duration_ms,
-    :status,
-    :spacecraft_id,
-    :source_endpoint_id,
-    :realized_contact_id,
-    :path_id,
-    :provider_binding_id,
-    :journal_stream_id,
-    :transport_session_id,
-    :previous_transport_session_id,
-    :error_class
-  ]
-
 # os_mon runs for disksup only: the ingress journal reads its own disk on demand
 # (Cadence.Data.IngressJournal.Volume, ux U66). No cpu/mem/os supervisors; its periodic check is
 # hourly and its almost-full alarm threshold is 100 %, so it never raises alarms of its own.
@@ -99,8 +99,6 @@ config :os_mon,
   start_disksup: true,
   disk_space_check_interval: 60,
   disk_almost_full_threshold: 1.0
-
-config :cadence, Cadence.Platform.Repo, telemetry_prefix: [:cadence, :repo]
 
 config :cadence,
   activation_governance: [approval_required: true],
@@ -141,12 +139,6 @@ config :cadence,
   composition_pins: Cadence.Management.MissionModels.CompositionPin,
   # Builds runtime activations for profile-framed change-set applies (DECISIONS #36).
   configuration_generation: Cadence.Control.Configuration.Generation,
-  ecto_repos: [Cadence.Platform.Repo],
-  start_background_jobs: true,
-  background_jobs: [
-    safety_poll_interval_ms: 60_000,
-    max_concurrency: 4
-  ],
   # On by default (DECISIONS #95): received bytes are journaled before processing. The off path
   # stays supported and tested (the :ingest_journal_matrix tag, CADENCE_TEST_INGRESS_JOURNAL=off).
   ingress_journal: [
@@ -181,28 +173,6 @@ config :cadence,
     flush_interval_ms: 250,
     flush_count: 250
   ],
-  # The planes' operational event vocabularies (Cadence.Platform.OperationalEvents.Contracts.Vocabulary):
-  # every module that registers event kinds with the store. The store names none of them; this list
-  # is the composition. A test fails when a vocabulary module is missing here.
-  # The order is the order the retention sweeper walks the classes.
-  operational_event_vocabularies: [
-    Cadence.Data.Runtime.Contracts.OperationalEvents,
-    Cadence.Data.Runtime.Contracts.ManagedOperationalEvents,
-    Cadence.Data.SourceState.Contracts.SourceStateEvents,
-    Cadence.Management.Dashboards.Contracts.OperationalEvents,
-    Cadence.Data.Runtime.Contracts.ObservableOperationalEvents,
-    Cadence.Control.ActivationGenerations.Contracts.OperationalEvents,
-    Cadence.Management.Catalog.Contracts.OperationalEvents,
-    Cadence.Control.Contacts.Contracts.OperationalEvents,
-    Cadence.Management.DataSources.Contracts.OperationalEvents,
-    Cadence.Management.ProviderAudit.Contracts.OperationalEvents,
-    Cadence.Data.Limits.Contracts.OperationalEvents,
-    Cadence.Data.Telemetry.Contracts.OperationalEvents
-  ],
-
-  # Retention for the tables nothing else cleans (#694; Cadence.Platform.Retention): chunk size,
-  # pause, budget and interval are its defaults; the archives follow the observation retention.
-  retention: [enabled?: true],
   telemetry_current_value_store: [module: Cadence.Data.Telemetry.CurrentValueStore.ETS],
   # QuestDB day-partition retention (#693; Cadence.Data.Telemetry.Storage.QuestDB.Retention): partitions
   # wholly older than `retention_days` are dropped. One platform setting: the table is shared.
@@ -319,7 +289,6 @@ config :cadence,
     safety_poll_interval_ms: 60_000,
     lane_safety_poll_interval_ms: 60_000
   ],
-  environment_admin: [enabled: false],
   command_verifier_scheduler: [enabled: true, safety_poll_interval_ms: 60_000],
   generators: [timestamp_type: :utc_datetime_usec]
 

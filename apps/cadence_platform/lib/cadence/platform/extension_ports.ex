@@ -8,7 +8,7 @@ defmodule Cadence.Platform.ExtensionPorts do
   Return types that belong to another layer (application and transport-kind definitions) are
   structs the caller reads by field; this module names none of them.
 
-  Inversion (DEC-SP-4): config :cadence, :extension_ports
+  Inversion (DEC-SP-4): config :cadence_platform, :extension_ports
   """
 
   @doc "The registered semantic algorithms a plan decoder binds against."
@@ -35,7 +35,7 @@ defmodule Cadence.Platform.ExtensionPorts do
 
   @doc "The configured implementation."
   @spec impl() :: module()
-  def impl, do: Application.fetch_env!(:cadence, :extension_ports)
+  def impl, do: Application.fetch_env!(:cadence_platform, :extension_ports)
 
   @doc "See `c:registered_algorithms/0`."
   @spec registered_algorithms() :: map()

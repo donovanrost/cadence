@@ -23,7 +23,7 @@ defmodule Cadence.Platform.Secrets.ProviderDeliveryListenerIdentity do
   end
 
   def socket_options do
-    opts = Application.get_env(:cadence, :provider_delivery_listener, [])
+    opts = Application.get_env(:cadence_platform, :provider_delivery_listener, [])
 
     with {:ok, reference} <- Keyword.fetch(opts, :secret_reference),
          {:ok, %{material: material}} <-

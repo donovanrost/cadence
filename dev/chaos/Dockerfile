@@ -10,6 +10,7 @@ WORKDIR /workspace
 RUN mix local.hex --force && mix local.rebar --force
 
 FROM source AS server-build
+COPY apps/cadence_platform /workspace/apps/cadence_platform
 COPY apps/cadence /workspace/apps/cadence
 COPY apps/cadence_web /workspace/apps/cadence_web
 COPY packages /workspace/packages

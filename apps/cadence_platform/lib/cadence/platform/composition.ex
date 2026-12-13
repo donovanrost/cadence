@@ -50,7 +50,7 @@ defmodule Cadence.Platform.Composition do
   @spec from_application(keyword()) :: t()
   def from_application(opts \\ []) when is_list(opts) do
     [
-      event_bus_child_opts: Application.get_env(:cadence, :event_bus, []),
+      event_bus_child_opts: Application.get_env(:cadence_platform, :event_bus, []),
       platform_children: configured_children()
     ]
     |> Keyword.merge(opts)

@@ -1090,7 +1090,7 @@ defmodule Cadence.Platform.Accounts do
 
   defp invitation_ttl_seconds do
     Application.get_env(
-      :cadence,
+      :cadence_platform,
       :organization_invitation_ttl_seconds,
       @default_invitation_ttl_seconds
     )

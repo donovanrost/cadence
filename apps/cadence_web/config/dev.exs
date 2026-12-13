@@ -65,6 +65,7 @@ config :cadence_web, CadenceWeb.Endpoint,
   http: [ip: {127, 0, 0, 1}, port: dev_port],
   code_reloader: not ci_server?,
   reloadable_apps: [
+    :cadence_platform,
     :cadence,
     :cadence_boundary,
     :cadence_semantics,

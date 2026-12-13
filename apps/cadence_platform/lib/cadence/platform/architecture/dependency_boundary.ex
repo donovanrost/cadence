@@ -26,6 +26,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
   """
 
   alias Cadence.Platform.Architecture.{
+    CompiledGraph,
     ConfigInversion,
     Finding,
     Layer,
@@ -40,7 +41,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
   @type options :: [
           read_source: (String.t() -> String.t() | nil),
           table_owners: {%{String.t() => SqlTables.owner()}, [{String.t(), [String.t()]}]},
-          config_values: %{atom() => [String.t()]},
+          config_values: %{{atom(), atom()} => [String.t()]},
           describe: (String.t() -> ConfigInversion.described() | nil)
         ]
 
@@ -244,7 +245,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
   @spec source_reader(Path.t()) :: (String.t() -> String.t() | nil)
   def source_reader(root) do
     fn path ->
-      Enum.find_value(["apps/cadence", "apps/cadence_web"], &read_file(root, &1, path))
+      Enum.find_value(CompiledGraph.project_roots(), &read_file(root, &1, path))
     end
   end
 

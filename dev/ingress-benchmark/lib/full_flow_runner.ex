@@ -247,7 +247,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
     ]
 
     Application.put_env(:cadence, Repo, repo_config)
-    Application.put_env(:cadence, :start_background_jobs, false)
+    Application.put_env(:cadence_platform, :start_background_jobs, false)
     Application.put_env(:cadence, :contact_scheduler, enabled: false)
     Application.put_env(:cadence, :provider_reservation_reconciler, enabled: false)
     Application.put_env(:cadence, :command_dispatcher, enabled: false)

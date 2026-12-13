@@ -15,10 +15,16 @@ defmodule Cadence.RuntimeTestSupport do
   def cleanup_default_runtime do
     Runtime.stop_all_missions()
 
-    if Cadence.DataCase.telemetry_current_value_store_module() == ETS do
+    if telemetry_current_value_store_module() == ETS do
       CurrentValueStore.reset()
     end
 
     :ok
+  end
+
+  defp telemetry_current_value_store_module do
+    :cadence
+    |> Application.get_env(:telemetry_current_value_store, [])
+    |> Keyword.get(:module)
   end
 end

@@ -39,7 +39,7 @@ defmodule Cadence.Platform.Accounts.Authentication do
 
   @spec environment_admin_enabled?() :: boolean()
   def environment_admin_enabled? do
-    :cadence
+    :cadence_platform
     |> Application.get_env(:environment_admin, [])
     |> EnvironmentAdminPolicy.from_config()
     |> environment_admin_enabled?()
@@ -51,7 +51,7 @@ defmodule Cadence.Platform.Accounts.Authentication do
   @spec reconcile_environment_admin() :: {:ok, User.t() | nil} | {:error, term()}
   def reconcile_environment_admin do
     policy =
-      :cadence
+      :cadence_platform
       |> Application.get_env(:environment_admin, [])
       |> EnvironmentAdminPolicy.from_config()
 

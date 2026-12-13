@@ -1,0 +1,25 @@
+# AP key table (DEC-ORCH-25.2): the application-env keys the Platform layer owns. Each moves from
+# `config :cadence` to `config :cadence_platform`. The owner is the lowest layer that reads the key
+# (S0 design 2.4); `Cadence.Platform.Repo` is the repo's own config.
+# key	why
+Cadence.Platform.Repo	the one repo (otp_app :cadence_platform)
+ecto_repos	repo list
+event_bus	Platform.EventBus, Platform.Composition
+extension_ports	Platform.ExtensionPorts (value set in composition config)
+operational_event_vocabularies	Platform.OperationalEvents (list set in composition config)
+retention	Platform.Retention
+secrets	Platform.Secrets.Resolver, ExternalBackend
+env_credentials	Platform.Secrets.EnvBackend
+data_source_credentials	Platform.Secrets
+ground_network_credentials	Platform.Secrets.ResolverConfiguration
+provider_local_credentials	Platform.Secrets.ResolverConfiguration
+provider_delivery_listener	Platform.Secrets.ProviderDeliveryListenerIdentity
+otel_logs	Platform.Observability
+otel_metrics	Platform.Observability
+organization_invitation_delivery	Platform.Accounts.Contracts.InvitationDelivery
+organization_invitation_ttl_seconds	Platform.Accounts
+password_hash_iterations	Platform.Accounts.Password
+environment_admin	Platform.Accounts.Authentication, the root's boot reconcile
+start_background_jobs	Platform.Jobs (the root starts the supervisor)
+background_jobs	Platform.Jobs.Supervisor options
+derived_point_catalog	Platform.PointCatalog port (Management and Control read it from below)

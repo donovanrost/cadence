@@ -1,7 +1,8 @@
+# planes:home root
 defmodule Cadence.Platform.OperationalEvents.VocabulariesTest do
   @moduledoc """
   The composition of the event store's registry: every plane module that implements
-  `Contracts.Vocabulary` is listed under `config :cadence, :operational_event_vocabularies`, every
+  `Contracts.Vocabulary` is listed under `config :cadence_platform, :operational_event_vocabularies`, every
   declared kind names a retention class that some vocabulary declares (or `:kept`), and every
   kind is registered once.
   """

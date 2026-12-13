@@ -57,13 +57,6 @@ defmodule Cadence.ConfigurationFixtures do
     end
   end
 
-  @doc "Sets the deployment default approval requirement for the duration of a test."
-  def with_approval_required(required?) do
-    previous = Application.get_env(:cadence, :activation_governance, [])
-    Application.put_env(:cadence, :activation_governance, approval_required: required?)
-    fn -> Application.put_env(:cadence, :activation_governance, previous) end
-  end
-
   def station_op(name, attrs \\ %{}) do
     %{
       kind: "ground_station",

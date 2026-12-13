@@ -6,13 +6,13 @@ defmodule Cadence.Platform.RetentionTest do
   setup do
     saved =
       for key <- [:retention],
-          do: {key, Application.get_env(:cadence, key)}
+          do: {key, Application.get_env(:cadence_platform, key)}
 
     on_exit(fn ->
       for {key, value} <- saved do
         if value == nil,
-          do: Application.delete_env(:cadence, key),
-          else: Application.put_env(:cadence, key, value)
+          do: Application.delete_env(:cadence_platform, key),
+          else: Application.put_env(:cadence_platform, key, value)
       end
     end)
 
@@ -22,7 +22,7 @@ defmodule Cadence.Platform.RetentionTest do
   test "completed jobs keep fourteen days unless configured otherwise" do
     assert Retention.background_job_days() == 14
 
-    Application.put_env(:cadence, :retention, background_job_days: 21)
+    Application.put_env(:cadence_platform, :retention, background_job_days: 21)
     assert Retention.background_job_days() == 21
   end
 

@@ -37,7 +37,7 @@ defmodule Cadence.Platform.Observability do
 
   @spec log_exporter_child_spec() :: Supervisor.child_spec() | nil
   def log_exporter_child_spec do
-    config = Application.get_env(:cadence, :otel_logs, [])
+    config = Application.get_env(:cadence_platform, :otel_logs, [])
 
     if Keyword.get(config, :enabled, false) and is_binary(config[:endpoint]) do
       Supervisor.child_spec({LogExporter, Keyword.delete(config, :enabled)}, id: LogExporter)
@@ -46,7 +46,7 @@ defmodule Cadence.Platform.Observability do
 
   @spec metrics_reporter_child_spec() :: Supervisor.child_spec() | nil
   def metrics_reporter_child_spec do
-    config = Application.get_env(:cadence, :otel_metrics, [])
+    config = Application.get_env(:cadence_platform, :otel_metrics, [])
 
     if Keyword.get(config, :enabled, false) and is_binary(config[:endpoint]) do
       Supervisor.child_spec({Reporter, Keyword.delete(config, :enabled)}, id: Reporter)
@@ -55,10 +55,10 @@ defmodule Cadence.Platform.Observability do
 
   @spec metrics_sampler_child_spec() :: Supervisor.child_spec() | nil
   def metrics_sampler_child_spec do
-    metrics_config = Application.get_env(:cadence, :otel_metrics, [])
+    metrics_config = Application.get_env(:cadence_platform, :otel_metrics, [])
 
     if Keyword.get(metrics_config, :enabled, false) do
-      log_config = Application.get_env(:cadence, :otel_logs, [])
+      log_config = Application.get_env(:cadence_platform, :otel_logs, [])
 
       Supervisor.child_spec(
         {RuntimeSampler,

@@ -11,10 +11,19 @@ defmodule Cadence.Platform.Repo do
   """
 
   use Ecto.Repo,
-    otp_app: :cadence,
+    otp_app: :cadence_platform,
     adapter: Ecto.Adapters.Postgres
 
-  @layers ~w(platform management data control reads)
+  # Each layer's migrations are in its own app, `priv/repo/<layer>/migrations`. A layer that is not
+  # in the build (a lower app's test run) has no directory and contributes none. The layers not yet
+  # extracted still sit in the root app, `:cadence`; each extraction node names its own app here.
+  @layer_apps [
+    platform: :cadence_platform,
+    management: :cadence,
+    data: :cadence,
+    control: :cadence,
+    reads: :cadence
+  ]
 
   @doc """
   The migration directories of every layer in the running build, lowest layer first. Migration
@@ -22,7 +31,12 @@ defmodule Cadence.Platform.Repo do
   """
   @spec migration_paths() :: [Path.t()]
   def migration_paths do
-    for layer <- @layers, do: Application.app_dir(:cadence, "priv/repo/#{layer}/migrations")
+    for {layer, app} <- @layer_apps,
+        priv = :code.priv_dir(app),
+        is_list(priv),
+        path = Path.join([to_string(priv), "repo", Atom.to_string(layer), "migrations"]),
+        File.dir?(path),
+        do: path
   end
 
   @doc """

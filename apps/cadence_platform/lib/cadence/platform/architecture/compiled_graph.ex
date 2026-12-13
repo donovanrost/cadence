@@ -10,10 +10,19 @@ defmodule Cadence.Platform.Architecture.CompiledGraph do
 
   import Mix.Compilers.Elixir, only: [read_manifest: 1, source: 2]
 
-  @projects [{:cadence, "apps/cadence"}, {:cadence_web, "apps/cadence_web"}]
+  # Every project whose production sources the graph covers: the layer apps in dependency order,
+  # the root and the edge. Each extraction node adds its app.
+  @projects [
+    {:cadence_platform, "apps/cadence_platform"},
+    {:cadence, "apps/cadence"},
+    {:cadence_web, "apps/cadence_web"}
+  ]
   @labels ~w(runtime export compile)
 
   def projects, do: @projects
+
+  @doc "The projects' directories relative to the repository root."
+  def project_roots, do: Enum.map(@projects, &elem(&1, 1))
 
   def load!(root, build_path) do
     {graph, _modules} = load_with_modules!(root, build_path)

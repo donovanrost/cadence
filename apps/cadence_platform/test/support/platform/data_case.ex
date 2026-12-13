@@ -179,11 +179,6 @@ defmodule Cadence.DataCase do
 
   defp retryable_repo_exit?(_reason), do: false
 
-  def telemetry_current_value_store_module do
-    Application.get_env(:cadence, :telemetry_current_value_store, [])
-    |> Keyword.get(:module)
-  end
-
   defp retry_start_owner(opts, attempts) do
     Process.sleep(50)
     ensure_started!()

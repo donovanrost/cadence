@@ -9,6 +9,8 @@ defmodule Cadence.Management.Configuration.ActorNamesTest do
   use Cadence.DataCase, async: false
 
   import Cadence.ConfigurationFixtures
+
+  import Cadence.ActivationGovernanceFixtures, only: [with_approval_required: 1]
   import Ecto.Query
 
   alias Cadence.Control.Configuration

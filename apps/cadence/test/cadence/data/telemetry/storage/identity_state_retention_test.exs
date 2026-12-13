@@ -31,8 +31,12 @@ defmodule Cadence.Data.Telemetry.Storage.IdentityStateRetentionTest do
   # settlement, so the cutoff is 96 h.
   setup do
     saved =
-      for key <- [:telemetry_observation_retention, :ingress_journal, :retention],
-          do: {key, Application.get_env(:cadence, key)}
+      for {app, key} <- [
+            {:cadence, :telemetry_observation_retention},
+            {:cadence, :ingress_journal},
+            {:cadence_platform, :retention}
+          ],
+          do: {{app, key}, Application.get_env(app, key)}
 
     Application.put_env(:cadence, :telemetry_observation_retention, retention_days: 2)
 
@@ -40,13 +44,15 @@ defmodule Cadence.Data.Telemetry.Storage.IdentityStateRetentionTest do
       completed_stream_retention_ms: 72 * @hour * 1_000
     )
 
-    Application.put_env(:cadence, :retention, identity_state_settlement_allowance_hours: 24)
+    Application.put_env(:cadence_platform, :retention,
+      identity_state_settlement_allowance_hours: 24
+    )
 
     on_exit(fn ->
-      for {key, value} <- saved do
+      for {{app, key}, value} <- saved do
         if value == nil,
-          do: Application.delete_env(:cadence, key),
-          else: Application.put_env(:cadence, key, value)
+          do: Application.delete_env(app, key),
+          else: Application.put_env(app, key, value)
       end
     end)
 

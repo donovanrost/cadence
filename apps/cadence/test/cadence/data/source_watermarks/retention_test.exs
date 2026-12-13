@@ -12,13 +12,13 @@ defmodule Cadence.Data.SourceWatermarks.RetentionTest do
   @now ~U[2026-11-26 12:00:00Z]
 
   setup do
-    saved = Application.get_env(:cadence, :retention)
-    Application.put_env(:cadence, :retention, watermark_event_days: 30)
+    saved = Application.get_env(:cadence_platform, :retention)
+    Application.put_env(:cadence_platform, :retention, watermark_event_days: 30)
 
     on_exit(fn ->
       if saved,
-        do: Application.put_env(:cadence, :retention, saved),
-        else: Application.delete_env(:cadence, :retention)
+        do: Application.put_env(:cadence_platform, :retention, saved),
+        else: Application.delete_env(:cadence_platform, :retention)
     end)
 
     %{tag: "wmret#{System.unique_integer([:positive])}"}

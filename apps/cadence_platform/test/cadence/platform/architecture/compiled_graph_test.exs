@@ -7,14 +7,28 @@ defmodule Cadence.Platform.Architecture.CompiledGraphTest do
   test "real project compilation preserves cross-project references and rejects stale source", %{
     tmp_dir: root
   } do
+    platform = Path.join(root, "apps/cadence_platform")
     domain = Path.join(root, "apps/cadence")
     web = Path.join(root, "apps/cadence_web")
-    for directory <- [domain, web], do: File.mkdir_p!(Path.join(directory, "lib"))
+    for directory <- [platform, domain, web], do: File.mkdir_p!(Path.join(directory, "lib"))
+
+    File.write!(Path.join(platform, "mix.exs"), """
+    defmodule PlatformFixture.MixProject do
+      use Mix.Project
+      def project, do: [app: :cadence_platform, version: "0.1.0"]
+    end
+    """)
 
     File.write!(Path.join(domain, "mix.exs"), """
     defmodule DomainFixture.MixProject do
       use Mix.Project
-      def project, do: [app: :cadence, version: "0.1.0"]
+
+      def project,
+        do: [
+          app: :cadence,
+          version: "0.1.0",
+          deps: [{:cadence_platform, path: "../cadence_platform"}]
+        ]
     end
     """)
 
@@ -25,8 +39,17 @@ defmodule Cadence.Platform.Architecture.CompiledGraphTest do
     end
     """)
 
+    File.write!(
+      Path.join(platform, "lib/platform_fixture.ex"),
+      "defmodule PlatformFixture do\n  def read, do: :ok\nend\n"
+    )
+
     domain_source = Path.join(domain, "lib/domain_fixture.ex")
-    File.write!(domain_source, "defmodule DomainFixture do\n  def read, do: :ok\nend\n")
+
+    File.write!(
+      domain_source,
+      "defmodule DomainFixture do\n  def read, do: PlatformFixture.read()\nend\n"
+    )
 
     File.write!(
       Path.join(web, "lib/web_fixture.ex"),
@@ -50,14 +73,19 @@ defmodule Cadence.Platform.Architecture.CompiledGraphTest do
     graph = CompiledGraph.load!(root, build)
 
     assert graph == %{
-             "lib/domain_fixture.ex" => %{},
+             "lib/platform_fixture.ex" => %{},
+             "lib/domain_fixture.ex" => %{"lib/platform_fixture.ex" => "runtime"},
              "lib/web_fixture.ex" => %{"lib/domain_fixture.ex" => "runtime"}
            }
 
     assert CompiledGraph.validate_prepared!(graph, graph) == graph
 
     assert {^graph,
-            %{"lib/domain_fixture.ex" => "DomainFixture", "lib/web_fixture.ex" => "WebFixture"}} =
+            %{
+              "lib/platform_fixture.ex" => "PlatformFixture",
+              "lib/domain_fixture.ex" => "DomainFixture",
+              "lib/web_fixture.ex" => "WebFixture"
+            }} =
              CompiledGraph.load_with_modules!(root, build)
 
     File.write!(domain_source, "defmodule DomainFixture do\n  def read, do: :changed\nend\n")
@@ -66,7 +94,11 @@ defmodule Cadence.Platform.Architecture.CompiledGraphTest do
       CompiledGraph.load!(root, build)
     end
 
-    File.write!(domain_source, "defmodule DomainFixture do\n  def read, do: :ok\nend\n")
+    File.write!(
+      domain_source,
+      "defmodule DomainFixture do\n  def read, do: PlatformFixture.read()\nend\n"
+    )
+
     File.write!(Path.join(web, "lib/added.ex"), "defmodule Added do\nend\n")
     # Coverage validation runs for each project before its bytes are accepted.
     assert_raise ArgumentError, ~r/does not cover its current production sources/, fn ->

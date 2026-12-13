@@ -29,7 +29,7 @@ defmodule Cadence.Platform.Observability.OtlpLogs do
             %{
               scope: %{
                 name: @scope_name,
-                version: Application.spec(:cadence, :vsn) |> to_string()
+                version: Application.spec(:cadence_platform, :vsn) |> to_string()
               },
               log_records: Enum.map(events, &log_record(&1, body_limit))
             }

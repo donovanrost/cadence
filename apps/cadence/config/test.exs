@@ -14,33 +14,14 @@ config :cadence, :opportunity_capability_secret, "cadence-test-opportunity-capab
 # reclaims in every suite. Tests give the reading themselves (Cadence.Data.IngressJournal.Volume).
 config :os_mon, start_disksup: false
 
-config :cadence, Cadence.Platform.Repo,
-  username: "postgres",
-  password: "postgres",
-  hostname: "localhost",
-  # The partition suffix is runtime config (runtime.exs, #50): compile-time config stays stable, so
-  # switching MIX_TEST_PARTITION doesn't recompile the whole app.
-  database: "cadence_test",
-  pool: Ecto.Adapters.SQL.Sandbox,
-  pool_size: System.schedulers_online() * 2,
-  queue_target: 5_000,
-  queue_interval: 10_000
-
-config :cadence, start_background_jobs: false
 config :cadence, control_supervisor: [start_mission_recovery?: false]
-
-config :cadence, :event_bus,
-  delivery: :sync,
-  before_notify: {Ecto.Adapters.SQL.Sandbox, :allow, [Cadence.Platform.Repo]}
 
 config :cadence, contact_scheduler: [enabled: false]
 config :cadence, contact_scheduler_global_safety: [enabled: false]
 config :cadence, provider_reservation_reconciler: [enabled: false]
 config :cadence, provider_event_ingestion: [enabled: false]
-config :cadence, provider_local_credentials: [enabled: true]
 config :cadence, command_dispatcher: [enabled: false]
 config :cadence, command_verifier_scheduler: [enabled: false]
-config :cadence, password_hash_iterations: 1_000
 
 # The journal is on by default (DECISIONS #95, config.exs). CADENCE_TEST_INGRESS_JOURNAL=off runs the
 # suite with it off, the still-supported path; CI reruns the :ingest_journal_matrix tests that way.
@@ -89,29 +70,12 @@ config :cadence, data_source_watermark_events: [enabled?: false]
 # No QuestDB in tests: the retention job is exercised with an injected `exec_fun`.
 config :cadence, :telemetry_observation_retention, enabled?: false
 
-config :logger, level: :warning
-
 # Provider HTTP calls refuse private and reserved networks (OutboundGuard, api-ops 11-15); this
 # environment allows loopback only, for the local simulator. Production allows nothing extra.
 config :cadence, :provider_outbound,
   allow: ["127.0.0.1/32", "::1/128"],
   # The suite's fake provider hosts (*.test) resolve to loopback; answers are still checked.
   resolver: {Cadence.TestSupport.ProviderHosts, :resolve}
-
-# Env-backed credentials (local only): variable names any organization may use here, beyond its
-# own CADENCE_TENANT_<ORG>_ prefix (EnvBackend, api-ops 11-15). Anything else is refused on save
-# and on resolve.
-config :cadence, :env_credentials,
-  allow: [
-    "EARENDIL_DEMO_PROVIDER_TOKEN",
-    "CADENCE_PROVIDER_ACCOUNT_TOKEN",
-    "PROVIDER_TEST_TOKEN",
-    "CADENCE_PROVIDER_TEST_TOKEN"
-  ],
-  allow_prefixes: ["CADENCE_TEST_"]
-
-# Retention sweepers (#694) are exercised directly in their tests: no timers in the suite.
-config :cadence, :retention, enabled?: false
 
 # The daily predicted-pass runs are exercised directly (PredictedPasses.daily/1).
 config :cadence, :pass_prediction_maintenance, enabled?: false

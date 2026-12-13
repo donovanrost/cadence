@@ -6,7 +6,7 @@ defmodule Cadence.Platform.OperationalEvents do
   dashboard overlays, audit views and interval projections. The store keeps them opaquely: it
   validates the envelope and persists, fetches and lists it, ages rows out by retention class, and
   names no plane. Each plane registers the kinds it writes (`Contracts.Vocabulary`, listed under
-  `config :cadence, :operational_event_vocabularies`) and builds its own events from its own records
+  `config :cadence_platform, :operational_event_vocabularies`) and builds its own events from its own records
   (its `Contracts.OperationalEvents` module). Readers (`Cadence.Reads`) interpret the payloads.
   """
 
@@ -92,7 +92,8 @@ defmodule Cadence.Platform.OperationalEvents do
 
   @doc "The vocabulary modules registered with the event store (composition config)."
   @spec vocabularies() :: [module()]
-  def vocabularies, do: Application.get_env(:cadence, :operational_event_vocabularies, [])
+  def vocabularies,
+    do: Application.get_env(:cadence_platform, :operational_event_vocabularies, [])
 
   @doc "The registered vocabularies merged into one snapshot; take one per call and pass it down."
   @spec snapshot() :: Registry.snapshot()

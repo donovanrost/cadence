@@ -1,12 +1,12 @@
 defmodule Cadence.Platform.Architecture.ConfigInversion do
   @moduledoc """
-  The config-inversion check (DEC-SP-4, DEC-ORCH-13.4). A `config :cadence, :key, Module`
-  value that a lower layer reads with `Application.get_env(:cadence, :key)` hides a dependency
-  from the compiler. It is allowed only as a documented inversion:
+  The config-inversion check (DEC-SP-4, DEC-ORCH-13.4). A `config <app>, :key, Module`
+  value (`<app>` is `:cadence` or a layer app such as `:cadence_platform`) that a lower layer reads
+  with `Application.get_env(<app>, :key)` hides a dependency from the compiler. It is allowed only as a documented inversion:
 
     * the reader's layer, or Platform (which every layer may use, so a key two layers read has one
       shared port), owns a behaviour (a module with `@callback`s) whose `@moduledoc` carries the
-      exact line `Inversion (DEC-SP-4): config :cadence, :<key>`.
+      exact line `Inversion (DEC-SP-4): config <app>, :<key>`.
 
   A key read by two layers needs a Platform behaviour; each layer's own behaviour covers only its
   own readers. The behaviour is a documented port: the check does not require every configured
@@ -25,10 +25,13 @@ defmodule Cadence.Platform.Architecture.ConfigInversion do
 
   @readers ~w(get_env fetch_env fetch_env! compile_env compile_env!)a
 
+  # The application namespaces of the configuration: the root's and each layer app's.
+  @apps ~w(cadence cadence_platform cadence_management cadence_data cadence_control cadence_reads)a
+
   @type described :: %{doc: String.t() | nil, callbacks?: boolean()}
 
-  @doc "`key => [module names]` from the `config :cadence` calls of config source files."
-  @spec config_values([String.t()]) :: %{atom() => [String.t()]}
+  @doc "`{app, key} => [module names]` from the `config <app>` calls of config source files."
+  @spec config_values([String.t()]) :: %{{atom(), atom()} => [String.t()]}
   def config_values(sources) do
     Enum.reduce(sources, %{}, fn source, acc ->
       case Code.string_to_quoted(source) do
@@ -41,11 +44,12 @@ defmodule Cadence.Platform.Architecture.ConfigInversion do
   defp ast_values(ast) do
     {_ast, values} =
       Macro.prewalk(ast, [], fn
-        {:config, _, [:cadence, key, value]} = node, acc when is_atom(key) ->
-          {node, [{key, modules(value)} | acc]}
+        {:config, _, [app, key, value]} = node, acc when app in @apps and is_atom(key) ->
+          {node, [{{app, key}, modules(value)} | acc]}
 
-        {:config, _, [:cadence, keyword]} = node, acc when is_list(keyword) ->
-          {node, for({key, value} <- keyword, is_atom(key), do: {key, modules(value)}) ++ acc}
+        {:config, _, [app, keyword]} = node, acc when app in @apps and is_list(keyword) ->
+          {node,
+           for({key, value} <- keyword, is_atom(key), do: {{app, key}, modules(value)}) ++ acc}
 
         node, acc ->
           {node, acc}
@@ -76,7 +80,7 @@ defmodule Cadence.Platform.Architecture.ConfigInversion do
   """
   @spec findings(
           [map()],
-          %{atom() => [String.t()]},
+          %{{atom(), atom()} => [String.t()]},
           (String.t() -> String.t() | nil),
           (String.t() -> described() | nil)
         ) :: [Finding.t()]
@@ -86,9 +90,9 @@ defmodule Cadence.Platform.Architecture.ConfigInversion do
     reads =
       for file <- files,
           file.module != nil and file.layer not in [nil, :composition],
-          key <- keys_read(read_source.(file.path) || ""),
+          {app, name} = key <- keys_read(read_source.(file.path) || ""),
           Map.has_key?(values, key),
-          do: {file, key}
+          do: {file, {app, name}}
 
     violations =
       for {file, key} <- reads,
@@ -128,23 +132,22 @@ defmodule Cadence.Platform.Architecture.ConfigInversion do
     end)
   end
 
-  @doc "The moduledoc line that documents an inversion of `key`."
-  @spec marker(atom()) :: String.t()
-  def marker(key), do: "Inversion (DEC-SP-4): config :cadence, :#{key}"
+  @doc "The moduledoc line that documents an inversion of `key` (`{app, name}`)."
+  @spec marker({atom(), atom()}) :: String.t()
+  def marker({app, name}), do: "Inversion (DEC-SP-4): config :#{app}, :#{name}"
 
-  defp finding(file, impl, key, label),
-    do: Finding.between(:config_inversion, file, impl, "config :cadence, :#{key}: #{label}")
+  defp finding(file, impl, {app, name} = _key, label),
+    do: Finding.between(:config_inversion, file, impl, "config :#{app}, :#{name}: #{label}")
 
   defp keys_read(source) do
     case Code.string_to_quoted(source) do
       {:ok, ast} ->
         {_ast, keys} =
           Macro.prewalk(ast, [], fn
-            {{:., _, [{:__aliases__, _, [:Application]}, function]}, _, [:cadence, key | _]} =
-                node,
+            {{:., _, [{:__aliases__, _, [:Application]}, function]}, _, [app, key | _]} = node,
             acc
-            when function in @readers and is_atom(key) ->
-              {node, [key | acc]}
+            when function in @readers and app in @apps and is_atom(key) ->
+              {node, [{app, key} | acc]}
 
             node, acc ->
               {node, acc}

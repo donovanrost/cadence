@@ -1,3 +1,4 @@
+# planes:home root
 defmodule Cadence.Data.Telemetry.Storage.ObservationEnvelopeObservableTripwireTest do
   @moduledoc """
   Tripwire for the identity-state decision seed (11-17). No history backend stores an envelope's
@@ -11,7 +12,7 @@ defmodule Cadence.Data.Telemetry.Storage.ObservationEnvelopeObservableTripwireTe
   """
   use ExUnit.Case, async: true
 
-  @lib Path.expand("../../../../../../lib", __DIR__)
+  @lib Path.expand("../../../../../../../lib", __DIR__)
   @writes ~r/Storage\.persist_samples\(|ObservationEnvelope\.(from_sample|batch_from_samples)\(/
   @option ~r/\bobservable_id:/
 

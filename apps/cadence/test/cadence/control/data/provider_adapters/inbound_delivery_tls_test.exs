@@ -23,9 +23,9 @@ defmodule Cadence.Data.ProviderAdapters.InboundDeliveryTLSTest do
 
   setup do
     material = DevelopmentDeliveryTLS.generate()
-    previous = Application.fetch_env(:cadence, :provider_delivery_listener)
+    previous = Application.fetch_env(:cadence_platform, :provider_delivery_listener)
 
-    Application.put_env(:cadence, :provider_delivery_listener,
+    Application.put_env(:cadence_platform, :provider_delivery_listener,
       secret_reference: "test-delivery-server",
       secret_backend: fn %{purpose: "provider_delivery_listener"} ->
         {:ok,
@@ -41,8 +41,8 @@ defmodule Cadence.Data.ProviderAdapters.InboundDeliveryTLSTest do
 
     on_exit(fn ->
       case previous do
-        {:ok, opts} -> Application.put_env(:cadence, :provider_delivery_listener, opts)
-        :error -> Application.delete_env(:cadence, :provider_delivery_listener)
+        {:ok, opts} -> Application.put_env(:cadence_platform, :provider_delivery_listener, opts)
+        :error -> Application.delete_env(:cadence_platform, :provider_delivery_listener)
       end
     end)
 

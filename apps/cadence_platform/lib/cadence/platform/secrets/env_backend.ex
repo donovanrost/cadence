@@ -10,7 +10,7 @@ defmodule Cadence.Platform.Secrets.EnvBackend do
   review, 11-15), checked on save and again before anything is read:
 
   - A variable a tenant names (a provider credential's key, a data-source descriptor's `*_env`
-    fields) must be listed in `config :cadence, :env_credentials, allow: [names]` (the operator's
+    fields) must be listed in `config :cadence_platform, :env_credentials, allow: [names]` (the operator's
     explicit names), start with one of its `allow_prefixes` (operator-wide), or start with the
     organization's own prefix `CADENCE_TENANT_<ORG>_` (`tenant_prefix/1`), so one tenant can't
     read the platform's secrets or another tenant's.
@@ -50,14 +50,14 @@ defmodule Cadence.Platform.Secrets.EnvBackend do
 
   @doc """
   Whether `organization_id` (nil for a platform record) may name `env_var` as a credential: an
-  operator-listed name or prefix (`config :cadence, :env_credentials`; `opts` override, for
+  operator-listed name or prefix (`config :cadence_platform, :env_credentials`; `opts` override, for
   tests), or the organization's own `tenant_prefix/1`.
   """
   @spec allowed_name?(term(), binary() | nil, keyword()) :: boolean()
   def allowed_name?(env_var, organization_id, opts \\ [])
 
   def allowed_name?(env_var, organization_id, opts) when is_binary(env_var) and env_var != "" do
-    config = Application.get_env(:cadence, :env_credentials, [])
+    config = Application.get_env(:cadence_platform, :env_credentials, [])
     names = Keyword.get(opts, :env_allow, Keyword.get(config, :allow, []))
     prefixes = Keyword.get(opts, :env_allow_prefixes, Keyword.get(config, :allow_prefixes, []))
 
@@ -100,7 +100,7 @@ defmodule Cadence.Platform.Secrets.EnvBackend do
 
   defp configured_profiles(opts) do
     Keyword.get(opts, :env_material_profiles) ||
-      :cadence
+      :cadence_platform
       |> Application.get_env(:data_source_credentials, [])
       |> Keyword.get(:env_material_profiles, %{})
   end

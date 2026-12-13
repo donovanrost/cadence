@@ -11,10 +11,11 @@ defmodule Cadence.Data.IngressArchive.RetentionTest do
 
   setup %{tmp_dir: base} do
     saved =
-      {Application.get_env(:cadence, :ingress_archive), Application.get_env(:cadence, :retention)}
+      {Application.get_env(:cadence, :ingress_archive),
+       Application.get_env(:cadence_platform, :retention)}
 
     Application.put_env(:cadence, :ingress_archive, base_path: base)
-    Application.put_env(:cadence, :retention, ingress_archive_days: 30)
+    Application.put_env(:cadence_platform, :retention, ingress_archive_days: 30)
 
     on_exit(fn ->
       {archive, retention} = saved
@@ -24,8 +25,8 @@ defmodule Cadence.Data.IngressArchive.RetentionTest do
         else: Application.delete_env(:cadence, :ingress_archive)
 
       if retention,
-        do: Application.put_env(:cadence, :retention, retention),
-        else: Application.delete_env(:cadence, :retention)
+        do: Application.put_env(:cadence_platform, :retention, retention),
+        else: Application.delete_env(:cadence_platform, :retention)
     end)
 
     %{base: base, mission: "mission-ingress-retention-#{System.unique_integer([:positive])}"}

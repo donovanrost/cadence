@@ -10,6 +10,8 @@ defmodule Cadence.Integration.Configuration.StationGeometryTest do
 
   import Cadence.ConfigurationFixtures
 
+  import Cadence.ActivationGovernanceFixtures, only: [with_approval_required: 1]
+
   alias Cadence.Control.Configuration
   alias Cadence.Management.GroundStations.Contracts.GroundStation
   alias Cadence.Management.GroundStations.{GroundStationStore, StationLocations}

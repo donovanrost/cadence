@@ -55,11 +55,11 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     :ok = Store.clear()
     previous_admin_token = Application.get_env(:cadence_simulator, :provider_admin_api_token)
     previous_provider_token = Application.get_env(:cadence_simulator, :provider_api_token)
-    previous_credentials = Application.get_env(:cadence, :ground_network_credentials)
+    previous_credentials = Application.get_env(:cadence_platform, :ground_network_credentials)
     Application.put_env(:cadence_simulator, :provider_admin_api_token, "admin-secret")
     Application.put_env(:cadence_simulator, :provider_api_token, "provider-secret")
 
-    Application.put_env(:cadence, :ground_network_credentials, %{
+    Application.put_env(:cadence_platform, :ground_network_credentials, %{
       "simulator-integration" => "provider-secret"
     })
 

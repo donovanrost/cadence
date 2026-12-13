@@ -4,7 +4,7 @@ defmodule Cadence.Platform.OperationalEvents.Contracts.Vocabulary do
 
   The store keeps events opaquely: it names no plane module and no flight fact. A plane that writes
   operational events implements this behaviour on the module that builds them, and the composition
-  root lists that module under `config :cadence, :operational_event_vocabularies`.
+  root lists that module under `config :cadence_platform, :operational_event_vocabularies`.
 
     * `kinds/0` declares every event kind the module's plane writes **with its retention**: the name
       of a retention class (declared by `retention_classes/0`, in this or another vocabulary) or
@@ -19,7 +19,7 @@ defmodule Cadence.Platform.OperationalEvents.Contracts.Vocabulary do
 
   Only `kinds/0` is required.
 
-  Inversion (DEC-SP-4): config :cadence, :operational_event_vocabularies
+  Inversion (DEC-SP-4): config :cadence_platform, :operational_event_vocabularies
   """
 
   @type kind_spec :: %{kind: atom(), retention: atom()}

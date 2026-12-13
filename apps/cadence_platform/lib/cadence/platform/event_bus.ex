@@ -126,7 +126,7 @@ defmodule Cadence.Platform.EventBus do
         {delivery, before_notify}
 
       _incomplete ->
-        config = Application.get_env(:cadence, :event_bus, [])
+        config = Application.get_env(:cadence_platform, :event_bus, [])
 
         {
           Keyword.get(opts, :delivery, Keyword.get(config, :delivery, :async)),

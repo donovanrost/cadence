@@ -232,7 +232,7 @@ defmodule Cadence.Control.Configuration.LimitDefinitionKind do
   end
 
   defp catalog_points(org, mission_id) do
-    case Application.get_env(:cadence, :derived_point_catalog) do
+    case Application.get_env(:cadence_platform, :derived_point_catalog) do
       nil -> MapSet.new()
       catalog -> org |> catalog.list_points(mission_id) |> MapSet.new(& &1.point_id)
     end
