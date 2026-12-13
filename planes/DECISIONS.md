@@ -199,3 +199,8 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 ## DEC-R1-2: No plane-to-Reads edge appeared; BUG-T1-1 had nothing left to fix (R1)
 - After the move the checker reports 0 new wrong-way edges: the control/telemetry/applications edges the DAG expected are either the tagged baseline entries (M2, C1, C5, C7: `Reads.MissionModels.ActiveBasis`, `Projections.DataSources.Health`, which those nodes own) or a comment. The consumers register through `config/` and `RootComposition`, which are composition.
 - `Reads.FactConsumers.Domain` (ex `DomainFactConsumer`) holds no mission-to-organization cache (the state is only the `project_fact` function), and `BUGS.md` has no BUG-T1-1; the only mission-to-organization cache in the tree is `Platform.Auth.MissionOrganizationCache` (Platform, ETS, confirmed pairs only, a mission never changes organization), which is not part of this move. Not fixed; if the bug was against that table it is Platform's (PF2).
+
+## DEC-ORCH-11: Plane processes leave Reads.Supervisor (orchestrator, 2026-12-13)
+- R1 found `Reads.Supervisor` starting telemetry `RuntimeHealth` and the dashboards runtime cache and circuit breaker. A plane's processes belong in that plane's supervisor and restart domain (ADR-015 target, T1).
+- D1 moves `RuntimeHealth`'s child spec under the data supervisor. B0 designs where the dashboards cache and breaker live, and B2/B3 implement it. `Reads.Supervisor` keeps only Reads' own consumers and projections.
+- BUG-T1-1 (the cleanup's DomainFactConsumer mission-to-org cache) was not found in `Reads.FactConsumers.Domain`. The only such cache is `Platform.Auth.MissionOrganizationCache`. T1 looks at it when it re-cuts the per-layer test suites.
