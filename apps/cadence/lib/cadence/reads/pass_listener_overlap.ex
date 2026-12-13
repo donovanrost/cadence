@@ -20,8 +20,8 @@ defmodule Cadence.Reads.PassListenerOverlap do
   """
 
   alias Cadence.Control.Contacts.{ListenerOverlap, OverlappingContacts, ProviderReservations}
-  alias Cadence.Management.Comms.StationRefs
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
+  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.EventContacts
 
   @margin_s 12 * 3600
@@ -305,7 +305,7 @@ defmodule Cadence.Reads.PassListenerOverlap do
 
   defp craft_names(org, mission) do
     org
-    |> SpacecraftStore.list_spacecraft(mission, include_archived: true)
+    |> Spacecraft.list_spacecraft(mission, include_archived: true)
     |> Map.new(&{&1.spacecraft_id, &1.display_name})
   end
 end

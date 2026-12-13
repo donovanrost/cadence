@@ -8,7 +8,8 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.OperationalResourceTargets d
 
   import Cadence.Reads.Dashboards.DataLinkResolver.Support
 
-  alias Cadence.Management.Comms.{GroundStation, RoutingRule, Transport}
+  alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
+  alias Cadence.Management.GroundStations.Contracts.GroundStation
 
   alias Cadence.Control.Contacts.{RealizedContact, ScheduledContact}
   alias Cadence.Management.Contacts.Contracts.LinkAssignment

@@ -16,7 +16,7 @@ defmodule Cadence.Reads.PlanningSetup do
     TemplateTargets
   }
 
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
 
   @spec setup(binary(), binary()) :: map()
   def setup(organization_id, mission_id) do
@@ -72,7 +72,7 @@ defmodule Cadence.Reads.PlanningSetup do
          TemplateTargets.resolve(organization_id, mission_id, version.target_document)}
       end)
 
-    total = length(SpacecraftStore.list_spacecraft(organization_id, mission_id))
+    total = length(Spacecraft.list_spacecraft(organization_id, mission_id))
 
     Map.new(days, &{&1, day_demand(&1, requirements, templates, total)})
   end

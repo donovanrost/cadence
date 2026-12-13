@@ -17,10 +17,12 @@ defmodule Cadence.Reads.SpacecraftConfig do
 
   alias Cadence.Management.Applications.SpacecraftConfiguration.{CatalogAuthority, Drafts}
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Comms.{StationRefs, TransportStore}
+  alias Cadence.Management.Comms
   alias Cadence.Management.Configuration.{ChangeSetStore, Status}
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType.Schema
+  alias Cadence.Management.GroundStations
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema
   alias Cadence.Reads.{CatalogCompositions, ConfigLabels, ProfileRouting, SpacecraftDetail}
 
   @recent 5
@@ -29,9 +31,9 @@ defmodule Cadence.Reads.SpacecraftConfig do
   @spec load(binary(), binary(), binary()) :: {:ok, map()} | {:error, :spacecraft_not_found}
   def load(org, mission, spacecraft_id) do
     with {:ok, detail} <- SpacecraftDetail.load(org, mission, spacecraft_id),
-         {:ok, craft} <- SpacecraftStore.fetch_spacecraft(org, mission, spacecraft_id) do
+         {:ok, craft} <- Spacecraft.fetch_spacecraft(org, mission, spacecraft_id) do
       scope = %{organization_id: org, mission_id: mission}
-      {:ok, profile} = SpacecraftStore.fetch_pinned_profile(scope, craft)
+      {:ok, profile} = Spacecraft.fetch_pinned_profile(scope, craft)
       overrides = own_overrides(org, mission, spacecraft_id, profile)
       catalog = catalog_ids(scope, craft)
       ids = Map.values(catalog) ++ CatalogCompositions.override_ids(overrides)
@@ -167,12 +169,12 @@ defmodule Cadence.Reads.SpacecraftConfig do
     ids = rules |> Enum.map(& &1.transport.id) |> Enum.reject(&is_nil/1) |> Enum.uniq()
 
     transports =
-      case TransportStore.fetch_transports(org, mission, ids) do
+      case Comms.fetch_transports(org, mission, ids) do
         {:ok, found} -> found
         _too_many -> %{}
       end
 
-    stations = StationRefs.index(org, mission)
+    stations = GroundStations.station_ref_index(org, mission)
 
     Enum.map(rules, fn rule ->
       Map.put(rule, :station, station(Map.get(transports, rule.transport.id), stations))

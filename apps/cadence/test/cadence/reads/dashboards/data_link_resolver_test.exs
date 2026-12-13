@@ -5,9 +5,11 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverTest do
 
   import Cadence.Reads.Dashboards.DataLinkResolverFixtures
 
-  alias Cadence.Management.Comms.{GroundStationStore, RoutingRuleStore, TransportStore}
+  alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}
+  alias Cadence.Management.GroundStations.GroundStationStore
 
-  alias Cadence.Management.Comms.{GroundStation, RoutingRule, Transport}
+  alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
+  alias Cadence.Management.GroundStations.Contracts.GroundStation
 
   alias Cadence.Control.Commanding.{
     CommandQueueEntry,

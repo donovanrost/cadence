@@ -10,7 +10,8 @@ defmodule Cadence.Management.ContactPlanning.StationConflicts do
   submitted.
   """
 
-  alias Cadence.Management.Comms.{StationAvailability, StationRefs}
+  alias Cadence.Management.GroundStations
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
 
   @type item :: %{
           code: binary(),
@@ -29,12 +30,12 @@ defmodule Cadence.Management.ContactPlanning.StationConflicts do
 
     evaluate(
       snapshots,
-      StationRefs.index(organization_id, mission_id),
-      StationAvailability.planning_windows(organization_id, mission_id, from, until)
+      GroundStations.station_ref_index(organization_id, mission_id),
+      GroundStations.planning_windows(organization_id, mission_id, from, until)
     )
   end
 
-  @doc "Pure: `windows` by station id (`StationAvailability.planning_windows/4`)."
+  @doc "Pure: `windows` by station id (`GroundStations.planning_windows/4`)."
   @spec evaluate([map()], StationRefs.index(), map()) :: %{
           conflicts: [item()],
           at_risk: [item()]
@@ -68,5 +69,5 @@ defmodule Cadence.Management.ContactPlanning.StationConflicts do
   end
 
   defp overlaps?(window, snapshot),
-    do: StationAvailability.overlaps?([window], snapshot.starts_at, snapshot.ends_at) != nil
+    do: GroundStations.windows_overlap?([window], snapshot.starts_at, snapshot.ends_at) != nil
 end

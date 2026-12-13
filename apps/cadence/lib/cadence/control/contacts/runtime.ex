@@ -15,16 +15,18 @@ defmodule Cadence.Control.Contacts.Runtime do
   alias Cadence.Control.DeliveryListeners
   alias Cadence.Data.Runtime.Contacts, as: RuntimeContacts
   alias Cadence.Data.Runtime.RealizedContactRuntimeSpec
-  alias Cadence.Management.Comms.{ListenClaims, StationRefs}
+  alias Cadence.Management.Comms
+  alias Cadence.Management.GroundStations
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
 
   @spec start_realized_contact(RealizedContact.t()) :: {:ok, pid()} | {:error, term()}
   def start_realized_contact(%RealizedContact{} = realized_contact) do
     # SAFETY: a listen host:port is one mission's (ListenClaims). A pass whose pinned listener
     # another mission also claims doesn't start, so neither mission's listener can take the
     # other's peer (fail closed).
-    with :ok <- ListenClaims.check_paths(realized_contact.mission_id, realized_contact.paths),
+    with :ok <- Comms.check_listen_paths(realized_contact.mission_id, realized_contact.paths),
          {:ok, %RealizedContactRuntimeSpec{} = spec} <- runtime_spec(realized_contact) do
       RuntimeContacts.start(spec)
     end
@@ -165,7 +167,8 @@ defmodule Cadence.Control.Contacts.Runtime do
     with true <- Keyword.get(opts, :intake?, true),
          true <- materialized_tcp_path?(contact.paths),
          ref when is_binary(ref) <- metadata["ground_station_ref"] || booked_station_ref(contact),
-         %{id: id} when is_binary(id) <- StationRefs.resolve(ref, StationRefs.index(org, mission)) do
+         %{id: id} when is_binary(id) <-
+           StationRefs.resolve(ref, GroundStations.station_ref_index(org, mission)) do
       Map.put(metadata, "ground_station_id", id)
     else
       _unknown -> metadata
@@ -228,10 +231,10 @@ defmodule Cadence.Control.Contacts.Runtime do
     fetched =
       case realized_contact.organization_id do
         org when is_binary(org) and org != "" ->
-          SpacecraftStore.fetch_spacecraft(org, realized_contact.mission_id, spacecraft_id)
+          Spacecraft.fetch_spacecraft(org, realized_contact.mission_id, spacecraft_id)
 
         _none ->
-          SpacecraftStore.fetch_spacecraft(realized_contact.mission_id, spacecraft_id)
+          Spacecraft.fetch_spacecraft(realized_contact.mission_id, spacecraft_id)
       end
 
     scid =

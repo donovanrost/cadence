@@ -17,7 +17,7 @@ collected in [the ask list](#missing-data-ask-list-for-api) at the end.
   Nothing in the domain types these fields (`apps/cadence/lib/cadence/management/spacecraft.ex:8-28`).
 - **Ground-station lat/lon exist only in the simulator scenario** (`fixture.exs:78-108`); the
   `comms_ground_stations` struct has no location, antenna or mask fields and no JSON API
-  (`apps/cadence/lib/cadence/management/comms/ground_station.ex:13-33`).
+  (`apps/cadence/lib/cadence/management/ground_stations/contracts/ground_station.ex:13-33`).
 - **No propagation anywhere.** Passes come from the simulator's deterministic pass model
   (97-min cadence, 8-min windows), not from orbits. No eclipse/umbra data exists.
 - **"Alarm" = latest limit state of a point.** No alarm entity, no acknowledge/assign/shelve,

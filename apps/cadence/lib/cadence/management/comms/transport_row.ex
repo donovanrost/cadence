@@ -5,7 +5,7 @@ defmodule Cadence.Management.Comms.TransportRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Management.Comms.Transport
+  alias Cadence.Management.Comms.Contracts.Transport
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OrganizationScope
 

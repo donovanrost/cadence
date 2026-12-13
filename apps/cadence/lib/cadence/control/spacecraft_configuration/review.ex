@@ -17,7 +17,7 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.TelemetryProjection
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.ScopedReadUpdates
 
   def request(scope, mission_id, spacecraft_id, expected_token, opts \\ []) do
@@ -69,7 +69,7 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
          {:ok, active} <- ConfigurationActive.load(mission),
          [_ | _] = changed <- changed_since_active(mission, active),
          {:ok, craft} <-
-           SpacecraftStore.fetch_spacecrafts_in_batches(
+           Spacecraft.fetch_spacecrafts_in_batches(
              mission.organization_id,
              mission_id,
              Enum.map(changed, & &1.spacecraft_id)
@@ -126,7 +126,7 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
     ids = for id <- Map.keys(tokens), is_binary(id) and id != "", do: id
     org = mission.organization_id
     mid = mission.mission_id
-    {:ok, spacecraft} = SpacecraftStore.fetch_spacecrafts_in_batches(org, mid, ids)
+    {:ok, spacecraft} = Spacecraft.fetch_spacecrafts_in_batches(org, mid, ids)
     ids = Map.keys(spacecraft)
 
     context = %{

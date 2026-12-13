@@ -22,7 +22,7 @@ defmodule Cadence.Management.Governance.BindingSetStorageMeasureTest do
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Governance.ActivationPolicy
-  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Platform.Missions
 
   @tables ~w(governed_binding_sets governed_capability_instances governed_binding_rules

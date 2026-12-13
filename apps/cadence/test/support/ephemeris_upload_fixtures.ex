@@ -11,7 +11,8 @@ defmodule Cadence.EphemerisUploadFixtures do
   alias Cadence.ContactScheduleFixtures
   alias Cadence.Control.{ElementSets, Ephemeris}
   alias Cadence.Control.Providers.EphemerisUploads
-  alias Cadence.Management.Comms.{RoutingRule, RoutingRuleStore}
+  alias Cadence.Management.Comms.Contracts.RoutingRule
+  alias Cadence.Management.Comms.RoutingRuleStore
   alias Cadence.Management.Providers.ProviderRow, as: MissionProviderRow
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.SourceEndpoints.SourceEndpoint

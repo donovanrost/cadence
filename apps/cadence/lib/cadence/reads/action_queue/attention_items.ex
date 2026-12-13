@@ -16,9 +16,10 @@ defmodule Cadence.Reads.ActionQueue.AttentionItems do
   spacecraft store for one that left the fleet), station identity and provider.
   """
 
-  alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.GroundStations
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Providers
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.ActionQueue.{ContactStartItem, Item, ScidMismatchItem, SourceKeys}
   alias Cadence.Reads.{Attention, PassUplink}
@@ -89,7 +90,7 @@ defmodule Cadence.Reads.ActionQueue.AttentionItems do
   @doc "Station and provider name lookups for `object/2` (pass rows, the attention endpoints)."
   @spec lookups(binary(), binary()) :: map()
   def lookups(org, mission_id) do
-    stations = StationRefs.index(org, mission_id)
+    stations = GroundStations.station_ref_index(org, mission_id)
 
     %{
       spacecraft: %{},
@@ -105,7 +106,7 @@ defmodule Cadence.Reads.ActionQueue.AttentionItems do
   defp outside_fleet(org, mission_id, wanted, in_fleet) do
     missing = wanted |> Enum.reject(&Map.has_key?(in_fleet, &1))
 
-    case missing != [] && SpacecraftStore.fetch_spacecrafts_in_batches(org, mission_id, missing) do
+    case missing != [] && Spacecraft.fetch_spacecrafts_in_batches(org, mission_id, missing) do
       {:ok, found} ->
         Map.new(found, fn {id, craft} ->
           {id,

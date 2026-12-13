@@ -16,7 +16,7 @@ defmodule CadenceWeb.Console.ActivationAuthorRefusalAPITest do
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: CatalogFixtures
   alias Cadence.Management.Governance
   alias Cadence.Management.Governance.ActivationPolicy
-  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Auth.{ServiceAccountableRow, ServiceIdentity}

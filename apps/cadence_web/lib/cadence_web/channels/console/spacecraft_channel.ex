@@ -12,7 +12,7 @@ defmodule CadenceWeb.Console.SpacecraftChannel do
 
   use Phoenix.Channel
 
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.Dashboards.RuntimeInvalidation
   alias Cadence.Reads.SpacecraftLive
   alias CadenceWeb.Console.{Access, ChannelAccess}
@@ -148,7 +148,7 @@ defmodule CadenceWeb.Console.SpacecraftChannel do
   end
 
   defp spacecraft(org, mission_id, spacecraft_id) do
-    case SpacecraftStore.fetch_spacecraft(org, mission_id, spacecraft_id) do
+    case Spacecraft.fetch_spacecraft(org, mission_id, spacecraft_id) do
       {:ok, spacecraft} -> {:ok, spacecraft}
       _missing -> {:error, :spacecraft_not_found}
     end

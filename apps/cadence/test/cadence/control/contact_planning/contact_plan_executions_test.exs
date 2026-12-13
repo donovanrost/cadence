@@ -10,7 +10,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
   alias Cadence.ConfigurationFixtures
-  alias Cadence.Management.Comms.Transport
+  alias Cadence.Management.Comms.Contracts.Transport
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Accounts.{OrganizationMembership, UserRow}
   alias Cadence.Platform.Auth.Contracts.Scope

@@ -22,7 +22,7 @@ defmodule Cadence.Control.Commanding.GroupSubmission do
   alias Cadence.Control.Commanding.WithdrawnAtGo
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Management.Commanding.Contracts.ApprovedCommand
-  alias Cadence.Management.Comms.UplinkResolution
+  alias Cadence.Management.Comms
   alias Cadence.Platform.ScopedReadUpdates
 
   @spec submit(Scope.t(), binary(), map(), keyword()) ::
@@ -55,7 +55,7 @@ defmodule Cadence.Control.Commanding.GroupSubmission do
         {:ok, reused, validated}
 
       nil ->
-        draft = %{draft | targets: UplinkResolution.annotate(org, mission, draft.targets)}
+        draft = %{draft | targets: Comms.annotate_uplink(org, mission, draft.targets)}
 
         with {:ok, validated} <- Validation.validate(org, mission, actor, draft),
              do: {:ok, draft, validated}

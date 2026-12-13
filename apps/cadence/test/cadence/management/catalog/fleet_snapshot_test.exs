@@ -5,7 +5,7 @@ defmodule Cadence.Management.Catalog.FleetSnapshotTest do
 
   alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Management.Catalog.FleetSnapshot.{EntryRow, MemberRow}
-  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
 
   setup do
     %{mission_id: mission} = configuration_mission("fleet")

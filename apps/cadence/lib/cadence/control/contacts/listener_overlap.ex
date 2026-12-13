@@ -5,10 +5,10 @@ defmodule Cadence.Control.Contacts.ListenerOverlap do
   on the plan, Book a pass offers and booked passes. Advisory only: booking is never refused.
 
   It uses the runtime's own rule, not a copy (domain):
-  - **Which listeners.** A path's listen bindings (`Comms.ListenClaims.endpoint/1`: listen mode,
+  - **Which listeners.** A path's listen bindings (`Comms.listen_endpoint/1`: listen mode,
     a fixed port) that bind their own socket (`ProviderAdapters.own_listener?/3`). A
     shared-listener downlink (#87) registers with the profile's acceptor and never contends.
-  - **When two collide.** `ListenClaims.overlaps?/2`: the same port, and the same host or a
+  - **When two collide.** `ListenEndpoint.overlaps?/2`: the same port, and the same host or a
     wildcard.
   - **Across missions it can't happen.** The port is the node's, but `ListenClaims` refuses
     another mission's listen endpoint at save (`guard/3`) and at start (`check_paths/2`), so only
@@ -30,7 +30,8 @@ defmodule Cadence.Control.Contacts.ListenerOverlap do
 
   alias Cadence.Control.Contacts.{ContactRuntimeConfig, ScheduledContact}
   alias Cadence.Data.ProviderAdapters
-  alias Cadence.Management.Comms.ListenClaims
+  alias Cadence.Flight.Comms.ListenEndpoint
+  alias Cadence.Management.Comms
   alias Cadence.Management.Contacts, as: ManagementContacts
 
   @type listener :: %{host: binary(), port: pos_integer(), direction: :uplink | :downlink}
@@ -48,7 +49,7 @@ defmodule Cadence.Control.Contacts.ListenerOverlap do
     for path <- paths,
         binding <- Map.get(path, :provider_bindings) || [],
         configuration = Map.get(binding, :configuration),
-        endpoint = ListenClaims.endpoint(configuration),
+        endpoint = Comms.listen_endpoint(configuration),
         endpoint != nil,
         direction = Map.get(path, :direction),
         ProviderAdapters.own_listener?(
@@ -199,7 +200,7 @@ defmodule Cadence.Control.Contacts.ListenerOverlap do
   # Each pair's colliding listeners, once, as an entry for each side.
   defp pair_entries({a, b}) do
     for listener <- a.listeners,
-        Enum.any?(b.listeners, &ListenClaims.overlaps?(&1, listener)),
+        Enum.any?(b.listeners, &ListenEndpoint.overlaps?(&1, listener)),
         {pass, other} <- [{a, b}, {b, a}],
         overlap = contend(pass, other),
         overlap != nil,

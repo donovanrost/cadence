@@ -14,7 +14,8 @@ defmodule Cadence.Reads.PassScidMismatch do
   """
 
   alias Cadence.Control.Contacts
-  alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.GroundStations
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
 
   @max_scids 8
 
@@ -23,8 +24,11 @@ defmodule Cadence.Reads.PassScidMismatch do
 
   def read(org, mission, realized_contact_id) do
     case Contacts.fetch_realized_contact(org, mission, realized_contact_id) do
-      {:ok, contact} -> from_metadata(contact.metadata, fn -> StationRefs.index(org, mission) end)
-      _missing -> nil
+      {:ok, contact} ->
+        from_metadata(contact.metadata, fn -> GroundStations.station_ref_index(org, mission) end)
+
+      _missing ->
+        nil
     end
   end
 

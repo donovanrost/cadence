@@ -16,8 +16,8 @@ defmodule CadenceWeb.Console.PredictedPassController do
   use CadenceWeb, :controller
 
   alias Cadence.Control.PassPrediction
-  alias Cadence.Management.Comms.GroundStationStore
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.GroundStations
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Policy
   alias CadenceWeb.Console.{PredictedPassJSON, Problem}
 
@@ -32,7 +32,7 @@ defmodule CadenceWeb.Console.PredictedPassController do
 
   def spacecraft(conn, %{"spacecraft_id" => spacecraft_id} = params) do
     with {:ok, _spacecraft} <-
-           SpacecraftStore.fetch_spacecraft(org(conn), mission(conn), spacecraft_id),
+           Spacecraft.fetch_spacecraft(org(conn), mission(conn), spacecraft_id),
          {:ok, query} <- query(conn, Map.delete(params, "station_id"), nil),
          {:ok, page} <-
            PassPrediction.page(org(conn), mission(conn), %{query | spacecraft_id: spacecraft_id}) do
@@ -98,7 +98,7 @@ defmodule CadenceWeb.Console.PredictedPassController do
   defp station(_conn, nil), do: {:ok, nil}
 
   defp station(conn, id) when is_binary(id) do
-    case GroundStationStore.fetch_ground_station(org(conn), mission(conn), id) do
+    case GroundStations.fetch_ground_station(org(conn), mission(conn), id) do
       {:ok, _station} -> {:ok, id}
       _missing -> invalid("station_id", "is not a station of this mission")
     end
@@ -109,7 +109,7 @@ defmodule CadenceWeb.Console.PredictedPassController do
   defp known_spacecraft(_conn, nil), do: {:ok, nil}
 
   defp known_spacecraft(conn, id) when is_binary(id) do
-    case SpacecraftStore.fetch_spacecraft(org(conn), mission(conn), id) do
+    case Spacecraft.fetch_spacecraft(org(conn), mission(conn), id) do
       {:ok, _spacecraft} -> {:ok, id}
       _missing -> invalid("spacecraft_id", "is not a spacecraft of this mission")
     end

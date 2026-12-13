@@ -6,8 +6,9 @@ defmodule Cadence.Reads.CommandRequestHistory.Contacts do
   """
 
   alias Cadence.Control.Contacts, as: ControlContacts
-  alias Cadence.Management.Comms.StationRefs
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.GroundStations
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
+  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.WindowMoveEvents
 
   @spec load(binary(), binary(), [binary() | nil], binary() | nil) :: map()
@@ -34,7 +35,7 @@ defmodule Cadence.Reads.CommandRequestHistory.Contacts do
   defp craft(_org, _mission, nil), do: "the spacecraft"
 
   defp craft(org, mission, id) do
-    case SpacecraftStore.display_names(org, mission, [id]) do
+    case Spacecraft.display_names(org, mission, [id]) do
       {:ok, [%{"name" => name} | _]} when is_binary(name) -> name
       _unknown -> id
     end
@@ -44,7 +45,7 @@ defmodule Cadence.Reads.CommandRequestHistory.Contacts do
 
   # Through the Contacts facade: an attempt page names one or two contacts.
   defp by_id(org, mission, ids) do
-    stations = StationRefs.index(org, mission)
+    stations = GroundStations.station_ref_index(org, mission)
 
     for id <- ids,
         {:ok, realized} <- [ControlContacts.fetch_realized_contact(org, mission, id)],

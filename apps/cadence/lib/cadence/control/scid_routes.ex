@@ -20,7 +20,6 @@ defmodule Cadence.Control.ScidRoutes do
   alias Cadence.Data.Protocol.Contracts.ScidRoutes
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.SpacecraftStore
 
   @batch 1_000
 
@@ -98,7 +97,7 @@ defmodule Cadence.Control.ScidRoutes do
       |> Enum.filter(&is_binary/1)
       |> Enum.uniq()
 
-    case SpacecraftStore.fetch_spacecrafts_in_batches(organization_id, mission_id, ids) do
+    case Spacecraft.fetch_spacecrafts_in_batches(organization_id, mission_id, ids) do
       {:ok, crafts} -> {:ok, crafts}
       _unreadable -> :error
     end

@@ -8,7 +8,7 @@ defmodule Cadence.Control.ModelPromotion.SpacecraftBindings do
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.Compositions
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
 
   def validate(organization_id, mission_id, metadata) do
     with {:ok, entries} <- FleetSnapshot.entries(metadata),
@@ -25,7 +25,7 @@ defmodule Cadence.Control.ModelPromotion.SpacecraftBindings do
     ids = entries |> Map.keys() |> Enum.sort()
 
     with {:ok, spacecraft} <-
-           SpacecraftStore.fetch_spacecrafts_in_batches(organization_id, mission_id, ids) do
+           Spacecraft.fetch_spacecrafts_in_batches(organization_id, mission_id, ids) do
       endpoints =
         SourceEndpoints.list_source_endpoints_for_spacecrafts(organization_id, mission_id, ids)
 

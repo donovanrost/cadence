@@ -20,7 +20,7 @@ defmodule Cadence.Control.Contacts.PassResults do
   alias Cadence.Control.Contacts.ProviderReservation
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Control.Providers.CredentialResolver
-  alias Cadence.Management.Comms.StationAvailability
+  alias Cadence.Management.GroundStations
   alias Cadence.Management.Providers
   alias Cadence.Platform.{PassReviewSettings, ScopedReadUpdates}
   alias Cadence.Platform.Repo
@@ -290,13 +290,13 @@ defmodule Cadence.Control.Contacts.PassResults do
     station = snapshot(reservation)["ground_station_ref"]
 
     reservation.organization_id
-    |> StationAvailability.blocking_windows(
+    |> GroundStations.blocking_windows(
       reservation.mission_id,
       reservation.starts_at,
       reservation.ends_at
     )
     |> Map.get(station, [])
-    |> StationAvailability.overlaps?(reservation.starts_at, reservation.ends_at)
+    |> GroundStations.windows_overlap?(reservation.starts_at, reservation.ends_at)
   end
 
   defp time(result, key) do

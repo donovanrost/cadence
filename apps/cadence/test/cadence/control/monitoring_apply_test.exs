@@ -17,7 +17,7 @@ defmodule Cadence.Control.MonitoringApplyTest do
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.{AuthoredHead, AuthoredLayer}
-  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Platform.Missions
 
   setup do

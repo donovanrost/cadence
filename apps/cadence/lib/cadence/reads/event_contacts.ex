@@ -8,7 +8,9 @@ defmodule Cadence.Reads.EventContacts do
   """
 
   alias Cadence.Control.Contacts
-  alias Cadence.Management.Comms.{StationRefs, TransportStore}
+  alias Cadence.Management.Comms
+  alias Cadence.Management.GroundStations
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Reads.MissionEvents.Entry
 
@@ -73,12 +75,12 @@ defmodule Cadence.Reads.EventContacts do
       contacts |> Enum.map(&transport_id/1) |> Enum.reject(&is_nil/1) |> Enum.uniq()
 
     stations_by_transport =
-      case TransportStore.fetch_transports(organization_id, mission_id, transport_ids) do
+      case Comms.fetch_transports(organization_id, mission_id, transport_ids) do
         {:ok, transports} -> Map.new(transports, fn {id, t} -> {id, t.ground_station_id} end)
         _none -> %{}
       end
 
-    stations = StationRefs.index(organization_id, mission_id)
+    stations = GroundStations.station_ref_index(organization_id, mission_id)
 
     Map.new(contacts, fn contact ->
       station =

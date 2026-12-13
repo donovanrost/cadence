@@ -6,7 +6,7 @@ defmodule Cadence.Reads.Dashboards.Exploration do
   and metadata must pass through a dedicated projection before serialization.
   Unsupported source/scope semantics are errors, never mission-wide fallbacks.
   """
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Policy
@@ -144,7 +144,7 @@ defmodule Cadence.Reads.Dashboards.Exploration do
   defp spacecraft(_, _, nil), do: :ok
 
   defp spacecraft(org, mission, id) do
-    case SpacecraftStore.fetch_spacecraft(org, mission, id) do
+    case Spacecraft.fetch_spacecraft(org, mission, id) do
       {:ok, _} -> :ok
       _ -> {:error, :unavailable}
     end

@@ -2,7 +2,7 @@ defmodule Cadence.Management.Spacecraft.SpacecraftStore.Overrides do
   @moduledoc """
   Per-spacecraft overrides of profile values (`docs/apogee/domain/profile-routing.md` §2.3).
 
-  Paths are profile schema paths marked overridable (`Cadence.Management.SpacecraftTypes.SpacecraftType.Schema`), plus the
+  Paths are profile schema paths marked overridable (`Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema`), plus the
   routing paths `routing.<rule_id>.excluded_stations` (list of station ids) and
   `routing.<rule_id>.enabled` (boolean). Values are stored wrapped as `%{"value" => term}`.
   "Since rN" comes from the change-set ledger, not from this table.
@@ -11,7 +11,7 @@ defmodule Cadence.Management.Spacecraft.SpacecraftStore.Overrides do
   import Ecto.Query
 
   alias Cadence.Management.Spacecraft.SpacecraftStore.OverrideRow
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType.Schema
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema
   alias Cadence.Platform.Repo
 
   @routing ~r/\Arouting\.[A-Za-z0-9][A-Za-z0-9_.:-]*\.(excluded_stations|enabled)\z/

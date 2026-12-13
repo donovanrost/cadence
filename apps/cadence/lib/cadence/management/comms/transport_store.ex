@@ -9,12 +9,12 @@ defmodule Cadence.Management.Comms.TransportStore do
 
   alias Cadence.Management.Comms
 
+  alias Cadence.Management.Comms.Contracts.{ListenerChoice, Transport}
+
   alias Cadence.Management.Comms.{
     ListenClaims,
-    ListenerChoice,
     ProviderTransportBasis,
     RoutingRuleStore,
-    Transport,
     TransportKind,
     TransportRow
   }

@@ -17,13 +17,14 @@ defmodule Cadence.Reads.PlanAlternatives do
   (`Cadence.Reads.PassGeometry.opportunities/4`, #892).
   """
 
-  alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
 
   alias Cadence.Management.ContactPlanning.Contracts.ContactOpportunitySnapshot
   alias Cadence.Management.ContactPlanning.{PlanningResults, RequirementEvaluator}
 
   alias Cadence.Management.ContactPlanning.ContactPlans
   alias Cadence.Management.ContactPlanning.ContactRequirements
+  alias Cadence.Management.GroundStations
   alias Cadence.Reads.{PassGeometry, PlanMeasures}
 
   @spec load(binary(), binary(), binary(), binary()) :: {:ok, map()} | {:error, :plan_not_found}
@@ -53,7 +54,7 @@ defmodule Cadence.Reads.PlanAlternatives do
       |> Enum.sort_by(& &1.starts_at, DateTime)
 
     requirements = requirements(organization_id, mission_id, mine ++ candidates)
-    stations = StationRefs.index(organization_id, mission_id)
+    stations = GroundStations.station_ref_index(organization_id, mission_id)
     # The plan's day; a plan with nothing selected yet takes it from the candidates.
     day = PlanMeasures.day(if selected == [], do: candidates, else: selected)
 

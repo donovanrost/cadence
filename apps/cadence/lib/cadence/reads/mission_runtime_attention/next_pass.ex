@@ -13,7 +13,7 @@ defmodule Cadence.Reads.MissionRuntimeAttention.NextPass do
 
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.{OverlappingContacts, RealizedContact, ScheduledContact}
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.EventContacts
 
   @horizon_s 2 * 3600
@@ -75,7 +75,7 @@ defmodule Cadence.Reads.MissionRuntimeAttention.NextPass do
   defp spacecraft_name(_org, _mission, nil), do: nil
 
   defp spacecraft_name(org, mission, spacecraft_id) do
-    case SpacecraftStore.fetch_spacecraft(org, mission, spacecraft_id) do
+    case Spacecraft.fetch_spacecraft(org, mission, spacecraft_id) do
       {:ok, %{display_name: name}} when is_binary(name) and name != "" -> name
       _missing -> nil
     end

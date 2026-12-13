@@ -12,18 +12,13 @@ defmodule Cadence.Reads.Readiness do
   alias Cadence.Management.Applications.ApplicationInstallations
   alias Cadence.Management.Applications.SpacecraftConfiguration.{CatalogAuthority, Drafts}
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
+  alias Cadence.Management.Comms
+  alias Cadence.Management.GroundStations
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.SpacecraftTypes
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Policy
-
-  alias Cadence.Management.Comms.{
-    FramingDrift,
-    GroundStationStore,
-    RoutingRuleStore,
-    TransportStore
-  }
 
   alias Cadence.Data.SourceHealth
   alias Cadence.Data.SourceHealth.Contracts.SourceHealthStatus
@@ -49,7 +44,7 @@ defmodule Cadence.Reads.Readiness do
 
   @spec evaluate(binary(), binary()) :: map()
   def evaluate(organization_id, mission_id) do
-    routing = RoutingRuleStore.readiness_counts(organization_id, mission_id)
+    routing = Comms.readiness_counts(organization_id, mission_id)
 
     organization_id
     |> facts(mission_id, routing)
@@ -62,13 +57,13 @@ defmodule Cadence.Reads.Readiness do
       fleet: fleet(organization_id, mission_id, routing.without_routing),
       catalog: catalog(organization_id, mission_id),
       comms: %{
-        transport_count: length(TransportStore.list_transports(organization_id, mission_id)),
+        transport_count: length(Comms.list_transports(organization_id, mission_id)),
         routing_rule_count: routing.routing_rule_count,
-        framing_drift: FramingDrift.audit(organization_id, mission_id)
+        framing_drift: Comms.framing_drift(organization_id, mission_id)
       },
       routing: routing,
       stations: %{
-        count: length(GroundStationStore.list_ground_stations(organization_id, mission_id))
+        count: length(GroundStations.list_ground_stations(organization_id, mission_id))
       },
       data_sources: %{
         statuses: data_source_statuses(organization_id, mission_id),
@@ -80,8 +75,8 @@ defmodule Cadence.Reads.Readiness do
   end
 
   defp fleet(organization_id, mission_id, without_routing) do
-    summary = SpacecraftStore.fleet_summary(organization_id, mission_id)
-    profiles = SpacecraftTypeStore.list_spacecraft_types(organization_id, mission_id)
+    summary = Spacecraft.fleet_summary(organization_id, mission_id)
+    profiles = SpacecraftTypes.list_spacecraft_types(organization_id, mission_id)
     latest = Map.new(profiles, &{&1.spacecraft_type_id, &1.version})
 
     drifted =

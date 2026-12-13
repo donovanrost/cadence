@@ -8,9 +8,10 @@ defmodule Cadence.Control.PlatformBindings do
 
   alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
-  alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.DataSources
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.GroundStations
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Administration
   alias Cadence.Platform.Missions
@@ -294,7 +295,7 @@ defmodule Cadence.Control.PlatformBindings do
   defp spacecraft_name(_org, _mission, nil), do: nil
 
   defp spacecraft_name(org, mission, spacecraft_id) do
-    case SpacecraftStore.fetch_spacecrafts_in_batches(org, mission, [spacecraft_id]) do
+    case Spacecraft.fetch_spacecrafts_in_batches(org, mission, [spacecraft_id]) do
       {:ok, %{^spacecraft_id => craft}} -> craft.display_name
       _missing -> spacecraft_id
     end
@@ -303,7 +304,7 @@ defmodule Cadence.Control.PlatformBindings do
   defp station_code(_org, _mission, nil), do: nil
 
   defp station_code(org, mission, ref) do
-    StationRefs.resolve(ref, StationRefs.index(org, mission)).code || ref
+    StationRefs.resolve(ref, GroundStations.station_ref_index(org, mission)).code || ref
   end
 
   defp ground_station_ref(reservation) do

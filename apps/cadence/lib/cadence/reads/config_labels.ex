@@ -8,16 +8,16 @@ defmodule Cadence.Reads.ConfigLabels do
   spacecraft-keyed kind (overrides, routes) takes the spacecraft's name. Unknown ones stay nil.
 
   Labels come from the kind's edit schema (`ConfigKindSchema`); kinds without one fall back to the
-  labels their editors already use: a profile's fields from `Cadence.Management.SpacecraftTypes.SpacecraftType.Schema`
+  labels their editors already use: a profile's fields from `Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema`
   (`frame_parameters.frame_size` is "TM frame length", bytes), an override's from the profile
   field it overrides, and a spacecraft's from a small map. A label may carry `format`
   (`"version"`: show 4 as "v4").
   """
 
-  alias Cadence.Management.Comms.ListenerChoice
+  alias Cadence.Management.Comms.Contracts.ListenerChoice
   alias Cadence.Management.Configuration.Kinds
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType.Schema
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema
   alias Cadence.Reads.ConfigKindSchema
 
   @spacecraft_keyed ~w(spacecraft_override spacecraft_routes)
@@ -81,7 +81,7 @@ defmodule Cadence.Reads.ConfigLabels do
     |> Map.put(
       :spacecraft_sample,
       organization_id
-      |> SpacecraftStore.name_sample(mission_id, ids, @sample)
+      |> Spacecraft.name_sample(mission_id, ids, @sample)
       |> Enum.map(&sample_entry/1)
     )
   end
@@ -139,7 +139,7 @@ defmodule Cadence.Reads.ConfigLabels do
           id <- (before || []) ++ (after_value || []),
           do: id
 
-    case SpacecraftStore.fetch_spacecrafts_in_batches(organization_id, mission_id, ids) do
+    case Spacecraft.fetch_spacecrafts_in_batches(organization_id, mission_id, ids) do
       {:ok, spacecraft} ->
         Map.new(spacecraft, fn {id, craft} ->
           {id, with_scid(craft.display_name, craft.scid)}

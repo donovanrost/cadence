@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.CatalogRevisionSpacecraftAPITest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.Management.Applications.SpacecraftConfiguration.Assignments
-  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias CadenceWeb.TestFixtures
 
   setup do

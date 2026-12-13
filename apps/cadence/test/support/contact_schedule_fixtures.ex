@@ -1,7 +1,8 @@
 defmodule Cadence.ContactScheduleFixtures do
   @moduledoc false
   alias Cadence.Control.Contacts.ProviderScheduling
-  alias Cadence.Management.Comms.{RoutingRule, RoutingRuleStore, Transport}
+  alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
+  alias Cadence.Management.Comms.RoutingRuleStore
   alias Cadence.Management.Comms.Transports
   alias Cadence.Management.Providers
   alias Cadence.Management.Providers.Contracts.MissionProvider

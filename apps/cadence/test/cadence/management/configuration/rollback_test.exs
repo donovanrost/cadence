@@ -6,7 +6,7 @@ defmodule Cadence.Management.Configuration.RollbackTest do
 
   alias Cadence.Control.Configuration
   alias Cadence.Control.Configuration.Rollback
-  alias Cadence.Management.Comms.GroundStationStore
+  alias Cadence.Management.GroundStations.GroundStationStore
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
   setup do

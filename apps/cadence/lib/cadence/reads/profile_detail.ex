@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.ProfileDetail do
   @moduledoc """
   One spacecraft profile for the Setup detail view: header, schema-driven
-  sections with current values (`Cadence.Management.SpacecraftTypes.SpacecraftType.Schema`), inherit
+  sections with current values (`Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema`), inherit
   counts and version history. Callers authorize first.
 
   Profile-level routing rules and per-spacecraft overrides come from
@@ -11,15 +11,15 @@ defmodule Cadence.Reads.ProfileDetail do
   """
 
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType.Schema
-  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.SpacecraftTypes
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema
   alias Cadence.Reads.{CatalogCompositions, CatalogRollout, ProfileRouting}
 
   @spec load(binary(), binary(), binary()) :: {:ok, map()} | {:error, :spacecraft_type_not_found}
   def load(organization_id, mission_id, profile_id) do
-    case SpacecraftTypeStore.fetch_spacecraft_type(
+    case SpacecraftTypes.fetch_spacecraft_type(
            organization_id,
            mission_id,
            profile_id
@@ -39,13 +39,13 @@ defmodule Cadence.Reads.ProfileDetail do
     %{
       profile: profile,
       versions:
-        SpacecraftTypeStore.list_spacecraft_type_version_history(
+        SpacecraftTypes.list_spacecraft_type_version_history(
           organization_id,
           mission_id,
           profile.spacecraft_type_id
         ),
       version_counts:
-        SpacecraftStore.fleet_summary(organization_id, mission_id).profile_version_counts,
+        Spacecraft.fleet_summary(organization_id, mission_id).profile_version_counts,
       rules: ProfileRouting.rules(organization_id, mission_id, profile),
       overrides: overrides,
       extra_routes: ProfileRouting.extra_routes(organization_id, mission_id, profile),

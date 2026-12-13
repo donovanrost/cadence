@@ -17,10 +17,10 @@ defmodule Cadence.Control.Commanding.ReleaseTargetGuard do
   """
 
   alias Cadence.Control.Contacts.RealizedContact
-  alias Cadence.Management.Comms.RoutingRuleStore
+  alias Cadence.Management.Comms
   alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
 
   @type reason ::
           {:release_target_spacecraft_unknown, binary()}
@@ -43,7 +43,7 @@ defmodule Cadence.Control.Commanding.ReleaseTargetGuard do
   @doc "Refuses an archived target spacecraft (L22). An unknown one is left to the other checks."
   @spec live(binary(), binary(), binary()) :: :ok | {:error, reason()}
   def live(org, mission, target) do
-    case SpacecraftStore.fetch_spacecraft(org, mission, target) do
+    case Spacecraft.fetch_spacecraft(org, mission, target) do
       {:ok, %{lifecycle_state: :archived}} -> {:error, {:spacecraft_archived, target}}
       _active_or_unknown -> :ok
     end
@@ -105,7 +105,7 @@ defmodule Cadence.Control.Commanding.ReleaseTargetGuard do
     with rule_id when is_binary(rule_id) <-
            (path.metadata || %{})["materialized_from_routing_rule_id"],
          {:ok, %{spacecraft_id: ^target}} <-
-           RoutingRuleStore.fetch_routing_rule(org, mission, rule_id) do
+           Comms.fetch_routing_rule(org, mission, rule_id) do
       :ok
     else
       _not_the_target -> {:error, {:release_path_not_target_spacecraft, path.path_id}}
@@ -115,7 +115,7 @@ defmodule Cadence.Control.Commanding.ReleaseTargetGuard do
   defp gateway(org, mission, target, %TransportBinding{} = binding) do
     with {:ok, scid} <- binding_scid(binding.configuration),
          {:ok, %{scid: target_scid}} when is_integer(target_scid) <-
-           SpacecraftStore.fetch_spacecraft(org, mission, target) do
+           Spacecraft.fetch_spacecraft(org, mission, target) do
       if scid == target_scid,
         do: :ok,
         else: {:error, {:release_gateway_not_target_spacecraft, binding.transport_binding_id}}

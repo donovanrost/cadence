@@ -10,7 +10,8 @@ defmodule Cadence.Reads.ContactPlanOverview do
   """
 
   alias Cadence.Control.ContactPlanning
-  alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.GroundStations
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
 
   alias Cadence.Management.ContactPlanning.Contracts.{
     ContactOpportunitySnapshot,
@@ -93,7 +94,7 @@ defmodule Cadence.Reads.ContactPlanOverview do
       passes =
         ContactPlans.selected_snapshots(organization_id, mission_id, plan_id, version.version)
 
-      stations = StationRefs.index(organization_id, mission_id)
+      stations = GroundStations.station_ref_index(organization_id, mission_id)
       availability = StationConflicts.check(organization_id, mission_id, passes)
       conflicts = conflicts(version) ++ availability.conflicts
       superseded = PlanSupersession.check(organization_id, mission_id, plan, version)

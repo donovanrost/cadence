@@ -17,7 +17,8 @@ defmodule Cadence.Reads.PassUplink do
   alias Cadence.Control.Contacts.UplinkPasses
   alias Cadence.Control.UplinkReadiness
   alias Cadence.Control.UplinkReadiness.Groups
-  alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.GroundStations
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Reads.{CommandGroups, Passes, UplinkContacts}
 
   @doc """
@@ -243,7 +244,8 @@ defmodule Cadence.Reads.PassUplink do
 
   # Reservations of those passes, by scheduled contact, from the window they span.
   @doc false
-  def pass_refs(org, mission, []), do: %{rows: %{}, stations: StationRefs.index(org, mission)}
+  def pass_refs(org, mission, []),
+    do: %{rows: %{}, stations: GroundStations.station_ref_index(org, mission)}
 
   def pass_refs(org, mission, passes) do
     from = passes |> Enum.map(& &1.starts_at) |> Enum.min(DateTime)
@@ -257,7 +259,7 @@ defmodule Cadence.Reads.PassUplink do
       |> Enum.filter(&MapSet.member?(wanted, &1.scheduled_contact_id))
       |> Map.new(&{&1.scheduled_contact_id, &1})
 
-    %{rows: rows, stations: StationRefs.index(org, mission)}
+    %{rows: rows, stations: GroundStations.station_ref_index(org, mission)}
   end
 
   defp wire_readiness(view) do

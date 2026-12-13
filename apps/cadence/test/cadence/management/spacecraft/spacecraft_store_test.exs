@@ -5,7 +5,7 @@ defmodule Cadence.Management.Spacecraft.SpacecraftStoreTest do
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.ConfigKinds.SpacecraftOverride
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
 
   # qa #43, #49: a 500-spacecraft fleet exceeds one fetch batch; callers that can see the whole

@@ -21,8 +21,9 @@ defmodule Cadence.Reads.ChangeSetOutcome do
   (`outcome:`), so Control never depends on a read model (the plane rule).
   """
 
-  alias Cadence.Management.Comms.{RoutingRule, RoutingRuleStore}
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Comms
+  alias Cadence.Management.Comms.Contracts.RoutingRule
+  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.Readiness
 
   @readiness_kinds ~w(spacecraft spacecraft_profile spacecraft_override spacecraft_route
@@ -78,7 +79,7 @@ defmodule Cadence.Reads.ChangeSetOutcome do
   defp snapshot(organization_id, mission_id, readiness?) do
     active =
       organization_id
-      |> SpacecraftStore.list_spacecraft(mission_id)
+      |> Spacecraft.list_spacecraft(mission_id)
       |> MapSet.new(& &1.spacecraft_id)
 
     %{
@@ -86,7 +87,7 @@ defmodule Cadence.Reads.ChangeSetOutcome do
       # An archived spacecraft's routes don't count, whatever their own row says.
       routes:
         organization_id
-        |> RoutingRuleStore.list_routing_rules(mission_id)
+        |> Comms.list_routing_rules(mission_id)
         |> Enum.filter(&(usable?(&1) and MapSet.member?(active, &1.spacecraft_id)))
         |> MapSet.new(& &1.routing_rule_id),
       readiness:

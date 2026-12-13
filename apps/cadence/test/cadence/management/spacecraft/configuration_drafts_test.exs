@@ -8,7 +8,7 @@ defmodule Cadence.Management.Applications.SpacecraftConfiguration.DraftsTest do
 
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts, as: ConfigurationDrafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures
-  alias Cadence.Management.Spacecraft.ConfigurationInput, as: ConfigurationInput
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput, as: ConfigurationInput
 
   setup do
     org = "org-spacecraft-config"

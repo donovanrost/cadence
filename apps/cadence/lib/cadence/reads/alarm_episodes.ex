@@ -11,7 +11,7 @@ defmodule Cadence.Reads.AlarmEpisodes do
   alias Cadence.Control.Alarms
   alias Cadence.Data.Alarms.EpisodeCursor
   alias Cadence.Data.Limits
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.AlarmEpisodes.{People, Triggers}
   alias Cadence.Reads.PointInfo
@@ -70,7 +70,7 @@ defmodule Cadence.Reads.AlarmEpisodes do
     |> Enum.uniq()
     |> Enum.chunk_every(100)
     |> Enum.reduce(%{}, fn ids, acc ->
-      {:ok, found} = SpacecraftStore.fetch_spacecrafts(organization_id, mission_id, ids)
+      {:ok, found} = Spacecraft.fetch_spacecrafts(organization_id, mission_id, ids)
 
       Enum.reduce(found, acc, fn {id, sc}, inner ->
         Map.put(inner, id, %{id: id, name: sc.display_name, scid: sc.scid})

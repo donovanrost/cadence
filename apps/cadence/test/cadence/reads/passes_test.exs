@@ -2,7 +2,7 @@ defmodule Cadence.Reads.PassesTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Control.Contacts.{ProviderReservation, ProviderReservations}
-  alias Cadence.Management.Comms.GroundStation
+  alias Cadence.Management.GroundStations.Contracts.GroundStation
   alias Cadence.ProviderChangeFixtures
   alias Cadence.Reads.Passes
 

@@ -26,7 +26,7 @@ defmodule Cadence.Reads.MissionApps do
     Registry
   }
 
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
   alias Cadence.Reads.AppStatus
@@ -73,7 +73,7 @@ defmodule Cadence.Reads.MissionApps do
   end
 
   defp spacecraft_count(scope, mission_id, %ConsoleContext{placement: :mission}),
-    do: SpacecraftStore.count_mission_spacecraft(scope.organization_id, mission_id)
+    do: Spacecraft.count_mission_spacecraft(scope.organization_id, mission_id)
 
   defp spacecraft_count(_scope, _mission_id, %ConsoleContext{}), do: 1
 

@@ -1,7 +1,8 @@
 defmodule Cadence.Management.Comms.UplinkResolutionTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Management.Comms.{RoutingRule, UplinkResolution}
+  alias Cadence.Management.Comms.Contracts.RoutingRule
+  alias Cadence.Management.Comms.UplinkResolution
 
   defp route(id, opts \\ []) do
     %RoutingRule{

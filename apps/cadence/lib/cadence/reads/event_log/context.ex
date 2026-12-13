@@ -4,9 +4,9 @@ defmodule Cadence.Reads.EventLog.Context do
   people, dashboards and stations only when the page's entries mention them.
   """
 
-  alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.Dashboards
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.GroundStations
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Reads.EventSentences
@@ -33,7 +33,7 @@ defmodule Cadence.Reads.EventLog.Context do
     # ux U81 §2: a contact_scid_mismatch title names the pass's station by its code.
     stations =
       if Enum.any?(entries, &(to_string(&1.kind) == "contact_scid_mismatch")),
-        do: StationRefs.index(organization_id, mission_id),
+        do: GroundStations.station_ref_index(organization_id, mission_id),
         else: %{}
 
     %{
@@ -53,7 +53,7 @@ defmodule Cadence.Reads.EventLog.Context do
     organization_id
     # Archived craft keep their name (L22): their past events still name them, and a Timeline row
     # never goes out with a known craft unnamed.
-    |> SpacecraftStore.list_spacecraft(mission_id, include_archived: true)
+    |> Spacecraft.list_spacecraft(mission_id, include_archived: true)
     |> Map.new(&{&1.spacecraft_id, {&1.display_name, &1.scid}})
   end
 end

@@ -18,7 +18,7 @@ defmodule Cadence.Management.MissionModels.FirstRevisionTest do
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Catalog.{Actor, FleetSnapshot}
   alias Cadence.Management.Governance.ActivationPolicy
-  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Platform.Missions
   alias Cadence.Reads.MissionModelApprovals
 

@@ -6,7 +6,9 @@ defmodule Cadence.Reads.ContactStations do
   frame. `nil` when the contact names no transport or its station has no code.
   """
 
-  alias Cadence.Management.Comms.{StationRefs, TransportStore}
+  alias Cadence.Management.Comms
+  alias Cadence.Management.GroundStations
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
 
   @doc "The station column for `intervals`, in their order."
   @spec column(binary(), binary(), [map()]) :: [binary() | nil]
@@ -27,7 +29,7 @@ defmodule Cadence.Reads.ContactStations do
           do: {interval.contact_id, id}
 
     stations_by_transport =
-      case TransportStore.fetch_transports(
+      case Comms.fetch_transports(
              organization_id,
              mission_id,
              Enum.uniq(Map.values(transport_of))
@@ -42,7 +44,7 @@ defmodule Cadence.Reads.ContactStations do
     index =
       if stations_by_transport == %{},
         do: %{},
-        else: StationRefs.index(organization_id, mission_id)
+        else: GroundStations.station_ref_index(organization_id, mission_id)
 
     for {contact_id, transport_id} <- transport_of,
         code = StationRefs.resolve(Map.get(stations_by_transport, transport_id), index).code,

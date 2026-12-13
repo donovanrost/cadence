@@ -4,7 +4,8 @@ defmodule CadenceWeb.Console.ContactQueueAPITest do
 
   alias Cadence.CommandGroupFixtures
   alias Cadence.Control.Contacts.PassResults.Row
-  alias Cadence.Management.Comms.{GroundStation, GroundStationStore, StationAvailability}
+  alias Cadence.Management.GroundStations.Contracts.GroundStation
+  alias Cadence.Management.GroundStations.{GroundStationStore, StationAvailability}
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo

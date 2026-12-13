@@ -11,7 +11,7 @@ defmodule Cadence.Reads.ActionQueue.ContactItems do
       2 h or is in progress (the U31/U33 clock), **P2** otherwise.
   """
 
-  alias Cadence.Management.Comms.StationAvailability
+  alias Cadence.Management.GroundStations
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.ActionQueue.Item
   alias Cadence.Reads.{Passes, PassReview}
@@ -104,7 +104,7 @@ defmodule Cadence.Reads.ActionQueue.ContactItems do
 
   defp station_items(org, mission_id, now, upcoming, by_id) do
     until = DateTime.add(now, @station_horizon_s)
-    windows = StationAvailability.planning_windows(org, mission_id, now, until)
+    windows = GroundStations.planning_windows(org, mission_id, now, until)
     sources = blocking_sources(org, mission_id, now, until)
 
     in_horizon =
@@ -123,7 +123,7 @@ defmodule Cadence.Reads.ActionQueue.ContactItems do
   defp station_item(station_id, windows, passes, sources, now, by_id) do
     affected =
       passes
-      |> Enum.filter(&StationAvailability.overlaps?(windows, &1.starts_at, &1.ends_at))
+      |> Enum.filter(&GroundStations.windows_overlap?(windows, &1.starts_at, &1.ends_at))
       |> Enum.sort_by(& &1.starts_at, DateTime)
 
     case affected do
@@ -131,7 +131,7 @@ defmodule Cadence.Reads.ActionQueue.ContactItems do
         []
 
       [first | _] ->
-        window = StationAvailability.overlaps?(windows, first.starts_at, first.ends_at)
+        window = GroundStations.windows_overlap?(windows, first.starts_at, first.ends_at)
         p1? = Enum.any?(affected, &soon_or_flying?(&1, now))
 
         [
@@ -174,7 +174,7 @@ defmodule Cadence.Reads.ActionQueue.ContactItems do
 
   defp blocking_sources(org, mission_id, from, to) do
     org
-    |> StationAvailability.blocking_windows(mission_id, from, to)
+    |> GroundStations.blocking_windows(mission_id, from, to)
     |> Map.values()
     |> List.flatten()
     |> Map.new(&{&1.window_id, &1.source})

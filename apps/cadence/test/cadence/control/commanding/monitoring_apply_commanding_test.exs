@@ -22,7 +22,7 @@ defmodule Cadence.Control.Commanding.MonitoringApplyCommandingTest do
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.MissionModels
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Missions
   alias Cadence.Reads.CommandCatalog

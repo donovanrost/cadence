@@ -16,20 +16,19 @@ defmodule Cadence.Reads.CatalogRollout do
 
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.Spacecraft.SpacecraftStore.Overrides
-  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.SpacecraftTypes
 
   @spec load(binary(), binary(), binary()) :: {:ok, map()} | {:error, :catalog_revision_not_found}
   def load(organization_id, mission_id, revision_id) do
     with {:ok, revision} <- Catalog.fetch_revision(organization_id, mission_id, revision_id) do
-      spacecraft = SpacecraftStore.list_spacecraft(organization_id, mission_id)
+      spacecraft = Spacecraft.list_spacecraft(organization_id, mission_id)
 
       {:ok,
        build(%{
          revision_id: revision.catalog_revision_id,
          numbers: revision_numbers(organization_id, mission_id),
-         profiles: SpacecraftTypeStore.list_spacecraft_types(organization_id, mission_id),
+         profiles: SpacecraftTypes.list_spacecraft_types(organization_id, mission_id),
          spacecraft: spacecraft,
          own_catalog: own_catalog(organization_id, mission_id, spacecraft),
          configured: configured(organization_id, mission_id)
@@ -105,9 +104,9 @@ defmodule Cadence.Reads.CatalogRollout do
   defp own_catalog(organization_id, mission_id, spacecraft) do
     spacecraft
     |> Enum.map(& &1.spacecraft_id)
-    |> Enum.chunk_every(SpacecraftStore.max_batch_size())
+    |> Enum.chunk_every(Spacecraft.max_batch_size())
     |> Enum.flat_map(fn ids ->
-      for {id, overrides} <- Overrides.list(organization_id, mission_id, ids),
+      for {id, overrides} <- Spacecraft.list_overrides(organization_id, mission_id, ids),
           Map.has_key?(overrides, "catalog_revision_id"),
           do: id
     end)

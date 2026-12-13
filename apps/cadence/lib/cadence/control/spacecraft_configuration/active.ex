@@ -6,8 +6,8 @@ defmodule Cadence.Control.SpacecraftConfiguration.Active do
   alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Management.Governance
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.ConfigurationInput, as: ConfigurationInput
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput, as: ConfigurationInput
 
   def load(mission) do
     case ActivationGenerations.fetch_active_activation(
@@ -61,9 +61,7 @@ defmodule Cadence.Control.SpacecraftConfiguration.Active do
       )
 
     fleet =
-      SpacecraftStore.list_spacecraft_page(mission.organization_id, mission.mission_id,
-        page_size: 100
-      )
+      Spacecraft.list_spacecraft_page(mission.organization_id, mission.mission_id, page_size: 100)
 
     if not is_nil(catalog) and fleet.total_count <= 100 do
       legacy_entries(fleet.items, mission, catalog, model, binding_set)
@@ -84,7 +82,7 @@ defmodule Cadence.Control.SpacecraftConfiguration.Active do
 
   defp legacy_entry(mission, spacecraft, catalog, model, binding_set) do
     with {:ok, ids} <- source_ids(mission, spacecraft.spacecraft_id),
-         {:ok, profile} <- SpacecraftStore.fetch_pinned_profile(mission, spacecraft) do
+         {:ok, profile} <- Spacecraft.fetch_pinned_profile(mission, spacecraft) do
       # This namespace is produced by TelemetryDecom.compile_mission_contribution.
       # Preserve other applications' dispatch instances during the transition.
       telemetry =

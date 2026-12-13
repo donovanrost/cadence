@@ -17,8 +17,9 @@ defmodule Cadence.Reads.OrganizationAudit.CommandEvents do
   alias Cadence.Control.Commanding.Groups.AuditRecords
   alias Cadence.Control.Contacts
   alias Cadence.Control.UplinkReadiness.Groups
-  alias Cadence.Management.Comms.StationRefs
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.GroundStations
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
+  alias Cadence.Management.Spacecraft
   alias Cadence.Reads.OrganizationAudit.CommandLines, as: Lines
 
   @kind "commanding"
@@ -126,7 +127,7 @@ defmodule Cadence.Reads.OrganizationAudit.CommandEvents do
   defp contact(ctx, realized_contact_id) do
     case Contacts.fetch_realized_contact(ctx.org, ctx.mission, realized_contact_id) do
       {:ok, contact} ->
-        stations = StationRefs.index(ctx.org, ctx.mission)
+        stations = GroundStations.station_ref_index(ctx.org, ctx.mission)
         station = StationRefs.resolve((contact.metadata || %{})["ground_station_ref"], stations)
         %{code: station.code, at: contact.realized_at}
 
@@ -223,7 +224,7 @@ defmodule Cadence.Reads.OrganizationAudit.CommandEvents do
   defp spacecraft_names(org, mission) do
     crafts =
       org
-      |> SpacecraftStore.list_spacecraft(mission)
+      |> Spacecraft.list_spacecraft(mission)
       |> Map.new(&{&1.spacecraft_id, &1.display_name})
 
     org

@@ -49,9 +49,8 @@ defmodule Cadence.Control.Configuration.Generation do
   alias Cadence.Management.Governance
   alias Cadence.Management.MissionModels.CatalogApids
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.Spacecraft.SpacecraftStore.Overrides
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType.Effective
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Effective
   alias Cadence.Platform.ConfigurationSettings
   alias Cadence.Platform.Missions
 
@@ -184,7 +183,7 @@ defmodule Cadence.Control.Configuration.Generation do
     ids = Enum.filter(ids, &Map.has_key?(entries, &1))
 
     {:ok, spacecraft} =
-      SpacecraftStore.fetch_spacecrafts_in_batches(
+      Spacecraft.fetch_spacecrafts_in_batches(
         mission.organization_id,
         mission.mission_id,
         ids
@@ -240,7 +239,7 @@ defmodule Cadence.Control.Configuration.Generation do
       {effective, changes} = apid_state(mission, ids, active.entries)
 
       {:ok, spacecraft} =
-        SpacecraftStore.fetch_spacecrafts_in_batches(
+        Spacecraft.fetch_spacecrafts_in_batches(
           organization_id,
           mission_id,
           Map.keys(changes)
@@ -271,8 +270,8 @@ defmodule Cadence.Control.Configuration.Generation do
   defp apid_state(mission, ids, entries) do
     ids = Enum.filter(ids, &Map.has_key?(entries, &1))
     org = mission.organization_id
-    overrides = Overrides.list(org, mission.mission_id, ids)
-    {:ok, spacecraft} = SpacecraftStore.fetch_spacecrafts_in_batches(org, mission.mission_id, ids)
+    overrides = Spacecraft.list_overrides(org, mission.mission_id, ids)
+    {:ok, spacecraft} = Spacecraft.fetch_spacecrafts_in_batches(org, mission.mission_id, ids)
 
     profiles = CatalogAuthority.profiles(org, mission.mission_id, Map.values(spacecraft))
 
@@ -421,7 +420,7 @@ defmodule Cadence.Control.Configuration.Generation do
     ids = Enum.filter(ids, &Map.has_key?(entries, &1))
 
     {:ok, spacecraft} =
-      SpacecraftStore.fetch_spacecrafts_in_batches(
+      Spacecraft.fetch_spacecrafts_in_batches(
         mission.organization_id,
         mission.mission_id,
         ids
@@ -728,8 +727,8 @@ defmodule Cadence.Control.Configuration.Generation do
   # Entries are rebuilt from `base` (the active ones, with new catalogs compiled in) and kept
   # when they differ from what's active.
   defp changed_entries(org, mission_id, ids, base, active_entries) do
-    overrides = Overrides.list(org, mission_id, ids)
-    {:ok, spacecraft} = SpacecraftStore.fetch_spacecrafts_in_batches(org, mission_id, ids)
+    overrides = Spacecraft.list_overrides(org, mission_id, ids)
+    {:ok, spacecraft} = Spacecraft.fetch_spacecrafts_in_batches(org, mission_id, ids)
 
     profiles = CatalogAuthority.profiles(org, mission_id, Map.values(spacecraft))
 

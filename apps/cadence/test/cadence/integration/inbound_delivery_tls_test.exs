@@ -21,7 +21,7 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
   alias Cadence.Data.Runtime.{ProfileAcceptor, ProviderIngressExecutor}
   alias Cadence.DeliveryCredentialFixtures
   alias Cadence.Management.Comms
-  alias Cadence.Management.Comms.Transport
+  alias Cadence.Management.Comms.Contracts.Transport
   alias Cadence.Management.Comms.Transports
   alias Cadence.Management.Contacts.ProfileStore
   alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, Providers}

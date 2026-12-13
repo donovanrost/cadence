@@ -14,7 +14,7 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.SpacecraftOverride do
   alias Cadence.Management.Spacecraft.ConfigKinds.SpacecraftProfile
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.Spacecraft.SpacecraftStore.Overrides
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType.Effective
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Effective
   alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Platform.ConfigFields, as: F
 

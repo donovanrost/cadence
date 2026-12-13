@@ -21,7 +21,7 @@ defmodule Cadence.Control.ActivationRequests.ConfigurationChanges do
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.ConfigurationReviews
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
 
   @page 100
   @protocol ~w(downlink uplink frame_size secondary_header_length insert_zone_length ocf_length truncated_primary_header)
@@ -230,7 +230,7 @@ defmodule Cadence.Control.ActivationRequests.ConfigurationChanges do
   end
 
   defp names_for(mission, ids) do
-    case SpacecraftStore.fetch_spacecrafts_in_batches(
+    case Spacecraft.fetch_spacecrafts_in_batches(
            mission.organization_id,
            mission.mission_id,
            ids

@@ -9,31 +9,32 @@ defmodule Cadence.Reads.OperationalState do
   alias Cadence.Control.Commanding
   alias Cadence.Control.Contacts
   alias Cadence.Data.Telemetry.RuntimeHealth
-  alias Cadence.Management.Comms.{GroundStationStore, RoutingRuleStore, TransportStore}
+  alias Cadence.Management.Comms
   alias Cadence.Management.Contacts, as: ManagementContacts
+  alias Cadence.Management.GroundStations
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Reads.OperationalIntervals.Transport
 
   def list_transports(organization_id, mission_id) do
-    TransportStore.list_transports(organization_id, mission_id)
+    Comms.list_transports(organization_id, mission_id)
   end
 
   def fetch_transport(organization_id, mission_id, transport_id) do
-    TransportStore.fetch_transport(organization_id, mission_id, transport_id)
+    Comms.fetch_transport(organization_id, mission_id, transport_id)
   end
 
   def fetch_ground_station(organization_id, mission_id, ground_station_id) do
-    GroundStationStore.fetch_ground_station(organization_id, mission_id, ground_station_id)
+    GroundStations.fetch_ground_station(organization_id, mission_id, ground_station_id)
   end
 
   def list_ground_stations(organization_id, mission_id) do
-    GroundStationStore.list_ground_stations(organization_id, mission_id)
+    GroundStations.list_ground_stations(organization_id, mission_id)
   end
 
   def list_routing_rules(organization_id, mission_id) do
-    RoutingRuleStore.list_routing_rules(organization_id, mission_id)
+    Comms.list_routing_rules(organization_id, mission_id)
   end
 
   def list_source_endpoints(organization_id, mission_id) do
@@ -45,7 +46,7 @@ defmodule Cadence.Reads.OperationalState do
   end
 
   def list_spacecraft(organization_id, mission_id) do
-    SpacecraftStore.list_spacecraft(organization_id, mission_id)
+    Spacecraft.list_spacecraft(organization_id, mission_id)
   end
 
   def list_scheduled_contacts(organization_id, mission_id) do

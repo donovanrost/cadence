@@ -19,7 +19,7 @@ defmodule Cadence.Control.ElementSets do
   alias Cadence.Control.ElementSets.Contracts.ElementSet
   alias Cadence.Control.ElementSets.{Elements, ElementSetRow, HistoryCursor, Omm, Tle}
   alias Cadence.Control.PassPrediction
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.BulkInsert
   alias Cadence.Platform.EphemerisUploadJobs
   alias Cadence.Platform.Repo
@@ -247,7 +247,7 @@ defmodule Cadence.Control.ElementSets do
     ids = for {:parsed, spacecraft_id, _elements} <- parsed, uniq: true, do: spacecraft_id
 
     with {:ok, found} <-
-           SpacecraftStore.fetch_spacecrafts_in_batches(organization_id, mission_id, ids),
+           Spacecraft.fetch_spacecrafts_in_batches(organization_id, mission_id, ids),
          do: {:ok, MapSet.new(Map.keys(found))}
   end
 

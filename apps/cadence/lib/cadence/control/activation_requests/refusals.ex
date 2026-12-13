@@ -9,7 +9,7 @@ defmodule Cadence.Control.ActivationRequests.Refusals do
 
   alias Cadence.Control.ActivationExecution.Description
   alias Cadence.Management.Catalog.{FleetSnapshot, ModelRevisions}
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
 
   @plain ~w(approved_activation_content_mismatch change_set_activation_stale
             mission_model_activation_manifest_required mission_model_comparison_report_required
@@ -108,7 +108,7 @@ defmodule Cadence.Control.ActivationRequests.Refusals do
     shown = Enum.take(ids, 5)
 
     found =
-      case SpacecraftStore.fetch_spacecrafts(org, mission, shown) do
+      case Spacecraft.fetch_spacecrafts(org, mission, shown) do
         {:ok, found} -> found
         {:error, _bounds} -> %{}
       end

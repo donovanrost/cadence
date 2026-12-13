@@ -1,6 +1,6 @@
 defmodule Cadence.Management.Catalog.SpacecraftModelBindings do
   @moduledoc "Finite immutable per-spacecraft model evidence; contains no persistence or activation operations."
-  alias Cadence.Management.Spacecraft.ConfigurationInput, as: ConfigurationInput
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput, as: ConfigurationInput
 
   @doc "Validates a fleet of entries (`spacecraft_id => entry`). A fleet has no size cap."
   def validate(entries) when is_map(entries) and map_size(entries) > 0 do

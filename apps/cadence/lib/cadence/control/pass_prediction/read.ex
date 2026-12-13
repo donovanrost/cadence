@@ -15,8 +15,9 @@ defmodule Cadence.Control.PassPrediction.Read do
 
   alias Cadence.Control.ElementSets
   alias Cadence.Control.PassPrediction.{PredictedPassRow, Store}
-  alias Cadence.Management.Comms.{GroundStation, GroundStationStore}
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.GroundStations
+  alias Cadence.Management.GroundStations.Contracts.GroundStation
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Repo
 
   @type filters :: %{
@@ -86,7 +87,7 @@ defmodule Cadence.Control.PassPrediction.Read do
   defp spacecraft(org, mission, page) do
     ids = page |> Enum.map(& &1.spacecraft_id) |> Enum.uniq()
 
-    case SpacecraftStore.fetch_spacecrafts_in_batches(org, mission, ids) do
+    case Spacecraft.fetch_spacecrafts_in_batches(org, mission, ids) do
       {:ok, found} -> found
       {:error, _reason} -> %{}
     end
@@ -95,7 +96,7 @@ defmodule Cadence.Control.PassPrediction.Read do
   # Archived stations included: a page may still show passes over one until its job runs.
   defp stations(org, mission) do
     org
-    |> GroundStationStore.list_ground_stations(mission, include_archived: true)
+    |> GroundStations.list_ground_stations(mission, include_archived: true)
     |> Map.new(&{&1.ground_station_id, &1})
   end
 
@@ -109,7 +110,7 @@ defmodule Cadence.Control.PassPrediction.Read do
 
     spacecraft_ids =
       case filters.spacecraft_id do
-        nil -> org |> SpacecraftStore.active_identities(mission) |> Enum.map(& &1.id)
+        nil -> org |> Spacecraft.active_identities(mission) |> Enum.map(& &1.id)
         id -> [id]
       end
 

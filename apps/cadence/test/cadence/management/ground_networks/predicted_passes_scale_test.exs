@@ -11,7 +11,8 @@ defmodule Cadence.Management.GroundNetworks.PredictedPassesScaleTest do
   @moduletag timeout: 1_800_000
 
   alias Cadence.Control.{ElementSets, PassPrediction}
-  alias Cadence.Management.Comms.{GroundStation, GroundStationStore}
+  alias Cadence.Management.GroundStations.Contracts.GroundStation
+  alias Cadence.Management.GroundStations.GroundStationStore
   alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
 
   @now ~U[2026-11-27 00:00:00.000000Z]

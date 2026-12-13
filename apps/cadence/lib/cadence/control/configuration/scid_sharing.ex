@@ -12,8 +12,7 @@ defmodule Cadence.Control.Configuration.ScidSharing do
 
   alias Cadence.Management.Configuration.Access
   alias Cadence.Management.{ProviderAccounts, Providers}
-  alias Cadence.Management.Spacecraft.ConfigKinds.ScidHolds
-  alias Cadence.Management.Spacecraft.SpacecraftStore.Bulk
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions.Contracts.Mission
 
@@ -28,7 +27,7 @@ defmodule Cadence.Control.Configuration.ScidSharing do
   """
   @spec shared_many(binary(), binary(), [non_neg_integer()]) :: %{non_neg_integer() => [shared()]}
   def shared_many(organization_id, mission_id, scids) do
-    case Bulk.missions_flying_scids(organization_id, scids, mission_id) do
+    case Spacecraft.missions_flying_scids(organization_id, scids, mission_id) do
       flying when flying == %{} ->
         %{}
 
@@ -93,7 +92,7 @@ defmodule Cadence.Control.Configuration.ScidSharing do
   defp held_scids(checks) do
     for %{items: items} <- checks,
         %{details: %{scid: scid}} = item <- items,
-        item[:reason] == ScidHolds.reason(),
+        item[:reason] == Spacecraft.scid_hold_reason(),
         uniq: true,
         do: scid
   end
@@ -104,7 +103,7 @@ defmodule Cadence.Control.Configuration.ScidSharing do
   defp viewer_check(check, _scope, _shared), do: check
 
   defp viewer_items(%{entity_id: id, details: %{scid: scid}} = item, scope, shared) do
-    if item[:reason] == ScidHolds.reason(),
+    if item[:reason] == Spacecraft.scid_hold_reason(),
       do: split(item, id, scid, scope, Map.get(shared, scid, [])),
       else: [item]
   end
@@ -130,7 +129,7 @@ defmodule Cadence.Control.Configuration.ScidSharing do
     |> Enum.sort_by(fn {seen, _other} -> {seen.display_name, seen.mission_id} end)
     |> Enum.map(fn {seen, other} ->
       mission_ref = %{id: seen.mission_id, name: seen.display_name}
-      ScidHolds.item(id, scid, other.provider_accounts, mission_ref, 1)
+      Spacecraft.scid_hold_item(id, scid, other.provider_accounts, mission_ref, 1)
     end)
   end
 
@@ -138,7 +137,13 @@ defmodule Cadence.Control.Configuration.ScidSharing do
 
   defp folded(id, scid, hidden),
     do: [
-      ScidHolds.item(id, scid, Enum.flat_map(hidden, & &1.provider_accounts), nil, length(hidden))
+      Spacecraft.scid_hold_item(
+        id,
+        scid,
+        Enum.flat_map(hidden, & &1.provider_accounts),
+        nil,
+        length(hidden)
+      )
     ]
 
   defp account_ids(organization_id, mission_id) do

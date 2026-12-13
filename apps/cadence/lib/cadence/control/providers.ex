@@ -10,8 +10,7 @@ defmodule Cadence.Control.Providers do
   alias Cadence.Boundary.Ids
   alias Cadence.Control.Contacts.ProviderClients.Registry
   alias Cadence.Control.Contacts.ProviderGrants
-  alias Cadence.Management.Comms.StationAvailability.ProviderReports
-  alias Cadence.Management.Comms.StationLocations
+  alias Cadence.Management.GroundStations
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
   alias Cadence.Platform.RedactedJson
@@ -264,14 +263,14 @@ defmodule Cadence.Control.Providers do
          {:ok, service_profiles} <- client.list_service_profiles(context, %{}, call_opts),
          {:ok, delivery_profiles} <- client.list_delivery_profiles(context, %{}, call_opts),
          {:ok, _availability} <-
-           ProviderReports.sync(
+           GroundStations.sync_provider_reports(
              provider.organization_id,
              provider.mission_id,
              provider.provider_id,
              ground_stations
            ),
          {:ok, _locations} <-
-           StationLocations.record_provider_reports(
+           GroundStations.record_provider_reports(
              provider.organization_id,
              provider.mission_id,
              provider.provider_id,

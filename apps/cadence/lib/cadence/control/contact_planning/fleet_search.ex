@@ -4,9 +4,9 @@ defmodule Cadence.Control.ContactPlanning.FleetSearch do
   alias Cadence.Control.ContactPlanning.Planner
   alias Cadence.Control.Contacts.ProviderScheduling
   alias Cadence.Control.Providers.FleetOpportunitySearch
-  alias Cadence.Management.Comms.StationAvailability
   alias Cadence.Management.ContactPlanning.FleetPlanningRuns
   alias Cadence.Management.ContactPlanning.PlanningResults
+  alias Cadence.Management.GroundStations
 
   @batch_size 250
 
@@ -110,7 +110,7 @@ defmodule Cadence.Control.ContactPlanning.FleetSearch do
   defp blocking_windows(run, requirements) do
     from = Enum.min_by(requirements, & &1.earliest_start, DateTime).earliest_start
     to = Enum.max_by(requirements, & &1.latest_end, DateTime).latest_end
-    StationAvailability.blocking_windows(run.organization_id, run.mission_id, from, to)
+    GroundStations.blocking_windows(run.organization_id, run.mission_id, from, to)
   end
 
   defp search_batch(requirements, context) do

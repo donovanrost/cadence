@@ -1,13 +1,10 @@
 defmodule Cadence.Management.Comms.UplinkGatewayTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Management.Comms.{
-    GroundStation,
-    GroundStationStore,
-    RoutingRule,
-    RoutingRuleStore,
-    Transport
-  }
+  alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
+  alias Cadence.Management.Comms.RoutingRuleStore
+  alias Cadence.Management.GroundStations.Contracts.GroundStation
+  alias Cadence.Management.GroundStations.GroundStationStore
 
   alias Cadence.Management.Comms.Transports
   alias Cadence.Management.Spacecraft.SpacecraftStore

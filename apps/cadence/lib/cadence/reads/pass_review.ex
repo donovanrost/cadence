@@ -12,9 +12,10 @@ defmodule Cadence.Reads.PassReview do
   alias Cadence.Control.Contacts.PassResults
   alias Cadence.Control.Contacts.PassResults.Queries
   alias Cadence.Control.ProviderCursors
-  alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.GroundStations
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Providers
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.PassReviewSettings
   alias Cadence.Platform.Policy
@@ -279,7 +280,7 @@ defmodule Cadence.Reads.PassReview do
     ids = rows |> Enum.map(& &1.spacecraft_id) |> Enum.uniq()
 
     spacecraft =
-      case SpacecraftStore.fetch_spacecrafts_in_batches(org, mission_id, ids) do
+      case Spacecraft.fetch_spacecrafts_in_batches(org, mission_id, ids) do
         {:ok, found} -> Map.new(found, fn {id, sc} -> {id, sc.display_name} end)
         _error -> %{}
       end
@@ -292,7 +293,7 @@ defmodule Cadence.Reads.PassReview do
   end
 
   # Matched by id, code or provider station ref, as `/passes` does (StationRefs).
-  defp stations(org, mission_id), do: StationRefs.index(org, mission_id)
+  defp stations(org, mission_id), do: GroundStations.station_ref_index(org, mission_id)
 
   # Identity never shows a suggested code (U25). `ref` stays the raw ref; an unmatched ref is
   # shown as its own name.

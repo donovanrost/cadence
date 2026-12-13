@@ -17,8 +17,8 @@ defmodule Cadence.Control.Configuration.Selections do
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.CompositionProvenance
   alias Cadence.Management.MissionModels.Selection
-  alias Cadence.Management.Spacecraft.SpacecraftStore.Overrides
-  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.SpacecraftTypes
 
   @type answer :: binary()
   @type entry :: %{
@@ -57,8 +57,8 @@ defmodule Cadence.Control.Configuration.Selections do
   @doc "Every catalog revision a profile or a catalog override in the mission pins (two queries)."
   @spec pinned_catalogs(binary(), binary()) :: [binary()]
   def pinned_catalogs(organization_id, mission_id) do
-    SpacecraftTypeStore.pinned_catalog_revision_ids(organization_id, mission_id) ++
-      Overrides.text_values_at(organization_id, mission_id, "catalog_revision_id")
+    SpacecraftTypes.pinned_catalog_revision_ids(organization_id, mission_id) ++
+      Spacecraft.override_text_values_at(organization_id, mission_id, "catalog_revision_id")
   end
 
   defp answer({:ok, revision_id}), do: revision_id

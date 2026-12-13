@@ -22,7 +22,7 @@ defmodule Cadence.Management.Governance.PacketDefinitionPathsTest do
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Governance
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Platform.Missions
 
   alias Cadence.Management.Governance.{

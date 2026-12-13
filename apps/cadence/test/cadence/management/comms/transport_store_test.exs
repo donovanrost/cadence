@@ -3,7 +3,8 @@ defmodule Cadence.Management.Comms.TransportStoreTest do
 
   import Cadence.ReadyProviderFixtures
 
-  alias Cadence.Management.Comms.{Transport, TransportKind, TransportRow}
+  alias Cadence.Management.Comms.Contracts.Transport
+  alias Cadence.Management.Comms.{TransportKind, TransportRow}
   alias Cadence.Management.Comms.TransportKind.Definition
   alias Cadence.Management.Comms.TransportKinds.TCPSocket
   alias Cadence.Management.Comms.Transports

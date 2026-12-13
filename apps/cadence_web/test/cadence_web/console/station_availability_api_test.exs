@@ -1,7 +1,8 @@
 defmodule CadenceWeb.Console.StationAvailabilityAPITest do
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Management.Comms.{GroundStation, GroundStationStore}
+  alias Cadence.Management.GroundStations.Contracts.GroundStation
+  alias Cadence.Management.GroundStations.GroundStationStore
   alias CadenceWeb.TestFixtures
 
   setup do

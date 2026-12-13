@@ -13,9 +13,10 @@ defmodule Cadence.Reads.ActorDocumentsTest do
   import Ecto.Query
 
   alias Cadence.Control.ContactPlanning.PlanConfirmation
-  alias Cadence.Management.Comms.{GroundStation, GroundStationStore, StationAvailability}
-  alias Cadence.Management.Comms.StationAvailability.WindowRow
   alias Cadence.Management.ContactPlanning.PlanSubmissions
+  alias Cadence.Management.GroundStations.Contracts.GroundStation
+  alias Cadence.Management.GroundStations.{GroundStationStore, StationAvailability}
+  alias Cadence.Management.GroundStations.StationAvailability.WindowRow
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Accounts.{OrganizationMembershipRow, UserRow}
   alias Cadence.Reads.{PassEnders, PlanRounds, StationWindowActors}

@@ -1,6 +1,6 @@
 defmodule Cadence.Management.Spacecraft.ConfigKinds.SpacecraftProfile do
   @moduledoc """
-  Change-set kind for Spacecraft Profiles (`Cadence.Management.SpacecraftTypes.SpacecraftType`).
+  Change-set kind for Spacecraft Profiles (`Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType`).
 
   Profiles are versioned. Every applied edit writes version v+1, and delete writes a `deleted`
   version. The op option `rollout` decides which pinned spacecraft move to the new version:
@@ -19,8 +19,8 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.SpacecraftProfile do
   alias Cadence.Management.Spacecraft.ConfigKinds.Spacecraft, as: SpacecraftKind
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.Spacecraft.SpacecraftStore.Overrides
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType.RoutingRule, as: ProfileRule
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.RoutingRule, as: ProfileRule
   alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Platform.ConfigFields, as: F
   alias Cadence.Platform.ConfigurationSettings

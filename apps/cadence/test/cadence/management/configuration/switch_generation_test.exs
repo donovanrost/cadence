@@ -10,7 +10,7 @@ defmodule Cadence.Management.Configuration.SwitchGenerationTest do
   alias Cadence.Platform.Missions
 
   alias Cadence.Management.Catalog.{ChangeSetSpacecraft, FleetSnapshot, RequestSpacecraft}
-  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.Configuration

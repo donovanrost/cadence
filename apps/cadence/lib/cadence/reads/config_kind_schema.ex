@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.ConfigKindSchema do
   @moduledoc """
   Editable-field schemas for change-set kinds, in the same field shape as
-  `Cadence.Management.SpacecraftTypes.SpacecraftType.Schema` (`path, label, type, unit, enum, range,
+  `Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema` (`path, label, type, unit, enum, range,
   default, required, help, visible_when`), so console edit forms are generated.
 
   `ground_station` mirrors the kind's validation (name, code, provider,
@@ -11,7 +11,7 @@ defmodule Cadence.Reads.ConfigKindSchema do
   `tcp_socket`) under `configuration.*`, addressing the stored, normalized
   configuration document (e.g. `configuration.framing.mode`).
   `spacecraft_profile` (fe-setup, New profile) is the name plus the profile sections of
-  `Cadence.Management.SpacecraftTypes.SpacecraftType.Schema` (framing, catalog), each field carrying its `section`; routing
+  `Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema` (framing, catalog), each field carrying its `section`; routing
   rules, applications and metadata have their own editors.
   `limit_definition` (#77 stage 2): `point_id` and `limit_set_name` (`create_only`), then
   `thresholds.{red_low, yellow_low, yellow_high, red_high}` (`type: :number`, each optional).
@@ -27,18 +27,15 @@ defmodule Cadence.Reads.ConfigKindSchema do
 
   import Cadence.Platform.Params, only: [empty_string_to_nil: 1]
   alias Cadence.Management.Catalog
+  alias Cadence.Management.Comms
+  alias Cadence.Management.GroundStations
   alias Cadence.Management.Providers
 
-  alias Cadence.Management.Comms.{
-    GroundStationStore,
-    ListenerChoice,
-    TransportKind,
-    TransportStore
-  }
+  alias Cadence.Management.Comms.Contracts.ListenerChoice
 
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType.Schema, as: ProfileSchema
-  alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.SpacecraftTypes
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema, as: ProfileSchema
   alias Cadence.Reads.ProfileDetail
 
   @synthetic_profile "spacecraft_configuration_profile_"
@@ -136,7 +133,7 @@ defmodule Cadence.Reads.ConfigKindSchema do
   def fields("spacecraft", organization_id, mission_id) do
     profiles =
       organization_id
-      |> SpacecraftTypeStore.list_spacecraft_types(mission_id)
+      |> SpacecraftTypes.list_spacecraft_types(mission_id)
       |> Enum.reject(&String.starts_with?(&1.spacecraft_type_id, @synthetic_profile))
       |> Enum.map(&%{value: &1.spacecraft_type_id, label: &1.display_name})
 
@@ -167,7 +164,7 @@ defmodule Cadence.Reads.ConfigKindSchema do
   # required so the create form opens on their defaults (primary / none); the kind maps them to
   # legs. Words are ux's.
   def fields("spacecraft_route", organization_id, mission_id) do
-    stations = GroundStationStore.list_ground_stations(organization_id, mission_id)
+    stations = GroundStations.list_ground_stations(organization_id, mission_id)
     station_names = Map.new(stations, &{&1.ground_station_id, &1.display_name})
 
     roles =
@@ -184,7 +181,7 @@ defmodule Cadence.Reads.ConfigKindSchema do
          required: true,
          enum:
            organization_id
-           |> SpacecraftStore.list_spacecraft(mission_id)
+           |> Spacecraft.list_spacecraft(mission_id)
            |> Enum.map(&%{value: &1.spacecraft_id, label: &1.display_name})
        )
        |> Map.put(:create_only, true),
@@ -195,7 +192,7 @@ defmodule Cadence.Reads.ConfigKindSchema do
        field("transport_id", "Transport", :enum,
          enum:
            organization_id
-           |> TransportStore.list_transports(mission_id)
+           |> Comms.list_transports(mission_id)
            |> Enum.reject(&is_nil(&1.ground_station_id))
            |> Enum.map(
              &%{
@@ -235,7 +232,8 @@ defmodule Cadence.Reads.ConfigKindSchema do
        field("transport_kind", "Kind", :enum,
          required: true,
          default: "tcp_socket",
-         enum: Enum.map(TransportKind.all(), &%{value: &1.form_value, label: &1.label})
+         enum:
+           Enum.map(Comms.transport_kind_definitions(), &%{value: &1.form_value, label: &1.label})
        )
      ] ++ configuration_fields() ++ [listener_field()]}
   end
@@ -330,7 +328,7 @@ defmodule Cadence.Reads.ConfigKindSchema do
   end
 
   defp configuration_fields do
-    TransportKind.all()
+    Comms.transport_kind_definitions()
     |> Enum.flat_map(fn definition ->
       definition.configuration.sections
       |> Enum.flat_map(& &1.fields)

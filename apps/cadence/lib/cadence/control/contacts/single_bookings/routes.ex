@@ -13,8 +13,10 @@ defmodule Cadence.Control.Contacts.SingleBookings.Routes do
 
   alias Cadence.Control.Contacts.{ProviderScheduling, UplinkLegs}
   alias Cadence.Control.Contacts.SingleBookings.Search
-  alias Cadence.Management.Comms.{RoutingRuleStore, StationRefs, TransportStore}
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.Comms
+  alias Cadence.Management.GroundStations
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
+  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
@@ -27,7 +29,7 @@ defmodule Cadence.Control.Contacts.SingleBookings.Routes do
          {:ok, sc} <- spacecraft(org, mission, spacecraft_id),
          {:ok, %{routes: routes, findings: findings}} <-
            ProviderScheduling.list_ready_downlink_routes(org, mission, sc.spacecraft_id) do
-      stations = StationRefs.index(org, mission)
+      stations = GroundStations.station_ref_index(org, mission)
       pins = pins(org, mission, sc.spacecraft_id)
       uplink = UplinkLegs.uplink_stations(org, mission, sc.spacecraft_id)
 
@@ -46,7 +48,7 @@ defmodule Cadence.Control.Contacts.SingleBookings.Routes do
     do: {:error, {:invalid, %{"spacecraft_id" => "Choose a spacecraft"}}}
 
   defp spacecraft(org, mission, id) do
-    case SpacecraftStore.fetch_spacecraft(org, mission, id) do
+    case Spacecraft.fetch_spacecraft(org, mission, id) do
       {:ok, sc} -> {:ok, sc}
       _missing -> {:error, :not_found}
     end
@@ -55,10 +57,10 @@ defmodule Cadence.Control.Contacts.SingleBookings.Routes do
   # routing_rule_id => the station ref the rule (else its transport) pins, or nil.
   defp pins(org, mission, spacecraft_id) do
     org
-    |> RoutingRuleStore.list_routing_rules_for_spacecraft(mission, spacecraft_id)
+    |> Comms.list_routing_rules_for_spacecraft(mission, spacecraft_id)
     |> Map.new(fn rule ->
       transport_station =
-        case TransportStore.fetch_transport_version(
+        case Comms.fetch_transport_version(
                org,
                mission,
                rule.transport_id,

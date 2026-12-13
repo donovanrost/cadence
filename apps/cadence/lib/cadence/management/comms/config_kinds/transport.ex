@@ -21,15 +21,9 @@ defmodule Cadence.Management.Comms.ConfigKinds.Transport do
 
   @behaviour Cadence.Platform.ConfigKind
 
-  alias Cadence.Management.Comms.{
-    GroundStationStore,
-    ListenClaims,
-    ListenerChoice,
-    RoutingRuleStore,
-    Transport,
-    TransportKind,
-    TransportStore
-  }
+  alias Cadence.Management.Comms.Contracts.{ListenerChoice, Transport}
+  alias Cadence.Management.Comms.{ListenClaims, RoutingRuleStore, TransportKind, TransportStore}
+  alias Cadence.Management.GroundStations.GroundStationStore
 
   alias Cadence.Management.Comms.Transports
   alias Cadence.Management.Configuration.Document

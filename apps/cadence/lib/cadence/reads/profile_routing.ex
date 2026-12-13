@@ -12,12 +12,12 @@ defmodule Cadence.Reads.ProfileRouting do
     profile has of its own, one entry per route with its legs in the profile rules' words.
   """
 
-  alias Cadence.Management.Comms.{GroundStationStore, RoutingRuleStore}
+  alias Cadence.Management.Comms
   alias Cadence.Management.Configuration.Ledger
-  alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.Spacecraft.SpacecraftStore.Overrides
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType.Schema
+  alias Cadence.Management.GroundStations
+  alias Cadence.Management.Spacecraft
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema
 
   @samples 3
 
@@ -25,11 +25,11 @@ defmodule Cadence.Reads.ProfileRouting do
   def rules(organization_id, mission_id, %SpacecraftType{} = profile) do
     stations =
       organization_id
-      |> GroundStationStore.list_ground_stations(mission_id)
+      |> GroundStations.list_ground_stations(mission_id)
       |> Map.new(&{&1.ground_station_id, &1})
 
     counts =
-      RoutingRuleStore.profile_route_counts(
+      Comms.profile_route_counts(
         organization_id,
         mission_id,
         profile.spacecraft_type_id,
@@ -47,7 +47,7 @@ defmodule Cadence.Reads.ProfileRouting do
           Enum.map(rule["legs"], &%{direction: &1["direction"], role: &1["role"] || "primary"}),
         route_count: Map.get(counts, rule["id"], 0),
         samples:
-          RoutingRuleStore.profile_route_samples(
+          Comms.profile_route_samples(
             organization_id,
             mission_id,
             profile.spacecraft_type_id,
@@ -62,14 +62,14 @@ defmodule Cadence.Reads.ProfileRouting do
   @spec overrides(String.t(), String.t(), SpacecraftType.t()) :: [map()]
   def overrides(organization_id, mission_id, %SpacecraftType{} = profile) do
     spacecraft =
-      SpacecraftStore.list_pinned_to_profile(
+      Spacecraft.list_pinned_to_profile(
         organization_id,
         mission_id,
         profile.spacecraft_type_id
       )
 
     by_id = Map.new(spacecraft, &{&1.spacecraft_id, &1})
-    overrides = Overrides.list(organization_id, mission_id, Map.keys(by_id))
+    overrides = Spacecraft.list_overrides(organization_id, mission_id, Map.keys(by_id))
 
     for {spacecraft_id, paths} <- overrides,
         {path, override} <- paths do
@@ -95,16 +95,16 @@ defmodule Cadence.Reads.ProfileRouting do
   def extra_routes(organization_id, mission_id, %SpacecraftType{} = profile) do
     names =
       organization_id
-      |> SpacecraftStore.list_pinned_to_profile(mission_id, profile.spacecraft_type_id)
+      |> Spacecraft.list_pinned_to_profile(mission_id, profile.spacecraft_type_id)
       |> Map.new(&{&1.spacecraft_id, &1.display_name})
 
     stations =
       organization_id
-      |> GroundStationStore.list_ground_stations(mission_id)
+      |> GroundStations.list_ground_stations(mission_id)
       |> Map.new(&{&1.ground_station_id, &1})
 
     organization_id
-    |> RoutingRuleStore.list_routing_rules(mission_id)
+    |> Comms.list_routing_rules(mission_id)
     |> Enum.filter(
       &(&1.origin == :spacecraft and &1.lifecycle_state == :active and
           Map.has_key?(names, &1.spacecraft_id))

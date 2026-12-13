@@ -13,7 +13,7 @@ defmodule Cadence.Reads.CommandPreflight do
   alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.Groups.{CommandGroup, GroupStore, Validation}
   alias Cadence.Control.ModelPromotion
-  alias Cadence.Management.Comms.UplinkResolution
+  alias Cadence.Management.Comms
   alias Cadence.Reads.{CommandGroups, CompositionActors, Passes}
   alias Cadence.Reads.CommandPreflight.{ResolvedArguments, VerifierGroups}
 
@@ -32,7 +32,7 @@ defmodule Cadence.Reads.CommandPreflight do
   def run(organization_id, mission_id, requested_by, draft, opts \\ []) do
     draft = %{
       draft
-      | targets: UplinkResolution.annotate(organization_id, mission_id, draft.targets)
+      | targets: Comms.annotate_uplink(organization_id, mission_id, draft.targets)
     }
 
     case Validation.validate(organization_id, mission_id, requested_by, draft) do

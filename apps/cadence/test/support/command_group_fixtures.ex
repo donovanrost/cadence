@@ -12,7 +12,7 @@ defmodule Cadence.CommandGroupFixtures do
   alias Cadence.Control.ModelPromotion.Withdrawal
   alias Cadence.ExactCommandAuthoringFixtures
   alias Cadence.Management.Catalog.FleetSnapshot
-  alias Cadence.Management.Comms.Transport
+  alias Cadence.Management.Comms.Contracts.Transport
   alias Cadence.Management.Comms.Transports
   alias Cadence.Management.Configuration.{ChangeSetStore, Ledger}
   alias Cadence.Management.Contacts
@@ -20,7 +20,7 @@ defmodule Cadence.CommandGroupFixtures do
   alias Cadence.Management.MissionModels.Compositions
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft
-  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.MissionModelApproval
 

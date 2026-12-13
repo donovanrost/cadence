@@ -7,7 +7,7 @@ defmodule Cadence.Control.Contacts.ProviderReservationReconcilerTest do
   alias Cadence.Management.Providers
   alias Cadence.Platform.Repo
 
-  alias Cadence.Management.Comms.Transport
+  alias Cadence.Management.Comms.Contracts.Transport
 
   alias Cadence.Control.Contacts.{
     ProviderBooking,

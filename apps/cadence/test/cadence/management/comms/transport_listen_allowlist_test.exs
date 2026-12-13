@@ -8,7 +8,7 @@ defmodule Cadence.Management.Comms.TransportListenAllowlistTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cadence.Management.Comms.Transport
+  alias Cadence.Management.Comms.Contracts.Transport
   alias Cadence.Management.Comms.TransportKinds.TCPSocket
 
   @listen %{
