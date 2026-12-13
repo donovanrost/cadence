@@ -29,8 +29,8 @@ defmodule Cadence.Management.MissionModels.WithdrawalTest do
   alias Cadence.Control.Configuration.Selections
   alias Cadence.Control.ModelPromotion.{ApprovalGate, Withdrawal, WithdrawnPins}
 
+  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
-  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.{Compositions, DecisionRow, RevisionRow, Selection}
   alias Cadence.Reads.{SpacecraftDirectory, WithdrawnApprovalAttention}

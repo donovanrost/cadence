@@ -11,8 +11,8 @@ defmodule Cadence.Reads.CatalogOverview do
 
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.{Artifact, ImportRun, Revision}
   alias Cadence.Management.Catalog.CompositionPins
+  alias Cadence.Management.Catalog.Contracts.{Artifact, ImportRun, Revision}
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.CompositionViews
   alias Cadence.Reads.Catalog.{Requesters, RevisionBase}

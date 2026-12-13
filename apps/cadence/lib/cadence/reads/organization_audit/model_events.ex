@@ -13,7 +13,7 @@ defmodule Cadence.Reads.OrganizationAudit.ModelEvents do
 
   alias Cadence.Management.Catalog.ModelRevisions
   alias Cadence.Management.MissionModels
-  alias Cadence.Management.MissionModels.ApprovalReads
+  alias Cadence.Reads.MissionModelApprovals.RevisionRows
 
   @replay %{
     "not_run" => "replay not run",
@@ -30,7 +30,7 @@ defmodule Cadence.Reads.OrganizationAudit.ModelEvents do
       decisions
       |> Enum.map(& &1.evidence["comparison_report_id"])
       |> Enum.reject(&is_nil/1)
-      |> then(&ApprovalReads.reports(organization_id, mission_id, &1))
+      |> then(&RevisionRows.reports(organization_id, mission_id, &1))
 
     baselines = reports |> Map.values() |> Enum.map(& &1["baseline_revision_id"])
 

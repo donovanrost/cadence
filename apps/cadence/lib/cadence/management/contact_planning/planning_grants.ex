@@ -13,9 +13,9 @@ defmodule Cadence.Management.ContactPlanning.PlanningGrants do
   alias Cadence.Management.ContactPlanning.{AutomationGrantReview, AutomationGrants}
   alias Cadence.Management.ContactPlanning.Contracts.AutomationGrant
 
+  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.ContactPlanning.FleetPlanningPolicies
   alias Cadence.Management.ContactPlanning.GrantSeparation
-  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.Contracts.Scope

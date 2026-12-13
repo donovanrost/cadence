@@ -20,7 +20,7 @@ defmodule Cadence.Management.Activations.Lifecycle do
 
   alias Cadence.Management.Activations.{ActivationDecision, ActivationDecisionRow}
   alias Cadence.Management.Activations.{ActivationRequest, ActivationRequestRow}
-  alias Cadence.Management.Catalog.RequestSpacecraft
+  alias Cadence.Management.RequestSpacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OperationalEvents

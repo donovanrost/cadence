@@ -6,7 +6,7 @@ defmodule Cadence.Reads.MissionModels.ActiveBasis do
   """
 
   alias Cadence.Control.ActivationGenerations
-  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.FleetSnapshot
 
   @doc "Reads the immutable active generation for saved-versus-active configuration comparison."
   def fetch_activation(organization_id, mission_id),

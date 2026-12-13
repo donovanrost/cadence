@@ -4,7 +4,7 @@ defmodule Cadence.Control.ModelPromotion.SpacecraftBindings do
   alias Cadence.Control.ModelPromotion
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.CompositionPins
-  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.Compositions
   alias Cadence.Management.SourceEndpoints

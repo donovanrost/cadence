@@ -10,13 +10,13 @@ defmodule Cadence.Control.MonitoringApplyTest do
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Control.Configuration
   alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
+  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Management.{AuthoredHead, AuthoredLayer}
   alias Cadence.Management.Configuration.Status
-  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.MissionModels
-  alias Cadence.Management.MissionModels.{AuthoredHead, AuthoredLayer}
   alias Cadence.Management.Spacecraft.ConfigurationInput
   alias Cadence.Platform.Missions
 

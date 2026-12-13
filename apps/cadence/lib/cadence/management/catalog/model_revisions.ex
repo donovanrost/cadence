@@ -7,8 +7,8 @@ defmodule Cadence.Management.Catalog.ModelRevisions do
 
   import Ecto.Query
 
+  alias Cadence.Management.Catalog.Contracts.Revision
   alias Cadence.Management.Catalog.{DatabaseRow, RevisionRow}
-  alias Cadence.Management.Catalog.Revision
   alias Cadence.Platform.Repo
 
   @type catalog_revision :: %{

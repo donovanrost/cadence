@@ -8,8 +8,9 @@ defmodule Cadence.Management.CatalogTest do
 
   alias Cadence.Catalog.Registry
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.{Artifact, Database}
-  alias Cadence.Management.Catalog.Facts, as: CatalogFacts
+  alias Cadence.Management.Catalog.Contracts.Artifact
+  alias Cadence.Management.Catalog.Contracts.Facts, as: CatalogFacts
+  alias Cadence.Management.Catalog.Database
 
   alias Cadence.Reads.Dashboards.{
     DashboardResolveRequest,
@@ -496,7 +497,7 @@ defmodule Cadence.Management.CatalogTest do
 
   defp persist_artifact!(artifact_id, opts \\ []) do
     artifact =
-      Catalog.Artifact.new(%{
+      Artifact.new(%{
         artifact_id: artifact_id,
         organization_id: organization_id(),
         mission_id: Keyword.get(opts, :mission_id, mission_id()),

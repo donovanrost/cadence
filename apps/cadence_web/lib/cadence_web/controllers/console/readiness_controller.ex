@@ -4,7 +4,7 @@ defmodule CadenceWeb.Console.ReadinessController do
   use CadenceWeb, :controller
 
   alias Cadence.Control.Configuration
-  alias Cadence.Management.Catalog.Upload
+  alias Cadence.Management.CatalogUpload
   alias Cadence.Reads.Readiness
   alias CadenceWeb.Console.Problem
 
@@ -20,7 +20,7 @@ defmodule CadenceWeb.Console.ReadinessController do
             recent_changes: recent_changes(conn),
             # #1160: the header's Import catalog; Add spacecraft reads config.stage (config state).
             permissions:
-              Upload.permissions(
+              CatalogUpload.permissions(
                 conn.assigns.current_scope,
                 conn.assigns.current_mission.mission_id
               )

@@ -20,7 +20,7 @@ defmodule Cadence.Control.ActivationRequests.ConfigurationChanges do
   alias Cadence.Control.SpacecraftConfiguration.Active
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.ConfigurationReviews
+  alias Cadence.Management.ConfigurationReviews
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
   @page 100

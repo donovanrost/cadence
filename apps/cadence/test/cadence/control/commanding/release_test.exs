@@ -15,7 +15,7 @@ defmodule Cadence.Control.Commanding.ReleaseTest do
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
-  alias Cadence.Management.Catalog.Artifact
+  alias Cadence.Management.Catalog.Contracts.Artifact
   alias CCSDS.SpacePacket.Codec, as: SpacePacketCodec
   alias CCSDS.TC.TransferFrame
   alias CCSDS.Transport.COP1.CLCW

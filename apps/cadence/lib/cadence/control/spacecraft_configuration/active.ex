@@ -3,7 +3,7 @@ defmodule Cadence.Control.SpacecraftConfiguration.Active do
 
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.Governance
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.ConfigurationInput, as: ConfigurationInput

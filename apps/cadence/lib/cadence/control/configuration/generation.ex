@@ -38,16 +38,16 @@ defmodule Cadence.Control.Configuration.Generation do
 
   alias Cadence.Control.Commanding.{Cancellation, RequestActivity}
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.ChangeSetSpacecraft
-  alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Management.Catalog.ModelRevisions
+  alias Cadence.Management.ChangeSetSpacecraft
+  alias Cadence.Management.FleetSnapshot
 
   alias Cadence.Control.Configuration.{Apids, MonitoringGeneration, Selections, Switches}
   alias Cadence.Control.ModelPromotion.{ApprovalGate, WithdrawnPins}
 
   alias Cadence.Management.Activations, as: ManagementActivations
+  alias Cadence.Management.CatalogApids
   alias Cadence.Management.Governance
-  alias Cadence.Management.MissionModels.CatalogApids
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.Spacecraft.SpacecraftStore.Overrides

@@ -6,10 +6,10 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
   alias Cadence.Control.ModelPromotion.SpacecraftBindings
   alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
+  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts

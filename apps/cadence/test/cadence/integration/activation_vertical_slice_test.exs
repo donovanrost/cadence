@@ -10,9 +10,9 @@ defmodule Cadence.Integration.ActivationVerticalSliceTest do
   alias Cadence.Control.Missions.Reconciler
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.Missions, as: RuntimeMissions
+  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Governance
-  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.MissionModels
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModelCatalogNaming

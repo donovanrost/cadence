@@ -13,7 +13,7 @@ defmodule Cadence.DataSourcesFixtures do
 
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
-  alias Cadence.Management.Catalog.Revision
+  alias Cadence.Management.Catalog.Contracts.Revision
 
   alias Cadence.Reads.Dashboards.{
     Frame,

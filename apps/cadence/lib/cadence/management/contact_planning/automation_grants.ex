@@ -21,7 +21,7 @@ defmodule Cadence.Management.ContactPlanning.AutomationGrants do
 
   alias Cadence.Management.ContactPlanning.Contracts.AutomationGrant
 
-  alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.ActivationPolicy
 
   alias Cadence.Management.ContactPlanning.Store.AutomationGrantRow
   alias Cadence.Platform.Repo

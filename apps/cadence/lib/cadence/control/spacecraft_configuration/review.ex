@@ -11,13 +11,13 @@ defmodule Cadence.Control.SpacecraftConfiguration.Review do
   alias Cadence.Management.Applications.TelemetryDecom
   alias Cadence.Management.Applications.TelemetryDecom.Config
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.ConfigurationReviews
-  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.ConfigurationReviews
+  alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.Governance
   alias Cadence.Management.MissionModels
-  alias Cadence.Management.MissionModels.TelemetryProjection
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.TelemetryProjection
   alias Cadence.Platform.ScopedReadUpdates
 
   def request(scope, mission_id, spacecraft_id, expected_token, opts \\ []) do

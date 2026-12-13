@@ -4,7 +4,7 @@ defmodule CadenceWeb.Console.CatalogAPITest do
   import Ecto.Query, only: [from: 2]
 
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.{Reimport, Upload}
+  alias Cadence.Management.{CatalogReimport, CatalogUpload}
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
@@ -57,11 +57,12 @@ defmodule CadenceWeb.Console.CatalogAPITest do
         ] do
       scope = scope(user, org)
       mission_id = c.mission.mission_id
-      assert Upload.permissions(scope, mission_id) == expected
+      assert CatalogUpload.permissions(scope, mission_id) == expected
 
       # A reimport authorizes before it looks for the file.
       imports? =
-        Reimport.execute(scope, mission_id, "none") == {:error, :catalog_artifact_not_found}
+        CatalogReimport.execute(scope, mission_id, "none") ==
+          {:error, :catalog_artifact_not_found}
 
       assert imports? == (expected == ["catalog.import"])
     end

@@ -1005,7 +1005,7 @@ verification record; they are not a current list of missing workflows.
 - Catalog's six page routes now render core host features under
   `apps/host/src/catalog/features/{databases,revisions,artifacts,imports}`.
   Reads live under `Cadence.Reads.Catalog`; re-import authority lives under
-  `Cadence.Management.Catalog.Reimport`. These routes do not require an application
+  `Cadence.Management.CatalogReimport`. These routes do not require an application
   installation, release lookup, or remote renderer. Historical Mission & Catalog
   remote entries delegate to the public `@cadence/plugin-host/catalog` entry.
 - Catalog uploads use a feature-local Vue bridge to a Phoenix-owned native upload

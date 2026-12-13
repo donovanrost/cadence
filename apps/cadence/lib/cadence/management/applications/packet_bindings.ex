@@ -29,10 +29,10 @@ defmodule Cadence.Management.Applications.PacketBindings do
   alias Cadence.Capability.{DefinitionRegistry, Descriptor}
   alias Cadence.Management.Applications.PacketBindings.{BindingRow, ConfigurationRow, ResourceRow}
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.Revision
-  alias Cadence.Management.MissionModels.TelemetryProjection
+  alias Cadence.Management.Catalog.Contracts.Revision
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.TelemetryProjection
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.JsonDocument

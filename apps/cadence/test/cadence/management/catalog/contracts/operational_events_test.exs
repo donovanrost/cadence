@@ -1,7 +1,7 @@
 defmodule Cadence.Management.Catalog.Contracts.OperationalEventsTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Management.Catalog.Revision
+  alias Cadence.Management.Catalog.Contracts.Revision
 
   alias Cadence.Management.Catalog.Contracts.OperationalEvents, as: CatalogEvents
 

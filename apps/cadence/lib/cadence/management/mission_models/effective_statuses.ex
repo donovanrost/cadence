@@ -19,8 +19,9 @@ defmodule Cadence.Management.MissionModels.EffectiveStatuses do
 
   import Ecto.Query
 
+  alias Cadence.Management.AuthoredHead
   alias Cadence.Management.MissionModels
-  alias Cadence.Management.MissionModels.{AuthoredHead, EffectiveRevisionRow}
+  alias Cadence.Management.MissionModels.EffectiveRevisionRow
   alias Cadence.Platform.Repo
 
   @doc """

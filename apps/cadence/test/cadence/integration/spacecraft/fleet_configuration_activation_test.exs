@@ -7,10 +7,10 @@ defmodule Cadence.Integration.ActivationGenerations.FleetConfigurationTest do
   alias Cadence.Control.ModelPromotion.SpacecraftBindings
   alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
   alias Cadence.Data.Runtime.SourceRuntimeBases
+  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.Spacecraft.ConfigurationInput
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Missions

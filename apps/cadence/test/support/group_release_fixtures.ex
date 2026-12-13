@@ -6,7 +6,7 @@ defmodule Cadence.GroupReleaseFixtures do
 
   alias Cadence.Control.Contacts
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.Artifact
+  alias Cadence.Management.Catalog.Contracts.Artifact
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Jobs
 

@@ -2,7 +2,7 @@ defmodule Cadence.Management.Applications.SpacecraftConfiguration.ApplicationInp
   @moduledoc "Adapts spacecraft drafts to desired application inputs without confusing applied stamps with edits."
 
   alias Cadence.Management.Catalog
-  alias Cadence.Management.MissionModels.TelemetryProjection
+  alias Cadence.Management.TelemetryProjection
 
   alias Cadence.Management.Applications.ApplicationInstallations
   alias Cadence.Management.Applications.ConsoleContext

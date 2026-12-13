@@ -14,10 +14,10 @@ defmodule Cadence.RelayMissionFixture do
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.MissionCoordinator
+  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.ConfigurationInput
   alias Cadence.Management.Spacecraft.SpacecraftStore

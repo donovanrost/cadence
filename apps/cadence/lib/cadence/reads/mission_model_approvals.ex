@@ -15,12 +15,8 @@ defmodule Cadence.Reads.MissionModelApprovals do
   alias Cadence.Management.Catalog.ModelRevisions
   alias Cadence.Management.MissionModels
 
-  alias Cadence.Management.MissionModels.{
-    ApprovalReads,
-    Comparison,
-    CompositionApproval,
-    RevisionDecisions
-  }
+  alias Cadence.Management.MissionModels.{Comparison, CompositionApproval, RevisionDecisions}
+  alias Cadence.Reads.MissionModelApprovals.RevisionRows
 
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts
@@ -34,10 +30,10 @@ defmodule Cadence.Reads.MissionModelApprovals do
   @spec list(Scope.t(), binary(), binary()) :: [map()]
   def list(%Scope{} = scope, mission_id, status) do
     org = scope.organization_id
-    rows = ApprovalReads.list(org, mission_id, status)
+    rows = RevisionRows.list(org, mission_id, status)
     ids = Enum.map(rows, & &1.id)
     catalogs = ModelRevisions.for_models(org, mission_id, ids)
-    statuses = ApprovalReads.latest_statuses(org, mission_id, ids)
+    statuses = RevisionRows.latest_statuses(org, mission_id, ids)
 
     firsts =
       Map.new(rows, &{&1.id, org |> Catalog.model_importers(mission_id, &1.id) |> List.first()})
@@ -63,12 +59,12 @@ defmodule Cadence.Reads.MissionModelApprovals do
   def read(%Scope{} = scope, mission_id, revision_id) do
     org = scope.organization_id
 
-    with {:ok, row} <- ApprovalReads.fetch(org, mission_id, revision_id) do
+    with {:ok, row} <- RevisionRows.fetch(org, mission_id, revision_id) do
       importers = Catalog.model_importers(org, mission_id, revision_id)
-      plans_ready = ApprovalReads.plans_ready?(org, mission_id, revision_id)
+      plans_ready = RevisionRows.plans_ready?(org, mission_id, revision_id)
 
       report =
-        org |> ApprovalReads.latest_reports(mission_id, [revision_id]) |> Map.get(revision_id)
+        org |> RevisionRows.latest_reports(mission_id, [revision_id]) |> Map.get(revision_id)
 
       viewer_id = scope.user && scope.user.user_id
       {blocked, blocked_details} = cannot_decide(scope, mission_id, row, plans_ready)
@@ -159,7 +155,7 @@ defmodule Cadence.Reads.MissionModelApprovals do
   def compare(%Scope{} = scope, mission_id, revision_id) do
     org = scope.organization_id
 
-    with {:ok, _row} <- ApprovalReads.fetch(org, mission_id, revision_id),
+    with {:ok, _row} <- RevisionRows.fetch(org, mission_id, revision_id),
          {:ok, basis} <- active_basis(org, mission_id),
          {:ok, report} <-
            Comparison.run(

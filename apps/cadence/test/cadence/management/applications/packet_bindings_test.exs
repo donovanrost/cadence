@@ -5,10 +5,10 @@ defmodule Cadence.Management.Applications.PacketBindingsTest do
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.Artifact
-  alias Cadence.Management.MissionModels.TelemetryProjection
+  alias Cadence.Management.Catalog.Contracts.Artifact
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Management.Spacecraft
+  alias Cadence.Management.TelemetryProjection
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.TestSupport.CatalogTestActor
 

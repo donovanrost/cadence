@@ -15,7 +15,7 @@ defmodule Cadence.Control.ModelPromotion do
     WithdrawnPins
   }
 
-  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.FleetSnapshot
 
   alias Cadence.Catalog.MissionModel.{Revision, RuntimePlan}
   alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation

@@ -20,8 +20,8 @@ defmodule Cadence.Control.ModelPromotion.WithdrawnPins do
   """
 
   alias Cadence.Control.ActivationGenerations
-  alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Management.Catalog.ModelRevisions
+  alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.MissionModels
   alias Cadence.Platform.Accounts.Contracts.ActorRef
 

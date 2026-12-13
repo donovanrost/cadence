@@ -18,7 +18,7 @@ defmodule Cadence.Control.ActivationExecution do
   alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Management.Activations.Contracts.ApprovedActivation
   alias Cadence.Management.Applications.TelemetryDecom
-  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.Governance
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo

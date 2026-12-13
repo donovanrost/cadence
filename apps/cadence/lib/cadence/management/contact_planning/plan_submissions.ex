@@ -8,8 +8,8 @@ defmodule Cadence.Management.ContactPlanning.PlanSubmissions do
   import Ecto.Query
 
   alias Cadence.Boundary.Ids
+  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.ContactPlanning.Store.PlanSubmissionRow
-  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Repo
 
   @doc "Records the next round for the plan."

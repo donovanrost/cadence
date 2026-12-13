@@ -14,7 +14,7 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
   alias Cadence.Control.Commanding.{Dispatcher, DispatchSupervisor, ProcessNamespace}
   alias Cadence.Control.Contacts.{ContactStore, RealizedContact, ScheduledContact}
   alias Cadence.Data.Runtime.TransportRecords.TransportActionRequestRow
-  alias Cadence.Management.Catalog.Artifact
+  alias Cadence.Management.Catalog.Contracts.Artifact
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
   alias Cadence.Management.SourceEndpoints.SourceEndpoint

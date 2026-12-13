@@ -14,19 +14,17 @@ defmodule Cadence.Management.Catalog do
 
   alias Cadence.Management.Catalog.{
     Actor,
-    Artifact,
     ArtifactRow,
     Database,
     DatabaseRow,
     Events,
-    Facts,
     ImportExecution,
-    ImportRun,
     ImportRunRow,
     ModelImporters,
-    Revision,
     RevisionRow
   }
+
+  alias Cadence.Management.Catalog.Contracts.{Artifact, Facts, ImportRun, Revision}
 
   alias Cadence.Management.Catalog.Contracts.OperationalEvents, as: CatalogEvents
   alias Cadence.Platform.EventBus

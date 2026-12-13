@@ -20,12 +20,8 @@ defmodule Cadence.Control.Configuration.MonitoringPolicyKind do
 
   alias Cadence.Control.Configuration.MonitoringGeneration
 
-  alias Cadence.Management.MissionModels.{
-    AuthoredLayer,
-    Compositions,
-    DeclarationProjection,
-    Selection
-  }
+  alias Cadence.Management.AuthoredLayer
+  alias Cadence.Management.MissionModels.{Compositions, DeclarationProjection, Selection}
 
   alias Cadence.Platform.ConfigFields, as: F
 

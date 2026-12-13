@@ -8,7 +8,7 @@ defmodule Cadence.Control.SpacecraftConfiguration.Authors do
   """
   alias Cadence.Control.SpacecraftConfiguration.Active
   alias Cadence.Management.Applications.SpacecraftConfiguration.Assignments
-  alias Cadence.Management.Catalog.ConfigurationReviews
+  alias Cadence.Management.ConfigurationReviews
 
   @doc """
   `{:ok, %{spacecraft_id => [user ids]}}` for a review's metadata (`{:ok, %{}}` for a request that

@@ -1,8 +1,8 @@
 defmodule Cadence.Management.Catalog.EventsTest do
   use Cadence.UnitCase, async: true
 
+  alias Cadence.Management.Catalog.Contracts.ImportRun
   alias Cadence.Management.Catalog.Events
-  alias Cadence.Management.Catalog.ImportRun
 
   defp run(overrides) do
     ImportRun.new(

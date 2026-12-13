@@ -14,7 +14,7 @@ defmodule Cadence.Control.ModelPromotion.ApprovalGate do
 
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.Comparison
 

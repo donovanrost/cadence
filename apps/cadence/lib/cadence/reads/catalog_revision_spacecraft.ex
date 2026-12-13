@@ -17,7 +17,7 @@ defmodule Cadence.Reads.CatalogRevisionSpacecraft do
   alias Cadence.Control.ActivationExecution, as: ControlActivations
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.SpacecraftCursor
 

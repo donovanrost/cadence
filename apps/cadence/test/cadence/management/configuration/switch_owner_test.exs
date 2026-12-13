@@ -11,11 +11,11 @@ defmodule Cadence.Management.Configuration.SwitchOwnerTest do
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.Configuration
   alias Cadence.Control.SpacecraftConfiguration.Review
+  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Catalog.FleetSnapshot
-  alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.Spacecraft.ConfigurationInput
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Missions

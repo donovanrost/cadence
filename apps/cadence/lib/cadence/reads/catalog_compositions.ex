@@ -11,7 +11,7 @@ defmodule Cadence.Reads.CatalogCompositions do
   """
 
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.Revision
+  alias Cadence.Management.Catalog.Contracts.Revision
   alias Cadence.Reads.CompositionActors
 
   @catalog_path "catalog_revision_id"
