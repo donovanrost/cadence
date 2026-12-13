@@ -40,8 +40,8 @@ the same wire behavior.
 ## 2. Implement the Provider Client
 
 Implement
-[`Cadence.Control.Contacts.ProviderClient`](../../apps/cadence/lib/cadence/contacts/provider_client.ex)
-under `apps/cadence/lib/cadence/contacts/provider_clients/`.
+[`Cadence.Control.Contacts.ProviderClient`](../../apps/cadence/lib/cadence/control/contacts/provider_client.ex)
+under `apps/cadence/lib/cadence/control/contacts/provider_clients/`.
 
 The current canonical operations are:
 
@@ -56,7 +56,7 @@ The current canonical operations are:
 - optional provider event polling.
 
 The simulator reference implementation is
-[`Cadence.Control.Contacts.ProviderClients.SimulatorHTTP`](../../apps/cadence/lib/cadence/contacts/provider_clients/simulator_http.ex).
+[`Cadence.Control.Contacts.ProviderClients.SimulatorHTTP`](../../apps/cadence/lib/cadence/control/contacts/provider_clients/simulator_http.ex).
 It uses `Req`; new HTTP clients must also use the existing `Req` dependency.
 
 Provider Clients receive a `Cadence.Control.Providers.ProviderContext`. They do not
@@ -72,7 +72,7 @@ provider-not-ready error, not successful empty availability.
 ## 3. Normalize and sanitize at the boundary
 
 Translate vendor payloads into the canonical types under
-`Cadence.GroundNetworks`:
+`Cadence.Control.Providers`:
 
 - `ProviderCapabilities`
 - `ServiceProfile`
@@ -121,7 +121,7 @@ acknowledgment-required, or a non-approvable configuration failure.
 ## 5. Register the provider type explicitly
 
 Add the client to
-[`Cadence.Control.Contacts.ProviderClients.Registry`](../../apps/cadence/lib/cadence/contacts/provider_clients/registry.ex).
+[`Cadence.Control.Contacts.ProviderClients.Registry`](../../apps/cadence/lib/cadence/control/contacts/provider_clients/registry.ex).
 Then extend the allow-listed provider types and `client_for/1` mapping used by
 the Provider Account and Mission Provider boundaries.
 
@@ -175,8 +175,8 @@ opportunity search.
 ## 7. Add a Transport Kind when the wire contract is new
 
 Transport Kind modules implement
-[`Cadence.Management.Comms.TransportKind`](../../apps/cadence/lib/cadence/comms/transport_kind.ex)
-and live under `apps/cadence/lib/cadence/comms/transport_kinds/`.
+[`Cadence.Management.Comms.TransportKind`](../../apps/cadence/lib/cadence/management/comms/transport_kind.ex)
+and live under `apps/cadence/lib/cadence/management/comms/transport_kinds/`.
 
 They own:
 
@@ -220,7 +220,7 @@ It does not own spacecraft interpretation, telemetry extraction, dispatch,
 archive persistence, opportunity search, or Contact booking.
 
 Runtime adapters hand received units to
-[`Cadence.Data.Runtime.ProviderIngressExecutor`](../../apps/cadence/lib/cadence/runtime/provider_ingress_executor.ex)
+[`Cadence.Data.Runtime.ProviderIngressExecutor`](../../apps/cadence/lib/cadence/data/runtime/provider_ingress_executor.ex)
 using its ordered enqueue APIs. Runtime startup remains path-local under
 `Cadence.Data.Runtime.PathCoordinator`.
 

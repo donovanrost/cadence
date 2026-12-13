@@ -54,7 +54,7 @@ For a product application, add or reuse:
 
 - domain services for reads and writes;
 - an `ApplicationDefinition` in
-  [`Cadence.Management.Applications.Registry`](../../apps/cadence/lib/cadence/applications/registry.ex);
+  [`Cadence.Management.Applications.Registry`](../../apps/cadence/lib/cadence/management/applications/registry.ex);
 - a status provider registered in `Cadence.Reads.Applications` when the
   definition declares a `status_query_id`; and
 - resource claims when the application owns scarce runtime resources.
@@ -76,7 +76,7 @@ Current owning registries include:
 | Provider connector | `Cadence.Control.Contacts.ProviderClients.Registry` |
 | Catalog importer | `Cadence.Catalog.Registry` |
 | Dashboard widget | `Cadence.Management.Dashboards.Contracts.WidgetRegistry` |
-| Dashboard source adapter | `Cadence.Reads.Dashboards.DefaultSourceAdapters` |
+| Dashboard source adapter | `Cadence.Management.Extensions.SourceAdapterContribution` |
 
 The definition must fail closed when its stable identity, version, trust,
 configuration, presentation, or behavior module is invalid.
@@ -84,9 +84,9 @@ configuration, presentation, or behavior module is invalid.
 ## 3. Add one typed package contribution
 
 Add the appropriate contribution value under
-[`Cadence.Management.Extensions`](../../apps/cadence/lib/cadence/extensions), then include
+[`Cadence.Management.Extensions`](../../apps/cadence/lib/cadence/management/extensions), then include
 it in a compiled `ExtensionPackage` in
-[`Cadence.Management.Extensions.Registry`](../../apps/cadence/lib/cadence/extensions/registry.ex).
+[`Cadence.Management.Extensions.Registry`](../../apps/cadence/lib/cadence/management/extensions/registry.ex).
 
 Keep these identities separate:
 

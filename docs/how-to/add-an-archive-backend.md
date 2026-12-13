@@ -207,8 +207,8 @@ At minimum, cover:
 
 Reference tests:
 
-- [`ingress archive filesystem tests`](../../apps/cadence/test/cadence/ingress_archive/file_system_test.exs)
-- [`protocol archive filesystem tests`](../../apps/cadence/test/cadence/protocol/record_archive/file_system_test.exs)
+- [`ingress archive filesystem tests`](../../apps/cadence/test/cadence/data/ingress_archive/file_system_test.exs)
+- [`protocol archive filesystem tests`](../../apps/cadence/test/cadence/data/protocol/record_archive/file_system_test.exs)
 
 ## 10. Prefer archive + index over large OLTP tables
 

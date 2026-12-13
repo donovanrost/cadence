@@ -79,8 +79,13 @@ cadence/
 │   ├── cadence_web/
 │   └── cadence_simulator/
 ├── packages/
+│   ├── cadence_boundary/
+│   ├── cadence_capabilities/
 │   ├── cadence_catalog/
+│   ├── cadence_flight_types/
+│   ├── cadence_semantics/
 │   ├── ccsds/
+│   ├── sgp4/
 │   └── xtce/
 ├── .workspace.exs
 └── mix.exs
@@ -197,6 +202,24 @@ adapter depends on `xtce` and translates neutral documents into Cadence's
 Mission Model. Cadence
 activation, persistence, authorization, deployment bindings, and runtime
 execution remain application concerns.
+
+[ADR-025](025-three-planes-platform-and-libraries.md) adds four packages for pure flight-domain
+code that several planes need. Each has no Repo, process, ETS or schema and depends on nothing
+in `apps/`:
+
+- `packages/cadence_boundary` (`Cadence.Boundary`): ids, content digests, fingerprints, contract
+  key normalisation and secret metadata. It is the leaf the other three build on.
+- `packages/cadence_semantics` (`Cadence.Semantics`): the pure evaluator for parameters,
+  algorithms, monitoring and derived-telemetry expressions. Depends on `cadence_boundary` and
+  `cadence_catalog`.
+- `packages/cadence_capabilities` (`Cadence.Capability`): capability definitions, the definition
+  registry, bindings and selectors. Depends on `cadence_boundary` and `cadence_catalog`.
+- `packages/cadence_flight_types` (`Cadence.Flight`): data-source, raw-evidence, listen-endpoint
+  and provider-response vocabulary. Depends on `cadence_boundary`.
+
+`apps/cadence` depends on all four; `apps/cadence_web` on boundary, capabilities and flight types;
+`apps/cadence_simulator` on boundary and capabilities. `LibraryPurity` in
+`mix cadence.architecture.check` enforces the package rules.
 
 Moving a context into `packages/` is not a generic modularization technique.
 New packages require a stable leaf API and evidence that the extraction removes

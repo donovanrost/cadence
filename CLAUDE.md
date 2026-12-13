@@ -53,8 +53,41 @@ How the console is built: `frontend/apps/console/ARCHITECTURE.md`.
 
 ## Architecture quick reference
 
-**Domain layering:** `Cadence.Platform.Auth` → `Cadence.Platform.Accounts`. Controllers and the console API call the
-owning context (there is no root `Cadence` facade).
+**Layers (ADR-025).** Every module in `apps/cadence/lib` is `Cadence.<Layer>.<Feature>...`; the
+namespace is the classification (`docs/architecture/context-dependency-policy.md`).
+
+| Layer | Owns |
+| --- | --- |
+| `Cadence.Management` | what is allowed and wanted: authoring, approval, policy |
+| `Cadence.Control` | what happens now or next: execution, scheduling, reconciliation, building specs for data |
+| `Cadence.Data` | live execution: runtime, ingress, protocol, telemetry, delivery adapters |
+| `Cadence.Platform` | tenancy, identity (`Scope`, `Accounts`, `Auth`), infrastructure; no flight logic |
+| `Cadence.Reads` | screen queries, projections, the dashboard engine; no authority |
+| `packages/*` | pure libraries: `ccsds`, `xtce`, `sgp4`, `cadence_catalog`, `cadence_boundary`, `cadence_semantics`, `cadence_capabilities`, `cadence_flight_types` |
+
+Direction (a row may depend on its listed layers and libraries):
+
+| From | May depend on |
+| --- | --- |
+| web (`CadenceWeb`) | Reads, every plane's public surface, Platform |
+| Reads | Management, Control, Data (read-only), Platform |
+| Control | Management and Data public surfaces, Platform |
+| Management | Platform |
+| Data | Platform |
+| Platform | nothing in `apps/` |
+
+Management and Data never depend on each other: Control translates (it builds exact specs, pushes and
+leases that Data runs from). Nothing in a plane or Platform depends on Reads or web.
+
+**Where things go.**
+- Reach another layer only through a feature's top module (`Cadence.Control.Commanding`) or its
+  `Contracts.*` types. Schemas are private to their feature; only Reads reads another feature's tables.
+- A screen query spanning features is one `Cadence.Reads` statement, never Elixir-side merging.
+- A feature spanning authorities has one name per layer (`Management.Commanding`, `Control.Commanding`,
+  `Data.Commanding`). No delegate facades, aliases or root `Cadence` facade; call the owning module.
+- Pure code several layers need goes in a package (no Repo, processes, ETS or schemas).
+- Fix a wrong-way dependency by moving the decision, adding a `Contracts.*` type, or having Control pass
+  the value down. There is no baseline: `mix cadence.architecture.check` must report nothing.
 
 **Console API:** `/api/v1` (session-cookie authenticated, CSRF header on writes, JSON 401),
 the console socket at `/socket`. The server checks org/mission scope and authorization on

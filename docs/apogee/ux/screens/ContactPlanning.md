@@ -2,7 +2,7 @@
 
 Routes `M/setup/contact-planning` (tab Requirements, default) · `…/contact-planning/policy` ·
 requirement template `…/contact-planning/templates/:templateId` · **reading layout** · no board.
-Owner: fe-setup (endpoints: api). Model: `apps/cadence/lib/cadence/contact_planning/`
+Owner: fe-setup (endpoints: api). Model: `apps/cadence/lib/cadence/management/contact_planning/`
 (fleet planning policy + versions + approval; contact requirements + recurring templates + versions).
 
 **Question:** "How often must each spacecraft be heard, and how should the scheduler trade cost,
