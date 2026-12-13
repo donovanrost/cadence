@@ -104,15 +104,27 @@ to it; only Reads reads another feature's tables, and never writes them.
 
 ### 1.1a Running a layer's tests
 
-From the repo root, `mix test.platform`, `mix test.management`, `mix test.control`, `mix test.data` and
-`mix test.reads` run one layer's tests (`apps/cadence/test/cadence/<layer>/` plus its
-`plane_test/<layer>/` suite). `mix test.planes` runs the five `plane_test` suites alone, and a plain
-`mix test` runs everything. Tests that drive several layers at once live in
-`apps/cadence/test/cadence/integration/` and are in none of the aliases. Each layer has a boot
-isolation test (`plane_test/<layer>/boot_isolation_test.exs`) that starts only the layers it may depend
-on and asserts the others' supervisors are down. A test case that needs a runtime declares the layers
-it boots with `RuntimeCase layers: [:platform, :data]`. A test file goes in the folder of the layer it
-tests, even when it sets up others.
+From the repo root, `mix test.platform`, `mix test.management`, `mix test.control`, `mix test.data`,
+`mix test.reads` and `mix test.root` run one app's tests (`apps/cadence/test/cadence/<home>/`, plus
+`plane_test/<layer>/` for a layer). `mix test.planes` runs the five `plane_test` suites alone, and a
+plain `mix test` runs everything.
+
+A test file lives in the folder of its **home**: the lowest app that can compile it, because every
+module it references (and every support module it uses) lives in that app or below. Platform is below
+Management and Data, which are below Control, then Reads, then the root; Management and Data do not
+see each other, so a test that needs both is Control's. A test of a Data module that also sets up a
+mission through Management therefore sits in `test/cadence/control/data/...` (the folder of the app,
+then the layer of the subject). Support modules follow the same rule in `test/support/<home>/`.
+`planes/scripts/TS/check_homes.exs` checks it from the compiled graph (run it in `apps/cadence` under
+`MIX_ENV=test`) and must report 0. A test of a lower layer that must name a higher layer's module
+(for example to assert its supervisor is not running) names it as a string
+(`Cadence.TestSupport.NotRunning`), because a module name is a compile-time reference.
+
+Cases: `Cadence.DataCase` (Platform: the sandbox), `Cadence.RuntimeCase`, `Cadence.ConfigCase` and
+`Cadence.ProcessDataCase` (the mission runtime; Data's). A Control, Reads or root test passes
+`support: Cadence.ControlRuntimeTestSupport` so the case also stops Control's missions and settlers.
+The application is started by `mix test`; `plane_test/<layer>/boot_test.exs` starts one layer's
+supervisors by hand with the application down and asserts no higher layer came up.
 
 ### 1.2 Where a new thing goes
 

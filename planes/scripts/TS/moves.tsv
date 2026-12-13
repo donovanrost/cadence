@@ -1,4 +1,3 @@
-plane_test/management/boot_test.exs	plane_test/platform/management/boot_test.exs
 test/cadence/control/activation_preflight_test.exs	test/cadence/reads/control/activation_preflight_test.exs
 test/cadence/control/activation_resume_test.exs	test/cadence/reads/control/activation_resume_test.exs
 test/cadence/control/command_groups/flat_queries_test.exs	test/cadence/reads/control/command_groups/flat_queries_test.exs
