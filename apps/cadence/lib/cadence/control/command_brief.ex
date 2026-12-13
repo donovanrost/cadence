@@ -21,10 +21,11 @@ defmodule Cadence.Control.CommandBrief do
   mission, so a group of another organization or mission reads as not found.
   """
 
-  alias Cadence.Commanding
-  alias Cadence.Commanding.Groups.GroupStore
-  alias Cadence.Commanding.{ReleaseTargetGuard, RequestValidation}
   alias Cadence.Contacts
+  alias Cadence.Control.Commanding
+  alias Cadence.Control.Commanding.Groups.GroupStore
+  alias Cadence.Control.Commanding.ReleaseTargetGuard
+  alias Cadence.Control.Commanding.RequestBasis
   alias Cadence.Data.Telemetry.{CurrentValueStore, LatestProjectionOrder}
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Management.MissionModels
@@ -70,7 +71,6 @@ defmodule Cadence.Control.CommandBrief do
        }}
     else
       {:error, :unavailable} -> {:error, :forbidden}
-      {:error, :forbidden} -> {:error, :forbidden}
       _missing -> {:error, :command_group_not_found}
     end
   end
@@ -89,7 +89,7 @@ defmodule Cadence.Control.CommandBrief do
     spacecraft = SourceEndpoints.spacecraft_ids(organization_id, mission_id, refs)
 
     bases =
-      RequestValidation.resolve_keyed(
+      RequestBasis.resolve_keyed(
         organization_id,
         mission_id,
         Enum.reject(members, &(&1.lifecycle_state == :rejected))

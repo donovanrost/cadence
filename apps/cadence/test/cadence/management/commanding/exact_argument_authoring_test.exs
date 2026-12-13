@@ -1,14 +1,15 @@
 defmodule Cadence.Management.Commanding.ExactArgumentAuthoringTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Commanding.{
+  alias Cadence.Control.Commanding.{
     CommandQueueEntryRow,
     CommandReleaseAttemptRow,
-    CommandRequestRow,
-    RequestValidation
+    CommandRequestRow
   }
 
-  alias Cadence.Control.Commanding
+  alias Cadence.Control.Commanding.RequestBasis
+
+  alias Cadence.Data.Commanding
   alias Cadence.ExactCommandAuthoringFixtures, as: Fixtures
 
   @maximum 18_446_744_073_709_551_615
@@ -59,7 +60,7 @@ defmodule Cadence.Management.Commanding.ExactArgumentAuthoringTest do
 
   defp encoded(c, request) do
     {:ok, basis} =
-      RequestValidation.resolve_basis(
+      RequestBasis.resolve_basis(
         c.org,
         c.mission,
         request.mission_model_revision_id,
@@ -67,7 +68,7 @@ defmodule Cadence.Management.Commanding.ExactArgumentAuthoringTest do
       )
 
     {:ok, %{binary: bytes}} =
-      Commanding.encode_command(
+      Commanding.encode(
         basis.runtime_definition,
         request.resolved_argument_values
       )

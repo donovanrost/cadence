@@ -5,7 +5,7 @@ defmodule Cadence.Control.UplinkReadiness.Attention do
   it resolves when the uplink recovers or the pass ends (`resolved_by` kind `system`).
   """
 
-  alias Cadence.Commanding.Groups.Waiting
+  alias Cadence.Control.Commanding.Groups.Waiting
   alias Cadence.Control.UplinkReadiness
   alias Cadence.Control.UplinkReadiness.Groups
 

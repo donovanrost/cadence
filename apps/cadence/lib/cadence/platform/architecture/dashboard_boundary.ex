@@ -27,7 +27,7 @@ defmodule Cadence.Platform.Architecture.DashboardBoundary do
   ]
 
   @forbidden_files [
-    "lib/cadence/commanding.ex",
+    "lib/cadence/control/commanding/release.ex",
     "lib/cadence/contacts.ex",
     "lib/cadence/platform/operational_events.ex",
     "lib/cadence/platform/repo.ex",

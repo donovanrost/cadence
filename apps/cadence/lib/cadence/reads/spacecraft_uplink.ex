@@ -10,9 +10,9 @@ defmodule Cadence.Reads.SpacecraftUplink do
     * `route`: the primary active uplink routing rule.
   """
 
-  alias Cadence.Commanding
-  alias Cadence.Commanding.Groups.GroupStore
   alias Cadence.Contacts.UplinkPasses
+  alias Cadence.Control.Commanding
+  alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.UplinkReadiness
   alias Cadence.Control.UplinkReadiness.Attention, as: UplinkBlocked
   alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}

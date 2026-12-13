@@ -163,7 +163,7 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
     "lib/cadence/data/capabilities/family.ex" => :catalog,
     "lib/cadence/capability/transport_extensions/uplink_gateway/configuration.ex" => :catalog,
     "lib/cadence/capability/validation_context.ex" => :catalog,
-    "lib/cadence/commanding/encoder.ex" => :runtime,
+    "lib/cadence/data/commanding/encoder.ex" => :runtime,
     "lib/cadence/contacts/combined_downlink_record.ex" => :runtime,
     "lib/cadence/contacts/downlink_diagnostic.ex" => :runtime,
     "lib/cadence/contacts/downlink_observation.ex" => :runtime,
@@ -302,7 +302,7 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
     contacts: ["lib/cadence/contacts.ex", "lib/cadence/contacts/"],
     commanding: [
       "lib/cadence/data/action_requests/",
-      "lib/cadence/commanding.ex",
+      "lib/cadence/control/commanding/release.ex",
       "lib/cadence/commanding/"
     ],
     runtime: [
@@ -445,7 +445,7 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
                                 # E2 (#546): a GO records, and an unattended release compares,
                                 # which withdrawn model approvals its craft ran on, through the
                                 # composition context's one read of them.
-                                {"lib/cadence/commanding.ex",
+                                {"lib/cadence/control/commanding/release.ex",
                                  "lib/cadence/control/withdrawn_pins.ex"},
                                 {"lib/cadence/control/commanding/withdrawn_at_go.ex",
                                  "lib/cadence/control/withdrawn_pins.ex"}

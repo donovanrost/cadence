@@ -6,8 +6,8 @@ defmodule Cadence.Reads.OperationalState do
   which owning context or store answers each query.
   """
 
-  alias Cadence.Commanding
   alias Cadence.Contacts
+  alias Cadence.Control.Commanding
   alias Cadence.Data.Telemetry.RuntimeHealth
   alias Cadence.Management.Comms.{GroundStationStore, RoutingRuleStore, TransportStore}
   alias Cadence.Management.SourceEndpoints

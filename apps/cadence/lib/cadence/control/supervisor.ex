@@ -179,7 +179,7 @@ defmodule Cadence.Control.Supervisor do
   defp command_dispatcher_children(%RootComposition{} = composition) do
     if composition.command_dispatch_supervisor_enabled? do
       [
-        {Cadence.Commanding.DispatchSupervisor,
+        {Cadence.Control.Commanding.DispatchSupervisor,
          composition.command_dispatch_supervisor_child_opts}
       ]
     else
@@ -190,7 +190,8 @@ defmodule Cadence.Control.Supervisor do
   defp command_verifier_scheduler_children(%RootComposition{} = composition) do
     if composition.command_verifier_scheduler_enabled? do
       [
-        {Cadence.Commanding.VerifierScheduler, composition.command_verifier_scheduler_child_opts}
+        {Cadence.Control.Commanding.VerifierScheduler,
+         composition.command_verifier_scheduler_child_opts}
       ]
     else
       []

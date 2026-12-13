@@ -222,7 +222,7 @@ Cadence.Control.Missions
 
 Cadence.Data.Runtime.Contacts
 Cadence.Data.Runtime.Transports
-Cadence.Data.Runtime.Commanding
+Cadence.Data.Commanding
 Cadence.Data.Runtime.Telemetry
 ```
 

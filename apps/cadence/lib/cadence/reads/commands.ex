@@ -4,8 +4,9 @@ defmodule Cadence.Reads.Commands do
   queue, release-attempt, and verifier records.
   """
 
-  alias Cadence.Commanding
-  alias Cadence.Commanding.{CommandQueueEntry, CommandReleaseAttempt, CommandRequest}
+  alias Cadence.Control.Commanding
+  alias Cadence.Control.Commanding.{CommandQueueEntry, CommandReleaseAttempt}
+  alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.SourceEndpoints
 
   def fetch_command_request(organization_id, mission_id, command_request_id) do

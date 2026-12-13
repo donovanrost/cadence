@@ -9,8 +9,8 @@ defmodule Cadence.Control.SpacecraftTraffic do
   Endpoints are read once per call, scoped to the organization and mission.
   """
 
-  alias Cadence.Commanding.RequestActivity
   alias Cadence.Contacts.ReservationActivity
+  alias Cadence.Control.Commanding.RequestActivity
   alias Cadence.Management.SourceEndpoints
 
   @spec with_traffic(binary(), binary(), [binary()]) :: MapSet.t()

@@ -3,15 +3,15 @@ defmodule Cadence.Reads.CommandGroupsTest do
 
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Commanding.{
+  alias Cadence.Control.Commanding.{
     Cancellation,
     CommandQueueEntryRow,
     CommandReleaseAttempt,
     CommandReleaseAttemptRow
   }
 
-  alias Cadence.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.{GroupAbort, GroupDecision, GroupSubmission}
+  alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Reads.CommandGroups
 
   setup do
@@ -126,7 +126,7 @@ defmodule Cadence.Reads.CommandGroupsTest do
     [first | _] = GroupStore.members(c.org, c.mission, group.command_group_id)
     release!(c, first, :release_failed)
 
-    Cadence.Commanding.CommandRequestRow
+    Cadence.Control.Commanding.CommandRequestRow
     |> where([r], r.command_request_id == ^first.command_request_id)
     |> Repo.update_all(set: [lifecycle_state: "canceled"])
 

@@ -6,7 +6,7 @@ defmodule Cadence.Control.Commanding.GroupRelease do
 
   Only the members whose target is the spacecraft that contact serves are released (a contact
   serves one spacecraft, SAFETY #38); members for other targets keep waiting for their own
-  passes. They go in stack order, each through `Cadence.Commanding.release_command_queue_entry/6`,
+  passes. They go in stack order, each through `Cadence.Control.Commanding.Release.release_command_queue_entry/6`,
   so the halt rule, lane order, basis re-validation, the command window and the target guard all
   apply per member. The call **stops at the first member that doesn't release**: what went out
   stays released, the rest stay queued.
@@ -18,19 +18,16 @@ defmodule Cadence.Control.Commanding.GroupRelease do
   when the first member stops.
   """
 
+  alias Cadence.Control.Commanding.Release
   alias Cadence.Platform.Accounts.User
   alias Cadence.Platform.Auth.Scope
 
-  alias Cadence.Commanding.{
-    Cancellation,
-    CommandRequest,
-    ReleaseTargetGuard,
-    ReleaseTargetSelection
-  }
+  alias Cadence.Control.Commanding.{Cancellation, ReleaseTargetGuard, ReleaseTargetSelection}
+  alias Cadence.Management.Commanding.Contracts.CommandRequest
 
-  alias Cadence.Commanding.Groups.{CommandGroup, GroupStore}
   alias Cadence.Contacts
   alias Cadence.Contacts.RealizedContact
+  alias Cadence.Control.Commanding.Groups.{CommandGroup, GroupStore}
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Platform.ScopedReadUpdates
 
@@ -196,7 +193,7 @@ defmodule Cadence.Control.Commanding.GroupRelease do
     if MapSet.member?(expired, request_id) do
       {:error, {:command_queue_entry_expired, entry_id}}
     else
-      Cadence.Commanding.release_command_queue_entry(
+      Release.release_command_queue_entry(
         org,
         mission,
         entry_id,

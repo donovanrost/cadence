@@ -118,7 +118,7 @@ queued / approval_pending ──abort──► aborted (not-started members canc
 
 ## 4. Two-person policy (#7) and O4 policy text
 
-Pure module `Cadence.Commanding.CommandPolicy`, the single source for preflight, submit, Approve
+Pure module `Cadence.Management.Commanding.Contracts.CommandPolicy`, the single source for preflight, submit, Approve
 and the O4 read:
 
 ```elixir

@@ -7,9 +7,9 @@ defmodule Cadence.Reads.OrganizationAudit.CommandEventsTest do
 
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Commanding.CommandRequestRow
-  alias Cadence.Commanding.Groups.{CommandGroupEventRow, CommandGroupRow}
+  alias Cadence.Control.Commanding.CommandRequestRow
   alias Cadence.Control.Commanding.{GroupAbort, GroupDecision, GroupSubmission}
+  alias Cadence.Control.Commanding.Groups.{CommandGroupEventRow, CommandGroupRow}
   alias Cadence.Reads.OrganizationAudit.CommandEvents
 
   defp actions(org, mission, opts \\ %{}),

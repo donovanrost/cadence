@@ -9,8 +9,8 @@ defmodule Cadence.Control.RuntimeFactConsumer do
 
   use GenServer
 
-  alias Cadence.Commanding.ProcessNamespace
   alias Cadence.Control.Commanding
+  alias Cadence.Control.Commanding.ProcessNamespace
   alias Cadence.Data.Runtime.{Facts, ProcessingResultsPersisted, TransportRecordsPersisted}
   alias Cadence.Platform.EventBus
 

@@ -4,10 +4,10 @@ defmodule Cadence.Control.Commanding.GroupSubmissionTest do
   import Ecto.Query
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Commanding.{CommandApprovalRow, CommandQueueEntryRow}
-  alias Cadence.Commanding.Groups.GroupStore
-  alias Cadence.Commanding.RequestDigest
+  alias Cadence.Control.Commanding.{CommandApprovalRow, CommandQueueEntryRow}
+  alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.GroupSubmission
+  alias Cadence.Control.Commanding.RequestDigest
 
   setup do
     setup!(2)

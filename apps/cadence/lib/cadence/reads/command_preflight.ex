@@ -10,8 +10,8 @@ defmodule Cadence.Reads.CommandPreflight do
   backend can't compute (plan impact, umbra margin) are absent, never `:go`.
   """
 
-  alias Cadence.Commanding
-  alias Cadence.Commanding.Groups.{CommandGroup, GroupStore, Validation}
+  alias Cadence.Control.Commanding
+  alias Cadence.Control.Commanding.Groups.{CommandGroup, GroupStore, Validation}
   alias Cadence.Control.WithdrawnPins
   alias Cadence.Management.Comms.UplinkResolution
   alias Cadence.Reads.{CommandGroups, CompositionActors, Passes}

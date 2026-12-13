@@ -7,7 +7,9 @@ defmodule Cadence.ExactCommandAuthoringFixtures do
 
   alias Cadence.Catalog.Importers.CadenceYamlDatabase
   alias Cadence.Catalog.Source
-  alias Cadence.Commanding.{CommandRequest, RequestValidation}
+  alias Cadence.Control.Commanding.ActiveBasis
+  alias Cadence.Management.Commanding, as: ManagementCommanding
+  alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Platform.Repo
   @maximum 18_446_744_073_709_551_615
 
@@ -46,8 +48,13 @@ defmodule Cadence.ExactCommandAuthoringFixtures do
 
     result =
       Repo.transaction(fn ->
-        with {:ok, snapshot} <- RequestValidation.authoring_snapshot(c.org, c.mission),
-             {:ok, enriched, _state} <- RequestValidation.validate_on_snapshot(request, snapshot) do
+        with {:ok, snapshot} <- ActiveBasis.command_catalog_snapshot(c.org, c.mission),
+             {:ok, enriched, _state} <-
+               ManagementCommanding.validate_request(
+                 request,
+                 snapshot,
+                 ActiveBasis.bases_for(snapshot)
+               ) do
           enriched
         else
           {:error, reason} -> Repo.rollback(reason)

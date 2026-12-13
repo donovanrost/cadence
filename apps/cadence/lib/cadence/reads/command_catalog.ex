@@ -14,11 +14,11 @@ defmodule Cadence.Reads.CommandCatalog do
   """
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
-  alias Cadence.Commanding.RequestValidation
+  alias Cadence.Control.Commanding.ActiveBasis
   alias Cadence.Management.Catalog
+  alias Cadence.Management.Commanding.Contracts.CommandPolicy
   alias Cadence.Management.MissionModels
   alias Cadence.Reads.CatalogDeclarations
-  alias Cadence.Reads.MissionModels.ActiveBasis
   alias Cadence.Reads.PointCatalog
 
   @default_limit 100
@@ -134,7 +134,7 @@ defmodule Cadence.Reads.CommandCatalog do
       critical: Map.get(binding, :critical, false),
       hazardous: Map.get(binding, :hazardous, false),
       second_go_required:
-        RequestValidation.approval_required?(
+        CommandPolicy.approval_required?(
           Map.get(binding, :significance),
           Map.get(binding, :critical, false),
           Map.get(binding, :hazardous, false),

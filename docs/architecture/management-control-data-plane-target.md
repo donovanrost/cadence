@@ -554,7 +554,7 @@ Cadence.Platform.*
 Existing cohesive namespaces such as `Cadence.Management.Catalog` or
 `Cadence.ContactPlanning` do not need a mechanical rename if their public API is
 unambiguously management-owned and architecture policy classifies them as such.
-Mixed facades such as `Cadence.Commanding`, `Cadence.Contacts`, and
+Mixed facades such as `Cadence.Control.Commanding.Release`, `Cadence.Contacts`, and
 `Cadence.Data.Runtime` should shrink toward explicit plane-owned application
 services.
 

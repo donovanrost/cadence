@@ -7,7 +7,7 @@ defmodule Cadence.Reads.CommandGroups.ReleaseRefusals do
   stop closed says why on its own row: `end_reason`).
   """
 
-  alias Cadence.Commanding.Groups.GroupStore
+  alias Cadence.Control.Commanding.Groups.GroupStore
 
   @spec put([map()], [map()], binary(), binary()) :: [map()]
   def put(targets, events, org, mission) do

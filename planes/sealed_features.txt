@@ -14,3 +14,5 @@ Control.ProviderCursors
 Control.PassPrediction
 Control.ElementSets
 Control.Ephemeris
+Management.Commanding
+Data.Commanding

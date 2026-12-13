@@ -12,7 +12,7 @@ defmodule Cadence.Reads.CommandRequestHistory do
   alias Cadence.Platform.Accounts.MemberNames
   alias Cadence.Platform.Auth
 
-  alias Cadence.Commanding.{
+  alias Cadence.Control.Commanding.{
     CommandReleaseAttemptRow,
     CommandRequestRow,
     CommandVerifierInstanceRow,

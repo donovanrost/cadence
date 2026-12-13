@@ -8,7 +8,7 @@ defmodule Cadence.RootComposition do
   captured for another root.
   """
 
-  alias Cadence.Commanding.ProcessNamespace, as: CommandProcessNamespace
+  alias Cadence.Control.Commanding.ProcessNamespace, as: CommandProcessNamespace
   alias Cadence.Control.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.Dashboards.{RuntimeCache, RuntimeComposition, SourceCircuitBreaker}
   alias Cadence.Data.IngressArchive

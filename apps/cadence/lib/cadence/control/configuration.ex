@@ -12,7 +12,7 @@ defmodule Cadence.Control.Configuration do
   require Logger
 
   alias Cadence.Activations
-  alias Cadence.Commanding.Groups
+  alias Cadence.Control.Commanding.Groups
   alias Cadence.Management.Applications.TelemetryDecom
   alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Platform.Auth.Scope

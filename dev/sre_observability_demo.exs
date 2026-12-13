@@ -15,15 +15,16 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   @moduledoc false
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Commanding.{CommandQueueEntry, CommandQueueEntryRow}
-  alias Cadence.Commanding.{CommandRequest, CommandRequestRow}
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact, ScheduledContact}
+  alias Cadence.Control.Commanding.{CommandQueueEntry, CommandQueueEntryRow}
+  alias Cadence.Control.Commanding.CommandRequestRow
   alias Cadence.Control.MissionRuntimeReconciler
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Data.Limits.Event, as: LimitEvent
   alias Cadence.Data.Limits.Store, as: LimitStore
   alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Data.Telemetry.Profiler
+  alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.Dashboards.Contracts.{Document, Placement, Section, WidgetDef}
   alias Cadence.Management.DataSources
   alias Cadence.Management.Spacecraft

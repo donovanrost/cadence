@@ -13,20 +13,21 @@ defmodule Cadence.CommandMemberFixtures do
 
   import Ecto.Query, only: [from: 2]
 
-  alias Cadence.Commanding.{
-    CommandApproval,
-    CommandRequest,
+  alias Cadence.Control.Commanding.{
     CommandRequestRow,
     Dispatcher,
     ProcessNamespace,
     RequestDigest,
-    RequestStore,
-    RequestValidation
+    RequestStore
   }
 
+  alias Cadence.Control.Commanding.ActiveBasis
+  alias Cadence.Management.Commanding, as: ManagementCommanding
+  alias Cadence.Management.Commanding.Contracts.{CommandApproval, CommandRequest}
+
   alias Cadence.Boundary.Ids
-  alias Cadence.Commanding.Groups.{Admission, CommandGroup, CommandGroupRow, GroupStore}
-  alias Cadence.Management.Commanding.ApprovedCommand
+  alias Cadence.Control.Commanding.Groups.{Admission, CommandGroup, CommandGroupRow, GroupStore}
+  alias Cadence.Management.Commanding.Contracts.ApprovedCommand
   alias Cadence.Platform.Repo
 
   @at ~U[2026-11-14 07:20:00Z]
@@ -237,8 +238,13 @@ defmodule Cadence.CommandMemberFixtures do
 
     result =
       Repo.transaction(fn ->
-        with {:ok, snapshot} <- RequestValidation.authoring_snapshot(org, mission),
-             {:ok, enriched, _state} <- RequestValidation.validate_on_snapshot(request, snapshot) do
+        with {:ok, snapshot} <- ActiveBasis.command_catalog_snapshot(org, mission),
+             {:ok, enriched, _state} <-
+               ManagementCommanding.validate_request(
+                 request,
+                 snapshot,
+                 ActiveBasis.bases_for(snapshot)
+               ) do
           enriched
         else
           {:error, reason} -> Repo.rollback(reason)

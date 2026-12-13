@@ -8,9 +8,9 @@ defmodule CadenceWeb.Console.CommandGroupController do
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
 
-  alias Cadence.Commanding.CommandPolicy
-  alias Cadence.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.{GroupAbort, GroupDecision, GroupNotes, GroupSubmission}
+  alias Cadence.Control.Commanding.Groups.GroupStore
+  alias Cadence.Management.Commanding.Contracts.CommandPolicy
 
   alias Cadence.Reads.CommandGroups.Page
 

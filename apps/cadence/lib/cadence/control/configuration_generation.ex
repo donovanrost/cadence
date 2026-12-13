@@ -36,7 +36,7 @@ defmodule Cadence.Control.ConfigurationGeneration do
     Drafts
   }
 
-  alias Cadence.Commanding.{Cancellation, RequestActivity}
+  alias Cadence.Control.Commanding.{Cancellation, RequestActivity}
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.ChangeSetSpacecraft
   alias Cadence.Management.Catalog.FleetSnapshot

@@ -7,7 +7,7 @@ defmodule Cadence.Reads.VerifierSeriesTest do
 
   alias Cadence.Catalog.Command.Compiler.VerifierPlan
   alias Cadence.Catalog.Command.MatchCriteria
-  alias Cadence.Commanding.Groups.GroupStore
+  alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.GroupSubmission
   alias Cadence.Data.Telemetry.Sample
   alias Cadence.Platform.Repo
@@ -111,7 +111,7 @@ defmodule Cadence.Reads.VerifierSeriesTest do
 
     {1, _} =
       Repo.update_all(
-        from(r in Cadence.Commanding.CommandRequestRow,
+        from(r in Cadence.Control.Commanding.CommandRequestRow,
           where: r.command_request_id == ^second.command_request_id
         ),
         set: [mission_model_revision_id: "revision-4"]

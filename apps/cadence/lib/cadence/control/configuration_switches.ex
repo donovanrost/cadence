@@ -14,7 +14,7 @@ defmodule Cadence.Control.ConfigurationSwitches do
   and the spacecraft records.
   """
 
-  alias Cadence.Commanding.RequestActivity
+  alias Cadence.Control.Commanding.RequestActivity
   alias Cadence.Control.SpacecraftConfiguration.Active
   alias Cadence.Management.Applications.ApplicationInstallations
   alias Cadence.Management.SourceEndpoints

@@ -1,7 +1,7 @@
 defmodule Cadence.CommandReviewFixtures do
   @moduledoc false
-  alias Cadence.Commanding.CommandRequest
   alias Cadence.CommandMemberFixtures
+  alias Cadence.Management.Commanding.Contracts.CommandRequest
 
   alias Cadence.Platform.Accounts.{
     OrganizationMembership,

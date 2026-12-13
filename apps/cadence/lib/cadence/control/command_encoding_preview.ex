@@ -1,9 +1,9 @@
 defmodule Cadence.Control.CommandEncodingPreview do
   @moduledoc """
   The bytes a command group's stacked commands would release (M24, Approve A3): each command's encoded payload,
-  produced exactly as release produces it (`Commanding.release_command_queue_entry`): the
-  request's own model revision basis (`RequestValidation.resolve_basis`) and its resolved
-  argument values, through `Control.Commanding.encode_command`.
+  produced exactly as release produces it (`Commanding.Release.release_command_queue_entry`): the
+  request's own model revision basis (`RequestBasis.resolve_basis`) and its resolved
+  argument values, through `Data.Commanding.encode`.
 
   It never encodes against another revision. When the request's revision isn't the active one
   any more, release would fail closed, and so does the preview (`:revision_not_active` /
@@ -11,9 +11,9 @@ defmodule Cadence.Control.CommandEncodingPreview do
   frame, segment or CLTU around it); nothing is transmitted.
   """
 
-  alias Cadence.Commanding.Groups.GroupStore
-  alias Cadence.Commanding.RequestValidation
-  alias Cadence.Control.Commanding, as: ControlCommanding
+  alias Cadence.Control.Commanding.Groups.GroupStore
+  alias Cadence.Control.Commanding.RequestBasis
+  alias Cadence.Data.Commanding, as: DataCommanding
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Platform.Auth.Scope
 
@@ -42,7 +42,7 @@ defmodule Cadence.Control.CommandEncodingPreview do
           do: GroupStore.members_at(organization_id, mission_id, group_id, [first], nil),
           else: []
 
-      bases = RequestValidation.resolve_keyed(organization_id, mission_id, members)
+      bases = RequestBasis.resolve_keyed(organization_id, mission_id, members)
 
       {:ok,
        members
@@ -110,7 +110,7 @@ defmodule Cadence.Control.CommandEncodingPreview do
   defp basis(nil), do: {:error, {:encode_unavailable, :basis_unavailable, nil}}
 
   defp encode(basis, request) do
-    case ControlCommanding.encode_command(
+    case DataCommanding.encode(
            basis.runtime_definition,
            request.resolved_argument_values || %{}
          ) do

@@ -12,9 +12,9 @@ defmodule Cadence.Reads.VerifierSeries do
       and samples are empty.
   """
 
-  alias Cadence.Commanding
-  alias Cadence.Commanding.Groups.GroupStore
-  alias Cadence.Commanding.RequestValidation
+  alias Cadence.Control.Commanding
+  alias Cadence.Control.Commanding.Groups.GroupStore
+  alias Cadence.Control.Commanding.RequestBasis
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Reads.PointCatalog
   alias Cadence.Reads.{SpacecraftLive, Telemetry}
@@ -143,7 +143,7 @@ defmodule Cadence.Reads.VerifierSeries do
   end
 
   defp catalog_plans(org, mission, member) do
-    case RequestValidation.resolve_basis_of(org, mission, member) do
+    case RequestBasis.resolve_basis_of(org, mission, member) do
       {:ok, %{verifier_plans: plans}} when is_list(plans) -> plans
       _not_active -> []
     end
