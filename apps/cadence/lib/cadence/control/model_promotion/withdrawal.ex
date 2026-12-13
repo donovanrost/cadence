@@ -9,9 +9,9 @@ defmodule Cadence.Control.ModelPromotion.Withdrawal do
   rows FOR SHARE under those locks, so it either sees the withdrawal or finishes before it.
   """
 
-  alias Cadence.Management.MissionModels
   alias Cadence.Management.ActivationLocks
   alias Cadence.Management.Applications.ConfigurationLock
+  alias Cadence.Management.MissionModels
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo
 

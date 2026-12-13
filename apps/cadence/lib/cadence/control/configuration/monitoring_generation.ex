@@ -21,12 +21,12 @@ defmodule Cadence.Control.Configuration.MonitoringGeneration do
   composition's current head.
   """
 
-  alias Cadence.Management.MissionModels
   alias Cadence.Control.Configuration.{AuthoredVersions, Generation}
   alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
   alias Cadence.Management.Applications.SpacecraftConfiguration.Assignments
   alias Cadence.Management.{AuthoredHead, AuthoredLayer}
   alias Cadence.Management.Catalog
+  alias Cadence.Management.MissionModels
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Platform.Missions
 

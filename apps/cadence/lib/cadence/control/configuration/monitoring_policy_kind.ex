@@ -18,10 +18,10 @@ defmodule Cadence.Control.Configuration.MonitoringPolicyKind do
 
   @behaviour Cadence.Platform.ConfigKind
 
-  alias Cadence.Management.MissionModels
   alias Cadence.Control.Configuration.MonitoringGeneration
 
   alias Cadence.Management.AuthoredLayer
+  alias Cadence.Management.MissionModels
 
   alias Cadence.Platform.ConfigFields, as: F
 

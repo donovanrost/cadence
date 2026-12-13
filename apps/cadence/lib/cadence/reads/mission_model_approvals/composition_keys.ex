@@ -16,10 +16,10 @@ defmodule Cadence.Reads.MissionModelApprovals.CompositionKeys do
     A viewer who is also an importer stays `self_approval` (E1's precedence).
   """
 
-  alias Cadence.Management.MissionModels
   alias Cadence.Control.ModelPromotion
   alias Cadence.Management.Accountability
   alias Cadence.Management.Catalog
+  alias Cadence.Management.MissionModels
   alias Cadence.Reads.CompositionActors
 
   @importers_shown 100
