@@ -22,7 +22,7 @@ The architecture check reports 0 wrong-way, 0 surface, 0 reads-write, 0 schema-i
 `git diff -M c86fdb48e..HEAD` over `apps/cadence/test` and `apps/cadence_web/test`, lines that are not an alias, `defmodule` or `Cadence.` reference, excluding `planning_result_pages_test.exs`: none. `planning_result_pages_test.exs` (a pagination test, not on the section 8 list) changed `Planner.list_*_page` to `PlanningResults.list_*_page`, with the same arguments and assertions; formatter line breaks only otherwise.
 
 ## Verification
-`planes/gate backend`, `mix test.management`, `mix test.reads`, `mix test.control` and the 119 web console tests for plans, grants, requirements, templates, drafts and policy: results in the final report. Postgres had 6 of 200 connections at the start.
+`planes/gate backend` GREEN (format, compile with warnings as errors, credo --strict, workspace, extensions, architecture, dev scripts, every test-compile step). `mix test.management` 990 passed; `mix test.reads` 1310 passed; `mix test.control` 840 passed; 119 web console tests (plans, grants, requirements, templates, drafts, policy) passed. The first test run found three tests that call `ContactRequirements.list` and `ContactPlans.list_versions` directly; I put both back and moved the rest of the reads to the tops. Postgres had 6 of 200 connections at the start.
 
 ## Follow-ups
 None for contact planning. The remaining unsealed features are S7 to S9 and Z1c.
