@@ -6,6 +6,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.RealizedContact
+  alias Cadence.Control.Contacts.Runtime, as: ContactsRuntime
   alias Cadence.Data.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.MissionRuntimeSpec
@@ -411,7 +412,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
       Contacts.persist_realized_contact(ids.organization_id, realized_contact)
 
     {:ok, _runtime} =
-      Contacts.start_realized_contact(
+      ContactsRuntime.start_realized_contact(
         ids.organization_id,
         ids.mission_id,
         ids.realized_contact_id

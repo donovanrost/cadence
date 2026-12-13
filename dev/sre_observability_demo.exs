@@ -1,4 +1,5 @@
 defmodule Cadence.Dev.SreObservabilityDemo do
+  alias Cadence.Control.Contacts
   alias Cadence.Data.Runtime
   alias Cadence.Management.Dashboards.DocumentCodec
   alias Cadence.Management.Dashboards.Documents
@@ -354,7 +355,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
         ]
       })
 
-    Cadence.Contacts.persist_scheduled_contact(ids.organization_id, scheduled_contact)
+    Contacts.persist_scheduled_contact(ids.organization_id, scheduled_contact)
   end
 
   defp ensure_data_sources do
@@ -875,7 +876,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
 
     wait_until(
       fn ->
-        case Cadence.Contacts.fetch_realized_contact(
+        case Contacts.fetch_realized_contact(
                ids.organization_id,
                ids.mission_id,
                realized_contact_id

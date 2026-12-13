@@ -1,4 +1,4 @@
-defmodule Cadence.ContactsTest do
+defmodule Cadence.Control.ContactsTest do
   use Cadence.RuntimeCase, async: false
 
   @moduletag :ingest_journal_matrix

@@ -1,4 +1,4 @@
-defmodule Cadence.ContactsKnownAtomTest do
+defmodule Cadence.Control.Contacts.KnownAtomTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Control.Contacts.{ContactAction, RealizedContact, ScheduledContact}

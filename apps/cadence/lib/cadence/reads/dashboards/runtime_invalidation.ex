@@ -221,7 +221,7 @@ defmodule Cadence.Reads.Dashboards.RuntimeInvalidation do
       layers: [:source_result, :frame],
       default_cache_policy: :live,
       producer_status: :wired,
-      producer: "Cadence.Contacts",
+      producer: "Cadence.Control.Contacts",
       notes:
         "Contact interval and mission timeline mutations invalidate live events source/frame artifacts."
     }
