@@ -16,6 +16,7 @@ defmodule Cadence.Control.Contacts.ContactLifecycle do
   alias Cadence.Control.Contacts.JournalReclaim
   alias Cadence.Control.Contacts.RealizationFailure
   alias Cadence.Control.Contacts.Runtime
+  alias Cadence.Control.Contacts.StartFailures
   alias Cadence.Control.Contacts.Validation
   alias Cadence.Management.Providers
   alias Cadence.Platform.Repo
@@ -612,7 +613,7 @@ defmodule Cadence.Control.Contacts.ContactLifecycle do
                ContactStartFailure.started(persisted_realized_contact, DateTime.utc_now())
              )
            ) do
-      :ok = ContactStartFailure.announce_started(persisted_realized_contact)
+      :ok = StartFailures.announce_started(persisted_realized_contact)
       {:ok, pid}
     end
   end
@@ -633,7 +634,7 @@ defmodule Cadence.Control.Contacts.ContactLifecycle do
         {:ok, pid}
 
       {:error, reason} ->
-        _recorded = ContactStartFailure.record(realized_contact, reason, DateTime.utc_now())
+        _recorded = StartFailures.record(realized_contact, reason, DateTime.utc_now())
         {:error, reason}
     end
   end
