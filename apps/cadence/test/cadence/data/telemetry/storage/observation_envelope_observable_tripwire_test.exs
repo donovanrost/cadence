@@ -11,13 +11,14 @@ defmodule Cadence.Data.Telemetry.Storage.ObservationEnvelopeObservableTripwireTe
   """
   use ExUnit.Case, async: true
 
-  @lib Path.expand("../../../../lib", __DIR__)
+  @lib Path.expand("../../../../../lib", __DIR__)
   @writes ~r/Storage\.persist_samples\(|ObservationEnvelope\.(from_sample|batch_from_samples)\(/
   @option ~r/\bobservable_id:/
 
   # Reviewed 11-17: each mentions observable_id: only in an event's attributes, not in write options.
   @reviewed %{
-    "cadence/telemetry/storage.ex" => "ObservationsCommitted fact attrs, built from the envelope"
+    "cadence/data/telemetry/storage.ex" =>
+      "ObservationsCommitted fact attrs, built from the envelope"
   }
 
   test "no envelope write path passes an observable_id option" do

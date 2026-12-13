@@ -8,7 +8,7 @@ defmodule Cadence.Data.Semantics.Observations.AlarmPage do
   The order: level (critical, then caution, then the rest), newest `receipt_time` first,
   spacecraft id, parameter id; the keyset cursor is the last row's sort key (`key/1`). A state is
   written when a parameter changes state, so `receipt_time` is when it entered the one it is in.
-  The levels are `SemanticRuntime.AlarmLevel`'s, never a copy of its table.
+  The levels are `Data.Semantics.AlarmLevel`'s, never a copy of its table.
   """
 
   import Ecto.Query

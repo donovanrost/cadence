@@ -24,7 +24,6 @@ defmodule Cadence.TestSupport.QuestDBCase do
   alias Cadence.Data.Telemetry.Storage.QuestDB.{RestClient, SchemaMigrator, SQL}
   alias Cadence.Data.Telemetry.Storage.Writers.QuestDB
   alias Cadence.OutageTelemetryWriter
-  alias Cadence.Telemetry.Storage.Writers
   alias Cadence.TestSupport.TCPContactFixture
 
   @endpoint_env "CADENCE_QUESTDB_HTTP_ENDPOINT"

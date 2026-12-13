@@ -22,8 +22,15 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
     bus_a = start_bus()
     bus_b = start_bus()
 
-    start_fact_forwarder(:bus_a, bus_a, [Cadence.DataSources.Facts])
-    start_fact_forwarder(:bus_b, bus_b, [Cadence.DataSources.Facts])
+    start_fact_forwarder(:bus_a, bus_a, [
+      Cadence.DataSources.Facts,
+      Cadence.Data.SourceWatermarks.Facts
+    ])
+
+    start_fact_forwarder(:bus_b, bus_b, [
+      Cadence.DataSources.Facts,
+      Cadence.Data.SourceWatermarks.Facts
+    ])
 
     data_source = %DataSource{
       data_source_id: "shared-source",
@@ -99,6 +106,7 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
     fact_facades = [
       Cadence.Data.Telemetry.Facts,
       Cadence.DataSources.Facts,
+      Cadence.Data.SourceWatermarks.Facts,
       Cadence.Data.Runtime.Facts
     ]
 

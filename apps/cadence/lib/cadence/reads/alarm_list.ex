@@ -4,7 +4,7 @@ defmodule Cadence.Reads.AlarmList do
   `semantic_latest_alarm_states` (#451 T3c; it read the ground limit states before), each with its
   point's name, unit and description and when it entered its current state (`first_crossed_at`).
   Severity uses the console vocabulary: `critical | caution | nominal`, from the alarm level
-  (`SemanticRuntime.AlarmLevel`).
+  (`Data.Semantics.AlarmLevel`).
 
   What a live alarm does not carry is `null` on the wire: the sampled `value` (a state is written
   on a transition, not the value that caused it), `condition` and `limit_set_name` (ground-limit

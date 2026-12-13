@@ -10,14 +10,14 @@ defmodule Cadence.Data.SourceWatermarks do
 
   alias Ecto.Changeset
 
-  alias Cadence.DataSources.{Facts, SourceWatermarkEvent, SourceWatermarkStatus}
+  alias Cadence.DataSources.{SourceWatermarkEvent, SourceWatermarkStatus}
 
   alias Cadence.DataSources.Contracts.SourceStateEvents
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
 
-  alias Cadence.Data.SourceWatermarks.{EventRow, StatusRow}
+  alias Cadence.Data.SourceWatermarks.{EventRow, Facts, StatusRow}
   alias Cadence.Platform.Repo
 
   @type record_result ::

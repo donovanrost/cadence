@@ -39,7 +39,7 @@ defmodule Cadence.Data.Semantics.Observations.FleetAlarms do
         }
 
   # The severity rank of a live state: critical 2, caution 1.
-  # The level table is `SemanticRuntime.AlarmLevel`'s; the SQL lists are built from it.
+  # The level table is `Data.Semantics.AlarmLevel`'s; the SQL lists are built from it.
   @rank "(CASE WHEN effective_state IN (#{AlarmLevel.sql_in([:critical])}) THEN 2 ELSE 1 END)"
   @active "effective_state IN (#{AlarmLevel.sql_in([:caution, :critical])})"
 

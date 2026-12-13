@@ -38,6 +38,7 @@ defmodule Cadence.Dashboards.RuntimeFactConsumer do
     :ok = Cadence.Catalog.Facts.subscribe(event_bus, self())
     :ok = Cadence.Contacts.Facts.subscribe(event_bus, self())
     :ok = Cadence.DataSources.Facts.subscribe(event_bus, self())
+    :ok = Cadence.Data.SourceWatermarks.Facts.subscribe(event_bus, self())
     :ok = Cadence.Data.Limits.Facts.subscribe(event_bus, self())
     :ok = Cadence.Data.Telemetry.Facts.subscribe(event_bus, self())
 

@@ -233,18 +233,19 @@ defmodule Cadence.Data.Telemetry.RuntimeHealthTest do
     assert event.metadata.boundary == :source_watermark_changed
     assert event.metadata.filters.mission_id == "mission-health"
     assert event.metadata.filters.logical_source == :telemetry
-    assert %Event{} = event.runtime_event
-    assert event.runtime_event.boundary == :source_watermark_changed
-    assert event.runtime_event.filters.mission_id == "mission-health"
-    assert event.runtime_event.filters.logical_source == :telemetry
-    assert event.runtime_event.measurements.total == 5
-    assert %DateTime{} = event.runtime_event.occurred_at
+    assert RuntimeInvalidation.telemetry_event() in snapshot.subscribed_events
+    assert {:ok, %Event{} = runtime_event} = Event.from_recent_event(event)
+    assert runtime_event.boundary == :source_watermark_changed
+    assert runtime_event.filters.mission_id == "mission-health"
+    assert runtime_event.filters.logical_source == :telemetry
+    assert runtime_event.measurements.total == 5
+    assert %DateTime{} = runtime_event.occurred_at
   end
 
   test "collector stays process-local and does not depend on Repo writes" do
     source =
       __DIR__
-      |> Path.join("../../../lib/cadence/telemetry/runtime_health.ex")
+      |> Path.join("../../../../lib/cadence/data/telemetry/runtime_health.ex")
       |> Path.expand()
       |> File.read!()
 

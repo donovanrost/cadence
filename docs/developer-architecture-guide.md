@@ -456,8 +456,8 @@ When adding new code, these are the first places to look.
 - `apps/cadence/lib/cadence/persistence.ex`
 - `apps/cadence/lib/cadence/ingress_archive*`
 - `apps/cadence/lib/cadence/protocol/record_archive*`
-- `apps/cadence/lib/cadence/telemetry/current_value_store*`
-- `apps/cadence/lib/cadence/telemetry/history_store*`
+- `apps/cadence/lib/cadence/data/telemetry/current_value_store*`
+- `apps/cadence/lib/cadence/data/telemetry/history_store*`
 
 ### Web/API boundary
 

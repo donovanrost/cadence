@@ -9,13 +9,15 @@ defmodule Cadence.Data.Telemetry.RuntimeHealth do
 
   use GenServer
 
-  alias Cadence.Dashboards.RuntimeInvalidation
-  alias Cadence.Dashboards.RuntimeInvalidation.Event
   alias Cadence.Data.Telemetry.Profiler
 
   @default_recent_limit 50
   @client_tag {__MODULE__, :client}
   @event_route_key :cadence_runtime_health_route
+
+  # The dashboards' runtime-invalidation event, named here so health can count it without calling
+  # the dashboards. `RuntimeInvalidationTest` pins the name against `RuntimeInvalidation`.
+  @runtime_invalidation_event [:cadence, :dashboards, :runtime_invalidation, :invalidate]
 
   @events [
     [:cadence, :contacts, :scheduler, :notification],
@@ -51,7 +53,7 @@ defmodule Cadence.Data.Telemetry.RuntimeHealth do
     [:cadence, :runtime, :ingress_persistence_projector, :capacity_waiter_registered],
     [:cadence, :runtime, :ingress_persistence_projector, :capacity_waiter_released],
     Profiler.ingress_result_event(),
-    RuntimeInvalidation.telemetry_event()
+    @runtime_invalidation_event
   ]
 
   @type source ::
@@ -66,7 +68,6 @@ defmodule Cadence.Data.Telemetry.RuntimeHealth do
           | :dashboards_runtime_invalidation
 
   @type recent_event :: %{
-          optional(:runtime_event) => Event.t(),
           source: source(),
           event: atom(),
           event_name: [atom()],
@@ -191,23 +192,20 @@ defmodule Cadence.Data.Telemetry.RuntimeHealth do
   def handle_cast({:runtime_event, event_name, measurements, metadata, observed_at}, state) do
     source = source_from_event(event_name)
     event = List.last(event_name)
-    runtime_event = runtime_event(event_name, measurements, metadata, observed_at)
 
-    recent_event =
-      %{
-        source: source,
-        event: event,
-        event_name: event_name,
-        observed_at: observed_at,
-        measurements: measurements,
-        metadata: metadata
-      }
-      |> maybe_put_runtime_event(runtime_event)
+    recent_event = %{
+      source: source,
+      event: event,
+      event_name: event_name,
+      observed_at: observed_at,
+      measurements: measurements,
+      metadata: metadata
+    }
 
     source_summary =
       state.sources
       |> Map.get(source, empty_source_summary())
-      |> record_source_event(event, metadata, runtime_event, observed_at)
+      |> record_source_event(event, metadata, observed_at)
 
     state =
       state
@@ -310,23 +308,7 @@ defmodule Cadence.Data.Telemetry.RuntimeHealth do
   defp source_from_event([:cadence, :dashboards, :runtime_invalidation, _event]),
     do: :dashboards_runtime_invalidation
 
-  defp runtime_event(event_name, measurements, metadata, observed_at) do
-    if event_name == RuntimeInvalidation.telemetry_event() do
-      case Event.from_metadata(metadata, measurements, occurred_at: observed_at) do
-        {:ok, %Event{} = event} -> event
-        :error -> nil
-      end
-    else
-      nil
-    end
-  end
-
-  defp maybe_put_runtime_event(recent_event, %Event{} = runtime_event),
-    do: Map.put(recent_event, :runtime_event, runtime_event)
-
-  defp maybe_put_runtime_event(recent_event, _runtime_event), do: recent_event
-
-  defp record_source_event(source_summary, event, metadata, runtime_event, observed_at) do
+  defp record_source_event(source_summary, event, metadata, observed_at) do
     source_summary
     |> Map.update!(:total_events, &(&1 + 1))
     |> Map.update!(:stale_timer_count, &(&1 + stale_timer_increment(event)))
@@ -336,7 +318,7 @@ defmodule Cadence.Data.Telemetry.RuntimeHealth do
     )
     |> Map.update!(:events, &Map.update(&1, event, 1, fn count -> count + 1 end))
     |> record_reason(metadata)
-    |> record_boundary(event, runtime_event, metadata)
+    |> record_boundary(event, metadata)
     |> Map.put(:last_event_at, observed_at)
   end
 
@@ -346,15 +328,7 @@ defmodule Cadence.Data.Telemetry.RuntimeHealth do
 
   defp record_reason(source_summary, _metadata), do: source_summary
 
-  defp record_boundary(source_summary, _event, %Event{boundary: boundary}, _metadata) do
-    Map.update!(
-      source_summary,
-      :boundaries,
-      &Map.update(&1, boundary, 1, fn count -> count + 1 end)
-    )
-  end
-
-  defp record_boundary(source_summary, :invalidate, _runtime_event, %{boundary: boundary})
+  defp record_boundary(source_summary, :invalidate, %{boundary: boundary})
        when is_atom(boundary) do
     Map.update!(
       source_summary,
@@ -363,7 +337,7 @@ defmodule Cadence.Data.Telemetry.RuntimeHealth do
     )
   end
 
-  defp record_boundary(source_summary, _event, _runtime_event, _metadata), do: source_summary
+  defp record_boundary(source_summary, _event, _metadata), do: source_summary
 
   defp empty_source_summary do
     %{

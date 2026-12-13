@@ -4667,7 +4667,7 @@ and the dashboards owner's backlog.
 
 `Cadence.Dashboards.{Engine,Document,ObservableRegistry,WidgetRegistry,Frame,TimeContext,ScopeContext,DataContext,LimitContext}` ·
 `Cadence.Dashboards.Sources.{Telemetry,Limits,Events,OperationalObservables}` ·
-`Cadence.Telemetry.{Sample,CurrentValueStore,HistoryStore}` ·
+`Cadence.Data.Telemetry.{Sample,CurrentValueStore,HistoryStore}` ·
 `Cadence.Reads.{Telemetry,Limits}` ·
 `Cadence.Data.Limits.Event` (+ `telemetry_limit_events`, `telemetry_latest_limit_states`) ·
 `Cadence.Data.DerivedTelemetry` · `Cadence.Contacts.{ScheduledContact,RealizedContact}` ·

@@ -220,7 +220,7 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
       "lib/cadence/smoke/"
     ],
     runtime: [
-      "lib/cadence/action_requests/",
+      "lib/cadence/data/action_requests/",
       "lib/cadence/provider_adapters/"
     ],
     platform: [
@@ -301,7 +301,7 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
     contact_planning: ["lib/cadence/contact_planning/"],
     contacts: ["lib/cadence/contacts.ex", "lib/cadence/contacts/"],
     commanding: [
-      "lib/cadence/action_requests/",
+      "lib/cadence/data/action_requests/",
       "lib/cadence/commanding.ex",
       "lib/cadence/commanding/"
     ],
@@ -313,23 +313,23 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
       "lib/cadence/runtime/"
     ],
     telemetry: [
-      "lib/cadence/alarms/",
+      "lib/cadence/data/alarms/",
       "lib/cadence/data/derived_telemetry.ex",
-      "lib/cadence/derived_telemetry/",
+      "lib/cadence/data/derived_telemetry/",
       "lib/cadence/ingress/",
       "lib/cadence/ingress_archive.ex",
       "lib/cadence/ingress_archive/",
       "lib/cadence/ingress_journal/",
       "lib/cadence/data/limits.ex",
-      "lib/cadence/limits/",
+      "lib/cadence/data/limits/",
       "lib/cadence/protocol/",
       "lib/cadence/replay.ex",
       "lib/cadence/replay/",
       "lib/cadence/data/semantics/observations.ex",
-      "lib/cadence/semantic_observations/",
+      "lib/cadence/data/semantics/observations/",
       "lib/cadence/semantics.ex",
-      "lib/cadence/semantic_runtime/",
-      "lib/cadence/telemetry/"
+      "lib/cadence/data/semantics/",
+      "lib/cadence/data/telemetry/"
     ],
     data_sources: ["lib/cadence/data_sources/"],
     dashboards: ["lib/cadence/dashboards.ex", "lib/cadence/dashboards/"],

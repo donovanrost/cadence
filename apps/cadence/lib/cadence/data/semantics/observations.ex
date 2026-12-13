@@ -28,6 +28,24 @@ defmodule Cadence.Data.Semantics.Observations do
     MonitoringEvaluationRow
   }
 
+  @doc """
+  The latest state rows of a mission's policies whose effective state is one of `states`:
+  `[{mission_id, spacecraft_id, policy_id, effective_state}]`, `effective_state` as stored (text).
+  """
+  @spec latest_states_in(binary(), [binary()], [binary()]) :: [
+          {binary(), binary() | nil, binary(), binary()}
+        ]
+  def latest_states_in(mission_id, policy_ids, states)
+      when is_binary(mission_id) and is_list(policy_ids) and is_list(states) do
+    from(row in LatestAlarmStateRow,
+      where:
+        row.mission_id == ^mission_id and row.policy_id in ^policy_ids and
+          row.effective_state in ^states,
+      select: {row.mission_id, row.spacecraft_id, row.policy_id, row.effective_state}
+    )
+    |> Repo.all()
+  end
+
   @spec persist_many([map()]) :: :ok | {:error, term()}
   def persist_many(prepared_results) when is_list(prepared_results) do
     rule_changes = Enum.flat_map(prepared_results, &rule_changes/1)
@@ -457,7 +475,7 @@ defmodule Cadence.Data.Semantics.Observations do
     end)
   end
 
-  # Flight events: `prepared.alarm_rules` (`SemanticRuntime.AlarmRules`, built by the partition
+  # Flight events: `prepared.alarm_rules` (`Data.Semantics.AlarmRules`, built by the partition
   # owner) says which rule opened or escalated each alarm transition. Missing (an older prepared
   # result, a recovered commit of another generation): the episode classifies by value instead.
 

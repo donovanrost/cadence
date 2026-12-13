@@ -1,7 +1,7 @@
 defmodule Cadence.Data.Semantics.Observations.ActiveAlarmIndexGuardTest do
   @moduledoc """
   The active-alarm partial index hard-codes the alarm severities in SQL (the migration of #926); the
-  level table is `SemanticRuntime.AlarmLevel`'s (#451 T2). The index must name every severity the
+  level table is `Data.Semantics.AlarmLevel`'s (#451 T2). The index must name every severity the
   module says raises an alarm, and no other, or the fleet refresh's `@active` filter (built from the
   module) stops matching the index's predicate and the refresh seq-scans. A new severity added to
   `AlarmLevel` fails here until the index moves with it.
