@@ -11,15 +11,23 @@ defmodule Cadence.Reads.DataSources do
   alias Cadence.Projections.DataSources.Health
 
   alias Cadence.Management.DataSources, as: Definitions
+  alias Cadence.Management.DataSources.{Credentials, Inventory}
 
   defdelegate source_inventory_page(organization_id, mission_id, page, source_id \\ nil),
-    to: Definitions
+    to: Inventory,
+    as: :sources
 
   defdelegate binding_inventory_page(organization_id, mission_id, page, source_id \\ nil),
-    to: Definitions
+    to: Inventory,
+    as: :bindings
 
-  defdelegate source_event_page(organization_id, mission_id, page, source_id), to: Definitions
-  defdelegate binding_event_page(organization_id, mission_id, page, binding_id), to: Definitions
+  defdelegate source_event_page(organization_id, mission_id, page, source_id),
+    to: Inventory,
+    as: :source_events
+
+  defdelegate binding_event_page(organization_id, mission_id, page, binding_id),
+    to: Inventory,
+    as: :binding_events
 
   defdelegate default_managed_data_source(), to: Definitions
   defdelegate default_limits_data_source(), to: Definitions
@@ -32,11 +40,12 @@ defmodule Cadence.Reads.DataSources do
 
   defdelegate fetch_data_source(data_source_id), to: Definitions
   defdelegate fetch_data_binding(binding_id), to: Definitions
-  defdelegate fetch_credential_reference(credentials_ref), to: Definitions
-  defdelegate resolve_credential(credentials_ref, opts), to: Definitions
+  defdelegate fetch_credential_reference(credentials_ref), to: Credentials, as: :fetch_reference
+  defdelegate resolve_credential(credentials_ref, opts), to: Credentials, as: :resolve
 
   defdelegate resolve_credential_material(credentials_ref, opts),
-    to: Definitions
+    to: Credentials,
+    as: :resolve_material
 
   defdelegate list_data_sources(organization_id \\ nil, mission_id \\ nil), to: Definitions
   defdelegate list_data_bindings(organization_id \\ nil, mission_id \\ nil), to: Definitions

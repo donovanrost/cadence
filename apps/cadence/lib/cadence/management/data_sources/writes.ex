@@ -14,6 +14,7 @@ defmodule Cadence.Management.DataSources.Writes do
   alias Cadence.ExtensionCatalog
   alias Cadence.Flight.DataSources.{AdapterRegistry, DataBinding, DataSource}
   alias Cadence.Management.DataSources
+  alias Cadence.Management.DataSources.Credentials
   alias Cadence.Management.DataSources.PlatformBindings
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Jobs
@@ -404,7 +405,7 @@ defmodule Cadence.Management.DataSources.Writes do
        do: :ok
 
   defp maybe_register_credentials(attrs, organization_id, mission_id, payload, scope) do
-    case DataSources.fetch_credential_reference(attrs.credentials_ref) do
+    case Credentials.fetch_reference(attrs.credentials_ref) do
       {:ok, _reference} ->
         :ok
 
@@ -428,7 +429,7 @@ defmodule Cadence.Management.DataSources.Writes do
           payload: payload
         }
 
-        case DataSources.register_credential_reference(credential_attrs,
+        case Credentials.register_reference(credential_attrs,
                actor_id: actor_id(scope)
              ) do
           {:ok, _reference, _event} -> :ok
@@ -613,7 +614,7 @@ defmodule Cadence.Management.DataSources.Writes do
   # The same reference: its material was rotated behind it, so it gets a new version.
   defp rotate_current_reference(scope, mission_id, action_id, source) do
     with {:ok, reference, event} <-
-           DataSources.rotate_credential_reference(
+           Credentials.rotate_reference(
              source.credentials_ref,
              %{
                data_source_id: source.data_source_id,
@@ -636,7 +637,7 @@ defmodule Cadence.Management.DataSources.Writes do
 
     with :ok <-
            maybe_register_credentials(attrs, scope.organization_id, mission_id, payload, scope),
-         {:ok, reference} <- DataSources.fetch_credential_reference(credentials_ref),
+         {:ok, reference} <- Credentials.fetch_reference(credentials_ref),
          :ok <- reference_scope(reference, scope.organization_id, mission_id, source),
          {:ok, persisted} <-
            DataSources.persist_data_source(%DataSource{source | credentials_ref: credentials_ref},
@@ -650,7 +651,7 @@ defmodule Cadence.Management.DataSources.Writes do
   defp rotation_attrs(%DataSource{} = source, credentials_ref) do
     current =
       case source.credentials_ref &&
-             DataSources.fetch_credential_reference(source.credentials_ref) do
+             Credentials.fetch_reference(source.credentials_ref) do
         {:ok, reference} -> reference
         _none -> nil
       end

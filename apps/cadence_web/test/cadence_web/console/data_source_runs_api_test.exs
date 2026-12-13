@@ -8,6 +8,7 @@ defmodule CadenceWeb.Console.DataSourceRunsAPITest do
   @moduletag :capture_log
 
   alias Cadence.Management.DataSources
+  alias Cadence.Management.DataSources.Credentials
   alias Cadence.Platform.Jobs
   alias CadenceWeb.TestFixtures
 
@@ -33,7 +34,7 @@ defmodule CadenceWeb.Console.DataSourceRunsAPITest do
              DataSources.fetch_data_source(id)
 
     assert {:ok, %{credential_version: 1}} =
-             DataSources.fetch_credential_reference("secret://l11-runs/second")
+             Credentials.fetch_reference("secret://l11-runs/second")
 
     c.conn
     |> post(api(c, "/data-sources/#{id}/credential"), %{
@@ -42,7 +43,7 @@ defmodule CadenceWeb.Console.DataSourceRunsAPITest do
     |> json_response(200)
 
     assert {:ok, %{credential_version: 2}} =
-             DataSources.fetch_credential_reference("secret://l11-runs/second")
+             Credentials.fetch_reference("secret://l11-runs/second")
 
     # Another source's reference isn't this source's to take.
     other = register_byo!(c, "Other QuestDB", "secret://l11-runs/other")
