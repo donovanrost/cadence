@@ -38,7 +38,6 @@ defmodule Cadence.Control.Configuration.Generation do
 
   alias Cadence.Control.Commanding.{Cancellation, RequestActivity}
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.ModelRevisions
   alias Cadence.Management.ChangeSetSpacecraft
   alias Cadence.Management.FleetSnapshot
 
@@ -348,7 +347,7 @@ defmodule Cadence.Control.Configuration.Generation do
   def withdrawn_impact(organization_id, mission_id, ids) do
     pins = WithdrawnPins.for_spacecraft(organization_id, mission_id, ids)
     revisions = pins |> Map.values() |> Enum.map(& &1.revision_id) |> Enum.uniq()
-    catalogs = ModelRevisions.for_models(organization_id, mission_id, revisions)
+    catalogs = Catalog.catalogs_of_model_revisions(organization_id, mission_id, revisions)
 
     pins
     |> Enum.group_by(fn {_id, pin} -> pin.revision_id end)

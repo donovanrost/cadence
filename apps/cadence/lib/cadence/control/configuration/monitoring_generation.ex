@@ -10,7 +10,7 @@ defmodule Cadence.Control.Configuration.MonitoringGeneration do
     2. it's recorded as that version for the revision this apply writes
        (`Control.AuthoredVersions.record/5`, checked again by the database at commit);
     3. every composition in use compiles at the new head, once each
-       (`Compositions.effective_revision/5`); a declaration that doesn't resolve in a composition
+       (`MissionModels.effective_composition_revision/5`); a declaration that doesn't resolve in a composition
        it's scoped to is a NO-GO naming the composition;
     4. each craft's contribution is recompiled in memory against its composition's head revision,
        from the craft's **existing** configuration assignment: a monitoring change changes no
@@ -21,12 +21,12 @@ defmodule Cadence.Control.Configuration.MonitoringGeneration do
   composition's current head.
   """
 
+  alias Cadence.Management.MissionModels
   alias Cadence.Control.Configuration.{AuthoredVersions, Generation}
   alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
   alias Cadence.Management.Applications.SpacecraftConfiguration.Assignments
   alias Cadence.Management.{AuthoredHead, AuthoredLayer}
-  alias Cadence.Management.Catalog.CompositionPins
-  alias Cadence.Management.MissionModels.Compositions
+  alias Cadence.Management.Catalog
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Platform.Missions
 
@@ -113,7 +113,7 @@ defmodule Cadence.Control.Configuration.MonitoringGeneration do
     by_catalog =
       for catalog <- unpinned,
           {:ok, composition} <- [
-            CompositionPins.for_catalog_revision(
+            Catalog.composition_of_catalog_revision(
               mission.organization_id,
               mission.mission_id,
               catalog
@@ -147,7 +147,7 @@ defmodule Cadence.Control.Configuration.MonitoringGeneration do
   end
 
   defp compile_at(mission, composition_id, head) do
-    case Compositions.effective_revision(
+    case MissionModels.effective_composition_revision(
            mission.organization_id,
            mission.mission_id,
            composition_id,

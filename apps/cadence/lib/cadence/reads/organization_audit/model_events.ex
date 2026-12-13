@@ -11,7 +11,7 @@ defmodule Cadence.Reads.OrganizationAudit.ModelEvents do
   nothing new is written.
   """
 
-  alias Cadence.Management.Catalog.ModelRevisions
+  alias Cadence.Management.Catalog
   alias Cadence.Management.MissionModels
   alias Cadence.Reads.MissionModelApprovals.RevisionRows
 
@@ -35,7 +35,7 @@ defmodule Cadence.Reads.OrganizationAudit.ModelEvents do
     baselines = reports |> Map.values() |> Enum.map(& &1["baseline_revision_id"])
 
     numbers =
-      ModelRevisions.for_models(
+      Catalog.catalogs_of_model_revisions(
         organization_id,
         mission_id,
         (Enum.map(decisions, & &1.revision_id) ++ baselines)

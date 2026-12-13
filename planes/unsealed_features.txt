@@ -18,12 +18,10 @@ Data.Runtime
 Data.Semantics
 Data.Telemetry
 Management.Applications
-Management.Catalog
 Management.Comms
 Management.Configuration
 Management.ContactPlanning
 Management.Extensions
-Management.MissionModels
 Management.SourceEndpoints
 Management.Spacecraft
 Management.SpacecraftTypes

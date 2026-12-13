@@ -16,7 +16,6 @@ defmodule Cadence.Control.ModelPromotion.ApprovalGate do
   alias Cadence.Management.Catalog
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.MissionModels
-  alias Cadence.Management.MissionModels.Comparison
 
   @doc """
   What `entries` (spacecraft id => fleet entry) introduce, per spacecraft: an entry whose model
@@ -179,7 +178,7 @@ defmodule Cadence.Control.ModelPromotion.ApprovalGate do
       for {revision, %{baselines: baselines}} <- introduced, b <- baselines, do: {revision, b}
 
     Enum.reduce_while(pairs, :ok, fn {revision, baseline}, :ok ->
-      case Comparison.run(
+      case MissionModels.run_comparison(
              organization_id,
              mission_id,
              revision,

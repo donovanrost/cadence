@@ -12,10 +12,8 @@ defmodule Cadence.Reads.MissionModelApprovals do
   alias Cadence.Control.ActivationExecution
   alias Cadence.Control.ModelPromotion
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Catalog.ModelRevisions
   alias Cadence.Management.MissionModels
 
-  alias Cadence.Management.MissionModels.{Comparison, CompositionApproval, RevisionDecisions}
   alias Cadence.Reads.MissionModelApprovals.RevisionRows
 
   alias Cadence.Management.Spacecraft.SpacecraftStore
@@ -32,7 +30,7 @@ defmodule Cadence.Reads.MissionModelApprovals do
     org = scope.organization_id
     rows = RevisionRows.list(org, mission_id, status)
     ids = Enum.map(rows, & &1.id)
-    catalogs = ModelRevisions.for_models(org, mission_id, ids)
+    catalogs = Catalog.catalogs_of_model_revisions(org, mission_id, ids)
     statuses = RevisionRows.latest_statuses(org, mission_id, ids)
 
     firsts =
@@ -70,14 +68,14 @@ defmodule Cadence.Reads.MissionModelApprovals do
       {blocked, blocked_details} = cannot_decide(scope, mission_id, row, plans_ready)
 
       catalog_revision =
-        case ModelRevisions.first_for_model(org, mission_id, row.id) do
+        case Catalog.first_catalog_revision_of_model(org, mission_id, row.id) do
           nil -> nil
           revision -> catalog_revision(org, mission_id, revision)
         end
 
       # E1's own check (fe-setup on #581): a composition names the revision and each layer came
       # from a catalog-named import. A composed revision has no catalog revision of its own.
-      named? = match?({:ok, _}, CompositionApproval.require(org, mission_id, row.id))
+      named? = match?({:ok, _}, MissionModels.require_named_composition(org, mission_id, row.id))
 
       {:ok,
        row
@@ -158,7 +156,7 @@ defmodule Cadence.Reads.MissionModelApprovals do
     with {:ok, _row} <- RevisionRows.fetch(org, mission_id, revision_id),
          {:ok, basis} <- active_basis(org, mission_id),
          {:ok, report} <-
-           Comparison.run(
+           MissionModels.run_comparison(
              org,
              mission_id,
              revision_id,
@@ -216,7 +214,7 @@ defmodule Cadence.Reads.MissionModelApprovals do
       revision_id: revision_id,
       catalog_revision_number:
         org
-        |> ModelRevisions.for_models(mission_id, [revision_id])
+        |> Catalog.catalogs_of_model_revisions(mission_id, [revision_id])
         |> get_in([revision_id, :number])
     }
   end
@@ -383,7 +381,12 @@ defmodule Cadence.Reads.MissionModelApprovals do
         {"not_approvable", nil}
 
       true ->
-        case RevisionDecisions.separation(scope.organization_id, mission_id, row.id, viewer_id) do
+        case MissionModels.revision_separation(
+               scope.organization_id,
+               mission_id,
+               row.id,
+               viewer_id
+             ) do
           {:refused, refusal} -> refused(scope, mission_id, row, refusal)
           {:ok, _checked} when not plans_ready -> {"plans_not_ready", nil}
           {:ok, _checked} -> {nil, nil}
@@ -391,7 +394,7 @@ defmodule Cadence.Reads.MissionModelApprovals do
     end
   end
 
-  # The list's catalog revision fields (ModelRevisions.for_models/3) plus #195's (ux U102): the
+  # The list's catalog revision fields (Catalog.catalogs_of_model_revisions/3) plus #195's (ux U102): the
   # run that made it and its breaking count against the revision before it in its database, the
   # base the import page's C3 diff uses (RevisionBase). One row, so every key or none.
   defp catalog_revision(org, mission_id, revision) do

@@ -14,7 +14,7 @@ defmodule Cadence.Reads.CompositionActors do
   Never an email: D1 stores kind and ids only. One name lookup per read.
   """
 
-  alias Cadence.Management.MissionModels.CompositionViews
+  alias Cadence.Management.MissionModels
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.JsonDocument
 
@@ -28,13 +28,13 @@ defmodule Cadence.Reads.CompositionActors do
   @doc "`%{revision_id => composition}` with `created_by` named, for the revisions that have one."
   @spec for_revisions(binary(), binary(), [binary() | nil]) :: %{binary() => map()}
   def for_revisions(organization_id, mission_id, revision_ids) do
-    views = CompositionViews.for_revisions(organization_id, mission_id, revision_ids)
+    views = MissionModels.composition_views(organization_id, mission_id, revision_ids)
     names = names(organization_id, views |> Map.values() |> Enum.map(& &1.created_by))
     Map.new(views, fn {revision_id, view} -> {revision_id, named(view, names)} end)
   end
 
   @doc "A composition view with `created_by` named, given `names/2` over its documents."
-  @spec named(CompositionViews.t(), ActorRef.names()) :: map()
+  @spec named(MissionModels.composition_view(), ActorRef.names()) :: map()
   def named(view, names), do: Map.update!(view, :created_by, &actor(&1, names))
 
   @doc "What `actor/2` needs for `documents` (stored actor documents, wrapped or not)."
