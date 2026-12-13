@@ -23,6 +23,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Data.Limits.Event, as: LimitEvent
   alias Cadence.Data.Limits.Store, as: LimitStore
   alias Cadence.Data.Runtime.MissionRuntimeSpec
+  alias Cadence.Data.SourceHealth
   alias Cadence.Data.Telemetry.Profiler
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.Dashboards.Contracts.{Document, Placement, Section, WidgetDef}
@@ -750,7 +751,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   end
 
   defp persist_source_health_context(ids, observed_at) do
-    Cadence.Data.SourceHealth.record_source_health(%{
+    SourceHealth.record_source_health(%{
       organization_id: ids.organization_id,
       mission_id: ids.mission_id,
       logical_source: :telemetry,
