@@ -1,0 +1,35 @@
+feature	sink_module	outside_edges	shape	result
+Control.Contacts	Contacts.RealizedContact	13	Contracts	Contacts.Contracts.RealizedContact
+Control.Contacts	Contacts.ContactStore	7	top-module functions (fetch/list through the existing keyed reads; two lifecycle updates)	Contacts.{fetch_realized_contact,fetch_scheduled_contact,list_contact_actions,update_realized_contact_lifecycle,update_scheduled_contact_lifecycle}
+Control.Contacts	Contacts.ProviderReservations	7	split: fetch is a use case (top); contact_summary is Reads-only; list_in_window was a defdelegate to PassWindows (deleted)	Contacts.fetch_provider_reservation/3; Reads.Contacts.ProviderReservations.contact_summary/3
+Control.Contacts	Contacts.ScheduledContact	5	Contracts	Contacts.Contracts.ScheduledContact
+Control.Contacts	Contacts.PassWindows	4	Reads-only module	Reads.Contacts.PassWindows
+Control.Contacts	Contacts.ProviderReservation	3	Contracts	Contacts.Contracts.ProviderReservation
+Control.Contacts	Contacts.UplinkLegs	3	top-module forwards (shared helpers with booking code)	Contacts.{uplink_leg_dropped?,uplink_leg_drops,uplink_booking_keys}
+Control.Contacts	Contacts.UplinkPasses	3	Reads-only module	Reads.Contacts.UplinkPasses
+Control.Contacts	Contacts.BookingResolutions.Attention	2	attention source that writes: read half to Reads, write half into BookingResolutions (DEC-Z1-S6-1)	Reads.PassResolutionAttention; Contacts.{acknowledge_booking_conflict,resolve_booking_conflict}
+Control.Contacts	Contacts.ContactAction	2	Contracts	Contacts.Contracts.ContactAction
+Control.Contacts	Contacts.ContactStartFailure	2	Contracts (the failure vocabulary and metadata format)	Contacts.Contracts.ContactStartFailure
+Control.Contacts	Contacts.ListenerRefusalAttention	2	attention source that also records settlement: read half to Reads, control half renamed	Reads.ListenerRefusalAttention; Contacts.ListenerRefusals; Contacts.{second_connections_refused,listener_refusals}
+Control.Contacts	Contacts.OpenContacts	2	split: list is shared with control (top); latest_for_scheduled is Reads-only	Contacts.list_open_contacts/2; Reads.Contacts.OpenContacts.latest_for_scheduled/3
+Control.Contacts	Contacts.OverlappingContacts	2	Reads-only module	Reads.Contacts.OverlappingContacts
+Control.Contacts	Contacts.PassContacts	2	Reads-only module (web reads it)	Reads.Contacts.PassContacts
+Control.Contacts	Contacts.ProviderChangeApprovals	2	top-module functions (web decides; Reads reads one)	Contacts.{approve,reject,acknowledge}_provider_change, fetch_provider_change_approval
+Control.Contacts	Contacts.BookingResolutions	1	top-module function	Contacts.resolve_booking/6
+Control.Contacts	Contacts.ContactSettlement	1	top-module function	Contacts.retry_contact_settlement/1
+Control.Contacts	Contacts.FindingWindows	1	Reads-only module	Reads.Contacts.FindingWindows
+Control.Contacts	Contacts.JournalReclaim	1	top-module function	Contacts.journal_retention_ms/0
+Control.Contacts	Contacts.ListenerOverlap	1	Reads-only module (two resolve calls go through the top module)	Reads.Contacts.ListenerOverlap; Contacts.{resolve_contact_paths,resolve_contact_paths_many}
+Control.Contacts	Contacts.PassResults	1	split: freshness is Reads-only, close_out stays	Reads.Contacts.PassResultsQueries.freshness/2
+Control.Contacts	Contacts.PassResults.Queries	1	Reads-only module	Reads.Contacts.PassResultsQueries
+Control.Contacts	Contacts.ProviderArchiveReservations	1	top-module functions (read helpers shared with the archive code)	Contacts.{abandoned_provider_groups,abandoned_provider_count,expired_provider_abandonments}
+Control.Contacts	Contacts.ProviderReservationChanges	1	top-module function	Contacts.provider_pass_ended?/2
+Control.Contacts	Contacts.ReservationActivity	1	split: off_plan is Reads-only	Reads.OffPlanBookingEvents (private query)
+Control.Contacts	Contacts.ScheduleCommands	1	top-module function	Contacts.execute_schedule_command/4
+Control.Contacts	Contacts.ScheduledContactRevisions	2	split: fetch_scoped and list_page are Reads-only; list is shared (top)	Reads.Contacts.ScheduledContactRevisions; Contacts.list_contact_revisions/2
+Control.Contacts	Contacts.ScidMismatch	1	top-module functions (settlement writes with the same rule)	Contacts.{scid_mismatch_entries,scid_mismatch_most?}
+Control.Contacts	Contacts.SingleBookings	1	top-module functions	Contacts.{search_single_bookings,single_booking_routes,reserve_single_booking}
+Control.Contacts	Contacts.ContactRuntimeConfig	0	surfaced by moving ListenerOverlap	Contacts.{resolve_contact_paths,resolve_contact_paths_many}
+Control.UplinkReadiness	UplinkReadiness.Groups	6	Reads-only module	Reads.Contacts.GroupPasses
+Control.UplinkReadiness	UplinkReadiness.Attention	2	attention source, pure read	Reads.UplinkBlockedAttention
+Control.ActivationExecution	ActivationExecution.ApplyAttention	1	attention source split: items/resolved_since/counts to Reads; execution_view and its words stay (control rows use them) (DEC-Z1-S6-2)	Reads.ActivationApplyAttention; ActivationExecution.ExecutionView; ActivationExecution.{stuck_execution?,execution_since,describe_activation,execution_error_sentence,retryable_error_code?}

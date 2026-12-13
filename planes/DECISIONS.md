@@ -620,3 +620,17 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 ## DEC-ORCH-20: S1 follow-ups (orchestrator, 2026-12-13)
 - Accepted for now: `Platform.Accounts.Contracts.ActorRef.names/2` queries the database, and `SegmentArchive.Contracts.FlushTimer` calls `Process.send_after`. `Contracts` purity is a convention the checker does not enforce. Stage 2's S0 decides whether to enforce it (split ActorRef into a value plus an `Accounts` query).
 - `Platform.Administration` (27 forwards) is really two features (admin mode, organization people). Splitting it is a follow-up, not on the stage 1 path.
+
+## DEC-Z1-S6-1: Attention sources that also write are split; the write half is a control function, the source answers the item (Z1-S6)
+- Context: design 3.4 splits `BookingResolutions.Attention` and `ListenerRefusalAttention`. The booking one's `acknowledge`/`resolve` update a control row and return the item, so both halves need the item map.
+- Choice: the item map is a console shape and lives in Reads (`Reads.PassResolutionAttention`). Control gained `BookingResolutions.acknowledge_conflict/3` and `resolve_conflict/4`, which return the updated row (the only body change: `{:ok, row}` instead of `{:ok, item(row)}`), exposed as `Contacts.acknowledge_booking_conflict/3` and `resolve_booking_conflict/4`. The Reads module keeps `acknowledge/3` and `resolve/4`, so the console's source dispatch is unchanged. `ListenerRefusalAttention` became `Reads.ListenerRefusalAttention` (items, resolved_since, counts) and `Control.Contacts.ListenerRefusals` (`settlement_document/2`, `second_connections_refused/3`); the live windows are read through `Contacts.listener_refusals/1`.
+- Consequence: S7 can copy the shape for `ExpiredGroupAttention`.
+
+## DEC-Z1-S6-2: `ApplyAttention` also feeds the activation rows; its words stay in control (Z1-S6)
+- Context: the design called it a pure read half, but `ActivationRequests.Rows` (control) uses `execution_view/2`, which shares the stuck rule, the U41 sentences and the description with the Now item.
+- Choice: items/resolved_since/counts moved to `Reads.ActivationApplyAttention`. The shared words are `ActivationExecution.ExecutionView` (the renamed control module) and reach Reads through five forwards on the `ActivationExecution` top module.
+- Consequence: none for other nodes.
+
+## DEC-Z1-S6-3: Reads attention sources still write control rows through top functions (Z1-S6)
+- Context: `ContactStartAttention`, `ContactSettlementAttention` and `ScidMismatchAttention` update contact lifecycle metadata when an operator acknowledges. They called `ContactStore.update_*_lifecycle` directly.
+- Choice: `Contacts.update_realized_contact_lifecycle/3` and `update_scheduled_contact_lifecycle/3` forward them. The checker's Reads-write rule cannot see a function-level write; moving the acknowledge actions into control is a follow-up.
