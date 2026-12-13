@@ -91,7 +91,7 @@ From `docs/apogee/plans/ops.md` ("Missing-data ask list") and `docs/apogee/plans
 | --- | --- | --- |
 | M1 typed plane/slot/orbit, profile name on list | `SpacecraftStore` `metadata`; `SpacecraftTypeStore` | partial; typed fields **new** |
 | M2 fleet status per spacecraft | `MissionHealth.summary` `scope_summaries`; dashboards `Sources.OperationalObservables.ConstellationHealth` (`worst_state`, `:no_data`); `Applications.Inventory` | compose |
-| M3 per-spacecraft `last_received_at` and freshness | `Reads.Telemetry.sample_watermark` (per point), `Projections.DataSources.Watermarks` (per source) | per-spacecraft **new** |
+| M3 per-spacecraft `last_received_at` and freshness | `Reads.Telemetry.sample_watermark` (per point), `Data.SourceWatermarks` (per source) | per-spacecraft **new** |
 | M4 in contact now, per spacecraft | `OperationalState.list_realized_contacts`, `Runtime.realized_contact_snapshot` | spacecraft join **new** |
 | M5 command counts incl. awaiting approval | `Reads.Commands.summary` | approval-pending count **new** |
 | M6 ranked action queue | `Alarms.snapshot` + approval-pending requests + `Applications.Inventory` | compose |
@@ -109,7 +109,7 @@ From `docs/apogee/plans/ops.md` ("Missing-data ask list") and `docs/apogee/plans
 | M23 telemetry point search | `reference_providers/canonical_telemetry_points.ex` | wrap |
 | M12 propagation, M13 procedures, M14 alarm lifecycle, M24 encode preview, M25 waves, M26 retries | none | **new** / deferred (DECISIONS D1–D5) |
 | S1 mission readiness, grouped by cause | `Spacecraft.Readiness` (per spacecraft), `Comms.Pages.validation`, `SpacecraftStore.fleet_summary/2`, `Applications.Inventory` | aggregate **new** |
-| S1 data-source freshness | `Reads.DataSources` and `Projections.DataSources.{Health,Watermarks}` | wrap; expected interval may not exist |
+| S1 data-source freshness | `Reads.DataSources` and `Data.SourceHealth` and `Data.SourceWatermarks` | wrap; expected interval may not exist |
 | S1 app consequence text; station antennas/health | none | **new** |
 | Change sets, mission revision, recent changes / audit log | per-entity versions; `OperationalEvidence`, routing-rule events | **new** (DECISIONS #1) |
 | Spacecraft list (paged, `q`, route count) | `SpacecraftStore.list_spacecraft_page`, `Spacecraft.Directory.load`, `RoutingRuleStore` | wrap |

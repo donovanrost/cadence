@@ -1,3 +1,5 @@
+> Layer names in the topology and module names below predate ADR-025; the current layout is `Cadence.Management`, `Control`, `Data`, `Platform` and `Reads` (see the [layer policy](architecture/context-dependency-policy.md)).
+
 # OTP-native multi-node runtime and supervision plan
 
 Status: OTP cluster spike, local mission supervision, and opt-in cross-node
