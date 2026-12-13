@@ -1,4 +1,4 @@
-defmodule Cadence.SemanticRuntime.Update do
+defmodule Cadence.Semantics.Update do
   @moduledoc "One parameter update flowing through the ordered semantic engine."
 
   @type quality :: :good | :suspect | :bad | :unknown

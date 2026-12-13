@@ -45,11 +45,8 @@ defmodule Cadence.Commanding do
   alias Cadence.MissionModels
   alias Cadence.Platform.Persistence.JsonDocument
 
-  alias Cadence.Runtime.{
-    MissionModelPlanDecoder,
-    TransportActionRequest,
-    TransportCapabilityRecord
-  }
+  alias Cadence.Runtime.{TransportActionRequest, TransportCapabilityRecord}
+  alias Cadence.Semantics.MissionModelPlanDecoder
 
   alias Cadence.Telemetry.Sample
 

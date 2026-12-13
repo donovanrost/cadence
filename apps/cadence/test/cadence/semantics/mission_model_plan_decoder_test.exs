@@ -1,11 +1,11 @@
-defmodule Cadence.Runtime.MissionModelPlanDecoderTest do
+defmodule Cadence.Semantics.MissionModelPlanDecoderTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Catalog.Command.Compiler.{ArgumentSpec, VerifierPlan}
   alias Cadence.Catalog.Importers.CadenceYamlDatabase
   alias Cadence.Catalog.MissionModel.{Compiler, RuntimePlan}
   alias Cadence.Catalog.Source
-  alias Cadence.Runtime.MissionModelPlanDecoder
+  alias Cadence.Semantics.MissionModelPlanDecoder
   alias Cadence.Telemetry.{FieldDefinition, PacketDefinition}
 
   @database """

@@ -7,8 +7,8 @@ defmodule Cadence.DerivedTelemetryTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
-  alias Cadence.DerivedTelemetry.Definition
   alias Cadence.Ingress.RawEvidence
+  alias Cadence.Semantics.Derived.Definition
   alias Cadence.Telemetry.PacketDefinition
 
   test "evaluates chained governed derived telemetry definitions in topological order" do

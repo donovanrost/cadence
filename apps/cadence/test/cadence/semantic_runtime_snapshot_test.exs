@@ -2,8 +2,9 @@ defmodule Cadence.SemanticRuntimeSnapshotTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Runtime.PartitionKey
-  alias Cadence.SemanticRuntime
-  alias Cadence.SemanticRuntime.{PlanDecoder, Snapshot, State, Store}
+  alias Cadence.SemanticRuntime.{Snapshot, Store}
+  alias Cadence.Semantics
+  alias Cadence.Semantics.{PlanDecoder, State}
   alias Cadence.TestSupport.SemanticRuntimeFixture, as: Fixture
 
   @at ~U[2026-08-12 12:00:00Z]
@@ -21,7 +22,7 @@ defmodule Cadence.SemanticRuntimeSnapshotTest do
   # Processes inputs 1..n from `state` in memory (no commit log).
   defp run(state, input_id, plan, range) do
     Enum.reduce(range, {state, []}, fn n, {state, results} ->
-      {:ok, result, next} = SemanticRuntime.process(state, [input(input_id, n)], plan)
+      {:ok, result, next} = Semantics.process(state, [input(input_id, n)], plan)
       {next, results ++ [result]}
     end)
   end

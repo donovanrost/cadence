@@ -19,10 +19,10 @@ defmodule Cadence.Governance.DerivedTelemetryKind do
 
   @behaviour Cadence.Platform.ConfigKind
 
-  alias Cadence.DerivedTelemetry.{Definition, ExpressionParser}
   alias Cadence.Governance
   alias Cadence.Platform.ConfigFields, as: F
   alias Cadence.Platform.SaveTrail
+  alias Cadence.Semantics.Derived.{Definition, ExpressionParser}
 
   @fields ~w(point_id point_name expression metadata)
 

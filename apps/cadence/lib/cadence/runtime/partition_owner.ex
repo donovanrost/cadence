@@ -50,19 +50,10 @@ defmodule Cadence.Runtime.PartitionOwner do
     TimerService
   }
 
-  alias Cadence.SemanticRuntime
+  alias Cadence.Semantics
 
-  alias Cadence.SemanticRuntime.{
-    AlarmRules,
-    Carry,
-    PlanDecoder,
-    PlanIndex,
-    Result,
-    Scope,
-    State,
-    Store,
-    Update
-  }
+  alias Cadence.SemanticRuntime.{AlarmRules, Carry, Store}
+  alias Cadence.Semantics.{PlanDecoder, PlanIndex, Result, Scope, State, Update}
 
   alias Cadence.Platform.ReplayId
 
@@ -878,7 +869,7 @@ defmodule Cadence.Runtime.PartitionOwner do
     do: {:ok, %Result{}, state.semantic_state}
 
   defp evaluate_semantic_updates(state, updates, plan),
-    do: SemanticRuntime.process(state.semantic_state, updates, plan)
+    do: Semantics.process(state.semantic_state, updates, plan)
 
   # A partition that persists semantic state takes the partition (a new ownership epoch) and loads
   # its last snapshot; the journal replays what the snapshot does not cover. `dirty?`: the state
@@ -923,7 +914,7 @@ defmodule Cadence.Runtime.PartitionOwner do
   end
 
   defp no_semantic_state,
-    do: %{state: SemanticRuntime.new(), writer: nil, resume: %{}, dirty?: false}
+    do: %{state: Semantics.new(), writer: nil, resume: %{}, dirty?: false}
 
   defp annotate_semantic_basis(%Sample{} = sample, activation) do
     telemetry_plan = Map.get(activation.runtime_plans, :telemetry)
@@ -1118,7 +1109,7 @@ defmodule Cadence.Runtime.PartitionOwner do
   defp evaluate_semantic_timer_scopes(scopes, entry, plan, state, result) do
     Enum.reduce_while(scopes, {:ok, result, state.semantic_state}, fn scope,
                                                                       {:ok, acc, semantic_state} ->
-      case SemanticRuntime.timer(semantic_state, scope, entry.algorithm_id, entry.due_at, plan) do
+      case Semantics.timer(semantic_state, scope, entry.algorithm_id, entry.due_at, plan) do
         {:ok, result, next_state} ->
           {:cont, {:ok, merge_semantic_results(acc, result), next_state}}
 

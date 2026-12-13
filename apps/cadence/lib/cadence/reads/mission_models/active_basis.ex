@@ -17,7 +17,7 @@ defmodule Cadence.Reads.MissionModels.ActiveBasis do
   alias Cadence.Commanding.AuthoringIdentity
   alias Cadence.Control.MissionModelPromotion
   alias Cadence.Platform.Repo
-  alias Cadence.Runtime.MissionModelPlanDecoder
+  alias Cadence.Semantics.MissionModelPlanDecoder
 
   @doc "Reads the immutable active generation for saved-versus-active configuration comparison."
   def fetch_activation(organization_id, mission_id),

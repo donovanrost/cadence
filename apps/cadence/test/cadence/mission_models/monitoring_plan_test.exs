@@ -10,7 +10,7 @@ defmodule Cadence.MissionModels.MonitoringPlanTest do
 
   alias Cadence.Catalog.MissionModel.{Declaration, Layer}
   alias Cadence.MissionModels
-  alias Cadence.SemanticRuntime.{MonitoringPlan, PlanDecoder}
+  alias Cadence.Semantics.{MonitoringPlan, PlanDecoder}
 
   @org "org-monitoring-plan"
   @temperature "/parameters/temperature"

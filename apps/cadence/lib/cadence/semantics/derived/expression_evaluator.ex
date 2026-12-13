@@ -1,9 +1,9 @@
-defmodule Cadence.DerivedTelemetry.ExpressionEvaluator do
+defmodule Cadence.Semantics.Derived.ExpressionEvaluator do
   @moduledoc """
   Pure expression evaluator for derived telemetry definitions.
   """
 
-  alias Cadence.DerivedTelemetry.ExpressionParser
+  alias Cadence.Semantics.Derived.ExpressionParser
 
   @type bindings :: %{binary() => number()}
   @type eval_result :: {:ok, number()} | {:error, term()}

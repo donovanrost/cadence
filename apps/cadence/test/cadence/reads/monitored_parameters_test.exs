@@ -11,7 +11,7 @@ defmodule Cadence.Reads.MonitoredParametersTest do
   alias Cadence.MonitoringPlanFixtures, as: Fixtures
   alias Cadence.Reads.MonitoredParameters
   alias Cadence.Reads.RevisionPlans
-  alias Cadence.SemanticRuntime.{MonitoringPlan, PlanDecoder}
+  alias Cadence.Semantics.{MonitoringPlan, PlanDecoder}
 
   @org "org-monitored-parameters"
   @temp "/parameters/temperature"

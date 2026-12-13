@@ -2,14 +2,8 @@ defmodule Cadence.SemanticRuntime.AlarmRulesTest do
   @moduledoc "Flight events: which rule opened an alarm, kept outside the replayed Result."
   use ExUnit.Case, async: true
 
-  alias Cadence.SemanticRuntime.{
-    AlarmRules,
-    MonitoringEvaluator,
-    MonitoringPlan,
-    MonitoringResult,
-    Result,
-    Update
-  }
+  alias Cadence.SemanticRuntime.AlarmRules
+  alias Cadence.Semantics.{MonitoringEvaluator, MonitoringPlan, MonitoringResult, Result, Update}
 
   @at ~U[2026-11-11 12:00:00.000000Z]
 

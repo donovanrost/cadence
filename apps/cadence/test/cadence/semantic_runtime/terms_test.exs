@@ -5,10 +5,10 @@ defmodule Cadence.SemanticRuntime.TermsTest do
 
   # Built at runtime so this test module doesn't create the atom by mentioning it.
   @field_name "semantic_runtime_probe_" <> "field_q7x"
-  @module_name "Elixir.Cadence.SemanticRuntime." <> "TestProbe"
+  @module_name "Elixir.Cadence.Semantics." <> "TestProbe"
 
   # Runs in a fresh peer VM: any earlier test in this VM that reaches Terms.decode's fallback
-  # loads every Cadence.SemanticRuntime module (TestProbe included), and atoms are never freed,
+  # loads every Cadence.Semantics module (TestProbe included), and atoms are never freed,
   # so "not yet loaded" can only be guaranteed in a VM nothing else has run in.
   test "a commit holding a not-yet-loaded semantic runtime struct decodes after loading it" do
     peer = start_fresh_peer()
@@ -39,7 +39,7 @@ defmodule Cadence.SemanticRuntime.TermsTest do
   end
 
   test "terms round-trip" do
-    term = %Cadence.SemanticRuntime.Result{}
+    term = %Cadence.Semantics.Result{}
     assert {:ok, ^term} = term |> Terms.encode() |> Terms.decode()
   end
 

@@ -6,8 +6,9 @@ defmodule Cadence.SemanticRuntimeStoreTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Runtime.PartitionKey
-  alias Cadence.SemanticRuntime
-  alias Cadence.SemanticRuntime.{PlanDecoder, Snapshot, State, Store}
+  alias Cadence.SemanticRuntime.{Snapshot, Store}
+  alias Cadence.Semantics
+  alias Cadence.Semantics.{PlanDecoder, State}
   alias Cadence.TestSupport.SemanticRuntimeFixture, as: Fixture
 
   setup do
@@ -25,7 +26,7 @@ defmodule Cadence.SemanticRuntimeStoreTest do
   defp state_after(plan, input_id, count) do
     Enum.reduce(1..count, %State{}, fn n, state ->
       input = Fixture.update("store:#{n}", input_id, n, DateTime.add(~U[2026-08-12 12:00:00Z], n))
-      {:ok, _result, next} = SemanticRuntime.process(state, [input], plan)
+      {:ok, _result, next} = Semantics.process(state, [input], plan)
       next
     end)
   end

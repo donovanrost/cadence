@@ -15,7 +15,7 @@ defmodule Cadence.Control.MissionRuntimeReconcilerTest do
   alias Cadence.Runtime.{MissionRuntimeSpec, Missions}
   alias Cadence.SemanticObservations
   alias Cadence.SemanticObservations.LatestAlarmStateRow
-  alias Cadence.SemanticRuntime.RegisteredRegistry
+  alias Cadence.Semantics.RegisteredRegistry
   alias Cadence.TestSupport.BindingFleet
 
   setup do

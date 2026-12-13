@@ -1,4 +1,4 @@
-defmodule Cadence.SemanticRuntime.AlgorithmVocabularyTest do
+defmodule Cadence.Semantics.AlgorithmVocabularyTest do
   @moduledoc """
   #451 T4a: an algorithm plan's settings decode through closed maps of the runtime's vocabulary,
   which the catalog compiler writes since #1114 (`time_basis: :receipt_time`,
@@ -9,8 +9,8 @@ defmodule Cadence.SemanticRuntime.AlgorithmVocabularyTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Catalog.MissionModel.{Declaration, Defaults, Expression}
-  alias Cadence.SemanticRuntime
-  alias Cadence.SemanticRuntime.{AlgorithmPlan, State, Update}
+  alias Cadence.Semantics
+  alias Cadence.Semantics.{AlgorithmPlan, State, Update}
 
   test "the settings the catalog compiles by default decode into the runtime's vocabulary" do
     %{"algorithm" => %Declaration{definition: definition}} =
@@ -71,13 +71,13 @@ defmodule Cadence.SemanticRuntime.AlgorithmVocabularyTest do
     at = ~U[2026-11-28 12:00:00.000000Z]
 
     assert {:ok, _result, state} =
-             SemanticRuntime.process(%State{}, [update("parameter:raw", 2, at)], runtime_plan)
+             Semantics.process(%State{}, [update("parameter:raw", 2, at)], runtime_plan)
 
     # One second later the first input is older than 100 ms: the output is skipped, not raised.
     later = DateTime.add(at, 1, :second)
 
     assert {:ok, result, _state} =
-             SemanticRuntime.process(state, [update("parameter:other", 3, later)], runtime_plan)
+             Semantics.process(state, [update("parameter:other", 3, later)], runtime_plan)
 
     assert Enum.map(result.parameter_updates, & &1.parameter_id) == ["parameter:other"]
   end

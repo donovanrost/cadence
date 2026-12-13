@@ -24,7 +24,7 @@ defmodule Cadence.Control.MissionRuntimeReconciler do
   alias Cadence.Runtime.Missions, as: RuntimeMissions
   alias Cadence.Runtime.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.SemanticObservations
-  alias Cadence.SemanticRuntime.PlanDecoder
+  alias Cadence.Semantics.PlanDecoder
 
   @default_safety_poll_interval_ms 30_000
 

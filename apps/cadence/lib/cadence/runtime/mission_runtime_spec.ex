@@ -12,10 +12,10 @@ defmodule Cadence.Runtime.MissionRuntimeSpec do
   alias Cadence.Catalog.MissionModel.RuntimePlan
   alias Cadence.Platform.ContentHash
   alias Cadence.Runtime.BindingSetIndex
-  alias Cadence.Runtime.MissionModelPlanDecoder
   alias Cadence.Runtime.SourceRuntimeBases
-  alias Cadence.SemanticRuntime.PlanDecoder
-  alias Cadence.SemanticRuntime.RegisteredRegistry
+  alias Cadence.Semantics.MissionModelPlanDecoder
+  alias Cadence.Semantics.PlanDecoder
+  alias Cadence.Semantics.RegisteredRegistry
 
   @type t :: %__MODULE__{
           activation_id: binary(),

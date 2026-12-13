@@ -10,7 +10,7 @@ defmodule Cadence.Reads.PointConditionsTest do
   alias Cadence.MonitoringPlanFixtures
   alias Cadence.Reads.PointConditions
   alias Cadence.SemanticObservations.LatestAlarmStateRow
-  alias Cadence.SemanticRuntime.PlanDecoder
+  alias Cadence.Semantics.PlanDecoder
   alias Cadence.Spacecraft
   alias Cadence.SpacecraftStore
   alias Cadence.Telemetry.{CurrentValueStore, Sample, SampleRecords}

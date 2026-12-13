@@ -1,8 +1,8 @@
-defmodule Cadence.SemanticRuntime.PlanDecoder do
+defmodule Cadence.Semantics.PlanDecoder do
   @moduledoc "Decodes immutable Mission Model algorithm and monitoring plans for execution."
 
   alias Cadence.Catalog.MissionModel.RuntimePlan
-  alias Cadence.SemanticRuntime.{AlgorithmPlan, MonitoringPlan, RegisteredRegistry}
+  alias Cadence.Semantics.{AlgorithmPlan, MonitoringPlan, RegisteredRegistry}
 
   @spec decode(%{optional(atom()) => RuntimePlan.t()}, map()) :: map()
   def decode(plans, registry \\ RegisteredRegistry.configured()) when is_map(plans) do

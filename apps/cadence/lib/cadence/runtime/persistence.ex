@@ -19,7 +19,8 @@ defmodule Cadence.Runtime.Persistence do
   alias Cadence.Protocol.RecordArchive
   alias Cadence.Runtime.Contracts.OperationalEvents, as: TransportEvents
   alias Cadence.SemanticObservations
-  alias Cadence.SemanticRuntime.{AlarmRules, Result}
+  alias Cadence.SemanticRuntime.AlarmRules
+  alias Cadence.Semantics.Result
 
   alias Cadence.Runtime.{
     DownlinkRecords,

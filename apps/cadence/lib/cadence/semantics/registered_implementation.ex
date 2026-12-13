@@ -1,4 +1,4 @@
-defmodule Cadence.SemanticRuntime.RegisteredImplementation do
+defmodule Cadence.Semantics.RegisteredImplementation do
   @moduledoc """
   Allowlisted extension contract for algorithms that cannot be represented by
   the built-in typed expression AST.

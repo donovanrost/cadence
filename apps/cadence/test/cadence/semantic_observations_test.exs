@@ -16,7 +16,7 @@ defmodule Cadence.SemanticObservationsTest do
     MonitoringEvaluationRow
   }
 
-  alias Cadence.SemanticRuntime.{MonitoringResult, Result, Update}
+  alias Cadence.Semantics.{MonitoringResult, Result, Update}
 
   test "preserves transition evidence, latest state, acknowledgements and late-arrival ordering" do
     organization_id = "org-semantic-observations"

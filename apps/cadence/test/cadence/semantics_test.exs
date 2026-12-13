@@ -1,14 +1,9 @@
-defmodule Cadence.SemanticRuntimeTest do
+defmodule Cadence.SemanticsTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Catalog.MissionModel.Expression
 
-  alias Cadence.SemanticRuntime.{
-    AlgorithmPlan,
-    MonitoringPlan,
-    State,
-    Update
-  }
+  alias Cadence.Semantics.{AlgorithmPlan, MonitoringPlan, State, Update}
 
   test "cascades ordered derived updates and applies monitoring persistence" do
     plan = %{
@@ -53,7 +48,7 @@ defmodule Cadence.SemanticRuntimeTest do
     at = ~U[2026-08-11 12:00:00.000000Z]
     first = update("raw:1", 6, at)
 
-    assert {:ok, first_result, state} = Cadence.SemanticRuntime.process(%State{}, [first], plan)
+    assert {:ok, first_result, state} = Cadence.Semantics.process(%State{}, [first], plan)
 
     assert Enum.map(first_result.parameter_updates, &{&1.parameter_id, &1.value}) == [
              {"parameter:raw", 6},
@@ -67,7 +62,7 @@ defmodule Cadence.SemanticRuntimeTest do
     assert first_result.alarm_transitions == []
 
     second = update("raw:2", 7, DateTime.add(at, 1, :second))
-    assert {:ok, second_result, _state} = Cadence.SemanticRuntime.process(state, [second], plan)
+    assert {:ok, second_result, _state} = Cadence.Semantics.process(state, [second], plan)
 
     assert [%{effective_state: :critical, transition: %{from: :normal, to: :critical}}] =
              second_result.alarm_transitions
@@ -101,12 +96,12 @@ defmodule Cadence.SemanticRuntimeTest do
     at = ~U[2026-08-11 12:00:00.000000Z]
 
     assert {:ok, first, state} =
-             Cadence.SemanticRuntime.process(%State{}, [update("raw:1", 2, at)], plan)
+             Cadence.Semantics.process(%State{}, [update("raw:1", 2, at)], plan)
 
     assert List.last(first.parameter_updates).value == 2.0
 
     assert {:ok, second, _state} =
-             Cadence.SemanticRuntime.process(
+             Cadence.Semantics.process(
                state,
                [update("raw:2", 6, DateTime.add(at, 1, :second))],
                plan
@@ -141,14 +136,14 @@ defmodule Cadence.SemanticRuntimeTest do
     at = ~U[2026-08-11 12:00:00.000000Z]
 
     assert {:ok, result, state} =
-             Cadence.SemanticRuntime.process(%State{}, [update("raw:1", 2, at)], plan)
+             Cadence.Semantics.process(%State{}, [update("raw:1", 2, at)], plan)
 
     assert Enum.map(result.parameter_updates, & &1.parameter_id) == ["parameter:raw"]
 
     %Update{} = other_update = update("other:1", 3, DateTime.add(at, 1, :second))
     other = %Update{other_update | parameter_id: "parameter:other"}
 
-    assert {:ok, result, _state} = Cadence.SemanticRuntime.process(state, [other], plan)
+    assert {:ok, result, _state} = Cadence.Semantics.process(state, [other], plan)
     assert Enum.map(result.parameter_updates, & &1.parameter_id) == ["parameter:other"]
   end
 
@@ -178,7 +173,7 @@ defmodule Cadence.SemanticRuntimeTest do
     alpha = scoped_update("alpha:1", 10, at, "alpha")
     beta = scoped_update("beta:1", 100, at, "beta")
 
-    assert {:ok, first, state} = Cadence.SemanticRuntime.process(%State{}, [alpha, beta], plan)
+    assert {:ok, first, state} = Cadence.Semantics.process(%State{}, [alpha, beta], plan)
 
     assert Enum.map(first.parameter_updates, &{&1.metadata.spacecraft_id, &1.value}) == [
              {"alpha", 10},
@@ -188,7 +183,7 @@ defmodule Cadence.SemanticRuntimeTest do
            ]
 
     assert {:ok, second, _state} =
-             Cadence.SemanticRuntime.process(
+             Cadence.Semantics.process(
                state,
                [scoped_update("alpha:2", 13, DateTime.add(at, 1), "alpha")],
                plan
@@ -220,7 +215,7 @@ defmodule Cadence.SemanticRuntimeTest do
     scope = {"mission", "spacecraft"}
 
     assert {:ok, result, state} =
-             Cadence.SemanticRuntime.timer(
+             Cadence.Semantics.timer(
                %State{},
                scope,
                "algorithm:heartbeat",
@@ -263,11 +258,11 @@ defmodule Cadence.SemanticRuntimeTest do
 
     at = ~U[2026-11-17 01:00:00.000000Z]
     older = framed(%{update("a-other", 1, at) | parameter_id: "parameter:other"}, 14, at)
-    {:ok, _result, state} = Cadence.SemanticRuntime.process(%State{}, [older], plan)
+    {:ok, _result, state} = Cadence.Semantics.process(%State{}, [older], plan)
 
     later = DateTime.add(at, 1, :second)
     trigger = framed(update("raw:2", 2, later), 28, later)
-    {:ok, result, _state} = Cadence.SemanticRuntime.process(state, [trigger], plan)
+    {:ok, result, _state} = Cadence.Semantics.process(state, [trigger], plan)
 
     assert [sum] = Enum.filter(result.parameter_updates, &(&1.parameter_id == "parameter:sum"))
     assert sum.metadata.effect_source == trigger.metadata.effect_source
@@ -291,7 +286,7 @@ defmodule Cadence.SemanticRuntimeTest do
     }
 
     {:ok, %{parameter_updates: [tick]}, _state} =
-      Cadence.SemanticRuntime.timer(
+      Cadence.Semantics.timer(
         %State{},
         {"mission", "sc"},
         "algorithm:heartbeat",
@@ -332,7 +327,7 @@ defmodule Cadence.SemanticRuntimeTest do
         | metadata: %{evidence_id: evidence_id, packet_id: "packet-1"}
       }
 
-      {:ok, result, _state} = Cadence.SemanticRuntime.process(%State{}, [input], plan)
+      {:ok, result, _state} = Cadence.Semantics.process(%State{}, [input], plan)
 
       for %{parameter_id: "parameter:double"} = output <- result.parameter_updates,
           do: output.update_id

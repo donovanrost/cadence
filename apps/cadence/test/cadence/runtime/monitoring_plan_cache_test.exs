@@ -8,8 +8,8 @@ defmodule Cadence.Runtime.MonitoringPlanCacheTest do
 
   alias Cadence.Catalog.MissionModel.{Expression, RuntimePlan}
   alias Cadence.Runtime.{MonitoringPlanCache, ProcessNamespace}
-  alias Cadence.SemanticRuntime
-  alias Cadence.SemanticRuntime.{PlanDecoder, PlanIndex, State, Update}
+  alias Cadence.Semantics
+  alias Cadence.Semantics.{PlanDecoder, PlanIndex, State, Update}
 
   setup do
     base = Module.concat(__MODULE__, "Ns#{System.unique_integer([:positive])}")
@@ -265,7 +265,7 @@ defmodule Cadence.Runtime.MonitoringPlanCacheTest do
     ]
 
     run = fn plan ->
-      {:ok, result, state} = SemanticRuntime.process(%State{}, updates, plan)
+      {:ok, result, state} = Semantics.process(%State{}, updates, plan)
       {result, state}
     end
 
@@ -279,7 +279,7 @@ defmodule Cadence.Runtime.MonitoringPlanCacheTest do
     # A timer by algorithm id agrees too.
     timer = fn plan ->
       {:ok, state} = {:ok, elem(run.(plan), 1)}
-      SemanticRuntime.timer(state, "algorithm:1", DateTime.add(at, 10), plan)
+      Semantics.timer(state, "algorithm:1", DateTime.add(at, 10), plan)
     end
 
     assert timer.(cached) == timer.(decoded)

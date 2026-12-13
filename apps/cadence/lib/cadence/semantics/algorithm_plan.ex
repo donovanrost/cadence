@@ -1,4 +1,4 @@
-defmodule Cadence.SemanticRuntime.AlgorithmPlan do
+defmodule Cadence.Semantics.AlgorithmPlan do
   @moduledoc "Executable safe-core algorithm definition."
 
   alias Cadence.Catalog.MissionModel.Expression

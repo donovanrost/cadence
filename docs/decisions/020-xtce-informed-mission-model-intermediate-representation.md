@@ -352,7 +352,7 @@ activation, and observability workflow. Its saved definitions will become a
 semantic augmentation layer that contributes parameter and algorithm
 declarations to the effective Mission Model.
 
-The current `Cadence.DerivedTelemetry.Definition` API, one-output expression
+The current `Cadence.Semantics.Derived.Definition` API, one-output expression
 shape, evaluator, and persistence schema do not constrain this architecture.
 They are replaced rather than adapted when their product workflow moves to the
 Mission Model.

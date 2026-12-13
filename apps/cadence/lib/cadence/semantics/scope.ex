@@ -1,7 +1,7 @@
-defmodule Cadence.SemanticRuntime.Scope do
+defmodule Cadence.Semantics.Scope do
   @moduledoc "Stable mission and spacecraft key for partition-local semantic state."
 
-  alias Cadence.SemanticRuntime.Update
+  alias Cadence.Semantics.Update
 
   @mission_scope_id "__mission__"
 

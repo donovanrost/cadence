@@ -10,8 +10,8 @@ defmodule Cadence.MissionModels.Comparison do
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo
-  alias Cadence.SemanticRuntime
-  alias Cadence.SemanticRuntime.{PlanDecoder, Result, State, Update}
+  alias Cadence.Semantics
+  alias Cadence.Semantics.{PlanDecoder, Result, State, Update}
 
   @high_risk_kinds [
     :container,
@@ -313,7 +313,7 @@ defmodule Cadence.MissionModels.Comparison do
   defp execute(plans, updates) do
     with :ok <- PlanDecoder.validate(plans),
          {:ok, %Result{} = result, _state} <-
-           SemanticRuntime.process(%State{}, updates, PlanDecoder.decode(plans)) do
+           Semantics.process(%State{}, updates, PlanDecoder.decode(plans)) do
       {:ok, semantic_result_sha256(result)}
     end
   end

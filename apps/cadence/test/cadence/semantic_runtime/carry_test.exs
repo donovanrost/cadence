@@ -6,7 +6,8 @@ defmodule Cadence.SemanticRuntime.CarryTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Catalog.MissionModel.{Compiler, Declaration, Layer}
-  alias Cadence.SemanticRuntime.{AlgorithmPlan, Carry, MonitoringPlan, PlanDecoder, State}
+  alias Cadence.SemanticRuntime.Carry
+  alias Cadence.Semantics.{AlgorithmPlan, MonitoringPlan, PlanDecoder, State}
 
   @scope {"mission", "craft-a"}
   @other_scope {"mission", "craft-b"}

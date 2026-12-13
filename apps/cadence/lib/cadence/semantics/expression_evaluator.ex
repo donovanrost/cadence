@@ -1,4 +1,4 @@
-defmodule Cadence.SemanticRuntime.ExpressionEvaluator do
+defmodule Cadence.Semantics.ExpressionEvaluator do
   @moduledoc "Evaluator for the typed safe-core Mission Model expression AST."
 
   alias Cadence.Catalog.MissionModel.Expression

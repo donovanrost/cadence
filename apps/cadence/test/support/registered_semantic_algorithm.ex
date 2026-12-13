@@ -1,7 +1,7 @@
 defmodule Cadence.Test.RegisteredSemanticAlgorithm do
   @moduledoc false
 
-  @behaviour Cadence.SemanticRuntime.RegisteredImplementation
+  @behaviour Cadence.Semantics.RegisteredImplementation
 
   @impl true
   def evaluate(inputs, state, _context) do

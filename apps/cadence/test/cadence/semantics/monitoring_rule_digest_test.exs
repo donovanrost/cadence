@@ -1,4 +1,4 @@
-defmodule Cadence.SemanticRuntime.MonitoringRuleDigestTest do
+defmodule Cadence.Semantics.MonitoringRuleDigestTest do
   @moduledoc """
   A change of the rules in force resets a policy's persistence counters, keeps an open alarm, and
   says `rule_changed` in the result's metadata (#451 T2, contract 6); a plan with no digest changes
@@ -6,7 +6,7 @@ defmodule Cadence.SemanticRuntime.MonitoringRuleDigestTest do
   """
   use Cadence.UnitCase, async: true
 
-  alias Cadence.SemanticRuntime.{MonitoringEvaluator, MonitoringPlan, Update}
+  alias Cadence.Semantics.{MonitoringEvaluator, MonitoringPlan, Update}
 
   @at ~U[2026-11-28 12:00:00.000000Z]
 

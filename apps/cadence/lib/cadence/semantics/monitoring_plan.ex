@@ -1,4 +1,4 @@
-defmodule Cadence.SemanticRuntime.MonitoringPlan do
+defmodule Cadence.Semantics.MonitoringPlan do
   @moduledoc """
   Executable monitoring policy for one semantic parameter, at one scope.
 

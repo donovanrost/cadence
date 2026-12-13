@@ -11,7 +11,7 @@ defmodule Cadence.FlightEventHookTest do
   alias Cadence.Ingress.RawEvidence
   alias Cadence.Runtime.{MissionRuntimeSpec, Persistence}
   alias Cadence.SemanticObservations
-  alias Cadence.SemanticRuntime.{MonitoringEvaluator, MonitoringPlan, Result, Update}
+  alias Cadence.Semantics.{MonitoringEvaluator, MonitoringPlan, Result, Update}
 
   @org "org-flight-event-hook"
   @mission "mission-flight-event-hook"

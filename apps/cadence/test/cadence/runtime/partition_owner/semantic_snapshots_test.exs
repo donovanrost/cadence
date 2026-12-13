@@ -4,8 +4,9 @@ defmodule Cadence.Runtime.PartitionOwner.SemanticSnapshotsTest do
   alias Cadence.Runtime.PartitionKey
   alias Cadence.Runtime.PartitionOwner.SemanticSnapshots
   alias Cadence.Runtime.SemanticSnapshotNotifier
-  alias Cadence.SemanticRuntime
-  alias Cadence.SemanticRuntime.{PlanDecoder, Snapshot, Store}
+  alias Cadence.SemanticRuntime.{Snapshot, Store}
+  alias Cadence.Semantics
+  alias Cadence.Semantics.PlanDecoder
   alias Cadence.TestSupport.SemanticRuntimeFixture, as: Fixture
 
   @stream "snapshots-stream"
@@ -46,7 +47,7 @@ defmodule Cadence.Runtime.PartitionOwner.SemanticSnapshotsTest do
 
   defp process(state, ctx, n) do
     input = Fixture.update("own:#{n}", ctx.input_id, n, DateTime.add(~U[2026-08-12 12:00:00Z], n))
-    {:ok, _result, next} = SemanticRuntime.process(state.semantic_state, [input], ctx.plan)
+    {:ok, _result, next} = Semantics.process(state.semantic_state, [input], ctx.plan)
     %{state | semantic_state: next}
   end
 

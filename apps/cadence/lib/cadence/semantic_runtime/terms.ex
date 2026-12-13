@@ -7,7 +7,7 @@ defmodule Cadence.SemanticRuntime.Terms do
   which exist only once their modules are loaded. In an interactively loaded VM (dev, tests)
   partition recovery can run before those modules load, and the decode would fail forever,
   because the code that loads them never runs while the partition can't start. So on failure
-  this loads every `Cadence.SemanticRuntime` module and decodes once more, still `:safe`.
+  this loads every `Cadence.Semantics` module and decodes once more, still `:safe`.
   Releases preload all modules, where the retry never triggers.
   """
 
@@ -34,7 +34,7 @@ defmodule Cadence.SemanticRuntime.Terms do
     {:ok, modules} = :application.get_key(:cadence, :modules)
 
     modules
-    |> Enum.filter(&String.starts_with?(Atom.to_string(&1), "Elixir.Cadence.SemanticRuntime."))
+    |> Enum.filter(&String.starts_with?(Atom.to_string(&1), "Elixir.Cadence.Semantics."))
     |> Enum.each(&Code.ensure_loaded/1)
   end
 

@@ -8,7 +8,7 @@ unless System.get_env("CADENCE_CHAOS_LAB") == "true" and
 
 :cadence
 |> Application.spec(:modules)
-|> Enum.filter(&String.starts_with?(Atom.to_string(&1), "Elixir.Cadence.SemanticRuntime"))
+|> Enum.filter(&String.starts_with?(Atom.to_string(&1), "Elixir.Cadence.Semantics"))
 |> Code.ensure_all_loaded()
 
 query =

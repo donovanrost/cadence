@@ -9,7 +9,7 @@ defmodule Cadence.Catalog.XtceAlarmRangesTest do
   alias Cadence.Catalog.Importers.Xtce13
   alias Cadence.Catalog.MissionModel.Compiler
   alias Cadence.Catalog.Source
-  alias Cadence.SemanticRuntime.{MonitoringEvaluator, MonitoringPlan, Update}
+  alias Cadence.Semantics.{MonitoringEvaluator, MonitoringPlan, Update}
 
   defp rules(static_ranges) do
     xml = """

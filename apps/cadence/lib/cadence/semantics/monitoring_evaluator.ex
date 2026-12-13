@@ -1,8 +1,8 @@
-defmodule Cadence.SemanticRuntime.MonitoringEvaluator do
+defmodule Cadence.Semantics.MonitoringEvaluator do
   @moduledoc "Pure monitoring policy evaluation with persistence and conformance counts."
 
   alias Cadence.Catalog.MissionModel.Canonical
-  alias Cadence.SemanticRuntime.{MonitoringPlan, MonitoringResult, Update}
+  alias Cadence.Semantics.{MonitoringPlan, MonitoringResult, Update}
 
   @severity_rank %{normal: 0, watch: 1, warning: 2, distress: 3, critical: 4, severe: 5}
 

@@ -30,7 +30,7 @@ defmodule Cadence.Runtime.MonitoringPlanCache do
   use GenServer
 
   alias Cadence.Runtime.ProcessNamespace
-  alias Cadence.SemanticRuntime.{PlanDecoder, PlanIndex, RegisteredRegistry}
+  alias Cadence.Semantics.{PlanDecoder, PlanIndex, RegisteredRegistry}
 
   @spec child_spec(keyword()) :: Supervisor.child_spec()
   def child_spec(opts) do

@@ -1,4 +1,4 @@
-defmodule Cadence.SemanticRuntime.State do
+defmodule Cadence.Semantics.State do
   @moduledoc """
   Deterministic partition-local state for semantic execution. It is what a semantic snapshot holds
   (DECISIONS #94/#96): latest values, algorithm memory, monitoring state, and the timers' cursors

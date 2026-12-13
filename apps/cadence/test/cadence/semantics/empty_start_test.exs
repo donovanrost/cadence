@@ -1,4 +1,4 @@
-defmodule Cadence.SemanticRuntime.EmptyStartTest do
+defmodule Cadence.Semantics.EmptyStartTest do
   @moduledoc """
   A partition starting from an empty State (every runtime-basis change, director 11-15): seeded
   monitoring priors clear an alarm that cleared while down and don't raise one still active; a
@@ -7,34 +7,34 @@ defmodule Cadence.SemanticRuntime.EmptyStartTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Catalog.MissionModel.Expression
-  alias Cadence.SemanticRuntime
-  alias Cadence.SemanticRuntime.{AlgorithmPlan, MonitoringPlan, Scope, State, Update}
+  alias Cadence.Semantics
+  alias Cadence.Semantics.{AlgorithmPlan, MonitoringPlan, Scope, State, Update}
 
   @at ~U[2026-11-15 12:00:00.000000Z]
 
   describe "seeded monitoring priors" do
     test "an alarm that cleared while down clears on the first normal sample" do
       seeded =
-        SemanticRuntime.seed_monitoring(%State{}, [{Scope.mission(), "monitor:raw", :critical}])
+        Semantics.seed_monitoring(%State{}, [{Scope.mission(), "monitor:raw", :critical}])
 
       assert {:ok, result, _state} =
-               SemanticRuntime.process(seeded, [update("raw:1", 1)], monitoring())
+               Semantics.process(seeded, [update("raw:1", 1)], monitoring())
 
       assert [%{transition: %{from: :critical, to: :normal}}] = result.alarm_transitions
 
       # Unseeded (today's empty start): the prior is :normal, so no clear is ever emitted.
       assert {:ok, unseeded, _state} =
-               SemanticRuntime.process(%State{}, [update("raw:1", 1)], monitoring())
+               Semantics.process(%State{}, [update("raw:1", 1)], monitoring())
 
       assert unseeded.alarm_transitions == []
     end
 
     test "an alarm still active raises nothing new" do
       seeded =
-        SemanticRuntime.seed_monitoring(%State{}, [{Scope.mission(), "monitor:raw", :critical}])
+        Semantics.seed_monitoring(%State{}, [{Scope.mission(), "monitor:raw", :critical}])
 
       assert {:ok, result, _state} =
-               SemanticRuntime.process(seeded, [update("raw:1", 50)], monitoring())
+               Semantics.process(seeded, [update("raw:1", 50)], monitoring())
 
       assert result.alarm_transitions == []
       assert [%{effective_state: :critical}] = result.monitoring_results
@@ -52,7 +52,7 @@ defmodule Cadence.SemanticRuntime.EmptyStartTest do
       state = %State{monitoring_state: %{key => known}}
 
       seeded =
-        SemanticRuntime.seed_monitoring(state, [{Scope.mission(), "monitor:raw", :critical}])
+        Semantics.seed_monitoring(state, [{Scope.mission(), "monitor:raw", :critical}])
 
       assert seeded.monitoring_state[key] == known
     end
@@ -61,7 +61,7 @@ defmodule Cadence.SemanticRuntime.EmptyStartTest do
   describe "missing_input: :bad_quality (the wedge)" do
     test "a missing input skips the algorithm instead of failing the evidence" do
       assert {:ok, result, _state} =
-               SemanticRuntime.process(%State{}, [update("raw:1", 2)], bad_quality_plan())
+               Semantics.process(%State{}, [update("raw:1", 2)], bad_quality_plan())
 
       assert Enum.map(result.parameter_updates, & &1.parameter_id) == ["parameter:raw"]
     end
@@ -69,10 +69,10 @@ defmodule Cadence.SemanticRuntime.EmptyStartTest do
     test "stale inputs are used, and the output is marked bad" do
       %Update{} = raw = update("other:1", 3)
       other = %Update{raw | parameter_id: "parameter:other"}
-      {:ok, _result, state} = SemanticRuntime.process(%State{}, [other], bad_quality_plan())
+      {:ok, _result, state} = Semantics.process(%State{}, [other], bad_quality_plan())
 
       later = update("raw:1", 2, DateTime.add(@at, 1, :second))
-      assert {:ok, result, _state} = SemanticRuntime.process(state, [later], bad_quality_plan())
+      assert {:ok, result, _state} = Semantics.process(state, [later], bad_quality_plan())
 
       assert %Update{value: 5, quality: :bad} = List.last(result.parameter_updates)
     end

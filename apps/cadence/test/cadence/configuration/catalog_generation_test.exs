@@ -24,7 +24,8 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModels.TelemetryProjection
   alias Cadence.Reads.Readiness
-  alias Cadence.Runtime.{MissionCoordinator, MissionModelPlanDecoder, MissionRuntimeSpec}
+  alias Cadence.Runtime.{MissionCoordinator, MissionRuntimeSpec}
+  alias Cadence.Semantics.MissionModelPlanDecoder
   alias Cadence.SourceEndpoints
   alias Cadence.Telemetry.PacketDefinition
 

@@ -1,12 +1,12 @@
-defmodule Cadence.SemanticRuntime.InputOrderTest do
+defmodule Cadence.Semantics.InputOrderTest do
   @moduledoc """
   #451 T4c: a registered algorithm receives its inputs in their declared order, duplicates
   included (#454), through the context's `inputs_in_order`, beside the map by id.
   """
   use ExUnit.Case, async: true
 
-  alias Cadence.SemanticRuntime
-  alias Cadence.SemanticRuntime.{AlgorithmPlan, RegisteredRegistry, State, Update}
+  alias Cadence.Semantics
+  alias Cadence.Semantics.{AlgorithmPlan, RegisteredRegistry, State, Update}
 
   @at ~U[2026-11-28 12:00:00Z]
 
@@ -41,10 +41,10 @@ defmodule Cadence.SemanticRuntime.InputOrderTest do
     plan = %{algorithms: [algorithm], monitoring: []}
 
     {:ok, _result, state} =
-      SemanticRuntime.process(%State{}, [update("parameter:a", 10, @at)], plan)
+      Semantics.process(%State{}, [update("parameter:a", 10, @at)], plan)
 
     {:ok, result, _state} =
-      SemanticRuntime.process(state, [update("parameter:b", 3, DateTime.add(@at, 1))], plan)
+      Semantics.process(state, [update("parameter:b", 3, DateTime.add(@at, 1))], plan)
 
     %Update{value: value} =
       Enum.find(result.parameter_updates, &(&1.parameter_id == "parameter:difference"))

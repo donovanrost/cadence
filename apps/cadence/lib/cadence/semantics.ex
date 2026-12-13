@@ -1,4 +1,4 @@
-defmodule Cadence.SemanticRuntime do
+defmodule Cadence.Semantics do
   @moduledoc """
   Pure ordered parameter, algorithm, and monitoring execution shared by live
   partitions and replay.
@@ -6,7 +6,7 @@ defmodule Cadence.SemanticRuntime do
 
   alias Cadence.Boundary.ContentBasis
 
-  alias Cadence.SemanticRuntime.{
+  alias Cadence.Semantics.{
     AlgorithmPlan,
     ExpressionEvaluator,
     IdBasis,

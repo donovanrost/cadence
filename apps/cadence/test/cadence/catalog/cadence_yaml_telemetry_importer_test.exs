@@ -6,7 +6,7 @@ defmodule Cadence.Catalog.CadenceYamlTelemetryImporterTest do
 
   alias Cadence.Catalog.Artifact
   alias Cadence.MissionModels
-  alias Cadence.Runtime.MissionModelPlanDecoder
+  alias Cadence.Semantics.MissionModelPlanDecoder
   alias Cadence.TestSupport.CatalogTestActor
 
   @organization_id "org-alpha"

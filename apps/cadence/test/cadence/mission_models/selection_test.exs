@@ -9,7 +9,7 @@ defmodule Cadence.MissionModels.SelectionTest do
   alias Cadence.CompositionFixtures
   alias Cadence.MissionModels
   alias Cadence.MissionModels.{Compositions, RevisionRow, Selection}
-  alias Cadence.Runtime.MissionModelPlanDecoder
+  alias Cadence.Semantics.MissionModelPlanDecoder
 
   setup do
     org = "org-selection-#{System.unique_integer([:positive])}"

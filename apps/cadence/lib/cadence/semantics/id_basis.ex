@@ -1,4 +1,4 @@
-defmodule Cadence.SemanticRuntime.IdBasis do
+defmodule Cadence.Semantics.IdBasis do
   @moduledoc """
   The canonical forms the evidence ids hash (#950, #166, #167): the monitoring evaluation id, the
   alarm transition id and the derived `parameter_update` id are each a `ContentBasis.digest/3` of

@@ -1,11 +1,11 @@
-defmodule Cadence.DerivedTelemetry.Definition do
+defmodule Cadence.Semantics.Derived.Definition do
   @moduledoc """
   Mission-scoped governed definition for one derived telemetry point.
   """
 
   alias Cadence.Boundary.Ids
-  alias Cadence.DerivedTelemetry.ExpressionEvaluator
-  alias Cadence.DerivedTelemetry.ExpressionParser
+  alias Cadence.Semantics.Derived.ExpressionEvaluator
+  alias Cadence.Semantics.Derived.ExpressionParser
 
   @type t :: %__MODULE__{
           derived_definition_id: binary(),

@@ -1,4 +1,4 @@
-defmodule Cadence.SemanticRuntime.MonitoringResult do
+defmodule Cadence.Semantics.MonitoringResult do
   @moduledoc "One monitoring evaluation and optional effective-state transition."
 
   @enforce_keys [:policy_id, :parameter_id, :update_id, :evaluated_state, :effective_state]

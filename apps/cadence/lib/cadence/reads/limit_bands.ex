@@ -26,7 +26,7 @@ defmodule Cadence.Reads.LimitBands do
   alias Cadence.Ops.PointCatalog
   alias Cadence.Reads.LimitBands.Bands
   alias Cadence.Reads.RevisionPlans
-  alias Cadence.SemanticRuntime.MonitoringPlan
+  alias Cadence.Semantics.MonitoringPlan
 
   @max_generations 200
   @default_window_s 24 * 3600

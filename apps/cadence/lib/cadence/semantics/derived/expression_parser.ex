@@ -1,4 +1,4 @@
-defmodule Cadence.DerivedTelemetry.ExpressionParser do
+defmodule Cadence.Semantics.Derived.ExpressionParser do
   @moduledoc """
   NimbleParsec-based parser for pure derived telemetry expressions.
   """

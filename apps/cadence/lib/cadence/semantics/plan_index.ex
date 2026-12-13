@@ -1,4 +1,4 @@
-defmodule Cadence.SemanticRuntime.PlanIndex do
+defmodule Cadence.Semantics.PlanIndex do
   @moduledoc """
   What the semantic runtime asks of a compiled plan, by key (#451 T1): the monitoring plans of a
   parameter, the algorithms that read a parameter as an input, the algorithms of an id.
@@ -17,7 +17,7 @@ defmodule Cadence.SemanticRuntime.PlanIndex do
   Every list answers in the plan's own order, so a result does not depend on which form served it.
   """
 
-  alias Cadence.SemanticRuntime.{AlgorithmPlan, MonitoringPlan}
+  alias Cadence.Semantics.{AlgorithmPlan, MonitoringPlan}
 
   @type t :: %__MODULE__{
           monitoring: %{optional(binary()) => [MonitoringPlan.t()]},

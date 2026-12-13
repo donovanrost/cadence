@@ -1,4 +1,4 @@
-defmodule Cadence.Runtime.MissionModelPlanDecoder do
+defmodule Cadence.Semantics.MissionModelPlanDecoder do
   @moduledoc """
   Decodes executable Mission Model target plans at the runtime boundary.
 
@@ -20,7 +20,7 @@ defmodule Cadence.Runtime.MissionModelPlanDecoder do
   }
 
   alias Cadence.Catalog.MissionModel.RuntimePlan
-  alias Cadence.SemanticRuntime.PlanDecoder, as: SemanticPlanDecoder
+  alias Cadence.Semantics.PlanDecoder, as: SemanticPlanDecoder
   alias Cadence.Telemetry.{FieldDefinition, PacketDefinition}
 
   @telemetry_contract "2"

@@ -12,7 +12,7 @@ defmodule CadenceWeb.ControlPlaneMissionDataApiTest do
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Platform.Organizations.Organization
-  alias Cadence.Runtime.MissionModelPlanDecoder
+  alias Cadence.Semantics.MissionModelPlanDecoder
   alias CadenceWeb.TestFixtures
 
   # The dev ingest routes (a person's session, console API; #780) push one packet and one frame

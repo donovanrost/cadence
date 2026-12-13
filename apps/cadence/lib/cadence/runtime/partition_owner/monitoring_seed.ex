@@ -31,8 +31,8 @@ defmodule Cadence.Runtime.PartitionOwner.MonitoringSeed do
   alias Cadence.Platform.Repo
   alias Cadence.Runtime.PartitionKey
   alias Cadence.SemanticObservations.LatestAlarmStateRow
-  alias Cadence.SemanticRuntime
-  alias Cadence.SemanticRuntime.{Scope, State}
+  alias Cadence.Semantics
+  alias Cadence.Semantics.{Scope, State}
 
   @active ~w(watch warning distress critical severe disabled unknown)
 
@@ -52,7 +52,7 @@ defmodule Cadence.Runtime.PartitionOwner.MonitoringSeed do
           "#{PartitionKey.identifier(key)} (#{activation.mission_id})"
       )
 
-      {:ok, SemanticRuntime.seed_monitoring(state, Enum.sort(entries))}
+      {:ok, Semantics.seed_monitoring(state, Enum.sort(entries))}
     else
       {:ok, state}
     end

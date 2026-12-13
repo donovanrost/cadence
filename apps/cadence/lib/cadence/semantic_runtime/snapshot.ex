@@ -23,7 +23,8 @@ defmodule Cadence.SemanticRuntime.Snapshot do
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.Repo
   alias Cadence.Runtime.PartitionKey
-  alias Cadence.SemanticRuntime.{State, Terms}
+  alias Cadence.SemanticRuntime.Terms
+  alias Cadence.Semantics.State
 
   # 4: the state carries `applied_through` (what a replay skips, apart from where the journal
   # resumes). A snapshot of an earlier version is not read: it is discarded like any this version

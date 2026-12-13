@@ -14,14 +14,8 @@ defmodule Cadence.SemanticRuntime.AlarmRules do
   evaluated or replayed under; recovered commits are scoped to its `runtime_basis_sha256`.
   """
 
-  alias Cadence.SemanticRuntime.{
-    AlarmLevel,
-    MonitoringEvaluator,
-    PlanDecoder,
-    PlanIndex,
-    Result,
-    Scope
-  }
+  alias Cadence.SemanticRuntime.AlarmLevel
+  alias Cadence.Semantics.{MonitoringEvaluator, PlanDecoder, PlanIndex, Result, Scope}
 
   @spec for_result(map() | PlanIndex.t(), Result.t() | nil) :: %{
           optional({binary(), binary()}) => map()

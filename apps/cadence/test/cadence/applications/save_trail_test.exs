@@ -9,13 +9,13 @@ defmodule Cadence.Applications.SaveTrailTest do
   import Ecto.Query
 
   alias Cadence.Control.LimitDefinitionKind
-  alias Cadence.DerivedTelemetry.Definition, as: DerivedDefinition
   alias Cadence.Governance
   alias Cadence.Governance.DerivedTelemetryKind
   alias Cadence.Governance.GovernedDerivedTelemetryDefinitionRow, as: DerivedRow
   alias Cadence.Limits
   alias Cadence.Limits.Definition, as: LimitDefinition
   alias Cadence.Limits.GovernedLimitDefinitionRow, as: LimitRow
+  alias Cadence.Semantics.Derived.Definition, as: DerivedDefinition
 
   @org "org-save-trail"
   @mission "mission-save-trail"

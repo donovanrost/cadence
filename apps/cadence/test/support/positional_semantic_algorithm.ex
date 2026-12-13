@@ -3,7 +3,7 @@ defmodule Cadence.Test.PositionalSemanticAlgorithm do
 
   # Order-sensitive on purpose: the first declared input minus the second, plus how many inputs
   # were declared (duplicates included), so a test sees both the order and the duplicates.
-  @behaviour Cadence.SemanticRuntime.RegisteredImplementation
+  @behaviour Cadence.Semantics.RegisteredImplementation
 
   @impl true
   def evaluate(_inputs, state, %{inputs_in_order: [first, second | _rest] = values}) do

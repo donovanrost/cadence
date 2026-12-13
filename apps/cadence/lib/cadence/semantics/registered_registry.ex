@@ -1,7 +1,7 @@
-defmodule Cadence.SemanticRuntime.RegisteredRegistry do
+defmodule Cadence.Semantics.RegisteredRegistry do
   @moduledoc "Runtime-only allowlist for registered semantic algorithms."
 
-  alias Cadence.SemanticRuntime.RegisteredImplementation
+  alias Cadence.Semantics.RegisteredImplementation
 
   @spec bind(map(), map()) :: map()
   def bind(implementation, registry \\ configured()) when is_map(implementation) do

@@ -11,16 +11,10 @@ defmodule Cadence.SemanticRuntime.EffectivePoliciesTest do
 
   alias Cadence.MonitoringPlanFixtures, as: Fixtures
   alias Cadence.Runtime.{MonitoringPlanCache, ProcessNamespace}
-  alias Cadence.SemanticRuntime
+  alias Cadence.Semantics
 
-  alias Cadence.SemanticRuntime.{
-    AlarmRules,
-    MonitoringPlan,
-    PlanDecoder,
-    PlanIndex,
-    State,
-    Update
-  }
+  alias Cadence.SemanticRuntime.AlarmRules
+  alias Cadence.Semantics.{MonitoringPlan, PlanDecoder, PlanIndex, State, Update}
 
   @org "org-effective-policies"
   @parameter "/parameters/temperature"
@@ -165,7 +159,7 @@ defmodule Cadence.SemanticRuntime.EffectivePoliciesTest do
     end
 
     defp run(plan, updates, state \\ %State{}) do
-      {:ok, result, next} = SemanticRuntime.process(state, updates, plan)
+      {:ok, result, next} = Semantics.process(state, updates, plan)
       {result, next}
     end
 

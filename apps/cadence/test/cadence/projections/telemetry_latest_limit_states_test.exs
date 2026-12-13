@@ -8,12 +8,12 @@ defmodule Cadence.Projections.TelemetryLatestLimitStatesTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
-  alias Cadence.DerivedTelemetry.Definition, as: DerivedTelemetryDefinition
   alias Cadence.Ingress.RawEvidence
   alias Cadence.Limits.Definition
   alias Cadence.Limits.Store
   alias Cadence.Limits.Store.LatestStateRow, as: TelemetryLatestLimitStateRow
   alias Cadence.Limits.Store.LimitEventRow, as: TelemetryLimitEventRow
+  alias Cadence.Semantics.Derived.Definition, as: DerivedTelemetryDefinition
   alias Cadence.Telemetry.PacketDefinition
 
   test "rebuilds the latest limit-state projection in an async job" do
