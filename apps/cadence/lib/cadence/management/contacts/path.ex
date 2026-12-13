@@ -4,7 +4,7 @@ defmodule Cadence.Management.Contacts.Path do
   """
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Control.Contacts.KnownAtom
+  alias Cadence.Management.Contacts.KnownAtom
   alias Cadence.Management.Contacts.{ProviderBinding, TransportBinding}
 
   @type direction :: :uplink | :downlink

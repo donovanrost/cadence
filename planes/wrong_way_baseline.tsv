@@ -1,11 +1,4 @@
 # node	kind	source_module	sink_module
-C2	direction	Cadence.Management.Contacts.LinkAssignment	Cadence.Control.Contacts.KnownAtom
-C2	direction	Cadence.Management.Contacts.Path	Cadence.Control.Contacts.KnownAtom
-C2	direction	Cadence.Management.Contacts.PathTemplate	Cadence.Control.Contacts.KnownAtom
-C2	direction	Cadence.Management.Contacts.ProviderBinding	Cadence.Control.Contacts.KnownAtom
-C2	direction	Cadence.Management.Contacts.ProviderProfile	Cadence.Control.Contacts.KnownAtom
-C2	direction	Cadence.Management.Contacts.TransportBinding	Cadence.Control.Contacts.KnownAtom
-C2	direction	Cadence.Management.Contacts.TransportProfile	Cadence.Control.Contacts.KnownAtom
 C5	direction	Cadence.Control.DataSources	Cadence.Projections.DataSources.Health
 C7	direction	Cadence.Control.DataSources.SourceOperations	Cadence.Projections.DataSources.Health
 C7	direction	Cadence.DataSources.ProbeScheduler	Cadence.Control.DataSources

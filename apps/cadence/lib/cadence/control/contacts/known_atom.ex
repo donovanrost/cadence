@@ -1,20 +1,8 @@
 defmodule Cadence.Control.Contacts.KnownAtom do
-  @moduledoc false
-
-  alias Cadence.Capability.Descriptor
-  alias Cadence.Data.Capabilities.Registry, as: CapabilityRegistry
-  alias Cadence.Data.ProviderAdapters.Registry, as: ProviderAdapterRegistry
-
-  @directions %{
-    "uplink" => :uplink,
-    "downlink" => :downlink
-  }
-
-  @selection_roles %{
-    "selected" => :selected,
-    "candidate" => :candidate,
-    "contributing" => :contributing
-  }
+  @moduledoc """
+  Closed vocabularies of the contact records control writes (lifecycle states, intents, action
+  kinds, reservation states): a persisted string becomes its atom, anything else raises.
+  """
 
   @clock_modes %{
     "live" => :live,
@@ -42,16 +30,6 @@ defmodule Cadence.Control.Contacts.KnownAtom do
     "tracking" => :tracking,
     "health_check" => :health_check,
     "maintenance" => :maintenance
-  }
-
-  @versioned_resource_lifecycle_states %{
-    "active" => :active,
-    "deleted" => :deleted
-  }
-
-  @target_scopes %{
-    "path" => :path,
-    "transport" => :transport
   }
 
   @contact_action_kinds %{
@@ -92,12 +70,6 @@ defmodule Cadence.Control.Contacts.KnownAtom do
     "ended" => :ended
   }
 
-  @spec direction!(atom() | binary()) :: :uplink | :downlink
-  def direction!(value), do: normalize_known_atom!(value, @directions, :direction)
-
-  @spec selection_role!(atom() | binary()) :: :selected | :candidate | :contributing
-  def selection_role!(value), do: normalize_known_atom!(value, @selection_roles, :selection_role)
-
   @spec clock_mode!(atom() | binary()) :: :live | :replay
   def clock_mode!(value), do: normalize_known_atom!(value, @clock_modes, :clock_mode)
 
@@ -116,14 +88,6 @@ defmodule Cadence.Control.Contacts.KnownAtom do
   @spec contact_intent!(atom() | binary()) ::
           :telemetry_downlink | :command_window | :tracking | :health_check | :maintenance
   def contact_intent!(value), do: normalize_known_atom!(value, @contact_intents, :contact_intent)
-
-  @spec versioned_resource_lifecycle_state!(atom() | binary()) :: :active | :deleted
-  def versioned_resource_lifecycle_state!(value) do
-    normalize_known_atom!(value, @versioned_resource_lifecycle_states, :lifecycle_state)
-  end
-
-  @spec target_scope!(atom() | binary()) :: :path | :transport
-  def target_scope!(value), do: normalize_known_atom!(value, @target_scopes, :target_scope)
 
   @spec contact_action_kind!(atom() | binary()) ::
           :scheduled_contact_canceled | :realized_contact_ended_early | :contact_window_moved
@@ -157,35 +121,6 @@ defmodule Cadence.Control.Contacts.KnownAtom do
           :pending | :ready | :connected | :flowing | :degraded | :failed | :ended
   def provider_delivery_state!(value) do
     normalize_known_atom!(value, @provider_delivery_states, :delivery_state)
-  end
-
-  @spec provider_adapter_key!(atom() | binary()) :: atom()
-  def provider_adapter_key!(value) do
-    normalize_known_atom!(value, provider_adapter_keys(), :adapter_key)
-  end
-
-  @spec transport_family_key!(atom() | binary()) :: atom()
-  def transport_family_key!(value) do
-    normalize_known_atom!(value, transport_family_keys(), :family_key)
-  end
-
-  defp provider_adapter_keys do
-    ProviderAdapterRegistry.default()
-    |> Map.keys()
-    |> Map.new(fn adapter_key -> {Atom.to_string(adapter_key), adapter_key} end)
-  end
-
-  defp transport_family_keys do
-    CapabilityRegistry.default()
-    |> Enum.reduce(%{}, fn {family_key, family_module}, acc ->
-      case family_module.descriptor() do
-        %Descriptor{kind: :transport_extension} ->
-          Map.put(acc, Atom.to_string(family_key), family_key)
-
-        _other ->
-          acc
-      end
-    end)
   end
 
   defp normalize_known_atom!(value, mapping, field) when is_atom(value) do

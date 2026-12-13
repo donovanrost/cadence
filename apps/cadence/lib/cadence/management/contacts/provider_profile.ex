@@ -4,7 +4,7 @@ defmodule Cadence.Management.Contacts.ProviderProfile do
   """
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Control.Contacts.KnownAtom
+  alias Cadence.Management.Contacts.KnownAtom
 
   @type adapter_key :: atom()
   @type lifecycle_state :: :active | :deleted

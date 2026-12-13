@@ -9,6 +9,8 @@ defmodule Cadence.ExtensionCatalog do
   alias Cadence.Catalog.Registry, as: CatalogImporterRegistry
   alias Cadence.Control.Contacts.ProviderClients.Definition, as: ProviderConnectorDefinition
   alias Cadence.Control.Contacts.ProviderClients.Registry, as: ProviderConnectorRegistry
+  alias Cadence.Data.Capabilities.Registry, as: CapabilityRegistry
+  alias Cadence.Data.ProviderAdapters
   alias Cadence.Management.Applications.ApplicationDefinition
   alias Cadence.Management.Applications.Registry, as: ApplicationRegistry
   alias Cadence.Management.Comms.TransportKind
@@ -361,6 +363,17 @@ defmodule Cadence.ExtensionCatalog do
 
   def fetch_widget_type(_widget_type_id, _version),
     do: {:error, :unknown_widget_type_contribution}
+
+  @doc """
+  The provider-adapter keys a contact profile or binding may name. Management validates a key
+  against this list and never reads the data plane's registry itself.
+  """
+  @spec provider_adapter_keys() :: [atom()]
+  def provider_adapter_keys, do: ProviderAdapters.adapter_keys()
+
+  @doc "The transport-extension family keys a transport profile or binding may name."
+  @spec transport_family_keys() :: [atom()]
+  def transport_family_keys, do: CapabilityRegistry.transport_family_keys()
 
   @configured_adapters Application.compile_env(:cadence, :data_source_adapters, [])
 

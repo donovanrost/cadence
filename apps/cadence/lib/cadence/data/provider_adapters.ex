@@ -18,6 +18,10 @@ defmodule Cadence.Data.ProviderAdapters do
   alias Cadence.Data.ProviderAdapters.TCPSocket
   alias Cadence.Data.Runtime.Cluster
 
+  @doc "The keys of the first-party provider adapters."
+  @spec adapter_keys() :: [atom()]
+  def adapter_keys, do: Map.keys(ProviderRegistry.default())
+
   @spec deliver_uplink(binary(), binary(), binary(), ProviderRequest.t()) ::
           {:ok, map()} | {:error, term()}
   def deliver_uplink(
