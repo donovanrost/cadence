@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ProviderAccounts.RetirementTest do
+defmodule Cadence.Management.ProviderAccountRetirementTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
@@ -11,7 +11,6 @@ defmodule Cadence.Management.ProviderAccounts.RetirementTest do
     Providers
   }
 
-  alias Cadence.Management.ProviderAccounts.{Rename, Retirement}
   alias Cadence.Management.Providers.Contracts.MissionProvider
 
   @org "org-provider-retire"
@@ -84,7 +83,7 @@ defmodule Cadence.Management.ProviderAccounts.RetirementTest do
       )
 
     assert {:error, {:in_use, [%{mission_id: @mission, provider_id: "mission-provider-retire"}]}} =
-             Retirement.retire(ctx.scope, @account, "Contract ended")
+             ProviderAccounts.retire(ctx.scope, @account, "Contract ended")
 
     {:ok, _} = Providers.archive_provider(@org, @mission, provider.provider_id)
 
@@ -93,9 +92,9 @@ defmodule Cadence.Management.ProviderAccounts.RetirementTest do
               lifecycle_state: :archived,
               metadata: %{"retired" => %{"reason" => "Contract ended"}}
             }} =
-             Retirement.retire(ctx.scope, @account, "Contract ended")
+             ProviderAccounts.retire(ctx.scope, @account, "Contract ended")
 
-    assert {:error, :already_retired} = Retirement.retire(ctx.scope, @account)
+    assert {:error, :already_retired} = ProviderAccounts.retire(ctx.scope, @account)
 
     # L13 defect 3: a grant on a retired account says so, not "widens guardrails".
     assert {:error, :provider_account_archived} =
@@ -104,27 +103,27 @@ defmodule Cadence.Management.ProviderAccounts.RetirementTest do
 
   test "only organization admins retire accounts, and unknown accounts are not found", ctx do
     assert {:error, :forbidden} =
-             Retirement.retire(scope(ctx.organization, :member), @account)
+             ProviderAccounts.retire(scope(ctx.organization, :member), @account)
 
     assert {:error, :provider_account_not_found} =
-             Retirement.retire(ctx.scope, "no-such-account")
+             ProviderAccounts.retire(ctx.scope, "no-such-account")
   end
 
   test "an admin renames an account without a new version; bad names and others are refused",
        ctx do
     assert {:ok, %{display_name: "Earendil KSAT", active_version: version}} =
-             Rename.rename(ctx.scope, @account, "  Earendil KSAT  ")
+             ProviderAccounts.rename(ctx.scope, @account, "  Earendil KSAT  ")
 
     assert version == ctx.version.version
 
     assert {:error, :invalid_display_name} =
-             Rename.rename(ctx.scope, @account, " ")
+             ProviderAccounts.rename(ctx.scope, @account, " ")
 
     assert {:error, :provider_account_not_found} =
-             Rename.rename(ctx.scope, "no-such-account", "X")
+             ProviderAccounts.rename(ctx.scope, "no-such-account", "X")
 
     assert {:error, :forbidden} =
-             Rename.rename(scope(ctx.organization, :member), @account, "X")
+             ProviderAccounts.rename(scope(ctx.organization, :member), @account, "X")
   end
 
   defp scope(organization, role) do

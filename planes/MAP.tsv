@@ -825,7 +825,6 @@ apps/cadence/lib/cadence/control/ephemeris.ex	Cadence.Control.Ephemeris	control	
 apps/cadence/lib/cadence/management/providers/contracts/mission_provider.ex	Cadence.Management.Providers.Contracts.MissionProvider	management	management	C4
 apps/cadence/lib/cadence/control/providers/mission_provider_registration.ex	Cadence.Control.Providers.MissionProviderRegistration	control	control	C4
 apps/cadence/lib/cadence/management/providers.ex	Cadence.Management.Providers	management	management	C4
-apps/cadence/lib/cadence/management/providers/archived.ex	Cadence.Management.Providers.Archived	management	management	C4
 apps/cadence/lib/cadence/management/providers/provider_row.ex	Cadence.Management.Providers.ProviderRow	management	management	C4
 apps/cadence/lib/cadence/control/providers/opportunity.ex	Cadence.Control.Providers.Opportunity	control	control	C4
 apps/cadence/lib/cadence/control/pass_prediction/contracts/predicted_pass.ex	Cadence.Control.PassPrediction.Contracts.PredictedPass	control	control	C4
@@ -845,8 +844,6 @@ apps/cadence/lib/cadence/management/provider_account_grants/contracts/provider_a
 apps/cadence/lib/cadence/management/provider_account_grants.ex	Cadence.Management.ProviderAccountGrants	management	management	C4
 apps/cadence/lib/cadence/management/provider_account_grants/grant_row.ex	Cadence.Management.ProviderAccountGrants.GrantRow	management	management	C4
 apps/cadence/lib/cadence/control/providers/provider_account_operations.ex	Cadence.Control.Providers.ProviderAccountOperations	control	control	C4
-apps/cadence/lib/cadence/management/provider_accounts/rename.ex	Cadence.Management.ProviderAccounts.Rename	control	management	C4
-apps/cadence/lib/cadence/management/provider_accounts/retirement.ex	Cadence.Management.ProviderAccounts.Retirement	control	management	C4
 apps/cadence/lib/cadence/management/provider_accounts/contracts/provider_account_version.ex	Cadence.Management.ProviderAccounts.Contracts.ProviderAccountVersion	management	management	C4
 apps/cadence/lib/cadence/management/provider_accounts.ex	Cadence.Management.ProviderAccounts	management	management	C4
 apps/cadence/lib/cadence/management/provider_accounts/account_row.ex	Cadence.Management.ProviderAccounts.AccountRow	management	management	C4

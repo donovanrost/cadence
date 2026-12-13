@@ -1,5 +1,9 @@
 defmodule Cadence.Management.Providers do
-  @moduledoc "Persistence boundary for versioned mission Provider setup."
+  @moduledoc """
+  Management of mission providers: the versioned setup an operator authors (which account and grant a
+  mission uses, its policy and endpoints), the keyed reads of it, archiving, and the operational
+  state a provider check records. Control calls the provider itself (`Cadence.Control.Providers`).
+  """
 
   import Ecto.Query
 
@@ -65,6 +69,39 @@ defmodule Cadence.Management.Providers do
     with {:ok, provider} <- fetch_provider(organization_id, mission_id, provider_id) do
       {:ok, ProviderConfiguration.new(provider)}
     end
+  end
+
+  @doc """
+  The `{provider_id, version}` keys among `keys` whose provider has a NEWER archived version (#985):
+  archiving adds an archived version while transports keep pinning the older active one. One
+  query for the whole batch.
+  """
+  @spec archived_since(binary(), binary(), [{binary(), pos_integer()}]) :: MapSet.t()
+  def archived_since(_organization_id, _mission_id, []), do: MapSet.new()
+
+  def archived_since(organization_id, mission_id, keys) do
+    ids = keys |> Enum.map(&elem(&1, 0)) |> Enum.uniq()
+
+    latest_archived =
+      MissionProviderRow
+      |> where(
+        [row],
+        row.organization_id == ^organization_id and row.mission_id == ^mission_id and
+          row.provider_id in ^ids and row.lifecycle_state == "archived"
+      )
+      |> group_by([row], row.provider_id)
+      |> select([row], {row.provider_id, max(row.version)})
+      |> Repo.all()
+      |> Map.new()
+
+    keys
+    |> Enum.filter(fn {id, version} ->
+      case Map.get(latest_archived, id) do
+        nil -> false
+        archived -> archived > version
+      end
+    end)
+    |> MapSet.new()
   end
 
   @doc """

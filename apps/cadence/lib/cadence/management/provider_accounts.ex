@@ -8,7 +8,7 @@ defmodule Cadence.Management.ProviderAccounts do
   alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.Management.ProviderAccounts.Contracts.{ProviderAccount, ProviderAccountVersion}
-  alias Cadence.Management.{ProviderAudit, ProviderCredentials}
+  alias Cadence.Management.{ProviderAudit, ProviderCredentials, Providers}
   alias Cadence.Management.ProviderAudit.Contracts.ProviderAuditEntry
 
   alias Cadence.Management.ProviderAccounts.AccountRow, as: ProviderAccountRow
@@ -390,5 +390,156 @@ defmodule Cadence.Management.ProviderAccounts do
           merged
       end
     end)
+  end
+
+  @doc """
+  Renames a provider account. The display name is presentation on the account, not part of its
+  versioned connection settings, so renaming writes no new version. It is audited.
+  """
+  @spec rename(Scope.t(), binary(), String.t()) ::
+          {:ok, ProviderAccount.t()}
+          | {:error, :forbidden | :provider_account_not_found | :invalid_display_name}
+  def rename(%Scope{} = scope, provider_account_id, display_name) do
+    with :ok <- authorize_manage(scope),
+         {:ok, name} <- valid_display_name(display_name) do
+      Repo.transaction(fn -> rename_locked(scope, provider_account_id, name) end)
+    end
+  end
+
+  defp rename_locked(scope, provider_account_id, name) do
+    case locked_account(scope.organization_id, provider_account_id) do
+      nil -> Repo.rollback(:provider_account_not_found)
+      row -> write_rename(scope, row, name)
+    end
+  end
+
+  defp write_rename(scope, row, name) do
+    %ProviderAccount{} = account = ProviderAccountRow.to_domain(row)
+    renamed = %ProviderAccount{account | display_name: name}
+
+    audit =
+      ProviderAuditEntry.new(%{
+        organization_id: account.organization_id,
+        provider_account_id: account.provider_account_id,
+        action: "provider_account.renamed",
+        outcome: "succeeded",
+        recorded_at: DateTime.utc_now(),
+        source_document: %{"kind" => "provider_account_registry"},
+        actor_document: Scope.audit_actor(scope),
+        current_document: %{"from" => account.display_name, "to" => name}
+      })
+
+    Multi.new()
+    |> Multi.update(:account, ProviderAccountRow.changeset(row, renamed))
+    |> ProviderAudit.put_entry(:audit_entry, audit)
+    |> Repo.transaction()
+    |> case do
+      {:ok, %{account: persisted}} -> ProviderAccountRow.to_domain(persisted)
+      {:error, _operation, reason, _changes} -> Repo.rollback(reason)
+    end
+  end
+
+  defp valid_display_name(value) when is_binary(value) do
+    case String.trim(value) do
+      trimmed when byte_size(trimmed) in 1..120 -> {:ok, trimmed}
+      _invalid -> {:error, :invalid_display_name}
+    end
+  end
+
+  defp valid_display_name(_value), do: {:error, :invalid_display_name}
+
+  @doc """
+  Retires (archives) an account. Refused with `:in_use` while any active mission provider
+  references it, naming those missions, so an account still serving a mission can't disappear
+  from under it. Retirement is audited; the account's versions and history stay.
+  """
+  @spec retire(Scope.t(), binary(), String.t() | nil) ::
+          {:ok, ProviderAccount.t()}
+          | {:error, :forbidden | :provider_account_not_found | :already_retired}
+          | {:error, {:in_use, [%{mission_id: binary(), provider_id: binary()}]}}
+  def retire(%Scope{} = scope, provider_account_id, reason \\ nil) do
+    with :ok <- authorize_manage(scope) do
+      Repo.transaction(fn -> retire_locked(scope, provider_account_id, reason) end)
+    end
+  end
+
+  defp retire_locked(scope, provider_account_id, reason) do
+    org = scope.organization_id
+
+    with {:ok, row} <- lock_for_retirement(org, provider_account_id),
+         :ok <- active_account(row),
+         [] <- Providers.active_for_account(org, provider_account_id) do
+      archive_account(scope, row, reason)
+    else
+      [_ | _] = users -> Repo.rollback({:in_use, users})
+      {:error, reason} -> Repo.rollback(reason)
+    end
+  end
+
+  defp lock_for_retirement(org, id) do
+    ProviderAccountRow
+    |> where([a], a.organization_id == ^org and a.provider_account_id == ^id)
+    |> lock("FOR UPDATE")
+    |> Repo.one()
+    |> case do
+      nil -> {:error, :provider_account_not_found}
+      row -> {:ok, row}
+    end
+  end
+
+  defp active_account(%{lifecycle_state: "active"}), do: :ok
+  defp active_account(_row), do: {:error, :already_retired}
+
+  defp archive_account(scope, row, reason) do
+    %ProviderAccount{} = account = ProviderAccountRow.to_domain(row)
+    now = DateTime.utc_now()
+
+    retired = %ProviderAccount{
+      account
+      | lifecycle_state: :archived,
+        metadata:
+          Map.put(account.metadata || %{}, "retired", %{
+            "at" => DateTime.to_iso8601(now),
+            "by" => Scope.audit_actor(scope),
+            "reason" => reason
+          })
+    }
+
+    audit =
+      ProviderAuditEntry.new(%{
+        organization_id: account.organization_id,
+        provider_account_id: account.provider_account_id,
+        action: "provider_account.retired",
+        outcome: "succeeded",
+        recorded_at: now,
+        source_document: %{"kind" => "provider_account_registry"},
+        actor_document: Scope.audit_actor(scope),
+        current_document: %{"reason" => reason}
+      })
+
+    Multi.new()
+    |> Multi.update(:account, ProviderAccountRow.changeset(row, retired))
+    |> ProviderAudit.put_entry(:audit_entry, audit)
+    |> Repo.transaction()
+    |> case do
+      {:ok, %{account: persisted}} -> ProviderAccountRow.to_domain(persisted)
+      {:error, _operation, reason, _changes} -> Repo.rollback(reason)
+    end
+  end
+
+  defp authorize_manage(scope) do
+    case Policy.authorize(scope, :manage_provider_accounts, %{
+           organization_id: scope.organization_id
+         }) do
+      :ok -> :ok
+      {:error, _reason} -> {:error, :forbidden}
+    end
+  end
+
+  defp locked_account(org, id) do
+    ProviderAccountRow
+    |> where([a], a.organization_id == ^org and a.provider_account_id == ^id)
+    |> lock("FOR UPDATE")
+    |> Repo.one()
   end
 end

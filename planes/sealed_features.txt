@@ -2,3 +2,14 @@
 # A node that leaves a feature in its final shape adds it here. Z1 widens the rule to every feature.
 Platform.OperationalEvents
 Management.Dashboards
+Management.Providers
+Management.ProviderAccounts
+Management.ProviderAccountGrants
+Management.ProviderCredentials
+Management.ProviderAudit
+Management.ProviderDeliveryCredentials
+Control.ProviderEvents
+Control.ProviderCursors
+Control.PassPrediction
+Control.ElementSets
+Control.Ephemeris

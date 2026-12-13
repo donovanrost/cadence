@@ -14,7 +14,6 @@ defmodule Cadence.Contacts.ProviderScheduling.RoutePins do
   alias Cadence.Contacts.{LinkAssignmentStore, PathTemplateStore, ProfileStore}
   alias Cadence.Management.Comms.TransportStore
   alias Cadence.Management.{ProviderAccountGrants, Providers}
-  alias Cadence.Management.Providers.Archived
   alias Cadence.Management.Providers.Contracts.MissionProvider
 
   @doc "Loads the pins for `rules` (one batch per store, one archived-provider query)."
@@ -46,7 +45,7 @@ defmodule Cadence.Contacts.ProviderScheduling.RoutePins do
     managed = transports |> Map.values() |> Enum.filter(&(&1.origin == :provider_managed))
     keys = Enum.map(managed, &{&1.mission_provider_id, &1.mission_provider_version})
     providers = Providers.fetch_provider_versions(organization_id, mission_id, keys)
-    archived = Archived.archived_since(organization_id, mission_id, keys)
+    archived = Providers.archived_since(organization_id, mission_id, keys)
 
     profiles =
       ProfileStore.fetch_provider_profiles(

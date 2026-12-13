@@ -10,7 +10,6 @@ defmodule Cadence.Contacts.ProviderSchedulingArchivedTest do
   alias Cadence.Contacts.SingleBookings.Search
   alias Cadence.ContactScheduleFixtures
   alias Cadence.Management.Providers
-  alias Cadence.Management.Providers.Archived
   alias Cadence.TestSupport.FakeProviderClient
 
   setup do
@@ -97,9 +96,9 @@ defmodule Cadence.Contacts.ProviderSchedulingArchivedTest do
     key = {c.provider.provider_id, c.provider.version}
     newer = {c.provider.provider_id, c.provider.version + 5}
 
-    assert Archived.archived_since(c.organization_id, c.mission_id, [key, newer]) ==
+    assert Providers.archived_since(c.organization_id, c.mission_id, [key, newer]) ==
              MapSet.new([key])
 
-    assert Archived.archived_since(c.organization_id, c.mission_id, []) == MapSet.new()
+    assert Providers.archived_since(c.organization_id, c.mission_id, []) == MapSet.new()
   end
 end
