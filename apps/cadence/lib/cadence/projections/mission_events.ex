@@ -9,6 +9,7 @@ defmodule Cadence.Projections.MissionEvents do
   alias Ecto.Changeset
 
   alias Cadence.Activations.BindingSetActivation
+  alias Cadence.Activations.Contracts.OperationalEvents, as: ActivationEvents
   alias Cadence.Contacts.{CombinedDownlinkRecord, ContactAction, ContactStore, DownlinkDiagnostic}
   alias Cadence.Limits.Event, as: LimitEvent
   alias Cadence.Limits.Store, as: LimitStore
@@ -119,7 +120,7 @@ defmodule Cadence.Projections.MissionEvents do
   @spec project(BindingSetActivation.t()) :: [Entry.t()]
   def project(%BindingSetActivation{} = activation) do
     activation
-    |> OperationalEvent.from_binding_set_activation()
+    |> ActivationEvents.from_binding_set_activation()
     |> project()
   end
 

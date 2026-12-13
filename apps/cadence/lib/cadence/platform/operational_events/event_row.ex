@@ -6,6 +6,7 @@ defmodule Cadence.Platform.OperationalEvents.EventRow do
   import Ecto.Changeset
 
   alias Cadence.Platform.OperationalEvents.Contracts.Event
+  alias Cadence.Platform.OperationalEvents.Registry
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Persistence.OrganizationScope
 
@@ -80,9 +81,19 @@ defmodule Cadence.Platform.OperationalEvents.EventRow do
     |> validate_required(@required_fields)
   end
 
-  @spec to_domain(struct()) :: Event.t()
-  def to_domain(%__MODULE__{} = row) do
-    Event.new(%{
+  @doc "Decodes rows with one registry snapshot for the whole list."
+  @spec to_domain_all([struct()]) :: [Event.t()]
+  def to_domain_all([]), do: []
+
+  def to_domain_all(rows) when is_list(rows) do
+    snapshot = Registry.snapshot()
+    Enum.map(rows, &to_domain(&1, snapshot))
+  end
+
+  @spec to_domain(struct(), Registry.snapshot() | nil) :: Event.t()
+  def to_domain(%__MODULE__{} = row, snapshot \\ nil) do
+    Event.new(
+      %{
       event_id: row.event_id,
       organization_id: row.organization_id,
       mission_id: row.mission_id,
@@ -100,7 +111,9 @@ defmodule Cadence.Platform.OperationalEvents.EventRow do
       previous: JsonDocument.unwrap_value(row.previous_document),
       current: JsonDocument.unwrap_value(row.current_document),
       metadata: JsonDocument.unwrap_value(row.metadata_document)
-    })
+      },
+      snapshot
+    )
   end
 
   @spec upsert_fields() :: [atom()]

@@ -11,6 +11,7 @@ defmodule Cadence.Replay do
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
+  alias Cadence.Runtime.Contracts.ManagedOperationalEvents, as: ManagedEvents
 
   alias Cadence.Control.Replay.Store.{
     ReplayDispatchDecisionRow,
@@ -374,15 +375,15 @@ defmodule Cadence.Replay do
   defp replay_managed_operational_events(runtime_records, replay_run_id) do
     capability_events =
       runtime_records.capability_records
-      |> Enum.map(&OperationalEvent.from_managed_capability_record(&1, replay_run_id))
+      |> Enum.map(&ManagedEvents.from_managed_capability_record(&1, replay_run_id))
 
     action_events =
       runtime_records.action_requests
-      |> Enum.map(&OperationalEvent.from_managed_action_request(&1, replay_run_id))
+      |> Enum.map(&ManagedEvents.from_managed_action_request(&1, replay_run_id))
 
     timer_events =
       runtime_records.timer_events
-      |> Enum.map(&OperationalEvent.from_managed_timer_event(&1, replay_run_id))
+      |> Enum.map(&ManagedEvents.from_managed_timer_event(&1, replay_run_id))
 
     capability_events ++ action_events ++ timer_events
   end

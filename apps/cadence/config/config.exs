@@ -134,6 +134,23 @@ config :cadence,
     flush_interval_ms: 250,
     flush_count: 250
   ],
+  # The planes' operational event vocabularies (Cadence.Platform.OperationalEvents.Contracts.Vocabulary):
+  # every module that registers event kinds with the store. The store names none of them; this list
+  # is the composition. A test fails when a vocabulary module is missing here.
+  operational_event_vocabularies: [
+    Cadence.Activations.Contracts.OperationalEvents,
+    Cadence.Catalog.Contracts.OperationalEvents,
+    Cadence.Contacts.Contracts.OperationalEvents,
+    Cadence.Dashboards.Contracts.OperationalEvents,
+    Cadence.DataSources.Contracts.OperationalEvents,
+    Cadence.DataSources.Contracts.SourceStateEvents,
+    Cadence.GroundNetworks.Contracts.OperationalEvents,
+    Cadence.Limits.Contracts.OperationalEvents,
+    Cadence.Runtime.Contracts.ManagedOperationalEvents,
+    Cadence.Runtime.Contracts.ObservableOperationalEvents,
+    Cadence.Runtime.Contracts.OperationalEvents,
+    Cadence.Telemetry.Contracts.OperationalEvents
+  ],
   # Retention for the tables nothing else cleans (#694; Cadence.Platform.Persistence.Retention): chunk size,
   # pause, budget and interval are its defaults; the archives follow the observation retention.
   retention: [enabled?: true],

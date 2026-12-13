@@ -1,7 +1,6 @@
 defmodule Cadence.Platform.OperationalEvents.Contracts.Fields do
   @moduledoc false
 
-  alias Cadence.OperationalEvents.Event.Kind
 
   def fetch_required(attrs, key) when is_map(attrs) and is_atom(key) do
     case Map.fetch(attrs, key) do
@@ -66,7 +65,7 @@ defmodule Cadence.Platform.OperationalEvents.Contracts.Fields do
   def known_atom!(value, _known, label),
     do: raise(ArgumentError, "unsupported #{label}: #{inspect(value)}")
 
-  def normalize_event_kind(value), do: Kind.normalize!(value)
+
 
   def normalize_kind(value) when is_atom(value), do: value
   def normalize_kind(value) when is_binary(value), do: String.to_existing_atom(value)
@@ -104,4 +103,17 @@ defmodule Cadence.Platform.OperationalEvents.Contracts.Fields do
     |> Enum.reject(fn {_key, value} -> value in [nil, "", %{}, []] end)
     |> Map.new()
   end
+
+  def replay_actor(replay_run_id) when is_binary(replay_run_id) and replay_run_id != "" do
+    %{kind: :replay, id: replay_run_id}
+  end
+
+  def replay_actor(_replay_run_id), do: %{kind: :system}
+
+  def maybe_put_replay_run_id(map, replay_run_id)
+      when is_map(map) and is_binary(replay_run_id) and replay_run_id != "" do
+    Map.put(map, :replay_run_id, replay_run_id)
+  end
+
+  def maybe_put_replay_run_id(map, _replay_run_id), do: map
 end

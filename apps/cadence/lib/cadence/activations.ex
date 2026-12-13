@@ -20,12 +20,12 @@ defmodule Cadence.Activations do
 
   alias Cadence.Activations.Facts
 
+  alias Cadence.Activations.Contracts.OperationalEvents, as: ActivationEvents
   alias Cadence.Governance
   alias Cadence.Governance.ActivationLocks
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.Missions
   alias Cadence.Platform.OperationalEvents
-  alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
   alias Cadence.Platform.Repo
 
   @doc """
@@ -259,7 +259,7 @@ defmodule Cadence.Activations do
   defp persist_activation_operational_event(repo, %BindingSetActivation{} = activation) do
     OperationalEvents.persist_event(
       repo,
-      OperationalEvent.from_binding_set_activation(activation)
+      ActivationEvents.from_binding_set_activation(activation)
     )
   end
 

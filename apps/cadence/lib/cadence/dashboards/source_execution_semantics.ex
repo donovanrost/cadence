@@ -8,6 +8,7 @@ defmodule Cadence.Dashboards.SourceExecutionSemantics do
   """
 
   alias Cadence.Dashboards.{DashboardResolveResult, PlannedSourceRequest, ResolveWarning}
+  alias Cadence.Dashboards.Contracts.OperationalEvents, as: DashboardEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
 
   @type status ::
@@ -256,7 +257,7 @@ defmodule Cadence.Dashboards.SourceExecutionSemantics do
     metadata = Map.fetch!(outcome, :metadata)
     posture = Map.fetch!(metadata, :capability_posture)
 
-    OperationalEvent.from_source_capability_posture(%{
+    DashboardEvents.from_source_capability_posture(%{
       organization_id: option(opts, :organization_id) || Map.get(metadata, :organization_id),
       mission_id: option(opts, :mission_id) || Map.get(metadata, :mission_id),
       dashboard_id: option(opts, :dashboard_id) || result.dashboard_id,

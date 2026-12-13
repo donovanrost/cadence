@@ -11,6 +11,7 @@ defmodule Cadence.Reads.OperationalEvidence do
   alias Cadence.Projections.MissionEvents, as: MissionEventProjection
   alias Cadence.Reads.DataSources
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
+  alias Cadence.Reads.OperationalIntervals.{BindingSets, CatalogRevisions, Observables, SourceBindings, SourceHealth, Transport}
   alias Cadence.Telemetry.Storage, as: TelemetryStorage
 
   @canonical_mission_timeline_kinds [
@@ -63,8 +64,8 @@ defmodule Cadence.Reads.OperationalEvidence do
   def list_effective_intervals(:binding_set, organization_id, mission_id, opts),
     do:
       effective_intervals(
-        &OperationalEvents.binding_set_intervals/2,
-        &OperationalEvents.binding_set_intervals/3,
+        &BindingSets.binding_set_intervals/2,
+        &BindingSets.binding_set_intervals/3,
         organization_id,
         mission_id,
         opts
@@ -73,8 +74,8 @@ defmodule Cadence.Reads.OperationalEvidence do
   def list_effective_intervals(:application_binding, organization_id, mission_id, opts),
     do:
       effective_intervals(
-        &OperationalEvents.application_binding_intervals/2,
-        &OperationalEvents.application_binding_intervals/3,
+        &BindingSets.application_binding_intervals/2,
+        &BindingSets.application_binding_intervals/3,
         organization_id,
         mission_id,
         opts
@@ -83,8 +84,8 @@ defmodule Cadence.Reads.OperationalEvidence do
   def list_effective_intervals(:catalog_revision, organization_id, mission_id, opts),
     do:
       effective_intervals(
-        &OperationalEvents.catalog_revision_intervals/2,
-        &OperationalEvents.catalog_revision_intervals/3,
+        &CatalogRevisions.catalog_revision_intervals/2,
+        &CatalogRevisions.catalog_revision_intervals/3,
         organization_id,
         mission_id,
         opts
@@ -93,8 +94,8 @@ defmodule Cadence.Reads.OperationalEvidence do
   def list_effective_intervals(:source_binding, organization_id, mission_id, opts),
     do:
       effective_intervals(
-        &OperationalEvents.source_binding_intervals/2,
-        &OperationalEvents.source_binding_intervals/3,
+        &SourceBindings.source_binding_intervals/2,
+        &SourceBindings.source_binding_intervals/3,
         organization_id,
         mission_id,
         opts
@@ -103,8 +104,8 @@ defmodule Cadence.Reads.OperationalEvidence do
   def list_effective_intervals(:source_health, organization_id, mission_id, opts),
     do:
       effective_intervals(
-        &OperationalEvents.source_health_intervals/2,
-        &OperationalEvents.source_health_intervals/3,
+        &SourceHealth.source_health_intervals/2,
+        &SourceHealth.source_health_intervals/3,
         organization_id,
         mission_id,
         opts
@@ -113,8 +114,8 @@ defmodule Cadence.Reads.OperationalEvidence do
   def list_effective_intervals(:transport_execution, organization_id, mission_id, opts),
     do:
       effective_intervals(
-        &OperationalEvents.transport_execution_intervals/2,
-        &OperationalEvents.transport_execution_intervals/3,
+        &Transport.transport_execution_intervals/2,
+        &Transport.transport_execution_intervals/3,
         organization_id,
         mission_id,
         opts
@@ -123,8 +124,8 @@ defmodule Cadence.Reads.OperationalEvidence do
   def list_effective_intervals(:connection_state, organization_id, mission_id, opts),
     do:
       effective_intervals(
-        &OperationalEvents.connection_state_intervals/2,
-        &OperationalEvents.connection_state_intervals/3,
+        &Observables.connection_state_intervals/2,
+        &Observables.connection_state_intervals/3,
         organization_id,
         mission_id,
         opts
@@ -133,8 +134,8 @@ defmodule Cadence.Reads.OperationalEvidence do
   def list_effective_intervals(:operational_observable_state, organization_id, mission_id, opts),
     do:
       effective_intervals(
-        &OperationalEvents.operational_observable_state_intervals/2,
-        &OperationalEvents.operational_observable_state_intervals/3,
+        &Observables.operational_observable_state_intervals/2,
+        &Observables.operational_observable_state_intervals/3,
         organization_id,
         mission_id,
         opts
@@ -143,8 +144,8 @@ defmodule Cadence.Reads.OperationalEvidence do
   def list_effective_intervals(:link_rf_state, organization_id, mission_id, opts),
     do:
       effective_intervals(
-        &OperationalEvents.link_rf_state_intervals/2,
-        &OperationalEvents.link_rf_state_intervals/3,
+        &Observables.link_rf_state_intervals/2,
+        &Observables.link_rf_state_intervals/3,
         organization_id,
         mission_id,
         opts

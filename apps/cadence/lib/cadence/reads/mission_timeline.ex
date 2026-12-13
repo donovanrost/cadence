@@ -202,9 +202,13 @@ defmodule Cadence.Reads.MissionTimeline do
     |> Keyword.put(:order, :desc)
   end
 
+  defp housekeeping_patterns(true), do: MissionEvents.housekeeping_kind_patterns()
+  defp housekeeping_patterns(_keep), do: []
+
   defp operational_read_opts(opts, source_limit) do
     opts
-    |> Keyword.take([:kind, :from_occurred_at, :to_occurred_at, :cursor, :exclude_housekeeping])
+    |> Keyword.take([:kind, :from_occurred_at, :to_occurred_at, :cursor])
+    |> Keyword.put(:exclude_kinds_like, housekeeping_patterns(Keyword.get(opts, :exclude_housekeeping)))
     |> Keyword.put(:category, operational_categories(Keyword.get(opts, :category)))
     |> Keyword.put(:time_axis, :effective)
     |> Keyword.put(:limit, source_limit)

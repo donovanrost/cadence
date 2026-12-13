@@ -4,8 +4,8 @@ defmodule Cadence.ProviderAdapters.TCPSocket.ConnectionStateWriter do
   use GenServer
 
   alias Cadence.Platform.OperationalEvents
-  alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.ProviderAdapters.TCPSocket.ConnectionStateQueue, as: Queue
+  alias Cadence.Runtime.Contracts.ObservableOperationalEvents
 
   @retry_ms 500
   @flush_timeout_ms 5_000
@@ -90,7 +90,7 @@ defmodule Cadence.ProviderAdapters.TCPSocket.ConnectionStateWriter do
 
   defp persist(attrs) do
     case attrs
-         |> Event.from_operational_observable_state_snapshot()
+         |> ObservableOperationalEvents.from_operational_observable_state_snapshot()
          |> OperationalEvents.persist_event() do
       {:ok, _event} -> :ok
       {:error, _reason} -> :error

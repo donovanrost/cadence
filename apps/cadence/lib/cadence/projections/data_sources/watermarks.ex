@@ -12,6 +12,7 @@ defmodule Cadence.Projections.DataSources.Watermarks do
 
   alias Cadence.DataSources.{Facts, SourceWatermarkEvent, SourceWatermarkStatus}
 
+  alias Cadence.DataSources.Contracts.SourceStateEvents
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
@@ -235,7 +236,7 @@ defmodule Cadence.Projections.DataSources.Watermarks do
 
   defp persist_source_watermark_operational_event(%SourceWatermarkEvent{} = event) do
     event
-    |> OperationalEvent.from_source_watermark_event()
+    |> SourceStateEvents.from_source_watermark_event()
     |> then(&OperationalEvents.persist_event(Repo, &1))
   end
 

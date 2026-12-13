@@ -149,6 +149,13 @@ defmodule Cadence.Reads.MissionEvents do
 
   defp maybe_exclude_housekeeping(query, _keep), do: query
 
+  @doc """
+  The SQL `LIKE` patterns of the timeline's housekeeping kinds (`source_*` and `*watermark*`), for a
+  reader that excludes them from another table (`exclude_kinds_like:` of the operational event store).
+  """
+  @spec housekeeping_kind_patterns() :: [binary()]
+  def housekeeping_kind_patterns, do: ["source\\_%", "%watermark%"]
+
   defp maybe_filter_atoms(query, _field, nil), do: query
 
   defp maybe_filter_atoms(query, field, values) do
