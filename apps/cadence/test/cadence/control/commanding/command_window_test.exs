@@ -8,8 +8,8 @@ defmodule Cadence.Control.Commanding.CommandWindowTest do
   import Ecto.Query
 
   alias Cadence.Control.Commanding.CommandWindow
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.ProviderChangeApprovals
-  alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Control.Contacts.UplinkLegs
   alias Cadence.Platform.JsonDocument

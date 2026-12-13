@@ -4,7 +4,8 @@ defmodule Cadence.Control.Contacts.ScidMismatchTest do
 
   import Cadence.ConfigurationFixtures
 
-  alias Cadence.Control.Contacts.{ContactSettlement, ContactStore, RealizedContact, ScidMismatch}
+  alias Cadence.Control.Contacts.{ContactSettlement, ContactStore, ScidMismatch}
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Reads.ScidMismatchAttention
 
   alias Cadence.Platform.OperationalEvents.EventRow

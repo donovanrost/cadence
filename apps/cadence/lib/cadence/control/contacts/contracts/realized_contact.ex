@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.RealizedContact do
+defmodule Cadence.Control.Contacts.Contracts.RealizedContact do
   @moduledoc """
   Mission-scoped realized operational contact definition.
   """

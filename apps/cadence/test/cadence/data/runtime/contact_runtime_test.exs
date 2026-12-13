@@ -6,7 +6,7 @@ defmodule Cadence.Data.Runtime.ContactRuntimeTest do
   import Ecto.Query
 
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.RealizedContact
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
 
   alias Cadence.Data.Contacts.Contracts.{
     CombinedDownlinkRecord,

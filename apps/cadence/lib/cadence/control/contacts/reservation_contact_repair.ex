@@ -20,12 +20,8 @@ defmodule Cadence.Control.Contacts.ReservationContactRepair do
 
   require Logger
 
-  alias Cadence.Control.Contacts.{
-    ContactStore,
-    ProviderReservations,
-    RealizedContact,
-    ScheduledContact
-  }
+  alias Cadence.Control.Contacts.{ContactStore, ProviderReservations}
+  alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
 
   alias Cadence.Control.Contacts
 

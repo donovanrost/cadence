@@ -9,7 +9,14 @@ defmodule Cadence.Control.ActivationExecution do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Control.ActivationExecution.{Approval, Preflight}
-  alias Cadence.Control.ActivationExecution.{Execution, ExecutionLock, ExecutionRow}
+
+  alias Cadence.Control.ActivationExecution.{
+    Execution,
+    ExecutionLock,
+    ExecutionRow,
+    ExecutionView
+  }
+
   alias Cadence.Control.ActivationExecution.Resume
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
@@ -277,6 +284,29 @@ defmodule Cadence.Control.ActivationExecution do
 
   @doc "The deterministic checks both an apply and an approval run: `Cadence.Control.ActivationExecution.Preflight.checks/0`."
   def deterministic_check_list, do: Preflight.checks()
+
+  # The words and rules the console's activation rows and the Now item both tell (ux U41).
+
+  @doc "Whether an execution failed, or stalled with no executor holding its lock."
+  @spec stuck_execution?(map(), DateTime.t()) :: boolean()
+  def stuck_execution?(execution, %DateTime{} = now), do: ExecutionView.stuck?(execution, now)
+
+  @doc "When an execution became a problem: its failure, else its start."
+  @spec execution_since(map()) :: DateTime.t()
+  def execution_since(execution), do: ExecutionView.since(execution)
+
+  @doc "What the approved request activates, for an execution's sentences."
+  @spec describe_activation(binary()) :: map()
+  def describe_activation(request_id), do: ExecutionView.describe(request_id)
+
+  @doc "The sentence for a failed or stalled execution (ux U41)."
+  @spec execution_error_sentence(atom(), binary() | nil, map(), [binary()]) :: binary()
+  def execution_error_sentence(status, code, execution, spacecraft_ids),
+    do: ExecutionView.error_sentence(status, code, execution, spacecraft_ids)
+
+  @doc "Whether a failed apply can be retried: `Cadence.Control.ActivationExecution.Resume.retryable_code?/1`."
+  @spec retryable_error_code?(binary() | nil) :: boolean()
+  def retryable_error_code?(code), do: Resume.retryable_code?(code)
 
   defp executor_actor(opts) do
     Keyword.get(opts, :executor_actor_document, %{

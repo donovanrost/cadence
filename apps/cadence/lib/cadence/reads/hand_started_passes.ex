@@ -15,11 +15,12 @@ defmodule Cadence.Reads.HandStartedPasses do
       never-started sweep (`stopped` with `not_started` metadata; `ends_at` is the close).
   """
 
-  alias Cadence.Control.Contacts.{PassWindows, RealizedContact}
-  alias Cadence.Control.UplinkReadiness.Groups
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Spacecraft
+  alias Cadence.Reads.Contacts.GroupPasses
+  alias Cadence.Reads.Contacts.PassWindows
   alias Cadence.Reads.{ContactStart, PassRow}
 
   @states ~w(defined active stopped completed)
@@ -34,7 +35,7 @@ defmodule Cadence.Reads.HandStartedPasses do
   """
   @spec load(binary(), binary(), DateTime.t(), DateTime.t(), map()) :: {[map()], boolean()}
   def load(org, mission, from, to, filters) do
-    owners = Groups.spacecraft_by_endpoint(org, mission)
+    owners = GroupPasses.spacecraft_by_endpoint(org, mission)
 
     with {:ok, refs} <- endpoint_refs(owners, Map.get(filters, :spacecraft_id)),
          {:ok, states} <- own_states(Map.get(filters, :states)) do
@@ -51,7 +52,7 @@ defmodule Cadence.Reads.HandStartedPasses do
   @doc "The hand-started window filters shared by both aggregates, or nil if no rows can match."
   def count_opts(org, mission, %{hand_started: true} = filters) do
     spacecraft_id = Map.get(filters, :spacecraft_id)
-    owners = if spacecraft_id, do: Groups.spacecraft_by_endpoint(org, mission), else: %{}
+    owners = if spacecraft_id, do: GroupPasses.spacecraft_by_endpoint(org, mission), else: %{}
 
     with {:ok, refs} <- endpoint_refs(owners, spacecraft_id),
          {:ok, states} <- own_states(Map.get(filters, :states)) do
@@ -79,7 +80,7 @@ defmodule Cadence.Reads.HandStartedPasses do
   @doc "One hand-started contact's row."
   @spec row(binary(), binary(), RealizedContact.t()) :: map()
   def row(org, mission, %RealizedContact{} = contact) do
-    [row] = rows(org, mission, [contact], Groups.spacecraft_by_endpoint(org, mission))
+    [row] = rows(org, mission, [contact], GroupPasses.spacecraft_by_endpoint(org, mission))
     row
   end
 

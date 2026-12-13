@@ -8,7 +8,8 @@ defmodule Cadence.Control.Contacts.RealizationFailureTest do
   alias Cadence.Management.Applications.TelemetryDecomFixtures
   alias Cadence.Platform.Repo
 
-  alias Cadence.Control.Contacts.{ContactStore, RealizationFailure, ScheduledContact}
+  alias Cadence.Control.Contacts.{ContactStore, RealizationFailure}
+  alias Cadence.Control.Contacts.Contracts.ScheduledContact
   alias Cadence.Reads.ContactStartAttention
 
   setup do

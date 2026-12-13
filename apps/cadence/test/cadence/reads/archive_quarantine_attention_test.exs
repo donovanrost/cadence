@@ -7,7 +7,7 @@ defmodule Cadence.Reads.ArchiveQuarantineAttentionTest do
 
   alias Cadence.CommandGroupFixtures
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.RealizedContact
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Data.Protocol.{RecordArchive, TransferFrameRecord}
   alias Cadence.Data.Protocol.RecordArchive.FileSystem
   alias Cadence.Data.Protocol.RecordArchive.FileSystem.IdentityRow

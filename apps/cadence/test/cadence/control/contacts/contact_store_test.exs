@@ -1,11 +1,11 @@
 defmodule Cadence.Control.Contacts.ContactStoreTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Control.Contacts.ContactAction
   alias Cadence.Control.Contacts.ContactStore
+  alias Cadence.Control.Contacts.Contracts.ContactAction
   alias Cadence.Control.Contacts.Contracts.Facts, as: ContactFacts
-  alias Cadence.Control.Contacts.RealizedContact
-  alias Cadence.Control.Contacts.ScheduledContact
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Control.Contacts.Contracts.ScheduledContact
   alias Cadence.Management.Contacts.Contracts.Path
   alias Cadence.Platform.EventBus
 

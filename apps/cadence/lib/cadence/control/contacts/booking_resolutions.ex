@@ -28,10 +28,11 @@ defmodule Cadence.Control.Contacts.BookingResolutions do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
+  alias Cadence.Control.Contacts.Contracts.ProviderReservation
+
   alias Cadence.Control.Contacts.{
     LateUplink,
     ProviderBooking,
-    ProviderReservation,
     ProviderReservationReconciler,
     ProviderReservations
   }
@@ -44,6 +45,7 @@ defmodule Cadence.Control.Contacts.BookingResolutions do
   @decisive ~w(confirmed active completed rejected failed canceled)a
   @materialized ~w(confirmed active completed)a
   @dead ~w(rejected failed canceled)a
+  @live_conflicts ~w(open acknowledged)
 
   @doc "The reservation metadata key that marks an operator resolution."
   def marker, do: @marker
@@ -497,6 +499,62 @@ defmodule Cadence.Control.Contacts.BookingResolutions do
 
     changed(row.organization_id, row.mission_id)
   end
+
+  @doc "Acknowledges an open conflict: it stays listed, sorted last, until resolved."
+  @spec acknowledge_conflict(Scope.t(), binary(), binary()) :: {:ok, Row.t()} | {:error, term()}
+  def acknowledge_conflict(%Scope{} = scope, mission, id) do
+    transition(scope, mission, id, ["open"], fn actor ->
+      %{
+        conflict_state: "acknowledged",
+        conflict_acknowledged_at: DateTime.utc_now(),
+        conflict_acknowledged_by: actor
+      }
+    end)
+  end
+
+  @doc "Resolves a conflict by hand (the operator dealt with it); `action` says how."
+  @spec resolve_conflict(Scope.t(), binary(), binary(), String.t()) ::
+          {:ok, Row.t()} | {:error, term()}
+  def resolve_conflict(%Scope{} = scope, mission, id, action)
+      when is_binary(action) and action != "" do
+    transition(scope, mission, id, @live_conflicts, fn actor ->
+      %{
+        conflict_state: "resolved",
+        conflict_resolved_at: DateTime.utc_now(),
+        conflict_resolved_by: actor,
+        conflict_resolution_action: String.slice(action, 0, 200)
+      }
+    end)
+  end
+
+  def resolve_conflict(_scope, _mission, _id, _action),
+    do: {:error, {:invalid, %{action: "is required"}}}
+
+  defp transition(scope, mission, id, from, attrs) do
+    with {:ok, actor} <- conflict_actor(scope, mission),
+         %Row{} = row <-
+           Repo.get_by(Row,
+             organization_id: scope.organization_id,
+             mission_id: mission,
+             booking_resolution_id: id
+           ) || {:error, :attention_item_not_found},
+         true <- row.conflict_state in from || {:error, :attention_item_not_open},
+         {:ok, row} <- row |> Row.state_changeset(attrs.(actor)) |> Repo.update() do
+      changed(row.organization_id, row.mission_id)
+      {:ok, row}
+    end
+  end
+
+  defp conflict_actor(%Scope{user: %{user_id: id, display_name: name}} = scope, mission) do
+    with :ok <-
+           Policy.authorize(scope, :operate_mission, %{
+             organization_id: scope.organization_id,
+             mission_id: mission
+           }),
+         do: {:ok, %{"kind" => "user", "id" => id, "name" => name}}
+  end
+
+  defp conflict_actor(_scope, _mission), do: {:error, :forbidden}
 
   @doc false
   def changed(org, mission) do

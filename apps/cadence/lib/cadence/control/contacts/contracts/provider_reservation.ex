@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.ProviderReservation do
+defmodule Cadence.Control.Contacts.Contracts.ProviderReservation do
   @moduledoc """
   Durable evidence and lifecycle state for one external provider reservation attempt.
 

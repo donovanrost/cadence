@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.PassSecondConnectionsAPITest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.RealizedContact
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.ProviderChangeFixtures
   alias CadenceWeb.TestFixtures
 

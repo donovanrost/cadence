@@ -8,14 +8,14 @@ defmodule Cadence.Control.Contacts.ContactStore do
   alias Ecto.Changeset
   alias Ecto.Multi
 
-  alias Cadence.Control.Contacts.ContactAction
   alias Cadence.Control.Contacts.ContactStore.ContactActionRow
   alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
   alias Cadence.Control.Contacts.ContactStore.ScheduledContactRow
+  alias Cadence.Control.Contacts.Contracts.ContactAction
   alias Cadence.Control.Contacts.Contracts.Facts
   alias Cadence.Control.Contacts.Contracts.OperationalEvents, as: ContactEvents
-  alias Cadence.Control.Contacts.RealizedContact
-  alias Cadence.Control.Contacts.ScheduledContact
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Control.Contacts.Contracts.ScheduledContact
   alias Cadence.Control.Contacts.ScheduledContactRevisions
   alias Cadence.Control.Contacts.Scheduler
   alias Cadence.Control.Contacts.SchedulerReadModel

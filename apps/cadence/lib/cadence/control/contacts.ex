@@ -10,15 +10,33 @@ defmodule Cadence.Control.Contacts do
   alias Cadence.Control.ContactPlanning.{ContactPlanExecutionItem, ContactPlanExecutions}
 
   alias Cadence.Control.Contacts.{
-    ContactAction,
+    BookingResolutions,
     ContactLifecycle,
     ContactRuntimeConfig,
+    ContactSettlement,
     ContactStore,
+    JournalReclaim,
+    ListenerRefusals,
+    OpenContacts,
+    ProviderArchiveReservations,
+    ProviderChangeApprovals,
+    ProviderReservationChanges,
     ProviderReservations,
-    RealizedContact,
-    ScheduledContact,
+    Runtime,
+    ScheduleCommands,
+    ScheduledContactRevisions,
     Scheduler,
-    SchedulerReadModel
+    SchedulerReadModel,
+    ScidMismatch,
+    SingleBookings,
+    UplinkLegs
+  }
+
+  alias Cadence.Control.Contacts.Contracts.{
+    ContactAction,
+    ProviderReservation,
+    RealizedContact,
+    ScheduledContact
   }
 
   alias Cadence.Management.ContactPlanning.{ApprovedPlans, FleetRunLock}
@@ -437,6 +455,143 @@ defmodule Cadence.Control.Contacts do
              is_binary(realized_contact_id) do
     ContactLifecycle.stop_realized(organization_id, mission_id, realized_contact_id)
   end
+
+  # -- What the read side and the console use ----------------------------------------------
+  # One-line forwards: the screens and the attention sources read through these, never through
+  # the modules behind them.
+
+  @doc "One provider reservation inside an organization and mission."
+  @spec fetch_provider_reservation(binary(), binary(), binary()) ::
+          {:ok, ProviderReservation.t()} | {:error, :provider_reservation_not_found}
+  def fetch_provider_reservation(organization_id, mission_id, provider_reservation_id),
+    do: ProviderReservations.fetch(organization_id, mission_id, provider_reservation_id)
+
+  @doc "Approves a provider's change to a booked pass; see `ProviderChangeApprovals.approve/5`."
+  def approve_provider_change(scope, change_id, proposal_hash, reason, opts \\ []),
+    do: ProviderChangeApprovals.approve(scope, change_id, proposal_hash, reason, opts)
+
+  @doc "Rejects a provider's change to a booked pass; see `ProviderChangeApprovals.reject/5`."
+  def reject_provider_change(scope, change_id, proposal_hash, reason, opts \\ []),
+    do: ProviderChangeApprovals.reject(scope, change_id, proposal_hash, reason, opts)
+
+  @doc "Acknowledges a provider's change to a booked pass; see `ProviderChangeApprovals.acknowledge/5`."
+  def acknowledge_provider_change(scope, change_id, proposal_hash, reason, opts \\ []),
+    do: ProviderChangeApprovals.acknowledge(scope, change_id, proposal_hash, reason, opts)
+
+  @doc "The recorded decision on one provider change."
+  def fetch_provider_change_approval(organization_id, provider_reservation_change_id),
+    do: ProviderChangeApprovals.fetch(organization_id, provider_reservation_change_id)
+
+  @doc "Whether a reservation's pass has ended at `now` (the rule that closes its open decisions)."
+  @spec provider_pass_ended?(map(), DateTime.t()) :: boolean()
+  def provider_pass_ended?(reservation, %DateTime{} = now),
+    do: ProviderReservationChanges.pass_ended?(reservation, now)
+
+  @doc "Updates a scheduled contact's lifecycle and metadata; see `ContactStore.update_scheduled_lifecycle/3`."
+  def update_scheduled_contact_lifecycle(scheduled_contact, lifecycle_state, metadata_patch),
+    do:
+      ContactStore.update_scheduled_lifecycle(scheduled_contact, lifecycle_state, metadata_patch)
+
+  @doc "Updates a realized contact's lifecycle and metadata; see `ContactStore.update_realized_lifecycle/3`."
+  def update_realized_contact_lifecycle(realized_contact, lifecycle_state, metadata_patch),
+    do: ContactStore.update_realized_lifecycle(realized_contact, lifecycle_state, metadata_patch)
+
+  @doc "Whether the booking's uplink leg was dropped; see `UplinkLegs.dropped?/1`."
+  @spec uplink_leg_dropped?(ProviderReservation.t()) :: boolean()
+  def uplink_leg_dropped?(%ProviderReservation{} = reservation),
+    do: UplinkLegs.dropped?(reservation)
+
+  @doc "The dropped uplink legs among the reservations; see `UplinkLegs.drops/3`."
+  def uplink_leg_drops(organization_id, mission_id, reservation_ids),
+    do: UplinkLegs.drops(organization_id, mission_id, reservation_ids)
+
+  @doc "The offer keys with a bookable primary uplink; see `UplinkLegs.booking_keys/3`."
+  def uplink_booking_keys(organization_id, mission_id, offer_keys),
+    do: UplinkLegs.booking_keys(organization_id, mission_id, offer_keys)
+
+  @doc "Starts a stopped settlement replay again; see `ContactSettlement.retry/1`."
+  def retry_contact_settlement(%RealizedContact{} = contact), do: ContactSettlement.retry(contact)
+
+  @doc "How long a settled contact's journal stays on disk."
+  @spec journal_retention_ms() :: pos_integer()
+  def journal_retention_ms, do: JournalReclaim.retention_ms()
+
+  @doc "The data paths of a scheduled contact; see `ContactRuntimeConfig.resolve_paths/1`."
+  def resolve_contact_paths(%ScheduledContact{} = scheduled_contact),
+    do: ContactRuntimeConfig.resolve_paths(scheduled_contact)
+
+  @doc "`resolve_contact_paths/1` for many contacts in one read."
+  def resolve_contact_paths_many(contacts), do: ContactRuntimeConfig.resolve_paths_many(contacts)
+
+  @doc "The mission's contacts that are defined or active."
+  @spec list_open_contacts(binary(), binary()) :: [RealizedContact.t()]
+  def list_open_contacts(organization_id, mission_id),
+    do: OpenContacts.list(organization_id, mission_id)
+
+  @doc "Second connections the shared listener refused during a contact; nil when none recorded."
+  @spec second_connections_refused(binary(), binary(), binary()) :: non_neg_integer() | nil
+  def second_connections_refused(organization_id, mission_id, realized_contact_id),
+    do:
+      ListenerRefusals.second_connections_refused(
+        organization_id,
+        mission_id,
+        realized_contact_id
+      )
+
+  @doc "The mission's shared-listener adapters and their refusal windows (live, ux U50)."
+  @spec listener_refusals(binary()) :: [map()]
+  def listener_refusals(mission_id), do: Runtime.listener_refusals(mission_id)
+
+  @doc "A booking command of the pass console (`search`, `reserve`, `cancel`)."
+  def execute_schedule_command(scope, mission_id, action, input),
+    do: ScheduleCommands.execute(scope, mission_id, action, input)
+
+  @doc "Offers for a single booking; see `SingleBookings.search/4`."
+  def search_single_bookings(scope, mission_id, params, opts \\ []),
+    do: SingleBookings.search(scope, mission_id, params, opts)
+
+  @doc "The uplink routes a spacecraft can be booked on; see `SingleBookings.routes/3`."
+  def single_booking_routes(scope, mission_id, spacecraft_id),
+    do: SingleBookings.routes(scope, mission_id, spacecraft_id)
+
+  @doc "Reserves one searched offer; see `SingleBookings.reserve/3`."
+  def reserve_single_booking(scope, mission_id, params),
+    do: SingleBookings.reserve(scope, mission_id, params)
+
+  @doc "Resolves an unconfirmed booking by the operator's word; see `BookingResolutions.resolve/6`."
+  def resolve_booking(scope, mission_id, item_id, action, attrs, opts \\ []),
+    do: BookingResolutions.resolve(scope, mission_id, item_id, action, attrs, opts)
+
+  @doc "Acknowledges an open booking conflict; see `BookingResolutions.acknowledge_conflict/3`."
+  def acknowledge_booking_conflict(scope, mission_id, id),
+    do: BookingResolutions.acknowledge_conflict(scope, mission_id, id)
+
+  @doc "Resolves a booking conflict by hand; see `BookingResolutions.resolve_conflict/4`."
+  def resolve_booking_conflict(scope, mission_id, id, action),
+    do: BookingResolutions.resolve_conflict(scope, mission_id, id, action)
+
+  @doc "A scheduled contact's recorded revisions, oldest first."
+  @spec list_contact_revisions(binary(), binary()) :: [map()]
+  def list_contact_revisions(organization_id, scheduled_contact_id),
+    do: ScheduledContactRevisions.list(organization_id, scheduled_contact_id)
+
+  @doc "A realized contact's frame-SCID mismatch entries; see `ScidMismatch.entries/1`."
+  def scid_mismatch_entries(%RealizedContact{} = contact), do: ScidMismatch.entries(contact)
+
+  @doc "Whether most of the contact's checked frames were refused; see `ScidMismatch.most?/1`."
+  def scid_mismatch_most?(entries), do: ScidMismatch.most?(entries)
+
+  @doc "Providers' abandoned passes after an archive; see `ProviderArchiveReservations.abandoned_groups/3`."
+  def abandoned_provider_groups(organization_id, mission_id, now),
+    do: ProviderArchiveReservations.abandoned_groups(organization_id, mission_id, now)
+
+  @doc "Providers with an abandonment whose window is still open."
+  def abandoned_provider_count(organization_id, mission_id, now),
+    do: ProviderArchiveReservations.abandoned_provider_count(organization_id, mission_id, now)
+
+  @doc "Abandonments whose windows ended within the fade-out period."
+  def expired_provider_abandonments(organization_id, mission_id, since, now),
+    do: ProviderArchiveReservations.expired_abandonments(organization_id, mission_id, since, now)
 
   defp put_organization_scope(%ScheduledContact{} = scheduled_contact, organization_id)
        when is_binary(organization_id) and organization_id != "" do

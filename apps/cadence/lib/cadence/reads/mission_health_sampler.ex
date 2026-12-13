@@ -10,7 +10,7 @@ defmodule Cadence.Reads.MissionHealthSampler do
 
   alias Cadence.Control.Commanding
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.{RealizedContact, ScheduledContact}
+  alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Control.Missions
   alias Cadence.Data.Runtime
   alias Cadence.Data.Telemetry.CurrentValueStore

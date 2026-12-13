@@ -25,27 +25,27 @@ defmodule Cadence.Reads.Attention do
   `:attention_changed` on the mission's read-updates topic.
   """
 
-  alias Cadence.Control.ActivationExecution.ApplyAttention, as: ActivationApply
   alias Cadence.Control.Commanding.Groups.ExpiredGroupAttention, as: ExpiredGroup
-  alias Cadence.Control.Contacts.BookingResolutions.Attention, as: PassResolutions
-  alias Cadence.Control.Contacts.ListenerRefusalAttention, as: ListenerRefusal
-  alias Cadence.Control.UplinkReadiness.Attention, as: UplinkBlocked
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
   alias Cadence.Platform.ReadMemo
+  alias Cadence.Reads.ActivationApplyAttention, as: ActivationApply
   alias Cadence.Reads.ArchiveQuarantineAttention, as: ArchiveQuarantine
   alias Cadence.Reads.ContactSettlementAttention, as: ContactSettlement
   alias Cadence.Reads.ContactStartAttention, as: ContactStart
   alias Cadence.Reads.IngressBackpressureAttention, as: IngressBackpressure
   alias Cadence.Reads.JobOutcomeUnknownAttention, as: JobOutcomeUnknown
+  alias Cadence.Reads.ListenerRefusalAttention, as: ListenerRefusal
   alias Cadence.Reads.MissionRuntimeAttention, as: MissionRuntime
   alias Cadence.Reads.PassReleaseAttention, as: PassRelease
+  alias Cadence.Reads.PassResolutionAttention, as: PassResolutions
   alias Cadence.Reads.PlanCoverageAttention, as: PlanCoverage
   alias Cadence.Reads.ProviderArchiveAttention, as: ProviderArchive
   alias Cadence.Reads.ProviderChangeAttention, as: ProviderChange
   alias Cadence.Reads.ProviderEphemerisAttention, as: ProviderEphemeris
   alias Cadence.Reads.RelayRefusalAttention, as: RelayRefusal
   alias Cadence.Reads.ScidMismatchAttention, as: ScidMismatch
+  alias Cadence.Reads.UplinkBlockedAttention, as: UplinkBlocked
   alias Cadence.Reads.WithdrawnApprovalAttention, as: WithdrawnApproval
 
   @sources [

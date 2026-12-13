@@ -19,7 +19,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Control.Commanding.{CommandQueueEntry, CommandQueueEntryRow}
   alias Cadence.Control.Commanding.CommandRequestRow
-  alias Cadence.Control.Contacts.{RealizedContact, ScheduledContact}
+  alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Control.Missions.Reconciler
   alias Cadence.Data.Limits.Event, as: LimitEvent

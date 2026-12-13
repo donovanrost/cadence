@@ -1,11 +1,11 @@
-defmodule Cadence.Control.Contacts.ContactSummaryTest do
+defmodule Cadence.Reads.Contacts.ProviderReservationsTest do
   use Cadence.DataCase, async: false
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.ProviderChangeFixtures
+  alias Cadence.Reads.Contacts.ProviderReservations
 
   setup do
     c = ProviderChangeFixtures.setup_contact()

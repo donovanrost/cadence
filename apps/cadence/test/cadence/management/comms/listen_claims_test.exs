@@ -12,7 +12,7 @@ defmodule Cadence.Management.Comms.ListenClaimsTest do
   alias Cadence.Management.Comms.Contracts.Transport
   alias Cadence.Management.Comms.{ListenClaims, TransportStore}
 
-  alias Cadence.Control.Contacts.{ContactStartFailure, RealizedContact}
+  alias Cadence.Control.Contacts.Contracts.{ContactStartFailure, RealizedContact}
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding, ProviderProfile}
   alias Cadence.Management.Contacts.ProfileStore
 

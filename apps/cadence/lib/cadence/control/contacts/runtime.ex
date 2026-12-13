@@ -5,12 +5,8 @@ defmodule Cadence.Control.Contacts.Runtime do
   contact's runtime in data.
   """
 
-  alias Cadence.Control.Contacts.{
-    ListenerRefusalAttention,
-    ProviderReservation,
-    ProviderReservations,
-    RealizedContact
-  }
+  alias Cadence.Control.Contacts.Contracts.{ProviderReservation, RealizedContact}
+  alias Cadence.Control.Contacts.{ListenerRefusals, ProviderReservations}
 
   alias Cadence.Control.DeliveryListeners
   alias Cadence.Data.Runtime.Contacts, as: RuntimeContacts
@@ -100,7 +96,7 @@ defmodule Cadence.Control.Contacts.Runtime do
   @spec second_connections_refused(binary(), binary(), binary()) :: non_neg_integer() | nil
   def second_connections_refused(organization_id, mission_id, realized_contact_id),
     do:
-      ListenerRefusalAttention.second_connections_refused(
+      ListenerRefusals.second_connections_refused(
         organization_id,
         mission_id,
         realized_contact_id

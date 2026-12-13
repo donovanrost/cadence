@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.ListenerRefusalAttention do
+defmodule Cadence.Reads.ListenerRefusalAttention do
   @moduledoc """
   The `listener_refusal` source of the mission attention read (DECISIONS #87, ux U50): a shared
   listener refused a connection, or an Own listener refused a second connection on its active
@@ -11,7 +11,7 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttention do
     (`own_quiet_since`); otherwise P2. Not acknowledgeable; no actions;
   - resolved `accepted` when the pass's own connection arrives (live), and `ended` when the
     contact ends with the window open: its settler records the summary in the contact's
-    `metadata["listener_refusal"]` at LOS (`settlement_document/2`), so the resolution and the
+    `metadata["listener_refusal"]` at LOS (`ListenerRefusals.settlement_document/2`), so the resolution and the
     count outlive the adapter.
 
   For shared listeners, `shared_with` names the other registered passes. For an Own listener it
@@ -22,9 +22,9 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttention do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.{ContactStore, RealizedContact}
+  alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
-  alias Cadence.Control.Contacts.Runtime
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Platform.Repo
@@ -39,7 +39,7 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttention do
   @spec items(binary(), binary()) :: [map()]
   def items(org, mission) do
     open =
-      for %{refusals: %{resolved: nil}} = adapter <- Runtime.listener_refusals(mission),
+      for %{refusals: %{resolved: nil}} = adapter <- Contacts.listener_refusals(mission),
           do: adapter
 
     context = context(org, mission, open)
@@ -50,7 +50,7 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttention do
   def resolved_since(org, mission, %DateTime{} = since) do
     accepted =
       for %{refusals: %{resolved: %{at: at} = resolved}} = adapter <-
-            Runtime.listener_refusals(mission),
+            Contacts.listener_refusals(mission),
           DateTime.compare(at, since) != :lt,
           do: {adapter.realized_contact_id, adapter.provider_binding_id, resolved.action, at}
 
@@ -62,63 +62,9 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttention do
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: 0}
   def counts(_org, mission) do
     open =
-      Enum.count(Runtime.listener_refusals(mission), &match?(%{refusals: %{resolved: nil}}, &1))
+      Enum.count(Contacts.listener_refusals(mission), &match?(%{refusals: %{resolved: nil}}, &1))
 
     %{open: open, acknowledged: 0}
-  end
-
-  @doc """
-  The contact's refusals as its settler records them at LOS, `%{provider_binding_id => doc}`
-  (nil when there are no listener records). An open window is resolved `ended` at `now`.
-  """
-  @spec settlement_document([map()], DateTime.t()) :: map() | nil
-  def settlement_document([], _now), do: nil
-
-  def settlement_document(adapters, %DateTime{} = now) do
-    Map.new(adapters, fn adapter ->
-      window = adapter.refusals
-
-      {adapter.provider_binding_id,
-       %{
-         "path_id" => adapter.path_id,
-         "second_connections_refused" => adapter.second_connections_refused,
-         "shared_with" => adapter.shared_with,
-         "refused_count" => window && window.count,
-         "first_at" => window && iso(window.first_at),
-         "last_at" => window && iso(window.last_at),
-         "last" => window && last_document(window.last),
-         "resolution" => window && resolution_document(window.resolved, now)
-       }}
-    end)
-  end
-
-  @doc """
-  Second connections refused for the contact (ux U50 Technical details): the live count while it
-  runs, else what its settler recorded at LOS, else nil (no listener record, or a live count
-  lost to a restart before it settled).
-  """
-  @spec second_connections_refused(binary(), binary(), binary()) :: non_neg_integer() | nil
-  def second_connections_refused(org, mission, realized_contact_id) do
-    case Runtime.listener_refusals(mission, realized_contact_id) do
-      [_ | _] = live ->
-        live |> Enum.map(& &1.second_connections_refused) |> Enum.sum()
-
-      [] ->
-        recorded_second_connections(org, mission, realized_contact_id)
-    end
-  end
-
-  defp recorded_second_connections(org, mission, realized_contact_id) do
-    case ContactStore.fetch_realized(org, mission, realized_contact_id) do
-      {:ok, %RealizedContact{metadata: %{@metadata_key => %{} = by_binding}}} ->
-        by_binding
-        |> Map.values()
-        |> Enum.map(&(&1["second_connections_refused"] || 0))
-        |> Enum.sum()
-
-      _none ->
-        nil
-    end
   end
 
   defp item(adapter, context) do
@@ -198,24 +144,6 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttention do
 
   defp id(contact, binding), do: "#{contact}:#{binding}"
 
-  defp last_document(last) do
-    %{
-      "reason" => last.reason,
-      "scid" => last.scid,
-      "peer" => last.peer,
-      "at" => iso(last.at),
-      "own_quiet_since" => iso(last[:own_quiet_since])
-    }
-  end
-
-  defp resolution_document(nil, now), do: %{"action" => "ended", "at" => iso(now)}
-
-  defp resolution_document(%{action: action, at: at}, _now),
-    do: %{"action" => action, "at" => iso(at)}
-
-  defp iso(nil), do: nil
-  defp iso(%DateTime{} = at), do: DateTime.to_iso8601(at)
-
   # Each contact's record, its booking and its listen profiles' names, looked up once per read.
   defp context(org, mission, adapters) do
     contacts =
@@ -223,7 +151,7 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttention do
       |> Enum.map(& &1.realized_contact_id)
       |> Enum.uniq()
       |> Enum.flat_map(fn id ->
-        case ContactStore.fetch_realized(org, mission, id) do
+        case Contacts.fetch_realized_contact(org, mission, id) do
           {:ok, %RealizedContact{} = contact} -> [{id, contact}]
           _missing -> []
         end

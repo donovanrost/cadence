@@ -11,7 +11,7 @@ defmodule Cadence.Reads.PassReservation do
   Contract: docs/apogee/api/contacts.md § Pass reservation.
   """
 
-  alias Cadence.Control.Contacts.ProviderReservations
+  alias Cadence.Control.Contacts
   alias Cadence.Management.ProviderAudit
 
   @fields ~w(provider_contact_ref opportunity_ref spacecraft_ref ground_station_ref antenna_or_service_pool_ref service_profile_ref delivery_profile_ref starts_at ends_at status pass_phase delivery_state status_reason)
@@ -21,7 +21,7 @@ defmodule Cadence.Reads.PassReservation do
           {:ok, map()} | {:error, :pass_not_found | :invalid_cursor}
   def load(org, mission, pass_id, audit_cursor \\ nil) do
     with {:reservation, {:ok, r}} <-
-           {:reservation, ProviderReservations.fetch(org, mission, pass_id)},
+           {:reservation, Contacts.fetch_provider_reservation(org, mission, pass_id)},
          {:audit, {:ok, audit}} <-
            {:audit,
             ProviderAudit.list_reservation_page(

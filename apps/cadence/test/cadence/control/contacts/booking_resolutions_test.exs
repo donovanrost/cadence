@@ -13,10 +13,10 @@ defmodule Cadence.Control.Contacts.BookingResolutionsTest do
     ScheduledContactRevisions
   }
 
-  alias Cadence.Control.Contacts.BookingResolutions.Attention
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Platform.JsonDocument
   alias Cadence.Reads.Attention, as: AttentionRead
+  alias Cadence.Reads.PassResolutionAttention, as: Attention
 
   setup do
     c = Plan.setup_plan()

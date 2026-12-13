@@ -3,6 +3,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomationTest do
 
   import Ecto.Query
 
+  alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Comms.TransportStore
   alias Cadence.Management.Providers
   alias Cadence.Management.Spacecraft.SpacecraftStore
@@ -23,8 +24,8 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomationTest do
     FleetPlanningPolicies
   }
 
-  alias Cadence.Control.Contacts.{ProviderReservation, ProviderReservations}
-  alias Cadence.Management.ActivationPolicy
+  alias Cadence.Control.Contacts.Contracts.ProviderReservation
+  alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.Management.ContactPlanning.Store.ContactPlanApprovalRow
   alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Management.Spacecraft

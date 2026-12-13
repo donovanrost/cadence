@@ -4,7 +4,7 @@ defmodule CadenceWeb.Console.SpacecraftUplinkAPITest do
 
   alias Cadence.{CommandAuthoringFixtures, CommandGroupFixtures, ExactCommandAuthoringFixtures}
   alias Cadence.Control.Contacts.ContactStore.ScheduledContactRow
-  alias Cadence.Control.Contacts.ScheduledContact
+  alias Cadence.Control.Contacts.Contracts.ScheduledContact
 
   alias Cadence.Control.Commanding.{
     CommandQueueEntryRow,

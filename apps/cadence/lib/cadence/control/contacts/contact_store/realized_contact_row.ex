@@ -5,7 +5,7 @@ defmodule Cadence.Control.Contacts.ContactStore.RealizedContactRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Control.Contacts.RealizedContact
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OrganizationScope
 

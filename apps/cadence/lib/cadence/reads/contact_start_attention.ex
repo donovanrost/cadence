@@ -22,8 +22,9 @@ defmodule Cadence.Reads.ContactStartAttention do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.{ContactStartFailure, ContactStore, RealizedContact}
+  alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
+  alias Cadence.Control.Contacts.Contracts.{ContactStartFailure, RealizedContact}
   alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
@@ -119,7 +120,7 @@ defmodule Cadence.Reads.ContactStartAttention do
              "acknowledged_by" => actor
            }),
          {:ok, updated} <-
-           ContactStore.update_realized_lifecycle(contact, contact.lifecycle_state, %{
+           Contacts.update_realized_contact_lifecycle(contact, contact.lifecycle_state, %{
              "start_failure" => failure
            }) do
       reservations = Passes.reservations(org, mission, [updated])
@@ -164,7 +165,7 @@ defmodule Cadence.Reads.ContactStartAttention do
   defp actor(%Scope{}, _mission), do: {:error, :forbidden}
 
   defp fetch_open(org, mission, id) do
-    case ContactStore.fetch_realized(org, mission, id) do
+    case Contacts.fetch_realized_contact(org, mission, id) do
       {:ok, %RealizedContact{} = contact} ->
         if open?(contact), do: {:ok, contact}, else: missing()
 
@@ -308,7 +309,7 @@ defmodule Cadence.Reads.ContactStartAttention do
   end
 
   defp scheduled_ends_at(%RealizedContact{} = contact) do
-    case ContactStore.fetch_scheduled(contact.mission_id, contact.scheduled_contact_id) do
+    case Contacts.fetch_scheduled_contact(contact.mission_id, contact.scheduled_contact_id) do
       {:ok, scheduled} -> scheduled.ends_at
       _other -> nil
     end

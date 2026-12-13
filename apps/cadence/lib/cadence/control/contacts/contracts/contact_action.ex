@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.ContactAction do
+defmodule Cadence.Control.Contacts.Contracts.ContactAction do
   @moduledoc """
   First-class audit/action record for contact lifecycle changes: operator-driven ones, and a
   provider's window move (`contact_window_moved`, window truth 11-14).

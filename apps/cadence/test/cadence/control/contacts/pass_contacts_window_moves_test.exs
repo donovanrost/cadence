@@ -6,11 +6,8 @@ defmodule Cadence.Control.Contacts.PassContactsWindowMovesTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Control.Contacts.{
-    PassContacts,
-    ScheduledContactRevision,
-    ScheduledContactRevisions
-  }
+  alias Cadence.Control.Contacts.{ScheduledContactRevision, ScheduledContactRevisions}
+  alias Cadence.Reads.Contacts.PassContacts
 
   alias Cadence.Control.Contacts.Store.ScheduledContactRevisionRow
   alias Cadence.ProviderChangeFixtures

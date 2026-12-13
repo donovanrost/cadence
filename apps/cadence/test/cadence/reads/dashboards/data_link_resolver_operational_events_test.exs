@@ -4,7 +4,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverOperationalEventsTest do
   import Cadence.Reads.Dashboards.DataLinkResolverFixtures
 
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.ScheduledContact
+  alias Cadence.Control.Contacts.Contracts.ScheduledContact
   alias Cadence.Data.Runtime.Contracts.ManagedOperationalEvents, as: ManagedEvents
   alias Cadence.Data.Runtime.Contracts.ObservableOperationalEvents
   alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents

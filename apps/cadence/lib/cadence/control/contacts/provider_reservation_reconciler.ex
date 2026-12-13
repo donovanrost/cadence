@@ -10,9 +10,10 @@ defmodule Cadence.Control.Contacts.ProviderReservationReconciler do
 
   require Logger
 
+  alias Cadence.Control.Contacts.Contracts.ProviderReservation
+
   alias Cadence.Control.Contacts.{
     ProviderClients.Registry,
-    ProviderReservation,
     ProviderReservationChanges,
     ProviderReservations,
     ReservationContactRepair

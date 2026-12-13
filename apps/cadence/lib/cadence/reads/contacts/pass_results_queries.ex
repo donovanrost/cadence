@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.PassResults.Queries do
+defmodule Cadence.Reads.Contacts.PassResultsQueries do
   @moduledoc "Span queries over pass results for pass review (S9). Scoped by org and mission."
 
   import Ecto.Query
@@ -131,6 +131,21 @@ defmodule Cadence.Control.Contacts.PassResults.Queries do
       cause: r.cause,
       station: r.ground_station_ref,
       count: count(r.provider_reservation_id)
+    })
+    |> Repo.all()
+  end
+
+  @doc "Per provider: last report time and pending reports, for K3's freshness panel."
+  @spec freshness(String.t(), String.t()) :: [map()]
+  def freshness(organization_id, mission_id) do
+    Row
+    |> where([r], r.organization_id == ^organization_id and r.mission_id == ^mission_id)
+    |> group_by([r], r.provider_id)
+    |> select([r], %{
+      provider_id: r.provider_id,
+      last_report_at: max(r.provider_reported_at),
+      pending_reports: filter(count(r.provider_reservation_id), r.outcome == "pending_report"),
+      oldest_pending_los: filter(min(r.planned_los), r.outcome == "pending_report")
     })
     |> Repo.all()
   end

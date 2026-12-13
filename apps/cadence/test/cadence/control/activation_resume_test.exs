@@ -7,7 +7,7 @@ defmodule Cadence.Control.ActivationResumeTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
-  alias Cadence.Control.ActivationExecution.{ApplyAttention, ExecutionLock, ExecutionRow}
+  alias Cadence.Control.ActivationExecution.{ExecutionLock, ExecutionRow}
   alias Cadence.Control.ActivationGenerations.Receipts
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.ActivationPolicy
@@ -17,6 +17,7 @@ defmodule Cadence.Control.ActivationResumeTest do
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Platform.Missions
   alias Cadence.Platform.OperationalEvents.EventRow
+  alias Cadence.Reads.ActivationApplyAttention, as: ApplyAttention
 
   @org "org-activation-resume"
   @mid "mission-activation-resume"

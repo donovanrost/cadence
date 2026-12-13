@@ -3,7 +3,7 @@ defmodule Cadence.Control.Contacts.ContactRuntimeConfig do
   Prepares and resolves pinned runtime configuration for scheduled contacts.
   """
 
-  alias Cadence.Control.Contacts.ScheduledContact
+  alias Cadence.Control.Contacts.Contracts.ScheduledContact
   alias Cadence.Control.Contacts.Validation
   alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Management.Contacts.Contracts.LinkAssignment

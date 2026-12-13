@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.UplinkReadinessAPITest do
 
   alias Cadence.{CommandAuthoringFixtures, CommandGroupFixtures, ExactCommandAuthoringFixtures}
   alias Cadence.Control.Contacts.ContactStore.ScheduledContactRow
-  alias Cadence.Control.Contacts.ScheduledContact
+  alias Cadence.Control.Contacts.Contracts.ScheduledContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Control.{UplinkQualification, UplinkReadiness}
   alias Cadence.Platform.JsonDocument

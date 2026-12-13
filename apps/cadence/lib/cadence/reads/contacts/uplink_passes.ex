@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.UplinkPasses do
+defmodule Cadence.Reads.Contacts.UplinkPasses do
   @moduledoc """
   A spacecraft's upcoming booked passes that can command (a scheduled contact with a
   `:command_window`, #44/#58), soonest first. The console names the pass a blocked command

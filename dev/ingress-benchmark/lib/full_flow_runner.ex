@@ -5,7 +5,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.RealizedContact
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Runtime, as: ContactsRuntime
   alias Cadence.Data.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
   alias Cadence.Data.Runtime

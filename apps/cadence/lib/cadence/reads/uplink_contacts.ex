@@ -14,17 +14,18 @@ defmodule Cadence.Reads.UplinkContacts do
   """
 
   alias Cadence.Control.Commanding.Groups.Waiting
-  alias Cadence.Control.Contacts.{OpenContacts, RealizedContact}
-  alias Cadence.Control.UplinkReadiness.Groups
+  alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Spacecraft
+  alias Cadence.Reads.Contacts.GroupPasses
   alias Cadence.Reads.ContactStart
 
   @spec load(binary(), binary(), [binary()]) :: map()
   def load(org, mission, spacecraft_ids) do
     wanted = MapSet.new(spacecraft_ids)
-    owners = Groups.spacecraft_by_endpoint(org, mission)
-    open = OpenContacts.list(org, mission)
+    owners = GroupPasses.spacecraft_by_endpoint(org, mission)
+    open = Contacts.list_open_contacts(org, mission)
     refs = for {ref, id} <- owners, MapSet.member?(wanted, id), do: ref
 
     by_scheduled =

@@ -10,8 +10,9 @@ defmodule Cadence.Reads.ContactStartAttention.Unrealized do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.{ContactStartFailure, ContactStore, ScheduledContact}
+  alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.ContactStore.ScheduledContactRow
+  alias Cadence.Control.Contacts.Contracts.{ContactStartFailure, ScheduledContact}
   alias Cadence.Platform.Repo
   alias Cadence.Reads.ContactStartAttention.Passes
 
@@ -61,7 +62,7 @@ defmodule Cadence.Reads.ContactStartAttention.Unrealized do
              "acknowledged_by" => actor
            }),
          {:ok, updated} <-
-           ContactStore.update_scheduled_lifecycle(contact, contact.lifecycle_state, %{
+           Contacts.update_scheduled_contact_lifecycle(contact, contact.lifecycle_state, %{
              "start_failure" => failure
            }) do
       {:ok,
@@ -79,7 +80,7 @@ defmodule Cadence.Reads.ContactStartAttention.Unrealized do
   end
 
   defp fetch_open(org, mission, id) do
-    case ContactStore.fetch_scheduled(org, mission, id) do
+    case Contacts.fetch_scheduled_contact(org, mission, id) do
       {:ok, %ScheduledContact{} = contact} ->
         if open?(contact), do: {:ok, contact}, else: {:error, :attention_item_not_found}
 

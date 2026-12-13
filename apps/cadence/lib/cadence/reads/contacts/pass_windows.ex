@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.PassWindows do
+defmodule Cadence.Reads.Contacts.PassWindows do
   @moduledoc """
   The window queries behind the console's passes read (ops M7, U78 History):
 
@@ -18,7 +18,7 @@ defmodule Cadence.Control.Contacts.PassWindows do
   import Ecto.Query
 
   alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
-  alias Cadence.Control.Contacts.{ProviderReservation, RealizedContact}
+  alias Cadence.Control.Contacts.Contracts.{ProviderReservation, RealizedContact}
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Platform.Repo
 

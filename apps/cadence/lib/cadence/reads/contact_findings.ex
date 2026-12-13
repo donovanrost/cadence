@@ -15,10 +15,10 @@ defmodule Cadence.Reads.ContactFindings do
   console offers "Open in Plan".
   """
 
-  alias Cadence.Control.Contacts.FindingWindows
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Spacecraft
+  alias Cadence.Reads.Contacts.FindingWindows
   alias Cadence.Reads.WindowCursor
 
   @default_max_gap_s 4 * 3600

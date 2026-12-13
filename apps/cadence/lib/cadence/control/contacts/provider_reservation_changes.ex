@@ -5,11 +5,11 @@ defmodule Cadence.Control.Contacts.ProviderReservationChanges do
 
   require Logger
 
-  alias Cadence.Control.Contacts.ContactAction
   alias Cadence.Control.Contacts.ContactStore
   alias Cadence.Control.Contacts.ContactStore.ScheduledContactRow
+  alias Cadence.Control.Contacts.Contracts.ContactAction
+  alias Cadence.Control.Contacts.Contracts.ProviderReservation
   alias Cadence.Control.Contacts.ProviderChangeApproval
-  alias Cadence.Control.Contacts.ProviderReservation
   alias Cadence.Control.Contacts.ProviderReservationChange
   alias Cadence.Control.Contacts.ScheduledContactRevision
   alias Cadence.Control.Contacts.ScheduledContactRevisions

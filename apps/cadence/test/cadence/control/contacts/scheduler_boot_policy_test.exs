@@ -4,7 +4,7 @@ defmodule Cadence.Control.Contacts.SchedulerBootPolicyTest do
   @moduletag :runtime
 
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.ScheduledContact
+  alias Cadence.Control.Contacts.Contracts.ScheduledContact
   alias Cadence.Control.Contacts.Scheduler
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Control.Missions.MissionRuntime

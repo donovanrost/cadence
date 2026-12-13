@@ -9,7 +9,7 @@ defmodule CadenceWeb.Console.PassHandStartedAPITest do
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.ContactStore
   alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
-  alias Cadence.Control.Contacts.RealizedContact
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures
   alias Cadence.Reads.Passes

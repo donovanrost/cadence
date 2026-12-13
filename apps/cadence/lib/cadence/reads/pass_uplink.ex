@@ -13,13 +13,13 @@ defmodule Cadence.Reads.PassUplink do
   the groups it holds back; none listed means none queued) and `nil` otherwise.
   """
 
-  alias Cadence.Control.Contacts.UplinkLegs
-  alias Cadence.Control.Contacts.UplinkPasses
+  alias Cadence.Control.Contacts
   alias Cadence.Control.UplinkReadiness
-  alias Cadence.Control.UplinkReadiness.Groups
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Reads.{CommandGroups, Passes, UplinkContacts}
+  alias Cadence.Reads.Contacts.GroupPasses
+  alias Cadence.Reads.Contacts.UplinkPasses
 
   @doc """
   Puts `uplink_readiness` on pass rows. `blocked` is the mission's `uplink_blocked` attention
@@ -54,7 +54,7 @@ defmodule Cadence.Reads.PassUplink do
   @spec drops_by_contact(binary(), binary(), [map()]) :: %{binary() => map()}
   def drops_by_contact(org, mission, rows) do
     drops =
-      UplinkLegs.drops(
+      Contacts.uplink_leg_drops(
         org,
         mission,
         rows |> Enum.map(&Map.get(&1, :id)) |> Enum.filter(&is_binary/1) |> Enum.uniq()
@@ -126,7 +126,7 @@ defmodule Cadence.Reads.PassUplink do
 
     count =
       org
-      |> Groups.for_command_groups(mission, group_ids)
+      |> GroupPasses.for_command_groups(mission, group_ids)
       |> Enum.count(fn {_id, %{targets: targets}} ->
         Enum.any?(targets, &(target_pass_id(&1) == contact_id))
       end)
@@ -167,7 +167,7 @@ defmodule Cadence.Reads.PassUplink do
     # view can still hold it until the driver forgets it).
     waiting =
       org
-      |> Groups.for_command_groups(mission, group_ids)
+      |> GroupPasses.for_command_groups(mission, group_ids)
       |> Map.new(fn {id, entry} -> {id, drop_ended(entry, now)} end)
 
     passes = waiting |> Map.values() |> Enum.flat_map(&[&1.contact, &1.next_contact])

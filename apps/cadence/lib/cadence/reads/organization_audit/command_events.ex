@@ -16,10 +16,10 @@ defmodule Cadence.Reads.OrganizationAudit.CommandEvents do
   alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.Groups.AuditRecords
   alias Cadence.Control.Contacts
-  alias Cadence.Control.UplinkReadiness.Groups
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Spacecraft
+  alias Cadence.Reads.Contacts.GroupPasses
   alias Cadence.Reads.OrganizationAudit.CommandLines, as: Lines
 
   @kind "commanding"
@@ -228,7 +228,7 @@ defmodule Cadence.Reads.OrganizationAudit.CommandEvents do
       |> Map.new(&{&1.spacecraft_id, &1.display_name})
 
     org
-    |> Groups.spacecraft_by_endpoint(mission)
+    |> GroupPasses.spacecraft_by_endpoint(mission)
     |> Map.new(fn {ref, id} -> {ref, Map.get(crafts, id)} end)
   end
 

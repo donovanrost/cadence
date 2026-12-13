@@ -1,4 +1,4 @@
-defmodule Cadence.Control.ActivationExecution.ApplyAttention do
+defmodule Cadence.Reads.ActivationApplyAttention do
   @moduledoc """
   The `activation_apply` source of the mission attention read (director, 2026-11-13): an approved
   activation whose apply failed (`apply_failed`) or stalled midway (`apply_stalled`: in progress
@@ -7,14 +7,16 @@ defmodule Cadence.Control.ActivationExecution.ApplyAttention do
 
   Nothing to acknowledge. An item is open until its execution succeeds (resolved, action
   `applied`) or a newer activation of the mission succeeds (action `superseded`);
-  `resolved_by` kind `system`. One item per request, id = the activation request id.
+  `resolved_by` kind `system`. One item per request, id = the activation request id. The words
+  and the stuck rule are control's (`Cadence.Control.ActivationExecution`); the console's
+  activation rows use the same ones.
   """
 
   import Ecto.Query
 
-  alias Cadence.Control.ActivationExecution.{Description, ExecutionLock, ExecutionRow, Resume}
+  alias Cadence.Control.ActivationExecution, as: ControlActivations
+  alias Cadence.Control.ActivationExecution.ExecutionRow
   alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.Management.Spacecraft
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 
@@ -63,12 +65,7 @@ defmodule Cadence.Control.ActivationExecution.ApplyAttention do
     |> Repo.all()
   end
 
-  defp stuck?(%{status: :failed}, _now), do: true
-
-  defp stuck?(%{status: :in_progress} = row, now),
-    do: Resume.stalled?(row.started_at, now) and ExecutionLock.free?(row.activation_request_id)
-
-  defp stuck?(_row, _now), do: false
+  defp stuck?(row, now), do: ControlActivations.stuck_execution?(row, now)
 
   # A newer activation of the mission applied after this one started: this one is moot.
   defp superseded_at(row, executions) do
@@ -99,8 +96,7 @@ defmodule Cadence.Control.ActivationExecution.ApplyAttention do
   defp restarted?(row),
     do: match?(%{"kind" => "user"}, unwrap(row.executor_actor_document))
 
-  defp since(%{status: :failed} = row), do: row.completed_at || row.started_at
-  defp since(row), do: row.started_at
+  defp since(row), do: ControlActivations.execution_since(row)
 
   defp item(row) do
     error = unwrap(row.error_document) || %{}
@@ -116,7 +112,7 @@ defmodule Cadence.Control.ActivationExecution.ApplyAttention do
       error_code: code,
       error: error_sentence(row.status, code, row, ids),
       # Retry apply can succeed; otherwise the next step is a new request (ux U41).
-      retryable: row.status == :in_progress or Resume.retryable_code?(code),
+      retryable: row.status == :in_progress or ControlActivations.retryable_error_code?(code),
       activation_request_id: row.activation_request_id,
       summary: description.summary,
       kind: description.kind,
@@ -145,67 +141,10 @@ defmodule Cadence.Control.ActivationExecution.ApplyAttention do
     end
   end
 
-  @doc """
-  One execution in the console's words, for the L10 activation rows (api): `state`, `since`,
-  `finished_at`, `error_code`, `error` (the same U41 sentence as the item) and `retryable`. A
-  running execution only gets an error and `retryable: true` once it has stalled.
+  defp describe(request_id), do: ControlActivations.describe_activation(request_id)
 
-  `finished_at`: when it succeeded or failed; null while it runs (a resume clears it), so a held
-  apply that resumes later reads its own finish time, not the decision's (ux #227).
-  """
-  @spec execution_view(map(), DateTime.t()) :: map()
-  def execution_view(execution, now \\ DateTime.utc_now()) do
-    error = unwrap(execution.error_document) || %{}
-    code = if execution.status == :failed, do: error["code"]
-    stalled? = execution.status == :in_progress and stuck?(execution, now)
-    shown? = execution.status == :failed or stalled?
-    ids = if shown?, do: describe(execution.activation_request_id).spacecraft_ids, else: []
-
-    %{
-      state: Atom.to_string(execution.status),
-      since: since(execution),
-      finished_at: execution.completed_at,
-      error_code: code,
-      error: if(shown?, do: error_sentence(execution.status, code, execution, ids)),
-      retryable: stalled? or (execution.status == :failed and Resume.retryable_code?(code))
-    }
-  end
-
-  defp describe(request_id) do
-    case ManagementActivations.fetch_approved(request_id) do
-      {:ok, approved} -> Description.describe(approved, ids: true)
-      {:error, _not_approved} -> Description.describe(%{})
-    end
-  end
-
-  # ux U41 (decisions.md): standalone sentences, never the raw reason.
-  defp error_sentence(:in_progress, _code, _row, _ids),
-    do: "Applying didn't finish, and nothing is working on it now."
-
-  defp error_sentence(:failed, "activation_execution_interrupted", _row, _ids),
-    do: "Applying was cut off: Cadence lost its database connection partway."
-
-  defp error_sentence(:failed, "spacecraft_configuration_review_stale", row, ids),
-    do:
-      "#{whose_configuration(row, ids)} changed after it was reviewed, so the reviewed version " <>
-        "can't be applied."
-
-  defp error_sentence(:failed, "approved_activation_content_mismatch", _row, _ids),
-    do: "What would be applied now differs from what was approved, so it wasn't applied."
-
-  defp error_sentence(:failed, "mission_model_revision_not_in_catalog", _row, _ids),
-    do: "The catalog doesn't list the revision this request names, so it can't be applied."
-
-  defp error_sentence(:failed, _code, _row, _ids), do: "Applying failed."
-
-  defp whose_configuration(row, [id]) do
-    case Spacecraft.fetch_spacecraft(row.organization_id, row.mission_id, id) do
-      {:ok, %{display_name: name}} when is_binary(name) -> "#{name}'s configuration"
-      _unknown -> "A spacecraft's configuration"
-    end
-  end
-
-  defp whose_configuration(_row, _several), do: "A spacecraft's configuration"
+  defp error_sentence(status, code, row, ids),
+    do: ControlActivations.execution_error_sentence(status, code, row, ids)
 
   defp unwrap(document), do: JsonDocument.unwrap_value(document)
 end

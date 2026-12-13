@@ -13,7 +13,7 @@ defmodule Cadence.GroupReleaseFixtures do
   alias Cadence.Boundary.Ids
   alias Cadence.CommandMemberFixtures
   alias Cadence.Control.Commanding.Groups.{CommandGroup, GroupStore}
-  alias Cadence.Control.Contacts.{RealizedContact, ScheduledContact}
+  alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
   alias Cadence.Management.SourceEndpoints.SourceEndpoint

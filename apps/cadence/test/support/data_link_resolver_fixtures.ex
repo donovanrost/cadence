@@ -17,7 +17,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverFixtures do
     CapabilityInstance
   }
 
-  alias Cadence.Control.Contacts.RealizedContact
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.Catalog.Contracts.Revision
   alias Cadence.Management.Comms.Contracts.Transport

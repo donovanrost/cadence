@@ -4,7 +4,7 @@ defmodule Cadence.Reads.Dashboards.Sources.OperationalObservablesFixtures do
   import ExUnit.Assertions
 
   alias Cadence.Control.Commanding.CommandQueueEntry
-  alias Cadence.Control.Contacts.{RealizedContact, ScheduledContact}
+  alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Management.Comms.Contracts.Transport
 
   alias Cadence.Reads.Dashboards.{Field, PlannedSourceRequest, ResolvedSourceBinding}

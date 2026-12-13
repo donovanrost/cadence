@@ -14,7 +14,7 @@ defmodule Cadence.Reads.PassReleaseAttention do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.ProviderReservation
+  alias Cadence.Control.Contacts.Contracts.ProviderReservation
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Platform.Repo
 

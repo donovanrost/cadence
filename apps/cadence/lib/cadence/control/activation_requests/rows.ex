@@ -2,12 +2,12 @@ defmodule Cadence.Control.ActivationRequests.Rows do
   @moduledoc """
   Activation request rows for the console (L10, activations.md `<row>`): what it activates
   (`Description`), who asked and when, its state and latest decision, its execution in the console's
-  words (`ApplyAttention.execution_view/2`, the same sentences as the Now item) and whether the viewer
+  words (`ExecutionView.execution_view/2`, the same sentences as the Now item) and whether the viewer
   may decide it. `detail/3` adds server-made facts and the decom comparison report.
   """
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
-  alias Cadence.Control.ActivationExecution.{ApplyAttention, Description}
+  alias Cadence.Control.ActivationExecution.{Description, ExecutionView}
   alias Cadence.Control.ActivationRequests.ConfigurationChanges
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Spacecraft
@@ -122,7 +122,7 @@ defmodule Cadence.Control.ActivationRequests.Rows do
 
   defp execution(request, now) do
     case ControlActivations.fetch_execution(request.activation_request_id) do
-      {:ok, execution} -> ApplyAttention.execution_view(execution, now)
+      {:ok, execution} -> ExecutionView.execution_view(execution, now)
       {:error, _none} -> nil
     end
   end

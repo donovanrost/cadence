@@ -11,13 +11,8 @@ defmodule Cadence.Control.Contacts.LateUplink do
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.ContactStore.ScheduledContactRow
 
-  alias Cadence.Control.Contacts.{
-    ProviderReservation,
-    ScheduledContact,
-    ScheduledContactRevision,
-    ScheduledContactRevisions,
-    UplinkLegs
-  }
+  alias Cadence.Control.Contacts.Contracts.{ProviderReservation, ScheduledContact}
+  alias Cadence.Control.Contacts.{ScheduledContactRevision, ScheduledContactRevisions, UplinkLegs}
 
   alias Cadence.Control.Contacts.Store.ScheduledContactRevisionRow
   alias Cadence.Platform.Repo

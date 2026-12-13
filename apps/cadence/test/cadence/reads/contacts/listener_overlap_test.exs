@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.ListenerOverlapTest do
+defmodule Cadence.Reads.Contacts.ListenerOverlapTest do
   @moduledoc """
   #361 (U58 (b)): which listeners contend, and who loses how many seconds. The runtime's own rule:
   own-socket listen bindings on colliding endpoints, the later start losing until the earlier pass
@@ -6,7 +6,7 @@ defmodule Cadence.Control.Contacts.ListenerOverlapTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cadence.Control.Contacts.ListenerOverlap
+  alias Cadence.Reads.Contacts.ListenerOverlap
 
   @t0 ~U[2026-11-20 00:00:00Z]
 

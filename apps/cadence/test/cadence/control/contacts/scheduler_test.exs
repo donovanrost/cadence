@@ -2,7 +2,7 @@ defmodule Cadence.Control.Contacts.SchedulerTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.{RealizedContact, ScheduledContact}
+  alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Control.Contacts.Scheduler
   alias Cadence.Data.Runtime
   alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}

@@ -9,7 +9,8 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttention do
   and close are operator actions, audited in the item's resolution (actor, time, note).
   """
 
-  alias Cadence.Control.Contacts.{ProviderReservations, ScheduleOperation}
+  alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.ScheduleOperation
   alias Cadence.Management.Providers
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Jobs
@@ -178,7 +179,7 @@ defmodule Cadence.Reads.JobOutcomeUnknownAttention do
   defp schedule_operation(_run_id), do: nil
 
   defp reservation(org, mission, id) when is_binary(id) do
-    case ProviderReservations.fetch(org, mission, id) do
+    case Contacts.fetch_provider_reservation(org, mission, id) do
       {:ok, reservation} -> reservation
       _missing -> nil
     end
