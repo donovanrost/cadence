@@ -18,6 +18,20 @@ defmodule Cadence.Data.ProviderAdapters do
   alias Cadence.Data.ProviderAdapters.TCPSocket
   alias Cadence.Data.Runtime.Cluster
 
+  @doc "The keys of the first-party provider adapters."
+  @spec adapter_keys() :: [atom()]
+  def adapter_keys, do: Map.keys(ProviderRegistry.default())
+
+  @doc """
+  Whether a listen-mode binding on a path of `direction` binds its own socket (a fixed port),
+  as opposed to sharing the mission's profile acceptor.
+  """
+  @spec own_listener?(atom(), map(), :uplink | :downlink) :: boolean()
+  def own_listener?(:tcp_socket, configuration, direction),
+    do: TCPSocket.own_listener?(configuration, direction)
+
+  def own_listener?(_adapter_key, _configuration, _direction), do: false
+
   @spec deliver_uplink(binary(), binary(), binary(), ProviderRequest.t()) ::
           {:ok, map()} | {:error, term()}
   def deliver_uplink(

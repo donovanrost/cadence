@@ -1,6 +1,7 @@
 defmodule CadenceWeb.DashboardExplorationReadTest do
   use CadenceWeb.ConnCase, async: false
-  alias Cadence.Contacts.ScheduledContact
+  alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.ScheduledContact
   alias Cadence.Data.Telemetry.Sample
   alias Cadence.Management.Dashboards.{DocumentCodec, Documents}
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
@@ -474,7 +475,7 @@ defmodule CadenceWeb.DashboardExplorationReadTest do
         ends_at: ~U[2026-09-07 13:00:00Z]
       })
 
-    assert {:ok, contact} = Cadence.Contacts.persist_scheduled_contact(c.org, contact)
+    assert {:ok, contact} = Contacts.persist_scheduled_contact(c.org, contact)
     contact
   end
 

@@ -1,8 +1,1 @@
 # node	kind	source_module	sink_module
-C2	direction	Cadence.Contacts.LinkAssignment	Cadence.Contacts.KnownAtom
-C2	direction	Cadence.Contacts.Path	Cadence.Contacts.KnownAtom
-C2	direction	Cadence.Contacts.PathTemplate	Cadence.Contacts.KnownAtom
-C2	direction	Cadence.Contacts.ProviderBinding	Cadence.Contacts.KnownAtom
-C2	direction	Cadence.Contacts.ProviderProfile	Cadence.Contacts.KnownAtom
-C2	direction	Cadence.Contacts.TransportBinding	Cadence.Contacts.KnownAtom
-C2	direction	Cadence.Contacts.TransportProfile	Cadence.Contacts.KnownAtom

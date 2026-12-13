@@ -13,7 +13,6 @@ defmodule Cadence.Reads.RequirementLabels do
   import Ecto.Query
 
   alias Cadence.Management.ContactPlanning.{ContactRequirements, ContactRequirementTemplates}
-  alias Cadence.Management.Contacts
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Repo
   alias Cadence.Reads.ContactPlanOverview.Demand
@@ -66,7 +65,7 @@ defmodule Cadence.Reads.RequirementLabels do
   end
 
   defp version(org, mission, {id, number}),
-    do: Contacts.fetch_requirement_version(org, mission, id, number)
+    do: ContactRequirements.fetch_version(org, mission, id, number)
 
   # Requirement id => its template's (current) name, for requirements a template generated.
   defp template_names(_org, _mission, []), do: %{}

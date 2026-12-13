@@ -19,9 +19,10 @@ defmodule Cadence.Control.Commanding.CommandWindow do
   through.
   """
 
-  alias Cadence.Contacts
-  alias Cadence.Contacts.{ProviderReservation, RealizedContact}
   alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Control.Contacts.{ProviderReservation, RealizedContact}
+  alias Cadence.Control.Contacts.ProviderReservations
+  alias Cadence.Control.Contacts.UplinkLegs
 
   @type reason :: {:command_window_closed, binary(), :outside_pass | :uplink_leg_dropped}
 
@@ -35,7 +36,7 @@ defmodule Cadence.Control.Commanding.CommandWindow do
   defp within_pass(_org, _mission, %RealizedContact{scheduled_contact_id: nil}, _at), do: :ok
 
   defp within_pass(org, mission, %RealizedContact{} = contact, at) do
-    case Contacts.fetch_scheduled_contact(org, mission, contact.scheduled_contact_id) do
+    case ControlContacts.fetch_scheduled_contact(org, mission, contact.scheduled_contact_id) do
       {:ok, scheduled} ->
         if started?(scheduled.starts_at, at) and not ended?(scheduled.ends_at, at),
           do: :ok,
@@ -59,9 +60,9 @@ defmodule Cadence.Control.Commanding.CommandWindow do
          %RealizedContact{metadata: %{"provider_reservation_id" => id}} = c
        )
        when is_binary(id) do
-    case ControlContacts.fetch_provider_reservation(org, mission, id) do
+    case ProviderReservations.fetch(org, mission, id) do
       {:ok, %ProviderReservation{} = reservation} ->
-        if ControlContacts.uplink_leg_dropped?(reservation),
+        if UplinkLegs.dropped?(reservation),
           do: closed(c, :uplink_leg_dropped),
           else: :ok
 

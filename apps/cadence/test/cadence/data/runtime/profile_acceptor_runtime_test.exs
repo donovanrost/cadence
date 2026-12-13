@@ -8,7 +8,7 @@ defmodule Cadence.Data.Runtime.ProfileAcceptorRuntimeTest do
 
   import Cadence.SharedListenerFixtures
 
-  alias Cadence.Contacts
+  alias Cadence.Control.Contacts
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.ProviderAdapters.TCPSocket
   alias Cadence.Data.Runtime

@@ -13,9 +13,9 @@ defmodule Cadence.Reads.OrganizationAudit.CommandEvents do
   Bounded by the page's `from`/`to` in SQL and capped (`Commanding.Groups.AuditRecords`).
   """
 
-  alias Cadence.Contacts
   alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.Groups.AuditRecords
+  alias Cadence.Control.Contacts
   alias Cadence.Control.UplinkReadiness.Groups
   alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.Spacecraft.SpacecraftStore

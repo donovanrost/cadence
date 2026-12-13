@@ -9,11 +9,12 @@ defmodule Cadence.Management.Comms.UplinkGatewayTest do
     Transport
   }
 
+  alias Cadence.Management.Comms.Transports
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
-  alias Cadence.Contacts.{PathTemplateStore, UplinkLegs}
-  alias Cadence.Management.Comms.Transports
+  alias Cadence.Control.Contacts.UplinkLegs
   alias Cadence.Management.ContactPlanning.Contracts.ContactOpportunitySnapshot
+  alias Cadence.Management.Contacts.PathTemplateStore
   alias Cadence.Management.Providers
   alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Management.Spacecraft

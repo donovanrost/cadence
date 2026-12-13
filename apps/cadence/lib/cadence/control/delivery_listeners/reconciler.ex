@@ -8,7 +8,10 @@ defmodule Cadence.Control.DeliveryListeners.Reconciler do
   of that binding (`ProviderAdapters.update_listener_authorization/7`). A push the adapter already
   holds only renews its lease.
 
-  Triggers: a periodic tick (30 s against the 60 s lease), the credential fact for the binding it
+  Triggers: a periodic tick (30 s against the 60 s lease), a listener adapter announcing it
+  started (`Contracts.ListenerStarted`: a restarted adapter holds only what its spec carried, so
+  the reconciler resolves and pushes for that adapter at once; announcements arriving together are
+  coalesced into one observation), the credential fact for the binding it
   concerns (revocation reaches the adapter in one resolve and one call), and the mission's
   `:configuration_changed` and `:providers_changed` read updates. Every trigger is repaired by the
   next tick, and the process keeps no state worth persisting: a restart re-observes data and
@@ -31,7 +34,7 @@ defmodule Cadence.Control.DeliveryListeners.Reconciler do
   alias Cadence.Control.ProcessNamespace
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.Data.ProviderAdapters
-  alias Cadence.Data.ProviderAdapters.Contracts.UpdateListenerAuthorization
+  alias Cadence.Data.ProviderAdapters.Contracts.{ListenerStarted, UpdateListenerAuthorization}
   alias Cadence.Management.ProviderDeliveryCredentials.Contracts.Facts
   alias Cadence.Platform.ScopedReadUpdates
 
@@ -74,10 +77,13 @@ defmodule Cadence.Control.DeliveryListeners.Reconciler do
 
   @impl true
   def init(opts) do
+    mission_id = Keyword.fetch!(opts, :mission_id)
     :ok = Facts.subscribe(self())
+    :ok = ListenerStarted.subscribe(mission_id, self())
 
     state = %{
-      mission_id: Keyword.fetch!(opts, :mission_id),
+      mission_id: mission_id,
+      started: MapSet.new(),
       runtime_process_namespace:
         Keyword.get_lazy(opts, :runtime_process_namespace, &RuntimeProcessNamespace.default/0),
       tick_ms: Keyword.get(opts, :tick_ms, @default_tick_ms),
@@ -116,11 +122,26 @@ defmodule Cadence.Control.DeliveryListeners.Reconciler do
     {:noreply, reconcile_state(state, {:binding, fact.delivery_binding_id}, causation)}
   end
 
+  def handle_continue(
+        {:fact, %ListenerStarted{mission_id: mission_id, status: status}},
+        %{mission_id: mission_id} = state
+      ) do
+    key = {status.realized_contact_id, status.path_id, status.provider_binding_id}
+
+    if MapSet.size(state.started) == 0, do: send(self(), :reconcile_started)
+    {:noreply, %{state | started: MapSet.put(state.started, key)}}
+  end
+
   def handle_continue({:fact, _other_mission_or_fact}, state), do: {:noreply, state}
 
   @impl true
   def handle_info(:tick, state) do
     {:noreply, state |> reconcile_state(:all, nil) |> schedule_tick()}
+  end
+
+  def handle_info(:reconcile_started, state) do
+    started = state.started
+    {:noreply, reconcile_state(%{state | started: MapSet.new()}, {:started, started}, "started")}
   end
 
   def handle_info({event, _org, mission_id}, %{mission_id: mission_id} = state)
@@ -158,6 +179,13 @@ defmodule Cadence.Control.DeliveryListeners.Reconciler do
   end
 
   defp in_scope?(_status, :all), do: true
+
+  defp in_scope?(status, {:started, keys}),
+    do:
+      MapSet.member?(
+        keys,
+        {status.realized_contact_id, status.path_id, status.provider_binding_id}
+      )
 
   defp in_scope?(status, {:binding, delivery_binding_id}),
     do: status.binding.delivery_binding_id == delivery_binding_id

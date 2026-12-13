@@ -90,7 +90,7 @@ defmodule Cadence.Control.Missions.MissionRuntime do
 
   defp contact_scheduler_child(runtime_opts, process_namespace, mission_id) do
     if Keyword.fetch!(runtime_opts, :start_contact_scheduler?) do
-      {Cadence.Contacts.Scheduler,
+      {Cadence.Control.Contacts.Scheduler,
        runtime_opts
        |> Keyword.fetch!(:contact_scheduler_opts)
        |> Keyword.put(:mission_id, mission_id)

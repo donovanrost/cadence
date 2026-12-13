@@ -36,7 +36,7 @@ but this review treats the code as the source of truth for current adoption.
 
 Cadence currently has several different database access patterns:
 
-- contact lifecycle scheduling uses mission-owned `Cadence.Contacts.Scheduler`
+- contact lifecycle scheduling uses mission-owned `Cadence.Control.Contacts.Scheduler`
   processes under `Cadence.Data.Runtime.MissionRuntime`; the global reconciler path
   remains explicit/manual or opt-in safety machinery
 - jobs use a durable Postgres queue plus `Cadence.Platform.Jobs.Dispatcher`; enqueue
@@ -155,7 +155,7 @@ The runtime owner:
 - performs a slower safety reconcile to catch missed signals or external writes
 
 This is the implemented pattern for contact scheduling. The current
-`Cadence.Contacts.Scheduler` runs as a mission-owned process, keeps scheduled
+`Cadence.Control.Contacts.Scheduler` runs as a mission-owned process, keeps scheduled
 contact wakeups in memory, uses timers for due transitions, and rebuilds from
 Postgres on boot or safety reconciliation.
 
@@ -300,7 +300,7 @@ from one node to many nodes:
 - Mission runtime startup is currently lazy through `Cadence.Data.Runtime` and the
   mission dynamic supervisor. This is enough for now; a tenant reconciler
   should wait for concrete tenant-level lifecycle requirements.
-- `Cadence.Contacts.Scheduler` is now started under each mission runtime when
+- `Cadence.Control.Contacts.Scheduler` is now started under each mission runtime when
   contact scheduling is enabled. Contact writes notify the mission scheduler,
   which keeps an in-memory projection for scheduled contact wakeups. Postgres
   rebuilds the projection on boot and safety reconciliation. The global

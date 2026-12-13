@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.ActionQueue.ContactStartItem do
   @moduledoc """
   The `contact_start` attention source on the wire (ux U45; domain's
-  `Cadence.Contacts.ContactStartAttention`): a contact that failed to start. `not_started` while
+  `Cadence.Reads.ContactStartAttention`): a contact that failed to start. `not_started` while
   the pass is on (P1, due at LOS), `missed` once its window ended (P2, until marked as seen).
 
   The item's own keys are flattened as for `contact_settlement`. `holder`, the pass still holding

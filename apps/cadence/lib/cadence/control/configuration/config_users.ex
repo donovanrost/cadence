@@ -17,7 +17,7 @@ defmodule Cadence.Control.Configuration.ConfigUsers do
   - listening_now: open contacts (defined, active) on it.
   """
 
-  alias Cadence.Contacts.{OpenContacts, ReservationActivity}
+  alias Cadence.Control.Contacts.{OpenContacts, ReservationActivity}
 
   alias Cadence.Management.Comms.{
     GroundStationStore,

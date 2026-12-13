@@ -10,7 +10,6 @@ defmodule Cadence.Control.Commanding do
   reads of the commanding records.
   """
 
-  alias Cadence.Contacts.RealizedContact
   alias Cadence.Control.Commanding.{CommandQueueEntry, CommandReleaseAttempt}
   alias Cadence.Control.Commanding.CommandVerifierInstance
   alias Cadence.Control.Commanding.GroupRelease
@@ -21,6 +20,7 @@ defmodule Cadence.Control.Commanding do
   alias Cadence.Control.Commanding.RequestQueueStore
   alias Cadence.Control.Commanding.RequestStore
   alias Cadence.Control.Commanding.VerifierStore
+  alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Control.ProviderEvents.EvidenceStore
   alias Cadence.Data.Runtime.TransportRecords
   alias Cadence.Management.Commanding.Contracts.CommandRequest

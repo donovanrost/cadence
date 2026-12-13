@@ -8,6 +8,8 @@ defmodule Cadence.ContactPlanExecutionFixtures do
   import Cadence.DataCase, only: [persist_mission_scope: 2]
 
   alias Cadence.Management.Comms.Transports
+  alias Cadence.Management.ContactPlanning.ApprovedPlans
+  alias Cadence.Management.Contacts
   alias Cadence.Management.Providers
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
@@ -19,9 +21,9 @@ defmodule Cadence.ContactPlanExecutionFixtures do
   alias Cadence.Management.ContactPlanning.{ContactPlans, ContactRequirements}
 
   alias Cadence.Control.Contacts, as: ControlContacts
-  alias Cadence.Management.Contacts, as: ManagementContacts
 
-  alias Cadence.Contacts.{PathTemplate, ProviderBooking}
+  alias Cadence.Control.Contacts.ProviderBooking
+  alias Cadence.Management.Contacts.Contracts.PathTemplate
   alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Management.Spacecraft
   alias Cadence.TestSupport.FakeProviderClient
@@ -72,14 +74,14 @@ defmodule Cadence.ContactPlanExecutionFixtures do
              )
 
     assert {:ok, runtime_profile} =
-             Cadence.Contacts.fetch_provider_profile(
+             Contacts.fetch_provider_profile(
                organization_id,
                mission_id,
                transport.materialized_provider_profile_id
              )
 
     assert {:ok, path_template} =
-             Cadence.Contacts.persist_path_template(
+             Contacts.persist_path_template(
                organization_id,
                PathTemplate.new(%{
                  path_template_id: "simulator-downlink-#{suffix}",
@@ -157,7 +159,7 @@ defmodule Cadence.ContactPlanExecutionFixtures do
     resolve_route = fn _, _, _, _ -> {:ok, route} end
 
     assert {:ok, approved_handoff} =
-             ManagementContacts.approve_plan(
+             ApprovedPlans.approve(
                admin_scope,
                mission_id,
                plan.contact_plan_id,
@@ -180,7 +182,7 @@ defmodule Cadence.ContactPlanExecutionFixtures do
     assert :ok = ControlContacts.accept_approved_plan(approved_handoff)
 
     assert {:ok, approved_plan, _version} =
-             ManagementContacts.fetch_plan(organization_id, mission_id, plan.contact_plan_id)
+             ContactPlans.fetch(organization_id, mission_id, plan.contact_plan_id)
 
     %{
       organization_id: organization_id,

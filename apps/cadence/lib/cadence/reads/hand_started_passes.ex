@@ -15,7 +15,7 @@ defmodule Cadence.Reads.HandStartedPasses do
       never-started sweep (`stopped` with `not_started` metadata; `ends_at` is the close).
   """
 
-  alias Cadence.Contacts.{PassWindows, RealizedContact}
+  alias Cadence.Control.Contacts.{PassWindows, RealizedContact}
   alias Cadence.Control.UplinkReadiness.Groups
   alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.Spacecraft.SpacecraftStore

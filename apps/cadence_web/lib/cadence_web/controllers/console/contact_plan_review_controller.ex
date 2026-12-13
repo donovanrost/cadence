@@ -9,9 +9,9 @@ defmodule CadenceWeb.Console.ContactPlanReviewController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Control.ContactPlanning
+  alias Cadence.Control.ContactPlanning.Scheduling
+  alias Cadence.Management.ContactPlanning.ContactPlanApprovals
   alias Cadence.Management.ContactPlanning.ContactPlans
-  alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Reads.ContactPlanOverview
   alias CadenceWeb.Console.{ConfigJSON, ContactPlanWrites, PlanDetail, Problem}
 
@@ -46,7 +46,7 @@ defmodule CadenceWeb.Console.ContactPlanReviewController do
          {:ok, plan_version} <-
            ContactPlans.fetch_version(scope.organization_id, mission_id, plan_id, version),
          {:ok, _plan, _version, _rejection} <-
-           ManagementContacts.reject_plan(
+           ContactPlanApprovals.reject(
              scope,
              mission_id,
              plan_id,

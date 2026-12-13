@@ -9,7 +9,7 @@ defmodule Cadence.Data.ProviderAdapters.InboundDeliveryTLSTest do
   alias Cadence.Boundary.Ids
   alias Cadence.Data.IngressJournal.FileSystem, as: Journal
   alias Cadence.Data.ProviderAdapters
-  alias Cadence.Data.ProviderAdapters.Contracts.ListenerAuthorizationStatus
+  alias Cadence.Data.ProviderAdapters.Contracts.{ListenerAuthorizationStatus, ListenerStarted}
   alias Cadence.Data.ProviderAdapters.TCPSocket
   alias Cadence.Data.Runtime.{MissionRuntime, ProviderIngressExecutor}
   alias Cadence.DataFixtures.ListenerAuthorizations, as: Fixtures
@@ -255,6 +255,67 @@ defmodule Cadence.Data.ProviderAdapters.InboundDeliveryTLSTest do
         provider_binding_id: listener.id
       )
     )
+  end
+
+  test "a listener announces itself when it starts and again when its supervisor restarts it",
+       ctx do
+    :ok = ListenerStarted.subscribe(ctx.mission, relay(self()))
+    held = authorization(ctx, leaves: [Fixtures.leaf(ctx.client)])
+    listener = start_listener!(ctx, held)
+    id = listener.id
+    contact_id = listener.contact_id
+
+    assert_receive {:listener_started,
+                    %ListenerStarted{
+                      mission_id: mission,
+                      status: %ListenerAuthorizationStatus{
+                        provider_binding_id: ^id,
+                        realized_contact_id: ^contact_id,
+                        path_id: @path,
+                        adapter_key: :tcp_socket,
+                        binding: %{delivery_binding_id: @binding},
+                        held: %{content_sha256: sha}
+                      }
+                    }},
+                   1_000
+
+    assert mission == ctx.mission
+    assert sha == held.content_sha256
+
+    ref = Process.monitor(listener.adapter)
+    Process.exit(listener.adapter, :kill)
+    assert_receive {:DOWN, ^ref, :process, _pid, :killed}, 1_000
+
+    assert_receive {:listener_started,
+                    %ListenerStarted{
+                      status: %ListenerAuthorizationStatus{provider_binding_id: ^id}
+                    }},
+                   2_000
+  end
+
+  test "a listener restarted with a lapsed authorization announces that it holds none", ctx do
+    :ok = ListenerStarted.subscribe(ctx.mission, relay(self()))
+    lapsed = authorization(ctx, leaves: [Fixtures.leaf(ctx.client)], issued_after: -120)
+    _listener = start_listener!(ctx, lapsed)
+
+    assert_receive {:listener_started, %ListenerStarted{status: %{held: nil}}}, 1_000
+  end
+
+  # The event bus delivers by call in tests: answer it, then hand the fact to the test.
+  defp relay(test) do
+    pid = spawn_link(fn -> relay_loop(test) end)
+    on_exit(fn -> Process.exit(pid, :kill) end)
+    pid
+  end
+
+  defp relay_loop(test) do
+    receive do
+      {:"$gen_call", from, {:cadence_fact, _topic, fact}} ->
+        GenServer.reply(from, :ok)
+        send(test, {:listener_started, fact})
+    end
+
+    relay_loop(test)
   end
 
   defp start_listener!(ctx, authorization, opts \\ []) do

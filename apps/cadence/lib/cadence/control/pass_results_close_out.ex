@@ -9,7 +9,7 @@ defmodule Cadence.Control.PassResultsCloseOut do
 
   require Logger
 
-  alias Cadence.Contacts.PassResults
+  alias Cadence.Control.Contacts.PassResults
   alias Cadence.Data.IngressArchive
   alias Cadence.Data.Protocol.RecordArchive
   alias Cadence.Platform.Organizations

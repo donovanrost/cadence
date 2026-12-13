@@ -1,6 +1,7 @@
 defmodule Cadence.Control.ContactPlanning.FleetPlannerTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.Management.ContactPlanning.ApprovedPlans
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
@@ -23,7 +24,6 @@ defmodule Cadence.Control.ContactPlanning.FleetPlannerTest do
   }
 
   alias Cadence.Control.Contacts, as: ControlContacts
-  alias Cadence.Management.Contacts, as: ManagementContacts
 
   alias Cadence.Control.Providers.ProviderError
 
@@ -470,7 +470,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlannerTest do
     end
 
     assert {:ok, approved_handoff} =
-             ManagementContacts.approve_plan(
+             ApprovedPlans.approve(
                context.admin_scope,
                @mission_id,
                source.plan.contact_plan_id,
@@ -484,7 +484,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlannerTest do
     assert :ok = ControlContacts.accept_approved_plan(approved_handoff)
 
     assert {:ok, approved, _version} =
-             ManagementContacts.fetch_plan(
+             ContactPlans.fetch(
                @organization_id,
                @mission_id,
                source.plan.contact_plan_id
@@ -553,7 +553,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlannerTest do
              )
 
     assert {:ok, repair_handoff} =
-             ManagementContacts.approve_plan(
+             ApprovedPlans.approve(
                context.admin_scope,
                @mission_id,
                repaired.plan.contact_plan_id,
@@ -610,7 +610,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlannerTest do
     end
 
     assert {:ok, handoff} =
-             ManagementContacts.approve_plan(
+             ApprovedPlans.approve(
                context.admin_scope,
                @mission_id,
                source.plan.contact_plan_id,
@@ -624,7 +624,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlannerTest do
     assert :ok = ControlContacts.accept_approved_plan(handoff)
 
     {:ok, approved, _version} =
-      ManagementContacts.fetch_plan(@organization_id, @mission_id, source.plan.contact_plan_id)
+      ContactPlans.fetch(@organization_id, @mission_id, source.plan.contact_plan_id)
 
     snapshots =
       ContactPlans.bookable_snapshots(
@@ -744,10 +744,10 @@ defmodule Cadence.Control.ContactPlanning.FleetPlannerTest do
              FleetPlanningRuns.fetch(@organization_id, @mission_id, run.fleet_planning_run_id)
 
     {:ok, repair_plan, _} =
-      ManagementContacts.fetch_plan(@organization_id, @mission_id, repaired.plan.contact_plan_id)
+      ContactPlans.fetch(@organization_id, @mission_id, repaired.plan.contact_plan_id)
 
     {:ok, source_plan, _} =
-      ManagementContacts.fetch_plan(@organization_id, @mission_id, source.plan.contact_plan_id)
+      ContactPlans.fetch(@organization_id, @mission_id, source.plan.contact_plan_id)
 
     mark_execution_item!(
       repair_plan,

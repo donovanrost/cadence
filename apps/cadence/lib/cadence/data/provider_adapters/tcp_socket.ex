@@ -25,6 +25,7 @@ defmodule Cadence.Data.ProviderAdapters.TCPSocket do
 
   alias Cadence.Data.ProviderAdapters.Contracts.{
     ListenerAuthorizationStatus,
+    ListenerStarted,
     UpdateListenerAuthorization
   }
 
@@ -223,7 +224,9 @@ defmodule Cadence.Data.ProviderAdapters.TCPSocket do
              Map.put(base_state, :delivery_authorization, authorization)
            ) do
         {:ok, base_state} ->
-          start_socket_provider(configuration, base_state, provider_binding_id)
+          configuration
+          |> start_socket_provider(base_state, provider_binding_id)
+          |> announce_listener()
 
         {:error, reason} ->
           {:stop, {:tcp_provider_missing_ingress_dependency, provider_binding_id, reason}}
@@ -233,6 +236,11 @@ defmodule Cadence.Data.ProviderAdapters.TCPSocket do
       {:stop, _reason} = stopped -> stopped
     end
   end
+
+  defp announce_listener({:ok, %{delivery_authorization: %Authorization{}} = state}),
+    do: {:ok, state, {:continue, :announce_listener}}
+
+  defp announce_listener(result), do: result
 
   defp start_authorization(%{mode: :listen} = config, opts) do
     Authorization.start(
@@ -378,6 +386,22 @@ defmodule Cadence.Data.ProviderAdapters.TCPSocket do
         {:stop, {:tcp_provider_listen_failed, provider_binding_id, reason}}
     end
   end
+
+  # After init, so that a subscriber answering by calling this adapter never waits on init.
+  @impl true
+  def handle_continue(
+        :announce_listener,
+        %{delivery_authorization: %Authorization{} = policy} = state
+      ) do
+    ListenerStarted.publish(%ListenerStarted{
+      mission_id: state.mission_id,
+      status: Authorization.status(policy, state)
+    })
+
+    {:noreply, state}
+  end
+
+  def handle_continue(:announce_listener, state), do: {:noreply, state}
 
   @impl true
   def handle_call(:uplink_session, _from, state), do: {:reply, Session.handle(state), state}

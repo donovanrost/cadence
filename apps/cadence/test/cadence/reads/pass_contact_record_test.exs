@@ -2,7 +2,7 @@ defmodule Cadence.Reads.PassContactRecordTest do
   @moduledoc "L14 / A13: a pass's contact record, from either side of the pair."
   use Cadence.ConfigCase, async: false
 
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.ProviderChangeFixtures, as: Fixtures
   alias Cadence.Reads.PassContactRecord
 
@@ -16,7 +16,7 @@ defmodule Cadence.Reads.PassContactRecordTest do
              })
 
     {:ok, reservation} =
-      Contacts.fetch_provider_reservation(
+      ProviderReservations.fetch(
         c.organization_id,
         c.mission_id,
         c.reservation.provider_reservation_id

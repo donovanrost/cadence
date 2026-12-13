@@ -22,6 +22,14 @@ defmodule Cadence.Data.Capabilities.Registry do
     }
   end
 
+  @doc "The keys of the first-party transport-extension families."
+  @spec transport_family_keys() :: [atom()]
+  def transport_family_keys do
+    for {family_key, family_module} <- default(),
+        match?(%Descriptor{kind: :transport_extension}, family_module.descriptor()),
+        do: family_key
+  end
+
   @spec fetch(t(), atom()) :: {:ok, module()} | :error
   def fetch(registry, family_key) when is_map(registry) and is_atom(family_key) do
     Map.fetch(registry, family_key)

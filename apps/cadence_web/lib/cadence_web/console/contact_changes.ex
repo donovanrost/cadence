@@ -1,6 +1,6 @@
 defmodule CadenceWeb.Console.ContactChanges do
   @moduledoc """
-  Relays committed contact facts (`Cadence.Contacts.Facts`: scheduled and
+  Relays committed contact facts (`Cadence.Control.Contacts.Contracts.Facts`: scheduled and
   realized contacts, contact actions) as per-mission notifications for console
   channels: `{:console_contacts_changed, mission_id}` on `topic(mission_id)`.
   The mission channel turns them into the `contacts` invalidation (S10).
@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.ContactChanges do
 
   use GenServer
 
-  alias Cadence.Contacts.Facts
+  alias Cadence.Control.Contacts.Contracts.Facts
   alias Cadence.Platform.EventBus
 
   @pubsub Cadence.PubSub

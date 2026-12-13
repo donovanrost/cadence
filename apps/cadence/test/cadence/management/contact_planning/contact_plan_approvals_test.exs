@@ -1,6 +1,7 @@
 defmodule Cadence.Management.ContactPlanning.ContactPlanApprovalsTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.Management.ContactPlanning.ApprovedPlans
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
@@ -17,7 +18,6 @@ defmodule Cadence.Management.ContactPlanning.ContactPlanApprovalsTest do
 
   alias Cadence.Management.ContactPlanning.PlanResubmission
   alias Cadence.Management.ContactPlanning.Store.{ContactPlanApprovalRow, ContactPlanVersionRow}
-  alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Persistence.JsonDocument
@@ -391,7 +391,7 @@ defmodule Cadence.Management.ContactPlanning.ContactPlanApprovalsTest do
                )
 
       assert {:ok, approved} =
-               ManagementContacts.fetch_approved_plan(
+               ApprovedPlans.fetch(
                  @organization_id,
                  @mission_id,
                  c.plan.contact_plan_id

@@ -7,14 +7,15 @@ defmodule Cadence.Control.Commanding.CommandWindowTest do
 
   import Ecto.Query
 
-  alias Cadence.Contacts.ProviderChangeAttention
-  alias Cadence.Contacts.RealizedContact
   alias Cadence.Control.Commanding.CommandWindow
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.ProviderChangeApprovals
+  alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Control.Contacts.UplinkLegs
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures
+  alias Cadence.Reads.ProviderChangeAttention
 
   describe "the pass's window" do
     test "a contact releases between its pass's start and end, not before or after" do
@@ -49,7 +50,7 @@ defmodule Cadence.Control.Commanding.CommandWindowTest do
       assert {:ok, _} = ProviderChangeFixtures.advance(c, 2, %{"uplink" => included()})
       assert :ok = check(c, contact, at)
       id = c.reservation.provider_reservation_id
-      assert %{} == Contacts.uplink_drops(c.organization_id, c.mission_id, [id])
+      assert %{} == UplinkLegs.drops(c.organization_id, c.mission_id, [id])
 
       # The provider drops the leg: once Cadence has accepted it, no command releases.
       assert {:ok, _} =
@@ -73,7 +74,7 @@ defmodule Cadence.Control.Commanding.CommandWindowTest do
                  reason: "antenna lost"
                }
              } =
-               Contacts.uplink_drops(c.organization_id, c.mission_id, [id, "another-reservation"])
+               UplinkLegs.drops(c.organization_id, c.mission_id, [id, "another-reservation"])
 
       assert is_binary(change_id)
     end
@@ -129,7 +130,7 @@ defmodule Cadence.Control.Commanding.CommandWindowTest do
       %{proposal_hash: hash} = item.provider_change
 
       {:ok, _approved} =
-        Contacts.approve_provider_change(c.admin_scope, item.id, hash, "Accept the change")
+        ProviderChangeApprovals.approve(c.admin_scope, item.id, hash, "Accept the change")
     end
 
     :ok

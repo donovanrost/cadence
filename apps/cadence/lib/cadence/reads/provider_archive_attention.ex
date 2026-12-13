@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.ProviderArchiveAttention do
   @moduledoc "One attention item per provider until the last abandoned booking's window ends."
 
-  alias Cadence.Contacts.ProviderArchiveReservations
+  alias Cadence.Control.Contacts.ProviderArchiveReservations
 
   def source, do: "provider_archive"
 

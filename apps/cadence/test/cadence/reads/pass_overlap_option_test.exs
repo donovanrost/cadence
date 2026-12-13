@@ -9,9 +9,18 @@ defmodule Cadence.Reads.PassOverlapOptionTest do
 
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Contacts
-  alias Cadence.Contacts.{Path, PathTemplate, ProviderBinding, ProviderProfile, ScheduledContact}
   alias Cadence.Control.Commanding.GroupSubmission
+  alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Control.Contacts.ScheduledContact
+  alias Cadence.Management.Contacts
+
+  alias Cadence.Management.Contacts.Contracts.{
+    Path,
+    PathTemplate,
+    ProviderBinding,
+    ProviderProfile
+  }
+
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Reads.{CommandPreflight, Passes, PassUplink}
 
@@ -75,7 +84,7 @@ defmodule Cadence.Reads.PassOverlapOptionTest do
   # The scheduled contact behind a booked pass, resolving its paths through the template.
   defp book!(c, pass, template) do
     {:ok, _} =
-      Contacts.persist_scheduled_contact(
+      ControlContacts.persist_scheduled_contact(
         c.org,
         ScheduledContact.new(%{
           scheduled_contact_id: pass.scheduled_contact_id,

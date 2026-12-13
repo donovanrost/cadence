@@ -46,3 +46,6 @@ Control.ScidRoutes
 Management.Activations
 Management.Settings
 Management.ManagedResources
+Data.ProviderAdapters
+Management.Contacts
+Data.Contacts

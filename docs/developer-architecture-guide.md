@@ -112,7 +112,7 @@ Provider integration spans three deliberately separate responsibilities:
 - provider account, credential, grant, and mission-provider administration is
   management-plane work;
 - provider capabilities, inventory, opportunities, reservations, and recovery
-  use the control-plane `Cadence.Contacts.ProviderClient` boundary; and
+  use the control-plane `Cadence.Control.Contacts.ProviderClient` boundary; and
 - live data delivery uses path-local data-plane provider adapters.
 
 Data-plane provider adapters own:

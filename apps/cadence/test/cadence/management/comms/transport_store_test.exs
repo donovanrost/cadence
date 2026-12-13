@@ -8,6 +8,7 @@ defmodule Cadence.Management.Comms.TransportStoreTest do
   alias Cadence.Management.Comms.TransportKinds.TCPSocket
   alias Cadence.Management.Comms.Transports
   alias Cadence.Management.Comms.TransportStore
+  alias Cadence.Management.Contacts
   alias Cadence.Management.Extensions.Presentation.ConfigurationDefinition
   alias Cadence.Management.ProviderAudit
   alias Cadence.Management.Providers
@@ -125,7 +126,7 @@ defmodule Cadence.Management.Comms.TransportStoreTest do
       assert is_binary(persisted_v1.materialized_provider_profile_id)
 
       assert {:ok, provider} =
-               Cadence.Contacts.fetch_provider_profile(
+               Contacts.fetch_provider_profile(
                  organization_id,
                  mission_id,
                  persisted_v1.materialized_provider_profile_id
@@ -240,7 +241,7 @@ defmodule Cadence.Management.Comms.TransportStoreTest do
              ]) == "[REDACTED]"
 
       assert {:ok, runtime_profile} =
-               Cadence.Contacts.fetch_provider_profile(
+               Contacts.fetch_provider_profile(
                  organization_id,
                  mission_id,
                  persisted.materialized_provider_profile_id

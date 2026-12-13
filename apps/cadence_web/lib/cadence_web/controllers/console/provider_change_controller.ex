@@ -8,16 +8,16 @@ defmodule CadenceWeb.Console.ProviderChangeController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Contacts.ProviderChangeAttention
-  alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.ProviderChangeApprovals
   alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Reads.ActionQueue.AttentionItems
+  alias Cadence.Reads.ProviderChangeAttention
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   @actions %{
-    approve: &Contacts.approve_provider_change/4,
-    reject: &Contacts.reject_provider_change/4,
-    acknowledge: &Contacts.acknowledge_provider_change/4
+    approve: &ProviderChangeApprovals.approve/4,
+    reject: &ProviderChangeApprovals.reject/4,
+    acknowledge: &ProviderChangeApprovals.acknowledge/4
   }
   @stale [
     :stale_provider_change_proposal,

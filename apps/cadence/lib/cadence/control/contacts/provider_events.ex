@@ -6,7 +6,7 @@ defmodule Cadence.Control.Contacts.ProviderEvents do
   a provider reservation and reconciliation of the resulting Contacts state.
   """
 
-  alias Cadence.Contacts.{
+  alias Cadence.Control.Contacts.{
     ProviderReservation,
     ProviderReservationReconciler,
     ProviderReservations

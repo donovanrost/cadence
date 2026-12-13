@@ -28,10 +28,10 @@ defmodule Cadence.Control.Configuration do
     Submission
   }
 
-  alias Cadence.Contacts.Scheduler
   alias Cadence.Control.Configuration.AuthoredVersions
   alias Cadence.Control.Configuration.{Rollback, SpacecraftOps}
   alias Cadence.Control.Configuration.ScidSharing
+  alias Cadence.Control.Contacts.Scheduler
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Control.Missions.Reconciler
   alias Cadence.Management.Configuration.ChangeSetStore

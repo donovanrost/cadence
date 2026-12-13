@@ -19,15 +19,15 @@ defmodule Cadence.Control.Commanding.GroupRelease do
   """
 
   alias Cadence.Control.Commanding.Release
+  alias Cadence.Control.Contacts
   alias Cadence.Platform.Accounts.User
   alias Cadence.Platform.Auth.Scope
 
   alias Cadence.Control.Commanding.{Cancellation, ReleaseTargetGuard, ReleaseTargetSelection}
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 
-  alias Cadence.Contacts
-  alias Cadence.Contacts.RealizedContact
   alias Cadence.Control.Commanding.Groups.{CommandGroup, GroupStore}
+  alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Platform.ScopedReadUpdates
 

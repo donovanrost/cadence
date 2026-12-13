@@ -22,12 +22,13 @@ defmodule Cadence.Reads.PlanAlternatives do
   alias Cadence.Management.ContactPlanning.Contracts.ContactOpportunitySnapshot
   alias Cadence.Management.ContactPlanning.{PlanningResults, RequirementEvaluator}
 
-  alias Cadence.Management.Contacts
+  alias Cadence.Management.ContactPlanning.ContactPlans
+  alias Cadence.Management.ContactPlanning.ContactRequirements
   alias Cadence.Reads.{PassGeometry, PlanMeasures}
 
   @spec load(binary(), binary(), binary(), binary()) :: {:ok, map()} | {:error, :plan_not_found}
   def load(organization_id, mission_id, plan_id, spacecraft_id) do
-    case Contacts.fetch_plan(organization_id, mission_id, plan_id) do
+    case ContactPlans.fetch(organization_id, mission_id, plan_id) do
       {:ok, _plan, version} ->
         {:ok, alternatives(organization_id, mission_id, plan_id, spacecraft_id, version)}
 
@@ -38,7 +39,7 @@ defmodule Cadence.Reads.PlanAlternatives do
 
   defp alternatives(organization_id, mission_id, plan_id, spacecraft_id, version) do
     selected =
-      Contacts.selected_opportunities(organization_id, mission_id, plan_id, version.version)
+      ContactPlans.selected_snapshots(organization_id, mission_id, plan_id, version.version)
 
     selected_ids = MapSet.new(selected, & &1.contact_opportunity_snapshot_id)
     mine = Enum.filter(selected, &spacecraft?(&1, spacecraft_id))
@@ -99,7 +100,7 @@ defmodule Cadence.Reads.PlanAlternatives do
     |> Enum.map(&{&1.contact_requirement_id, &1.contact_requirement_version})
     |> Enum.uniq()
     |> Enum.flat_map(fn {id, version} ->
-      case Contacts.fetch_requirement_version(organization_id, mission_id, id, version) do
+      case ContactRequirements.fetch_version(organization_id, mission_id, id, version) do
         {:ok, requirement} -> [requirement]
         _missing -> []
       end

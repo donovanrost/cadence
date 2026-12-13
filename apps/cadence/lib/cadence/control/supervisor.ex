@@ -3,7 +3,7 @@ defmodule Cadence.Control.Supervisor do
 
   use Supervisor
 
-  alias Cadence.Contacts.ContactSettler
+  alias Cadence.Control.Contacts.ContactSettler
   alias Cadence.Control.ProcessNamespace
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.RootComposition
@@ -159,7 +159,7 @@ defmodule Cadence.Control.Supervisor do
     config = composition.contact_scheduler_global_safety_config
 
     if Keyword.get(config, :enabled, false) do
-      [{Cadence.Contacts.Scheduler, config}]
+      [{Cadence.Control.Contacts.Scheduler, config}]
     else
       []
     end
@@ -169,7 +169,7 @@ defmodule Cadence.Control.Supervisor do
     config = composition.provider_reservation_reconciler_config
 
     if Keyword.get(config, :enabled, true) do
-      [{Cadence.Contacts.ProviderReservationReconciler, Keyword.delete(config, :enabled)}]
+      [{Cadence.Control.Contacts.ProviderReservationReconciler, Keyword.delete(config, :enabled)}]
     else
       []
     end
