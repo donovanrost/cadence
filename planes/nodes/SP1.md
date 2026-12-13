@@ -11,7 +11,7 @@ Status: DONE
 ## Re-homed rows
 None re-homed. `ProviderDeliveryListenerRead` row deleted; 14 new rows in MAP.tsv (node SP1).
 ## Gate
-`planes/gate backend`: see the final line of this report's hand-off; credo's one finding in my first run (alias order in the integration test) is fixed.
+`planes/gate backend`: GREEN at the final commit (18/18 steps: format, compile -W every project, credo --strict, workspace/extension/architecture checks with 0 new edges and 0 MAP disagreements, dev scripts, test files compile). The first run failed credo on one alias order in the integration test; fixed. Frontend untouched, `gate frontend` not run.
 ## Targeted tests
 apps/cadence: all new and re-cut files plus provider-adapter, inbound socket, TCP socket, profile acceptor, contact start/runtime-spec, management comms and uplink-session tests (286 pass); apps/cadence_simulator `provider_delivery_tls_integration_test` (1 pass); apps/cadence_web `mission_providers_api_test` (13 pass).
 ## Out-of-scope edits
