@@ -67,6 +67,9 @@ orchestrator's checkout.
      `Cadence.RootComposition`. Reach an extension registry through a Platform port with a config key
      (`Platform.ExtensionPorts`, DEC-Z1c-1). The check reads compiled references, so a module name in
      a `@moduledoc` or string does not count.
+   - **Contracts purity** (DEC-ORCH-20): a module under a feature's `Contracts` references only other
+     `Contracts` modules, libraries and Platform top modules. Anything impure a Contracts module
+     needs (a query, a timer, a config read) goes to the owning feature's top module.
    - **Schema internal**: a schema module (`use Ecto.Schema`) is internal to its feature; Reads
      reading is the one exception.
    - **Reads write**: Reads may read any schema but not write another layer's.
