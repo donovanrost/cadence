@@ -10,7 +10,7 @@ defmodule Cadence.Reads.BootTest do
   use ExUnit.Case, async: false
 
   setup_all do
-    for app <- Application.spec(:cadence, :applications) -- [:cadence] do
+    for app <- Application.spec(:cadence, :applications) -- [:cadence, :cadence_platform] do
       {:ok, _started} = Application.ensure_all_started(app)
     end
 
@@ -18,7 +18,9 @@ defmodule Cadence.Reads.BootTest do
   end
 
   test "starts Reads with every layer below it, and owns no plane's process" do
-    start_supervised!(Cadence.Platform.Supervisor)
+    # Platform is its own application (AP): started here, stopped with the test.
+    {:ok, _started} = Application.ensure_all_started(:cadence_platform)
+    on_exit(fn -> Application.stop(:cadence_platform) end)
     assert is_pid(Process.whereis(Cadence.Platform.Supervisor))
     start_supervised!(Cadence.Data.Runtime.Supervisor)
     assert is_pid(Process.whereis(Cadence.Data.Runtime.Supervisor))

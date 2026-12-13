@@ -13,7 +13,7 @@ defmodule Cadence.Management.BootTest do
   alias Cadence.TestSupport.NotRunning
 
   setup_all do
-    for app <- Application.spec(:cadence, :applications) -- [:cadence] do
+    for app <- Application.spec(:cadence, :applications) -- [:cadence, :cadence_platform] do
       {:ok, _started} = Application.ensure_all_started(app)
     end
 
@@ -21,7 +21,9 @@ defmodule Cadence.Management.BootTest do
   end
 
   test "starts Management with Platform, without Data, Control or Reads" do
-    start_supervised!(Cadence.Platform.Supervisor)
+    # Platform is its own application (AP): started here, stopped with the test.
+    {:ok, _started} = Application.ensure_all_started(:cadence_platform)
+    on_exit(fn -> Application.stop(:cadence_platform) end)
     assert is_pid(Process.whereis(Cadence.Platform.Supervisor))
 
     # Management starts nothing of its own (DEC-ORCH-25.5): the throttle and the cache are Platform's.

@@ -118,7 +118,10 @@ defmodule Cadence.Integration.ArchitectureRuntimeGuardTest do
   end
 
   test "application defaults configure slow safety scans, not primary polling loops" do
-    config = read_app_file!("config/config.exs")
+    # The Platform app owns `background_jobs`; the layers still here own the rest.
+    config =
+      read_app_file!("config/config.exs") <>
+        File.read!(Path.expand("../../../../../../cadence_platform/config/config.exs", __DIR__))
 
     for config_key <- @config_guarded_keys do
       assert config =~ "#{config_key}:",
@@ -129,10 +132,16 @@ defmodule Cadence.Integration.ArchitectureRuntimeGuardTest do
     refute config =~ ~r/(^|[^A-Za-z0-9_])poll_interval_ms:/m
   end
 
+  # A file of this app, or, when it is not here, of the Platform app (its own project now).
   defp read_app_file!(relative_path) do
-    __DIR__
-    |> Path.join("../../../../../#{relative_path}")
-    |> Path.expand()
-    |> File.read!()
+    apps = Path.expand("../../../../../..", __DIR__)
+
+    path =
+      Enum.find_value(["cadence", "cadence_platform"], fn app ->
+        candidate = Path.expand(Path.join([apps, app, relative_path]))
+        if File.regular?(candidate), do: candidate
+      end)
+
+    File.read!(path || Path.join(apps, "cadence/#{relative_path}"))
   end
 end
