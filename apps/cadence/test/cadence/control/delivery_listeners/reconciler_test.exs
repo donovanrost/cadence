@@ -10,6 +10,7 @@ defmodule Cadence.Control.DeliveryListeners.ReconcilerTest do
     ListenerAuthorizationApplied,
     ListenerAuthorizationStatus,
     ListenerBinding,
+    ListenerStarted,
     UpdateListenerAuthorization
   }
 
@@ -172,6 +173,33 @@ defmodule Cadence.Control.DeliveryListeners.ReconcilerTest do
     refute_received {:resolved, "t2"}
 
     publish_fact("other_mission", "t2")
+    refute_receive {:pushed, _mission, _contact, _path, _binding, _request}, 100
+  end
+
+  test "a started listener is pushed its authorization at once, and no other adapter is", %{
+    mission: mission
+  } do
+    started = status(mission, "t1", "c1")
+    FakeData.set([started, status(mission, "t1", "c2"), status(mission, "t2", "c3")])
+    start_reconciler!(mission)
+
+    # A restarted adapter reports a lapsed authorization (or none); the tick is an hour away.
+    :ok = ListenerStarted.publish(%ListenerStarted{mission_id: mission, status: started})
+
+    assert_receive {:pushed, ^mission, "c1", _path, _binding, request}, 1_000
+    assert request.causation_id == "started"
+    assert_receive {:resolved, "t1"}
+    refute_receive {:pushed, ^mission, _other_contact, _path, _binding, _request}, 100
+    refute_received {:resolved, "t2"}
+  end
+
+  test "a started listener of another mission is ignored", %{mission: mission} do
+    FakeData.set([status(mission, "t1", "c1")])
+    start_reconciler!(mission)
+
+    other = status("other_mission", "t1", "c1")
+    :ok = ListenerStarted.publish(%ListenerStarted{mission_id: "other_mission", status: other})
+
     refute_receive {:pushed, _mission, _contact, _path, _binding, _request}, 100
   end
 

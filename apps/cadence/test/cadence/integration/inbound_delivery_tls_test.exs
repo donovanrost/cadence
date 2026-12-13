@@ -112,6 +112,37 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
     assert eventually(fn -> reason(adapter) == "revoked" end)
   end
 
+  test "a restarted listener is authorized again at once, and a revoked peer stays refused",
+       %{material: material} do
+    ctx = issue_binding!(material)
+    transport = enable_tls!(ctx)
+    # The reconciler's tick is an hour away: only the listener's own announcement can reach it.
+    start_unreconciled_reconciler!(ctx)
+
+    {adapter, _journal, port, name} = start_named_listener!(ctx, transport, 7, lapsed?: true)
+    assert eventually(fn -> accepted?(adapter, port, material, ctx.client) end)
+
+    adapter = kill_and_await_restart!(name)
+    assert eventually(fn -> accepted?(adapter, port, material, ctx.client) end)
+
+    assert {:ok, _} =
+             ProviderDeliveryCredentials.revoke(
+               ctx.scope,
+               ctx.mission,
+               ctx.provider.provider_id,
+               transport.transport_id,
+               %{"fingerprint" => ctx.client.fingerprint, "reason" => "suspected_compromise"}
+             )
+
+    adapter = kill_and_await_restart!(name)
+
+    # The restarted adapter's spec predates the revocation and has lapsed; control's push is what
+    # it refuses on, and that push lists the fingerprint as revoked.
+    assert eventually(fn ->
+             reason_after_refusal(adapter, port, material, ctx.client) == "revoked"
+           end)
+  end
+
   test "a verified shared peer hands its first frame and certificate identity to its adapter", %{
     material: material
   } do
@@ -662,6 +693,13 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
   end
 
   defp start_listener!(ctx, transport, scid \\ 7) do
+    {adapter, journal, port, _name} = start_named_listener!(ctx, transport, scid, [])
+    {adapter, journal, port}
+  end
+
+  # `lapsed?: true` starts the adapter from an authorization whose lease ran out, as a supervisor
+  # restart does after the contact has run a while. Returns the adapter's registered name too.
+  defp start_named_listener!(ctx, transport, scid, opts) do
     id = transport.materialized_provider_profile_id
     {:ok, profile} = fetch_profile(ctx, transport)
 
@@ -692,15 +730,22 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
         profile.metadata
       )
 
+    name = MissionRuntime.provider_runtime_name(ctx.mission, contact_id, "tls-downlink", id)
+    authorization = DeliveryListeners.resolve(binding)
+
+    authorization =
+      if opts[:lapsed?],
+        do: %{authorization | issued_at: DateTime.add(authorization.issued_at, -120, :second)},
+        else: authorization
+
     adapter =
       start_supervised!(
         {TCPSocket,
          [
-           name:
-             MissionRuntime.provider_runtime_name(ctx.mission, contact_id, "tls-downlink", id),
+           name: name,
            configuration: profile.configuration,
            provider_binding_metadata: profile.metadata,
-           listener_authorization: DeliveryListeners.resolve(binding),
+           listener_authorization: authorization,
            source_endpoint_spacecraft_scid: scid,
            direction: :downlink,
            ingress_journal_name: journal,
@@ -710,7 +755,22 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
       )
 
     {:ok, snapshot} = TCPSocket.snapshot(adapter)
-    {adapter, journal, snapshot.port}
+    {adapter, journal, snapshot.port, name}
+  end
+
+  # Kills the adapter and waits for its supervisor to start the next one under the same name.
+  defp kill_and_await_restart!(name) do
+    old = GenServer.whereis(name)
+    ref = Process.monitor(old)
+    Process.exit(old, :kill)
+    assert_receive {:DOWN, ^ref, :process, ^old, :killed}, 1_000
+
+    assert eventually(fn ->
+             new = GenServer.whereis(name)
+             is_pid(new) and new != old
+           end)
+
+    GenServer.whereis(name)
   end
 
   # Control's reconciler for the mission: a revocation or configuration change reaches the
@@ -723,6 +783,38 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
 
     Reconciler.watch(ctx.org, ctx.mission)
     :ok = Reconciler.reconcile(Cadence.Control.ProcessNamespace.default(), ctx.mission)
+  end
+
+  defp start_unreconciled_reconciler!(ctx) do
+    start_supervised!(
+      {Reconciler, mission_id: ctx.mission, tick_ms: 3_600_000},
+      id: {:delivery_listener_reconciler, ctx.mission}
+    )
+
+    Reconciler.watch(ctx.org, ctx.mission)
+  end
+
+  # A peer is accepted when it can connect and its frame reaches the adapter.
+  defp accepted?(adapter, port, material, client) do
+    case connect(port, material, client) do
+      {:ok, peer} ->
+        :ssl.send(peer, SharedListenerFixtures.frame(7))
+        result = eventually(fn -> received?(adapter) end, 10)
+        :ssl.close(peer)
+        result
+
+      {:error, _reason} ->
+        false
+    end
+  end
+
+  defp reason_after_refusal(adapter, port, material, client) do
+    case connect(port, material, client) do
+      {:ok, peer} -> :ssl.recv(peer, 0, 500)
+      {:error, _reason} -> :ok
+    end
+
+    reason(adapter)
   end
 
   defp direct_transport(mission, port) do
