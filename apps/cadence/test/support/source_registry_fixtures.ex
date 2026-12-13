@@ -9,9 +9,9 @@ defmodule Cadence.Dashboards.SourceRegistryFixtures do
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  alias Cadence.Limits.{DefinitionInterval, Event}
+  alias Cadence.Data.Limits.{DefinitionInterval, Event}
+  alias Cadence.Data.Telemetry.Sample
   alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
-  alias Cadence.Telemetry.Sample
 
   def source_request(overrides \\ []) do
     attrs = %{

@@ -11,7 +11,7 @@ defmodule Cadence.Data.Runtime.Supervisor do
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.{ProfileAcceptor, SessionQualification, SessionReadiness}
 
-  alias Cadence.Telemetry.{CurrentValueStore, HistoryStore, Storage}
+  alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Storage}
 
   def child_spec(opts) do
     composition = root_composition(opts)
@@ -101,6 +101,7 @@ defmodule Cadence.Data.Runtime.Supervisor do
 
       :error ->
         profiler_children(opts, policies, composition) ++
+          runtime_health_children(composition) ++
           ingress_archive_children(policies) ++
           protocol_record_archive_children(policies) ++
           telemetry_backend_children(policies)
@@ -110,8 +111,12 @@ defmodule Cadence.Data.Runtime.Supervisor do
   defp profiler_children(_opts, _policies, %RootComposition{profiler: :disabled}), do: []
 
   defp profiler_children(opts, policies, %RootComposition{} = composition) do
-    [{Cadence.Telemetry.Profiler, profiler_child_opts(opts, policies, composition)}]
+    [{Cadence.Data.Telemetry.Profiler, profiler_child_opts(opts, policies, composition)}]
   end
+
+  # The in-memory health view of the runtime's schedulers and dispatchers: a data process.
+  defp runtime_health_children(%RootComposition{} = composition),
+    do: [{Cadence.Data.Telemetry.RuntimeHealth, composition.runtime_health_child_opts}]
 
   defp telemetry_backend_children(policies) do
     [
@@ -189,6 +194,7 @@ defmodule Cadence.Data.Runtime.Supervisor do
           |> copy_option(opts, :cluster, :runtime_cluster)
           |> copy_option(opts, :uplink_session_policy)
           |> copy_option(opts, :profiler_child_opts)
+          |> copy_option(opts, :runtime_health_child_opts)
           |> copy_option(opts, :current_value_store_policy)
           |> copy_option(opts, :telemetry_storage_policy)
           |> copy_option(opts, :history_store_policy)

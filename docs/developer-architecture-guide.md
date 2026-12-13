@@ -214,8 +214,8 @@ Cadence now uses multiple storage tiers.
 
 | Concern | Default runtime backend | Hot path? | Notes |
 | --- | --- | --- | --- |
-| Current telemetry values | `Cadence.Telemetry.CurrentValueStore.ETS` | Yes | Runtime state, latest-per-point reads |
-| Telemetry sample history | `Cadence.Telemetry.HistoryStore.Noop` | No | Pluggable; Postgres compatibility exists for tests |
+| Current telemetry values | `Cadence.Data.Telemetry.CurrentValueStore.ETS` | Yes | Runtime state, latest-per-point reads |
+| Telemetry sample history | `Cadence.Data.Telemetry.HistoryStore.Noop` | No | Pluggable; Postgres compatibility exists for tests |
 | Raw ingress evidence | `Cadence.IngressArchive.FileSystem` | Async projector | Filesystem archive plus lightweight index rows |
 | Packet and frame records | `Cadence.Protocol.RecordArchive.FileSystem` | Async projector | Archive-oriented, not default OLTP rows |
 | Protocol anomalies | Postgres | Async projector | Low-rate operational facts worth querying live |
@@ -224,7 +224,7 @@ Cadence now uses multiple storage tiers.
 
 ### 5.1 Current value store
 
-`Cadence.Telemetry.CurrentValueStore` is a behavior. The default runtime
+`Cadence.Data.Telemetry.CurrentValueStore` is a behavior. The default runtime
 backend is ETS.
 
 This is runtime state, not a canonical history store.
@@ -237,7 +237,7 @@ Do not use it as a durable history mechanism.
 
 ### 5.2 History store
 
-`Cadence.Telemetry.HistoryStore` is also a behavior. Runtime defaults to
+`Cadence.Data.Telemetry.HistoryStore` is also a behavior. Runtime defaults to
 `Noop`, because full telemetry history does not belong in the synchronous live
 path by default.
 
@@ -456,8 +456,8 @@ When adding new code, these are the first places to look.
 - `apps/cadence/lib/cadence/persistence.ex`
 - `apps/cadence/lib/cadence/ingress_archive*`
 - `apps/cadence/lib/cadence/protocol/record_archive*`
-- `apps/cadence/lib/cadence/telemetry/current_value_store*`
-- `apps/cadence/lib/cadence/telemetry/history_store*`
+- `apps/cadence/lib/cadence/data/telemetry/current_value_store*`
+- `apps/cadence/lib/cadence/data/telemetry/history_store*`
 
 ### Web/API boundary
 

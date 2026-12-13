@@ -1,7 +1,7 @@
 defmodule Cadence.Data.Runtime.UplinkSessionGateTest do
   use Cadence.ProcessDataCase, async: false
-  alias Cadence.ActionRequests.{ProviderRequest, UplinkRequest}
   alias Cadence.Commanding.VerifierTransportSignals
+  alias Cadence.Data.ActionRequests.{ProviderRequest, UplinkRequest}
   alias Cadence.ProviderAdapters.TCPSocket
 
   alias Cadence.Data.Runtime.{

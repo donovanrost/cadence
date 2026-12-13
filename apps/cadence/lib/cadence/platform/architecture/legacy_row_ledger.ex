@@ -65,14 +65,14 @@ defmodule Cadence.Platform.Architecture.LegacyRowLedger do
                                 "lib/cadence/contact_planning/booking_outcomes.ex",
                                 "lib/cadence/contact_planning/fleet_automation_actions.ex"
                               ]
-  @limits_context ["lib/cadence/limits.ex", "lib/cadence/limits/"]
+  @limits_context ["lib/cadence/data/limits.ex", "lib/cadence/data/limits/"]
   @jobs_context ["lib/cadence/platform/jobs.ex", "lib/cadence/jobs/"]
   @notifications_context ["lib/cadence/platform/notifications.ex", "lib/cadence/notifications/"]
   @applications_context ["lib/cadence/applications/"]
   @dashboards_context ["lib/cadence/dashboards/"]
   @derived_telemetry_context [
-    "lib/cadence/derived_telemetry.ex",
-    "lib/cadence/derived_telemetry/"
+    "lib/cadence/data/derived_telemetry.ex",
+    "lib/cadence/data/derived_telemetry/"
   ]
   @ground_networks_context ["lib/cadence/ground_networks/"]
   @ingress_archive_context [
@@ -91,7 +91,7 @@ defmodule Cadence.Platform.Architecture.LegacyRowLedger do
     "lib/cadence/projections/",
     "lib/cadence/reads/mission_events.ex"
   ]
-  @telemetry_context ["lib/cadence/telemetry/"]
+  @telemetry_context ["lib/cadence/data/telemetry/"]
   @context_owned_schemas [
     {[
        "lib/cadence/accounts/",
@@ -117,23 +117,23 @@ defmodule Cadence.Platform.Architecture.LegacyRowLedger do
        "lib/cadence/control/replay/store/",
        "lib/cadence/replay.ex"
      ]},
-    {["lib/cadence/limits/store/"],
+    {["lib/cadence/data/limits/store/"],
      [
-       "lib/cadence/limits/store.ex",
-       "lib/cadence/limits/store/"
+       "lib/cadence/data/limits/store.ex",
+       "lib/cadence/data/limits/store/"
      ]},
-    {["lib/cadence/limits/"], @limits_context},
-    {["lib/cadence/alarms/"], ["lib/cadence/alarms/"]},
+    {["lib/cadence/data/limits/"], @limits_context},
+    {["lib/cadence/data/alarms/"], ["lib/cadence/alarms/"]},
     {["lib/cadence/jobs/"], @jobs_context},
     {["lib/cadence/notifications/"], @notifications_context},
     {["lib/cadence/applications/"], @applications_context},
     {["lib/cadence/dashboards/"], @dashboards_context},
-    {["lib/cadence/derived_telemetry/store/"],
+    {["lib/cadence/data/derived_telemetry/store/"],
      [
-       "lib/cadence/derived_telemetry/store.ex",
-       "lib/cadence/derived_telemetry/store/"
+       "lib/cadence/data/derived_telemetry/store.ex",
+       "lib/cadence/data/derived_telemetry/store/"
      ]},
-    {["lib/cadence/derived_telemetry/"], @derived_telemetry_context},
+    {["lib/cadence/data/derived_telemetry/"], @derived_telemetry_context},
     {["lib/cadence/ground_networks/"], @ground_networks_context},
     {[
        "lib/cadence/ingress_archive/file_system/",
@@ -145,20 +145,20 @@ defmodule Cadence.Platform.Architecture.LegacyRowLedger do
        "lib/cadence/protocol/record_archive/postgres/"
      ], @protocol_record_archive_context},
     {["lib/cadence/projections/"], @projections_context},
-    {["lib/cadence/telemetry/storage/observation_identity_states/"], @telemetry_context},
+    {["lib/cadence/data/telemetry/storage/observation_identity_states/"], @telemetry_context},
     {[
-       "lib/cadence/telemetry/sample_records/"
+       "lib/cadence/data/telemetry/sample_records/"
      ],
      [
-       "lib/cadence/telemetry/sample_records.ex",
-       "lib/cadence/telemetry/sample_records/"
+       "lib/cadence/data/telemetry/sample_records.ex",
+       "lib/cadence/data/telemetry/sample_records/"
      ]},
     {[
-       "lib/cadence/telemetry/current_value_store/postgres/"
+       "lib/cadence/data/telemetry/current_value_store/postgres/"
      ],
      [
-       "lib/cadence/telemetry/current_value_store.ex",
-       "lib/cadence/telemetry/current_value_store/"
+       "lib/cadence/data/telemetry/current_value_store.ex",
+       "lib/cadence/data/telemetry/current_value_store/"
      ]},
     {[
        "lib/cadence/projections/mission_events/store/"

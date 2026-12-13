@@ -9,9 +9,9 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioning do
   lifecycle event payload.
   """
 
+  alias Cadence.Data.Telemetry.Storage.QuestDB.SchemaMigrator
   alias Cadence.Flight.DataSources.DataSource
   alias Cadence.Management.DataSources
-  alias Cadence.Telemetry.Storage.QuestDB.SchemaMigrator
 
   @supported_isolation_levels [:org_isolated, :mission_isolated]
 

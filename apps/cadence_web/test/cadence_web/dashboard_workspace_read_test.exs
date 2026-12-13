@@ -11,8 +11,8 @@ defmodule CadenceWeb.DashboardWorkspaceReadTest do
     WidgetDef
   }
 
+  alias Cadence.Data.Telemetry.Sample
   alias Cadence.Reads.Dashboards.Workspace
-  alias Cadence.Telemetry.Sample
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(

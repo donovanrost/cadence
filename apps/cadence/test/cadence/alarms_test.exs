@@ -3,9 +3,9 @@ defmodule Cadence.AlarmsTest do
 
   import Cadence.ConfigurationFixtures
 
-  alias Cadence.Alarms.{EpisodeEventRow, EpisodeRow, Episodes, Ground, Notify}
   alias Cadence.Control.Alarms
-  alias Cadence.Limits.Event
+  alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow, Episodes, Ground, Notify}
+  alias Cadence.Data.Limits.Event
   alias Cadence.Reads.AlarmEpisodes
   alias Cadence.Spacecraft
   alias Cadence.SpacecraftStore

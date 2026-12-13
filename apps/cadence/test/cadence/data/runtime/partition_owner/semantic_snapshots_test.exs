@@ -4,8 +4,8 @@ defmodule Cadence.Data.Runtime.PartitionOwner.SemanticSnapshotsTest do
   alias Cadence.Data.Runtime.PartitionKey
   alias Cadence.Data.Runtime.PartitionOwner.SemanticSnapshots
   alias Cadence.Data.Runtime.SemanticSnapshotNotifier
+  alias Cadence.Data.Semantics.{Snapshot, Store}
   alias Cadence.ExtensionCatalog
-  alias Cadence.SemanticRuntime.{Snapshot, Store}
   alias Cadence.Semantics
   alias Cadence.Semantics.PlanDecoder
   alias Cadence.TestSupport.SemanticRuntimeFixture, as: Fixture

@@ -1,7 +1,7 @@
-defmodule Cadence.Telemetry.Storage.QuestDB.SmokeTest do
+defmodule Cadence.Data.Telemetry.Storage.QuestDB.SmokeTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Telemetry.Storage.QuestDB.{ObservationReader, Smoke}
+  alias Cadence.Data.Telemetry.Storage.QuestDB.{ObservationReader, Smoke}
 
   @timestamp ~U[2026-06-27 12:00:00Z]
   @timestamp_naive ~N[2026-06-27 12:00:00]

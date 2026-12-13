@@ -8,6 +8,8 @@ defmodule Cadence.Data.Runtime.Persistence do
 
   alias Cadence.Contacts.{CombinedDownlinkRecord, DownlinkDiagnostic, DownlinkObservation}
   alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents
+  alias Cadence.Data.Semantics.AlarmRules
+  alias Cadence.Data.Semantics.Observations
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressArchive
   alias Cadence.Platform.ContentHash
@@ -18,8 +20,6 @@ defmodule Cadence.Data.Runtime.Persistence do
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Protocol.RecordArchive
-  alias Cadence.SemanticObservations
-  alias Cadence.SemanticRuntime.AlarmRules
   alias Cadence.Semantics.Result
 
   alias Cadence.Data.Runtime.{
@@ -34,7 +34,7 @@ defmodule Cadence.Data.Runtime.Persistence do
     TransportRecordsPersisted
   }
 
-  alias Cadence.Telemetry.{Sample, Storage}
+  alias Cadence.Data.Telemetry.{Sample, Storage}
 
   @type policy :: %{
           required(:ingress_archive) => IngressArchive.policy(),
@@ -175,7 +175,7 @@ defmodule Cadence.Data.Runtime.Persistence do
     }
 
     case Storage.persist_prepared_results(policy.telemetry_storage, [prepared], recorded_at: at) do
-      :ok -> SemanticObservations.persist_many([prepared])
+      :ok -> Observations.persist_many([prepared])
       {:error, reason} -> {:error, reason}
     end
   end
@@ -466,7 +466,7 @@ defmodule Cadence.Data.Runtime.Persistence do
            ),
          :ok <- flush_archives(RecordArchive, policy.record_archive, prepared_results),
          :ok <- Storage.persist_prepared_results(policy.telemetry_storage, prepared_results, opts),
-         :ok <- SemanticObservations.persist_many(prepared_results) do
+         :ok <- Observations.persist_many(prepared_results) do
       publish_processing_results(policy.event_bus, prepared_results)
     end
   end

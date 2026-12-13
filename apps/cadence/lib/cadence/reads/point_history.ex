@@ -14,9 +14,9 @@ defmodule Cadence.Reads.PointHistory do
   current value at its right edge.
   """
 
+  alias Cadence.Data.Telemetry.Sample
   alias Cadence.Reads.PointHistory.States
   alias Cadence.Reads.Telemetry, as: TelemetryReads
-  alias Cadence.Telemetry.Sample
 
   @raw_sample_limit 20_000
 

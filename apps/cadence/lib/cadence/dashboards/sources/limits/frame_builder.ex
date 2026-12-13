@@ -7,7 +7,7 @@ defmodule Cadence.Dashboards.Sources.Limits.FrameBuilder do
   """
 
   alias Cadence.Dashboards.{Field, Frame, PlannedSourceRequest}
-  alias Cadence.Limits.{DefinitionInterval, Event}
+  alias Cadence.Data.Limits.{DefinitionInterval, Event}
 
   @spec latest(PlannedSourceRequest.t(), binary(), Event.t() | nil, map()) :: Frame.t()
   def latest(%PlannedSourceRequest{} = request, observable_id, event, meta) do

@@ -8,9 +8,9 @@ defmodule Cadence.Dashboards.Sources.Limits.RecomputedAnalysis do
   """
 
   alias Cadence.Dashboards.{DataLinks, PlannedSourceRequest, ResolveWarning}
-  alias Cadence.Limits.{DefinitionInterval, Event}
-  alias Cadence.SemanticRuntime.ThresholdLimits
-  alias Cadence.Telemetry.Sample
+  alias Cadence.Data.Limits.{DefinitionInterval, Event}
+  alias Cadence.Data.Semantics.ThresholdLimits
+  alias Cadence.Data.Telemetry.Sample
 
   @spec analysis_basis(atom()) :: atom()
   def analysis_basis(:current), do: :current_definition_analysis

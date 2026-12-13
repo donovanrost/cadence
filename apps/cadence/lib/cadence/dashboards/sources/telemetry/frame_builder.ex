@@ -11,7 +11,7 @@ defmodule Cadence.Dashboards.Sources.Telemetry.FrameBuilder do
   }
 
   alias Cadence.Dashboards.Sources.Telemetry.FrameContext
-  alias Cadence.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Sample
 
   @spec latest(
           PlannedSourceRequest.t(),

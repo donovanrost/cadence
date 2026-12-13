@@ -1,4 +1,4 @@
-defmodule Cadence.Telemetry.HistoryStoreQuestDBTest do
+defmodule Cadence.Data.Telemetry.HistoryStoreQuestDBTest do
   @moduledoc """
   P1 (api-ops' share): the history and plot reads against a REAL QuestDB. Production reads
   telemetry history from QuestDB (`HistoryStore.QuestDB` → `ObservationReader`), while the rest of

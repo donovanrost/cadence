@@ -2,11 +2,11 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressConfigCompatibilit
   use Cadence.ConfigCase, async: false
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
+  alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Management.Governance
   alias Cadence.Management.Governance.BindingSetRow
   alias Cadence.Telemetry.PacketDefinition
-  alias Cadence.Telemetry.SampleRecords.TelemetrySampleRow
 
   test "processes and persists evidence under an activated persisted binding set version" do
     packet_definition =

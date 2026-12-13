@@ -9,11 +9,11 @@ defmodule Cadence.Configuration.LimitDefinitionKindTest do
 
   import Cadence.ConfigurationFixtures
 
-  alias Cadence.Alarms.EpisodeRow
   alias Cadence.Control.Configuration
   alias Cadence.Control.LimitDefinitionKind, as: ConfigKind
-  alias Cadence.Limits
-  alias Cadence.Limits.Facts
+  alias Cadence.Data.Alarms.EpisodeRow
+  alias Cadence.Data.Limits
+  alias Cadence.Data.Limits.Facts
 
   @point "DERIVED.BUS_VOLTAGE"
 

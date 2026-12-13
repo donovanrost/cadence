@@ -29,10 +29,10 @@ defmodule Cadence.DataSourcesFixtures do
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
+  alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Storage.QuestDB.{ObservationReader, ObservationRow}
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
-  alias Cadence.Telemetry.Sample
-  alias Cadence.Telemetry.Storage.QuestDB.{ObservationReader, ObservationRow}
 
   @fixture_dir Path.expand("../fixtures/dashboards", __DIR__)
 

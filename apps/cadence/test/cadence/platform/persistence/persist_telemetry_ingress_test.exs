@@ -4,15 +4,15 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressTest do
   alias Cadence.Data.Runtime.Persistence, as: RuntimePersistence
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
+  alias Cadence.Data.Telemetry.CurrentValueStore.Postgres.TelemetryLatestValueRow
+  alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.Platform.EventBus
   alias Cadence.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
-  alias Cadence.Telemetry.CurrentValueStore.Postgres.TelemetryLatestValueRow
   alias Cadence.Telemetry.PacketDefinition
-  alias Cadence.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.TestSupport.TelemetryPersistencePolicies
 
   setup do

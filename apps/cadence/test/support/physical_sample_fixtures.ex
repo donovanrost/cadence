@@ -1,8 +1,8 @@
 defmodule Cadence.TestSupport.PhysicalSampleFixtures do
   @moduledoc false
 
-  alias Cadence.Telemetry.{PhysicalSampleQuery, Sample}
-  alias Cadence.Telemetry.Storage.QuestDB.PhysicalSampleReader
+  alias Cadence.Data.Telemetry.{PhysicalSampleQuery, Sample}
+  alias Cadence.Data.Telemetry.Storage.QuestDB.PhysicalSampleReader
 
   def attrs(overrides \\ %{}) do
     Map.merge(

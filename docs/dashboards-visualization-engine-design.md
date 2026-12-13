@@ -895,8 +895,8 @@ Current v0 runtime invalidation coverage:
 | catalog revision activated/superseded | `catalog_revision_changed/2` | plan, source result, frame | n/a | wired from `Cadence.Management.Catalog` |
 | limit definition activated/superseded/disabled/reverted | `limit_definition_changed/2` | plan, source result, frame | n/a | wired from `Cadence.Management.Governance` |
 | data source or binding changed | typed `Cadence.DataSources` facts | plan, source result, frame | n/a | wired from `Cadence.Management.DataSources`; binding writes record `data_source_binding_events` |
-| source watermark advanced/regressed | `source_watermark_changed/2` | source result, frame | live | wired from `Cadence.Telemetry.Storage` |
-| data correction/backfill accepted | `historical_data_changed/2` | source result, frame | snapshot | wired from `Cadence.Telemetry.Storage` |
+| source watermark advanced/regressed | `source_watermark_changed/2` | source result, frame | live | wired from `Cadence.Data.Telemetry.Storage` |
+| data correction/backfill accepted | `historical_data_changed/2` | source result, frame | snapshot | wired from `Cadence.Data.Telemetry.Storage` |
 | source health degraded/recovered | typed `Cadence.DataSources` facts | source result, frame | live | wired from `Cadence.Projections.DataSources.Health` |
 
 Runtime invalidation event contract:
@@ -936,7 +936,7 @@ typed event once and derive telemetry metadata and PubSub payloads from it:
 }
 ```
 
-Telemetry remains map-compatible for `Cadence.Telemetry.RuntimeHealth`, but the
+Telemetry remains map-compatible for `Cadence.Data.Telemetry.RuntimeHealth`, but the
 runtime-health collector reconstructs and stores the typed event as
 `:runtime_event` on recent dashboard invalidation records. `RuntimeHealth`
 therefore becomes a typed dashboard-invalidation source, not only a telemetry
@@ -2540,7 +2540,7 @@ AI&T, rehearsal, customer BYO, managed, replay, or simulated data.
 
 Each logical source resolves through a **pluggable backend adapter**. This is a
 *generalization of an existing pattern*, not net-new architecture:
-`Cadence.Telemetry.CurrentValueStore` and `HistoryStore` are already behaviours
+`Cadence.Data.Telemetry.CurrentValueStore` and `HistoryStore` are already behaviours
 with ETS / Postgres / Noop adapters (`child_spec` + callbacks). Multi-TSDB adds
 more adapters, per-mission backend selection, and capability metadata.
 
@@ -2939,7 +2939,7 @@ given, surface warnings, and expose data links for audit. The source layer
 selects `DataContext.view` as `:canonical | :as_recorded | :all_revisions |
 :recomputed` and records that selected view in request/cache/link provenance and
 frame metadata. Telemetry sources normalize this through
-`Cadence.Telemetry.SelectionPolicy`; the default dashboard view is `:canonical`,
+`Cadence.Data.Telemetry.SelectionPolicy`; the default dashboard view is `:canonical`,
 while investigative views must opt into broader revision sets. Source-specific
 data contexts can override the selected view for one logical source without
 changing the whole dashboard request.
@@ -2948,9 +2948,9 @@ storage-enriched observation samples so the same validity and identity metadata
 drives live, historical, and rebuilt latest reads.
 
 For identity-level revision state, dashboards should use
-`Cadence.Telemetry.Storage.fetch_observation_identity_state/1` and
-`Cadence.Telemetry.Storage.list_observation_identity_states/2`; frame enrichment
-may use `Cadence.Telemetry.Storage.fetch_observation_identity_states/2` for bulk
+`Cadence.Data.Telemetry.Storage.fetch_observation_identity_state/1` and
+`Cadence.Data.Telemetry.Storage.list_observation_identity_states/2`; frame enrichment
+may use `Cadence.Data.Telemetry.Storage.fetch_observation_identity_states/2` for bulk
 lookups. Bulk lookups must pass tenant/source context from the planned source
 request and resolved binding so revision-state metadata cannot cross
 organization, mission, realm, data-source, or binding boundaries. The
@@ -2977,11 +2977,11 @@ to live-only cache policy because correction and resolution workflows can affect
 both live and snapshot dashboard artifacts.
 
 The first decision surface is
-`Cadence.Telemetry.Storage.apply_observation_identity_decision/3`. Dashboard
+`Cadence.Data.Telemetry.Storage.apply_observation_identity_decision/3`. Dashboard
 sources should only observe its effects through the storage read model,
 revision-state dependency fingerprints, and runtime invalidation; widgets should
 not call decision APIs directly. Decision history is preserved through
-`Cadence.Telemetry.Storage.list_observation_identity_decision_events/2`.
+`Cadence.Data.Telemetry.Storage.list_observation_identity_decision_events/2`.
 Revision decision events are resolvable dashboard data links, and the data-link
 inspector can now submit follow-up correction-authority decisions against the
 same observation identity. Frame resolution should continue to depend on the
@@ -4667,9 +4667,9 @@ and the dashboards owner's backlog.
 
 `Cadence.Dashboards.{Engine,Document,ObservableRegistry,WidgetRegistry,Frame,TimeContext,ScopeContext,DataContext,LimitContext}` ·
 `Cadence.Dashboards.Sources.{Telemetry,Limits,Events,OperationalObservables}` ·
-`Cadence.Telemetry.{Sample,CurrentValueStore,HistoryStore}` ·
+`Cadence.Data.Telemetry.{Sample,CurrentValueStore,HistoryStore}` ·
 `Cadence.Reads.{Telemetry,Limits}` ·
-`Cadence.Limits.Event` (+ `telemetry_limit_events`, `telemetry_latest_limit_states`) ·
-`Cadence.DerivedTelemetry` · `Cadence.Contacts.{ScheduledContact,RealizedContact}` ·
+`Cadence.Data.Limits.Event` (+ `telemetry_limit_events`, `telemetry_latest_limit_states`) ·
+`Cadence.Data.DerivedTelemetry` · `Cadence.Contacts.{ScheduledContact,RealizedContact}` ·
 `Cadence.MissionEvents` · `Cadence.Spacecraft` / `Cadence.SpacecraftType` ·
 the console's `features/dashboards`.

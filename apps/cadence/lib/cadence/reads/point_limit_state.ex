@@ -10,8 +10,8 @@ defmodule Cadence.Reads.PointLimitState do
   a point the catalog does not map to a parameter is its own parameter.
   """
 
+  alias Cadence.Data.Semantics.Observations
   alias Cadence.Reads.MonitoredParameters
-  alias Cadence.SemanticObservations
 
   @type state :: :critical | :caution | :nominal
 
@@ -19,7 +19,7 @@ defmodule Cadence.Reads.PointLimitState do
   @spec load(binary(), binary(), binary(), [map()], [binary()] | nil) :: %{binary() => state()}
   def load(organization_id, mission_id, spacecraft_id, catalog, point_ids \\ nil) do
     levels =
-      SemanticObservations.levels_for_spacecraft(organization_id, mission_id, spacecraft_id)
+      Observations.levels_for_spacecraft(organization_id, mission_id, spacecraft_id)
 
     monitored =
       case MonitoredParameters.for_spacecraft(organization_id, mission_id, spacecraft_id) do

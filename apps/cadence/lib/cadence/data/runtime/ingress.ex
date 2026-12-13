@@ -12,8 +12,8 @@ defmodule Cadence.Data.Runtime.Ingress do
   alias Cadence.Data.Runtime.IngressBackpressureMonitor
   alias Cadence.Data.Runtime.IngressEvidence
   alias Cadence.Data.Runtime.Persistence
+  alias Cadence.Data.Telemetry.Profiler, as: TelemetryProfiler
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Telemetry.Profiler, as: TelemetryProfiler
 
   @doc """
   A mission's ingest backpressure (#83): contacts whose ingest buffer is near full, dropped

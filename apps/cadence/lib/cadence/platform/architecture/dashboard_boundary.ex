@@ -23,7 +23,7 @@ defmodule Cadence.Platform.Architecture.DashboardBoundary do
     "lib/cadence/comms/routing_rule_store",
     "lib/cadence/comms/transport_store",
     "lib/cadence/contacts/contact_store",
-    "lib/cadence/telemetry/storage/observation_identity_states/"
+    "lib/cadence/data/telemetry/storage/observation_identity_states/"
   ]
 
   @forbidden_files [
@@ -33,8 +33,8 @@ defmodule Cadence.Platform.Architecture.DashboardBoundary do
     "lib/cadence/platform/repo.ex",
     "lib/cadence/source_endpoints.ex",
     "lib/cadence/spacecraft_store.ex",
-    "lib/cadence/telemetry/storage.ex",
-    "lib/cadence/telemetry/storage/observation_identity_states.ex"
+    "lib/cadence/data/telemetry/storage.ex",
+    "lib/cadence/data/telemetry/storage/observation_identity_states.ex"
   ]
 
   @type finding :: %{

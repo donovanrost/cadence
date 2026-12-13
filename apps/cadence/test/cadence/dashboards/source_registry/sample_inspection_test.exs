@@ -15,9 +15,9 @@ defmodule Cadence.Dashboards.SourceRegistry.SampleInspectionTest do
   }
 
   alias Cadence.Dashboards.Sources.Telemetry
+  alias Cadence.Data.Telemetry.{HistoryStore, PhysicalSampleQuery, Sample}
+  alias Cadence.Data.Telemetry.HistoryStore.Noop
   alias Cadence.Management.DataSources.Credentials
-  alias Cadence.Telemetry.{HistoryStore, PhysicalSampleQuery, Sample}
-  alias Cadence.Telemetry.HistoryStore.Noop
   alias Cadence.TestSupport.PhysicalSampleFixtures
 
   test "dispatches through the captured backend and does not re-resolve a mutable default" do

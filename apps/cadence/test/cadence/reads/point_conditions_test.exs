@@ -7,15 +7,15 @@ defmodule Cadence.Reads.PointConditionsTest do
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.Data.Semantics.Observations.LatestAlarmStateRow
+  alias Cadence.Data.Telemetry.{CurrentValueStore, Sample, SampleRecords}
+  alias Cadence.Data.Telemetry.CurrentValueStore.ETS
   alias Cadence.ExtensionCatalog
   alias Cadence.MonitoringPlanFixtures
   alias Cadence.Reads.PointConditions
-  alias Cadence.SemanticObservations.LatestAlarmStateRow
   alias Cadence.Semantics.PlanDecoder
   alias Cadence.Spacecraft
   alias Cadence.SpacecraftStore
-  alias Cadence.Telemetry.{CurrentValueStore, Sample, SampleRecords}
-  alias Cadence.Telemetry.CurrentValueStore.ETS
 
   @org "org-point-conditions"
   @mission "mission-point-conditions"

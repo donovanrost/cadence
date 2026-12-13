@@ -8,10 +8,10 @@ defmodule Cadence.Reads.PointLimitStateTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Capability.Dispatch.BindingSet
+  alias Cadence.Data.Semantics.Observations
   alias Cadence.Management.Governance
   alias Cadence.MonitoringPlanFixtures, as: Fixtures
   alias Cadence.Reads.PointLimitState
-  alias Cadence.SemanticObservations
 
   @org "org-point-limit-state"
 
@@ -38,13 +38,13 @@ defmodule Cadence.Reads.PointLimitStateTest do
     state!(c, "sc-1", "p5", "unknown", "pol-a")
     state!(c, "sc-2", "p1", "normal", "pol-a")
 
-    assert SemanticObservations.levels_for_spacecraft(@org, c.mission, "sc-1") ==
+    assert Observations.levels_for_spacecraft(@org, c.mission, "sc-1") ==
              %{"p1" => :critical, "p2" => :caution, "p3" => :nominal}
 
-    assert SemanticObservations.levels_for_spacecraft(@org, c.mission, "sc-2") ==
+    assert Observations.levels_for_spacecraft(@org, c.mission, "sc-2") ==
              %{"p1" => :nominal}
 
-    assert SemanticObservations.levels_for_spacecraft(@org, c.mission, "sc-3") == %{}
+    assert Observations.levels_for_spacecraft(@org, c.mission, "sc-3") == %{}
   end
 
   test "a point with no state is nominal when the plan monitors it there, and absent when not",

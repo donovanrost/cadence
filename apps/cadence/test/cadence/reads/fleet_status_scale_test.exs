@@ -11,14 +11,14 @@ defmodule Cadence.Reads.FleetStatusScaleTest do
   @moduletag :scale
   @moduletag timeout: 600_000
 
-  alias Cadence.Limits.Store.{FleetSummary, LatestStateRow}
+  alias Cadence.Data.Limits.Store.{FleetSummary, LatestStateRow}
+  alias Cadence.Data.Semantics.Observations.{FleetAlarms, LatestAlarmStateRow}
+  alias Cadence.Data.Telemetry.{CurrentValueStore, Sample}
+  alias Cadence.Data.Telemetry.CurrentValueStore.ETS
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Reads.FleetStatus
-  alias Cadence.SemanticObservations.{FleetAlarms, LatestAlarmStateRow}
   alias Cadence.Spacecraft
   alias Cadence.SpacecraftStore
-  alias Cadence.Telemetry.{CurrentValueStore, Sample}
-  alias Cadence.Telemetry.CurrentValueStore.ETS
 
   @org "org-fleet-scale"
   @mission "mission-fleet-scale"

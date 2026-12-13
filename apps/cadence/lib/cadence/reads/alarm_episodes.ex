@@ -8,9 +8,9 @@ defmodule Cadence.Reads.AlarmEpisodes do
   (`Cadence.Reads.PointInfo`); it is `nil` when the catalog has no unit for the point.
   """
 
-  alias Cadence.Alarms.EpisodeCursor
   alias Cadence.Control.Alarms
-  alias Cadence.Limits
+  alias Cadence.Data.Alarms.EpisodeCursor
+  alias Cadence.Data.Limits
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.AlarmEpisodes.{People, Triggers}
   alias Cadence.Reads.PointInfo

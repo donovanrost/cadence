@@ -62,7 +62,7 @@ config :cadence, ingress_archive: [module: Cadence.IngressArchive.Postgres]
 config :cadence, protocol_record_archive: [module: Cadence.Protocol.RecordArchive.Postgres]
 
 config :cadence,
-  telemetry_current_value_store: [module: Cadence.Telemetry.CurrentValueStore.Postgres]
+  telemetry_current_value_store: [module: Cadence.Data.Telemetry.CurrentValueStore.Postgres]
 
 # The fleet read asks the durable history store every time in tests (the cache is tested on its own).
 config :cadence, durable_receipts_ttl_ms: 0
@@ -77,7 +77,7 @@ config :cadence,
     binding_id: "default_flight_telemetry"
   ]
 
-config :cadence, telemetry_history_store: [module: Cadence.Telemetry.HistoryStore.Postgres]
+config :cadence, telemetry_history_store: [module: Cadence.Data.Telemetry.HistoryStore.Postgres]
 
 config :cadence, data_sources: [persisted?: false, bootstrap_defaults?: false]
 

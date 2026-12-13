@@ -4,7 +4,7 @@ defmodule Cadence.Commanding.ConstraintEvaluationTest do
   alias Cadence.Catalog.Command.Compiler.ConstraintPlan
   alias Cadence.Catalog.Command.MatchCriteria
   alias Cadence.Commanding.ConstraintEvaluation
-  alias Cadence.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Sample
 
   test "evaluates compound constraints across latest semantic parameter values" do
     temperature_id = "semantic:parameter:temperature"

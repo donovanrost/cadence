@@ -1,7 +1,7 @@
 defmodule Cadence.TestSupport.LazyCurrentValueStore do
   @moduledoc false
 
-  @behaviour Cadence.Telemetry.CurrentValueStore
+  @behaviour Cadence.Data.Telemetry.CurrentValueStore
 
   def child_spec(_opts) do
     %{id: __MODULE__, start: {__MODULE__, :start_link, [[]]}}

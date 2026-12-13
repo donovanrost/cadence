@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.Dashboards.ExplorationSampleSnapshot do
   @moduledoc "Allowlisted browser projection of one authorized physical sample."
+  alias Cadence.Data.Telemetry.Sample
   alias Cadence.Reads.Dashboards.ExplorationSampleValue
-  alias Cadence.Telemetry.Sample
 
   @realms ~w(flight rehearsal replay simulation)
   @qualities ~w(good suspect bad)

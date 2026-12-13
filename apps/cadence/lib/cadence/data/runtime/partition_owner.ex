@@ -13,6 +13,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
   alias Cadence.Data.Runtime.AdmittedFraming
   alias Cadence.Data.Runtime.Cluster
   alias Cadence.Data.Runtime.PartitionOwner.SemanticSnapshots
+  alias Cadence.Data.Semantics.Writer
   alias Cadence.ExtensionCatalog
 
   alias Cadence.ApplicationDispatch.{DispatchDecision, Dispatcher, WorkItem}
@@ -30,8 +31,8 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
     TMFramePipeline
   }
 
-  alias Cadence.Telemetry.Profiler, as: TelemetryProfiler
-  alias Cadence.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Profiler, as: TelemetryProfiler
+  alias Cadence.Data.Telemetry.Sample
 
   alias Cadence.Data.ProcessNamespace
 
@@ -51,7 +52,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
 
   alias Cadence.Semantics
 
-  alias Cadence.SemanticRuntime.{AlarmRules, Carry, Store}
+  alias Cadence.Data.Semantics.{AlarmRules, Carry, Store}
   alias Cadence.Semantics.{PlanDecoder, PlanSource, Result, Scope, State, Update}
 
   alias Cadence.Platform.ReplayId
@@ -94,7 +95,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
           pending_runtime_records: map(),
           async_outputs: [term()],
           semantic_state: State.t(),
-          semantic_writer: Cadence.SemanticRuntime.Writer.t() | nil
+          semantic_writer: Writer.t() | nil
         }
 
   def start_link(opts) when is_list(opts) do

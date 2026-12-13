@@ -2,11 +2,11 @@ defmodule Cadence.Data.Runtime.PersistencePolicyTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Data.Runtime.Persistence
-  alias Cadence.Telemetry.{CurrentValueStore, Storage}
+  alias Cadence.Data.Telemetry.{CurrentValueStore, Storage}
 
   test "one captured event bus governs runtime and nested telemetry publications" do
     current_value_store =
-      CurrentValueStore.policy(module: Cadence.Telemetry.CurrentValueStore.Postgres)
+      CurrentValueStore.policy(module: Cadence.Data.Telemetry.CurrentValueStore.Postgres)
 
     storage =
       Storage.policy([], current_value_store_policy: current_value_store, event_bus: :bus_a)

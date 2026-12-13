@@ -149,14 +149,14 @@ config :cadence,
     Cadence.Contacts.Contracts.OperationalEvents,
     Cadence.DataSources.Contracts.OperationalEvents,
     Cadence.GroundNetworks.Contracts.OperationalEvents,
-    Cadence.Limits.Contracts.OperationalEvents,
-    Cadence.Telemetry.Contracts.OperationalEvents
+    Cadence.Data.Limits.Contracts.OperationalEvents,
+    Cadence.Data.Telemetry.Contracts.OperationalEvents
   ],
 
   # Retention for the tables nothing else cleans (#694; Cadence.Platform.Persistence.Retention): chunk size,
   # pause, budget and interval are its defaults; the archives follow the observation retention.
   retention: [enabled?: true],
-  telemetry_current_value_store: [module: Cadence.Telemetry.CurrentValueStore.ETS],
+  telemetry_current_value_store: [module: Cadence.Data.Telemetry.CurrentValueStore.ETS],
   # What a source endpoint's partition may accept by frame SCID (#1078 P5 E1b): its own craft's and
   # a relay's declared origins'. A relay's routes are re-read every `refresh_ms`, any other
   # endpoint's every `idle_refresh_ms` and, after a batch was refused, `retry_ms` later: a craft's
@@ -167,17 +167,17 @@ config :cadence,
     idle_refresh_ms: 300_000,
     retry_ms: 5_000
   ],
-  # QuestDB day-partition retention (#693; Cadence.Telemetry.Storage.QuestDB.Retention): partitions
+  # QuestDB day-partition retention (#693; Cadence.Data.Telemetry.Storage.QuestDB.Retention): partitions
   # wholly older than `retention_days` are dropped. One platform setting: the table is shared.
   telemetry_observation_retention: [enabled?: true, retention_days: 30],
   telemetry_storage: [
-    writer: Cadence.Telemetry.Storage.Writers.QuestDB,
+    writer: Cadence.Data.Telemetry.Storage.Writers.QuestDB,
     realm: :flight,
     data_source_id: "managed_questdb_primary",
     binding_id: "default_flight_telemetry"
   ],
   telemetry_history_store: [
-    module: Cadence.Telemetry.HistoryStore.QuestDB,
+    module: Cadence.Data.Telemetry.HistoryStore.QuestDB,
     realm: :flight,
     data_source_id: "managed_questdb_primary"
   ],

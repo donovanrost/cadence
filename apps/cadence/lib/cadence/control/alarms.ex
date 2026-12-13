@@ -2,14 +2,14 @@ defmodule Cadence.Control.Alarms do
   @moduledoc """
   Operator facade for the minimal alarm lifecycle (DECISIONS #6, #17): acknowledge, assign,
   hand off and note alarm episodes, plus episode reads. Episodes themselves are opened and
-  auto-cleared in the data plane (`Cadence.Alarms.Episodes`). The console read with spacecraft
+  auto-cleared in the data plane (`Cadence.Data.Alarms.Episodes`). The console read with spacecraft
   and thresholds is `Cadence.Reads.AlarmEpisodes`. Design: `docs/apogee/domain/alarm-lifecycle.md`.
 
   Commands need a user who can operate the mission (exposed to the console as
   `alarm.acknowledge` / `alarm.assign`). Every command publishes `:alarms_changed` after commit.
   """
 
-  alias Cadence.Alarms.{History, Lifecycle, Notify, Queries}
+  alias Cadence.Data.Alarms.{History, Lifecycle, Notify, Queries}
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.MemberNames
   alias Cadence.Platform.Auth.{Policy, Scope}
@@ -38,7 +38,7 @@ defmodule Cadence.Control.Alarms do
   end
 
   @doc """
-  A spacecraft's past episodes for Investigate's History tab (`Cadence.Alarms.History`):
+  A spacecraft's past episodes for Investigate's History tab (`Cadence.Data.Alarms.History`):
   `%{stats, page}`, optionally for one point. `opts`: `point_id`, `before`, `limit`, `now`.
   """
   @spec spacecraft_history(Scope.t(), String.t(), String.t(), map()) ::

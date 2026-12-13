@@ -1,4 +1,4 @@
-defmodule Cadence.Telemetry.Storage.QuestDB.ObservationProvenanceQuestDBTest do
+defmodule Cadence.Data.Telemetry.Storage.QuestDB.ObservationProvenanceQuestDBTest do
   @moduledoc """
   Provenance as typed columns (DECISIONS #103) against a REAL QuestDB: the migration gives the
   columns their types, a downlink's packet rows land in them (production path: TCP → journal →
@@ -11,11 +11,11 @@ defmodule Cadence.Telemetry.Storage.QuestDB.ObservationProvenanceQuestDBTest do
   import Cadence.TestSupport.TCPContactFixture
 
   alias Cadence.Capability.Dispatch.TelemetryBinding
+  alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Storage.{ObservationEnvelope, WriteContext}
   alias Cadence.Platform.Persistence.JsonDocument
-  alias Cadence.Telemetry.Sample
-  alias Cadence.Telemetry.Storage.{ObservationEnvelope, WriteContext}
 
-  alias Cadence.Telemetry.Storage.QuestDB.{
+  alias Cadence.Data.Telemetry.Storage.QuestDB.{
     ObservationProvenance,
     ObservationReader,
     ObservationRow,

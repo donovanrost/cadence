@@ -3,13 +3,13 @@ defmodule Cadence.Reads.DerivedTelemetryLatestValuesTest do
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.Control.DerivedTelemetry, as: DerivedTelemetryService
-  alias Cadence.DerivedTelemetry.Store, as: DerivedTelemetryStore
+  alias Cadence.Data.DerivedTelemetry.Store, as: DerivedTelemetryStore
   alias Cadence.Platform.Jobs
   alias Cadence.Reads.DerivedTelemetryLatestValues
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.DerivedTelemetry.Store.LatestValueRow, as: DerivedTelemetryLatestValueRow
+  alias Cadence.Data.DerivedTelemetry.Store.LatestValueRow, as: DerivedTelemetryLatestValueRow
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Semantics.Derived.Definition
   alias Cadence.Telemetry.PacketDefinition

@@ -7,17 +7,17 @@ defmodule Cadence.Reads.TelemetryLatestLimitStates do
 
   alias Ecto.Changeset
 
-  alias Cadence.Limits
-  alias Cadence.Limits.Event
-  alias Cadence.Limits.Store
+  alias Cadence.Data.Limits
+  alias Cadence.Data.Limits.Event
+  alias Cadence.Data.Limits.Store
   alias Cadence.Platform.Jobs
 
-  alias Cadence.DerivedTelemetry.Store, as: DerivedTelemetryStore
+  alias Cadence.Data.DerivedTelemetry.Store, as: DerivedTelemetryStore
 
+  alias Cadence.Data.Telemetry.CurrentValueStore
+  alias Cadence.Data.Telemetry.LatestProjectionOrder
   alias Cadence.Platform.Repo
   alias Cadence.Reads.TelemetryLatestLimitStates.{RebuildRunRow, Run}
-  alias Cadence.Telemetry.CurrentValueStore
-  alias Cadence.Telemetry.LatestProjectionOrder
 
   @spec rebuild(binary(), keyword()) :: {:ok, non_neg_integer()} | {:error, term()}
   def rebuild(mission_id, opts \\ []) when is_binary(mission_id) and is_list(opts) do

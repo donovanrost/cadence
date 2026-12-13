@@ -8,9 +8,9 @@ defmodule Cadence.Data.Runtime.PartitionOwner.CurrentValueSeedTest do
 
   alias Cadence.Data.Runtime.PartitionKey
   alias Cadence.Data.Runtime.PartitionOwner.CurrentValueSeed
-  alias Cadence.Telemetry.{CurrentValueStore, HistoryStore, Sample, Storage}
-  alias Cadence.Telemetry.CurrentValueStore.ETS
-  alias Cadence.Telemetry.Storage.QuestDB.ObservationReader
+  alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Sample, Storage}
+  alias Cadence.Data.Telemetry.CurrentValueStore.ETS
+  alias Cadence.Data.Telemetry.Storage.QuestDB.ObservationReader
 
   @mission "mission-seed-start"
   @org "org-seed-start"

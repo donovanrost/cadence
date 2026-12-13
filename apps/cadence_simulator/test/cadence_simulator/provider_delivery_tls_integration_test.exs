@@ -11,6 +11,7 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
   alias Cadence.Contacts.ProviderScheduling
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.MissionRuntime
+  alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Dev.Seed.DeliveryTLS, as: SeedEnrollment
   alias Cadence.GroundNetworks
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
@@ -18,7 +19,6 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
   alias Cadence.Management.Transports
   alias Cadence.Platform.Secrets.DevelopmentDeliveryTLS
   alias Cadence.ProviderAdapters.TCPSocket
-  alias Cadence.Telemetry.SampleRecords.TelemetrySampleRow
   alias CadenceSimulator.Provider
 
   alias CadenceSimulator.Provider.{

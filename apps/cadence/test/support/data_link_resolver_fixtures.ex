@@ -21,11 +21,11 @@ defmodule Cadence.Dashboards.DataLinkResolverFixtures do
   alias Cadence.Management.Catalog.Revision
 
   alias Cadence.Data.Runtime.{TransportActionRequest, TransportCapabilityRecord}
+  alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.Platform.Repo
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
-  alias Cadence.Telemetry.SampleRecords.TelemetrySampleRow
 
   def persist_sample_scope!(suffix, value) do
     organization_id = "org-#{suffix}"

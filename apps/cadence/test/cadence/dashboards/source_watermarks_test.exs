@@ -4,13 +4,13 @@ defmodule Cadence.Dashboards.SourceWatermarksTest do
   alias Cadence.Dashboards.{PlannedSourceRequest, SourceFacts, SourceRegistry, SourceResult}
   alias Cadence.Platform.OperationalEvents
 
-  alias Cadence.Projections.DataSources.Watermarks, as: SourceWatermarks
+  alias Cadence.Data.SourceWatermarks, as: SourceWatermarks
 
   alias Cadence.DataSources.SourceWatermark
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
-  alias Cadence.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Sample
 
   @organization_id "org-source-watermarks"
   @mission_id "mission-source-watermarks"

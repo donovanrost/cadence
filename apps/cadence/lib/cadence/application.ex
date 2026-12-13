@@ -40,7 +40,7 @@ defmodule Cadence.Application do
       [
         {Cadence.Platform.Supervisor, root_composition: root_composition},
         # Node-wide, and after the repo: it writes pending watermarks when it stops (#690).
-        Cadence.Telemetry.Storage.WatermarkCoalescer,
+        Cadence.Data.Telemetry.Storage.WatermarkCoalescer,
         # The reads' cache of the history store's receipts (Fleet, a spacecraft's points).
         Cadence.Reads.DurableReceiptCache,
         # The reads' one per-revision cache of what the compiled plans yield: the monitoring plan,
@@ -142,8 +142,8 @@ defmodule Cadence.Application do
       Cadence.Platform.Jobs.Retention,
       Cadence.Data.Runtime.PartitionStreamKeys.Retention,
       Cadence.IngressArchive.Retention,
-      Cadence.Telemetry.Storage.ObservationIdentityStates.Retention,
-      Cadence.Projections.DataSources.Watermarks.Retention,
+      Cadence.Data.Telemetry.Storage.ObservationIdentityStates.Retention,
+      Cadence.Data.SourceWatermarks.Retention,
       Cadence.Protocol.RecordArchive.FileSystem.Retention,
       Cadence.Protocol.RecordArchive.Quarantine.Retention,
       Cadence.Protocol.RecordArchive.AnomalyRetention,
@@ -160,8 +160,8 @@ defmodule Cadence.Application do
 
     writer = :cadence |> Application.get_env(:telemetry_storage, []) |> Keyword.get(:writer)
 
-    if enabled? and writer == Cadence.Telemetry.Storage.Writers.QuestDB,
-      do: [Cadence.Telemetry.Storage.QuestDB.RetentionJob],
+    if enabled? and writer == Cadence.Data.Telemetry.Storage.Writers.QuestDB,
+      do: [Cadence.Data.Telemetry.Storage.QuestDB.RetentionJob],
       else: []
   end
 

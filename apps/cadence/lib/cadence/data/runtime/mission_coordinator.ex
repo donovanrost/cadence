@@ -21,8 +21,8 @@ defmodule Cadence.Data.Runtime.MissionCoordinator do
   alias Cadence.Data.Runtime.PartitionKey
   alias Cadence.Data.Runtime.PartitionOwner
   alias Cadence.Data.Runtime.PartitionRouter
+  alias Cadence.Data.Telemetry.Profiler, as: TelemetryProfiler
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Telemetry.Profiler, as: TelemetryProfiler
 
   @type state :: %{
           process_namespace: ProcessNamespace.t(),

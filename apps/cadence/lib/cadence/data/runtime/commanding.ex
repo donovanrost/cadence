@@ -3,8 +3,8 @@ defmodule Cadence.Data.Runtime.Commanding do
   Data-plane boundary for command encoding and live transmission.
   """
 
-  alias Cadence.ActionRequests.UplinkRequest
   alias Cadence.Commanding.Encoder
+  alias Cadence.Data.ActionRequests.UplinkRequest
 
   alias Cadence.Data.ProcessNamespace
 

@@ -1,4 +1,4 @@
-defmodule Cadence.Telemetry.Storage.QuestDB.SQLRenderTest do
+defmodule Cadence.Data.Telemetry.Storage.QuestDB.SQLRenderTest do
   @moduledoc """
   #1242: QuestDB statements are rendered client-side, so every `$n` must become exactly its own
   parameter's literal, in one pass. A value containing another placeholder (`$1`) or a quote must
@@ -6,7 +6,7 @@ defmodule Cadence.Telemetry.Storage.QuestDB.SQLRenderTest do
   """
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Telemetry.Storage.QuestDB.{ObservationReader, SQL}
+  alias Cadence.Data.Telemetry.Storage.QuestDB.{ObservationReader, SQL}
 
   test "a value holding another placeholder is not re-scanned" do
     sql = "SELECT 1 FROM t WHERE a = $1 AND b = $2"

@@ -14,7 +14,7 @@ defmodule Cadence.Dashboards.RuntimeComposition do
     SourceReadiness
   }
 
-  alias Cadence.Telemetry.{CurrentValueStore, HistoryStore, Storage}
+  alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Storage}
 
   @enforce_keys [
     :runtime_cache_enabled?,

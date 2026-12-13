@@ -57,7 +57,7 @@ Default options:
 
 Default:
 
-- `Cadence.Telemetry.CurrentValueStore.ETS`
+- `Cadence.Data.Telemetry.CurrentValueStore.ETS`
 
 This is the hot-path-safe latest-value backend.
 
@@ -65,7 +65,7 @@ This is the hot-path-safe latest-value backend.
 
 Default:
 
-- `Cadence.Telemetry.HistoryStore.ETS`
+- `Cadence.Data.Telemetry.HistoryStore.ETS`
 
 This keeps a bounded local recent-history window for runtime reads.
 
@@ -137,7 +137,7 @@ work. The architecture guard in
 `apps/cadence/test/cadence/architecture_runtime_guard_test.exs` protects those
 defaults from regressing back to tight database polling.
 
-`Cadence.Telemetry.RuntimeHealth` is supervised with the application and
+`Cadence.Data.Telemetry.RuntimeHealth` is supervised with the application and
 subscribes to the same scheduler and dispatcher telemetry events. Its
 `snapshot/0` API exposes process-local counters by source, event, and reason,
 plus stale-timer and safety-activity totals and a bounded recent-event list.

@@ -3,7 +3,7 @@ defmodule CadenceWeb.Console.LimitTransitions do
   Turns the limit-evaluation fact stream into per-mission *transition*
   notifications for console channels.
 
-  `Cadence.Limits.Facts` publishes every committed evaluation; at 1 Hz feeds
+  `Cadence.Data.Limits.Facts` publishes every committed evaluation; at 1 Hz feeds
   most of those repeat the previous state. This relay remembers the last
   normalized state per point and broadcasts
   `{:console_limit_transition, mission_id, spacecraft_id}` on
@@ -13,7 +13,7 @@ defmodule CadenceWeb.Console.LimitTransitions do
 
   use GenServer
 
-  alias Cadence.Limits.{Event, Facts}
+  alias Cadence.Data.Limits.{Event, Facts}
   alias Cadence.Platform.EventBus
 
   @pubsub Cadence.PubSub

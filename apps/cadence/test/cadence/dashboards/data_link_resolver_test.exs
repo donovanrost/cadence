@@ -24,8 +24,8 @@ defmodule Cadence.Dashboards.DataLinkResolverTest do
     DataLinkResolver
   }
 
-  alias Cadence.Limits
-  alias Cadence.Limits.{Definition, DefinitionLifecycle, Store}
+  alias Cadence.Data.Limits
+  alias Cadence.Data.Limits.{Definition, DefinitionLifecycle, Store}
 
   alias Cadence.Platform.Repo
   alias Cadence.SourceEndpoints.SourceEndpoint
@@ -779,8 +779,8 @@ defmodule Cadence.Dashboards.DataLinkResolverTest do
         thresholds: %{"yellow_high" => 10, "red_high" => 20}
       })
 
-    assert {:ok, _definition} = Cadence.Limits.persist_limit_definition(definition)
-    assert {:ok, _run} = Cadence.Limits.evaluate(mission_id)
+    assert {:ok, _definition} = Limits.persist_limit_definition(definition)
+    assert {:ok, _run} = Limits.evaluate(mission_id)
 
     [event] =
       Store.list_latest_states(mission_id,
@@ -890,10 +890,10 @@ defmodule Cadence.Dashboards.DataLinkResolverTest do
         thresholds: %{"yellow_high" => 20}
       })
 
-    assert {:ok, ^first_definition} = Cadence.Limits.persist_limit_definition(first_definition)
+    assert {:ok, ^first_definition} = Limits.persist_limit_definition(first_definition)
 
     assert {:ok, ^replacement_definition} =
-             Cadence.Limits.persist_limit_definition(replacement_definition)
+             Limits.persist_limit_definition(replacement_definition)
 
     [event | _older_events] =
       DefinitionLifecycle.list_definition_lifecycle_events(

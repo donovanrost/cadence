@@ -1,7 +1,7 @@
 defmodule Cadence.Data.Runtime.ProcessingResultsPersisted do
   @moduledoc "Data-plane fact emitted after one ingress persistence batch commits."
 
-  alias Cadence.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Sample
 
   @type t :: %__MODULE__{
           batch_id: binary(),

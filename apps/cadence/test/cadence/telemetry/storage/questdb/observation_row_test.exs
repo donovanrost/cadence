@@ -1,9 +1,14 @@
-defmodule Cadence.Telemetry.Storage.QuestDB.ObservationRowTest do
+defmodule Cadence.Data.Telemetry.Storage.QuestDB.ObservationRowTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Telemetry.Sample
-  alias Cadence.Telemetry.Storage.{ObservationEnvelope, WriteContext}
-  alias Cadence.Telemetry.Storage.QuestDB.{ObservationLine, ObservationRow, ObservationWriter}
+  alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Storage.{ObservationEnvelope, WriteContext}
+
+  alias Cadence.Data.Telemetry.Storage.QuestDB.{
+    ObservationLine,
+    ObservationRow,
+    ObservationWriter
+  }
 
   test "insert statement targets telemetry observations with positional params" do
     statement = ObservationRow.insert_statement()

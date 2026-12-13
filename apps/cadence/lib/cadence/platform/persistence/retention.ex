@@ -30,7 +30,7 @@ defmodule Cadence.Platform.Persistence.Retention do
       (`Cadence.Protocol.RecordArchive.Quarantine.Retention`);
     * `stream_key_margin_days` (7): added to the replay horizon below;
     * `identity_state_settlement_allowance_hours` (24) and `identity_state_interval_ms` (1 h): the
-      identity-state rule (`Cadence.Telemetry.Storage.ObservationIdentityStates.Retention`);
+      identity-state rule (`Cadence.Data.Telemetry.Storage.ObservationIdentityStates.Retention`);
     * `background_job_days` (14): how long completed and failed background jobs remain after
       completion (`Cadence.Platform.Jobs.Retention`).
 

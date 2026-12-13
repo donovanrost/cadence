@@ -15,13 +15,13 @@ defmodule Cadence.Data.Runtime.ProviderIngressExecutor do
   alias Cadence.Data.Runtime, as: RuntimeBoundary
   alias Cadence.Data.Runtime.{IngressEvidence, IngressPersistenceProjector, ProcessedIngressBatch}
   alias Cadence.Data.Runtime.ProviderIngressExecutor.Instrumentation
+  alias Cadence.Data.Telemetry.CurrentValueStore
+  alias Cadence.Data.Telemetry.Profiler, as: TelemetryProfiler
+  alias Cadence.Data.Telemetry.Storage, as: TelemetryStorage
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressJournal.IngestTelemetry
   alias Cadence.Platform.Observability
   alias Cadence.Platform.Observability.AsyncContext
-  alias Cadence.Telemetry.CurrentValueStore
-  alias Cadence.Telemetry.Profiler, as: TelemetryProfiler
-  alias Cadence.Telemetry.Storage, as: TelemetryStorage
 
   @max_drain_batch 512
   @projector_high_watermark 8_192

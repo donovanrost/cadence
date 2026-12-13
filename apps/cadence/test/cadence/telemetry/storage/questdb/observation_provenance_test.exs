@@ -1,4 +1,4 @@
-defmodule Cadence.Telemetry.Storage.QuestDB.ObservationProvenanceTest do
+defmodule Cadence.Data.Telemetry.Storage.QuestDB.ObservationProvenanceTest do
   @moduledoc """
   Provenance as typed columns (DECISIONS #103, option B): the stored row splits provenance into
   columns + a residual, the reader rebuilds the same map, and the external API's `provenance`
@@ -6,12 +6,12 @@ defmodule Cadence.Telemetry.Storage.QuestDB.ObservationProvenanceTest do
   """
   use Cadence.UnitCase, async: true
 
+  alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Storage.{ObservationEnvelope, WriteContext}
   alias Cadence.Management.Catalog
   alias Cadence.Platform.Persistence.JsonDocument
-  alias Cadence.Telemetry.Sample
-  alias Cadence.Telemetry.Storage.{ObservationEnvelope, WriteContext}
 
-  alias Cadence.Telemetry.Storage.QuestDB.{
+  alias Cadence.Data.Telemetry.Storage.QuestDB.{
     ObservationProvenance,
     ObservationReader,
     ObservationRow

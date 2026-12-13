@@ -11,10 +11,10 @@ defmodule Cadence.MonitoringPlanFixtures do
   """
 
   alias Cadence.Catalog.MissionModel.{Declaration, Layer}
+  alias Cadence.Data.Semantics.Observations.{FleetAlarms, LatestAlarmStateRow}
   alias Cadence.Management.MissionModels
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo
-  alias Cadence.SemanticObservations.{FleetAlarms, LatestAlarmStateRow}
 
   @doc """
   The runtime plans of a revision compiled from `catalog` (the imported policies) and `authored`

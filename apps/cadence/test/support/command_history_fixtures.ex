@@ -3,9 +3,9 @@ defmodule Cadence.CommandHistoryFixtures do
   alias Cadence.Boundary.Ids
   alias Cadence.Dashboards.DataLinkResolverFixtures, as: DataFixtures
   alias Cadence.Data.Runtime.TransportRecords
+  alias Cadence.Data.Telemetry.SampleRecords
   alias Cadence.Platform.Repo
   alias Cadence.Reads.Telemetry
-  alias Cadence.Telemetry.SampleRecords
 
   def sample!(c, value \\ 18_446_744_073_709_551_615) do
     binding = DataFixtures.persist_binding_set!(c.org, c.mission)

@@ -8,9 +8,9 @@ defmodule Cadence.Capabilities.ManagedApplications.PacketCounter do
   @behaviour Cadence.Capabilities.Family
   @behaviour Cadence.Capabilities.ManagedApplication
 
-  alias Cadence.ActionRequests.ScheduleTimer
   alias Cadence.ApplicationDispatch.WorkItem
   alias Cadence.Capability.Definitions.PacketCounter, as: Definition
+  alias Cadence.Data.ActionRequests.ScheduleTimer
 
   alias Cadence.Capabilities.{
     ExecutionContext,

@@ -1,7 +1,7 @@
 defmodule Cadence.DerivedTelemetryContractTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.DerivedTelemetry
+  alias Cadence.Data.DerivedTelemetry
 
   test "data-plane evaluation requires an exact definition snapshot" do
     assert Process.whereis(Cadence.Management.Supervisor) == nil

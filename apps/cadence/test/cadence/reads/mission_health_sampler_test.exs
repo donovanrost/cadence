@@ -3,8 +3,8 @@ defmodule Cadence.Reads.MissionHealthSamplerTest do
 
   alias Cadence.Commanding.CommandQueueEntry
   alias Cadence.Contacts.{RealizedContact, ScheduledContact}
+  alias Cadence.Data.Telemetry.Sample
   alias Cadence.Reads.MissionHealthSampler
-  alias Cadence.Telemetry.Sample
 
   test "classifies recent telemetry as available during an expected live downlink" do
     now = ~U[2026-07-18 04:00:00Z]

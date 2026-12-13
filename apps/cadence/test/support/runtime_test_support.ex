@@ -4,8 +4,8 @@ defmodule Cadence.RuntimeTestSupport do
   alias Cadence.Contacts.ContactSettler
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Data.Runtime
-  alias Cadence.Telemetry.CurrentValueStore
-  alias Cadence.Telemetry.CurrentValueStore.ETS
+  alias Cadence.Data.Telemetry.CurrentValueStore
+  alias Cadence.Data.Telemetry.CurrentValueStore.ETS
 
   def prepare_default_runtime do
     Cadence.DataCase.ensure_cadence_started!()

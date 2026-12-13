@@ -6,8 +6,8 @@ defmodule Cadence.SemanticRuntimeStoreTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Data.Runtime.PartitionKey
+  alias Cadence.Data.Semantics.{Snapshot, Store}
   alias Cadence.ExtensionCatalog
-  alias Cadence.SemanticRuntime.{Snapshot, Store}
   alias Cadence.Semantics
   alias Cadence.Semantics.{PlanDecoder, State}
   alias Cadence.TestSupport.SemanticRuntimeFixture, as: Fixture

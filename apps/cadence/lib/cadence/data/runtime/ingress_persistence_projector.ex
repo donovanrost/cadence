@@ -12,11 +12,11 @@ defmodule Cadence.Data.Runtime.IngressPersistenceProjector do
 
   alias Cadence.Data.Runtime.Persistence
   alias Cadence.Data.Runtime.ProcessedIngressBatch
+  alias Cadence.Data.Telemetry.CurrentValueStore
+  alias Cadence.Data.Telemetry.Profiler, as: TelemetryProfiler
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.Observability
   alias Cadence.Platform.SnapshotCall
-  alias Cadence.Telemetry.CurrentValueStore
-  alias Cadence.Telemetry.Profiler, as: TelemetryProfiler
 
   @max_persist_batch_size 2_048
   @default_retry_delay_ms 100

@@ -23,7 +23,7 @@ defmodule Cadence.IngressJournal.IngestTelemetry do
   map them to a metric label (the metrics catalog forbids them as attributes).
   """
 
-  alias Cadence.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Sample
 
   @batch_stop [:cadence, :ingest, :batch, :stop]
   @journal_backlog [:cadence, :ingest, :journal, :backlog]

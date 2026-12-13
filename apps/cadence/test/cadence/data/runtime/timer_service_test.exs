@@ -1,7 +1,7 @@
 defmodule Cadence.Data.Runtime.TimerServiceTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.ActionRequests.{CancelTimer, ScheduleTimer}
+  alias Cadence.Data.ActionRequests.{CancelTimer, ScheduleTimer}
   alias Cadence.Data.Runtime.TimerService
 
   test "replaces an existing timer entry and rejects stale timer firings" do

@@ -3,11 +3,11 @@ defmodule CadenceWeb.DashboardExplorationSampleTest do
 
   alias Cadence.Dashboards.ResolutionContext
   alias Cadence.Dashboards.Sources.Telemetry
+  alias Cadence.Data.Telemetry.{HistoryStore, PhysicalSampleQuery}
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
   alias Cadence.Management.DataSources
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.Dashboards.{Exploration, ExplorationSampleSnapshot}
-  alias Cadence.Telemetry.{HistoryStore, PhysicalSampleQuery}
   alias Cadence.TestSupport.PhysicalSampleFixtures
   alias CadenceWeb.TestFixtures
 

@@ -617,7 +617,7 @@ def capture_artifacts(directory, since):
           coordinator = GenServer.whereis(Cadence.Data.Runtime.MissionRuntime.coordinator_name("{MISSION}"))
           counts = Map.new(1..10, fn scid ->
             spacecraft = "spacecraft-earendil-" <> String.pad_leading(to_string(scid), 3, "0")
-            values = Cadence.Telemetry.CurrentValueStore.latest_values_for_mission(
+            values = Cadence.Data.Telemetry.CurrentValueStore.latest_values_for_mission(
               "{MISSION}", spacecraft_id: spacecraft)
             {{spacecraft, length(values)}}
           end)

@@ -3,8 +3,8 @@ defmodule Cadence.Control.DataSources.Probes.QuestDB do
 
   alias Cadence.DataSources.SourceProbe
 
+  alias Cadence.Data.Telemetry.Storage.QuestDB.{RestClient, SchemaMigrator}
   alias Cadence.Flight.DataSources.DataSource
-  alias Cadence.Telemetry.Storage.QuestDB.{RestClient, SchemaMigrator}
 
   @type policy :: %{
           required(:enabled?) => boolean(),

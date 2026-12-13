@@ -7,8 +7,8 @@ defmodule Cadence.Reads.FactConsumers.Domain do
   alias Cadence.Activations.Facts, as: ActivationFacts
   alias Cadence.Contacts.ContactAction
   alias Cadence.Contacts.Facts, as: ContactFacts
-  alias Cadence.Limits.Event, as: LimitEvent
-  alias Cadence.Limits.Facts, as: LimitFacts
+  alias Cadence.Data.Limits.Event, as: LimitEvent
+  alias Cadence.Data.Limits.Facts, as: LimitFacts
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.Repo
   alias Cadence.Reads.MissionEvents.Projection

@@ -4,7 +4,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner.MonitoringSeedTest do
 
   alias Cadence.Data.Runtime.PartitionKey
   alias Cadence.Data.Runtime.PartitionOwner.MonitoringSeed
-  alias Cadence.SemanticObservations.LatestAlarmStateRow
+  alias Cadence.Data.Semantics.Observations.LatestAlarmStateRow
   alias Cadence.Semantics.{MonitoringPlan, Scope, State}
 
   setup do

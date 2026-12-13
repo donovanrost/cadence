@@ -42,10 +42,10 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     ProviderError
   }
 
+  alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
   alias Cadence.GroundNetworks.Opportunity
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.Spacecraft
-  alias Cadence.Telemetry.SampleRecords.TelemetrySampleRow
   alias CadenceSimulator.Provider.{FleetScenarios, Orchestrator, Router, Store}
 
   @definitions Path.expand(

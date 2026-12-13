@@ -38,13 +38,13 @@ defmodule Cadence.CommandingTest do
 
   alias Cadence.Data.Runtime.TransportRecords
   alias Cadence.Data.Runtime.TransportRecords.TransportActionRequestRow
+  alias Cadence.Data.Telemetry.Sample
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.Repo
   alias Cadence.SessionTestSupport
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
-  alias Cadence.Telemetry.Sample
 
   @organization_id "org-alpha"
   @mission_id "mission-alpha"

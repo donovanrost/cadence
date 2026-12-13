@@ -17,9 +17,10 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Control.MissionRuntimeReconciler
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Dashboards.{Document, Management, Placement, Section, WidgetDef}
+  alias Cadence.Data.Limits.Event, as: LimitEvent
+  alias Cadence.Data.Limits.Store, as: LimitStore
   alias Cadence.Data.Runtime.MissionRuntimeSpec
-  alias Cadence.Limits.Event, as: LimitEvent
-  alias Cadence.Limits.Store, as: LimitStore
+  alias Cadence.Data.Telemetry.Profiler
   alias Cadence.Management.DataSources
   alias Cadence.Platform.Accounts.OrganizationMembership
   alias Cadence.Platform.Accounts.OrganizationMembershipRow
@@ -29,7 +30,6 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Reads.MissionModels.ActiveBasis
   alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
-  alias Cadence.Telemetry.Profiler
 
   @definitions """
   version: "1.0.0"
@@ -1057,7 +1057,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
     Application.put_env(
       :cadence,
       :telemetry_current_value_store,
-      module: Cadence.Telemetry.CurrentValueStore.Postgres
+      module: Cadence.Data.Telemetry.CurrentValueStore.Postgres
     )
   end
 end

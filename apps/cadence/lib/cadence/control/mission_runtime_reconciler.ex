@@ -21,10 +21,10 @@ defmodule Cadence.Control.MissionRuntimeReconciler do
   alias Cadence.Data.Runtime.GenerationApplied
   alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Data.Runtime.Missions, as: RuntimeMissions
+  alias Cadence.Data.Semantics.Observations
   alias Cadence.ExtensionCatalog
   alias Cadence.Management.Governance
   alias Cadence.Management.MissionModels
-  alias Cadence.SemanticObservations
   alias Cadence.Semantics.PlanDecoder
 
   @default_safety_poll_interval_ms 30_000
@@ -351,7 +351,7 @@ defmodule Cadence.Control.MissionRuntimeReconciler do
   defp do_retire_dropped_rules(activation, runtime_spec, applied_at) do
     case live_groups(activation, runtime_spec, applied_at) do
       {:ok, groups} ->
-        case SemanticObservations.retire_rules(
+        case Observations.retire_rules(
                activation.organization_id,
                activation.mission_id,
                groups,

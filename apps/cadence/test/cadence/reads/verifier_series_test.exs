@@ -9,9 +9,9 @@ defmodule Cadence.Reads.VerifierSeriesTest do
   alias Cadence.Catalog.Command.MatchCriteria
   alias Cadence.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.GroupSubmission
+  alias Cadence.Data.Telemetry.Sample
   alias Cadence.Platform.Repo
   alias Cadence.Reads.VerifierSeries
-  alias Cadence.Telemetry.Sample
 
   setup do
     c = setup!(2)

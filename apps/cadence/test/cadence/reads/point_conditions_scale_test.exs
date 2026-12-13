@@ -8,17 +8,17 @@ defmodule Cadence.Reads.PointConditionsScaleTest do
 
   @moduletag :scale
 
-  alias Cadence.Limits
-  alias Cadence.Limits.Store.LatestStateRow
+  alias Cadence.Data.Limits
+  alias Cadence.Data.Limits.Store.LatestStateRow
+  alias Cadence.Data.Semantics.Observations
+  alias Cadence.Data.Semantics.Observations.LatestAlarmStateRow
+  alias Cadence.Data.Telemetry.{CurrentValueStore, Sample}
+  alias Cadence.Data.Telemetry.CurrentValueStore.ETS
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Reads.PointCatalog
   alias Cadence.Reads.{PointConditions, PointInfo}
-  alias Cadence.SemanticObservations
-  alias Cadence.SemanticObservations.LatestAlarmStateRow
   alias Cadence.Spacecraft
   alias Cadence.SpacecraftStore
-  alias Cadence.Telemetry.{CurrentValueStore, Sample}
-  alias Cadence.Telemetry.CurrentValueStore.ETS
 
   @org "org-pc-scale"
   @mission "mission-pc-scale"
@@ -143,8 +143,7 @@ defmodule Cadence.Reads.PointConditionsScaleTest do
     for {name, fun} <- [
           {"current-value store, this spacecraft",
            fn -> CurrentValueStore.latest_values_for_mission(@mission, spacecraft_id: craft) end},
-          {"live states",
-           fn -> SemanticObservations.list_for_spacecraft(@org, @mission, craft) end},
+          {"live states", fn -> Observations.list_for_spacecraft(@org, @mission, craft) end},
           {"active limit point ids", fn -> Limits.active_limit_point_ids(@org, @mission) end},
           {"point catalog", fn -> PointCatalog.list_points(@org, @mission) end},
           {"point info", fn -> PointInfo.by_id(@org, @mission) end}

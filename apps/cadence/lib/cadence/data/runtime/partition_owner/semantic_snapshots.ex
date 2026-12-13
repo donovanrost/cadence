@@ -26,7 +26,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner.SemanticSnapshots do
 
   alias Cadence.Data.Runtime.PartitionKey
   alias Cadence.Data.Runtime.SemanticSnapshotNotifier
-  alias Cadence.SemanticRuntime.Store
+  alias Cadence.Data.Semantics.Store
 
   @defaults [interval_ms: 60_000, idle_ms: 2_000, tick_ms: 1_000]
 

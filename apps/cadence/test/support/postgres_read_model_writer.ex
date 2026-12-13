@@ -1,4 +1,4 @@
-defmodule Cadence.Telemetry.Storage.Writers.PostgresReadModel do
+defmodule Cadence.Data.Telemetry.Storage.Writers.PostgresReadModel do
   @moduledoc """
   Test/read-model telemetry writer backed by the existing Postgres sample table.
 
@@ -7,10 +7,10 @@ defmodule Cadence.Telemetry.Storage.Writers.PostgresReadModel do
   exists.
   """
 
-  @behaviour Cadence.Telemetry.Storage.Writer
+  @behaviour Cadence.Data.Telemetry.Storage.Writer
 
-  alias Cadence.Telemetry.SampleRecords
-  alias Cadence.Telemetry.Storage.ObservationEnvelope
+  alias Cadence.Data.Telemetry.SampleRecords
+  alias Cadence.Data.Telemetry.Storage.ObservationEnvelope
 
   @impl true
   def child_spec(_opts), do: nil

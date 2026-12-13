@@ -3,8 +3,8 @@ defmodule Cadence.Data.Runtime.IngressPersistenceProjectorTest do
 
   alias Cadence.ControllableRuntimePersistence
   alias Cadence.Data.Runtime.{IngressPersistenceProjector, ProcessedIngressBatch}
+  alias Cadence.Data.Telemetry.Profiler
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Telemetry.Profiler
   alias Cadence.TestSupport.TelemetryPersistencePolicies
 
   test "notify_when_below replies immediately when projector queue is below threshold" do

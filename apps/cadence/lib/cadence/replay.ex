@@ -38,7 +38,7 @@ defmodule Cadence.Replay do
 
   alias Cadence.Data.Runtime.Missions, as: RuntimeMissions
 
-  alias Cadence.Telemetry.Sample
+  alias Cadence.Data.Telemetry.Sample
 
   @spec replay_telemetry_evidence(binary(), binary() | [binary()], binary(), pos_integer()) ::
           {:ok, Run.t()} | {:error, term()}
