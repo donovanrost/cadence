@@ -6,11 +6,16 @@ defmodule Cadence.Data.Runtime.MissionAdmission do
   application acknowledgement. The desired generation and required partitions
   survive coordinator restart so rollout can resume without retiring healthy
   execution. Losing this process retires its dependent execution tree.
+
+  It also holds the newest `ScidRoutesBasis` control pushed (`Missions.update_scid_routes/2`): the
+  partitions read their routes here, at start and at each activation, so the data plane reads no
+  management table and no partition waits on control.
   """
 
   use GenServer
 
-  alias Cadence.Data.Runtime.{MissionRuntime, MissionRuntimeSpec, SourceRuntimeBases}
+  alias Cadence.Data.Protocol.Contracts.ScidRoutesBasis
+  alias Cadence.Data.Runtime.{MissionRuntime, MissionRuntimeSpec}
 
   def start_link(opts) do
     name =
@@ -32,6 +37,18 @@ defmodule Cadence.Data.Runtime.MissionAdmission do
   def fence(server, key, identity), do: GenServer.call(server, {:fence, key, identity}, :infinity)
 
   def commit(server, identity), do: GenServer.call(server, {:commit, identity})
+
+  @doc "Keeps `basis` if it is newer than the one held: `:newer`, `:unchanged` or `:older`."
+  @spec put_scid_routes(GenServer.server(), ScidRoutesBasis.t()) ::
+          :newer | :unchanged | :older
+  def put_scid_routes(server, %ScidRoutesBasis{} = basis),
+    do: GenServer.call(server, {:put_scid_routes, basis})
+
+  @doc "The routes the held basis gives a source endpoint (that check nothing when none is held)."
+  @spec scid_routes(GenServer.server(), binary()) ::
+          Cadence.Data.Protocol.Contracts.ScidRoutes.t()
+  def scid_routes(server, endpoint),
+    do: GenServer.call(server, {:scid_routes, endpoint})
 
   @impl true
   def init([]), do: {:ok, empty()}
@@ -90,26 +107,25 @@ defmodule Cadence.Data.Runtime.MissionAdmission do
     {:reply, reply, state}
   end
 
-  # Which of `endpoints` are sources of the active (or pending) generation: what a relay's
-  # partition asks before it routes frames to an origin craft's partition. `:unknown` when there is
-  # no generation or it carries no per-source bases (nothing is then restricted).
-  def handle_call({:active_sources, endpoints}, _from, state) when is_list(endpoints) do
-    spec = if state.pending, do: state.pending.spec, else: state.spec
+  def handle_call({:put_scid_routes, %ScidRoutesBasis{} = basis}, _from, state) do
+    verdict = ScidRoutesBasis.compare(basis, state.scid_routes)
 
-    reply =
-      case spec do
-        %{source_runtime_bases: %SourceRuntimeBases{} = bases} ->
-          {:ok,
-           MapSet.new(endpoints, & &1)
-           |> MapSet.filter(&match?({:ok, _}, SourceRuntimeBases.fetch(bases, &1)))}
+    state =
+      if verdict == :newer, do: %{state | scid_routes: basis}, else: state
 
-        _unknown ->
-          :unknown
-      end
-
-    {:reply, reply, state}
+    {:reply, verdict, state}
   end
 
+  def handle_call({:scid_routes, endpoint}, _from, state),
+    do: {:reply, ScidRoutesBasis.fetch(state.scid_routes, endpoint), state}
+
   defp empty,
-    do: %{spec: nil, applied_at: nil, pending: nil, fenced: %{}, partitions: MapSet.new()}
+    do: %{
+      spec: nil,
+      applied_at: nil,
+      pending: nil,
+      fenced: %{},
+      partitions: MapSet.new(),
+      scid_routes: nil
+    }
 end

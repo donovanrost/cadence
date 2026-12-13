@@ -185,7 +185,7 @@ defmodule Cadence.Data.Replay do
 
   defp process_raw_evidences(%Run{} = run, raw_evidences, %ReplaySpec{} = spec) do
     with {:ok, replay_runtime_spec} <- replay_runtime_spec(run, spec) do
-      ReplaySession.process(raw_evidences, replay_runtime_spec)
+      ReplaySession.process(raw_evidences, replay_runtime_spec, scid_routes: spec.scid_routes)
     end
   end
 

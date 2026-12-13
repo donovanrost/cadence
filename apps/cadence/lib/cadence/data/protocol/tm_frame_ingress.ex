@@ -11,7 +11,7 @@ defmodule Cadence.Data.Protocol.TMFrameIngress do
   require Logger
 
   alias Cadence.Data.IngressJournal.Identity
-  alias Cadence.Data.Protocol.ScidRoutes
+  alias Cadence.Data.Protocol.Contracts.ScidRoutes
   alias Cadence.Flight.Ingress.RawEvidence
 
   alias Cadence.Data.Protocol.{

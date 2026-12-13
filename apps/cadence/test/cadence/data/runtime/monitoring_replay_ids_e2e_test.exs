@@ -17,6 +17,8 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Configuration
   alias Cadence.Control.MissionRuntime, as: ControlMissionRuntime
+  alias Cadence.Control.ProcessNamespace, as: ControlProcessNamespace
+  alias Cadence.Control.ScidRoutes.Reconciler, as: ScidRoutesReconciler
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Data.Alarms.{EpisodeEventRow, EpisodeRow}
   alias Cadence.Data.Runtime
@@ -33,7 +35,9 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
   alias Cadence.Data.ProcessNamespace
 
   alias Cadence.Data.Runtime.{
+    MissionAdmission,
     MissionCoordinator,
+    MissionRuntime,
     MonitoringPlanCache,
     PartitionKey,
     PartitionOwner,
@@ -146,6 +150,7 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
   # metadata naming it, and counts what it refuses.
   test "a frame whose SCID is not its endpoint's craft's is refused and counted", c do
     {:ok, _} = SpacecraftStore.update_spacecraft(c.org, %{c.craft | scid: 11})
+    pushed!(c, 11)
     handler = {__MODULE__, make_ref()}
     parent = self()
 
@@ -176,23 +181,40 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
     assert frames_refused > 0
   end
 
+  # SP2: control pushes a generation's routes before it applies the generation, so the partition
+  # that starts at the first batch checks that batch (it never starts with routes that check
+  # nothing, as it would if it waited for the next push). The edit is made with no announcement
+  # (inside a transaction), so nothing but the generation's own push can have carried it.
+  test "the first partition of a generation starts with its routes", c do
+    {:ok, _} =
+      Repo.transaction(fn ->
+        {:ok, craft} = SpacecraftStore.update_spacecraft(c.org, %{c.craft | scid: 11})
+        craft
+      end)
+
+    readmit!(c)
+
+    admission = MissionRuntime.admission_name(ProcessNamespace.default(), c.mission.mission_id)
+    key = PartitionKey.new(%{affinity: :source_endpoint, value: c.endpoint.source_endpoint_id})
+
+    assert {:error, :partition_not_running} =
+             PartitionOwner.lookup(c.mission.mission_id, key)
+
+    assert MissionAdmission.scid_routes(admission, c.endpoint.source_endpoint_id).own_scid == 11
+
+    foreign = frames(mode: 50, aux: 0, sequence: 1, scid: 7)
+    refused = ingest!(evidence(c, foreign, 0))
+    assert [] = refused.packet_records
+    refute transition?(refused, :critical)
+  end
+
   # A craft's SCID is edited through the spacecraft API, with no activation: the partition's routes
   # are read again after a refusal, so the next batch decodes instead of every frame being refused
   # until a restart.
   test "a SCID fixed with no activation decodes on the next batch after the refresh", c do
-    previous = Application.get_env(:cadence, :scid_routes)
-
-    Application.put_env(:cadence, :scid_routes,
-      module: Cadence.Control.ScidRoutes,
-      refresh_ms: 60_000,
-      idle_refresh_ms: 300_000,
-      retry_ms: 0
-    )
-
-    on_exit(fn -> Application.put_env(:cadence, :scid_routes, previous) end)
-
     # The craft is registered with the wrong SCID: its (correct) frames are refused.
     {:ok, wrong} = SpacecraftStore.update_spacecraft(c.org, %{c.craft | scid: 7})
+    pushed!(c, 7)
     first = frames(mode: 50, aux: 0, sequence: 1)
     refused = ingest!(evidence(c, first, 0))
     refute transition?(refused, :critical)
@@ -200,6 +222,7 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
 
     # The SCID is corrected: no activation, no restart.
     {:ok, _fixed} = SpacecraftStore.update_spacecraft(c.org, %{wrong | scid: 11})
+    pushed!(c, 11)
     second = frames(mode: 50, aux: 0, sequence: 2)
 
     assert transition?(ingest!(evidence(c, second, byte_size(first))), :critical)
@@ -719,6 +742,18 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
 
     {:ok, spec} = MissionCoordinator.active_spec(c.mission.mission_id)
     spec
+  end
+
+  # A craft's SCID edit reaches the partitions as a push of control's SCID routes (the edit is
+  # announced, and the reconciler pushes it after a short coalescing delay).
+  defp pushed!(c, scid) do
+    assert_eventually(fn ->
+      c.mission.mission_id
+      |> then(&ScidRoutesReconciler.snapshot(ControlProcessNamespace.default(), &1))
+      |> Map.fetch!(:routes)
+      |> Map.values()
+      |> Enum.any?(&(&1.own_scid == scid))
+    end)
   end
 
   defp assert_eventually(fun, attempts \\ 100)

@@ -69,6 +69,10 @@ defmodule Cadence.Data.Runtime.SourceRuntimeBases do
     %{index | sources: refs, models: Map.take(index.models, Map.values(refs))}
   end
 
+  @doc "The source endpoints the runtime has a basis for."
+  @spec endpoints(t()) :: [binary()]
+  def endpoints(%__MODULE__{sources: sources}), do: Map.keys(sources)
+
   @spec count(t()) :: non_neg_integer()
   def count(%__MODULE__{} = index), do: map_size(index.sources)
 

@@ -6,11 +6,15 @@ defmodule Cadence.Data.Runtime.Missions do
   import Kernel, except: [apply: 2]
 
   alias Cadence.Data.ProcessNamespace
+  alias Cadence.Data.Protocol.Contracts.UpdateScidRoutes
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.GenerationApplied
+  alias Cadence.Data.Runtime.MissionAdmission
   alias Cadence.Data.Runtime.MissionCoordinator
   alias Cadence.Data.Runtime.MissionRuntime
   alias Cadence.Data.Runtime.MissionRuntimeSpec
+  alias Cadence.Data.Runtime.PartitionKey
+  alias Cadence.Data.Runtime.PartitionOwner
   alias Cadence.Platform.Drain
 
   @spec apply(MissionRuntimeSpec.t()) :: {:ok, GenerationApplied.t()} | {:error, term()}
@@ -34,6 +38,63 @@ defmodule Cadence.Data.Runtime.Missions do
       true ->
         {:error, :data_plane_not_running}
     end
+  end
+
+  @doc """
+  Hands the mission the routes control built from the craft's SCIDs (`ScidRoutesBasis`). The mission
+  keeps the newest by `issued_at` (the same routes again change nothing) and its running source
+  endpoint partitions take it at once; a partition that starts later reads it where it reads its
+  generation. Control calls it before it applies a generation, so the first partition of that
+  generation starts with routes.
+  """
+  @spec update_scid_routes(UpdateScidRoutes.t()) ::
+          {:ok, :newer | :unchanged | :older} | {:error, term()}
+  def update_scid_routes(%UpdateScidRoutes{} = update),
+    do: update_scid_routes(ProcessNamespace.default(), update)
+
+  @spec update_scid_routes(ProcessNamespace.t(), UpdateScidRoutes.t()) ::
+          {:ok, :newer | :unchanged | :older} | {:error, term()}
+  def update_scid_routes(
+        %ProcessNamespace{} = process_namespace,
+        %UpdateScidRoutes{basis: basis} = update
+      ) do
+    cond do
+      basis.mission_id != update.mission_id or basis.organization_id != update.organization_id ->
+        {:error, :scid_routes_scope_mismatch}
+
+      Drain.draining?() ->
+        {:error, :cadence_draining}
+
+      not is_pid(Process.whereis(process_namespace.mission_supervisor)) ->
+        {:error, :data_plane_not_running}
+
+      true ->
+        hold_scid_routes(process_namespace, update)
+    end
+  end
+
+  defp hold_scid_routes(process_namespace, %UpdateScidRoutes{basis: basis} = update) do
+    with {:ok, _mission_runtime} <-
+           Runtime.ensure_mission_started(process_namespace, update.mission_id) do
+      verdict =
+        MissionAdmission.put_scid_routes(
+          MissionRuntime.admission_name(process_namespace, update.mission_id),
+          basis
+        )
+
+      if verdict == :newer, do: push_to_partitions(process_namespace, update.mission_id, basis)
+      {:ok, verdict}
+    end
+  end
+
+  defp push_to_partitions(process_namespace, mission_id, basis) do
+    for %PartitionKey{affinity: :source_endpoint} = key <-
+          MissionRuntime.partition_keys(process_namespace, mission_id),
+        {:ok, owner} <- [PartitionOwner.lookup(process_namespace, mission_id, key)] do
+      GenServer.cast(owner, {:scid_routes, basis})
+    end
+
+    :ok
   end
 
   @doc "Observes the last fully applied generation; use rollout_status/2 for current convergence."

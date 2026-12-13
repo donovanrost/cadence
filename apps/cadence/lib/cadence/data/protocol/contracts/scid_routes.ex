@@ -1,8 +1,8 @@
-defmodule Cadence.Data.Protocol.ScidRoutes do
+defmodule Cadence.Data.Protocol.Contracts.ScidRoutes do
   @moduledoc """
-  What a source endpoint's partition may accept by frame SCID (#1078 P5 slice E1b). Pure: the data
-  comes from `Cadence.Control.ScidRoutes.build/3`, once per partition plan and refreshed on a clock
-  for a relay, never per packet or per frame.
+  What a source endpoint's partition may accept by frame SCID (#1078 P5 slice E1b). Pure: control
+  builds it and pushes it to the mission in a `ScidRoutesBasis` (`UpdateScidRoutes`); the partition
+  holds it and never reads it per packet or per frame.
 
     * the endpoint's **own** craft SCID: its frames are `:direct`;
     * for a **relay** endpoint (`relay.origin_spacecraft_ids`, ground's #1146) each declared origin

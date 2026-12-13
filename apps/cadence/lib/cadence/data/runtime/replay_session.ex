@@ -26,17 +26,29 @@ defmodule Cadence.Data.Runtime.ReplaySession do
           timer_events: [term()]
         }
 
-  @spec process([RawEvidence.t()], MissionRuntimeSpec.t()) ::
+  @doc """
+  Processes `raw_evidences` under `spec`. `opts[:scid_routes]` is the `ScidRoutesBasis` the
+  partitions check frames against (none: nothing is checked).
+  """
+  @spec process([RawEvidence.t()], MissionRuntimeSpec.t(), keyword()) ::
           {:ok, %{processing_results: [map()], runtime_records: runtime_records()}}
           | {:error, term()}
-  def process(raw_evidences, %MissionRuntimeSpec{binding_set: %BindingSet{} = binding_set} = spec)
+  def process(
+        raw_evidences,
+        %MissionRuntimeSpec{binding_set: %BindingSet{} = binding_set} = spec,
+        opts \\ []
+      )
       when is_list(raw_evidences) do
+    scid_routes = Keyword.get(opts, :scid_routes)
+
     # The session hosts its own partition owners, outside any `Runtime.Supervisor`, so it also
-    # hosts the cache they decode their packet definitions into.
+    # hosts the cache they decode their packet definitions into, and holds the routes they check
+    # frames against (no mission admission holds them here).
     {:ok, cache} = PacketDefinitionCache.start_link()
+    host = %{cache: cache, scid_routes: scid_routes}
 
     try do
-      case process_all(raw_evidences, spec, binding_set, cache, %{}, []) do
+      case process_all(raw_evidences, spec, binding_set, host, %{}, []) do
         {:ok, processing_results, partition_owners} ->
           finalize(processing_results, partition_owners)
 
@@ -57,7 +69,7 @@ defmodule Cadence.Data.Runtime.ReplaySession do
          [%RawEvidence{} = raw_evidence | remaining],
          spec,
          binding_set,
-         cache,
+         host,
          partition_owners,
          acc
        ) do
@@ -68,14 +80,14 @@ defmodule Cadence.Data.Runtime.ReplaySession do
            partition_key,
            spec,
            binding_set,
-           cache,
+           host,
            raw_evidence
          ) do
       {:ok, partition_owner, next_partition_owners} ->
         process_one(
           raw_evidence,
           partition_owner,
-          {spec, binding_set, cache},
+          {spec, binding_set, host},
           next_partition_owners,
           remaining,
           acc
@@ -87,7 +99,7 @@ defmodule Cadence.Data.Runtime.ReplaySession do
   end
 
   defp process_one(raw_evidence, partition_owner, runtime, partition_owners, remaining, acc) do
-    {spec, binding_set, cache} = runtime
+    {spec, binding_set, host} = runtime
 
     with {:ok, result} <- PartitionOwner.process_raw_evidence(partition_owner, raw_evidence),
          {:ok, result, relayed, owners} <-
@@ -96,7 +108,7 @@ defmodule Cadence.Data.Runtime.ReplaySession do
         remaining,
         spec,
         binding_set,
-        cache,
+        host,
         owners,
         Enum.reverse(relayed) ++ [result | acc]
       )
@@ -126,13 +138,13 @@ defmodule Cadence.Data.Runtime.ReplaySession do
   end
 
   defp step_relayed({:ok, result, handed, owners}, raw_evidence, endpoint, group, runtime) do
-    {spec, binding_set, cache} = runtime
+    {spec, binding_set, host} = runtime
 
     if source_of_runtime?(spec, endpoint) do
       key = PartitionKey.new(%{affinity: :source_endpoint, value: endpoint})
 
       with {:ok, owner, owners} <-
-             ensure_partition_owner(owners, key, spec, binding_set, cache, raw_evidence),
+             ensure_partition_owner(owners, key, spec, binding_set, host, raw_evidence),
            {:ok, relayed} <-
              PartitionOwner.process_relayed_packets(
                owner,
@@ -162,7 +174,7 @@ defmodule Cadence.Data.Runtime.ReplaySession do
          %PartitionKey{} = partition_key,
          spec,
          binding_set,
-         cache,
+         host,
          raw_evidence
        ) do
     case Map.fetch(partition_owners, partition_key) do
@@ -175,7 +187,7 @@ defmodule Cadence.Data.Runtime.ReplaySession do
           partition_key,
           spec,
           binding_set,
-          cache,
+          host,
           raw_evidence
         )
     end
@@ -186,7 +198,7 @@ defmodule Cadence.Data.Runtime.ReplaySession do
          partition_key,
          spec,
          binding_set,
-         cache,
+         host,
          raw_evidence
        ) do
     case PartitionOwner.start_link(
@@ -195,7 +207,8 @@ defmodule Cadence.Data.Runtime.ReplaySession do
            active_activation: spec,
            binding_set: binding_set,
            register?: false,
-           packet_definition_cache: cache,
+           packet_definition_cache: host.cache,
+           scid_routes_basis: host.scid_routes,
            persist_runtime_records?: false,
            profiler: :disabled,
            clock_mode: :replay,
