@@ -63,6 +63,10 @@ orchestrator's checkout.
      `planes/MAP.tsv` as well as logging the decision.
    - A schema module (`use Ecto.Schema`) is internal to its feature: another feature may not
      reference it (Reads reading is the one exception). This has no baseline; fix it when it shows.
+   - **Never trade a SQL join for Elixir-side merging to satisfy a rule.** If a query that serves a
+     screen needs several features' tables, it belongs in `Cadence.Reads`, which may join any
+     schema. Keep it to one statement where the old code had one (DEC-ORCH-8; the user cares about
+     cost per request).
    - Fixing a baselined edge: delete its line from `planes/wrong_way_baseline.tsv`, or run
      `mix workspace.run -t cadence.architecture.check -p cadence --env-var MIX_ENV=test -- --prune-baseline`.
      Never add a line.

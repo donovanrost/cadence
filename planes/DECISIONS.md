@@ -84,3 +84,7 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 
 ## DEC-PF1-5: The repo keeps its telemetry prefix `[:cadence, :repo]` (PF1)
 - Ecto derives the prefix from the module name, so `Cadence.Platform.Repo` would have emitted `[:cadence, :platform, :repo, :query]` and silently broken repo tracing, request-cost and the metric catalog. `config/config.exs` now sets `telemetry_prefix: [:cadence, :repo]` explicitly (a `use` option is ignored by Ecto).
+
+## DEC-ORCH-8: Cross-feature screen queries go to Reads, not Elixir-side merges (orchestrator, 2026-12-12)
+- PF2 first satisfied `schema_internal` by turning organization/mission joins into keyed second queries plus a 50-at-a-time organization walk. Per-request cost got worse, and the query was a screen read anyway.
+- Rule: a query that serves a screen across features lives in `Cadence.Reads` and keeps its join. A plane feature exposes only what its own write paths and non-screen callers need.
