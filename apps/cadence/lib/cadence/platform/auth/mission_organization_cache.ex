@@ -6,7 +6,9 @@ defmodule Cadence.Platform.Auth.MissionOrganizationCache do
   else is asked again. The table is read concurrently by every caller; this process only owns it.
 
   Without the table (a boot that doesn't start it), lookups just miss and `Policy` asks the
-  database every time.
+  database every time. `Cadence.Platform.Supervisor` starts it. The pairs outlive a database
+  transaction, so a test that rolls its missions back calls `reset/0` (a mission id reused under
+  another organization would otherwise read as confirmed).
   """
 
   use GenServer
@@ -25,6 +27,15 @@ defmodule Cadence.Platform.Auth.MissionOrganizationCache do
   @spec confirm(binary(), binary()) :: :ok
   def confirm(organization_id, mission_id) do
     :ets.insert(@table, {{organization_id, mission_id}})
+    :ok
+  rescue
+    ArgumentError -> :ok
+  end
+
+  @doc "Forgets every confirmed pair."
+  @spec reset() :: :ok
+  def reset do
+    :ets.delete_all_objects(@table)
     :ok
   rescue
     ArgumentError -> :ok

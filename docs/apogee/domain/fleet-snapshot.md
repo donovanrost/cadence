@@ -53,7 +53,7 @@ review batch:
 - review batch: still 500.
 
 A 550-spacecraft fleet activates in two batches (new test in
-`test/cadence/spacecraft/fleet_configuration_activation_test.exs`). That unblocks Block 2. It is
+`test/cadence/integration/spacecraft/fleet_configuration_activation_test.exs`). That unblocks Block 2. It is
 not constellation scale.
 
 **Why it isn't enough** (measured on `mission-earendil-demo`: 500 entries, about 4.3 KB each,

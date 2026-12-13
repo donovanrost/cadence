@@ -134,7 +134,7 @@ Normal steady-state activity should show notifications, exact timers, dispatch
 attempts, and worker transitions. Safety reconcile or safety dispatch events
 should be present as a recovery signal, not as the dominant source of runtime
 work. The architecture guard in
-`apps/cadence/test/cadence/architecture_runtime_guard_test.exs` protects those
+`apps/cadence/test/cadence/integration/architecture_runtime_guard_test.exs` protects those
 defaults from regressing back to tight database polling.
 
 `Cadence.Data.Telemetry.RuntimeHealth` is supervised with the application and

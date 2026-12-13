@@ -570,3 +570,18 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 
 ## DEC-ORCH-17.7: Seal nodes wait for Z1a (orchestrator, 2026-12-13)
 - They use the inverted `planes/unsealed_features.txt`; each deletes its own lines. Z2b follows Z1z and T1 (touch-up list in `planes/nodes/Z2.md`); MS2 depends on Z1z, Z2b and T1.
+## DEC-T1-1: How a test file gets its layer (T1)
+- Context: after the moves, 107 of 820 `apps/cadence` test files sat in legacy folders (`configuration`, `governance`, `spacecraft`, `catalog`, `mission_models`, `telemetry`, ...) or at the top of `test/cadence`.
+- Choice: a test file stays in the layer folder it is in (its subject is that layer, even when it sets up others). A stray file goes to the layer that owns more than half of its non-Platform `Cadence.<Layer>.` references; with no such majority it goes to `test/cadence/integration/` (it genuinely drives several layers); with only Platform references it goes to platform. Hand rulings: `semantic_runtime_*`, `capability/definition_registry`, and the questdb mix task -> data; `root_composition`, `architecture_runtime_guard` -> integration (they read the whole composition or source tree); the provisioning mix task -> control; the extensions check -> platform. Result: platform 78, management 167, data 185, control 139, reads 232, integration 19 files; no test file outside a layer root.
+- Test modules were renamed `Cadence.<Layer>.<old name>` (module names that already carried a layer keep it); five `__DIR__`-relative paths were deepened by one level. Not done with `move.exs`: these are file relocations whose old module names no one else references.
+- Consequence: `mix test.<layer>` runs `test/cadence/<layer>/` and misses `integration/`, which runs under plain `mix test`.
+
+## DEC-T1-2: Platform starts its two ETS owners; Management has no process (T1)
+- Context: `Management.Supervisor` started `Platform.Accounts.AttemptLimit` and `Platform.Auth.MissionOrganizationCache`, both Platform modules, so "Platform alone" was not bootable (Policy and sign-in need them) and "Management with Platform" proved nothing.
+- Choice: `RootComposition`'s platform children (both the default list and the configured one) start them. `Management.Supervisor` stays with no children, documented, so the layer keeps a restart domain and a boot check.
+- Consequence: the first management process goes in `Management.Supervisor.init/1`.
+
+## DEC-T1-3: Boot suites stay in `plane_test/<layer>/`, run with the app not started (T1)
+- Context: a boot test must run with `:cadence` not started, so it cannot live in `test/cadence/<layer>/` (which runs with the app up).
+- Choice: `plane_test/{platform,management,data,control,reads}` (reads replaces projections). `Cadence.BootIsolation` (test support) starts the declared set of layers (ADR-025 section 2) and asserts no other layer's supervisor is up. `mix test.<layer>` = `test/cadence/<layer>/` then `plane_test/<layer>/`; `mix test.planes` = the five `plane_test` runs (CI's "Plane tests" step is unchanged). `test.projections` is gone.
+- `RuntimeCase` takes `layers: [...]`: without the app (plane mode) it starts just those layers and the sandbox; with the app up the option does nothing. SP1 note 4 is done: `data/provider_adapters/inbound_delivery_tls_test.exs` runs on Platform + Data only, and is in `plane_test_paths(:data)`.
