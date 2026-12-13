@@ -17,12 +17,8 @@ defmodule Cadence.Reads.OrganizationAuditNamesTest do
 
   alias Cadence.Platform.Accounts.Contracts.User
 
-  alias Cadence.Platform.Accounts.{
-    MembershipAdministration,
-    OrganizationMembership,
-    OrganizationMembershipRow,
-    UserRow
-  }
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
+  alias Cadence.Platform.Accounts.{MembershipAdministration, OrganizationMembershipRow, UserRow}
 
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Administration.PlatformEvents

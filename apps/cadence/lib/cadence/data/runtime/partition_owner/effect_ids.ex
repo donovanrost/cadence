@@ -10,7 +10,8 @@ defmodule Cadence.Data.Runtime.PartitionOwner.EffectIds do
   """
 
   alias Cadence.Data.Runtime.Contracts.ManagedActionRequest
-  alias Cadence.Data.Runtime.{PartitionKey, PartitionStreamKeys}
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
+  alias Cadence.Data.Runtime.PartitionStreamKeys
   alias Cadence.Platform.ReplayId
 
   @cache {__MODULE__, :ordinals}

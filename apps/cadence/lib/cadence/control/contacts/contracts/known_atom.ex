@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.KnownAtom do
+defmodule Cadence.Control.Contacts.Contracts.KnownAtom do
   @moduledoc """
   Closed vocabularies of the contact records control writes (lifecycle states, intents, action
   kinds, reservation states): a persisted string becomes its atom, anything else raises.

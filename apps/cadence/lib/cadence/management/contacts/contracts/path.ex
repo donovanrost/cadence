@@ -4,8 +4,8 @@ defmodule Cadence.Management.Contacts.Contracts.Path do
   """
 
   alias Cadence.Boundary.Ids
+  alias Cadence.Management.Contacts.Contracts.KnownAtom
   alias Cadence.Management.Contacts.Contracts.{ProviderBinding, TransportBinding}
-  alias Cadence.Management.Contacts.KnownAtom
 
   @type direction :: :uplink | :downlink
   @type selection_role :: :selected | :candidate | :contributing

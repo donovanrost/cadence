@@ -4,8 +4,8 @@ defmodule Cadence.Platform.Accounts.Contracts.OrganizationInvitation do
   """
 
   alias Cadence.Boundary.Ids
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
-  alias Cadence.Platform.Accounts.OrganizationMembership
 
   @statuses [:pending, :accepted, :revoked, :expired, :declined]
 

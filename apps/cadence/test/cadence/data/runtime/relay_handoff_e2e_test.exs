@@ -21,13 +21,8 @@ defmodule Cadence.Data.Runtime.RelayHandoffE2ETest do
 
   alias Cadence.Data.ProcessNamespace
 
-  alias Cadence.Data.Runtime.{
-    MissionCoordinator,
-    PartitionKey,
-    PartitionOwner,
-    Persistence,
-    RelayHandoff
-  }
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
+  alias Cadence.Data.Runtime.{MissionCoordinator, PartitionOwner, Persistence, RelayHandoff}
 
   alias CCSDS.Core.SDUOctets
   alias CCSDS.SDLP.TM.Segmentation

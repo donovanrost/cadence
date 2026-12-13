@@ -11,8 +11,9 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
 
   alias Cadence.ConfigurationFixtures
   alias Cadence.Management.Comms.Contracts.Transport
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
-  alias Cadence.Platform.Accounts.{OrganizationMembership, UserRow}
+  alias Cadence.Platform.Accounts.UserRow
   alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Control.ContactPlanning.{ContactPlanExecutions, Planner}
@@ -29,7 +30,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
   alias Cadence.Reads.{Passes, PlanCoverageAttention}
 
   alias Cadence.Control.Contacts.{ProviderBooking, ProviderReservations}
-  alias Cadence.Control.Providers.ProviderError
+  alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.Management.Contacts.Contracts.PathTemplate
   alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Management.Spacecraft

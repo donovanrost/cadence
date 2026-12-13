@@ -13,7 +13,7 @@ defmodule Cadence.Platform.OperationalEvents.Contracts.Event do
 
   import Cadence.Platform.OperationalEvents.Contracts.Fields
 
-  alias Cadence.Platform.OperationalEvents.Registry
+  alias Cadence.Platform.OperationalEvents.Contracts.Registry
 
   @categories [
     :catalog,

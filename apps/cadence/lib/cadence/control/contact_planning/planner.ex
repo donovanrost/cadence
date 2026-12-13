@@ -18,7 +18,7 @@ defmodule Cadence.Control.ContactPlanning.Planner do
     ContentHash
   }
 
-  alias Cadence.Control.Providers.ProviderError
+  alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.RedactedJson
 

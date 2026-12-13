@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.OperationalEvents.Registry do
+defmodule Cadence.Platform.OperationalEvents.Contracts.Registry do
   @moduledoc """
   The vocabularies planes registered with the event store, merged into one snapshot.
 

@@ -14,7 +14,8 @@ defmodule Cadence.Data.Runtime.ManagedActionRequestReplayIdsTest do
   alias Cadence.Data.ActionRequests.ScheduleTimer
   alias Cadence.Data.Capabilities.{ExecutionContext, ExecutionResult}
   alias Cadence.Data.Protocol.Contracts.PacketRecord
-  alias Cadence.Data.Runtime.{ManagedRecords, PartitionKey, PartitionStreamKeys, Persistence}
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
+  alias Cadence.Data.Runtime.{ManagedRecords, PartitionStreamKeys, Persistence}
   alias Cadence.Data.Runtime.PartitionOwner.{EffectIds, RuntimeRecords}
   alias Cadence.Platform.ReplayId
 

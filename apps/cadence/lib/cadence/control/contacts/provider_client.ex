@@ -8,13 +8,14 @@ defmodule Cadence.Control.Contacts.ProviderClient do
 
   alias Cadence.Control.ProviderEvents.Event
 
+  alias Cadence.Control.Providers.Contracts.ProviderError
+
   alias Cadence.Control.Providers.{
     DeliveryProfile,
     Opportunity,
     ProviderCapabilities,
     ProviderContact,
     ProviderContext,
-    ProviderError,
     ServiceProfile
   }
 

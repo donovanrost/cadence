@@ -11,11 +11,11 @@ defmodule Cadence.Data.Runtime do
   alias Cadence.Data.Protocol.Contracts.TransferFrameRecord
   alias Cadence.Data.Runtime.Cluster
   alias Cadence.Data.Runtime.ContactCoordinator
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
   alias Cadence.Data.Runtime.Contracts.RealizedContactRuntimeSpec
   alias Cadence.Data.Runtime.Drain
   alias Cadence.Data.Runtime.MissionCoordinator
   alias Cadence.Data.Runtime.MissionRuntime
-  alias Cadence.Data.Runtime.PartitionKey
   alias Cadence.Data.Runtime.RealizedContactRuntime
   alias Cadence.Data.Runtime.RelayHandoff
   alias Cadence.Flight.Ingress.RawEvidence

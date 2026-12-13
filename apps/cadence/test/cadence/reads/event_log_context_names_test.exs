@@ -7,8 +7,9 @@ defmodule Cadence.Reads.EventLogContextNamesTest do
 
   alias Cadence.Reads.MissionEvents.Entry
 
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
-  alias Cadence.Platform.Accounts.{OrganizationMembership, OrganizationMembershipRow, UserRow}
+  alias Cadence.Platform.Accounts.{OrganizationMembershipRow, UserRow}
 
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.Contracts.Scope

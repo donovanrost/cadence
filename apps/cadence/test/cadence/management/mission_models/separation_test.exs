@@ -12,8 +12,8 @@ defmodule Cadence.Management.MissionModels.SeparationTest do
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.{Comparison, RevisionDecisions, RevisionRow}
   alias Cadence.MissionModelFixtures
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
-  alias Cadence.Platform.Accounts.OrganizationMembership
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.MissionModelApprovals
 

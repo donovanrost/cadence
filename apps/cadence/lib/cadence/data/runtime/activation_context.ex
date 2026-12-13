@@ -4,7 +4,7 @@ defmodule Cadence.Data.Runtime.ActivationContext do
   instances from an active mission basis.
   """
 
-  alias Cadence.Data.Runtime.PartitionKey
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
 
   @type t :: %__MODULE__{
           mission_id: binary(),

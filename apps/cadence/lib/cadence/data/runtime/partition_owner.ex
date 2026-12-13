@@ -41,10 +41,11 @@ defmodule Cadence.Data.Runtime.PartitionOwner do
     MissionRuntime,
     MonitoringPlanCache,
     PacketDefinitionCache,
-    PartitionKey,
     Persistence,
     TimerService
   }
+
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
 
   alias Cadence.Data.Runtime.Contracts.{Facts, MissionRuntimeSpec}
 

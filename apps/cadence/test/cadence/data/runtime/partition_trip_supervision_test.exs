@@ -25,7 +25,8 @@ defmodule Cadence.Data.Runtime.PartitionTripSupervisionTest do
 
   alias Cadence.Data.MissionGenerations
   alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
-  alias Cadence.Data.Runtime.{MissionRuntime, PartitionKey, PartitionOwner}
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
+  alias Cadence.Data.Runtime.{MissionRuntime, PartitionOwner}
 
   alias Cadence.Test.TrippingRuntimeWriter
 

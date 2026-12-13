@@ -11,8 +11,8 @@ defmodule Cadence.Management.ContactRequirements.PlanReadsTest do
   alias Cadence.Management.ContactRequirements.PlanReads
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
-  alias Cadence.Platform.Accounts.OrganizationMembership
   alias Cadence.Platform.Auth.Contracts.Scope
 
   @now ~U[2026-07-16 20:00:00.000000Z]

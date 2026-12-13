@@ -20,7 +20,7 @@ defmodule Cadence.Data.Semantics.Snapshot do
 
   import Ecto.Query
 
-  alias Cadence.Data.Runtime.PartitionKey
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
   alias Cadence.Data.Semantics.Terms
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.Repo

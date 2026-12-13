@@ -20,11 +20,12 @@ defmodule Cadence.Platform.Accounts do
     MemberNames,
     MembershipAdministration,
     OrganizationInvitationRow,
-    OrganizationMembership,
     OrganizationMembershipRow,
     Token,
     UserRow
   }
+
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
 
   alias Cadence.Platform.Accounts.Contracts.{OrganizationInvitation, User}
 

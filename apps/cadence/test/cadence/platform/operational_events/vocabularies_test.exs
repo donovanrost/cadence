@@ -7,8 +7,8 @@ defmodule Cadence.Platform.OperationalEvents.VocabulariesTest do
   """
   use ExUnit.Case, async: true
 
+  alias Cadence.Platform.OperationalEvents.Contracts.Registry
   alias Cadence.Platform.OperationalEvents.Contracts.Vocabulary
-  alias Cadence.Platform.OperationalEvents.Registry
 
   test "every vocabulary implementation is listed in the config" do
     implementations =

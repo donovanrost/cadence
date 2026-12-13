@@ -1,7 +1,7 @@
 defmodule Cadence.Data.Runtime.PartitionOwner.SemanticSnapshotsTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Data.Runtime.PartitionKey
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
   alias Cadence.Data.Runtime.PartitionOwner.SemanticSnapshots
   alias Cadence.Data.Runtime.SemanticSnapshotNotifier
   alias Cadence.Data.Semantics.{Snapshot, Store}

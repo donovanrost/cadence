@@ -3,8 +3,8 @@ defmodule Cadence.Platform.Auth.Contracts.Scope do
   Canonical authenticated scope for API and internal actors.
   """
 
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
-  alias Cadence.Platform.Accounts.OrganizationMembership
   alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.Platform.Organizations.Contracts.Organization

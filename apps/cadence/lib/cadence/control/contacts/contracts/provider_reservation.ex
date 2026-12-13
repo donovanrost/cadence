@@ -8,7 +8,7 @@ defmodule Cadence.Control.Contacts.Contracts.ProviderReservation do
   """
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Control.Contacts.KnownAtom
+  alias Cadence.Control.Contacts.Contracts.KnownAtom
   alias Cadence.Platform.JsonDocument
 
   @type lifecycle_state ::

@@ -28,8 +28,8 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
   alias Cadence.Management.ProviderCredentials
   alias Cadence.Management.ProviderDeliveryCredentials
   alias Cadence.Management.ProviderDeliveryCredentials.Contracts.CredentialGeneration
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
-  alias Cadence.Platform.Accounts.OrganizationMembership
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Platform.Secrets.DevelopmentDeliveryTLS

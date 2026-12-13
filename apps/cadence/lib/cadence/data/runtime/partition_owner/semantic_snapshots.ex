@@ -24,7 +24,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner.SemanticSnapshots do
 
   require Logger
 
-  alias Cadence.Data.Runtime.PartitionKey
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
   alias Cadence.Data.Runtime.SemanticSnapshotNotifier
   alias Cadence.Data.Semantics.Store
 

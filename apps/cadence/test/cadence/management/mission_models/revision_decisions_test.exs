@@ -11,8 +11,8 @@ defmodule Cadence.Management.MissionModels.RevisionDecisionsTest do
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.{Comparison, RevisionRow}
   alias Cadence.MissionModelFixtures
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
-  alias Cadence.Platform.Accounts.OrganizationMembership
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.JsonDocument
 

@@ -10,8 +10,8 @@ defmodule Cadence.Data.Runtime.PartitionOwner.ScidRoutesCacheTest do
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Protocol.Contracts.ScidRoutes
   alias Cadence.Data.Protocol.Contracts.ScidRoutesBasis
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
   alias Cadence.Data.Runtime.MissionAdmission
-  alias Cadence.Data.Runtime.PartitionKey
   alias Cadence.Data.Runtime.PartitionOwner.ScidRoutesCache
 
   @key PartitionKey.new(%{affinity: :source_endpoint, value: "endpoint-1"})

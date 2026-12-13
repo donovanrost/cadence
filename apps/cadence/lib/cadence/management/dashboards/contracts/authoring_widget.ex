@@ -1,7 +1,7 @@
 defmodule Cadence.Management.Dashboards.Contracts.AuthoringWidget do
   @moduledoc "Applies widget form edits without erasing unedited authored semantics."
   alias Cadence.Management.Dashboards.Contracts.{Document, Placement, WidgetDef}
-  alias Cadence.Management.Dashboards.PlacementEditor
+  alias Cadence.Management.Dashboards.Contracts.PlacementEditor
 
   def defaults, do: PlacementEditor.form_defaults() |> Map.delete("point_q")
 

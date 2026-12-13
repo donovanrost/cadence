@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Applications.SettingsSectionDefinition do
+defmodule Cadence.Management.Applications.Contracts.SettingsSectionDefinition do
   @moduledoc "Compiled application contribution to organization and mission settings."
   @enforce_keys [:id, :title, :description, :scopes, :provider]
   defstruct [:id, :title, :description, :scopes, :provider]

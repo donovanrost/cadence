@@ -33,7 +33,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Management.Dashboards.Contracts.{Document, Placement, Section, WidgetDef}
   alias Cadence.Management.DataSources
   alias Cadence.Management.Spacecraft
-  alias Cadence.Platform.Accounts.OrganizationMembership
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.OrganizationMembershipRow
   alias Cadence.Platform.Missions.Contracts.Mission
   alias Cadence.Platform.Observability

@@ -1,0 +1,12 @@
+# CT Contracts purity: modules a Contracts module needs move under Contracts.
+Cadence.Control.Contacts.KnownAtom -> Cadence.Control.Contacts.Contracts.KnownAtom
+Cadence.Management.Contacts.KnownAtom -> Cadence.Management.Contacts.Contracts.KnownAtom
+Cadence.Data.Runtime.PartitionKey -> Cadence.Data.Runtime.Contracts.PartitionKey
+Cadence.Data.Runtime.BindingSetIndex -> Cadence.Data.Runtime.Contracts.BindingSetIndex
+Cadence.Management.Applications.ResourceContract -> Cadence.Management.Applications.Contracts.ResourceContract
+Cadence.Management.Applications.SettingsSectionDefinition -> Cadence.Management.Applications.Contracts.SettingsSectionDefinition
+Cadence.Management.Dashboards.PlacementEditor -> Cadence.Management.Dashboards.Contracts.PlacementEditor
+Cadence.Management.ProviderAudit.References -> Cadence.Management.ProviderAudit.Contracts.References
+Cadence.Control.Providers.ProviderError -> Cadence.Control.Providers.Contracts.ProviderError
+Cadence.Platform.OperationalEvents.Registry -> Cadence.Platform.OperationalEvents.Contracts.Registry
+Cadence.Platform.Accounts.OrganizationMembership -> Cadence.Platform.Accounts.Contracts.OrganizationMembership

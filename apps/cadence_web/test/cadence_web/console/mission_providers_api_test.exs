@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
 
   alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.Control.Providers, as: ControlProviders
-  alias Cadence.Control.Providers.ProviderError
+  alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.DeliveryCredentialFixtures
   alias Cadence.Management.Comms.Contracts.Transport
   alias Cadence.Management.Comms.Transports

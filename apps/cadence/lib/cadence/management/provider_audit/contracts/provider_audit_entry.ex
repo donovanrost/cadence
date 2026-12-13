@@ -2,7 +2,7 @@ defmodule Cadence.Management.ProviderAudit.Contracts.ProviderAuditEntry do
   @moduledoc "Append-only record of a provider interaction or Cadence decision."
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Management.ProviderAudit.References
+  alias Cadence.Management.ProviderAudit.Contracts.References
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.RedactedJson
 

@@ -21,11 +21,12 @@ defmodule Cadence.Control.Contacts.ProviderReservations do
   alias Cadence.Control.Contacts.{
     BookingResolutions,
     ContactStore,
-    KnownAtom,
     ProviderReservationChanges,
     ReservationChange,
     UplinkLegs
   }
+
+  alias Cadence.Control.Contacts.Contracts.KnownAtom
 
   alias Cadence.Control.Contacts.Contracts.{
     ProviderReservation,

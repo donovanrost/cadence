@@ -21,12 +21,13 @@ defmodule Cadence.Data.Runtime.PathCoordinator do
     IngressJournalConsumer,
     IngressPersistenceProjector,
     MissionRuntime,
-    PartitionKey,
     Persistence,
     ProviderIngressExecutor,
     TransportRuntime,
     UplinkAdmission
   }
+
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
 
   alias Cadence.Data.Runtime.Contracts.{
     ContactPathSpec,

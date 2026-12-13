@@ -16,7 +16,8 @@ defmodule Cadence.Data.Runtime.RelayLivenessTest do
   alias Cadence.RelayMissionFixture, as: Mission
 
   alias Cadence.Data.ProcessNamespace
-  alias Cadence.Data.Runtime.{MissionCoordinator, PartitionKey, PartitionOwner, Persistence}
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
+  alias Cadence.Data.Runtime.{MissionCoordinator, PartitionOwner, Persistence}
 
   alias Cadence.Data.Alarms.EpisodeRow
   alias Cadence.Data.Runtime.RelayHandoff

@@ -17,7 +17,8 @@ defmodule Cadence.Data.Runtime.AppliedThroughTest do
 
   import ExUnit.CaptureLog
 
-  alias Cadence.Data.Runtime.{PartitionKey, PartitionOwner, Persistence}
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
+  alias Cadence.Data.Runtime.{PartitionOwner, Persistence}
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.RelayMissionFixture, as: Mission
 

@@ -28,7 +28,7 @@ defmodule Cadence.Platform.OperationalEvents.Retention do
   @behaviour Cadence.Platform.Retention.Contracts.Rule
 
   alias Cadence.Platform.OperationalEvents
-  alias Cadence.Platform.OperationalEvents.Registry
+  alias Cadence.Platform.OperationalEvents.Contracts.Registry
   alias Cadence.Platform.Repo
   alias Cadence.Platform.Retention
 

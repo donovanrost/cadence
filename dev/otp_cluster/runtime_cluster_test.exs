@@ -8,7 +8,8 @@ defmodule Cadence.RuntimeClusterTest do
 
   alias Cadence.Data.MissionGenerations
   alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
-  alias Cadence.Data.Runtime.{MissionAdmission, MissionRuntime, PartitionKey, PartitionOwner}
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
+  alias Cadence.Data.Runtime.{MissionAdmission, MissionRuntime, PartitionOwner}
 
   @moduletag timeout: 60_000
 

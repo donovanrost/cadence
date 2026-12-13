@@ -15,10 +15,10 @@ defmodule Cadence.Data.Runtime.MissionCoordinator do
   alias Cadence.Data.Runtime.Cluster
   alias Cadence.Data.Runtime.Contracts.GenerationApplied
   alias Cadence.Data.Runtime.Contracts.MissionRuntimeSpec
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
   alias Cadence.Data.Runtime.MissionAdmission
   alias Cadence.Data.Runtime.MissionCoordinator.PartitionBackoff
   alias Cadence.Data.Runtime.MissionRuntime
-  alias Cadence.Data.Runtime.PartitionKey
   alias Cadence.Data.Runtime.PartitionOwner
   alias Cadence.Data.Runtime.PartitionRouter
   alias Cadence.Data.Telemetry.Profiler, as: TelemetryProfiler

@@ -10,7 +10,7 @@ defmodule Cadence.Data.Runtime.Contracts.MissionRuntimeSpec do
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Capability.Dispatch.BindingSetMembership, as: Membership
   alias Cadence.Catalog.MissionModel.RuntimePlan
-  alias Cadence.Data.Runtime.BindingSetIndex
+  alias Cadence.Data.Runtime.Contracts.BindingSetIndex
   alias Cadence.Data.Runtime.Contracts.SourceRuntimeBases
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.ExtensionPorts
@@ -150,7 +150,7 @@ defmodule Cadence.Data.Runtime.Contracts.MissionRuntimeSpec do
   @doc "Selects the admitted source model before a runtime partition starts."
   def for_partition(%__MODULE__{source_runtime_bases: nil} = spec, _partition), do: {:ok, spec}
 
-  def for_partition(%__MODULE__{} = spec, %Cadence.Data.Runtime.PartitionKey{
+  def for_partition(%__MODULE__{} = spec, %Cadence.Data.Runtime.Contracts.PartitionKey{
         affinity: :source_endpoint,
         value: id
       }) do
@@ -229,7 +229,10 @@ defmodule Cadence.Data.Runtime.Contracts.MissionRuntimeSpec do
   end
 
   @doc "Projects an admitted specification before copying it to a partition process."
-  def partition_input(%__MODULE__{} = spec, %Cadence.Data.Runtime.PartitionKey{} = partition) do
+  def partition_input(
+        %__MODULE__{} = spec,
+        %Cadence.Data.Runtime.Contracts.PartitionKey{} = partition
+      ) do
     with {:ok, selected} <- for_partition(spec, partition) do
       source_bases =
         if selected.source_runtime_bases,

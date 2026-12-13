@@ -18,8 +18,8 @@ defmodule Cadence.Data.Runtime.PartitionOwner.ScidRoutesCache do
 
   alias Cadence.Data.Protocol.Contracts.ScidRoutes
   alias Cadence.Data.Protocol.Contracts.ScidRoutesBasis
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
   alias Cadence.Data.Runtime.MissionAdmission
-  alias Cadence.Data.Runtime.PartitionKey
 
   @retry_ms 5_000
 

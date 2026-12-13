@@ -7,7 +7,7 @@ defmodule Cadence.Control.Contacts.ProviderBookingTest do
   alias Cadence.Management.Providers
 
   alias Cadence.Control.Contacts.{ProviderBooking, ProviderReservations}
-  alias Cadence.Control.Providers.ProviderError
+  alias Cadence.Control.Providers.Contracts.ProviderError
   alias Cadence.Management.Comms.Contracts.Transport
   alias Cadence.Management.Contacts.Contracts.PathTemplate
   alias Cadence.Management.Providers.Contracts.MissionProvider

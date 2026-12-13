@@ -3,8 +3,8 @@ defmodule Cadence.Control.ContactPlanning.FleetPlannerTest do
 
   alias Cadence.Management.ApprovedPlans
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
   alias Cadence.Platform.Accounts.Contracts.User
-  alias Cadence.Platform.Accounts.OrganizationMembership
   alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Control.ContactPlanning.{
@@ -22,7 +22,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlannerTest do
 
   alias Cadence.Control.Contacts, as: ControlContacts
 
-  alias Cadence.Control.Providers.ProviderError
+  alias Cadence.Control.Providers.Contracts.ProviderError
 
   alias Cadence.Control.ContactPlanning.Store.ContactPlanExecutionItemRow
   alias Cadence.Management.ContactPlanning.Store.ContactPlanRow

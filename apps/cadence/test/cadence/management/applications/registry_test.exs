@@ -2,7 +2,8 @@ defmodule Cadence.Management.Applications.RegistryTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Management.Applications.Contracts.ApplicationDefinition
-  alias Cadence.Management.Applications.{Registry, ResourceClaimDefinition, ResourceContract}
+  alias Cadence.Management.Applications.Contracts.ResourceContract
+  alias Cadence.Management.Applications.{Registry, ResourceClaimDefinition}
 
   test "resolves the latest registered application at the spacecraft" do
     assert {:ok, %ApplicationDefinition{} = definition} =

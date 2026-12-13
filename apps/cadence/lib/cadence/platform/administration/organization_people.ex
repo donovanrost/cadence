@@ -18,8 +18,9 @@ defmodule Cadence.Platform.Administration.OrganizationPeople do
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Missions
 
-  alias Cadence.Platform.Accounts.{AccessEvents, MembershipAdministration, OrganizationMembership}
+  alias Cadence.Platform.Accounts.{AccessEvents, MembershipAdministration}
   alias Cadence.Platform.Accounts.Contracts.InvitationDelivery
+  alias Cadence.Platform.Accounts.Contracts.OrganizationMembership
 
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy

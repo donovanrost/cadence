@@ -1,8 +1,8 @@
-defmodule Cadence.Management.Dashboards.PlacementEditorTest do
+defmodule Cadence.Management.Dashboards.Contracts.PlacementEditorTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Management.Dashboards.Contracts.{Placement, WidgetDef}
-  alias Cadence.Management.Dashboards.PlacementEditor
+  alias Cadence.Management.Dashboards.Contracts.PlacementEditor
 
   test "builds a canonical value-tile placement from add-widget params" do
     assert {:ok, %Placement{} = placement} =

@@ -34,12 +34,13 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
 
   alias Cadence.Data.ProcessNamespace
 
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
+
   alias Cadence.Data.Runtime.{
     MissionAdmission,
     MissionCoordinator,
     MissionRuntime,
     MonitoringPlanCache,
-    PartitionKey,
     PartitionOwner,
     Persistence
   }

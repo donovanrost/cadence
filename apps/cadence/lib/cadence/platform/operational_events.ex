@@ -11,7 +11,8 @@ defmodule Cadence.Platform.OperationalEvents do
   """
 
   alias Cadence.Platform.OperationalEvents.Contracts.Event
-  alias Cadence.Platform.OperationalEvents.{EventQuery, Registry}
+  alias Cadence.Platform.OperationalEvents.Contracts.Registry
+  alias Cadence.Platform.OperationalEvents.EventQuery
   alias Cadence.Platform.OperationalEvents.EventRow, as: OperationalEventRow
   alias Cadence.Platform.Repo
   alias Ecto.Changeset

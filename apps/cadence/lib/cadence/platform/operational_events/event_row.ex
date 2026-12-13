@@ -7,7 +7,7 @@ defmodule Cadence.Platform.OperationalEvents.EventRow do
 
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OperationalEvents.Contracts.Event
-  alias Cadence.Platform.OperationalEvents.Registry
+  alias Cadence.Platform.OperationalEvents.Contracts.Registry
   alias Cadence.Platform.OrganizationScope
 
   @primary_key {:event_id, :string, autogenerate: false}

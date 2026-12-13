@@ -12,7 +12,8 @@ defmodule CadenceSimulator.Provider.EphemerisIntegrationTest do
   alias Cadence.Control.Contacts.ProviderClients.SimulatorHTTP
   alias Cadence.Control.ElementSets.Contracts.ElementSet
   alias Cadence.Control.ElementSets.OmmDocument
-  alias Cadence.Control.Providers.{ProviderContext, ProviderError}
+  alias Cadence.Control.Providers.Contracts.ProviderError
+  alias Cadence.Control.Providers.ProviderContext
   alias CadenceSimulator.Provider
   alias CadenceSimulator.Provider.{Router, Store}
 

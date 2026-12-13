@@ -1,6 +1,7 @@
 defmodule Cadence.Management.ProvidersTest do
   use Cadence.ConfigCase, async: false
-  alias Cadence.Control.Providers.{CredentialResolver, ProviderError}
+  alias Cadence.Control.Providers.Contracts.ProviderError
+  alias Cadence.Control.Providers.CredentialResolver
   alias Cadence.Management.GroundStations.Contracts.GroundStation
   alias Cadence.Management.GroundStations.GroundStationStore
   alias Cadence.Management.Providers

@@ -1,6 +1,6 @@
 defmodule Cadence.Management.Dashboards.Contracts.AuthoringInput do
   @moduledoc "Bounded command shapes for dashboard authoring, independent of frontend delivery."
-  alias Cadence.Management.Dashboards.PlacementEditor
+  alias Cadence.Management.Dashboards.Contracts.PlacementEditor
   @widget_keys PlacementEditor.form_defaults() |> Map.delete("point_q") |> Map.keys()
   @boolean_fields ~w(show_unit show_min_max_band span_gaps show_points shared_tooltip)
   @integer_fields ~w(precision window_seconds fill_opacity repeat_max_instances)

@@ -16,12 +16,13 @@ defmodule Cadence.Control.Providers do
   alias Cadence.Platform.RedactedJson
   alias Cadence.Platform.ScopedReadUpdates
 
+  alias Cadence.Control.Providers.Contracts.ProviderError
+
   alias Cadence.Control.Providers.{
     CredentialResolver,
     DeliveryProfile,
     ProviderCapabilities,
     ProviderContext,
-    ProviderError,
     ServiceProfile
   }
 

@@ -26,7 +26,7 @@ defmodule Cadence.Data.Runtime.PartitionOwner.MonitoringSeed do
 
   require Logger
 
-  alias Cadence.Data.Runtime.PartitionKey
+  alias Cadence.Data.Runtime.Contracts.PartitionKey
   alias Cadence.Data.Semantics.Observations
   alias Cadence.Semantics
   alias Cadence.Semantics.{Scope, State}

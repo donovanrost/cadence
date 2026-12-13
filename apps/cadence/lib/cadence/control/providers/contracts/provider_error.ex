@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Providers.ProviderError do
+defmodule Cadence.Control.Providers.Contracts.ProviderError do
   @moduledoc "Structured provider failure classification used by every adapter."
 
   alias Cadence.Platform.RedactedJson

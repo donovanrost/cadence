@@ -1,8 +1,8 @@
-defmodule Cadence.Platform.OperationalEvents.RegistryTest do
+defmodule Cadence.Platform.OperationalEvents.Contracts.RegistryTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Platform.OperationalEvents.Contracts.Event
-  alias Cadence.Platform.OperationalEvents.Registry
+  alias Cadence.Platform.OperationalEvents.Contracts.Registry
 
   defmodule FirstVocabulary do
     @moduledoc false

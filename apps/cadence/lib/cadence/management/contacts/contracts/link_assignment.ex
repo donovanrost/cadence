@@ -4,7 +4,7 @@ defmodule Cadence.Management.Contacts.Contracts.LinkAssignment do
   """
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Management.Contacts.KnownAtom
+  alias Cadence.Management.Contacts.Contracts.KnownAtom
 
   @type lifecycle_state :: :active | :superseded | :deleted
 

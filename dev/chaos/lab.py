@@ -248,7 +248,7 @@ def warm_pod(pod, capture=False):
       {{:ok, _}} = Cadence.Control.Missions.ensure_started("{MISSION}")
       for scid <- 1..10 do
         source = "spacecraft_runtime:spacecraft-earendil-" <> String.pad_leading(to_string(scid), 3, "0")
-        partition = %Cadence.Data.Runtime.PartitionKey{{affinity: :source_endpoint, value: source}}
+        partition = %Cadence.Data.Runtime.Contracts.PartitionKey{{affinity: :source_endpoint, value: source}}
         {{:ok, _}} = GenServer.call(Cadence.Data.Runtime.MissionRuntime.coordinator_name("{MISSION}"),
           {{:partition_snapshot, partition}}, 600_000)
       end

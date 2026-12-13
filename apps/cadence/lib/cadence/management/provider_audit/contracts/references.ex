@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ProviderAudit.References do
+defmodule Cadence.Management.ProviderAudit.Contracts.References do
   @moduledoc "Exact domain references attached to a provider audit entry."
 
   @fields [

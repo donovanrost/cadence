@@ -1,8 +1,8 @@
-defmodule Cadence.Data.Runtime.BindingSetIndexTest do
+defmodule Cadence.Data.Runtime.Contracts.BindingSetIndexTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
-  alias Cadence.Data.Runtime.{BindingSetIndex, PartitionKey}
+  alias Cadence.Data.Runtime.Contracts.{BindingSetIndex, PartitionKey}
   alias Cadence.Platform.ContentHash
 
   test "normalization stays small across messages and restores the exact governed value" do

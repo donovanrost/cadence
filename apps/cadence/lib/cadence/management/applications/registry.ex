@@ -8,11 +8,8 @@ defmodule Cadence.Management.Applications.Registry do
 
   alias Cadence.Management.Applications.Contracts.ApplicationDefinition
 
-  alias Cadence.Management.Applications.{
-    ResourceClaimDefinition,
-    ResourceContract,
-    TelemetryDecom
-  }
+  alias Cadence.Management.Applications.Contracts.ResourceContract
+  alias Cadence.Management.Applications.{ResourceClaimDefinition, TelemetryDecom}
 
   @type fetch_error ::
           :unknown_application
