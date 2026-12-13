@@ -12,6 +12,7 @@ defmodule Cadence.TestSupport.TCPContactFixture do
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact}
   alias Cadence.Data.Runtime
+  alias Cadence.Management.Governance
   alias Cadence.Platform.Repo
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
@@ -144,7 +145,7 @@ defmodule Cadence.TestSupport.TCPContactFixture do
         ]
       })
 
-    {:ok, persisted} = Cadence.Governance.persist_binding_set(organization_id, binding_set)
+    {:ok, persisted} = Governance.persist_binding_set(organization_id, binding_set)
 
     {:ok, _activation} =
       Cadence.ActivationFixtures.activate_binding_set(

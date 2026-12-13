@@ -22,8 +22,8 @@ defmodule Cadence.Control.MissionRuntimeReconciler do
   alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Data.Runtime.Missions, as: RuntimeMissions
   alias Cadence.ExtensionCatalog
-  alias Cadence.Governance
-  alias Cadence.MissionModels
+  alias Cadence.Management.Governance
+  alias Cadence.Management.MissionModels
   alias Cadence.SemanticObservations
   alias Cadence.Semantics.PlanDecoder
 
@@ -374,12 +374,16 @@ defmodule Cadence.Control.MissionRuntimeReconciler do
   end
 
   # What the generation keeps, per group of spacecraft: each revision in use (a craft runs the head
-  # of its composition, `MissionModels.revisions_at/3`) with its own compiled monitoring plan; a
+  # of its composition, `GenerationReceipts.revisions_at/3`) with its own compiled monitoring plan; a
   # mission with no per-craft assignment keeps the activation's plan on every craft. Any plan that
   # is not ready, or not there, is a doubt, and a doubt retires nothing.
   @doc false
   def live_groups(activation, runtime_spec, applied_at) do
-    case MissionModels.revisions_at(activation.organization_id, activation.mission_id, applied_at) do
+    case GenerationReceipts.revisions_at(
+           activation.organization_id,
+           activation.mission_id,
+           applied_at
+         ) do
       assignments when map_size(assignments) > 0 ->
         assignments
         |> Enum.map(fn {revision_id, spacecraft} ->

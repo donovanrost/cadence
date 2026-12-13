@@ -14,7 +14,7 @@ defmodule Cadence.Reads.CompositionActors do
   Never an email: D1 stores kind and ids only. One name lookup per read.
   """
 
-  alias Cadence.MissionModels.CompositionViews
+  alias Cadence.Management.MissionModels.CompositionViews
   alias Cadence.Platform.Accounts.ActorRef
   alias Cadence.Platform.Persistence.JsonDocument
 

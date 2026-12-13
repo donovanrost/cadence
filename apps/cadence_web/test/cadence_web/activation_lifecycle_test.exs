@@ -10,9 +10,10 @@ defmodule CadenceWeb.ActivationLifecycleTest do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Catalog.ConfigurationReviews
-  alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
+  alias Cadence.Management.Catalog.ConfigurationReviews
+  alias Cadence.Management.Governance
+  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.OperationalEvents.EventRow
   alias Cadence.Platform.Repo
@@ -151,7 +152,7 @@ defmodule CadenceWeb.ActivationLifecycleTest do
         version: 1
       })
 
-    {:ok, binding} = Cadence.Governance.persist_binding_set(org, binding)
+    {:ok, binding} = Governance.persist_binding_set(org, binding)
     binding.binding_set_id
   end
 end

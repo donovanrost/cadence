@@ -3,8 +3,8 @@ defmodule CadenceWeb.Console.ReadinessController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Catalog.Upload
   alias Cadence.Control.Configuration
+  alias Cadence.Management.Catalog.Upload
   alias Cadence.Reads.Readiness
   alias CadenceWeb.Console.Problem
 

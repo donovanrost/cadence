@@ -14,13 +14,13 @@ defmodule Cadence.ContactPlanning.GrantSuspension do
   grant past a tightening.
   """
 
-  @behaviour Cadence.Governance.ApprovalTightening
+  @behaviour Cadence.Management.Governance.ApprovalTightening
 
   import Ecto.Query
 
   alias Cadence.ContactPlanning.{AutomationGrant, AutomationGrantDecisions, ContentHash}
-  alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Contacts.Store.AutomationGrantRow
+  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Missions

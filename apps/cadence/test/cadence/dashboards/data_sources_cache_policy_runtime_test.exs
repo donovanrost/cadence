@@ -5,9 +5,10 @@ defmodule Cadence.Dashboards.DataSourcesCachePolicyRuntimeTest do
 
   alias Cadence.Dashboards.{EvidenceRef, Frame, SourceRegistry}
   alias Cadence.Management.DataSources
+  alias Cadence.Management.Governance
 
-  alias Cadence.Catalog.Contracts.OperationalEvents, as: CatalogEvents
   alias Cadence.Flight.DataSources.DataBinding
+  alias Cadence.Management.Catalog.Contracts.OperationalEvents, as: CatalogEvents
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
 
@@ -33,7 +34,7 @@ defmodule Cadence.Dashboards.DataSourcesCachePolicyRuntimeTest do
       )
 
     assert {:ok, _binding_set} =
-             Cadence.Governance.persist_binding_set("org-dash-source", binding_set)
+             Governance.persist_binding_set("org-dash-source", binding_set)
 
     assert {:ok, _activation} =
              Cadence.ActivationFixtures.activate_binding_set(

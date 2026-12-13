@@ -11,10 +11,10 @@ defmodule Cadence.Configuration.CompositionPinsTest do
 
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.CompositionFixtures
-  alias Cadence.Configuration.OpRow
   alias Cadence.Control.Configuration
-  alias Cadence.Governance.ActivationPolicy
-  alias Cadence.MissionModels.Compositions
+  alias Cadence.Management.Configuration.OpRow
+  alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.MissionModels.Compositions
   alias Cadence.SpacecraftTypeStore
 
   setup do

@@ -1,7 +1,7 @@
 defmodule Cadence.Activations.ApprovalAdmission do
   @moduledoc "Checks durable approval and current requirements inside the activation transaction."
-  alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
+  alias Cadence.Management.Governance.ActivationPolicy
 
   def lock_and_admit(%{activation_request_id: id} = attrs) when is_binary(id) do
     ActivationPolicy.with_stable_policy(attrs.organization_id, fn ->

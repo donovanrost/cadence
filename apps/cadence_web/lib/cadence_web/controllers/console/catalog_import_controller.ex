@@ -8,7 +8,9 @@ defmodule CadenceWeb.Console.CatalogImportController do
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
 
-  alias Cadence.Catalog.{ImportRun, Registry, Upload}
+  alias Cadence.Catalog.Registry
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Catalog.{ImportRun, Upload}
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def importers(conn, _params) do
@@ -69,7 +71,7 @@ defmodule CadenceWeb.Console.CatalogImportController do
   defp error(conn, _reason), do: Problem.respond(conn, :import_failed)
 
   defp importer_list do
-    Enum.map(Cadence.Catalog.list_importers(), fn %{descriptor: descriptor} ->
+    Enum.map(Catalog.list_importers(), fn %{descriptor: descriptor} ->
       %{
         key: descriptor.importer_key,
         label: descriptor.display_name,

@@ -1,4 +1,5 @@
 defmodule Cadence.Dashboards.DataLinkResolverFixtures do
+  alias Cadence.Management.Governance
   alias Cadence.Reads.Telemetry, as: TelemetryReads
   @moduledoc false
 
@@ -14,10 +15,10 @@ defmodule Cadence.Dashboards.DataLinkResolverFixtures do
     CapabilityInstance
   }
 
-  alias Cadence.Catalog.Revision
   alias Cadence.Comms.Transport
   alias Cadence.Contacts.{Path, RealizedContact}
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.Management.Catalog.Revision
 
   alias Cadence.Data.Runtime.{TransportActionRequest, TransportCapabilityRecord}
   alias Cadence.Platform.Repo
@@ -115,7 +116,7 @@ defmodule Cadence.Dashboards.DataLinkResolverFixtures do
         ]
       })
 
-    assert {:ok, persisted} = Cadence.Governance.persist_binding_set(organization_id, binding_set)
+    assert {:ok, persisted} = Governance.persist_binding_set(organization_id, binding_set)
     persisted
   end
 

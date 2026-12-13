@@ -235,6 +235,19 @@ defmodule Cadence.Platform.Auth do
     end
   end
 
+  @doc "Which of `ids` name a service identity of the organization (one statement)."
+  @spec service_identity_ids(binary(), [binary()]) :: [binary()]
+  def service_identity_ids(organization_id, ids)
+      when is_binary(organization_id) and is_list(ids) do
+    ServiceIdentityRow
+    |> where(
+      [row],
+      row.organization_id == ^organization_id and row.service_identity_id in ^ids
+    )
+    |> select([row], row.service_identity_id)
+    |> Repo.all()
+  end
+
   @spec list_service_identities(binary(), keyword()) :: [ServiceIdentity.t()]
   def list_service_identities(organization_id, opts \\ [])
       when is_binary(organization_id) and is_list(opts) do

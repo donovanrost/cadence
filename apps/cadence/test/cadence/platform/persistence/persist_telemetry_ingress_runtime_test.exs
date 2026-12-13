@@ -2,6 +2,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Data.Runtime.Persistence, as: RuntimePersistence
+  alias Cadence.Management.Governance
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Data.IngressArchive
@@ -79,7 +80,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
         ]
       })
 
-    assert {:ok, persisted_binding_set} = Cadence.Governance.persist_binding_set(binding_set)
+    assert {:ok, persisted_binding_set} = Governance.persist_binding_set(binding_set)
 
     assert {:ok, _activation} =
              Cadence.ActivationFixtures.activate_binding_set(
@@ -227,7 +228,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
       })
 
     assert {:ok, persisted_binding_set} =
-             Cadence.Governance.persist_binding_set(organization_id, binding_set)
+             Governance.persist_binding_set(organization_id, binding_set)
 
     assert {:ok, _activation} =
              Cadence.ActivationFixtures.activate_binding_set(
@@ -327,7 +328,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
         ]
       })
 
-    assert {:ok, persisted_binding_set} = Cadence.Governance.persist_binding_set(binding_set)
+    assert {:ok, persisted_binding_set} = Governance.persist_binding_set(binding_set)
 
     assert {:ok, _activation} =
              Cadence.ActivationFixtures.activate_binding_set(
@@ -438,7 +439,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
         ]
       })
 
-    assert {:ok, persisted_binding_set} = Cadence.Governance.persist_binding_set(binding_set)
+    assert {:ok, persisted_binding_set} = Governance.persist_binding_set(binding_set)
 
     assert {:ok, _activation} =
              Cadence.ActivationFixtures.activate_binding_set(

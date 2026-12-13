@@ -7,6 +7,8 @@ defmodule CadenceWeb.ControlPlaneMissionDataApiTest do
   import CadenceWeb.MissionReadModelFixtures
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.MissionModels
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.Platform.Jobs
@@ -198,7 +200,7 @@ defmodule CadenceWeb.ControlPlaneMissionDataApiTest do
     assert {:ok, _completed_job} = JobRunner.run_job(claimed_job.job_id)
 
     assert {:ok, %{result_document: result_document}} =
-             Cadence.Catalog.fetch_import_run(organization_id, mission_id, import_run_id)
+             Catalog.fetch_import_run(organization_id, mission_id, import_run_id)
 
     {import_run_id, result_document}
   end
@@ -258,7 +260,7 @@ defmodule CadenceWeb.ControlPlaneMissionDataApiTest do
       import_catalog!(conn, tmp_dir, organization_id, mission_id, "mission-alpha-dev.yaml", yaml)
 
     assert {:ok, plans} =
-             Cadence.MissionModels.fetch_runtime_plans(
+             MissionModels.fetch_runtime_plans(
                organization_id,
                mission_id,
                mission_model_revision_id

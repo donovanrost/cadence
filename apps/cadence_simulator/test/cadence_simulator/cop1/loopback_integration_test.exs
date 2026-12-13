@@ -4,12 +4,13 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
   @moduletag :integration
 
   alias Cadence.Data.Runtime
+  alias Cadence.Management.Catalog
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
-  alias Cadence.Catalog.Artifact
   alias Cadence.Commanding.CommandRequest
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact, TransportBinding}
+  alias Cadence.Management.Catalog.Artifact
   alias Cadence.SessionTestSupport
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
@@ -253,10 +254,10 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
       })
 
     assert {:ok, persisted_artifact} =
-             Cadence.Catalog.persist_artifact(@organization_id, artifact)
+             Catalog.persist_artifact(@organization_id, artifact)
 
     assert {:ok, queued_run} =
-             Cadence.Catalog.start_import_run(
+             Catalog.start_import_run(
                @organization_id,
                @mission_id,
                persisted_artifact.artifact_id,
@@ -273,7 +274,7 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
     assert completed_job.status == :completed
 
     assert {:ok, completed_run} =
-             Cadence.Catalog.fetch_import_run(
+             Catalog.fetch_import_run(
                @organization_id,
                @mission_id,
                queued_run.import_run_id

@@ -1,8 +1,9 @@
 defmodule Cadence.Dashboards.RuntimeFactConsumerIsolationTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Catalog.Revision
   alias Cadence.Contacts.ScheduledContact
+  alias Cadence.Management.Catalog.Facts
+  alias Cadence.Management.Catalog.Revision
 
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
@@ -50,13 +51,13 @@ defmodule Cadence.Dashboards.RuntimeFactConsumerIsolationTest do
 
     revision = %Revision{organization_id: @organization_id, mission_id: @mission_id}
 
-    assert :ok = Cadence.Catalog.Facts.publish(bus_name(:a), revision)
+    assert :ok = Facts.publish(bus_name(:a), revision)
     assert_cache_misses(cache_a, catalog_entries)
     assert_cache_hits(cache_b, catalog_entries)
 
     seed_cache(cache_a, catalog_entries)
 
-    assert :ok = Cadence.Catalog.Facts.publish(bus_name(:b), revision)
+    assert :ok = Facts.publish(bus_name(:b), revision)
     assert_cache_hits(cache_a, catalog_entries)
     assert_cache_misses(cache_b, catalog_entries)
 

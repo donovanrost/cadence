@@ -10,9 +10,9 @@ defmodule Cadence.Configuration.DerivedTelemetryKindTest do
   import Ecto.Query
 
   alias Cadence.Control.Configuration
-  alias Cadence.Governance
-  alias Cadence.Governance.DerivedTelemetryKind, as: ConfigKind
-  alias Cadence.Governance.GovernedDerivedTelemetryDefinitionRow
+  alias Cadence.Management.Governance
+  alias Cadence.Management.Governance.DerivedTelemetryKind, as: ConfigKind
+  alias Cadence.Management.Governance.GovernedDerivedTelemetryDefinitionRow
 
   setup do
     on_exit(with_approval_required(false))

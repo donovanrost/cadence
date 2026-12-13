@@ -9,7 +9,7 @@ defmodule Cadence.Data.Replay do
 
   alias Cadence.Data.Dispatch.{DispatchDecision, WorkItem}
   alias Cadence.Data.Runtime.Contracts.ManagedOperationalEvents, as: ManagedEvents
-  alias Cadence.Governance
+  alias Cadence.Management.Governance
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent

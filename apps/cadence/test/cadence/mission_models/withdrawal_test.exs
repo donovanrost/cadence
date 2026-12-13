@@ -32,10 +32,10 @@ defmodule Cadence.MissionModels.WithdrawalTest do
     WithdrawnPins
   }
 
-  alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
-  alias Cadence.MissionModels
-  alias Cadence.MissionModels.{Compositions, DecisionRow, RevisionRow, Selection}
+  alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.MissionModels
+  alias Cadence.Management.MissionModels.{Compositions, DecisionRow, RevisionRow, Selection}
   alias Cadence.Reads.{SpacecraftDirectory, WithdrawnApprovalAttention}
 
   setup do

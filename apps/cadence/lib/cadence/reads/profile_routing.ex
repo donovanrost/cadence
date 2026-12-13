@@ -13,7 +13,7 @@ defmodule Cadence.Reads.ProfileRouting do
   """
 
   alias Cadence.Comms.{GroundStationStore, RoutingRuleStore}
-  alias Cadence.Configuration.Ledger
+  alias Cadence.Management.Configuration.Ledger
   alias Cadence.SpacecraftStore
   alias Cadence.SpacecraftStore.Overrides
   alias Cadence.SpacecraftType

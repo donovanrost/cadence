@@ -12,6 +12,7 @@ defmodule Cadence.Contacts.ContactSettlementTest do
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Contacts
   alias Cadence.Data.Runtime
+  alias Cadence.Management.Governance
 
   alias Cadence.Contacts.{
     ContactSettlement,
@@ -542,7 +543,7 @@ defmodule Cadence.Contacts.ContactSettlementTest do
       })
 
     {:ok, binding_set} =
-      Cadence.Governance.persist_binding_set(
+      Governance.persist_binding_set(
         organization_id,
         BindingSet.new(%{
           mission_id: mission_id,

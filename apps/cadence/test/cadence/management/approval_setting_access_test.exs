@@ -7,8 +7,8 @@ defmodule Cadence.Management.ApprovalSettingAccessTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.ApprovalSettingAccess
+  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
 

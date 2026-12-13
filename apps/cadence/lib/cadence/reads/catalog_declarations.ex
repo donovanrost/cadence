@@ -11,7 +11,7 @@ defmodule Cadence.Reads.CatalogDeclarations do
   """
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
-  alias Cadence.MissionModels
+  alias Cadence.Management.MissionModels
   alias Cadence.Reads.MissionModels.ActiveBasis
 
   @type declarations :: %{binary() => map()}

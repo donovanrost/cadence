@@ -12,8 +12,8 @@ defmodule Cadence.Control.ActivationResumeTest do
   alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Activations.{ActivationExecutionRow, ApplyAttention, ExecutionLock}
-  alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
+  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Missions
   alias Cadence.Platform.OperationalEvents.EventRow
 

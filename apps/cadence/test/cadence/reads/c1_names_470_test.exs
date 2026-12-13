@@ -9,6 +9,8 @@ defmodule Cadence.Reads.C1Names470Test do
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.Management.Governance
+
   alias Cadence.Platform.Accounts.{
     MembershipAdministration,
     OrganizationMembership,
@@ -49,7 +51,7 @@ defmodule Cadence.Reads.C1Names470Test do
   describe "activation request rows" do
     test "(a) named live; (b), (c) {user, nil, nil}; a stored name or email is never used", c do
       {:ok, _} =
-        Cadence.Governance.persist_binding_set(
+        Governance.persist_binding_set(
           @org,
           BindingSet.new(%{
             organization_id: @org,

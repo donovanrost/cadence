@@ -1,4 +1,5 @@
 defmodule Cadence.Reads.TelemetryLatestLimitStatesTest do
+  alias Cadence.Management.Governance
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.Control.DerivedTelemetry, as: DerivedTelemetryService
@@ -111,7 +112,7 @@ defmodule Cadence.Reads.TelemetryLatestLimitStatesTest do
       })
 
     assert {:ok, ^derived_definition} =
-             Cadence.Governance.persist_derived_definition(derived_definition)
+             Governance.persist_derived_definition(derived_definition)
 
     assert {:ok, ^telemetry_limit_definition} =
              Cadence.Limits.persist_limit_definition(telemetry_limit_definition)
@@ -203,7 +204,7 @@ defmodule Cadence.Reads.TelemetryLatestLimitStatesTest do
         ]
       })
 
-    assert {:ok, ^binding_set} = Cadence.Governance.persist_binding_set(binding_set)
+    assert {:ok, ^binding_set} = Governance.persist_binding_set(binding_set)
 
     assert {:ok, _activation} =
              Cadence.ActivationFixtures.activate_binding_set(

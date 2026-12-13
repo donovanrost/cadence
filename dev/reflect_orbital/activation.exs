@@ -5,7 +5,8 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
   alias Cadence.Contacts.ProviderScheduling
   alias Cadence.Control.SpacecraftModelBindings
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
-  alias Cadence.Governance.ActivationPolicy
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Missions
@@ -31,7 +32,7 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
     {:ok, mission} = Missions.fetch_mission(F.organization_id(), F.mission_id())
 
     {:ok, revision} =
-      Cadence.Catalog.latest_revision(
+      Catalog.latest_revision(
         F.organization_id(),
         F.mission_id(),
         "catalog-earendil-command-telemetry"

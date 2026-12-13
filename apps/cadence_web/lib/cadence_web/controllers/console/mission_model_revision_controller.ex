@@ -10,7 +10,7 @@ defmodule CadenceWeb.Console.MissionModelRevisionController do
   use CadenceWeb, :controller
 
   alias Cadence.Control.ModelWithdrawal
-  alias Cadence.MissionModels
+  alias Cadence.Management.MissionModels
   alias Cadence.Reads.MissionModelApprovals
   alias CadenceWeb.Console.Problem
 

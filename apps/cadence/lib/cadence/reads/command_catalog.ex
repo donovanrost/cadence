@@ -15,7 +15,8 @@ defmodule Cadence.Reads.CommandCatalog do
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
   alias Cadence.Commanding.RequestValidation
-  alias Cadence.MissionModels
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.MissionModels
   alias Cadence.Reads.CatalogDeclarations
   alias Cadence.Reads.MissionModels.ActiveBasis
   alias Cadence.Reads.PointCatalog
@@ -102,7 +103,7 @@ defmodule Cadence.Reads.CommandCatalog do
 
   def catalog_revision(org, mission, model_revision_id) do
     org
-    |> Cadence.Catalog.list_revisions(mission)
+    |> Catalog.list_revisions(mission)
     |> Enum.find(&(&1.mission_model_revision_id == model_revision_id))
     |> case do
       nil ->

@@ -19,6 +19,8 @@ defmodule Cadence.Data.Runtime.ManagedActionRequestReplayE2ETest do
     CapabilityInstance
   }
 
+  alias Cadence.Management.Governance
+
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.ManagedRecords.{ManagedActionRequestRow, ManagedCapabilityRecordRow}
   alias Cadence.Data.Runtime.{PartitionKey, PartitionOwner}
@@ -39,7 +41,7 @@ defmodule Cadence.Data.Runtime.ManagedActionRequestReplayE2ETest do
 
     endpoint = persist_source_endpoint(mission_id)
     binding_set = packet_counter_binding_set(mission_id, endpoint.source_endpoint_id)
-    {:ok, ^binding_set} = Cadence.Governance.persist_binding_set(binding_set)
+    {:ok, ^binding_set} = Governance.persist_binding_set(binding_set)
 
     {:ok, _activation} =
       Cadence.ActivationFixtures.activate_binding_set(

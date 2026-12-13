@@ -9,6 +9,8 @@ defmodule CadenceWeb.Console.ActivationRequestAPITest do
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.Control.ActivationRequests
   alias Cadence.Management.Activations
+  alias Cadence.Management.Governance
+  alias Cadence.Management.MissionModels
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
   alias CadenceWeb.TestFixtures
@@ -288,7 +290,7 @@ defmodule CadenceWeb.Console.ActivationRequestAPITest do
         version: 1
       })
 
-    {:ok, binding} = Cadence.Governance.persist_binding_set(c.org.organization_id, binding)
+    {:ok, binding} = Governance.persist_binding_set(c.org.organization_id, binding)
 
     layer =
       Layer.new(%{
@@ -298,7 +300,7 @@ defmodule CadenceWeb.Console.ActivationRequestAPITest do
         declarations: [%{kind: :space_system, qualified_name: "/"}]
       })
 
-    {:ok, compilation} = Cadence.MissionModels.compile_layers([layer])
+    {:ok, compilation} = MissionModels.compile_layers([layer])
 
     # The orphan guard (item 3): an approved model revision is one a catalog revision names.
     Cadence.MissionModelCatalogNaming.name!(
@@ -338,7 +340,7 @@ defmodule CadenceWeb.Console.ActivationRequestAPITest do
               version: 1
             })
 
-          {:ok, binding} = Cadence.Governance.persist_binding_set(c.org.organization_id, binding)
+          {:ok, binding} = Governance.persist_binding_set(c.org.organization_id, binding)
           binding.binding_set_id
         )
 

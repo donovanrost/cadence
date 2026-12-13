@@ -19,23 +19,17 @@ defmodule Cadence.Control.WithdrawnPins do
     craft on a head), so an acknowledgement covers exactly that decision. It gains the record id additively later (#878).
   """
 
-  import Ecto.Query
-
   alias Cadence.Activations
-  alias Cadence.Catalog.FleetSnapshot
-  alias Cadence.Catalog.ModelRevisions
-  alias Cadence.MissionModels
+  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.Catalog.ModelRevisions
+  alias Cadence.Management.MissionModels
   alias Cadence.Platform.Accounts.ActorRef
 
-  alias Cadence.MissionModels.{
+  alias Cadence.Management.MissionModels.{
     CompositionViews,
-    DecisionRow,
     RevisionDecisions,
-    RevisionRow,
     Selection
   }
-
-  alias Cadence.Platform.Repo
 
   @type pin :: %{
           composition_id: binary() | nil,
@@ -56,7 +50,13 @@ defmodule Cadence.Control.WithdrawnPins do
       when is_binary(organization_id) and is_binary(mission_id) and is_list(spacecraft_ids) do
     running = running(organization_id, mission_id, Enum.uniq(spacecraft_ids), activation)
     bases = bases(organization_id, mission_id, running)
-    withdrawn = withdrawn(organization_id, mission_id, bases |> Map.values() |> Enum.uniq())
+
+    withdrawn =
+      RevisionDecisions.withdrawals(
+        organization_id,
+        mission_id,
+        bases |> Map.values() |> Enum.uniq()
+      )
 
     if withdrawn == %{} do
       %{}
@@ -69,7 +69,7 @@ defmodule Cadence.Control.WithdrawnPins do
       pins =
         for {spacecraft_id, running_revision} <- running,
             base = Map.fetch!(bases, running_revision),
-            %DecisionRow{} = record <- [Map.get(withdrawn, base)],
+            %{} = record <- [Map.get(withdrawn, base)],
             into: %{},
             do:
               {spacecraft_id,
@@ -109,7 +109,13 @@ defmodule Cadence.Control.WithdrawnPins do
          {:ok, entries} <- FleetSnapshot.entries(activation.metadata) do
       running = Map.new(entries, fn {id, entry} -> {id, revision(entry)} end)
       bases = bases(organization_id, mission_id, running)
-      withdrawn = withdrawn(organization_id, mission_id, bases |> Map.values() |> Enum.uniq())
+
+      withdrawn =
+        RevisionDecisions.withdrawals(
+          organization_id,
+          mission_id,
+          bases |> Map.values() |> Enum.uniq()
+        )
 
       running
       |> Enum.map(fn {id, revision} -> {id, Map.get(bases, revision)} end)
@@ -149,23 +155,6 @@ defmodule Cadence.Control.WithdrawnPins do
   # A fleet entry's model revision (fleet snapshot v2; #764 deleted the v1 path).
   defp revision(%{"mission_model" => %{"revision_id" => id}}) when is_binary(id), do: id
   defp revision(_entry), do: nil
-
-  # `%{revision_id => withdrawal record}` for the withdrawn revisions among `revision_ids`.
-  defp withdrawn(_organization_id, _mission_id, []), do: %{}
-
-  defp withdrawn(organization_id, mission_id, revision_ids) do
-    from(decision in DecisionRow,
-      join: revision in RevisionRow,
-      on: revision.revision_id == decision.revision_id,
-      where:
-        decision.organization_id == ^organization_id and decision.mission_id == ^mission_id and
-          decision.revision_id in ^revision_ids and decision.decision == "withdrawn" and
-          revision.status == "withdrawn",
-      select: decision
-    )
-    |> Repo.all()
-    |> Map.new(&{&1.revision_id, &1})
-  end
 
   # U109's way out: per composition, the revision the next staging would select (an earlier
   # approved, runnable version) with its catalog revision, or nil when nothing approved is left.
@@ -207,8 +196,8 @@ defmodule Cadence.Control.WithdrawnPins do
   `{kind, id, name}` by #146's rule C1 (`Accounts.ActorRef`: a member by their current name, never
   a stored name or an email), with `names` from `ActorRef.names/2` over the records' actors.
   """
-  @spec decision(DecisionRow.t(), ActorRef.names()) :: map()
-  def decision(%DecisionRow{} = record, names) do
+  @spec decision(RevisionDecisions.withdrawal(), ActorRef.names()) :: map()
+  def decision(%{} = record, names) do
     %{
       revision_id: record.revision_id,
       kind: "withdrawn",
@@ -228,7 +217,7 @@ defmodule Cadence.Control.WithdrawnPins do
            organization_id
            |> Selection.ranked(mission_id, composition_id)
            |> Enum.find(&(&1.status == "withdrawn")),
-         %DecisionRow{} = record <-
+         %{} = record <-
            RevisionDecisions.withdrawal(organization_id, mission_id, revision_id) do
       decision(record, ActorRef.names(organization_id, [record.actor]))
     else

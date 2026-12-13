@@ -11,10 +11,10 @@ defmodule Cadence.Commanding.CommandTokenTest do
   import Cadence.CommandGroupFixtures
 
   alias Cadence.Activations.ActiveBindingSetRow
-  alias Cadence.Catalog.FleetSnapshot
   alias Cadence.Commanding.Groups.GroupStore
   alias Cadence.Commanding.RequestValidation
   alias Cadence.Control.Commanding.{GroupDecision, GroupSubmission}
+  alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Reads.CommandPreflight
   alias Cadence.Reads.MissionModels.ActiveBasis

@@ -1,18 +1,18 @@
 defmodule Cadence.Reads.Spacecraft.Configuration do
   @moduledoc "Spacecraft workspace read model with explicit saved and active configuration evidence."
-  alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
+  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Auth.Policy
 
   alias Cadence.Applications.ConfigurationLock
   alias Cadence.Applications.SpacecraftConfiguration.Active, as: ConfigurationActive
   alias Cadence.Applications.SpacecraftConfiguration.CatalogAuthority
   alias Cadence.Applications.SpacecraftConfiguration.Drafts, as: ConfigurationDrafts
-  alias Cadence.Catalog.ConfigurationReviews
-  alias Cadence.Catalog.FleetSnapshot
   alias Cadence.Catalog.SpacecraftConfigurationInput, as: ConfigurationInput
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.WithdrawnPins
+  alias Cadence.Management.Catalog.ConfigurationReviews
+  alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Reads.CatalogCompositions
   alias Cadence.Reads.CatalogSystems
   alias Cadence.Reads.Spacecraft.ConfigurationCatalogs

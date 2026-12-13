@@ -21,7 +21,7 @@ defmodule Cadence.Applications.SpacecraftConfigurationBasesTest do
   alias Cadence.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Catalog.SpacecraftConfigurationInput
-  alias Cadence.MissionModels.TelemetryProjection
+  alias Cadence.Management.MissionModels.TelemetryProjection
   alias Cadence.Platform.Persistence.JsonDocument
 
   @org "org-configuration-bases"

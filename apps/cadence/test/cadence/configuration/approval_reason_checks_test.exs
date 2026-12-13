@@ -8,6 +8,7 @@ defmodule Cadence.Configuration.ApprovalReasonChecksTest do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Management.Activations
+  alias Cadence.Management.Governance
   alias Cadence.Platform.Accounts.User
   alias Cadence.Platform.Auth.Scope
 
@@ -89,7 +90,7 @@ defmodule Cadence.Configuration.ApprovalReasonChecksTest do
 
   defp activation_request!(c) do
     {:ok, _} =
-      Cadence.Governance.persist_binding_set(
+      Governance.persist_binding_set(
         c.org,
         BindingSet.new(%{
           organization_id: c.org,

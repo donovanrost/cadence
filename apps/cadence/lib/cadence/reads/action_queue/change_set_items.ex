@@ -7,7 +7,7 @@ defmodule Cadence.Reads.ActionQueue.ChangeSetItems do
   changes were all withdrawn has nothing staged and raises nothing.
   """
 
-  alias Cadence.Configuration.Status
+  alias Cadence.Management.Configuration.Status
   alias Cadence.Reads.ActionQueue.Item
 
   @stale_after_s 24 * 3_600

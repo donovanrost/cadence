@@ -10,10 +10,10 @@ defmodule Cadence.MissionModels.ServiceImporterSeparationTest do
   import Ecto.Query
 
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Governance.ActivationPolicy
+  alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.MissionModels
+  alias Cadence.Management.MissionModels.{Comparison, RevisionRow}
   alias Cadence.MissionModelFixtures
-  alias Cadence.MissionModels
-  alias Cadence.MissionModels.{Comparison, RevisionRow}
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.{Scope, ServiceAccountableRow, ServiceIdentity}

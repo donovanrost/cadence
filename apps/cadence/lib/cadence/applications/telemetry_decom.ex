@@ -42,9 +42,9 @@ defmodule Cadence.Applications.TelemetryDecom do
   alias Cadence.Applications.TelemetryDecom.APIDSelection
   alias Cadence.Applications.TelemetryDecom.Config
   alias Cadence.Capability.Dispatch.TelemetryBinding
-  alias Cadence.Catalog
-  alias Cadence.Catalog.Revision
-  alias Cadence.MissionModels.{SystemSelection, TelemetryProjection}
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Catalog.Revision
+  alias Cadence.Management.MissionModels.{SystemSelection, TelemetryProjection}
   alias Cadence.Platform.Missions
   alias Cadence.SourceEndpoints
   alias Cadence.Telemetry.{FieldDefinition, PacketDefinition}

@@ -9,8 +9,9 @@ defmodule Cadence.Dashboards.RuntimeFactConsumer do
 
   use GenServer
 
-  alias Cadence.Catalog.Revision
   alias Cadence.Contacts.{RealizedContact, ScheduledContact}
+  alias Cadence.Management.Catalog.Facts
+  alias Cadence.Management.Catalog.Revision
 
   alias Cadence.DataSources.{DataSourceEvent, SourceHealthEvent, SourceWatermarkEvent}
   alias Cadence.Flight.DataSources.DataBindingEvent
@@ -35,7 +36,7 @@ defmodule Cadence.Dashboards.RuntimeFactConsumer do
     opts = with_configured_defaults(opts)
     event_bus = Keyword.get(opts, :event_bus, EventBus)
 
-    :ok = Cadence.Catalog.Facts.subscribe(event_bus, self())
+    :ok = Facts.subscribe(event_bus, self())
     :ok = Cadence.Contacts.Facts.subscribe(event_bus, self())
     :ok = Cadence.DataSources.Facts.subscribe(event_bus, self())
     :ok = Cadence.Limits.Facts.subscribe(event_bus, self())

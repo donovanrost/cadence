@@ -171,7 +171,7 @@ Examples:
 
 ```elixir
 Cadence.Platform.Missions.list_missions(current_scope)
-Cadence.Governance.activate_configuration(current_scope, mission_slug, attrs)
+Cadence.Management.Governance.activate_configuration(current_scope, mission_slug, attrs)
 Cadence.Telemetry.read_history(current_scope, point_id, opts)
 ```
 

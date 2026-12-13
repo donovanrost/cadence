@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.ConfigurationReviewsAPITest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.Applications.TelemetryDecomFixtures, as: CatalogFixtures
-  alias Cadence.Governance.ActivationPolicy
+  alias Cadence.Management.Governance.ActivationPolicy
   alias CadenceWeb.TestFixtures
 
   setup do

@@ -13,7 +13,7 @@ defmodule CadenceWeb.Console.CatalogTwoReadsAPITest do
 
   import Ecto.Query
 
-  alias Cadence.Catalog.Actor
+  alias Cadence.Management.Catalog.Actor
   alias Cadence.Platform.Accounts.{OrganizationMembershipRow, UserRow}
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity

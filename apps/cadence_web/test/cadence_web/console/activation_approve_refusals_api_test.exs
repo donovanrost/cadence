@@ -9,6 +9,7 @@ defmodule CadenceWeb.Console.ActivationApproveRefusalsAPITest do
   alias Cadence.Boundary.Ids
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Management.Activations
+  alias Cadence.Management.Governance
   alias Cadence.Platform.Auth.Scope
   alias CadenceWeb.TestFixtures
 
@@ -69,7 +70,7 @@ defmodule CadenceWeb.Console.ActivationApproveRefusalsAPITest do
         version: 1
       })
 
-    {:ok, binding} = Cadence.Governance.persist_binding_set(c.org.organization_id, binding)
+    {:ok, binding} = Governance.persist_binding_set(c.org.organization_id, binding)
     {:ok, request} = Activations.request(c.scope, c.mission.mission_id, binding.binding_set_id, 1)
     request
   end

@@ -4,8 +4,8 @@ defmodule Cadence.Configuration.ChangeSetsTest do
   import Cadence.ConfigurationFixtures
 
   alias Cadence.Comms.{GroundStation, GroundStationRow, GroundStationStore}
-  alias Cadence.Configuration.{Access, ChangeSetStore, Ledger, Submission}
   alias Cadence.Control.Configuration
+  alias Cadence.Management.Configuration.{Access, ChangeSetStore, Ledger, Submission}
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
   alias Cadence.Platform.Organizations
@@ -274,7 +274,7 @@ defmodule Cadence.Configuration.ChangeSetsTest do
       assert {:ok, %{change_set: nil}} = Configuration.current(alice, mission)
 
       assert %{closed_at: %DateTime{}} =
-               Repo.get(Cadence.Configuration.ChangeSetRow, a.change_set_id)
+               Repo.get(Cadence.Management.Configuration.ChangeSetRow, a.change_set_id)
 
       {:ok, c} = Configuration.stage(alice, mission, %{summary: "C"}, [station_op("C")])
       refute c.change_set_id == a.change_set_id

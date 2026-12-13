@@ -11,6 +11,7 @@ defmodule Cadence.Dashboards.Sources.ConstellationHealthAlarmsTest do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Dashboards.Sources.OperationalObservables.ConstellationHealth
+  alias Cadence.Management.Governance
   alias Cadence.MonitoringPlanFixtures
   alias Cadence.Spacecraft
   alias Cadence.SpacecraftStore
@@ -56,7 +57,7 @@ defmodule Cadence.Dashboards.Sources.ConstellationHealthAlarmsTest do
 
   test "a mission whose plan monitors something has its quiet spacecraft nominal", c do
     assert {:ok, _} =
-             Cadence.Governance.persist_binding_set(
+             Governance.persist_binding_set(
                @org,
                BindingSet.new(%{
                  organization_id: @org,

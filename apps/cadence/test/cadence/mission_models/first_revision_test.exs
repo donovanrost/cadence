@@ -12,10 +12,11 @@ defmodule Cadence.MissionModels.FirstRevisionTest do
 
   alias Cadence.Applications.SpacecraftConfiguration.{Drafts, Review}
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Catalog.{Actor, FleetSnapshot, SpacecraftConfigurationInput}
+  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Control.Activations, as: ControlActivations
-  alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
+  alias Cadence.Management.Catalog.{Actor, FleetSnapshot}
+  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Missions
   alias Cadence.Reads.MissionModelApprovals
 

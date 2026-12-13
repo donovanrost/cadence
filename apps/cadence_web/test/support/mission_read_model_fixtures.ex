@@ -8,6 +8,7 @@ defmodule CadenceWeb.MissionReadModelFixtures do
   alias Cadence.Contacts.{Path, RealizedContact, ScheduledContact, TransportBinding}
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Limits.Definition, as: LimitDefinition
+  alias Cadence.Management.Governance
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.Platform.Missions
@@ -214,7 +215,7 @@ defmodule CadenceWeb.MissionReadModelFixtures do
              Cadence.SourceEndpointFixtures.persist(organization_id, source_endpoint)
 
     assert {:ok, persisted_binding_set} =
-             Cadence.Governance.persist_binding_set(organization_id, binding_set)
+             Governance.persist_binding_set(organization_id, binding_set)
 
     assert {:ok, _activation} =
              Cadence.ActivationFixtures.activate_binding_set(

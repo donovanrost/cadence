@@ -8,9 +8,10 @@ defmodule Cadence.MissionModelFixtures do
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Management.Activations, as: ManagementActivations
+  alias Cadence.Management.Governance
+  alias Cadence.Management.MissionModels
+  alias Cadence.Management.MissionModels.Comparison
   alias Cadence.MissionModelApproval
-  alias Cadence.MissionModels
-  alias Cadence.MissionModels.Comparison
   alias Cadence.Reads.MissionModels.ActiveBasis
 
   @doc """
@@ -28,7 +29,7 @@ defmodule Cadence.MissionModelFixtures do
     revision_id = get_in(result_document, ["mission_model", "revision_id"])
 
     {:ok, candidate} =
-      Cadence.MissionModels.fetch_revision(organization_id, mission_id, revision_id)
+      MissionModels.fetch_revision(organization_id, mission_id, revision_id)
 
     revision =
       case candidate.status do
@@ -43,7 +44,7 @@ defmodule Cadence.MissionModelFixtures do
       end
 
     {:ok, plans} =
-      Cadence.MissionModels.fetch_runtime_plans(organization_id, mission_id, revision_id)
+      MissionModels.fetch_runtime_plans(organization_id, mission_id, revision_id)
 
     binding_set =
       Keyword.get_lazy(opts, :binding_set, fn ->
@@ -55,7 +56,7 @@ defmodule Cadence.MissionModelFixtures do
         })
       end)
 
-    {:ok, binding_set} = Cadence.Governance.persist_binding_set(binding_set)
+    {:ok, binding_set} = Governance.persist_binding_set(binding_set)
 
     {:ok, activation} =
       Cadence.Activations.record_binding_set_activation(

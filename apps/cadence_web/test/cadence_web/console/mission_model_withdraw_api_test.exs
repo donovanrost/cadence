@@ -10,7 +10,7 @@ defmodule CadenceWeb.Console.MissionModelWithdrawAPITest do
   import Ecto.Query
 
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.MissionModels.RevisionRow
+  alias Cadence.Management.MissionModels.RevisionRow
   alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 

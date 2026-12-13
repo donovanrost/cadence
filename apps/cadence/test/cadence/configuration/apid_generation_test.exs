@@ -4,12 +4,13 @@ defmodule Cadence.Configuration.ApidGenerationTest do
 
   alias Cadence.Applications.SpacecraftConfiguration.{Drafts, Review}
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Catalog.{FleetSnapshot, SpacecraftConfigurationInput}
+  alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.CompositionFixtures
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Configuration
-  alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
+  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Missions
 
   @two_apids """
@@ -55,7 +56,7 @@ defmodule Cadence.Configuration.ApidGenerationTest do
       Enum.uniq(kinds ++ [Cadence.Spacecraft.ConfigKinds.ApidCompatibility])
     )
 
-    Application.put_env(:cadence, :catalog_apids, Cadence.MissionModels.CatalogApids)
+    Application.put_env(:cadence, :catalog_apids, Cadence.Management.MissionModels.CatalogApids)
 
     on_exit(fn ->
       Application.put_env(:cadence, :configuration_kinds, kinds)

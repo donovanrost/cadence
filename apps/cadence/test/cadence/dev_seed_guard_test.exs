@@ -15,7 +15,7 @@ defmodule Cadence.DevSeedGuardTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cadence.Governance.DecisionRecord
+  alias Cadence.Management.Governance.DecisionRecord
 
   @dev Path.expand("../../../../dev", __DIR__)
 

@@ -1,7 +1,7 @@
 defmodule Cadence.Governance.ActivationLockOrderTest do
   @moduledoc """
   Every activation path takes its locks in ONE order: the policy lock, the mission's generation
-  lock, then its configuration lock (`Cadence.Governance.ActivationLocks`, director 11-17). Paths
+  lock, then its configuration lock (`Cadence.Management.Governance.ActivationLocks`, director 11-17). Paths
   that take two of them in opposite orders can deadlock; one order can't. Each test records the
   advisory locks an operation asks for, in order, and checks that the first time it takes each, it
   never goes back to an earlier one. Recording the order is deterministic; a race would only show
@@ -15,8 +15,8 @@ defmodule Cadence.Governance.ActivationLockOrderTest do
   alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Configuration
-  alias Cadence.Governance.{ActivationLocks, ActivationPolicy}
   alias Cadence.Management.Activations
+  alias Cadence.Management.Governance.{ActivationLocks, ActivationPolicy}
   alias Cadence.Platform.Missions
   alias Cadence.Platform.ScopedSettings
   alias Ecto.Adapters.SQL.Sandbox

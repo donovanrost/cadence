@@ -7,6 +7,7 @@ defmodule Cadence.Governance.BindingSetOrderTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
+  alias Cadence.Management.Governance
   alias Cadence.Telemetry.PacketDefinition
 
   @mission "mission-collation"
@@ -48,8 +49,8 @@ defmodule Cadence.Governance.BindingSetOrderTest do
         ]
       })
 
-    assert {:ok, _} = Cadence.Governance.persist_binding_set(binding_set)
-    assert {:ok, fetched} = Cadence.Governance.fetch_binding_set(@mission, "collation-set", 1)
+    assert {:ok, _} = Governance.persist_binding_set(binding_set)
+    assert {:ok, fetched} = Governance.fetch_binding_set(@mission, "collation-set", 1)
 
     assert Enum.map(fetched.rules, & &1.binding_rule_id) ==
              ["rule-z", "rule-B", "rule-a", "rule-b"]

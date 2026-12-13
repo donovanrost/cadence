@@ -6,7 +6,7 @@ defmodule Cadence.Control.Activations.Description do
   say the same thing.
   """
 
-  alias Cadence.Catalog.RequestSpacecraft
+  alias Cadence.Management.Catalog.RequestSpacecraft
 
   @doc """
   Describes a request (anything with `:organization_id`, `:mission_id` and `:metadata`). The

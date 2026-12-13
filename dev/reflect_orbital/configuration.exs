@@ -1,12 +1,12 @@
 defmodule Cadence.Dev.ReflectOrbital.Configuration do
   @moduledoc "Imports and assigns the demo command and telemetry database to the Earendil fleet."
   alias Cadence.Applications.SpacecraftConfiguration.Drafts
-  alias Cadence.Catalog
-  alias Cadence.Catalog.{Actor, Artifact}
   alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Contacts.ProviderScheduling
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
-  alias Cadence.MissionModels.TelemetryProjection
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Catalog.{Actor, Artifact}
+  alias Cadence.Management.MissionModels.TelemetryProjection
   alias Cadence.Platform.Missions
 
   def prepare(scope, opts \\ []) do

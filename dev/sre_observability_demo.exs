@@ -2,6 +2,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Dashboards.DocumentCodec
   alias Cadence.Dashboards.Documents
   alias Cadence.Data.Runtime
+  alias Cadence.Management.Governance
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
@@ -289,7 +290,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
       })
 
     with {:ok, persisted_binding_set} <-
-           Cadence.Governance.persist_binding_set(ids.organization_id, binding_set),
+           Governance.persist_binding_set(ids.organization_id, binding_set),
          content_sha256 <- MissionRuntimeSpec.content_sha256(persisted_binding_set),
          {:ok, activation} <-
            Cadence.Activations.record_binding_set_activation(

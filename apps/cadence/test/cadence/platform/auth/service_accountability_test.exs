@@ -4,7 +4,7 @@ defmodule Cadence.Platform.Auth.ServiceAccountabilityTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.ContactPlanning.FleetPlanningPolicies
-  alias Cadence.Governance.Accountability
+  alias Cadence.Management.Governance.Accountability
   alias Cadence.Platform.Accounts.User
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.{Scope, ServiceAccountability, ServiceIdentity, ServiceIdentityKeys}

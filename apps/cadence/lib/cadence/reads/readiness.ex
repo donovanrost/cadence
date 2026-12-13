@@ -12,6 +12,7 @@ defmodule Cadence.Reads.Readiness do
   alias Cadence.Applications.ApplicationInstallations
   alias Cadence.Applications.SpacecraftConfiguration.{CatalogAuthority, Drafts}
   alias Cadence.Applications.TelemetryDecom
+  alias Cadence.Management.Catalog
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Missions
 
@@ -98,8 +99,8 @@ defmodule Cadence.Reads.Readiness do
   end
 
   defp catalog(organization_id, mission_id) do
-    databases = Cadence.Catalog.list_databases(organization_id, mission_id)
-    revisions = Cadence.Catalog.list_revisions(organization_id, mission_id)
+    databases = Catalog.list_databases(organization_id, mission_id)
+    revisions = Catalog.list_revisions(organization_id, mission_id)
 
     %{
       database_count: length(databases),

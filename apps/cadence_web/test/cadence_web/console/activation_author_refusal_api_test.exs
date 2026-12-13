@@ -13,8 +13,9 @@ defmodule CadenceWeb.Console.ActivationAuthorRefusalAPITest do
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Control.ActivationRequests.Refusals
-  alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations, as: ManagementActivations
+  alias Cadence.Management.Governance
+  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.{Scope, ServiceAccountableRow, ServiceIdentity}
   alias Cadence.Platform.Missions
@@ -162,7 +163,7 @@ defmodule CadenceWeb.Console.ActivationAuthorRefusalAPITest do
         version: 1
       })
 
-    {:ok, _} = Cadence.Governance.persist_binding_set(c.org.organization_id, binding_set)
+    {:ok, _} = Governance.persist_binding_set(c.org.organization_id, binding_set)
 
     {:ok, request} =
       ManagementActivations.request(

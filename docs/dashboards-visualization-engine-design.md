@@ -892,8 +892,8 @@ Current v0 runtime invalidation coverage:
 | Domain fact | Runtime boundary | Cache layers | Default cache policy | Producer status |
 | --- | --- | --- | --- | --- |
 | dashboard version changed | `dashboard_version_changed/2` | plan | n/a | wired from `Cadence.Dashboards.DocumentStore` |
-| catalog revision activated/superseded | `catalog_revision_changed/2` | plan, source result, frame | n/a | wired from `Cadence.Catalog` |
-| limit definition activated/superseded/disabled/reverted | `limit_definition_changed/2` | plan, source result, frame | n/a | wired from `Cadence.Governance` |
+| catalog revision activated/superseded | `catalog_revision_changed/2` | plan, source result, frame | n/a | wired from `Cadence.Management.Catalog` |
+| limit definition activated/superseded/disabled/reverted | `limit_definition_changed/2` | plan, source result, frame | n/a | wired from `Cadence.Management.Governance` |
 | data source or binding changed | typed `Cadence.DataSources` facts | plan, source result, frame | n/a | wired from `Cadence.Management.DataSources`; binding writes record `data_source_binding_events` |
 | source watermark advanced/regressed | `source_watermark_changed/2` | source result, frame | live | wired from `Cadence.Telemetry.Storage` |
 | data correction/backfill accepted | `historical_data_changed/2` | source result, frame | snapshot | wired from `Cadence.Telemetry.Storage` |

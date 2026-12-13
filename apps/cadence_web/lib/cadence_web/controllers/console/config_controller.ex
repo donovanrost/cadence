@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.ConfigController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Configuration.Kinds
+  alias Cadence.Management.Configuration.Kinds
 
   alias Cadence.Control.{
     Activations,

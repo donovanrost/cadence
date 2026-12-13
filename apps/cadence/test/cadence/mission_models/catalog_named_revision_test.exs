@@ -11,14 +11,15 @@ defmodule Cadence.MissionModels.CatalogNamedRevisionTest do
 
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Catalog
-  alias Cadence.Catalog.{ModelRevisions, RevisionRow}
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Activations.Resume
   alias Cadence.Management.Activations, as: ManagementActivations
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Catalog.{ModelRevisions, RevisionRow}
+  alias Cadence.Management.Governance
+  alias Cadence.Management.MissionModels
+  alias Cadence.Management.MissionModels.Comparison
   alias Cadence.MissionModelFixtures
-  alias Cadence.MissionModels
-  alias Cadence.MissionModels.Comparison
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
 
@@ -111,7 +112,7 @@ defmodule Cadence.MissionModels.CatalogNamedRevisionTest do
 
   defp persist_binding_set!(c) do
     {:ok, binding_set} =
-      Cadence.Governance.persist_binding_set(
+      Governance.persist_binding_set(
         BindingSet.new(%{
           organization_id: c.org,
           mission_id: c.mid,

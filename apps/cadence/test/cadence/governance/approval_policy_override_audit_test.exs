@@ -9,7 +9,7 @@ defmodule Cadence.Governance.ApprovalPolicyOverrideAuditTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Governance.ActivationPolicy
+  alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.ScopedSettings

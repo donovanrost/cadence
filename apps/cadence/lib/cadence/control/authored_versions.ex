@@ -26,8 +26,8 @@ defmodule Cadence.Control.AuthoredVersions do
   apply's transaction, under the mission head lock.
   """
 
-  alias Cadence.Configuration.{ChangeSetRow, ChangeSetStore, Ledger, ReviewRow}
-  alias Cadence.MissionModels.AuthoredHead
+  alias Cadence.Management.Configuration.{ChangeSetStore, Ledger}
+  alias Cadence.Management.MissionModels.AuthoredHead
 
   @commit_constraints %{
     "mission_model_authored_versions_applied" => :authored_version_not_applied,
@@ -39,9 +39,15 @@ defmodule Cadence.Control.AuthoredVersions do
   in the database, and its policy (`policy_document`) is the one the apply validated, which a
   direct apply carries in memory before the set is written.
   """
-  @spec record(binary(), binary(), binary(), ChangeSetRow.t(), pos_integer()) ::
+  @spec record(
+          binary(),
+          binary(),
+          binary(),
+          %{change_set_id: binary(), policy_document: map() | nil},
+          pos_integer()
+        ) ::
           {:ok, AuthoredHead.version()} | {:error, term()}
-  def record(organization_id, mission_id, layer_id, %ChangeSetRow{} = applying, revision_number)
+  def record(organization_id, mission_id, layer_id, %{} = applying, revision_number)
       when is_binary(layer_id) and is_integer(revision_number) do
     with {:ok, set, approval} <-
            applying_set(organization_id, mission_id, applying, revision_number) do
@@ -66,31 +72,17 @@ defmodule Cadence.Control.AuthoredVersions do
   defp applying_set(organization_id, mission_id, applying, revision_number) do
     head = Ledger.lock_head(organization_id, mission_id)
 
-    with {:ok, %ChangeSetRow{organization_id: ^organization_id, lane: "monitoring"} = set} <-
-           ChangeSetStore.lock_set(mission_id, applying.change_set_id),
-         true <- is_nil(set.applied_revision_number),
-         true <- revision_number == head.revision_number + 1,
-         {:ok, approval} <- approval(%{set | policy_document: applying.policy_document}) do
-      {:ok, set, approval}
+    with true <- revision_number == head.revision_number + 1,
+         {:ok, approval} <-
+           ChangeSetStore.lock_monitoring_approval(
+             organization_id,
+             mission_id,
+             applying.change_set_id,
+             applying.policy_document
+           ) do
+      {:ok, %{change_set_id: applying.change_set_id}, approval}
     else
       _other -> {:error, :authored_version_change_set_mismatch}
     end
   end
-
-  # Settled before the apply: a direct set by its own policy, or a reviewed set whose latest
-  # review approved the version being applied.
-  defp approval(%ChangeSetRow{state: "open", policy_document: %{"approval_required" => false}}),
-    do: {:ok, "direct"}
-
-  defp approval(%ChangeSetRow{state: "in_review"} = set) do
-    case set.change_set_id |> ChangeSetStore.reviews() |> List.last() do
-      %ReviewRow{decision: "approved", subject_version: version} when version == set.version ->
-        {:ok, "reviewed"}
-
-      _none ->
-        :error
-    end
-  end
-
-  defp approval(_set), do: :error
 end

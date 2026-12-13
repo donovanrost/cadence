@@ -9,9 +9,9 @@ defmodule Cadence.Reads.CatalogSystems do
   counts of its `algorithms` and `policies`.
   """
 
-  alias Cadence.Catalog
-  alias Cadence.MissionModels
-  alias Cadence.MissionModels.SystemSelection
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.MissionModels
+  alias Cadence.Management.MissionModels.SystemSelection
 
   @spec load(binary(), binary(), binary()) ::
           {:ok, %{revision_id: binary(), available: boolean(), systems: [map()]}}

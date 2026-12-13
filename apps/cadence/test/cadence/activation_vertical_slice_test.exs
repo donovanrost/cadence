@@ -9,12 +9,13 @@ defmodule Cadence.ActivationVerticalSliceTest do
   alias Cadence.Control.MissionRuntimeReconciler
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.Missions, as: RuntimeMissions
-  alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations, as: ManagementActivations
+  alias Cadence.Management.Governance
+  alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.MissionModels
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModelCatalogNaming
   alias Cadence.MissionModelFixtures
-  alias Cadence.MissionModels
   alias Cadence.Platform.Accounts.User
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
@@ -44,7 +45,7 @@ defmodule Cadence.ActivationVerticalSliceTest do
       })
 
     assert {:ok, ^binding_set} =
-             Cadence.Governance.persist_binding_set(organization_id, binding_set)
+             Governance.persist_binding_set(organization_id, binding_set)
 
     requester = user_scope(organization_id, unique("requester"))
     approver = user_scope(organization_id, unique("approver"))
@@ -272,7 +273,7 @@ defmodule Cadence.ActivationVerticalSliceTest do
       })
 
     assert {:ok, ^binding_set} =
-             Cadence.Governance.persist_binding_set(organization_id, binding_set)
+             Governance.persist_binding_set(organization_id, binding_set)
 
     binding_set
   end

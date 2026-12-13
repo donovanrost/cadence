@@ -9,8 +9,8 @@ defmodule Cadence.Reads.SpacecraftDirectory do
   """
 
   alias Cadence.Comms.RoutingRuleStore
-  alias Cadence.Configuration.ChangeSetStore
   alias Cadence.Control.WithdrawnPins
+  alias Cadence.Management.Configuration.ChangeSetStore
   alias Cadence.Reads.FleetStatus
   alias Cadence.Reads.SpacecraftCursor
   alias Cadence.Reads.SpacecraftMetadata

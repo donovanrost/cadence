@@ -3,7 +3,8 @@ defmodule CadenceWeb.Console.CatalogAPITest do
   @moduletag :tmp_dir
   import Ecto.Query, only: [from: 2]
 
-  alias Cadence.Catalog.{Reimport, Upload}
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Catalog.{Reimport, Upload}
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
@@ -178,11 +179,11 @@ defmodule CadenceWeb.Console.CatalogAPITest do
     org_id = c.mission.organization_id
     user_id = c.user.user_id
 
-    {:ok, run} = Cadence.Catalog.fetch_import_run(org_id, c.mission.mission_id, run_id)
+    {:ok, run} = Catalog.fetch_import_run(org_id, c.mission.mission_id, run_id)
     assert %{"actor_kind" => "user", "user_id" => ^user_id} = run.requested_by
 
     {:ok, artifact} =
-      Cadence.Catalog.fetch_artifact(org_id, c.mission.mission_id, run.artifact_id)
+      Catalog.fetch_artifact(org_id, c.mission.mission_id, run.artifact_id)
 
     # #471: the stored document names the person by id and display name, never by email.
     assert %{"actor_kind" => "user", "user_id" => ^user_id} = artifact.uploaded_by
@@ -291,7 +292,9 @@ defmodule CadenceWeb.Console.CatalogAPITest do
 
     {1, _} =
       Repo.update_all(
-        from(r in Cadence.Catalog.ImportRunRow, where: r.import_run_id == ^run.import_run_id),
+        from(r in Cadence.Management.Catalog.ImportRunRow,
+          where: r.import_run_id == ^run.import_run_id
+        ),
         set: [status: "failed", completed_at: DateTime.utc_now()]
       )
 

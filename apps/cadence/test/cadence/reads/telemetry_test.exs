@@ -1,5 +1,6 @@
 defmodule Cadence.Reads.TelemetryTest do
   alias Cadence.Data.Runtime.Persistence, as: RuntimePersistence
+  alias Cadence.Management.Governance
 
   alias Cadence.Reads.Telemetry, as: TelemetryReads
   use Cadence.RuntimeCase, async: false
@@ -180,7 +181,7 @@ defmodule Cadence.Reads.TelemetryTest do
       })
 
     assert {:ok, persisted_binding_set} =
-             Cadence.Governance.persist_binding_set(organization_id, binding_set)
+             Governance.persist_binding_set(organization_id, binding_set)
 
     assert persisted_binding_set.binding_set_id == binding_set.binding_set_id
     assert persisted_binding_set.organization_id == organization_id

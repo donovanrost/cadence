@@ -12,6 +12,7 @@ defmodule Cadence.SharedListenerFixtures do
   alias Cadence.Contacts.{Path, ProviderBinding, ScheduledContact}
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime
+  alias Cadence.Management.Governance
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
@@ -187,7 +188,7 @@ defmodule Cadence.SharedListenerFixtures do
       })
 
     {:ok, binding_set} =
-      Cadence.Governance.persist_binding_set(
+      Governance.persist_binding_set(
         organization_id,
         BindingSet.new(%{
           mission_id: mission_id,

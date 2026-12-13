@@ -31,7 +31,7 @@ defmodule Cadence.Management.ConfigKinds.Transport do
     TransportStore
   }
 
-  alias Cadence.Configuration.Document
+  alias Cadence.Management.Configuration.Document
   alias Cadence.Management.Transports
   alias Cadence.Platform.ConfigFields, as: F
 

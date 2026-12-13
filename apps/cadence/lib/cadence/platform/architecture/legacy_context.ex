@@ -276,11 +276,11 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
     catalog: [
       "lib/cadence/activations.ex",
       "lib/cadence/activations/",
-      "lib/cadence/catalog.ex",
+      "lib/cadence/management/catalog.ex",
       "lib/cadence/catalog/",
-      "lib/cadence/governance.ex",
+      "lib/cadence/management/governance.ex",
       "lib/cadence/governance/",
-      "lib/cadence/mission_models.ex",
+      "lib/cadence/management/mission_models.ex",
       "lib/cadence/mission_models/"
     ],
     configuration: [
@@ -440,7 +440,7 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
                                  "lib/cadence/control/contacts/provider_events.ex"},
                                 {"lib/cadence/control/providers.ex",
                                  "lib/cadence/control/contacts/provider_grants.ex"},
-                                {"lib/cadence/governance.ex",
+                                {"lib/cadence/management/governance.ex",
                                  "lib/cadence/management/comms/source_endpoint_references.ex"},
                                 # E2 (#546): a GO records, and an unattended release compares,
                                 # which withdrawn model approvals its craft ran on, through the

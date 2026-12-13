@@ -1,11 +1,7 @@
 defmodule Cadence.ExactCommandAuthoringFixtures do
   @moduledoc false
-  alias Cadence.{
-    CommandAuthoringFixtures,
-    CommandReviewFixtures,
-    MissionModelFixtures,
-    MissionModels
-  }
+  alias Cadence.{CommandAuthoringFixtures, CommandReviewFixtures, MissionModelFixtures}
+  alias Cadence.Management.MissionModels
 
   alias Cadence.Boundary.Ids
 

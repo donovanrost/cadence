@@ -36,11 +36,11 @@ defmodule Cadence.Control.ConfigurationGeneration do
     Review
   }
 
-  alias Cadence.Catalog
-  alias Cadence.Catalog.ChangeSetSpacecraft
-  alias Cadence.Catalog.FleetSnapshot
-  alias Cadence.Catalog.ModelRevisions
   alias Cadence.Commanding.{Cancellation, RequestActivity}
+  alias Cadence.Management.Catalog
+  alias Cadence.Management.Catalog.ChangeSetSpacecraft
+  alias Cadence.Management.Catalog.FleetSnapshot
+  alias Cadence.Management.Catalog.ModelRevisions
 
   alias Cadence.Control.{
     ConfigurationApids,
@@ -51,9 +51,9 @@ defmodule Cadence.Control.ConfigurationGeneration do
     WithdrawnPins
   }
 
-  alias Cadence.Governance
   alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.MissionModels.CatalogApids
+  alias Cadence.Management.Governance
+  alias Cadence.Management.MissionModels.CatalogApids
   alias Cadence.Platform.ConfigurationSettings
   alias Cadence.Platform.Missions
   alias Cadence.SourceEndpoints

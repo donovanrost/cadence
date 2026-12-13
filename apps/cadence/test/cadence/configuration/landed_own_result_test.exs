@@ -13,8 +13,8 @@ defmodule Cadence.Configuration.LandedOwnResultTest do
 
   import Cadence.ConfigurationFixtures
 
-  alias Cadence.Configuration.{Access, ChangeSetStore, Ledger, ReviewRow, Submission}
   alias Cadence.Control.Configuration
+  alias Cadence.Management.Configuration.{Access, ChangeSetStore, Ledger, ReviewRow, Submission}
 
   setup do
     %{organization_id: org, mission_id: mission} = configuration_mission("landed-261")

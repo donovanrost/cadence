@@ -23,7 +23,7 @@ defmodule Cadence.Reads.DerivedPoints do
   """
 
   alias Cadence.Catalog.MissionModel.RuntimePlan
-  alias Cadence.MissionModels
+  alias Cadence.Management.MissionModels
   alias Cadence.Reads.{CatalogDeclarations, RevisionPlans}
 
   @data_types %{

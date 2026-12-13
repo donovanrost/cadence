@@ -5,6 +5,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.Management.Governance
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
@@ -173,7 +174,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
         ]
       })
 
-    assert {:ok, ^binding_set} = Cadence.Governance.persist_binding_set(binding_set)
+    assert {:ok, ^binding_set} = Governance.persist_binding_set(binding_set)
 
     assert {:ok, _activation} =
              Cadence.ActivationFixtures.activate_binding_set(
@@ -699,7 +700,7 @@ defmodule Cadence.Data.Runtime.MissionCoordinatorTest do
         ]
       })
 
-    assert {:ok, ^binding_set} = Cadence.Governance.persist_binding_set(binding_set)
+    assert {:ok, ^binding_set} = Governance.persist_binding_set(binding_set)
     binding_set
   end
 

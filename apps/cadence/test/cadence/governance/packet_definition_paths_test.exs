@@ -18,10 +18,10 @@ defmodule Cadence.Governance.PacketDefinitionPathsTest do
   alias Cadence.CompositionFixtures
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.{Configuration, ConfigurationRollback}
-  alias Cadence.Governance
+  alias Cadence.Management.Governance
   alias Cadence.Platform.Missions
 
-  alias Cadence.Governance.{
+  alias Cadence.Management.Governance.{
     ActivationPolicy,
     GovernedPacketDefinitionRow,
     PacketDefinitionFieldRow

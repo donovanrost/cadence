@@ -13,11 +13,11 @@ defmodule Cadence.Control.Configuration do
 
   alias Cadence.Activations
   alias Cadence.Applications.TelemetryDecom
-  alias Cadence.Catalog.FleetSnapshot
   alias Cadence.Commanding.Groups
+  alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Platform.Auth.Scope
 
-  alias Cadence.Configuration.{
+  alias Cadence.Management.Configuration.{
     Access,
     Editing,
     Kinds,
@@ -28,12 +28,12 @@ defmodule Cadence.Control.Configuration do
     Submission
   }
 
-  alias Cadence.Configuration.ChangeSetStore
   alias Cadence.Contacts.Scheduler
   alias Cadence.Control.AuthoredVersions
   alias Cadence.Control.MissionRuntimeReconciler
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Control.ScidSharing
+  alias Cadence.Management.Configuration.ChangeSetStore
   alias Cadence.Platform.ScopedReadUpdates
 
   @pubsub Cadence.PubSub

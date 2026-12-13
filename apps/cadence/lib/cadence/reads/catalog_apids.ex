@@ -5,7 +5,7 @@ defmodule Cadence.Reads.CatalogApids do
   telemetry plan yet (not compiled into a mission model), so the list is empty, not wrong.
   """
 
-  alias Cadence.MissionModels.CatalogApids
+  alias Cadence.Management.MissionModels.CatalogApids
 
   @spec load(binary(), binary(), binary()) ::
           {:ok, %{revision_id: binary(), available: boolean(), apids: [map()]}}
