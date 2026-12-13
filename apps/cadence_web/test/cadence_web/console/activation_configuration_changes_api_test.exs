@@ -13,7 +13,7 @@ defmodule CadenceWeb.Console.ActivationConfigurationChangesAPITest do
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: CatalogFixtures
   alias Cadence.Management.Governance.ActivationPolicy
-  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
   alias CadenceWeb.TestFixtures

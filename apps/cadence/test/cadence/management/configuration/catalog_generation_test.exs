@@ -30,7 +30,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.MissionModels.TelemetryProjection
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.MissionModelApproval
   alias Cadence.Reads.Applications.TelemetryDecomConfigs
   alias Cadence.Reads.Readiness

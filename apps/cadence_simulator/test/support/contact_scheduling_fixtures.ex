@@ -15,7 +15,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
   alias Cadence.Platform.Repo
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Management.Comms.{RoutingRule, Transport}
+  alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Accounts.OrganizationMembership
   alias Cadence.Platform.Auth.Contracts.Scope

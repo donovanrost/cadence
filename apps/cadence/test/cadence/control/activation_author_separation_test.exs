@@ -18,7 +18,7 @@ defmodule Cadence.Control.ActivationAuthorSeparationTest do
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Catalog.ConfigurationReviews
   alias Cadence.Management.Governance.ActivationPolicy
-  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity

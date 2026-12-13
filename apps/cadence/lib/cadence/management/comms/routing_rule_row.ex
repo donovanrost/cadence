@@ -5,7 +5,7 @@ defmodule Cadence.Management.Comms.RoutingRuleRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Management.Comms.RoutingRule
+  alias Cadence.Management.Comms.Contracts.RoutingRule
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OrganizationScope
 

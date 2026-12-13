@@ -6,7 +6,7 @@ defmodule CadenceWeb.TestFixtures do
   alias Cadence.Management.Dashboards.Documents
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Missions

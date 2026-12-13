@@ -4,8 +4,9 @@ defmodule Cadence.Management.Configuration.ChangeSetsTest do
   import Cadence.ConfigurationFixtures
 
   alias Cadence.Control.Configuration
-  alias Cadence.Management.Comms.{GroundStation, GroundStationRow, GroundStationStore}
   alias Cadence.Management.Configuration.{Access, ChangeSetStore, Ledger, Submission}
+  alias Cadence.Management.GroundStations.Contracts.GroundStation
+  alias Cadence.Management.GroundStations.{GroundStationRow, GroundStationStore}
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Auth.ServiceIdentity

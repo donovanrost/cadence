@@ -22,8 +22,9 @@ defmodule Cadence.Management.Comms.ConfigKinds.SpacecraftRoute do
 
   @behaviour Cadence.Platform.ConfigKind
 
-  alias Cadence.Management.Comms.{GroundStationStore, RoutePlan, RoutingRuleStore, TransportStore}
+  alias Cadence.Management.Comms.{RoutePlan, RoutingRuleStore, TransportStore}
   alias Cadence.Management.Comms.RoutingRuleStore.Batch
+  alias Cadence.Management.GroundStations.GroundStationStore
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.ConfigFields, as: F
 

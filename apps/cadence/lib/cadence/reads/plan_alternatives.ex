@@ -17,7 +17,7 @@ defmodule Cadence.Reads.PlanAlternatives do
   (`Cadence.Reads.PassGeometry.opportunities/4`, #892).
   """
 
-  alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
 
   alias Cadence.Management.ContactPlanning.Contracts.ContactOpportunitySnapshot
   alias Cadence.Management.ContactPlanning.{PlanningResults, RequirementEvaluator}

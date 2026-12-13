@@ -7,7 +7,7 @@ defmodule Cadence.Control.Contacts.SingleBookings.Occupancy do
   import Ecto.Query
 
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo

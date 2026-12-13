@@ -8,7 +8,7 @@ defmodule Cadence.Reads.SpacecraftWorkspaceCostTest do
 
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Platform.Missions
   alias Cadence.Reads.CatalogSystems
   alias Cadence.Reads.Spacecraft.Configuration

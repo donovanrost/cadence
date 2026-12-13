@@ -1,0 +1,31 @@
+feature	sink_module	outside_edges	shape	result
+Management.Comms	Comms.StationRefs	30	Contracts (pure lookup) + top function for the query	Management.GroundStations.Contracts.StationRefs; GroundStations.station_ref_index/2 (DEC-Z1-S2-1)
+Management.Comms	Comms.GroundStation	5	Contracts	Management.GroundStations.Contracts.GroundStation
+Management.Comms	Comms.GroundStationStore	12	top-module forwards (2)	GroundStations.{list_ground_stations,fetch_ground_station}
+Management.Comms	Comms.StationAvailability	6	top-module forwards (7)	GroundStations.{blocking_windows,overlaps?,planning_windows,status,windows,schedule,clear}
+Management.Comms	Comms.StationAvailability.ProviderReports	1	top-module forward	GroundStations.sync_provider_reports/4
+Management.Comms	Comms.StationLocations	1	top-module forward	GroundStations.record_provider_reports/5
+Management.Comms	Comms.StationCode	1	top-module forward	GroundStations.suggest_station_code/2
+Management.Comms	Comms.TransportStore	14	top-module forwards (7)	Comms.{list_transports,fetch_transport,fetch_transports,fetch_transport_version,fetch_transport_versions,current_route_pins,lock_booking_pin}
+Management.Comms	Comms.RoutingRuleStore	11	top-module forwards (9; five are Reads-only counts kept as one statement)	Comms.{list_routing_rules,list_routing_rules_for_spacecraft,list_routing_rules_for_spacecrafts,fetch_routing_rule,profile_route_counts,profile_route_samples,readiness_counts,spacecraft_ids_with_usable_rule,usable_rule_counts}
+Management.Comms	Comms.RoutingRule	6	Contracts	Management.Comms.Contracts.RoutingRule
+Management.Comms	Comms.Transport	5	Contracts	Management.Comms.Contracts.Transport
+Management.Comms	Comms.ListenerChoice	2	Contracts (pure)	Management.Comms.Contracts.ListenerChoice
+Management.Comms	Comms.ListenClaims	2	top-module forwards (3)	Comms.{listen_endpoint,listen_endpoints_overlap?,check_listen_paths}
+Management.Comms	Comms.UplinkResolution	3	top-module forward	Comms.annotate_uplink/3
+Management.Comms	Comms.Transports	2	top-module forwards	Comms.{derive_transports,downgrade_delivery_auth}
+Management.Comms	Comms.TransportKind	1	top-module forward	Comms.transport_kind_definitions/0
+Management.Comms	Comms.FramingDrift	1	top-module forward	Comms.framing_drift/3
+Management.Comms	Comms.ConfigKinds.SpacecraftRoute	1	top-module forward	Comms.load_spacecraft_routes/3
+Management.Comms	Comms.ConfigUsage	0	port behaviour (DEC-ORCH-19)	Management.Comms.Contracts.ConfigUsage
+Management.Spacecraft	Spacecraft.SpacecraftStore	75	top-module forwards (17)	Spacecraft.{fetch_spacecraft,fetch_spacecrafts,fetch_spacecrafts_in_batches,list_spacecraft,list_spacecraft_page,display_names,display_names_page,names_page_of,name_sample,fleet_summary,active_identities,count_mission_spacecraft,fetch_pinned_profile,list_pinned_to_profile,max_batch_size,lock_spacecraft,put_pins}
+Management.Spacecraft	Spacecraft.SpacecraftStore.Overrides	5	top-module forwards (2)	Spacecraft.{list_overrides,override_text_values_at}
+Management.Spacecraft	Spacecraft.SpacecraftStore.Directory	1	top-module forwards (2)	Spacecraft.{directory_counts,directory_page}
+Management.Spacecraft	Spacecraft.SpacecraftStore.Bulk	1	top-module forward	Spacecraft.missions_flying_scids/3
+Management.Spacecraft	Spacecraft.StagedScids	1	top-module forwards (2)	Spacecraft.{staged_scids_in_use,next_free_scid}
+Management.Spacecraft	Spacecraft.ConfigKinds.ScidHolds	1	top-module forwards (2)	Spacecraft.{scid_hold_item,scid_hold_reason}
+Management.Spacecraft	Spacecraft.ConfigurationInput	3	Contracts	Management.Spacecraft.Contracts.ConfigurationInput
+Management.Spacecraft	Spacecraft.SpacecraftTraffic	0	port behaviour (DEC-ORCH-19)	Management.Spacecraft.Contracts.SpacecraftTraffic
+Management.Spacecraft	Spacecraft.ScidSharing	0	port behaviour (DEC-ORCH-19)	Management.Spacecraft.Contracts.ScidSharing
+Management.SpacecraftTypes	SpacecraftTypes.SpacecraftTypeStore	13	new top module, forwards (6)	SpacecraftTypes.{list_spacecraft_types,fetch_spacecraft_type,list_spacecraft_type_version_history,persist_spacecraft_types,pinned_catalog_revision_ids,with_version_memo}
+Management.SpacecraftTypes	SpacecraftTypes.SpacecraftType (+ Schema, Effective, RoutingRule)	13	Contracts (pure)	Management.SpacecraftTypes.Contracts.SpacecraftType.*

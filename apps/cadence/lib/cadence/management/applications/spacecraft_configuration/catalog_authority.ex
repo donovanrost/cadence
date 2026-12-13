@@ -14,8 +14,8 @@ defmodule Cadence.Management.Applications.SpacecraftConfiguration.CatalogAuthori
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.Spacecraft.SpacecraftStore.Overrides
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType.Effective
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Effective
   alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
 
   @doc "The catalog revision the spacecraft's profile (with its overrides) sets, or nil."

@@ -15,7 +15,8 @@ defmodule Cadence.Control.Contacts.Runtime do
   alias Cadence.Control.DeliveryListeners
   alias Cadence.Data.Runtime.Contacts, as: RuntimeContacts
   alias Cadence.Data.Runtime.RealizedContactRuntimeSpec
-  alias Cadence.Management.Comms.{ListenClaims, StationRefs}
+  alias Cadence.Management.Comms.ListenClaims
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.SpacecraftStore
 

@@ -9,7 +9,7 @@ defmodule Cadence.Reads.JournalDiskAttentionTest do
   alias Cadence.Control.Contacts.{ContactStore, RealizedContact}
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.IngressBackpressureMonitor, as: Monitor
-  alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Reads.ActionQueue.{AttentionItems, Item}
   alias Cadence.Reads.IngressBackpressureAttention
 

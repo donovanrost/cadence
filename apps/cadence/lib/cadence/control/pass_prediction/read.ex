@@ -15,7 +15,8 @@ defmodule Cadence.Control.PassPrediction.Read do
 
   alias Cadence.Control.ElementSets
   alias Cadence.Control.PassPrediction.{PredictedPassRow, Store}
-  alias Cadence.Management.Comms.{GroundStation, GroundStationStore}
+  alias Cadence.Management.GroundStations.Contracts.GroundStation
+  alias Cadence.Management.GroundStations.GroundStationStore
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Repo
 

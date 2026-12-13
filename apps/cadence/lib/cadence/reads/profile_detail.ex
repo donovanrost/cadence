@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.ProfileDetail do
   @moduledoc """
   One spacecraft profile for the Setup detail view: header, schema-driven
-  sections with current values (`Cadence.Management.SpacecraftTypes.SpacecraftType.Schema`), inherit
+  sections with current values (`Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema`), inherit
   counts and version history. Callers authorize first.
 
   Profile-level routing rules and per-spacecraft overrides come from
@@ -12,8 +12,8 @@ defmodule Cadence.Reads.ProfileDetail do
 
   alias Cadence.Management.Catalog
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType.Schema
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema
   alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Reads.{CatalogCompositions, CatalogRollout, ProfileRouting}
 

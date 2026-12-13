@@ -7,10 +7,11 @@ defmodule Cadence.Management.Comms.RouteMaterializer do
   Runs inside the caller's transaction (change-set apply or preview). Uses only `Repo`.
   """
 
-  alias Cadence.Management.Comms.{GroundStationStore, RoutePlan, RoutingRuleStore, TransportStore}
+  alias Cadence.Management.Comms.{RoutePlan, RoutingRuleStore, TransportStore}
+  alias Cadence.Management.GroundStations.GroundStationStore
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.Spacecraft.SpacecraftStore.Overrides
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType.Effective
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Effective
   alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
 
   @type change :: %{spacecraft_id: String.t(), previous: map(), proposed: map()}

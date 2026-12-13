@@ -8,16 +8,16 @@ defmodule Cadence.Reads.ConfigLabels do
   spacecraft-keyed kind (overrides, routes) takes the spacecraft's name. Unknown ones stay nil.
 
   Labels come from the kind's edit schema (`ConfigKindSchema`); kinds without one fall back to the
-  labels their editors already use: a profile's fields from `Cadence.Management.SpacecraftTypes.SpacecraftType.Schema`
+  labels their editors already use: a profile's fields from `Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema`
   (`frame_parameters.frame_size` is "TM frame length", bytes), an override's from the profile
   field it overrides, and a spacecraft's from a small map. A label may carry `format`
   (`"version"`: show 4 as "v4").
   """
 
-  alias Cadence.Management.Comms.ListenerChoice
+  alias Cadence.Management.Comms.Contracts.ListenerChoice
   alias Cadence.Management.Configuration.Kinds
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType.Schema
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema
   alias Cadence.Reads.ConfigKindSchema
 
   @spacecraft_keyed ~w(spacecraft_override spacecraft_routes)

@@ -10,8 +10,8 @@ defmodule Cadence.Control.Providers do
   alias Cadence.Boundary.Ids
   alias Cadence.Control.Contacts.ProviderClients.Registry
   alias Cadence.Control.Contacts.ProviderGrants
-  alias Cadence.Management.Comms.StationAvailability.ProviderReports
-  alias Cadence.Management.Comms.StationLocations
+  alias Cadence.Management.GroundStations.StationAvailability.ProviderReports
+  alias Cadence.Management.GroundStations.StationLocations
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
   alias Cadence.Platform.RedactedJson

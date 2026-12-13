@@ -16,7 +16,7 @@ defmodule Cadence.Management.Configuration.ProfileRolloutPreviewTest do
   alias Cadence.Management.Catalog.CompositionPins
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.MissionModels
-  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Repo

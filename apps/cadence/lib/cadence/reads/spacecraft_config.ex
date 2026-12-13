@@ -17,10 +17,11 @@ defmodule Cadence.Reads.SpacecraftConfig do
 
   alias Cadence.Management.Applications.SpacecraftConfiguration.{CatalogAuthority, Drafts}
   alias Cadence.Management.Catalog
-  alias Cadence.Management.Comms.{StationRefs, TransportStore}
+  alias Cadence.Management.Comms.TransportStore
   alias Cadence.Management.Configuration.{ChangeSetStore, Status}
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType.Schema
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema
   alias Cadence.Reads.{CatalogCompositions, ConfigLabels, ProfileRouting, SpacecraftDetail}
 
   @recent 5

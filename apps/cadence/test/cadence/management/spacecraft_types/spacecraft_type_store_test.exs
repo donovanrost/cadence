@@ -1,7 +1,7 @@
 defmodule Cadence.Management.SpacecraftTypes.SpacecraftTypeStoreTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
 
   setup do

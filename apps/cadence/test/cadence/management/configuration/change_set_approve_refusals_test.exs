@@ -15,7 +15,7 @@ defmodule Cadence.Management.Configuration.ChangeSetApproveRefusalsTest do
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Configuration.ChangeSetStore
   alias Cadence.Management.Governance.ActivationPolicy
-  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Platform.Missions
 
   setup do

@@ -18,12 +18,8 @@ defmodule Cadence.Reads.Readiness do
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Policy
 
-  alias Cadence.Management.Comms.{
-    FramingDrift,
-    GroundStationStore,
-    RoutingRuleStore,
-    TransportStore
-  }
+  alias Cadence.Management.Comms.{FramingDrift, RoutingRuleStore, TransportStore}
+  alias Cadence.Management.GroundStations.GroundStationStore
 
   alias Cadence.Data.SourceHealth
   alias Cadence.Data.SourceHealth.Contracts.SourceHealthStatus

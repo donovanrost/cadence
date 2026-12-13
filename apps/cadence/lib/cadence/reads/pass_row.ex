@@ -9,7 +9,7 @@ defmodule Cadence.Reads.PassRow do
 
   alias Cadence.Control.Contacts.ProviderReservation
   alias Cadence.Control.Contacts.UplinkLegs
-  alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
 
   @provider_booked [:confirmed, :active, :completed]
   @attestable [:pending, :unknown]

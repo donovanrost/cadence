@@ -14,13 +14,8 @@ defmodule Cadence.Management.Comms.Transports do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
-  alias Cadence.Management.Comms.{
-    ListenerChoice,
-    ProviderTransportBasis,
-    Transport,
-    TransportKind,
-    TransportStore
-  }
+  alias Cadence.Management.Comms.Contracts.{ListenerChoice, Transport}
+  alias Cadence.Management.Comms.{ProviderTransportBasis, TransportKind, TransportStore}
 
   alias Cadence.Management.{ProviderAudit, Providers}
   alias Cadence.Management.ProviderAudit.Contracts.ProviderAuditEntry

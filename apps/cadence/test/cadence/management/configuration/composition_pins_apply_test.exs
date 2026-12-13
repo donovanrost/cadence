@@ -17,7 +17,7 @@ defmodule Cadence.Management.Configuration.CompositionPinsApplyTest do
   alias Cadence.Management.Configuration.ChangeSetStore
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.MissionModels.Compositions
-  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Platform.Missions
 
   setup do

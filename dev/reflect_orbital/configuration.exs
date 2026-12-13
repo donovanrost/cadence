@@ -6,7 +6,7 @@ defmodule Cadence.Dev.ReflectOrbital.Configuration do
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.{Actor, Artifact}
   alias Cadence.Management.MissionModels.TelemetryProjection
-  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Missions
 

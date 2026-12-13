@@ -10,7 +10,7 @@ defmodule Cadence.Reads.ContactPlanOverview do
   """
 
   alias Cadence.Control.ContactPlanning
-  alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
 
   alias Cadence.Management.ContactPlanning.Contracts.{
     ContactOpportunitySnapshot,

@@ -21,7 +21,8 @@ defmodule Cadence.Reads.ChangeSetOutcome do
   (`outcome:`), so Control never depends on a read model (the plane rule).
   """
 
-  alias Cadence.Management.Comms.{RoutingRule, RoutingRuleStore}
+  alias Cadence.Management.Comms.Contracts.RoutingRule
+  alias Cadence.Management.Comms.RoutingRuleStore
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.Readiness
 

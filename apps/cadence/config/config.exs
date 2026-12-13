@@ -53,7 +53,7 @@ config :cadence,
   activation_governance: [approval_required: true],
   # Mission change-set kinds (Cadence.Platform.ConfigKind), see docs/apogee/domain/change-sets.md.
   configuration_kinds: [
-    Cadence.Management.Comms.ConfigKinds.GroundStation,
+    Cadence.Management.GroundStations.ConfigKinds.GroundStation,
     # Composition: provider-managed transports cross Ground Networks and Comms (comms parity 2).
     Cadence.Management.Comms.ConfigKinds.Transport,
     Cadence.Management.SourceEndpoints.ConfigKind,

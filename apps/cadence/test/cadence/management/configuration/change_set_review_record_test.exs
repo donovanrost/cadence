@@ -19,7 +19,7 @@ defmodule Cadence.Management.Configuration.ChangeSetReviewRecordTest do
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Configuration.{ChangeSetStore, ReviewRecord, ReviewRow, RevisionRow}
   alias Cadence.Management.Governance.{ActivationPolicy, DecisionRecord}
-  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Platform.Missions
 
   setup do

@@ -19,12 +19,9 @@ defmodule Cadence.Control.Configuration.ConfigUsers do
 
   alias Cadence.Control.Contacts.{OpenContacts, ReservationActivity}
 
-  alias Cadence.Management.Comms.{
-    GroundStationStore,
-    RoutingRuleStore,
-    StationRefs,
-    TransportStore
-  }
+  alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
+  alias Cadence.Management.GroundStations.GroundStationStore
 
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.SpacecraftStore

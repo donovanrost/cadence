@@ -9,7 +9,7 @@ defmodule Cadence.Control.Contacts.ProviderSchedulingTest do
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
-  alias Cadence.Management.Comms.{RoutingRule, Transport}
+  alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
   alias Cadence.Management.ContactPlanning.Contracts.OpportunityCapability
 
   alias Cadence.Control.Contacts.{

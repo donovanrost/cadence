@@ -10,9 +10,9 @@ defmodule Cadence.Control.ActivationGenerations.SpacecraftAdmission do
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.AuthoredHead
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.ConfigurationInput, as: ConfigurationInput
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput, as: ConfigurationInput
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Platform.Missions
 

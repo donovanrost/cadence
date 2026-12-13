@@ -8,14 +8,10 @@ defmodule Cadence.Reads.CommsDirectory do
   and a transport's `station` are `nil` (unknown) rather than invented.
   """
 
-  alias Cadence.Management.Comms.{
-    GroundStation,
-    GroundStationStore,
-    RoutingRule,
-    StationCode,
-    Transport,
-    TransportStore
-  }
+  alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
+  alias Cadence.Management.Comms.TransportStore
+  alias Cadence.Management.GroundStations.Contracts.GroundStation
+  alias Cadence.Management.GroundStations.{GroundStationStore, StationCode}
 
   alias Cadence.Management.Providers
 

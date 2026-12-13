@@ -25,7 +25,7 @@ defmodule Cadence.Control.PassPrediction.Recompute do
 
   alias Cadence.Control.ElementSets
   alias Cadence.Control.PassPrediction.{Basis, Compute, Settings, Store}
-  alias Cadence.Management.Comms.GroundStationStore
+  alias Cadence.Management.GroundStations.GroundStationStore
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Repo
 

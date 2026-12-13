@@ -9,7 +9,8 @@ defmodule Cadence.Management.Comms.ListenClaimsTest do
   alias Cadence.Control.Contacts.Runtime
   alias Ecto.Adapters.SQL.Sandbox
 
-  alias Cadence.Management.Comms.{ListenClaims, Transport, TransportStore}
+  alias Cadence.Management.Comms.Contracts.Transport
+  alias Cadence.Management.Comms.{ListenClaims, TransportStore}
 
   alias Cadence.Control.Contacts.{ContactStartFailure, RealizedContact}
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding, ProviderProfile}

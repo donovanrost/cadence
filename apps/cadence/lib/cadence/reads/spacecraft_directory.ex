@@ -14,7 +14,7 @@ defmodule Cadence.Reads.SpacecraftDirectory do
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore.Directory
   alias Cadence.Management.Spacecraft.StagedScids
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Reads.FleetStatus
   alias Cadence.Reads.SpacecraftCursor

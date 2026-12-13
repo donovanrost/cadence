@@ -14,7 +14,7 @@ defmodule Cadence.Control.PassPrediction.Compute do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Control.ElementSets.Contracts.ElementSet
-  alias Cadence.Management.Comms.GroundStation
+  alias Cadence.Management.GroundStations.Contracts.GroundStation
 
   @type row :: %{
           predicted_pass_id: binary(),

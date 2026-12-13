@@ -20,7 +20,7 @@ defmodule Cadence.Control.Contacts.PassResults do
   alias Cadence.Control.Contacts.ProviderReservation
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Control.Providers.CredentialResolver
-  alias Cadence.Management.Comms.StationAvailability
+  alias Cadence.Management.GroundStations.StationAvailability
   alias Cadence.Management.Providers
   alias Cadence.Platform.{PassReviewSettings, ScopedReadUpdates}
   alias Cadence.Platform.Repo

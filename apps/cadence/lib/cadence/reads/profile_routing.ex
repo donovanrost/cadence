@@ -12,12 +12,13 @@ defmodule Cadence.Reads.ProfileRouting do
     profile has of its own, one entry per route with its legs in the profile rules' words.
   """
 
-  alias Cadence.Management.Comms.{GroundStationStore, RoutingRuleStore}
+  alias Cadence.Management.Comms.RoutingRuleStore
   alias Cadence.Management.Configuration.Ledger
+  alias Cadence.Management.GroundStations.GroundStationStore
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.Spacecraft.SpacecraftStore.Overrides
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType.Schema
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Schema
 
   @samples 3
 

@@ -6,7 +6,7 @@ defmodule Cadence.Reads.CommandRequestHistory.Contacts do
   """
 
   alias Cadence.Control.Contacts, as: ControlContacts
-  alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.WindowMoveEvents
 

@@ -8,7 +8,8 @@ defmodule Cadence.Reads.EventContacts do
   """
 
   alias Cadence.Control.Contacts
-  alias Cadence.Management.Comms.{StationRefs, TransportStore}
+  alias Cadence.Management.Comms.TransportStore
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Reads.MissionEvents.Entry
 

@@ -1,8 +1,8 @@
 defmodule Cadence.Management.ContactPlanning.StationConflictsTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Management.Comms.{GroundStation, StationRefs}
   alias Cadence.Management.ContactPlanning.StationConflicts
+  alias Cadence.Management.GroundStations.Contracts.{GroundStation, StationRefs}
 
   @t ~U[2027-01-01 00:00:00Z]
 

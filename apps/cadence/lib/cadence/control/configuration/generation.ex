@@ -51,7 +51,7 @@ defmodule Cadence.Control.Configuration.Generation do
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.Spacecraft.SpacecraftStore.Overrides
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType.Effective
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Effective
   alias Cadence.Platform.ConfigurationSettings
   alias Cadence.Platform.Missions
 

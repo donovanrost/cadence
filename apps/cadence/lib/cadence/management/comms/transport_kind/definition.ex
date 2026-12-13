@@ -1,7 +1,7 @@
 defmodule Cadence.Management.Comms.TransportKind.Definition do
   @moduledoc "Typed registry entry for one compiled first-party transport kind."
 
-  alias Cadence.Management.Comms.Transport
+  alias Cadence.Management.Comms.Contracts.Transport
   alias Cadence.Management.Extensions.Presentation.ConfigurationDefinition
 
   @type t :: %__MODULE__{

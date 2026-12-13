@@ -16,7 +16,7 @@ defmodule Cadence.Reads.ActionQueue.AttentionItems do
   spacecraft store for one that left the fleet), station identity and provider.
   """
 
-  alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Providers
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Auth.Contracts.Scope

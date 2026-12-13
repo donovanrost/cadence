@@ -16,7 +16,8 @@ defmodule Cadence.Reads.ContactFindings do
   """
 
   alias Cadence.Control.Contacts.FindingWindows
-  alias Cadence.Management.Comms.{StationAvailability, StationRefs}
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
+  alias Cadence.Management.GroundStations.StationAvailability
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.WindowCursor
 

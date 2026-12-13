@@ -14,10 +14,11 @@ defmodule Cadence.Reads.SpacecraftDetail do
   Statuses: `ready | blocker | caution | not_set_up`.
   """
 
-  alias Cadence.Management.Comms.{GroundStationStore, RoutingRule}
+  alias Cadence.Management.Comms.Contracts.RoutingRule
+  alias Cadence.Management.GroundStations.GroundStationStore
   alias Cadence.Management.{SourceEndpoints, Spacecraft}
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Reads.{FleetStatus, OperationalState, SpacecraftMetadata}
 

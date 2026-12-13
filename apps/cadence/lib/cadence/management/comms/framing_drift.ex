@@ -12,7 +12,7 @@ defmodule Cadence.Management.Comms.FramingDrift do
   alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.Spacecraft.SpacecraftStore.Overrides
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType.Effective
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType.Effective
   alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
 
   @fields [

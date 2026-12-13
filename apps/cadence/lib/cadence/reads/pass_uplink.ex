@@ -17,7 +17,7 @@ defmodule Cadence.Reads.PassUplink do
   alias Cadence.Control.Contacts.UplinkPasses
   alias Cadence.Control.UplinkReadiness
   alias Cadence.Control.UplinkReadiness.Groups
-  alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Reads.{CommandGroups, Passes, UplinkContacts}
 
   @doc """

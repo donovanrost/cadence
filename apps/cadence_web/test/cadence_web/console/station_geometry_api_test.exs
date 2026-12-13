@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.StationGeometryAPITest do
   # Mutates :activation_governance application env.
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Management.Comms.StationLocations
+  alias Cadence.Management.GroundStations.StationLocations
   alias Cadence.Platform.Organizations
   alias CadenceWeb.{MissionReadModelFixtures, TestFixtures}
 

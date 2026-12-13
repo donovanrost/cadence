@@ -323,7 +323,7 @@ defmodule Cadence.Management.ContactPlanning.RequirementEvaluator do
   end
 
   # S7: `unavailable_windows` is `%{station_id => [%{starts_at, ends_at | nil}]}` (outage and
-  # maintenance windows, from `Cadence.Management.Comms.StationAvailability.blocking_windows/4`).
+  # maintenance windows, from `Cadence.Management.GroundStations.StationAvailability.blocking_windows/4`).
   defp station_unavailable?(opportunity, starts_at, ends_at, windows) do
     windows
     |> Map.get(opportunity["ground_station_ref"], [])

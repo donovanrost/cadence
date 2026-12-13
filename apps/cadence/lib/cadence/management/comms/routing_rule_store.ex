@@ -7,13 +7,8 @@ defmodule Cadence.Management.Comms.RoutingRuleStore do
 
   alias Ecto.Changeset
 
-  alias Cadence.Management.Comms.{
-    RoutingRule,
-    RoutingRuleEvent,
-    RoutingRuleEventRow,
-    RoutingRuleRow,
-    Transport
-  }
+  alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
+  alias Cadence.Management.Comms.{RoutingRuleEvent, RoutingRuleEventRow, RoutingRuleRow}
 
   alias Cadence.Management.Comms.RoutingRuleStore.Batch
   alias Cadence.Management.Comms.{TransportStore, UplinkGateway}

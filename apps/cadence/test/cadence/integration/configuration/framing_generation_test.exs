@@ -11,9 +11,10 @@ defmodule Cadence.Integration.Configuration.FramingGenerationTest do
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Catalog.{FleetSnapshot, RequestSpacecraft}
-  alias Cadence.Management.Comms.{RoutingRule, RoutingRuleStore, TransportStore}
+  alias Cadence.Management.Comms.Contracts.RoutingRule
+  alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}
   alias Cadence.Management.Governance.ActivationPolicy
-  alias Cadence.Management.Spacecraft.ConfigurationInput
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Platform.ConfigurationSettings
   alias Cadence.Platform.Missions
 

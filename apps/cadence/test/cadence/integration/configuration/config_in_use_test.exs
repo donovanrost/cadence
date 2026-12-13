@@ -9,7 +9,8 @@ defmodule Cadence.Integration.Configuration.ConfigInUseTest do
   import ExUnit.CaptureLog
 
   alias Cadence.Control.Contacts
-  alias Cadence.Management.Comms.{ListenClaims, RoutingRule, RoutingRuleStore, TransportStore}
+  alias Cadence.Management.Comms.Contracts.RoutingRule
+  alias Cadence.Management.Comms.{ListenClaims, RoutingRuleStore, TransportStore}
 
   alias Cadence.Control.Contacts.{ContactStore, RealizedContact, ScheduledContact}
   alias Cadence.Management.Contacts.Contracts.PathTemplate

@@ -6,7 +6,7 @@ defmodule Cadence.Management.Comms.TransportKind do
   never converted to atoms dynamically.
   """
 
-  alias Cadence.Management.Comms.Transport
+  alias Cadence.Management.Comms.Contracts.Transport
   alias Cadence.Management.Comms.TransportKind.Definition
   alias Cadence.Management.Comms.TransportKinds.TCPSocket
   alias Cadence.Management.Contacts.Contracts.ProviderProfile

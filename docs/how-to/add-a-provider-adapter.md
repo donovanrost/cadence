@@ -190,7 +190,7 @@ Provider-managed derivation also needs an explicit, validated conversion from a
 synchronized Delivery Profile and dispatch from `Cadence.Management.Comms.TransportStore`.
 The TCP reference is `Cadence.Management.Comms.TransportKinds.TCPSocket.from_delivery_profile/1`.
 
-Update the explicit registry and type allow lists in `Cadence.Management.Comms.Transport`
+Update the explicit registry and type allow lists in `Cadence.Management.Comms.Contracts.Transport`
 and `Cadence.Management.Comms.TransportKind`. Provider-managed fields must render read-only;
 direct-origin fields may render as inputs when operators genuinely own them.
 

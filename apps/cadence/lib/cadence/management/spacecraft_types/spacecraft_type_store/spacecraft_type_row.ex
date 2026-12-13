@@ -5,7 +5,7 @@ defmodule Cadence.Management.SpacecraftTypes.SpacecraftTypeStore.SpacecraftTypeR
 
   import Ecto.Changeset
 
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OrganizationScope
 

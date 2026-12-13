@@ -14,7 +14,7 @@ defmodule Cadence.Control.Contacts.SingleBookings.Search do
     UplinkLegs
   }
 
-  alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
   @max_window_s 7 * 86_400

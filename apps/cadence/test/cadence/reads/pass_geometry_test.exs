@@ -10,7 +10,8 @@ defmodule Cadence.Reads.PassGeometryTest do
 
   alias Cadence.Control.ElementSets
   alias Cadence.Control.PassPrediction.{Basis, PredictedPassRow, Store}
-  alias Cadence.Management.Comms.{GroundStation, GroundStationRow, GroundStationStore}
+  alias Cadence.Management.GroundStations.Contracts.GroundStation
+  alias Cadence.Management.GroundStations.{GroundStationRow, GroundStationStore}
   alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.Platform.Repo
   alias Cadence.Reads.PassGeometry

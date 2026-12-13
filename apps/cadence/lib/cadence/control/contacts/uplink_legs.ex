@@ -17,13 +17,9 @@ defmodule Cadence.Control.Contacts.UplinkLegs do
   alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Management.Contacts.Contracts.LinkAssignment
 
-  alias Cadence.Management.Comms.{
-    RoutingRule,
-    RoutingRuleStore,
-    StationRefs,
-    Transport,
-    TransportStore
-  }
+  alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
+  alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
 
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo

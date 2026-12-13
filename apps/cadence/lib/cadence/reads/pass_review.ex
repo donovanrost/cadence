@@ -12,7 +12,7 @@ defmodule Cadence.Reads.PassReview do
   alias Cadence.Control.Contacts.PassResults
   alias Cadence.Control.Contacts.PassResults.Queries
   alias Cadence.Control.ProviderCursors
-  alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Providers
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Auth.Contracts.Scope

@@ -4,7 +4,7 @@ defmodule Cadence.Reads.FleetStatusTest do
   alias Cadence.Data.Limits.Event
   alias Cadence.Data.Telemetry.Sample
   alias Cadence.Management.Spacecraft
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Reads.FleetStatus
 
   @now ~U[2026-11-08 02:41:17Z]

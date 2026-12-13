@@ -8,7 +8,8 @@ defmodule Cadence.Management.ProviderDeliveryCredentials do
   import Ecto.Query
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Management.Comms.{Transport, TransportStore}
+  alias Cadence.Management.Comms.Contracts.Transport
+  alias Cadence.Management.Comms.TransportStore
   alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, Providers}
   alias Cadence.Management.ProviderAudit
   alias Cadence.Management.ProviderAudit.Contracts.ProviderAuditEntry

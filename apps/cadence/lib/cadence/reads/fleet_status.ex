@@ -30,7 +30,7 @@ defmodule Cadence.Reads.FleetStatus do
   alias Cadence.Data.Telemetry.{Sample, SpacecraftReceipts}
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
   alias Cadence.Reads.DurableReceiptCache
   alias Cadence.Reads.SpacecraftMetadata

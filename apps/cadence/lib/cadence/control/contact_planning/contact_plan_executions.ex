@@ -3,8 +3,8 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
 
   import Ecto.Query
 
-  alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.ContactPlanning.AutomationGrants
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 

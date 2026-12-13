@@ -11,7 +11,8 @@ defmodule Cadence.Integration.Configuration.StationGeometryTest do
   import Cadence.ConfigurationFixtures
 
   alias Cadence.Control.Configuration
-  alias Cadence.Management.Comms.{GroundStation, GroundStationStore, StationLocations}
+  alias Cadence.Management.GroundStations.Contracts.GroundStation
+  alias Cadence.Management.GroundStations.{GroundStationStore, StationLocations}
   alias Cadence.Platform.Jobs.BackgroundJobRow
   alias Cadence.Reads.{CommsDirectory, ConfigKindSchema}
 

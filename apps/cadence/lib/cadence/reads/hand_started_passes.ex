@@ -17,7 +17,7 @@ defmodule Cadence.Reads.HandStartedPasses do
 
   alias Cadence.Control.Contacts.{PassWindows, RealizedContact}
   alias Cadence.Control.UplinkReadiness.Groups
-  alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.{ContactStart, PassRow}
 

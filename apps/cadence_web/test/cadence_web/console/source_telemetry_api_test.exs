@@ -7,7 +7,8 @@ defmodule CadenceWeb.Console.SourceTelemetryAPITest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.Data.Runtime.Contracts.ObservableOperationalEvents
-  alias Cadence.Management.Comms.{Transport, TransportStore}
+  alias Cadence.Management.Comms.Contracts.Transport
+  alias Cadence.Management.Comms.TransportStore
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures

@@ -11,7 +11,7 @@ defmodule Cadence.Reads.ActionQueue.ContactItems do
       2 h or is in progress (the U31/U33 clock), **P2** otherwise.
   """
 
-  alias Cadence.Management.Comms.StationAvailability
+  alias Cadence.Management.GroundStations.StationAvailability
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Reads.ActionQueue.Item
   alias Cadence.Reads.{Passes, PassReview}

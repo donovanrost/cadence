@@ -16,7 +16,7 @@ defmodule Cadence.Reads.UplinkContacts do
   alias Cadence.Control.Commanding.Groups.Waiting
   alias Cadence.Control.Contacts.{OpenContacts, RealizedContact}
   alias Cadence.Control.UplinkReadiness.Groups
-  alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.ContactStart
 

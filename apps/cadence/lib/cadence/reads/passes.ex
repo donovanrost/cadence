@@ -18,7 +18,8 @@ defmodule Cadence.Reads.Passes do
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.{PassWindows, ProviderReservation, RealizedContact}
   alias Cadence.Control.Contacts.ProviderReservations
-  alias Cadence.Management.Comms.{GroundStationStore, StationRefs}
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
+  alias Cadence.Management.GroundStations.GroundStationStore
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.{HandStartedPasses, PassEnders, PassListenerOverlap, WindowCursor}
   alias Cadence.Reads.{PassGeometry, PassRow}

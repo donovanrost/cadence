@@ -8,8 +8,8 @@ defmodule Cadence.Control.PlatformBindings do
 
   alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
-  alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.DataSources
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Administration

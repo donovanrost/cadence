@@ -13,7 +13,8 @@ defmodule Cadence.Control.Contacts.SingleBookings.Routes do
 
   alias Cadence.Control.Contacts.{ProviderScheduling, UplinkLegs}
   alias Cadence.Control.Contacts.SingleBookings.Search
-  alias Cadence.Management.Comms.{RoutingRuleStore, StationRefs, TransportStore}
+  alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}
+  alias Cadence.Management.GroundStations.Contracts.StationRefs
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy

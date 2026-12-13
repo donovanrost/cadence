@@ -2,7 +2,7 @@ defmodule Cadence.Reads.SpacecraftDirectoryTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Management.Spacecraft
-  alias Cadence.Management.SpacecraftTypes.SpacecraftType
+  alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Reads.SpacecraftDirectory
 
   defp craft(id, opts) do

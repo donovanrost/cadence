@@ -6,7 +6,7 @@ defmodule Cadence.Control.SpacecraftConfiguration.Active do
   alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Management.Governance
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.ConfigurationInput, as: ConfigurationInput
+  alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput, as: ConfigurationInput
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
   def load(mission) do
