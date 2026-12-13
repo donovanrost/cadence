@@ -19,3 +19,4 @@ The landing decision is the user's. This file lists what must be true when `plan
 - `dev/stack reset` (with Docker/QuestDB) and the REST seeds were not run end to end, because Docker was down during DB. Run them once before landing.
 - Every existing dev and test database on a machine holds the old single-schema layout, and the new platform baseline refuses it. Drop or reset each slot's databases (`dev/stack reset`, or `dropdb cadence_test<N>`).
 - `Reads.SourceTelemetry.PlanTest` (planner index choice on a fresh database) is in BUG-ORCH-1.
+- After AD: data tests use `cadence_test_data_<p>`, platform tests `cadence_test_platform_<p>`, the rest `cadence_test_full_<p>`. Old `cadence_test<N>` databases on a developer's machine can be dropped once they work on the landed tree.

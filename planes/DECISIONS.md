@@ -858,3 +858,7 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 ## DEC-AD-4: Data's no-start tests stay in `plane_test/data` of the app; the boot check is an ordinary test (AD)
 - Choice: `test/cadence/data/boot_test.exs` (started apps, the Data tree's order, nothing above running) runs in `mix test`. The ten tests that need the application down (`plane_test/data` and five runtime files) run with `--no-start` and `CADENCE_TEST_PLANE=data` in `apps/cadence_data` (`mix test.data` runs the app suite, then them; `mix test.planes` runs the boot test and them). `plane_test/data/mission_generation_test.exs` no longer sets Control's `contact_scheduler` key (the app has no Control to start; `NotRunning` still asserts it).
 - Consequence: the CI jobs `questdb-integration` and `ingest-journal-off` stay in `apps/cadence`: the `:questdb` and `:ingest_journal_matrix` tests are Control, Reads and root tests. `mix cadence.questdb.migrate|smoke` run there through the dependency. `scripts/ci/run_scale_tests.py` still selects a tag in `apps/cadence` only; Data's two scale tests are selected by file path (AZ decides the tag selection for every app).
+
+## DEC-ORCH-27: AD start-order changes accepted; scale tags for AZ (orchestrator, 2026-12-13)
+- Accepted (DEC-AD-1): the Reads caches start after the whole Data tree, and Data's retention sweepers start with Data. Both depend only on Platform. MS3's full run watches them.
+- AZ: `scripts/ci/run_scale_tests.py` selects tags in `apps/cadence` only, so it must span every app (Data's `:scale` tests).
