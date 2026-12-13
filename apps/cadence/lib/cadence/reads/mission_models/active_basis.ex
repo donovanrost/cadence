@@ -7,7 +7,6 @@ defmodule Cadence.Reads.MissionModels.ActiveBasis do
   This adapter exposes no activation mutation or runtime process operation.
   """
 
-
   alias Cadence.Control.SpacecraftModelBindings
   alias Cadence.Management.Catalog.FleetSnapshot
 
