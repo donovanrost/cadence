@@ -5,7 +5,7 @@ defmodule Cadence.GroundNetworks.ProviderEventPoller do
 
   alias Cadence.Contacts.ProviderClients.Registry
 
-  alias Cadence.Flight.GroundNetworks.Validation
+  alias Cadence.Platform.RedactedJson
 
   alias Cadence.GroundNetworks.{
     CredentialResolver,
@@ -223,7 +223,7 @@ defmodule Cadence.GroundNetworks.ProviderEventPoller do
 
   defp sanitize_reason(reason) do
     case JsonDocument.encode(reason) do
-      document when is_map(document) -> Validation.sanitize(document)
+      document when is_map(document) -> RedactedJson.sanitize(document)
       value -> value
     end
   end

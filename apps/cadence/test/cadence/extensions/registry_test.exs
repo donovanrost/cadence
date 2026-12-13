@@ -121,7 +121,8 @@ defmodule Cadence.Extensions.RegistryTest do
       assert {:ok, definition} =
                AdapterRegistry.fetch_definition(
                  contribution.logical_source,
-                 contribution.source_adapter_version
+                 contribution.source_adapter_version,
+                 ExtensionCatalog.adapter_policy()
                )
 
       assert definition.logical_source == contribution.logical_source
@@ -199,7 +200,10 @@ defmodule Cadence.Extensions.RegistryTest do
              ExtensionCatalog.fetch_source_adapter(:telemetry, 1)
 
     assert Enum.map(ExtensionCatalog.source_adapters(), &{&1.logical_source, &1.version}) ==
-             Enum.map(AdapterRegistry.list_definitions(), &{&1.logical_source, &1.version})
+             Enum.map(
+               AdapterRegistry.list_definitions(ExtensionCatalog.adapter_policy()),
+               &{&1.logical_source, &1.version}
+             )
 
     assert {:error, :unsupported_source_adapter_contribution_version} =
              ExtensionCatalog.fetch_source_adapter(:telemetry, 2)

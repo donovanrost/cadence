@@ -2,6 +2,7 @@ defmodule Cadence.GroundNetworks.Opportunity do
   @moduledoc "Validated provider opportunity proposal."
 
   alias Cadence.Flight.GroundNetworks.Validation
+  alias Cadence.Platform.RedactedJson
 
   @availability %{
     "available" => :available,
@@ -43,7 +44,7 @@ defmodule Cadence.GroundNetworks.Opportunity do
 
   @spec from_external(map()) :: {:ok, t()} | {:error, term()}
   def from_external(opportunity) when is_map(opportunity) do
-    opportunity = Validation.sanitize(opportunity)
+    opportunity = RedactedJson.sanitize(opportunity)
 
     with {:ok, id} <- Validation.required_string(opportunity, "id"),
          {:ok, spacecraft_ref} <- Validation.required_string(opportunity, "spacecraft_ref"),

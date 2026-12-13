@@ -7,6 +7,7 @@ defmodule Cadence.Dashboards.Frame do
 
   alias Cadence.Boundary.ContractNormalization
   alias Cadence.Dashboards.Field
+  alias Cadence.ExtensionCatalog
   alias Cadence.Flight.DataSources.AdapterRegistry
 
   @type source :: atom()
@@ -102,7 +103,7 @@ defmodule Cadence.Dashboards.Frame do
   def normalize(_other, _opts), do: nil
 
   defp adapter_policy(opts) do
-    Keyword.get_lazy(opts, :data_source_adapter_policy, &AdapterRegistry.default_policy/0)
+    Keyword.get_lazy(opts, :data_source_adapter_policy, &ExtensionCatalog.adapter_policy/0)
   end
 
   defp normalize_fields(fields) when is_list(fields),

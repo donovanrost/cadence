@@ -114,7 +114,7 @@ defmodule Cadence.Reads.DataSourceDirectory do
   defp logical_source(source, metadata) do
     key =
       metadata["logical_source"] ||
-        case AdapterRegistry.logical_source(source.adapter) do
+        case AdapterRegistry.logical_source(source.adapter, ExtensionCatalog.adapter_policy()) do
           nil -> nil
           logical -> to_string(logical)
         end

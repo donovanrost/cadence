@@ -1,7 +1,7 @@
 defmodule Cadence.GroundNetworks.ProviderContractTypesTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Flight.GroundNetworks.Validation
+  alias Cadence.Platform.RedactedJson
 
   alias Cadence.GroundNetworks.{
     DeliveryProfile,
@@ -130,7 +130,7 @@ defmodule Cadence.GroundNetworks.ProviderContractTypesTest do
 
   test "external evidence is string-keyed and recursively redacts credentials" do
     sanitized =
-      Validation.sanitize(%{
+      RedactedJson.sanitize(%{
         api_token: "secret",
         nested: [%{password: "secret", credential_ref: "env://PROVIDER_TOKEN"}]
       })

@@ -787,7 +787,8 @@ defmodule Cadence.Management.DataSources.Writes do
 
   defp compatible_source?(%DataSource{} = source, %DataBinding{} = binding) do
     if DataSource.active?(source) and
-         AdapterRegistry.logical_source(source.adapter) == binding.logical_source do
+         AdapterRegistry.logical_source(source.adapter, ExtensionCatalog.adapter_policy()) ==
+           binding.logical_source do
       :ok
     else
       {:error, :incompatible_data_source}

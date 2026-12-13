@@ -2,6 +2,7 @@ defmodule Cadence.GroundNetworks.ProviderContact do
   @moduledoc "Validated external Contact with independent contact, pass, and delivery state."
 
   alias Cadence.Flight.GroundNetworks.Validation
+  alias Cadence.Platform.RedactedJson
   alias Cadence.GroundNetworks.DeliveryDescriptor
 
   @statuses %{
@@ -70,7 +71,7 @@ defmodule Cadence.GroundNetworks.ProviderContact do
 
   @spec from_external(map()) :: {:ok, t()} | {:error, term()}
   def from_external(contact) when is_map(contact) do
-    contact = Validation.sanitize(contact)
+    contact = RedactedJson.sanitize(contact)
 
     with {:ok, id} <- Validation.required_string(contact, "id"),
          {:ok, provider_revision} <- Validation.positive_integer(contact, "revision"),

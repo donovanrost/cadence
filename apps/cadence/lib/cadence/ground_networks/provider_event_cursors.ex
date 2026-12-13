@@ -5,7 +5,7 @@ defmodule Cadence.GroundNetworks.ProviderEventCursors do
 
   alias Ecto.Multi
 
-  alias Cadence.Flight.GroundNetworks.Validation
+  alias Cadence.Platform.RedactedJson
   alias Cadence.GroundNetworks.{ProviderAccountVersion, ProviderEventCursor}
   alias Cadence.GroundNetworks.ProviderEventCursors.CursorRow, as: ProviderEventCursorRow
   alias Cadence.Platform.Persistence.JsonDocument
@@ -214,7 +214,7 @@ defmodule Cadence.GroundNetworks.ProviderEventCursors do
 
   defp sanitize_reason(reason) do
     case JsonDocument.encode(reason) do
-      document when is_map(document) -> Validation.sanitize(document)
+      document when is_map(document) -> RedactedJson.sanitize(document)
       value -> value
     end
   end

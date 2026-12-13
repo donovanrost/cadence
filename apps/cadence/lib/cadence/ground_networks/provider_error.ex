@@ -1,7 +1,7 @@
 defmodule Cadence.GroundNetworks.ProviderError do
   @moduledoc "Structured provider failure classification used by every adapter."
 
-  alias Cadence.Flight.GroundNetworks.Validation
+  alias Cadence.Platform.RedactedJson
 
   @categories %{
     "invalid_request" => :invalid_request,
@@ -118,5 +118,5 @@ defmodule Cadence.GroundNetworks.ProviderError do
   defp fallback_category(status) when status >= 500, do: :provider_unavailable
   defp fallback_category(_status), do: :provider_error
 
-  defp sanitize(value), do: Validation.sanitize(value)
+  defp sanitize(value), do: RedactedJson.sanitize(value)
 end

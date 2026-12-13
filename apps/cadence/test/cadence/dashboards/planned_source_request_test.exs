@@ -3,10 +3,11 @@ defmodule Cadence.Dashboards.PlannedSourceRequestTest do
 
   alias Cadence.Dashboards.{Frame, PlannedSourceRequest, WidgetDef}
   alias Cadence.DataSources.SourceCapabilities
+  alias Cadence.ExtensionCatalog
   alias Cadence.Flight.DataSources.AdapterRegistry
 
   test "derives logical sources and normalization from the adapter registry" do
-    default_policy = AdapterRegistry.default_policy()
+    default_policy = ExtensionCatalog.adapter_policy()
     events = Map.fetch!(default_policy.by_logical_source, :events)
     synthetic_events = %{events | logical_source: :synthetic_events}
 

@@ -11,6 +11,7 @@ defmodule Cadence.GroundNetworks.ProviderCapabilities do
   """
 
   alias Cadence.Flight.GroundNetworks.Validation
+  alias Cadence.Platform.RedactedJson
 
   @confirmation %{"immediate" => :immediate, "asynchronous" => :asynchronous}
   @idempotency %{"native" => :native, "client_reference" => :client_reference, "none" => :none}
@@ -48,7 +49,7 @@ defmodule Cadence.GroundNetworks.ProviderCapabilities do
 
   @spec from_external(map()) :: {:ok, t()} | {:error, term()}
   def from_external(document) when is_map(document) do
-    document = Validation.sanitize(document)
+    document = RedactedJson.sanitize(document)
 
     with {:ok, contract_version} <- Validation.required_string(document, "contract_version"),
          {:ok, provider} <- Validation.object(document, "provider"),

@@ -5,7 +5,7 @@ defmodule Cadence.Contacts.ProviderClients.SimulatorHTTP do
 
   alias Cadence.Contacts.ProviderClients.SimulatorHTTP.Request
 
-  alias Cadence.Flight.GroundNetworks.Validation
+  alias Cadence.Platform.RedactedJson
 
   alias Cadence.GroundNetworks.{
     DeliveryProfile,
@@ -103,7 +103,7 @@ defmodule Cadence.Contacts.ProviderClients.SimulatorHTTP do
          provider_evidence:
            meta
            |> Map.get("provider_evidence", %{})
-           |> Validation.sanitize()
+           |> RedactedJson.sanitize()
        }}
     end
   end
@@ -315,5 +315,5 @@ defmodule Cadence.Contacts.ProviderClients.SimulatorHTTP do
     Keyword.update(opts, :headers, [{name, value}], &[{name, value} | &1])
   end
 
-  defp sanitize_evidence(value), do: Validation.sanitize(value)
+  defp sanitize_evidence(value), do: RedactedJson.sanitize(value)
 end

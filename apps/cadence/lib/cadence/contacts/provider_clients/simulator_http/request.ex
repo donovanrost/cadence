@@ -6,7 +6,7 @@ defmodule Cadence.Contacts.ProviderClients.SimulatorHTTP.Request do
   """
 
   alias Cadence.Contacts.ProviderClients.OutboundGuard
-  alias Cadence.Flight.GroundNetworks.Validation
+  alias Cadence.Platform.RedactedJson
   alias Cadence.GroundNetworks.{ProviderContext, ProviderError}
 
   @default_receive_timeout 5_000
@@ -65,7 +65,7 @@ defmodule Cadence.Contacts.ProviderClients.SimulatorHTTP.Request do
 
   defp normalize_response({:ok, %Req.Response{status: status, body: %{"data" => _data} = body}})
        when status >= 200 and status < 300,
-       do: {:ok, Validation.sanitize(body)}
+       do: {:ok, RedactedJson.sanitize(body)}
 
   defp normalize_response({:ok, %Req.Response{status: status, body: body}}),
     do: {:error, ProviderError.from_response(status, body)}

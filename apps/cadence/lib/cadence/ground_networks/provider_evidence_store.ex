@@ -4,7 +4,7 @@ defmodule Cadence.GroundNetworks.ProviderEvidenceStore do
   import Ecto.Query
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Flight.GroundNetworks.Validation
+  alias Cadence.Platform.RedactedJson
   alias Cadence.GroundNetworks.ProviderEvidence
   alias Cadence.GroundNetworks.ProviderEvidenceStore.EvidenceRow, as: ProviderEvidenceRow
   alias Cadence.Platform.Repo
@@ -70,7 +70,7 @@ defmodule Cadence.GroundNetworks.ProviderEvidenceStore do
     schema_type = value(attrs, :schema_type, "provider-evidence/v1")
     media_type = value(attrs, :media_type, "application/json")
     captured_at = value(attrs, :captured_at, DateTime.utc_now())
-    metadata = attrs |> value(:metadata, %{}) |> Validation.sanitize()
+    metadata = attrs |> value(:metadata, %{}) |> RedactedJson.sanitize()
 
     with :ok <- required_text(organization_id, :organization_id),
          :ok <- required_text(provider_account_id, :provider_account_id),
@@ -150,7 +150,7 @@ defmodule Cadence.GroundNetworks.ProviderEvidenceStore do
          metadata,
          document
        ) do
-    document = Validation.sanitize(document)
+    document = RedactedJson.sanitize(document)
     canonical = canonical_document(document)
 
     with :ok <- safe_document(document),

@@ -5,6 +5,7 @@ defmodule Cadence.Dashboards.SourceRegistry.AdapterSelection do
 
   alias Cadence.Dashboards.ResolvedSourceBinding
 
+  alias Cadence.ExtensionCatalog
   alias Cadence.Flight.DataSources.AdapterRegistry
 
   @type adapter :: module()
@@ -46,6 +47,6 @@ defmodule Cadence.Dashboards.SourceRegistry.AdapterSelection do
   end
 
   defp adapter_policy(opts) do
-    Keyword.get_lazy(opts, :data_source_adapter_policy, &AdapterRegistry.default_policy/0)
+    Keyword.get_lazy(opts, :data_source_adapter_policy, &ExtensionCatalog.adapter_policy/0)
   end
 end

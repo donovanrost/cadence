@@ -14,7 +14,7 @@ defmodule Cadence.Contacts.ProviderReservationChanges do
   alias Cadence.Contacts.ScheduledContactRevision
   alias Cadence.Contacts.ScheduledContactRevisions
 
-  alias Cadence.Flight.GroundNetworks.Validation
+  alias Cadence.Platform.RedactedJson
 
   alias Cadence.GroundNetworks.{
     DeliveryPolicy,
@@ -245,7 +245,7 @@ defmodule Cadence.Contacts.ProviderReservationChanges do
 
   @spec snapshot(map(), ProviderReservation.t()) :: map()
   def snapshot(response, reservation) do
-    response = Validation.sanitize(response)
+    response = RedactedJson.sanitize(response)
     previous = reservation.provider_confirmed_snapshot_document
 
     %{

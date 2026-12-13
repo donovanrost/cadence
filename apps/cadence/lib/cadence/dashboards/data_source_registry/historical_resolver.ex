@@ -11,6 +11,7 @@ defmodule Cadence.Dashboards.DataSourceRegistry.HistoricalResolver do
     TelemetryActions
   }
 
+  alias Cadence.ExtensionCatalog
   alias Cadence.Flight.DataSources.AdapterRegistry
 
   alias Cadence.Flight.DataSources.{DataBinding, DataBindingInterval, DataSource}
@@ -330,7 +331,12 @@ defmodule Cadence.Dashboards.DataSourceRegistry.HistoricalResolver do
        ) do
     with :ok <- validate_data_source_active(data_source, binding, request, selection),
          :ok <- validate_data_source_configuration(data_source, binding, request, selection) do
-      {:ok, AdapterRegistry.materialize(data_source, binding.logical_source)}
+      {:ok,
+       AdapterRegistry.materialize(
+         data_source,
+         binding.logical_source,
+         ExtensionCatalog.adapter_policy()
+       )}
     end
   end
 
