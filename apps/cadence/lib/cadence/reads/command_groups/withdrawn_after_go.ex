@@ -13,7 +13,7 @@ defmodule Cadence.Reads.CommandGroups.WithdrawnAfterGo do
   target, not a page: `%{count, latest}` (the newest decision by `at`), or nil.
   """
 
-  alias Cadence.Control.Commanding.Groups.GroupStore
+  alias Cadence.Reads.CommandGroups.Rows
   alias Cadence.Control.ModelPromotion
 
   @type flag :: %{revision_id: binary(), decision: map()}
@@ -40,7 +40,7 @@ defmodule Cadence.Reads.CommandGroups.WithdrawnAfterGo do
           member <- waiting(target),
           do: member.request_id
 
-    GroupStore.withdrawn_seen_for(org, mission, ids)
+    Rows.withdrawn_seen_for(org, mission, ids)
   end
 
   defp waiting(target), do: Enum.filter(target.members, &(&1.stage == :queued_for_contact))

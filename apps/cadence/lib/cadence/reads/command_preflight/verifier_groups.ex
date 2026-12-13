@@ -11,7 +11,7 @@ defmodule Cadence.Reads.CommandPreflight.VerifierGroups do
       set (compared without ids, which differ between revisions), largest first.
   """
 
-  alias Cadence.Control.Commanding.RequestBasis
+  alias Cadence.Control.Commanding
   alias Cadence.Management.Catalog
 
   @compared [
@@ -86,7 +86,7 @@ defmodule Cadence.Reads.CommandPreflight.VerifierGroups do
 
   # Once per (pinned revision, command): the same plans whatever the target.
   defp plans_by_key(org, mission, members, bases) do
-    (bases || RequestBasis.resolve_keyed(org, mission, members))
+    (bases || Commanding.resolve_request_bases(org, mission, members))
     |> Map.new(fn {key, result} ->
       plans =
         case result do

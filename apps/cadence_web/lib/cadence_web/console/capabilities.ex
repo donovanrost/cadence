@@ -14,7 +14,7 @@ defmodule CadenceWeb.Console.Capabilities do
   (`organization_admin`, `platform_admin`) it has always reported.
   """
 
-  alias Cadence.Control.Commanding.GroupAbort
+  alias Cadence.Control.Commanding, as: ControlCommanding
   alias Cadence.Management.Commanding
   alias Cadence.Platform.Administration
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -23,7 +23,7 @@ defmodule CadenceWeb.Console.Capabilities do
   @doc "Capabilities other contexts evaluate, for People members (`Administration.organization_people/3`)."
   @spec contributed(Scope.t()) :: [binary()]
   def contributed(%Scope{} = scope),
-    do: Commanding.capabilities(scope) ++ GroupAbort.capabilities(scope)
+    do: Commanding.capabilities(scope) ++ ControlCommanding.abort_capabilities(scope)
 
   @doc "Everything `scope` holds in its organization, for the session."
   @spec organization(Scope.t()) :: [binary()]

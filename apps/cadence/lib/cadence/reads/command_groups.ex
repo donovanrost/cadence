@@ -20,11 +20,9 @@ defmodule Cadence.Reads.CommandGroups do
 
   alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.Contracts.CommandGroup
-  alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Control.Commanding.RequestBasis
   alias Cadence.Reads.{CommandCatalog, Commands}
   alias Cadence.Reads.CommandGroups.{Expiry, ReleaseRefusals, VerifyTimes, WithdrawnAfterGo}
-  alias Cadence.Reads.CommandGroups.MemberCheck
+  alias Cadence.Reads.CommandGroups.{MemberCheck, Rows}
   alias Cadence.Reads.CommandPreflight.{ResolvedArguments, VerifierGroups}
 
   # Final member stages. `indeterminate` (an uncertain release) isn't: an operator must resolve
@@ -34,7 +32,7 @@ defmodule Cadence.Reads.CommandGroups do
   @spec list(binary(), binary(), binary() | nil, keyword()) :: [map()]
   def list(org, mission, viewer_id, opts \\ []) do
     groups =
-      GroupStore.list(org, mission,
+      Rows.list(org, mission,
         states: Keyword.get(opts, :states),
         limit: Keyword.get(opts, :limit, 100)
       )
@@ -84,7 +82,7 @@ defmodule Cadence.Reads.CommandGroups do
   # Other states get `nil`: their state already says how they ended.
   defp delivery(org, mission, groups) do
     queued = Enum.filter(groups, &(&1.state == :queued))
-    members = GroupStore.members_of(org, mission, Enum.map(queued, & &1.command_group_id))
+    members = Rows.members_of(org, mission, Enum.map(queued, & &1.command_group_id))
     rows = command_rows(org, mission, members |> Map.values() |> List.flatten())
 
     Map.new(queued, fn group ->
@@ -116,7 +114,7 @@ defmodule Cadence.Reads.CommandGroups do
 
   @spec fetch_by_operation(binary(), binary(), binary()) :: {:ok, map()} | {:error, term()}
   def fetch_by_operation(org, mission, operation_id) do
-    with {:ok, group} <- GroupStore.fetch_by_operation(org, mission, operation_id) do
+    with {:ok, group} <- Commanding.fetch_command_group_by_operation(org, mission, operation_id) do
       delivery = delivery(org, mission, [group])
 
       {:ok,
@@ -131,12 +129,12 @@ defmodule Cadence.Reads.CommandGroups do
   @spec get(binary(), binary(), binary(), binary() | nil) ::
           {:ok, map()} | {:error, :command_group_not_found}
   def get(org, mission, id, viewer_id) do
-    with {:ok, group} <- GroupStore.fetch(org, mission, id) do
-      members = GroupStore.members(org, mission, id)
+    with {:ok, group} <- Commanding.fetch_command_group(org, mission, id) do
+      members = Commanding.command_group_members(org, mission, id)
       rows = command_rows(org, mission, members)
       held = held_lanes(org, mission, members)
       lanes = Map.new(members, &{&1.group_slot.target_index, &1.source_endpoint_ref})
-      events = GroupStore.events(mission, id)
+      events = Rows.events(mission, id)
 
       {targets, withdrawn_after_go} =
         group
@@ -148,7 +146,7 @@ defmodule Cadence.Reads.CommandGroups do
 
       # The verifier groups and the resolved arguments both read each command's pinned basis: once.
       bases =
-        RequestBasis.resolve_keyed(
+        Commanding.resolve_request_bases(
           org,
           mission,
           Enum.reject(members, &(&1.lifecycle_state == :rejected))

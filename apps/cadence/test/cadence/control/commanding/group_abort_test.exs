@@ -7,6 +7,7 @@ defmodule Cadence.Control.Commanding.GroupAbortTest do
   alias Cadence.Control.Commanding.{Cancellation, CommandQueueEntryRow}
   alias Cadence.Control.Commanding.{GroupAbort, GroupSubmission}
   alias Cadence.Control.Commanding.Groups.GroupStore
+  alias Cadence.Reads.CommandGroups.Rows
 
   setup do
     c = setup!(2)
@@ -53,7 +54,7 @@ defmodule Cadence.Control.Commanding.GroupAbortTest do
            )
 
     assert Enum.uniq(entry_states(c)) == ["canceled"]
-    assert Enum.any?(GroupStore.events(c.mission, group.command_group_id), &(&1.kind == :aborted))
+    assert Enum.any?(Rows.events(c.mission, group.command_group_id), &(&1.kind == :aborted))
 
     assert {:error, :command_group_not_abortable} =
              GroupAbort.abort(c.operator, c.mission, c.group.command_group_id, "again")
@@ -88,7 +89,7 @@ defmodule Cadence.Control.Commanding.GroupAbortTest do
              )
 
     assert Enum.any?(
-             GroupStore.events(c.mission, c.group.command_group_id),
+             Rows.events(c.mission, c.group.command_group_id),
              &(&1.kind == :member_canceled)
            )
 

@@ -15,7 +15,7 @@ defmodule Cadence.Reads.CommandPreflight.ResolvedArguments do
   """
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
-  alias Cadence.Control.Commanding.RequestBasis
+  alias Cadence.Control.Commanding
   alias Cadence.Reads.CatalogDeclarations
 
   @type row :: %{
@@ -155,7 +155,7 @@ defmodule Cadence.Reads.CommandPreflight.ResolvedArguments do
 
   # Once per (pinned revision, command), as VerifierGroups: the same specs whatever the target.
   defp specs_by_key(org, mission, requests, shared) do
-    bases = shared || RequestBasis.resolve_keyed(org, mission, requests)
+    bases = shared || Commanding.resolve_request_bases(org, mission, requests)
 
     # The units of every command's arguments, one read per revision.
     specs =

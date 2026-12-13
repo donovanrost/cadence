@@ -8,6 +8,7 @@ defmodule Cadence.Control.Commanding.GroupSubmissionTest do
   alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.GroupSubmission
   alias Cadence.Control.Commanding.RequestDigest
+  alias Cadence.Reads.CommandGroups.Rows
 
   setup do
     setup!(2)
@@ -56,7 +57,7 @@ defmodule Cadence.Control.Commanding.GroupSubmissionTest do
       assert Enum.map(lane_entries, & &1.queue_sequence) == [1, 2]
     end
 
-    assert [%{kind: :submitted}] = GroupStore.events(c.mission, group.command_group_id)
+    assert [%{kind: :submitted}] = Rows.events(c.mission, group.command_group_id)
 
     # #117 step 4b: released without a second GO, each member gets its own not_required record in
     # the submission's transaction: the submitter as actor, no separation, its own review token.

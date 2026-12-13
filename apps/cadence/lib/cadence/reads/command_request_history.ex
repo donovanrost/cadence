@@ -12,11 +12,11 @@ defmodule Cadence.Reads.CommandRequestHistory do
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth
 
+  alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.{
     CommandReleaseAttemptRow,
     CommandRequestRow,
-    CommandVerifierInstanceRow,
-    ReleaseTargetGuard
+    CommandVerifierInstanceRow
   }
 
   alias Cadence.Platform.Repo
@@ -63,7 +63,7 @@ defmodule Cadence.Reads.CommandRequestHistory do
   end
 
   defp spacecraft_id(org, mission, ref) do
-    case ReleaseTargetGuard.target(org, mission, ref) do
+    case Commanding.release_target(org, mission, ref) do
       {:ok, id} -> id
       _unknown -> nil
     end

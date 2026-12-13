@@ -5,7 +5,7 @@ defmodule CadenceWeb.Console.CommandGroupJSON do
   as `*_json` strings so 64-bit integers survive JavaScript.
   """
 
-  alias Cadence.Control.Commanding.GroupDecision
+  alias Cadence.Control.Commanding
   alias Cadence.Reads.CommandGroups.Page
 
   @doc "M26 verifier series (atoms to strings; values already JSON text)."
@@ -70,7 +70,7 @@ defmodule CadenceWeb.Console.CommandGroupJSON do
       decision: group.decision,
       decided_by: group.decided_by,
       decided_at: group.decided_at,
-      review_token: GroupDecision.review_token(group)
+      review_token: Commanding.command_group_review_token(group)
     })
   end
 
@@ -89,7 +89,7 @@ defmodule CadenceWeb.Console.CommandGroupJSON do
     view
     |> Map.drop([:group, :verifier_groups, :resolved_arguments])
     |> Map.merge(%{
-      review_token: GroupDecision.review_token(group),
+      review_token: Commanding.command_group_review_token(group),
       log_entry: group.log_entry,
       sent_back_from: group.sent_back_from,
       target_query: group.target_query,

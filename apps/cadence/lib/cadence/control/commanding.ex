@@ -10,13 +10,24 @@ defmodule Cadence.Control.Commanding do
   reads of the commanding records.
   """
 
+  alias Cadence.Control.Commanding.ActiveBasis
+  alias Cadence.Control.Commanding.Brief
+  alias Cadence.Control.Commanding.CommandDrafts
   alias Cadence.Control.Commanding.CommandVerifierInstance
-  alias Cadence.Control.Commanding.Contracts.{CommandQueueEntry, CommandReleaseAttempt}
+  alias Cadence.Control.Commanding.Contracts.{CommandGroup, CommandQueueEntry, CommandReleaseAttempt}
+  alias Cadence.Control.Commanding.EncodingPreview
+  alias Cadence.Control.Commanding.GroupAbort
+  alias Cadence.Control.Commanding.GroupDecision
+  alias Cadence.Control.Commanding.GroupNotes
   alias Cadence.Control.Commanding.GroupRelease
+  alias Cadence.Control.Commanding.GroupSubmission
+  alias Cadence.Control.Commanding.Groups.{ExpiryAcknowledgement, GroupStore, Validation}
   alias Cadence.Control.Commanding.ProcessNamespace
   alias Cadence.Control.Commanding.Release
   alias Cadence.Control.Commanding.ReleaseResolution
   alias Cadence.Control.Commanding.ReleaseStore
+  alias Cadence.Control.Commanding.ReleaseTargetGuard
+  alias Cadence.Control.Commanding.RequestBasis
   alias Cadence.Control.Commanding.RequestQueueStore
   alias Cadence.Control.Commanding.RequestStore
   alias Cadence.Control.Commanding.VerifierStore
@@ -212,4 +223,110 @@ defmodule Cadence.Control.Commanding do
       when is_binary(organization_id) and is_binary(mission_id) and is_list(opts) do
     VerifierStore.list(organization_id, mission_id, opts)
   end
+
+  # Group workflows the console runs. Each forwards to the module that owns the rule; none of
+  # them decides anything here (two-person approval, self-approval refusal and release
+  # authorization stay in `GroupDecision`, `GroupRelease` and `GroupAbort`).
+
+  @doc "Submits a command group draft for approval; see `GroupSubmission.submit/4`."
+  def submit_command_group(scope, mission_id, draft, opts),
+    do: GroupSubmission.submit(scope, mission_id, draft, opts)
+
+  @doc "An approver's decision on a group; see `GroupDecision.decide/4`."
+  def decide_command_group(scope, mission_id, group_id, decision),
+    do: GroupDecision.decide(scope, mission_id, group_id, decision)
+
+  @doc "The token an approver's decision must carry; see `GroupDecision.review_token/1`."
+  @spec command_group_review_token(CommandGroup.t()) :: binary()
+  def command_group_review_token(%CommandGroup{} = group), do: GroupDecision.review_token(group)
+
+  @doc "Adds a note to a group's log; see `GroupNotes.add/4`."
+  def add_command_group_note(scope, mission_id, group_id, note),
+    do: GroupNotes.add(scope, mission_id, group_id, note)
+
+  @doc "Aborts a group; see `GroupAbort.abort/4`."
+  def abort_command_group(scope, mission_id, group_id, reason),
+    do: GroupAbort.abort(scope, mission_id, group_id, reason)
+
+  @doc "Cancels one queued request of a group; see `GroupAbort.cancel_request/4`."
+  def cancel_command_request(scope, mission_id, request_id, reason),
+    do: GroupAbort.cancel_request(scope, mission_id, request_id, reason)
+
+  @doc "`command.abort` for the console; see `GroupAbort.capabilities/1`."
+  def abort_capabilities(scope), do: GroupAbort.capabilities(scope)
+
+  @doc "A release refusal as the console's reason document; see `GroupRelease.encode_reason/3`."
+  def encode_group_release_reason(term, organization_id, mission_id),
+    do: GroupRelease.encode_reason(term, organization_id, mission_id)
+
+  @doc "The caller's saved command draft; see `CommandDrafts.fetch/2`."
+  def fetch_command_draft(scope, mission_id), do: CommandDrafts.fetch(scope, mission_id)
+
+  @doc "Saves the caller's command draft; see `CommandDrafts.put/4`."
+  def put_command_draft(scope, mission_id, document, expected_revision),
+    do: CommandDrafts.put(scope, mission_id, document, expected_revision)
+
+  @doc "Deletes the caller's command draft; see `CommandDrafts.delete/2`."
+  def delete_command_draft(scope, mission_id), do: CommandDrafts.delete(scope, mission_id)
+
+  @doc "The release brief of a group; see `Brief.for_group/4`."
+  def command_group_brief(scope, mission_id, group_id, opts \\ []),
+    do: Brief.for_group(scope, mission_id, group_id, opts)
+
+  @doc "The encoding preview of a group; see `EncodingPreview.for_group/3`."
+  def preview_group_encoding(scope, mission_id, group_id),
+    do: EncodingPreview.for_group(scope, mission_id, group_id)
+
+  @doc "Validates a group draft against the active basis; see `Validation.validate/4`."
+  def validate_command_group(organization_id, mission_id, requested_by, draft),
+    do: Validation.validate(organization_id, mission_id, requested_by, draft)
+
+  @doc "The size bounds of a group; see `Validation.bounds/0`."
+  def command_group_bounds, do: Validation.bounds()
+
+  # Keyed reads of group rows that control's workflows and the group screens share.
+
+  @doc "One group; see `GroupStore.fetch/4`."
+  def fetch_command_group(organization_id, mission_id, group_id),
+    do: GroupStore.fetch(organization_id, mission_id, group_id)
+
+  @doc "One group by its submit operation id; see `GroupStore.fetch_by_operation/3`."
+  def fetch_command_group_by_operation(organization_id, mission_id, operation_id),
+    do: GroupStore.fetch_by_operation(organization_id, mission_id, operation_id)
+
+  @doc "A group's members in target order; see `GroupStore.members/3`."
+  def command_group_members(organization_id, mission_id, group_id),
+    do: GroupStore.members(organization_id, mission_id, group_id)
+
+  @doc "The pending queue entry of each request; see `GroupStore.pending_entry_ids/3`."
+  def pending_queue_entry_ids(organization_id, mission_id, request_ids),
+    do: GroupStore.pending_entry_ids(organization_id, mission_id, request_ids)
+
+  # The basis a stored request runs against, and the command catalog on the active generation.
+
+  @doc "What stored requests run against, keyed by pair; see `RequestBasis.resolve_keyed/3`."
+  def resolve_request_bases(organization_id, mission_id, requests),
+    do: RequestBasis.resolve_keyed(organization_id, mission_id, requests)
+
+  @doc "What one stored request runs against; see `RequestBasis.resolve_basis_of/3`."
+  def resolve_request_basis(organization_id, mission_id, request),
+    do: RequestBasis.resolve_basis_of(organization_id, mission_id, request)
+
+  @doc "Runs `operation` on the active command catalog; see `ActiveBasis.with_command_catalog/3`."
+  def with_command_catalog(organization_id, mission_id, operation),
+    do: ActiveBasis.with_command_catalog(organization_id, mission_id, operation)
+
+  @doc "The live release target of a source endpoint; see `ReleaseTargetGuard.target/3`."
+  def release_target(organization_id, mission_id, source_endpoint_ref),
+    do: ReleaseTargetGuard.target(organization_id, mission_id, source_endpoint_ref)
+
+  # The write half of the expired-group attention source (the items are `Reads.ExpiredGroupAttention`).
+
+  @doc "The group `expired` events of the last 7 days; see `ExpiryAcknowledgement.events/2`."
+  def expired_group_events(organization_id, mission_id),
+    do: ExpiryAcknowledgement.events(organization_id, mission_id)
+
+  @doc "Marks an expired group as seen; see `ExpiryAcknowledgement.acknowledge/3`."
+  def acknowledge_expired_group(scope, mission_id, group_id),
+    do: ExpiryAcknowledgement.acknowledge(scope, mission_id, group_id)
 end

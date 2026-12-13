@@ -15,6 +15,7 @@ defmodule Cadence.Control.Commanding.Groups.TimelineTest do
   alias Cadence.Control.Commanding.{GroupAbort, GroupSubmission}
   alias Cadence.Control.Commanding.Groups.{GroupStore, Timeline}
   alias Cadence.Reads.CommandGroups
+  alias Cadence.Reads.CommandGroups.Rows
 
   setup do
     c = setup!(2)
@@ -34,12 +35,12 @@ defmodule Cadence.Control.Commanding.Groups.TimelineTest do
 
   defp kinds(c, group) do
     c.mission
-    |> GroupStore.events(group.command_group_id)
+    |> Rows.events(group.command_group_id)
     |> Enum.map(& &1.kind)
   end
 
   defp event(c, group, kind),
-    do: c.mission |> GroupStore.events(group.command_group_id) |> Enum.find(&(&1.kind == kind))
+    do: c.mission |> Rows.events(group.command_group_id) |> Enum.find(&(&1.kind == kind))
 
   # What the release path stores when a member radiates (verification settled as given).
   defp released!(member, verification) do
@@ -142,7 +143,7 @@ defmodule Cadence.Control.Commanding.Groups.TimelineTest do
 
     assert [%{payload: %{"later_members_stopped" => 1}}] =
              c.mission
-             |> GroupStore.events(group.command_group_id)
+             |> Rows.events(group.command_group_id)
              |> Enum.filter(&(&1.kind == :member_failed))
   end
 

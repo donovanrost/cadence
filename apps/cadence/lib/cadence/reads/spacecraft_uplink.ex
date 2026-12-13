@@ -11,7 +11,6 @@ defmodule Cadence.Reads.SpacecraftUplink do
   """
 
   alias Cadence.Control.Commanding
-  alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.UplinkReadiness
   alias Cadence.Management.Comms
   alias Cadence.Management.SourceEndpoints
@@ -241,7 +240,7 @@ defmodule Cadence.Reads.SpacecraftUplink do
     |> Enum.map(& &1.command_group_id)
     |> Enum.uniq()
     |> Map.new(fn id ->
-      case GroupStore.fetch(org, mission, id) do
+      case Commanding.fetch_command_group(org, mission, id) do
         {:ok, group} -> {id, group.title}
         _missing -> {id, nil}
       end

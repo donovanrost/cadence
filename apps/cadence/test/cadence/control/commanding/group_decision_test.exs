@@ -12,6 +12,7 @@ defmodule Cadence.Control.Commanding.GroupDecisionTest do
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity
+  alias Cadence.Reads.CommandGroups.Rows
 
   setup do
     c = setup!(3)
@@ -56,7 +57,7 @@ defmodule Cadence.Control.Commanding.GroupDecisionTest do
     assert Enum.all?(approvals, &(&1.decision == "approved"))
 
     assert Enum.any?(
-             GroupStore.events(c.mission, group.command_group_id),
+             Rows.events(c.mission, group.command_group_id),
              &(&1.kind == :approved)
            )
   end

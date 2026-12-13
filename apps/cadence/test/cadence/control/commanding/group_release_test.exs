@@ -13,6 +13,7 @@ defmodule Cadence.Control.Commanding.GroupReleaseTest do
   alias Cadence.Control.Commanding.Contracts.CommandGroup
   alias Cadence.Control.Commanding.GroupRelease
   alias Cadence.Control.Commanding.Groups.GroupStore
+  alias Cadence.Reads.CommandGroups.Rows
 
   @org "org-group-release"
   @mission "mission-group-release"
@@ -194,7 +195,7 @@ defmodule Cadence.Control.Commanding.GroupReleaseTest do
 
   defp events(group) do
     @mission
-    |> GroupStore.events(group.id)
+    |> Rows.events(group.id)
     |> Enum.filter(&(&1.kind == :released_on_contact))
   end
 

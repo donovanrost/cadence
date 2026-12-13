@@ -25,9 +25,10 @@ defmodule Cadence.Control.Commanding.ExpiryAtReleaseTest do
 
   alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.GroupRelease
-  alias Cadence.Control.Commanding.Groups.{Admission, GroupStore}
+  alias Cadence.Control.Commanding.Groups.Admission
   alias Cadence.Control.Contacts
   alias Cadence.Platform.JsonDocument
+  alias Cadence.Reads.CommandGroups.Rows
 
   @org "org-group-release"
   @mission "mission-group-release"
@@ -197,7 +198,7 @@ defmodule Cadence.Control.Commanding.ExpiryAtReleaseTest do
     do: Repo.get!(CommandRequestRow, request_id(entry_id)).command_group_id
 
   defp expired_events(entry_id),
-    do: @mission |> GroupStore.events(group_id(entry_id)) |> Enum.filter(&(&1.kind == :expired))
+    do: @mission |> Rows.events(group_id(entry_id)) |> Enum.filter(&(&1.kind == :expired))
 
   defp lane(entry_id), do: Repo.get!(CommandQueueEntryRow, entry_id).queue_lane_key
 
