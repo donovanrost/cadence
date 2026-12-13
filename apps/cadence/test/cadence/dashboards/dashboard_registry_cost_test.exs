@@ -13,9 +13,9 @@ defmodule Cadence.Dashboards.DashboardRegistryCostTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Dashboards.{DataSourceRegistry, PlannedSourceRequest}
+  alias Cadence.Data.SourceWatermarks
   alias Cadence.Management.DataSources
   alias Cadence.Projections.DataSources.Health
-  alias Cadence.Projections.DataSources.Watermarks
 
   @org "org-registry-cost"
   @mission "mission-registry-cost"
@@ -202,7 +202,7 @@ defmodule Cadence.Dashboards.DashboardRegistryCostTest do
   test "the watermark status lookup is one statement for both keys" do
     {result, statements} =
       queries(fn ->
-        Watermarks.fetch_status_for_identity(%{
+        SourceWatermarks.fetch_status_for_identity(%{
           organization_id: @org,
           mission_id: @mission,
           logical_source: :telemetry,

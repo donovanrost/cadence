@@ -6,10 +6,10 @@ defmodule Cadence.Data.Telemetry.Storage do
   dispatches them to the configured physical writer.
   """
 
+  alias Cadence.Data.SourceWatermarks, as: SourceWatermarks
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.Persistence.OrganizationScope
-  alias Cadence.Projections.DataSources.Watermarks, as: SourceWatermarks
 
   alias Cadence.Data.Telemetry.Storage.{
     ObservationEnvelope,

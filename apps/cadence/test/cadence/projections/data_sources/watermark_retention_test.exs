@@ -1,12 +1,12 @@
-defmodule Cadence.Projections.DataSources.Watermarks.RetentionTest do
+defmodule Cadence.Data.SourceWatermarks.RetentionTest do
   @moduledoc """
   #694 rule 3: the watermark event history is deleted by age in chunks; the status table and the
   event a status names stay.
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.Data.SourceWatermarks.Retention, as: Rule
   alias Cadence.Platform.Persistence.Retention.Sweeper
-  alias Cadence.Projections.DataSources.Watermarks.Retention, as: Rule
   alias Cadence.TestSupport.RetentionLock
 
   @now ~U[2026-11-26 12:00:00Z]

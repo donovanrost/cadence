@@ -1127,10 +1127,10 @@ apps/cadence/lib/cadence/platform/supervisor.ex	Cadence.Platform.Supervisor	comp
 apps/cadence/lib/cadence/projections/data_sources/health.ex	Cadence.Projections.DataSources.Health	data	reads	C7
 apps/cadence/lib/cadence/projections/data_sources/health/event_row.ex	Cadence.Projections.DataSources.Health.EventRow	data	reads	C7
 apps/cadence/lib/cadence/projections/data_sources/health/status_row.ex	Cadence.Projections.DataSources.Health.StatusRow	data	reads	C7
-apps/cadence/lib/cadence/projections/data_sources/watermarks.ex	Cadence.Projections.DataSources.Watermarks	data	reads	C7
-apps/cadence/lib/cadence/projections/data_sources/watermarks/event_row.ex	Cadence.Projections.DataSources.Watermarks.EventRow	data	reads	C7
-apps/cadence/lib/cadence/projections/data_sources/watermarks/retention.ex	Cadence.Projections.DataSources.Watermarks.Retention	projections	reads	C7
-apps/cadence/lib/cadence/projections/data_sources/watermarks/status_row.ex	Cadence.Projections.DataSources.Watermarks.StatusRow	data	reads	C7
+apps/cadence/lib/cadence/data/source_watermarks.ex	Cadence.Data.SourceWatermarks	data	data	D1
+apps/cadence/lib/cadence/data/source_watermarks/event_row.ex	Cadence.Data.SourceWatermarks.EventRow	data	data	D1
+apps/cadence/lib/cadence/data/source_watermarks/retention.ex	Cadence.Data.SourceWatermarks.Retention	projections	data	D1
+apps/cadence/lib/cadence/data/source_watermarks/status_row.ex	Cadence.Data.SourceWatermarks.StatusRow	data	data	D1
 apps/cadence/lib/cadence/projections/derived_telemetry_latest_values.ex	Cadence.Projections.DerivedTelemetryLatestValues	projections	reads	R1
 apps/cadence/lib/cadence/projections/derived_telemetry_latest_values/rebuild_run_row.ex	Cadence.Projections.DerivedTelemetryLatestValues.RebuildRunRow	projections	reads	R1
 apps/cadence/lib/cadence/projections/derived_telemetry_latest_values/run.ex	Cadence.Projections.DerivedTelemetryLatestValues.Run	projections	reads	R1

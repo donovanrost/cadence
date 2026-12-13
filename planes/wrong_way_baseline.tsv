@@ -109,7 +109,7 @@ B0	direction	Cadence.Dashboards.SourceRegistry	Cadence.Dashboards.SourceExecutio
 B0	direction	Cadence.Dashboards.SourceRegistry	Cadence.Dashboards.SourceFacts
 B0	direction	Cadence.Dashboards.SourceRegistry	Cadence.Dashboards.SourceResult
 B0	direction	Cadence.Dashboards.SourceRegistry	Cadence.Projections.DataSources.Health
-B0	direction	Cadence.Dashboards.SourceRegistry	Cadence.Projections.DataSources.Watermarks
+B0	direction	Cadence.Dashboards.SourceRegistry	Cadence.Data.SourceWatermarks
 B0	direction	Cadence.Dashboards.SourceRegistry	Cadence.Reads.DataSources
 B0	direction	Cadence.Dashboards.SourceRegistry.AdapterOptions	Cadence.Dashboards.PlannedSourceRequest
 B0	direction	Cadence.Dashboards.SourceRegistry.AdapterOptions	Cadence.Dashboards.ResolvedSourceBinding
@@ -385,8 +385,8 @@ C7	direction	Cadence.Management.DataSources.Writes	Cadence.Control.DataSources
 C7	direction	Cadence.Management.DataSources.Writes	Cadence.Control.ManagedResources
 D1	direction	Cadence.Data.Telemetry.RuntimeHealth	Cadence.Dashboards.RuntimeInvalidation
 D1	direction	Cadence.Data.Telemetry.RuntimeHealth	Cadence.Dashboards.RuntimeInvalidation.Event
-D1	direction	Cadence.Data.Telemetry.Storage	Cadence.Projections.DataSources.Watermarks
-D1	direction	Cadence.Data.Telemetry.Storage.WatermarkCoalescer	Cadence.Projections.DataSources.Watermarks
+D1	direction	Cadence.Data.Telemetry.Storage	Cadence.Data.SourceWatermarks
+D1	direction	Cadence.Data.Telemetry.Storage.WatermarkCoalescer	Cadence.Data.SourceWatermarks
 D2	direction	Cadence.ProviderAdapters.InboundSocket.Authorization	Cadence.Comms.ProviderDeliveryListenerRead
 M1	direction	Cadence.MissionModels	Cadence.Reads.MissionModels.ActiveBasis
 M2	direction	Cadence.Applications.SpacecraftConfiguration.Active	Cadence.Reads.MissionModels.ActiveBasis

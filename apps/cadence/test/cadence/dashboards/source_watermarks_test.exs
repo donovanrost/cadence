@@ -4,7 +4,7 @@ defmodule Cadence.Dashboards.SourceWatermarksTest do
   alias Cadence.Dashboards.{PlannedSourceRequest, SourceFacts, SourceRegistry, SourceResult}
   alias Cadence.Platform.OperationalEvents
 
-  alias Cadence.Projections.DataSources.Watermarks, as: SourceWatermarks
+  alias Cadence.Data.SourceWatermarks, as: SourceWatermarks
 
   alias Cadence.DataSources.SourceWatermark
 

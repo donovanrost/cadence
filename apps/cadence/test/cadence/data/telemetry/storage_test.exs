@@ -14,8 +14,8 @@ defmodule Cadence.Data.Telemetry.StorageTest do
     SourceResult
   }
 
+  alias Cadence.Data.SourceWatermarks.EventRow
   alias Cadence.Data.Telemetry.Storage.WatermarkCoalescer
-  alias Cadence.Projections.DataSources.Watermarks.EventRow
 
   alias Cadence.DataSources.SourceWatermark
 

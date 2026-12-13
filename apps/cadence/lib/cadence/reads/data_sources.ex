@@ -6,8 +6,9 @@ defmodule Cadence.Reads.DataSources do
   know which plane owns the authoritative write or projection.
   """
 
+  alias Cadence.Data.SourceWatermarks
   alias Cadence.Data.Telemetry.Storage, as: TelemetryStorage
-  alias Cadence.Projections.DataSources.{Health, Watermarks}
+  alias Cadence.Projections.DataSources.Health
 
   alias Cadence.Management.DataSources, as: Definitions
 
@@ -69,22 +70,22 @@ defmodule Cadence.Reads.DataSources do
   # plane's entry point does the write; the watermark store itself knows nothing of it.
   def fetch_source_watermark_status(source_watermark_key) do
     TelemetryStorage.flush_source_watermark(source_watermark_key)
-    Watermarks.fetch_source_watermark_status(source_watermark_key)
+    SourceWatermarks.fetch_source_watermark_status(source_watermark_key)
   end
 
   def fetch_source_watermark_for_identity(identity) do
     TelemetryStorage.flush_source_watermarks(Map.get(identity, :mission_id))
-    Watermarks.fetch_status_for_identity(identity)
+    SourceWatermarks.fetch_status_for_identity(identity)
   end
 
   def list_source_watermark_events(organization_id, mission_id, opts \\ []) do
     TelemetryStorage.flush_source_watermarks(mission_id)
-    Watermarks.list_source_watermark_events(organization_id, mission_id, opts)
+    SourceWatermarks.list_source_watermark_events(organization_id, mission_id, opts)
   end
 
   def list_source_watermark_statuses(organization_id, mission_id, opts \\ []) do
     TelemetryStorage.flush_source_watermarks(mission_id)
-    Watermarks.list_source_watermark_statuses(organization_id, mission_id, opts)
+    SourceWatermarks.list_source_watermark_statuses(organization_id, mission_id, opts)
   end
 
   defdelegate fetch_data_binding_event(organization_id, mission_id, event_id), to: Definitions
@@ -92,6 +93,6 @@ defmodule Cadence.Reads.DataSources do
 
   def fetch_source_watermark_event(organization_id, mission_id, event_id) do
     TelemetryStorage.flush_source_watermarks(mission_id)
-    Watermarks.fetch_source_watermark_event(organization_id, mission_id, event_id)
+    SourceWatermarks.fetch_source_watermark_event(organization_id, mission_id, event_id)
   end
 end

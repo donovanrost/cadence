@@ -1,4 +1,4 @@
-defmodule Cadence.Projections.DataSources.Watermarks do
+defmodule Cadence.Data.SourceWatermarks do
   @moduledoc """
   Data-plane source-watermark observation journal and live source-status store.
 
@@ -17,8 +17,8 @@ defmodule Cadence.Projections.DataSources.Watermarks do
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
 
+  alias Cadence.Data.SourceWatermarks.{EventRow, StatusRow}
   alias Cadence.Platform.Repo
-  alias Cadence.Projections.DataSources.Watermarks.{EventRow, StatusRow}
 
   @type record_result ::
           {:ok, SourceWatermarkEvent.t(), SourceWatermarkStatus.t()}

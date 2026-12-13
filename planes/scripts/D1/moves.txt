@@ -160,3 +160,8 @@ Cadence.Telemetry.Storage.QuestDB.RetentionQuestDBTest -> Cadence.Data.Telemetry
 Cadence.Telemetry.Storage.QuestDB.SQLRenderTest -> Cadence.Data.Telemetry.Storage.QuestDB.SQLRenderTest
 Cadence.Telemetry.Storage.SeedCurrentValuesTest -> Cadence.Data.Telemetry.Storage.SeedCurrentValuesTest
 Cadence.Telemetry.Storage.Writers.PostgresReadModel -> Cadence.Data.Telemetry.Storage.Writers.PostgresReadModel
+# source watermarks are data (DEC-ORCH-6.5); telemetry storage records them (DEC-D1-1)
+Cadence.Projections.DataSources.Watermarks -> Cadence.Data.SourceWatermarks
+Cadence.Projections.DataSources.Watermarks.EventRow -> Cadence.Data.SourceWatermarks.EventRow
+Cadence.Projections.DataSources.Watermarks.Retention -> Cadence.Data.SourceWatermarks.Retention
+Cadence.Projections.DataSources.Watermarks.StatusRow -> Cadence.Data.SourceWatermarks.StatusRow

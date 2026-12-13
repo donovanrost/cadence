@@ -30,9 +30,9 @@ defmodule Cadence.Data.Telemetry.Storage.WatermarkCoalescer do
 
   require Logger
 
+  alias Cadence.Data.SourceWatermarks
   alias Cadence.DataSources.SourceWatermarkEvent
   alias Cadence.Platform.Repo
-  alias Cadence.Projections.DataSources.Watermarks
 
   @table __MODULE__
   @taken {__MODULE__, :taken}
@@ -219,7 +219,7 @@ defmodule Cadence.Data.Telemetry.Storage.WatermarkCoalescer do
     opts = [publish_facts?: publish?] ++ if(bus, do: [event_bus: bus], else: [])
     attributes = Enum.map(group, fn {_key, _version, _mission_id, attrs} -> attrs end)
 
-    case Watermarks.record_source_watermarks(attributes, opts) do
+    case SourceWatermarks.record_source_watermarks(attributes, opts) do
       {:ok, _results} -> :ok
       {:error, reason} -> {:error, reason}
     end

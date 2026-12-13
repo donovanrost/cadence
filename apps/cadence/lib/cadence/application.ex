@@ -143,7 +143,7 @@ defmodule Cadence.Application do
       Cadence.Data.Runtime.PartitionStreamKeys.Retention,
       Cadence.IngressArchive.Retention,
       Cadence.Data.Telemetry.Storage.ObservationIdentityStates.Retention,
-      Cadence.Projections.DataSources.Watermarks.Retention,
+      Cadence.Data.SourceWatermarks.Retention,
       Cadence.Protocol.RecordArchive.FileSystem.Retention,
       Cadence.Protocol.RecordArchive.Quarantine.Retention,
       Cadence.Protocol.RecordArchive.AnomalyRetention,

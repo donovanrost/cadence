@@ -24,7 +24,7 @@ defmodule Cadence.Dashboards.SourceRegistry do
 
   alias Cadence.Projections.DataSources.Health, as: SourceHealth
 
-  alias Cadence.Projections.DataSources.Watermarks, as: SourceWatermarks
+  alias Cadence.Data.SourceWatermarks, as: SourceWatermarks
 
   alias Cadence.Dashboards.SourceRegistry.{
     AdapterOptions,

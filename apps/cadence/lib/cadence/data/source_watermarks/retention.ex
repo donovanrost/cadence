@@ -1,4 +1,4 @@
-defmodule Cadence.Projections.DataSources.Watermarks.Retention do
+defmodule Cadence.Data.SourceWatermarks.Retention do
   @moduledoc """
   Retention for `data_source_watermark_events` (#694): the history of every watermark transition,
   one row per change per source. Nothing else deletes it, and at constellation scale it grows with
