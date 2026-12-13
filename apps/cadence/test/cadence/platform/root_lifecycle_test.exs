@@ -3,11 +3,10 @@ defmodule Cadence.Platform.RootLifecycleTest do
 
   @moduletag :ingest_journal_matrix
 
-  alias Cadence.Contacts.Path, as: ContactPath
-  alias Cadence.Contacts.RealizedContact
   alias Cadence.Control.Commanding.{CommandQueueEntry, CommandQueueEntryRow}
   alias Cadence.Control.Commanding.{CommandRequestRow, Dispatcher, DispatchSupervisor}
   alias Cadence.Control.Commanding.{ProcessNamespace, VerifierScheduler}
+  alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Control.MissionRuntime, as: ControlMissionRuntime
   alias Cadence.Control.MissionRuntimeReconciler
   alias Cadence.Control.Missions, as: ControlMissions
@@ -16,6 +15,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.Facts
   alias Cadence.Management.Commanding.Contracts.CommandRequest
+  alias Cadence.Management.Contacts.Contracts.Path, as: ContactPath
   alias Cadence.Reads.Dashboards.{DashboardResolveResult, RuntimeCache, RuntimeCacheKey}
   alias Cadence.Reads.Dashboards.{RuntimeComposition, SourceCircuitBreaker}
 
@@ -707,7 +707,11 @@ defmodule Cadence.Platform.RootLifecycleTest do
         ]
       })
 
-    assert :ok = Cadence.Contacts.Facts.publish(instance.composition.event_bus, contact)
+    assert :ok =
+             Cadence.Control.Contacts.Contracts.Facts.publish(
+               instance.composition.event_bus,
+               contact
+             )
 
     assert_received {:root_lane_dispatch, ^owner, lane, dispatch_opts}
     assert dispatch_opts[:process_namespace] == namespace

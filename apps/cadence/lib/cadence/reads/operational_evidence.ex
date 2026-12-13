@@ -6,7 +6,7 @@ defmodule Cadence.Reads.OperationalEvidence do
   request planning and frame presentation remain outside this module.
   """
 
-  alias Cadence.Contacts
+  alias Cadence.Control.Contacts
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Reads.DataSources
   alias Cadence.Reads.MissionEvents, as: MissionEventReads

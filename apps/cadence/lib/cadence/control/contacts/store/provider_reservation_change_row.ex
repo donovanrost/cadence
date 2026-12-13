@@ -5,7 +5,7 @@ defmodule Cadence.Control.Contacts.Store.ProviderReservationChangeRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Contacts.ProviderReservationChange
+  alias Cadence.Control.Contacts.ProviderReservationChange
   alias Cadence.Platform.Persistence.{JsonDocument, OrganizationScope}
 
   @primary_key {:provider_reservation_change_id, :string, autogenerate: false}

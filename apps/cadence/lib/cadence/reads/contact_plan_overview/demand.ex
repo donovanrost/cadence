@@ -6,7 +6,8 @@ defmodule Cadence.Reads.ContactPlanOverview.Demand do
   """
 
   alias Cadence.Management.ContactPlanning.{ContactOpportunitySnapshot, ContactPlanVersion}
-  alias Cadence.Management.Contacts
+  alias Cadence.Management.ContactPlanning.ContactRequirements
+  alias Cadence.Management.ContactPlanning.Store.PlanDemandCounts
   alias Cadence.Reads.PlanMeasures
 
   @doc """
@@ -30,8 +31,8 @@ defmodule Cadence.Reads.ContactPlanOverview.Demand do
           uniq: true,
           do: {id, rev}
 
-    versions = Contacts.fetch_requirement_versions(organization_id, mission_id, pins)
-    counts = Contacts.plan_demand_counts(organization_id, mission_id, evaluations, unmet)
+    versions = ContactRequirements.fetch_versions(organization_id, mission_id, pins)
+    counts = PlanDemandCounts.load(organization_id, mission_id, evaluations, unmet)
 
     rules =
       for evaluation <- evaluations,

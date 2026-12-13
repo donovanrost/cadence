@@ -4,17 +4,19 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
   import Ecto.Query
 
   alias Cadence.Control.Commanding
+  alias Cadence.Control.Contacts
   alias Cadence.Management.Catalog
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
-  alias Cadence.Contacts.{ContactStore, Path, RealizedContact, ScheduledContact, TransportBinding}
   alias Cadence.Control.Commanding.{Dispatcher, DispatchSupervisor, ProcessNamespace}
   alias Cadence.Control.ContactFactConsumer
+  alias Cadence.Control.Contacts.{ContactStore, RealizedContact, ScheduledContact}
   alias Cadence.Data.Runtime.TransportRecords.TransportActionRequestRow
   alias Cadence.Management.Catalog.Artifact
   alias Cadence.Management.Commanding.Contracts.CommandRequest
+  alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.EventBus
@@ -471,7 +473,7 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
     now = DateTime.utc_now()
 
     {:ok, scheduled} =
-      Cadence.Contacts.persist_scheduled_contact(
+      Contacts.persist_scheduled_contact(
         dispatcher_scope.organization_id,
         ScheduledContact.new(%{
           scheduled_contact_id:

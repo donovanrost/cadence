@@ -2,7 +2,7 @@ defmodule Cadence.RuntimeTestSupportTest do
   @moduledoc "The default RuntimeCase teardown stops contact-settler children before its sandbox closes."
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Contacts.ContactSettler
+  alias Cadence.Control.Contacts.ContactSettler
   alias Cadence.RuntimeTestSupport
 
   test "cleanup stops every child of the default contact-settler supervisor" do

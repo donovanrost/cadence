@@ -4,6 +4,7 @@ defmodule Cadence.GroupReleaseFixtures do
   uplink path and gateway), and armed command groups on it (U46 group release).
   """
 
+  alias Cadence.Control.Contacts
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.Artifact
   alias Cadence.Management.Spacecraft.SpacecraftStore
@@ -11,9 +12,10 @@ defmodule Cadence.GroupReleaseFixtures do
 
   alias Cadence.Boundary.Ids
   alias Cadence.CommandMemberFixtures
-  alias Cadence.Contacts.{Path, RealizedContact, ScheduledContact, TransportBinding}
   alias Cadence.Control.Commanding.Groups.{CommandGroup, GroupStore}
+  alias Cadence.Control.Contacts.{RealizedContact, ScheduledContact}
   alias Cadence.Management.Commanding.Contracts.CommandRequest
+  alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
@@ -139,10 +141,10 @@ defmodule Cadence.GroupReleaseFixtures do
         paths: paths
       })
 
-    {:ok, _} = Cadence.Contacts.persist_realized_contact(@org, contact)
+    {:ok, _} = Contacts.persist_realized_contact(@org, contact)
 
     {:ok, _pid} =
-      Cadence.Contacts.start_realized_contact(@org, @mission, contact.realized_contact_id)
+      Contacts.start_realized_contact(@org, @mission, contact.realized_contact_id)
 
     contact
   end
@@ -153,7 +155,7 @@ defmodule Cadence.GroupReleaseFixtures do
     id = "scheduled-group-" <> suffix
 
     {:ok, _} =
-      Cadence.Contacts.persist_scheduled_contact(
+      Contacts.persist_scheduled_contact(
         @org,
         ScheduledContact.new(%{
           scheduled_contact_id: id,

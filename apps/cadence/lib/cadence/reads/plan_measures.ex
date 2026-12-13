@@ -13,7 +13,7 @@ defmodule Cadence.Reads.PlanMeasures do
     offer) among passes not yet sent to the provider, overall and per provider.
   """
 
-  alias Cadence.Contacts.UplinkLegs
+  alias Cadence.Control.Contacts.UplinkLegs
   alias Cadence.Management.ContactPlanning.{ContactGaps, ContactOpportunitySnapshot}
 
   @day_s 86_400

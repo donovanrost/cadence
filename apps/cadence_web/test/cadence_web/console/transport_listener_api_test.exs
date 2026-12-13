@@ -1,8 +1,8 @@
 defmodule CadenceWeb.Console.TransportListenerAPITest do
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Contacts.ProfileStore
   alias Cadence.Management.Comms.TransportStore
+  alias Cadence.Management.Contacts.ProfileStore
   alias Cadence.ReadyProviderFixtures
   alias CadenceWeb.TestFixtures
 

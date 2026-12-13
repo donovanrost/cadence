@@ -4,7 +4,7 @@ defmodule Cadence.Reads.ContactStart do
   named-release block (api U46) and the hand-started rows on the passes read (U78).
   """
 
-  alias Cadence.Contacts.RealizedContact
+  alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Platform.Accounts.MemberNames
 
   @doc """

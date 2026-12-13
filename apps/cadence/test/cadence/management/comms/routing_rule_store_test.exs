@@ -2,10 +2,11 @@ defmodule Cadence.Management.Comms.RoutingRuleStoreTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}
+  alias Cadence.Management.Contacts
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
-  alias Cadence.Contacts.LinkAssignmentStore
   alias Cadence.Management.Comms.{RoutingRule, Transport}
+  alias Cadence.Management.Contacts.LinkAssignmentStore
   alias Cadence.Management.Spacecraft
 
   setup do
@@ -82,7 +83,7 @@ defmodule Cadence.Management.Comms.RoutingRuleStoreTest do
     assert is_binary(persisted.materialized_link_assignment_id)
 
     assert {:ok, assignment} =
-             Cadence.Contacts.fetch_link_assignment(
+             Contacts.fetch_link_assignment(
                organization_id,
                mission_id,
                persisted.materialized_link_assignment_id

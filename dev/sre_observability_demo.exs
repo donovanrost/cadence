@@ -1,4 +1,5 @@
 defmodule Cadence.Dev.SreObservabilityDemo do
+  alias Cadence.Control.Contacts
   alias Cadence.Data.Runtime
   alias Cadence.Management.Dashboards.DocumentCodec
   alias Cadence.Management.Dashboards.Documents
@@ -15,9 +16,9 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   @moduledoc false
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact, ScheduledContact}
   alias Cadence.Control.Commanding.{CommandQueueEntry, CommandQueueEntryRow}
   alias Cadence.Control.Commanding.CommandRequestRow
+  alias Cadence.Control.Contacts.{RealizedContact, ScheduledContact}
   alias Cadence.Control.MissionRuntimeReconciler
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Data.Limits.Event, as: LimitEvent
@@ -26,6 +27,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Data.SourceHealth
   alias Cadence.Data.Telemetry.Profiler
   alias Cadence.Management.Commanding.Contracts.CommandRequest
+  alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
   alias Cadence.Management.Dashboards.Contracts.{Document, Placement, Section, WidgetDef}
   alias Cadence.Management.DataSources
   alias Cadence.Management.Spacecraft
@@ -354,7 +356,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
         ]
       })
 
-    Cadence.Contacts.persist_scheduled_contact(ids.organization_id, scheduled_contact)
+    Contacts.persist_scheduled_contact(ids.organization_id, scheduled_contact)
   end
 
   defp ensure_data_sources do
@@ -875,7 +877,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
 
     wait_until(
       fn ->
-        case Cadence.Contacts.fetch_realized_contact(
+        case Contacts.fetch_realized_contact(
                ids.organization_id,
                ids.mission_id,
                realized_contact_id

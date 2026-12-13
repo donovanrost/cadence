@@ -27,3 +27,6 @@ Control.PlatformBindings
 Data.SourceHealth
 Data.SourceWatermarks
 Data.SourceState
+Data.ProviderAdapters
+Management.Contacts
+Data.Contacts

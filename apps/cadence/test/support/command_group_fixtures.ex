@@ -5,14 +5,15 @@ defmodule Cadence.CommandGroupFixtures do
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.CommandAuthoringFixtures
   alias Cadence.CommandReviewFixtures
-  alias Cadence.Contacts.ProviderReservation
   alias Cadence.Control.{AuthoredVersions, ModelWithdrawal}
   alias Cadence.Control.Commanding.Groups.Validation
+  alias Cadence.Control.Contacts.ProviderReservation
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.ExactCommandAuthoringFixtures
   alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Management.Comms.Transport
   alias Cadence.Management.Configuration.{ChangeSetStore, Ledger}
+  alias Cadence.Management.Contacts
   alias Cadence.Management.MissionModels
   alias Cadence.Management.MissionModels.Compositions
   alias Cadence.Management.SourceEndpoints
@@ -301,7 +302,7 @@ defmodule Cadence.CommandGroupFixtures do
       )
 
     {:ok, profile} =
-      Cadence.Contacts.fetch_provider_profile(
+      Contacts.fetch_provider_profile(
         org,
         mission,
         transport.materialized_provider_profile_id

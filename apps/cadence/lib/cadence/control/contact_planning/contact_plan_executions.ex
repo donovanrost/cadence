@@ -4,6 +4,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
   import Ecto.Query
 
   alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.ContactPlanning.AutomationGrants
   alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.Control.ContactPlanning.{ContactPlanExecutionItem, Planner}
@@ -17,10 +18,9 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
   }
 
   alias Cadence.Management.ContactPlanning.Contracts.ApprovedContactPlan
-  alias Cadence.Management.Contacts, as: ManagementContacts
 
-  alias Cadence.Contacts.{ProviderBooking, ProviderReservation, ProviderReservations}
-  alias Cadence.Contacts.{ProviderScheduling, UplinkLegs}
+  alias Cadence.Control.Contacts.{ProviderBooking, ProviderReservation, ProviderReservations}
+  alias Cadence.Control.Contacts.{ProviderScheduling, UplinkLegs}
 
   alias Cadence.Control.ContactPlanning.Store.ContactPlanExecutionItemRow
 
@@ -205,7 +205,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
   defp begin_execution(%Scope{} = scope, mission_id, plan_id, opts) do
     %{"id" => started_by} = Scope.audit_actor(scope)
 
-    ManagementContacts.start_execution_projection(
+    ContactPlans.start_execution_projection(
       scope.organization_id,
       mission_id,
       plan_id,
@@ -327,7 +327,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
   end
 
   defp fetch_snapshot(item) do
-    case ManagementContacts.fetch_opportunity_snapshot(
+    case ContactPlans.fetch_opportunity_snapshot(
            item.organization_id,
            item.mission_id,
            item.contact_opportunity_snapshot_id
@@ -545,7 +545,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
              ContactPlans.fetch_locked(organization_id, mission_id, plan_id),
            items = list(organization_id, mission_id, plan_id, plan_version),
            {:ok, plan} <-
-             ManagementContacts.update_execution_projection(
+             ContactPlans.update_execution_projection(
                organization_id,
                mission_id,
                plan_id,
@@ -603,7 +603,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutions do
     grant_id = Keyword.get(opts, :automation_grant_id)
     evidence = Keyword.get(opts, :automation_evidence, %{})
 
-    case ManagementContacts.authorize_automation(
+    case AutomationGrants.authorize(
            scope,
            mission_id,
            grant_id,

@@ -3,7 +3,7 @@ defmodule CadenceWeb.Console.ContactQueueAPITest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.CommandGroupFixtures
-  alias Cadence.Contacts.PassResults.Row
+  alias Cadence.Control.Contacts.PassResults.Row
   alias Cadence.Management.Comms.{GroundStation, GroundStationStore, StationAvailability}
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth.Scope

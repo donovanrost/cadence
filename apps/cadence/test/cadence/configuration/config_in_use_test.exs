@@ -8,18 +8,13 @@ defmodule Cadence.Configuration.ConfigInUseTest do
   import Cadence.ConfigurationFixtures
   import ExUnit.CaptureLog
 
-  alias Cadence.Contacts
+  alias Cadence.Control.Contacts
   alias Cadence.Management.Comms.{ListenClaims, RoutingRule, RoutingRuleStore, TransportStore}
 
-  alias Cadence.Contacts.{
-    ContactStartAttention,
-    ContactStore,
-    PathTemplate,
-    PathTemplateStore,
-    ProfileStore,
-    RealizedContact,
-    ScheduledContact
-  }
+  alias Cadence.Control.Contacts.{ContactStore, RealizedContact, ScheduledContact}
+  alias Cadence.Management.Contacts.Contracts.PathTemplate
+  alias Cadence.Management.Contacts.{PathTemplateStore, ProfileStore}
+  alias Cadence.Reads.ContactStartAttention
 
   alias Cadence.Control.{Configuration, ConfigUsers}
   alias Cadence.ProviderChangeFixtures

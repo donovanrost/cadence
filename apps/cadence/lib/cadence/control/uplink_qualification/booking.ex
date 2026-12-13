@@ -6,9 +6,9 @@ defmodule Cadence.Control.UplinkQualification.Booking do
   the same booking.
   """
 
-  alias Cadence.Contacts
-  alias Cadence.Contacts.ProviderClients.Registry
-  alias Cadence.Contacts.ProviderReservations
+  alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.ProviderClients.Registry
+  alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.Control.Providers.CredentialResolver
   alias Cadence.Management.Providers
 

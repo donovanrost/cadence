@@ -10,7 +10,6 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
   import Cadence.ReadyProviderFixtures
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Contacts.ProfileStore
   alias Cadence.Control.DeliveryListeners
   alias Cadence.Control.DeliveryListeners.Reconciler
   alias Cadence.Data.IngressJournal.FileSystem, as: Journal
@@ -23,6 +22,7 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
   alias Cadence.DeliveryCredentialFixtures
   alias Cadence.Management.Comms
   alias Cadence.Management.Comms.Transport
+  alias Cadence.Management.Contacts.ProfileStore
   alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, Providers}
   alias Cadence.Management.ProviderCredentials
   alias Cadence.Management.ProviderDeliveryCredentials

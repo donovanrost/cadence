@@ -5,7 +5,7 @@ defmodule Cadence.Data.Runtime.DownlinkRecords.DownlinkDiagnosticRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Contacts.DownlinkDiagnostic
+  alias Cadence.Data.Contacts.Contracts.DownlinkDiagnostic
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Persistence.OrganizationScope
 

@@ -3,7 +3,7 @@ defmodule Cadence.Reads.StationImpactTest do
 
   import Cadence.ConfigurationFixtures, only: [member_scope: 3]
 
-  alias Cadence.Contacts.ProviderReservations
+  alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.ProviderChangeFixtures
   alias Cadence.Reads.StationImpact
 

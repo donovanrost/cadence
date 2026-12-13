@@ -3,7 +3,7 @@ defmodule Cadence.Management.Comms.RoutingRuleStore.Batch do
 
   import Ecto.Query
 
-  alias Cadence.Contacts.{LinkAssignmentStore, PathTemplateStore, ProfileStore}
+  alias Cadence.Management.Contacts.{LinkAssignmentStore, PathTemplateStore, ProfileStore}
 
   alias Cadence.Management.Comms.{
     RoutingRuleEventRow,

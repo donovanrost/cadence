@@ -1,7 +1,7 @@
 defmodule Cadence.Control.Providers.FleetOpportunitySearch do
   @moduledoc false
 
-  alias Cadence.Contacts.ProviderScheduling
+  alias Cadence.Control.Contacts.ProviderScheduling
   alias Cadence.Control.Providers
   alias Cadence.Control.Providers.Opportunity
 

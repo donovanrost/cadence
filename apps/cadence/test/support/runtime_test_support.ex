@@ -1,7 +1,7 @@
 defmodule Cadence.RuntimeTestSupport do
   @moduledoc false
 
-  alias Cadence.Contacts.ContactSettler
+  alias Cadence.Control.Contacts.ContactSettler
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Data.Runtime
   alias Cadence.Data.Telemetry.CurrentValueStore

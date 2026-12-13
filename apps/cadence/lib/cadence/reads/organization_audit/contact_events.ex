@@ -7,7 +7,7 @@ defmodule Cadence.Reads.OrganizationAudit.ContactEvents do
   The latest 200.
   """
 
-  alias Cadence.Contacts
+  alias Cadence.Control.Contacts
 
   @spec list(binary(), binary()) :: [map()]
   def list(organization_id, mission_id) do

@@ -3,10 +3,11 @@ defmodule Cadence.Control.Commanding.ReleaseTargetSelection do
   Selects eligible realized contacts, uplink paths, and transport bindings.
   """
 
-  alias Cadence.Contacts
-  alias Cadence.Contacts.{Path, RealizedContact, TransportBinding}
   alias Cadence.Control.Commanding.{CommandWindow, ReleaseTargetGuard}
+  alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Management.Commanding.Contracts.CommandRequest
+  alias Cadence.Management.Contacts.Contracts.{Path, TransportBinding}
 
   @doc "The contact, if it may carry a release at `at` (`CommandWindow`: in its pass, uplink kept)."
   @spec fetch_realized_contact(binary(), binary(), binary(), DateTime.t()) ::

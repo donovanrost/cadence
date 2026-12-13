@@ -21,7 +21,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomationTest do
     FleetPlanningPolicies
   }
 
-  alias Cadence.Contacts.{ProviderReservation, ProviderReservations}
+  alias Cadence.Control.Contacts.{ProviderReservation, ProviderReservations}
   alias Cadence.Management.ContactPlanning.Store.ContactPlanApprovalRow
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.Providers.Contracts.MissionProvider

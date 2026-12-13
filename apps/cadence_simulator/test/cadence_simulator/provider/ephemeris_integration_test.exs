@@ -9,7 +9,7 @@ defmodule CadenceSimulator.Provider.EphemerisIntegrationTest do
   @moduletag :integration
   @moduletag :config
 
-  alias Cadence.Contacts.ProviderClients.SimulatorHTTP
+  alias Cadence.Control.Contacts.ProviderClients.SimulatorHTTP
   alias Cadence.Control.ElementSets.Contracts.ElementSet
   alias Cadence.Control.ElementSets.OmmDocument
   alias Cadence.Control.Providers.{ProviderContext, ProviderError}

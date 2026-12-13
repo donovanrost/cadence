@@ -1,29 +1,30 @@
 defmodule Cadence.Control.Contacts do
-  @moduledoc "Control-plane executor for exact realized Contact runtime handoffs."
+  @moduledoc """
+  Control's boundary for contacts: scheduled and realized contacts and their lifecycle, the
+  reconciler's wakeups, provider reservation resolution, and the approved-plan handoff.
 
-  alias Cadence.Control.DeliveryListeners
-  alias Cadence.Management.Comms.{ListenClaims, StationRefs}
-  alias Cadence.Platform.Auth.{Policy, Scope}
+  What control runs against, the exact runtime spec handed to data, is
+  `Cadence.Control.Contacts.Runtime`.
+  """
 
   alias Cadence.Control.ContactPlanning.{ContactPlanExecutionItem, ContactPlanExecutions}
-  alias Cadence.Management.ContactPlanning.{ConfirmationWindow, FleetRunLock}
 
-  alias Cadence.Contacts.{
+  alias Cadence.Control.Contacts.{
+    ContactAction,
+    ContactLifecycle,
+    ContactRuntimeConfig,
     ContactStore,
-    ListenerRefusalAttention,
-    ProviderReservation,
     ProviderReservations,
     RealizedContact,
     ScheduledContact,
-    Scheduler
+    Scheduler,
+    SchedulerReadModel
   }
 
-  alias Cadence.Data.Runtime.Contacts, as: RuntimeContacts
-  alias Cadence.Data.Runtime.RealizedContactRuntimeSpec
+  alias Cadence.Management.ContactPlanning.{ApprovedPlans, ConfirmationWindow, FleetRunLock}
   alias Cadence.Management.ContactPlanning.Contracts.ApprovedContactPlan
-  alias Cadence.Management.Contacts, as: ManagementContacts
-  alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.ResolutionEvidence
 
   @doc "Reviews a scoped provider reservation before resolving its uncertain outcome."
@@ -81,7 +82,7 @@ defmodule Cadence.Control.Contacts do
         opts \\ []
       ) do
     with {:ok, approved_plan} <-
-           ManagementContacts.approve_plan(
+           ApprovedPlans.approve(
              current_scope,
              mission_id,
              plan_id,
@@ -99,7 +100,7 @@ defmodule Cadence.Control.Contacts do
           {:ok, %{plan: struct(), items: [ContactPlanExecutionItem.t()]}} | {:error, term()}
   def execute_approved_plan(%Scope{} = current_scope, mission_id, plan_id, opts \\ []) do
     with {:ok, approved_plan} <-
-           ManagementContacts.fetch_approved_plan(
+           ApprovedPlans.fetch(
              current_scope.organization_id,
              mission_id,
              plan_id
@@ -183,7 +184,7 @@ defmodule Cadence.Control.Contacts do
   end
 
   defp plan_items(organization_id, mission_id, plan_id) do
-    case ManagementContacts.fetch_approved_plan(organization_id, mission_id, plan_id) do
+    case ApprovedPlans.fetch(organization_id, mission_id, plan_id) do
       {:ok, approved} ->
         list_plan_execution(organization_id, mission_id, plan_id, approved.contact_plan_version)
 
@@ -192,317 +193,278 @@ defmodule Cadence.Control.Contacts do
     end
   end
 
-  @doc "Per-spacecraft in-contact / next AOS / last LOS from booked reservations."
-  defdelegate contact_summary(org, mission, now),
-    to: ProviderReservations,
-    as: :contact_summary
+  @spec persist_scheduled_contact(ScheduledContact.t()) ::
+          {:ok, ScheduledContact.t()} | {:error, term()}
+  def persist_scheduled_contact(%ScheduledContact{} = scheduled_contact) do
+    with {:ok, prepared_scheduled_contact} <- ContactRuntimeConfig.prepare(scheduled_contact),
+         :ok <- ContactRuntimeConfig.validate(prepared_scheduled_contact) do
+      ContactStore.persist_scheduled(prepared_scheduled_contact)
+    end
+  end
 
-  @doc "Reservations overlapping a time window (console passes read)."
-  defdelegate list_provider_reservations_in_window(org, mission, from, to, opts \\ []),
-    to: ProviderReservations,
-    as: :list_in_window
+  @spec persist_scheduled_contact(binary(), ScheduledContact.t()) ::
+          {:ok, ScheduledContact.t()} | {:error, term()}
+  def persist_scheduled_contact(organization_id, %ScheduledContact{} = scheduled_contact)
+      when is_binary(organization_id) do
+    with {:ok, scoped_scheduled_contact} <-
+           put_organization_scope(scheduled_contact, organization_id),
+         {:ok, _mission} <-
+           Missions.fetch_mission(
+             scoped_scheduled_contact.organization_id,
+             scoped_scheduled_contact.mission_id
+           ) do
+      persist_scheduled_contact(scoped_scheduled_contact)
+    end
+  end
 
-  @doc "Whether the booking's uplink leg was dropped by an accepted change (no command window)."
-  defdelegate uplink_leg_dropped?(reservation), to: Cadence.Contacts.UplinkLegs, as: :dropped?
-
-  @doc "Dropped uplink legs among the reservations, with when and why (api U46 reads)."
-  defdelegate uplink_drops(org, mission, reservation_ids),
-    to: Cadence.Contacts.UplinkLegs,
-    as: :drops
-
-  @spec fetch_provider_reservation(binary(), binary(), binary()) ::
-          {:ok, ProviderReservation.t()} | {:error, term()}
-  def fetch_provider_reservation(organization_id, mission_id, reservation_id),
-    do: ProviderReservations.fetch(organization_id, mission_id, reservation_id)
-
-  defdelegate approve_provider_change(scope, change_id, hash, reason),
-    to: Cadence.Contacts.ProviderChangeApprovals,
-    as: :approve
-
-  defdelegate reject_provider_change(scope, change_id, hash, reason),
-    to: Cadence.Contacts.ProviderChangeApprovals,
-    as: :reject
-
-  defdelegate acknowledge_provider_change(scope, change_id, hash, reason),
-    to: Cadence.Contacts.ProviderChangeApprovals,
-    as: :acknowledge
+  @spec fetch_scheduled_contact(binary(), binary()) ::
+          {:ok, ScheduledContact.t()} | {:error, term()}
+  def fetch_scheduled_contact(mission_id, scheduled_contact_id)
+      when is_binary(mission_id) and is_binary(scheduled_contact_id) do
+    ContactStore.fetch_scheduled(mission_id, scheduled_contact_id)
+  end
 
   @spec fetch_scheduled_contact(binary(), binary(), binary()) ::
           {:ok, ScheduledContact.t()} | {:error, term()}
-  def fetch_scheduled_contact(organization_id, mission_id, scheduled_contact_id),
-    do: ContactStore.fetch_scheduled(organization_id, mission_id, scheduled_contact_id)
+  def fetch_scheduled_contact(organization_id, mission_id, scheduled_contact_id)
+      when is_binary(organization_id) and is_binary(mission_id) and
+             is_binary(scheduled_contact_id) do
+    ContactStore.fetch_scheduled(organization_id, mission_id, scheduled_contact_id)
+  end
 
-  defdelegate fetch_realized_contact(org, mission, contact), to: ContactStore, as: :fetch_realized
+  @spec list_scheduled_contacts(binary()) :: [ScheduledContact.t()]
+  def list_scheduled_contacts(mission_id) when is_binary(mission_id) do
+    ContactStore.list_scheduled(mission_id)
+  end
 
-  defdelegate fetch_scheduled_contact_revision(org, mission, contact, revision),
-    to: Cadence.Contacts.ScheduledContactRevisions,
-    as: :fetch_scoped
+  @spec list_scheduled_contacts(binary(), binary()) :: [ScheduledContact.t()]
+  def list_scheduled_contacts(organization_id, mission_id)
+      when is_binary(organization_id) and is_binary(mission_id) do
+    ContactStore.list_scheduled(organization_id, mission_id)
+  end
 
-  defdelegate list_scheduled_contact_revisions_page(
-                org,
-                mission,
-                contact,
-                revision,
-                before_revision
-              ), to: Cadence.Contacts.ScheduledContactRevisions, as: :list_page
+  @spec list_contact_actions(binary(), keyword()) :: [ContactAction.t()]
+  def list_contact_actions(mission_id, opts \\ []) when is_binary(mission_id) and is_list(opts) do
+    ContactStore.list_actions(mission_id, opts)
+  end
 
-  @spec start_realized_contact(RealizedContact.t()) :: {:ok, pid()} | {:error, term()}
-  def start_realized_contact(%RealizedContact{} = realized_contact) do
-    # SAFETY: a listen host:port is one mission's (ListenClaims). A pass whose pinned listener
-    # another mission also claims doesn't start, so neither mission's listener can take the
-    # other's peer (fail closed).
-    with :ok <- ListenClaims.check_paths(realized_contact.mission_id, realized_contact.paths),
-         {:ok, %RealizedContactRuntimeSpec{} = spec} <- runtime_spec(realized_contact) do
-      RuntimeContacts.start(spec)
+  @spec list_contact_actions(binary(), binary(), keyword()) :: [ContactAction.t()]
+  def list_contact_actions(organization_id, mission_id, opts)
+      when is_binary(organization_id) and is_binary(mission_id) and is_list(opts) do
+    ContactStore.list_actions(organization_id, mission_id, opts)
+  end
+
+  @spec persist_realized_contact(RealizedContact.t()) ::
+          {:ok, RealizedContact.t()} | {:error, term()}
+  def persist_realized_contact(%RealizedContact{} = realized_contact) do
+    ContactStore.persist_realized(realized_contact)
+  end
+
+  @spec persist_realized_contact(binary(), RealizedContact.t()) ::
+          {:ok, RealizedContact.t()} | {:error, term()}
+  def persist_realized_contact(organization_id, %RealizedContact{} = realized_contact)
+      when is_binary(organization_id) do
+    with {:ok, scoped_realized_contact} <-
+           put_organization_scope(realized_contact, organization_id),
+         {:ok, _mission} <-
+           Missions.fetch_mission(
+             scoped_realized_contact.organization_id,
+             scoped_realized_contact.mission_id
+           ) do
+      persist_realized_contact(scoped_realized_contact)
     end
   end
 
-  @doc """
-  Starts an ended contact's runtime without intake, to store what its ingress journal kept
-  (DECISIONS #71 replay): journals, executor and projector only; no provider adapter or transport.
-  """
-  @spec start_replay(RealizedContact.t()) :: {:ok, pid()} | {:error, term()}
-  def start_replay(%RealizedContact{} = realized_contact) do
-    with {:ok, %RealizedContactRuntimeSpec{} = spec} <-
-           runtime_spec(realized_contact, intake?: false) do
-      RuntimeContacts.start(spec)
-    end
+  @spec fetch_realized_contact(binary(), binary()) ::
+          {:ok, RealizedContact.t()} | {:error, term()}
+  def fetch_realized_contact(mission_id, realized_contact_id)
+      when is_binary(mission_id) and is_binary(realized_contact_id) do
+    ContactStore.fetch_realized(mission_id, realized_contact_id)
   end
 
-  @spec stop_realized_contact(binary(), binary()) :: :ok | {:error, term()}
-  def stop_realized_contact(mission_id, realized_contact_id),
-    do: RuntimeContacts.stop(mission_id, realized_contact_id)
-
-  @spec stop_realized_contact_sync(binary(), binary()) :: :ok | {:error, term()}
-  def stop_realized_contact_sync(mission_id, realized_contact_id),
-    do: RuntimeContacts.stop_sync(mission_id, realized_contact_id)
-
-  @spec quiesce_realized_contact(binary(), binary()) :: :ok | {:error, term()}
-  def quiesce_realized_contact(mission_id, realized_contact_id),
-    do: RuntimeContacts.quiesce(mission_id, realized_contact_id)
-
-  @spec terminate_realized_contact(binary(), binary()) :: :ok | {:error, term()}
-  def terminate_realized_contact(mission_id, realized_contact_id),
-    do: RuntimeContacts.terminate(mission_id, realized_contact_id)
-
-  @spec realized_contact_journal_backlog(binary(), binary()) :: map()
-  def realized_contact_journal_backlog(mission_id, realized_contact_id),
-    do: RuntimeContacts.backlog(mission_id, realized_contact_id)
-
-  @spec realized_contact_incomplete_at_end(binary(), binary()) :: [map()]
-  def realized_contact_incomplete_at_end(mission_id, realized_contact_id),
-    do: RuntimeContacts.incomplete_at_end(mission_id, realized_contact_id)
-
-  @spec realized_contact_scid_checks(binary(), binary()) :: [map()]
-  def realized_contact_scid_checks(mission_id, realized_contact_id),
-    do: RuntimeContacts.scid_checks(mission_id, realized_contact_id)
-
-  @spec ingress_journal_enabled?() :: boolean()
-  def ingress_journal_enabled?, do: RuntimeContacts.journal_enabled?()
-
-  @spec journaled_realized_contact_ids(binary()) :: MapSet.t(binary())
-  def journaled_realized_contact_ids(mission_id), do: RuntimeContacts.journaled_ids(mission_id)
-
-  @spec stored_ingress_journals(binary()) :: [map()]
-  def stored_ingress_journals(mission_id), do: RuntimeContacts.stored_journals(mission_id)
-
-  @doc "The ingress journal's disk (Runtime.Contacts.journal_volume/1, ux U66)."
-  @spec ingress_journal_volume(keyword()) :: {:ok, map()} | :unknown
-  def ingress_journal_volume(opts \\ []), do: RuntimeContacts.journal_volume(opts)
-
-  @doc "The mission's shared-listener adapters and their refusals (Runtime.Contacts, ux U50)."
-  @spec listener_refusals(binary()) :: [map()]
-  def listener_refusals(mission_id), do: RuntimeContacts.listener_refusals(mission_id)
-
-  @spec listener_refusals(binary(), binary()) :: [map()]
-  def listener_refusals(mission_id, realized_contact_id),
-    do: RuntimeContacts.listener_refusals(mission_id, realized_contact_id)
-
-  @doc """
-  Second connections refused for a contact (ux U50 Technical details): live while it runs, else
-  what its settler recorded at LOS, else nil.
-  """
-  @spec second_connections_refused(binary(), binary(), binary()) :: non_neg_integer() | nil
-  def second_connections_refused(organization_id, mission_id, realized_contact_id),
-    do:
-      ListenerRefusalAttention.second_connections_refused(
-        organization_id,
-        mission_id,
-        realized_contact_id
-      )
-
-  @spec ingress_journal_open?(binary(), binary()) :: boolean()
-  def ingress_journal_open?(mission_id, realized_contact_id),
-    do: RuntimeContacts.journal_open?(mission_id, realized_contact_id)
-
-  @spec stored_ingress_journal_drain(map()) ::
-          {:drained, non_neg_integer()} | {:not_drained, term(), non_neg_integer()}
-  def stored_ingress_journal_drain(stream), do: RuntimeContacts.stored_journal_drain(stream)
-
-  @spec reclaim_stored_ingress_journal(map()) :: :ok | {:error, term()}
-  def reclaim_stored_ingress_journal(stream), do: RuntimeContacts.reclaim_stored_journal(stream)
-
-  @spec running_realized_contact_ids(binary()) :: [binary()]
-  def running_realized_contact_ids(mission_id), do: RuntimeContacts.running_ids(mission_id)
-
-  @spec realized_contact_running?(binary(), binary()) :: boolean()
-  def realized_contact_running?(mission_id, realized_contact_id),
-    do: RuntimeContacts.running?(mission_id, realized_contact_id)
-
-  @spec realized_contact_snapshot(binary(), binary()) :: {:ok, map()} | {:error, term()}
-  def realized_contact_snapshot(mission_id, realized_contact_id),
-    do: RuntimeContacts.snapshot(mission_id, realized_contact_id)
-
-  defp runtime_spec(realized_contact, opts \\ []) do
-    RealizedContactRuntimeSpec.new(%{
-      intake?: Keyword.get(opts, :intake?, true),
-      runtime_spec_id: "realized_contact_runtime:#{realized_contact.realized_contact_id}",
-      generation: 1,
-      realized_contact_id: realized_contact.realized_contact_id,
-      organization_id: realized_contact.organization_id,
-      mission_id: realized_contact.mission_id,
-      scheduled_contact_id: realized_contact.scheduled_contact_id,
-      source_endpoint_refs: realized_contact.source_endpoint_refs,
-      contact_intents: realized_contact.contact_intents,
-      paths: Enum.map(realized_contact.paths, &runtime_path(realized_contact, &1)),
-      clock_mode: realized_contact.clock_mode,
-      initial_time: realized_contact.initial_time,
-      metadata: runtime_metadata(realized_contact, opts),
-      listener_authorizations: listener_authorizations(realized_contact, opts)
-    })
+  @spec fetch_realized_contact(binary(), binary(), binary()) ::
+          {:ok, RealizedContact.t()} | {:error, term()}
+  def fetch_realized_contact(organization_id, mission_id, realized_contact_id)
+      when is_binary(organization_id) and is_binary(mission_id) and
+             is_binary(realized_contact_id) do
+    ContactStore.fetch_realized(organization_id, mission_id, realized_contact_id)
   end
 
-  # A replay runtime starts no adapter, so it needs no authorization.
-  defp listener_authorizations(realized_contact, opts) do
-    if Keyword.get(opts, :intake?, true),
-      do: DeliveryListeners.authorizations_for_contact(realized_contact),
-      else: %{}
+  @doc "`fetch_realized_contact/3` for many ids in one read: `%{realized_contact_id => contact}`."
+  @spec fetch_realized_contacts(binary(), binary(), [binary()]) :: %{
+          binary() => RealizedContact.t()
+        }
+  def fetch_realized_contacts(organization_id, mission_id, ids) do
+    ContactStore.fetch_realized_many(organization_id, mission_id, ids)
   end
 
-  defp runtime_metadata(
-         %RealizedContact{
-           clock_mode: :live,
-           organization_id: org,
-           mission_id: mission,
-           metadata: metadata
-         } = contact,
-         opts
-       )
-       when is_binary(org) do
-    with true <- Keyword.get(opts, :intake?, true),
-         true <- materialized_tcp_path?(contact.paths),
-         ref when is_binary(ref) <- metadata["ground_station_ref"] || booked_station_ref(contact),
-         %{id: id} when is_binary(id) <- StationRefs.resolve(ref, StationRefs.index(org, mission)) do
-      Map.put(metadata, "ground_station_id", id)
-    else
-      _unknown -> metadata
-    end
+  @spec list_realized_contacts(binary()) :: [RealizedContact.t()]
+  def list_realized_contacts(mission_id) when is_binary(mission_id) do
+    ContactStore.list_realized(mission_id)
   end
 
-  defp runtime_metadata(realized_contact, _opts), do: realized_contact.metadata
-
-  defp materialized_tcp_path?(paths) do
-    Enum.any?(paths, fn path ->
-      Enum.any?(path.provider_bindings, fn binding ->
-        binding.adapter_key == :tcp_socket and
-          is_binary(binding.metadata["materialized_from_transport_id"])
-      end)
-    end)
+  @spec list_realized_contacts(binary(), binary()) :: [RealizedContact.t()]
+  def list_realized_contacts(organization_id, mission_id)
+      when is_binary(organization_id) and is_binary(mission_id) do
+    ContactStore.list_realized(organization_id, mission_id)
   end
 
-  defp booked_station_ref(%RealizedContact{
-         organization_id: org,
-         mission_id: mission,
-         scheduled_contact_id: scheduled_id,
-         metadata: %{"provider_reservation_id" => reservation_id}
-       })
-       when is_binary(scheduled_id) and is_binary(reservation_id) do
-    case ProviderReservations.fetch(org, mission, reservation_id) do
-      {:ok, %ProviderReservation{scheduled_contact_id: ^scheduled_id} = booking} ->
-        (booking.cadence_accepted_snapshot_document || %{})["ground_station_ref"] ||
-          (booking.provider_confirmed_snapshot_document || %{})["ground_station_ref"] ||
-          booking.metadata["ground_station_ref"]
-
-      _missing ->
-        nil
-    end
+  @spec reconcile(DateTime.t()) :: {:ok, map()}
+  def reconcile(%DateTime{} = reference_time) do
+    ContactLifecycle.reconcile(reference_time)
   end
 
-  defp booked_station_ref(_contact), do: nil
+  @spec reconcile(binary(), DateTime.t()) :: {:ok, map()}
+  def reconcile(mission_id, %DateTime{} = reference_time) when is_binary(mission_id) do
+    ContactLifecycle.reconcile(mission_id, reference_time)
+  end
 
-  defp runtime_path(realized_contact, path) do
-    source_endpoint_ref =
-      effective_source_endpoint_ref(
-        path.source_endpoint_ref,
-        realized_contact.source_endpoint_refs
-      )
+  @spec next_contact_scheduler_wakeup(binary(), DateTime.t()) :: DateTime.t() | nil
+  def next_contact_scheduler_wakeup(mission_id, %DateTime{} = reference_time)
+      when is_binary(mission_id) do
+    reference_time
+    |> list_contact_scheduler_wakeups(mission_id)
+    |> SchedulerReadModel.next_wakeup(mission_id)
+  end
 
-    path
-    |> Map.from_struct()
-    |> Map.put(:source_endpoint_ref, source_endpoint_ref)
-    |> put_spacecraft(
-      realized_contact,
-      source_endpoint_spacecraft_id(realized_contact, source_endpoint_ref)
+  @spec list_contact_scheduler_wakeups(DateTime.t()) :: [
+          %{mission_id: binary(), wake_at: DateTime.t()}
+        ]
+  def list_contact_scheduler_wakeups(reference_time, mission_id \\ nil)
+
+  def list_contact_scheduler_wakeups(%DateTime{} = reference_time, mission_id)
+      when is_nil(mission_id) or is_binary(mission_id) do
+    ContactStore.scheduler_wakeups(reference_time, mission_id)
+  end
+
+  @spec contact_scheduler_projection(binary()) :: %{
+          scheduled_contacts: %{optional(binary()) => ScheduledContact.t()}
+        }
+  def contact_scheduler_projection(mission_id) when is_binary(mission_id) do
+    ContactStore.scheduler_projection(mission_id)
+  end
+
+  @spec realize_scheduled_contact(binary(), binary(), keyword()) ::
+          {:ok, RealizedContact.t()} | {:error, term()}
+  def realize_scheduled_contact(mission_id, scheduled_contact_id, opts \\ [])
+      when is_binary(mission_id) and is_binary(scheduled_contact_id) and is_list(opts) do
+    ContactLifecycle.realize_scheduled(mission_id, scheduled_contact_id, opts)
+  end
+
+  @spec realize_scheduled_contact(binary(), binary(), binary(), keyword()) ::
+          {:ok, RealizedContact.t()} | {:error, term()}
+  def realize_scheduled_contact(organization_id, mission_id, scheduled_contact_id, opts)
+      when is_binary(organization_id) and is_binary(mission_id) and
+             is_binary(scheduled_contact_id) and is_list(opts) do
+    ContactLifecycle.realize_scheduled(
+      organization_id,
+      mission_id,
+      scheduled_contact_id,
+      opts
     )
   end
 
-  # The path's spacecraft and its SCID (a profile acceptor routes a downlink peer by it, #87).
-  defp put_spacecraft(path, _realized_contact, nil),
-    do:
-      Map.merge(path, %{source_endpoint_spacecraft_id: nil, source_endpoint_spacecraft_scid: nil})
-
-  defp put_spacecraft(path, realized_contact, spacecraft_id) do
-    fetched =
-      case realized_contact.organization_id do
-        org when is_binary(org) and org != "" ->
-          SpacecraftStore.fetch_spacecraft(org, realized_contact.mission_id, spacecraft_id)
-
-        _none ->
-          SpacecraftStore.fetch_spacecraft(realized_contact.mission_id, spacecraft_id)
-      end
-
-    scid =
-      case fetched do
-        {:ok, %{scid: scid}} when is_integer(scid) -> scid
-        _unknown -> nil
-      end
-
-    Map.merge(path, %{
-      source_endpoint_spacecraft_id: spacecraft_id,
-      source_endpoint_spacecraft_scid: scid
-    })
+  @spec cancel_scheduled_contact(binary(), binary(), keyword()) ::
+          {:ok, ScheduledContact.t()} | {:error, term()}
+  def cancel_scheduled_contact(mission_id, scheduled_contact_id, opts \\ [])
+      when is_binary(mission_id) and is_binary(scheduled_contact_id) and is_list(opts) do
+    ContactLifecycle.cancel_scheduled(mission_id, scheduled_contact_id, opts)
   end
 
-  defp effective_source_endpoint_ref(source_endpoint_ref, _contact_source_endpoint_refs)
-       when is_binary(source_endpoint_ref) and source_endpoint_ref != "",
-       do: source_endpoint_ref
+  @spec cancel_scheduled_contact(binary(), binary(), binary(), keyword()) ::
+          {:ok, ScheduledContact.t()} | {:error, term()}
+  def cancel_scheduled_contact(organization_id, mission_id, scheduled_contact_id, opts)
+      when is_binary(organization_id) and is_binary(mission_id) and
+             is_binary(scheduled_contact_id) and is_list(opts) do
+    ContactLifecycle.cancel_scheduled(
+      organization_id,
+      mission_id,
+      scheduled_contact_id,
+      opts
+    )
+  end
 
-  defp effective_source_endpoint_ref(_source_endpoint_ref, [source_endpoint_ref]),
-    do: source_endpoint_ref
+  @spec start_realized_contact(RealizedContact.t()) :: {:ok, pid()} | {:error, term()}
+  def start_realized_contact(%RealizedContact{} = realized_contact) do
+    ContactLifecycle.start_realized(realized_contact)
+  end
 
-  defp effective_source_endpoint_ref(_source_endpoint_ref, _contact_source_endpoint_refs), do: nil
+  @spec start_realized_contact(binary(), binary()) :: {:ok, pid()} | {:error, term()}
+  def start_realized_contact(mission_id, realized_contact_id)
+      when is_binary(mission_id) and is_binary(realized_contact_id) do
+    ContactLifecycle.start_realized(mission_id, realized_contact_id)
+  end
 
-  defp source_endpoint_spacecraft_id(_realized_contact, source_endpoint_ref)
-       when source_endpoint_ref in [nil, ""],
-       do: nil
+  @spec start_realized_contact(binary(), binary(), binary(), map() | nil) ::
+          {:ok, pid()} | {:error, term()}
+  def start_realized_contact(organization_id, mission_id, realized_contact_id, started_by \\ nil)
+      when is_binary(organization_id) and is_binary(mission_id) and
+             is_binary(realized_contact_id) do
+    ContactLifecycle.start_realized(organization_id, mission_id, realized_contact_id, started_by)
+  end
 
-  defp source_endpoint_spacecraft_id(realized_contact, source_endpoint_ref) do
-    fetch_result =
-      case realized_contact.organization_id do
-        organization_id when is_binary(organization_id) and organization_id != "" ->
-          SourceEndpoints.fetch_source_endpoint(
-            organization_id,
-            realized_contact.mission_id,
-            source_endpoint_ref
-          )
+  @spec end_realized_contact_early(binary(), binary(), keyword()) ::
+          {:ok, RealizedContact.t()} | {:error, term()}
+  def end_realized_contact_early(mission_id, realized_contact_id, opts \\ [])
+      when is_binary(mission_id) and is_binary(realized_contact_id) and is_list(opts) do
+    ContactLifecycle.end_realized_early(mission_id, realized_contact_id, opts)
+  end
 
-        _other ->
-          SourceEndpoints.fetch_source_endpoint(realized_contact.mission_id, source_endpoint_ref)
-      end
+  @spec end_realized_contact_early(binary(), binary(), binary(), keyword()) ::
+          {:ok, RealizedContact.t()} | {:error, term()}
+  def end_realized_contact_early(organization_id, mission_id, realized_contact_id, opts)
+      when is_binary(organization_id) and is_binary(mission_id) and
+             is_binary(realized_contact_id) and is_list(opts) do
+    ContactLifecycle.end_realized_early(
+      organization_id,
+      mission_id,
+      realized_contact_id,
+      opts
+    )
+  end
 
-    case fetch_result do
-      {:ok, source_endpoint} -> source_endpoint.spacecraft_id
-      {:error, _reason} -> nil
+  @spec stop_realized_contact(binary(), binary()) :: :ok | {:error, term()}
+  def stop_realized_contact(mission_id, realized_contact_id)
+      when is_binary(mission_id) and is_binary(realized_contact_id) do
+    ContactLifecycle.stop_realized(mission_id, realized_contact_id)
+  end
+
+  @spec stop_realized_contact(binary(), binary(), binary()) :: :ok | {:error, term()}
+  def stop_realized_contact(organization_id, mission_id, realized_contact_id)
+      when is_binary(organization_id) and is_binary(mission_id) and
+             is_binary(realized_contact_id) do
+    ContactLifecycle.stop_realized(organization_id, mission_id, realized_contact_id)
+  end
+
+  defp put_organization_scope(%ScheduledContact{} = scheduled_contact, organization_id)
+       when is_binary(organization_id) and organization_id != "" do
+    case scheduled_contact.organization_id do
+      nil ->
+        {:ok, %ScheduledContact{scheduled_contact | organization_id: organization_id}}
+
+      ^organization_id ->
+        {:ok, scheduled_contact}
+
+      existing_organization_id ->
+        {:error,
+         {:organization_mission_mismatch, existing_organization_id, organization_id,
+          scheduled_contact.mission_id}}
+    end
+  end
+
+  defp put_organization_scope(%RealizedContact{} = realized_contact, organization_id)
+       when is_binary(organization_id) and organization_id != "" do
+    case realized_contact.organization_id do
+      nil ->
+        {:ok, %RealizedContact{realized_contact | organization_id: organization_id}}
+
+      ^organization_id ->
+        {:ok, realized_contact}
+
+      existing_organization_id ->
+        {:error,
+         {:organization_mission_mismatch, existing_organization_id, organization_id,
+          realized_contact.mission_id}}
     end
   end
 end

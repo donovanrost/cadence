@@ -33,7 +33,6 @@ defmodule Cadence.Control.PlanResubmission do
     PlanUpdates
   }
 
-  alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Platform.Repo
 
   @rationale "Resubmitted after send back"
@@ -154,7 +153,7 @@ defmodule Cadence.Control.PlanResubmission do
 
   defp cut_if_sent_back(scope, mission_id, %ContactPlan{lifecycle_state: :draft} = plan, version) do
     if sent_back?(scope.organization_id, mission_id, plan.contact_plan_id, version.version) do
-      ManagementContacts.version_plan(scope, mission_id, plan.contact_plan_id, version.version, %{
+      ContactPlans.version(scope, mission_id, plan.contact_plan_id, version.version, %{
         selected_snapshot_ids: version.selected_snapshot_ids || [],
         locked_snapshot_ids: version.locked_snapshot_ids || [],
         rationale: @rationale
@@ -174,7 +173,7 @@ defmodule Cadence.Control.PlanResubmission do
          params
        ),
        do:
-         ManagementContacts.submit_plan(
+         ContactPlans.submit(
            scope,
            mission_id,
            plan.contact_plan_id,

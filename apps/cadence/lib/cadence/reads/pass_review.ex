@@ -9,8 +9,8 @@ defmodule Cadence.Reads.PassReview do
   passes count as missed on the strip.
   """
 
-  alias Cadence.Contacts.PassResults
-  alias Cadence.Contacts.PassResults.Queries
+  alias Cadence.Control.Contacts.PassResults
+  alias Cadence.Control.Contacts.PassResults.Queries
   alias Cadence.Control.ProviderCursors
   alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.Providers

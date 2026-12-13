@@ -5,7 +5,7 @@ defmodule Cadence.Application do
 
   use Application
 
-  alias Cadence.Contacts.ProviderClients.OutboundGuard
+  alias Cadence.Control.Contacts.ProviderClients.OutboundGuard
   alias Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs
   alias Cadence.Control.DataSources.TSDBBackendLifecycleJobs
   alias Cadence.Data.Runtime

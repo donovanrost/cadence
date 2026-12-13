@@ -8,8 +8,8 @@ defmodule Cadence.Configuration.SpacecraftRouteKindTest do
 
   import Cadence.ConfigurationFixtures
 
-  alias Cadence.Contacts.{ContactRuntimeConfig, ScheduledContact}
   alias Cadence.Control.Configuration
+  alias Cadence.Control.Contacts.{ContactRuntimeConfig, ScheduledContact}
   alias Cadence.Management.Comms.ConfigKinds.SpacecraftRoute
   alias Cadence.Management.Comms.{RouteMaterializer, RoutingRuleStore}
   alias Cadence.Reads.ConfigKindSchema

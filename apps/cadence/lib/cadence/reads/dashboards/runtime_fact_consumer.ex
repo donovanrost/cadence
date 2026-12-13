@@ -10,7 +10,7 @@ defmodule Cadence.Reads.Dashboards.RuntimeFactConsumer do
 
   use GenServer
 
-  alias Cadence.Contacts.{RealizedContact, ScheduledContact}
+  alias Cadence.Control.Contacts.{RealizedContact, ScheduledContact}
   alias Cadence.Management.Catalog.Facts
   alias Cadence.Management.Catalog.Revision
   alias Cadence.Management.Dashboards.Contracts.Facts, as: DashboardFacts
@@ -41,7 +41,7 @@ defmodule Cadence.Reads.Dashboards.RuntimeFactConsumer do
     event_bus = Keyword.get(opts, :event_bus, EventBus)
 
     :ok = Facts.subscribe(event_bus, self())
-    :ok = Cadence.Contacts.Facts.subscribe(event_bus, self())
+    :ok = Cadence.Control.Contacts.Contracts.Facts.subscribe(event_bus, self())
     :ok = Cadence.Management.DataSources.Contracts.Facts.subscribe(event_bus, self())
     :ok = Cadence.Data.SourceState.Contracts.Facts.subscribe(event_bus, self())
     :ok = Cadence.Data.Limits.Facts.subscribe(event_bus, self())

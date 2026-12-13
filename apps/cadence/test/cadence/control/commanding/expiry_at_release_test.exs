@@ -26,6 +26,7 @@ defmodule Cadence.Control.Commanding.ExpiryAtReleaseTest do
   alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.GroupRelease
   alias Cadence.Control.Commanding.Groups.{Admission, GroupStore}
+  alias Cadence.Control.Contacts
   alias Cadence.Platform.Persistence.JsonDocument
 
   @org "org-group-release"
@@ -74,7 +75,7 @@ defmodule Cadence.Control.Commanding.ExpiryAtReleaseTest do
                @org,
                @mission,
                first,
-               hd(Cadence.Contacts.list_realized_contacts(@org, @mission)).realized_contact_id,
+               hd(Contacts.list_realized_contacts(@org, @mission)).realized_contact_id,
                %{"actor_kind" => "system"},
                attempted_at: @at
              )

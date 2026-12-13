@@ -8,7 +8,7 @@ defmodule Cadence.Control.Providers do
   """
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Contacts.ProviderClients.Registry
+  alias Cadence.Control.Contacts.ProviderClients.Registry
   alias Cadence.Control.Contacts.ProviderGrants
   alias Cadence.Management.Comms.StationAvailability.ProviderReports
   alias Cadence.Management.Comms.StationLocations

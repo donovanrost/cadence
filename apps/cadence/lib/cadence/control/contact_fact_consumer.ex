@@ -3,10 +3,10 @@ defmodule Cadence.Control.ContactFactConsumer do
 
   use GenServer
 
-  alias Cadence.Contacts.Facts
-  alias Cadence.Contacts.RealizedContact
   alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.ProcessNamespace
+  alias Cadence.Control.Contacts.Contracts.Facts
+  alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Platform.EventBus
 
   @spec start_link(keyword()) :: GenServer.on_start()
