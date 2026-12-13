@@ -9,12 +9,13 @@ defmodule Cadence.Reads.PlanningSetup do
   that day (previewed from each template's schedule; nothing is materialized).
   """
 
-  alias Cadence.Management.ContactPlanning.{
+  alias Cadence.Management.ContactRequirements.{
     ContactRequirements,
     ContactRequirementTemplates,
-    FleetPlanningPolicies,
     TemplateTargets
   }
+
+  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
 
   alias Cadence.Management.Spacecraft
 

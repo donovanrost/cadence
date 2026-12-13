@@ -14,7 +14,7 @@ defmodule Cadence.Reads.PlanMeasures do
   """
 
   alias Cadence.Control.Contacts
-  alias Cadence.Management.ContactPlanning.ContactGaps
+  alias Cadence.Management.ContactPlanning.Contracts.ContactGaps
   alias Cadence.Management.ContactPlanning.Contracts.ContactOpportunitySnapshot
 
   @day_s 86_400

@@ -7,7 +7,7 @@ defmodule Cadence.Management.ContactPlanning.TargetedTemplatesTest do
   alias Cadence.Platform.Accounts.OrganizationMembership
   alias Cadence.Platform.Auth.Contracts.Scope
 
-  alias Cadence.Management.ContactPlanning.{
+  alias Cadence.Management.ContactRequirements.{
     ContactRequirements,
     ContactRequirementTemplates,
     TemplateSupersession,

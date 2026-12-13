@@ -3,7 +3,7 @@ defmodule Cadence.Control.ContactPlanning.PlannerTest do
 
   alias Cadence.Control.ContactPlanning.Planner
   alias Cadence.Control.Providers.ProviderError
-  alias Cadence.Management.ContactPlanning.ContactRequirements
+  alias Cadence.Management.ContactRequirements.ContactRequirements
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.Contracts.User

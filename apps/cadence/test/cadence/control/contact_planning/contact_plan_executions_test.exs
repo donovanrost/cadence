@@ -17,12 +17,8 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
 
   alias Cadence.Control.ContactPlanning.{ContactPlanExecutions, Planner}
 
-  alias Cadence.Management.ContactPlanning.{
-    ContactPlanApprovals,
-    ContactPlans,
-    ContactRequirements,
-    FleetRunLock
-  }
+  alias Cadence.Management.ContactPlanning.{ContactPlanApprovals, ContactPlans, FleetRunLock}
+  alias Cadence.Management.ContactRequirements.ContactRequirements
 
   alias Cadence.Control.ContactPlanning
   alias Cadence.Control.ContactPlanning.PlanConfirmation

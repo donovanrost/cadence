@@ -1,0 +1,2 @@
+# S5a: a Reads-only module over requirement version rows (its rows left the feature)
+Cadence.Management.ContactPlanning.Store.PlanDemandCounts -> Cadence.Reads.ContactPlanOverview.PlanDemandCounts

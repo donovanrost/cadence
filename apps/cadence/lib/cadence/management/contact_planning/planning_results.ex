@@ -8,7 +8,7 @@ defmodule Cadence.Management.ContactPlanning.PlanningResults do
 
   import Ecto.Query
 
-  alias Cadence.Management.ContactPlanning.ContactPlanningSearch
+  alias Cadence.Management.ContactPlanning.Contracts.ContactPlanningSearch
 
   alias Cadence.Management.ContactPlanning.Contracts.{
     ContactOpportunitySnapshot,

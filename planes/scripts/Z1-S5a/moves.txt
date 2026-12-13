@@ -1,0 +1,66 @@
+# Z1-S5a split and Contracts (design: planes/nodes/Z1-S5-design.md sections 3 and 6; DEC-ORCH-18).
+# A stays Management.ContactPlanning; B and C are new features; pure helpers go to Contracts.
+
+
+# C PlanningPolicies
+Cadence.Management.ContactPlanning.FleetPlanningPolicies -> Cadence.Management.PlanningPolicies.FleetPlanningPolicies
+Cadence.Management.ContactPlanning.PolicyNarrowing -> Cadence.Management.PlanningPolicies.PolicyNarrowing
+Cadence.Management.ContactPlanning.PlanningPolicy -> Cadence.Management.PlanningPolicies.PlanningPolicy
+Cadence.Management.ContactPlanning.AutomationGrantDecisions -> Cadence.Management.PlanningPolicies.AutomationGrantDecisions
+Cadence.Management.ContactPlanning.AutomationGrantReview -> Cadence.Management.PlanningPolicies.AutomationGrantReview
+Cadence.Management.ContactPlanning.AutomationGrants -> Cadence.Management.PlanningPolicies.AutomationGrants
+Cadence.Management.ContactPlanning.GrantNarrowing -> Cadence.Management.PlanningPolicies.GrantNarrowing
+Cadence.Management.ContactPlanning.GrantOperations -> Cadence.Management.PlanningPolicies.GrantOperations
+Cadence.Management.ContactPlanning.GrantSeparation -> Cadence.Management.PlanningPolicies.GrantSeparation
+Cadence.Management.ContactPlanning.GrantSuspension -> Cadence.Management.PlanningPolicies.GrantSuspension
+Cadence.Management.ContactPlanning.PlanningGrants -> Cadence.Management.PlanningPolicies.PlanningGrants
+Cadence.Management.ContactPlanning.PlanningGrantDecisions -> Cadence.Management.PlanningPolicies.PlanningGrantDecisions
+Cadence.Management.ContactPlanning.FleetPlanningPolicy -> Cadence.Management.PlanningPolicies.Contracts.FleetPlanningPolicy
+Cadence.Management.ContactPlanning.FleetPlanningPolicyApproval -> Cadence.Management.PlanningPolicies.Contracts.FleetPlanningPolicyApproval
+Cadence.Management.ContactPlanning.FleetPlanningPolicyVersion -> Cadence.Management.PlanningPolicies.Contracts.FleetPlanningPolicyVersion
+Cadence.Management.ContactPlanning.FleetPlanningPolicyDocument -> Cadence.Management.PlanningPolicies.Contracts.FleetPlanningPolicyDocument
+Cadence.Management.ContactPlanning.FleetPlanningPolicySchema -> Cadence.Management.PlanningPolicies.Contracts.FleetPlanningPolicySchema
+Cadence.Management.ContactPlanning.Contracts.AutomationGrant -> Cadence.Management.PlanningPolicies.Contracts.AutomationGrant
+Cadence.Management.ContactPlanning.Store.AutomationGrantDecisionRow -> Cadence.Management.PlanningPolicies.Store.AutomationGrantDecisionRow
+Cadence.Management.ContactPlanning.Store.AutomationGrantRow -> Cadence.Management.PlanningPolicies.Store.AutomationGrantRow
+Cadence.Management.ContactPlanning.Store.FleetPlanningPolicyApprovalRow -> Cadence.Management.PlanningPolicies.Store.FleetPlanningPolicyApprovalRow
+Cadence.Management.ContactPlanning.Store.FleetPlanningPolicyRow -> Cadence.Management.PlanningPolicies.Store.FleetPlanningPolicyRow
+Cadence.Management.ContactPlanning.Store.FleetPlanningPolicyVersionRow -> Cadence.Management.PlanningPolicies.Store.FleetPlanningPolicyVersionRow
+Cadence.Management.ContactPlanning.Store.GrantOperationRow -> Cadence.Management.PlanningPolicies.Store.GrantOperationRow
+
+# B ContactRequirements
+Cadence.Management.ContactPlanning.ContactRequirements -> Cadence.Management.ContactRequirements.ContactRequirements
+Cadence.Management.ContactPlanning.ContactRequirementTemplates -> Cadence.Management.ContactRequirements.ContactRequirementTemplates
+Cadence.Management.ContactPlanning.ContactRequirementOccurrence -> Cadence.Management.ContactRequirements.ContactRequirementOccurrence
+Cadence.Management.ContactPlanning.ContactRequirementTemplateVersion -> Cadence.Management.ContactRequirements.ContactRequirementTemplateVersion
+Cadence.Management.ContactPlanning.PlanningTemplates -> Cadence.Management.ContactRequirements.PlanningTemplates
+Cadence.Management.ContactPlanning.PlanningOperations -> Cadence.Management.ContactRequirements.PlanningOperations
+Cadence.Management.ContactPlanning.TemplateDays -> Cadence.Management.ContactRequirements.TemplateDays
+Cadence.Management.ContactPlanning.TemplateDayReview -> Cadence.Management.ContactRequirements.TemplateDayReview
+Cadence.Management.ContactPlanning.TemplateDescriptions -> Cadence.Management.ContactRequirements.TemplateDescriptions
+Cadence.Management.ContactPlanning.TemplateSupersession -> Cadence.Management.ContactRequirements.TemplateSupersession
+Cadence.Management.ContactPlanning.TemplateTargets -> Cadence.Management.ContactRequirements.TemplateTargets
+Cadence.Management.ContactPlanning.RequirementSchedule -> Cadence.Management.ContactRequirements.RequirementSchedule
+Cadence.Management.ContactPlanning.RequirementListing -> Cadence.Management.ContactRequirements.RequirementListing
+Cadence.Management.ContactPlanning.FleetStartInputs -> Cadence.Management.ContactRequirements.FleetStartInputs
+Cadence.Management.ContactPlanning.FleetStartMaterialization -> Cadence.Management.ContactRequirements.FleetStartMaterialization
+Cadence.Management.ContactPlanning.FleetStartProjection -> Cadence.Management.ContactRequirements.FleetStartProjection
+Cadence.Management.ContactPlanning.PlanningRequirements.* -> Cadence.Management.ContactRequirements.PlanningRequirements.*
+Cadence.Management.ContactPlanning.TemplateSchema -> Cadence.Management.ContactRequirements.Contracts.TemplateSchema
+Cadence.Management.ContactPlanning.Contracts.ContactRequirement -> Cadence.Management.ContactRequirements.Contracts.ContactRequirement
+Cadence.Management.ContactPlanning.Contracts.ContactRequirementVersion -> Cadence.Management.ContactRequirements.Contracts.ContactRequirementVersion
+Cadence.Management.ContactPlanning.Contracts.ContactRequirementTemplate -> Cadence.Management.ContactRequirements.Contracts.ContactRequirementTemplate
+Cadence.Management.ContactPlanning.Store.ContactRequirementOccurrenceRow -> Cadence.Management.ContactRequirements.Store.ContactRequirementOccurrenceRow
+Cadence.Management.ContactPlanning.Store.ContactRequirementRow -> Cadence.Management.ContactRequirements.Store.ContactRequirementRow
+Cadence.Management.ContactPlanning.Store.ContactRequirementTemplateRow -> Cadence.Management.ContactRequirements.Store.ContactRequirementTemplateRow
+Cadence.Management.ContactPlanning.Store.ContactRequirementTemplateVersionRow -> Cadence.Management.ContactRequirements.Store.ContactRequirementTemplateVersionRow
+Cadence.Management.ContactPlanning.Store.ContactRequirementVersionRow -> Cadence.Management.ContactRequirements.Store.ContactRequirementVersionRow
+Cadence.Management.ContactPlanning.Store.TemplateDayCounts -> Cadence.Management.ContactRequirements.Store.TemplateDayCounts
+
+# A Contracts (pure helpers)
+Cadence.Management.ContactPlanning.ExpiredPasses -> Cadence.Management.ContactPlanning.Contracts.ExpiredPasses
+Cadence.Management.ContactPlanning.RequirementEvaluator -> Cadence.Management.ContactPlanning.Contracts.RequirementEvaluator
+Cadence.Management.ContactPlanning.ContactGaps -> Cadence.Management.ContactPlanning.Contracts.ContactGaps
+Cadence.Management.ContactPlanning.FleetOptimizationResult -> Cadence.Management.ContactPlanning.Contracts.FleetOptimizationResult
+Cadence.Management.ContactPlanning.ContactPlanningSearch -> Cadence.Management.ContactPlanning.Contracts.ContactPlanningSearch
+Cadence.Management.ContactPlanning.GrantSuspensionTest.FailingTightening -> Cadence.Management.PlanningPolicies.GrantSuspensionTest.FailingTightening

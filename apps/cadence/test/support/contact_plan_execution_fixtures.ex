@@ -19,7 +19,8 @@ defmodule Cadence.ContactPlanExecutionFixtures do
   alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Control.ContactPlanning.{ContactPlanExecutions, Planner}
-  alias Cadence.Management.ContactPlanning.{ContactPlans, ContactRequirements}
+  alias Cadence.Management.ContactPlanning.ContactPlans
+  alias Cadence.Management.ContactRequirements.ContactRequirements
 
   alias Cadence.Control.Contacts, as: ControlContacts
 

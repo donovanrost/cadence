@@ -5,7 +5,7 @@ defmodule CadenceWeb.Console.PlanDetail do
   """
 
   alias Cadence.Control.ContactPlanning
-  alias Cadence.Management.ContactPlanning.SkippedPasses
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Reads.PlanRepairHeader
 
   @doc """
@@ -38,7 +38,7 @@ defmodule CadenceWeb.Console.PlanDetail do
   # approver sends back and when the set next changes. One call to the domain's rule.
   defp expired(conn, plan),
     do:
-      SkippedPasses.for_read(
+      PlanRecords.skipped_passes_for_read(
         org_id(conn),
         mission_id(conn),
         plan.id,

@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.DraftTemplateEstimateAPITest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.FleetStartFixtures, as: Fixtures
-  alias Cadence.Management.ContactPlanning.ContactRequirementTemplates
+  alias Cadence.Management.ContactRequirements.ContactRequirementTemplates
   alias CadenceWeb.TestFixtures
 
   setup do

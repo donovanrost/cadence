@@ -6,11 +6,8 @@ defmodule Cadence.Control.ContactPlanning.Planner do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
-  alias Cadence.Management.ContactPlanning.{
-    ContactPlanningSearch,
-    ContactRequirements,
-    RequirementEvaluator
-  }
+  alias Cadence.Management.ContactPlanning.Contracts.{ContactPlanningSearch, RequirementEvaluator}
+  alias Cadence.Management.ContactRequirements.ContactRequirements
 
   alias Cadence.Control.Contacts.ProviderScheduling
 

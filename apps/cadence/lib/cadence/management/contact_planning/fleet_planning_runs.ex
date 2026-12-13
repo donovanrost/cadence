@@ -9,20 +9,16 @@ defmodule Cadence.Management.ContactPlanning.FleetPlanningRuns do
 
   alias Cadence.Management.ContactPlanning.PlanUpdates
 
-  alias Cadence.Management.ContactPlanning.{
-    ContactRequirements,
-    FleetPlanningDecision,
-    FleetPlanningPolicies,
-    FleetPlanningRunRequirementRef
-  }
+  alias Cadence.Management.ContactPlanning.{FleetPlanningDecision, FleetPlanningRunRequirementRef}
+  alias Cadence.Management.ContactRequirements.ContactRequirements
+  alias Cadence.Management.ContactRequirements.PlanReads
+  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
 
   alias Cadence.Management.ContactPlanning.Contracts.{ContentHash, FleetPlanningRun}
 
   alias Cadence.Management.ContactPlanning.PlanningResults
 
   alias Cadence.Management.ContactPlanning.Store.{
-    ContactRequirementRow,
-    ContactRequirementVersionRow,
     FleetPlanningDecisionRow,
     FleetPlanningRunRequirementRefRow,
     FleetPlanningRunRow,
@@ -247,7 +243,7 @@ defmodule Cadence.Management.ContactPlanning.FleetPlanningRuns do
     |> Repo.all()
     |> Enum.reduce_while({:ok, []}, fn
       {version, true}, {:ok, versions} ->
-        {:cont, {:ok, [ContactRequirementVersionRow.to_domain(version) | versions]}}
+        {:cont, {:ok, [PlanReads.version_from_row(version) | versions]}}
 
       {_version, false}, _versions ->
         {:halt, {:error, :fleet_planning_input_drift}}
@@ -259,14 +255,7 @@ defmodule Cadence.Management.ContactPlanning.FleetPlanningRuns do
     # FK to the requirement. Join through those keys before testing for drift so PostgreSQL
     # can use the requirement's primary key even on a freshly populated mission.
     requirement_refs_query(run.organization_id, run.mission_id, run.fleet_planning_run_id)
-    |> join(:inner, [ref], requirement in ContactRequirementRow,
-      on: requirement.contact_requirement_id == ref.contact_requirement_id
-    )
-    |> join(:inner, [ref], version in ContactRequirementVersionRow,
-      on:
-        version.contact_requirement_id == ref.contact_requirement_id and
-          version.version == ref.contact_requirement_version
-    )
+    |> PlanReads.join_pinned()
   end
 
   defp requirement_refs_query(organization_id, mission_id, run_id) do
@@ -790,31 +779,18 @@ defmodule Cadence.Management.ContactPlanning.FleetPlanningRuns do
 
   defp select_active_requirements(organization_id, mission_id, horizon_start, horizon_end) do
     rows =
-      ContactRequirementRow
-      |> join(:inner, [r], v in ContactRequirementVersionRow,
-        on:
-          v.contact_requirement_id == r.contact_requirement_id and
-            v.version == r.current_version and v.organization_id == r.organization_id and
-            v.mission_id == r.mission_id
+      PlanReads.active_in_window(
+        organization_id,
+        mission_id,
+        horizon_start,
+        horizon_end,
+        maximum_requirements() + 1
       )
-      |> where(
-        [r, v],
-        r.organization_id == ^organization_id and r.mission_id == ^mission_id and
-          r.lifecycle_state == "active" and v.earliest_start < ^horizon_end and
-          v.latest_end > ^horizon_start
-      )
-      |> order_by([r, v], asc: v.latest_end, asc: r.contact_requirement_id)
-      |> limit(^(maximum_requirements() + 1))
-      |> select([r, v], {r, v})
-      |> Repo.all()
 
     if length(rows) > maximum_requirements() do
       {:error, :fleet_planning_run_requirement_limit_exceeded}
     else
-      {:ok,
-       Enum.map(rows, fn {r, v} ->
-         {ContactRequirementRow.to_domain(r), ContactRequirementVersionRow.to_domain(v)}
-       end)}
+      {:ok, rows}
     end
   end
 

@@ -9,7 +9,9 @@ defmodule Cadence.Management.ContactPlanning.ContactPlanApprovals do
   alias Cadence.Management.{Accountability, ActivationPolicy}
   alias Cadence.Management.ContactPlanning.PlanUpdates
 
-  alias Cadence.Management.ContactPlanning.{AutomationGrants, ContactPlans, ExpiredPasses}
+  alias Cadence.Management.ContactPlanning.ContactPlans
+  alias Cadence.Management.ContactPlanning.Contracts.ExpiredPasses
+  alias Cadence.Management.PlanningPolicies.AutomationGrants
 
   alias Cadence.Management.ContactPlanning.Contracts.{
     ContactPlan,
@@ -20,10 +22,10 @@ defmodule Cadence.Management.ContactPlanning.ContactPlanApprovals do
   alias Cadence.Management.ContactPlanning.Store.{
     ContactPlanApprovalRow,
     ContactPlanRow,
-    ContactPlanVersionRow,
-    ContactRequirementRow,
-    ContactRequirementVersionRow
+    ContactPlanVersionRow
   }
+
+  alias Cadence.Management.ContactRequirements.PlanReads
 
   alias Cadence.Platform.Repo
 
@@ -456,46 +458,7 @@ defmodule Cadence.Management.ContactPlanning.ContactPlanApprovals do
     requirement_id = ref["id"]
     requirement_version = ref["version"]
 
-    version
-    |> lock_requirement_row(requirement_id)
-    |> validate_current_requirement(requirement_version)
-  end
-
-  defp lock_requirement_row(version, requirement_id) do
-    ContactRequirementRow
-    |> where(
-      [requirement],
-      requirement.organization_id == ^version.organization_id and
-        requirement.mission_id == ^version.mission_id and
-        requirement.contact_requirement_id == ^requirement_id
-    )
-    |> lock("FOR UPDATE")
-    |> Repo.one()
-  end
-
-  defp validate_current_requirement(nil, _version),
-    do: {:error, :contact_plan_requirement_not_found}
-
-  defp validate_current_requirement(%ContactRequirementRow{lifecycle_state: state}, _version)
-       when state != "active",
-       do: {:error, :contact_plan_requirement_not_active}
-
-  defp validate_current_requirement(%ContactRequirementRow{current_version: current}, expected)
-       when current != expected,
-       do: {:error, :contact_plan_requirement_changed}
-
-  defp validate_current_requirement(row, _version), do: fetch_current_requirement_version(row)
-
-  defp fetch_current_requirement_version(row) do
-    case Repo.get_by(ContactRequirementVersionRow,
-           organization_id: row.organization_id,
-           mission_id: row.mission_id,
-           contact_requirement_id: row.contact_requirement_id,
-           version: row.current_version
-         ) do
-      nil -> {:error, :contact_plan_requirement_version_not_found}
-      version_row -> {:ok, ContactRequirementVersionRow.to_domain(version_row)}
-    end
+    PlanReads.lock_current(version, requirement_id, requirement_version)
   end
 
   defp build_approval(plan, version, decision, reason, actor, now) do

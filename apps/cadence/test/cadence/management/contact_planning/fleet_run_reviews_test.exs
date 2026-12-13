@@ -3,13 +3,9 @@ defmodule Cadence.Management.ContactPlanning.FleetRunReviewsTest do
 
   alias Cadence.Control.ContactPlanning.{FleetRunActions, FleetRunRepairs}
 
-  alias Cadence.Management.ContactPlanning.{
-    ContactRequirements,
-    FleetPlanningPolicies,
-    FleetPlanningRuns,
-    FleetRunLock,
-    FleetRunReviews
-  }
+  alias Cadence.Management.ContactPlanning.{FleetPlanningRuns, FleetRunLock, FleetRunReviews}
+  alias Cadence.Management.ContactRequirements.ContactRequirements
+  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
 
   alias Cadence.FleetRunFixtures, as: Fixtures
   alias Cadence.Platform.Repo

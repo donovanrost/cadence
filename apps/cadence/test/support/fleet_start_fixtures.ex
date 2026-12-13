@@ -1,6 +1,7 @@
 defmodule Cadence.FleetStartFixtures do
   @moduledoc false
-  alias Cadence.Management.ContactPlanning.{ContactRequirements, FleetPlanningPolicies}
+  alias Cadence.Management.ContactRequirements.ContactRequirements
+  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Accounts.Contracts.User
