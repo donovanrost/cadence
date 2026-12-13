@@ -13,7 +13,7 @@ defmodule Cadence.Control.Contacts.ScidMismatch do
   A path that refused nothing still has its entry (`frames` 0): "most" is over all of the
   contact's frames. `most?/1` is the ONE definition of "most" (lead): more than half the
   contact's integrity-checked TM frames refused. It decides both the operational event
-  (`contact_scid_mismatch`, one per contact) and the Now item (`ScidMismatchAttention`).
+  (`contact_scid_mismatch`, one per contact) and the Now item (`Cadence.Reads.ScidMismatchAttention`).
   """
 
   require Logger
@@ -23,6 +23,8 @@ defmodule Cadence.Control.Contacts.ScidMismatch do
   alias Cadence.Platform.OperationalEvents.Contracts.Event
 
   @max_scids 8
+  @retire_after_s 7 * 86_400
+  @ack_key "scid_mismatch_ack"
 
   @doc "Settlement entries from the consumers' tallies; [] when no path refused a frame."
   @spec settlement_entries([map()], binary() | nil) :: [map()]
@@ -39,6 +41,61 @@ defmodule Cadence.Control.Contacts.ScidMismatch do
   @spec entries(RealizedContact.t()) :: [map()]
   def entries(%RealizedContact{metadata: metadata}),
     do: get_in(metadata || %{}, ["settlement", "scid_mismatch"]) || []
+
+  @doc "Whether the contact's settlement raised the item: `most?/1` over its entries."
+  @spec raised?(RealizedContact.t()) :: boolean()
+  def raised?(%RealizedContact{} = contact), do: contact |> entries() |> most?()
+
+  @doc "The metadata key of the operator's acknowledgement, outside the settlement."
+  @spec acknowledgement_key() :: String.t()
+  def acknowledgement_key, do: @ack_key
+
+  @doc "Seconds after settle that an unseen item retires."
+  @spec retire_after_s() :: pos_integer()
+  def retire_after_s, do: @retire_after_s
+
+  @doc """
+  Where the item stands at `now`: when the contact settled, when an unseen item retires, who
+  acknowledged and when (`{at, by}`, or nil), and whether it is still `open?` (not seen, not
+  retired).
+  """
+  @spec lifecycle(RealizedContact.t(), DateTime.t()) :: %{
+          settled_at: DateTime.t() | nil,
+          retires_at: DateTime.t() | nil,
+          acknowledgement: {DateTime.t(), map() | nil} | nil,
+          open?: boolean()
+        }
+  def lifecycle(%RealizedContact{metadata: metadata}, %DateTime{} = now) do
+    metadata = metadata || %{}
+    settled_at = timestamp(get_in(metadata, ["settlement", "settled_at"]))
+
+    retires_at =
+      with %DateTime{} = at <- settled_at, do: DateTime.add(at, @retire_after_s, :second)
+
+    acknowledgement =
+      with %{"acknowledged_at" => at} = ack <- metadata[@ack_key],
+           %DateTime{} = at <- timestamp(at),
+           do: {at, ack["acknowledged_by"]},
+           else: (_none -> nil)
+
+    %{
+      settled_at: settled_at,
+      retires_at: retires_at,
+      acknowledgement: acknowledgement,
+      open?:
+        acknowledgement == nil and match?(%DateTime{}, retires_at) and
+          DateTime.compare(now, retires_at) == :lt
+    }
+  end
+
+  defp timestamp(at) when is_binary(at) do
+    case DateTime.from_iso8601(at) do
+      {:ok, datetime, _offset} -> datetime
+      _error -> nil
+    end
+  end
+
+  defp timestamp(_at), do: nil
 
   @doc "Whether MORE than half of the contact's integrity-checked TM frames were refused."
   @spec most?([map()]) :: boolean()

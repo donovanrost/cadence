@@ -11,10 +11,10 @@ defmodule Cadence.Control.Contacts do
   alias Cadence.Management.ContactPlanning, as: PlanRecords
 
   alias Cadence.Control.Contacts.{
+    AttentionActions,
     BookingResolutions,
     ContactLifecycle,
     ContactRuntimeConfig,
-    ContactSettlement,
     ContactStore,
     JournalReclaim,
     ListenerRefusals,
@@ -488,15 +488,6 @@ defmodule Cadence.Control.Contacts do
   def provider_pass_ended?(reservation, %DateTime{} = now),
     do: ProviderReservationChanges.pass_ended?(reservation, now)
 
-  @doc "Updates a scheduled contact's lifecycle and metadata; see `ContactStore.update_scheduled_lifecycle/3`."
-  def update_scheduled_contact_lifecycle(scheduled_contact, lifecycle_state, metadata_patch),
-    do:
-      ContactStore.update_scheduled_lifecycle(scheduled_contact, lifecycle_state, metadata_patch)
-
-  @doc "Updates a realized contact's lifecycle and metadata; see `ContactStore.update_realized_lifecycle/3`."
-  def update_realized_contact_lifecycle(realized_contact, lifecycle_state, metadata_patch),
-    do: ContactStore.update_realized_lifecycle(realized_contact, lifecycle_state, metadata_patch)
-
   @doc "Whether the booking's uplink leg was dropped; see `UplinkLegs.dropped?/1`."
   @spec uplink_leg_dropped?(ProviderReservation.t()) :: boolean()
   def uplink_leg_dropped?(%ProviderReservation{} = reservation),
@@ -510,8 +501,25 @@ defmodule Cadence.Control.Contacts do
   def uplink_booking_keys(organization_id, mission_id, offer_keys),
     do: UplinkLegs.booking_keys(organization_id, mission_id, offer_keys)
 
-  @doc "Starts a stopped settlement replay again; see `ContactSettlement.retry/1`."
-  def retry_contact_settlement(%RealizedContact{} = contact), do: ContactSettlement.retry(contact)
+  @doc "Marks a missed pass as seen; see `AttentionActions.acknowledge_missed_start/3`."
+  def acknowledge_missed_contact_start(scope, mission_id, id),
+    do: AttentionActions.acknowledge_missed_start(scope, mission_id, id)
+
+  @doc "Whether a contact that failed to start is missed; see `AttentionActions.start_window_state/3`."
+  def contact_start_window_state(contact, reservation, now),
+    do: AttentionActions.start_window_state(contact, reservation, now)
+
+  @doc "Closes a lost settlement as seen; see `AttentionActions.acknowledge_lost_settlement/3`."
+  def acknowledge_lost_settlement(scope, mission_id, id),
+    do: AttentionActions.acknowledge_lost_settlement(scope, mission_id, id)
+
+  @doc "Starts a stopped settlement replay again; see `AttentionActions.retry_settlement/3`."
+  def retry_contact_settlement(scope, mission_id, id),
+    do: AttentionActions.retry_settlement(scope, mission_id, id)
+
+  @doc "Marks a SCID mismatch as seen; see `AttentionActions.acknowledge_scid_mismatch/3`."
+  def acknowledge_scid_mismatch(scope, mission_id, id),
+    do: AttentionActions.acknowledge_scid_mismatch(scope, mission_id, id)
 
   @doc "How long a settled contact's journal stays on disk."
   @spec journal_retention_ms() :: pos_integer()
@@ -581,6 +589,16 @@ defmodule Cadence.Control.Contacts do
 
   @doc "Whether most of the contact's checked frames were refused; see `ScidMismatch.most?/1`."
   def scid_mismatch_most?(entries), do: ScidMismatch.most?(entries)
+
+  @doc "Whether the contact's settlement raised the item; see `ScidMismatch.raised?/1`."
+  def scid_mismatch_raised?(%RealizedContact{} = contact), do: ScidMismatch.raised?(contact)
+
+  @doc "Where the item stands at `now`; see `ScidMismatch.lifecycle/2`."
+  def scid_mismatch_lifecycle(%RealizedContact{} = contact, now),
+    do: ScidMismatch.lifecycle(contact, now)
+
+  @doc "Seconds after settle that an unseen item retires; see `ScidMismatch.retire_after_s/0`."
+  def scid_mismatch_retire_after_s, do: ScidMismatch.retire_after_s()
 
   @doc "Providers' abandoned passes after an archive; see `ProviderArchiveReservations.abandoned_groups/3`."
   def abandoned_provider_groups(organization_id, mission_id, now),

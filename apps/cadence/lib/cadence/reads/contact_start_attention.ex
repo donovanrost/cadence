@@ -24,12 +24,16 @@ defmodule Cadence.Reads.ContactStartAttention do
 
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
-  alias Cadence.Control.Contacts.Contracts.{ContactStartFailure, RealizedContact}
+
+  alias Cadence.Control.Contacts.Contracts.{
+    ContactStartFailure,
+    RealizedContact,
+    ScheduledContact
+  }
+
   alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Platform.Auth.Contracts.Scope
-  alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
-  alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Reads.ContactStartAttention.{Passes, Unrealized}
 
   @source "contact_start"
@@ -88,52 +92,29 @@ defmodule Cadence.Reads.ContactStartAttention do
   @doc """
   Marks a missed pass as seen (ux U45, as U37's lost telemetry). A pass still in its window is
   `{:error, :contact_start_not_missed}`; anything else is `{:error, :attention_item_not_found}`.
+  The write is control's (`Contacts.acknowledge_missed_contact_start/3`); this builds the item.
   """
   @spec acknowledge(Scope.t(), binary(), binary()) :: {:ok, map()} | {:error, term()}
   def acknowledge(%Scope{} = scope, mission, id) do
-    now = DateTime.utc_now()
-    org = scope.organization_id
-
-    with {:ok, actor} <- actor(scope, mission) do
-      result =
-        case fetch_open(org, mission, id) do
-          {:ok, contact} ->
-            acknowledge_realized(org, mission, contact, actor, now)
-
-          # No realized contact by that id: an unrealized pass's item (RealizationFailure).
-          {:error, :attention_item_not_found} ->
-            Unrealized.acknowledge(org, mission, id, actor, now)
-        end
-
-      with {:ok, _item} <- result do
-        ScopedReadUpdates.publish(:attention_changed, org, mission)
-        result
-      end
+    with {:ok, %{contact: contact, actor: actor, at: now}} <-
+           Contacts.acknowledge_missed_contact_start(scope, mission, id) do
+      {:ok, resolved_item(contact, scope.organization_id, mission, actor, now)}
     end
   end
 
-  defp acknowledge_realized(org, mission, contact, actor, now) do
-    with :ok <- missed(org, mission, contact, now),
-         failure =
-           Map.merge(contact.metadata["start_failure"], %{
-             "acknowledged_at" => DateTime.to_iso8601(now),
-             "acknowledged_by" => actor
-           }),
-         {:ok, updated} <-
-           Contacts.update_realized_contact_lifecycle(contact, contact.lifecycle_state, %{
-             "start_failure" => failure
-           }) do
-      reservations = Passes.reservations(org, mission, [updated])
+  defp resolved_item(%ScheduledContact{} = contact, org, mission, actor, now),
+    do: Unrealized.resolved_item(contact, org, mission, actor, now)
 
-      {:ok,
-       updated
-       |> item(Map.get(reservations, updated.scheduled_contact_id), nil, reservations, now)
-       |> Map.merge(%{
-         state: "resolved",
-         acknowledged_by: actor,
-         resolution: %{action: "acknowledged", actor: actor, at: now, note: nil}
-       })}
-    end
+  defp resolved_item(%RealizedContact{} = contact, org, mission, actor, now) do
+    reservations = Passes.reservations(org, mission, [contact])
+
+    contact
+    |> item(Map.get(reservations, contact.scheduled_contact_id), nil, reservations, now)
+    |> Map.merge(%{
+      state: "resolved",
+      acknowledged_by: actor,
+      resolution: %{action: "acknowledged", actor: actor, at: now, note: nil}
+    })
   end
 
   @doc "Not an operator action for this source."
@@ -151,39 +132,6 @@ defmodule Cadence.Reads.ContactStartAttention do
     do: [{"acknowledged", Passes.timestamp(at), by}]
 
   defp resolution(_failure), do: []
-
-  # todo(authz): Cedar should decide who may mark a missed pass as seen (any operator today).
-  defp actor(%Scope{user: %{user_id: id, display_name: name}} = scope, mission) do
-    with :ok <-
-           Policy.authorize(scope, :operate_mission, %{
-             organization_id: scope.organization_id,
-             mission_id: mission
-           }),
-         do: {:ok, %{"kind" => "user", "id" => id, "name" => name}}
-  end
-
-  defp actor(%Scope{}, _mission), do: {:error, :forbidden}
-
-  defp fetch_open(org, mission, id) do
-    case Contacts.fetch_realized_contact(org, mission, id) do
-      {:ok, %RealizedContact{} = contact} ->
-        if open?(contact), do: {:ok, contact}, else: missing()
-
-      _other ->
-        missing()
-    end
-  end
-
-  defp missing, do: {:error, :attention_item_not_found}
-
-  defp missed(org, mission, contact, now) do
-    reservation =
-      Map.get(Passes.reservations(org, mission, [contact]), contact.scheduled_contact_id)
-
-    if conflict(contact, reservation, now) == "missed",
-      do: :ok,
-      else: {:error, :contact_start_not_missed}
-  end
 
   defp open?(%RealizedContact{} = contact) do
     case ContactStartFailure.open_failure(contact) do
@@ -302,18 +250,8 @@ defmodule Cadence.Reads.ContactStartAttention do
   end
 
   # The window comes from the booking, else the scheduled contact's own ends_at.
-  defp conflict(contact, reservation, now) do
-    ends_at = (reservation && reservation.ends_at) || scheduled_ends_at(contact)
-
-    if ends_at && DateTime.compare(ends_at, now) != :gt, do: "missed", else: "not_started"
-  end
-
-  defp scheduled_ends_at(%RealizedContact{} = contact) do
-    case Contacts.fetch_scheduled_contact(contact.mission_id, contact.scheduled_contact_id) do
-      {:ok, scheduled} -> scheduled.ends_at
-      _other -> nil
-    end
-  end
+  defp conflict(contact, reservation, now),
+    do: Contacts.contact_start_window_state(contact, reservation, now)
 
   defp profile_name(%RealizedContact{organization_id: org, mission_id: mission} = contact) do
     with id when is_binary(id) <- contact.metadata["provider_profile_id"],

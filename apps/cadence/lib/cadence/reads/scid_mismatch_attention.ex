@@ -22,16 +22,12 @@ defmodule Cadence.Reads.ScidMismatchAttention do
   alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Platform.Auth.Contracts.Scope
-  alias Cadence.Platform.Policy
   alias Cadence.Platform.Repo
-  alias Cadence.Platform.ScopedReadUpdates
 
   @source "contact_scid_mismatch"
-  @retire_after_s 7 * 86_400
   # Realized this long before a settle can still be in the window: the retire period plus slack
   # for long passes and the settlement deadline.
-  @lookback_s @retire_after_s + 2 * 86_400
-  @ack_key "scid_mismatch_ack"
+  @lookback_slack_s 2 * 86_400
 
   def source, do: @source
 
@@ -54,7 +50,7 @@ defmodule Cadence.Reads.ScidMismatchAttention do
   def resolved_since(org, mission, %DateTime{} = since) do
     now = DateTime.utc_now()
 
-    for contact <- candidates(org, mission, DateTime.add(since, -@lookback_s, :second)),
+    for contact <- candidates(org, mission, DateTime.add(since, -lookback_s(), :second)),
         {action, at, by} <- resolution(contact, now),
         DateTime.compare(at, since) != :lt do
       %{
@@ -74,18 +70,8 @@ defmodule Cadence.Reads.ScidMismatchAttention do
   """
   @spec acknowledge(Scope.t(), binary(), binary()) :: {:ok, map()} | {:error, term()}
   def acknowledge(%Scope{} = scope, mission, id) do
-    now = DateTime.utc_now()
-
-    with {:ok, actor} <- actor(scope, mission),
-         {:ok, contact} <- fetch_open(scope.organization_id, mission, id, now),
-         {:ok, updated} <-
-           Contacts.update_realized_contact_lifecycle(contact, contact.lifecycle_state, %{
-             @ack_key => %{
-               "acknowledged_at" => DateTime.to_iso8601(now),
-               "acknowledged_by" => actor
-             }
-           }) do
-      ScopedReadUpdates.publish(:attention_changed, scope.organization_id, mission)
+    with {:ok, %{contact: updated, actor: actor, at: now}} <-
+           Contacts.acknowledge_scid_mismatch(scope, mission, id) do
       reservations = reservations(scope.organization_id, mission, [updated])
 
       {:ok,
@@ -113,73 +99,29 @@ defmodule Cadence.Reads.ScidMismatchAttention do
   def retry(_scope, _mission, _id), do: {:error, :attention_item_not_found}
 
   defp resolution(contact, now) do
-    case {acknowledgement(contact), retires_at(contact)} do
-      {{at, by}, _retires} ->
+    case Contacts.scid_mismatch_lifecycle(contact, now) do
+      %{acknowledgement: {at, by}} ->
         [{"seen", at, by}]
 
-      {nil, %DateTime{} = retires} ->
-        if past?(retires, now), do: [{"retired", retires, system()}], else: []
+      %{retires_at: %DateTime{} = retires} ->
+        if DateTime.compare(now, retires) != :lt, do: [{"retired", retires, system()}], else: []
 
-      {nil, nil} ->
+      %{retires_at: nil} ->
         []
     end
   end
 
+  defp lookback_s, do: Contacts.scid_mismatch_retire_after_s() + @lookback_slack_s
+
   defp system, do: %{"kind" => "system"}
 
-  defp open?(contact, now) do
-    case {acknowledgement(contact), retires_at(contact)} do
-      {nil, %DateTime{} = retires} -> not past?(retires, now)
-      _seen_or_unsettled -> false
-    end
-  end
+  defp open?(contact, now), do: Contacts.scid_mismatch_lifecycle(contact, now).open?
 
-  defp past?(at, now), do: DateTime.compare(now, at) != :lt
-
-  defp acknowledgement(%RealizedContact{metadata: metadata}) do
-    with %{"acknowledged_at" => at} = ack <- (metadata || %{})[@ack_key],
-         %DateTime{} = at <- timestamp(at),
-         do: {at, ack["acknowledged_by"]},
-         else: (_none -> nil)
-  end
-
-  defp settled_at(%RealizedContact{metadata: metadata}),
-    do: timestamp(get_in(metadata || %{}, ["settlement", "settled_at"]))
-
-  defp retires_at(contact) do
-    case settled_at(contact) do
-      %DateTime{} = at -> DateTime.add(at, @retire_after_s, :second)
-      nil -> nil
-    end
-  end
-
-  # todo(authz): Cedar should decide who may mark a pass as seen (any operator today).
-  defp actor(%Scope{user: %{user_id: id, display_name: name}} = scope, mission) do
-    with :ok <-
-           Policy.authorize(scope, :operate_mission, %{
-             organization_id: scope.organization_id,
-             mission_id: mission
-           }),
-         do: {:ok, %{"kind" => "user", "id" => id, "name" => name}}
-  end
-
-  defp actor(%Scope{}, _mission), do: {:error, :forbidden}
-
-  defp fetch_open(org, mission, id, now) do
-    with {:ok, %RealizedContact{} = contact} <- Contacts.fetch_realized_contact(org, mission, id),
-         true <- raised?(contact) and open?(contact, now) do
-      {:ok, contact}
-    else
-      _not_open -> {:error, :attention_item_not_found}
-    end
-  end
-
-  defp raised?(contact),
-    do: contact |> Contacts.scid_mismatch_entries() |> Contacts.scid_mismatch_most?()
+  defp raised?(contact), do: Contacts.scid_mismatch_raised?(contact)
 
   defp open_contacts(org, mission, now) do
     org
-    |> candidates(mission, DateTime.add(now, -@lookback_s, :second))
+    |> candidates(mission, DateTime.add(now, -lookback_s(), :second))
     |> Enum.filter(&open?(&1, now))
   end
 
@@ -212,6 +154,7 @@ defmodule Cadence.Reads.ScidMismatchAttention do
 
   defp item(%RealizedContact{} = contact, reservation) do
     entries = Contacts.scid_mismatch_entries(contact)
+    lifecycle = Contacts.scid_mismatch_lifecycle(contact, DateTime.utc_now())
 
     %{
       id: contact.realized_contact_id,
@@ -224,8 +167,8 @@ defmodule Cadence.Reads.ScidMismatchAttention do
       ground_station_ref: ground_station_ref(reservation, entries),
       spacecraft_id: Enum.find_value(entries, & &1["spacecraft_id"]),
       starts_at: contact.realized_at,
-      raised_at: settled_at(contact),
-      retires_at: retires_at(contact),
+      raised_at: lifecycle.settled_at,
+      retires_at: lifecycle.retires_at,
       scid_mismatch: entries,
       acknowledged_by: nil,
       resolution: nil
@@ -242,13 +185,4 @@ defmodule Cadence.Reads.ScidMismatchAttention do
 
     from_booking || Enum.find_value(entries, & &1["ground_station_ref"])
   end
-
-  defp timestamp(at) when is_binary(at) do
-    case DateTime.from_iso8601(at) do
-      {:ok, datetime, _offset} -> datetime
-      _error -> nil
-    end
-  end
-
-  defp timestamp(_at), do: nil
 end
