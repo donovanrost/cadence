@@ -10,9 +10,9 @@ defmodule Cadence.Reads.CommandGroupMembersChangedTest do
   import Cadence.CommandGroupFixtures
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Commanding.Groups.GroupStore
   alias Cadence.CommandMemberFixtures
   alias Cadence.Control.Commanding.{GroupDecision, GroupSubmission}
+  alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Reads.CommandGroups
 
   setup do

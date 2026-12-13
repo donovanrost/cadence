@@ -1,12 +1,13 @@
 defmodule Cadence.Management.Commanding.ExactArgumentAuthoringTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Commanding.{
+  alias Cadence.Control.Commanding.{
     CommandQueueEntryRow,
     CommandReleaseAttemptRow,
-    CommandRequestRow,
-    RequestValidation
+    CommandRequestRow
   }
+
+  alias Cadence.Management.Commanding.RequestValidation
 
   alias Cadence.Control.Commanding
   alias Cadence.ExactCommandAuthoringFixtures, as: Fixtures

@@ -5,7 +5,7 @@ defmodule Cadence.Control.Commanding.GroupNotes do
   for the shift record).
   """
 
-  alias Cadence.Commanding.Groups.GroupStore
+  alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.ScopedReadUpdates

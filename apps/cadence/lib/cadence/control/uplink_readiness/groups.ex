@@ -8,8 +8,8 @@ defmodule Cadence.Control.UplinkReadiness.Groups do
   `readiness`. Groups are keyed by their first target; `targets` lists every target.
   """
 
-  alias Cadence.Commanding.Groups.Waiting
   alias Cadence.Contacts.UplinkPasses
+  alias Cadence.Control.Commanding.Groups.Waiting
   alias Cadence.Control.UplinkReadiness
   alias Cadence.Management.SourceEndpoints
 

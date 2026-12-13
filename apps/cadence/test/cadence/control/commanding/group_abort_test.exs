@@ -4,9 +4,9 @@ defmodule Cadence.Control.Commanding.GroupAbortTest do
   import Ecto.Query
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Commanding.{Cancellation, CommandQueueEntryRow}
-  alias Cadence.Commanding.Groups.GroupStore
+  alias Cadence.Control.Commanding.{Cancellation, CommandQueueEntryRow}
   alias Cadence.Control.Commanding.{GroupAbort, GroupSubmission}
+  alias Cadence.Control.Commanding.Groups.GroupStore
 
   setup do
     c = setup!(2)

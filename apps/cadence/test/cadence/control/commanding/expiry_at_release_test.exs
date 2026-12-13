@@ -14,17 +14,18 @@ defmodule Cadence.Control.Commanding.ExpiryAtReleaseTest do
   import Cadence.GroupReleaseFixtures
 
   alias Cadence.CommandGroupFixtures
+  alias Cadence.Control.Commanding.Release
 
-  alias Cadence.Commanding.{
+  alias Cadence.Control.Commanding.{
     Cancellation,
     CommandQueueEntryRow,
     CommandReleaseAttemptRow,
     CommandRequestRow
   }
 
-  alias Cadence.Commanding.Groups.{Admission, GroupStore}
   alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.GroupRelease
+  alias Cadence.Control.Commanding.Groups.{Admission, GroupStore}
   alias Cadence.Platform.Persistence.JsonDocument
 
   @org "org-group-release"
@@ -48,7 +49,7 @@ defmodule Cadence.Control.Commanding.ExpiryAtReleaseTest do
     Enum.each(entries, &expire!/1)
 
     assert {:error, :command_queue_lane_empty} =
-             Cadence.Commanding.dispatch_queue_lane(
+             Release.dispatch_queue_lane(
                @org,
                @mission,
                lane(hd(entries)),
@@ -69,7 +70,7 @@ defmodule Cadence.Control.Commanding.ExpiryAtReleaseTest do
 
     # The first goes out while the group is live.
     assert {:ok, _} =
-             Cadence.Commanding.release_command_queue_entry(
+             Release.release_command_queue_entry(
                @org,
                @mission,
                first,
@@ -82,7 +83,7 @@ defmodule Cadence.Control.Commanding.ExpiryAtReleaseTest do
     Enum.each(rest, &expire!/1)
 
     assert {:error, :command_queue_lane_empty} =
-             Cadence.Commanding.dispatch_queue_lane(
+             Release.dispatch_queue_lane(
                @org,
                @mission,
                lane(first),
@@ -108,7 +109,7 @@ defmodule Cadence.Control.Commanding.ExpiryAtReleaseTest do
     expire!(expired)
 
     assert {:error, reason} =
-             Cadence.Commanding.release_command_queue_entry(
+             Release.release_command_queue_entry(
                @org,
                @mission,
                expired,

@@ -3,11 +3,12 @@ defmodule Cadence.Control.Commanding do
   Control-plane boundary for command queueing, release, and verification.
   """
 
-  alias Cadence.Commanding, as: LegacyCommanding
-  alias Cadence.Commanding.CommandReleaseAttempt
-  alias Cadence.Commanding.ProcessNamespace
-  alias Cadence.Data.Runtime.Commanding, as: RuntimeCommanding
-  alias Cadence.Data.Runtime.{TransmitCommand, TransportRecords}
+  alias Cadence.Control.Commanding.CommandReleaseAttempt
+  alias Cadence.Control.Commanding.ProcessNamespace
+  alias Cadence.Control.Commanding.Release, as: LegacyCommanding
+  alias Cadence.Data.Commanding, as: RuntimeCommanding
+  alias Cadence.Data.Commanding.Contracts.TransmitCommand
+  alias Cadence.Data.Runtime.TransportRecords
   alias Cadence.GroundNetworks
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.{PreparedSendEvidence, ResolutionEvidence}

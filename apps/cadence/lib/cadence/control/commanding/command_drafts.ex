@@ -10,7 +10,7 @@ defmodule Cadence.Control.Commanding.CommandDrafts do
   current one, and the stacked commands the current catalog no longer has.
   """
 
-  alias Cadence.Commanding.Drafts
+  alias Cadence.Control.Commanding.Drafts
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.MissionModels.ActiveBasis

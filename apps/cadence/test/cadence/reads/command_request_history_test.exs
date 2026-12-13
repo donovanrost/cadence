@@ -5,8 +5,8 @@ defmodule Cadence.Reads.CommandRequestHistoryTest do
   import Cadence.GroupReleaseFixtures
 
   alias Cadence.{CommandGroupFixtures, CommandHistoryFixtures}
-  alias Cadence.Commanding.{CommandQueueEntryRow, CommandVerifierInstanceRow}
   alias Cadence.Control.Commanding
+  alias Cadence.Control.Commanding.{CommandQueueEntryRow, CommandVerifierInstanceRow}
   alias Cadence.Reads.CommandRequestHistory
 
   @org "org-group-release"

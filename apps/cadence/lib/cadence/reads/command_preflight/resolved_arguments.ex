@@ -15,7 +15,7 @@ defmodule Cadence.Reads.CommandPreflight.ResolvedArguments do
   """
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
-  alias Cadence.Commanding.RequestValidation
+  alias Cadence.Management.Commanding.RequestValidation
   alias Cadence.Reads.CatalogDeclarations
 
   @type row :: %{

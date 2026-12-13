@@ -1,7 +1,7 @@
 defmodule Cadence.Platform.ProcessNamespacesTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Commanding.ProcessNamespace, as: Commanding
+  alias Cadence.Control.Commanding.ProcessNamespace, as: Commanding
   alias Cadence.Control.ProcessNamespace, as: Control
   alias Cadence.Data.ProcessNamespace, as: Runtime
 
@@ -24,11 +24,11 @@ defmodule Cadence.Platform.ProcessNamespacesTest do
            }
 
     assert Map.from_struct(Commanding.default()) == %{
-             root_supervisor: Cadence.Commanding.DispatchSupervisor,
-             registry: Cadence.Commanding.DispatchRegistry,
-             lane_supervisor: Cadence.Commanding.LaneDispatcherSupervisor,
-             dispatcher: Cadence.Commanding.Dispatcher,
-             verifier_scheduler: Cadence.Commanding.VerifierScheduler
+             root_supervisor: Cadence.Control.Commanding.DispatchSupervisor,
+             registry: Cadence.Control.Commanding.DispatchRegistry,
+             lane_supervisor: Cadence.Control.Commanding.LaneDispatcherSupervisor,
+             dispatcher: Cadence.Control.Commanding.Dispatcher,
+             verifier_scheduler: Cadence.Control.Commanding.VerifierScheduler
            }
   end
 
@@ -40,7 +40,7 @@ defmodule Cadence.Platform.ProcessNamespacesTest do
              {:via, Registry, {Cadence.Data.Runtime.Registry, :k}}
 
     assert Commanding.via(Commanding.default(), :k) ==
-             {:via, Registry, {Cadence.Commanding.DispatchRegistry, :k}}
+             {:via, Registry, {Cadence.Control.Commanding.DispatchRegistry, :k}}
   end
 
   test "control's pass-results close-out is optional and defaults to nil" do

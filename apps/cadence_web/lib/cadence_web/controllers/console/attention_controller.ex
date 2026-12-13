@@ -7,8 +7,8 @@ defmodule CadenceWeb.Console.AttentionController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Commanding.Groups.ExpiredGroupAttention
   alias Cadence.Contacts.BookingResolutions.Attention, as: PassResolutions
+  alias Cadence.Control.Commanding.Groups.ExpiredGroupAttention
 
   alias Cadence.Contacts.{
     ArchiveQuarantineAttention,

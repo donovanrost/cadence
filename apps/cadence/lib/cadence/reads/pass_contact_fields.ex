@@ -13,9 +13,9 @@ defmodule Cadence.Reads.PassContactFields do
   and uplink-dropped contacts skipped) and `window_moves` (the provider's moves, newest first), and U50's `second_connections_refused`.
   """
 
-  alias Cadence.Commanding
   alias Cadence.Contacts.{ContactAction, ListenerRefusalAttention, OpenContacts, PassContacts}
   alias Cadence.Contacts.UplinkPasses
+  alias Cadence.Control.Commanding.Release
   alias Cadence.Control.UplinkReadiness.Groups
   alias Cadence.Management.Comms.StationRefs
   alias Cadence.Platform.Accounts.MemberNames
@@ -190,7 +190,7 @@ defmodule Cadence.Reads.PassContactFields do
 
     requests =
       Enum.flat_map(refs, fn ref ->
-        Commanding.list_command_requests(org, mission,
+        Release.list_command_requests(org, mission,
           source_endpoint_ref: ref,
           lifecycle_state: :queued
         )

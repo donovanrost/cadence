@@ -292,9 +292,9 @@ from one node to many nodes:
 - `Cadence.Platform.Jobs.Dispatcher` uses durable Postgres jobs, enqueue signals,
   worker supervision, worker-exit monitors, and a slow safety dispatch. This is
   the durable queue reference shape.
-- `Cadence.Commanding.Dispatcher` reconciles pending lanes as a safety
+- `Cadence.Control.Commanding.Dispatcher` reconciles pending lanes as a safety
   backstop. Queue writes and release-target contact changes now kick affected
-  lanes directly. `Cadence.Commanding.LaneDispatcher` uses immediate dispatch
+  lanes directly. `Cadence.Control.Commanding.LaneDispatcher` uses immediate dispatch
   requests and exact `not_before` timers, with slow safety retries for blocked
   or transient-error cases.
 - Mission runtime startup is currently lazy through `Cadence.Data.Runtime` and the
@@ -308,7 +308,7 @@ from one node to many nodes:
   telemetry events for projection rebuilds, contact notifications, timer
   scheduling and firing, reconcile runs, stale timers, and safety
   reconciliation.
-- `Cadence.Commanding.VerifierScheduler` now keeps an in-memory projection of
+- `Cadence.Control.Commanding.VerifierScheduler` now keeps an in-memory projection of
   pending verifier timeout deadlines. Release and verifier evaluation paths
   notify the scheduler after durable updates, timers handle due timeouts, and a
   slow safety reconcile rebuilds from Postgres.

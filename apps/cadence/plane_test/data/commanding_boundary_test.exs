@@ -1,9 +1,9 @@
-defmodule Cadence.Data.Runtime.CommandingBoundaryTest do
+defmodule Cadence.Data.Commanding.BoundaryTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Catalog.Command.Compiler.RuntimeDefinition
-  alias Cadence.Data.Runtime.Commanding
-  alias Cadence.Data.Runtime.TransmitCommand
+  alias Cadence.Data.Commanding
+  alias Cadence.Data.Commanding.Contracts.TransmitCommand
 
   test "encodes an immutable command definition without Control or Repo" do
     assert Process.whereis(Cadence.Control.Supervisor) == nil

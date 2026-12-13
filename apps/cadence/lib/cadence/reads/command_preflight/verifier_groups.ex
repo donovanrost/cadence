@@ -11,8 +11,8 @@ defmodule Cadence.Reads.CommandPreflight.VerifierGroups do
       set (compared without ids, which differ between revisions), largest first.
   """
 
-  alias Cadence.Commanding.RequestValidation
   alias Cadence.Management.Catalog
+  alias Cadence.Management.Commanding.RequestValidation
 
   @compared [
     :name,

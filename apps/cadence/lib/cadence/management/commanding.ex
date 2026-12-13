@@ -6,10 +6,8 @@ defmodule Cadence.Management.Commanding do
   `ApprovedCommand` handoff.
   """
 
-  alias Cadence.Commanding.{
-    CommandRequest,
-    RequestStore
-  }
+  alias Cadence.Control.Commanding.RequestStore
+  alias Cadence.Management.Commanding.Contracts.CommandRequest
 
   alias Cadence.Platform.Auth.Scope
 

@@ -3,7 +3,7 @@ defmodule Cadence.Management.Spacecraft.ConfigKinds.ArchiveHoldsTest do
 
   import Cadence.ConfigurationFixtures
 
-  alias Cadence.Commanding.ReleaseTargetGuard
+  alias Cadence.Control.Commanding.ReleaseTargetGuard
   alias Cadence.Control.{Configuration, SpacecraftTraffic}
   alias Cadence.Management.Spacecraft.ConfigKinds.ArchiveHolds
   alias Cadence.Management.Spacecraft.SpacecraftStore

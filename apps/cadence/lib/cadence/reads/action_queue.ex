@@ -29,6 +29,7 @@ defmodule Cadence.Reads.ActionQueue do
   because there's no automatic retry (DECISIONS #69).
   """
 
+  alias Cadence.Control.Commanding.Release
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.ActionQueue.{AlarmItems, AttentionItems, ChangeSetItems, ContactItems, Item}
@@ -67,7 +68,7 @@ defmodule Cadence.Reads.ActionQueue do
   def load(%Scope{organization_id: organization_id} = scope, mission_id, opts \\ []) do
     viewer_user_id = scope.user && scope.user.user_id
     {episodes, truncated?} = episodes(scope, mission_id)
-    requests = Cadence.Commanding.list_command_requests(organization_id, mission_id)
+    requests = Release.list_command_requests(organization_id, mission_id)
 
     commands =
       Commands.snapshot(organization_id, mission_id,

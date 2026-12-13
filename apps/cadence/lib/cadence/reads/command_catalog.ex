@@ -14,8 +14,8 @@ defmodule Cadence.Reads.CommandCatalog do
   """
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
-  alias Cadence.Commanding.RequestValidation
   alias Cadence.Management.Catalog
+  alias Cadence.Management.Commanding.RequestValidation
   alias Cadence.Management.MissionModels
   alias Cadence.Reads.CatalogDeclarations
   alias Cadence.Reads.MissionModels.ActiveBasis

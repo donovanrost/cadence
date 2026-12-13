@@ -1,8 +1,8 @@
 defmodule Cadence.Reads.MissionHealthSamplerTest do
   use Cadence.UnitCase, async: false
 
-  alias Cadence.Commanding.CommandQueueEntry
   alias Cadence.Contacts.{RealizedContact, ScheduledContact}
+  alias Cadence.Control.Commanding.CommandQueueEntry
   alias Cadence.Data.Telemetry.Sample
   alias Cadence.Reads.MissionHealthSampler
 

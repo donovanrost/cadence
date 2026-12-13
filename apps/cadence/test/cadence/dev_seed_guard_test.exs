@@ -46,7 +46,7 @@ defmodule Cadence.DevSeedGuardTest do
     }
 
     assert [%{kind: :schema, name: "CommandApprovalRow"}] =
-             scan("Repo.insert(%Cadence.Commanding.CommandApprovalRow{})", names)
+             scan("Repo.insert(%Cadence.Control.Commanding.CommandApprovalRow{})", names)
 
     assert [%{kind: :table, name: "command_approvals"}] =
              scan(~s|Repo.query!("INSERT INTO command_approvals VALUES (1)")|, names)

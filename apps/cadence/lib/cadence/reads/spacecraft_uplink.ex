@@ -10,9 +10,9 @@ defmodule Cadence.Reads.SpacecraftUplink do
     * `route`: the primary active uplink routing rule.
   """
 
-  alias Cadence.Commanding
-  alias Cadence.Commanding.Groups.GroupStore
   alias Cadence.Contacts.UplinkPasses
+  alias Cadence.Control.Commanding.Groups.GroupStore
+  alias Cadence.Control.Commanding.Release
   alias Cadence.Control.UplinkReadiness
   alias Cadence.Control.UplinkReadiness.Attention, as: UplinkBlocked
   alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}
@@ -146,7 +146,7 @@ defmodule Cadence.Reads.SpacecraftUplink do
   defp queue(org, mission, lanes) do
     entries =
       org
-      |> Commanding.list_command_queue_entries(mission)
+      |> Release.list_command_queue_entries(mission)
       |> Enum.filter(
         &(MapSet.member?(lanes, &1.queue_lane_key) and &1.lifecycle_state in @open_entries)
       )
@@ -185,7 +185,7 @@ defmodule Cadence.Reads.SpacecraftUplink do
 
     attempts =
       org
-      |> Commanding.list_command_release_attempts(mission)
+      |> Release.list_command_release_attempts(mission)
       |> Enum.filter(fn attempt ->
         MapSet.member?(lanes, attempt.source_endpoint_ref) and attempt.released_at != nil and
           DateTime.compare(attempt.released_at, since) != :lt
@@ -219,7 +219,7 @@ defmodule Cadence.Reads.SpacecraftUplink do
 
   defp requests(org, mission, lanes) do
     org
-    |> Commanding.list_command_requests(mission)
+    |> Release.list_command_requests(mission)
     |> Enum.filter(&MapSet.member?(lanes, &1.source_endpoint_ref))
     |> Map.new(&{&1.command_request_id, &1})
   end

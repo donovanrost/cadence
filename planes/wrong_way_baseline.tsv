@@ -1,5 +1,5 @@
 # node	kind	source_module	sink_module
-C1	direction	Cadence.Commanding.RequestValidation	Cadence.Reads.MissionModels.ActiveBasis
+C1	direction	Cadence.Management.Commanding.RequestValidation	Cadence.Reads.MissionModels.ActiveBasis
 C2	direction	Cadence.Contacts.LinkAssignment	Cadence.Contacts.KnownAtom
 C2	direction	Cadence.Contacts.Path	Cadence.Contacts.KnownAtom
 C2	direction	Cadence.Contacts.PathTemplate	Cadence.Contacts.KnownAtom

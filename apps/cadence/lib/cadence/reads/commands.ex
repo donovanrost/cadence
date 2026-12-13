@@ -4,20 +4,21 @@ defmodule Cadence.Reads.Commands do
   queue, release-attempt, and verifier records.
   """
 
-  alias Cadence.Commanding
-  alias Cadence.Commanding.{CommandQueueEntry, CommandReleaseAttempt, CommandRequest}
+  alias Cadence.Control.Commanding.{CommandQueueEntry, CommandReleaseAttempt}
+  alias Cadence.Control.Commanding.Release
+  alias Cadence.Management.Commanding.Contracts.CommandRequest
   alias Cadence.Management.SourceEndpoints
 
   def fetch_command_request(organization_id, mission_id, command_request_id) do
-    Commanding.fetch_command_request(organization_id, mission_id, command_request_id)
+    Release.fetch_command_request(organization_id, mission_id, command_request_id)
   end
 
   def fetch_command_queue_entry(organization_id, mission_id, command_queue_entry_id) do
-    Commanding.fetch_command_queue_entry(organization_id, mission_id, command_queue_entry_id)
+    Release.fetch_command_queue_entry(organization_id, mission_id, command_queue_entry_id)
   end
 
   def fetch_command_release_attempt(organization_id, mission_id, command_release_attempt_id) do
-    Commanding.fetch_command_release_attempt(
+    Release.fetch_command_release_attempt(
       organization_id,
       mission_id,
       command_release_attempt_id
@@ -29,7 +30,7 @@ defmodule Cadence.Reads.Commands do
         mission_id,
         command_verifier_instance_id
       ) do
-    Commanding.fetch_command_verifier_instance(
+    Release.fetch_command_verifier_instance(
       organization_id,
       mission_id,
       command_verifier_instance_id
@@ -37,15 +38,15 @@ defmodule Cadence.Reads.Commands do
   end
 
   def list_command_queue_entries(organization_id, mission_id, opts) do
-    Commanding.list_command_queue_entries(organization_id, mission_id, opts)
+    Release.list_command_queue_entries(organization_id, mission_id, opts)
   end
 
   def list_command_release_attempts(organization_id, mission_id, opts) do
-    Commanding.list_command_release_attempts(organization_id, mission_id, opts)
+    Release.list_command_release_attempts(organization_id, mission_id, opts)
   end
 
   def list_command_verifier_instances(organization_id, mission_id, opts) do
-    Commanding.list_command_verifier_instances(organization_id, mission_id, opts)
+    Release.list_command_verifier_instances(organization_id, mission_id, opts)
   end
 
   @spec snapshot(binary(), binary(), keyword()) :: map()
@@ -102,17 +103,16 @@ defmodule Cadence.Reads.Commands do
   end
 
   defp default_records(:requests, organization_id, mission_id, _request_ids),
-    do: Commanding.list_command_requests(organization_id, mission_id)
+    do: Release.list_command_requests(organization_id, mission_id)
 
   defp default_records(:queue_entries, organization_id, mission_id, ids),
-    do: Commanding.list_command_queue_entries(organization_id, mission_id, request_filter(ids))
+    do: Release.list_command_queue_entries(organization_id, mission_id, request_filter(ids))
 
   defp default_records(:release_attempts, organization_id, mission_id, ids),
-    do: Commanding.list_command_release_attempts(organization_id, mission_id, request_filter(ids))
+    do: Release.list_command_release_attempts(organization_id, mission_id, request_filter(ids))
 
   defp default_records(:verifier_instances, organization_id, mission_id, ids),
-    do:
-      Commanding.list_command_verifier_instances(organization_id, mission_id, request_filter(ids))
+    do: Release.list_command_verifier_instances(organization_id, mission_id, request_filter(ids))
 
   defp request_filter(nil), do: []
   defp request_filter(ids), do: [command_request_ids: ids]

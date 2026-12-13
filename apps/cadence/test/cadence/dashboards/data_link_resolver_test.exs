@@ -9,14 +9,15 @@ defmodule Cadence.Dashboards.DataLinkResolverTest do
 
   alias Cadence.Management.Comms.{GroundStation, RoutingRule, Transport}
 
-  alias Cadence.Commanding.{
+  alias Cadence.Control.Commanding.{
     CommandQueueEntry,
     CommandQueueEntryRow,
     CommandReleaseAttempt,
     CommandReleaseAttemptRow,
-    CommandRequest,
     CommandRequestRow
   }
+
+  alias Cadence.Management.Commanding.Contracts.CommandRequest
 
   alias Cadence.Dashboards.{
     DashboardAction,

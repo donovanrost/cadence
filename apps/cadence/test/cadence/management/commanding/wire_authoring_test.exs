@@ -4,7 +4,7 @@ defmodule Cadence.Management.Commanding.WireAuthoringTest do
   alias Cadence.Catalog.Importers.CadenceYamlDatabase
   alias Cadence.Catalog.Source
 
-  alias Cadence.Commanding.CommandRequestRow
+  alias Cadence.Control.Commanding.CommandRequestRow
   alias Cadence.ExactCommandAuthoringFixtures, as: Fixtures
 
   alias Cadence.{CommandAuthoringFixtures, CommandReviewFixtures, MissionModelFixtures}

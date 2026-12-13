@@ -6,8 +6,8 @@ defmodule Cadence.Reads.OperationalState do
   which owning context or store answers each query.
   """
 
-  alias Cadence.Commanding
   alias Cadence.Contacts
+  alias Cadence.Control.Commanding.Release
   alias Cadence.Data.Telemetry.RuntimeHealth
   alias Cadence.Management.Comms.{GroundStationStore, RoutingRuleStore, TransportStore}
   alias Cadence.Management.SourceEndpoints
@@ -68,7 +68,7 @@ defmodule Cadence.Reads.OperationalState do
   end
 
   def list_pending_command_queue_entries(organization_id, mission_id) do
-    Commanding.list_command_queue_entries(organization_id, mission_id, lifecycle_state: :pending)
+    Release.list_command_queue_entries(organization_id, mission_id, lifecycle_state: :pending)
   end
 
   def list_command_verifier_instances(
@@ -76,7 +76,7 @@ defmodule Cadence.Reads.OperationalState do
         mission_id,
         command_release_attempt_id
       ) do
-    Commanding.list_command_verifier_instances(organization_id, mission_id,
+    Release.list_command_verifier_instances(organization_id, mission_id,
       command_release_attempt_id: command_release_attempt_id
     )
   end

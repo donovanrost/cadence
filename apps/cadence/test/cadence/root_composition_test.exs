@@ -1,7 +1,7 @@
 defmodule Cadence.RootCompositionTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Commanding.ProcessNamespace, as: CommandProcessNamespace
+  alias Cadence.Control.Commanding.ProcessNamespace, as: CommandProcessNamespace
   alias Cadence.Control.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.Dashboards.{RuntimeCache, RuntimeComposition}
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace

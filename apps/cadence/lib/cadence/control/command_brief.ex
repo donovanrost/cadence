@@ -21,12 +21,13 @@ defmodule Cadence.Control.CommandBrief do
   mission, so a group of another organization or mission reads as not found.
   """
 
-  alias Cadence.Commanding
-  alias Cadence.Commanding.Groups.GroupStore
-  alias Cadence.Commanding.{ReleaseTargetGuard, RequestValidation}
   alias Cadence.Contacts
+  alias Cadence.Control.Commanding.Groups.GroupStore
+  alias Cadence.Control.Commanding.Release
+  alias Cadence.Control.Commanding.ReleaseTargetGuard
   alias Cadence.Data.Telemetry.{CurrentValueStore, LatestProjectionOrder}
   alias Cadence.Management.Commanding, as: ManagementCommanding
+  alias Cadence.Management.Commanding.RequestValidation
   alias Cadence.Management.MissionModels
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Platform.Auth.Scope
@@ -275,7 +276,7 @@ defmodule Cadence.Control.CommandBrief do
     commands = members |> Enum.map(& &1.command_id) |> Enum.uniq()
 
     newest =
-      Commanding.newest_command_requests_by_pair(
+      Release.newest_command_requests_by_pair(
         organization_id,
         mission_id,
         refs,
@@ -326,7 +327,7 @@ defmodule Cadence.Control.CommandBrief do
         do: %{},
         else:
           organization_id
-          |> Commanding.list_command_release_attempts(mission_id,
+          |> Release.list_command_release_attempts(mission_id,
             command_request_ids: prior_ids,
             lifecycle_state: :released
           )

@@ -12,21 +12,16 @@ defmodule Cadence.Control.Commanding.GroupDecision do
   submit the group must be resubmitted.
   """
 
-  alias Cadence.Commanding.{
-    AuthoringIdentity,
-    CommandApproval,
-    Dispatcher,
-    ProcessNamespace,
-    RequestDigest,
-    RequestValidation
-  }
+  alias Cadence.Control.Commanding.{Dispatcher, ProcessNamespace, RequestDigest}
+  alias Cadence.Management.Commanding.Contracts.{AuthoringIdentity, CommandApproval}
+  alias Cadence.Management.Commanding.RequestValidation
 
   alias Cadence.Platform.Auth.Scope
 
-  alias Cadence.Commanding.Groups.{Admission, CommandGroup, GroupStore}
+  alias Cadence.Control.Commanding.Groups.{Admission, CommandGroup, GroupStore}
   alias Cadence.Control.Commanding.WithdrawnAtGo
   alias Cadence.Management.Commanding, as: ManagementCommanding
-  alias Cadence.Management.Commanding.ApprovedCommand
+  alias Cadence.Management.Commanding.Contracts.ApprovedCommand
   alias Cadence.Management.Governance.Accountability
   alias Cadence.Platform.ScopedReadUpdates
 

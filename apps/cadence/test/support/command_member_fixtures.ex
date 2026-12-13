@@ -13,20 +13,20 @@ defmodule Cadence.CommandMemberFixtures do
 
   import Ecto.Query, only: [from: 2]
 
-  alias Cadence.Commanding.{
-    CommandApproval,
-    CommandRequest,
+  alias Cadence.Control.Commanding.{
     CommandRequestRow,
     Dispatcher,
     ProcessNamespace,
     RequestDigest,
-    RequestStore,
-    RequestValidation
+    RequestStore
   }
 
+  alias Cadence.Management.Commanding.Contracts.{CommandApproval, CommandRequest}
+  alias Cadence.Management.Commanding.RequestValidation
+
   alias Cadence.Boundary.Ids
-  alias Cadence.Commanding.Groups.{Admission, CommandGroup, CommandGroupRow, GroupStore}
-  alias Cadence.Management.Commanding.ApprovedCommand
+  alias Cadence.Control.Commanding.Groups.{Admission, CommandGroup, CommandGroupRow, GroupStore}
+  alias Cadence.Management.Commanding.Contracts.ApprovedCommand
   alias Cadence.Platform.Repo
 
   @at ~U[2026-11-14 07:20:00Z]

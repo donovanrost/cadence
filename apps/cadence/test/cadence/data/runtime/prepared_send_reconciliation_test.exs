@@ -2,10 +2,11 @@ defmodule Cadence.Data.Runtime.PreparedSendReconciliationTest do
   use Cadence.ProcessDataCase, async: false
   alias Cadence.Boundary.Ids
   alias Cadence.CommandReviewFixtures
+  alias Cadence.Control.Commanding.Release
 
   alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
 
-  alias Cadence.Commanding.{
+  alias Cadence.Control.Commanding.{
     CommandQueueEntryRow,
     CommandReleaseAttempt,
     CommandRequestRow,
@@ -102,7 +103,7 @@ defmodule Cadence.Data.Runtime.PreparedSendReconciliationTest do
              RequestQueueStore.ensure_lane_not_in_flight(c.org, c.mission, c.queue.queue_lane_key)
 
     assert {:ok, %{lifecycle_state: :release_pending}} =
-             Cadence.Commanding.fetch_command_release_attempt(
+             Release.fetch_command_release_attempt(
                c.org,
                c.mission,
                c.attempt.command_release_attempt_id
