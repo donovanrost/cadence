@@ -4,7 +4,6 @@ defmodule Cadence.Dashboards.PlannedSourceRequestTest do
   alias Cadence.Dashboards.{Frame, PlannedSourceRequest, WidgetDef}
   alias Cadence.DataSources.SourceCapabilities
   alias Cadence.ExtensionCatalog
-  alias Cadence.Flight.DataSources.AdapterRegistry
 
   test "derives logical sources and normalization from the adapter registry" do
     default_policy = ExtensionCatalog.adapter_policy()
