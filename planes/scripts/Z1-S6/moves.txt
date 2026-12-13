@@ -19,3 +19,8 @@ Cadence.Control.Contacts.PassResults.Queries -> Cadence.Reads.Contacts.PassResul
 # UplinkReadiness: both modules are read models only Reads calls.
 Cadence.Control.UplinkReadiness.Groups -> Cadence.Reads.Contacts.GroupPasses
 Cadence.Control.UplinkReadiness.Attention -> Cadence.Reads.UplinkBlockedAttention
+
+# Attention sources that also write (design 3.4): the control half keeps a module under a name
+# that says what it is; the read half is a new Reads module (not a move).
+Cadence.Control.Contacts.ListenerRefusalAttention -> Cadence.Control.Contacts.ListenerRefusals
+Cadence.Control.ActivationExecution.ApplyAttention -> Cadence.Control.ActivationExecution.ExecutionView

@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.ListenerRefusalAttentionTest do
+defmodule Cadence.Control.Contacts.ListenerRefusalsTest do
   @moduledoc """
   ux U50 `listener_refusal`, through real contacts on one shared listener (#87): a connection
   no pass expects raises one item per open pass on the listener; the pass's own connection
@@ -13,7 +13,7 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttentionTest do
   alias Cadence.Control.Contacts.Runtime, as: ContactsRuntime
   alias Cadence.Data.Runtime
 
-  alias Cadence.Control.Contacts.{ContactSettlement, ContactStore, ListenerRefusalAttention}
+  alias Cadence.Control.Contacts.{ContactSettlement, ContactStore, ListenerRefusals}
   alias Cadence.Management.Contacts.Contracts.ProviderProfile
   alias Cadence.Management.Contacts.ProfileStore
 
@@ -85,7 +85,7 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttentionTest do
   end
 
   test "a refused connection raises an item for every open pass on the listener", ctx do
-    assert ListenerRefusalAttention.items(ctx.organization_id, ctx.mission_id) == []
+    assert ListenerRefusals.items(ctx.organization_id, ctx.mission_id) == []
 
     _stranger = connect!(ctx.port, frame(9))
     items = eventually_items(ctx, 2)
@@ -111,7 +111,7 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttentionTest do
     assert alpha.contact_id == ctx.alpha.scheduled_contact_id
 
     assert %{open: 2, acknowledged: 0} =
-             ListenerRefusalAttention.counts(ctx.organization_id, ctx.mission_id)
+             ListenerRefusals.counts(ctx.organization_id, ctx.mission_id)
   end
 
   test "a second connection on an Own listener raises and resolves the holder's item", ctx do
@@ -152,7 +152,7 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttentionTest do
            ] = eventually_items(ctx, 1)
 
     assert refused_peer =~ "127.0.0.1"
-    assert %{open: 1} = ListenerRefusalAttention.counts(ctx.organization_id, ctx.mission_id)
+    assert %{open: 1} = ListenerRefusals.counts(ctx.organization_id, ctx.mission_id)
 
     :ok = :gen_tcp.close(peer)
     assert eventually(fn -> match?({:ok, %{connected?: false}}, TCPSocket.refusals(adapter)) end)
@@ -160,7 +160,7 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttentionTest do
     assert eventually_items(ctx, 0) == []
 
     assert [%{id: ^item_id, action: "accepted", resolved_by: "system"}] =
-             ListenerRefusalAttention.resolved_since(
+             ListenerRefusals.resolved_since(
                ctx.organization_id,
                ctx.mission_id,
                ctx.since
@@ -171,18 +171,18 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttentionTest do
 
     {:ok, contact} = ContactStore.fetch_realized(ctx.organization_id, ctx.mission_id, id)
     adapters = ContactsRuntime.listener_refusals(ctx.mission_id, id)
-    document = ListenerRefusalAttention.settlement_document(adapters, DateTime.utc_now())
+    document = ListenerRefusals.settlement_document(adapters, DateTime.utc_now())
     :ok = Runtime.terminate_realized_contact(ctx.mission_id, id)
     assert {:ok, _} = ContactSettlement.record(contact, :settled, %{}, :ok, document)
 
     assert [%{id: ^item_id, action: "ended", resolved_by: "system"}] =
-             ListenerRefusalAttention.resolved_since(
+             ListenerRefusals.resolved_since(
                ctx.organization_id,
                ctx.mission_id,
                ctx.since
              )
 
-    assert ListenerRefusalAttention.second_connections_refused(
+    assert ListenerRefusals.second_connections_refused(
              ctx.organization_id,
              ctx.mission_id,
              id
@@ -205,7 +205,7 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttentionTest do
     alpha_id = "#{run_id(ctx.alpha)}:#{ctx.profile_id}"
 
     assert [%{id: ^alpha_id, action: "accepted", resolved_by: "system"}] =
-             ListenerRefusalAttention.resolved_since(
+             ListenerRefusals.resolved_since(
                ctx.organization_id,
                ctx.mission_id,
                ctx.since
@@ -226,7 +226,7 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttentionTest do
     bravo = run_id(ctx.bravo)
 
     assert eventually(fn ->
-             ListenerRefusalAttention.second_connections_refused(
+             ListenerRefusals.second_connections_refused(
                ctx.organization_id,
                ctx.mission_id,
                alpha
@@ -237,7 +237,7 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttentionTest do
     {:ok, contact} = ContactStore.fetch_realized(ctx.organization_id, ctx.mission_id, bravo)
 
     document =
-      ListenerRefusalAttention.settlement_document(
+      ListenerRefusals.settlement_document(
         ContactsRuntime.listener_refusals(ctx.mission_id, bravo),
         DateTime.utc_now()
       )
@@ -246,13 +246,13 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttentionTest do
     assert {:ok, _} = ContactSettlement.record(contact, :settled, %{}, :ok, document)
 
     assert [%{realized_contact_id: ^alpha}] =
-             ListenerRefusalAttention.items(ctx.organization_id, ctx.mission_id)
+             ListenerRefusals.items(ctx.organization_id, ctx.mission_id)
 
     bravo_id = "#{bravo}:#{ctx.profile_id}"
 
     assert [%{id: ^bravo_id, action: "ended"}] =
              ctx.organization_id
-             |> ListenerRefusalAttention.resolved_since(ctx.mission_id, ctx.since)
+             |> ListenerRefusals.resolved_since(ctx.mission_id, ctx.since)
              |> Enum.filter(&(&1.realized_contact_id == bravo))
 
     {:ok, settled} = ContactStore.fetch_realized(ctx.organization_id, ctx.mission_id, bravo)
@@ -261,13 +261,13 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttentionTest do
              settled.metadata["listener_refusal"][ctx.profile_id]
 
     # Alpha's count is read live; bravo's from its record; a contact with neither is nil.
-    assert ListenerRefusalAttention.second_connections_refused(
+    assert ListenerRefusals.second_connections_refused(
              ctx.organization_id,
              ctx.mission_id,
              bravo
            ) == 0
 
-    assert ListenerRefusalAttention.second_connections_refused(
+    assert ListenerRefusals.second_connections_refused(
              ctx.organization_id,
              ctx.mission_id,
              "no-such-contact"
@@ -284,11 +284,11 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttentionTest do
 
   defp eventually_items(ctx, count) do
     assert eventually(fn ->
-             length(ListenerRefusalAttention.items(ctx.organization_id, ctx.mission_id)) ==
+             length(ListenerRefusals.items(ctx.organization_id, ctx.mission_id)) ==
                count
            end)
 
-    ListenerRefusalAttention.items(ctx.organization_id, ctx.mission_id)
+    ListenerRefusals.items(ctx.organization_id, ctx.mission_id)
   end
 
   defp eventually(fun, attempts \\ 100)

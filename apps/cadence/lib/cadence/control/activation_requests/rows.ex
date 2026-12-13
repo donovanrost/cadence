@@ -7,7 +7,7 @@ defmodule Cadence.Control.ActivationRequests.Rows do
   """
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
-  alias Cadence.Control.ActivationExecution.{ApplyAttention, Description}
+  alias Cadence.Control.ActivationExecution.{Description, ExecutionView}
   alias Cadence.Control.ActivationRequests.ConfigurationChanges
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Spacecraft.SpacecraftStore
@@ -122,7 +122,7 @@ defmodule Cadence.Control.ActivationRequests.Rows do
 
   defp execution(request, now) do
     case ControlActivations.fetch_execution(request.activation_request_id) do
-      {:ok, execution} -> ApplyAttention.execution_view(execution, now)
+      {:ok, execution} -> ExecutionView.execution_view(execution, now)
       {:error, _none} -> nil
     end
   end

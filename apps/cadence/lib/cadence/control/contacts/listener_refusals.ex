@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.ListenerRefusalAttention do
+defmodule Cadence.Control.Contacts.ListenerRefusals do
   @moduledoc """
   The `listener_refusal` source of the mission attention read (DECISIONS #87, ux U50): a shared
   listener refused a connection, or an Own listener refused a second connection on its active

@@ -31,7 +31,7 @@ defmodule Cadence.Control.Contacts.ContactSettler do
 
   alias Cadence.Control.Contacts.ContactSettlement
   alias Cadence.Control.Contacts.Contracts.RealizedContact
-  alias Cadence.Control.Contacts.ListenerRefusalAttention
+  alias Cadence.Control.Contacts.ListenerRefusals
   alias Cadence.Control.Contacts.Runtime
   alias Cadence.Control.Contacts.Scheduler
   alias Cadence.Control.ProcessNamespace
@@ -190,7 +190,7 @@ defmodule Cadence.Control.Contacts.ContactSettler do
 
     # Its listener refusals (ux U50) live in its adapters: read them before they stop.
     refusals =
-      ListenerRefusalAttention.settlement_document(
+      ListenerRefusals.settlement_document(
         Runtime.listener_refusals(mission_id, id),
         DateTime.utc_now()
       )

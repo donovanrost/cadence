@@ -7,7 +7,7 @@ defmodule Cadence.Control.ActivationResumeTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
-  alias Cadence.Control.ActivationExecution.{ApplyAttention, ExecutionLock, ExecutionRow}
+  alias Cadence.Control.ActivationExecution.{ExecutionLock, ExecutionRow, ExecutionView}
   alias Cadence.Control.ActivationGenerations.Receipts
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.Activations
@@ -48,7 +48,7 @@ defmodule Cadence.Control.ActivationResumeTest do
 
     assert is_nil(Receipts.latest(@org, @mid))
 
-    assert [item] = ApplyAttention.items(@org, @mid)
+    assert [item] = ExecutionView.items(@org, @mid)
 
     assert %{
              id: id,
@@ -72,10 +72,10 @@ defmodule Cadence.Control.ActivationResumeTest do
              Receipts.latest(@org, @mid)
 
     assert request_id == c.id
-    assert ApplyAttention.items(@org, @mid) == []
+    assert ExecutionView.items(@org, @mid) == []
 
     assert [%{action: "applied", resolved_by: %{"kind" => "system"}}] =
-             ApplyAttention.resolved_since(@org, @mid, DateTime.add(DateTime.utc_now(), -30))
+             ExecutionView.resolved_since(@org, @mid, DateTime.add(DateTime.utc_now(), -30))
 
     # Audited, naming who resumed it.
     assert [event] =
@@ -99,11 +99,11 @@ defmodule Cadence.Control.ActivationResumeTest do
     assert {:error, {:nothing_to_resume, "in_progress"}} =
              ControlActivations.resume(c.scope, @mid, c.id)
 
-    assert ApplyAttention.items(@org, @mid) == []
+    assert ExecutionView.items(@org, @mid) == []
 
     # Eleven minutes on, nobody holds its lock: stalled.
     set_execution!(c.id, :in_progress, DateTime.add(DateTime.utc_now(), -660))
-    assert [%{conflict: "apply_stalled", error_code: nil}] = ApplyAttention.items(@org, @mid)
+    assert [%{conflict: "apply_stalled", error_code: nil}] = ExecutionView.items(@org, @mid)
     assert {:ok, %{status: :succeeded}} = ControlActivations.resume(c.scope, @mid, c.id)
   end
 
@@ -181,7 +181,7 @@ defmodule Cadence.Control.ActivationResumeTest do
         ]
       )
 
-    assert [%{retryable: false, error: error}] = ApplyAttention.items(@org, @mid)
+    assert [%{retryable: false, error: error}] = ExecutionView.items(@org, @mid)
     assert error =~ "A spacecraft's configuration changed after it was reviewed"
 
     assert {:error, {:not_resumable, "spacecraft_configuration_review_stale"}} =

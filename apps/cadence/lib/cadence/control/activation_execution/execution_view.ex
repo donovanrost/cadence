@@ -1,4 +1,4 @@
-defmodule Cadence.Control.ActivationExecution.ApplyAttention do
+defmodule Cadence.Control.ActivationExecution.ExecutionView do
   @moduledoc """
   The `activation_apply` source of the mission attention read (director, 2026-11-13): an approved
   activation whose apply failed (`apply_failed`) or stalled midway (`apply_stalled`: in progress
