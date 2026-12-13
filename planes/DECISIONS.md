@@ -653,3 +653,12 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 ## DEC-Z1-S6-3: Reads attention sources still write control rows through top functions (Z1-S6)
 - Context: `ContactStartAttention`, `ContactSettlementAttention` and `ScidMismatchAttention` update contact lifecycle metadata when an operator acknowledges. They called `ContactStore.update_*_lifecycle` directly.
 - Choice: `Contacts.update_realized_contact_lifecycle/3` and `update_scheduled_contact_lifecycle/3` forward them. The checker's Reads-write rule cannot see a function-level write; moving the acknowledge actions into control is a follow-up.
+
+## DEC-Z1-S7-1: Group rows split by who reads them; the top module forwards the shared ones (Z1-S7)
+- Context: `GroupStore` reads are used by control's workflows (fetch, members, fetch_by_operation, pending_entry_ids) and by the group screens; four are Reads-only (`list`, `members_of`, `events`, `withdrawn_seen_for`). `Waiting`, `AuditRecords` and `MemberCheck` are read models only Reads calls.
+- Choice: the four Reads-only reads moved verbatim to `Reads.CommandGroups.Rows` (statements unchanged, DEC-ORCH-8); the four shared ones are top forwards (`fetch_command_group`, `fetch_command_group_by_operation`, `command_group_members`, `pending_queue_entry_ids`); the three read models moved whole to `Reads.CommandGroups.*`; `CommandGroup`, `CommandQueueEntry`, `CommandReleaseAttempt` are `Control.Commanding.Contracts.*`. Authorization (`GroupDecision`, `GroupRelease`, `GroupAbort`) is untouched: the 13 workflow forwards are one line each.
+- Consequence: `Control.Commanding` gained 26 forwards (about 41 functions in all, over the design's 9; the group workflow family is one use case per console action). `QueueLaneLock`'s `planes:keep-name` is untouched.
+
+## DEC-Z1-S7-2: `ExpiredGroupAttention` writes, so it is split like S6's sources (Z1-S7)
+- Context: the design called it a pure read half, but `acknowledge/3` updates the event row and publishes. Same finding as DEC-Z1-S6-1.
+- Choice: items, counts, resolved_since and the item map are `Reads.ExpiredGroupAttention` (console dispatch unchanged). Control keeps `Groups.ExpiryAcknowledgement` (`events/2`, `acknowledge/3`, same authorization and publish); `acknowledge/3` returns `{:ok, %{event, actor, at}}` and Reads builds the resolved item from it (an item whose group vanished still answers `attention_item_not_found`, after the update, as before). Reads reads the events through `Commanding.expired_group_events/2`.
