@@ -3,8 +3,8 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
 
   import Ecto.Query
 
+  alias Cadence.Management.ApprovedPlans
   alias Cadence.Management.Comms.Transports
-  alias Cadence.Management.ContactPlanning.ApprovedPlans
   alias Cadence.Management.Contacts
   alias Cadence.Management.Providers
   alias Cadence.Management.Spacecraft.SpacecraftStore

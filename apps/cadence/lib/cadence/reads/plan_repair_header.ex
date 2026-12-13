@@ -11,14 +11,18 @@ defmodule Cadence.Reads.PlanRepairHeader do
   """
 
   alias Cadence.Control.ContactPlanning
-  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
+  alias Cadence.Management.ContactPlanning.Contracts.PlanningBasis
 
   @spec for_plan(binary(), binary(), binary(), DateTime.t()) :: map() | nil
   def for_plan(organization_id, mission_id, plan_id, %DateTime{} = now) do
     with {:ok, run} <- ContactPlanning.repair_source_run(organization_id, mission_id, plan_id),
          {:ok, chain} <- ContactPlanning.load_repair_chain(organization_id, mission_id, plan_id),
          {:ok, next} <- ContactPlanning.next_repair_attempt(organization_id, mission_id, run),
-         {:ok, _policy, policy} <- FleetPlanningPolicies.fetch_active(organization_id, mission_id) do
+         {:ok, %{policy: policy}} <-
+           PlanRecords.planning_basis(organization_id, mission_id, %PlanningBasis.Query{
+             policy: :active
+           }) do
       document = policy.automation_repair_document
       max = document["max_repair_attempts"]
 

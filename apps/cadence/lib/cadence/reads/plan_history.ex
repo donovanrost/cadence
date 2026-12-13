@@ -15,8 +15,8 @@ defmodule Cadence.Reads.PlanHistory do
   """
 
   alias Cadence.Control.ContactPlanning
-  alias Cadence.Management.ContactPlanning.{ContactPlanApprovals, ContactPlans}
-  alias Cadence.Management.ContactPlanning.SkippedPasses
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
+  alias Cadence.Management.SkippedPasses
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Reads.{PlanApproval, RequirementLabels}
 
@@ -25,10 +25,10 @@ defmodule Cadence.Reads.PlanHistory do
 
   @spec load(binary(), binary(), binary()) :: {:ok, map()} | {:error, :plan_not_found}
   def load(org, mission, plan_id) do
-    case ContactPlans.fetch(org, mission, plan_id) do
+    case PlanRecords.fetch_plan(org, mission, plan_id) do
       {:ok, _plan, latest} ->
-        versions = ContactPlans.list_versions(org, mission, plan_id)
-        approvals = ContactPlanApprovals.list(org, mission, plan_id)
+        versions = PlanRecords.list_plan_versions(org, mission, plan_id)
+        approvals = PlanRecords.list_plan_approvals(org, mission, plan_id)
         rounds = ContactPlanning.plan_submissions(org, mission, plan_id)
         shown_versions = Enum.take(versions, @max_versions)
         names = actor_names(org, shown_versions, rounds, approvals)

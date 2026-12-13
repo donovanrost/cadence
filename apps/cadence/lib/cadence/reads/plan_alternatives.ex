@@ -17,20 +17,19 @@ defmodule Cadence.Reads.PlanAlternatives do
   (`Cadence.Reads.PassGeometry.opportunities/4`, #892).
   """
 
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
+  alias Cadence.Management.ContactRequirements
   alias Cadence.Management.GroundStations.Contracts.StationRefs
 
   alias Cadence.Management.ContactPlanning.Contracts.ContactOpportunitySnapshot
   alias Cadence.Management.ContactPlanning.Contracts.RequirementEvaluator
-  alias Cadence.Management.ContactPlanning.PlanningResults
 
-  alias Cadence.Management.ContactPlanning.ContactPlans
-  alias Cadence.Management.ContactRequirements.ContactRequirements
   alias Cadence.Management.GroundStations
   alias Cadence.Reads.{PassGeometry, PlanMeasures}
 
   @spec load(binary(), binary(), binary(), binary()) :: {:ok, map()} | {:error, :plan_not_found}
   def load(organization_id, mission_id, plan_id, spacecraft_id) do
-    case ContactPlans.fetch(organization_id, mission_id, plan_id) do
+    case PlanRecords.fetch_plan(organization_id, mission_id, plan_id) do
       {:ok, _plan, version} ->
         {:ok, alternatives(organization_id, mission_id, plan_id, spacecraft_id, version)}
 
@@ -41,14 +40,14 @@ defmodule Cadence.Reads.PlanAlternatives do
 
   defp alternatives(organization_id, mission_id, plan_id, spacecraft_id, version) do
     selected =
-      ContactPlans.selected_snapshots(organization_id, mission_id, plan_id, version.version)
+      PlanRecords.selected_snapshots(organization_id, mission_id, plan_id, version.version)
 
     selected_ids = MapSet.new(selected, & &1.contact_opportunity_snapshot_id)
     mine = Enum.filter(selected, &spacecraft?(&1, spacecraft_id))
 
     candidates =
       ((version.planning_run_refs_document || %{})["runs"] || [])
-      |> Enum.flat_map(&PlanningResults.list_snapshots(organization_id, mission_id, &1))
+      |> Enum.flat_map(&PlanRecords.list_planning_snapshots(organization_id, mission_id, &1))
       |> Enum.filter(&(&1.eligible and spacecraft?(&1, spacecraft_id)))
       |> Enum.reject(&MapSet.member?(selected_ids, &1.contact_opportunity_snapshot_id))
       |> Enum.uniq_by(& &1.contact_opportunity_snapshot_id)
@@ -102,7 +101,7 @@ defmodule Cadence.Reads.PlanAlternatives do
     |> Enum.map(&{&1.contact_requirement_id, &1.contact_requirement_version})
     |> Enum.uniq()
     |> Enum.flat_map(fn {id, version} ->
-      case ContactRequirements.fetch_version(organization_id, mission_id, id, version) do
+      case ContactRequirements.fetch_requirement_version(organization_id, mission_id, id, version) do
         {:ok, requirement} -> [requirement]
         _missing -> []
       end

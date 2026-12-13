@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.Contracts.ApprovedContactPlan do
+defmodule Cadence.Management.ApprovedPlans.Contracts.ApprovedContactPlan do
   @moduledoc """
   Immutable Management-plane fact authorizing one exact Contact Plan version.
 

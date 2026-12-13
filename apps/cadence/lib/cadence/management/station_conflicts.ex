@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.StationConflicts do
+defmodule Cadence.Management.StationConflicts do
   @moduledoc """
   Plan passes against station availability (ux U26). A selected pass inside
   an active outage or maintenance window on its station is a **conflict**

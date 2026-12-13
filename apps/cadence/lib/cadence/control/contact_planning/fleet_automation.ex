@@ -9,6 +9,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
 
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Control.Contacts.SingleBookings
+  alias Cadence.Management.ApprovedPlans
   alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Management.PlanningPolicies
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -362,7 +363,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
               :windows_closed
             ] do
     with {:ok, handoff} <-
-           PlanRecords.fetch_approved_plan(
+           ApprovedPlans.fetch(
              plan.organization_id,
              plan.mission_id,
              plan.contact_plan_id

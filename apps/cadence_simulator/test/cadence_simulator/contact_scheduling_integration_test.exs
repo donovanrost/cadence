@@ -9,8 +9,8 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
 
   alias Cadence.Data.Runtime
   alias Cadence.Data.Telemetry.SampleRecords.TelemetrySampleRow
+  alias Cadence.Management.ApprovedPlans
   alias Cadence.Management.Comms.TransportStore
-  alias Cadence.Management.ContactPlanning.ApprovedPlans
   alias Cadence.Management.ContactPlanning.ContactPlanApprovals
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Repo

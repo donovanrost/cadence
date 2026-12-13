@@ -7,25 +7,32 @@ defmodule Cadence.Management.ContactPlanning do
   The requirements, templates and policies a plan rests on are the sibling features
   `Cadence.Management.ContactRequirements` and `Cadence.Management.PlanningPolicies`.
 
-  This module is the feature's surface for other layers. It is the surface planners in control and the console use: the plan store, plan approvals and the
-  approved-plan handoff, the planning results a plan is built from, and the read-invalidation
-  publisher. The requirements and policies a planner reads come through `planning_basis/3`.
+  This module is the feature's surface for other layers: the plan store, plan approvals and the
+  planning results a plan is built from. The requirements and policies a planner reads come
+  through `planning_basis/3`. Five helpers that own no rows are features of their own:
+  `Management.ApprovedPlans` (the handoff), `Management.PlanUpdates` (read invalidation),
+  `Management.PlanSupersession`, `Management.SkippedPasses` and `Management.StationConflicts`.
   Who may approve or reject a plan is decided inside the feature and is not changed here.
   """
 
   alias Cadence.Management.ContactPlanning.{
-    ApprovedPlans,
     ContactPlanApprovals,
     ContactPlans,
     PlanningBasisBuilder,
-    PlanningResults,
-    PlanUpdates,
-    SkippedPasses,
-    StationConflicts
+    PlanningResults
   }
+
+  def list_plans(organization_id, mission_id),
+    do: ContactPlans.list(organization_id, mission_id)
+
+  def list_plans(organization_id, mission_id, opts),
+    do: ContactPlans.list(organization_id, mission_id, opts)
 
   def fetch_plan(organization_id, mission_id, plan_id),
     do: ContactPlans.fetch(organization_id, mission_id, plan_id)
+
+  def list_plan_versions(organization_id, mission_id, plan_id),
+    do: ContactPlans.list_versions(organization_id, mission_id, plan_id)
 
   def fetch_plan_version(organization_id, mission_id, plan_id, version),
     do: ContactPlans.fetch_version(organization_id, mission_id, plan_id, version)
@@ -55,9 +62,6 @@ defmodule Cadence.Management.ContactPlanning do
         reason,
         opts
       )
-
-  def skipped_passes_for_read(organization_id, mission_id, plan_id, version, now),
-    do: SkippedPasses.for_read(organization_id, mission_id, plan_id, version, now)
 
   @doc """
   The authored inputs a planner works from: a policy version and requirements, with what has
@@ -131,30 +135,6 @@ defmodule Cadence.Management.ContactPlanning do
 
   def plan_separation_required?(mission), do: ContactPlanApprovals.separation_required?(mission)
 
-  def fetch_approved_plan(organization_id, mission_id, plan_id),
-    do: ApprovedPlans.fetch(organization_id, mission_id, plan_id)
-
-  def approve_plan(scope, mission_id, plan_id, expected_version, expected_hash, reason),
-    do: ApprovedPlans.approve(scope, mission_id, plan_id, expected_version, expected_hash, reason)
-
-  def approve_plan(scope, mission_id, plan_id, expected_version, expected_hash, reason, opts),
-    do:
-      ApprovedPlans.approve(
-        scope,
-        mission_id,
-        plan_id,
-        expected_version,
-        expected_hash,
-        reason,
-        opts
-      )
-
-  def describe_skipped_passes(organization_id, mission_id, plan_id, version, now),
-    do: SkippedPasses.describe(organization_id, mission_id, plan_id, version, now)
-
-  def station_conflicts(organization_id, mission_id, passes),
-    do: StationConflicts.check(organization_id, mission_id, passes)
-
   # Planning results (the planner's runs, searches and snapshots; plans are built from them).
 
   def start_planning_run(run), do: PlanningResults.start_run(run)
@@ -188,15 +168,6 @@ defmodule Cadence.Management.ContactPlanning do
   def list_planning_snapshots(organization_id, mission_id, run_id),
     do: PlanningResults.list_snapshots(organization_id, mission_id, run_id)
 
-  def list_planning_runs_page(organization_id, mission_id, requirement_id, page),
-    do: PlanningResults.list_runs_page(organization_id, mission_id, requirement_id, page)
-
-  def list_planning_searches_page(organization_id, mission_id, run_id, page),
-    do: PlanningResults.list_searches_page(organization_id, mission_id, run_id, page)
-
-  def list_planning_snapshots_page(organization_id, mission_id, run_id, page),
-    do: PlanningResults.list_snapshots_page(organization_id, mission_id, run_id, page)
-
   def stream_fleet_snapshots(organization_id, mission_id, run_ids),
     do: PlanningResults.stream_fleet_snapshots(organization_id, mission_id, run_ids)
 
@@ -209,15 +180,4 @@ defmodule Cadence.Management.ContactPlanning do
       )
 
   def insert_fleet_entries(entries), do: PlanningResults.insert_fleet_entries(entries)
-
-  # Read invalidation for the console's plan screens.
-
-  def publish_plan_update(result, organization_id, mission_id),
-    do: PlanUpdates.published(result, organization_id, mission_id)
-
-  def plan_changed(organization_id, mission_id),
-    do: PlanUpdates.changed(organization_id, mission_id)
-
-  def plan_unconfirmed_at(organization_id, mission_id, started_at),
-    do: PlanUpdates.when_unconfirmed(organization_id, mission_id, started_at)
 end

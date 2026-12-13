@@ -6,20 +6,24 @@ defmodule Cadence.Reads.OrganizationAudit.PolicyEvents do
   "planning_policy", id, label: "Planning policy"}`; actors are users (names filled later).
   """
 
-  alias Cadence.Management.PlanningPolicies.FleetPlanningPolicies
+  import Ecto.Query
+
+  alias Cadence.Management.PlanningPolicies
+  alias Cadence.Management.PlanningPolicies.Store.FleetPlanningPolicyVersionRow
+  alias Cadence.Platform.Repo
 
   @spec list(binary(), binary()) :: [map()]
   def list(organization_id, mission_id) do
-    case FleetPlanningPolicies.fetch(organization_id, mission_id) do
+    case PlanningPolicies.fetch_policy(organization_id, mission_id) do
       {:ok, policy, _current} ->
         id = policy.fleet_planning_policy_id
 
         Enum.map(
-          FleetPlanningPolicies.list_versions(organization_id, mission_id, id),
+          list_versions(organization_id, mission_id, id),
           &proposed(&1, id)
         ) ++
           Enum.map(
-            FleetPlanningPolicies.list_approvals(organization_id, mission_id, id),
+            PlanningPolicies.list_policy_approvals(organization_id, mission_id, id),
             &decided(&1, id)
           )
 
@@ -63,5 +67,18 @@ defmodule Cadence.Reads.OrganizationAudit.PolicyEvents do
       mission: nil,
       reason: reason
     }
+  end
+
+  # Moved here from the policy store (Z1-S5c): only this audit asks, and Reads may read its rows.
+  defp list_versions(organization_id, mission_id, policy_id) do
+    FleetPlanningPolicyVersionRow
+    |> where(
+      [version],
+      version.organization_id == ^organization_id and version.mission_id == ^mission_id and
+        version.fleet_planning_policy_id == ^policy_id
+    )
+    |> order_by([version], desc: version.version)
+    |> Repo.all()
+    |> Enum.map(&FleetPlanningPolicyVersionRow.to_domain/1)
   end
 end

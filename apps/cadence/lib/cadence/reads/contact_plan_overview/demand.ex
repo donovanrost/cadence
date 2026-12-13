@@ -5,7 +5,7 @@ defmodule Cadence.Reads.ContactPlanOverview.Demand do
   version leaves unmet (what an approver must acknowledge).
   """
 
-  alias Cadence.Management.ContactRequirements.ContactRequirements
+  alias Cadence.Reads.RequirementList
 
   alias Cadence.Management.ContactPlanning.Contracts.{
     ContactOpportunitySnapshot,
@@ -36,7 +36,7 @@ defmodule Cadence.Reads.ContactPlanOverview.Demand do
           uniq: true,
           do: {id, rev}
 
-    versions = ContactRequirements.fetch_versions(organization_id, mission_id, pins)
+    versions = RequirementList.fetch_versions(organization_id, mission_id, pins)
     counts = PlanDemandCounts.load(organization_id, mission_id, evaluations, unmet)
 
     rules =

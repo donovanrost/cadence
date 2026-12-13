@@ -31,7 +31,9 @@ defmodule Cadence.Control.ContactPlanning do
   alias Cadence.Control.ContactPlanning.PlanSubmissions
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Control.Contacts.SingleBookings
+  alias Cadence.Management.ApprovedPlans
   alias Cadence.Management.ContactPlanning, as: PlanRecords
+  alias Cadence.Management.StationConflicts
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
@@ -169,7 +171,7 @@ defmodule Cadence.Control.ContactPlanning do
   defp stations_available(org, mission_id, plan_id, version) do
     passes = PlanRecords.selected_snapshots(org, mission_id, plan_id, version.version)
 
-    case PlanRecords.station_conflicts(org, mission_id, passes) do
+    case StationConflicts.check(org, mission_id, passes) do
       %{conflicts: []} -> :ok
       _blocked -> {:error, :contact_plan_not_satisfied}
     end
@@ -269,7 +271,7 @@ defmodule Cadence.Control.ContactPlanning do
           {:ok, pos_integer(), binary()} | {:error, term()}
   def approved_version(organization_id, mission_id, plan_id) do
     with {:ok, approved} <-
-           PlanRecords.fetch_approved_plan(organization_id, mission_id, plan_id) do
+           ApprovedPlans.fetch(organization_id, mission_id, plan_id) do
       {:ok, approved.contact_plan_version, approved.content_sha256}
     end
   end

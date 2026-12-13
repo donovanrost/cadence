@@ -11,6 +11,7 @@ defmodule Cadence.Management.PlanningPolicies do
 
   alias Cadence.Management.PlanningPolicies.{
     AutomationGrants,
+    FleetPlanningPolicies,
     PlanningGrantDecisions,
     PlanningGrants,
     PlanningPolicy
@@ -54,4 +55,10 @@ defmodule Cadence.Management.PlanningPolicies do
 
   def authorize_automation(scope, mission_id, grant_id, action, evidence, opts),
     do: AutomationGrants.authorize(scope, mission_id, grant_id, action, evidence, opts)
+
+  def fetch_policy(organization_id, mission_id),
+    do: FleetPlanningPolicies.fetch(organization_id, mission_id)
+
+  def list_policy_approvals(organization_id, mission_id, policy_id),
+    do: FleetPlanningPolicies.list_approvals(organization_id, mission_id, policy_id)
 end

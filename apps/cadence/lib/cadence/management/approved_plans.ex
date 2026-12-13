@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.ApprovedPlans do
+defmodule Cadence.Management.ApprovedPlans do
   @moduledoc """
   The approved-plan handoff: what control books exactly (the plan, the approved version, the
   decision and the snapshots it left bookable).
@@ -7,9 +7,9 @@ defmodule Cadence.Management.ContactPlanning.ApprovedPlans do
   plan and receive the handoff in one step.
   """
 
+  alias Cadence.Management.ApprovedPlans.Contracts.ApprovedContactPlan
   alias Cadence.Management.ContactPlanning.ContactPlanApprovals
   alias Cadence.Management.ContactPlanning.ContactPlans
-  alias Cadence.Management.ContactPlanning.Contracts.ApprovedContactPlan
   alias Cadence.Platform.Auth.Contracts.Scope
 
   @spec fetch(binary(), binary(), binary()) ::

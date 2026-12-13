@@ -10,6 +10,7 @@ defmodule Cadence.Management.ContactRequirements do
   """
 
   alias Cadence.Management.ContactRequirements.{
+    ContactRequirements,
     ContactRequirementTemplates,
     FleetStartInputs,
     FleetStartMaterialization,
@@ -17,7 +18,8 @@ defmodule Cadence.Management.ContactRequirements do
     PlanningRequirements,
     PlanningTemplates,
     TemplateDayReview,
-    TemplateSupersession
+    TemplateSupersession,
+    TemplateTargets
   }
 
   @doc "The requirement form's fields and defaults."
@@ -99,4 +101,33 @@ defmodule Cadence.Management.ContactRequirements do
 
   def materialize_active_templates(scope, mission_id, from, until, opts),
     do: ContactRequirementTemplates.materialize_active(scope, mission_id, from, until, opts)
+
+  # Reads of the requirement and template stores that a write path here also uses.
+
+  def fetch_requirement(organization_id, mission_id, requirement_id),
+    do: ContactRequirements.fetch(organization_id, mission_id, requirement_id)
+
+  def fetch_requirement_version(organization_id, mission_id, requirement_id, version),
+    do: ContactRequirements.fetch_version(organization_id, mission_id, requirement_id, version)
+
+  def list_current_requirements(organization_id, mission_id),
+    do: ContactRequirements.list(organization_id, mission_id)
+
+  def list_current_requirements(organization_id, mission_id, opts),
+    do: ContactRequirements.list(organization_id, mission_id, opts)
+
+  def list_requirement_templates(organization_id, mission_id),
+    do: ContactRequirementTemplates.list(organization_id, mission_id)
+
+  def list_requirement_templates(organization_id, mission_id, opts),
+    do: ContactRequirementTemplates.list(organization_id, mission_id, opts)
+
+  def preview_template_occurrences(version, from, until),
+    do: ContactRequirementTemplates.preview_occurrences(version, from, until)
+
+  def preview_template_occurrences(version, from, until, now),
+    do: ContactRequirementTemplates.preview_occurrences(version, from, until, now)
+
+  def resolve_template_targets(organization_id, mission_id, target_document),
+    do: TemplateTargets.resolve(organization_id, mission_id, target_document)
 end

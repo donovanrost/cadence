@@ -242,19 +242,6 @@ defmodule Cadence.Management.PlanningPolicies.FleetPlanningPolicies do
     end
   end
 
-  @spec list_versions(binary(), binary(), binary()) :: [FleetPlanningPolicyVersion.t()]
-  def list_versions(organization_id, mission_id, policy_id) do
-    FleetPlanningPolicyVersionRow
-    |> where(
-      [version],
-      version.organization_id == ^organization_id and version.mission_id == ^mission_id and
-        version.fleet_planning_policy_id == ^policy_id
-    )
-    |> order_by([version], desc: version.version)
-    |> Repo.all()
-    |> Enum.map(&FleetPlanningPolicyVersionRow.to_domain/1)
-  end
-
   @spec list_approvals(binary(), binary(), binary()) :: [FleetPlanningPolicyApproval.t()]
   def list_approvals(organization_id, mission_id, policy_id) do
     FleetPlanningPolicyApprovalRow

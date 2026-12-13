@@ -80,7 +80,12 @@ defmodule Cadence.Management.ContactPlanning.PlanningResultPagesTest do
 
     for different <- [other, foreign] do
       assert {:ok, %{entries: [], more?: false}} =
-               Planner.list_runs_page(context.org, context.mission, different.requirement_id, 1)
+               PlanningResults.list_runs_page(
+                 context.org,
+                 context.mission,
+                 different.requirement_id,
+                 1
+               )
 
       assert {:ok, %{entries: [], more?: false}} =
                ContactRequirements.list_versions_page(
@@ -99,13 +104,23 @@ defmodule Cadence.Management.ContactPlanning.PlanningResultPagesTest do
 
     for {org, mission} <- [{foreign.org, context.mission}, {context.org, other.mission}] do
       assert {:ok, %{entries: [], more?: false}} =
-               Planner.list_runs_page(org, mission, context.requirement_id, 1)
+               PlanningResults.list_runs_page(org, mission, context.requirement_id, 1)
 
       assert {:ok, %{entries: [], more?: false}} =
-               Planner.list_searches_page(org, mission, own.run.contact_planning_run_id, 1)
+               PlanningResults.list_searches_page(
+                 org,
+                 mission,
+                 own.run.contact_planning_run_id,
+                 1
+               )
 
       assert {:ok, %{entries: [], more?: false}} =
-               Planner.list_snapshots_page(org, mission, own.run.contact_planning_run_id, 1)
+               PlanningResults.list_snapshots_page(
+                 org,
+                 mission,
+                 own.run.contact_planning_run_id,
+                 1
+               )
 
       assert {:ok, %{entries: [], more?: false}} =
                ContactRequirements.list_versions_page(org, mission, context.requirement_id, 1, 1)
@@ -175,10 +190,10 @@ defmodule Cadence.Management.ContactPlanning.PlanningResultPagesTest do
       assert {:error, :invalid_planning_result_page} = runs_page(context, page)
 
       assert {:error, :invalid_planning_result_page} =
-               Planner.list_searches_page(context.org, context.mission, "unused", page)
+               PlanningResults.list_searches_page(context.org, context.mission, "unused", page)
 
       assert {:error, :invalid_planning_result_page} =
-               Planner.list_snapshots_page(context.org, context.mission, "unused", page)
+               PlanningResults.list_snapshots_page(context.org, context.mission, "unused", page)
 
       assert {:error, :invalid_requirement_history_page} = versions_page(context, 1, page)
     end
@@ -313,15 +328,25 @@ defmodule Cadence.Management.ContactPlanning.PlanningResultPagesTest do
   end
 
   defp runs_page(context, page),
-    do: Planner.list_runs_page(context.org, context.mission, context.requirement_id, page)
+    do: PlanningResults.list_runs_page(context.org, context.mission, context.requirement_id, page)
 
   defp searches_page(context, run, page),
     do:
-      Planner.list_searches_page(context.org, context.mission, run.contact_planning_run_id, page)
+      PlanningResults.list_searches_page(
+        context.org,
+        context.mission,
+        run.contact_planning_run_id,
+        page
+      )
 
   defp snapshots_page(context, run, page),
     do:
-      Planner.list_snapshots_page(context.org, context.mission, run.contact_planning_run_id, page)
+      PlanningResults.list_snapshots_page(
+        context.org,
+        context.mission,
+        run.contact_planning_run_id,
+        page
+      )
 
   defp versions_page(context, version, page),
     do:

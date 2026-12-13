@@ -22,6 +22,7 @@ defmodule Cadence.Control.ContactPlanning.PlanResubmission do
   """
 
   alias Cadence.Management.ContactPlanning, as: PlanRecords
+  alias Cadence.Management.PlanUpdates
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Auth.Contracts.Scope
 
@@ -67,7 +68,7 @@ defmodule Cadence.Control.ContactPlanning.PlanResubmission do
       {:ok, {:submitted, _answer} = result} ->
         # After the commit (domain review): publishes from inside the transaction are delayed,
         # but a slow commit could outlast that, and a rolled-back submit shouldn't be announced.
-        PlanRecords.plan_changed(scope.organization_id, mission_id)
+        PlanUpdates.changed(scope.organization_id, mission_id)
         {:ok, result}
 
       {:ok, {:replayed, _answer} = result} ->

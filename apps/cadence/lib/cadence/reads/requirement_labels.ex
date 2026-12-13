@@ -12,7 +12,7 @@ defmodule Cadence.Reads.RequirementLabels do
 
   import Ecto.Query
 
-  alias Cadence.Management.ContactRequirements.{ContactRequirements, ContactRequirementTemplates}
+  alias Cadence.Management.ContactRequirements
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Repo
   alias Cadence.Reads.ContactPlanOverview.Demand
@@ -58,14 +58,14 @@ defmodule Cadence.Reads.RequirementLabels do
   defp window(_version), do: nil
 
   defp version(org, mission, {id, nil}) do
-    case ContactRequirements.fetch(org, mission, id) do
+    case ContactRequirements.fetch_requirement(org, mission, id) do
       {:ok, _requirement, version} -> {:ok, version}
       _missing -> :error
     end
   end
 
   defp version(org, mission, {id, number}),
-    do: ContactRequirements.fetch_version(org, mission, id, number)
+    do: ContactRequirements.fetch_requirement_version(org, mission, id, number)
 
   # Requirement id => its template's (current) name, for requirements a template generated.
   defp template_names(_org, _mission, []), do: %{}
@@ -86,7 +86,7 @@ defmodule Cadence.Reads.RequirementLabels do
     else
       names =
         org
-        |> ContactRequirementTemplates.list(mission)
+        |> ContactRequirements.list_requirement_templates(mission)
         |> Map.new(fn {template, version} ->
           {template.contact_requirement_template_id, version.name}
         end)

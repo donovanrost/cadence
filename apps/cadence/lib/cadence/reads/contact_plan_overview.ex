@@ -12,6 +12,7 @@ defmodule Cadence.Reads.ContactPlanOverview do
   import Ecto.Query
 
   alias Cadence.Control.ContactPlanning
+  alias Cadence.Management.ContactPlanning, as: PlanRecords
   alias Cadence.Management.GroundStations
   alias Cadence.Management.GroundStations.Contracts.StationRefs
 
@@ -22,8 +23,7 @@ defmodule Cadence.Reads.ContactPlanOverview do
   }
 
   alias Cadence.Control.ContactPlanning.Store.FleetPlanningRunRow
-  alias Cadence.Management.ContactPlanning.ContactPlans
-  alias Cadence.Management.ContactPlanning.{PlanSupersession, StationConflicts}
+  alias Cadence.Management.{PlanSupersession, StationConflicts}
   alias Cadence.Management.Providers
   alias Cadence.Platform.Accounts.Contracts.ActorRef
   alias Cadence.Platform.Repo
@@ -35,7 +35,7 @@ defmodule Cadence.Reads.ContactPlanOverview do
   @spec list(binary(), binary(), map()) :: [map()]
   def list(organization_id, mission_id, filters) do
     organization_id
-    |> ContactPlans.list(mission_id, list_opts(filters))
+    |> PlanRecords.list_plans(mission_id, list_opts(filters))
     |> Enum.take(@list_cap)
     |> then(fn plans ->
       ids = Enum.map(plans, fn {plan, _} -> plan.contact_plan_id end)
@@ -51,7 +51,7 @@ defmodule Cadence.Reads.ContactPlanOverview do
     end)
     |> Enum.map(fn {{plan, version}, superseded, repair_of, names} ->
       passes =
-        ContactPlans.selected_snapshots(
+        PlanRecords.selected_snapshots(
           organization_id,
           mission_id,
           plan.contact_plan_id,
@@ -92,11 +92,11 @@ defmodule Cadence.Reads.ContactPlanOverview do
           {:ok, map()} | {:error, :plan_not_found}
   def plan(organization_id, mission_id, plan_id, version_number \\ nil) do
     with {:ok, %ContactPlan{} = plan, current} <-
-           ContactPlans.fetch(organization_id, mission_id, plan_id),
+           PlanRecords.fetch_plan(organization_id, mission_id, plan_id),
          {:ok, %ContactPlanVersion{} = version} <-
            version(organization_id, mission_id, plan, current, version_number) do
       passes =
-        ContactPlans.selected_snapshots(organization_id, mission_id, plan_id, version.version)
+        PlanRecords.selected_snapshots(organization_id, mission_id, plan_id, version.version)
 
       stations = GroundStations.station_ref_index(organization_id, mission_id)
       availability = StationConflicts.check(organization_id, mission_id, passes)
@@ -260,7 +260,7 @@ defmodule Cadence.Reads.ContactPlanOverview do
   defp version(_org, _mission, _plan, current, nil), do: {:ok, current}
 
   defp version(organization_id, mission_id, plan, _current, number),
-    do: ContactPlans.fetch_version(organization_id, mission_id, plan.contact_plan_id, number)
+    do: PlanRecords.fetch_plan_version(organization_id, mission_id, plan.contact_plan_id, number)
 
   defp span([]), do: {nil, nil}
 

@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ContactPlanning.SkippedPasses do
+defmodule Cadence.Management.SkippedPasses do
   @moduledoc """
   #273: the passes a plan approval leaves out because their booking window has closed, in the
   shape the console reads (`expired`):
