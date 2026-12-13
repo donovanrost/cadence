@@ -1,4 +1,4 @@
-defmodule Cadence.Dashboards.DataLinkResolverFixtures do
+defmodule Cadence.Reads.Dashboards.DataLinkResolverFixtures do
   alias Cadence.Management.Governance
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.Telemetry, as: TelemetryReads

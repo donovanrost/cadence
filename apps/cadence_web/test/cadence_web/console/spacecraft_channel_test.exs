@@ -5,7 +5,7 @@ defmodule CadenceWeb.Console.SpacecraftChannelTest do
   import Phoenix.ChannelTest, except: [connect: 2, connect: 3]
   require Phoenix.ChannelTest
 
-  alias Cadence.Dashboards.RuntimeInvalidation
+  alias Cadence.Reads.Dashboards.RuntimeInvalidation
   alias CadenceWeb.{ConsoleSocket, MissionReadModelFixtures}
   alias CadenceWeb.TestFixtures
 

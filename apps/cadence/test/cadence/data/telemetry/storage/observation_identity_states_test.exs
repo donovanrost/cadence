@@ -1,12 +1,12 @@
 defmodule Cadence.Data.Telemetry.Storage.ObservationIdentityStatesTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Dashboards.RuntimeInvalidation
-  alias Cadence.Dashboards.TelemetryRevisionSummary
   alias Cadence.Data.Telemetry.Facts, as: TelemetryFacts
   alias Cadence.Data.Telemetry.ObservationIdentityStateChanged
   alias Cadence.Data.Telemetry.Sample
   alias Cadence.Data.Telemetry.Storage
+  alias Cadence.Reads.Dashboards.RuntimeInvalidation
+  alias Cadence.Reads.Dashboards.TelemetryRevisionSummary
 
   alias Cadence.Data.Telemetry.Storage.{
     ObservationEnvelope,

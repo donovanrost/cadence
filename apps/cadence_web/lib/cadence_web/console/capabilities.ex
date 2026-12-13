@@ -8,17 +8,17 @@ defmodule CadenceWeb.Console.Capabilities do
     `Management.Commanding.authorize/2` enforces).
   - `command.abort`: `GroupAbort.capabilities/1`, any mission operator (DECISIONS #42).
   - `org.invite`, `org.manage_members`: `OrganizationPeople.permissions/2`.
-  - `dashboard.author`: `Cadence.Dashboards.Capabilities.list/1` (Policy `:author_dashboards`).
+  - `dashboard.author`: `Cadence.Reads.Dashboards.Capabilities.list/1` (Policy `:author_dashboards`).
 
   The session's per-organization list also keeps the scope capabilities
   (`organization_admin`, `platform_admin`) it has always reported.
   """
 
   alias Cadence.Control.Commanding.GroupAbort
-  alias Cadence.Dashboards.Capabilities, as: DashboardCapabilities
   alias Cadence.Management.Commanding
   alias Cadence.Platform.Administration.OrganizationPeople
   alias Cadence.Platform.Auth.Scope
+  alias Cadence.Reads.Dashboards.Capabilities, as: DashboardCapabilities
 
   @doc "Capabilities other contexts evaluate, for People members (`OrganizationPeople.load/3`)."
   @spec contributed(Scope.t()) :: [binary()]

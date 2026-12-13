@@ -1,7 +1,7 @@
 defmodule Cadence.Management.Dashboards.PublishReadinessOptionTest do
   use Cadence.DataCase, async: false
 
-  import Cadence.Dashboards.DocumentStoreFixtures
+  import Cadence.Reads.Dashboards.DocumentStoreFixtures
 
   alias Cadence.Management.Dashboards.Contracts.{Document, ValidationResult}
   alias Cadence.Management.Dashboards.{CurrentVersions, Documents, DocumentStore}

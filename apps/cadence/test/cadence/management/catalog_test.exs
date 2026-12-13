@@ -11,7 +11,7 @@ defmodule Cadence.Management.CatalogTest do
   alias Cadence.Management.Catalog.{Artifact, Database}
   alias Cadence.Management.Catalog.Facts, as: CatalogFacts
 
-  alias Cadence.Dashboards.{
+  alias Cadence.Reads.Dashboards.{
     DashboardResolveRequest,
     DashboardResolveResult,
     Frame,
@@ -672,6 +672,6 @@ defmodule Cadence.Management.CatalogTest do
   defp dashboard_source_kind(:limits), do: :projection
   defp dashboard_source_kind(_logical_source), do: :managed_tsdb
 
-  defp dashboard_source_adapter(:telemetry), do: Cadence.Dashboards.Sources.Telemetry
-  defp dashboard_source_adapter(:limits), do: Cadence.Dashboards.Sources.Limits
+  defp dashboard_source_adapter(:telemetry), do: Cadence.Reads.Dashboards.Sources.Telemetry
+  defp dashboard_source_adapter(:limits), do: Cadence.Reads.Dashboards.Sources.Limits
 end

@@ -7,7 +7,7 @@ Console endpoints for dashboards (BACKLOG §11e, DECISIONS #76). The plan and th
 
 `GET /session` lists `dashboard.author` in `organizations[].capabilities` and the top-level
 `capabilities` when `Policy :author_dashboards` passes for at least one of the organization's
-missions (`Cadence.Dashboards.Capabilities`). Today that's any mission operator. Authoring routes
+missions (`Cadence.Reads.Dashboards.Capabilities`). Today that's any mission operator. Authoring routes
 still enforce it per mission. People rows don't carry it.
 
 ## D5: `GET /api/v1/missions/:mission_id/dashboards/:dashboard_id`

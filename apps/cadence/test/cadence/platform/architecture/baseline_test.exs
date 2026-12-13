@@ -17,6 +17,7 @@ defmodule Cadence.Platform.Architecture.BaselineTest do
 
     findings = [
       finding(:direction, "Cadence.Commanding.Events", "Cadence.Control.Thing"),
+      # planes:keep-name (the synthetic baseline entry above names a module that does not exist)
       finding(:direction, "Cadence.Dashboards.Source", "Cadence.Projections.Query")
     ]
 
@@ -28,6 +29,7 @@ defmodule Cadence.Platform.Architecture.BaselineTest do
 
     findings = [
       finding(:direction, "Cadence.Commanding.Events", "Cadence.Control.Other"),
+      # planes:keep-name (the synthetic baseline entry above names a module that does not exist)
       finding(:direction, "Cadence.Dashboards.Source", "Cadence.Projections.Query")
     ]
 

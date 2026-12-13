@@ -76,7 +76,7 @@ Current owning registries include:
 | Provider connector | `Cadence.Contacts.ProviderClients.Registry` |
 | Catalog importer | `Cadence.Catalog.Registry` |
 | Dashboard widget | `Cadence.Management.Dashboards.Contracts.WidgetRegistry` |
-| Dashboard source adapter | `Cadence.Dashboards.DefaultSourceAdapters` |
+| Dashboard source adapter | `Cadence.Reads.Dashboards.DefaultSourceAdapters` |
 
 The definition must fail closed when its stable identity, version, trust,
 configuration, presentation, or behavior module is invalid.

@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.Dashboards.ExplorationSample do
   @moduledoc "Server-only selected-sample read using bindings retained by the authorized Explore query."
 
-  alias Cadence.Dashboards.{
+  alias Cadence.Reads.Dashboards.{
     DashboardResolveResult,
     PlannedSourceRequest,
     ResolutionContext,

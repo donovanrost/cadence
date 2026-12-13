@@ -10,7 +10,7 @@ updated: 2026-07-31
 
 > Status: **draft / proposed.** This describes the target architecture for
 > Cadence's telemetry-visualization surface. It is **not** the current
-> implementation — today's dashboards (`Cadence.Dashboards.Engine`, shown by the
+> implementation — today's dashboards (`Cadence.Reads.Dashboards.Engine`, shown by the
 > console's `features/dashboards`) are iterative
 > product evidence, not a compatibility constraint. See §15 for the baseline of what ships today. Where this doc and an accepted ADR disagree, the
 > ADR wins. This is a **long-term technical vision**, not a single-slice
@@ -195,7 +195,7 @@ Definition shape:
   },
   storage: %{
     mode: :projection | :stream | :tsdb | :adapter,
-    resolver: Cadence.Dashboards.Sources.OperationalObservables.Comms,
+    resolver: Cadence.Reads.Dashboards.Sources.OperationalObservables.Comms,
     supports_history?: true,
     supports_latest?: true
   },
@@ -249,16 +249,16 @@ all current dashboard code can be replaced.
 Implementation should therefore start as a new bounded context:
 
 ```text
-Cadence.Dashboards
+Cadence.Reads.Dashboards
 Cadence.Management.Dashboards.Contracts.Document
-Cadence.Dashboards.Engine
-Cadence.Dashboards.ObservableRegistry
+Cadence.Reads.Dashboards.Engine
+Cadence.Reads.Dashboards.ObservableRegistry
 Cadence.Management.Dashboards.Contracts.WidgetRegistry
-Cadence.Dashboards.Frame
-Cadence.Dashboards.Sources.Telemetry
-Cadence.Dashboards.Sources.Limits
-Cadence.Dashboards.Sources.Events
-Cadence.Dashboards.Sources.OperationalObservables
+Cadence.Reads.Dashboards.Frame
+Cadence.Reads.Dashboards.Sources.Telemetry
+Cadence.Reads.Dashboards.Sources.Limits
+Cadence.Reads.Dashboards.Sources.Events
+Cadence.Reads.Dashboards.Sources.OperationalObservables
 ```
 
 The early `Cadence.Ops.*` dashboard stack has been retired. Its prototype
@@ -760,9 +760,9 @@ Cache keys must include the fields listed above in §5.1.1, plus:
   `:recomputed`)
 - source watermark cursor when the source exposes one
 
-Current implementation status: `Cadence.Dashboards.RuntimeCacheKey` defines
+Current implementation status: `Cadence.Reads.Dashboards.RuntimeCacheKey` defines
 the v0 key contract for plan, source-result, and frame layers, and
-`Cadence.Dashboards.Engine` emits those keys as cache provenance in
+`Cadence.Reads.Dashboards.Engine` emits those keys as cache provenance in
 `DashboardResolveResult.plan_metadata.cache`. Plan keys now include explicit
 dependency fingerprints for dashboard document schema version, widget registry
 version, and source capability version; these dependency values are also exposed
@@ -790,7 +790,7 @@ sampling, fallback, and unsupported-capability context. This keeps capability
 fallbacks auditable even when no degraded source incident exists for the current
 runtime result. The same source execution summary can now be converted into
 canonical operational events through
-`Cadence.Dashboards.dashboard_source_capability_posture_events/2` and persisted
+`Cadence.Reads.Dashboards.dashboard_source_capability_posture_events/2` and persisted
 with `record_dashboard_source_capability_postures/2`; those events use source
 record kind `:source_capability_posture` and preserve dashboard, resolve,
 request, binding, data-source, clock-axis, sampling, fallback, unsupported, and
@@ -803,7 +803,7 @@ inspector and render semantic posture rows for dashboard, resolve, source reques
 logical source, binding, capability status, requested/executed clock axes,
 sampling, fallbacks, unsupported capability, and source-execution status instead
 of requiring operators to parse raw event payloads.
-`Cadence.Dashboards.RuntimeCache` now provides
+`Cadence.Reads.Dashboards.RuntimeCache` now provides
 ETS-backed plan-cache storage with explicit hit/miss provenance and targeted
 plan invalidation by dashboard, organization, mission, document version,
 document schema version, widget registry version, source capability version,
@@ -814,7 +814,7 @@ source-result and frame entries are indexed by all segment binding ids, data
 binding event ids, data source ids, realms, and datasets so the same invalidation
 filters evict historical ranges that crossed a source-binding transition. Engine
 consumption of cached source results is gated by
-`Cadence.Dashboards.SourceResultPreflight`, which returns `:usable` only when
+`Cadence.Reads.Dashboards.SourceResultPreflight`, which returns `:usable` only when
 current source facts still match the cached source result. `SourceFacts` and
 `DataSourceRegistry.facts/2` provide those current source facts for telemetry
 and limits without resolving frames. The engine now has an opt-in
@@ -824,16 +824,16 @@ per-request cache provenance. For segmented historical telemetry reads,
 `SourceFacts` and source-result cache keys carry `source_binding_segments`
 instead of a single binding/source pair, so preflight can reuse a cached
 snapshot only when the same binding events, TSDBs, datasets, and clipped
-intervals still describe the request. `Cadence.Dashboards.RuntimeCache` also
+intervals still describe the request. `Cadence.Reads.Dashboards.RuntimeCache` also
 stores explicit frame entries and can invalidate them by source-result fingerprint,
 placement, placement size bucket, logical source, observable, limit context, and
-catalog revision. `Cadence.Dashboards.FrameMaterializer` now owns the boundary
+catalog revision. `Cadence.Reads.Dashboards.FrameMaterializer` now owns the boundary
 that turns source results plus placement/display context into placement-scoped
 frames and matching frame cache keys. The engine has an opt-in `frame_cache?: true`
 path that checks materialized frame keys, serves cached frames on hits,
 writes frames on misses, and records placement/request cache provenance. Richer
 frame freshness policy and event-driven invalidation wiring remain future.
-`Cadence.Dashboards.RuntimeInvalidation` defines the dashboard-facing
+`Cadence.Reads.Dashboards.RuntimeInvalidation` defines the dashboard-facing
 invalidation boundary for domain changes that affect cached runtime artifacts;
 it maps dashboard version, catalog revision, limit definition, data-source
 binding, source-watermark, historical-data, and source-health changes onto the
@@ -901,13 +901,13 @@ Current v0 runtime invalidation coverage:
 
 Runtime invalidation event contract:
 
-`Cadence.Dashboards.RuntimeInvalidation.Event` is the canonical runtime
+`Cadence.Reads.Dashboards.RuntimeInvalidation.Event` is the canonical runtime
 invalidation payload. Boundary functions still return the compact invalidation
 count map (`%{plans:, source_results:, frames:}`), but internally they build a
 typed event once and derive telemetry metadata and PubSub payloads from it:
 
 ```elixir
-%Cadence.Dashboards.RuntimeInvalidation.Event{
+%Cadence.Reads.Dashboards.RuntimeInvalidation.Event{
   boundary: :source_watermark_changed,
   domain_fact: :source_watermark_changed,
   layers: [:source_result, :frame],
@@ -943,7 +943,7 @@ therefore becomes a typed dashboard-invalidation source, not only a telemetry
 log.
 
 Dashboard relevance is a domain policy, not UI glue.
-`Cadence.Dashboards.RuntimeInvalidationRelevance` consumes
+`Cadence.Reads.Dashboards.RuntimeInvalidationRelevance` consumes
 `RuntimeInvalidation.Event` values and applies the dashboard refresh contract:
 
 - scope must match organization, mission, or dashboard
@@ -1015,13 +1015,13 @@ and record source failure/backoff inputs, without executing work or owning proce
 deleted with them and the code has no such module today.)
 
 Source execution now has a first in-memory circuit-breaker layer through
-`Cadence.Dashboards.SourceCircuitBreaker`, wired at `SourceRegistry` after a
+`Cadence.Reads.Dashboards.SourceCircuitBreaker`, wired at `SourceRegistry` after a
 logical request resolves to a concrete source binding. Adapter exceptions/exits
 and error-severity source results increment the circuit for that concrete
 tenant/mission/logical-source/data-source/realm/dataset key. Once the threshold
 opens the circuit, matching requests receive a structured `:source_degraded`
 result without invoking the adapter until the backoff permits a half-open retry.
-Source execution is also bounded by `Cadence.Dashboards.SourceExecutionPolicy`:
+Source execution is also bounded by `Cadence.Reads.Dashboards.SourceExecutionPolicy`:
 the engine executes planned source requests with `Task.async_stream/3`, caps
 per-resolve source concurrency, and converts task timeouts/exits into structured
 `:source_unavailable` results that feed the same source circuit breaker. The
@@ -1198,7 +1198,7 @@ The engine does **not** own:
 
 Minimum v0 contract:
 
-- `Cadence.Dashboards.Engine.resolve/1`
+- `Cadence.Reads.Dashboards.Engine.resolve/1`
 - concrete `DashboardResolveRequest` / `DashboardResolveResult`
 - concrete `Frame` / `Field` structs
 - first-party widget registry with data contracts
@@ -2183,7 +2183,7 @@ Latest metric/state frame:
     }
   ],
   meta: %{
-    resolver: Cadence.Dashboards.Sources.OperationalObservables.Comms,
+    resolver: Cadence.Reads.Dashboards.Sources.OperationalObservables.Comms,
     data_realm: :flight,
     warnings: []
   }
@@ -2333,7 +2333,7 @@ Data sources are registered resources, not hardcoded adapter modules:
   data_source_id: "ds_...",
   owner: :cadence | :customer,
   kind: :managed_tsdb | :byo_tsdb | :postgres | :object_archive | :projection,
-  adapter: Cadence.Dashboards.Sources.Telemetry,
+  adapter: Cadence.Reads.Dashboards.Sources.Telemetry,
   organization_id: "..." | nil,
   mission_id: "..." | nil,
   isolation_level: :shared | :org_isolated | :mission_isolated | :customer_owned,
@@ -2429,7 +2429,7 @@ Cadence bootstraps one idempotent default managed source when configured:
   data_source_id: "managed_questdb_primary",
   owner: :cadence,
   kind: :managed_tsdb,
-  adapter: Cadence.Dashboards.Sources.Telemetry,
+  adapter: Cadence.Reads.Dashboards.Sources.Telemetry,
   isolation_level: :shared,
   metadata: %{bootstrap_default?: true}
 }
@@ -2967,7 +2967,7 @@ must invalidate matching source-result and frame artifacts. Otherwise widgets
 can serve stale conflict/correction badges even when the underlying sample rows
 have not changed.
 
-Use `Cadence.Dashboards.RuntimeInvalidation.telemetry_revision_state_changed/2`
+Use `Cadence.Reads.Dashboards.RuntimeInvalidation.telemetry_revision_state_changed/2`
 for identity-state projection changes. Supported filters include tenant/source
 identity (`organization_id`, `mission_id`, `data_source_id`,
 `source_binding_id`, `realm`), dashboard data identity (`logical_source:
@@ -3731,13 +3731,13 @@ Lifecycle transitions:
 Suggested context API:
 
 ```elixir
-Cadence.Dashboards.get_dashboard(scope, dashboard_id, mode: :view | :edit)
-Cadence.Dashboards.save_draft(scope, dashboard_id, document, opts)
-Cadence.Dashboards.publish(scope, dashboard_id, version, opts)
-Cadence.Dashboards.revert(scope, dashboard_id, to_version, opts)
-Cadence.Dashboards.archive(scope, dashboard_id, opts)
-Cadence.Dashboards.list_versions(scope, dashboard_id)
-Cadence.Dashboards.get_version(scope, dashboard_id, version)
+Cadence.Reads.Dashboards.get_dashboard(scope, dashboard_id, mode: :view | :edit)
+Cadence.Reads.Dashboards.save_draft(scope, dashboard_id, document, opts)
+Cadence.Reads.Dashboards.publish(scope, dashboard_id, version, opts)
+Cadence.Reads.Dashboards.revert(scope, dashboard_id, to_version, opts)
+Cadence.Reads.Dashboards.archive(scope, dashboard_id, opts)
+Cadence.Reads.Dashboards.list_versions(scope, dashboard_id)
+Cadence.Reads.Dashboards.get_version(scope, dashboard_id, version)
 ```
 
 All mutating calls should require a mission/org scope and should accept
@@ -3954,7 +3954,7 @@ prototype can be replaced.
 
 Recommended path:
 
-1. Create new `Cadence.Dashboards` tables and document structs around the target
+1. Create new `Cadence.Reads.Dashboards` tables and document structs around the target
    model: contexts, placements, widget defs, dashboard versions.
 2. Build the engine contract (§5.1.1) and first-party widget registry before
    adding editor polish.
@@ -4358,7 +4358,7 @@ Test layers:
 | Widget registry tests | type lookup, option migration, binding validation, layout contract, drilldown contract, and graceful unknown behavior |
 | Runtime tests | cache keys, invalidation hooks, coalesced live ticks, cancellation, backpressure, circuit breaker states |
 | Console/UX tests | view/edit/publish/revert flows, resize validation, warning badges, side-panel evidence, context-preserving drilldowns |
-| Migration/parity tests | current prototype dashboard scenarios render equivalent Tier 0 operational value through `Cadence.Dashboards` |
+| Migration/parity tests | current prototype dashboard scenarios render equivalent Tier 0 operational value through `Cadence.Reads.Dashboards` |
 
 Engine contract fixtures should be small and explicit:
 
@@ -4407,13 +4407,13 @@ assert_source_contract(source,
 
 Migration strategy:
 
-1. Build `Cadence.Dashboards` as the dashboard bounded context.
+1. Build `Cadence.Reads.Dashboards` as the dashboard bounded context.
 2. Recreate the current value tile, time-series, and constellation-health
    workflows as golden dashboard documents.
 3. Implement engine/source/widget contracts until those golden dashboards render
    through Frames.
 4. Add canonical document persistence and route new dashboard writes through
-   `Cadence.Dashboards`. Initial implementation stores document JSON on
+   `Cadence.Reads.Dashboards`. Initial implementation stores document JSON on
    `ops_dashboards`, writes immutable `dashboard_versions` snapshots, and
    maintains row pointers for latest/draft version state.
 5. Optionally write a best-effort importer from existing `ops_dashboards` JSON
@@ -4464,7 +4464,7 @@ The full engine can prove itself end-to-end on **Tier 0 alone** — which is whe
 the "instead of Grafana" value lives.
 
 Operational readiness is evaluated separately from these data-family tiers.
-`Cadence.Dashboards.SourceReadiness` now classifies fresh source-health facts
+`Cadence.Reads.Dashboards.SourceReadiness` now classifies fresh source-health facts
 and explicit connection-test results against a policy. The default policy blocks
 fresh `:unavailable` source health plus fresh `failed` or `blocked` connection
 tests, while leaving unsupported/skipped/missing active tests non-blocking. Ops
@@ -4501,15 +4501,15 @@ correlation) so future activity replay, audit review, and non-web operators do
 not have to reverse-engineer intent from URL parameters.
 
 The publish-readiness issue/action presentation boundary is domain-owned:
-`Cadence.Dashboards.PublishReadinessPresentation` derives issue IDs, messages,
+`Cadence.Reads.Dashboards.PublishReadinessPresentation` derives issue IDs, messages,
 summary rows, flattened remediation targets, and typed `DashboardAction`
 metadata. Web modules may wrap or render that contract, but lifecycle payload
 generation does not depend on UI presentation code.
 
 The publish-readiness lifecycle payload itself is also a domain contract:
-`Cadence.Dashboards.PublishReadinessPayload` derives freshness state, issue
+`Cadence.Reads.Dashboards.PublishReadinessPayload` derives freshness state, issue
 summaries, source evidence contexts, flattened remediation targets, and typed
-remediation actions. `Cadence.Dashboards.record_dashboard_publish_readiness_check/7`
+remediation actions. `Cadence.Reads.Dashboards.record_dashboard_publish_readiness_check/7`
 accepts the dashboard document, validation result, and current summary, then
 builds the persisted payload before writing the lifecycle event. The caller owns
 when to record the check and who performed it; the dashboard domain owns the
@@ -4517,7 +4517,7 @@ persisted payload semantics.
 
 ## 13. Phased delivery
 
-1. **Engine spine + parity.** New `Cadence.Dashboards` bounded context,
+1. **Engine spine + parity.** New `Cadence.Reads.Dashboards` bounded context,
    `DashboardDocument`, `DashboardResolveRequest` / `DashboardResolveResult`,
    Frame/Field structs, first-party widget registry, and dashboard-level
    time/scope/data contexts (Live + quick ranges + custom + replay scrubber;
@@ -4665,8 +4665,8 @@ and the dashboards owner's backlog.
 
 ## 18. Cadence modules referenced
 
-`Cadence.Dashboards.{Engine,Document,ObservableRegistry,WidgetRegistry,Frame,TimeContext,ScopeContext,DataContext,LimitContext}` ·
-`Cadence.Dashboards.Sources.{Telemetry,Limits,Events,OperationalObservables}` ·
+`Cadence.Reads.Dashboards.{Engine,Document,ObservableRegistry,WidgetRegistry,Frame,TimeContext,ScopeContext,DataContext,LimitContext}` ·
+`Cadence.Reads.Dashboards.Sources.{Telemetry,Limits,Events,OperationalObservables}` ·
 `Cadence.Data.Telemetry.{Sample,CurrentValueStore,HistoryStore}` ·
 `Cadence.Reads.{Telemetry,Limits}` ·
 `Cadence.Data.Limits.Event` (+ `telemetry_limit_events`, `telemetry_latest_limit_states`) ·

@@ -1,8 +1,8 @@
-defmodule Cadence.Dashboards.EngineQuestDBDecimationTest do
+defmodule Cadence.Reads.Dashboards.EngineQuestDBDecimationTest do
   use Cadence.ConfigCase, async: false
 
-  alias Cadence.Dashboards.{DashboardResolveRequest, Engine, Frame}
   alias Cadence.Management.Dashboards.Contracts.Document
+  alias Cadence.Reads.Dashboards.{DashboardResolveRequest, Engine, Frame}
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
@@ -83,7 +83,7 @@ defmodule Cadence.Dashboards.EngineQuestDBDecimationTest do
         data_sources: [
           %DataSource{
             data_source_id: "native-decimating-questdb",
-            adapter: Cadence.Dashboards.Sources.Telemetry,
+            adapter: Cadence.Reads.Dashboards.Sources.Telemetry,
             capabilities: %{native_decimation?: true, watermarks?: true}
           }
         ],

@@ -1,4 +1,4 @@
-defmodule Cadence.Dashboards.DocumentStoreFixtures do
+defmodule Cadence.Reads.Dashboards.DocumentStoreFixtures do
   @moduledoc false
 
   import ExUnit.Assertions
@@ -6,7 +6,7 @@ defmodule Cadence.Dashboards.DocumentStoreFixtures do
 
   alias Cadence.Management.Dashboards.DocumentCodec
 
-  alias Cadence.Dashboards.{
+  alias Cadence.Reads.Dashboards.{
     DashboardResolveRequest,
     Engine,
     PublishReadinessPayload,

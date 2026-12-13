@@ -8,8 +8,6 @@ defmodule CadenceWeb.Console.TelemetrySampleAPITest do
 
   alias Cadence.TestSupport.TelemetryStub
 
-  alias Cadence.Dashboards.ResolutionContext
-  alias Cadence.Dashboards.Sources.Telemetry
   alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.Data.Protocol.{Origin, PacketRecord}
   alias Cadence.Data.Protocol.RecordArchive.Postgres.PacketRecordRow
@@ -21,6 +19,8 @@ defmodule CadenceWeb.Console.TelemetrySampleAPITest do
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
   alias Cadence.Reads.ConsoleSample
+  alias Cadence.Reads.Dashboards.ResolutionContext
+  alias Cadence.Reads.Dashboards.Sources.Telemetry
   alias Cadence.TestSupport.PhysicalSampleFixtures
   alias CadenceWeb.TestFixtures
 

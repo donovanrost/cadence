@@ -1,7 +1,7 @@
 defmodule Cadence.Support.DashboardInvalidCapabilitiesAdapter do
   @moduledoc false
 
-  alias Cadence.Dashboards.{PlannedSourceRequest, SourceResult}
+  alias Cadence.Reads.Dashboards.{PlannedSourceRequest, SourceResult}
 
   alias Cadence.DataSources.SourceCapabilities
 

@@ -12,8 +12,8 @@ defmodule CadenceWeb.Console.SpacecraftChannel do
 
   use Phoenix.Channel
 
-  alias Cadence.Dashboards.RuntimeInvalidation
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Reads.Dashboards.RuntimeInvalidation
   alias Cadence.Reads.SpacecraftLive
   alias CadenceWeb.Console.{Access, ChannelAccess}
 

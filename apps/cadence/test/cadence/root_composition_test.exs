@@ -3,8 +3,8 @@ defmodule Cadence.RootCompositionTest do
 
   alias Cadence.Control.Commanding.ProcessNamespace, as: CommandProcessNamespace
   alias Cadence.Control.ProcessNamespace, as: ControlProcessNamespace
-  alias Cadence.Dashboards.{RuntimeCache, RuntimeComposition}
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
+  alias Cadence.Reads.Dashboards.{RuntimeCache, RuntimeComposition}
   alias Cadence.RootComposition
 
   test "refuses Postgres current values without the Postgres packet record archive" do

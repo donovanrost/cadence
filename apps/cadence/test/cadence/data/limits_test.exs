@@ -9,7 +9,7 @@ defmodule Cadence.Data.LimitsTest do
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
 
-  alias Cadence.Dashboards.{
+  alias Cadence.Reads.Dashboards.{
     Frame,
     PlannedSourceRequest,
     RuntimeCache,
@@ -420,6 +420,6 @@ defmodule Cadence.Data.LimitsTest do
   defp dashboard_dataset(:limits), do: "semantic_latest_alarm_states"
   defp dashboard_dataset(:telemetry), do: "flight"
 
-  defp dashboard_source_adapter(:limits), do: Cadence.Dashboards.Sources.Limits
-  defp dashboard_source_adapter(:telemetry), do: Cadence.Dashboards.Sources.Telemetry
+  defp dashboard_source_adapter(:limits), do: Cadence.Reads.Dashboards.Sources.Limits
+  defp dashboard_source_adapter(:telemetry), do: Cadence.Reads.Dashboards.Sources.Telemetry
 end

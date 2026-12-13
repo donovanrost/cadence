@@ -10,10 +10,10 @@ defmodule CadenceWeb.Console.DashboardDirectoryController do
   use CadenceWeb, :controller
 
   require Logger
-  alias Cadence.Dashboards.PublishReadinessPresentation
   alias Cadence.Management.Dashboards
   alias Cadence.Management.Dashboards.Contracts.ValidationResult
   alias Cadence.Reads.Dashboards.{Authors, BindingSummary, Directory}
+  alias Cadence.Reads.Dashboards.PublishReadinessPresentation
   alias CadenceWeb.Console.{DashboardReadiness, Problem}
 
   @filters ~w(tags starred archived sort page)

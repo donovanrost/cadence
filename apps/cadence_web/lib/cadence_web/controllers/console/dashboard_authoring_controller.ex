@@ -12,12 +12,12 @@ defmodule CadenceWeb.Console.DashboardAuthoringController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Dashboards.PublishReadinessPresentation
-  alias Cadence.Dashboards.SaveWarnings
   alias Cadence.Management.Dashboards
   alias Cadence.Management.Dashboards.Contracts.Document
   alias Cadence.Management.Dashboards.Contracts.ValidationResult
   alias Cadence.Reads.Dashboards.{Editor, ObservableChoices, Versions, Workspace}
+  alias Cadence.Reads.Dashboards.PublishReadinessPresentation
+  alias Cadence.Reads.Dashboards.SaveWarnings
 
   alias CadenceWeb.Console.{
     ConfigJSON,

@@ -32,6 +32,7 @@ defmodule Cadence.Platform.Architecture.LayerTest do
 
     assert Layer.classify("Cadence.Management.Settings", map) == :control
     refute Layer.namespaced?("Cadence.Management.Settings", map)
+    # planes:keep-name (synthetic MAP row above names a module that does not exist)
     assert Layer.classify("Cadence.Dashboards.Share", map) == :management
     assert Layer.classify("Cadence.Pure.Thing", map) == :library
     assert Layer.namespaced?("Cadence.Management.NewFeature.Thing", map)

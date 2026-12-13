@@ -1,9 +1,11 @@
 defmodule Cadence.Reads.Supervisor do
-  @moduledoc false
+  @moduledoc """
+  Starts the Reads consumers and projections. The dashboards' cache, breaker and fact consumer
+  are `Cadence.Reads.Dashboards.Supervisor`, a sibling (DEC-ORCH-11, DEC-ORCH-12.2).
+  """
 
   use Supervisor
 
-  alias Cadence.Dashboards.{RuntimeCache, RuntimeComposition, SourceCircuitBreaker}
   alias Cadence.RootComposition
 
   def child_spec(opts) do
@@ -29,7 +31,6 @@ defmodule Cadence.Reads.Supervisor do
   @impl true
   def init(opts) do
     composition = root_composition(opts)
-    dashboard_runtime = composition.dashboard_runtime_composition
 
     children =
       [
@@ -55,49 +56,10 @@ defmodule Cadence.Reads.Supervisor do
            composition
          )}
       ] ++
-        dashboard_runtime_cache_children(dashboard_runtime) ++
-        dashboard_runtime_fact_consumer_children(dashboard_runtime, opts, composition) ++
-        dashboard_source_circuit_breaker_children(dashboard_runtime) ++
         data_source_probe_scheduler_children(composition) ++
         composition.mission_health_observability_children
 
     Supervisor.init(children, strategy: :one_for_one)
-  end
-
-  defp dashboard_runtime_cache_children(%RuntimeComposition{} = composition) do
-    if composition.runtime_cache_enabled? do
-      [{RuntimeCache, composition.runtime_cache_child_opts}]
-    else
-      []
-    end
-  end
-
-  defp dashboard_runtime_fact_consumer_children(
-         %RuntimeComposition{} = dashboard_runtime,
-         _opts,
-         %RootComposition{} = composition
-       ) do
-    # The consumer turns facts into invalidations (and the console's refresh broadcast), which
-    # happen with the cache off too: it starts whenever invalidation is on.
-    if dashboard_runtime.runtime_invalidation? do
-      [
-        {Cadence.Dashboards.RuntimeFactConsumer,
-         composition.dashboard_runtime_fact_consumer_opts
-         |> Keyword.put(:event_bus, composition.event_bus)
-         |> Keyword.put(:enabled?, dashboard_runtime.runtime_invalidation?)
-         |> Keyword.put(:runtime_cache, dashboard_runtime.runtime_invalidation_cache)}
-      ]
-    else
-      []
-    end
-  end
-
-  defp dashboard_source_circuit_breaker_children(%RuntimeComposition{} = composition) do
-    if composition.source_circuit_breaker_enabled? do
-      [{SourceCircuitBreaker, composition.source_circuit_breaker_child_opts}]
-    else
-      []
-    end
   end
 
   defp data_source_probe_scheduler_children(%RootComposition{} = composition) do

@@ -275,7 +275,7 @@ Cadence now has the first durable operational-event spine slice:
   recovered/unavailable source states and watermark movement a queryable
   operational-event source record.
 - Dashboard source capability posture decisions can be derived from
-  `Cadence.Dashboards.SourceExecutionSemantics` and persisted as canonical
+  `Cadence.Reads.Dashboards.SourceExecutionSemantics` and persisted as canonical
   `:data_source` operational events with source record kind
   `:source_capability_posture`. These events capture native/fallback/unsupported
   source capability status, selected data source/binding, dashboard/resolve/source
@@ -305,7 +305,7 @@ Cadence now has the first durable operational-event spine slice:
   limit-definition intervals from canonical `:limit_definition_*` operational
   events while preserving the existing `Cadence.Data.Limits.DefinitionInterval`
   contract and evidence refs.
-- `Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval` defines the first generic
+- `Cadence.Reads.OperationalIntervals.EffectiveInterval` defines the first generic
   interval read model, and `Cadence.Platform.OperationalEvents.binding_set_intervals/2`
   projects mission binding-set activation intervals from canonical events.
   `Cadence.Platform.OperationalEvents.application_binding_intervals/2` derives
@@ -771,7 +771,7 @@ Initial event families:
   field-name, and denial evidence.
 
 Dashboard runtime invalidations are adjacent to, but not identical with,
-canonical operational events. `Cadence.Dashboards.RuntimeInvalidation.Event`
+canonical operational events. `Cadence.Reads.Dashboards.RuntimeInvalidation.Event`
 is the dashboard runtime-cache contract used for PubSub, runtime health, and
 open-dashboard refresh decisions. It may be derived from canonical operational
 events later, but v0 producers can emit runtime invalidations directly from

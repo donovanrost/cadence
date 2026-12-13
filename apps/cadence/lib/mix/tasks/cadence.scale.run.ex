@@ -30,8 +30,8 @@ defmodule Mix.Tasks.Cadence.Scale.Run do
     # The archive writers, one per mission since #733 (FileSystem.Writer is only the front).
     Cadence.Data.Protocol.RecordArchive.FileSystem.Writer.Mission,
     Cadence.Platform.EventBus,
-    Cadence.Dashboards.RuntimeFactConsumer,
-    Cadence.Dashboards.RuntimeCache,
+    Cadence.Reads.Dashboards.RuntimeFactConsumer,
+    Cadence.Reads.Dashboards.RuntimeCache,
     Cadence.Data.Runtime.CapabilityRegistry,
     Cadence.Data.Runtime.MissionCoordinator
   ]

@@ -1,5 +1,4 @@
 defmodule Cadence.Dev.SreObservabilityDemo do
-  alias Cadence.Dashboards.PublishReadiness
   alias Cadence.Data.Runtime
   alias Cadence.Management.Dashboards.DocumentCodec
   alias Cadence.Management.Dashboards.Documents
@@ -11,6 +10,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Repo
+  alias Cadence.Reads.Dashboards.PublishReadiness
   alias Cadence.Reads.Telemetry, as: TelemetryReads
   @moduledoc false
 
