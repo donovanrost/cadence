@@ -14,7 +14,7 @@ updated: 2026-07-23
 ## Status
 
 Accepted. Amended by
-[ADR-025](025-three-planes-platform-and-libraries.md) (proposed 2026-12-12),
+[ADR-025](025-three-planes-platform-and-libraries.md) (accepted for stage 1, 2026-12-13),
 which moves the read side to an edge layer, identity and tenancy to the
 platform, and plane membership to namespaces.
 
