@@ -17,6 +17,7 @@ defmodule Cadence.Reads.Passes do
 
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.{PassWindows, ProviderReservation, RealizedContact}
+  alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.Management.Comms.{GroundStationStore, StationRefs}
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.{HandStartedPasses, PassEnders, PassListenerOverlap, WindowCursor}
@@ -228,7 +229,7 @@ defmodule Cadence.Reads.Passes do
   """
   @spec fetch(binary(), binary(), binary()) :: {:ok, map()} | {:error, :pass_not_found}
   def fetch(organization_id, mission_id, reservation_id) do
-    case Contacts.fetch_provider_reservation(organization_id, mission_id, reservation_id) do
+    case ProviderReservations.fetch(organization_id, mission_id, reservation_id) do
       {:ok, %ProviderReservation{} = reservation} ->
         {:ok, one(organization_id, mission_id, reservation)}
 

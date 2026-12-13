@@ -2,7 +2,6 @@ defmodule Cadence.Control.Contacts.ProviderArchiveReservationsTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Contacts
   alias Cadence.ContactScheduleFixtures
 
   alias Cadence.Control.Contacts.{
@@ -10,6 +9,8 @@ defmodule Cadence.Control.Contacts.ProviderArchiveReservationsTest do
     ProviderReservationReconciler,
     ProviderReservations
   }
+
+  alias Cadence.Control.Contacts
 
   alias Cadence.Control.Contacts.ProviderScheduling
   alias Cadence.Control.Providers.MissionProviderWrites

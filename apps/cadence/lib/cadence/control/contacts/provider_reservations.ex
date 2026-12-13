@@ -10,10 +10,10 @@ defmodule Cadence.Control.Contacts.ProviderReservations do
 
   require Logger
 
+  alias Cadence.Control.Contacts
   alias Ecto.Changeset
   alias Ecto.Multi
 
-  alias Cadence.Contacts
   alias Cadence.Control.ContactPlanning.BookingOutcomes
   alias Cadence.Management.Comms.{Transport, TransportStore}
 

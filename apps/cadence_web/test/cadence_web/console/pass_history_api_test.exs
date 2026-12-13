@@ -2,6 +2,7 @@ defmodule CadenceWeb.Console.PassHistoryAPITest do
   use CadenceWeb.ConnCase, async: true
 
   alias Cadence.Control.Contacts.{ContactStore, RealizedContact}
+  alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures
@@ -213,7 +214,7 @@ defmodule CadenceWeb.Console.PassHistoryAPITest do
         realized_at: at
       })
 
-    {:ok, contact} = Cadence.Contacts.persist_realized_contact(c.fixture.organization_id, contact)
+    {:ok, contact} = Contacts.persist_realized_contact(c.fixture.organization_id, contact)
     {:ok, _contact} = ContactStore.update_realized_lifecycle(contact, state, metadata)
     id
   end

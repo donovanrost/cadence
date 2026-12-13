@@ -7,7 +7,7 @@ defmodule Cadence.Reads.EventContacts do
   One lookup per contact on the page; stations and transports once.
   """
 
-  alias Cadence.Contacts
+  alias Cadence.Control.Contacts
   alias Cadence.Management.Comms.{StationRefs, TransportStore}
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Reads.MissionEvents.Entry

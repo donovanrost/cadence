@@ -4,6 +4,7 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
   import Ecto.Query
 
   alias Cadence.Control.Commanding
+  alias Cadence.Control.Contacts
   alias Cadence.Management.Catalog
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Jobs
@@ -472,7 +473,7 @@ defmodule Cadence.Control.Commanding.DispatcherTest do
     now = DateTime.utc_now()
 
     {:ok, scheduled} =
-      Cadence.Contacts.persist_scheduled_contact(
+      Contacts.persist_scheduled_contact(
         dispatcher_scope.organization_id,
         ScheduledContact.new(%{
           scheduled_contact_id:

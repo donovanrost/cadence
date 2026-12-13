@@ -4,7 +4,7 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttention do
   listener refused a connection, or an Own listener refused a second connection on its active
   pass (#132). One item per contact and listen
   profile, id `<realized_contact_id>:<provider_binding_id>`, from the adapter's refusal window
-  (read live through `Cadence.Control.Contacts.listener_refusals/1`):
+  (read live through `Runtime.listener_refusals/1`):
 
   - open while the window is: a refusal opened it, and nothing has resolved it;
   - P1 while the pass isn't connected, or its own connection went quiet before the last refusal
@@ -22,9 +22,9 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttention do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts, as: Runtime
   alias Cadence.Control.Contacts.{ContactStore, RealizedContact}
   alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
+  alias Cadence.Control.Contacts.Runtime
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Management.Contacts.ProfileStore
   alias Cadence.Platform.Repo

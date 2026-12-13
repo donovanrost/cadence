@@ -7,14 +7,14 @@ defmodule Cadence.Control.Contacts.ProviderBooking do
   persisted before a canonical Scheduled Contact is materialized.
   """
 
-  alias Cadence.Contacts
-
   alias Cadence.Control.Contacts.{
     ProviderClients.Registry,
     ProviderReservation,
     ProviderReservations,
     ScheduledContact
   }
+
+  alias Cadence.Control.Contacts
 
   alias Cadence.Control.Providers, as: ProviderControl
 

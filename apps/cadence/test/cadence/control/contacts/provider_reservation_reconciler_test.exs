@@ -1,6 +1,8 @@
 defmodule Cadence.Control.Contacts.ProviderReservationReconcilerTest do
   use Cadence.RuntimeCase, async: false
 
+  alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Management.Contacts
   alias Cadence.Management.Providers
   alias Cadence.Management.Transports
   alias Cadence.Platform.Repo
@@ -45,14 +47,14 @@ defmodule Cadence.Control.Contacts.ProviderReservationReconcilerTest do
       )
 
     {:ok, runtime_profile} =
-      Cadence.Contacts.fetch_provider_profile(
+      Contacts.fetch_provider_profile(
         organization_id,
         mission_id,
         transport.materialized_provider_profile_id
       )
 
     {:ok, path_template} =
-      Cadence.Contacts.persist_path_template(
+      Contacts.persist_path_template(
         organization_id,
         PathTemplate.new(%{
           path_template_id: "path-#{suffix}",
@@ -110,7 +112,7 @@ defmodule Cadence.Control.Contacts.ProviderReservationReconcilerTest do
              )
 
     assert length(
-             Cadence.Contacts.list_scheduled_contacts(context.organization_id, context.mission_id)
+             ControlContacts.list_scheduled_contacts(context.organization_id, context.mission_id)
            ) ==
              1
   end
@@ -172,7 +174,7 @@ defmodule Cadence.Control.Contacts.ProviderReservationReconcilerTest do
     assert failed.lifecycle_state == :failed
 
     assert {:ok, contact} =
-             Cadence.Contacts.fetch_scheduled_contact(
+             ControlContacts.fetch_scheduled_contact(
                context.organization_id,
                context.mission_id,
                reservation.scheduled_contact_id
@@ -258,7 +260,7 @@ defmodule Cadence.Control.Contacts.ProviderReservationReconcilerTest do
     assert failed.last_error_document["category"] == "provider_configuration_failure"
     assert failed.delivery_descriptor_document == %{}
 
-    assert Cadence.Contacts.list_scheduled_contacts(context.organization_id, context.mission_id) ==
+    assert ControlContacts.list_scheduled_contacts(context.organization_id, context.mission_id) ==
              []
   end
 

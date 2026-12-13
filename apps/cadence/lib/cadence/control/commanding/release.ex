@@ -7,6 +7,7 @@ defmodule Cadence.Control.Commanding.Release do
 
   require Logger
 
+  alias Cadence.Control.Contacts
   alias Ecto.Multi
 
   alias Cadence.Control.Commanding.{
@@ -40,7 +41,6 @@ defmodule Cadence.Control.Commanding.Release do
   alias Cadence.Control.Commanding.RequestBasis
   alias Cadence.Management.Commanding.Contracts.CommandRequest
 
-  alias Cadence.Contacts
   alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Control.WithdrawnPins
   alias Cadence.Management.Contacts.{Path, TransportBinding}

@@ -1,4 +1,5 @@
 defmodule Cadence.Reads.Dashboards.DataLinkResolverFixtures do
+  alias Cadence.Control.Contacts
   alias Cadence.Management.Governance
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.Telemetry, as: TelemetryReads
@@ -341,7 +342,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverFixtures do
              TransportStore.persist_transport(organization_id, transport)
 
     assert {:ok, _realized_contact} =
-             Cadence.Contacts.persist_realized_contact(organization_id, realized_contact)
+             Contacts.persist_realized_contact(organization_id, realized_contact)
   end
 
   def contact_paths(source_endpoint_ref) do

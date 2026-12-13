@@ -13,7 +13,7 @@ defmodule Cadence.Reads.PassScidMismatch do
   an empty list.
   """
 
-  alias Cadence.Contacts
+  alias Cadence.Control.Contacts
   alias Cadence.Management.Comms.StationRefs
 
   @max_scids 8

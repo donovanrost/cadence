@@ -1,6 +1,7 @@
 defmodule Cadence.Control.UplinkSessionQualificationTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Control.UplinkSessionQualification, as: Policy
   alias Cadence.Data.Runtime.SessionReadiness
@@ -24,7 +25,7 @@ defmodule Cadence.Control.UplinkSessionQualificationTest do
     realized_id = "realized-#{System.unique_integer([:positive])}"
 
     {:ok, _realized} =
-      Cadence.Contacts.persist_realized_contact(
+      Contacts.persist_realized_contact(
         c.organization_id,
         RealizedContact.new(%{
           realized_contact_id: realized_id,

@@ -1,6 +1,7 @@
 defmodule Cadence.Control.ProviderEvents.ProcessorTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.Control.Contacts
   alias Cadence.Management.Transports
 
   alias Cadence.Control.Contacts.{ProviderReservation, ProviderReservations}
@@ -159,7 +160,7 @@ defmodule Cadence.Control.ProviderEvents.ProcessorTest do
 
     assert processed.processing_state == :processed
 
-    assert Cadence.Contacts.list_scheduled_contacts(context.organization_id, context.mission_id) ==
+    assert Contacts.list_scheduled_contacts(context.organization_id, context.mission_id) ==
              []
   end
 

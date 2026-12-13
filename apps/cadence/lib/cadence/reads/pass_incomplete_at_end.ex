@@ -8,7 +8,7 @@ defmodule Cadence.Reads.PassIncompleteAtEnd do
   nothing was cut off, the contact hasn't settled, or the record predates it.
   """
 
-  alias Cadence.Contacts
+  alias Cadence.Control.Contacts
 
   @spec read(binary(), binary(), binary() | nil) :: map() | nil
   def read(_org, _mission, nil), do: nil

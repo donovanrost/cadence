@@ -3,6 +3,8 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
 
   import Ecto.Query
 
+  alias Cadence.Management.ContactPlanning.ApprovedPlans
+  alias Cadence.Management.Contacts
   alias Cadence.Management.Providers
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.Transports
@@ -26,7 +28,6 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
   alias Cadence.Control.PlanConfirmation
   alias Cadence.Control.Scheduling
   alias Cadence.Management.ContactPlanning.Store.ContactPlanRow
-  alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Reads.{Passes, PlanCoverageAttention}
 
   alias Cadence.Control.Contacts.{ProviderBooking, ProviderReservations}
@@ -80,14 +81,14 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
              )
 
     assert {:ok, runtime_profile} =
-             Cadence.Contacts.fetch_provider_profile(
+             Contacts.fetch_provider_profile(
                organization_id,
                mission_id,
                transport.materialized_provider_profile_id
              )
 
     assert {:ok, path_template} =
-             Cadence.Contacts.persist_path_template(
+             Contacts.persist_path_template(
                organization_id,
                PathTemplate.new(%{
                  path_template_id: "simulator-downlink-#{suffix}",
@@ -165,7 +166,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
     resolve_route = fn _, _, _, _ -> {:ok, route} end
 
     assert {:ok, approved_handoff} =
-             ManagementContacts.approve_plan(
+             ApprovedPlans.approve(
                admin_scope,
                mission_id,
                plan.contact_plan_id,
@@ -188,7 +189,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
     assert :ok = ControlContacts.accept_approved_plan(approved_handoff)
 
     assert {:ok, approved_plan, _version} =
-             ManagementContacts.fetch_plan(organization_id, mission_id, plan.contact_plan_id)
+             ContactPlans.fetch(organization_id, mission_id, plan.contact_plan_id)
 
     %{
       organization_id: organization_id,
@@ -490,7 +491,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
     assert Enum.sort(Enum.map(result.items, & &1.lifecycle_state)) == [:rejected, :reserved]
 
     assert length(
-             Cadence.Contacts.list_scheduled_contacts(context.organization_id, context.mission_id)
+             ControlContacts.list_scheduled_contacts(context.organization_id, context.mission_id)
            ) ==
              1
   end
@@ -928,7 +929,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
       refute_receive {:provider_mutation, _ref}, 100
 
       assert {:ok, plan, _version} =
-               ManagementContacts.fetch_plan(
+               ContactPlans.fetch(
                  context.organization_id,
                  context.mission_id,
                  context.plan.contact_plan_id
@@ -959,7 +960,7 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
                  )
 
         assert {:ok, plan, _version} =
-                 ManagementContacts.fetch_plan(
+                 ContactPlans.fetch(
                    context.organization_id,
                    context.mission_id,
                    context.plan.contact_plan_id

@@ -3,9 +3,9 @@ defmodule Cadence.Reads.ProviderChangeAttentionTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Control.Contacts.{ProviderReservationChanges, ProviderReservationReconciler}
+  alias Cadence.Control.Contacts.ProviderChangeApprovals
   alias Cadence.Reads.ProviderChangeAttention
 
-  alias Cadence.Control.Contacts
   alias Cadence.Management.ProviderAudit
   alias Cadence.ProviderChangeFixtures
   alias Cadence.Reads.Attention
@@ -42,7 +42,7 @@ defmodule Cadence.Reads.ProviderChangeAttentionTest do
     assert Enum.any?(items, &(&1.source == "provider_change"))
 
     assert {:ok, _approved} =
-             Contacts.approve_provider_change(c.admin_scope, item.id, hash, "Inside the plan")
+             ProviderChangeApprovals.approve(c.admin_scope, item.id, hash, "Inside the plan")
 
     assert [] = ProviderChangeAttention.items(c.organization_id, c.mission_id)
     since = DateTime.add(DateTime.utc_now(), -60)
@@ -85,7 +85,7 @@ defmodule Cadence.Reads.ProviderChangeAttentionTest do
                ProviderChangeAttention.pass_items(c.organization_id, c.mission_id)
 
       assert {:error, :provider_change_expired} =
-               Contacts.approve_provider_change(
+               ProviderChangeApprovals.approve(
                  c.admin_scope,
                  change.id,
                  change.proposal_hash,
@@ -93,7 +93,7 @@ defmodule Cadence.Reads.ProviderChangeAttentionTest do
                )
 
       assert {:error, :provider_change_expired} =
-               Contacts.reject_provider_change(
+               ProviderChangeApprovals.reject(
                  c.admin_scope,
                  change.id,
                  change.proposal_hash,
@@ -179,7 +179,7 @@ defmodule Cadence.Reads.ProviderChangeAttentionTest do
       assert %{id: ^id} = ProviderChangeAttention.item(c.organization_id, c.mission_id, id)
 
       assert {:error, :provider_change_expired} =
-               Contacts.acknowledge_provider_change(
+               ProviderChangeApprovals.acknowledge(
                  c.admin_scope,
                  id,
                  hash,

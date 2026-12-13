@@ -1,6 +1,7 @@
 defmodule Cadence.ProviderChangeFixtures do
   @moduledoc false
 
+  alias Cadence.Management.Contacts
   alias Cadence.Management.Transports
 
   alias Cadence.Control.Contacts.ProviderReservations
@@ -42,14 +43,14 @@ defmodule Cadence.ProviderChangeFixtures do
       )
 
     {:ok, runtime_profile} =
-      Cadence.Contacts.fetch_provider_profile(
+      Contacts.fetch_provider_profile(
         organization_id,
         mission_id,
         transport.materialized_provider_profile_id
       )
 
     {:ok, path_template} =
-      Cadence.Contacts.persist_path_template(
+      Contacts.persist_path_template(
         organization_id,
         PathTemplate.new(%{
           path_template_id: "path-provider-change-#{suffix}",

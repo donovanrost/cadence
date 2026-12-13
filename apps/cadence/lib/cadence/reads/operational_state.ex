@@ -6,10 +6,11 @@ defmodule Cadence.Reads.OperationalState do
   which owning context or store answers each query.
   """
 
-  alias Cadence.Contacts
   alias Cadence.Control.Commanding
+  alias Cadence.Control.Contacts
   alias Cadence.Data.Telemetry.RuntimeHealth
   alias Cadence.Management.Comms.{GroundStationStore, RoutingRuleStore, TransportStore}
+  alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.OperationalEvents
@@ -64,7 +65,7 @@ defmodule Cadence.Reads.OperationalState do
   end
 
   def fetch_link_assignment(organization_id, mission_id, link_assignment_id) do
-    Contacts.fetch_link_assignment(organization_id, mission_id, link_assignment_id)
+    ManagementContacts.fetch_link_assignment(organization_id, mission_id, link_assignment_id)
   end
 
   def list_pending_command_queue_entries(organization_id, mission_id) do

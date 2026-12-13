@@ -6,14 +6,14 @@ defmodule Cadence.Control.Contacts.NeverStartedSweepTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Contacts
-
   alias Cadence.Control.Contacts.{
     ContactSettlement,
     ContactStore,
     RealizedContact,
     ScheduledContact
   }
+
+  alias Cadence.Control.Contacts
 
   alias Cadence.Management.Contacts.Path
 

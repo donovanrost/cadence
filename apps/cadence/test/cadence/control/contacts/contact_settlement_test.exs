@@ -9,7 +9,7 @@ defmodule Cadence.Control.Contacts.ContactSettlementTest do
   import Ecto.Query
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Contacts
+  alias Cadence.Control.Contacts
   alias Cadence.Data.Runtime
   alias Cadence.Management.Applications.TelemetryDecomFixtures
   alias Cadence.Management.Governance

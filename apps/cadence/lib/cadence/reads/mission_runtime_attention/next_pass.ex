@@ -11,8 +11,8 @@ defmodule Cadence.Reads.MissionRuntimeAttention.NextPass do
   contact facts (`Reads.EventContacts`), so every surface names them the same way.
   """
 
-  alias Cadence.Contacts
   alias Cadence.Control.Contacts.{OverlappingContacts, RealizedContact, ScheduledContact}
+  alias Cadence.Control.Contacts
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Reads.EventContacts
 

@@ -27,8 +27,8 @@ defmodule Cadence.Control.Contacts.JournalReclaim do
 
   require Logger
 
-  alias Cadence.Control.Contacts, as: Runtime
   alias Cadence.Control.Contacts.{ContactStore, RealizedContact}
+  alias Cadence.Control.Contacts.Runtime
   alias Cadence.Data.IngressJournal.Volume
 
   @default_retention_ms 72 * 60 * 60 * 1000

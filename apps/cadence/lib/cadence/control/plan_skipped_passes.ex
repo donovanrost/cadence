@@ -16,8 +16,8 @@ defmodule Cadence.Control.PlanSkippedPasses do
 
   alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.ContactPlanning.ContactPlanApprovals
+  alias Cadence.Management.ContactPlanning.ContactPlans
   alias Cadence.Management.ContactPlanning.ExpiredPasses
-  alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
   @max_items 5_000
@@ -59,7 +59,7 @@ defmodule Cadence.Control.PlanSkippedPasses do
 
   def describe(organization_id, mission_id, plan_id, version, skipped) when is_list(skipped) do
     selected =
-      ManagementContacts.selected_opportunities(organization_id, mission_id, plan_id, version)
+      ContactPlans.selected_snapshots(organization_id, mission_id, plan_id, version)
 
     by_id = Map.new(selected, &{&1.contact_opportunity_snapshot_id, &1})
 

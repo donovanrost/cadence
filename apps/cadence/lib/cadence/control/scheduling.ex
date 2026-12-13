@@ -18,7 +18,8 @@ defmodule Cadence.Control.Scheduling do
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Control.Contacts.SingleBookings
   alias Cadence.Control.{PlanApproval, PlanResubmission}
-  alias Cadence.Management.Contacts, as: ManagementContacts
+  alias Cadence.Management.ContactPlanning.ApprovedPlans
+  alias Cadence.Management.ContactPlanning.ContactPlans
   alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.Control.ContactPlanning.{
@@ -153,7 +154,7 @@ defmodule Cadence.Control.Scheduling do
   # U26: a selected pass at a station that is down or in maintenance blocks submit (degraded
   # only warns). The console reads the conflicts from the plan detail.
   defp stations_available(org, mission_id, plan_id, version) do
-    passes = ManagementContacts.selected_opportunities(org, mission_id, plan_id, version.version)
+    passes = ContactPlans.selected_snapshots(org, mission_id, plan_id, version.version)
 
     case StationConflicts.check(org, mission_id, passes) do
       %{conflicts: []} -> :ok
@@ -170,14 +171,14 @@ defmodule Cadence.Control.Scheduling do
           {:ok, ContactPlan.t(), map()} | {:error, term()}
   def edit_plan(%Scope{} = scope, mission_id, plan_id, expected_version, add, remove) do
     with {:ok, _plan, version} <-
-           ManagementContacts.fetch_plan(scope.organization_id, mission_id, plan_id),
+           ContactPlans.fetch(scope.organization_id, mission_id, plan_id),
          :ok <- expected(version.version, expected_version) do
       selected =
         ((version.selected_snapshot_ids || []) ++ add)
         |> Enum.uniq()
         |> Enum.reject(&(&1 in remove))
 
-      ManagementContacts.version_plan(scope, mission_id, plan_id, expected_version, %{
+      ContactPlans.version(scope, mission_id, plan_id, expected_version, %{
         selected_snapshot_ids: selected,
         locked_snapshot_ids: Enum.reject(version.locked_snapshot_ids || [], &(&1 in remove)),
         rationale: "Edited in the console contact plan"
@@ -255,7 +256,7 @@ defmodule Cadence.Control.Scheduling do
           {:ok, pos_integer(), binary()} | {:error, term()}
   def approved_version(organization_id, mission_id, plan_id) do
     with {:ok, approved} <-
-           ManagementContacts.fetch_approved_plan(organization_id, mission_id, plan_id) do
+           ApprovedPlans.fetch(organization_id, mission_id, plan_id) do
       {:ok, approved.contact_plan_version, approved.content_sha256}
     end
   end

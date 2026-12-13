@@ -8,7 +8,7 @@ defmodule Cadence.Control.Contacts.LateUplink do
   This is D1's evidence (#46) arriving late for the same booking, not a policy change.
   """
 
-  alias Cadence.Contacts
+  alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.ContactStore.ScheduledContactRow
 
   alias Cadence.Control.Contacts.{

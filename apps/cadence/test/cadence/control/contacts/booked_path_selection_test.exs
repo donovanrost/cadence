@@ -2,6 +2,7 @@ defmodule Cadence.Control.Contacts.BookedPathSelectionTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Control.Contacts.{ContactRuntimeConfig, ScheduledContact}
+  alias Cadence.Management.Contacts
   alias Cadence.Management.Contacts.PathTemplateStore
   alias Cadence.ProviderChangeFixtures
 
@@ -47,14 +48,14 @@ defmodule Cadence.Control.Contacts.BookedPathSelectionTest do
     [ref] = template.provider_profile_refs
 
     {:ok, profile} =
-      Cadence.Contacts.fetch_provider_profile(
+      Contacts.fetch_provider_profile(
         c.organization_id,
         c.mission_id,
         ref["provider_profile_id"]
       )
 
     {:ok, uplink_profile} =
-      Cadence.Contacts.persist_provider_profile(c.organization_id, %{
+      Contacts.persist_provider_profile(c.organization_id, %{
         profile
         | version: profile.version + 1,
           configuration:

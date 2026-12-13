@@ -15,6 +15,7 @@ defmodule Cadence.Reads.PassContactRecord do
   """
 
   alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.ScheduledContactRevisions
   alias Cadence.Platform.Accounts.ActorRef
 
   @max_paths 100
@@ -91,7 +92,7 @@ defmodule Cadence.Reads.PassContactRecord do
   defp revisions(_org, _mission, nil, _cursor), do: {:ok, %{entries: [], next_cursor: nil}}
 
   defp revisions(org, mission, scheduled, cursor) do
-    case Contacts.list_scheduled_contact_revisions_page(
+    case ScheduledContactRevisions.list_page(
            org,
            mission,
            scheduled.scheduled_contact_id,
@@ -115,7 +116,7 @@ defmodule Cadence.Reads.PassContactRecord do
   defp current_revision(_org, _mission, nil), do: nil
 
   defp current_revision(org, mission, scheduled) do
-    case Contacts.fetch_scheduled_contact_revision(
+    case ScheduledContactRevisions.fetch_scoped(
            org,
            mission,
            scheduled.scheduled_contact_id,

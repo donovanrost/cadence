@@ -1,6 +1,8 @@
 defmodule Cadence.Control.Contacts.ProviderBookingTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.Control.Contacts, as: ControlContacts
+  alias Cadence.Management.Contacts
   alias Cadence.Management.Providers
   alias Cadence.Management.Transports
 
@@ -36,14 +38,14 @@ defmodule Cadence.Control.Contacts.ProviderBookingTest do
       )
 
     {:ok, runtime_profile} =
-      Cadence.Contacts.fetch_provider_profile(
+      Contacts.fetch_provider_profile(
         organization_id,
         mission_id,
         transport.materialized_provider_profile_id
       )
 
     {:ok, path_template} =
-      Cadence.Contacts.persist_path_template(
+      Contacts.persist_path_template(
         organization_id,
         PathTemplate.new(%{
           path_template_id: "simulator-downlink-#{suffix}",
@@ -159,7 +161,7 @@ defmodule Cadence.Control.Contacts.ProviderBookingTest do
     assert replayed.scheduled_contact_id == confirmed.scheduled_contact_id
 
     assert length(
-             Cadence.Contacts.list_scheduled_contacts(context.organization_id, context.mission_id)
+             ControlContacts.list_scheduled_contacts(context.organization_id, context.mission_id)
            ) ==
              1
   end
@@ -181,7 +183,7 @@ defmodule Cadence.Control.Contacts.ProviderBookingTest do
     assert reason == :delivery_descriptor_conflicts_with_transport
     assert failed.delivery_descriptor_document == %{}
 
-    assert Cadence.Contacts.list_scheduled_contacts(context.organization_id, context.mission_id) ==
+    assert ControlContacts.list_scheduled_contacts(context.organization_id, context.mission_id) ==
              []
   end
 
@@ -201,7 +203,7 @@ defmodule Cadence.Control.Contacts.ProviderBookingTest do
     assert rejected.last_error_document["reason"] != nil
 
     assert [] ==
-             Cadence.Contacts.list_scheduled_contacts(context.organization_id, context.mission_id)
+             ControlContacts.list_scheduled_contacts(context.organization_id, context.mission_id)
   end
 
   test "ambiguous timeout becomes unknown and is not resubmitted", context do
@@ -285,7 +287,7 @@ defmodule Cadence.Control.Contacts.ProviderBookingTest do
     assert unknown.lifecycle_state == :unknown
 
     assert {:ok, scheduled_contact} =
-             Cadence.Contacts.fetch_scheduled_contact(
+             ControlContacts.fetch_scheduled_contact(
                context.organization_id,
                context.mission_id,
                booking.scheduled_contact.scheduled_contact_id
@@ -321,7 +323,7 @@ defmodule Cadence.Control.Contacts.ProviderBookingTest do
              ProviderReservations.fetch(context.organization_id, context.mission_id, id)
 
     assert {:ok, %{lifecycle_state: :scheduled}} =
-             Cadence.Contacts.fetch_scheduled_contact(
+             ControlContacts.fetch_scheduled_contact(
                context.organization_id,
                context.mission_id,
                booking.scheduled_contact.scheduled_contact_id

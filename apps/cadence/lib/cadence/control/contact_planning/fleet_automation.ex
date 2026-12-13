@@ -9,12 +9,12 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
 
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Control.Contacts.SingleBookings
+  alias Cadence.Management.ContactPlanning.ApprovedPlans
+  alias Cadence.Management.ContactPlanning.ContactPlanApprovals
   alias Cadence.Platform.Auth.Scope
 
   alias Cadence.Control.ContactPlanning.{FleetAutomationActions, FleetPlanner, FleetRepairs}
   alias Cadence.Management.ContactPlanning.{AutomationGrants, ContactPlans, FleetPlanningRuns}
-
-  alias Cadence.Management.Contacts, as: ManagementContacts
 
   @spec plan(Scope.t(), binary(), map(), binary(), keyword()) ::
           {:ok, map()} | {:error, term()}
@@ -343,7 +343,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
              automation_opts(opts, grant, evidence)
            ),
          {:ok, approved, _version} <-
-           ManagementContacts.fetch_plan(
+           ContactPlans.fetch(
              plan.organization_id,
              plan.mission_id,
              plan.contact_plan_id
@@ -362,7 +362,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
               :windows_closed
             ] do
     with {:ok, handoff} <-
-           ManagementContacts.fetch_approved_plan(
+           ApprovedPlans.fetch(
              plan.organization_id,
              plan.mission_id,
              plan.contact_plan_id
@@ -453,7 +453,7 @@ defmodule Cadence.Control.ContactPlanning.FleetAutomation do
   end
 
   defp fetch_approval(plan) do
-    case ManagementContacts.list_approvals(
+    case ContactPlanApprovals.list(
            plan.organization_id,
            plan.mission_id,
            plan.contact_plan_id

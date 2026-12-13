@@ -10,6 +10,7 @@ defmodule Cadence.Control.Contacts.JournalReclaimTest do
   import ExUnit.CaptureLog
 
   alias Cadence.Control.Contacts.{ContactStore, JournalReclaim, RealizedContact}
+  alias Cadence.Control.Contacts
   alias Cadence.Data.IngressJournal.FileSystem
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.SemanticSnapshotNotifier
@@ -253,7 +254,7 @@ defmodule Cadence.Control.Contacts.JournalReclaimTest do
         paths: []
       })
 
-    {:ok, _} = Cadence.Contacts.persist_realized_contact(@org, contact)
+    {:ok, _} = Contacts.persist_realized_contact(@org, contact)
     {:ok, stored} = ContactStore.fetch_realized(@mission, contact.realized_contact_id)
 
     settled =

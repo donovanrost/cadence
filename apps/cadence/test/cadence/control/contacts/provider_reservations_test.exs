@@ -1,6 +1,7 @@
 defmodule Cadence.Control.Contacts.ProviderReservationsTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.Management.Contacts
   alias Cadence.Management.Providers
   alias Cadence.Management.Transports
 
@@ -35,14 +36,14 @@ defmodule Cadence.Control.Contacts.ProviderReservationsTest do
       )
 
     {:ok, runtime_profile} =
-      Cadence.Contacts.fetch_provider_profile(
+      Contacts.fetch_provider_profile(
         organization_id,
         mission_id,
         transport.materialized_provider_profile_id
       )
 
     {:ok, path_template} =
-      Cadence.Contacts.persist_path_template(
+      Contacts.persist_path_template(
         organization_id,
         PathTemplate.new(%{
           path_template_id: "path-#{suffix}",
@@ -212,7 +213,7 @@ defmodule Cadence.Control.Contacts.ProviderReservationsTest do
              first.scheduled_contact.scheduled_contact_id
 
     assert length(
-             Cadence.Contacts.list_scheduled_contacts(context.organization_id, context.mission_id)
+             ControlContacts.list_scheduled_contacts(context.organization_id, context.mission_id)
            ) ==
              1
   end
@@ -245,7 +246,7 @@ defmodule Cadence.Control.Contacts.ProviderReservationsTest do
              )
 
     assert [] ==
-             Cadence.Contacts.list_scheduled_contacts(context.organization_id, context.mission_id)
+             ControlContacts.list_scheduled_contacts(context.organization_id, context.mission_id)
 
     assert {:ok, persisted} =
              ProviderReservations.fetch(
@@ -393,7 +394,7 @@ defmodule Cadence.Control.Contacts.ProviderReservationsTest do
     assert result.reservation.lifecycle_state == :confirmed
 
     assert {:ok, _} =
-             Cadence.Contacts.fetch_scheduled_contact(
+             ControlContacts.fetch_scheduled_contact(
                c.organization_id,
                c.mission_id,
                reservation.scheduled_contact_id

@@ -9,13 +9,13 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttentionTest do
 
   import Cadence.SharedListenerFixtures
 
-  alias Cadence.Contacts
+  alias Cadence.Control.Contacts
+  alias Cadence.Control.Contacts.Runtime, as: ContactsRuntime
   alias Cadence.Data.Runtime
 
   alias Cadence.Control.Contacts.{ContactSettlement, ContactStore, ListenerRefusalAttention}
   alias Cadence.Management.Contacts.{ProfileStore, ProviderProfile}
 
-  alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Data.ProviderAdapters.TCPSocket
 
   setup do
@@ -169,7 +169,7 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttentionTest do
     assert [%{id: ^item_id, second_connections_refused: 2}] = eventually_items(ctx, 1)
 
     {:ok, contact} = ContactStore.fetch_realized(ctx.organization_id, ctx.mission_id, id)
-    adapters = ControlContacts.listener_refusals(ctx.mission_id, id)
+    adapters = ContactsRuntime.listener_refusals(ctx.mission_id, id)
     document = ListenerRefusalAttention.settlement_document(adapters, DateTime.utc_now())
     :ok = Runtime.terminate_realized_contact(ctx.mission_id, id)
     assert {:ok, _} = ContactSettlement.record(contact, :settled, %{}, :ok, document)
@@ -237,7 +237,7 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttentionTest do
 
     document =
       ListenerRefusalAttention.settlement_document(
-        ControlContacts.listener_refusals(ctx.mission_id, bravo),
+        ContactsRuntime.listener_refusals(ctx.mission_id, bravo),
         DateTime.utc_now()
       )
 

@@ -9,7 +9,7 @@ defmodule CadenceWeb.Console.ArchiveQuarantineAPITest do
 
   import Ecto.Query
 
-  alias Cadence.Contacts
+  alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Data.Protocol.{RecordArchive, TransferFrameRecord}
   alias Cadence.Data.Protocol.RecordArchive.FileSystem

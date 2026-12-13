@@ -14,7 +14,7 @@ defmodule Cadence.Control.Contacts.PassResults do
 
   require Logger
 
-  alias Cadence.Contacts
+  alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.PassResults.{Outcome, Row}
   alias Cadence.Control.Contacts.ProviderClients.Registry
   alias Cadence.Control.Contacts.ProviderReservation

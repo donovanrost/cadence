@@ -6,6 +6,7 @@ defmodule Cadence.Management.Comms.ListenClaimsTest do
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.Control.Contacts.Runtime
   alias Ecto.Adapters.SQL.Sandbox
 
   alias Cadence.Management.Comms.{ListenClaims, Transport, TransportStore}
@@ -13,7 +14,6 @@ defmodule Cadence.Management.Comms.ListenClaimsTest do
   alias Cadence.Control.Contacts.{ContactStartFailure, RealizedContact}
   alias Cadence.Management.Contacts.{Path, ProfileStore, ProviderBinding, ProviderProfile}
 
-  alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Management.ConfigKinds.Transport, as: TransportKind
   alias Cadence.Reads.ActionQueue.ContactStartItem
 
@@ -291,7 +291,7 @@ defmodule Cadence.Management.Comms.ListenClaimsTest do
       }
 
       assert {:error, {:listen_endpoint_claimed, claim} = error} =
-               ControlContacts.start_realized_contact(contact)
+               Runtime.start_realized_contact(contact)
 
       assert claim == %{
                host: "127.0.0.1",

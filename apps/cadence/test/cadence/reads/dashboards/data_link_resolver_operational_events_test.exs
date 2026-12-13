@@ -3,6 +3,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverOperationalEventsTest do
 
   import Cadence.Reads.Dashboards.DataLinkResolverFixtures
 
+  alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.ScheduledContact
   alias Cadence.Data.Runtime.Contracts.ManagedOperationalEvents, as: ManagedEvents
   alias Cadence.Data.Runtime.Contracts.ObservableOperationalEvents
@@ -35,10 +36,10 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolverOperationalEventsTest do
       })
 
     assert {:ok, _scheduled_contact} =
-             Cadence.Contacts.persist_scheduled_contact(organization_id, scheduled_contact)
+             Contacts.persist_scheduled_contact(organization_id, scheduled_contact)
 
     assert {:ok, _canceled_contact} =
-             Cadence.Contacts.cancel_scheduled_contact(
+             Contacts.cancel_scheduled_contact(
                organization_id,
                mission_id,
                scheduled_contact.scheduled_contact_id,

@@ -7,8 +7,9 @@ defmodule CadenceWeb.Console.PassController do
   use CadenceWeb, :controller
 
   alias Cadence.Control.ContactPlanning
-  alias Cadence.Control.{Contacts, UplinkReadiness}
+  alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.Control.Contacts.ScheduleCommands
+  alias Cadence.Control.UplinkReadiness
   alias Cadence.Management.Providers
   alias Cadence.Platform.Accounts.MemberNames
   alias Cadence.Platform.Auth.Policy
@@ -183,7 +184,7 @@ defmodule CadenceWeb.Console.PassController do
       {:error, {:invalid_params, %{"expected_provider_revision" => "must be a positive integer"}}}
 
   defp reservation(conn, id) do
-    case Contacts.fetch_provider_reservation(org_id(conn), mission_id(conn), id) do
+    case ProviderReservations.fetch(org_id(conn), mission_id(conn), id) do
       {:ok, reservation} -> {:ok, reservation}
       _missing -> {:error, :pass_not_found}
     end
@@ -325,7 +326,7 @@ defmodule CadenceWeb.Console.PassController do
   def recover_uplink(conn, %{"id" => id} = params) do
     with :ok <- no_actor(params),
          {:ok, %{scheduled_contact_id: contact_id}} when is_binary(contact_id) <-
-           Contacts.fetch_provider_reservation(org_id(conn), mission_id(conn), id),
+           ProviderReservations.fetch(org_id(conn), mission_id(conn), id),
          {:ok, outcome} <-
            UplinkReadiness.recover(conn.assigns.current_scope, mission_id(conn), contact_id) do
       json(conn, %{

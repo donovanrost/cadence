@@ -11,7 +11,7 @@ defmodule Cadence.Reads.PassBooking do
   Both stay `nil` for a pass booked outside a plan.
   """
 
-  alias Cadence.Management.Contacts
+  alias Cadence.Management.ContactPlanning.ContactPlans
   alias Cadence.Reads.RequirementLabels
 
   @spec names(binary(), binary(), map()) :: %{plan: map() | nil, requirement: map() | nil}
@@ -27,7 +27,7 @@ defmodule Cadence.Reads.PassBooking do
   defp plan(org, mission, %{id: id, version: version} = plan) do
     day =
       org
-      |> Contacts.selected_opportunities(mission, id, version)
+      |> ContactPlans.selected_snapshots(mission, id, version)
       |> Enum.map(& &1.starts_at)
       |> Enum.reject(&is_nil/1)
       |> Enum.min(DateTime, fn -> nil end)

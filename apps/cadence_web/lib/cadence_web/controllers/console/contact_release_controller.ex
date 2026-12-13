@@ -13,9 +13,9 @@ defmodule CadenceWeb.Console.ContactReleaseController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Contacts
   alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.GroupRelease
+  alias Cadence.Control.Contacts
   alias CadenceWeb.Console.Problem
 
   @max_groups 50

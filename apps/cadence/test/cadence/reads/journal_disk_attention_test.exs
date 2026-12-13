@@ -6,6 +6,7 @@ defmodule Cadence.Reads.JournalDiskAttentionTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Control.Contacts.{ContactStore, RealizedContact}
+  alias Cadence.Control.Contacts
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime.IngressBackpressureMonitor, as: Monitor
   alias Cadence.Management.Comms.StationRefs
@@ -208,7 +209,7 @@ defmodule Cadence.Reads.JournalDiskAttentionTest do
         paths: []
       })
 
-    {:ok, _} = Cadence.Contacts.persist_realized_contact(@org, contact)
+    {:ok, _} = Contacts.persist_realized_contact(@org, contact)
     {:ok, stored} = ContactStore.fetch_realized(@mission, contact.realized_contact_id)
 
     {:ok, completed} =

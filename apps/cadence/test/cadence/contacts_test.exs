@@ -4,6 +4,7 @@ defmodule Cadence.ContactsTest do
   @moduletag :ingest_journal_matrix
 
   alias Cadence.Control.Contacts.{RealizedContact, ScheduledContact}
+  alias Cadence.Control.Contacts
 
   alias Cadence.Management.Contacts.{
     Path,
@@ -12,6 +13,8 @@ defmodule Cadence.ContactsTest do
     TransportBinding,
     TransportProfile
   }
+
+  alias Cadence.Management.Contacts, as: ManagementContacts
 
   alias Cadence.Data.Runtime
   alias Cadence.Platform.OperationalEvents
@@ -46,7 +49,7 @@ defmodule Cadence.ContactsTest do
       })
 
     assert {:ok, persisted_scheduled_contact} =
-             Cadence.Contacts.persist_scheduled_contact(organization_id, scheduled_contact)
+             Contacts.persist_scheduled_contact(organization_id, scheduled_contact)
 
     assert persisted_scheduled_contact.lifecycle_state == :scheduled
 
@@ -68,7 +71,7 @@ defmodule Cadence.ContactsTest do
            )
 
     assert {:ok, fetched_scheduled_contact} =
-             Cadence.Contacts.fetch_scheduled_contact(
+             Contacts.fetch_scheduled_contact(
                organization_id,
                mission_id,
                scheduled_contact.scheduled_contact_id
@@ -77,12 +80,12 @@ defmodule Cadence.ContactsTest do
     assert fetched_scheduled_contact.provider_contact_ref == "provider-contact-001"
 
     assert [listed_scheduled_contact] =
-             Cadence.Contacts.list_scheduled_contacts(organization_id, mission_id)
+             Contacts.list_scheduled_contacts(organization_id, mission_id)
 
     assert listed_scheduled_contact.scheduled_contact_id == scheduled_contact.scheduled_contact_id
 
     assert {:ok, realized_contact} =
-             Cadence.Contacts.realize_scheduled_contact(
+             Contacts.realize_scheduled_contact(
                organization_id,
                mission_id,
                scheduled_contact.scheduled_contact_id,
@@ -96,7 +99,7 @@ defmodule Cadence.ContactsTest do
     assert realized_contact.clock_mode == :replay
 
     assert {:ok, realized_scheduled_contact} =
-             Cadence.Contacts.fetch_scheduled_contact(
+             Contacts.fetch_scheduled_contact(
                organization_id,
                mission_id,
                scheduled_contact.scheduled_contact_id
@@ -116,7 +119,7 @@ defmodule Cadence.ContactsTest do
              realized_contact.realized_contact_id
 
     assert {:ok, fetched_realized_contact} =
-             Cadence.Contacts.fetch_realized_contact(
+             Contacts.fetch_realized_contact(
                organization_id,
                mission_id,
                realized_contact.realized_contact_id
@@ -140,7 +143,7 @@ defmodule Cadence.ContactsTest do
              scheduled_contact.scheduled_contact_id
 
     assert [listed_realized_contact] =
-             Cadence.Contacts.list_realized_contacts(organization_id, mission_id)
+             Contacts.list_realized_contacts(organization_id, mission_id)
 
     assert listed_realized_contact.realized_contact_id == realized_contact.realized_contact_id
 
@@ -173,19 +176,19 @@ defmodule Cadence.ContactsTest do
       })
 
     assert {:ok, persisted_realized_contact} =
-             Cadence.Contacts.persist_realized_contact(organization_id, realized_contact)
+             Contacts.persist_realized_contact(organization_id, realized_contact)
 
     assert persisted_realized_contact.lifecycle_state == :defined
 
     assert {:ok, _pid} =
-             Cadence.Contacts.start_realized_contact(
+             Contacts.start_realized_contact(
                organization_id,
                mission_id,
                realized_contact.realized_contact_id
              )
 
     assert {:ok, active_realized_contact} =
-             Cadence.Contacts.fetch_realized_contact(
+             Contacts.fetch_realized_contact(
                organization_id,
                mission_id,
                realized_contact.realized_contact_id
@@ -195,14 +198,14 @@ defmodule Cadence.ContactsTest do
     assert active_realized_contact.metadata["started_at"]
 
     assert :ok =
-             Cadence.Contacts.stop_realized_contact(
+             Contacts.stop_realized_contact(
                organization_id,
                mission_id,
                realized_contact.realized_contact_id
              )
 
     assert {:ok, stopped_realized_contact} =
-             Cadence.Contacts.fetch_realized_contact(
+             Contacts.fetch_realized_contact(
                organization_id,
                mission_id,
                realized_contact.realized_contact_id
@@ -217,7 +220,7 @@ defmodule Cadence.ContactsTest do
     mission_id: mission_id
   } do
     assert {:ok, %ProviderProfile{} = provider_profile} =
-             Cadence.Contacts.persist_provider_profile(
+             ManagementContacts.persist_provider_profile(
                organization_id,
                ProviderProfile.new(%{
                  provider_profile_id: "tcp-downlink-profile",
@@ -234,7 +237,7 @@ defmodule Cadence.ContactsTest do
              )
 
     assert {:ok, %TransportProfile{} = transport_profile} =
-             Cadence.Contacts.persist_transport_profile(
+             ManagementContacts.persist_transport_profile(
                organization_id,
                TransportProfile.new(%{
                  transport_profile_id: "uplink-gateway-profile",
@@ -246,7 +249,7 @@ defmodule Cadence.ContactsTest do
              )
 
     assert {:ok, %PathTemplate{}} =
-             Cadence.Contacts.persist_path_template(
+             ManagementContacts.persist_path_template(
                organization_id,
                PathTemplate.new(%{
                  path_template_id: "uplink-template-alpha",
@@ -260,7 +263,7 @@ defmodule Cadence.ContactsTest do
              )
 
     assert {:ok, %PathTemplate{}} =
-             Cadence.Contacts.persist_path_template(
+             ManagementContacts.persist_path_template(
                organization_id,
                PathTemplate.new(%{
                  path_template_id: "downlink-template-alpha",
@@ -286,10 +289,10 @@ defmodule Cadence.ContactsTest do
       })
 
     assert {:ok, _scheduled_contact} =
-             Cadence.Contacts.persist_scheduled_contact(organization_id, scheduled_contact)
+             Contacts.persist_scheduled_contact(organization_id, scheduled_contact)
 
     assert {:ok, realized_contact} =
-             Cadence.Contacts.realize_scheduled_contact(
+             Contacts.realize_scheduled_contact(
                organization_id,
                mission_id,
                scheduled_contact.scheduled_contact_id,
@@ -326,7 +329,7 @@ defmodule Cadence.ContactsTest do
     assert [%{provider_binding_id: "tcp-downlink-profile"}] = path_snapshot.provider_runtimes
 
     assert :ok =
-             Cadence.Contacts.stop_realized_contact(
+             Contacts.stop_realized_contact(
                organization_id,
                mission_id,
                realized_contact.realized_contact_id
@@ -338,7 +341,7 @@ defmodule Cadence.ContactsTest do
     mission_id: mission_id
   } do
     assert {:ok, %ProviderProfile{} = provider_profile_v1} =
-             Cadence.Contacts.persist_provider_profile(
+             ManagementContacts.persist_provider_profile(
                organization_id,
                ProviderProfile.new(%{
                  provider_profile_id: "tcp-downlink-versioned",
@@ -355,7 +358,7 @@ defmodule Cadence.ContactsTest do
              )
 
     assert {:ok, %TransportProfile{} = transport_profile_v1} =
-             Cadence.Contacts.persist_transport_profile(
+             ManagementContacts.persist_transport_profile(
                organization_id,
                TransportProfile.new(%{
                  transport_profile_id: "uplink-gateway-versioned",
@@ -367,7 +370,7 @@ defmodule Cadence.ContactsTest do
              )
 
     assert {:ok, %PathTemplate{}} =
-             Cadence.Contacts.persist_path_template(
+             ManagementContacts.persist_path_template(
                organization_id,
                PathTemplate.new(%{
                  path_template_id: "uplink-template-versioned",
@@ -381,7 +384,7 @@ defmodule Cadence.ContactsTest do
              )
 
     assert {:ok, %PathTemplate{} = _path_template_v1} =
-             Cadence.Contacts.persist_path_template(
+             ManagementContacts.persist_path_template(
                organization_id,
                PathTemplate.new(%{
                  path_template_id: "downlink-template-versioned",
@@ -397,7 +400,7 @@ defmodule Cadence.ContactsTest do
     starts_at = DateTime.from_unix!(1_700_042_500, :second)
 
     assert {:ok, %ScheduledContact{} = persisted_scheduled_contact} =
-             Cadence.Contacts.persist_scheduled_contact(
+             Contacts.persist_scheduled_contact(
                organization_id,
                ScheduledContact.new(%{
                  scheduled_contact_id: contact_id(mission_id, "templated-contact-versioned"),
@@ -415,7 +418,7 @@ defmodule Cadence.ContactsTest do
            ]
 
     assert {:ok, %ProviderProfile{} = provider_profile_v2} =
-             Cadence.Contacts.version_provider_profile(
+             ManagementContacts.version_provider_profile(
                organization_id,
                mission_id,
                "tcp-downlink-versioned",
@@ -433,7 +436,7 @@ defmodule Cadence.ContactsTest do
     assert provider_profile_v2.version == 2
 
     assert {:ok, %PathTemplate{} = path_template_v2} =
-             Cadence.Contacts.version_path_template(
+             ManagementContacts.version_path_template(
                organization_id,
                mission_id,
                "downlink-template-versioned",
@@ -447,7 +450,7 @@ defmodule Cadence.ContactsTest do
            ]
 
     assert {:ok, realized_contact} =
-             Cadence.Contacts.realize_scheduled_contact(
+             Contacts.realize_scheduled_contact(
                organization_id,
                mission_id,
                persisted_scheduled_contact.scheduled_contact_id,
@@ -468,7 +471,7 @@ defmodule Cadence.ContactsTest do
     assert provider_binding.metadata["provider_profile_version"] == 1
 
     assert :ok =
-             Cadence.Contacts.stop_realized_contact(
+             Contacts.stop_realized_contact(
                organization_id,
                mission_id,
                realized_contact.realized_contact_id
@@ -490,10 +493,10 @@ defmodule Cadence.ContactsTest do
       })
 
     assert {:ok, _scheduled_contact} =
-             Cadence.Contacts.persist_scheduled_contact(organization_id, scheduled_contact)
+             Contacts.persist_scheduled_contact(organization_id, scheduled_contact)
 
     assert {:ok, canceled_scheduled_contact} =
-             Cadence.Contacts.cancel_scheduled_contact(
+             Contacts.cancel_scheduled_contact(
                organization_id,
                mission_id,
                scheduled_contact.scheduled_contact_id,
@@ -505,7 +508,7 @@ defmodule Cadence.ContactsTest do
     assert canceled_scheduled_contact.metadata["reason"] == "weather"
 
     [contact_action] =
-      Cadence.Contacts.list_contact_actions(
+      Contacts.list_contact_actions(
         organization_id,
         mission_id,
         scheduled_contact_id: scheduled_contact.scheduled_contact_id
@@ -541,7 +544,7 @@ defmodule Cadence.ContactsTest do
              scheduled_contact.scheduled_contact_id
 
     assert {:error, :scheduled_contact_canceled} =
-             Cadence.Contacts.realize_scheduled_contact(
+             Contacts.realize_scheduled_contact(
                organization_id,
                mission_id,
                scheduled_contact.scheduled_contact_id,
@@ -566,10 +569,10 @@ defmodule Cadence.ContactsTest do
       })
 
     assert {:ok, _scheduled_contact} =
-             Cadence.Contacts.persist_scheduled_contact(organization_id, scheduled_contact)
+             Contacts.persist_scheduled_contact(organization_id, scheduled_contact)
 
     assert {:ok, realized_contact} =
-             Cadence.Contacts.realize_scheduled_contact(
+             Contacts.realize_scheduled_contact(
                organization_id,
                mission_id,
                scheduled_contact.scheduled_contact_id,
@@ -578,7 +581,7 @@ defmodule Cadence.ContactsTest do
              )
 
     assert {:ok, stopped_realized_contact} =
-             Cadence.Contacts.end_realized_contact_early(
+             Contacts.end_realized_contact_early(
                organization_id,
                mission_id,
                realized_contact.realized_contact_id,
@@ -590,7 +593,7 @@ defmodule Cadence.ContactsTest do
     assert stopped_realized_contact.metadata["reason"] == "operator stop"
 
     assert {:ok, canceled_scheduled_contact} =
-             Cadence.Contacts.fetch_scheduled_contact(
+             Contacts.fetch_scheduled_contact(
                organization_id,
                mission_id,
                scheduled_contact.scheduled_contact_id
@@ -601,7 +604,7 @@ defmodule Cadence.ContactsTest do
     assert canceled_scheduled_contact.metadata["reason"] == "operator stop"
 
     [contact_action] =
-      Cadence.Contacts.list_contact_actions(
+      Contacts.list_contact_actions(
         organization_id,
         mission_id,
         realized_contact_id: realized_contact.realized_contact_id
@@ -657,10 +660,10 @@ defmodule Cadence.ContactsTest do
       })
 
     assert {:ok, _scheduled_contact} =
-             Cadence.Contacts.persist_scheduled_contact(organization_id, scheduled_contact)
+             Contacts.persist_scheduled_contact(organization_id, scheduled_contact)
 
     assert {:ok, realized_contact} =
-             Cadence.Contacts.realize_scheduled_contact(
+             Contacts.realize_scheduled_contact(
                organization_id,
                mission_id,
                scheduled_contact.scheduled_contact_id,
@@ -669,7 +672,7 @@ defmodule Cadence.ContactsTest do
              )
 
     assert {:ok, canceled_scheduled_contact} =
-             Cadence.Contacts.cancel_scheduled_contact(
+             Contacts.cancel_scheduled_contact(
                organization_id,
                mission_id,
                scheduled_contact.scheduled_contact_id,
@@ -681,7 +684,7 @@ defmodule Cadence.ContactsTest do
     assert canceled_scheduled_contact.metadata["reason"] == "provider abort"
 
     assert {:ok, stopped_realized_contact} =
-             Cadence.Contacts.fetch_realized_contact(
+             Contacts.fetch_realized_contact(
                organization_id,
                mission_id,
                realized_contact.realized_contact_id
@@ -692,7 +695,7 @@ defmodule Cadence.ContactsTest do
     assert stopped_realized_contact.metadata["reason"] == "provider abort"
 
     [contact_action] =
-      Cadence.Contacts.list_contact_actions(
+      Contacts.list_contact_actions(
         organization_id,
         mission_id,
         scheduled_contact_id: scheduled_contact.scheduled_contact_id

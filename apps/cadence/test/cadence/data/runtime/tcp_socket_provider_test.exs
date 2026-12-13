@@ -5,6 +5,7 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
   import ExUnit.CaptureLog
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
+  alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.Data.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
@@ -169,13 +170,13 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
       })
 
     assert {:ok, _persisted_realized_contact} =
-             Cadence.Contacts.persist_realized_contact(organization_id, realized_contact)
+             Contacts.persist_realized_contact(organization_id, realized_contact)
 
     [frame_one, frame_two] = build_tm_space_packet_frames(42, 4, <<0, 21>>, frame_size)
     captured_bytes = byte_size(frame_one <> frame_two)
 
     assert {:ok, _pid} =
-             Cadence.Contacts.start_realized_contact(
+             Contacts.start_realized_contact(
                organization_id,
                mission_id,
                realized_contact.realized_contact_id
@@ -521,10 +522,10 @@ defmodule Cadence.Data.Runtime.TCPSocketProviderTest do
       })
 
     assert {:ok, _persisted_realized_contact} =
-             Cadence.Contacts.persist_realized_contact(organization_id, realized_contact)
+             Contacts.persist_realized_contact(organization_id, realized_contact)
 
     assert {:ok, _pid} =
-             Cadence.Contacts.start_realized_contact(
+             Contacts.start_realized_contact(
                organization_id,
                mission_id,
                realized_contact.realized_contact_id

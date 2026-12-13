@@ -11,8 +11,8 @@ defmodule Cadence.Control.Contacts.ContactStartTest do
   @moduletag :ingest_journal_matrix
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Contacts
   alias Cadence.Control.Contacts.{ContactStore, ListenerOverlap, Scheduler}
+  alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.ScheduledContact
   alias Cadence.Data.Runtime
   alias Cadence.Management.Applications.TelemetryDecomFixtures

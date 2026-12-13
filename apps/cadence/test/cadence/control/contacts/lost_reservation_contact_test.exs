@@ -11,7 +11,7 @@ defmodule Cadence.Control.Contacts.LostReservationContactTest do
 
   import Ecto.Query
 
-  alias Cadence.Contacts
+  alias Cadence.Control.Contacts
   alias Cadence.Data.Runtime
 
   alias Cadence.Control.Contacts.{

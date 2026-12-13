@@ -6,6 +6,7 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
   alias Cadence.Control.Commanding.Release
 
   alias Cadence.Control.Commanding
+  alias Cadence.Control.Contacts
   alias Cadence.Data.Runtime
   alias Cadence.Management.Catalog
   alias Cadence.Management.Spacecraft.SpacecraftStore
@@ -327,10 +328,10 @@ defmodule CadenceSimulator.COP1.LoopbackIntegrationTest do
       })
 
     assert {:ok, _persisted_realized_contact} =
-             Cadence.Contacts.persist_realized_contact(@organization_id, realized_contact)
+             Contacts.persist_realized_contact(@organization_id, realized_contact)
 
     assert {:ok, _pid} =
-             Cadence.Contacts.start_realized_contact(
+             Contacts.start_realized_contact(
                @organization_id,
                @mission_id,
                realized_contact.realized_contact_id

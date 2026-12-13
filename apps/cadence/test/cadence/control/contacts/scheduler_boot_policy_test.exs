@@ -3,6 +3,7 @@ defmodule Cadence.Control.Contacts.SchedulerBootPolicyTest do
 
   @moduletag :runtime
 
+  alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.ScheduledContact
   alias Cadence.Control.Contacts.Scheduler
   alias Cadence.Control.MissionRuntime
@@ -71,7 +72,7 @@ defmodule Cadence.Control.Contacts.SchedulerBootPolicyTest do
       })
 
     assert {:ok, _scheduled_contact} =
-             Cadence.Contacts.persist_scheduled_contact(scheduled_contact)
+             Contacts.persist_scheduled_contact(scheduled_contact)
 
     Scheduler.notify_contact_changed(scheduler, mission_id)
 
