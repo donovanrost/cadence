@@ -205,7 +205,7 @@ modules.
 
 Every capability family exposes a platform-visible descriptor:
 
-- [`Cadence.Capabilities.Descriptor`](../../apps/cadence/lib/cadence/capabilities/descriptor.ex)
+- [`Cadence.Capability.Descriptor`](../../apps/cadence/lib/cadence/capabilities/descriptor.ex)
 
 A descriptor tells the runtime:
 

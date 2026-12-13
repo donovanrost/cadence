@@ -1,9 +1,9 @@
-defmodule Cadence.ApplicationDispatch.BindingSet do
+defmodule Cadence.Capability.Dispatch.BindingSet do
   @moduledoc """
   Versioned collection of application dispatch rules.
   """
 
-  alias Cadence.ApplicationDispatch.{
+  alias Cadence.Capability.Dispatch.{
     BindingRule,
     CapabilityConfig,
     CapabilityInstance,

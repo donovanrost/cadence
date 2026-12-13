@@ -7,7 +7,7 @@ defmodule Cadence.Dashboards.DataLinkResolverFixtures do
 
   alias Cadence.Comms.TransportStore
 
-  alias Cadence.ApplicationDispatch.{
+  alias Cadence.Capability.Dispatch.{
     BindingRule,
     BindingSet,
     CapabilityConfig,

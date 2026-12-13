@@ -17,7 +17,7 @@ defmodule Cadence.Reads.C1Names470Test do
     UserRow
   }
 
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Control.ActivationRequests.Rows
   alias Cadence.Management.{Activations, SettingsHistory}
   alias Cadence.Platform.Auth.{Scope, SettingsAccess}

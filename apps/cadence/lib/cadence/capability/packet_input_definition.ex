@@ -1,4 +1,4 @@
-defmodule Cadence.Applications.PacketInputDefinition do
+defmodule Cadence.Capability.PacketInputDefinition do
   @moduledoc """
   Versioned declaration of packet-model resources accepted by one capability.
 

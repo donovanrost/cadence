@@ -4,8 +4,8 @@ defmodule CadenceWeb.Console.SpacecraftAppAPITest do
 
   import Ecto.Query
 
-  alias Cadence.ApplicationDispatch.BindingSet
   alias Cadence.Applications.TelemetryDecom
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.ConfigurationReviews
   alias Cadence.Management.Activations
   alias Cadence.Platform.Auth.Scope

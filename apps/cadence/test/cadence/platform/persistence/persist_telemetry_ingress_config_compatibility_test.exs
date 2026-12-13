@@ -1,7 +1,7 @@
 defmodule Cadence.Platform.Persistence.PersistTelemetryIngressConfigCompatibilityTest do
   use Cadence.ConfigCase, async: false
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Governance.BindingSetRow
   alias Cadence.Ingress.RawEvidence
   alias Cadence.Telemetry.PacketDefinition

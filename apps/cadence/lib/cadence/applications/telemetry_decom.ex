@@ -27,8 +27,8 @@ defmodule Cadence.Applications.TelemetryDecom do
 
   alias Cadence.Applications.SpacecraftConfiguration.Drafts, as: ConfigurationDrafts
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet, CapabilityInstance}
   alias Cadence.Applications.{MissionBindingComposer, MissionBindingContribution}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
 
   alias Cadence.Applications.{
     ApplicationDefinition,
@@ -41,9 +41,9 @@ defmodule Cadence.Applications.TelemetryDecom do
   alias Cadence.Applications.SpacecraftConfiguration.TelemetryDecomProjection
   alias Cadence.Applications.TelemetryDecom.APIDSelection
   alias Cadence.Applications.TelemetryDecom.Config
+  alias Cadence.Capability.Dispatch.TelemetryBinding
   alias Cadence.Catalog
   alias Cadence.Catalog.Revision
-  alias Cadence.Catalog.TelemetryBinding
   alias Cadence.MissionModels.{SystemSelection, TelemetryProjection}
   alias Cadence.Platform.Missions
   alias Cadence.SourceEndpoints

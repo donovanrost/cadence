@@ -1,10 +1,10 @@
-defmodule Cadence.ApplicationDispatch.CapabilityInstance do
+defmodule Cadence.Capability.Dispatch.CapabilityInstance do
   @moduledoc """
   Governed capability instance referenced by selector bindings.
   """
 
-  alias Cadence.ApplicationDispatch.CapabilityConfig
   alias Cadence.Boundary.Ids
+  alias Cadence.Capability.Dispatch.CapabilityConfig
   alias Cadence.Telemetry.PacketDefinition
 
   @type target_scope :: :mission | :source_endpoint

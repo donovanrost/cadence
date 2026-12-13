@@ -3,7 +3,7 @@ defmodule Cadence.Ops.PointCatalogTest do
 
   @moduletag :runtime
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Ops.PointCatalog
   alias Cadence.Telemetry.PacketDefinition
 

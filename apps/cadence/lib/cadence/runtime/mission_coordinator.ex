@@ -9,7 +9,7 @@ defmodule Cadence.Runtime.MissionCoordinator do
 
   require Logger
 
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Ingress.RawEvidence
   alias Cadence.Runtime.Cluster
   alias Cadence.Runtime.GenerationApplied

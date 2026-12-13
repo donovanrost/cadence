@@ -9,7 +9,7 @@ defmodule Cadence.Dashboards.Sources.ConstellationHealthAlarmsTest do
 
   import Cadence.Dashboards.Sources.OperationalObservablesFixtures, only: [source_request: 0]
 
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Dashboards.Sources.OperationalObservables.ConstellationHealth
   alias Cadence.MonitoringPlanFixtures
   alias Cadence.Spacecraft

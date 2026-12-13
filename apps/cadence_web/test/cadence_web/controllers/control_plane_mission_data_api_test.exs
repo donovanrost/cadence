@@ -6,7 +6,7 @@ defmodule CadenceWeb.ControlPlaneMissionDataApiTest do
 
   import CadenceWeb.MissionReadModelFixtures
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet, CapabilityInstance}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.Platform.Jobs

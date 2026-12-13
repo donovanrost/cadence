@@ -1,10 +1,10 @@
 defmodule Cadence.Capabilities.CFDPReceiveTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Capabilities.Definitions.CFDPReceive, as: CFDPReceiveDefinition
   alias Cadence.Capabilities.ExecutionContext
   alias Cadence.Capabilities.ManagedApplications.CFDPReceive
-  alias Cadence.Capabilities.ValidationContext
+  alias Cadence.Capability.Definitions.CFDPReceive, as: CFDPReceiveDefinition
+  alias Cadence.Capability.ValidationContext
   alias Cadence.Protocol.PacketRecord
   alias CCSDS.CFDP.Codec
   alias CCSDS.CFDP.Directive.Metadata

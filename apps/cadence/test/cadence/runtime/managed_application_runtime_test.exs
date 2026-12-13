@@ -3,7 +3,7 @@ defmodule Cadence.Runtime.ManagedApplicationRuntimeTest do
 
   import Ecto.Query
 
-  alias Cadence.ApplicationDispatch.{
+  alias Cadence.Capability.Dispatch.{
     BindingRule,
     BindingSet,
     CapabilityConfig,

@@ -1,4 +1,4 @@
-defmodule Cadence.Capabilities.TransportExtensions.UplinkGateway.Configuration do
+defmodule Cadence.Capability.TransportExtensions.UplinkGateway.Configuration do
   @moduledoc false
 
   @default_transport_profile :tc

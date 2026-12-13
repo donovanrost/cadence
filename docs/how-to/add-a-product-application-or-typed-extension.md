@@ -71,7 +71,7 @@ Current owning registries include:
 
 | Extension | Owning registry |
 | --- | --- |
-| Runtime capability | `Cadence.Capabilities.DefinitionRegistry` |
+| Runtime capability | `Cadence.Capability.DefinitionRegistry` |
 | Transport kind | `Cadence.Comms.TransportKind` |
 | Provider connector | `Cadence.Contacts.ProviderClients.Registry` |
 | Catalog importer | `Cadence.Catalog.Registry` |

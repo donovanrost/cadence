@@ -1,8 +1,8 @@
-defmodule Cadence.Applications.PacketInputDefinitionTest do
+defmodule Cadence.Capability.PacketInputDefinitionTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Applications.PacketInputDefinition
-  alias Cadence.Capabilities.Definitions.DefinitionBoundTelemetry
+  alias Cadence.Capability.Definitions.DefinitionBoundTelemetry
+  alias Cadence.Capability.PacketInputDefinition
 
   test "declares a bounded, isolated compatible-field input for Telemetry Decom" do
     descriptor = DefinitionBoundTelemetry.descriptor()

@@ -2,7 +2,7 @@ defmodule Cadence.SemanticObservationsTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Alarms.{EpisodeEventRow, EpisodeRow}
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.{Compiler, Layer}
   alias Cadence.Ingress.RawEvidence
   alias Cadence.Platform.Persistence.JsonDocument

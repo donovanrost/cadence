@@ -1,9 +1,9 @@
-defmodule Cadence.Capabilities.ValidationContext do
+defmodule Cadence.Capability.ValidationContext do
   @moduledoc """
   Validation context passed into capability-family configuration checks.
   """
 
-  alias Cadence.Capabilities.Descriptor
+  alias Cadence.Capability.Descriptor
 
   @type t :: %__MODULE__{
           mission_id: binary(),

@@ -1,7 +1,7 @@
 defmodule Cadence.Runtime.BindingSetIndexTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet, CapabilityInstance}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
   alias Cadence.Platform.ContentHash
   alias Cadence.Runtime.{BindingSetIndex, PartitionKey}
 

@@ -1,7 +1,7 @@
 defmodule Cadence.TestSupport.SemanticRuntimeFixture do
   @moduledoc "A small compiled mission model (input parameter and a delta algorithm) for semantic runtime tests."
 
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.{Compiler, Declaration, Layer}
   alias Cadence.Runtime.MissionRuntimeSpec
   alias Cadence.SemanticRuntime.Update

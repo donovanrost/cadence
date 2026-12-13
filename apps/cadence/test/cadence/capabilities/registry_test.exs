@@ -1,7 +1,8 @@
 defmodule Cadence.Capabilities.RegistryTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Capabilities.{Descriptor, Registry}
+  alias Cadence.Capabilities.Registry
+  alias Cadence.Capability.Descriptor
   alias Cadence.Telemetry.Handlers.DefinitionBoundTelemetryHandler
 
   test "exposes descriptors for registered first-party capability families" do

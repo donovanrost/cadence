@@ -8,7 +8,7 @@ defmodule Cadence.Runtime.ReplaySession do
   implementation details.
   """
 
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Ingress.RawEvidence
 
   alias Cadence.Runtime.{

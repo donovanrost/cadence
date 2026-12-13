@@ -7,7 +7,7 @@ defmodule Cadence.Reads.PointLimitStateTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.MonitoringPlanFixtures, as: Fixtures
   alias Cadence.Reads.PointLimitState
   alias Cadence.SemanticObservations

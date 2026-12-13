@@ -1,7 +1,7 @@
-defmodule Cadence.Capabilities.Definitions.HeartbeatMonitor do
+defmodule Cadence.Capability.Definitions.HeartbeatMonitor do
   @moduledoc false
 
-  alias Cadence.Capabilities.{Descriptor, ValidationContext}
+  alias Cadence.Capability.{Descriptor, ValidationContext}
 
   @spec descriptor() :: Descriptor.t()
   def descriptor do

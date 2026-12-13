@@ -1,7 +1,7 @@
 defmodule Cadence.Runtime.MissionRuntimeSpecTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Runtime.MissionRuntimeSpec
   alias Cadence.Runtime.PartitionKey
   alias Cadence.Runtime.SourceRuntimeBases

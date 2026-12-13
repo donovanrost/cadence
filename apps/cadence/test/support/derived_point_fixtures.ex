@@ -8,7 +8,7 @@ defmodule Cadence.DerivedPointFixtures do
   applied). For DataCase tests of the reads that ask the operator point catalog.
   """
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Catalog.MissionModel.{Declaration, Expression, Layer, Reference}
   alias Cadence.MissionModels
   alias Cadence.Runtime.MissionRuntimeSpec

@@ -1,6 +1,6 @@
 defmodule Cadence.Governance.ScopedSettingsTest do
   use Cadence.DataCase, async: false
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.{Activations, PassReviewSettingsSection}
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}

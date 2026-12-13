@@ -1,6 +1,6 @@
 defmodule Cadence.OTPClusterSpike.Runtime do
   @moduledoc false
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Runtime.{MissionRuntime, MissionRuntimeSpec, ProcessNamespace}
 
   def namespace do

@@ -11,8 +11,8 @@ defmodule Cadence.Runtime.ManagedActionRequestReplayIdsTest do
   import ExUnit.CaptureLog
 
   alias Cadence.ActionRequests.ScheduleTimer
-  alias Cadence.ApplicationDispatch.CapabilityInstance
   alias Cadence.Capabilities.{ExecutionContext, ExecutionResult}
+  alias Cadence.Capability.Dispatch.CapabilityInstance
   alias Cadence.Platform.ReplayId
   alias Cadence.Protocol.PacketRecord
   alias Cadence.Runtime.{ManagedRecords, PartitionKey, PartitionStreamKeys, Persistence}

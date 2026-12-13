@@ -6,7 +6,7 @@ defmodule Cadence.FlightEventHookTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Alarms.EpisodeRow
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.{Compiler, Layer, RuntimePlan}
   alias Cadence.Ingress.RawEvidence
   alias Cadence.Runtime.{MissionRuntimeSpec, Persistence}

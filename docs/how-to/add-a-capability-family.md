@@ -64,7 +64,7 @@ registry.
 
 ### `descriptor/0`
 
-Return a [`Cadence.Capabilities.Descriptor`](../../apps/cadence/lib/cadence/capabilities/descriptor.ex)
+Return a [`Cadence.Capability.Descriptor`](../../apps/cadence/lib/cadence/capabilities/descriptor.ex)
 that correctly declares:
 
 - `family_key`
@@ -84,7 +84,7 @@ metadata.
 ### `validate_config/2`
 
 This is called with a
-[`Cadence.Capabilities.ValidationContext`](../../apps/cadence/lib/cadence/capabilities/validation_context.ex).
+[`Cadence.Capability.ValidationContext`](../../apps/cadence/lib/cadence/capabilities/validation_context.ex).
 
 Use it to reject invalid or scope-incompatible configuration before runtime
 activation.

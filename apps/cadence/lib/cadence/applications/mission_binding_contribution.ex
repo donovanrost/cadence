@@ -1,7 +1,7 @@
 defmodule Cadence.Applications.MissionBindingContribution do
   @moduledoc "Typed runtime contribution from installed application packet bindings."
 
-  alias Cadence.ApplicationDispatch.{BindingRule, CapabilityInstance}
+  alias Cadence.Capability.Dispatch.{BindingRule, CapabilityInstance}
 
   @type t :: %__MODULE__{
           contribution_id: binary(),

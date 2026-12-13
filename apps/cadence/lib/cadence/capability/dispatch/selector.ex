@@ -1,9 +1,9 @@
-defmodule Cadence.ApplicationDispatch.Selector do
+defmodule Cadence.Capability.Dispatch.Selector do
   @moduledoc """
   First-class selector schema composed of scope and protocol-stage selectors.
   """
 
-  alias Cadence.ApplicationDispatch.{SelectorMatch, SelectorScope}
+  alias Cadence.Capability.Dispatch.{SelectorMatch, SelectorScope}
 
   @type t :: %__MODULE__{
           scope: SelectorScope.t(),

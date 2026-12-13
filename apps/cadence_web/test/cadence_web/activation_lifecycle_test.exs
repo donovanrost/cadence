@@ -8,8 +8,8 @@ defmodule CadenceWeb.ActivationLifecycleTest do
 
   import Ecto.Query
 
-  alias Cadence.ApplicationDispatch.BindingSet
   alias Cadence.Boundary.Ids
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.ConfigurationReviews
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations

@@ -13,15 +13,11 @@ defmodule Cadence.Runtime.PartitionOwner do
   alias Cadence.Runtime.Cluster
   alias Cadence.Runtime.PartitionOwner.SemanticSnapshots
 
-  alias Cadence.ApplicationDispatch.{
-    BindingSet,
-    CapabilityInstance,
-    DispatchDecision,
-    Dispatcher,
-    WorkItem
-  }
+  alias Cadence.ApplicationDispatch.{DispatchDecision, Dispatcher, WorkItem}
+  alias Cadence.Capability.Dispatch.{BindingSet, CapabilityInstance}
 
-  alias Cadence.Capabilities.{Descriptor, ExecutionResult}
+  alias Cadence.Capabilities.ExecutionResult
+  alias Cadence.Capability.Descriptor
   alias Cadence.Ingress.RawEvidence
 
   alias Cadence.Protocol.{

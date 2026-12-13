@@ -1,7 +1,7 @@
 defmodule Cadence.GovernanceTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.ApplicationDispatch.{
+  alias Cadence.Capability.Dispatch.{
     BindingRule,
     BindingSet,
     CapabilityConfig,

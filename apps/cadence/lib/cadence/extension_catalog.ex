@@ -6,7 +6,7 @@ defmodule Cadence.ExtensionCatalog do
 
   alias Cadence.Applications.ApplicationDefinition
   alias Cadence.Applications.Registry, as: ApplicationRegistry
-  alias Cadence.Capabilities.{DefinitionRegistry, Descriptor}
+  alias Cadence.Capability.{DefinitionRegistry, Descriptor}
   alias Cadence.Catalog.ImporterDescriptor
   alias Cadence.Catalog.Registry, as: CatalogImporterRegistry
   alias Cadence.Comms.TransportKind

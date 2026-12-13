@@ -12,7 +12,7 @@ defmodule Cadence.Governance.BindingSetStorageTest do
 
   import Ecto.Query
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet, CapabilityInstance}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
   alias Cadence.Governance
   alias Cadence.Governance.{BindingSetRow, CapabilityInstanceRow}
   alias Cadence.Governance.Persistence, as: GovernancePersistence
@@ -294,7 +294,7 @@ defmodule Cadence.Governance.BindingSetStorageTest do
   end
 
   describe "the runtime's read of a membership version (#450)" do
-    alias Cadence.ApplicationDispatch.BindingSetMembership
+    alias Cadence.Capability.Dispatch.BindingSetMembership
 
     defp runtime_read(id \\ "fleet", version \\ 1) do
       {:ok, full} = Governance.fetch_binding_set(@org, @mission, id, version)

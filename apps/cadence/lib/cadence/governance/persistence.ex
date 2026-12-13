@@ -3,7 +3,7 @@ defmodule Cadence.Governance.Persistence do
 
   alias Ecto.Changeset
 
-  alias Cadence.ApplicationDispatch.{
+  alias Cadence.Capability.Dispatch.{
     BindingRule,
     BindingSet,
     CapabilityConfig,

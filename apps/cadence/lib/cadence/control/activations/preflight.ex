@@ -4,7 +4,7 @@ defmodule Cadence.Control.Activations.Preflight do
   approval runs before it records (director 11-17): one list (`checks/0`), so the two can't drift.
   """
   alias Cadence.Activations.SpacecraftConfiguration, as: ConfigurationActivation
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Control.MissionModelPromotion
   alias Cadence.Governance
   alias Cadence.Governance.ActivationPolicy

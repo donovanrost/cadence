@@ -8,7 +8,7 @@ defmodule Cadence.ReplayTest do
   alias Cadence.ReplayDiff
   use Cadence.DataCase, async: false
 
-  alias Cadence.ApplicationDispatch.{
+  alias Cadence.Capability.Dispatch.{
     BindingRule,
     BindingSet,
     CapabilityConfig,

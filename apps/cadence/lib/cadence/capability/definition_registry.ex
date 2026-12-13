@@ -1,4 +1,4 @@
-defmodule Cadence.Capabilities.DefinitionRegistry do
+defmodule Cadence.Capability.DefinitionRegistry do
   @moduledoc """
   Registry of plane-neutral capability definitions used to validate governed
   configuration before runtime activation.
@@ -7,10 +7,10 @@ defmodule Cadence.Capabilities.DefinitionRegistry do
   executable runtime handler modules.
   """
 
-  alias Cadence.ApplicationDispatch.{BindingRule, CapabilityInstance}
-  alias Cadence.Capabilities.{Descriptor, ValidationContext}
+  alias Cadence.Capability.{Descriptor, ValidationContext}
+  alias Cadence.Capability.Dispatch.{BindingRule, CapabilityInstance}
 
-  alias Cadence.Capabilities.Definitions.{
+  alias Cadence.Capability.Definitions.{
     CFDPReceive,
     DefinitionBoundTelemetry,
     HeartbeatMonitor,

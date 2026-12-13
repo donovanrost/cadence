@@ -10,9 +10,9 @@ defmodule Cadence.Governance do
   alias Ecto.Changeset
   alias Ecto.Multi
 
-  alias Cadence.ApplicationDispatch.BindingSetMembership, as: Membership
+  alias Cadence.Capability.Dispatch.BindingSetMembership, as: Membership
 
-  alias Cadence.ApplicationDispatch.{
+  alias Cadence.Capability.Dispatch.{
     BindingRule,
     BindingSet,
     CapabilityConfig,
@@ -20,7 +20,7 @@ defmodule Cadence.Governance do
     Selector
   }
 
-  alias Cadence.Capabilities.{DefinitionRegistry, ValidationContext}
+  alias Cadence.Capability.{DefinitionRegistry, ValidationContext}
   alias Cadence.DerivedTelemetry.Definition, as: DerivedTelemetryDefinition
 
   alias Cadence.Governance.{

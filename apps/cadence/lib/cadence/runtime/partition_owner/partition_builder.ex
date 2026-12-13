@@ -1,8 +1,9 @@
 defmodule Cadence.Runtime.PartitionOwner.PartitionBuilder do
   @moduledoc false
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet, CapabilityInstance}
-  alias Cadence.Capabilities.{Descriptor, ExecutionContext, ExecutionResult}
+  alias Cadence.Capabilities.{ExecutionContext, ExecutionResult}
+  alias Cadence.Capability.Descriptor
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
 
   alias Cadence.Runtime.{
     ActionExecutor,

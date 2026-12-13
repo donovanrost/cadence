@@ -3,7 +3,7 @@ defmodule Cadence.Runtime.ProviderIngressObservabilityIntegrationTest do
 
   @moduletag :integration
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Ingress.RawEvidence
 
   alias Cadence.Runtime.{

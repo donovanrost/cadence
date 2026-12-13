@@ -4,10 +4,7 @@ defmodule Cadence.Reads.MissionEventsTest do
   alias Cadence.Activations.BindingSetActivationRow
   alias Cadence.Platform.Missions
 
-  alias Cadence.ApplicationDispatch.{
-    BindingRule,
-    BindingSet
-  }
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
 
   alias Cadence.Contacts.{CombinedDownlinkRecord, DownlinkDiagnostic}
   alias Cadence.MissionEvents.Entry

@@ -6,7 +6,7 @@ defmodule Cadence.Control.MissionRuntimeReconcilerTest do
   alias Cadence.Activations
   alias Cadence.Activations.ActiveBindingSetRow
   alias Cadence.Alarms.{EpisodeEventRow, EpisodeRow}
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.Control.{MissionModelPromotion, MissionRuntimeReconciler, MissionRuntimeStatus}
   alias Cadence.MissionModels

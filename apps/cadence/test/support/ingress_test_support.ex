@@ -5,7 +5,7 @@ defmodule Cadence.IngressTestSupport do
   # activation decides the dispatch), and optionally persist the result.
 
   alias Cadence.ActivationFixtures
-  alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Control.Ingress, as: ControlIngress
   alias Cadence.Governance
   alias Cadence.Ingress.RawEvidence

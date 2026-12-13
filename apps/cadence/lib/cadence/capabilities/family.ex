@@ -3,7 +3,7 @@ defmodule Cadence.Capabilities.Family do
   Behaviour implemented by registered first-party capability families.
   """
 
-  alias Cadence.Capabilities.{Descriptor, ValidationContext}
+  alias Cadence.Capability.{Descriptor, ValidationContext}
 
   @callback descriptor() :: Descriptor.t()
   @callback validate_config(term(), ValidationContext.t()) :: :ok | {:error, term()}

@@ -15,7 +15,7 @@ defmodule Cadence.Runtime.PartitionTripSupervisionTest do
 
   import ExUnit.CaptureLog
 
-  alias Cadence.ApplicationDispatch.{BindingRule, BindingSet, CapabilityInstance}
+  alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
   alias Cadence.Catalog.MissionModel.Expression
   alias Cadence.Ingress.RawEvidence
   alias Cadence.MissionModelFixtures
