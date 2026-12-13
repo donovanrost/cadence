@@ -1,6 +1,7 @@
 defmodule Cadence.Control.Contacts.BookingResolutionsTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.AttentionActions
   alias Cadence.ContactPlanExecutionFixtures, as: Plan
   alias Cadence.Control.ContactPlanning.ContactPlanExecutions
   alias Cadence.Control.Contacts
@@ -161,7 +162,13 @@ defmodule Cadence.Control.Contacts.BookingResolutionsTest do
     [%{id: id}] = Attention.items(c.organization_id, c.mission_id)
 
     assert {:ok, %{state: "resolved", id: ^id}} =
-             Attention.resolve(c.member_scope, c.mission_id, id, "re-planned")
+             AttentionActions.resolve(
+               "pass_resolution",
+               c.member_scope,
+               c.mission_id,
+               id,
+               "re-planned"
+             )
   end
 
   test "the fresh provider read wins: an answer settles the item and nothing is attested", c do
@@ -224,7 +231,12 @@ defmodule Cadence.Control.Contacts.BookingResolutionsTest do
     assert %{open: 1, acknowledged: 0} = AttentionRead.counts(c.organization_id, c.mission_id)
 
     assert {:ok, %{state: "acknowledged", acknowledged_by: %{"kind" => "user"}}} =
-             Attention.acknowledge(c.member_scope, c.mission_id, row.booking_resolution_id)
+             AttentionActions.acknowledge(
+               "pass_resolution",
+               c.member_scope,
+               c.mission_id,
+               row.booking_resolution_id
+             )
 
     assert %{open: 0, acknowledged: 1} = AttentionRead.counts(c.organization_id, c.mission_id)
 
@@ -238,7 +250,13 @@ defmodule Cadence.Control.Contacts.BookingResolutionsTest do
              resolved
 
     assert {:error, :attention_item_not_open} =
-             Attention.resolve(c.member_scope, c.mission_id, row.booking_resolution_id, "handled")
+             AttentionActions.resolve(
+               "pass_resolution",
+               c.member_scope,
+               c.mission_id,
+               row.booking_resolution_id,
+               "handled"
+             )
   end
 
   # The booking asked for an uplink leg (the fixture's route has none).

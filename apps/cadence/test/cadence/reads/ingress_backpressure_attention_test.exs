@@ -2,6 +2,7 @@ defmodule Cadence.Reads.IngressBackpressureAttentionTest do
   @moduledoc "The ingress_backpressure attention source (DECISIONS #83, ux U47)."
   use Cadence.DataCase, async: false
 
+  alias Cadence.AttentionActions
   alias Cadence.Data.Ingress.ReceiveBackpressure
   alias Cadence.Data.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.Data.ProcessNamespace
@@ -61,7 +62,7 @@ defmodule Cadence.Reads.IngressBackpressureAttentionTest do
     scope = operator(ctx)
 
     assert {:error, :attention_item_not_found} =
-             BackpressureAttention.acknowledge(scope, ctx.mission_id, item.id)
+             AttentionActions.acknowledge("ingress_backpressure", scope, ctx.mission_id, item.id)
 
     # The contact ends: its journal goes away, and the item resolves as drained.
     stop_supervised!(:journal)
@@ -153,13 +154,16 @@ defmodule Cadence.Reads.IngressBackpressureAttentionTest do
     assert item.journal_usage == nil
 
     scope = operator(ctx)
-    assert {:ok, acknowledged} = BackpressureAttention.acknowledge(scope, ctx.mission_id, item.id)
+
+    assert {:ok, acknowledged} =
+             AttentionActions.acknowledge("ingress_backpressure", scope, ctx.mission_id, item.id)
+
     assert acknowledged.state == "acknowledged"
     assert acknowledged.acknowledged_by["id"] == scope.user.user_id
 
     # A second acknowledgement finds nothing to acknowledge.
     assert {:error, :attention_item_not_found} =
-             BackpressureAttention.acknowledge(scope, ctx.mission_id, item.id)
+             AttentionActions.acknowledge("ingress_backpressure", scope, ctx.mission_id, item.id)
 
     # No runtime is running for this contact, so the next sample resolves it.
     :ok = BackpressureMonitor.sample_now()

@@ -8,6 +8,8 @@ defmodule Cadence.AttentionActions do
   alias Cadence.Control.CommandGroups
   alias Cadence.Control.Contacts
   alias Cadence.Control.ModelPromotion
+  alias Cadence.Data.Ingress
+  alias Cadence.Data.Protocol
   alias Cadence.Management.MissionModels
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Jobs
@@ -16,7 +18,10 @@ defmodule Cadence.AttentionActions do
   alias Cadence.Reads.{
     ContactSettlementAttention,
     ContactStartAttention,
+    ArchiveQuarantineAttention,
     ExpiredGroupAttention,
+    IngressBackpressureAttention,
+    PassResolutionAttention,
     JobOutcomeUnknownAttention,
     MissionModelApprovals,
     ScidMismatchAttention
@@ -62,8 +67,48 @@ defmodule Cadence.AttentionActions do
          do: ExpiredGroupAttention.resolved_item(scope.organization_id, mission, event, actor, at)
   end
 
-  def acknowledge("job_outcome_unknown", _scope, _mission, _id),
-    do: {:error, :attention_item_not_open}
+  def acknowledge("pass_resolution", scope, mission, id) do
+    with {:ok, row} <- Contacts.acknowledge_booking_conflict(scope, mission, id),
+         do: {:ok, PassResolutionAttention.item(row)}
+  end
+
+  def acknowledge("ingress_backpressure", scope, mission, id) do
+    with {:ok, "frames_dropped", contact, binding} <- IngressBackpressureAttention.parse_id(id),
+         {:ok, actor} <- actor(scope, mission),
+         {:ok, drop} <-
+           Ingress.acknowledge_dropped_frames(mission, {mission, contact, binding}, actor) do
+      {:ok, IngressBackpressureAttention.acknowledged_item(scope.organization_id, mission, drop)}
+    else
+      {:ok, _other_conflict, _contact, _binding} -> {:error, :attention_item_not_found}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
+  def acknowledge(source, _scope, _mission, _id)
+      when source in ["archive_quarantine", "job_outcome_unknown"],
+      do: {:error, :attention_item_not_open}
+
+  def resolve("pass_resolution", scope, mission, id, text) do
+    with {:ok, row} <- Contacts.resolve_booking_conflict(scope, mission, id, text),
+         do: {:ok, PassResolutionAttention.item(row)}
+  end
+
+  def resolve("archive_quarantine", scope, mission, id, text) do
+    note = String.trim(text || "")
+
+    with {:ok, actor} <- actor(scope, mission),
+         :ok <- if(note == "", do: {:error, :reason_required}, else: :ok),
+         {:ok, {contact_id, code}} <- parse_quarantine(id),
+         %{} = item <-
+           ArchiveQuarantineAttention.open_item(scope.organization_id, mission, contact_id, code),
+         {:ok, _discarded} <-
+           Protocol.discard_quarantine_item(mission, contact_id, code, actor, note) do
+      {:ok, ArchiveQuarantineAttention.resolved_item(item, "discarded", actor, note)}
+    else
+      nil -> {:error, :attention_item_not_found}
+      {:error, reason} -> {:error, reason}
+    end
+  end
 
   def resolve("job_outcome_unknown", scope, mission, id, text) do
     note = String.trim(text || "")
@@ -91,6 +136,25 @@ defmodule Cadence.AttentionActions do
     end
   end
 
+  def retry("archive_quarantine", scope, mission, id) do
+    org = scope.organization_id
+
+    with {:ok, actor} <- actor(scope, mission),
+         {:ok, {contact_id, code}} <- parse_quarantine(id),
+         %{} = before <- ArchiveQuarantineAttention.open_item(org, mission, contact_id, code),
+         {:ok, %{indexed: indexed, still_failing: still}} <-
+           Protocol.retry_quarantine_item(mission, contact_id, code, actor) do
+      item =
+        ArchiveQuarantineAttention.open_item(org, mission, contact_id, code) ||
+          ArchiveQuarantineAttention.resolved_item(before, "retried", actor, nil)
+
+      {:ok, %{item: item, indexed: indexed, still_failing: still}}
+    else
+      nil -> {:error, :attention_item_not_found}
+      {:error, reason} -> {:error, reason}
+    end
+  end
+
   def retry(_source, _scope, _mission, _id), do: {:error, :attention_item_not_found}
 
   def retry_job(scope, mission, id, confirmed, note) do
@@ -111,6 +175,13 @@ defmodule Cadence.AttentionActions do
       operation_id: operation_id
     )
     |> MissionModelApprovals.approval_result(scope.organization_id)
+  end
+
+  defp parse_quarantine(id) do
+    case Protocol.parse_quarantine_item_id(id) do
+      {:ok, key} -> {:ok, key}
+      :error -> {:error, :attention_item_not_found}
+    end
   end
 
   defp decide_job(scope, mission, id, decision, actor, note) do
