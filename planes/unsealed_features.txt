@@ -23,7 +23,6 @@ Management.Comms
 Management.Configuration
 Management.ContactPlanning
 Management.Extensions
-Management.Governance
 Management.MissionModels
 Management.SourceEndpoints
 Management.Spacecraft
