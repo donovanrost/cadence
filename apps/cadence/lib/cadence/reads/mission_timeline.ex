@@ -7,10 +7,10 @@ defmodule Cadence.Reads.MissionTimeline do
   on identity collisions so richer family-specific entries remain canonical.
   """
 
-  alias Cadence.MissionEvents.Entry
   alias Cadence.Platform.OperationalEvents
-  alias Cadence.Projections.MissionEvents, as: MissionEventProjection
   alias Cadence.Reads.{ConfigRevisionEvents, MissionEvents, OffPlanBookingEvents}
+  alias Cadence.Reads.MissionEvents.Entry
+  alias Cadence.Reads.MissionEvents.Projection, as: MissionEventProjection
   alias Cadence.SourceEndpoints
 
   @spec list_for_mission(binary(), binary(), keyword()) :: [Entry.t()]

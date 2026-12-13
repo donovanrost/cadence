@@ -1,0 +1,18 @@
+# R1 Reads merge. Projections.DataSources.* is C7's and is not listed.
+Cadence.Applications.Status -> Cadence.Reads.AppStatus.Status
+Cadence.MissionEvents.Entry -> Cadence.Reads.MissionEvents.Entry
+Cadence.Ops.PointCatalog -> Cadence.Reads.PointCatalog
+
+Cadence.Projections.MissionEvents -> Cadence.Reads.MissionEvents.Projection
+Cadence.Projections.MissionEvents.RebuildRunRow -> Cadence.Reads.MissionEvents.RebuildRunRow
+Cadence.Projections.MissionEvents.Run -> Cadence.Reads.MissionEvents.Run
+Cadence.Projections.MissionEvents.Store.MissionEventRow -> Cadence.Reads.MissionEvents.MissionEventRow
+
+Cadence.Projections.TelemetryLatestValues.* -> Cadence.Reads.TelemetryLatestValues.*
+Cadence.Projections.DerivedTelemetryLatestValues.* -> Cadence.Reads.DerivedTelemetryLatestValues.*
+Cadence.Projections.TelemetryLatestLimitStates.* -> Cadence.Reads.TelemetryLatestLimitStates.*
+
+Cadence.Projections.DomainFactConsumer -> Cadence.Reads.FactConsumers.Domain
+Cadence.Projections.RuntimeFactConsumer -> Cadence.Reads.FactConsumers.Runtime
+Cadence.Projections.TelemetryFactConsumer -> Cadence.Reads.FactConsumers.Telemetry
+Cadence.Projections.Supervisor -> Cadence.Reads.Supervisor

@@ -1145,6 +1145,6 @@ to the intended TSDB contract.
 `Cadence.Flight.Ingress.RawEvidence` · `Cadence.Protocol.PacketRecord` ·
 `Cadence.Telemetry.Sample` · `Cadence.Telemetry.{CurrentValueStore,HistoryStore}` ·
 `Cadence.Platform.Persistence.Schemas.TelemetrySampleRow` ·
-`Cadence.Projections.TelemetryLatestValues` ·
+`Cadence.Reads.TelemetryLatestValues` ·
 `Cadence.Limits.Event` · `Cadence.DerivedTelemetry.Sample` ·
 `Cadence.Replay`.

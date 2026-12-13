@@ -16,9 +16,9 @@ defmodule Cadence.Reads.CommandCatalog do
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
   alias Cadence.Commanding.RequestValidation
   alias Cadence.MissionModels
-  alias Cadence.Ops.PointCatalog
   alias Cadence.Reads.CatalogDeclarations
   alias Cadence.Reads.MissionModels.ActiveBasis
+  alias Cadence.Reads.PointCatalog
 
   @default_limit 100
   @max_limit 500

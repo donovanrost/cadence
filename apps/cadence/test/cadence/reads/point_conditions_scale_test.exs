@@ -10,8 +10,8 @@ defmodule Cadence.Reads.PointConditionsScaleTest do
 
   alias Cadence.Limits
   alias Cadence.Limits.Store.LatestStateRow
-  alias Cadence.Ops.PointCatalog
   alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Reads.PointCatalog
   alias Cadence.Reads.{PointConditions, PointInfo}
   alias Cadence.SemanticObservations
   alias Cadence.SemanticObservations.LatestAlarmStateRow

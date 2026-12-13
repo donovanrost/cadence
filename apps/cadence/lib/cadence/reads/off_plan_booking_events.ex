@@ -7,7 +7,7 @@ defmodule Cadence.Reads.OffPlanBookingEvents do
   """
 
   alias Cadence.Contacts.ReservationActivity
-  alias Cadence.MissionEvents.Entry
+  alias Cadence.Reads.MissionEvents.Entry
   alias Cadence.Reads.Passes
 
   # Off-plan bookings are rare; each one reads its pass row (names, station).

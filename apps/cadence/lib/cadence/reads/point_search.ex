@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.PointSearch do
   @moduledoc """
   M23 point search (Telemetry explore T1, ⌘K Telemetry): the mission's
-  operator point catalog (`Cadence.Ops.PointCatalog`: the active binding set's
+  operator point catalog (`Cadence.Reads.PointCatalog`: the active binding set's
   packet fields and the active revision's derived points, the algorithm outputs
   of #451 T4b), filtered by a substring of id, name or description. With a
   `spacecraft_id`, each point also carries its latest value and limit state for
@@ -13,8 +13,8 @@ defmodule Cadence.Reads.PointSearch do
   Callers authorize first.
   """
 
-  alias Cadence.Ops.PointCatalog
   alias Cadence.Reads.{MonitoredParameters, PointLimitState, Telemetry}
+  alias Cadence.Reads.PointCatalog
   alias Cadence.Telemetry.PointLatest
 
   @max_limit 200

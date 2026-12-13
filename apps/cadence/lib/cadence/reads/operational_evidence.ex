@@ -8,9 +8,9 @@ defmodule Cadence.Reads.OperationalEvidence do
 
   alias Cadence.Contacts
   alias Cadence.Platform.OperationalEvents
-  alias Cadence.Projections.MissionEvents, as: MissionEventProjection
   alias Cadence.Reads.DataSources
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
+  alias Cadence.Reads.MissionEvents.Projection, as: MissionEventProjection
 
   alias Cadence.Reads.OperationalIntervals.{
     BindingSets,

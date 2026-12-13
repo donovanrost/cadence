@@ -82,7 +82,7 @@ config :cadence,
   config_users: Cadence.Control.ConfigUsers,
   # The mission's catalog points for the derived_telemetry kind's checks (#77), configured so
   # governance has no compile-time edge to projections.
-  derived_point_catalog: Cadence.Ops.PointCatalog,
+  derived_point_catalog: Cadence.Reads.PointCatalog,
   # Catalog revision lookup for profile/override catalog changes (#36/#65), configured so the
   # spacecraft kinds have no compile-time edge to the catalog context.
   catalog_revisions: Cadence.Catalog,

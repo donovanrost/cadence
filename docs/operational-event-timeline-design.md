@@ -259,7 +259,7 @@ Cadence now has the first durable operational-event spine slice:
 - `Cadence.Activations.activate_binding_set/5` persists the operational event
   in the same transaction that records activation/current state and then
   projects the operator-facing `mission_events` row.
-- `Cadence.Projections.MissionEvents.rebuild/1` reads persisted operational
+- `Cadence.Reads.MissionEvents.Projection.rebuild/1` reads persisted operational
   events for runtime activation timeline entries instead of reconstructing them
   directly from `mission_binding_set_activations`.
 - Catalog revision creation persists canonical `:catalog` operational events
@@ -671,7 +671,7 @@ subsystem facts while they are migrated deliberately.
 Replay-scoped dashboard mission-timeline reads now bypass the mission-scoped
 `mission_events` table when `replay_run_id` is present: the Events source reads
 canonical `operational_events`, filters by replay causality, projects through
-`Cadence.Projections.MissionEvents.project_many/1`, and returns the same
+`Cadence.Reads.MissionEvents.Projection.project_many/1`, and returns the same
 mission-event Frame shape with `projection: :operational_events`. This keeps
 flight mission timeline compatibility while avoiding replay data leakage through
 a non-replay-aware projection.

@@ -8,13 +8,13 @@ defmodule Cadence.Reads.MissionEventsTest do
 
   alias Cadence.Contacts.{CombinedDownlinkRecord, DownlinkDiagnostic}
   alias Cadence.Data.Runtime.MissionRuntimeSpec
-  alias Cadence.MissionEvents.Entry
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Platform.Repo
-  alias Cadence.Projections.MissionEvents
-  alias Cadence.Projections.MissionEvents.Store.MissionEventRow
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
+  alias Cadence.Reads.MissionEvents.Entry
+  alias Cadence.Reads.MissionEvents.MissionEventRow
+  alias Cadence.Reads.MissionEvents.Projection
   alias Cadence.Telemetry.PacketDefinition
 
   @event_bus __MODULE__.EventBus
@@ -54,8 +54,8 @@ defmodule Cadence.Reads.MissionEventsTest do
 
     assert {:ok, 1} =
              activation
-             |> MissionEvents.project()
-             |> then(&MissionEvents.persist_entries(Repo, &1))
+             |> Projection.project()
+             |> then(&Projection.persist_entries(Repo, &1))
 
     [activation_event] =
       MissionEventReads.list_for_mission(
@@ -104,7 +104,7 @@ defmodule Cadence.Reads.MissionEventsTest do
     assert {1, _rows} = delete_binding_set_activations(mission_id)
 
     assert {:ok, _mission} = Missions.fetch_mission(organization_id, mission_id)
-    assert {:ok, 1} = MissionEvents.rebuild(mission_id)
+    assert {:ok, 1} = Projection.rebuild(mission_id)
 
     [rebuilt_event] =
       MissionEventReads.list_for_mission(
@@ -158,7 +158,7 @@ defmodule Cadence.Reads.MissionEventsTest do
     assert {:ok, persisted_event} = OperationalEvents.persist_event(event)
 
     assert {:ok, 1} =
-             MissionEvents.persist_entries(Repo, MissionEvents.project_many([persisted_event]))
+             Projection.persist_entries(Repo, Projection.project_many([persisted_event]))
 
     assert [scoped_event] =
              MissionEventReads.list_for_mission(
@@ -300,8 +300,8 @@ defmodule Cadence.Reads.MissionEventsTest do
 
     assert {:ok, 4} =
              records
-             |> MissionEvents.project_many()
-             |> then(&MissionEvents.persist_entries(Repo, &1))
+             |> Projection.project_many()
+             |> then(&Projection.persist_entries(Repo, &1))
 
     transport_events =
       MissionEventReads.list_for_mission(organization_id, mission_id,

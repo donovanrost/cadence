@@ -4,7 +4,7 @@ defmodule Cadence.Management.BootIsolationTest do
   test "starts the management plane without control or data services" do
     assert_unstarted(Cadence.Control.Supervisor)
     assert_unstarted(Cadence.Data.Runtime.Supervisor)
-    assert_unstarted(Cadence.Projections.Supervisor)
+    assert_unstarted(Cadence.Reads.Supervisor)
     assert_unstarted(Cadence.Platform.Repo)
 
     supervisor = start_supervised!(Cadence.Management.Supervisor)

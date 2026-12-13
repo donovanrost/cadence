@@ -2,7 +2,7 @@ defmodule Cadence.Reads.PointInfo do
   @moduledoc """
   Display facts for telemetry points (unit, description), keyed by point id.
 
-  The points are the operator point catalog's (`Cadence.Ops.PointCatalog`): the
+  The points are the operator point catalog's (`Cadence.Reads.PointCatalog`): the
   active binding set's packet fields and the active revision's derived points
   (algorithm outputs, keyed by the output parameter's semantic id, #451 T4b).
   A packet point's unit is its decoded field's engineering unit, falling back to
@@ -13,8 +13,8 @@ defmodule Cadence.Reads.PointInfo do
   """
 
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
-  alias Cadence.Ops.PointCatalog
   alias Cadence.Reads.CatalogDeclarations
+  alias Cadence.Reads.PointCatalog
 
   @type kind :: :numeric | :boolean | :text | :enum
   @type info :: %{unit: binary() | nil, description: binary() | nil, kind: kind()}

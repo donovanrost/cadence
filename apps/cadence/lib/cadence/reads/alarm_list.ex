@@ -11,7 +11,7 @@ defmodule Cadence.Reads.AlarmList do
   words), and `thresholds` (a rule is not a red/yellow pair).
   """
 
-  alias Cadence.Ops.PointCatalog
+  alias Cadence.Reads.PointCatalog
   alias Cadence.Reads.{PointInfo, SpacecraftMetadata}
   alias Cadence.SemanticObservations.AlarmPage
   alias Cadence.SemanticRuntime.AlarmLevel

@@ -236,7 +236,7 @@ defmodule Cadence.RootComposition do
       control_process_namespace: control_process_namespace,
       command_process_namespace: command_process_namespace,
       projections_supervisor_name:
-        Keyword.get(opts, :projections_supervisor_name, Cadence.Projections.Supervisor),
+        Keyword.get(opts, :projections_supervisor_name, Cadence.Reads.Supervisor),
       current_value_store_policy: current_value_store_policy,
       telemetry_storage_policy: telemetry_storage_policy,
       history_store_policy: history_store_policy,
@@ -277,21 +277,21 @@ defmodule Cadence.RootComposition do
         consumer_opts(
           opts,
           :projections_runtime_fact_consumer_opts,
-          Cadence.Projections.RuntimeFactConsumer,
+          Cadence.Reads.FactConsumers.Runtime,
           event_bus
         ),
       projections_telemetry_fact_consumer_opts:
         consumer_opts(
           opts,
           :projections_telemetry_fact_consumer_opts,
-          Cadence.Projections.TelemetryFactConsumer,
+          Cadence.Reads.FactConsumers.Telemetry,
           event_bus
         ),
       projections_domain_fact_consumer_opts:
         consumer_opts(
           opts,
           :projections_domain_fact_consumer_opts,
-          Cadence.Projections.DomainFactConsumer,
+          Cadence.Reads.FactConsumers.Domain,
           event_bus
         ),
       contact_scheduler_config: Keyword.get(opts, :contact_scheduler_config, []),
