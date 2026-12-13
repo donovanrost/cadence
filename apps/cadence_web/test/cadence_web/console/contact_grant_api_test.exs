@@ -2,10 +2,10 @@ defmodule CadenceWeb.Console.ContactGrantAPITest do
   @moduledoc "§11 L3: automation grants for the console Policy tab."
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Auth
-  alias Cadence.Auth.ServiceIdentity
   alias Cadence.ContactPlanning.FleetPlanningPolicies
   alias Cadence.FleetStartFixtures
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.PolicyReviewer
   alias CadenceWeb.TestFixtures
 
@@ -53,7 +53,7 @@ defmodule CadenceWeb.Console.ContactGrantAPITest do
         %Auth.Scope{
           actor_kind: :user,
           organization_id: org.organization_id,
-          user: %Cadence.Accounts.User{user_id: "user-service-issuer"}
+          user: %Cadence.Platform.Accounts.User{user_id: "user-service-issuer"}
         }
       )
 

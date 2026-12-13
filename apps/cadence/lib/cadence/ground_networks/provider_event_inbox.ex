@@ -7,7 +7,7 @@ defmodule Cadence.GroundNetworks.ProviderEventInbox do
   alias Ecto.Adapters.SQL
   alias Ecto.{Changeset, Multi}
 
-  alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.GroundNetworks.{
     ProviderAudit,

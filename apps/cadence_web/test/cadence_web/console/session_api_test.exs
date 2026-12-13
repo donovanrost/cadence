@@ -1,6 +1,7 @@
 defmodule CadenceWeb.Console.SessionAPITest do
   use CadenceWeb.ConnCase, async: true
 
+  alias Cadence.Platform.Auth
   alias CadenceWeb.ConsoleSocket
   alias CadenceWeb.Endpoint
   alias CadenceWeb.TestFixtures
@@ -106,7 +107,7 @@ defmodule CadenceWeb.Console.SessionAPITest do
       assert response(signed_out, 204) == ""
       assert get_session(signed_out, :user_session_token) == nil
       assert_receive %Broadcast{event: "disconnect"}
-      assert {:error, :unauthenticated} = Cadence.Auth.authenticate_browser_session(token)
+      assert {:error, :unauthenticated} = Auth.authenticate_browser_session(token)
 
       # The old cookie is worthless now, on the API and the console's own page.
       copied = init_test_session(build_conn(), %{user_session_token: token})
@@ -129,7 +130,7 @@ defmodule CadenceWeb.Console.SessionAPITest do
 
       assert json_response(refused, 403)["error"]["code"] == "invalid_csrf"
       refute_received %Broadcast{event: "disconnect"}
-      assert {:ok, _scope} = Cadence.Auth.authenticate_browser_session(token)
+      assert {:ok, _scope} = Auth.authenticate_browser_session(token)
     end
 
     test "signed out, answers a JSON 401", %{conn: conn} do

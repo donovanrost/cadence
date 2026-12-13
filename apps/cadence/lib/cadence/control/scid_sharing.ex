@@ -10,10 +10,10 @@ defmodule Cadence.Control.ScidSharing do
   spacecraft kind needs no compile-time edge to ground networks.
   """
 
-  alias Cadence.Auth.Scope
   alias Cadence.Configuration.Access
   alias Cadence.GroundNetworks.{MissionProviders, ProviderAccounts}
-  alias Cadence.Missions.Mission
+  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Missions.Mission
   alias Cadence.Spacecraft.ConfigKinds.ScidHolds
   alias Cadence.SpacecraftStore.Bulk
 

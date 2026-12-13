@@ -1,0 +1,9 @@
+Cadence.Accounts.* -> Cadence.Platform.Accounts.*
+Cadence.Accounts -> Cadence.Platform.Accounts
+Cadence.Administration.* -> Cadence.Platform.Administration.*
+Cadence.Auth.* -> Cadence.Platform.Auth.*
+Cadence.Auth -> Cadence.Platform.Auth
+Cadence.Missions.* -> Cadence.Platform.Missions.*
+Cadence.Missions -> Cadence.Platform.Missions
+Cadence.Organizations.* -> Cadence.Platform.Organizations.*
+Cadence.Organizations -> Cadence.Platform.Organizations

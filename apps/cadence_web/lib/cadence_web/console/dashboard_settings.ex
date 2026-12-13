@@ -9,8 +9,8 @@ defmodule CadenceWeb.Console.DashboardSettings do
   """
 
   alias Cadence.Dashboards.{SettingsAuthoring, Snapshots}
-  alias Cadence.Missions
-  alias Cadence.Organizations
+  alias Cadence.Platform.Missions
+  alias Cadence.Platform.Organizations
   alias Cadence.Reads.Dashboards.Settings
   alias CadenceWeb.Console.DashboardSettingsDefaults, as: Defaults
 

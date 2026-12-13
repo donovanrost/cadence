@@ -11,7 +11,6 @@ defmodule Cadence.Control.Activations do
   alias Cadence.Activations.BindingSetActivation
   alias Cadence.ApplicationDispatch.BindingSet
   alias Cadence.Applications.TelemetryDecom
-  alias Cadence.Auth.Scope
   alias Cadence.Catalog.FleetSnapshot
   alias Cadence.Control.Activations.{ActivationExecution, ActivationExecutionRow, ExecutionLock}
   alias Cadence.Control.Activations.{Approval, Preflight}
@@ -20,6 +19,7 @@ defmodule Cadence.Control.Activations do
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Governance
   alias Cadence.Management.Activations.ApprovedActivation
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
   alias Cadence.Runtime.MissionRuntimeSpec
 

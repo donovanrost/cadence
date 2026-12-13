@@ -6,11 +6,11 @@ defmodule Cadence.Reads.Dashboards.Directory do
   Every save is the current version, so a dashboard was last updated when its
   current version was saved, by whoever saved it.
   """
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Dashboards.DashboardSummary
   alias Cadence.Dashboards.Documents
   alias Cadence.Dashboards.Personalization
-  alias Cadence.Missions
+  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Missions
   alias Cadence.Reads.Dashboards.Authors
 
   @page_size 50

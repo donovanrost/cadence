@@ -12,13 +12,13 @@ defmodule Cadence.Control.Providers.MissionProviderWrites do
   own record holds why (`Reads.Comms.ProviderHealth` words it).
   """
 
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Control.Providers, as: ControlProviders
   alias Cadence.Control.Providers.MissionProviderArchive
   alias Cadence.GroundNetworks
   alias Cadence.GroundNetworks.{MissionProviderRegistration, ProviderError}
   alias Cadence.GroundNetworks.{ProviderAccountGrants, ProviderAccounts}
   alias Cadence.Management.Providers
+  alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.ScopedReadUpdates
 
   @deadline_ms 25_000

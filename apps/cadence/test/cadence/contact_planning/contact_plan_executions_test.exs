@@ -5,10 +5,10 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutionsTest do
 
   alias Cadence.Management.Transports
 
-  alias Cadence.Accounts.{OrganizationMembership, User, UserRow}
-  alias Cadence.Auth.Scope
   alias Cadence.Comms.Transport
   alias Cadence.ConfigurationFixtures
+  alias Cadence.Platform.Accounts.{OrganizationMembership, User, UserRow}
+  alias Cadence.Platform.Auth.Scope
 
   alias Cadence.ContactPlanning.{
     ContactPlanApprovals,

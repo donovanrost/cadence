@@ -16,6 +16,7 @@ defmodule Cadence.RelayMissionFixture do
   alias Cadence.Control.MissionRuntime, as: ControlMissionRuntime
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
+  alias Cadence.Platform.Missions
   alias Cadence.Runtime.MissionCoordinator
   alias Cadence.SourceEndpoints
   alias Cadence.SpacecraftStore
@@ -92,7 +93,7 @@ defmodule Cadence.RelayMissionFixture do
         "origin_spacecraft_ids" => [origin.spacecraft_id]
       })
 
-    {:ok, mission} = Cadence.Missions.fetch_mission(org, mid)
+    {:ok, mission} = Missions.fetch_mission(org, mid)
     scope = Fixtures.user_scope(org, "operator")
     policy = ActivationPolicy.load(org, mid)
 

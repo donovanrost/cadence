@@ -23,9 +23,9 @@ defmodule Cadence.Reads.PlanCoverageAttention do
   zero just leaves the list: no durable time says when (no `nothing_left` line yet).
   """
 
-  alias Cadence.Accounts
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Management.Contacts, as: ManagementContacts
+  alias Cadence.Platform.Accounts
   alias Cadence.Platform.ReadMemo
   alias Cadence.Reads.{ContactPlanDays, PlanApproval}
 

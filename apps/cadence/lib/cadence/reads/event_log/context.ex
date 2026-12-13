@@ -4,10 +4,10 @@ defmodule Cadence.Reads.EventLog.Context do
   people, dashboards and stations only when the page's entries mention them.
   """
 
-  alias Cadence.Accounts.ActorRef
-  alias Cadence.Accounts.MemberNames
   alias Cadence.Comms.StationRefs
   alias Cadence.Dashboards.DocumentStore
+  alias Cadence.Platform.Accounts.ActorRef
+  alias Cadence.Platform.Accounts.MemberNames
   alias Cadence.Reads.EventSentences
 
   # Names the sentences use: spacecraft always, people and dashboards only when the page has them.

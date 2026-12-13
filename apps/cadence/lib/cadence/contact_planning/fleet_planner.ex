@@ -4,7 +4,7 @@ defmodule Cadence.ContactPlanning.FleetPlanner do
   deterministic fleet optimization, and ordinary Contact Plan materialization.
   """
 
-  alias Cadence.Auth.Scope
+  alias Cadence.Platform.Auth.Scope
 
   alias Cadence.ContactPlanning.{
     ContactPlans,

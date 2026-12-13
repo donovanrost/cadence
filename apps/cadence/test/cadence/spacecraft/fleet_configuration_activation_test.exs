@@ -10,6 +10,7 @@ defmodule Cadence.Activations.FleetConfigurationTest do
   alias Cadence.Control.SpacecraftModelBindings
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
+  alias Cadence.Platform.Missions
   alias Cadence.Reads.Spacecraft.Configuration, as: ConfigurationRead
   alias Cadence.Runtime.SourceRuntimeBases
 
@@ -17,7 +18,7 @@ defmodule Cadence.Activations.FleetConfigurationTest do
     org = "org-fleet-activation"
     mid = "mission-fleet-activation"
     {first, revision, _endpoint} = Fixtures.setup_imported_mission!(org, mid)
-    {:ok, mission} = Cadence.Missions.fetch_mission(org, mid)
+    {:ok, mission} = Missions.fetch_mission(org, mid)
     scope = Fixtures.user_scope(org, "operator")
     policy = ActivationPolicy.load(org, mid)
 
@@ -298,7 +299,7 @@ defmodule Cadence.Activations.FleetConfigurationTest do
 
   defp fleet_context(org, mission_id) do
     {first, revision, _endpoint} = Fixtures.setup_imported_mission!(org, mission_id)
-    {:ok, mission} = Cadence.Missions.fetch_mission(org, mission_id)
+    {:ok, mission} = Missions.fetch_mission(org, mission_id)
     scope = Fixtures.user_scope(org, "operator")
     policy = ActivationPolicy.load(org, mission_id)
 

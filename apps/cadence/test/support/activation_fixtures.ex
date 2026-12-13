@@ -6,6 +6,7 @@ defmodule Cadence.ActivationFixtures do
   alias Cadence.Control.MissionModelPromotion
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModels
+  alias Cadence.Platform.Missions
   alias Cadence.Runtime.MissionRuntimeSpec
   alias Cadence.Runtime.Missions, as: RuntimeMissions
   alias Cadence.Telemetry.PacketDefinition
@@ -17,7 +18,7 @@ defmodule Cadence.ActivationFixtures do
   """
   @spec ensure_mission_org(binary()) :: binary()
   def ensure_mission_org(mission_id) do
-    case Cadence.Missions.organization_id_for_mission(mission_id) do
+    case Missions.organization_id_for_mission(mission_id) do
       nil ->
         organization_id = "org-alpha"
         Cadence.DataCase.persist_mission_scope(organization_id, mission_id)

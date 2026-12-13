@@ -6,7 +6,7 @@ defmodule Cadence.Reads.OrganizationMissions do
   spacecraft). Callers authorize the organization first.
   """
 
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
   alias Cadence.Reads.FleetStatus
 
   @worst_first [:critical, :caution, :stale, :nominal, :never_heard]

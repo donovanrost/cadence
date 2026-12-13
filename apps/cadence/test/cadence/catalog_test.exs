@@ -3,6 +3,7 @@ defmodule Cadence.CatalogTest do
 
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.Missions
 
   alias Cadence.Catalog
   alias Cadence.Catalog.{Artifact, Database, Registry}
@@ -24,8 +25,8 @@ defmodule Cadence.CatalogTest do
 
   alias Cadence.DataSources.{DataBinding, DataSource}
 
-  alias Cadence.Missions.Mission
   alias Cadence.Platform.EventBus
+  alias Cadence.Platform.Missions.Mission
   alias Cadence.TestSupport.CatalogTestActor
 
   setup do
@@ -201,7 +202,7 @@ defmodule Cadence.CatalogTest do
 
       # Persist the other mission under the same org.
       {:ok, _} =
-        Cadence.Missions.persist_mission(
+        Missions.persist_mission(
           Mission.new(%{
             mission_id: other_mission_id,
             organization_id: organization_id(),

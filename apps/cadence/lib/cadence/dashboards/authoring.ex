@@ -7,7 +7,7 @@ defmodule Cadence.Dashboards.Authoring do
   its optimistic-lock transaction and publication-readiness checks. Frontend
   delivery, page tokens and interaction sequencing are separate host concerns.
   """
-  alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.Dashboards.{
     AuthoringChanges,
@@ -17,7 +17,7 @@ defmodule Cadence.Dashboards.Authoring do
     Documents
   }
 
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
 
   def authorize(
         %Scope{actor_kind: :user, organization_id: org, user: %{user_id: user}} = scope,

@@ -2,9 +2,9 @@ defmodule Cadence.Management.Settings do
   @moduledoc "Settings composition; registered domain owners validate and save their values."
   require Logger
   alias Cadence.Applications.{ApplicationInstallations, Registry}
-  alias Cadence.Auth.SettingsAccess
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.{PassReviewSettingsSection, SettingsHistory}
+  alias Cadence.Platform.Auth.SettingsAccess
 
   def load(scope, mission_id, section_id) do
     with :ok <- SettingsAccess.authorize(scope, :read_settings, mission_id),

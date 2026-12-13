@@ -21,6 +21,8 @@ defmodule Cadence.Control.Commanding.GroupSubmission do
     RequestValidation
   }
 
+  alias Cadence.Platform.Auth.Scope
+
   alias Cadence.Commanding.Groups.{Admission, CommandGroup, GroupStore, Validation}
   alias Cadence.Comms.UplinkResolution
   alias Cadence.Control.Commanding.WithdrawnAtGo
@@ -28,7 +30,7 @@ defmodule Cadence.Control.Commanding.GroupSubmission do
   alias Cadence.Management.Commanding.ApprovedCommand
   alias Cadence.Platform.ScopedReadUpdates
 
-  @spec submit(Cadence.Auth.Scope.t(), binary(), map(), keyword()) ::
+  @spec submit(Scope.t(), binary(), map(), keyword()) ::
           {:ok, CommandGroup.t()} | {:error, term()}
   # todo(authz): Cedar should decide who may request this group (DECISIONS #62: any mission
   # operator today), e.g. by command significance, hazard, target set or fleet reach.

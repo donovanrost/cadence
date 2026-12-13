@@ -8,10 +8,10 @@ defmodule Cadence.GroundNetworks.ProviderAccountRetirement do
 
   import Ecto.Query
 
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.GroundNetworks.MissionProviders.ProviderRow
   alias Cadence.GroundNetworks.{ProviderAccount, ProviderAudit, ProviderAuditEntry}
   alias Cadence.GroundNetworks.ProviderAccounts.AccountRow
+  alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Repo
   alias Ecto.Multi
 

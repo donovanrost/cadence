@@ -21,13 +21,13 @@ defmodule Cadence.Control.CommandBrief do
   mission, so a group of another organization or mission reads as not found.
   """
 
-  alias Cadence.Auth.Scope
   alias Cadence.Commanding
   alias Cadence.Commanding.Groups.GroupStore
   alias Cadence.Commanding.{ReleaseTargetGuard, RequestValidation}
   alias Cadence.Contacts
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.MissionModels
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.SourceEndpoints
   alias Cadence.Telemetry.{CurrentValueStore, LatestProjectionOrder}
 

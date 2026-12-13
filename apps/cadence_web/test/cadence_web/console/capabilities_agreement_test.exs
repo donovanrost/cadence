@@ -5,11 +5,11 @@ defmodule CadenceWeb.Console.CapabilitiesAgreementTest do
   """
   use CadenceWeb.ConnCase, async: true
 
-  alias Cadence.Accounts
-  alias Cadence.Administration.OrganizationPeople
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Control.Commanding.GroupAbort
   alias Cadence.Management.Commanding.ReviewAccess
+  alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Administration.OrganizationPeople
+  alias Cadence.Platform.Auth.{Policy, Scope}
   alias CadenceWeb.Console.Capabilities
   alias CadenceWeb.TestFixtures
 

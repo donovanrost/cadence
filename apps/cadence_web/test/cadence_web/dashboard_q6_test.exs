@@ -6,7 +6,7 @@ defmodule CadenceWeb.DashboardQ6Test do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Auth.Scope
+  alias Cadence.Platform.Auth.Scope
 
   alias Cadence.Dashboards.{
     ConfigAudit,

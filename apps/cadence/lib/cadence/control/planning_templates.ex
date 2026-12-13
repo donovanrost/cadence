@@ -11,8 +11,8 @@ defmodule Cadence.Control.PlanningTemplates do
   not mission configuration).
   """
 
-  alias Cadence.Accounts.MemberNames
-  alias Cadence.Auth.Scope
+  alias Cadence.Platform.Accounts.MemberNames
+  alias Cadence.Platform.Auth.Scope
 
   alias Cadence.ContactPlanning.{
     ContactRequirementTemplates,

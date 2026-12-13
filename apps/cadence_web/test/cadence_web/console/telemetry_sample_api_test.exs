@@ -6,13 +6,13 @@ defmodule CadenceWeb.Console.TelemetrySampleAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Auth.Scope
   alias Cadence.Dashboards.ResolutionContext
   alias Cadence.Dashboards.Sources.Telemetry
   alias Cadence.DataSources.{DataBinding, DataSource}
   alias Cadence.Ingress.RawEvidence
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.Management.DataSources
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
   alias Cadence.Protocol.{Origin, PacketRecord}
   alias Cadence.Protocol.RecordArchive.Postgres.PacketRecordRow

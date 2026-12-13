@@ -22,9 +22,9 @@ defmodule Cadence.Contacts.BookingResolutions do
   import Ecto.Query
   require Logger
 
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.ContactPlanning.{ConfirmationWindow, ContactPlanExecutions}
   alias Cadence.Contacts.BookingResolutions.Row
+  alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.Contacts.{
     LateUplink,

@@ -15,13 +15,14 @@ defmodule Cadence.MissionModels.WithdrawalTest do
 
   import Ecto.Query
 
-  alias Cadence.Accounts.User
   alias Cadence.Applications.SpacecraftConfiguration.{Drafts, Review}
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Auth.Scope
   alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.CompositionFixtures
   alias Cadence.Control.Activations, as: ControlActivations
+  alias Cadence.Platform.Accounts.User
+  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Missions
 
   alias Cadence.Control.{
     Configuration,
@@ -309,7 +310,7 @@ defmodule Cadence.MissionModels.WithdrawalTest do
 
   # An active generation for the craft on the fixture's catalog (the paths test's configure!/2).
   defp configure!(c) do
-    {:ok, mission} = Cadence.Missions.fetch_mission(c.org, c.mid)
+    {:ok, mission} = Missions.fetch_mission(c.org, c.mid)
     current = Drafts.snapshot(mission, c.craft)
 
     document =

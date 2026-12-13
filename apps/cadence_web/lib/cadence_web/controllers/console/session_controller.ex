@@ -7,9 +7,14 @@ defmodule CadenceWeb.Console.SessionController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Administration.ConsoleAdmin
-  alias Cadence.Auth.Scope
+  alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Administration.ConsoleAdmin
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.Notifications
+  alias Cadence.Platform.Organizations
+  alias Cadence.Reads.UserMemberships
   alias CadenceWeb.AdminMode
   alias CadenceWeb.Console.Access
   alias CadenceWeb.Console.Capabilities
@@ -29,7 +34,7 @@ defmodule CadenceWeb.Console.SessionController do
   """
   def delete(conn, _params) do
     session_token = conn.assigns.console_credentials.session_token
-    :ok = Cadence.Auth.revoke_user_session(session_token)
+    :ok = Auth.revoke_user_session(session_token)
     Endpoint.broadcast(ConsoleSocket.id_for_session_token(session_token), "disconnect", %{})
 
     conn
@@ -59,7 +64,7 @@ defmodule CadenceWeb.Console.SessionController do
   # The shell resolves URL org slugs; a platform admin in admin mode can open
   # any organization this way (qa #15), others only their memberships.
   def update_organization(conn, %{"organization_slug" => slug}) when is_binary(slug) do
-    case Cadence.Organizations.fetch_organization_by_slug(slug) do
+    case Organizations.fetch_organization_by_slug(slug) do
       {:ok, organization} ->
         update_organization(conn, %{"organization_id" => organization.organization_id})
 
@@ -83,7 +88,7 @@ defmodule CadenceWeb.Console.SessionController do
     scope = conn.assigns.current_scope
 
     with true <- Scope.platform_admin_eligible?(scope),
-         :ok <- Cadence.Auth.verify_user_password(scope.user, password, ip: conn.remote_ip) do
+         :ok <- Auth.verify_user_password(scope.user, password, ip: conn.remote_ip) do
       expires_at = AdminMode.expires_at()
       ConsoleAdmin.record_admin_mode(scope.user.user_id, :entered, iso(expires_at))
 
@@ -140,14 +145,14 @@ defmodule CadenceWeb.Console.SessionController do
   end
 
   defp pending_invitations(%Scope{user: user}),
-    do: Cadence.Accounts.count_pending_invitations_for_user(user.user_id)
+    do: Accounts.count_pending_invitations_for_user(user.user_id)
 
   # Memberships, plus the current organization when a platform admin in admin
   # mode is viewing one they are not a member of. Capabilities are computed per
   # organization with the same Scope rules the server enforces there.
   defp organizations(%Scope{user: user} = scope) do
     memberships =
-      Enum.map(Cadence.Accounts.list_user_memberships(user.user_id), fn entry ->
+      Enum.map(UserMemberships.for_user(user.user_id), fn entry ->
         {entry.organization, entry.membership}
       end)
 
@@ -178,7 +183,7 @@ defmodule CadenceWeb.Console.SessionController do
         organization: organization,
         role: membership && membership.role,
         capabilities: Capabilities.organization(org_scope),
-        missions: Cadence.Missions.list_missions(organization.organization_id)
+        missions: Missions.list_missions(organization.organization_id)
       }
     end)
   end
@@ -186,9 +191,9 @@ defmodule CadenceWeb.Console.SessionController do
   defp authorize_selection(%Scope{} = scope, organization_id) do
     result =
       if Scope.admin_mode?(scope) do
-        Cadence.Organizations.fetch_organization(organization_id)
+        Organizations.fetch_organization(organization_id)
       else
-        Cadence.Accounts.fetch_user_membership(scope.user.user_id, organization_id)
+        Accounts.fetch_user_membership(scope.user.user_id, organization_id)
       end
 
     case result do

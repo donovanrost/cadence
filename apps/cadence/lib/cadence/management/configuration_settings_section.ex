@@ -9,7 +9,7 @@ defmodule Cadence.Management.ConfigurationSettingsSection do
 
   @behaviour Cadence.Applications.SettingsProvider
 
-  alias Cadence.Auth.SettingsAccess
+  alias Cadence.Platform.Auth.SettingsAccess
   alias Cadence.Platform.{ConfigurationSettings, ScopedSettings}
 
   # Kept equal to ConfigurationSettings' default (on since DECISIONS #45).

@@ -11,11 +11,11 @@ defmodule Cadence.Control.CommandEncodingPreview do
   frame, segment or CLTU around it); nothing is transmitted.
   """
 
-  alias Cadence.Auth.Scope
   alias Cadence.Commanding.Groups.GroupStore
   alias Cadence.Commanding.RequestValidation
   alias Cadence.Control.Commanding, as: ControlCommanding
   alias Cadence.Management.Commanding, as: ManagementCommanding
+  alias Cadence.Platform.Auth.Scope
 
   # todo(authz): Cedar should decide who may see encoded command bytes (today: anyone who may
   # review the mission's requests, :operate_mission since #62).

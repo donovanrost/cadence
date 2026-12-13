@@ -16,8 +16,8 @@ defmodule Cadence.Reads.Catalog.Requesters do
   Names come from two batched queries per table, whatever its length.
   """
 
-  alias Cadence.Accounts.MemberNames
-  alias Cadence.Auth
+  alias Cadence.Platform.Accounts.MemberNames
+  alias Cadence.Platform.Auth
 
   @type requester ::
           %{kind: binary(), name: binary() | nil, run_by: %{name: binary() | nil} | nil} | nil

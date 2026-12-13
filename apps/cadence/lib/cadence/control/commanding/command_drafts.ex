@@ -12,12 +12,13 @@ defmodule Cadence.Control.Commanding.CommandDrafts do
 
   alias Cadence.Commanding.Drafts
   alias Cadence.Management.Commanding, as: ManagementCommanding
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.MissionModels.ActiveBasis
 
   @max_bytes 256 * 1024
   @max_stack 500
 
-  @spec fetch(Cadence.Auth.Scope.t(), String.t()) :: {:ok, map()} | {:error, term()}
+  @spec fetch(Scope.t(), String.t()) :: {:ok, map()} | {:error, term()}
   def fetch(scope, mission_id) do
     with {:ok, owner} <- owner(scope, mission_id),
          {:ok, row} <- Drafts.fetch(owner) do
@@ -26,7 +27,7 @@ defmodule Cadence.Control.Commanding.CommandDrafts do
   end
 
   @doc "Saves the caller's draft at `expected_revision` (nil for the first save)."
-  @spec put(Cadence.Auth.Scope.t(), String.t(), term(), term()) ::
+  @spec put(Scope.t(), String.t(), term(), term()) ::
           {:ok, map()} | {:error, term()}
   def put(scope, mission_id, document, expected_revision) do
     with {:ok, owner} <- owner(scope, mission_id),
@@ -42,7 +43,7 @@ defmodule Cadence.Control.Commanding.CommandDrafts do
     end
   end
 
-  @spec delete(Cadence.Auth.Scope.t(), String.t()) :: :ok | {:error, term()}
+  @spec delete(Scope.t(), String.t()) :: :ok | {:error, term()}
   def delete(scope, mission_id) do
     with {:ok, owner} <- owner(scope, mission_id), do: Drafts.delete(owner)
   end

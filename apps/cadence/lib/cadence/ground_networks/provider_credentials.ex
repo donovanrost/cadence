@@ -11,10 +11,10 @@ defmodule Cadence.GroundNetworks.ProviderCredentials do
 
   alias Ecto.Multi
 
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.GroundNetworks.{ProviderAudit, ProviderAuditEntry, ProviderCredential}
   alias Cadence.GroundNetworks.ProviderAudit.EntryRow, as: ProviderAuditEntryRow
   alias Cadence.GroundNetworks.ProviderCredentials.CredentialRow, as: ProviderCredentialRow
+  alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Repo
   alias Cadence.Platform.Secrets.{EnvBackend, ExternalBackend, ResolvedSecret, Resolver}
   alias Cadence.Platform.Secrets.ResolverConfiguration

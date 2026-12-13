@@ -9,11 +9,11 @@ defmodule Cadence.Reads.PassReview do
   passes count as missed on the strip.
   """
 
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Comms.StationRefs
   alias Cadence.Contacts.PassResults
   alias Cadence.Contacts.PassResults.Queries
   alias Cadence.GroundNetworks.{MissionProviders, ProviderEventCursors}
+  alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.PassReviewSettings
   alias Cadence.SpacecraftStore
 

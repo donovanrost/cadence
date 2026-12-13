@@ -100,7 +100,7 @@ defmodule Cadence.Platform.Notifications do
 
   @doc """
   The kinds the console lists (#709; session.md "Account: notices"). Invitations have their own
-  list (`Accounts.list_pending_invitations_for_user/1`), so they aren't listed twice. The page,
+  list (`PendingInvitations.for_user/1`), so they aren't listed twice. The page,
   the unread count and Mark read all filter by these, so the account menu's count is the list's.
   """
   @spec listed_kinds() :: [binary()]

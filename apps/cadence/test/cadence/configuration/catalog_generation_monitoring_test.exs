@@ -15,6 +15,7 @@ defmodule Cadence.Configuration.CatalogGenerationMonitoringTest do
   alias Cadence.Control.MissionRuntime, as: ControlMissionRuntime
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
+  alias Cadence.Platform.Missions
   alias Cadence.Runtime.{MissionCoordinator, MissionModelPlanDecoder}
   alias Cadence.SemanticRuntime
   alias Cadence.SemanticRuntime.{PlanDecoder, State, Update}
@@ -40,7 +41,7 @@ defmodule Cadence.Configuration.CatalogGenerationMonitoringTest do
     org = "org-catalog-mon-#{System.unique_integer([:positive])}"
     mid = "mission-catalog-mon-#{System.unique_integer([:positive])}"
     {craft, revision, endpoint} = Fixtures.setup_imported_mission!(org, mid)
-    {:ok, mission} = Cadence.Missions.fetch_mission(org, mid)
+    {:ok, mission} = Missions.fetch_mission(org, mid)
     scope = Fixtures.user_scope(org, "operator")
     policy = ActivationPolicy.load(org, mid)
 

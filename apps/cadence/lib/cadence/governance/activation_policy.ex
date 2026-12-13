@@ -1,8 +1,8 @@
 defmodule Cadence.Governance.ActivationPolicy do
   @moduledoc "Organization approval requirements, mission overrides, and exact policy evidence."
-  alias Cadence.Auth.{Policy, SettingsAccess}
   alias Cadence.Governance.ApprovalTightening
-  alias Cadence.Missions
+  alias Cadence.Platform.Auth.{Policy, SettingsAccess}
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.ScopedSettings
 
   @behaviour Cadence.Applications.SettingsProvider

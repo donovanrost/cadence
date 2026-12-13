@@ -1,6 +1,6 @@
 defmodule Cadence.Reads.Dashboards.SharedViews do
   @moduledoc "Authorized mission shares and immutable definition snapshots."
-  alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.Dashboards.{
     AuthoringInput,
@@ -15,7 +15,7 @@ defmodule Cadence.Reads.Dashboards.SharedViews do
     TimeRange
   }
 
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
   alias Cadence.Reads.Dashboards.WorkspaceSnapshot
   @max_definition_bytes 524_288
 

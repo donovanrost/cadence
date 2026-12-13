@@ -18,11 +18,11 @@ defmodule Cadence.Contacts.ContactSettlementAttention do
 
   import Ecto.Query
 
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Contacts.{ContactSettlement, ContactStore}
   alias Cadence.Contacts.ContactStore.RealizedContactRow
   alias Cadence.Contacts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
 

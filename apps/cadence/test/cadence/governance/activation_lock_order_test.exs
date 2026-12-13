@@ -17,6 +17,7 @@ defmodule Cadence.Governance.ActivationLockOrderTest do
   alias Cadence.Control.Configuration
   alias Cadence.Governance.{ActivationLocks, ActivationPolicy}
   alias Cadence.Management.Activations
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.ScopedSettings
   alias Ecto.Adapters.SQL.Sandbox
 
@@ -26,7 +27,7 @@ defmodule Cadence.Governance.ActivationLockOrderTest do
     org = "org-lock-order-#{System.unique_integer([:positive])}"
     mid = "mission-lock-order-#{System.unique_integer([:positive])}"
     {craft, revision, _endpoint} = Fixtures.setup_imported_mission!(org, mid)
-    {:ok, mission} = Cadence.Missions.fetch_mission(org, mid)
+    {:ok, mission} = Missions.fetch_mission(org, mid)
     scope = Fixtures.user_scope(org, "operator")
     catalog = revision.catalog_revision_id
     %{org: org, mission: mission, scope: scope, craft: craft, catalog: catalog}

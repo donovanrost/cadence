@@ -167,7 +167,7 @@ The names are illustrative namespace destinations. Existing domain names may
 remain when their ownership is already unambiguous. The important endpoint is
 that every management mutation:
 
-- accepts `Cadence.Auth.Scope` as its first argument;
+- accepts `Cadence.Platform.Auth.Scope` as its first argument;
 - authorizes within organization and optional mission scope;
 - produces immutable versions or explicit lifecycle transitions;
 - records actor and policy evidence;
@@ -643,7 +643,7 @@ Required rules:
 3. control code may depend only on management public services/value types and
    runtime public commands/observations;
 4. no cross-plane caller depends on another plane's schema module;
-5. `Cadence.Auth.Scope` appears at management and external control boundaries,
+5. `Cadence.Platform.Auth.Scope` appears at management and external control boundaries,
    not in data-plane worker state;
 6. data-plane runtime specs contain no unresolved `latest` references;
 7. direct process messaging across planes is hidden behind a public service;

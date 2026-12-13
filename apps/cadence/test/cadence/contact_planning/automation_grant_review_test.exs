@@ -8,8 +8,8 @@ defmodule Cadence.ContactPlanning.AutomationGrantReviewTest do
 
   import Ecto.Query
 
-  alias Cadence.Auth.Scope
   alias Cadence.AutomationGrantFixtures, as: F
+  alias Cadence.Platform.Auth.Scope
 
   alias Cadence.ContactPlanning.{
     AutomationGrant,

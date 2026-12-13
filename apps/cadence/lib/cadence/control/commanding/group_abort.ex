@@ -8,16 +8,17 @@ defmodule Cadence.Control.Commanding.GroupAbort do
   keep running. A single request can be canceled under the same rule.
   """
 
-  alias Cadence.Accounts.User
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Commanding.{Cancellation, Dispatcher, ProcessNamespace}
   alias Cadence.Commanding.Groups.{CommandGroup, GroupStore, Timeline}
+  alias Cadence.Platform.Accounts.User
+  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
 
   @abortable [:approval_pending, :queued]
 
-  @spec abort(Cadence.Auth.Scope.t(), binary(), binary(), binary()) ::
+  @spec abort(Scope.t(), binary(), binary(), binary()) ::
           {:ok, CommandGroup.t()} | {:error, term()}
   def abort(scope, mission_id, group_id, reason) do
     with {:ok, fresh, _mission} <- authorize(scope, mission_id),
@@ -31,7 +32,7 @@ defmodule Cadence.Control.Commanding.GroupAbort do
     end
   end
 
-  @spec cancel_request(Cadence.Auth.Scope.t(), binary(), binary(), binary()) ::
+  @spec cancel_request(Scope.t(), binary(), binary(), binary()) ::
           {:ok, map()} | {:error, term()}
   def cancel_request(scope, mission_id, request_id, reason) do
     with {:ok, fresh, _mission} <- authorize(scope, mission_id),
@@ -132,7 +133,7 @@ defmodule Cadence.Control.Commanding.GroupAbort do
       when is_binary(org) do
     missions =
       case scope.mission_id do
-        nil -> org |> Cadence.Missions.list_missions() |> Enum.map(& &1.mission_id)
+        nil -> org |> Missions.list_missions() |> Enum.map(& &1.mission_id)
         mission_id -> [mission_id]
       end
 
@@ -148,7 +149,7 @@ defmodule Cadence.Control.Commanding.GroupAbort do
        )
        when is_binary(org) and is_binary(mission_id) do
     with :ok <- operate(scope, mission_id),
-         {:ok, _mission} <- Cadence.Missions.fetch_mission(org, mission_id) do
+         {:ok, _mission} <- Missions.fetch_mission(org, mission_id) do
       {:ok, scope, mission_id}
     else
       _denied -> {:error, :unavailable}

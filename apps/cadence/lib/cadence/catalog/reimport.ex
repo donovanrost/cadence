@@ -8,9 +8,9 @@ defmodule Cadence.Catalog.Reimport do
   its importer (`Catalog.ModelImporters`).
   """
 
-  alias Cadence.Auth.Scope
   alias Cadence.Catalog
   alias Cadence.Catalog.{Actor, Upload}
+  alias Cadence.Platform.Auth.Scope
 
   def execute(%Scope{} = scope, mission_id, artifact_id)
       when is_binary(mission_id) and is_binary(artifact_id) do

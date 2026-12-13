@@ -9,9 +9,9 @@ defmodule Cadence.Contacts.JobOutcomeUnknownAttention do
   and close are operator actions, audited in the item's resolution (actor, time, note).
   """
 
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Contacts.{JobOutcomeWords, ProviderReservations, ScheduleOperation}
   alias Cadence.GroundNetworks.MissionProviders
+  alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Jobs.{Job, OutcomeResolutions}
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates

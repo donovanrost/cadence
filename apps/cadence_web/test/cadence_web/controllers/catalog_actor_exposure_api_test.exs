@@ -16,15 +16,18 @@ defmodule CadenceWeb.CatalogActorExposureAPITest do
   import Ecto.Query
 
   alias Cadence.Applications.TelemetryDecomFixtures, as: CatalogFixtures
-  alias Cadence.Auth.ServiceIdentity
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.ServiceIdentity
+  alias Cadence.Platform.Missions
+  alias Cadence.Platform.Organizations
   alias Cadence.Platform.Repo
   alias Cadence.Reads.MissionModelApprovals
   alias CadenceWeb.TestFixtures
 
   setup %{conn: conn} do
     %{organization_id: org_id, mission_id: mid} = boot = bootstrap(conn)
-    {:ok, org} = Cadence.Organizations.fetch_organization(org_id)
-    {:ok, mission} = Cadence.Missions.fetch_mission(org_id, mid)
+    {:ok, org} = Organizations.fetch_organization(org_id)
+    {:ok, mission} = Missions.fetch_mission(org_id, mid)
     other_org = TestFixtures.persist_org!()
 
     member = TestFixtures.persist_user!(display_name: "Mira K.")
@@ -33,7 +36,7 @@ defmodule CadenceWeb.CatalogActorExposureAPITest do
     TestFixtures.grant_membership!(unnamed, org)
 
     Repo.update_all(
-      from(u in Cadence.Accounts.UserRow, where: u.user_id == ^unnamed.user_id),
+      from(u in Cadence.Platform.Accounts.UserRow, where: u.user_id == ^unnamed.user_id),
       set: [display_name: ""]
     )
 
@@ -158,13 +161,13 @@ defmodule CadenceWeb.CatalogActorExposureAPITest do
         capabilities: [:organization_admin]
       })
 
-    issuer = %Cadence.Auth.Scope{
+    issuer = %Cadence.Platform.Auth.Scope{
       actor_kind: :user,
       organization_id: org.organization_id,
-      user: %Cadence.Accounts.User{user_id: "user-service-issuer"}
+      user: %Cadence.Platform.Accounts.User{user_id: "user-service-issuer"}
     }
 
-    {:ok, %{service_identity: service}} = Cadence.Auth.issue_service_identity(identity, issuer)
+    {:ok, %{service_identity: service}} = Auth.issue_service_identity(identity, issuer)
     service.service_identity_id
   end
 end

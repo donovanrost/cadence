@@ -4,8 +4,11 @@ defmodule CadenceWeb.TestFixtures do
   import ExUnit.Assertions
 
   alias Cadence.Dashboards.Documents
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Missions
+  alias Cadence.Platform.Organizations
 
-  alias Cadence.Accounts.{
+  alias Cadence.Platform.Accounts.{
     OrganizationMembership,
     OrganizationMembershipRow,
     Password,
@@ -15,9 +18,9 @@ defmodule CadenceWeb.TestFixtures do
   }
 
   alias Cadence.Dashboards.{Document, Placement, PlacementEditor}
-  alias Cadence.Missions.Mission
-  alias Cadence.Organizations.Organization
   alias Cadence.Platform.Ids
+  alias Cadence.Platform.Missions.Mission
+  alias Cadence.Platform.Organizations.Organization
   alias Cadence.{Spacecraft, SpacecraftType}
 
   alias Cadence.Platform.Repo
@@ -72,7 +75,7 @@ defmodule CadenceWeb.TestFixtures do
     display_name = Keyword.get(opts, :display_name, "Cadence Org")
 
     org = Organization.new(%{display_name: display_name, slug: slug})
-    assert {:ok, persisted} = Cadence.Organizations.persist_organization(org)
+    assert {:ok, persisted} = Organizations.persist_organization(org)
     persisted
   end
 
@@ -94,7 +97,7 @@ defmodule CadenceWeb.TestFixtures do
 
   @spec member_session_token!(User.t()) :: binary()
   def member_session_token!(%User{email: email}) do
-    assert {:ok, session} = Cadence.Auth.sign_in(email, @default_password)
+    assert {:ok, session} = Auth.sign_in(email, @default_password)
     session.session_token
   end
 
@@ -126,7 +129,7 @@ defmodule CadenceWeb.TestFixtures do
     end
   end
 
-  @spec persist_mission!(Cadence.Organizations.Organization.t(), keyword()) :: Mission.t()
+  @spec persist_mission!(Organization.t(), keyword()) :: Mission.t()
   def persist_mission!(org, opts \\ []) do
     slug = Keyword.get(opts, :slug, "mission-#{System.unique_integer([:positive])}")
     display_name = Keyword.get(opts, :display_name, "Fixture Mission")
@@ -138,7 +141,7 @@ defmodule CadenceWeb.TestFixtures do
         display_name: display_name
       })
 
-    assert {:ok, persisted} = Cadence.Missions.persist_mission(mission)
+    assert {:ok, persisted} = Missions.persist_mission(mission)
     persisted
   end
 

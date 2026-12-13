@@ -3,7 +3,7 @@ defmodule Cadence.Contacts.ProviderChangeApprovalsTest do
 
   import Ecto.Query
 
-  alias Cadence.Auth.Scope
+  alias Cadence.Platform.Auth.Scope
 
   alias Cadence.Contacts.{
     ProviderChangeApprovals,

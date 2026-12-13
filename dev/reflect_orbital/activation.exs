@@ -2,11 +2,14 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
   @moduledoc "Activates and verifies the complete Earendil configuration through the governed APIs."
   alias Cadence.Applications.SpacecraftConfiguration.{Active, Drafts, Review}
   alias Cadence.Applications.TelemetryDecom
-  alias Cadence.Auth.Scope
   alias Cadence.Contacts.ProviderScheduling
   alias Cadence.Control.SpacecraftModelBindings
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
   alias Cadence.Governance.ActivationPolicy
+  alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Missions
+  alias Cadence.Platform.Organizations
 
   alias Cadence.Runtime.{
     MissionModelPlanDecoder,
@@ -24,7 +27,7 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
            do: raise("Earendil activation requires development mode or the isolated chaos lab")
 
     scope = scope()
-    {:ok, mission} = Cadence.Missions.fetch_mission(F.organization_id(), F.mission_id())
+    {:ok, mission} = Missions.fetch_mission(F.organization_id(), F.mission_id())
 
     {:ok, revision} =
       Cadence.Catalog.latest_revision(
@@ -235,12 +238,10 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
 
   defp scope do
     {:ok, user} =
-      Cadence.Accounts.fetch_user_by_email(
-        System.get_env("EARENDIL_DEMO_EMAIL", "admin@example.com")
-      )
+      Accounts.fetch_user_by_email(System.get_env("EARENDIL_DEMO_EMAIL", "admin@example.com"))
 
-    {:ok, organization} = Cadence.Organizations.fetch_organization(F.organization_id())
-    {:ok, membership} = Cadence.Accounts.fetch_user_membership(user.user_id, F.organization_id())
+    {:ok, organization} = Organizations.fetch_organization(F.organization_id())
+    {:ok, membership} = Accounts.fetch_user_membership(user.user_id, F.organization_id())
 
     Scope.new(%{
       user: user,

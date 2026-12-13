@@ -1,10 +1,10 @@
 defmodule Cadence.Control.Providers do
   @moduledoc "Control-plane boundary for external provider validation and inventory operations."
 
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Contacts.ProviderClients.Registry
   alias Cadence.Control.Contacts.ProviderGrants
   alias Cadence.GroundNetworks
+  alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.GroundNetworks.{
     CredentialResolver,

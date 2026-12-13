@@ -21,11 +21,11 @@ defmodule Cadence.ContactPlanning.AutomationGrantReview do
 
   import Ecto.Query
 
-  alias Cadence.Auth.Scope
   alias Cadence.ContactPlanning.{AutomationGrant, AutomationGrantDecisions, GrantNarrowing}
   alias Cadence.ContactPlanning.GrantSeparation
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Contacts.Store.AutomationGrantRow
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
 
   defdelegate viewer_block(scope, grant, now), to: GrantSeparation

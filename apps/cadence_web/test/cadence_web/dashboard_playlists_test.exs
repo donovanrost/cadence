@@ -6,7 +6,7 @@ defmodule CadenceWeb.DashboardPlaylistsTest do
   `PlaylistAuthoring` and its own reads.
   """
   use CadenceWeb.ConnCase, async: false
-  alias Cadence.Auth.Scope
+  alias Cadence.Platform.Auth.Scope
 
   alias Cadence.Dashboards.{
     DocumentCodec,

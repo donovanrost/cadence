@@ -1,13 +1,14 @@
 defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Dashboards.DocumentCodec
   alias Cadence.Dashboards.Documents
+  alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Missions
+  alias Cadence.Platform.Organizations
   alias Cadence.Platform.Repo
   alias Cadence.Reads.Telemetry, as: TelemetryReads
   alias Cadence.Runtime
   @moduledoc false
 
-  alias Cadence.Accounts.OrganizationMembership
-  alias Cadence.Accounts.OrganizationMembershipRow
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
   alias Cadence.Commanding.{CommandQueueEntry, CommandQueueEntryRow}
   alias Cadence.Commanding.{CommandRequest, CommandRequestRow}
@@ -18,9 +19,11 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Limits.Event, as: LimitEvent
   alias Cadence.Limits.Store, as: LimitStore
   alias Cadence.Management.DataSources
-  alias Cadence.Missions.Mission
-  alias Cadence.Organizations.Organization
+  alias Cadence.Platform.Accounts.OrganizationMembership
+  alias Cadence.Platform.Accounts.OrganizationMembershipRow
+  alias Cadence.Platform.Missions.Mission
   alias Cadence.Platform.Observability
+  alias Cadence.Platform.Organizations.Organization
   alias Cadence.Reads.MissionModels.ActiveBasis
   alias Cadence.Runtime.MissionRuntimeSpec
   alias Cadence.Spacecraft
@@ -167,7 +170,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
         display_name: "SRE Observability Demo"
       })
     end)
-    |> Cadence.Organizations.persist_organization()
+    |> Organizations.persist_organization()
   end
 
   defp persist_mission(ids) do
@@ -180,7 +183,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
         display_name: "SRE Telemetry Exercise"
       })
     end)
-    |> Cadence.Missions.persist_mission()
+    |> Missions.persist_mission()
   end
 
   defp ensure_browser_access(ids) do
@@ -190,8 +193,8 @@ defmodule Cadence.Dev.SreObservabilityDemo do
         System.get_env("CADENCE_ADMIN_EMAIL")
 
     with email when is_binary(email) <- browser_email,
-         {:ok, user} <- Cadence.Accounts.fetch_user_by_email(email) do
-      case Cadence.Accounts.fetch_user_membership(user.user_id, ids.organization_id) do
+         {:ok, user} <- Accounts.fetch_user_by_email(email) do
+      case Accounts.fetch_user_membership(user.user_id, ids.organization_id) do
         {:ok, _membership} ->
           :ok
 

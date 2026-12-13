@@ -8,13 +8,14 @@ defmodule Cadence.Dashboards.Capabilities do
     it per mission.
   """
 
-  alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Missions
 
   @spec list(Scope.t()) :: [binary()]
   def list(%Scope{actor_kind: :user, organization_id: org} = scope) when is_binary(org) do
     missions =
       case scope.mission_id do
-        nil -> org |> Cadence.Missions.list_missions() |> Enum.map(& &1.mission_id)
+        nil -> org |> Missions.list_missions() |> Enum.map(& &1.mission_id)
         mission_id -> [mission_id]
       end
 

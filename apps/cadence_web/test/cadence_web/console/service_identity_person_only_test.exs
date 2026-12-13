@@ -6,9 +6,9 @@ defmodule CadenceWeb.Console.ServiceIdentityPersonOnlyTest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Accounts.User
-  alias Cadence.Auth
-  alias Cadence.Auth.{Scope, ServiceIdentity}
+  alias Cadence.Platform.Accounts.User
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
   alias CadenceWeb.Console.{PeopleController, ServiceIdentityController}
   alias CadenceWeb.TestFixtures
 

@@ -14,7 +14,7 @@ defmodule CadenceWeb.Console.ProviderAccountController do
     ProviderAccountWrites
   }
 
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def index(conn, _params) do

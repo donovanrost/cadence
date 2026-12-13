@@ -13,9 +13,10 @@ defmodule CadenceWeb.Console.CatalogTwoReadsAPITest do
 
   import Ecto.Query
 
-  alias Cadence.Accounts.{OrganizationMembershipRow, UserRow}
-  alias Cadence.Auth.ServiceIdentity
   alias Cadence.Catalog.Actor
+  alias Cadence.Platform.Accounts.{OrganizationMembershipRow, UserRow}
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.Platform.Repo
   alias Cadence.Reads.Catalog.RevisionBase
   alias Cadence.TestSupport.CatalogTestActor
@@ -267,14 +268,14 @@ defmodule CadenceWeb.Console.CatalogTwoReadsAPITest do
       })
 
     # #280: issuing records who issued it (a person of the same organization).
-    issuer = %Cadence.Auth.Scope{
+    issuer = %Cadence.Platform.Auth.Scope{
       actor_kind: :user,
       organization_id: org.organization_id,
-      user: %Cadence.Accounts.User{user_id: "user-service-issuer"}
+      user: %Cadence.Platform.Accounts.User{user_id: "user-service-issuer"}
     }
 
     assert {:ok, %{service_identity: service}} =
-             Cadence.Auth.issue_service_identity(identity, issuer)
+             Auth.issue_service_identity(identity, issuer)
 
     service
   end

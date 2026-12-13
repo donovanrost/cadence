@@ -9,7 +9,8 @@ defmodule CadenceWeb.Console.OneAPITelemetryTest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Auth.ServiceIdentity
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.ServiceIdentity
   alias CadenceWeb.Console.DevIngestRoutes
   alias CadenceWeb.{MissionReadModelFixtures, TestFixtures}
 
@@ -21,7 +22,7 @@ defmodule CadenceWeb.Console.OneAPITelemetryTest do
     MissionReadModelFixtures.seed_mission_read_models(org.organization_id, mission.mission_id)
 
     {:ok, %{api_token: token}} =
-      Cadence.Auth.issue_service_identity(
+      Auth.issue_service_identity(
         ServiceIdentity.new(%{
           service_identity_id: "svc-one-api-#{System.unique_integer([:positive])}",
           organization_id: org.organization_id,
@@ -29,10 +30,10 @@ defmodule CadenceWeb.Console.OneAPITelemetryTest do
           display_name: "One API automation",
           capabilities: [:mission_admin]
         }),
-        %Cadence.Auth.Scope{
+        %Cadence.Platform.Auth.Scope{
           actor_kind: :user,
           organization_id: org.organization_id,
-          user: %Cadence.Accounts.User{user_id: "user-service-issuer"}
+          user: %Cadence.Platform.Accounts.User{user_id: "user-service-issuer"}
         }
       )
 

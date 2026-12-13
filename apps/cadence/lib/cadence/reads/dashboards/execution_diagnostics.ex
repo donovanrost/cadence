@@ -5,7 +5,7 @@ defmodule Cadence.Reads.Dashboards.ExecutionDiagnostics do
   Inspection runs the ordinary resolver at read time; it is not historical viewer
   evidence. Runtime dependencies are server-owned, never browser-supplied options.
   """
-  alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.Dashboards.{
     DashboardResolveRequest,
@@ -16,7 +16,7 @@ defmodule Cadence.Reads.Dashboards.ExecutionDiagnostics do
     RuntimeComposition
   }
 
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
   alias Cadence.Reads.Dashboards.ExecutionEvidence
 
   @dto_version 2

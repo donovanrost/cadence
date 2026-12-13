@@ -9,8 +9,8 @@ defmodule Cadence.Reads.CommandRequestHistory do
 
   import Ecto.Query
 
-  alias Cadence.Accounts.MemberNames
-  alias Cadence.Auth
+  alias Cadence.Platform.Accounts.MemberNames
+  alias Cadence.Platform.Auth
 
   alias Cadence.Commanding.{
     CommandReleaseAttemptRow,

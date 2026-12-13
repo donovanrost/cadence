@@ -19,12 +19,13 @@ defmodule Cadence.Configuration.ChangeSetReviewRecordTest do
   alias Cadence.Control.Configuration
   alias Cadence.Governance.{ActivationPolicy, DecisionRecord}
   alias Cadence.Management.Activations
+  alias Cadence.Platform.Missions
 
   setup do
     org = "org-record-117-#{System.unique_integer([:positive])}"
     mid = "mission-record-117-#{System.unique_integer([:positive])}"
     {craft, revision, _endpoint} = Fixtures.setup_imported_mission!(org, mid)
-    {:ok, mission} = Cadence.Missions.fetch_mission(org, mid)
+    {:ok, mission} = Missions.fetch_mission(org, mid)
     author = Fixtures.user_scope(org, "author")
     reviewer = Fixtures.user_scope(org, "reviewer")
 

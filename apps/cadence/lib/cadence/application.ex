@@ -5,12 +5,12 @@ defmodule Cadence.Application do
 
   use Application
 
-  alias Cadence.Accounts.EnvironmentAdminPolicy
-  alias Cadence.Auth
   alias Cadence.Contacts.ProviderClients.OutboundGuard
   alias Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs
   alias Cadence.Control.DataSources.TSDBBackendLifecycleJobs
   alias Cadence.Management.DataSources
+  alias Cadence.Platform.Accounts.EnvironmentAdminPolicy
+  alias Cadence.Platform.Auth
   alias Cadence.Platform.Drain
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Platform.Observability

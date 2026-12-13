@@ -3,12 +3,14 @@ defmodule CadenceWeb.Plugs.FetchBrowserCurrentScope do
 
   import Plug.Conn
 
+  alias Cadence.Platform.Auth
+
   def init(opts), do: opts
 
   def call(conn, _opts) do
     case get_session(conn, :user_session_token) do
       session_token when is_binary(session_token) ->
-        case Cadence.Auth.authenticate_browser_session(session_token,
+        case Auth.authenticate_browser_session(session_token,
                current_organization_id: get_session(conn, :current_organization_id),
                admin_mode?:
                  CadenceWeb.AdminMode.active?(get_session(conn, :admin_mode_expires_at))

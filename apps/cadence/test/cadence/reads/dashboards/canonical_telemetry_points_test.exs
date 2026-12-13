@@ -6,8 +6,8 @@ defmodule Cadence.Reads.Dashboards.CanonicalTelemetryPointsTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Auth.Scope
   alias Cadence.DerivedPointFixtures, as: Fixtures
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.Dashboards.CanonicalTelemetryPoints
 
   @org "org-canonical-points"

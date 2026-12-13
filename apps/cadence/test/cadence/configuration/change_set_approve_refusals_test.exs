@@ -15,12 +15,13 @@ defmodule Cadence.Configuration.ChangeSetApproveRefusalsTest do
   alias Cadence.Control.Configuration
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
+  alias Cadence.Platform.Missions
 
   setup do
     org = "org-approve-262-#{System.unique_integer([:positive])}"
     mid = "mission-approve-262-#{System.unique_integer([:positive])}"
     {craft, revision, endpoint} = Fixtures.setup_imported_mission!(org, mid)
-    {:ok, mission} = Cadence.Missions.fetch_mission(org, mid)
+    {:ok, mission} = Missions.fetch_mission(org, mid)
     author = Fixtures.user_scope(org, "author")
     reviewer = Fixtures.user_scope(org, "reviewer")
 

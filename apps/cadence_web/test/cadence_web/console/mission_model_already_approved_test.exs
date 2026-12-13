@@ -10,11 +10,11 @@ defmodule CadenceWeb.Console.MissionModelAlreadyApprovedTest do
 
   import Ecto.Query
 
-  alias Cadence.Accounts.OrganizationMembershipRow
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Auth.Scope
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.MissionModels.RevisionRow
+  alias Cadence.Platform.Accounts.OrganizationMembershipRow
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 

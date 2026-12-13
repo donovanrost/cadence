@@ -9,7 +9,7 @@ defmodule Cadence.SpacecraftStore.Bulk do
 
   import Ecto.Query
 
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.PassPredictionJobs
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo

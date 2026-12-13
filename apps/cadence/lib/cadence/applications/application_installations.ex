@@ -17,9 +17,9 @@ defmodule Cadence.Applications.ApplicationInstallations do
   alias Cadence.Applications.ApplicationInstallation.LifecycleEvent
   alias Cadence.Applications.ApplicationInstallations.{InstallationRow, LifecycleEventRow}
   alias Cadence.Applications.{ConsoleContext, Registry}
-  alias Cadence.Auth.{Policy, Scope}
-  alias Cadence.Missions
+  alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Listing
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.Repo
   alias Cadence.SpacecraftStore
 

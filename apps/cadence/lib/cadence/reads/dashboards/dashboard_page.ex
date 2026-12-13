@@ -10,8 +10,8 @@ defmodule Cadence.Reads.Dashboards.DashboardPage do
   The runtime spacecraft scope comes from the browser, so it is admitted only
   when it names a spacecraft of this mission.
   """
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Dashboards.{DashboardSummary, Documents}
+  alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Reads.Dashboards.Workspace
   alias Cadence.SpacecraftStore
 

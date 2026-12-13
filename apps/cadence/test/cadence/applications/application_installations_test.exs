@@ -3,7 +3,7 @@ defmodule Cadence.Applications.ApplicationInstallationsTest do
 
   alias Cadence.Applications.{ApplicationInstallations, ConsoleContext}
 
-  alias Cadence.Auth.Scope
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Spacecraft
 
   @organization_id "org-application-installations"

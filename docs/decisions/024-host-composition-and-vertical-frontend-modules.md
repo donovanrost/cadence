@@ -1017,7 +1017,7 @@ verification record; they are not a current list of missing workflows.
 - Mission directory, creation, and overview now render host-owned vertical slices
   under `mission-and-spacecraft/features/`. Reads live in `Cadence.Reads.Missions`;
   the legacy remote delegates to the public `@cadence/plugin-host/missions` entry.
-  Creation is scoped in `Cadence.Missions.Creation` and bound to a page-instance
+  Creation is scoped in `Cadence.Platform.Missions.Creation` and bound to a page-instance
   token that is invalidated on successful save, navigation, or organization change.
   Overview retains its existing readiness aggregation; capability contribution
   contracts for that aggregation remain part of the subsequent spacecraft work.

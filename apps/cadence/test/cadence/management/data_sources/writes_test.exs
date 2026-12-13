@@ -1,11 +1,11 @@
 defmodule Cadence.Management.DataSources.WritesTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Accounts.{OrganizationMembership, User}
-  alias Cadence.Auth.Scope
   alias Cadence.DataSources.{DataBinding, DataSource}
   alias Cadence.Management.DataSources
   alias Cadence.Management.DataSources.Writes
+  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
+  alias Cadence.Platform.Auth.Scope
 
   @organization_id "org-ops-data-sources-actions"
   @mission_id "mission-ops-data-sources-actions"

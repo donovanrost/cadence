@@ -115,7 +115,7 @@ defmodule Cadence.Runtime.IngressBackpressureMonitor do
       # The journal disk's reading and its streams: {reading, streams} (tests replace it).
       journal_volume: Keyword.get(opts, :journal_volume, &journal_volume/0),
       # The mission's organization, for the attention_changed publish. Injected by the runtime
-      # supervisor (Cadence.Missions is management plane; this is data plane).
+      # supervisor (Cadence.Platform.Missions is management plane; this is data plane).
       organization_for: Keyword.get(opts, :organization_for, fn _mission_id -> nil end)
     }
 

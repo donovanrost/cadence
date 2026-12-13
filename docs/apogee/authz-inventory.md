@@ -10,14 +10,14 @@ context. "Operator" below means `Policy :operate_mission`.
 
 ## The one rule underneath almost everything
 
-- `apps/cadence/lib/cadence/auth/policy.ex:114` · **access to a mission**. Today any active member
+- `apps/cadence/lib/cadence/platform/auth/policy.ex:114` · **access to a mission**. Today any active member
   of the organization operates every mission of that organization, with no mission-level grant.
   `:operate_mission` is the gate for nearly every row below. Cedar would need: per-mission roles
   for the principal (e.g. `viewer | operator | flight_director | admin` on `Mission::"…"`), and
   the mission as a resource in its organization. **This is the first policy to write**: once
   mission roles exist, most of the rows below become "role X on this mission" rather than "any
   operator".
-- `apps/cadence/lib/cadence/auth/policy.ex:72` · **create a mission** (§11 L4). Today it's
+- `apps/cadence/lib/cadence/platform/auth/policy.ex:72` · **create a mission** (§11 L4). Today it's
   organization admins and platform admins (`:create_missions` → `:organization_admin`). Cedar
   would need the principal's organization role and, if wanted, a quota or plan attribute on the
   organization.
@@ -30,7 +30,7 @@ even when it holds `organization_admin` or `platform_admin`. The check runs firs
 `Policy.authorize_organization_capability/4`, before any role or organization is read, so an
 action added there later is person-only too unless it's listed. The list is
 `@service_allowed_organization_actions` in `policy.ex`, pinned by
-`Cadence.Auth.OrganizationActionsPersonOnlyTest`. **It is empty since #384** (director, 11-19),
+`Cadence.Platform.Auth.OrganizationActionsPersonOnlyTest`. **It is empty since #384** (director, 11-19),
 which retired the three bearer routes that were its only reason:
 
 | Action | Service may? | Why |

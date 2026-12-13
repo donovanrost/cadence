@@ -9,7 +9,7 @@ defmodule Mix.Tasks.Cadence.Config.FramingDrift do
   use Mix.Task
 
   alias Cadence.Comms.FramingDrift
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
 
   @shortdoc "List profile framing that differs from transport ingress metadata"
 

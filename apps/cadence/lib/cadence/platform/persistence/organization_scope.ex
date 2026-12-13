@@ -9,7 +9,7 @@ defmodule Cadence.Platform.Persistence.OrganizationScope do
 
   import Ecto.Changeset
 
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
 
   @spec put_organization_id(Ecto.Changeset.t()) :: Ecto.Changeset.t()
   def put_organization_id(%Ecto.Changeset{} = changeset) do

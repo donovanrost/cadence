@@ -16,6 +16,7 @@ defmodule Cadence.MissionModels.FirstRevisionTest do
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
+  alias Cadence.Platform.Missions
   alias Cadence.Reads.MissionModelApprovals
 
   setup do
@@ -73,7 +74,7 @@ defmodule Cadence.MissionModels.FirstRevisionTest do
   end
 
   defp introduce!(c) do
-    {:ok, mission} = Cadence.Missions.fetch_mission(c.org, c.mid)
+    {:ok, mission} = Missions.fetch_mission(c.org, c.mid)
     current = Drafts.snapshot(mission, c.craft)
 
     document =

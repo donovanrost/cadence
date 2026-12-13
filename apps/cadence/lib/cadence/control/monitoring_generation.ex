@@ -25,7 +25,7 @@ defmodule Cadence.Control.MonitoringGeneration do
   alias Cadence.Catalog.CompositionPins
   alias Cadence.Control.{AuthoredVersions, ConfigurationGeneration}
   alias Cadence.MissionModels.{AuthoredHead, AuthoredLayer, Compositions}
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
   alias Cadence.SourceEndpoints
 
   @spec build(map()) :: {:ok, nil | map()} | {:error, term()}

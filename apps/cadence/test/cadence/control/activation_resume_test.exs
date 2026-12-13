@@ -15,13 +15,14 @@ defmodule Cadence.Control.ActivationResumeTest do
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.OperationalEvents.EventRow
+  alias Cadence.Platform.Missions
 
   @org "org-activation-resume"
   @mid "mission-activation-resume"
 
   setup do
     {first, revision, _endpoint} = Fixtures.setup_imported_mission!(@org, @mid)
-    {:ok, mission} = Cadence.Missions.fetch_mission(@org, @mid)
+    {:ok, mission} = Missions.fetch_mission(@org, @mid)
     scope = Fixtures.user_scope(@org, "operator")
     policy = ActivationPolicy.load(@org, @mid)
 

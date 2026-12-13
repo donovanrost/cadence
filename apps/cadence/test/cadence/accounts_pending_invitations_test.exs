@@ -1,9 +1,16 @@
 defmodule Cadence.AccountsPendingInvitationsTest do
   use Cadence.DataCase, async: true
-  alias Cadence.Accounts
-  alias Cadence.Accounts.{OrganizationInvitation, OrganizationInvitationRow, User, UserRow}
-  alias Cadence.Organizations
-  alias Cadence.Organizations.Organization
+  alias Cadence.Platform.Accounts
+
+  alias Cadence.Platform.Accounts.{
+    OrganizationInvitation,
+    OrganizationInvitationRow,
+    User,
+    UserRow
+  }
+
+  alias Cadence.Platform.Organizations
+  alias Cadence.Platform.Organizations.Organization
 
   test "counts every usable recipient invitation without depending on notification paging" do
     user = user!("recipient")

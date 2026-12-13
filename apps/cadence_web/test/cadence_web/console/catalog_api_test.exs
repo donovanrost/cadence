@@ -3,9 +3,9 @@ defmodule CadenceWeb.Console.CatalogAPITest do
   @moduletag :tmp_dir
   import Ecto.Query, only: [from: 2]
 
-  alias Cadence.Accounts
-  alias Cadence.Auth.Scope
   alias Cadence.Catalog.{Reimport, Upload}
+  alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 

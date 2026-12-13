@@ -9,8 +9,8 @@ defmodule Cadence.Management.ProviderAccountDirectory do
   always `nil` (credentials carry no expiry yet), so there's no `expiring`.
   """
 
-  alias Cadence.Accounts.ActorRef
-  alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Platform.Accounts.ActorRef
+  alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.GroundNetworks.{
     MissionProvider,
@@ -19,7 +19,7 @@ defmodule Cadence.Management.ProviderAccountDirectory do
     ProviderAccounts
   }
 
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
 
   @spec list(Scope.t()) :: {:ok, map()} | {:error, term()}
   def list(%Scope{organization_id: organization_id} = scope) do

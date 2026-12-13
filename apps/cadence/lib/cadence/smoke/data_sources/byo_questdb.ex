@@ -14,10 +14,10 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
   alias Cadence.Management.DataSources
   alias Cadence.Management.DataSources.Credentials, as: SourceCredentials
   alias Cadence.Management.DataSources.Credentials.EnvMaterialResolver
-  alias Cadence.Missions
-  alias Cadence.Missions.Mission
-  alias Cadence.Organizations
-  alias Cadence.Organizations.Organization
+  alias Cadence.Platform.Missions
+  alias Cadence.Platform.Missions.Mission
+  alias Cadence.Platform.Organizations
+  alias Cadence.Platform.Organizations.Organization
   alias Cadence.Platform.Repo
   alias Cadence.Telemetry.Sample
 

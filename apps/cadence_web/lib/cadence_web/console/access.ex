@@ -6,13 +6,15 @@ defmodule CadenceWeb.Console.Access do
   derived from the mission rather than from the session's current
   organization. That keeps two tabs on missions in different organizations
   working without one silently switching the other. Every mission read still
-  goes through `Cadence.Auth.Policy` (`:operate_mission`), and a mission the
+  goes through `Cadence.Platform.Auth.Policy` (`:operate_mission`), and a mission the
   actor cannot operate is reported as not found so its existence is not leaked.
   """
 
-  alias Cadence.Auth.Policy
-  alias Cadence.Auth.Scope
-  alias Cadence.Missions.Mission
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.Policy
+  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Missions
+  alias Cadence.Platform.Missions.Mission
 
   @typedoc """
   A person's browser session (cookie plus CSRF), or a service identity's bearer token (#753). A
@@ -57,7 +59,7 @@ defmodule CadenceWeb.Console.Access do
   """
   @spec credentials_from_bearer(binary()) :: {:ok, credentials()} | {:error, :unauthenticated}
   def credentials_from_bearer(token) when is_binary(token) and token != "" do
-    case Cadence.Auth.authenticate_api_token(token) do
+    case Auth.authenticate_api_token(token) do
       {:ok, %Scope{actor_kind: :service} = scope} ->
         {:ok, %{service_scope: scope, current_organization_id: scope.organization_id}}
 
@@ -87,7 +89,7 @@ defmodule CadenceWeb.Console.Access do
   def authenticate(%{service_scope: %Scope{} = scope}), do: {:ok, scope}
 
   def authenticate(%{session_token: token, admin_mode?: admin_mode?} = credentials) do
-    case Cadence.Auth.authenticate_browser_session(token,
+    case Auth.authenticate_browser_session(token,
            current_organization_id: Map.get(credentials, :current_organization_id),
            admin_mode?: admin_mode?
          ) do
@@ -107,7 +109,7 @@ defmodule CadenceWeb.Console.Access do
     %{admin_mode?: admin_mode?} = fresh(credentials)
 
     with organization_id when is_binary(organization_id) <-
-           Cadence.Missions.organization_id_for_mission(mission_id),
+           Missions.organization_id_for_mission(mission_id),
          {:ok, scope} <-
            authenticate(%{
              session_token: token,
@@ -116,7 +118,7 @@ defmodule CadenceWeb.Console.Access do
            }),
          :ok <- authorize_operate(scope, organization_id, mission_id),
          {:ok, %Mission{} = mission} <-
-           Cadence.Missions.fetch_mission(organization_id, mission_id) do
+           Missions.fetch_mission(organization_id, mission_id) do
       {:ok, scope, mission}
     else
       {:error, :unauthenticated} -> {:error, :unauthenticated}
@@ -129,11 +131,11 @@ defmodule CadenceWeb.Console.Access do
   def authorize_mission(%{service_scope: %Scope{} = scope}, mission_id)
       when is_binary(mission_id) do
     with organization_id when is_binary(organization_id) <-
-           Cadence.Missions.organization_id_for_mission(mission_id),
+           Missions.organization_id_for_mission(mission_id),
          true <- organization_id == scope.organization_id,
          :ok <- authorize_operate(scope, organization_id, mission_id),
          {:ok, %Mission{} = mission} <-
-           Cadence.Missions.fetch_mission(organization_id, mission_id) do
+           Missions.fetch_mission(organization_id, mission_id) do
       {:ok, scope, mission}
     else
       _other -> {:error, :mission_not_found}

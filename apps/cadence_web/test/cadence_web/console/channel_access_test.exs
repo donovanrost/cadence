@@ -10,12 +10,13 @@ defmodule CadenceWeb.Console.ChannelAccessTest do
   import Phoenix.ChannelTest, except: [connect: 2, connect: 3, push: 3]
   require Phoenix.ChannelTest
 
-  alias Cadence.Accounts.MembershipAdministration
-  alias Cadence.Administration.OrganizationPeople
   alias Cadence.CommandAuthoringFixtures
   alias Cadence.Commanding.Groups.Validation
   alias Cadence.Control.Commanding.GroupSubmission
   alias Cadence.ExactCommandAuthoringFixtures
+  alias Cadence.Platform.Accounts.MembershipAdministration
+  alias Cadence.Platform.Administration.OrganizationPeople
+  alias Cadence.Platform.Auth
   alias CadenceWeb.ConsoleSocket
   alias CadenceWeb.TestFixtures
 
@@ -70,7 +71,7 @@ defmodule CadenceWeb.Console.ChannelAccessTest do
 
   defp scope(token, org) do
     {:ok, scope} =
-      Cadence.Auth.authenticate_browser_session(token,
+      Auth.authenticate_browser_session(token,
         current_organization_id: org.organization_id
       )
 

@@ -6,10 +6,10 @@ defmodule Cadence.Management.Activations do
   import Ecto.Query
 
   alias Cadence.ApplicationDispatch.BindingSet
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Catalog.ConfigurationReviews
   alias Cadence.Governance
   alias Cadence.Governance.{Accountability, ActivationPolicy}
+  alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.Management.Activations.{
     ActivationDecision,

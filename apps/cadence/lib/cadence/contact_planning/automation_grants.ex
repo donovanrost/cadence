@@ -8,8 +8,8 @@ defmodule Cadence.ContactPlanning.AutomationGrants do
 
   import Ecto.Query
 
-  alias Cadence.Auth
-  alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Ids
 
   alias Cadence.ContactPlanning.{

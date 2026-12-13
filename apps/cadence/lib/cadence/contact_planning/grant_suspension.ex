@@ -18,12 +18,12 @@ defmodule Cadence.ContactPlanning.GrantSuspension do
 
   import Ecto.Query
 
-  alias Cadence.Auth
-  alias Cadence.Auth.Scope
   alias Cadence.ContactPlanning.{AutomationGrant, AutomationGrantDecisions, ContentHash}
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Contacts.Store.AutomationGrantRow
-  alias Cadence.Missions
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo
 

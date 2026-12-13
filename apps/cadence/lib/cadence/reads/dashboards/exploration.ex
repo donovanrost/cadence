@@ -6,9 +6,9 @@ defmodule Cadence.Reads.Dashboards.Exploration do
   and metadata must pass through a dedicated projection before serialization.
   Unsupported source/scope semantics are errors, never mission-wide fallbacks.
   """
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Dashboards.{Resolution, ResolutionContext, RuntimeComposition}
-  alias Cadence.Missions
+  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Missions
   alias Cadence.Reads.Dashboards.{ExplorationQuery, ExplorationRequest, ExplorationSample}
   alias Cadence.Reads.OperationalState
   alias Cadence.SpacecraftStore

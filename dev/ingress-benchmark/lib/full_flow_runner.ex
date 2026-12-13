@@ -6,8 +6,10 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
   alias Cadence.ApplicationDispatch.BindingSet
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact}
   alias Cadence.IngressBenchmark.{EphemeralIngressArchive, EphemeralProtocolRecordArchive}
-  alias Cadence.Missions.Mission
-  alias Cadence.Organizations.Organization
+  alias Cadence.Platform.Missions
+  alias Cadence.Platform.Missions.Mission
+  alias Cadence.Platform.Organizations
+  alias Cadence.Platform.Organizations.Organization
   alias Cadence.Platform.Repo
   alias Cadence.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
   alias Cadence.Runtime
@@ -310,7 +312,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
         display_name: "Ingress Benchmark"
       })
 
-    {:ok, _organization} = Cadence.Organizations.persist_organization(organization)
+    {:ok, _organization} = Organizations.persist_organization(organization)
 
     mission =
       Mission.new(%{
@@ -320,7 +322,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
         display_name: "Ingress Benchmark"
       })
 
-    {:ok, _mission} = Cadence.Missions.persist_mission(mission)
+    {:ok, _mission} = Missions.persist_mission(mission)
 
     spacecraft =
       Spacecraft.new(%{

@@ -10,9 +10,9 @@ defmodule Cadence.Control.ModelWithdrawal do
   """
 
   alias Cadence.Applications.ConfigurationLock
-  alias Cadence.Auth.Scope
   alias Cadence.Governance.ActivationLocks
   alias Cadence.MissionModels.RevisionDecisions
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
 
   @doc "See `Cadence.MissionModels.RevisionDecisions.withdraw/5`."

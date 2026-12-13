@@ -4,8 +4,8 @@ defmodule Cadence.Reads.Dashboards.Versions do
   JSON for diffing, without authoring metadata. (The legacy page's list and staged views went with
   L8a.)
   """
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Dashboards.{Document, Documents, Version, VersionDiff}
+  alias Cadence.Platform.Auth.{Policy, Scope}
 
   @spec compare(Scope.t(), binary(), binary(), pos_integer(), pos_integer()) ::
           {:ok, map()} | {:error, :unavailable}

@@ -5,7 +5,7 @@ defmodule Cadence.GroundNetworks.ProviderAccounts do
   import Ecto.Query
   alias Ecto.Multi
 
-  alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.GroundNetworks.{
     ProviderAccount,
