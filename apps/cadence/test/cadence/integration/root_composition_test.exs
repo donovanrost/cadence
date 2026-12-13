@@ -16,6 +16,44 @@ defmodule Cadence.Integration.RootCompositionTest do
     end
   end
 
+  test "the root builds one composition per layer and passes the lower layers' values up" do
+    composition = composition(:alpha)
+
+    assert %Cadence.Platform.Composition{} = composition.platform
+    assert %Cadence.Data.Composition{} = composition.data
+    assert %Cadence.Control.Composition{} = composition.control
+    assert %Cadence.Reads.Composition{} = composition.reads
+
+    assert composition.control.runtime_process_namespace ==
+             composition.data.runtime_process_namespace
+
+    assert composition.control.uplink_session_policy == composition.data.uplink_session_policy
+    assert composition.reads.event_bus == composition.platform.event_bus
+
+    assert composition.reads.dashboard_runtime_composition.telemetry_storage_policy ==
+             composition.data.telemetry_storage_policy
+  end
+
+  test "each layer declares its job handlers under its own key and the root merges them" do
+    layers = [
+      :management_job_handlers,
+      :data_job_handlers,
+      :control_job_handlers,
+      :reads_job_handlers
+    ]
+
+    declared = Enum.map(layers, &Application.fetch_env!(:cadence, &1))
+
+    assert Enum.all?(declared, &(map_size(&1) > 0))
+    assert RootComposition.job_handlers() == Enum.reduce(declared, %{}, &Map.merge(&2, &1))
+
+    assert map_size(RootComposition.job_handlers()) ==
+             declared |> Enum.map(&map_size/1) |> Enum.sum()
+
+    assert %{handlers: handlers} = RootComposition.job_runner()
+    assert handlers == RootComposition.job_handlers()
+  end
+
   test "two explicit compositions retain distinct process and storage ownership" do
     alpha = composition(:alpha)
     bravo = composition(:bravo)
