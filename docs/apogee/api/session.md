@@ -196,7 +196,7 @@ The signed-in user's own account, under `/api/v1/account` (no organization or mi
 ### Attempt limit (api-ops)
 
 Every password check (sign-in, the current password here, admin mode) is throttled
-(`Cadence.Accounts.AttemptLimit`). There's no lockout, only waits:
+(`Cadence.Platform.Accounts.AttemptLimit`). There's no lockout, only waits:
 
 - Failures count per account from one address (5 free), per account from anywhere (20 free) and
   per address (50 free). Past its free failures, a bucket makes the next check wait 1 s,
@@ -212,7 +212,7 @@ Every password check (sign-in, the current password here, admin mode) is throttl
   many wrong passwords. Try again in N seconds" (or "N minutes") and a `Retry-After` header.
 - **Unlock:** waits are capped, so anyone, the environment admin included, gets in after at
   most 5 min. To let someone in sooner, an operator runs
-  `Cadence.Accounts.AttemptLimit.clear("person@example.com")` on the node's remote console. A
+  `Cadence.Platform.Accounts.AttemptLimit.clear("person@example.com")` on the node's remote console. A
   restart also forgets everything (the counts are in memory, per node).
 - Addresses are `conn.remote_ip`. Behind a proxy that doesn't pass the client address on, every
   client shares one address bucket. Deploy with the client address forwarded.

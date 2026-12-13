@@ -6,14 +6,14 @@ defmodule Cadence.MissionModels.SeparationTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Accounts.{OrganizationMembership, User}
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Auth.Scope
   alias Cadence.Catalog.Actor
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.MissionModelFixtures
   alias Cadence.MissionModels
   alias Cadence.MissionModels.{Comparison, RevisionDecisions, RevisionRow}
+  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.MissionModelApprovals
 
   setup do

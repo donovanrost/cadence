@@ -8,8 +8,8 @@ defmodule Cadence.Reads.Dashboards.LibraryRows do
 
   import Ecto.Query
 
-  alias Cadence.Auth.Policy
   alias Cadence.Dashboards.{Authoring, DashboardLibraryVersion, LibraryLifecycle}
+  alias Cadence.Platform.Auth.Policy
   alias Cadence.Platform.Repo
   alias Cadence.Reads.Dashboards.Authors
 

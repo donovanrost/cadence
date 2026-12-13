@@ -11,12 +11,13 @@ defmodule CadenceWeb.Console.ActivationAuthorRefusalAPITest do
   alias Cadence.ApplicationDispatch.BindingSet
   alias Cadence.Applications.SpacecraftConfiguration.{Drafts, Review}
   alias Cadence.Applications.TelemetryDecomFixtures, as: CatalogFixtures
-  alias Cadence.Auth
-  alias Cadence.Auth.{Scope, ServiceAccountableRow, ServiceIdentity}
   alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Control.ActivationRequests.Refusals
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations, as: ManagementActivations
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.{Scope, ServiceAccountableRow, ServiceIdentity}
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.Repo
   alias CadenceWeb.Console.ApproveRefusals
   alias CadenceWeb.TestFixtures
@@ -44,7 +45,7 @@ defmodule CadenceWeb.Console.ActivationAuthorRefusalAPITest do
         "value" => %{"approval_requirement" => "independent"}
       })
 
-    {:ok, mission} = Cadence.Missions.fetch_mission(org.organization_id, mission.mission_id)
+    {:ok, mission} = Missions.fetch_mission(org.organization_id, mission.mission_id)
     save!(a_scope, mission, craft, revision.catalog_revision_id, [42])
     save!(b_scope, mission, craft, revision.catalog_revision_id, [42])
 

@@ -4,8 +4,8 @@ defmodule Cadence.Reads.ContactStart do
   named-release block (api U46) and the hand-started rows on the passes read (U78).
   """
 
-  alias Cadence.Accounts.MemberNames
   alias Cadence.Contacts.RealizedContact
+  alias Cadence.Platform.Accounts.MemberNames
 
   @doc """
   Who started it (domain's metadata "started_by" {kind, id}); nil before it starts. kind is

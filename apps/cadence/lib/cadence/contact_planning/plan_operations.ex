@@ -20,7 +20,7 @@ defmodule Cadence.ContactPlanning.PlanOperations do
 
   import Ecto.Query
 
-  alias Cadence.Auth.Scope
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Ids
   alias Cadence.Platform.Repo
 

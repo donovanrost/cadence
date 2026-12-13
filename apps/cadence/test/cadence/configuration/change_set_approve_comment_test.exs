@@ -20,12 +20,13 @@ defmodule Cadence.Configuration.ChangeSetApproveCommentTest do
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Management.Activations.ActivationDecisionRow
+  alias Cadence.Platform.Missions
 
   setup do
     org = "org-comment-521-#{System.unique_integer([:positive])}"
     mid = "mission-comment-521-#{System.unique_integer([:positive])}"
     {craft, revision, endpoint} = Fixtures.setup_imported_mission!(org, mid)
-    {:ok, mission} = Cadence.Missions.fetch_mission(org, mid)
+    {:ok, mission} = Missions.fetch_mission(org, mid)
     author = Fixtures.user_scope(org, "author")
     reviewer = Fixtures.user_scope(org, "reviewer")
 

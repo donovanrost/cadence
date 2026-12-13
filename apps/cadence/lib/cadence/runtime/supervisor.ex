@@ -4,6 +4,7 @@ defmodule Cadence.Runtime.Supervisor do
   use Supervisor
 
   alias Cadence.IngressArchive
+  alias Cadence.Platform.Missions
   alias Cadence.Protocol.RecordArchive
   alias Cadence.RootComposition
 
@@ -69,7 +70,7 @@ defmodule Cadence.Runtime.Supervisor do
           # #83: watches the contacts' ingest buffers and dropped frames for the attention read.
           {Cadence.Runtime.IngressBackpressureMonitor,
            process_namespace: process_namespace,
-           organization_for: &Cadence.Missions.organization_id_for_mission/1},
+           organization_for: &Missions.organization_id_for_mission/1},
           {SessionReadiness,
            name: SessionReadiness.name(process_namespace), policy: session_policy(composition)},
           # (A): one listener per listen-mode provider profile, handing peers to their contacts.

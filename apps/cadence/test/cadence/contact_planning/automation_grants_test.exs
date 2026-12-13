@@ -1,9 +1,9 @@
 defmodule Cadence.ContactPlanning.AutomationGrantsTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Accounts.{OrganizationMembership, User}
-  alias Cadence.Auth
-  alias Cadence.Auth.{Scope, ServiceIdentity}
+  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
   alias Cadence.Platform.Repo
 
   alias Cadence.ContactPlanning.{

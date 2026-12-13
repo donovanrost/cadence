@@ -1,6 +1,6 @@
 defmodule CadenceWeb.DashboardWorkspaceReadTest do
   use CadenceWeb.ConnCase, async: false
-  alias Cadence.Auth.Scope
+  alias Cadence.Platform.Auth.Scope
 
   alias Cadence.Dashboards.{
     DocumentCodec,

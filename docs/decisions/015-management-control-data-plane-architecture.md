@@ -379,7 +379,7 @@ control-plane state because it decides operational lifecycle.
 ### 10. Authentication And Actor Context
 
 User and service actor authorization is evaluated at management and externally
-invoked control-plane boundaries through `Cadence.Auth.Scope` and policy.
+invoked control-plane boundaries through `Cadence.Platform.Auth.Scope` and policy.
 
 An approved handoff preserves actor and policy evidence, but data-plane workers
 do not receive a live user session or independently reinterpret actor roles.

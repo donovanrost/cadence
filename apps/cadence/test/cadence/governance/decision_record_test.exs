@@ -2,9 +2,9 @@ defmodule Cadence.Governance.DecisionRecordTest do
   @moduledoc "The four-eyes decision record contract (P3 step 1)."
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Accounts.User
-  alias Cadence.Auth.Scope
   alias Cadence.Governance.DecisionRecord
+  alias Cadence.Platform.Accounts.User
+  alias Cadence.Platform.Auth.Scope
 
   @subject %{kind: "change_set", id: "cs-1", version: 3, digest: "sha-abc"}
 

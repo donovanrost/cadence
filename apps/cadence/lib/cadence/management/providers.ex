@@ -1,9 +1,9 @@
 defmodule Cadence.Management.Providers do
   @moduledoc "Management-plane boundary for provider accounts and mission configuration."
 
-  alias Cadence.Auth.Scope
   alias Cadence.GroundNetworks.{MissionProvider, MissionProviders}
   alias Cadence.Management.Providers.ProviderConfiguration
+  alias Cadence.Platform.Auth.Scope
 
   @spec persist_provider(Scope.t() | binary(), MissionProvider.t()) ::
           {:ok, MissionProvider.t()} | {:error, term()}

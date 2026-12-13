@@ -15,7 +15,10 @@ defmodule Cadence.Management.BootIsolationTest do
     children = supervisor |> Supervisor.which_children() |> Enum.map(&elem(&1, 0)) |> Enum.sort()
 
     assert children ==
-             Enum.sort([Cadence.Accounts.AttemptLimit, Cadence.Auth.MissionOrganizationCache])
+             Enum.sort([
+               Cadence.Platform.Accounts.AttemptLimit,
+               Cadence.Platform.Auth.MissionOrganizationCache
+             ])
 
     assert_unstarted(Cadence.Control.Supervisor)
     assert_unstarted(Cadence.Runtime.Supervisor)

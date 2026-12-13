@@ -5,7 +5,7 @@ defmodule Cadence.GroundNetworks.ProviderAccountGrants do
   import Ecto.Query
   alias Ecto.Multi
 
-  alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.GroundNetworks.{
     ProviderAccountGrant,
@@ -17,7 +17,7 @@ defmodule Cadence.GroundNetworks.ProviderAccountGrants do
   alias Cadence.GroundNetworks.ProviderAccountGrants.GrantRow,
     as: ProviderAccountGrantRow
 
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.Repo
 
   @spec grant(Scope.t(), binary(), binary(), map(), keyword()) ::

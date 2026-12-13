@@ -1,8 +1,8 @@
 defmodule Cadence.ContactPlanning.ContactPlanApprovalsTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Accounts.{OrganizationMembership, User}
-  alias Cadence.Auth.Scope
+  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
+  alias Cadence.Platform.Auth.Scope
 
   alias Cadence.ContactPlanning.{
     ContactPlanApprovals,

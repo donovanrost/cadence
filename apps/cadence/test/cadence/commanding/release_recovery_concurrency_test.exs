@@ -1,6 +1,6 @@
 defmodule Cadence.Commanding.ReleaseRecoveryConcurrencyTest do
   use Cadence.DataCase, async: false
-  alias Cadence.Accounts.{OrganizationMembershipRow, UserRow}
+  alias Cadence.Platform.Accounts.{OrganizationMembershipRow, UserRow}
 
   alias Cadence.Commanding.{
     CommandApprovalRow,
@@ -16,9 +16,9 @@ defmodule Cadence.Commanding.ReleaseRecoveryConcurrencyTest do
 
   alias Cadence.CommandReviewFixtures
   alias Cadence.Control.Commanding, as: ControlCommanding
-  alias Cadence.Missions.MissionRow
   alias Cadence.OperationalEvents.EventRow
-  alias Cadence.Organizations.OrganizationRow
+  alias Cadence.Platform.Missions.MissionRow
+  alias Cadence.Platform.Organizations.OrganizationRow
   alias Cadence.Projections.MissionEvents.Store.MissionEventRow
   alias Cadence.TestSupport.DecisionRecordPurge
   alias Ecto.Adapters.SQL

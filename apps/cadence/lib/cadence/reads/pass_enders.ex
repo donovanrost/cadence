@@ -12,8 +12,8 @@ defmodule Cadence.Reads.PassEnders do
 
   import Ecto.Query
 
-  alias Cadence.Accounts.ActorRef
   alias Cadence.Contacts.ScheduleOperation
+  alias Cadence.Platform.Accounts.ActorRef
   alias Cadence.Platform.Repo
 
   @ended [:canceled, :rejected, :failed]

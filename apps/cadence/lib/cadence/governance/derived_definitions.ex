@@ -3,7 +3,7 @@ defmodule Cadence.Governance.DerivedDefinitions do
   import Ecto.Query
   alias Cadence.DerivedTelemetry.Definition
   alias Cadence.Governance.GovernedDerivedTelemetryDefinitionRow, as: Row
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.Repo
   alias Cadence.Platform.SaveTrail
   alias Ecto.Adapters.SQL

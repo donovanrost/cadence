@@ -8,7 +8,7 @@ defmodule Cadence.Control.PlanningRequirements do
   field (`max_gap_seconds: null` is no limit), as `ContactRequirements` merges them.
   """
 
-  alias Cadence.Auth.Scope
+  alias Cadence.Platform.Auth.Scope
 
   alias Cadence.ContactPlanning.{
     ContactRequirements,
@@ -18,9 +18,9 @@ defmodule Cadence.Control.PlanningRequirements do
     TemplateDescriptions
   }
 
-  alias Cadence.Accounts.ActorRef
   alias Cadence.Control.PlanningOperations
   alias Cadence.Control.PlanningRequirements.Schema
+  alias Cadence.Platform.Accounts.ActorRef
   alias Cadence.SpacecraftStore
 
   # Explicit string -> atom maps, never String.to_existing_atom: an atom may not exist yet when its

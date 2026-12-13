@@ -27,7 +27,7 @@ defmodule Cadence.Governance.DecisionRecord do
   database triggers refusing UPDATE, DELETE and TRUNCATE, and an ExUnit guard checks them.
   """
 
-  alias Cadence.Auth.Scope
+  alias Cadence.Platform.Auth.Scope
 
   # #499 (api-ops' contract): `suspended` (a tightening of the approval setting, never blocked:
   # the server records the hash, none is required) and `resumed` (an approval-like act on the

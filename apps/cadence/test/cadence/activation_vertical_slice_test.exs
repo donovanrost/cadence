@@ -3,10 +3,7 @@ defmodule Cadence.ActivationVerticalSliceTest do
 
   @moduletag :config
 
-  alias Cadence.Accounts.User
   alias Cadence.ApplicationDispatch.BindingSet
-  alias Cadence.Auth
-  alias Cadence.Auth.{Scope, ServiceIdentity}
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.MissionRuntimeReconciler
@@ -16,6 +13,9 @@ defmodule Cadence.ActivationVerticalSliceTest do
   alias Cadence.MissionModelCatalogNaming
   alias Cadence.MissionModelFixtures
   alias Cadence.MissionModels
+  alias Cadence.Platform.Accounts.User
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
   alias Cadence.Runtime
   alias Cadence.Runtime.Missions, as: RuntimeMissions
 

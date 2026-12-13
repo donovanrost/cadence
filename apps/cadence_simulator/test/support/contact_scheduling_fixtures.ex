@@ -8,10 +8,10 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
   alias Cadence.Comms.RoutingRuleStore
   alias Cadence.Platform.Repo
 
-  alias Cadence.Accounts.{OrganizationMembership, User}
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
-  alias Cadence.Auth.Scope
   alias Cadence.Comms.{RoutingRule, Transport}
+  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
+  alias Cadence.Platform.Auth.Scope
 
   alias Cadence.Contacts.{
     ProviderBooking,

@@ -1,11 +1,11 @@
 defmodule Cadence.ContactPlanning.ContactPlansTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Accounts.{OrganizationMembership, User}
-  alias Cadence.Auth.Scope
   alias Cadence.ContactPlanning.{ContactPlans, ContactRequirements, Planner}
   alias Cadence.Management.Contacts.Store.ContactPlanOpportunityRefRow
   alias Cadence.Management.Contacts.Store.ContactPlanRow
+  alias Cadence.Platform.Accounts.{OrganizationMembership, User}
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
   alias Cadence.Spacecraft
 

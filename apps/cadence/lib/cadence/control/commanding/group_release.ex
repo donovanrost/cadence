@@ -18,8 +18,8 @@ defmodule Cadence.Control.Commanding.GroupRelease do
   when the first member stops.
   """
 
-  alias Cadence.Accounts.User
-  alias Cadence.Auth.Scope
+  alias Cadence.Platform.Accounts.User
+  alias Cadence.Platform.Auth.Scope
 
   alias Cadence.Commanding.{
     Cancellation,

@@ -54,8 +54,8 @@ defmodule Cadence.Control.ConfigurationGeneration do
   alias Cadence.Governance
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.MissionModels.CatalogApids
-  alias Cadence.Missions
   alias Cadence.Platform.ConfigurationSettings
+  alias Cadence.Platform.Missions
   alias Cadence.SourceEndpoints
   alias Cadence.SpacecraftStore
   alias Cadence.SpacecraftStore.Overrides

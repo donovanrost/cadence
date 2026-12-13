@@ -7,7 +7,7 @@ defmodule CadenceWeb.Console.ServiceIdentityController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Administration.ServiceIdentityAdministration, as: Identities
+  alias Cadence.Platform.Administration.ServiceIdentityAdministration, as: Identities
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def create(conn, %{"organization_id" => organization_id} = params) do

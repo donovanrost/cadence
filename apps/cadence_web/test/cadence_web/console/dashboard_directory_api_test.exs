@@ -5,6 +5,7 @@ defmodule CadenceWeb.Console.DashboardDirectoryAPITest do
   import CadenceWeb.OpsDashboardPageTestSupport
 
   alias Cadence.Dashboards.{Document, Documents, Placement, PlaylistStore, WidgetDef}
+  alias Cadence.Platform.Auth
   alias Cadence.Reads.Dashboards.BindingSummary
   alias CadenceWeb.TestFixtures
 
@@ -123,7 +124,7 @@ defmodule CadenceWeb.Console.DashboardDirectoryAPITest do
     assert length(list(c)["data"]["dashboards"]) == 1
 
     revoked = conn(c)
-    :ok = Cadence.Auth.revoke_user_session(get_session(revoked, :user_session_token))
+    :ok = Auth.revoke_user_session(get_session(revoked, :user_session_token))
     assert revoked |> put(path(c, "/star")) |> json_response(401)
     assert list(c)["data"]["shortcuts"]["starred"] == []
   end

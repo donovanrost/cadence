@@ -26,7 +26,7 @@ defmodule Cadence.Reads.MissionApps do
     Registry
   }
 
-  alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Reads.AppStatus
   alias Cadence.SpacecraftStore
 

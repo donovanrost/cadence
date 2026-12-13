@@ -5,6 +5,7 @@ defmodule Cadence.Configuration.SwitchGenerationTest do
   alias Cadence.Applications.{ApplicationInstallations, ConsoleContext}
   alias Cadence.Applications.SpacecraftConfiguration.{CatalogAuthority, Drafts, Review}
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Platform.Missions
 
   alias Cadence.Catalog.{
     ChangeSetSpacecraft,
@@ -25,7 +26,7 @@ defmodule Cadence.Configuration.SwitchGenerationTest do
     org = "org-switch-gen-#{System.unique_integer([:positive])}"
     mid = "mission-switch-gen-#{System.unique_integer([:positive])}"
     {craft, revision, endpoint} = Fixtures.setup_imported_mission!(org, mid)
-    {:ok, mission} = Cadence.Missions.fetch_mission(org, mid)
+    {:ok, mission} = Missions.fetch_mission(org, mid)
     scope = Fixtures.user_scope(org, "operator")
     policy = ActivationPolicy.load(org, mid)
 

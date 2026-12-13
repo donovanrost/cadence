@@ -17,7 +17,7 @@ defmodule Cadence.Control.MonitoringApplyTest do
   alias Cadence.Management.Activations
   alias Cadence.MissionModels
   alias Cadence.MissionModels.{AuthoredHead, AuthoredLayer}
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
 
   setup do
     org = "org-monitoring-apply-#{System.unique_integer([:positive])}"

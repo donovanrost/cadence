@@ -9,8 +9,8 @@ defmodule CadenceWeb.SettingsSectionsGoldenTest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.Applications.Registry
-  alias Cadence.Auth.Scope
   alias Cadence.Management.{ConsoleSettings, Settings}
+  alias Cadence.Platform.Auth.Scope
   alias CadenceWeb.TestFixtures
 
   @golden_path Path.expand("../support/golden/settings_sections.json", __DIR__)

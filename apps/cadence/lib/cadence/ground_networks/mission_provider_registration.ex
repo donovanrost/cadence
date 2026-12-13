@@ -1,6 +1,6 @@
 defmodule Cadence.GroundNetworks.MissionProviderRegistration do
   @moduledoc "Authorized mission-provider registration independent of frontend transport."
-  alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.GroundNetworks.{
     DeliveryPolicy,

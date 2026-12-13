@@ -1,9 +1,7 @@
 defmodule Cadence.CommandGroupFixtures do
   @moduledoc false
 
-  alias Cadence.Accounts.{OrganizationMembership, OrganizationMembershipRow, User, UserRow}
   alias Cadence.Activations.ActiveBindingSetRow
-  alias Cadence.Auth.Scope
   alias Cadence.Catalog.{FleetSnapshot, SpacecraftConfigurationInput}
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.CommandAuthoringFixtures
@@ -19,7 +17,17 @@ defmodule Cadence.CommandGroupFixtures do
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModels
   alias Cadence.MissionModels.Compositions
+
+  alias Cadence.Platform.Accounts.{
+    OrganizationMembership,
+    OrganizationMembershipRow,
+    User,
+    UserRow
+  }
+
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Ids
+  alias Cadence.Platform.Organizations
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures
@@ -381,7 +389,7 @@ defmodule Cadence.CommandGroupFixtures do
       })
 
     Repo.insert!(OrganizationMembershipRow.changeset(member))
-    {:ok, org} = Cadence.Organizations.fetch_organization(c.org)
+    {:ok, org} = Organizations.fetch_organization(c.org)
 
     Scope.new(%{
       user: user,

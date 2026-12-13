@@ -9,14 +9,14 @@ defmodule Cadence.Reads.MissionModelApprovals do
   earlier: `against` null, ux U90).
   """
 
-  alias Cadence.Accounts.ActorRef
-  alias Cadence.Accounts.MemberNames
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Catalog
   alias Cadence.Catalog.ModelRevisions
   alias Cadence.Control.{Activations, ModelApprovalGate}
   alias Cadence.MissionModels
   alias Cadence.MissionModels.{ApprovalReads, Comparison, CompositionApproval, RevisionDecisions}
+  alias Cadence.Platform.Accounts.ActorRef
+  alias Cadence.Platform.Accounts.MemberNames
+  alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Reads.Catalog.RevisionBase
   alias Cadence.Reads.CommandGroups
   alias Cadence.Reads.MissionModelApprovals.CompositionKeys

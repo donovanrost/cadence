@@ -1,8 +1,10 @@
 defmodule Cadence.SpacecraftFacadeTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Missions.Mission
-  alias Cadence.Organizations.Organization
+  alias Cadence.Platform.Missions
+  alias Cadence.Platform.Missions.Mission
+  alias Cadence.Platform.Organizations
+  alias Cadence.Platform.Organizations.Organization
   alias Cadence.Spacecraft
 
   defp seed_org_and_mission do
@@ -12,7 +14,7 @@ defmodule Cadence.SpacecraftFacadeTest do
         slug: "acme-#{System.unique_integer([:positive])}"
       })
 
-    {:ok, org} = Cadence.Organizations.persist_organization(org)
+    {:ok, org} = Organizations.persist_organization(org)
 
     mission =
       Mission.new(%{
@@ -21,7 +23,7 @@ defmodule Cadence.SpacecraftFacadeTest do
         display_name: "Mission One"
       })
 
-    {:ok, mission} = Cadence.Missions.persist_mission(mission)
+    {:ok, mission} = Missions.persist_mission(mission)
     {org, mission}
   end
 

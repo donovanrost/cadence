@@ -21,6 +21,8 @@ defmodule Cadence.Control.Commanding.GroupDecision do
     RequestValidation
   }
 
+  alias Cadence.Platform.Auth.Scope
+
   alias Cadence.Commanding.Groups.{Admission, CommandGroup, GroupStore}
   alias Cadence.Control.Commanding.WithdrawnAtGo
   alias Cadence.Governance.Accountability
@@ -67,7 +69,7 @@ defmodule Cadence.Control.Commanding.GroupDecision do
     AuthoringIdentity.digest({:command_group_members_v1, entries})
   end
 
-  @spec decide(Cadence.Auth.Scope.t(), binary(), binary(), map()) ::
+  @spec decide(Scope.t(), binary(), binary(), map()) ::
           {:ok, CommandGroup.t()} | {:error, term()}
   # todo(authz): Cedar should decide who may GO / NO-GO / send back this group (DECISIONS #62:
   # any mission operator today, minus self-approval), e.g. by hazard, fleet reach or subsystem.

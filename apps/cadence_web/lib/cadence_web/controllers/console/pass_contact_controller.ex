@@ -9,9 +9,9 @@ defmodule CadenceWeb.Console.PassContactController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Auth.Policy
   alias Cadence.Contacts
   alias Cadence.Contacts.PassContacts
+  alias Cadence.Platform.Auth.Policy
   alias Cadence.Reads.{PassContactFields, Passes}
   alias CadenceWeb.Console.{PassController, Problem}
 

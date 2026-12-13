@@ -16,14 +16,16 @@ defmodule Cadence.Control.ActivationAuthorSeparationTest do
     Review
   }
 
+  alias Cadence.Platform.Missions
+
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
-  alias Cadence.Auth
-  alias Cadence.Auth.ServiceIdentity
   alias Cadence.Catalog.ConfigurationReviews
   alias Cadence.Catalog.SpacecraftConfigurationInput
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.ServiceIdentity
   alias Cadence.Platform.Repo
   alias Cadence.SpacecraftStore.SpacecraftRow
 
@@ -31,7 +33,7 @@ defmodule Cadence.Control.ActivationAuthorSeparationTest do
     org = "org-author-sep-#{System.unique_integer([:positive])}"
     mid = "mission-author-sep-#{System.unique_integer([:positive])}"
     {craft, revision, _endpoint} = Fixtures.setup_imported_mission!(org, mid)
-    {:ok, mission} = Cadence.Missions.fetch_mission(org, mid)
+    {:ok, mission} = Missions.fetch_mission(org, mid)
     a = Fixtures.user_scope(org, "author-a")
     policy = ActivationPolicy.load(org, mid)
 
@@ -250,7 +252,7 @@ defmodule Cadence.Control.ActivationAuthorSeparationTest do
     org = "org-author-q-#{System.unique_integer([:positive])}"
     mid = "mission-author-q-#{System.unique_integer([:positive])}"
     {craft, revision, _endpoint} = Fixtures.setup_imported_mission!(org, mid)
-    {:ok, mission} = Cadence.Missions.fetch_mission(org, mid)
+    {:ok, mission} = Missions.fetch_mission(org, mid)
     c = %{org: org, mission: mission, catalog: revision.catalog_revision_id}
     admin = Fixtures.user_scope(org, "policy-admin")
     policy = ActivationPolicy.load(org, mid)

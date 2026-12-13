@@ -6,7 +6,7 @@ defmodule Cadence.ContactPlanning.ContactPlans do
   alias Cadence.Platform.Ids
   alias Ecto.Changeset
 
-  alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.ContactPlanning.PlanUpdates
 
@@ -21,7 +21,7 @@ defmodule Cadence.ContactPlanning.ContactPlans do
 
   alias Cadence.Management.Contacts.FleetSnapshotReader
 
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
 
   alias Cadence.Management.Contacts.Store.ContactOpportunitySnapshotRow
   alias Cadence.Management.Contacts.Store.ContactPlanApprovalRow

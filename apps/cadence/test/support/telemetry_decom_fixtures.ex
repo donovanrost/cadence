@@ -1,11 +1,11 @@
 defmodule Cadence.Applications.TelemetryDecomFixtures do
   @moduledoc false
 
-  alias Cadence.Accounts.User
-  alias Cadence.Auth.Scope
   alias Cadence.Catalog
   alias Cadence.Catalog.Artifact
   alias Cadence.MissionModelApproval
+  alias Cadence.Platform.Accounts.User
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.ContentHash
   alias Cadence.Runtime.MissionModelPlanDecoder
   alias Cadence.SemanticRuntime

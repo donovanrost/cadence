@@ -7,6 +7,7 @@ defmodule CadenceWeb.Console.SignInController do
 
   use CadenceWeb, :controller
 
+  alias Cadence.Platform.Auth
   alias CadenceWeb.AdminMode
   alias CadenceWeb.Console.Problem
 
@@ -14,7 +15,7 @@ defmodule CadenceWeb.Console.SignInController do
 
   def create(conn, %{"email" => email, "password" => password} = params)
       when is_binary(email) and is_binary(password) do
-    case Cadence.Auth.sign_in(email, password, ip: conn.remote_ip) do
+    case Auth.sign_in(email, password, ip: conn.remote_ip) do
       {:ok, issued} ->
         target = return_target(params["return_to"], get_session(conn, :user_return_to))
 

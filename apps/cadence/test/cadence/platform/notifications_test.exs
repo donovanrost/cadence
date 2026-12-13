@@ -3,7 +3,7 @@ defmodule Cadence.Platform.NotificationsTest do
 
   import Ecto.Query
 
-  alias Cadence.Accounts.{User, UserRow}
+  alias Cadence.Platform.Accounts.{User, UserRow}
   alias Cadence.Platform.Ids
   alias Cadence.Platform.Notifications
   alias Cadence.Platform.Notifications.{Notification, NotificationRow}

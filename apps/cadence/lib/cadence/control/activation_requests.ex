@@ -9,12 +9,13 @@ defmodule Cadence.Control.ActivationRequests do
   `:approve_activation` (today `:operate_mission`), which Cedar should settle.
   """
 
-  alias Cadence.Auth.Scope
   alias Cadence.Control.ActivationRequests.{ConfigurationChanges, Refusals, Rows}
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Activations.Directory
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.ExitShape
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.ScopedReadUpdates
 
   require Logger
@@ -53,7 +54,7 @@ defmodule Cadence.Control.ActivationRequests do
   def configuration_change_names(%Scope{} = scope, mission_id, request_id, params) do
     with {:ok, group, offset} <- names_params(params),
          {:ok, request} <- Directory.fetch(scope.organization_id, mission_id, request_id),
-         {:ok, mission} <- Cadence.Missions.fetch_mission(scope.organization_id, mission_id) do
+         {:ok, mission} <- Missions.fetch_mission(scope.organization_id, mission_id) do
       ConfigurationChanges.names(mission, request, group, offset)
     end
   end

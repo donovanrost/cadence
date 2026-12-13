@@ -17,9 +17,9 @@ defmodule Cadence.Contacts.ProviderChangeAttention do
 
   import Ecto.Query
 
-  alias Cadence.Accounts.MemberNames
   alias Cadence.Contacts.{ProviderChangeApprovals, ProviderReservationChanges}
   alias Cadence.Control.Contacts.Store.{ProviderReservationChangeRow, ProviderReservationRow}
+  alias Cadence.Platform.Accounts.MemberNames
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo
 

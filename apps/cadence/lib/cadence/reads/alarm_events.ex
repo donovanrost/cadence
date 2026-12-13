@@ -20,7 +20,7 @@ defmodule Cadence.Reads.AlarmEvents do
   import Ecto.Query
 
   alias Cadence.Limits.Event
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.Repo
   alias Cadence.Reads.PointParameters
   alias Cadence.SemanticObservations.{AlarmTransitionRow, LatestAlarmStateRow}

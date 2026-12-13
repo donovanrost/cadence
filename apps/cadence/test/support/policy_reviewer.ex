@@ -4,7 +4,7 @@ defmodule Cadence.PolicyReviewer do
   planning policy version can't decide it (`:reviewer_is_author`, approval sweep 11-15).
   """
 
-  alias Cadence.Auth.Scope
+  alias Cadence.Platform.Auth.Scope
 
   @doc "`scope` as another user with the same organization role."
   def reviewer(%Scope{user: user} = scope) do

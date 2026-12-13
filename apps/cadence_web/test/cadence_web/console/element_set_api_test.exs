@@ -1,7 +1,7 @@
 defmodule CadenceWeb.Console.ElementSetAPITest do
   use CadenceWeb.ConnCase, async: true
 
-  alias Cadence.Organizations
+  alias Cadence.Platform.Organizations
   alias Cadence.Platform.Repo
   alias Cadence.SpacecraftStore.SpacecraftRow
   alias CadenceWeb.{MissionReadModelFixtures, TestFixtures}

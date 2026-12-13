@@ -6,12 +6,13 @@ defmodule Cadence.Control.ActivationRequests.Rows do
   may decide it. `detail/3` adds server-made facts and the decom comparison report.
   """
 
-  alias Cadence.Accounts.ActorRef
   alias Cadence.Control.ActivationRequests.ConfigurationChanges
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Activations.{ApplyAttention, Description}
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Activations.Directory
+  alias Cadence.Platform.Accounts.ActorRef
+  alias Cadence.Platform.Missions
   alias Cadence.SpacecraftStore
 
   @states %{
@@ -177,7 +178,7 @@ defmodule Cadence.Control.ActivationRequests.Rows do
     do: ConfigurationChanges.for_request(mission, request)
 
   defp mission(org, mission_id) do
-    case Cadence.Missions.fetch_mission(org, mission_id) do
+    case Missions.fetch_mission(org, mission_id) do
       {:ok, mission} -> mission
       {:error, _} -> nil
     end

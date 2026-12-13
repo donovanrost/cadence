@@ -8,15 +8,15 @@ defmodule Cadence.Management.DataSources.PlatformBindings do
 
   import Ecto.Query
 
-  alias Cadence.Accounts
-  alias Cadence.Accounts.MemberNames
-  alias Cadence.Administration.PlatformEvents
   alias Cadence.Comms.StationRefs
   alias Cadence.Contacts.ProviderReservations
   alias Cadence.DataSources.{DataBinding, DataSource}
   alias Cadence.Management.DataSources
   alias Cadence.Management.DataSources.Store.DataBindingRow
-  alias Cadence.Missions
+  alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Accounts.MemberNames
+  alias Cadence.Platform.Administration.PlatformEvents
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.Repo
   alias Cadence.SpacecraftStore
 

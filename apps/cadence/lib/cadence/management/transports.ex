@@ -11,7 +11,7 @@ defmodule Cadence.Management.Transports do
   with it, so a preview shows what an apply stores (comms parity 2).
   """
 
-  alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.{Policy, Scope}
 
   alias Cadence.Comms.{
     ListenerChoice,

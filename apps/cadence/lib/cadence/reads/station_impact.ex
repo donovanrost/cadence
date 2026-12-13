@@ -6,8 +6,8 @@ defmodule Cadence.Reads.StationImpact do
   attributed and aren't counted.
   """
 
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Contacts.PassWindows
+  alias Cadence.Platform.Auth.{Policy, Scope}
 
   @live ~w(requesting pending confirmed active unknown canceling)
   @lost ~w(canceled rejected failed)

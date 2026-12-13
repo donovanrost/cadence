@@ -16,12 +16,12 @@ defmodule Cadence.Reads.AppStatus do
   Callers authorize first; the status providers authorize again.
   """
 
-  alias Cadence.Accounts.MemberNames
+  alias Cadence.Platform.Accounts.MemberNames
 
   alias Cadence.Applications.{ApplicationDefinition, ConsoleContext, TelemetryDecom}
-  alias Cadence.Auth.Scope
   alias Cadence.Catalog.RequestSpacecraft
   alias Cadence.Management.Activations
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.Applications
 
   @type t :: %{state: atom(), label: binary() | nil, version: binary() | nil}

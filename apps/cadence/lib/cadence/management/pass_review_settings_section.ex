@@ -7,7 +7,7 @@ defmodule Cadence.Management.PassReviewSettingsSection do
 
   @behaviour Cadence.Applications.SettingsProvider
 
-  alias Cadence.Auth.SettingsAccess
+  alias Cadence.Platform.Auth.SettingsAccess
   alias Cadence.Platform.{PassReviewSettings, ScopedSettings}
 
   @impl true

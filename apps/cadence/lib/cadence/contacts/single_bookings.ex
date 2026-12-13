@@ -16,11 +16,11 @@ defmodule Cadence.Contacts.SingleBookings do
 
   import Ecto.Query
 
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Contacts.{ProviderReservations, ScheduleCommands, ScheduleOperations}
   alias Cadence.Contacts.SingleBookings.{Occupancy, Routes, Search}
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.GroundNetworks.MissionProviders
+  alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Repo
 
   # How long reserve and cancel wait for the provider's first answer before saying "requested".

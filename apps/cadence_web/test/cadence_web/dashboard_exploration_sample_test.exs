@@ -1,11 +1,11 @@
 defmodule CadenceWeb.DashboardExplorationSampleTest do
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Auth.Scope
   alias Cadence.Dashboards.ResolutionContext
   alias Cadence.Dashboards.Sources.Telemetry
   alias Cadence.DataSources.{DataBinding, DataSource}
   alias Cadence.Management.DataSources
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.Dashboards.{Exploration, ExplorationSampleSnapshot}
   alias Cadence.Telemetry.{HistoryStore, PhysicalSampleQuery}
   alias Cadence.TestSupport.PhysicalSampleFixtures

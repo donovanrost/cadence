@@ -6,7 +6,6 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
 
   import Cadence.ReadyProviderFixtures
 
-  alias Cadence.Auth.{Scope, ServiceIdentity}
   alias Cadence.Comms.{Transport, TransportStore}
   alias Cadence.Contacts.ProviderReservations
   alias Cadence.Control.Providers, as: ControlProviders
@@ -14,6 +13,8 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
   alias Cadence.GroundNetworks.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
   alias Cadence.GroundNetworks.{ProviderAudit, ProviderError}
   alias Cadence.Management.Transports
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.TestSupport.FakeProviderClient
@@ -395,7 +396,7 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
     assert c.member |> TestFixtures.member_conn() |> post(path, params) |> json_response(403)
 
     assert {:ok, %{api_token: token}} =
-             Cadence.Auth.issue_service_identity(
+             Auth.issue_service_identity(
                ServiceIdentity.new(%{
                  organization_id: c.scope.organization_id,
                  mission_id: c.mission_id,

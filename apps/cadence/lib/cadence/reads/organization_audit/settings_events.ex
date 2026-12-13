@@ -8,7 +8,7 @@ defmodule Cadence.Reads.OrganizationAudit.SettingsEvents do
   (`actor` nil), with no target, at its last write.
   """
 
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.ScopedSettings
   alias Cadence.Reads.OrganizationAudit.ApprovalSettingLines
 

@@ -4,6 +4,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
 
   alias Cadence.Activations.GenerationReceipts
   alias Cadence.Applications.{ApplicationInstallations, ConsoleContext, PacketBindings}
+  alias Cadence.Platform.Missions
 
   alias Cadence.Applications.SpacecraftConfiguration.{
     Assignments,
@@ -31,7 +32,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
     org = "org-catalog-gen-#{System.unique_integer([:positive])}"
     mid = "mission-catalog-gen-#{System.unique_integer([:positive])}"
     {craft, revision, endpoint} = Fixtures.setup_imported_mission!(org, mid)
-    {:ok, mission} = Cadence.Missions.fetch_mission(org, mid)
+    {:ok, mission} = Missions.fetch_mission(org, mid)
     scope = Fixtures.user_scope(org, "operator")
     policy = ActivationPolicy.load(org, mid)
 

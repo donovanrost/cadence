@@ -6,7 +6,7 @@ defmodule Cadence.Management.Contacts do
   progress, but callers cross the plane through this API.
   """
 
-  alias Cadence.Auth.Scope
+  alias Cadence.Platform.Auth.Scope
 
   alias Cadence.ContactPlanning.{
     AutomationGrants,

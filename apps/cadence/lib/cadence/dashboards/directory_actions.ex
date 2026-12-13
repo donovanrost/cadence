@@ -5,9 +5,9 @@ defmodule Cadence.Dashboards.DirectoryActions do
   Any mission operator can star a dashboard for themselves. Archiving, restoring
   and duplicating change shared dashboards, so they need dashboard authorship.
   """
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Dashboards.Documents
   alias Cadence.Dashboards.Personalization
+  alias Cadence.Platform.Auth.{Policy, Scope}
 
   def execute(
         %Scope{organization_id: org, mission_id: scoped, user: %{user_id: user}} = scope,

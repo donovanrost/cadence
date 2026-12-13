@@ -2,7 +2,7 @@ defmodule CadenceWeb.Console.AccountNoticeAPITest do
   @moduledoc "#709: a signed-in person's own notices (the legacy bell's), and Mark read by id."
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Accounts
+  alias Cadence.Platform.Accounts
   alias CadenceWeb.TestFixtures
 
   setup do

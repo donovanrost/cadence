@@ -1,10 +1,10 @@
 defmodule Cadence.Catalog.Upload do
   @moduledoc "Authorized, atomic creation of a database revision from bounded upload bytes."
 
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Catalog
   alias Cadence.Catalog.{Actor, Artifact, Registry}
-  alias Cadence.Missions
+  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.Repo
 
   @max_bytes 52_428_800

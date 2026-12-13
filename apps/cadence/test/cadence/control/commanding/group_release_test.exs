@@ -129,7 +129,7 @@ defmodule Cadence.Control.Commanding.GroupReleaseTest do
       # No one who can't operate the mission.
       assert {:error, :unavailable} =
                Commanding.release_group_to_contact(
-                 %Cadence.Auth.Scope{},
+                 %Cadence.Platform.Auth.Scope{},
                  @mission,
                  group.id,
                  contact.realized_contact_id,

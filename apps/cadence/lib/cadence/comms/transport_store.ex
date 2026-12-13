@@ -21,7 +21,7 @@ defmodule Cadence.Comms.TransportStore do
 
   alias Cadence.Comms.TransportKinds.TCPSocket
   alias Cadence.Contacts.ProfileStore
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.Persistence.BulkLookup
   alias Cadence.Platform.RedactedJson
   alias Cadence.Platform.Repo

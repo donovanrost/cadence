@@ -53,7 +53,7 @@ How the console is built: `frontend/apps/console/ARCHITECTURE.md`.
 
 ## Architecture quick reference
 
-**Domain layering:** `Cadence.Auth` → `Cadence.Accounts`. Controllers and the console API call the
+**Domain layering:** `Cadence.Platform.Auth` → `Cadence.Platform.Accounts`. Controllers and the console API call the
 owning context (there is no root `Cadence` facade).
 
 **Console API:** `/api/v1` (session-cookie authenticated, CSRF header on writes, JSON 401),

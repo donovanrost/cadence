@@ -18,12 +18,12 @@ defmodule Cadence.Management.Activations.Lifecycle do
 
   import Ecto.Query
 
-  alias Cadence.Auth.Scope
   alias Cadence.Catalog.RequestSpacecraft
   alias Cadence.Management.Activations.{ActivationDecision, ActivationDecisionRow}
   alias Cadence.Management.Activations.{ActivationRequest, ActivationRequestRow}
   alias Cadence.OperationalEvents
   alias Cadence.OperationalEvents.Event
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo
 

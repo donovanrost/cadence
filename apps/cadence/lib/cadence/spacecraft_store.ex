@@ -9,8 +9,8 @@ defmodule Cadence.SpacecraftStore do
 
   alias Ecto.Changeset
 
-  alias Cadence.Missions
   alias Cadence.Platform.Listing
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.PassPredictionJobs
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo

@@ -13,8 +13,8 @@ defmodule Cadence.Commanding.Groups.ExpiredGroupAttention do
 
   import Ecto.Query
 
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Commanding.Groups.{CommandGroupEventRow, GroupStore}
+  alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates

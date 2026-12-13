@@ -1,15 +1,15 @@
 defmodule Cadence.MissionModels.ComparisonTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Accounts.User
   alias Cadence.ApplicationDispatch.BindingSet
-  alias Cadence.Auth.Scope
   alias Cadence.Catalog.MissionModel.{Declaration, Expression, Layer, Reference}
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModelCatalogNaming
   alias Cadence.MissionModelFixtures
   alias Cadence.MissionModels
   alias Cadence.MissionModels.Comparison
+  alias Cadence.Platform.Accounts.User
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.ContentHash
   alias Cadence.SemanticRuntime
   alias Cadence.SemanticRuntime.{PlanDecoder, State, Update}

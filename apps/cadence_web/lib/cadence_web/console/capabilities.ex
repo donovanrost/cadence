@@ -14,11 +14,11 @@ defmodule CadenceWeb.Console.Capabilities do
   (`organization_admin`, `platform_admin`) it has always reported.
   """
 
-  alias Cadence.Administration.OrganizationPeople
-  alias Cadence.Auth.Scope
   alias Cadence.Control.Commanding.GroupAbort
   alias Cadence.Dashboards.Capabilities, as: DashboardCapabilities
   alias Cadence.Management.Commanding
+  alias Cadence.Platform.Administration.OrganizationPeople
+  alias Cadence.Platform.Auth.Scope
 
   @doc "Capabilities other contexts evaluate, for People members (`OrganizationPeople.load/3`)."
   @spec contributed(Scope.t()) :: [binary()]

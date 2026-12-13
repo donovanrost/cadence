@@ -24,6 +24,7 @@ defmodule Cadence.Runtime.MonitoringReplayIdsE2ETest do
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Ingress.RawEvidence
   alias Cadence.Management.Activations
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.ReplayId
 
   alias Cadence.Runtime.{
@@ -68,7 +69,7 @@ defmodule Cadence.Runtime.MonitoringReplayIdsE2ETest do
     org = "org-replay-e2e-#{System.unique_integer([:positive])}"
     mid = "mission-replay-e2e-#{System.unique_integer([:positive])}"
     {craft, revision, endpoint} = Fixtures.setup_imported_mission!(org, mid)
-    {:ok, mission} = Cadence.Missions.fetch_mission(org, mid)
+    {:ok, mission} = Missions.fetch_mission(org, mid)
     scope = Fixtures.user_scope(org, "operator")
     policy = ActivationPolicy.load(org, mid)
 

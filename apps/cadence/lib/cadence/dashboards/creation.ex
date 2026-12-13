@@ -2,7 +2,7 @@ defmodule Cadence.Dashboards.Creation do
   @moduledoc "Scoped blank, clone and import creation independent of frontend delivery."
   require Logger
 
-  alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Ids
 
   alias Cadence.Dashboards.{
@@ -14,7 +14,8 @@ defmodule Cadence.Dashboards.Creation do
     Documents
   }
 
-  alias Cadence.{Missions, SpacecraftStore}
+  alias Cadence.Platform.Missions
+  alias Cadence.SpacecraftStore
 
   def authorize(
         %Scope{organization_id: org, mission_id: scoped, user: %{user_id: user}} = scope,

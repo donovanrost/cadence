@@ -6,10 +6,10 @@ defmodule Cadence.Management.Providers.ProviderAccountDetail do
   The console adapter adds the PA1 row and permissions (composition, `ProviderAccountDirectory`).
   """
 
-  alias Cadence.Accounts.ActorRef
-  alias Cadence.Auth.Scope
   alias Cadence.GroundNetworks.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
-  alias Cadence.Missions
+  alias Cadence.Platform.Accounts.ActorRef
+  alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.Missions
 
   @spec fetch(Scope.t(), binary()) :: {:ok, map()} | {:error, term()}
   def fetch(%Scope{} = scope, account_id) do

@@ -1,6 +1,7 @@
 defmodule Cadence.Applications.SpacecraftConfiguration.DraftsTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.Platform.Missions
   alias Cadence.Reads.Spacecraft.Configuration, as: ConfigurationRead
   alias Cadence.Reads.Spacecraft.ConfigurationCatalogs
 
@@ -15,7 +16,7 @@ defmodule Cadence.Applications.SpacecraftConfiguration.DraftsTest do
     {spacecraft, revision, endpoint} =
       TelemetryDecomFixtures.setup_imported_mission!(org, mission_id)
 
-    {:ok, mission} = Cadence.Missions.fetch_mission(org, mission_id)
+    {:ok, mission} = Missions.fetch_mission(org, mission_id)
     scope = TelemetryDecomFixtures.user_scope(org, "workspace")
 
     %{

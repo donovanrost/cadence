@@ -7,9 +7,10 @@ defmodule CadenceWeb.Console.DataSourceBindingsAPITest do
 
   @moduletag :capture_log
 
-  alias Cadence.Administration.{PlatformAudit, PlatformEvents}
   alias Cadence.DataSources.{DataBinding, DataSource}
   alias Cadence.Management.DataSources
+  alias Cadence.Platform.Administration.PlatformEvents
+  alias Cadence.Reads.Administration.PlatformAudit
   alias CadenceWeb.TestFixtures
 
   setup do

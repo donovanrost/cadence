@@ -10,8 +10,8 @@ defmodule Cadence.Control.ConfigurationRollback do
   target become a HOLD to acknowledge.
   """
 
-  alias Cadence.Auth.Scope
   alias Cadence.Configuration.{Access, Preview, Rollback, Staging}
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.ScopedReadUpdates
 
   @doc """

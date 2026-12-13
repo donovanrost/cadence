@@ -8,8 +8,8 @@ defmodule Cadence.MissionModels do
 
   alias Ecto.Multi
 
-  alias Cadence.Auth.Scope
   alias Cadence.Catalog.MissionModel.{Compiler, CompilerResult, Layer, Revision, RuntimePlan}
+  alias Cadence.Platform.Auth.Scope
 
   alias Cadence.MissionModels.{
     Comparison,

@@ -11,6 +11,7 @@ defmodule CadenceWeb.Console.ContactReleaseAPITest do
 
   alias Cadence.Commanding.CommandQueueEntryRow
   alias Cadence.Commanding.Groups.{CommandGroup, GroupStore}
+  alias Cadence.Platform.Organizations
   alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 
@@ -22,7 +23,7 @@ defmodule CadenceWeb.Console.ContactReleaseAPITest do
     alpha = persist_target!("alpha", 0)
     bravo = persist_target!("bravo", 1)
     model = import_noop_model!()
-    {:ok, org} = Cadence.Organizations.fetch_organization(@org)
+    {:ok, org} = Organizations.fetch_organization(@org)
     user = TestFixtures.persist_user!(display_name: "Mira K.")
     TestFixtures.grant_membership!(user, org, role: :organization_admin)
 

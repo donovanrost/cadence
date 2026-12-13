@@ -7,11 +7,12 @@ defmodule Cadence.Dev.ReflectOrbital.Configuration do
   alias Cadence.Contacts.ProviderScheduling
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
   alias Cadence.MissionModels.TelemetryProjection
+  alias Cadence.Platform.Missions
 
   def prepare(scope, opts \\ []) do
     # #513: the import names the person who ran the seed, the scope this seed acts as.
     revision = import_database(Keyword.put_new(opts, :run_by, scope.user.user_id))
-    {:ok, mission} = Cadence.Missions.fetch_mission(F.organization_id(), F.mission_id())
+    {:ok, mission} = Missions.fetch_mission(F.organization_id(), F.mission_id())
     {:ok, telemetry} = TelemetryProjection.load(F.organization_id(), F.mission_id(), revision)
     apids = telemetry.packet_definitions |> Enum.map(& &1.apid) |> Enum.uniq() |> Enum.sort()
     10 = length(apids)

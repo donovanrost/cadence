@@ -14,12 +14,13 @@ defmodule CadenceWeb.Console.DashboardActivity do
   source that has more, and the opaque cursor holds both sources' positions.
   """
 
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.Dashboards.{Activity, Authors}
 
   @page 25
   @shown %{"archived" => "archived", "restored" => "unarchived"}
 
-  @spec load(Cadence.Auth.Scope.t(), binary(), binary(), binary() | nil) ::
+  @spec load(Scope.t(), binary(), binary(), binary() | nil) ::
           {:ok, map()} | {:error, :invalid_cursor | :unavailable}
   def load(scope, mission, dashboard, cursor) do
     with {:ok, position} <- decode(cursor),

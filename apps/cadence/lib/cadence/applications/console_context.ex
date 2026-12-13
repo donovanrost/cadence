@@ -3,7 +3,7 @@ defmodule Cadence.Applications.ConsoleContext do
   Bounded resource context the console supplies for an application request: the organization, user, admin, mission or
   spacecraft the request is placed at.
 
-  Actor authority remains in the separate `Cadence.Auth.Scope` argument passed
+  Actor authority remains in the separate `Cadence.Platform.Auth.Scope` argument passed
   to query and action services.
   """
 

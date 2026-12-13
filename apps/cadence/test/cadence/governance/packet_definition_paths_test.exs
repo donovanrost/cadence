@@ -19,6 +19,7 @@ defmodule Cadence.Governance.PacketDefinitionPathsTest do
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.{Configuration, ConfigurationRollback}
   alias Cadence.Governance
+  alias Cadence.Platform.Missions
 
   alias Cadence.Governance.{
     ActivationPolicy,
@@ -34,7 +35,7 @@ defmodule Cadence.Governance.PacketDefinitionPathsTest do
     org = "org-pd-paths-#{System.unique_integer([:positive])}"
     mid = "mission-pd-paths-#{System.unique_integer([:positive])}"
     {craft, revision, endpoint} = Fixtures.setup_imported_mission!(org, mid)
-    {:ok, mission} = Cadence.Missions.fetch_mission(org, mid)
+    {:ok, mission} = Missions.fetch_mission(org, mid)
     scope = Fixtures.user_scope(org, "operator")
     policy = ActivationPolicy.load(org, mid)
 

@@ -7,13 +7,13 @@ defmodule Cadence.Platform.Architecture.LegacyRowLedger do
   """
 
   @identity_context [
-    "lib/cadence/accounts.ex",
+    "lib/cadence/platform/accounts.ex",
     "lib/cadence/accounts/",
-    "lib/cadence/auth.ex",
+    "lib/cadence/platform/auth.ex",
     "lib/cadence/auth/",
-    "lib/cadence/missions.ex",
+    "lib/cadence/platform/missions.ex",
     "lib/cadence/missions/",
-    "lib/cadence/organizations.ex",
+    "lib/cadence/platform/organizations.ex",
     "lib/cadence/organizations/",
     "lib/cadence/spacecraft_store.ex",
     "lib/cadence/spacecraft_store/",

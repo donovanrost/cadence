@@ -9,12 +9,12 @@ defmodule Cadence.Control.Alarms do
   `alarm.acknowledge` / `alarm.assign`). Every command publishes `:alarms_changed` after commit.
   """
 
-  alias Cadence.Accounts
-  alias Cadence.Accounts.MemberNames
   alias Cadence.Alarms.{History, Lifecycle, Notify, Queries}
-  alias Cadence.Auth.{Policy, Scope}
-  alias Cadence.Missions
-  alias Cadence.Missions.Mission
+  alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Accounts.MemberNames
+  alias Cadence.Platform.Auth.{Policy, Scope}
+  alias Cadence.Platform.Missions
+  alias Cadence.Platform.Missions.Mission
 
   @spec list_episodes(Scope.t(), String.t(), Queries.filters()) ::
           {:ok, [map()]} | {:error, term()}

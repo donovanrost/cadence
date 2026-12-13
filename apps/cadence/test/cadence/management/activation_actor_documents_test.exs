@@ -5,11 +5,11 @@ defmodule Cadence.Management.ActivationActorDocumentsTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Accounts.User
   alias Cadence.ApplicationDispatch.BindingSet
-  alias Cadence.Auth.Scope
   alias Cadence.Management.Activations
   alias Cadence.Management.Activations.{ActivationDecisionRow, ActivationRequestRow}
+  alias Cadence.Platform.Accounts.User
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Persistence.JsonDocument
 
   setup do

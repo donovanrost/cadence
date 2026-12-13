@@ -12,6 +12,8 @@ defmodule Cadence.Applications.SpacecraftConfigurationBasesTest do
     PacketBindings
   }
 
+  alias Cadence.Platform.Missions
+
   import Ecto.Query
 
   alias Cadence.Applications.PacketBindings.ConfigurationRow
@@ -27,7 +29,7 @@ defmodule Cadence.Applications.SpacecraftConfigurationBasesTest do
 
   setup do
     {first, revision, _endpoint} = Fixtures.setup_imported_mission!(@org, @mid)
-    {:ok, mission} = Cadence.Missions.fetch_mission(@org, @mid)
+    {:ok, mission} = Missions.fetch_mission(@org, @mid)
     scope = Fixtures.user_scope(@org, "operator")
     {:ok, telemetry} = TelemetryProjection.load(@org, @mid, revision)
     packet = hd(telemetry.packet_definitions)

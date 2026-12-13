@@ -10,13 +10,13 @@ defmodule Cadence.Control.PlanningGrants do
   from the active policy.
   """
 
-  alias Cadence.Accounts.MemberNames
-  alias Cadence.Auth
-  alias Cadence.Auth.{Policy, Scope}
   alias Cadence.ContactPlanning.{AutomationGrant, AutomationGrantReview, AutomationGrants}
   alias Cadence.ContactPlanning.FleetPlanningPolicies
   alias Cadence.ContactPlanning.GrantSeparation
   alias Cadence.Governance.ActivationPolicy
+  alias Cadence.Platform.Accounts.MemberNames
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.{Policy, Scope}
 
   @field_errors %{
     automation_grant_horizon_exceeds_policy:

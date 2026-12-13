@@ -20,7 +20,7 @@ defmodule Cadence.Contacts do
     TransportProfile
   }
 
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
 
   @spec persist_provider_profile(binary(), ProviderProfile.t()) ::
           {:ok, ProviderProfile.t()} | {:error, term()}

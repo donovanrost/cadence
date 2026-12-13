@@ -1,9 +1,10 @@
 defmodule Cadence.AccountsNotificationDispatchTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Accounts
+  alias Cadence.Platform.Accounts
+  alias Cadence.Platform.Organizations
 
-  alias Cadence.Accounts.{
+  alias Cadence.Platform.Accounts.{
     OrganizationInvitationRow,
     Password,
     User,
@@ -11,10 +12,10 @@ defmodule Cadence.AccountsNotificationDispatchTest do
     UserRow
   }
 
-  alias Cadence.Auth.Scope
-  alias Cadence.Organizations.Organization
+  alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Ids
   alias Cadence.Platform.Notifications
+  alias Cadence.Platform.Organizations.Organization
   alias Cadence.Platform.Repo
 
   setup do
@@ -37,7 +38,7 @@ defmodule Cadence.AccountsNotificationDispatchTest do
         slug: "demo-#{System.unique_integer([:positive])}"
       })
 
-    {:ok, persisted_org} = Cadence.Organizations.persist_organization(org)
+    {:ok, persisted_org} = Organizations.persist_organization(org)
 
     {:ok, inviter: inviter, org: persisted_org}
   end

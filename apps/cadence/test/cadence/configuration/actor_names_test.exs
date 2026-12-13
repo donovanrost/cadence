@@ -11,11 +11,11 @@ defmodule Cadence.Configuration.ActorNamesTest do
   import Cadence.ConfigurationFixtures
   import Ecto.Query
 
-  alias Cadence.Accounts.UserRow
-  alias Cadence.Auth
-  alias Cadence.Auth.{Scope, ServiceIdentity}
   alias Cadence.Configuration.{Access, ActorNames, RevisionRow}
   alias Cadence.Control.Configuration
+  alias Cadence.Platform.Accounts.UserRow
+  alias Cadence.Platform.Auth
+  alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
 
   setup do
     on_exit(with_approval_required(false))
@@ -149,7 +149,7 @@ defmodule Cadence.Configuration.ActorNamesTest do
     issuer = %Scope{
       actor_kind: :user,
       organization_id: org,
-      user: %Cadence.Accounts.User{user_id: "issuer"}
+      user: %Cadence.Platform.Accounts.User{user_id: "issuer"}
     }
 
     {:ok, %{service_identity: service}} = Auth.issue_service_identity(identity, issuer)

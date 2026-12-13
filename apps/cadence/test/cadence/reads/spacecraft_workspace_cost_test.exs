@@ -9,6 +9,7 @@ defmodule Cadence.Reads.SpacecraftWorkspaceCostTest do
   alias Cadence.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Catalog.SpacecraftConfigurationInput
+  alias Cadence.Platform.Missions
   alias Cadence.Reads.CatalogSystems
   alias Cadence.Reads.Spacecraft.Configuration
 
@@ -58,7 +59,7 @@ defmodule Cadence.Reads.SpacecraftWorkspaceCostTest do
     mid = "mission-ws-cost-#{suffix}"
     {craft, revision, _endpoint} = Fixtures.setup_imported_mission!(org, mid)
     for i <- 2..n//1, do: Fixtures.persist_spacecraft!(org, mid, display_name: "Craft #{i}")
-    {:ok, mission} = Cadence.Missions.fetch_mission(org, mid)
+    {:ok, mission} = Missions.fetch_mission(org, mid)
     {mission, craft, Fixtures.user_scope(org, "operator"), revision}
   end
 

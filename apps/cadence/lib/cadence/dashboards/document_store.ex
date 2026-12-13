@@ -25,7 +25,7 @@ defmodule Cadence.Dashboards.DocumentStore do
   alias Cadence.Dashboards.DocumentStore.LifecycleEvents
 
   alias Cadence.Dashboards.DocumentStore.VersionRow, as: DashboardVersionRow
-  alias Cadence.Missions
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.ScopedReadUpdates
 
   alias Cadence.Platform.Repo

@@ -11,9 +11,9 @@ defmodule Cadence.SourceEndpoints do
   alias Ecto.Changeset
 
   alias Cadence.Ingress.RawEvidence
-  alias Cadence.Missions
   alias Cadence.Platform.Ids
   alias Cadence.Platform.Listing
+  alias Cadence.Platform.Missions
   alias Cadence.Platform.Persistence.{BulkInsert, BulkLookup, JsonDocument}
   alias Cadence.Platform.Repo
   alias Cadence.SourceEndpoints.{SourceEndpoint, SourceEndpointRow}
