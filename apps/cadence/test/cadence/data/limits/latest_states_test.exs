@@ -15,6 +15,7 @@ defmodule Cadence.Data.Limits.LatestStatesTest do
   alias Cadence.Data.Limits.Store.LatestStateRow, as: TelemetryLatestLimitStateRow
   alias Cadence.Data.Limits.Store.LimitEventRow, as: TelemetryLimitEventRow
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.RootComposition
   alias Cadence.Semantics.Derived.Definition, as: DerivedTelemetryDefinition
   alias Cadence.Telemetry.PacketDefinition
 
@@ -67,7 +68,9 @@ defmodule Cadence.Data.Limits.LatestStatesTest do
     assert claimed_job.job_id == queued_job.job_id
     assert claimed_job.run_id == rebuild_run.rebuild_run_id
 
-    assert {:ok, completed_job} = JobRunner.run_job(claimed_job.job_id)
+    assert {:ok, completed_job} =
+             JobRunner.run_job(RootComposition.job_runner(), claimed_job.job_id)
+
     assert completed_job.status == :completed
     assert completed_job.job_type == :telemetry_latest_limit_state_rebuild
     assert completed_job.attempt_count == 1
@@ -154,7 +157,9 @@ defmodule Cadence.Data.Limits.LatestStatesTest do
     assert claimed_job.job_id == queued_job.job_id
     assert claimed_job.run_id == refresh_run.rebuild_run_id
 
-    assert {:ok, completed_job} = JobRunner.run_job(claimed_job.job_id)
+    assert {:ok, completed_job} =
+             JobRunner.run_job(RootComposition.job_runner(), claimed_job.job_id)
+
     assert completed_job.status == :completed
     assert completed_job.job_type == :telemetry_latest_limit_state_refresh
     assert completed_job.attempt_count == 1

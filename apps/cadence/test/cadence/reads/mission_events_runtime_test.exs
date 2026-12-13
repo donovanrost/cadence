@@ -27,6 +27,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
   alias Cadence.Reads.MissionEvents.MissionEventRow
   alias Cadence.Reads.MissionEvents.Projection
+  alias Cadence.RootComposition
   alias Cadence.Telemetry.PacketDefinition
 
   setup do
@@ -242,7 +243,9 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
     [claimed_job] = Jobs.claim_jobs(1)
     assert claimed_job.job_id == queued_job.job_id
 
-    assert {:ok, completed_job} = JobRunner.run_job(claimed_job.job_id)
+    assert {:ok, completed_job} =
+             JobRunner.run_job(RootComposition.job_runner(), claimed_job.job_id)
+
     assert completed_job.status == :completed
 
     assert {:ok, completed_run} = Projection.fetch_run(rebuild_run.rebuild_run_id)
