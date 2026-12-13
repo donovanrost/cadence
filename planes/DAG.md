@@ -76,7 +76,7 @@ flowchart TD
     Z1a[Z1a strict checker]; ZS[Z1-S1..S9 seal nodes]; S5a[Z1-S5a split]; S5b[Z1-S5b re-home + basis]; S5c[Z1-S5c Reads + seal]; Z1c[Z1c composition ports]; Z1z[[Z1z close ■]]; Z2[Z2 docs]; Z2b[Z2b docs touch-up]; T1[T1 per-layer suites + boot isolation]; MS2([MS2 milestone])
   end
   subgraph S2x[Stage 2 · apps and database]
-    S0{{S0 stage 2 design ◆}}; DB[[DB per-layer schemas + squashed migrations ■]]
+    S0{{S0 stage 2 design ◆}}; CT[[CT Contracts purity ■]]; CP[[CP layer compositions ■]]; TS[[TS test homes ■]]; DB[[DB per-layer schemas + squashed migrations ■]]
     AP[[AP extract cadence_platform ■]]; AD[[AD extract cadence_data ■]]; AM[[AM extract cadence_management ■]]
     AC[[AC extract cadence_control ■]]; AR[[AR extract cadence_reads ■]]; AZ[AZ root app + checker trim + docs]
     MS3([MS3 milestone]); X1[X1 remove planes/]
@@ -94,7 +94,7 @@ flowchart TD
   Z1a --> ZS & Z1c; ZS & Z1c --> Z1z
   Z1a --> S5a --> S5b --> S5c --> Z1z
   Z1z & Z2 & T1 --> Z2b; Z1z & Z2b & T1 --> MS2
-  MS2 --> S0 --> DB --> AP --> AD --> AM --> AC --> AR --> AZ --> MS3 --> X1
+  MS2 --> S0 --> CT & CP; CP --> TS; CT --> TS; TS --> DB --> AP --> AD --> AM --> AC --> AR --> AZ --> MS3 --> X1
 ```
 
 The gate nodes are deliberately not on the critical path for unrelated work. L1 runs in parallel
@@ -507,12 +507,43 @@ workspace tooling that every other node depends on.
 - **What the checker still needs:** Mix enforces the direction, but the public-surface rule (§4)
   and Reads' read-only rule (§5) remain.
 
-**DB ■ Per-layer schemas and squashed migrations** · L · deps: S0
+**CT ■ Contracts purity** · S · deps: S0 (runs with CP) · design: `nodes/S0-design.md` 8.3, DEC-ORCH-25.6
+- Add the checker rule "a `Contracts` module references only Contracts, libraries and Platform top modules"
+  and fix its 23 offenders (`KnownAtom` under `Contracts`, `PartitionKey`/`BindingSetIndex`, `PlacementEditor`,
+  `References`, `ContactStore`, `ProviderError`, the storage row in `Telemetry.Contracts.OperationalEvents`,
+  `OperationalEvents.Registry`, the membership references).
+- `ActorRef`: the value stays in `Platform.Accounts.Contracts`; the queries (`names/2`, `resolve/2`) become
+  functions on `Platform.Accounts`. `FlushTimer` moves to the SegmentArchive feature.
+- Targeted tests: each changed module's tests, `mix test.platform`.
+
+**CP ■ Layer compositions** · M · deps: S0 (runs with CT) · design: `nodes/S0-design.md` 3, DEC-ORCH-25.1
+- One composition value per layer (`Platform/Data/Control/Reads.Composition`); each layer has one root
+  supervisor; `Cadence.RootComposition` becomes the aggregate only `Cadence.Application` uses; no layer
+  references it. Job handlers are collected in the root from per-layer keys; `config/job_handlers.exs` goes.
+- The 3 wrong-way config reads become values composition passes down: `Platform.Retention` (replay horizon
+  computed in Data and passed in) and `ScaleSampler` (settings from `cadence.scale.run`).
+- The 9 inversion keys (higher-layer module values) move to composition config (`apps/cadence/config`);
+  lower-layer test configs name test doubles.
+- Targeted tests: files naming `RootComposition` (5), the boot suites, `mix test.platform` and `test.data`.
+
+**TS ■ Test homes** · M · deps: CT, CP · design: `nodes/S0-design.md` 7.4
+- Re-home about 244 test files and 90 support modules to `test/cadence/<home>/` by the lowest app that can
+  compile them; split `DataCase`, `RuntimeCase`, `RuntimeTestSupport`, `ConfigCase`; rewrite
+  `TelemetryDecomFixtures`, `RelayMissionFixture`, `UplinkSessionFixture`, `SessionTestSupport` against ports;
+  delete `BootIsolation` and `runtime_layers:`.
+- Targeted tests: every moved file, per layer, then `mix test.planes`.
+
+**DB ■ Per-layer schemas and squashed migrations** · L · deps: TS (design: `nodes/S0-design.md` 4-6)
 - Inside the still-single `:cadence` app:
   - move every table into its layer's Postgres schema;
   - squash `priv/repo/migrations` into one baseline per layer, in per-layer directories;
   - apply the approved renames.
 - `dev/stack reset` and seeds must work from scratch. QuestDB and the archive are untouched.
+- Also in scope: qualify the table names inside the nine trigger-function bodies that mention one; a test
+  that each trigger family fires after the move (insert-only, append-only, immutable, org-id sync);
+  rename `ops_dashboards` and `comms_ground_stations` with their indexes, constraints and sequences
+  (`ops_dashboards_pkey`, `ops_dashboards_scope_idx` are named in changesets); drop the two orphan
+  tables (S0 confirmed no trigger, view or function names them); `planes/scripts/DB/verify_baselines.sh`.
 - Targeted tests: every schema module's tests plus each layer's suite (T1 aliases). Check Postgres
   headroom first.
 
@@ -528,6 +559,11 @@ workspace tooling that every other node depends on.
 - Depends on management and data.
 
 **AR ■ Extract `cadence_reads`** · M · deps: AC
+
+Each extraction also rewrites its layer's config keys to `config :cadence_<layer>` with a scripted key table
+(DEC-ORCH-25.2): AP the platform keys, AD data, AM management, AC control, AR reads; AZ the root keys. Tests
+in any app that set a moved key (web, simulator) change in the node that owns the key. A grep for leftover
+`(:cadence,` in the moved directories closes each step. Management's boot check asserts it starts nothing.
 
 Each extraction:
 - moves the layer's lib, tests, migrations and config into a new app with the deps S0 fixed;
