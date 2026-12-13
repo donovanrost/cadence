@@ -115,6 +115,43 @@ defmodule Cadence.Management.Applications.SpacecraftConfiguration.Assignments do
     |> Map.new(&{&1.configuration_revision_id, &1})
   end
 
+  @doc "`%{configuration_revision_id => {spacecraft_id, version}}` for the revisions that exist in this mission."
+  @spec versions_of_revisions(binary(), binary(), [binary()]) :: %{
+          binary() => {binary(), pos_integer()}
+        }
+  def versions_of_revisions(_org, _mission, []), do: %{}
+
+  def versions_of_revisions(org, mission, revision_ids) do
+    AssignmentRow
+    |> where(
+      [row],
+      row.organization_id == ^org and row.mission_id == ^mission and
+        row.configuration_revision_id in ^revision_ids
+    )
+    |> select([row], {row.configuration_revision_id, {row.spacecraft_id, row.version}})
+    |> Repo.all()
+    |> Map.new()
+  end
+
+  @doc """
+  `{spacecraft_id, version, created_by}` for every saved version of the spacecraft with a version
+  above `after_version` and up to `through_version`, in one statement. Callers narrow each
+  spacecraft's own window.
+  """
+  @spec saved_by(binary(), binary(), [binary()], non_neg_integer(), pos_integer()) ::
+          [{binary(), pos_integer(), binary()}]
+  def saved_by(org, mission, spacecraft_ids, after_version, through_version) do
+    AssignmentRow
+    |> where(
+      [row],
+      row.organization_id == ^org and row.mission_id == ^mission and
+        row.spacecraft_id in ^spacecraft_ids and row.version > ^after_version and
+        row.version <= ^through_version
+    )
+    |> select([row], {row.spacecraft_id, row.version, row.created_by})
+    |> Repo.all()
+  end
+
   @doc "Returns up to 20 resolved assignments, newest version first."
   @spec history(binary(), binary(), binary()) :: [AssignmentRow.t()]
   def history(org, mission, spacecraft) do

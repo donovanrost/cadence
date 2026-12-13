@@ -383,6 +383,3 @@ C7	direction	Cadence.Management.DataSources.PlatformBindings	Cadence.Contacts.Pr
 C7	direction	Cadence.Management.DataSources.Writes	Cadence.Control.DataSources
 C7	direction	Cadence.Management.DataSources.Writes	Cadence.Control.ManagedResources
 D2	direction	Cadence.ProviderAdapters.InboundSocket.Authorization	Cadence.Management.Comms.ProviderDeliveryListenerRead
-M2	direction	Cadence.Control.SpacecraftConfiguration.Active	Cadence.Reads.MissionModels.ActiveBasis
-M2	direction	Cadence.Reads.Applications.TelemetryDecomConfigs	Cadence.Reads.MissionModels.ActiveBasis
-M2	direction	Cadence.Management.Applications.TelemetryDecom	Cadence.Reads.MissionModels.ActiveBasis

@@ -12,7 +12,6 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
   alias Cadence.Data.Runtime.PartitionKey
   alias Cadence.Data.Runtime.SourceRuntimeBases
   alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.Management.Applications.TelemetryDecom
   alias Cadence.Management.Catalog.FleetSnapshot
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.MissionModels.{ComparisonReportRow, QualificationCaseRow, RevisionRow}
@@ -20,6 +19,7 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
   alias Cadence.MissionModelApproval
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.Missions
+  alias Cadence.Reads.Applications.TelemetryDecomConfigs
   alias Cadence.Reads.Spacecraft.Configuration, as: ConfigurationRead
 
   alias Cadence.Control.MissionModelPromotion
@@ -158,14 +158,14 @@ defmodule Cadence.Activations.SpacecraftConfigurationTest do
     assert {:ok, %{status: :succeeded}} = ControlActivations.execute(approved)
 
     {:ok, first_config} =
-      TelemetryDecom.fetch_config(
+      TelemetryDecomConfigs.fetch(
         c.org,
         c.mission.mission_id,
         c.first.spacecraft_id
       )
 
     {:ok, second_config} =
-      TelemetryDecom.fetch_config(
+      TelemetryDecomConfigs.fetch(
         c.org,
         c.mission.mission_id,
         c.second.spacecraft_id

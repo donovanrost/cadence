@@ -11,7 +11,6 @@ defmodule Cadence.Reads.Readiness do
 
   alias Cadence.Management.Applications.ApplicationInstallations
   alias Cadence.Management.Applications.SpacecraftConfiguration.{CatalogAuthority, Drafts}
-  alias Cadence.Management.Applications.TelemetryDecom
   alias Cadence.Management.Catalog
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Management.SpacecraftTypes.SpacecraftTypeStore
@@ -28,6 +27,7 @@ defmodule Cadence.Reads.Readiness do
   alias Cadence.DataSources.SourceHealthStatus
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Projections.DataSources.Health
+  alias Cadence.Reads.Applications.TelemetryDecomConfigs
   alias Cadence.Reads.PlanningSetup
   alias Cadence.Reads.Readiness.Rules
 
@@ -130,7 +130,7 @@ defmodule Cadence.Reads.Readiness do
   # whole mission: the configurations, then the managed endpoints that exist among them.
   defp missing_managed_endpoints(organization_id, mission_id) do
     enabled =
-      for config <- TelemetryDecom.list_configs(organization_id, mission_id),
+      for config <- TelemetryDecomConfigs.list(organization_id, mission_id),
           config.enabled,
           do: config.spacecraft_id
 

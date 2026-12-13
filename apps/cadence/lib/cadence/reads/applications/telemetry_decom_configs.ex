@@ -6,6 +6,35 @@ defmodule Cadence.Reads.Applications.TelemetryDecomConfigs do
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Reads.MissionModels.ActiveBasis
 
+  @doc "The configuration of one spacecraft, or `{:error, :not_configured}`."
+  @spec fetch(binary(), binary(), binary()) :: {:ok, Config.t()} | {:error, :not_configured}
+  def fetch(organization_id, mission_id, spacecraft_id)
+      when is_binary(organization_id) and is_binary(mission_id) and is_binary(spacecraft_id) do
+    case list(organization_id, mission_id, [spacecraft_id]) do
+      [config] -> {:ok, config}
+      [] -> {:error, :not_configured}
+    end
+  end
+
+  @doc "Loads the configurations of one bounded spacecraft batch (at most 100), keyed by spacecraft."
+  @spec by_spacecraft(binary(), binary(), [binary()]) ::
+          {:ok, %{optional(binary()) => Config.t()}} | {:error, :batch_bounds_exceeded}
+  def by_spacecraft(organization_id, mission_id, spacecraft_ids)
+      when is_binary(organization_id) and is_binary(mission_id) and is_list(spacecraft_ids) do
+    ids = Enum.take(spacecraft_ids, 101)
+
+    if length(ids) <= 100 and Enum.all?(ids, &(is_binary(&1) and &1 != "")) do
+      configs =
+        organization_id
+        |> list(mission_id, ids)
+        |> Map.new(&{&1.spacecraft_id, &1})
+
+      {:ok, configs}
+    else
+      {:error, :batch_bounds_exceeded}
+    end
+  end
+
   @doc "Reads the requested spacecraft configurations, or all configured heads in scope."
   @spec list(binary(), binary(), [binary()] | nil) :: [Config.t()]
   def list(org, mission, ids \\ nil) do

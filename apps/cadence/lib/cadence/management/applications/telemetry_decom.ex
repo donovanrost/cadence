@@ -20,8 +20,6 @@ defmodule Cadence.Management.Applications.TelemetryDecom do
   `Cadence.Management.Applications.SpacecraftConfiguration`.
   """
 
-  alias Cadence.Reads.MissionModels.ActiveBasis
-
   alias Cadence.Management.Applications.SpacecraftConfiguration.ApplicationInputs,
     as: ConfigurationApplications
 
@@ -46,7 +44,6 @@ defmodule Cadence.Management.Applications.TelemetryDecom do
   alias Cadence.Management.MissionModels.{SystemSelection, TelemetryProjection}
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Platform.Missions
-  alias Cadence.Reads.Applications.TelemetryDecomConfigs
   alias Cadence.Telemetry.{FieldDefinition, PacketDefinition}
 
   @application_key "telemetry_decom"
@@ -103,58 +100,33 @@ defmodule Cadence.Management.Applications.TelemetryDecom do
     end
   end
 
-  @spec fetch_config(binary(), binary(), binary()) ::
-          {:ok, Config.t()} | {:error, :not_configured}
-  def fetch_config(organization_id, mission_id, spacecraft_id)
-      when is_binary(organization_id) and is_binary(mission_id) and is_binary(spacecraft_id) do
-    case TelemetryDecomConfigs.list(organization_id, mission_id, [spacecraft_id]) do
-      [config] -> {:ok, config}
-      [] -> {:error, :not_configured}
-    end
-  end
+  @typedoc """
+  Control's read of the mission's active activation, called under the configuration lock so the
+  check below cannot race a newer activation. Management does not read activations itself.
+  """
+  @type fetch_active ::
+          (-> {:ok, %{binding_set_id: binary(), binding_set_version: pos_integer()}}
+              | {:error, term()})
 
-  @spec list_configs(binary(), binary()) :: [Config.t()]
-  def list_configs(organization_id, mission_id) do
-    TelemetryDecomConfigs.list(organization_id, mission_id)
-  end
-
-  @doc "Loads status projections for one bounded spacecraft batch."
-  @spec status_configs_for_spacecrafts(binary(), binary(), [binary()]) ::
-          {:ok, %{optional(binary()) => Config.t()}} | {:error, :batch_bounds_exceeded}
-  def status_configs_for_spacecrafts(organization_id, mission_id, spacecraft_ids)
-      when is_binary(organization_id) and is_binary(mission_id) and is_list(spacecraft_ids) do
-    ids = Enum.take(spacecraft_ids, 101)
-
-    if length(ids) <= 100 and Enum.all?(ids, &(is_binary(&1) and &1 != "")) do
-      configs =
-        organization_id
-        |> TelemetryDecomConfigs.list(mission_id, ids)
-        |> Map.new(&{&1.spacecraft_id, &1})
-
-      {:ok, configs}
-    else
-      {:error, :batch_bounds_exceeded}
-    end
-  end
-
-  @doc "Records the applied state produced by a spacecraft-configuration activation."
-  @spec activation_applied(BindingSet.t(), map() | {:fleet, map()}) :: :ok | {:error, term()}
-  def activation_applied(%BindingSet{} = binding_set, {:fleet, entries}) when is_map(entries) do
+  @doc """
+  Records the applied state produced by a spacecraft-configuration activation. `fetch_active` is
+  control's lookup of the active activation (`t:fetch_active/0`).
+  """
+  @spec activation_applied(BindingSet.t(), map() | {:fleet, map()}, fetch_active()) ::
+          :ok | {:error, term()}
+  def activation_applied(%BindingSet{} = binding_set, {:fleet, entries}, fetch_active)
+      when is_map(entries) and is_function(fetch_active, 0) do
     ConfigurationLock.run(binding_set.organization_id, binding_set.mission_id, fn ->
-      apply_spacecraft_configuration_state(binding_set, entries)
+      apply_spacecraft_configuration_state(binding_set, entries, fetch_active)
     end)
   end
 
-  def activation_applied(%BindingSet{}, _metadata), do: :ok
+  def activation_applied(%BindingSet{}, _metadata, _fetch_active), do: :ok
 
-  defp apply_spacecraft_configuration_state(binding_set, entries) do
+  defp apply_spacecraft_configuration_state(binding_set, entries, fetch_active) do
     with {:ok, mission} <-
            Missions.fetch_mission(binding_set.organization_id, binding_set.mission_id),
-         {:ok, active} <-
-           ActiveBasis.fetch_activation(
-             mission.organization_id,
-             mission.mission_id
-           ),
+         {:ok, active} <- fetch_active.(),
          true <-
            active.binding_set_id == binding_set.binding_set_id and
              active.binding_set_version == binding_set.version do

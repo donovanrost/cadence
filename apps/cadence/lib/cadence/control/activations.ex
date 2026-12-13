@@ -158,7 +158,13 @@ defmodule Cadence.Control.Activations do
            :ok <-
              TelemetryDecom.activation_applied(
                binding_set,
-               applied(approved_activation.metadata)
+               applied(approved_activation.metadata),
+               fn ->
+                 Activations.fetch_active_activation(
+                   approved_activation.organization_id,
+                   approved_activation.mission_id
+                 )
+               end
              ) do
         complete_execution(execution_row, activation, now(opts))
       end

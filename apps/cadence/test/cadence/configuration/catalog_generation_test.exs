@@ -22,7 +22,6 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
   alias Cadence.Control.MissionRuntime, as: ControlMissionRuntime
   alias Cadence.Data.Runtime.{MissionCoordinator, MissionRuntimeSpec}
   alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.TelemetryDecom
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Catalog.{CompositionPins, FleetSnapshot}
   alias Cadence.Management.Governance.ActivationPolicy
@@ -30,6 +29,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.ConfigurationInput
   alias Cadence.MissionModelApproval
+  alias Cadence.Reads.Applications.TelemetryDecomConfigs
   alias Cadence.Reads.Readiness
   alias Cadence.Semantics.MissionModelPlanDecoder
   alias Cadence.Telemetry.PacketDefinition
@@ -165,7 +165,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
     assert c.endpoint.source_endpoint_id == managed
 
     assert {:ok, %{source_endpoint_id: ^managed}} =
-             TelemetryDecom.fetch_config(c.org, c.mission.mission_id, c.craft.spacecraft_id)
+             TelemetryDecomConfigs.fetch(c.org, c.mission.mission_id, c.craft.spacecraft_id)
 
     assert {:ok, running} =
              Cadence.Activations.fetch_active_activation(c.org, c.mission.mission_id)
@@ -268,7 +268,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
       ApplicationInstallations.fetch_installed(c.scope, host, "telemetry_decom")
 
     {:ok, config} =
-      TelemetryDecom.fetch_config(c.org, c.mission.mission_id, c.craft.spacecraft_id)
+      TelemetryDecomConfigs.fetch(c.org, c.mission.mission_id, c.craft.spacecraft_id)
 
     assert {:ok, input} =
              PacketBindings.replace(c.scope, host, installation.application_installation_id, %{
@@ -303,7 +303,7 @@ defmodule Cadence.Configuration.CatalogGenerationTest do
 
   defp assert_projected(c, catalog) do
     assert {:ok, config} =
-             TelemetryDecom.fetch_config(c.org, c.mission.mission_id, c.craft.spacecraft_id)
+             TelemetryDecomConfigs.fetch(c.org, c.mission.mission_id, c.craft.spacecraft_id)
 
     assert config.catalog_revision_id == catalog
 

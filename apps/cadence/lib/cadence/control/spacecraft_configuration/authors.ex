@@ -6,12 +6,9 @@ defmodule Cadence.Control.SpacecraftConfiguration.Authors do
   Each save stores the whole document, but the content carries every saver's choices, so all of
   them count, as a change set's change authors do. Read from the immutable assignments.
   """
-  import Ecto.Query
-
   alias Cadence.Control.SpacecraftConfiguration.Active
-  alias Cadence.Management.Applications.SpacecraftConfiguration.AssignmentRow
+  alias Cadence.Management.Applications.SpacecraftConfiguration.Assignments
   alias Cadence.Management.Catalog.ConfigurationReviews
-  alias Cadence.Platform.Repo
 
   @doc """
   `{:ok, %{spacecraft_id => [user ids]}}` for a review's metadata (`{:ok, %{}}` for a request that
@@ -64,17 +61,9 @@ defmodule Cadence.Control.SpacecraftConfiguration.Authors do
 
   defp revision_rows(_mission, []), do: %{}
 
-  defp revision_rows(mission, revision_ids) do
-    AssignmentRow
-    |> where(
-      [row],
-      row.organization_id == ^mission.organization_id and row.mission_id == ^mission.mission_id and
-        row.configuration_revision_id in ^revision_ids
-    )
-    |> select([row], {row.configuration_revision_id, {row.spacecraft_id, row.version}})
-    |> Repo.all()
-    |> Map.new()
-  end
+  defp revision_rows(mission, revision_ids),
+    do:
+      Assignments.versions_of_revisions(mission.organization_id, mission.mission_id, revision_ids)
 
   # ONE query for the authors: every version of the reviewed craft between the lowest floor and
   # the highest reviewed version; each craft's own window (after its active version, up to its
@@ -85,15 +74,13 @@ defmodule Cadence.Control.SpacecraftConfiguration.Authors do
     floors = Map.new(reviewed, fn {id, _version} -> {id, floor_version(entries[id])} end)
     ids = Map.keys(reviewed)
 
-    AssignmentRow
-    |> where(
-      [row],
-      row.organization_id == ^mission.organization_id and row.mission_id == ^mission.mission_id and
-        row.spacecraft_id in ^ids and row.version > ^Enum.min(Map.values(floors)) and
-        row.version <= ^Enum.max(Map.values(reviewed))
+    mission.organization_id
+    |> Assignments.saved_by(
+      mission.mission_id,
+      ids,
+      Enum.min(Map.values(floors)),
+      Enum.max(Map.values(reviewed))
     )
-    |> select([row], {row.spacecraft_id, row.version, row.created_by})
-    |> Repo.all()
     |> Enum.filter(fn {id, version, _by} -> version > floors[id] and version <= reviewed[id] end)
     |> Enum.group_by(&elem(&1, 0), &elem(&1, 2))
     |> then(&Map.new(reviewed, fn {id, _version} -> {id, Enum.uniq(Map.get(&1, id, []))} end))

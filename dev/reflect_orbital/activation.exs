@@ -5,7 +5,6 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
   alias Cadence.Control.SpacecraftModelBindings
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
-  alias Cadence.Management.Applications.TelemetryDecom
   alias Cadence.Management.Catalog
   alias Cadence.Management.Governance.ActivationPolicy
   alias Cadence.Management.SourceEndpoints
@@ -14,6 +13,7 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
+  alias Cadence.Reads.Applications.TelemetryDecomConfigs
 
   alias Cadence.Data.Runtime.{
     MissionRuntime,
@@ -177,7 +177,7 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
             source = SourceEndpoints.managed_source_endpoint_id(craft.spacecraft_id)
 
             {:ok, config} =
-              TelemetryDecom.fetch_config(
+              TelemetryDecomConfigs.fetch(
                 F.organization_id(),
                 F.mission_id(),
                 craft.spacecraft_id
