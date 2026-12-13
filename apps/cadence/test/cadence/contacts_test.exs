@@ -13,7 +13,7 @@ defmodule Cadence.ContactsTest do
     TransportProfile
   }
 
-  alias Cadence.OperationalEvents
+  alias Cadence.Platform.OperationalEvents
   alias Cadence.Runtime
 
   setup do

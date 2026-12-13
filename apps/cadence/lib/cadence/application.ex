@@ -146,7 +146,7 @@ defmodule Cadence.Application do
       Cadence.Protocol.RecordArchive.FileSystem.Retention,
       Cadence.Protocol.RecordArchive.Quarantine.Retention,
       Cadence.Protocol.RecordArchive.AnomalyRetention,
-      Cadence.OperationalEvents.Retention
+      Cadence.Platform.OperationalEvents.Retention
     ])
   end
 

@@ -20,9 +20,9 @@ defmodule Cadence.Control.Activations.Resume do
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Activations.ExecutionLock
   alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event
   alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
 
   @stalled_after_ms 10 * 60_000
 

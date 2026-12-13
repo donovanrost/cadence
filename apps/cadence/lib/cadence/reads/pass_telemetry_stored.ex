@@ -6,7 +6,7 @@ defmodule Cadence.Reads.PassTelemetryStored do
   text}`, or nil when the pass has no realized contact or nothing has settled yet.
   """
 
-  alias Cadence.OperationalEvents
+  alias Cadence.Platform.OperationalEvents
   alias Cadence.Reads.WatermarkEvents
 
   @spec read(binary(), binary(), binary() | nil, binary()) :: map() | nil

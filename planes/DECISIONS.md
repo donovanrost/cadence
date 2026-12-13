@@ -119,3 +119,29 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 
 ## DEC-L2a-5: The 50 library MAP rows carry their package's node (L2a)
 - Node `L2b` (18, semantics), `L2c` (19, capabilities), `L2d` (13, flight types), so the checker's "owner is X in MAP" rule applies to the baseline entries those nodes still own (`SemanticRuntime -> PlanIndex` L2b, `Validation -> RedactedJson` L2d).
+## DEC-ORCH-7.1: Envelope facets stay in the event store (orchestrator, 2026-12-12)
+- Categories, severities and actor kinds are the operational event envelope's own facets and stay in `Cadence.Platform.OperationalEvents.Contracts.Event`, as long as none of them names a plane module. Kinds, subject kinds and source-record kinds are registered by the planes.
+
+## DEC-ORCH-7.2: Event builders sit at today's feature names (orchestrator, 2026-12-12)
+- Each plane's builder and vocabulary module is `Cadence.<Feature>.Contracts.OperationalEvents` at the feature's legacy name (for example `Cadence.Contacts.Contracts.OperationalEvents`). Its MAP row carries the owning node's id and layer, and the owning node renames it with its prefix move.
+
+## DEC-ORCH-7.3: The vocabulary list is a platform config key (orchestrator, 2026-12-12)
+- `config :cadence, :operational_event_vocabularies` in `apps/cadence/config/config.exs` lists the vocabulary modules. Config is composition, so listing plane modules there is assembly, not a platform dependency. The store reads it into one snapshot per call.
+
+## DEC-ORCH-7.4: Replay may call Data's Contracts (orchestrator, 2026-12-12)
+- `Cadence.Replay` builds managed-record events through `Cadence.Runtime.Contracts.ManagedOperationalEvents`. D2 is slated to move Replay to data; if it does not, control calling Data's `Contracts` is allowed.
+
+## DEC-ORCH-7.5: EffectiveInterval is a Platform Contracts type for now (orchestrator, 2026-12-12)
+- `Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval` is a pure value type and may belong in a library package; B0 or L2d can re-home it.
+
+## DEC-EV-1: Interval projections are Reads logic (EV)
+- Context: `OperationalEvents` held about 1,200 lines of interval and sample projections that interpret plane payloads and call `Governance`.
+- Choice: `Cadence.Reads.OperationalIntervals.{BindingSets, CatalogRevisions, SourceBindings, SourceHealth, Transport, Observables, ObservableMetrics, Filters}`. A projection reads events through the store's `list_events` and keeps its own interpretation of the payload keys; it is not a cross-feature join (DEC-ORCH-8), so nothing changes in its queries.
+- Consequence: `Reads.OperationalEvidence`, `OperationalState` and its `Snapshots` call these modules directly; `list_binding_set_interval_events` became `list_events(select: :envelope)`.
+
+## DEC-EV-2: Plane builders and vocabularies live in each plane's `Contracts.OperationalEvents` (EV)
+- Choice: twelve modules (activations, catalog, contacts, dashboards, data sources x2, ground networks, limits, runtime x3, telemetry). Each implements `Contracts.Vocabulary` (kinds with their retention, subject kinds, source-record kinds, retention classes) and keeps the old `from_*` function names. `Event.new/2` and `EventRow.to_domain/2` validate against a `Registry.snapshot/0`; unregistered kinds still raise `ArgumentError`.
+- Consequence: the 22 EV wrong-way edges are gone. A plane adds a kind by registering it in its own vocabulary; the composition test fails if a vocabulary module is missing from the config.
+
+## DEC-EV-3: Housekeeping and retention classes are declared by the owners (EV)
+- `Reads.MissionEvents.housekeeping_kind_patterns/0` owns what the timeline calls housekeeping; the store takes `exclude_kinds_like:`. Retention classes come from the vocabularies, walked in the order the config lists them (the order the sweeper's cursor used before).

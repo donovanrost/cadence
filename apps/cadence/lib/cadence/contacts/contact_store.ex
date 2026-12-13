@@ -12,6 +12,7 @@ defmodule Cadence.Contacts.ContactStore do
   alias Cadence.Contacts.ContactStore.ContactActionRow
   alias Cadence.Contacts.ContactStore.RealizedContactRow
   alias Cadence.Contacts.ContactStore.ScheduledContactRow
+  alias Cadence.Contacts.Contracts.OperationalEvents, as: ContactEvents
   alias Cadence.Contacts.Facts
   alias Cadence.Contacts.RealizedContact
   alias Cadence.Contacts.ScheduledContact
@@ -19,9 +20,8 @@ defmodule Cadence.Contacts.ContactStore do
   alias Cadence.Contacts.Scheduler
   alias Cadence.Contacts.SchedulerReadModel
   alias Cadence.Contacts.Validation
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event, as: OperationalEvent
   alias Cadence.Platform.EventBus
+  alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.Repo
 
   @spec persist_scheduled(ScheduledContact.t()) ::
@@ -282,7 +282,7 @@ defmodule Cadence.Contacts.ContactStore do
     |> Multi.run(:contact_action_operational_event, fn repo, %{contact_action: row} ->
       row
       |> ContactActionRow.to_domain()
-      |> OperationalEvent.from_contact_action()
+      |> ContactEvents.from_contact_action()
       |> then(&OperationalEvents.persist_event(repo, &1))
     end)
     |> Repo.transaction()
@@ -677,13 +677,13 @@ defmodule Cadence.Contacts.ContactStore do
 
   defp persist_contact_operational_event(%ScheduledContact{} = scheduled_contact, repo) do
     scheduled_contact
-    |> OperationalEvent.from_scheduled_contact_interval()
+    |> ContactEvents.from_scheduled_contact_interval()
     |> then(&OperationalEvents.persist_event(repo, &1))
   end
 
   defp persist_contact_operational_event(%RealizedContact{} = realized_contact, repo) do
     realized_contact
-    |> OperationalEvent.from_realized_contact_interval()
+    |> ContactEvents.from_realized_contact_interval()
     |> then(&OperationalEvents.persist_event(repo, &1))
   end
 

@@ -9,14 +9,15 @@ defmodule Cadence.Runtime.Persistence do
   alias Cadence.Contacts.{CombinedDownlinkRecord, DownlinkDiagnostic, DownlinkObservation}
   alias Cadence.Ingress.RawEvidence
   alias Cadence.IngressArchive
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event, as: OperationalEvent
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.EventBus
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
   alias Cadence.Platform.Persistence.OrganizationScope
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Protocol.RecordArchive
+  alias Cadence.Runtime.Contracts.OperationalEvents, as: TransportEvents
   alias Cadence.SemanticObservations
   alias Cadence.SemanticRuntime.{AlarmRules, Result}
 
@@ -262,17 +263,17 @@ defmodule Cadence.Runtime.Persistence do
     )
     |> Multi.run(:transport_capability_operational_events, fn repo, _changes ->
       capability_records
-      |> Enum.map(&OperationalEvent.from_transport_capability_record/1)
+      |> Enum.map(&TransportEvents.from_transport_capability_record/1)
       |> persist_operational_events(repo)
     end)
     |> Multi.run(:transport_action_operational_events, fn repo, _changes ->
       action_requests
-      |> Enum.map(&OperationalEvent.from_transport_action_request/1)
+      |> Enum.map(&TransportEvents.from_transport_action_request/1)
       |> persist_operational_events(repo)
     end)
     |> Multi.run(:transport_timer_operational_events, fn repo, _changes ->
       timer_events
-      |> Enum.map(&OperationalEvent.from_transport_timer_event/1)
+      |> Enum.map(&TransportEvents.from_transport_timer_event/1)
       |> persist_operational_events(repo)
     end)
     |> Repo.transaction()

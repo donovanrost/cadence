@@ -15,8 +15,8 @@ defmodule Cadence.Dashboards.LimitSelectedClockAudit do
     SourceResult
   }
 
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event, as: OperationalEvent
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
 
   @spec persist_source_results(
           DashboardResolveRequest.t(),

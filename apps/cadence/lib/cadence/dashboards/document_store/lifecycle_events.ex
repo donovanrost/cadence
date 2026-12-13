@@ -4,10 +4,11 @@ defmodule Cadence.Dashboards.DocumentStore.LifecycleEvents do
   import Ecto.Query
 
   alias Cadence.Dashboards.{ComparisonReviewQueue, LifecycleEvent}
+  alias Cadence.Dashboards.Contracts.OperationalEvents, as: DashboardEvents
   alias Cadence.Dashboards.DocumentStore.DashboardRow, as: OpsDashboardRow
   alias Cadence.Dashboards.DocumentStore.LifecycleEventRow, as: DashboardLifecycleEventRow
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event, as: OperationalEvent
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
   alias Cadence.Platform.Repo
   alias Ecto.Changeset
 
@@ -314,7 +315,7 @@ defmodule Cadence.Dashboards.DocumentStore.LifecycleEvents do
 
   defp persist_lifecycle_operational_event(%LifecycleEvent{} = lifecycle_event) do
     lifecycle_event
-    |> OperationalEvent.from_dashboard_lifecycle_event()
+    |> DashboardEvents.from_dashboard_lifecycle_event()
     |> then(&OperationalEvents.persist_event(Repo, &1))
   end
 

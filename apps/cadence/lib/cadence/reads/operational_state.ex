@@ -9,7 +9,8 @@ defmodule Cadence.Reads.OperationalState do
   alias Cadence.Commanding
   alias Cadence.Comms.{GroundStationStore, RoutingRuleStore, TransportStore}
   alias Cadence.Contacts
-  alias Cadence.OperationalEvents
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Reads.OperationalIntervals.Transport
   alias Cadence.SourceEndpoints
   alias Cadence.SpacecraftStore
   alias Cadence.Telemetry.RuntimeHealth
@@ -85,7 +86,7 @@ defmodule Cadence.Reads.OperationalState do
   end
 
   def transport_execution_intervals(organization_id, mission_id, opts) do
-    OperationalEvents.transport_execution_intervals(organization_id, mission_id, opts)
+    Transport.transport_execution_intervals(organization_id, mission_id, opts)
   end
 
   def ingress_processing_latency_snapshots do

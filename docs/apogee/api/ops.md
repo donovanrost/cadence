@@ -891,7 +891,7 @@ revision in force.
 The event log for Investigate B2 and Timeline. It reads the canonical mission timeline (projected
 mission events merged with operational events). Refetch on `invalidate` with `events` or `alarms`.
 
-**Retention (#771).** Most event kinds are kept. The high-volume ones age out (`Cadence.OperationalEvents.Retention`):
+**Retention (#771).** Most event kinds are kept. The high-volume ones age out (`Cadence.Platform.OperationalEvents.Retention`):
 the runtime's capability, timer and action records, the watermark transitions, source capability
 resolutions and the operational observable samples are kept at least as long as the longest window the capped
 reads take (31 days, `OperationalEvents.max_read_window_days/0`), so a capped read never meets a missing

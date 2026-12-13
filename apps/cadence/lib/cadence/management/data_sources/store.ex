@@ -28,9 +28,9 @@ defmodule Cadence.Management.DataSources.Store do
     DataSourceRow
   }
 
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event, as: OperationalEvent
+  alias Cadence.DataSources.Contracts.OperationalEvents, as: BindingEvents
   alias Cadence.Platform.EventBus
+  alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo
   alias Ecto.Changeset
@@ -739,7 +739,7 @@ defmodule Cadence.Management.DataSources.Store do
 
   defp persist_data_binding_operational_event(%DataBindingEvent{} = event) do
     event
-    |> OperationalEvent.from_data_binding_event()
+    |> BindingEvents.from_data_binding_event()
     |> then(&OperationalEvents.persist_event(Repo, &1))
   end
 

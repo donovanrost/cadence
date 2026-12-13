@@ -10,8 +10,9 @@ defmodule Cadence.Dashboards.Sources.OperationalObservablesReplayFixtures do
   alias Cadence.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Dashboards.Sources.OperationalObservables
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Runtime.Contracts.ObservableOperationalEvents
+  alias Cadence.Runtime.Contracts.OperationalEvents, as: TransportEvents
   alias Cadence.Runtime.TransportCapabilityRecord
 
   def persist_default_metric_samples!(organization_id, mission_id) do
@@ -455,7 +456,7 @@ defmodule Cadence.Dashboards.Sources.OperationalObservablesReplayFixtures do
       ) do
     observable_id = Keyword.get(opts, :observable_id, "comms.transport.connection_state")
 
-    Event.from_operational_observable_state_snapshot(%{
+    ObservableOperationalEvents.from_operational_observable_state_snapshot(%{
       snapshot_id: snapshot_id,
       organization_id: organization_id,
       mission_id: mission_id,
@@ -518,7 +519,7 @@ defmodule Cadence.Dashboards.Sources.OperationalObservablesReplayFixtures do
 
     attrs
     |> Map.put(metric_attrs.value_key, metric_attrs.value)
-    |> Event.from_operational_observable_metric_sample()
+    |> ObservableOperationalEvents.from_operational_observable_metric_sample()
   end
 
   def operational_observable_metric_resource_id("link.snr_db", _source_endpoint_id),
@@ -573,7 +574,7 @@ defmodule Cadence.Dashboards.Sources.OperationalObservablesReplayFixtures do
   def operational_observable_metric_unit(_observable_id), do: nil
 
   def replay_scoped_event(%TransportCapabilityRecord{} = record, replay_run_id) do
-    Event.from_transport_capability_record(record, replay_run_id)
+    TransportEvents.from_transport_capability_record(record, replay_run_id)
   end
 
   def field_values(%Frame{} = frame, name) do

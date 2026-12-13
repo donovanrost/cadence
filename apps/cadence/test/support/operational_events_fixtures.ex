@@ -11,8 +11,11 @@ defmodule Cadence.OperationalEventsFixtures do
   }
 
   alias Cadence.Catalog.Revision
+  alias Cadence.Dashboards.Contracts.OperationalEvents, as: DashboardEvents
+  alias Cadence.DataSources.Contracts.SourceStateEvents
   alias Cadence.DataSources.{SourceHealthEvent, SourceWatermarkEvent}
-  alias Cadence.OperationalEvents.Event
+  alias Cadence.Runtime.Contracts.ObservableOperationalEvents
+  alias Cadence.Runtime.Contracts.OperationalEvents, as: TransportEvents
   alias Cadence.Runtime.{TransportActionRequest, TransportCapabilityRecord, TransportTimerEvent}
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
@@ -105,7 +108,7 @@ defmodule Cadence.OperationalEventsFixtures do
       ) do
     observable_id = Keyword.get(opts, :observable_id, "comms.transport.connection_state")
 
-    Event.from_operational_observable_state_snapshot(%{
+    ObservableOperationalEvents.from_operational_observable_state_snapshot(%{
       snapshot_id: snapshot_id,
       organization_id: organization_id,
       mission_id: mission_id,
@@ -151,7 +154,7 @@ defmodule Cadence.OperationalEventsFixtures do
         observed_at,
         opts \\ []
       ) do
-    Event.from_operational_observable_metric_sample(%{
+    ObservableOperationalEvents.from_operational_observable_metric_sample(%{
       sample_id: sample_id,
       organization_id: organization_id,
       mission_id: mission_id,
@@ -171,7 +174,7 @@ defmodule Cadence.OperationalEventsFixtures do
   end
 
   def replay_scoped_event(%TransportCapabilityRecord{} = record, replay_run_id) do
-    Event.from_transport_capability_record(record, replay_run_id)
+    TransportEvents.from_transport_capability_record(record, replay_run_id)
   end
 
   def source_capability_posture_event(
@@ -181,7 +184,7 @@ defmodule Cadence.OperationalEventsFixtures do
         replay_run_id,
         observed_at
       ) do
-    Event.from_source_capability_posture(%{
+    DashboardEvents.from_source_capability_posture(%{
       source_capability_posture_id: posture_id,
       organization_id: organization_id,
       mission_id: mission_id,
@@ -235,7 +238,7 @@ defmodule Cadence.OperationalEventsFixtures do
       observed_at: observed_at
     }
     |> SourceHealthEvent.new()
-    |> Event.from_source_health_event()
+    |> SourceStateEvents.from_source_health_event()
   end
 
   def source_health_transition_event(
@@ -269,7 +272,7 @@ defmodule Cadence.OperationalEventsFixtures do
       observed_at: observed_at
     }
     |> SourceHealthEvent.new()
-    |> Event.from_source_health_event()
+    |> SourceStateEvents.from_source_health_event()
   end
 
   def source_watermark_event(
@@ -298,7 +301,7 @@ defmodule Cadence.OperationalEventsFixtures do
       observed_at: observed_at
     }
     |> SourceWatermarkEvent.new()
-    |> Event.from_source_watermark_event()
+    |> SourceStateEvents.from_source_watermark_event()
   end
 
   def catalog_revision(organization_id, mission_id, catalog_revision_id, opts) do

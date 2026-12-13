@@ -6,7 +6,7 @@ defmodule Cadence.Reads.OperationalState.Snapshots do
   OperationalEvents records into stable maps consumed by presentation adapters.
   """
 
-  alias Cadence.OperationalEvents
+  alias Cadence.Reads.OperationalIntervals.{ObservableMetrics, Observables}
 
   @connection_observable_ids [
     "comms.transport.connection_state",
@@ -30,7 +30,7 @@ defmodule Cadence.Reads.OperationalState.Snapshots do
   @spec connection(binary(), binary(), keyword()) :: [map()]
   def connection(organization_id, mission_id, opts) do
     organization_id
-    |> OperationalEvents.connection_state_intervals(
+    |> Observables.connection_state_intervals(
       mission_id,
       state_interval_opts(@connection_observable_ids, opts)
     )
@@ -40,7 +40,7 @@ defmodule Cadence.Reads.OperationalState.Snapshots do
   @spec antenna_pointing(binary(), binary(), keyword()) :: [map()]
   def antenna_pointing(organization_id, mission_id, opts) do
     organization_id
-    |> OperationalEvents.operational_observable_state_intervals(
+    |> Observables.operational_observable_state_intervals(
       mission_id,
       state_interval_opts(@antenna_pointing_observable_ids, opts)
     )
@@ -55,7 +55,7 @@ defmodule Cadence.Reads.OperationalState.Snapshots do
   @spec link_rf_lock(binary(), binary(), keyword()) :: [map()]
   def link_rf_lock(organization_id, mission_id, opts) do
     organization_id
-    |> OperationalEvents.link_rf_state_intervals(
+    |> Observables.link_rf_state_intervals(
       mission_id,
       state_interval_opts(@link_rf_lock_observable_ids, opts)
     )
@@ -65,7 +65,7 @@ defmodule Cadence.Reads.OperationalState.Snapshots do
   @spec link_rf_frame_sync(binary(), binary(), keyword()) :: [map()]
   def link_rf_frame_sync(organization_id, mission_id, opts) do
     organization_id
-    |> OperationalEvents.link_rf_state_intervals(
+    |> Observables.link_rf_state_intervals(
       mission_id,
       state_interval_opts(@link_rf_frame_sync_observable_ids, opts)
     )
@@ -84,7 +84,7 @@ defmodule Cadence.Reads.OperationalState.Snapshots do
 
   defp metric_snapshots(organization_id, mission_id, observable_ids, opts) do
     organization_id
-    |> OperationalEvents.operational_observable_metric_samples(
+    |> ObservableMetrics.operational_observable_metric_samples(
       mission_id,
       metric_sample_opts(observable_ids, opts)
     )

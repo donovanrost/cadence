@@ -4,7 +4,7 @@ defmodule Cadence.Dashboards.SourceRegistry.HealthMergeTest do
   alias Cadence.Dashboards.SourceFacts
   alias Cadence.Dashboards.SourceRegistry.HealthMerge
   alias Cadence.DataSources.SourceWatermark
-  alias Cadence.OperationalEvents.EffectiveInterval
+  alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
 
   test "applies durable health, diagnostics, and interval evidence to facts and watermarks" do
     status = %{

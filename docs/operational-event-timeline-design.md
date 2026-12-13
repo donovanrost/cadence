@@ -251,11 +251,11 @@ Cadence now has the first durable operational-event spine slice:
 - `operational_events` stores the canonical envelope with denormalized query
   columns for mission scope, category, kind, subject, causality, source record,
   replay, and time.
-- `Cadence.OperationalEvents.Event` defines the first envelope contract and can
+- `Cadence.Platform.OperationalEvents.Contracts.Event` defines the first envelope contract and can
   convert binding-set activations into `:binding_set_activated` and dashboard
   lifecycle rows into dashboard operational-event kinds such as
   `:dashboard_published`.
-- `Cadence.OperationalEvents` persists and reads operational events.
+- `Cadence.Platform.OperationalEvents` persists and reads operational events.
 - `Cadence.Activations.activate_binding_set/5` persists the operational event
   in the same transaction that records activation/current state and then
   projects the operator-facing `mission_events` row.
@@ -305,16 +305,16 @@ Cadence now has the first durable operational-event spine slice:
   limit-definition intervals from canonical `:limit_definition_*` operational
   events while preserving the existing `Cadence.Limits.DefinitionInterval`
   contract and evidence refs.
-- `Cadence.OperationalEvents.EffectiveInterval` defines the first generic
-  interval read model, and `Cadence.OperationalEvents.binding_set_intervals/2`
+- `Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval` defines the first generic
+  interval read model, and `Cadence.Platform.OperationalEvents.binding_set_intervals/2`
   projects mission binding-set activation intervals from canonical events.
-  `Cadence.OperationalEvents.application_binding_intervals/2` derives
+  `Cadence.Platform.OperationalEvents.application_binding_intervals/2` derives
   per-rule application/source-endpoint runtime intervals from those binding-set
   activation intervals and persisted governed binding sets.
-  `Cadence.OperationalEvents.catalog_revision_intervals/2` projects
+  `Cadence.Platform.OperationalEvents.catalog_revision_intervals/2` projects
   catalog-database revision intervals from canonical `:catalog_revision_*`
   events.
-  `Cadence.OperationalEvents.source_binding_intervals/2` projects source-binding
+  `Cadence.Platform.OperationalEvents.source_binding_intervals/2` projects source-binding
   lifecycle intervals from canonical `:source_binding_*` events.
 
 This is intentionally narrow. The canonical store exists, but most event

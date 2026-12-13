@@ -12,9 +12,9 @@ defmodule Cadence.Telemetry.Storage.ObservationIdentityStates.Decisions do
   import Ecto.Query
 
   alias Cadence.Boundary.Ids
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event, as: OperationalEvent
+  alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.Repo
+  alias Cadence.Telemetry.Contracts.OperationalEvents, as: TelemetryEvents
   alias Cadence.Telemetry.Storage.ObservationIdentityDecisionEvent
   alias Cadence.Telemetry.Storage.ObservationIdentityState
   alias Cadence.Telemetry.Storage.ObservationIdentityStates.DecisionEventRow
@@ -139,7 +139,7 @@ defmodule Cadence.Telemetry.Storage.ObservationIdentityStates.Decisions do
          {:ok, _event} <-
            event_row
            |> DecisionEventRow.to_domain()
-           |> OperationalEvent.from_observation_identity_decision_event()
+           |> TelemetryEvents.from_observation_identity_decision_event()
            |> then(&OperationalEvents.persist_event(Repo, &1)) do
       {:ok, updated_row}
     end

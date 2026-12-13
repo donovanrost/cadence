@@ -7,9 +7,9 @@ defmodule CadenceWeb.Console.SourceTelemetryAPITest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.Comms.{Transport, TransportStore}
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event
+  alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.Repo
+  alias Cadence.Runtime.Contracts.ObservableOperationalEvents
   alias CadenceWeb.TestFixtures
 
   @observable "comms.transport.connection_state"
@@ -69,7 +69,7 @@ defmodule CadenceWeb.Console.SourceTelemetryAPITest do
 
     {:ok, _event} =
       attrs
-      |> Event.from_operational_observable_state_snapshot()
+      |> ObservableOperationalEvents.from_operational_observable_state_snapshot()
       |> OperationalEvents.persist_event()
   end
 

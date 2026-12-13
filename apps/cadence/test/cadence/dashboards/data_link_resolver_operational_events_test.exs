@@ -4,13 +4,19 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalEventsTest do
   import Cadence.Dashboards.DataLinkResolverFixtures
 
   alias Cadence.Contacts.ScheduledContact
+  alias Cadence.Dashboards.Contracts.OperationalEvents, as: DashboardEvents
   alias Cadence.Dashboards.{DataLink, DataLinkResolver}
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event
+  alias Cadence.DataSources.Contracts.SourceStateEvents
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Platform.Repo
   alias Cadence.Projections.DataSources.Health, as: SourceHealth
   alias Cadence.Projections.MissionEvents
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
+  alias Cadence.Reads.OperationalIntervals.SourceHealth, as: SourceHealthIntervals
+  alias Cadence.Runtime.Contracts.ManagedOperationalEvents, as: ManagedEvents
+  alias Cadence.Runtime.Contracts.ObservableOperationalEvents
+  alias Cadence.Runtime.Contracts.OperationalEvents, as: TransportEvents
   alias Cadence.Runtime.{ManagedActionRequest, ManagedCapabilityRecord}
 
   test "resolves mission event and contact links" do
@@ -226,7 +232,7 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalEventsTest do
 
     assert {:ok, persisted_event} =
              action_request
-             |> Event.from_managed_action_request(replay_run_id)
+             |> ManagedEvents.from_managed_action_request(replay_run_id)
              |> Map.put(:organization_id, organization_id)
              |> OperationalEvents.persist_event()
 
@@ -306,7 +312,7 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalEventsTest do
 
     assert {:ok, persisted_event} =
              capability_record
-             |> Event.from_managed_capability_record(replay_run_id)
+             |> ManagedEvents.from_managed_capability_record(replay_run_id)
              |> Map.put(:organization_id, organization_id)
              |> OperationalEvents.persist_event()
 
@@ -385,7 +391,7 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalEventsTest do
 
     assert {:ok, persisted_event} =
              capability_record
-             |> Event.from_transport_capability_record(replay_run_id)
+             |> TransportEvents.from_transport_capability_record(replay_run_id)
              |> Map.put(:organization_id, organization_id)
              |> OperationalEvents.persist_event()
 
@@ -468,7 +474,7 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalEventsTest do
 
     assert {:ok, persisted_event} =
              action_request
-             |> Event.from_transport_action_request(replay_run_id)
+             |> TransportEvents.from_transport_action_request(replay_run_id)
              |> Map.put(:organization_id, organization_id)
              |> OperationalEvents.persist_event()
 
@@ -612,7 +618,7 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalEventsTest do
     persist_mission_scope(organization_id, mission_id)
 
     event =
-      Event.from_source_capability_posture(%{
+      DashboardEvents.from_source_capability_posture(%{
         organization_id: organization_id,
         mission_id: mission_id,
         source_capability_posture_id: "dashboard-1:resolve-1:req-telemetry",
@@ -816,8 +822,10 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalEventsTest do
                invalidate_runtime_cache?: false
              )
 
-    operational_event_id = Event.from_source_health_event(source_health_event).event_id
-    assert {:ok, _operational_event} = Cadence.OperationalEvents.fetch_event(operational_event_id)
+    operational_event_id =
+      SourceStateEvents.from_source_health_event(source_health_event).event_id
+
+    assert {:ok, _operational_event} = OperationalEvents.fetch_event(operational_event_id)
 
     link = %DataLink{
       label: "Source health operational event",
@@ -894,7 +902,7 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalEventsTest do
     end
 
     [interval | _rest] =
-      OperationalEvents.source_health_intervals(organization_id, mission_id,
+      SourceHealthIntervals.source_health_intervals(organization_id, mission_id,
         replay_run_id: replay_run_id,
         order: :asc
       )
@@ -964,7 +972,7 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalEventsTest do
                replay_run_id: replay_run_id,
                observed_at: observed_at
              }
-             |> Event.from_operational_observable_state_snapshot()
+             |> ObservableOperationalEvents.from_operational_observable_state_snapshot()
              |> OperationalEvents.persist_event()
 
     link = %DataLink{

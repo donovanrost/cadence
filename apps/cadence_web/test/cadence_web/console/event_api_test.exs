@@ -3,8 +3,8 @@ defmodule CadenceWeb.Console.EventAPITest do
 
   import Ecto.Query
 
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event, as: OperationalEvent
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo
   alias Cadence.SpacecraftStore.SpacecraftRow

@@ -36,7 +36,7 @@ defmodule Cadence.CommandingTest do
   }
 
   alias Cadence.Management.Commanding, as: ManagementCommanding
-  alias Cadence.OperationalEvents
+  alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.Repo
   alias Cadence.Runtime.TransportRecords
   alias Cadence.Runtime.TransportRecords.TransportActionRequestRow

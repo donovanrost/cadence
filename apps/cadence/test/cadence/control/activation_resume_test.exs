@@ -14,8 +14,8 @@ defmodule Cadence.Control.ActivationResumeTest do
   alias Cadence.Control.Activations.{ActivationExecutionRow, ApplyAttention, ExecutionLock}
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
-  alias Cadence.OperationalEvents.EventRow
   alias Cadence.Platform.Missions
+  alias Cadence.Platform.OperationalEvents.EventRow
 
   @org "org-activation-resume"
   @mid "mission-activation-resume"

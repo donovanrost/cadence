@@ -13,7 +13,7 @@ defmodule Cadence.Dashboards.SourceRegistry.OperationalIntervalProvenance do
     SourceResult
   }
 
-  alias Cadence.OperationalEvents.EffectiveInterval
+  alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
   alias Cadence.Reads.OperationalEvidence
 
   @spec build(PlannedSourceRequest.t(), ResolvedSourceBinding.t(), keyword(), SourceResult.t()) ::

@@ -5,9 +5,9 @@ defmodule Cadence.Reads.EventDensityTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event
-  alias Cadence.OperationalEvents.EventRow, as: OperationalEventRow
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
+  alias Cadence.Platform.OperationalEvents.EventRow, as: OperationalEventRow
   alias Cadence.Reads.EventLog
 
   @org "org-density"

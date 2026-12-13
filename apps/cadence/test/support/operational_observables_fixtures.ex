@@ -13,8 +13,8 @@ defmodule Cadence.Dashboards.Sources.OperationalObservablesFixtures do
 
   alias Cadence.Dashboards.Sources.OperationalObservables
   alias Cadence.Limits.Event
-  alias Cadence.OperationalEvents.EffectiveInterval
-  alias Cadence.OperationalEvents.Event, as: OperationalEvent
+  alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
+  alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
 

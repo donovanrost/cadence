@@ -8,8 +8,9 @@ defmodule Cadence.Dashboards.Sources.OperationalObservablesReplayIntegrationTest
   alias Cadence.Dashboards.{Frame, SourceResult}
 
   alias Cadence.Dashboards.Sources.OperationalObservables
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
+  alias Cadence.Runtime.Contracts.OperationalEvents, as: TransportEvents
 
   setup do
     organization_id =
@@ -36,7 +37,7 @@ defmodule Cadence.Dashboards.Sources.OperationalObservablesReplayIntegrationTest
                ~U[2026-06-30 12:00:00Z],
                state_snapshot: %{active?: true, source: :live}
              )
-             |> Event.from_transport_capability_record()
+             |> TransportEvents.from_transport_capability_record()
              |> OperationalEvents.persist_event()
 
     assert {:ok, _event} =

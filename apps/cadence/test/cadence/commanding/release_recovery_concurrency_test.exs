@@ -16,8 +16,8 @@ defmodule Cadence.Commanding.ReleaseRecoveryConcurrencyTest do
 
   alias Cadence.CommandReviewFixtures
   alias Cadence.Control.Commanding, as: ControlCommanding
-  alias Cadence.OperationalEvents.EventRow
   alias Cadence.Platform.Missions.MissionRow
+  alias Cadence.Platform.OperationalEvents.EventRow
   alias Cadence.Platform.Organizations.OrganizationRow
   alias Cadence.Projections.MissionEvents.Store.MissionEventRow
   alias Cadence.TestSupport.DecisionRecordPurge

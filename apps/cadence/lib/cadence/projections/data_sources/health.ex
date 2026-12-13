@@ -16,9 +16,10 @@ defmodule Cadence.Projections.DataSources.Health do
 
   alias Cadence.DataSources.DataSource
 
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event, as: OperationalEvent
+  alias Cadence.DataSources.Contracts.SourceStateEvents
   alias Cadence.Platform.EventBus
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
 
   alias Cadence.Platform.Repo
   alias Cadence.Projections.DataSources.Health.{EventRow, StatusRow}
@@ -352,7 +353,7 @@ defmodule Cadence.Projections.DataSources.Health do
 
   defp persist_source_health_operational_event(%SourceHealthEvent{} = event) do
     event
-    |> OperationalEvent.from_source_health_event()
+    |> SourceStateEvents.from_source_health_event()
     |> then(&OperationalEvents.persist_event(Repo, &1))
   end
 

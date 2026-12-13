@@ -11,7 +11,7 @@ defmodule Cadence.Dashboards.DataSourcesBindingHistoryTest do
 
   alias Cadence.DataSources.{DataBinding, DataBindingEvent, DataBindingInterval}
 
-  alias Cadence.OperationalEvents
+  alias Cadence.Platform.OperationalEvents
 
   setup do
     persist_mission_scope("org-dash-source", "mission-dash-source")

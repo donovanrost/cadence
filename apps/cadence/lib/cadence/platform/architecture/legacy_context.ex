@@ -212,7 +212,7 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
 
   @prefix_context_overrides [
     adapter: [
-      "lib/cadence/operational_events.ex",
+      "lib/cadence/platform/operational_events.ex",
       "lib/cadence/operational_events/"
     ],
     composition: [
@@ -245,7 +245,7 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
     ],
     read_models: [
       "lib/cadence/mission_events/",
-      "lib/cadence/operational_events.ex",
+      "lib/cadence/platform/operational_events.ex",
       "lib/cadence/operational_events/",
       "lib/cadence/ops/",
       "lib/cadence/projections/",

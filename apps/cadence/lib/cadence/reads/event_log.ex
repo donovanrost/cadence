@@ -18,7 +18,7 @@ defmodule Cadence.Reads.EventLog do
   """
 
   alias Cadence.MissionEvents.Entry
-  alias Cadence.OperationalEvents
+  alias Cadence.Platform.OperationalEvents
   alias Cadence.Reads.EventLog.{ById, Classify, Context, RawKinds}
   alias Cadence.Reads.EventLog.DensityCounts, as: EventDensityCounts
 

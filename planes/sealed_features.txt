@@ -1,2 +1,3 @@
 # Features whose public surface (ADR-025 section 4) is enforced: one Layer.Feature per line.
 # A node that leaves a feature in its final shape adds it here. Z1 widens the rule to every feature.
+Platform.OperationalEvents

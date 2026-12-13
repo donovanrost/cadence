@@ -19,8 +19,8 @@ defmodule Cadence.Contacts.ScidMismatch do
   require Logger
 
   alias Cadence.Contacts.RealizedContact
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
 
   @max_scids 8
 

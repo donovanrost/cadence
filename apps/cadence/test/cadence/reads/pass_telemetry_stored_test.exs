@@ -2,8 +2,8 @@ defmodule Cadence.Reads.PassTelemetryStoredTest do
   @moduledoc "ux U60: a pass detail's telemetry_stored, from the latest settle event on its contact."
   use Cadence.DataCase, async: true
 
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Reads.PassTelemetryStored
 
   @org "org-telemetry-stored"

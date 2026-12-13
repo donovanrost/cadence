@@ -4,6 +4,7 @@ defmodule Cadence.Limits.ReviewedDefinitionsTest do
   alias Cadence.Limits
   alias Cadence.Limits.{Definition, DefinitionLifecycle, Facts}
   alias Cadence.Platform.EventBus
+  alias Cadence.Platform.OperationalEvents
   alias Ecto.Adapters.SQL
   alias Ecto.Adapters.SQL.Sandbox
 
@@ -53,7 +54,7 @@ defmodule Cadence.Limits.ReviewedDefinitionsTest do
     assert active.limit_definition_lifecycle_event_id == review().activation_event_id
 
     assert [operational] =
-             Cadence.OperationalEvents.list_events(@org, @mission,
+             OperationalEvents.list_events(@org, @mission,
                source_record_kind: :limit_definition_lifecycle_event,
                source_record_id: second_event.limit_definition_lifecycle_event_id
              )
@@ -180,7 +181,7 @@ defmodule Cadence.Limits.ReviewedDefinitionsTest do
     assert %{total_count: 0, items: []} = Limits.limit_definitions_page(@org, @mission)
     assert DefinitionLifecycle.list_definition_lifecycle_events(@org, @mission) == []
     assert DefinitionLifecycle.list_active_statuses(@org, @mission) == []
-    assert Cadence.OperationalEvents.list_events(@org, @mission, category: :limits) == []
+    assert OperationalEvents.list_events(@org, @mission, category: :limits) == []
     refute_receive {:"$gen_cast", {:cadence_fact, {:cadence, :limits, :facts}, _}}
 
     proposed = Definition.new(Map.put(attrs(), :mission_id, @mission))
@@ -348,7 +349,7 @@ defmodule Cadence.Limits.ReviewedDefinitionsTest do
                active.limit_definition_lifecycle_event_id
 
       assert [operational] =
-               Cadence.OperationalEvents.list_events(org, mission, category: :limits)
+               OperationalEvents.list_events(org, mission, category: :limits)
 
       assert operational.causality.source_record_id == event.limit_definition_lifecycle_event_id
     after

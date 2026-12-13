@@ -14,7 +14,7 @@ defmodule Cadence.Runtime.ContactRuntimeTest do
     TransportBinding
   }
 
-  alias Cadence.OperationalEvents
+  alias Cadence.Platform.OperationalEvents
 
   alias Cadence.Runtime.DownlinkRecords.{
     CombinedDownlinkRecordRow,

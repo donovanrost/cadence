@@ -6,8 +6,9 @@ defmodule Cadence.Dashboards.Sources.EventsOperationalReplayTest do
   alias Cadence.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Dashboards.Sources.Events
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
+  alias Cadence.Runtime.Contracts.ManagedOperationalEvents, as: ManagedEvents
   alias Cadence.Runtime.ManagedActionRequest
 
   test "replay mission timeline reads canonical operational events instead of live projection rows" do
@@ -259,7 +260,7 @@ defmodule Cadence.Dashboards.Sources.EventsOperationalReplayTest do
       request_document: %{"timer_key" => "flush"},
       requested_at: occurred_at
     }
-    |> Event.from_managed_action_request(replay_run_id)
+    |> ManagedEvents.from_managed_action_request(replay_run_id)
   end
 
   defp contact_operational_event(

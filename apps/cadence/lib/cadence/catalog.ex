@@ -28,11 +28,12 @@ defmodule Cadence.Catalog do
     TelemetryBinding
   }
 
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event, as: OperationalEvent
+  alias Cadence.Catalog.Contracts.OperationalEvents, as: CatalogEvents
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Missions
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
 
   alias Cadence.Platform.Repo
 
@@ -599,7 +600,7 @@ defmodule Cadence.Catalog do
          revision = RevisionRow.to_domain(row),
          {:ok, %OperationalEvent{}} <-
            revision
-           |> OperationalEvent.from_catalog_revision(row.inserted_at)
+           |> CatalogEvents.from_catalog_revision(row.inserted_at)
            |> then(&OperationalEvents.persist_event(Repo, &1)) do
       revision
     else

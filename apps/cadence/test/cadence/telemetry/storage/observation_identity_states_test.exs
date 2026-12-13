@@ -3,8 +3,8 @@ defmodule Cadence.Telemetry.Storage.ObservationIdentityStatesTest do
 
   alias Cadence.Dashboards.RuntimeInvalidation
   alias Cadence.Dashboards.TelemetryRevisionSummary
-  alias Cadence.OperationalEvents
   alias Cadence.Platform.EventBus
+  alias Cadence.Platform.OperationalEvents
   alias Cadence.Telemetry.Facts, as: TelemetryFacts
   alias Cadence.Telemetry.ObservationIdentityStateChanged
   alias Cadence.Telemetry.Sample

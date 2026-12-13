@@ -18,9 +18,10 @@ defmodule Cadence.Limits.DefinitionLifecycle do
     LimitDefinitionLifecycleEventRow
   }
 
-  alias Cadence.OperationalEvents
-  alias Cadence.OperationalEvents.Event, as: OperationalEvent
+  alias Cadence.Limits.Contracts.OperationalEvents, as: LimitEvents
   alias Cadence.Platform.EventBus
+  alias Cadence.Platform.OperationalEvents
+  alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
 
   alias Cadence.Platform.Repo
 
@@ -325,7 +326,7 @@ defmodule Cadence.Limits.DefinitionLifecycle do
 
   defp persist_limit_definition_operational_event(%DefinitionLifecycleEvent{} = event) do
     event
-    |> OperationalEvent.from_limit_definition_lifecycle_event()
+    |> LimitEvents.from_limit_definition_lifecycle_event()
     |> then(&OperationalEvents.persist_event(Repo, &1))
   end
 
