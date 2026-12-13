@@ -249,7 +249,7 @@ defmodule Cadence.Management.MissionModels.RevisionDecisions do
 
   defp withdraw_locked(%RevisionRow{status: "withdrawn"} = row, _scope, actor, _reason, opts) do
     case withdrawal(row.organization_id, row.mission_id, row.revision_id) do
-      %DecisionRow{operation_id: id, actor: %{"id" => by}}
+      %{operation_id: id, actor: %{"id" => by}}
       when is_binary(id) and id != "" ->
         if id == operation_id(opts) and by == actor["id"],
           do: {:ok, {:replayed, row}},
@@ -268,7 +268,8 @@ defmodule Cadence.Management.MissionModels.RevisionDecisions do
           revision_id: binary(),
           actor: map(),
           decided_at: DateTime.t(),
-          reason: term()
+          reason: term(),
+          operation_id: binary() | nil
         }
 
   @doc "The revision's withdrawal record, or nil."
@@ -279,7 +280,7 @@ defmodule Cadence.Management.MissionModels.RevisionDecisions do
         where:
           decision.organization_id == ^organization_id and decision.mission_id == ^mission_id and
             decision.revision_id == ^revision_id and decision.decision == "withdrawn",
-        select: map(decision, [:revision_id, :actor, :decided_at, :reason])
+        select: map(decision, [:revision_id, :actor, :decided_at, :reason, :operation_id])
       )
     )
   end
@@ -299,7 +300,7 @@ defmodule Cadence.Management.MissionModels.RevisionDecisions do
         decision.organization_id == ^organization_id and decision.mission_id == ^mission_id and
           decision.revision_id in ^revision_ids and decision.decision == "withdrawn" and
           revision.status == "withdrawn",
-      select: map(decision, [:revision_id, :actor, :decided_at, :reason])
+      select: map(decision, [:revision_id, :actor, :decided_at, :reason, :operation_id])
     )
     |> Repo.all()
     |> Map.new(&{&1.revision_id, &1})
