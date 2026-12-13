@@ -12,11 +12,11 @@ defmodule Cadence.Dashboards.Engine do
 
   alias Cadence.Dashboards.{
     AnnotationComposition,
-    Contracts,
     DashboardContract,
     DashboardResolveRequest,
     DashboardResolveResult,
     DataSourceRegistry,
+    Document,
     FrameMaterializer,
     HydratedResolveRequest,
     LimitSelectedClockAudit,
@@ -207,7 +207,7 @@ defmodule Cadence.Dashboards.Engine do
   end
 
   defp plan_uncached(%DashboardResolveRequest{} = request, opts, %RuntimeCacheKey{} = plan_key) do
-    validation = Contracts.validate_document(request.document)
+    validation = Document.validate(request.document)
 
     {planned_requests, frames_by_placement, placement_warnings} =
       PlacementExpansion.expand(request.document, request.scope_context)

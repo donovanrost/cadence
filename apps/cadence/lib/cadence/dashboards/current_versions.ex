@@ -8,16 +8,20 @@ defmodule Cadence.Dashboards.CurrentVersions do
   validation therefore gates the save itself. History stays append-only:
   restoring an old version creates a new version that copies it.
 
-  Runtime invalidations are broadcast again after commit so subscribers that
+  The version-changed fact is published again after commit so subscribers that
   re-read on a pre-commit notice still observe the new version.
+
+  Every operation takes `publish_readiness:` in its opts: a function of the document that returns
+  its `ValidationResult` for the publish gate (see `DocumentStore.publish_document/5`).
   """
   alias Cadence.Dashboards.{
     Document,
     DocumentStore,
     LibraryLifecycle,
-    RuntimeInvalidation,
     Version
   }
+
+  alias Cadence.Management.Dashboards.Contracts.Facts
 
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
@@ -88,7 +92,8 @@ defmodule Cadence.Dashboards.CurrentVersions do
       document.dashboard_id,
       version,
       expected_version: version,
-      published_by: Keyword.get(opts, :created_by)
+      published_by: Keyword.get(opts, :created_by),
+      publish_readiness: Keyword.fetch!(opts, :publish_readiness)
     )
   end
 
@@ -112,7 +117,7 @@ defmodule Cadence.Dashboards.CurrentVersions do
   defp notify(%Document{} = document) do
     ScopedReadUpdates.publish(:dashboards_changed, document.organization_id, document.mission_id)
 
-    RuntimeInvalidation.dashboard_version_changed(%{
+    Facts.publish_version_changed(%{
       organization_id: document.organization_id,
       mission_id: document.mission_id,
       dashboard_id: document.dashboard_id,

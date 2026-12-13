@@ -4,6 +4,7 @@ defmodule CadenceWeb.DashboardActivityReadTest do
   test when L8b deleted the page; the console's D17 reads it (`console/dashboard_settings_api_test`).
   """
   use CadenceWeb.ConnCase, async: false
+  alias CadenceWeb.Console.DashboardReadiness
   alias Cadence.Dashboards.{CurrentVersions, DocumentCodec, Documents}
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.Dashboards.Activity
@@ -59,7 +60,9 @@ defmodule CadenceWeb.DashboardActivityReadTest do
                c.document.dashboard_id,
                1,
                expected_version: 1,
-               published_by: c.user.user_id
+               published_by: c.user.user_id,
+               publish_readiness:
+                 DashboardReadiness.check(c.org.organization_id, c.mission.mission_id)
              )
 
     {:ok, published} = read(c)
@@ -86,7 +89,8 @@ defmodule CadenceWeb.DashboardActivityReadTest do
         c.document.dashboard_id,
         %{c.document | name: "Different"},
         expected_version: 1,
-        created_by: c.user.user_id
+        created_by: c.user.user_id,
+        publish_readiness: DashboardReadiness.check(c.org.organization_id, c.mission.mission_id)
       )
 
     assert {:ok, _} = restore(c, 1)
@@ -183,7 +187,8 @@ defmodule CadenceWeb.DashboardActivityReadTest do
       c.document.dashboard_id,
       version,
       expected_version: expected,
-      created_by: c.user.user_id
+      created_by: c.user.user_id,
+      publish_readiness: DashboardReadiness.check(c.org.organization_id, c.mission.mission_id)
     )
   end
 

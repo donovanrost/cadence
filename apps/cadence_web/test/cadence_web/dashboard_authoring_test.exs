@@ -1,6 +1,7 @@
 defmodule CadenceWeb.DashboardAuthoringTest do
   use CadenceWeb.ConnCase, async: false
 
+  alias CadenceWeb.Console.DashboardReadiness
   alias Cadence.Dashboards.{Authoring, AuthoringWidget, Document, DocumentCodec, Documents}
   alias Cadence.Management.DataSources
   alias Cadence.Platform.Auth.Scope
@@ -170,13 +171,23 @@ defmodule CadenceWeb.DashboardAuthoringTest do
                other_mission.mission_id,
                c.document.dashboard_id,
                "publish",
-               %{"expected_version" => 1}
+               %{"expected_version" => 1},
+               publish_readiness:
+                 DashboardReadiness.check(c.scope.organization_id, other_mission.mission_id)
              )
 
     assert {:error, :unavailable} =
-             Authoring.execute(c.scope, c.mission.mission_id, "missing", "publish", %{
-               "expected_version" => 1
-             })
+             Authoring.execute(
+               c.scope,
+               c.mission.mission_id,
+               "missing",
+               "publish",
+               %{
+                 "expected_version" => 1
+               },
+               publish_readiness:
+                 DashboardReadiness.check(c.scope.organization_id, c.mission.mission_id)
+             )
 
     assert {:ok, saved} = fetch(c)
     assert saved == c.document
@@ -420,11 +431,19 @@ defmodule CadenceWeb.DashboardAuthoringTest do
     assert :ok = Authoring.authorize(c.scope, mission.mission_id)
 
     assert {:error, :unavailable} =
-             Authoring.execute(c.scope, mission.mission_id, c.document.dashboard_id, "rename", %{
-               "expected_version" => 1,
-               "name" => "Wrong mission",
-               "description" => ""
-             })
+             Authoring.execute(
+               c.scope,
+               mission.mission_id,
+               c.document.dashboard_id,
+               "rename",
+               %{
+                 "expected_version" => 1,
+                 "name" => "Wrong mission",
+                 "description" => ""
+               },
+               publish_readiness:
+                 DashboardReadiness.check(c.scope.organization_id, mission.mission_id)
+             )
 
     assert {:ok, saved} = fetch(c)
     assert saved == c.document
@@ -467,7 +486,8 @@ defmodule CadenceWeb.DashboardAuthoringTest do
         c.mission.mission_id,
         c.document.dashboard_id,
         event,
-        Map.put(fields, "expected_version", version)
+        Map.put(fields, "expected_version", version),
+        publish_readiness: DashboardReadiness.check(c.scope.organization_id, c.mission.mission_id)
       )
 
   defp fetch(c),

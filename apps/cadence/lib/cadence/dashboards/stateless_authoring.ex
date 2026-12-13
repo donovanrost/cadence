@@ -4,14 +4,18 @@ defmodule Cadence.Dashboards.StatelessAuthoring do
   commands and sends them with the version it started from. Each call opens the document at
   `base_version`, replays the commands through the authoring admission and changes (the legacy
   page's server-held draft went with L8a), and either returns the staged result (`preview/5`) or persists it
-  through `CurrentVersions` (`save/6`, `copy/6`). `rebase/4` replays onto the latest version
+  through `CurrentVersions` (`save/7`, `copy/7`). `rebase/4` replays onto the latest version
   after someone else saved.
 
   `commands` is a list of `%{"event" => event, "input" => map}`, at most #{256}. The first
   command that fails is reported as `{:error, {:command, index, code, field}}`; more than the
-  cap is `{:error, :too_many_commands}` (the client says "Save to keep going"). A save, copy or
-  restore that fails publish readiness is `{:error, {:not_ready, [%{placement_id, code,
-  message}]}}`.
+  cap is `{:error, :too_many_commands}` (the client says "Save to keep going").
+
+  A save, copy or restore publishes, so each takes `publish_readiness:` in `opts`: a function of
+  the document that returns its `ValidationResult` (the planner is Reads', so the web layer
+  supplies it). A readiness failure comes back as `{:error, {:invalid_dashboard_document,
+  %ValidationResult{}}}`; the controller names the failing placements. The dashboard's versions are
+  a screen read: `Cadence.Reads.Dashboards.Versions.list/3`.
   """
 
   alias Cadence.Dashboards.{
@@ -24,13 +28,10 @@ defmodule Cadence.Dashboards.StatelessAuthoring do
     DocumentCodec,
     Documents,
     DocumentStore,
-    PublishReadinessPresentation,
     ValidationResult,
     Version,
     VersionDiff
   }
-
-  alias Cadence.Reads.Dashboards.Authors
 
   @max_commands 256
 
@@ -58,12 +59,12 @@ defmodule Cadence.Dashboards.StatelessAuthoring do
   still be current (`{:error, {:conflict, current_version}}` otherwise; rebase first). No
   commands saves nothing (`changed: false`).
   """
-  def save(scope, mission, dashboard, base_version, commands, message) do
+  def save(scope, mission, dashboard, base_version, commands, message, opts) do
     with {:ok, summary} <- message(message),
          {:ok, current} <- open(scope, mission, dashboard),
          :ok <- current?(current, base_version),
          {:ok, document, _details} <- replay(current, commands) do
-      persist(scope, current, document, summary)
+      persist(scope, current, document, summary, opts)
     end
   rescue
     _exception -> {:error, :unknown}
@@ -95,7 +96,7 @@ defmodule Cadence.Dashboards.StatelessAuthoring do
   A new dashboard from `base_version` with `commands` replayed (unsaved edits survive "Save as
   copy"); `[]` copies `base_version` as it is. `attrs`: `%{"name" => name}`.
   """
-  def copy(scope, mission, dashboard, base_version, commands, %{"name" => name}) do
+  def copy(scope, mission, dashboard, base_version, commands, %{"name" => name}, opts) do
     with true <- AuthoringInput.text?(name, 512) and String.trim(name) != "",
          {:ok, current} <- open(scope, mission, dashboard),
          {:ok, base} <- base(current, base_version),
@@ -108,7 +109,12 @@ defmodule Cadence.Dashboards.StatelessAuthoring do
         source_dashboard_id: dashboard,
         actor_id: scope.user.user_id
       )
-      |> then(&CurrentVersions.create(scope.organization_id, &1, created_by: scope.user.user_id))
+      |> then(
+        &CurrentVersions.create(scope.organization_id, &1,
+          created_by: scope.user.user_id,
+          publish_readiness: Keyword.fetch!(opts, :publish_readiness)
+        )
+      )
       |> normalize()
     else
       false -> {:error, :invalid_input}
@@ -118,38 +124,18 @@ defmodule Cadence.Dashboards.StatelessAuthoring do
     _exception -> {:error, :unknown}
   end
 
-  def copy(_scope, _mission, _dashboard, _base_version, _commands, _attrs),
+  def copy(_scope, _mission, _dashboard, _base_version, _commands, _attrs, _opts),
     do: {:error, :invalid_input}
 
-  @doc """
-  The dashboard's versions, newest first: `%{version, kind, based_on_version, created_by:
-  %{id, name}, created_at, change_summary, current}`.
-  """
-  def versions(scope, mission, dashboard) do
-    with {:ok, current} <- open(scope, mission, dashboard) do
-      rows = DocumentStore.list_versions(scope.organization_id, mission, dashboard)
-      first = rows |> Enum.map(& &1.version) |> Enum.min(fn -> nil end)
-      names = Authors.members(scope.organization_id, Enum.map(rows, & &1.created_by))
-      reverted = reverted(scope.organization_id, mission, dashboard)
-      current_version = Document.version(current)
-
-      {:ok,
-       rows
-       |> Enum.map(&version_row(&1, first, names, reverted, current_version))
-       |> Enum.sort_by(& &1.version, :desc)}
-    end
-  rescue
-    _exception -> {:error, :unknown}
-  end
-
   @doc "Restores `version` as a new current version, observed at `expected_version`."
-  def restore(scope, mission, dashboard, version, expected_version)
+  def restore(scope, mission, dashboard, version, expected_version, opts)
       when is_integer(version) and is_integer(expected_version) do
     with {:ok, _current} <- open(scope, mission, dashboard) do
       scope.organization_id
       |> CurrentVersions.restore(mission, dashboard, version,
         expected_version: expected_version,
-        created_by: scope.user.user_id
+        created_by: scope.user.user_id,
+        publish_readiness: Keyword.fetch!(opts, :publish_readiness)
       )
       |> restored()
     end
@@ -157,7 +143,8 @@ defmodule Cadence.Dashboards.StatelessAuthoring do
     _exception -> {:error, :unknown}
   end
 
-  def restore(_scope, _mission, _dashboard, _version, _expected), do: {:error, :invalid_input}
+  def restore(_scope, _mission, _dashboard, _version, _expected, _opts),
+    do: {:error, :invalid_input}
 
   ## Steps
 
@@ -272,7 +259,7 @@ defmodule Cadence.Dashboards.StatelessAuthoring do
 
   defp admit(_command), do: :error
 
-  defp persist(scope, current, document, summary) do
+  defp persist(scope, current, document, summary, opts) do
     if document == current do
       {:ok, %{document: current, version: Document.version(current), changed: false}}
     else
@@ -283,7 +270,8 @@ defmodule Cadence.Dashboards.StatelessAuthoring do
         document,
         expected_version: Document.version(current),
         created_by: scope.user.user_id,
-        change_summary: summary || describe(VersionDiff.changes(current, document))
+        change_summary: summary || describe(VersionDiff.changes(current, document)),
+        publish_readiness: Keyword.fetch!(opts, :publish_readiness)
       )
       |> case do
         {:ok, saved} -> {:ok, %{document: saved, version: Document.version(saved), changed: true}}
@@ -342,9 +330,9 @@ defmodule Cadence.Dashboards.StatelessAuthoring do
     do: {:error, {:command, nil, :library_item_unavailable, "library_item_id"}}
 
   # A save is a publish, so a readiness failure names what to fix (api D9: the editor marks
-  # failing placements).
-  defp normalize({:error, {:invalid_dashboard_document, %ValidationResult{errors: errors}}}),
-    do: {:error, {:not_ready, PublishReadinessPresentation.editor_issues(errors)}}
+  # failing placements). The validation goes up as it is; the controller presents it.
+  defp normalize({:error, {:invalid_dashboard_document, %ValidationResult{}}} = not_ready),
+    do: not_ready
 
   defp normalize({:error, {:dashboard_version_conflict, _}}), do: {:error, :conflict}
   defp normalize({:ok, _} = ok), do: ok
@@ -354,40 +342,5 @@ defmodule Cadence.Dashboards.StatelessAuthoring do
       {:error, :unavailable} -> {:error, :not_found}
       normalized -> normalized
     end
-  end
-
-  ## Versions
-
-  # The first version is "create"; a revert names the version it restored. Every version is
-  # published at once (CurrentVersions), which overwrites snapshot_kind with :publish, so a revert
-  # is known from its lifecycle event.
-  defp version_row(%Version{} = row, first, names, reverted, current) do
-    %{
-      version: row.version,
-      kind: kind(row, first, reverted),
-      based_on_version: row.based_on_version,
-      created_by: Authors.person(names, row.created_by),
-      created_at: row.inserted_at,
-      change_summary: row.change_summary,
-      current: row.version == current
-    }
-  end
-
-  defp kind(%Version{version: version}, version, _reverted), do: "create"
-
-  defp kind(%Version{} = row, _first, reverted),
-    do:
-      if(row.snapshot_kind == :revert or MapSet.member?(reverted, row.version),
-        do: "revert",
-        else: "save"
-      )
-
-  defp reverted(organization_id, mission, dashboard) do
-    for event <- DocumentStore.list_lifecycle_events(organization_id, mission, dashboard),
-        to_string(event.event_type) == "reverted",
-        version = (event.payload || %{})["reverted_version"],
-        is_integer(version),
-        into: MapSet.new(),
-        do: version
   end
 end

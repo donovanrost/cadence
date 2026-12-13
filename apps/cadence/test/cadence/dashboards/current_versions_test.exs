@@ -3,6 +3,8 @@ defmodule Cadence.Dashboards.CurrentVersionsTest do
 
   import Cadence.Dashboards.DocumentStoreFixtures
 
+  alias Cadence.Dashboards.ReadinessFixtures
+
   alias Cadence.Dashboards.{
     CurrentVersions,
     Document,
@@ -36,7 +38,12 @@ defmodule Cadence.Dashboards.CurrentVersionsTest do
         dashboard_id: @dashboard
       })
 
-    assert {:ok, created} = CurrentVersions.create(@org, document, created_by: "user-1")
+    assert {:ok, created} =
+             CurrentVersions.create(@org, document,
+               created_by: "user-1",
+               publish_readiness: ReadinessFixtures.check(@org, document.mission_id)
+             )
+
     assert summary().published_version == 1
     assert_receive {:dashboard_runtime_invalidated, _}
 
@@ -44,7 +51,8 @@ defmodule Cadence.Dashboards.CurrentVersionsTest do
              CurrentVersions.save(@org, @mission, @dashboard, %{created | name: "Second"},
                expected_version: 1,
                created_by: "user-1",
-               change_summary: "Rename"
+               change_summary: "Rename",
+               publish_readiness: ReadinessFixtures.check(@org, @mission)
              )
 
     assert Document.version(saved) == 2
@@ -56,7 +64,8 @@ defmodule Cadence.Dashboards.CurrentVersionsTest do
     assert {:ok, restored} =
              CurrentVersions.restore(@org, @mission, @dashboard, 1,
                expected_version: 2,
-               created_by: "user-2"
+               created_by: "user-2",
+               publish_readiness: ReadinessFixtures.check(@org, @mission)
              )
 
     assert restored.version == 3
@@ -71,11 +80,15 @@ defmodule Cadence.Dashboards.CurrentVersionsTest do
   end
 
   test "a stale save writes nothing", %{document: document} do
-    {:ok, created} = CurrentVersions.create(@org, document)
+    {:ok, created} =
+      CurrentVersions.create(@org, document,
+        publish_readiness: ReadinessFixtures.check(@org, document.mission_id)
+      )
 
     assert {:error, {:dashboard_version_conflict, 1}} =
              CurrentVersions.save(@org, @mission, @dashboard, %{created | name: "Stale"},
-               expected_version: 7
+               expected_version: 7,
+               publish_readiness: ReadinessFixtures.check(@org, @mission)
              )
 
     assert %{published_version: 1, latest_version: 1} = summary()

@@ -11,7 +11,7 @@ defmodule Cadence.Dashboards.DataLinkResolver do
   alias Cadence.Dashboards.{
     DataLink,
     DataLinkInspector,
-    Lifecycle,
+    DocumentStore,
     LifecycleEvent
   }
 
@@ -344,7 +344,7 @@ defmodule Cadence.Dashboards.DataLinkResolver do
   end
 
   defp resolve_dashboard_lifecycle_event(%DataLink{} = link, organization_id, mission_id) do
-    case Lifecycle.fetch_event(organization_id, mission_id, link.target_id) do
+    case DocumentStore.fetch_lifecycle_event(organization_id, mission_id, link.target_id) do
       {:ok, %LifecycleEvent{} = event} ->
         {:ok,
          inspector(

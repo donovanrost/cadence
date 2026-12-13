@@ -1,5 +1,6 @@
 defmodule CadenceWeb.DashboardSettingsTest do
   use CadenceWeb.ConnCase, async: false
+  alias CadenceWeb.Console.DashboardReadiness
   alias Cadence.Platform.Auth.Scope
 
   alias Cadence.Dashboards.{
@@ -87,7 +88,7 @@ defmodule CadenceWeb.DashboardSettingsTest do
         c.mission.mission_id,
         c.document.dashboard_id,
         1,
-        []
+        publish_readiness: DashboardReadiness.check(c.org.organization_id, c.mission.mission_id)
       )
 
     before = read(c)
@@ -231,7 +232,7 @@ defmodule CadenceWeb.DashboardSettingsTest do
         c.mission.mission_id,
         c.document.dashboard_id,
         1,
-        []
+        publish_readiness: DashboardReadiness.check(c.org.organization_id, c.mission.mission_id)
       )
 
     assert read(c).document_version == observed.document_version
@@ -254,7 +255,9 @@ defmodule CadenceWeb.DashboardSettingsTest do
                  c.mission.mission_id,
                  c.document.dashboard_id,
                  event,
-                 command
+                 command,
+                 publish_readiness:
+                   DashboardReadiness.check(c.scope.organization_id, c.mission.mission_id)
                )
     end
 
@@ -303,7 +306,9 @@ defmodule CadenceWeb.DashboardSettingsTest do
                c.mission.mission_id,
                c.document.dashboard_id,
                "archive_dashboard",
-               %{}
+               %{},
+               publish_readiness:
+                 DashboardReadiness.check(scope.organization_id, c.mission.mission_id)
              )
 
     assert {:error, :unavailable} =
@@ -439,7 +444,8 @@ defmodule CadenceWeb.DashboardSettingsTest do
       c.mission.mission_id,
       c.document.dashboard_id,
       event,
-      input
+      input,
+      publish_readiness: DashboardReadiness.check(c.scope.organization_id, c.mission.mission_id)
     )
   end
 

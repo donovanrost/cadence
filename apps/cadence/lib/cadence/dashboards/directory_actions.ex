@@ -9,23 +9,34 @@ defmodule Cadence.Dashboards.DirectoryActions do
   alias Cadence.Dashboards.Personalization
   alias Cadence.Platform.Auth.{Policy, Scope}
 
+  @doc """
+  Runs one directory command. `opts` carries `publish_readiness:` (see `CurrentVersions`):
+  duplicating a dashboard publishes its first version.
+  """
   def execute(
         %Scope{organization_id: org, mission_id: scoped, user: %{user_id: user}} = scope,
         mission,
         event,
-        input
+        input,
+        opts
       )
       when is_binary(org) and org != "" and is_binary(mission) and mission != "" and
              is_binary(user) and user != "" and (is_nil(scoped) or scoped == mission) do
     with :ok <-
            Policy.authorize(scope, :operate_mission, %{organization_id: org, mission_id: mission}) do
-      command(scope, mission, event, input)
+      command(scope, mission, event, input, opts)
     end
   end
 
-  def execute(_scope, _mission, _event, _input), do: {:error, :forbidden}
+  def execute(_scope, _mission, _event, _input, _opts), do: {:error, :forbidden}
 
-  defp command(scope, mission, "star", %{"dashboard_id" => id, "starred" => starred} = input)
+  defp command(
+         scope,
+         mission,
+         "star",
+         %{"dashboard_id" => id, "starred" => starred} = input,
+         _opts
+       )
        when map_size(input) == 2 and is_binary(id) and byte_size(id) in 1..256 and
               is_boolean(starred) do
     case Personalization.set_starred(
@@ -41,7 +52,7 @@ defmodule Cadence.Dashboards.DirectoryActions do
     end
   end
 
-  defp command(scope, mission, event, %{"dashboard_id" => id} = input)
+  defp command(scope, mission, event, %{"dashboard_id" => id} = input, _opts)
        when event in ~w(archive restore) and map_size(input) == 1 and is_binary(id) and
               byte_size(id) in 1..256 do
     with :ok <- authorize_author(scope, mission),
@@ -50,7 +61,7 @@ defmodule Cadence.Dashboards.DirectoryActions do
     end
   end
 
-  defp command(scope, mission, "duplicate", %{"dashboard_id" => id, "name" => name} = input)
+  defp command(scope, mission, "duplicate", %{"dashboard_id" => id, "name" => name} = input, opts)
        when map_size(input) == 2 and is_binary(id) and byte_size(id) in 1..256 and
               is_binary(name) do
     name = String.trim(name)
@@ -60,7 +71,8 @@ defmodule Cadence.Dashboards.DirectoryActions do
          {:ok, created} <-
            Documents.clone(scope.organization_id, mission, id,
              name: name,
-             actor_id: scope.user.user_id
+             actor_id: scope.user.user_id,
+             publish_readiness: Keyword.fetch!(opts, :publish_readiness)
            ) do
       {:ok, %{dashboard_id: created.dashboard_id}}
     else
@@ -69,7 +81,7 @@ defmodule Cadence.Dashboards.DirectoryActions do
     end
   end
 
-  defp command(_scope, _mission, _event, _input), do: {:error, :invalid_request}
+  defp command(_scope, _mission, _event, _input, _opts), do: {:error, :invalid_request}
 
   defp lifecycle("archive", scope, mission, id),
     do: Documents.archive(scope.organization_id, mission, id, actor_id: scope.user.user_id)

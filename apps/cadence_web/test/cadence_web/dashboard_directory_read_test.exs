@@ -5,6 +5,7 @@ defmodule CadenceWeb.DashboardDirectoryReadTest do
   and revoked-session checks are in `Console.DashboardDirectoryAPITest`.
   """
   use CadenceWeb.ConnCase, async: false
+  alias CadenceWeb.Console.DashboardReadiness
   alias Cadence.Platform.Auth.Scope
 
   alias Cadence.Dashboards.{
@@ -146,7 +147,12 @@ defmodule CadenceWeb.DashboardDirectoryReadTest do
         metadata: Map.put(base.metadata, :tags, tags)
     }
 
-    {:ok, created} = CurrentVersions.create(org(c), document, created_by: c.user.user_id)
+    {:ok, created} =
+      CurrentVersions.create(org(c), document,
+        created_by: c.user.user_id,
+        publish_readiness: DashboardReadiness.check(org(c), document.mission_id)
+      )
+
     created
   end
 

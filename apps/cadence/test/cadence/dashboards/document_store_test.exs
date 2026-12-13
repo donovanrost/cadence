@@ -4,9 +4,10 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
   import Cadence.Dashboards.DocumentStoreFixtures
 
   alias Cadence.Dashboards
-  alias Cadence.Dashboards.Contracts
   alias Cadence.Dashboards.Documents
-  alias Cadence.Dashboards.Lifecycle
+  alias Cadence.Dashboards.DocumentStore
+  alias Cadence.Dashboards.PublishReadiness
+  alias Cadence.Dashboards.ReadinessFixtures
   alias Cadence.Platform.OperationalEvents
 
   alias Cadence.Dashboards.{Document, Engine, LifecycleEvent, RuntimeCache, Version}
@@ -235,7 +236,9 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
                "dashboard-doc-publish-series",
                1,
                expected_version: 1,
-               published_by: "user-publisher"
+               published_by: "user-publisher",
+               publish_readiness:
+                 ReadinessFixtures.check("org-doc-publish-series", "mission-doc-publish-series")
              )
   end
 
@@ -273,7 +276,9 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
                1,
                expected_version: 1,
                published_at: published_at,
-               published_by: "user-publisher"
+               published_by: "user-publisher",
+               publish_readiness:
+                 ReadinessFixtures.check("org-doc-publish-latest", "mission-doc-publish-latest")
              )
 
     assert published.version == 1
@@ -307,7 +312,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert summary.published_by == "user-publisher"
 
     assert [%LifecycleEvent{} = event] =
-             Lifecycle.list_events(
+             DocumentStore.list_lifecycle_events(
                "org-doc-publish-latest",
                "mission-doc-publish-latest",
                "dashboard-doc-publish-latest"
@@ -395,7 +400,9 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
                "mission-doc-publish-older",
                "dashboard-doc-publish-older",
                1,
-               expected_version: 2
+               expected_version: 2,
+               publish_readiness:
+                 ReadinessFixtures.check("org-doc-publish-older", "mission-doc-publish-older")
              )
 
     assert published.version == 1
@@ -456,7 +463,9 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
                "mission-doc-publish-older",
                "dashboard-doc-publish-older",
                2,
-               expected_version: 2
+               expected_version: 2,
+               publish_readiness:
+                 ReadinessFixtures.check("org-doc-publish-older", "mission-doc-publish-older")
              )
 
     assert latest_published.version == 2
@@ -514,7 +523,8 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
                "mission-doc-revert",
                "dashboard-doc-revert",
                2,
-               expected_version: 2
+               expected_version: 2,
+               publish_readiness: ReadinessFixtures.check("org-doc-revert", "mission-doc-revert")
              )
 
     assert published.version == 2
@@ -585,7 +595,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert v3.based_on_version == 1
 
     events =
-      Lifecycle.list_events(
+      DocumentStore.list_lifecycle_events(
         "org-doc-revert",
         "mission-doc-revert",
         "dashboard-doc-revert"
@@ -636,7 +646,12 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
                "mission-doc-publish-conflict",
                "dashboard-doc-publish-conflict",
                2,
-               expected_version: 1
+               expected_version: 1,
+               publish_readiness:
+                 ReadinessFixtures.check(
+                   "org-doc-publish-conflict",
+                   "mission-doc-publish-conflict"
+                 )
              )
 
     assert {:error, :dashboard_version_not_found} =
@@ -645,7 +660,12 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
                "mission-doc-publish-conflict",
                "dashboard-doc-publish-conflict",
                3,
-               expected_version: 2
+               expected_version: 2,
+               publish_readiness:
+                 ReadinessFixtures.check(
+                   "org-doc-publish-conflict",
+                   "mission-doc-publish-conflict"
+                 )
              )
 
     assert [%Dashboards.DashboardSummary{} = summary] =
@@ -659,7 +679,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert summary.published_version == nil
 
     assert [] =
-             Lifecycle.list_events(
+             DocumentStore.list_lifecycle_events(
                "org-doc-publish-conflict",
                "mission-doc-publish-conflict",
                "dashboard-doc-publish-conflict"
@@ -795,7 +815,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
              )
 
     assert [%LifecycleEvent{} = archived, %LifecycleEvent{} = restored] =
-             Lifecycle.list_events(
+             DocumentStore.list_lifecycle_events(
                "org-doc-archive",
                "mission-doc-archive",
                "dashboard-doc-archive"
@@ -864,7 +884,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert active_summary.latest_version == 2
 
     assert [] =
-             Lifecycle.list_events(
+             DocumentStore.list_lifecycle_events(
                "org-doc-lifecycle-conflict",
                "mission-doc-lifecycle-conflict",
                "dashboard-doc-lifecycle-conflict"
@@ -902,7 +922,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
     assert archived_summary.latest_version == 2
 
     assert [%LifecycleEvent{event_type: :archived}] =
-             Lifecycle.list_events(
+             DocumentStore.list_lifecycle_events(
                "org-doc-lifecycle-conflict",
                "mission-doc-lifecycle-conflict",
                "dashboard-doc-lifecycle-conflict"
@@ -1034,7 +1054,9 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
                "mission-doc-unready-source",
                "dashboard-doc-unready-source",
                1,
-               expected_version: 1
+               expected_version: 1,
+               publish_readiness:
+                 ReadinessFixtures.check("org-doc-unready-source", "mission-doc-unready-source")
              )
 
     refute result.valid?
@@ -1081,7 +1103,7 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
              })
 
     assert %{valid?: true, errors: []} =
-             Contracts.validate_publish_readiness(
+             PublishReadiness.validate(
                "org-doc-unready-source",
                "mission-doc-unready-source",
                document
@@ -1093,7 +1115,9 @@ defmodule Cadence.Dashboards.DocumentStoreTest do
                "mission-doc-unready-source",
                "dashboard-doc-unready-source",
                1,
-               expected_version: 1
+               expected_version: 1,
+               publish_readiness:
+                 ReadinessFixtures.check("org-doc-unready-source", "mission-doc-unready-source")
              )
 
     assert published.version == 1

@@ -12,12 +12,10 @@ defmodule Cadence.Dashboards.DocumentStore do
 
   alias Cadence.Dashboards.{
     ComparisonReviewQueue,
-    Contracts,
     DashboardSummary,
     Document,
     DocumentCodec,
     LifecycleEvent,
-    RuntimeInvalidation,
     Version
   }
 
@@ -25,6 +23,7 @@ defmodule Cadence.Dashboards.DocumentStore do
   alias Cadence.Dashboards.DocumentStore.LifecycleEvents
 
   alias Cadence.Dashboards.DocumentStore.VersionRow, as: DashboardVersionRow
+  alias Cadence.Management.Dashboards.Contracts.Facts
   alias Cadence.Platform.Missions
   alias Cadence.Platform.ScopedReadUpdates
 
@@ -365,18 +364,27 @@ defmodule Cadence.Dashboards.DocumentStore do
     end
   end
 
+  @doc """
+  Makes `version` the dashboard's current version.
+
+  `opts` must carry `:publish_readiness`, a function of the document that returns a
+  `ValidationResult`; it runs at the point the document is checked, inside the caller's transaction.
+  Also `:expected_revision`, `:expected_version`, `:published_by` and `:published_at`.
+  """
   @spec publish_document(binary(), binary(), binary(), pos_integer(), keyword()) ::
           {:ok, Version.t()} | {:error, term()}
-  def publish_document(organization_id, mission_id, dashboard_id, version, opts \\ [])
+  def publish_document(organization_id, mission_id, dashboard_id, version, opts)
       when is_binary(organization_id) and is_binary(mission_id) and is_binary(dashboard_id) and
              is_integer(version) and version > 0 do
+    publish_readiness = Keyword.fetch!(opts, :publish_readiness)
+
     with %OpsDashboardRow{} = row <- get_row(organization_id, mission_id, dashboard_id),
          :ok <- reject_archived(row),
          :ok <- check_expected_revision(row, Keyword.get(opts, :expected_revision)),
          :ok <- check_expected_version(row, Keyword.get(opts, :expected_version)),
          {:ok, %Version{} = snapshot} <-
            fetch_version(organization_id, mission_id, dashboard_id, version),
-         :ok <- validate_publish_readiness(organization_id, mission_id, snapshot.document),
+         :ok <- validate_publish_readiness(publish_readiness, snapshot.document),
          {:ok, %Version{} = published_snapshot} <-
            publish_row_with_event(
              row,
@@ -510,14 +518,16 @@ defmodule Cadence.Dashboards.DocumentStore do
   end
 
   defp validate_document(%Document{} = document) do
-    case Contracts.validate_document(document) do
+    case Document.validate(document) do
       %{valid?: true} -> :ok
       result -> {:error, {:invalid_dashboard_document, result}}
     end
   end
 
-  defp validate_publish_readiness(organization_id, mission_id, %Document{} = document) do
-    case Contracts.validate_publish_readiness(organization_id, mission_id, document) do
+  # The readiness check runs the planner, which Management cannot call: the caller passes it in
+  # (`publish_readiness:`, a function of the document). There is no default, so no path skips it.
+  defp validate_publish_readiness(publish_readiness, %Document{} = document) do
+    case publish_readiness.(document) do
       %{valid?: true} -> :ok
       result -> {:error, {:invalid_dashboard_document, result}}
     end
@@ -984,7 +994,7 @@ defmodule Cadence.Dashboards.DocumentStore do
     # whose owner announces the committed change.
     ScopedReadUpdates.publish(:dashboards_changed, document.organization_id, document.mission_id)
 
-    RuntimeInvalidation.dashboard_version_changed(%{
+    Facts.publish_version_changed(%{
       organization_id: document.organization_id,
       mission_id: document.mission_id,
       dashboard_id: document.dashboard_id,

@@ -1,7 +1,6 @@
 defmodule Cadence.Dashboards.PublishReadinessTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Dashboards.Contracts
   alias Cadence.Dashboards.DocumentCodec
 
   alias Cadence.Dashboards.{Document, Placement, PublishReadiness, WidgetDef}
@@ -18,7 +17,7 @@ defmodule Cadence.Dashboards.PublishReadinessTest do
     document = load_fixture!("value_tile_latest.v1.json")
 
     assert %{valid?: true, errors: []} =
-             Contracts.validate_publish_readiness(
+             PublishReadiness.validate(
                document.organization_id,
                document.mission_id,
                document,
@@ -30,7 +29,7 @@ defmodule Cadence.Dashboards.PublishReadinessTest do
     document = load_fixture!("value_tile_latest.v1.json")
 
     validation =
-      Contracts.validate_publish_readiness(
+      PublishReadiness.validate(
         document.organization_id,
         document.mission_id,
         document,
@@ -57,7 +56,7 @@ defmodule Cadence.Dashboards.PublishReadinessTest do
     assert DataSources.default_managed_data_source().capabilities.native_decimation? == true
 
     assert %{valid?: true, errors: []} =
-             Contracts.validate_publish_readiness(
+             PublishReadiness.validate(
                document.organization_id,
                document.mission_id,
                document,
@@ -70,7 +69,7 @@ defmodule Cadence.Dashboards.PublishReadinessTest do
     %DataSource{} = telemetry_source = DataSources.default_managed_data_source()
 
     validation =
-      Contracts.validate_publish_readiness(
+      PublishReadiness.validate(
         document.organization_id,
         document.mission_id,
         document,
@@ -109,7 +108,7 @@ defmodule Cadence.Dashboards.PublishReadinessTest do
     operational_source = %DataSource{default_source | capabilities: %{range_scan?: false}}
 
     validation =
-      Contracts.validate_publish_readiness(
+      PublishReadiness.validate(
         document.organization_id,
         document.mission_id,
         document,
@@ -158,7 +157,7 @@ defmodule Cadence.Dashboards.PublishReadinessTest do
     }
 
     validation =
-      Contracts.validate_publish_readiness(
+      PublishReadiness.validate(
         document.organization_id,
         document.mission_id,
         document,
@@ -196,7 +195,7 @@ defmodule Cadence.Dashboards.PublishReadinessTest do
     document = load_fixture!("value_tile_latest.v1.json")
 
     validation =
-      Contracts.validate_publish_readiness(
+      PublishReadiness.validate(
         document.organization_id,
         document.mission_id,
         document,
@@ -241,7 +240,7 @@ defmodule Cadence.Dashboards.PublishReadinessTest do
     observed_at = DateTime.utc_now()
 
     validation =
-      Contracts.validate_publish_readiness(
+      PublishReadiness.validate(
         document.organization_id,
         document.mission_id,
         document,
@@ -276,7 +275,7 @@ defmodule Cadence.Dashboards.PublishReadinessTest do
     document = load_fixture!("value_tile_latest.v1.json")
 
     validation =
-      Contracts.validate_publish_readiness(
+      PublishReadiness.validate(
         document.organization_id,
         document.mission_id,
         document,
@@ -329,7 +328,7 @@ defmodule Cadence.Dashboards.PublishReadinessTest do
       ])
 
     validation =
-      Contracts.validate_publish_readiness(
+      PublishReadiness.validate(
         document.organization_id,
         document.mission_id,
         document,

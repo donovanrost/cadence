@@ -3,6 +3,7 @@ defmodule CadenceWeb.Console.DashboardAuthoringAPITest do
   use CadenceWeb.ConnCase, async: false
   import CadenceWeb.DashboardAuthoringDraftTestSupport
 
+  alias CadenceWeb.Console.DashboardReadiness
   alias Cadence.Dashboards.{AuthoringWidget, Documents, StatelessAuthoring}
   alias CadenceWeb.TestFixtures
 
@@ -140,7 +141,9 @@ defmodule CadenceWeb.Console.DashboardAuthoringAPITest do
                c.document.dashboard_id,
                1,
                [rename("Two")],
-               nil
+               nil,
+               publish_readiness:
+                 DashboardReadiness.check(c.scope.organization_id, c.mission.mission_id)
              )
 
     assert %{"from" => 1, "to" => 2, "changes" => [_ | _], "from_json" => _, "to_json" => _} =

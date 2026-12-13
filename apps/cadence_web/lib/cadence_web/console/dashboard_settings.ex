@@ -12,6 +12,7 @@ defmodule CadenceWeb.Console.DashboardSettings do
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
   alias Cadence.Reads.Dashboards.Settings
+  alias CadenceWeb.Console.DashboardReadiness
   alias CadenceWeb.Console.DashboardSettingsDefaults, as: Defaults
 
   @limits %{name: 120, description: 500, tags: 32, tag: 64}
@@ -63,7 +64,14 @@ defmodule CadenceWeb.Console.DashboardSettings do
           "expected_revision" => settings.revision
         })
 
-      case SettingsAuthoring.execute(scope, mission, dashboard, "save_settings", input) do
+      case SettingsAuthoring.execute(
+             scope,
+             mission,
+             dashboard,
+             "save_settings",
+             input,
+             readiness(scope, mission)
+           ) do
         {:ok, receipt} -> {:ok, %{version: receipt.document_version}}
         error -> error
       end
@@ -76,12 +84,19 @@ defmodule CadenceWeb.Console.DashboardSettings do
          {:ok, hours} <- hours(body["expires_at"]),
          {:ok, revision} <- revision(scope, mission, dashboard),
          {:ok, receipt} <-
-           SettingsAuthoring.execute(scope, mission, dashboard, "create_share", %{
-             "data_visibility" => visibility,
-             "expires_in_hours" => hours,
-             "expected_version" => revision.version,
-             "expected_revision" => revision.revision
-           }) do
+           SettingsAuthoring.execute(
+             scope,
+             mission,
+             dashboard,
+             "create_share",
+             %{
+               "data_visibility" => visibility,
+               "expires_in_hours" => hours,
+               "expected_version" => revision.version,
+               "expected_revision" => revision.revision
+             },
+             readiness(scope, mission)
+           ) do
       row(scope, mission, dashboard, :shares, receipt.resource_id)
     end
   end
@@ -89,11 +104,18 @@ defmodule CadenceWeb.Console.DashboardSettings do
   def revoke_share(scope, mission, dashboard, share_id) do
     with {:ok, revision} <- revision(scope, mission, dashboard),
          {:ok, _receipt} <-
-           SettingsAuthoring.execute(scope, mission, dashboard, "revoke_share", %{
-             "share_id" => share_id,
-             "expected_version" => revision.version,
-             "expected_revision" => revision.revision
-           }) do
+           SettingsAuthoring.execute(
+             scope,
+             mission,
+             dashboard,
+             "revoke_share",
+             %{
+               "share_id" => share_id,
+               "expected_version" => revision.version,
+               "expected_revision" => revision.revision
+             },
+             readiness(scope, mission)
+           ) do
       row(scope, mission, dashboard, :shares, share_id)
     end
   end
@@ -259,4 +281,6 @@ defmodule CadenceWeb.Console.DashboardSettings do
     seconds = DateTime.diff(at, DateTime.utc_now())
     if seconds <= 0, do: 0, else: div(seconds + 3599, 3600)
   end
+
+  defp readiness(scope, mission), do: DashboardReadiness.opts(scope.organization_id, mission)
 end

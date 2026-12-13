@@ -8,6 +8,7 @@ defmodule CadenceWeb.Console.DashboardLibrary do
 
   alias Cadence.Dashboards.{LibraryAuthoring, LibraryLifecycle}
   alias Cadence.Reads.Dashboards.LibraryRows
+  alias CadenceWeb.Console.DashboardReadiness
 
   def list(scope, mission, params), do: LibraryRows.list(scope, mission, params)
   def get(scope, mission, id, params), do: LibraryRows.get(scope, mission, id, params["version"])
@@ -20,7 +21,7 @@ defmodule CadenceWeb.Console.DashboardLibrary do
       "widget_json" => body["definition_json"]
     }
 
-    case LibraryAuthoring.execute(scope, mission, "create_item", input) do
+    case LibraryAuthoring.execute(scope, mission, "create_item", input, readiness(scope, mission)) do
       {:ok, receipt} -> {:ok, %{id: receipt.item_id, version: receipt.library_version}}
       error -> error(scope, mission, nil, error)
     end
@@ -34,7 +35,7 @@ defmodule CadenceWeb.Console.DashboardLibrary do
       "widget_json" => body["definition_json"]
     }
 
-    case LibraryAuthoring.execute(scope, mission, "add_version", input) do
+    case LibraryAuthoring.execute(scope, mission, "add_version", input, readiness(scope, mission)) do
       {:ok, receipt} -> {:ok, %{version: receipt.library_version}}
       error -> error(scope, mission, id, error)
     end
@@ -120,4 +121,6 @@ defmodule CadenceWeb.Console.DashboardLibrary do
         %{request: "name 1–120 characters; definition_json a widget definition as JSON text"}}}
 
   defp error(_scope, _mission, _id, {:error, reason}), do: {:error, reason}
+
+  defp readiness(scope, mission), do: DashboardReadiness.opts(scope.organization_id, mission)
 end

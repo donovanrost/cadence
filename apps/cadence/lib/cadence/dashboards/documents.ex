@@ -5,7 +5,8 @@ defmodule Cadence.Dashboards.Documents do
 
   alias Cadence.Dashboards.{CurrentVersions, Document, DocumentCodec, DocumentStore}
 
-  def clone(organization_id, mission_id, source_dashboard_id, opts \\ []) do
+  @doc "Copies a dashboard; `opts` carries `publish_readiness:` (see `CurrentVersions`)."
+  def clone(organization_id, mission_id, source_dashboard_id, opts) do
     with {:ok, %Document{} = source} <-
            fetch_for_mode(organization_id, mission_id, source_dashboard_id, :edit) do
       source
@@ -17,12 +18,16 @@ defmodule Cadence.Dashboards.Documents do
         actor_id: Keyword.get(opts, :actor_id)
       )
       |> then(
-        &CurrentVersions.create(organization_id, &1, created_by: Keyword.get(opts, :actor_id))
+        &CurrentVersions.create(organization_id, &1,
+          created_by: Keyword.get(opts, :actor_id),
+          publish_readiness: Keyword.fetch!(opts, :publish_readiness)
+        )
       )
     end
   end
 
-  def import(organization_id, mission_id, json, opts \\ []) do
+  @doc "Imports a dashboard; `opts` carries `publish_readiness:` (see `CurrentVersions`)."
+  def import(organization_id, mission_id, json, opts) do
     with {:ok, %Document{} = source} <- DocumentCodec.decode_import(json) do
       source
       |> DocumentCodec.copy_for_scope(organization_id, mission_id,
@@ -33,7 +38,10 @@ defmodule Cadence.Dashboards.Documents do
         actor_id: Keyword.get(opts, :actor_id)
       )
       |> then(
-        &CurrentVersions.create(organization_id, &1, created_by: Keyword.get(opts, :actor_id))
+        &CurrentVersions.create(organization_id, &1,
+          created_by: Keyword.get(opts, :actor_id),
+          publish_readiness: Keyword.fetch!(opts, :publish_readiness)
+        )
       )
     end
   end

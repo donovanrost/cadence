@@ -1,7 +1,7 @@
 defmodule Cadence.Dashboards.DocumentTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Dashboards.{Contracts, Document, DocumentCodec, WidgetDef, WidgetRegistry}
+  alias Cadence.Dashboards.{Document, DocumentCodec, WidgetDef, WidgetRegistry}
 
   @fixture_dir Path.expand("../../fixtures/dashboards", __DIR__)
 
@@ -37,7 +37,7 @@ defmodule Cadence.Dashboards.DocumentTest do
         document = load_fixture!(fixture)
 
         assert %Document{schema_version: 1, placements: [_ | _]} = document
-        assert %{valid?: true, errors: [], warnings: []} = Contracts.validate_document(document)
+        assert %{valid?: true, errors: [], warnings: []} = Document.validate(document)
       end
     end
 
@@ -169,7 +169,7 @@ defmodule Cadence.Dashboards.DocumentTest do
       assert [placement] = document.placements
       assert placement.widget_def.widget_type_id == "partner.spectrum_waterfall"
 
-      result = Contracts.validate_document(document)
+      result = Document.validate(document)
 
       assert result.valid?
       assert result.errors == []
@@ -187,7 +187,7 @@ defmodule Cadence.Dashboards.DocumentTest do
         |> put_in([Access.key!(:defaults), "scope", "primary", "kind"], "antenna")
         |> put_in([Access.key!(:defaults), "limits", "semantics_mode"], "latest")
 
-      result = Contracts.validate_document(document)
+      result = Document.validate(document)
 
       refute result.valid?
 
@@ -343,7 +343,7 @@ defmodule Cadence.Dashboards.DocumentTest do
       result =
         attrs
         |> Document.from_map()
-        |> Contracts.validate_document()
+        |> Document.validate()
 
       refute result.valid?
       assert [%{code: :placement_below_widget_minimum, details: details}] = result.errors
@@ -402,7 +402,7 @@ defmodule Cadence.Dashboards.DocumentTest do
         result =
           attrs
           |> Document.from_map()
-          |> Contracts.validate_document()
+          |> Document.validate()
 
         assert result.valid?
         assert result.errors == []
@@ -429,7 +429,7 @@ defmodule Cadence.Dashboards.DocumentTest do
       result =
         attrs
         |> Document.from_map()
-        |> Contracts.validate_document()
+        |> Document.validate()
 
       refute result.valid?
 
@@ -468,7 +468,7 @@ defmodule Cadence.Dashboards.DocumentTest do
       result =
         attrs
         |> Document.from_map()
-        |> Contracts.validate_document()
+        |> Document.validate()
 
       refute result.valid?
 
@@ -500,7 +500,7 @@ defmodule Cadence.Dashboards.DocumentTest do
       result =
         attrs
         |> Document.from_map()
-        |> Contracts.validate_document()
+        |> Document.validate()
 
       refute result.valid?
       assert Enum.any?(result.errors, &(&1.code == :duplicate_placement_ids))
@@ -515,7 +515,7 @@ defmodule Cadence.Dashboards.DocumentTest do
       result =
         attrs
         |> Document.from_map()
-        |> Contracts.validate_document()
+        |> Document.validate()
 
       refute result.valid?
       assert [%{code: :repeat_instance_limit_exceeded}] = result.errors

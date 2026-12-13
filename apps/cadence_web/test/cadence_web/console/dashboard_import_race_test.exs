@@ -4,6 +4,7 @@ defmodule CadenceWeb.Console.DashboardImportRaceTest do
 
   import CadenceWeb.DashboardAuthoringDraftTestSupport
 
+  alias CadenceWeb.Console.DashboardReadiness
   alias Cadence.Dashboards.{Creation, DocumentCodec, Documents}
 
   setup do: authoring_draft_setup()
@@ -40,7 +41,10 @@ defmodule CadenceWeb.Console.DashboardImportRaceTest do
     inputs
     |> Enum.map(fn input ->
       Task.async(fn ->
-        Creation.create(c.scope, mission, %{mode: "import"}, input, after_check: hold)
+        Creation.create(c.scope, mission, %{mode: "import"}, input,
+          after_check: hold,
+          publish_readiness: DashboardReadiness.check(c.scope.organization_id, mission)
+        )
       end)
     end)
     |> Enum.map(&Task.await(&1, 15_000))

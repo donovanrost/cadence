@@ -4,6 +4,7 @@ defmodule CadenceWeb.OpsDashboardPageTestSupport do
   # host-protocol helpers went with it, L8a).
 
   import ExUnit.Assertions
+  alias CadenceWeb.Console.DashboardReadiness
   alias Cadence.Dashboards.{CurrentVersions, DocumentCodec, Documents}
   alias CadenceWeb.TestFixtures
 
@@ -49,7 +50,9 @@ defmodule CadenceWeb.OpsDashboardPageTestSupport do
                c.document.dashboard_id,
                document,
                expected_version: version,
-               created_by: c.user.user_id
+               created_by: c.user.user_id,
+               publish_readiness:
+                 DashboardReadiness.check(c.org.organization_id, c.mission.mission_id)
              )
   end
 end

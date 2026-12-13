@@ -12,10 +12,14 @@ defmodule Cadence.Dashboards.LibraryAuthoring do
 
   alias Cadence.Boundary.Ids
 
-  def execute(scope, mission, event, input) do
+  @doc """
+  Runs one library command. `opts` carries `publish_readiness:` (see `CurrentVersions`): adding a
+  pinned widget to a dashboard saves a version.
+  """
+  def execute(scope, mission, event, input, opts) do
     with :ok <- Authoring.authorize(scope, mission),
          {:ok, command} <- LibraryInput.admit(event, input) do
-      effect(scope, mission, event, command)
+      effect(scope, mission, event, command, opts)
     else
       error -> normalize(error)
     end
@@ -25,7 +29,7 @@ defmodule Cadence.Dashboards.LibraryAuthoring do
     _, _ -> {:error, :unknown}
   end
 
-  defp effect(scope, mission, "create_item", command) do
+  defp effect(scope, mission, "create_item", command, _opts) do
     attrs =
       Map.take(command, ~w(name description change_summary widget_definition))
       |> Map.update!("name", &String.trim/1)
@@ -38,7 +42,7 @@ defmodule Cadence.Dashboards.LibraryAuthoring do
     end
   end
 
-  defp effect(scope, mission, "add_version", command) do
+  defp effect(scope, mission, "add_version", command, _opts) do
     case Management.add_library_version(
            scope.organization_id,
            mission,
@@ -56,7 +60,7 @@ defmodule Cadence.Dashboards.LibraryAuthoring do
     end
   end
 
-  defp effect(scope, mission, "add_to_draft", command) do
+  defp effect(scope, mission, "add_to_draft", command, opts) do
     with {:ok, _version} <-
            Management.fetch_library_version(
              scope.organization_id,
@@ -81,14 +85,14 @@ defmodule Cadence.Dashboards.LibraryAuthoring do
         layout: %{x: nil, y: nil, w: min(4, document.grid.columns), h: 2}
       }
 
-      save_placement(scope, document, placement, command)
+      save_placement(scope, document, placement, command, opts)
     else
       false -> {:error, :capacity}
       error -> normalize(error)
     end
   end
 
-  defp save_placement(scope, document, placement, command) do
+  defp save_placement(scope, document, placement, command, opts) do
     # Q1 (#76): adding a pinned widget saves a version, which becomes current at once.
     case CurrentVersions.save(
            scope.organization_id,
@@ -97,7 +101,8 @@ defmodule Cadence.Dashboards.LibraryAuthoring do
            Document.put_placement(document, placement),
            expected_version: command["expected_version"],
            created_by: scope.user.user_id,
-           change_summary: "Added pinned library widget"
+           change_summary: "Added pinned library widget",
+           publish_readiness: Keyword.fetch!(opts, :publish_readiness)
          ) do
       {:ok, saved} ->
         {:ok,

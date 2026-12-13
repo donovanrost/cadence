@@ -1,6 +1,7 @@
 defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Dashboards.DocumentCodec
   alias Cadence.Dashboards.Documents
+  alias Cadence.Dashboards.PublishReadiness
   alias Cadence.Data.Runtime
   alias Cadence.Management.Governance
   alias Cadence.Platform.Accounts
@@ -612,7 +613,9 @@ defmodule Cadence.Dev.SreObservabilityDemo do
              ids.mission_id,
              document.dashboard_id,
              Document.version(document),
-             published_by: demo_actor()
+             published_by: demo_actor(),
+             publish_readiness:
+               &PublishReadiness.validate(ids.organization_id, ids.mission_id, &1)
            ) do
         {:ok, _version} -> {:cont, :ok}
         {:error, reason} -> {:halt, {:error, {:dashboard_publish_failed, reason}}}

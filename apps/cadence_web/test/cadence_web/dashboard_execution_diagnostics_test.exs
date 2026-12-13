@@ -1,6 +1,7 @@
 defmodule CadenceWeb.DashboardExecutionDiagnosticsTest do
   use CadenceWeb.ConnCase, async: false
 
+  alias CadenceWeb.Console.DashboardReadiness
   alias Cadence.Platform.Auth.Scope
 
   alias Cadence.Dashboards.{
@@ -233,7 +234,9 @@ defmodule CadenceWeb.DashboardExecutionDiagnosticsTest do
                c.mission.mission_id,
                c.document.dashboard_id,
                1,
-               expected_version: 1
+               expected_version: 1,
+               publish_readiness:
+                 DashboardReadiness.check(c.org.organization_id, c.mission.mission_id)
              )
   end
 

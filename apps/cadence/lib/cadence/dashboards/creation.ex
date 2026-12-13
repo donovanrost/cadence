@@ -50,14 +50,22 @@ defmodule Cadence.Dashboards.Creation do
   again, now that the id exists: identical is `existing?: true`, different is a conflict.
   `opts[:after_check]` (a function of no arguments, for tests) runs between the check and the
   insert, to hold two imports at exactly that point.
+
+  Creating publishes the first version, so `opts` must carry `publish_readiness:` (see
+  `CurrentVersions`). A call without it raises: it is not part of the `{:error, :unknown}` net.
   """
-  def create(scope, mission, model, input, opts \\ []) do
+  def create(scope, mission, model, input, opts) do
+    publish_readiness = Keyword.fetch!(opts, :publish_readiness)
+    create(scope, mission, model, input, publish_readiness, opts)
+  end
+
+  defp create(scope, mission, model, input, publish_readiness, opts) do
     with :ok <- authorize(scope, mission),
          {:ok, fields} <- fields(input, model.mode),
          {:ok, document} <- document(scope, mission, model, fields) do
       if after_check = opts[:after_check], do: after_check.()
 
-      insert(scope, mission, model, fields, document)
+      insert(scope, mission, model, fields, document, publish_readiness)
     else
       # An import that keeps its id met the identical dashboard already there: nothing to do.
       {:existing, %Document{} = existing} ->
@@ -121,8 +129,11 @@ defmodule Cadence.Dashboards.Creation do
 
   defp fields(_, _), do: {:invalid, :fields}
 
-  defp insert(scope, mission, model, fields, document) do
-    case CurrentVersions.create(scope.organization_id, document, created_by: scope.user.user_id) do
+  defp insert(scope, mission, model, fields, document, publish_readiness) do
+    case CurrentVersions.create(scope.organization_id, document,
+           created_by: scope.user.user_id,
+           publish_readiness: publish_readiness
+         ) do
       {:ok, saved} ->
         {:ok,
          %{dashboard_id: saved.dashboard_id, version: Document.version(saved), mode: model.mode}}

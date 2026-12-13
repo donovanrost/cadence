@@ -1,7 +1,6 @@
 # node	kind	source_module	sink_module
 B0	direction	Cadence.Dashboards.Annotation	Cadence.Dashboards.DataLink
 B0	direction	Cadence.Dashboards.AnnotationComposition	Cadence.Dashboards.WidgetDef
-B0	direction	Cadence.Dashboards.AsCode	Cadence.Dashboards.Contracts
 B0	direction	Cadence.Dashboards.AsCode	Cadence.Dashboards.ValidationResult
 B0	direction	Cadence.Dashboards.AuthoringChanges	Cadence.Dashboards.Placement
 B0	direction	Cadence.Dashboards.AuthoringChanges	Cadence.Dashboards.Section
@@ -11,7 +10,6 @@ B0	direction	Cadence.Dashboards.AuthoringDefaults	Cadence.Dashboards.ScopeContex
 B0	direction	Cadence.Dashboards.AuthoringDefaults	Cadence.Dashboards.TimeContext
 B0	direction	Cadence.Dashboards.AuthoringWidget	Cadence.Dashboards.Placement
 B0	direction	Cadence.Dashboards.AuthoringWidget	Cadence.Dashboards.WidgetDef
-B0	direction	Cadence.Dashboards.CurrentVersions	Cadence.Dashboards.RuntimeInvalidation
 B0	direction	Cadence.Dashboards.CurrentVersions	Cadence.Dashboards.Version
 B0	direction	Cadence.Dashboards.DashboardLifecycleStatus	Cadence.Dashboards.Version
 B0	direction	Cadence.Dashboards.DataSourceRegistry	Cadence.Dashboards.DataContext
@@ -41,12 +39,9 @@ B0	direction	Cadence.Dashboards.Document	Cadence.Dashboards.ValidationResult
 B0	direction	Cadence.Dashboards.Document	Cadence.Dashboards.WidgetDef
 B0	direction	Cadence.Dashboards.Document	Cadence.Dashboards.WidgetFrameContract
 B0	direction	Cadence.Dashboards.Document	Cadence.Dashboards.WidgetRegistry
-B0	direction	Cadence.Dashboards.DocumentStore	Cadence.Dashboards.Contracts
-B0	direction	Cadence.Dashboards.DocumentStore	Cadence.Dashboards.RuntimeInvalidation
 B0	direction	Cadence.Dashboards.DocumentStore	Cadence.Dashboards.Version
 B0	direction	Cadence.Dashboards.DocumentStore.VersionRow	Cadence.Dashboards.Version
 B0	direction	Cadence.Dashboards.Engine	Cadence.Dashboards.AnnotationComposition
-B0	direction	Cadence.Dashboards.Engine	Cadence.Dashboards.Contracts
 B0	direction	Cadence.Dashboards.Engine	Cadence.Dashboards.DashboardContract
 B0	direction	Cadence.Dashboards.Engine	Cadence.Dashboards.DashboardResolveRequest
 B0	direction	Cadence.Dashboards.Engine	Cadence.Dashboards.DashboardResolveResult
@@ -75,7 +70,6 @@ B0	direction	Cadence.Dashboards.FrameMaterializer	Cadence.Dashboards.RuntimeCach
 B0	direction	Cadence.Dashboards.FrameMaterializer	Cadence.Dashboards.ScopeContext
 B0	direction	Cadence.Dashboards.FrameMaterializer	Cadence.Dashboards.SourceResult
 B0	direction	Cadence.Dashboards.LibraryAuthoring	Cadence.Dashboards.Placement
-B0	direction	Cadence.Dashboards.Lifecycle	Cadence.Dashboards.ValidationResult
 B0	direction	Cadence.Dashboards.Management	Cadence.Dashboards.DashboardSnapshot
 B0	direction	Cadence.Dashboards.Management	Cadence.Dashboards.Placement
 B0	direction	Cadence.Dashboards.Management	Cadence.Dashboards.ValidationResult
@@ -360,7 +354,6 @@ B0	direction	Cadence.Dashboards.Sources.Telemetry.Warnings	Cadence.Dashboards.Te
 B0	direction	Cadence.Dashboards.StatelessAuthoring	Cadence.Dashboards.ValidationResult
 B0	direction	Cadence.Dashboards.StatelessAuthoring	Cadence.Dashboards.Version
 B0	direction	Cadence.Dashboards.StatelessAuthoring	Cadence.Dashboards.VersionDiff
-B0	direction	Cadence.Dashboards.StatelessAuthoring	Cadence.Reads.Dashboards.Authors
 B0	direction	Cadence.Dashboards.TelemetryRevisionSummary	Cadence.Dashboards.DataLinks
 B0	direction	Cadence.Dashboards.TelemetryRevisionSummary	Cadence.Data.Telemetry.ObservationIdentityDependency
 B0	direction	Cadence.Dashboards.TelemetryRevisionSummary	Cadence.Data.Telemetry.Storage.ObservationIdentityState

@@ -1,7 +1,7 @@
 defmodule Cadence.Dashboards.DashboardLifecycleStatusTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Dashboards.{DashboardLifecycleStatus, DashboardSummary, Lifecycle, Version}
+  alias Cadence.Dashboards.{DashboardLifecycleStatus, DashboardSummary, Version}
 
   test "reports an unknown state when no summary is available" do
     assert %DashboardLifecycleStatus{
@@ -9,7 +9,7 @@ defmodule Cadence.Dashboards.DashboardLifecycleStatusTest do
              publish_available?: false,
              archive_available?: false,
              restore_available?: false
-           } = Lifecycle.status(nil)
+           } = DashboardLifecycleStatus.from_summary(nil)
   end
 
   test "reports unpublished drafts as publishable" do
@@ -25,7 +25,7 @@ defmodule Cadence.Dashboards.DashboardLifecycleStatusTest do
              revert_available?: false,
              archive_available?: true,
              restore_available?: false
-           } = Lifecycle.status(summary(latest_version: 1, draft_version: 1))
+           } = DashboardLifecycleStatus.from_summary(summary(latest_version: 1, draft_version: 1))
   end
 
   test "reports a published dashboard with no draft as current" do
@@ -42,7 +42,7 @@ defmodule Cadence.Dashboards.DashboardLifecycleStatusTest do
              archive_available?: true,
              restore_available?: false
            } =
-             Lifecycle.status(
+             DashboardLifecycleStatus.from_summary(
                summary(latest_version: 2, draft_version: nil, published_version: 2)
              )
   end
@@ -61,7 +61,9 @@ defmodule Cadence.Dashboards.DashboardLifecycleStatusTest do
              archive_available?: true,
              restore_available?: false
            } =
-             Lifecycle.status(summary(latest_version: 3, draft_version: 3, published_version: 2))
+             DashboardLifecycleStatus.from_summary(
+               summary(latest_version: 3, draft_version: 3, published_version: 2)
+             )
   end
 
   test "reports archived dashboards as restorable but not publishable" do
@@ -79,7 +81,7 @@ defmodule Cadence.Dashboards.DashboardLifecycleStatusTest do
              archive_available?: false,
              restore_available?: true
            } =
-             Lifecycle.status(
+             DashboardLifecycleStatus.from_summary(
                summary(
                  latest_version: 2,
                  draft_version: 2,
@@ -97,21 +99,21 @@ defmodule Cadence.Dashboards.DashboardLifecycleStatusTest do
              restore_reason: :available,
              publish_available?: true,
              publish_reason: :available
-           } = Lifecycle.version_action(summary, version(1))
+           } = DashboardLifecycleStatus.version_action(summary, version(1))
 
     assert %{
              restore_available?: true,
              restore_reason: :available,
              publish_available?: false,
              publish_reason: :already_published
-           } = Lifecycle.version_action(summary, 2)
+           } = DashboardLifecycleStatus.version_action(summary, 2)
 
     assert %{
              restore_available?: false,
              restore_reason: :already_latest,
              publish_available?: true,
              publish_reason: :available
-           } = Lifecycle.version_action(summary, version(3))
+           } = DashboardLifecycleStatus.version_action(summary, version(3))
   end
 
   test "reports archived and unknown version actions as unavailable" do
@@ -128,14 +130,14 @@ defmodule Cadence.Dashboards.DashboardLifecycleStatusTest do
              restore_reason: :archived,
              publish_available?: false,
              publish_reason: :archived
-           } = Lifecycle.version_action(archived_summary, version(1))
+           } = DashboardLifecycleStatus.version_action(archived_summary, version(1))
 
     assert %{
              restore_available?: false,
              restore_reason: :unknown,
              publish_available?: false,
              publish_reason: :unknown
-           } = Lifecycle.version_action(nil, version(1))
+           } = DashboardLifecycleStatus.version_action(nil, version(1))
   end
 
   defp summary(attrs) do

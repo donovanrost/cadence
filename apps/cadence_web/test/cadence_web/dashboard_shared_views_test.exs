@@ -4,6 +4,7 @@ defmodule CadenceWeb.DashboardSharedViewsTest do
   sharing feature's producer check; the console's D20 reads it (`console/dashboard_sharing_api_test`).
   """
   use CadenceWeb.ConnCase, async: false
+  alias CadenceWeb.Console.DashboardReadiness
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
 
@@ -115,7 +116,12 @@ defmodule CadenceWeb.DashboardSharedViewsTest do
 
     assert {:ok, %{definition: nil, canvas: nil}} = load(c, :share, share.dashboard_share_id)
     refute_received {:shared_source, _, _, _, _}
-    {:ok, _} = Documents.publish(c.org, c.mission, c.document.dashboard_id, 1, [])
+
+    {:ok, _} =
+      Documents.publish(c.org, c.mission, c.document.dashboard_id, 1,
+        publish_readiness: DashboardReadiness.check(c.org, c.mission)
+      )
+
     assert {:ok, model} = load(c, :share, share.dashboard_share_id)
     assert model.definition.version == 1
     assert model.canvas.document_mode == "published"
@@ -155,7 +161,11 @@ defmodule CadenceWeb.DashboardSharedViewsTest do
         data_visibility: "definition_only"
       )
 
-    {:ok, _} = Documents.publish(c.org, c.mission, c.document.dashboard_id, 1, [])
+    {:ok, _} =
+      Documents.publish(c.org, c.mission, c.document.dashboard_id, 1,
+        publish_readiness: DashboardReadiness.check(c.org, c.mission)
+      )
+
     assert {:ok, shared} = load(c, :share, share.dashboard_share_id)
     assert shared.canvas == nil
     assert {:ok, captured} = load(c, :snapshot, snapshot.dashboard_snapshot_id)
@@ -186,7 +196,12 @@ defmodule CadenceWeb.DashboardSharedViewsTest do
       )
 
     {:ok, _unpublished} = load(c, :share, share.dashboard_share_id)
-    {:ok, _} = Documents.publish(c.org, c.mission, c.document.dashboard_id, 1, [])
+
+    {:ok, _} =
+      Documents.publish(c.org, c.mission, c.document.dashboard_id, 1,
+        publish_readiness: DashboardReadiness.check(c.org, c.mission)
+      )
+
     {:ok, _shared} = load(c, :share, share.dashboard_share_id)
 
     {:ok, snapshot} =

@@ -1,5 +1,6 @@
 defmodule CadenceWeb.DashboardWorkspaceReadTest do
   use CadenceWeb.ConnCase, async: false
+  alias CadenceWeb.Console.DashboardReadiness
   alias Cadence.Platform.Auth.Scope
 
   alias Cadence.Dashboards.{
@@ -111,7 +112,10 @@ defmodule CadenceWeb.DashboardWorkspaceReadTest do
     assert mission == c.mission.mission_id
 
     assert {:ok, _} =
-             Documents.publish(org, mission, c.document.dashboard_id, 1, expected_version: 1)
+             Documents.publish(org, mission, c.document.dashboard_id, 1,
+               expected_version: 1,
+               publish_readiness: DashboardReadiness.check(org, mission)
+             )
 
     assert {:ok, view} = load(c, :view)
     assert view.document_mode == "published"
@@ -131,7 +135,12 @@ defmodule CadenceWeb.DashboardWorkspaceReadTest do
     org = c.org.organization_id
     mission = c.mission.mission_id
     id = c.document.dashboard_id
-    assert {:ok, _} = Documents.publish(org, mission, id, 1, expected_version: 1)
+
+    assert {:ok, _} =
+             Documents.publish(org, mission, id, 1,
+               expected_version: 1,
+               publish_readiness: DashboardReadiness.check(org, mission)
+             )
 
     assert {:ok, _} =
              Documents.update(org, mission, id, %{c.document | name: "Draft only"},

@@ -1,7 +1,7 @@
 defmodule Cadence.Dashboards.DashboardContractTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Dashboards.Contracts
+  alias Cadence.Dashboards.DashboardContract
   alias Cadence.Dashboards.DocumentCodec
 
   alias Cadence.Dashboards.{
@@ -55,7 +55,7 @@ defmodule Cadence.Dashboards.DashboardContractTest do
     }
 
     assert :ok = DashboardContract.validate_request(request)
-    assert :ok = Contracts.validate_request(request)
+    assert :ok = DashboardContract.validate_request(request)
   end
 
   test "normalizes external request maps into a typed engine boundary" do
@@ -153,7 +153,7 @@ defmodule Cadence.Dashboards.DashboardContractTest do
            } = request
 
     assert :ok = DashboardContract.validate_planned_source_request(request)
-    assert :ok = Contracts.validate_planned_source_request(request)
+    assert :ok = DashboardContract.validate_planned_source_request(request)
   end
 
   test "reports invalid planned source request contract values" do
@@ -217,7 +217,7 @@ defmodule Cadence.Dashboards.DashboardContractTest do
       })
 
     assert :ok = DashboardContract.validate_source_capabilities(capabilities)
-    assert :ok = Contracts.validate_source_capabilities(capabilities)
+    assert :ok = DashboardContract.validate_source_capabilities(capabilities)
   end
 
   test "reports invalid source capability contract values" do
@@ -267,7 +267,7 @@ defmodule Cadence.Dashboards.DashboardContractTest do
       })
 
     assert :ok = DashboardContract.validate_source_facts(facts)
-    assert :ok = Contracts.validate_source_facts(facts)
+    assert :ok = DashboardContract.validate_source_facts(facts)
   end
 
   test "reports invalid source facts contract values" do
@@ -382,7 +382,7 @@ defmodule Cadence.Dashboards.DashboardContractTest do
       })
 
     assert :ok = DashboardContract.validate_source_result(result)
-    assert :ok = Contracts.validate_source_result(result)
+    assert :ok = DashboardContract.validate_source_result(result)
   end
 
   test "reports invalid source result contract values" do
@@ -472,7 +472,7 @@ defmodule Cadence.Dashboards.DashboardContractTest do
     result = Engine.plan(request, validate_dashboard_contract?: true)
 
     assert :ok = DashboardContract.validate_plan_result(result)
-    assert :ok = Contracts.validate_plan_result(result)
+    assert :ok = DashboardContract.validate_plan_result(result)
 
     assert Map.take(result.plan_metadata, [
              :cache,
@@ -632,7 +632,7 @@ defmodule Cadence.Dashboards.DashboardContractTest do
       )
 
     assert :ok = DashboardContract.validate_resolve_result(result)
-    assert :ok = Contracts.validate_resolve_result(result)
+    assert :ok = DashboardContract.validate_resolve_result(result)
 
     assert result.plan_metadata.source_request_count ==
              result.plan_metadata.executed_source_request_count +

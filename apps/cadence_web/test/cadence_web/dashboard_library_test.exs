@@ -1,5 +1,6 @@
 defmodule CadenceWeb.DashboardLibraryTest do
   use CadenceWeb.ConnCase, async: false
+  alias CadenceWeb.Console.DashboardReadiness
   alias Cadence.Platform.Auth.Scope
 
   alias Cadence.Dashboards.{
@@ -165,7 +166,7 @@ defmodule CadenceWeb.DashboardLibraryTest do
         c.mission.mission_id,
         c.document.dashboard_id,
         1,
-        []
+        publish_readiness: DashboardReadiness.check(c.org.organization_id, c.mission.mission_id)
       )
 
     input = %{
@@ -287,7 +288,10 @@ defmodule CadenceWeb.DashboardLibraryTest do
       assert {:error, _} = Library.load(scope, c.mission.mission_id)
 
       assert {:error, _} =
-               LibraryAuthoring.execute(scope, c.mission.mission_id, "create_item", creation(c))
+               LibraryAuthoring.execute(scope, c.mission.mission_id, "create_item", creation(c),
+                 publish_readiness:
+                   DashboardReadiness.check(scope.organization_id, c.mission.mission_id)
+               )
     end
 
     :ok =
@@ -350,5 +354,8 @@ defmodule CadenceWeb.DashboardLibraryTest do
     }
 
   defp execute(c, event, input),
-    do: LibraryAuthoring.execute(c.scope, c.mission.mission_id, event, input)
+    do:
+      LibraryAuthoring.execute(c.scope, c.mission.mission_id, event, input,
+        publish_readiness: DashboardReadiness.check(c.scope.organization_id, c.mission.mission_id)
+      )
 end

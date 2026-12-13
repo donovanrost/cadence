@@ -39,7 +39,11 @@ defmodule Cadence.Dashboards.Authoring do
 
   def authorize(_, _), do: {:error, :forbidden}
 
-  def execute(scope, mission, dashboard, event, input) do
+  @doc """
+  Runs one authoring command at the observed version. `opts` carries `publish_readiness:` (see
+  `CurrentVersions`), which the `"publish"` command passes to `Documents.publish/5`.
+  """
+  def execute(scope, mission, dashboard, event, input, opts) do
     with :ok <- authorize(scope, mission),
          true <- AuthoringInput.id?(dashboard),
          {:ok, version, payload} <- AuthoringInput.admit(event, input),
@@ -49,7 +53,7 @@ defmodule Cadence.Dashboards.Authoring do
            document.organization_id == scope.organization_id and document.mission_id == mission and
              document.dashboard_id == dashboard,
          :ok <- observed_version(document, version) do
-      command(scope, document, event, payload, version)
+      command(scope, document, event, payload, version, opts)
     else
       false -> {:error, :invalid_input}
       error -> AuthoringErrors.normalize(error)
@@ -64,21 +68,22 @@ defmodule Cadence.Dashboards.Authoring do
     if Document.version(document) == version, do: :ok, else: {:error, :conflict}
   end
 
-  defp command(scope, document, "publish", _payload, version) do
+  defp command(scope, document, "publish", _payload, version, opts) do
     case Documents.publish(
            scope.organization_id,
            document.mission_id,
            document.dashboard_id,
            version,
            expected_version: version,
-           published_by: scope.user.user_id
+           published_by: scope.user.user_id,
+           publish_readiness: Keyword.fetch!(opts, :publish_readiness)
          ) do
       {:ok, published} -> {:ok, receipt(document.dashboard_id, published.version, "publish", %{})}
       error -> AuthoringErrors.normalize(error)
     end
   end
 
-  defp command(scope, document, event, payload, version) do
+  defp command(scope, document, event, payload, version, _opts) do
     with {:ok, next, details} <- AuthoringChanges.apply(document, event, payload),
          {:ok, saved} <-
            Documents.update(

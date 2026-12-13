@@ -6,6 +6,7 @@ defmodule CadenceWeb.DashboardQ6Test do
   """
   use CadenceWeb.ConnCase, async: false
 
+  alias CadenceWeb.Console.DashboardReadiness
   alias Cadence.Platform.Auth.Scope
 
   alias Cadence.Dashboards.{
@@ -367,7 +368,10 @@ defmodule CadenceWeb.DashboardQ6Test do
     }
 
   defp save(c, base, commands),
-    do: StatelessAuthoring.save(c.scope, c.mission, c.document.dashboard_id, base, commands, nil)
+    do:
+      StatelessAuthoring.save(c.scope, c.mission, c.document.dashboard_id, base, commands, nil,
+        publish_readiness: DashboardReadiness.check(c.scope.organization_id, c.mission)
+      )
 
   defp creation(c),
     do: %{
@@ -377,5 +381,9 @@ defmodule CadenceWeb.DashboardQ6Test do
       "widget_json" => c.json
     }
 
-  defp library(c, event, input), do: LibraryAuthoring.execute(c.scope, c.mission, event, input)
+  defp library(c, event, input),
+    do:
+      LibraryAuthoring.execute(c.scope, c.mission, event, input,
+        publish_readiness: DashboardReadiness.check(c.scope.organization_id, c.mission)
+      )
 end

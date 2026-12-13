@@ -23,7 +23,7 @@ defmodule CadenceWeb.Console.DashboardDirectoryController do
   }
 
   alias Cadence.Reads.Dashboards.{Authors, BindingSummary, Directory}
-  alias CadenceWeb.Console.Problem
+  alias CadenceWeb.Console.{DashboardReadiness, Problem}
 
   @filters ~w(tags starred archived sort page)
 
@@ -104,7 +104,7 @@ defmodule CadenceWeb.Console.DashboardDirectoryController do
       |> Map.reject(fn {_key, value} -> is_nil(value) end)
       |> Map.put("document_json", Jason.encode!(document))
 
-    conn |> imported(Creation.create(scope(conn), mission(conn), %{mode: "import"}, input))
+    conn |> imported(create(conn, %{mode: "import"}, input))
   end
 
   defp imported(conn, {:ok, %{existing?: true} = existing}),
@@ -135,7 +135,7 @@ defmodule CadenceWeb.Console.DashboardDirectoryController do
   defp imported(conn, error), do: command_error(conn, error, "document")
 
   defp create_dashboard(conn, input) do
-    case Creation.create(scope(conn), mission(conn), %{mode: "new"}, input) do
+    case create(conn, %{mode: "new"}, input) do
       {:ok, created} ->
         conn
         |> put_status(:created)
@@ -194,7 +194,7 @@ defmodule CadenceWeb.Console.DashboardDirectoryController do
   def duplicate(conn, %{"dashboard_id" => id} = params) do
     input = %{"dashboard_id" => id, "name" => to_string(params["name"] || "")}
 
-    case DirectoryActions.execute(scope(conn), mission(conn), "duplicate", input) do
+    case execute(conn, "duplicate", input) do
       {:ok, %{dashboard_id: new_id}} ->
         {:ok, summary} =
           Documents.fetch_summary(scope(conn).organization_id, mission(conn), new_id)
@@ -212,7 +212,7 @@ defmodule CadenceWeb.Console.DashboardDirectoryController do
     input = %{"dashboard_id" => id, "starred" => starred}
 
     with {:ok, _summary} <- active(conn, id),
-         {:ok, _starred} <- DirectoryActions.execute(scope(conn), mission(conn), "star", input) do
+         {:ok, _starred} <- execute(conn, "star", input) do
       send_resp(conn, :no_content, "")
     else
       error -> command_error(conn, error, "dashboard_id")
@@ -220,11 +220,26 @@ defmodule CadenceWeb.Console.DashboardDirectoryController do
   end
 
   defp lifecycle(conn, event, id) do
-    case DirectoryActions.execute(scope(conn), mission(conn), event, %{"dashboard_id" => id}) do
+    case execute(conn, event, %{"dashboard_id" => id}) do
       {:ok, %{archived: archived}} -> json(conn, %{data: %{archived: archived}})
       error -> command_error(conn, error, "dashboard_id")
     end
   end
+
+  defp create(conn, model, input) do
+    Creation.create(
+      scope(conn),
+      mission(conn),
+      model,
+      input,
+      readiness(conn)
+    )
+  end
+
+  defp execute(conn, event, input),
+    do: DirectoryActions.execute(scope(conn), mission(conn), event, input, readiness(conn))
+
+  defp readiness(conn), do: DashboardReadiness.opts(scope(conn).organization_id, mission(conn))
 
   defp command_error(conn, {:error, reason}, _field)
        when reason in [:not_found, :dashboard_not_found],

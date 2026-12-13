@@ -9,8 +9,8 @@ defmodule Cadence.Dashboards.SaveWarnings do
   `observed_at` is the latest health time seen (nil without a health row).
   """
 
-  alias Cadence.Dashboards.Contracts
   alias Cadence.Dashboards.Document
+  alias Cadence.Dashboards.PublishReadiness
 
   @codes [:source_unavailable, :source_degraded]
 
@@ -18,7 +18,7 @@ defmodule Cadence.Dashboards.SaveWarnings do
   def for_document(%Document{organization_id: org, mission_id: mission} = document)
       when is_binary(org) and is_binary(mission) do
     org
-    |> Contracts.validate_publish_readiness(mission, document)
+    |> PublishReadiness.validate(mission, document)
     |> Map.get(:warnings, [])
     |> group()
   rescue

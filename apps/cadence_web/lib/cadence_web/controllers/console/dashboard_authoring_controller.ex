@@ -14,7 +14,15 @@ defmodule CadenceWeb.Console.DashboardAuthoringController do
 
   alias Cadence.Dashboards.{Document, SaveWarnings, StatelessAuthoring}
   alias Cadence.Reads.Dashboards.{Editor, ObservableChoices, Versions, Workspace}
-  alias CadenceWeb.Console.{ConfigJSON, DashboardDefaults, DashboardRuntime, Problem}
+  alias Cadence.Dashboards.{PublishReadinessPresentation, ValidationResult}
+
+  alias CadenceWeb.Console.{
+    ConfigJSON,
+    DashboardDefaults,
+    DashboardReadiness,
+    DashboardRuntime,
+    Problem
+  }
 
   # D7: the staged document resolved with live data paused, its changes and its editable outline.
   def preview(conn, %{"dashboard_id" => id} = params) do
@@ -71,7 +79,8 @@ defmodule CadenceWeb.Console.DashboardAuthoringController do
              id,
              params["base_version"],
              commands,
-             params["message"]
+             params["message"],
+             readiness(conn)
            ) do
       conn
       |> put_status(:created)
@@ -122,7 +131,8 @@ defmodule CadenceWeb.Console.DashboardAuthoringController do
            id,
            params["base_version"],
            params["commands"] || [],
-           %{"name" => params["name"]}
+           %{"name" => params["name"]},
+           readiness(conn)
          ) do
       {:ok, %Document{} = copy} ->
         conn
@@ -142,7 +152,7 @@ defmodule CadenceWeb.Console.DashboardAuthoringController do
 
   # D12: versions newest first, and which one is current (a legacy dashboard may have none).
   def versions(conn, %{"dashboard_id" => id}) do
-    case StatelessAuthoring.versions(scope(conn), mission(conn), id) do
+    case Versions.list(scope(conn), mission(conn), id) do
       {:ok, rows} ->
         ok(conn, %{
           current_version: Enum.find_value(rows, &(&1.current && &1.version)),
@@ -177,7 +187,8 @@ defmodule CadenceWeb.Console.DashboardAuthoringController do
              mission(conn),
              id,
              version,
-             params["expected_version"]
+             params["expected_version"],
+             readiness(conn)
            ) do
       conn
       |> put_status(:created)
@@ -273,8 +284,15 @@ defmodule CadenceWeb.Console.DashboardAuthoringController do
   defp error(conn, _id, {:error, :invalid_version}),
     do: Problem.respond(conn, :invalid_params, %{version: "must be a positive integer"})
 
-  defp error(conn, _id, {:error, {:not_ready, issues}}),
-    do: Problem.respond(conn, :dashboard_not_ready, %{placements: issues})
+  defp error(
+         conn,
+         _id,
+         {:error, {:invalid_dashboard_document, %ValidationResult{errors: errors}}}
+       ),
+       do:
+         Problem.respond(conn, :dashboard_not_ready, %{
+           placements: PublishReadinessPresentation.editor_issues(errors)
+         })
 
   defp error(conn, _id, {:error, :invalid_document}),
     do: Problem.respond(conn, :dashboard_not_ready, %{placements: []})
@@ -291,7 +309,7 @@ defmodule CadenceWeb.Console.DashboardAuthoringController do
   # Who saved over you and when, from the newest version (D9's callout).
   defp conflict(conn, id, current) do
     newest =
-      case StatelessAuthoring.versions(scope(conn), mission(conn), id) do
+      case Versions.list(scope(conn), mission(conn), id) do
         {:ok, [row | _]} -> row
         _none -> nil
       end
@@ -309,6 +327,8 @@ defmodule CadenceWeb.Console.DashboardAuthoringController do
   # so. An unchanged save re-checked nothing.
   defp warnings(%{changed: true, document: document}), do: SaveWarnings.for_document(document)
   defp warnings(_unchanged), do: []
+
+  defp readiness(conn), do: DashboardReadiness.opts(scope(conn).organization_id, mission(conn))
 
   defp ok(conn, data), do: json(conn, %{data: ConfigJSON.encode(data)})
   defp scope(conn), do: conn.assigns.current_scope

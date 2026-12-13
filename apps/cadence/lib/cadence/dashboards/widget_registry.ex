@@ -6,7 +6,8 @@ defmodule Cadence.Dashboards.WidgetRegistry do
   external distribution come later.
   """
 
-  alias Cadence.Dashboards.{RuntimeCacheKey, WidgetType}
+  alias Cadence.Boundary.Fingerprint
+  alias Cadence.Dashboards.WidgetType
 
   @type fetch_error :: :unknown_widget_type | :unsupported_widget_version
 
@@ -15,7 +16,7 @@ defmodule Cadence.Dashboards.WidgetRegistry do
 
   @spec version() :: binary()
   def version do
-    "widget-registry:" <> RuntimeCacheKey.fingerprint(ordered_types())
+    "widget-registry:" <> Fingerprint.canonical_url_sha256(ordered_types())
   end
 
   @spec fetch_type(binary(), pos_integer() | :latest | nil) ::
