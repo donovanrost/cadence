@@ -63,7 +63,7 @@ defmodule Cadence.Management.ContactRequirements.PlanReads do
     end
   end
 
-  @doc "The exact requirement versions a plan version references (`%{\"id\", \"version\"}` refs), or not found."
+  @doc "The exact requirement versions a plan version references (refs with an id and a version), or not found."
   def fetch_referenced_versions(organization_id, mission_id, refs) do
     required_keys = MapSet.new(refs, &{&1["id"], &1["version"]})
     requirement_ids = refs |> Enum.map(& &1["id"]) |> Enum.uniq()
