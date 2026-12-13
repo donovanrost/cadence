@@ -5,7 +5,7 @@ defmodule Cadence.Runtime.PartitionOwner.MonitoringSeedTest do
   alias Cadence.Runtime.PartitionKey
   alias Cadence.Runtime.PartitionOwner.MonitoringSeed
   alias Cadence.SemanticObservations.LatestAlarmStateRow
-  alias Cadence.SemanticRuntime.{MonitoringPlan, Scope, State}
+  alias Cadence.Semantics.{MonitoringPlan, Scope, State}
 
   setup do
     suffix = System.unique_integer([:positive])

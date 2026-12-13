@@ -21,7 +21,7 @@ defmodule Cadence.Governance do
   }
 
   alias Cadence.Capability.{DefinitionRegistry, ValidationContext}
-  alias Cadence.DerivedTelemetry.Definition, as: DerivedTelemetryDefinition
+  alias Cadence.Semantics.Derived.Definition, as: DerivedTelemetryDefinition
 
   alias Cadence.Governance.{
     BindingRuleRow,

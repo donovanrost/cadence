@@ -1,11 +1,11 @@
 defmodule Cadence.Governance.DerivedDefinitions do
   @moduledoc "Scoped immutable derived-definition reads and reviewed version appends."
   import Ecto.Query
-  alias Cadence.DerivedTelemetry.Definition
   alias Cadence.Governance.GovernedDerivedTelemetryDefinitionRow, as: Row
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Repo
   alias Cadence.Platform.SaveTrail
+  alias Cadence.Semantics.Derived.Definition
   alias Ecto.Adapters.SQL
 
   def persist(%Definition{} = definition) do

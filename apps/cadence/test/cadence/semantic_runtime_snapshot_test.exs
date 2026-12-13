@@ -1,9 +1,11 @@
 defmodule Cadence.SemanticRuntimeSnapshotTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.ExtensionCatalog
   alias Cadence.Runtime.PartitionKey
-  alias Cadence.SemanticRuntime
-  alias Cadence.SemanticRuntime.{PlanDecoder, Snapshot, State, Store}
+  alias Cadence.SemanticRuntime.{Snapshot, Store}
+  alias Cadence.Semantics
+  alias Cadence.Semantics.{PlanDecoder, State}
   alias Cadence.TestSupport.SemanticRuntimeFixture, as: Fixture
 
   @at ~U[2026-08-12 12:00:00Z]
@@ -11,7 +13,7 @@ defmodule Cadence.SemanticRuntimeSnapshotTest do
   setup do
     {spec, input_id} = Fixture.runtime_spec()
     key = PartitionKey.new(%{affinity: :source_endpoint, value: "snapshot"})
-    plan = PlanDecoder.decode(spec.runtime_plans)
+    plan = PlanDecoder.decode(spec.runtime_plans, ExtensionCatalog.registered_algorithms())
     {:ok, empty, writer, _resume} = Store.recover(spec, key)
     %{spec: spec, input_id: input_id, key: key, plan: plan, empty: empty, writer: writer}
   end
@@ -21,7 +23,7 @@ defmodule Cadence.SemanticRuntimeSnapshotTest do
   # Processes inputs 1..n from `state` in memory (no commit log).
   defp run(state, input_id, plan, range) do
     Enum.reduce(range, {state, []}, fn n, {state, results} ->
-      {:ok, result, next} = SemanticRuntime.process(state, [input(input_id, n)], plan)
+      {:ok, result, next} = Semantics.process(state, [input(input_id, n)], plan)
       {next, results ++ [result]}
     end)
   end

@@ -4,15 +4,12 @@ defmodule Cadence.Dev.ReflectOrbital.LiveContacts do
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
   alias Cadence.Runtime
   alias Cadence.Runtime.MissionRuntime
+  alias Cadence.SemanticRuntime.Terms
 
   def run(duration_seconds, scids \\ Enum.to_list(1..10), opts \\ [])
       when duration_seconds in 60..28_800 do
     # Safe ETF recovery requires the persisted semantic types' atoms to exist.
-    :ok =
-      :cadence
-      |> Application.spec(:modules)
-      |> Enum.filter(&String.starts_with?(Atom.to_string(&1), "Elixir.Cadence.SemanticRuntime"))
-      |> Code.ensure_all_loaded()
+    :ok = Terms.load_semantic_modules()
 
     now = DateTime.utc_now()
 

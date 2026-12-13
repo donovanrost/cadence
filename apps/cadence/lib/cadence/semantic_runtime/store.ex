@@ -2,7 +2,7 @@ defmodule Cadence.SemanticRuntime.Store do
   @moduledoc """
   Ownership and snapshots for a partition's semantic runtime (DECISIONS #94/#96, #692).
 
-  There is no per-batch log. A partition evaluates in memory (`Cadence.SemanticRuntime`) and
+  There is no per-batch log. A partition evaluates in memory (`Cadence.Semantics`) and
   snapshots its state about once a minute (`snapshot/5`); a recovering owner takes the partition
   (`recover/2`: a new ownership epoch, which fences the previous owner) and loads the last
   snapshot. What the snapshot does not cover is replayed from the ingress journal, from the
@@ -25,7 +25,8 @@ defmodule Cadence.SemanticRuntime.Store do
 
   alias Cadence.Platform.Repo
   alias Cadence.Runtime.{MissionRuntimeSpec, PartitionKey}
-  alias Cadence.SemanticRuntime.{HeadRow, Snapshot, State, Writer}
+  alias Cadence.SemanticRuntime.{HeadRow, Snapshot, Writer}
+  alias Cadence.Semantics.State
 
   @doc """
   Takes the partition: a new ownership epoch (fencing the previous owner) and the last snapshot.

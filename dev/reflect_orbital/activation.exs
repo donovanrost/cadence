@@ -11,13 +11,8 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
 
-  alias Cadence.Runtime.{
-    MissionModelPlanDecoder,
-    MissionRuntime,
-    MissionRuntimeSpec,
-    PartitionKey,
-    SourceRuntimeBases
-  }
+  alias Cadence.Runtime.{MissionRuntime, MissionRuntimeSpec, PartitionKey, SourceRuntimeBases}
+  alias Cadence.Semantics.MissionModelPlanDecoder
 
   # `expected` is the fleet size from the caller's environment (EARENDIL_SPACECRAFT_COUNT): this
   # runs inside the live node over RPC, which needn't carry that variable.

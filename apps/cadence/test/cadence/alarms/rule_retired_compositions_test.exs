@@ -14,11 +14,12 @@ defmodule Cadence.Alarms.RuleRetiredCompositionsTest do
 
   alias Cadence.Alarms.EpisodeRow
   alias Cadence.Control.MissionRuntimeReconciler
+  alias Cadence.ExtensionCatalog
   alias Cadence.FleetRevisionFixtures
   alias Cadence.MonitoringPlanFixtures, as: Plans
   alias Cadence.SemanticObservations
   alias Cadence.SemanticObservations.{FleetAlarms, LatestAlarmStateRow}
-  alias Cadence.SemanticRuntime.PlanDecoder
+  alias Cadence.Semantics.PlanDecoder
 
   @org "org-retire-compositions"
   @t0 ~U[2026-11-20 12:00:00.000000Z]
@@ -196,7 +197,7 @@ defmodule Cadence.Alarms.RuleRetiredCompositionsTest do
 
     policies =
       %{monitoring: plan}
-      |> PlanDecoder.decode()
+      |> PlanDecoder.decode(ExtensionCatalog.registered_algorithms())
       |> Map.fetch!(:monitoring)
       |> Enum.map(& &1.policy_id)
 

@@ -5,7 +5,7 @@ defmodule Cadence.TestSupport.SemanticTransitionFixtures do
   """
 
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.SemanticRuntime.{MonitoringResult, Result, Update}
+  alias Cadence.Semantics.{MonitoringResult, Result, Update}
 
   @doc """
   `transition(org, mission, craft, parameter, {from, to}, at, id)`: `id` makes the update and the

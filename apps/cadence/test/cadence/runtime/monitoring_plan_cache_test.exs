@@ -7,9 +7,11 @@ defmodule Cadence.Runtime.MonitoringPlanCacheTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Catalog.MissionModel.{Expression, RuntimePlan}
+  alias Cadence.Data.Semantics.CachedPlan
+  alias Cadence.ExtensionCatalog
   alias Cadence.Runtime.{MonitoringPlanCache, ProcessNamespace}
-  alias Cadence.SemanticRuntime
-  alias Cadence.SemanticRuntime.{PlanDecoder, PlanIndex, State, Update}
+  alias Cadence.Semantics
+  alias Cadence.Semantics.{PlanDecoder, PlanIndex, PlanSource, State, Update}
 
   setup do
     base = Module.concat(__MODULE__, "Ns#{System.unique_integer([:positive])}")
@@ -125,10 +127,10 @@ defmodule Cadence.Runtime.MonitoringPlanCacheTest do
     table = MonitoringPlanCache.table(server)
     assert :ets.info(table, :size) > 0
 
-    assert [%{parameter_id: "q2"}] = PlanIndex.monitoring_for(index, "q2")
-    assert [%{algorithm_id: "algorithm:2"}] = PlanIndex.algorithms_for_input(index, "p2")
-    assert [%{algorithm_id: "algorithm:3"}] = PlanIndex.algorithms_with_id(index, "algorithm:3")
-    assert PlanIndex.monitoring_for(index, "no-such-parameter") == []
+    assert [%{parameter_id: "q2"}] = PlanSource.monitoring_for(index, "q2", nil)
+    assert [%{algorithm_id: "algorithm:2"}] = PlanSource.algorithms_for_input(index, "p2")
+    assert [%{algorithm_id: "algorithm:3"}] = PlanSource.algorithms_with_id(index, "algorithm:3")
+    assert PlanSource.monitoring_for(index, "no-such-parameter", nil) == []
 
     ref = Process.monitor(first)
     send(first, :stop)
@@ -152,7 +154,7 @@ defmodule Cadence.Runtime.MonitoringPlanCacheTest do
     # The same process now holds another plan: the first is released, the second loaded.
     {:ok, b} = MonitoringPlanCache.acquire(server, plans("b", 5))
     assert MonitoringPlanCache.loaded(server) == 1
-    assert [%{parameter_id: "q4"}] = PlanIndex.monitoring_for(b, "q4")
+    assert [%{parameter_id: "q4"}] = PlanSource.monitoring_for(b, "q4", nil)
 
     # Holding the same plan again is a no-op.
     {:ok, _again} = MonitoringPlanCache.acquire(server, plans("b", 5))
@@ -195,8 +197,8 @@ defmodule Cadence.Runtime.MonitoringPlanCacheTest do
     assert GenServer.whereis(server) == owner
     assert MonitoringPlanCache.loaded(server) == 1
 
-    assert length(PlanIndex.monitoring_for(index, "p0")) == 1 or
-             PlanIndex.monitoring_for(index, "p0") == []
+    assert length(PlanSource.monitoring_for(index, "p0", nil)) == 1 or
+             PlanSource.monitoring_for(index, "p0", nil) == []
 
     assert {:ok, _other} = MonitoringPlanCache.acquire(server, plans("another", 3))
   end
@@ -209,42 +211,47 @@ defmodule Cadence.Runtime.MonitoringPlanCacheTest do
           {:via, Registry, {registry, :cache}}
         ] do
       assert {:ok, index} = MonitoringPlanCache.acquire(missing, plans("m", 3))
-      assert [%{parameter_id: "q1"}] = PlanIndex.monitoring_for(index, "q1")
+      assert [%{parameter_id: "q1"}] = PlanSource.monitoring_for(index, "q1", nil)
     end
   end
 
   test "no monitoring and no algorithms is an empty index; a plan without an id is decoded privately",
        %{server: server} do
     assert {:ok, empty} = MonitoringPlanCache.acquire(server, %{})
-    assert PlanIndex.empty?(empty)
+    assert PlanSource.empty?(empty)
     assert MonitoringPlanCache.loaded(server) == 0
 
     unkeyed = update_in(plans("c", 2), [:monitoring], &%{&1 | plan_id: nil})
     assert {:ok, index} = MonitoringPlanCache.acquire(server, unkeyed)
-    refute PlanIndex.empty?(index)
-    assert [%{parameter_id: "q1"}] = PlanIndex.monitoring_for(index, "q1")
+    refute PlanSource.empty?(index)
+    assert [%{parameter_id: "q1"}] = PlanSource.monitoring_for(index, "q1", nil)
     assert MonitoringPlanCache.loaded(server) == 0
   end
 
   test "the cached index answers as the decoded lists do, in the same order", %{server: server} do
     plans = plans("d", 6)
     {:ok, cached} = MonitoringPlanCache.acquire(server, plans)
-    listed = plans |> PlanDecoder.decode() |> PlanIndex.from_plan()
+
+    listed =
+      plans
+      |> PlanDecoder.decode(ExtensionCatalog.registered_algorithms())
+      |> PlanIndex.from_plan()
 
     for parameter <- ["p0", "p3", "q0", "q5", "missing"] do
-      assert PlanIndex.monitoring_for(cached, parameter) ==
-               PlanIndex.monitoring_for(listed, parameter)
+      assert PlanSource.monitoring_for(cached, parameter, nil) ==
+               PlanSource.monitoring_for(listed, parameter, nil)
 
-      assert PlanIndex.algorithms_for_input(cached, parameter) ==
-               PlanIndex.algorithms_for_input(listed, parameter)
+      assert PlanSource.algorithms_for_input(cached, parameter) ==
+               PlanSource.algorithms_for_input(listed, parameter)
     end
 
     for id <- ["algorithm:0", "algorithm:5", "algorithm:nope"] do
-      assert PlanIndex.algorithms_with_id(cached, id) == PlanIndex.algorithms_with_id(listed, id)
+      assert PlanSource.algorithms_with_id(cached, id) ==
+               PlanSource.algorithms_with_id(listed, id)
     end
 
     # p0 has two policies (q0 is another parameter): both, in the plan's order.
-    assert Enum.map(PlanIndex.monitoring_for(cached, "p0"), & &1.policy_id) == [
+    assert Enum.map(PlanSource.monitoring_for(cached, "p0", nil), & &1.policy_id) == [
              "policy:p0:second"
            ]
   end
@@ -253,7 +260,7 @@ defmodule Cadence.Runtime.MonitoringPlanCacheTest do
        %{server: server} do
     plans = plans("e", 6)
     {:ok, cached} = MonitoringPlanCache.acquire(server, plans)
-    decoded = PlanDecoder.decode(plans)
+    decoded = PlanDecoder.decode(plans, ExtensionCatalog.registered_algorithms())
     at = ~U[2026-11-28 12:00:00.000000Z]
 
     updates = [
@@ -265,7 +272,7 @@ defmodule Cadence.Runtime.MonitoringPlanCacheTest do
     ]
 
     run = fn plan ->
-      {:ok, result, state} = SemanticRuntime.process(%State{}, updates, plan)
+      {:ok, result, state} = Semantics.process(%State{}, updates, plan)
       {result, state}
     end
 
@@ -279,7 +286,7 @@ defmodule Cadence.Runtime.MonitoringPlanCacheTest do
     # A timer by algorithm id agrees too.
     timer = fn plan ->
       {:ok, state} = {:ok, elem(run.(plan), 1)}
-      SemanticRuntime.timer(state, "algorithm:1", DateTime.add(at, 10), plan)
+      Semantics.timer(state, "algorithm:1", DateTime.add(at, 10), plan)
     end
 
     assert timer.(cached) == timer.(decoded)

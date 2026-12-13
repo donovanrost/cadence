@@ -16,7 +16,7 @@ defmodule Cadence.SemanticRuntime.Carry do
   """
 
   alias Cadence.Platform.ContentHash
-  alias Cadence.SemanticRuntime.{AlgorithmPlan, MonitoringPlan, State}
+  alias Cadence.Semantics.{AlgorithmPlan, MonitoringPlan, State}
 
   @type fingerprints :: %{
           algorithms: %{binary() => binary()},

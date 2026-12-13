@@ -17,6 +17,7 @@ defmodule Cadence.Control.MissionRuntimeReconciler do
   alias Cadence.Control.MissionRuntimeReconciler.AdmissionLog
   alias Cadence.Control.MissionRuntimeStatus
   alias Cadence.Control.ProcessNamespace
+  alias Cadence.ExtensionCatalog
   alias Cadence.Governance
   alias Cadence.MissionModels
   alias Cadence.Runtime.GenerationApplied
@@ -24,7 +25,7 @@ defmodule Cadence.Control.MissionRuntimeReconciler do
   alias Cadence.Runtime.Missions, as: RuntimeMissions
   alias Cadence.Runtime.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.SemanticObservations
-  alias Cadence.SemanticRuntime.PlanDecoder
+  alias Cadence.Semantics.PlanDecoder
 
   @default_safety_poll_interval_ms 30_000
 
@@ -405,7 +406,10 @@ defmodule Cadence.Control.MissionRuntimeReconciler do
 
   defp plan_group(%{monitoring: %{status: :ready}} = plans, spacecraft) do
     policies =
-      plans |> PlanDecoder.decode() |> Map.fetch!(:monitoring) |> Enum.map(& &1.policy_id)
+      plans
+      |> PlanDecoder.decode(ExtensionCatalog.registered_algorithms())
+      |> Map.fetch!(:monitoring)
+      |> Enum.map(& &1.policy_id)
 
     %{policies: Enum.uniq(policies), spacecraft: spacecraft}
   end

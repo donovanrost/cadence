@@ -14,16 +14,11 @@ defmodule Cadence.SemanticRuntime.AlarmRules do
   evaluated or replayed under; recovered commits are scoped to its `runtime_basis_sha256`.
   """
 
-  alias Cadence.SemanticRuntime.{
-    AlarmLevel,
-    MonitoringEvaluator,
-    PlanDecoder,
-    PlanIndex,
-    Result,
-    Scope
-  }
+  alias Cadence.ExtensionCatalog
+  alias Cadence.SemanticRuntime.AlarmLevel
+  alias Cadence.Semantics.{MonitoringEvaluator, PlanDecoder, PlanIndex, PlanSource, Result, Scope}
 
-  @spec for_result(map() | PlanIndex.t(), Result.t() | nil) :: %{
+  @spec for_result(map() | PlanSource.t(), Result.t() | nil) :: %{
           optional({binary(), binary()}) => map()
         }
   def for_result(plans, %Result{monitoring_results: results} = result) when is_map(plans) do
@@ -37,12 +32,12 @@ defmodule Cadence.SemanticRuntime.AlarmRules do
 
   # The partition's own index (no decode); a plan map is decoded into one, for the callers that
   # hold the runtime plans.
-  defp index(%PlanIndex{} = index), do: index
+  defp index(%{__struct__: _} = source), do: source
 
   defp index(runtime_plans),
     do:
       %{monitoring: Map.get(runtime_plans, :monitoring)}
-      |> PlanDecoder.decode()
+      |> PlanDecoder.decode(ExtensionCatalog.registered_algorithms())
       |> PlanIndex.from_plan()
 
   # The policy as the update's spacecraft ran it (`MonitoringPlan.resolve/2`), by its policy id.
@@ -64,7 +59,7 @@ defmodule Cadence.SemanticRuntime.AlarmRules do
     craft = update |> Scope.from_update() |> Scope.spacecraft_id()
 
     index
-    |> PlanIndex.monitoring_for(monitoring.parameter_id, craft)
+    |> PlanSource.monitoring_for(monitoring.parameter_id, craft)
     |> Enum.find(&(&1.policy_id == monitoring.policy_id))
   end
 

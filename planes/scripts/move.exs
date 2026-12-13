@@ -1617,6 +1617,7 @@ defmodule Planes.Move do
           file: new_path
         })
 
+      edits = drop_kept(text, edits)
       {new_text, overlap} = Rewrite.apply_edits(text, edits)
       {new_text, hoist_issues} = hoist_and_sort(new_text, text, new_path)
       issues = Enum.map(issues ++ overlap ++ hoist_issues, &tag(&1, new_path, text))
@@ -1627,6 +1628,34 @@ defmodule Planes.Move do
       {new_path, changed?, issues}
     else
       _ -> {new_path, false, []}
+    end
+  end
+
+  # A line carrying `planes:keep-name` (or directly under a comment line that carries it) keeps
+  # its text: a deliberate old-prefix string, say, that a replay must not rewrite (L2b's Terms).
+  @keep_marker "planes:keep-name"
+  defp drop_kept(text, edits) do
+    if String.contains?(text, @keep_marker) do
+      lines = String.split(text, "\n")
+
+      kept_lines =
+        lines
+        |> Enum.with_index(1)
+        |> Enum.flat_map(fn {line, n} ->
+          cond do
+            not String.contains?(line, @keep_marker) -> []
+            String.starts_with?(String.trim_leading(line), "#") -> [n, n + 1]
+            true -> [n]
+          end
+        end)
+        |> MapSet.new()
+
+      Enum.reject(edits, fn e ->
+        line = text |> binary_part(0, e.start) |> String.split("\n") |> length()
+        MapSet.member?(kept_lines, line)
+      end)
+    else
+      edits
     end
   end
 

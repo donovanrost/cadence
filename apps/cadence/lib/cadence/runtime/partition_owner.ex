@@ -9,6 +9,7 @@ defmodule Cadence.Runtime.PartitionOwner do
   require Logger
 
   alias Cadence.Boundary.Ids
+  alias Cadence.ExtensionCatalog
   alias Cadence.Runtime.AdmittedFraming
   alias Cadence.Runtime.Cluster
   alias Cadence.Runtime.PartitionOwner.SemanticSnapshots
@@ -46,19 +47,10 @@ defmodule Cadence.Runtime.PartitionOwner do
     TimerService
   }
 
-  alias Cadence.SemanticRuntime
+  alias Cadence.Semantics
 
-  alias Cadence.SemanticRuntime.{
-    AlarmRules,
-    Carry,
-    PlanDecoder,
-    PlanIndex,
-    Result,
-    Scope,
-    State,
-    Store,
-    Update
-  }
+  alias Cadence.SemanticRuntime.{AlarmRules, Carry, Store}
+  alias Cadence.Semantics.{PlanDecoder, PlanSource, Result, Scope, State, Update}
 
   alias Cadence.Platform.ReplayId
 
@@ -86,7 +78,7 @@ defmodule Cadence.Runtime.PartitionOwner do
           dispatch_cache: DispatchCache.t(),
           packet_definition_cache: GenServer.server(),
           monitoring_plan_cache: GenServer.server(),
-          plan_index: PlanIndex.t(),
+          plan_index: PlanSource.t(),
           binding_set: BindingSet.t(),
           runtime_binding_set: BindingSet.t(),
           managed_application_states: %{required(binary()) => term()},
@@ -843,7 +835,7 @@ defmodule Cadence.Runtime.PartitionOwner do
     plan = state.plan_index
     annotated_outputs = Enum.map(outputs, &annotate_semantic_basis(&1, activation))
 
-    if PlanIndex.empty?(plan) do
+    if PlanSource.empty?(plan) do
       {:ok, annotated_outputs, %Result{}, state}
     else
       # A replay after recovery applies only the frames the snapshot does not already include.
@@ -874,7 +866,7 @@ defmodule Cadence.Runtime.PartitionOwner do
     do: {:ok, %Result{}, state.semantic_state}
 
   defp evaluate_semantic_updates(state, updates, plan),
-    do: SemanticRuntime.process(state.semantic_state, updates, plan)
+    do: Semantics.process(state.semantic_state, updates, plan)
 
   # A partition that persists semantic state takes the partition (a new ownership epoch) and loads
   # its last snapshot; the journal replays what the snapshot does not cover. `dirty?`: the state
@@ -883,7 +875,7 @@ defmodule Cadence.Runtime.PartitionOwner do
     do: {:ok, no_semantic_state()}
 
   defp recover_semantic_runtime(true, activation, partition_key) do
-    plan = PlanDecoder.decode(activation.runtime_plans)
+    plan = PlanDecoder.decode(activation.runtime_plans, ExtensionCatalog.registered_algorithms())
 
     if plan.algorithms == [] and plan.monitoring == [] do
       {:ok, no_semantic_state()}
@@ -919,7 +911,7 @@ defmodule Cadence.Runtime.PartitionOwner do
   end
 
   defp no_semantic_state,
-    do: %{state: SemanticRuntime.new(), writer: nil, resume: %{}, dirty?: false}
+    do: %{state: Semantics.new(), writer: nil, resume: %{}, dirty?: false}
 
   defp annotate_semantic_basis(%Sample{} = sample, activation) do
     telemetry_plan = Map.get(activation.runtime_plans, :telemetry)
@@ -1114,7 +1106,7 @@ defmodule Cadence.Runtime.PartitionOwner do
   defp evaluate_semantic_timer_scopes(scopes, entry, plan, state, result) do
     Enum.reduce_while(scopes, {:ok, result, state.semantic_state}, fn scope,
                                                                       {:ok, acc, semantic_state} ->
-      case SemanticRuntime.timer(semantic_state, scope, entry.algorithm_id, entry.due_at, plan) do
+      case Semantics.timer(semantic_state, scope, entry.algorithm_id, entry.due_at, plan) do
         {:ok, result, next_state} ->
           {:cont, {:ok, merge_semantic_results(acc, result), next_state}}
 
@@ -1914,7 +1906,7 @@ defmodule Cadence.Runtime.PartitionOwner do
 
   defp build_semantic_timers(activation, timer_service, cursors) do
     activation.runtime_plans
-    |> PlanDecoder.decode()
+    |> PlanDecoder.decode(ExtensionCatalog.registered_algorithms())
     |> Map.fetch!(:algorithms)
     |> Enum.flat_map(fn algorithm ->
       algorithm.triggers

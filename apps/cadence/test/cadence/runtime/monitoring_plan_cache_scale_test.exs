@@ -10,10 +10,11 @@ defmodule Cadence.Runtime.MonitoringPlanCacheScaleTest do
   @moduletag :scale
 
   alias Cadence.Catalog.MissionModel.{Expression, RuntimePlan}
+  alias Cadence.ExtensionCatalog
   alias Cadence.MonitoringPlanFixtures
   alias Cadence.Runtime.MonitoringPlanCache
-  alias Cadence.SemanticRuntime
-  alias Cadence.SemanticRuntime.{PlanDecoder, State, Update}
+  alias Cadence.Semantics
+  alias Cadence.Semantics.{PlanDecoder, State, Update}
 
   @parameters 5_000
   @batch 20
@@ -106,11 +107,11 @@ defmodule Cadence.Runtime.MonitoringPlanCacheScaleTest do
     {:ok, index} = MonitoringPlanCache.acquire(cache, plans)
 
     old = fn n ->
-      decoded = PlanDecoder.decode(plans)
-      SemanticRuntime.process(%State{}, batch(n), decoded)
+      decoded = PlanDecoder.decode(plans, ExtensionCatalog.registered_algorithms())
+      Semantics.process(%State{}, batch(n), decoded)
     end
 
-    new = fn n -> SemanticRuntime.process(%State{}, batch(n), index) end
+    new = fn n -> Semantics.process(%State{}, batch(n), index) end
 
     # The same results either way, on every batch measured.
     for n <- 0..(@batches - 1), do: assert(old.(n) == new.(n))
@@ -174,7 +175,7 @@ defmodule Cadence.Runtime.MonitoringPlanCacheScaleTest do
 
     parameter_ids =
       plans
-      |> PlanDecoder.decode()
+      |> PlanDecoder.decode(ExtensionCatalog.registered_algorithms())
       |> Map.fetch!(:monitoring)
       |> Enum.map(& &1.parameter_id)
       |> Enum.uniq()
@@ -182,11 +183,11 @@ defmodule Cadence.Runtime.MonitoringPlanCacheScaleTest do
 
     {:ok, cache} = MonitoringPlanCache.start_link()
     {:ok, index} = MonitoringPlanCache.acquire(cache, plans)
-    listed = plans |> PlanDecoder.decode()
+    listed = plans |> PlanDecoder.decode(ExtensionCatalog.registered_algorithms())
 
     # The batches are built outside the timing.
     batches = for n <- 0..(@batches - 1), do: craft_batch(n, parameter_ids)
-    run = fn plan, updates -> SemanticRuntime.process(%State{}, updates, plan) end
+    run = fn plan, updates -> Semantics.process(%State{}, updates, plan) end
 
     for updates <- batches, do: assert(run.(index, updates) == run.(listed, updates))
 

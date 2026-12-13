@@ -14,6 +14,7 @@ defmodule Cadence.Runtime do
   alias Cadence.Runtime.RealizedContactRuntime
   alias Cadence.Runtime.RealizedContactRuntimeSpec
   alias Cadence.Runtime.RelayHandoff
+  alias Cadence.Semantics.Result
 
   @typedoc """
   What a partition owner returns for one raw evidence (`PartitionOwner.process_decoded/4`), with
@@ -36,7 +37,7 @@ defmodule Cadence.Runtime do
           required(:scid_check) => map() | nil,
           required(:dispatch_decisions) => [Cadence.ApplicationDispatch.DispatchDecision.t()],
           required(:outputs) => [term()],
-          required(:semantic_result) => Cadence.SemanticRuntime.Result.t(),
+          required(:semantic_result) => Result.t(),
           required(:effect_ordinals) => %{optional(binary()) => pos_integer()},
           required(:observation_context) => map(),
           required(:alarm_rules) => map(),

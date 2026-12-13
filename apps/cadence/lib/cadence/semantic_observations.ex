@@ -16,7 +16,8 @@ defmodule Cadence.SemanticObservations do
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.ReplayId
   alias Cadence.Platform.Repo
-  alias Cadence.SemanticRuntime.{AlarmLevel, Result}
+  alias Cadence.SemanticRuntime.AlarmLevel
+  alias Cadence.Semantics.Result
 
   alias Cadence.SemanticObservations.{
     AlarmAcknowledgementRow,

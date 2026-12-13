@@ -19,7 +19,7 @@ defmodule Cadence.SemanticRuntime.ThresholdLimits do
   the rules come from it and this compile step goes away.
   """
 
-  alias Cadence.SemanticRuntime.MonitoringEvaluator
+  alias Cadence.Semantics.MonitoringEvaluator
 
   @type limit_state :: :green | :blue | :yellow_low | :yellow_high | :red_low | :red_high
   @type normalized_state :: :red | :yellow | :green | :blue

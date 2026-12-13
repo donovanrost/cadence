@@ -77,6 +77,16 @@ defmodule Cadence.ExtensionCatalog do
           catalog_importers: non_neg_integer()
         }
 
+  @doc """
+  The allowlist of registered semantic algorithms (`:semantic_algorithm_implementations`): the
+  registry the semantics library binds plans against. It is a value, passed to `PlanDecoder` and
+  `RegisteredRegistry` by whoever decodes a plan.
+  """
+  @spec registered_algorithms() :: map()
+  def registered_algorithms do
+    Application.get_env(:cadence, :semantic_algorithm_implementations, %{})
+  end
+
   @spec available() :: [ExtensionPackage.t()]
   def available do
     packages = resolved_packages()

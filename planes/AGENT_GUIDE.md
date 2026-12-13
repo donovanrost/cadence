@@ -40,6 +40,10 @@ orchestrator's checkout.
      the format).
    - Commit the manifest, so the orchestrator can replay your moves onto a moved base.
    - Hand-edit only what the tool reports it couldn't do (alias collisions), and note those edits.
+   - The tool rewrites every string that spells an old name, and it can't see names inside encoded
+     terms. After your run, grep your diff for string literals that changed (a deliberate old
+     prefix may need `planes:keep-name`, see MOVES.md) and re-encode any `term_to_binary` golden
+     by hand.
    - New names follow ADR-025 §3: `Cadence.<Layer>.<Feature>...`. Pick a feature segment that
      reads as flight, not infrastructure.
 3. **Fix wrong-way dependencies properly.** You own the baseline entries tagged with your node ID,

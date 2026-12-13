@@ -3,6 +3,7 @@ defmodule Cadence.MissionModels.ComparisonTest do
 
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.{Declaration, Expression, Layer, Reference}
+  alias Cadence.ExtensionCatalog
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModelCatalogNaming
   alias Cadence.MissionModelFixtures
@@ -11,8 +12,8 @@ defmodule Cadence.MissionModels.ComparisonTest do
   alias Cadence.Platform.Accounts.User
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.ContentHash
-  alias Cadence.SemanticRuntime
-  alias Cadence.SemanticRuntime.{PlanDecoder, State, Update}
+  alias Cadence.Semantics
+  alias Cadence.Semantics.{PlanDecoder, State, Update}
 
   test "a high-risk comparison requires and replays an approved qualification corpus" do
     organization_id = "org-mission-model-comparison"
@@ -166,7 +167,11 @@ defmodule Cadence.MissionModels.ComparisonTest do
 
   defp semantic_result_hash(plans, updates) do
     assert {:ok, result, %State{}} =
-             SemanticRuntime.process(%State{}, updates, PlanDecoder.decode(plans))
+             Semantics.process(
+               %State{},
+               updates,
+               PlanDecoder.decode(plans, ExtensionCatalog.registered_algorithms())
+             )
 
     ContentHash.term_sha256(%{
       updates:

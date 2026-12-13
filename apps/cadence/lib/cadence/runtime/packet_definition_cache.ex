@@ -12,7 +12,8 @@ defmodule Cadence.Runtime.PacketDefinitionCache do
 
   use GenServer
 
-  alias Cadence.Runtime.{MissionModelPlanDecoder, ProcessNamespace}
+  alias Cadence.Runtime.ProcessNamespace
+  alias Cadence.Semantics.MissionModelPlanDecoder
 
   @type table :: :ets.table()
 

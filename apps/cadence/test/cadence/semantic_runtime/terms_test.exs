@@ -5,19 +5,22 @@ defmodule Cadence.SemanticRuntime.TermsTest do
 
   # Built at runtime so this test module doesn't create the atom by mentioning it.
   @field_name "semantic_runtime_probe_" <> "field_q7x"
+  # planes:keep-name (a probe in the app's semantic runtime namespace)
   @module_name "Elixir.Cadence.SemanticRuntime." <> "TestProbe"
 
   # Runs in a fresh peer VM: any earlier test in this VM that reaches Terms.decode's fallback
-  # loads every Cadence.SemanticRuntime module (TestProbe included), and atoms are never freed,
+  # loads every semantic runtime module (TestProbe included), and atoms are never freed,
   # so "not yet loaded" can only be guaranteed in a VM nothing else has run in.
   test "a commit holding a not-yet-loaded semantic runtime struct decodes after loading it" do
     peer = start_fresh_peer()
     module = String.to_atom(@module_name)
     commit = probe_commit()
 
-    # Load only the :cadence application spec (Terms reads its module list); no module loads.
+    # Load only the application specs (Terms reads their module lists); no module loads.
     assert :ok = :peer.call(peer, :application, :load, [:cadence])
+    assert :ok = :peer.call(peer, :application, :load, [:cadence_semantics])
     refute :peer.call(peer, :code, :is_loaded, [module])
+    refute :peer.call(peer, :code, :is_loaded, [Cadence.Semantics.Scope])
 
     assert_raise ArgumentError, fn ->
       :peer.call(peer, :erlang, :binary_to_existing_atom, [@field_name, :utf8])
@@ -31,6 +34,8 @@ defmodule Cadence.SemanticRuntime.TermsTest do
     assert {:ok, %{__struct__: ^module} = probe} = :peer.call(peer, Terms, :decode, [commit])
     assert Map.fetch!(probe, String.to_existing_atom(@field_name)) == 42
     assert {:file, _path} = :peer.call(peer, :code, :is_loaded, [module])
+    # the library's own structs (application :cadence_semantics) load too
+    assert {:file, _path} = :peer.call(peer, :code, :is_loaded, [Cadence.Semantics.Scope])
   end
 
   test "an atom no semantic runtime module defines still fails closed" do
@@ -39,7 +44,7 @@ defmodule Cadence.SemanticRuntime.TermsTest do
   end
 
   test "terms round-trip" do
-    term = %Cadence.SemanticRuntime.Result{}
+    term = %Cadence.Semantics.Result{}
     assert {:ok, ^term} = term |> Terms.encode() |> Terms.decode()
   end
 

@@ -13,12 +13,14 @@ defmodule Cadence.Configuration.CatalogGenerationMonitoringTest do
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Configuration
   alias Cadence.Control.MissionRuntime, as: ControlMissionRuntime
+  alias Cadence.ExtensionCatalog
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
   alias Cadence.Platform.Missions
-  alias Cadence.Runtime.{MissionCoordinator, MissionModelPlanDecoder}
-  alias Cadence.SemanticRuntime
-  alias Cadence.SemanticRuntime.{PlanDecoder, State, Update}
+  alias Cadence.Runtime.MissionCoordinator
+  alias Cadence.Semantics
+  alias Cadence.Semantics.MissionModelPlanDecoder
+  alias Cadence.Semantics.{PlanDecoder, State, Update}
   alias Cadence.Telemetry.PacketDefinition
 
   # HEALTH.mode carries catalog limits; 50 is past red_high.
@@ -113,7 +115,11 @@ defmodule Cadence.Configuration.CatalogGenerationMonitoringTest do
       })
 
     assert {:ok, result, %State{}} =
-             SemanticRuntime.process(%State{}, [update], PlanDecoder.decode(spec.runtime_plans))
+             Semantics.process(
+               %State{},
+               [update],
+               PlanDecoder.decode(spec.runtime_plans, ExtensionCatalog.registered_algorithms())
+             )
 
     assert [%{parameter_id: parameter_id, effective_state: :critical, transition: transition}] =
              Enum.filter(result.monitoring_results, & &1.transition)
@@ -125,7 +131,11 @@ defmodule Cadence.Configuration.CatalogGenerationMonitoringTest do
     at_red = %{update | update_id: update.update_id <> "-at", value: 20, raw_value: 20}
 
     assert {:ok, at_result, %State{}} =
-             SemanticRuntime.process(%State{}, [at_red], PlanDecoder.decode(spec.runtime_plans))
+             Semantics.process(
+               %State{},
+               [at_red],
+               PlanDecoder.decode(spec.runtime_plans, ExtensionCatalog.registered_algorithms())
+             )
 
     assert [%{evaluated_state: :warning}] = at_result.monitoring_results
   end

@@ -15,7 +15,7 @@ defmodule Cadence.Protocol.OriginTest do
   alias Cadence.Protocol.RecordArchive.FileSystem
   alias Cadence.Protocol.RecordArchive.FileSystem.Index
   alias Cadence.Runtime.PartitionOwner.DerivedSamples
-  alias Cadence.SemanticRuntime.Update
+  alias Cadence.Semantics.Update
   alias Cadence.Telemetry.{FieldDefinition, PacketDefinition}
   alias Cadence.Telemetry.Handlers.DefinitionBoundTelemetryHandler, as: Handler
   alias Cadence.Telemetry.Storage.{ObservationEnvelope, WriteContext}

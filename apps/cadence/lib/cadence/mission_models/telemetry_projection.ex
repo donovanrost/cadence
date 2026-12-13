@@ -10,7 +10,7 @@ defmodule Cadence.MissionModels.TelemetryProjection do
   alias Cadence.Catalog.Revision, as: CatalogRevision
   alias Cadence.Governance
   alias Cadence.MissionModels
-  alias Cadence.Runtime.MissionModelPlanDecoder
+  alias Cadence.Semantics.MissionModelPlanDecoder
   alias Cadence.Telemetry.PacketDefinition
 
   @type t :: %{

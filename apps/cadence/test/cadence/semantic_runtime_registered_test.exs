@@ -1,7 +1,7 @@
 defmodule Cadence.SemanticRuntimeRegisteredTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.SemanticRuntime.{AlgorithmPlan, RegisteredRegistry, State, Update}
+  alias Cadence.Semantics.{AlgorithmPlan, RegisteredRegistry, State, Update}
 
   test "executes only an allowlisted registered implementation" do
     implementation =
@@ -41,7 +41,7 @@ defmodule Cadence.SemanticRuntimeRegisteredTest do
       })
 
     assert {:ok, result, state} =
-             Cadence.SemanticRuntime.process(%State{}, [update], %{
+             Cadence.Semantics.process(%State{}, [update], %{
                algorithms: [algorithm],
                monitoring: []
              })

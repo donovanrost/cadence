@@ -5,9 +5,9 @@ defmodule Cadence.Governance.GovernedDerivedTelemetryDefinitionRow do
 
   import Ecto.Changeset
 
-  alias Cadence.DerivedTelemetry.Definition
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Semantics.Derived.Definition
 
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 

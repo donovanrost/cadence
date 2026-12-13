@@ -9,13 +9,14 @@ defmodule Cadence.Control.MissionRuntimeReconcilerTest do
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.Control.{MissionModelPromotion, MissionRuntimeReconciler, MissionRuntimeStatus}
+  alias Cadence.ExtensionCatalog
   alias Cadence.MissionModels
   alias Cadence.Platform.{ContentHash, ScopedReadUpdates}
   alias Cadence.Runtime
   alias Cadence.Runtime.{MissionRuntimeSpec, Missions}
   alias Cadence.SemanticObservations
   alias Cadence.SemanticObservations.LatestAlarmStateRow
-  alias Cadence.SemanticRuntime.RegisteredRegistry
+  alias Cadence.Semantics.RegisteredRegistry
   alias Cadence.TestSupport.BindingFleet
 
   setup do
@@ -407,7 +408,10 @@ defmodule Cadence.Control.MissionRuntimeReconcilerTest do
 
   defp registered_algorithm do
     implementation =
-      RegisteredRegistry.bind(%{kind: :registered, key: "test.triple", version: "1"})
+      RegisteredRegistry.bind(
+        %{kind: :registered, key: "test.triple", version: "1"},
+        ExtensionCatalog.registered_algorithms()
+      )
 
     %{
       kind: :algorithm,

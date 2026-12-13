@@ -135,3 +135,12 @@ conventional path (not moved), files not moved for lack of a conventional path.
 `move.exs` on an already-applied manifest changes nothing and exits 0. After a merge conflict,
 check out the node's base on the new integration head, run the node's manifest again, then
 re-apply the node's non-move commits.
+
+## Keeping a line as it is
+
+A line containing `planes:keep-name`, or the line directly under a comment that contains it, is
+never rewritten. Use it for a deliberate old-prefix string, such as the
+`"Elixir.Cadence.SemanticRuntime."` filter in `Cadence.SemanticRuntime.Terms`, which a replay
+would otherwise rewrite (found replaying L2b's manifest onto the L2c/L2d merge, 2026-12-13).
+The tool also cannot rewrite module names inside encoded terms (`:erlang.term_to_binary`
+goldens): re-encode those by hand.

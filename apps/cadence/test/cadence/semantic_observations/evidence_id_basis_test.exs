@@ -19,9 +19,9 @@ defmodule Cadence.SemanticObservations.EvidenceIdBasisTest do
   alias Cadence.Boundary.ContentBasis
   alias Cadence.SemanticObservations
   alias Cadence.SemanticObservations.{AlarmTransitionRow, MonitoringEvaluationRow}
-  alias Cadence.SemanticRuntime
+  alias Cadence.Semantics
 
-  alias Cadence.SemanticRuntime.{
+  alias Cadence.Semantics.{
     AlgorithmPlan,
     IdBasis,
     MonitoringResult,
@@ -142,7 +142,7 @@ defmodule Cadence.SemanticObservations.EvidenceIdBasisTest do
     end
 
     test "a struct, a tuple or a pid has no canonical form, and says so" do
-      assert {:error, {:unsupported_value, "Cadence.SemanticRuntime.Update"}} =
+      assert {:error, {:unsupported_value, "Cadence.Semantics.Update"}} =
                IdBasis.value(%Update{
                  update_id: "u",
                  parameter_id: "p",
@@ -275,7 +275,7 @@ defmodule Cadence.SemanticObservations.EvidenceIdBasisTest do
     plan = %{algorithms: [passthrough(value)], monitoring: []}
 
     {:ok, result, _state} =
-      SemanticRuntime.process(%State{}, [input_update("parameter:in", 1, @at)], plan)
+      Semantics.process(%State{}, [input_update("parameter:in", 1, @at)], plan)
 
     %Update{update_id: id} =
       Enum.find(result.parameter_updates, &(&1.parameter_id == "parameter:out"))
@@ -320,7 +320,7 @@ defmodule Cadence.SemanticObservations.EvidenceIdBasisTest do
 
     plan = %{algorithms: [algorithm], monitoring: []}
 
-    case SemanticRuntime.process(%State{}, [input_update("parameter:in", 1, @at)], plan) do
+    case Semantics.process(%State{}, [input_update("parameter:in", 1, @at)], plan) do
       {:error, reason} -> {:error, reason}
       {:ok, _result, _state} -> :ok
     end

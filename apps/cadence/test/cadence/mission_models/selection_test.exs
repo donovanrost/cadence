@@ -7,9 +7,10 @@ defmodule Cadence.MissionModels.SelectionTest do
 
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.CompositionFixtures
+  alias Cadence.ExtensionCatalog
   alias Cadence.MissionModels
   alias Cadence.MissionModels.{Compositions, RevisionRow, Selection}
-  alias Cadence.Runtime.MissionModelPlanDecoder
+  alias Cadence.Semantics.MissionModelPlanDecoder
 
   setup do
     org = "org-selection-#{System.unique_integer([:positive])}"
@@ -148,7 +149,9 @@ defmodule Cadence.MissionModels.SelectionTest do
                "it, or take it off Selection's runnable list"
 
       assert {:ok, plans} = MissionModels.fetch_runtime_plans(c.org, c.mid, id)
-      assert :ok = MissionModelPlanDecoder.validate(plans)
+
+      assert :ok =
+               MissionModelPlanDecoder.validate(plans, ExtensionCatalog.registered_algorithms())
     end
   end
 end

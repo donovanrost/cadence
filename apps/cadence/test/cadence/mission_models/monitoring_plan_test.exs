@@ -1,7 +1,7 @@
 defmodule Cadence.MissionModels.MonitoringPlanTest do
   @moduledoc """
   ADR-020 P3 (#451), the 12-01 interface for telemetry's T1/T2: `MissionModels.fetch_runtime_plans/3`
-  serves a compiled monitoring plan whose entries decode into `SemanticRuntime.MonitoringPlan`
+  serves a compiled monitoring plan whose entries decode into `Semantics.MonitoringPlan`
   with `rule_id`, `rule_digest`, `origin`, `declaration_id`, `scope` and `spacecraft_id`. The
   revision is compiled through the real compiler from an import and an authored layer (the
   mission's edits); the monitoring lane that will write authored layers comes next.
@@ -9,8 +9,9 @@ defmodule Cadence.MissionModels.MonitoringPlanTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Catalog.MissionModel.{Declaration, Layer}
+  alias Cadence.ExtensionCatalog
   alias Cadence.MissionModels
-  alias Cadence.SemanticRuntime.{MonitoringPlan, PlanDecoder}
+  alias Cadence.Semantics.{MonitoringPlan, PlanDecoder}
 
   @org "org-monitoring-plan"
   @temperature "/parameters/temperature"
@@ -65,7 +66,9 @@ defmodule Cadence.MissionModels.MonitoringPlanTest do
     assert stored.target_contract_version == "2"
     assert stored.status == :ready
 
-    %{monitoring: plans} = PlanDecoder.decode(%{monitoring: stored})
+    %{monitoring: plans} =
+      PlanDecoder.decode(%{monitoring: stored}, ExtensionCatalog.registered_algorithms())
+
     [mission_plan] = Enum.filter(plans, &(&1.scope == :mission))
     [craft_plan] = Enum.filter(plans, &(&1.scope == :spacecraft))
 
@@ -87,7 +90,9 @@ defmodule Cadence.MissionModels.MonitoringPlanTest do
     {:ok, %{monitoring: stored}} =
       MissionModels.fetch_runtime_plans(@org, mission, result.revision.revision_id)
 
-    %{monitoring: [plan]} = PlanDecoder.decode(%{monitoring: stored})
+    %{monitoring: [plan]} =
+      PlanDecoder.decode(%{monitoring: stored}, ExtensionCatalog.registered_algorithms())
+
     assert %MonitoringPlan{origin: :catalog, scope: :mission, spacecraft_id: nil} = plan
   end
 

@@ -161,3 +161,20 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 ## DEC-ORCH-9: EffectiveInterval goes to B0 (orchestrator, 2026-12-13)
 - L2d found it is one layer's read model (Reads.OperationalIntervals and the dashboards source registry), not a shared value type. B0 re-homes it from `Platform.OperationalEvents.Contracts` into Reads or the dashboards feature.
 - Planes calling `ExtensionCatalog.adapter_policy()` directly (DEC-L2d-1) is accepted for now. Z1 reviews composition references from planes.
+## DEC-L2b-1: All 18 rows stay in `cadence_semantics` (L2b)
+- Context: `verify_homes.exs` (NODE=L2b) on the post-L2a tree. Five rows show one application layer plus library referrers: `Derived.ExpressionEvaluator` (data), `Derived.ExpressionParser` (management), `ExpressionEvaluator`, `IdBasis`, `MonitoringResult` (only library files).
+- Choice: no re-homing. Those referrers are the package's own modules, which data, management, control and reads all reach (`Semantics`, `PlanDecoder`, `State`, `Result` have two to five layers); splitting the evaluator and parser from the package would re-create a wrong-way edge.
+- Consequence: none for downstream nodes.
+
+## DEC-L2b-2: `PlanIndex` split, `PlanSource` protocol; the ETS form is `Cadence.Data.Semantics.CachedPlan` (L2b)
+- Choice: the library owns `Cadence.Semantics.PlanSource` (`monitoring_for/3`, `algorithms_for_input/2`, `algorithms_with_id/2`, `empty?/1`, no default arguments) and `Cadence.Semantics.PlanIndex` (map form, `from_plan/1`, `wrap/1`, `by_input/1`). `Semantics.process/3` and `timer` accept a plan map or any struct. Data's node-cache form is `Cadence.Data.Semantics.CachedPlan` in `apps/cadence/lib/cadence/data/semantics/` (already the name D1 gives it, so D1 has nothing to move). The MAP row `SemanticRuntime.PlanIndex` is gone.
+- Consequence: callers write `PlanSource.monitoring_for(source, parameter_id, spacecraft_id_or_nil)`. D1 should benchmark `monitoring_for/3` once (consolidated protocol dispatch).
+
+## DEC-L2b-3: The registered-algorithm registry is a required argument (L2b)
+- Choice: `RegisteredRegistry.configured/0` is deleted. `RegisteredRegistry.bind/2`, `PlanDecoder.decode/2`, `validate/2`, `registered_execution_basis/2`, `registered_execution_basis_current?/2` and `MissionModelPlanDecoder.validate/2` take the registry. `Cadence.ExtensionCatalog.registered_algorithms/0` reads `:semantic_algorithm_implementations` (DEC-ORCH-6.4); callers pass it, or the `registry` they already held (`MonitoringPlanCache`).
+- Consequence: tests that set the app env keep working because they pass `ExtensionCatalog.registered_algorithms()`.
+
+## DEC-L2b-4: `Terms` loads the library's application and its own prefix (L2b)
+- Context: the move tool rewrote the string prefix `Elixir.Cadence.SemanticRuntime.` in `Terms` and in two dev scripts to the new name, which names no module in `:cadence`.
+- Choice: `Terms.load_semantic_modules/0` loads every module of `:cadence_semantics` plus the `:cadence` modules under `Cadence.SemanticRuntime.`. The dev scripts call it instead of repeating the filter. `terms_test` also asserts a library struct module loads in a fresh VM.
+- Consequence: persisted snapshots carry the new struct names; `dev/stack reset` as already required. The pinned golden term in `alarm_rules_test` was re-encoded with the new struct names (same fields and values).

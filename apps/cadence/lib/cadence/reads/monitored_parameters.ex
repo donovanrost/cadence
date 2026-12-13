@@ -15,7 +15,7 @@ defmodule Cadence.Reads.MonitoredParameters do
   """
 
   alias Cadence.Reads.{RevisionPlans, RevisionsInUse}
-  alias Cadence.SemanticRuntime.MonitoringPlan
+  alias Cadence.Semantics.MonitoringPlan
 
   @typedoc "`mission`: monitored on every craft; `craft`: per spacecraft, what its own entries add (`on`) or turn off (`off`)."
   @type summary :: %{

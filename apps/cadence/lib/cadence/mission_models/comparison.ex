@@ -4,14 +4,15 @@ defmodule Cadence.MissionModels.Comparison do
   import Ecto.Query
 
   alias Cadence.Catalog.MissionModel.{Declaration, Revision, RuntimePlan}
+  alias Cadence.ExtensionCatalog
   alias Cadence.MissionModels
   alias Cadence.MissionModels.{ComparisonReportRow, QualificationCaseRow}
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo
-  alias Cadence.SemanticRuntime
-  alias Cadence.SemanticRuntime.{PlanDecoder, Result, State, Update}
+  alias Cadence.Semantics
+  alias Cadence.Semantics.{PlanDecoder, Result, State, Update}
 
   @high_risk_kinds [
     :container,
@@ -311,9 +312,13 @@ defmodule Cadence.MissionModels.Comparison do
   defp expected_hash(_row, baseline_plans, updates), do: execute(baseline_plans, updates)
 
   defp execute(plans, updates) do
-    with :ok <- PlanDecoder.validate(plans),
+    with :ok <- PlanDecoder.validate(plans, ExtensionCatalog.registered_algorithms()),
          {:ok, %Result{} = result, _state} <-
-           SemanticRuntime.process(%State{}, updates, PlanDecoder.decode(plans)) do
+           Semantics.process(
+             %State{},
+             updates,
+             PlanDecoder.decode(plans, ExtensionCatalog.registered_algorithms())
+           ) do
       {:ok, semantic_result_sha256(result)}
     end
   end

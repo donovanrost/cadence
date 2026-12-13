@@ -9,18 +9,13 @@ defmodule Cadence.SemanticRuntime.EffectivePoliciesTest do
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.ExtensionCatalog
   alias Cadence.MonitoringPlanFixtures, as: Fixtures
   alias Cadence.Runtime.{MonitoringPlanCache, ProcessNamespace}
-  alias Cadence.SemanticRuntime
+  alias Cadence.Semantics
 
-  alias Cadence.SemanticRuntime.{
-    AlarmRules,
-    MonitoringPlan,
-    PlanDecoder,
-    PlanIndex,
-    State,
-    Update
-  }
+  alias Cadence.SemanticRuntime.AlarmRules
+  alias Cadence.Semantics.{MonitoringPlan, PlanDecoder, PlanIndex, PlanSource, State, Update}
 
   @org "org-effective-policies"
   @parameter "/parameters/temperature"
@@ -35,7 +30,7 @@ defmodule Cadence.SemanticRuntime.EffectivePoliciesTest do
   # {entries of the parameter as decoded, the parameter's id}
   defp compile(mission, catalog, authored \\ []) do
     plans = Fixtures.compile!(@org, mission, catalog, authored)
-    entries = PlanDecoder.decode(plans).monitoring
+    entries = PlanDecoder.decode(plans, ExtensionCatalog.registered_algorithms()).monitoring
     {plans, entries, hd(entries).parameter_id}
   end
 
@@ -165,7 +160,7 @@ defmodule Cadence.SemanticRuntime.EffectivePoliciesTest do
     end
 
     defp run(plan, updates, state \\ %State{}) do
-      {:ok, result, next} = SemanticRuntime.process(state, updates, plan)
+      {:ok, result, next} = Semantics.process(state, updates, plan)
       {result, next}
     end
 
@@ -190,7 +185,9 @@ defmodule Cadence.SemanticRuntime.EffectivePoliciesTest do
         {"u3-sc-2", {:normal, :critical}}
       ]
 
-      from_map = plans |> PlanDecoder.decode() |> run(updates)
+      from_map =
+        plans |> PlanDecoder.decode(ExtensionCatalog.registered_algorithms()) |> run(updates)
+
       {:ok, index} = MonitoringPlanCache.acquire(c.cache, plans)
       from_cache = run(index, updates)
 
@@ -214,10 +211,10 @@ defmodule Cadence.SemanticRuntime.EffectivePoliciesTest do
       assert {index.plan_id, :monitoring, p, "sc-1"} in keys
       assert {index.plan_id, :monitoring, p, "sc-2"} in keys
 
-      assert [{:spacecraft, "sc-1", 11}] = index |> PlanIndex.monitoring_for(p, "sc-1") |> seen()
-      assert [{:spacecraft, "sc-2", 12}] = index |> PlanIndex.monitoring_for(p, "sc-2") |> seen()
-      assert [{:mission, nil, 10}] = index |> PlanIndex.monitoring_for(p, "sc-9") |> seen()
-      assert [{:mission, nil, 10}] = index |> PlanIndex.monitoring_for(p) |> seen()
+      assert [{:spacecraft, "sc-1", 11}] = index |> PlanSource.monitoring_for(p, "sc-1") |> seen()
+      assert [{:spacecraft, "sc-2", 12}] = index |> PlanSource.monitoring_for(p, "sc-2") |> seen()
+      assert [{:mission, nil, 10}] = index |> PlanSource.monitoring_for(p, "sc-9") |> seen()
+      assert [{:mission, nil, 10}] = index |> PlanSource.monitoring_for(p, nil) |> seen()
     end
 
     test "the alarm names the policy by its rule_id, the craft's override included", c do
@@ -226,7 +223,7 @@ defmodule Cadence.SemanticRuntime.EffectivePoliciesTest do
 
       {result, _state} =
         plans
-        |> PlanDecoder.decode()
+        |> PlanDecoder.decode(ExtensionCatalog.registered_algorithms())
         |> run([update(p, 1, "sc-1", 50), update(p, 3, "sc-2", 500)])
 
       matched = AlarmRules.for_result(plans, result)
@@ -236,7 +233,11 @@ defmodule Cadence.SemanticRuntime.EffectivePoliciesTest do
       assert %{{^policy_id, "u3-sc-2"} => %{id: ^rule_id}} = matched
 
       # The partition's own index gives the same names.
-      index = plans |> PlanDecoder.decode() |> PlanIndex.from_plan()
+      index =
+        plans
+        |> PlanDecoder.decode(ExtensionCatalog.registered_algorithms())
+        |> PlanIndex.from_plan()
+
       assert AlarmRules.for_result(index, result) == matched
     end
 
@@ -250,12 +251,20 @@ defmodule Cadence.SemanticRuntime.EffectivePoliciesTest do
           {:replace, "limit", above: 100, conformance: 2}
         ])
 
-      {_r1, state} = run(PlanDecoder.decode(v1), [update(p, 1, "sc-1", 50)])
+      {_r1, state} =
+        run(PlanDecoder.decode(v1, ExtensionCatalog.registered_algorithms()), [
+          update(p, 1, "sc-1", 50)
+        ])
 
       assert state.monitoring_state |> Map.values() |> hd() |> Map.fetch!(:effective_state) ==
                :critical
 
-      {r2, _state2} = run(PlanDecoder.decode(v2), [update(p, 2, "sc-1", 50)], state)
+      {r2, _state2} =
+        run(
+          PlanDecoder.decode(v2, ExtensionCatalog.registered_algorithms()),
+          [update(p, 2, "sc-1", 50)],
+          state
+        )
 
       assert [mon] = r2.monitoring_results
       assert mon.effective_state == :critical
@@ -276,8 +285,17 @@ defmodule Cadence.SemanticRuntime.EffectivePoliciesTest do
           {:override, "limit", "limit_sc_1", ["sc-1"], above: 100, conformance: 2}
         ])
 
-      {_r, state} = run(PlanDecoder.decode(mission_only), [update(p, 1, "sc-1", 50)])
-      {result, _state} = run(PlanDecoder.decode(with_override), [update(p, 2, "sc-1", 50)], state)
+      {_r, state} =
+        run(PlanDecoder.decode(mission_only, ExtensionCatalog.registered_algorithms()), [
+          update(p, 1, "sc-1", 50)
+        ])
+
+      {result, _state} =
+        run(
+          PlanDecoder.decode(with_override, ExtensionCatalog.registered_algorithms()),
+          [update(p, 2, "sc-1", 50)],
+          state
+        )
 
       # Same policy_id: the state continued (still critical, one conformance counted under the new
       # threshold), the digest changed, so the evaluator said so.
