@@ -174,7 +174,7 @@ defmodule Cadence.Data.Runtime.IngressArchiveConsumer do
   @spec configured_policy() :: policy()
   def configured_policy do
     policy(
-      Application.get_env(:cadence, :ingress_archive_consumer, []),
+      Application.get_env(:cadence_data, :ingress_archive_consumer, []),
       IngressArchive.configured_policy()
     )
   end

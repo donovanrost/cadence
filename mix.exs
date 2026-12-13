@@ -4,12 +4,15 @@ defmodule CadenceWorkspace.MixProject do
   # ADR-025 section 2, in dependency order. The layers that are their own app run their whole suite
   # (boot check included) with `mix test` in that app; the others still run inside `:cadence`,
   # layer by layer, with their no-start boot suites (`@plane_layers`). Each extraction node moves
-  # its layer from the second list to the first.
-  @app_layers [:platform]
-  @plane_layers [:management, :data, :control, :reads]
+  # its layer from the second list to the first. An extracted layer may still keep a few no-start
+  # tests of its own (`plane_test/<layer>` in its app): `@no_start_layers`.
+  @app_layers [:platform, :data]
+  @plane_layers [:management, :control, :reads]
+  @no_start_layers [:data, :management, :control, :reads]
 
   @child_apps [
     :cadence_platform,
+    :cadence_data,
     :cadence,
     :cadence_boundary,
     :cadence_semantics,
@@ -148,7 +151,14 @@ defmodule CadenceWorkspace.MixProject do
   defp run_platform_tests(args), do: run_app_tests(:platform, args)
   defp run_management_tests(args), do: run_layer_tests(:management, args)
   defp run_control_tests(args), do: run_layer_tests(:control, args)
-  defp run_data_tests(args), do: run_layer_tests(:data, args)
+
+  # The Data app's own suite (its boot check included), then its tests that need the application
+  # down (`plane_test/data` and five runtime tests, run with `--no-start`).
+  defp run_data_tests(args) do
+    run_app_tests(:data, args)
+    run_plane_test(:data, args)
+  end
+
   defp run_reads_tests(args), do: run_layer_tests(:reads, args)
 
   defp run_root_tests(args) do
@@ -173,7 +183,7 @@ defmodule CadenceWorkspace.MixProject do
   # The boot-isolation suites of every layer, with the application not started.
   defp run_plane_tests(args) do
     Enum.each(@app_layers, &run_app_tests(&1, ["test/cadence/#{&1}/boot_test.exs" | args]))
-    Enum.each(@plane_layers, &run_plane_test(&1, args))
+    Enum.each(@no_start_layers, &run_plane_test(&1, args))
   end
 
   defp run_plane_test(layer, args) do
@@ -190,11 +200,15 @@ defmodule CadenceWorkspace.MixProject do
     env = [{"CADENCE_TEST_PLANE", Atom.to_string(plane)} | Keyword.get(opts, :env, [])]
 
     opts
-    |> Keyword.put(:projects, [:cadence])
+    |> Keyword.put(:projects, [plane_test_project(plane)])
     |> Keyword.put(:env, env)
     |> Keyword.put(:task_args, task_args)
     |> with_test_env()
   end
+
+  # A plane's no-start tests live in the app that owns the layer, or still in `:cadence`.
+  defp plane_test_project(plane) when plane in @app_layers, do: :"cadence_#{plane}"
+  defp plane_test_project(_plane), do: :cadence
 
   defp with_test_env(opts) do
     Keyword.update(opts, :env, [{"MIX_ENV", "test"}], &[{"MIX_ENV", "test"} | &1])
@@ -284,6 +298,7 @@ defmodule CadenceWorkspace.MixProject do
   end
 
   defp child_path(:cadence_platform), do: "apps/cadence_platform"
+  defp child_path(:cadence_data), do: "apps/cadence_data"
   defp child_path(:cadence), do: "apps/cadence"
   defp child_path(:cadence_catalog), do: "packages/cadence_catalog"
   defp child_path(:cadence_boundary), do: "packages/cadence_boundary"

@@ -29,9 +29,9 @@ defmodule Cadence.Data.Runtime.RelayLivenessTest do
   @stream "relay-liveness-stream"
 
   setup do
-    previous = Application.get_env(:cadence, :relay_handoff)
+    previous = Application.get_env(:cadence_data, :relay_handoff)
 
-    Application.put_env(:cadence, :relay_handoff,
+    Application.put_env(:cadence_data, :relay_handoff,
       attempt_timeout_ms: 150,
       window_ms: 500,
       backoff_initial_ms: 50,
@@ -39,7 +39,7 @@ defmodule Cadence.Data.Runtime.RelayLivenessTest do
       cooldown_ms: 700
     )
 
-    on_exit(fn -> Application.put_env(:cadence, :relay_handoff, previous) end)
+    on_exit(fn -> Application.put_env(:cadence_data, :relay_handoff, previous) end)
     Mission.setup!()
   end
 

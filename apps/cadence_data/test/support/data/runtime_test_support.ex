@@ -23,7 +23,7 @@ defmodule Cadence.RuntimeTestSupport do
   end
 
   defp telemetry_current_value_store_module do
-    :cadence
+    :cadence_data
     |> Application.get_env(:telemetry_current_value_store, [])
     |> Keyword.get(:module)
   end

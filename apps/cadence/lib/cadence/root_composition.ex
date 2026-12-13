@@ -21,11 +21,12 @@ defmodule Cadence.RootComposition do
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Reads.Composition, as: ReadsComposition
 
+  # Each layer's own key, in dependency order: an extracted layer's under its own application.
   @layer_job_handler_keys [
-    :management_job_handlers,
-    :data_job_handlers,
-    :control_job_handlers,
-    :reads_job_handlers
+    {:cadence, :management_job_handlers},
+    {:cadence_data, :job_handlers},
+    {:cadence, :control_job_handlers},
+    {:cadence, :reads_job_handlers}
   ]
 
   @enforce_keys [:platform, :data, :control, :reads]
@@ -53,14 +54,14 @@ defmodule Cadence.RootComposition do
 
   @doc """
   The durable job handlers of the node, by job type. Each layer declares its own under its own key
-  (`:management_job_handlers`, `:data_job_handlers`, `:control_job_handlers`,
+  (`:management_job_handlers`, `config :cadence_data, :job_handlers`, `:control_job_handlers`,
   `:reads_job_handlers`); they are merged in dependency order. `Cadence.Platform.Jobs.Runner`
   routes by this map.
   """
   @spec job_handlers() :: %{optional(atom()) => JobRunner.handler()}
   def job_handlers do
-    Enum.reduce(@layer_job_handler_keys, %{}, fn key, handlers ->
-      Map.merge(handlers, Application.get_env(:cadence, key, %{}))
+    Enum.reduce(@layer_job_handler_keys, %{}, fn {app, key}, handlers ->
+      Map.merge(handlers, Application.get_env(app, key, %{}))
     end)
   end
 

@@ -44,7 +44,7 @@ defmodule Cadence.Data.Telemetry.Storage.QuestDB.SchemaMigrator do
 
   @spec default_migrations_path() :: binary()
   def default_migrations_path do
-    :cadence
+    :cadence_data
     |> :code.priv_dir()
     |> Path.join("questdb/migrations")
   end

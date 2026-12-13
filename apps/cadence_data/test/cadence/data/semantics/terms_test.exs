@@ -16,7 +16,7 @@ defmodule Cadence.Data.Semantics.TermsTest do
     commit = probe_commit()
 
     # Load only the application specs (Terms reads their module lists); no module loads.
-    assert :ok = :peer.call(peer, :application, :load, [:cadence])
+    assert :ok = :peer.call(peer, :application, :load, [:cadence_data])
     assert :ok = :peer.call(peer, :application, :load, [:cadence_semantics])
     refute :peer.call(peer, :code, :is_loaded, [module])
     refute :peer.call(peer, :code, :is_loaded, [Cadence.Semantics.Scope])

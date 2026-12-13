@@ -140,22 +140,22 @@ defmodule Cadence.Reads.Dashboards.RuntimeComposition do
     cache_config = Application.get_env(:cadence, :dashboard_runtime_cache, [])
     invalidation_config = Application.get_env(:cadence, :dashboard_runtime_invalidation, [])
     circuit_config = Application.get_env(:cadence, :dashboard_source_circuit_breaker, [])
-    health_config = Application.get_env(:cadence, :data_source_health_events, [])
-    watermark_config = Application.get_env(:cadence, :data_source_watermark_events, [])
+    health_config = Application.get_env(:cadence_data, :data_source_health_events, [])
+    watermark_config = Application.get_env(:cadence_data, :data_source_watermark_events, [])
     data_sources_config = Application.get_env(:cadence, :data_sources, [])
 
     current_value_store_policy =
-      :cadence
+      :cadence_data
       |> Application.get_env(:telemetry_current_value_store, [])
       |> DataTelemetry.current_value_store_policy()
 
     telemetry_storage_policy =
-      :cadence
+      :cadence_data
       |> Application.get_env(:telemetry_storage, [])
       |> DataTelemetry.storage_policy(current_value_store_policy: current_value_store_policy)
 
     telemetry_history_store_policy =
-      :cadence
+      :cadence_data
       |> Application.get_env(:telemetry_history_store, [])
       |> DataTelemetry.history_store_policy(storage_policy: telemetry_storage_policy)
 

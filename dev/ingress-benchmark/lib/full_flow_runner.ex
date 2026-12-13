@@ -253,10 +253,10 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
     Application.put_env(:cadence, :command_dispatcher, enabled: false)
     Application.put_env(:cadence, :command_verifier_scheduler, enabled: false)
     Application.put_env(:cadence, :data_source_probe_scheduler, enabled?: false)
-    Application.put_env(:cadence, :data_source_watermark_events, enabled?: false)
-    Application.put_env(:cadence, :ingress_archive, module: EphemeralIngressArchive)
+    Application.put_env(:cadence_data, :data_source_watermark_events, enabled?: false)
+    Application.put_env(:cadence_data, :ingress_archive, module: EphemeralIngressArchive)
 
-    Application.put_env(:cadence, :ingress_archive_consumer,
+    Application.put_env(:cadence_data, :ingress_archive_consumer,
       required_completion: :accepted,
       max_batch_entries: 128,
       max_batch_bytes: 8 * 1_024 * 1_024,
@@ -266,7 +266,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
       retry_max_ms: 1_000
     )
 
-    Application.put_env(:cadence, :ingress_journal,
+    Application.put_env(:cadence_data, :ingress_journal,
       enabled?: true,
       base_path: "/benchmark/journal",
       max_bytes: 900 * 1_024 * 1_024,
@@ -279,18 +279,18 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
       consumers: [:processing, :archive]
     )
 
-    Application.put_env(:cadence, :protocol_record_archive,
+    Application.put_env(:cadence_data, :protocol_record_archive,
       module: EphemeralProtocolRecordArchive
     )
 
-    Application.put_env(:cadence, :telemetry_storage,
+    Application.put_env(:cadence_data, :telemetry_storage,
       writer: Cadence.Data.Telemetry.Storage.Writers.Noop,
       realm: :flight,
       data_source_id: "ingress_benchmark",
       binding_id: "ingress_benchmark"
     )
 
-    Application.put_env(:cadence, :telemetry_current_value_store,
+    Application.put_env(:cadence_data, :telemetry_current_value_store,
       module: Cadence.Data.Telemetry.CurrentValueStore.ETS
     )
   end

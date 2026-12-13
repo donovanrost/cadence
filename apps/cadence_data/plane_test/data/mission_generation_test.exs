@@ -10,13 +10,6 @@ defmodule Cadence.Data.Runtime.MissionGenerationTest do
   alias Cadence.TestSupport.NotRunning
 
   test "applies exact generations idempotently without management, control, or Repo" do
-    previous_scheduler_config = Application.get_env(:cadence, :contact_scheduler)
-    Application.put_env(:cadence, :contact_scheduler, enabled: true)
-
-    on_exit(fn ->
-      Application.put_env(:cadence, :contact_scheduler, previous_scheduler_config)
-    end)
-
     NotRunning.assert_not_running(["Cadence.Control.Supervisor", "Cadence.Platform.Repo"])
 
     start_supervised!(Cadence.Data.Runtime.Supervisor)

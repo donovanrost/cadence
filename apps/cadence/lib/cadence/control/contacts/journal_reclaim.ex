@@ -38,7 +38,7 @@ defmodule Cadence.Control.Contacts.JournalReclaim do
   @doc "How long a settled contact's journal stays on disk."
   @spec retention_ms() :: pos_integer()
   def retention_ms do
-    :cadence
+    :cadence_data
     |> Application.get_env(:ingress_journal, [])
     |> Enum.into(%{})
     |> Map.get(:completed_stream_retention_ms, @default_retention_ms)

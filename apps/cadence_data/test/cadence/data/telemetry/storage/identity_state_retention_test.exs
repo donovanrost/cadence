@@ -32,15 +32,15 @@ defmodule Cadence.Data.Telemetry.Storage.IdentityStateRetentionTest do
   setup do
     saved =
       for {app, key} <- [
-            {:cadence, :telemetry_observation_retention},
-            {:cadence, :ingress_journal},
+            {:cadence_data, :telemetry_observation_retention},
+            {:cadence_data, :ingress_journal},
             {:cadence_platform, :retention}
           ],
           do: {{app, key}, Application.get_env(app, key)}
 
-    Application.put_env(:cadence, :telemetry_observation_retention, retention_days: 2)
+    Application.put_env(:cadence_data, :telemetry_observation_retention, retention_days: 2)
 
-    Application.put_env(:cadence, :ingress_journal,
+    Application.put_env(:cadence_data, :ingress_journal,
       completed_stream_retention_ms: 72 * @hour * 1_000
     )
 
@@ -75,12 +75,12 @@ defmodule Cadence.Data.Telemetry.Storage.IdentityStateRetentionTest do
       assert Rule.cutoff(@now) == ago(96)
 
       # A store that keeps observations longer than the re-delivery window wins.
-      Application.put_env(:cadence, :telemetry_observation_retention, retention_days: 10)
+      Application.put_env(:cadence_data, :telemetry_observation_retention, retention_days: 10)
       assert Rule.cutoff(@now) == ago(240)
     end
 
     test "has a default everywhere: retention is on, so a deployment names no number to enable it" do
-      Application.delete_env(:cadence, :telemetry_observation_retention)
+      Application.delete_env(:cadence_data, :telemetry_observation_retention)
       # The platform default observation retention (30 days) is longer than the journal window.
       assert Rule.cutoff(@now) == ago(30 * 24)
       assert Retention.settings()[:enabled?] in [true, false]
@@ -137,7 +137,7 @@ defmodule Cadence.Data.Telemetry.Storage.IdentityStateRetentionTest do
     test "keeps a state whose observation is still in the observation store" do
       # The store keeps 240 h here: a state last seen 200 h ago still describes a stored row.
       in_store = state!("in-store", last_seen_hours_ago: 200)
-      Application.put_env(:cadence, :telemetry_observation_retention, retention_days: 10)
+      Application.put_env(:cadence_data, :telemetry_observation_retention, retention_days: 10)
 
       assert %{rows: 0} = sweep()
       assert present?(in_store)

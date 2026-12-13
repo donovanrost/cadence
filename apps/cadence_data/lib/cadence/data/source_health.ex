@@ -296,7 +296,7 @@ defmodule Cadence.Data.SourceHealth do
 
   defp touch_interval_ms(opts) do
     Keyword.get_lazy(opts, :health_touch_interval_ms, fn ->
-      :cadence
+      :cadence_data
       |> Application.get_env(:data_source_health_touch_interval_ms, @default_touch_interval_ms)
     end)
   end
@@ -446,7 +446,7 @@ defmodule Cadence.Data.SourceHealth do
   defp get_attr(_attrs, _key), do: nil
 
   defp data_source_health_events_enabled? do
-    :cadence
+    :cadence_data
     |> Application.get_env(:data_source_health_events, [])
     |> Keyword.get(:enabled?, true)
   end
@@ -505,7 +505,7 @@ defmodule Cadence.Data.SourceHealth do
         policy
 
       :error ->
-        :cadence
+        :cadence_data
         |> Application.get_env(:data_source_health_events, [])
         |> Keyword.get(:freshness, [])
     end

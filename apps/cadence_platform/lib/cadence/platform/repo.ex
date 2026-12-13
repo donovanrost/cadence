@@ -20,7 +20,7 @@ defmodule Cadence.Platform.Repo do
   @layer_apps [
     platform: :cadence_platform,
     management: :cadence,
-    data: :cadence,
+    data: :cadence_data,
     control: :cadence,
     reads: :cadence
   ]

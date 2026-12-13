@@ -90,7 +90,7 @@ defmodule Cadence.Data.IngressArchive.Retention do
       )
 
   defp base_path do
-    :cadence |> Application.get_env(:ingress_archive, []) |> Keyword.get(:base_path)
+    :cadence_data |> Application.get_env(:ingress_archive, []) |> Keyword.get(:base_path)
   end
 
   defp naive(%DateTime{} = at), do: at |> DateTime.shift_zone!("Etc/UTC") |> DateTime.to_naive()

@@ -13,7 +13,7 @@ defmodule Cadence.Data.IngressJournal.Volume do
 
   @type usage :: %{size_bytes: non_neg_integer(), used_bytes: non_neg_integer(), percent: float()}
 
-  # Deployment config under :cadence, :ingress_journal (ratios of the disk; bytes for the floor).
+  # Deployment config under :cadence_data, :ingress_journal (ratios of the disk; bytes for the floor).
   # Defaults are for a disk of its own (ux U66, director 11-15). On a shared disk (dev: the
   # host's) the floor keeps a big disk with plenty free from counting as an emergency (lead).
   @defaults %{
@@ -34,7 +34,7 @@ defmodule Cadence.Data.IngressJournal.Volume do
     config =
       Map.merge(
         @defaults,
-        :cadence
+        :cadence_data
         |> Application.get_env(:ingress_journal, [])
         |> Map.new()
         |> Map.take(Map.keys(@defaults))

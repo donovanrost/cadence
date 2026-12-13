@@ -372,7 +372,7 @@ defmodule Cadence.Data.IngressArchive.FileSystem do
   end
 
   defp configured_backend_opts do
-    Application.get_env(:cadence, :ingress_archive, [])
+    Application.get_env(:cadence_data, :ingress_archive, [])
   end
 
   defp archived_evidence_ids?(raw_evidences, backend_opts) do

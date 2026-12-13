@@ -37,15 +37,15 @@ defmodule Cadence.TestSupport.QuestDBCase do
 
     migrate_once!()
 
-    storage = Application.get_env(:cadence, :telemetry_storage)
-    history = Application.get_env(:cadence, :telemetry_history_store)
+    storage = Application.get_env(:cadence_data, :telemetry_storage)
+    history = Application.get_env(:cadence_data, :telemetry_history_store)
     writer = OutageTelemetryWriter.delegate()
 
     # The runtime took its storage policy at boot (the test writer), so writes are switched
     # through that writer's delegate; the history store is read per call, from the env.
     OutageTelemetryWriter.delegate(QuestDB)
 
-    Application.put_env(:cadence, :telemetry_history_store,
+    Application.put_env(:cadence_data, :telemetry_history_store,
       module: Cadence.Data.Telemetry.HistoryStore.QuestDB,
       realm: :flight,
       data_source_id: Keyword.get(storage, :data_source_id, "managed_questdb_primary")
@@ -53,7 +53,7 @@ defmodule Cadence.TestSupport.QuestDBCase do
 
     on_exit(fn ->
       OutageTelemetryWriter.delegate(writer)
-      Application.put_env(:cadence, :telemetry_history_store, history)
+      Application.put_env(:cadence_data, :telemetry_history_store, history)
     end)
 
     {:ok, questdb_since: DateTime.add(DateTime.utc_now(), -1, :second)}

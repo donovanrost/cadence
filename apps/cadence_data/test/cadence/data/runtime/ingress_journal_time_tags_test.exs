@@ -22,7 +22,7 @@ defmodule Cadence.Data.Runtime.IngressJournalTimeTagsTest do
     batch =
       @prod_config
       |> Config.Reader.read!(env: :prod, target: :host)
-      |> get_in([:cadence, :ingress_journal, :processing_max_batch_entries])
+      |> get_in([:cadence_data, :ingress_journal, :processing_max_batch_entries])
 
     %{prod_batch_entries: batch}
   end

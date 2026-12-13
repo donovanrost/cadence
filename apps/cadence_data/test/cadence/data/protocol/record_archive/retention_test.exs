@@ -11,10 +11,10 @@ defmodule Cadence.Data.Protocol.RecordArchive.FileSystem.RetentionTest do
 
   setup %{tmp_dir: base} do
     saved =
-      {Application.get_env(:cadence, :protocol_record_archive),
+      {Application.get_env(:cadence_data, :protocol_record_archive),
        Application.get_env(:cadence_platform, :retention)}
 
-    Application.put_env(:cadence, :protocol_record_archive,
+    Application.put_env(:cadence_data, :protocol_record_archive,
       module: Cadence.Data.Protocol.RecordArchive.FileSystem,
       base_path: base
     )
@@ -23,7 +23,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.FileSystem.RetentionTest do
 
     on_exit(fn ->
       {archive, retention} = saved
-      restore(:cadence, :protocol_record_archive, archive)
+      restore(:cadence_data, :protocol_record_archive, archive)
       restore(:cadence_platform, :retention, retention)
     end)
 
@@ -212,13 +212,13 @@ defmodule Cadence.Data.Protocol.RecordArchive.FileSystem.RetentionTest do
   test "it is on only for the filesystem archive with a path" do
     assert Rule.enabled?([])
 
-    Application.put_env(:cadence, :protocol_record_archive,
+    Application.put_env(:cadence_data, :protocol_record_archive,
       module: Cadence.Data.Protocol.RecordArchive.Postgres
     )
 
     refute Rule.enabled?([])
 
-    Application.put_env(:cadence, :protocol_record_archive,
+    Application.put_env(:cadence_data, :protocol_record_archive,
       module: Cadence.Data.Protocol.RecordArchive.FileSystem
     )
 

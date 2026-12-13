@@ -29,7 +29,7 @@ defmodule Cadence.Data.Retention do
   @doc "How long the observation store keeps observations: the one retention the others follow."
   @spec observation_days() :: pos_integer()
   def observation_days do
-    :cadence
+    :cadence_data
     |> Application.get_env(:telemetry_observation_retention, [])
     |> Keyword.get(:retention_days, @default_observation_days)
   end
@@ -72,7 +72,7 @@ defmodule Cadence.Data.Retention do
   @doc "How long the journal keeps a settled stream, in milliseconds."
   @spec journal_retention_ms() :: pos_integer()
   def journal_retention_ms do
-    :cadence
+    :cadence_data
     |> Application.get_env(:ingress_journal, [])
     |> Map.new()
     |> Map.get(:completed_stream_retention_ms, @default_journal_ms)

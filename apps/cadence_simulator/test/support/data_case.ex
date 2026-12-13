@@ -82,7 +82,7 @@ defmodule CadenceSimulator.DataCase do
   end
 
   defp telemetry_current_value_store_module do
-    Application.get_env(:cadence, :telemetry_current_value_store, [])
+    Application.get_env(:cadence_data, :telemetry_current_value_store, [])
     |> Keyword.get(:module)
   end
 

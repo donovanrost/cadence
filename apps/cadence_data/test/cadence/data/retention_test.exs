@@ -5,8 +5,8 @@ defmodule Cadence.Data.RetentionTest do
 
   @keys [
     {:cadence_platform, :retention},
-    {:cadence, :telemetry_observation_retention},
-    {:cadence, :ingress_journal}
+    {:cadence_data, :telemetry_observation_retention},
+    {:cadence_data, :ingress_journal}
   ]
 
   setup do
@@ -26,7 +26,7 @@ defmodule Cadence.Data.RetentionTest do
   end
 
   test "the archives follow the observation retention unless set" do
-    Application.put_env(:cadence, :telemetry_observation_retention, retention_days: 45)
+    Application.put_env(:cadence_data, :telemetry_observation_retention, retention_days: 45)
     Application.delete_env(:cadence_platform, :retention)
 
     assert Retention.observation_days() == 45
@@ -39,8 +39,12 @@ defmodule Cadence.Data.RetentionTest do
   end
 
   test "the replay horizon is the longest window a stream can be replayed from, plus the margin" do
-    Application.put_env(:cadence, :telemetry_observation_retention, retention_days: 30)
-    Application.put_env(:cadence, :ingress_journal, completed_stream_retention_ms: 72 * 3_600_000)
+    Application.put_env(:cadence_data, :telemetry_observation_retention, retention_days: 30)
+
+    Application.put_env(:cadence_data, :ingress_journal,
+      completed_stream_retention_ms: 72 * 3_600_000
+    )
+
     Application.put_env(:cadence_platform, :retention, stream_key_margin_days: 7)
 
     # 30 (archives) vs 3 (journal): the archives, + 7.
@@ -67,7 +71,7 @@ defmodule Cadence.Data.RetentionTest do
       stream_key_margin_days: 7
     )
 
-    Application.put_env(:cadence, :ingress_journal,
+    Application.put_env(:cadence_data, :ingress_journal,
       completed_stream_retention_ms: 20 * 86_400_000 + 1
     )
 
@@ -75,7 +79,7 @@ defmodule Cadence.Data.RetentionTest do
   end
 
   test "the observation retention is what Data passes to Platform's rules" do
-    Application.put_env(:cadence, :telemetry_observation_retention, retention_days: 12)
+    Application.put_env(:cadence_data, :telemetry_observation_retention, retention_days: 12)
 
     assert Retention.platform_settings() == [observation_days: 12]
   end

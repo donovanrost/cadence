@@ -46,7 +46,7 @@ defmodule Cadence.Data.Semantics.Terms do
 
   # The application's own semantic runtime modules.
   defp runtime_modules do
-    {:ok, modules} = :application.get_key(:cadence, :modules)
+    {:ok, modules} = :application.get_key(:cadence_data, :modules)
 
     Enum.filter(
       modules,

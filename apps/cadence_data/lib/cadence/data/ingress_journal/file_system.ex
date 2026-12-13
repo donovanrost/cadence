@@ -378,7 +378,7 @@ defmodule Cadence.Data.IngressJournal.FileSystem do
   @doc false
   @spec configured_policy() :: policy()
   def configured_policy do
-    :cadence
+    :cadence_data
     |> Application.get_env(:ingress_journal, [])
     |> policy()
   end
@@ -1625,7 +1625,7 @@ defmodule Cadence.Data.IngressJournal.FileSystem do
   end
 
   defp load_application_modules do
-    case :application.get_key(:cadence, :modules) do
+    case :application.get_key(:cadence_data, :modules) do
       {:ok, modules} -> Enum.each(modules, &Code.ensure_loaded/1)
       :undefined -> :ok
     end

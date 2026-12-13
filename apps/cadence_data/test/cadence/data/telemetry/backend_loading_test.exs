@@ -6,14 +6,14 @@ defmodule Cadence.Data.Telemetry.BackendLoadingTest do
 
   test "current value store child_spec loads a configured backend module before checking exports" do
     backend = Cadence.TestSupport.LazyCurrentValueStore
-    previous_config = Application.get_env(:cadence, :telemetry_current_value_store, [])
+    previous_config = Application.get_env(:cadence_data, :telemetry_current_value_store, [])
 
     on_exit(fn ->
-      Application.put_env(:cadence, :telemetry_current_value_store, previous_config)
+      Application.put_env(:cadence_data, :telemetry_current_value_store, previous_config)
       Code.ensure_loaded(backend)
     end)
 
-    Application.put_env(:cadence, :telemetry_current_value_store, module: backend)
+    Application.put_env(:cadence_data, :telemetry_current_value_store, module: backend)
     :code.purge(backend)
     :code.delete(backend)
 
@@ -25,14 +25,14 @@ defmodule Cadence.Data.Telemetry.BackendLoadingTest do
 
   test "history store child_spec can evaluate an unloaded noop backend" do
     backend = Cadence.TestSupport.LazyHistoryStore
-    previous_config = Application.get_env(:cadence, :telemetry_history_store, [])
+    previous_config = Application.get_env(:cadence_data, :telemetry_history_store, [])
 
     on_exit(fn ->
-      Application.put_env(:cadence, :telemetry_history_store, previous_config)
+      Application.put_env(:cadence_data, :telemetry_history_store, previous_config)
       Code.ensure_loaded(backend)
     end)
 
-    Application.put_env(:cadence, :telemetry_history_store, module: backend)
+    Application.put_env(:cadence_data, :telemetry_history_store, module: backend)
     :code.purge(backend)
     :code.delete(backend)
 

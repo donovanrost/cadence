@@ -256,7 +256,7 @@ defmodule Cadence.Data.Telemetry.CurrentValueStore do
   @doc false
   @spec configured_policy() :: policy()
   def configured_policy do
-    :cadence
+    :cadence_data
     |> Application.get_env(:telemetry_current_value_store, [])
     |> policy()
   end

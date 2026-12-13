@@ -410,7 +410,7 @@ defmodule Cadence.Data.Protocol.RecordArchive do
   @doc false
   @spec configured_policy() :: policy()
   def configured_policy do
-    :cadence
+    :cadence_data
     |> Application.get_env(:protocol_record_archive, [])
     |> policy()
   end
