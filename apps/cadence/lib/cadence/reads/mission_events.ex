@@ -5,9 +5,9 @@ defmodule Cadence.Reads.MissionEvents do
 
   import Ecto.Query
 
-  alias Cadence.MissionEvents.Entry
   alias Cadence.Platform.Repo
-  alias Cadence.Projections.MissionEvents.Store.MissionEventRow
+  alias Cadence.Reads.MissionEvents.Entry
+  alias Cadence.Reads.MissionEvents.MissionEventRow
 
   @spec fetch_for_mission(binary(), binary(), binary()) ::
           {:ok, Entry.t()} | {:error, :mission_event_not_found}

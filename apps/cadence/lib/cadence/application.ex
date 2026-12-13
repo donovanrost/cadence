@@ -53,7 +53,7 @@ defmodule Cadence.Application do
         Cadence.ProviderAdapters.TCPSocket.ConnectionStateSupervisor,
         {Cadence.Data.Runtime.Supervisor, root_composition: root_composition},
         {Cadence.Control.Supervisor, control_supervisor_opts},
-        {Cadence.Projections.Supervisor, root_composition: root_composition}
+        {Cadence.Reads.Supervisor, root_composition: root_composition}
       ] ++
         background_job_children() ++
         retention_children() ++

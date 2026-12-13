@@ -14,7 +14,7 @@ defmodule Cadence.Reads.PointParameters do
 
   use GenServer
 
-  alias Cadence.Ops.PointCatalog
+  alias Cadence.Reads.PointCatalog
 
   @table __MODULE__
   @ttl_ms 10_000

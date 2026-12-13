@@ -11,7 +11,7 @@ defmodule Cadence.Control.FactConsumersTest do
   test "reacts to committed runtime and contact facts without starting other planes" do
     assert Process.whereis(Cadence.Management.Supervisor) == nil
     assert Process.whereis(Cadence.Data.Runtime.Supervisor) == nil
-    assert Process.whereis(Cadence.Projections.Supervisor) == nil
+    assert Process.whereis(Cadence.Reads.Supervisor) == nil
     assert Process.whereis(Cadence.Platform.Repo) == nil
 
     start_supervised!(EventBus)
@@ -63,7 +63,7 @@ defmodule Cadence.Control.FactConsumersTest do
 
     assert Process.whereis(Cadence.Management.Supervisor) == nil
     assert Process.whereis(Cadence.Data.Runtime.Supervisor) == nil
-    assert Process.whereis(Cadence.Projections.Supervisor) == nil
+    assert Process.whereis(Cadence.Reads.Supervisor) == nil
     assert Process.whereis(Cadence.Platform.Repo) == nil
   end
 end

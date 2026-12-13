@@ -147,7 +147,7 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
     "lib/cadence/control/process_namespace.ex" => :composition,
     "lib/cadence/control/supervisor.ex" => :composition,
     "lib/cadence/platform/supervisor.ex" => :composition,
-    "lib/cadence/projections/supervisor.ex" => :composition,
+    "lib/cadence/reads/supervisor.ex" => :composition,
     "lib/cadence/data_sources/probe_scheduler.ex" => :composition,
     "lib/cadence/platform/persistence/organization_scope.ex" => :adapter,
     "lib/cadence/capability/dispatch/binding_rule.ex" => :catalog,

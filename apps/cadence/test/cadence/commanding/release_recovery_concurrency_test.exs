@@ -19,7 +19,7 @@ defmodule Cadence.Commanding.ReleaseRecoveryConcurrencyTest do
   alias Cadence.Platform.Missions.MissionRow
   alias Cadence.Platform.OperationalEvents.EventRow
   alias Cadence.Platform.Organizations.OrganizationRow
-  alias Cadence.Projections.MissionEvents.Store.MissionEventRow
+  alias Cadence.Reads.MissionEvents.MissionEventRow
   alias Cadence.TestSupport.DecisionRecordPurge
   alias Ecto.Adapters.SQL
   alias Ecto.Adapters.SQL.Sandbox

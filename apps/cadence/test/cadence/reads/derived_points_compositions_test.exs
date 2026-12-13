@@ -9,7 +9,7 @@ defmodule Cadence.Reads.DerivedPointsCompositionsTest do
 
   alias Cadence.DerivedPointFixtures, as: Fixtures
   alias Cadence.FleetRevisionFixtures
-  alias Cadence.Ops.PointCatalog
+  alias Cadence.Reads.PointCatalog
 
   @org "org-derived-compositions"
   @amps "/vehicle/derived/bus_amps"

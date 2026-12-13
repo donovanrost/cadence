@@ -15,8 +15,8 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalEventsTest do
   alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Platform.Repo
   alias Cadence.Projections.DataSources.Health, as: SourceHealth
-  alias Cadence.Projections.MissionEvents
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
+  alias Cadence.Reads.MissionEvents.Projection
   alias Cadence.Reads.OperationalIntervals.SourceHealth, as: SourceHealthIntervals
 
   test "resolves mission event and contact links" do
@@ -139,7 +139,7 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalEventsTest do
     assert {:ok, persisted_event} = OperationalEvents.persist_event(event)
 
     assert {:ok, 1} =
-             MissionEvents.persist_entries(Repo, MissionEvents.project_many([persisted_event]))
+             Projection.persist_entries(Repo, Projection.project_many([persisted_event]))
 
     [mission_event] = MissionEventReads.list_for_mission(organization_id, mission_id, order: :asc)
 

@@ -162,7 +162,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
         ),
       projections:
         start_supervised!(
-          {Cadence.Projections.Supervisor,
+          {Cadence.Reads.Supervisor,
            root_composition: composition,
            dashboard_runtime_composition: RuntimeComposition.new!(),
            runtime_fact_consumer_opts: [event_bus: Cadence.Platform.EventBus]}

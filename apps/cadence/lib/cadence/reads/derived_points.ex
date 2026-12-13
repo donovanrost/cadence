@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.DerivedPoints do
   @moduledoc """
   The operator points a revision's algorithms derive (#451 T4b): one per algorithm output, beside
-  the packet fields in `Cadence.Ops.PointCatalog`.
+  the packet fields in `Cadence.Reads.PointCatalog`.
 
   An output is a real `:parameter` declaration of the revision, and its id is that parameter's
   semantic id, stable across revisions. The partition persists each computed value as a sample

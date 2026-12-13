@@ -381,7 +381,7 @@ Cadence.Supervisor
 |               +-- Transport runtimes
 |               +-- ingress executor and projector
 |
-+-- Cadence.Projections.Supervisor
++-- Cadence.Reads.Supervisor
     +-- durable event projectors
     +-- dashboard/runtime read caches
     +-- health and notification projections

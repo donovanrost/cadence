@@ -6,9 +6,10 @@ defmodule Cadence.Reads.Applications do
     ApplicationInstallation,
     ApplicationInstallations,
     ConsoleContext,
-    Registry,
-    Status
+    Registry
   }
+
+  alias Cadence.Reads.AppStatus.Status
 
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Reads.Applications.StatusProvider

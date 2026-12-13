@@ -10,7 +10,7 @@ defmodule Cadence.Reads.ConfigRevisionEvents do
   """
 
   alias Cadence.Configuration.Status
-  alias Cadence.MissionEvents.Entry
+  alias Cadence.Reads.MissionEvents.Entry
 
   @page 200
   @max_pages 5

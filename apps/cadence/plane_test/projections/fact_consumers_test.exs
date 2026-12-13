@@ -4,7 +4,7 @@ defmodule Cadence.Projections.FactConsumersTest do
   alias Cadence.Activations.BindingSetActivation
   alias Cadence.Data.Runtime.Facts
   alias Cadence.Platform.EventBus
-  alias Cadence.Projections.{DomainFactConsumer, RuntimeFactConsumer, TelemetryFactConsumer}
+  alias Cadence.Reads.FactConsumers.{Domain, Runtime, Telemetry}
 
   alias Cadence.Data.Runtime.{DownlinkRecordsPersisted, ManagedRecordsPersisted}
   alias Cadence.Telemetry.ObservationIdentitySelectionChanged
@@ -18,14 +18,12 @@ defmodule Cadence.Projections.FactConsumersTest do
     start_supervised!(EventBus)
     test_pid = self()
 
-    start_supervised!(
-      {RuntimeFactConsumer, project_records: &send(test_pid, {:runtime_records, &1})}
-    )
+    start_supervised!({Runtime, project_records: &send(test_pid, {:runtime_records, &1})})
 
-    start_supervised!({DomainFactConsumer, project_fact: &send(test_pid, {:domain_fact, &1})})
+    start_supervised!({Domain, project_fact: &send(test_pid, {:domain_fact, &1})})
 
     start_supervised!(
-      {TelemetryFactConsumer,
+      {Telemetry,
        refresh_point: fn mission_id, point_id, opts ->
          send(test_pid, {:refresh_point, mission_id, point_id, opts})
          {:ok, nil}

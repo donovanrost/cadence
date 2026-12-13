@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.Applications.StatusProviderTest do
   use ExUnit.Case, async: true
-  alias Cadence.Applications.Status
   alias Cadence.Reads.Applications.StatusProvider
+  alias Cadence.Reads.AppStatus.Status
 
   test "only bounded host-standard status data crosses the provider boundary" do
     status = %Status{state: :configured, label: "Configured", tone: :ready}

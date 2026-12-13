@@ -1,8 +1,8 @@
 defmodule Cadence.Reads.EventSentencesTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.MissionEvents.Entry
   alias Cadence.Reads.EventSentences
+  alias Cadence.Reads.MissionEvents.Entry
 
   @ctx %{
     spacecraft: %{"sc-4" => {"EARENDIL-004", 4}},

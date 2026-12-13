@@ -9,7 +9,7 @@ defmodule Cadence.Reads.EventContacts do
 
   alias Cadence.Comms.{StationRefs, TransportStore}
   alias Cadence.Contacts
-  alias Cadence.MissionEvents.Entry
+  alias Cadence.Reads.MissionEvents.Entry
   alias Cadence.SourceEndpoints
 
   @kinds ~w(scheduled_contact_canceled)

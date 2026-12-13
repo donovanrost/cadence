@@ -26,8 +26,8 @@ defmodule Cadence.Reads.PointConditions do
   (its points, not the fleet) are merged in memory, because staleness is not in the database.
   """
 
-  alias Cadence.Ops.PointCatalog
   alias Cadence.Reads.{DurableReceiptCache, FleetStatus, MonitoredParameters, PointInfo}
+  alias Cadence.Reads.PointCatalog
   alias Cadence.SemanticObservations
   alias Cadence.SemanticRuntime.AlarmLevel
   alias Cadence.SpacecraftStore

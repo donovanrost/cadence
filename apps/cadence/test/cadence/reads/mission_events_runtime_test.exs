@@ -17,9 +17,9 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
   alias Cadence.Limits.Definition, as: LimitDefinition
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Repo
-  alias Cadence.Projections.MissionEvents
-  alias Cadence.Projections.MissionEvents.Store.MissionEventRow
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
+  alias Cadence.Reads.MissionEvents.MissionEventRow
+  alias Cadence.Reads.MissionEvents.Projection
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
@@ -143,7 +143,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
     assert {3, _rows} = delete_mission_events(mission_id)
 
     assert {:ok, _mission} = Missions.fetch_mission(organization_id, mission_id)
-    assert {:ok, 3} = MissionEvents.rebuild(mission_id)
+    assert {:ok, 3} = Projection.rebuild(mission_id)
 
     rebuilt_events = MissionEventReads.list_for_mission(organization_id, mission_id, limit: 10)
 
@@ -225,7 +225,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
     assert {1, _rows} = delete_mission_events(mission_id)
 
     assert {:ok, _mission} = Missions.fetch_mission(organization_id, mission_id)
-    assert {:ok, rebuild_run} = MissionEvents.start_rebuild(mission_id)
+    assert {:ok, rebuild_run} = Projection.start_rebuild(mission_id)
     assert rebuild_run.status == :running
 
     assert {:ok, queued_job} =
@@ -240,7 +240,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
     assert {:ok, completed_job} = JobRunner.run_job(claimed_job.job_id)
     assert completed_job.status == :completed
 
-    assert {:ok, completed_run} = MissionEvents.fetch_run(rebuild_run.rebuild_run_id)
+    assert {:ok, completed_run} = Projection.fetch_run(rebuild_run.rebuild_run_id)
 
     assert completed_run.status == :completed
     assert completed_run.rebuilt_event_count == 1

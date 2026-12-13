@@ -13,7 +13,8 @@ defmodule Cadence.Platform.AsyncFactDeliveryTest do
   alias Cadence.Data.Runtime.Facts
   alias Cadence.Data.Runtime.ProcessingResultsPersisted
   alias Cadence.Platform.EventBus
-  alias Cadence.Projections.{TelemetryFactConsumer, TelemetryLatestValues}
+  alias Cadence.Reads.FactConsumers.Telemetry
+  alias Cadence.Reads.TelemetryLatestValues
   alias Cadence.Telemetry.ObservationIdentitySelectionChanged
 
   @facts 20
@@ -64,7 +65,7 @@ defmodule Cadence.Platform.AsyncFactDeliveryTest do
     bus = start_bus!(:telemetry_bus)
 
     start_supervised!(
-      {TelemetryFactConsumer,
+      {Telemetry,
        name: __MODULE__.Telemetry,
        event_bus: bus,
        refresh_point: fn mission_id, point_id, _opts ->
@@ -97,7 +98,7 @@ defmodule Cadence.Platform.AsyncFactDeliveryTest do
     owner = self()
 
     start_supervised!(
-      {TelemetryFactConsumer,
+      {Telemetry,
        name: __MODULE__.TelemetryDb,
        event_bus: bus,
        refresh_point: fn mission_id, point_id, opts ->

@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.OffPlanBookingEventsTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.MissionEvents.Entry
+  alias Cadence.Reads.MissionEvents.Entry
   alias Cadence.Reads.OffPlanBookingEvents
 
   defp entry(booked_at, starts_at, note) do
