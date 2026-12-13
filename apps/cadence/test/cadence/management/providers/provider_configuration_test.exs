@@ -1,4 +1,4 @@
-defmodule Cadence.Management.ProvidersTest do
+defmodule Cadence.Management.Providers.ProviderConfigurationTest do
   use Cadence.ConfigCase, async: false
 
   alias Cadence.GroundNetworks.MissionProvider
