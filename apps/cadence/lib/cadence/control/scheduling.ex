@@ -21,19 +21,22 @@ defmodule Cadence.Control.Scheduling do
   alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Platform.Auth.{Policy, Scope}
 
-  alias Cadence.ContactPlanning.{
-    ContactPlan,
-    ContactPlanApprovals,
+  alias Cadence.Control.ContactPlanning.{
     ContactPlanExecutions,
     FleetPlanner,
+    FleetRunActions,
+    FleetRunRepairs,
+    RepairChain
+  }
+
+  alias Cadence.Management.ContactPlanning.{
+    ContactPlan,
+    ContactPlanApprovals,
     FleetPlanningRun,
     FleetPlanningRuns,
     FleetPlanningStarts,
-    FleetRunActions,
     FleetRunLock,
-    FleetRunRepairs,
     FleetRunReviews,
-    RepairChain,
     StationConflicts
   }
 

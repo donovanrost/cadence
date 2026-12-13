@@ -14,7 +14,7 @@ defmodule Cadence.Control.PlanningTemplates do
   alias Cadence.Platform.Accounts.MemberNames
   alias Cadence.Platform.Auth.Scope
 
-  alias Cadence.ContactPlanning.{
+  alias Cadence.Management.ContactPlanning.{
     ContactRequirementTemplates,
     ContactRequirementTemplateVersion,
     RequirementSchedule,

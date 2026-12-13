@@ -5,8 +5,8 @@ defmodule CadenceWeb.Console.ContactRequirementController do
   """
   use CadenceWeb, :controller
 
-  alias Cadence.ContactPlanning.ContactPlans
   alias Cadence.Control.{PlanningPolicy, PlanningRequirements}
+  alias Cadence.Management.ContactPlanning.ContactPlans
   alias Cadence.Reads.ContactPlanOverview
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 

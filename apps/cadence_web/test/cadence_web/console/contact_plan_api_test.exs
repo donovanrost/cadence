@@ -1,7 +1,7 @@
 defmodule CadenceWeb.Console.ContactPlanAPITest do
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.ContactPlanning.{ContactRequirements, ContactRequirementTemplates}
+  alias Cadence.Management.ContactPlanning.{ContactRequirements, ContactRequirementTemplates}
   alias Cadence.Platform.Auth.Scope
   alias CadenceWeb.{ContactPlanningFixtures, TestFixtures}
 

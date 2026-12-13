@@ -29,7 +29,7 @@ defmodule Cadence.Control.PlanApproval do
 
   alias Cadence.Platform.Auth.{Policy, Scope}
 
-  alias Cadence.ContactPlanning.{
+  alias Cadence.Management.ContactPlanning.{
     ContactPlan,
     ContactPlanApprovals,
     ContactPlans,

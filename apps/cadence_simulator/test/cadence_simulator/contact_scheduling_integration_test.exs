@@ -13,13 +13,13 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Repo
 
-  alias Cadence.ContactPlanning.{
+  alias Cadence.Control.ContactPlanning.{FleetPlanner, Planner}
+
+  alias Cadence.Management.ContactPlanning.{
     ContactPlans,
     ContactRequirements,
-    FleetPlanner,
     FleetPlanningPolicies,
-    FleetPlanningRuns,
-    Planner
+    FleetPlanningRuns
   }
 
   alias Cadence.Control.Contacts, as: ControlContacts

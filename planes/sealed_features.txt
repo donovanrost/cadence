@@ -17,3 +17,4 @@ Control.Ephemeris
 Management.Commanding
 Data.Commanding
 Control.DeliveryListeners
+Control.ContactPlanning

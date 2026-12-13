@@ -24,7 +24,7 @@ defmodule Cadence.Control.PlanResubmission do
   alias Cadence.Platform.Accounts.ActorRef
   alias Cadence.Platform.Auth.Scope
 
-  alias Cadence.ContactPlanning.{
+  alias Cadence.Management.ContactPlanning.{
     ContactPlan,
     ContactPlanApprovals,
     ContactPlans,

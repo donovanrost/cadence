@@ -15,12 +15,8 @@ defmodule Cadence.ContactPlanExecutionFixtures do
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
 
-  alias Cadence.ContactPlanning.{
-    ContactPlanExecutions,
-    ContactPlans,
-    ContactRequirements,
-    Planner
-  }
+  alias Cadence.Control.ContactPlanning.{ContactPlanExecutions, Planner}
+  alias Cadence.Management.ContactPlanning.{ContactPlans, ContactRequirements}
 
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Management.Contacts, as: ManagementContacts

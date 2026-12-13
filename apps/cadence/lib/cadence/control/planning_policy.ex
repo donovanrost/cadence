@@ -7,13 +7,13 @@ defmodule Cadence.Control.PlanningPolicy do
   didn't author it approves it (`:reviewer_is_author` otherwise); the domain
   (`FleetPlanningPolicies`) validates the document and enforces the admin
   rule. The wire document groups the six policy sections
-  (`Cadence.ContactPlanning.FleetPlanningPolicySchema.groups/0`).
+  (`Cadence.Management.ContactPlanning.FleetPlanningPolicySchema.groups/0`).
   """
 
   alias Cadence.Platform.Accounts.MemberNames
   alias Cadence.Platform.Auth.Scope
 
-  alias Cadence.ContactPlanning.{
+  alias Cadence.Management.ContactPlanning.{
     ContactRequirements,
     ContactRequirementTemplates,
     FleetPlanningPolicies,
@@ -21,7 +21,7 @@ defmodule Cadence.Control.PlanningPolicy do
     FleetPlanningPolicyVersion
   }
 
-  alias Cadence.ContactPlanning.FleetPlanningPolicySchema
+  alias Cadence.Management.ContactPlanning.FleetPlanningPolicySchema
 
   @doc """
   Contact planning's console capabilities for the caller in `mission_id`, one per server action

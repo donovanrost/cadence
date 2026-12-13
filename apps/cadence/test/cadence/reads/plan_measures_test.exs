@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.PlanMeasuresTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.ContactPlanning.ContactOpportunitySnapshot
+  alias Cadence.Management.ContactPlanning.ContactOpportunitySnapshot
   alias Cadence.Reads.PlanMeasures
 
   @day {~U[2027-01-01 00:00:00Z], ~U[2027-01-02 00:00:00Z]}

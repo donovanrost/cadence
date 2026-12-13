@@ -6,7 +6,7 @@ defmodule Cadence.Control.PlanningOperations do
   `{:duplicate_operation, id}` instead of creating a second one. No new storage: the id is the key.
   """
 
-  alias Cadence.ContactPlanning.{ContactRequirements, ContactRequirementTemplates}
+  alias Cadence.Management.ContactPlanning.{ContactRequirements, ContactRequirementTemplates}
   alias Cadence.Platform.Auth.Scope
 
   @type create :: (binary() | nil -> {:ok, term()} | {:error, term()})

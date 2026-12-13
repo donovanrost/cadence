@@ -7,7 +7,7 @@ defmodule Cadence.Control.PlanningRequirements.Schema do
   `max_gap_seconds` (DECISIONS #74) until the template schema carries it.
   """
 
-  alias Cadence.ContactPlanning.TemplateSchema
+  alias Cadence.Management.ContactPlanning.TemplateSchema
 
   @prefix "requirement."
   @day 86_400

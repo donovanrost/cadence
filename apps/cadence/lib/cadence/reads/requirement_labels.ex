@@ -12,7 +12,7 @@ defmodule Cadence.Reads.RequirementLabels do
 
   import Ecto.Query
 
-  alias Cadence.ContactPlanning.{ContactRequirements, ContactRequirementTemplates}
+  alias Cadence.Management.ContactPlanning.{ContactRequirements, ContactRequirementTemplates}
   alias Cadence.Management.Contacts
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Repo

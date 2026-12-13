@@ -9,12 +9,12 @@ defmodule Cadence.Reads.ContactPlanOverview do
   and the latest end), since plans don't store a horizon.
   """
 
+  alias Cadence.Control.ContactPlanning
   alias Cadence.Management.Comms.StationRefs
 
-  alias Cadence.ContactPlanning.{
+  alias Cadence.Management.ContactPlanning.{
     ContactOpportunitySnapshot,
     ContactPlan,
-    ContactPlanExecutions,
     ContactPlanVersion,
     FleetPlanningRuns,
     PlanSupersession,
@@ -161,7 +161,7 @@ defmodule Cadence.Reads.ContactPlanOverview do
          passes
        )
        when v == version.version do
-    case ContactPlanExecutions.list(organization_id, mission_id, plan.contact_plan_id, v) do
+    case ContactPlanning.execution_items(organization_id, mission_id, plan.contact_plan_id, v) do
       [] ->
         passes
 

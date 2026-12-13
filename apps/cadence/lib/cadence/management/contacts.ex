@@ -8,15 +8,15 @@ defmodule Cadence.Management.Contacts do
 
   alias Cadence.Platform.Auth.Scope
 
-  alias Cadence.ContactPlanning.{
+  alias Cadence.Management.ContactPlanning.{
     AutomationGrants,
     ContactPlanApprovals,
     ContactPlans,
     ContactRequirements
   }
 
-  alias Cadence.Management.Contacts.ApprovedContactPlan
-  alias Cadence.Management.Contacts.Store.PlanDemandCounts
+  alias Cadence.Management.ContactPlanning.Contracts.ApprovedContactPlan
+  alias Cadence.Management.ContactPlanning.Store.PlanDemandCounts
 
   defdelegate create_plan(current_scope, mission_id, attrs, opts \\ []),
     to: ContactPlans,

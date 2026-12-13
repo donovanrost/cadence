@@ -6,7 +6,7 @@ defmodule Cadence.Reads.OrganizationAudit.PolicyEvents do
   "planning_policy", id, label: "Planning policy"}`; actors are users (names filled later).
   """
 
-  alias Cadence.ContactPlanning.FleetPlanningPolicies
+  alias Cadence.Management.ContactPlanning.FleetPlanningPolicies
 
   @spec list(binary(), binary()) :: [map()]
   def list(organization_id, mission_id) do

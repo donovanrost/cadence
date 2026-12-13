@@ -10,13 +10,14 @@ defmodule Cadence.Reads.PlanRepairHeader do
   when none are left or nothing is lost to repair. `cause` is nil for now (U76 words that case).
   """
 
-  alias Cadence.ContactPlanning.{FleetPlanningPolicies, FleetRepairs, RepairChain}
+  alias Cadence.Control.ContactPlanning
+  alias Cadence.Management.ContactPlanning.FleetPlanningPolicies
 
   @spec for_plan(binary(), binary(), binary(), DateTime.t()) :: map() | nil
   def for_plan(organization_id, mission_id, plan_id, %DateTime{} = now) do
-    with {:ok, run} <- RepairChain.head_run(organization_id, mission_id, plan_id),
-         {:ok, chain} <- RepairChain.load(organization_id, mission_id, plan_id),
-         {:ok, next} <- FleetRepairs.next_attempt(organization_id, mission_id, run),
+    with {:ok, run} <- ContactPlanning.repair_source_run(organization_id, mission_id, plan_id),
+         {:ok, chain} <- ContactPlanning.load_repair_chain(organization_id, mission_id, plan_id),
+         {:ok, next} <- ContactPlanning.next_repair_attempt(organization_id, mission_id, run),
          {:ok, _policy, policy} <- FleetPlanningPolicies.fetch_active(organization_id, mission_id) do
       document = policy.automation_repair_document
       max = document["max_repair_attempts"]
@@ -25,7 +26,7 @@ defmodule Cadence.Reads.PlanRepairHeader do
         window: %{from: now, to: run.horizon_end},
         horizon_seconds: document["repair_horizon_seconds"],
         attempts: %{used: next - 1, max: max},
-        available: next <= max and RepairChain.lost_bookings(chain) != [],
+        available: next <= max and ContactPlanning.lost_bookings(chain) != [],
         cause: nil
       }
     else

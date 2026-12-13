@@ -4,7 +4,7 @@ defmodule CadenceWeb.Console.PlanDetail do
   send-back), so they all carry the same keys. Contract: docs/apogee/api/scheduling.md.
   """
 
-  alias Cadence.ContactPlanning.RepairChain
+  alias Cadence.Control.ContactPlanning
   alias Cadence.Control.{PlanConfirmation, Scheduling}
   alias Cadence.Control.PlanSkippedPasses
   alias Cadence.Reads.PlanRepairHeader
@@ -59,7 +59,7 @@ defmodule CadenceWeb.Console.PlanDetail do
 
   # qa #30: the day's repair chain (root first, then applied repairs) and its head.
   defp chain(conn, plan_id) do
-    case RepairChain.load(org_id(conn), mission_id(conn), plan_id) do
+    case ContactPlanning.load_repair_chain(org_id(conn), mission_id(conn), plan_id) do
       {:ok, chain} ->
         %{
           chain: Enum.map(chain.plans, &%{id: &1, version: chain.versions[&1]}),

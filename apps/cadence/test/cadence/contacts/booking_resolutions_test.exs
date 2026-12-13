@@ -2,7 +2,8 @@ defmodule Cadence.Contacts.BookingResolutionsTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.ContactPlanExecutionFixtures, as: Plan
-  alias Cadence.ContactPlanning.{ContactPlanExecutions, ContactPlans}
+  alias Cadence.Control.ContactPlanning.ContactPlanExecutions
+  alias Cadence.Management.ContactPlanning.ContactPlans
 
   alias Cadence.Contacts.{
     BookingResolutions,

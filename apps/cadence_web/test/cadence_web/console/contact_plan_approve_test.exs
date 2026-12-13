@@ -11,8 +11,14 @@ defmodule CadenceWeb.Console.ContactPlanApproveTest do
 
   import Ecto.Query
 
-  alias Cadence.ContactPlanning.{ContactPlanApprovals, PlanOperations}
-  alias Cadence.Management.Contacts.Store.{ContactOpportunitySnapshotRow, ContactPlanApprovalRow}
+  alias Cadence.Management.ContactPlanning.ContactPlanApprovals
+
+  alias Cadence.Management.ContactPlanning.Store.{
+    ContactOpportunitySnapshotRow,
+    ContactPlanApprovalRow,
+    PlanOperationRow
+  }
+
   alias Cadence.Platform.Repo
   alias CadenceWeb.Console.SchedulingRunner
   alias CadenceWeb.{ContactPlanningFixtures, TestFixtures}
@@ -514,7 +520,7 @@ defmodule CadenceWeb.Console.ContactPlanApproveTest do
   defp plan_state(c, plan_id), do: get_as(c, c.admin, "/#{plan_id}")["data"]["state"]
 
   defp operations(c, operation_id) do
-    PlanOperations
+    PlanOperationRow
     |> where(
       [o],
       o.organization_id == ^c.org.organization_id and o.mission_id == ^c.mission.mission_id and
