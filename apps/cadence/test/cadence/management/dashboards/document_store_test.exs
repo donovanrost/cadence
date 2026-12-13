@@ -1,16 +1,16 @@
 defmodule Cadence.Management.Dashboards.DocumentStoreTest do
   use Cadence.DataCase, async: false
 
-  import Cadence.Dashboards.DocumentStoreFixtures
+  import Cadence.Reads.Dashboards.DocumentStoreFixtures
 
-  alias Cadence.Dashboards.PublishReadiness
-  alias Cadence.Dashboards.ReadinessFixtures
   alias Cadence.Management.Dashboards.Documents
   alias Cadence.Management.Dashboards.DocumentStore
   alias Cadence.Platform.OperationalEvents
+  alias Cadence.Reads.Dashboards.PublishReadiness
+  alias Cadence.Reads.Dashboards.ReadinessFixtures
 
-  alias Cadence.Dashboards.{Engine, RuntimeCache}
   alias Cadence.Management.Dashboards.Contracts.{Document, LifecycleEvent, Version}
+  alias Cadence.Reads.Dashboards.{Engine, RuntimeCache}
 
   alias Cadence.Management.DataSources
 
@@ -1034,7 +1034,7 @@ defmodule Cadence.Management.Dashboards.DocumentStoreTest do
       :telemetry,
       "unready-telemetry-source",
       "unready-telemetry-binding",
-      Cadence.Dashboards.Sources.Telemetry,
+      Cadence.Reads.Dashboards.Sources.Telemetry,
       %{latest?: false, range_scan?: true}
     )
 
@@ -1044,7 +1044,7 @@ defmodule Cadence.Management.Dashboards.DocumentStoreTest do
       :limits,
       "ready-limits-source",
       "ready-limits-binding",
-      Cadence.Dashboards.Sources.Limits,
+      Cadence.Reads.Dashboards.Sources.Limits,
       %{latest_state?: true, event_history?: true, definition_intervals?: true}
     )
 
@@ -1083,7 +1083,7 @@ defmodule Cadence.Management.Dashboards.DocumentStoreTest do
                data_source_id: "ready-telemetry-source",
                owner: :cadence,
                kind: :projection,
-               adapter: Cadence.Dashboards.Sources.Telemetry,
+               adapter: Cadence.Reads.Dashboards.Sources.Telemetry,
                organization_id: "org-doc-unready-source",
                mission_id: "mission-doc-unready-source",
                isolation_level: :mission_isolated,

@@ -1,6 +1,6 @@
 defmodule Cadence.Reads.Dashboards.WorkspaceFrame do
   @moduledoc false
-  alias Cadence.Dashboards.{Annotation, AnnotationSpan, Field, Frame}
+  alias Cadence.Reads.Dashboards.{Annotation, AnnotationSpan, Field, Frame}
 
   @max_values 10_000
   @max_fields 64

@@ -1,7 +1,7 @@
 defmodule Cadence.Support.DashboardSourceContractAdapter do
   @moduledoc false
 
-  alias Cadence.Dashboards.{
+  alias Cadence.Reads.Dashboards.{
     Annotation,
     AnnotationSpan,
     PlannedSourceRequest,

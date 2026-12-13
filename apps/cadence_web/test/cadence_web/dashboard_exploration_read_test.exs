@@ -1,12 +1,12 @@
 defmodule CadenceWeb.DashboardExplorationReadTest do
   use CadenceWeb.ConnCase, async: false
   alias Cadence.Contacts.ScheduledContact
-  alias Cadence.Dashboards.ResolutionContext
   alias Cadence.Data.Telemetry.Sample
   alias Cadence.Management.Dashboards.{DocumentCodec, Documents}
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.Dashboards.{Exploration, ExplorationSampleSnapshot, Workspace}
+  alias Cadence.Reads.Dashboards.ResolutionContext
   alias Cadence.TestSupport.TelemetryStub
   alias CadenceWeb.Console.DashboardReadiness
   alias CadenceWeb.TestFixtures

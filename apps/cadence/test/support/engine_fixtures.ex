@@ -1,10 +1,10 @@
-defmodule Cadence.Dashboards.EngineFixtures do
+defmodule Cadence.Reads.Dashboards.EngineFixtures do
   @moduledoc false
 
   alias Cadence.Management.Dashboards.DocumentCodec
 
-  alias Cadence.Dashboards.DashboardResolveRequest
   alias Cadence.Management.Dashboards.Contracts.Document
+  alias Cadence.Reads.Dashboards.DashboardResolveRequest
 
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
@@ -158,7 +158,7 @@ defmodule Cadence.Dashboards.EngineFixtures do
   def telemetry_data_source(data_source_id, capabilities) do
     %DataSource{
       data_source_id: data_source_id,
-      adapter: Cadence.Dashboards.Sources.Telemetry,
+      adapter: Cadence.Reads.Dashboards.Sources.Telemetry,
       capabilities: Map.new(capabilities)
     }
   end
@@ -174,7 +174,7 @@ defmodule Cadence.Dashboards.EngineFixtures do
   def limits_data_source do
     %DataSource{
       data_source_id: "managed_limits_projection",
-      adapter: Cadence.Dashboards.Sources.Limits,
+      adapter: Cadence.Reads.Dashboards.Sources.Limits,
       kind: :projection,
       capabilities: %{latest_state?: true, event_history?: true, definition_intervals?: true}
     }
@@ -183,7 +183,7 @@ defmodule Cadence.Dashboards.EngineFixtures do
   def events_data_source do
     %DataSource{
       data_source_id: "managed_events_projection",
-      adapter: Cadence.Dashboards.Sources.Events,
+      adapter: Cadence.Reads.Dashboards.Sources.Events,
       kind: :projection,
       capabilities: %{
         contact_intervals?: true,

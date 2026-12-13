@@ -6,7 +6,8 @@ defmodule Cadence.Reads.OperationalIntervals.Filters do
   or string.
   """
 
-  alias Cadence.Platform.OperationalEvents.Contracts.{EffectiveInterval, Event}
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
+  alias Cadence.Reads.OperationalIntervals.EffectiveInterval
 
   def maybe_filter_subject_id(intervals, nil), do: intervals
   def maybe_filter_subject_id(intervals, ""), do: intervals

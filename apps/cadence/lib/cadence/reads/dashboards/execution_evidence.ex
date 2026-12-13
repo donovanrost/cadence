@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.Dashboards.ExecutionEvidence do
   @moduledoc "Bounded diagnostic metadata projection; never serializes source values or raw provenance."
 
-  alias Cadence.Dashboards.{
+  alias Cadence.Reads.Dashboards.{
     DashboardResolveResult,
     Frame,
     ResolveWarning,

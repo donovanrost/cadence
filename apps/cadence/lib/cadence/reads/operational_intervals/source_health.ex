@@ -6,7 +6,8 @@ defmodule Cadence.Reads.OperationalIntervals.SourceHealth do
   import Cadence.Reads.OperationalIntervals.Filters
 
   alias Cadence.Platform.OperationalEvents
-  alias Cadence.Platform.OperationalEvents.Contracts.{EffectiveInterval, Event}
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
+  alias Cadence.Reads.OperationalIntervals.EffectiveInterval
 
   @spec source_health_intervals(binary(), keyword()) :: [EffectiveInterval.t()]
   def source_health_intervals(mission_id, opts \\ [])

@@ -1,9 +1,9 @@
 defmodule Cadence.Reads.Dashboards.ExplorationRequestTest do
   use Cadence.UnitCase, async: true
-  alias Cadence.Dashboards.Engine
-  alias Cadence.Dashboards.Sources.Telemetry.QueryOptions
   alias Cadence.Management.Dashboards.Contracts.Document
+  alias Cadence.Reads.Dashboards.Engine
   alias Cadence.Reads.Dashboards.{ExplorationQuery, ExplorationRequest}
+  alias Cadence.Reads.Dashboards.Sources.Telemetry.QueryOptions
 
   @now ~U[2026-09-07 12:00:00.123456Z]
 

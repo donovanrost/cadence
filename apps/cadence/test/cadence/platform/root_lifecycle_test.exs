@@ -12,12 +12,12 @@ defmodule Cadence.Platform.RootLifecycleTest do
   alias Cadence.Control.MissionRuntimeReconciler
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Control.ProcessNamespace, as: ControlProcessNamespace
-  alias Cadence.Dashboards.{DashboardResolveResult, RuntimeCache, RuntimeCacheKey}
-  alias Cadence.Dashboards.{RuntimeComposition, SourceCircuitBreaker}
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.Facts
   alias Cadence.Management.Commanding.Contracts.CommandRequest
+  alias Cadence.Reads.Dashboards.{DashboardResolveResult, RuntimeCache, RuntimeCacheKey}
+  alias Cadence.Reads.Dashboards.{RuntimeComposition, SourceCircuitBreaker}
 
   alias Cadence.Data.Runtime.{
     IngressArchiveConsumer,

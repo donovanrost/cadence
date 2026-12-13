@@ -1,9 +1,9 @@
 defmodule Cadence.Management.Dashboards.Contracts.FactsTest do
   use Cadence.UnitCase, async: false
 
-  alias Cadence.Dashboards.{RuntimeCache, RuntimeComposition, RuntimeFactConsumer}
-  alias Cadence.Dashboards.RuntimeInvalidation
   alias Cadence.Management.Dashboards.Contracts.Facts
+  alias Cadence.Reads.Dashboards.{RuntimeCache, RuntimeComposition, RuntimeFactConsumer}
+  alias Cadence.Reads.Dashboards.RuntimeInvalidation
   alias Cadence.Reads.Supervisor, as: ReadsSupervisor
   alias Cadence.RootComposition
 

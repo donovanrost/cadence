@@ -2,11 +2,11 @@ defmodule Cadence.Data.Telemetry.RuntimeHealthTest do
   # The collector subscribes to global telemetry and asserts exact event counts.
   use Cadence.UnitCase, async: false
 
-  alias Cadence.Dashboards.RuntimeInvalidation
-  alias Cadence.Dashboards.RuntimeInvalidation.Event
   alias Cadence.Data.Telemetry.Profiler
   alias Cadence.Data.Telemetry.RuntimeHealth
   alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.Reads.Dashboards.RuntimeInvalidation
+  alias Cadence.Reads.Dashboards.RuntimeInvalidation.Event
 
   test "collects runtime scheduler and dispatcher telemetry in memory" do
     server = start_runtime_health!(recent_limit: 3)

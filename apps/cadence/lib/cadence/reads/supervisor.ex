@@ -3,7 +3,7 @@ defmodule Cadence.Reads.Supervisor do
 
   use Supervisor
 
-  alias Cadence.Dashboards.{RuntimeCache, RuntimeComposition, SourceCircuitBreaker}
+  alias Cadence.Reads.Dashboards.{RuntimeCache, RuntimeComposition, SourceCircuitBreaker}
   alias Cadence.RootComposition
 
   def child_spec(opts) do
@@ -81,7 +81,7 @@ defmodule Cadence.Reads.Supervisor do
     # happen with the cache off too: it starts whenever invalidation is on.
     if dashboard_runtime.runtime_invalidation? do
       [
-        {Cadence.Dashboards.RuntimeFactConsumer,
+        {Cadence.Reads.Dashboards.RuntimeFactConsumer,
          composition.dashboard_runtime_fact_consumer_opts
          |> Keyword.put(:event_bus, composition.event_bus)
          |> Keyword.put(:enabled?, dashboard_runtime.runtime_invalidation?)

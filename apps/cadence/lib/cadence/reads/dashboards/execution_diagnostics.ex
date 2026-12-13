@@ -8,7 +8,7 @@ defmodule Cadence.Reads.Dashboards.ExecutionDiagnostics do
   alias Cadence.Management.Dashboards
   alias Cadence.Platform.Auth.{Policy, Scope}
 
-  alias Cadence.Dashboards.{
+  alias Cadence.Reads.Dashboards.{
     DashboardResolveRequest,
     Resolution,
     ResolutionContext,

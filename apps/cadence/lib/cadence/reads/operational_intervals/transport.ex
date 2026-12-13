@@ -6,7 +6,8 @@ defmodule Cadence.Reads.OperationalIntervals.Transport do
   import Cadence.Reads.OperationalIntervals.Filters
 
   alias Cadence.Platform.OperationalEvents
-  alias Cadence.Platform.OperationalEvents.Contracts.{EffectiveInterval, Event}
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
+  alias Cadence.Reads.OperationalIntervals.EffectiveInterval
 
   @spec transport_execution_intervals(binary(), keyword()) :: [EffectiveInterval.t()]
   def transport_execution_intervals(mission_id, opts \\ [])

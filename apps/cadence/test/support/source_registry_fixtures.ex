@@ -1,7 +1,7 @@
-defmodule Cadence.Dashboards.SourceRegistryFixtures do
+defmodule Cadence.Reads.Dashboards.SourceRegistryFixtures do
   @moduledoc false
 
-  alias Cadence.Dashboards.{EvidenceRef, PlannedSourceRequest}
+  alias Cadence.Reads.Dashboards.{EvidenceRef, PlannedSourceRequest}
 
   alias Cadence.DataSources.{SourceHealthEvent, SourceHealthStatus}
 
@@ -11,7 +11,7 @@ defmodule Cadence.Dashboards.SourceRegistryFixtures do
 
   alias Cadence.Data.Limits.{DefinitionInterval, Event}
   alias Cadence.Data.Telemetry.Sample
-  alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
+  alias Cadence.Reads.OperationalIntervals.EffectiveInterval
 
   def source_request(overrides \\ []) do
     attrs = %{
@@ -104,7 +104,7 @@ defmodule Cadence.Dashboards.SourceRegistryFixtures do
   def data_source(data_source_id, capabilities, metadata \\ %{}) do
     %DataSource{
       data_source_id: data_source_id,
-      adapter: Cadence.Dashboards.Sources.Telemetry,
+      adapter: Cadence.Reads.Dashboards.Sources.Telemetry,
       capabilities: Map.new(capabilities),
       metadata: metadata
     }

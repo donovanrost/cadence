@@ -11,7 +11,7 @@ defmodule Cadence.Projections.BootIsolationTest do
 
     assert Process.whereis(Cadence.Reads.Supervisor) == supervisor
     assert Process.whereis(Cadence.Data.Telemetry.RuntimeHealth) == nil
-    assert is_pid(Process.whereis(Cadence.Dashboards.RuntimeCache))
+    assert is_pid(Process.whereis(Cadence.Reads.Dashboards.RuntimeCache))
     assert_unstarted(Cadence.Management.Supervisor)
     assert_unstarted(Cadence.Control.Supervisor)
     assert_unstarted(Cadence.Data.Runtime.Supervisor)

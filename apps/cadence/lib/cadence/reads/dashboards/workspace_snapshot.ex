@@ -6,7 +6,7 @@ defmodule Cadence.Reads.Dashboards.WorkspaceSnapshot do
   widget definitions and malformed frame buckets remain visible as unavailable
   placements instead of disappearing from the canvas.
   """
-  alias Cadence.Dashboards.{
+  alias Cadence.Reads.Dashboards.{
     DashboardResolveRequest,
     DashboardResolveResult,
     PlacementExpansion,

@@ -7,7 +7,7 @@ defmodule Cadence.Management.Dashboards.Contracts.OperationalObservableTest do
     WidgetRegistry
   }
 
-  alias Cadence.Dashboards.Sources.OperationalObservables
+  alias Cadence.Reads.Dashboards.Sources.OperationalObservables
 
   test "publishes stable first-party operational observable definitions" do
     ids = OperationalObservable.ids()

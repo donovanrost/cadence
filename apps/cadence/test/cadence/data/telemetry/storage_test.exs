@@ -4,7 +4,7 @@ defmodule Cadence.Data.Telemetry.StorageTest do
   alias Cadence.Reads.Telemetry, as: TelemetryReads
   use Cadence.ConfigCase, async: false
 
-  alias Cadence.Dashboards.{
+  alias Cadence.Reads.Dashboards.{
     Frame,
     PlannedSourceRequest,
     RuntimeCache,
@@ -513,7 +513,7 @@ defmodule Cadence.Data.Telemetry.StorageTest do
   defp data_source do
     %DataSource{
       data_source_id: "managed_questdb_primary",
-      adapter: Cadence.Dashboards.Sources.Telemetry,
+      adapter: Cadence.Reads.Dashboards.Sources.Telemetry,
       capabilities: %{latest?: true, range_scan?: true, watermarks?: true}
     }
   end

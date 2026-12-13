@@ -12,7 +12,8 @@ defmodule Cadence.Reads.OperationalIntervals.BindingSets do
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
   alias Cadence.Management.Governance
   alias Cadence.Platform.OperationalEvents
-  alias Cadence.Platform.OperationalEvents.Contracts.{EffectiveInterval, Event}
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
+  alias Cadence.Reads.OperationalIntervals.EffectiveInterval
 
   @spec binding_set_intervals(binary(), keyword()) :: [EffectiveInterval.t()]
   def binding_set_intervals(mission_id, opts \\ [])

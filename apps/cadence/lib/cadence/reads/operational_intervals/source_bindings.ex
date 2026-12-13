@@ -6,7 +6,8 @@ defmodule Cadence.Reads.OperationalIntervals.SourceBindings do
   import Cadence.Reads.OperationalIntervals.Filters
 
   alias Cadence.Platform.OperationalEvents
-  alias Cadence.Platform.OperationalEvents.Contracts.{EffectiveInterval, Event}
+  alias Cadence.Platform.OperationalEvents.Contracts.Event
+  alias Cadence.Reads.OperationalIntervals.EffectiveInterval
 
   @spec source_binding_intervals(binary(), keyword()) :: [EffectiveInterval.t()]
   def source_binding_intervals(mission_id, opts \\ [])

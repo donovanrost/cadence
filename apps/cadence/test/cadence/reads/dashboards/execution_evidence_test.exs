@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.Dashboards.ExecutionEvidenceTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Dashboards.{
+  alias Cadence.Reads.Dashboards.{
     DashboardResolveResult,
     Field,
     Frame,

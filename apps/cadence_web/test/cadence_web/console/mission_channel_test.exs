@@ -5,8 +5,8 @@ defmodule CadenceWeb.Console.MissionChannelTest do
   require Phoenix.ChannelTest
 
   alias Cadence.Control.Configuration
-  alias Cadence.Dashboards.RuntimeInvalidation
   alias Cadence.Platform.ScopedReadUpdates
+  alias Cadence.Reads.Dashboards.RuntimeInvalidation
   alias CadenceWeb.Console.{LimitTransitions, MissionChannel}
   alias CadenceWeb.ConsoleSocket
   alias CadenceWeb.TestFixtures

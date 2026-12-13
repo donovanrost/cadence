@@ -17,7 +17,7 @@ defmodule Cadence.Platform.Architecture.BaselineTest do
 
     findings = [
       finding(:direction, "Cadence.Commanding.Events", "Cadence.Control.Thing"),
-      finding(:direction, "Cadence.Dashboards.Source", "Cadence.Projections.Query")
+      finding(:direction, "Cadence.Reads.Dashboards.Source", "Cadence.Projections.Query")
     ]
 
     assert {[], []} = Baseline.diff(findings, entries)
@@ -28,7 +28,7 @@ defmodule Cadence.Platform.Architecture.BaselineTest do
 
     findings = [
       finding(:direction, "Cadence.Commanding.Events", "Cadence.Control.Other"),
-      finding(:direction, "Cadence.Dashboards.Source", "Cadence.Projections.Query")
+      finding(:direction, "Cadence.Reads.Dashboards.Source", "Cadence.Projections.Query")
     ]
 
     assert {[%{sink_module: "Cadence.Control.Other"}], [%{source: "Cadence.Commanding.Events"}]} =

@@ -1,0 +1,3 @@
+# B3: dashboards engine, sources and runtime -> reads
+Cadence.Dashboards.* -> Cadence.Reads.Dashboards.*
+Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval -> Cadence.Reads.OperationalIntervals.EffectiveInterval

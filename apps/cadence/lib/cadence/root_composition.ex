@@ -10,7 +10,6 @@ defmodule Cadence.RootComposition do
 
   alias Cadence.Control.Commanding.ProcessNamespace, as: CommandProcessNamespace
   alias Cadence.Control.ProcessNamespace, as: ControlProcessNamespace
-  alias Cadence.Dashboards.{RuntimeCache, RuntimeComposition, SourceCircuitBreaker}
   alias Cadence.Data.IngressArchive
   alias Cadence.Data.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
@@ -18,6 +17,7 @@ defmodule Cadence.RootComposition do
   alias Cadence.Data.Runtime.{IngressArchiveConsumer, Persistence}
   alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore, Storage}
   alias Cadence.Platform.Observability
+  alias Cadence.Reads.Dashboards.{RuntimeCache, RuntimeComposition, SourceCircuitBreaker}
   alias Cadence.Reads.MissionHealthSampler
 
   @enforce_keys [
@@ -252,7 +252,7 @@ defmodule Cadence.RootComposition do
         consumer_opts(
           opts,
           :dashboard_runtime_fact_consumer_opts,
-          Cadence.Dashboards.RuntimeFactConsumer,
+          Cadence.Reads.Dashboards.RuntimeFactConsumer,
           event_bus
         ),
       control_contact_fact_consumer_opts:
