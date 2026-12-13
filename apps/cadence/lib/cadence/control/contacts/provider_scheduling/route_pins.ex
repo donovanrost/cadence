@@ -12,8 +12,8 @@ defmodule Cadence.Control.Contacts.ProviderScheduling.RoutePins do
   """
 
   alias Cadence.Management.Comms.TransportStore
-  alias Cadence.Management.{ProviderAccountGrants, Providers}
   alias Cadence.Management.Contacts, as: ManagementContacts
+  alias Cadence.Management.{ProviderAccountGrants, Providers}
   alias Cadence.Management.Providers.Contracts.MissionProvider
 
   @doc "Loads the pins for `rules` (one batch per store, one archived-provider query)."
