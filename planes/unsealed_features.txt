@@ -19,6 +19,4 @@ Management.Configuration
 Management.ContactPlanning
 Management.ContactRequirements
 Management.PlanningPolicies
-Management.Extensions
 
-Management.SourceEndpoints
