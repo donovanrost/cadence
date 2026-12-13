@@ -10,7 +10,7 @@ defmodule Cadence.Reads.CommandGroups.MemberCheck do
   then Cadence.Reads.CommandGroupMembersChangedTest pins the two together.
   """
 
-  alias Cadence.Control.Commanding.Contracts.CommandGroup
+  alias Cadence.Control.CommandGroups.Contracts.CommandGroup
 
   @spec as_submitted(CommandGroup.t(), non_neg_integer()) ::
           :ok | {:error, {:command_group_members_changed, non_neg_integer(), non_neg_integer()}}

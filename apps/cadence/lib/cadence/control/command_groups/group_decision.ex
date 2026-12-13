@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.GroupDecision do
+defmodule Cadence.Control.CommandGroups.GroupDecision do
   @moduledoc """
   The second operator's decision on a command group
   (docs/apogee/domain/group-requests.md §3): `go`, `go_excluding` (named
@@ -18,8 +18,8 @@ defmodule Cadence.Control.Commanding.GroupDecision do
 
   alias Cadence.Platform.Auth.Contracts.Scope
 
-  alias Cadence.Control.Commanding.Contracts.CommandGroup
-  alias Cadence.Control.Commanding.Groups.{Admission, GroupStore}
+  alias Cadence.Control.CommandGroups.{Admission, GroupStore}
+  alias Cadence.Control.CommandGroups.Contracts.CommandGroup
   alias Cadence.Control.Commanding.WithdrawnAtGo
   alias Cadence.Management.Accountability
   alias Cadence.Management.Commanding, as: ManagementCommanding

@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.Groups.GroupStore do
+defmodule Cadence.Control.CommandGroups.GroupStore do
   @moduledoc """
   Persistence for command groups. Writes are bulk (`insert_all` in chunks of
   500) so a 5,000-member submit stays short under the command-basis lock
@@ -20,8 +20,8 @@ defmodule Cadence.Control.Commanding.Groups.GroupStore do
 
   alias Cadence.Management.Commanding.Contracts.{CommandApproval, CommandRequest}
 
-  alias Cadence.Control.Commanding.Contracts.CommandGroup
-  alias Cadence.Control.Commanding.Groups.{CommandGroupEventRow, CommandGroupRow}
+  alias Cadence.Control.CommandGroups.{CommandGroupEventRow, CommandGroupRow}
+  alias Cadence.Control.CommandGroups.Contracts.CommandGroup
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Repo
 

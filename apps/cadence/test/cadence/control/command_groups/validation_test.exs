@@ -1,9 +1,9 @@
-defmodule Cadence.Control.Commanding.Groups.ValidationTest do
+defmodule Cadence.Control.CommandGroups.ValidationTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.CommandAuthoringFixtures
   alias Cadence.CommandReviewFixtures
-  alias Cadence.Control.Commanding.Groups.Validation
+  alias Cadence.Control.CommandGroups.Validation
   alias Cadence.ExactCommandAuthoringFixtures, as: Fixtures
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore

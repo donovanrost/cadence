@@ -4,9 +4,9 @@ defmodule Cadence.Control.Commanding.ExpirySweepTest do
   import Ecto.Query
   import Cadence.CommandGroupFixtures
 
+  alias Cadence.Control.CommandGroups.GroupStore
+  alias Cadence.Control.CommandGroups.GroupSubmission
   alias Cadence.Control.Commanding.{Cancellation, CommandQueueEntryRow, CommandRequestRow}
-  alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Control.Commanding.GroupSubmission
   alias Cadence.Reads.CommandGroups
   alias Cadence.Reads.CommandGroups.Rows
 

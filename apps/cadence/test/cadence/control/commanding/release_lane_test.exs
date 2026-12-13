@@ -10,7 +10,7 @@ defmodule Cadence.Control.Commanding.ReleaseLaneTest do
     RequestQueueStore
   }
 
-  alias Cadence.Control.Commanding.Groups.CommandGroupRow
+  alias Cadence.Control.CommandGroups.CommandGroupRow
 
   alias Cadence.CommandReviewFixtures
   alias Cadence.Platform.Missions.MissionRow

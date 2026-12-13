@@ -9,7 +9,7 @@ defmodule CadenceWeb.Console.SpacecraftUplinkAPITest do
   alias Cadence.Control.Commanding.{CommandQueueEntryRow, CommandReleaseAttemptRow}
   alias Cadence.Control.Commanding.Contracts.CommandReleaseAttempt
 
-  alias Cadence.Control.Commanding.Groups.GroupStore
+  alias Cadence.Control.CommandGroups.GroupStore
   alias Cadence.Control.UplinkReadiness
   alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures

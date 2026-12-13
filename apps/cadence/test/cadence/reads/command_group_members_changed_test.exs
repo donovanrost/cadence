@@ -11,8 +11,8 @@ defmodule Cadence.Reads.CommandGroupMembersChangedTest do
 
   alias Cadence.Boundary.Ids
   alias Cadence.CommandMemberFixtures
-  alias Cadence.Control.Commanding.{GroupDecision, GroupSubmission}
-  alias Cadence.Control.Commanding.Groups.GroupStore
+  alias Cadence.Control.CommandGroups.{GroupDecision, GroupSubmission}
+  alias Cadence.Control.CommandGroups.GroupStore
   alias Cadence.Reads.CommandGroups
 
   setup do

@@ -3,7 +3,7 @@ defmodule Cadence.Reads.CommandPreflightTest do
 
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Control.Commanding.GroupSubmission
+  alias Cadence.Control.CommandGroups.GroupSubmission
   alias Cadence.Reads.{CommandPreflight, Passes}
 
   setup do

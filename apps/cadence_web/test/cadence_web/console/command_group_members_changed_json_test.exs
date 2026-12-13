@@ -9,7 +9,7 @@ defmodule CadenceWeb.Console.CommandGroupMembersChangedJSONTest do
 
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Control.Commanding.{GroupDecision, GroupSubmission}
+  alias Cadence.Control.CommandGroups.{GroupDecision, GroupSubmission}
   alias Cadence.Reads.CommandGroups
   alias CadenceWeb.Console.CommandGroupJSON
 

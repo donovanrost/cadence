@@ -1,11 +1,11 @@
-defmodule Cadence.Control.Commanding.Groups.CommandGroupRow do
+defmodule Cadence.Control.CommandGroups.CommandGroupRow do
   @moduledoc false
 
   use Ecto.Schema
 
   import Ecto.Changeset
 
-  alias Cadence.Control.Commanding.Contracts.CommandGroup
+  alias Cadence.Control.CommandGroups.Contracts.CommandGroup
   alias Cadence.Platform.JsonDocument
 
   @primary_key {:command_group_id, :string, autogenerate: false}

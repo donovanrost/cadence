@@ -1,11 +1,11 @@
-defmodule Cadence.Control.Commanding.GroupNotes do
+defmodule Cadence.Control.CommandGroups.GroupNotes do
   @moduledoc """
   Request log notes on a command group (M19): an append-only `note` event by
   the session operator, allowed in any group state (including finished ones,
   for the shift record).
   """
 
-  alias Cadence.Control.Commanding.Groups.GroupStore
+  alias Cadence.Control.CommandGroups.GroupStore
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ScopedReadUpdates

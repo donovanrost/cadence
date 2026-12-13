@@ -5,8 +5,8 @@ defmodule Cadence.Control.UplinkReadinessTest do
   import Ecto.Query
   import Cadence.CommandGroupFixtures
 
+  alias Cadence.Control.CommandGroups.GroupSubmission
   alias Cadence.Control.Commanding.CommandRequestRow
-  alias Cadence.Control.Commanding.GroupSubmission
   alias Cadence.Control.Contacts.ContactStore.ScheduledContactRow
   alias Cadence.Control.Contacts.Contracts.ScheduledContact
   alias Cadence.Control.{UplinkQualification, UplinkReadiness}

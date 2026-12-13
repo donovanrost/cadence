@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.GroupAbort do
+defmodule Cadence.Control.CommandGroups.GroupAbort do
   @moduledoc """
   Abort a command group and cancel a single request (M20, DECISIONS #31).
 
@@ -8,10 +8,10 @@ defmodule Cadence.Control.Commanding.GroupAbort do
   keep running. A single request can be canceled under the same rule.
   """
 
+  alias Cadence.Control.CommandGroups.Contracts.CommandGroup
+  alias Cadence.Control.CommandGroups.{GroupStore, Timeline}
   alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.{Cancellation, Dispatcher, ProcessNamespace}
-  alias Cadence.Control.Commanding.Contracts.CommandGroup
-  alias Cadence.Control.Commanding.Groups.{GroupStore, Timeline}
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions

@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.Groups.GroupSizeScaleTest do
+defmodule Cadence.Control.CommandGroups.GroupSizeScaleTest do
   @moduledoc """
   How one command group behaves as it grows (#795): preflight, submit and the group read at
   N spacecraft x K stacked commands, with the size guard lifted out of the way. Excluded by default
@@ -9,7 +9,7 @@ defmodule Cadence.Control.Commanding.Groups.GroupSizeScaleTest do
 
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Control.Commanding.GroupSubmission
+  alias Cadence.Control.CommandGroups.GroupSubmission
   alias Cadence.Reads.{CommandGroups, CommandPreflight}
 
   @moduletag :scale

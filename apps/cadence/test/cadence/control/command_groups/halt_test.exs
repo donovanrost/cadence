@@ -1,12 +1,12 @@
-defmodule Cadence.Control.Commanding.Groups.HaltTest do
+defmodule Cadence.Control.CommandGroups.HaltTest do
   use Cadence.DataCase, async: false
 
   import Ecto.Query
   import Cadence.CommandGroupFixtures
 
+  alias Cadence.Control.CommandGroups.{GroupStore, Halt}
+  alias Cadence.Control.CommandGroups.GroupSubmission
   alias Cadence.Control.Commanding.{Cancellation, CommandRequestRow}
-  alias Cadence.Control.Commanding.Groups.{GroupStore, Halt}
-  alias Cadence.Control.Commanding.GroupSubmission
   alias Cadence.Reads.CommandGroups
 
   setup do

@@ -1,12 +1,12 @@
-defmodule Cadence.Control.Commanding.GroupSubmissionTest do
+defmodule Cadence.Control.CommandGroups.GroupSubmissionTest do
   use Cadence.DataCase, async: false
 
   import Ecto.Query
   import Cadence.CommandGroupFixtures
 
+  alias Cadence.Control.CommandGroups.GroupStore
+  alias Cadence.Control.CommandGroups.GroupSubmission
   alias Cadence.Control.Commanding.{CommandApprovalRow, CommandQueueEntryRow}
-  alias Cadence.Control.Commanding.Groups.GroupStore
-  alias Cadence.Control.Commanding.GroupSubmission
   alias Cadence.Control.Commanding.RequestDigest
   alias Cadence.Reads.CommandGroups.Rows
 

@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.Groups.ExpiryAcknowledgement do
+defmodule Cadence.Control.CommandGroups.ExpiryAcknowledgement do
   @moduledoc """
   The write half of the `expired_group` attention source (ux U75, DECISIONS #97): marking a
   group's `expired` timeline event as seen. Seen is recorded on that event's payload (`seen_at`,
@@ -9,7 +9,7 @@ defmodule Cadence.Control.Commanding.Groups.ExpiryAcknowledgement do
 
   import Ecto.Query
 
-  alias Cadence.Control.Commanding.Groups.CommandGroupEventRow
+  alias Cadence.Control.CommandGroups.CommandGroupEventRow
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.Policy

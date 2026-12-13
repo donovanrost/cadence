@@ -10,9 +10,9 @@ defmodule Cadence.Control.Commanding.MonitoringApplyCommandingTest do
 
   alias Cadence.CommandGroupFixtures
   alias Cadence.Control.ActivationExecution, as: ControlActivations
+  alias Cadence.Control.CommandGroups.{GroupDecision, GroupSubmission}
+  alias Cadence.Control.CommandGroups.GroupStore
   alias Cadence.Control.Commanding.ActiveBasis
-  alias Cadence.Control.Commanding.{GroupDecision, GroupSubmission}
-  alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.RequestBasis
   alias Cadence.Control.Configuration
   alias Cadence.Control.SpacecraftConfiguration.{Active, Review}

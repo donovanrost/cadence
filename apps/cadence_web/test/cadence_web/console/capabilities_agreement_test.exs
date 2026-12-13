@@ -5,7 +5,7 @@ defmodule CadenceWeb.Console.CapabilitiesAgreementTest do
   """
   use CadenceWeb.ConnCase, async: true
 
-  alias Cadence.Control.Commanding.GroupAbort
+  alias Cadence.Control.CommandGroups.GroupAbort
   alias Cadence.Management.Commanding
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Administration.OrganizationPeople

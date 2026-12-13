@@ -1,0 +1,8 @@
+# Z1-S7 part 2: the group workflows become Control.CommandGroups (coordinator ruling after S7).
+Cadence.Control.Commanding.Groups.* -> Cadence.Control.CommandGroups.*
+Cadence.Control.Commanding.Contracts.CommandGroup -> Cadence.Control.CommandGroups.Contracts.CommandGroup
+Cadence.Control.Commanding.GroupSubmission -> Cadence.Control.CommandGroups.GroupSubmission
+Cadence.Control.Commanding.GroupDecision -> Cadence.Control.CommandGroups.GroupDecision
+Cadence.Control.Commanding.GroupNotes -> Cadence.Control.CommandGroups.GroupNotes
+Cadence.Control.Commanding.GroupAbort -> Cadence.Control.CommandGroups.GroupAbort
+Cadence.Control.Commanding.GroupRelease -> Cadence.Control.CommandGroups.GroupRelease

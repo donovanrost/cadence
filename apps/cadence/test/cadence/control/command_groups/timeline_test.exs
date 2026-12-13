@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.Groups.TimelineTest do
+defmodule Cadence.Control.CommandGroups.TimelineTest do
   use Cadence.DataCase, async: false
 
   import Cadence.CommandGroupFixtures
@@ -12,8 +12,8 @@ defmodule Cadence.Control.Commanding.Groups.TimelineTest do
 
   alias Cadence.Control.Commanding.Contracts.CommandReleaseAttempt
 
-  alias Cadence.Control.Commanding.{GroupAbort, GroupSubmission}
-  alias Cadence.Control.Commanding.Groups.{GroupStore, Timeline}
+  alias Cadence.Control.CommandGroups.{GroupAbort, GroupSubmission}
+  alias Cadence.Control.CommandGroups.{GroupStore, Timeline}
   alias Cadence.Reads.CommandGroups
   alias Cadence.Reads.CommandGroups.Rows
 

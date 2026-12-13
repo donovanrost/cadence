@@ -9,9 +9,9 @@ defmodule CadenceWeb.Console.ContactReleaseAPITest do
   import Cadence.GroupReleaseFixtures
   import Ecto.Query
 
+  alias Cadence.Control.CommandGroups.Contracts.CommandGroup
+  alias Cadence.Control.CommandGroups.GroupStore
   alias Cadence.Control.Commanding.CommandQueueEntryRow
-  alias Cadence.Control.Commanding.Contracts.CommandGroup
-  alias Cadence.Control.Commanding.Groups.GroupStore
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures

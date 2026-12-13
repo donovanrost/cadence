@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.Groups.Halt do
+defmodule Cadence.Control.CommandGroups.Halt do
   @moduledoc """
   Stop on failure per target (DECISIONS #31): a group member must not release
   after an earlier member of the same target (same group, lower position)

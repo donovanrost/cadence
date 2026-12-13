@@ -15,7 +15,7 @@ defmodule Cadence.Reads.CommandGroups.Page do
   another group, mission or list is `{:error, :invalid_cursor}`.
   """
 
-  alias Cadence.Control.Commanding.Groups.CommandGroupEventRow
+  alias Cadence.Control.CommandGroups.CommandGroupEventRow
 
   @default_targets 100
   @max_targets 500

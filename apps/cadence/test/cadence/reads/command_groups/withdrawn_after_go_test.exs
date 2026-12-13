@@ -9,8 +9,8 @@ defmodule Cadence.Reads.CommandGroups.WithdrawnAfterGoTest do
   import Cadence.CommandGroupFixtures
   import Ecto.Query
 
+  alias Cadence.Control.CommandGroups.GroupSubmission
   alias Cadence.Control.Commanding.CommandRequestRow
-  alias Cadence.Control.Commanding.GroupSubmission
   alias Cadence.Reads.CommandGroups
   alias Cadence.Reads.CommandGroups.{Page, WithdrawnAfterGo}
 

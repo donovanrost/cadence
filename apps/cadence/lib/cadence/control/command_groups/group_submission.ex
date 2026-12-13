@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Commanding.GroupSubmission do
+defmodule Cadence.Control.CommandGroups.GroupSubmission do
   @moduledoc """
   Submits a command group (docs/apogee/domain/group-requests.md §3), following
   domain's Q5 plan: validate every member **without** the activation lock,
@@ -18,8 +18,8 @@ defmodule Cadence.Control.Commanding.GroupSubmission do
 
   alias Cadence.Platform.Auth.Contracts.Scope
 
-  alias Cadence.Control.Commanding.Contracts.CommandGroup
-  alias Cadence.Control.Commanding.Groups.{Admission, GroupStore, Validation}
+  alias Cadence.Control.CommandGroups.{Admission, GroupStore, Validation}
+  alias Cadence.Control.CommandGroups.Contracts.CommandGroup
   alias Cadence.Control.Commanding.WithdrawnAtGo
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Management.Commanding.Contracts.ApprovedCommand

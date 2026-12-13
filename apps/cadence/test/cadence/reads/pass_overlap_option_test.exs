@@ -9,7 +9,7 @@ defmodule Cadence.Reads.PassOverlapOptionTest do
 
   import Cadence.CommandGroupFixtures
 
-  alias Cadence.Control.Commanding.GroupSubmission
+  alias Cadence.Control.CommandGroups.GroupSubmission
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Control.Contacts.Contracts.ScheduledContact
   alias Cadence.Management.Contacts
