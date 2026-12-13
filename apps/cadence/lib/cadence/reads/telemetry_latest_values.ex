@@ -8,15 +8,15 @@ defmodule Cadence.Reads.TelemetryLatestValues do
 
   alias Cadence.Platform.Jobs
 
+  alias Cadence.Data.Telemetry.CurrentValueStore
+  alias Cadence.Data.Telemetry.EffectiveSelection
+  alias Cadence.Data.Telemetry.LatestProjectionOrder
+  alias Cadence.Data.Telemetry.Sample
+  alias Cadence.Data.Telemetry.SampleRecords
+  alias Cadence.Data.Telemetry.SourceFilters
+  alias Cadence.Data.Telemetry.Storage.ObservationIdentityStates
   alias Cadence.Platform.Repo
   alias Cadence.Reads.TelemetryLatestValues.{RebuildRunRow, Run}
-  alias Cadence.Telemetry.CurrentValueStore
-  alias Cadence.Telemetry.EffectiveSelection
-  alias Cadence.Telemetry.LatestProjectionOrder
-  alias Cadence.Telemetry.Sample
-  alias Cadence.Telemetry.SampleRecords
-  alias Cadence.Telemetry.SourceFilters
-  alias Cadence.Telemetry.Storage.ObservationIdentityStates
 
   @spec rebuild(binary(), keyword()) :: {:ok, non_neg_integer()} | {:error, term()}
   def rebuild(mission_id, opts \\ []) when is_binary(mission_id) and is_list(opts) do

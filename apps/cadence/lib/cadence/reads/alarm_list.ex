@@ -4,17 +4,17 @@ defmodule Cadence.Reads.AlarmList do
   `semantic_latest_alarm_states` (#451 T3c; it read the ground limit states before), each with its
   point's name, unit and description and when it entered its current state (`first_crossed_at`).
   Severity uses the console vocabulary: `critical | caution | nominal`, from the alarm level
-  (`SemanticRuntime.AlarmLevel`).
+  (`Data.Semantics.AlarmLevel`).
 
   What a live alarm does not carry is `null` on the wire: the sampled `value` (a state is written
   on a transition, not the value that caused it), `condition` and `limit_set_name` (ground-limit
   words), and `thresholds` (a rule is not a red/yellow pair).
   """
 
+  alias Cadence.Data.Semantics.AlarmLevel
+  alias Cadence.Data.Semantics.Observations.AlarmPage
   alias Cadence.Reads.PointCatalog
   alias Cadence.Reads.{PointInfo, SpacecraftMetadata}
-  alias Cadence.SemanticObservations.AlarmPage
-  alias Cadence.SemanticRuntime.AlarmLevel
   alias Cadence.SpacecraftStore
 
   @default_limit 100
@@ -29,7 +29,7 @@ defmodule Cadence.Reads.AlarmList do
   `:exclude_spacecraft_id`, `:limit` (1 to #{@max_limit}, default #{@default_limit}), `:cursor`
   (a previous page's `next_cursor`).
 
-  The filters, the order and the page are SQL (`Cadence.SemanticObservations.AlarmPage`), so a page
+  The filters, the order and the page are SQL (`Cadence.Data.Semantics.Observations.AlarmPage`), so a page
   costs the page, not the fleet; the point catalog is read once for the names. `total` counts the
   rows matching the filters, whatever the page; `summary` counts every active alarm of the mission.
   """

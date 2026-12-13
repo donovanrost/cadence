@@ -13,9 +13,9 @@ defmodule Cadence.Reads.PointSearch do
   Callers authorize first.
   """
 
+  alias Cadence.Data.Telemetry.PointLatest
   alias Cadence.Reads.{MonitoredParameters, PointLimitState, Telemetry}
   alias Cadence.Reads.PointCatalog
-  alias Cadence.Telemetry.PointLatest
 
   @max_limit 200
   @text_types [:string, :bytes, :text]

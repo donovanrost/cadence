@@ -6,13 +6,13 @@ defmodule Cadence.Reads.DerivedTelemetryLatestValues do
 
   alias Ecto.Changeset
 
-  alias Cadence.DerivedTelemetry.Sample
-  alias Cadence.DerivedTelemetry.Store
+  alias Cadence.Data.DerivedTelemetry.Sample
+  alias Cadence.Data.DerivedTelemetry.Store
   alias Cadence.Platform.Jobs
 
+  alias Cadence.Data.Telemetry.LatestProjectionOrder
   alias Cadence.Platform.Repo
   alias Cadence.Reads.DerivedTelemetryLatestValues.{RebuildRunRow, Run}
-  alias Cadence.Telemetry.LatestProjectionOrder
 
   @spec rebuild(binary(), keyword()) :: {:ok, non_neg_integer()} | {:error, term()}
   def rebuild(mission_id, opts \\ []) when is_binary(mission_id) and is_list(opts) do

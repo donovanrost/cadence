@@ -13,6 +13,7 @@ defmodule Cadence.Data.Runtime.BootIsolationTest do
     assert is_pid(Process.whereis(Cadence.Data.Runtime.CapabilityRegistry))
     assert is_pid(Process.whereis(Cadence.Data.Runtime.Registry))
     assert is_pid(Process.whereis(Cadence.Data.Runtime.MissionSupervisor))
+    assert is_pid(Process.whereis(Cadence.Data.Telemetry.RuntimeHealth))
     assert_unstarted(Cadence.Management.Supervisor)
     assert_unstarted(Cadence.Control.Supervisor)
     assert_unstarted(Cadence.Platform.Repo)

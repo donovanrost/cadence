@@ -33,7 +33,6 @@ defmodule Cadence.Reads.Supervisor do
 
     children =
       [
-        {Cadence.Telemetry.RuntimeHealth, runtime_health_child_opts(opts, composition)},
         {Cadence.Reads.FactConsumers.Runtime,
          fact_consumer_opts(
            opts,
@@ -109,9 +108,6 @@ defmodule Cadence.Reads.Supervisor do
     end
   end
 
-  defp runtime_health_child_opts(_opts, %RootComposition{} = composition),
-    do: composition.runtime_health_child_opts
-
   defp fact_consumer_opts(_opts, _key, configured_opts, %RootComposition{} = composition) do
     Keyword.put(configured_opts, :event_bus, composition.event_bus)
   end
@@ -129,7 +125,6 @@ defmodule Cadence.Reads.Supervisor do
           []
           |> copy_option(opts, :name, :projections_supervisor_name)
           |> copy_option(opts, :dashboard_runtime_composition)
-          |> copy_option(opts, :runtime_health_child_opts)
           |> copy_option(opts, :dashboard_runtime_fact_consumer_opts)
           |> copy_option(
             opts,

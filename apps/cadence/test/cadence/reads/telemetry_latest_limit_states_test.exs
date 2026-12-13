@@ -1,18 +1,19 @@
 defmodule Cadence.Reads.TelemetryLatestLimitStatesTest do
+  alias Cadence.Data.Limits
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.Control.DerivedTelemetry, as: DerivedTelemetryService
-  alias Cadence.Limits.Store
+  alias Cadence.Data.Limits.Store
   alias Cadence.Platform.Jobs
   alias Cadence.Reads.TelemetryLatestLimitStates
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
+  alias Cadence.Data.Limits.Definition
+  alias Cadence.Data.Limits.Store
+  alias Cadence.Data.Limits.Store.LatestStateRow, as: TelemetryLatestLimitStateRow
+  alias Cadence.Data.Limits.Store.LimitEventRow, as: TelemetryLimitEventRow
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Limits.Definition
-  alias Cadence.Limits.Store
-  alias Cadence.Limits.Store.LatestStateRow, as: TelemetryLatestLimitStateRow
-  alias Cadence.Limits.Store.LimitEventRow, as: TelemetryLimitEventRow
   alias Cadence.Semantics.Derived.Definition, as: DerivedTelemetryDefinition
   alias Cadence.Telemetry.PacketDefinition
 
@@ -27,7 +28,7 @@ defmodule Cadence.Reads.TelemetryLatestLimitStatesTest do
         thresholds: %{"yellow_high" => 10, "red_high" => 20}
       })
 
-    assert {:ok, ^limit_definition} = Cadence.Limits.persist_limit_definition(limit_definition)
+    assert {:ok, ^limit_definition} = Limits.persist_limit_definition(limit_definition)
 
     assert {:ok, _result} =
              Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
@@ -39,7 +40,7 @@ defmodule Cadence.Reads.TelemetryLatestLimitStatesTest do
                raw_evidence_fixture(2, 15, 1_700_000_310)
              )
 
-    assert {:ok, limit_run} = Cadence.Limits.evaluate("mission-alpha")
+    assert {:ok, limit_run} = Limits.evaluate("mission-alpha")
     assert limit_run.status == :completed
 
     assert ground_state("HK.counter").limit_state ==
@@ -114,10 +115,10 @@ defmodule Cadence.Reads.TelemetryLatestLimitStatesTest do
              Cadence.Governance.persist_derived_definition(derived_definition)
 
     assert {:ok, ^telemetry_limit_definition} =
-             Cadence.Limits.persist_limit_definition(telemetry_limit_definition)
+             Limits.persist_limit_definition(telemetry_limit_definition)
 
     assert {:ok, ^derived_limit_definition} =
-             Cadence.Limits.persist_limit_definition(derived_limit_definition)
+             Limits.persist_limit_definition(derived_limit_definition)
 
     assert {:ok, _result} =
              Cadence.IngressTestSupport.process_and_persist_telemetry_ingress(
