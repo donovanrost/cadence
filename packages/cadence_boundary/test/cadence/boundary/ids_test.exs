@@ -14,7 +14,7 @@ defmodule Cadence.Boundary.IdsTest do
 
   test "only Cadence.Boundary.Ids defines the managed source endpoint prefix" do
     root = Path.expand("../../../../..", __DIR__)
-    ids_path = Path.join(root, "apps/cadence/lib/cadence/boundary/ids.ex")
+    ids_path = Path.join(root, "packages/cadence_boundary/lib/cadence/boundary/ids.ex")
 
     paths = Path.wildcard(Path.join(root, "{apps,packages}/*/lib/**/*.{ex,exs}"))
     assert ids_path in paths

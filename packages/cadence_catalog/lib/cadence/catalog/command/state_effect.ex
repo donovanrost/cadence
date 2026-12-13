@@ -7,8 +7,8 @@ defmodule Cadence.Catalog.Command.StateEffect do
   while another consumer may project the same effect into its own state model.
   """
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Catalog.Command.Normalize
-  alias Cadence.Catalog.Ids
 
   @type operation :: :set | :increment | :decrement | :toggle
 
