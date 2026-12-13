@@ -8,7 +8,7 @@ defmodule CadenceWorkspace.MixProject do
   # tests of its own (`plane_test/<layer>` in its app): `@no_start_layers`.
   @app_layers [:platform, :data]
   @plane_layers [:management, :control, :reads]
-  @no_start_layers [:data, :management, :control, :reads]
+  @no_start_layers [:data | @plane_layers]
 
   @child_apps [
     :cadence_platform,

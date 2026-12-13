@@ -10,7 +10,9 @@ defmodule Cadence.Reads.BootTest do
   use ExUnit.Case, async: false
 
   setup_all do
-    for app <- Application.spec(:cadence, :applications) -- [:cadence, :cadence_platform] do
+    for app <-
+          Application.spec(:cadence, :applications) --
+            [:cadence, :cadence_platform, :cadence_data] do
       {:ok, _started} = Application.ensure_all_started(app)
     end
 
@@ -22,7 +24,9 @@ defmodule Cadence.Reads.BootTest do
     {:ok, _started} = Application.ensure_all_started(:cadence_platform)
     on_exit(fn -> Application.stop(:cadence_platform) end)
     assert is_pid(Process.whereis(Cadence.Platform.Supervisor))
-    start_supervised!(Cadence.Data.Runtime.Supervisor)
+    # Data is its own application (AD): started here, stopped with the test, before Platform.
+    {:ok, _started} = Application.ensure_all_started(:cadence_data)
+    on_exit(fn -> Application.stop(:cadence_data) end)
     assert is_pid(Process.whereis(Cadence.Data.Runtime.Supervisor))
     start_supervised!(Cadence.Control.Supervisor)
     assert is_pid(Process.whereis(Cadence.Control.Supervisor))

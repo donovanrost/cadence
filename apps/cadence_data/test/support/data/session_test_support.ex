@@ -27,7 +27,7 @@ defmodule Cadence.SessionTestSupport do
 
   def install_default_policy! do
     {:ok, original} =
-      :supervisor.get_childspec(Cadence.Supervisor, Cadence.Data.Runtime.Supervisor)
+      :supervisor.get_childspec(Cadence.Data.Supervisor, Cadence.Data.Runtime.Supervisor)
 
     replace_root(
       {Cadence.Data.Runtime.Supervisor,
@@ -38,9 +38,9 @@ defmodule Cadence.SessionTestSupport do
   end
 
   defp replace_root(spec) do
-    :ok = Supervisor.terminate_child(Cadence.Supervisor, Cadence.Data.Runtime.Supervisor)
-    :ok = Supervisor.delete_child(Cadence.Supervisor, Cadence.Data.Runtime.Supervisor)
-    {:ok, _} = Supervisor.start_child(Cadence.Supervisor, spec)
+    :ok = Supervisor.terminate_child(Cadence.Data.Supervisor, Cadence.Data.Runtime.Supervisor)
+    :ok = Supervisor.delete_child(Cadence.Data.Supervisor, Cadence.Data.Runtime.Supervisor)
+    {:ok, _} = Supervisor.start_child(Cadence.Data.Supervisor, spec)
   end
 
   def ready!(mission, contact, path, binding) do
