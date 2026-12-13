@@ -24,10 +24,10 @@ defmodule Cadence.Reads.CommsDirectory do
   alias Cadence.Management.Configuration.Kinds
   alias Cadence.Platform.Auth.Scope
 
-  alias Cadence.Reads.Ephemeris.Pairs
   alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts}
 
   alias Cadence.Reads.Comms.ProviderHealth
+  alias Cadence.Reads.Ephemeris.Pairs
   alias Cadence.Reads.OperationalState
 
   @default_limit 100

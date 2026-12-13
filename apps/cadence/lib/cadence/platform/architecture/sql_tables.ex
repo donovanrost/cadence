@@ -22,7 +22,7 @@ defmodule Cadence.Platform.Architecture.SqlTables do
   list past its first table, and SQL assembled across several literals.
   """
 
-  alias Cadence.Platform.Architecture.Finding
+  alias Cadence.Platform.Architecture.{Finding, Layer}
 
   @mention ~r/\b(?:FROM|JOIN|INTO|UPDATE|TRUNCATE(?:\s+TABLE)?|LOCK\s+TABLE|REFERENCES)\s+(?:ONLY\s+)?"?(?:public\.)?([a-z_][a-z0-9_]*)"?/i
   @write ~r/\b(?:INSERT\s+INTO|UPDATE|DELETE\s+FROM|TRUNCATE(?:\s+TABLE)?)\s+(?:ONLY\s+)?"?(?:public\.)?([a-z_][a-z0-9_]*)"?/i
@@ -47,7 +47,7 @@ defmodule Cadence.Platform.Architecture.SqlTables do
     conflicts =
       for {table, names} <- grouped,
           names
-          |> Enum.map(&Cadence.Platform.Architecture.Layer.feature_key/1)
+          |> Enum.map(&Layer.feature_key/1)
           |> Enum.uniq()
           |> length() > 1,
           do: {table, Enum.sort(names)}
@@ -122,19 +122,15 @@ defmodule Cadence.Platform.Architecture.SqlTables do
   @spec accesses(String.t()) :: [{String.t(), access()}]
   def accesses(source) do
     case Code.string_to_quoted(source) do
-      {:ok, ast} ->
-        ast
-        |> collect()
-        |> Enum.reduce(%{}, fn {table, access}, acc ->
-          Map.update(acc, table, access, fn old ->
-            if :write in [old, access], do: :write, else: :read
-          end)
-        end)
-        |> Enum.to_list()
-
-      {:error, _} ->
-        []
+      {:ok, ast} -> ast |> collect() |> Enum.reduce(%{}, &merge_access/2) |> Enum.to_list()
+      {:error, _} -> []
     end
+  end
+
+  defp merge_access({table, access}, acc) do
+    Map.update(acc, table, access, fn old ->
+      if :write in [old, access], do: :write, else: :read
+    end)
   end
 
   defp collect(ast) do

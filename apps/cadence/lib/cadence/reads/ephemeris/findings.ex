@@ -19,8 +19,8 @@ defmodule Cadence.Reads.Ephemeris.Findings do
   """
 
   import Cadence.Platform.Params, only: [empty_string_to_nil: 1]
-  alias Cadence.Reads.Ephemeris.Pairs
   alias Cadence.Platform.Repo
+  alias Cadence.Reads.Ephemeris.Pairs
 
   @causes ~w(norad_id_missing failed not_ready)
   @coded ~w(failed not_ready)
