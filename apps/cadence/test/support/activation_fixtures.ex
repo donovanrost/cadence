@@ -4,11 +4,11 @@ defmodule Cadence.ActivationFixtures do
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Catalog.MissionModel.{Compiler, Declaration, Layer, Reference}
   alias Cadence.Control.MissionModelPromotion
+  alias Cadence.Data.Runtime.MissionRuntimeSpec
+  alias Cadence.Data.Runtime.Missions, as: RuntimeMissions
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModels
   alias Cadence.Platform.Missions
-  alias Cadence.Runtime.MissionRuntimeSpec
-  alias Cadence.Runtime.Missions, as: RuntimeMissions
   alias Cadence.Telemetry.PacketDefinition
 
   @doc """

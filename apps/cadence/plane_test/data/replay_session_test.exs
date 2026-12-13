@@ -1,10 +1,10 @@
-defmodule Cadence.Runtime.ReplaySessionTest do
+defmodule Cadence.Data.Runtime.ReplaySessionTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Capability.Dispatch.BindingSet
+  alias Cadence.Data.Runtime.{MissionRuntimeSpec, ReplaySession}
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.MissionModelFixtures
-  alias Cadence.Runtime.{MissionRuntimeSpec, ReplaySession}
 
   test "processes a bounded replay without management, control, projections, or Repo" do
     assert Process.whereis(Cadence.Management.Supervisor) == nil

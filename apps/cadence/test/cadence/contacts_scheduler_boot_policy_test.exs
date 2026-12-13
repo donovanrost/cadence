@@ -9,8 +9,8 @@ defmodule Cadence.ContactsSchedulerBootPolicyTest do
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Control.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.Control.Supervisor, as: ControlSupervisor
-  alias Cadence.Runtime
-  alias Cadence.Runtime.ProcessNamespace, as: RuntimeProcessNamespace
+  alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
+  alias Cadence.Data.Runtime
 
   setup do
     mission_id =

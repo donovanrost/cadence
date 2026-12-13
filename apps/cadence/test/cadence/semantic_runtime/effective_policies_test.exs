@@ -9,9 +9,10 @@ defmodule Cadence.SemanticRuntime.EffectivePoliciesTest do
   """
   use Cadence.DataCase, async: false
 
+  alias Cadence.Data.ProcessNamespace
+  alias Cadence.Data.Runtime.MonitoringPlanCache
   alias Cadence.ExtensionCatalog
   alias Cadence.MonitoringPlanFixtures, as: Fixtures
-  alias Cadence.Runtime.{MonitoringPlanCache, ProcessNamespace}
   alias Cadence.Semantics
 
   alias Cadence.SemanticRuntime.AlarmRules

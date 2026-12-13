@@ -5,7 +5,7 @@ defmodule Cadence.Platform.Architecture.BaselineTest do
 
   @text """
   # node\tkind\tsource_module\tsink_module
-  PF1\tdirection\tCadence.Runtime.Events\tCadence.Control.Thing
+  PF1\tdirection\tCadence.Commanding.Events\tCadence.Control.Thing
   B0\tdirection\tCadence.Dashboards.Source\tCadence.Projections.Query
   """
 
@@ -16,7 +16,7 @@ defmodule Cadence.Platform.Architecture.BaselineTest do
     entries = Baseline.parse(@text)
 
     findings = [
-      finding(:direction, "Cadence.Runtime.Events", "Cadence.Control.Thing"),
+      finding(:direction, "Cadence.Commanding.Events", "Cadence.Control.Thing"),
       finding(:direction, "Cadence.Dashboards.Source", "Cadence.Projections.Query")
     ]
 
@@ -27,17 +27,17 @@ defmodule Cadence.Platform.Architecture.BaselineTest do
     entries = Baseline.parse(@text)
 
     findings = [
-      finding(:direction, "Cadence.Runtime.Events", "Cadence.Control.Other"),
+      finding(:direction, "Cadence.Commanding.Events", "Cadence.Control.Other"),
       finding(:direction, "Cadence.Dashboards.Source", "Cadence.Projections.Query")
     ]
 
-    assert {[%{sink_module: "Cadence.Control.Other"}], [%{source: "Cadence.Runtime.Events"}]} =
+    assert {[%{sink_module: "Cadence.Control.Other"}], [%{source: "Cadence.Commanding.Events"}]} =
              Baseline.diff(findings, entries)
   end
 
   test "a different kind is a different edge" do
     entries = Baseline.parse(@text)
-    findings = [finding(:surface, "Cadence.Runtime.Events", "Cadence.Control.Thing")]
+    findings = [finding(:surface, "Cadence.Commanding.Events", "Cadence.Control.Thing")]
     assert {[_new], [_, _]} = Baseline.diff(findings, entries)
   end
 
@@ -45,7 +45,7 @@ defmodule Cadence.Platform.Architecture.BaselineTest do
     renamed_text = rename(@text)
 
     renamed_findings = [
-      finding(:direction, "Cadence.Data.Events", "Cadence.Control.Thing"),
+      finding(:direction, "Cadence.Control.Events", "Cadence.Control.Thing"),
       finding(:direction, "Cadence.Reads.Dashboards.Source", "Cadence.Reads.Query")
     ]
 
@@ -69,7 +69,7 @@ defmodule Cadence.Platform.Architecture.BaselineTest do
   # What the P2 move tool does to text files: replace full module names on word boundaries.
   defp rename(text) do
     text
-    |> String.replace(~r/\bCadence\.Runtime\.(?=\w)/, "Cadence.Data.")
+    |> String.replace(~r/\bCadence\.Commanding\.(?=\w)/, "Cadence.Control.")
     |> String.replace(~r/\bCadence\.Dashboards\.Source\b/, "Cadence.Reads.Dashboards.Source")
     |> String.replace(~r/\bCadence\.Projections\.Query\b/, "Cadence.Reads.Query")
   end

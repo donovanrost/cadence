@@ -11,8 +11,8 @@ defmodule Cadence.Control.RuntimeFactConsumer do
 
   alias Cadence.Commanding.ProcessNamespace
   alias Cadence.Control.Commanding
+  alias Cadence.Data.Runtime.{Facts, ProcessingResultsPersisted, TransportRecordsPersisted}
   alias Cadence.Platform.EventBus
-  alias Cadence.Runtime.{Facts, ProcessingResultsPersisted, TransportRecordsPersisted}
 
   @spec start_link(keyword()) :: GenServer.on_start()
   def start_link(opts \\ []) do

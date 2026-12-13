@@ -12,6 +12,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
   }
 
   alias Cadence.Contacts.{Path, ScheduledContact}
+  alias Cadence.Data.Runtime
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Limits.Definition, as: LimitDefinition
   alias Cadence.Platform.Jobs
@@ -19,7 +20,6 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
   alias Cadence.Projections.MissionEvents
   alias Cadence.Projections.MissionEvents.Store.MissionEventRow
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
-  alias Cadence.Runtime
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition

@@ -1,4 +1,5 @@
 defmodule Cadence.ReplayTest do
+  alias Cadence.Data.Runtime
   alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.Platform.OperationalEvents
 
@@ -18,7 +19,7 @@ defmodule Cadence.ReplayTest do
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Replay.{Run, Scope}
 
-  alias Cadence.Runtime.ManagedRecords.{
+  alias Cadence.Data.Runtime.ManagedRecords.{
     ManagedActionRequestRow,
     ManagedCapabilityRecordRow,
     ManagedTimerEventRow
@@ -43,8 +44,8 @@ defmodule Cadence.ReplayTest do
   alias Cadence.Telemetry.PacketDefinition
 
   setup do
-    Cadence.Runtime.stop_mission("mission-alpha")
-    on_exit(fn -> Cadence.Runtime.stop_mission("mission-alpha") end)
+    Runtime.stop_mission("mission-alpha")
+    on_exit(fn -> Runtime.stop_mission("mission-alpha") end)
     :ok
   end
 

@@ -13,8 +13,8 @@ defmodule Cadence.ContactsTest do
     TransportProfile
   }
 
+  alias Cadence.Data.Runtime
   alias Cadence.Platform.OperationalEvents
-  alias Cadence.Runtime
 
   setup do
     organization_id =

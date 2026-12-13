@@ -7,9 +7,9 @@ defmodule Cadence.IngressTestSupport do
   alias Cadence.ActivationFixtures
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Control.Ingress, as: ControlIngress
+  alias Cadence.Data.Runtime
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Governance
-  alias Cadence.Runtime
   alias Cadence.SourceEndpoints
 
   @spec process_telemetry_ingress(RawEvidence.t()) ::

@@ -85,7 +85,7 @@ The scopes matter because they determine where code and state belong.
 - Semantic root of the runtime
 - Owns active basis, selectors, source endpoints, spacecraft associations, and
   mission-scoped operational meaning
-- Root runtime workers live under `Cadence.Runtime`
+- Root runtime workers live under `Cadence.Data.Runtime`
 
 ### Realized contact and path
 
@@ -157,7 +157,7 @@ Current flow:
 2. The provider turns those bytes into fixed-size message units or transport
    events.
 3. The provider enqueues those units into a path-local
-   `Cadence.Runtime.ProviderIngressExecutor`.
+   `Cadence.Data.Runtime.ProviderIngressExecutor`.
 4. The executor performs the mission-facing live work:
    - source resolution
    - runtime processing
@@ -170,7 +170,7 @@ This ordered lane is the place where latency matters most.
 ### 4.2 Async sink lanes
 
 The current implementation routes several durable side effects through
-`Cadence.Runtime.IngressPersistenceProjector`. ADR-019 accepts a more explicit
+`Cadence.Data.Runtime.IngressPersistenceProjector`. ADR-019 accepts a more explicit
 target: raw archive replication, protocol archive, telemetry history, and sparse
 operational-event projection have separate sink contracts, acknowledgements,
 retry state, and observability.

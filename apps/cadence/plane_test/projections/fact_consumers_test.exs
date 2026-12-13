@@ -2,16 +2,17 @@ defmodule Cadence.Projections.FactConsumersTest do
   use ExUnit.Case, async: false
 
   alias Cadence.Activations.BindingSetActivation
+  alias Cadence.Data.Runtime.Facts
   alias Cadence.Platform.EventBus
   alias Cadence.Projections.{DomainFactConsumer, RuntimeFactConsumer, TelemetryFactConsumer}
 
-  alias Cadence.Runtime.{DownlinkRecordsPersisted, ManagedRecordsPersisted}
+  alias Cadence.Data.Runtime.{DownlinkRecordsPersisted, ManagedRecordsPersisted}
   alias Cadence.Telemetry.ObservationIdentitySelectionChanged
 
   test "projects committed facts without starting authoritative plane services" do
     assert Process.whereis(Cadence.Management.Supervisor) == nil
     assert Process.whereis(Cadence.Control.Supervisor) == nil
-    assert Process.whereis(Cadence.Runtime.Supervisor) == nil
+    assert Process.whereis(Cadence.Data.Runtime.Supervisor) == nil
     assert Process.whereis(Cadence.Platform.Repo) == nil
 
     start_supervised!(EventBus)
@@ -35,7 +36,7 @@ defmodule Cadence.Projections.FactConsumersTest do
     action_requests = [%{request_id: "action-1"}]
 
     assert :ok =
-             Cadence.Runtime.Facts.publish(%ManagedRecordsPersisted{
+             Facts.publish(%ManagedRecordsPersisted{
                capability_records: [],
                action_requests: action_requests,
                timer_events: [],
@@ -48,7 +49,7 @@ defmodule Cadence.Projections.FactConsumersTest do
     diagnostics = [%{diagnostic_id: "diagnostic-1"}]
 
     assert :ok =
-             Cadence.Runtime.Facts.publish(%DownlinkRecordsPersisted{
+             Facts.publish(%DownlinkRecordsPersisted{
                observations: [],
                combined_records: combined_records,
                diagnostics: diagnostics,
@@ -93,7 +94,7 @@ defmodule Cadence.Projections.FactConsumersTest do
 
     assert Process.whereis(Cadence.Management.Supervisor) == nil
     assert Process.whereis(Cadence.Control.Supervisor) == nil
-    assert Process.whereis(Cadence.Runtime.Supervisor) == nil
+    assert Process.whereis(Cadence.Data.Runtime.Supervisor) == nil
     assert Process.whereis(Cadence.Platform.Repo) == nil
   end
 end

@@ -1,11 +1,12 @@
-defmodule Cadence.Runtime.MissionGenerationTest do
+defmodule Cadence.Data.Runtime.MissionGenerationTest do
   use ExUnit.Case, async: false
 
   alias Cadence.Capability.Dispatch.BindingSet
+  alias Cadence.Data.Runtime
+  alias Cadence.Data.Runtime.GenerationApplied
+  alias Cadence.Data.Runtime.MissionRuntimeSpec
+  alias Cadence.Data.Runtime.Missions
   alias Cadence.MissionModelFixtures
-  alias Cadence.Runtime.GenerationApplied
-  alias Cadence.Runtime.MissionRuntimeSpec
-  alias Cadence.Runtime.Missions
 
   test "applies exact generations idempotently without management, control, or Repo" do
     previous_scheduler_config = Application.get_env(:cadence, :contact_scheduler)
@@ -19,7 +20,7 @@ defmodule Cadence.Runtime.MissionGenerationTest do
     assert Process.whereis(Cadence.Control.Supervisor) == nil
     assert Process.whereis(Cadence.Platform.Repo) == nil
 
-    start_supervised!(Cadence.Runtime.Supervisor)
+    start_supervised!(Cadence.Data.Runtime.Supervisor)
 
     mission_id = "isolated-generation-#{System.unique_integer([:positive])}"
     spec_v1 = runtime_spec(mission_id, "basis", 1, 1, "activation-1")
@@ -38,7 +39,7 @@ defmodule Cadence.Runtime.MissionGenerationTest do
     assert {:error, {:stale_generation, 2}} = Missions.apply(spec_v1)
     assert {:ok, ^spec_v2} = Missions.applied_spec(mission_id)
 
-    assert {:ok, mission_runtime} = Cadence.Runtime.ensure_mission_started(mission_id)
+    assert {:ok, mission_runtime} = Runtime.ensure_mission_started(mission_id)
 
     refute Enum.any?(Supervisor.which_children(mission_runtime), fn
              {_id, _pid, _type, modules} -> Cadence.Contacts.Scheduler in modules

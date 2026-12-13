@@ -92,7 +92,7 @@ activation.
 ### `build_instance/2`
 
 This is called with a
-[`Cadence.Runtime.ActivationContext`](../../apps/cadence/lib/cadence/runtime/activation_context.ex).
+[`Cadence.Data.Runtime.ActivationContext`](../../apps/cadence/lib/cadence/runtime/activation_context.ex).
 
 Use it to normalize the configuration that the runtime will actually own for
 that instance.

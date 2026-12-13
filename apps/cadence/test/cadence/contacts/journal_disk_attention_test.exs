@@ -7,9 +7,9 @@ defmodule Cadence.Contacts.JournalDiskAttentionTest do
 
   alias Cadence.Comms.StationRefs
   alias Cadence.Contacts.{ContactStore, IngressBackpressureAttention, RealizedContact}
+  alias Cadence.Data.ProcessNamespace
+  alias Cadence.Data.Runtime.IngressBackpressureMonitor, as: Monitor
   alias Cadence.Reads.ActionQueue.{AttentionItems, Item}
-  alias Cadence.Runtime.IngressBackpressureMonitor, as: Monitor
-  alias Cadence.Runtime.ProcessNamespace
 
   defmodule FakeJournal do
     @moduledoc false

@@ -7,6 +7,7 @@ defmodule Cadence.Reads.MissionEventsTest do
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
 
   alias Cadence.Contacts.{CombinedDownlinkRecord, DownlinkDiagnostic}
+  alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.MissionEvents.Entry
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
@@ -14,7 +15,6 @@ defmodule Cadence.Reads.MissionEventsTest do
   alias Cadence.Projections.MissionEvents
   alias Cadence.Projections.MissionEvents.Store.MissionEventRow
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
-  alias Cadence.Runtime.MissionRuntimeSpec
   alias Cadence.Telemetry.PacketDefinition
 
   @event_bus __MODULE__.EventBus

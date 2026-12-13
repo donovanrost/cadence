@@ -10,9 +10,10 @@ defmodule Cadence.Platform.AsyncFactDeliveryTest do
   import ExUnit.CaptureLog
 
   alias Cadence.Control.RuntimeFactConsumer, as: ControlRuntimeFactConsumer
+  alias Cadence.Data.Runtime.Facts
+  alias Cadence.Data.Runtime.ProcessingResultsPersisted
   alias Cadence.Platform.EventBus
   alias Cadence.Projections.{TelemetryFactConsumer, TelemetryLatestValues}
-  alias Cadence.Runtime.ProcessingResultsPersisted
   alias Cadence.Telemetry.ObservationIdentitySelectionChanged
 
   @facts 20
@@ -127,7 +128,7 @@ defmodule Cadence.Platform.AsyncFactDeliveryTest do
 
   defp publish_batch!(bus, i) do
     assert :ok =
-             Cadence.Runtime.Facts.publish(bus, %ProcessingResultsPersisted{
+             Facts.publish(bus, %ProcessingResultsPersisted{
                batch_id: "batch-#{i}",
                evidence_ids: [],
                telemetry_samples: [%{sample_id: "sample-#{i}"}],

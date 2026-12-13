@@ -8,13 +8,13 @@ defmodule Cadence.Protocol.OriginTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.ApplicationDispatch.WorkItem
+  alias Cadence.Data.Runtime.PartitionOwner.DerivedSamples
   alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressJournal.Identity
   alias Cadence.Platform.ContentHash
   alias Cadence.Protocol.{Origin, PacketRecord, TMFrameIngress}
   alias Cadence.Protocol.RecordArchive.FileSystem
   alias Cadence.Protocol.RecordArchive.FileSystem.Index
-  alias Cadence.Runtime.PartitionOwner.DerivedSamples
   alias Cadence.Semantics.Update
   alias Cadence.Telemetry.{FieldDefinition, PacketDefinition}
   alias Cadence.Telemetry.Handlers.DefinitionBoundTelemetryHandler, as: Handler

@@ -18,7 +18,7 @@ defmodule Cadence.Platform.Architecture.LayerTest do
     end
 
     assert Layer.classify("CadenceWeb.ConsoleController", %{}) == :web
-    assert Layer.classify("Cadence.Runtime.Runner", %{}) == nil
+    assert Layer.classify("Cadence.Commanding.Runner", %{}) == nil
   end
 
   test "a MAP row wins over the prefix until the module moves" do

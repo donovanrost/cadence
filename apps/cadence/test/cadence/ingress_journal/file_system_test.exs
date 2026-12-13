@@ -12,7 +12,7 @@ defmodule Cadence.IngressJournal.FileSystemTest do
 
   setup %{tmp_dir: tmp_dir} do
     provider_binding_id = "provider-#{System.unique_integer([:positive])}"
-    name = {:via, Registry, {Cadence.Runtime.Registry, {:journal_test, provider_binding_id}}}
+    name = {:via, Registry, {Cadence.Data.Runtime.Registry, {:journal_test, provider_binding_id}}}
 
     opts =
       @context ++

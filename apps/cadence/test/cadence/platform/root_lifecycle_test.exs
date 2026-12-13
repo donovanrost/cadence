@@ -14,15 +14,28 @@ defmodule Cadence.Platform.RootLifecycleTest do
   alias Cadence.Control.ProcessNamespace, as: ControlProcessNamespace
   alias Cadence.Dashboards.{DashboardResolveResult, RuntimeCache, RuntimeCacheKey}
   alias Cadence.Dashboards.{RuntimeComposition, SourceCircuitBreaker}
+  alias Cadence.Data.ProcessNamespace, as: RuntimeProcessNamespace
+  alias Cadence.Data.Runtime
+  alias Cadence.Data.Runtime.Facts
+
+  alias Cadence.Data.Runtime.{
+    IngressArchiveConsumer,
+    ManagedRecordsPersisted,
+    TransportActionRequest
+  }
+
+  alias Cadence.Data.Runtime.{
+    MissionRuntime,
+    ProcessingResultsPersisted,
+    RealizedContactRuntimeSpec
+  }
+
+  alias Cadence.Data.Runtime.TransportRecordsPersisted
   alias Cadence.IngressArchive
   alias Cadence.IngressJournal.{FileSystem, Identity}
   alias Cadence.Platform.Repo
   alias Cadence.Protocol.RecordArchive
   alias Cadence.RootComposition
-  alias Cadence.Runtime.{IngressArchiveConsumer, ManagedRecordsPersisted, TransportActionRequest}
-  alias Cadence.Runtime.{MissionRuntime, ProcessingResultsPersisted, RealizedContactRuntimeSpec}
-  alias Cadence.Runtime.ProcessNamespace, as: RuntimeProcessNamespace
-  alias Cadence.Runtime.TransportRecordsPersisted
   alias Cadence.Telemetry.{CurrentValueStore, HistoryStore, Profiler, RuntimeHealth, Sample}
 
   @tag :tmp_dir
@@ -125,7 +138,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
         ),
       runtime:
         start_supervised!(
-          {Cadence.Runtime.Supervisor,
+          {Cadence.Data.Runtime.Supervisor,
            root_composition: composition,
            process_namespace: RuntimeProcessNamespace.default(),
            persistence_policy: %{event_bus: Cadence.Platform.EventBus},
@@ -223,7 +236,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
     telemetry_samples = [sample(mission_id, if(owner == :alpha, do: 40, else: 50))]
 
     assert :ok =
-             Cadence.Runtime.Facts.publish(
+             Facts.publish(
                instance.composition.event_bus,
                %ProcessingResultsPersisted{
                  batch_id: "shared-batch-#{owner}",
@@ -240,7 +253,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
     transport_action_request = transport_action_request(mission_id, owner)
 
     assert :ok =
-             Cadence.Runtime.Facts.publish(
+             Facts.publish(
                instance.composition.event_bus,
                %TransportRecordsPersisted{
                  capability_records: [],
@@ -257,7 +270,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
     records = [%{request_id: "shared-action"}]
 
     assert :ok =
-             Cadence.Runtime.Facts.publish(
+             Facts.publish(
                instance.composition.event_bus,
                %ManagedRecordsPersisted{
                  capability_records: [],
@@ -274,7 +287,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
     runtime_namespace = instance.composition.runtime_process_namespace
     control_namespace = instance.composition.control_process_namespace
 
-    assert {:ok, runtime} = Cadence.Runtime.ensure_mission_started(runtime_namespace, mission_id)
+    assert {:ok, runtime} = Runtime.ensure_mission_started(runtime_namespace, mission_id)
     assert {:ok, control} = ControlMissions.ensure_started(control_namespace, mission_id)
 
     assert %{mission_id: ^mission_id, safety_timer_scheduled?: false} =
@@ -312,7 +325,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
   defp start_and_append_path(instance, mission_id, payload) do
     namespace = instance.composition.runtime_process_namespace
     assert {:ok, spec} = realized_contact_spec(mission_id)
-    assert {:ok, _contact} = Cadence.Runtime.start_realized_contact(namespace, spec)
+    assert {:ok, _contact} = Runtime.start_realized_contact(namespace, spec)
 
     journal =
       MissionRuntime.provider_ingress_journal_name(
@@ -385,7 +398,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
     assert Process.whereis(composition.event_bus) |> Process.alive?()
 
     assert {:ok, ^runtime} =
-             Cadence.Runtime.ensure_mission_started(
+             Runtime.ensure_mission_started(
                composition.runtime_process_namespace,
                mission_id
              )

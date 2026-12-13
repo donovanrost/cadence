@@ -13,7 +13,7 @@ defmodule Cadence.Platform.EventBusTest do
     {Cadence.Contacts.Facts, {:cadence, :contacts, :facts}},
     {Cadence.DataSources.Facts, {:cadence, :data_sources, :facts}},
     {Cadence.Limits.Facts, {:cadence, :limits, :facts}},
-    {Cadence.Runtime.Facts, {:cadence, :runtime, :facts}},
+    {Cadence.Data.Runtime.Facts, {:cadence, :runtime, :facts}},
     {Cadence.Telemetry.Facts, {:cadence, :telemetry, :facts}}
   ]
 

@@ -74,7 +74,7 @@ defmodule Cadence.Platform.Persistence.RetentionTest do
   test "no sweepers run when retention is off, and each enabled rule gets one" do
     rules = [
       Cadence.Platform.Jobs.Retention,
-      Cadence.Runtime.PartitionStreamKeys.Retention,
+      Cadence.Data.Runtime.PartitionStreamKeys.Retention,
       Cadence.IngressArchive.Retention
     ]
 
@@ -88,7 +88,7 @@ defmodule Cadence.Platform.Persistence.RetentionTest do
              &match?({Cadence.Platform.Persistence.Retention.Sweeper, [rule: _]}, &1)
            )
 
-    assert Cadence.Runtime.PartitionStreamKeys.Retention in Enum.map(children, fn {_m, opts} ->
+    assert Cadence.Data.Runtime.PartitionStreamKeys.Retention in Enum.map(children, fn {_m, opts} ->
              opts[:rule]
            end)
 

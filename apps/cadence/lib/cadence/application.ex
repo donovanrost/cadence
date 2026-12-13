@@ -8,6 +8,7 @@ defmodule Cadence.Application do
   alias Cadence.Contacts.ProviderClients.OutboundGuard
   alias Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs
   alias Cadence.Control.DataSources.TSDBBackendLifecycleJobs
+  alias Cadence.Data.Runtime
   alias Cadence.Management.DataSources
   alias Cadence.Platform.Accounts.EnvironmentAdminPolicy
   alias Cadence.Platform.Auth
@@ -47,10 +48,10 @@ defmodule Cadence.Application do
         Cadence.Reads.RevisionPlans,
         Cadence.Reads.PointParameters,
         # Before the runtime: journal consumers subscribe to partitions' snapshot notices.
-        Cadence.Runtime.SemanticSnapshotNotifier,
+        Cadence.Data.Runtime.SemanticSnapshotNotifier,
         Cadence.Management.Supervisor,
         Cadence.ProviderAdapters.TCPSocket.ConnectionStateSupervisor,
-        {Cadence.Runtime.Supervisor, root_composition: root_composition},
+        {Cadence.Data.Runtime.Supervisor, root_composition: root_composition},
         {Cadence.Control.Supervisor, control_supervisor_opts},
         {Cadence.Projections.Supervisor, root_composition: root_composition}
       ] ++
@@ -93,7 +94,7 @@ defmodule Cadence.Application do
              Cadence.Supervisor,
              composition.control_process_namespace.root_supervisor
            ) do
-      Cadence.Runtime.drain(composition.runtime_process_namespace)
+      Runtime.drain(composition.runtime_process_namespace)
     end
   end
 
@@ -139,7 +140,7 @@ defmodule Cadence.Application do
   defp retention_children do
     Retention.children([
       Cadence.Platform.Jobs.Retention,
-      Cadence.Runtime.PartitionStreamKeys.Retention,
+      Cadence.Data.Runtime.PartitionStreamKeys.Retention,
       Cadence.IngressArchive.Retention,
       Cadence.Telemetry.Storage.ObservationIdentityStates.Retention,
       Cadence.Projections.DataSources.Watermarks.Retention,

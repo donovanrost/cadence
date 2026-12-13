@@ -17,11 +17,11 @@ defmodule Cadence.Control.Activations do
   alias Cadence.Control.Activations.Resume
   alias Cadence.Control.MissionRuntimeReconciler
   alias Cadence.Control.Missions, as: ControlMissions
+  alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Governance
   alias Cadence.Management.Activations.ApprovedActivation
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
-  alias Cadence.Runtime.MissionRuntimeSpec
 
   @spec execute(ApprovedActivation.t(), keyword()) ::
           {:ok, ActivationExecution.t()} | {:error, term()}

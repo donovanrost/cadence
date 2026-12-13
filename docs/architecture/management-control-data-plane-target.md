@@ -221,21 +221,21 @@ remain inside the recorded policy and preserve the causation chain.
 
 ### Data Plane
 
-The existing `Cadence.Runtime` vocabulary is a strong base for the data plane.
+The existing `Cadence.Data.Runtime` vocabulary is a strong base for the data plane.
 The target does not require a mechanical rename to `Cadence.DataPlane`.
 
 Target capability groups:
 
 ```text
-Cadence.Runtime.Missions
-Cadence.Runtime.Partitions
-Cadence.Runtime.Contacts
-Cadence.Runtime.Paths
-Cadence.Runtime.Transports
-Cadence.Runtime.Ingress
-Cadence.Runtime.Capabilities
-Cadence.Runtime.CommandExecution
-Cadence.Runtime.Telemetry
+Cadence.Data.Runtime.Missions
+Cadence.Data.Runtime.Partitions
+Cadence.Data.Runtime.Contacts
+Cadence.Data.Runtime.Paths
+Cadence.Data.Runtime.Transports
+Cadence.Data.Runtime.Ingress
+Cadence.Data.Runtime.Capabilities
+Cadence.Data.Runtime.CommandExecution
+Cadence.Data.Runtime.Telemetry
 ```
 
 Data-plane entry points accept only typed runtime specifications, action
@@ -371,7 +371,7 @@ Cadence.Supervisor
 |   +-- provider reservation reconcilers
 |   +-- control-plane job dispatch
 |
-+-- Cadence.Runtime.Supervisor
++-- Cadence.Data.Runtime.Supervisor
 |   +-- capability registry
 |   +-- mission data-plane dynamic supervisor
 |       +-- partition runtimes
@@ -546,7 +546,7 @@ The first complete logical shape can exist without an umbrella split:
 ```text
 Cadence.Management.*
 Cadence.Control.*
-Cadence.Runtime.*
+Cadence.Data.Runtime.*
 Cadence.Projections.*
 Cadence.Platform.*
 ```
@@ -555,7 +555,7 @@ Existing cohesive namespaces such as `Cadence.Catalog` or
 `Cadence.ContactPlanning` do not need a mechanical rename if their public API is
 unambiguously management-owned and architecture policy classifies them as such.
 Mixed facades such as `Cadence.Commanding`, `Cadence.Contacts`, and
-`Cadence.Runtime` should shrink toward explicit plane-owned application
+`Cadence.Data.Runtime` should shrink toward explicit plane-owned application
 services.
 
 The root `Cadence` facade and `CadenceWeb.ControlPlane*` catch-all modules are
@@ -636,7 +636,7 @@ The target should become executable through architecture checks.
 
 Required rules:
 
-1. management production code cannot depend on `Cadence.Runtime` or call
+1. management production code cannot depend on `Cadence.Data.Runtime` or call
    control implementation modules;
 2. data-plane production code cannot depend on management stores, policy,
    approvals, controller params, or Ecto rows;

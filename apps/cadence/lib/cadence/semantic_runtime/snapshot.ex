@@ -7,7 +7,7 @@ defmodule Cadence.SemanticRuntime.Snapshot do
   A snapshot is the recovery point: load it, then replay each stream's journal from its `resume`
   offset. Replay is duplicate-free because effect ids are derived from (stream, offset) (#476,
   #480). The journal's durable processing cursor never passes the offsets of the partition's last
-  snapshot (`Cadence.Runtime.IngressJournalConsumer`), so the journal always still holds what a
+  snapshot (`Cadence.Data.Runtime.IngressJournalConsumer`), so the journal always still holds what a
   replay needs.
 
   One row per partition, replaced in place (#443): the runtime basis that wrote it is a column, not
@@ -20,9 +20,9 @@ defmodule Cadence.SemanticRuntime.Snapshot do
 
   import Ecto.Query
 
+  alias Cadence.Data.Runtime.PartitionKey
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.Repo
-  alias Cadence.Runtime.PartitionKey
   alias Cadence.SemanticRuntime.Terms
   alias Cadence.Semantics.State
 

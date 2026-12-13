@@ -6,11 +6,11 @@ defmodule Cadence.Control.Commanding do
   alias Cadence.Commanding, as: LegacyCommanding
   alias Cadence.Commanding.CommandReleaseAttempt
   alias Cadence.Commanding.ProcessNamespace
+  alias Cadence.Data.Runtime.Commanding, as: RuntimeCommanding
+  alias Cadence.Data.Runtime.{TransmitCommand, TransportRecords}
   alias Cadence.GroundNetworks
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.{PreparedSendEvidence, ResolutionEvidence}
-  alias Cadence.Runtime.Commanding, as: RuntimeCommanding
-  alias Cadence.Runtime.{TransmitCommand, TransportRecords}
 
   @doc "Reviews the complete durable stream basis for a prepared physical send."
   def review_prepared_send(%Scope{} = scope, mission, id) do

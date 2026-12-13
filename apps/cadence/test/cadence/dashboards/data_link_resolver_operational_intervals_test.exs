@@ -12,14 +12,14 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalIntervalsTest do
 
   alias Cadence.Catalog.Contracts.OperationalEvents, as: CatalogEvents
   alias Cadence.Dashboards.{DataLink, DataLinkResolver}
+  alias Cadence.Data.Runtime.Contracts.ObservableOperationalEvents
+  alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Reads.OperationalIntervals.BindingSets
   alias Cadence.Reads.OperationalIntervals.CatalogRevisions
   alias Cadence.Reads.OperationalIntervals.Observables
   alias Cadence.Reads.OperationalIntervals.Transport
-  alias Cadence.Runtime.Contracts.ObservableOperationalEvents
-  alias Cadence.Runtime.Contracts.OperationalEvents, as: TransportEvents
 
   alias Cadence.Platform.Repo
 

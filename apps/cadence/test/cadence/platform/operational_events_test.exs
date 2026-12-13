@@ -9,10 +9,10 @@ defmodule Cadence.Platform.OperationalEventsTest do
     SourceExecutionSemantics
   }
 
+  alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Reads.OperationalEvidence
-  alias Cadence.Runtime.Contracts.OperationalEvents, as: TransportEvents
 
   setup do
     organization_id =

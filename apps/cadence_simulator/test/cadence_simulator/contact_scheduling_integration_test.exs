@@ -8,6 +8,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
   import Ecto.Query
 
   alias Cadence.Comms.TransportStore
+  alias Cadence.Data.Runtime
   alias Cadence.Platform.Repo
 
   alias Cadence.ContactPlanning.{
@@ -376,7 +377,7 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
     assert is_list(more_snapshots)
 
     assert :ok =
-             Cadence.Runtime.stop_realized_contact_sync(
+             Runtime.stop_realized_contact_sync(
                setup.mission_id,
                realized_contact.realized_contact_id
              )

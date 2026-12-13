@@ -9,11 +9,11 @@ defmodule Cadence.Control.MissionRuntimeReconcilerTest do
   alias Cadence.Capability.Dispatch.BindingSet
   alias Cadence.Catalog.MissionModel.Layer
   alias Cadence.Control.{MissionModelPromotion, MissionRuntimeReconciler, MissionRuntimeStatus}
+  alias Cadence.Data.Runtime
+  alias Cadence.Data.Runtime.{MissionRuntimeSpec, Missions}
   alias Cadence.ExtensionCatalog
   alias Cadence.MissionModels
   alias Cadence.Platform.{ContentHash, ScopedReadUpdates}
-  alias Cadence.Runtime
-  alias Cadence.Runtime.{MissionRuntimeSpec, Missions}
   alias Cadence.SemanticObservations
   alias Cadence.SemanticObservations.LatestAlarmStateRow
   alias Cadence.Semantics.RegisteredRegistry

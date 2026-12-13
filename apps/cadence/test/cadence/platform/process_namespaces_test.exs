@@ -3,7 +3,7 @@ defmodule Cadence.Platform.ProcessNamespacesTest do
 
   alias Cadence.Commanding.ProcessNamespace, as: Commanding
   alias Cadence.Control.ProcessNamespace, as: Control
-  alias Cadence.Runtime.ProcessNamespace, as: Runtime
+  alias Cadence.Data.ProcessNamespace, as: Runtime
 
   test "default names are the production names, byte for byte" do
     assert Map.from_struct(Control.default()) == %{
@@ -17,10 +17,10 @@ defmodule Cadence.Platform.ProcessNamespacesTest do
            }
 
     assert Map.from_struct(Runtime.default()) == %{
-             root_supervisor: Cadence.Runtime.Supervisor,
-             registry: Cadence.Runtime.Registry,
-             mission_supervisor: Cadence.Runtime.MissionSupervisor,
-             capability_registry: Cadence.Runtime.CapabilityRegistry
+             root_supervisor: Cadence.Data.Runtime.Supervisor,
+             registry: Cadence.Data.Runtime.Registry,
+             mission_supervisor: Cadence.Data.Runtime.MissionSupervisor,
+             capability_registry: Cadence.Data.Runtime.CapabilityRegistry
            }
 
     assert Map.from_struct(Commanding.default()) == %{
@@ -37,7 +37,7 @@ defmodule Cadence.Platform.ProcessNamespacesTest do
              {:via, Registry, {Cadence.Control.Registry, {:m, 1}}}
 
     assert Runtime.via(Runtime.default(), :k) ==
-             {:via, Registry, {Cadence.Runtime.Registry, :k}}
+             {:via, Registry, {Cadence.Data.Runtime.Registry, :k}}
 
     assert Commanding.via(Commanding.default(), :k) ==
              {:via, Registry, {Cadence.Commanding.DispatchRegistry, :k}}

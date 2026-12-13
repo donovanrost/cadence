@@ -10,7 +10,8 @@ defmodule Cadence.SharedListenerFixtures do
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Contacts
   alias Cadence.Contacts.{Path, ProviderBinding, ScheduledContact}
-  alias Cadence.Runtime.ProcessNamespace
+  alias Cadence.Data.ProcessNamespace
+  alias Cadence.Data.Runtime
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
@@ -30,7 +31,7 @@ defmodule Cadence.SharedListenerFixtures do
   def received(ctx, scheduled) do
     path_id = "downlink-" <> scheduled.scheduled_contact_id
 
-    case Cadence.Runtime.path_runtime_snapshot(ctx.mission_id, run_id(scheduled), path_id) do
+    case Runtime.path_runtime_snapshot(ctx.mission_id, run_id(scheduled), path_id) do
       {:ok, snapshot} -> downlink_bytes(snapshot)
       _not_running -> 0
     end

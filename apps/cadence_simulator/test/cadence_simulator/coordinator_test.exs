@@ -5,7 +5,7 @@ defmodule CadenceSimulator.CoordinatorTest do
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Contacts.{Path, ProviderBinding, RealizedContact}
-  alias Cadence.Runtime
+  alias Cadence.Data.Runtime
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
@@ -172,7 +172,7 @@ defmodule CadenceSimulator.CoordinatorTest do
 
     on_exit(fn ->
       :ok =
-        Cadence.Runtime.stop_realized_contact_sync(
+        Runtime.stop_realized_contact_sync(
           mission_id,
           realized_contact.realized_contact_id
         )
@@ -194,7 +194,7 @@ defmodule CadenceSimulator.CoordinatorTest do
              |> Repo.one()
 
     assert :ok =
-             Cadence.Runtime.stop_realized_contact_sync(
+             Runtime.stop_realized_contact_sync(
                mission_id,
                realized_contact.realized_contact_id
              )

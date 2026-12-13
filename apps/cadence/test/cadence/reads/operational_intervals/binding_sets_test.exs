@@ -3,8 +3,8 @@ defmodule Cadence.Reads.OperationalIntervals.BindingSetsTest do
 
   import Cadence.OperationalEventsFixtures
 
+  alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Reads.OperationalIntervals.BindingSets
-  alias Cadence.Runtime.MissionRuntimeSpec
 
   @event_bus __MODULE__.EventBus
 

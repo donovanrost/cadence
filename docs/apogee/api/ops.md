@@ -487,7 +487,7 @@ Every item has every field; fields that don't apply to its `kind` are `null` (or
       also need free space below it. Dev (the host's shared disk): 0.95 / 0.97 / 0.93, reclaim
       0.97 -> 0.95, floor 10 GiB. The row always carries the shared keys (`contact_id`, `station`,
       `provider`, `starts_at`, `provider_message`, `acknowledged_by`), null here.
-    - The state is in the node's memory (`Cadence.Runtime.IngressBackpressureMonitor`, sampled every
+    - The state is in the node's memory (`Cadence.Data.Runtime.IngressBackpressureMonitor`, sampled every
       5 s): a node restart clears it, along with the backlog itself. Opening and clearing
       publish `invalidate` with `attention`.
   - **`provider_ephemeris`** (#972, pass prediction #732): a provider that can't use some

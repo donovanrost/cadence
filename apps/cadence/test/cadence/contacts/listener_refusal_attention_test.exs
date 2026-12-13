@@ -10,6 +10,7 @@ defmodule Cadence.Contacts.ListenerRefusalAttentionTest do
   import Cadence.SharedListenerFixtures
 
   alias Cadence.Contacts
+  alias Cadence.Data.Runtime
 
   alias Cadence.Contacts.{
     ContactSettlement,
@@ -53,7 +54,7 @@ defmodule Cadence.Contacts.ListenerRefusalAttentionTest do
 
     on_exit(fn ->
       for pass <- [alpha, bravo],
-          do: Cadence.Runtime.terminate_realized_contact(ctx.mission_id, run_id(pass))
+          do: Runtime.terminate_realized_contact(ctx.mission_id, run_id(pass))
     end)
 
     Map.merge(ctx, %{alpha: alpha, bravo: bravo, port: port, since: DateTime.add(now, -1)})
@@ -132,7 +133,7 @@ defmodule Cadence.Contacts.ListenerRefusalAttentionTest do
     profile = ctx.profile_id
     item_id = "#{id}:#{profile}"
     assert {:ok, %{errors: []}} = Contacts.reconcile(ctx.mission_id, now)
-    on_exit(fn -> Cadence.Runtime.terminate_realized_contact(ctx.mission_id, id) end)
+    on_exit(fn -> Runtime.terminate_realized_contact(ctx.mission_id, id) end)
 
     adapter = adapter(ctx, holder)
     peer = connect!(port, frame(3))
@@ -175,7 +176,7 @@ defmodule Cadence.Contacts.ListenerRefusalAttentionTest do
     {:ok, contact} = ContactStore.fetch_realized(ctx.organization_id, ctx.mission_id, id)
     adapters = ControlContacts.listener_refusals(ctx.mission_id, id)
     document = ListenerRefusalAttention.settlement_document(adapters, DateTime.utc_now())
-    :ok = Cadence.Runtime.terminate_realized_contact(ctx.mission_id, id)
+    :ok = Runtime.terminate_realized_contact(ctx.mission_id, id)
     assert {:ok, _} = ContactSettlement.record(contact, :settled, %{}, :ok, document)
 
     assert [%{id: ^item_id, action: "ended", resolved_by: "system"}] =
@@ -245,7 +246,7 @@ defmodule Cadence.Contacts.ListenerRefusalAttentionTest do
         DateTime.utc_now()
       )
 
-    :ok = Cadence.Runtime.terminate_realized_contact(ctx.mission_id, bravo)
+    :ok = Runtime.terminate_realized_contact(ctx.mission_id, bravo)
     assert {:ok, _} = ContactSettlement.record(contact, :settled, %{}, :ok, document)
 
     assert [%{realized_contact_id: ^alpha}] =

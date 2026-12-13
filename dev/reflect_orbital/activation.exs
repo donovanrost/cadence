@@ -11,7 +11,13 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
 
-  alias Cadence.Runtime.{MissionRuntime, MissionRuntimeSpec, PartitionKey, SourceRuntimeBases}
+  alias Cadence.Data.Runtime.{
+    MissionRuntime,
+    MissionRuntimeSpec,
+    PartitionKey,
+    SourceRuntimeBases
+  }
+
   alias Cadence.Semantics.MissionModelPlanDecoder
 
   # `expected` is the fleet size from the caller's environment (EARENDIL_SPACECRAFT_COUNT): this

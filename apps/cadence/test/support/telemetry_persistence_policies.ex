@@ -1,9 +1,9 @@
 defmodule Cadence.TestSupport.TelemetryPersistencePolicies do
   @moduledoc false
 
+  alias Cadence.Data.Runtime.Persistence
   alias Cadence.IngressArchive
   alias Cadence.Protocol.RecordArchive
-  alias Cadence.Runtime.Persistence
   alias Cadence.Telemetry.{CurrentValueStore, HistoryStore, Storage}
 
   def postgres(opts \\ []) do

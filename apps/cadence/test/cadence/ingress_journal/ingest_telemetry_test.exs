@@ -1,9 +1,9 @@
 defmodule Cadence.IngressJournal.IngestTelemetryTest do
   use Cadence.UnitCase, async: true
 
+  alias Cadence.Data.Runtime.IngressJournalConsumer
   alias Cadence.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.IngressJournal.IngestTelemetry
-  alias Cadence.Runtime.IngressJournalConsumer
   alias Cadence.Telemetry.Sample
 
   test "counts a processing result's frames, packets and samples (not other outputs)" do

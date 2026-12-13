@@ -12,6 +12,7 @@ defmodule Cadence.Contacts.LostReservationContactTest do
   import Ecto.Query
 
   alias Cadence.Contacts
+  alias Cadence.Data.Runtime
 
   alias Cadence.Contacts.{
     ContactSettler,
@@ -237,7 +238,7 @@ defmodule Cadence.Contacts.LostReservationContactTest do
         []
       )
 
-    _ = Cadence.Runtime.terminate_realized_contact(c.mission_id, realized.realized_contact_id)
+    _ = Runtime.terminate_realized_contact(c.mission_id, realized.realized_contact_id)
     {:ok, realized} = ContactStore.update_realized_lifecycle(realized, state, %{})
     realized
   end

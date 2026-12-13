@@ -4,8 +4,8 @@ defmodule Cadence.ProviderAdapters do
   """
 
   alias Cadence.ActionRequests.ProviderRequest
+  alias Cadence.Data.ProcessNamespace
   alias Cadence.ProviderAdapters.Registry, as: ProviderRegistry
-  alias Cadence.Runtime.ProcessNamespace
 
   @spec deliver_uplink(binary(), binary(), binary(), ProviderRequest.t()) ::
           {:ok, map()} | {:error, term()}

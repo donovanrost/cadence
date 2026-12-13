@@ -10,8 +10,9 @@ defmodule Cadence.Contacts.JournalReclaimTest do
   import ExUnit.CaptureLog
 
   alias Cadence.Contacts.{ContactStore, JournalReclaim, RealizedContact}
+  alias Cadence.Data.ProcessNamespace
+  alias Cadence.Data.Runtime.SemanticSnapshotNotifier
   alias Cadence.IngressJournal.FileSystem
-  alias Cadence.Runtime.{ProcessNamespace, SemanticSnapshotNotifier}
 
   @org "org-journal-reclaim"
   @mission "mission-journal-reclaim"
@@ -129,7 +130,7 @@ defmodule Cadence.Contacts.JournalReclaimTest do
 
     remote = spawn(fn -> Process.sleep(:infinity) end)
     key = {:provider_ingress_journal, @mission, contact.realized_contact_id, "path-a", "remote"}
-    name = {Cadence.Runtime.Cluster, "reclaim-test", registry, key}
+    name = {Cadence.Data.Runtime.Cluster, "reclaim-test", registry, key}
     :yes = :global.register_name(name, remote)
     on_exit(fn -> :global.unregister_name(name) end)
 

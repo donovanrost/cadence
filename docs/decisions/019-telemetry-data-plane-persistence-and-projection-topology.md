@@ -16,7 +16,7 @@ Accepted; implementation migration required
 
 This ADR accepts the target responsibility, storage, acknowledgement, and
 recovery boundaries for telemetry ingress. It does not claim that the current
-`Cadence.Runtime.IngressPersistenceProjector` already implements them.
+`Cadence.Data.Runtime.IngressPersistenceProjector` already implements them.
 
 The exact archive and time-series products, production batch sizes, and
 deployment-specific storage profiles remain evidence-driven implementation
@@ -311,7 +311,7 @@ Migration proceeds in bounded, independently testable steps:
    runtime health.
 2. Change dashboard ingress-latency history to read a metrics/history boundary;
    retain operational-event reads only for sparse transitions.
-3. Split `Cadence.Runtime.Persistence.persist_processing_results/2` into
+3. Split `Cadence.Data.Runtime.Persistence.persist_processing_results/2` into
    batch-native sink contracts with explicit completion meanings.
 4. Give raw archive export an independent journal consumer and cursor.
 5. Batch protocol archive, telemetry history, anomaly, and other required
@@ -331,7 +331,7 @@ architecture.
 The 2026-07-31 raw-archive slice completes migration step 4 and the
 raw-archive portion of steps 3 and 6:
 
-- `Cadence.Runtime.IngressArchiveConsumer` reads bounded contiguous journal
+- `Cadence.Data.Runtime.IngressArchiveConsumer` reads bounded contiguous journal
   ranges independently of semantic processing;
 - a deterministic archive batch identity addresses the same object and index
   rows after retry;

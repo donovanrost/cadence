@@ -7,11 +7,11 @@ defmodule Cadence.Replay do
   alias Ecto.Multi
 
   alias Cadence.ApplicationDispatch.{DispatchDecision, WorkItem}
+  alias Cadence.Data.Runtime.Contracts.ManagedOperationalEvents, as: ManagedEvents
   alias Cadence.Governance
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
-  alias Cadence.Runtime.Contracts.ManagedOperationalEvents, as: ManagedEvents
 
   alias Cadence.Control.Replay.Store.{
     ReplayDispatchDecisionRow,
@@ -28,7 +28,7 @@ defmodule Cadence.Replay do
   alias Cadence.Replay.Run
   alias Cadence.Replay.Scope
 
-  alias Cadence.Runtime.{
+  alias Cadence.Data.Runtime.{
     ManagedActionRequest,
     ManagedCapabilityRecord,
     ManagedTimerEvent,
@@ -36,7 +36,7 @@ defmodule Cadence.Replay do
     ReplaySession
   }
 
-  alias Cadence.Runtime.Missions, as: RuntimeMissions
+  alias Cadence.Data.Runtime.Missions, as: RuntimeMissions
 
   alias Cadence.Telemetry.Sample
 

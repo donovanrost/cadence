@@ -20,9 +20,9 @@ defmodule Cadence.Commanding.TransportVerifierRaceTest do
     VerifierStore
   }
 
+  alias Cadence.Data.Runtime.{TransportCapabilityRecord, TransportRecords}
+  alias Cadence.Data.Runtime.TransportRecords.TransportCapabilityRecordRow
   alias Cadence.Platform.Repo
-  alias Cadence.Runtime.{TransportCapabilityRecord, TransportRecords}
-  alias Cadence.Runtime.TransportRecords.TransportCapabilityRecordRow
   alias Ecto.Adapters.SQL.Sandbox
 
   @org "org-race"

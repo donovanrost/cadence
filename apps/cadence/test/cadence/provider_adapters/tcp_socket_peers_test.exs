@@ -13,10 +13,11 @@ defmodule Cadence.ProviderAdapters.TCPSocketPeersTest do
   alias Cadence.Flight.Comms.PeerAddresses
   alias Cadence.ProviderAdapters.TCPSocket
 
-  alias Cadence.Runtime.{
+  alias Cadence.Data.ProcessNamespace
+
+  alias Cadence.Data.Runtime.{
     CapabilityRegistry,
     MissionRuntime,
-    ProcessNamespace,
     ProviderIngressExecutor,
     SessionReadiness
   }

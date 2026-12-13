@@ -178,3 +178,11 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 - Context: the move tool rewrote the string prefix `Elixir.Cadence.SemanticRuntime.` in `Terms` and in two dev scripts to the new name, which names no module in `:cadence`.
 - Choice: `Terms.load_semantic_modules/0` loads every module of `:cadence_semantics` plus the `:cadence` modules under `Cadence.SemanticRuntime.`. The dev scripts call it instead of repeating the filter. `terms_test` also asserts a library struct module loads in a fresh VM.
 - Consequence: persisted snapshots carry the new struct names; `dev/stack reset` as already required. The pinned golden term in `alarm_rules_test` was re-encoded with the new struct names (same fields and values).
+
+## DEC-RN-1: Runtime becomes the `Cadence.Data.Runtime` feature; ProcessNamespace is its own feature (RN)
+- Context: `Cadence.Data` itself may not be a module (checker `no_feature`), and D1/D2 add features such as `Data.Telemetry` and `Data.Ingress` beside it.
+- Choice: `Cadence.Runtime` and everything under it moved to `Cadence.Data.Runtime.*` (186 modules, 169 files, one prefix rule); `Runtime.ProcessNamespace` is `Cadence.Data.ProcessNamespace` (DEC-ORCH-5.2). The 12 `Runtime.Contracts.*` modules moved with the prefix (`Cadence.Data.Runtime.Contracts.OperationalEvents` and its siblings).
+- Consequence: D1/D2 may split features out of `Data.Runtime` (ingress, transport, commanding records) later; the move tool makes that cheap. Nothing is sealed yet.
+
+## DEC-RN-2: Name-matched module strings were fixed by hand (RN)
+- `Contacts.ContactStartFailure` recognised failing children by `"Cadence." <> "Runtime.TransportRuntime"` style suffixes; they now read `Data.Runtime.*`. Test fixtures in `LayerTest` and `BaselineTest` that used `Cadence.Runtime.*` as a fake legacy name now use `Cadence.Commanding.*` (a `Cadence.Data.*` name is classified, so it no longer stands for "unplaced").

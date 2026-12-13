@@ -220,9 +220,9 @@ It does not own spacecraft interpretation, telemetry extraction, dispatch,
 archive persistence, opportunity search, or Contact booking.
 
 Runtime adapters hand received units to
-[`Cadence.Runtime.ProviderIngressExecutor`](../../apps/cadence/lib/cadence/runtime/provider_ingress_executor.ex)
+[`Cadence.Data.Runtime.ProviderIngressExecutor`](../../apps/cadence/lib/cadence/runtime/provider_ingress_executor.ex)
 using its ordered enqueue APIs. Runtime startup remains path-local under
-`Cadence.Runtime.PathCoordinator`.
+`Cadence.Data.Runtime.PathCoordinator`.
 
 ## 9. Keep the product journeys shared
 

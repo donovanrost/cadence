@@ -3,9 +3,9 @@ defmodule Cadence.Reads.OperationalIntervals.TransportTest do
 
   import Cadence.OperationalEventsFixtures
 
+  alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Reads.OperationalIntervals.Transport
-  alias Cadence.Runtime.Contracts.OperationalEvents, as: TransportEvents
 
   setup do
     organization_id =

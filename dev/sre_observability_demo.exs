@@ -1,12 +1,12 @@
 defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Dashboards.DocumentCodec
   alias Cadence.Dashboards.Documents
+  alias Cadence.Data.Runtime
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Repo
   alias Cadence.Reads.Telemetry, as: TelemetryReads
-  alias Cadence.Runtime
   @moduledoc false
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
@@ -16,6 +16,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Control.MissionRuntimeReconciler
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Dashboards.{Document, Management, Placement, Section, WidgetDef}
+  alias Cadence.Data.Runtime.MissionRuntimeSpec
   alias Cadence.Limits.Event, as: LimitEvent
   alias Cadence.Limits.Store, as: LimitStore
   alias Cadence.Management.DataSources
@@ -25,7 +26,6 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Platform.Observability
   alias Cadence.Platform.Organizations.Organization
   alias Cadence.Reads.MissionModels.ActiveBasis
-  alias Cadence.Runtime.MissionRuntimeSpec
   alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
   alias Cadence.Telemetry.Profiler

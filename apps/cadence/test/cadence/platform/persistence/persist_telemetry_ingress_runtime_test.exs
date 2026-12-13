@@ -1,7 +1,7 @@
 defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Runtime.Persistence, as: RuntimePersistence
+  alias Cadence.Data.Runtime.Persistence, as: RuntimePersistence
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Flight.Ingress.RawEvidence

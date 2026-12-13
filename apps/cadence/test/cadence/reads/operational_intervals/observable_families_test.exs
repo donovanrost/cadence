@@ -3,10 +3,10 @@ defmodule Cadence.Reads.OperationalIntervals.ObservableFamiliesTest do
 
   import Cadence.OperationalEventsFixtures
 
+  alias Cadence.Data.Runtime.Contracts.ObservableOperationalEvents
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Reads.OperationalIntervals.ObservableMetrics
   alias Cadence.Reads.OperationalIntervals.Observables
-  alias Cadence.Runtime.Contracts.ObservableOperationalEvents
 
   setup do
     organization_id =

@@ -10,10 +10,10 @@ defmodule Cadence.Dashboards.Sources.OperationalObservablesReplayFixtures do
   alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Dashboards.Sources.OperationalObservables
+  alias Cadence.Data.Runtime.Contracts.ObservableOperationalEvents
+  alias Cadence.Data.Runtime.Contracts.OperationalEvents, as: TransportEvents
+  alias Cadence.Data.Runtime.TransportCapabilityRecord
   alias Cadence.Platform.OperationalEvents
-  alias Cadence.Runtime.Contracts.ObservableOperationalEvents
-  alias Cadence.Runtime.Contracts.OperationalEvents, as: TransportEvents
-  alias Cadence.Runtime.TransportCapabilityRecord
 
   def persist_default_metric_samples!(organization_id, mission_id) do
     for metric_attrs <-

@@ -36,13 +36,14 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
     Session
   }
 
-  alias Cadence.Runtime.{
+  alias Cadence.Data.ProcessNamespace
+
+  alias Cadence.Data.Runtime.{
     IngressArchiveConsumer,
     IngressJournalConsumer,
     IngressPersistenceProjector,
     MissionRuntime,
     OwnListenerRefusals,
-    ProcessNamespace,
     ProfileAcceptor,
     ProviderIngressExecutor,
     TransportRecords

@@ -1,5 +1,5 @@
 defmodule Cadence.Reads.TelemetryTest do
-  alias Cadence.Runtime.Persistence, as: RuntimePersistence
+  alias Cadence.Data.Runtime.Persistence, as: RuntimePersistence
 
   alias Cadence.Reads.Telemetry, as: TelemetryReads
   use Cadence.RuntimeCase, async: false

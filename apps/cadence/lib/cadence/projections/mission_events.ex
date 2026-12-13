@@ -18,12 +18,12 @@ defmodule Cadence.Projections.MissionEvents do
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event, as: OperationalEvent
 
+  alias Cadence.Data.Runtime.DownlinkRecords
+  alias Cadence.Data.Runtime.ManagedActionRequest
+  alias Cadence.Data.Runtime.ManagedRecords
   alias Cadence.Platform.Repo
   alias Cadence.Projections.MissionEvents.{RebuildRunRow, Run}
   alias Cadence.Projections.MissionEvents.Store.MissionEventRow
-  alias Cadence.Runtime.DownlinkRecords
-  alias Cadence.Runtime.ManagedActionRequest
-  alias Cadence.Runtime.ManagedRecords
 
   @spec project(OperationalEvent.t()) :: [Entry.t()]
   def project(%OperationalEvent{kind: :binding_set_activated} = event) do

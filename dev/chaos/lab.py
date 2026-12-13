@@ -248,8 +248,8 @@ def warm_pod(pod, capture=False):
       {{:ok, _}} = Cadence.Control.Missions.ensure_started("{MISSION}")
       for scid <- 1..10 do
         source = "spacecraft_runtime:spacecraft-earendil-" <> String.pad_leading(to_string(scid), 3, "0")
-        partition = %Cadence.Runtime.PartitionKey{{affinity: :source_endpoint, value: source}}
-        {{:ok, _}} = GenServer.call(Cadence.Runtime.MissionRuntime.coordinator_name("{MISSION}"),
+        partition = %Cadence.Data.Runtime.PartitionKey{{affinity: :source_endpoint, value: source}}
+        {{:ok, _}} = GenServer.call(Cadence.Data.Runtime.MissionRuntime.coordinator_name("{MISSION}"),
           {{:partition_snapshot, partition}}, 600_000)
       end
       send(sampler, :stop)
@@ -614,7 +614,7 @@ def capture_artifacts(directory, since):
         expression = f'''
           {{snapshot, _}} = {script_expression("memory_snapshot.exs")}
           IO.puts("LAB_MEMORY=" <> Jason.encode!(snapshot.()))
-          coordinator = GenServer.whereis(Cadence.Runtime.MissionRuntime.coordinator_name("{MISSION}"))
+          coordinator = GenServer.whereis(Cadence.Data.Runtime.MissionRuntime.coordinator_name("{MISSION}"))
           counts = Map.new(1..10, fn scid ->
             spacecraft = "spacecraft-earendil-" <> String.pad_leading(to_string(scid), 3, "0")
             values = Cadence.Telemetry.CurrentValueStore.latest_values_for_mission(

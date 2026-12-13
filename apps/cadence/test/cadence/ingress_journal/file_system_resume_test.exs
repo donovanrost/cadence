@@ -10,7 +10,7 @@ defmodule Cadence.IngressJournal.FileSystemResumeTest do
 
   setup %{tmp_dir: tmp_dir} do
     binding = "provider-#{System.unique_integer([:positive])}"
-    name = {:via, Registry, {Cadence.Runtime.Registry, {:journal_resume_test, binding}}}
+    name = {:via, Registry, {Cadence.Data.Runtime.Registry, {:journal_resume_test, binding}}}
 
     opts = [
       mission_id: "mission-journal-resume",

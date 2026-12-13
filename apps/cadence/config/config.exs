@@ -139,11 +139,11 @@ config :cadence,
   # is the composition. A test fails when a vocabulary module is missing here.
   # The order is the order the retention sweeper walks the classes.
   operational_event_vocabularies: [
-    Cadence.Runtime.Contracts.OperationalEvents,
-    Cadence.Runtime.Contracts.ManagedOperationalEvents,
+    Cadence.Data.Runtime.Contracts.OperationalEvents,
+    Cadence.Data.Runtime.Contracts.ManagedOperationalEvents,
     Cadence.DataSources.Contracts.SourceStateEvents,
     Cadence.Dashboards.Contracts.OperationalEvents,
-    Cadence.Runtime.Contracts.ObservableOperationalEvents,
+    Cadence.Data.Runtime.Contracts.ObservableOperationalEvents,
     Cadence.Activations.Contracts.OperationalEvents,
     Cadence.Catalog.Contracts.OperationalEvents,
     Cadence.Contacts.Contracts.OperationalEvents,

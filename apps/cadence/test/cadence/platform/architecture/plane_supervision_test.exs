@@ -4,7 +4,7 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
   @plane_supervisors [
     Cadence.Platform.Supervisor,
     Cadence.Management.Supervisor,
-    Cadence.Runtime.Supervisor,
+    Cadence.Data.Runtime.Supervisor,
     Cadence.Control.Supervisor,
     Cadence.Projections.Supervisor
   ]
@@ -27,7 +27,7 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
   end
 
   test "control and data supervisors restart independently" do
-    runtime_pid = Process.whereis(Cadence.Runtime.Supervisor)
+    runtime_pid = Process.whereis(Cadence.Data.Runtime.Supervisor)
     control_pid = Process.whereis(Cadence.Control.Supervisor)
     platform_pid = Process.whereis(Cadence.Platform.Supervisor)
     projections_pid = Process.whereis(Cadence.Projections.Supervisor)
@@ -37,20 +37,20 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
 
     assert :ok = Supervisor.terminate_child(Cadence.Supervisor, Cadence.Control.Supervisor)
     assert Process.whereis(Cadence.Control.Supervisor) == nil
-    assert Process.whereis(Cadence.Runtime.Supervisor) == runtime_pid
+    assert Process.whereis(Cadence.Data.Runtime.Supervisor) == runtime_pid
     assert Process.whereis(Cadence.Platform.Supervisor) == platform_pid
     assert Process.whereis(Cadence.Projections.Supervisor) == projections_pid
 
     restarted_control_pid = restart_root_child!(Cadence.Control.Supervisor)
     assert restarted_control_pid != control_pid
 
-    assert :ok = Supervisor.terminate_child(Cadence.Supervisor, Cadence.Runtime.Supervisor)
-    assert Process.whereis(Cadence.Runtime.Supervisor) == nil
+    assert :ok = Supervisor.terminate_child(Cadence.Supervisor, Cadence.Data.Runtime.Supervisor)
+    assert Process.whereis(Cadence.Data.Runtime.Supervisor) == nil
     assert Process.whereis(Cadence.Control.Supervisor) == restarted_control_pid
     assert Process.whereis(Cadence.Platform.Supervisor) == platform_pid
     assert Process.whereis(Cadence.Projections.Supervisor) == projections_pid
 
-    restarted_runtime_pid = restart_root_child!(Cadence.Runtime.Supervisor)
+    restarted_runtime_pid = restart_root_child!(Cadence.Data.Runtime.Supervisor)
     assert restarted_runtime_pid != runtime_pid
   end
 

@@ -14,6 +14,7 @@ defmodule Cadence.Control.ActivationPreflightTest do
   alias Cadence.Control.ActivationRequests
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Missions
+  alias Cadence.Data.Runtime
   alias Cadence.Management.Activations, as: ManagementActivations
   alias Cadence.Management.Activations.{ActivationDecisionRow, ActivationRequestRow}
   alias Cadence.MissionModelApproval
@@ -24,7 +25,6 @@ defmodule Cadence.Control.ActivationPreflightTest do
   alias Cadence.Platform.Accounts.User
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Persistence.JsonDocument
-  alias Cadence.Runtime
 
   @organization_id "org-activation-preflight"
 

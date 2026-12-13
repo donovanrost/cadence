@@ -3,9 +3,9 @@ defmodule Cadence.ProviderAdapters.TCPSocket.ConnectionStateWriter do
 
   use GenServer
 
+  alias Cadence.Data.Runtime.Contracts.ObservableOperationalEvents
   alias Cadence.Platform.OperationalEvents
   alias Cadence.ProviderAdapters.TCPSocket.ConnectionStateQueue, as: Queue
-  alias Cadence.Runtime.Contracts.ObservableOperationalEvents
 
   @retry_ms 500
   @flush_timeout_ms 5_000

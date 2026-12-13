@@ -20,7 +20,7 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
                                "lib/cadence/applications/registry.ex",
                                "lib/cadence/extension_catalog.ex",
                                "lib/cadence/control/process_namespace.ex",
-                               "lib/cadence/runtime/process_namespace.ex"
+                               "lib/cadence/data/process_namespace.ex"
                              ])
 
   @contexts [
@@ -129,8 +129,8 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
     "lib/cadence/control/model_approval_gate.ex" => :catalog,
     "lib/cadence/extensions/registry.ex" => :composition,
     "lib/cadence/applications/registry.ex" => :composition,
-    "lib/cadence/runtime/process_namespace.ex" => :composition,
-    "lib/cadence/runtime/supervisor.ex" => :composition,
+    "lib/cadence/data/process_namespace.ex" => :composition,
+    "lib/cadence/data/runtime/supervisor.ex" => :composition,
     "lib/cadence/root_composition.ex" => :composition,
     "lib/cadence/platform/json_boundary.ex" => :platform,
     "lib/cadence/capability/packet_input_definition.ex" => :catalog,
@@ -309,7 +309,7 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
       "lib/cadence/application_dispatch/",
       "lib/cadence/applications/",
       "lib/cadence/capabilities/",
-      "lib/cadence/runtime.ex",
+      "lib/cadence/data/runtime.ex",
       "lib/cadence/runtime/"
     ],
     telemetry: [

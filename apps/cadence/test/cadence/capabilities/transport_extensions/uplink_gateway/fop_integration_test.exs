@@ -3,7 +3,7 @@ defmodule Cadence.Capabilities.TransportExtensions.UplinkGateway.FOPIntegrationT
 
   alias Cadence.ActionRequests.{CancelTimer, ScheduleTimer, UplinkRequest}
   alias Cadence.Capabilities.{ExecutionContext, TransportExtensions.UplinkGateway}
-  alias Cadence.Runtime.PartitionKey
+  alias Cadence.Data.Runtime.PartitionKey
   alias CCSDS.Transport.COP1.CLCW
 
   test "initializes a full sliding window and uses one VC-scoped T1 timer" do

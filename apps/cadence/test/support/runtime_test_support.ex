@@ -3,6 +3,7 @@ defmodule Cadence.RuntimeTestSupport do
 
   alias Cadence.Contacts.ContactSettler
   alias Cadence.Control.Missions, as: ControlMissions
+  alias Cadence.Data.Runtime
   alias Cadence.Telemetry.CurrentValueStore
   alias Cadence.Telemetry.CurrentValueStore.ETS
 
@@ -26,7 +27,7 @@ defmodule Cadence.RuntimeTestSupport do
     ControlMissions.running_mission_ids()
     |> Enum.each(&ControlMissions.stop/1)
 
-    Cadence.Runtime.stop_all_missions()
+    Runtime.stop_all_missions()
   end
 
   defp stop_default_contact_settlers do
