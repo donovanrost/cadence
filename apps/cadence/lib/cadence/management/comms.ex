@@ -227,7 +227,7 @@ defmodule Cadence.Management.Comms do
 
   @doc "The registered transport kind definitions."
   @spec transport_kind_definitions() :: [TransportKind.entry()]
-  def transport_kind_definitions(), do: TransportKind.all()
+  def transport_kind_definitions, do: TransportKind.all()
 
   @doc "Where an effective profile's framing differs from its feeding transport."
   @spec framing_drift(String.t(), String.t(), [String.t()] | :all) :: [FramingDrift.item()]

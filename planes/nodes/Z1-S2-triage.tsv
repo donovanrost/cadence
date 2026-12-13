@@ -2,7 +2,7 @@ feature	sink_module	outside_edges	shape	result
 Management.Comms	Comms.StationRefs	30	Contracts (pure lookup) + top function for the query	Management.GroundStations.Contracts.StationRefs; GroundStations.station_ref_index/2 (DEC-Z1-S2-1)
 Management.Comms	Comms.GroundStation	5	Contracts	Management.GroundStations.Contracts.GroundStation
 Management.Comms	Comms.GroundStationStore	12	top-module forwards (2)	GroundStations.{list_ground_stations,fetch_ground_station}
-Management.Comms	Comms.StationAvailability	6	top-module forwards (7)	GroundStations.{blocking_windows,overlaps?,planning_windows,status,windows,schedule,clear}
+Management.Comms	Comms.StationAvailability	6	top-module forwards (7)	GroundStations.{blocking_windows,planning_windows,windows_overlap?,station_status,station_windows,schedule_station_window,clear_station_window}
 Management.Comms	Comms.StationAvailability.ProviderReports	1	top-module forward	GroundStations.sync_provider_reports/4
 Management.Comms	Comms.StationLocations	1	top-module forward	GroundStations.record_provider_reports/5
 Management.Comms	Comms.StationCode	1	top-module forward	GroundStations.suggest_station_code/2
@@ -11,14 +11,14 @@ Management.Comms	Comms.RoutingRuleStore	11	top-module forwards (9; five are Read
 Management.Comms	Comms.RoutingRule	6	Contracts	Management.Comms.Contracts.RoutingRule
 Management.Comms	Comms.Transport	5	Contracts	Management.Comms.Contracts.Transport
 Management.Comms	Comms.ListenerChoice	2	Contracts (pure)	Management.Comms.Contracts.ListenerChoice
-Management.Comms	Comms.ListenClaims	2	top-module forwards (3)	Comms.{listen_endpoint,listen_endpoints_overlap?,check_listen_paths}
+Management.Comms	Comms.ListenClaims	2	top-module forwards (2); overlaps? is a delegate to Flight ListenEndpoint, control calls that (DEC-Z1-S2-2)	Comms.{listen_endpoint,check_listen_paths}
 Management.Comms	Comms.UplinkResolution	3	top-module forward	Comms.annotate_uplink/3
 Management.Comms	Comms.Transports	2	top-module forwards	Comms.{derive_transports,downgrade_delivery_auth}
 Management.Comms	Comms.TransportKind	1	top-module forward	Comms.transport_kind_definitions/0
 Management.Comms	Comms.FramingDrift	1	top-module forward	Comms.framing_drift/3
 Management.Comms	Comms.ConfigKinds.SpacecraftRoute	1	top-module forward	Comms.load_spacecraft_routes/3
 Management.Comms	Comms.ConfigUsage	0	port behaviour (DEC-ORCH-19)	Management.Comms.Contracts.ConfigUsage
-Management.Spacecraft	Spacecraft.SpacecraftStore	75	top-module forwards (17)	Spacecraft.{fetch_spacecraft,fetch_spacecrafts,fetch_spacecrafts_in_batches,list_spacecraft,list_spacecraft_page,display_names,display_names_page,names_page_of,name_sample,fleet_summary,active_identities,count_mission_spacecraft,fetch_pinned_profile,list_pinned_to_profile,max_batch_size,lock_spacecraft,put_pins}
+Management.Spacecraft	Spacecraft.SpacecraftStore	75	top-module forwards (18 incl. fetch_spacecraft/2)	Spacecraft.{fetch_spacecraft,fetch_spacecrafts,fetch_spacecrafts_in_batches,list_spacecraft,list_spacecraft_page,display_names,display_names_page,names_page_of,name_sample,fleet_summary,active_identities,count_mission_spacecraft,fetch_pinned_profile,list_pinned_to_profile,max_batch_size,lock_spacecraft,put_pins}
 Management.Spacecraft	Spacecraft.SpacecraftStore.Overrides	5	top-module forwards (2)	Spacecraft.{list_overrides,override_text_values_at}
 Management.Spacecraft	Spacecraft.SpacecraftStore.Directory	1	top-module forwards (2)	Spacecraft.{directory_counts,directory_page}
 Management.Spacecraft	Spacecraft.SpacecraftStore.Bulk	1	top-module forward	Spacecraft.missions_flying_scids/3

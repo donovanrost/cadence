@@ -620,3 +620,13 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 ## DEC-ORCH-20: S1 follow-ups (orchestrator, 2026-12-13)
 - Accepted for now: `Platform.Accounts.Contracts.ActorRef.names/2` queries the database, and `SegmentArchive.Contracts.FlushTimer` calls `Process.send_after`. `Contracts` purity is a convention the checker does not enforce. Stage 2's S0 decides whether to enforce it (split ActorRef into a value plus an `Accounts` query).
 - `Platform.Administration` (27 forwards) is really two features (admin mode, organization people). Splitting it is a follow-up, not on the stage 1 path.
+
+## DEC-Z1-S2-1: Ground stations are their own feature; `StationRefs` is a Contracts module (Z1-S2)
+- Context: Comms had about 40 outside-called functions (transports and routing rules, ground stations and their availability windows, uplink resolution). The Z1 design rules out a top module past about 30 forwards. `StationRefs` was to go to Reads, but control (8 uses), `ContactPlanning` (management) and the web call it too, and neither control nor management may call Reads.
+- Options: (a) one 40-forward Comms top; (b) `StationRefs` to Reads with control and management rebuilding it; (c) split by concern.
+- Choice: (c). `Management.GroundStations` takes `GroundStation(Row|Store)`, `StationAvailability`, `StationCode`, `StationGeometry`, `StationLocations`, the ground-station config kind. `GroundStations.Contracts.GroundStation` is the value type. The pure lookup (`build`, `resolve`, `of_snapshot`, `matching_refs`, the types) is `GroundStations.Contracts.StationRefs`; its one query, `index/2`, moved verbatim into the top module as `GroundStations.station_ref_index/2` (`list_ground_stations` then `StationRefs.build`). Comms keeps transports, routing rules and uplink resolution (27 functions).
+- Consequence: Z1-S5 calls `GroundStations.station_ref_index/2` (not a Comms function) and `GroundStations.Contracts.StationRefs` for `resolve/2` and `of_snapshot/2`. Reads callers do the same. `StationAvailability` forwards are named `blocking_windows/4`, `planning_windows/4`, `windows_overlap?/3`, `station_status/4`, `station_windows/5`, `schedule_station_window/4`, `clear_station_window/4`.
+
+## DEC-Z1-S2-2: `ListenClaims.overlaps?/2` was a delegate to `Flight.Comms.ListenEndpoint` (Z1-S2)
+- Context: the one control caller used a `defdelegate` facade on a Management module.
+- Choice: control calls `Cadence.Flight.Comms.ListenEndpoint.overlaps?/2` directly (AGENT_GUIDE rule 5); no top-module forward. The `ListenClaims` delegate stays for its own internal calls.

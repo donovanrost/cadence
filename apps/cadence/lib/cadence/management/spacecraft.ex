@@ -177,7 +177,7 @@ defmodule Cadence.Management.Spacecraft do
 
   @doc "The most spacecraft ids `fetch_spacecrafts/3` takes in one call."
   @spec max_batch_size() :: pos_integer()
-  def max_batch_size(), do: SpacecraftStore.max_batch_size()
+  def max_batch_size, do: SpacecraftStore.max_batch_size()
 
   @doc "Lock spacecraft rows for the current transaction."
   @spec lock_spacecraft(binary(), binary(), [binary()]) ::
@@ -238,5 +238,5 @@ defmodule Cadence.Management.Spacecraft do
 
   @doc "The same-SCID hold's reason."
   @spec scid_hold_reason() :: atom()
-  def scid_hold_reason(), do: ScidHolds.reason()
+  def scid_hold_reason, do: ScidHolds.reason()
 end
