@@ -5,48 +5,52 @@ defmodule Cadence.Dashboards.Sources.Telemetry.QueryOptions do
   alias Cadence.Management.Dashboards.Contracts.{DataContext, ScopeContext}
 
   alias Cadence.Dashboards.Sources.Telemetry.FrameContext
-  alias Cadence.Data.Telemetry.SelectionPolicy
+  alias Cadence.Data.TelemetryQuery.Contracts.{Query, Target}
   alias Cadence.Reads.OperationalState
 
   @default_limit 10_000
 
-  @spec history(PlannedSourceRequest.t(), map() | nil, keyword()) ::
-          {keyword(), [ResolveWarning.t()]}
-  def history(%PlannedSourceRequest{} = request, source_binding, source_opts) do
-    {time_opts, time_warnings} = bounded_history_time_opts(request, source_opts)
+  @spec history(PlannedSourceRequest.t(), map() | nil, binary(), binary(), keyword()) ::
+          {Query.t(), [ResolveWarning.t()]}
+  def history(
+        %PlannedSourceRequest{} = request,
+        source_binding,
+        organization_id,
+        mission_id,
+        source_opts
+      ) do
+    {{axis, from, to}, time_warnings} = bounded_history_time(request, source_opts)
 
-    opts =
-      [
-        realm: FrameContext.realm(request, source_binding),
-        replay_run_id: FrameContext.replay_run_id(request),
-        data_source_id: FrameContext.data_source_id(request, source_binding),
-        source_binding_id: FrameContext.source_binding_id(source_binding),
-        dataset: FrameContext.dataset(source_binding),
-        spacecraft_id: spacecraft_id(request.scope_context),
-        source_endpoint_ids: source_endpoint_ids(request, source_opts),
-        limit: raw_point_limit(request),
-        order: history_order(request)
-      ]
-      |> Kernel.++(time_opts)
-      |> Enum.reject(fn {_key, value} -> is_nil(value) or value == "" end)
+    base = base_query(request, :history, source_binding, organization_id, mission_id, source_opts)
 
-    {opts ++ selection_policy_opts(request) ++ connection_opts(source_opts), time_warnings}
+    {%Query{
+       base
+       | time_axis: axis,
+         from: from,
+         to: to,
+         limit: raw_point_limit(request),
+         order: history_order(request)
+     }, time_warnings}
   end
 
-  @spec decimated(PlannedSourceRequest.t(), map() | nil, keyword()) ::
-          {keyword(), [ResolveWarning.t()]}
-  def decimated(%PlannedSourceRequest{} = request, source_binding, source_opts) do
-    {opts, time_warnings} = history(request, source_binding, source_opts)
+  @spec decimated(PlannedSourceRequest.t(), map() | nil, binary(), binary(), keyword()) ::
+          {Query.t(), [ResolveWarning.t()]}
+  def decimated(
+        %PlannedSourceRequest{} = request,
+        source_binding,
+        organization_id,
+        mission_id,
+        source_opts
+      ) do
+    {query, time_warnings} =
+      history(request, source_binding, organization_id, mission_id, source_opts)
 
-    decimation_opts =
-      [
-        target_points: target_points(request),
-        bucket_width_ms: bucket_width_ms(request),
-        decimation: :native_min_max_envelope
-      ]
-      |> Enum.reject(fn {_key, value} -> is_nil(value) end)
-
-    {opts ++ decimation_opts, time_warnings}
+    {%Query{
+       query
+       | kind: :decimated,
+         target_points: target_points(request),
+         bucket_width_ms: bucket_width_ms(request)
+     }, time_warnings}
   end
 
   defp history_order(%PlannedSourceRequest{sampling: sampling}) do
@@ -56,53 +60,87 @@ defmodule Cadence.Dashboards.Sources.Telemetry.QueryOptions do
     end
   end
 
-  @spec latest(PlannedSourceRequest.t(), map() | nil, keyword()) :: keyword()
-  def latest(%PlannedSourceRequest{} = request, source_binding, opts) do
-    [
-      realm: FrameContext.realm(request, source_binding),
-      replay_run_id: FrameContext.replay_run_id(request),
-      data_source_id: FrameContext.data_source_id(request, source_binding),
-      source_binding_id: FrameContext.source_binding_id(source_binding),
-      dataset: FrameContext.dataset(source_binding),
-      spacecraft_id: spacecraft_id(request.scope_context),
-      source_endpoint_ids: source_endpoint_ids(request, opts),
-      to_receipt_time: latest_as_of_receipt_time(request)
-    ]
-    |> Kernel.++(selection_policy_opts(request))
-    |> Kernel.++(connection_opts(opts))
-    |> Enum.reject(fn {_key, value} -> is_nil(value) or value == "" end)
+  @spec latest(PlannedSourceRequest.t(), map() | nil, binary(), binary(), keyword()) ::
+          Query.t()
+  def latest(%PlannedSourceRequest{} = request, source_binding, organization_id, mission_id, opts) do
+    base = base_query(request, :latest, source_binding, organization_id, mission_id, opts)
+    %Query{base | to: latest_as_of_receipt_time(request)}
   end
 
-  @spec watermark(PlannedSourceRequest.t(), map() | nil, keyword()) :: keyword()
-  def watermark(%PlannedSourceRequest{} = request, source_binding, opts) do
+  @spec watermark(PlannedSourceRequest.t(), map() | nil, binary(), binary(), keyword()) ::
+          Query.t()
+  def watermark(
+        %PlannedSourceRequest{} = request,
+        source_binding,
+        organization_id,
+        mission_id,
+        opts
+      ) do
     {from_receipt_time, to_receipt_time, _warnings} = receipt_time_bounds(request)
 
-    [
-      realm: FrameContext.realm(request, source_binding),
+    base = base_query(request, :watermark, source_binding, organization_id, mission_id, opts)
+    %Query{base | from: from_receipt_time, to: to_receipt_time}
+  end
+
+  @doc """
+  The resolved physical target of a source binding: the binding's identity, the captured store
+  policies and the execution-only connection options the adapter was given.
+  """
+  @spec target(PlannedSourceRequest.t(), map() | nil, keyword()) :: Target.t()
+  def target(%PlannedSourceRequest{} = request, source_binding, opts) when is_list(opts) do
+    %Target{
       data_source_id: FrameContext.data_source_id(request, source_binding),
-      source_binding_id: FrameContext.source_binding_id(source_binding),
+      binding_id: FrameContext.source_binding_id(source_binding),
       dataset: FrameContext.dataset(source_binding),
-      replay_run_id: FrameContext.replay_run_id(request),
-      spacecraft_id: spacecraft_id(request.scope_context),
-      source_endpoint_ids: source_endpoint_ids(request, opts),
-      from_receipt_time: from_receipt_time,
-      to_receipt_time: to_receipt_time
-    ]
-    |> Kernel.++(selection_policy_opts(request))
-    |> Kernel.++(connection_opts(opts))
-    |> Enum.reject(fn {_key, value} -> is_nil(value) or value == "" end)
+      history_store_policy: Keyword.get(opts, :history_store_policy),
+      current_value_store_policy: Keyword.get(opts, :current_value_store_policy),
+      http_endpoint: Keyword.get(opts, :http_endpoint),
+      headers: Keyword.get(opts, :headers),
+      connection_profile: Keyword.get(opts, :source_connection_profile),
+      connection_material: Keyword.get(opts, :source_connection_material)
+    }
+  end
+
+  @doc "The target of a physical sample lookup, from the adapter options of a resolved binding."
+  @spec sample_target(keyword()) :: Target.t()
+  def sample_target(opts) when is_list(opts) do
+    %Target{
+      history_store_policy: Keyword.get(opts, :history_store_policy),
+      http_endpoint: Keyword.get(opts, :http_endpoint),
+      headers: Keyword.get(opts, :headers),
+      connection_profile: Keyword.get(opts, :source_connection_profile),
+      connection_material: Keyword.get(opts, :source_connection_material)
+    }
   end
 
   @spec receipt_time_bounds(PlannedSourceRequest.t()) ::
           {DateTime.t() | nil, DateTime.t() | nil, [ResolveWarning.t()]}
   def receipt_time_bounds(%PlannedSourceRequest{} = request) do
-    {time_bounds, warnings} = bounded_history_time_opts(request, [])
+    case bounded_history_time(request, []) do
+      {{:receipt_time, from, to}, warnings} -> {from, to, warnings}
+      {{_generation_time, _from, _to}, warnings} -> {nil, nil, warnings}
+    end
+  end
 
-    {
-      Keyword.get(time_bounds, :from_receipt_time),
-      Keyword.get(time_bounds, :to_receipt_time),
-      warnings
+  defp base_query(
+         %PlannedSourceRequest{} = request,
+         kind,
+         source_binding,
+         organization_id,
+         mission_id,
+         opts
+       ) do
+    %Query{
+      kind: kind,
+      organization_id: organization_id,
+      mission_id: mission_id,
+      point_ids: request.observables,
+      realm: FrameContext.realm(request, source_binding),
+      replay_run_id: FrameContext.replay_run_id(request),
+      spacecraft_id: spacecraft_id(request.scope_context),
+      source_endpoint_ids: source_endpoint_ids(request, opts)
     }
+    |> put_selection(request)
   end
 
   @spec latest_warnings(PlannedSourceRequest.t()) :: [ResolveWarning.t()]
@@ -131,44 +169,32 @@ defmodule Cadence.Dashboards.Sources.Telemetry.QueryOptions do
     end
   end
 
-  defp selection_policy_opts(%PlannedSourceRequest{} = request) do
-    [
-      selection_view:
-        DataContext.source_value(request.data_context, request.logical_source, :view) ||
-          first_context_value(request.data_context, [
-            :selection_view,
-            :view,
-            :data_view,
-            :data_management_view
-          ]),
-      validity_state: context_value(request.data_context, :validity_state)
-    ]
-    |> Enum.reject(fn {_key, value} -> is_nil(value) or value == "" end)
-    |> SelectionPolicy.query_opts()
+  defp put_selection(%Query{} = query, %PlannedSourceRequest{} = request) do
+    %Query{
+      query
+      | selection_view:
+          blank_to_nil(
+            DataContext.source_value(request.data_context, request.logical_source, :view) ||
+              first_context_value(request.data_context, [
+                :selection_view,
+                :view,
+                :data_view,
+                :data_management_view
+              ])
+          ),
+        validity_state: blank_to_nil(context_value(request.data_context, :validity_state))
+    }
   end
 
-  defp connection_opts(opts) when is_list(opts) do
-    opts
-    |> Keyword.take([
-      :http_endpoint,
-      :headers,
-      :source_connection_profile,
-      :source_connection_material
-    ])
-    |> Enum.reject(fn
-      {_key, nil} -> true
-      {_key, ""} -> true
-      {_key, []} -> true
-      _entry -> false
-    end)
-  end
+  defp blank_to_nil(""), do: nil
+  defp blank_to_nil(value), do: value
 
-  defp bounded_history_time_opts(%PlannedSourceRequest{} = request, source_opts) do
+  defp bounded_history_time(%PlannedSourceRequest{} = request, source_opts) do
     requested_axis = FrameContext.time_axis(request)
     effective_axis = effective_bounded_history_time_axis(request, source_opts)
     {from_time, to_time} = bounded_history_time_range(request, source_opts)
 
-    bounded_history_time_opts_for_axis(
+    bounded_history_time_for_axis(
       request,
       requested_axis,
       effective_axis,
@@ -239,7 +265,7 @@ defmodule Cadence.Dashboards.Sources.Telemetry.QueryOptions do
     |> Enum.uniq()
   end
 
-  defp bounded_history_time_opts_for_axis(
+  defp bounded_history_time_for_axis(
          request,
          requested_axis,
          effective_axis,
@@ -249,18 +275,10 @@ defmodule Cadence.Dashboards.Sources.Telemetry.QueryOptions do
        ) do
     case effective_axis do
       axis when axis in [nil, :receipt_time] ->
-        {[
-           time_axis: :receipt_time,
-           from_receipt_time: from_time,
-           to_receipt_time: to_time
-         ], []}
+        {{:receipt_time, from_time, to_time}, []}
 
       :generation_time ->
-        {[
-           time_axis: :generation_time,
-           from_observed_at: from_time,
-           to_observed_at: to_time
-         ], []}
+        {{:generation_time, from_time, to_time}, []}
 
       :unsupported ->
         warning =
@@ -279,11 +297,7 @@ defmodule Cadence.Dashboards.Sources.Telemetry.QueryOptions do
             }
           )
 
-        {[
-           time_axis: :receipt_time,
-           from_receipt_time: from_time,
-           to_receipt_time: to_time
-         ], [warning]}
+        {{:receipt_time, from_time, to_time}, [warning]}
     end
   end
 

@@ -21,9 +21,10 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
   alias Cadence.Platform.Organizations.Organization
   alias Cadence.Platform.Repo
 
+  alias Cadence.Data.Telemetry.HistoryStore
+
   alias Cadence.Data.Telemetry.Storage.{
     ObservationEnvelope,
-    QuestDB.ObservationReader,
     QuestDB.ObservationWriter,
     QuestDB.SchemaMigrator,
     WriteContext
@@ -415,7 +416,7 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
       source_material_opts(context, opts) ++
         [
           persisted?: true,
-          source_opts: %{telemetry: [history_fun: questdb_history_fun(opts)]}
+          source_opts: %{telemetry: [history_store_policy: questdb_history_policy(opts)]}
         ]
 
     request
@@ -438,17 +439,8 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
   defp sleep(0), do: :ok
   defp sleep(ms), do: Process.sleep(ms)
 
-  defp questdb_history_fun(opts) do
-    exec_opts = exec_opts(opts)
-
-    fn organization_id, mission_id, point_id, read_opts ->
-      read_opts =
-        read_opts
-        |> Keyword.put_new(:organization_id, organization_id)
-        |> Keyword.merge(exec_opts)
-
-      ObservationReader.sample_history_result(mission_id, point_id, read_opts)
-    end
+  defp questdb_history_policy(opts) do
+    HistoryStore.policy([module: HistoryStore.QuestDB] ++ exec_opts(opts))
   end
 
   defp source_request(context, sample) do

@@ -3,19 +3,18 @@ defmodule Cadence.Dashboards.Sources.Telemetry.FrameContext do
 
   alias Cadence.Dashboards.PlannedSourceRequest
   alias Cadence.Data.Telemetry.SelectionPolicy
+  alias Cadence.Data.TelemetryQuery.Contracts.Query
   alias Cadence.Management.Dashboards.Contracts.DataContext
 
   @default_limit 10_000
 
-  @spec source_filter_context(keyword()) :: map()
-  def source_filter_context(opts) when is_list(opts) do
+  @spec source_filter_context(Query.t()) :: map()
+  def source_filter_context(%Query{} = query) do
     %{}
-    |> maybe_put_context(:time_axis, Keyword.get(opts, :time_axis))
+    |> maybe_put_context(:time_axis, query.time_axis)
     |> maybe_put_context(
       :source_endpoint_ids,
-      opts
-      |> Keyword.get(:source_endpoint_ids)
-      |> normalize_source_endpoint_ids()
+      normalize_source_endpoint_ids(query.source_endpoint_ids)
     )
   end
 
