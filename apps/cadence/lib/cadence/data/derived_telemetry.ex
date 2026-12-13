@@ -2,6 +2,9 @@ defmodule Cadence.Data.DerivedTelemetry do
   @moduledoc """
   Evaluates mission-scoped derived telemetry definitions over the canonical
   telemetry sample log.
+
+  Also the keyed reads and the latest-value replacement of the derived sample store the read-side
+  projections use. The sample value type is `Cadence.Data.DerivedTelemetry.Contracts.Sample`.
   """
 
   alias Ecto.Changeset
@@ -693,4 +696,17 @@ defmodule Cadence.Data.DerivedTelemetry do
   defp quality_rank(:good), do: 0
   defp quality_rank(:suspect), do: 1
   defp quality_rank(:bad), do: 2
+
+  @doc "Lists the derived samples of a mission."
+  @spec list_samples(binary(), keyword()) :: [Sample.t()]
+  def list_samples(mission_id, opts \\ []), do: Store.list_samples(mission_id, opts)
+
+  @doc "Lists the latest derived value of each point of a mission."
+  @spec list_latest_values(binary(), keyword()) :: [Sample.t()]
+  def list_latest_values(mission_id, opts \\ []), do: Store.list_latest_values(mission_id, opts)
+
+  @doc "Replaces the latest derived values of a mission scope in one transaction."
+  @spec replace_latest_values(binary(), [Sample.t()], keyword()) :: :ok | {:error, term()}
+  def replace_latest_values(mission_id, samples, opts \\ []),
+    do: Store.replace_latest_values(mission_id, samples, opts)
 end

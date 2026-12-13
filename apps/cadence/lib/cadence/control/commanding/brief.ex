@@ -27,7 +27,7 @@ defmodule Cadence.Control.Commanding.Brief do
   alias Cadence.Control.Commanding.RequestBasis
   alias Cadence.Control.Contacts
   alias Cadence.Data.Telemetry.Contracts.LatestProjectionOrder
-  alias Cadence.Data.Telemetry.CurrentValueStore
+  alias Cadence.Data.TelemetryQuery
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Management.MissionModels
   alias Cadence.Management.SourceEndpoints
@@ -211,7 +211,7 @@ defmodule Cadence.Control.Commanding.Brief do
 
   defp newest_samples(mission_id, point_ids, spacecraft_ids) do
     mission_id
-    |> CurrentValueStore.latest_values_for_mission(
+    |> TelemetryQuery.latest_values_for_mission(
       point_ids: point_ids,
       spacecraft_ids: spacecraft_ids
     )

@@ -28,7 +28,7 @@ defmodule Cadence.Reads.PointConditions do
 
   alias Cadence.Data.Semantics.AlarmLevel
   alias Cadence.Data.Semantics.Observations
-  alias Cadence.Data.Telemetry.{CurrentValueStore, SpacecraftReceipts}
+  alias Cadence.Data.TelemetryQuery
   alias Cadence.Management.Spacecraft
   alias Cadence.Reads.{DurableReceiptCache, FleetStatus, MonitoredParameters, PointInfo}
   alias Cadence.Reads.PointCatalog
@@ -183,14 +183,14 @@ defmodule Cadence.Reads.PointConditions do
   defp last_samples(organization_id, mission_id, spacecraft_id) do
     live =
       mission_id
-      |> CurrentValueStore.latest_values_for_mission(spacecraft_id: spacecraft_id)
+      |> TelemetryQuery.latest_values_for_mission(spacecraft_id: spacecraft_id)
       |> Enum.reject(&is_nil(&1.receipt_time))
       |> Enum.group_by(& &1.point_id, & &1.receipt_time)
       |> Map.new(fn {point, times} -> {point, Enum.max(times, DateTime)} end)
 
     durable =
       DurableReceiptCache.get({__MODULE__, organization_id, mission_id, spacecraft_id}, fn ->
-        SpacecraftReceipts.latest_by_point(organization_id, mission_id, spacecraft_id)
+        TelemetryQuery.receipts_by_point(organization_id, mission_id, spacecraft_id)
       end)
 
     {Map.merge(durable.receipts, live, fn _point, a, b -> Enum.max([a, b], DateTime) end),

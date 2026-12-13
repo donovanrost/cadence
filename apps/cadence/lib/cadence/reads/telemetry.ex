@@ -4,24 +4,28 @@ defmodule Cadence.Reads.Telemetry do
   """
 
   alias Cadence.Data.Telemetry.Contracts.{PhysicalSampleQuery, Sample}
-  alias Cadence.Data.Telemetry.{CurrentValueStore, HistoryStore}
-  alias Cadence.Data.Telemetry.Storage, as: TelemetryStorage
+  alias Cadence.Data.Telemetry, as: DataTelemetry
+  alias Cadence.Data.TelemetryQuery
 
   @doc "Reads the exact physical sample, never a canonical replacement or latest value."
   @spec fetch_sample(PhysicalSampleQuery.t(), keyword()) :: {:ok, Sample.t()} | {:error, term()}
   def fetch_sample(%PhysicalSampleQuery{} = query, opts \\ []) when is_list(opts) do
     {policy, opts} =
-      Keyword.pop_lazy(opts, :history_store_policy, &HistoryStore.configured_policy/0)
+      Keyword.pop_lazy(
+        opts,
+        :history_store_policy,
+        &DataTelemetry.configured_history_store_policy/0
+      )
 
-    HistoryStore.fetch_sample(policy, query, opts)
+    TelemetryQuery.fetch_sample(policy, query, opts)
   end
 
   def observation_identity_states(identity_ids, opts) do
-    TelemetryStorage.fetch_observation_identity_states(identity_ids, opts)
+    TelemetryQuery.fetch_observation_identity_states(identity_ids, opts)
   end
 
   def fetch_observation_identity_decision_event(decision_event_id, opts) do
-    TelemetryStorage.fetch_observation_identity_decision_event(decision_event_id, opts)
+    TelemetryQuery.fetch_observation_identity_decision_event(decision_event_id, opts)
   end
 
   @spec latest_value(binary(), binary(), keyword()) :: Sample.t() | nil
@@ -96,9 +100,13 @@ defmodule Cadence.Reads.Telemetry do
   def last_receipts(_organization_id, mission_id, opts \\ [])
       when is_binary(mission_id) and is_list(opts) do
     policy =
-      Keyword.get_lazy(opts, :current_value_store_policy, &CurrentValueStore.configured_policy/0)
+      Keyword.get_lazy(
+        opts,
+        :current_value_store_policy,
+        &DataTelemetry.configured_current_value_store_policy/0
+      )
 
-    CurrentValueStore.last_receipts(policy, mission_id)
+    TelemetryQuery.last_receipts(policy, mission_id)
   end
 
   @spec sample_history(binary(), binary(), keyword()) :: [Sample.t()]
@@ -213,40 +221,40 @@ defmodule Cadence.Reads.Telemetry do
   defp current_value(mission_id, point_id, opts) do
     case Keyword.pop(opts, :current_value_store_policy) do
       {nil, backend_opts} ->
-        CurrentValueStore.latest_value(mission_id, point_id, backend_opts)
+        TelemetryQuery.latest_value(mission_id, point_id, backend_opts)
 
       {policy, backend_opts} ->
-        CurrentValueStore.latest_value(policy, mission_id, point_id, backend_opts)
+        TelemetryQuery.latest_value(policy, mission_id, point_id, backend_opts)
     end
   end
 
   defp current_values_for_mission(mission_id, opts) do
     case Keyword.pop(opts, :current_value_store_policy) do
       {nil, backend_opts} ->
-        CurrentValueStore.latest_values_for_mission(mission_id, backend_opts)
+        TelemetryQuery.latest_values_for_mission(mission_id, backend_opts)
 
       {policy, backend_opts} ->
-        CurrentValueStore.latest_values_for_mission(policy, mission_id, backend_opts)
+        TelemetryQuery.latest_values_for_mission(policy, mission_id, backend_opts)
     end
   end
 
   defp history_samples(opts, mission_id, point_id) do
     case Keyword.pop(opts, :history_store_policy) do
       {nil, backend_opts} ->
-        HistoryStore.sample_history(mission_id, point_id, backend_opts)
+        TelemetryQuery.sample_history(mission_id, point_id, backend_opts)
 
       {policy, backend_opts} ->
-        HistoryStore.sample_history(policy, mission_id, point_id, backend_opts)
+        TelemetryQuery.sample_history(policy, mission_id, point_id, backend_opts)
     end
   end
 
   defp history_result(function, mission_id, point_id, opts) do
     case Keyword.pop(opts, :history_store_policy) do
       {nil, backend_opts} ->
-        apply(HistoryStore, function, [mission_id, point_id, backend_opts])
+        apply(TelemetryQuery, function, [mission_id, point_id, backend_opts])
 
       {policy, backend_opts} ->
-        apply(HistoryStore, function, [policy, mission_id, point_id, backend_opts])
+        apply(TelemetryQuery, function, [policy, mission_id, point_id, backend_opts])
     end
   end
 end

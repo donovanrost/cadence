@@ -27,7 +27,7 @@ defmodule Cadence.Reads.FleetStatus do
   alias Cadence.Data.Semantics.AlarmLevel
   alias Cadence.Data.Semantics.Observations.FleetAlarms
   alias Cadence.Data.Telemetry.Contracts.Sample
-  alias Cadence.Data.Telemetry.SpacecraftReceipts
+  alias Cadence.Data.TelemetryQuery
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftTypes
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
@@ -195,7 +195,7 @@ defmodule Cadence.Reads.FleetStatus do
   # asked on every fleet read (#798): `DurableReceiptCache` keeps its last answer.
   defp durable(organization_id, mission_id) do
     DurableReceiptCache.get({__MODULE__, :durable, organization_id, mission_id}, fn ->
-      SpacecraftReceipts.latest_by_spacecraft(organization_id, mission_id)
+      TelemetryQuery.receipts_by_spacecraft(organization_id, mission_id)
     end)
   end
 

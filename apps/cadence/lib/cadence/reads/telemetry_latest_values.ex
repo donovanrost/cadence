@@ -12,9 +12,8 @@ defmodule Cadence.Reads.TelemetryLatestValues do
   alias Cadence.Data.Telemetry.Contracts.LatestProjectionOrder
   alias Cadence.Data.Telemetry.Contracts.Sample
   alias Cadence.Data.Telemetry.Contracts.SourceFilters
-  alias Cadence.Data.Telemetry.CurrentValueStore
-  alias Cadence.Data.Telemetry.SampleRecords
-  alias Cadence.Data.Telemetry.Storage.ObservationIdentityStates
+  alias Cadence.Data.Telemetry, as: DataTelemetry
+  alias Cadence.Data.TelemetryQuery
   alias Cadence.Platform.Repo
   alias Cadence.Reads.TelemetryLatestValues.{RebuildRunRow, Run}
 
@@ -37,7 +36,7 @@ defmodule Cadence.Reads.TelemetryLatestValues do
       |> sample_rows_for_point(point_id, opts)
       |> latest_sample_for_rows(identity_rows_for_point(mission_id, point_id, opts), opts)
 
-    with :ok <- CurrentValueStore.replace_value(mission_id, point_id, selected_sample, opts) do
+    with :ok <- DataTelemetry.replace_current_value(mission_id, point_id, selected_sample, opts) do
       {:ok, selected_sample}
     end
   end
@@ -116,13 +115,13 @@ defmodule Cadence.Reads.TelemetryLatestValues do
     mission_id = run.mission_id
     spacecraft_id = Keyword.get(opts, :spacecraft_id)
 
-    samples = SampleRecords.list_samples(mission_id, spacecraft_id: spacecraft_id)
+    samples = TelemetryQuery.list_sample_records(mission_id, spacecraft_id: spacecraft_id)
 
     latest_samples =
       samples
       |> latest_samples_for_samples(identity_states_for_mission(mission_id, opts), opts)
 
-    CurrentValueStore.replace_values_for_scope(mission_id, latest_samples, opts)
+    DataTelemetry.replace_current_values_for_scope(mission_id, latest_samples, opts)
     |> case do
       :ok ->
         completed_run =
@@ -175,7 +174,7 @@ defmodule Cadence.Reads.TelemetryLatestValues do
 
   defp sample_rows_for_point(mission_id, point_id, opts) do
     mission_id
-    |> SampleRecords.list_samples(
+    |> TelemetryQuery.list_sample_records(
       point_id: point_id,
       spacecraft_id: Keyword.get(opts, :spacecraft_id)
     )
@@ -184,7 +183,7 @@ defmodule Cadence.Reads.TelemetryLatestValues do
 
   defp identity_rows_for_point(mission_id, point_id, opts) do
     mission_id
-    |> ObservationIdentityStates.list_for_selection(
+    |> TelemetryQuery.list_observation_identity_states_for_selection(
       organization_id: Keyword.get(opts, :organization_id),
       point_id: point_id,
       spacecraft_id: Keyword.get(opts, :spacecraft_id),
@@ -197,7 +196,7 @@ defmodule Cadence.Reads.TelemetryLatestValues do
   end
 
   defp identity_states_for_mission(mission_id, opts) do
-    ObservationIdentityStates.list_for_selection(mission_id,
+    TelemetryQuery.list_observation_identity_states_for_selection(mission_id,
       organization_id: Keyword.get(opts, :organization_id),
       spacecraft_id: Keyword.get(opts, :spacecraft_id),
       realm: Keyword.get(opts, :realm),

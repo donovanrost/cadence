@@ -4,7 +4,7 @@ defmodule Cadence.Reads.RawObservations do
   generation clock, every recorded validity state, with the time each was received, its revision,
   and what the data-management decisions say about it. Telemetry's "what is behind this chart".
 
-  **Paged in the database.** A page is one keyset query (`HistoryStore.observation_page/4`:
+  **Paged in the database.** A page is one keyset query (`TelemetryQuery.observation_page/4`:
   `t < ? OR (t = ? AND sample_id < ?)` on the chosen axis), never a window loaded and cut; the cursor
   is the last row's `{time, sample_id}`. `limit` 1 to #{200}, default #{100}.
 
@@ -20,7 +20,7 @@ defmodule Cadence.Reads.RawObservations do
   """
 
   alias Cadence.Data.Telemetry.Contracts.{EffectiveSelection, Sample}
-  alias Cadence.Data.Telemetry.{HistoryStore, Storage}
+  alias Cadence.Data.TelemetryQuery
   alias Cadence.Reads.Dashboards.ExplorationSampleValue
   alias Cadence.Reads.EntityNames
 
@@ -44,7 +44,7 @@ defmodule Cadence.Reads.RawObservations do
 
     with {:ok, after_key} <- decode_cursor(filters[:cursor]),
          {:ok, rows} <-
-           HistoryStore.observation_page(organization_id, mission_id, point_id,
+           TelemetryQuery.observation_page(organization_id, mission_id, point_id,
              spacecraft_id: filters[:spacecraft_id],
              from: filters[:from],
              to: filters[:to],
@@ -82,7 +82,7 @@ defmodule Cadence.Reads.RawObservations do
       |> Enum.uniq()
 
     states =
-      Storage.fetch_observation_identity_states(identity_ids,
+      TelemetryQuery.fetch_observation_identity_states(identity_ids,
         organization_id: organization_id,
         mission_id: mission_id
       )

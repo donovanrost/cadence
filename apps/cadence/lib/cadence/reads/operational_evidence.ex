@@ -21,7 +21,7 @@ defmodule Cadence.Reads.OperationalEvidence do
     Transport
   }
 
-  alias Cadence.Data.Telemetry.Storage, as: TelemetryStorage
+  alias Cadence.Data.TelemetryQuery
 
   @canonical_mission_timeline_kinds [
     :binding_set_activated,
@@ -210,7 +210,7 @@ defmodule Cadence.Reads.OperationalEvidence do
       |> Keyword.delete(:dataset)
       |> Keyword.delete(:order)
 
-    TelemetryStorage.list_observation_identity_decision_events_for_mission(mission_id, opts)
+    TelemetryQuery.list_observation_identity_decision_events_for_mission(mission_id, opts)
   end
 
   defp canonical_contact_event_opts(opts) do

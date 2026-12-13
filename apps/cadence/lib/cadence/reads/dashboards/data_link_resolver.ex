@@ -22,7 +22,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver do
   alias Cadence.Reads.PointCatalog
   alias Cadence.Reads.Telemetry, as: TelemetryReads
 
-  alias Cadence.Data.Telemetry.SampleRecords
+  alias Cadence.Data.TelemetryQuery
 
   @type inspector :: DataLinkInspector.t()
 
@@ -262,7 +262,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver do
   end
 
   defp resolve_telemetry_sample(%DataLink{} = link, organization_id, mission_id) do
-    case SampleRecords.fetch_sample(organization_id, mission_id, link.target_id) do
+    case TelemetryQuery.fetch_sample_record(organization_id, mission_id, link.target_id) do
       {:ok, sample} ->
         {:ok,
          inspector(
@@ -631,7 +631,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver do
 
   defp raw_evidence_related_links(%DataLink{} = link, evidence, organization_id, mission_id) do
     mission_id
-    |> SampleRecords.list_samples(
+    |> TelemetryQuery.list_sample_records(
       organization_id: organization_id,
       evidence_id: evidence.evidence_id,
       order: :receipt_desc,
@@ -672,7 +672,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver do
   defp comparison_sample(comparison, key, organization_id, mission_id) do
     case state_value(comparison, key) do
       sample_id when is_binary(sample_id) and sample_id != "" ->
-        case SampleRecords.fetch_sample(organization_id, mission_id, sample_id) do
+        case TelemetryQuery.fetch_sample_record(organization_id, mission_id, sample_id) do
           {:ok, sample} -> sample
           {:error, :not_found} -> nil
         end
