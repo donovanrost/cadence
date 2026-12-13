@@ -11,7 +11,8 @@ defmodule CadenceWeb.Console.ContactPlanApproveHardeningTest do
   import Ecto.Query
 
   alias Cadence.Control.Scheduling
-  alias Cadence.Management.ContactPlanning.{ContactPlanApprovals, ContactPlans, PlanOperations}
+  alias Cadence.Management.ContactPlanning.{ContactPlanApprovals, ContactPlans}
+  alias Cadence.Management.ContactPlanning.Store.PlanOperationRow
   alias Cadence.Platform.Accounts.OrganizationMembershipRow
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
@@ -163,7 +164,7 @@ defmodule CadenceWeb.Console.ContactPlanApproveHardeningTest do
     do: ContactPlanApprovals.list(c.org.organization_id, c.mission.mission_id, c.plan_id)
 
   defp operations(c, operation_id) do
-    PlanOperations
+    PlanOperationRow
     |> where(
       [o],
       o.organization_id == ^c.org.organization_id and o.operation_id == ^operation_id
