@@ -1,4 +1,4 @@
-defmodule Cadence.Control.UplinkReadiness.Attention do
+defmodule Cadence.Reads.UplinkBlockedAttention do
   @moduledoc """
   The `uplink_blocked` source of the mission attention read (#54/#58): a live pass whose uplink
   is blocked while command groups wait on its spacecraft. Open only (nothing to acknowledge);
@@ -7,7 +7,7 @@ defmodule Cadence.Control.UplinkReadiness.Attention do
 
   alias Cadence.Control.Commanding.Groups.Waiting
   alias Cadence.Control.UplinkReadiness
-  alias Cadence.Control.UplinkReadiness.Groups
+  alias Cadence.Reads.Contacts.GroupPasses
 
   @source "uplink_blocked"
 
@@ -83,7 +83,7 @@ defmodule Cadence.Control.UplinkReadiness.Attention do
 
   defp endpoints_by_spacecraft(org, mission) do
     org
-    |> Groups.spacecraft_by_endpoint(mission)
+    |> GroupPasses.spacecraft_by_endpoint(mission)
     |> Enum.group_by(&elem(&1, 1), &elem(&1, 0))
   end
 end

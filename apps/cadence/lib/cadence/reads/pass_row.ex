@@ -7,7 +7,7 @@ defmodule Cadence.Reads.PassRow do
   (L15). Fields the controller or `Cadence.Reads.PassGeometry` fill start as `nil`.
   """
 
-  alias Cadence.Control.Contacts.ProviderReservation
+  alias Cadence.Control.Contacts.Contracts.ProviderReservation
   alias Cadence.Control.Contacts.UplinkLegs
   alias Cadence.Management.Comms.StationRefs
 

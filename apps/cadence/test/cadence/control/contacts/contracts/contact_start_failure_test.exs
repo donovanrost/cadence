@@ -1,8 +1,8 @@
-defmodule Cadence.Control.Contacts.ContactStartFailureTest do
+defmodule Cadence.Control.Contacts.Contracts.ContactStartFailureTest do
   @moduledoc "ux U45: a failed contact start is classified into one of its worded reason keys."
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Control.Contacts.{ContactStartFailure, RealizedContact}
+  alias Cadence.Control.Contacts.Contracts.{ContactStartFailure, RealizedContact}
 
   @at ~U[2026-11-14 00:34:00.839000Z]
 

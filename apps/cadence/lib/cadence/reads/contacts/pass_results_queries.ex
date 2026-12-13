@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.PassResults.Queries do
+defmodule Cadence.Reads.Contacts.PassResultsQueries do
   @moduledoc "Span queries over pass results for pass review (S9). Scoped by org and mission."
 
   import Ecto.Query

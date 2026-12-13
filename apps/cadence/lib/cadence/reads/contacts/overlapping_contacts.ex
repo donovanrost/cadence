@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.OverlappingContacts do
+defmodule Cadence.Reads.Contacts.OverlappingContacts do
   @moduledoc """
   A mission's live (scheduled or realized) contacts whose window overlaps a time range, earliest
   first and bounded however large the plan: the `mission_runtime` item's next pass (U91).
@@ -7,7 +7,7 @@ defmodule Cadence.Control.Contacts.OverlappingContacts do
   import Ecto.Query
 
   alias Cadence.Control.Contacts.ContactStore.ScheduledContactRow
-  alias Cadence.Control.Contacts.ScheduledContact
+  alias Cadence.Control.Contacts.Contracts.ScheduledContact
   alias Cadence.Platform.Repo
 
   @spec list(binary(), binary(), DateTime.t(), DateTime.t(), pos_integer()) ::

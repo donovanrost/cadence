@@ -6,7 +6,7 @@ defmodule Cadence.Platform.RootLifecycleTest do
   alias Cadence.Control.Commanding.{CommandQueueEntry, CommandQueueEntryRow}
   alias Cadence.Control.Commanding.{CommandRequestRow, Dispatcher, DispatchSupervisor}
   alias Cadence.Control.Commanding.{ProcessNamespace, VerifierScheduler}
-  alias Cadence.Control.Contacts.RealizedContact
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Missions, as: ControlMissions
   alias Cadence.Control.Missions.MissionRuntime, as: ControlMissionRuntime
   alias Cadence.Control.Missions.Reconciler

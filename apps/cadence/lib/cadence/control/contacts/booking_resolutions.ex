@@ -28,10 +28,11 @@ defmodule Cadence.Control.Contacts.BookingResolutions do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy
 
+  alias Cadence.Control.Contacts.Contracts.ProviderReservation
+
   alias Cadence.Control.Contacts.{
     LateUplink,
     ProviderBooking,
-    ProviderReservation,
     ProviderReservationReconciler,
     ProviderReservations
   }

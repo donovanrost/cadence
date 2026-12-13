@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.ContactStartFailure do
+defmodule Cadence.Control.Contacts.Contracts.ContactStartFailure do
   @moduledoc """
   A realized contact whose runtime failed to start (ux U45). The failure is kept on the
   contact's metadata as `start_failure`, so the scheduler's reconcile retries it while its
@@ -17,7 +17,8 @@ defmodule Cadence.Control.Contacts.ContactStartFailure do
   `transport_id` and `transport_name`, that transport's.
   """
 
-  alias Cadence.Control.Contacts.{ContactStore, RealizedContact, ScheduledContact}
+  alias Cadence.Control.Contacts.ContactStore
+  alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Platform.ScopedReadUpdates
 
   @reasons ~w(listener_in_use listener_unavailable connect_failed ingress_pipeline_failed

@@ -1,7 +1,8 @@
 defmodule Cadence.Control.Contacts.UplinkLegsTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Control.Contacts.{ProviderReservation, UplinkLegs}
+  alias Cadence.Control.Contacts.Contracts.ProviderReservation
+  alias Cadence.Control.Contacts.UplinkLegs
 
   @leg %{
     "routing_rule_id" => "route-uplink",

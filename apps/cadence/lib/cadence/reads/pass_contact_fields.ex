@@ -15,17 +15,14 @@ defmodule Cadence.Reads.PassContactFields do
 
   alias Cadence.Control.Commanding
 
-  alias Cadence.Control.Contacts.{
-    ContactAction,
-    ListenerRefusalAttention,
-    OpenContacts,
-    PassContacts
-  }
+  alias Cadence.Control.Contacts.Contracts.ContactAction
+  alias Cadence.Control.Contacts.{ListenerRefusalAttention, OpenContacts}
+  alias Cadence.Reads.Contacts.PassContacts
 
-  alias Cadence.Control.Contacts.UplinkPasses
-  alias Cadence.Control.UplinkReadiness.Groups
   alias Cadence.Management.Comms.StationRefs
   alias Cadence.Platform.Accounts
+  alias Cadence.Reads.Contacts.GroupPasses
+  alias Cadence.Reads.Contacts.UplinkPasses
   alias Cadence.Reads.{PassBooking, PassIncompleteAtEnd, PassScidMismatch, PassTelemetryStored}
 
   @terminal [:canceled, :completed, :expired]
@@ -193,7 +190,7 @@ defmodule Cadence.Reads.PassContactFields do
 
   defp queued_for(org, mission, spacecraft_id, after_at) do
     refs =
-      for {ref, ^spacecraft_id} <- Groups.spacecraft_by_endpoint(org, mission), do: ref
+      for {ref, ^spacecraft_id} <- GroupPasses.spacecraft_by_endpoint(org, mission), do: ref
 
     requests =
       Enum.flat_map(refs, fn ref ->

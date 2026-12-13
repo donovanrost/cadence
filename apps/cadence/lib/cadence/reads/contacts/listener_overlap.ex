@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.ListenerOverlap do
+defmodule Cadence.Reads.Contacts.ListenerOverlap do
   @moduledoc """
   U58 (b), #361: a pass that will lose its start because another pass of the mission holds a
   station listener that takes one connection at a time. It's flagged before it costs telemetry,
@@ -28,7 +28,8 @@ defmodule Cadence.Control.Contacts.ListenerOverlap do
   passes it overlaps (1 when single). `seconds` is nil when neither pass has an end.
   """
 
-  alias Cadence.Control.Contacts.{ContactRuntimeConfig, ScheduledContact}
+  alias Cadence.Control.Contacts.ContactRuntimeConfig
+  alias Cadence.Control.Contacts.Contracts.ScheduledContact
   alias Cadence.Data.ProviderAdapters
   alias Cadence.Management.Comms.ListenClaims
   alias Cadence.Management.Contacts, as: ManagementContacts

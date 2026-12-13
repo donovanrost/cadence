@@ -6,7 +6,7 @@ defmodule Cadence.Control.Contacts.Scheduler do
   use GenServer
 
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.{RealizedContact, ScheduledContact}
+  alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Control.Missions
   alias Cadence.Control.Missions.MissionRuntime
 

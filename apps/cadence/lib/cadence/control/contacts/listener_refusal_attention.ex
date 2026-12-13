@@ -22,8 +22,9 @@ defmodule Cadence.Control.Contacts.ListenerRefusalAttention do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.{ContactStore, RealizedContact}
+  alias Cadence.Control.Contacts.ContactStore
   alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Runtime
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Management.Contacts, as: ManagementContacts

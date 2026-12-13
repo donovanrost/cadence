@@ -5,7 +5,7 @@ defmodule Cadence.Control.Contacts.ContactStore.ContactActionRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Control.Contacts.ContactAction
+  alias Cadence.Control.Contacts.Contracts.ContactAction
   alias Cadence.Platform.JsonDocument
   alias Cadence.Platform.OrganizationScope
 

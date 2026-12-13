@@ -3,7 +3,8 @@ defmodule Cadence.Control.Contacts.ScheduledContactRevisions do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.{ScheduledContact, ScheduledContactRevision}
+  alias Cadence.Control.Contacts.Contracts.ScheduledContact
+  alias Cadence.Control.Contacts.ScheduledContactRevision
   alias Cadence.Control.Contacts.Store.ScheduledContactRevisionRow
   alias Cadence.Platform.Repo
 

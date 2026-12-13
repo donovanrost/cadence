@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.ScheduledContact do
+defmodule Cadence.Control.Contacts.Contracts.ScheduledContact do
   @moduledoc """
   Mission-scoped planned operational contact definition.
   """

@@ -9,7 +9,7 @@ defmodule Cadence.SharedListenerFixtures do
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.ScheduledContact
+  alias Cadence.Control.Contacts.Contracts.ScheduledContact
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.Runtime
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}

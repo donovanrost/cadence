@@ -10,7 +10,6 @@ defmodule Cadence.Reads.PassReview do
   """
 
   alias Cadence.Control.Contacts.PassResults
-  alias Cadence.Control.Contacts.PassResults.Queries
   alias Cadence.Control.ProviderCursors
   alias Cadence.Management.Comms.StationRefs
   alias Cadence.Management.Providers
@@ -18,13 +17,14 @@ defmodule Cadence.Reads.PassReview do
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.PassReviewSettings
   alias Cadence.Platform.Policy
+  alias Cadence.Reads.Contacts.PassResultsQueries
 
   @spec rows(Scope.t(), binary(), DateTime.t(), DateTime.t(), map()) ::
           {:ok, map()} | {:error, term()}
   def rows(%Scope{} = scope, mission_id, from, to, filters \\ %{}) do
     with :ok <- authorize(scope, mission_id) do
       org = scope.organization_id
-      {rows, total, disputable} = Queries.rows(org, mission_id, from, to, filters)
+      {rows, total, disputable} = PassResultsQueries.rows(org, mission_id, from, to, filters)
       names = identity(org, mission_id, rows)
       next = Map.get(filters, :offset, 0) + length(rows)
 
@@ -43,7 +43,7 @@ defmodule Cadence.Reads.PassReview do
   def summary(%Scope{} = scope, mission_id, from, to, opts \\ []) do
     with :ok <- authorize(scope, mission_id) do
       org = scope.organization_id
-      agg = Queries.aggregate(org, mission_id, from, to, Keyword.get(opts, :plan))
+      agg = PassResultsQueries.aggregate(org, mission_id, from, to, Keyword.get(opts, :plan))
       settings = PassReviewSettings.effective(org, mission_id)
       counts = outcome_counts(agg.outcomes)
       freshness = freshness(org, mission_id, agg.provider_ids)
@@ -74,7 +74,7 @@ defmodule Cadence.Reads.PassReview do
   def daily(%Scope{} = scope, mission_id, from, to, opts \\ []) do
     with :ok <- authorize(scope, mission_id) do
       org = scope.organization_id
-      agg = Queries.aggregate(org, mission_id, from, to, Keyword.get(opts, :plan))
+      agg = PassResultsQueries.aggregate(org, mission_id, from, to, Keyword.get(opts, :plan))
       settings = PassReviewSettings.effective(org, mission_id)
 
       days =

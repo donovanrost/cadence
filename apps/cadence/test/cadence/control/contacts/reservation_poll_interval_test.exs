@@ -5,7 +5,8 @@ defmodule Cadence.Control.Contacts.ReservationPollIntervalTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cadence.Control.Contacts.{ProviderReservation, ProviderReservations}
+  alias Cadence.Control.Contacts.Contracts.ProviderReservation
+  alias Cadence.Control.Contacts.ProviderReservations
 
   @now ~U[2026-11-15 12:00:00Z]
 

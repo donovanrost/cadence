@@ -1,4 +1,4 @@
-defmodule Cadence.Control.Contacts.PassContacts do
+defmodule Cadence.Reads.Contacts.PassContacts do
   @moduledoc """
   What a pass row needs about its contact (U55/U56, ux; api's console reads), in one batch:
   the scheduled contact's state and window, whether its realized contact is live, and how it
@@ -9,7 +9,8 @@ defmodule Cadence.Control.Contacts.PassContacts do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.{ContactAction, ScheduledContactRevisions}
+  alias Cadence.Control.Contacts.Contracts.ContactAction
+  alias Cadence.Control.Contacts.ScheduledContactRevisions
 
   alias Cadence.Control.Contacts.ContactStore.{
     ContactActionRow,

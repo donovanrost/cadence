@@ -10,16 +10,15 @@ defmodule Cadence.Control.Contacts do
   alias Cadence.Control.ContactPlanning.{ContactPlanExecutionItem, ContactPlanExecutions}
 
   alias Cadence.Control.Contacts.{
-    ContactAction,
     ContactLifecycle,
     ContactRuntimeConfig,
     ContactStore,
     ProviderReservations,
-    RealizedContact,
-    ScheduledContact,
     Scheduler,
     SchedulerReadModel
   }
+
+  alias Cadence.Control.Contacts.Contracts.{ContactAction, RealizedContact, ScheduledContact}
 
   alias Cadence.Management.ContactPlanning.{ApprovedPlans, FleetRunLock}
   alias Cadence.Management.ContactPlanning.Contracts.ApprovedContactPlan

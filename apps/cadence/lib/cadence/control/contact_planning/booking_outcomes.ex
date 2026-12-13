@@ -14,7 +14,7 @@ defmodule Cadence.Control.ContactPlanning.BookingOutcomes do
 
   alias Cadence.Control.ContactPlanning.ContactPlanExecutions
   alias Cadence.Control.ContactPlanning.Store.ContactPlanExecutionItemRow
-  alias Cadence.Control.Contacts.ProviderReservation
+  alias Cadence.Control.Contacts.Contracts.ProviderReservation
   alias Cadence.Platform.Repo
 
   @doc "Settles the `uncertain` items bound to `reservation` with its current outcome."

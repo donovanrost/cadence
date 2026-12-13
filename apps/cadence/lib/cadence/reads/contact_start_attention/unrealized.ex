@@ -10,8 +10,9 @@ defmodule Cadence.Reads.ContactStartAttention.Unrealized do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.{ContactStartFailure, ContactStore, ScheduledContact}
+  alias Cadence.Control.Contacts.ContactStore
   alias Cadence.Control.Contacts.ContactStore.ScheduledContactRow
+  alias Cadence.Control.Contacts.Contracts.{ContactStartFailure, ScheduledContact}
   alias Cadence.Platform.Repo
   alias Cadence.Reads.ContactStartAttention.Passes
 

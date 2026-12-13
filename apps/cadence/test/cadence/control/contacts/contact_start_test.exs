@@ -12,8 +12,8 @@ defmodule Cadence.Control.Contacts.ContactStartTest do
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.{ContactStore, ListenerOverlap, Scheduler}
-  alias Cadence.Control.Contacts.ScheduledContact
+  alias Cadence.Control.Contacts.{ContactStore, Scheduler}
+  alias Cadence.Control.Contacts.Contracts.ScheduledContact
   alias Cadence.Data.Runtime
   alias Cadence.Management.Applications.TelemetryDecomFixtures
   alias Cadence.Management.Contacts.Contracts.{Path, ProviderBinding}
@@ -21,6 +21,7 @@ defmodule Cadence.Control.Contacts.ContactStartTest do
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Reads.Contacts.ListenerOverlap
   alias Cadence.Reads.ContactStartAttention
   alias Cadence.Reads.PassListenerOverlap
   alias Cadence.Telemetry.PacketDefinition

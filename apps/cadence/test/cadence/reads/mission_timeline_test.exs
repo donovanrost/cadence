@@ -2,7 +2,7 @@ defmodule Cadence.Reads.MissionTimelineTest do
   use Cadence.DataCase, async: true
 
   alias Cadence.Control.Contacts.Contracts.OperationalEvents, as: ContactEvents
-  alias Cadence.Control.Contacts.ScheduledContact
+  alias Cadence.Control.Contacts.Contracts.ScheduledContact
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
   alias Cadence.Platform.OperationalEvents.EventRow

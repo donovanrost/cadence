@@ -14,14 +14,8 @@ defmodule Cadence.Reads.MemberNamesReadsTest do
   alias Cadence.Platform.Accounts.MemberNames
   alias Cadence.Platform.Accounts.{OrganizationMembershipRow, UserRow}
 
-  alias Cadence.Control.Contacts.{
-    ContactAction,
-    ContactStore,
-    RealizedContact,
-    ScheduledContact,
-    ScheduledContactRevision,
-    ScheduleOperation
-  }
+  alias Cadence.Control.Contacts.{ContactStore, ScheduledContactRevision, ScheduleOperation}
+  alias Cadence.Control.Contacts.Contracts.{ContactAction, RealizedContact, ScheduledContact}
 
   alias Cadence.Control.Contacts.ContactStore.ScheduledContactRow
   alias Cadence.Control.Contacts.Store.ScheduledContactRevisionRow

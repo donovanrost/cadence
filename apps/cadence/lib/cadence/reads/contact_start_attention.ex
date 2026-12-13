@@ -22,8 +22,9 @@ defmodule Cadence.Reads.ContactStartAttention do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.{ContactStartFailure, ContactStore, RealizedContact}
+  alias Cadence.Control.Contacts.ContactStore
   alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
+  alias Cadence.Control.Contacts.Contracts.{ContactStartFailure, RealizedContact}
   alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy

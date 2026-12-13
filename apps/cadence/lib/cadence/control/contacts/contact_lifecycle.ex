@@ -5,17 +5,17 @@ defmodule Cadence.Control.Contacts.ContactLifecycle do
 
   require Logger
 
-  alias Cadence.Control.Contacts.ContactAction
   alias Cadence.Control.Contacts.ContactRuntimeConfig
   alias Cadence.Control.Contacts.ContactSettlement
   alias Cadence.Control.Contacts.ContactSettler
-  alias Cadence.Control.Contacts.ContactStartFailure
   alias Cadence.Control.Contacts.ContactStore
+  alias Cadence.Control.Contacts.Contracts.ContactAction
+  alias Cadence.Control.Contacts.Contracts.ContactStartFailure
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
+  alias Cadence.Control.Contacts.Contracts.ScheduledContact
   alias Cadence.Control.Contacts.JournalReclaim
   alias Cadence.Control.Contacts.RealizationFailure
-  alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Control.Contacts.Runtime
-  alias Cadence.Control.Contacts.ScheduledContact
   alias Cadence.Control.Contacts.Validation
   alias Cadence.Management.Providers
   alias Cadence.Platform.Repo

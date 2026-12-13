@@ -21,12 +21,15 @@ defmodule Cadence.Control.Contacts.ProviderReservations do
     BookingResolutions,
     ContactStore,
     KnownAtom,
-    ProviderReservation,
     ProviderReservationChanges,
-    RealizedContact,
     ReservationChange,
-    ScheduledContact,
     UplinkLegs
+  }
+
+  alias Cadence.Control.Contacts.Contracts.{
+    ProviderReservation,
+    RealizedContact,
+    ScheduledContact
   }
 
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
@@ -462,7 +465,7 @@ defmodule Cadence.Control.Contacts.ProviderReservations do
 
   @doc "Reservations whose window overlaps `[from, to)`; see `PassWindows.reservations/5`."
   defdelegate list_in_window(org, mission, from, to, opts \\ []),
-    to: Cadence.Control.Contacts.PassWindows,
+    to: Cadence.Reads.Contacts.PassWindows,
     as: :reservations
 
   @doc "Provider and timing for a set of reservations on one mission, in bounded batches."

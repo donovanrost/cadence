@@ -13,7 +13,7 @@ defmodule Cadence.Control.Contacts.Contracts.OperationalEvents do
 
   import Cadence.Platform.OperationalEvents.Contracts.Fields, only: [compact: 1]
 
-  alias Cadence.Control.Contacts.{ContactAction, RealizedContact, ScheduledContact}
+  alias Cadence.Control.Contacts.Contracts.{ContactAction, RealizedContact, ScheduledContact}
   alias Cadence.Platform.OperationalEvents.Contracts.Event
 
   @impl true

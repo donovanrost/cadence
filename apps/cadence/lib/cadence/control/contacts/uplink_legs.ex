@@ -12,7 +12,7 @@ defmodule Cadence.Control.Contacts.UplinkLegs do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.ProviderReservation
+  alias Cadence.Control.Contacts.Contracts.ProviderReservation
   alias Cadence.Control.Contacts.Store.{ProviderReservationChangeRow, ProviderReservationRow}
   alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Management.Contacts.Contracts.LinkAssignment

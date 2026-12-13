@@ -30,8 +30,8 @@ defmodule Cadence.Control.Contacts.ContactSettler do
   require Logger
 
   alias Cadence.Control.Contacts.ContactSettlement
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.ListenerRefusalAttention
-  alias Cadence.Control.Contacts.RealizedContact
   alias Cadence.Control.Contacts.Runtime
   alias Cadence.Control.Contacts.Scheduler
   alias Cadence.Control.ProcessNamespace

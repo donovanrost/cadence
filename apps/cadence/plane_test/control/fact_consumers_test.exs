@@ -2,7 +2,7 @@ defmodule Cadence.Control.FactConsumersTest do
   use ExUnit.Case, async: false
 
   alias Cadence.Control.Commanding.ContactFactConsumer
-  alias Cadence.Control.Contacts.RealizedContact
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.RuntimeFactConsumer
   alias Cadence.Data.Runtime.Facts
   alias Cadence.Platform.EventBus

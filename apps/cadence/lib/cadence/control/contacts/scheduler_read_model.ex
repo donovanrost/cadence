@@ -3,7 +3,7 @@ defmodule Cadence.Control.Contacts.SchedulerReadModel do
   Pure scheduler wakeup calculation and per-mission contact projections.
   """
 
-  alias Cadence.Control.Contacts.ScheduledContact
+  alias Cadence.Control.Contacts.Contracts.ScheduledContact
 
   @type projection :: %{
           scheduled_contacts: %{optional(binary()) => ScheduledContact.t()}

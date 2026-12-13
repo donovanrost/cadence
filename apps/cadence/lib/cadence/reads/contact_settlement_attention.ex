@@ -20,7 +20,7 @@ defmodule Cadence.Reads.ContactSettlementAttention do
 
   alias Cadence.Control.Contacts.{ContactSettlement, ContactStore}
   alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
-  alias Cadence.Control.Contacts.RealizedContact
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Policy

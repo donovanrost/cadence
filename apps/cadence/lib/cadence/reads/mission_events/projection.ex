@@ -10,7 +10,8 @@ defmodule Cadence.Reads.MissionEvents.Projection do
 
   alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Control.ActivationGenerations.Contracts.OperationalEvents, as: ActivationEvents
-  alias Cadence.Control.Contacts.{ContactAction, ContactStore}
+  alias Cadence.Control.Contacts.ContactStore
+  alias Cadence.Control.Contacts.Contracts.ContactAction
   alias Cadence.Data.Contacts.Contracts.{CombinedDownlinkRecord, DownlinkDiagnostic}
   alias Cadence.Data.Limits.Event, as: LimitEvent
   alias Cadence.Data.Limits.Store, as: LimitStore

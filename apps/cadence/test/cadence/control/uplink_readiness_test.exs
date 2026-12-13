@@ -8,13 +8,15 @@ defmodule Cadence.Control.UplinkReadinessTest do
   alias Cadence.Control.Commanding.CommandRequestRow
   alias Cadence.Control.Commanding.GroupSubmission
   alias Cadence.Control.Contacts.ContactStore.ScheduledContactRow
-  alias Cadence.Control.Contacts.{ScheduledContact, UplinkPasses}
+  alias Cadence.Control.Contacts.Contracts.ScheduledContact
   alias Cadence.Control.{UplinkQualification, UplinkReadiness}
-  alias Cadence.Control.UplinkReadiness.{Attention, Groups}
   alias Cadence.Data.ProcessNamespace
   alias Cadence.Management.ProviderAudit
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Platform.JsonDocument
+  alias Cadence.Reads.Contacts.GroupPasses
+  alias Cadence.Reads.Contacts.UplinkPasses
+  alias Cadence.Reads.UplinkBlockedAttention
 
   defmodule FakeDriver do
     @moduledoc false
@@ -185,7 +187,7 @@ defmodule Cadence.Control.UplinkReadinessTest do
   test "a blocked pass with queued groups is an open uplink_blocked item until the pass ends",
        c do
     record(c, :blocked, :protocol_state_restore_required)
-    assert Attention.items(c.org, c.mission, c.table) == []
+    assert UplinkBlockedAttention.items(c.org, c.mission, c.table) == []
 
     group_id = queued_group!(c)
 
@@ -198,16 +200,16 @@ defmodule Cadence.Control.UplinkReadinessTest do
                command_group_ids: [^group_id],
                spacecraft_id: spacecraft_id
              }
-           ] = Attention.items(c.org, c.mission, c.table)
+           ] = UplinkBlockedAttention.items(c.org, c.mission, c.table)
 
     assert spacecraft_id == c.sc
-    assert %{open: 1, acknowledged: 0} = Attention.counts(c.org, c.mission, c.table)
+    assert %{open: 1, acknowledged: 0} = UplinkBlockedAttention.counts(c.org, c.mission, c.table)
 
     UplinkReadiness.forget(c.table, c.key, DateTime.utc_now())
-    assert Attention.items(c.org, c.mission, c.table) == []
+    assert UplinkBlockedAttention.items(c.org, c.mission, c.table) == []
 
     assert [%{source: "uplink_blocked", action: "pass ended", resolved_by: %{"kind" => "system"}}] =
-             Attention.resolved_since(
+             UplinkBlockedAttention.resolved_since(
                c.org,
                c.mission,
                DateTime.add(DateTime.utc_now(), -60),
@@ -227,7 +229,7 @@ defmodule Cadence.Control.UplinkReadinessTest do
     scheduled_contact!(c, downlink_only, ["telemetry_downlink"])
 
     assert %{^group_id => %{contact: live, next_contact: next, targets: [_]}} =
-             Groups.for_command_groups(c.org, c.mission, [group_id], table: c.table)
+             GroupPasses.for_command_groups(c.org, c.mission, [group_id], table: c.table)
 
     assert %{scheduled_contact_id: "contact-live", readiness: %{state: :blocked}} = live
     assert next.scheduled_contact_id == reservation.scheduled_contact_id
@@ -241,7 +243,7 @@ defmodule Cadence.Control.UplinkReadinessTest do
     drop_uplink_leg!(reservation)
 
     assert %{^group_id => %{next_contact: nil}} =
-             Groups.for_command_groups(c.org, c.mission, [group_id], table: c.table)
+             GroupPasses.for_command_groups(c.org, c.mission, [group_id], table: c.table)
 
     assert %{} == UplinkPasses.upcoming(c.org, c.mission, [c.sc], DateTime.utc_now())
   end
@@ -335,7 +337,7 @@ defmodule Cadence.Control.UplinkReadinessTest do
                reason: "unverified_peer_connected",
                command_group_ids: [^group_id]
              }
-           ] = Attention.items(c.org, c.mission, c.table)
+           ] = UplinkBlockedAttention.items(c.org, c.mission, c.table)
   end
 
   test "#38: a qualified pass reads ready only when its uplink runtime reports its first CLCW",

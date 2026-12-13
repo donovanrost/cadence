@@ -9,7 +9,7 @@ defmodule Cadence.Control.Contacts.OpenContacts do
   import Ecto.Query
 
   alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
-  alias Cadence.Control.Contacts.RealizedContact
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Platform.Repo
 
   @open ~w(defined active)

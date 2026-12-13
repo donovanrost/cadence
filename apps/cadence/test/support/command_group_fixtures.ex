@@ -7,7 +7,7 @@ defmodule Cadence.CommandGroupFixtures do
   alias Cadence.Control.ActivationGenerations.ActiveBindingSetRow
   alias Cadence.Control.Commanding.Groups.Validation
   alias Cadence.Control.Configuration.AuthoredVersions
-  alias Cadence.Control.Contacts.ProviderReservation
+  alias Cadence.Control.Contacts.Contracts.ProviderReservation
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Control.ModelPromotion.Withdrawal
   alias Cadence.ExactCommandAuthoringFixtures

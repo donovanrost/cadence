@@ -1,4 +1,4 @@
-defmodule Cadence.Control.UplinkReadiness.Groups do
+defmodule Cadence.Reads.Contacts.GroupPasses do
   @moduledoc """
   The pass each command group waits for (#58). Requests queue per source-endpoint lane, not
   per contact: a release goes out on the target spacecraft's live uplink pass. So a group's
@@ -9,9 +9,9 @@ defmodule Cadence.Control.UplinkReadiness.Groups do
   """
 
   alias Cadence.Control.Commanding.Groups.Waiting
-  alias Cadence.Control.Contacts.UplinkPasses
   alias Cadence.Control.UplinkReadiness
   alias Cadence.Management.SourceEndpoints
+  alias Cadence.Reads.Contacts.UplinkPasses
 
   @spec for_command_groups(binary(), binary(), [binary()], keyword()) :: map()
   def for_command_groups(org, mission, group_ids, opts \\ []) do

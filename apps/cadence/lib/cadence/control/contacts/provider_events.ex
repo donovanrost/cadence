@@ -6,11 +6,8 @@ defmodule Cadence.Control.Contacts.ProviderEvents do
   a provider reservation and reconciliation of the resulting Contacts state.
   """
 
-  alias Cadence.Control.Contacts.{
-    ProviderReservation,
-    ProviderReservationReconciler,
-    ProviderReservations
-  }
+  alias Cadence.Control.Contacts.Contracts.ProviderReservation
+  alias Cadence.Control.Contacts.{ProviderReservationReconciler, ProviderReservations}
 
   @type outcome ::
           {:ok, map()}

@@ -11,7 +11,8 @@ defmodule Cadence.Integration.Configuration.ConfigInUseTest do
   alias Cadence.Control.Contacts
   alias Cadence.Management.Comms.{ListenClaims, RoutingRule, RoutingRuleStore, TransportStore}
 
-  alias Cadence.Control.Contacts.{ContactStore, RealizedContact, ScheduledContact}
+  alias Cadence.Control.Contacts.ContactStore
+  alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
   alias Cadence.Management.Contacts.Contracts.PathTemplate
   alias Cadence.Management.Contacts.{PathTemplateStore, ProfileStore}
   alias Cadence.Reads.ContactStartAttention

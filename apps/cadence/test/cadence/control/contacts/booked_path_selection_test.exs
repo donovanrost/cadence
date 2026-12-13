@@ -1,7 +1,8 @@
 defmodule Cadence.Control.Contacts.BookedPathSelectionTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.Control.Contacts.{ContactRuntimeConfig, ScheduledContact}
+  alias Cadence.Control.Contacts.ContactRuntimeConfig
+  alias Cadence.Control.Contacts.Contracts.ScheduledContact
   alias Cadence.Management.Contacts
   alias Cadence.Management.Contacts.PathTemplateStore
   alias Cadence.ProviderChangeFixtures

@@ -9,7 +9,7 @@ defmodule Cadence.Control.Contacts.ReservationChange do
   rule, 11-14), so `publish_if_changed/4` announces only when one of them differs.
   """
 
-  alias Cadence.Control.Contacts.ProviderReservation
+  alias Cadence.Control.Contacts.Contracts.ProviderReservation
   alias Cadence.Platform.ScopedReadUpdates
 
   @visible [

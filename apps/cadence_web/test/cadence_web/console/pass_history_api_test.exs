@@ -2,7 +2,8 @@ defmodule CadenceWeb.Console.PassHistoryAPITest do
   use CadenceWeb.ConnCase, async: true
 
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.{ContactStore, RealizedContact}
+  alias Cadence.Control.Contacts.ContactStore
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures

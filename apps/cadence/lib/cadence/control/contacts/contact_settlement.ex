@@ -13,8 +13,9 @@ defmodule Cadence.Control.Contacts.ContactSettlement do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.{ContactStore, RealizedContact, ScidMismatch}
+  alias Cadence.Control.Contacts.{ContactStore, ScidMismatch}
   alias Cadence.Control.Contacts.ContactStore.RealizedContactRow
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Runtime
   alias Cadence.Platform.Repo
 

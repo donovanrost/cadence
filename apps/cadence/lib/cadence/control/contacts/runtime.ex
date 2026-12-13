@@ -5,12 +5,8 @@ defmodule Cadence.Control.Contacts.Runtime do
   contact's runtime in data.
   """
 
-  alias Cadence.Control.Contacts.{
-    ListenerRefusalAttention,
-    ProviderReservation,
-    ProviderReservations,
-    RealizedContact
-  }
+  alias Cadence.Control.Contacts.Contracts.{ProviderReservation, RealizedContact}
+  alias Cadence.Control.Contacts.{ListenerRefusalAttention, ProviderReservations}
 
   alias Cadence.Control.DeliveryListeners
   alias Cadence.Data.Runtime.Contacts, as: RuntimeContacts

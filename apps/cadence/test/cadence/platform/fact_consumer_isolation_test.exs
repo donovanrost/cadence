@@ -3,7 +3,7 @@ defmodule Cadence.Platform.FactConsumerIsolationTest do
 
   alias Cadence.Control.ActivationGenerations.Contracts.BindingSetActivation
   alias Cadence.Control.Commanding.ContactFactConsumer
-  alias Cadence.Control.Contacts.RealizedContact
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.RuntimeFactConsumer, as: ControlRuntimeFactConsumer
   alias Cadence.Data.Runtime.DownlinkRecordsPersisted
   alias Cadence.Data.Runtime.Facts

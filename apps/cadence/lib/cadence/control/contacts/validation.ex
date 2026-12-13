@@ -3,7 +3,7 @@ defmodule Cadence.Control.Contacts.Validation do
   Pure validation rules for contact configuration and lifecycle workflows.
   """
 
-  alias Cadence.Control.Contacts.{RealizedContact, ScheduledContact}
+  alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
 
   @spec scheduled_contact(ScheduledContact.t(), [term()]) :: :ok | {:error, term()}
   def scheduled_contact(%ScheduledContact{} = scheduled_contact, resolved_paths)

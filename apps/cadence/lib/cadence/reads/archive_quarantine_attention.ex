@@ -8,7 +8,8 @@ defmodule Cadence.Reads.ArchiveQuarantineAttention do
 
   import Ecto.Query
 
-  alias Cadence.Control.Contacts.{ContactStore, RealizedContact}
+  alias Cadence.Control.Contacts.ContactStore
+  alias Cadence.Control.Contacts.Contracts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Data.Protocol.RecordArchive.Quarantine
   alias Cadence.Platform.Auth.Contracts.Scope

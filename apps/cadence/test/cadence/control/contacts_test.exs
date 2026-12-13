@@ -4,7 +4,7 @@ defmodule Cadence.Control.ContactsTest do
   @moduletag :ingest_journal_matrix
 
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Contacts.{RealizedContact, ScheduledContact}
+  alias Cadence.Control.Contacts.Contracts.{RealizedContact, ScheduledContact}
 
   alias Cadence.Management.Contacts.Contracts.{
     Path,
