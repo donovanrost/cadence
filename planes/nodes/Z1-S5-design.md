@@ -5,7 +5,7 @@ Nothing else is touched.
 
 Inputs read: AGENT_GUIDE (design nodes), `Z1-design.md` (sections 1 to 3.5, 4.1), DAG (Z1 and S5), DECISIONS
 (ORCH-8, ORCH-17.1 to 17.7, C3-1 to 4, C5-2 to 3, C2-3), the checker's `surface` and `schema_internal`
-rules, and the code in `management/contact_planning` (about 130 modules), `control/contact_planning` (16),
+rules, and the code in `management/contact_planning` (109 modules), `control/contact_planning` (16),
 their callers in Reads, `cadence_web` and `Control.Contacts`. Measured with
 `planes/scripts/Z1/unsealed.exs --detail/--functions Management.ContactPlanning` (101 edges, 36 sink
 modules), plus a per-function caller table I built from the same text scan (cited below).
