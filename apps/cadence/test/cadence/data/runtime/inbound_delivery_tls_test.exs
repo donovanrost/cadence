@@ -13,10 +13,10 @@ defmodule Cadence.Data.Runtime.InboundDeliveryTLSTest do
   alias Cadence.Data.Runtime.Contacts
   alias Cadence.Data.Runtime.{ProfileAcceptor, ProviderIngressExecutor}
   alias Cadence.DeliveryCredentialFixtures
-  alias Cadence.GroundNetworks.{MissionProviders, ProviderAccountGrants, ProviderAccounts}
-  alias Cadence.GroundNetworks.ProviderCredentials
-  alias Cadence.GroundNetworks.ProviderDeliveryCredentials
   alias Cadence.Management.Comms.{ProviderDeliveryListenerRead, Transport}
+  alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, Providers}
+  alias Cadence.Management.ProviderCredentials
+  alias Cadence.Management.ProviderDeliveryCredentials
   alias Cadence.Management.Transports
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
@@ -474,7 +474,7 @@ defmodule Cadence.Data.Runtime.InboundDeliveryTLSTest do
       end)
 
     {:ok, provider} =
-      MissionProviders.update_operational_state(provider, %{inventory_sync_document: inventory})
+      Providers.update_operational_state(provider, %{inventory_sync_document: inventory})
 
     {:ok, transport} =
       Transports.persist_transport(
@@ -581,7 +581,7 @@ defmodule Cadence.Data.Runtime.InboundDeliveryTLSTest do
       end)
 
     {:ok, provider} =
-      MissionProviders.update_operational_state(ctx.provider, %{
+      Providers.update_operational_state(ctx.provider, %{
         inventory_sync_document: inventory,
         capabilities_document: %{"delivery" => %{"delivery_auth" => "mtls"}}
       })

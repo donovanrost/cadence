@@ -3,13 +3,14 @@ defmodule Cadence.GroundNetworks.ProviderContractTypesTest do
 
   alias Cadence.Platform.RedactedJson
 
-  alias Cadence.GroundNetworks.{
+  alias Cadence.Control.ProviderEvents.Event
+
+  alias Cadence.Control.Providers.{
     DeliveryProfile,
     Opportunity,
     ProviderCapabilities,
     ProviderContact,
     ProviderError,
-    ProviderEvent,
     ServiceProfile
   }
 
@@ -113,19 +114,19 @@ defmodule Cadence.GroundNetworks.ProviderContractTypesTest do
 
   test "provider events and contact changes normalize without creating event-type atoms" do
     assert {:ok,
-            %ProviderEvent{
+            %Event{
               id: "event-123",
               sequence: 123,
               resource_revision: 2,
               type: "vendor.future_event"
-            } = event} = ProviderEvent.from_external(provider_event_document())
+            } = event} = Event.from_external(provider_event_document())
 
     assert event.data["api_token"] == "[REDACTED]"
 
     assert {:error, {:malformed_provider_response, :provider_event_data_too_large}} =
              provider_event_document()
              |> put_in(["data", "oversized"], String.duplicate("x", 65_537))
-             |> ProviderEvent.from_external()
+             |> Event.from_external()
   end
 
   test "external evidence is string-keyed and recursively redacts credentials" do

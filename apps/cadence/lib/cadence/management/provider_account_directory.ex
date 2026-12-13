@@ -12,12 +12,9 @@ defmodule Cadence.Management.ProviderAccountDirectory do
   alias Cadence.Platform.Accounts.ActorRef
   alias Cadence.Platform.Auth.{Policy, Scope}
 
-  alias Cadence.GroundNetworks.{
-    MissionProvider,
-    MissionProviders,
-    ProviderAccount,
-    ProviderAccounts
-  }
+  alias Cadence.Management.{ProviderAccounts, Providers}
+  alias Cadence.Management.ProviderAccounts.Contracts.ProviderAccount
+  alias Cadence.Management.Providers.Contracts.MissionProvider
 
   alias Cadence.Platform.Missions
 
@@ -126,7 +123,7 @@ defmodule Cadence.Management.ProviderAccountDirectory do
 
   defp missions_by_account(organization_id) do
     for mission <- Missions.list_missions(organization_id),
-        provider <- MissionProviders.list_providers(organization_id, mission.mission_id),
+        provider <- Providers.list_providers(organization_id, mission.mission_id),
         is_binary(provider.provider_account_id),
         reduce: %{} do
       acc ->

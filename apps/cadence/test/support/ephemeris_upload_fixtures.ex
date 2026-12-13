@@ -9,10 +9,10 @@ defmodule Cadence.EphemerisUploadFixtures do
   import Ecto.Query
 
   alias Cadence.ContactScheduleFixtures
+  alias Cadence.Control.{ElementSets, Ephemeris}
   alias Cadence.Control.Providers.EphemerisUploads
-  alias Cadence.GroundNetworks.{ElementSets, EphemerisStates}
-  alias Cadence.GroundNetworks.MissionProviders.ProviderRow, as: MissionProviderRow
   alias Cadence.Management.Comms.{RoutingRule, RoutingRuleStore}
+  alias Cadence.Management.Providers.ProviderRow, as: MissionProviderRow
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Management.Spacecraft
@@ -113,7 +113,7 @@ defmodule Cadence.EphemerisUploadFixtures do
 
   def state(c),
     do:
-      EphemerisStates.fetch_many(c.org, c.mission, [{c.provider.provider_id, c.sc}])[
+      Ephemeris.fetch_many(c.org, c.mission, [{c.provider.provider_id, c.sc}])[
         {c.provider.provider_id, c.sc}
       ]
 

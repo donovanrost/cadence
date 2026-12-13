@@ -7,7 +7,7 @@ defmodule Cadence.Reads.OrganizationAudit.ProviderAccountEvents do
   events stay out of it.
   """
 
-  alias Cadence.GroundNetworks.{ProviderAccounts, ProviderAudit}
+  alias Cadence.Management.{ProviderAccounts, ProviderAudit}
 
   @actions ~w(
     provider_account.created provider_account.versioned provider_account.renamed

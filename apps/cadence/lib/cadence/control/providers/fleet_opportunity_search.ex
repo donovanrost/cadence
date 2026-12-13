@@ -3,7 +3,7 @@ defmodule Cadence.Control.Providers.FleetOpportunitySearch do
 
   alias Cadence.Contacts.ProviderScheduling
   alias Cadence.Control.Providers
-  alias Cadence.GroundNetworks.Opportunity
+  alias Cadence.Control.Providers.Opportunity
 
   @spacecraft_per_batch 16
 

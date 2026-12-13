@@ -59,7 +59,7 @@ The simulator reference implementation is
 [`Cadence.Contacts.ProviderClients.SimulatorHTTP`](../../apps/cadence/lib/cadence/contacts/provider_clients/simulator_http.ex).
 It uses `Req`; new HTTP clients must also use the existing `Req` dependency.
 
-Provider Clients receive a `Cadence.GroundNetworks.ProviderContext`. They do not
+Provider Clients receive a `Cadence.Control.Providers.ProviderContext`. They do not
 read console screen state, simulator run state, or Transport runtime processes.
 
 Opportunity pages must retain bounded provider-level evidence independently of

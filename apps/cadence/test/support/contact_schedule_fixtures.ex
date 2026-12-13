@@ -1,8 +1,9 @@
 defmodule Cadence.ContactScheduleFixtures do
   @moduledoc false
   alias Cadence.Contacts.ProviderScheduling
-  alias Cadence.GroundNetworks.MissionProvider
   alias Cadence.Management.Comms.{RoutingRule, RoutingRuleStore, Transport}
+  alias Cadence.Management.Providers
+  alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Management.Spacecraft
@@ -86,7 +87,7 @@ defmodule Cadence.ContactScheduleFixtures do
       })
 
     {:ok, provider} =
-      Cadence.GroundNetworks.MissionProviders.persist_provider(organization_id, provider)
+      Providers.persist_provider(organization_id, provider)
 
     provider
   end

@@ -4,6 +4,7 @@ defmodule Cadence.ContactPlanning.FleetAutomationTest do
   import Ecto.Query
 
   alias Cadence.Management.Comms.TransportStore
+  alias Cadence.Management.Providers
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
   alias Cadence.Management.Comms.Transport
@@ -21,9 +22,9 @@ defmodule Cadence.ContactPlanning.FleetAutomationTest do
   }
 
   alias Cadence.Contacts.{ProviderReservation, ProviderReservations}
-  alias Cadence.GroundNetworks.MissionProvider
   alias Cadence.Management.Contacts.Store.ContactPlanApprovalRow
   alias Cadence.Management.Governance.ActivationPolicy
+  alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Repo
   alias Cadence.PolicyReviewer
@@ -48,7 +49,7 @@ defmodule Cadence.ContactPlanning.FleetAutomationTest do
              )
 
     assert {:ok, _provider} =
-             Cadence.GroundNetworks.MissionProviders.persist_provider(
+             Providers.persist_provider(
                @organization_id,
                MissionProvider.new(%{
                  provider_id: "provider-fleet-automation",

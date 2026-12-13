@@ -21,8 +21,8 @@ defmodule Cadence.Reads.ContactPlanOverview do
     StationConflicts
   }
 
-  alias Cadence.GroundNetworks.MissionProviders
   alias Cadence.Management.Contacts
+  alias Cadence.Management.Providers
   alias Cadence.Platform.Accounts.ActorRef
   alias Cadence.Reads.ContactPlanOverview.Demand
   alias Cadence.Reads.{PassListenerOverlap, PlanApproval, PlanMeasures, PlanRounds}
@@ -147,7 +147,7 @@ defmodule Cadence.Reads.ContactPlanOverview do
         do: %{},
         else:
           organization_id
-          |> MissionProviders.list_providers(mission_id)
+          |> Providers.list_providers(mission_id)
           |> Map.new(&{&1.provider_id, &1.display_name})
 
     PlanMeasures.provider_freeze(unsent, names)

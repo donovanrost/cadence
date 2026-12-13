@@ -3,7 +3,7 @@ defmodule Cadence.Control.Providers do
   Control-plane boundary for external providers: validating a mission provider and syncing its
   inventory, resolving its context and credentials, searching opportunities, uploading orbits and
   revoking an account's mission grant. Authored configuration comes from
-  `Cadence.GroundNetworks.MissionProviders`; this module calls the provider and records what it
+  `Cadence.Management.Providers`; this module calls the provider and records what it
   observed.
   """
 
@@ -16,18 +16,17 @@ defmodule Cadence.Control.Providers do
   alias Cadence.Platform.RedactedJson
   alias Cadence.Platform.ScopedReadUpdates
 
-  alias Cadence.GroundNetworks.{
+  alias Cadence.Control.Providers.{
     CredentialResolver,
     DeliveryProfile,
-    MissionProvider,
-    MissionProviders,
-    ProviderAccountGrants,
-    ProviderAccounts,
     ProviderCapabilities,
     ProviderContext,
     ProviderError,
     ServiceProfile
   }
+
+  alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, Providers}
+  alias Cadence.Management.Providers.Contracts.MissionProvider
 
   alias Cadence.Management.Providers.ProviderConfiguration
 
@@ -39,7 +38,7 @@ defmodule Cadence.Control.Providers do
   def validate_current(%Scope{} = scope, mission_id, provider_id, opts \\ []) do
     with :ok <- authorize(scope, mission_id),
          {:ok, configuration} <-
-           MissionProviders.operational_configuration(
+           Providers.operational_configuration(
              scope.organization_id,
              mission_id,
              provider_id
@@ -60,7 +59,7 @@ defmodule Cadence.Control.Providers do
   def sync_current(%Scope{} = scope, mission_id, provider_id, opts \\ []) do
     with :ok <- authorize(scope, mission_id),
          {:ok, configuration} <-
-           MissionProviders.operational_configuration(
+           Providers.operational_configuration(
              scope.organization_id,
              mission_id,
              provider_id
@@ -141,7 +140,7 @@ defmodule Cadence.Control.Providers do
 
   defp fetch_provider_version(organization_id, mission_id, provider_id, version)
        when is_integer(version) and version > 0 do
-    MissionProviders.fetch_provider_version(organization_id, mission_id, provider_id, version)
+    Providers.fetch_provider_version(organization_id, mission_id, provider_id, version)
   end
 
   defp fetch_provider_version(_organization_id, _mission_id, _provider_id, version),
@@ -176,7 +175,7 @@ defmodule Cadence.Control.Providers do
           {:ok, ProviderContext.t()} | {:error, term()}
   def provider_context(organization_id, mission_id, provider_id) do
     with {:ok, provider} <-
-           MissionProviders.fetch_provider(organization_id, mission_id, provider_id) do
+           Providers.fetch_provider(organization_id, mission_id, provider_id) do
       context_from_provider(provider, require_active_grant?: true)
     end
   end
@@ -203,7 +202,7 @@ defmodule Cadence.Control.Providers do
 
   def validate_provider(organization_id, mission_id, provider_id, opts) do
     with {:ok, provider} <-
-           MissionProviders.fetch_provider(organization_id, mission_id, provider_id) do
+           Providers.fetch_provider(organization_id, mission_id, provider_id) do
       provider |> do_validate_provider(opts) |> providers_changed(provider)
     end
   end
@@ -220,7 +219,7 @@ defmodule Cadence.Control.Providers do
 
   def sync_provider(organization_id, mission_id, provider_id, opts) do
     with {:ok, provider} <-
-           MissionProviders.fetch_provider(organization_id, mission_id, provider_id) do
+           Providers.fetch_provider(organization_id, mission_id, provider_id) do
       provider |> do_sync_provider(opts) |> providers_changed(provider)
     end
   end
@@ -241,7 +240,7 @@ defmodule Cadence.Control.Providers do
           "account" => RedactedJson.sanitize(account)
         })
 
-      MissionProviders.update_operational_state(provider, %{
+      Providers.update_operational_state(provider, %{
         capabilities_document: capabilities.evidence,
         last_validated_at: checked_at,
         metadata: metadata
@@ -294,7 +293,7 @@ defmodule Cadence.Control.Providers do
           "checked_at" => DateTime.to_iso8601(synced_at)
         })
 
-      MissionProviders.update_operational_state(provider, %{
+      Providers.update_operational_state(provider, %{
         capabilities_document: capabilities.evidence,
         inventory_sync_document: sync_document,
         last_synced_at: synced_at,
@@ -453,7 +452,7 @@ defmodule Cadence.Control.Providers do
         "error" => encode_error(reason)
       })
 
-    _result = MissionProviders.update_operational_state(provider, %{metadata: metadata})
+    _result = Providers.update_operational_state(provider, %{metadata: metadata})
     {:error, reason}
   end
 

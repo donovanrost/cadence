@@ -17,16 +17,15 @@ defmodule Cadence.Reads.CommsDirectory do
     TransportStore
   }
 
+  alias Cadence.Management.Providers
+
   alias Cadence.Management.Spacecraft.SpacecraftStore
 
   alias Cadence.Management.Configuration.Kinds
   alias Cadence.Platform.Auth.Scope
 
-  alias Cadence.GroundNetworks.{
-    EphemerisStates,
-    ProviderAccountGrants,
-    ProviderAccounts
-  }
+  alias Cadence.Control.Ephemeris
+  alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts}
 
   alias Cadence.Reads.Comms.ProviderHealth
   alias Cadence.Reads.OperationalState
@@ -88,10 +87,10 @@ defmodule Cadence.Reads.CommsDirectory do
       |> Enum.frequencies_by(& &1.provider)
 
     grants = grant_states(organization_id, mission_id)
-    ephemeris = EphemerisStates.buckets(organization_id, mission_id)
+    ephemeris = Ephemeris.buckets(organization_id, mission_id)
 
     organization_id
-    |> Cadence.GroundNetworks.MissionProviders.list_providers(mission_id)
+    |> Providers.list_providers(mission_id)
     |> Enum.map(&provider_row(scope, &1, station_counts, grants, ephemeris))
   end
 
@@ -108,7 +107,7 @@ defmodule Cadence.Reads.CommsDirectory do
       provider,
       station_counts,
       grant_states(scope.organization_id, provider.mission_id),
-      EphemerisStates.buckets(scope.organization_id, provider.mission_id)
+      Ephemeris.buckets(scope.organization_id, provider.mission_id)
     )
   end
 

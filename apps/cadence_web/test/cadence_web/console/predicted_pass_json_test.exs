@@ -5,7 +5,7 @@ defmodule CadenceWeb.Console.PredictedPassJSONTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cadence.GroundNetworks.PredictedPass
+  alias Cadence.Control.PassPrediction.PredictedPass
   alias CadenceWeb.Console.PredictedPassJSON
 
   @at ~U[2026-11-28 12:00:00.000000Z]

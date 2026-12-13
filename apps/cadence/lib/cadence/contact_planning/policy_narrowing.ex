@@ -1,7 +1,7 @@
 defmodule Cadence.ContactPlanning.PolicyNarrowing do
   @moduledoc "Validates Requirement policy as a restriction over mission delivery policy."
 
-  alias Cadence.GroundNetworks.DeliveryPolicy
+  alias Cadence.Management.Providers.Contracts.DeliveryPolicy
 
   @maximum_fields ~w(
     maximum_earlier_start_shift_seconds maximum_later_start_shift_seconds

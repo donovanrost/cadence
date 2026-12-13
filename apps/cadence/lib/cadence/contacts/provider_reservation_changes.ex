@@ -16,14 +16,10 @@ defmodule Cadence.Contacts.ProviderReservationChanges do
 
   alias Cadence.Platform.RedactedJson
 
-  alias Cadence.GroundNetworks.{
-    DeliveryPolicy,
-    DeliveryPolicyEvaluator,
-    MissionProviders,
-    ProviderAccountGrants,
-    ProviderAudit,
-    ProviderAuditEntry
-  }
+  alias Cadence.Control.Providers.DeliveryPolicyEvaluator
+  alias Cadence.Management.{ProviderAccountGrants, ProviderAudit, Providers}
+  alias Cadence.Management.ProviderAudit.Contracts.ProviderAuditEntry
+  alias Cadence.Management.Providers.Contracts.DeliveryPolicy
 
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.ScopedReadUpdates
@@ -348,7 +344,7 @@ defmodule Cadence.Contacts.ProviderReservationChanges do
     before = reservation.provider_confirmed_snapshot_document
 
     with {:ok, provider} <-
-           MissionProviders.fetch_provider_version(
+           Providers.fetch_provider_version(
              reservation.organization_id,
              reservation.mission_id,
              reservation.provider_id,
@@ -555,7 +551,7 @@ defmodule Cadence.Contacts.ProviderReservationChanges do
   end
 
   defp provider_name(reservation_row) do
-    case MissionProviders.fetch_provider_version(
+    case Providers.fetch_provider_version(
            reservation_row.organization_id,
            reservation_row.mission_id,
            reservation_row.provider_id,
@@ -676,7 +672,7 @@ defmodule Cadence.Contacts.ProviderReservationChanges do
   end
 
   defp require_current_policy(change, reservation) do
-    case MissionProviders.fetch_provider_version(
+    case Providers.fetch_provider_version(
            reservation.organization_id,
            reservation.mission_id,
            reservation.provider_id,

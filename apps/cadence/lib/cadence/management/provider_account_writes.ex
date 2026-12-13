@@ -10,7 +10,8 @@ defmodule Cadence.Management.ProviderAccountWrites do
   alias Cadence.Boundary.Ids
   alias Cadence.Platform.Auth.Scope
 
-  alias Cadence.GroundNetworks.{MissionProvider, ProviderAccounts, ProviderCredentials}
+  alias Cadence.Management.{ProviderAccounts, ProviderCredentials}
+  alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Platform.Secrets.{EnvBackend, ResolverConfiguration}
 
   @backends %{"external" => :external, "env" => :env}

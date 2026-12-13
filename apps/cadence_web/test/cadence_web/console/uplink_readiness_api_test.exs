@@ -209,7 +209,7 @@ defmodule CadenceWeb.Console.UplinkReadinessAPITest do
     live!(c, :ready, nil)
     group_id = queue_group!(c)
 
-    error = %Cadence.GroundNetworks.ProviderError{
+    error = %Cadence.Control.Providers.ProviderError{
       category: :conflict,
       detail: "contact has no active included uplink leg"
     }
@@ -255,7 +255,10 @@ defmodule CadenceWeb.Console.UplinkReadinessAPITest do
         ends_at: DateTime.add(DateTime.utc_now(), -60)
       },
       :blocked,
-      %Cadence.GroundNetworks.ProviderError{category: :conflict, detail: "no active uplink leg"},
+      %Cadence.Control.Providers.ProviderError{
+        category: :conflict,
+        detail: "no active uplink leg"
+      },
       DateTime.utc_now()
     )
 

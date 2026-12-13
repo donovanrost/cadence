@@ -18,13 +18,9 @@ defmodule Cadence.Contacts.ProviderBooking do
 
   alias Cadence.Control.Providers, as: ProviderControl
 
-  alias Cadence.GroundNetworks.{
-    CredentialResolver,
-    MissionProvider,
-    MissionProviders,
-    ProviderContact,
-    ProviderError
-  }
+  alias Cadence.Control.Providers.{CredentialResolver, ProviderContact, ProviderError}
+  alias Cadence.Management.Providers
+  alias Cadence.Management.Providers.Contracts.MissionProvider
 
   alias Cadence.Boundary.Ids
   alias Cadence.Platform.Persistence.JsonDocument
@@ -55,7 +51,7 @@ defmodule Cadence.Contacts.ProviderBooking do
   def reserve(organization_id, mission_id, provider_id, attrs, opts \\ [])
       when is_binary(organization_id) and is_binary(mission_id) and
              is_binary(provider_id) and is_map(attrs) and is_list(opts) do
-    with :ok <- MissionProviders.check_not_archived(organization_id, mission_id, provider_id),
+    with :ok <- Providers.check_not_archived(organization_id, mission_id, provider_id),
          {:ok, provider} <-
            fetch_provider(
              organization_id,
@@ -95,7 +91,7 @@ defmodule Cadence.Contacts.ProviderBooking do
              Keyword.take(opts, [:expected_cancel_evidence])
            ),
          {:ok, provider} <-
-           Cadence.GroundNetworks.MissionProviders.fetch_provider_version(
+           Providers.fetch_provider_version(
              organization_id,
              mission_id,
              reservation.provider_id,
@@ -105,7 +101,7 @@ defmodule Cadence.Contacts.ProviderBooking do
          {:ok, client} <- resolve_client(context, opts),
          {:ok, provider_control_ref} <- require_provider_control_ref(reservation),
          :ok <-
-           MissionProviders.check_not_archived(
+           Providers.check_not_archived(
              organization_id,
              mission_id,
              reservation.provider_id
@@ -145,7 +141,7 @@ defmodule Cadence.Contacts.ProviderBooking do
 
   defp submit_reservation(reservation, context, client, opts) do
     with :ok <-
-           MissionProviders.check_not_archived(
+           Providers.check_not_archived(
              reservation.organization_id,
              reservation.mission_id,
              reservation.provider_id
@@ -449,7 +445,7 @@ defmodule Cadence.Contacts.ProviderBooking do
 
   defp fetch_provider(organization_id, mission_id, provider_id, version)
        when is_integer(version) and version > 0 do
-    Cadence.GroundNetworks.MissionProviders.fetch_provider_version(
+    Providers.fetch_provider_version(
       organization_id,
       mission_id,
       provider_id,

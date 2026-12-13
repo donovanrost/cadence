@@ -9,7 +9,7 @@ defmodule Cadence.Contacts.ProviderChangeAttentionTest do
   }
 
   alias Cadence.Control.Contacts
-  alias Cadence.GroundNetworks.ProviderAudit
+  alias Cadence.Management.ProviderAudit
   alias Cadence.ProviderChangeFixtures
   alias Cadence.Reads.Attention
 

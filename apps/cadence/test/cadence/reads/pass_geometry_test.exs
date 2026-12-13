@@ -8,8 +8,8 @@ defmodule Cadence.Reads.PassGeometryTest do
 
   import Ecto.Query
 
-  alias Cadence.GroundNetworks.ElementSets
-  alias Cadence.GroundNetworks.PredictedPasses.{Basis, PredictedPassRow, Store}
+  alias Cadence.Control.ElementSets
+  alias Cadence.Control.PassPrediction.{Basis, PredictedPassRow, Store}
   alias Cadence.Management.Comms.{GroundStation, GroundStationRow, GroundStationStore}
   alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
   alias Cadence.Platform.Repo

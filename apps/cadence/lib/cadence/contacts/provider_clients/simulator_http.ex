@@ -7,14 +7,15 @@ defmodule Cadence.Contacts.ProviderClients.SimulatorHTTP do
 
   alias Cadence.Platform.RedactedJson
 
-  alias Cadence.GroundNetworks.{
+  alias Cadence.Control.ProviderEvents.Event
+
+  alias Cadence.Control.Providers.{
     DeliveryProfile,
     Opportunity,
     ProviderCapabilities,
     ProviderContact,
     ProviderContext,
     ProviderError,
-    ProviderEvent,
     ServiceProfile
   }
 
@@ -197,7 +198,7 @@ defmodule Cadence.Contacts.ProviderClients.SimulatorHTTP do
          :ok <- require_polling(capabilities),
          {:ok, body} <-
            Request.envelope(context, :get, "/provider/v1/events", put_params(opts, params)),
-         {:ok, events} <- normalize_list(body["data"], ProviderEvent) do
+         {:ok, events} <- normalize_list(body["data"], Event) do
       meta = Map.get(body, "meta", %{})
 
       {:ok,

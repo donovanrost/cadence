@@ -1,6 +1,7 @@
 defmodule Cadence.Contacts.ReservationReviewPagesTest do
   use Cadence.DataCase, async: false
-  alias Cadence.GroundNetworks.{ProviderAudit, ProviderAuditEntry}
+  alias Cadence.Management.ProviderAudit
+  alias Cadence.Management.ProviderAudit.Contracts.ProviderAuditEntry
   alias Cadence.ProviderChangeFixtures, as: Fixtures
 
   test "audit seeks within one reservation including equal timestamp ties and rejects foreign anchors" do

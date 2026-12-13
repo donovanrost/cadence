@@ -1,12 +1,13 @@
 defmodule Cadence.Contacts.ProviderReservationsTest do
   use Cadence.DataCase, async: false
 
+  alias Cadence.Management.Providers
   alias Cadence.Management.Transports
 
   alias Cadence.Contacts.{PathTemplate, ProviderReservations}
   alias Cadence.Control.Contacts, as: ControlContacts
-  alias Cadence.GroundNetworks.MissionProvider
   alias Cadence.Management.Comms.Transport
+  alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Platform.Auth.{Scope, ServiceIdentity}
 
   setup do
@@ -675,7 +676,7 @@ defmodule Cadence.Contacts.ProviderReservationsTest do
       })
 
     {:ok, provider} =
-      Cadence.GroundNetworks.MissionProviders.persist_provider(organization_id, provider)
+      Providers.persist_provider(organization_id, provider)
 
     provider
   end

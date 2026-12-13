@@ -4,8 +4,9 @@ defmodule Cadence.ProviderChangeFixtures do
   alias Cadence.Management.Transports
 
   alias Cadence.Contacts.{PathTemplate, ProviderReservations}
-  alias Cadence.GroundNetworks.{MissionProvider, MissionProviders}
   alias Cadence.Management.Comms.Transport
+  alias Cadence.Management.Providers
+  alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
 
@@ -228,7 +229,7 @@ defmodule Cadence.ProviderChangeFixtures do
         }
       })
 
-    {:ok, provider} = MissionProviders.persist_provider(organization_id, provider)
+    {:ok, provider} = Providers.persist_provider(organization_id, provider)
     provider
   end
 

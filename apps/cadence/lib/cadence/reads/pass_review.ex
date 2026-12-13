@@ -11,8 +11,9 @@ defmodule Cadence.Reads.PassReview do
 
   alias Cadence.Contacts.PassResults
   alias Cadence.Contacts.PassResults.Queries
-  alias Cadence.GroundNetworks.{MissionProviders, ProviderEventCursors}
+  alias Cadence.Control.ProviderEvents.Cursors
   alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.Providers
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.PassReviewSettings
@@ -306,7 +307,7 @@ defmodule Cadence.Reads.PassReview do
   defp providers(org, mission_id),
     do:
       org
-      |> MissionProviders.list_providers(mission_id)
+      |> Providers.list_providers(mission_id)
       |> Map.new(
         &{&1.provider_id,
          %{id: &1.provider_id, name: &1.display_name, account_id: &1.provider_account_id}}
@@ -314,7 +315,7 @@ defmodule Cadence.Reads.PassReview do
 
   defp freshness(org, mission_id, provider_ids) do
     providers = providers(org, mission_id)
-    cursors = org |> ProviderEventCursors.list() |> Enum.group_by(& &1.provider_account_id)
+    cursors = org |> Cursors.list() |> Enum.group_by(& &1.provider_account_id)
 
     org
     |> PassResults.freshness(mission_id)

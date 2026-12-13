@@ -22,7 +22,7 @@ defmodule Cadence.ContactPlanning.FleetPlannerTest do
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Management.Contacts, as: ManagementContacts
 
-  alias Cadence.GroundNetworks.ProviderError
+  alias Cadence.Control.Providers.ProviderError
 
   alias Cadence.Control.Contacts.Store.ContactPlanExecutionItemRow
   alias Cadence.Management.Contacts.Store.ContactPlanRow

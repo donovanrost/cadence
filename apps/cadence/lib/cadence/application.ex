@@ -120,7 +120,7 @@ defmodule Cadence.Application do
 
     if Keyword.get(config, :enabled?, true),
       do: [
-        {Cadence.GroundNetworks.PredictedPasses.Maintenance, Keyword.delete(config, :enabled?)}
+        {Cadence.Control.PassPrediction.Maintenance, Keyword.delete(config, :enabled?)}
       ],
       else: []
   end

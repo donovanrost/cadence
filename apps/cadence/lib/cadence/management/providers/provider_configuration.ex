@@ -1,7 +1,7 @@
 defmodule Cadence.Management.Providers.ProviderConfiguration do
   @moduledoc "Immutable Management fact describing one exact provider configuration."
 
-  alias Cadence.GroundNetworks.MissionProvider
+  alias Cadence.Management.Providers.Contracts.MissionProvider
   alias Cadence.Platform.ContentHash
 
   @type t :: %__MODULE__{

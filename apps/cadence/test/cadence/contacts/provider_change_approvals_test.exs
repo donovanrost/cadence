@@ -11,19 +11,16 @@ defmodule Cadence.Contacts.ProviderChangeApprovalsTest do
     ScheduledContactRevisions
   }
 
-  alias Cadence.GroundNetworks.{
-    ProviderAccount,
-    ProviderAccountGrant,
-    ProviderAccountVersion,
-    ProviderAudit
-  }
+  alias Cadence.Management.ProviderAccountGrants.Contracts.ProviderAccountGrant
+  alias Cadence.Management.ProviderAccounts.Contracts.{ProviderAccount, ProviderAccountVersion}
+  alias Cadence.Management.ProviderAudit
 
-  alias Cadence.GroundNetworks.ProviderAccountGrants.GrantRow,
+  alias Cadence.Management.ProviderAccountGrants.GrantRow,
     as: ProviderAccountGrantRow
 
-  alias Cadence.GroundNetworks.ProviderAccounts.AccountRow, as: ProviderAccountRow
+  alias Cadence.Management.ProviderAccounts.AccountRow, as: ProviderAccountRow
 
-  alias Cadence.GroundNetworks.ProviderAccounts.AccountVersionRow,
+  alias Cadence.Management.ProviderAccounts.AccountVersionRow,
     as: ProviderAccountVersionRow
 
   alias Cadence.Contacts.ContactStore.ScheduledContactRow

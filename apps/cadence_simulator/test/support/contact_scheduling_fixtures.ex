@@ -7,6 +7,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
 
   alias Cadence.Management.Comms.RoutingRuleStore
   alias Cadence.Management.Governance
+  alias Cadence.Management.Providers
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Repo
@@ -28,15 +29,10 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Management.Transports
 
-  alias Cadence.GroundNetworks.{
-    MissionProvider,
-    ProviderAccountGrants,
-    ProviderAccounts,
-    ProviderCredentials,
-    ProviderEventInbox,
-    ProviderEventPoller,
-    ProviderEventProcessor
-  }
+  alias Cadence.Control.ProviderEvents
+  alias Cadence.Control.ProviderEvents.{Poller, Processor}
+  alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
+  alias Cadence.Management.Providers.Contracts.MissionProvider
 
   alias Cadence.Management.SourceEndpoints.SourceEndpoint
   alias Cadence.Management.Spacecraft
@@ -183,7 +179,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
       })
 
     assert {:ok, provider} =
-             Cadence.GroundNetworks.MissionProviders.persist_provider(organization_id, provider)
+             Providers.persist_provider(organization_id, provider)
 
     assert {:ok, validated_provider} =
              Cadence.Control.Providers.validate_provider(
@@ -706,7 +702,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
 
   def assert_event_page_survives_processor_restart(setup) do
     assert {:ok, poll_summary} =
-             ProviderEventPoller.poll_once(
+             Poller.poll_once(
                accounts: [{setup.provider_account, setup.provider_account_version}],
                client: SimulatorHTTP,
                credential_resolver: &resolve_provider_credential/1,
@@ -716,23 +712,23 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
     assert poll_summary.polled == 1
     assert poll_summary.events > 0
 
-    inbox_entries = ProviderEventInbox.list(setup.organization_id)
+    inbox_entries = ProviderEvents.list(setup.organization_id)
     assert inbox_entries != []
     assert Enum.any?(inbox_entries, &(&1.processing_state == :received))
 
     name = {:global, {__MODULE__, :event_processor, setup.suffix}}
 
     child =
-      {ProviderEventProcessor,
+      {Processor,
        name: name,
        process_interval_ms: 60_000,
        credential_resolver: &resolve_provider_credential/1}
 
     start_supervised!(child)
-    assert :ok = stop_supervised(ProviderEventProcessor)
+    assert :ok = stop_supervised(Processor)
     start_supervised!(child)
 
-    assert {:ok, summary} = ProviderEventProcessor.process_now(name)
+    assert {:ok, summary} = Processor.process_now(name)
     assert summary.processed > 0
     assert summary.errors == 0
     assert summary.quarantined == 0

@@ -169,8 +169,7 @@ defmodule Cadence.Control.Supervisor do
 
     if Keyword.get(config, :enabled, true) do
       [
-        {Cadence.GroundNetworks.ProviderEventIngestionSupervisor,
-         Keyword.delete(config, :enabled)}
+        {Cadence.Control.ProviderEvents.IngestionSupervisor, Keyword.delete(config, :enabled)}
       ]
     else
       []

@@ -6,7 +6,7 @@ defmodule CadenceSimulator.Provider.ProviderIntegrationTest do
   @moduletag :config
 
   alias Cadence.Contacts.ProviderClients.SimulatorHTTP
-  alias Cadence.GroundNetworks.{ProviderContact, ProviderContext, ProviderError}
+  alias Cadence.Control.Providers.{ProviderContact, ProviderContext, ProviderError}
   alias CadenceSimulator.Provider
   alias CadenceSimulator.Provider.{Contacts, FleetScenarios, Router, Store}
   alias CadenceSimulator.TestProviderFixtures

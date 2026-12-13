@@ -9,14 +9,15 @@ defmodule Cadence.Contacts.ProviderSchedulingArchivedTest do
   alias Cadence.Contacts.ProviderScheduling
   alias Cadence.Contacts.SingleBookings.Search
   alias Cadence.ContactScheduleFixtures
-  alias Cadence.GroundNetworks.MissionProviders.Archived
+  alias Cadence.Management.Providers
+  alias Cadence.Management.Providers.Archived
   alias Cadence.TestSupport.FakeProviderClient
 
   setup do
     fx = ContactScheduleFixtures.setup_schedule()
 
     {:ok, archived} =
-      Cadence.GroundNetworks.MissionProviders.archive_provider(
+      Providers.archive_provider(
         fx.organization_id,
         fx.mission_id,
         fx.provider.provider_id

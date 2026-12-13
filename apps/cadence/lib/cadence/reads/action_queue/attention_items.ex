@@ -16,8 +16,8 @@ defmodule Cadence.Reads.ActionQueue.AttentionItems do
   spacecraft store for one that left the fleet), station identity and provider.
   """
 
-  alias Cadence.GroundNetworks.MissionProviders
   alias Cadence.Management.Comms.StationRefs
+  alias Cadence.Management.Providers
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Reads.ActionQueue.{ContactStartItem, Item, ScidMismatchItem, SourceKeys}
@@ -96,7 +96,7 @@ defmodule Cadence.Reads.ActionQueue.AttentionItems do
       station: &StationRefs.resolve(&1, stations),
       providers:
         org
-        |> MissionProviders.list_providers(mission_id)
+        |> Providers.list_providers(mission_id)
         |> Map.new(&{&1.provider_id, %{id: &1.provider_id, name: &1.display_name}})
     }
   end

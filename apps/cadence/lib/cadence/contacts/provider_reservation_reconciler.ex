@@ -18,13 +18,9 @@ defmodule Cadence.Contacts.ProviderReservationReconciler do
     ReservationContactRepair
   }
 
-  alias Cadence.GroundNetworks.{
-    CredentialResolver,
-    MissionProvider,
-    MissionProviders,
-    ProviderContact,
-    ProviderError
-  }
+  alias Cadence.Control.Providers.{CredentialResolver, ProviderContact, ProviderError}
+  alias Cadence.Management.Providers
+  alias Cadence.Management.Providers.Contracts.MissionProvider
 
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Persistence.JsonDocument
@@ -140,7 +136,7 @@ defmodule Cadence.Contacts.ProviderReservationReconciler do
           | {:error, term()}
   def reconcile_reservation(reservation, opts \\ []) do
     with :ok <-
-           MissionProviders.check_not_archived(
+           Providers.check_not_archived(
              reservation.organization_id,
              reservation.mission_id,
              reservation.provider_id
@@ -175,7 +171,7 @@ defmodule Cadence.Contacts.ProviderReservationReconciler do
 
   defp read_and_apply(reservation, opts) do
     with {:ok, provider} <-
-           Cadence.GroundNetworks.MissionProviders.fetch_provider_version(
+           Providers.fetch_provider_version(
              reservation.organization_id,
              reservation.mission_id,
              reservation.provider_id,

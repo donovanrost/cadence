@@ -18,7 +18,7 @@ defmodule Cadence.Contacts.ProviderScheduling do
 
   alias Cadence.Control.Providers, as: ProviderControl
 
-  alias Cadence.GroundNetworks.{Opportunity, ProviderContext}
+  alias Cadence.Control.Providers.{Opportunity, ProviderContext}
   alias Cadence.Platform.RedactedJson
 
   alias Cadence.Management.SourceEndpoints

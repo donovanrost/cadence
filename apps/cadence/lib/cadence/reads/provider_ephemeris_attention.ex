@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.ProviderEphemerisAttention do
   @moduledoc """
   The `provider_ephemeris` source of the mission attention read (#972): a provider that can't use
-  some spacecraft's current orbit, grouped by cause (`Cadence.GroundNetworks.EphemerisFindings`).
+  some spacecraft's current orbit, grouped by cause (`Cadence.Control.Ephemeris.Findings`).
   `conflict` is the cause:
 
     * `norad_id_missing`: a lookup provider, current element sets without a NORAD id;
@@ -21,7 +21,7 @@ defmodule Cadence.Reads.ProviderEphemerisAttention do
   `:attention_changed` when an outcome changes.
   """
 
-  alias Cadence.GroundNetworks.EphemerisFindings
+  alias Cadence.Control.Ephemeris.Findings
 
   @source "provider_ephemeris"
 
@@ -29,14 +29,14 @@ defmodule Cadence.Reads.ProviderEphemerisAttention do
 
   @doc "Open items, one per (provider, cause[, reason]) group."
   @spec items(binary(), binary()) :: [map()]
-  def items(org, mission), do: org |> EphemerisFindings.groups(mission) |> Enum.map(&item/1)
+  def items(org, mission), do: org |> Findings.groups(mission) |> Enum.map(&item/1)
 
   @spec resolved_since(binary(), binary(), DateTime.t()) :: [map()]
   def resolved_since(_org, _mission, _since), do: []
 
   @spec counts(binary(), binary()) :: %{open: non_neg_integer(), acknowledged: 0}
   def counts(org, mission),
-    do: %{open: length(EphemerisFindings.groups(org, mission)), acknowledged: 0}
+    do: %{open: length(Findings.groups(org, mission)), acknowledged: 0}
 
   @doc "The item id of a group: `<provider_id>:<cause>`, or `…:<cause>:<reason>` when coded."
   @spec item_id(map()) :: binary()

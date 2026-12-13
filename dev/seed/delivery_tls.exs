@@ -2,7 +2,7 @@ defmodule Cadence.Dev.Seed.DeliveryTLS do
   @moduledoc "Enrolls an opted-in local simulator binding using the operator enrollment action."
 
   alias Cadence.Boundary.Ids
-  alias Cadence.GroundNetworks.ProviderDeliveryCredentials
+  alias Cadence.Management.ProviderDeliveryCredentials
 
   def enroll!(scope, mission_id, provider_id, transport_id, run_id) do
     directory = System.fetch_env!("CADENCE_DEV_DELIVERY_TLS_DIRECTORY")

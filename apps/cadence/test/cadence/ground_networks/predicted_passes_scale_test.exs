@@ -10,7 +10,7 @@ defmodule Cadence.GroundNetworks.PredictedPassesScaleTest do
   @moduletag :scale
   @moduletag timeout: 1_800_000
 
-  alias Cadence.GroundNetworks.{ElementSets, PredictedPasses}
+  alias Cadence.Control.{ElementSets, PassPrediction}
   alias Cadence.Management.Comms.{GroundStation, GroundStationStore}
   alias Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow
 
@@ -51,16 +51,16 @@ defmodule Cadence.GroundNetworks.PredictedPassesScaleTest do
     submit_orbits!(org, mission, crafts)
 
     {full_us, {queries, {:ok, full}}} =
-      :timer.tc(fn -> count_queries(fn -> PredictedPasses.run(org, mission, :full, @now) end) end)
+      :timer.tc(fn -> count_queries(fn -> PassPrediction.run(org, mission, :full, @now) end) end)
 
     {one_us, {:ok, one}} =
       :timer.tc(fn ->
-        PredictedPasses.run(org, mission, {:spacecraft, [hd(crafts)]}, DateTime.add(@now, 3600))
+        PassPrediction.run(org, mission, {:spacecraft, [hd(crafts)]}, DateTime.add(@now, 3600))
       end)
 
     {prune_us, {:ok, prune}} =
       :timer.tc(fn ->
-        PredictedPasses.run(org, mission, :prune, DateTime.add(@now, 8 * 86_400))
+        PassPrediction.run(org, mission, :prune, DateTime.add(@now, 8 * 86_400))
       end)
 
     IO.puts(

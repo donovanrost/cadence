@@ -36,15 +36,11 @@ defmodule CadenceSimulator.ContactSchedulingIntegrationTest do
 
   alias Cadence.Contacts.ProviderClients.SimulatorHTTP
 
-  alias Cadence.GroundNetworks.{
-    ProviderAudit,
-    ProviderContact,
-    ProviderCredentials,
-    ProviderError
-  }
+  alias Cadence.Control.Providers.{ProviderContact, ProviderError}
+  alias Cadence.Management.{ProviderAudit, ProviderCredentials}
 
+  alias Cadence.Control.Providers.Opportunity
   alias Cadence.Data.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.GroundNetworks.Opportunity
   alias Cadence.Management.Spacecraft
   alias CadenceSimulator.Provider.{FleetScenarios, Orchestrator, Router, Store}
 

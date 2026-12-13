@@ -15,7 +15,7 @@ defmodule Cadence.ContactPlanning.Planner do
   }
 
   alias Cadence.Contacts.ProviderScheduling
-  alias Cadence.GroundNetworks.ProviderError
+  alias Cadence.Control.Providers.ProviderError
   alias Cadence.Management.Contacts.PlanningResults
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.RedactedJson

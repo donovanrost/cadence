@@ -7,7 +7,8 @@ defmodule CadenceWeb.Console.ProviderEphemerisController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.GroundNetworks.{EphemerisFindings, EphemerisReasons, MissionProviders}
+  alias Cadence.Control.Ephemeris.{Findings, Reasons}
+  alias Cadence.Management.Providers
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias CadenceWeb.Console.Problem
 
@@ -16,10 +17,10 @@ defmodule CadenceWeb.Console.ProviderEphemerisController do
     with {:ok, cause} <- cause(params["cause"]),
          {:ok, limit} <- limit(params["limit"]),
          {:ok, _provider} <-
-           MissionProviders.fetch_provider(org(conn), mission(conn), provider_id),
+           Providers.fetch_provider(org(conn), mission(conn), provider_id),
          group = %{provider_id: provider_id, cause: cause, reason: blank(params["reason"])},
          {:ok, page} <-
-           EphemerisFindings.members(org(conn), mission(conn), group,
+           Findings.members(org(conn), mission(conn), group,
              after: params["cursor"],
              limit: limit
            ),
@@ -46,7 +47,7 @@ defmodule CadenceWeb.Console.ProviderEphemerisController do
   end
 
   defp cause(cause) do
-    if cause in EphemerisFindings.causes(),
+    if cause in Findings.causes(),
       do: {:ok, cause},
       else: {:error, {:invalid_param, "cause", "must be norad_id_missing, failed or not_ready"}}
   end
@@ -74,7 +75,7 @@ defmodule CadenceWeb.Console.ProviderEphemerisController do
         scid: spacecraft && spacecraft.scid
       },
       reason: member.reason,
-      detail: EphemerisReasons.detail(cause, member.reason),
+      detail: Reasons.detail(cause, member.reason),
       attempts: member.attempts,
       next_retry_at: member.next_retry_at,
       since: member.since

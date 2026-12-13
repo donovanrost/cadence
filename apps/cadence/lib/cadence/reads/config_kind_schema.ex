@@ -27,6 +27,7 @@ defmodule Cadence.Reads.ConfigKindSchema do
 
   import Cadence.Platform.Params, only: [empty_string_to_nil: 1]
   alias Cadence.Management.Catalog
+  alias Cadence.Management.Providers
 
   alias Cadence.Management.Comms.{
     GroundStationStore,
@@ -72,7 +73,7 @@ defmodule Cadence.Reads.ConfigKindSchema do
   def fields("ground_station", organization_id, mission_id) do
     providers =
       organization_id
-      |> Cadence.GroundNetworks.MissionProviders.list_providers(mission_id)
+      |> Providers.list_providers(mission_id)
       |> Enum.map(&%{value: &1.display_name, label: &1.display_name})
 
     {:ok,

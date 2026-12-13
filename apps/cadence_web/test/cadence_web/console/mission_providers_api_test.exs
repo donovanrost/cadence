@@ -8,10 +8,11 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
 
   alias Cadence.Contacts.ProviderReservations
   alias Cadence.Control.Providers, as: ControlProviders
+  alias Cadence.Control.Providers.ProviderError
   alias Cadence.DeliveryCredentialFixtures
-  alias Cadence.GroundNetworks.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
-  alias Cadence.GroundNetworks.{ProviderAudit, ProviderError}
   alias Cadence.Management.Comms.{Transport, TransportStore}
+  alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
+  alias Cadence.Management.ProviderAudit
   alias Cadence.Management.Transports
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.{Scope, ServiceIdentity}

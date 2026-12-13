@@ -148,7 +148,7 @@ config :cadence,
     Cadence.Management.Catalog.Contracts.OperationalEvents,
     Cadence.Contacts.Contracts.OperationalEvents,
     Cadence.DataSources.Contracts.OperationalEvents,
-    Cadence.GroundNetworks.Contracts.OperationalEvents,
+    Cadence.Management.ProviderAudit.Contracts.OperationalEvents,
     Cadence.Data.Limits.Contracts.OperationalEvents,
     Cadence.Data.Telemetry.Contracts.OperationalEvents
   ],
