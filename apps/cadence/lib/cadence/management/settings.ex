@@ -3,8 +3,7 @@ defmodule Cadence.Management.Settings do
   require Logger
   alias Cadence.Management.Applications.{ApplicationInstallations, Registry}
   alias Cadence.Management.Governance.ActivationPolicy
-  alias Cadence.Management.Settings.{History, PassReviewSection}
-  alias Cadence.Management.Settings.ConsoleSettings
+  alias Cadence.Management.Settings.{ConsoleSettings, History, PassReviewSection}
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Auth.SettingsAccess
 

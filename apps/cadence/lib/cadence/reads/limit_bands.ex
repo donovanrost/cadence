@@ -60,7 +60,13 @@ defmodule Cadence.Reads.LimitBands do
     craft = Keyword.get(opts, :spacecraft_id)
 
     {timeline, truncated?} =
-      ActivationGenerations.receipt_timeline(organization_id, mission_id, from, to, @max_generations)
+      ActivationGenerations.receipt_timeline(
+        organization_id,
+        mission_id,
+        from,
+        to,
+        @max_generations
+      )
 
     shas = for {_at, sha} <- timeline, is_binary(sha), uniq: true, do: sha
     revisions = revisions(organization_id, mission_id, shas, craft)

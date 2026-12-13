@@ -29,7 +29,11 @@ defmodule Cadence.Control.ActivationRequests.Rows do
     org = scope.organization_id
 
     decisions =
-      ManagementActivations.latest_decisions(org, mission_id, Enum.map(requests, & &1.activation_request_id))
+      ManagementActivations.latest_decisions(
+        org,
+        mission_id,
+        Enum.map(requests, & &1.activation_request_id)
+      )
 
     approver? = ManagementActivations.authorize_review(scope, mission_id) == :ok
     viewer = scope.user && scope.user.user_id

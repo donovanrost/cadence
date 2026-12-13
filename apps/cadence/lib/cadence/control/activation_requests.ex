@@ -26,7 +26,8 @@ defmodule Cadence.Control.ActivationRequests do
   def list(%Scope{} = scope, mission_id, params) do
     with {:ok, tab} <- tab(params["state"]),
          {:ok, before} <- Rows.decode_cursor(params["before"]) do
-      {requests, more?} = ManagementActivations.requests_page(scope.organization_id, mission_id, tab, before)
+      {requests, more?} =
+        ManagementActivations.requests_page(scope.organization_id, mission_id, tab, before)
 
       {:ok,
        %{
@@ -39,7 +40,8 @@ defmodule Cadence.Control.ActivationRequests do
 
   @spec get(Scope.t(), binary(), binary()) :: {:ok, map()} | {:error, term()}
   def get(%Scope{} = scope, mission_id, request_id) do
-    with {:ok, request} <- ManagementActivations.fetch_in_mission(scope.organization_id, mission_id, request_id) do
+    with {:ok, request} <-
+           ManagementActivations.fetch_in_mission(scope.organization_id, mission_id, request_id) do
       {:ok, Rows.detail(scope, mission_id, request)}
     end
   end
@@ -52,7 +54,8 @@ defmodule Cadence.Control.ActivationRequests do
           {:ok, map()} | {:error, term()}
   def configuration_change_names(%Scope{} = scope, mission_id, request_id, params) do
     with {:ok, group, offset} <- names_params(params),
-         {:ok, request} <- ManagementActivations.fetch_in_mission(scope.organization_id, mission_id, request_id),
+         {:ok, request} <-
+           ManagementActivations.fetch_in_mission(scope.organization_id, mission_id, request_id),
          {:ok, mission} <- Missions.fetch_mission(scope.organization_id, mission_id) do
       ConfigurationChanges.names(mission, request, group, offset)
     end

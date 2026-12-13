@@ -132,7 +132,9 @@ defmodule Cadence.Control.ActivationExecution.ApplyAttention do
   # U41's meta line, "Approved by Mira K. at 02:10Z" (fe-ops). A request approved by policy alone
   # has no human decision: both null.
   defp approval(row) do
-    case ManagementActivations.latest_decisions(row.organization_id, row.mission_id, [row.activation_request_id]) do
+    case ManagementActivations.latest_decisions(row.organization_id, row.mission_id, [
+           row.activation_request_id
+         ]) do
       %{} = decisions when map_size(decisions) == 1 ->
         [decision] = Map.values(decisions)
         name = decision.actor["display_name"] || decision.actor["name"]

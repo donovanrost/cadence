@@ -42,7 +42,13 @@ defmodule CadenceWeb.Console.ConfigController do
   def stage(conn, body) do
     with {:ok, attrs, ops} <- params(ConfigParams.stage(body)),
          {:ok, ops} <-
-           params(Configuration.prepare_spacecraft_ops(scope(conn).organization_id, mission_id(conn), ops)),
+           params(
+             Configuration.prepare_spacecraft_ops(
+               scope(conn).organization_id,
+               mission_id(conn),
+               ops
+             )
+           ),
          {:ok, result} <- Configuration.stage(scope(conn), mission_id(conn), attrs, ops) do
       conn |> put_status(:created) |> ok(result)
     end
@@ -71,7 +77,13 @@ defmodule CadenceWeb.Console.ConfigController do
   def preview_ops(conn, body) do
     with {:ok, ops} <- params(ConfigParams.ops(body)),
          {:ok, ops} <-
-           params(Configuration.prepare_spacecraft_ops(scope(conn).organization_id, mission_id(conn), ops)),
+           params(
+             Configuration.prepare_spacecraft_ops(
+               scope(conn).organization_id,
+               mission_id(conn),
+               ops
+             )
+           ),
          {:ok, preview} <-
            Configuration.preview(scope(conn), mission_id(conn), {:ops, ops},
              outcome: ChangeSetOutcome

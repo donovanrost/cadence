@@ -398,7 +398,8 @@ defmodule Cadence.Control.ActivationGenerations do
   (`Receipts.latest/2`).
   """
   @spec latest_receipt(binary(), binary()) :: {BindingSetActivation.t(), DateTime.t()} | nil
-  def latest_receipt(organization_id, mission_id), do: Receipts.latest(organization_id, mission_id)
+  def latest_receipt(organization_id, mission_id),
+    do: Receipts.latest(organization_id, mission_id)
 
   @doc "The generations in force over a window, split at its start (`Receipts.timeline/5`)."
   @spec receipt_timeline(binary(), binary(), DateTime.t(), DateTime.t(), pos_integer()) ::

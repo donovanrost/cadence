@@ -2,9 +2,7 @@ defmodule Cadence.Control.Missions do
   @moduledoc "Public Control-plane lifecycle boundary for mission control owners."
 
   alias Cadence.Control.Contacts
-  alias Cadence.Control.Missions.{RuntimeGauges, RuntimeStatus}
-  alias Cadence.Control.Missions.MissionRuntime
-  alias Cadence.Control.Missions.Reconciler
+  alias Cadence.Control.Missions.{MissionRuntime, Reconciler, RuntimeGauges, RuntimeStatus}
   alias Cadence.Control.ProcessNamespace
   alias Cadence.Platform.Drain
 

@@ -89,7 +89,9 @@ defmodule CadenceWeb.Console.MissionModelRevisionController do
       {:ok, operation_id} ->
         conn
         |> scope()
-        |> ModelPromotion.withdraw_approval(mission_id(conn), id, params["reason"], operation_id: operation_id)
+        |> ModelPromotion.withdraw_approval(mission_id(conn), id, params["reason"],
+          operation_id: operation_id
+        )
         |> withdrawn(conn, id)
 
       {:error, details} ->

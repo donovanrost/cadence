@@ -14,7 +14,8 @@ defmodule Cadence.Reads.MissionModels.ActiveBasis do
 
   @doc "Reads the latest completed generation and its fleet entries for the requested spacecraft."
   def applied_fleet(organization_id, mission_id, spacecraft_ids) do
-    with {activation, applied_at} <- ActivationGenerations.latest_receipt(organization_id, mission_id),
+    with {activation, applied_at} <-
+           ActivationGenerations.latest_receipt(organization_id, mission_id),
          {:ok, entries} <- FleetSnapshot.entries_for(activation.metadata, spacecraft_ids) do
       %{activation: activation, applied_at: applied_at, entries: entries}
     else

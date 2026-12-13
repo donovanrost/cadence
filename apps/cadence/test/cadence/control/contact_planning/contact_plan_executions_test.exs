@@ -21,8 +21,8 @@ defmodule Cadence.Control.ContactPlanning.ContactPlanExecutionsTest do
     FleetRunLock
   }
 
-  alias Cadence.Control.ContactPlanning.PlanConfirmation
   alias Cadence.Control.ContactPlanning
+  alias Cadence.Control.ContactPlanning.PlanConfirmation
   alias Cadence.Control.ContactPlanning.Store.ContactPlanExecutionItemRow
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Management.ContactPlanning.Store.ContactPlanRow

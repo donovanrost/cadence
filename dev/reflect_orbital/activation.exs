@@ -6,6 +6,7 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
   alias Cadence.Control.ModelPromotion.SpacecraftBindings
   alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
+  alias Cadence.Management.Activations
   alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Catalog
   alias Cadence.Management.Governance.ActivationPolicy
@@ -82,7 +83,7 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
 
       unless execution.status == :succeeded do
         IO.puts("Resuming interrupted fleet activation #{request_id}")
-        {:ok, approved} = Cadence.Management.Activations.fetch_approved(request_id)
+        {:ok, approved} = Activations.fetch_approved(request_id)
         {:ok, execution} = ActivationExecution.execute(approved)
         :succeeded = execution.status
       end
@@ -128,7 +129,7 @@ defmodule Cadence.Dev.ReflectOrbital.Activation do
       :timer.tc(
         fn ->
           {:ok, approved} =
-            Cadence.Management.Activations.fetch_approved(request.activation_request_id)
+            Activations.fetch_approved(request.activation_request_id)
 
           {:ok, execution} = ActivationExecution.execute(approved)
           execution
