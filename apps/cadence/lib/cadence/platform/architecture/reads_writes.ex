@@ -121,12 +121,8 @@ defmodule Cadence.Platform.Architecture.ReadsWrites do
           Macro.prewalk(ast, [], fn
             {{:., _, [{:__aliases__, _, segments}, function]}, _, _args} = node, acc
             when is_atom(function) ->
-              module = resolve(segments, aliases)
-
-              if MapSet.member?(candidates, module) and write_function?(function) and
-                   not allowed?(source_module, module, function),
-                 do: {node, [{module, function} | acc]},
-                 else: {node, acc}
+              call = {resolve(segments, aliases), function}
+              {node, if(flagged?(source_module, call, candidates), do: [call | acc], else: acc)}
 
             node, acc ->
               {node, acc}
@@ -137,6 +133,11 @@ defmodule Cadence.Platform.Architecture.ReadsWrites do
       {:error, _} ->
         []
     end
+  end
+
+  defp flagged?(source_module, {module, function}, candidates) do
+    MapSet.member?(candidates, module) and write_function?(function) and
+      not allowed?(source_module, module, function)
   end
 
   defp allowed?(source_module, module, function) do
