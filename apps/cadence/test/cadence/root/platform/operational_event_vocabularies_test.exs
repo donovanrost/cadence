@@ -12,9 +12,10 @@ defmodule Cadence.Platform.OperationalEvents.VocabulariesTest do
   alias Cadence.Platform.OperationalEvents.Contracts.Vocabulary
 
   test "every vocabulary implementation is listed in the config" do
+    # Every layer app: the vocabularies are spread over Data and the layers still in this app.
     implementations =
-      :cadence
-      |> Application.spec(:modules)
+      [:cadence_data, :cadence]
+      |> Enum.flat_map(&Application.spec(&1, :modules))
       |> Enum.filter(fn module ->
         Code.ensure_loaded?(module) and
           Vocabulary in Keyword.get(module.module_info(:attributes), :behaviour, [])

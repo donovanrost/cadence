@@ -12,7 +12,7 @@ defmodule Cadence.Data.Telemetry.Storage.ObservationEnvelopeObservableTripwireTe
   """
   use ExUnit.Case, async: true
 
-  @lib Path.expand("../../../../../../../lib", __DIR__)
+  @apps Path.expand("../../../../../../../..", __DIR__)
   @writes ~r/Storage\.persist_samples\(|ObservationEnvelope\.(from_sample|batch_from_samples)\(/
   @option ~r/\bobservable_id:/
 
@@ -24,13 +24,13 @@ defmodule Cadence.Data.Telemetry.Storage.ObservationEnvelopeObservableTripwireTe
 
   test "no envelope write path passes an observable_id option" do
     found =
-      Path.join(@lib, "**/*.ex")
+      Path.join(@apps, "*/lib/**/*.ex")
       |> Path.wildcard()
       |> Enum.filter(fn path ->
         source = File.read!(path)
         Regex.match?(@writes, source) and Regex.match?(@option, source)
       end)
-      |> Enum.map(&Path.relative_to(&1, @lib))
+      |> Enum.map(&(&1 |> String.split("/lib/", parts: 2) |> List.last()))
       |> Enum.sort()
 
     assert found == @reviewed |> Map.keys() |> Enum.sort(),
