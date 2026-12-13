@@ -311,3 +311,18 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 
 ## DEC-B1-5: Baseline accounting (B1)
 - B0 owned 366 entries after D1. 7 were fixed by commit 1 (`AsCode`/`DocumentStore`/`Engine -> Contracts`, `DocumentStore`/`CurrentVersions -> RuntimeInvalidation`, `Lifecycle`, `StatelessAuthoring -> Authors`) and pruned; the other 359 went stale when the rows re-homed (Management to B1, Reads and former `dashboards:data` to B3) and were pruned. None survived, so none needed re-tagging to B1 and none are left for B2 or B3. B3 and B2 own no baseline entry.
+
+## DEC-ORCH-13.1: SP splits into SP1 and SP2 (orchestrator, 2026-12-13)
+- SP1 (listener authorization) precedes C2 and Z1; SP2 (SCID routes push) precedes Z1. C4 -> SP1 is a hard edge (both touch `provider_delivery_credentials.ex`). `ProviderDeliveryCredentials` belongs in management; C4 does not touch `provider_delivery_listener_read.ex`.
+
+## DEC-ORCH-13.2: Listener authorization stays fail-closed (orchestrator, 2026-12-13)
+- A control outage longer than the 60 s lease drops live listener peers, as a database outage does today. The contract's moduledoc says so.
+
+## DEC-ORCH-13.3: SCID routes are pushed, no interim exception (orchestrator, 2026-12-13)
+- SP2 implements the push design.
+
+## DEC-ORCH-13.4: The `uplink_session_policy` inversion is sanctioned (orchestrator, 2026-12-13)
+- Under DEC-SP-4's rules (data-owned behaviour, data names only the behaviour, a config key holds a module only if the behaviour documents it). Z1 enforces them.
+
+## DEC-ORCH-13.5: Follow-ups (orchestrator, 2026-12-13)
+- Z1 checks raw-SQL string-table joins across layers; Z2 adds the exact-spec and lease rule to ADR-025 section 6; C2 seals `Data.ProviderAdapters`.

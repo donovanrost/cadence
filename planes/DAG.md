@@ -67,7 +67,7 @@ flowchart TD
   subgraph P2x[Single-layer moves]
     D1[D1 data: telemetry family]; D2[D2 data: ingress family]
     M1[M1 mgmt: catalog family]; M2[M2 mgmt: setup family]; R1[R1 reads merge]
-    SP{{SP exact runtime spec ◆}}
+    SP1[SP1 listener authorization]; SP2[SP2 SCID routes push]
   end
   subgraph P3x[Feature splits]
     C1[C1 commanding]; C2[C2 contacts]; C3[C3 contact planning]; C4[C4 ground networks]
@@ -89,11 +89,12 @@ flowchart TD
   PF1 --> EV; P1 --> L1; L1 --> L2a; PF1 --> L2a; L2a --> L2b & L2c & L2d
   RN --> MS1; EV --> MS1; L2b & L2c & L2d --> MS1
   MS1 --> D1 & D2 & M1 & M2 & R1
-  D1 & D2 & M1 & M2 --> SP
+  D1 & D2 & M1 & M2 --> SP1 & SP2
+  C4 --> SP1
   D1 & D2 & M1 & M2 & R1 --> C1 & C2 & C3 & C4 & C5 & C7
-  SP --> C2
+  SP1 --> C2
   R1 --> B0; L2d --> B0; B0 --> B1 & B2; D1 --> B2; B1 & B2 --> B3
-  C1 & C2 & C3 & C4 & C5 & C7 & B3 & SP --> Z1
+  C1 & C2 & C3 & C4 & C5 & C7 & B3 & SP1 & SP2 --> Z1
   Z1 --> Z2 & T1; Z2 & T1 --> MS2
   MS2 --> S0 --> DB --> AP --> AD --> AM --> AC --> AR --> AZ --> MS3 --> X1
 ```
@@ -247,11 +248,29 @@ branch.
   → reads (3), and others. A plane may not read Reads; it uses its own store or a plane public
   read.
 
-**SP ◆ Exact runtime spec** · L · deps: D1, D2, M1, M2
-- Design, then implement, how data stops reading management configuration (capabilities, comms,
-  catalog, data sources): control builds a spec carrying exactly what data needs, with
-  `Data.*.Contracts` types.
-- This is ADR-015 target "Phase 3", and the design is reviewed before implementation.
+**SP ◆ Exact runtime spec** · done as design; see `planes/nodes/SP-design.md` (approved, DEC-ORCH-13.1 to 13.5)
+- Survey result: data already runs from exact specs except two live reads: the listener credential
+  index (the one baselined edge) and the SCID routes pulled through `config :cadence, :scid_routes`.
+  Pattern: control derives a data-owned, identified, leased value and pushes it with a typed
+  request; data reports what it holds; control reconciles (design sections 2 to 4).
+
+**SP1 Listener authorization** · M-L · deps: D1, D2, M1, M2, C4 (hard: both touch
+`provider_delivery_credentials.ex`; start after C4 merges)
+- Scope: design sections 3 and 8. `Data.ProviderAdapters.Contracts.*`, a pure `Authorization`, the
+  spec field outside the hash, `update_listener_authorization/6` and `listener_authorizations/1`;
+  `Control.DeliveryListeners` (Eligibility, Reconciler, `runtime_spec` hook); `Management.Comms` top
+  module, the credential fact and `generations/5` at the credential owner; delete
+  `ProviderDeliveryListenerRead`. Removes the D2 baseline entry.
+- Tests (design section 5): data tests build the spec directly; control eligibility and reconciler
+  tests; `inbound_delivery_tls_test.exs` re-cut into data, control and integration files.
+- Must precede C2 (both edit `Control.Contacts.runtime_spec/2` and `start_realized_contact/1`).
+
+**SP2 SCID routes push** · M · deps: D1, D2, M1, M2
+- Scope: design section 4. `ScidRoutes` to `Data.Protocol.Contracts`, `ScidRoutesBasis` and
+  `UpdateScidRoutes`, the coordinator holds the basis, `ScidRoutesCache` reads it, `Control.ScidRoutes.Reconciler`,
+  `config :cadence, :scid_routes` deleted. No interim exception.
+- Tests: `scid_routes_cache_test` pushes a basis; control reconciler test; first-partition ordering.
+- Does not touch contacts; blocks only Z1.
 
 ### Feature splits (up to 3 in parallel; all depend on D1, D2, M1, M2, R1)
 
@@ -265,11 +284,12 @@ gets a top module plus `Contracts.*`. Existing facades for the feature in `manag
   - Encoder → data.
   - Delete `Management.Commanding` (3 delegates) and `Control.Commanding`'s `LegacyCommanding`
     alias.
-- **C2 Contacts** · L · also deps: SP
+- **C2 Contacts** · L · also deps: SP1
   - Profiles, paths, templates and bindings → management.
   - Reservations, scheduling and provider clients → control.
   - Downlink records and diagnostics → data.
   - Delete `Management.Contacts` (16 delegates) and the delegates in `Control.Contacts`.
+  - Seal `Data.ProviderAdapters` (DEC-ORCH-13.5).
 - **C3 Contact planning** · M
   - Requirements, plans, approvals, policies and repair links → management.
   - Planner, fleet automation, repairs and executions → control.
@@ -329,10 +349,13 @@ gets a top module plus `Contracts.*`. Existing facades for the feature in `manag
 
 ### Finish
 
-**Z1 ■ Strict checker** · M · deps: all C, B3, SP
+**Z1 ■ Strict checker** · M · deps: all C, B3, SP1, SP2
 - Delete the MAP fallback, the old context ledger and the empty baseline.
 - Assert zero unclassified modules and zero wrong-way edges.
 - Delete any `plane_boundary.ex` lists left over.
+- Add a check for raw-SQL string-table joins across layers (DEC-ORCH-13.5).
+- Enforce the inversion rules of DEC-SP-4: a data-owned behaviour, the data call site names only the
+  behaviour, a config key may hold a module only if the behaviour documents it (DEC-ORCH-13.4).
 
 **T1 Per-layer suites and boot isolation** · M · deps: Z1
 - ADR-015 §14 for the new layers.
@@ -352,6 +375,7 @@ gets a top module plus `Contracts.*`. Existing facades for the feature in `manag
   ADR-025, or mark it superseded), the CLAUDE.md architecture reference, how-tos naming moved
   modules.
 - ADR-025 → Accepted for stage 1.
+- ADR-025 §6: add the exact-spec and lease rule (leased, identified, pushed values; DEC-ORCH-13.5).
 - ADR-025 §1: reword "the dashboard telemetry query engine" (Data) to the telemetry series query
   (`Data.TelemetryQuery`); the dashboard engine and sources are Reads (DEC-ORCH-12).
 
