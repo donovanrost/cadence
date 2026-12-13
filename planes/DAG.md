@@ -349,7 +349,22 @@ gets a top module plus `Contracts.*`. Existing facades for the feature in `manag
 
 ### Finish
 
-**Z1 ■ Strict checker** · M · deps: all C, B3, SP1, SP2
+**Z1 ◆ Strict checker and sealing plan** · M (design) · deps: all C, B3, SP1, SP2, BF-1
+- Redefined 2026-12-13 (DEC-ORCH-16). With every C node merged and the wrong-way baseline empty, 776
+  cross-layer references still reach feature internals. The design measures them per feature and
+  splits the remaining work into nodes: Z1a (the strict checker items below) and one or more seal
+  nodes (Z1-S*), each owning a set of features.
+- Inputs the nodes deferred here:
+  - sealing `Control.Commanding`, `Control.Contacts` and `Management.ContactPlanning` (DEC-C1-5,
+    DEC-C2-*, DEC-C3-4, DEC-C5-3);
+  - a shared attention-source behaviour, so `ActivationExecution` and `UplinkReadiness` can seal
+    (DEC-C5);
+  - tenancy `Contracts` (DEC-PF2);
+  - the config-key inversions (`:configuration_generation`, DEC-C5-4; DEC-SP-4 rules);
+  - composition references from planes (DEC-ORCH-9);
+  - `Reads.DataSources` and `Management.Dashboards.Documents` delegate leftovers;
+  - the `Reads.Supervisor` compatibility options.
+- The strict-checker items (Z1a):
 - Delete the MAP fallback, the old context ledger and the empty baseline.
 - Assert zero unclassified modules and zero wrong-way edges.
 - Delete any `plane_boundary.ex` lists left over.
@@ -357,7 +372,7 @@ gets a top module plus `Contracts.*`. Existing facades for the feature in `manag
 - Enforce the inversion rules of DEC-SP-4: a data-owned behaviour, the data call site names only the
   behaviour, a config key may hold a module only if the behaviour documents it (DEC-ORCH-13.4).
 
-**T1 Per-layer suites and boot isolation** · M · deps: Z1
+**T1 Per-layer suites and boot isolation** · M · deps: all C, BF-1 (DEC-ORCH-16)
 - ADR-015 §14 for the new layers.
   - Give each layer a `mix` alias that runs only its tests: `test.platform`, `test.management`,
     `test.control`, `test.data`, `test.reads`. Tests move with their modules, so `test/cadence/<layer>/` is
@@ -370,7 +385,7 @@ gets a top module plus `Contracts.*`. Existing facades for the feature in `manag
   unasked.
 - Moves before T1 keep the existing suites green; T1 only re-cuts them.
 
-**Z2 Docs** · M · deps: Z1
+**Z2 Docs** · M · deps: all C, BF-1 (DEC-ORCH-16); final touch-up after the Z1 nodes
 - Developer architecture guide, context dependency policy, the plane target doc (rewrite it to
   ADR-025, or mark it superseded), the CLAUDE.md architecture reference, how-tos naming moved
   modules.
