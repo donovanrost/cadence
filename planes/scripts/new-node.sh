@@ -29,12 +29,14 @@ src=$(cd "$(dirname "$0")/../.." && pwd -P)
 lower=$(printf '%s' "$id" | tr '[:upper:]' '[:lower:]')
 dest=$HOME/.herdr/worktrees/cadence/planes-$lower
 branch=planes/$id
-projects=(. apps/cadence apps/cadence_simulator apps/cadence_web packages/cadence_catalog
-  packages/ccsds packages/sgp4 packages/xtce)
+projects=(. apps/cadence apps/cadence_simulator apps/cadence_web)
+# Every package, including the ones the plane split adds (L2a-L2d), read from the new branch below.
+packages_of() { (cd "$1" && ls -d packages/*/ | sed 's:/$::'); }
 
 git -C "$src" worktree add -b "$branch" "$dest" planes/integration >&2
 cd "$dest"
 mise trust >&2
+projects+=($(packages_of "$dest"))
 
 for project in "${projects[@]}"; do
   [ -f "$dest/$project/mix.exs" ] || continue
