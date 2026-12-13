@@ -7,7 +7,7 @@ defmodule Cadence.Reads.Administration.ConsoleServiceIdentities do
   """
 
   alias Cadence.Platform.Administration.{Access, PlatformNames}
-  alias Cadence.Platform.Auth
+  alias Cadence.Reads.PlatformDirectory
 
   @cap 500
   @capabilities [
@@ -22,7 +22,7 @@ defmodule Cadence.Reads.Administration.ConsoleServiceIdentities do
        %{
          service_identities:
            params["organization_id"]
-           |> Auth.list_service_identity_views(@cap)
+           |> PlatformDirectory.service_identities(@cap)
            |> present(scope),
          capabilities: @capabilities
        }}
@@ -36,7 +36,7 @@ defmodule Cadence.Reads.Administration.ConsoleServiceIdentities do
   @spec row(term(), binary(), binary()) :: map() | nil | {:error, term()}
   def row(scope, organization_id, id) do
     with {:ok, _admin} <- Access.authorize(scope) do
-      case Auth.fetch_service_identity_view(organization_id, id) do
+      case PlatformDirectory.service_identity(organization_id, id) do
         nil -> nil
         found -> hd(present([found], scope))
       end

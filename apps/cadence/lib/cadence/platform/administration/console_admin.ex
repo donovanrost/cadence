@@ -15,8 +15,7 @@ defmodule Cadence.Platform.Administration.ConsoleAdmin do
     ServiceIdentityAdministration
   }
 
-  alias Cadence.Reads.Administration.{ConsoleOrganizations, ConsoleServiceIdentities}
-
+  alias Cadence.Platform.Auth
   alias Cadence.Platform.Organizations
 
   @doc """
@@ -113,13 +112,13 @@ defmodule Cadence.Platform.Administration.ConsoleAdmin do
   def revoke_service_identity(scope, organization_id, id) do
     with {:ok, admin} <- Access.authorize(scope),
          # The name is read before the revoke: a revoked identity is no longer listed.
-         row = ConsoleServiceIdentities.row(scope, organization_id, id),
+         names = Auth.service_identity_names(organization_id, [id]),
          :ok <- ServiceIdentityAdministration.revoke(scope, organization_id, id) do
       record(
         admin,
         "service_identity_revoked",
         organization_id,
-        {"service_identity", id, row && row.name}
+        {"service_identity", id, names[id]}
       )
 
       {:ok, %{id: id, state: "revoked"}}
@@ -140,7 +139,7 @@ defmodule Cadence.Platform.Administration.ConsoleAdmin do
     case OrganizationCreation.create(scope, %{"display_name" => name, "slug" => slug}) do
       {:invalid, %{"slug" => message}} ->
         {:invalid,
-         %{"slug" => message, "suggestion" => ConsoleOrganizations.suggestion(String.trim(slug))}}
+         %{"slug" => message, "suggestion" => OrganizationCreation.suggestion(String.trim(slug))}}
 
       other ->
         other

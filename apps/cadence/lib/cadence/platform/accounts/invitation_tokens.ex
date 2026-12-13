@@ -12,7 +12,7 @@ defmodule Cadence.Platform.Accounts.InvitationTokens do
   import Ecto.Query
 
   alias Cadence.Platform.Accounts.{OrganizationInvitationRow, Token, UserRow}
-  alias Cadence.Platform.Organizations.OrganizationRow
+  alias Cadence.Platform.Organizations
   alias Cadence.Platform.Repo
 
   @type view :: %{
@@ -31,22 +31,38 @@ defmodule Cadence.Platform.Accounts.InvitationTokens do
   def inspect_token(token) when is_binary(token) and byte_size(token) in 1..512 do
     OrganizationInvitationRow
     |> where([i], i.token_digest == ^Token.digest(token))
-    |> join(:inner, [i], o in OrganizationRow, on: o.organization_id == i.organization_id)
     |> join(:left, [i], inviter in UserRow, on: inviter.user_id == i.invited_by_user_id)
-    |> select([i, o, inviter], %{
+    |> select([i, inviter], %{
       row: i,
-      organization: %{id: o.organization_id, slug: o.slug, name: o.display_name},
       inviter_id: inviter.user_id,
       inviter_name: coalesce(inviter.display_name, inviter.email)
     })
     |> Repo.one()
     |> case do
       nil -> {:error, :not_found}
-      found -> {:ok, view(found)}
+      found -> with_organization(found)
     end
   end
 
   def inspect_token(_token), do: {:error, :not_found}
+
+  # One keyed lookup of the invitation's organization (a token inspection, not a listing).
+  defp with_organization(%{row: row} = found) do
+    case Organizations.fetch_organization(row.organization_id) do
+      {:ok, o} ->
+        {:ok,
+         view(
+           Map.put(found, :organization, %{
+             id: o.organization_id,
+             slug: o.slug,
+             name: o.display_name
+           })
+         )}
+
+      {:error, _reason} ->
+        {:error, :not_found}
+    end
+  end
 
   defp view(%{row: row} = found) do
     %{

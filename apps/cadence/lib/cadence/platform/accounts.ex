@@ -10,7 +10,6 @@ defmodule Cadence.Platform.Accounts do
 
   alias Cadence.Platform.Accounts.EnvironmentAdminPolicy
   alias Cadence.Platform.Notifications
-  alias Cadence.Platform.Organizations.Organization
   alias Ecto.Changeset
 
   alias Cadence.Platform.Accounts.{
@@ -26,7 +25,6 @@ defmodule Cadence.Platform.Accounts do
 
   alias Cadence.Platform.Notifications.Notification
   alias Cadence.Platform.Organizations
-  alias Cadence.Platform.Organizations.OrganizationRow
   alias Cadence.Platform.Repo
 
   @default_invitation_ttl_seconds 604_800
@@ -122,33 +120,6 @@ defmodule Cadence.Platform.Accounts do
           nil -> {:ok, nil}
         end
     end
-  end
-
-  @spec list_user_memberships(binary()) :: [
-          %{
-            membership: OrganizationMembership.t(),
-            organization: Organization.t()
-          }
-        ]
-  def list_user_memberships(user_id) when is_binary(user_id) do
-    OrganizationMembershipRow
-    |> where(
-      [membership_row],
-      membership_row.user_id == ^user_id and
-        membership_row.lifecycle_state == ^Atom.to_string(:active)
-    )
-    |> join(:inner, [membership_row], organization_row in OrganizationRow,
-      on: membership_row.organization_id == organization_row.organization_id
-    )
-    |> order_by([_membership_row, organization_row], asc: organization_row.display_name)
-    |> select([membership_row, organization_row], {membership_row, organization_row})
-    |> Repo.all()
-    |> Enum.map(fn {membership_row, organization_row} ->
-      %{
-        membership: OrganizationMembershipRow.to_domain(membership_row),
-        organization: OrganizationRow.to_domain(organization_row)
-      }
-    end)
   end
 
   @spec fetch_user_membership(binary(), binary()) ::
@@ -662,9 +633,6 @@ defmodule Cadence.Platform.Accounts do
     do: validate_email_match(user, invitation) == :ok
 
   defdelegate decline_invitation_as_user(user_id, invitation_id),
-    to: Cadence.Platform.Accounts.InvitationResponses
-
-  defdelegate list_pending_invitations_for_user(user_id),
     to: Cadence.Platform.Accounts.InvitationResponses
 
   @doc "What an emailed invitation token refers to, in any state (console L5)."

@@ -6,6 +6,7 @@ defmodule Cadence.Platform.Administration.OrganizationInvitationsTest do
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Organizations.Organization
+  alias Cadence.Reads.UserMemberships
   alias Cadence.Test.AdministrationInvitationDeliveryProbe
 
   setup do
@@ -51,7 +52,7 @@ defmodule Cadence.Platform.Administration.OrganizationInvitationsTest do
     assert receipt["role"] == "organization_admin"
     assert receipt["grant_platform_admin"] == true
     assert_receive {:invitation_mail_attempt, _, _, true}
-    assert Accounts.list_user_memberships(c.recipient.user_id) == []
+    assert UserMemberships.for_user(c.recipient.user_id) == []
     assert {:ok, before} = Accounts.fetch_user(c.recipient.user_id)
     refute Scope.platform_admin_eligible?(Scope.new(%{user: before}))
     assert {:ok, _} = Accounts.accept_invitation_as_user(c.recipient.user_id, receipt["id"])

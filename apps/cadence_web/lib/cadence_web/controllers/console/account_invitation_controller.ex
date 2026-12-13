@@ -12,6 +12,7 @@ defmodule CadenceWeb.Console.AccountInvitationController do
 
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Organizations
+  alias Cadence.Reads.PendingInvitations
   alias CadenceWeb.Console.{ConfigJSON, Problem}
 
   def index(conn, _params) do
@@ -19,7 +20,7 @@ defmodule CadenceWeb.Console.AccountInvitationController do
       conn
       |> user()
       |> Map.fetch!(:user_id)
-      |> Accounts.list_pending_invitations_for_user()
+      |> PendingInvitations.for_user()
       |> Enum.map(&row/1)
 
     json(conn, %{data: ConfigJSON.encode(%{invitations: invitations})})

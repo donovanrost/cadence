@@ -22,6 +22,18 @@ defmodule Cadence.Platform.Administration.OrganizationCreation do
     end
   end
 
+  @doc "A free variant of `slug` to suggest when it is taken (`slug-2` .. `slug-50`), or nil."
+  @spec suggestion(binary()) :: binary() | nil
+  def suggestion(slug) do
+    Enum.find_value(2..50, fn n ->
+      candidate = "#{slug}-#{n}"
+      if slug_free?(candidate), do: candidate
+    end)
+  end
+
+  defp slug_free?(slug),
+    do: Organizations.fetch_organization_by_slug(slug) == {:error, :organization_not_found}
+
   def validate(%{"display_name" => name, "slug" => slug} = params)
       when map_size(params) == 2 and is_binary(name) and is_binary(slug) do
     name = String.trim(name)

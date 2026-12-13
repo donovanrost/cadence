@@ -11,12 +11,13 @@ defmodule Cadence.Platform.Administration.PlatformNamesTest do
   alias Cadence.Platform.Accounts.{
     OrganizationMembership,
     OrganizationMembershipRow,
-    PlatformDirectory,
     User,
     UserRow
   }
 
   alias Cadence.Platform.Administration.{PlatformEvents, PlatformNames}
+
+  alias Cadence.Reads.PlatformDirectory
 
   alias Cadence.Reads.Administration.{
     ConsoleOrganizations,

@@ -14,6 +14,7 @@ defmodule CadenceWeb.Console.SessionController do
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Notifications
   alias Cadence.Platform.Organizations
+  alias Cadence.Reads.UserMemberships
   alias CadenceWeb.AdminMode
   alias CadenceWeb.Console.Access
   alias CadenceWeb.Console.Capabilities
@@ -151,7 +152,7 @@ defmodule CadenceWeb.Console.SessionController do
   # organization with the same Scope rules the server enforces there.
   defp organizations(%Scope{user: user} = scope) do
     memberships =
-      Enum.map(Accounts.list_user_memberships(user.user_id), fn entry ->
+      Enum.map(UserMemberships.for_user(user.user_id), fn entry ->
         {entry.organization, entry.membership}
       end)
 

@@ -14,7 +14,7 @@ defmodule Cadence.Reads.Administration.PlatformAudit do
   """
 
   alias Cadence.Platform.Administration.{Access, PlatformEvents, PlatformNames}
-  alias Cadence.Platform.Organizations
+  alias Cadence.Reads.PlatformDirectory
 
   @page 100
 
@@ -126,6 +126,6 @@ defmodule Cadence.Reads.Administration.PlatformAudit do
     |> Enum.map(& &1.organization_id)
     |> Enum.reject(&is_nil/1)
     |> Enum.uniq()
-    |> Organizations.display_names()
+    |> PlatformDirectory.organization_names()
   end
 end

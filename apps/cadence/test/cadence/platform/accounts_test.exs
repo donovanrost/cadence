@@ -4,6 +4,7 @@ defmodule Cadence.Platform.AccountsTest do
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Organizations
+  alias Cadence.Reads.UserMemberships
 
   alias Cadence.Platform.Accounts.{
     EnvironmentAdminPolicy,
@@ -112,7 +113,7 @@ defmodule Cadence.Platform.AccountsTest do
     end
   end
 
-  describe "list_user_memberships/1" do
+  describe "UserMemberships.for_user/1" do
     test "returns active memberships with organizations, ordered by organization display_name" do
       user = persist_user!()
       org_b = persist_organization!(display_name: "Beta Space")
@@ -120,7 +121,7 @@ defmodule Cadence.Platform.AccountsTest do
       grant_membership!(user, org_a)
       grant_membership!(user, org_b)
 
-      result = Accounts.list_user_memberships(user.user_id)
+      result = UserMemberships.for_user(user.user_id)
 
       assert [
                %{membership: m1, organization: %{display_name: "Alpha Space"}},
@@ -140,14 +141,14 @@ defmodule Cadence.Platform.AccountsTest do
       grant_membership!(user, org_active)
       grant_membership!(user, org_revoked, lifecycle_state: :revoked)
 
-      result = Accounts.list_user_memberships(user.user_id)
+      result = UserMemberships.for_user(user.user_id)
 
       assert [%{organization: %{display_name: "Active Co"}}] = result
     end
 
     test "returns empty list for a user with no memberships" do
       user = persist_user!()
-      assert Accounts.list_user_memberships(user.user_id) == []
+      assert UserMemberships.for_user(user.user_id) == []
     end
   end
 

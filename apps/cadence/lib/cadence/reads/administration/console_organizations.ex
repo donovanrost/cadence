@@ -4,14 +4,18 @@ defmodule Cadence.Reads.Administration.ConsoleOrganizations do
   only (`Access`). The list is 50 per page by slug, searchable by name or slug, with member and
   mission counts, when it was created and (once recorded) by whom. One organization adds its
   members, pending invitations and missions (up to 500 each). Queries:
-  `Accounts.PlatformDirectory`. People are named by display name only, never the email
+  `Reads.PlatformDirectory`. People are named by display name only, never the email
   (`PlatformNames`, #470).
   """
 
-  alias Cadence.Platform.Accounts.PlatformDirectory
-  alias Cadence.Platform.Administration.{Access, PlatformEvents, PlatformNames}
-  alias Cadence.Platform.Missions
-  alias Cadence.Platform.Organizations
+  alias Cadence.Platform.Administration.{
+    Access,
+    OrganizationCreation,
+    PlatformEvents,
+    PlatformNames
+  }
+
+  alias Cadence.Reads.PlatformDirectory
 
   @page 50
   @detail_cap 500
@@ -21,12 +25,12 @@ defmodule Cadence.Reads.Administration.ConsoleOrganizations do
     with {:ok, _admin} <- Access.authorize(scope) do
       {page, more} =
         params["q"]
-        |> Organizations.search(params["after"], @page + 1)
+        |> PlatformDirectory.organizations(params["after"], @page + 1)
         |> Enum.split(@page)
 
       ids = Enum.map(page, & &1.id)
       members = PlatformDirectory.member_counts(ids)
-      missions = Missions.counts_by_organization(ids)
+      missions = PlatformDirectory.mission_counts(ids)
       creators = PlatformEvents.creators(ids)
       {:ok, names} = PlatformNames.display_names(scope, Map.values(creators))
 
@@ -50,13 +54,13 @@ defmodule Cadence.Reads.Administration.ConsoleOrganizations do
   @spec show(term(), binary()) :: {:ok, map()} | {:error, term()}
   def show(scope, organization_id) do
     with {:ok, _admin} <- Access.authorize(scope),
-         %{} = org <- Organizations.fetch_listing(organization_id) do
+         %{} = org <- PlatformDirectory.organization(organization_id) do
       {:ok,
        %{
          organization: org,
          members: PlatformDirectory.members(organization_id, @detail_cap),
          invitations: invitations(organization_id),
-         missions: Missions.listing(organization_id, @detail_cap)
+         missions: PlatformDirectory.missions(organization_id, @detail_cap)
        }}
     else
       nil -> {:error, :organization_not_found}
@@ -65,31 +69,23 @@ defmodule Cadence.Reads.Administration.ConsoleOrganizations do
   end
 
   @doc "Every mission with its organization (AD4)."
-  def missions(limit), do: Missions.listing_with_organizations(limit)
+  def missions(limit), do: PlatformDirectory.all_missions(limit)
 
   @doc "Whether a slug is free; when it isn't, a free variant to suggest."
   @spec slug(term(), binary()) :: {:ok, map()} | {:error, term()}
   def slug(scope, slug) do
     with {:ok, _admin} <- Access.authorize(scope) do
       slug = String.trim(slug)
-      available = not Organizations.slug_taken?(slug)
+      available = not PlatformDirectory.slug_taken?(slug)
 
       {:ok,
        %{
          slug: slug,
          available: available,
-         suggestion: if(available, do: nil, else: suggestion(slug))
+         suggestion: if(available, do: nil, else: OrganizationCreation.suggestion(slug))
        }}
     end
   end
-
-  @doc false
-  def suggestion(slug),
-    do:
-      Enum.find_value(2..50, fn n ->
-        candidate = "#{slug}-#{n}"
-        if Organizations.slug_taken?(candidate), do: nil, else: candidate
-      end)
 
   defp invitations(organization_id) do
     now = DateTime.utc_now()
