@@ -551,3 +551,22 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 ## DEC-ORCH-16: Z1 becomes a design node; Z2 and T1 start before it (orchestrator, 2026-12-13)
 - After C5 the wrong-way baseline is empty, but 776 unsealed cross-layer edges remain. Sealing every feature (DEC-ORCH-5.1) is larger than one node. Z1 is now a ◆ design that measures the unsealed edges per feature and plans Z1a (strict checker) plus seal nodes.
 - Every layer and feature already has its final name, so Z2 (docs) and T1 (per-layer suites) run alongside Z1's design. Z2 gets a short touch-up after the seal nodes.
+
+## DEC-ORCH-17.1: Reads gets no internal-function exemption (orchestrator, 2026-12-13)
+- Z1 design approved. A `<Feature>.Queries.*` surface needs the orchestrator's approval case by case; a seal node that wants one stops and asks, and it is logged as an ADR-025 section 4 amendment.
+
+## DEC-ORCH-17.2: Reads features are never sealed; `DashboardBoundary` is dropped (orchestrator, 2026-12-13)
+
+## DEC-ORCH-17.3: Platform is sealed (orchestrator, 2026-12-13)
+- Z1-S1 seals it with the one-module features as designed: stage 2 extracts `cadence_platform`, which needs a stable surface.
+
+## DEC-ORCH-17.4: `Platform.Policy` is a one-module feature (orchestrator, 2026-12-13)
+
+## DEC-ORCH-17.5: ContactPlanning direction is a working hypothesis (orchestrator, 2026-12-13)
+- Run lifecycle to control, one `PlanningBasis`. S5 delivers `Z1-S5-design.md` and stops for review. Approval and grant authorization must not change.
+
+## DEC-ORCH-17.6: Extension registries go through a Platform port (orchestrator, 2026-12-13)
+- `Platform.ExtensionPorts` with config key `:extension_ports`, implemented by composition (Z1c). The laundering accepted in DEC-ORCH-9 ends.
+
+## DEC-ORCH-17.7: Seal nodes wait for Z1a (orchestrator, 2026-12-13)
+- They use the inverted `planes/unsealed_features.txt`; each deletes its own lines. Z2b follows Z1z and T1 (touch-up list in `planes/nodes/Z2.md`); MS2 depends on Z1z, Z2b and T1.
