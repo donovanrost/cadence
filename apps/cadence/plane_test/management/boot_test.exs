@@ -13,7 +13,9 @@ defmodule Cadence.Management.BootTest do
   alias Cadence.TestSupport.NotRunning
 
   setup_all do
-    for app <- Application.spec(:cadence, :applications) -- [:cadence, :cadence_platform] do
+    for app <-
+          Application.spec(:cadence, :applications) --
+            [:cadence, :cadence_platform, :cadence_data] do
       {:ok, _started} = Application.ensure_all_started(app)
     end
 
@@ -27,6 +29,11 @@ defmodule Cadence.Management.BootTest do
     assert is_pid(Process.whereis(Cadence.Platform.Supervisor))
 
     # Management starts nothing of its own (DEC-ORCH-25.5): the throttle and the cache are Platform's.
-    NotRunning.assert_not_running(["Cadence.Data.Runtime.Supervisor", "Cadence.Control.Supervisor", "Cadence.Reads.Supervisor", "Cadence.Reads.Dashboards.Supervisor"])
+    NotRunning.assert_not_running([
+      "Cadence.Data.Runtime.Supervisor",
+      "Cadence.Control.Supervisor",
+      "Cadence.Reads.Supervisor",
+      "Cadence.Reads.Dashboards.Supervisor"
+    ])
   end
 end

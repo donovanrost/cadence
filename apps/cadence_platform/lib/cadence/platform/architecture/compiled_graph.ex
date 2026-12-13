@@ -14,6 +14,7 @@ defmodule Cadence.Platform.Architecture.CompiledGraph do
   # the root and the edge. Each extraction node adds its app.
   @projects [
     {:cadence_platform, "apps/cadence_platform"},
+    {:cadence_data, "apps/cadence_data"},
     {:cadence, "apps/cadence"},
     {:cadence_web, "apps/cadence_web"}
   ]

@@ -37,16 +37,16 @@ defmodule Cadence.Control.Contacts.ContactSettlementTest do
   setup do
     # The test env's telemetry writer is OutageTelemetryWriter (config/test.exs): the runtime
     # takes its storage policy at boot.
-    projector = Application.get_env(:cadence, :ingress_persistence_projector)
+    projector = Application.get_env(:cadence_data, :ingress_persistence_projector)
     settlement = Application.get_env(:cadence, :contact_settlement)
 
-    Application.put_env(:cadence, :ingress_persistence_projector, retry_max_ms: 200)
+    Application.put_env(:cadence_data, :ingress_persistence_projector, retry_max_ms: 200)
     OutageTelemetryWriter.outage(false)
 
     on_exit(fn ->
       OutageTelemetryWriter.outage(false)
-      restore(:ingress_persistence_projector, projector)
-      restore(:contact_settlement, settlement)
+      restore(:cadence_data, :ingress_persistence_projector, projector)
+      restore(:cadence, :contact_settlement, settlement)
     end)
 
     fixture!()
@@ -667,8 +667,8 @@ defmodule Cadence.Control.Contacts.ContactSettlementTest do
     |> Repo.aggregate(:count, :sample_id)
   end
 
-  defp restore(key, nil), do: Application.delete_env(:cadence, key)
-  defp restore(key, value), do: Application.put_env(:cadence, key, value)
+  defp restore(app, key, nil), do: Application.delete_env(app, key)
+  defp restore(app, key, value), do: Application.put_env(app, key, value)
 
   defp await_replay!(mission_id) do
     name = ProcessNamespace.via(ProcessNamespace.default(), {:contact_replay, mission_id})

@@ -117,9 +117,9 @@ jobs:
               - "scripts/ci/{source_index,tune_postgres}.sh"
               - "mise.toml"
               - "mix.{exs,lock}"
-              - "apps/{cadence_platform,cadence,cadence_web,cadence_simulator}/mix.{exs,lock}"
+              - "apps/{cadence_platform,cadence_data,cadence,cadence_web,cadence_simulator}/mix.{exs,lock}"
               - "config/{config,dev,runtime,test_partition}.exs"
-              - "apps/{cadence_platform,cadence,cadence_web,cadence_simulator}/config/{config,dev,runtime}.exs"
+              - "apps/{cadence_platform,cadence_data,cadence,cadence_web,cadence_simulator}/config/{config,dev,runtime}.exs"
               - "dev/reflect_orbital_simulator.exs"
               - "dev/reflect_orbital/{fixture,configuration,activation,live_contacts}.exs"
               - "dev/seed/**"
@@ -333,9 +333,14 @@ jobs:
         with:
           node: "false"
       # The Platform app's own suite, on its own database (cadence_test_platform_<partition>): no
-      # higher layer's schema exists there. The layers still in apps/cadence follow.
+      # higher layer's schema exists there. Data follows, then the layers still in apps/cadence.
       - name: Platform app, mix test --partitions 2
         working-directory: apps/cadence_platform
+        run: mix test --partitions 2 --slowest-modules 10
+      # The Data app's own suite, on cadence_test_data_<partition> (Platform and Data schemas only).
+      # Its few no-start tests run in the "Plane tests" step (mix test.planes).
+      - name: Data app, mix test --partitions 2
+        working-directory: apps/cadence_data
         run: mix test --partitions 2 --slowest-modules 10
       - name: mix test --partitions 2
         working-directory: apps/cadence

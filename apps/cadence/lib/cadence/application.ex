@@ -37,25 +37,18 @@ defmodule Cadence.Application do
 
     children =
       [
-        # Node-wide, and after the repo: it writes pending watermarks when it stops (#690).
-        Cadence.Data.Telemetry.Storage.WatermarkCoalescer,
         # The reads' cache of the history store's receipts (Fleet, a spacecraft's points).
         Cadence.Reads.DurableReceiptCache,
         # The reads' one per-revision cache of what the compiled plans yield: the monitoring plan,
         # what it monitors, the derived points (#1228).
         Cadence.Reads.RevisionPlans,
         Cadence.Reads.PointParameters,
-        # Before the runtime: journal consumers subscribe to partitions' snapshot notices.
-        Cadence.Data.Runtime.SemanticSnapshotNotifier,
-        Cadence.Data.ProviderAdapters.TCPSocket.ConnectionStateSupervisor,
-        {Cadence.Data.Runtime.Supervisor, composition: composition.data},
         {Cadence.Control.Supervisor, control_supervisor_opts},
         {Cadence.Reads.Supervisor, composition: composition.reads},
         {Cadence.Reads.Dashboards.Supervisor, composition: composition.reads}
       ] ++
         background_job_children() ++
         retention_children() ++
-        questdb_retention_children() ++
         pass_prediction_children() ++
         ephemeris_upload_children() ++
         [{Drain, callback: fn -> drain_runtime(composition) end}]
@@ -134,38 +127,17 @@ defmodule Cadence.Application do
       else: []
   end
 
-  # Retention for the tables nothing else cleans (#694): one chunked sweeper per rule.
+  # Retention for Platform's own tables (#694): one chunked sweeper per rule. Data's rules start
+  # with Data (`Cadence.Data.Supervisor`); what Data decides and Platform follows is passed in.
   defp retention_children do
     Retention.children(
       [
         Cadence.Platform.Jobs.Retention,
-        Cadence.Data.Runtime.PartitionStreamKeys.Retention,
-        Cadence.Data.IngressArchive.Retention,
-        Cadence.Data.Telemetry.Storage.ObservationIdentityStates.Retention,
-        Cadence.Data.SourceWatermarks.Retention,
-        Cadence.Data.Protocol.RecordArchive.FileSystem.Retention,
-        Cadence.Data.Protocol.RecordArchive.Quarantine.Retention,
-        Cadence.Data.Protocol.RecordArchive.AnomalyRetention,
         Cadence.Platform.OperationalEvents.Retention
       ],
       Retention.settings(),
-      # What Platform's rules need from Data's settings: Platform never reads them itself.
       DataRetention.platform_settings()
     )
-  end
-
-  # Retention for the QuestDB observation table (#693): only when that table is the store.
-  defp questdb_retention_children do
-    enabled? =
-      :cadence
-      |> Application.get_env(:telemetry_observation_retention, [])
-      |> Keyword.get(:enabled?, false)
-
-    writer = :cadence |> Application.get_env(:telemetry_storage, []) |> Keyword.get(:writer)
-
-    if enabled? and writer == Cadence.Data.Telemetry.Storage.Writers.QuestDB,
-      do: [Cadence.Data.Telemetry.Storage.QuestDB.RetentionJob],
-      else: []
   end
 
   defp background_job_children do

@@ -146,7 +146,7 @@ defmodule Cadence.Control.Composition do
     [
       uplink_session_policy:
         Application.get_env(
-          :cadence,
+          :cadence_data,
           :uplink_session_policy,
           Cadence.Data.Runtime.Contracts.SessionQualification
         ),

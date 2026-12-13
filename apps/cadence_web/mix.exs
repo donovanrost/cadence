@@ -41,6 +41,7 @@ defmodule CadenceWeb.MixProject do
     [
       {:bandit, "~> 1.5"},
       {:cadence, path: "../cadence", env: Mix.env()},
+      {:cadence_data, path: "../cadence_data", env: Mix.env()},
       {:cadence_platform, path: "../cadence_platform", env: Mix.env()},
       {:cadence_boundary, path: "../../packages/cadence_boundary"},
       {:cadence_capabilities, path: "../../packages/cadence_capabilities"},

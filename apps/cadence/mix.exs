@@ -25,9 +25,7 @@ defmodule Cadence.MixProject do
   # Run "mix help compile.app" to learn about applications.
   def application do
     [
-      # :os_mon for disksup only (the ingress journal's disk, ux U66); config.exs starts nothing
-      # else of it and keeps its own disk alarms quiet.
-      extra_applications: [:logger, :os_mon, :ssl],
+      extra_applications: [:logger, :ssl],
       mod: {Cadence.Application, []}
     ]
   end
@@ -50,6 +48,7 @@ defmodule Cadence.MixProject do
       # override: the libraries depend on it too, and a dependency's own Mix.env() is :prod.
       {:cadence_catalog, path: "../../packages/cadence_catalog", env: Mix.env(), override: true},
       {:cadence_flight_types, path: "../../packages/cadence_flight_types"},
+      {:cadence_data, path: "../cadence_data", env: Mix.env()},
       {:cadence_platform, path: "../cadence_platform", env: Mix.env()},
       {:cadence_semantics, path: "../../packages/cadence_semantics"},
       {:ccsds, path: "../../packages/ccsds"},

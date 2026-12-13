@@ -36,13 +36,13 @@ defmodule Cadence.Integration.RootCompositionTest do
 
   test "each layer declares its job handlers under its own key and the root merges them" do
     layers = [
-      :management_job_handlers,
-      :data_job_handlers,
-      :control_job_handlers,
-      :reads_job_handlers
+      {:cadence, :management_job_handlers},
+      {:cadence_data, :job_handlers},
+      {:cadence, :control_job_handlers},
+      {:cadence, :reads_job_handlers}
     ]
 
-    declared = Enum.map(layers, &Application.fetch_env!(:cadence, &1))
+    declared = Enum.map(layers, fn {app, key} -> Application.fetch_env!(app, key) end)
 
     assert Enum.all?(declared, &(map_size(&1) > 0))
     assert RootComposition.job_handlers() == Enum.reduce(declared, %{}, &Map.merge(&2, &1))

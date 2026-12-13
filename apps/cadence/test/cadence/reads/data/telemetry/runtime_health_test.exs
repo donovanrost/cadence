@@ -245,7 +245,7 @@ defmodule Cadence.Data.Telemetry.RuntimeHealthTest do
   test "collector stays process-local and does not depend on Repo writes" do
     source =
       __DIR__
-      |> Path.join("../../../../../lib/cadence/data/telemetry/runtime_health.ex")
+      |> Path.join("../../../../../../cadence_data/lib/cadence/data/telemetry/runtime_health.ex")
       |> Path.expand()
       |> File.read!()
 

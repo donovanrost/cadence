@@ -1,0 +1,21 @@
+# AD key table (DEC-ORCH-25.2): the application-env keys the Data layer owns. Each moves from
+# `config :cadence` to `config :cadence_data`. The owner is the lowest layer that reads the key
+# (S0 design 2.4). `data_job_handlers` becomes `config :cadence_data, :job_handlers` by hand
+# (DEC-CP-4), and `config :os_mon` is a library key that moves with the app, not renamed.
+# key	why
+ingress_archive	Data.IngressArchive, Control contact reclaim
+ingress_archive_consumer	Data.Runtime.IngressArchiveConsumer
+ingress_journal	Data.IngressJournal (Control.Contacts.JournalReclaim reads it from below)
+ingress_persistence_projector	Data.Runtime.IngressPersistenceProjector
+protocol_record_archive	Data.Protocol.RecordArchive
+relay_handoff	Data.Runtime.RelayHandoff
+runtime_cluster	Data.Composition
+telemetry_current_value_store	Data.Telemetry.CurrentValueStore (Reads dashboards read it from below)
+telemetry_history_store	Data.Telemetry.HistoryStore
+telemetry_observation_retention	Data.Retention, QuestDB retention job
+telemetry_storage	Data.Telemetry.Storage
+uplink_session_policy	Data.Composition (value set in composition config: Control owns the module)
+data_source_health_events	Data.SourceHealth (Reads reads it from below)
+data_source_health_touch_interval_ms	Data.SourceHealth
+data_source_watermark_events	Data.SourceWatermarks (Reads reads it from below)
+source_watermark_coalescing	Data.Telemetry.Storage.WatermarkCoalescer

@@ -38,13 +38,13 @@ defmodule Cadence.Reads.PointConditionsTest do
 
     # This node's current-value store, as in production (the suite's default is the Postgres one).
     cache = CurrentValueStore.policy(module: ETS)
-    saved_store = Application.get_env(:cadence, :telemetry_current_value_store)
-    Application.put_env(:cadence, :telemetry_current_value_store, module: ETS)
+    saved_store = Application.get_env(:cadence_data, :telemetry_current_value_store)
+    Application.put_env(:cadence_data, :telemetry_current_value_store, module: ETS)
 
     on_exit(fn ->
       if saved_store,
-        do: Application.put_env(:cadence, :telemetry_current_value_store, saved_store),
-        else: Application.delete_env(:cadence, :telemetry_current_value_store)
+        do: Application.put_env(:cadence_data, :telemetry_current_value_store, saved_store),
+        else: Application.delete_env(:cadence_data, :telemetry_current_value_store)
     end)
 
     start_supervised!(CurrentValueStore.child_spec(cache))
