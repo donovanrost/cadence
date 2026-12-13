@@ -99,6 +99,14 @@ defmodule Cadence.Control.MissionModels.RevisionHistoryTest do
 
       scope |> activate(3, assignments) |> receive_generation(@first_receipt)
 
+      # These tables are empty or freshly vacuumed whenever a suite reaches here, so without
+      # statistics the planner takes sequential scans of whatever dead pages other tests' rolled-back
+      # rows left behind (BUG-ORCH-1). ANALYZE sees this transaction's fixture, so the plan under
+      # test is the one production tables get.
+      Repo.query!(
+        "ANALYZE activation_fleet_entries, activation_fleet_members, mission_generation_receipts, mission_binding_set_activations"
+      )
+
       assert {"left", single_query} =
                with_one_query(fn ->
                  Receipts.revision_at(org, mission, "craft-1", @first_receipt)
