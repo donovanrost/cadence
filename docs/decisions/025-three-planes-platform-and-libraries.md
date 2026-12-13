@@ -200,8 +200,7 @@ the layer is `Management`, `Control`, `Data`, `Platform` or `Reads`. Composition
 modules are the only exception: `Cadence.Application`, `Cadence.RootComposition`,
 `Cadence.ExtensionCatalog` and the smoke checks. The checker
 (`Cadence.Platform.Architecture.Layer`) classifies a module by its prefix, and the
-bounded context is the `<Feature>` segment. No path ledger exists (the temporary
-`planes/MAP.tsv` fallback goes with the planes tooling).
+bounded context is the `<Feature>` segment. No path ledger exists.
 
 A feature that spans authorities is split by authority, one feature name per layer:
 `Management.Commanding`, `Control.Commanding`, `Data.Commanding`; likewise Contacts,
@@ -219,11 +218,34 @@ Everything else in a feature is internal to its layer. A top module carries only
 what outsiders call. Reads is the exception for storage: it may use any plane's schema
 modules for queries, never for writes.
 
-A feature is **sealed** when the checker enforces this rule for it
-(`planes/sealed_features.txt`). Sealing is being widened to every feature (node Z1);
-until then 776 cross-layer edges into unsealed features are reported as information, not
-failures. The wrong-way baseline is empty: no edge against the direction table in
-section 2 is tolerated.
+The rule holds for every plane and Platform feature; there is no exemption list. Reads features
+are never sinks of it (DEC-ORCH-17.2): nothing outside Reads references them, so they have no top
+module to hold to. A port behaviour that another layer implements is surface, so it lives under the
+owning feature's `Contracts` (DEC-ORCH-19). The wrong-way baseline is empty: no edge against the
+direction table in section 2 is tolerated.
+
+The checker (`mix cadence.architecture.check`) enforces four further rules that keep the surface
+honest:
+- **Raw SQL tables.** Table names in SQL strings and `x in "table"` sources have the same owners as
+  schemas (taken from `__schema__(:source)`). A statement that joins several features' tables belongs
+  in `Cadence.Reads`. Cross-feature SQL that a plane needs for an operational decision stays one
+  statement in Reads, and the plane reaches it through a port behaviour in its own layer, wired by
+  config (DEC-ORCH-19).
+- **Config inversion** (DEC-SP-4). A `config :cadence, :key, Module` that a layer reads with
+  `Application.get_env`, where that layer may not depend on the module, needs a behaviour with
+  `@callback`s in the reader's layer or in Platform. Its `@moduledoc` carries the line
+  `Inversion (DEC-SP-4): config :cadence, :<key>`.
+- **Reads writes nothing** (DEC-ORCH-22, DEC-ORCH-23). Reads may not write another layer's schema,
+  and may not call a plane or Platform function whose name starts with a write verb, except four
+  reviewed Platform entries (`OperationalEvents.persist_event`, `Jobs.enqueue` for its own rebuild,
+  `Observability.record_metric`, `ScopedReadUpdates.publish`). The verb heuristic is a name check:
+  it does not see calls through `apply/3`, captures or a module in a variable, nor a write whose
+  name is not a listed verb, so review still matters. Actions the console takes are the console's
+  calls to the owning plane; Reads builds the items only.
+- **Composition.** No plane, Reads or Platform module may reference a composition module
+  (`Cadence.Application`, `ExtensionCatalog`, `Smoke.*`, Mix tasks) except
+  `Cadence.RootComposition`. An extension registry is reached through a Platform port with a config
+  key (`Platform.ExtensionPorts`).
 
 ### 5. Schema ownership
 
@@ -334,9 +356,6 @@ database:
 
 ## Follow-ups
 
-- Z1: seal every feature, widen the checker to string-table joins across layers, delete the
-  temporary path and map ledgers (`PlaneMap`, `LegacyContext`, `LegacyRowLedger`,
-  `SealedFeatures`).
 - Retiring one of the two limit systems and a single binding-set storage form are decided
   later (DEC-ORCH-4), not by this ADR.
 - The credential generations read still joins three management features' tables by string
