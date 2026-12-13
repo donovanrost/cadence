@@ -217,10 +217,10 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
       assert [
                %{
                  kind: :contracts_purity,
-                 sink_module: "Cadence.Control.Contacts.Contracts.KnownAtom"
+                 sink_module: "Cadence.Control.Contacts.Vocabulary"
                }
              ] =
-               contracts_findings("Cadence.Control.Contacts.Contracts.KnownAtom")
+               contracts_findings("Cadence.Control.Contacts.Vocabulary")
     end
 
     test "a Contracts module referencing a same-layer top module or a Platform internal fails" do
@@ -237,7 +237,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
 
       modules = %{
         "lib/c.ex" => "Cadence.Control.Contacts.Planner",
-        "lib/t.ex" => "Cadence.Control.Contacts.Contracts.KnownAtom"
+        "lib/t.ex" => "Cadence.Control.Contacts.Vocabulary"
       }
 
       assert analyze(graph, modules).findings == []

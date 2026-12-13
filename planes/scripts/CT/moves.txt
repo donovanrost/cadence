@@ -10,3 +10,4 @@ Cadence.Management.ProviderAudit.References -> Cadence.Management.ProviderAudit.
 Cadence.Control.Providers.ProviderError -> Cadence.Control.Providers.Contracts.ProviderError
 Cadence.Platform.OperationalEvents.Registry -> Cadence.Platform.OperationalEvents.Contracts.Registry
 Cadence.Platform.Accounts.OrganizationMembership -> Cadence.Platform.Accounts.Contracts.OrganizationMembership
+Cadence.Management.Applications.ResourceClaimDefinition -> Cadence.Management.Applications.Contracts.ResourceClaimDefinition

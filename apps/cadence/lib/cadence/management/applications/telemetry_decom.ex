@@ -30,8 +30,9 @@ defmodule Cadence.Management.Applications.TelemetryDecom do
 
   alias Cadence.Management.Applications.Contracts.ApplicationDefinition
 
+  alias Cadence.Management.Applications.Contracts.ResourceClaimDefinition
   alias Cadence.Management.Applications.Contracts.ResourceContract
-  alias Cadence.Management.Applications.{PacketBindings, ResourceClaimDefinition}
+  alias Cadence.Management.Applications.PacketBindings
 
   alias Cadence.Management.ConfigurationLock
 
