@@ -3,6 +3,7 @@ defmodule Cadence.DataCase do
 
   use ExUnit.CaseTemplate
 
+  alias Cadence.Platform.Auth.MissionOrganizationCache
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Repo
@@ -43,7 +44,7 @@ defmodule Cadence.DataCase do
   def start_sandbox_owner!(tags, opts \\ []) do
     ensure_cadence_started!()
     # Confirmed (organization, mission) pairs outlive a test's rolled-back rows (BUG-T1-1).
-    Cadence.Platform.Auth.MissionOrganizationCache.reset()
+    MissionOrganizationCache.reset()
     shared? = Keyword.get(opts, :shared?, false)
     start_owner_with_retry!(sandbox_owner_options(tags, shared?))
   end

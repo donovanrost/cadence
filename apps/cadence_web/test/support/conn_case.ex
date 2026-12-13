@@ -3,6 +3,7 @@ defmodule CadenceWeb.ConnCase do
 
   use ExUnit.CaseTemplate
 
+  alias Cadence.Platform.Auth.MissionOrganizationCache
   alias Ecto.Adapters.SQL.Sandbox
 
   using do
@@ -20,7 +21,7 @@ defmodule CadenceWeb.ConnCase do
       Cadence.RuntimeTestSupport.prepare_default_runtime()
     end
 
-    Cadence.Platform.Auth.MissionOrganizationCache.reset()
+    MissionOrganizationCache.reset()
 
     owner =
       Sandbox.start_owner!(
