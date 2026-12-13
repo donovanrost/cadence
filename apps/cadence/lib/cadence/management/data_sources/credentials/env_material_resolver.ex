@@ -7,7 +7,7 @@ defmodule Cadence.Management.DataSources.Credentials.EnvMaterialResolver do
   tests, local tooling, and older configuration.
   """
 
-  alias Cadence.DataSources.ResolvedSourceCredential
+  alias Cadence.Flight.DataSources.ResolvedSourceCredential
   alias Cadence.Management.DataSources.Credentials.{EnvSecretBackend, SecretMaterialResolver}
 
   @spec resolve(ResolvedSourceCredential.t(), keyword()) :: {:ok, map()} | {:error, term()}

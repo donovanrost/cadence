@@ -8,8 +8,8 @@ defmodule CadenceWeb.Console.TelemetrySampleAPITest do
 
   alias Cadence.Dashboards.ResolutionContext
   alias Cadence.Dashboards.Sources.Telemetry
-  alias Cadence.DataSources.{DataBinding, DataSource}
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.Management.DataSources
   alias Cadence.Platform.Auth.Scope

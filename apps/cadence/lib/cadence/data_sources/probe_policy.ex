@@ -7,7 +7,7 @@ defmodule Cadence.DataSources.ProbePolicy do
   specific physical backend without changing the global scheduler cadence.
   """
 
-  alias Cadence.DataSources.DataSource
+  alias Cadence.Flight.DataSources.DataSource
 
   @default_policy_id "default"
 

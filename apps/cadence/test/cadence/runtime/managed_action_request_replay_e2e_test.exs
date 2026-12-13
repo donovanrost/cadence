@@ -19,7 +19,7 @@ defmodule Cadence.Runtime.ManagedActionRequestReplayE2ETest do
     CapabilityInstance
   }
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.ReplayId
   alias Cadence.Runtime
   alias Cadence.Runtime.ManagedRecords.{ManagedActionRequestRow, ManagedCapabilityRecordRow}

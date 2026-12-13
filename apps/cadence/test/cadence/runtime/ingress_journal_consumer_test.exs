@@ -1,7 +1,7 @@
 defmodule Cadence.Runtime.IngressJournalConsumerTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.Runtime.IngressJournalConsumer
 

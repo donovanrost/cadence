@@ -17,7 +17,7 @@ defmodule Cadence.Dashboards.DataLinkResolverFixtures do
   alias Cadence.Catalog.Revision
   alias Cadence.Comms.Transport
   alias Cadence.Contacts.{Path, RealizedContact}
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
 
   alias Cadence.Platform.Repo
   alias Cadence.Runtime.{TransportActionRequest, TransportCapabilityRecord}

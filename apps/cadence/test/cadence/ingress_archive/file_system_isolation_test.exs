@@ -2,7 +2,7 @@ defmodule Cadence.IngressArchive.FileSystemIsolationTest do
   use Cadence.ProcessDataCase, async: false
   @moduletag :tmp_dir
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressArchive
   alias Cadence.IngressArchive.FileSystem
   alias Cadence.IngressArchive.FileSystem.EvidenceEntryRow, as: IngressArchiveEvidenceEntryRow

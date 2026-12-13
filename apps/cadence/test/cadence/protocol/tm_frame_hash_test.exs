@@ -2,7 +2,7 @@ defmodule Cadence.Protocol.TMFrameHashTest do
   @moduledoc "A transfer-frame record carries the sha256 of its own raw bytes (#738)."
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Protocol.TMFrameIngress
 
   test "each frame record is stamped with the hash of its own bytes" do

@@ -8,7 +8,7 @@ defmodule Cadence.Protocol.OriginTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.ApplicationDispatch.WorkItem
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressJournal.Identity
   alias Cadence.Platform.ContentHash
   alias Cadence.Protocol.{Origin, PacketRecord, TMFrameIngress}

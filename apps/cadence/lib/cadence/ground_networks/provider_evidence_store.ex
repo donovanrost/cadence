@@ -4,7 +4,8 @@ defmodule Cadence.GroundNetworks.ProviderEvidenceStore do
   import Ecto.Query
 
   alias Cadence.Boundary.Ids
-  alias Cadence.GroundNetworks.{ProviderEvidence, Validation}
+  alias Cadence.Flight.GroundNetworks.Validation
+  alias Cadence.GroundNetworks.ProviderEvidence
   alias Cadence.GroundNetworks.ProviderEvidenceStore.EvidenceRow, as: ProviderEvidenceRow
   alias Cadence.Platform.Repo
 

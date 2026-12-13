@@ -12,7 +12,7 @@ defmodule Cadence.Runtime.ProviderIngressExecutor do
   alias Cadence.Platform.SnapshotCall
   alias Cadence.Runtime.Persistence, as: RuntimePersistence
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressJournal.IngestTelemetry
   alias Cadence.Platform.Observability
   alias Cadence.Platform.Observability.AsyncContext

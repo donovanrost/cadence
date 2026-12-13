@@ -5,7 +5,7 @@ defmodule Cadence.Runtime.PartitionKey do
   Runtime partitions are keyed by the resolved semantic source endpoint.
   """
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
 
   @unresolved_source_endpoint_key "__unresolved_source_endpoint__"
 

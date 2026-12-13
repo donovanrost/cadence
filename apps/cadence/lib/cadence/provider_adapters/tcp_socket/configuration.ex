@@ -5,7 +5,7 @@ defmodule Cadence.ProviderAdapters.TCPSocket.Configuration do
   quiet-connection threshold (ux U50). Planning reads the listener rules from here too (#361).
   """
 
-  alias Cadence.Comms.PeerAddresses
+  alias Cadence.Flight.Comms.PeerAddresses
 
   # (ux U50) Default for quiet_connection_ms: our own connection read nothing for this long.
   @quiet_connection_ms 30_000

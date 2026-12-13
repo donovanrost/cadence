@@ -3,7 +3,7 @@ defmodule Cadence.Dashboards.EngineQuestDBDecimationTest do
 
   alias Cadence.Dashboards.{DashboardResolveRequest, Document, Engine, Frame}
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Telemetry.HistoryStore.QuestDB
   alias Cadence.Telemetry.Storage.QuestDB.ObservationReader

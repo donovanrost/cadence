@@ -30,7 +30,8 @@ defmodule Cadence.Contacts.ProviderReservations do
   }
 
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.GroundNetworks.{MissionProviders, Validation}
+  alias Cadence.Flight.GroundNetworks.Validation
+  alias Cadence.GroundNetworks.MissionProviders
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Persistence.BulkLookup
   alias Cadence.Platform.Persistence.JsonDocument

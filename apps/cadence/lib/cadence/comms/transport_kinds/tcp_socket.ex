@@ -11,9 +11,10 @@ defmodule Cadence.Comms.TransportKinds.TCPSocket do
 
   import Cadence.Comms.TransportKinds.TCPSocket.Fields
 
-  alias Cadence.Comms.{ListenerChoice, PeerAddresses, Transport}
+  alias Cadence.Comms.{ListenerChoice, Transport}
   alias Cadence.Comms.TransportKind.Definition
   alias Cadence.Contacts.ProviderProfile
+  alias Cadence.Flight.Comms.PeerAddresses
 
   alias Cadence.Extensions.Presentation.{
     ConfigurationDefinition,

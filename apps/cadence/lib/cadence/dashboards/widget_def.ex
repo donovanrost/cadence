@@ -7,7 +7,7 @@ defmodule Cadence.Dashboards.WidgetDef do
   """
 
   alias Cadence.Boundary.ContractNormalization
-  alias Cadence.DataSources.AdapterRegistry
+  alias Cadence.Flight.DataSources.AdapterRegistry
 
   @type t :: %__MODULE__{
           widget_type_id: binary(),

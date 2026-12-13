@@ -21,8 +21,9 @@ defmodule Cadence.Comms.ListenClaims do
 
   import Ecto.Query
 
-  alias Cadence.Comms.{ListenEndpoint, ListenerChoice, TransportRow}
+  alias Cadence.Comms.{ListenerChoice, TransportRow}
   alias Cadence.Contacts.ProfileStore
+  alias Cadence.Flight.Comms.ListenEndpoint
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo
 

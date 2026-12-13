@@ -14,14 +14,15 @@ defmodule Cadence.Contacts.ProviderReservationChanges do
   alias Cadence.Contacts.ScheduledContactRevision
   alias Cadence.Contacts.ScheduledContactRevisions
 
+  alias Cadence.Flight.GroundNetworks.Validation
+
   alias Cadence.GroundNetworks.{
     DeliveryPolicy,
     DeliveryPolicyEvaluator,
     MissionProviders,
     ProviderAccountGrants,
     ProviderAudit,
-    ProviderAuditEntry,
-    Validation
+    ProviderAuditEntry
   }
 
   alias Cadence.Platform.Persistence.JsonDocument

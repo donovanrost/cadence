@@ -24,7 +24,7 @@ defmodule Cadence.CatalogTest do
 
   alias Cadence.DataSources.SourceWatermark
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.Missions.Mission

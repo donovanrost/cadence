@@ -5,6 +5,8 @@ defmodule Cadence.Contacts.ProviderClients.SimulatorHTTP do
 
   alias Cadence.Contacts.ProviderClients.SimulatorHTTP.Request
 
+  alias Cadence.Flight.GroundNetworks.Validation
+
   alias Cadence.GroundNetworks.{
     DeliveryProfile,
     Opportunity,
@@ -13,8 +15,7 @@ defmodule Cadence.Contacts.ProviderClients.SimulatorHTTP do
     ProviderContext,
     ProviderError,
     ProviderEvent,
-    ServiceProfile,
-    Validation
+    ServiceProfile
   }
 
   @impl true

@@ -7,8 +7,8 @@ defmodule Cadence.IngressTestSupport do
   alias Cadence.ActivationFixtures
   alias Cadence.ApplicationDispatch.BindingSet
   alias Cadence.Control.Ingress, as: ControlIngress
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Governance
-  alias Cadence.Ingress.RawEvidence
   alias Cadence.Runtime
   alias Cadence.SourceEndpoints
 

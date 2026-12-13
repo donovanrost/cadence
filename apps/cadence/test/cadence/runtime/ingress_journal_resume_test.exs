@@ -7,7 +7,7 @@ defmodule Cadence.Runtime.IngressJournalResumeTest do
   """
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.Protocol.TMFrameIngress
   alias Cadence.Runtime.IngressJournalConsumer

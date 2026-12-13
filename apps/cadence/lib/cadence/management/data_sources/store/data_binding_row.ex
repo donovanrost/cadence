@@ -5,7 +5,7 @@ defmodule Cadence.Management.DataSources.Store.DataBindingRow do
 
   import Ecto.Changeset
 
-  alias Cadence.DataSources.DataBinding
+  alias Cadence.Flight.DataSources.DataBinding
   alias Cadence.Management.DataSources.ExecutionPolicy
   alias Cadence.Platform.Persistence.JsonDocument
 

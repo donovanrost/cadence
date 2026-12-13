@@ -2,7 +2,8 @@ defmodule Cadence.Platform.FactPublicationIsolationTest do
   use Cadence.DataCase, async: true
   use GenServer
 
-  alias Cadence.DataSources.{DataSource, DataSourceEvent, SourceHealthEvent, SourceWatermarkEvent}
+  alias Cadence.DataSources.{DataSourceEvent, SourceHealthEvent, SourceWatermarkEvent}
+  alias Cadence.Flight.DataSources.DataSource
   alias Cadence.Management.DataSources.Store, as: DataSourceStore
   alias Cadence.Platform.EventBus
   alias Cadence.Projections.DataSources.Health, as: SourceHealth

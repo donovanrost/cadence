@@ -1,0 +1,15 @@
+# L2d: names for the flight-types library. The move tool renames inside one project; relocate.sh
+# then moves the files into packages/cadence_flight_types.
+Cadence.Comms.ListenEndpoint -> Cadence.Flight.Comms.ListenEndpoint
+Cadence.Comms.PeerAddresses -> Cadence.Flight.Comms.PeerAddresses
+Cadence.DataSources.AdapterDefinition -> Cadence.Flight.DataSources.AdapterDefinition
+Cadence.DataSources.AdapterRegistry -> Cadence.Flight.DataSources.AdapterRegistry
+Cadence.DataSources.DataBinding -> Cadence.Flight.DataSources.DataBinding
+Cadence.DataSources.DataBindingEvent -> Cadence.Flight.DataSources.DataBindingEvent
+Cadence.DataSources.DataBindingInterval -> Cadence.Flight.DataSources.DataBindingInterval
+Cadence.DataSources.DataSource -> Cadence.Flight.DataSources.DataSource
+Cadence.DataSources.ResolvedSourceCredential -> Cadence.Flight.DataSources.ResolvedSourceCredential
+Cadence.DataSources.SourceCredentialMaterial -> Cadence.Flight.DataSources.SourceCredentialMaterial
+Cadence.DataSources.SourceCredentialReference -> Cadence.Flight.DataSources.SourceCredentialReference
+Cadence.GroundNetworks.Validation -> Cadence.Flight.GroundNetworks.Validation
+Cadence.Ingress.RawEvidence -> Cadence.Flight.Ingress.RawEvidence

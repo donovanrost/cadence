@@ -12,7 +12,7 @@ defmodule Cadence.Dashboards.EngineLiveResolutionTest do
     RuntimeCacheKey
   }
 
-  alias Cadence.DataSources.DataSource
+  alias Cadence.Flight.DataSources.DataSource
 
   alias Cadence.Limits.Event
   alias Cadence.Telemetry.Sample

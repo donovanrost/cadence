@@ -7,7 +7,7 @@ defmodule Cadence.Management.DataSources.Store.DataBindingEventRow do
 
   alias Cadence.Boundary.SecretMetadata
 
-  alias Cadence.DataSources.DataBindingEvent
+  alias Cadence.Flight.DataSources.DataBindingEvent
   alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:data_binding_event_id, :string, autogenerate: false}

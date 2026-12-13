@@ -13,7 +13,7 @@ defmodule Cadence.Runtime.ProfileAcceptor do
 
   require Logger
 
-  alias Cadence.Comms.ListenEndpoint
+  alias Cadence.Flight.Comms.ListenEndpoint
   alias Cadence.ProviderAdapters.InboundSocket
   alias Cadence.ProviderAdapters.InboundSocket.Authorization
   alias Cadence.Runtime.ProcessNamespace

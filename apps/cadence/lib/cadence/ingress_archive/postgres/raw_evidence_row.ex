@@ -5,7 +5,7 @@ defmodule Cadence.IngressArchive.Postgres.RawEvidenceRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Persistence.OrganizationScope
 

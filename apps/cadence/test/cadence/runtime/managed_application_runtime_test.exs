@@ -10,7 +10,7 @@ defmodule Cadence.Runtime.ManagedApplicationRuntimeTest do
     CapabilityInstance
   }
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
 
   alias Cadence.Runtime.ManagedRecords.{
     ManagedActionRequestRow,

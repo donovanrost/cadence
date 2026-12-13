@@ -1,7 +1,7 @@
 defmodule Cadence.Comms.ListenerChoice do
   @moduledoc "The listener setting and its field errors for TCP transports."
 
-  alias Cadence.Comms.{ListenEndpoint, PeerAddresses}
+  alias Cadence.Flight.Comms.{ListenEndpoint, PeerAddresses}
   alias Cadence.Platform.ConfigFields
 
   @path "configuration.listener"

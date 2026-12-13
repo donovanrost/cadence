@@ -14,7 +14,7 @@ defmodule Cadence.Projections.DataSources.Health do
 
   alias Cadence.DataSources.{Facts, SourceHealthEvent, SourceHealthStatus}
 
-  alias Cadence.DataSources.DataSource
+  alias Cadence.Flight.DataSources.DataSource
 
   alias Cadence.DataSources.Contracts.SourceStateEvents
   alias Cadence.Platform.EventBus

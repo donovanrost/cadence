@@ -202,7 +202,7 @@ defmodule Cadence.Platform.Architecture.LegacyContext do
     "lib/cadence/dashboards/runtime_invalidation.ex" => :adapter,
     "lib/cadence/dashboards/runtime_invalidation/event.ex" => :adapter,
     "lib/cadence/dashboards/telemetry_revision_summary.ex" => :adapter,
-    "lib/cadence/ingress/raw_evidence.ex" => :comms,
+    "lib/cadence/flight/ingress/raw_evidence.ex" => :comms,
     "lib/cadence/telemetry/field_definition.ex" => :catalog,
     "lib/cadence/telemetry/packet_definition.ex" => :catalog,
     "lib/cadence/telemetry/handlers/definition_bound_telemetry_handler.ex" => :runtime,

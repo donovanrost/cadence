@@ -5,6 +5,8 @@ defmodule Cadence.GroundNetworks.ProviderEventPoller do
 
   alias Cadence.Contacts.ProviderClients.Registry
 
+  alias Cadence.Flight.GroundNetworks.Validation
+
   alias Cadence.GroundNetworks.{
     CredentialResolver,
     ProviderAccounts,
@@ -13,8 +15,7 @@ defmodule Cadence.GroundNetworks.ProviderEventPoller do
     ProviderAuditEntry,
     ProviderContext,
     ProviderEventCursors,
-    ProviderEventInbox,
-    Validation
+    ProviderEventInbox
   }
 
   alias Cadence.Platform.Persistence.JsonDocument

@@ -1,4 +1,4 @@
-defmodule Cadence.DataSources.AdapterRegistry do
+defmodule Cadence.Flight.DataSources.AdapterRegistry do
   @moduledoc """
   Configured mapping from durable source adapter identifiers to provider modules.
 
@@ -6,7 +6,7 @@ defmodule Cadence.DataSources.AdapterRegistry do
   selected only when a read or probe is performed.
   """
 
-  alias Cadence.DataSources.{AdapterDefinition, DataSource}
+  alias Cadence.Flight.DataSources.{AdapterDefinition, DataSource}
 
   @configured_adapters Application.compile_env(:cadence, :data_source_adapters, [])
 

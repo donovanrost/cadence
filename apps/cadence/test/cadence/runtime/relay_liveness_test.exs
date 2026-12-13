@@ -12,7 +12,7 @@ defmodule Cadence.Runtime.RelayLivenessTest do
 
   import Ecto.Query
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.RelayMissionFixture, as: Mission
 
   alias Cadence.Runtime.{

@@ -15,7 +15,7 @@ defmodule Cadence.Runtime.RelayObservationEndpointTest do
 
   import Ecto.Query
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.Repo
   alias Cadence.Protocol.Origin
   alias Cadence.Runtime.Persistence

@@ -8,7 +8,7 @@ defmodule Cadence.Runtime.ProfileAcceptorTest do
   """
   use ExUnit.Case, async: false
 
-  alias Cadence.Comms.PeerAddresses
+  alias Cadence.Flight.Comms.PeerAddresses
   alias Cadence.ProviderAdapters.TCPSocket
   alias Cadence.Runtime.{ProcessNamespace, ProfileAcceptor}
 

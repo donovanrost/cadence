@@ -4,7 +4,7 @@ defmodule Cadence.TestSupport.SemanticTransitionFixtures do
   one parameter on one spacecraft, the way the partition owner hands them to the writer.
   """
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.SemanticRuntime.{MonitoringResult, Result, Update}
 
   @doc """

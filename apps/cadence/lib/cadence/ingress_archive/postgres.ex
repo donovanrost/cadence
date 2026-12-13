@@ -8,7 +8,7 @@ defmodule Cadence.IngressArchive.Postgres do
 
   alias Ecto.Multi
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressArchive.{Batch, Receipt, ScopeFilter}
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.Platform.Persistence.OrganizationScope

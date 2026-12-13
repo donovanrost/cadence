@@ -5,7 +5,8 @@ defmodule Cadence.GroundNetworks.ProviderEventCursors do
 
   alias Ecto.Multi
 
-  alias Cadence.GroundNetworks.{ProviderAccountVersion, ProviderEventCursor, Validation}
+  alias Cadence.Flight.GroundNetworks.Validation
+  alias Cadence.GroundNetworks.{ProviderAccountVersion, ProviderEventCursor}
   alias Cadence.GroundNetworks.ProviderEventCursors.CursorRow, as: ProviderEventCursorRow
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo

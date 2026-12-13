@@ -1,7 +1,7 @@
 defmodule Cadence.GroundNetworks.DeliveryPolicy do
   @moduledoc "Validated mission-scoped policy for provider Contact changes."
 
-  alias Cadence.GroundNetworks.Validation
+  alias Cadence.Flight.GroundNetworks.Validation
 
   @modes [:approval_required, :bounded_automatic]
   @deadline_behaviors [:retain_last_accepted, :cancel_if_actionable]

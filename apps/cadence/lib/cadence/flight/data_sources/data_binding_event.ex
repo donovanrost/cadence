@@ -1,4 +1,4 @@
-defmodule Cadence.DataSources.DataBindingEvent do
+defmodule Cadence.Flight.DataSources.DataBindingEvent do
   @moduledoc """
   Append-only lifecycle event for a data-source binding.
 

@@ -3,7 +3,7 @@ defmodule Cadence.Reads.OperationalIntervals.SourceBindingsTest do
 
   alias Cadence.Management.DataSources
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Reads.OperationalIntervals.SourceBindings
 

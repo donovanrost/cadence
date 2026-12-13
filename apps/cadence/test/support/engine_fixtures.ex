@@ -5,7 +5,7 @@ defmodule Cadence.Dashboards.EngineFixtures do
 
   alias Cadence.Dashboards.{DashboardResolveRequest, Document}
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Limits.{DefinitionInterval, Event}
   alias Cadence.Telemetry.Sample

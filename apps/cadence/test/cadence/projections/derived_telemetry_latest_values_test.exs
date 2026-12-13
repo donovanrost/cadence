@@ -10,7 +10,7 @@ defmodule Cadence.Projections.DerivedTelemetryLatestValuesTest do
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
   alias Cadence.DerivedTelemetry.Definition
   alias Cadence.DerivedTelemetry.Store.LatestValueRow, as: DerivedTelemetryLatestValueRow
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Telemetry.PacketDefinition
 
   test "rebuilds the latest derived telemetry value projection in an async job" do

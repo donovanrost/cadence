@@ -11,7 +11,7 @@ defmodule Cadence.Runtime.MissionModelSemanticRuntimeTest do
     Reference
   }
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Runtime.{MissionRuntimeSpec, ReplaySession}
   alias Cadence.Telemetry.PacketDefinition
 

@@ -1,4 +1,4 @@
-defmodule Cadence.GroundNetworks.Validation do
+defmodule Cadence.Flight.GroundNetworks.Validation do
   @moduledoc false
 
   alias Cadence.Platform.RedactedJson

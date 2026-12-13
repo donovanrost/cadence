@@ -1,4 +1,4 @@
-defmodule Cadence.Comms.PeerAddresses do
+defmodule Cadence.Flight.Comms.PeerAddresses do
   @moduledoc """
   A listen endpoint's source allowlist (#990, DECISIONS #115): the addresses a provider may
   connect from, as IPv4 or IPv6 addresses or CIDR ranges.

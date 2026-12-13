@@ -12,7 +12,7 @@ defmodule Cadence.Dashboards.SourceFacts do
 
   alias Cadence.DataSources.SourceWatermark
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   @source_health_values [:healthy, :degraded, :unavailable, :unknown]
 

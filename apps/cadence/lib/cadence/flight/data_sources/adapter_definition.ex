@@ -1,4 +1,4 @@
-defmodule Cadence.DataSources.AdapterDefinition do
+defmodule Cadence.Flight.DataSources.AdapterDefinition do
   @moduledoc "Typed registry entry for one configured Data Source adapter."
 
   @type t :: %__MODULE__{

@@ -15,7 +15,7 @@ defmodule Cadence.ReplayTest do
     CapabilityInstance
   }
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Replay.{Run, Scope}
 
   alias Cadence.Runtime.ManagedRecords.{

@@ -9,7 +9,7 @@ defmodule Cadence.Dashboards.DataLinkResolver.SourceStateTargets do
   import Cadence.Dashboards.DataLinkResolver.Support
 
   alias Cadence.Dashboards.{DataLink, DataLinkInspector}
-  alias Cadence.DataSources.DataBindingInterval
+  alias Cadence.Flight.DataSources.DataBindingInterval
   alias Cadence.Platform.OperationalEvents.Contracts.EffectiveInterval
   alias Cadence.Reads.DataSources
   alias Cadence.Reads.OperationalEvidence

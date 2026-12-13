@@ -19,10 +19,10 @@ defmodule Cadence.LimitsTest do
 
   alias Cadence.DataSources.SourceWatermark
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.DerivedTelemetry.Definition, as: DerivedTelemetryDefinition
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Limits
   alias Cadence.Limits.Definition, as: LimitDefinition
   alias Cadence.Limits.Facts, as: LimitFacts

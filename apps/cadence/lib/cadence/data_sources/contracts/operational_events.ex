@@ -10,7 +10,7 @@ defmodule Cadence.DataSources.Contracts.OperationalEvents do
 
   import Cadence.Platform.OperationalEvents.Contracts.Fields
 
-  alias Cadence.DataSources.DataBindingEvent
+  alias Cadence.Flight.DataSources.DataBindingEvent
   alias Cadence.Platform.OperationalEvents.Contracts.Event
 
   @impl true

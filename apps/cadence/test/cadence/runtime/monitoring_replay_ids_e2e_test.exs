@@ -21,8 +21,8 @@ defmodule Cadence.Runtime.MonitoringReplayIdsE2ETest do
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Control.Configuration
   alias Cadence.Control.MissionRuntime, as: ControlMissionRuntime
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Governance.ActivationPolicy
-  alias Cadence.Ingress.RawEvidence
   alias Cadence.Management.Activations
   alias Cadence.Platform.Missions
   alias Cadence.Platform.ReplayId

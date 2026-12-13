@@ -18,7 +18,7 @@ defmodule Cadence.Protocol.Origin do
   (`Cadence.Reads.SampleOrigin`).
   """
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
 
   @version 1
 

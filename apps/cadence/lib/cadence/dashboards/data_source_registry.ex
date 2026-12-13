@@ -19,13 +19,13 @@ defmodule Cadence.Dashboards.DataSourceRegistry do
     TelemetryActions
   }
 
-  alias Cadence.DataSources.AdapterRegistry
+  alias Cadence.Flight.DataSources.AdapterRegistry
 
   alias Cadence.Projections.DataSources.Health, as: SourceHealth
 
   alias Cadence.DataSources.{SourceHealthEvent, SourceHealthStatus}
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Dashboards.DataSourceRegistry.HistoricalResolver
   alias Cadence.Reads.DataSources

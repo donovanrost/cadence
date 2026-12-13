@@ -1,6 +1,8 @@
 defmodule Cadence.GroundNetworks.ProviderContractTypesTest do
   use Cadence.UnitCase, async: true
 
+  alias Cadence.Flight.GroundNetworks.Validation
+
   alias Cadence.GroundNetworks.{
     DeliveryProfile,
     Opportunity,
@@ -8,8 +10,7 @@ defmodule Cadence.GroundNetworks.ProviderContractTypesTest do
     ProviderContact,
     ProviderError,
     ProviderEvent,
-    ServiceProfile,
-    Validation
+    ServiceProfile
   }
 
   test "capability and profile documents normalize into provider-neutral values" do

@@ -9,7 +9,7 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioning do
   lifecycle event payload.
   """
 
-  alias Cadence.DataSources.DataSource
+  alias Cadence.Flight.DataSources.DataSource
   alias Cadence.Management.DataSources
   alias Cadence.Telemetry.Storage.QuestDB.SchemaMigrator
 

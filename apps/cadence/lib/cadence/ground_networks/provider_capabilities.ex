@@ -10,7 +10,7 @@ defmodule Cadence.GroundNetworks.ProviderCapabilities do
   dropped silently.
   """
 
-  alias Cadence.GroundNetworks.Validation
+  alias Cadence.Flight.GroundNetworks.Validation
 
   @confirmation %{"immediate" => :immediate, "asynchronous" => :asynchronous}
   @idempotency %{"native" => :native, "client_reference" => :client_reference, "none" => :none}

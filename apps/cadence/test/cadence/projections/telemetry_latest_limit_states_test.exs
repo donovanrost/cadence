@@ -9,7 +9,7 @@ defmodule Cadence.Projections.TelemetryLatestLimitStatesTest do
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
   alias Cadence.DerivedTelemetry.Definition, as: DerivedTelemetryDefinition
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Limits.Definition
   alias Cadence.Limits.Store
   alias Cadence.Limits.Store.LatestStateRow, as: TelemetryLatestLimitStateRow

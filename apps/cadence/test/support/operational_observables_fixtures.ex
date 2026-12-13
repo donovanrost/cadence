@@ -9,7 +9,7 @@ defmodule Cadence.Dashboards.Sources.OperationalObservablesFixtures do
 
   alias Cadence.Dashboards.{Field, PlannedSourceRequest, ResolvedSourceBinding}
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Dashboards.Sources.OperationalObservables
   alias Cadence.Limits.Event

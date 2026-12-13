@@ -36,7 +36,7 @@ defmodule Cadence.Dashboards.DashboardContract do
 
   alias Cadence.DataSources.SourceWatermark
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   @type violation :: %{path: [term()], code: atom(), message: binary()}
 

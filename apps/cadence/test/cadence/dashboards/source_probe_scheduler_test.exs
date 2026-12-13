@@ -18,7 +18,7 @@ defmodule Cadence.DataSources.ProbeSchedulerTest do
 
   alias Cadence.Management.DataSources.Credentials, as: SourceCredentials
 
-  alias Cadence.DataSources.DataSource
+  alias Cadence.Flight.DataSources.DataSource
 
   @organization_id "org-source-probe-scheduler"
   @mission_id "mission-source-probe-scheduler"

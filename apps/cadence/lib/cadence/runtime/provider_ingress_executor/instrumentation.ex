@@ -3,7 +3,7 @@ defmodule Cadence.Runtime.ProviderIngressExecutor.Instrumentation do
 
   require Logger
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.Observability
   alias Cadence.Platform.Observability.AsyncContext
 

@@ -20,8 +20,9 @@ defmodule Cadence.ProviderAdapters.TCPSocket do
 
   alias Cadence.ActionRequests.ProviderRequest
   alias Cadence.Boundary.Ids
-  alias Cadence.Comms.PeerAddresses
-  alias Cadence.Ingress.{RawEvidence, ReceiveBackpressure}
+  alias Cadence.Flight.Comms.PeerAddresses
+  alias Cadence.Flight.Ingress.RawEvidence
+  alias Cadence.Ingress.ReceiveBackpressure
   alias Cadence.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.Platform.SnapshotCall
   alias Cadence.ProviderAdapters.InboundSocket

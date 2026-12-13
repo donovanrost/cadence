@@ -12,7 +12,7 @@ defmodule Cadence.Dashboards.SourceExecutionPersistenceTest do
 
   alias Cadence.Management.DataSources.Credentials, as: SourceCredentials
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   @fixture_dir Path.expand("../../fixtures/dashboards", __DIR__)
 

@@ -10,7 +10,7 @@ defmodule Cadence.Runtime.IngressPersistenceProjector do
 
   require Logger
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.Observability
   alias Cadence.Platform.SnapshotCall
   alias Cadence.Runtime.Persistence

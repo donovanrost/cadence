@@ -8,7 +8,7 @@ defmodule Cadence.Runtime.Ingress do
   plane.
   """
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Runtime
   alias Cadence.Runtime.IngressBackpressureMonitor
   alias Cadence.Runtime.IngressEvidence

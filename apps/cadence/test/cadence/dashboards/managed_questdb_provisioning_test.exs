@@ -8,7 +8,7 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioningTest do
 
   alias Cadence.Management.DataSources
 
-  alias Cadence.DataSources.DataSource
+  alias Cadence.Flight.DataSources.DataSource
   alias Cadence.Platform.EventBus
 
   @organization_id "org-managed-questdb-provisioning"

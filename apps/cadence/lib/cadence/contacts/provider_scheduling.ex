@@ -18,11 +18,8 @@ defmodule Cadence.Contacts.ProviderScheduling do
 
   alias Cadence.Control.Providers, as: ProviderControl
 
-  alias Cadence.GroundNetworks.{
-    Opportunity,
-    ProviderContext,
-    Validation
-  }
+  alias Cadence.Flight.GroundNetworks.Validation
+  alias Cadence.GroundNetworks.{Opportunity, ProviderContext}
 
   alias Cadence.SourceEndpoints
   alias Cadence.SourceEndpoints.SourceEndpoint

@@ -1,4 +1,4 @@
-defmodule Cadence.DataSources.DataBindingInterval do
+defmodule Cadence.Flight.DataSources.DataBindingInterval do
   @moduledoc """
   Effective source-binding interval derived from append-only binding events.
 
@@ -7,7 +7,7 @@ defmodule Cadence.DataSources.DataBindingInterval do
   activation window carried by that projection.
   """
 
-  alias Cadence.DataSources.{DataBinding, DataBindingEvent}
+  alias Cadence.Flight.DataSources.{DataBinding, DataBindingEvent}
 
   @type t :: %__MODULE__{
           data_binding_event_id: binary(),

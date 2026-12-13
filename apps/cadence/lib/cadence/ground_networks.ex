@@ -8,6 +8,8 @@ defmodule Cadence.GroundNetworks do
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.ScopedReadUpdates
 
+  alias Cadence.Flight.GroundNetworks.Validation
+
   alias Cadence.GroundNetworks.{
     CredentialResolver,
     DeliveryProfile,
@@ -19,8 +21,7 @@ defmodule Cadence.GroundNetworks do
     ProviderContext,
     ProviderError,
     ProviderEvidenceStore,
-    ServiceProfile,
-    Validation
+    ServiceProfile
   }
 
   @inventory_limit 500

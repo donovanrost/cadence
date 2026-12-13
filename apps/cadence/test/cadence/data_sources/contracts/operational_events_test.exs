@@ -1,7 +1,7 @@
 defmodule Cadence.DataSources.Contracts.OperationalEventsTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.DataSources.DataBindingEvent
+  alias Cadence.Flight.DataSources.DataBindingEvent
 
   alias Cadence.DataSources.Contracts.OperationalEvents, as: BindingEvents
 

@@ -8,7 +8,7 @@ defmodule Cadence.DataSources.SourceCapabilities do
   """
 
   alias Cadence.Boundary.ContractNormalization
-  alias Cadence.DataSources.AdapterRegistry
+  alias Cadence.Flight.DataSources.AdapterRegistry
   @frame_shapes [:scalar, :wide, :long, :events, :intervals, :matrix]
   @time_axes [:generation_time, :receipt_time, :occurred_at]
 

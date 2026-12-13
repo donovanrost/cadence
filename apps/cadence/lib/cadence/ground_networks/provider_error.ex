@@ -1,7 +1,7 @@
 defmodule Cadence.GroundNetworks.ProviderError do
   @moduledoc "Structured provider failure classification used by every adapter."
 
-  alias Cadence.GroundNetworks.Validation
+  alias Cadence.Flight.GroundNetworks.Validation
 
   @categories %{
     "invalid_request" => :invalid_request,

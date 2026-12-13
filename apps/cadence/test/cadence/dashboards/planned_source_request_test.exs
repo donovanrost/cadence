@@ -2,7 +2,8 @@ defmodule Cadence.Dashboards.PlannedSourceRequestTest do
   use Cadence.UnitCase, async: true
 
   alias Cadence.Dashboards.{Frame, PlannedSourceRequest, WidgetDef}
-  alias Cadence.DataSources.{AdapterRegistry, SourceCapabilities}
+  alias Cadence.DataSources.SourceCapabilities
+  alias Cadence.Flight.DataSources.AdapterRegistry
 
   test "derives logical sources and normalization from the adapter registry" do
     default_policy = AdapterRegistry.default_policy()

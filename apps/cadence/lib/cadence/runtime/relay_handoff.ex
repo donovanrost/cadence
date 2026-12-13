@@ -33,7 +33,7 @@ defmodule Cadence.Runtime.RelayHandoff do
 
   require Logger
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.ContentHash
   alias Cadence.Protocol.ProtocolAnomaly
   alias Cadence.Runtime.MissionCoordinator

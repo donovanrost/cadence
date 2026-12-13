@@ -3,7 +3,7 @@ defmodule Cadence.Protocol.RecordArchiveTest do
 
   alias Ecto.Multi
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Protocol.RecordArchive
   alias Cadence.Protocol.RecordArchive.{FileSystem, Postgres}
   alias Cadence.Protocol.RecordArchive.FileSystem.Writer

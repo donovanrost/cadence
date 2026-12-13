@@ -15,7 +15,7 @@ defmodule Cadence.Dashboards.DataSourcesBackendLifecycleTest do
 
   alias Cadence.Management.DataSources.Credentials, as: SourceCredentials
 
-  alias Cadence.DataSources.DataSource
+  alias Cadence.Flight.DataSources.DataSource
 
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.Jobs

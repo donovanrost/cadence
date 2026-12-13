@@ -12,7 +12,7 @@ defmodule Cadence.Dashboards.RuntimeCacheKey do
 
   alias Cadence.DataSources.SourceWatermark
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Boundary.Fingerprint
 

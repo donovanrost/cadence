@@ -10,7 +10,7 @@ defmodule Cadence.Dashboards.SourceResultPreflightTest do
 
   alias Cadence.DataSources.SourceWatermark
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   test "marks matching fresh source-result facts as usable" do
     key = source_result_key()

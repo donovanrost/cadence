@@ -5,7 +5,7 @@ defmodule Cadence.Dashboards.SourceRegistry.AdapterSelection do
 
   alias Cadence.Dashboards.ResolvedSourceBinding
 
-  alias Cadence.DataSources.AdapterRegistry
+  alias Cadence.Flight.DataSources.AdapterRegistry
 
   @type adapter :: module()
 

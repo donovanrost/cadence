@@ -11,7 +11,7 @@ defmodule Cadence.Runtime.StreamBookkeepingTest do
   import Ecto.Query
 
   alias Cadence.Alarms.EpisodeRow
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.RelayMissionFixture, as: Mission
   alias Cadence.Runtime.{PartitionKey, PartitionOwner, Persistence, SemanticSnapshotNotifier}
   alias CCSDS.Core.SDUOctets

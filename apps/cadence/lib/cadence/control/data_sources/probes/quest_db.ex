@@ -3,7 +3,7 @@ defmodule Cadence.Control.DataSources.Probes.QuestDB do
 
   alias Cadence.DataSources.SourceProbe
 
-  alias Cadence.DataSources.DataSource
+  alias Cadence.Flight.DataSources.DataSource
   alias Cadence.Telemetry.Storage.QuestDB.{RestClient, SchemaMigrator}
 
   @type policy :: %{

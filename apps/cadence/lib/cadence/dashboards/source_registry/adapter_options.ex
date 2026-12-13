@@ -9,7 +9,11 @@ defmodule Cadence.Dashboards.SourceRegistry.AdapterOptions do
 
   alias Cadence.Reads.DataSources, as: DataSourceReads
 
-  alias Cadence.DataSources.{DataSource, ResolvedSourceCredential, SourceCredentialMaterial}
+  alias Cadence.Flight.DataSources.{
+    DataSource,
+    ResolvedSourceCredential,
+    SourceCredentialMaterial
+  }
 
   alias Cadence.Platform.Secrets.ResolverConfiguration
 

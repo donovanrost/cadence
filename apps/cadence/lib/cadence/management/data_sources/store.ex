@@ -9,13 +9,13 @@ defmodule Cadence.Management.DataSources.Store do
 
   import Ecto.Query
 
-  alias Cadence.DataSources.{
+  alias Cadence.DataSources.{DataSourceEvent, Facts}
+
+  alias Cadence.Flight.DataSources.{
     DataBinding,
     DataBindingEvent,
     DataBindingInterval,
-    DataSource,
-    DataSourceEvent,
-    Facts
+    DataSource
   }
 
   alias Cadence.Management.DataSources.Credentials

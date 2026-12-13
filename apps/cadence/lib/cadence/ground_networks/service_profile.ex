@@ -1,7 +1,7 @@
 defmodule Cadence.GroundNetworks.ServiceProfile do
   @moduledoc "Validated provider-owned service profile."
 
-  alias Cadence.GroundNetworks.Validation
+  alias Cadence.Flight.GroundNetworks.Validation
 
   @directions %{"downlink" => :downlink, "uplink" => :uplink, "bidirectional" => :bidirectional}
   @states %{"active" => :active, "inactive" => :inactive}

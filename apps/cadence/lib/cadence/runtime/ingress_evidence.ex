@@ -7,7 +7,7 @@ defmodule Cadence.Runtime.IngressEvidence do
   before it enters runtime execution.
   """
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
 
   @spec validate(RawEvidence.t()) :: {:ok, RawEvidence.t()} | {:error, term()}
   def validate(%RawEvidence{

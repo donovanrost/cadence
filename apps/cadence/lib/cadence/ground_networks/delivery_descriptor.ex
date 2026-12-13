@@ -1,7 +1,7 @@
 defmodule Cadence.GroundNetworks.DeliveryDescriptor do
   @moduledoc "Validated contact-scoped delivery descriptor."
 
-  alias Cadence.GroundNetworks.Validation
+  alias Cadence.Flight.GroundNetworks.Validation
 
   @statuses %{
     "pending" => :pending,

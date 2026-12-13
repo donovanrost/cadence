@@ -11,7 +11,7 @@ defmodule CadenceWeb.Console.ArchiveQuarantineAPITest do
 
   alias Cadence.Contacts
   alias Cadence.Contacts.RealizedContact
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.Repo
   alias Cadence.Protocol.{RecordArchive, TransferFrameRecord}
   alias Cadence.Protocol.RecordArchive.FileSystem

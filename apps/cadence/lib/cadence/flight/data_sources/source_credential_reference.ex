@@ -1,4 +1,4 @@
-defmodule Cadence.DataSources.SourceCredentialReference do
+defmodule Cadence.Flight.DataSources.SourceCredentialReference do
   @moduledoc """
   Non-secret reference to credential material used by a data source.
 

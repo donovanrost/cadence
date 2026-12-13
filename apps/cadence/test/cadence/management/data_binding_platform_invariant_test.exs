@@ -7,7 +7,7 @@ defmodule Cadence.Management.DataBindingPlatformInvariantTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
   alias Cadence.Management.DataSources
 
   setup do

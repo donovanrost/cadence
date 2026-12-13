@@ -1,7 +1,7 @@
 defmodule Cadence.GroundNetworks.ProviderEvent do
   @moduledoc "Validated advisory provider event at the adapter boundary."
 
-  alias Cadence.GroundNetworks.Validation
+  alias Cadence.Flight.GroundNetworks.Validation
 
   @data_byte_limit 65_536
 

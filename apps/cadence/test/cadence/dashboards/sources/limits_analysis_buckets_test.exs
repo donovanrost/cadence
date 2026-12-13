@@ -9,7 +9,7 @@ defmodule Cadence.Dashboards.Sources.LimitsAnalysisBucketsTest do
     SourceResult
   }
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Dashboards.Sources.Limits
   alias Cadence.Limits.{DefinitionInterval, Event}

@@ -18,7 +18,7 @@ defmodule Cadence.Runtime.RelayRewindConsumerTest do
   import ExUnit.CaptureLog
 
   alias Cadence.Alarms.{EpisodeEventRow, EpisodeRow}
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressJournal.FileSystem, as: IngressJournal
   alias Cadence.RelayMissionFixture, as: Mission
   alias Cadence.Runtime.{IngressJournalConsumer, PartitionKey, PartitionOwner, Persistence}

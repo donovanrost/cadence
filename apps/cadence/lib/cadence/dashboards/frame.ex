@@ -7,7 +7,7 @@ defmodule Cadence.Dashboards.Frame do
 
   alias Cadence.Boundary.ContractNormalization
   alias Cadence.Dashboards.Field
-  alias Cadence.DataSources.AdapterRegistry
+  alias Cadence.Flight.DataSources.AdapterRegistry
 
   @type source :: atom()
   @type shape :: :scalar | :wide | :long | :events | :intervals | :matrix

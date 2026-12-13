@@ -1,7 +1,7 @@
 defmodule Cadence.Control.DataSources.SourceOperations do
   @moduledoc false
 
-  alias Cadence.DataSources.AdapterRegistry
+  alias Cadence.Flight.DataSources.AdapterRegistry
 
   alias Cadence.DataSources.SourceCapabilities
 
@@ -11,7 +11,11 @@ defmodule Cadence.Control.DataSources.SourceOperations do
 
   alias Cadence.Management.DataSources, as: SourceDefinitions
 
-  alias Cadence.DataSources.{DataSource, ResolvedSourceCredential, SourceCredentialMaterial}
+  alias Cadence.Flight.DataSources.{
+    DataSource,
+    ResolvedSourceCredential,
+    SourceCredentialMaterial
+  }
 
   alias Cadence.Boundary.Fingerprint
 

@@ -9,6 +9,8 @@ defmodule Cadence.GroundNetworks.ProviderEventInbox do
 
   alias Cadence.Platform.Auth.{Policy, Scope}
 
+  alias Cadence.Flight.GroundNetworks.Validation
+
   alias Cadence.GroundNetworks.{
     ProviderAudit,
     ProviderAuditEntry,
@@ -16,8 +18,7 @@ defmodule Cadence.GroundNetworks.ProviderEventInbox do
     ProviderEventCursor,
     ProviderEventCursors,
     ProviderEventInboxEntry,
-    ProviderEvidenceStore,
-    Validation
+    ProviderEvidenceStore
   }
 
   alias Cadence.GroundNetworks.ProviderEventInbox.InboxRow, as: ProviderEventInboxRow

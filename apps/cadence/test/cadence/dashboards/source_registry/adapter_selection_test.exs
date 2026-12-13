@@ -3,7 +3,7 @@ defmodule Cadence.Dashboards.SourceRegistry.AdapterSelectionTest do
 
   alias Cadence.Dashboards.ResolvedSourceBinding
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Dashboards.SourceRegistry.AdapterSelection
   alias Cadence.Dashboards.Sources.{Events, Limits, OperationalObservables, Telemetry}

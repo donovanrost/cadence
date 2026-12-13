@@ -1,7 +1,7 @@
 defmodule Cadence.Runtime.AdmittedFramingTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Protocol.TMFrameIngress
   alias Cadence.Runtime.{AdmittedFraming, SourceRuntimeBases}
 

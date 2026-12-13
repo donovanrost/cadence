@@ -16,7 +16,7 @@ defmodule Cadence.Dashboards.DocumentStoreFixtures do
 
   alias Cadence.Management.DataSources
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Dashboards.DocumentStore.DashboardRow, as: OpsDashboardRow
   alias Cadence.Dashboards.DocumentStore.VersionRow, as: DashboardVersionRow

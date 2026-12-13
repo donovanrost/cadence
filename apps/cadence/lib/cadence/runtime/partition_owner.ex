@@ -22,7 +22,7 @@ defmodule Cadence.Runtime.PartitionOwner do
   }
 
   alias Cadence.Capabilities.{Descriptor, ExecutionResult}
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
 
   alias Cadence.Protocol.{
     PacketRecord,

@@ -1,7 +1,8 @@
 defmodule Cadence.GroundNetworks.ProviderContact do
   @moduledoc "Validated external Contact with independent contact, pass, and delivery state."
 
-  alias Cadence.GroundNetworks.{DeliveryDescriptor, Validation}
+  alias Cadence.Flight.GroundNetworks.Validation
+  alias Cadence.GroundNetworks.DeliveryDescriptor
 
   @statuses %{
     "pending" => :pending,

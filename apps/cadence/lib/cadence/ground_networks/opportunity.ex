@@ -1,7 +1,7 @@
 defmodule Cadence.GroundNetworks.Opportunity do
   @moduledoc "Validated provider opportunity proposal."
 
-  alias Cadence.GroundNetworks.Validation
+  alias Cadence.Flight.GroundNetworks.Validation
 
   @availability %{
     "available" => :available,

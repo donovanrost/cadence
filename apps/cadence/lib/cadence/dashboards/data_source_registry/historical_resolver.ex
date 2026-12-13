@@ -11,9 +11,9 @@ defmodule Cadence.Dashboards.DataSourceRegistry.HistoricalResolver do
     TelemetryActions
   }
 
-  alias Cadence.DataSources.AdapterRegistry
+  alias Cadence.Flight.DataSources.AdapterRegistry
 
-  alias Cadence.DataSources.{DataBinding, DataBindingInterval, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataBindingInterval, DataSource}
 
   def resolve(
         %PlannedSourceRequest{} = request,

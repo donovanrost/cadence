@@ -10,7 +10,7 @@ defmodule Cadence.Dashboards.DataSourceRegistryTest do
 
   alias Cadence.DataSources.{SourceHealthEvent, SourceHealthStatus}
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   test "resolves default flight telemetry binding to managed QuestDB source" do
     request = source_request()

@@ -11,8 +11,8 @@ defmodule Cadence.Management.DataSources.Writes do
 
   alias Cadence.Control.DataSources, as: DataSourceControl
   alias Cadence.Control.ManagedResources
-  alias Cadence.DataSources.{AdapterRegistry, DataBinding, DataSource}
   alias Cadence.ExtensionCatalog
+  alias Cadence.Flight.DataSources.{AdapterRegistry, DataBinding, DataSource}
   alias Cadence.Management.DataSources
   alias Cadence.Management.DataSources.PlatformBindings
   alias Cadence.Platform.Auth.{Policy, Scope}

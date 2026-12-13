@@ -6,7 +6,7 @@ defmodule Cadence.IngressJournal.Evidence do
   same evidence identity and absolute byte provenance at both boundaries.
   """
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressJournal.{Entry, Identity}
 
   @spec from_entry(Entry.t()) :: {:ok, RawEvidence.t()} | {:error, term()}

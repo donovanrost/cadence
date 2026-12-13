@@ -6,7 +6,7 @@ defmodule Cadence.Comms.TransportKinds.TCPSocket.Fields do
   stays one screen of shape; the kind imports these.
   """
 
-  alias Cadence.Comms.PeerAddresses
+  alias Cadence.Flight.Comms.PeerAddresses
 
   @modes ["listen", "connect"]
   @direction_capabilities ["inbound", "outbound", "bidirectional"]

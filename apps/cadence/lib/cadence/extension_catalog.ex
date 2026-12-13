@@ -16,9 +16,9 @@ defmodule Cadence.ExtensionCatalog do
 
   alias Cadence.Dashboards.{WidgetRegistry, WidgetType}
 
-  alias Cadence.DataSources.AdapterRegistry
+  alias Cadence.Flight.DataSources.AdapterRegistry
 
-  alias Cadence.DataSources.AdapterDefinition
+  alias Cadence.Flight.DataSources.AdapterDefinition
 
   alias Cadence.Extensions.{
     ApplicationContribution,
