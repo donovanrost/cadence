@@ -15,7 +15,7 @@ defmodule Cadence.Applications.SpacecraftConfiguration.ApplicationInputs do
   alias Cadence.Applications.PacketBindings
   alias Cadence.Applications.TelemetryDecom
 
-  alias Cadence.Platform.ContentBasis
+  alias Cadence.Boundary.ContentBasis
   alias Cadence.SourceEndpoints
 
   @basis_version 2

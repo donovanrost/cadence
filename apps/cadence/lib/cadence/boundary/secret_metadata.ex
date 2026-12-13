@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.SecretMetadata do
+defmodule Cadence.Boundary.SecretMetadata do
   @moduledoc false
 
   @sensitive_keys ~w[

@@ -9,7 +9,7 @@ defmodule Cadence.Platform.EphemerisUploadJobs do
   outside one it is enqueued. No ids, no job.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Repo
 

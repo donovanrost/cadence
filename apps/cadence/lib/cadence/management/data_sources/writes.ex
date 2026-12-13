@@ -13,12 +13,12 @@ defmodule Cadence.Management.DataSources.Writes do
   alias Cadence.Control.ManagedResources
   alias Cadence.DataSources.{AdapterRegistry, DataBinding, DataSource}
   alias Cadence.ExtensionCatalog
-  alias Cadence.JSONBoundary
   alias Cadence.Management.DataSources
   alias Cadence.Management.DataSources.PlatformBindings
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Job
+  alias Cadence.Platform.JSONBoundary
   alias Cadence.Platform.Secrets.EnvBackend
 
   # What a write's records name as their source (event payloads, source and credential metadata).

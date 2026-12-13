@@ -7,8 +7,8 @@ defmodule Cadence.Dashboards.SourceFacts do
   revision cursors, and source health without resolving display frames.
   """
 
+  alias Cadence.Boundary.ContractNormalization
   alias Cadence.Dashboards.{PlannedSourceRequest, RuntimeCacheKey}
-  alias Cadence.Platform.ContractNormalization
 
   alias Cadence.DataSources.SourceWatermark
 

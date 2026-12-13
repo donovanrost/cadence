@@ -12,7 +12,7 @@ defmodule Cadence.Alarms.Lifecycle do
   import Ecto.Query
 
   alias Cadence.Alarms.{EpisodeEventRow, EpisodeRow}
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
   alias Cadence.Platform.Repo
 
   @note_bytes 1..2_000

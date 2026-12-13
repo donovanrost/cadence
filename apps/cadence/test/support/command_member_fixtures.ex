@@ -24,9 +24,9 @@ defmodule Cadence.CommandMemberFixtures do
     RequestValidation
   }
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Commanding.Groups.{Admission, CommandGroup, CommandGroupRow, GroupStore}
   alias Cadence.Management.Commanding.ApprovedCommand
-  alias Cadence.Platform.Ids
   alias Cadence.Platform.Repo
 
   @at ~U[2026-11-14 07:20:00Z]

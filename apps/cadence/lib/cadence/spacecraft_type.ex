@@ -14,7 +14,7 @@ defmodule Cadence.SpacecraftType do
   not here.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
   alias Cadence.Platform.Persistence.JsonDocument
 
   @type lifecycle_state :: :active | :deleted

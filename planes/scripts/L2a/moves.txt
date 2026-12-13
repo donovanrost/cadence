@@ -1,0 +1,9 @@
+# L2a: names for the helpers that become cadence_boundary, and the JSON boundary into Platform.
+# The move tool renames inside one project; relocate.sh then moves the boundary files into
+# packages/cadence_boundary (see planes/scripts/L2a/relocate.sh).
+Cadence.Platform.Ids -> Cadence.Boundary.Ids
+Cadence.Platform.ContractNormalization -> Cadence.Boundary.ContractNormalization
+Cadence.Platform.Fingerprint -> Cadence.Boundary.Fingerprint
+Cadence.Platform.SecretMetadata -> Cadence.Boundary.SecretMetadata
+Cadence.Platform.ContentBasis -> Cadence.Boundary.ContentBasis
+Cadence.JSONBoundary -> Cadence.Platform.JSONBoundary

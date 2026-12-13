@@ -15,8 +15,8 @@ defmodule Cadence.GroundNetworks.EphemerisStates do
 
   import Ecto.Query
 
+  alias Cadence.Boundary.Ids
   alias Cadence.GroundNetworks.EphemerisStateRow, as: Row
-  alias Cadence.Platform.Ids
   alias Cadence.Platform.Repo
 
   # The managed endpoint id is this prefix and the spacecraft id (`Ids.managed_source_endpoint_id/1`).

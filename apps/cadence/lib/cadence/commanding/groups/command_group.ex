@@ -5,7 +5,7 @@ defmodule Cadence.Commanding.Groups.CommandGroup do
   `Cadence.Commanding.CommandRequest`s carrying `command_group_id` and `group_slot`.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @type state :: :approval_pending | :queued | :rejected | :sent_back | :aborted
 

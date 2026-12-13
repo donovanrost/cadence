@@ -7,8 +7,8 @@ defmodule Cadence.Dashboards.Annotation do
   geometry, presentation hints, and an optional evidence link.
   """
 
+  alias Cadence.Boundary.ContractNormalization
   alias Cadence.Dashboards.{AnnotationSpan, DataLink}
-  alias Cadence.Platform.ContractNormalization
 
   @severities [:info, :warning, :error, :critical]
   @primitives [:line, :rail, :region]

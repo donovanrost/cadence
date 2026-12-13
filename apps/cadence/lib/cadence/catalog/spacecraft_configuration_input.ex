@@ -1,7 +1,7 @@
 defmodule Cadence.Catalog.SpacecraftConfigurationInput do
   @moduledoc "Finite editable inputs for the onboard computer configuration workspace."
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @fields ~w(catalog_revision_id telemetry_enabled commanding_enabled handled_apids protocol)
   @protocol_fields ~w(downlink uplink frame_size secondary_header_length insert_zone_length ocf_length truncated_primary_header)

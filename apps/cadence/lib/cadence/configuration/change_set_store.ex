@@ -3,8 +3,8 @@ defmodule Cadence.Configuration.ChangeSetStore do
 
   import Ecto.Query
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Configuration.{ChangeRow, ChangeSetRow, OpRow, ReviewRow}
-  alias Cadence.Platform.Ids
   alias Cadence.Platform.Repo
 
   # The states that make a set its lane's active one (U108): a configuration set is active while

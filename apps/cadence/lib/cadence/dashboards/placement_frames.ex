@@ -3,8 +3,8 @@ defmodule Cadence.Dashboards.PlacementFrames do
   Engine result bucket for one placement.
   """
 
+  alias Cadence.Boundary.ContractNormalization
   alias Cadence.Dashboards.{Annotation, Frame, ResolveWarning}
-  alias Cadence.Platform.ContractNormalization
 
   @type t :: %__MODULE__{
           primary: [Frame.t()],

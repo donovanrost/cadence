@@ -3,8 +3,8 @@ defmodule Cadence.Platform.Accounts.OrganizationInvitation do
   Invitation grant for a human to join an organization tenant.
   """
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
-  alias Cadence.Platform.Ids
 
   @statuses [:pending, :accepted, :revoked, :expired, :declined]
 

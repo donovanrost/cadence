@@ -8,7 +8,7 @@ defmodule Cadence.Dashboards.DashboardAction do
   evidence inspector can resolve directly.
   """
 
-  alias Cadence.Platform.ContractNormalization
+  alias Cadence.Boundary.ContractNormalization
 
   @targets [
     :telemetry_explore,

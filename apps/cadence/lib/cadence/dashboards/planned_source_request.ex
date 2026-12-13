@@ -10,8 +10,8 @@ defmodule Cadence.Dashboards.PlannedSourceRequest do
     TimeContext
   }
 
+  alias Cadence.Boundary.ContractNormalization
   alias Cadence.Dashboards.SourceRegistry.AdapterSelection
-  alias Cadence.Platform.ContractNormalization
 
   @type consumer :: %{
           required(:placement_id) => binary(),

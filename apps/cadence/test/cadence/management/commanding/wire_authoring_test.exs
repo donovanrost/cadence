@@ -14,7 +14,7 @@ defmodule Cadence.Management.Commanding.WireAuthoringTest do
     MissionModels
   }
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   setup do
     c = CommandReviewFixtures.scope!()

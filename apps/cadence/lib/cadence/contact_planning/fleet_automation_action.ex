@@ -2,7 +2,7 @@ defmodule Cadence.ContactPlanning.FleetAutomationAction do
   @moduledoc "Durable exact-grant checkpoint for one unattended fleet workflow action."
 
   import Cadence.Platform.Params, only: [optional_string!: 2]
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
   alias Cadence.Platform.Persistence.JsonDocument
 
   @actions [:plan, :repair, :submit, :approve, :execute]

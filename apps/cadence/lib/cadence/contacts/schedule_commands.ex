@@ -14,7 +14,7 @@ defmodule Cadence.Contacts.ScheduleCommands do
     UplinkLegs
   }
 
-  alias Cadence.JSONBoundary
+  alias Cadence.Platform.JSONBoundary
   alias Cadence.Platform.Missions
 
   @search_fields ~w(spacecraft_id route_key starts_at ends_at)

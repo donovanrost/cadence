@@ -9,10 +9,10 @@ defmodule Cadence.Dashboards.UserPreferences do
 
   import Ecto.Query
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Dashboards.DashboardUserPreference
   alias Cadence.Dashboards.DocumentStore.DashboardRow
   alias Cadence.Dashboards.UserPreferences.PreferenceRow
-  alias Cadence.Platform.Ids
   alias Cadence.Platform.Repo
 
   @conflict_target [:organization_id, :mission_id, :user_id, :dashboard_id]

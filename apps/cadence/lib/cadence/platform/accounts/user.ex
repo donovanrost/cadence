@@ -3,7 +3,7 @@ defmodule Cadence.Platform.Accounts.User do
   Platform user account.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @type capability :: :platform_admin
   @type lifecycle_state :: :active | :disabled

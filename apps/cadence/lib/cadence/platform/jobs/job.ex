@@ -3,7 +3,7 @@ defmodule Cadence.Platform.Jobs.Job do
   Durable background job state for Cadence runtime work.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   # outcome_unknown: a job whose real outcome was lost (it ran before the 11-14 jobs fix, or was
   # left :running at a node stop and isn't safe to run again). Never retried automatically.

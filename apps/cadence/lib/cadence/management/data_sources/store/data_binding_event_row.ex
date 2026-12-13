@@ -5,7 +5,7 @@ defmodule Cadence.Management.DataSources.Store.DataBindingEventRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Platform.SecretMetadata
+  alias Cadence.Boundary.SecretMetadata
 
   alias Cadence.DataSources.DataBindingEvent
   alias Cadence.Platform.Persistence.JsonDocument

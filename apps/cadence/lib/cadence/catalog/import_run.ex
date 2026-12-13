@@ -3,9 +3,9 @@ defmodule Cadence.Catalog.ImportRun do
   One durable execution of a catalog importer against a preserved artifact.
   """
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Catalog.Artifact
   alias Cadence.Catalog.Diagnostic
-  alias Cadence.Platform.Ids
 
   @type status :: :running | :completed | :failed
 

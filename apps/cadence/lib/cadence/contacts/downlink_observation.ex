@@ -3,7 +3,7 @@ defmodule Cadence.Contacts.DownlinkObservation do
   Canonical contact-level observation contributed by one downlink path.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @type t :: %__MODULE__{
           observation_id: binary(),

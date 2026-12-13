@@ -3,7 +3,7 @@ defmodule Cadence.Limits.Run do
   Summary of one telemetry limit evaluation run.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @type status :: :running | :completed | :failed
 

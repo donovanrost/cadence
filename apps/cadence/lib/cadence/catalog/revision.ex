@@ -3,8 +3,8 @@ defmodule Cadence.Catalog.Revision do
   Immutable imported version of a catalog database.
   """
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Catalog.Artifact
-  alias Cadence.Platform.Ids
 
   @type t :: %__MODULE__{
           catalog_revision_id: binary(),

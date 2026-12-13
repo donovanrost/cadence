@@ -8,7 +8,7 @@ defmodule Cadence.DataSources.SourceWatermark do
   without depending on source-specific metadata shapes.
   """
 
-  alias Cadence.Platform.ContractNormalization
+  alias Cadence.Boundary.ContractNormalization
 
   @logical_sources [:telemetry, :limits, :events, :operational_observables]
   @confidences [:authoritative, :best_effort, :unknown]

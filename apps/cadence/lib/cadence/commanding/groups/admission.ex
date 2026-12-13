@@ -6,9 +6,9 @@ defmodule Cadence.Commanding.Groups.Admission do
   release in order at its contact).
   """
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Commanding.{CommandQueueEntry, CommandRequest}
   alias Cadence.Commanding.Groups.GroupStore
-  alias Cadence.Platform.Ids
 
   @doc "Member requests for a group from `Validation` members, in `state`."
   @spec members(binary(), [map()], atom()) :: [CommandRequest.t()]

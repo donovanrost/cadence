@@ -25,8 +25,8 @@ defmodule Cadence.CommandGroupFixtures do
     UserRow
   }
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Platform.Auth.Scope
-  alias Cadence.Platform.Ids
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.Repo

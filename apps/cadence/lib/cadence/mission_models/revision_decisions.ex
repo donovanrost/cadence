@@ -22,10 +22,10 @@ defmodule Cadence.MissionModels.RevisionDecisions do
 
   import Ecto.Query
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Catalog.MissionModel.Revision
   alias Cadence.Governance.{Accountability, ActivationPolicy, DecisionRecord}
   alias Cadence.Platform.Auth.{Policy, Scope}
-  alias Cadence.Platform.Ids
 
   alias Cadence.MissionModels.{
     Comparison,

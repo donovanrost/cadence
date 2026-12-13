@@ -27,7 +27,7 @@ defmodule Cadence.Contacts.ProviderBooking do
     ProviderError
   }
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
   alias Cadence.Platform.Persistence.JsonDocument
 
   @provider_request_fields [

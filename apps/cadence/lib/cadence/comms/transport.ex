@@ -6,7 +6,7 @@ defmodule Cadence.Comms.Transport do
   use to move bytes; it does not represent an active connection or contact.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @type lifecycle_state :: :active | :archived
   @type transport_kind :: :tcp_socket

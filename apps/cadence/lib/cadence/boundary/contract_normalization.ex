@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.ContractNormalization do
+defmodule Cadence.Boundary.ContractNormalization do
   @moduledoc false
 
   @spec attr(map(), atom(), term()) :: term()

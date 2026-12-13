@@ -3,8 +3,8 @@ defmodule Cadence.Contacts.TransportProfile do
   Mission-owned reusable transport-extension configuration.
   """
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Contacts.KnownAtom
-  alias Cadence.Platform.Ids
 
   @type target_scope :: :path | :transport
   @type lifecycle_state :: :active | :deleted

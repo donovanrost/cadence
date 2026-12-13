@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.Ids do
+defmodule Cadence.Boundary.Ids do
   @moduledoc "Stable identifiers and safe route-segment validation."
 
   @boot_id_key {__MODULE__, :boot_id}

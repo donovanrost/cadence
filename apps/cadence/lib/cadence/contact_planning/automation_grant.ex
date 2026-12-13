@@ -17,8 +17,8 @@ defmodule Cadence.ContactPlanning.AutomationGrant do
   """
 
   import Cadence.Platform.Params, only: [optional_string!: 2]
+  alias Cadence.Boundary.Ids
   alias Cadence.ContactPlanning.ContentHash
-  alias Cadence.Platform.Ids
   alias Cadence.Platform.Persistence.JsonDocument
 
   @actions [:plan, :repair, :submit, :approve, :execute]

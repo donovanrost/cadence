@@ -3,7 +3,7 @@ defmodule Cadence.Contacts.CombinedDownlinkRecord do
   Canonical merged operational downlink record chosen by the contact combiner.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @type selected_reason :: :accepted | :selected_path_preferred | :higher_quality_preferred
 

@@ -3,8 +3,8 @@ defmodule Cadence.Contacts.ProviderBinding do
   Runtime configuration for one provider adapter bound under a path.
   """
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Contacts.KnownAtom
-  alias Cadence.Platform.Ids
 
   @type adapter_key :: atom()
 

@@ -3,7 +3,7 @@ defmodule Cadence.Platform.Organizations.Organization do
   Organization tenant boundary for Cadence.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @type t :: %__MODULE__{
           organization_id: binary(),

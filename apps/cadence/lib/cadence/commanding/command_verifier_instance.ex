@@ -3,9 +3,9 @@ defmodule Cadence.Commanding.CommandVerifierInstance do
   Durable post-release verifier instance created from a compiled verifier plan.
   """
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Catalog.Command.Compiler.VerifierPlan
   alias Cadence.Catalog.Command.MatchCriteria
-  alias Cadence.Platform.Ids
 
   @type lifecycle_state :: :pending | :satisfied | :failed | :timed_out | :canceled
   @type phase :: VerifierPlan.phase()

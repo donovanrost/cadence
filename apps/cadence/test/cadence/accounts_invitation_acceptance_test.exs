@@ -20,7 +20,7 @@ defmodule Cadence.AccountsInvitationAcceptanceTest do
     UserRow
   }
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
   alias Cadence.Platform.Organizations
   alias Cadence.Platform.Organizations.Organization
 

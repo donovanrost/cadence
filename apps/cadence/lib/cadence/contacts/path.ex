@@ -3,8 +3,8 @@ defmodule Cadence.Contacts.Path do
   Directional realized-contact path runtime definition.
   """
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Contacts.{KnownAtom, ProviderBinding, TransportBinding}
-  alias Cadence.Platform.Ids
 
   @type direction :: :uplink | :downlink
   @type selection_role :: :selected | :candidate | :contributing

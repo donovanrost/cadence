@@ -3,7 +3,7 @@ defmodule Cadence.GroundNetworks.ProviderEventInbox do
 
   import Ecto.Query
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
   alias Ecto.Adapters.SQL
   alias Ecto.{Changeset, Multi}
 

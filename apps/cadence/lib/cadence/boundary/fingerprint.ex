@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.Fingerprint do
+defmodule Cadence.Boundary.Fingerprint do
   @moduledoc "Plane-neutral stable fingerprints for cache and projection identities."
 
   @spec url_sha256(term()) :: binary()

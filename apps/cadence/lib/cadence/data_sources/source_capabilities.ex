@@ -7,8 +7,8 @@ defmodule Cadence.DataSources.SourceCapabilities do
   top of this adapter-level contract for request-aware planning.
   """
 
+  alias Cadence.Boundary.ContractNormalization
   alias Cadence.DataSources.AdapterRegistry
-  alias Cadence.Platform.ContractNormalization
   @frame_shapes [:scalar, :wide, :long, :events, :intervals, :matrix]
   @time_axes [:generation_time, :receipt_time, :occurred_at]
 

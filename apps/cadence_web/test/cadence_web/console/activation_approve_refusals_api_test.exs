@@ -7,9 +7,9 @@ defmodule CadenceWeb.Console.ActivationApproveRefusalsAPITest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.ApplicationDispatch.BindingSet
+  alias Cadence.Boundary.Ids
   alias Cadence.Management.Activations
   alias Cadence.Platform.Auth.Scope
-  alias Cadence.Platform.Ids
   alias CadenceWeb.TestFixtures
 
   setup do

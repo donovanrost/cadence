@@ -7,7 +7,7 @@ defmodule Cadence.ExactCommandAuthoringFixtures do
     MissionModels
   }
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   alias Cadence.Catalog.Importers.CadenceYamlDatabase
   alias Cadence.Catalog.Source

@@ -8,7 +8,7 @@ defmodule Cadence.Ingress.RawEvidence do
   (`receipt_time_at/2`).
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @receipt_times_key "journal_receipt_times"
 

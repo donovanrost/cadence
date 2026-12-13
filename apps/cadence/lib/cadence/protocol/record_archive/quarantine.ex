@@ -11,7 +11,7 @@ defmodule Cadence.Protocol.RecordArchive.Quarantine do
 
   import Ecto.Query
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
   alias Cadence.Platform.Persistence.Retention
   alias Cadence.Platform.Repo
   alias Cadence.Protocol.RecordArchive

@@ -8,8 +8,8 @@ defmodule Cadence.ContactPlanning.ContactRequirementTemplateVersion do
   Attrs with only `spacecraft_id` get that single-spacecraft target.
   """
 
+  alias Cadence.Boundary.Ids
   alias Cadence.ContactPlanning.{ContentHash, RequirementSchedule, TemplateTargets}
-  alias Cadence.Platform.Ids
   alias Cadence.Platform.Persistence.JsonDocument
 
   @type t :: %__MODULE__{

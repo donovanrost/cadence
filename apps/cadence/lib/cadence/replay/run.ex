@@ -3,7 +3,7 @@ defmodule Cadence.Replay.Run do
   Summary of one replay execution over persisted evidence and governed config.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @type status :: :running | :completed | :failed
 

@@ -3,8 +3,8 @@ defmodule Cadence.Contacts.TransportBinding do
   Runtime configuration for one transport-local capability bound under a path.
   """
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Contacts.KnownAtom
-  alias Cadence.Platform.Ids
 
   @type target_scope :: :path | :transport
 

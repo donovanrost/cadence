@@ -1,7 +1,7 @@
 defmodule Cadence.GroundNetworks.ProviderAccountGrant do
   @moduledoc "Versioned authorization for one mission to bind a Provider Account version."
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
   alias Cadence.Platform.Persistence.JsonDocument
 
   @states [:active, :revoked]

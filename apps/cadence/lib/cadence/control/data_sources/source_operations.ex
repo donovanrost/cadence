@@ -13,7 +13,7 @@ defmodule Cadence.Control.DataSources.SourceOperations do
 
   alias Cadence.DataSources.{DataSource, ResolvedSourceCredential, SourceCredentialMaterial}
 
-  alias Cadence.Platform.Fingerprint
+  alias Cadence.Boundary.Fingerprint
 
   alias Cadence.Platform.Secrets.ResolverConfiguration
 

@@ -3,8 +3,8 @@ defmodule Cadence.Contacts.ProviderProfile do
   Mission-owned reusable provider adapter configuration.
   """
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Contacts.KnownAtom
-  alias Cadence.Platform.Ids
 
   @type adapter_key :: atom()
   @type lifecycle_state :: :active | :deleted

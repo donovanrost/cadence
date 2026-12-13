@@ -3,7 +3,7 @@ defmodule Cadence.Dashboards.LifecycleEvent do
   Append-only event for dashboard document lifecycle transitions.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @type event_type ::
           :published

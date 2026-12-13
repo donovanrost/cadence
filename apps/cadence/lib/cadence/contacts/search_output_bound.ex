@@ -4,7 +4,7 @@ defmodule Cadence.Contacts.SearchOutputBound do
   opportunities as fit in 60 KB of trusted JSON, in order, with `truncated` set when some don't.
   """
 
-  alias Cadence.JSONBoundary
+  alias Cadence.Platform.JSONBoundary
 
   @max_bytes 60_000
 

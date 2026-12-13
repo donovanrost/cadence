@@ -16,7 +16,7 @@ defmodule Cadence.SemanticObservations.EvidenceIdBasisTest do
 
   import Cadence.TestSupport.SemanticTransitionFixtures
 
-  alias Cadence.Platform.ContentBasis
+  alias Cadence.Boundary.ContentBasis
   alias Cadence.SemanticObservations
   alias Cadence.SemanticObservations.{AlarmTransitionRow, MonitoringEvaluationRow}
   alias Cadence.SemanticRuntime

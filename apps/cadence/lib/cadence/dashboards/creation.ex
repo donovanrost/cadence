@@ -2,8 +2,8 @@ defmodule Cadence.Dashboards.Creation do
   @moduledoc "Scoped blank, clone and import creation independent of frontend delivery."
   require Logger
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Platform.Auth.{Policy, Scope}
-  alias Cadence.Platform.Ids
 
   alias Cadence.Dashboards.{
     AuthoringDefaults,

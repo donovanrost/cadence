@@ -12,8 +12,8 @@ defmodule Cadence.ApplicationDispatch.Dispatcher do
     WorkItem
   }
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Capabilities.Registry
-  alias Cadence.Platform.Ids
   alias Cadence.Protocol.PacketRecord
 
   @spec dispatch(PacketRecord.t(), BindingSet.t(), Registry.t()) ::

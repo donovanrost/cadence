@@ -16,7 +16,7 @@ defmodule Cadence.Platform.AccountsTest do
     UserRow
   }
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
   alias Cadence.Platform.Organizations.Organization
   alias Cadence.Platform.Repo
 

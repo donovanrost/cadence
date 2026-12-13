@@ -12,9 +12,9 @@ defmodule Cadence.GroundNetworks.PredictedPasses.Compute do
     `"spacecraft_id|ground_station_id"`, never stored.
   """
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Comms.GroundStation
   alias Cadence.GroundNetworks.ElementSet
-  alias Cadence.Platform.Ids
 
   @type row :: %{
           predicted_pass_id: binary(),

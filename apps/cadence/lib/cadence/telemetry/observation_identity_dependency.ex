@@ -1,7 +1,7 @@
 defmodule Cadence.Telemetry.ObservationIdentityDependency do
   @moduledoc "Stable dependency token for canonical telemetry observation state."
 
-  alias Cadence.Platform.Fingerprint
+  alias Cadence.Boundary.Fingerprint
   alias Cadence.Telemetry.Storage.ObservationIdentityState
 
   @spec from_states([ObservationIdentityState.t()]) :: map()

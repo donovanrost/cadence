@@ -3,8 +3,8 @@ defmodule Cadence.DataSources.SourceWatermarkEvent do
   Append-only data-source watermark transition.
   """
 
-  alias Cadence.Platform.Fingerprint
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Fingerprint
+  alias Cadence.Boundary.Ids
 
   @type confidence :: :authoritative | :best_effort | :unknown
   @type event_type :: :observed | :advanced | :retreated | :changed | :unknown

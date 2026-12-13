@@ -13,7 +13,7 @@ defmodule Cadence.SemanticRuntime.IdBasis do
       the derived output is refused with a reason, never hashed by accident.
   """
 
-  alias Cadence.Platform.ContentBasis
+  alias Cadence.Boundary.ContentBasis
 
   @doc "A time as canonical text (UTC, microseconds), or nil."
   @spec time(DateTime.t() | nil) :: binary() | nil

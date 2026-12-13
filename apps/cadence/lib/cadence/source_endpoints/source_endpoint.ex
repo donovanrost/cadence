@@ -4,7 +4,7 @@ defmodule Cadence.SourceEndpoints.SourceEndpoint do
   runtime partition ownership.
   """
 
-  alias Cadence.Platform.Ids
+  alias Cadence.Boundary.Ids
 
   @type t :: %__MODULE__{
           source_endpoint_id: binary(),

@@ -3,8 +3,8 @@ defmodule Cadence.MissionModels.CommandAuthoringBasis do
 
   import Ecto.Query
 
+  alias Cadence.Boundary.Ids
   alias Cadence.MissionModels.{RevisionRow, RuntimePlanRow}
-  alias Cadence.Platform.Ids
   alias Cadence.Platform.Repo
 
   @targets ["telemetry", "algorithm", "monitoring", "command"]

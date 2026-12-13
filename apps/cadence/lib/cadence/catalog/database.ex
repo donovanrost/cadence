@@ -3,8 +3,8 @@ defmodule Cadence.Catalog.Database do
   Mission-scoped logical catalog library entry.
   """
 
+  alias Cadence.Boundary.Ids
   alias Cadence.Catalog.Artifact
-  alias Cadence.Platform.Ids
 
   @type t :: %__MODULE__{
           catalog_database_id: binary(),
