@@ -239,9 +239,21 @@ items =
   Enum.map(test_files, &{:test, &1, test_need[&1]}) ++
     Enum.map(Map.keys(support), &{:support, &1, support_need[&1]})
 
+# A file may pin its home with `# planes:home <layer>` in its first lines: the home is then that
+# layer although the file compiles lower (the Management boot test names no Management module,
+# because Management owns no process). Pins are listed in the summary.
+pins =
+  for {_kind, path, _need} <- items,
+      first = path |> File.stream!() |> Enum.take(5) |> Enum.join(),
+      [_, pin] = Regex.run(~r/#\s*planes:home\s+(\w+)/, first) || [nil, nil],
+      pin != nil,
+      into: %{},
+      do: {path, String.to_atom(pin)}
+
 findings =
   for {kind, path, need} <- items do
     home = TS.Homes.path_home(path)
+    need = if pins[path] && not TS.Homes.below?(pins[path], need), do: pins[path], else: need
 
     cond do
       is_nil(home) -> {:unplaced, kind, path, need, home}
@@ -308,6 +320,7 @@ counts = Enum.frequencies_by(findings, &elem(&1, 0))
 per_home =
   Enum.frequencies_by(items, fn {kind, path, need} -> {kind, TS.Homes.path_home(path) || need} end)
 
+for {path, pin} <- pins, do: IO.puts("pinned: #{path} -> #{pin}")
 IO.puts("homes: #{length(items)} files checked (#{length(test_files)} test, #{map_size(support)} support), #{length(compiled)} test files compiled")
 
 for {{kind, home}, n} <- Enum.sort(per_home), do: IO.puts("  #{kind} #{home}: #{n}")
