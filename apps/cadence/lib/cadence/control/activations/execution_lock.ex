@@ -13,7 +13,7 @@ defmodule Cadence.Control.Activations.ExecutionLock do
   an exit signal.
   """
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Ecto.Adapters.SQL
 
   # Repo settings that aren't the database session's.

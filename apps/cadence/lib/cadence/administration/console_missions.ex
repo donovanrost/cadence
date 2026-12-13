@@ -7,8 +7,9 @@ defmodule Cadence.Administration.ConsoleMissions do
   """
 
   alias Cadence.Auth.{Policy, Scope}
-  alias Cadence.{Ids, Missions}
+  alias Cadence.Missions
   alias Cadence.Missions.Mission
+  alias Cadence.Platform.Ids
 
   @slug ~r/^[a-z0-9][a-z0-9-]*$/
 

@@ -5,8 +5,8 @@ defmodule Cadence.Protocol.RecordArchive.Postgres.PacketRecordRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Persistence.OrganizationScope
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.OrganizationScope
   alias Cadence.Protocol.PacketRecord
 
   @primary_key {:packet_id, :string, autogenerate: false}

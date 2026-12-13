@@ -7,7 +7,7 @@ defmodule Cadence.FleetRevisionFixtures do
 
   alias Cadence.Activations.{BindingSetActivation, BindingSetActivationRow}
   alias Cadence.Catalog.{FleetSnapshot, SpacecraftConfigurationInput}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc """
   Activates generation `generation` of the mission with `assignments` (`%{spacecraft_id =>

@@ -4,7 +4,7 @@ defmodule Cadence.Configuration.Document do
   (`"frame_parameters.frame_size"`). Lists and scalars are leaves; only maps nest.
   """
 
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @type t :: %{optional(String.t()) => term()}
   @type change :: %{path: String.t(), before: term(), after: term()}

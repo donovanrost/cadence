@@ -3,7 +3,7 @@ defmodule Cadence.Dashboards.LibraryStore do
   import Ecto.Query
   alias Cadence.Dashboards.{DashboardLibraryItem, DashboardLibraryVersion}
   alias Cadence.Dashboards.DocumentStore.DashboardRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   @page_size 25
 
   def load(org, mission, query) do

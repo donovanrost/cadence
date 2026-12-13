@@ -15,12 +15,12 @@ defmodule CadenceWeb.TestFixtures do
   }
 
   alias Cadence.Dashboards.{Document, Placement, PlacementEditor}
-  alias Cadence.Ids
   alias Cadence.Missions.Mission
   alias Cadence.Organizations.Organization
+  alias Cadence.Platform.Ids
   alias Cadence.{Spacecraft, SpacecraftType}
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.TestSupport.CatalogTestActor
 
   @default_password "durable-password-123"

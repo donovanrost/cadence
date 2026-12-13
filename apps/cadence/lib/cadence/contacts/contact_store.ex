@@ -22,7 +22,7 @@ defmodule Cadence.Contacts.ContactStore do
   alias Cadence.OperationalEvents
   alias Cadence.OperationalEvents.Event, as: OperationalEvent
   alias Cadence.Platform.EventBus
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @spec persist_scheduled(ScheduledContact.t()) ::
           {:ok, ScheduledContact.t()} | {:error, term()}

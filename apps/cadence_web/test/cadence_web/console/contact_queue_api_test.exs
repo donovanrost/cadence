@@ -6,7 +6,7 @@ defmodule CadenceWeb.Console.ContactQueueAPITest do
   alias Cadence.Auth.Scope
   alias Cadence.Comms.{GroundStation, GroundStationStore, StationAvailability}
   alias Cadence.Contacts.PassResults.Row
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 
   setup do

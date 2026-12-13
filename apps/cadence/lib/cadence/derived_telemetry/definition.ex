@@ -5,7 +5,7 @@ defmodule Cadence.DerivedTelemetry.Definition do
 
   alias Cadence.DerivedTelemetry.ExpressionEvaluator
   alias Cadence.DerivedTelemetry.ExpressionParser
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type t :: %__MODULE__{
           derived_definition_id: binary(),

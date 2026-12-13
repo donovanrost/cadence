@@ -2,8 +2,8 @@ defmodule Cadence.GroundNetworks.CredentialResolver do
   @moduledoc "Provider control-plane adapter for the shared credential registry."
 
   alias Cadence.GroundNetworks.ProviderCredentials
-  alias Cadence.Secrets.{EnvBackend, Resolver}
-  alias Cadence.Secrets.ResolverConfiguration
+  alias Cadence.Platform.Secrets.{EnvBackend, Resolver}
+  alias Cadence.Platform.Secrets.ResolverConfiguration
 
   @type resolver :: (binary() -> {:ok, binary()} | {:error, term()})
 

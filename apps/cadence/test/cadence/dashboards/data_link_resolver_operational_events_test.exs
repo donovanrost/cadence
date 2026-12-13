@@ -7,10 +7,10 @@ defmodule Cadence.Dashboards.DataLinkResolverOperationalEventsTest do
   alias Cadence.Dashboards.{DataLink, DataLinkResolver}
   alias Cadence.OperationalEvents
   alias Cadence.OperationalEvents.Event
+  alias Cadence.Platform.Repo
   alias Cadence.Projections.DataSources.Health, as: SourceHealth
   alias Cadence.Projections.MissionEvents
   alias Cadence.Reads.MissionEvents, as: MissionEventReads
-  alias Cadence.Repo
   alias Cadence.Runtime.{ManagedActionRequest, ManagedCapabilityRecord}
 
   test "resolves mission event and contact links" do

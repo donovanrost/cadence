@@ -6,8 +6,8 @@ defmodule Cadence.Dashboards.DocumentStore.DashboardRow do
   import Ecto.Changeset
 
   alias Cadence.Dashboards.Document
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Persistence.OrganizationScope
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.OrganizationScope
 
   @primary_key {:dashboard_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

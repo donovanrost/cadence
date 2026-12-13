@@ -4,8 +4,8 @@ defmodule Cadence.Projections.RuntimeFactConsumer do
   use GenServer
 
   alias Cadence.Platform.EventBus
+  alias Cadence.Platform.Repo
   alias Cadence.Projections.MissionEvents
-  alias Cadence.Repo
 
   alias Cadence.Runtime.{
     DownlinkRecordsPersisted,

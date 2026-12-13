@@ -15,8 +15,8 @@ defmodule Cadence.Commanding.Cancellation do
 
   alias Cadence.Commanding.{CommandQueueEntryRow, CommandRequestRow}
   alias Cadence.Commanding.Groups.ExpiryEvent
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
 
   @cancelable_request_states ~w(validated approval_pending approved)
   @ended_unstarted_states ~w(canceled rejected)

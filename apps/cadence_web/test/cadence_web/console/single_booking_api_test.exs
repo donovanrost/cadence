@@ -3,8 +3,8 @@ defmodule CadenceWeb.Console.SingleBookingAPITest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.ContactScheduleFixtures, as: Fixtures
-  alias Cadence.Jobs
-  alias Cadence.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.TestSupport.FakeProviderClient
   alias CadenceWeb.TestFixtures
 

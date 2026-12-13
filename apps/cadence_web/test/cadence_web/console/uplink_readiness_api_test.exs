@@ -9,8 +9,8 @@ defmodule CadenceWeb.Console.UplinkReadinessAPITest do
   alias Cadence.Contacts.ScheduledContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.Control.{UplinkQualification, UplinkReadiness}
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 
   setup do

@@ -13,8 +13,8 @@ defmodule Cadence.Reads.ProtocolAnomalies do
 
   import Ecto.Query
 
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.EntityNames, as: Names
-  alias Cadence.Repo
 
   @default_limit 100
   @max_limit 200

@@ -12,7 +12,7 @@ defmodule Cadence.Projections.FactConsumersTest do
     assert Process.whereis(Cadence.Management.Supervisor) == nil
     assert Process.whereis(Cadence.Control.Supervisor) == nil
     assert Process.whereis(Cadence.Runtime.Supervisor) == nil
-    assert Process.whereis(Cadence.Repo) == nil
+    assert Process.whereis(Cadence.Platform.Repo) == nil
 
     start_supervised!(EventBus)
     test_pid = self()
@@ -94,6 +94,6 @@ defmodule Cadence.Projections.FactConsumersTest do
     assert Process.whereis(Cadence.Management.Supervisor) == nil
     assert Process.whereis(Cadence.Control.Supervisor) == nil
     assert Process.whereis(Cadence.Runtime.Supervisor) == nil
-    assert Process.whereis(Cadence.Repo) == nil
+    assert Process.whereis(Cadence.Platform.Repo) == nil
   end
 end

@@ -4,8 +4,8 @@ defmodule Cadence.Runtime.Supervisor do
   use Supervisor
 
   alias Cadence.IngressArchive
-  alias Cadence.Platform.RootComposition
   alias Cadence.Protocol.RecordArchive
+  alias Cadence.RootComposition
 
   alias Cadence.Runtime.{
     ProcessNamespace,

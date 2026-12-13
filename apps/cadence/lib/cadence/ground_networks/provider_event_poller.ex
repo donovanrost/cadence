@@ -17,7 +17,7 @@ defmodule Cadence.GroundNetworks.ProviderEventPoller do
     Validation
   }
 
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @default_poll_interval_ms 5_000
   @default_max_concurrency 4

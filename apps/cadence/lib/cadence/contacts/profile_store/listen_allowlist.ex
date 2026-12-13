@@ -7,7 +7,7 @@ defmodule Cadence.Contacts.ProfileStore.ListenAllowlist do
 
   alias Cadence.Comms.{PeerAddresses, ProviderDeliveryListenerRead}
   alias Cadence.Contacts.ProviderProfile
-  alias Cadence.Secrets.ProviderDeliveryListenerIdentity, as: ServerIdentity
+  alias Cadence.Platform.Secrets.ProviderDeliveryListenerIdentity, as: ServerIdentity
 
   @doc """
   Whether an active listen-mode TCP provider profile names a usable source allowlist

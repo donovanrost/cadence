@@ -8,7 +8,7 @@ defmodule Cadence.Management.DataSources.Store.DataBindingEventRow do
   alias Cadence.Platform.SecretMetadata
 
   alias Cadence.DataSources.DataBindingEvent
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:data_binding_event_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

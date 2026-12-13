@@ -8,8 +8,8 @@ defmodule Cadence.Contacts.ProviderReservation do
   """
 
   alias Cadence.Contacts.KnownAtom
-  alias Cadence.Ids
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @type lifecycle_state ::
           :requesting

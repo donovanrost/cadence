@@ -10,10 +10,10 @@ defmodule Cadence.SpacecraftStore.Bulk do
   import Ecto.Query
 
   alias Cadence.Missions
-  alias Cadence.Persistence.JsonDocument
   alias Cadence.Platform.PassPredictionJobs
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Repo
   alias Cadence.Spacecraft
   alias Cadence.SpacecraftStore.SpacecraftRow
   alias Ecto.Changeset

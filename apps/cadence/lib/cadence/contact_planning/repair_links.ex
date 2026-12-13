@@ -9,7 +9,7 @@ defmodule Cadence.ContactPlanning.RepairLinks do
   import Ecto.Query
 
   alias Cadence.Management.Contacts.Store.FleetPlanningRunRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @spec list(binary(), binary()) :: [
           %{

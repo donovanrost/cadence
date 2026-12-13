@@ -11,7 +11,7 @@ defmodule Cadence.Commanding.RequestValidation do
   alias Cadence.Catalog.Command.{Invocation, WireEncoding}
   alias Cadence.Commanding.CommandRequest
   alias Cadence.MissionModels
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Reads.MissionModels.ActiveBasis
   alias Cadence.Runtime.MissionModelPlanDecoder
   alias Cadence.SourceEndpoints

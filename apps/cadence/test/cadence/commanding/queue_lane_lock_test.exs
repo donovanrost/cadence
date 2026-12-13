@@ -5,7 +5,7 @@ defmodule Cadence.Commanding.QueueLaneLockTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Commanding.QueueLaneLock
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Ecto.Adapters.SQL.Sandbox
 
   @lanes for i <- 1..20, do: "lane-#{i}"

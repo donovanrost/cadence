@@ -5,13 +5,14 @@ defmodule Cadence.GroupReleaseFixtures do
   """
 
   alias Cadence.Catalog.Artifact
+  alias Cadence.Platform.Jobs
 
   alias Cadence.Commanding.CommandRequest
   alias Cadence.Commanding.Groups.{CommandGroup, GroupStore}
   alias Cadence.CommandMemberFixtures
   alias Cadence.Contacts.{Path, RealizedContact, ScheduledContact, TransportBinding}
-  alias Cadence.Ids
-  alias Cadence.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Jobs.Runner, as: JobRunner
   alias Cadence.SourceEndpoints.SourceEndpoint
   alias Cadence.Spacecraft
 
@@ -194,8 +195,8 @@ defmodule Cadence.GroupReleaseFixtures do
         requested_by: %{"service_identity_id" => "svc-bootstrap"}
       )
 
-    {:ok, job} = Cadence.Jobs.fetch_job_for_run(:catalog_import_run, run.import_run_id)
-    _claimed = Cadence.Jobs.claim_jobs(1)
+    {:ok, job} = Jobs.fetch_job_for_run(:catalog_import_run, run.import_run_id)
+    _claimed = Jobs.claim_jobs(1)
     {:ok, %{status: :completed}} = JobRunner.run_job(job.job_id)
     {:ok, completed} = Cadence.Catalog.fetch_import_run(@org, @mission, run.import_run_id)
 

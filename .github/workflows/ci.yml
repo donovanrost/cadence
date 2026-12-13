@@ -369,7 +369,7 @@ jobs:
       - uses: ./.github/actions/setup-cadence
         with:
           node: "false"
-      # cadence_web uses Cadence.Repo but, unlike apps/cadence, has no DB setup alias.
+      # cadence_web uses Cadence.Platform.Repo but, unlike apps/cadence, has no DB setup alias.
       - name: Create and migrate the cadence test database
         working-directory: apps/cadence
         run: mix db.setup.test
@@ -520,7 +520,7 @@ jobs:
           echo "E2E_PERSONA_PASSWORD=$persona" >> "$GITHUB_ENV"
       - name: Create and migrate the database and QuestDB
         working-directory: apps/cadence_web
-        run: mix ecto.create -r Cadence.Repo && mix ecto.migrate -r Cadence.Repo && mix cadence.questdb.migrate
+        run: mix ecto.create -r Cadence.Platform.Repo && mix ecto.migrate -r Cadence.Platform.Repo && mix cadence.questdb.migrate
       - name: Start the simulator
         working-directory: apps/cadence_simulator
         run: |
@@ -676,7 +676,7 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
         working-directory: packages/cadence_catalog
         run: mix test
-      # The simulator suite uses Cadence.Repo but, unlike apps/cadence, has no DB setup alias.
+      # The simulator suite uses Cadence.Platform.Repo but, unlike apps/cadence, has no DB setup alias.
       - name: Create and migrate the cadence test database
         id: db
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
@@ -936,7 +936,7 @@ jobs:
           printf '<!doctype html><html><head></head><body></body></html>\n' > apps/cadence_web/priv/static/console/index.html
       - name: Migrate the empty Postgres and QuestDB stores
         working-directory: apps/cadence_web
-        run: mix ecto.create -r Cadence.Repo && mix ecto.migrate -r Cadence.Repo && mix cadence.questdb.migrate
+        run: mix ecto.create -r Cadence.Platform.Repo && mix ecto.migrate -r Cadence.Platform.Repo && mix cadence.questdb.migrate
       - name: Start the simulator
         working-directory: apps/cadence_simulator
         run: |

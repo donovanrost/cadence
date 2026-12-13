@@ -6,11 +6,11 @@ defmodule Cadence.Protocol.RecordArchive.FileSystemTest do
 
   alias Cadence.Ingress.RawEvidence
 
+  alias Cadence.Platform.Repo
   alias Cadence.Protocol.{PacketRecord, RecordArchive, TransferFrameRecord}
   alias Cadence.Protocol.RecordArchive.FileSystem
   alias Cadence.Protocol.RecordArchive.FileSystem.{IdentityRow, SegmentRow}
   alias Cadence.Replay.Scope
-  alias Cadence.Repo
 
   setup context do
     base_path = context.tmp_dir

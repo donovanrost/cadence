@@ -13,7 +13,7 @@ defmodule Cadence.MissionModels.RevisionDecisionsTest do
   alias Cadence.MissionModelFixtures
   alias Cadence.MissionModels
   alias Cadence.MissionModels.{Comparison, RevisionRow}
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   setup do
     org = "org-model-decisions-#{System.unique_integer([:positive])}"

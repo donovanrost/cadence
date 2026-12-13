@@ -4,12 +4,12 @@ defmodule Cadence.CommandReviewFixtures do
   alias Cadence.Auth.Scope
   alias Cadence.Commanding.CommandRequest
   alias Cadence.CommandMemberFixtures
-  alias Cadence.Ids
   alias Cadence.Missions
   alias Cadence.Missions.Mission
   alias Cadence.Organizations
   alias Cadence.Organizations.Organization
-  alias Cadence.Repo
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Repo
 
   @doc "A mission and a reviewer in it; `role` is the reviewer's organization role."
   def scope!(role \\ :organization_admin) do

@@ -5,8 +5,8 @@ defmodule Cadence.ContactPlanning.ContactRequirementOccurrence do
   """
 
   import Cadence.Platform.Params, only: [optional_string!: 2]
-  alias Cadence.Ids
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @states [:materializing, :generated, :failed]
 

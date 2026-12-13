@@ -1,9 +1,9 @@
 defmodule Cadence.LimitsTest do
-  alias Cadence.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.Control.DerivedTelemetry, as: DerivedTelemetryService
   alias Cadence.DerivedTelemetry.Store, as: DerivedTelemetryStore
-  alias Cadence.Jobs
+  alias Cadence.Platform.Jobs
   use Cadence.ConfigCase, async: false
 
   alias Cadence.ApplicationDispatch.{BindingRule, BindingSet}
@@ -144,7 +144,7 @@ defmodule Cadence.LimitsTest do
 
     assert queued_job.status == :queued
 
-    assert [claimed_job] = Cadence.Jobs.claim_jobs(1)
+    assert [claimed_job] = Jobs.claim_jobs(1)
     assert claimed_job.job_id == queued_job.job_id
     assert claimed_job.run_id == run.limit_run_id
 

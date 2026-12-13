@@ -5,8 +5,8 @@ defmodule Cadence.SpacecraftTypeStore.SpacecraftTypeRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Persistence.OrganizationScope
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.OrganizationScope
   alias Cadence.SpacecraftType
 
   @primary_key false

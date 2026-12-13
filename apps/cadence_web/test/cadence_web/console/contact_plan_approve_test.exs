@@ -13,7 +13,7 @@ defmodule CadenceWeb.Console.ContactPlanApproveTest do
 
   alias Cadence.ContactPlanning.{ContactPlanApprovals, PlanOperations}
   alias Cadence.Management.Contacts.Store.{ContactOpportunitySnapshotRow, ContactPlanApprovalRow}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias CadenceWeb.Console.SchedulingRunner
   alias CadenceWeb.{ContactPlanningFixtures, TestFixtures}
 

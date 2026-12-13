@@ -29,8 +29,8 @@ defmodule Cadence.Configuration.Submission do
   }
 
   alias Cadence.Governance.{Accountability, ActivationLocks, ActivationPolicy}
-  alias Cadence.Ids
-  alias Cadence.Repo
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Repo
 
   # Apply runs the pipeline and, for profile-framed sets, builds a fleet generation inside one
   # transaction; the default 15 s is too short under load (qa #19), as for activations.

@@ -13,7 +13,7 @@ defmodule Cadence.Accounts.InvitationResponses do
   alias Cadence.Accounts
   alias Cadence.Accounts.{OrganizationInvitationRow, UserRow}
   alias Cadence.Organizations.OrganizationRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @type pending :: %{
           organization_invitation_id: binary(),

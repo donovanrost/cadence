@@ -25,7 +25,7 @@ defmodule Cadence.Governance.BindingSetStorage do
 
   alias Cadence.Governance.{BindingRuleRow, BindingSetRow, CapabilityInstanceRow}
   alias Cadence.Platform.ContentHash
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @placeholder "$source_endpoint_ref$"
 

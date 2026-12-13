@@ -18,7 +18,7 @@ defmodule Cadence.MissionModelCatalogNaming do
   alias Cadence.Catalog.{Artifact, ImportRun, ImportRunRow, Revision, RevisionRow}
   alias Cadence.MissionModels
   alias Cadence.MissionModels.{Compositions, EffectiveRevisionRow}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @system %{"actor_kind" => "system", "system_id" => "cadence-test", "name" => "Cadence test"}
 

@@ -15,15 +15,15 @@ defmodule Cadence.CommandGroupFixtures do
   alias Cadence.Control.{AuthoredVersions, ModelWithdrawal}
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.ExactCommandAuthoringFixtures
-  alias Cadence.Ids
   alias Cadence.Management.Transports
   alias Cadence.MissionModelApproval
   alias Cadence.MissionModels
   alias Cadence.MissionModels.Compositions
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures
   alias Cadence.Reads.CommandPreflight
-  alias Cadence.Repo
 
   @doc """
   A mission with the exact-authoring catalog active and `count` commandable spacecraft (ids

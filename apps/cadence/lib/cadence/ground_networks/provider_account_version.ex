@@ -2,7 +2,7 @@ defmodule Cadence.GroundNetworks.ProviderAccountVersion do
   @moduledoc "Immutable effective configuration for one Provider Account version."
 
   alias Cadence.GroundNetworks.MissionProvider
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @ingestion_modes [:polling, :webhook, :hybrid, :disabled]
 

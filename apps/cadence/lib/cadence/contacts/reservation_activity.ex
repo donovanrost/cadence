@@ -7,7 +7,7 @@ defmodule Cadence.Contacts.ReservationActivity do
   import Ecto.Query
 
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   # Still booked, or still being booked: what an operator would release in Contacts.
   @booked ~w(requesting pending confirmed unknown)

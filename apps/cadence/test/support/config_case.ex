@@ -7,7 +7,7 @@ defmodule Cadence.ConfigCase do
     quote do
       @moduletag :config
 
-      alias Cadence.Repo
+      alias Cadence.Platform.Repo
 
       import Ecto
       import Ecto.Changeset

@@ -20,8 +20,8 @@ defmodule Cadence.Commanding.Groups.GroupStore do
   }
 
   alias Cadence.Commanding.Groups.{CommandGroup, CommandGroupEventRow, CommandGroupRow}
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
 
   @chunk 500
 

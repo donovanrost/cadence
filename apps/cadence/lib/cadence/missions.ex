@@ -9,7 +9,7 @@ defmodule Cadence.Missions do
 
   alias Cadence.Missions.{Mission, MissionRow}
   alias Cadence.Organizations
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @spec persist_mission(Mission.t()) :: {:ok, Mission.t()} | {:error, term()}
   def persist_mission(%Mission{} = mission) do

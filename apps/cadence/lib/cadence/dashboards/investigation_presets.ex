@@ -9,7 +9,7 @@ defmodule Cadence.Dashboards.InvestigationPresets do
 
   alias Cadence.Dashboards.DocumentStore.DashboardRow, as: OpsDashboardRow
   alias Cadence.Dashboards.InvestigationPresets.PresetRow, as: DashboardInvestigationPresetRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @spec save(binary(), binary(), binary(), map(), keyword()) ::
           {:ok, InvestigationPreset.t()}

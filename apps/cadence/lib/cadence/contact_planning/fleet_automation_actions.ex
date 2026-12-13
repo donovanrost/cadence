@@ -12,7 +12,7 @@ defmodule Cadence.ContactPlanning.FleetAutomationActions do
   }
 
   alias Cadence.Control.Contacts.Store.FleetAutomationActionRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @document_limit 128 * 1_024
 

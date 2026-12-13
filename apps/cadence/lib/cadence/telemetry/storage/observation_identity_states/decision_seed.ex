@@ -11,7 +11,7 @@ defmodule Cadence.Telemetry.Storage.ObservationIdentityStates.DecisionSeed do
   partition. The fetched row must carry the decided identity. Any error writes nothing.
   """
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.Telemetry.{HistoryStore, PhysicalSampleQuery, Sample}
   alias Cadence.Telemetry.Storage.ObservationEnvelope
 

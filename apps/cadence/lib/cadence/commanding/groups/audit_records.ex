@@ -20,8 +20,8 @@ defmodule Cadence.Commanding.Groups.AuditRecords do
 
   alias Cadence.Commanding.{CommandApprovalRow, CommandRequestRow}
   alias Cadence.Commanding.Groups.{CommandGroupEventRow, CommandGroupRow}
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
 
   @group_kinds ~w(submitted approved approved_with_exclusions sent_back rejected aborted
                   released_on_contact hold_acknowledged member_canceled)

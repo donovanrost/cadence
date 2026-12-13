@@ -13,7 +13,7 @@ defmodule Cadence.Alarms.History do
   import Ecto.Query
 
   alias Cadence.Alarms.{EpisodeEventRow, EpisodeRow, Queries}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @horizon_days 90
   @max_limit 200

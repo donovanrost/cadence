@@ -5,8 +5,8 @@ defmodule Cadence.Runtime.ManagedRecords.ManagedTimerEventRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Persistence.OrganizationScope
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.OrganizationScope
   alias Cadence.Runtime.ManagedTimerEvent
 
   @primary_key {:timer_event_id, :string, autogenerate: false}

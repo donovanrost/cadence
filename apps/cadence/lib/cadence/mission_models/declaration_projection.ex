@@ -8,7 +8,7 @@ defmodule Cadence.MissionModels.DeclarationProjection do
   JSON (string keys).
   """
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @max_ids 4096
 

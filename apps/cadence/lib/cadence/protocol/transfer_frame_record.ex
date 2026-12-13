@@ -3,7 +3,7 @@ defmodule Cadence.Protocol.TransferFrameRecord do
   Canonical transfer-frame-level record emitted after protocol extraction.
   """
 
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type t :: %__MODULE__{
           frame_record_id: binary(),

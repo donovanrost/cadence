@@ -11,10 +11,10 @@ defmodule Cadence.Applications.SpacecraftConfiguration.Assignments do
   import Ecto.Query
 
   alias Cadence.Applications.SpacecraftConfiguration.AssignmentRow
-  alias Cadence.Ids
   alias Cadence.Platform.ContentBasis
   alias Cadence.Platform.ContentHash
-  alias Cadence.Repo
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Repo
 
   @artifacts "spacecraft_configuration_artifacts"
   @heads "spacecraft_configuration_heads"

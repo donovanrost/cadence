@@ -3,9 +3,9 @@ defmodule Cadence.Limits.DefinitionLifecycleEvent do
   Append-only lifecycle event for a governed limit definition becoming effective.
   """
 
-  alias Cadence.Ids
   alias Cadence.Limits.Definition
   alias Cadence.Platform.Fingerprint
+  alias Cadence.Platform.Ids
 
   @type event_type ::
           :registered

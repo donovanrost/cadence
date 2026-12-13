@@ -99,7 +99,7 @@ defmodule Cadence.Telemetry.Storage.WatermarkCoalescerTest do
   describe "flush" do
     # These write to the database, so they need a sandbox owner of their own.
     setup do
-      pid = Sandbox.start_owner!(Cadence.Repo, shared: false)
+      pid = Sandbox.start_owner!(Cadence.Platform.Repo, shared: false)
       on_exit(fn -> Sandbox.stop_owner(pid) end)
       :ok
     end

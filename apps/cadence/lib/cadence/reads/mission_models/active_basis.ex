@@ -16,7 +16,7 @@ defmodule Cadence.Reads.MissionModels.ActiveBasis do
   alias Cadence.Activations.GenerationReceipts
   alias Cadence.Commanding.AuthoringIdentity
   alias Cadence.Control.MissionModelPromotion
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.Runtime.MissionModelPlanDecoder
 
   @doc "Reads the immutable active generation for saved-versus-active configuration comparison."

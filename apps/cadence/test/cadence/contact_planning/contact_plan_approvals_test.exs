@@ -17,7 +17,7 @@ defmodule Cadence.ContactPlanning.ContactPlanApprovalsTest do
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Contacts, as: ManagementContacts
   alias Cadence.Management.Contacts.Store.{ContactPlanApprovalRow, ContactPlanVersionRow}
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Spacecraft
 
   @organization_id "org-contact-plan-approvals"
@@ -382,7 +382,7 @@ defmodule Cadence.ContactPlanning.ContactPlanApprovalsTest do
       assert approval.skipped == [%{"snapshot_id" => b_id, "reason" => "opportunity_expired"}]
 
       assert [%{skipped_document: [%{"snapshot_id" => ^b_id}]}] =
-               Cadence.Repo.all(
+               Repo.all(
                  from(row in ContactPlanApprovalRow,
                    where: row.contact_plan_id == ^c.plan.contact_plan_id
                  )
@@ -518,7 +518,7 @@ defmodule Cadence.ContactPlanning.ContactPlanApprovalsTest do
   end
 
   defp policy_documents(schema, plan_id) do
-    Cadence.Repo.all(
+    Repo.all(
       from(row in schema, where: row.contact_plan_id == ^plan_id, select: row.policy_document)
     )
   end
@@ -873,7 +873,7 @@ defmodule Cadence.ContactPlanning.ContactPlanApprovalsTest do
       assert approval.reason == nil
 
       assert [%{reason: nil}] =
-               Cadence.Repo.all(
+               Repo.all(
                  from(row in Cadence.Management.Contacts.Store.ContactPlanApprovalRow,
                    where: row.contact_plan_id == ^context.plan.contact_plan_id,
                    select: %{reason: row.reason}

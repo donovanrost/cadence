@@ -4,8 +4,8 @@ defmodule Cadence.SourceEndpointFixtures do
   routes, bindings, or ingress evidence to a known persisted row.
   """
 
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Repo
   alias Cadence.SourceEndpoints.{SourceEndpoint, SourceEndpointRow}
 
   def persist(%SourceEndpoint{} = endpoint) do

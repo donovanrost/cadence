@@ -7,9 +7,9 @@ defmodule Cadence.JobsOutcomeUnknownTest do
 
   import Ecto.Query
 
-  alias Cadence.Jobs
-  alias Cadence.Jobs.BackgroundJobRow
-  alias Cadence.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Jobs.BackgroundJobRow
+  alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   test "an outcome_unknown job reads back, isn't run, retried or requeued" do
     {:ok, job} = Jobs.enqueue(:catalog_import_run, "mission-outcome-unknown", "lost", %{})

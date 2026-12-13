@@ -7,7 +7,7 @@ defmodule Cadence.DataSources.DataSourceEvent do
   and future source administration screens can explain source mutations.
   """
 
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type event_type :: :registered | :changed | :enabled | :disabled
   @type status :: :active | :disabled

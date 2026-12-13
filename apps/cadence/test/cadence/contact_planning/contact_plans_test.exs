@@ -6,7 +6,7 @@ defmodule Cadence.ContactPlanning.ContactPlansTest do
   alias Cadence.ContactPlanning.{ContactPlans, ContactRequirements, Planner}
   alias Cadence.Management.Contacts.Store.ContactPlanOpportunityRefRow
   alias Cadence.Management.Contacts.Store.ContactPlanRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.Spacecraft
 
   @organization_id "org-contact-plans"

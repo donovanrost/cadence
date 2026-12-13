@@ -6,10 +6,10 @@ defmodule Cadence.JobsClaimPriorityTest do
   """
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Jobs
-  alias Cadence.Jobs.{BackgroundJobRow, Job}
-  alias Cadence.Jobs.Runner, as: JobRunner
-  alias Cadence.Repo
+  alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Jobs.{BackgroundJobRow, Job}
+  alias Cadence.Platform.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.Repo
 
   @mission "mission-claim-priority"
 
@@ -152,7 +152,7 @@ defmodule Cadence.JobsClaimPriorityTest do
     unique = make_ref()
 
     start_supervised!(
-      {Cadence.Jobs.Supervisor,
+      {Cadence.Platform.Jobs.Supervisor,
        name: nil,
        dispatcher_name: {:global, {__MODULE__, :dispatcher, unique}},
        worker_supervisor_name: {:global, {__MODULE__, :worker_supervisor, unique}},

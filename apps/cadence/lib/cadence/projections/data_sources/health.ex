@@ -20,8 +20,8 @@ defmodule Cadence.Projections.DataSources.Health do
   alias Cadence.OperationalEvents.Event, as: OperationalEvent
   alias Cadence.Platform.EventBus
 
+  alias Cadence.Platform.Repo
   alias Cadence.Projections.DataSources.Health.{EventRow, StatusRow}
-  alias Cadence.Repo
 
   @type record_result ::
           {:ok, SourceHealthEvent.t(), SourceHealthStatus.t()}

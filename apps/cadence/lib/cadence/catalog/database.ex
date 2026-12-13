@@ -4,7 +4,7 @@ defmodule Cadence.Catalog.Database do
   """
 
   alias Cadence.Catalog.Artifact
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type t :: %__MODULE__{
           catalog_database_id: binary(),

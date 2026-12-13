@@ -5,11 +5,11 @@ defmodule Cadence.Protocol.RecordArchive.IndexTest do
   import Ecto.Query
 
   alias Cadence.Ingress.RawEvidence
+  alias Cadence.Platform.Repo
   alias Cadence.Protocol.{PacketRecord, RecordArchive, TransferFrameRecord}
   alias Cadence.Protocol.RecordArchive.FileSystem
   alias Cadence.Protocol.RecordArchive.FileSystem.{IdentityRow, Index, SegmentRow}
   alias Cadence.Replay.Scope
-  alias Cadence.Repo
 
   setup %{tmp_dir: base_path} do
     unique = System.unique_integer([:positive])

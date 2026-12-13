@@ -3,8 +3,8 @@ defmodule Cadence.Reads.ConfigRevisionEventsTest do
   use Cadence.DataCase, async: false
 
   alias Cadence.Configuration.{Ledger, RevisionRow}
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.{EventLog, MissionTimeline}
-  alias Cadence.Repo
 
   @org "org-config-revision-events"
   @mission "mission-config-revision-events"

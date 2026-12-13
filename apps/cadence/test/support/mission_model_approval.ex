@@ -5,7 +5,7 @@ defmodule Cadence.MissionModelApproval do
   """
 
   alias Cadence.MissionModels.RevisionRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc "The revision, approved."
   def approve!(organization_id, mission_id, revision_id) do

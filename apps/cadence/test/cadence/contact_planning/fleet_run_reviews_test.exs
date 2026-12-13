@@ -12,8 +12,8 @@ defmodule Cadence.ContactPlanning.FleetRunReviewsTest do
   }
 
   alias Cadence.FleetRunFixtures, as: Fixtures
+  alias Cadence.Platform.Repo
   alias Cadence.PolicyReviewer
-  alias Cadence.Repo
   setup do: Fixtures.setup_run()
 
   test "scoped review is read-only and continuation requires exact observed evidence", c do

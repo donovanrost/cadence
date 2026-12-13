@@ -1,7 +1,7 @@
 defmodule Cadence.GroundNetworks.MissionProvider do
   @moduledoc "Mission-owned provider control-plane setup."
 
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @provider_types [:simulator]
   @client_keys [:simulator_http]

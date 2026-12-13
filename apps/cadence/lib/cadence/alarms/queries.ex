@@ -10,7 +10,7 @@ defmodule Cadence.Alarms.Queries do
   import Ecto.Query
 
   alias Cadence.Alarms.{EpisodeCursor, EpisodeEventRow, EpisodeRow}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @max_limit 200
   @sources %{"catalog_monitoring" => :catalog_monitoring, "ground_limit" => :ground_limit}

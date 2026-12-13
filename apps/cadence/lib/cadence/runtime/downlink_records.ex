@@ -4,7 +4,7 @@ defmodule Cadence.Runtime.DownlinkRecords do
   import Ecto.Query
 
   alias Cadence.Contacts.{CombinedDownlinkRecord, DownlinkDiagnostic, DownlinkObservation}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   alias Cadence.Runtime.DownlinkRecords.{
     CombinedDownlinkRecordRow,

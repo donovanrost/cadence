@@ -10,7 +10,7 @@ defmodule Cadence.Accounts.MemberNames do
   import Ecto.Query
 
   alias Cadence.Accounts.{OrganizationMembershipRow, UserRow}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc """
   Which of `user_ids` are people at all, whatever their membership (#472: a non-member still

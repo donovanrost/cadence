@@ -8,8 +8,8 @@ defmodule Cadence.MissionModels.ApprovalReads do
   import Ecto.Query
 
   alias Cadence.MissionModels.{ComparisonReportRow, RevisionRow, RuntimePlanRow}
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
 
   @statuses ~w(candidate approved rejected retired)
 

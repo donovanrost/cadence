@@ -3,8 +3,8 @@ defmodule Cadence.Catalog.Artifact do
   Preserved source artifact for one catalog import input.
   """
 
-  alias Cadence.Ids
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @type catalog_family :: :telemetry | :command | :combined
 

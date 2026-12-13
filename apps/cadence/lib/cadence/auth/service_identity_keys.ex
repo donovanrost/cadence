@@ -8,7 +8,7 @@ defmodule Cadence.Auth.ServiceIdentityKeys do
   import Ecto.Query
 
   alias Cadence.Auth.{Scope, ServiceAccountability, ServiceIdentityRow}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc """
   Issues a new API token for an active identity; the old one stops authenticating. Whoever rotates

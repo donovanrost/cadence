@@ -10,7 +10,7 @@ defmodule Cadence.ContactPlanning.FleetPlanningStarts do
     TemplateSupersession
   }
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc """
   The start's template fan-out over `window` (`%{horizon_start, horizon_end}`): `count` toward

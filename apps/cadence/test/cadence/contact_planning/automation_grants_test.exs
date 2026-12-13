@@ -4,6 +4,7 @@ defmodule Cadence.ContactPlanning.AutomationGrantsTest do
   alias Cadence.Accounts.{OrganizationMembership, User}
   alias Cadence.Auth
   alias Cadence.Auth.{Scope, ServiceIdentity}
+  alias Cadence.Platform.Repo
 
   alias Cadence.ContactPlanning.{
     AutomationGrants,
@@ -390,7 +391,7 @@ defmodule Cadence.ContactPlanning.AutomationGrantsTest do
              FleetPlanningPolicies.fetch_active_locked(@organization_id, @mission_id)
 
     assert {:ok, {:ok, policy, version}} =
-             Cadence.Repo.transaction(fn ->
+             Repo.transaction(fn ->
                FleetPlanningPolicies.fetch_active_locked(@organization_id, @mission_id)
              end)
 

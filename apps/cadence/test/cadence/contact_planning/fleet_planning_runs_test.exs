@@ -3,6 +3,7 @@ defmodule Cadence.ContactPlanning.FleetPlanningRunsTest do
 
   alias Cadence.Accounts.{OrganizationMembership, User}
   alias Cadence.Auth.Scope
+  alias Cadence.Platform.Repo
 
   alias Cadence.ContactPlanning.{
     ContactRequirements,
@@ -13,7 +14,7 @@ defmodule Cadence.ContactPlanning.FleetPlanningRunsTest do
 
   alias Cadence.Management.Contacts.Store.FleetPlanningRunRow
   alias Cadence.Management.Contacts.Store.FleetPlanningScoreDocumentRow
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.PolicyReviewer
   alias Cadence.Spacecraft
 
@@ -84,16 +85,16 @@ defmodule Cadence.ContactPlanning.FleetPlanningRunsTest do
       )
     ]
 
-    assert {2, nil} = Cadence.Repo.insert_all(FleetPlanningScoreDocumentRow, rows)
+    assert {2, nil} = Repo.insert_all(FleetPlanningScoreDocumentRow, rows)
 
     assert %FleetPlanningScoreDocumentRow{organization_id: @organization_id} =
-             Cadence.Repo.get_by!(FleetPlanningScoreDocumentRow,
+             Repo.get_by!(FleetPlanningScoreDocumentRow,
                mission_id: @mission_id,
                score_document_sha256: sha256
              )
 
     assert %FleetPlanningScoreDocumentRow{organization_id: ^other_organization_id} =
-             Cadence.Repo.get_by!(FleetPlanningScoreDocumentRow,
+             Repo.get_by!(FleetPlanningScoreDocumentRow,
                mission_id: other_mission_id,
                score_document_sha256: sha256
              )
@@ -135,7 +136,7 @@ defmodule Cadence.ContactPlanning.FleetPlanningRunsTest do
 
     # #466: the stored trigger actor is kind, id and display name only, with no email.
     stored_row =
-      Cadence.Repo.get!(
+      Repo.get!(
         FleetPlanningRunRow,
         run.fleet_planning_run_id
       )

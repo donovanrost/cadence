@@ -1,8 +1,8 @@
 defmodule Cadence.GroundNetworks.ProviderCredential do
   @moduledoc "Stable, non-secret registry record for a Provider Account credential."
 
-  alias Cadence.Ids
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @statuses [:active, :revoked]
   @backend_types [:env, :external]

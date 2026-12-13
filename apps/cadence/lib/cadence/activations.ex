@@ -26,7 +26,7 @@ defmodule Cadence.Activations do
   alias Cadence.OperationalEvents
   alias Cadence.OperationalEvents.Event, as: OperationalEvent
   alias Cadence.Platform.EventBus
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc """
   The content hash recorded when a binding-set version was activated (its latest activation), or

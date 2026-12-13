@@ -1,7 +1,7 @@
 defmodule Cadence.SessionTestSupport do
   @moduledoc false
   @behaviour Cadence.Runtime.SessionQualification
-  alias Cadence.Platform.RootComposition
+  alias Cadence.RootComposition
   alias Cadence.Runtime.{MissionRuntime, ProcessNamespace, TransportRuntime}
 
   # This policy exists only in test/support. It is not a TCP qualification.

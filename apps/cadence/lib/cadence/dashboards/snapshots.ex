@@ -23,7 +23,7 @@ defmodule Cadence.Dashboards.Snapshots do
   }
 
   alias Cadence.Dashboards.DocumentStore.DashboardRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @visibility ~w(authorized_runtime_data definition_only)
 

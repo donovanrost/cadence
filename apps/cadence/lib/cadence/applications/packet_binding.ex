@@ -2,7 +2,7 @@ defmodule Cadence.Applications.PacketBinding do
   @moduledoc "One resolved packet or selector bound to an installed application input."
 
   alias Cadence.Applications.PacketBindingResource
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type t :: %__MODULE__{
           packet_binding_id: binary(),

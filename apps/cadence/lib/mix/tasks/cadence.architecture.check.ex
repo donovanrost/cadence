@@ -22,7 +22,7 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
 
   use Mix.Task
 
-  alias Cadence.Architecture.{
+  alias Cadence.Platform.Architecture.{
     Baseline,
     CompiledGraph,
     DependencyBoundary,

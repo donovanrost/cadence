@@ -21,8 +21,8 @@ defmodule Cadence.Reads.AlarmEvents do
 
   alias Cadence.Limits.Event
   alias Cadence.Missions
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.PointParameters
-  alias Cadence.Repo
   alias Cadence.SemanticObservations.{AlarmTransitionRow, LatestAlarmStateRow}
   alias Cadence.SemanticRuntime.AlarmLevel
 

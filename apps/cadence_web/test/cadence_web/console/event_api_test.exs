@@ -5,8 +5,8 @@ defmodule CadenceWeb.Console.EventAPITest do
 
   alias Cadence.OperationalEvents
   alias Cadence.OperationalEvents.Event, as: OperationalEvent
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
   alias Cadence.SpacecraftStore.SpacecraftRow
   alias CadenceWeb.MissionReadModelFixtures
   alias CadenceWeb.TestFixtures

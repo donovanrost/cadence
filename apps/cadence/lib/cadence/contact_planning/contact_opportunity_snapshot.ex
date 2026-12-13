@@ -1,7 +1,7 @@
 defmodule Cadence.ContactPlanning.ContactOpportunitySnapshot do
   @moduledoc "Immutable normalized provider Opportunity captured for mission planning."
 
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @availability [:available, :limited, :unavailable]
 

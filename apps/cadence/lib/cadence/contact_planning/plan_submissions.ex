@@ -10,7 +10,8 @@ defmodule Cadence.ContactPlanning.PlanSubmissions do
   import Ecto.Query
 
   alias Cadence.Governance.ActivationPolicy
-  alias Cadence.Repo
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Repo
 
   @primary_key {:contact_plan_submission_id, :string, autogenerate: false}
   schema "contact_plan_submissions" do
@@ -35,7 +36,7 @@ defmodule Cadence.ContactPlanning.PlanSubmissions do
     round = latest_round(attrs.organization_id, attrs.mission_id, attrs.contact_plan_id) + 1
 
     %__MODULE__{
-      contact_plan_submission_id: Cadence.Ids.new("contact_plan_submission"),
+      contact_plan_submission_id: Ids.new("contact_plan_submission"),
       organization_id: attrs.organization_id,
       mission_id: attrs.mission_id,
       contact_plan_id: attrs.contact_plan_id,

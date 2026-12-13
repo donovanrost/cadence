@@ -9,7 +9,7 @@ defmodule Cadence.Commanding.Groups.Waiting do
 
   alias Cadence.Commanding.CommandRequestRow
   alias Cadence.Commanding.Groups.CommandGroupRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc "`%{group_id => [source_endpoint_ref]}` in target order."
   @spec endpoints(binary(), binary(), [binary()]) :: %{binary() => [binary()]}

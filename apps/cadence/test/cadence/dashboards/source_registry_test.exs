@@ -11,6 +11,8 @@ defmodule Cadence.Dashboards.SourceRegistryTest do
     SourceRegistry
   }
 
+  alias Cadence.Platform.Repo
+
   alias Cadence.Dashboards.SourceRegistry.ExecutionMonitoring
   alias Cadence.DataSources.SourceCapabilities
 
@@ -778,7 +780,7 @@ defmodule Cadence.Dashboards.SourceRegistryTest do
 
   test "a task blocked on a Postgres query reads as platform store, one waiting elsewhere as source" do
     {:ok, conn} =
-      Postgrex.start_link(Keyword.drop(Cadence.Repo.config(), [:name, :pool, :pool_size]))
+      Postgrex.start_link(Keyword.drop(Repo.config(), [:name, :pool, :pool_size]))
 
     querying = spawn(fn -> Postgrex.query!(conn, "SELECT pg_sleep(5)", []) end)
     waiting = spawn(fn -> receive do: (:never -> :ok) end)

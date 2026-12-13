@@ -3,6 +3,7 @@ defmodule CadenceWeb.Console.TemplateSupersessionTest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.Auth.Scope
+  alias Cadence.Platform.Repo
 
   alias Cadence.ContactPlanning.{
     ContactPlans,
@@ -132,7 +133,7 @@ defmodule CadenceWeb.Console.TemplateSupersessionTest do
         assert [{^v2, [{^id, 1, :template_versioned}]}] = prepared
 
         assert {:ok, :ok} =
-                 Cadence.Repo.transaction(fn ->
+                 Repo.transaction(fn ->
                    TemplateSupersession.cancel_prepared(
                      c.scope,
                      c.mission.mission_id,

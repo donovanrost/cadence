@@ -7,7 +7,7 @@ defmodule Cadence.Management.Contacts.Store.ContactOpportunitySnapshotRow do
 
   alias Cadence.ContactPlanning.ContactOpportunitySnapshot
   alias Cadence.Management.Contacts.Store.ContactPlanningSearchRow
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:contact_opportunity_snapshot_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

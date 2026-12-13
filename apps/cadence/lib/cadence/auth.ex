@@ -10,7 +10,7 @@ defmodule Cadence.Auth do
   alias Cadence.Auth.{Policy, Scope, ServiceAccountability, ServiceIdentity, ServiceIdentityRow}
   alias Cadence.Missions
   alias Cadence.Organizations
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Ecto.Changeset
 
   @type issued_service_identity :: %{

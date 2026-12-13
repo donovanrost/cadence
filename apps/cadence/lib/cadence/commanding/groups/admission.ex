@@ -8,7 +8,7 @@ defmodule Cadence.Commanding.Groups.Admission do
 
   alias Cadence.Commanding.{CommandQueueEntry, CommandRequest}
   alias Cadence.Commanding.Groups.GroupStore
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @doc "Member requests for a group from `Validation` members, in `state`."
   @spec members(binary(), [map()], atom()) :: [CommandRequest.t()]

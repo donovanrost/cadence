@@ -179,7 +179,7 @@ For `config_env() == :prod`, Cadence currently expects:
 
 These configure:
 
-- `Cadence.Repo`
+- `Cadence.Platform.Repo`
 - `CadenceWeb.Endpoint`
 
 The web application is the production composition root, so
@@ -246,7 +246,7 @@ or adapter execution time.
 
 Profile-driven local tooling is loaded through:
 
-- [`Cadence.DevProfile`](../../apps/cadence/lib/cadence/dev_profile.ex)
+- [`Cadence.Platform.DevProfile`](../../apps/cadence/lib/cadence/dev_profile.ex)
 
 Profiles live under:
 

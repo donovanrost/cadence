@@ -1,7 +1,7 @@
 defmodule Cadence.Runtime.ProcessedIngressBatchTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Observability
+  alias Cadence.Platform.Observability
   alias Cadence.Runtime.ProcessedIngressBatch
 
   test "retains trace contexts and persistence queue timing" do

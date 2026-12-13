@@ -11,9 +11,9 @@ defmodule Cadence.Contacts.ArchiveQuarantineAttention do
   alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Contacts.{ContactStore, RealizedContact}
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Protocol.RecordArchive.Quarantine
-  alias Cadence.Repo
 
   @source "archive_quarantine"
   @conflict "quarantined"

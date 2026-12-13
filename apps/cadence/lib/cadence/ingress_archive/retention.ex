@@ -1,7 +1,7 @@
 defmodule Cadence.IngressArchive.Retention do
   @moduledoc """
   Retention for the filesystem ingress archive (#694): an index row lives as long as its segment,
-  and a segment lives `ingress_archive_days` (`Cadence.Persistence.Retention`).
+  and a segment lives `ingress_archive_days` (`Cadence.Platform.Persistence.Retention`).
 
   A segment is written in a moment, so it has one age. A chunk takes the first `chunk_segments`
   object keys with an expired row, keeps those whose rows are *all* expired (a segment that
@@ -14,11 +14,11 @@ defmodule Cadence.IngressArchive.Retention do
   (rows arrive in time order, so it is tiny).
   """
 
-  @behaviour Cadence.Persistence.Retention.Rule
+  @behaviour Cadence.Platform.Persistence.Retention.Rule
 
-  alias Cadence.Persistence.Retention
+  alias Cadence.Platform.Persistence.Retention
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.SegmentArchive.Segment
-  alias Cadence.Repo
 
   @archive_backend "filesystem"
 

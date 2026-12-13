@@ -1,7 +1,7 @@
 defmodule Cadence.ContactPlanning.ContactRequirement do
   @moduledoc "Stable mission-owned Contact Requirement identity and current projection."
 
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @lifecycle_states [:active, :closed, :canceled]
 

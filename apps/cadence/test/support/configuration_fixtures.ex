@@ -3,6 +3,7 @@ defmodule Cadence.ConfigurationFixtures do
 
   alias Cadence.Accounts.{OrganizationMembership, OrganizationMembershipRow, User, UserRow}
   alias Cadence.Auth.Scope
+  alias Cadence.Platform.Repo
 
   @doc "Persists an organization + mission and returns their ids."
   def configuration_mission(prefix \\ "cfg") do
@@ -44,8 +45,8 @@ defmodule Cadence.ConfigurationFixtures do
   defp persist_member(organization_id, user, membership) do
     case Cadence.Organizations.fetch_organization(organization_id) do
       {:ok, _organization} ->
-        Cadence.Repo.insert!(UserRow.changeset(user))
-        Cadence.Repo.insert!(OrganizationMembershipRow.changeset(membership))
+        Repo.insert!(UserRow.changeset(user))
+        Repo.insert!(OrganizationMembershipRow.changeset(membership))
 
       _no_organization ->
         :ok

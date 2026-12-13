@@ -5,7 +5,7 @@ defmodule Cadence.GroundNetworks.ProviderEventCursors.CursorRow do
   import Ecto.Changeset
 
   alias Cadence.GroundNetworks.ProviderEventCursor
-  alias Cadence.Persistence.{JsonDocument, OrganizationScope}
+  alias Cadence.Platform.Persistence.{JsonDocument, OrganizationScope}
 
   @primary_key {:provider_event_cursor_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

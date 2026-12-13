@@ -19,7 +19,7 @@ defmodule Cadence.Governance.Accountability do
   import Ecto.Query
 
   alias Cadence.Auth.{ServiceAccountability, ServiceIdentityRow}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @type actor :: map() | {:user, binary()} | {:service, binary()} | nil
 

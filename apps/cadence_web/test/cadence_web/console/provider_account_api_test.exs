@@ -3,7 +3,7 @@ defmodule CadenceWeb.Console.ProviderAccountAPITest do
   use CadenceWeb.ConnCase, async: false
 
   alias Cadence.GroundNetworks.{ProviderAccounts, ProviderCredentials}
-  alias Cadence.Secrets.{EnvBackend, ResolverConfiguration}
+  alias Cadence.Platform.Secrets.{EnvBackend, ResolverConfiguration}
   alias CadenceWeb.TestFixtures
 
   test "lists accounts with status and permissions; members can't read" do

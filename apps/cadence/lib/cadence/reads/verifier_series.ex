@@ -16,7 +16,7 @@ defmodule Cadence.Reads.VerifierSeries do
   alias Cadence.Commanding.Groups.GroupStore
   alias Cadence.Commanding.RequestValidation
   alias Cadence.Ops.PointCatalog
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Reads.{SpacecraftLive, Telemetry}
   alias Cadence.Reads.VerifierSeries.Points
 

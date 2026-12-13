@@ -5,8 +5,8 @@ defmodule Cadence.Control.Replay.Store.ReplayRunRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Persistence.OrganizationScope
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.OrganizationScope
   alias Cadence.Replay.Run
 
   @primary_key {:replay_run_id, :string, autogenerate: false}

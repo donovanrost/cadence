@@ -6,11 +6,11 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.Writer do
   # today); moving to a finer key (a path) changes only that function.
 
   alias Cadence.Ingress.RawEvidence
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.SegmentArchive.Metrics
   alias Cadence.Protocol.{PacketRecord, TransferFrameRecord}
   alias Cadence.Protocol.RecordArchive.FileSystem
   alias Cadence.Protocol.RecordArchive.FileSystem.Writer.Mission
-  alias Cadence.Repo
 
   @default_flush_interval_ms 250
   @default_flush_count 250

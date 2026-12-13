@@ -9,10 +9,10 @@ defmodule Cadence.Control.DataSources.TSDBBackendLifecycleJobs do
   alias Cadence.DataSources.DeploymentStatus
 
   alias Cadence.DataSources.DataSource
-  alias Cadence.Ids
-  alias Cadence.Jobs
-  alias Cadence.Jobs.Job
   alias Cadence.Management.ManagedResources
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Jobs.Job
 
   @job_type :tsdb_backend_lifecycle
 

@@ -4,7 +4,7 @@ defmodule Cadence.Repo.Migrations.IndexAllTerminalBackgroundJobsForRetention do
   @disable_ddl_transaction true
   @disable_migration_lock true
 
-  # #702 retired historical telemetry workflows, so Cadence.Jobs.Retention no longer exempts their
+  # #702 retired historical telemetry workflows, so Cadence.Platform.Jobs.Retention no longer exempts their
   # jobs (#976). The partial index follows the sweep's predicate: every completed or failed job.
   def up do
     drop_if_exists(

@@ -6,7 +6,7 @@ defmodule Cadence.Commanding.Groups.CommandGroupRow do
   import Ecto.Changeset
 
   alias Cadence.Commanding.Groups.CommandGroup
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:command_group_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

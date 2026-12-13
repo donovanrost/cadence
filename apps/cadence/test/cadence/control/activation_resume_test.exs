@@ -154,12 +154,12 @@ defmodule Cadence.Control.ActivationResumeTest do
 
   test "a lock connection that can't start is an interrupted execution, not a crash", c do
     # The lock's session can't connect (as when the database is at max connections).
-    config = Application.get_env(:cadence, Cadence.Repo)
-    Application.put_env(:cadence, Cadence.Repo, Keyword.put(config, :port, 1))
-    on_exit(fn -> Application.put_env(:cadence, Cadence.Repo, config) end)
+    config = Application.get_env(:cadence, Cadence.Platform.Repo)
+    Application.put_env(:cadence, Cadence.Platform.Repo, Keyword.put(config, :port, 1))
+    on_exit(fn -> Application.put_env(:cadence, Cadence.Platform.Repo, config) end)
 
     assert {:error, :activation_execution_interrupted} = ControlActivations.execute(c.approved)
-    Application.put_env(:cadence, Cadence.Repo, config)
+    Application.put_env(:cadence, Cadence.Platform.Repo, config)
     assert Process.alive?(self())
   end
 

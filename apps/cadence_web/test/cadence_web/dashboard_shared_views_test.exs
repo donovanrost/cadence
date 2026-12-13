@@ -5,6 +5,7 @@ defmodule CadenceWeb.DashboardSharedViewsTest do
   """
   use CadenceWeb.ConnCase, async: false
   alias Cadence.Auth.Scope
+  alias Cadence.Platform.Repo
 
   alias Cadence.Dashboards.{
     Document,
@@ -225,7 +226,7 @@ defmodule CadenceWeb.DashboardSharedViewsTest do
     {:ok, share} =
       share
       |> Ecto.Changeset.change(expires_at: ~U[2020-01-01 00:00:00.000000Z])
-      |> Cadence.Repo.update()
+      |> Repo.update()
 
     assert {:error, :unavailable} = load(c, :share, share.dashboard_share_id)
     {:ok, _} = Management.revoke_share(c.org, c.mission, share.dashboard_share_id)
@@ -247,7 +248,7 @@ defmodule CadenceWeb.DashboardSharedViewsTest do
       {:ok, _} =
         snapshot
         |> Ecto.Changeset.change(document: Map.put(original, key, value))
-        |> Cadence.Repo.update()
+        |> Repo.update()
 
       assert {:error, :unavailable} = load(c, :snapshot, snapshot.dashboard_snapshot_id)
     end

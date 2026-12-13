@@ -45,7 +45,7 @@ end
 if config_env() == :test do
   partition = System.get_env("MIX_TEST_PARTITION", "")
 
-  config :cadence, Cadence.Repo, database: "cadence_test#{partition}"
+  config :cadence, Cadence.Platform.Repo, database: "cadence_test#{partition}"
 
   config :cadence, :ingress_journal,
     base_path:

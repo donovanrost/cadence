@@ -5,8 +5,8 @@ defmodule Cadence.Control.Replay.Store.ReplayTelemetrySampleRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Persistence.OrganizationScope
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.OrganizationScope
   alias Cadence.Telemetry.Sample
 
   @primary_key {:sample_id, :string, autogenerate: false}

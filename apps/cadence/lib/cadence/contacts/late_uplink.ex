@@ -20,7 +20,7 @@ defmodule Cadence.Contacts.LateUplink do
   }
 
   alias Cadence.Control.Contacts.Store.ScheduledContactRevisionRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc """
   `{:ok, :revised | :after_aos | :not_applicable}`. `:not_applicable` when the confirmation

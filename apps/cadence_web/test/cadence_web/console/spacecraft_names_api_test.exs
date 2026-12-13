@@ -2,7 +2,7 @@ defmodule CadenceWeb.Console.SpacecraftNamesAPITest do
   @moduledoc "#847: spacecraft names and SCIDs, by ids or the whole mission in bounded pages."
   use CadenceWeb.ConnCase, async: true
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 
   @fleet 1_000

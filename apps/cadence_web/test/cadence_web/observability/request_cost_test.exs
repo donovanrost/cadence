@@ -73,7 +73,7 @@ defmodule CadenceWeb.Observability.RequestCostTest do
 
     :telemetry.execute(@query_event, Map.put(measurements, :total_time, total_time), %{
       query: "SELECT 1",
-      repo: Cadence.Repo,
+      repo: Cadence.Platform.Repo,
       result: {:ok, nil},
       source: nil,
       type: :ecto_sql_query

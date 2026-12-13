@@ -6,7 +6,7 @@ defmodule Cadence.IngressArchive.FileSystemIsolationTest do
   alias Cadence.IngressArchive
   alias Cadence.IngressArchive.FileSystem
   alias Cadence.IngressArchive.FileSystem.EvidenceEntryRow, as: IngressArchiveEvidenceEntryRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @writer_a __MODULE__.WriterA
   @writer_b __MODULE__.WriterB

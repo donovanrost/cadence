@@ -22,9 +22,9 @@ defmodule Cadence.Reads.CommandRequestHistory.Evidence do
 
   import Ecto.Query
 
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.PointInfo
-  alias Cadence.Repo
 
   @spec load(binary(), binary(), binary(), [map()]) :: map()
   def load(org, mission, request_id, verifiers) do

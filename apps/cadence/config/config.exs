@@ -41,6 +41,8 @@ config :os_mon,
   disk_space_check_interval: 60,
   disk_almost_full_threshold: 1.0
 
+config :cadence, Cadence.Platform.Repo, telemetry_prefix: [:cadence, :repo]
+
 config :cadence,
   activation_governance: [approval_required: true],
   # Mission change-set kinds (Cadence.Platform.ConfigKind), see docs/apogee/domain/change-sets.md.
@@ -92,7 +94,7 @@ config :cadence,
   withdrawn_decisions: Cadence.Control.WithdrawnPins,
   # Builds runtime activations for profile-framed change-set applies (DECISIONS #36).
   configuration_generation: Cadence.Control.ConfigurationGeneration,
-  ecto_repos: [Cadence.Repo],
+  ecto_repos: [Cadence.Platform.Repo],
   start_background_jobs: true,
   background_jobs: [
     safety_poll_interval_ms: 60_000,
@@ -132,7 +134,7 @@ config :cadence,
     flush_interval_ms: 250,
     flush_count: 250
   ],
-  # Retention for the tables nothing else cleans (#694; Cadence.Persistence.Retention): chunk size,
+  # Retention for the tables nothing else cleans (#694; Cadence.Platform.Persistence.Retention): chunk size,
   # pause, budget and interval are its defaults; the archives follow the observation retention.
   retention: [enabled?: true],
   telemetry_current_value_store: [module: Cadence.Telemetry.CurrentValueStore.ETS],

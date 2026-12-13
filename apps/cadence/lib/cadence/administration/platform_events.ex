@@ -15,8 +15,8 @@ defmodule Cadence.Administration.PlatformEvents do
   require Logger
 
   alias Cadence.Administration.PlatformEventRow
-  alias Cadence.Ids
-  alias Cadence.Repo
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Repo
 
   @actions ~w(organization_created invitation_created invitation_withdrawn service_identity_issued
               service_identity_rotated service_identity_revoked admin_mode_entered admin_mode_left

@@ -4,7 +4,7 @@ defmodule Cadence.Projections.DataSources.Watermarks.Retention do
   one row per change per source. Nothing else deletes it, and at constellation scale it grows with
   the number of sources and their transitions.
 
-  An event lives `watermark_event_days` (`Cadence.Persistence.Retention`; the observation
+  An event lives `watermark_event_days` (`Cadence.Platform.Persistence.Retention`; the observation
   retention unless set), counted from `observed_at`. The current state of a source is its row in
   `data_source_watermark_statuses`, which this rule never touches, and the event that status names
   is kept however old it is, so the one an operator can link to for a quiet source never goes
@@ -14,10 +14,10 @@ defmodule Cadence.Projections.DataSources.Watermarks.Retention do
   the scan at the old end), skipping rows another transaction holds.
   """
 
-  @behaviour Cadence.Persistence.Retention.Rule
+  @behaviour Cadence.Platform.Persistence.Retention.Rule
 
-  alias Cadence.Persistence.Retention
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.Retention
+  alias Cadence.Platform.Repo
 
   @impl true
   def name, do: :watermark_events

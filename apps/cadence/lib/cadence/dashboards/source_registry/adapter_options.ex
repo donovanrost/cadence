@@ -11,7 +11,7 @@ defmodule Cadence.Dashboards.SourceRegistry.AdapterOptions do
 
   alias Cadence.DataSources.{DataSource, ResolvedSourceCredential, SourceCredentialMaterial}
 
-  alias Cadence.Secrets.ResolverConfiguration
+  alias Cadence.Platform.Secrets.ResolverConfiguration
 
   @spec build(
           PlannedSourceRequest.t(),

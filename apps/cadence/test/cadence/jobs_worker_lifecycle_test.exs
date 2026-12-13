@@ -7,8 +7,8 @@ defmodule Cadence.JobsWorkerLifecycleTest do
   """
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Jobs
-  alias Cadence.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   test "a finished job stays completed: its worker isn't started again" do
     owner = self()
@@ -81,7 +81,7 @@ defmodule Cadence.JobsWorkerLifecycleTest do
     worker_supervisor = {:global, {__MODULE__, :worker_supervisor, unique}}
 
     start_supervised!(
-      {Cadence.Jobs.Supervisor,
+      {Cadence.Platform.Jobs.Supervisor,
        name: nil,
        dispatcher_name: {:global, {__MODULE__, :dispatcher, unique}},
        worker_supervisor_name: worker_supervisor,

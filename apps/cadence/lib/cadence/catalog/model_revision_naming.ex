@@ -12,7 +12,7 @@ defmodule Cadence.Catalog.ModelRevisionNaming do
   import Ecto.Query
 
   alias Cadence.Catalog.RevisionRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc "`:ok`, or `{:error, :mission_model_revision_not_in_catalog}`."
   @spec require_named(binary(), binary(), binary()) ::

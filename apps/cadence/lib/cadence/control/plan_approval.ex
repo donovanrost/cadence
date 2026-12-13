@@ -39,7 +39,7 @@ defmodule Cadence.Control.PlanApproval do
 
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Control.PlanSkippedPasses
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @typedoc "`params`: operation_id, expected_version, note (the decision note), acknowledgements."
   @type params :: %{

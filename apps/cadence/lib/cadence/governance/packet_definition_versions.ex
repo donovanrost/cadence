@@ -20,7 +20,7 @@ defmodule Cadence.Governance.PacketDefinitionVersions do
   import Ecto.Query
 
   alias Cadence.Governance.{GovernedPacketDefinitionRow, PacketDefinitionContent}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.Telemetry.PacketDefinition
 
   @type acc :: %{binary() => [{pos_integer(), term()}]}

@@ -12,7 +12,7 @@ defmodule Cadence.Control.UplinkReadinessTest do
   alias Cadence.Control.{UplinkQualification, UplinkReadiness}
   alias Cadence.Control.UplinkReadiness.{Attention, Groups}
   alias Cadence.GroundNetworks.ProviderAudit
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Runtime.ProcessNamespace
 
   defmodule FakeDriver do
@@ -386,7 +386,7 @@ defmodule Cadence.Control.UplinkReadinessTest do
     id = reservation.provider_reservation_id
 
     row =
-      Cadence.Repo.get_by!(Cadence.Control.Contacts.Store.ProviderReservationRow,
+      Repo.get_by!(Cadence.Control.Contacts.Store.ProviderReservationRow,
         provider_reservation_id: id
       )
 
@@ -402,7 +402,7 @@ defmodule Cadence.Control.UplinkReadinessTest do
       request_document: JsonDocument.wrap_value(request),
       cadence_accepted_snapshot_document: JsonDocument.wrap_value(accepted)
     )
-    |> Cadence.Repo.update!()
+    |> Repo.update!()
   end
 
   defp scheduled_contact!(c, reservation, intents) do

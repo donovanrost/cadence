@@ -8,8 +8,9 @@ defmodule Cadence.Reads.SpacecraftDirectoryPageTest do
   import Cadence.ConfigurationFixtures
 
   alias Cadence.Comms.{RoutingRule, RoutingRuleStore, Transport, TransportStore}
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.SpacecraftDirectory
-  alias Cadence.{Repo, Spacecraft, SpacecraftStore, SpacecraftType, SpacecraftTypeStore}
+  alias Cadence.{Spacecraft, SpacecraftStore, SpacecraftType, SpacecraftTypeStore}
 
   setup do
     %{organization_id: org, mission_id: mission} = configuration_mission("dirpage")

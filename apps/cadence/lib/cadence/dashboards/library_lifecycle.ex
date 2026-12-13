@@ -18,7 +18,7 @@ defmodule Cadence.Dashboards.LibraryLifecycle do
   alias Cadence.Auth.Scope
   alias Cadence.Dashboards.{Authoring, AuthoringInput, ConfigAudit, DashboardLibraryItem}
   alias Cadence.Dashboards.DocumentStore.DashboardRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc """
   Renames or redescribes an item (`%{"name"?, "description"?}`; a new definition is a new

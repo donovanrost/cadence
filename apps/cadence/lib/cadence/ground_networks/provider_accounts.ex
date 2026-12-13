@@ -20,7 +20,7 @@ defmodule Cadence.GroundNetworks.ProviderAccounts do
   alias Cadence.GroundNetworks.ProviderAccounts.AccountVersionRow,
     as: ProviderAccountVersionRow
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @spec create(Scope.t(), map(), keyword()) ::
           {:ok, ProviderAccount.t(), ProviderAccountVersion.t()} | {:error, term()}

@@ -5,7 +5,7 @@ defmodule Cadence.SemanticObservations.LatestAlarmStateRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Persistence.{JsonDocument, OrganizationScope}
+  alias Cadence.Platform.Persistence.{JsonDocument, OrganizationScope}
 
   @timestamps_opts [type: :utc_datetime_usec]
 

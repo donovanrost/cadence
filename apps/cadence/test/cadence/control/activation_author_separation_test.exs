@@ -24,7 +24,7 @@ defmodule Cadence.Control.ActivationAuthorSeparationTest do
   alias Cadence.Control.Activations, as: ControlActivations
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.SpacecraftStore.SpacecraftRow
 
   setup do

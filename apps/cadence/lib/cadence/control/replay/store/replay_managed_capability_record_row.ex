@@ -5,8 +5,8 @@ defmodule Cadence.Control.Replay.Store.ReplayManagedCapabilityRecordRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Persistence.OrganizationScope
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.OrganizationScope
   alias Cadence.Runtime.ManagedCapabilityRecord
 
   @primary_key {:capability_record_id, :string, autogenerate: false}

@@ -14,7 +14,7 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.Writer.Mission do
 
   require Logger
 
-  alias Cadence.Persistence.OrganizationScope
+  alias Cadence.Platform.Persistence.OrganizationScope
   alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Platform.SegmentArchive.{FlushTimer, Metrics}
   alias Cadence.Protocol.RecordArchive.{FileSystem, Quarantine}

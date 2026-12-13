@@ -32,9 +32,9 @@ defmodule Cadence.Control.Providers.EphemerisUploads do
   alias Cadence.Control.Providers.EphemerisUploads.Outcomes
   alias Cadence.GroundNetworks.{ElementSets, EphemerisReasons, EphemerisStates}
   alias Cadence.GroundNetworks.ElementSets.OmmDocument
-  alias Cadence.Jobs
-  alias Cadence.Jobs.OpenMissions
   alias Cadence.Platform.{EphemerisUploadJobs, ScopedReadUpdates}
+  alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Jobs.OpenMissions
 
   @job_type :ephemeris_upload
   @backoff_minutes [1, 5, 15, 60, 360]
@@ -44,7 +44,7 @@ defmodule Cadence.Control.Providers.EphemerisUploads do
 
   @type summary :: %{optional(binary()) => non_neg_integer()}
 
-  @doc "Runs a durable `:ephemeris_upload` job (`Cadence.Jobs.Runner`)."
+  @doc "Runs a durable `:ephemeris_upload` job (`Cadence.Platform.Jobs.Runner`)."
   @spec execute_enqueued_run(binary()) :: {:ok, summary()} | {:error, term()}
   def execute_enqueued_run(run_id) do
     with {:ok, job} <- Jobs.fetch_job_for_run(@job_type, run_id) do

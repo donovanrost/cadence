@@ -16,7 +16,7 @@ defmodule Cadence.GroundNetworks.PredictedPasses.Read do
   alias Cadence.Comms.{GroundStation, GroundStationStore}
   alias Cadence.GroundNetworks.ElementSets
   alias Cadence.GroundNetworks.PredictedPasses.{PredictedPassRow, Store}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.SpacecraftStore
 
   @type filters :: %{

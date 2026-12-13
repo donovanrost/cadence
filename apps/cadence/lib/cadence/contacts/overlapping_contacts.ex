@@ -8,7 +8,7 @@ defmodule Cadence.Contacts.OverlappingContacts do
 
   alias Cadence.Contacts.ContactStore.ScheduledContactRow
   alias Cadence.Contacts.ScheduledContact
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @spec list(binary(), binary(), DateTime.t(), DateTime.t(), pos_integer()) ::
           [ScheduledContact.t()]

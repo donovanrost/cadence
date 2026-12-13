@@ -8,7 +8,7 @@ defmodule Cadence.Management.Contacts.Store.FleetPlanningDecisionRow do
   alias Cadence.ContactPlanning.ContentHash
   alias Cadence.ContactPlanning.FleetPlanningDecision
   alias Cadence.Management.Contacts.Store.FleetPlanningScoreDocumentRow
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:fleet_planning_decision_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

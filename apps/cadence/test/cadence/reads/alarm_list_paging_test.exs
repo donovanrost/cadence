@@ -7,7 +7,7 @@ defmodule Cadence.Reads.AlarmListPagingTest do
 
   import Ecto.Query
 
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Reads.AlarmList
   alias Cadence.SemanticObservations.LatestAlarmStateRow
   alias Cadence.Spacecraft

@@ -12,9 +12,9 @@ defmodule Cadence.Commanding.CommandWindowTest do
   alias Cadence.Contacts.RealizedContact
   alias Cadence.Control.Contacts
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures
-  alias Cadence.Repo
 
   describe "the pass's window" do
     test "a contact releases between its pass's start and end, not before or after" do

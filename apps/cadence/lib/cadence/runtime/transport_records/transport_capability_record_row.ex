@@ -5,8 +5,8 @@ defmodule Cadence.Runtime.TransportRecords.TransportCapabilityRecordRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Persistence.OrganizationScope
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.OrganizationScope
   alias Cadence.Runtime.TransportCapabilityRecord
 
   @primary_key {:transport_record_id, :string, autogenerate: false}

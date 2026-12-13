@@ -11,7 +11,7 @@ defmodule Cadence.Contacts.PassContacts do
 
   alias Cadence.Contacts.{ContactAction, ScheduledContactRevisions}
   alias Cadence.Contacts.ContactStore.{ContactActionRow, RealizedContactRow, ScheduledContactRow}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @ending_kinds ~w(scheduled_contact_canceled realized_contact_ended_early)
 

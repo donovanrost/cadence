@@ -5,7 +5,7 @@ defmodule Cadence.Management.Contacts.Store.ContactPlanOpportunityRefRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:contact_plan_opportunity_ref_id, :string, autogenerate: false}
 

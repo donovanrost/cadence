@@ -22,7 +22,7 @@ defmodule CadenceWeb.ConnCase do
 
     owner =
       Sandbox.start_owner!(
-        Cadence.Repo,
+        Cadence.Platform.Repo,
         sandbox_owner_options(tags)
       )
 

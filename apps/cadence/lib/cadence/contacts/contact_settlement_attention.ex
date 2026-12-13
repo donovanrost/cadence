@@ -23,8 +23,8 @@ defmodule Cadence.Contacts.ContactSettlementAttention do
   alias Cadence.Contacts.ContactStore.RealizedContactRow
   alias Cadence.Contacts.RealizedContact
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Repo
 
   @source "contact_settlement"
   @epoch ~U[1970-01-01 00:00:00Z]

@@ -1,8 +1,8 @@
 defmodule Cadence.Contacts.ProviderChangeApproval do
   @moduledoc "Immutable user decision for one current provider-change proposal."
 
-  alias Cadence.Ids
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @decisions ~w(approved rejected acknowledged)a
 

@@ -11,8 +11,8 @@ defmodule Cadence.Reads.Dashboards.Settings do
     SettingsStore
   }
 
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.Dashboards.Authors
-  alias Cadence.Repo
 
   def load(scope, mission, dashboard, params \\ %{}) do
     with :ok <- Authoring.authorize(scope, mission),

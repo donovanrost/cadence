@@ -9,10 +9,10 @@ defmodule Cadence.Reads.SampleOriginTest do
   @moduletag :tmp_dir
 
   alias Cadence.Ingress.RawEvidence
+  alias Cadence.Platform.Repo
   alias Cadence.Protocol.{Origin, PacketRecord, RecordArchive}
   alias Cadence.Protocol.RecordArchive.FileSystem
   alias Cadence.Reads.SampleOrigin
-  alias Cadence.Repo
 
   @receipt ~U[2026-11-28 12:00:00.000000Z]
   @origin %{

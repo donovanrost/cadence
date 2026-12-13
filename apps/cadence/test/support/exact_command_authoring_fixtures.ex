@@ -3,15 +3,16 @@ defmodule Cadence.ExactCommandAuthoringFixtures do
   alias Cadence.{
     CommandAuthoringFixtures,
     CommandReviewFixtures,
-    Ids,
     MissionModelFixtures,
     MissionModels
   }
 
+  alias Cadence.Platform.Ids
+
   alias Cadence.Catalog.Importers.CadenceYamlDatabase
   alias Cadence.Catalog.Source
   alias Cadence.Commanding.{CommandRequest, RequestValidation}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   @maximum 18_446_744_073_709_551_615
 
   def fixture! do

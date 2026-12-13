@@ -7,8 +7,8 @@ defmodule Cadence.Reads.CatalogDiffDBTest do
 
   alias Cadence.CommandReviewFixtures
   alias Cadence.ExactCommandAuthoringFixtures, as: Fixtures
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.{CatalogDeclarations, CatalogDiff}
-  alias Cadence.Repo
 
   setup do
     c = CommandReviewFixtures.scope!()

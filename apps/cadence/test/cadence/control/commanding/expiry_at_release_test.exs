@@ -25,7 +25,7 @@ defmodule Cadence.Control.Commanding.ExpiryAtReleaseTest do
   alias Cadence.Commanding.Groups.{Admission, GroupStore}
   alias Cadence.Control.Commanding
   alias Cadence.Control.Commanding.GroupRelease
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @org "org-group-release"
   @mission "mission-group-release"

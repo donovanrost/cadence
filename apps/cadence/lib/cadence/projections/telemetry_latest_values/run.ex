@@ -3,7 +3,7 @@ defmodule Cadence.Projections.TelemetryLatestValues.Run do
   Summary of one latest-value projection rebuild run.
   """
 
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type status :: :running | :completed | :failed
 

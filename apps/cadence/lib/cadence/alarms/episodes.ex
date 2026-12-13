@@ -37,8 +37,8 @@ defmodule Cadence.Alarms.Episodes do
 
   alias Cadence.Alarms.{EpisodeEventRow, EpisodeRow}
   alias Cadence.Catalog.MissionModel.Canonical
-  alias Cadence.Ids
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.ReplayId
 
   @mission_scope "__mission__"

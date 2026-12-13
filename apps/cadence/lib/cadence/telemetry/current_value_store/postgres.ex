@@ -7,7 +7,7 @@ defmodule Cadence.Telemetry.CurrentValueStore.Postgres do
 
   import Ecto.Query
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.Telemetry.CurrentValueStore.Postgres.TelemetryLatestValueRow
   alias Cadence.Telemetry.LatestProjectionOrder
   alias Cadence.Telemetry.Sample

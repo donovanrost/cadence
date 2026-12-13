@@ -23,7 +23,7 @@ defmodule Cadence.Contacts.ReservationContactRepair do
   alias Cadence.Contacts
   alias Cadence.Contacts.{ContactStore, ProviderReservations, RealizedContact, ScheduledContact}
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @lost_states ~w(failed canceled rejected)
 

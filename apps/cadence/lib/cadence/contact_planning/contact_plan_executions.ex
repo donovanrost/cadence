@@ -24,7 +24,7 @@ defmodule Cadence.ContactPlanning.ContactPlanExecutions do
 
   alias Cadence.Control.Contacts.Store.ContactPlanExecutionItemRow
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @processable_states ~w(pending requesting)
 

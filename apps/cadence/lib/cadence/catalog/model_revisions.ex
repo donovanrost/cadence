@@ -8,7 +8,7 @@ defmodule Cadence.Catalog.ModelRevisions do
   import Ecto.Query
 
   alias Cadence.Catalog.{DatabaseRow, RevisionRow}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @type catalog_revision :: %{
           id: binary(),

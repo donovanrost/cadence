@@ -7,11 +7,11 @@ defmodule Cadence.Platform.ScopedSettings do
   nil inherits the whole section.
   """
   import Ecto.Query
-  alias Cadence.Ids
   alias Cadence.Platform.ContentHash
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Platform.ScopedSettings.RevisionRow
-  alias Cadence.Repo
   alias Ecto.Adapters.SQL
 
   # The organization and its missions share a section lock. Approval admission

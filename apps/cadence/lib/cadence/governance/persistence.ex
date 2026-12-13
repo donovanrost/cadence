@@ -19,7 +19,7 @@ defmodule Cadence.Governance.Persistence do
     PacketDefinitionFieldRow
   }
 
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Telemetry.{FieldDefinition, PacketDefinition}
 
   def persist_packet_definitions(repo, packet_definitions) do

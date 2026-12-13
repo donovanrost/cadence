@@ -2,6 +2,7 @@ defmodule Cadence.Contacts.ProviderReservationReconcilerTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Management.Transports
+  alias Cadence.Platform.Repo
 
   alias Cadence.Comms.Transport
 
@@ -385,7 +386,7 @@ defmodule Cadence.Contacts.ProviderReservationReconcilerTest do
   end
 
   defp next_due_at(reservation) do
-    Cadence.Repo.one(
+    Repo.one(
       from(row in Cadence.Control.Contacts.Store.ProviderReservationRow,
         where: row.provider_reservation_id == ^reservation.provider_reservation_id,
         select: row.next_due_at

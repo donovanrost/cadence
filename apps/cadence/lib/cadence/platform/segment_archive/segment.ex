@@ -8,8 +8,8 @@ defmodule Cadence.Platform.SegmentArchive.Segment do
   same key again is idempotent (and syncs the directory), and different bytes are a collision.
   """
 
-  alias Cadence.Ids
   alias Cadence.Platform.DurableFile
+  alias Cadence.Platform.Ids
 
   require Logger
 

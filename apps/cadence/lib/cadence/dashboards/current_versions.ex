@@ -19,8 +19,8 @@ defmodule Cadence.Dashboards.CurrentVersions do
     Version
   }
 
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Repo
 
   @doc "Creates a dashboard whose first version is immediately current."
   @spec create(binary(), Document.t(), keyword()) :: {:ok, Document.t()} | {:error, term()}

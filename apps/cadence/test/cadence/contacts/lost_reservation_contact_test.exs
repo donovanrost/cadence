@@ -22,8 +22,8 @@ defmodule Cadence.Contacts.LostReservationContactTest do
   }
 
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Platform.Repo
   alias Cadence.ProviderChangeFixtures, as: Fixtures
-  alias Cadence.Repo
 
   # Director 11-14: a failure from Cadence's own checks isn't the provider letting the pass go.
   # 008's and 007's flew (~134k observations) after Cadence 'failed' them.

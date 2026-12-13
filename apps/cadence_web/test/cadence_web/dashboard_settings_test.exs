@@ -13,8 +13,8 @@ defmodule CadenceWeb.DashboardSettingsTest do
   }
 
   alias Cadence.Dashboards.DocumentStore.DashboardRow
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.Dashboards.Settings
-  alias Cadence.Repo
   alias CadenceWeb.TestFixtures
 
   @fixture Path.expand(

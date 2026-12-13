@@ -15,7 +15,7 @@ defmodule Cadence.Control.DataSources.SourceOperations do
 
   alias Cadence.Platform.Fingerprint
 
-  alias Cadence.Secrets.ResolverConfiguration
+  alias Cadence.Platform.Secrets.ResolverConfiguration
 
   @opaque prepared_probe :: %{
             source: DataSource.t(),

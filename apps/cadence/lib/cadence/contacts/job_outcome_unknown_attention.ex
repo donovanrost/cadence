@@ -12,9 +12,9 @@ defmodule Cadence.Contacts.JobOutcomeUnknownAttention do
   alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Contacts.{JobOutcomeWords, ProviderReservations, ScheduleOperation}
   alias Cadence.GroundNetworks.MissionProviders
-  alias Cadence.Jobs.{Job, OutcomeResolutions}
+  alias Cadence.Platform.Jobs.{Job, OutcomeResolutions}
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Repo
 
   @source "job_outcome_unknown"
   @conflict "outcome_unknown"

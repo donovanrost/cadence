@@ -8,7 +8,7 @@ defmodule CadenceWeb.Console.SpacecraftUplinkAPITest do
   alias Cadence.Contacts.ContactStore.ScheduledContactRow
   alias Cadence.Contacts.ScheduledContact
   alias Cadence.Control.UplinkReadiness
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 
   setup do

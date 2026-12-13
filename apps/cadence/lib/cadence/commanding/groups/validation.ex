@@ -16,7 +16,7 @@ defmodule Cadence.Commanding.Groups.Validation do
   """
 
   alias Cadence.Commanding.{AuthoringIdentity, CommandPolicy, CommandRequest, RequestValidation}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.SourceEndpoints
   alias Cadence.SourceEndpoints.SourceEndpoint
 

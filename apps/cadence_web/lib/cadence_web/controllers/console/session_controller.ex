@@ -9,6 +9,7 @@ defmodule CadenceWeb.Console.SessionController do
 
   alias Cadence.Administration.ConsoleAdmin
   alias Cadence.Auth.Scope
+  alias Cadence.Platform.Notifications
   alias CadenceWeb.AdminMode
   alias CadenceWeb.Console.Access
   alias CadenceWeb.Console.Capabilities
@@ -133,7 +134,7 @@ defmodule CadenceWeb.Console.SessionController do
         |> Map.put(:pending_invitations_count, pending_invitations(scope))
         |> Map.put(
           :unread_notices_count,
-          Cadence.Notifications.listed_unread_count(scope.user.user_id)
+          Notifications.listed_unread_count(scope.user.user_id)
         )
     })
   end

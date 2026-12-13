@@ -17,7 +17,7 @@ defmodule Cadence.Management.DataSources.PlatformBindings do
   alias Cadence.Management.DataSources
   alias Cadence.Management.DataSources.Store.DataBindingRow
   alias Cadence.Missions
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.SpacecraftStore
 
   @first_passes 3

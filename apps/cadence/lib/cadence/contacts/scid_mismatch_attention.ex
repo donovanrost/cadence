@@ -21,8 +21,8 @@ defmodule Cadence.Contacts.ScidMismatchAttention do
   alias Cadence.Contacts.{ContactStore, RealizedContact, ScidMismatch}
   alias Cadence.Contacts.ContactStore.RealizedContactRow
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Repo
 
   @source "contact_scid_mismatch"
   @retire_after_s 7 * 86_400

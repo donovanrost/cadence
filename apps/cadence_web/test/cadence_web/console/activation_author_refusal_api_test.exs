@@ -17,7 +17,7 @@ defmodule CadenceWeb.Console.ActivationAuthorRefusalAPITest do
   alias Cadence.Control.ActivationRequests.Refusals
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias CadenceWeb.Console.ApproveRefusals
   alias CadenceWeb.TestFixtures
 

@@ -11,7 +11,7 @@ defmodule CadenceWeb.Console.ContactReleaseAPITest do
 
   alias Cadence.Commanding.CommandQueueEntryRow
   alias Cadence.Commanding.Groups.{CommandGroup, GroupStore}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 
   @org "org-group-release"

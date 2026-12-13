@@ -9,7 +9,7 @@ defmodule Cadence.Management.Contacts.Store.TemplateDayCounts do
     ContactRequirementVersionRow
   }
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc "The decided occurrence lists and their UTC day and requirement totals."
   def list(org, mission, template_id, current_version, since, opts) do

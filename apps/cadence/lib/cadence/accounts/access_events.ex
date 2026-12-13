@@ -9,7 +9,7 @@ defmodule Cadence.Accounts.AccessEvents do
   re-reads sees the change.
   """
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @pubsub Cadence.PubSub
 

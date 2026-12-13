@@ -35,7 +35,7 @@ defmodule Cadence.Control.WithdrawnPins do
     Selection
   }
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @type pin :: %{
           composition_id: binary() | nil,

@@ -9,7 +9,7 @@ defmodule Cadence.Management.DataSources.Inventory do
     DataSourceRow
   }
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @page_size 25
 

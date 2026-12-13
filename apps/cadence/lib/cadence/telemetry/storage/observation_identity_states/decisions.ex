@@ -11,10 +11,10 @@ defmodule Cadence.Telemetry.Storage.ObservationIdentityStates.Decisions do
 
   import Ecto.Query
 
-  alias Cadence.Ids
   alias Cadence.OperationalEvents
   alias Cadence.OperationalEvents.Event, as: OperationalEvent
-  alias Cadence.Repo
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Repo
   alias Cadence.Telemetry.Storage.ObservationIdentityDecisionEvent
   alias Cadence.Telemetry.Storage.ObservationIdentityState
   alias Cadence.Telemetry.Storage.ObservationIdentityStates.DecisionEventRow

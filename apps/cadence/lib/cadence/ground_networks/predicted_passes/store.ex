@@ -7,8 +7,8 @@ defmodule Cadence.GroundNetworks.PredictedPasses.Store do
   import Ecto.Query
 
   alias Cadence.GroundNetworks.PredictedPasses.{PredictedPassRow, PredictionStateRow}
-  alias Cadence.Persistence.BulkInsert
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.BulkInsert
+  alias Cadence.Platform.Repo
 
   @insert_batch 2_000
   @day_s 86_400

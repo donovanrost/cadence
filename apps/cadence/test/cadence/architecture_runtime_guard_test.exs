@@ -65,7 +65,7 @@ defmodule Cadence.ArchitectureRuntimeGuardTest do
     },
     %{
       name: "jobs dispatcher",
-      path: "lib/cadence/jobs/dispatcher.ex",
+      path: "lib/cadence/platform/jobs/dispatcher.ex",
       required_markers: [
         "@default_safety_poll_interval_ms",
         "notify_available",

@@ -5,7 +5,7 @@ defmodule Cadence.Catalog.ImportRun do
 
   alias Cadence.Catalog.Artifact
   alias Cadence.Catalog.Diagnostic
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type status :: :running | :completed | :failed
 

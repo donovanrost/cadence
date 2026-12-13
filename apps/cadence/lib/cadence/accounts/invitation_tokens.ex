@@ -13,7 +13,7 @@ defmodule Cadence.Accounts.InvitationTokens do
 
   alias Cadence.Accounts.{OrganizationInvitationRow, Token, UserRow}
   alias Cadence.Organizations.OrganizationRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @type view :: %{
           invitation_id: binary(),

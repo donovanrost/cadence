@@ -16,7 +16,9 @@ defmodule Cadence.ContactPlanning.FleetStartMaterialization do
     TemplateDays
   }
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Ids
+
+  alias Cadence.Platform.Repo
 
   @batch_size 500
 
@@ -97,7 +99,7 @@ defmodule Cadence.ContactPlanning.FleetStartMaterialization do
   end
 
   defp generated(template, at, spacecraft_id, version_attrs, now) do
-    requirement_id = Cadence.Ids.new("contact_requirement")
+    requirement_id = Ids.new("contact_requirement")
 
     version =
       version_attrs

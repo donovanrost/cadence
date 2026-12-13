@@ -10,8 +10,8 @@ defmodule Cadence.Commanding.Groups.Halt do
   import Ecto.Query
 
   alias Cadence.Commanding.{CommandReleaseAttemptRow, CommandRequestRow}
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
 
   @failed_verification ~w(failed timed_out)
 

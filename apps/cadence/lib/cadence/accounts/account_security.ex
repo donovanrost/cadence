@@ -24,7 +24,7 @@ defmodule Cadence.Accounts.AccountSecurity do
   import Ecto.Query
 
   alias Cadence.Accounts.{AccountEvents, Authentication, Token, User, UserSessionTokenRow}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @environment_admin "user_environment_admin"
   @min_password 12

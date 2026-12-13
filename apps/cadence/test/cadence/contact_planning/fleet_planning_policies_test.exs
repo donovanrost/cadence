@@ -3,6 +3,7 @@ defmodule Cadence.ContactPlanning.FleetPlanningPoliciesTest do
 
   alias Cadence.Accounts.{OrganizationMembership, User}
   alias Cadence.Auth.Scope
+  alias Cadence.Platform.Repo
 
   alias Cadence.ContactPlanning.{
     FleetPlanningPolicies,
@@ -11,7 +12,7 @@ defmodule Cadence.ContactPlanning.FleetPlanningPoliciesTest do
 
   alias Cadence.Governance.ActivationPolicy
   alias Cadence.Management.Contacts.Store.FleetPlanningPolicyApprovalRow
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.PolicyReviewer
 
   @organization_id "org-fleet-planning-policy"
@@ -126,7 +127,7 @@ defmodule Cadence.ContactPlanning.FleetPlanningPoliciesTest do
     expected = ActivationPolicy.evidence(@organization_id, @mission_id)
 
     assert [^expected] =
-             Cadence.Repo.all(
+             Repo.all(
                from(row in FleetPlanningPolicyApprovalRow,
                  where: row.fleet_planning_policy_id == ^policy.fleet_planning_policy_id,
                  select: row.policy_document
@@ -137,7 +138,7 @@ defmodule Cadence.ContactPlanning.FleetPlanningPoliciesTest do
     reviewer = PolicyReviewer.reviewer(context.admin_scope).user
 
     assert [stored_actor] =
-             Cadence.Repo.all(
+             Repo.all(
                from(row in FleetPlanningPolicyApprovalRow,
                  where: row.fleet_planning_policy_id == ^policy.fleet_planning_policy_id,
                  select: row.actor_document

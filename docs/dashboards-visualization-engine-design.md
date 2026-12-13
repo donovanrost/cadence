@@ -2386,7 +2386,7 @@ redacted provisioning evidence in the data-source lifecycle event payload. The
 public plan/result surfaces expose endpoint/topology refs, physical isolation,
 and migration versions, but not raw passwords, executable migration functions,
 or endpoint credentials. `Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs`
-wraps the same operation in the durable `Cadence.Jobs` runner: the job payload
+wraps the same operation in the durable `Cadence.Platform.Jobs` runner: the job payload
 stores only redacted provisioning intent, execution receives runtime-only
 migration material from deployment config, success persists the same
 data-source/provisioning evidence, and failure/retry use normal background-job
@@ -3410,7 +3410,7 @@ in):
 Storage shape **decided**: a dashboard is a **row with a JSON document**
 (settings + embedded placements), with reusable widgets and their usages as
 **separate rows** — mirroring Grafana's implementation and Cadence's existing
-`Cadence.Persistence.JsonDocument` pattern. The **reuse axis to prioritize is an
+`Cadence.Platform.Persistence.JsonDocument` pattern. The **reuse axis to prioritize is an
 open question** (§16); the model below is the same either way, because the
 placement `content` union reserves the library seam.
 

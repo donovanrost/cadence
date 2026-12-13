@@ -6,8 +6,8 @@ defmodule Cadence.JobsRecoveryTest do
   """
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Jobs
-  alias Cadence.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   @rerun_safe ~w(telemetry_latest_value_rebuild derived_telemetry_latest_value_rebuild
                  telemetry_latest_limit_state_refresh telemetry_latest_limit_state_rebuild
@@ -76,7 +76,7 @@ defmodule Cadence.JobsRecoveryTest do
     unique = make_ref()
 
     start_supervised!(
-      {Cadence.Jobs.Supervisor,
+      {Cadence.Platform.Jobs.Supervisor,
        name: nil,
        dispatcher_name: {:global, {__MODULE__, :dispatcher, unique}},
        worker_supervisor_name: {:global, {__MODULE__, :worker_supervisor, unique}},

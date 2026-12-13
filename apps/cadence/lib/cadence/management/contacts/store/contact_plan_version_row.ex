@@ -6,7 +6,7 @@ defmodule Cadence.Management.Contacts.Store.ContactPlanVersionRow do
   import Ecto.Changeset
 
   alias Cadence.ContactPlanning.ContactPlanVersion
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:contact_plan_version_id, :string, autogenerate: false}
 

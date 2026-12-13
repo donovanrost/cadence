@@ -5,7 +5,7 @@ defmodule Cadence.Contacts.ContactAction do
   """
 
   alias Cadence.Contacts.KnownAtom
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type action_kind ::
           :scheduled_contact_canceled | :realized_contact_ended_early | :contact_window_moved

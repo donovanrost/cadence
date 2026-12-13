@@ -20,9 +20,9 @@ defmodule Cadence.Management.Activations do
     Lifecycle
   }
 
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Repo
 
   @change_classes [
     :observational,

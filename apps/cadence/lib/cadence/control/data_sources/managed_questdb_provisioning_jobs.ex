@@ -7,8 +7,8 @@ defmodule Cadence.Control.DataSources.ManagedQuestDBProvisioningJobs do
   config, not durable job payload.
   """
 
-  alias Cadence.Ids
-  alias Cadence.Jobs
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Jobs
 
   alias Cadence.Control.DataSources.ManagedQuestDBProvisioning
 

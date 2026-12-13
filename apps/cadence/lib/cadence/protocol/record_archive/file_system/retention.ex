@@ -1,7 +1,7 @@
 defmodule Cadence.Protocol.RecordArchive.FileSystem.Retention do
   @moduledoc """
   Retention for the filesystem protocol archive (#694): a segment lives `protocol_archive_days`
-  (`Cadence.Persistence.Retention`), and with it its summary row, its identity rows and its file.
+  (`Cadence.Platform.Persistence.Retention`), and with it its summary row, its identity rows and its file.
 
   **Rows, then files.** A chunk takes the first `chunk_segments` segments whose *last* receipt time
   is past the cutoff (a segment is wholly expired only then, so no unexpired record loses its
@@ -22,11 +22,11 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem.Retention do
   cascaded, never queried by age, so a chunk's cost is its segments' record count.
   """
 
-  @behaviour Cadence.Persistence.Retention.Rule
+  @behaviour Cadence.Platform.Persistence.Retention.Rule
 
-  alias Cadence.Persistence.Retention
+  alias Cadence.Platform.Persistence.Retention
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.SegmentArchive.Segment
-  alias Cadence.Repo
 
   @archive_backend "filesystem"
   @file_system Cadence.Protocol.RecordArchive.FileSystem

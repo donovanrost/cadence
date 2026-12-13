@@ -11,8 +11,8 @@ defmodule Cadence.Control.Providers.MissionProviderArchive do
     ProviderAuditEntry
   }
 
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Repo
 
   @audit_batch_size 200
 

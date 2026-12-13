@@ -13,7 +13,7 @@ defmodule Cadence.ContactPlanning.AutomationGrantDecisions do
   alias Cadence.ContactPlanning.AutomationGrant
   alias Cadence.Governance.DecisionRecord
   alias Cadence.Management.Contacts.Store.AutomationGrantDecisionRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc """
   Records `decision` by `scope` on `grant` (its state after the act). `attrs`: `reason`,

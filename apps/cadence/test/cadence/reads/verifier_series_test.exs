@@ -9,6 +9,7 @@ defmodule Cadence.Reads.VerifierSeriesTest do
   alias Cadence.Catalog.Command.MatchCriteria
   alias Cadence.Commanding.Groups.GroupStore
   alias Cadence.Control.Commanding.GroupSubmission
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.VerifierSeries
   alias Cadence.Telemetry.Sample
 
@@ -109,7 +110,7 @@ defmodule Cadence.Reads.VerifierSeriesTest do
     [sc1, sc2] = c.spacecraft
 
     {1, _} =
-      Cadence.Repo.update_all(
+      Repo.update_all(
         from(r in Cadence.Commanding.CommandRequestRow,
           where: r.command_request_id == ^second.command_request_id
         ),

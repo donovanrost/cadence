@@ -3,7 +3,7 @@ defmodule Cadence.Contacts.PathTemplateStore.VersionedReferences do
 
   import Ecto.Query
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   def refs(ids, [], id_key), do: Enum.map(ids, &%{id_key => &1})
   def refs(_ids, refs, _id_key), do: refs

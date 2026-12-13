@@ -23,8 +23,8 @@ defmodule Cadence.Catalog.ModelImporters do
   import Ecto.Query
 
   alias Cadence.Catalog.{ImportRunRow, RevisionRow}
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
 
   @spec list(binary(), binary(), binary()) :: [binary()]
   def list(organization_id, mission_id, mission_model_revision_id) do

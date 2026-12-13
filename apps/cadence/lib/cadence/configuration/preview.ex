@@ -8,7 +8,7 @@ defmodule Cadence.Configuration.Preview do
   """
 
   alias Cadence.Configuration.{Pipeline, Rollback}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @statement_timeout_ms 15_000
 

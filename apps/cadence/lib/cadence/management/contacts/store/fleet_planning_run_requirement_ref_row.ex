@@ -6,7 +6,7 @@ defmodule Cadence.Management.Contacts.Store.FleetPlanningRunRequirementRefRow do
   import Ecto.Changeset
 
   alias Cadence.ContactPlanning.FleetPlanningRunRequirementRef
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:fleet_planning_run_requirement_ref_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

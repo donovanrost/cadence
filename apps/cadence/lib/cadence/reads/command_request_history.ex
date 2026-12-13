@@ -19,8 +19,8 @@ defmodule Cadence.Reads.CommandRequestHistory do
     ReleaseTargetGuard
   }
 
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.CommandRequestHistory.{Contacts, Evidence}
-  alias Cadence.Repo
 
   @page 25
 

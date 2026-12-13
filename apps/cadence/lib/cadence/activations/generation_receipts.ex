@@ -5,8 +5,8 @@ defmodule Cadence.Activations.GenerationReceipts do
 
   alias Cadence.Activations.BindingSetActivation
   alias Cadence.Activations.BindingSetActivationRow
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Repo
 
   @doc """
   Records the first successful convergence of the active scoped generation.

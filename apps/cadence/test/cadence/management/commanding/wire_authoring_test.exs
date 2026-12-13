@@ -10,10 +10,11 @@ defmodule Cadence.Management.Commanding.WireAuthoringTest do
   alias Cadence.{
     CommandAuthoringFixtures,
     CommandReviewFixtures,
-    Ids,
     MissionModelFixtures,
     MissionModels
   }
+
+  alias Cadence.Platform.Ids
 
   setup do
     c = CommandReviewFixtures.scope!()

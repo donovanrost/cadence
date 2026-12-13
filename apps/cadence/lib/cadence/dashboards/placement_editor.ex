@@ -18,7 +18,7 @@ defmodule Cadence.Dashboards.PlacementEditor do
   }
 
   alias Cadence.Dashboards.ScopeContext
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type panel :: :add_widget | {:edit_placement, binary()} | term()
   @type result :: {:ok, Placement.t()} | {:error, {atom(), binary()}}

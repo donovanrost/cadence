@@ -17,8 +17,8 @@ defmodule Cadence.Accounts.Authentication do
     UserSessionTokenRow
   }
 
-  alias Cadence.Ids
-  alias Cadence.Repo
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Repo
 
   @environment_admin_provider_key "environment_admin"
   @environment_admin_user_id "user_environment_admin"

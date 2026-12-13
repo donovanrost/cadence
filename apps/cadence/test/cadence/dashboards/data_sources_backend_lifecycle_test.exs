@@ -4,7 +4,7 @@ defmodule Cadence.Dashboards.DataSourcesBackendLifecycleTest do
 
   import Cadence.DataSourcesFixtures
 
-  alias Cadence.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.Control.DataSources.TSDBBackendLifecycleJobs
   alias Cadence.Control.ManagedResources
@@ -17,8 +17,8 @@ defmodule Cadence.Dashboards.DataSourcesBackendLifecycleTest do
 
   alias Cadence.DataSources.DataSource
 
-  alias Cadence.Jobs
   alias Cadence.Platform.EventBus
+  alias Cadence.Platform.Jobs
 
   @event_bus __MODULE__.EventBus
   @organization_id "org-dash-source-backend-lifecycle"

@@ -21,7 +21,7 @@ defmodule Cadence.ContactPlanning.TemplateSupersession do
     ContactRequirementTemplateVersion
   }
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc """
   Cancels the stale generated requirements of `version`'s template whose

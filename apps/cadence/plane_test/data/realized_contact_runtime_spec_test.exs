@@ -6,7 +6,7 @@ defmodule Cadence.Runtime.RealizedContactRuntimeSpecTest do
 
   test "starts an exact realized Contact spec without Control or Repo" do
     assert Process.whereis(Cadence.Control.Supervisor) == nil
-    assert Process.whereis(Cadence.Repo) == nil
+    assert Process.whereis(Cadence.Platform.Repo) == nil
     start_supervised!(Cadence.Runtime.Supervisor)
 
     mission_id = "isolated-contact-#{System.unique_integer([:positive])}"
@@ -40,7 +40,7 @@ defmodule Cadence.Runtime.RealizedContactRuntimeSpecTest do
     assert hd(snapshot.paths).path_id == "downlink-primary"
 
     assert Process.whereis(Cadence.Control.Supervisor) == nil
-    assert Process.whereis(Cadence.Repo) == nil
+    assert Process.whereis(Cadence.Platform.Repo) == nil
   end
 
   test "rejects a caller-claimed content hash that does not match the exact spec" do

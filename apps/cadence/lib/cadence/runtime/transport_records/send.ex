@@ -10,9 +10,9 @@ defmodule Cadence.Runtime.TransportRecords.Send do
   alias Ecto.Multi
 
   alias Cadence.ActionRequests.ProviderRequest
-  alias Cadence.{Ids, Repo}
-  alias Cadence.Persistence.JsonDocument
   alias Cadence.Platform.ContentHash
+  alias Cadence.Platform.{Ids, Repo}
+  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Runtime.{SessionReadiness, TransportActionRequest}
   alias Cadence.Runtime.TransportRecords.TransportActionRequestRow
 

@@ -3,7 +3,7 @@ defmodule Cadence.Dashboards.SettingsStore do
   import Ecto.Query
   alias Cadence.Dashboards.{DashboardDeployment, DashboardShare, DashboardSnapshot}
   alias Cadence.Dashboards.DocumentStore.DashboardRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   def dashboard(org, mission, dashboard),
     do: scoped(DashboardRow, org, mission, dashboard) |> Repo.one()

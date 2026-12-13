@@ -14,7 +14,7 @@ defmodule Cadence.SpacecraftTypeStore do
   alias Ecto.Changeset
 
   alias Cadence.Missions
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.SpacecraftType
   alias Cadence.SpacecraftTypeStore.SpacecraftTypeRow
 

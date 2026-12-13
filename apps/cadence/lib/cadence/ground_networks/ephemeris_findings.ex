@@ -20,7 +20,7 @@ defmodule Cadence.GroundNetworks.EphemerisFindings do
 
   import Cadence.Platform.Params, only: [empty_string_to_nil: 1]
   alias Cadence.GroundNetworks.EphemerisStates
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @causes ~w(norad_id_missing failed not_ready)
   @coded ~w(failed not_ready)

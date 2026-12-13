@@ -89,7 +89,9 @@ defmodule Cadence.Platform.AsyncFactDeliveryTest do
 
   test "an async consumer reaches the database through the bus's sandbox hook" do
     bus =
-      start_bus!(:db_bus, before_notify: {Ecto.Adapters.SQL.Sandbox, :allow, [Cadence.Repo]})
+      start_bus!(:db_bus,
+        before_notify: {Ecto.Adapters.SQL.Sandbox, :allow, [Cadence.Platform.Repo]}
+      )
 
     owner = self()
 

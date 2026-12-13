@@ -12,7 +12,7 @@ defmodule Cadence.ProcessDataCase do
       @moduletag :data
       @moduletag :process_data
 
-      alias Cadence.Repo
+      alias Cadence.Platform.Repo
 
       import Ecto
       import Ecto.Changeset

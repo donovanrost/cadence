@@ -4,7 +4,7 @@ defmodule Cadence.Applications.ConfigurationLock do
   the lock order (after the policy and generation locks) is `Cadence.Governance.ActivationLocks`'.
   """
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Ecto.Adapters.SQL
 
   @spec run(binary(), binary(), (-> result)) :: result | {:error, term()} when result: term()

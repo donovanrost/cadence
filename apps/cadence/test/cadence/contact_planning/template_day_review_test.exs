@@ -16,8 +16,9 @@ defmodule Cadence.ContactPlanning.TemplateDayReviewTest do
   }
 
   alias Cadence.ContactPlanning.{RequirementListing, TemplateDayReview}
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.ContactPlanOverview.Demand
-  alias Cadence.{Repo, Spacecraft}
+  alias Cadence.Spacecraft
   alias Cadence.SpacecraftStore.SpacecraftRow
 
   @org "org-template-day-review"

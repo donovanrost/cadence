@@ -25,7 +25,7 @@ defmodule Cadence.Reads.OrganizationAuditNamesTest do
 
   alias Cadence.Accounts.ActorRef
   alias Cadence.Administration.PlatformEvents
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.ScopedSettings.RevisionRow
   alias Cadence.Reads.OrganizationAudit
 

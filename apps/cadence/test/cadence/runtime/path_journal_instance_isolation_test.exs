@@ -4,7 +4,7 @@ defmodule Cadence.Runtime.PathJournalInstanceIsolationTest do
   alias Cadence.IngressArchive
   alias Cadence.IngressArchive.FileSystem, as: ArchiveFileSystem
   alias Cadence.IngressJournal.{Evidence, FileSystem, Identity}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.Runtime.IngressArchiveConsumer
   alias Cadence.TestSupport.TelemetryPersistencePolicies
 

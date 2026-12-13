@@ -1,7 +1,8 @@
 defmodule Cadence.Catalog.CadenceYamlTelemetryImporterTest do
   use Cadence.ConfigCase, async: false
 
-  alias Cadence.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.Catalog.Artifact
   alias Cadence.MissionModels
@@ -76,9 +77,9 @@ defmodule Cadence.Catalog.CadenceYamlTelemetryImporterTest do
              )
 
     assert {:ok, queued_job} =
-             Cadence.Jobs.fetch_job_for_run(:catalog_import_run, queued_run.import_run_id)
+             Jobs.fetch_job_for_run(:catalog_import_run, queued_run.import_run_id)
 
-    assert [claimed_job] = Cadence.Jobs.claim_jobs(1)
+    assert [claimed_job] = Jobs.claim_jobs(1)
     assert claimed_job.job_id == queued_job.job_id
     assert {:ok, completed_job} = JobRunner.run_job(queued_job.job_id)
     assert completed_job.status == :completed
@@ -162,9 +163,9 @@ defmodule Cadence.Catalog.CadenceYamlTelemetryImporterTest do
              )
 
     assert {:ok, queued_job} =
-             Cadence.Jobs.fetch_job_for_run(:catalog_import_run, queued_run.import_run_id)
+             Jobs.fetch_job_for_run(:catalog_import_run, queued_run.import_run_id)
 
-    assert [claimed_job] = Cadence.Jobs.claim_jobs(1)
+    assert [claimed_job] = Jobs.claim_jobs(1)
     assert claimed_job.job_id == queued_job.job_id
     assert {:ok, completed_job} = JobRunner.run_job(queued_job.job_id)
     assert completed_job.status == :completed
@@ -225,9 +226,9 @@ defmodule Cadence.Catalog.CadenceYamlTelemetryImporterTest do
              )
 
     assert {:ok, queued_job} =
-             Cadence.Jobs.fetch_job_for_run(:catalog_import_run, queued_run.import_run_id)
+             Jobs.fetch_job_for_run(:catalog_import_run, queued_run.import_run_id)
 
-    assert [claimed_job] = Cadence.Jobs.claim_jobs(1)
+    assert [claimed_job] = Jobs.claim_jobs(1)
     assert claimed_job.job_id == queued_job.job_id
     assert {:ok, completed_job} = JobRunner.run_job(queued_job.job_id)
     assert completed_job.status == :completed

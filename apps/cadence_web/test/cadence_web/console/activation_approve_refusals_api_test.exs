@@ -9,6 +9,7 @@ defmodule CadenceWeb.Console.ActivationApproveRefusalsAPITest do
   alias Cadence.ApplicationDispatch.BindingSet
   alias Cadence.Auth.Scope
   alias Cadence.Management.Activations
+  alias Cadence.Platform.Ids
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -64,7 +65,7 @@ defmodule CadenceWeb.Console.ActivationApproveRefusalsAPITest do
       BindingSet.new(%{
         organization_id: c.org.organization_id,
         mission_id: c.mission.mission_id,
-        binding_set_id: Cadence.Ids.new("refusal-basis"),
+        binding_set_id: Ids.new("refusal-basis"),
         version: 1
       })
 

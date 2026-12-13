@@ -13,7 +13,7 @@ defmodule Cadence.Control.ModelWithdrawal do
   alias Cadence.Auth.Scope
   alias Cadence.Governance.ActivationLocks
   alias Cadence.MissionModels.RevisionDecisions
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc "See `Cadence.MissionModels.RevisionDecisions.withdraw/5`."
   @spec withdraw(Scope.t(), binary(), binary(), term(), keyword()) ::

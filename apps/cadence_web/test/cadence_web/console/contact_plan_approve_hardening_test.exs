@@ -14,8 +14,8 @@ defmodule CadenceWeb.Console.ContactPlanApproveHardeningTest do
   alias Cadence.Auth.Scope
   alias Cadence.ContactPlanning.{ContactPlanApprovals, ContactPlans, PlanOperations}
   alias Cadence.Control.Scheduling
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Repo
   alias CadenceWeb.Console.SchedulingRunner
   alias CadenceWeb.{ContactPlanningFixtures, TestFixtures}
 

@@ -27,10 +27,10 @@ query =
   })
 
 {:ok, audit} =
-  Cadence.Repo.transaction(
+  Cadence.Platform.Repo.transaction(
     fn ->
       query
-      |> Cadence.Repo.stream(max_rows: 10)
+      |> Cadence.Platform.Repo.stream(max_rows: 10)
       |> Enum.reduce(%{last: %{}, commits: 0, regressions: 0, examples: []}, fn row, acc ->
         state = :erlang.binary_to_term(row.state, [:safe])
         key = {row.partition, row.basis}

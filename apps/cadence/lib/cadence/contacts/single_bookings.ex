@@ -21,7 +21,7 @@ defmodule Cadence.Contacts.SingleBookings do
   alias Cadence.Contacts.SingleBookings.{Occupancy, Routes, Search}
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
   alias Cadence.GroundNetworks.MissionProviders
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   # How long reserve and cancel wait for the provider's first answer before saying "requested".
   @answer_wait_ms 3_000

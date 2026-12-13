@@ -6,8 +6,8 @@ defmodule Cadence.Comms.RoutingRuleStore.Batch do
   alias Cadence.Comms.{RoutingRuleEventRow, RoutingRuleRow, RoutingRuleStore, TransportStore}
   alias Cadence.Comms.UplinkGateway
   alias Cadence.Contacts.{LinkAssignmentStore, PathTemplateStore, ProfileStore}
-  alias Cadence.Persistence.{BulkInsert, JsonDocument}
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.{BulkInsert, JsonDocument}
+  alias Cadence.Platform.Repo
   alias Cadence.SourceEndpoints
   alias Cadence.SpacecraftStore
 

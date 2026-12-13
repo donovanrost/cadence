@@ -5,7 +5,7 @@ defmodule Cadence.OperationalEvents.EventQuery do
 
   alias Cadence.OperationalEvents.Event
   alias Cadence.OperationalEvents.EventRow, as: OperationalEventRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @spec fetch_event(binary()) :: {:ok, Event.t()} | {:error, :not_found}
   def fetch_event(event_id) when is_binary(event_id) do

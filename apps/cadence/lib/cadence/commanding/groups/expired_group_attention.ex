@@ -15,9 +15,9 @@ defmodule Cadence.Commanding.Groups.ExpiredGroupAttention do
 
   alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Commanding.Groups.{CommandGroupEventRow, GroupStore}
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Repo
 
   @source "expired_group"
   @window_s 7 * 86_400

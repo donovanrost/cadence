@@ -13,7 +13,7 @@ defmodule Cadence.ApplicationDispatch.Dispatcher do
   }
 
   alias Cadence.Capabilities.Registry
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
   alias Cadence.Protocol.PacketRecord
 
   @spec dispatch(PacketRecord.t(), BindingSet.t(), Registry.t()) ::

@@ -23,7 +23,7 @@ defmodule Cadence.MissionModels.Selection do
   import Ecto.Query
 
   alias Cadence.MissionModels.{EffectiveRevisionRow, RevisionRow}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   # Oldest to newest. A version is added when this server runs its plans and removed (a release
   # note, docs/how-to/release-checklist.md item 5) when it no longer does.

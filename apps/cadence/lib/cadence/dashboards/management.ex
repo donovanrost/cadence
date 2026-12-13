@@ -23,7 +23,9 @@ defmodule Cadence.Dashboards.Management do
     WidgetDef
   }
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Ids
+
+  alias Cadence.Platform.Repo
 
   @runtime_context_keys ~w(
     spacecraft_id scope_kind scope_id time_mode time_axis from to replay_run_id realm data_view
@@ -46,7 +48,7 @@ defmodule Cadence.Dashboards.Management do
            DocumentStore.fetch_document(organization_id, mission_id, document.dashboard_id) do
       %DashboardDeployment{}
       |> DashboardDeployment.changeset(%{
-        dashboard_deployment_id: Cadence.Ids.new("dashboard_deployment"),
+        dashboard_deployment_id: Ids.new("dashboard_deployment"),
         organization_id: organization_id,
         mission_id: mission_id,
         dashboard_id: document.dashboard_id,
@@ -66,7 +68,7 @@ defmodule Cadence.Dashboards.Management do
     with {:ok, _document} <-
            DocumentStore.fetch_document(organization_id, mission_id, dashboard_id) do
       attrs = %{
-        dashboard_share_id: Cadence.Ids.new("dashboard_share"),
+        dashboard_share_id: Ids.new("dashboard_share"),
         organization_id: organization_id,
         mission_id: mission_id,
         dashboard_id: dashboard_id,
@@ -127,7 +129,7 @@ defmodule Cadence.Dashboards.Management do
       context = normalize_runtime_context(runtime_context)
 
       attrs = %{
-        dashboard_snapshot_id: Cadence.Ids.new("dashboard_snapshot"),
+        dashboard_snapshot_id: Ids.new("dashboard_snapshot"),
         organization_id: organization_id,
         mission_id: mission_id,
         dashboard_id: document.dashboard_id,
@@ -262,7 +264,7 @@ defmodule Cadence.Dashboards.Management do
     with :ok <- validate_playlist_dashboards(organization_id, mission_id, dashboard_ids) do
       %DashboardPlaylist{}
       |> DashboardPlaylist.changeset(%{
-        dashboard_playlist_id: Cadence.Ids.new("dashboard_playlist"),
+        dashboard_playlist_id: Ids.new("dashboard_playlist"),
         organization_id: organization_id,
         mission_id: mission_id,
         name: attrs["name"] || attrs[:name],
@@ -325,7 +327,7 @@ defmodule Cadence.Dashboards.Management do
          widget_definition,
          opts
        ) do
-    item_id = Cadence.Ids.new("dashboard_library_item")
+    item_id = Ids.new("dashboard_library_item")
     actor_id = Keyword.get(opts, :created_by)
 
     Repo.transaction(fn ->
@@ -345,7 +347,7 @@ defmodule Cadence.Dashboards.Management do
 
       %DashboardLibraryVersion{}
       |> DashboardLibraryVersion.changeset(%{
-        dashboard_library_version_id: Cadence.Ids.new("dashboard_library_version"),
+        dashboard_library_version_id: Ids.new("dashboard_library_version"),
         dashboard_library_item_id: item_id,
         version: 1,
         widget_definition: widget_definition,
@@ -374,7 +376,7 @@ defmodule Cadence.Dashboards.Management do
 
       %DashboardLibraryVersion{}
       |> DashboardLibraryVersion.changeset(%{
-        dashboard_library_version_id: Cadence.Ids.new("dashboard_library_version"),
+        dashboard_library_version_id: Ids.new("dashboard_library_version"),
         dashboard_library_item_id: item_id,
         version: next_version,
         widget_definition: widget_definition,

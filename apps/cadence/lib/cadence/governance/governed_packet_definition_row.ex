@@ -5,7 +5,7 @@ defmodule Cadence.Governance.GovernedPacketDefinitionRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Persistence.OrganizationScope
+  alias Cadence.Platform.Persistence.OrganizationScope
   alias Cadence.Telemetry.PacketDefinition
 
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

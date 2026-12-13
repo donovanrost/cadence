@@ -4,7 +4,7 @@ defmodule Cadence.Accounts.OrganizationInvitation do
   """
 
   alias Cadence.Accounts.{OrganizationMembership, User}
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @statuses [:pending, :accepted, :revoked, :expired, :declined]
 

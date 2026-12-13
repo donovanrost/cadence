@@ -12,8 +12,8 @@ defmodule Cadence.Control.Commanding.GroupAbort do
   alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Commanding.{Cancellation, Dispatcher, ProcessNamespace}
   alias Cadence.Commanding.Groups.{CommandGroup, GroupStore, Timeline}
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Repo
 
   @abortable [:approval_pending, :queued]
 

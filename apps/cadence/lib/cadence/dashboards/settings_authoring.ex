@@ -12,7 +12,7 @@ defmodule Cadence.Dashboards.SettingsAuthoring do
   }
 
   alias Cadence.Dashboards.DocumentStore.DashboardRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   def execute(scope, mission, dashboard, event, input) do
     with :ok <- Authoring.authorize(scope, mission),

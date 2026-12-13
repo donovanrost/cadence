@@ -1,6 +1,8 @@
 defmodule Cadence.Catalog.SpacecraftConfigurationInput do
   @moduledoc "Finite editable inputs for the onboard computer configuration workspace."
 
+  alias Cadence.Platform.Ids
+
   @fields ~w(catalog_revision_id telemetry_enabled commanding_enabled handled_apids protocol)
   @protocol_fields ~w(downlink uplink frame_size secondary_header_length insert_zone_length ocf_length truncated_primary_header)
 
@@ -46,7 +48,7 @@ defmodule Cadence.Catalog.SpacecraftConfigurationInput do
   defp reference?(nil), do: true
 
   defp reference?(value),
-    do: is_binary(value) and byte_size(value) in 1..255 and Cadence.Ids.valid_identifier?(value)
+    do: is_binary(value) and byte_size(value) in 1..255 and Ids.valid_identifier?(value)
 
   defp apids?(values) when is_list(values) and length(values) <= 2048,
     do:

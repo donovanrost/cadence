@@ -14,7 +14,7 @@ defmodule Cadence.Reads.PassEnders do
 
   alias Cadence.Accounts.ActorRef
   alias Cadence.Contacts.ScheduleOperation
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @ended [:canceled, :rejected, :failed]
 

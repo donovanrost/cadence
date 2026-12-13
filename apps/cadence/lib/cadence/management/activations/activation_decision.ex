@@ -1,7 +1,7 @@
 defmodule Cadence.Management.Activations.ActivationDecision do
   @moduledoc "Append-only human decision for a governed activation request."
 
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type t :: %__MODULE__{
           activation_decision_id: binary(),

@@ -15,11 +15,12 @@ defmodule Cadence.GroundNetworks.EphemerisStates do
 
   import Ecto.Query
 
-  # The managed endpoint id is this prefix and the spacecraft id (`Ids.managed_source_endpoint_id/1`).
-  @managed_endpoint_prefix Cadence.Ids.managed_source_endpoint_id("")
-
   alias Cadence.GroundNetworks.EphemerisStateRow, as: Row
-  alias Cadence.Repo
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Repo
+
+  # The managed endpoint id is this prefix and the spacecraft id (`Ids.managed_source_endpoint_id/1`).
+  @managed_endpoint_prefix Ids.managed_source_endpoint_id("")
 
   @statuses ~w(uploaded failed not_ready lookup norad_id_missing)
   @chunk 1_000

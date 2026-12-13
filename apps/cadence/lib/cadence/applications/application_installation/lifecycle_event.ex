@@ -2,7 +2,7 @@ defmodule Cadence.Applications.ApplicationInstallation.LifecycleEvent do
   @moduledoc "Append-only history for installation lifecycle and application-version changes."
 
   alias Cadence.Applications.ApplicationInstallation
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type event_type ::
           :installed

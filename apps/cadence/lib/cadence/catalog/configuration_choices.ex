@@ -2,7 +2,7 @@ defmodule Cadence.Catalog.ConfigurationChoices do
   @moduledoc "Bounded catalog summaries for spacecraft setup without hydrating model documents."
   import Ecto.Query
   alias Cadence.Catalog.DatabaseRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   def list(mission, selected_ids \\ []) do
     selected_ids = Enum.reject(selected_ids, &is_nil/1) |> Enum.uniq()

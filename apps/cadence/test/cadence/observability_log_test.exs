@@ -3,7 +3,7 @@ defmodule Cadence.ObservabilityLogTest do
 
   import ExUnit.CaptureLog
 
-  alias Cadence.Observability
+  alias Cadence.Platform.Observability
 
   test "renders semantic event and active trace correlation metadata" do
     log =

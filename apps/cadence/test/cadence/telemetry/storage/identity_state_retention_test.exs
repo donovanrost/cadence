@@ -6,8 +6,8 @@ defmodule Cadence.Telemetry.Storage.IdentityStateRetentionTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Persistence.Retention
-  alias Cadence.Persistence.Retention.Sweeper
+  alias Cadence.Platform.Persistence.Retention
+  alias Cadence.Platform.Persistence.Retention.Sweeper
   alias Cadence.Telemetry.Sample
   alias Cadence.Telemetry.Storage.{ObservationEnvelope, ObservationIdentityStates, WriteContext}
   alias Cadence.Telemetry.Storage.ObservationIdentityStates.DecisionEventRow

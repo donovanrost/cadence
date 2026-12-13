@@ -8,7 +8,7 @@ defmodule Cadence.Runtime.TransportRecords.Reconciliation do
   """
   import Ecto.Query
   alias Cadence.Platform.{ContentHash, ResolutionEvidence}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   alias Cadence.Runtime.TransportRecords.{
     TransportActionRequestRow,

@@ -13,9 +13,10 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.IngressJournal.FileSystem, as: Journal
   alias Cadence.Management.Transports
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Secrets.DevelopmentDeliveryTLS
   alias Cadence.ProviderAdapters.TCPSocket
   alias Cadence.Runtime.MissionRuntime
-  alias Cadence.Secrets.DevelopmentDeliveryTLS
   alias Cadence.Telemetry.SampleRecords.TelemetrySampleRow
   alias CadenceSimulator.Provider
 
@@ -34,7 +35,7 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
   @tag :runtime
   @tag timeout: 60_000
   test "a simulator delivery with the right SCID and the wrong organization is refused before capture" do
-    directory = Path.join(System.tmp_dir!(), Cadence.Ids.new("delivery_tls_test"))
+    directory = Path.join(System.tmp_dir!(), Ids.new("delivery_tls_test"))
     on_exit(fn -> File.rm_rf!(directory) end)
     context = start_provider!(directory)
     scenario = create_scenario!()
@@ -225,7 +226,7 @@ defmodule CadenceSimulator.ProviderDeliveryTLSIntegrationTest do
         setup.organization_id,
         setup.mission_id,
         setup.provider.provider_id,
-        booking_attrs(setup, opportunity, Cadence.Ids.new("tls")),
+        booking_attrs(setup, opportunity, Ids.new("tls")),
         credential_resolver: &resolve_provider_credential/1
       )
 

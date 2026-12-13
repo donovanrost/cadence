@@ -2,8 +2,8 @@ defmodule Cadence.ContactPlanning.FleetPlanningRunRequirementRef do
   @moduledoc "Exact Requirement input and durable per-Requirement progress for a fleet run."
 
   import Cadence.Platform.Params, only: [optional_string!: 2]
-  alias Cadence.Ids
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @input_states [:pending, :searching, :searched, :failed]
   @result_states [:pending, :satisfied, :partial, :unsatisfied, :failed]

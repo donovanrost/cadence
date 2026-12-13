@@ -4,7 +4,7 @@ defmodule Cadence.Commanding.CommandReleaseAttempt do
   concrete realized contact/path/transport target.
   """
 
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type lifecycle_state ::
           :release_pending | :released | :release_failed | :release_uncertain | :canceled

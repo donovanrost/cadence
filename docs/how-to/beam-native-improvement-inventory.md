@@ -89,7 +89,7 @@ Current queue owners:
 - `Cadence.Runtime.IngressPersistenceProjector`
 - `Cadence.IngressArchive.FileSystem.Writer`
 - `Cadence.Protocol.RecordArchive.FileSystem.Writer`
-- `Cadence.Jobs.Dispatcher`
+- `Cadence.Platform.Jobs.Dispatcher`
 - `Cadence.Commanding.LaneDispatcher`
 
 Several queues expose `queue_depth`, but queue capacity contracts are not yet

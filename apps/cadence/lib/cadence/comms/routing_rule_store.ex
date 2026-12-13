@@ -27,8 +27,8 @@ defmodule Cadence.Comms.RoutingRuleStore do
   }
 
   alias Cadence.Missions
-  alias Cadence.Persistence.BulkLookup
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.BulkLookup
+  alias Cadence.Platform.Repo
   alias Cadence.SourceEndpoints
   alias Cadence.Spacecraft
   alias Cadence.SpacecraftStore

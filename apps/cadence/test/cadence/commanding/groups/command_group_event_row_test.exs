@@ -2,7 +2,7 @@ defmodule Cadence.Commanding.Groups.CommandGroupEventRowTest do
   use ExUnit.Case, async: true
 
   alias Cadence.Commanding.Groups.CommandGroupEventRow
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   defp row(kind),
     do: %CommandGroupEventRow{

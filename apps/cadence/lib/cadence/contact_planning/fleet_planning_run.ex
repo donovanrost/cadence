@@ -2,8 +2,8 @@ defmodule Cadence.ContactPlanning.FleetPlanningRun do
   @moduledoc "Durable mission-scale planning orchestration and checkpoint state."
 
   import Cadence.Platform.Params, only: [optional_string!: 2]
-  alias Cadence.Ids
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @states [:queued, :running, :completed, :partial, :failed, :canceled]
   @phases [

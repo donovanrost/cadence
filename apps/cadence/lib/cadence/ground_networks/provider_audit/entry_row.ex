@@ -6,7 +6,7 @@ defmodule Cadence.GroundNetworks.ProviderAudit.EntryRow do
   import Ecto.Changeset
 
   alias Cadence.GroundNetworks.ProviderAuditEntry
-  alias Cadence.Persistence.{JsonDocument, OrganizationScope}
+  alias Cadence.Platform.Persistence.{JsonDocument, OrganizationScope}
 
   @primary_key {:provider_audit_entry_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

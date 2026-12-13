@@ -23,8 +23,8 @@ defmodule Cadence.Comms.StationLocations do
   import Ecto.Query
 
   alias Cadence.Comms.{GroundStation, GroundStationRow, GroundStationStore, StationGeometry}
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Repo
 
   @spec record_provider_reports(String.t(), String.t(), String.t(), [map()], DateTime.t()) ::
           {:ok, %{recorded: non_neg_integer(), cleared: non_neg_integer()}}

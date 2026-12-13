@@ -26,8 +26,8 @@ defmodule Cadence.Contacts.ContactStartAttention do
   alias Cadence.Contacts.ContactStartAttention.{Passes, Unrealized}
   alias Cadence.Contacts.{ContactStartFailure, ContactStore, ProfileStore, RealizedContact}
   alias Cadence.Contacts.ContactStore.RealizedContactRow
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
-  alias Cadence.Repo
 
   @source "contact_start"
   @epoch ~U[1970-01-01 00:00:00Z]

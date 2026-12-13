@@ -5,8 +5,8 @@ defmodule Cadence.Projections.MissionEvents.RebuildRunRow do
 
   import Ecto.Changeset
 
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Persistence.OrganizationScope
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.OrganizationScope
   alias Cadence.Projections.MissionEvents.Run
 
   @primary_key {:rebuild_run_id, :string, autogenerate: false}

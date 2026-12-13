@@ -20,7 +20,7 @@ defmodule Cadence.Protocol.RecordArchiveTest do
         name: @instance_name,
         instance_id: "facade-test",
         base_path: base_path,
-        repo: Cadence.Repo
+        repo: Cadence.Platform.Repo
       )
 
     assert policy == %{
@@ -29,7 +29,7 @@ defmodule Cadence.Protocol.RecordArchiveTest do
                name: @instance_name,
                instance_id: "facade-test",
                base_path: base_path,
-               repo: Cadence.Repo
+               repo: Cadence.Platform.Repo
              ]
            }
 

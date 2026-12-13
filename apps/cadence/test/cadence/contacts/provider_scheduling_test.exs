@@ -4,6 +4,7 @@ defmodule Cadence.Contacts.ProviderSchedulingTest do
   import Cadence.ConfigurationFixtures, only: [member_scope: 2, with_approval_required: 1]
 
   alias Cadence.Comms.{RoutingRuleStore, TransportStore}
+  alias Cadence.Platform.Ids
 
   alias Cadence.Comms.{RoutingRule, Transport}
   alias Cadence.ContactPlanning.OpportunityCapability
@@ -800,7 +801,7 @@ defmodule Cadence.Contacts.ProviderSchedulingTest do
   end
 
   defp book(c, route) do
-    id = Cadence.Ids.new("opportunity")
+    id = Ids.new("opportunity")
     starts_at = DateTime.utc_now() |> DateTime.add(300) |> DateTime.truncate(:second)
     ends_at = DateTime.add(starts_at, 600)
 

@@ -8,6 +8,7 @@ defmodule Cadence.Management.Contacts.Store.AutomationGrantDecisionRow do
   import Ecto.Changeset
 
   alias Cadence.Governance.DecisionRecord
+  alias Cadence.Platform.Ids
 
   @primary_key {:automation_grant_decision_id, :string, autogenerate: false}
 
@@ -36,7 +37,7 @@ defmodule Cadence.Management.Contacts.Store.AutomationGrantDecisionRow do
     %__MODULE__{}
     |> cast(
       %{
-        automation_grant_decision_id: Cadence.Ids.new("automation_grant_decision"),
+        automation_grant_decision_id: Ids.new("automation_grant_decision"),
         organization_id: organization_id,
         mission_id: mission_id,
         automation_grant_id: record.subject.id,

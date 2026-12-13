@@ -1,8 +1,9 @@
 defmodule Cadence.CommandHistoryFixtures do
   @moduledoc false
   alias Cadence.Dashboards.DataLinkResolverFixtures, as: DataFixtures
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.Telemetry
-  alias Cadence.Repo
   alias Cadence.Runtime.TransportRecords
   alias Cadence.Telemetry.SampleRecords
 
@@ -17,7 +18,7 @@ defmodule Cadence.CommandHistoryFixtures do
 
     historical = %{
       source
-      | sample_id: Cadence.Ids.new("sample"),
+      | sample_id: Ids.new("sample"),
         raw_value: value,
         engineering_value: value,
         provenance: %{"secret" => "private-provenance"}

@@ -6,7 +6,7 @@ defmodule Cadence.Accounts.OrganizationMembershipRow do
   import Ecto.Changeset
 
   alias Cadence.Accounts.OrganizationMembership
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:organization_membership_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

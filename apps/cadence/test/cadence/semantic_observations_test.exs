@@ -5,7 +5,7 @@ defmodule Cadence.SemanticObservationsTest do
   alias Cadence.ApplicationDispatch.BindingSet
   alias Cadence.Catalog.MissionModel.{Compiler, Layer}
   alias Cadence.Ingress.RawEvidence
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.ReplayId
   alias Cadence.Runtime.MissionRuntimeSpec
   alias Cadence.SemanticObservations

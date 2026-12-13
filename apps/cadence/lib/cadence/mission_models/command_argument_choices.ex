@@ -1,7 +1,7 @@
 defmodule Cadence.MissionModels.CommandArgumentChoices do
   @moduledoc "Bounded enumeration choices from a command's pinned semantic revision."
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   # Existing executable plans omit enumeration members. Project only the requested
   # argument types from their immutable revision; never rewrite a reviewed plan or

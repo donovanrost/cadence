@@ -11,9 +11,9 @@ defmodule Cadence.IngressArchive.Postgres do
   alias Cadence.Ingress.RawEvidence
   alias Cadence.IngressArchive.{Batch, Receipt, ScopeFilter}
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
-  alias Cadence.Persistence.OrganizationScope
+  alias Cadence.Platform.Persistence.OrganizationScope
+  alias Cadence.Platform.Repo
   alias Cadence.Replay.Scope
-  alias Cadence.Repo
 
   @behaviour Cadence.IngressArchive
 

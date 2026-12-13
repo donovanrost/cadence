@@ -1,7 +1,7 @@
 defmodule Cadence.ContactPlanning.FleetPlanningPolicyDocument do
   @moduledoc "Strict normalization for deterministic fleet-planning policy documents."
 
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @maximum_horizon_seconds 31 * 24 * 60 * 60
   @maximum_concurrency 64

@@ -9,7 +9,7 @@ defmodule Cadence.Platform.ConfigKind do
   ## Side-effect rule
 
   `validate/6` and `write/7` run inside a database transaction. During a preview that transaction
-  is rolled back, so they must only read and write through `Cadence.Repo`. They must not
+  is rolled back, so they must only read and write through `Cadence.Platform.Repo`. They must not
   broadcast, call processes, spawn tasks or emit telemetry. Everything observable outside the
   database happens in the change set's after-commit tail, driven by `runtime_impact/3`.
   """

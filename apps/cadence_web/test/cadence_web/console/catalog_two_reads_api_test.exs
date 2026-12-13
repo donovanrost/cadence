@@ -16,8 +16,8 @@ defmodule CadenceWeb.Console.CatalogTwoReadsAPITest do
   alias Cadence.Accounts.{OrganizationMembershipRow, UserRow}
   alias Cadence.Auth.ServiceIdentity
   alias Cadence.Catalog.Actor
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.Catalog.RevisionBase
-  alias Cadence.Repo
   alias Cadence.TestSupport.CatalogTestActor
   alias CadenceWeb.TestFixtures
 

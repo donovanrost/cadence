@@ -1,6 +1,7 @@
 defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Dashboards.DocumentCodec
   alias Cadence.Dashboards.Documents
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.Telemetry, as: TelemetryReads
   alias Cadence.Runtime
   @moduledoc false
@@ -18,8 +19,8 @@ defmodule Cadence.Dev.SreObservabilityDemo do
   alias Cadence.Limits.Store, as: LimitStore
   alias Cadence.Management.DataSources
   alias Cadence.Missions.Mission
-  alias Cadence.Observability
   alias Cadence.Organizations.Organization
+  alias Cadence.Platform.Observability
   alias Cadence.Reads.MissionModels.ActiveBasis
   alias Cadence.Runtime.MissionRuntimeSpec
   alias Cadence.Spacecraft
@@ -214,7 +215,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
 
     membership
     |> OrganizationMembershipRow.changeset()
-    |> Cadence.Repo.insert()
+    |> Repo.insert()
     |> case do
       {:ok, _row} -> :ok
       {:error, reason} -> {:error, reason}
@@ -666,7 +667,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
     |> Ecto.Multi.run(:latest_limit_states, fn repo, _changes ->
       LimitStore.persist_latest_states(repo, events)
     end)
-    |> Cadence.Repo.transaction()
+    |> Repo.transaction()
     |> case do
       {:ok, _changes} -> :ok
       {:error, operation, reason, _changes} -> {:error, {operation, reason}}
@@ -730,7 +731,7 @@ defmodule Cadence.Dev.SreObservabilityDemo do
     Ecto.Multi.new()
     |> Ecto.Multi.insert(:command_request, CommandRequestRow.changeset(request))
     |> Ecto.Multi.insert(:command_queue_entry, CommandQueueEntryRow.changeset(queue_entry))
-    |> Cadence.Repo.transaction()
+    |> Repo.transaction()
     |> case do
       {:ok, _changes} -> :ok
       {:error, operation, reason, _changes} -> {:error, {operation, reason}}

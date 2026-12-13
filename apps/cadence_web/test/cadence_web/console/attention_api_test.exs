@@ -4,11 +4,11 @@ defmodule CadenceWeb.Console.AttentionAPITest do
 
   alias Cadence.Contacts.BookingResolutions.Row
   alias Cadence.Contacts.{ContactStore, RealizedContact}
+  alias Cadence.Platform.Repo
   alias Cadence.Protocol.RecordArchive.Quarantine
   alias Cadence.ProviderChangeFixtures
   alias Cadence.Reads.ActionQueue.AttentionItems
   alias Cadence.Reads.Attention
-  alias Cadence.Repo
   alias CadenceWeb.TestFixtures
 
   setup do

@@ -3,7 +3,7 @@ defmodule Cadence.Spacecraft do
   Mission-owned spacecraft asset.
   """
 
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type t :: %__MODULE__{
           spacecraft_id: binary(),

@@ -24,7 +24,7 @@ defmodule CadenceWeb.HealthController do
   end
 
   defp database_ready? do
-    match?({:ok, _}, SQL.query(Cadence.Repo, "SELECT 1", [], timeout: 1_000))
+    match?({:ok, _}, SQL.query(Cadence.Platform.Repo, "SELECT 1", [], timeout: 1_000))
   rescue
     _error -> false
   catch

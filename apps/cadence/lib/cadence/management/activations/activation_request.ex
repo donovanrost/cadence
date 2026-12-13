@@ -1,7 +1,7 @@
 defmodule Cadence.Management.Activations.ActivationRequest do
   @moduledoc "Durable governed intent to activate one exact binding-set version."
 
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type state :: :approval_pending | :approved | :rejected | :withdrawn | :superseded
   @type t :: %__MODULE__{

@@ -5,7 +5,7 @@ defmodule Cadence.Projections.DataSources.Watermarks.RetentionTest do
   """
   use Cadence.DataCase, async: false
 
-  alias Cadence.Persistence.Retention.Sweeper
+  alias Cadence.Platform.Persistence.Retention.Sweeper
   alias Cadence.Projections.DataSources.Watermarks.Retention, as: Rule
   alias Cadence.TestSupport.RetentionLock
 

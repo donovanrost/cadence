@@ -13,7 +13,7 @@ defmodule Cadence.Contacts.ContactStartAttention.Unrealized do
   alias Cadence.Contacts.ContactStartAttention.Passes
   alias Cadence.Contacts.{ContactStartFailure, ContactStore, ScheduledContact}
   alias Cadence.Contacts.ContactStore.ScheduledContactRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @source "contact_start"
 

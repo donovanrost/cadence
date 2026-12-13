@@ -1,8 +1,8 @@
 defmodule Cadence.Comms.ProviderDeliveryListenerRead do
   @moduledoc "Scoped, read-only projection of listener bindings and certificate generations."
 
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
 
   @timeout 5_000
 

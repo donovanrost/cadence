@@ -7,7 +7,7 @@ defmodule Cadence.Runtime.CommandingBoundaryTest do
 
   test "encodes an immutable command definition without Control or Repo" do
     assert Process.whereis(Cadence.Control.Supervisor) == nil
-    assert Process.whereis(Cadence.Repo) == nil
+    assert Process.whereis(Cadence.Platform.Repo) == nil
 
     definition =
       RuntimeDefinition.new(%{

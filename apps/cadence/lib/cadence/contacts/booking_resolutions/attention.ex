@@ -10,7 +10,7 @@ defmodule Cadence.Contacts.BookingResolutions.Attention do
   alias Cadence.Auth.{Policy, Scope}
   alias Cadence.Contacts.BookingResolutions
   alias Cadence.Contacts.BookingResolutions.Row
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @source "pass_resolution"
   @live ~w(open acknowledged)

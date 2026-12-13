@@ -25,7 +25,7 @@ defmodule Cadence.ContactPlanning.ContactPlanApprovals do
     ContactRequirementVersionRow
   }
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @spec approve(
           Scope.t(),

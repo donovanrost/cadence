@@ -11,8 +11,8 @@ defmodule Cadence.Reads.PassGeometryTest do
   alias Cadence.Comms.{GroundStation, GroundStationRow, GroundStationStore}
   alias Cadence.GroundNetworks.ElementSets
   alias Cadence.GroundNetworks.PredictedPasses.{Basis, PredictedPassRow, Store}
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.PassGeometry
-  alias Cadence.Repo
   alias Cadence.SpacecraftStore.SpacecraftRow
 
   @t0 ~U[2026-11-28 00:00:00.000000Z]

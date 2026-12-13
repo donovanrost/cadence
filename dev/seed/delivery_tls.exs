@@ -2,6 +2,7 @@ defmodule Cadence.Dev.Seed.DeliveryTLS do
   @moduledoc "Enrolls an opted-in local simulator binding using the operator enrollment action."
 
   alias Cadence.GroundNetworks.ProviderDeliveryCredentials
+  alias Cadence.Platform.Ids
 
   def enroll!(scope, mission_id, provider_id, transport_id, run_id) do
     directory = System.fetch_env!("CADENCE_DEV_DELIVERY_TLS_DIRECTORY")
@@ -17,7 +18,7 @@ defmodule Cadence.Dev.Seed.DeliveryTLS do
     export_directory = Path.join([directory, "provider", run_id])
     File.mkdir_p!(export_directory)
     File.chmod!(export_directory, 0o700)
-    scratch = Path.join(export_directory, Cadence.Ids.new("enrollment"))
+    scratch = Path.join(export_directory, Ids.new("enrollment"))
     File.mkdir!(scratch)
     File.chmod!(scratch, 0o700)
 
@@ -34,6 +35,7 @@ defmodule Cadence.Dev.Seed.DeliveryTLS do
         )
 
       ref = signed.credential.credential_ref
+
       material = %{
         "certificate_pem" => signed.certificate_pem,
         "private_key_pem" => key,
@@ -41,8 +43,11 @@ defmodule Cadence.Dev.Seed.DeliveryTLS do
       }
 
       case publish_material(scratch, export_directory, ref, material) do
-        :ok -> ref
-        {:error, _reason} -> revoke_unpublished!(scope, mission_id, provider_id, transport_id, signed)
+        :ok ->
+          ref
+
+        {:error, _reason} ->
+          revoke_unpublished!(scope, mission_id, provider_id, transport_id, signed)
       end
     after
       File.rm_rf!(scratch)
@@ -55,8 +60,21 @@ defmodule Cadence.Dev.Seed.DeliveryTLS do
 
     case System.cmd(
            "openssl",
-           ["req", "-new", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:P-256", "-nodes",
-            "-subj", "/CN=Cadence simulator delivery", "-keyout", key, "-out", csr],
+           [
+             "req",
+             "-new",
+             "-newkey",
+             "ec",
+             "-pkeyopt",
+             "ec_paramgen_curve:P-256",
+             "-nodes",
+             "-subj",
+             "/CN=Cadence simulator delivery",
+             "-keyout",
+             key,
+             "-out",
+             csr
+           ],
            stderr_to_stdout: true
          ) do
       {_details, 0} -> {File.read!(csr), File.read!(key)}
@@ -78,8 +96,11 @@ defmodule Cadence.Dev.Seed.DeliveryTLS do
     params = %{"fingerprint" => fingerprint, "reason" => "operator_requested"}
 
     case ProviderDeliveryCredentials.revoke(scope, mission, provider, binding, params) do
-      {:ok, _credential} -> raise "Simulator credential export failed. The unpublished generation was revoked."
-      {:error, _reason} -> raise "Simulator credential export failed. Revoke the unpublished generation."
+      {:ok, _credential} ->
+        raise "Simulator credential export failed. The unpublished generation was revoked."
+
+      {:error, _reason} ->
+        raise "Simulator credential export failed. Revoke the unpublished generation."
     end
   end
 end

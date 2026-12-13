@@ -3,9 +3,9 @@ defmodule Cadence.Runtime.ManagedRecords do
 
   import Ecto.Query
 
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.ReplayId
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.Runtime.{ManagedActionRequest, ManagedCapabilityRecord, ManagedTimerEvent}
 
   alias Cadence.Runtime.ManagedRecords.{

@@ -2,7 +2,7 @@ defmodule Cadence.Dashboards.DocumentStore.History do
   @moduledoc false
   import Ecto.Query
   alias Cadence.Dashboards.DocumentStore.{DashboardRow, LifecycleEventRow, VersionRow}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   @page_size 25
   @version_fields [
     :version,

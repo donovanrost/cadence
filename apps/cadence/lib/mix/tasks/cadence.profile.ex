@@ -24,7 +24,7 @@ defmodule Mix.Tasks.Cadence.Profile do
 
   use Mix.Task
 
-  alias Cadence.DevProfile
+  alias Cadence.Platform.DevProfile
 
   @shortdoc "Profile a running Cadence downlink ingress pipeline"
 

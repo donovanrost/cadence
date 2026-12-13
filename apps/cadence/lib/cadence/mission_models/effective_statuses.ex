@@ -21,7 +21,7 @@ defmodule Cadence.MissionModels.EffectiveStatuses do
 
   alias Cadence.MissionModels
   alias Cadence.MissionModels.{AuthoredHead, EffectiveRevisionRow}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc """
   The revision whose approval each of `revision_ids` carries: a revision at an authored head maps

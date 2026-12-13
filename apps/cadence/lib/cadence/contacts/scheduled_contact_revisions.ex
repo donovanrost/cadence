@@ -5,7 +5,7 @@ defmodule Cadence.Contacts.ScheduledContactRevisions do
 
   alias Cadence.Contacts.{ScheduledContact, ScheduledContactRevision}
   alias Cadence.Control.Contacts.Store.ScheduledContactRevisionRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @spec ensure_initial(Ecto.Repo.t(), ScheduledContact.t()) ::
           {:ok, ScheduledContactRevision.t() | nil} | {:error, term()}

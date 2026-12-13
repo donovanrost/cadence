@@ -6,7 +6,7 @@ defmodule Cadence.Runtime.PartitionStreamKeys.Retention do
   replay-safe effect ids (DECISIONS #99). If a stream's key were deleted and the stream replayed,
   the replay would allocate a *new* ordinal and its effects would get new ids: duplicates. So a
   key goes only when its stream can no longer be replayed, which is the replay horizon
-  (`Cadence.Persistence.Retention.replay_horizon_days/1`: the longest of the archives' and the
+  (`Cadence.Platform.Persistence.Retention.replay_horizon_days/1`: the longest of the archives' and the
   journal's retention, plus a margin) after it was allocated.
 
   The reserved keys, the ones for a partition's timers and its application initialisation, never
@@ -24,10 +24,10 @@ defmodule Cadence.Runtime.PartitionStreamKeys.Retention do
   insertion time, so the scan starts at the old end), skipping rows another transaction holds.
   """
 
-  @behaviour Cadence.Persistence.Retention.Rule
+  @behaviour Cadence.Platform.Persistence.Retention.Rule
 
-  alias Cadence.Persistence.Retention
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.Retention
+  alias Cadence.Platform.Repo
   alias Cadence.Runtime.PartitionStreamKeys
 
   @impl true

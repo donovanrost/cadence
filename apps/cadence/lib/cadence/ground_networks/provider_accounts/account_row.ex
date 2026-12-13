@@ -5,7 +5,7 @@ defmodule Cadence.GroundNetworks.ProviderAccounts.AccountRow do
   import Ecto.Changeset
 
   alias Cadence.GroundNetworks.ProviderAccount
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Platform.SecretMetadata
 
   @primary_key {:provider_account_id, :string, autogenerate: false}

@@ -131,8 +131,8 @@ defmodule Cadence.OperationalEventsTest do
         })
       end)
 
-    assert {:ok, ^events} = OperationalEvents.persist_events(Cadence.Repo, events)
-    assert {:ok, ^events} = OperationalEvents.persist_events(Cadence.Repo, events)
+    assert {:ok, ^events} = OperationalEvents.persist_events(Cadence.Platform.Repo, events)
+    assert {:ok, ^events} = OperationalEvents.persist_events(Cadence.Platform.Repo, events)
 
     assert Enum.map(events, & &1.event_id) ==
              organization_id

@@ -20,7 +20,7 @@ defmodule Cadence.Commanding.TransportVerifierRaceTest do
     VerifierStore
   }
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.Runtime.{TransportCapabilityRecord, TransportRecords}
   alias Cadence.Runtime.TransportRecords.TransportCapabilityRecordRow
   alias Ecto.Adapters.SQL.Sandbox

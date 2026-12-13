@@ -13,8 +13,8 @@ defmodule Cadence.Configuration.Staging do
   import Ecto.Query
 
   alias Cadence.Configuration.{ChangeRow, ChangeSetStore, Document, Kinds, OpRow, Translation}
-  alias Cadence.Ids
-  alias Cadence.Repo
+  alias Cadence.Platform.Ids
+  alias Cadence.Platform.Repo
 
   @actions ~w(create update delete)
   @max_ops 1_000

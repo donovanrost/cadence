@@ -81,7 +81,7 @@ are the working ownership map for refactors and future xref enforcement:
 The following namespaces are transitional and are not context APIs:
 
 - root `Cadence` is a facade to retire;
-- `Cadence.Persistence` and `Cadence.Persistence.Schemas` are horizontal storage
+- `Cadence.Platform.Persistence` and `Cadence.Platform.Persistence.Schemas` are horizontal storage
   namespaces whose schemas should move under their owning contexts;
 - `Cadence.Reads` is the explicit query boundary for cross-context projections;
   owner-specific implementations remain behind those APIs; and
@@ -137,7 +137,7 @@ any finding; fix the dependency in the change that introduces it.
 
 ## Reviewed source ownership
 
-`Cadence.Architecture.LegacyContext` (temporary, ADR-025) keeps an exact `@host_adapter_paths` ledger for the reviewed
+`Cadence.Platform.Architecture.LegacyContext` (temporary, ADR-025) keeps an exact `@host_adapter_paths` ledger for the reviewed
 Ops action cohorts and first-party application action/query providers, including
 organization-admin compatibility providers. These modules admit host request
 identities and scope, translate bounded input, and delegate to domain owners.

@@ -5,6 +5,7 @@ defmodule CadenceWeb.Console.ProviderAccountGrantsAPITest do
   @moduletag :capture_log
 
   alias Cadence.GroundNetworks.{ProviderAccounts, ProviderCredentials}
+  alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -111,7 +112,7 @@ defmodule CadenceWeb.Console.ProviderAccountGrantsAPITest do
 
   test "PA2: a reference with no registered credential reads status missing, version null", c do
     # Accounts can't be created on an unregistered reference; an older account's record can be gone.
-    Cadence.Repo.query!(
+    Repo.query!(
       "DELETE FROM provider_credentials WHERE provider_credential_ref = 'cred-simulator-alpha'"
     )
 

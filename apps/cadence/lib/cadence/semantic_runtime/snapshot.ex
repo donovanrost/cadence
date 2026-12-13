@@ -21,7 +21,7 @@ defmodule Cadence.SemanticRuntime.Snapshot do
   import Ecto.Query
 
   alias Cadence.Platform.ContentHash
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.Runtime.PartitionKey
   alias Cadence.SemanticRuntime.{State, Terms}
 

@@ -12,9 +12,9 @@ defmodule Cadence.Management.ActivationGovernanceTest do
 
   setup do
     {:ok, _started_apps} = Application.ensure_all_started(:ecto_sql)
-    start_supervised!(Cadence.Repo)
-    Sandbox.mode(Cadence.Repo, :manual)
-    owner = Sandbox.start_owner!(Cadence.Repo, shared: false)
+    start_supervised!(Cadence.Platform.Repo)
+    Sandbox.mode(Cadence.Platform.Repo, :manual)
+    owner = Sandbox.start_owner!(Cadence.Platform.Repo, shared: false)
     on_exit(fn -> Sandbox.stop_owner(owner) end)
     :ok
   end

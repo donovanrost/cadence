@@ -7,6 +7,7 @@ defmodule Cadence.Contacts.ProviderArchiveReservationsTest do
   alias Cadence.ContactScheduleFixtures
   alias Cadence.Control.Providers.MissionProviderWrites
   alias Cadence.GroundNetworks.{MissionProviders, ProviderAudit}
+  alias Cadence.Platform.Ids
   alias Cadence.Reads.{Attention, ProviderArchiveAttention}
   alias Cadence.TestSupport.FakeProviderClient
   alias Ecto.Adapters.SQL.Sandbox
@@ -265,7 +266,7 @@ defmodule Cadence.Contacts.ProviderArchiveReservationsTest do
 
   defp book(c, seconds, opts \\ []) do
     route = c.route
-    id = Cadence.Ids.new("opportunity")
+    id = Ids.new("opportunity")
     starts_at = DateTime.utc_now() |> DateTime.add(seconds) |> DateTime.truncate(:second)
     ends_at = DateTime.add(starts_at, 600)
 

@@ -6,7 +6,7 @@ defmodule Cadence.Projections.DataSources.Watermarks.EventRow do
   import Ecto.Changeset
 
   alias Cadence.DataSources.SourceWatermarkEvent
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:source_watermark_event_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]

@@ -11,7 +11,7 @@ defmodule CadenceWeb.Console.MissionModelWithdrawAPITest do
 
   alias Cadence.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.MissionModels.RevisionRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias CadenceWeb.TestFixtures
 
   setup do

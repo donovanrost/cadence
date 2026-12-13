@@ -16,10 +16,10 @@ defmodule Cadence.Contacts.PathTemplateStore do
   alias Cadence.Contacts.ProviderProfile
   alias Cadence.Contacts.TransportBinding
   alias Cadence.Contacts.TransportProfile
-  alias Cadence.Listing
   alias Cadence.Missions
-  alias Cadence.Persistence.{BulkInsert, BulkLookup}
-  alias Cadence.Repo
+  alias Cadence.Platform.Listing
+  alias Cadence.Platform.Persistence.{BulkInsert, BulkLookup}
+  alias Cadence.Platform.Repo
 
   @spec persist(binary(), PathTemplate.t()) ::
           {:ok, PathTemplate.t()} | {:error, term()}

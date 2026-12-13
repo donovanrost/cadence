@@ -20,8 +20,8 @@ defmodule Cadence.Dashboards.DocumentStoreFixtures do
 
   alias Cadence.Dashboards.DocumentStore.DashboardRow, as: OpsDashboardRow
   alias Cadence.Dashboards.DocumentStore.VersionRow, as: DashboardVersionRow
-  alias Cadence.Persistence.JsonDocument
-  alias Cadence.Repo
+  alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.Repo
 
   @fixture_dir Path.expand("../fixtures/dashboards", __DIR__)
 

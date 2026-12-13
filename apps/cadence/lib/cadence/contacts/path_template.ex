@@ -5,7 +5,7 @@ defmodule Cadence.Contacts.PathTemplate do
   """
 
   alias Cadence.Contacts.KnownAtom
-  alias Cadence.Ids
+  alias Cadence.Platform.Ids
 
   @type direction :: :uplink | :downlink
   @type selection_role :: :selected | :candidate | :contributing

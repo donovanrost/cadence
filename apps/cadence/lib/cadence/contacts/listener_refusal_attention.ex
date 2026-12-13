@@ -26,7 +26,7 @@ defmodule Cadence.Contacts.ListenerRefusalAttention do
   alias Cadence.Contacts.ContactStore.RealizedContactRow
   alias Cadence.Control.Contacts, as: Runtime
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @source "listener_refusal"
   @metadata_key "listener_refusal"

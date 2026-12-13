@@ -10,7 +10,7 @@ defmodule Cadence.SpacecraftStore.Overrides do
 
   import Ecto.Query
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.SpacecraftStore.OverrideRow
   alias Cadence.SpacecraftType.Schema
 

@@ -22,9 +22,9 @@ defmodule Cadence.GroundNetworks.EphemerisFindingsTest do
   }
 
   alias Cadence.GroundNetworks.MissionProviders.ProviderRow, as: MissionProviderRow
+  alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Reads.ProviderEphemerisAttention
-  alias Cadence.Repo
 
   setup do
     setup_ephemeris()

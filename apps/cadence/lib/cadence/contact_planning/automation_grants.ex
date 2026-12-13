@@ -10,6 +10,7 @@ defmodule Cadence.ContactPlanning.AutomationGrants do
 
   alias Cadence.Auth
   alias Cadence.Auth.{Policy, Scope}
+  alias Cadence.Platform.Ids
 
   alias Cadence.ContactPlanning.{
     AutomationGrant,
@@ -21,7 +22,7 @@ defmodule Cadence.ContactPlanning.AutomationGrants do
   alias Cadence.Governance.ActivationPolicy
 
   alias Cadence.Management.Contacts.Store.AutomationGrantRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @spec issue(Scope.t(), binary(), map(), keyword()) ::
           {:ok, AutomationGrant.t()} | {:error, term()}
@@ -259,8 +260,7 @@ defmodule Cadence.ContactPlanning.AutomationGrants do
        ) do
     grant =
       AutomationGrant.new(%{
-        automation_grant_id:
-          value(attrs, :automation_grant_id, Cadence.Ids.new("automation_grant")),
+        automation_grant_id: value(attrs, :automation_grant_id, Ids.new("automation_grant")),
         organization_id: organization_id,
         mission_id: mission_id,
         service_identity_id: service_identity_id,

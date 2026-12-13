@@ -22,8 +22,8 @@ defmodule Cadence.Reads.CommandGroups.Search do
 
   alias Cadence.Commanding.Groups.CommandGroupRow
   alias Cadence.Control.WithdrawnPins
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.CommandGroups
-  alias Cadence.Repo
 
   @rounds 10
   @in_flight [:radiating, :executed]

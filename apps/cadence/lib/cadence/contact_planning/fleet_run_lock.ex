@@ -1,6 +1,6 @@
 defmodule Cadence.ContactPlanning.FleetRunLock do
   @moduledoc "Fleet orchestration exclusion on a dedicated PostgreSQL session, independent of worker transactions."
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @connection_keys ~w(hostname endpoints socket_dir socket port database username password parameters ssl socket_options types prepare connect_timeout timeout handshake_timeout ping_timeout after_connect)a
 

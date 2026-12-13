@@ -20,7 +20,7 @@ defmodule Cadence.Reads.CatalogDiff do
   Additions, descriptions, display names, verifiers, calibrators and units aren't breaking.
   """
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @items ~w(command parameter)
   @breaking_command_parts ~w(command_argument command_argument_type command_encoding)

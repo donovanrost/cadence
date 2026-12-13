@@ -27,8 +27,8 @@ defmodule Cadence.Management.DataSources.Credentials do
   alias Cadence.OperationalEvents
   alias Cadence.OperationalEvents.Event, as: OperationalEvent
 
-  alias Cadence.Repo
-  alias Cadence.Secrets.ResolverConfiguration
+  alias Cadence.Platform.Repo
+  alias Cadence.Platform.Secrets.ResolverConfiguration
 
   @type write_result ::
           {:ok, SourceCredentialReference.t(), SourceCredentialEvent.t()} | {:error, term()}

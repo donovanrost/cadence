@@ -5,7 +5,7 @@ defmodule Cadence.Control.BootIsolationTest do
     assert_unstarted(Cadence.Management.Supervisor)
     assert_unstarted(Cadence.Runtime.Supervisor)
     assert_unstarted(Cadence.Projections.Supervisor)
-    assert_unstarted(Cadence.Repo)
+    assert_unstarted(Cadence.Platform.Repo)
 
     supervisor = start_supervised!(Cadence.Control.Supervisor)
 

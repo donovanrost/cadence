@@ -1,9 +1,9 @@
 defmodule Cadence.Projections.TelemetryLatestLimitStatesTest do
-  alias Cadence.Jobs.Runner, as: JobRunner
+  alias Cadence.Platform.Jobs.Runner, as: JobRunner
 
   alias Cadence.Control.DerivedTelemetry, as: DerivedTelemetryService
-  alias Cadence.Jobs
   alias Cadence.Limits.Store
+  alias Cadence.Platform.Jobs
   alias Cadence.Projections.TelemetryLatestLimitStates
   use Cadence.RuntimeCase, async: false
 
@@ -61,7 +61,7 @@ defmodule Cadence.Projections.TelemetryLatestLimitStatesTest do
 
     assert queued_job.status == :queued
 
-    assert [claimed_job] = Cadence.Jobs.claim_jobs(1)
+    assert [claimed_job] = Jobs.claim_jobs(1)
     assert claimed_job.job_id == queued_job.job_id
     assert claimed_job.run_id == rebuild_run.rebuild_run_id
 
@@ -148,7 +148,7 @@ defmodule Cadence.Projections.TelemetryLatestLimitStatesTest do
 
     assert queued_job.status == :queued
 
-    assert [claimed_job] = Cadence.Jobs.claim_jobs(1)
+    assert [claimed_job] = Jobs.claim_jobs(1)
     assert claimed_job.job_id == queued_job.job_id
     assert claimed_job.run_id == refresh_run.rebuild_run_id
 

@@ -17,6 +17,7 @@ defmodule CadenceWeb.CatalogActorExposureAPITest do
 
   alias Cadence.Applications.TelemetryDecomFixtures, as: CatalogFixtures
   alias Cadence.Auth.ServiceIdentity
+  alias Cadence.Platform.Repo
   alias Cadence.Reads.MissionModelApprovals
   alias CadenceWeb.TestFixtures
 
@@ -31,7 +32,7 @@ defmodule CadenceWeb.CatalogActorExposureAPITest do
     unnamed = TestFixtures.persist_user!(display_name: "Unnamed")
     TestFixtures.grant_membership!(unnamed, org)
 
-    Cadence.Repo.update_all(
+    Repo.update_all(
       from(u in Cadence.Accounts.UserRow, where: u.user_id == ^unnamed.user_id),
       set: [display_name: ""]
     )

@@ -13,10 +13,10 @@ defmodule CadenceWeb.Console.TelemetrySampleAPITest do
   alias Cadence.Ingress.RawEvidence
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.Management.DataSources
+  alias Cadence.Platform.Repo
   alias Cadence.Protocol.{Origin, PacketRecord}
   alias Cadence.Protocol.RecordArchive.Postgres.PacketRecordRow
   alias Cadence.Reads.ConsoleSample
-  alias Cadence.Repo
   alias Cadence.Telemetry.{HistoryStore, PhysicalSampleQuery}
   alias Cadence.TestSupport.PhysicalSampleFixtures
   alias CadenceWeb.TestFixtures

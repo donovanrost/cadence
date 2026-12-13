@@ -11,7 +11,7 @@ defmodule Cadence.Accounts.PlatformDirectory do
   alias Cadence.Auth.{ServiceAccountableRow, ServiceIdentityRow}
   alias Cadence.Missions.MissionRow
   alias Cadence.Organizations.OrganizationRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc """
   `%{user_id => display_name | nil}` for any of `user_ids`, in any organization: display name

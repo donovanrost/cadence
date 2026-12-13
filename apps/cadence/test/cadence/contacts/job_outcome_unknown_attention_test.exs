@@ -6,8 +6,8 @@ defmodule Cadence.Contacts.JobOutcomeUnknownAttentionTest do
 
   alias Cadence.Applications.TelemetryDecomFixtures
   alias Cadence.Contacts.{JobOutcomeUnknownAttention, JobOutcomeWords}
-  alias Cadence.Jobs
-  alias Cadence.Jobs.BackgroundJobRow
+  alias Cadence.Platform.Jobs
+  alias Cadence.Platform.Jobs.BackgroundJobRow
 
   setup do
     id = Integer.to_string(System.unique_integer([:positive]))

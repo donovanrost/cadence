@@ -6,11 +6,11 @@ defmodule Cadence.Protocol.RecordArchive.InstancesTest do
 
   alias Cadence.Ingress.RawEvidence
 
+  alias Cadence.Platform.Repo
   alias Cadence.Protocol.{PacketRecord, RecordArchive, TransferFrameRecord}
   alias Cadence.Protocol.RecordArchive.FileSystem
   alias Cadence.Protocol.RecordArchive.FileSystem.{IdentityRow, SegmentRow}
   alias Cadence.Replay.Scope
-  alias Cadence.Repo
 
   @writer_a Cadence.Protocol.RecordArchive.InstancesTest.WriterA
   @writer_b Cadence.Protocol.RecordArchive.InstancesTest.WriterB

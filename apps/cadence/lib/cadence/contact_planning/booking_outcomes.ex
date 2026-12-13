@@ -15,7 +15,7 @@ defmodule Cadence.ContactPlanning.BookingOutcomes do
   alias Cadence.ContactPlanning.ContactPlanExecutions
   alias Cadence.Contacts.ProviderReservation
   alias Cadence.Control.Contacts.Store.ContactPlanExecutionItemRow
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @doc "Settles the `uncertain` items bound to `reservation` with its current outcome."
   @spec booking_settled(ProviderReservation.t(), keyword()) :: :ok | {:error, term()}

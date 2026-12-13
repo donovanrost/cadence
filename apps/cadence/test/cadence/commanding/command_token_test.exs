@@ -15,7 +15,7 @@ defmodule Cadence.Commanding.CommandTokenTest do
   alias Cadence.Commanding.Groups.GroupStore
   alias Cadence.Commanding.RequestValidation
   alias Cadence.Control.Commanding.{GroupDecision, GroupSubmission}
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
   alias Cadence.Reads.CommandPreflight
   alias Cadence.Reads.MissionModels.ActiveBasis
 

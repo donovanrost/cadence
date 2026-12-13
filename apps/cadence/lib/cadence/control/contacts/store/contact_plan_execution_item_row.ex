@@ -6,7 +6,7 @@ defmodule Cadence.Control.Contacts.Store.ContactPlanExecutionItemRow do
   import Ecto.Changeset
 
   alias Cadence.ContactPlanning.ContactPlanExecutionItem
-  alias Cadence.Persistence.JsonDocument
+  alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:contact_plan_execution_item_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]

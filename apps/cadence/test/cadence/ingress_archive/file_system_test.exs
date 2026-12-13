@@ -7,8 +7,8 @@ defmodule Cadence.IngressArchive.FileSystemTest do
   alias Cadence.IngressArchive.{Batch, Receipt}
   alias Cadence.IngressArchive.FileSystem
   alias Cadence.IngressArchive.FileSystem.EvidenceEntryRow, as: IngressArchiveEvidenceEntryRow
+  alias Cadence.Platform.Repo
   alias Cadence.Replay.Scope
-  alias Cadence.Repo
 
   setup %{tmp_dir: base_path} do
     archive_policy =

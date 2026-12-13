@@ -14,7 +14,7 @@ defmodule Cadence.Commanding.Groups.ExpiryEvent do
 
   alias Cadence.Commanding.CommandRequestRow
   alias Cadence.Commanding.Groups.{CommandGroupEventRow, GroupStore}
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
 
   @spec record(binary(), binary(), [map()]) :: :ok
   def record(org, mission, canceled_requests) do

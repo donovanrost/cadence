@@ -8,7 +8,7 @@ defmodule Cadence.Telemetry.Storage.ObservationIdentityFirstSeenTest do
 
   import Cadence.TestSupport.ObservationIdentityFixtures
 
-  alias Cadence.Repo
+  alias Cadence.Platform.Repo
   alias Cadence.Telemetry.Storage
   alias Cadence.Telemetry.Storage.ObservationIdentityStates
 
