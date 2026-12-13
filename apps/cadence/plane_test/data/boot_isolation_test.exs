@@ -1,23 +1,25 @@
-defmodule Cadence.Data.Runtime.BootIsolationTest do
+defmodule Cadence.Data.BootIsolationTest do
   use ExUnit.Case, async: false
 
-  test "starts the data plane without management or control services" do
-    assert_unstarted(Cadence.Management.Supervisor)
-    assert_unstarted(Cadence.Control.Supervisor)
-    assert_unstarted(Cadence.Reads.Supervisor)
-    assert_unstarted(Cadence.Platform.Repo)
+  alias Cadence.BootIsolation
 
-    supervisor = start_supervised!(Cadence.Data.Runtime.Supervisor)
-
-    assert Process.whereis(Cadence.Data.Runtime.Supervisor) == supervisor
-    assert is_pid(Process.whereis(Cadence.Data.Runtime.CapabilityRegistry))
-    assert is_pid(Process.whereis(Cadence.Data.Runtime.Registry))
-    assert is_pid(Process.whereis(Cadence.Data.Runtime.MissionSupervisor))
-    assert is_pid(Process.whereis(Cadence.Data.Telemetry.RuntimeHealth))
-    assert_unstarted(Cadence.Management.Supervisor)
-    assert_unstarted(Cadence.Control.Supervisor)
-    assert_unstarted(Cadence.Platform.Repo)
+  setup_all do
+    BootIsolation.boot_dependencies!()
   end
 
-  defp assert_unstarted(name), do: assert(Process.whereis(name) == nil)
+  test "starts Data with Platform, without Management, Control or Reads" do
+    BootIsolation.start_layers!([:platform, :data])
+
+    BootIsolation.assert_running([:platform, :data])
+    BootIsolation.assert_not_running([:management, :control, :reads])
+
+    for name <- [
+          Cadence.Data.Runtime.CapabilityRegistry,
+          Cadence.Data.Runtime.Registry,
+          Cadence.Data.Runtime.MissionSupervisor,
+          Cadence.Data.Telemetry.RuntimeHealth
+        ] do
+      assert is_pid(Process.whereis(name)), "#{inspect(name)} is not running"
+    end
+  end
 end

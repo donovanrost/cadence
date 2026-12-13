@@ -220,7 +220,7 @@ dispatcher telemetry events and keeps a process-local health view in memory.
 This is the first operational surface for the BEAM-owned data plane; it is not
 durable state and it does not write observations back to Postgres.
 
-`apps/cadence/test/cadence/architecture_runtime_guard_test.exs` protects the
+`apps/cadence/test/cadence/integration/architecture_runtime_guard_test.exs` protects the
 current DB-backed runtime owners from drifting back to tight Postgres polling.
 The guard applies to contact scheduling, command dispatch, command lane
 dispatch, command verifier timeout scheduling, and background jobs.

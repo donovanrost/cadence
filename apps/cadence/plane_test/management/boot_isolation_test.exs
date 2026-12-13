@@ -1,28 +1,19 @@
 defmodule Cadence.Management.BootIsolationTest do
   use ExUnit.Case, async: false
 
-  test "starts the management plane without control or data services" do
-    assert_unstarted(Cadence.Control.Supervisor)
-    assert_unstarted(Cadence.Data.Runtime.Supervisor)
-    assert_unstarted(Cadence.Reads.Supervisor)
-    assert_unstarted(Cadence.Platform.Repo)
+  alias Cadence.BootIsolation
 
-    supervisor = start_supervised!(Cadence.Management.Supervisor)
-
-    assert Process.whereis(Cadence.Management.Supervisor) == supervisor
-    # Only in-memory tables (the password-check throttle, Policy's confirmed mission pairs): no
-    # Repo, control or data services.
-    children = supervisor |> Supervisor.which_children() |> Enum.map(&elem(&1, 0)) |> Enum.sort()
-
-    assert children ==
-             Enum.sort([
-               Cadence.Platform.Accounts.AttemptLimit,
-               Cadence.Platform.Auth.MissionOrganizationCache
-             ])
-
-    assert_unstarted(Cadence.Control.Supervisor)
-    assert_unstarted(Cadence.Data.Runtime.Supervisor)
+  setup_all do
+    BootIsolation.boot_dependencies!()
   end
 
-  defp assert_unstarted(name), do: assert(Process.whereis(name) == nil)
+  test "starts Management with Platform, without Data, Control or Reads" do
+    BootIsolation.start_layers!([:platform, :management])
+
+    BootIsolation.assert_running([:platform, :management])
+    BootIsolation.assert_not_running([:data, :control, :reads])
+
+    # Management owns no process of its own yet (the throttle and the cache are Platform's).
+    assert BootIsolation.child_ids(Cadence.Management.Supervisor) == []
+  end
 end
