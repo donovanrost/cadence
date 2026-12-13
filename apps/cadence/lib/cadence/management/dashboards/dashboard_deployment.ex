@@ -8,6 +8,7 @@ defmodule Cadence.Management.Dashboards.DashboardDeployment do
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
   @type t :: %__MODULE__{}
 
+  @schema_prefix "management"
   schema "dashboard_deployments" do
     field(:organization_id, :string)
     field(:mission_id, :string)

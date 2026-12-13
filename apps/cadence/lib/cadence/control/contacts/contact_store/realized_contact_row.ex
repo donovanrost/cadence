@@ -12,6 +12,7 @@ defmodule Cadence.Control.Contacts.ContactStore.RealizedContactRow do
   @primary_key {:realized_contact_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "control"
   schema "realized_contacts" do
     field(:mission_id, :string)
     field(:organization_id, :string)

@@ -145,7 +145,7 @@ defmodule Cadence.Management.Settings.ApprovalAccessTest do
 
   defp reset!(c) do
     Repo.query!(
-      "DELETE FROM scoped_settings_revisions WHERE organization_id = $1",
+      "DELETE FROM platform.scoped_settings_revisions WHERE organization_id = $1",
       [c.org]
     )
   end

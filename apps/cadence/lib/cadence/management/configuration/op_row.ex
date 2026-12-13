@@ -5,6 +5,7 @@ defmodule Cadence.Management.Configuration.OpRow do
   @type t :: %__MODULE__{}
 
   @primary_key {:op_id, :string, autogenerate: false}
+  @schema_prefix "management"
   schema "mission_config_ops" do
     field(:change_id, :string)
     field(:change_set_id, :string)

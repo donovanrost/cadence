@@ -11,6 +11,7 @@ defmodule Cadence.Management.MissionModels.RevisionRow do
   @primary_key {:revision_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "management"
   schema "mission_model_revisions" do
     field(:organization_id, :string)
     field(:mission_id, :string)

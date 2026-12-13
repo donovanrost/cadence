@@ -3,12 +3,8 @@ defmodule CadenceWeb.Release do
 
   alias Cadence.Platform.Drain
 
-  def migrate do
-    {:ok, _, _} =
-      Ecto.Migrator.with_repo(Cadence.Platform.Repo, fn repo ->
-        Ecto.Migrator.run(repo, :up, all: true)
-      end)
-  end
+  @doc "Runs every layer's pending migrations, lowest layer first."
+  def migrate, do: Cadence.Platform.Repo.migrate()
 
   @doc "Drains a running release via RPC; usable by any process supervisor."
   def drain do

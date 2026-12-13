@@ -8,6 +8,7 @@ defmodule Cadence.Management.Dashboards.Contracts.DashboardPlaylist do
   @timestamps_opts [type: :utc_datetime_usec]
   @type t :: %__MODULE__{}
 
+  @schema_prefix "management"
   schema "dashboard_playlists" do
     field(:organization_id, :string)
     field(:mission_id, :string)

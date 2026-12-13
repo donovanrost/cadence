@@ -11,6 +11,7 @@ defmodule Cadence.Management.PlanningPolicies.Store.FleetPlanningPolicyApprovalR
   @primary_key {:fleet_planning_policy_approval_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
+  @schema_prefix "management"
   schema "fleet_planning_policy_approvals" do
     field(:organization_id, :string)
     field(:mission_id, :string)

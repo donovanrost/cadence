@@ -30,7 +30,7 @@ defmodule CadenceWeb.Console.SpacecraftNamesAPITest do
         }
       end
 
-    {@fleet, _} = Repo.insert_all("mission_spacecraft", rows)
+    {@fleet, _} = Repo.insert_all("mission_spacecraft", rows, prefix: "management")
     TestFixtures.persist_spacecraft!(other, display_name: "ELSEWHERE-1")
 
     %{

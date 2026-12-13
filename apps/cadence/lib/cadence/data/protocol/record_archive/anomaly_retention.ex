@@ -43,13 +43,13 @@ defmodule Cadence.Data.Protocol.RecordArchive.AnomalyRetention do
       Repo.query!(
         """
         WITH doomed AS (
-          SELECT anomaly_id FROM protocol_anomalies
+          SELECT anomaly_id FROM data.protocol_anomalies
           WHERE recorded_at < $1
           ORDER BY recorded_at, anomaly_id
           LIMIT $2
           FOR UPDATE SKIP LOCKED
         )
-        DELETE FROM protocol_anomalies a USING doomed d WHERE a.anomaly_id = d.anomaly_id
+        DELETE FROM data.protocol_anomalies a USING doomed d WHERE a.anomaly_id = d.anomaly_id
         """,
         [cutoff, limit]
       )

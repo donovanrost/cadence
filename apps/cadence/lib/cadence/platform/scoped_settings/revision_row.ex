@@ -6,6 +6,7 @@ defmodule Cadence.Platform.ScopedSettings.RevisionRow do
   @primary_key {:revision_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "platform"
   schema "scoped_settings_revisions" do
     field(:organization_id, :string)
     field(:scope_key, :string)

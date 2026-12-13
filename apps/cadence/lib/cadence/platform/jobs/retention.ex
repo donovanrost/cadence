@@ -33,14 +33,14 @@ defmodule Cadence.Platform.Jobs.Retention do
       Repo.query!(
         """
         WITH doomed AS (
-          SELECT job_id FROM background_jobs
+          SELECT job_id FROM platform.background_jobs
           WHERE status IN ('completed', 'failed')
             AND completed_at < $1
           ORDER BY completed_at, job_id
           LIMIT $2
           FOR UPDATE SKIP LOCKED
         )
-        DELETE FROM background_jobs j USING doomed d WHERE j.job_id = d.job_id
+        DELETE FROM platform.background_jobs j USING doomed d WHERE j.job_id = d.job_id
         """,
         [cutoff, limit]
       )

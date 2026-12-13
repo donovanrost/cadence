@@ -5,6 +5,7 @@ defmodule Cadence.Data.Protocol.RecordArchive.FileSystem.SegmentRow do
 
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "data"
   schema "protocol_archive_segments" do
     field(:archive_backend, :string)
     field(:mission_id, :string)

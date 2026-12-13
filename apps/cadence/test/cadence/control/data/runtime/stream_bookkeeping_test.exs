@@ -165,6 +165,7 @@ defmodule Cadence.Data.Runtime.StreamBookkeepingTest do
     rows =
       Repo.all(
         from(s in "semantic_runtime_snapshots",
+          prefix: "data",
           where: s.mission_id == ^c.mission.mission_id and s.partition_id == ^partition,
           select: s.resume
         )

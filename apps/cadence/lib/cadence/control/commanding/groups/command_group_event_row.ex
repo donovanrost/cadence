@@ -18,6 +18,7 @@ defmodule Cadence.Control.Commanding.Groups.CommandGroupEventRow do
   @spec kinds() :: [binary()]
   def kinds, do: @kinds
 
+  @schema_prefix "control"
   schema "command_group_events" do
     field(:command_group_id, :string)
     field(:organization_id, :string)

@@ -179,18 +179,20 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
   defp cleanup_queries(context) do
     [
       operational_events_cleanup_query(context),
-      {"DELETE FROM data_source_health_statuses WHERE data_source_id = $1 OR source_health_event_id IN (SELECT source_health_event_id FROM data_source_health_events WHERE data_source_id = $1)",
+      {"DELETE FROM data.data_source_health_statuses WHERE data_source_id = $1 OR source_health_event_id IN (SELECT source_health_event_id FROM data.data_source_health_events WHERE data_source_id = $1)",
        [context.data_source_id]},
-      {"DELETE FROM data_source_health_events WHERE data_source_id = $1",
+      {"DELETE FROM data.data_source_health_events WHERE data_source_id = $1",
        [context.data_source_id]},
-      {"DELETE FROM data_source_binding_events WHERE binding_id = $1", [context.binding_id]},
-      {"DELETE FROM data_source_bindings WHERE binding_id = $1", [context.binding_id]},
-      {"DELETE FROM data_source_definition_events WHERE data_source_id = $1",
+      {"DELETE FROM management.data_source_binding_events WHERE binding_id = $1",
+       [context.binding_id]},
+      {"DELETE FROM management.data_source_bindings WHERE binding_id = $1", [context.binding_id]},
+      {"DELETE FROM management.data_source_definition_events WHERE data_source_id = $1",
        [context.data_source_id]},
-      {"DELETE FROM data_source_definitions WHERE data_source_id = $1", [context.data_source_id]},
-      {"DELETE FROM data_source_credential_events WHERE credentials_ref = $1",
+      {"DELETE FROM management.data_source_definitions WHERE data_source_id = $1",
+       [context.data_source_id]},
+      {"DELETE FROM management.data_source_credential_events WHERE credentials_ref = $1",
        [context.credentials_ref]},
-      {"DELETE FROM data_source_credential_references WHERE credentials_ref = $1",
+      {"DELETE FROM management.data_source_credential_references WHERE credentials_ref = $1",
        [context.credentials_ref]}
     ] ++ cleanup_scope_queries(context)
   end
@@ -199,7 +201,7 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
     mission_queries =
       if context.generated_mission? do
         [
-          {"DELETE FROM missions WHERE mission_id = $1 AND organization_id = $2",
+          {"DELETE FROM platform.missions WHERE mission_id = $1 AND organization_id = $2",
            [context.mission_id, context.organization_id]}
         ]
       else
@@ -209,7 +211,8 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
     organization_queries =
       if context.generated_organization? and context.generated_mission? do
         [
-          {"DELETE FROM organizations WHERE organization_id = $1", [context.organization_id]}
+          {"DELETE FROM platform.organizations WHERE organization_id = $1",
+           [context.organization_id]}
         ]
       else
         []
@@ -220,26 +223,26 @@ defmodule Cadence.Smoke.DataSources.BYOQuestDB do
 
   defp operational_events_cleanup_query(context) do
     {"""
-     DELETE FROM operational_events
+     DELETE FROM platform.operational_events
      WHERE subject_id IN ($1, $2, $3)
         OR source_record_id IN (
           SELECT data_source_event_id
-          FROM data_source_definition_events
+          FROM management.data_source_definition_events
           WHERE data_source_id = $1
         )
         OR source_record_id IN (
           SELECT data_binding_event_id
-          FROM data_source_binding_events
+          FROM management.data_source_binding_events
           WHERE binding_id = $2
         )
         OR source_record_id IN (
           SELECT source_health_event_id
-          FROM data_source_health_events
+          FROM data.data_source_health_events
           WHERE data_source_id = $1
         )
         OR source_record_id IN (
           SELECT source_credential_event_id
-          FROM data_source_credential_events
+          FROM management.data_source_credential_events
           WHERE credentials_ref = $3
         )
      """, [context.data_source_id, context.binding_id, context.credentials_ref]}

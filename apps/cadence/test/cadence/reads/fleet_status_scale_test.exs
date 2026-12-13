@@ -103,8 +103,8 @@ defmodule Cadence.Reads.FleetStatusScaleTest do
 
     for chunk <- Enum.chunk_every(rows, 2_000), do: Repo.insert_all(LatestStateRow, chunk)
     FleetSummary.refresh(Repo, @mission, :all)
-    Repo.query!("ANALYZE telemetry_latest_limit_states")
-    Repo.query!("ANALYZE telemetry_fleet_limit_summaries")
+    Repo.query!("ANALYZE data.telemetry_latest_limit_states")
+    Repo.query!("ANALYZE data.telemetry_fleet_limit_summaries")
 
     cache = CurrentValueStore.policy(module: ETS)
     saved = Application.get_env(:cadence, :telemetry_current_value_store)
@@ -199,8 +199,8 @@ defmodule Cadence.Reads.FleetStatusScaleTest do
     refresh_alarms = fn ->
       # The writer keeps the summary; a bulk fixture refreshes it, as one batch per spacecraft would.
       FleetAlarms.refresh(Repo, @org, @mission, for(c <- 1..@crafts, do: "sc-#{c}"))
-      Repo.query!("ANALYZE semantic_latest_alarm_states")
-      Repo.query!("ANALYZE semantic_fleet_alarm_summaries")
+      Repo.query!("ANALYZE data.semantic_latest_alarm_states")
+      Repo.query!("ANALYZE data.semantic_fleet_alarm_summaries")
     end
 
     # #871: the live monitoring table as well, every parameter of every spacecraft having
@@ -215,7 +215,7 @@ defmodule Cadence.Reads.FleetStatusScaleTest do
 
     # A mass event: a quarter of every spacecraft's alarms active at once.
     Repo.query!(
-      "UPDATE semantic_latest_alarm_states SET effective_state = 'warning' WHERE parameter_id LIKE 'P1%' OR parameter_id LIKE 'P2%'"
+      "UPDATE data.semantic_latest_alarm_states SET effective_state = 'warning' WHERE parameter_id LIKE 'P1%' OR parameter_id LIKE 'P2%'"
     )
 
     refresh_alarms.()

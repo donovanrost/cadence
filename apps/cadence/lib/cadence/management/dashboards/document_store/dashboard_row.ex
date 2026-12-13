@@ -12,7 +12,8 @@ defmodule Cadence.Management.Dashboards.DocumentStore.DashboardRow do
   @primary_key {:dashboard_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
-  schema "ops_dashboards" do
+  @schema_prefix "management"
+  schema "dashboards" do
     field(:organization_id, :string)
     field(:mission_id, :string)
     field(:name, :string)

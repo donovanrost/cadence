@@ -700,7 +700,7 @@ defmodule Cadence.Control.ContactPlanning.FleetPlannerTest do
 
     Repo.query!(
       """
-      INSERT INTO provider_reservations (provider_reservation_id, organization_id, mission_id,
+      INSERT INTO control.provider_reservations (provider_reservation_id, organization_id, mission_id,
         provider_profile_id, provider_profile_version, scheduled_contact_id,
         provider_opportunity_ref, idempotency_key, lifecycle_state, spacecraft_id,
         provider_spacecraft_ref, starts_at, ends_at, inserted_at, updated_at)

@@ -182,14 +182,16 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
 
     files = %{
       "lib/c.ex" => ~S|defmodule X do
-        def q, do: Repo.query!("SELECT 1 FROM mission_providers p")
+        def q, do: Repo.query!("SELECT 1 FROM management.mission_providers p")
       end|
     }
 
     result =
       analyze(graph, modules,
         read_source: sources(files),
-        table_owners: {%{"mission_providers" => "Cadence.Management.Providers.ProviderRow"}, []}
+        table_owners:
+          {%{"mission_providers" => {"Cadence.Management.Providers.ProviderRow", "management"}},
+           []}
       )
 
     assert [%{kind: :sql_table, source_module: "Cadence.Control.Ephemeris"}] = result.findings
@@ -266,7 +268,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
       assert summary =~ "0 contracts purity edges"
 
       assert summary =~
-               "0 raw sql table edges, 0 config inversion edges, 0 composition references."
+               "0 raw sql table edges, 0 schema prefix mismatches, 0 config inversion edges, 0 composition references."
 
       refute Regex.match?(
                ~r/(^|[ ,])[1-9][0-9]* /,

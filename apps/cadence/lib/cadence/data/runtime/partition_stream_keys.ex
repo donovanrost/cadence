@@ -13,6 +13,7 @@ defmodule Cadence.Data.Runtime.PartitionStreamKeys do
 
   import Ecto.Query
 
+  alias Cadence.Data.Runtime.PartitionStreamKeyRow
   alias Cadence.Platform.Repo
 
   @timer "timer"
@@ -30,7 +31,7 @@ defmodule Cadence.Data.Runtime.PartitionStreamKeys do
       when is_binary(mission_id) and is_binary(partition_id) and is_binary(stream_key) do
     # DO UPDATE (a no-op on the key) so the existing row comes back in the same statement.
     query = """
-    INSERT INTO partition_stream_keys (mission_id, partition_id, stream_key)
+    INSERT INTO data.partition_stream_keys (mission_id, partition_id, stream_key)
     VALUES ($1, $2, $3)
     ON CONFLICT (mission_id, partition_id, stream_key)
     DO UPDATE SET stream_key = EXCLUDED.stream_key
@@ -48,7 +49,7 @@ defmodule Cadence.Data.Runtime.PartitionStreamKeys do
           {:ok, %{mission_id: binary(), partition_id: binary(), stream_key: binary()}}
           | {:error, :not_found}
   def fetch(ordinal) when is_integer(ordinal) do
-    "partition_stream_keys"
+    PartitionStreamKeyRow
     |> where([k], k.ordinal == ^ordinal)
     |> select([k], %{
       mission_id: k.mission_id,

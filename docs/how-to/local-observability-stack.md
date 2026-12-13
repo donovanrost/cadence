@@ -56,7 +56,7 @@ composition root:
 
 ```
 cd apps/cadence_web
-mix ecto.migrate
+mix cadence.db.migrate
 
 OTEL_SERVICE_NAME=cadence-sre-demo \
 OTEL_RESOURCE_ATTRIBUTES=deployment.environment.name=development \

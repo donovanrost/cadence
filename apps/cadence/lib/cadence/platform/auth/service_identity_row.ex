@@ -11,6 +11,7 @@ defmodule Cadence.Platform.Auth.ServiceIdentityRow do
   @primary_key {:service_identity_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "platform"
   schema "service_identities" do
     field(:organization_id, :string)
     field(:mission_id, :string)

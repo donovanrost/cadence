@@ -133,9 +133,9 @@ defmodule Cadence.Management.Governance.PacketDefinitionVersionsTest do
 
     test "a definition can't be updated or deleted", %{row: row} do
       for sql <- [
-            "UPDATE governed_packet_definitions SET packet_name = 'X' WHERE id = $1",
-            "UPDATE governed_packet_definitions SET apid = 7 WHERE id = $1",
-            "DELETE FROM governed_packet_definitions WHERE id = $1"
+            "UPDATE management.governed_packet_definitions SET packet_name = 'X' WHERE id = $1",
+            "UPDATE management.governed_packet_definitions SET apid = 7 WHERE id = $1",
+            "DELETE FROM management.governed_packet_definitions WHERE id = $1"
           ] do
         assert_raise Postgrex.Error, ~r/immutable/, fn -> Repo.query!(sql, [row.id]) end
       end
@@ -173,23 +173,23 @@ defmodule Cadence.Management.Governance.PacketDefinitionVersionsTest do
       [field] = row.field_rows
 
       refused = [
-        "UPDATE governed_packet_definition_fields SET size_bits = 16 WHERE id = $1",
-        "UPDATE governed_packet_definition_fields SET name = 'x' WHERE id = $1",
-        "DELETE FROM governed_packet_definition_fields WHERE id = $1"
+        "UPDATE management.governed_packet_definition_fields SET size_bits = 16 WHERE id = $1",
+        "UPDATE management.governed_packet_definition_fields SET name = 'x' WHERE id = $1",
+        "DELETE FROM management.governed_packet_definition_fields WHERE id = $1"
       ]
 
       for sql <- refused,
           do: assert_raise(Postgrex.Error, ~r/immutable/, fn -> Repo.query!(sql, [field.id]) end)
 
       fill =
-        "UPDATE governed_packet_definition_fields SET parameter_id = 'p', qualified_name = 'q' WHERE id = $1"
+        "UPDATE management.governed_packet_definition_fields SET parameter_id = 'p', qualified_name = 'q' WHERE id = $1"
 
       assert %{num_rows: 1} = Repo.query!(fill, [field.id])
       assert %{num_rows: 1} = Repo.query!(fill, [field.id])
 
       assert_raise Postgrex.Error, ~r/immutable/, fn ->
         Repo.query!(
-          "UPDATE governed_packet_definition_fields SET parameter_id = 'other' WHERE id = $1",
+          "UPDATE management.governed_packet_definition_fields SET parameter_id = 'other' WHERE id = $1",
           [field.id]
         )
       end

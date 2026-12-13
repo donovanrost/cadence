@@ -5,6 +5,7 @@ defmodule Cadence.Management.ChangeSetSpacecraft.Row do
   @type t :: %__MODULE__{}
 
   @primary_key false
+  @schema_prefix "management"
   schema "activation_change_set_spacecraft" do
     field(:mission_id, :string, primary_key: true)
     field(:change_set_id, :string, primary_key: true)

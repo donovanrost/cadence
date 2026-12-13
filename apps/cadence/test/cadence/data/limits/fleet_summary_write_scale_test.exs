@@ -57,8 +57,8 @@ defmodule Cadence.Data.Limits.FleetSummaryWriteScaleTest do
     Repo.query!("SET LOCAL session_replication_role = origin")
     {full_ms, :ok} = timed(fn -> FleetSummary.refresh(Repo, @mission, :all) end)
     IO.puts("WRITE COST full rebuild of 1,000 summaries from 200,000 states: #{full_ms} ms")
-    Repo.query!("ANALYZE telemetry_latest_limit_states")
-    Repo.query!("ANALYZE telemetry_fleet_limit_summaries")
+    Repo.query!("ANALYZE data.telemetry_latest_limit_states")
+    Repo.query!("ANALYZE data.telemetry_fleet_limit_summaries")
 
     one =
       for t <- 1..200,

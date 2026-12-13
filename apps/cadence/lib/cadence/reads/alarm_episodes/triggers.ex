@@ -90,6 +90,7 @@ defmodule Cadence.Reads.AlarmEpisodes.Triggers do
 
   defp limit_events(org, mission, ids) do
     from(e in "telemetry_limit_events",
+      prefix: "data",
       where: e.organization_id == ^org and e.mission_id == ^mission and e.limit_event_id in ^ids,
       select: %{
         id: e.limit_event_id,

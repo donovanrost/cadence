@@ -12,6 +12,7 @@ defmodule Cadence.Control.ActivationGenerations.BindingSetActivationRow do
   @primary_key {:activation_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "control"
   schema "mission_binding_set_activations" do
     field(:activation_request_id, :string)
     field(:mission_id, :string)

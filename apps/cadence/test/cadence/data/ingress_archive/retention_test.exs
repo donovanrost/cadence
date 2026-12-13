@@ -63,15 +63,18 @@ defmodule Cadence.Data.IngressArchive.RetentionTest do
         }
       end
 
-    {_count, _} = Repo.insert_all("ingress_archive_evidence_entries", rows)
+    {_count, _} = Repo.insert_all("ingress_archive_evidence_entries", rows, prefix: "data")
     object_key
   end
 
   defp rows_of(key),
     do:
-      Repo.query!("SELECT count(*) FROM ingress_archive_evidence_entries WHERE object_key = $1", [
-        key
-      ]).rows
+      Repo.query!(
+        "SELECT count(*) FROM data.ingress_archive_evidence_entries WHERE object_key = $1",
+        [
+          key
+        ]
+      ).rows
       |> hd()
       |> hd()
 

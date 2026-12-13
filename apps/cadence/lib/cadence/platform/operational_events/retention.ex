@@ -128,11 +128,11 @@ defmodule Cadence.Platform.OperationalEvents.Retention do
     # the partial index on it applies.
     """
     WITH doomed AS (
-      SELECT e.event_id FROM operational_events e
+      SELECT e.event_id FROM platform.operational_events e
       WHERE e.kind = ANY($1) AND e.occurred_at < $2 AND e.replay_run_id IS NULL
         AND e.subject_id IS NOT NULL
         AND EXISTS (
-          SELECT 1 FROM operational_events n
+          SELECT 1 FROM platform.operational_events n
           WHERE n.organization_id = e.organization_id AND n.mission_id = e.mission_id
             AND n.kind = '#{kind}' AND n.replay_run_id IS NULL
             AND n.subject_kind = e.subject_kind AND n.subject_id = e.subject_id
@@ -142,20 +142,20 @@ defmodule Cadence.Platform.OperationalEvents.Retention do
       LIMIT $3
       FOR UPDATE OF e SKIP LOCKED
     )
-    DELETE FROM operational_events e USING doomed d WHERE e.event_id = d.event_id
+    DELETE FROM platform.operational_events e USING doomed d WHERE e.event_id = d.event_id
     """
   end
 
   def doomed_sql(_class) do
     """
     WITH doomed AS (
-      SELECT event_id FROM operational_events
+      SELECT event_id FROM platform.operational_events
       WHERE kind = ANY($1) AND occurred_at < $2 AND replay_run_id IS NULL
       ORDER BY kind, occurred_at, event_id
       LIMIT $3
       FOR UPDATE SKIP LOCKED
     )
-    DELETE FROM operational_events e USING doomed d WHERE e.event_id = d.event_id
+    DELETE FROM platform.operational_events e USING doomed d WHERE e.event_id = d.event_id
     """
   end
 end

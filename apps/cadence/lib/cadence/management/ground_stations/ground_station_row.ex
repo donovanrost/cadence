@@ -12,7 +12,8 @@ defmodule Cadence.Management.GroundStations.GroundStationRow do
   @primary_key false
   @timestamps_opts [type: :utc_datetime_usec]
 
-  schema "comms_ground_stations" do
+  @schema_prefix "management"
+  schema "ground_stations" do
     field(:ground_station_id, :string)
     field(:organization_id, :string)
     field(:mission_id, :string)

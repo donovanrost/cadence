@@ -7,6 +7,7 @@ defmodule Cadence.Management.Configuration.ChangeRow do
   @states ~w(staged withdrawn discarded applied)
 
   @primary_key {:change_id, :string, autogenerate: false}
+  @schema_prefix "management"
   schema "mission_config_changes" do
     field(:change_set_id, :string)
     field(:organization_id, :string)

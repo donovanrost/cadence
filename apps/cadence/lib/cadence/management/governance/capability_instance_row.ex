@@ -9,6 +9,7 @@ defmodule Cadence.Management.Governance.CapabilityInstanceRow do
 
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "management"
   schema "governed_capability_instances" do
     field(:binding_set_row_id, :id)
     field(:capability_instance_id, :string)

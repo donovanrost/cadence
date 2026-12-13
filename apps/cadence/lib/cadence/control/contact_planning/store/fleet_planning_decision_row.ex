@@ -13,6 +13,7 @@ defmodule Cadence.Control.ContactPlanning.Store.FleetPlanningDecisionRow do
   @primary_key {:fleet_planning_decision_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "control"
   schema "fleet_planning_decisions" do
     field(:fleet_planning_run_id, :string)
     field(:organization_id, :string)

@@ -10,6 +10,7 @@ defmodule Cadence.Control.Contacts.Store.ScheduledContactRevisionRow do
 
   @primary_key {:scheduled_contact_revision_id, :string, autogenerate: false}
 
+  @schema_prefix "control"
   schema "scheduled_contact_revisions" do
     field(:organization_id, :string)
     field(:mission_id, :string)

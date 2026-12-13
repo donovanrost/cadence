@@ -92,6 +92,7 @@ defmodule Cadence.Reads.ProtocolAnomalies do
 
     groups =
       from(a in "protocol_anomalies",
+        prefix: "data",
         where:
           a.organization_id == ^organization_id and a.mission_id == ^mission_id and
             a.recorded_at >= type(^from, :utc_datetime_usec) and
@@ -178,6 +179,7 @@ defmodule Cadence.Reads.ProtocolAnomalies do
     {from, to} = bounds(filters)
 
     from(a in "protocol_anomalies",
+      prefix: "data",
       where:
         a.organization_id == ^organization_id and a.mission_id == ^mission_id and
           a.recorded_at >= type(^from, :utc_datetime_usec) and

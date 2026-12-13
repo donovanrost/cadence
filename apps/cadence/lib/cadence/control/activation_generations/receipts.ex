@@ -22,12 +22,12 @@ defmodule Cadence.Control.ActivationGenerations.Receipts do
     sql = """
     WITH active AS (
       SELECT organization_id, mission_id, generation, activation_id, binding_set_id, binding_set_version
-      FROM mission_active_binding_sets
+      FROM control.mission_active_binding_sets
       WHERE organization_id = $1 AND mission_id = $2 AND activation_id = $3 AND generation = $4
         AND binding_set_id = $5 AND binding_set_version = $6
       FOR SHARE
     ), written AS (
-      INSERT INTO mission_generation_receipts
+      INSERT INTO control.mission_generation_receipts
         (organization_id, mission_id, generation, activation_id, binding_set_id, binding_set_version, applied_at)
       SELECT organization_id, mission_id, generation, activation_id, binding_set_id, binding_set_version,
              $7::timestamptz AT TIME ZONE 'UTC'
@@ -73,6 +73,7 @@ defmodule Cadence.Control.ActivationGenerations.Receipts do
   @spec latest(binary(), binary()) :: {BindingSetActivation.t(), DateTime.t()} | nil
   def latest(org, mission) do
     from(receipt in "mission_generation_receipts",
+      prefix: "control",
       join: activation in BindingSetActivationRow,
       on:
         receipt.activation_id == activation.activation_id and
@@ -103,6 +104,7 @@ defmodule Cadence.Control.ActivationGenerations.Receipts do
   def timeline(org, mission, %DateTime{} = from, %DateTime{} = to, limit) do
     start =
       from(r in "mission_generation_receipts",
+        prefix: "control",
         where:
           r.organization_id == ^org and r.mission_id == ^mission and
             r.applied_at <= type(^from, :utc_datetime_usec),
@@ -113,7 +115,8 @@ defmodule Cadence.Control.ActivationGenerations.Receipts do
 
     rows =
       from(r in "mission_generation_receipts",
-        left_join: a in "mission_binding_set_activations",
+        prefix: "control",
+        left_join: a in BindingSetActivationRow,
         on:
           a.activation_id == r.activation_id and a.organization_id == r.organization_id and
             a.mission_id == r.mission_id,
@@ -192,6 +195,7 @@ defmodule Cadence.Control.ActivationGenerations.Receipts do
   def fleet_sha_at_query(org, mission, %DateTime{} = at) do
     effective =
       from(receipt in "mission_generation_receipts",
+        prefix: "control",
         where:
           receipt.organization_id == ^org and receipt.mission_id == ^mission and
             receipt.applied_at <= type(^at, :utc_datetime_usec),

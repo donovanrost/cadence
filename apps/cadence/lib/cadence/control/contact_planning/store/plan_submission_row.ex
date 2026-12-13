@@ -4,6 +4,7 @@ defmodule Cadence.Control.ContactPlanning.Store.PlanSubmissionRow do
   use Ecto.Schema
 
   @primary_key {:contact_plan_submission_id, :string, autogenerate: false}
+  @schema_prefix "control"
   schema "contact_plan_submissions" do
     field(:organization_id, :string)
     field(:mission_id, :string)

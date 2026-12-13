@@ -61,15 +61,18 @@ defmodule Cadence.Reads.CompositionReadsTest do
 
       assert_raise Postgrex.Error, ~r/immutable/, fn ->
         Repo.query!(
-          "UPDATE mission_model_composition_numbers SET number = 99 WHERE composition_id = $1",
+          "UPDATE management.mission_model_composition_numbers SET number = 99 WHERE composition_id = $1",
           [composition_id]
         )
       end
 
       assert_raise Postgrex.Error, ~r/immutable/, fn ->
-        Repo.query!("DELETE FROM mission_model_composition_numbers WHERE composition_id = $1", [
-          composition_id
-        ])
+        Repo.query!(
+          "DELETE FROM management.mission_model_composition_numbers WHERE composition_id = $1",
+          [
+            composition_id
+          ]
+        )
       end
     end
 

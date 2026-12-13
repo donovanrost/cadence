@@ -296,7 +296,7 @@ defmodule Cadence.IngressBenchmark.FullFlowRunner do
   end
 
   defp migrate! do
-    Mix.Task.run("ecto.migrate", ["--quiet", "-r", "Cadence.Platform.Repo"])
+    Mix.Task.run("cadence.db.migrate", ["--quiet"])
   end
 
   defp setup_runtime!(frame_size) do

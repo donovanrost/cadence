@@ -11,6 +11,7 @@ defmodule Cadence.Management.Activations.ActivationDecisionRow do
   @primary_key {:activation_decision_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "management"
   schema "activation_decisions" do
     field(:activation_request_id, :string)
     field(:organization_id, :string)

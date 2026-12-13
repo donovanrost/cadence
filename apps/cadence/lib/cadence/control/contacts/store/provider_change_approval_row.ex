@@ -11,6 +11,7 @@ defmodule Cadence.Control.Contacts.Store.ProviderChangeApprovalRow do
   @primary_key {:provider_change_approval_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "control"
   schema "provider_change_approvals" do
     field(:organization_id, :string)
     field(:mission_id, :string)

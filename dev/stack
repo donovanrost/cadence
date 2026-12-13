@@ -333,7 +333,7 @@ case "$command" in
     prepare_env
     questdb_up
     run_mix ecto.create -r Cadence.Platform.Repo
-    run_mix ecto.migrate -r Cadence.Platform.Repo
+    run_mix cadence.db.migrate
     run_mix run --no-start -e 'Cadence.Platform.Secrets.DevelopmentDeliveryTLS.ensure!(System.fetch_env!("CADENCE_DEV_DELIVERY_TLS_DIRECTORY"))'
     start_process simulator "$root/apps/cadence_simulator" mix run --no-start --no-halt ../../dev/reflect_orbital_simulator.exs
     wait_http "http://127.0.0.1:$sim_port" simulator

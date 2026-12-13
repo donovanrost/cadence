@@ -12,6 +12,7 @@ defmodule Cadence.Management.Spacecraft.SpacecraftStore.SpacecraftRow do
   @primary_key {:spacecraft_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "management"
   schema "mission_spacecraft" do
     field(:organization_id, :string)
     field(:mission_id, :string)

@@ -381,7 +381,10 @@ defmodule Cadence.Data.Runtime.UplinkSessionGateTest do
            )
 
     refute Repo.exists?(
-             from(r in "transport_capability_records", where: r.mission_id == "gate-mission")
+             from(r in "transport_capability_records",
+               prefix: "data",
+               where: r.mission_id == "gate-mission"
+             )
            )
   end
 

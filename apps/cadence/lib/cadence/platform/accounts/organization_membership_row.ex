@@ -19,6 +19,7 @@ defmodule Cadence.Platform.Accounts.OrganizationMembershipRow do
     :metadata
   ]
 
+  @schema_prefix "platform"
   schema "organization_memberships" do
     field(:user_id, :string)
     field(:organization_id, :string)

@@ -4,7 +4,7 @@ defmodule Cadence.Platform.Architecture.Finding do
   baselined or tolerated.
 
   Kinds: `:direction`, `:surface`, `:reads_write`, `:schema_internal`, `:contracts_purity`, `:unclassified_module`,
-  `:sql_table`, `:config_inversion`, `:composition_reference`.
+  `:sql_table`, `:schema_prefix`, `:config_inversion`, `:composition_reference`.
   """
 
   @type t :: %{

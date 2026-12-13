@@ -11,6 +11,7 @@ defmodule Cadence.Management.ProviderAccountGrants.GrantRow do
   @primary_key false
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "management"
   schema "provider_account_grants" do
     field(:provider_account_grant_id, :string)
     field(:organization_id, :string)

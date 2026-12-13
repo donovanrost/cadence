@@ -12,6 +12,7 @@ defmodule Cadence.Data.Runtime.TransportRecords.TransportActionRequestRow do
   @primary_key {:action_request_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "data"
   schema "transport_action_requests" do
     field(:mission_id, :string)
     field(:organization_id, :string)

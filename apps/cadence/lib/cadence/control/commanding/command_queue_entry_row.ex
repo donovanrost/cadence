@@ -12,6 +12,7 @@ defmodule Cadence.Control.Commanding.CommandQueueEntryRow do
   @primary_key {:command_queue_entry_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
+  @schema_prefix "control"
   schema "command_queue_entries" do
     field(:mission_id, :string)
     field(:organization_id, :string)

@@ -22,7 +22,7 @@ defmodule Cadence.CompositionFixtures do
   def set_status!(revision_ids, status),
     do:
       Repo.query!(
-        "UPDATE mission_model_revisions SET status = $2 WHERE revision_id = ANY($1)",
+        "UPDATE management.mission_model_revisions SET status = $2 WHERE revision_id = ANY($1)",
         [revision_ids, status]
       )
 
@@ -50,22 +50,22 @@ defmodule Cadence.CompositionFixtures do
     run_id = "catalog_import_run:copy-#{new_id}"
 
     Repo.query!(
-      "INSERT INTO catalog_import_runs SELECT (jsonb_populate_record(NULL::catalog_import_runs, " <>
+      "INSERT INTO management.catalog_import_runs SELECT (jsonb_populate_record(NULL::catalog_import_runs, " <>
         "to_jsonb(t) || jsonb_build_object('import_run_id', $2::text))).* " <>
-        "FROM catalog_import_runs t WHERE t.import_run_id = $1",
+        "FROM management.catalog_import_runs t WHERE t.import_run_id = $1",
       [c.catalog.import_run_id, run_id]
     )
 
     Repo.query!(
       # Inserted after the original, so the composition's provenance (the earliest catalog
       # revision, CompositionPins.catalog_revision_for/3) stays the original import.
-      "INSERT INTO catalog_revisions SELECT (jsonb_populate_record(NULL::catalog_revisions, " <>
+      "INSERT INTO management.catalog_revisions SELECT (jsonb_populate_record(NULL::catalog_revisions, " <>
         "to_jsonb(t) || jsonb_build_object('catalog_revision_id', $2::text, " <>
         "'mission_model_revision_id', $3::text, 'revision_number', t.revision_number + $5::int, " <>
         "'revision_label', t.revision_label || ' (copy ' || $5::text || ')', " <>
         "'inserted_at', t.inserted_at + interval '1 second', " <>
         "'import_run_id', $4::text))).* " <>
-        "FROM catalog_revisions t WHERE t.catalog_revision_id = $1",
+        "FROM management.catalog_revisions t WHERE t.catalog_revision_id = $1",
       [
         c.catalog.catalog_revision_id,
         "catalog_revision:copy-#{new_id}",
@@ -82,11 +82,11 @@ defmodule Cadence.CompositionFixtures do
   def link!(c, composition_id, revision_id) do
     Repo.query!(
       """
-      INSERT INTO mission_model_effective_revisions
+      INSERT INTO management.mission_model_effective_revisions
         (organization_id, mission_id, composition_id, authored_head, compiler_version,
          revision_id, inserted_at)
       SELECT organization_id, mission_id, $1, NULL, compiler_version, revision_id, clock_timestamp()
-      FROM mission_model_revisions WHERE revision_id = $2
+      FROM management.mission_model_revisions WHERE revision_id = $2
       """,
       [composition_id, revision_id]
     )

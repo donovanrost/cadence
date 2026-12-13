@@ -288,6 +288,7 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
     snapshots = fn ->
       Repo.all(
         from(s in "semantic_runtime_snapshots",
+          prefix: "data",
           where: s.mission_id == ^c.mission.mission_id,
           select: s.resume
         )
@@ -538,6 +539,7 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
   defp snapshot_rows(c) do
     Repo.all(
       from(s in "semantic_runtime_snapshots",
+        prefix: "data",
         where: s.mission_id == ^c.mission.mission_id,
         select: %{resume: s.resume}
       )
@@ -624,7 +626,10 @@ defmodule Cadence.Data.Runtime.MonitoringReplayIdsE2ETest do
     drop_semantic_rows!(c)
 
     Repo.delete_all(
-      from(row in "semantic_latest_alarm_states", where: row.mission_id == ^c.mission.mission_id)
+      from(row in "semantic_latest_alarm_states",
+        prefix: "data",
+        where: row.mission_id == ^c.mission.mission_id
+      )
     )
 
     kill_partition!(c)

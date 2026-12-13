@@ -44,7 +44,7 @@ defmodule Cadence.Reads.CatalogDiffDBTest do
       ] do
     test "a stored revision with #{label} reads as empty, not missing", c do
       Repo.query!(
-        "UPDATE mission_model_revisions SET revision_document = #{unquote(sql)} " <>
+        "UPDATE management.mission_model_revisions SET revision_document = #{unquote(sql)} " <>
           "WHERE organization_id = $1 AND mission_id = $2 AND revision_id = $3",
         [c.org, c.mission, c.revision_id]
       )

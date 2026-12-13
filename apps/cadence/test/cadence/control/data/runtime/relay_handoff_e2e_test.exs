@@ -368,7 +368,10 @@ defmodule Cadence.Data.Runtime.RelayHandoffE2ETest do
     end
 
     Repo.delete_all(
-      from(row in "semantic_latest_alarm_states", where: row.mission_id == ^c.mission.mission_id)
+      from(row in "semantic_latest_alarm_states",
+        prefix: "data",
+        where: row.mission_id == ^c.mission.mission_id
+      )
     )
 
     kill_partition!(c, which)

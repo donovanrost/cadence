@@ -188,7 +188,7 @@ defmodule Cadence.Reads.CommandGroups.Search do
       dynamic(
         [g],
         fragment(
-          "EXISTS (SELECT 1 FROM command_requests r WHERE r.organization_id = ? AND r.mission_id = ? AND r.command_group_id = ? AND r.verification_state IN ('failed', 'timed_out'))",
+          "EXISTS (SELECT 1 FROM control.command_requests r WHERE r.organization_id = ? AND r.mission_id = ? AND r.command_group_id = ? AND r.verification_state IN ('failed', 'timed_out'))",
           g.organization_id,
           g.mission_id,
           g.command_group_id
@@ -200,7 +200,7 @@ defmodule Cadence.Reads.CommandGroups.Search do
       dynamic(
         [g],
         fragment(
-          "EXISTS (SELECT 1 FROM command_requests r WHERE r.organization_id = ? AND r.mission_id = ? AND r.command_group_id = ? AND r.lifecycle_state = 'queued')",
+          "EXISTS (SELECT 1 FROM control.command_requests r WHERE r.organization_id = ? AND r.mission_id = ? AND r.command_group_id = ? AND r.lifecycle_state = 'queued')",
           g.organization_id,
           g.mission_id,
           g.command_group_id
@@ -212,7 +212,7 @@ defmodule Cadence.Reads.CommandGroups.Search do
       dynamic(
         [g],
         fragment(
-          "EXISTS (SELECT 1 FROM command_requests r JOIN command_release_attempts a ON a.organization_id = r.organization_id AND a.mission_id = r.mission_id AND a.command_request_id = r.command_request_id WHERE r.organization_id = ? AND r.mission_id = ? AND r.command_group_id = ? AND a.lifecycle_state = ANY(?))",
+          "EXISTS (SELECT 1 FROM control.command_requests r JOIN control.command_release_attempts a ON a.organization_id = r.organization_id AND a.mission_id = r.mission_id AND a.command_request_id = r.command_request_id WHERE r.organization_id = ? AND r.mission_id = ? AND r.command_group_id = ? AND a.lifecycle_state = ANY(?))",
           g.organization_id,
           g.mission_id,
           g.command_group_id,

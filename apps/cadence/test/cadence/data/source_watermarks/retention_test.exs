@@ -39,46 +39,57 @@ defmodule Cadence.Data.SourceWatermarks.RetentionTest do
     at = DateTime.add(@now, -days_old * 86_400, :second)
     id = "#{tag}-#{name}"
 
-    Repo.insert_all("data_source_watermark_events", [
-      %{
-        source_watermark_event_id: id,
-        source_watermark_key: "#{tag}-key",
-        mission_id: "#{tag}-mission",
-        logical_source: "telemetry",
-        data_source_id: "#{tag}-ds",
-        event_type: "observed",
-        confidence: "best_effort",
-        observed_at: at,
-        payload: %{},
-        inserted_at: at
-      }
-    ])
+    Repo.insert_all(
+      "data_source_watermark_events",
+      [
+        %{
+          source_watermark_event_id: id,
+          source_watermark_key: "#{tag}-key",
+          mission_id: "#{tag}-mission",
+          logical_source: "telemetry",
+          data_source_id: "#{tag}-ds",
+          event_type: "observed",
+          confidence: "best_effort",
+          observed_at: at,
+          payload: %{},
+          inserted_at: at
+        }
+      ],
+      prefix: "data"
+    )
 
     id
   end
 
   defp status!(tag, event_id) do
-    Repo.insert_all("data_source_watermark_statuses", [
-      %{
-        source_watermark_key: "#{tag}-key",
-        source_watermark_event_id: event_id,
-        mission_id: "#{tag}-mission",
-        logical_source: "telemetry",
-        data_source_id: "#{tag}-ds",
-        event_type: "observed",
-        confidence: "best_effort",
-        observed_at: @now,
-        last_seen_at: @now,
-        payload: %{},
-        inserted_at: @now,
-        updated_at: @now
-      }
-    ])
+    Repo.insert_all(
+      "data_source_watermark_statuses",
+      [
+        %{
+          source_watermark_key: "#{tag}-key",
+          source_watermark_event_id: event_id,
+          mission_id: "#{tag}-mission",
+          logical_source: "telemetry",
+          data_source_id: "#{tag}-ds",
+          event_type: "observed",
+          confidence: "best_effort",
+          observed_at: @now,
+          last_seen_at: @now,
+          payload: %{},
+          inserted_at: @now,
+          updated_at: @now
+        }
+      ],
+      prefix: "data"
+    )
   end
 
   defp present?(id) do
     Repo.exists?(
-      from(e in "data_source_watermark_events", where: e.source_watermark_event_id == ^id)
+      from(e in "data_source_watermark_events",
+        prefix: "data",
+        where: e.source_watermark_event_id == ^id
+      )
     )
   end
 
@@ -104,6 +115,7 @@ defmodule Cadence.Data.SourceWatermarks.RetentionTest do
 
     assert Repo.exists?(
              from(s in "data_source_watermark_statuses",
+               prefix: "data",
                where: s.source_watermark_key == ^"#{tag}-key"
              )
            )

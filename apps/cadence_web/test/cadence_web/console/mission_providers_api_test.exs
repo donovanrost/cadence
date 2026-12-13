@@ -139,7 +139,7 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
     first_expiry = DateTime.utc_now() |> DateTime.add(30, :minute) |> DateTime.truncate(:second)
 
     Repo.query!(
-      "UPDATE provider_delivery_certificate_generations SET expires_at = $1 WHERE fingerprint = $2",
+      "UPDATE management.provider_delivery_certificate_generations SET expires_at = $1 WHERE fingerprint = $2",
       [DateTime.to_naive(first_expiry), first]
     )
 
@@ -313,7 +313,7 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
 
     assert %{rows: [["revoked"], ["revoked"]]} =
              Repo.query!(
-               "SELECT state FROM provider_delivery_certificate_generations WHERE fingerprint IN ($1, $2)",
+               "SELECT state FROM management.provider_delivery_certificate_generations WHERE fingerprint IN ($1, $2)",
                [first, second]
              )
 
@@ -543,13 +543,13 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
     id = create!(c)["id"]
 
     Repo.query!(
-      "UPDATE mission_providers SET delivery_policy_document = delivery_policy_document #- '{value,mode}' WHERE provider_id = $1",
+      "UPDATE management.mission_providers SET delivery_policy_document = delivery_policy_document #- '{value,mode}' WHERE provider_id = $1",
       [id]
     )
 
     assert %{rows: [[nil]]} =
              Repo.query!(
-               "SELECT delivery_policy_document #> '{value,mode}' FROM mission_providers WHERE provider_id = $1",
+               "SELECT delivery_policy_document #> '{value,mode}' FROM management.mission_providers WHERE provider_id = $1",
                [id]
              )
 
@@ -561,7 +561,7 @@ defmodule CadenceWeb.Console.MissionProvidersAPITest do
     id = create!(c)["id"]
 
     Repo.query!(
-      "UPDATE mission_providers SET provider_account_id = NULL, provider_account_version = NULL, provider_account_grant_id = NULL, provider_account_grant_version = NULL WHERE provider_id = $1",
+      "UPDATE management.mission_providers SET provider_account_id = NULL, provider_account_version = NULL, provider_account_grant_id = NULL, provider_account_grant_version = NULL WHERE provider_id = $1",
       [id]
     )
 

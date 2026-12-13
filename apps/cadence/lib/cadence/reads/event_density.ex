@@ -43,7 +43,7 @@ defmodule Cadence.Reads.EventDensity do
                   ELSE false END AS retreat_reason,
              COALESCE(subject_id, '') AS subj,
              date_trunc('second', COALESCE(effective_at, occurred_at)) AS sec
-        FROM operational_events
+        FROM platform.operational_events
        WHERE organization_id = $1 AND mission_id = $2
          AND COALESCE(effective_at, occurred_at) >= $3
          AND COALESCE(effective_at, occurred_at) < $4
@@ -54,7 +54,7 @@ defmodule Cadence.Reads.EventDensity do
              COALESCE(status IN ('cleared', 'resolved'), false), false,
              COALESCE(subject_id, realized_contact_id, scheduled_contact_id, ''),
              date_trunc('second', occurred_at)
-        FROM mission_events
+        FROM reads.mission_events
        WHERE organization_id = $1 AND mission_id = $2
          AND occurred_at >= $3 AND occurred_at < $4
          AND source_record_kind IS DISTINCT FROM 'operational_event'

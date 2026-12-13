@@ -217,7 +217,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
     assert finding.() == nil
 
     Repo.query!(
-      "DELETE FROM mission_source_endpoints WHERE organization_id = $1 AND source_endpoint_id = $2",
+      "DELETE FROM management.mission_source_endpoints WHERE organization_id = $1 AND source_endpoint_id = $2",
       [c.org, c.endpoint.source_endpoint_id]
     )
 
@@ -407,7 +407,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
 
     # An import in between that produced no model is skipped.
     Repo.query!(
-      "UPDATE catalog_revisions SET mission_model_revision_id = NULL WHERE catalog_revision_id = $1",
+      "UPDATE management.catalog_revisions SET mission_model_revision_id = NULL WHERE catalog_revision_id = $1",
       [
         middle.catalog_revision_id
       ]
@@ -427,7 +427,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
     running = entry["mission_model"]["revision_id"]
 
     Repo.query!(
-      "UPDATE mission_model_revisions SET status = 'candidate' WHERE revision_id = $1",
+      "UPDATE management.mission_model_revisions SET status = 'candidate' WHERE revision_id = $1",
       [running]
     )
 
@@ -465,7 +465,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
 
     # The command finishes; now the apply goes through and cancels the waiting one.
     Repo.query!(
-      "UPDATE command_requests SET verification_state = 'satisfied' WHERE command_request_id = $1",
+      "UPDATE control.command_requests SET verification_state = 'satisfied' WHERE command_request_id = $1",
       [
         in_flight
       ]
@@ -475,7 +475,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
 
     %{rows: [[state, metadata]]} =
       Repo.query!(
-        "SELECT lifecycle_state, metadata_document FROM command_requests WHERE command_request_id = $1",
+        "SELECT lifecycle_state, metadata_document FROM control.command_requests WHERE command_request_id = $1",
         [waiting]
       )
 
@@ -520,12 +520,12 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
     clones = SpacecraftStore.max_batch_size()
 
     Repo.query!(
-      "INSERT INTO mission_spacecraft (spacecraft_id, organization_id, mission_id, display_name, " <>
+      "INSERT INTO management.mission_spacecraft (spacecraft_id, organization_id, mission_id, display_name, " <>
         "metadata, inserted_at, scid, spacecraft_type_id, spacecraft_type_version, lifecycle_state) " <>
         "SELECT spacecraft_id || '-clone-' || n, organization_id, mission_id, " <>
         "display_name || ' ' || n, metadata, inserted_at, NULL, spacecraft_type_id, " <>
         "spacecraft_type_version, lifecycle_state " <>
-        "FROM mission_spacecraft, generate_series(1, $2) AS n WHERE spacecraft_id = $1",
+        "FROM management.mission_spacecraft, generate_series(1, $2) AS n WHERE spacecraft_id = $1",
       [c.craft.spacecraft_id, clones]
     )
 
@@ -680,7 +680,7 @@ defmodule Cadence.Management.Configuration.CatalogGenerationTest do
 
     Repo.query!(
       """
-      INSERT INTO command_requests (command_request_id, organization_id, mission_id,
+      INSERT INTO control.command_requests (command_request_id, organization_id, mission_id,
         source_endpoint_ref, mission_model_revision_id, command_id, command_name, lifecycle_state,
         verification_state, command_group_id, group_target_index, group_position, requested_at,
         inserted_at, updated_at)

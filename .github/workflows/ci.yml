@@ -198,26 +198,31 @@ jobs:
       # Each check runs even when an earlier one fails, so one run reports every problem.
       # A PR runs on its merge with develop, so two PRs that picked the same migration version fail
       # here as soon as the first lands (#767/#769 on 11-26).
-      - name: Migration versions are unique and follow the baseline
+      - name: Migration versions are unique and follow the baselines
         if: ${{ !cancelled() }}
+        # Per-layer migration directories (apps/cadence/priv/repo/<layer>/migrations) share one
+        # version space: unique across all of them, and every migration that is not one of the five
+        # layer baselines (20261213000001..05) sorts after them.
         run: |
           status=0
-          for dir in apps/cadence/priv/repo/migrations apps/cadence/priv/questdb/migrations; do
-            [ -d "$dir" ] || continue
-            dupes=$(ls "$dir" | sed -n 's/^\([0-9]\{14\}\)_.*/\1/p' | sort | uniq -d)
-            for version in $dupes; do
-              echo "::error title=Duplicate migration version::$dir: $(ls "$dir" | grep "^$version" | tr '\n' ' ')"
-              status=1
-            done
+          dirs=$(ls -d apps/*/priv/repo/*/migrations apps/*/priv/repo/migrations apps/*/priv/questdb/migrations 2>/dev/null || true)
+          dupes=$(for dir in $dirs; do ls "$dir" | sed -n 's/^\([0-9]\{14\}\)_.*/\1/p'; done | sort | uniq -d)
+          for version in $dupes; do
+            echo "::error title=Duplicate migration version::$version appears in more than one migration file"
+            status=1
           done
-          baseline=20261126190001
-          for file in apps/cadence/priv/repo/migrations/[0-9]*.exs; do
-            [ -f "$file" ] || continue
-            version=$(basename "$file" | cut -c1-14)
-            if [ "$version" -lt "$baseline" ]; then
-              echo "::error title=Migration precedes #718 baseline::$file must have a version after $baseline; re-time-stamp this PR's migration"
-              status=1
-            fi
+          last_baseline=20261213000005
+          for dir in $dirs; do
+            case "$dir" in *questdb*) continue ;; esac
+            for file in "$dir"/[0-9]*.exs; do
+              [ -f "$file" ] || continue
+              case "$file" in *_baseline.exs) continue ;; esac
+              version=$(basename "$file" | cut -c1-14)
+              if [ "$version" -le "$last_baseline" ]; then
+                echo "::error title=Migration precedes the layer baselines::$file must have a version after $last_baseline; re-time-stamp this PR's migration"
+                status=1
+              fi
+            done
           done
           exit "$status"
       - name: Compile every project (warnings as errors)
@@ -520,7 +525,7 @@ jobs:
           echo "E2E_PERSONA_PASSWORD=$persona" >> "$GITHUB_ENV"
       - name: Create and migrate the database and QuestDB
         working-directory: apps/cadence_web
-        run: mix ecto.create -r Cadence.Platform.Repo && mix ecto.migrate -r Cadence.Platform.Repo && mix cadence.questdb.migrate
+        run: mix ecto.create -r Cadence.Platform.Repo && mix cadence.db.migrate && mix cadence.questdb.migrate
       - name: Start the simulator
         working-directory: apps/cadence_simulator
         run: |
@@ -952,7 +957,7 @@ jobs:
           printf '<!doctype html><html><head></head><body></body></html>\n' > apps/cadence_web/priv/static/console/index.html
       - name: Migrate the empty Postgres and QuestDB stores
         working-directory: apps/cadence_web
-        run: mix ecto.create -r Cadence.Platform.Repo && mix ecto.migrate -r Cadence.Platform.Repo && mix cadence.questdb.migrate
+        run: mix ecto.create -r Cadence.Platform.Repo && mix cadence.db.migrate && mix cadence.questdb.migrate
       - name: Start the simulator
         working-directory: apps/cadence_simulator
         run: |

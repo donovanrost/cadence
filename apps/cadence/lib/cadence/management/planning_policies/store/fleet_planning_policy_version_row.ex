@@ -10,6 +10,7 @@ defmodule Cadence.Management.PlanningPolicies.Store.FleetPlanningPolicyVersionRo
 
   @primary_key {:fleet_planning_policy_version_id, :string, autogenerate: false}
 
+  @schema_prefix "management"
   schema "fleet_planning_policy_versions" do
     field(:fleet_planning_policy_id, :string)
     field(:organization_id, :string)

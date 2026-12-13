@@ -12,6 +12,7 @@ defmodule Cadence.Management.Providers.ProviderRow do
   @primary_key false
   @timestamps_opts [type: :utc_datetime_usec]
 
+  @schema_prefix "management"
   schema "mission_providers" do
     field(:provider_id, :string)
     field(:organization_id, :string)

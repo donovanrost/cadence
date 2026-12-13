@@ -13,6 +13,7 @@ defmodule Cadence.Management.DataSources.Store.DataSourceEventRow do
   @primary_key {:data_source_event_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "management"
   schema "data_source_definition_events" do
     field(:data_source_id, :string)
     field(:organization_id, :string)

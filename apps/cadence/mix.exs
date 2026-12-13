@@ -72,7 +72,7 @@ defmodule Cadence.MixProject do
 
   defp aliases do
     [
-      "db.setup.test": ["ecto.create --quiet", "ecto.migrate --quiet"],
+      "db.setup.test": ["ecto.create --quiet", "cadence.db.migrate --quiet"],
       test: [&run_tests/1]
     ]
   end

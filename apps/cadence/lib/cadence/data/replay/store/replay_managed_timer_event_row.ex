@@ -12,6 +12,7 @@ defmodule Cadence.Data.Replay.Store.ReplayManagedTimerEventRow do
   @primary_key {:timer_event_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "data"
   schema "replay_managed_timer_events" do
     field(:replay_run_id, :string)
     field(:mission_id, :string)

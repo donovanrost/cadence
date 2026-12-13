@@ -11,6 +11,7 @@ defmodule Cadence.Control.ContactPlanning.Store.FleetPlanningRunRequirementRefRo
   @primary_key {:fleet_planning_run_requirement_ref_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
+  @schema_prefix "control"
   schema "fleet_planning_run_requirement_refs" do
     field(:fleet_planning_run_id, :string)
     field(:organization_id, :string)

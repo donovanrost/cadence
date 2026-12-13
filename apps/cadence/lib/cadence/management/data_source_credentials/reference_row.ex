@@ -13,6 +13,7 @@ defmodule Cadence.Management.DataSourceCredentials.ReferenceRow do
   @primary_key {:credentials_ref, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
+  @schema_prefix "management"
   schema "data_source_credential_references" do
     field(:organization_id, :string)
     field(:mission_id, :string)

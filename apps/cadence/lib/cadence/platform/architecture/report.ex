@@ -24,6 +24,7 @@ defmodule Cadence.Platform.Architecture.Report do
         "#{count.(:contracts_purity)} contracts purity edges, " <>
         "#{count.(:unclassified_module)} unclassified modules, " <>
         "#{count.(:sql_table)} raw sql table edges, " <>
+        "#{count.(:schema_prefix)} schema prefix mismatches, " <>
         "#{count.(:config_inversion)} config inversion edges, " <>
         "#{count.(:composition_reference)} composition references."
 

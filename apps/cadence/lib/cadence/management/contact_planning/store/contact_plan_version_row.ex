@@ -10,6 +10,7 @@ defmodule Cadence.Management.ContactPlanning.Store.ContactPlanVersionRow do
 
   @primary_key {:contact_plan_version_id, :string, autogenerate: false}
 
+  @schema_prefix "management"
   schema "contact_plan_versions" do
     field(:contact_plan_id, :string)
     field(:organization_id, :string)

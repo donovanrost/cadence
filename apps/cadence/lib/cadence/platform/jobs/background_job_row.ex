@@ -12,6 +12,7 @@ defmodule Cadence.Platform.Jobs.BackgroundJobRow do
   @primary_key {:job_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "platform"
   schema "background_jobs" do
     field(:mission_id, :string)
     field(:organization_id, :string)

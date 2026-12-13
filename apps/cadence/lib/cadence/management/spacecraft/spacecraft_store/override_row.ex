@@ -5,6 +5,7 @@ defmodule Cadence.Management.Spacecraft.SpacecraftStore.OverrideRow do
   @type t :: %__MODULE__{}
 
   @primary_key false
+  @schema_prefix "management"
   schema "spacecraft_config_overrides" do
     field(:mission_id, :string, primary_key: true)
     field(:spacecraft_id, :string, primary_key: true)

@@ -91,6 +91,7 @@ defmodule Cadence.CommandMemberFixtures do
       request.organization_id ||
         Repo.one!(
           from(m in "missions",
+            prefix: "platform",
             where: m.mission_id == ^request.mission_id,
             select: m.organization_id
           )

@@ -37,7 +37,7 @@ migrations:
 ```sh
 docker compose up -d postgres questdb greptimedb tempo loki otel_collector grafana
 cd apps/cadence_web
-mix ecto.migrate
+mix cadence.db.migrate
 ```
 
 The dashboard management migrations in the current checkout must be applied

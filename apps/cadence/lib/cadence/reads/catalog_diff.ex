@@ -33,7 +33,7 @@ defmodule Cadence.Reads.CatalogDiff do
   # means the revision isn't there (#367), never an empty model.
   @query """
   SELECT d.value
-  FROM mission_model_revisions AS r
+  FROM management.mission_model_revisions AS r
   LEFT JOIN LATERAL jsonb_each(r.revision_document->'value'->'declarations') AS d ON TRUE
   WHERE r.organization_id = $1 AND r.mission_id = $2 AND r.revision_id = $3
   """

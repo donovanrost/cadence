@@ -11,6 +11,7 @@ defmodule Cadence.Data.SourceWatermarks.StatusRow do
   @primary_key {:source_watermark_key, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec]
 
+  @schema_prefix "data"
   schema "data_source_watermark_statuses" do
     field(:source_watermark_event_id, :string)
     field(:organization_id, :string)

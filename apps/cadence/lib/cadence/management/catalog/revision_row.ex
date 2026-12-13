@@ -12,6 +12,7 @@ defmodule Cadence.Management.Catalog.RevisionRow do
   @primary_key {:catalog_revision_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "management"
   schema "catalog_revisions" do
     field(:organization_id, :string)
     field(:mission_id, :string)

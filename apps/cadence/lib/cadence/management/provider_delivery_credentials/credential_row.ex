@@ -5,6 +5,7 @@ defmodule Cadence.Management.ProviderDeliveryCredentials.CredentialRow do
   @primary_key {:credential_ref, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "management"
   schema "provider_delivery_credentials" do
     field(:organization_id, :string)
     field(:mission_id, :string)

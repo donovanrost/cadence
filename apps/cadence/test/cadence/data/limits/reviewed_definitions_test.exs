@@ -290,12 +290,16 @@ defmodule Cadence.Data.Limits.ReviewedDefinitionsTest do
           )
         end
 
-        SQL.query!(Repo, "DELETE FROM missions WHERE organization_id = $1 AND mission_id = $2", [
-          org,
-          mission
-        ])
+        SQL.query!(
+          Repo,
+          "DELETE FROM platform.missions WHERE organization_id = $1 AND mission_id = $2",
+          [
+            org,
+            mission
+          ]
+        )
 
-        SQL.query!(Repo, "DELETE FROM organizations WHERE organization_id = $1", [org])
+        SQL.query!(Repo, "DELETE FROM platform.organizations WHERE organization_id = $1", [org])
       end
     end)
     |> Task.await(15_000)

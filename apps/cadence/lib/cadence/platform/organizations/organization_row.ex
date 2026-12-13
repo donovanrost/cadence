@@ -11,6 +11,7 @@ defmodule Cadence.Platform.Organizations.OrganizationRow do
   @primary_key {:organization_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "platform"
   schema "organizations" do
     field(:slug, :string)
     field(:display_name, :string)

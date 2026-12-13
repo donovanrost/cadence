@@ -12,6 +12,7 @@ defmodule Cadence.Management.Contacts.LinkAssignmentStore.LinkAssignmentRow do
   @primary_key false
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "management"
   schema "contact_link_assignments" do
     field(:link_assignment_id, :string)
     field(:organization_id, :string)

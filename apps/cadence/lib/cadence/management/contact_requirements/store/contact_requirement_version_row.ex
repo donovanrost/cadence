@@ -10,6 +10,7 @@ defmodule Cadence.Management.ContactRequirements.Store.ContactRequirementVersion
 
   @primary_key {:contact_requirement_version_id, :string, autogenerate: false}
 
+  @schema_prefix "management"
   schema "contact_requirement_versions" do
     field(:contact_requirement_id, :string)
     field(:organization_id, :string)

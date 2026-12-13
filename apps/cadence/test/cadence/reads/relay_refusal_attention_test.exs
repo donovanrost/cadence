@@ -28,22 +28,24 @@ defmodule Cadence.Reads.RelayRefusalAttentionTest do
     at = Map.get(attrs, :at, DateTime.add(DateTime.utc_now(), -60, :second))
     id = "refusal-#{System.unique_integer([:positive])}"
 
-    Repo.insert_all("protocol_anomalies", [
-      %{
-        anomaly_id: id,
-        organization_id: c.org,
-        mission_id: c.mission,
-        evidence_id: "evidence-#{id}",
-        source_endpoint_ref: Map.get(attrs, :relay, "relay-1"),
-        spacecraft_id: craft,
-        protocol_family: "tm",
-        direction: "downlink",
-        anomaly_kind: Map.get(attrs, :kind, "relay_origin_unavailable"),
-        recorded_at: DateTime.to_naive(at),
-        metadata: %{"cause" => Map.get(attrs, :cause, "partition_not_running")},
-        inserted_at: DateTime.to_naive(at)
-      }
-    ])
+    Repo.insert_all(
+      "protocol_anomalies",
+      [
+        %{
+          anomaly_id: id,
+          organization_id: c.org,
+          mission_id: c.mission,
+          evidence_id: "evidence-#{id}",
+          source_endpoint_ref: Map.get(attrs, :relay, "relay-1"),
+          spacecraft_id: craft,
+          protocol_family: "tm",
+          direction: "downlink",
+          anomaly_kind: Map.get(attrs, :kind, "relay_origin_unavailable"),
+          recorded_at: DateTime.to_naive(at),
+          metadata: %{"cause" => Map.get(attrs, :cause, "partition_not_running")},
+          inserted_at: DateTime.to_naive(at)
+        }
+      ], prefix: "data")
   end
 
   test "40 craft refused for one cause through one relay are one item", c do

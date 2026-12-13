@@ -11,6 +11,7 @@ defmodule Cadence.Management.MissionModels.DiagnosticRow do
   @primary_key {:diagnostic_id, :string, autogenerate: false}
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "management"
   schema "mission_model_diagnostics" do
     field(:revision_id, :string)
     field(:plan_id, :string)

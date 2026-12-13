@@ -3,6 +3,7 @@ defmodule Cadence.Control.Ephemeris.StateRow do
   use Ecto.Schema
 
   @primary_key false
+  @schema_prefix "control"
   schema "provider_ephemeris_states" do
     field(:organization_id, :string)
     field(:mission_id, :string, primary_key: true)

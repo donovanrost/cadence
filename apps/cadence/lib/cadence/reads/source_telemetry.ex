@@ -161,6 +161,7 @@ defmodule Cadence.Reads.SourceTelemetry do
   @doc false
   def scoped(organization_id, mission_id) do
     from(e in "operational_events",
+      prefix: "platform",
       where:
         e.organization_id == ^organization_id and e.mission_id == ^mission_id and
           is_nil(e.replay_run_id) and

@@ -12,6 +12,7 @@ defmodule Cadence.Management.SpacecraftTypes.SpacecraftTypeStore.SpacecraftTypeR
   @primary_key false
   @timestamps_opts [type: :utc_datetime_usec, updated_at: false]
 
+  @schema_prefix "management"
   schema "mission_spacecraft_types" do
     field(:spacecraft_type_id, :string)
     field(:organization_id, :string)
