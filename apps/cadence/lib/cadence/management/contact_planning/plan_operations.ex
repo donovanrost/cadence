@@ -16,27 +16,12 @@ defmodule Cadence.Management.ContactPlanning.PlanOperations do
   last being the plan read's opaque `expired_digest` the approver saw (#273; absent is `nil`).
   """
 
-  use Ecto.Schema
-
   import Ecto.Query
 
   alias Cadence.Boundary.Ids
+  alias Cadence.Management.ContactPlanning.Store.PlanOperationRow
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
-
-  @primary_key {:contact_plan_operation_id, :string, autogenerate: false}
-  schema "contact_plan_operations" do
-    field(:organization_id, :string)
-    field(:mission_id, :string)
-    field(:operation_id, :string)
-    field(:contact_plan_id, :string)
-    field(:action, :string)
-    field(:actor_id, :string)
-    field(:request_sha256, :string)
-    field(:response_status, :integer)
-    field(:response_document, :map)
-    field(:inserted_at, :utc_datetime_usec)
-  end
 
   @type action :: :submit | :approve
   @type request :: %{
@@ -83,7 +68,7 @@ defmodule Cadence.Management.ContactPlanning.PlanOperations do
 
     # ON CONFLICT DO NOTHING, not a constraint error: a failed insert would abort the caller's
     # transaction, and the race must be answered from inside it.
-    case Repo.insert_all(__MODULE__, [row],
+    case Repo.insert_all(PlanOperationRow, [row],
            on_conflict: :nothing,
            conflict_target: [:organization_id, :mission_id, :operation_id]
          ) do
@@ -143,7 +128,7 @@ defmodule Cadence.Management.ContactPlanning.PlanOperations do
   end
 
   defp fetch(organization_id, mission_id, operation_id) do
-    __MODULE__
+    PlanOperationRow
     |> where(
       [o],
       o.organization_id == ^organization_id and o.mission_id == ^mission_id and

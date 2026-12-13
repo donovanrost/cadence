@@ -12,27 +12,12 @@ defmodule Cadence.Management.ContactPlanning.GrantOperations do
   recomputed).
   """
 
-  use Ecto.Schema
-
   import Ecto.Query
 
   alias Cadence.Boundary.Ids
+  alias Cadence.Management.ContactPlanning.Store.GrantOperationRow
   alias Cadence.Platform.Auth.Scope
   alias Cadence.Platform.Repo
-
-  @primary_key {:automation_grant_operation_id, :string, autogenerate: false}
-  schema "automation_grant_operations" do
-    field(:organization_id, :string)
-    field(:mission_id, :string)
-    field(:operation_id, :string)
-    field(:automation_grant_id, :string)
-    field(:action, :string)
-    field(:actor_id, :string)
-    field(:request_sha256, :string)
-    field(:response_status, :integer)
-    field(:response_document, :map)
-    field(:inserted_at, :utc_datetime_usec)
-  end
 
   @type action :: :approve | :reject | :narrow | :resume
   @type answer :: {pos_integer(), map()}
@@ -76,7 +61,7 @@ defmodule Cadence.Management.ContactPlanning.GrantOperations do
       inserted_at: DateTime.utc_now()
     }
 
-    case Repo.insert_all(__MODULE__, [row],
+    case Repo.insert_all(GrantOperationRow, [row],
            on_conflict: :nothing,
            conflict_target: [:organization_id, :mission_id, :operation_id]
          ) do
@@ -135,7 +120,7 @@ defmodule Cadence.Management.ContactPlanning.GrantOperations do
   defp actor_id(_scope), do: ""
 
   defp fetch(organization_id, mission_id, operation_id) do
-    __MODULE__
+    GrantOperationRow
     |> where(
       [o],
       o.organization_id == ^organization_id and o.mission_id == ^mission_id and
