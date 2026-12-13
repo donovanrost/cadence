@@ -76,7 +76,7 @@ Current owning registries include:
 | Provider connector | `Cadence.Control.Contacts.ProviderClients.Registry` |
 | Catalog importer | `Cadence.Catalog.Registry` |
 | Dashboard widget | `Cadence.Management.Dashboards.Contracts.WidgetRegistry` |
-| Dashboard source adapter | `Cadence.Reads.Dashboards.DefaultSourceAdapters` |
+| Dashboard source adapter | `Cadence.Management.Extensions.SourceAdapterContribution` |
 
 The definition must fail closed when its stable identity, version, trust,
 configuration, presentation, or behavior module is invalid.
@@ -84,7 +84,7 @@ configuration, presentation, or behavior module is invalid.
 ## 3. Add one typed package contribution
 
 Add the appropriate contribution value under
-[`Cadence.Management.Extensions`](../../apps/cadence/lib/cadence/extensions), then include
+[`Cadence.Management.Extensions`](../../apps/cadence/lib/cadence/management/extensions), then include
 it in a compiled `ExtensionPackage` in
 [`Cadence.Management.Extensions.Registry`](../../apps/cadence/lib/cadence/management/extensions/registry.ex).
 
