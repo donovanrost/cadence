@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.Administration.PlatformAudit do
+defmodule Cadence.Reads.Administration.PlatformAudit do
   @moduledoc """
   The platform audit for Admin › Audit (L7) and, filtered to one organization, that
   organization's Audit (`kind: "platform"`): server sentences over `Administration.PlatformEvents`.

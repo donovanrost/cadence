@@ -16,12 +16,12 @@ defmodule Cadence.Platform.Administration.PlatformNamesTest do
     UserRow
   }
 
-  alias Cadence.Platform.Administration.{
+  alias Cadence.Platform.Administration.{PlatformEvents, PlatformNames}
+
+  alias Cadence.Reads.Administration.{
     ConsoleOrganizations,
     ConsoleServiceIdentities,
-    PlatformAudit,
-    PlatformEvents,
-    PlatformNames
+    PlatformAudit
   }
 
   alias Cadence.Platform.Auth.Scope

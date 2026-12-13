@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.Administration.ConsoleOrganizations do
+defmodule Cadence.Reads.Administration.ConsoleOrganizations do
   @moduledoc """
   Organizations for the console admin area (L7 AD1/AD2), platform administrators in admin mode
   only (`Access`). The list is 50 per page by slug, searchable by name or slug, with member and

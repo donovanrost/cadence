@@ -9,7 +9,8 @@ defmodule CadenceWeb.Console.DataSourceBindingsAPITest do
 
   alias Cadence.DataSources.{DataBinding, DataSource}
   alias Cadence.Management.DataSources
-  alias Cadence.Platform.Administration.{PlatformAudit, PlatformEvents}
+  alias Cadence.Platform.Administration.PlatformEvents
+  alias Cadence.Reads.Administration.PlatformAudit
   alias CadenceWeb.TestFixtures
 
   setup do

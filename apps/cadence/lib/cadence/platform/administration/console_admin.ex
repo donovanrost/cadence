@@ -8,14 +8,14 @@ defmodule Cadence.Platform.Administration.ConsoleAdmin do
 
   alias Cadence.Platform.Administration.{
     Access,
-    ConsoleOrganizations,
-    ConsoleServiceIdentities,
     OrganizationCreation,
     OrganizationInvitations,
     OrganizationPeople,
     PlatformEvents,
     ServiceIdentityAdministration
   }
+
+  alias Cadence.Reads.Administration.{ConsoleOrganizations, ConsoleServiceIdentities}
 
   alias Cadence.Platform.Organizations
 

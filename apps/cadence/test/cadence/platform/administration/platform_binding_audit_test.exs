@@ -2,7 +2,8 @@ defmodule Cadence.Platform.Administration.PlatformBindingAuditTest do
   @moduledoc "ux U53's Admin › Audit line for a platform-wide binding switch (DECISIONS #90)."
   use Cadence.DataCase, async: true
 
-  alias Cadence.Platform.Administration.{PlatformAudit, PlatformEvents}
+  alias Cadence.Platform.Administration.PlatformEvents
+  alias Cadence.Reads.Administration.PlatformAudit
 
   test "the line, singular and plural, and a count that wasn't recorded is left out" do
     from = %{"id" => "managed", "display_name" => "Cadence managed store"}

@@ -19,9 +19,9 @@ defmodule Cadence.Reads.OrganizationAudit do
   alias Cadence.Dashboards.ConfigAudit
   alias Cadence.Management.{Contacts, DataSources}
   alias Cadence.Platform.Accounts.{MemberNames, MembershipAdministration}
-  alias Cadence.Platform.Administration.PlatformAudit
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Missions
+  alias Cadence.Reads.Administration.PlatformAudit
 
   alias Cadence.Reads.OrganizationAudit.{
     AccountEvents,

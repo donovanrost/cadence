@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.Administration.ConsoleServiceIdentities do
+defmodule Cadence.Reads.Administration.ConsoleServiceIdentities do
   @moduledoc """
   Service identities across organizations for the console admin area (L7 AD3), platform
   administrators in admin mode only. Active identities, newest first, at most 500, optionally for

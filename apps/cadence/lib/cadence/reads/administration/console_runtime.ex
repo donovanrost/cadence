@@ -6,7 +6,8 @@ defmodule Cadence.Reads.Administration.ConsoleRuntime do
   never zero. Telemetry reads run at most 4 at a time and give up after 5 s per mission.
   """
 
-  alias Cadence.Platform.Administration.{Access, ConsoleOrganizations}
+  alias Cadence.Platform.Administration.Access
+  alias Cadence.Reads.Administration.ConsoleOrganizations
   alias Cadence.Reads.{FleetStatus, MissionRuntimeStatus}
 
   @cap 500
