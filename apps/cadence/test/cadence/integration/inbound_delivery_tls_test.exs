@@ -11,10 +11,10 @@ defmodule Cadence.Integration.InboundDeliveryTLSTest do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Contacts.ProfileStore
-  alias Cadence.Data.IngressJournal.FileSystem, as: Journal
-  alias Cadence.Data.ProcessNamespace
   alias Cadence.Control.DeliveryListeners
   alias Cadence.Control.DeliveryListeners.Reconciler
+  alias Cadence.Data.IngressJournal.FileSystem, as: Journal
+  alias Cadence.Data.ProcessNamespace
   alias Cadence.Data.ProviderAdapters
   alias Cadence.Data.ProviderAdapters.TCPSocket
   alias Cadence.Data.Runtime.Contacts
