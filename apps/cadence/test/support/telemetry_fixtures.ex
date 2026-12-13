@@ -3,7 +3,7 @@ defmodule Cadence.Dashboards.Sources.TelemetryFixtures do
 
   alias Cadence.Dashboards.{PlannedSourceRequest, ResolvedSourceBinding}
 
-  alias Cadence.DataSources.{DataBinding, DataBindingInterval, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataBindingInterval, DataSource}
 
   alias Cadence.Dashboards.Sources.Telemetry
   alias Cadence.Telemetry.Sample

@@ -2,7 +2,8 @@ defmodule Cadence.Control.DataSources.Probes.Telemetry do
   @moduledoc false
 
   alias Cadence.Control.DataSources.Probes.QuestDB
-  alias Cadence.DataSources.{DataSource, SourceProbe}
+  alias Cadence.DataSources.SourceProbe
+  alias Cadence.Flight.DataSources.DataSource
 
   @spec probe(DataSource.t(), keyword()) :: SourceProbe.t()
   def probe(%DataSource{} = data_source, opts \\ []) when is_list(opts) do

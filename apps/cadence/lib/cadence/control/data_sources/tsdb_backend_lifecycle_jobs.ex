@@ -9,7 +9,7 @@ defmodule Cadence.Control.DataSources.TSDBBackendLifecycleJobs do
   alias Cadence.DataSources.DeploymentStatus
 
   alias Cadence.Boundary.Ids
-  alias Cadence.DataSources.DataSource
+  alias Cadence.Flight.DataSources.DataSource
   alias Cadence.Management.ManagedResources
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Jobs.Job

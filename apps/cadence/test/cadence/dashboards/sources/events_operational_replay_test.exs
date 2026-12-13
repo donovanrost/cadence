@@ -3,7 +3,7 @@ defmodule Cadence.Dashboards.Sources.EventsOperationalReplayTest do
 
   alias Cadence.Dashboards.{Field, PlannedSourceRequest, ResolvedSourceBinding, SourceResult}
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Dashboards.Sources.Events
   alias Cadence.Platform.OperationalEvents

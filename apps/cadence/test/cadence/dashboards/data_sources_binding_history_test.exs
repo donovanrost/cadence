@@ -9,7 +9,7 @@ defmodule Cadence.Dashboards.DataSourcesBindingHistoryTest do
 
   alias Cadence.Management.DataSources
 
-  alias Cadence.DataSources.{DataBinding, DataBindingEvent, DataBindingInterval}
+  alias Cadence.Flight.DataSources.{DataBinding, DataBindingEvent, DataBindingInterval}
 
   alias Cadence.Platform.OperationalEvents
 

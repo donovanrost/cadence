@@ -12,12 +12,8 @@ defmodule Cadence.Dashboards.RuntimeFactConsumer do
   alias Cadence.Catalog.Revision
   alias Cadence.Contacts.{RealizedContact, ScheduledContact}
 
-  alias Cadence.DataSources.{
-    DataBindingEvent,
-    DataSourceEvent,
-    SourceHealthEvent,
-    SourceWatermarkEvent
-  }
+  alias Cadence.DataSources.{DataSourceEvent, SourceHealthEvent, SourceWatermarkEvent}
+  alias Cadence.Flight.DataSources.DataBindingEvent
 
   alias Cadence.Dashboards.{RuntimeComposition, RuntimeInvalidation}
   alias Cadence.Limits.DefinitionLifecycleEvent

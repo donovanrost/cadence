@@ -1,7 +1,7 @@
 defmodule Mix.Tasks.Cadence.DataSources.ManagedQuestdbProvisionTest do
   use Cadence.ConfigCase, async: false
 
-  alias Cadence.DataSources.DataSource
+  alias Cadence.Flight.DataSources.DataSource
   alias Mix.Tasks.Cadence.DataSources.ManagedQuestdbProvision
 
   setup do

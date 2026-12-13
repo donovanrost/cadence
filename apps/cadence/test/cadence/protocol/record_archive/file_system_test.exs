@@ -4,7 +4,7 @@ defmodule Cadence.Protocol.RecordArchive.FileSystemTest do
 
   import Ecto.Query
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
 
   alias Cadence.Platform.Repo
   alias Cadence.Protocol.{PacketRecord, RecordArchive, TransferFrameRecord}

@@ -1,7 +1,7 @@
 defmodule Cadence.IngressBenchmark.EphemeralProtocolRecordArchive do
   @moduledoc false
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Protocol.{PacketRecord, TransferFrameRecord}
   alias Cadence.Replay.Scope
   alias Ecto.Multi

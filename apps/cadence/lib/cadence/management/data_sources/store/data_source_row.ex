@@ -5,7 +5,7 @@ defmodule Cadence.Management.DataSources.Store.DataSourceRow do
 
   import Ecto.Changeset
 
-  alias Cadence.DataSources.DataSource
+  alias Cadence.Flight.DataSources.DataSource
   alias Cadence.Management.DataSources.ExecutionPolicy
   alias Cadence.Platform.Persistence.JsonDocument
 

@@ -30,7 +30,7 @@ defmodule Cadence.Dashboards.DataSourcesCachePolicyTest do
   alias Cadence.DataSources.SourceWatermark
   alias Cadence.Management.DataSources
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Platform.EventBus
 

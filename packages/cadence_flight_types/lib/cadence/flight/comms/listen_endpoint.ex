@@ -1,4 +1,4 @@
-defmodule Cadence.Comms.ListenEndpoint do
+defmodule Cadence.Flight.Comms.ListenEndpoint do
   @moduledoc "Pure TCP bind and shared admission rules used at save time and at runtime."
 
   @wildcard_hosts ["0.0.0.0", "::", "", "*"]

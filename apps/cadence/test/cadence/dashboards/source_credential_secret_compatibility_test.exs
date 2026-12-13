@@ -1,7 +1,7 @@
 defmodule Cadence.Dashboards.SourceCredentialSecretCompatibilityTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.DataSources.ResolvedSourceCredential
+  alias Cadence.Flight.DataSources.ResolvedSourceCredential
 
   alias Cadence.Management.DataSources.Credentials.{
     EnvMaterialResolver,

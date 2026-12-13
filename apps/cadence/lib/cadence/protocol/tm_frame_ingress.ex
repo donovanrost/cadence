@@ -10,7 +10,7 @@ defmodule Cadence.Protocol.TMFrameIngress do
 
   require Logger
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressJournal.Identity
   alias Cadence.Protocol.ScidRoutes
 

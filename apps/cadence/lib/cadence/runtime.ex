@@ -4,7 +4,7 @@ defmodule Cadence.Runtime do
   """
 
   alias Cadence.Capability.Dispatch.BindingSet
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Runtime.Cluster
   alias Cadence.Runtime.ContactCoordinator
   alias Cadence.Runtime.MissionCoordinator

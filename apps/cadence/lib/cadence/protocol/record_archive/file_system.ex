@@ -12,7 +12,7 @@ defmodule Cadence.Protocol.RecordArchive.FileSystem do
 
   alias Ecto.Multi
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.SegmentArchive.{Identity, Metadata, Segment, Timestamp}
   alias Cadence.Protocol.{Origin, PacketRecord, TransferFrameRecord}
 

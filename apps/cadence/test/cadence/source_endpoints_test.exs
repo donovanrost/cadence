@@ -2,7 +2,7 @@ defmodule Cadence.SourceEndpointsTest do
   use Cadence.RuntimeCase, async: false
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.SourceEndpoints
   alias Cadence.Spacecraft
   alias Cadence.Telemetry.PacketDefinition

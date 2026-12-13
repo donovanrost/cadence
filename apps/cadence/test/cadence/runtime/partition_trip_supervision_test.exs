@@ -17,7 +17,7 @@ defmodule Cadence.Runtime.PartitionTripSupervisionTest do
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
   alias Cadence.Catalog.MissionModel.Expression
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.MissionModelFixtures
   alias Cadence.Runtime
 

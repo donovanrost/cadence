@@ -10,7 +10,7 @@ defmodule Cadence.IngressArchive do
 
   alias Ecto.Multi
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressArchive.{Batch, Receipt}
   alias Cadence.Replay.Scope
 

@@ -4,7 +4,7 @@ defmodule Cadence.Runtime.ProviderIngressObservabilityIntegrationTest do
   @moduletag :integration
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
 
   alias Cadence.Runtime.{
     IngressPersistenceProjector,

@@ -4,7 +4,7 @@ defmodule Cadence.Telemetry.RuntimeHealthTest do
 
   alias Cadence.Dashboards.RuntimeInvalidation
   alias Cadence.Dashboards.RuntimeInvalidation.Event
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Telemetry.Profiler
   alias Cadence.Telemetry.RuntimeHealth
 

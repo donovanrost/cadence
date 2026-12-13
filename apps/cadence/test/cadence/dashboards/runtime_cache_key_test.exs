@@ -13,7 +13,7 @@ defmodule Cadence.Dashboards.RuntimeCacheKeyTest do
 
   alias Cadence.DataSources.SourceWatermark
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   @fixture_dir Path.expand("../../fixtures/dashboards", __DIR__)
 

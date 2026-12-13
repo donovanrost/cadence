@@ -30,10 +30,11 @@ defmodule Cadence.Contacts.ProviderReservations do
   }
 
   alias Cadence.Control.Contacts.Store.ProviderReservationRow
-  alias Cadence.GroundNetworks.{MissionProviders, Validation}
+  alias Cadence.GroundNetworks.MissionProviders
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Persistence.BulkLookup
   alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.RedactedJson
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
 
@@ -1649,7 +1650,7 @@ defmodule Cadence.Contacts.ProviderReservations do
 
   defp delivery_descriptor(%{"delivery_descriptor" => descriptor} = response, reservation)
        when is_map(descriptor) do
-    descriptor = Validation.sanitize(descriptor)
+    descriptor = RedactedJson.sanitize(descriptor)
 
     with {:ok, %Transport{} = transport} <-
            TransportStore.fetch_transport_version(

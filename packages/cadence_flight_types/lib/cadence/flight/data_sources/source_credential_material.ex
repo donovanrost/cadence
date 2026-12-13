@@ -1,4 +1,4 @@
-defmodule Cadence.DataSources.SourceCredentialMaterial do
+defmodule Cadence.Flight.DataSources.SourceCredentialMaterial do
   @moduledoc """
   Ephemeral credential material resolved for a data source.
 
@@ -7,7 +7,7 @@ defmodule Cadence.DataSources.SourceCredentialMaterial do
   operator-visible assigns.
   """
 
-  alias Cadence.DataSources.{DataSource, ResolvedSourceCredential}
+  alias Cadence.Flight.DataSources.{DataSource, ResolvedSourceCredential}
 
   @type t :: %__MODULE__{
           credential: ResolvedSourceCredential.t(),

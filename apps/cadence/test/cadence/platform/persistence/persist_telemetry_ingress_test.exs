@@ -4,7 +4,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressTest do
   alias Cadence.Runtime.Persistence, as: RuntimePersistence
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressArchive.Postgres.RawEvidenceRow
   alias Cadence.Platform.EventBus
   alias Cadence.Protocol.RecordArchive.Postgres.PacketRecordRow

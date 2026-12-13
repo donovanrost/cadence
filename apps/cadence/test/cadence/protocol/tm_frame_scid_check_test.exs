@@ -2,7 +2,7 @@ defmodule Cadence.Protocol.TMFrameScidCheckTest do
   @moduledoc "The frame-SCID cross-check in TM ingress (DECISIONS #102)."
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Protocol.TMFrameIngress
 
   test "a frame of the pass's SCID decodes as before; the tally counts it" do

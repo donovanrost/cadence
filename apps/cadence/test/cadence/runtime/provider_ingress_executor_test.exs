@@ -1,7 +1,7 @@
 defmodule Cadence.Runtime.ProviderIngressExecutorTest do
   use Cadence.UnitCase, async: true
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.Observability.AsyncContext
   alias Cadence.Runtime.{IngressPersistenceProjector, ProviderIngressExecutor}
   alias Cadence.TestSupport.TelemetryPersistencePolicies

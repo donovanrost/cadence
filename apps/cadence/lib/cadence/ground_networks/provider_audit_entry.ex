@@ -2,8 +2,9 @@ defmodule Cadence.GroundNetworks.ProviderAuditEntry do
   @moduledoc "Append-only record of a provider interaction or Cadence decision."
 
   alias Cadence.Boundary.Ids
-  alias Cadence.GroundNetworks.{ProviderAuditReferences, Validation}
+  alias Cadence.GroundNetworks.ProviderAuditReferences
   alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.RedactedJson
 
   @type t :: %__MODULE__{
           provider_audit_entry_id: binary(),
@@ -109,7 +110,7 @@ defmodule Cadence.GroundNetworks.ProviderAuditEntry do
           reference when is_map(reference) ->
             reference
             |> JsonDocument.encode()
-            |> Validation.sanitize()
+            |> RedactedJson.sanitize()
 
           _other ->
             raise ArgumentError, "evidence_references must contain maps"
@@ -122,7 +123,7 @@ defmodule Cadence.GroundNetworks.ProviderAuditEntry do
 
   defp document(attrs, key) do
     case value(attrs, key, %{}) do
-      document when is_map(document) -> Validation.sanitize(document)
+      document when is_map(document) -> RedactedJson.sanitize(document)
       _other -> raise ArgumentError, "#{key} must be a map"
     end
   end

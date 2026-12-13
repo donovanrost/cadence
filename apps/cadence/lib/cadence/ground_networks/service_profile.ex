@@ -1,7 +1,8 @@
 defmodule Cadence.GroundNetworks.ServiceProfile do
   @moduledoc "Validated provider-owned service profile."
 
-  alias Cadence.GroundNetworks.Validation
+  alias Cadence.Flight.GroundNetworks.Validation
+  alias Cadence.Platform.RedactedJson
 
   @directions %{"downlink" => :downlink, "uplink" => :uplink, "bidirectional" => :bidirectional}
   @states %{"active" => :active, "inactive" => :inactive}
@@ -36,7 +37,7 @@ defmodule Cadence.GroundNetworks.ServiceProfile do
 
   @spec from_external(map()) :: {:ok, t()} | {:error, term()}
   def from_external(profile) when is_map(profile) do
-    profile = Validation.sanitize(profile)
+    profile = RedactedJson.sanitize(profile)
 
     with {:ok, id} <- Validation.required_string(profile, "id"),
          {:ok, version} <- Validation.positive_integer(profile, "version"),

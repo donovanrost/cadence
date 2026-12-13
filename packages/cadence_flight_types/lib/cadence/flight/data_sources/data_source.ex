@@ -1,4 +1,4 @@
-defmodule Cadence.DataSources.DataSource do
+defmodule Cadence.Flight.DataSources.DataSource do
   @moduledoc """
   Registered physical source available to source adapters.
 

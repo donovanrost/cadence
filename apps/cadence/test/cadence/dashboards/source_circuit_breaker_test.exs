@@ -3,7 +3,7 @@ defmodule Cadence.Dashboards.SourceCircuitBreakerTest do
 
   alias Cadence.Dashboards.{PlannedSourceRequest, ResolvedSourceBinding, SourceCircuitBreaker}
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   test "keys include tenant mission logical source data source realm and dataset" do
     request = source_request(realm: :rehearsal)

@@ -10,7 +10,7 @@ defmodule Cadence.Protocol.RecordArchive do
 
   alias Ecto.Multi
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.Persistence.OrganizationScope
   alias Cadence.Protocol.{PacketRecord, ProtocolAnomaly, TransferFrameRecord}
   alias Cadence.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow

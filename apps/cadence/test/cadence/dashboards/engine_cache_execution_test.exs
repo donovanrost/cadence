@@ -9,7 +9,7 @@ defmodule Cadence.Dashboards.EngineCacheExecutionTest do
 
   alias Cadence.Management.DataSources
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   test "source result cache opt-in reuses cached adapter results" do
     cache = start_supervised!({RuntimeCache, name: nil})

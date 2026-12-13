@@ -7,7 +7,7 @@ defmodule Cadence.Dashboards.Sources.OperationalObservablesReplayFixtures do
 
   alias Cadence.Dashboards.{Field, Frame, PlannedSourceRequest, ResolvedSourceBinding}
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Dashboards.Sources.OperationalObservables
   alias Cadence.Platform.OperationalEvents

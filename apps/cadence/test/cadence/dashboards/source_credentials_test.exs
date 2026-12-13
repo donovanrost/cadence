@@ -3,10 +3,11 @@ defmodule Cadence.Dashboards.SourceCredentialsTest do
 
   alias Cadence.Management.DataSources.Credentials, as: SourceCredentials
 
-  alias Cadence.DataSources.{
+  alias Cadence.DataSources.SourceCredentialEvent
+
+  alias Cadence.Flight.DataSources.{
     DataSource,
     ResolvedSourceCredential,
-    SourceCredentialEvent,
     SourceCredentialMaterial,
     SourceCredentialReference
   }

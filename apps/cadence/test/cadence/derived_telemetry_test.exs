@@ -8,7 +8,7 @@ defmodule Cadence.DerivedTelemetryTest do
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet}
   alias Cadence.DerivedTelemetry.Definition
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Telemetry.PacketDefinition
 
   test "evaluates chained governed derived telemetry definitions in topological order" do

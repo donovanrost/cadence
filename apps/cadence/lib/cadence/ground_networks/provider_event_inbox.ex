@@ -9,6 +9,8 @@ defmodule Cadence.GroundNetworks.ProviderEventInbox do
 
   alias Cadence.Platform.Auth.{Policy, Scope}
 
+  alias Cadence.Platform.RedactedJson
+
   alias Cadence.GroundNetworks.{
     ProviderAudit,
     ProviderAuditEntry,
@@ -16,8 +18,7 @@ defmodule Cadence.GroundNetworks.ProviderEventInbox do
     ProviderEventCursor,
     ProviderEventCursors,
     ProviderEventInboxEntry,
-    ProviderEvidenceStore,
-    Validation
+    ProviderEvidenceStore
   }
 
   alias Cadence.GroundNetworks.ProviderEventInbox.InboxRow, as: ProviderEventInboxRow
@@ -262,7 +263,7 @@ defmodule Cadence.GroundNetworks.ProviderEventInbox do
   end
 
   defp prepare_delivery(scope, delivery, opts) do
-    sanitized = delivery |> external_document() |> Validation.sanitize()
+    sanitized = delivery |> external_document() |> RedactedJson.sanitize()
     canonical = ProviderEvidenceStore.canonical_document(sanitized)
     content_sha256 = sha256(canonical)
     payload_document = bounded_payload(sanitized, canonical, content_sha256)
@@ -691,7 +692,7 @@ defmodule Cadence.GroundNetworks.ProviderEventInbox do
 
   defp sanitize_reason(reason) do
     case JsonDocument.encode(reason) do
-      document when is_map(document) -> Validation.sanitize(document)
+      document when is_map(document) -> RedactedJson.sanitize(document)
       value -> value
     end
   end

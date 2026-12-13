@@ -7,7 +7,7 @@ defmodule Cadence.Dashboards.DataSourcesCachePolicyRuntimeTest do
   alias Cadence.Management.DataSources
 
   alias Cadence.Catalog.Contracts.OperationalEvents, as: CatalogEvents
-  alias Cadence.DataSources.DataBinding
+  alias Cadence.Flight.DataSources.DataBinding
   alias Cadence.Platform.OperationalEvents
   alias Cadence.Platform.OperationalEvents.Contracts.Event
 

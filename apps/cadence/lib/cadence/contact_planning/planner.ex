@@ -15,9 +15,10 @@ defmodule Cadence.ContactPlanning.Planner do
   }
 
   alias Cadence.Contacts.ProviderScheduling
-  alias Cadence.GroundNetworks.{ProviderError, Validation}
+  alias Cadence.GroundNetworks.ProviderError
   alias Cadence.Management.Contacts.PlanningResults
   alias Cadence.Platform.Persistence.JsonDocument
+  alias Cadence.Platform.RedactedJson
 
   @route_binding_fields [
     :route_key,
@@ -327,7 +328,7 @@ defmodule Cadence.ContactPlanning.Planner do
       readiness:
         response
         |> Map.get(:provider_evidence, Map.get(response, "provider_evidence", %{}))
-        |> Validation.sanitize(),
+        |> RedactedJson.sanitize(),
       error: %{}
     }
   end
@@ -431,7 +432,7 @@ defmodule Cadence.ContactPlanning.Planner do
     findings
     |> Enum.with_index()
     |> Enum.map(fn {finding, index} ->
-      readiness = Validation.sanitize(finding)
+      readiness = RedactedJson.sanitize(finding)
       route_key = "readiness:#{readiness["code"]}:#{readiness["resource_id"]}:#{index}"
       content = %{"outcome" => "not_ready", "readiness" => readiness}
 
@@ -555,7 +556,7 @@ defmodule Cadence.ContactPlanning.Planner do
   defp normalized_opportunities(opportunities, route_document, sanitized?) do
     result =
       Enum.reduce_while(opportunities, %{}, fn opportunity, seen ->
-        opportunity = if sanitized?, do: opportunity, else: Validation.sanitize(opportunity)
+        opportunity = if sanitized?, do: opportunity, else: RedactedJson.sanitize(opportunity)
         id = opportunity["id"]
         hash = ContentHash.sha256_json(%{"route" => route_document, "opportunity" => opportunity})
 
@@ -594,12 +595,12 @@ defmodule Cadence.ContactPlanning.Planner do
     |> Enum.reject(&is_nil/1)
     |> Enum.uniq()
     |> then(&%{"orbit_readiness" => &1})
-    |> Validation.sanitize()
+    |> RedactedJson.sanitize()
   end
 
   defp merge_readiness(provider_evidence, opportunity_evidence) do
     provider_evidence
-    |> Validation.sanitize()
+    |> RedactedJson.sanitize()
     |> Map.merge(opportunity_evidence, fn _key, provider_value, opportunity_value ->
       if provider_value in [nil, %{}, []], do: opportunity_value, else: provider_value
     end)
@@ -653,7 +654,7 @@ defmodule Cadence.ContactPlanning.Planner do
     error.evidence
     |> get_in(["error", "evidence"])
     |> case do
-      evidence when is_map(evidence) -> Validation.sanitize(evidence)
+      evidence when is_map(evidence) -> RedactedJson.sanitize(evidence)
       _other -> %{}
     end
   end
@@ -666,7 +667,7 @@ defmodule Cadence.ContactPlanning.Planner do
       "category" => to_string(error.category)
     }
 
-    case Validation.sanitize(error.evidence) do
+    case RedactedJson.sanitize(error.evidence) do
       evidence when is_map(evidence) and map_size(evidence) == 0 -> base
       evidence -> Map.put(base, "provider_evidence", evidence)
     end

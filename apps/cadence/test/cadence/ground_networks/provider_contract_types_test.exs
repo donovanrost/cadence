@@ -1,6 +1,8 @@
 defmodule Cadence.GroundNetworks.ProviderContractTypesTest do
   use Cadence.UnitCase, async: true
 
+  alias Cadence.Platform.RedactedJson
+
   alias Cadence.GroundNetworks.{
     DeliveryProfile,
     Opportunity,
@@ -8,8 +10,7 @@ defmodule Cadence.GroundNetworks.ProviderContractTypesTest do
     ProviderContact,
     ProviderError,
     ProviderEvent,
-    ServiceProfile,
-    Validation
+    ServiceProfile
   }
 
   test "capability and profile documents normalize into provider-neutral values" do
@@ -129,7 +130,7 @@ defmodule Cadence.GroundNetworks.ProviderContractTypesTest do
 
   test "external evidence is string-keyed and recursively redacts credentials" do
     sanitized =
-      Validation.sanitize(%{
+      RedactedJson.sanitize(%{
         api_token: "secret",
         nested: [%{password: "secret", credential_ref: "env://PROVIDER_TOKEN"}]
       })

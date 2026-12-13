@@ -1,7 +1,7 @@
 defmodule Cadence.IngressBenchmark.EphemeralIngressArchive do
   @moduledoc false
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressArchive.{Batch, Receipt}
   alias Cadence.Replay.Scope
   alias Ecto.Multi

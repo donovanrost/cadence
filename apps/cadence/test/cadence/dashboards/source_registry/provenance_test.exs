@@ -13,7 +13,7 @@ defmodule Cadence.Dashboards.SourceRegistry.ProvenanceTest do
     SourceResult
   }
 
-  alias Cadence.DataSources.{DataBinding, DataBindingInterval, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataBindingInterval, DataSource}
 
   alias Cadence.Dashboards.SourceRegistry.Provenance
 

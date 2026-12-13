@@ -1,7 +1,7 @@
 defmodule Cadence.Management.DataSources.WritesTest do
   use Cadence.DataCase, async: false
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
   alias Cadence.Management.DataSources
   alias Cadence.Management.DataSources.Writes
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}

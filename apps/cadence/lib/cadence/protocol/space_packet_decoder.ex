@@ -3,7 +3,7 @@ defmodule Cadence.Protocol.SpacePacketDecoder do
   Cadence adapter over the shared CCSDS Space Packet codec.
   """
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressJournal.Identity
   alias Cadence.Protocol.{Origin, PacketRecord}
   alias CCSDS.SpacePacket

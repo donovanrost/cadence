@@ -15,7 +15,7 @@ defmodule Cadence.Runtime.RelayHandoffE2ETest do
   import ExUnit.CaptureLog
 
   alias Cadence.Alarms.{EpisodeEventRow, EpisodeRow}
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Platform.{ReplayId, ScopedReadUpdates}
   alias Cadence.Protocol.Origin
 

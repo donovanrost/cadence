@@ -18,11 +18,8 @@ defmodule Cadence.Contacts.ProviderScheduling do
 
   alias Cadence.Control.Providers, as: ProviderControl
 
-  alias Cadence.GroundNetworks.{
-    Opportunity,
-    ProviderContext,
-    Validation
-  }
+  alias Cadence.GroundNetworks.{Opportunity, ProviderContext}
+  alias Cadence.Platform.RedactedJson
 
   alias Cadence.SourceEndpoints
   alias Cadence.SourceEndpoints.SourceEndpoint
@@ -233,7 +230,7 @@ defmodule Cadence.Contacts.ProviderScheduling do
          provider_evidence:
            response
            |> Map.get(:provider_evidence, Map.get(response, "provider_evidence", %{}))
-           |> Validation.sanitize(),
+           |> RedactedJson.sanitize(),
          opportunities:
            Enum.map(opportunities, fn opportunity ->
              opportunity

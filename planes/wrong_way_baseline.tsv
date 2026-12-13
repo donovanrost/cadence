@@ -389,7 +389,6 @@ D1	direction	Cadence.Telemetry.Storage	Cadence.Projections.DataSources.Watermark
 D1	direction	Cadence.Telemetry.Storage.WatermarkCoalescer	Cadence.Projections.DataSources.Watermarks
 D2	direction	Cadence.ProviderAdapters.InboundSocket.Authorization	Cadence.Comms.ProviderDeliveryListenerRead
 L2b	direction	Cadence.SemanticRuntime	Cadence.SemanticRuntime.PlanIndex
-L2d	direction	Cadence.GroundNetworks.Validation	Cadence.Platform.RedactedJson
 M1	direction	Cadence.MissionModels	Cadence.Reads.MissionModels.ActiveBasis
 M2	direction	Cadence.Applications.SpacecraftConfiguration.Active	Cadence.Reads.MissionModels.ActiveBasis
 M2	direction	Cadence.Applications.SpacecraftConfiguration.TelemetryDecomProjection	Cadence.Reads.MissionModels.ActiveBasis

@@ -7,8 +7,8 @@ defmodule Cadence.Reads.DataSourceDirectory do
   to judge it by (`metadata.expected_interval_seconds`).
   """
 
-  alias Cadence.DataSources.{AdapterRegistry, DataSource, SourceCredentialReference}
   alias Cadence.ExtensionCatalog
+  alias Cadence.Flight.DataSources.{AdapterRegistry, DataSource, SourceCredentialReference}
   alias Cadence.Projections.DataSources.Health
   alias Cadence.Reads.DataSources
 
@@ -114,7 +114,7 @@ defmodule Cadence.Reads.DataSourceDirectory do
   defp logical_source(source, metadata) do
     key =
       metadata["logical_source"] ||
-        case AdapterRegistry.logical_source(source.adapter) do
+        case AdapterRegistry.logical_source(source.adapter, ExtensionCatalog.adapter_policy()) do
           nil -> nil
           logical -> to_string(logical)
         end

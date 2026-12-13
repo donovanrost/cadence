@@ -18,7 +18,7 @@ defmodule Cadence.IngressArchive.FileSystem do
 
   alias Ecto.Multi
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressArchive.{Batch, Receipt, ScopeFilter}
   alias Cadence.IngressArchive.FileSystem.EvidenceEntryRow, as: IngressArchiveEvidenceEntryRow
   alias Cadence.IngressArchive.FileSystem.Writer

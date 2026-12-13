@@ -1,9 +1,9 @@
-defmodule Cadence.DataSources.ResolvedSourceCredential do
+defmodule Cadence.Flight.DataSources.ResolvedSourceCredential do
   @moduledoc """
   Non-secret credential descriptor returned by the source credential resolver.
   """
 
-  alias Cadence.DataSources.{DataSource, SourceCredentialReference}
+  alias Cadence.Flight.DataSources.{DataSource, SourceCredentialReference}
 
   @type t :: %__MODULE__{
           credentials_ref: binary(),

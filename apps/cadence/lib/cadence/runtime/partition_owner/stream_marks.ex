@@ -37,7 +37,7 @@ defmodule Cadence.Runtime.PartitionOwner.StreamMarks do
   offset), so a rewind never starts mid-frame.
   """
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Protocol.TMFrameIngress
   alias Cadence.Runtime.SemanticSnapshotNotifier
 

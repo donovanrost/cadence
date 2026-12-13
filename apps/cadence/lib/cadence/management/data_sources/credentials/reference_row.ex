@@ -7,7 +7,7 @@ defmodule Cadence.Management.DataSources.Credentials.ReferenceRow do
 
   alias Cadence.Boundary.SecretMetadata
 
-  alias Cadence.DataSources.SourceCredentialReference
+  alias Cadence.Flight.DataSources.SourceCredentialReference
   alias Cadence.Platform.Persistence.JsonDocument
 
   @primary_key {:credentials_ref, :string, autogenerate: false}

@@ -8,7 +8,7 @@ defmodule Cadence.Protocol.RecordArchive.Postgres do
 
   alias Ecto.Multi
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressArchive
 
   alias Cadence.Protocol.RecordArchive.Postgres.{

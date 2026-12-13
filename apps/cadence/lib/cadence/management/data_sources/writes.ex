@@ -11,8 +11,8 @@ defmodule Cadence.Management.DataSources.Writes do
 
   alias Cadence.Control.DataSources, as: DataSourceControl
   alias Cadence.Control.ManagedResources
-  alias Cadence.DataSources.{AdapterRegistry, DataBinding, DataSource}
   alias Cadence.ExtensionCatalog
+  alias Cadence.Flight.DataSources.{AdapterRegistry, DataBinding, DataSource}
   alias Cadence.Management.DataSources
   alias Cadence.Management.DataSources.PlatformBindings
   alias Cadence.Platform.Auth.{Policy, Scope}
@@ -787,7 +787,8 @@ defmodule Cadence.Management.DataSources.Writes do
 
   defp compatible_source?(%DataSource{} = source, %DataBinding{} = binding) do
     if DataSource.active?(source) and
-         AdapterRegistry.logical_source(source.adapter) == binding.logical_source do
+         AdapterRegistry.logical_source(source.adapter, ExtensionCatalog.adapter_policy()) ==
+           binding.logical_source do
       :ok
     else
       {:error, :incompatible_data_source}

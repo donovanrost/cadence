@@ -16,7 +16,7 @@ defmodule Cadence.DataSources.ProbeScheduler do
   alias Cadence.Projections.DataSources.Health, as: SourceHealth
 
   alias Cadence.Control.DataSources, as: DataSourceControl
-  alias Cadence.DataSources.DataSource
+  alias Cadence.Flight.DataSources.DataSource
   alias Cadence.Reads.DataSources
 
   @default_interval_ms 60_000

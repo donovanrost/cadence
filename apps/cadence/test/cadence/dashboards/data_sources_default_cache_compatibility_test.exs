@@ -6,7 +6,7 @@ defmodule Cadence.Dashboards.DataSourcesDefaultCacheCompatibilityTest do
   alias Cadence.Dashboards.{DataSourceRegistry, RuntimeCache}
   alias Cadence.Management.DataSources
 
-  alias Cadence.DataSources.DataBinding
+  alias Cadence.Flight.DataSources.DataBinding
 
   setup do
     persist_mission_scope("org-dash-source", "mission-dash-source")

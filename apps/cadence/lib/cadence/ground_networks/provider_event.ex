@@ -1,7 +1,8 @@
 defmodule Cadence.GroundNetworks.ProviderEvent do
   @moduledoc "Validated advisory provider event at the adapter boundary."
 
-  alias Cadence.GroundNetworks.Validation
+  alias Cadence.Flight.GroundNetworks.Validation
+  alias Cadence.Platform.RedactedJson
 
   @data_byte_limit 65_536
 
@@ -39,7 +40,7 @@ defmodule Cadence.GroundNetworks.ProviderEvent do
 
   @spec from_external(map()) :: {:ok, t()} | {:error, term()}
   def from_external(event) when is_map(event) do
-    event = Validation.sanitize(event)
+    event = RedactedJson.sanitize(event)
 
     with {:ok, id} <- Validation.required_string(event, "id"),
          {:ok, schema_version} <- Validation.required_string(event, "schema_version"),

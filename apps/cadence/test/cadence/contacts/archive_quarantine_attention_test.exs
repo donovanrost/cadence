@@ -9,7 +9,7 @@ defmodule Cadence.Contacts.ArchiveQuarantineAttentionTest do
   alias Cadence.Contacts
   alias Cadence.Contacts.ArchiveQuarantineAttention, as: Attention
   alias Cadence.Contacts.RealizedContact
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Protocol.{RecordArchive, TransferFrameRecord}
   alias Cadence.Protocol.RecordArchive.FileSystem
   alias Cadence.Protocol.RecordArchive.FileSystem.IdentityRow

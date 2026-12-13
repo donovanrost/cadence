@@ -10,7 +10,7 @@ defmodule Cadence.ProviderAdapters.TCPSocketPeersTest do
   import ExUnit.CaptureLog
   import Cadence.DataCase, only: [persist_mission_scope: 2]
 
-  alias Cadence.Comms.PeerAddresses
+  alias Cadence.Flight.Comms.PeerAddresses
   alias Cadence.ProviderAdapters.TCPSocket
 
   alias Cadence.Runtime.{

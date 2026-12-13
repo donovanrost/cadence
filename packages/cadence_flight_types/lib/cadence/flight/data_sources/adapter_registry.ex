@@ -1,14 +1,16 @@
-defmodule Cadence.DataSources.AdapterRegistry do
+defmodule Cadence.Flight.DataSources.AdapterRegistry do
   @moduledoc """
   Configured mapping from durable source adapter identifiers to provider modules.
 
   Management records persist stable logical identifiers; executable modules are
   selected only when a read or probe is performed.
+
+  Every lookup takes the `t:policy/0` it resolves against. The package holds no
+  configuration: the composition root builds the deployment's policy from
+  application config (`Cadence.ExtensionCatalog.adapter_policy/0`) and callers pass it in.
   """
 
-  alias Cadence.DataSources.{AdapterDefinition, DataSource}
-
-  @configured_adapters Application.compile_env(:cadence, :data_source_adapters, [])
+  alias Cadence.Flight.DataSources.{AdapterDefinition, DataSource}
 
   @type definition_fetch_error ::
           :unknown_source_adapter
@@ -19,9 +21,6 @@ defmodule Cadence.DataSources.AdapterRegistry do
           required(:definitions) => [AdapterDefinition.t()],
           required(:by_logical_source) => %{optional(atom()) => AdapterDefinition.t()}
         }
-
-  @spec list_definitions() :: [AdapterDefinition.t()]
-  def list_definitions, do: list_definitions(default_policy())
 
   @spec list_definitions(policy()) :: [AdapterDefinition.t()]
   def list_definitions(%{definitions: definitions}), do: definitions
@@ -35,18 +34,6 @@ defmodule Cadence.DataSources.AdapterRegistry do
       definitions: definitions,
       by_logical_source: Map.new(definitions, &{&1.logical_source, &1})
     }
-  end
-
-  @doc false
-  @spec default_policy() :: policy()
-  def default_policy, do: policy(@configured_adapters)
-
-  @spec fetch_definition(atom(), pos_integer() | :latest | nil) ::
-          {:ok, AdapterDefinition.t()} | {:error, definition_fetch_error()}
-  def fetch_definition(logical_source, version \\ :latest)
-
-  def fetch_definition(logical_source, version) do
-    fetch_definition(logical_source, version, default_policy())
   end
 
   @spec fetch_definition(atom(), pos_integer() | :latest | nil, policy()) ::
@@ -74,16 +61,10 @@ defmodule Cadence.DataSources.AdapterRegistry do
 
   def fetch_definition(_logical_source, _version, _policy), do: {:error, :unknown_source_adapter}
 
-  @spec logical_sources() :: [atom()]
-  def logical_sources, do: logical_sources(default_policy())
-
   @spec logical_sources(policy()) :: [atom()]
   def logical_sources(%{by_logical_source: definitions}) do
     definitions |> Map.keys() |> Enum.sort()
   end
-
-  @spec fetch(atom()) :: {:ok, module()} | :error
-  def fetch(logical_source), do: fetch(logical_source, default_policy())
 
   @spec fetch(atom(), policy()) :: {:ok, module()} | :error
   def fetch(logical_source, policy) do
@@ -92,9 +73,6 @@ defmodule Cadence.DataSources.AdapterRegistry do
       {:error, _reason} -> :error
     end
   end
-
-  @spec logical_source(atom() | nil) :: atom() | nil
-  def logical_source(adapter), do: logical_source(adapter, default_policy())
 
   @spec logical_source(atom() | nil, policy()) :: atom() | nil
   def logical_source(adapter, policy)
@@ -110,22 +88,12 @@ defmodule Cadence.DataSources.AdapterRegistry do
 
   def logical_source(_adapter, _policy), do: nil
 
-  @spec resolve(atom() | nil, atom() | nil) :: {:ok, module()} | :error
-  def resolve(adapter, logical_source \\ nil)
-
-  def resolve(adapter, logical_source) do
-    resolve(adapter, logical_source, default_policy())
-  end
-
   @spec resolve(atom() | nil, atom() | nil, policy()) :: {:ok, module()} | :error
   def resolve(adapter, _logical_source, policy)
       when is_atom(adapter) and not is_nil(adapter) and is_map(policy),
       do: fetch(adapter, policy) |> resolve_configured_or_module(adapter)
 
   def resolve(_adapter, _logical_source, _policy), do: :error
-
-  @spec resolve_probe(atom() | nil) :: {:ok, module()} | :error
-  def resolve_probe(adapter), do: resolve_probe(adapter, default_policy())
 
   @spec resolve_probe(atom() | nil, policy()) :: {:ok, module()} | :error
   def resolve_probe(adapter, policy)
@@ -140,11 +108,6 @@ defmodule Cadence.DataSources.AdapterRegistry do
   end
 
   def resolve_probe(_adapter, _policy), do: :error
-
-  @spec materialize(DataSource.t(), atom() | nil) :: DataSource.t()
-  def materialize(%DataSource{} = source, logical_source) do
-    materialize(source, logical_source, default_policy())
-  end
 
   @spec materialize(DataSource.t(), atom() | nil, policy()) :: DataSource.t()
   def materialize(%DataSource{} = source, logical_source, policy) do

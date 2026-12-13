@@ -2,7 +2,7 @@ defmodule Cadence.Protocol.RecordArchive.WriterTest do
   use Cadence.ProcessDataCase, async: false
   @moduletag :tmp_dir
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
 
   alias Cadence.Platform.Repo
   alias Cadence.Protocol.{PacketRecord, RecordArchive}

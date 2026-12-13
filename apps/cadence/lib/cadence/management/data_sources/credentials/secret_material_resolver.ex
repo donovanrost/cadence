@@ -1,7 +1,7 @@
 defmodule Cadence.Management.DataSources.Credentials.SecretMaterialResolver do
   @moduledoc "Compatibility resolver backed by the shared secret subsystem."
 
-  alias Cadence.DataSources.ResolvedSourceCredential
+  alias Cadence.Flight.DataSources.ResolvedSourceCredential
   alias Cadence.Platform.Secrets.{MaterialPolicy, Resolver}
   alias Cadence.Platform.Secrets.ResolverConfiguration
 

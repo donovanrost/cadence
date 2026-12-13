@@ -145,3 +145,19 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 
 ## DEC-EV-3: Housekeeping and retention classes are declared by the owners (EV)
 - `Reads.MissionEvents.housekeeping_kind_patterns/0` owns what the timeline calls housekeeping; the store takes `exclude_kinds_like:`. Retention classes come from the vocabularies, walked in the order the config lists them (the order the sweeper's cursor used before).
+
+## DEC-L2d-1: The adapter policy is built in ExtensionCatalog and always passed in (L2d)
+- Context: `AdapterRegistry` read `Application.compile_env(:cadence, :data_source_adapters)` and had a policy-less arity for each function; a package cannot read the app's config.
+- Choice: `Cadence.ExtensionCatalog.adapter_policy/0` builds the policy (`AdapterRegistry.policy/1`) from the config. The registry has only policy-taking arities; `default_policy/0` and the policy-less arities are deleted. Every caller passes `ExtensionCatalog.adapter_policy()` (the `:data_source_adapter_policy` option still overrides it where one existed).
+- Consequence: management, reads and dashboards now call the composition module for the policy. The architecture check accepts it (0 new edges); a later node may pass the policy down from control instead.
+
+## DEC-L2d-2: `Validation.sanitize/1` is gone; callers use `Platform.RedactedJson` (L2d)
+- `RedactedJson` stays in Platform (`Cadence.Platform.RedactedJson`); control, management and contacts code call it directly. The test of the sanitizer keeps its assertions and calls `RedactedJson.sanitize/1`.
+
+## DEC-L2d-3: EffectiveInterval stays in Platform for now (L2d)
+- Context: DEC-ORCH-7.5. After EV, no Platform module uses `Platform.OperationalEvents.Contracts.EffectiveInterval`; its only users are `Reads.OperationalIntervals.*` and the Dashboards source-registry modules (B0 homes: reads/data).
+- Choice: not moved into `cadence_flight_types`. It is one layer's read model today (reads, plus dashboards that B0 re-homes), not a type two layers share; B0 should rename it into `Reads.OperationalIntervals` (or the dashboards feature) rather than make it a library type.
+
+## DEC-ORCH-9: EffectiveInterval goes to B0 (orchestrator, 2026-12-13)
+- L2d found it is one layer's read model (Reads.OperationalIntervals and the dashboards source registry), not a shared value type. B0 re-homes it from `Platform.OperationalEvents.Contracts` into Reads or the dashboards feature.
+- Planes calling `ExtensionCatalog.adapter_policy()` directly (DEC-L2d-1) is accepted for now. Z1 reviews composition references from planes.

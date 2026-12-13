@@ -8,7 +8,7 @@ defmodule Cadence.Dashboards.SourceWatermarksTest do
 
   alias Cadence.DataSources.SourceWatermark
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Telemetry.Sample
 

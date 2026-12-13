@@ -3,7 +3,7 @@ defmodule Cadence.Protocol.TMFrameIngressTest do
 
   import ExUnit.CaptureLog
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Protocol.TMFrameIngress
 
   setup do

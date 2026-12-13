@@ -6,7 +6,7 @@ defmodule Cadence.IngressArchive.Batch do
   effect after a crash addresses the same archive object and index entries.
   """
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressJournal.Identity
 
   @enforce_keys [

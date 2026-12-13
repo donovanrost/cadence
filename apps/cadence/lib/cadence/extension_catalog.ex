@@ -16,9 +16,9 @@ defmodule Cadence.ExtensionCatalog do
 
   alias Cadence.Dashboards.{WidgetRegistry, WidgetType}
 
-  alias Cadence.DataSources.AdapterRegistry
+  alias Cadence.Flight.DataSources.AdapterRegistry
 
-  alias Cadence.DataSources.AdapterDefinition
+  alias Cadence.Flight.DataSources.AdapterDefinition
 
   alias Cadence.Extensions.{
     ApplicationContribution,
@@ -352,12 +352,19 @@ defmodule Cadence.ExtensionCatalog do
   def fetch_widget_type(_widget_type_id, _version),
     do: {:error, :unknown_widget_type_contribution}
 
+  @configured_adapters Application.compile_env(:cadence, :data_source_adapters, [])
+
+  @doc "The deployment's source-adapter policy, built from the `:data_source_adapters` config."
+  @spec adapter_policy() :: AdapterRegistry.policy()
+  def adapter_policy, do: AdapterRegistry.policy(@configured_adapters)
+
   @spec source_adapters() :: [AdapterDefinition.t()]
   def source_adapters do
     Enum.flat_map(source_adapter_contributions(), fn contribution ->
       case AdapterRegistry.fetch_definition(
              contribution.logical_source,
-             contribution.source_adapter_version
+             contribution.source_adapter_version,
+             adapter_policy()
            ) do
         {:ok, definition} -> [definition]
         _invalid_or_unsupported -> []
@@ -373,7 +380,8 @@ defmodule Cadence.ExtensionCatalog do
     with {:ok, contribution} <- fetch_source_adapter_contribution(logical_source, version) do
       AdapterRegistry.fetch_definition(
         contribution.logical_source,
-        contribution.source_adapter_version
+        contribution.source_adapter_version,
+        adapter_policy()
       )
     end
   end
@@ -706,7 +714,8 @@ defmodule Cadence.ExtensionCatalog do
     with {:ok, %AdapterDefinition{} = definition} <-
            AdapterRegistry.fetch_definition(
              contribution.logical_source,
-             contribution.source_adapter_version
+             contribution.source_adapter_version,
+             adapter_policy()
            ),
          :ok <- AdapterDefinition.validate(definition),
          true <- definition.logical_source == contribution.logical_source,

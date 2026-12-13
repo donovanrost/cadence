@@ -1,7 +1,8 @@
-defmodule Cadence.GroundNetworks.Validation do
-  @moduledoc false
-
-  alias Cadence.Platform.RedactedJson
+defmodule Cadence.Flight.GroundNetworks.Validation do
+  @moduledoc """
+  Field readers for provider documents: each returns `{:ok, value}` or a
+  `:malformed_provider_response` error naming the offending field.
+  """
 
   @spec required_string(map(), binary()) :: {:ok, binary()} | {:error, term()}
   def required_string(map, key) do
@@ -90,8 +91,4 @@ defmodule Cadence.GroundNetworks.Validation do
 
   @spec malformed(binary() | atom()) :: {:error, {:malformed_provider_response, term()}}
   def malformed(field), do: {:error, {:malformed_provider_response, field}}
-
-  @doc "Converts external evidence to JSON-safe values and redacts credential material."
-  @spec sanitize(term()) :: map()
-  defdelegate sanitize(value), to: RedactedJson
 end

@@ -17,7 +17,7 @@ defmodule Cadence.Telemetry.Profiler do
   use GenServer
 
   alias Cadence.ApplicationDispatch.DispatchDecision
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressArchive
   alias Cadence.Protocol.RecordArchive
 

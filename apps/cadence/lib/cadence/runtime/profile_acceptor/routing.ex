@@ -3,7 +3,7 @@ defmodule Cadence.Runtime.ProfileAcceptor.Routing do
 
   import Bitwise
 
-  alias Cadence.Comms.{ListenEndpoint, PeerAddresses}
+  alias Cadence.Flight.Comms.{ListenEndpoint, PeerAddresses}
   alias Cadence.ProviderAdapters.InboundSocket
   alias Cadence.ProviderAdapters.InboundSocket.Authorization
 

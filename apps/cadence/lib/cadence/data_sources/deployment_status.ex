@@ -7,7 +7,7 @@ defmodule Cadence.DataSources.DeploymentStatus do
   before a `DataSource` can be registered.
   """
 
-  alias Cadence.DataSources.DataSource
+  alias Cadence.Flight.DataSources.DataSource
   alias Cadence.Platform.Jobs.Job
 
   @type status :: :planned | :queued | :provisioning | :ready | :failed | :external | :unknown

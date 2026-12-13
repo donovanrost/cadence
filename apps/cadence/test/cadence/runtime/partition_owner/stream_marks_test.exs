@@ -6,7 +6,7 @@ defmodule Cadence.Runtime.PartitionOwner.StreamMarksTest do
   """
   use ExUnit.Case, async: true
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Runtime.PartitionOwner.StreamMarks
 
   defp evidence(start, finish, stream \\ "stream-1") do

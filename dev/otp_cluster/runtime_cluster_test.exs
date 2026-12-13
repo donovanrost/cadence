@@ -1,6 +1,6 @@
 defmodule Cadence.RuntimeClusterTest do
   use ExUnit.Case, async: false
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.OTPClusterSpike.Cluster
   alias Cadence.OTPClusterSpike.Runtime, as: Fixture
 

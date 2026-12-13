@@ -10,7 +10,6 @@ defmodule Cadence.Comms.TransportStore do
   alias Cadence.Comms.{
     ListenClaims,
     ListenerChoice,
-    PeerAddresses,
     ProviderDeliveryListenerRead,
     ProviderTransportBasis,
     RoutingRuleStore,
@@ -18,6 +17,8 @@ defmodule Cadence.Comms.TransportStore do
     TransportKind,
     TransportRow
   }
+
+  alias Cadence.Flight.Comms.PeerAddresses
 
   alias Cadence.Comms.TransportKinds.TCPSocket
   alias Cadence.Contacts.ProfileStore

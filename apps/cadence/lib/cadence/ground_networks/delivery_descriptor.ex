@@ -1,7 +1,8 @@
 defmodule Cadence.GroundNetworks.DeliveryDescriptor do
   @moduledoc "Validated contact-scoped delivery descriptor."
 
-  alias Cadence.GroundNetworks.Validation
+  alias Cadence.Flight.GroundNetworks.Validation
+  alias Cadence.Platform.RedactedJson
 
   @statuses %{
     "pending" => :pending,
@@ -48,7 +49,7 @@ defmodule Cadence.GroundNetworks.DeliveryDescriptor do
 
   @spec from_external(map()) :: {:ok, t()} | {:error, term()}
   def from_external(descriptor) when is_map(descriptor) do
-    descriptor = Validation.sanitize(descriptor)
+    descriptor = RedactedJson.sanitize(descriptor)
 
     with {:ok, status} <- Validation.member(descriptor, "status", @statuses),
          {:ok, direction} <- Validation.member(descriptor, "direction", @directions),

@@ -12,7 +12,7 @@ defmodule Cadence.Reads.MissionEventsRuntimeTest do
   }
 
   alias Cadence.Contacts.{Path, ScheduledContact}
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Limits.Definition, as: LimitDefinition
   alias Cadence.Platform.Jobs
   alias Cadence.Platform.Repo

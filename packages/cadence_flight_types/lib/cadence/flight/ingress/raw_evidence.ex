@@ -1,4 +1,4 @@
-defmodule Cadence.Ingress.RawEvidence do
+defmodule Cadence.Flight.Ingress.RawEvidence do
   @moduledoc """
   Immutable ingress evidence captured before interpretation.
 

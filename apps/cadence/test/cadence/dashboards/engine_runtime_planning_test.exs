@@ -15,7 +15,7 @@ defmodule Cadence.Dashboards.EngineRuntimePlanningTest do
 
   alias Cadence.Management.DataSources
 
-  alias Cadence.DataSources.DataBinding
+  alias Cadence.Flight.DataSources.DataBinding
 
   alias Cadence.Telemetry.Sample
 

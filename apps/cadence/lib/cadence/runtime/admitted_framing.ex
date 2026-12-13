@@ -9,7 +9,7 @@ defmodule Cadence.Runtime.AdmittedFraming do
   `TMFrameIngress.frame_codec_opts/1`.
   """
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
 
   @keys [
     {"frame_size", :frame_size},

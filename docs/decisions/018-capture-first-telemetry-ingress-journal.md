@@ -103,7 +103,7 @@ The current TCP path:
 1. receives passive TCP data;
 2. concatenates it with an in-memory receive remainder;
 3. splits the stream into configured fixed-size messages;
-4. creates one `Cadence.Ingress.RawEvidence` value per message;
+4. creates one `Cadence.Flight.Ingress.RawEvidence` value per message;
 5. enqueues those values into a path-local
    `Cadence.Runtime.ProviderIngressExecutor`;
 6. performs ordered runtime decoding and semantic work; and

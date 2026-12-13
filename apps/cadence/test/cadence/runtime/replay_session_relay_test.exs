@@ -8,7 +8,7 @@ defmodule Cadence.Runtime.ReplaySessionRelayTest do
   """
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.RelayMissionFixture, as: Mission
 
   alias Cadence.Runtime.{

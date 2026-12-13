@@ -9,7 +9,7 @@ defmodule Cadence.Dashboards.Sources.EventsNeverStartedTest do
   alias Cadence.Contacts.{RealizedContact, ScheduledContact}
   alias Cadence.Dashboards.{PlannedSourceRequest, ResolvedSourceBinding, SourceResult}
   alias Cadence.Dashboards.Sources.Events
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   @aos ~U[2026-06-17 12:01:00Z]
   @los ~U[2026-06-17 12:09:00Z]

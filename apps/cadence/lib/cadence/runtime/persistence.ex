@@ -7,7 +7,7 @@ defmodule Cadence.Runtime.Persistence do
   alias Ecto.Multi
 
   alias Cadence.Contacts.{CombinedDownlinkRecord, DownlinkDiagnostic, DownlinkObservation}
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressArchive
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.EventBus

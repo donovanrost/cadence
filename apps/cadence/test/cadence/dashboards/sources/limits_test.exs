@@ -14,7 +14,7 @@ defmodule Cadence.Dashboards.Sources.LimitsTest do
 
   alias Cadence.DataSources.SourceWatermark
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Dashboards.Sources.Limits
   alias Cadence.Limits.{DefinitionInterval, Event}

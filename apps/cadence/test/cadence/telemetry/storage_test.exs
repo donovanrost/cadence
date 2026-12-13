@@ -19,7 +19,7 @@ defmodule Cadence.Telemetry.StorageTest do
 
   alias Cadence.DataSources.SourceWatermark
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Telemetry.CurrentValueStore
   alias Cadence.Telemetry.Sample
@@ -67,7 +67,10 @@ defmodule Cadence.Telemetry.StorageTest do
         %{
           telemetry_samples: [sample(id, "mission-storage", "HK.#{id}", 42)],
           raw_evidence:
-            struct!(Cadence.Ingress.RawEvidence, source_endpoint_ref: source, receipt_time: at)
+            struct!(Cadence.Flight.Ingress.RawEvidence,
+              source_endpoint_ref: source,
+              receipt_time: at
+            )
         }
       end
 

@@ -17,7 +17,7 @@ defmodule Cadence.Dashboards.SourceExecutionSemanticsTest do
 
   alias Cadence.Management.DataSources
 
-  alias Cadence.DataSources.{DataBinding, DataSource}
+  alias Cadence.Flight.DataSources.{DataBinding, DataSource}
 
   alias Cadence.Limits.Event
   alias Cadence.Telemetry.Sample

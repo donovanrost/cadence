@@ -6,7 +6,7 @@ defmodule Cadence.IngressArchive.FileSystem.Writer do
 
   require Logger
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.IngressArchive.FileSystem
   alias Cadence.Platform.Persistence.OrganizationScope
   alias Cadence.Platform.SegmentArchive.{FlushTimer, Metrics, Segment}

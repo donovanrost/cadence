@@ -1,7 +1,7 @@
 defmodule Cadence.Management.ManagedResources.ManagedResourceRequest do
   @moduledoc "Immutable Management fact requesting one managed-resource lifecycle action."
 
-  alias Cadence.DataSources.DataSource
+  alias Cadence.Flight.DataSources.DataSource
   alias Cadence.Platform.ContentHash
 
   @type operation :: :provision | :deprovision

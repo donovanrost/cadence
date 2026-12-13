@@ -7,7 +7,11 @@ defmodule Cadence.Dashboards.SourceRegistry.AdapterOptionsTest do
 
   alias Cadence.DataSources.SourceCapabilities
 
-  alias Cadence.DataSources.{DataSource, ResolvedSourceCredential, SourceCredentialMaterial}
+  alias Cadence.Flight.DataSources.{
+    DataSource,
+    ResolvedSourceCredential,
+    SourceCredentialMaterial
+  }
 
   alias Cadence.Dashboards.SourceRegistry.AdapterOptions
 

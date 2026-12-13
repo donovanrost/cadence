@@ -18,7 +18,7 @@ defmodule Cadence.Dashboards.SourceRegistryTest do
 
   alias Cadence.Management.DataSources
 
-  alias Cadence.DataSources.DataSource
+  alias Cadence.Flight.DataSources.DataSource
 
   test "returns telemetry adapter capabilities" do
     assert %SourceCapabilities{} = capabilities = SourceRegistry.capabilities(:telemetry)

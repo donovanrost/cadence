@@ -1,4 +1,4 @@
-defmodule Cadence.DataSources.DataBinding do
+defmodule Cadence.Flight.DataSources.DataBinding do
   @moduledoc """
   Mission/realm/logical-source mapping to a physical data source.
   """

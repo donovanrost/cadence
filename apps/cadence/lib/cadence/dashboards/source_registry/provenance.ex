@@ -20,7 +20,7 @@ defmodule Cadence.Dashboards.SourceRegistry.Provenance do
 
   alias Cadence.DataSources.SourceWatermark
 
-  alias Cadence.DataSources.DataBindingInterval
+  alias Cadence.Flight.DataSources.DataBindingInterval
 
   alias Cadence.Dashboards.SourceRegistry.OperationalIntervalProvenance
 

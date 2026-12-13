@@ -1,7 +1,7 @@
 defmodule Cadence.Runtime.IngressEvidenceTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Ingress.RawEvidence
+  alias Cadence.Flight.Ingress.RawEvidence
   alias Cadence.Runtime.IngressEvidence
 
   test "accepts source-endpoint evidence only after the control handoff resolves it" do

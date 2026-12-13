@@ -8,6 +8,8 @@ defmodule Cadence.GroundNetworks do
   alias Cadence.Platform.Auth.{Policy, Scope}
   alias Cadence.Platform.ScopedReadUpdates
 
+  alias Cadence.Platform.RedactedJson
+
   alias Cadence.GroundNetworks.{
     CredentialResolver,
     DeliveryProfile,
@@ -19,8 +21,7 @@ defmodule Cadence.GroundNetworks do
     ProviderContext,
     ProviderError,
     ProviderEvidenceStore,
-    ServiceProfile,
-    Validation
+    ServiceProfile
   }
 
   @inventory_limit 500
@@ -137,7 +138,7 @@ defmodule Cadence.GroundNetworks do
         |> Map.put("control_plane", %{
           "status" => "healthy",
           "checked_at" => DateTime.to_iso8601(checked_at),
-          "account" => Validation.sanitize(account)
+          "account" => RedactedJson.sanitize(account)
         })
 
       MissionProviders.update_operational_state(provider, %{
@@ -300,7 +301,7 @@ defmodule Cadence.GroundNetworks do
 
   defp inventory_summary(item) when is_map(item) do
     item
-    |> Validation.sanitize()
+    |> RedactedJson.sanitize()
     |> Map.take(~w(id name display_name region antenna_count synthetic state))
   end
 
@@ -371,7 +372,7 @@ defmodule Cadence.GroundNetworks do
   end
 
   defp encode_error(%ProviderError{} = error), do: ProviderError.to_map(error)
-  defp encode_error(reason), do: Validation.sanitize(reason)
+  defp encode_error(reason), do: RedactedJson.sanitize(reason)
 
   defp now(opts),
     do: Keyword.get(opts, :now, DateTime.utc_now()) |> DateTime.truncate(:microsecond)
