@@ -1,4 +1,10 @@
-defmodule Cadence.Data.Runtime.InboundDeliveryTLSTest do
+defmodule Cadence.Integration.InboundDeliveryTLSTest do
+  @moduledoc """
+  Inbound mTLS delivery across planes: management issues and revokes credentials and versions
+  transports, control derives the listener authorization, data's adapters accept or refuse peers.
+  What needs only an authorization is tested in data without management rows.
+  """
+
   use Cadence.RuntimeCase, async: false
 
   import Cadence.ReadyProviderFixtures
@@ -7,19 +13,24 @@ defmodule Cadence.Data.Runtime.InboundDeliveryTLSTest do
   alias Cadence.Contacts.ProfileStore
   alias Cadence.Data.IngressJournal.FileSystem, as: Journal
   alias Cadence.Data.ProcessNamespace
-  alias Cadence.Data.ProviderAdapters.InboundSocket.Authorization
+  alias Cadence.Control.DeliveryListeners
+  alias Cadence.Control.DeliveryListeners.Reconciler
+  alias Cadence.Data.ProviderAdapters
   alias Cadence.Data.ProviderAdapters.TCPSocket
-  alias Cadence.Data.ProviderAdapters.TCPSocket.Configuration
   alias Cadence.Data.Runtime.Contacts
+  alias Cadence.Data.Runtime.MissionRuntime
   alias Cadence.Data.Runtime.{ProfileAcceptor, ProviderIngressExecutor}
   alias Cadence.DeliveryCredentialFixtures
-  alias Cadence.Management.Comms.{ProviderDeliveryListenerRead, Transport}
+  alias Cadence.Management.Comms
+  alias Cadence.Management.Comms.Transport
   alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, Providers}
   alias Cadence.Management.ProviderCredentials
   alias Cadence.Management.ProviderDeliveryCredentials
+  alias Cadence.Management.ProviderDeliveryCredentials.Contracts.CredentialGeneration
   alias Cadence.Management.Transports
   alias Cadence.Platform.Accounts.{OrganizationMembership, User}
   alias Cadence.Platform.Auth.Scope
+  alias Cadence.Platform.ScopedReadUpdates
   alias Cadence.Platform.Secrets.DevelopmentDeliveryTLS
   alias Cadence.SharedListenerFixtures
 
@@ -62,6 +73,7 @@ defmodule Cadence.Data.Runtime.InboundDeliveryTLSTest do
     other_binding = issue_binding!(material)
     transport = enable_tls!(ctx)
     {adapter, journal, port} = start_listener!(ctx, transport)
+    start_reconciler!(ctx)
     assert_rejected(connect(port, material))
     assert_rejected(connect(port, material, other_binding.client))
     assert eventually(fn -> reason(adapter) == "unknown_leaf" end)
@@ -96,7 +108,6 @@ defmodule Cadence.Data.Runtime.InboundDeliveryTLSTest do
                }
              )
 
-    send(adapter, {:provider_delivery_credentials_changed, ctx.org, ctx.mission})
     assert {:error, :closed} = :ssl.recv(peer, 0, 2_000)
     assert eventually(fn -> reason(adapter) == "revoked" end)
   end
@@ -206,6 +217,7 @@ defmodule Cadence.Data.Runtime.InboundDeliveryTLSTest do
 
     {adapter_a, journal_a, ^port} = start_listener!(a, first)
     {adapter_b, journal_b, ^port} = start_listener!(b, second)
+    start_reconciler!(a)
     assert_rejected(connect(port, material))
 
     assert eventually(fn ->
@@ -245,7 +257,6 @@ defmodule Cadence.Data.Runtime.InboundDeliveryTLSTest do
                %{"fingerprint" => a.client.fingerprint, "reason" => "suspected_compromise"}
              )
 
-    send(adapter_a, {:provider_delivery_credentials_changed, a.org, a.mission})
     assert {:error, :closed} = :ssl.recv(peer_a, 0, 2_000)
     {:ok, before} = TCPSocket.snapshot(adapter_b)
     :ok = :ssl.send(peer_b, SharedListenerFixtures.frame(7))
@@ -288,11 +299,13 @@ defmodule Cadence.Data.Runtime.InboundDeliveryTLSTest do
   } do
     ctx = issue_binding!(material)
     {adapter, _journal, port} = start_listener!(ctx, ctx.transport)
+    start_reconciler!(ctx)
     {:ok, peer} = :gen_tcp.connect({127, 0, 0, 1}, port, [:binary, active: false])
     assert eventually(fn -> match?({:ok, %{connected?: true}}, TCPSocket.refusals(adapter)) end)
 
     _enabled = enable_tls!(ctx)
-    send(adapter, {:configuration_changed, ctx.org, ctx.mission})
+    # The write publishes this after commit; a sandboxed test transaction never commits.
+    :ok = ScopedReadUpdates.publish(:configuration_changed, ctx.org, ctx.mission)
 
     assert {:error, :closed} = :gen_tcp.recv(peer, 0, 2_000)
     assert eventually(fn -> reason(adapter) == "mode_mismatch" end)
@@ -309,7 +322,7 @@ defmodule Cadence.Data.Runtime.InboundDeliveryTLSTest do
     ref = ctx.client.ref
 
     assert {:error, :delivery_binding_unavailable} =
-             ProviderDeliveryListenerRead.check_binding(
+             Comms.check_binding(
                ctx.org,
                ctx.mission,
                provider_id,
@@ -318,7 +331,7 @@ defmodule Cadence.Data.Runtime.InboundDeliveryTLSTest do
              )
 
     assert {:error, :delivery_binding_unavailable} =
-             ProviderDeliveryListenerRead.check_binding(
+             Comms.check_binding(
                ctx.org,
                ctx.mission,
                "other",
@@ -328,8 +341,10 @@ defmodule Cadence.Data.Runtime.InboundDeliveryTLSTest do
 
     now = DateTime.utc_now()
 
-    refute ProviderDeliveryListenerRead.live_generation?(
-             %{
+    refute CredentialGeneration.live?(
+             %CredentialGeneration{
+               fingerprint: "aa",
+               generation: 1,
                state: "previous",
                expires_at: DateTime.add(now, 1, :day),
                overlap_ends_at: now
@@ -338,7 +353,7 @@ defmodule Cadence.Data.Runtime.InboundDeliveryTLSTest do
            )
 
     assert :ok =
-             ProviderDeliveryListenerRead.check_binding(
+             Comms.check_binding(
                ctx.org,
                ctx.mission,
                provider_id,
@@ -353,7 +368,7 @@ defmodule Cadence.Data.Runtime.InboundDeliveryTLSTest do
       Repo.query!("UPDATE #{table} SET lifecycle_state = 'archived' WHERE #{id_column} = $1", [id])
 
       assert {:error, :delivery_binding_unavailable} =
-               ProviderDeliveryListenerRead.check_binding(
+               Comms.check_binding(
                  ctx.org,
                  ctx.mission,
                  provider_id,
@@ -372,13 +387,88 @@ defmodule Cadence.Data.Runtime.InboundDeliveryTLSTest do
              )
 
     assert {:error, :delivery_binding_unavailable} =
-             ProviderDeliveryListenerRead.check_binding(
+             Comms.check_binding(
                ctx.org,
                ctx.mission,
                provider_id,
                binding,
                ref
              )
+  end
+
+  test "a contact's spec carries the authorization its management rows give, revocation included",
+       %{material: material} do
+    ctx = issue_binding!(material)
+    transport = enable_tls!(ctx)
+    binding = transport.transport_id
+    ref = ctx.client.ref
+    fingerprint = ctx.client.fingerprint
+    {:ok, profile} = fetch_profile(ctx, transport)
+
+    contact = fn ->
+      %{
+        organization_id: ctx.org,
+        mission_id: ctx.mission,
+        paths: [
+          %{
+            provider_bindings: [
+              %{
+                provider_binding_id: profile.provider_profile_id,
+                adapter_key: :tcp_socket,
+                configuration: profile.configuration,
+                metadata: profile.metadata
+              },
+              %{
+                provider_binding_id: "outbound",
+                adapter_key: :tcp_socket,
+                configuration: %{mode: :connect, host: "127.0.0.1", port: 1},
+                metadata: %{}
+              }
+            ]
+          }
+        ]
+      }
+    end
+
+    assert %{} = specs = DeliveryListeners.authorizations_for_contact(contact.())
+    assert [profile_id] = Map.keys(specs)
+    assert profile_id == profile.provider_profile_id
+
+    assert %{
+             verdict: :eligible,
+             delivery_binding_id: ^binding,
+             credential_ref: ^ref,
+             leaves: %{^fingerprint => %{state: :live, generation: 1}}
+           } = specs[profile_id]
+
+    assert {:ok, _} =
+             ProviderDeliveryCredentials.revoke(
+               ctx.scope,
+               ctx.mission,
+               ctx.provider.provider_id,
+               binding,
+               %{"fingerprint" => fingerprint, "reason" => "suspected_compromise"}
+             )
+
+    assert %{leaves: %{^fingerprint => %{state: :revoked}}} =
+             DeliveryListeners.authorizations_for_contact(contact.())[profile_id]
+
+    unknown =
+      put_in(
+        contact.(),
+        [
+          :paths,
+          Access.at(0),
+          :provider_bindings,
+          Access.at(0),
+          :metadata,
+          "materialized_from_transport_id"
+        ],
+        "other"
+      )
+
+    assert %{verdict: {:ineligible, :wrong_binding}, leaves: %{}} =
+             DeliveryListeners.authorizations_for_contact(unknown)[profile_id]
   end
 
   test "materialization requires the transport's own credential and server identity", %{
@@ -391,37 +481,6 @@ defmodule Cadence.Data.Runtime.InboundDeliveryTLSTest do
 
     Application.delete_env(:cadence, :provider_delivery_listener)
     assert {:error, :delivery_tls_identity_unavailable} = enable_tls(ctx)
-  end
-
-  test "a stale listener index denies a previously eligible fingerprint", %{material: material} do
-    ctx = issue_binding!(material)
-    transport = enable_tls!(ctx)
-
-    {:ok, profile} =
-      ProfileStore.fetch_provider_profile(
-        ctx.org,
-        ctx.mission,
-        transport.materialized_provider_profile_id
-      )
-
-    {:ok, authorization} =
-      Authorization.start(
-        :mtls,
-        ctx.org,
-        ctx.mission,
-        profile.metadata,
-        Configuration.normalize(profile.configuration)
-      )
-
-    assert {:ok, _identity} = Authorization.authorize(authorization, ctx.client.fingerprint)
-    [{:snapshot, _at, value}] = :ets.lookup(authorization.table, :snapshot)
-
-    :ets.insert(
-      authorization.table,
-      {:snapshot, System.monotonic_time(:millisecond) - 60_000, value}
-    )
-
-    assert {:error, :stale_index} = Authorization.authorize(authorization, ctx.client.fingerprint)
   end
 
   defp issue_binding!(material, listener \\ nil, tls_peers \\ nil, mission_scope \\ nil) do
@@ -594,9 +653,17 @@ defmodule Cadence.Data.Runtime.InboundDeliveryTLSTest do
     })
   end
 
+  defp fetch_profile(ctx, transport) do
+    ProfileStore.fetch_provider_profile(
+      ctx.org,
+      ctx.mission,
+      transport.materialized_provider_profile_id
+    )
+  end
+
   defp start_listener!(ctx, transport, scid \\ 7) do
     id = transport.materialized_provider_profile_id
-    {:ok, profile} = ProfileStore.fetch_provider_profile(ctx.org, ctx.mission, id)
+    {:ok, profile} = fetch_profile(ctx, transport)
 
     contact_id = Ids.new("contact")
 
@@ -616,12 +683,24 @@ defmodule Cadence.Data.Runtime.InboundDeliveryTLSTest do
         id: {:provider_ingress_executor, contact_id}
       )
 
+    {:ok, binding} =
+      ProviderAdapters.listener_binding(
+        :tcp_socket,
+        ctx.org,
+        ctx.mission,
+        profile.configuration,
+        profile.metadata
+      )
+
     adapter =
       start_supervised!(
         {TCPSocket,
          [
+           name:
+             MissionRuntime.provider_runtime_name(ctx.mission, contact_id, "tls-downlink", id),
            configuration: profile.configuration,
            provider_binding_metadata: profile.metadata,
+           listener_authorization: DeliveryListeners.resolve(binding),
            source_endpoint_spacecraft_scid: scid,
            direction: :downlink,
            ingress_journal_name: journal,
@@ -632,6 +711,18 @@ defmodule Cadence.Data.Runtime.InboundDeliveryTLSTest do
 
     {:ok, snapshot} = TCPSocket.snapshot(adapter)
     {adapter, journal, snapshot.port}
+  end
+
+  # Control's reconciler for the mission: a revocation or configuration change reaches the
+  # listening adapters through it, as in a running mission.
+  defp start_reconciler!(ctx) do
+    start_supervised!(
+      {Reconciler, mission_id: ctx.mission, tick_ms: 3_600_000},
+      id: {:delivery_listener_reconciler, ctx.mission}
+    )
+
+    Reconciler.watch(ctx.org, ctx.mission)
+    :ok = Reconciler.reconcile(Cadence.Control.ProcessNamespace.default(), ctx.mission)
   end
 
   defp direct_transport(mission, port) do
