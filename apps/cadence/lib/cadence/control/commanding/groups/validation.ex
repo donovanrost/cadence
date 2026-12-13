@@ -19,7 +19,7 @@ defmodule Cadence.Control.Commanding.Groups.Validation do
   alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Management.Commanding.Contracts.{AuthoringIdentity, CommandPolicy, CommandRequest}
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Platform.Repo
 
   # A guard for one request and one transaction, not a product limit (#795). Preflight and submit

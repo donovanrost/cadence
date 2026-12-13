@@ -10,7 +10,8 @@ defmodule Cadence.Control.Configuration.Rollback do
   target become a HOLD to acknowledge.
   """
 
-  alias Cadence.Management.Configuration.{Access, Preview, Rollback, Staging}
+  alias Cadence.Management.Configuration.{Preview, Rollback, Staging}
+  alias Cadence.Management.ConfigurationAccess
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ScopedReadUpdates
 
@@ -20,7 +21,7 @@ defmodule Cadence.Control.Configuration.Rollback do
   """
   @spec preview(Scope.t(), String.t(), integer()) :: {:ok, map()} | {:error, term()}
   def preview(%Scope{} = scope, mission_id, target) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :rollback),
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :rollback),
          {:ok, plan} <- Rollback.plan(mission.organization_id, mission.mission_id, target),
          {:ok, preview} <- checks(mission, plan) do
       {:ok, plan |> view() |> Map.put(:preview, preview)}
@@ -33,7 +34,7 @@ defmodule Cadence.Control.Configuration.Rollback do
   """
   @spec stage(Scope.t(), String.t(), integer()) :: {:ok, map()} | {:error, term()}
   def stage(%Scope{} = scope, mission_id, target) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :rollback),
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :rollback),
          {:ok, plan} <- Rollback.plan(mission.organization_id, mission.mission_id, target),
          :ok <- something_to_revert(plan),
          {:ok, result} <-
@@ -41,7 +42,7 @@ defmodule Cadence.Control.Configuration.Rollback do
              mission.organization_id,
              mission.mission_id,
              plan.head,
-             Access.actor(scope),
+             ConfigurationAccess.actor(scope),
              %{summary: plan.summary, source: source(plan)},
              plan.ops
            ) do

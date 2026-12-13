@@ -1,7 +1,7 @@
-defmodule Cadence.Management.Applications.ConsoleContextTest do
+defmodule Cadence.Management.Applications.Contracts.ConsoleContextTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Management.Applications.ConsoleContext
+  alias Cadence.Management.Applications.Contracts.ConsoleContext
 
   test "constructs every tagged scope variant without unrelated identifiers" do
     assert %ConsoleContext{placement: :organization, organization_id: "org-1"} =

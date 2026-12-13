@@ -1,13 +1,14 @@
 defmodule Cadence.Reads.Applications.TelemetryDecomConfigs do
   @moduledoc "Projects desired decom configuration and applied evidence without copying either."
 
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Assignments
-  alias Cadence.Management.Applications.TelemetryDecom.Config
+  alias Cadence.Management.Applications.Contracts.TelemetryDecomConfig
   alias Cadence.Management.SourceEndpoints
+  alias Cadence.Management.SpacecraftAssignments
   alias Cadence.Reads.MissionModels.ActiveBasis
 
   @doc "The configuration of one spacecraft, or `{:error, :not_configured}`."
-  @spec fetch(binary(), binary(), binary()) :: {:ok, Config.t()} | {:error, :not_configured}
+  @spec fetch(binary(), binary(), binary()) ::
+          {:ok, TelemetryDecomConfig.t()} | {:error, :not_configured}
   def fetch(organization_id, mission_id, spacecraft_id)
       when is_binary(organization_id) and is_binary(mission_id) and is_binary(spacecraft_id) do
     case list(organization_id, mission_id, [spacecraft_id]) do
@@ -18,7 +19,8 @@ defmodule Cadence.Reads.Applications.TelemetryDecomConfigs do
 
   @doc "Loads the configurations of one bounded spacecraft batch (at most 100), keyed by spacecraft."
   @spec by_spacecraft(binary(), binary(), [binary()]) ::
-          {:ok, %{optional(binary()) => Config.t()}} | {:error, :batch_bounds_exceeded}
+          {:ok, %{optional(binary()) => TelemetryDecomConfig.t()}}
+          | {:error, :batch_bounds_exceeded}
   def by_spacecraft(organization_id, mission_id, spacecraft_ids)
       when is_binary(organization_id) and is_binary(mission_id) and is_list(spacecraft_ids) do
     ids = Enum.take(spacecraft_ids, 101)
@@ -36,7 +38,7 @@ defmodule Cadence.Reads.Applications.TelemetryDecomConfigs do
   end
 
   @doc "Reads the requested spacecraft configurations, or all configured heads in scope."
-  @spec list(binary(), binary(), [binary()] | nil) :: [Config.t()]
+  @spec list(binary(), binary(), [binary()] | nil) :: [TelemetryDecomConfig.t()]
   def list(org, mission, ids \\ nil) do
     rows =
       org
@@ -47,10 +49,10 @@ defmodule Cadence.Reads.Applications.TelemetryDecomConfigs do
     project(org, mission, rows)
   end
 
-  defp heads(org, mission, nil), do: Assignments.list_latest(org, mission)
+  defp heads(org, mission, nil), do: SpacecraftAssignments.list_latest(org, mission)
 
   defp heads(org, mission, ids),
-    do: org |> Assignments.latest_many(mission, ids) |> Map.values()
+    do: org |> SpacecraftAssignments.latest_many(mission, ids) |> Map.values()
 
   defp project(_org, _mission, []), do: []
 
@@ -75,7 +77,7 @@ defmodule Cadence.Reads.Applications.TelemetryDecomConfigs do
 
     attrs
     |> Map.merge(applied(attrs, row.configuration_revision_id, fleet))
-    |> Config.new()
+    |> TelemetryDecomConfig.new()
   end
 
   defp applied(%{enabled: true, spacecraft_id: id}, revision, %{entries: entries} = fleet) do

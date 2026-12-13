@@ -2,12 +2,12 @@ defmodule Cadence.Dev.ReflectOrbital.Configuration do
   @moduledoc "Imports and assigns the demo command and telemetry database to the Earendil fleet."
   alias Cadence.Control.Contacts.ProviderScheduling
   alias Cadence.Dev.ReflectOrbital.Fixture, as: F
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.Actor
   alias Cadence.Management.Catalog.Contracts.Artifact
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
   alias Cadence.Management.Spacecraft.SpacecraftStore
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Management.TelemetryProjection
   alias Cadence.Platform.Missions
 
@@ -35,7 +35,7 @@ defmodule Cadence.Dev.ReflectOrbital.Configuration do
       2 = length(routes)
       [_source_endpoint_id] = routes |> Enum.map(& &1.source_endpoint_id) |> Enum.uniq()
       {:ok, profile} = SpacecraftStore.fetch_pinned_profile(mission, craft)
-      current = Drafts.snapshot(mission, craft)
+      current = SpacecraftDrafts.snapshot(mission, craft)
 
       document = %{
         "catalog_revision_id" => revision.catalog_revision_id,
@@ -47,7 +47,13 @@ defmodule Cadence.Dev.ReflectOrbital.Configuration do
 
       unless current.saved == document and not current.external_changes do
         {:ok, _saved} =
-          Drafts.save(scope, F.mission_id(), craft.spacecraft_id, current.token, document)
+          SpacecraftDrafts.save(
+            scope,
+            F.mission_id(),
+            craft.spacecraft_id,
+            current.token,
+            document
+          )
       end
 
       if rem(index, 50) == 0,

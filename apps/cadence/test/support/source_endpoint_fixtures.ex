@@ -4,7 +4,8 @@ defmodule Cadence.SourceEndpointFixtures do
   routes, bindings, or ingress evidence to a known persisted row.
   """
 
-  alias Cadence.Management.SourceEndpoints.{SourceEndpoint, SourceEndpointRow}
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.SourceEndpointRow
   alias Cadence.Platform.Repo
   alias Cadence.Platform.ScopedReadUpdates
 

@@ -17,7 +17,7 @@ defmodule Cadence.Platform.Persistence.PersistTelemetryIngressRuntimeTest do
   alias Cadence.Data.Protocol.RecordArchive.Postgres.{PacketRecordRow, TransferFrameRecordRow}
   alias Cadence.Data.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.EventBus
   alias Cadence.Platform.OperationalEvents

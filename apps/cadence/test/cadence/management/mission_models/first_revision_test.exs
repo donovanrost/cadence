@@ -15,11 +15,11 @@ defmodule Cadence.Management.MissionModels.FirstRevisionTest do
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Catalog.Actor
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Platform.Missions
   alias Cadence.Reads.MissionModelApprovals
 
@@ -79,7 +79,7 @@ defmodule Cadence.Management.MissionModels.FirstRevisionTest do
 
   defp introduce!(c) do
     {:ok, mission} = Missions.fetch_mission(c.org, c.mid)
-    current = Drafts.snapshot(mission, c.craft)
+    current = SpacecraftDrafts.snapshot(mission, c.craft)
 
     document =
       Map.merge(ConfigurationInput.empty(), %{
@@ -89,8 +89,10 @@ defmodule Cadence.Management.MissionModels.FirstRevisionTest do
         "handled_apids" => [42]
       })
 
-    {:ok, _} = Drafts.save(c.admin, c.mid, c.craft.spacecraft_id, current.token, document)
-    token = Drafts.snapshot(mission, c.craft).token
+    {:ok, _} =
+      SpacecraftDrafts.save(c.admin, c.mid, c.craft.spacecraft_id, current.token, document)
+
+    token = SpacecraftDrafts.snapshot(mission, c.craft).token
     {:ok, request} = Review.request_many(c.admin, c.mid, %{c.craft.spacecraft_id => token})
     {:ok, approved} = Activations.fetch_approved(request.activation_request_id)
     assert {:ok, %{status: :succeeded}} = ControlActivations.execute(approved)

@@ -4,9 +4,10 @@ defmodule Cadence.Management.Configuration.SwitchGenerationTest do
 
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.SpacecraftConfiguration.Review
-  alias Cadence.Management.Applications.{ApplicationInstallations, ConsoleContext}
-  alias Cadence.Management.Applications.SpacecraftConfiguration.{CatalogAuthority, Drafts}
+  alias Cadence.Management.Applications.ApplicationInstallations
+  alias Cadence.Management.Applications.Contracts.ConsoleContext
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Management.{CatalogAuthority, SpacecraftDrafts}
   alias Cadence.Platform.Missions
 
   alias Cadence.Management.{ChangeSetSpacecraft, FleetSnapshot, RequestSpacecraft}
@@ -149,7 +150,8 @@ defmodule Cadence.Management.Configuration.SwitchGenerationTest do
     assert {:ok, %{commanding_enabled: false, telemetry_enabled: true} = craft} =
              SpacecraftStore.fetch_spacecraft(c.org, c.mission.mission_id, id)
 
-    assert Drafts.latest(c.org, c.mission.mission_id, id).document["commanding_enabled"] == false
+    assert SpacecraftDrafts.latest(c.org, c.mission.mission_id, id).document["commanding_enabled"] ==
+             false
 
     assert %{^id => %{"commanding_enabled" => false} = document} =
              SpacecraftKind.load(c.org, c.mission.mission_id, [id])
@@ -157,10 +159,10 @@ defmodule Cadence.Management.Configuration.SwitchGenerationTest do
     assert document["telemetry_enabled"] == true
 
     # One writer (#109): a saved configuration takes the spacecraft's switch, whatever it asks.
-    current = Drafts.snapshot(c.mission, c.craft)
+    current = SpacecraftDrafts.snapshot(c.mission, c.craft)
 
     assert {:ok, _} =
-             Drafts.save(
+             SpacecraftDrafts.save(
                c.scope,
                c.mission.mission_id,
                id,
@@ -168,7 +170,8 @@ defmodule Cadence.Management.Configuration.SwitchGenerationTest do
                Map.put(current.document, "commanding_enabled", true)
              )
 
-    assert Drafts.latest(c.org, c.mission.mission_id, id).document["commanding_enabled"] == false
+    assert SpacecraftDrafts.latest(c.org, c.mission.mission_id, id).document["commanding_enabled"] ==
+             false
 
     # The review's backstop still refuses a configuration that disagrees.
     assert {:error, :spacecraft_switch_set_by_change_set} =
@@ -304,7 +307,7 @@ defmodule Cadence.Management.Configuration.SwitchGenerationTest do
   end
 
   defp configure(scope, mission, craft, catalog) do
-    current = Drafts.snapshot(mission, craft)
+    current = SpacecraftDrafts.snapshot(mission, craft)
 
     document =
       Map.merge(ConfigurationInput.empty(), %{
@@ -323,9 +326,15 @@ defmodule Cadence.Management.Configuration.SwitchGenerationTest do
       )
 
     {:ok, _} =
-      Drafts.save(scope, mission.mission_id, craft.spacecraft_id, current.token, document)
+      SpacecraftDrafts.save(
+        scope,
+        mission.mission_id,
+        craft.spacecraft_id,
+        current.token,
+        document
+      )
 
-    token = Drafts.snapshot(mission, craft).token
+    token = SpacecraftDrafts.snapshot(mission, craft).token
 
     {:ok, request} =
       Review.request_many(scope, mission.mission_id, %{craft.spacecraft_id => token})

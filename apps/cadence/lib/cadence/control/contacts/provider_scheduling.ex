@@ -21,7 +21,7 @@ defmodule Cadence.Control.Contacts.ProviderScheduling do
   alias Cadence.Platform.RedactedJson
 
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
 
   @default_result_limit 100
   @maximum_horizon_seconds 7 * 24 * 60 * 60

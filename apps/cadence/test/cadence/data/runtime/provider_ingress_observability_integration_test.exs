@@ -11,7 +11,7 @@ defmodule Cadence.Data.Runtime.ProviderIngressObservabilityIntegrationTest do
 
   alias Cadence.Data.Runtime.{IngressPersistenceProjector, ProviderIngressExecutor}
 
-  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
   alias Cadence.TestSupport.TelemetryPersistencePolicies

@@ -2,7 +2,7 @@ defmodule Cadence.Management.Comms.TransportKind.Definition do
   @moduledoc "Typed registry entry for one compiled first-party transport kind."
 
   alias Cadence.Management.Comms.Contracts.Transport
-  alias Cadence.Management.Extensions.Presentation.ConfigurationDefinition
+  alias Cadence.Management.Extensions.Contracts.ConfigurationDefinition
 
   @type t :: %__MODULE__{
           form_value: binary(),

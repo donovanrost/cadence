@@ -12,7 +12,7 @@ defmodule Cadence.Control.ActivationExecution.Approval do
   alias Cadence.Management.Accountability
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.Management.Applications.ConfigurationLock
+  alias Cadence.Management.ConfigurationLock
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.MissionModels
   alias Cadence.Platform.Auth.Contracts.Scope

@@ -3,7 +3,7 @@ defmodule Cadence.Reads.SpacecraftDetailTest do
 
   alias Cadence.Management.Comms.Contracts.{RoutingRule, Transport}
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.SpacecraftTypes.Contracts.SpacecraftType
   alias Cadence.Reads.SpacecraftDetail

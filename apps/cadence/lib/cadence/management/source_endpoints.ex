@@ -13,7 +13,8 @@ defmodule Cadence.Management.SourceEndpoints do
 
   alias Cadence.Boundary.Ids
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Management.SourceEndpoints.{SourceEndpoint, SourceEndpointRow}
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.SourceEndpointRow
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.{BulkInsert, BulkLookup, JsonDocument}

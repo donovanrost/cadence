@@ -15,8 +15,8 @@ defmodule Cadence.Reads.SpacecraftConfig do
   Callers authorize first.
   """
 
-  alias Cadence.Management.Applications.SpacecraftConfiguration.{CatalogAuthority, Drafts}
   alias Cadence.Management.Catalog
+  alias Cadence.Management.{CatalogAuthority, SpacecraftDrafts}
   alias Cadence.Management.Comms
   alias Cadence.Management.Configuration.{ChangeSetStore, Status}
   alias Cadence.Management.GroundStations
@@ -88,7 +88,7 @@ defmodule Cadence.Reads.SpacecraftConfig do
   defp catalog_ids(scope, craft) do
     running =
       scope.organization_id
-      |> Drafts.catalog_usage_entries(scope.mission_id)
+      |> SpacecraftDrafts.catalog_usage_entries(scope.mission_id)
       |> Enum.find_value(&(&1.spacecraft_id == craft.spacecraft_id && &1.catalog_revision_id))
 
     %{running: running, profile: CatalogAuthority.effective(scope, craft)}

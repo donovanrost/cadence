@@ -10,7 +10,7 @@ defmodule Cadence.Control.ModelPromotion.Withdrawal do
   """
 
   alias Cadence.Management.ActivationLocks
-  alias Cadence.Management.Applications.ConfigurationLock
+  alias Cadence.Management.ConfigurationLock
   alias Cadence.Management.MissionModels
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Repo

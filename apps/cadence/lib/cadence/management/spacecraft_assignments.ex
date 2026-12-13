@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Applications.SpacecraftConfiguration.Assignments do
+defmodule Cadence.Management.SpacecraftAssignments do
   @moduledoc """
   Stores a spacecraft's saved configuration as assignments to shared, immutable artifacts.
 
@@ -12,7 +12,7 @@ defmodule Cadence.Management.Applications.SpacecraftConfiguration.Assignments do
 
   alias Cadence.Boundary.ContentBasis
   alias Cadence.Boundary.Ids
-  alias Cadence.Management.Applications.SpacecraftConfiguration.AssignmentRow
+  alias Cadence.Management.SpacecraftAssignments.AssignmentRow
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.Repo
 

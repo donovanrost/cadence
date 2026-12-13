@@ -19,12 +19,8 @@ defmodule Cadence.Reads.MissionApps do
   host lifecycle record, versioned by its own lifecycle events.
   """
 
-  alias Cadence.Management.Applications.{
-    ApplicationDefinition,
-    ApplicationInstallations,
-    ConsoleContext,
-    Registry
-  }
+  alias Cadence.Management.Applications.{ApplicationInstallations, Registry}
+  alias Cadence.Management.Applications.Contracts.{ApplicationDefinition, ConsoleContext}
 
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope

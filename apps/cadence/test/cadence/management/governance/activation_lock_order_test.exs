@@ -14,10 +14,10 @@ defmodule Cadence.Management.Governance.ActivationLockOrderTest do
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.{ActivationLocks, ActivationPolicy}
   alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.ConfigurationLock
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
+  alias Cadence.Management.ConfigurationLock
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Platform.Missions
   alias Cadence.Platform.ScopedSettings
   alias Ecto.Adapters.SQL.Sandbox
@@ -274,7 +274,7 @@ defmodule Cadence.Management.Governance.ActivationLockOrderTest do
   end
 
   defp save(scope, mission, craft, catalog, apids) do
-    current = Drafts.snapshot(mission, craft)
+    current = SpacecraftDrafts.snapshot(mission, craft)
 
     document =
       Map.merge(ConfigurationInput.empty(), %{
@@ -293,11 +293,17 @@ defmodule Cadence.Management.Governance.ActivationLockOrderTest do
       )
 
     {:ok, _} =
-      Drafts.save(scope, mission.mission_id, craft.spacecraft_id, current.token, document)
+      SpacecraftDrafts.save(
+        scope,
+        mission.mission_id,
+        craft.spacecraft_id,
+        current.token,
+        document
+      )
   end
 
   defp review(scope, mission, craft) do
-    token = Drafts.snapshot(mission, craft).token
+    token = SpacecraftDrafts.snapshot(mission, craft).token
     Review.request_many(scope, mission.mission_id, %{craft.spacecraft_id => token})
   end
 end

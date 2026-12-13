@@ -16,7 +16,7 @@ defmodule Cadence.Data.Runtime.CFDPManagedApplicationRuntimeTest do
   alias Cadence.Data.Runtime
   alias Cadence.Data.Runtime.ManagedRecords.ManagedCapabilityRecordRow
   alias Cadence.Flight.Ingress.RawEvidence
-  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias CCSDS.CFDP.Class1.Sender
   alias CCSDS.CFDP.Codec

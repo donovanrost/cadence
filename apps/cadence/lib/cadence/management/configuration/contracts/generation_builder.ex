@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Configuration.GenerationBuilder do
+defmodule Cadence.Management.Configuration.Contracts.GenerationBuilder do
   @moduledoc """
   What the configuration change set asks of the runtime activation builder (DEC-C5-4). A change
   set apply and its compatibility checks need to know what a profile-framed apply would do to the

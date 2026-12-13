@@ -7,8 +7,8 @@ defmodule Cadence.Control.SpacecraftConfiguration.Authors do
   them count, as a change set's change authors do. Read from the immutable assignments.
   """
   alias Cadence.Control.SpacecraftConfiguration.Active
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Assignments
   alias Cadence.Management.ConfigurationReviews
+  alias Cadence.Management.SpacecraftAssignments
 
   @doc """
   `{:ok, %{spacecraft_id => [user ids]}}` for a review's metadata (`{:ok, %{}}` for a request that
@@ -63,7 +63,11 @@ defmodule Cadence.Control.SpacecraftConfiguration.Authors do
 
   defp revision_rows(mission, revision_ids),
     do:
-      Assignments.versions_of_revisions(mission.organization_id, mission.mission_id, revision_ids)
+      SpacecraftAssignments.versions_of_revisions(
+        mission.organization_id,
+        mission.mission_id,
+        revision_ids
+      )
 
   # ONE query for the authors: every version of the reviewed craft between the lowest floor and
   # the highest reviewed version; each craft's own window (after its active version, up to its
@@ -75,7 +79,7 @@ defmodule Cadence.Control.SpacecraftConfiguration.Authors do
     ids = Map.keys(reviewed)
 
     mission.organization_id
-    |> Assignments.saved_by(
+    |> SpacecraftAssignments.saved_by(
       mission.mission_id,
       ids,
       Enum.min(Map.values(floors)),

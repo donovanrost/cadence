@@ -18,7 +18,6 @@ defmodule Cadence.Control.Configuration do
   alias Cadence.Platform.Auth.Contracts.Scope
 
   alias Cadence.Management.Configuration.{
-    Access,
     Editing,
     Kinds,
     Ledger,
@@ -27,6 +26,8 @@ defmodule Cadence.Control.Configuration do
     Status,
     Submission
   }
+
+  alias Cadence.Management.ConfigurationAccess
 
   alias Cadence.Control.Configuration.AuthoredVersions
   alias Cadence.Control.Configuration.{Rollback, SpacecraftOps}
@@ -47,14 +48,14 @@ defmodule Cadence.Control.Configuration do
 
   @spec current(Scope.t(), String.t(), String.t()) :: {:ok, map()} | {:error, term()}
   def current(%Scope{} = scope, mission_id, lane \\ "configuration") do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :read) do
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :read) do
       {:ok, Status.current(mission.organization_id, mission.mission_id, lane)}
     end
   end
 
   @spec change_set(Scope.t(), String.t(), String.t()) :: {:ok, map()} | {:error, term()}
   def change_set(%Scope{} = scope, mission_id, change_set_id) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :read),
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :read),
          do: Status.change_set(mission.mission_id, change_set_id)
   end
 
@@ -68,32 +69,42 @@ defmodule Cadence.Control.Configuration do
 
   @spec stage(Scope.t(), String.t(), map(), [map()]) :: {:ok, map()} | {:error, term()}
   def stage(%Scope{} = scope, mission_id, attrs, ops) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :stage) do
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :stage) do
       head = Ledger.ensure_head(mission.organization_id, mission.mission_id)
 
       mission.organization_id
-      |> Staging.stage(mission.mission_id, head.revision_number, Access.actor(scope), attrs, ops)
+      |> Staging.stage(
+        mission.mission_id,
+        head.revision_number,
+        ConfigurationAccess.actor(scope),
+        attrs,
+        ops
+      )
       |> changed(mission)
     end
   end
 
   @spec withdraw(Scope.t(), String.t(), String.t()) :: {:ok, map()} | {:error, term()}
   def withdraw(%Scope{} = scope, mission_id, change_id) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :stage) do
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :stage) do
       mission.mission_id
-      |> Editing.withdraw(change_id, Access.actor(scope), discard_any?(scope, mission))
+      |> Editing.withdraw(
+        change_id,
+        ConfigurationAccess.actor(scope),
+        discard_any?(scope, mission)
+      )
       |> changed(mission)
     end
   end
 
   @spec discard(Scope.t(), String.t(), String.t(), integer()) :: {:ok, map()} | {:error, term()}
   def discard(%Scope{} = scope, mission_id, change_set_id, expected_version) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :stage) do
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :stage) do
       mission.mission_id
       |> Editing.discard(
         change_set_id,
         expected_version,
-        Access.actor(scope),
+        ConfigurationAccess.actor(scope),
         discard_any?(scope, mission)
       )
       |> changed(mission)
@@ -103,13 +114,13 @@ defmodule Cadence.Control.Configuration do
   @spec rebase(Scope.t(), String.t(), String.t(), :keep_mine | :take_live) ::
           {:ok, map()} | {:error, term()}
   def rebase(%Scope{} = scope, mission_id, op_id, resolution) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :stage) do
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :stage) do
       mission.organization_id
       |> Editing.rebase(
         mission.mission_id,
         op_id,
         resolution,
-        Access.actor(scope),
+        ConfigurationAccess.actor(scope),
         discard_any?(scope, mission)
       )
       |> changed(mission)
@@ -128,7 +139,7 @@ defmodule Cadence.Control.Configuration do
   def preview(scope, mission_id, arg, opts \\ [])
 
   def preview(%Scope{} = scope, mission_id, {:ops, ops}, opts) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :read),
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :read),
          {:ok, prepared} <- Staging.prepare_ops(mission.organization_id, mission.mission_id, ops) do
       head = Ledger.ensure_head(mission.organization_id, mission.mission_id)
 
@@ -145,7 +156,7 @@ defmodule Cadence.Control.Configuration do
   end
 
   def preview(%Scope{} = scope, mission_id, change_set_id, opts) when is_binary(change_set_id) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :read),
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :read),
          {:ok, set} <- ChangeSetStore.fetch(mission.mission_id, change_set_id) do
       ops = ChangeSetStore.staged_ops(set.change_set_id)
 
@@ -181,7 +192,7 @@ defmodule Cadence.Control.Configuration do
   @doc "Params: `reason` (required), `expected_version`, `acknowledged_holds`."
   @spec submit(Scope.t(), String.t(), String.t(), map()) :: {:ok, map()} | {:error, term()}
   def submit(%Scope{} = scope, mission_id, change_set_id, params) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :apply) do
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :apply) do
       progress(change_set_id, "validate", :running)
 
       fn ->
@@ -189,7 +200,7 @@ defmodule Cadence.Control.Configuration do
           mission.organization_id,
           mission.mission_id,
           change_set_id,
-          Access.actor(scope),
+          ConfigurationAccess.actor(scope),
           record(scope, params)
         )
       end
@@ -203,7 +214,7 @@ defmodule Cadence.Control.Configuration do
   @spec review(Scope.t(), String.t(), String.t(), :approve | :send_back, map()) ::
           {:ok, map()} | {:error, term()}
   def review(%Scope{} = scope, mission_id, change_set_id, decision, params) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :review) do
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :review) do
       if decision == :approve, do: progress(change_set_id, "validate", :running)
 
       fn ->
@@ -211,7 +222,7 @@ defmodule Cadence.Control.Configuration do
           mission.organization_id,
           mission.mission_id,
           change_set_id,
-          Access.actor(scope),
+          ConfigurationAccess.actor(scope),
           decision,
           record(scope, params)
         )
@@ -242,27 +253,27 @@ defmodule Cadence.Control.Configuration do
 
   @spec list_revisions(Scope.t(), String.t(), keyword()) :: {:ok, [map()]} | {:error, term()}
   def list_revisions(%Scope{} = scope, mission_id, opts \\ []) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :read),
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :read),
          do: {:ok, Status.list_revisions(mission.organization_id, mission.mission_id, opts)}
   end
 
   @spec get_revision(Scope.t(), String.t(), pos_integer()) :: {:ok, map()} | {:error, term()}
   def get_revision(%Scope{} = scope, mission_id, number) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :read),
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :read),
          do: Status.get_revision(mission.organization_id, mission.mission_id, number)
   end
 
   @spec compare(Scope.t(), String.t(), pos_integer(), pos_integer()) ::
           {:ok, [map()]} | {:error, term()}
   def compare(%Scope{} = scope, mission_id, from, to) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :read),
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :read),
          do: Status.compare(mission.mission_id, from, to)
   end
 
   @spec entity_history(Scope.t(), String.t(), String.t(), String.t()) ::
           {:ok, [map()]} | {:error, term()}
   def entity_history(%Scope{} = scope, mission_id, kind, entity_id) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :read),
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :read),
          do: {:ok, Status.entity_history(mission.mission_id, kind, entity_id)}
   end
 
@@ -274,7 +285,7 @@ defmodule Cadence.Control.Configuration do
   @spec entity_revisions(Scope.t(), String.t(), String.t(), String.t(), keyword()) ::
           {:ok, [map()]} | {:error, term()}
   def entity_revisions(%Scope{} = scope, mission_id, kind, entity_id, opts \\ []) do
-    with {:ok, mission} <- Access.authorize(scope, mission_id, :read) do
+    with {:ok, mission} <- ConfigurationAccess.authorize(scope, mission_id, :read) do
       by_revision =
         mission.mission_id
         |> Status.entity_history(kind, entity_id)
@@ -315,7 +326,8 @@ defmodule Cadence.Control.Configuration do
   @spec runtime_topic(String.t(), String.t()) :: String.t()
   def runtime_topic(organization_id, mission_id), do: "config:#{organization_id}:#{mission_id}"
 
-  defp discard_any?(scope, mission), do: Access.allowed?(scope, mission, :discard_any)
+  defp discard_any?(scope, mission),
+    do: ConfigurationAccess.allowed?(scope, mission, :discard_any)
 
   defp changed({:ok, _} = result, mission) do
     ScopedReadUpdates.publish(:configuration_changed, mission.organization_id, mission.mission_id)

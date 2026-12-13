@@ -10,7 +10,7 @@ defmodule Cadence.Control.Configuration.ScidSharing do
   spacecraft kind needs no compile-time edge to ground networks.
   """
 
-  alias Cadence.Management.Configuration.Access
+  alias Cadence.Management.ConfigurationAccess
   alias Cadence.Management.{ProviderAccounts, Providers}
   alias Cadence.Management.Spacecraft
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -118,7 +118,7 @@ defmodule Cadence.Control.Configuration.ScidSharing do
   end
 
   defp by_visibility(other, {named, hidden}, scope) do
-    case Access.authorize(scope, other.mission_id, :read) do
+    case ConfigurationAccess.authorize(scope, other.mission_id, :read) do
       {:ok, %Mission{} = seen} -> {[{seen, other} | named], hidden}
       {:error, _not_visible} -> {named, [other | hidden]}
     end

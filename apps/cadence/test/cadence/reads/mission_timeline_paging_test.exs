@@ -1,7 +1,7 @@
 defmodule Cadence.Reads.MissionTimelinePagingTest do
   use Cadence.DataCase, async: false
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Management.Spacecraft.SpacecraftStore
   alias Cadence.Platform.OperationalEvents

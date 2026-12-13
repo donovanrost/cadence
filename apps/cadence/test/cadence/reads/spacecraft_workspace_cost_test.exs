@@ -6,9 +6,9 @@ defmodule Cadence.Reads.SpacecraftWorkspaceCostTest do
   """
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Platform.Missions
   alias Cadence.Reads.CatalogSystems
   alias Cadence.Reads.Spacecraft.Configuration
@@ -64,7 +64,7 @@ defmodule Cadence.Reads.SpacecraftWorkspaceCostTest do
   end
 
   defp saved(mission, craft, scope, revision, apids) do
-    current = Drafts.snapshot(mission, craft)
+    current = SpacecraftDrafts.snapshot(mission, craft)
 
     document =
       Map.merge(ConfigurationInput.empty(), %{
@@ -73,7 +73,13 @@ defmodule Cadence.Reads.SpacecraftWorkspaceCostTest do
       })
 
     {:ok, _} =
-      Drafts.save(scope, mission.mission_id, craft.spacecraft_id, current.token, document)
+      SpacecraftDrafts.save(
+        scope,
+        mission.mission_id,
+        craft.spacecraft_id,
+        current.token,
+        document
+      )
   end
 
   defp count(fun) do

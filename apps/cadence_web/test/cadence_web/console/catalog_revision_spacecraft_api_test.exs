@@ -5,8 +5,8 @@ defmodule CadenceWeb.Console.CatalogRevisionSpacecraftAPITest do
   """
   use CadenceWeb.ConnCase, async: false
 
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Assignments
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Management.SpacecraftAssignments
   alias CadenceWeb.TestFixtures
 
   setup do
@@ -31,8 +31,8 @@ defmodule CadenceWeb.Console.CatalogRevisionSpacecraftAPITest do
         revision.catalog_revision_id
       )
 
-    assignment = Assignments.new(mission, craft.spacecraft_id, 3, document, "test", %{})
-    Assignments.append([%{assignment | application_basis: "basis"}])
+    assignment = SpacecraftAssignments.new(mission, craft.spacecraft_id, 3, document, "test", %{})
+    SpacecraftAssignments.append([%{assignment | application_basis: "basis"}])
 
     %{
       user: user,

@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Applications.ApplicationInstallation do
+defmodule Cadence.Management.Applications.Contracts.ApplicationInstallation do
   @moduledoc "Durable, version-pinned installation of one application at one scope."
 
   alias Cadence.Boundary.Ids

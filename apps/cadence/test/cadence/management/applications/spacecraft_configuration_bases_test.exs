@@ -6,18 +6,19 @@ defmodule Cadence.Management.Applications.SpacecraftConfigurationBasesTest do
   """
   use Cadence.RuntimeCase, async: false
 
-  alias Cadence.Management.Applications.{ApplicationInstallations, ConsoleContext, PacketBindings}
+  alias Cadence.Management.Applications.{ApplicationInstallations, PacketBindings}
+  alias Cadence.Management.Applications.Contracts.ConsoleContext
   alias Cadence.Management.SourceEndpoints
 
   alias Cadence.Platform.Missions
 
   import Ecto.Query
 
+  alias Cadence.Management.ApplicationInputs
   alias Cadence.Management.Applications.PacketBindings.ConfigurationRow
-  alias Cadence.Management.Applications.SpacecraftConfiguration.ApplicationInputs
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Management.TelemetryProjection
   alias Cadence.Platform.JsonDocument
 
@@ -123,7 +124,7 @@ defmodule Cadence.Management.Applications.SpacecraftConfigurationBasesTest do
   end
 
   defp save(c, craft, telemetry?) do
-    current = Drafts.snapshot(c.mission, craft)
+    current = SpacecraftDrafts.snapshot(c.mission, craft)
 
     document =
       Map.merge(ConfigurationInput.empty(), %{
@@ -137,7 +138,7 @@ defmodule Cadence.Management.Applications.SpacecraftConfigurationBasesTest do
       Fixtures.change_set_switches!(c.scope.organization_id, @mid, craft.spacecraft_id, document)
 
     assert {:ok, _} =
-             Drafts.save(c.scope, @mid, craft.spacecraft_id, current.token, document)
+             SpacecraftDrafts.save(c.scope, @mid, craft.spacecraft_id, current.token, document)
   end
 
   defp select_packets(c, craft) do

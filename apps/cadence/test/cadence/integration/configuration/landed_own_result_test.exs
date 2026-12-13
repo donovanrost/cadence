@@ -14,7 +14,8 @@ defmodule Cadence.Integration.Configuration.LandedOwnResultTest do
   import Cadence.ConfigurationFixtures
 
   alias Cadence.Control.Configuration
-  alias Cadence.Management.Configuration.{Access, ChangeSetStore, Ledger, ReviewRow, Submission}
+  alias Cadence.Management.Configuration.{ChangeSetStore, Ledger, ReviewRow, Submission}
+  alias Cadence.Management.ConfigurationAccess
 
   setup do
     %{organization_id: org, mission_id: mission} = configuration_mission("landed-261")
@@ -181,5 +182,5 @@ defmodule Cadence.Integration.Configuration.LandedOwnResultTest do
       revision_id: "config_revision-not-this"
     }
 
-  defp actor(scope), do: Access.actor(scope)
+  defp actor(scope), do: ConfigurationAccess.actor(scope)
 end

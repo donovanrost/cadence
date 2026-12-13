@@ -29,11 +29,11 @@ defmodule Cadence.Control.Configuration.Generation do
 
   alias Cadence.Control.SpacecraftConfiguration.{Active, Review}
 
-  alias Cadence.Management.Applications.SpacecraftConfiguration.{
+  alias Cadence.Management.{
     ApplicationInputs,
-    Assignments,
     CatalogAuthority,
-    Drafts
+    SpacecraftAssignments,
+    SpacecraftDrafts
   }
 
   alias Cadence.Control.Commanding.{Cancellation, RequestActivity}
@@ -403,7 +403,7 @@ defmodule Cadence.Control.Configuration.Generation do
   defp pending_configuration(org, mission_id, ids) do
     with {:ok, mission} <- Missions.fetch_mission(org, mission_id),
          {:ok, %{activation: %{}} = active} <- Active.load(mission) do
-      latest = Drafts.latest_many(org, mission_id, ids)
+      latest = SpacecraftDrafts.latest_many(org, mission_id, ids)
       Enum.filter(ids, &newer_configuration?(Map.get(latest, &1), active.entries[&1]))
     else
       _no_active_activation -> []
@@ -478,7 +478,7 @@ defmodule Cadence.Control.Configuration.Generation do
     ids = Map.keys(derivations)
     org = mission.organization_id
     mid = mission.mission_id
-    latest = Drafts.latest_many(org, mid, ids)
+    latest = SpacecraftDrafts.latest_many(org, mid, ids)
 
     stale_refs =
       for id <- ids,
@@ -487,7 +487,7 @@ defmodule Cadence.Control.Configuration.Generation do
           not match?(%{configuration_revision_id: ^ref}, latest[id]),
           do: ref
 
-    historical = Assignments.fetch_many(org, mid, stale_refs)
+    historical = SpacecraftAssignments.fetch_many(org, mid, stale_refs)
 
     sources =
       org
@@ -505,7 +505,7 @@ defmodule Cadence.Control.Configuration.Generation do
          :ok <- ApplicationInputs.resync_packet_inputs(mission, rows, inputs_by_catalog(cache)) do
       bases = ApplicationInputs.bases(mission, ids)
 
-      Assignments.append(
+      SpacecraftAssignments.append(
         Enum.map(rows, &%{&1 | application_basis: Map.fetch!(bases, &1.spacecraft_id)})
       )
 
@@ -522,7 +522,7 @@ defmodule Cadence.Control.Configuration.Generation do
            document = Map.merge(current.document, changes),
            {:ok, inputs, evidence, cache} <- derivation_inputs(mission, document, input, cache),
            row =
-             Assignments.new(
+             SpacecraftAssignments.new(
                mission,
                id,
                current.version + 1,
@@ -738,7 +738,7 @@ defmodule Cadence.Control.Configuration.Generation do
           is_binary(ref),
           do: ref
 
-    assignments = Assignments.fetch_many(org, mission_id, restore)
+    assignments = SpacecraftAssignments.fetch_many(org, mission_id, restore)
 
     for {id, sc} <- spacecraft,
         entry = Map.get(base, id),

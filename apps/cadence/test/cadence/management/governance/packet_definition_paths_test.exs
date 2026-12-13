@@ -18,11 +18,11 @@ defmodule Cadence.Management.Governance.PacketDefinitionPathsTest do
   alias Cadence.Control.Configuration
   alias Cadence.Control.Configuration.Rollback
   alias Cadence.Control.SpacecraftConfiguration.Review
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Governance
   alias Cadence.Management.SourceEndpoints
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Platform.Missions
 
   alias Cadence.Management.ActivationPolicy
@@ -307,7 +307,7 @@ defmodule Cadence.Management.Governance.PacketDefinitionPathsTest do
   defp configure!(c, pairs) do
     tokens =
       Map.new(pairs, fn {craft, catalog} ->
-        current = Drafts.snapshot(c.mission, craft)
+        current = SpacecraftDrafts.snapshot(c.mission, craft)
 
         document =
           Map.merge(ConfigurationInput.empty(), %{
@@ -326,9 +326,15 @@ defmodule Cadence.Management.Governance.PacketDefinitionPathsTest do
           )
 
         {:ok, _} =
-          Drafts.save(c.scope, c.mission.mission_id, craft.spacecraft_id, current.token, document)
+          SpacecraftDrafts.save(
+            c.scope,
+            c.mission.mission_id,
+            craft.spacecraft_id,
+            current.token,
+            document
+          )
 
-        {craft.spacecraft_id, Drafts.snapshot(c.mission, craft).token}
+        {craft.spacecraft_id, SpacecraftDrafts.snapshot(c.mission, craft).token}
       end)
 
     {:ok, request} = Review.request_many(c.scope, c.mission.mission_id, tokens)

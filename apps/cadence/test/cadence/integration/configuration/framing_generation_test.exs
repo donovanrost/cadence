@@ -9,12 +9,12 @@ defmodule Cadence.Integration.Configuration.FramingGenerationTest do
   alias Cadence.Data.Runtime.SourceRuntimeBases
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Comms.Contracts.RoutingRule
   alias Cadence.Management.Comms.{RoutingRuleStore, TransportStore}
   alias Cadence.Management.{FleetSnapshot, RequestSpacecraft}
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Platform.ConfigurationSettings
   alias Cadence.Platform.Missions
 
@@ -423,7 +423,7 @@ defmodule Cadence.Integration.Configuration.FramingGenerationTest do
   end
 
   defp configure_legacy(scope, mission, craft, revision) do
-    current = Drafts.snapshot(mission, craft)
+    current = SpacecraftDrafts.snapshot(mission, craft)
 
     document =
       Map.merge(ConfigurationInput.empty(), %{
@@ -434,9 +434,15 @@ defmodule Cadence.Integration.Configuration.FramingGenerationTest do
       })
 
     {:ok, _} =
-      Drafts.save(scope, mission.mission_id, craft.spacecraft_id, current.token, document)
+      SpacecraftDrafts.save(
+        scope,
+        mission.mission_id,
+        craft.spacecraft_id,
+        current.token,
+        document
+      )
 
-    token = Drafts.snapshot(mission, craft).token
+    token = SpacecraftDrafts.snapshot(mission, craft).token
 
     {:ok, request} =
       Review.request_many(scope, mission.mission_id, %{craft.spacecraft_id => token})

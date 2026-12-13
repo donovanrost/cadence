@@ -1,19 +1,19 @@
-defmodule Cadence.Management.Applications.SpacecraftConfiguration.Drafts do
+defmodule Cadence.Management.SpacecraftDrafts do
   @moduledoc "Authorized, versioned spacecraft configuration drafts; saving never activates them."
 
-  alias Cadence.Management.Applications.ConfigurationLock
+  alias Cadence.Management.ConfigurationLock
 
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.ContentHash
   alias Cadence.Platform.Policy
   alias Cadence.Platform.ScopedReadUpdates
 
-  alias Cadence.Management.Applications.SpacecraftConfiguration.ApplicationInputs,
+  alias Cadence.Management.ApplicationInputs,
     as: ConfigurationApplications
 
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Assignments
-  alias Cadence.Management.Applications.SpacecraftConfiguration.CatalogAuthority
+  alias Cadence.Management.CatalogAuthority
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput, as: ConfigurationInput
+  alias Cadence.Management.SpacecraftAssignments
 
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.CompositionPins
@@ -64,19 +64,27 @@ defmodule Cadence.Management.Applications.SpacecraftConfiguration.Drafts do
   def authorize(_, _, _), do: {:error, :invalid_spacecraft_scope}
 
   def legacy_apply_allowed(org, mission) do
-    if Assignments.saved?(org, mission),
+    if SpacecraftAssignments.saved?(org, mission),
       do: {:error, :spacecraft_configuration_review_required},
       else: :ok
   end
 
-  defdelegate fetch_many(organization_id, mission_id, ids), to: Assignments
-  defdelegate latest_many(organization_id, mission_id, spacecraft_ids), to: Assignments
-  defdelegate latest_references(organization_id, mission_id, spacecraft_ids), to: Assignments
-  defdelegate latest_for_mission(organization_id, mission_id), to: Assignments
-  defdelegate catalog_usage_entries(organization_id, mission_id), to: Assignments
-  defdelegate saved_on_catalog(organization_id, mission_id, catalog_revision_id), to: Assignments
-  defdelegate latest_versions(organization_id, mission_id, spacecraft_ids), to: Assignments
-  defdelegate history(organization_id, mission_id, spacecraft_id), to: Assignments
+  defdelegate fetch_many(organization_id, mission_id, ids), to: SpacecraftAssignments
+  defdelegate latest_many(organization_id, mission_id, spacecraft_ids), to: SpacecraftAssignments
+
+  defdelegate latest_references(organization_id, mission_id, spacecraft_ids),
+    to: SpacecraftAssignments
+
+  defdelegate latest_for_mission(organization_id, mission_id), to: SpacecraftAssignments
+  defdelegate catalog_usage_entries(organization_id, mission_id), to: SpacecraftAssignments
+
+  defdelegate saved_on_catalog(organization_id, mission_id, catalog_revision_id),
+    to: SpacecraftAssignments
+
+  defdelegate latest_versions(organization_id, mission_id, spacecraft_ids),
+    to: SpacecraftAssignments
+
+  defdelegate history(organization_id, mission_id, spacecraft_id), to: SpacecraftAssignments
 
   def latest(organization_id, mission_id, spacecraft_id) do
     organization_id
@@ -217,7 +225,7 @@ defmodule Cadence.Management.Applications.SpacecraftConfiguration.Drafts do
       version = if current.row, do: current.row.version + 1, else: 1
 
       row =
-        Assignments.new(
+        SpacecraftAssignments.new(
           mission,
           spacecraft_id,
           version,
@@ -227,7 +235,7 @@ defmodule Cadence.Management.Applications.SpacecraftConfiguration.Drafts do
         )
 
       basis = ConfigurationApplications.basis(mission, spacecraft_id)
-      [saved] = Assignments.append([%{row | application_basis: basis}])
+      [saved] = SpacecraftAssignments.append([%{row | application_basis: basis}])
       {:ok, saved}
     end
   end

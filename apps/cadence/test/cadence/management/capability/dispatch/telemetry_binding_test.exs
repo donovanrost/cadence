@@ -7,8 +7,8 @@ defmodule Cadence.Management.Capability.Dispatch.TelemetryBindingTest do
   use Cadence.DataCase, async: true
 
   alias Cadence.Capability.Dispatch.TelemetryBinding
+  alias Cadence.Management.Applications.Contracts.TelemetryDecomConfig
   alias Cadence.Management.Applications.TelemetryDecom
-  alias Cadence.Management.Applications.TelemetryDecom.Config
   alias Cadence.Management.Applications.TelemetryDecomFixtures
   alias Cadence.Management.Catalog
   alias Cadence.Management.SourceEndpoints
@@ -51,7 +51,7 @@ defmodule Cadence.Management.Capability.Dispatch.TelemetryBindingTest do
       TelemetryDecomFixtures.persist_imported_revision!(@organization_id, @mission_id)
 
     config =
-      Config.new(%{
+      TelemetryDecomConfig.new(%{
         organization_id: @organization_id,
         mission_id: @mission_id,
         spacecraft_id: spacecraft.spacecraft_id,

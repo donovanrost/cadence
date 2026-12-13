@@ -16,7 +16,7 @@ defmodule Cadence.Reads.Dashboards.DataLinkResolver.OperationalResourceTargets d
 
   alias Cadence.Reads.Dashboards.{DashboardAction, DataLink, DataLinkInspector}
 
-  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Reads.OperationalState
 
   @spec resolve(DataLink.t(), binary(), binary()) ::

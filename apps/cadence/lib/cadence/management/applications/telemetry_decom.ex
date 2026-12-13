@@ -20,25 +20,27 @@ defmodule Cadence.Management.Applications.TelemetryDecom do
   `Cadence.Management.Applications.SpacecraftConfiguration`.
   """
 
-  alias Cadence.Management.Applications.SpacecraftConfiguration.ApplicationInputs,
+  alias Cadence.Management.ApplicationInputs,
     as: ConfigurationApplications
 
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts, as: ConfigurationDrafts
+  alias Cadence.Management.SpacecraftDrafts, as: ConfigurationDrafts
 
   alias Cadence.Capability.Dispatch.{BindingRule, BindingSet, CapabilityInstance}
   alias Cadence.Management.Applications.{MissionBindingComposer, MissionBindingContribution}
 
+  alias Cadence.Management.Applications.Contracts.ApplicationDefinition
+
   alias Cadence.Management.Applications.{
-    ApplicationDefinition,
-    ConfigurationLock,
     PacketBindings,
     ResourceClaimDefinition,
     ResourceContract
   }
 
+  alias Cadence.Management.ConfigurationLock
+
   alias Cadence.Capability.Dispatch.TelemetryBinding
+  alias Cadence.Management.Applications.Contracts.TelemetryDecomConfig
   alias Cadence.Management.Applications.TelemetryDecom.APIDSelection
-  alias Cadence.Management.Applications.TelemetryDecom.Config
   alias Cadence.Management.Catalog
   alias Cadence.Management.Catalog.Contracts.Revision
   alias Cadence.Management.MissionModels.Contracts.SystemSelection
@@ -166,32 +168,37 @@ defmodule Cadence.Management.Applications.TelemetryDecom do
   @doc """
   Return a high-level state label for a config suitable for user-facing UI.
   """
-  @spec status(Config.t() | nil, map() | nil) :: status()
+  @spec status(TelemetryDecomConfig.t() | nil, map() | nil) :: status()
   def status(nil, _active_binding_set_id), do: :not_configured
 
-  def status(%Config{enabled: false} = config, active) do
+  def status(%TelemetryDecomConfig{enabled: false} = config, active) do
     if applied_matches_active?(config, active), do: :outdated, else: :disabled
   end
 
-  def status(%Config{applied_binding_set_id: nil}, _active), do: :configured
+  def status(%TelemetryDecomConfig{applied_binding_set_id: nil}, _active), do: :configured
 
-  def status(%Config{} = config, active) do
+  def status(%TelemetryDecomConfig{} = config, active) do
     if applied_matches_active?(config, active), do: :applied, else: :outdated
   end
 
-  defp applied_matches_active?(%Config{applied_generation: generation}, %{generation: active})
+  defp applied_matches_active?(%TelemetryDecomConfig{applied_generation: generation}, %{
+         generation: active
+       })
        when is_integer(active),
        do: generation == active
 
   defp applied_matches_active?(
-         %Config{applied_binding_set_id: applied_id, applied_binding_set_version: applied_ver},
+         %TelemetryDecomConfig{
+           applied_binding_set_id: applied_id,
+           applied_binding_set_version: applied_ver
+         },
          %{binding_set_id: active_id, binding_set_version: active_ver}
        )
        when is_binary(applied_id) and is_integer(applied_ver) do
     applied_id == active_id and applied_ver == active_ver
   end
 
-  defp applied_matches_active?(%Config{}, _active), do: false
+  defp applied_matches_active?(%TelemetryDecomConfig{}, _active), do: false
 
   @doc """
   Resolve the binding set id used for the mission's Telemetry Decom
@@ -256,7 +263,7 @@ defmodule Cadence.Management.Applications.TelemetryDecom do
   end
 
   @doc false
-  @spec compile_mission_contribution(binary(), binary(), [Config.t()], keyword()) ::
+  @spec compile_mission_contribution(binary(), binary(), [TelemetryDecomConfig.t()], keyword()) ::
           {:ok, MissionBindingContribution.t()} | {:error, term()}
   def compile_mission_contribution(organization_id, mission_id, configs, opts \\ [])
       when is_binary(organization_id) and is_binary(mission_id) and is_list(configs) do
@@ -310,7 +317,7 @@ defmodule Cadence.Management.Applications.TelemetryDecom do
   defp telemetry_for_config(
          _organization_id,
          _mission_id,
-         %Config{catalog_revision_id: id},
+         %TelemetryDecomConfig{catalog_revision_id: id},
          %{catalog_revision: %{catalog_revision_id: id}} = telemetry
        ),
        do: {:ok, telemetry}
@@ -318,14 +325,14 @@ defmodule Cadence.Management.Applications.TelemetryDecom do
   defp telemetry_for_config(organization_id, mission_id, config, _preloaded),
     do: fetch_telemetry_for_config(organization_id, mission_id, config)
 
-  defp fetch_telemetry_for_config(organization_id, mission_id, %Config{} = config) do
+  defp fetch_telemetry_for_config(organization_id, mission_id, %TelemetryDecomConfig{} = config) do
     with {:ok, %Revision{} = revision} <-
            Catalog.fetch_revision(organization_id, mission_id, config.catalog_revision_id) do
       TelemetryProjection.load(organization_id, mission_id, revision)
     end
   end
 
-  defp compile_runtime_artifacts(telemetry, %Config{} = config, binding_set_version) do
+  defp compile_runtime_artifacts(telemetry, %TelemetryDecomConfig{} = config, binding_set_version) do
     packet_definitions = selected_packets(telemetry.packet_definitions, config.handled_apids)
 
     capability_instances =

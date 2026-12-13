@@ -3,7 +3,7 @@ defmodule Cadence.Reads.CommandTargetNamesTest do
 
   alias Cadence.CommandReviewFixtures, as: Fixtures
   alias Cadence.Management.SourceEndpoints
-  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Reads.Commands
 
   test "the command summary resolves scoped display names while retaining the exact target identity" do

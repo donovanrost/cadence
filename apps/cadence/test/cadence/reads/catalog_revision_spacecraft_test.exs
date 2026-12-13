@@ -9,9 +9,9 @@ defmodule Cadence.Reads.CatalogRevisionSpacecraftTest do
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.SpacecraftConfiguration.{Assignments, Drafts}
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: Fixtures
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Management.{SpacecraftAssignments, SpacecraftDrafts}
   alias Cadence.Platform.Missions
   alias Cadence.Reads.CatalogRevisionSpacecraft
 
@@ -43,7 +43,7 @@ defmodule Cadence.Reads.CatalogRevisionSpacecraftTest do
   test "a craft saved on another revision is 'active' here and 'saved' there", c do
     configure!(c)
     other = insert_catalog_revision!(c)
-    Assignments.append([assignment(c, c.craft.spacecraft_id, other, 99)])
+    SpacecraftAssignments.append([assignment(c, c.craft.spacecraft_id, other, 99)])
 
     {:ok, %{spacecraft: [here]}} =
       CatalogRevisionSpacecraft.page(c.org, c.mid, c.catalog, nil, nil)
@@ -83,7 +83,7 @@ defmodule Cadence.Reads.CatalogRevisionSpacecraftTest do
         id
       end
 
-    ids |> Enum.map(&assignment(c, &1, c.catalog, 1)) |> Assignments.append()
+    ids |> Enum.map(&assignment(c, &1, c.catalog, 1)) |> SpacecraftAssignments.append()
 
     {first, queries} =
       count_queries(fn -> CatalogRevisionSpacecraft.page(c.org, c.mid, c.catalog, nil, 500) end)
@@ -145,14 +145,14 @@ defmodule Cadence.Reads.CatalogRevisionSpacecraftTest do
   defp assignment(c, spacecraft_id, catalog, version) do
     mission = %{organization_id: c.org, mission_id: c.mid}
     document = Map.put(ConfigurationInput.empty(), "catalog_revision_id", catalog)
-    row = Assignments.new(mission, spacecraft_id, version, document, "test", %{})
+    row = SpacecraftAssignments.new(mission, spacecraft_id, version, document, "test", %{})
     %{row | application_basis: "basis"}
   end
 
   # An active generation for the fixture's craft on its catalog (as the withdrawal test does).
   defp configure!(c) do
     {:ok, mission} = Missions.fetch_mission(c.org, c.mid)
-    current = Drafts.snapshot(mission, c.craft)
+    current = SpacecraftDrafts.snapshot(mission, c.craft)
 
     document =
       Map.merge(ConfigurationInput.empty(), %{
@@ -163,8 +163,11 @@ defmodule Cadence.Reads.CatalogRevisionSpacecraftTest do
       })
 
     :ok = Fixtures.change_set_switches!(c.org, c.mid, c.craft.spacecraft_id, document)
-    {:ok, _} = Drafts.save(c.scope, c.mid, c.craft.spacecraft_id, current.token, document)
-    token = Drafts.snapshot(mission, c.craft).token
+
+    {:ok, _} =
+      SpacecraftDrafts.save(c.scope, c.mid, c.craft.spacecraft_id, current.token, document)
+
+    token = SpacecraftDrafts.snapshot(mission, c.craft).token
 
     {:ok, request} = Review.request_many(c.scope, c.mid, %{c.craft.spacecraft_id => token})
     {:ok, approved} = Activations.fetch_approved(request.activation_request_id)

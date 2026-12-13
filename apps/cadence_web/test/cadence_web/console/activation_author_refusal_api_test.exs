@@ -13,10 +13,10 @@ defmodule CadenceWeb.Console.ActivationAuthorRefusalAPITest do
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations, as: ManagementActivations
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: CatalogFixtures
   alias Cadence.Management.Governance
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Auth.{ServiceAccountableRow, ServiceIdentity}
@@ -52,7 +52,7 @@ defmodule CadenceWeb.Console.ActivationAuthorRefusalAPITest do
     save!(a_scope, mission, craft, revision.catalog_revision_id, [42])
     save!(b_scope, mission, craft, revision.catalog_revision_id, [42])
 
-    token = Drafts.snapshot(mission, craft).token
+    token = SpacecraftDrafts.snapshot(mission, craft).token
 
     {:ok, request} =
       Review.request_many(b_scope, mission.mission_id, %{craft.spacecraft_id => token})
@@ -244,11 +244,11 @@ defmodule CadenceWeb.Console.ActivationAuthorRefusalAPITest do
       })
 
     {:ok, _} =
-      Drafts.save(
+      SpacecraftDrafts.save(
         scope,
         mission.mission_id,
         craft.spacecraft_id,
-        Drafts.snapshot(mission, craft).token,
+        SpacecraftDrafts.snapshot(mission, craft).token,
         document
       )
   end

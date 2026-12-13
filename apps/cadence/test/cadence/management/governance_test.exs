@@ -12,7 +12,7 @@ defmodule Cadence.Management.GovernanceTest do
 
   alias Cadence.Management.Governance
 
-  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
 

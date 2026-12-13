@@ -1,4 +1,4 @@
-defmodule Cadence.Management.SourceEndpoints.SourceEndpoint do
+defmodule Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint do
   @moduledoc """
   Mission-owned semantic source endpoint used for ingress identity resolution and
   runtime partition ownership.

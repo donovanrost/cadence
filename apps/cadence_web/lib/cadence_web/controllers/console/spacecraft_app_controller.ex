@@ -8,7 +8,8 @@ defmodule CadenceWeb.Console.SpacecraftAppController do
 
   use CadenceWeb, :controller
 
-  alias Cadence.Management.Applications.{ApplicationInstallations, ConsoleContext}
+  alias Cadence.Management.Applications.ApplicationInstallations
+  alias Cadence.Management.Applications.Contracts.ConsoleContext
   alias Cadence.Management.Spacecraft
   alias Cadence.Reads.MissionApps
   alias CadenceWeb.Console.{ConfigJSON, Problem}

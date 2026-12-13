@@ -18,10 +18,10 @@ defmodule Cadence.Control.ActivationRequests.ConfigurationChanges do
   (change sets own them, DECISIONS #109); `telemetry_enabled` is the value it will run with.
   """
   alias Cadence.Control.SpacecraftConfiguration.Active
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Catalog
   alias Cadence.Management.ConfigurationReviews
   alias Cadence.Management.Spacecraft
+  alias Cadence.Management.SpacecraftDrafts
 
   @page 100
   @protocol ~w(downlink uplink frame_size secondary_header_length insert_zone_length ocf_length truncated_primary_header)
@@ -125,7 +125,7 @@ defmodule Cadence.Control.ActivationRequests.ConfigurationChanges do
   # The reviewed version of each craft: its latest saved version, one query, kept only when it IS
   # the reviewed one (a craft saved since the review is stale; it's counted in `total` only).
   defp reviewed_documents(mission, evidence, ids) do
-    latest = Drafts.latest_many(mission.organization_id, mission.mission_id, ids)
+    latest = SpacecraftDrafts.latest_many(mission.organization_id, mission.mission_id, ids)
 
     for id <- ids,
         %{configuration_revision_id: revision, document: document} <- [latest[id]],

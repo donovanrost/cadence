@@ -15,10 +15,10 @@ defmodule Cadence.Reads.CatalogRevisionSpacecraft do
   """
 
   alias Cadence.Control.ActivationExecution, as: ControlActivations
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Catalog
   alias Cadence.Management.FleetSnapshot
   alias Cadence.Management.Spacecraft
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Reads.SpacecraftCursor
 
   @default_limit 200
@@ -33,7 +33,9 @@ defmodule Cadence.Reads.CatalogRevisionSpacecraft do
     with {:ok, _revision} <- revision(organization_id, mission_id, catalog_revision_id),
          {:ok, after_key} <- SpacecraftCursor.decode(cursor) do
       saved =
-        MapSet.new(Drafts.saved_on_catalog(organization_id, mission_id, catalog_revision_id))
+        MapSet.new(
+          SpacecraftDrafts.saved_on_catalog(organization_id, mission_id, catalog_revision_id)
+        )
 
       active = MapSet.new(active(organization_id, mission_id, catalog_revision_id))
       ids = saved |> MapSet.union(active) |> MapSet.to_list()
@@ -42,7 +44,9 @@ defmodule Cadence.Reads.CatalogRevisionSpacecraft do
         Spacecraft.names_page_of(organization_id, mission_id, ids, after_key, size + 1)
 
       {page, more} = Enum.split(rows, size)
-      versions = Drafts.latest_versions(organization_id, mission_id, Enum.map(page, & &1["id"]))
+
+      versions =
+        SpacecraftDrafts.latest_versions(organization_id, mission_id, Enum.map(page, & &1["id"]))
 
       {:ok,
        %{

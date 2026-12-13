@@ -12,7 +12,8 @@ defmodule Cadence.Management.Configuration.ActorNamesTest do
   import Ecto.Query
 
   alias Cadence.Control.Configuration
-  alias Cadence.Management.Configuration.{Access, ActorNames, RevisionRow}
+  alias Cadence.Management.Configuration.{ActorNames, RevisionRow}
+  alias Cadence.Management.ConfigurationAccess
   alias Cadence.Platform.Accounts.UserRow
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.Contracts.Scope
@@ -28,10 +29,10 @@ defmodule Cadence.Management.Configuration.ActorNamesTest do
   end
 
   test "the writer stores a display name or nil, never an email", c do
-    assert %{"kind" => "user", "name" => "Alice"} = Access.actor(c.alice)
+    assert %{"kind" => "user", "name" => "Alice"} = ConfigurationAccess.actor(c.alice)
 
     unnamed = %{c.alice | user: %{c.alice.user | display_name: nil}}
-    actor = Access.actor(unnamed)
+    actor = ConfigurationAccess.actor(unnamed)
     assert actor["name"] == nil
     refute inspect(actor) =~ "@"
   end

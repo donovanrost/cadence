@@ -5,7 +5,7 @@ defmodule Cadence.Platform.Architecture.ConfigInversionTest do
 
   @reader "Cadence.Management.Configuration.Preview"
   @impl_module "Cadence.Control.Configuration.Generation"
-  @behaviour_module "Cadence.Management.Configuration.GenerationBuilder"
+  @behaviour_module "Cadence.Management.Configuration.Contracts.GenerationBuilder"
 
   defp file(module, layer),
     do: %{path: "lib/#{module}.ex", module: module, layer: layer, feature: nil}

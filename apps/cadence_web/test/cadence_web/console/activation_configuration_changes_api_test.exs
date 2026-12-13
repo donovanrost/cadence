@@ -11,9 +11,9 @@ defmodule CadenceWeb.Console.ActivationConfigurationChangesAPITest do
   alias Cadence.Control.SpacecraftConfiguration.Review
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Activations
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
   alias Cadence.Management.Applications.TelemetryDecomFixtures, as: CatalogFixtures
   alias Cadence.Management.Spacecraft.Contracts.ConfigurationInput
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
   alias CadenceWeb.TestFixtures
@@ -171,7 +171,7 @@ defmodule CadenceWeb.Console.ActivationConfigurationChangesAPITest do
       |> get(c.base <> "/#{id}/configuration-changes?" <> query)
 
   defp tokens(mission, crafts),
-    do: Map.new(crafts, &{&1.spacecraft_id, Drafts.snapshot(mission, &1).token})
+    do: Map.new(crafts, &{&1.spacecraft_id, SpacecraftDrafts.snapshot(mission, &1).token})
 
   defp policy!(scope, mission_id, requirement) do
     policy = ActivationPolicy.load(scope.organization_id, mission_id)
@@ -190,11 +190,11 @@ defmodule CadenceWeb.Console.ActivationConfigurationChangesAPITest do
       })
 
     {:ok, _} =
-      Drafts.save(
+      SpacecraftDrafts.save(
         scope,
         mission.mission_id,
         craft.spacecraft_id,
-        Drafts.snapshot(mission, craft).token,
+        SpacecraftDrafts.snapshot(mission, craft).token,
         document
       )
   end

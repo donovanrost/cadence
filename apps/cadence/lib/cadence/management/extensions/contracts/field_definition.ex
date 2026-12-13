@@ -1,4 +1,4 @@
-defmodule Cadence.Management.Extensions.Presentation.FieldDefinition do
+defmodule Cadence.Management.Extensions.Contracts.FieldDefinition do
   @moduledoc """
   Bounded host-rendered configuration field shared by typed extension points.
 

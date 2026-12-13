@@ -10,8 +10,8 @@ defmodule Cadence.Reads.Readiness do
   """
 
   alias Cadence.Management.Applications.ApplicationInstallations
-  alias Cadence.Management.Applications.SpacecraftConfiguration.{CatalogAuthority, Drafts}
   alias Cadence.Management.Catalog
+  alias Cadence.Management.{CatalogAuthority, SpacecraftDrafts}
   alias Cadence.Management.Comms
   alias Cadence.Management.GroundStations
   alias Cadence.Management.Spacecraft
@@ -115,7 +115,7 @@ defmodule Cadence.Reads.Readiness do
   defp latest_label(organization_id, mission_id, %{catalog_revision_id: id, revision_number: n}) do
     used_by =
       organization_id
-      |> Drafts.catalog_usage_entries(mission_id)
+      |> SpacecraftDrafts.catalog_usage_entries(mission_id)
       |> Enum.count(&(&1.catalog_revision_id == id))
 
     if used_by > 0, do: "rev #{n} · used by #{used_by} spacecraft", else: "rev #{n}"

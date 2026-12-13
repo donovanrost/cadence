@@ -26,7 +26,7 @@ defmodule Cadence.Reads.PassListenerOverlapTest do
 
   alias Cadence.Management.Contacts.{LinkAssignmentStore, PathTemplateStore, ProfileStore}
 
-  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Reads.{Passes, PassListenerOverlap}
 

@@ -37,7 +37,7 @@ defmodule CadenceSimulator.ContactSchedulingFixtures do
   alias Cadence.Management.{ProviderAccountGrants, ProviderAccounts, ProviderCredentials}
   alias Cadence.Management.Providers.Contracts.MissionProvider
 
-  alias Cadence.Management.SourceEndpoints.SourceEndpoint
+  alias Cadence.Management.SourceEndpoints.Contracts.SourceEndpoint
   alias Cadence.Management.Spacecraft
   alias Cadence.Telemetry.PacketDefinition
   alias CadenceSimulator.Provider.Orchestrator

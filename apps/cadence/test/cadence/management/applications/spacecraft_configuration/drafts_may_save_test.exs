@@ -6,18 +6,22 @@ defmodule Cadence.Management.Applications.SpacecraftConfiguration.DraftsMaySaveT
   use Cadence.DataCase, async: false
 
   alias Cadence.CommandReviewFixtures
-  alias Cadence.Management.Applications.SpacecraftConfiguration.Drafts
+  alias Cadence.Management.SpacecraftDrafts
   alias Cadence.Platform.Auth.Contracts.Scope
 
   test "a member who may operate the mission may save; another mission's scope or no person may not" do
     c = CommandReviewFixtures.scope!()
 
-    assert Drafts.may_save?(c.scope, c.mission)
-    refute Drafts.may_save?(%{c.scope | mission_id: "another-mission"}, c.mission)
-    refute Drafts.may_save?(%Scope{organization_id: c.org}, c.mission)
+    assert SpacecraftDrafts.may_save?(c.scope, c.mission)
+    refute SpacecraftDrafts.may_save?(%{c.scope | mission_id: "another-mission"}, c.mission)
+    refute SpacecraftDrafts.may_save?(%Scope{organization_id: c.org}, c.mission)
 
     # authorize/3 refuses the same scopes, with the same code as before.
     assert {:error, :invalid_spacecraft_scope} =
-             Drafts.authorize(%{c.scope | mission_id: "another-mission"}, c.mission, "craft")
+             SpacecraftDrafts.authorize(
+               %{c.scope | mission_id: "another-mission"},
+               c.mission,
+               "craft"
+             )
   end
 end
