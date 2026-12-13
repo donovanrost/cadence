@@ -18,8 +18,8 @@ defmodule Cadence.Reads.CommandGroups do
   stage of its first unfinished member, or of its last member when all are finished.
   """
 
-  alias Cadence.Control.CommandGroups.Contracts.CommandGroup
   alias Cadence.Control.CommandGroups, as: ControlCommandGroups
+  alias Cadence.Control.CommandGroups.Contracts.CommandGroup
   alias Cadence.Control.Commanding
   alias Cadence.Reads.{CommandCatalog, Commands}
   alias Cadence.Reads.CommandGroups.{Expiry, ReleaseRefusals, VerifyTimes, WithdrawnAfterGo}
