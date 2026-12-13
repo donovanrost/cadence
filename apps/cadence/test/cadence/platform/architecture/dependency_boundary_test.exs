@@ -56,17 +56,9 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
     assert kinds(analyze(graph, modules)) == [:unclassified_module]
   end
 
-  test "every feature is sealed unless listed: an internal sink is a surface edge" do
-    sealed = analyze(@surface_graph, @surface_modules)
-    assert [%{kind: :surface, sink_module: "Cadence.Control.Commanding.Queue"}] = sealed.findings
-    assert sealed.unsealed_edges == 0
-
-    listed =
-      analyze(@surface_graph, @surface_modules, unsealed: MapSet.new(["Control.Commanding"]))
-
-    assert listed.findings == []
-    assert listed.unsealed_edges == 1
-    assert listed.unsealed_features == 1
+  test "every feature is sealed: an internal sink is a surface edge" do
+    assert [%{kind: :surface, sink_module: "Cadence.Control.Commanding.Queue"}] =
+             analyze(@surface_graph, @surface_modules).findings
   end
 
   test "Platform features are sealed too" do
@@ -91,11 +83,32 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
     assert analyze(graph, modules).findings == []
   end
 
-  test "a listed feature with no surface edge is stale and fails" do
-    result = analyze(@surface_graph, @surface_modules, unsealed: MapSet.new(["Control.Gone"]))
+  test "a plane, Reads or Platform module may reference only RootComposition" do
+    modules = %{
+      "lib/a.ex" => "Cadence.Data.Runtime.Supervisor",
+      "lib/r.ex" => "Cadence.RootComposition",
+      "lib/c.ex" => "Cadence.ExtensionCatalog",
+      "lib/w.ex" => "CadenceWeb.Thing"
+    }
 
-    assert [%{kind: :unsealed_stale}, %{kind: :surface}] =
-             Enum.sort_by(result.findings, & &1.kind, :desc)
+    allowed = %{"lib/a.ex" => %{"lib/r.ex" => "runtime"}}
+    assert analyze(allowed, modules).findings == []
+
+    for source <- [
+          "Cadence.Data.Thing",
+          "Cadence.Control.Thing",
+          "Cadence.Management.Thing",
+          "Cadence.Reads.Thing",
+          "Cadence.Platform.Thing"
+        ] do
+      graph = %{"lib/a.ex" => %{"lib/c.ex" => "runtime"}}
+
+      assert [%{kind: :composition_reference, sink_module: "Cadence.ExtensionCatalog"}] =
+               analyze(graph, Map.put(modules, "lib/a.ex", source)).findings
+    end
+
+    web = %{"lib/w.ex" => %{"lib/c.ex" => "runtime"}}
+    assert analyze(web, modules).findings == []
   end
 
   test "a schema is internal to its feature, except for Reads" do
@@ -197,19 +210,17 @@ defmodule Cadence.Platform.Architecture.DependencyBoundaryTest do
     test "a clean tree shows zeros on the line the gate parses" do
       graph = %{"lib/a.ex" => %{}}
       analysis = analyze(graph, %{"lib/a.ex" => "Cadence.Control.A"})
-      %{failures: [], lines: [summary, info]} = Report.build(analysis)
+      %{failures: [], lines: [summary]} = Report.build(analysis)
 
       assert summary =~ "dependency boundaries: 0 wrong-way edges, 0 surface edges"
 
       assert summary =~
-               "0 raw sql table edges, 0 config inversion edges, 0 stale unsealed entries."
+               "0 raw sql table edges, 0 config inversion edges, 0 composition references."
 
       refute Regex.match?(
                ~r/(^|[ ,])[1-9][0-9]* /,
                String.replace(summary, ~r/^.*boundaries:/, "")
              )
-
-      assert info =~ "0 surface edges into 0 features on planes/unsealed_features.txt"
     end
 
     test "a finding fails and shows in the summary count" do

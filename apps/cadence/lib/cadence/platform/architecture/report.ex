@@ -5,11 +5,10 @@ defmodule Cadence.Platform.Architecture.Report do
 
   The first summary line has the shape the plane-split gate parses: it contains
   `dependency boundaries:` and every count after it is zero when the tree is clean. The
-  informational line (surface edges the unsealed list still tolerates) never carries that text,
-  so the gate never sees it.
+  line carries nothing else: every finding fails, and there is no informational line.
   """
 
-  alias Cadence.Platform.Architecture.{DependencyBoundary, UnsealedFeatures}
+  alias Cadence.Platform.Architecture.DependencyBoundary
 
   @spec build(map()) :: %{failures: [String.t()], lines: [String.t()]}
   def build(analysis) do
@@ -25,15 +24,11 @@ defmodule Cadence.Platform.Architecture.Report do
         "#{count.(:unclassified_module)} unclassified modules, " <>
         "#{count.(:sql_table)} raw sql table edges, " <>
         "#{count.(:config_inversion)} config inversion edges, " <>
-        "#{count.(:unsealed_stale)} stale unsealed entries."
+        "#{count.(:composition_reference)} composition references."
 
     %{
       failures: Enum.map(analysis.findings, &DependencyBoundary.format_finding/1),
-      lines: [
-        summary,
-        "Architecture not yet enforced: #{analysis.unsealed_edges} surface edges into " <>
-          "#{analysis.unsealed_features} features on #{UnsealedFeatures.path()}."
-      ]
+      lines: [summary]
     }
   end
 end

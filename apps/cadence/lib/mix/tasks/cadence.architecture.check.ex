@@ -16,9 +16,7 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
     * `--summary` - print counts without listing every finding
     * `--strict` - fail when any source-size finding is present
 
-  Every dependency finding fails; there is no baseline. Features still on
-  `planes/unsealed_features.txt` are exempt from the surface rule until their seal node deletes
-  their line. The dependency check also runs `Cadence.Platform.Architecture.LibraryPurity` over
+  Every dependency finding fails; there is no baseline and no exempt feature. The dependency check also runs `Cadence.Platform.Architecture.LibraryPurity` over
   `packages/*/lib`.
   """
 
@@ -31,8 +29,7 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
     LibraryPurity,
     Report,
     SourceSize,
-    SqlTables,
-    UnsealedFeatures
+    SqlTables
   }
 
   @shortdoc "Check architecture size and dependency boundaries"
@@ -113,7 +110,6 @@ defmodule Mix.Tasks.Cadence.Architecture.Check do
 
     analysis =
       DependencyBoundary.analyze(graph, modules,
-        unsealed: UnsealedFeatures.load(repo_root),
         read_source: DependencyBoundary.source_reader(repo_root),
         table_owners: SqlTables.owners(Map.values(modules)),
         config_values: ConfigInversion.config_values(config_sources(repo_root))

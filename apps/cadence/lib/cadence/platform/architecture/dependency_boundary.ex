@@ -6,8 +6,11 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
   Findings, by kind (`Cadence.Platform.Architecture.Finding`):
     * `:direction`: an edge the direction table forbids;
     * `:surface`: a cross-layer edge into a plane or Platform feature's module that is neither its
-      top module nor under `Contracts`, unless the feature is on `planes/unsealed_features.txt`
-      (Reads features are never sinks, DEC-ORCH-17.2);
+      top module nor under `Contracts`; it applies to every plane and Platform feature, and Reads
+      features are never sinks (DEC-ORCH-17.2);
+    * `:composition_reference`: a plane, Reads or Platform module referencing a composition module
+      other than `Cadence.RootComposition`. The check reads the compiled reference graph, so a
+      module name in a `@moduledoc` or other string is not a reference;
     * `:reads_write`: Reads writing another layer's schema, or calling a write function of a plane
       or Platform module (`Cadence.Platform.Architecture.ReadsWrites`);
     * `:schema_internal`: a schema module (`use Ecto.Schema`) referenced from another feature;
@@ -15,8 +18,7 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
     * `:unclassified_module`: a module with no layer;
     * `:sql_table`: a SQL string naming another feature's table (`SqlTables`);
     * `:config_inversion`: a config-hidden dependency without its documented behaviour
-      (`ConfigInversion`);
-    * `:unsealed_stale`: a feature on the unsealed list with no surface edge left (delete its line).
+      (`ConfigInversion`).
   """
 
   alias Cadence.Platform.Architecture.{
@@ -27,10 +29,11 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
     SqlTables
   }
 
+  @root_composition "Cadence.RootComposition"
+
   @type finding :: Finding.t()
 
   @type options :: [
-          unsealed: MapSet.t(String.t()),
           read_source: (String.t() -> String.t() | nil),
           table_owners: {%{String.t() => String.t()}, [{String.t(), [String.t()]}]},
           config_values: %{atom() => [String.t()]},
@@ -39,43 +42,28 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
 
   @doc """
   `graph` is path => %{sink path => label}; `modules` is path => primary module.
-  Returns the findings plus the informational count of surface edges into unsealed features.
   """
-  @spec analyze(map(), %{String.t() => String.t()}, options()) :: %{
-          findings: [finding()],
-          unsealed_edges: non_neg_integer(),
-          unsealed_features: non_neg_integer()
-        }
+  @spec analyze(map(), %{String.t() => String.t()}, options()) :: %{findings: [finding()]}
   def analyze(graph, modules, opts) do
-    unsealed = Keyword.get(opts, :unsealed, MapSet.new())
     read_source = Keyword.get(opts, :read_source, fn _path -> nil end)
     info = file_info(graph, modules, read_source)
     edges = for {source, sinks} <- graph, {sink, label} <- sinks, do: {source, sink, label}
 
     edge_findings =
       Enum.flat_map(edges, fn {source, sink, label} ->
-        layer_edge_findings(info[source], info[sink], label, unsealed)
+        layer_edge_findings(info[source], info[sink], label)
       end)
 
-    surface = surface_edges(edges, info)
     files = info |> Map.values() |> Enum.filter(& &1.module)
 
     findings =
       edge_findings ++
         reads_write_findings(edges, info, read_source) ++
         classification_findings(info) ++
-        stale_findings(unsealed, surface, info) ++
         sql_findings(files, Keyword.get(opts, :table_owners), read_source) ++
         inversion_findings(files, opts, read_source)
 
-    listed = Enum.filter(surface, fn {_s, t, _l} -> MapSet.member?(unsealed, info[t].feature) end)
-
-    %{
-      findings: findings |> Enum.uniq_by(& &1.fingerprint) |> Enum.sort_by(& &1.fingerprint),
-      unsealed_edges: length(listed),
-      unsealed_features:
-        listed |> Enum.map(fn {_s, t, _l} -> info[t].feature end) |> Enum.uniq() |> length()
-    }
+    %{findings: findings |> Enum.uniq_by(& &1.fingerprint) |> Enum.sort_by(& &1.fingerprint)}
   end
 
   @spec format_finding(finding()) :: String.t()
@@ -101,19 +89,28 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
   defp schema?(nil), do: false
   defp schema?(source), do: String.contains?(source, "use Ecto.Schema")
 
-  defp layer_edge_findings(%{layer: ls} = source, %{layer: lt} = sink, label, unsealed)
+  defp layer_edge_findings(%{layer: ls} = source, %{layer: :composition} = sink, label)
+       when ls in [:management, :control, :data, :platform, :reads] do
+    if sink.module == @root_composition,
+      do: [],
+      else: [
+        Finding.between(:composition_reference, source, sink, "#{label}; #{ls} -> composition")
+      ]
+  end
+
+  defp layer_edge_findings(%{layer: ls} = source, %{layer: lt} = sink, label)
        when not is_nil(ls) and not is_nil(lt) and ls != :composition and lt != :composition do
     if ls != lt and not Layer.allowed?(ls, lt) do
       [Finding.between(:direction, source, sink, "#{label}; #{ls} -> #{lt}")]
     else
-      surface_findings(source, sink, label, unsealed) ++ schema_findings(source, sink, label)
+      surface_findings(source, sink, label) ++ schema_findings(source, sink, label)
     end
   end
 
-  defp layer_edge_findings(_source, _sink, _label, _unsealed), do: []
+  defp layer_edge_findings(_source, _sink, _label), do: []
 
-  defp surface_findings(source, sink, label, unsealed) do
-    if surface_candidate?(source, sink) and not MapSet.member?(unsealed, sink.feature),
+  defp surface_findings(source, sink, label) do
+    if surface_candidate?(source, sink),
       do: [Finding.between(:surface, source, sink, "#{label}; #{sink.feature} is sealed")],
       else: []
   end
@@ -132,33 +129,6 @@ defmodule Cadence.Platform.Architecture.DependencyBoundary do
          Finding.between(:schema_internal, source, sink, "#{label}; schema of #{sink.feature}")
        ],
        else: []
-  end
-
-  # Surface-candidate edges whose layers are comparable and whose direction is allowed.
-  defp surface_edges(edges, info) do
-    Enum.filter(edges, fn {s, t, _label} ->
-      source = info[s]
-      sink = info[t]
-
-      source.layer not in [nil, :composition] and sink.layer not in [nil, :composition] and
-        source.layer != sink.layer and Layer.allowed?(source.layer, sink.layer) and
-        surface_candidate?(source, sink)
-    end)
-  end
-
-  defp stale_findings(unsealed, surface, info) do
-    with_edges = MapSet.new(surface, fn {_s, t, _l} -> info[t].feature end)
-
-    for feature <- Enum.sort(unsealed), not MapSet.member?(with_edges, feature) do
-      Finding.build(
-        :unsealed_stale,
-        "planes/unsealed_features.txt",
-        feature,
-        nil,
-        nil,
-        "#{feature} has no surface edge; delete its line"
-      )
-    end
   end
 
   defp reads_write_findings(edges, info, read_source) do

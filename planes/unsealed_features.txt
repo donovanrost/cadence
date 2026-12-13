@@ -1,6 +1,0 @@
-# Plane and Platform features not yet held to ADR-025 section 4 (top module plus Contracts.*).
-# One Layer.Feature per line. A seal node (Z1-S*) deletes its features' lines; a listed feature
-# with no surface edge left fails the architecture check, so a line never outlives its work.
-# Reads features are never subject to the surface rule. Z1z deletes this file.
-
-
