@@ -391,3 +391,6 @@ Format in AGENT_GUIDE.md. DEC-ORCH-n entries are the orchestrator's.
 
 ## DEC-B3-2: `RuntimeCacheKey.plan` already embeds the document version (B3, confirms DEC-B1-3)
 - The key's `document` part holds `document_version` (the `:document_version` option, else the document's `metadata.version`, which `Document.put_version/2` sets on every load) and a fingerprint of the whole document. A request for a new version therefore misses the old plan even before the asynchronous invalidation fact arrives; the fact only cleans. `runtime_cache_key_test` pins this with two documents that differ only in version.
+
+## DEC-B3-3: `EffectiveInterval` is a Reads model (B3, DEC-ORCH-9)
+- `Cadence.Reads.OperationalIntervals.EffectiveInterval`; MAP row re-homed from platform/EV to reads/B3.

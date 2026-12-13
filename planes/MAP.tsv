@@ -1063,7 +1063,7 @@ apps/cadence/lib/cadence/platform/observability/scale_sampler/mailboxes.ex	Caden
 apps/cadence/lib/cadence/platform/observability/scale_sampler/stats.ex	Cadence.Platform.Observability.ScaleSampler.Stats	adapter	platform	PF1
 apps/cadence/lib/cadence/platform/observability/scale_sampler/storage.ex	Cadence.Platform.Observability.ScaleSampler.Storage	adapter	platform	PF1
 apps/cadence/lib/cadence/platform/operational_events.ex	Cadence.Platform.OperationalEvents	adapter	platform	EV
-apps/cadence/lib/cadence/reads/operational_intervals/effective_interval.ex	Cadence.Reads.OperationalIntervals.EffectiveInterval	adapter	platform	EV
+apps/cadence/lib/cadence/reads/operational_intervals/effective_interval.ex	Cadence.Reads.OperationalIntervals.EffectiveInterval	adapter	reads	B3
 apps/cadence/lib/cadence/platform/operational_events/contracts/event.ex	Cadence.Platform.OperationalEvents.Contracts.Event	adapter	platform	EV
 apps/cadence/lib/cadence/platform/operational_events/contracts/fields.ex	Cadence.Platform.OperationalEvents.Contracts.Fields	adapter	platform	EV
 apps/cadence/lib/cadence/data/runtime/contracts/operational_events.ex	Cadence.Data.Runtime.Contracts.OperationalEvents	adapter	data	RN
