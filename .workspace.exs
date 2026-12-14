@@ -12,6 +12,7 @@
           {:layer, :data},
           {:layer, :management},
           {:layer, :control},
+          {:layer, :reads},
           {:layer, :domain},
           {:layer, :application}
         ]
@@ -76,15 +77,32 @@
         ]
       ]
     ],
-    # The layers still in the root app (each extraction node moves one out into its own tag).
+    [
+      id: :reads_boundaries,
+      module: Workspace.Checks.EnforceBoundaries,
+      description:
+        "the Reads layer only depends on Control, Management, Data, Platform and foundation libraries (ADR-025 section 2)",
+      opts: [
+        tag: {:layer, :reads},
+        allowed_tags: [
+          {:layer, :control},
+          {:layer, :management},
+          {:layer, :data},
+          {:layer, :platform},
+          {:layer, :foundation}
+        ]
+      ]
+    ],
+    # What is left in the root app: the composition root (AZ names it).
     [
       id: :domain_boundaries,
       module: Workspace.Checks.EnforceBoundaries,
       description:
-        "the domain only depends on Control, Management, Data, Platform and foundation libraries",
+        "the domain only depends on Reads, Control, Management, Data, Platform and foundation libraries",
       opts: [
         tag: {:layer, :domain},
         allowed_tags: [
+          {:layer, :reads},
           {:layer, :control},
           {:layer, :management},
           {:layer, :data},
@@ -101,6 +119,7 @@
         tag: {:layer, :application},
         allowed_tags: [
           {:layer, :domain},
+          {:layer, :reads},
           {:layer, :control},
           {:layer, :management},
           {:layer, :data},

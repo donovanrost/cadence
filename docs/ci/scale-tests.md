@@ -12,7 +12,7 @@ gh workflow run scale-tests.yml --ref develop -f ref=develop -f 'filter=--only s
 `ref` selects the commit, tag, or branch under test. `--ref` selects the workflow
 revision. The default filter selects the core app's `:scale` tests. To focus on
 one tag, pass `--only TAG` or `TAG`. To run a file, use its repo-relative path
-such as `apps/cadence/test/cadence/reads/fleet_status_scale_test.exs`. Core paths
+such as `apps/cadence_reads/test/cadence/reads/fleet_status_scale_test.exs`. Core paths
 can also start with `test/`. File mode includes scale-tagged tests in the
 selected file. Repeats range from 1 to 10 and default to 3.
 

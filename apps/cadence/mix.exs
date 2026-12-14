@@ -51,6 +51,7 @@ defmodule Cadence.MixProject do
       {:cadence_control, path: "../cadence_control", env: Mix.env()},
       {:cadence_data, path: "../cadence_data", env: Mix.env()},
       {:cadence_management, path: "../cadence_management", env: Mix.env()},
+      {:cadence_reads, path: "../cadence_reads", env: Mix.env()},
       {:cadence_platform, path: "../cadence_platform", env: Mix.env()},
       {:cadence_semantics, path: "../../packages/cadence_semantics"},
       {:ccsds, path: "../../packages/ccsds"},

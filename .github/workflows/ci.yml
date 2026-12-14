@@ -117,14 +117,14 @@ jobs:
               - "scripts/ci/{source_index,tune_postgres}.sh"
               - "mise.toml"
               - "mix.{exs,lock}"
-              - "apps/{cadence_platform,cadence_data,cadence_management,cadence_control,cadence,cadence_web,cadence_simulator}/mix.{exs,lock}"
+              - "apps/{cadence_platform,cadence_data,cadence_management,cadence_control,cadence_reads,cadence,cadence_web,cadence_simulator}/mix.{exs,lock}"
               - "config/{config,dev,runtime,test_partition}.exs"
-              - "apps/{cadence_platform,cadence_data,cadence_management,cadence_control,cadence,cadence_web,cadence_simulator}/config/{config,dev,runtime}.exs"
+              - "apps/{cadence_platform,cadence_data,cadence_management,cadence_control,cadence_reads,cadence,cadence_web,cadence_simulator}/config/{config,dev,runtime}.exs"
               - "dev/reflect_orbital_simulator.exs"
               - "dev/reflect_orbital/{fixture,configuration,activation,live_contacts}.exs"
               - "dev/seed/**"
               - "dev/catalogs/demo_spacecraft.yaml"
-              - "apps/cadence/lib/cadence/reads/{fleet_status,passes}.ex"
+              - "apps/cadence_reads/lib/cadence/reads/{fleet_status,passes}.ex"
               - "apps/cadence_web/lib/cadence_web/controllers/console/{spa_controller,fleet_controller,fleet_json,pass_controller,pass_json}.ex"
               - "apps/cadence_web/lib/cadence_web/console/{shell,pass_list_params,window_page_params,window_params}.ex"
               - "apps/cadence_web/lib/cadence_web/channels/console_socket.ex"
@@ -333,7 +333,7 @@ jobs:
         with:
           node: "false"
       # The Platform app's own suite, on its own database (cadence_test_platform_<partition>): no
-      # higher layer's schema exists there. Data, Management and Control follow, then the layers still in apps/cadence.
+      # higher layer's schema exists there. Data, Management, Control and Reads follow, then the composition root's own tests in apps/cadence.
       - name: Platform app, mix test --partitions 2
         working-directory: apps/cadence_platform
         run: mix test --partitions 2 --slowest-modules 10
@@ -351,6 +351,11 @@ jobs:
       # and Control schemas). Its no-start tests run in "Plane tests" (mix test.planes).
       - name: Control app, mix test --partitions 2
         working-directory: apps/cadence_control
+        run: mix test --partitions 2 --slowest-modules 10
+      # The Reads app's own suite, on cadence_test_reads_<partition> (every layer's schema). Its
+      # no-start tests run in "Plane tests" (mix test.planes).
+      - name: Reads app, mix test --partitions 2
+        working-directory: apps/cadence_reads
         run: mix test --partitions 2 --slowest-modules 10
       - name: mix test --partitions 2
         working-directory: apps/cadence
@@ -846,7 +851,7 @@ jobs:
       # the first one exists this step only reports that; adding one needs no workflow change.
       - name: mix test --only questdb
         run: |
-          for app in apps/cadence_control apps/cadence; do
+          for app in apps/cadence_control apps/cadence_reads apps/cadence; do
             if ! grep -rqE '@(module)?tag[[:space:]]+:questdb\b' "$app/test"; then
               echo "No :questdb-tagged tests in $app."
               continue
@@ -893,7 +898,7 @@ jobs:
         env:
           CADENCE_TEST_INGRESS_JOURNAL: "off"
         run: |
-          for app in apps/cadence_control apps/cadence; do
+          for app in apps/cadence_control apps/cadence_reads apps/cadence; do
             if ! grep -rqE '@moduletag[[:space:]]+:ingest_journal_matrix\b' "$app/test"; then
               echo "No :ingest_journal_matrix tests in $app."
               continue

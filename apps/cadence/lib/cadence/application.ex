@@ -27,18 +27,10 @@ defmodule Cadence.Application do
       |> Application.get_env(:environment_admin, [])
       |> EnvironmentAdminPolicy.from_config()
 
+    # The layers below start with their own applications (Reads' caches and supervisors in
+    # `Cadence.Reads.Application`); the root's own processes follow them.
     children =
-      [
-        # The reads' cache of the history store's receipts (Fleet, a spacecraft's points).
-        Cadence.Reads.DurableReceiptCache,
-        # The reads' one per-revision cache of what the compiled plans yield: the monitoring plan,
-        # what it monitors, the derived points (#1228).
-        Cadence.Reads.RevisionPlans,
-        Cadence.Reads.PointParameters,
-        {Cadence.Reads.Supervisor, composition: composition.reads},
-        {Cadence.Reads.Dashboards.Supervisor, composition: composition.reads}
-      ] ++
-        background_job_children() ++
+      background_job_children() ++
         retention_children() ++
         [{Drain, callback: fn -> drain_runtime(composition) end}]
 
@@ -85,7 +77,7 @@ defmodule Cadence.Application do
   end
 
   defp maybe_bootstrap_data_sources do
-    data_sources_config = Application.get_env(:cadence, :data_sources, [])
+    data_sources_config = Application.get_env(:cadence_reads, :data_sources, [])
 
     if Keyword.get(data_sources_config, :bootstrap_defaults?, false) do
       _ = DataSources.ensure_default_managed_sources!()

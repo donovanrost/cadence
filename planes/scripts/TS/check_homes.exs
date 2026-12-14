@@ -3,9 +3,9 @@
 #
 #   cd apps/<app> && MIX_ENV=test mise exec -- mix run --no-start ../../planes/scripts/TS/check_homes.exs [--tsv out.tsv] [--quiet]
 #
-# Run it in every app that holds tests: `apps/cadence_platform`, `apps/cadence_data`, `apps/cadence_management` and `apps/cadence_control` (homes platform, data, management and control; platform folders are
-# `test/cadence/platform` and `test/support/platform`) and `apps/cadence` (the layers still in it,
-# `root`). A test file or support module sits in the folder of the lowest app that can compile it,
+# Run it in every app that holds tests: `apps/cadence_platform`, `apps/cadence_data`, `apps/cadence_management`, `apps/cadence_control` and `apps/cadence_reads` (homes platform, data, management,
+# control and reads; platform folders are `test/cadence/platform` and `test/support/platform`) and
+# `apps/cadence` (the composition root, `root`). A test file or support module sits in the folder of the lowest app that can compile it,
 # and that app's own `test/` holds it, so each app is checked against the folders it contains.
 #
 # Homes, lowest first: platform < management, data < control < reads < root. An app may use the apps

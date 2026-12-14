@@ -5,7 +5,7 @@ defmodule Cadence.TestSupport.LayerJobRunner do
   a layer's test runs the jobs its layer owns and so needs only that layer's key, never the root.
 
   The keys are `config :cadence_management, :job_handlers`, `config :cadence_data, :job_handlers`,
-  `config :cadence_control, :job_handlers` and `config :cadence, :reads_job_handlers` (CP, AD, AC).
+  `config :cadence_control, :job_handlers` and `config :cadence_reads, :job_handlers` (CP, AD, AC, AR).
   It reads configuration only and names no layer's module, so it lives in Platform's test support;
   every app above uses it through the dependency. Tests that check the merge itself belong to the
   root.
@@ -23,5 +23,5 @@ defmodule Cadence.TestSupport.LayerJobRunner do
     do: Runner.new(Application.get_env(:cadence_control, :job_handlers, %{}))
 
   def for_layer(:reads),
-    do: Runner.new(Application.get_env(:cadence, :reads_job_handlers, %{}))
+    do: Runner.new(Application.get_env(:cadence_reads, :job_handlers, %{}))
 end

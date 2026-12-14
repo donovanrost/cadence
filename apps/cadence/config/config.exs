@@ -3,12 +3,13 @@ import Config
 # The layers' own configuration (ADR-021 section 5: a dependency's config is not loaded, so every
 # project that runs a layer imports it through this chain). A file can be imported once per load
 # (DEC-AM-2): Platform's config comes first, then each layer's own `layer.exs`, which never imports
-# the layer below. Management and Data are siblings, and Control sits on both, so this file imports all three. A layer's own
+# the layer below. Management and Data are siblings, Control sits on both and Reads on all three, so this file imports all four. A layer's own
 # `config.exs` is Platform's config plus its `layer.exs`.
 import_config "../../cadence_platform/config/config.exs"
 import_config "../../cadence_data/config/layer.exs"
 import_config "../../cadence_management/config/layer.exs"
 import_config "../../cadence_control/config/layer.exs"
+import_config "../../cadence_reads/config/layer.exs"
 
 # Composition (the root's config): the values a lower layer reads through a documented port
 # (DEC-SP-4, `Inversion (DEC-SP-4): config <app>, :<key>` in the port's moduledoc) but whose
@@ -97,84 +98,7 @@ config :cadence_management,
   # Builds runtime activations for profile-framed change-set applies (DECISIONS #36).
   configuration_generation: Cadence.Control.Configuration.Generation
 
-# The durable job handlers, by job type (Cadence.Platform.Jobs.Handler). Each layer declares its
-# own; the root merges them in dependency order (Cadence.RootComposition.job_handlers/0).
-config :cadence, :reads_job_handlers, %{
-  mission_event_rebuild: {Cadence.Reads.MissionEvents.Projection, :execute_enqueued_run}
-}
-
 config :cadence,
-  data_sources: [
-    persisted?: true,
-    bootstrap_defaults?: true
-  ],
-  data_source_adapters: [
-    telemetry: [
-      version: 1,
-      label: "Telemetry",
-      description: "Latest and historical spacecraft telemetry.",
-      module: Cadence.Reads.Dashboards.Sources.Telemetry,
-      probe_module: Cadence.Control.DataSources.Probes.Telemetry,
-      default_data_source_capabilities: %{
-        latest?: true,
-        range_scan?: true,
-        bounded_history?: true,
-        watermarks?: true,
-        native_decimation?: false
-      }
-    ],
-    limits: [
-      version: 1,
-      label: "Limits",
-      description: "Current and historical telemetry limit state.",
-      module: Cadence.Reads.Dashboards.Sources.Limits,
-      default_data_source_capabilities: %{
-        latest_state?: true,
-        event_history?: true,
-        definition_intervals?: true,
-        watermarks?: true
-      }
-    ],
-    operational_observables: [
-      version: 1,
-      label: "Operational observables",
-      description: "Cadence operational state and metric projections.",
-      module: Cadence.Reads.Dashboards.Sources.OperationalObservables,
-      default_data_source_capabilities: %{
-        constellation_health?: true,
-        watermarks?: false
-      }
-    ],
-    events: [
-      version: 1,
-      label: "Events",
-      description: "Mission, contact, source, and data-management events.",
-      module: Cadence.Reads.Dashboards.Sources.Events,
-      default_data_source_capabilities: %{
-        contact_intervals?: true,
-        mission_timeline?: true,
-        source_health_transitions?: true,
-        source_watermark_events?: true,
-        source_capability_postures?: true,
-        telemetry_revision_decisions?: true,
-        watermarks?: false
-      }
-    ]
-  ],
-  dashboard_source_circuit_breaker: [
-    enabled?: true,
-    failure_threshold: 3,
-    backoff_ms: 30_000
-  ],
-  dashboard_source_execution: [
-    max_concurrency: 4,
-    timeout_ms: 5_000
-  ],
-  dashboard_source_readiness_policy: [
-    policy_id: :default,
-    block_source_health: [:unavailable],
-    block_freshness: [:fresh]
-  ],
   generators: [timestamp_type: :utc_datetime_usec]
 
 import_config "#{config_env()}.exs"
