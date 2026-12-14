@@ -13,7 +13,7 @@
           {:layer, :management},
           {:layer, :control},
           {:layer, :reads},
-          {:layer, :domain},
+          {:layer, :composition},
           {:layer, :application}
         ]
       ]
@@ -93,14 +93,15 @@
         ]
       ]
     ],
-    # What is left in the root app: the composition root (AZ names it).
+    # `apps/cadence`: the composition root. It wires the layer apps and is depended on by the
+    # edge apps (web, simulator) only.
     [
-      id: :domain_boundaries,
+      id: :composition_boundaries,
       module: Workspace.Checks.EnforceBoundaries,
       description:
-        "the domain only depends on Reads, Control, Management, Data, Platform and foundation libraries",
+        "the composition root only depends on Reads, Control, Management, Data, Platform and foundation libraries",
       opts: [
-        tag: {:layer, :domain},
+        tag: {:layer, :composition},
         allowed_tags: [
           {:layer, :reads},
           {:layer, :control},
@@ -114,11 +115,12 @@
     [
       id: :application_boundaries,
       module: Workspace.Checks.EnforceBoundaries,
-      description: "applications only depend on the domain, Platform and foundation libraries",
+      description:
+        "applications only depend on the composition root, the layers and foundation libraries",
       opts: [
         tag: {:layer, :application},
         allowed_tags: [
-          {:layer, :domain},
+          {:layer, :composition},
           {:layer, :reads},
           {:layer, :control},
           {:layer, :management},
