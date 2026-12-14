@@ -2,7 +2,7 @@ defmodule Cadence.Platform.Administration.PlatformBindingAuditTest do
   @moduledoc "ux U53's Admin › Audit line for a platform-wide binding switch (DECISIONS #90)."
   use Cadence.DataCase, async: true
 
-  alias Cadence.Platform.Administration.PlatformEvents
+  alias Cadence.Platform.PlatformAudit, as: AuditEvents
   alias Cadence.Reads.Administration.PlatformAudit
 
   test "the line, singular and plural, and a count that wasn't recorded is left out" do
@@ -21,7 +21,7 @@ defmodule Cadence.Platform.Administration.PlatformBindingAuditTest do
     record("b-3", %{"from" => from, "to" => to, "reason" => "Move."})
 
     lines =
-      PlatformEvents.list(limit: 10)
+      AuditEvents.list(limit: 10)
       |> PlatformAudit.events()
       |> Map.new(&{&1.target.id, &1.action})
 
@@ -37,7 +37,7 @@ defmodule Cadence.Platform.Administration.PlatformBindingAuditTest do
 
   defp record(binding_id, details) do
     :ok =
-      PlatformEvents.record("user-audit", "platform_binding_switched", %{
+      AuditEvents.record("user-audit", "platform_binding_switched", %{
         target: {"data_source_binding", binding_id, binding_id},
         details: details
       })

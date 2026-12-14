@@ -12,7 +12,8 @@ defmodule Cadence.Platform.Administration.PlatformNamesTest do
   alias Cadence.Platform.Accounts.Contracts.User
   alias Cadence.Platform.Accounts.{OrganizationMembershipRow, UserRow}
 
-  alias Cadence.Platform.Administration.{PlatformEvents, PlatformNames}
+  alias Cadence.Platform.Administration.PlatformNames
+  alias Cadence.Platform.PlatformAudit, as: AuditEvents
 
   alias Cadence.Reads.PlatformDirectory
 
@@ -81,13 +82,13 @@ defmodule Cadence.Platform.Administration.PlatformNamesTest do
 
     test "Admin › Audit names the platform admin who acted, never by email", c do
       :ok =
-        PlatformEvents.record("nameless-470p", "organization_created", %{
+        AuditEvents.record("nameless-470p", "organization_created", %{
           organization_id: @org,
           target: {"organization", @org, "Org"}
         })
 
       :ok =
-        PlatformEvents.record("admin-470", "organization_created", %{
+        AuditEvents.record("admin-470", "organization_created", %{
           organization_id: @org,
           target: {"organization", @org, "Org"}
         })

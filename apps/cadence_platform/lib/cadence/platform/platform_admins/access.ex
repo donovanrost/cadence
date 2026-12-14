@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.Administration.Access do
+defmodule Cadence.Platform.PlatformAdmins.Access do
   @moduledoc "Fresh platform administrator admission after the host checks session admin mode."
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.User

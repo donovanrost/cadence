@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.Administration.PlatformEvents do
+defmodule Cadence.Platform.PlatformAudit do
   @moduledoc """
   The platform audit (console L7): what platform administrators did, with the actor from the
   scope, the organization it touched (if any) and a target. Entries hold ids, names and
@@ -15,7 +15,7 @@ defmodule Cadence.Platform.Administration.PlatformEvents do
   require Logger
 
   alias Cadence.Boundary.Ids
-  alias Cadence.Platform.Administration.PlatformEventRow
+  alias Cadence.Platform.PlatformAudit.PlatformEventRow
   alias Cadence.Platform.Repo
 
   @actions ~w(organization_created invitation_created invitation_withdrawn service_identity_issued

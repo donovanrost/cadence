@@ -6,7 +6,7 @@ fe-setup, 2026-11-13. Spec: ux `screens/Admin.md` (c6547f8d). DECISIONS #75. Beh
 ## What exists (read, 2026-11-13)
 - **No `/api/v1/admin` endpoints.** The LiveView pages call `PlatformOverview`, `OrganizationDirectory`,
   `OrganizationCreation`, `OrganizationDetail`, `OrganizationInvitations`, `ServiceIdentityIssuance` through a
-  per-visit `action_token`. Authorization: `Cadence.Platform.Administration.Access.authorize/1` (admin mode + active user +
+  per-visit `action_token`. Authorization: `Cadence.Platform.PlatformAdmins.Access.authorize/1` (admin mode + active user +
   platform_admin), which the console API can call as is.
 - **Organizations:** the directory has only `{id, name, slug}` (50 per page by slug). `OrganizationRow.inserted_at`
   exists but isn't projected; `Accounts.count_organization_members/1` exists; no mission count helper.

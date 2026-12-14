@@ -11,7 +11,7 @@ defmodule Cadence.Platform.Administration.PlatformNames do
   """
 
   alias Cadence.Platform.Accounts.PlatformDirectory
-  alias Cadence.Platform.Administration.Access
+  alias Cadence.Platform.PlatformAdmins.Access
 
   @spec display_names(term(), [binary()]) ::
           {:ok, %{binary() => binary() | nil}} | {:error, term()}

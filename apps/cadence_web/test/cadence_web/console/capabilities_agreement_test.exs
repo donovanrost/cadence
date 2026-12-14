@@ -8,8 +8,8 @@ defmodule CadenceWeb.Console.CapabilitiesAgreementTest do
   alias Cadence.Control.CommandGroups.GroupAbort
   alias Cadence.Management.Commanding
   alias Cadence.Platform.Accounts
-  alias Cadence.Platform.Administration.OrganizationPeople
   alias Cadence.Platform.Auth.Contracts.Scope
+  alias Cadence.Platform.OrganizationPeople.Directory
   alias Cadence.Platform.Policy
   alias CadenceWeb.Console.Capabilities
   alias CadenceWeb.TestFixtures
@@ -61,7 +61,7 @@ defmodule CadenceWeb.Console.CapabilitiesAgreementTest do
       end
 
     members =
-      case OrganizationPeople.invite(scope, c.org.organization_id, %{"email" => "bad"}) do
+      case Directory.invite(scope, c.org.organization_id, %{"email" => "bad"}) do
         {:error, :forbidden} -> []
         {:error, {:invalid, _}} -> ["org.invite", "org.manage_members"]
       end
@@ -108,7 +108,7 @@ defmodule CadenceWeb.Console.CapabilitiesAgreementTest do
 
   test "People member capabilities match enforcement for each member", c do
     {:ok, people} =
-      OrganizationPeople.load(scope(c.member, c.org), c.org.organization_id,
+      Directory.load(scope(c.member, c.org), c.org.organization_id,
         capabilities: &Capabilities.contributed/1
       )
 

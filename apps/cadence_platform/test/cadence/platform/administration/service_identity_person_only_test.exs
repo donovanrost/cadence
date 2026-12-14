@@ -9,10 +9,10 @@ defmodule Cadence.Platform.Administration.ServiceIdentityPersonOnlyTest do
 
   import Ecto.Query
 
-  alias Cadence.Platform.Administration.{OrganizationPeople, ServiceIdentityAdministration}
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Auth.{ServiceIdentity, ServiceIdentityRow}
+  alias Cadence.Platform.OrganizationPeople.{Directory, ServiceIdentityAdministration}
   alias Cadence.Platform.Policy
 
   @org "org-281"
@@ -65,7 +65,7 @@ defmodule Cadence.Platform.Administration.ServiceIdentityPersonOnlyTest do
 
     test "on list", c do
       assert {:error, :authenticated_user_required} =
-               OrganizationPeople.service_identities(c.service, @org)
+               Directory.service_identities(c.service, @org)
     end
 
     test "by the policy itself, which the host-action path passes through", c do
@@ -93,7 +93,7 @@ defmodule Cadence.Platform.Administration.ServiceIdentityPersonOnlyTest do
       assert rotated != token
 
       assert {:ok, %{service_identities: listed}} =
-               OrganizationPeople.service_identities(c.person, @org)
+               Directory.service_identities(c.person, @org)
 
       assert Enum.any?(listed, &(&1.id == id))
       assert :ok = ServiceIdentityAdministration.revoke(c.person, @org, id)

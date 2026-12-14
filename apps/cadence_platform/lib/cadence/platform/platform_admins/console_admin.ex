@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.Administration.ConsoleAdmin do
+defmodule Cadence.Platform.PlatformAdmins.ConsoleAdmin do
   @moduledoc """
   Platform administrators' writes for the console admin area (L7), each recorded in the platform
   audit (`PlatformEvents`). Every call first checks `Access.authorize/1` (admin mode, an active
@@ -6,14 +6,9 @@ defmodule Cadence.Platform.Administration.ConsoleAdmin do
   platform admin passes for any organization.
   """
 
-  alias Cadence.Platform.Administration.{
-    Access,
-    OrganizationCreation,
-    OrganizationInvitations,
-    OrganizationPeople,
-    PlatformEvents,
-    ServiceIdentityAdministration
-  }
+  alias Cadence.Platform.OrganizationPeople.{Directory, ServiceIdentityAdministration}
+  alias Cadence.Platform.PlatformAdmins.{Access, OrganizationCreation, OrganizationInvitations}
+  alias Cadence.Platform.PlatformAudit
 
   alias Cadence.Platform.Auth
   alias Cadence.Platform.Organizations
@@ -67,7 +62,7 @@ defmodule Cadence.Platform.Administration.ConsoleAdmin do
 
   def withdraw_invitation(scope, organization_id, invitation_id) do
     with {:ok, admin} <- Access.authorize(scope),
-         :ok <- OrganizationPeople.revoke_invitation(scope, organization_id, invitation_id) do
+         :ok <- Directory.revoke_invitation(scope, organization_id, invitation_id) do
       record(admin, "invitation_withdrawn", organization_id, {"invitation", invitation_id, nil})
       {:ok, %{id: invitation_id, state: "withdrawn"}}
     end
@@ -128,12 +123,12 @@ defmodule Cadence.Platform.Administration.ConsoleAdmin do
   @doc "Admin mode entered or left (the session's own action; the actor is the signed-in user)."
   def record_admin_mode(user_id, :entered, expires_at),
     do:
-      PlatformEvents.record(user_id, "admin_mode_entered", %{
+      PlatformAudit.record(user_id, "admin_mode_entered", %{
         details: %{"expires_at" => expires_at}
       })
 
   def record_admin_mode(user_id, :left, _expires_at),
-    do: PlatformEvents.record(user_id, "admin_mode_left", %{})
+    do: PlatformAudit.record(user_id, "admin_mode_left", %{})
 
   defp create(scope, name, slug) do
     case OrganizationCreation.create(scope, %{"display_name" => name, "slug" => slug}) do
@@ -186,7 +181,7 @@ defmodule Cadence.Platform.Administration.ConsoleAdmin do
 
   defp record(admin, action, organization_id, target),
     do:
-      PlatformEvents.record(admin.user_id, action, %{
+      PlatformAudit.record(admin.user_id, action, %{
         organization_id: organization_id,
         target: target
       })

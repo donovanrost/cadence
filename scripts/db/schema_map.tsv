@@ -151,7 +151,7 @@ organization_memberships	platform	Cadence.Platform.Accounts.OrganizationMembersh
 organizations	platform	Cadence.Platform.Organizations.OrganizationRow	organizations	move
 partition_stream_keys	data	raw SQL: Data.Runtime.PartitionStreamKeys	partition_stream_keys	move
 pass_prediction_states	control	Cadence.Control.PassPrediction.PredictionStateRow	pass_prediction_states	move
-platform_events	platform	Cadence.Platform.Administration.PlatformEventRow	platform_events	move
+platform_events	platform	Cadence.Platform.PlatformAudit.PlatformEventRow	platform_events	move
 predicted_passes	control	Cadence.Control.PassPrediction.PredictedPassRow	predicted_passes	move
 protocol_anomalies	data	Cadence.Data.Protocol.RecordArchive.Postgres.ProtocolAnomalyRow	protocol_anomalies	move
 protocol_archive_quarantine	data	Cadence.Data.Protocol.RecordArchive.Quarantine.EntryRow	protocol_archive_quarantine	move
