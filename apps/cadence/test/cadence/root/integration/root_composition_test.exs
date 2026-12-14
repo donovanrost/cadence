@@ -39,7 +39,7 @@ defmodule Cadence.Integration.RootCompositionTest do
       {:cadence_management, :job_handlers},
       {:cadence_data, :job_handlers},
       {:cadence_control, :job_handlers},
-      {:cadence, :reads_job_handlers}
+      {:cadence_reads, :job_handlers}
     ]
 
     declared = Enum.map(layers, fn {app, key} -> Application.fetch_env!(app, key) end)
