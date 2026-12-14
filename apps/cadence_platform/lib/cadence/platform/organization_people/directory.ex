@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.Administration.OrganizationPeople do
+defmodule Cadence.Platform.OrganizationPeople.Directory do
   @moduledoc """
   The organization people directory and member invitations for organization
   admins (the console People screen).

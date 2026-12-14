@@ -3,6 +3,7 @@ defmodule Cadence.Data.Telemetry.HistoryStore do
   Pluggable backend for telemetry sample history.
   """
 
+  alias Cadence.Boundary.Modules
   alias Cadence.Data.Telemetry.Contracts.{PhysicalSampleQuery, Sample}
   alias Cadence.Data.Telemetry.Storage
 
@@ -67,7 +68,7 @@ defmodule Cadence.Data.Telemetry.HistoryStore do
     with :ok <- PhysicalSampleQuery.validate(query) do
       backend = backend(policy)
 
-      if function_exported?(backend, :fetch_sample, 2) do
+      if Modules.exports?(backend, :fetch_sample, 2) do
         backend.fetch_sample(query, operation_opts(policy, opts))
         |> validate_physical_sample_result(query)
       else
@@ -103,7 +104,7 @@ defmodule Cadence.Data.Telemetry.HistoryStore do
   def child_spec(%{backend: backend, backend_opts: backend_opts}) do
     backend = ensure_backend_loaded!(backend)
 
-    if function_exported?(backend, :child_spec, 1) do
+    if Modules.exports?(backend, :child_spec, 1) do
       backend.child_spec(backend_opts)
     end
   end
@@ -121,7 +122,7 @@ defmodule Cadence.Data.Telemetry.HistoryStore do
   def persist_samples(%{} = policy, samples) when is_list(samples) do
     backend = backend(policy)
 
-    if function_exported?(backend, :persist_samples, 2) do
+    if Modules.exports?(backend, :persist_samples, 2) do
       backend.persist_samples(samples, backend_context(policy))
     else
       backend.persist_samples(samples)
@@ -161,7 +162,7 @@ defmodule Cadence.Data.Telemetry.HistoryStore do
     backend = backend(policy)
     opts = Keyword.put(opts, :organization_id, organization_id)
 
-    if function_exported?(backend, :observation_page, 3),
+    if Modules.exports?(backend, :observation_page, 3),
       do: backend.observation_page(mission_id, point_id, operation_opts(policy, opts)),
       else: {:error, {:unsupported_history_capability, backend, :observation_page}}
   end
@@ -180,10 +181,10 @@ defmodule Cadence.Data.Telemetry.HistoryStore do
     backend = backend(policy)
 
     cond do
-      function_exported?(backend, :sample_history_result, 4) ->
+      Modules.exports?(backend, :sample_history_result, 4) ->
         backend.sample_history_result(mission_id, point_id, opts, policy.backend_opts)
 
-      function_exported?(backend, :sample_history_result, 3) ->
+      Modules.exports?(backend, :sample_history_result, 3) ->
         backend.sample_history_result(mission_id, point_id, operation_opts(policy, opts))
 
       true ->
@@ -249,10 +250,10 @@ defmodule Cadence.Data.Telemetry.HistoryStore do
 
     result =
       cond do
-        function_exported?(backend, :decimated_sample_history_result, 4) ->
+        Modules.exports?(backend, :decimated_sample_history_result, 4) ->
           backend.decimated_sample_history_result(mission_id, point_id, opts, policy.backend_opts)
 
-        function_exported?(backend, :decimated_sample_history_result, 3) ->
+        Modules.exports?(backend, :decimated_sample_history_result, 3) ->
           backend.decimated_sample_history_result(
             mission_id,
             point_id,
@@ -293,10 +294,10 @@ defmodule Cadence.Data.Telemetry.HistoryStore do
     backend = backend(policy)
 
     cond do
-      function_exported?(backend, :sample_watermark_result, 4) ->
+      Modules.exports?(backend, :sample_watermark_result, 4) ->
         backend.sample_watermark_result(mission_id, point_id, opts, policy.backend_opts)
 
-      function_exported?(backend, :sample_watermark_result, 3) ->
+      Modules.exports?(backend, :sample_watermark_result, 3) ->
         backend.sample_watermark_result(mission_id, point_id, operation_opts(policy, opts))
 
       true ->
@@ -323,8 +324,8 @@ defmodule Cadence.Data.Telemetry.HistoryStore do
     backend = backend(policy)
 
     cond do
-      function_exported?(backend, :reset, 1) -> backend.reset(backend_opts)
-      function_exported?(backend, :reset, 0) -> backend.reset()
+      Modules.exports?(backend, :reset, 1) -> backend.reset(backend_opts)
+      Modules.exports?(backend, :reset, 0) -> backend.reset()
       true -> :ok
     end
   end
@@ -353,7 +354,7 @@ defmodule Cadence.Data.Telemetry.HistoryStore do
       when is_binary(mission_id) and is_binary(source_endpoint_id) and is_list(opts) do
     backend = backend(policy)
 
-    if function_exported?(backend, :latest_for_source_endpoint, 3) do
+    if Modules.exports?(backend, :latest_for_source_endpoint, 3) do
       backend.latest_for_source_endpoint(
         mission_id,
         source_endpoint_id,
@@ -379,7 +380,7 @@ defmodule Cadence.Data.Telemetry.HistoryStore do
     do: Keyword.merge(backend_opts, opts)
 
   defp sample_history_from_backend(policy, backend, mission_id, point_id, opts) do
-    if function_exported?(backend, :sample_history, 4) do
+    if Modules.exports?(backend, :sample_history, 4) do
       backend.sample_history(mission_id, point_id, opts, policy.backend_opts)
     else
       backend.sample_history(mission_id, point_id, operation_opts(policy, opts))

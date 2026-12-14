@@ -6,7 +6,7 @@ defmodule Cadence.Reads.Administration.ConsoleRuntime do
   never zero. Telemetry reads run at most 4 at a time and give up after 5 s per mission.
   """
 
-  alias Cadence.Platform.Administration
+  alias Cadence.Platform.PlatformAdmins
   alias Cadence.Reads.Administration.ConsoleOrganizations
   alias Cadence.Reads.{FleetStatus, MissionRuntimeStatus}
 
@@ -15,7 +15,7 @@ defmodule Cadence.Reads.Administration.ConsoleRuntime do
 
   @spec load(term()) :: {:ok, map()} | {:error, term()}
   def load(scope) do
-    with {:ok, _admin} <- Administration.authorize_admin(scope) do
+    with {:ok, _admin} <- PlatformAdmins.authorize(scope) do
       missions = ConsoleOrganizations.missions(@cap)
 
       received = last_received(missions)

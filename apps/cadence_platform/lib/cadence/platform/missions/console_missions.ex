@@ -1,4 +1,4 @@
-defmodule Cadence.Platform.Administration.ConsoleMissions do
+defmodule Cadence.Platform.Missions.ConsoleMissions do
   @moduledoc """
   Console mission create (§11 L4; fe-setup's docs/apogee/plans/mission-create.md): a slug check
   and the create, in the organization the path names. Organization admins and platform admins

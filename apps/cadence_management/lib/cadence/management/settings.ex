@@ -1,6 +1,7 @@
 defmodule Cadence.Management.Settings do
   @moduledoc "Settings composition; registered domain owners validate and save their values."
   require Logger
+  alias Cadence.Boundary.Modules
   alias Cadence.Management.ActivationPolicy
   alias Cadence.Management.Applications.{ApplicationInstallations, Registry}
   alias Cadence.Management.Settings.{ConsoleSettings, History, PassReviewSection}
@@ -43,7 +44,7 @@ defmodule Cadence.Management.Settings do
   end
 
   defp save_section(provider, scope, mission_id, token, input, opts) do
-    if function_exported?(provider, :save, 5),
+    if Modules.exports?(provider, :save, 5),
       do: provider.save(scope, mission_id, token, input, opts),
       else: provider.save(scope, mission_id, token, input)
   rescue

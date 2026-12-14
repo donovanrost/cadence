@@ -21,6 +21,7 @@ defmodule Cadence.Reads.TransportProviderOptions do
   configuration can't disagree.
   """
 
+  alias Cadence.Boundary.Modules
   alias Cadence.Management.Providers
   alias Cadence.Platform.ExtensionPorts
 
@@ -183,7 +184,7 @@ defmodule Cadence.Reads.TransportProviderOptions do
         egress_refusal(module, delivery) != nil
 
   defp egress_refusal(module, delivery) do
-    if function_exported?(module, :egress_refusal, 1), do: module.egress_refusal(delivery)
+    if Modules.exports?(module, :egress_refusal, 1), do: module.egress_refusal(delivery)
   end
 
   defp profile_items(provider, key) do

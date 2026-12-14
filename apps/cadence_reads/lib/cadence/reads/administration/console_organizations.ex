@@ -5,10 +5,12 @@ defmodule Cadence.Reads.Administration.ConsoleOrganizations do
   mission counts, when it was created and (once recorded) by whom. One organization adds its
   members, pending invitations and missions (up to 500 each). Queries:
   `Reads.PlatformDirectory`. People are named by display name only, never the email
-  (`PlatformNames`, #470).
+  (`Administration.platform_display_names/2`, #470).
   """
 
-  alias Cadence.Platform.Administration
+  alias Cadence.Platform.PlatformAdmins
+  alias Cadence.Platform.PlatformAudit
+  alias Cadence.Reads.Administration
 
   alias Cadence.Reads.PlatformDirectory
 
@@ -17,7 +19,7 @@ defmodule Cadence.Reads.Administration.ConsoleOrganizations do
 
   @spec list(term(), map()) :: {:ok, map()} | {:error, term()}
   def list(scope, params) do
-    with {:ok, _admin} <- Administration.authorize_admin(scope) do
+    with {:ok, _admin} <- PlatformAdmins.authorize(scope) do
       {page, more} =
         params["q"]
         |> PlatformDirectory.organizations(params["after"], @page + 1)
@@ -26,7 +28,7 @@ defmodule Cadence.Reads.Administration.ConsoleOrganizations do
       ids = Enum.map(page, & &1.id)
       members = PlatformDirectory.member_counts(ids)
       missions = PlatformDirectory.mission_counts(ids)
-      creators = Administration.platform_event_creators(ids)
+      creators = PlatformAudit.event_creators(ids)
       {:ok, names} = Administration.platform_display_names(scope, Map.values(creators))
 
       {:ok,
@@ -48,7 +50,7 @@ defmodule Cadence.Reads.Administration.ConsoleOrganizations do
 
   @spec show(term(), binary()) :: {:ok, map()} | {:error, term()}
   def show(scope, organization_id) do
-    with {:ok, _admin} <- Administration.authorize_admin(scope),
+    with {:ok, _admin} <- PlatformAdmins.authorize(scope),
          %{} = org <- PlatformDirectory.organization(organization_id) do
       {:ok,
        %{
@@ -69,7 +71,7 @@ defmodule Cadence.Reads.Administration.ConsoleOrganizations do
   @doc "Whether a slug is free; when it isn't, a free variant to suggest."
   @spec slug(term(), binary()) :: {:ok, map()} | {:error, term()}
   def slug(scope, slug) do
-    with {:ok, _admin} <- Administration.authorize_admin(scope) do
+    with {:ok, _admin} <- PlatformAdmins.authorize(scope) do
       slug = String.trim(slug)
       available = not PlatformDirectory.slug_taken?(slug)
 
@@ -78,7 +80,7 @@ defmodule Cadence.Reads.Administration.ConsoleOrganizations do
          slug: slug,
          available: available,
          suggestion:
-           if(available, do: nil, else: Administration.organization_slug_suggestion(slug))
+           if(available, do: nil, else: PlatformAdmins.organization_slug_suggestion(slug))
        }}
     end
   end

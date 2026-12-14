@@ -8,6 +8,7 @@ defmodule CadenceSimulator.CatalogDatabase do
   """
 
   alias Cadence.Boundary.Ids
+  alias Cadence.Boundary.Modules
   alias Cadence.Catalog.Command.Compiler.{ArgumentSpec, EncodingStep, RuntimeDefinition}
   alias Cadence.Catalog.Command.{Decoder, Invocation, StateEffect, TypeEncoding}
   alias Cadence.Catalog.Importers.CadenceYamlDatabase
@@ -136,7 +137,7 @@ defmodule CadenceSimulator.CatalogDatabase do
   end
 
   defp validate(importer, source) do
-    if function_exported?(importer, :validate, 1), do: importer.validate(source), else: :ok
+    if Modules.exports?(importer, :validate, 1), do: importer.validate(source), else: :ok
   end
 
   defp decode_telemetry(%CompilerResult{plans: %{telemetry: plan}}) do

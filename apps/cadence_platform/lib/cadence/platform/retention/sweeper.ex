@@ -17,6 +17,7 @@ defmodule Cadence.Platform.Retention.Sweeper do
 
   require Logger
 
+  alias Cadence.Boundary.Modules
   alias Cadence.Platform.Repo
   alias Cadence.Platform.Retention
 
@@ -113,7 +114,7 @@ defmodule Cadence.Platform.Retention.Sweeper do
 
     interval =
       Keyword.get(opts, :interval_ms) ||
-        if(function_exported?(rule, :interval_ms, 1), do: rule.interval_ms(settings)) ||
+        if(Modules.exports?(rule, :interval_ms, 1), do: rule.interval_ms(settings)) ||
         settings[:interval_ms]
 
     Process.send_after(self(), :tick, interval)

@@ -961,12 +961,18 @@ DEC-ORCH-n entries are the orchestrator's.
 - Choice: `config :cadence, :semantic_algorithm_implementations` stays under `:cadence` as the root's one genuine key (only `ExtensionCatalog` reads it, and the root owns the allowlist); `config.exs` carries a comment where it would be set, and the tests set it. `config :cadence, generators:` is deleted (no reader). `apps/cadence` is tagged `{:layer, :composition}` (was `:domain`; `.workspace.exs` `composition_boundaries`, the edge apps may depend on it). `priv/dashboard_document.schema.json` is not unreferenced (`docs/how-to/manage-dashboards-as-code.md` links it as the authoring contract), so it moved to `apps/cadence_management/priv/` with the link; `apps/cadence/priv` is gone. `dev/ingress-benchmark` set the Repo config under `:cadence` (stale since AP); it now uses `:cadence_platform`.
 - Docs: prose naming `config :cadence, :<key>` was rewritten with the key tables under `scripts/A?/config_keys.tsv` (apogee api and domain docs, the dashboards design, the simulator doc, the archive-backend how-to).
 
+## DEC-PA-1: `Platform.Administration` is split into `PlatformAdmins`, `PlatformAudit`, `OrganizationPeople` and `Missions` (follow-up to DEC-ORCH-20)
+- Context: `Platform.Administration` was 27 forwards over two features (admin mode, organization people), the platform audit and the console mission create.
+- Choice: `Platform.PlatformAdmins` (9: `authorize`, `record_admin_mode`, `create_organization`, `invite_member`, `withdraw_invitation`, `issue_service_identity`, `rotate_service_identity`, `revoke_service_identity`, `organization_slug_suggestion`; the `admin_` prefix is dropped, the module name carries it; internals `ConsoleAdmin`, `Access`, `OrganizationCreation`, `OrganizationInvitations`). `OrganizationInvitations.create` is admin-mode only (it admits through `Access`), so it moved to `PlatformAdmins` instead of `OrganizationPeople`. `Platform.PlatformAudit` is a one-module feature (the top module is the store, with `PlatformAudit.PlatformEventRow`): `record_event`, `list_events`, `event_creators`, `actions`. `Platform.OrganizationPeople` (12 forwards; internals `Directory` (was `OrganizationPeople`, renamed so the top module could take the name) and `ServiceIdentityAdministration`). `Platform.Missions` gained `check_mission_slug` and `create_mission` (`Missions.ConsoleMissions`).
+- `PlatformNames` was called only by Reads, so it is `Cadence.Reads.Administration.platform_display_names/2`: it admits through `PlatformAdmins.authorize/1` and runs the former `Accounts.PlatformDirectory.display_names` statement unchanged (that module is deleted).
+- `Administration` has no `defdelegate`; the `PlatformNamesGuardTest` is `Reads.AdministrationTest`'s caller guard.
+
 ## Open follow-ups
 
 One line each; the id names where the context is.
 
 - DEC-ORCH-25.4: Grants. No read-only Reads database role yet; it needs a `Cadence.Reads.Repo` (second pool, credential, sandbox handling), best with a read replica or a separate read database. Until then the Reads-writes checker rule is the only enforcement.
-- DEC-ORCH-20: `Platform.Administration` (27 forwards) is two features (admin mode, organization people); split it.
+- DEC-ORCH-20: `Platform.Administration` (27 forwards) is two features (admin mode, organization people); done in DEC-PA-1.
 - DEC-ORCH-20: `Platform.Accounts.Contracts.ActorRef.names/2` queries the database and `SegmentArchive.Contracts.FlushTimer` calls `Process.send_after`; `Contracts` purity beyond references is a convention, the environment-read rule (`Application.*`/`System.*`) is DEC-AZ-3.
 - DEC-Z1r-1 (from DEC-Z1-S6-3, DEC-Z1-S7-2): moving the dispatch of `acknowledge/3` and `retry/3` for all eight Reads attention sources into the console is open; the checker cannot see function-level writes.
 - DEC-AZ-4 (AZ report): `docs/apogee` prose still has old `apps/cadence/lib/...` paths that no node rewrote.

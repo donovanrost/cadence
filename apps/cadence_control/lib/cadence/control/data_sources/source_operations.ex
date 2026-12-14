@@ -1,6 +1,7 @@
 defmodule Cadence.Control.DataSources.SourceOperations do
   @moduledoc false
 
+  alias Cadence.Boundary.Modules
   alias Cadence.Flight.DataSources.AdapterRegistry
   alias Cadence.Platform.ExtensionPorts
 
@@ -187,7 +188,7 @@ defmodule Cadence.Control.DataSources.SourceOperations do
 
   defp run_adapter_probe(%DataSource{adapter: adapter} = data_source, probe_adapter, opts)
        when is_atom(adapter) and is_atom(probe_adapter) do
-    if function_exported?(probe_adapter, :probe, 2) do
+    if Modules.exports?(probe_adapter, :probe, 2) do
       data_source
       |> probe_adapter.probe(opts)
       |> SourceProbe.normalize()
@@ -483,7 +484,7 @@ defmodule Cadence.Control.DataSources.SourceOperations do
 
   defp adapter_capabilities(adapter, data_source) when is_atom(adapter) and is_map(data_source) do
     with {:module, ^adapter} <- Code.ensure_loaded(adapter),
-         true <- function_exported?(adapter, :capabilities, 0),
+         true <- Modules.exports?(adapter, :capabilities, 0),
          %SourceCapabilities{} = adapter_capabilities <-
            SourceCapabilities.normalize(adapter.capabilities()) do
       SourceCapabilities.with_data_source_capabilities(adapter_capabilities, data_source)

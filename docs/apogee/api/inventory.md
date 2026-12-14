@@ -121,6 +121,6 @@ From `docs/apogee/plans/ops.md` ("Missing-data ask list") and `docs/apogee/plans
 | S4 profiles list/detail/versions | `Spacecraft.Profiles.directory/detail`, `SpacecraftTypeStore.list_spacecraft_type_versions`, `fleet_summary.profile_version_counts` | wrap |
 | S4 profile edit to v+1, profile-level routing, overrides | create only (`ProfileCreation`) | **new** (DECISIONS #3) |
 | S5 members, invitations | `Accounts.page_organization_members`, `page_pending_organization_invitations`, `Administration.OrganizationDetail` | wrap |
-| S5 org-admin invite | `Administration.OrganizationInvitations` (platform-admin path) | wrap with org-admin policy |
+| S5 org-admin invite | `PlatformAdmins.OrganizationInvitations` (platform-admin path) | wrap with org-admin policy |
 | S5 service identities via session | `Auth.list_service_identities`, `issue_service_identity` | wrap; last-used and key age **new** |
 | S5 presence/last active, command policies | none | **new** |

@@ -201,7 +201,7 @@ Send); U3 service identities list (name, last used, scope, key age caution); U4 
 | --- | --- | --- |
 | Members (name, email, role, lifecycle) | `Accounts.page_organization_members/…` | JSON endpoint for org admins (today only via the platform-admin path?) |
 | Pending invitations | `page_pending_organization_invitations` | JSON |
-| Send invite | `Administration.OrganizationInvitations` (platform-admin path) | **Ask api:** an org-admin invite action. |
+| Send invite | `PlatformAdmins.OrganizationInvitations` (platform-admin path) | **Ask api:** an org-admin invite action. |
 | **Console roles** (Operator, Flight director, Engineer, Viewer, Org admin) | membership role is only `:organization_admin \| :member` | **Decided #2:** no roles model. Show the real role; derive Command / Second GO from session capabilities (`operate_mission`, `approve_activation`). |
 | Can command / can give second GO | derivable from policy actions if roles exist | depends on roles |
 | Status "On console" / last active | — | **Missing:** presence and last-seen. Could come from Phoenix Presence on the console socket. |

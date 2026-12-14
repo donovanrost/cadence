@@ -7,6 +7,8 @@ defmodule Cadence.Platform.OperationalEvents.Contracts.Registry do
   per call (a list decode, a retention sweep) and pass it down instead of merging again per event.
   """
 
+  alias Cadence.Boundary.Modules
+
   @type snapshot :: %{
           kinds: %{binary() => atom()},
           kind_names: [atom()],
@@ -78,7 +80,7 @@ defmodule Cadence.Platform.OperationalEvents.Contracts.Registry do
 
   defp optional(module, callback) do
     Code.ensure_loaded(module)
-    if function_exported?(module, callback, 0), do: apply(module, callback, []), else: []
+    if Modules.exports?(module, callback, 0), do: apply(module, callback, []), else: []
   end
 
   defp unsupported!(label, value),
