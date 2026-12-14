@@ -38,13 +38,28 @@ defmodule Cadence.Reads.SourceTelemetry.PlanTest do
       SELECT 'ev-' || g, $1, $2, TIMESTAMP '2026-11-20 00:00:00' + (g || ' seconds')::interval,
              TIMESTAMP '2026-11-20 00:00:00' + (g || ' seconds')::interval,
              'operational_observable', 'operational_observable_state_changed', 'info', 'transport',
-             'tcp-' || (g % 40),
+             'tcp-' || (g % 8),
              jsonb_build_object('value', jsonb_build_object('observable_id', $3::text, 'connection_state', 'connected')),
              'connection_state_snapshot', 'snap-' || g,
              TIMESTAMP '2026-11-20 00:00:00' + (g || ' seconds')::interval
       FROM generate_series(1, 20000) g
       """,
       [@org, @mission, @observable]
+    )
+
+    # BUG-ORCH-1. The reads filter on the payload's observable id; without statistics on that
+    # expression the planner guesses 0.5% selectivity, estimates 2 rows for a 1001-row history
+    # page, and then a plain subject index plus a sort costs about the same as the partial index
+    # (the dead pages rolled-back tests leave decide it). With them it knows the source's
+    # ~2500 events exceed the page, so reading the ordered partial index and stopping early wins
+    # by a wide margin on any database. Both are transactional, like the fixture.
+    Repo.query!(
+      """
+      CREATE STATISTICS source_plan_observable_stats
+        ON ((payload_document -> 'value') ->> 'observable_id')
+        FROM platform.operational_events
+      """,
+      []
     )
 
     Repo.query!("ANALYZE platform.operational_events", [])

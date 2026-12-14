@@ -196,6 +196,17 @@ defmodule Cadence.Data.Runtime.RelayLivenessTest do
     # The raw evidence is intact: handing the same packets over again applies them, once.
     Process.sleep(750)
 
+    # The breaker is half-open, so this hand-off is one attempt, and the 150 ms attempt timeout
+    # the suite sets to make hung partitions fail fast is too tight for a healthy partition's
+    # first pass on a loaded machine: a late answer reads as a refusal (BUG-ORCH-1).
+    settings = Application.fetch_env!(:cadence_data, :relay_handoff)
+
+    Application.put_env(
+      :cadence_data,
+      :relay_handoff,
+      Keyword.put(settings, :attempt_timeout_ms, 5_000)
+    )
+
     assert {:ok, %{relayed_results: [handed]} = healthy} =
              RelayHandoff.run(namespace, ev, relay_result)
 

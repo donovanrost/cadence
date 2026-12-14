@@ -214,8 +214,27 @@ defmodule Cadence.Control.Contacts.ListenerRefusalsTest do
   end
 
   test "a pass that ends with its window open reads ended, and keeps its counts", ctx do
+    # Each connection is handled by its own process, so the order the listener learns of them is
+    # only the send order when each is settled before the next: a stranger heard before alpha's
+    # own peer opens the window and then resolves it `accepted` (BUG-ORCH-1: under load the
+    # items read below lost alpha's row between the count and the lookup).
     _alpha_peer = connect!(ctx.port, frame(1))
+    alpha_adapter = adapter(ctx, ctx.alpha)
+
+    assert eventually(fn ->
+             match?({:ok, %{connected?: true}}, TCPSocket.refusals(alpha_adapter))
+           end)
+
     _duplicate = connect!(ctx.port, frame(1))
+
+    assert eventually(fn ->
+             ListenerRefusals.second_connections_refused(
+               ctx.organization_id,
+               ctx.mission_id,
+               run_id(ctx.alpha)
+             ) == 1
+           end)
+
     _stranger = connect!(ctx.port, frame(9))
     # Every pass on the listener hears the refusal: alpha's row too, P2 while it's connected.
     items = eventually_items(ctx, 2)
