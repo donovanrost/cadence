@@ -22,7 +22,7 @@ defmodule Cadence.Platform.Repo do
     management: :cadence_management,
     data: :cadence_data,
     control: :cadence_control,
-    reads: :cadence
+    reads: :cadence_reads
   ]
 
   @doc """

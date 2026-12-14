@@ -1,40 +1,39 @@
 defmodule Cadence.Reads.BootTest do
   @moduledoc """
-  Reads boots with every layer below it and owns no plane process.
+  Reads boots with every layer below it and owns no plane process (S0 design 2.2).
 
-  Runs with the application not started (`mix test.planes`). It starts the layers' supervisors by
-  hand, in dependency order, and asserts no layer above started. After extraction the same check is
-  `Application.started_applications/0` of the layer's app (S0 design 2.2).
+  `mix test` in this app starts only what the app declares: `Application.started_applications/0`
+  holds `:cadence_reads` with `:cadence_platform`, `:cadence_management`, `:cadence_data` and
+  `:cadence_control` below it and none of the apps above, and the processes Reads owns are up while
+  none of a plane's own processes is in Reads' supervisors.
   """
 
   use ExUnit.Case, async: false
 
-  setup_all do
-    for app <-
-          Application.spec(:cadence, :applications) --
-            [:cadence, :cadence_platform, :cadence_data, :cadence_management, :cadence_control] do
-      {:ok, _started} = Application.ensure_all_started(app)
-    end
+  @higher_apps ~w(cadence cadence_web)a
 
-    :ok
+  test "the Reads app is started after every layer below it, with no app above it" do
+    started = Enum.map(Application.started_applications(), &elem(&1, 0))
+
+    for app <- ~w(cadence_platform cadence_management cadence_data cadence_control cadence_reads)a,
+        do: assert(app in started)
+
+    assert Enum.filter(@higher_apps, &(&1 in started)) == []
+
+    declared = Application.spec(:cadence_reads, :applications)
+
+    for app <- ~w(cadence_platform cadence_management cadence_data cadence_control)a,
+        do: assert(app in declared)
+
+    assert Enum.filter(@higher_apps, &(&1 in declared)) == []
   end
 
   test "starts Reads with every layer below it, and owns no plane's process" do
-    # Platform is its own application (AP): started here, stopped with the test.
-    {:ok, _started} = Application.ensure_all_started(:cadence_platform)
-    on_exit(fn -> Application.stop(:cadence_platform) end)
     assert is_pid(Process.whereis(Cadence.Platform.Supervisor))
-    # Data is its own application (AD): started here, stopped with the test, before Platform.
-    {:ok, _started} = Application.ensure_all_started(:cadence_data)
-    on_exit(fn -> Application.stop(:cadence_data) end)
     assert is_pid(Process.whereis(Cadence.Data.Runtime.Supervisor))
-    # Control is its own application (AC): started here, stopped with the test, before Data.
-    {:ok, _started} = Application.ensure_all_started(:cadence_control)
-    on_exit(fn -> Application.stop(:cadence_control) end)
     assert is_pid(Process.whereis(Cadence.Control.Supervisor))
-    start_supervised!(Cadence.Reads.Supervisor)
+    assert is_pid(Process.whereis(Cadence.Reads.ApplicationSupervisor))
     assert is_pid(Process.whereis(Cadence.Reads.Supervisor))
-    start_supervised!(Cadence.Reads.Dashboards.Supervisor)
     assert is_pid(Process.whereis(Cadence.Reads.Dashboards.Supervisor))
 
     reads_children =
@@ -51,5 +50,21 @@ defmodule Cadence.Reads.BootTest do
 
     # The dashboards' cache and breaker are the sibling supervisor's (DEC-ORCH-11).
     assert is_pid(Process.whereis(Cadence.Reads.Dashboards.RuntimeCache))
+
+    # The caches start first, then the two supervisors, in the order the root used to start them
+    # (DEC-AR-1).
+    ids =
+      Cadence.Reads.ApplicationSupervisor
+      |> Supervisor.which_children()
+      |> Enum.map(&elem(&1, 0))
+      |> Enum.reverse()
+
+    assert ids == [
+             Cadence.Reads.DurableReceiptCache,
+             Cadence.Reads.RevisionPlans,
+             Cadence.Reads.PointParameters,
+             Cadence.Reads.Supervisor,
+             Cadence.Reads.Dashboards.Supervisor
+           ]
   end
 end

@@ -20,6 +20,8 @@
 !apps/cadence_management/**
 !apps/cadence_control/
 !apps/cadence_control/**
+!apps/cadence_reads/
+!apps/cadence_reads/**
 !apps/cadence/
 !apps/cadence/**
 !apps/cadence_web/

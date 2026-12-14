@@ -46,7 +46,7 @@ defmodule Cadence.Control.Contacts.ContactSettlementTest do
     on_exit(fn ->
       OutageTelemetryWriter.outage(false)
       restore(:cadence_data, :ingress_persistence_projector, projector)
-      restore(:cadence, :contact_settlement, settlement)
+      restore(:cadence_control, :contact_settlement, settlement)
     end)
 
     fixture!()

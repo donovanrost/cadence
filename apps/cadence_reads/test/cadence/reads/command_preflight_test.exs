@@ -292,13 +292,13 @@ defmodule Cadence.Reads.CommandPreflightTest do
       when_ = DateTime.add(DateTime.utc_now(), 3_600)
       commandable_passes!(c.org, c.mission, for(i <- 1..501, do: {first, DateTime.add(when_, i)}))
 
-      previous = Application.get_env(:cadence, :command_preflight_contact_pages)
-      Application.put_env(:cadence, :command_preflight_contact_pages, 1)
+      previous = Application.get_env(:cadence_reads, :command_preflight_contact_pages)
+      Application.put_env(:cadence_reads, :command_preflight_contact_pages, 1)
 
       on_exit(fn ->
         if previous,
-          do: Application.put_env(:cadence, :command_preflight_contact_pages, previous),
-          else: Application.delete_env(:cadence, :command_preflight_contact_pages)
+          do: Application.put_env(:cadence_reads, :command_preflight_contact_pages, previous),
+          else: Application.delete_env(:cadence_reads, :command_preflight_contact_pages)
       end)
 
       {:ok, preflight} =

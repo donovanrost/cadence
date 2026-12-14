@@ -227,9 +227,9 @@ defmodule Cadence.Reads.CommandPreflight do
     end
   end
 
-  # How many pages of 500 the contact read may take before it gives up (`config :cadence,
+  # How many pages of 500 the contact read may take before it gives up (`config :cadence_reads,
   # :command_preflight_contact_pages`): past it the answer is a `contact_read_truncated` NO-GO.
-  defp contact_pages, do: Application.get_env(:cadence, :command_preflight_contact_pages, 40)
+  defp contact_pages, do: Application.get_env(:cadence_reads, :command_preflight_contact_pages, 40)
 
   defp contact_result(passes, targets, from, until) do
     next =

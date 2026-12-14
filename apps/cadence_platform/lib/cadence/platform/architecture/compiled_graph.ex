@@ -17,6 +17,7 @@ defmodule Cadence.Platform.Architecture.CompiledGraph do
     {:cadence_data, "apps/cadence_data"},
     {:cadence_management, "apps/cadence_management"},
     {:cadence_control, "apps/cadence_control"},
+    {:cadence_reads, "apps/cadence_reads"},
     {:cadence, "apps/cadence"},
     {:cadence_web, "apps/cadence_web"}
   ]

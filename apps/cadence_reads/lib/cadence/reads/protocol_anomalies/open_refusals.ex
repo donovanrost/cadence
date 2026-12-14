@@ -4,7 +4,7 @@ defmodule Cadence.Reads.ProtocolAnomalies.OpenRefusals do
   `relay_origin_unavailable` refusals the relay hand-off wrote (#1078 E1b, #1190).
 
   A (craft, relay endpoint) is **open** when its latest refusal is within the open window
-  (`config :cadence, :relay_refusal_open_window_s`, default 900: longer than the breaker's cooldown
+  (`config :cadence_reads, :relay_refusal_open_window_s`, default 900: longer than the breaker's cooldown
   plus one retry window) **and** the craft has not been heard since that refusal (its newest receipt,
   the one the Fleet read uses, is not after it), so it closes by itself once the craft's packets
   are handed over again.
@@ -27,7 +27,7 @@ defmodule Cadence.Reads.ProtocolAnomalies.OpenRefusals do
   @spec load(binary(), binary()) :: map()
   def load(organization_id, mission_id) do
     now = DateTime.utc_now()
-    window = Application.get_env(:cadence, :relay_refusal_open_window_s, @default_window_s)
+    window = Application.get_env(:cadence_reads, :relay_refusal_open_window_s, @default_window_s)
     since = DateTime.add(now, -window, :second)
     {received, status} = FleetStatus.last_received_with_status(organization_id, mission_id)
     names = Names.load(organization_id, mission_id)

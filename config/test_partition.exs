@@ -19,6 +19,7 @@ stack =
     :cadence_data -> "data"
     :cadence_management -> "management"
     :cadence_control -> "control"
+    :cadence_reads -> "reads"
     _other -> "full"
   end
 

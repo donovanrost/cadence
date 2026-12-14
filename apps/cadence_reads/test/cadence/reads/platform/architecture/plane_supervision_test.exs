@@ -1,10 +1,10 @@
 defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
   use Cadence.UnitCase, async: false
 
-  # The Platform, Data and Control layers are their own applications (Cadence.Platform.Application,
-  # Cadence.Data.Application, Cadence.Control.Application), so their supervisors are not children
-  # of the root supervisor; the layers still in this app are. Data's runtime root is a child of
-  # Data's own supervisor, Control's root of the Control application's.
+  # Every layer is its own application (Cadence.Platform.Application, Cadence.Data.Application,
+  # Cadence.Control.Application, Cadence.Reads.Application), so no layer's supervisor is a child of
+  # another's. Data's runtime root is a child of Data's own supervisor, Control's root of the
+  # Control application's, Reads' two supervisors of the Reads application's.
   @root_supervisors [
     Cadence.Reads.Supervisor,
     Cadence.Reads.Dashboards.Supervisor
@@ -12,7 +12,11 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
 
   setup do
     on_exit(fn ->
-      Enum.each(@root_supervisors, &ensure_child_started!(Cadence.Supervisor, &1))
+      Enum.each(
+        @root_supervisors,
+        &ensure_child_started!(Cadence.Reads.ApplicationSupervisor, &1)
+      )
+
       ensure_child_started!(Cadence.Control.ApplicationSupervisor, Cadence.Control.Supervisor)
       ensure_child_started!(Cadence.Data.Supervisor, Cadence.Data.Runtime.Supervisor)
     end)
@@ -22,7 +26,7 @@ defmodule Cadence.Platform.Architecture.PlaneSupervisionTest do
 
   test "root supervision exposes the ADR-015 plane restart domains" do
     child_ids =
-      Cadence.Supervisor
+      Cadence.Reads.ApplicationSupervisor
       |> Supervisor.which_children()
       |> Enum.map(fn {id, _pid, _type, _modules} -> id end)
 

@@ -134,7 +134,7 @@ defmodule Cadence.Reads.FleetReceiptsTest do
       org = "org-fleet-receipts-cache-#{suffix}"
       mission = "mission-fleet-receipts-cache-#{suffix}"
       persist_mission_scope(org, mission)
-      saved = Application.get_env(:cadence, :durable_receipts_ttl_ms)
+      saved = Application.get_env(:cadence_reads, :durable_receipts_ttl_ms)
       key = {FleetStatus, :durable, org, mission}
 
       on_exit(fn ->
@@ -143,8 +143,8 @@ defmodule Cadence.Reads.FleetReceiptsTest do
         DurableReceiptCache.forget(key)
 
         if saved,
-          do: Application.put_env(:cadence, :durable_receipts_ttl_ms, saved),
-          else: Application.delete_env(:cadence, :durable_receipts_ttl_ms)
+          do: Application.put_env(:cadence_reads, :durable_receipts_ttl_ms, saved),
+          else: Application.delete_env(:cadence_reads, :durable_receipts_ttl_ms)
       end)
 
       %{org: org, mission: mission}
@@ -191,7 +191,7 @@ defmodule Cadence.Reads.FleetReceiptsTest do
     end
 
     test "with a TTL, the history store is asked once and then served from the cache", c do
-      Application.put_env(:cadence, :durable_receipts_ttl_ms, 60_000)
+      Application.put_env(:cadence_reads, :durable_receipts_ttl_ms, 60_000)
       load = fn -> FleetStatus.last_received_with_status(c.org, c.mission) end
 
       first = queries(load)
@@ -204,13 +204,13 @@ defmodule Cadence.Reads.FleetReceiptsTest do
     end
 
     test "with no TTL, every read asks the history store", c do
-      Application.put_env(:cadence, :durable_receipts_ttl_ms, 0)
+      Application.put_env(:cadence_reads, :durable_receipts_ttl_ms, 0)
       load = fn -> FleetStatus.last_received_with_status(c.org, c.mission) end
       assert queries(load) == queries(load)
     end
 
     test "an expired entry is served at once and refreshed in the background", c do
-      Application.put_env(:cadence, :durable_receipts_ttl_ms, 1)
+      Application.put_env(:cadence_reads, :durable_receipts_ttl_ms, 1)
       load = fn -> FleetStatus.last_received_with_status(c.org, c.mission) end
       load.()
       Process.sleep(10)

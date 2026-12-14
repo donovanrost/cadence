@@ -1,0 +1,21 @@
+# AR key table (DEC-ORCH-25.2): the application-env keys the Reads layer owns. Each moves from
+# `config :cadence` to `config :cadence_reads`. The owner is the lowest layer that reads the key
+# (S0 design 2.4). `reads_job_handlers` becomes `config :cadence_reads, :job_handlers` by hand.
+# `data_sources` is read by Reads (`persisted?`) and by the root (`bootstrap_defaults?`).
+# `data_source_adapters` names Reads' source modules and Control's probes, and the root's
+# ExtensionCatalog reads it (compile_env): Reads owns it (by hand, a block in layer.exs).
+# `ephemeris_pairs`, `provider_delivery_generations` and `derived_point_catalog` name Reads
+# modules and are read by lower layers: they stay in the root's composition block.
+durable_receipts_ttl_ms
+durable_receipts_timeout_ms
+fleet_stale_after_s
+command_preflight_contact_pages
+action_queue_failure_lookback_s
+relay_refusal_open_window_s
+dashboard_runtime_cache
+dashboard_runtime_invalidation
+dashboard_source_circuit_breaker
+dashboard_source_execution
+dashboard_source_readiness_policy
+data_sources
+data_source_adapters

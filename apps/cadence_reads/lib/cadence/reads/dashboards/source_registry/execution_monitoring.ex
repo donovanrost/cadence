@@ -261,7 +261,7 @@ defmodule Cadence.Reads.Dashboards.SourceRegistry.ExecutionMonitoring do
   end
 
   defp dashboard_source_circuit_breaker_enabled? do
-    :cadence
+    :cadence_reads
     |> Application.get_env(:dashboard_source_circuit_breaker, [])
     |> Keyword.get(:enabled?, false)
   end

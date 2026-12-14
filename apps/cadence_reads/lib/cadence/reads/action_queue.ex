@@ -113,11 +113,11 @@ defmodule Cadence.Reads.ActionQueue do
     end
   end
 
-  @doc "Lookback for failed commands, in seconds (`config :cadence, :action_queue_failure_lookback_s`)."
+  @doc "Lookback for failed commands, in seconds (`config :cadence_reads, :action_queue_failure_lookback_s`)."
   @spec failure_lookback_s() :: pos_integer()
   def failure_lookback_s,
     do:
-      Application.get_env(:cadence, :action_queue_failure_lookback_s, @default_failure_lookback_s)
+      Application.get_env(:cadence_reads, :action_queue_failure_lookback_s, @default_failure_lookback_s)
 
   @doc "Pure builder; see `load/4` for the inputs."
   @spec build(map()) :: map()

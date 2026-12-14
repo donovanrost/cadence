@@ -23,13 +23,13 @@ defmodule CadenceWeb.Console.DashboardShowRequestCostTest do
 
   # A running deployment resolves its sources from the persisted registry (`persisted?: true`).
   setup do
-    previous = Application.get_env(:cadence, :data_sources)
-    Application.put_env(:cadence, :data_sources, persisted?: true)
+    previous = Application.get_env(:cadence_reads, :data_sources)
+    Application.put_env(:cadence_reads, :data_sources, persisted?: true)
 
     on_exit(fn ->
       if previous,
-        do: Application.put_env(:cadence, :data_sources, previous),
-        else: Application.delete_env(:cadence, :data_sources)
+        do: Application.put_env(:cadence_reads, :data_sources, previous),
+        else: Application.delete_env(:cadence_reads, :data_sources)
     end)
   end
 

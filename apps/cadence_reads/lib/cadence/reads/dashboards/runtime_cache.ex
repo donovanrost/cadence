@@ -68,7 +68,7 @@ defmodule Cadence.Reads.Dashboards.RuntimeCache do
 
   @spec configured_client(server()) :: t()
   def configured_client(server \\ __MODULE__) do
-    config = Application.get_env(:cadence, :dashboard_runtime_cache, [])
+    config = Application.get_env(:cadence_reads, :dashboard_runtime_cache, [])
     client(server, config)
   end
 

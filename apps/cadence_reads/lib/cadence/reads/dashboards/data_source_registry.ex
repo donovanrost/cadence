@@ -281,7 +281,7 @@ defmodule Cadence.Reads.Dashboards.DataSourceRegistry do
 
   defp persisted?(opts) do
     Keyword.get_lazy(opts, :persisted?, fn ->
-      :cadence
+      :cadence_reads
       |> Application.get_env(:data_sources, [])
       |> Keyword.get(:persisted?, false)
     end)

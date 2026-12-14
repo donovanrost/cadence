@@ -199,10 +199,10 @@ defmodule Cadence.Reads.FleetStatus do
     end)
   end
 
-  @doc "Configured staleness threshold in seconds (`config :cadence, :fleet_stale_after_s`)."
+  @doc "Configured staleness threshold in seconds (`config :cadence_reads, :fleet_stale_after_s`)."
   @spec stale_after_s() :: pos_integer()
   def stale_after_s,
-    do: Application.get_env(:cadence, :fleet_stale_after_s, @default_stale_after_s)
+    do: Application.get_env(:cadence_reads, :fleet_stale_after_s, @default_stale_after_s)
 
   @doc "Pure builder; see `load/3` for the inputs."
   @spec build(map()) :: map()
