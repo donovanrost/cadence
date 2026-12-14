@@ -211,5 +211,10 @@ defmodule Cadence.Reads.DurableReceiptCache do
 
   # The new name, else the old one (`fleet_durable_receipts_*`), else the default.
   defp setting(name, old_name, default),
-    do: Application.get_env(:cadence_reads, name, Application.get_env(:cadence_reads, old_name, default))
+    do:
+      Application.get_env(
+        :cadence_reads,
+        name,
+        Application.get_env(:cadence_reads, old_name, default)
+      )
 end
