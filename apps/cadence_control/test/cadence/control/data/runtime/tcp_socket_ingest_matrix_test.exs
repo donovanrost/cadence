@@ -32,9 +32,13 @@ defmodule Cadence.Data.Runtime.TCPSocketIngestMatrixTest do
     {:ok, socket} = :gen_tcp.connect(~c"127.0.0.1", port, [:binary, packet: 0, active: false])
     on_exit(fn -> :gen_tcp.close(socket) end)
 
-    for count <- 100..107 do
+    # One frame at a time, each awaited to its row: a receiver that is busy (journal off: waiting
+    # for the executor's capacity) reads whatever the socket holds in one `recv`, and everything in
+    # one `recv` shares one receipt time. Spacing sends by a sleep let two frames coalesce under
+    # load; waiting for the row guarantees the socket is empty before the next frame goes out.
+    for {count, landed} <- Enum.with_index(100..107, 1) do
       assert :ok = :gen_tcp.send(socket, frame(count))
-      Process.sleep(50)
+      assert length(wait_for_rows(mission_id, landed, 200)) >= landed, "no frame may be lost"
     end
 
     rows = wait_for_rows(mission_id, 8)

@@ -11,6 +11,7 @@ defmodule Cadence.Control.Configuration do
 
   require Logger
 
+  alias Cadence.Boundary.Modules
   alias Cadence.Control.ActivationGenerations
   alias Cadence.Control.Commanding.Groups.Timeline
   alias Cadence.Management.Applications
@@ -445,7 +446,7 @@ defmodule Cadence.Control.Configuration do
     |> Enum.group_by(& &1.kind)
     |> Enum.each(fn {kind, kind_entries} ->
       with {:ok, module} <- ManagedConfiguration.fetch_kind(kind),
-           true <- function_exported?(module, :after_commit, 3) do
+           true <- Modules.exports?(module, :after_commit, 3) do
         module.after_commit(mission.organization_id, mission.mission_id, kind_entries)
       end
     end)

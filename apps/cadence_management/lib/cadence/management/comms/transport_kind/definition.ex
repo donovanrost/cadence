@@ -1,6 +1,7 @@
 defmodule Cadence.Management.Comms.TransportKind.Definition do
   @moduledoc "Typed registry entry for one compiled first-party transport kind."
 
+  alias Cadence.Boundary.Modules
   alias Cadence.Management.Comms.Contracts.Transport
   alias Cadence.Management.Extensions.Contracts.ConfigurationDefinition
 
@@ -67,7 +68,7 @@ defmodule Cadence.Management.Comms.TransportKind.Definition do
   defp valid_module?(module) when is_atom(module) and not is_nil(module) do
     Code.ensure_loaded?(module) and
       Enum.all?(@required_callbacks, fn {function, arity} ->
-        function_exported?(module, function, arity)
+        Modules.exports?(module, function, arity)
       end)
   end
 

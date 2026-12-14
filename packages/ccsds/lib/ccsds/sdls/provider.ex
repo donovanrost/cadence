@@ -378,7 +378,7 @@ defmodule CCSDS.SDLS.Provider do
   defp validate_crypto_callbacks(provider) do
     missing =
       Enum.reject(@required_callbacks, fn {name, arity} ->
-        function_exported?(provider, name, arity)
+        Code.ensure_loaded?(provider) and function_exported?(provider, name, arity)
       end)
 
     if missing == [], do: :ok, else: {:error, {:missing_crypto_provider_callbacks, missing}}

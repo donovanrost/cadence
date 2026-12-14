@@ -119,10 +119,12 @@ defmodule Cadence.Data.Runtime.MonitoringPlanCacheTest do
       receive do: (:stop -> :ok)
     end
 
+    # The first acquire decodes the plan and loads the decoder modules on demand; under load that
+    # took over ExUnit's default 100 ms (3 of 25 runs under CPU load). 5 s is GenServer.call's bound.
     first = spawn(holder)
-    assert_receive {:held, ^first, index}
+    assert_receive {:held, ^first, index}, 5_000
     second = spawn(holder)
-    assert_receive {:held, ^second, _same}
+    assert_receive {:held, ^second, _same}, 5_000
 
     assert MonitoringPlanCache.loaded(server) == 1
     table = MonitoringPlanCache.table(server)

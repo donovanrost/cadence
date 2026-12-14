@@ -10,6 +10,7 @@ defmodule Cadence.Control.Contacts.ProviderReservationReconciler do
 
   require Logger
 
+  alias Cadence.Boundary.Modules
   alias Cadence.Control.Contacts.Contracts.ProviderReservation
 
   alias Cadence.Control.Contacts.{
@@ -224,7 +225,7 @@ defmodule Cadence.Control.Contacts.ProviderReservationReconciler do
         client.describe_contact(context, provider_contact_ref, call_opts)
 
       _other ->
-        if function_exported?(client, :find_contact_by_client_reference, 3) do
+        if Modules.exports?(client, :find_contact_by_client_reference, 3) do
           client.find_contact_by_client_reference(
             context,
             reservation.idempotency_key,
