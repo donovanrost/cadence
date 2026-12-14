@@ -63,9 +63,7 @@ defmodule Cadence.Control.Contacts.ContactSettlementTest do
     OutageTelemetryWriter.outage(true)
     send_telemetry!(ctx, a_run, a)
 
-    assert_eventually(fn ->
-      projector(ctx, a_run, a).failed_count > 0
-    end)
+    assert_eventually(fn -> projector_failed?(ctx, a_run, a) end)
 
     # A ends while the TSDB is down; B realizes in the same reconcile, which doesn't wait.
     {micros, {:ok, summary}} =
@@ -109,7 +107,7 @@ defmodule Cadence.Control.Contacts.ContactSettlementTest do
     journal = journal(ctx, a_run, a)
     OutageTelemetryWriter.outage(true)
     send_telemetry!(ctx, a_run, a)
-    assert_eventually(fn -> projector(ctx, a_run, a).failed_count > 0 end)
+    assert_eventually(fn -> projector_failed?(ctx, a_run, a) end)
 
     assert {:ok, %{completed_realized_contact_ids: [^a_run]}} =
              Contacts.reconcile(ctx.mission_id, DateTime.add(now, 130))
@@ -329,6 +327,7 @@ defmodule Cadence.Control.Contacts.ContactSettlementTest do
                retry_settlement(scope, ctx.mission_id, a_run)
 
       OutageTelemetryWriter.outage(false)
+      allow_replay_to_drain!()
 
       assert {:ok, %{replaying_realized_contact_ids: [^a_run]}} =
                Contacts.reconcile(ctx.mission_id, DateTime.utc_now())
@@ -349,7 +348,7 @@ defmodule Cadence.Control.Contacts.ContactSettlementTest do
 
       OutageTelemetryWriter.outage(true)
       send_telemetry!(ctx, a_run, a)
-      assert_eventually(fn -> projector(ctx, a_run, a).failed_count > 0 end)
+      assert_eventually(fn -> projector_failed?(ctx, a_run, a) end)
 
       # As before #71: the runtime died with its contact ended and no settlement recorded.
       :ok = Runtime.terminate_realized_contact(ctx.mission_id, a_run)
@@ -385,7 +384,7 @@ defmodule Cadence.Control.Contacts.ContactSettlementTest do
 
       OutageTelemetryWriter.outage(true)
       send_telemetry!(ctx, a_run, a)
-      assert_eventually(fn -> projector(ctx, a_run, a).failed_count > 0 end)
+      assert_eventually(fn -> projector_failed?(ctx, a_run, a) end)
 
       # As 39LEY: settled with no runtime to drain (a node stop mid-pass), journal not inspected.
       :ok = Runtime.terminate_realized_contact(ctx.mission_id, a_run)
@@ -409,6 +408,7 @@ defmodule Cadence.Control.Contacts.ContactSettlementTest do
 
       # Storage is back: the due replay drains it.
       OutageTelemetryWriter.outage(false)
+      allow_replay_to_drain!()
       make_due!(ctx, a_run)
 
       assert {:ok, %{replaying_realized_contact_ids: [^a_run]}} =
@@ -427,6 +427,15 @@ defmodule Cadence.Control.Contacts.ContactSettlementTest do
     end
   end
 
+  # The 300 ms replay deadline makes the failing replays fail fast; the replay that must drain
+  # needs room: under load a 300 ms drain runs out and settles "unsettled" (BUG-ORCH-1).
+  defp allow_replay_to_drain! do
+    Application.put_env(:cadence_control, :contact_settlement,
+      deadline_ms: 300,
+      replay_deadline_ms: 30_000
+    )
+  end
+
   defp unsettled_contact!(ctx) do
     if Application.get_env(:cadence_control, :contact_settlement) == nil,
       do: Application.put_env(:cadence_control, :contact_settlement, deadline_ms: 300)
@@ -439,7 +448,7 @@ defmodule Cadence.Control.Contacts.ContactSettlementTest do
 
     OutageTelemetryWriter.outage(true)
     send_telemetry!(ctx, a_run, a)
-    assert_eventually(fn -> projector(ctx, a_run, a).failed_count > 0 end)
+    assert_eventually(fn -> projector_failed?(ctx, a_run, a) end)
 
     assert {:ok, %{completed_realized_contact_ids: [^a_run]}} =
              Contacts.reconcile(ctx.mission_id, DateTime.add(now, 130))
@@ -645,6 +654,11 @@ defmodule Cadence.Control.Contacts.ContactSettlementTest do
 
   defp projector(ctx, id, scheduled),
     do: provider(ctx, id, scheduled).ingress_persistence_projector
+
+  # A projector busy in a write answers its snapshot `%{error: :snapshot_timeout}` rather than
+  # crashing the reader (#334); under load that is "not yet", not a test crash (BUG-ORCH-1).
+  defp projector_failed?(ctx, id, scheduled),
+    do: Map.get(projector(ctx, id, scheduled), :failed_count, 0) > 0
 
   defp journal(ctx, id, scheduled), do: provider(ctx, id, scheduled).ingress_journal
 
