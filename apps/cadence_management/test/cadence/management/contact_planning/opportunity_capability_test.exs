@@ -1,7 +1,7 @@
-defmodule Cadence.Management.ContactPlanning.Contracts.OpportunityCapabilityTest do
+defmodule Cadence.Management.ContactPlanning.OpportunityCapabilityTest do
   use ExUnit.Case, async: true
 
-  alias Cadence.Management.ContactPlanning.Contracts.OpportunityCapability
+  alias Cadence.Management.ContactPlanning
 
   @payload %{
     "organization_id" => "org-capability-test",
@@ -17,31 +17,32 @@ defmodule Cadence.Management.ContactPlanning.Contracts.OpportunityCapabilityTest
 
     {signer, monitor} =
       spawn_monitor(fn ->
-        send(parent, {:capability, OpportunityCapability.sign(@payload)})
+        send(parent, {:capability, ContactPlanning.sign_opportunity(@payload)})
       end)
 
     assert_receive {:capability, token}, 5_000
     assert_receive {:DOWN, ^monitor, :process, ^signer, :normal}, 5_000
-    assert {:ok, verified} = OpportunityCapability.verify(token)
+    assert {:ok, verified} = ContactPlanning.verify_opportunity(token)
     assert verified["mission_id"] == @payload["mission_id"]
   end
 
   test "rejects a tampered capability before using its payload" do
-    token = OpportunityCapability.sign(@payload)
+    token = ContactPlanning.sign_opportunity(@payload)
     token_size = byte_size(token)
     prefix = binary_part(token, 0, token_size - 1)
     last = :binary.last(token)
     tampered = prefix <> <<Bitwise.bxor(last, 1)>>
 
-    assert {:error, :invalid_opportunity_capability} = OpportunityCapability.verify(tampered)
+    assert {:error, :invalid_opportunity_capability} =
+             ContactPlanning.verify_opportunity(tampered)
   end
 
   test "rejects an expired capability" do
-    token = OpportunityCapability.sign(@payload)
+    token = ContactPlanning.sign_opportunity(@payload)
 
     Process.sleep(1_100)
 
     assert {:error, :expired_opportunity_capability} =
-             OpportunityCapability.verify(token, max_age: 0)
+             ContactPlanning.verify_opportunity(token, max_age: 0)
   end
 end

@@ -9,6 +9,7 @@ defmodule CadenceWeb.Console.CommandGroupController do
   import Cadence.Platform.Params, only: [blank_to_nil: 1]
 
   alias Cadence.Control.CommandGroups, as: ControlCommandGroups
+  alias Cadence.Management.Commanding, as: ManagementCommanding
   alias Cadence.Management.Commanding.Contracts.CommandPolicy
 
   alias Cadence.Reads.CommandGroups.{Page, Rows}
@@ -303,7 +304,12 @@ defmodule CadenceWeb.Console.CommandGroupController do
   end
 
   def policies(conn, _params) do
-    json(conn, %{data: CommandGroupJSON.policies(CommandPolicy.policies())})
+    json(conn, %{
+      data:
+        CommandGroupJSON.policies(
+          CommandPolicy.policies(ManagementCommanding.fleet_reach_threshold())
+        )
+    })
   end
 
   defp org(conn), do: conn.assigns.current_scope.organization_id

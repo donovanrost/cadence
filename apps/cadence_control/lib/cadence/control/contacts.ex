@@ -42,7 +42,7 @@ defmodule Cadence.Control.Contacts do
 
   alias Cadence.Control.ContactPlanning.FleetRunLock
   alias Cadence.Management.ApprovedPlans.Contracts.ApprovedContactPlan
-  alias Cadence.Management.ContactPlanning.Contracts.ConfirmationWindow
+  alias Cadence.Management.ContactPlanning, as: ManagementPlanning
   alias Cadence.Platform.Auth.Contracts.Scope
   alias Cadence.Platform.Missions
   alias Cadence.Platform.Policy
@@ -199,7 +199,7 @@ defmodule Cadence.Control.Contacts do
       unfinished == [] and state == :partially_reserved -> :partially_reserved
       unfinished == [] -> :interrupted
       Enum.any?(unfinished, &(&1.lifecycle_state != :uncertain)) -> :interrupted
-      Enum.any?(unfinished, &ConfirmationWindow.overdue?(&1, opts)) -> :unconfirmed
+      Enum.any?(unfinished, &ManagementPlanning.confirmation_overdue?(&1, opts)) -> :unconfirmed
       true -> state
     end
   end

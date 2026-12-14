@@ -45,10 +45,8 @@ defmodule Cadence.Management.Commanding.Contracts.CommandPolicyTest do
              CommandPolicy.evaluate([cmd("noop")], 9, fleet_reach_threshold: 10)
   end
 
-  test "the default threshold is 10 (DECISIONS #31) and policies expose it" do
-    assert CommandPolicy.fleet_reach_threshold() == 10
-
-    assert %{key: :fleet_reach, parameters: %{threshold: 10}} =
-             Enum.find(CommandPolicy.policies(), &(&1.key == :fleet_reach))
+  test "policies expose the threshold they are given" do
+    assert %{key: :fleet_reach, parameters: %{threshold: 7}} =
+             Enum.find(CommandPolicy.policies(7), &(&1.key == :fleet_reach))
   end
 end

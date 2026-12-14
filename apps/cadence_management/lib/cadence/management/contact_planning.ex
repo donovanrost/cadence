@@ -18,6 +18,7 @@ defmodule Cadence.Management.ContactPlanning do
   alias Cadence.Management.ContactPlanning.{
     ContactPlanApprovals,
     ContactPlans,
+    Contracts.OpportunityCapability,
     PlanningBasisBuilder,
     PlanningResults
   }
@@ -180,4 +181,56 @@ defmodule Cadence.Management.ContactPlanning do
       )
 
   def insert_fleet_entries(entries), do: PlanningResults.insert_fleet_entries(entries)
+
+  @doc """
+  How long a placed booking may wait for its provider's answer (DECISIONS #52), in milliseconds:
+  `config :cadence_management, :provider_confirmation_window_ms` (default 10 minutes).
+  """
+  @spec confirmation_window_ms() :: pos_integer()
+  def confirmation_window_ms,
+    do:
+      Application.get_env(
+        :cadence_management,
+        :provider_confirmation_window_ms,
+        :timer.minutes(10)
+      )
+
+  @doc """
+  Whether an execution item has waited past the confirmation window (only `uncertain` items can).
+  The window is counted from placement (`started_at`, set when the item is claimed just before
+  the provider call), so later provider errors don't restart it. Past it, an `uncertain` item
+  reads `unconfirmed` and can be resolved by an operator (#53).
+
+  Options: `:now`, `:confirmation_window_ms` (default `confirmation_window_ms/0`).
+  """
+  @spec confirmation_overdue?(map(), keyword()) :: boolean()
+  def confirmation_overdue?(%{lifecycle_state: :uncertain, started_at: %DateTime{} = at}, opts) do
+    cutoff =
+      DateTime.add(
+        Keyword.get_lazy(opts, :now, &DateTime.utc_now/0),
+        -Keyword.get_lazy(opts, :confirmation_window_ms, &confirmation_window_ms/0),
+        :millisecond
+      )
+
+    DateTime.compare(at, cutoff) == :lt
+  end
+
+  def confirmation_overdue?(_item, _opts), do: false
+
+  @doc "Signs an opportunity reservation `payload` with the configured secret; see `Contracts.OpportunityCapability`."
+  @spec sign_opportunity(map(), keyword()) :: binary()
+  def sign_opportunity(payload, opts \\ []),
+    do: OpportunityCapability.sign(payload, opportunity_secret!(), opts)
+
+  @doc "Verifies an opportunity capability `token` against the configured secret."
+  @spec verify_opportunity(binary(), keyword()) :: {:ok, map()} | {:error, term()}
+  def verify_opportunity(token, opts \\ []),
+    do: OpportunityCapability.verify(token, opportunity_secret!(), opts)
+
+  defp opportunity_secret! do
+    case Application.get_env(:cadence_management, :opportunity_capability_secret) do
+      secret when is_binary(secret) and byte_size(secret) >= 32 -> secret
+      _missing_or_short -> raise "Cadence opportunity capability secret is not configured"
+    end
+  end
 end

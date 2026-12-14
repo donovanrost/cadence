@@ -10,6 +10,7 @@ defmodule Cadence.Control.ContactPlanning.PlanConfirmation do
   alias Cadence.Control.Contacts, as: ControlContacts
   alias Cadence.Control.Contacts.ProviderReservations
   alias Cadence.Management.ApprovedPlans
+  alias Cadence.Management.ContactPlanning, as: ManagementPlanning
   alias Cadence.Management.Providers
   alias Cadence.Platform.Accounts
   alias Cadence.Platform.Accounts.Contracts.ActorRef
@@ -23,16 +24,6 @@ defmodule Cadence.Control.ContactPlanning.PlanConfirmation do
           provider: %{id: binary(), name: binary() | nil} | nil,
           sent_at: DateTime.t()
         }
-
-  @doc "The confirmation window in milliseconds (default 10 minutes)."
-  @spec window_ms() :: pos_integer()
-  def window_ms,
-    do:
-      Application.get_env(
-        :cadence_management,
-        :provider_confirmation_window_ms,
-        :timer.minutes(10)
-      )
 
   @doc """
   Plan detail's execution fields from one read of the approved version's items:
@@ -227,7 +218,7 @@ defmodule Cadence.Control.ContactPlanning.PlanConfirmation do
     do: is_binary(item.provider_reservation_id) and item.provider_reservation_id != ""
 
   defp unconfirmed_of(items, counts, display, opts) do
-    window = Keyword.get_lazy(opts, :window_ms, &window_ms/0)
+    window = Keyword.get_lazy(opts, :window_ms, &ManagementPlanning.confirmation_window_ms/0)
     now = Keyword.get_lazy(opts, :now, &DateTime.utc_now/0)
     cutoff = DateTime.add(now, -window, :millisecond)
 

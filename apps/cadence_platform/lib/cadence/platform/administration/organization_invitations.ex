@@ -2,7 +2,6 @@ defmodule Cadence.Platform.Administration.OrganizationInvitations do
   @moduledoc "Authorized organization invitations with separate persistence and mail submission outcomes."
   alias Cadence.Boundary.Ids
   alias Cadence.Platform.{Accounts, Organizations}
-  alias Cadence.Platform.Accounts.Contracts.InvitationDelivery
   alias Cadence.Platform.Administration.Access
 
   def create(scope, organization_id, input) do
@@ -78,7 +77,7 @@ defmodule Cadence.Platform.Administration.OrganizationInvitations do
     do: byte_size(name) <= 200 and not String.match?(name, ~r/[\x00-\x1f\x7f]/u)
 
   defp deliver(invitation, organization, token) do
-    case InvitationDelivery.deliver(invitation, organization, token) do
+    case Accounts.deliver_invitation(invitation, organization, token) do
       {:ok, _} -> "submitted"
       _ -> "unavailable"
     end
